@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -93,7 +94,7 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           );
           expect(html).toContain("card-action-button");
-          expect(html.replaceAll("&amp;", "&")).toContain(label);
+          expect(markupText(html)).toContain(label);
         }
         state = prepareWorkshop(state, f.source, f.target);
         const snapshots = [state];
@@ -198,10 +199,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const rendered = html
-              .replace(/<[^>]*>/g, "")
-              .replaceAll("&amp;", "&")
-              .replaceAll("&#x27;", "'");
+            const rendered = markupText(html);
             for (const text of expected)
               expect(rendered).toContain(
                 text.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""),

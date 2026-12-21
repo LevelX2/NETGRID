@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import assert from "node:assert/strict";
 import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
@@ -9,7 +10,6 @@ import { expect, it } from "vitest";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
   chronicleEventProjectionPlan,
@@ -96,11 +96,7 @@ function presentation(locale: "de" | "en" | "fr") {
 }
 
 function htmlText(html: string) {
-  return accessibleCreditMarkup(html)
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#x27;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, "&");
+  return accessibleCreditText(html);
 }
 
 it.each([1, 2])(

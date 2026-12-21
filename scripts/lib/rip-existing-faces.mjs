@@ -34,7 +34,7 @@ export async function verifyExistingRipFaces(manifest, images, readFile = fsRead
 
 export function assertRipPartialRenderSafe(previous, sourceHashes, artworkBindingsByPrinting, records) {
   const full = "RIP_FULL_RENDER_REQUIRED";
-  for (const key of ["renderer", "frames", "germanStealthLabel"])
+  for (const key of ["renderer", "frames", "germanStealthLabel", "germanOpsLabels"])
     assert.equal(previous.sourceHashes?.[key], sourceHashes[key], `${full}: ${key} changed`);
   assert.ok(previous.artworkBindingsByPrinting, `${full}: retained artwork provenance is missing`);
   const currentPrintings = new Set(records.map(({ printingId }) => printingId));

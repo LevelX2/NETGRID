@@ -138,6 +138,15 @@ Ein ungebundener Quellenname wird nicht aus Text erkannt.
 und Kartensprache sowie verdeckte Schadensquellen. Die Bild- und
 Tooltip-Sprache, Ereignisse und Aktionsidentitäten bleiben unverändert.
 
+Das Zugriffsfenster übernimmt Herkunft, handelnde Seite, Fortschritt, Kosten
+und Folgeeffekte als Daten. `access-review-text.ts` formuliert die Hinweise
+beim Rendern für die aktuelle Spielersicht. Dieselbe Darstellung gilt für
+laufende und nach einer Wiederverbindung angezeigte Zugriffe. Die
+Schaltflächen verwenden die angebotenen Aktionen und die Oberflächensprache.
+Auch die KI-Steuerung und die Gruppenüberschriften im eigenen und gegnerischen
+Rig folgen dieser Einstellung. `i18n/match-surface-language.test.tsx` prüft
+diese Anzeigen auf Deutsch, Englisch und Französisch.
+
 Decks speichern Karten ausschließlich über sprachunabhängige `cardId`-Werte
 und Mengen; die Identität liegt als `identityCardId` vor. Die Sprache wird erst
 bei der Darstellung aufgelöst. Ein Sprachwechsel schreibt keine Titel oder
@@ -614,6 +623,28 @@ als complete.
   technische IDs, Trace-Payloads und persistierte Matchdaten bleiben
   sprachneutral und werden nicht zur Präsentationsautorität.
 
+### Namen der Standarddecks
+
+Der Webclient liest den sichtbaren Titel über die `standardDeckId` aus
+[standard-deck-names.json](../../../apps/web/i18n/standard-deck-names.json).
+Jede aktive ID braucht einen Titel in Deutsch, Englisch und Französisch.
+Historische Originaltitel und Personennamen bleiben erhalten, redaktionelle
+Zusätze werden übersetzt. Der [Katalogtest](../../../apps/web/i18n/standard-deck-names.test.ts)
+prüft die IDs und die Sprachfelder. Die Sprache der Oberfläche bestimmt auch
+den Titel der Anleitung, unabhängig von der Sprache des Anleitungstexts.
+
+Der Katalogname in der Deckliste, im Snapshot und im Guide-Quellhash bleibt
+unverändert. Die persönliche Kopie erhält einmalig einen übersetzten
+Namensvorschlag. Eigene Eingaben bleiben beim Sprachwechsel erhalten.
+
+Im Spiel identifiziert `ownDeckGuideRef.standardDeckId` die eigene Liste.
+Nur für einen KI-Gegner liefert die Spielersicht zusätzlich
+`aiOpponentStandardDeckId`. Der Server prüft jeweils den zugewiesenen
+Snapshot gegen die kuratierte Liste. Abgeschlossene Partien enthalten bei
+diesen Listen pro Seite die `standardDeckId` neben dem gespeicherten
+`deckName`. Eigene Decks und frühere Ergebnisse ohne Zuordnung zeigen
+den gespeicherten Namen. Aus übereinstimmenden Namen wird keine ID abgeleitet.
+
 ### Deckguide-Erweiterung
 
 - Standarddeck-Guides verwenden ein eigenes mehrsprachiges Inhaltsformat mit
@@ -647,3 +678,8 @@ als complete.
 - Action- und Choice-Präsentation verändert weder `actionId`, Auswahlwerte,
   Legalität, StateVersion, StateHash noch Replay. Metadaten werden nur auf der
   bereits zulässigen privaten oder öffentlichen Choice-Fläche projiziert.
+
+Die GitHub-Updateverwaltung übersetzt Kanal, Fortschritt, Zeitwahl und
+sichere Fehlerkennungen in DE, EN und FR. Build-Nummer, Commit und
+signierte Versionsangaben bleiben technische Kennungen; feste Termine
+zeigen die gewählte Ortszeit mit Zeitzone beziehungsweise UTC-Offset.

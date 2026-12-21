@@ -40,13 +40,13 @@ export const cardSpec = {
       fr: {
         title: "La vie est belle",
         rulesText:
-          "A : Mélangez votre pile. Regardez la carte du dessus de votre pile.\n\nA : Mélangez votre défausse.",
+          "A : Mélangez votre pile. Regardez la carte du dessus de votre pile.\n\nA : Mélangez votre tas.",
         capabilityText: [
           {
             capabilityKey: shuffleAndLook,
             actionLabel: "Mélanger la pile et regarder la carte du dessus",
           },
-          { capabilityKey: shuffleTrash, actionLabel: "Mélanger la défausse" },
+          { capabilityKey: shuffleTrash, actionLabel: "Mélanger le tas" },
         ],
       },
     },

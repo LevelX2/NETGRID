@@ -2,17 +2,22 @@
 
 ## Öffentliche Meldungen über den Spielserver
 
-**Fehler melden** steht in den Optionen und während einer Partie in der
-Kopfleiste. Der Dialog hält beim Öffnen die Web-Buildnummer und im Match
-zusätzlich `matchVersion` und `stateVersion` fest. Eine offene Meldung
-pausiert die Partie nicht. Wer als Gast spielt oder einen Server ohne
-GitHub-Konfiguration nutzt, kann den Kurztext kopieren und den festen
-[Issue-Link](https://github.com/LevelX2/NETGRID/issues/new) selbst öffnen.
-Die URL enthält keine Spieldaten. Der Browser unterdrückt den Referrer.
-
-Mit konfigurierter GitHub App können angemeldete Spieler nach ausdrücklicher
-Bestätigung ein öffentliches Ticket erstellen. Bei Änderungen am Text wird
-die Zustimmung zurückgesetzt. `POST /api/account/issues` prüft Sitzung,
+**Fehler melden oder Feedback geben** erscheint in der Kopfzeile neben dem Verbindungsstatus
+auf dem Startbildschirm und in der Partie einschließlich aller Arbeitsbereiche.
+Das Käfersymbol sehen angemeldete Spieler, wenn der Spielserver im Profil
+`private_internet` die GitHub App aktiviert hat und die Sitzung den
+Direktversand erlaubt. Im LAN und für Gäste bleibt die Funktion ausgeblendet.
+Der Dialog hält beim Öffnen den sichtbaren Bereich und die Web-Buildnummer
+sowie in der Partie zusätzlich `matchVersion` und `stateVersion` fest.
+Die geöffnete Lobby im Spiel-Tab zählt als eigener Bereich. Beim Wechsel
+in einen anderen Tab zählt der gewählte Tab. Der Dialog zeigt den Bereich
+vor der Bestätigung an. Der Server akzeptiert für `area` nur die festgelegten
+Werte aus `ApiIssueArea` und veröffentlicht die zugehörige deutsche Bezeichnung.
+Der Client sendet dafür weder URLs noch Profil- oder Decknamen.
+Die Partie läuft weiter. Spieler wählen im selben Dialog zwischen Fehler und
+Feedback. Beide Meldungsarten erstellen nach ausdrücklicher Bestätigung ein
+öffentliches Ticket; Feedback wird im Titel als **Beta-Feedback** gekennzeichnet.
+Bei Änderungen am Text oder der Meldungsart wird die Zustimmung zurückgesetzt. `POST /api/account/issues` prüft Sitzung,
 Origin, CSRF, Bestätigung und die erlaubten Angaben. Der Text umfasst 10 bis
 1600 Zeichen. Der Server verwirft unter anderem E-Mail-Adressen,
 @-Erwähnungen, HTTP-Links und lange Tokenfolgen. Diese Prüfungen erkennen
@@ -41,7 +46,8 @@ Der eingegebene Text und Zugangsdaten werden dort nicht gespeichert.
 - Je Fehlerklasse und Serverbuild wird höchstens eine automatische Meldung
   versendet. Wiederholte Ursachen derselben Klasse werden zusammengefasst.
 - Gleicher manueller Text liefert sieben Tage lang die vorhandene Nummer.
-  Großschreibung und zusätzliche Leerzeichen beeinflussen den Vergleich nicht.
+  Großschreibung, zusätzliche Leerzeichen und der Wechsel der Meldungsart
+  beeinflussen den Vergleich nicht.
 - Pro Installation sind höchstens sechs Versuche in 24 Stunden und einer pro
   Minute möglich. Pro Spielerkonto gilt zusätzlich eine Pause von zehn Minuten.
   Es gibt keine Warteschlange für unterdrückte Meldungen.
@@ -52,6 +58,12 @@ Der eingegebene Text und Zugangsdaten werden dort nicht gespeichert.
   auf der GitHub-Seite unterliegen den dortigen Regeln.
 
 ### Betrieb
+
+Der Webclient zeigt die geschlossene Beta mit seiner Buildnummer nur bei positivem
+`privateInternetBeta`-Merkmal aus dem bestehenden `/health`-Abruf an. Fehlt die
+Buildnummer, bleibt nur das Beta-Kennzeichen. Lokale und LAN-Profile behalten
+ihre bisherige Versionsanzeige. Das Beta-Kennzeichen hängt nicht davon ab, ob
+der optionale öffentliche Meldekanal konfiguriert ist.
 
 Eine eigene GitHub App nur auf `LevelX2/NETGRID` installieren. Sie benötigt
 die Repository-Berechtigung **Issues – Read and write** und den von GitHub
@@ -231,3 +243,13 @@ Für die Umsetzung gelten die fokussierten Web- und Servertests, Typechecks
 der betroffenen Pakete, `corepack pnpm check:i18n` und `git diff --check`.
 Die Freigabe erhält gezielte Hidden-Info- und Projektionstests. Der
 Browserlauf verwendet isolierte Ports und Daten.
+
+## Implementierter privater Diagnoseweg
+
+Für freiwillige Diagnosen gilt der getrennte
+[private Diagnoseweg](../../runbooks/private-diagnostic-reports.md), nicht
+der oben dokumentierte historische ZIP-Vorschlag. Öffentliche Issues
+enthalten niemals vollständige Spielberichte oder private Abruflinks.
+Eine serverseitig gebundene Vorgangsreferenz darf in beiden Meldungen
+stehen, gewährt aber keinen Zugriff. Die bisherige Freigabe des öffentlichen
+Textes und die private Einwilligung bleiben voneinander unabhängig.

@@ -372,8 +372,9 @@ Tooltip-Sprache wählen ihre Fassung unabhängig voneinander und von der
 Oberflächensprache (`de`, `en`, `fr`; fehlende Fassungen verwenden Englisch).
 Die URL-Version und der ETag verwenden den
 jeweiligen Contenthash. Diese Vollkarten enthalten bereits Rahmen, Titel,
-Werte, Text und Symbole; die UI ergänzt keine gedruckten Kartenoverlays und
-keinen zweiten Set-Badge. Tatsächliche Spielzustände bleiben die bestehenden
+Werte, Text und Regelsymbole. Die UI ergänzt die abschaltbaren
+[Set-Symbole](ui/ui-structure-guide.md#badges-auf-karten) über der Illustration
+und dupliziert keine gedruckten Inhalte. Tatsächliche Spielzustände bleiben die bestehenden
 separaten Zustandsanzeigen.
 
 Neue Bildfamilien werden in `scripts/card-image-manifests.json` mit erwartetem

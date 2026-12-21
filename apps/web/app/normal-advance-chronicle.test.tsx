@@ -1,3 +1,4 @@
+import { markupElementTexts } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -18,7 +19,6 @@ import {
 } from "../../../tests/maintenance-window/prefabrication-line/fixture";
 import { putCorpRootInRemote } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import {
   chronicleEventProjectionPlan,
   formatChronicleEvent,
@@ -169,9 +169,12 @@ it.each([
             );
             expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
             expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
-            const headline = accessibleCreditMarkup(html)
-              .match(/<strong>([\s\S]*?)<\/strong>/)![1]!
-              .replace(/<[^>]+>/g, "");
+            const headline = markupElementTexts(
+              html,
+              "strong",
+              undefined,
+              true,
+            )[0]!;
             expect(headline).toContain(`+${amount}`);
             expect(headline).toMatch(
               new RegExp(`${total} (Credits?|credits?|crédits?)`),

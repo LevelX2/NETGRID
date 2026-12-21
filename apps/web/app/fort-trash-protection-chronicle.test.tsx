@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { authoredCardSpecByDefinitionId } from "../../../packages/cards/src/editor/index";
 import {
@@ -22,7 +23,6 @@ import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 const messages = { de, en, fr };
 afterEach(() => vi.restoreAllMocks());
 it.each(
@@ -130,9 +130,9 @@ it.each(
           />
         </IntlProvider>,
       );
-      const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+      const text = accessibleCreditText(html);
       expect(text).toContain(presentations[1015]!.title);
-      expect(text).toContain("HQ");
+      expect(text).toContain(locale === "fr" ? "QG" : "HQ");
       expect(text).toContain(
         {
           de: `Trashkosten: ${sourceBaseCost + amount} Credits`,

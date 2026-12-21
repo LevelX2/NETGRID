@@ -10,12 +10,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if the Corp scored any asset agendas during its last turn. Gain [3] per agenda point scored by the Corp during its last turn. You cannot play more than two Insider Trading during each of your turns.",
+      "Play only if the Corp scored any asset agendas during its last turn. Gain [3] per agenda point scored by the Corp during its last turn. You cannot play more than two copies of Insider Trading during each of your turns.",
     localizations: {
       fr: {
         title: "Délit d’initié",
         rulesText:
-          "Ne jouez cette carte que si la Corpo a marqué au moins un Agenda de type Actif pendant son dernier tour. Gagnez [3] par point d’Agenda marqué par la Corpo pendant ce tour. Vous ne pouvez pas jouer plus de deux exemplaires de Délit d’initié pendant chacun de vos tours.",
+          "Ne jouez cette carte que si la Corpo a marqué au moins un Agenda de type Actif pendant son dernier tour. Gagnez [3] par point d’Agenda marqué par la Corpo pendant son dernier tour. Vous ne pouvez pas jouer plus de deux exemplaires de Délit d’initié pendant chacun de vos tours.",
       },
       de: {
         title: "Insiderhandel",

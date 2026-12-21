@@ -71,7 +71,6 @@ export function useMatchSetup({
   practice?: boolean;
 }) {
   const noticeT = useTranslations("Notices");
-  const modeSelectedRef = useRef(false);
   const [selectedMode, setMode] = useState<"host" | "join">("host");
   const mode = practice ? "host" : selectedMode;
   const [recoveryTabSelected, setRecoveryTabSelected] = useState(false);
@@ -147,7 +146,14 @@ export function useMatchSetup({
     tags: [],
   });
   const [pin, setPin] = useState("");
-  const [joinPin, setJoinPin] = useState("");
+  const [verifiedPin, setVerifiedPin] = useState<{
+    matchId: string;
+    pin: string;
+  }>();
+  const joinPin =
+    verifiedPin?.matchId === joinMatchId.trim() ? verifiedPin.pin : "";
+  const setJoinPin = (pin: string, matchId = joinMatchId.trim()) =>
+    setVerifiedPin(pin ? { matchId, pin } : undefined);
   const joinLobbyOptions =
     joinCardPool !== undefined &&
     joinCardPoolState &&
@@ -155,8 +161,15 @@ export function useMatchSetup({
       ? joinCardPoolState.lobbyOptions
       : undefined;
   useEffect(() => {
-    setJoinPin("");
-  }, [mode, joinMatchId, joinToken, accountSession.account?.accountId]);
+    setVerifiedPin((current) =>
+      mode === "join" && current?.matchId === joinMatchId.trim()
+        ? current
+        : undefined,
+    );
+  }, [mode, joinMatchId]);
+  useEffect(() => {
+    setVerifiedPin(undefined);
+  }, [accountSession.account?.accountId]);
   useEffect(() => {
     setPin("");
   }, [mode, playMode, accountSession.account?.accountId]);
@@ -236,7 +249,6 @@ export function useMatchSetup({
     const settings = guestMatchSetupSettings(stored);
     hasStoredMatchStartSettingsRef.current = Boolean(stored);
     setSeed(createMatchSeed());
-    if (!modeSelectedRef.current) setMode(settings.mode);
     setPlayMode(settings.playMode);
     setHumanSideSelection(settings.humanSideSelection);
     setHumanAiSideSelection(settings.humanAiSideSelection);
@@ -280,7 +292,6 @@ export function useMatchSetup({
       return;
     }
     setRecoveryTabSelected(false);
-    modeSelectedRef.current = true;
     setMode(nextMode);
   };
 
@@ -426,6 +437,19 @@ export function useMatchSetup({
     aiDeckPolicy,
     joinCardPool,
     joinRulesFormat,
+    joinPreselectedDecks: Boolean(
+      joinCardPool &&
+      joinCardPoolState &&
+      "preselectedDecks" in joinCardPoolState &&
+      joinCardPoolState.preselectedDecks,
+    ),
+    joinInfoError:
+      joinCardPoolState &&
+      "error" in joinCardPoolState &&
+      joinCardPoolState.matchId === joinMatchId.trim() &&
+      joinCardPoolState.token === joinToken.trim()
+        ? joinCardPoolState.error.code
+        : undefined,
     selectStartTab,
     updatePlayMode,
     updateJoinLinkInput,

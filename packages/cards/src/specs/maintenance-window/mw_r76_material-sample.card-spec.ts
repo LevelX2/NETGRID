@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose a data fort and make a run on it. If the run is successful on that fort, before accessing cards you may search your stack for 1 piece of hardware with an installation cost of 2 or less and install it for free. If you search, shuffle your stack afterwards.",
+      "Choose a data fort and make a run on it. If the run is successful on that fort, before accessing cards you may search your stack for 1 piece of hardware with an installation cost of 2 credits or less and install it for free. If you search, shuffle your stack afterwards.",
     localizations: {
       fr: {
         title: "Échantillon de matériel",

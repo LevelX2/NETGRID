@@ -1,6 +1,6 @@
 import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
 
-// Only the three historical sets have a private front-scan profile.
+// Only sets listed here accept personal scans in the browser.
 export const sets = [
   {
     id: "originalset-v1",
@@ -19,6 +19,12 @@ export const sets = [
     name: "Classic",
     profile: "classic",
     prefix: "onr_classic_",
+  },
+  {
+    id: "chrysalid-matrix",
+    name: "Chrysalid Matrix",
+    profile: "chrysalid-matrix",
+    prefix: "chrysalid_matrix_cm-",
   },
 ] as const;
 export type SetId = (typeof sets)[number]["id"];

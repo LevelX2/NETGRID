@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getLegalActions, getPlayerView, hashState } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -96,7 +97,7 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      const visible = html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+      const visible = markupText(html);
       expect(visible).toContain(
         t("cyberpunkBreachStarted", { source, extra: 0, remaining: 1 }),
       );

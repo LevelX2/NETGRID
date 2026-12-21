@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -50,7 +51,7 @@ const cards = {
 
 function chronology(state: GameState, locale: "de" | "en" | "fr", side: Side) {
   const events = getPlayerView(state, side).publicEvents;
-  const viewed = renderToStaticMarkup(
+  const viewed = markupText(renderToStaticMarkup(
     <IntlProvider
       locale={locale}
       messages={localizations[locale]}
@@ -67,9 +68,7 @@ function chronology(state: GameState, locale: "de" | "en" | "fr", side: Side) {
         onFocusCard={() => {}}
       />
     </IntlProvider>,
-  )
-    .replace(/<[^>]+>/gu, "")
-    .replace(/\s+/gu, " ");
+  )).replace(/\s+/gu, " ");
   return { events, viewed };
 }
 const matrix = (["de", "en", "fr"] as const).flatMap((locale) =>

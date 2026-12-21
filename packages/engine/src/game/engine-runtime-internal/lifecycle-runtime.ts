@@ -1,3 +1,4 @@
+import { skipDepartedFortRootAccess } from "../access/breach-state";
 import { noteFortTrashDamage } from "../run/fort-trash-damage";
 import { settleArchiveServiceForTrash } from "../state/archive-service";
 import { discardHandCard } from "../state/zone-mutation";
@@ -715,6 +716,7 @@ export function createLifecycleRuntime(
       undefined,
       "corp_rule",
     );
+    skipDepartedFortRootAccess(state, server.id, targetId);
   }
 
   function resolveFortCapacityCleanupChoice(

@@ -33,3 +33,13 @@ export function successfulRunEffectTargetMatches(
       run.successfulRunEffectTargetServerId === run.attackedServerId)
   );
 }
+
+/** A redirect changes the live target, but does not restore a sequence attempt. */
+export function redirectRunAttack(
+  run: ActiveRun,
+  target: ActiveRun["attackedServerId"],
+): void {
+  if (run.activeSequence && run.attackedServerId !== target)
+    run.activeSequenceRedirectedFromServerId ??= run.attackedServerId;
+  run.attackedServerId = target;
+}

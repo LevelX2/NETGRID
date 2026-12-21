@@ -15,7 +15,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of your turn, lose [2] and forgo your next action. If tagged at the end of your turn, trash Lars Dali. This cannot be prevented.\nAgendas with a title the Corp has already scored have +2 difficulty.\nOnly one unique card per title may be in play. Trash all extra copies.",
+      "At the start of your turn, lose [2] and forgo your next action.\nIf tagged at the end of your turn, trash Lars Dali. This cannot be prevented.\nAgendas with a title the Corp has already scored have +2 difficulty.\nOnly one unique card per title may be in play. Trash all extra copies.",
     capabilityText: [
       {
         capabilityKey: taggedDeparture,
@@ -26,23 +26,23 @@ export const cardSpec = {
       fr: {
         title: "Lars Dali, défenseur des consommateurs",
         rulesText:
-          "Au début de votre tour, perdez [2] et renoncez à votre prochaine action. Si vous êtes tagué à la fin de votre tour, effacez Lars Dali. Cet effacement ne peut pas être prévenu.\nLes Agendas dont le titre correspond à celui d’un Agenda déjà marqué par la Corpo ont une difficulté de +2.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
+          "Au début de votre tour, perdez [2] et renoncez à votre prochaine action. Si vous êtes tagué à la fin de votre tour, effacez Lars Dali. Cet effacement ne peut pas être prévenu.\nAugmentez de 2 la difficulté de chaque Agenda qui porte le même titre qu’un Agenda déjà marqué par la Corpo.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("tagged_end_turn_unpreventable_self_trash"),
-            actionLabel: "Effacer Lars si vous êtes encore tagué (ne peut pas être prévenu)",
+            actionLabel: "Effacer cette carte si vous êtes tagué en fin de tour (effacement inévitable)",
           },
         ],
       },
       de: {
         title: "Lars Dali, Verbraucherschützer",
         rulesText:
-          "Zu Beginn deines Zuges verliere [2] und verzichte auf deine nächste Aktion. Hast du bei Zugende einen Tag oder mehr, trashe Lars Dali unverhinderbar.\nVon der Korp bereits gewertete Agendatitel haben +2 Entwicklungsbedarf.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
+          "Verliere zu Beginn deines Zuges [2] und verzichte auf deine nächste Aktion.\nBist du am Zugende getaggt, trashe Lars Dali. Das lässt sich nicht verhindern.\nAgendas mit bereits von der Korp gewerteten Titeln haben +2 Entwicklungsbedarf.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
         capabilityText: [
           {
             capabilityKey: taggedDeparture,
             actionLabel:
-              "Lars bei bestehender Markierung unwiderruflich trashen",
+              "Bei einem Tag am Zugende diese Karte trashen (nicht verhinderbar)",
           },
         ],
       },

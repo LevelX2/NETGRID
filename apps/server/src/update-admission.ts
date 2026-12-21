@@ -65,6 +65,7 @@ export class UpdateAdmission {
     owner: string,
     readActiveMatchCount: () => Promise<number | undefined>,
     timeoutMs = 30_000,
+    allowSuspension = false,
   ): Promise<UpdateAdmissionResult> {
     this.validateOwner(owner);
     if (this.operation.getStore()?.active)
@@ -99,8 +100,9 @@ export class UpdateAdmission {
           this.assertCurrent(reservation);
           if (count === undefined || !Number.isSafeInteger(count) || count < 0)
             throw new UpdateAdmissionError("update_count_unavailable");
-          if (count !== 0) this.cancel(owner);
-          return { updateAllowed: count === 0, activeMatchCount: count };
+          const updateAllowed = count === 0 || allowSuspension;
+          if (!updateAllowed) this.cancel(owner);
+          return { updateAllowed, activeMatchCount: count };
         })(),
         new Promise<never>((_, reject) => {
           timer = setTimeout(

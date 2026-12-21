@@ -1,7 +1,7 @@
 "use client";
 
 import { Move, PanelTopClose, Zap } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type {
   CSSProperties,
@@ -14,6 +14,21 @@ import {
   clampOverlayPosition,
   type OverlayPositionPreference,
 } from "../../lib/overlay-position";
+
+function anchoredStyle(position: OverlayPositionPreference): CSSProperties {
+  if (position.kind === "default") return {};
+  const right = position.anchor?.endsWith("right");
+  const bottom = position.anchor?.startsWith("bottom");
+  const x = `clamp(8px, ${position.xPercent}vw, 100vw - var(--action-panel-width) - 8px)`;
+  const y = `clamp(8px, ${position.yPercent}dvh, 100dvh - 100px)`;
+  return {
+    left: right ? "auto" : x,
+    right: right ? x : "auto",
+    top: bottom ? "auto" : y,
+    bottom: bottom ? y : "auto",
+    maxHeight: `calc(100dvh - ${y} - 8px)`,
+  };
+}
 
 export function FloatingActionPanelOverlay({
   position,
@@ -28,79 +43,69 @@ export function FloatingActionPanelOverlay({
 }) {
   const t = useTranslations("Actions.controls");
   const overlayRef = useRef<HTMLDivElement | null>(null);
-  const dragOffsetRef = useRef<{ x: number; y: number } | null>(null);
-
-  useEffect(() => {
-    if (position.kind !== "custom") return;
-    const clampToViewport = () => {
-      const overlay = overlayRef.current;
-      if (!overlay) return;
-      const rect = overlay.getBoundingClientRect();
-      const next = clampOverlayPosition(
-        position.xPercent,
-        position.yPercent,
-        window.innerWidth,
-        window.innerHeight,
-        rect.width,
-        rect.height,
-      );
-      if (
-        next.kind !== "custom" ||
-        next.xPercent !== position.xPercent ||
-        next.yPercent !== position.yPercent
-      )
-        onPosition(next);
-    };
-    clampToViewport();
-    window.addEventListener("resize", clampToViewport);
-    return () => window.removeEventListener("resize", clampToViewport);
-  }, [position, onPosition]);
+  const dragOffsetRef = useRef<{
+    pointerId: number;
+    x: number;
+    y: number;
+    height: number;
+  } | null>(null);
+  const [drag, setDrag] = useState<CSSProperties | null>(null);
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     const overlay = overlayRef.current;
-    if (!overlay) return;
+    if (!overlay || event.button !== 0 || dragOffsetRef.current) return;
     const rect = overlay.getBoundingClientRect();
     dragOffsetRef.current = {
+      pointerId: event.pointerId,
       x: event.clientX - rect.left,
       y: event.clientY - rect.top,
+      height: rect.height,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const dragOverlay = (event: ReactPointerEvent<HTMLDivElement>) => {
     const overlay = overlayRef.current;
     const offset = dragOffsetRef.current;
-    if (!overlay || !offset) return;
-    const rect = overlay.getBoundingClientRect();
-    onPosition(
-      clampOverlayPosition(
-        ((event.clientX - offset.x) / window.innerWidth) * 100,
-        ((event.clientY - offset.y) / window.innerHeight) * 100,
-        window.innerWidth,
-        window.innerHeight,
-        rect.width,
-        rect.height,
-      ),
+    if (!overlay || offset?.pointerId !== event.pointerId) return;
+    const next = clampOverlayPosition(
+      ((event.clientX - offset.x) / window.innerWidth) * 100,
+      ((event.clientY - offset.y) / window.innerHeight) * 100,
+      window.innerWidth,
+      window.innerHeight,
+      overlay.getBoundingClientRect().width,
+      offset.height,
     );
+    setDrag({
+      left: `${next.xPercent}%`,
+      top: `${next.yPercent}%`,
+      height: offset.height,
+      maxHeight: "calc(100dvh - 16px)",
+    });
   };
   const stopDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (dragOffsetRef.current?.pointerId !== event.pointerId) return;
     dragOffsetRef.current = null;
-    if (event.currentTarget.hasPointerCapture(event.pointerId))
-      event.currentTarget.releasePointerCapture(event.pointerId);
+    const rect = overlayRef.current?.getBoundingClientRect();
+    if (event.type === "pointerup" && drag && rect) {
+      const rightGap = window.innerWidth - rect.right;
+      const bottomGap = window.innerHeight - rect.bottom;
+      const right = rect.left > rightGap;
+      const bottom = rect.top > bottomGap;
+      onPosition({
+        kind: "custom",
+        anchor: `${bottom ? "bottom" : "top"}-${right ? "right" : "left"}`,
+        xPercent: (Math.min(rect.left, rightGap) / window.innerWidth) * 100,
+        yPercent: (Math.min(rect.top, bottomGap) / window.innerHeight) * 100,
+      });
+    }
+    setDrag(null);
   };
-  const positionStyle: CSSProperties =
-    position.kind === "custom"
-      ? {
-          left: `${position.xPercent}%`,
-          top: `${position.yPercent}%`,
-          transform: "none",
-        }
-      : {};
 
   const overlay = (
     <div
       ref={overlayRef}
       className={`actionPanelFloatingOverlay ${position.kind === "custom" ? "custom" : ""}`}
-      style={positionStyle}
+      style={drag ?? anchoredStyle(position)}
       data-testid="floating-legal-actions"
     >
       <section className="actionPanelFloatingWindow" aria-label={t("possible")}>
@@ -110,6 +115,7 @@ export function FloatingActionPanelOverlay({
           onPointerMove={dragOverlay}
           onPointerUp={stopDrag}
           onPointerCancel={stopDrag}
+          onLostPointerCapture={stopDrag}
           title={t("move")}
           aria-label={t("move")}
         >

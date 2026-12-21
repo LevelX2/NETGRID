@@ -15,7 +15,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Search your stack for a card, and bring it into your hand. Reshuffle your stack afterwards.",
+      "Search your stack for a card, and bring it into your hand.\nReshuffle your stack afterwards.",
     localizations: {
       fr: {
         title: "Mantis, intermédiaire indépendant",

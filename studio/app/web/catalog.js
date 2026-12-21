@@ -221,6 +221,51 @@ window.NetgridCatalog = {
     // Match complete collector codes and explicit card IDs, never amounts or counts.
     const reference =
       /(?<![\p{L}\p{N}_-])(?:(?<=\()\d{3}(?=\))|card:[a-z0-9-]+|[A-Z]+(?:-[A-Z]+)?\d+)(?=s?(?![\p{L}\p{N}_-]))/gu;
+    // Only use references resolved against the reviewed edition. A finding
+    // can also list cards that only serve as comparisons.
+    function changeTargets(finding, setId, byKey) {
+      const references = (value) =>
+        new Set(
+          (value?.match(reference) ?? [])
+            .map((key) => byKey.get(key))
+            .filter((card) => card?.setId === setId),
+        );
+      const preferred = finding.options?.[0] ?? finding.recommendation;
+      const candidates = references(finding.affectedCards);
+      const mentioned = (value) => {
+        const cards = references(value);
+        for (const card of candidates) {
+          if (
+            value.includes("„" + card.title + "“") ||
+            value.includes('"' + card.title + '"')
+          )
+            cards.add(card);
+        }
+        return [...cards].filter(
+          (card) => !finding.affectedCards || candidates.has(card),
+        );
+      };
+      const subject = mentioned(finding.category);
+      const proposal = mentioned(preferred);
+      if (subject.length && proposal.length) {
+        const shared = subject.filter((card) => proposal.includes(card));
+        if (shared.length) return shared;
+      }
+      if (subject.length) return subject;
+      if (finding.options?.length && proposal.length) return proposal;
+      if (candidates.size === 1) return [...candidates];
+      const replacement = finding.observation.match(
+        /„([^“]+)“ durch „[^“]+“ ersetzen/u,
+      );
+      if (replacement) {
+        return [...candidates].filter(({ facts }) =>
+          [facts.rules, facts.rulesEn, facts.rulesFr].some((value) =>
+            value?.includes(replacement[1]),
+          ),
+        );
+      }
+      return !finding.affectedCards && proposal.length === 1 ? proposal : [];
+    }
     const lookups = new Map();
     function lookup(edition, keys) {
       const url =
@@ -330,8 +375,9 @@ window.NetgridCatalog = {
           result.nextStep,
           ...(state.recommendations ?? [])
             .filter((row) => row.runId === runId && row.edited)
-            .flatMap((row) => fields(row.edited)),
+            .flatMap((row) => [row.edited.category, ...fields(row.edited)]),
           ...result.findings.flatMap(fields),
+          ...result.findings.map((f) => f.category),
         ];
         const keys = [...new Set(texts.join(" ").match(reference))];
         const batches = [];
@@ -407,6 +453,10 @@ window.NetgridCatalog = {
             );
           });
         return span;
+      };
+      text.changeTargets = async (finding) => {
+        index ??= loadReferences();
+        return changeTargets(finding, assessment.setId, await index);
       };
       text.cards = (finding) => {
         const list = el("div", "review-rules");
@@ -628,6 +678,15 @@ window.NetgridCatalog = {
           }
           body.append(source);
         }
+        const ready = state.basicDesignCards.filter(
+          (c) =>
+            c.current &&
+            c.status === "awaiting_approval" &&
+            state.basicDesignOrders.some(
+              (o) =>
+                o.id === c.currentOrderId && o.status === "awaiting_approval",
+            ),
+        );
         if (row.status !== "open") {
           body.append(
             row.orderId
@@ -638,6 +697,18 @@ window.NetgridCatalog = {
                 )
               : decide("Wieder öffnen", "open"),
           );
+          if (row.status === "design" && row.orderId) {
+            for (const card of ready.filter(
+              (c) => c.currentOrderId === row.orderId,
+            )) {
+              body.append(
+                button(
+                  "Änderung prüfen · " + card.current.sketch.workingTitle,
+                  () => basicDesignUI.openCard(card),
+                ),
+              );
+            }
+          }
           return;
         }
         const projects = Object.keys(state.reviewProjects).filter(
@@ -645,46 +716,60 @@ window.NetgridCatalog = {
             state.reviewProjects[id] === row.setId &&
             !state.designSets.some((s) => s.id === id && s.originalImport),
         );
-        const drafts = state.basicDesignCards.filter(
-          (c) =>
-            projects.includes(c.setId) &&
-            c.current &&
-            c.status === "awaiting_approval" &&
-            state.basicDesignOrders.some(
-              (o) =>
-                o.id === c.currentOrderId && o.status === "awaiting_approval",
+        const actions = el("div", "button-row");
+        body.append(actions);
+        let targets;
+        try {
+          targets = await text.changeTargets(finding);
+        } catch (error) {
+          actions.append(
+            el(
+              "p",
+              "form-error",
+              "Kartenauswahl konnte nicht geladen werden. " + error.message,
             ),
-        );
-        body.append(
-          el(
-            "div",
-            "button-row",
-            button(
-              "Ins Grunddesign übernehmen",
-              () =>
-                basicDesignUI.openStart({
-                  review: row,
-                  directives: [
-                    finding.category,
-                    finding.observation,
-                    finding.affectedCards,
-                    finding.recommendation,
-                  ]
-                    .filter(Boolean)
-                    .join("\n\n"),
-                }),
-              "button button-primary",
-              !canWrite() || !projects.length,
-            ),
-            button(
-              "Zur Umsetzung freigeben",
-              () => approve(row, drafts),
-              "button button-subtle",
-              !canWrite() || !drafts.length,
-            ),
+            button("Erneut laden", expand),
             decide("Zurückstellen", "deferred"),
             decide("Verwerfen", "dismissed"),
+          );
+          return;
+        }
+        const targetIds = targets.map((card) => card.id);
+        const drafts = ready.filter(
+          (c) =>
+            projects.includes(c.setId) &&
+            (!targetIds.length || targetIds.includes(c.targetId)),
+        );
+        actions.append(
+          button(
+            "Änderung ausarbeiten",
+            () =>
+              basicDesignUI.openStart({
+                review: row,
+                targetIds,
+                directives: [
+                  finding.category,
+                  finding.options?.length &&
+                    "Bevorzugte Variante\n" + finding.options[0],
+                  finding.recommendation,
+                  finding.observation,
+                  finding.affectedCards &&
+                    "In der Prüfung genannte Karten\n" + finding.affectedCards,
+                ]
+                  .filter(Boolean)
+                  .join("\n\n"),
+              }),
+            "button button-primary",
+            !canWrite() || !projects.length,
           ),
+          button(
+            "Zur Umsetzung freigeben",
+            () => approve(row, drafts),
+            "button button-subtle",
+            !canWrite() || !drafts.length,
+          ),
+          decide("Zurückstellen", "deferred"),
+          decide("Verwerfen", "dismissed"),
         );
         if (!drafts.length)
           body.append(
@@ -692,7 +777,7 @@ window.NetgridCatalog = {
               "p",
               "text-muted",
               projects.length
-                ? "Für die Umsetzung muss im Set ein Entwurf zur Freigabe vorliegen."
+                ? "Über „Änderung ausarbeiten“ einen Entwurf starten. Sobald er vorliegt, kannst du ihn mit der Ausgangskarte vergleichen und zur Umsetzung freigeben."
                 : "Für dieses Set fehlt ein Designprojekt.",
             ),
           );
@@ -1033,6 +1118,6 @@ window.NetgridCatalog = {
       );
       return root;
     }
-    return { view, invalidate, reviewText };
+    return { view, invalidate, reviewText, cardDetails };
   },
 };

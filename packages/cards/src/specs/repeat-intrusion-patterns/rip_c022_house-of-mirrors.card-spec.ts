@@ -15,12 +15,12 @@ export const cardSpec = {
       de: {
         title: "Spiegelkabinett",
         rulesText:
-          "Bei der Begegnung darfst du gerezztes ICE wählen und seine halben Rezkosten zahlen (abrunden). Übernimm für diese Begegnung nur seine Schlüsselwörter, Subroutinen und Stärke.",
+          "Bei der Begegnung darfst du ein gerezztes ICE wählen und die Hälfte seiner Rezkosten zahlen. Runde ab. Das Spiegelkabinett übernimmt für diese Begegnung nur dessen Schlüsselwörter, Subroutinen und Stärke.",
       },
       fr: {
         title: "Palais des glaces",
         rulesText:
-          "Lors de la rencontre, vous pouvez choisir une glace rezzée et payer la moitié de son coût de rez, arrondie à l’inférieur. Pour cette rencontre, cette glace copie ses mots-clés, ses routines et sa force, mais aucune autre capacité.",
+          "Lors de la rencontre, vous pouvez choisir une glace rezzée et payer la moitié de son coût de rez, arrondie à l’inférieur. Pour cette rencontre, Palais des glaces copie uniquement les mots-clés, les routines et la force de la glace choisie.",
       },
     },
   },

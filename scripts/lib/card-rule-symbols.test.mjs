@@ -62,6 +62,22 @@ test("Security Pays prints both credit gains as coins and preserves its ICE thre
   }
 });
 
+test("RIP emphasizes German stealth, noisy and inflected killer references only in German rules", () => {
+  const text = "Tarnung, Auffällige Icebreaker und Killern. Tarnungsfeld, Killernetz.";
+  const bold = (options) =>
+    ruleTextGroups(text, options)
+      .flatMap((group) => group.items)
+      .filter((item) => item.bold)
+      .map((item) => item.text);
+  assert.deepEqual(bold({ germanRipTerms: true }), [
+    "Tarnung",
+    "Auffällige",
+    "Icebreaker",
+    "Killern",
+  ]);
+  assert.deepEqual(bold({}), ["Icebreaker"]);
+});
+
 test("Region reminders require both the structured subtype and a separate canonical paragraph", () => {
   const note = "Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.";
   const text = `Move ice.\n\n${note}`;
@@ -69,6 +85,24 @@ test("Region reminders require both the structured subtype and a separate canoni
   assert.equal(regionRuleNote([], text, "upgrade-fixture"), undefined);
   assert.throws(() => regionRuleNote(["region"], "Move ice.", "invalid-region"), /Missing separate standard Region rules/);
 });
+test("Chrysalid Matrix emphasizes German subtype references only in its German printing", () => {
+  const text =
+    "Kontakt, Kontakte, Icebreakern, Auffällig und Tarnung. Kontaktstelle und Tarnungsfeld.";
+  const bold = (options) =>
+    ruleTextGroups(text, options)
+      .flatMap((group) => group.items)
+      .filter((item) => item.bold)
+      .map((item) => item.text);
+  assert.deepEqual(bold({ germanChrysalidMatrixTerms: true }), [
+    "Kontakt",
+    "Kontakte",
+    "Icebreakern",
+    "Auffällig",
+    "Tarnung",
+  ]);
+  assert.deepEqual(bold({}), []);
+});
+
 test("overload and restoration headings are bold without emphasizing maintenance prose", () => {
   const text =
     "• Überlastung: Trace 4.\n\nWartung: 1 Aktion + 2 Credits.\n\nVersetze Argus in Wartung: Führe den Effekt aus.";
@@ -242,16 +276,20 @@ test("credit numbers use white ink on a black coin on the dark Runner rules pane
 });
 
 // Read the actual literal DE/EN texts and unadorned titles of these CardSpecs.
-function canonicalSample(filename, locale) {
+function canonicalSample(filename, locale, setId = "maintenance-window") {
   const source = readFileSync(
     new URL(
-      `../../packages/cards/src/specs/maintenance-window/${filename}.card-spec.ts`,
+      `../../packages/cards/src/specs/${setId}/${filename}.card-spec.ts`,
       import.meta.url,
     ),
     "utf8",
   );
-  const section =
-    locale === "de" ? source.slice(source.indexOf("localizations:")) : source;
+  const localizations = source.indexOf("localizations:");
+  assert.notEqual(localizations, -1, filename);
+  const section = locale === "de"
+    ? /^([ \t]*)de:\s*\{([\s\S]*?)^\1\},?/mu.exec(source.slice(localizations))?.[2]
+    : source.slice(0, localizations);
+  assert.ok(section, `Missing canonical ${locale}/${filename}`);
   const literal = (name, from = section) => {
     const match = new RegExp(
       `\\b${name}:\\s*("(?:\\\\.|[^"\\\\])*")`,
@@ -270,6 +308,56 @@ function canonicalSample(filename, locale) {
 function assertRawRoundTrip(text, groups) {
   assert.equal(ruleTextFromGroups(groups), text);
 }
+
+test("RIP separates both Underworld options from their shared consequence and prints the three Region notes", () => {
+  for (const locale of ["de", "en"]) {
+    const sample = (name) =>
+      canonicalSample(name, locale, "repeat-intrusion-patterns").text;
+    const choices = sample("rip_c056_underworld-resources").split("\n");
+    assert.equal(choices.length, 4);
+    assert.deepEqual(choices.map((line) => line.startsWith("• ")), [
+      false, true, true, false,
+    ]);
+    assert.match(choices[3], /2 (?:Punkte schlechte Publicity|Bad Publicity points)/u);
+    for (const name of [
+      "rip_c073_long-island-city-grid",
+      "rip_c074_roanoke-city-grid",
+      "rip_c076_shanghai-city-grid",
+    ]) {
+      const text = sample(name);
+      const note = regionRuleNote(["region"], text, name);
+      assert.equal(note.kind, "region");
+      assert.equal(note.text, text.split("\n\n").at(-1));
+    }
+  }
+});
+
+test("Nemesis prints separate choices, a credit coin and bold wear and trace terms in DE/EN", () => {
+  for (const [locale, marker, trace] of [
+    ["de", "Verschleißmarker", "Aufspüren"],
+    ["en", "wear counter", "Trace"],
+  ]) {
+    const { text, cardType, cardTitle } = canonicalSample(
+      "mw_c36_thanks-for-stopping-by",
+      locale,
+    );
+    const options = { cardType, cardTitle, germanMaintenanceWindowTerms: locale === "de" };
+    const parts = text.split(/\n\s*\n/u);
+    assert.equal(parts.length, 3);
+    const [condition, loss, attempt] = parts;
+    assert.match(loss, /^• /u);
+    assert.ok(attempt.startsWith(`• ${trace} 3`));
+    assert.deepEqual(symbols(loss, options), [{ symbol: "gridmark", amount: 2 }]);
+    const bold = (paragraph) => ruleTextGroups(paragraph, options)
+      .flatMap((group) => group.items)
+      .filter((item) => item.bold)
+      .map((item) => item.text)
+      .join(" ");
+    assert.equal(bold(condition), marker);
+    assert.equal(bold(attempt), trace);
+    assertRawRoundTrip(text, ruleTextGroups(text, options));
+  }
+});
 
 test("Restoration Blueprint highlights only its rebuild counters and eligible card types in DE/EN", () => {
   for (const locale of ["de", "en"]) {

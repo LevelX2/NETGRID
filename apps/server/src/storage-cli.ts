@@ -1,4 +1,9 @@
 import { existsSync } from "node:fs";
+import {
+  cancelIncompatible,
+  inspectUpdateCopy,
+  resumeClocks,
+} from "./update-snapshot";
 import { basename, resolve } from "node:path";
 import {
   SqliteMatchStorage,
@@ -13,7 +18,19 @@ const { matchSqlitePath: dbPath, storageBackupDir: backupDir } =
   resolveServerRuntimePaths();
 
 try {
-  if (command === "update-readiness") {
+  if (command === "update-probe") {
+    console.log(JSON.stringify(await inspectUpdateCopy(dbPath)));
+  } else if (command === "update-resume" || command === "update-resume-live") {
+    resumeClocks(
+      dbPath,
+      Number(process.argv[3]),
+      command === "update-resume-live" ? "live" : "restarted",
+    );
+    console.log(JSON.stringify({ ok: true }));
+  } else if (command === "update-cancel-matches") {
+    cancelIncompatible(dbPath, JSON.parse(process.argv[3] ?? ""));
+    console.log(JSON.stringify({ ok: true }));
+  } else if (command === "update-readiness") {
     console.log(JSON.stringify(inspectSqliteUpdateReadiness(dbPath)));
   } else if (command === "backup" || command === "backup-update") {
     const storage = new SqliteMatchStorage({ dbPath, backupDir });

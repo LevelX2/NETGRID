@@ -1,3 +1,4 @@
+import { conditionalIcebreakerStrengthSourceIds } from "../../ability-engine/icebreaker-strength-modifiers";
 import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import { loadCounterReserveOnRez } from "../../mechanics/ice-counter-reserve";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -7,6 +8,8 @@ import {
   type LegalAction,
   type VisibleCard,
   type VisibleCorpIcePostRezRunQuote,
+  type VisibleCorpRezCostQuote,
+  type VisibleEffectiveIceRunQuote,
   type VisibleCorpIcePostInstallFortIce,
   type VisibleCorpIcePostInstallFortRunQuote,
   type VisibleCorpIcePostInstallSourceRezBranchesQuote,
@@ -72,6 +75,55 @@ export function visibleCorpIcePostRezRunQuote(
   return projectCorpIcePostRezRunQuote(state, iceId, visibleIce, action);
 }
 
+/** Side-safe facts for exactly the cheapest paid stopping branch. The
+ * credit top-up is a conditional projection, never a playable action. */
+export function visibleInstalledFirstPaidStopRunQuote(
+  state: GameState,
+  iceId: CardInstanceId,
+  visibleIce: VisibleCard,
+  cost: VisibleCorpRezCostQuote | undefined,
+): VisibleEffectiveIceRunQuote | undefined {
+  if (
+    !cost?.complete ||
+    cost.context !== "installed" ||
+    cost.costKind !== "variable" ||
+    cost.variableParameter.kind !== "paid_end_the_run_subroutines" ||
+    cost.mandatoryAdditionalCosts.agendaPoints !== 0 ||
+    cost.cardId !== iceId ||
+    cost.expiresAtStateVersion !== state.stateVersion ||
+    state.run?.attackedServerId === cost.targetServerId ||
+    !conditionalIcebreakerStrengthSourceIds(state).length
+  )
+    return undefined;
+  const { firstEndTheRunFinalCredits, firstEndTheRunSubroutineCount } =
+    cost.variableParameter;
+  const funded = {
+    ...state,
+    corp: {
+      ...state.corp,
+      credits: Math.max(state.corp.credits, firstEndTheRunFinalCredits),
+    },
+  };
+  const branch = projectCorpIcePostRezRunState(
+    funded,
+    iceId,
+    visibleIce,
+    undefined,
+    "installed_first_paid_stop",
+    undefined,
+    {
+      creditCost: firstEndTheRunFinalCredits,
+      choice: {
+        kind: "paid_end_the_run_subroutines",
+        subroutineCount: firstEndTheRunSubroutineCount,
+      },
+    },
+  );
+  return branch?.complete && branch.quote.targetServerId === cost.targetServerId
+    ? branch.quote.effectiveRunQuote
+    : undefined;
+}
+
 export function projectCorpIcePostRezRunQuote(
   ...args: Parameters<typeof projectCorpIcePostRezRunState>
 ): VisibleCorpIcePostRezRunQuote | undefined {
@@ -97,7 +149,8 @@ export function projectCorpIcePostRezRunState(
   projectionContext:
     | "installed"
     | "post_install_minimum"
-    | "post_install_source_branch" = "installed",
+    | "post_install_source_branch"
+    | "installed_first_paid_stop" = "installed",
   freeRez?: {
     counterType: "term" | "kludge";
     counterAmount: number;
@@ -159,7 +212,8 @@ export function projectCorpIcePostRezRunState(
   const value = action?.payload?.variableRezValue;
   const branchChoice = sourceBranch?.choice;
   const exactSourceBranch =
-    projectionContext === "post_install_source_branch" &&
+    (projectionContext === "post_install_source_branch" ||
+      projectionContext === "installed_first_paid_stop") &&
     action === undefined &&
     freeRez === undefined &&
     sourceBranch !== undefined &&
@@ -645,7 +699,7 @@ export function operationFreeRezRunQuotePayload(
     action.expiresAtStateVersion !== state.stateVersion ||
     action.timingPoint !== state.timingPoint ||
     !source ||
-    !corpOperationOrigin(state,source.instanceId) ||
+    !corpOperationOrigin(state, source.instanceId) ||
     typeof targetId !== "string"
   )
     return undefined;

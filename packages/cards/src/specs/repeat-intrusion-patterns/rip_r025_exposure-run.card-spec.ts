@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Enthüllungsrun",
         rulesText:
-          "Führe einen Run auf ein Neben-Datenfort durch. Wenn du während des Runs einem AP-ICE begegnest oder auf einen Hinterhalt zugreifst, erhalte [2] für jede deiner Cyberpunk-Ressourcen im Spiel mit dem Untertyp Media oder Rockerboy.",
+          "Führe einen Run auf ein Neben-Datenfort durch. Wenn du während des Runs einem AP-ICE begegnest oder auf einen Hinterhalt zugreifst, erhalte [2] für jede deiner Cyberpunk-Ressourcen im Spiel mit dem Untertyp Medien oder Rockerboy.",
       },
       fr: {
         title: "Piratage d’investigation",
         rulesText:
-          "Piratez un fort secondaire. Lorsque vous rencontrez une glace AP ou accédez à une Embuscade pendant ce piratage, gagnez [2] pour chaque ressource Cyberpunk Média ou Rockerboy que vous avez en jeu.",
+          "Effectuez un piratage contre un fort secondaire. Lorsque vous rencontrez une glace AP ou accédez à une Embuscade pendant ce piratage, gagnez [2] pour chaque ressource Cyberpunk Médias ou Rockerboy que vous avez en jeu.",
       },
     },
   },

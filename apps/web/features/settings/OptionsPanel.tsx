@@ -1,22 +1,23 @@
+import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
+import { CardSetSymbol } from "../cards/CardSetSymbol";
 import { PackageControls } from "../local-images/PackageControls";
 import { AudioSettings } from "./AudioSettings";
 import { DEFAULT_CUE_POSITION } from "../actions/cue-position";
 import { type AudioMix } from "../../lib/audio-mix";
 import { BoardLayoutSettings } from "../game-board/BoardLayout";
-import { useProfileStorage } from "./ProfilePreferences";
+import { useCanViewAiDiagnostics, useProfileStorage } from "./ProfilePreferences";
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
+  ExternalLink,
   Gamepad2,
   LayoutDashboard,
   Layers,
   Settings2,
-  Clipboard,
   Image,
   Keyboard,
   Moon,
   SlidersHorizontal,
   Sun,
-  Trash2,
   Volume2,
   ZoomIn,
 } from "lucide-react";
@@ -26,7 +27,6 @@ import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { PlayerView } from "../../lib/presented-player-view";
 
-import type { SessionInfo } from "../../app/session-recovery";
 import { APP_LOCALES, normalizeAppLocale } from "../../i18n/locale";
 import { LocaleSelect } from "../../i18n/LocaleSelect";
 import type {
@@ -34,12 +34,13 @@ import type {
   CuePositionPreset,
 } from "../../app/action-board-ui";
 import { NETGRID_BUILD_INFO } from "../../lib/app-build-info";
-import { reconnectUrlForSession } from "../../lib/session-url";
 import { formatAppDateTime } from "../../i18n/format";
 import {
   CARD_TOOLTIP_HOVER_DELAY_OPTIONS,
   CARD_SCALE_PERCENT_MAX,
   CARD_SCALE_PERCENT_MIN,
+  HAND_SCALE_PERCENT_MIN,
+  TOOLTIP_SCALE_PERCENT_MIN,
   CARD_SCALE_PERCENT_STEP,
   CUE_AUTO_DISMISS_MAX_MS,
   CUE_AUTO_DISMISS_MIN_MS,
@@ -65,10 +66,8 @@ import {
   type HandPlacement,
 } from "./settings-model";
 import { useAiDetailInformationSetting } from "./ai-detail-information-setting";
-import { ReportIssue, type ReportOptions } from "../app-shell/ReportIssue";
 
 export function OptionsPanel({
-  reportOptions,
   actionCueAutoDismissMs,
   actionCueDisplayMode,
   actionCuesEnabled,
@@ -109,7 +108,6 @@ export function OptionsPanel({
   cuePosition,
   aiPacingMode,
   modal = false,
-  session = null,
   matchView,
   onActionCueAutoDismissMs,
   onActionCueDisplayMode,
@@ -146,11 +144,8 @@ export function OptionsPanel({
   onColorScheme,
   onCuePosition,
   onAiPacingMode,
-  onCopyReconnectLink,
-  onDiscardLocalSession,
 }: {
   actionCueAutoDismissMs: CueAutoDismissMs;
-  reportOptions?: ReportOptions;
   actionCueDisplayMode: CueDisplayMode;
   actionCuesEnabled: boolean;
   automaticEffectCuesEnabled: boolean;
@@ -190,7 +185,6 @@ export function OptionsPanel({
   cuePosition: CuePositionPreference;
   aiPacingMode: AiPacingMode;
   modal?: boolean;
-  session?: SessionInfo | null;
   matchView?: Pick<PlayerView, "traceRulesProfile">;
   onActionCueAutoDismissMs(value: CueAutoDismissMs): void;
   onActionCueDisplayMode(value: CueDisplayMode): void;
@@ -227,11 +221,10 @@ export function OptionsPanel({
   onColorScheme(value: ColorScheme): void;
   onCuePosition(value: CuePositionPreference): void;
   onAiPacingMode(value: AiPacingMode): void;
-  onCopyReconnectLink?: (() => void) | undefined;
-  onDiscardLocalSession?: (() => void) | undefined;
 }) {
   const t = useTranslations("Settings");
   const profile = useProfileStorage();
+  const canViewAiDiagnostics = useCanViewAiDiagnostics();
 
   const g = useTranslations("Settings.gameplay");
   const [details, setDetails, detailIssues] = useAiDetailInformationSetting();
@@ -241,6 +234,18 @@ export function OptionsPanel({
       : profile === null
         ? "storage.pendingHint"
         : "storage.profileHint",
+  );
+  const wikiLink = (
+    <a
+      className="optionsWikiLink"
+      href="https://github.com/LevelX2/NETGRID/wiki"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t("wiki")}
+      <ExternalLink size={14} aria-hidden="true" />
+      <span className="srOnly"> {t("wikiNewTab")}</span>
+    </a>
   );
   const icons = {
     flow: Gamepad2,
@@ -270,13 +275,17 @@ export function OptionsPanel({
             <h2>{t("title")}</h2>
             <p className="meta">{storageHint}</p>
           </div>
+          {wikiLink}
           <LocaleSelect
             className="optionsHeaderLocaleSelect"
             presentation="header"
           />
         </div>
       ) : (
-        <p className="optionsStorage meta">{storageHint}</p>
+        <p className="optionsStorage meta">
+          <span>{storageHint}</span>
+          {wikiLink}
+        </p>
       )}
       <div className="optionsTabs" role="tablist" aria-label={t("tabs.label")}>
         {tabs.map((tab, index) => (
@@ -546,37 +555,33 @@ export function OptionsPanel({
         )}
         {activeTab === "system" && (
           <>
-            {session && (
-              <section className="optionGroup sessionGroup">
-                <SessionAccessSettings
-                  session={session}
-                  onCopyReconnectLink={onCopyReconnectLink}
-                  onDiscardLocalSession={onDiscardLocalSession}
+            {matchView && (
+              <section className="optionGroup matchRulesGroup">
+                <MatchRulesSettings view={matchView} />
+              </section>
+            )}
+            {canViewAiDiagnostics && (
+              <section className="optionGroup">
+                <h3>{g("diagnostics")}</h3>
+                <PreferenceStorageNotice issues={detailIssues} />
+                <Switch
+                  data-testid="ai-decision-debug-overlay-toggle"
+                  checked={aiDecisionDebugOverlayEnabled}
+                  onChange={onAiDecisionDebugOverlayEnabled}
+                  label={g("aiDebug")}
+                  help={g("optionHelp.aiDebug")}
                 />
-                {matchView && <MatchRulesSettings view={matchView} />}
+                <Switch
+                  data-testid="ai-detail-information-toggle"
+                  checked={details}
+                  onChange={setDetails}
+                  label={g("aiDetails")}
+                  help={g("optionHelp.aiDetails")}
+                />
               </section>
             )}
             <section className="optionGroup">
-              <h3>{g("diagnostics")}</h3>
-              <PreferenceStorageNotice issues={detailIssues} />
-              <Switch
-                data-testid="ai-decision-debug-overlay-toggle"
-                checked={aiDecisionDebugOverlayEnabled}
-                onChange={onAiDecisionDebugOverlayEnabled}
-                label={g("aiDebug")}
-                help={g("optionHelp.aiDebug")}
-              />
-              <Switch
-                data-testid="ai-detail-information-toggle"
-                checked={details}
-                onChange={setDetails}
-                label={g("aiDetails")}
-                help={g("optionHelp.aiDetails")}
-              />
-            </section>
-            <section className="optionGroup">
               <BuildInfoSettings />
-              {reportOptions && <ReportIssue {...reportOptions} />}
             </section>
           </>
         )}
@@ -598,7 +603,7 @@ function MatchRulesSettings({
     classic_blind_corp_ties: startT("trace.classicCorpTies"),
   };
   return (
-    <div className="sessionAccessSettings">
+    <div className="matchRulesSettings">
       <span className="settingsTitle">{startT("traceRule")}</span>
       <p>
         {view.traceRulesProfile
@@ -645,61 +650,6 @@ function BuildInfoSettings() {
           <dd>{sourceDate}</dd>
         </div>
       </dl>
-    </div>
-  );
-}
-
-function SessionAccessSettings({
-  session,
-  onCopyReconnectLink,
-  onDiscardLocalSession,
-}: {
-  session: SessionInfo;
-  onCopyReconnectLink?: (() => void) | undefined;
-  onDiscardLocalSession?: (() => void) | undefined;
-}) {
-  const t = useTranslations("Settings.session");
-  const reconnectUrl = reconnectUrlForSession(session);
-  return (
-    <div className="sessionAccessSettings">
-      <div>
-        <h3>{t("title")}</h3>
-        <span className="meta">{t("subtitle")}</span>
-      </div>
-      <div className="sessionAccessLink">
-        <label>
-          {t("reconnectLink")}
-          <input
-            value={reconnectUrl}
-            readOnly
-            aria-label={t("reconnectLink")}
-          />
-        </label>
-        <button
-          className="button"
-          onClick={onCopyReconnectLink}
-          type="button"
-          disabled={!onCopyReconnectLink || !session.reconnectToken}
-        >
-          <Clipboard size={15} />
-          {t("copy")}
-        </button>
-      </div>
-      <p className="settingsHelp">
-        {t("help", { side: session.side === "runner" ? "Runner" : t("corp") })}
-      </p>
-      <div className="sessionDangerRow">
-        <button
-          className="button dangerButton"
-          onClick={onDiscardLocalSession}
-          type="button"
-          disabled={!onDiscardLocalSession}
-        >
-          <Trash2 size={15} />
-          {t("discard")}
-        </button>
-        <span className="settingsHelp">{t("discardHelp")}</span>
-      </div>
     </div>
   );
 }
@@ -845,6 +795,7 @@ export function CardImageSkinSettings({
   onShowSetBadges(value: boolean): void;
 }) {
   const t = useTranslations("Settings.cardImages");
+  const locale = normalizeAppLocale(useLocale());
   return (
     <div className="cardImageSkinSettings">
       <div className="cardImageSkinControls">
@@ -861,6 +812,16 @@ export function CardImageSkinSettings({
           />
           <span>{t("showSetBadges")}</span>
         </label>
+        {showSetBadges && (
+          <ul className="cardSetLegend" aria-label={t("showSetBadges")}>
+            {SELECTABLE_CARD_SETS.map((set) => (
+              <li key={set.setId}>
+                <CardSetSymbol setId={set.setId} />
+                {set.displayNames[locale]}
+              </li>
+            ))}
+          </ul>
+        )}
         <label className="cardLanguageControl cardImageSourceControl">
           <span>{t("preferredSource")}</span>
           <select
@@ -1109,7 +1070,7 @@ function CardSizeSettings({
       <CardSizeSliderRow
         label={t("tooltip")}
         value={tooltipPercent}
-        min={CARD_SCALE_PERCENT_MIN}
+        min={TOOLTIP_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
         onChange={onTooltipPercent}
       />
@@ -1118,7 +1079,7 @@ function CardSizeSettings({
         zone="handPercent"
         label={t("hand")}
         value={handPercent}
-        min={CARD_SCALE_PERCENT_MIN}
+        min={HAND_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
         onChange={onHandPercent}
       />

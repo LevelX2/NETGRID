@@ -15,7 +15,7 @@ const messages = { de, en, fr };
 const words = {
   de: [/Run-Aktion steht bis zum Zugende bereit/, /Trace-Subroutinen sind ausgenommen/, /Verlassen des Spiels/, /Run-Aktion/],
   en: [/run action is available until the end of the turn/, /except for traces/, /leaving play/, /run action/],
-  fr: [/action de piratage est disponible/, /sauf les traques/, /en quittant le jeu/, /action de piratage/],
+  fr: [/action de piratage est disponible/, /sauf les routines de Trace/, /en quittant le jeu/, /action de piratage/],
 } as const;
 
 it.each(

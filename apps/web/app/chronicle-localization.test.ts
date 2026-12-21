@@ -177,7 +177,7 @@ describe("semantic chronicle localization", () => {
       const effects = formatChronicleEffectItems(result, "corp", undefined, t);
       expect(effects).toHaveLength(1);
       expect(effects[0]).toMatchObject({ category: "run" });
-      expect(effects[0]!.title).toContain("HQ");
+      expect(effects[0]!.title).toContain(locale === "fr" ? "QG" : "HQ");
       expect(effects[0]!.cardTitle).toBeUndefined();
     },
   );
@@ -408,7 +408,7 @@ describe("semantic chronicle localization", () => {
         expect(item.title).toBe(
           t("socialEngineering.targetChosen", {
             subject: t(side === "runner" ? "actor.you" : "actor.runner"),
-            server: "HQ",
+            server: locale === "fr" ? "QG" : "HQ",
             number: 1,
           }),
         );
@@ -449,7 +449,7 @@ describe("semantic chronicle localization", () => {
           expect(item.visibility).toBe("public");
           if (runnerEventRun === true) {
             expect(item.groupLabel).toBe(
-              translate(locale)("group.run", { server: "HQ" }),
+              translate(locale)("group.run", { server: locale === "fr" ? "QG" : "HQ" }),
             );
           }
         }

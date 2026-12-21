@@ -30,6 +30,7 @@ export async function openApp(page: Page): Promise<void> {
   await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   if (await hasAccountSession(page)) {
+    await page.getByRole("button", { name: "Spiel", exact: true }).click();
     await expect(page.getByTestId("match-start-account-name")).toBeVisible();
   }
   await waitForMatchStartPreferences(page);

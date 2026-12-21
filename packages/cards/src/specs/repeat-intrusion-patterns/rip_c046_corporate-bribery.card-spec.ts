@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain an action. Offer an agenda point you have to a Runner. If the Runner accepts, reduce your agenda points and increase the Runner's agenda points appropriately, and you may remove from the game up to 2 non-agenda cards. Expose any card removed from the game.",
+      "Gain an action. Choose up to 2 installed non-agenda cards and offer the Runner one of your agenda points.\nIf the Runner accepts, transfer that point to them, remove the chosen cards from the game and expose them.",
     localizations: {
       de: {
         title: "Bestechung durch den Konzern",
         rulesText:
-          "Erhalte eine Aktion. Biete einem Runner einen deiner Agendapunkte an. Nimmt er an, übertrage diesen Punkt auf ihn. In diesem Fall darfst du bis zu 2 Karten, die keine Agenden sind, aus dem Spiel entfernen. Exponiere jede so aus dem Spiel entfernte Karte.",
+          "Erhalte eine Aktion. Wähle bis zu 2 installierte Karten, die keine Agendas sind, und biete dem Runner einen deiner Agendapunkte an.\nNimmt er an, übertrage ihm den Punkt, entferne die gewählten Karten aus dem Spiel und exponiere sie.",
       },
       fr: {
         title: "Corruption d’entreprise",

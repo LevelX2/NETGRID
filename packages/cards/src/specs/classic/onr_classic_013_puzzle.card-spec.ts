@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Rätsel",
         rulesText:
-          "*Beende den Run und trashe Puzzle am Zugende.\n*Beende den Run und trashe Puzzle am Zugende.",
+          "*Beende den Run und trashe Rätsel am Zugende.\n*Beende den Run und trashe Rätsel am Zugende.",
       },
     },
   },

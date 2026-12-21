@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on HQ, give the Corp a Crumble counter. Two or more Crumble counters allow you trash, at no cost, any cards accessed from HQ, even if the cards cannot normally be trashed.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
+      "After each successful run on HQ, give the Corp a Crumble counter. Two or more Crumble counters allow you to trash, at no cost, any cards accessed from HQ, even if the cards cannot normally be trashed.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     localizations: {
       fr: {
         title: "Désagrégation",

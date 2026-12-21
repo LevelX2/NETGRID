@@ -2,7 +2,6 @@
 
 import {
   Cable,
-  Brain,
   BookOpen,
   ChevronDown,
   ChevronUp,
@@ -12,20 +11,23 @@ import {
   Play,
   Square,
   RotateCcw,
-  X,
 } from "lucide-react";
-import type { ReactNode, RefObject } from "react";
+import { useState, type ReactNode, type Ref } from "react";
 import { useTranslations } from "use-intl/react";
 import {
   ActiveMatchWorkspaceNav,
   AppBrand,
-  ConnectionBadge,
+  ConnectionStatus,
   type ActiveMatchWorkspace,
   type ConnectionState,
 } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
-import { ReportIssue, type ReportOptions } from "./ReportIssue";
-import { nextChronicleWidth, type ChronicleWidth } from "../chronicle/chronicle-width";
+import { ServerOverview } from "./ServerOverview";
+import type { ReportOptions } from "./ReportIssue";
+import {
+  nextChronicleWidth,
+  type ChronicleWidth,
+} from "../chronicle/chronicle-width";
 
 type PendingUndoState =
   | {
@@ -40,6 +42,9 @@ export function ActiveMatchTopbar({
   topbarRef,
   appName,
   appStatusLabel,
+  privateInternetBeta,
+  seatBlocked,
+  accessPanel,
   appIconSrc,
   appWordmarkSrc,
   badgeState,
@@ -63,11 +68,7 @@ export function ActiveMatchTopbar({
   customWidth,
   chronicleWidth,
   rightRailToggleDisabled,
-  canRequestHumanAiAdvice,
   canOpenDeckGuide,
-  humanAiAdvice,
-  humanAiAdviceError,
-  humanAiAdviceLoading,
   onWorkspace,
   onToggleUndoPanel,
   onReconnect,
@@ -77,16 +78,17 @@ export function ActiveMatchTopbar({
   onRequestForfeitMatch,
   onRequestCancelSimulation,
   onToggleRightRail,
-  onRequestHumanAiAdvice,
   onOpenDeckGuide,
-  onCloseHumanAiAdvice,
 }: {
   practiceStatus?: import("react").ReactNode;
-  reportOptions?: ReportOptions;
+  reportOptions: Omit<ReportOptions, "area">;
   hidden: boolean;
-  topbarRef: RefObject<HTMLElement | null>;
+  topbarRef: Ref<HTMLElement>;
   appName: string;
   appStatusLabel: string;
+  privateInternetBeta?: boolean;
+  seatBlocked?: boolean;
+  accessPanel?: ReactNode;
   appIconSrc: string;
   appWordmarkSrc: string;
   badgeState?: ConnectionState | "interrupted";
@@ -110,11 +112,7 @@ export function ActiveMatchTopbar({
   customWidth?: number | null;
   chronicleWidth: ChronicleWidth;
   rightRailToggleDisabled: boolean;
-  canRequestHumanAiAdvice: boolean;
   canOpenDeckGuide: boolean;
-  humanAiAdvice: string | null;
-  humanAiAdviceError: string;
-  humanAiAdviceLoading: boolean;
   onWorkspace(workspace: ActiveMatchWorkspace): void;
   onToggleUndoPanel(): void;
   onReconnect(): void;
@@ -124,9 +122,7 @@ export function ActiveMatchTopbar({
   onRequestForfeitMatch(): void;
   onRequestCancelSimulation(): void;
   onToggleRightRail(): void;
-  onRequestHumanAiAdvice(): void;
   onOpenDeckGuide(): void;
-  onCloseHumanAiAdvice(): void;
 }) {
   const t = useTranslations("AppShell.topbar");
   const undoLabel = pendingUndo?.needsResponse
@@ -148,7 +144,8 @@ export function ActiveMatchTopbar({
           next: t(`chronicleWidths.${nextChronicleWidth(chronicleWidth)}`),
         });
 
-  return (
+  const [noticeTarget, setNoticeTarget] = useState<HTMLDivElement | null>(null);
+  const header = (
     <header
       id="match-topbar"
       className="topbar"
@@ -162,8 +159,10 @@ export function ActiveMatchTopbar({
           wordmarkSrc={appWordmarkSrc}
         />
         <div className="topbarMeta">
-          <AppRuntimeStatus statusLabel={appStatusLabel} />
-          <ConnectionBadge text={statusText} state={badgeState ?? connection} />
+          <AppRuntimeStatus
+            statusLabel={appStatusLabel}
+            privateInternetBeta={privateInternetBeta}
+          />
         </div>
       </div>
       {practiceStatus}
@@ -173,7 +172,6 @@ export function ActiveMatchTopbar({
       />
       {activeMatchIsGame ? (
         <div className="toolbar">
-          {reportOptions && <ReportIssue {...reportOptions} compact />}
           <button
             className={`button iconOnly topbarUndoToggle ${undoPanelOpen ? "active" : ""} ${pendingUndo ? "attention" : ""}`}
             onClick={onToggleUndoPanel}
@@ -184,16 +182,6 @@ export function ActiveMatchTopbar({
             type="button"
           >
             <RotateCcw size={16} />
-          </button>
-          <button
-            className="button iconOnly"
-            onClick={onRequestHumanAiAdvice}
-            disabled={!canRequestHumanAiAdvice || humanAiAdviceLoading}
-            title={t("askAi")}
-            aria-label={t("askAi")}
-            type="button"
-          >
-            <Brain size={16} />
           </button>
           {canOpenDeckGuide ? (
             <button
@@ -210,6 +198,7 @@ export function ActiveMatchTopbar({
             <button
               className="button"
               onClick={onReconnect}
+              data-manual-reconnect
               disabled={!canReconnect}
               title={t("reconnect")}
               type="button"
@@ -279,6 +268,24 @@ export function ActiveMatchTopbar({
               {t("cancelSimulation")}
             </button>
           ) : null}
+        </div>
+      ) : null}
+      <ServerOverview
+        csrf={
+          reportOptions.publicReporting === false
+            ? undefined
+            : reportOptions.csrf
+        }
+        seatBlocked={seatBlocked}
+        noticeTarget={hidden ? noticeTarget : null}
+      />
+      <ConnectionStatus
+        text={statusText}
+        state={badgeState ?? connection}
+        reportOptions={{ ...reportOptions, area: workspace }}
+      />
+      {activeMatchIsGame ? (
+        <div className="toolbar matchRailControls">
           {railMenu}
           <button
             className={`button iconOnly rightRailHeaderToggle ${rightRailCollapsed ? "is-hidden" : "is-visible"}`}
@@ -297,34 +304,14 @@ export function ActiveMatchTopbar({
           </button>
         </div>
       ) : null}
-      {humanAiAdvice || humanAiAdviceError || humanAiAdviceLoading ? (
-        <div className="humanAiAdviceOverlay" role="presentation">
-          <section
-            className="humanAiAdviceDialog"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("aiAdvice")}
-          >
-            <div className="humanAiAdviceHeader">
-              <strong>{t("aiAdvice")}</strong>
-              <button
-                className="button iconOnly"
-                type="button"
-                onClick={onCloseHumanAiAdvice}
-                aria-label={t("closeAdvice")}
-                title={t("close")}
-              >
-                <X size={15} />
-              </button>
-            </div>
-            <p>
-              {humanAiAdviceLoading
-                ? t("aiLoading")
-                : humanAiAdviceError || humanAiAdvice}
-            </p>
-          </section>
-        </div>
-      ) : null}
+      {!hidden && accessPanel}
     </header>
+  );
+  return (
+    <>
+      {hidden && accessPanel}
+      {hidden && <div className="matchServerNotice" ref={setNoticeTarget} />}
+      {header}
+    </>
   );
 }

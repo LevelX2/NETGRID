@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain an action. Offer to remove up to 3 specific virus counters from the Corp for a specific number of bits from the Corp's bit pool. If the Corp accepts, reduce its bits and increase your bits appropriately, and then remove the specified virus counters from the Corp.",
+      "Gain an action. Offer to remove up to 3 specific virus counters from the Corp in exchange for a specified number of credits from its credit pool. If the Corp accepts, transfer those credits to your pool, then remove the specified virus counters.",
     localizations: {
       de: {
         title: "Verborgene Informationen",

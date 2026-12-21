@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put [2] from the bank on Spin Chip when it is installed. Spin Chip can have an icebreaker installed in it whose MU cost is no greater than 1. Use the bits on Spin Chip only to pay for using this icebreaker during runs. If you use any of these bits, replace them from the bank at the start of your next turn.",
+      "When you install Spin Chip, put [2] from the bank on it. You may install one icebreaker with an MU cost of 1 or less in Spin Chip. Use these credits only to pay for using that icebreaker during runs. Replace any credits you use with credits from the bank at the start of your next turn.",
     localizations: {
       fr: {
         title: "Puce Spin Eurocorpse™",

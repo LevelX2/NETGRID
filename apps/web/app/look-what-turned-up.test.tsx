@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -86,16 +87,7 @@ it.each(["de", "en", "fr"] as const)(
         const html = render();
         expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
         expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
-        const plainText = html
-          // Credit icons retain the canonical localized amount as their image label.
-          .replace(
-            /<span\b(?=[^>]*\brole="img")(?=[^>]*\bdata-credit-amount=)[^>]*\baria-label="([^"]*)"[^>]*>[\s\S]*?<\/span>/g,
-            "$1",
-          )
-          .replace(/<[^>]*>/g, "")
-          .replace(/&#x27;/g, "'")
-          .replace(/&quot;/g, '"')
-          .replace(/&amp;/g, "&");
+        const plainText = accessibleCreditText(html);
         const status = result!.publicPayload.drawInstallStatus;
         if (status === "declined") {
           const drawOnly = {

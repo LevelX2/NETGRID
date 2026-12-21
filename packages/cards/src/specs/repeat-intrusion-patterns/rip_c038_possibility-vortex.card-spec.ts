@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ Give a breaker 1 RIP if any breaker has RIP.\n→ End the run.\n+1 strength per RIP on all icebreakers.\nAfter encounter: give each breaker used 1 RIP.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+      "→ If an icebreaker has a RIP counter, put 1 RIP counter on an icebreaker of your choice.\n→ End the run.\n+1 strength per RIP counter on the Runner’s icebreakers.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Wirbel der Möglichkeiten",
         rulesText:
-          "→ 1 RIP-Marker auf einen Icebreaker, falls einer RIP hat.\n→ Runende.\n+1 Stärke je RIP-Marker auf Icebreakern.\nNach Begegnung: 1 RIP-Marker je benutztem Icebreaker.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "→ Hat ein Icebreaker einen RIP-Marker, lege 1 RIP-Marker auf einen Icebreaker deiner Wahl.\n→ Beende den Run.\nDieses ICE erhält +1 Stärke pro RIP-Marker auf Icebreakern.\nNach der Begegnung erhält jeder hier eingesetzte Icebreaker 1 RIP-Marker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Tourbillon des possibles",
         rulesText:
-          "→ Placez 1 pion RIP sur un brise-glace si au moins un brise-glace porte un pion RIP.\n→ Mettez fin au piratage.\n+1 en force par pion RIP sur l’ensemble des brise-glaces.\nAprès la rencontre : donnez 1 pion RIP à chaque brise-glace utilisé.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "→ Si un brise-glace porte un pion RIP, placez 1 pion RIP sur un brise-glace de votre choix.\n→ Mettez fin au piratage.\nCette glace gagne +1 en force par pion RIP sur les brise-glaces du Runner.\nAprès la rencontre, placez 1 pion RIP sur chaque brise-glace utilisé ici.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

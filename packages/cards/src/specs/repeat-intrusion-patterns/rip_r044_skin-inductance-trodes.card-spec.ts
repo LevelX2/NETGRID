@@ -38,7 +38,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "A, T : Lancez un piratage. Pendant celui-ci, ignorez toutes les sous-routines AP ainsi que les dégâts réseau et cérébraux. Chaque glace rencontrée gagne +2 en force.",
+          "A, T : Effectuez un piratage. Pendant celui-ci, ignorez toutes les routines AP ainsi que les dégâts réseau et cérébraux. Chaque glace rencontrée gagne +2 en force.",
       },
     },
   },

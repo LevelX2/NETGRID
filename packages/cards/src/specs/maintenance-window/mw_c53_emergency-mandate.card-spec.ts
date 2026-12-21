@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "While this agenda is in the Corporation's score area, do 2 net damage to the Runner after the first time they receive at least 1 tag each turn.",
+      "While this agenda is in the Corp's score area, do 2 Net damage to the Runner after the first time they receive at least 1 tag each turn.",
     localizations: {
       fr: {
         title: "Mandat d’urgence",

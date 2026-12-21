@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score this agenda, for each excess advancement counter you may search Archives for an operation or choose one from HQ. Show it to Runner and place it face down here. You may play operations on this agenda as if stored in HQ.",
+      "When you score this agenda, for each excess advancement counter you may search Archives for an operation or choose one from HQ. Show it to the Runner and place it face down here.\nYou may play operations on this agenda as if they were in HQ.",
     localizations: {
       de: {
         title: "Tresor für Notfallpläne",
         rulesText:
-          "Beim Werten darfst du je überschüssigem Entwicklungsmarker eine Operation im Archiv suchen oder aus dem HQ wählen. Zeige sie dem Runner und lege sie verdeckt hier ab. Spiele hier abgelegte Operationen wie aus dem HQ.",
+          "Wenn du diese Agenda wertest, darfst du für jeden überschüssigen Entwicklungsmarker eine Operation im Archiv suchen oder aus dem HQ wählen. Zeige sie dem Runner und lege sie verdeckt auf diese Agenda.\nDu darfst diese Operationen wie aus dem HQ spielen.",
       },
       fr: {
         title: "Coffre des plans d’urgence",
         rulesText:
-          "Lorsque vous marquez cet Agenda, pour chaque pion d’avancement au-delà de son seuil d’avancement, vous pouvez chercher une opération dans les Archives ou en choisir une dans le HQ. Montrez-la au Runner, puis placez-la face cachée sur cet Agenda. Vous pouvez jouer toute opération ainsi hébergée comme si elle était stockée dans le HQ.",
+          "Lorsque vous marquez cet Agenda, pour chaque pion Avancement excédentaire, vous pouvez chercher une opération dans les Archives ou en choisir une dans le HQ. Montrez-la au Runner, puis placez-la face cachée sur cet Agenda. Vous pouvez jouer toute opération ainsi hébergée comme si elle était stockée dans le HQ.",
       },
     },
   },

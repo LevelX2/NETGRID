@@ -1,3 +1,4 @@
+import { assessPaidFortIceStrength } from "./paid-fort-ice-strength-plan";
 import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
 import { reviewIceLayer, centralCover } from "./ice-layer-review";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
@@ -8,7 +9,7 @@ import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 import {
   corpRootToHqPreparationSignal,
-  corpRootToHqRepairRejectionEvidence,
+  corpRootToHqRepairDisposition,
   isCorpRootToHqSource,
 } from "./root-to-hq-preparation";
 import {
@@ -21,6 +22,7 @@ import { corpRootToHqSignal } from "./root-to-hq";
 import { corpMaintenancePairStrainRepairSignal } from "./maintenance-pair-strain-repair";
 import { corpStartSubtypeStrainRepairSignal } from "./start-subtype-strain-repair";
 import { corpSuccessfulRunIceStrainSignal } from "./successful-run-ice-strain";
+import { corpSuccessfulRunGripShuffleSignal } from "./successful-run-grip-shuffle";
 import {
   isStoredAccessLimitSource,
   storedAccessLimitPreparationSignal,
@@ -595,6 +597,7 @@ function bindDefenseCandidates(
     signal.phase === "resolve_encounter_augmentation" ||
     signal.phase === "resolve_root_to_hq" ||
     signal.phase === "resolve_global_ice_strain" ||
+    signal.phase === "resolve_successful_run_grip_shuffle" ||
     signal.phase === "resolve_maintenance_pair_strain_repair" ||
     signal.phase === "resolve_start_subtype_strain_repair" ||
     signal.phase === "resolve_corp_maintenance" ||
@@ -609,6 +612,8 @@ function bindDefenseCandidates(
           ? corpRezSubtypeChoiceSignal
           : signal.phase === "resolve_start_subtype_strain_repair"
             ? corpStartSubtypeStrainRepairSignal
+          : signal.phase === "resolve_successful_run_grip_shuffle"
+            ? corpSuccessfulRunGripShuffleSignal
           : signal.phase === "resolve_global_ice_strain"
             ? corpSuccessfulRunIceStrainSignal
             : signal.phase === "resolve_root_to_hq"
@@ -723,6 +728,7 @@ function bindDefenseCandidates(
       signal.phase === "resolve_breaker_counter" ||
       signal.phase === "resolve_subroutine_mode" ||
       signal.phase === "resolve_paid_break_countertrace" ||
+      signal.phase === "resolve_aardvark_interception" ||
       signal.phase === "resolve_runner_bad_publicity" ||
       signal.phase === "resolve_ice_protection_or_recovery" ||
       signal.phase === "resolve_scored_ice_install" ||
@@ -826,6 +832,13 @@ function bindDefenseCandidates(
           !signal.sourceDefinitionIds.includes(candidate.sourceDefinitionId))
       )
         return false;
+      if (signal.phase === "purchase_paid_fort_ice_strength") {
+        const facts = maintenanceCurrentDomainFacts(context.input, context.domain);
+        const current = assessPaidFortIceStrength(
+          context.input, candidate, facts.scoreProjects, facts.centralDefenseAllocation,
+        )?.signal;
+        return current?.defenseId === signal.defenseId && current.value === signal.value;
+      }
       if (signal.phase === "repair_ice_counters") {
         const facts = maintenanceCurrentDomainFacts(
           context.input,
@@ -2689,6 +2702,7 @@ function compareScoreProtectionInstallRoutes(
 
 export type CorpDefenseActionDisposition = {
   actionId: string;
+  classification?: "explicitly_nonproductive" | "assessment_unknown";
   evidenceCode: string;
 };
 
@@ -2755,6 +2769,19 @@ export function corpDefenseActionDispositions(
     const sourceAction = context.input.legalActions.find(
       (a) => a.actionId === candidate.actionId,
     );
+    const strength = assessPaidFortIceStrength(
+      context.input,
+      candidate,
+      corpDomainIfAvailable(context)?.scoreProjects ?? [],
+      centralAllocation,
+    );
+    if (strength && !strength.signal) {
+      byActionId.set(candidate.actionId, {
+        actionId: candidate.actionId,
+        evidenceCode: strength.evidenceCode,
+      });
+      continue;
+    }
     const repairFacts = context.domain as
       | { scoreProjects?: readonly CorpScoreProjectSignal[] }
       | undefined;
@@ -2766,16 +2793,16 @@ export function corpDefenseActionDispositions(
         context.input,
         context.domain,
       );
-      const evidenceCode = corpRootToHqRepairRejectionEvidence(
+      const disposition = corpRootToHqRepairDisposition(
         context.input,
         candidate,
         facts.scoreProjects,
         centralAllocation,
       );
-      if (evidenceCode) {
+      if (disposition) {
         byActionId.set(candidate.actionId, {
           actionId: candidate.actionId,
-          evidenceCode,
+          ...disposition,
         });
         continue;
       }

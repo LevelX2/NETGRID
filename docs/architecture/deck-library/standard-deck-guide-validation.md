@@ -12,6 +12,14 @@ englische Inhalt oder ist ein Sprachinhalt unvollständig, ist der Guide
 sein. Die Oberfläche darf für eine fehlende Sprache ausschließlich auf den
 fachlich festgelegten englischen Inhalt zurückfallen.
 
+Im Fließtext steht `{deckName}` für das eigene Deck. Ein Verweis auf ein
+anderes Standarddeck verwendet dessen ID, etwa
+`{deckName:standard_runner_rd_express}`. Der Dialog setzt beide Namen aus dem
+[Namenskatalog](../../../apps/web/i18n/standard-deck-names.json) in der
+gewählten Oberflächensprache ein. Bei französischer Oberfläche bleiben
+die Namen auch innerhalb englischer Absätze französisch und tragen
+`lang="fr"`. Die Kartentitel in `keyCards` bleiben davon unberührt.
+
 ## Laufzeitvertrag
 
 Beim Serverstart werden Standarddeck-Anleitungen ausschließlich gegen den

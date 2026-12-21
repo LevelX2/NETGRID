@@ -10,7 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Roll three dice. Gain that many bits.",
+    rulesText: "Roll three dice. Gain credits equal to the sum of the rolls.",
     localizations: {
       fr: {
         title: "Qui trouve, garde",

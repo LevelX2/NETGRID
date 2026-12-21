@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Shuffle your hand, heap, and stack together, and then draw five cards. When you play MIT West Tier, remove it from the game instead of trashing it.",
+      "Shuffle your hand, heap, and stack together, then draw five cards.\nWhen you play MIT West Tier, remove it from the game instead of trashing it.",
     localizations: {
       fr: {
         title: "Pavillon ouest du MIT",

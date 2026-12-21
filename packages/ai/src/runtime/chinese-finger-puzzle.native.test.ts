@@ -6,6 +6,7 @@ import {
 import { addCorpCardToHqForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { applyAction } from "../../../engine/src/index";
 import { readPostInstallSourceRezBranches } from "../corp/defense/post-install-source-rez-branches";
+import { costProfileForAction } from "../actions/action-cost-timing";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
@@ -110,9 +111,13 @@ describe.each(strengthCounterCards)(
       expect(s.cardInstances[f.ice]!.counters?.[counterType]).toBe(2);
       assertReplay(before, s);
     });
-    it.each([false, true])(
-      "native Defense target and Runner resource tradeoff with expiring payment %s",
-      (expiring) => {
+    it.each([
+      { expiring: false, limited: false },
+      { expiring: true, limited: false },
+      { expiring: false, limited: true },
+    ])(
+      "native Defense target and Runner tradeoff (expiring=$expiring limited=$limited)",
+      ({ expiring, limited }) => {
         const f = fixture();
         const { corpDeck, runnerDeck } = f;
         const raptor = f.state.runner.rig.programs.find(
@@ -129,6 +134,7 @@ describe.each(strengthCounterCards)(
         );
         s = passed(s);
         if (expiring) s.run!.badPublicityCredits = 3;
+        if (limited) s.runner.credits = 2;
         const before = structuredClone(s);
         for (const side of ["corp", "runner"] as const) {
           const deck = side === "corp" ? corpDeck : runnerDeck;
@@ -153,8 +159,18 @@ describe.each(strengthCounterCards)(
           if (side === "runner") {
             expect(
               input.legalActions.some((a) => a.payload?.decision === "pay"),
-            ).toBe(true);
-            expect(s.runner.credits).toBeGreaterThanOrEqual(3);
+            ).toBe(!limited);
+            const freeOffers = input.legalActions.filter(
+              (a) =>
+                a.payload?.decision === "accept" ||
+                a.payload?.decision === "forgo",
+            );
+            expect(freeOffers.length).toBeGreaterThan(0);
+            for (const free of freeOffers) {
+              const profile = costProfileForAction(free);
+              expect(profile.creditCost).toBe(0);
+              expect(profile.additionalCosts).not.toContain("paymentAmount");
+            }
           }
           const original = structuredClone(input),
             d = chooseAiAction(input);

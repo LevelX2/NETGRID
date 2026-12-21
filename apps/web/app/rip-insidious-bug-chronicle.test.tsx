@@ -33,9 +33,9 @@ it.each([
   [
     "fr",
     fr,
-    "2 marqueurs Bug placés",
-    "2 marqueurs Bug retirés",
-    "ne peut pas activer cette glace",
+    "2 pions Bug placés",
+    "2 pions Bug retirés",
+    "ne peut pas rezzer cette glace",
   ],
 ] as const)(
   "shows the positional marker and purge, not the hidden ICE identity, in %s",

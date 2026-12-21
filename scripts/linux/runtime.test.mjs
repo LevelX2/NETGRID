@@ -1,7 +1,44 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { configuration } from "./runtime.mjs";
+import { EventEmitter } from "node:events";
+import { configuration, superviseChild } from "./runtime.mjs";
+
+function simulateExit(role, request, code, signal = null, delivered = true) {
+  const parent = new EventEmitter();
+  const child = new EventEmitter();
+  const forwarded = [];
+  child.kill = (value) => {
+    forwarded.push(value);
+    return delivered;
+  };
+  superviseChild(role, child, parent);
+  if (request) parent.emit(request);
+  assert.deepEqual(forwarded, request ? [request] : []);
+  assert.equal(parent.exitCode, undefined);
+  child.emit("exit", code, signal);
+  return parent.exitCode;
+}
+
+test("wertet den angeforderten Webstopp per SIGTERM als Erfolg", () => {
+  assert.equal(simulateExit("web", "SIGTERM", 143), 0);
+  assert.equal(simulateExit("web", "SIGTERM", null, "SIGTERM"), 0);
+  assert.equal(simulateExit("web", "SIGTERM", 0), 0);
+});
+
+test("meldet 143 ohne zugestelltes SIGTERM an den Webclient als Fehler", () => {
+  assert.equal(simulateExit("web", null, 143), 143);
+  assert.equal(simulateExit("web", null, null, "SIGTERM"), 143);
+  assert.equal(simulateExit("web", "SIGINT", 143), 143);
+  assert.equal(simulateExit("web", "SIGTERM", 143, null, false), 143);
+});
+
+test("erhält andere Fehler beim Webstopp und den Status des Spielservers", () => {
+  assert.equal(simulateExit("web", "SIGTERM", 2), 2);
+  assert.equal(simulateExit("web", "SIGTERM", null, "SIGKILL"), 1);
+  assert.equal(simulateExit("server", "SIGTERM", 143), 143);
+  assert.equal(simulateExit("server", "SIGTERM", null, "SIGTERM"), 0);
+});
 
 const env = {
   NETGRID_WEB_BASE_URL: "https://netgrid.example",
@@ -51,6 +88,70 @@ test("isoliert Programm, Datenbank und private Origin vom Entwicklungsprofil", (
   );
   assert.equal(server.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD, undefined);
   assert.equal(server.NODE_OPTIONS, undefined);
+});
+test("aktiviert die Terminplanung nur für die vorgesehene Linux-Datenbank", () => {
+  const config = { ...env, NETGRID_WEB_UPDATES: "enabled" };
+  assert.throws(
+    () => configuration("server", config),
+    /linux_update_data_root_invalid/,
+  );
+  assert.equal(configuration("web", config).NETGRID_WEB_UPDATES, undefined);
+  assert.equal(configuration("server", env).NETGRID_WEB_UPDATES, undefined);
+  if (process.platform === "linux")
+    assert.equal(
+      configuration("server", {
+        ...config,
+        NETGRID_DATA_ROOT: "/var/lib/netgrid",
+      }).NETGRID_WEB_UPDATES,
+      "enabled",
+    );
+});
+test("reicht die Update-Konfiguration ausschließlich an den aktivierten Spielserver weiter", () => {
+  const options = {
+    ...env,
+    NETGRID_DATA_ROOT: "/var/lib/netgrid",
+    NETGRID_WEB_UPDATES: "enabled",
+    NETGRID_UPDATE_GITHUB_TOKEN: "synthetic",
+    NETGRID_UPDATE_PUBLIC_KEY_FILE: "/etc/netgrid/example.pem",
+  };
+  for (const key of [
+    "NETGRID_UPDATE_GITHUB_TOKEN",
+    "NETGRID_UPDATE_PUBLIC_KEY_FILE",
+  ]) {
+    assert.equal(configuration("server", options)[key], options[key]);
+    assert.equal(
+      configuration("server", { ...options, NETGRID_WEB_UPDATES: "disabled" })[
+        key
+      ],
+      undefined,
+    );
+    for (const role of ["web", "account-auth", "storage-admin"])
+      assert.equal(configuration(role, options)[key], undefined);
+  }
+});
+test("beschränkt die feste CDN-Weiterleitung auf den aktivierten Spielserver", () => {
+  const options = {
+    ...env,
+    NETGRID_DATA_ROOT: "/var/lib/netgrid",
+    NETGRID_WEB_UPDATES: "enabled",
+    NETGRID_UPDATE_CDN_PROXY: "enabled",
+    HTTPS_PROXY: "http://untrusted.invalid",
+    NO_PROXY: "*",
+  };
+  const server = configuration("server", options);
+  assert.equal(server.NODE_USE_ENV_PROXY, "1");
+  assert.equal(server.HTTPS_PROXY, "http://127.0.0.1:19289");
+  assert.equal(server.NO_PROXY, "api.github.com,localhost,127.0.0.1,::1");
+  for (const other of [
+    configuration("server", { ...options, NETGRID_WEB_UPDATES: "disabled" }),
+    configuration("server", { ...options, NETGRID_UPDATE_CDN_PROXY: "off" }),
+    configuration("web", options),
+    configuration("storage-admin", options),
+    configuration("account-auth", options),
+  ]) {
+    for (const key of ["HTTPS_PROXY", "NO_PROXY", "NODE_USE_ENV_PROXY"])
+      assert.equal(other[key], undefined);
+  }
 });
 test("übergibt Mailkonfiguration nur dem Spielserver", () => {
   const mail = {
@@ -128,4 +229,47 @@ test("weist ungültige Startparameter vor dem Prozessstart ab", () => {
     /linux_token_salt_required/,
   );
   assert.throws(() => configuration("../other", env), /linux_role_required/);
+});
+
+test("requires every updater component and only relocatable package links", async (t) => {
+  const { mkdir, mkdtemp, rm, symlink, writeFile } =
+    await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { checkTree } = await import("./runtime.mjs");
+  const root = await mkdtemp(path.join(tmpdir(), "netgrid-release-tree-"));
+  t.after(() => rm(root, { force: true, recursive: true }));
+  for (const rel of [
+    "server.mjs",
+    "storage-admin.mjs",
+    "updater/update-service.mjs",
+    "updater/update-plan.mjs",
+    "updater/update-stage.mjs",
+    "updater/update-pin.mjs",
+    "updater/update-archive.mjs",
+    "updater/update-archive.py",
+    "updater/netgrid-updater.service",
+    "deck-export.mjs",
+    "account-auth.mjs",
+    "apps/web/server.js",
+    "apps/web/.next-linux/BUILD_ID",
+    "apps/web/public/brand/netgrid.ico",
+    "apps/web/public/brand/netgrid-wordmark-cyber-v1.png",
+    "build.json",
+  ]) {
+    const file = path.join(root, rel);
+    await mkdir(path.dirname(file), { recursive: true });
+    await writeFile(file, "");
+  }
+  assert.throws(() => checkTree(root), /release\/update-trust\.mjs/);
+  await mkdir(path.join(root, "release"));
+  await writeFile(path.join(root, "release", "update-trust.mjs"), "");
+  if (process.platform !== "win32")
+    await symlink("server.mjs", path.join(root, "server-alias.mjs"));
+  assert.doesNotThrow(() => checkTree(root));
+  await symlink(
+    path.join(root, process.platform === "win32" ? "release" : "server.mjs"),
+    path.join(root, "host-path.mjs"),
+    process.platform === "win32" ? "junction" : "file",
+  );
+  assert.throws(() => checkTree(root), /linux_external_link:host-path\.mjs/);
 });

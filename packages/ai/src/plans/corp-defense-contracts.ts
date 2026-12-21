@@ -38,6 +38,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_maintenance_pair_strain_repair"
     | "resolve_start_subtype_strain_repair"
     | "resolve_global_ice_strain"
+    | "resolve_successful_run_grip_shuffle"
     | "resolve_ice_reserve"
     | "resolve_corp_maintenance"
     | "resolve_rez_subtype"
@@ -59,6 +60,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_hardware_trash"
     | "resolve_subroutine_mode"
     | "resolve_paid_break_countertrace"
+    | "resolve_aardvark_interception"
     | "resolve_runner_bad_publicity"
     | "resolve_ice_protection_or_recovery"
     | "recover_defense_card_from_archives"
@@ -70,6 +72,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "rez_response"
     | "activate_run_defense"
     | "repair_ice_counters"
+    | "purchase_paid_fort_ice_strength"
     | "prepare_maintenance"
     | "repair_ice_maintenance"
     | "recover_exposed_agenda"
@@ -189,6 +192,15 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         selectedOptionId: string;
       }
     | {
+        kind: "successful_run_grip_shuffle";
+        choiceId: string;
+        choiceSource: string;
+        sourceStateVersion: number;
+        sourceCardId: string;
+        runId: RunId;
+        selectedOptionId: "decline" | "shuffle_grip";
+      }
+    | {
         kind: "global_ice_strain";
         choiceId: string;
         choiceSource: "successful_run.corp_ice_strain";
@@ -286,6 +298,17 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         choiceId: string;
         sourceStateVersion: number;
         selectedOptionId: string;
+      }
+    | {
+        kind: "aardvark_interception";
+        choiceId: string;
+        sourceStateVersion: number;
+        runId: RunId;
+        sourceId: string;
+        breakerId: string;
+        iceId: string;
+        rezCredits: number;
+        selectedOptionId: "rez_trash_worm" | "decline";
       }
     | {
         kind: "paid_break_countertrace";

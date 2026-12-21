@@ -7,11 +7,14 @@ describe("AI plan-first decision export", () => {
   it("exports the structured authority contract without legacy score semantics", () => {
     const output = serializeAiPlanFirstDecisionVisibleJsonExport(
       trace(),
-      "trace",
       "2026-07-26T12:00:00.000Z",
     );
     const parsed = JSON.parse(output) as { display: Record<string, unknown> };
 
+    expect(parsed).toMatchObject({
+      mode: "trace",
+      source: { matchId: "match-plan-first", side: "corp", stateVersion: 7 },
+    });
     expect(parsed.display).toMatchObject({
       contractStatus: "plan_first",
       selectedLegalAction: { actionId: "corp.draw", actionType: "draw_card" },

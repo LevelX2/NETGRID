@@ -167,6 +167,7 @@ for (const name of (await readdir(workingSpecDir))
         .find((v) => ["wall", "code_gate", "sentry"].includes(v));
   if (family === "ice") assert.ok(iceKind, `Unbound ICE type: ${printingId}`);
   const unique =
+    spec.engine.unique?.kind === "unique_by_title" ||
     subtypes.includes("unique") ||
     numeric.unique === true ||
     spec.engine.characteristics.unique === true;

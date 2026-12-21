@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Wartung am kritischen Pfad",
         rulesText:
-          "Zahle eine Aktion oder [4]. Zahle zusätzlich [2] und 1 Agendapunkt, wirf eine zufällige HQ-Karte ab und senke dein Handkartenlimit dauerhaft um 1. Suche in F&E eine Karte, nimm sie ins HQ und mische F&E. Nur bei einem Handkartenlimit von mindestens 1.",
+          "Gib eine Aktion aus oder zahle [4]. Zahle außerdem [2] und 1 Agendapunkt, wirf eine zufällige Karte aus dem HQ ab und senke dein Handkartenlimit dauerhaft um 1. Suche in F&E eine Karte, nimm sie ins HQ und mische F&E. Nutze diese Fähigkeit nur, wenn dein Handkartenlimit mindestens 1 beträgt.",
       },
     },
   },

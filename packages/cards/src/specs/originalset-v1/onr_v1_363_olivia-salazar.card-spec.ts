@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "For half cost, rounded down, rez a piece of ice installed on this fort. Derez that ice at the end of the run. Use this ability only once during each run on this fort.",
+      "During a run on this fort, you may rez a piece of ice installed here for half its rez cost, rounded down. Derez that ice at the end of the run.\n\nUse only once per run on this fort.",
     localizations: {
       fr: {
         title: "Olivia Salazar",

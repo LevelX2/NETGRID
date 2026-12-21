@@ -1,6 +1,7 @@
 import { isCorpArchivesRootContinuation } from "../runtime/corp-archives-root-input";
 import {
   isCardDefinitionId,
+  isCanonicalCapabilityId,
   type Side,
   type VisibleChoiceRequest,
 } from "@netgrid/shared";
@@ -21,6 +22,64 @@ export function sanitizeChoiceContinuation(
     value.createdAtStateVersion !== stateVersion
   ) {
     return undefined;
+  }
+  if (
+    value.family === "corp_fort_capacity_cleanup" &&
+    playerViewSide === "corp" &&
+    choiceSide === "corp" &&
+    isCardDefinitionId(value.sourceCardDefinitionId) &&
+    value.sourceCardDefinitionId === sourceCardDefinitionId &&
+    /^r[1-9][0-9]*$/.test(value.serverId) &&
+    value.candidateCardInstanceIds.length > 1 &&
+    value.candidateCardInstanceIds.every(isNonEmptyString) &&
+    new Set(value.candidateCardInstanceIds).size ===
+      value.candidateCardInstanceIds.length
+  ) {
+    const paid = value.paidActivatedAbility;
+    if (
+      paid !== undefined &&
+      (paid?.kind !== "card_effect_activated" ||
+        !isNonEmptyString(paid.sourceCardId) ||
+        !isCardDefinitionId(paid.sourceDefinitionId) ||
+        !isCanonicalCapabilityId(paid.sourceAbilityId) ||
+        paid.sourceServerId !== value.serverId ||
+        paid.nextEffectIndex !== 0 ||
+        paid.creditGainOrdinal !== 0 ||
+        paid.originalActionPayload?.targetDefinitionId !==
+          value.sourceCardDefinitionId ||
+        paid.originalActionPayload.targetServerId !== value.serverId ||
+        paid.originalActionPayload.cardImplementationAbilityId !==
+          paid.sourceAbilityId ||
+        paid.originalActionPayload.cardId !== paid.sourceCardId)
+    )
+      return undefined;
+    return {
+      family: value.family,
+      ...(paid
+        ? {
+            paidActivatedAbility: {
+              kind: paid.kind,
+              sourceCardId: paid.sourceCardId,
+              sourceDefinitionId: paid.sourceDefinitionId,
+              sourceAbilityId: paid.sourceAbilityId,
+              sourceServerId: value.serverId,
+              nextEffectIndex: paid.nextEffectIndex,
+              creditGainOrdinal: paid.creditGainOrdinal,
+              originalActionPayload: {
+                cardId: paid.sourceCardId,
+                cardImplementationAbilityId: paid.sourceAbilityId,
+                targetDefinitionId: value.sourceCardDefinitionId,
+                targetServerId: value.serverId,
+              },
+            },
+          }
+        : {}),
+      originActionId: value.originActionId,
+      createdAtStateVersion: stateVersion,
+      sourceCardDefinitionId: value.sourceCardDefinitionId,
+      serverId: value.serverId,
+      candidateCardInstanceIds: [...value.candidateCardInstanceIds],
+    };
   }
   if (
     value.family === "optional_trace" &&

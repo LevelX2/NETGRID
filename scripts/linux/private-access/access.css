@@ -157,3 +157,15 @@ nav {
   gap: 8px;
   margin-top: 20px;
 }
+.language-choice {
+  display: flex;
+  justify-content: flex-end;
+}
+#language {
+  color: inherit;
+  background: #050f1b;
+  border: 1px solid #548194;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font: inherit;
+}

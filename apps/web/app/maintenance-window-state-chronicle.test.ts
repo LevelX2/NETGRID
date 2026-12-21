@@ -219,7 +219,7 @@ describe("Maintenance Window state-action chronicle", () => {
           );
           expect(item.title).not.toMatch(/unbekannt|unknown|inconnue?/u);
           expect(item.title).toMatch(/Wartung|maintenance/u);
-          expect(item.title).toContain(card.cardType === "ice" ? "HQ" : "1");
+          expect(item.title).toContain(card.cardType === "ice" ? locale === "fr" ? "QG" : "HQ" : "1");
           if (locale === "de") {
             const plain = formatChronicleEvent(event, viewer, {
               cardTitle: card.title,

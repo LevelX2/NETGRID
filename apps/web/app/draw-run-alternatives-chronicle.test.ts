@@ -158,7 +158,7 @@ it.each(["de", "en", "fr"] as const)(
           c.translate("details.successfulRunCreditChoice", {
             subject,
             source,
-            server: "HQ",
+            server: locale === "fr" ? "QG" : "HQ",
             amount: reward,
           }),
         );
@@ -171,7 +171,7 @@ it.each(["de", "en", "fr"] as const)(
             option === "access"
               ? "details.successfulRunCreditAccess"
               : "details.successfulRunCreditTaken",
-            { subject, source, server: "HQ", amount: reward },
+            { subject, source, server: locale === "fr" ? "QG" : "HQ", amount: reward },
           ),
         );
         expect(state.runner.credits).toBe(

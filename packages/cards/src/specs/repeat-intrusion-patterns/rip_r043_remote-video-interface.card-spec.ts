@@ -19,7 +19,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "A: Gain [5] if you accessed an agenda this turn, but didn't score it. You may access an agenda but not score it while Remote Video Interface is installed.",
+      "A: Gain [5] if you accessed an agenda this turn but did not steal it.\nWhile Remote Video Interface is installed, you may access an agenda without stealing it.",
     localizations: {
       de: {
         title: "Video-Fernschnittstelle",
@@ -30,7 +30,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "A: Erhalte [5], wenn du in diesem Zug auf eine Agenda zugegriffen, sie aber nicht gestohlen hast. Solange diese Hardware installiert ist, darfst du auf eine Agenda zugreifen, ohne sie zu stehlen.",
+          "A: Erhalte [5], wenn du in diesem Zug auf eine Agenda zugegriffen, sie aber nicht gestohlen hast.\nSolange diese Hardware installiert ist, darfst du auf eine Agenda zugreifen, ohne sie zu stehlen.",
       },
       fr: {
         title: "Interface vidéo à distance",
@@ -41,7 +41,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "A : Gagnez [5] si vous avez accédé à un projet ce tour-ci sans le marquer. Tant que cette interface est installée, vous pouvez accéder à un projet sans le marquer.",
+          "A : Gagnez [5] si vous avez accédé à un Agenda ce tour-ci sans le voler. Tant que ce matériel est installé, vous pouvez accéder à un Agenda sans le voler.",
       },
     },
   },

@@ -22,7 +22,7 @@ export const cardSpec = {
       fr: {
         title: "Du bâillon au casse-tête",
         rulesText:
-          "[2] : neutralisez une routine d’une glace.\n[3] : +2 en force.\n[3], T : sur la glace que vous venez de franchir, remplacez Mur ou Sentinelle par Porte de code jusqu’à ce qu’elle quitte le jeu. N’utilisez cette capacité qu’immédiatement après la rencontre, si ce programme a neutralisé toutes ses routines.",
+          "[2] : Neutralisez une routine d’une glace.\n[3] : +2 en force.\n[3], T : Sur la glace que vous venez de franchir, remplacez Mur ou Sentinelle par Porte de code jusqu’à ce qu’elle quitte le jeu. N’utilisez cette capacité qu’immédiatement après la rencontre, si ce programme a neutralisé toutes ses routines.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("convert_just_passed_ice_subtype"),
@@ -33,7 +33,7 @@ export const cardSpec = {
       de: {
         title: "Vom Maulkorb zum Rätsel",
         rulesText:
-          "[2]: Brich eine ICE-Subroutine.\n[3]: +2 Stärke.\n[3], T: Ersetze beim gerade passierten ICE Wall oder Sentry durch Code Gate, bis es das Spiel verlässt. Nur direkt nach der Begegnung, wenn dieses Programm alle seine Subroutinen gebrochen hat.",
+          "[2]: Brich eine ICE-Subroutine.\n[3]: +2 Stärke.\n[3], T: Ersetze beim gerade passierten ICE Wall oder Sentry durch Code Gate, bis es das Spiel verlässt. Nutze diese Fähigkeit nur direkt nach der Begegnung, wenn dieses Programm alle Subroutinen dieses ICE gebrochen hat.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("convert_just_passed_ice_subtype"),

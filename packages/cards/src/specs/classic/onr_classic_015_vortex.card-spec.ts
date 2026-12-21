@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Wirbel",
         rulesText:
-          "*Du darfst [2] zahlen. Dann begegnet der Runner statt Vortex zu passieren dem äußersten gerezzten ICE eines Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
+          "*Du darfst [2] zahlen. Dann begegnet der Runner dem äußersten gerezzten ICE eines Datenforts deiner Wahl, statt Wirbel zu passieren. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
       },
     },
   },

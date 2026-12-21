@@ -102,7 +102,7 @@ it.each(
       {
         de: "für Installation und Rez",
         en: "trashed to install and rez",
-        fr: "détruite pour installer et activer",
+        fr: "effacée pour installer et rezzer",
       }[locale],
     );
     expect(install).toContain('data-credit-amount="2"');
@@ -112,7 +112,7 @@ it.each(
     const view = getPlayerView(choose(fMove.moved, "rez"), side);
     const accepted = render(locale, view, side);
     expect(accepted).toContain(
-      { de: "derezzt und von HQ", en: "moved it from HQ", fr: "déplacé de HQ" }[
+      { de: "derezzt und von HQ", en: "moved it from HQ", fr: "déplacé de QG" }[
         locale
       ],
     );
@@ -120,7 +120,7 @@ it.each(
       {
         de: "den verschobenen Sysop",
         en: "rezzed the moved Sysop",
-        fr: "a activé le Sysop déplacé",
+        fr: "a rezzé le Sysop déplacé",
       }[locale],
     );
     expect(accepted).toContain('data-credit-amount="2"');
@@ -131,7 +131,7 @@ it.each(
       side,
     );
     expect(declined).toContain(
-      { de: "ungerezzt gelassen", en: "derezzed in R", fr: "inactif dans R" }[
+      { de: "ungerezzt gelassen", en: "derezzed in R", fr: "non rezzé dans R" }[
         locale
       ],
     );

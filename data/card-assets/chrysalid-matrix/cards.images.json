@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "chrysalid-matrix",
   "imageFormat": "full_card",
-  "frameSHA256": "d9f6808d7ed086c794e2d2adef251061eb1e9c0db5499b5bc949e9f3a5e574c9",
+  "frameSHA256": "c2665ba0c3481f390557b07ad578be034a26eabe042bf73941d40c4fde5ff6b0",
   "cards": [
     {
       "cardId": 1001,
@@ -13,7 +13,7 @@
         "fr": "Projet Metaframe"
       },
       "artworkSHA256": "25e1a577a1ac088a203ad34cdc6173e262ed7d6d20b6227259072fde96dee541",
-      "printedSpecSHA256": "cdf49fa785f986fe46a97d46621bf47e34a3827610f7b7ec807d92a3de2cf772",
+      "printedSpecSHA256": "b31e9687d4b9da3146825711ef1f10e9d5e8fdfd5a401ec39e853c9215a9bb6f",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-de-67c2f50cbe49a532.webp",
         "sha256": "67c2f50cbe49a53204cd9344063c1562ec2d25c66856149e1feedd3173efa8ff"
@@ -23,8 +23,8 @@
         "sha256": "5acc8aff6a627e4f953500daa5be9ea66e0dd992cf7de79bbdee788eeac00df9"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-fr-5b57d4bcd2022cb6.webp",
-        "sha256": "5b57d4bcd2022cb6afa43b559bdf5bb0386afc568aaca47d404397c481c3c3a2"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c001-fr-18687a18bf61c23d.webp",
+        "sha256": "18687a18bf61c23d6d13503e40f5386e98ffc07f89a36ebb0c57396571f3d275"
       }
     },
     {
@@ -36,10 +36,10 @@
         "fr": "Maintenance du chemin critique"
       },
       "artworkSHA256": "cac7800c0b76867b1ce7e221fed06fe06ff68e05509e47bb60fb2f9c4b6e7a24",
-      "printedSpecSHA256": "53e9962fde33386cb449dc941754b8417b4174bda3a0397b5850da5e08f1ee70",
+      "printedSpecSHA256": "f0c4060f745d0b1855f3426322db381397be26466f197014675ca296eef09cf4",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c002-de-f0348d90717c634d.webp",
-        "sha256": "f0348d90717c634d2af3f42b88d0300de384ba808cb337df76c9d90ea7d46892"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c002-de-56b6405d765ef8d0.webp",
+        "sha256": "56b6405d765ef8d00a7750f34255e7d94c1e9b805add6a52269fde7f256f4ea6"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c002-en-bb3e9ce272b787c5.webp",
@@ -59,18 +59,18 @@
         "fr": "Coffre des plans d’urgence"
       },
       "artworkSHA256": "5e95f815cee844aa8269277cdfa6e57e42af9ddd2cfd8bdb417cfff0a691bf7d",
-      "printedSpecSHA256": "e7ecddd4a25d86a3f6436ff22d43933f307add871507d70e8979b405f4fa3000",
+      "printedSpecSHA256": "cbaecfea0d81813b25d2ed70c5760f4c7f867ae65ebf1cdf83c3dcc506179021",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-de-9b808eff209656ce.webp",
-        "sha256": "9b808eff209656cea587889bb97b62d5052f0e66ba494cdff600f7fbaeb7d67e"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-de-feff33e9bc6bd7a3.webp",
+        "sha256": "feff33e9bc6bd7a3ae711fb4c59a34e0d31ce43c96ea208afc18c1ae89541a9a"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-en-c259b256c0e2171b.webp",
-        "sha256": "c259b256c0e2171bc6e6bb0f3268dbce22b60255b4c7904da7bc2d19d0b6e79e"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-en-6f1af8f3199595a3.webp",
+        "sha256": "6f1af8f3199595a3420c1539d4d8d2af4bed959c55d5293712f73be76b3cf0b1"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-fr-0827353c2586f794.webp",
-        "sha256": "0827353c2586f794b216e1ec79eb3620b001d663ea8047b75122da06a30cb939"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c003-fr-74328cba704a38c3.webp",
+        "sha256": "74328cba704a38c3893fab7af60064ddbab67a32f115f7b486abaf41df578aea"
       }
     },
     {
@@ -82,14 +82,14 @@
         "fr": "Arrachement du lobe"
       },
       "artworkSHA256": "34e4293d452434940d756d45b3d18b2c4e559f7e5dd5d27f440a4fe271a0e3e2",
-      "printedSpecSHA256": "fe9ef4bd24847544095eaf938a776a476c546e8c355d7d5feaa65eb0b4c06a25",
+      "printedSpecSHA256": "135efa4b1c6c878daf566b92dd819268ceb3658a18a75a5c325d3c6f05965408",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-de-03aee8ddf821ef93.webp",
-        "sha256": "03aee8ddf821ef933bf9f123369118bd3b3ec450ac360d9b1714974588451ade"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-de-cd1d25ea5f883ce0.webp",
+        "sha256": "cd1d25ea5f883ce0a45f714328ad6d360ed931dbdedbdec5ba12307539915fac"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-en-3acb0777a9782934.webp",
-        "sha256": "3acb0777a9782934849fdc588a884ae66a7d1a06abbec411994c419e957d9b77"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-en-a9cf21363920326a.webp",
+        "sha256": "a9cf21363920326a159af29f74a8b8c0ec9402d3e3658b68889fed27d41c3b4c"
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c004-fr-7d96b8003808b2c4.webp",
@@ -105,14 +105,14 @@
         "fr": "Toile emmêlée"
       },
       "artworkSHA256": "bc41f199a5f23f509084c07eaca119735765895a5587b387d4499ae385e6d27f",
-      "printedSpecSHA256": "56922a5bc45dab39c272ab6c8ea35036f9afd0fc97112646dfe255b5168c790b",
+      "printedSpecSHA256": "62a3b0e82af1d8765e9e810e96dc6bbf3a022df837c20d30a1e65cc26a8117d8",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-de-565907dae55aaa33.webp",
-        "sha256": "565907dae55aaa338be0747045e7d6c6c190e26f9b99a27c494aca2f6575d43e"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-de-d1be9b9a0a6bf536.webp",
+        "sha256": "d1be9b9a0a6bf5363e81ae21240ca715cc1a834154fcacb3aeed18ac631826c7"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-en-737d6fc9dbf4b611.webp",
-        "sha256": "737d6fc9dbf4b611f4fd70a5e40ba64aea4d9328eb8b9f21d5264d6313d92f6a"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-en-cb708391b9777ffe.webp",
+        "sha256": "cb708391b9777ffec43e7e0d015a8338900c1d9a0c7519548292dac7e3904ece"
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c005-fr-e1939778062bd3ca.webp",
@@ -128,18 +128,18 @@
         "fr": "Obsolescence ciblée"
       },
       "artworkSHA256": "99d93b7f668a0aa3c39cc145a5836408ff2752ddb8e7316021fdcec39982741d",
-      "printedSpecSHA256": "62159b2c8f8570e3cb8b1af3dc84f3fb5044f32a132c3f3c299e2f7fd450e40a",
+      "printedSpecSHA256": "d79695b67685347648a772c030b9981d3312af214d72395bf952ac33ffebf486",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-de-229d23edaad341c8.webp",
-        "sha256": "229d23edaad341c8fd8cb91bfd7d8de778e0e22ae3a62ccd274c7eb80851fb93"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-de-6b50a6d17512f439.webp",
+        "sha256": "6b50a6d17512f43932eab76647a0f22a9a0e0b05bea79e3483380b0728c93730"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-en-53cf9d3bac55173a.webp",
         "sha256": "53cf9d3bac55173a8f8795295a21930a29932260664c942b1b3f68c9779ad330"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-fr-621c4397136e4582.webp",
-        "sha256": "621c4397136e4582421014f1d49e942587f382786f7ed3d2483d59364c018eec"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c006-fr-cfd1b287956982cf.webp",
+        "sha256": "cfd1b287956982cf2e30db6612e849f777cf1dd1cf0f40e00fd0922e1483e033"
       }
     },
     {
@@ -151,18 +151,18 @@
         "fr": "Profilage des antécédents"
       },
       "artworkSHA256": "00ef6f58116204f9bdf891831df5ee642c726c301af2d84e982e28feda9632c7",
-      "printedSpecSHA256": "aa520814d8d0cafc3631f450602a0678d534d1942af63cb2001acd352f3471d8",
+      "printedSpecSHA256": "649f86398118431133a8b1581646d892be0d7c34a0952bb0a109dfbf99acaeae",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-de-e7424a9c7f9e73de.webp",
-        "sha256": "e7424a9c7f9e73de1eeb3a46d2f07ca3b18ec5e37bfbe3cd0fdc6e6cf38b8948"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-de-bd4a1c8937bb9b50.webp",
+        "sha256": "bd4a1c8937bb9b50ba93cf55c280a1b774c5e6bba91970ccf90445863c540669"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-en-0a37bb5b863b799d.webp",
         "sha256": "0a37bb5b863b799d99352e3fc54cd10466d08927d547b2ddaeb6304d5158d28f"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-fr-7ee0a6a4184836ac.webp",
-        "sha256": "7ee0a6a4184836acea46b8bfddb5f285c5d3ea9015db503529487efbd0872e42"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c007-fr-fb495108a9d839c9.webp",
+        "sha256": "fb495108a9d839c9bf0ba11ba9f7c1a5aa69635acfb91b11a3478b85122f85bb"
       }
     },
     {
@@ -174,18 +174,18 @@
         "fr": "Sécurité de la copie maîtresse"
       },
       "artworkSHA256": "eae784b3f73dc8b0b63f98f242a28fbd5d72c232726232cb263fc108ec6f83f8",
-      "printedSpecSHA256": "96dfcdda9163d4f410d1953d83222e7270e357ef032412f36a697a601ce1101a",
+      "printedSpecSHA256": "bdf3f71a0e2c937343b88255c3fd9650bc540f9275e080f654cad93e29e1227b",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-de-54b24b3bc0b138fc.webp",
-        "sha256": "54b24b3bc0b138fc749ed7765da53e01749c7aecea672899b3f90f9b62e9c937"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-de-d5bac3f18e95a82f.webp",
+        "sha256": "d5bac3f18e95a82f53c402cf41a9614353f966c550ef96da43e66936f66481bf"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-en-6dd2cab55cc3ea05.webp",
         "sha256": "6dd2cab55cc3ea05e3ed6c76785d7ecdf2c8e96b07ff4ed2da052ca2689195f9"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-fr-526199d40e4b9c0a.webp",
-        "sha256": "526199d40e4b9c0a3ee99b42d8419a0995d31e57d4a5e1804e331051ab222be1"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c008-fr-d914e8b7e6e2d619.webp",
+        "sha256": "d914e8b7e6e2d6197af85cba42a7483cba09ae41d5525c3ef85e9c0dd0a019dc"
       }
     },
     {
@@ -199,8 +199,8 @@
       "artworkSHA256": "c18e7695743d25968f3029c621754458acb3f7413393cd297c195fc86b1e00ba",
       "printedSpecSHA256": "352363282d63191aae6da609f528615d6fe7af882151f46150b3f97ff45233c2",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-de-dd00eb4eb683f607.webp",
-        "sha256": "dd00eb4eb683f6077222e44b5e2f62fcd6b610e01048be442ec1394a2e353457"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-de-7c7302d0fa568c8c.webp",
+        "sha256": "7c7302d0fa568c8cfb41ad12fb29effc9429d839ad58a281e9b528ff77b973ee"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c009-en-43f7271bf242d2b5.webp",
@@ -220,18 +220,18 @@
         "fr": "Silhouette dans l’ombre"
       },
       "artworkSHA256": "fc2189b475eed79972d09ee1bd339470417a6f1f2f8697daf6b0bad4c381f6f5",
-      "printedSpecSHA256": "568189bee175d83f57ab69d00ab24bb67d4370c80c7cb9f7001948c349d17185",
+      "printedSpecSHA256": "b2cfc6e609981bef07d9e56c21c4e121ea24936db8ea2d29dfa2b5844ef2d0ff",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-de-33ae56e1a6d99cb4.webp",
-        "sha256": "33ae56e1a6d99cb4c829f7f3a1bc684d5d626de1b1004293e7b52c16e32f429f"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-de-b35b151c6d92ea75.webp",
+        "sha256": "b35b151c6d92ea753f9d1c73ca5fb0c893f3cb84ef08df5436d3bca16c75ff6b"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-en-36bffb78c5b1d460.webp",
         "sha256": "36bffb78c5b1d4600588e1f1f92f4bf4df3e5fe697cffb671968aaeb574a36d0"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-fr-b2b48419cb85604c.webp",
-        "sha256": "b2b48419cb85604c05949db9b798ce21d72e49568952c65ffd44941f1ef070ad"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c010-fr-e139a1555e019bf9.webp",
+        "sha256": "e139a1555e019bf978fecd7329b212a722f77b846dd7e86e071b1b232494e0cc"
       }
     },
     {
@@ -243,18 +243,18 @@
         "fr": "Un poing dans le bocal"
       },
       "artworkSHA256": "39466b1259b0b43fb6a2c4278433d934785d4baeee1cd10ce457abb9b77a776e",
-      "printedSpecSHA256": "def29618e03e75cb9aa4231fd50e7b8cb4706be46e092f64ab91845ee572f866",
+      "printedSpecSHA256": "f2f5bc567a48d93afa8f586538c4b39b572ab95183e9cd3c318315c166aed107",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-de-a0feb6718850a0e7.webp",
-        "sha256": "a0feb6718850a0e7d4020d71582b799a87f145ffff18afd272de50fb34e07cf0"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-de-1dd9e38c57cd44b2.webp",
+        "sha256": "1dd9e38c57cd44b2986f4958b780ddaefecfd845406854a4bf393359035a1b3b"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-en-27e7b749be856d9f.webp",
         "sha256": "27e7b749be856d9f5797449972048575c7b540033ebafdc626179a3a688c58f9"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-fr-21535e8c70a95f5b.webp",
-        "sha256": "21535e8c70a95f5bd34f758a693f49d06533192057cee16ca3af8254a4a2cd68"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c011-fr-f3a0420b2b029e67.webp",
+        "sha256": "f3a0420b2b029e6772e1a430c7e098ad61196a3d147b55dd34b214bbc1de5ec8"
       }
     },
     {
@@ -266,14 +266,14 @@
         "fr": "La fiancée de Krumz"
       },
       "artworkSHA256": "b92a3eac3c6926236315c6c108004e15581db5026e8a1dfc5d11edc38fde8d6c",
-      "printedSpecSHA256": "f82eaaad1416839776865d61edc59b8fd47d096b811411f42ab15cb88ca04e19",
+      "printedSpecSHA256": "76b4c3616db26f998460005562f4ba49a7458b8a487df39a776d8cf6f0326437",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-de-5cfc794b58b87ab6.webp",
-        "sha256": "5cfc794b58b87ab6d0484783c0f4a59d9e8dab27f77b2c69c7bd03a23f996c36"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-de-c8befa7c03150284.webp",
+        "sha256": "c8befa7c031502847c3cf72b104837c639b1c83ad6c7ca108c9b30ee40fd9398"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-en-1d56e83d99e71046.webp",
-        "sha256": "1d56e83d99e71046297c24b84888c6534d1c253f69b21477765dcc18fb13c187"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-en-919c588baeded39e.webp",
+        "sha256": "919c588baeded39e30b96917771e818c973b183f54f48e6f759959edb4dd87a0"
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c012-fr-a6cfe2ff623f5e4d.webp",
@@ -289,18 +289,18 @@
         "fr": "Bruits de la rue"
       },
       "artworkSHA256": "9d2ec8607bd795f9f455f7fda20b9b827b11acc868f15c7845051893f565c3f9",
-      "printedSpecSHA256": "da10fe22ad5b599ea75d14ddd25ef106beb46b343c4fdfb2fd490aab07b03ea8",
+      "printedSpecSHA256": "4d7c5ceabdf54422708f9e701713e3e71a582f944c0d6cc29335b5a86a39e135",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-de-bb56a8c35ef9359f.webp",
-        "sha256": "bb56a8c35ef9359fe297e15fe9910d75b4487bbe1811877bfa95616f3ec5bcbb"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-de-f6cfdcabdf768ed3.webp",
+        "sha256": "f6cfdcabdf768ed3686cba7eed7b4027a1c92038527f307fce69f01096557559"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-en-4a71935da80f5019.webp",
         "sha256": "4a71935da80f50199a91fb48ca7e18addb65a2e062f3af98935ff3de09d16895"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-fr-0cbe67fc53877fa0.webp",
-        "sha256": "0cbe67fc53877fa06a4cdecf4de474ff596db6a4d4715f9c674cccdf94264b6a"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c013-fr-8a5d561ff0929807.webp",
+        "sha256": "8a5d561ff09298073f998ef6789a7537f5760edc62f854d0e1369a11305c4cde"
       }
     },
     {
@@ -312,18 +312,18 @@
         "fr": "Service des démentis plausibles"
       },
       "artworkSHA256": "333f887165b62bd51a852e25ac5f3e6eb2f5c5ba8681a7e4fa0aeca9696b492b",
-      "printedSpecSHA256": "9421c81f769b4ac613349db8accef993ea18644fd69be05b67f0dcd32594d078",
+      "printedSpecSHA256": "8b7221db68f63a60fa018768b5c049b5aedb9792d255caceab05e88314fc5155",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-de-ff6cd3eb0580073b.webp",
-        "sha256": "ff6cd3eb0580073b07c7e078af2e5ec4cee88ff311eca2abafb5c99329030d05"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-de-6ffa34ff4bc131bc.webp",
+        "sha256": "6ffa34ff4bc131bc83b2d3dc511b366f26aa923a65a4b62ec05bfe8b79c3a875"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-en-316c2ade7101c962.webp",
         "sha256": "316c2ade7101c962070a70adc361a2b5ff2fa608e3e6512057b822ba980027e3"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-fr-e33905c809246470.webp",
-        "sha256": "e33905c809246470db939e0b6d3caaf9407729b218ef5d05610e7e077fee7fc5"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c014-fr-6fc940899f408517.webp",
+        "sha256": "6fc940899f40851796c29c7532e897aede84373b3e42d71c61af0e9dcab097f7"
       }
     },
     {
@@ -358,7 +358,7 @@
         "fr": "lady@butterfield.bm"
       },
       "artworkSHA256": "741e7a3296679eb1f8499398b526b28d504d615d609609a6bfdd4c6eeacff651",
-      "printedSpecSHA256": "de5dc968327f860a4d0e85f99ce4cb8a2c333d4ec0e1a5b30f29ade09362480a",
+      "printedSpecSHA256": "59cefb6794f54813bf5b853d2a3fa3b8c1c292058a0c85bba3d0371fee89cc17",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-de-3cff1d0750b93dac.webp",
         "sha256": "3cff1d0750b93dac61afb1f70207eca8cbf272d207a55eb77823b3ddfb9c53c0"
@@ -368,8 +368,8 @@
         "sha256": "4cbff368232e428a002567b15ecf10db5cce8bc866c8cf6538a9af1a68d4f97f"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-fr-db570047f239124e.webp",
-        "sha256": "db570047f239124eca7db54d825a6d92d1327cc0d685b0e8259478f8e1f01140"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c016-fr-67ad2b55fcea438a.webp",
+        "sha256": "67ad2b55fcea438a54917acb9e54f27b22be7286e613e0e3940ea838930dfa24"
       }
     },
     {
@@ -404,18 +404,18 @@
         "fr": "Réseau urbain de Berlin"
       },
       "artworkSHA256": "5441d8c8a98fd320d672cbc42ccb218716f2897ea0ee42f354e63e7f15399d60",
-      "printedSpecSHA256": "b446cf360001749c1a8ff9600fc190d79febff935c3eb39ab017742005d11b2e",
+      "printedSpecSHA256": "7b7805f0b248fd8c32a6727b8064bbdf66d5c1e9093f95b93428da75cb4b7f15",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-de-b9d04b6a158ec92a.webp",
-        "sha256": "b9d04b6a158ec92af60959f7528355dbe32cc2a2320bcdf832fbf0bd29962cdf"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-de-49ad1ae9d4187692.webp",
+        "sha256": "49ad1ae9d4187692e75bbbc87a657906fabb55b0f18284d2840fdf6de34e32e5"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-en-e506bdf93e2a9f31.webp",
         "sha256": "e506bdf93e2a9f31938d848503fe4f9ab4279a320a3b5d259c7c8d6581ac7344"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-fr-7b78ce06a98ed14e.webp",
-        "sha256": "7b78ce06a98ed14e5a25dd2a9dfe61faeb29316eddc1ed19da759bb2dc1b616d"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c018-fr-97c09acbe6d60d1f.webp",
+        "sha256": "97c09acbe6d60d1f8f8e55ababa973f7c38467440cf90dd660e8e85e20c5a725"
       }
     },
     {
@@ -427,14 +427,14 @@
         "fr": "Deus Ex Machina"
       },
       "artworkSHA256": "7043fc46b1b3dcf4e6706782926bce827794aa42237174aedc1f0462bb4f6f3d",
-      "printedSpecSHA256": "67bdbd9e320b6bd2d87426e44fdff80fda39798601ccc336ae1092d096461014",
+      "printedSpecSHA256": "aa885e06ecbe1ff476763f032408ff80db8f19190cc9e9f9e332a40757173b37",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-de-33e1072ff441d223.webp",
-        "sha256": "33e1072ff441d223feeb8184d64c9e7e9bcce8ff3e922ecca1d5958d07ba1783"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-de-496b658241bf0a1f.webp",
+        "sha256": "496b658241bf0a1f19c5a3607db6794507603c27004298f5c29b7e6d2291fea0"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-en-417b8d69aadf9eb0.webp",
-        "sha256": "417b8d69aadf9eb0ffbd3feca6898e4f199b83f0fe9a3a814808c933a4cdbb3d"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-en-1a9805ee71976b20.webp",
+        "sha256": "1a9805ee71976b207d5293dba7870a2b9395986ec5763644a135a07f22a9a1d4"
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c019-fr-a813bcdb282d0d7b.webp",
@@ -473,18 +473,18 @@
         "fr": "Piège à doigts chinois"
       },
       "artifactHash": "bdc37c9262cc787f44169d2eb966db286bfa010a232103582fa3a4b391984c79",
-      "printedSpecSHA256": "a51e9a8118720a96540709cbddadf233eb34aa7eca70ace6655ff1fc22c910e1",
+      "printedSpecSHA256": "0e9bcb7744568c5278d6e78dbaa2ec85e24673460a3c0f1110ad03c8a30cf1c1",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-de-babaa7e3292ac112.webp",
-        "sha256": "babaa7e3292ac1123fbdfab3c22b7088a7bba91b05ff2e8fe3a8cf64c0a0034c"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-de-bcb549ad7a9bfbe6.webp",
+        "sha256": "bcb549ad7a9bfbe6bb6c3e824b51ac13fbc64a1785dd35c6be55d977ca88c5eb"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-en-f54fbf3b23b50386.webp",
         "sha256": "f54fbf3b23b503869b2dfe534ca954315079dbc3f861c585911575c46359f094"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-fr-149cae5c74c6ad0f.webp",
-        "sha256": "149cae5c74c6ad0f06d2c93f9b2840910bb6c73baed48d38edb386001fb46218"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c021-fr-42dec73a5c1d4579.webp",
+        "sha256": "42dec73a5c1d45798188b5e5034744a7bc26a56819b294f509471566c60292f5"
       }
     },
     {
@@ -496,14 +496,14 @@
         "fr": "Tourniquet"
       },
       "artworkSHA256": "25e53fdfb3b55fec8bf37482d4716a5aa1d82169d3bf7b8e662ae8d1807481ad",
-      "printedSpecSHA256": "9034ec87c0dc0f23b4f5e6c089d3442625ec5ddb1ff740fa1143b6a0df664b99",
+      "printedSpecSHA256": "b2dd6d080e116709d712e985e244e2f2bbc927017774a3c8f2ca9b10a4505b24",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-de-bb611d2e1c038206.webp",
-        "sha256": "bb611d2e1c038206dd8804d247caa711befce4188c8f404c711f427fadda6fe8"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-de-b48979ec6914c06f.webp",
+        "sha256": "b48979ec6914c06fdf5984389d053c7c1b303a416cab089278310dff54c3f856"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-en-bca680b1daf93fea.webp",
-        "sha256": "bca680b1daf93fea967eab33c70bb78f3cb8d0b0c72ddbe9a5c9d210063a43bb"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-en-c02a7a2cf2ecb246.webp",
+        "sha256": "c02a7a2cf2ecb2461bc2b06ed6399969154d6f26b5830b12348252d20d37436f"
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c022-fr-e2367140dae560ef.webp",
@@ -521,8 +521,8 @@
       "artworkSHA256": "a64b8d55cfbc91a4305e5da6e1235fdbabdcba6175408d27c046bad749fc6d98",
       "printedSpecSHA256": "d2a1136eaf57ff62d9b680fc3908dfb533d165c60345bdf2ccb225b578931e27",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-de-54cd8f7b93fe5f26.webp",
-        "sha256": "54cd8f7b93fe5f262438ac73d5f2f627758dd4bd501b3b3124bb6725e2efc6f0"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-de-57e7f70ab52949ad.webp",
+        "sha256": "57e7f70ab52949ad3b76e2e9ced43803ec0bdcf328e43d60aab32a14bf1adabe"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c023-en-b10f4b62c7be9cb6.webp",
@@ -542,18 +542,18 @@
         "fr": "Messagerie vocale"
       },
       "artworkSHA256": "0f0b4acac61947c5b02dabfb72efd33e89b70da5fddb946600ed55fc2df325ff",
-      "printedSpecSHA256": "127f19922277f19fbe2946f1972ac69b1ffde60f68ed00e5e6a57e4c89c48a00",
+      "printedSpecSHA256": "ac4b427b60c39e2a3decaef0639f51a32fe0411920fbadf19129560f58092d93",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-de-01099dfe45cfb370.webp",
-        "sha256": "01099dfe45cfb370306f0ea400594325ba3ecd20ba6ee938a6b883d794c50e56"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-de-47fa3fe22774c891.webp",
+        "sha256": "47fa3fe22774c891692492174108c685a8bb9f81859048bff8c37420da2fad59"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-en-00aab0e8d2992270.webp",
         "sha256": "00aab0e8d299227005b90ff69b96d52614fce2fa66c9473d3c7935a6d7d6c6e2"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-fr-43f10ecb84067827.webp",
-        "sha256": "43f10ecb84067827a4bd3e6607254ab12cd7fb415e4d7992dd8d7f0f9a9df5f7"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c024-fr-a377ca074123eb36.webp",
+        "sha256": "a377ca074123eb36f4f85f4baa04f54b1a4b7cf8f7b271381843d36e2463e733"
       }
     },
     {
@@ -565,18 +565,18 @@
         "fr": "Mur d’acide"
       },
       "artifactHash": "a2bcba2ea2128e5d06cd993a8a7572f66c7d548b3d946b773c2e63ab8bcb6b75",
-      "printedSpecSHA256": "25b57c989bdbb1b91b3bb2f8deca4c11edf08a0d8a1564c038586758865d72ec",
+      "printedSpecSHA256": "c04bcb0f23b723d89d31275ae3695d4ac3666765db7bf039d0157b85a2e48582",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-de-26f12510c1dcc51b.webp",
-        "sha256": "26f12510c1dcc51b6b6a9a2aea88b96c3cfe8d6e417eba4232734138cdd86417"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-de-c9fbc872331ab280.webp",
+        "sha256": "c9fbc872331ab280bb8234aa7fcb9d5da375faa52855fdecdd56a32f880ff214"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-en-3e700cbf75b8aa89.webp",
         "sha256": "3e700cbf75b8aa890953369b98a6e92fc6935312b8441cc40ca84b8937dfbf70"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-fr-2fd8d41dbe3616a3.webp",
-        "sha256": "2fd8d41dbe3616a3e371f287bd9e41a7fa3bdada6cf71e8fa2c269c34ea1a161"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c025-fr-1eadd90e73083cc6.webp",
+        "sha256": "1eadd90e73083cc6c3c22658980336ab5e769c907e0c74305fbfebdf19f3eab3"
       }
     },
     {
@@ -588,18 +588,18 @@
         "fr": "Samouraï Juniper"
       },
       "artifactHash": "5ea7ddd1383a578a0a4f2d677312d627939b21a229935c5ae62117e5175b6978",
-      "printedSpecSHA256": "e73ef8a7883ac18f43bcbeff9d3c401806acc8fdc65f46645dfa641414420e73",
+      "printedSpecSHA256": "4a5daee4bd47d06c59d908a4ffa0cf3df8a7c4c10a6e0d4675a1cdcbf6a033b9",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-de-9bfba667e0aef9b9.webp",
-        "sha256": "9bfba667e0aef9b9d3551fbb19dbb75006fff9d64ede7771a5846bfdcd5c7437"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-de-70458d90113b0460.webp",
+        "sha256": "70458d90113b0460af1024728e4b2bc84dff0f9ad5c373242bc5cc087b6a1df5"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-en-10195805186e11a6.webp",
         "sha256": "10195805186e11a601b444dfecce950d6698c6374831c12f786f632fea470189"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-fr-7b30b7e03221a2da.webp",
-        "sha256": "7b30b7e03221a2da6c99356b3110f1c027cd3a865357c714b5f954e31c97ee1a"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c026-fr-44a5c03b8b1dca9b.webp",
+        "sha256": "44a5c03b8b1dca9bb249fc24ccf14bf2949606fc31d746fd9ba4a30d864532e1"
       }
     },
     {
@@ -613,8 +613,8 @@
       "artifactHash": "e89b54e2804b27fabf943dc9aeb063872bdd155dd813083df2104b6396fbb8d1",
       "printedSpecSHA256": "6af4de8f206931141c58c9bb1480305ef8cabeee03fca0421a64a329b7b7b48c",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-de-d84698cde47f0f22.webp",
-        "sha256": "d84698cde47f0f22b7bd88d3abc1c0baf6f56f44f7ea288aaa1fe2b2af2b7e4a"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-de-2207083b39e91b1c.webp",
+        "sha256": "2207083b39e91b1c29d661a00d37a7b21f1161f715fe379e8cbd2512beeb945d"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c027-en-dc15a4f4867f2d27.webp",
@@ -634,18 +634,18 @@
         "fr": "Gargouille"
       },
       "artworkSHA256": "a70e6d1f69eb6f6f2edf15cd427562c4492a9c26c66ec366828d2f85516ce883",
-      "printedSpecSHA256": "f71134c40bde7b8ac83656d360cd2ba42a8dff33deb0ff98e87949c4e1210924",
+      "printedSpecSHA256": "d24836aa2bfd52a6937c5093028ef198f19f337188194bed1633cc00a2c081f6",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-de-8415f1de0263c5c9.webp",
-        "sha256": "8415f1de0263c5c969d85857f6d1083105a8fc509b6b7797ec137f18381c5049"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-de-1d4e4fa6c9d8ed83.webp",
+        "sha256": "1d4e4fa6c9d8ed831942ea71b2bfccf4b6ee23371dc7e56b15554718f4155c76"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-en-161ca60a77c32b26.webp",
         "sha256": "161ca60a77c32b26fb27eeda615026b5c82fd9e784267b0b6d5f57ba12329c0f"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-fr-a311bfae0abbc54f.webp",
-        "sha256": "a311bfae0abbc54fe857d0a0d16fe525774c3b30c3efdd0db6d2221c049c12b7"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c028-fr-3fe7a24d2d0b6a4a.webp",
+        "sha256": "3fe7a24d2d0b6a4a12ad886d003a340702113e81cde36a43aa7bb94decca81af"
       }
     },
     {
@@ -657,18 +657,18 @@
         "fr": "Sangsue"
       },
       "artifactHash": "cc3d206c073c223ea2994aaebb113a35be05f8b136fb1a39783ddd40608114b5",
-      "printedSpecSHA256": "b060888eeb14a0acc0d7005fe1f5c6480490403f6e66c941d79f697b0f3824de",
+      "printedSpecSHA256": "4d6496a676297bc9466ec7eebcd05def977e553621118178c2937106017207fc",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-de-c00f9be4b83cb0cf.webp",
-        "sha256": "c00f9be4b83cb0cf315118dbd9c1a5852af085b263bf89b78aac73b4ac58f013"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-de-585d2dae58787ff3.webp",
+        "sha256": "585d2dae58787ff38600c9fbd8ef6d772e38cfca8a6f075998d40700846f9974"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-en-9e3c63f809e06a47.webp",
         "sha256": "9e3c63f809e06a4787ae8192da75ad411b05d60268816a5e6e882410faf5326a"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-fr-ff7b52dd3f83f821.webp",
-        "sha256": "ff7b52dd3f83f82123a9e35cf015a3cf571eee07de25139727bdafc614fa6365"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c029-fr-a1de3530967b64e2.webp",
+        "sha256": "a1de3530967b64e29c08dd349f8e3c5cfce3c2922cc998099fdc1355d4aeea5a"
       }
     },
     {
@@ -682,8 +682,8 @@
       "artworkSHA256": "92d9457a26c67c24bfd507bf2be2148d7500cf026410e151ccedd11e7c1cbfd8",
       "printedSpecSHA256": "af2bc366cdeeffa06a6f1298d57a90f75d0b924224561334bc83bbcce52f936f",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-de-1023b63c8c557df7.webp",
-        "sha256": "1023b63c8c557df77dda1fab90596be37e9553eba4c8f8120a79b039d9543068"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-de-bf1616af83363040.webp",
+        "sha256": "bf1616af83363040d4f3399006f68a1fe803cace50cc0a56ef372e9c74a3f06a"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c030-en-6480df5081cc3804.webp",
@@ -795,10 +795,10 @@
         "fr": "Multicompilation sous-traitée"
       },
       "artworkSHA256": "f1dadbdf35ff416cb874c75a40ea090029e331b61c03a9f479a7cf25f9087a7c",
-      "printedSpecSHA256": "ffe2de50ef749db5a815c407df606c983c1c67524eae0705a54e43ef6f573e6e",
+      "printedSpecSHA256": "6b9e084fa90422ace54f8ad2c55e1ad3a1a05dd6fd624aed4032f32362803476",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c035-de-d0a40de7ffc7d295.webp",
-        "sha256": "d0a40de7ffc7d295cbc04f93ac4b1ec4a698cc334dcd6f16d9be8eb608a252eb"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c035-de-43a8e5b2d4fc1719.webp",
+        "sha256": "43a8e5b2d4fc1719c3dc58344fbd8168db5bcb95cc7537f2aa5b9be1dd7785b0"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c035-en-9847c5dcc1d4e5ba.webp",
@@ -818,10 +818,10 @@
         "fr": "Rappel forcé"
       },
       "artworkSHA256": "0dd66bb5c42438cdda5c10e889b2a2067cddbf21c1c9519f96ae565803b39ee3",
-      "printedSpecSHA256": "79aa0267c68c8e35220d8c1202df7a23888e35bfb3405c369b8ef6ce8b98c2b8",
+      "printedSpecSHA256": "378df975fd721f50a91acb10bdd1d84ced5feaa1f9dcad6f2e18a51742543a37",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c036-de-102694593304f079.webp",
-        "sha256": "102694593304f079ebecebb7b3cfce71c890fd27847be3e26f2128c76cbe6860"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c036-de-8cbc18734f2b6b4d.webp",
+        "sha256": "8cbc18734f2b6b4d316f435e4237958b9bcbf73fa6a8984fc76501e2ecbbcbcf"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c036-en-b8449c1bbf8a0a2c.webp",
@@ -841,18 +841,18 @@
         "fr": "Surtension ciblée"
       },
       "artworkSHA256": "c1d88429df6fb1f1cd9c25e1594ad6d403de17c5781065b4ae26f78d06b100fb",
-      "printedSpecSHA256": "280c491e6e6a88e9aa8f60e879b21d0799e8d33ba2a9df7f777191388f13af92",
+      "printedSpecSHA256": "b35a0198264a7dd4ff6db4a01a64d55a9aaad2c9496e9cd837101d4c997709f9",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-de-f57c051af9739faa.webp",
-        "sha256": "f57c051af9739faadf23390aad0f8744650605057f5a3ae2d8841e1cccac397a"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-de-1098138c90544024.webp",
+        "sha256": "1098138c90544024ae057f9a3ddf894ffb259ac8f8f744296968d42dadbe1b73"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-en-876bc24dc81a4869.webp",
-        "sha256": "876bc24dc81a486959c1b5044332856a3fcf3742e9a6f38552f044abfa3883b1"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-en-b2859d88c13ae1a3.webp",
+        "sha256": "b2859d88c13ae1a30484676ac01d8ffd3eb7c02c0eea246645430cd20e57ba3e"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-fr-e2ed09598863d7e0.webp",
-        "sha256": "e2ed09598863d7e01078c54d7b1cd9461db81e9b3060949cf71b8c3ad303becd"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-c037-fr-061939a2bea01450.webp",
+        "sha256": "061939a2bea0145030da538dac9ee042696ffbc4d02802a4c5c5a4c2b37e4871"
       }
     },
     {
@@ -864,7 +864,7 @@
         "fr": "Modèle d’IA"
       },
       "artworkSHA256": "5b221fd37b689cfb0cf3255fa0e18ff1f006f51b9acafdcf13e9f3656ac4ea9e",
-      "printedSpecSHA256": "51685d7fca9ff884e4f851d1965e963b394eda8b23a8c23ad37b1343e043739b",
+      "printedSpecSHA256": "d67722ef1d7c1bf1194e3d897c5d344197e8ca92ab52a0996fda3db981b812b3",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-de-8c756786090b17e1.webp",
         "sha256": "8c756786090b17e1a7de250b8f440ce42e7e1eada9a92786ee0ae71f63ef6314"
@@ -874,8 +874,8 @@
         "sha256": "e34b316573806af6998a5bf50f28aed458647c57394aed7f35e4e021e5f76647"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-fr-e2c0e54aaebe0453.webp",
-        "sha256": "e2c0e54aaebe0453c451465902c2be088dc02d7b9a4a83336ae4c809c2cdb743"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r001-fr-4fe37724443fa270.webp",
+        "sha256": "4fe37724443fa2709b078c2e6a2da93ede9b3a16c2aff3bd50cc176aac79f682"
       }
     },
     {
@@ -887,14 +887,14 @@
         "fr": "Agent de diagnostic"
       },
       "artworkSHA256": "ec51943b7c83094f353189d7691b06b8b85c1a7bb96bd11606ad5b4cff3c83d2",
-      "printedSpecSHA256": "b61c5d070ec7870d9fa9b5372f20c72cc4833227e8216ee638af02b08a8e48af",
+      "printedSpecSHA256": "d2df25834dd6ab23ce7d07cdc7efd8e72b40c914f523b623a611ac49d483999b",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-de-a2efbef20ac334b7.webp",
         "sha256": "a2efbef20ac334b711336edb841d117a85033e00688e3eca48325e2b1af3db81"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-en-a08aeca916cc508c.webp",
-        "sha256": "a08aeca916cc508cfbf0defe13c9d7c827e48a5a6d2b0c9cd1fef9439843c75e"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-en-55bda9a036b4b69a.webp",
+        "sha256": "55bda9a036b4b69aac2ba832fbe8b1a7203ea0842ec914f5edd628c7752dcd4a"
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r002-fr-6a074333128df1e7.webp",
@@ -910,18 +910,18 @@
         "fr": "Farce à l’infini"
       },
       "artworkSHA256": "8ba30c99d5ac97f8afbb0e1ad8a82801e1f71b4ff388d1d6ed912aa307b48b8a",
-      "printedSpecSHA256": "cc47ae28ccd82eec9bf4ef0b3971d41da4f6ba50525996211ae8d9a25f0dd062",
+      "printedSpecSHA256": "4bdcdda52118b312d58a87aa0588718d736b1d5d06c32019f169b70f937e21d3",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-de-6911dd0e60bc7c6c.webp",
-        "sha256": "6911dd0e60bc7c6ca7776f9bd8ce832e77d20b75e9888c8359c4385e5c6b125b"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-de-09eae9e84b9ace17.webp",
+        "sha256": "09eae9e84b9ace17d616ce3b081fbedc11c96e63def1987f3e11645cac4f82f0"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-en-0f94d59ec49bfe3e.webp",
         "sha256": "0f94d59ec49bfe3e9c2725f1995ccf734325138c1bf2053df9c06bc61987e27a"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-fr-f2a8413d3302d33c.webp",
-        "sha256": "f2a8413d3302d33c3857b59b5f886aeb777e654260017b34753224f83c6ba773"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r003-fr-42dec05994e8448b.webp",
+        "sha256": "42dec05994e8448b319ba9737dc7a92bada8d5ba4c36b2e204e8554036efd21f"
       }
     },
     {
@@ -933,18 +933,18 @@
         "fr": "Patience"
       },
       "artifactHash": "78615144ad2aab83922dae19b1feda85b0de3d512ae00a6e61c7e60a5dee1551",
-      "printedSpecSHA256": "bcb0f8195f77c1e1168d6e0403aa5409e023ef1abc3fcff2c91f2540adc0e9d0",
+      "printedSpecSHA256": "243d1920b99aaba3df5685c0de74cc2e57e130d1e9e378127f785fbcdb6d5c87",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-de-b301add65c4e9950.webp",
-        "sha256": "b301add65c4e9950113b6d38d7faba6a299316ae85cf9387d731f35c5389e61c"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-de-9d5c593dd392b9ee.webp",
+        "sha256": "9d5c593dd392b9ee7315ce6a9668265a394e30a69e96d06286c0ec8ee04ee1b5"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-en-9fbd2922e59cd747.webp",
         "sha256": "9fbd2922e59cd747f91bdda1e7c0599707fbbb0ec35ed282b03f9eae5d9035ab"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-fr-fc08f469494ea4e7.webp",
-        "sha256": "fc08f469494ea4e7086e3c4d14611fcf6720f1db80b6e93ca4a7779febd20dbc"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r004-fr-10d9e49c48d20e40.webp",
+        "sha256": "10d9e49c48d20e405b1193985e4107f138cb0af8b8e562d8933ef14201c53cf6"
       }
     },
     {
@@ -956,18 +956,18 @@
         "fr": "Du bâillon au casse-tête"
       },
       "artworkSHA256": "4627a5b1ce35647fd4e39e12736b08e6553243767ea1db6e87b625c37b5eca78",
-      "printedSpecSHA256": "2d54e7079a89f07d1e9583c90b6c1f912795e281bbd1e548cda5338246efa369",
+      "printedSpecSHA256": "4ccdeb39ee8ee57dfcb6567d0a6d6dd2e3a35646f9d9cb86551bb5bfea47d2f4",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-de-ca344f240397717b.webp",
-        "sha256": "ca344f240397717bade250a9434394bb6a05a4258d9405ab151fe54e4e4b1d23"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-de-82c2d3138a95c61f.webp",
+        "sha256": "82c2d3138a95c61f742ce01285ddd5ef2b0c161a181ebf66165df2d25566f776"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-en-68b9c1c0c1c98c72.webp",
         "sha256": "68b9c1c0c1c98c72237da576c7045362af18cf0ec2bad91c78e6959a615fac42"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-fr-709e18491fc2477c.webp",
-        "sha256": "709e18491fc2477c1569f4bffa3b59bb1be35fd804cfeec5adb86381233480d2"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r005-fr-63c333cdc0ef5705.webp",
+        "sha256": "63c333cdc0ef5705e07b4241b43cb70a90dc0ed6a1fd34a1d61dd492a7b83773"
       }
     },
     {
@@ -979,18 +979,18 @@
         "fr": "Faiseur de pluie"
       },
       "artworkSHA256": "d692f366e6f3a9fc2a40c5a662b51ef37a49ff6e69d70dc3af5a46875f6174be",
-      "printedSpecSHA256": "3cbe093eb91f3cc6008d860b7fc46843519245669cde8ae8bd44511eab0a67c1",
+      "printedSpecSHA256": "8e0155f5a2153b8eb752f44adc7204383f66eadb841915b2eefe0e0118a72a74",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-de-ef368f4ea47562ae.webp",
-        "sha256": "ef368f4ea47562ae18a039d3ba422fc02f30c3584e66ff2e6b62bd062ea8a4b3"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-de-297df019b139fda7.webp",
+        "sha256": "297df019b139fda72b7391e944af93c6a8c9122e1eb4e5d6acc41a7616d79423"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-en-c108b201260beef7.webp",
         "sha256": "c108b201260beef77310c4d0f243bb2c50969db2bbe50541346f2456ac5619c1"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-fr-f3a169cdfa3b0f9c.webp",
-        "sha256": "f3a169cdfa3b0f9c2333351451cf94be2ee8fe158d8138994a453da5a15e5a63"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r006-fr-4001721a4d184970.webp",
+        "sha256": "4001721a4d184970cc457c9f497c7641af6d2b9d07159fb87295e0d87b966ed5"
       }
     },
     {
@@ -1002,18 +1002,18 @@
         "fr": "Boule de neige en bêta"
       },
       "artifactHash": "eb8bbf3cddc5d1cec5029ae970f4da5e467153c240e494bff8cc7d9faad43989",
-      "printedSpecSHA256": "0dcb1933c4c1bdeaaaaa350fcb183180e8e4cfe328b4d0df27096bab1ebc5a3a",
+      "printedSpecSHA256": "de529606ee3cfb0d6c04eefecd41dc10577ed329df717c213f053db9a388713c",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-de-80a77d5b8ff13a2f.webp",
-        "sha256": "80a77d5b8ff13a2fdc8f3a9cfb6e2f598141e0a47115a132a0de89f20b6a5e6d"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-de-cce0ce21bb083439.webp",
+        "sha256": "cce0ce21bb08343959c14bdfd9e9ceffaae075214e1b82d2bdeda730febd5238"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-en-18506c064e064795.webp",
         "sha256": "18506c064e0647954410a362c2df43e8f61bdb9abb46e4301019626545e471b6"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-fr-a3f7a87125a09c58.webp",
-        "sha256": "a3f7a87125a09c584951965d51996c916ceb104e5a665cf55d5665953e5f6a09"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r007-fr-a792eceeae084dba.webp",
+        "sha256": "a792eceeae084dba6fcea898882a4e2d150ec91106efafca7796ef269f6047dc"
       }
     },
     {
@@ -1025,18 +1025,18 @@
         "fr": "Miroir"
       },
       "artifactHash": "f69a402ec1137cddf642da9fb9817ac36bd9371454de2810a698159087838cf2",
-      "printedSpecSHA256": "563948438edae8bce3cc7b3c5928dbbaf7f46adc827597a2fd70adb890f4a4a5",
+      "printedSpecSHA256": "782e8706c843bb539b8040c562c7176e64215bf021b3caa925d6abe44de2e1a6",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-de-f024165d91df177d.webp",
-        "sha256": "f024165d91df177def8e1dea4999538f4b976925c9b63d93a2810db6b90d6068"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-de-a2a8887a66b0f7bd.webp",
+        "sha256": "a2a8887a66b0f7bd00db7905744fd5cec37b6beb6e8323a3df28afa42ebe61c1"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-en-09cf988523fba8c0.webp",
         "sha256": "09cf988523fba8c0882611fb1401b1ffd0e0df75ea7a63ed43f6a55169f3fcef"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-fr-272361bd1e24ee58.webp",
-        "sha256": "272361bd1e24ee58280a8dd19f5885ce7c777d7c9e46721983b2ce982a753b20"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r008-fr-3825ded8e175d74d.webp",
+        "sha256": "3825ded8e175d74d5921c5165f31a84833033fbccdd86bf78a766dbebc9acbcb"
       }
     },
     {
@@ -1048,18 +1048,18 @@
         "fr": "Claquement d’une seule main"
       },
       "artifactHash": "1f0f52760c2f3e43290ceac918513fe45f1b64df7521cb84f4ec71856846cbf9",
-      "printedSpecSHA256": "1441e715fdfe471139fb6e8756c77efb7b4ca6ba6685c5347646bb920f9df465",
+      "printedSpecSHA256": "630fdc15405a14afa6375853ae87d8bf03b2603b66dd4d80a6b782cd4875662c",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-de-b80c23b2135b57b8.webp",
-        "sha256": "b80c23b2135b57b8193ad4a87adc05b8d8e2b82aad0414ca517fcfba8569ca6e"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-de-3b82f61ee8073901.webp",
+        "sha256": "3b82f61ee807390116da91f550fe65c1ab5fe6b2c2a134378384ef318ce35a1b"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-en-c1d82887a5076e76.webp",
         "sha256": "c1d82887a5076e76a1a993d55c620b109b557fd29238f2a6d46cc18fc2e8f303"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-fr-930fd5d88da7e53d.webp",
-        "sha256": "930fd5d88da7e53d2fd41b538b9075232fc1eebfb919ad028f6eb5eb66b707dc"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r009-fr-28c1cc0f21682a80.webp",
+        "sha256": "28c1cc0f21682a80c12c68c4a1a69e3290627ecc4150c133e866854ad57336ab"
       }
     },
     {
@@ -1071,18 +1071,18 @@
         "fr": "Martyr"
       },
       "artworkSHA256": "759ee9eb3595bbe125bd09fbd0234e01902fd318342022dd1bc62ab969a1ce06",
-      "printedSpecSHA256": "7a3fa43a13b2af0216d84eeaa40271645b8d86e3c0a0d7be132f5baa6732be49",
+      "printedSpecSHA256": "0fdc825138e32b0af420e9ad79c7602ee5ba5e61c573f20a0d024d7087086fe9",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-de-3323c1dd07e223c9.webp",
-        "sha256": "3323c1dd07e223c97af603434f8a5f0ba1e94acf934aaf9236e3be38dfb22aaf"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-de-e66003f6f19e8a27.webp",
+        "sha256": "e66003f6f19e8a27a3c6e5e0b300cf70103d3580d4d93ecf49ace3dbc7e98d1b"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-en-ccce0eeadd98ddfd.webp",
-        "sha256": "ccce0eeadd98ddfd4d485174f4861d7ffd121645dace9983ec161d6b3a0dcd23"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-en-4f22500b38e8c347.webp",
+        "sha256": "4f22500b38e8c347fd7eab7b875e1b60cd7b7cbe42bf4347e3dd463c9e533d6d"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-fr-cf6e51a13e13eb30.webp",
-        "sha256": "cf6e51a13e13eb302cdfeb1b8ed5c4c489a1a5873efc0806d18e4b9c1dc7b36b"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r010-fr-1b323f8da95ee90d.webp",
+        "sha256": "1b323f8da95ee90d13b4da167ee5ae54c7f72765926624fd6a2a6790441fcd26"
       }
     },
     {
@@ -1094,14 +1094,14 @@
         "fr": "Caméra de benne"
       },
       "artworkSHA256": "8eaea2e28a710196af3eb718895f3409fe30b6b73cf9786139276334623f10cb",
-      "printedSpecSHA256": "d44026c7af6841589ceab235f2f9781b7251324b6bfb1074217150c87ece1030",
+      "printedSpecSHA256": "0091b32f1bf4f6eaf8c891ea99e1adfb3fed89e689ae0c4542b7af9ceb889d54",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-de-5936a489b2438226.webp",
-        "sha256": "5936a489b2438226d9ffb72588c84eb4c8149328a7b9d9093f95b3e4499c5862"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-de-ea5890af7e47c6da.webp",
+        "sha256": "ea5890af7e47c6dac585aabf5399de65a0049de6bd6348586dfc691ea86d09c4"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-en-377240966c59ceeb.webp",
-        "sha256": "377240966c59ceeb1f1bc86a01ec85051ab21f91dccdaef9a7f08726e712f064"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-en-014b18c3b1bf595a.webp",
+        "sha256": "014b18c3b1bf595aa048c1a8a2669f261b5c31fb3385905ff53a69a05deb7368"
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r011-fr-b46aff882e609d98.webp",
@@ -1117,18 +1117,18 @@
         "fr": "Parasurtenseur"
       },
       "artworkSHA256": "ad56528ddb35fd5f92ce282a873d360861227b0ebe8808e63e77e8627df25ddd",
-      "printedSpecSHA256": "54a61e0364ed9e145382bff4066448215aad8a5424ca47d218800f0f0e483325",
+      "printedSpecSHA256": "73c1fe8e2e05580d70e97b7f8027fa49c0b5e6f3f9cef64c30ecbe049fb97a68",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-de-b421755757386916.webp",
-        "sha256": "b42175575738691693a2c3cbb801395ccb2285cfe70605741fcabea49423cc24"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-de-dc63f972671ff520.webp",
+        "sha256": "dc63f972671ff52093dedcce28fc65a31c5686329bb1b5d0844d45c54a194a5e"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-en-8db0d66889903ab0.webp",
         "sha256": "8db0d66889903ab0186d3b7cd08f27c3ab851345dae1208a39eefdba7b946e00"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-fr-e3a0f6ce7fa23c8c.webp",
-        "sha256": "e3a0f6ce7fa23c8c83518bff69520dc294c2753cb9d18dcd2d5ec73065ec267c"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r012-fr-641927d5184a5c36.webp",
+        "sha256": "641927d5184a5c362dadc32850c64c32716fb288fb0f91d991d4f1084036d262"
       }
     },
     {
@@ -1140,18 +1140,18 @@
         "fr": "Personnalisation câblée"
       },
       "artworkSHA256": "40d9005673ceb92eb658faf0fed0ba22b7b80d68fc84ccf42286334490b3ae57",
-      "printedSpecSHA256": "6051752ff4f6ba787ec743b0568b2cad61b8b4b457e1010c45e37206debf2cd4",
+      "printedSpecSHA256": "341c7d50fae3f59975c6777a4eab5f4d0944a39f869bb7fec88c421b4d8db12d",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-de-17525aca4e747ef3.webp",
-        "sha256": "17525aca4e747ef38d0681eed38cee659a6143ac31e8c716511506d3d5d7e35b"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-de-399edcea53e9d805.webp",
+        "sha256": "399edcea53e9d805e17acfeedb0347a0f798ead53b51a923a3e73c099c272f8b"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-en-9ad4c4d6f93a63c9.webp",
         "sha256": "9ad4c4d6f93a63c9454c1f7c8e75c9015609222b3ce1413fc3ae2f07908a0f22"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-fr-24a09ea89c5acf89.webp",
-        "sha256": "24a09ea89c5acf8985593b4fb708f73a58776d8dbb0664a98365c6f9690c88e3"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r013-fr-bc7b6299ad9008f1.webp",
+        "sha256": "bc7b6299ad9008f1d6f9f0e6fa4e2c52a3d6d2fcf6becd4c054dda5ccc69b21e"
       }
     },
     {
@@ -1163,18 +1163,18 @@
         "fr": "TENEBRUM™ Rotonde"
       },
       "artworkSHA256": "ccda83be8d3faa87e776263ee98f5bf01197124d6c84e9c2784a1852d5465608",
-      "printedSpecSHA256": "b1a4fd9e19a397dac90cf9108ca6d8d793f1d926ae52475d4764df1163644573",
+      "printedSpecSHA256": "8716451e2fabff24123db2c7db879e016b3e3b5d488713f5780276f76b9ddab7",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-de-edb202d5e346a538.webp",
-        "sha256": "edb202d5e346a5385d05f8778408290fb969246cbf8b317db79aba805571da5a"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-de-31b57cd5886f001a.webp",
+        "sha256": "31b57cd5886f001a5d677ba1aebc90e43ce97e389321d26d69cb8b94f0427ad6"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-en-ecf5701ec7807dd7.webp",
-        "sha256": "ecf5701ec7807dd7b3642d7deec0fd7606bf5e752d9213f2ce416635d37ec47a"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-en-bcd501f66e385741.webp",
+        "sha256": "bcd501f66e3857412c3d953abefb804934e7bbd919a3eb9669035e906f90016c"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-fr-3e3b24ec504cf692.webp",
-        "sha256": "3e3b24ec504cf692987ada283770044e071b69d48bbea26e797fffeade89dc6f"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r014-fr-8aa8c29c691a2466.webp",
+        "sha256": "8aa8c29c691a246633504d092d6450e136c278998f40541cfa05992c5b9a7eee"
       }
     },
     {
@@ -1186,18 +1186,18 @@
         "fr": "TENEBRUM™ Jukebox"
       },
       "artworkSHA256": "991a70ad733ceeadfc85dcdb94228ccc7628e656de772ee81c27b806d2597df9",
-      "printedSpecSHA256": "de5eb29c43ab70d05751648579fcb00141141143672a27b9e7b8ce5749a63c89",
+      "printedSpecSHA256": "38083c6043084233a4fabb2ebebb02104f6158696aad68fb493af9903d019c91",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-de-25b5d30d534669cd.webp",
-        "sha256": "25b5d30d534669cdd5975f10a1cf96fa715a3e08f44d076f02abeb25d33fce7e"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-de-70fd8b30f68d2218.webp",
+        "sha256": "70fd8b30f68d22185983d5f05314919a8e41a04410b71db632a3b7d40e6e1de9"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-en-3bb9e507ad6477e7.webp",
-        "sha256": "3bb9e507ad6477e7db6d312b6e3487804df3547a81ffffcec74fd0da14fe7df5"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-en-7fc0c272957b5b9e.webp",
+        "sha256": "7fc0c272957b5b9ecc0c8a1f83576bd9ea20d7fd058f3aa126ef9ec21d23021a"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-fr-75f8a2ed46e6d55f.webp",
-        "sha256": "75f8a2ed46e6d55f9ba50f34fe8d7458136fa13f7a2345bf2551496576869e12"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r015-fr-a8e190516f4d1960.webp",
+        "sha256": "a8e190516f4d19608c324afceac8535eadb6898c97e1d0cbc4d9041cb42373ad"
       }
     },
     {
@@ -1209,10 +1209,10 @@
         "fr": "TENEBRUM™ Runabout"
       },
       "artifactHash": "66daff84b52f5cd38a2697665029ad9cd0dc27eced34623fcf3441be6809453e",
-      "printedSpecSHA256": "4ec3ea893ab59f61129525b250986dd0206393b8fd384fcb6e34060c5121809c",
+      "printedSpecSHA256": "a272df8ec20a85ff09191193ec69d993f75abc6783ab49729bc5a5f5156000dd",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-de-7e258dc0ccf5993c.webp",
-        "sha256": "7e258dc0ccf5993ca207b183744b08874a696455c05c3efbf8af3be4dc690a68"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-de-50441aa1355867e2.webp",
+        "sha256": "50441aa1355867e252161ccadeeef213b32c998525811c5aa872f9d673fadc22"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r016-en-a1ce3341f553f43c.webp",
@@ -1232,18 +1232,18 @@
         "fr": "TENEBRUM™ Side-car"
       },
       "artworkSHA256": "b1e8490255adcb2f1246765c4499a3d3072d29753951c3764b9b3e39b37d3059",
-      "printedSpecSHA256": "d91b222ec848b00d947c7cd1fd0dada541b4ac24c669ebb4e722776b4a7ec196",
+      "printedSpecSHA256": "20f7a1b58fca91d8ec1aa37c8cc104a4b80368b57d30c2ffae074d4aab9447d5",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-de-ccf81257676677d9.webp",
-        "sha256": "ccf81257676677d9d2d8f4859127fa7826d174300f6850b68d7174110a37c663"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-de-f56792b3f60bb488.webp",
+        "sha256": "f56792b3f60bb488dcb2ced840664c508582ca46097d60078144657168ca1c88"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-en-3b92c47b0632a261.webp",
-        "sha256": "3b92c47b0632a26197d31d7a2de263874385090c63ed79e13907c899e61eb72e"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-en-72bab83e40f204d3.webp",
+        "sha256": "72bab83e40f204d3f72ae170353fdfddf7ec02da65ecbcdbb79763ef2080f4ff"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-fr-9aa8c0ca68cd2990.webp",
-        "sha256": "9aa8c0ca68cd29900333560c82e81513b717bbda7c76fc15659d071df00b60c4"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r017-fr-d04d91ab2f172fdf.webp",
+        "sha256": "d04d91ab2f172fdfbf82709fbcea97b0b43a9188a972b52f4a0a645fda8ee955"
       }
     },
     {
@@ -1255,14 +1255,14 @@
         "fr": "Cuve privée de varech"
       },
       "artworkSHA256": "d4f93f26ea674a741ad348d6edb844ec34e6e4fc8bcb8fff50b03d3262dd347b",
-      "printedSpecSHA256": "8772d8e3222d39603acbd7a8d586effc6da28013b068328a49551a7cc60c7a5e",
+      "printedSpecSHA256": "be342dfafde38bdc228e6177ca405c05fa290a5f826398352151c11b777d5476",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-de-42a4d141ba019c3e.webp",
-        "sha256": "42a4d141ba019c3e91302c7ac586b993ef26f9086adb36b6f076ee5521152e17"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-de-855f8365b27083f0.webp",
+        "sha256": "855f8365b27083f0f82337cccf218df0b043129a36bb01d70694ed7365753a5f"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-en-a738574cb70705c2.webp",
-        "sha256": "a738574cb70705c246355b5072c971ff831a79ade5f536e04e351e0dded8727a"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-en-40c53f15b21358ea.webp",
+        "sha256": "40c53f15b21358ea59850f0aaa961fd4f4d87788b905907d5caa19cb3ca3b653"
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r018-fr-e94613e439e4ff68.webp",
@@ -1278,18 +1278,18 @@
         "fr": "Service de stockage des archives"
       },
       "artworkSHA256": "d548df6a1455ba67b4ddaffde328db0eb7317bef7f13b31b4733f34b02c08b6c",
-      "printedSpecSHA256": "b381ae99905ce6f935c8df67dbbdeed30f4f5d889737a415f6a8da7ef0dc4e67",
+      "printedSpecSHA256": "d7d614f3372772a12baca38971010b91fb1025add38dbb3fad5cc7e85107fde1",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-de-b3a87316ac6fb722.webp",
-        "sha256": "b3a87316ac6fb722b0a08ed34c07f40c04f53d6ae7c04a31f40d5763dc324bde"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-de-6ec53a0d86eb6d09.webp",
+        "sha256": "6ec53a0d86eb6d094ac6b7298cc0181d68af1d767bdbac3de1eaf2c2805e963d"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-en-766f42bfadc22bc0.webp",
-        "sha256": "766f42bfadc22bc0012f9fdb07c4e800eb0fb20567b99335b56a2d1b74f72d04"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-en-62285e0cd681cfb5.webp",
+        "sha256": "62285e0cd681cfb57109414d185e1d3c348e886ab75615c140033a72eff983f3"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-fr-6ac99fee7b009fb5.webp",
-        "sha256": "6ac99fee7b009fb592fe2aa01ce0db432783ad900b4bff7c31c508e0963bc4d9"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r019-fr-5a8b196d11657999.webp",
+        "sha256": "5a8b196d11657999c16b412df83d0e2d1beb361403a8155341fac6ea54ef53bd"
       }
     },
     {
@@ -1301,7 +1301,7 @@
         "fr": "Club de la bêta du mois"
       },
       "artworkSHA256": "62863cd1dc5b46b2ac9c56138a27943169e84665c1cd1168e20af5ab878bc13c",
-      "printedSpecSHA256": "cf7e646e5c5c8bbf7cd2bc4946639a4207cda17d78a3ee9775d22fb340b1a7b2",
+      "printedSpecSHA256": "6b8c3e78b4a566f92df128efe5e39e7a5f335045fab52235457c3f73d7208539",
       "de": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-de-1ac73e57c448804c.webp",
         "sha256": "1ac73e57c448804cf2832a2d49ec5a40434a6de3ace3ea7fe66fd5ffc4c9a5ed"
@@ -1311,8 +1311,8 @@
         "sha256": "5276d841281ba7fd999c8bc26dc04e4a8e8efca2c41482bf7fe7d89c0c9ca5d9"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-fr-a39a5d76c2b7c19e.webp",
-        "sha256": "a39a5d76c2b7c19e56fc6db9ba664053cd216133e91511ffc33a59efa3358dc1"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r020-fr-c15d3989d831f2ea.webp",
+        "sha256": "c15d3989d831f2ea25bc3231ed19d28fd61db81cadef33850c0bdf347407e908"
       }
     },
     {
@@ -1324,18 +1324,18 @@
         "fr": "Aubrey, apprenti cow-boy"
       },
       "artworkSHA256": "7e7ca3821a1e7ec4370ea1fbf73984156c433accd24ffc01271b73bc90660785",
-      "printedSpecSHA256": "791d47d438f98c09a51c78eb6db1a516739c4d008faf0eda5a30f533bdaa5f5e",
+      "printedSpecSHA256": "52ffc2c2eacd205b547f6fff2c21027dcc21c2b36904d39403b1e395ad548777",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-de-d52b72c880e76c5e.webp",
-        "sha256": "d52b72c880e76c5e77ebe33222bfab7124910eb2594bbda8732c26b71f1c7bf6"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-de-cc304ca072de0044.webp",
+        "sha256": "cc304ca072de00440356dfa2d0865c69ea1770caad16e7ab7e9192b63874928f"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-en-dcadad708b0811a5.webp",
         "sha256": "dcadad708b0811a57e74a4bad1e8da504faacadcf083b64e5fbdbb0d40318a00"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-fr-44a40a744e15123b.webp",
-        "sha256": "44a40a744e15123bd73e890fb5d1852ddaf9fb462541ac48c169f51bf5fbdafa"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r021-fr-d42a570141aea560.webp",
+        "sha256": "d42a570141aea560efa80dbe505b8cc2061e43cca403d19b4269f3200ed1d502"
       }
     },
     {
@@ -1347,18 +1347,18 @@
         "fr": "Markus, apprenti administrateur système"
       },
       "artworkSHA256": "d3589c54112398afc013fa841c1885c57981829c96ca196c8e07b1c87292f90c",
-      "printedSpecSHA256": "64c6dd0b23abe84c3d3a474de514f3ccbe5d13902289b7fcc4fe209a2628f9eb",
+      "printedSpecSHA256": "681cf7f02dde5915c02f426d270f72540c3bb924b1aaee34a2e6e4de13b49ec7",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-de-09b1038bd15dc533.webp",
-        "sha256": "09b1038bd15dc5334b97cda3f700d2e7c3d6a43d1c32252374ac693561cb96b1"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-de-044dd81ec3394c1a.webp",
+        "sha256": "044dd81ec3394c1a9bafa8b9e399193415cf31f3a10d22cace864f7c345c6708"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-en-035b9289b45eb3d3.webp",
         "sha256": "035b9289b45eb3d3475fd0ce71ec69f107c8d3fec67b3bc95790939644c370bd"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-fr-f031a9ee0a5ffaab.webp",
-        "sha256": "f031a9ee0a5ffaab6d76e20b6482459ec8129eaa2c623e8a9ee1bc4d11baf902"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r022-fr-3dd8830e31ec62d8.webp",
+        "sha256": "3dd8830e31ec62d85b5f8ce85da75e8b21b3ff98bf205f1d2cf2b98c75d831a9"
       }
     },
     {
@@ -1370,18 +1370,18 @@
         "fr": "Pug Underwood, mécanicien franc-tireur"
       },
       "artworkSHA256": "26b5c886bf7996d1c50460dba5e3b434984095d8080188dd81b5a4b0810a504a",
-      "printedSpecSHA256": "5c431898ef5627d8cac1160c325dabfabeb1371ba386155deb2adab5f2e1a18b",
+      "printedSpecSHA256": "6c837aa09f6a5dcb39b3df851b490ac18398c45533efae7176a6301a4c9a2942",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-de-9353c1a755e34e1a.webp",
-        "sha256": "9353c1a755e34e1ac5353ad2e454005df78f53fb57ecd2b5f0f54f5908a99923"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-de-9899fa8a22c47cee.webp",
+        "sha256": "9899fa8a22c47cee4fa4393a9b9f06893d4f6a0095d699abd73ef00c5167b387"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-en-7b9b5e2f89231214.webp",
         "sha256": "7b9b5e2f8923121440eb2d3249dbf28becc02b4e1ed13d0689bfa3fbc6588352"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-fr-c088f13fa781cd77.webp",
-        "sha256": "c088f13fa781cd774d7221e61b0061f369eb039d0df36a742846c135fc7dac9f"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r023-fr-0f7bd2dcf5719ea5.webp",
+        "sha256": "0f7bd2dcf5719ea5b8d759815cadd7422bba1c9e48a9611b4e8f4036b8ec63cf"
       }
     },
     {
@@ -1393,18 +1393,18 @@
         "fr": "Directeur de l’académie Wilson Memorial"
       },
       "artworkSHA256": "575c773c89174f30572c5ffc7ca73f2870f027d33f1153cd681992fe9b587976",
-      "printedSpecSHA256": "db62345137c56b49416438c9169f5bb3bce4dc28500f0b3972996ebb312c718e",
+      "printedSpecSHA256": "db1fe7c9f5568f6f2b981b8d7968cc7719050b00815bb3e5ffb8b280a7cfa0b3",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-de-f2c5329236477e70.webp",
-        "sha256": "f2c5329236477e7097887bdef5ff58f9e7d5d5658b07a749ffa8c203d45fc543"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-de-b04872553a030fd9.webp",
+        "sha256": "b04872553a030fd98af36a01491623ee3914a51ab76f901fd7e0cb0db68ae3e2"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-en-0c1d9db8f4f96fc8.webp",
         "sha256": "0c1d9db8f4f96fc86c802fa7009cb232fced6f7290c62af8b05dbacb89e070d3"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-fr-f41df458c9211ca4.webp",
-        "sha256": "f41df458c9211ca4e3765509b4fe5b9280341c3401c0bfb6c54ebede226c0b12"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r024-fr-faf5a1da9e8ca641.webp",
+        "sha256": "faf5a1da9e8ca64183a7fad20a4d2685c744ea8302fb08a190528fc1e330891f"
       }
     },
     {
@@ -1416,18 +1416,18 @@
         "fr": "Jayne, apprentie cynique"
       },
       "artworkSHA256": "6ff2b44d5a85017ac451cd69ddc7c06d87392c9cf04b0713caf2bd02bea273e6",
-      "printedSpecSHA256": "ce8a638775fe4e82486e4ddaa4fa60a375d8b514d9f388267a5a9684ea3b3000",
+      "printedSpecSHA256": "9e3eda6138372446b34ca0c2e8472cacc3c4841e79d48d4e5661294dabe91e35",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-de-1edc1f4f5d23b2ee.webp",
-        "sha256": "1edc1f4f5d23b2eea05a9acb4c2d661b45c83f94297a7270d105af2860abdb1d"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-de-33fa86a07b1322d8.webp",
+        "sha256": "33fa86a07b1322d89ab457a51619393e2e603c57d9485e9d588ad3faed498bd2"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-en-a2e3e3910ee0550a.webp",
         "sha256": "a2e3e3910ee0550a6ff35a68f9836868b13d2ea75913d5f9e97317b2ac2a5a00"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-fr-8fed2d105eac2cbe.webp",
-        "sha256": "8fed2d105eac2cbef708697349a1c68bbd8bafda46330547175488b661a075e8"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r025-fr-2b8fa81bacc25431.webp",
+        "sha256": "2b8fa81bacc2543129aa001030fc12b6c84fbd987bc29e1cf0992a3af0f57168"
       }
     },
     {
@@ -1439,18 +1439,18 @@
         "fr": "Maison des constructions de Madame Rousseau"
       },
       "artworkSHA256": "6dc2fdaa9ff0f8e7d41263d04d96eee5bec0c8762a35c3bf624f0fa1ff1910a3",
-      "printedSpecSHA256": "ff8be1466f73751468ed05f45d941a17def285ff89c8e4c528be6dba35776650",
+      "printedSpecSHA256": "36aea59e3dcb6c33b6091d6b998132a3479446e7ddd992725835defdef25adf7",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-de-2bcd94b1b4d4d1eb.webp",
-        "sha256": "2bcd94b1b4d4d1ebc429028ec0e33dea35db229582b019de33db7ff595f8f367"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-de-f57aff3c5aacf6f8.webp",
+        "sha256": "f57aff3c5aacf6f82e96ba479671b8449c2bb4bd26eca87c3cab4da86b1920e3"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-en-5e01a049feae6eba.webp",
-        "sha256": "5e01a049feae6eba5b5916f9a5c1423fe050d1e77db0db21ded2a17e1cea2740"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-en-9644f5979cb48f5f.webp",
+        "sha256": "9644f5979cb48f5f572b0530c4eb02e3a783154b749a24d2a8f092a1712cdde2"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-fr-ca6ca73ce8aff880.webp",
-        "sha256": "ca6ca73ce8aff8809a6cd04e8fede91d798afb9bafae1cf2a7b96d4bf3183962"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r026-fr-dd16880ee11bc891.webp",
+        "sha256": "dd16880ee11bc891a15f2ed03796c8a9b9dbe81def24f57aa4063972140c37ce"
       }
     },
     {
@@ -1462,18 +1462,18 @@
         "fr": "Mateo, apprenti incapable"
       },
       "artworkSHA256": "7f77c5c3d60c7423ad9699c3eed3f02fcc20292642f0fcfab6b02794358f801c",
-      "printedSpecSHA256": "2fba5fb502587d9330b74ddaf7346f4fb7eada4524ff36238e1b60d98fd1bc14",
+      "printedSpecSHA256": "36cb96b2d928ee78d1905e1872f70017aaf240415969453e5a4f5b9f62a0e684",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-de-3319ab26ce95ca8a.webp",
-        "sha256": "3319ab26ce95ca8a132b606fd6744e2d245dee8cbe63691cefd36e1e4e15c9f3"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-de-a00a9d487b66fe65.webp",
+        "sha256": "a00a9d487b66fe65783323e233df1c5e4a9f472b1db07f699c94767dfc193a1d"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-en-cb7ad6842834c90f.webp",
-        "sha256": "cb7ad6842834c90f67ab609d98b83fc5a0a37b1eb24b2658e542365abc7d7981"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-en-e43841aa7aaef9bc.webp",
+        "sha256": "e43841aa7aaef9bcbee5db8cbc3c5db0fcb5df70bc9029d5dfd858214214bea2"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-fr-7b73b458d8e1f9eb.webp",
-        "sha256": "7b73b458d8e1f9ebe9eec3f1e0522369fa9f8c017220f4797e0fb1c6c0d20ed3"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r027-fr-6d89ad46a187259d.webp",
+        "sha256": "6d89ad46a187259dac4c62ff0fdf992e57b91ed6d3658119d8c085db05e597f0"
       }
     },
     {
@@ -1485,18 +1485,18 @@
         "fr": "Rusty, apprenti vandale"
       },
       "artworkSHA256": "ce691ff0b13f27b1afa2bd94c7cbb057f1e00aab48375d61554e2362d88a592e",
-      "printedSpecSHA256": "363767c16dfc8ac8262db37eef8b42031034bfbc7abf8c40f99cd4c7299ea067",
+      "printedSpecSHA256": "3e29a03c2e1825d7b331915f3f53c5d2a1cd15c7a7ee5be374fc4681fb864a66",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-de-c7c19c4ecde438c2.webp",
-        "sha256": "c7c19c4ecde438c207db4bf98ec03cd9fdeabbacebbf395f1440a8485ccde203"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-de-37c7a60358dee783.webp",
+        "sha256": "37c7a60358dee783fa5409983fd7704054f9ef233c9de91b7f4d0251dec2ea58"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-en-b22ac7c96a2c378e.webp",
         "sha256": "b22ac7c96a2c378e1e4e066784beff3792d233d14d1c78f274b451a960ca3027"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-fr-28caf6a95ceefcfc.webp",
-        "sha256": "28caf6a95ceefcfc6d2127db40e92887522610f6294cc39170ff94cd4d2451fa"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r028-fr-b0864372921e4d5c.webp",
+        "sha256": "b0864372921e4d5c91472c93a2b7415b4e77a03b3751a4bbd853fa86a9e77c19"
       }
     },
     {
@@ -1508,18 +1508,18 @@
         "fr": "Lars Dali, défenseur des consommateurs"
       },
       "artworkSHA256": "cee186d54c4c8ba5bf1f3019c86cc7a45a173d5f62787e5d60fe01296717398e",
-      "printedSpecSHA256": "96876f98f5bfbcfa632b4abb91646ec919c064dcf2136c39e6a7fae14a8cafe2",
+      "printedSpecSHA256": "443a49ad32388c69487518a2071f4376fe20c14cdb6ed54eeb8f5b32c69d9bac",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-de-7b5370b8fa6371d2.webp",
-        "sha256": "7b5370b8fa6371d2bdddf263c40d157ab23bf25e2af309a46c7891c4a0487b3d"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-de-681ee5bb1d07c62c.webp",
+        "sha256": "681ee5bb1d07c62c6855a9b0c6e018791e787c859e052921dce65b98fd646913"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-en-08a09c15741c497b.webp",
-        "sha256": "08a09c15741c497b7874d2dc8f78dccef0ae169cb0bd8eb999ef7bdd58d1ecdf"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-en-4f686e37adb8c0d7.webp",
+        "sha256": "4f686e37adb8c0d7773c98c1d9764bcb6dd1abdef40361d607987d6909a3d121"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-fr-773f897827526b8c.webp",
-        "sha256": "773f897827526b8ce440a9a53d91ed186a31f4e54fc3a5078f4fb1a403470f51"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r029-fr-9fed2a53f65f21c8.webp",
+        "sha256": "9fed2a53f65f21c88e2436727d757e83cfda2b91cff179190f7ad224a64cf223"
       }
     },
     {
@@ -1531,18 +1531,18 @@
         "fr": "Délit d’initié"
       },
       "artworkSHA256": "042d2c024d25db9eb2a18cf67382bd24a9b3b0a718584b629a4ee586f82b9a44",
-      "printedSpecSHA256": "23a6fdf8f20547c2c18e3302bebe85ee7c22d89fcdd9a2e51bf16e9af0acb286",
+      "printedSpecSHA256": "4afd06bf8bee46f4c036af4fc505504207050ba69c21d756669de63b9ec9f035",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-de-a65f301a9cd9e77b.webp",
-        "sha256": "a65f301a9cd9e77b1d8c024140118306d74eddba71a24fa839e0793618f6f1e1"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-de-baecfdfdeaeb6a6b.webp",
+        "sha256": "baecfdfdeaeb6a6b26f939fbbcbeafd6235b0c4085bce1428e3ab9298569aea2"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-en-3e2f2d02222c38d3.webp",
-        "sha256": "3e2f2d02222c38d30dbf3d5a03f6b6107d41e1d652fa8e13c4cda74b821a755e"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-en-5187bf5cd69435dd.webp",
+        "sha256": "5187bf5cd69435dd8260f731af8eff1177f160942d3e4be2841a9cbcfa721464"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-fr-b4d4ce7b5d157299.webp",
-        "sha256": "b4d4ce7b5d1572993822e4661c57057c3bd2a352f53955413c4ee9132884462c"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r030-fr-5dce415d5d9ac1cf.webp",
+        "sha256": "5dce415d5d9ac1cfca05efa1aeb62fc2868ff4fa922c9da9851f212be1b757bc"
       }
     },
     {
@@ -1554,18 +1554,18 @@
         "fr": "Code source recombinant"
       },
       "artworkSHA256": "7a0c9ed5c405d4d97dae99bb33c0bfa5c4a83e0cf8117d4cd877a853cff8cb59",
-      "printedSpecSHA256": "8b676c4cbe647234d54b6a6ebaf24303da6778e2cc2eec77c9a39a87f12a7a82",
+      "printedSpecSHA256": "f2e8febe77cdeb561f07fcb367a54162f6db928bdbfb5c667436ae89239f8984",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-de-f26d85cf2bdbf0b8.webp",
-        "sha256": "f26d85cf2bdbf0b822334eb3da9b52b1ead8c87008e2e70a0ad1067e1cbe7bda"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-de-2c12c0e5bcadc85a.webp",
+        "sha256": "2c12c0e5bcadc85a5dd01f97ff541bb4623fcb3f7bb9c5bcead8f63f909ce875"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-en-05fb8a45f421cc60.webp",
-        "sha256": "05fb8a45f421cc60eea611d7e466d759b003291228fbbbc953eee18194e4cfc0"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-en-f481f1dba4d0c850.webp",
+        "sha256": "f481f1dba4d0c850ee1f54167311b129387a5fbcdba603bb454d50b202bede3b"
       },
       "fr": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-fr-b630c476c6a8c457.webp",
-        "sha256": "b630c476c6a8c457328194f83052552ec9432d4efd265b85e765539f3277153b"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r031-fr-7c76e35732d2c886.webp",
+        "sha256": "7c76e35732d2c8869ac421d2b7ffc28a0bfbca66f132f0b94ba958cea68ea94d"
       }
     },
     {
@@ -1579,8 +1579,8 @@
       "artworkSHA256": "5515e67828faa1bbb9cff8531dca6f9a0c8e98b5335850fa7716eb9b312e8440",
       "printedSpecSHA256": "858f696939af6155e41274e830462eb14e89f3a427fe1732438f3ce20dc20e70",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-de-ccbefe3310379540.webp",
-        "sha256": "ccbefe3310379540ef73cfcfef7c00f317d3f780a7e268d5983c6659f5560bb2"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-de-de8bce91c15deb61.webp",
+        "sha256": "de8bce91c15deb61de82286bfebaa556eaddb97a538df1378f1f958321c41d40"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r032-en-d066306a543fa604.webp",
@@ -1602,8 +1602,8 @@
       "artworkSHA256": "18a080fba8074783354c9ced6f2696a7cd3dcbd51c4546d91bf786892e2f9905",
       "printedSpecSHA256": "465740448bdc4c6ed8201ef15a513a2505ad7137884a6bdbf7d8aeca3018f66f",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-de-f0e3ba4b93c3bb6d.webp",
-        "sha256": "f0e3ba4b93c3bb6d95ee000e86306e5360e731bb863a89a7a9dae7260ad7e59d"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-de-8b28ac4d243e4dcd.webp",
+        "sha256": "8b28ac4d243e4dcda2b5e3eb627ec325cb86a645104caab3ae3995cc21989dda"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r033-en-7e99b2f73744f012.webp",
@@ -1625,8 +1625,8 @@
       "artworkSHA256": "88534e7b5d760cdedf70ed493ff7f72563c979676a3fad45c2e58128947110f9",
       "printedSpecSHA256": "d886e8050d17f0c9b2fe00bab1e99702abba94737101ad64c7ebd2c8fdbfd106",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-de-193187ccba1e5fa2.webp",
-        "sha256": "193187ccba1e5fa22dc4afa650219b7ba0abf6520ce74dd462806d31ac0c58cc"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-de-969603f8af6ae0e1.webp",
+        "sha256": "969603f8af6ae0e16f8fce39a0b8071edd2efed069884618b7ffe02ea8ebb51b"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r034-en-9e78efba493f6e02.webp",
@@ -1648,8 +1648,8 @@
       "artworkSHA256": "869ab76a3a5c4e871ea65627c94c70f7e076d6f59d3a6d563fe252e6b68305d0",
       "printedSpecSHA256": "0be7fc03b17b78b2ade932a4496fcf362c6467c3dc9f5350a5e4387373846503",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-de-4a90e0f65d07a04a.webp",
-        "sha256": "4a90e0f65d07a04ad220a208a4872b2dd7f8c7ab67f212ffd597568e34f29c6f"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-de-1f0a659d1c900c2e.webp",
+        "sha256": "1f0a659d1c900c2ed8dbcd05821c8654cac596415b3c37bcc34cef11e6efb41b"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r035-en-cd15e6f6dbcf2cec.webp",
@@ -1671,8 +1671,8 @@
       "artworkSHA256": "2b8561c8eaeb26b5d79cba22e15e1a715848ce64c6f14838bb7fcb85e6977679",
       "printedSpecSHA256": "a448e175a894ca6f995806d386b9a59258e804f29d9975084891cda0bd127aa5",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-de-5995cb8a2a6e0cd9.webp",
-        "sha256": "5995cb8a2a6e0cd9a88739ef536b5c630c679bfe06ccb5c12056721e290e04cc"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-de-885d4f2c58364aff.webp",
+        "sha256": "885d4f2c58364aff130f4151cacefd1e85653e9113b12afd639817592ee71cee"
       },
       "en": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r036-en-5b7ac1e831f1dc0b.webp",
@@ -1692,14 +1692,14 @@
         "fr": "Par dépit ou par malice ?"
       },
       "artworkSHA256": "1f5b55da52bc3e8cd681f5e10f6614d69ab0e55efc21b15294675331dcc004c1",
-      "printedSpecSHA256": "25e5017366cd05b24a5f67c2c30206c0d58130d14046be82801184ef131bbe88",
+      "printedSpecSHA256": "0814dea2e8b07acd07dfe832c3950de568269eb61595473ac0812cd21c12b741",
       "de": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-de-153971542e31962b.webp",
-        "sha256": "153971542e31962ba652bdd6359fac3e0227f082f50fd32642bf72a41fc15a8b"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-de-5dfc932c75946c6d.webp",
+        "sha256": "5dfc932c75946c6dc6631d5fbe8bf306eb03d80d978c65b948dc98b3ac602ec3"
       },
       "en": {
-        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-en-7ff8de096452d145.webp",
-        "sha256": "7ff8de096452d1459f994586c00c583a01639b37442a001911b0c64787afc132"
+        "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-en-3c707adca47dc7fb.webp",
+        "sha256": "3c707adca47dc7fb64516d6c48dddbd199a162855848612fd62ed75f97b9e75a"
       },
       "fr": {
         "file": "generated-chrysalid-matrix/chrysalid_matrix_cm-r037-fr-333a6c5ceed5718f.webp",

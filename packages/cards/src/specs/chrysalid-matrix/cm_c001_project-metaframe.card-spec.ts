@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Projet Metaframe",
         rulesText:
-          "Lorsque vous marquez « Projet Metaframe », choisissez un fort.\n[X]: Pendant le prochain tour du Runner, toutes les glaces de ce fort gagnent +1 en force. X est le nombre de glaces de ce fort. N’utilisez cette capacité qu’à la fin de votre tour.",
+          "Lorsque vous marquez « Projet Metaframe », choisissez un fort.\n[X] : Pendant le prochain tour du Runner, toutes les glaces de ce fort gagnent +1 en force. X est le nombre de glaces de ce fort. N’utilisez cette capacité qu’à la fin de votre tour.",
       },
       de: {
         title: "Projekt Metaframe",

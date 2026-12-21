@@ -4,9 +4,36 @@ import type {
   Side,
 } from "@netgrid/shared";
 
-export type PublicGamesFilter = "all" | "open" | "active" | "finished";
-export type GameKind = "all" | "human_vs_human" | "mixed" | "ai_vs_ai";
-export type PublicGamesViewMode = "detailed" | "compact";
+import { parsePreferenceObject } from "../settings/preference-storage";
+
+export const PUBLIC_GAMES_FILTERS = [
+  "all",
+  "open",
+  "active",
+  "finished",
+] as const;
+export const PUBLIC_GAMES_VIEW_MODES = ["detailed", "compact"] as const;
+const GAME_KINDS = ["all", "human_vs_human", "mixed", "ai_vs_ai"] as const;
+export type PublicGamesFilter = (typeof PUBLIC_GAMES_FILTERS)[number];
+export type GameKind = (typeof GAME_KINDS)[number];
+export type PublicGamesViewMode = (typeof PUBLIC_GAMES_VIEW_MODES)[number];
+export type PublicGamesSettings = {
+  kind: GameKind;
+  filter: PublicGamesFilter;
+  viewMode: PublicGamesViewMode;
+};
+
+export function parsePublicGamesSettings(raw: string): PublicGamesSettings {
+  const value = parsePreferenceObject(raw);
+  const kind = GAME_KINDS.find((item) => item === value.kind);
+  const filter = PUBLIC_GAMES_FILTERS.find((item) => item === value.filter);
+  const viewMode = PUBLIC_GAMES_VIEW_MODES.find(
+    (item) => item === value.viewMode,
+  );
+  if (!kind || !filter || !viewMode)
+    throw new TypeError("invalid_public_games_settings");
+  return { kind, filter, viewMode };
+}
 
 export type PublicMatchResultScore = {
   agendaPoints: string;

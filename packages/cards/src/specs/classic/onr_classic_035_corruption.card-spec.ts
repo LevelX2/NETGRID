@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you scored any agendas this turn. Lose all agenda points you scored this turn, and the Corp scores that many agenda points. Gain [10] per agenda point lost in this way, and the Corp gives you a tag.",
+      "Play only if at least one agenda you stole this turn is in your score area.\n\nLose all points on those agendas. The Corp scores that many agenda points. Gain [10] per point lost this way. The Corp gives you a tag.",
     localizations: {
       fr: {
         title: "Corruption",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Bestechlich",
         rulesText:
-          "Nur wenn du in diesem Zug Agendapunkte erzielt hast. Verliere alle so erzielten Punkte; die Korp erhält ebenso viele. Erhalte je verlorenem Punkt 10 Credits. Die Korp gibt dir einen Tag.",
+          "Nur spielbar, wenn mindestens eine in diesem Zug gestohlene Agenda in deiner Wertungszone liegt.\n\nVerliere alle Punkte auf diesen Agenden. Die Korp erhält ebenso viele Agendapunkte. Erhalte je verlorenem Punkt 10 Credits. Die Korp gibt dir einen Tag.",
       },
     },
   },

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action + 1 credit: Choose 1 installed piece of ice as this card's measurement target, replacing its previous measurement. Expose the target if it is unrezzed.\nThe first time you encounter the target during the next run you initiate, it gets −2 strength for that encounter and the measurement ends.\nThe measurement ends at the end of that run even if you did not encounter the target.\nIf this card or the target leaves play, the measurement ends.",
+      "1 action + 1 credit: Choose 1 installed piece of ice as this card's measurement target, replacing its previous measurement. Expose the target if it is unrezzed.\nThe first time you encounter the target during the next run you initiate, it gets −2 strength for that encounter and the measurement ends.\nThe measurement ends at the end of that run even if you did not encounter the target.\nIf this card or the target ceases to be installed, the measurement ends.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("measure_ice"),

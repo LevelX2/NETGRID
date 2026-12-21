@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -113,7 +114,7 @@ it.each(["de", "en", "fr"] as const)(
         ...html.matchAll(
           /<button\b[^>]*role="menuitem"[^>]*>(.*?)<\/button>/gs,
         ),
-      ].map((m) => m[1]!.replace(/<[^>]+>/g, ""));
+      ].map((m) => markupText(m[1]!));
       expect(menus).toHaveLength(3);
       expect(menus.join(" ")).toContain("ICE 1");
       expect(menus.join(" ")).toContain("4");
@@ -160,7 +161,7 @@ it.each(["de", "en", "fr"] as const)(
               onFocusCard={() => {}}
             />,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(cards[1018]!.title);
           expect(text).not.toContain(cards[426]!.title);
           expect(text).not.toMatch(
@@ -213,7 +214,7 @@ it.each(["de", "en", "fr"] as const)(
           onFocusCard={() => {}}
         />,
       );
-      const text = html.replace(/<[^>]*>/g, "");
+      const text = markupText(html);
       expect(text).toContain(cards[1018]!.title);
       expect(text).toContain(cards[586]!.title);
       expect(text).toContain("3");
@@ -276,7 +277,7 @@ it.each(["de", "en", "fr"] as const)(
             onFocusCard={() => {}}
           />,
         );
-        const text = html.replace(/<[^>]*>/g, "");
+        const text = markupText(html);
         expect(text).toContain(cards[1018]!.title);
         expect(text).toContain(cards[573]!.title);
         expect(text).toContain("4");

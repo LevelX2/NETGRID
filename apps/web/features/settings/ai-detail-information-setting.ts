@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPreferenceStorage } from "./preference-storage";
+import { useCanViewAiDiagnostics } from "./ProfilePreferences";
 import type { PreferenceStorageIssue } from "./usePersistentPreference";
 
 export const AI_DETAIL_INFORMATION_STORAGE_KEY =
@@ -28,6 +29,7 @@ export function createAiDetailSetting(
 const localSetting = () => createAiDetailSetting(() => window.localStorage);
 
 export function useAiDetailInformationSetting() {
+  const canViewAiDiagnostics = useCanViewAiDiagnostics();
   const [store, setStore] = useState(localSetting);
   const { value, issue } = useSyncExternalStore(
     store.subscribe,
@@ -71,8 +73,8 @@ export function useAiDetailInformationSetting() {
       ]
     : [];
   return [
-    value,
-    (enabled: boolean) => publish(store.update(enabled)),
-    issues,
+    canViewAiDiagnostics && value,
+    (enabled: boolean) => canViewAiDiagnostics && publish(store.update(enabled)),
+    canViewAiDiagnostics ? issues : [],
   ] as const;
 }

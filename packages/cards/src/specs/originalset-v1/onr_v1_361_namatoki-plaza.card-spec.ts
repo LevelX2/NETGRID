@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Rez Namatoki Plaza when installed; install it only if you can pay to rez it and only inside a subsidiary data fort. That fort may have an additional agenda or node installed inside. If Namatoki Plaza leaves play and the fort then has too many agendas and nodes, trash one of them.",
+      "Rez Namatoki Plaza when installed; install it only if you can pay to rez it and only inside a subsidiary data fort.\n\nThat fort may have an additional agenda or node installed inside. If Namatoki Plaza leaves play and the fort then has too many agendas and nodes, trash one of them.",
     localizations: {
       fr: {
         title: "Place Namatoki",

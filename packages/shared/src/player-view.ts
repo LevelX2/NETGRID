@@ -92,6 +92,8 @@ export type PlayerView = {
     opponent: DeckPublicMetadata;
   };
   ownDeckGuideRef?: StandardDeckGuideRef;
+  /** Only the assigned deck of a visible AI opponent. */
+  aiOpponentStandardDeckId?: string;
   pendingChoice?: VisibleChoiceRequest;
   publicEvents: PublicGameEvent[];
   legalActions: LegalAction[];

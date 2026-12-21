@@ -54,21 +54,15 @@
   max-width: 18ch;
 }
 
-.accountPanelHeader .playerIdentity,
-.lobbyParticipantCard .playerIdentity {
+.accountPanelHeader .playerIdentity {
   --portrait-size: 76px;
   flex-direction: column;
   text-align: center;
 }
 
-.accountPanelHeader .playerIdentity bdi,
-.lobbyParticipantCard .playerIdentity bdi {
+.accountPanelHeader .playerIdentity bdi {
   white-space: normal;
   overflow-wrap: anywhere;
-}
-
-.lobbyParticipantCard .playerIdentity {
-  --portrait-size: 54px;
 }
 
 .entryTab .playerIdentity,

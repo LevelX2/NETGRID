@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if Runner is tagged and has installed cybernetic hardware. Give them a Cyber-Psychosis counter. While they have one or more, roll as they start each run: 1 redirects to HQ, 2 to R&D, 3 makes them jack out before any encounter or access. Runner may spend an action and trash one cybernetic hardware to remove one counter.",
+      "Requires a tagged Runner with cybernetic hardware installed. Give them 1 Cyber-Psychosis counter.\nWhile they have one, roll at run start. Redirect to HQ on 1, R&D on 2. On 3, they jack out before encounters or access.\nRunner, 1 action: Trash a cybernetic hardware card to remove 1 such counter.",
     localizations: {
       de: {
         title: "Cyberpsychose",
         rulesText:
-          "Nur bei getaggtem Runner mit installierter kybernetischer Hardware spielen. Gib ihm 1 Cyberpsychosemarker. Mit mindestens 1 Marker würfelt er bei jedem Runstart: 1 lenkt zu HQ, 2 zu F&E. Bei 3 muss er den Run vor jeder Begegnung und jedem Zugriff abbrechen. Für 1 Aktion darf er kybernetische Hardware trashen und 1 Marker entfernen.",
+          "Nur gegen einen getaggten Runner mit installierter kybernetischer Hardware spielbar. Gib ihm 1 Cyberpsychosemarker.\nSolange er einen hat, würfle zu Runbeginn. Bei 1 führt der Run auf HQ, bei 2 auf F&E. Bei 3 muss er vor jeder Begegnung und jedem Zugriff abbrechen.\nRunner, 1 Aktion: Trashe eine kybernetische Hardwarekarte, um 1 solchen Marker zu entfernen.",
       },
       fr: {
         title: "Cyberpsychose",

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -221,7 +222,7 @@ describe("Maintenance Window French localization", () => {
           </IntlProvider>,
         );
         expect(html).toContain(escapeText(selectedTitle));
-        expect(html.replace(/<[^>]*>/g, "")).toMatch(stop);
+        expect(markupText(html)).toMatch(stop);
         const privateIds =
           side === "runner"
             ? [...state.corp.hq, ...state.corp.rd]

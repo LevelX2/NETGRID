@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Move any number of bits from your bit pool to Protected Resources.\nA: Move any number of bits from Protected Resources to your bit pool.",
+      "[1]: Move any number of credits from your credit pool to Protected Resources.\n\nA: Move any number of credits from Protected Resources to your credit pool.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("deposit_hosted_credits"),
@@ -41,7 +41,7 @@ export const cardSpec = {
       de: {
         title: "Geschützte Reserven",
         rulesText:
-          "[1]: Verschiebe beliebig viele Credits aus deinem Vorrat auf Protected Resources.\n\nA: Verschiebe beliebig viele Credits von Protected Resources in deinen Vorrat.",
+          "[1]: Verschiebe beliebig viele Credits aus deinem Vorrat auf „Geschützte Reserven“.\n\nA: Verschiebe beliebig viele Credits von „Geschützte Reserven“ in deinen Vorrat.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("deposit_hosted_credits"),

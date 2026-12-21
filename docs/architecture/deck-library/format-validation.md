@@ -112,9 +112,10 @@ Ihre Anleitungen binden die Kartenliste; Formateignung wird separat ausgewiesen.
 
 `rulesFormatId` gehört zu Match-Einstellungen, Lobby, GameState und PlayerView.
 Es ist unabhängig von `ApiMatchFormat` (Einzelspiel/Serie), Pool und Trace-Profil.
-Der Host darf es vor dem Start in der Lobby wechseln; das setzt beide
-Bereitschaften und den Countdown zurück. „Bereit“ prüft die tatsächlichen Listen
-erneut und bindet sie an das Zielformat. Nach Spielbeginn bleibt das Format fest.
+Der Host legt das Regelformat beim Erstellen verbindlich fest. Die Lobby zeigt
+es beiden Spielern an. Für ein anderes Format muss der Host die Lobby abbrechen
+und eine neue Partie erstellen. „Bereit“ prüft die gebundenen Decks erneut
+gegen das beim Erstellen festgelegte Format.
 Speicherung, Wiederaufnahme, Undo und Replay verwenden denselben gebundenen
 GameState und StateHash.
 

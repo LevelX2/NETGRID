@@ -436,15 +436,11 @@ describe("card-choice language and compulsory selection audit", () => {
                   actorSide: "runner",
                   viewerSide: "runner",
                   serverLabel: "Archives",
-                  serverTitleLabel: "Archives",
-                  serverLocationPhrase: "",
-                  description: "",
                   revealedCards: [
                     card,
                     { ...card, instanceId: "another-visible" },
                   ],
                   actions: [],
-                  trashStatus: "",
                 }}
                 displayMode="text-card"
                 disabled={false}

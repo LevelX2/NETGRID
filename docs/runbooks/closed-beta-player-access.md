@@ -1,0 +1,87 @@
+# Geschlossene Internet-Beta: Spielzugang und Serverübersicht
+
+Stand 21.12.2026. Im Profil `private_internet` signalisiert
+`/api/account/access-policy` über `betaAdmissionEnabled` die geschlossene
+Beta. Die Kopfzeile verwendet diese Angabe auch für Spieler ohne Zugriff
+auf den administrativen Endpunkt `/health`. Im LAN gelten die lokalen
+Zugangsregeln. Die [Serverübersicht](../architecture/live-match/server-overview.md)
+ist in beiden Betriebsarten verfügbar.
+
+## Konten, Plätze und Partien
+
+Die Kontoanmeldung bleibt beim Verlust des Spielerplatzes erhalten. Die
+Registrierung der Internet-Beta erfolgt weiterhin nur mit Einladung.
+Die Registrierungssperre umfasst das direkte Einlösen des Codes, die
+Anforderung der Bestätigungsmail und die Aktivierung per E-Mail.
+Ein eingeloggtes Konto kann einen Platz anfordern. Bei Vollbelegung wird
+genau ein privater Warteeintrag je Konto erzeugt. Eine priorisierte
+Gruppe hat Vorrang. Innerhalb jeder Gruppe zählt die Ankunftszeit.
+Ausstehende Angebote werden als reservierte Kapazität gewertet. Ein
+Angebot geht exklusiv an ein Konto und läuft standardmäßig nach 90
+Sekunden ab. Priorität gibt keine Verwaltungsrechte.
+
+Ein Konto verbindet mehrere Tabs und Geräte mit demselben Platz. Eine
+ausdrückliche Abmeldung auf dem letzten verbundenen Gerät gibt den Platz
+sofort frei. Bei einem Verbindungsabbruch bleiben der Platz oder die Position
+in der Warteschlange standardmäßig fünf Minuten reserviert. Für ein bereits
+erteiltes Angebot gilt weiter dessen eigene Frist. Die Platzreservierung ist
+unabhängig vom Lobby- oder Serienwiederanschluss. Der dokumentierte spätere
+Spieltermin darf den Platz bei bestehender Zuordnung halten. Ein
+Platzverlust entfernt weder Partie noch Kontoanmeldung. Im Menü beträgt
+die Warnschwelle 13 Minuten und die Freigabe 15 Minuten, in einer
+KI-Partie 20 bzw. 25 Minuten. Hintergrundabrufe sind Verbindungsbelege
+und zählen nicht als Bedienung. In einer laufenden Partie zwischen
+Menschen gelten die bestehenden Spielfristen ohne Menü-Inaktivitätsgrenze.
+Die Wartelobby zählt bis zum tatsächlichen Start als Menü. Währenddessen
+kann der Spieler eine private KI-Partie öffnen. Beim Start der Partie
+gegen einen Menschen wechselt der aktive Platz zu dieser Partie. Das
+Übungsspiel bleibt später über „Meine Spiele“ erreichbar. Nach einem
+Seitenwechsel in der Serie bestimmt die neue Spielart die Inaktivitätsfrist.
+
+## Administration
+
+Ein Passwort-Admin kann sich auch bei Vollbelegung anmelden und
+verwalten. Wenn er spielt, braucht er einen Platz wie andere Konten.
+Unter Administration werden registrierte und angemeldete Konten getrennt
+gezählt. Belegte Plätze bestehen aus verbundenen Plätzen und für die Rückkehr
+reservierten Plätzen. Offene Angebote binden zusätzlich Kapazität. Die
+Warteschlange zählt nur Konten ohne Angebot. Die öffentliche Kopfzeile zählt
+verbundene Spieler mit kurzer Toleranz bei Verbindungsabbrüchen. Die Anzeige
+enthält weder Wartende noch die Anzahl angemeldeter Konten.
+Kapazität, Annahmefrist,
+Trennungsfrist und Inaktivitätsgrenzen sind änderbar. Eine Kapazitätssenkung
+entzieht keinen vorhandenen Platz und kein gültiges Angebot. Registrierung,
+Spielzutritt und Start neuer Partien sind getrennt steuerbar. Auslaufen
+bedeutet keine neue Partie, bestehende Partien bleiben fortsetzbar; geschlossen
+sperrt Spielzugang, nicht den Verwaltungszugang. Ankündigungen lösen von sich
+aus weder einen Neustart noch eine Wertung aus.
+
+Kontonotizen und Priorität sind private Verwaltungsdaten. Platzfreigabe,
+Sitzungswiderruf und Kontosperre sind getrennte Aktionen. Die vorhandenen
+Einladungsnotizen werden nicht überschrieben. Die additiven Tabellen
+`beta_account_administration` und `beta_runtime_state` liegen in der
+bereits konfigurierten Account-SQLite und sind von deren üblichen
+Sicherungsschritten umfasst. Der prozessweite Spielzugangsregler ist für
+einen Spielserver pro dieser Zuständigkeit ausgelegt; mehrere Serverprozesse
+gegen dieselbe Zustandsdatei sind kein unterstütztes Skalierungsmodell.
+
+Die bestehende VPS-Messdatenbank wird nur lesend verwendet. Leere oder
+nicht vorhandene Daten bleiben als Lücke sichtbar. Der Messzeitpunkt ist
+nicht der Zeitpunkt der Anzeige. Die bestehende Update-Anzeige und ihre
+Zeitquelle bleiben maßgeblich; manuelle Meldungen können unabhängig von
+einem Update-Dienst erstellt oder zurückgenommen werden.
+
+## Prüfgrenze
+
+Synthetische Konten und isolierte Datenbanken/Ports prüfen die Vergabelogik,
+nicht den VPS-Durchsatz. Private Testanmeldungen, Spielstände, lokale
+Zugangsdaten und Messhistorie werden nicht mitgeliefert. Vor Installation
+mit produktiven Daten den tatsächlich ausgelieferten Build und die
+Betriebsprofile getrennt lokal prüfen. Weitere Hinweise:
+[Serverübersicht](../architecture/live-match/server-overview.md).
+
+Der GitHub-Updatekatalog und der Download sind ausschließlich für
+Passwort-Administratoren bestimmt; Änderungen erfordern CSRF-Schutz.
+Spielende erhalten weiterhin nur die gefilterte Ankündigung und den
+bestehenden Countdown. Ein vorbereiteter Download ändert weder Platzvergabe
+noch Warteschlange, Inaktivitätsregeln oder laufende Partien.

@@ -1,6 +1,6 @@
 # Glossar für lokalisierte Kartenregeltexte
 
-Stand: 02.12.2026  
+Stand: 20.12.2026
 Status: verbindlich für Kartenregeltexte, Aktionslabels und Oberfläche in DE/EN/FR
 
 ## Zweck
@@ -17,6 +17,47 @@ Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-
 | Kartennamen        | gebundener Kartentitel     | gebundener Kartentitel                    |
 | Zahlen und Marker  | unverändert                | unverändert                               |
 
+## Vollständige Spielanweisungen
+
+Für neue und überarbeitete Texte gilt diese Vorgabe auch bei importierten
+Sets. Lies vor der Übersetzung die vollständige Quellenfassung und die
+Mechanik der CardSpec. Ein gekürzter englischer Drucktext kann Angaben
+auslassen. Kläre widersprüchliche Bedeutungen vor dem Satz.
+
+1. Formuliere den Effekt mit einem Verb. Nenne Ziel, Bedingung, Zeitpunkt
+   und Dauer, soweit die Karte sie festlegt. Kosten und eindeutige
+   Zahlenmodifikatoren wie „[1]: +1 Stärke.“ dürfen kompakt bleiben.
+2. Halte gleiche Wirkungen im Set gleichlautend. Bewahre die Anzahl und
+   Reihenfolge der Subroutinen. Eine Bedingung einer Subroutine gilt nur
+   für diese. Stelle dauerhafte Effekte und Fähigkeiten nach der Begegnung
+   in eigene Zeilen. Halte freiwilligen Runabbruch und erzwungenes Ende,
+   Brechen und Verhindern sowie Trashen und Abwerfen auseinander.
+3. Nenne bei Aufpreisen die Einheit. „Je Bruch“ oder „par neutralisation“
+   allein lässt offen, ob der Einsatz des Icebreakers oder jede gebrochene
+   Subroutine kostet. Benenne bei Markern die betroffenen Karten und
+   unterscheide „mindestens ein Marker“ von „für jeden Marker“.
+4. Vergleiche jede beauftragte Sprachfassung mit derselben Quelle, einschließlich aller Kosten,
+   Mengen und Wahlrechte. Prüfe den gesetzten Text im normalen Rahmen,
+   den Tooltip und die zugehörigen Aktionslabels. Wenn Platz fehlt, straffe
+   Wiederholungen und prüfe erneut. Die Mindestschrift und die vollständige
+   Wirkung bleiben erhalten.
+
+| Englische Wirkung | Deutsch | Französisch |
+| --- | --- | --- |
+| End the run. | Beende den Run. | Mettez fin au piratage. |
+| Break a code gate subroutine. | Brich eine Code-Gate-Subroutine. | Neutralisez une routine d’une Porte de code. |
+| Do 1 Net damage. | Verursache 1 Netzwerkschaden. | Infligez 1 dégât réseau. |
+
+„Am Runende“ kann einen Zeitpunkt bezeichnen. Als eigenständige
+Anweisung ist „Runende.“ unvollständig. „Schalte eine Subroutine aus“
+verschleiert die Regelhandlung. [Der Katalogtest](../../../apps/web/i18n/card-rule-translation-catalogs.test.ts)
+prüft die deutschen und französischen Texte aller Karten aus Repeat Intrusion Patterns
+und Chrysalid Matrix auf wiederkehrende Verkürzungen, Creditbeträge und gedruckte
+Subroutinen. Er prüft außerdem das Wahlrecht auf CM-C003 und die Kosteneinheit
+auf CM-R003. Bei CM-R003 kostet jeder Einsatz der Fähigkeit zusätzlich, auch wenn
+er mehrere Subroutinen bricht. Bei RIP-C028 fällt der Aufpreis für jede einzelne
+Subroutine an. Der Test ergänzt die inhaltliche Prüfung.
+
 ## Kanonische Begriffe
 
 Die CardSpec führt die beauftragten deutschen und französischen Titel.
@@ -25,6 +66,15 @@ Selbstbezüge den französischen Titel. Eigennamen und in beiden Sprachen
 gleichlautende Wörter können dabei mit dem Original übereinstimmen.
 Bei älteren Übersetzungen akzeptiert die statische Textprüfung den Originaltitel
 oder den ausdrücklich gebundenen lokalisierten Titel derselben Karte.
+
+Zur historischen Einordnung führt der [Netrunner Online Hub](https://nrohub.blogspot.com/p/card-sets.html)
+die französische Ausgabe *French Unlimited* beim Grundspiel und *Repeat Intrusion
+Patterns* separat als v2.24. Die [Kartenliste zu v2.0 fr](https://www.scribd.com/document/874431068/Netrunner-CCG-Card-Lists)
+belegt unter anderem die Bezeichnungen „Brise glace“, „Tueur“ und „Bruyant“.
+Für die vollständigen französischen Regelsätze von RIP liegt hier keine
+historische Druckfassung vor. Die folgenden Begriffe sind die NETGRID-Fassung.
+Für „neutraliser une routine“ und „mettre fin au piratage“ gibt es auch
+Belege im späteren [französischen Regelheft von Android: Netrunner, S. 18](https://cdn.1j1ju.com/medias/38/bc/00-android-netrunner-regle.pdf#page=18).
 
 | Englisch             | Deutsch                     | Französisch                |
 | -------------------- | --------------------------- | -------------------------- |
@@ -45,6 +95,7 @@ oder den ausdrücklich gebundenen lokalisierten Titel derselben Karte.
 | Noisy (subtype)      | Auffällig                   | Bruyant                    |
 | subroutine           | Subroutine                  | routine                    |
 | break a subroutine   | eine Subroutine brechen     | neutraliser une routine    |
+| prevent a subroutine from taking effect | die Wirkung einer Subroutine verhindern | empêcher une routine de produire son effet |
 | rez / rezzed         | rezzen / gerezzt            | rezzer / rezzé             |
 | derez / derezzed     | derezzen / derezzt          | dérezzer / dérezzé         |
 | trash (verb)         | trashen                     | effacer                    |
@@ -54,6 +105,7 @@ oder den ausdrücklich gebundenen lokalisierten Titel derselben Karte.
 | bit / bits           | Credit / Credits            | crédit / crédits           |
 | trace                | Trace                       | Trace                      |
 | tag / tagged         | Tag / getaggt               | tag / tagué                |
+| advancement counter  | Entwicklungsmarker          | pion Avancement            |
 | Virus counter        | Virus-Counter               | pion Virus                 |
 | counter              | Counter                     | pion                       |
 | Overload (keyword)   | Überlastung                 | Surcharge                  |
@@ -79,7 +131,8 @@ oder den ausdrücklich gebundenen lokalisierten Titel derselben Karte.
 | data fort            | Datenfort                   | fort de données            |
 | subsidiary data fort | Neben-Datenfort             | fort de données secondaire |
 | strength             | Stärke                      | force                      |
-| link                 | Link                        | Link                       |
+| link                 | Link                        | Lien                       |
+| base link            | Basis-Link                  | Lien de base               |
 | MU                   | MU                          | MU                         |
 
 Die deutsche Typzeile führt **Tarnung** und **Auffällig**. Im Regeltext
@@ -87,6 +140,15 @@ bezeichnen „Karten mit Tarnung“ und „Quellen mit Tarnung“ den Untertyp
 Stealth. Für den Untertyp Noisy steht natürlich flektiert „auffällige
 Icebreaker“. Kataloglisten und eigene deutsche Vollkarten verwenden
 dieselben Untertypnamen.
+
+Für Chrysalid Matrix und Repeat Intrusion Patterns gelten auch im Kartenbild
+die Typbezeichnungen „Node“, „Prep“, „Icebreaker“, „Wall“, „Sentry“ und
+„Code Gate“. Im zusammengesetzten Wort steht „Code-Gate-Subroutine“.
+Die Kennzeichnung „Einzigartig“ bzw. „Unique“ gilt auch dann, wenn
+die CardSpec die Eigenschaft über `engine.unique.kind` festlegt.
+Der [Menütest](../../../apps/web/i18n/card-capability-action-translations.test.ts)
+vergleicht die festen deutschen und französischen Aktionslabels beider Sets
+mit den zugehörigen Einträgen der CardSpecs.
 
 ## Deutsche Begriffswahl für Wartungsfenster
 
@@ -186,8 +248,9 @@ Abdeckung, Zahlen, Regelmarker und Kartennamen.
 
 ## Format
 
-- Jede mit `*` oder `[Subroutine]` markierte Subroutine bleibt eine eigene Zeile.
+- Jede mit `→`, `*` oder `[Subroutine]` markierte Subroutine bleibt eine eigene Zeile.
 - Bezahlte Fähigkeiten behalten Kosten und `A:`-Marker am Anfang der Fähigkeit.
 - Bracket-Tokens wie `[1]`, `[T]` oder `[X]` werden wörtlich erhalten.
-- Kartennamen im Regeltext bleiben exakt in der Schreibweise der englischen Quelle.
+- Namentliche Verweise verwenden den gebundenen Titel der jeweiligen Sprache.
+  Für ältere Kataloge gilt die oben beschriebene Prüfung der Selbstbezüge.
 - Flavor-Text wird nicht ergänzt.

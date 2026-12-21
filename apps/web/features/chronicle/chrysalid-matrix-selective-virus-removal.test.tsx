@@ -67,7 +67,7 @@ it.each(
       {
         de: "2 Virusmarker entfernt",
         en: "removed 2 Virus counters",
-        fr: "2 marqueurs Virus retirés",
+        fr: "2 pions Virus retirés",
       }[locale],
     );
     expect(html).toContain('data-credit-amount="6"');

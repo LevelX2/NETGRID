@@ -9,6 +9,7 @@ import {
   replayEvents,
   validateGameState,
 } from "@netgrid/engine";
+import { addInstalledRunnerProgramForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
@@ -110,10 +111,21 @@ it.each(["missing", "stale"] as const)(
   },
 );
 
-it.each(["g15-d301", "g31-d351"])(
-  "restores the bound Wall answer before acquiring another one at %s",
-  (id) => {
+it.each([
+  ["g15-d301", false],
+  ["g31-d351", false],
+  ["g15-d301", true],
+  ["g31-d351", true],
+] as const)(
+  "restores the bound Wall answer before acquiring another one at %s (single-use universal: %s)",
+  (id, singleUse) => {
     const { state, scenario } = fixture(id);
+    if (singleUse) {
+      addInstalledRunnerProgramForTest(state, 1220, "single");
+      state.runner.memoryUsed++;
+      state.runner.memoryLimit++;
+      expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    }
     expect(state.corp.hq).toHaveLength(5);
     expect(state.runnerTurnRunHistory).toEqual({
       current: [],

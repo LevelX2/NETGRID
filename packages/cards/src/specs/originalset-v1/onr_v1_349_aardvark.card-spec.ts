@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Runner cannot use worms during runs on this fort. If Runner uses a worm during a run on this fort before Aardvark is rezzed, you may rez Aardvark to trash that worm, and any bits spent using that worm on the current piece of ice are lost to no effect. Runner may then use further icebreakers to break the ice.",
+      "The Runner cannot use worms during runs on this fort.\n\nIf the Runner uses a worm here before Aardvark is rezzed, you may rez Aardvark to trash that worm. Credits spent using it on the current ice are lost to no effect. The Runner may use other icebreakers to break that ice.",
     localizations: {
       fr: {
         title: "Oryctérope",

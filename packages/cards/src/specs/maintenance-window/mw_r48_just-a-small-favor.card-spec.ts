@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain 1 credit and draw 1 card. You may then remove the overload counter from one installed card you own and control at no cost.",
+      "Gain 1 credit and draw 1 card. You may then perform free maintenance on 1 installed overloaded card you own and control.",
     flavorText:
       "“Just a quick favor,” she had said. She had already paid for the coffee.",
     localizations: {

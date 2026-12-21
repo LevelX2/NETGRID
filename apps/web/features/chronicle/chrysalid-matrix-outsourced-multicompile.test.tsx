@@ -128,7 +128,7 @@ it.each(
       {
         de: "installiert und gerezzt",
         en: "installed and rezzed",
-        fr: "installé et activé",
+        fr: "installé et rezzé",
       }[locale],
     );
     expect(html).toContain('data-credit-amount="1"');

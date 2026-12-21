@@ -19,6 +19,7 @@ import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
 const PROTOCOL = 262;
 const CONFERENCE = 396;
+const LENA = 717;
 
 describe("R&D Interface Dig run-start choice regression", () => {
   it.each([0, 37])(
@@ -48,7 +49,9 @@ describe("R&D Interface Dig run-start choice regression", () => {
       const choice = chooseAiAction(choiceInput);
       expect(choice).toMatchObject({
         actionId: currentOffer(choiceInput, "resolve_choice").actionId,
-        selectedChoices: { choiceId: choiceInput.playerView.pendingChoice!.choiceId },
+        selectedChoices: {
+          choiceId: choiceInput.playerView.pendingChoice!.choiceId,
+        },
         fallbackUsed: false,
         decisionDebug: { planKind: "runner.pressure_central" },
       });
@@ -79,25 +82,74 @@ describe("R&D Interface Dig run-start choice regression", () => {
     },
   );
 
-  it("rejects an ordering choice without the selected source event in its chain", () => {
-    const fixture = runStartFixture(0);
-    const source = chooseAiAction(fixture.input(fixture.state, true));
-    const state = applyDecision(fixture.state, source);
-    const input = fixture.input(state);
-    expect(() => chooseAiAction({ ...input, eventTail: [] })).toThrowError(
-      PlanResolutionFailure,
+  it("retains the R&D run origin while two native hosted-credit sources each bank one bit", () => {
+    const fixture = runStartFixture(37, LENA);
+    const start = chooseAiAction(fixture.input(fixture.state, true));
+    expect(start.decisionDebug?.planKind).toBe("runner.pressure_central");
+    const pending = applyDecision(fixture.state, start);
+    expect(pending.pendingChoice?.source).toBe(
+      `runner_run_start.order:${pending.run!.runId}`,
     );
+    expect(pending.pendingChoice?.options).toHaveLength(2);
+    expect(
+      fixture.conferenceIds.map(
+        (id) => pending.cardInstances[id]?.counters?.bit ?? 0,
+      ),
+    ).toEqual([0, 0]);
+    const input = fixture.input(pending);
+    const chosen = chooseAiAction(input);
+    expect(chosen.actionId).toBe(
+      currentOffer(input, "resolve_choice").actionId,
+    );
+    expect(chosen.selectedChoices?.choiceId).toBe(
+      pending.pendingChoice?.choiceId,
+    );
+    for (const prefix of ["plan_first_root:", "plan_first_executor:"]) {
+      const expected = start.evidence?.find((fact) => fact.startsWith(prefix));
+      expect(expected).toBeDefined();
+      expect(chosen.evidence).toContain(expected);
+    }
+    const after = applyDecision(pending, chosen);
+    expect(
+      fixture.conferenceIds.map((id) => after.cardInstances[id]?.counters?.bit),
+    ).toEqual([1, 1]);
+    expect(after.runner.rig.resources).toEqual(
+      expect.arrayContaining(fixture.conferenceIds),
+    );
+    expect(after.runner.credits).toBe(pending.runner.credits);
+    expect(getPlayerView(after, "corp").pendingChoice).toBeUndefined();
+    const replay = replayEvents(
+      fixture.state,
+      after.eventLog.slice(fixture.state.eventLog.length),
+    );
+    expect(replay).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(after),
+    });
   });
+
+  it.each([CONFERENCE, LENA])(
+    "rejects an ordering choice without the selected source event in its chain (%i)",
+    (definition) => {
+      const fixture = runStartFixture(0, definition);
+      const source = chooseAiAction(fixture.input(fixture.state, true));
+      const state = applyDecision(fixture.state, source);
+      const input = fixture.input(state);
+      expect(() => chooseAiAction({ ...input, eventTail: [] })).toThrowError(
+        PlanResolutionFailure,
+      );
+    },
+  );
 });
 
-function runStartFixture(version: number) {
+function runStartFixture(version: number, definition = CONFERENCE) {
   resetResidentPlanPortfolioMemory();
   const runnerDeck = standardDeck("standard_runner_rnd_interface_dig");
   // A two-source ordering choice is the contract under test, not a guarantee
   // that global full-game policy will install these cards before an action cap.
   runnerDeck.cards = [
-    ...runnerDeck.cards.filter((card) => card.id !== CONFERENCE),
-    { id: CONFERENCE, quantity: 2 },
+    ...runnerDeck.cards.filter((card) => card.id !== definition),
+    { id: definition, quantity: 2 },
   ];
   let state = createGameAfterSetup({
     matchId: `rd-protocol-order-${version}`,
@@ -110,7 +162,7 @@ function runStartFixture(version: number) {
   );
   if (!protocol) throw new Error("Missing R&D Protocol fixture card");
   const conferences = Object.values(state.cardInstances).filter(
-    (card) => card.definitionId === CONFERENCE,
+    (card) => card.definitionId === definition,
   );
   expect(conferences).toHaveLength(2);
   state.activeSide = "runner";
@@ -121,7 +173,8 @@ function runStartFixture(version: number) {
   state.runner.credits = 10;
   state.runner.rig.programs = [protocol.instanceId];
   state.runner.rig.resources = conferences.map((card) => card.instanceId);
-  state.runner.memoryUsed = planningCardFactsByDefinitionId(PROTOCOL)!.memoryCost!;
+  state.runner.memoryUsed =
+    planningCardFactsByDefinitionId(PROTOCOL)!.memoryCost!;
   delete state.pendingChoice;
   for (const card of [protocol, ...conferences]) {
     state.runner.grip = state.runner.grip.filter(
@@ -144,14 +197,15 @@ function runStartFixture(version: number) {
   const runWindowReady = () =>
     state.activeSide === "runner" &&
     state.pendingChoice === undefined &&
-    conferences.every((card) => payoutCounts.get(card.instanceId)! >= 2);
+    (definition !== CONFERENCE ||
+      conferences.every((card) => payoutCounts.get(card.instanceId)! >= 2));
   for (let step = 0; step < 20 && !runWindowReady(); step++) {
     const side = state.pendingChoice?.side ?? state.activeSide;
     const actions = getLegalActions(state, side);
     const action = state.pendingChoice
       ? actions.find((candidate) => candidate.type === "resolve_choice")
-      : actions.find((candidate) => candidate.type === "mandatory_draw") ??
-        actions.find((candidate) => candidate.type === "end_turn");
+      : (actions.find((candidate) => candidate.type === "mandatory_draw") ??
+        actions.find((candidate) => candidate.type === "end_turn"));
     if (!action)
       throw new Error("Missing Engine action while realizing fixture economy");
     const result = applyAction(state, {
@@ -170,7 +224,8 @@ function runStartFixture(version: number) {
         : {}),
     });
     if (!result.ok) throw new Error(result.error.message);
-    const effects = result.state.eventLog.at(-1)?.publicPayload?.resolvedEffects;
+    const effects =
+      result.state.eventLog.at(-1)?.publicPayload?.resolvedEffects;
     if (Array.isArray(effects)) {
       for (const effect of effects) {
         const source = effect?.sourceCardInstanceId;

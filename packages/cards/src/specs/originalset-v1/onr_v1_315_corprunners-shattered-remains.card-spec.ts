@@ -7,9 +7,7 @@ const trashRunnerHardwareOnAccess = capabilityKey(
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      527,
-    ),
+    cardDefinitionId: cardDefinitionId(527),
     title: "Corprunner's Shattered Remains",
     side: "corp",
     cardType: "asset",
@@ -17,7 +15,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may advance Shattered Remains before and after you rez it. When Runner accesses Shattered Remains, trash one piece of hardware for each advancement counter on it.",
+      "You may advance Shattered Remains before and after you rez it.\n\nWhen the Runner accesses Shattered Remains, trash one piece of hardware for each advancement counter on it.",
     localizations: {
       fr: {
         title: "Restes éparpillés du Corprunner",

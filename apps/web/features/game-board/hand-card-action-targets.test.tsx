@@ -1,3 +1,8 @@
+import {
+  markupAttributes,
+  markupElementTexts,
+  markupText,
+} from "../../test-utils/markup";
 import { stillWorthSomethingFixture } from "../../../../packages/engine/src/test-fixtures/still-worth-something";
 import { removeEverywhere } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
@@ -50,6 +55,7 @@ import { underworldFixture } from "../../../../tests/cards/underworld-resources/
 
 const messages = { de, en, fr };
 const rezVerbs = { de: "Rezzen", en: "Rez", fr: "Activer" };
+const hqNames = { de: "HQ", en: "HQ", fr: "QG" };
 const rdNames = { de: "F&E", en: "R&D", fr: "R&D" };
 const targetNames = { de: "Bekannte Mauer", en: "Known Wall", fr: "Mur connu" };
 const presentations: PublicCardPresentationsById = {
@@ -132,9 +138,10 @@ function renderHand(view: PlayerView, locale: AppLocale, source: string) {
 }
 
 function menuLabels(html: string): string[] {
-  return [
-    ...html.matchAll(/<button\b[^>]*role="menuitem"[^>]*>(.*?)<\/button>/gs),
-  ].map((match) => match[1]!.replace(/<[^>]+>/g, "").replaceAll("&amp;", "&"));
+  return markupElementTexts(html, "button", {
+    name: "role",
+    value: "menuitem",
+  });
 }
 
 it("offers the operation only for the bound resource, never the heap", () => {
@@ -221,12 +228,12 @@ describe("installed hardware play costs in hand-card menus", () => {
         );
         expect(new Set(runLabels).size).toBe(4);
         runActions.forEach((action, index) => {
-          const expected = `${labels[Math.floor(index / 2)]} (${index % 2 ? rdNames[locale] : "HQ"})`;
+          const expected = `${labels[Math.floor(index / 2)]} (${index % 2 ? rdNames[locale] : hqNames[locale]})`;
           expect(runLabels[index]).toBe(expected);
           expect(
             runAwareActionButtonLabel(runView, action, presentations, locale),
           ).toBe(expected);
-          expect(runHtml.replaceAll("&amp;", "&")).toContain(expected);
+          expect(markupText(runHtml)).toContain(expected);
         });
         expect(() =>
           boardCardActionLabel(
@@ -273,18 +280,22 @@ describe("compact run targets in hand-card menus", () => {
           "rd",
         ]);
         const prefix = { de: "Run auf", en: "Run on", fr: "Pirater" }[locale];
-        const expected = [`${prefix} HQ`, `${prefix} ${rdNames[locale]}`];
+        const expected = [
+          `${prefix} ${hqNames[locale]}`,
+          `${prefix} ${rdNames[locale]}`,
+        ];
         const html = renderHand(view, locale, source);
         const buttons = [
           ...html.matchAll(
             /<button\b[^>]*data-testid="card-action-button"[^>]*>.*?<\/button>/gs,
           ),
         ].map((match) => match[0]);
-        const labels = buttons.map((button) =>
-          button
-            .match(/<span class="actionButtonLabel"[^>]*>(.*?)<\/span>/s)![1]!
-            .replace(/<[^>]+>/g, "")
-            .replaceAll("&amp;", "&"),
+        const labels = buttons.map(
+          (button) =>
+            markupElementTexts(button, "span", {
+              name: "class",
+              value: "actionButtonLabel",
+            })[0],
         );
         expect(labels).toEqual(expected);
         actions.forEach((action, index) => {
@@ -294,10 +305,7 @@ describe("compact run targets in hand-card menus", () => {
           const fullLabel = actionButtonLabel(action, presentations, locale);
           expect(fullLabel).not.toBe(expected[index]);
           expect(
-            buttons[index]!.match(/data-tooltip="([^"]*)"/)![1]!.replaceAll(
-              "&amp;",
-              "&",
-            ),
+            markupAttributes(buttons[index]!, "button", "data-tooltip")[0],
           ).toBe(fullLabel);
         });
         expect(() =>
@@ -378,9 +386,9 @@ describe("shared installed ICE targets in hand-card menus", () => {
         const labels = menuLabels(renderHand(view, locale, source));
         expect(labels).toHaveLength(actions.length);
         expect(labels[0]).toBe(
-          `${rezVerbs[locale]}: HQ ICE 1 · ${targetNames.en}`,
+          `${rezVerbs[locale]}: ${hqNames[locale]} ICE 1 · ${targetNames.en}`,
         );
-        expect(labels[1]).toContain("HQ ICE 2");
+        expect(labels[1]).toContain(`${hqNames[locale]} ICE 2`);
         expect(new Set(labels).size).toBe(actions.length);
         const wallId = definitionId("Wall of Static");
         const englishCards = {
@@ -405,20 +413,35 @@ describe("shared installed ICE targets in hand-card menus", () => {
   it.each(APP_LOCALES)(
     "preserves native variable rez choices in %s",
     (locale) => {
-      const view = getPlayerView(rezFixture("Digiconda", 9), "corp");
-      const source = view.own.gripOrHq.find(
-        (card) => card.definitionId === 649,
+      const native = getPlayerView(rezFixture("Digiconda", 9), "corp");
+      const source = native.own.gripOrHq.find(
+        (c) => c.definitionId === 649,
       )!.instanceId;
-      const actions = view.legalActions.filter(
-        (action) => action.source === source,
-      );
-      expect(actions.length).toBeGreaterThan(1);
-      const labels = menuLabels(renderHand(view, locale, source));
-      expect(new Set(labels).size).toBe(actions.length);
-      expect(
-        labels.every((label) => label.includes(`${rdNames[locale]} ICE 1`)),
-      ).toBe(true);
-      expect(labels.some((label) => label.includes("X=0"))).toBe(true);
+      for (const view of [native, buildMatchPlayerOffer(native)]) {
+        const actions = view.legalActions.filter((a) => a.source === source);
+        const html = renderHand(view, locale, source);
+        const target = rdNames[locale] + " ICE 1 · Digiconda";
+        expect(markupElementTexts(html, "strong")).toContain(target);
+        expect(actions.length).toBeGreaterThan(1);
+        const buttons = [
+          ...html.matchAll(
+            /<button\b[^>]*data-amount="(\d+)"[^>]*>.*?<\/button>/gs,
+          ),
+        ];
+        expect(buttons).toHaveLength(actions.length);
+        for (const [button, amount] of buttons) {
+          const action = actions.find(
+            (a) => a.payload?.variableRezValue === Number(amount),
+          )!;
+          expect(markupAttributes(button, "button", "aria-label")[0]).toContain(target);
+          expect(button).toContain("X=" + amount);
+          expect(button).toContain(
+            'data-credit-amount="' +
+              action.payload?.operationRezCreditCost +
+              '"',
+          );
+        }
+      }
     },
   );
 

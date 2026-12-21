@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*Trace 1-If trace is successful, do 1 Net damage.\n\nGain [2] when you rez Chihuahua.",
+      "*Trace 1 – If successful, do 1 Net damage.\n\nGain [2] when you rez Chihuahua.",
     localizations: {
       fr: {
         title: "Chihuahua",

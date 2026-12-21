@@ -20,7 +20,7 @@ class TestSocket {
   send(value: string) {
     this.sent.push(value);
   }
-  close() {
+  close(_code?: number) {
     this.readyState = 3;
     this.onclose?.();
   }
@@ -62,6 +62,24 @@ const joined: ApiServerMessage = {
   payload: { matchId: "match-test", side: "runner" },
 };
 
+it("retries network interruptions but never takes over a replaced session", () => {
+  for (const replaced of [false, true]) {
+    const { socket, connection } = fixture();
+    socket.open();
+    socket.receive(joined);
+    if (replaced)
+      socket.receive({
+        type: "error",
+        payload: { code: "reconnected_elsewhere" },
+      });
+    socket.close();
+    expect(connection.canRetry()).toBe(!replaced);
+  }
+  const local = fixture();
+  local.connection.close();
+  expect(local.connection.canRetry()).toBe(false);
+});
+
 it("accepts only chat for a joined, chat-enabled current player socket", () => {
   const { socket, connection, options } = fixture();
   socket.open();
@@ -92,6 +110,21 @@ it("accepts only chat for a joined, chat-enabled current player socket", () => {
     options.onMessage.mock.calls.filter(([m]) => m.type === "match_chat"),
   ).toHaveLength(1);
   expect(options.setActionPending).not.toHaveBeenCalledWith(true);
+});
+
+it("signals deliberate departure only on leaving an active player chat", () => {
+  for (const reason of ["leave", undefined] as const) {
+    const { socket, connection } = fixture();
+    const close = vi.spyOn(socket, "close");
+    socket.open();
+    socket.receive(joined);
+    const active = stateUpdate(2, 2);
+    active.payload.matchChatAvailable = true;
+    socket.receive(active);
+    connection.close(reason);
+    if (reason) expect(close).toHaveBeenCalledWith(4002);
+    else expect(close).toHaveBeenCalledWith();
+  }
 });
 
 function stateUpdate(

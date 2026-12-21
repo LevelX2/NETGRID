@@ -1,3 +1,4 @@
+import { redirectRunAttack } from "../run/run-server-identities";
 import { resolveRunnerRunCounterBypassChoice } from "../run/runner-run-counter-bypass";
 import { resolveCorpIceRedistribution } from "../play/corp-ice-redistribution";
 import { resolveCorpArchivesIceHostRez } from "../rez/corp-archives-ice-host-rez";
@@ -81,7 +82,7 @@ import {
   resumeCorpDiscardGainDraw,
   type CorpHandArchiveResumeHost,
 } from "../hidden-zone/corp-hand-archive";
-import { completeCurrentBreachAccess } from "../access/access-breach-lifecycle";
+import { completeCurrentBreachAccess, resumeBreachAfterFortCleanup } from "../access/access-breach-lifecycle";
 import { resolveCorpArchivesRootRezChoice } from "../install/corp-archives-root-install";
 import { resolveCorpRezSubtypeChoice } from "../rez/corp-rez-subtype";
 import { resumeHqInstallRezAfterSubtype } from "../corp/scored-agenda/hq-to-new-remote-install-rez-sequence";
@@ -284,6 +285,8 @@ export function createPendingChoiceRuntimeHosts(
       side: "runner",
       source: `corp.start_of_run_redirect.runner_spend_cap:${run.runId}:${sourceCardId}:${serverId}`,
       prompt: "Run-Bit-Ausgabe ansagen",
+      sourceCardInstanceId: sourceCardId,
+      sourceCardDefinitionId: source.definitionId,
       presentationKey: "run_bit_spend",
       kind: "select_option",
       options: Array.from({ length: maxAnnouncement + 1 }, (_, amount) => ({
@@ -555,7 +558,7 @@ export function createPendingChoiceRuntimeHosts(
       if (availableCredits < intervention.costCredits)
         throw new Error("Die Korp kann den Redirect nicht bezahlen.");
       state.corp.credits -= intervention.costCredits;
-      run.attackedServerId = targetServerId;
+      redirectRunAttack(run, targetServerId);
       delete state.pendingChoice;
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
@@ -1076,6 +1079,7 @@ export function createPendingChoiceRuntimeHosts(
               action,
               paid,
             );
+          resumeBreachAfterFortCleanup(deps.accessFlow.accessFlowHost(state), action);
         },
       },
       setup: {

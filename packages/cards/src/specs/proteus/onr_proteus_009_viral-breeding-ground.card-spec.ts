@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score Breeding Ground, trash all cards installed in or on the fort Breeding Ground was installed in. When Runner accesses Breeding Ground, choose up to two programs for each advancement counter on Breeding Ground; Runner brings those programs into his or her hand.",
+      "When you score Viral Breeding Ground, trash all cards installed in or on the fort where it was installed.\n\nWhen the Runner accesses Viral Breeding Ground, choose up to two programs for each advancement counter on it. The Runner returns those programs to hand.",
     localizations: {
       fr: {
         title: "Foyer viral",

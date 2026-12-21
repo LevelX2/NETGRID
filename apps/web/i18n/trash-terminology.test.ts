@@ -74,6 +74,9 @@ describe("trash actions and discard-pile terminology", () => {
       expect(actionPresentationText(locale, "serverRd")).toBe(rd);
       expect(actionPresentationText(locale, "serverArchives")).toBe(archives);
       expect(localizedServerDisplayLabel("F&E-Root", locale)).toBe(`${rd}-Root`);
+      const hq = locale === "fr" ? "QG" : "HQ";
+      expect(localizedServerDisplayLabel("hq", locale)).toBe(hq);
+      expect(translate("Chronicle.server.hq")).toBe(hq);
       expect(translate("Chronicle.server.rd")).toBe(rd);
       expect(translate("Chronicle.server.archives")).toBe(archives);
       expect(actionPresentationText(locale, "actionTrash")).toBe(action);

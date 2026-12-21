@@ -9,6 +9,7 @@ export type ConfirmationDialogRequest = {
   confirmLabel: string;
   cancelLabel?: string;
   tone?: "danger" | "neutral";
+  alternative?: { label: string; onSelect(): void };
   onConfirm(): void | Promise<void>;
 };
 
@@ -65,7 +66,10 @@ export function ConfirmationDialog({
           </div>
         </div>
         <p id={messageId}>{request.message}</p>
-        <div className="confirmationDialogActions">
+        <div
+          className="confirmationDialogActions"
+          data-choice={request.alternative ? "true" : undefined}
+        >
           <button
             ref={cancelButtonRef}
             className="button"
@@ -87,6 +91,16 @@ export function ConfirmationDialog({
             )}
             {request.confirmLabel}
           </button>
+          {request.alternative && (
+            <button
+              className="button dangerButton"
+              type="button"
+              onClick={request.alternative.onSelect}
+            >
+              <AlertTriangle size={15} />
+              {request.alternative.label}
+            </button>
+          )}
         </div>
       </section>
     </div>

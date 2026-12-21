@@ -34,7 +34,11 @@
   gap: 10px;
 }
 .fortColumns .serverRow .server {
-  width: max(154px, calc(151px * var(--lane-card-scale) + 26px));
+  /* Leave room for the controls even when ICE is only a thumbnail. */
+  width: max(
+    min(154px, calc(88px + 80px * var(--lane-card-scale))),
+    calc(151px * var(--lane-card-scale) + 26px)
+  );
   max-width: none;
   flex: none;
   padding: 5px;
@@ -51,14 +55,15 @@
 }
 .fortColumns .server .serverLead {
   display: flex;
-  flex-direction: row;
+  flex-flow: row wrap;
+  justify-content: space-between;
   align-items: center;
   border: 0;
   gap: 4px;
   padding: 0;
 }
 .fortColumns .serverLeadTop {
-  flex: 1;
+  flex: 1 1 68px;
   display: grid;
   grid-auto-flow: row;
   justify-items: start;
@@ -194,7 +199,8 @@
   min-height: 0;
   aspect-ratio: 7/5;
 }
-.fortColumns .iceLane .cardSlot > .card :is(.cardImage, .cardBackImage) {
+.fortColumns .iceLane .cardSlot > .card > :is(.cardImageFace, .cardBackImage) {
+  display: block;
   position: absolute;
   inset: auto;
   top: 50%;
@@ -220,7 +226,7 @@
   right: calc(-5px * var(--lane-card-scale, 1));
 }
 .fortColumns .iceLane .cardViewMarker {
-  top: calc(20px * var(--lane-card-scale, 1));
+  top: max(14px, calc(20px * var(--lane-card-scale, 1)));
 }
 /* The rightmost help text must stay inside the horizontal scroll area. */
 .fortColumns
@@ -280,7 +286,11 @@
 }
 .fortExpand.button {
   width: 100%;
-  min-height: 34px;
+  min-height: 36px;
+  height: auto;
+  padding: 3px 4px;
+  font-size: clamp(12px, calc(16px * var(--lane-card-scale)), 16px);
+  overflow-wrap: anywhere;
   justify-content: center;
   white-space: normal;
   line-height: 1.2;

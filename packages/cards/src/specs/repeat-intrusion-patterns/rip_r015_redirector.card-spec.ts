@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Break a code gate or wall subroutine.\n\n[2]: Break a sentry subroutine.\n\n[1]: +1 strength.\n\nRedirector can only use stealth bits.",
+      "[1]: Break a code gate or wall subroutine.\n\n[2]: Break a sentry subroutine.\n\n[1]: +1 strength.\n\nRedirector can only use credits from stealth cards.",
     localizations: {
       de: {
         title: "Umleiter",
         rulesText:
-          "[1]: Brich eine Code-Gate- oder Wall-Subroutine.\n\n[2]: Brich eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nUmleiter darf nur Credits aus Tarnquellen verwenden.",
+          "[1]: Brich eine Code-Gate- oder Wall-Subroutine.\n\n[2]: Brich eine Sentry-Subroutine.\n\n[1]: +1 Stärke.\n\nUmleiter darf nur Credits von Karten mit Tarnung verwenden.",
       },
       fr: {
         title: "Redirecteur",

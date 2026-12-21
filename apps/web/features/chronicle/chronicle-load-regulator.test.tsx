@@ -130,7 +130,7 @@ function expected(
       ? "HQ, ICE 2"
       : locale === "en"
         ? "HQ, ice 2"
-        : "HQ, glace 2";
+        : "QG, glace 2";
   const target = rezzed ? `${testCardTitle(622, locale)} (${location})` : location;
   if (locale === "de")
     return `Lastregler: ${amount} Verschleißmarker von ${target} entfernt; 0 übrig.`;
@@ -322,7 +322,7 @@ function locationText(locale: keyof typeof messages) {
     ? "HQ, ICE 2"
     : locale === "en"
       ? "HQ, ice 2"
-      : "HQ, glace 2";
+      : "QG, glace 2";
 }
 
 it("keeps canonical counter outcomes visible in the default German formatter", () => {

@@ -241,12 +241,13 @@
 }
 
 .runnerGripHeapLayout {
+  --runner-zone-gap: 10px;
   display: flex;
   flex-wrap: wrap;
   justify-content: safe center;
   width: 100%;
   max-width: 100%;
-  gap: 10px;
+  gap: var(--runner-zone-gap);
   align-items: flex-start;
   overflow: visible;
 }
@@ -386,15 +387,12 @@
 
 button.card[data-card-sortable] {
   cursor: grab;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 
-[data-phone-card-row] button.card[data-card-sortable] {
-  -webkit-touch-callout: none;
-  -webkit-user-select: none;
-}
-
-[data-phone-card-row] [data-card-lifted] button.card[data-card-sortable] {
+[data-card-lifted="touch"] button.card[data-card-sortable] {
   outline: 3px solid var(--cue);
   outline-offset: 1px;
 }

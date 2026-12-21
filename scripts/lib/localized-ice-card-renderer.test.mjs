@@ -118,6 +118,7 @@ test("all 106 ICE bind canonical German rules, original values and generated art
         {
           definitionId: source.catalogCardId,
           title: source.title,
+          localizedTitle: card.localizedTitle,
           englishRulesText: source.text,
         },
         card.localizedRulesText,

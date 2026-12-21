@@ -187,6 +187,61 @@ export function useMatchTransport({
   ]);
 
   useEffect(() => {
+    if (!session || connectionState !== "offline") return;
+    const binding = socketSessionRef.current;
+    const transport = socketRef.current;
+    if (!binding || !transport?.canRetry()) return;
+    const retry = (event: Event) => {
+      if (
+        document.visibilityState !== "visible" ||
+        !sessionState.isCurrent(binding) ||
+        socketRef.current !== transport ||
+        manualReconnectRef.current
+      )
+        return;
+      const view = sessionState.getSnapshot().view;
+      if (
+        !view ||
+        ![
+          "pending",
+          "ready_check",
+          "countdown",
+          "active",
+          "waiting_for_joiner_decks",
+          "waiting_for_runner",
+          "waiting_for_corp",
+        ].includes(view.matchStatus)
+      )
+        return;
+      if (event.type === "click") {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("[data-manual-reconnect]")
+        )
+          return;
+        if (
+          !(
+            event.target instanceof Element &&
+            event.target.closest("a, input, textarea, select, nav")
+          )
+        ) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }
+      manualReconnectRef.current = true;
+      setNotice(translateNoticeRef.current("reconnecting"));
+      setReconnectGeneration((generation) => generation + 1);
+    };
+    window.addEventListener("click", retry, true);
+    window.addEventListener("online", retry);
+    return () => {
+      window.removeEventListener("click", retry, true);
+      window.removeEventListener("online", retry);
+    };
+  }, [session, sessionState, connectionState, reconnectGeneration, setNotice]);
+
+  useEffect(() => {
     if (!session || !playerClockPresenceEnabled) return;
     let renewal: number | undefined;
     let lastVisible: boolean | undefined;
@@ -202,7 +257,13 @@ export function useMatchTransport({
           ? socketRef.current
           : null;
       if (!transport?.isJoined()) {
-        if (returning && visible && connectionState === "offline")
+        if (
+          returning &&
+          visible &&
+          connectionState === "offline" &&
+          transport?.canRetry() &&
+          !manualReconnectRef.current
+        )
           setReconnectGeneration((generation) => generation + 1);
         return;
       }
@@ -288,8 +349,8 @@ export function useMatchTransport({
     );
   };
 
-  const closeSocket = () => {
-    socketRef.current?.close();
+  const closeSocket = (reason?: "leave") => {
+    socketRef.current?.close(reason);
   };
 
   return {

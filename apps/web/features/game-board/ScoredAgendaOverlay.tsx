@@ -13,7 +13,7 @@ import {
 } from "../../lib/overlay-position";
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
-  CARD_SCALE_PERCENT_MIN,
+  HAND_SCALE_PERCENT_MIN,
   type CardDisplayMode,
 } from "../settings/settings-model";
 import { IceReserveGroup } from "./IceReserveGroup";
@@ -70,7 +70,7 @@ export function ScoredAgendaOverlay({
   const dragOffsetRef = useRef<{ x: number; y: number } | null>(null);
   const { handPercent } = useCardScaleSettings();
   const handCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
+    HAND_SCALE_PERCENT_MIN / 100,
     handPercent / 100,
   );
   const scoredAgendaCardsStyle = useMemo(() => {

@@ -82,7 +82,10 @@ describe("Runner tactical plan modules", () => {
         },
       ],
     });
-    runnerContext.input.playerView.opponent = { deckCount: 0 } as never;
+    runnerContext.input.playerView.opponent = {
+      deckCount: 0,
+      scoreArea: [],
+    } as never;
     runnerContext.input.legalActions = [
       {
         actionId: "r9",

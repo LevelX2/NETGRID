@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -15,7 +16,6 @@ import {
   formatChronicleEffectItems,
   type ChronicleTranslate,
 } from "./chronicle";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -89,7 +89,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const rendered = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+          const rendered = accessibleCreditText(html);
           expect(rendered).toContain(title);
           expect(rendered).not.toMatch(
             /Auswahl aufgelöst|choice resolved|choix résolu|keine Entnahme|no withdrawal|aucun retrait|missing/i,

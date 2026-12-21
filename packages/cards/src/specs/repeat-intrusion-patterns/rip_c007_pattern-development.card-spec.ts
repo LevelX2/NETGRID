@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Musterentwicklung",
         rulesText:
-          "Beim Zugriff auf diese Agenda: 1 RIP-Marker auf jeden installierten Icebreaker legen.\nRunner, 1 Aktion + [1]: 1 RIP-Marker entfernen.",
+          "Greift der Runner auf diese Agenda zu, lege 1 RIP-Marker auf jeden installierten Icebreaker.\nRunner, 1 Aktion + [1]: Entferne 1 RIP-Marker.",
       },
       fr: {
         title: "Développement de motifs",

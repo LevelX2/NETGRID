@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Install decks only here, up to two. All decks cost [2] less to install. Only face-up decks here are in play. If Roundhouse leaves play, trash all decks in it.\nA: Turn the face-up deck face down. Then install a new deck from your hand face up here or turn a face-down deck face up.",
+      "Install decks only here, up to two. All decks cost [2] less to install. Only face-up decks here are in play.\nIf Roundhouse leaves play, trash all decks in it.\nA: Turn the face-up deck face down. Then install a new deck from your hand face up here or turn a face-down deck face up.",
     localizations: {
       fr: {
         title: "TENEBRUM™ Rotonde",
         rulesText:
-          "N’installez vos decks qu’ici, jusqu’à deux. Tous les decks coûtent [2] de moins à installer. Seuls les decks face visible ici sont en jeu. Si TENEBRUM™ Rotonde quitte le jeu, effacez tous les decks qu’elle contient.\nA: Retournez face cachée le deck face visible. Puis installez ici face visible un nouveau deck de votre main, ou retournez face visible un deck face cachée.",
+          "N’installez vos decks qu’ici, jusqu’à deux. Tous les decks coûtent [2] de moins à installer. Seuls les decks face visible ici sont en jeu. Si TENEBRUM™ Rotonde quitte le jeu, effacez tous les decks qu’elle contient.\nA : Retournez face cachée le deck face visible. Puis installez ici face visible un nouveau deck de votre main, ou retournez face visible un deck face cachée.",
       },
       de: {
         title: "TENEBRUM™ Ringlokschuppen",
         rulesText:
-          "Installiere Decks nur hier, höchstens zwei. Alle Decks kosten [2] weniger. Nur offene Decks hier sind im Spiel. Verlässt der Ringlokschuppen das Spiel, trashe alle Decks darin.\nA: Verdecke das offene Deck. Installiere dann ein neues Deck von der Hand offen hier oder decke ein verdecktes auf.",
+          "Installiere Decks nur hier, höchstens zwei. Die Installation jedes Decks kostet [2] weniger. Nur offene Decks auf dieser Karte sind im Spiel.\nVerlässt der Ringlokschuppen das Spiel, trashe alle Decks darauf.\nA: Verdecke das offene Deck. Installiere dann hier ein neues Deck von deiner Hand offen oder decke ein verdecktes Deck auf.",
       },
     },
   },

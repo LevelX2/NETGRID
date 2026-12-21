@@ -29,29 +29,6 @@ type LobbyClientPayload = ApiLobbyPayload;
 type CreateMatchResponse = ApiCreateMatchResponse;
 type JoinMatchResponse = ApiJoinMatchResponse;
 
-export type AiDecisionPreview = {
-  matchId: string;
-  matchVersion: number;
-  stateVersion: number;
-  requestedBy: Side;
-  side: Side;
-  generatedAt: string;
-  actionId: string;
-  actionOfferId: number;
-  actionType: LegalAction["type"];
-  actionLabel: string;
-  reasonCode: string;
-  explanation: string;
-  fallbackUsed: boolean;
-  timeoutUsed?: boolean;
-  confidence?: number;
-  selectedChoices?: Record<string, unknown>;
-  advisorProfileId: string;
-  advisorDifficulty: "easy" | "normal" | "hard";
-  advisorMode: "fresh_human_side_takeover";
-  detail: Record<string, unknown>;
-};
-
 export type PreparedAiDecisionDebug = {
   matchId: string;
   matchVersion: number;
@@ -100,6 +77,7 @@ export function fromInitialResponse(
     payload.aiTurnPresentation = response.aiTurnPresentation;
   if (winner) payload.winner = winner;
   if (response.finalStateHash) payload.finalStateHash = response.finalStateHash;
+  if (response.seriesGame) payload.seriesGame = response.seriesGame;
   if (response.resultSummary) payload.resultSummary = response.resultSummary;
   if (response.retentionProtected)
     payload.retentionProtected = response.retentionProtected;
@@ -129,6 +107,7 @@ export function fromJoinedResponse(response: JoinMatchResponse): ClientPayload {
   if (response.pendingUndo) payload.pendingUndo = response.pendingUndo;
   if (winner) payload.winner = winner;
   if (response.finalStateHash) payload.finalStateHash = response.finalStateHash;
+  if (response.seriesGame) payload.seriesGame = response.seriesGame;
   if (response.resultSummary) payload.resultSummary = response.resultSummary;
   if (response.retentionProtected)
     payload.retentionProtected = response.retentionProtected;
@@ -161,6 +140,8 @@ export function lobbyFromInitialResponse(
           },
         }
       : {}),
+    ...(response.seriesWaitPaused && { seriesWaitPaused: true as const }),
+    ...(response.seriesJoinDeadline && { seriesJoinDeadline: response.seriesJoinDeadline }),
     ...(response.lobby ? { startLobby: response.lobby } : {}),
   };
 }
@@ -177,6 +158,8 @@ export function lobbyFromJoinedResponse(
     eventTail: response.eventTail ?? [],
     opponentStatus: response.opponentStatus,
     ...(response.playerClock ? { playerClock: response.playerClock } : {}),
+    ...(response.seriesWaitPaused && { seriesWaitPaused: true as const }),
+    ...(response.seriesJoinDeadline && { seriesJoinDeadline: response.seriesJoinDeadline }),
     ...(response.lobby ? { startLobby: response.lobby } : {}),
   };
 }
@@ -378,49 +361,6 @@ export async function fetchAiDecisionDebugTraceDetail(
   return payload as MaintenanceAiTraceDetail;
 }
 
-export async function fetchAiDecisionPreview(
-  session: SessionInfo,
-  payload: ClientPayload,
-): Promise<AiDecisionPreview> {
-  let response: Response;
-  try {
-    response = await fetch(
-      `${configuredServerHttp()}/api/matches/${encodeURIComponent(session.matchId)}/ai-preview`,
-      {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${session.sessionToken}`,
-        },
-        body: JSON.stringify({
-          side: session.side,
-          targetSide: session.side,
-          knownStateVersion: payload.playerView.stateVersion,
-          knownMatchVersion: payload.matchVersion,
-        }),
-      },
-    );
-  } catch {
-    throw new ServerConnectionError();
-  }
-  const previewPayload = (await response.json()) as {
-    ok?: boolean;
-    preview?: AiDecisionPreview;
-    error?: { message?: string };
-  };
-  const markers = findForbiddenMaintenanceMarkers(
-    previewPayload.preview ?? previewPayload.error ?? {},
-  );
-  if (markers.length > 0)
-    throw new Error("KI-Preview wurde wegen Redaktionsprüfung blockiert.");
-  if (!response.ok || !previewPayload.preview)
-    throw new Error(
-      previewPayload.error?.message ??
-        "KI-Preview konnte nicht geladen werden.",
-    );
-  return previewPayload.preview;
-}
-
 export async function fetchPreparedAiDecisionDebug(
   session: SessionInfo,
   payload: ClientPayload,
@@ -452,8 +392,7 @@ export async function fetchPreparedAiDecisionDebug(
   };
   // The prepared-decision inspector is an explicit local developer surface.
   // Its separately authenticated payload deliberately contains the acting
-  // AI's hand snapshot; normal PlayerViews, events and advisor previews still
-  // retain the generic redaction guard above.
+  // AI's hand snapshot. Normal PlayerViews and events exclude that snapshot.
   if (!response.ok || !result.prepared)
     throw new Error(
       result.error?.message ??

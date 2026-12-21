@@ -23,7 +23,7 @@ export const cardSpec = {
       de: {
         title: "Danshi-Lizenz",
         rulesText:
-          "A: Entferne einen Tag.\nA, [4]: Entferne alle Tags.\nTrasht die Korp diese Lizenz, ziehe 2 Karten.\nNur eine Lizenz darf im Spiel sein. Du kannst keine weitere installieren.",
+          "A: Entferne einen Tag.\nA, [4]: Entferne alle Tags.\nTrasht die Korp diese Lizenz, ziehe 2 Karten.\nSolange eine Lizenz im Spiel ist, darfst du keine weitere installieren.",
         capabilityText: [
           { capabilityKey: removeOne, actionLabel: "Einen Tag entfernen" },
           { capabilityKey: removeAll, actionLabel: "Alle Tags entfernen" },
@@ -32,7 +32,7 @@ export const cardSpec = {
       fr: {
         title: "Licence Danshi",
         rulesText:
-          "A : Retirez un tag.\nA, [4] : Retirez tous vos tags.\nSi la Corpo détruit cette licence, piochez 2 cartes.\nUne seule licence peut être en jeu. Vous ne pouvez pas installer une autre licence si vous en avez déjà une.",
+          "A : Retirez 1 tag.\nA, [4] : Retirez tous vos tags.\nSi la Corpo efface cette Licence, piochez 2 cartes.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
         capabilityText: [
           { capabilityKey: removeOne, actionLabel: "Retirer un tag" },
           { capabilityKey: removeAll, actionLabel: "Retirer tous les tags" },

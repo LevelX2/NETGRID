@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -49,7 +50,7 @@ it.each(
         />
       </IntlProvider>,
     );
-    const copy = html.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
+    const copy = markupText(html).replace(/\s+/gu, " ");
     const expected = {
       de: ["werden 2", "zahlt 2", "verfallen"],
       en: ["are placed on", "pays out 2", "expire"],

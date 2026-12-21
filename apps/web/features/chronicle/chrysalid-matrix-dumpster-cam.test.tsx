@@ -30,7 +30,7 @@ const cases = {
   fr: [
     "après le piratage réussi des Archives",
     "À partir de trois pions Caméra",
-    "Bastion est défaussée du QG aux Archives face visible",
+    "Bastion est défaussée du HQ aux Archives face visible",
   ],
 } as const;
 

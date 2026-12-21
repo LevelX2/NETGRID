@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Markus, apprenti administrateur système",
         rulesText:
-          "Effacez immédiatement tout brise-glace installé dont la force est négative.\nPlacez un pion −1 en force sur un brise-glace installé : une fois pendant votre tour, gagnez une action utilisable uniquement pour un piratage du HQ ou de la R&D. Vous ne pouvez ni voler ni effacer les cartes auxquelles vous accédez. En cas de réussite, choisissez une glace stockée à laquelle vous accédez et un fort. La Corpo doit installer cette glace à la position la plus extérieure de ce fort, puis la rezzer, le tout sans frais.",
+          "Effacez immédiatement tout brise-glace installé dont la force est négative.\nPlacez un pion −1 en force sur un brise-glace installé : Une fois pendant votre tour, gagnez une action utilisable uniquement pour un piratage du HQ ou de la R&D. Vous ne pouvez ni voler ni effacer les cartes auxquelles vous accédez. En cas de réussite, choisissez une glace stockée à laquelle vous accédez et un fort. La Corpo doit installer cette glace à la position la plus extérieure de ce fort, puis la rezzer, le tout sans frais.",
       },
       de: {
         title: "Markus, Sysop in Ausbildung",
         rulesText:
-          "Trashe installierte Icebreaker mit negativer Stärke sofort.\nLege einen −1-Stärkemarker auf einen installierten Icebreaker: Einmal im eigenen Zug eine Aktion nur für einen Run auf HQ oder F&E erhalten. Beim Zugriff nichts stehlen oder trashen. Wähle bei Erfolg ein dort gespeichertes ICE, auf das du zugreifst, und ein Fort. Die Korp muss es dort außen gratis installieren und rezzen.",
+          "Trashe installierte Icebreaker mit negativer Stärke sofort.\nLege 1 −1-Stärkemarker auf einen installierten Icebreaker: Erhalte einmal in deinem Zug eine Aktion für einen Run auf HQ oder F&E. Du darfst beim Zugriff weder stehlen noch trashen. Wähle bei Erfolg ein gespeichertes ICE, auf das du zugreifst, und ein Fort. Die Korp muss es dort außen gratis installieren und rezzen.",
       },
     },
   },

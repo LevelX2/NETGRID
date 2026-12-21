@@ -124,6 +124,15 @@ Ein Server- oder KI-Runtime-Neustart löst unabhängig vom Fingerprint
 hartes `PlanCommitment` wird revalidiert und bleibt zwingende Vorgabe. Ein
 reiner Client-Reconnect ohne Runtime-Neustart ist kein Replan-Grund.
 
+Bei der bereits gebundenen Gratis-Rez-Wahl nach einem Score darf derselbe
+Score-Executor genau einen zusätzlichen gegnerischen Antwortschritt überdauern.
+Dafür müssen die zwei angrenzenden sichtbaren Engine-Ereignisse den ursprünglichen
+Score und das tatsächliche Öffnen der Gratis-Rez-Wahl durch den Runner-Verzicht
+für dieselbe Agenda und dasselbe Fort belegen. Ein Versionsabstand allein reicht
+nicht. Die vor dem Score gebundene ICE-Instanz, Rez-Variante und aktuelle
+Choice-Anbindung bleiben unverändert; identifizierende Daten verdeckter
+Runner-Optionen werden dafür nicht übernommen.
+
 ### 1.2 Routendefinierende Invocation
 
 Eine Action-ID allein identifiziert nicht immer die zu bewertende Variante.
@@ -1038,7 +1047,11 @@ Assessments und residente Kampagnen
 ```
 
 Planning Heads dürfen die vorhandene Executorlogik nicht umgehen. Sie sind
-vergleichbare Vorschläge mit einem ausführbaren aktuellen Witness. Erst die
+vergleichbare Vorschläge mit einem ausführbaren aktuellen Witness. Bei einer
+nativen Eventaktion, die ihren Brecher bereits im Payload des Angebots bindet,
+gehört dieser Empfänger auch ohne zusätzliches Auswahlfeld in die kanonische
+Invocation. Zwei unterschiedliche Empfänger bleiben zwei verschiedene Routen.
+Erst die
 nach der Linienwahl erneut aus den unveränderten `LegalActions`
 materialisierte Route ist ausführbar. Scheitert diese Rematerialisierung,
 liegt ein klassifizierter Bindungsfehler vor; der Scheduler darf nicht
@@ -2837,3 +2850,12 @@ Erwartete Outcome-Codes sind Sollbedingungen; beobachteter Vollzug kommt
 aus dem Engine-Receipt. Fachlicher Rang stammt aus typisierten Owner-Fakten.
 Die [Evidenzmatrix](simulation-test-matrix.md#vergleichsevidenz-und-standardmodus)
 trennt Vergleichsdiagnostik und Abnahme des Standardmodus.
+
+Die Pflichtauswahl nach einem Runner-Trash mit verlorenem
+Fort-Kapazitätsbonus gehört `corp.hand_and_agenda_management`. Der Plan
+bindet die aktuelle Engine-Continuation mit unmittelbar vorausgegangenem
+öffentlichem Trash-Beleg, identischem Fort und vollständiger Liste der
+aktuell angebotenen Root-Karten. Er schützt zuerst Agenden und dann
+vorhandene Investitionen. Der Choice-Binder reicht nur seine exakt
+gebundene Option weiter. Andere Ursachen und aktivierte Fähigkeiten
+erhalten von diesem Pfad keine Ausführungsautorität.

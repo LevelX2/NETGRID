@@ -90,6 +90,7 @@ function offerChoiceOption(
     subroutineModeQuote: _subroutineModeQuote,
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
     corpRunStartOptionQuote: _corpRunStartOptionQuote,
+    corpAardvarkInterceptionQuote: _corpAardvarkInterceptionQuote,
     runnerPreventionQuote: _runnerPreventionQuote,
     runnerTrashPreventionQuote: _runnerTrashPreventionQuote,
     runnerRunPaymentQuote: _runnerRunPaymentQuote,

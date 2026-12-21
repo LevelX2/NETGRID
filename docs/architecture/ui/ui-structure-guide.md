@@ -18,12 +18,18 @@ verwenden dieselben Einstellungen für Kartenbilder, Größe und Tooltips.
 Die Spieleruhr erhält nur bei einer aktiven Spieleransicht ihre Partiedaten.
 
 - `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer weiteren Partie im selben Tab. Die anderen Tabs bleiben erreichbar. Beim Wechsel dorthin klappt die Lobby zur Statuszeile zusammen. Sie zeigt Wartezeit und Format, nach dem Beitritt den Namen des Gegenübers. Der Wechsel zurück zu „Spiel“ öffnet die Lobby. Die Bereitschaft beider Seiten bleibt erforderlich. Countdown und Endzustand werden immer aufgeklappt angezeigt.
-- Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Zuschauen und Replay bleiben öffentlich. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Join-Link voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
-- Die PIN gehört ausschließlich in das Eingabefeld und den jeweiligen POST-Inhalt. Der Server speichert einen gesalzenen Prüfwert und begrenzt Fehlversuche pro Partie auf fünf je Minute. Die Liste, die Beitrittsauskunft und die Lobby erhalten nur die Zugangsart und bis zu drei feste Spielmerkmale. Pro Gruppe ist eine Auswahl möglich. Die Auswahl wird beim Neuerstellen und in der Serie übernommen.
+- Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Zuschauen und Replay bleiben öffentlich. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Einladungslink voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
+- Solange der zweite Platz einer privaten Lobby frei ist, kann der Gastgeber den Einladungslink kopieren. Fehlt der Link etwa nach der Rückkehr über „Meine Spiele“, erscheint „Neuen Einladungslink erstellen“ mit einem Hinweis auf die Ungültigkeit des bisherigen Links. Erst der Klick ersetzt die Einladung. Der neue Link bleibt beim Wechsel zwischen den Reitern in der offenen Lobby verfügbar.
+- Die Spieleliste zeigt für offene Partien das Regelformat, den Kartenpool, die Spielerzeit mit Kulanz, das Trace-Profil, die Siegbedingung und gegebenenfalls den Countdown sowie vorgegebene Decks. In der kompakten Liste steht das Formatzeichen mit den Einstellungen im Tooltip.
+- Die Spielauswahl oder ein Einladungslink öffnet den Beitritt. Unter „Spiele“ lässt sich ein Link auch einfügen. Bei PIN-Partien prüft der Server die PIN zunächst über `POST /api/matches/:matchId/join-pin` ohne Platzreservierung. Erst nach Erfolg öffnet sich die Deckwahl. Der Beitritt prüft die PIN erneut. Beide Anfragen teilen sich das Limit von fünf Fehlversuchen pro Partie und Minute. Die PIN bleibt im Arbeitsspeicher der Seite und im jeweiligen POST-Inhalt. Gespeichert wird nur der gesalzene Prüfwert. Pro Gruppe ist ein Spielmerkmal möglich, insgesamt bis zu drei. Die Auswahl wird beim Neuerstellen und in der Serie übernommen.
+- Die Deckwahl wartet auf Format und Kartenpool der Partie und zeigt die Anzahl spielbarer Standarddecks je Seite. Beim Öffnen per Maus oder Touch beginnt die Liste an der ersten Gruppe. Über die Tastatur erhält das gewählte Deck den Fokus. Hat der Host beide Deckpaare vorgegeben, entfällt die Deckwahl für den Gast.
 - Solange ein Platz offen ist, kann der Host im vollständigen und im eingeklappten Panel eine private Partie gegen die KI in einem zweiten Tab starten. Die kompakte Zeile enthält direkt „Gegen KI spielen“. Die Seitenwahl steht in der geöffneten Lobby. Beim Erstellen, Beitreten und Neuerstellen einer Lobby sowie beim Start der privaten KI-Partie entfällt die zusätzliche Erfolgsmeldung. Fehler und Hinweise zur aktivierten KI-Diagnose bleiben sichtbar.
+- Ist der Gastgeber vor Spielbeginn offline, sieht der Mitspieler die Uhrzeit, bis zu der er zurückkehren kann, auch in der eingeklappten Lobby. Nach fünf Minuten ohne Rückkehr führt die Oberfläche mit einem Hinweis auf den Fristablauf zur Spielerstellung zurück.
+- Bricht der Gastgeber vor dem Spielstart ab, führt die bestätigte Aktion direkt zur Spielerstellung zurück. Einstellungen und Deckauswahl bleiben im Formular erhalten. Die PIN wird nach dem Erstellen geleert. Der Gast sieht dort den Hinweis, dass der Gastgeber die Lobby abgebrochen hat. Ein fehlgeschlagener Abbruch lässt die Lobby offen.
 - „Lobby öffnen“ zeigt in der KI-Auswahl und während der KI-Partie die Lobbydetails direkt in der Kopfzeile. Der ursprüngliche Tab „NETGRID · Lobby“ bleibt für Bereitschaft, Chat und die Serververbindung zuständig. `WaitingPractice.tsx` übermittelt dem zugehörigen KI-Tab bei gleicher Herkunft nur die Lobby-ID, Status, öffentlichen Namen des Gegenübers, Zeit, Zugangsart, Merkmale, Seitenwahl und die abbrechbare Version. Sitzungsdaten, PIN und Link bleiben im Lobby-Tab. Bei „Lobby abbrechen“ prüft er Absender, Lobby-ID, Version, Hostrolle und Status vor dem normalen Abbruch. Countdown und laufende Partien sind ausgeschlossen. Ein Beitritt oder Lobbyabbruch beendet die KI-Partie nicht. Die normalen Spieluhren laufen weiter. „KI-Modus verlassen“ schließt den KI-Tab nur außerhalb einer laufenden Partie.
 - Der KI-Tab liest die Startvorgaben, speichert seine Änderungen daran aber nicht zurück. `session-recovery.ts` trennt seine Wiederaufnahmedaten über die Lobby-ID im Sitzungsspeicher des Tabs. Ein Neuladen dieses Tabs erhält die KI-Partie. Nach dem Schließen des Tabs ist die Wiederaufnahme über diesen lokalen Speicher nicht zugesagt.
 - `features/match-start/MatchSetup.tsx` wählt Erstellen, Beitreten oder Fortsetzen. Entfällt die letzte wiederherstellbare Sitzung, wird der vorherige Einrichtungsmodus wieder sichtbar.
+- In der geöffneten Lobby zeigt jede Spielerkarte Name, Porträt oder Gastsymbol, bekannte Seite und Deckstatus. Nach dem Beitritt zeigt ein eigenes Feld mit Symbol und Text die Bereitschaft. Eine unterbrochene Verbindung des Gegenübers steht getrennt davon. Der Lobbychat zeigt Name, Uhrzeit und Nachricht in einer Zeile mit Umbruch und behält die Grenze von 300 Zeichen bei. Beide Chats kennzeichnen Gäste mit „(Gast)“ und verwenden für die eigenen und die gegnerischen Namen unterschiedliche Farben.
 - `features/match-start/LobbyScreen.tsx` bindet die Aktionen des `StartLobbyPanel` an den bestehenden Transport. Der Chatentwurf bleibt beim Tabwechsel erhalten. Ein Partiewechsel oder das Schließen der Lobby beendet den Entwurf. Beim Senden wird er erst geleert, wenn der Transport die Nachricht angenommen hat.
 - `features/game-board/GameScreen.tsx` ordnet Spielbrett, Seitenleisten und mobile Bedienelemente an. `BoardField.tsx` zeigt Forts, Rig und Zonen anhand der aktuellen Spielersicht. Die Bedienung der Karten bleibt an die angebotenen Aktionen gebunden.
 
@@ -128,7 +134,30 @@ Abbruch. Ein expliziter Retry lädt Präsentationsindex, Katalog oder Deckliste
 neu; alte oder abgebrochene Antworten können die aktuelle Anfrage nicht
 ersetzen. Fehler und Wiederholenknöpfe stehen direkt an den betroffenen Daten.
 
+## KI-Entscheidungen im Spiel
+
+Nur angemeldete Admins sehen **Optionen → System → KI-Diagnose auf diesem Gerät**.
+Beide Schalter sind gerätebezogen. Für Gäste und normale Konten bleiben
+gespeicherte Einstellungen wirkungslos, auch direkt nach einem Kontowechsel.
+**KI-Analyse von Karten und Decks** zeigt zusätzliche Informationen im
+Katalog und im Deckeditor.
+
+Der Schalter **KI-Entscheidungen im Spiel** öffnet ein verschiebbares Fenster in der
+Partie. Es zeigt den Plan zu Zugbeginn, die nächste vorbereitete Aktion
+und verfügbare Alternativen der aktiven KI. Ihre Hand ist nur in dieser
+privaten Diagnose sichtbar. Die Hand des menschlichen Spielers bleibt
+ausgespart.
+
+`POST /api/matches/:id/ai-decision-debug` bereitet die Entscheidung der
+aktiven KI für den nächsten Spielschritt vor. Die Anzeige ist an Partie,
+Matchversion und Zustandsversion gebunden. Die Schaltfläche mit der
+Zwischenablage kopiert den strukturierten Entscheidungsbericht als JSON.
+
 ## Rechte Seitenleiste im laufenden Spiel
+
+Auf dem Desktop stehen Navigation und Spielaktionen rechts in der Kopfzeile.
+Auf Verbindungsstatus und Fehlerbericht folgen das Layoutmenü und ganz
+rechts der Knopf für die Breite der Seitenleiste.
 
 `features/match-rail/MatchPanels.tsx` rendert die drei Bereiche als
 React-Portale. Der Zielknoten liegt in `GameScreen`, auf dem Telefon in
@@ -154,6 +183,13 @@ letzten Nachricht im aktiven Fenster sichtbar ist, bestätigt der Client den
 Lesestand. Der Client hält den Entwurf für dieselbe Partie und Seite, bis
 der Server die Nachricht bestätigt. Eine Wiederverbindung gleicht ausstehende
 Nachrichten mit dem bestätigten Verlauf ab.
+
+Systemmeldungen im privaten Partiechat erscheinen mit Uhrzeit in kleiner,
+kursiver Schrift. Sie bleiben stumm und zählen bei ungelesenen Nachrichten
+nicht mit. Sobald die eigene Verbindung steht, zeigt der Spielbereich
+eine Unterbrechung direkt beim Namen des Gegenübers an. Über „Partie
+verlassen“ in den Partiedetails kehrt man zur Wiederaufnahme zurück.
+Die Partie läuft weiter. Eine Aufgabe bleibt eine eigene Aktion.
 
 ## CSS-Kaskade
 
@@ -198,6 +234,17 @@ Regeltext bleiben frei. Text- und Kompaktkarten zeigen die Badges nach dem
 Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
 Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
 ihre eigenen semantischen Plätze.
+
+Der Schalter „Set-Symbole“ steuert pro bekannter Vorderseite ein einzelnes
+SVG in der Farbe der Setpackung. Die Legende in den Kartenoptionen ordnet
+die Formen den lokalisierten Setnamen zu. Auf Kartenbildern sitzt das Zeichen
+rechts unten in der Illustration. Bei Mauern und Code-Toren bestimmt der
+gedruckte Untertyp das hohe Bildfenster. Beim Doppelgänger-Antikörper gilt
+der gemeinsame Bildbereich der drei Sprachfassungen. Die Breite beträgt
+12 % der Karte, höchstens 40 px. Die Mindestgröße von 10 px sinkt auf
+kleinen Karten auf 18 % der Kartenbreite. Spielmarker lassen den Platz frei.
+Text- und Kompaktkarten zeigen das Zeichen unter dem Titel. Unbekannte
+Karten und angezeigte Rückseiten tragen kein Set-Symbol.
 
 Credits auf Karten erscheinen zentral als kantige Credit-Chips mit
 Graphitkern, Cyanrand und weißem Creditsymbol. Bis neun Credits sind einzeln
@@ -306,12 +353,16 @@ und gegebenenfalls die Anzahl weiterer Karten. Die drei Bereiche behalten
 ihren Platz. Die Ablage öffnet die für die Korp sichtbaren Karten in
 einem eigenen Dialog.
 
-Die Spielmatte zentriert die Gruppen im Rig und die Karten jeder Gruppe.
+Die Spielmatte zentriert das offene Rig in einer eigenen Zeile. Der Rahmen
+wächst mit den Karten bis zur verfügbaren Breite. Die Gruppen und die
+Karten jeder Gruppe bleiben beim Umbruch je Zeile zentriert.
 Der Rahmen des gegnerischen Rigs trägt die zugängliche Beschriftung mit
 Kartenzahl. Beim Überfahren einer Karte bleibt die Kartenvorschau frei von
 einem zusätzlichen Browserhinweis des Rahmens.
-Programme stehen auf der dem ICE zugewandten Seite des Rig. Ab 426 Pixel
-Platz im Rig überlappen sich die Karten desselben Hosts bei Mausbedienung.
+Vom ICE zum Runner folgen Programme, Hardware und Ressourcen. Deshalb
+bricht das Rig aus Korp-Sicht nach oben und aus Runner-Sicht nach unten um.
+Ab 498 Pixel verfügbarer Zeilenbreite (426 Pixel für Karten plus Rahmen
+und Bedienung) überlappen sich die Karten desselben Hosts bei Mausbedienung.
 Mauszeiger, Tastaturfokus oder ein geöffnetes Aktionsmenü holen die Karte
 nach vorn. Ein gehosteter Daemon mit eigenen Gästen bleibt als Gruppe
 erkennbar. Auf Touchgeräten bleiben alle Karten einzeln zugänglich.
@@ -341,7 +392,7 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
-## Karten mit der Maus oder auf dem Telefon anordnen
+## Karten mit Maus oder Finger anordnen
 
 Im laufenden Spiel teilen sich Hand, Handfächer und die drei Rig-Reihen
 des Runners die Bedienung über `useBoardCardRows`. Mit der Maus beginnt das Ziehen nach
@@ -351,13 +402,16 @@ Erst das Loslassen innerhalb des Bereichs bestätigt die neue Anordnung.
 Escape, Loslassen außerhalb und Fokusverlust brechen den Vorgang ab.
 Kartenknöpfe für Aktionen und Auswahlen bleiben eigenständig bedienbar.
 
-Auf dem Telefon lassen sich die eigene Hand (HQ oder Grip) und das eigene
-Runner-Rig mit einem Finger sortieren. Nach 400 Millisekunden ruhigem
-Halten hebt sich die Karte mit einem Rahmen ab. Sie folgt dem Finger
+Auf Touchscreens lassen sich die eigene Hand (HQ oder Grip) und das eigene
+Runner-Rig mit einem Finger sortieren. Das gilt unabhängig von der Fensterbreite
+für die Hand im Spielfeld, den Handfächer und die Telefonansicht.
+Wer die Karte 400 Millisekunden ruhig hält, sieht, wie sie sich anhebt
+und einen Rahmen erhält. Die Karte folgt dem Finger
 innerhalb ihrer Gruppe, im Rig auch über Zeilenumbrüche hinweg. Programme,
 Hardware und Ressourcen bleiben getrennt. Angehängte Karten wandern mit
-ihrem Host. Am Rand scrollt eine überbreite Hand weiter.
-Sofortiges Wischen scrollt wie gewohnt.
+ihrem Host. Passt die Hand in der Telefonansicht oder im Fächer nicht
+ganz ins Bild, scrollt sie am Rand weiter. Sofortiges Wischen scrollt
+wie gewohnt.
 Ein zweiter Finger oder eine vom Gerät abgebrochene Geste verwirft die
 Vorschau. Die Browserprüfung steht in `netgrid-card-order.spec.ts`.
 
@@ -371,7 +425,11 @@ bleiben an ihre Instanz gebunden.
 
 Für Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen legt der
 Spieler jeweils eine Unter- und Obergrenze fest. Gleiche Werte behalten
-die feste Skalierung bei. Die Tooltipgröße bleibt ein Einzelwert.
+die feste Skalierung bei. Die Untergrenze beträgt für Handkarten 40 %
+und für die übrigen Bereiche 25 % der Ausgangsgröße. Die Spielmatte
+verkleinert auch die Fortspalten und ordnet bei Bedarf die Run- und
+Einklappknöpfe unter dem Fortnamen an. Die Tooltipgröße bleibt ein
+unabhängiger Einzelwert.
 Die Einstellungen werden lokal gespeichert und gelten auch bei der
 Wiedergabe für die dort verwendeten Spielfeldkomponenten.
 
@@ -401,6 +459,12 @@ Die Fortspalten auf der Spielmatte, der Handfächer und die Handyhand
 bleiben einreihig. Reicht der Platz am Minimum nicht aus, bleiben
 Überlagerung bzw. horizontales Scrollen verfügbar. Im klassischen HQ
 gilt weiterhin die Obergrenze von zwei Handreihen.
+
+`CardView` hält Kartenbild und Setsymbol in derselben Bildfläche.
+In den Fortspalten dreht sich diese Fläche für beide Spielseiten um
+−90 Grad. Die Abstände und die Größe des Symbols beziehen sich auf das
+hochkant gedruckte Bild. Spielzustand und Positionsmarken bleiben lesbar
+zum Bildschirm ausgerichtet.
 
 ## Spielerleisten
 
@@ -440,8 +504,19 @@ Tooltip zeigen die nächste Aktion. Ohne Spielerleisten stehen beide Knöpfe
 neben dem eigenen Spielernamen in der Seitenleiste. Sie bleiben beim Run,
 in der Startphase und während einer Auswahl erreichbar. Über den Aktionen
 entfällt die eigene Werkzeugzeile, im schwebenden Modus auch der Platzhalter.
-Ab 1181 Pixeln Breite ist die linke Spalte im aktiven Spiel am Fenster
-fixiert. Beim Scrollen bleiben die angedockten Aktionen und das Run-Fenster
+
+Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
+Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
+prozentualen Randabstände. Die Aktionen wachsen von der gewählten Ecke
+aus nach innen und scrollen bei Platzmangel im Fenster. Größenänderungen
+begrenzen die Darstellung, ohne die gewählte Position zu überschreiben.
+
+Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
+Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem
+Aktionsfenster und aktiven Spielerleisten ist das der Regelfall. Spielerwerte
+ohne Spielerleisten, KI-Steuerung, Agenda-Aktionen oder Sonderzonen behalten
+bei Bedarf ihren Platz links. Die belegte Spalte ist am Fenster fixiert.
+Beim Scrollen bleiben die angedockten Aktionen und das Run-Fenster
 10 Pixel über der eigenen Spielerleiste. Ragt der Handfächer in die Spalte,
 gilt der Abstand zu seiner Oberkante. Ohne beide bleibt der Abstand zum
 unteren Fensterrand. Die Oberkante der Spalte folgt der sichtbaren Kopfzeile
@@ -495,6 +570,41 @@ behalten Vorrang. Der zugängliche Kartenname ergänzt den lokalisierten Hinweis
 erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
+
+Bei einer Mengenwahl stehen Quelle, Effekt und gemeinsame Kosten einmal
+über den Zahlen. Jede Zahl löst die zugehörige unveränderte Aktion aus.
+Die Auswahl übernimmt nur angebotene Werte, auch bei Lücken und bei einem
+Minimum über null. Variable Preise stehen an der jeweiligen Zahl. Bei
+„Einmal einschalten, bitte“ zählt der tatsächlich angebotene reduzierte
+Rez-Preis. Das Kartenmenü zeigt den Namen als Überschrift. In der
+Aktionsliste kann die ausgewählte Karte schon in der Überschrift stehen.
+
+`action-board/amount-actions.ts` gruppiert nach Quelle, Timing, Version,
+Fähigkeit, Ziel, Kosten und übrigen Bindungen. Für einen neuen Effekt
+benennt die Präsentation den Mengenparameter und die davon abhängigen
+Ergebnisfelder. Bei mehrdeutigen Werten bleiben Einzelangebote erhalten.
+Das Menü, die Liste und das Runfenster verwenden `AmountActions`.
+Die Zielanzeige kommt aus `boardCardActionLabel` mit `amountTarget`.
+
+| Mengenwahl | Kartenbeispiele |
+| --- | --- |
+| Karten oder Hirnschaden gegen Credits | Technologieausverkauf, Her mit dem ’Drine |
+| Tags entfernen | Spurenverwischung, Körper-Upgrade, Danshis Zweitidentität |
+| Credits einlagern oder entnehmen | Geschützte Reserven, Belegschaftskasse |
+| Marker auf einem bestimmten Ziel | Isolierte Partitionen, Notverschaltung, Generalüberholung |
+| Hardware oder zusätzliche Züge | Stromnetzüberlastung, Corporate Guard®-Zeitarbeiter |
+| Stärke, Trace-Limit, Marker oder Subroutinen beim Rezzen | Digiconda, Lenkrakete, Deus ex Machina, Torhüter, Essensschlacht, Sandsturm |
+| Stärke gegen Credits und künftige Aktionen | Steter Tropfen |
+
+Reine numerische Folgefragen wie bei Videorechte und lady@butterfield.bm
+verwenden die vorhandene Frage und die ursprünglichen Options-IDs. Bei
+Priorität: Totalschaden, Microtech-KI-Schnittstelle und Verschleierte Festung
+liefert die Engine der entscheidenden Seite auch die sichtbare Quelle.
+Moduswechsel, Ersatzzahlungen, verschiedene Ziele und die Verteilung auf
+mehrere Quellen behalten ihre eigenen Entscheidungen. Die Regressionen
+stehen in `features/actions/amount-actions.test.tsx`,
+`features/game-board/hand-card-action-targets.test.tsx` und
+`features/game-board/run-card-language.test.tsx`.
 
 Das Papierkorbsymbol an einer Karte folgt den Angeboten der aktuellen
 Spielersicht. `action-board/trash-targets.ts` ordnet einer gewählten Quelle
@@ -863,9 +973,32 @@ helle, deckende Panel- und Footerfläche mit dunkler Schrift. Die dunkle
 Gewinnerillustration bleibt als abgegrenztes Motiv erhalten. Auf schmalen
 Displays bleibt das Panel scrollbar und der Aktionsfooter hell.
 
-„Serie verlassen“ öffnet bei verfügbarem Folgespiel den gemeinsamen
+Bei einem Einzelspiel bestätigt „Aufgeben“ die Aufgabe dieses Spiels. In
+einer Matchserie zeigt der Dialog die Spielnummer und bietet „Aktuelles Spiel
+aufgeben“ sowie „Gesamte Matchserie aufgeben“ an. Die Serienaufgabe erfordert
+eine weitere Bestätigung. Beim letzten Spiel weist der Dialog auf die
+Punktewertung bei alleiniger Spielaufgabe hin. Eine laufende Serie zeigt
+den Zwischenstand, eine durch Aufgabe beendete Serie den Grund und den Sieger.
+
+„Matchserie aufgeben“ öffnet bei verfügbarem Folgespiel den gemeinsamen
 Bestätigungsdialog über dem Ergebnisfenster. Die Ergebnisaktionen sind während
-der Abfrage gesperrt. Beim Abbrechen kehrt der Fokus zu „Serie verlassen“ zurück.
+der Abfrage gesperrt. Beim Abbrechen kehrt der Fokus zur Schaltfläche zurück.
+Die Bestätigung gibt dem Gegenüber den Seriensieg. Sobald ein Mensch das
+Folgespiel öffnet, zeigen die Wartelobby und das Ergebnis des Gegenübers
+die Uhrzeit für den Beitritt an. Beide können die Serie weiterhin aufgeben.
+Bei Ablauf der fünf Minuten sieht der wartende Spieler den Grund für seinen
+Seriensieg. Die andere Seite sieht den Sieger im Ergebnisfenster.
+
+Verliert der Wartende die Verbindung, zeigt das offene Ergebnisfenster die
+Uhrzeit an, zu der die Serie ohne Gesamtsieger endet. Kehrt der Wartende
+zurück oder fordert der andere Spieler das Folgespiel an, beginnen erneut
+fünf Minuten für den Beitritt. Bleibt die Wartelobby fünf Minuten leer,
+melden das Ergebnisfenster und „Letzte Spiele“ die Inaktivität als Grund.
+
+Waren zwischen zwei Spielen beide Spieler fünf Minuten durchgehend
+offline, zeigen das Ergebnisfenster und „Letzte Spiele“ die beendete Serie
+ohne Gesamtsieger an. Der Punktestand und die einzelnen Ergebnisse bleiben
+sichtbar. Ein Unentschieden ist eine eigene Wertung.
 
 [useShellBackgrounds](../../../apps/web/features/app-shell/useShellBackgrounds.ts)
 lädt das Startmotiv und nach dem Einlesen der Einstellungen das gewählte
@@ -930,9 +1063,9 @@ Regelabsätze ohne Marker bleiben Textabsätze; sie erhalten kein erfundenes Sym
 ## Run-Stufen und Aktionssymbole
 
 Das Run-Fenster übernimmt nur gebundene Einzelentscheidungen mit genau
-einer Pflichtauswahl ohne eigenes Zahlungsformular. Betragseingaben wie
-die ICE-Rezzahlung sowie optionale und mehrfache Auswahlen bleiben in
-allen Darstellungen im Aktionsbereich verfügbar.
+einer Pflichtauswahl ohne eigenes Zahlungsformular oder Kartensuche.
+Betragseingaben wie die ICE-Rezzahlung sowie optionale und mehrfache
+Auswahlen bleiben in allen Darstellungen im Aktionsbereich verfügbar.
 
 Im Run-Fenster beginnen die Phasennamen links auf derselben Textachse;
 die Phasensymbole stehen rechts. Aktionsbuttons reservieren feste Spalten
@@ -1115,6 +1248,17 @@ Die Korp-Auswahl und ihre Optionen behalten ihre bisherigen IDs und Kosten.
 
 ### Kartenauswahl und Reihenfolgen
 
+`cardSearchZone` ordnet die Suche in Stack, F&E oder Ablage dem
+scrollbaren `CardChoicePanel` zu. Das gilt auch während eines Runs mit
+genau einer Pflichtauswahl. Bei Materialprobe bleibt die Frage, ob gesucht
+werden soll, im Run-Fenster. Erst die Zustimmung öffnet die Kartenansicht.
+Bei Wartung am kritischen Pfad steht jede angebotene F&E-Karte einzeln
+zur Wahl. Selektiver Rückruf zeigt eine Karte je angebotener Definition
+mit der Anzahl im Stack und der bekannten installierten Exemplare.
+Bei Wundertüte bestätigt die Korp die Ansicht der gezeigten Stack-Karten.
+Danach wählt der Runner ein installierbares Programm, sofern eines dabei ist.
+Die Bestätigung verwendet jeweils die ursprüngliche Options-ID.
+
 Bei der freiwilligen Installation nach einer Suche oder einem Zieheffekt
 (`runner_draw_install`) zeigt `CardChoicePanel` für jedes Angebot Ziel,
 Variante, Kosten und „Jetzt installieren“. Ein Klick übermittelt genau die
@@ -1169,7 +1313,11 @@ die auslösende Karte als kompakten Kartenlink aus der Chronik, ohne zusätzlich
 Hover und Tastaturfokus zeigen den gemeinsamen Chronik-Tooltip mit dessen
 Sprach-, Darstellungs- und Größeneinstellungen; ein Klick öffnet die
 Kartenvorschau. Dock und schwebendes Aktionspanel lesen dafür denselben
-Kartendetail-Cache und Abruf wie die Chronik. Der Titel kommt ausschließlich
+Kartendetail-Cache und Abruf wie die Chronik. Für alle Kartenlinks über
+der Frage rendert `ChoiceSourceCard` den Tooltip über ein Portal im
+Dokument des Links. So kann er über den Rand des verschiebbaren Fensters
+hinausragen und bleibt beim Scrollen am Link ausgerichtet.
+Der Titel kommt ausschließlich
 aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
 Kartensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
 gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
@@ -1179,9 +1327,10 @@ DE/EN/FR unabhängig von der Kartensprache. Wieder am Netz bietet den
 Bonus-Run über die Aktionsliste an. `IceRezPaymentChoice.test.tsx` prüft
 den Vorrat des Alten Serverracks mit dem tatsächlichen Zahlungsangebot
 für Tribunal und den Titeln aus dem öffentlichen Kartenkatalog. Die Firefox-Prüfung
-`tests/e2e/decision-source-card.spec.ts` rendert dasselbe Aktionspanel mit
-nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
-zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
+`tests/e2e/decision-source-card.spec.ts` prüft mit Spundwand Abstände,
+drei Tooltip-Arten, stabilen zugänglichen Linknamen, Vorschau-Klick sowie
+Lade- und Fehlerzustände. Bei Wu prüft sie zusätzlich, dass die ganze Karte
+im verschobenen Aktionspanel sichtbar und mit der Maus erreichbar ist.
 
 Gebotsauswahlen (`bid_amount`) ordnen ihre unveränderten angebotenen Optionen
 in drei Spalten an. Beträge bleiben mit vollständiger zugänglicher
@@ -1477,7 +1626,11 @@ dem fachlichen Präsentationszustand, nicht aus dem Kartentyp. Ein Zugriff auf
 ICE bleibt daher eine Zugriffspräsentation. Serien zeigen abgeschlossene
 Wertungen als `Endergebnis`, laufende als `Zwischenstand`; Detailwerte sind
 sekundär. Öffentliche Spielelisten bieten kompakte und ausführliche Ansichten
-aus denselben autoritativen Matchdaten.
+aus denselben autoritativen Matchdaten. `useMatchLists` hält Spielart,
+Statusfilter und Ansicht für die Startseite und die laufende Partie gemeinsam
+im `sessionStorage` des Browserreiters, getrennt nach Anmeldesitzung und
+Gastzugang. Reiterwechsel, Seitenrückkehr und Listenaktualisierungen behalten
+die Auswahl. Die PIN-Eingabe bleibt lokal im jeweiligen Listenfenster.
 
 Öffnet ein Trace ein Tag-Verhinderungsfenster, zeigt das Trace-Ergebnis zunächst
 die offene Entscheidung. Folgeereignisse mit derselben öffentlichen
@@ -1491,11 +1644,19 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Spielbrett-/Ressourcenanzeige: `features/game-board/`.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
-- Meine Spiele: `features/recent/` zeigt laufende Kontopartien vor den Ergebnissen. `features/games/ContinueGames.tsx` verwendet dafür und für den Schnellzugriff im Startbereich die aktiven öffentlichen Partien mit bestätigter Kontobindung, zuletzt aktualisierte zuerst. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
+- Meine Spiele: `features/recent/` zeigt Lobbys und laufende Kontopartien vor den Ergebnissen. `features/games/ContinueGames.tsx` verwendet dafür und für den Schnellzugriff im Startbereich die öffentlichen und privaten Lobbys und Partien mit bestätigter Kontobindung, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 
 ## Zentrierung der Ansichten
+
+In der Startnavigation steht „Spiele“ vor „Spiel“. Nach der Anmeldung und
+beim Öffnen mit bestehendem Konto erscheint die Spieleliste mit offenen
+Partien zuerst. Gäste starten bei „Spiel“. Direkte Beitritte, die
+Wiederaufnahme einer Partie und das KI-Training aus der Lobby haben Vorrang.
+Mit Porträt nutzt die Leiste auf dem Desktop bis zu 1100 Pixel Breite.
+Bis 940 Pixel bleiben Porträt und Profilbeschriftung sichtbar, der Name
+bleibt als Tooltip und für Screenreader verfügbar.
 
 Startnavigation, Hinweise und die äußeren Panels der Startseite bleiben
 horizontal zentriert. Die zusätzlichen Workspaces einer laufenden Partie
@@ -1588,6 +1749,10 @@ Wertung. Beim Wechsel vom Einzelspiel sind es zwei. Eine gewählte Serienlänge
 bleibt beim Wechsel der Seitenoption erhalten. Der Hinweis erklärt die aktuelle
 Auswahl. Die Tooltips für Spielart und Format öffnen sich bei Mauszeigerkontakt,
 Tastaturfokus oder erneutem Antippen der aktiven Taste.
+In den erweiterten Einstellungen erklären Tooltips bei Mauszeigerkontakt
+und Tastaturfokus die Testkonstellation, den Countdown und die Kulanz je
+Entscheidung. Das Regelformat steht ab dem Erstellen fest und erscheint
+in der Lobby neben den übrigen Partieangaben.
 
 Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
 Bleibt der Mauszeiger kurz auf einer Set-Hülle, erscheint beim Spielstart,

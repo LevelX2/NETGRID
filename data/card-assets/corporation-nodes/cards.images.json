@@ -26,8 +26,8 @@
         "de": "ACME Spar- und Kreditbank",
         "fr": "Caisse d’épargne et de crédit ACME"
       },
-      "printedSpecSHA256": "1324658920cb2cac047e2e435700c605538fae48055e6ba3d8efe2699acbb0d0",
-      "rulesTextSHA256": "322c46a037a8f944a9e154dc933d9d7139d8415b8a6487ed2e611cdbe5f262a5",
+      "printedSpecSHA256": "226795e919886ef1696cc6ad118f429c22ea66d4743b00a88c8abbae09367531",
+      "rulesTextSHA256": "4f1d33ddbaebc22e6576c52a61de03b9e95cb9bb948db008684fbf9ee2b1e93e",
       "subtypes": [
         "transactions"
       ],
@@ -49,15 +49,15 @@
         "sha256": "00318b84bd9dcf4d8453693fc1468200b5a59ae36efa3a082bbe9370ee414b70"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-en-5bf6286e88347052.webp",
-        "sha256": "5bf6286e88347052dc6bc493f3415c090854084bbf0d9e65b58ef4253346f2a5",
+        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-en-dbd39b78d5c00a60.webp",
+        "sha256": "dbd39b78d5c00a60bdddff5696497efebf4d52653898db6a8b8186cca67eeb44",
         "layout": {
           "ruleFont": 29.5,
           "titleFont": 54,
           "typeFont": 33,
-          "bottom": 949.0749999999998,
+          "bottom": 939.93,
           "limit": 977,
-          "lineCount": 8
+          "lineCount": 7
         }
       },
       "fr": {
@@ -272,8 +272,8 @@
         "de": "Stadtüberwachung",
         "fr": "Surveillance urbaine"
       },
-      "printedSpecSHA256": "9c3b6e6211d4dc216cb75f70ffa7f3688822b190927d48f931e1a0f835a7f273",
-      "rulesTextSHA256": "dd2f284f9ec014eadfadf7d115d8525626efd237a95cb359cc3d9190886fbfc4",
+      "printedSpecSHA256": "05be3d6ad9c8b37560b90d27666e595ea6c3f05ec992c244c12ce5fc0a661e90",
+      "rulesTextSHA256": "e2426568fc844fdd22750086307038e0fb045b70b1b5cc0c3245c04a21d4c6a0",
       "subtypes": [
         "gray ops"
       ],
@@ -295,13 +295,13 @@
         "sha256": "d447677b19a09df07035219624cbb3cd65e1ee5d94a841f0ad5089da4e9490f1"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-en-dd7d400a223afeea.webp",
-        "sha256": "dd7d400a223afeea2189d8050269453e99fbca409d1c99d4f4177e4798657427",
+        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-en-6ad9c4085c9ebfc9.webp",
+        "sha256": "6ad9c4085c9ebfc953e3039aa373e840282af6486b8bf9312649073bb998917c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 924.0399999999998,
+          "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
         }
@@ -370,8 +370,8 @@
         "de": "Corprunner-Überreste",
         "fr": "Restes éparpillés du Corprunner"
       },
-      "printedSpecSHA256": "c3d200cb13ed6b78af4ecb9cf6eaae0a5c994c37eb502db82b7ff09702a4d0dc",
-      "rulesTextSHA256": "b31be93f853325c02f62ebbfd3bf13ddcdda78db471a231a004a9a7887ca3546",
+      "printedSpecSHA256": "a7a642f40b7d8684d0b8472c8b34c025e90bc7b3a8f8342ad36abe89fb67bfe4",
+      "rulesTextSHA256": "6b4a4913481bbae5b5a59a5137a3c2e0b15efa201c38d0fc699c25e2d204500e",
       "subtypes": [
         "ambush"
       ],
@@ -393,13 +393,13 @@
         "sha256": "e998f54a83713a027bfe6ca39a4d048b295f8f2e90caeb368d2723593c72189b"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-en-bda50c48f2636374.webp",
-        "sha256": "bda50c48f2636374ed4a25bd7444b5c61b82167dc246b98538d07964da90b7dc",
+        "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-en-8305cb30deeed7c5.webp",
+        "sha256": "8305cb30deeed7c5d5db6f2a348d3f54252ce3ceac8bef629ce51ad3b8cf3096",
         "layout": {
           "ruleFont": 36,
           "titleFont": 38,
           "typeFont": 33,
-          "bottom": 924.0399999999998,
+          "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
         }
@@ -2068,8 +2068,8 @@
         "de": "Cybertech-Denkfabrik",
         "fr": "Groupe de réflexion Cybertech"
       },
-      "printedSpecSHA256": "f35628edc0fe881bd40ecc7769204e233c9616df4eaf551366146d7eaf640bde",
-      "rulesTextSHA256": "4c52e448cc1129f6b4f15a50c4ee0d0eb35ce9618eeb0e5d43c748e4de15c730",
+      "printedSpecSHA256": "bae5c0bef7c603cbcd3afb94eb98d2920a179ebf744e620472f007ba682986bf",
+      "rulesTextSHA256": "6a33c45b5ef91060eed512343f9634329328c46ceda802e05da64b851e4918da",
       "subtypes": [
         "asset",
         "node"
@@ -2092,15 +2092,15 @@
         "sha256": "c12f5023b2b3bbaab87ba08ec3df2d09ded062a0b82264bd0d767ea137677088"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-a9459c18fa2e18ee.webp",
-        "sha256": "a9459c18fa2e18eee6be97013a100cf274e4c1703425070f079260cf9bef0b24",
+        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-en-73aa4cc8dac36d9c.webp",
+        "sha256": "73aa4cc8dac36d9c05b67ec5cd63c6563111fdfea70bd629e3fb650a645aa3f3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 879.7599999999999,
+          "bottom": 940.5999999999998,
           "limit": 977,
-          "lineCount": 5
+          "lineCount": 6
         }
       },
       "fr": {
@@ -2118,8 +2118,8 @@
         "de": "Desinformationsabteilung",
         "fr": "Service de désinformation"
       },
-      "printedSpecSHA256": "56854722e58fcee0825c8e6b7c4cb3ddeda09d097bc6923cf9c81ec16fe97ff9",
-      "rulesTextSHA256": "8494d03c138b94193a5ef44538a4de7a894131ccba8095416996c1be3be8624b",
+      "printedSpecSHA256": "f006f9e2c165d54d353be0e1df00cf3ea9828ff4c7a4d10af74881fdf30396b2",
+      "rulesTextSHA256": "cddf99c043c30ee297a2e01a257276161e865ccb7500db63621082d31d2c1843",
       "subtypes": [
         "asset",
         "node"
@@ -2142,13 +2142,13 @@
         "sha256": "ac6f817e338cae39568be92b0c027d8ae3783a9034daef3090e0931df8ec1bf9"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-8a0864d4784e0756.webp",
-        "sha256": "8a0864d4784e0756eb77afd3729c2421d66ca5ed9a3049f4edc08cb86f84234c",
+        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-en-ea74150ef89f27b4.webp",
+        "sha256": "ea74150ef89f27b438c374bdc7baf7d5877b78dabf07cec09bef4236787f0e31",
         "layout": {
           "ruleFont": 36,
           "titleFont": 41.5,
           "typeFont": 33,
-          "bottom": 879.7599999999999,
+          "bottom": 896.3199999999998,
           "limit": 977,
           "lineCount": 5
         }
@@ -2268,8 +2268,8 @@
         "de": "Staatsauftrag",
         "fr": "Contrat gouvernemental"
       },
-      "printedSpecSHA256": "f71daf537fbc374b1eaacd9afeace851753938263df1b1e7fa6376c0eb448a29",
-      "rulesTextSHA256": "cc8686b22c32d2886bf132c58381d081d7a176b0e7544f8a0a9d179e527884fe",
+      "printedSpecSHA256": "27e039f57210705c30f6caafd2704398e3d62d45f0e584c6cc7473cb6a19481c",
+      "rulesTextSHA256": "182cdb4adaa730b6de9be5c7ae738c1d404b20853f0c9268fdae60b884a062b0",
       "subtypes": [
         "asset",
         "node"
@@ -2292,13 +2292,13 @@
         "sha256": "f0548d167caa824f5c42c5a1eadd70b7c46eb500cfff122f67db2c9768890ff4"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-f15fd598473db9fe.webp",
-        "sha256": "f15fd598473db9fe0b210570e7e874f87561f226d81a4959c38d3aa0ec921f3e",
+        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-en-1fd1ea4981b3644b.webp",
+        "sha256": "1fd1ea4981b3644b443fbc4d33b8717a04b52b58e19235181af8e5f61b62be77",
         "layout": {
-          "ruleFont": 33.5,
+          "ruleFont": 32.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 946.2700000000002,
+          "bottom": 952.6000000000001,
           "limit": 977,
           "lineCount": 7
         }
@@ -2318,8 +2318,8 @@
         "de": "LDL-Verkehrsanalyse",
         "fr": "Analyseurs de trafic LDL"
       },
-      "printedSpecSHA256": "8b9f7771c31a03fc754f5a527d5a14a4e46f62683452fff72457663d28777f16",
-      "rulesTextSHA256": "3da81e3563861e24e779f50e3d69f8746777d898c1c46024f2bb7b4212026e2d",
+      "printedSpecSHA256": "93711cda00e350c76f6da1d41f7ee014723a352203c3ad6883d3bc1273c95bed",
+      "rulesTextSHA256": "dbd4d8df595990260dceb025c228618ab6654cc2a738334251d54a0b8576bbdf",
       "subtypes": [
         "asset",
         "node"
@@ -2342,15 +2342,15 @@
         "sha256": "57ea69ee9bd4cd5b9d506eca2295d00e9d19f37d02d4c57eb4a8b7a08f2cd843"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-5e798993ec975255.webp",
-        "sha256": "5e798993ec9752554136402ce787425676a02d31f9e402e1cc47678d787c1f26",
+        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-en-542f97eb1ce5f06b.webp",
+        "sha256": "542f97eb1ce5f06b15c99dcacfe1b26a40684cf4f9aad77f82869c0d8464e2f2",
         "layout": {
-          "ruleFont": 28.5,
+          "ruleFont": 30.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 974.2799999999996,
+          "bottom": 972.9549999999999,
           "limit": 977,
-          "lineCount": 9
+          "lineCount": 8
         }
       },
       "fr": {
@@ -2419,8 +2419,8 @@
         "de": "Sirene",
         "fr": "Sirène"
       },
-      "printedSpecSHA256": "041ba6f2a8d8aa828a300580629e3a9f448f5174776291b2b56014d961279f23",
-      "rulesTextSHA256": "ff2b4979dc4d2f9633fb4ab237e41d1606d51711db98e9458ddc1bfeefde41d2",
+      "printedSpecSHA256": "d25234c850b2e5ab9de59512cdb368894a1c0e6a9ffbfb767154433224988223",
+      "rulesTextSHA256": "3109780b65afe60a5f11b67345b8548d7e88ca3fd087b80d688620dc31f16b4e",
       "subtypes": [
         "node"
       ],
@@ -2442,15 +2442,15 @@
         "sha256": "b4daafd75c99552f160e348a569a604fcb07552dc789ee4c848e2faf655ae1fa"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_proteus_074_siren-en-858fdc554d423bdf.webp",
-        "sha256": "858fdc554d423bdf73433e83511b26fc9fc23ffebdd175df112fece19680d44d",
+        "file": "generated-corporation-nodes/onr_proteus_074_siren-en-b3b9f68544d59b5a.webp",
+        "sha256": "b3b9f68544d59b5a81fb7eeedebfb1bad3a09fc2e8a8ecf1d33d6ae7c3903a86",
         "layout": {
-          "ruleFont": 34,
+          "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 951.0800000000003,
+          "bottom": 940.5999999999998,
           "limit": 977,
-          "lineCount": 7
+          "lineCount": 6
         }
       },
       "fr": {
@@ -2718,8 +2718,8 @@
         "de": "Geschützte Reserven",
         "fr": "Réserves protégées"
       },
-      "printedSpecSHA256": "f4bd07e3fd30547e512d875fbfd05d569d76564d5af63e28045196de2e479ec7",
-      "rulesTextSHA256": "fedc4865b21104cd4b8acc6355b649313f1c17d64b63b51c066d6791f922a3ff",
+      "printedSpecSHA256": "bec8baaa79fc1bb2349bba25d4c2dd8a159df01b58ec160d050b2f34d428448a",
+      "rulesTextSHA256": "5ddf23b6bb98ffd8700f647778db05678838b795de3b2d2aa5c45729e779d485",
       "subtypes": [
         "transactions"
       ],
@@ -2738,16 +2738,16 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_053_protected-resources.webp",
-        "sha256": "607270da9fdf034c5743ae7fb3b5bb4bfc5c2670edd53326756b148d82fdf583"
+        "sha256": "ff88a432725217b30d62c29de8b8b1307aae74c3c66dc91efcf6b2f9f8f551d3"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-7bec50524e5ca2b3.webp",
-        "sha256": "7bec50524e5ca2b3af4a8aae6907e4654326bb628f91d16d4b84e81dc1e94856",
+        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-311185f35796a54f.webp",
+        "sha256": "311185f35796a54f76d199c3db1df91ec11666d9c3d49dfdeb026d3b7bd76af7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 924.0399999999998,
+          "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
         }

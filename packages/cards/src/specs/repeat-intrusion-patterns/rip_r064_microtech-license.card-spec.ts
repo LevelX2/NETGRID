@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Microtech-Lizenz",
         rulesText:
-          "A: Die Korp trasht die oberste F&E-Karte verdeckt. Nur nach einem erfolgreichen Run auf F&E in diesem Zug.\nTrasht die Korp diese Lizenz, darf sie das gesamte Archiv in F&E mischen.\nNicht installierbar, solange eine Lizenz im Spiel ist.",
+          "A: Die Korp trasht die oberste Karte von F&E verdeckt. Nutze diese Fähigkeit nur nach einem erfolgreichen Run auf F&E in diesem Zug.\nTrasht die Korp diese Lizenz, darf sie das gesamte Archiv in F&E mischen.\nSolange eine Lizenz im Spiel ist, darfst du keine weitere installieren.",
       },
       fr: {
         title: "Licence Microtech",
         rulesText:
-          "A : La Corpo détruit face cachée la première carte de R&D. Utilisez uniquement après un piratage réussi de R&D ce tour.\nSi la Corpo détruit cette licence, elle peut mélanger toutes les Archives dans R&D.\nImpossible d’installer si une autre licence est en jeu.",
+          "A : La Corpo efface face cachée la carte du dessus de la R&D. N’utilisez cette capacité qu’après un piratage réussi contre la R&D ce tour-ci.\nSi la Corpo efface cette Licence, elle peut mélanger toutes les Archives dans la R&D.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
       },
     },
   },

@@ -95,6 +95,7 @@ import {
   printedCostOnPlayImplementation,
 } from "../../ability-engine/card-implementation-runtime-shared";
 import { onPlayTagRemovalSelections } from "../../ability-engine/card-implementation-tag-selection";
+import { dataFortServerIds } from "../../ability-engine/effect-runtime-helpers";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import { restrictedHostedCredits } from "../run/run-duration-payment";
 import { buildRequiredInstallRunActions } from "../run/required-install-run";
@@ -1127,6 +1128,16 @@ export function buildRunnerMainActions(
         : undefined;
       if (!canStartRun && (resolver?.startsRun === true || makeRunEffect))
         continue;
+      const startsMultiFortSequence =
+        canPlayCardImplementation &&
+        printedCostOnPlayImplementation(definition)?.effects.some(
+          (effect) => effect.kind === "make_run_each_data_fort_sequence",
+        );
+      if (startsMultiFortSequence) {
+        const [firstFort] = dataFortServerIds(state);
+        if (firstFort && !evaluateRunStartEligibility(state, firstFort).allowed)
+          continue;
+      }
       if (resolver?.canPlay && !resolver.canPlay(state)) continue;
       if (resolver?.legalActions) {
         const resolverActions = resolver.legalActions({

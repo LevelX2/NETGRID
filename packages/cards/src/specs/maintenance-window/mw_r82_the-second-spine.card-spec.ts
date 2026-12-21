@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "At the start of your turn, you may install a program or piece of hardware from your hand without spending an action. Pay its normal install cost.\n\nOverload: Immediately after that installation, gain 1 additional action.\n\nMaintenance: 1 action + 2 credits.",
+      "At the start of your turn, you may install a program or piece of hardware from your hand at no action cost. Pay its normal install cost.\n\nOverload: Immediately after that installation, gain 1 action.\n\nMaintenance: 1 action + 2 credits.",
     localizations: {
       fr: {
         title: "La Seconde Épine",

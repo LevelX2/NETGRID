@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Take [1] from Streetware Distributor, if it has any bits, at the start of each of your turns.\n\nA: Put [3] from the bank on Streetware Distributor.",
+      "At the start of each of your turns, take [1] from Streetware Distributor if it has any credits.\n\nA: Put [3] from the bank on Streetware Distributor.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("runner_main_add_three_hosted_credits"),

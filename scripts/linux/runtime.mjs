@@ -1,4 +1,10 @@
-import { readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import {
+  readdirSync,
+  readFileSync,
+  readlinkSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
@@ -17,6 +23,14 @@ export function checkTree(root) {
   for (const p of [
     "server.mjs",
     "storage-admin.mjs",
+    "updater/update-service.mjs",
+    "updater/update-plan.mjs",
+    "updater/update-stage.mjs",
+    "updater/update-pin.mjs",
+    "updater/update-archive.mjs",
+    "updater/update-archive.py",
+    "release/update-trust.mjs",
+    "updater/netgrid-updater.service",
     "deck-export.mjs",
     "account-auth.mjs",
     "apps/web/server.js",
@@ -25,7 +39,7 @@ export function checkTree(root) {
     "apps/web/public/brand/netgrid-wordmark-cyber-v1.png",
     "build.json",
   ])
-    if (!statSync(path.join(base, p)).isFile())
+    if (!statSync(path.join(base, p), { throwIfNoEntry: false })?.isFile())
       throw Error("linux_missing:" + p);
   for (const item of readdirSync(base, {
     recursive: true,
@@ -35,7 +49,8 @@ export function checkTree(root) {
     const rel = path.relative(base, file).split(path.sep).join("/");
     if (
       item.isSymbolicLink() &&
-      !realpathSync(file).startsWith(base + path.sep)
+      (path.isAbsolute(readlinkSync(file)) ||
+        !realpathSync(file).startsWith(base + path.sep))
     )
       throw Error("linux_external_link:" + rel);
     if (
@@ -103,6 +118,22 @@ export function configuration(role, env) {
     config.NETGRID_VPS_DECK_PERFORMANCE = "enabled";
   }
   if (role === "server") {
+    if (env.NETGRID_WEB_UPDATES === "enabled") {
+      if (data !== "/var/lib/netgrid")
+        throw Error("linux_update_data_root_invalid");
+      config.NETGRID_WEB_UPDATES = "enabled";
+      if (env.NETGRID_UPDATE_CDN_PROXY === "enabled") {
+        config.NODE_USE_ENV_PROXY = "1";
+        config.HTTPS_PROXY = "http://127.0.0.1:19289";
+        config.NO_PROXY = "api.github.com,localhost,127.0.0.1,::1";
+      }
+      for (const key of [
+        "NETGRID_UPDATE_GITHUB_TOKEN",
+        "NETGRID_UPDATE_PUBLIC_KEY_FILE",
+      ]) {
+        if (env[key] !== undefined) config[key] = env[key];
+      }
+    }
     for (const key of [
       "NETGRID_ACCOUNT_EMAIL",
       "NETGRID_SMTP_HOST",
@@ -140,6 +171,26 @@ export function configuration(role, env) {
         : undefined,
   };
 }
+export function superviseChild(role, child, parent = process) {
+  let terminationRequested = false;
+  function terminate() {
+    if (child.kill("SIGTERM")) terminationRequested = true;
+  }
+  const interrupt = () => child.kill("SIGINT");
+  parent.on("SIGTERM", terminate);
+  parent.on("SIGINT", interrupt);
+  child.once("exit", (code, signal) => {
+    parent.off("SIGTERM", terminate);
+    parent.off("SIGINT", interrupt);
+    // Next.js exits with 128 + SIGTERM after completing its shutdown.
+    if (role === "web" && (code === 143 || signal === "SIGTERM")) {
+      parent.exitCode = terminationRequested ? 0 : 143;
+      return;
+    }
+    parent.exitCode = code ?? (signal === "SIGTERM" ? 0 : 1);
+  });
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
@@ -169,10 +220,6 @@ if (
         stdio: "inherit",
       },
     );
-    for (const signal of ["SIGINT", "SIGTERM"])
-      process.on(signal, () => child.kill(signal));
-    child.on("exit", (code, signal) => {
-      process.exitCode = code ?? (signal === "SIGTERM" ? 0 : 1);
-    });
+    superviseChild(role, child);
   }
 }

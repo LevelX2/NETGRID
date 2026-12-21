@@ -10,12 +10,19 @@ import { DEMO_DECKS, type GameState } from "../../../packages/shared/src/index";
 import {
   moveCorpCardToHq,
   moveCorpCardToArchives,
+  moveRunnerCardCopyToGrip,
+  toCorpTurnFromRunnerMain,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { currentCorpRootToHqQuote } from "../../../packages/ai/src/corp/defense/root-to-hq-preparation";
-import { apply, offer, corpDeck, assertReplay } from "./fixture";
+import {
+  corpRootToHqRepairDisposition,
+  currentCorpRootToHqQuote,
+} from "../../../packages/ai/src/corp/defense/root-to-hq-preparation";
+import { buildActionSemanticCandidates } from "../../../packages/ai/src/action-semantic-candidate";
+import { apply, offer, corpDeck, assertReplay, fixture } from "./fixture";
+import { nativeInput } from "../final-support/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function preparationFixture() {
@@ -296,4 +303,106 @@ it("declines an overloaded Back Exit repair when its fort has no rescue receiver
   expect(result.ok).toBe(true);
   if (!result.ok) throw Error(result.error.code);
   expect(result.state.cardInstances[f.source]!.maintenance).toBe(true);
+});
+
+it("distinguishes an unknown Back Exit repair from a proven lack of receivers", () => {
+  const concealedResource = 190; // Bolt Hole
+  const f = fixture(599, false, 1, [concealedResource]);
+  const source = f.sources[0]!;
+  let state = f.state;
+  const hidden = moveRunnerCardCopyToGrip(state, concealedResource);
+  state = apply(
+    state,
+    offer(
+      state,
+      "runner",
+      (a) => a.type === "install_card" && a.source === hidden,
+    ),
+  );
+  expect(state.cardInstances[hidden]!.faceup).toBe(false);
+  state = toCorpTurnFromRunnerMain(state);
+  state.cardInstances[source]!.maintenance = true;
+  state.corp.credits = 2;
+  state.corp.clicks = 2;
+
+  // A real receiver plus hidden Runner timing makes the assessment unknown,
+  // not a claim that repairing is either productive or nonproductive.
+  const possible = nativeInput(state, "corp");
+  const possibleRepair = possible.legalActions.find(
+    (a) => a.type === "repair_card" && a.source === source,
+  )!;
+  expect(possibleRepair.corpRootToHqQuote).toMatchObject({
+    complete: false,
+    reason: "unproven_runner_visibility",
+    context: "repair",
+    rootOrder: [f.target, source],
+  });
+  const [candidate] = buildActionSemanticCandidates({
+    legalActions: [possibleRepair],
+    observerSide: "corp",
+    stateVersion: possible.playerView.stateVersion,
+    visibleSourceDefinitionsByInstanceId: { [source]: 700 },
+  });
+  expect(candidate?.sourceDefinitionId).toBe(700);
+  expect(
+    corpRootToHqRepairDisposition(possible, candidate!, []),
+  ).toMatchObject({
+    classification: "assessment_unknown",
+    evidenceCode: "corp_root_to_hq_repair_deferred_unproven_runner_visibility",
+  });
+  const uncertain = decide(state);
+  expect(uncertain.action.actionId).not.toBe(possibleRepair.actionId);
+  expect(uncertain.action.type).not.toBe("end_turn");
+  expect(
+    uncertain.decision.decisionDebug!.planFirstDecision!.dispositions,
+  ).toContainEqual(
+    expect.objectContaining({
+      actionId: possibleRepair.actionId,
+      ownerModuleId: "corp.defend_servers",
+      disposition: "assessment_unknown",
+      evidenceCode: "corp_root_to_hq_repair_deferred_unproven_runner_visibility",
+    }),
+  );
+  const uncertainAfter = apply(
+    state,
+    uncertain.action,
+    uncertain.decision.selectedChoices,
+  );
+  expect(uncertainAfter.cardInstances[source]!.maintenance).toBe(true);
+  assertReplay(state, uncertainAfter);
+
+  resetResidentPlanPortfolioMemory();
+  uninstallCorpInstalledCardToHq(state, f.target);
+  const selected = decide(state);
+  const repair = selected.input.legalActions.find(
+    (a) => a.type === "repair_card" && a.source === source,
+  )!;
+  expect(repair.corpRootToHqQuote).toMatchObject({
+    complete: false,
+    reason: "unproven_runner_visibility",
+    context: "repair",
+    rootOrder: [source],
+  });
+  expect(selected.action.actionId).not.toBe(repair.actionId);
+  expect(
+    selected.decision.decisionDebug!.planFirstDecision!.dispositions,
+  ).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        actionId: repair.actionId,
+        ownerModuleId: "corp.defend_servers",
+        disposition: "explicitly_nonproductive",
+        evidenceCode:
+          "corp_root_to_hq_repair_has_no_current_preservation_receiver",
+      }),
+    ]),
+  );
+  expect(selected.action.type).not.toBe("end_turn");
+  const after = apply(
+    state,
+    selected.action,
+    selected.decision.selectedChoices,
+  );
+  expect(after.cardInstances[source]!.maintenance).toBe(true);
+  assertReplay(state, after);
 });

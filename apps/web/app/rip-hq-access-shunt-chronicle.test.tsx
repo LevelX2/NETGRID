@@ -1,3 +1,4 @@
+import { spacedMarkupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -27,13 +28,13 @@ it.each([
       e.publicPayload.resolvedEffects?.some((effect) => effect.reason === "runner_central_pile_shunt"),
     );
     expect(events).toHaveLength(1);
-    const html = renderToStaticMarkup(
+    const html = spacedMarkupText(renderToStaticMarkup(
       <IntlProvider locale={locale} messages={messages} timeZone="UTC">
         <ChroniclePanel events={events} side={side} cardDetailsById={{}}
           cardPresentationsById={catalog} displayMode="text-card" detailMode="full"
           cardLanguage={locale} onFocusCard={() => {}} />
       </IntlProvider>,
-    ).replace(/<[^>]+>/gu, " ").replace(/\s+/gu, " ").replace(/&amp;/gu, "&").replace(/&#x27;/gu, "'");
+    ));
     expect(html).toContain(pile);
     expect(html).toContain(root);
     expect(html).not.toContain(hidden);

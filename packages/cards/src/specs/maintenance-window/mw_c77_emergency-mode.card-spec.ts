@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After your first normal maintenance action on your turn, you may remove 1 wear counter from 1 ice you control at this fort.\n→ The Runner loses 2 credits or all remaining credits if fewer.\n→ End the run.\n→ End the run.",
+      "After your first normal maintenance action on your turn, you may remove 1 wear counter from 1 ICE you control at this fort.\n→ The Runner loses 2 credits or all remaining credits if fewer.\n→ End the run.\n→ End the run.",
     localizations: {
       fr: {
         title: "Mode d’urgence",

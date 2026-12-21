@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When Runner accesses Crybaby, give Runner a Crying counter. Each Crying counter reduces Runner's link by 2 during each trace attempt. Runner can remove a Crying counter by taking an action to pay [2].",
+      "When the Runner accesses Crybaby, give the Runner a Crying counter. Each Crying counter reduces the Runner’s link by 2 during each trace attempt.\n\nThe Runner may spend 1 action and [2] to remove a Crying counter.",
     localizations: {
       fr: {
         title: "Pleurnichard",

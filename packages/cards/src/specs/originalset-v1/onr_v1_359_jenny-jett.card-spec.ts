@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per run on this fort, when Runner passes its last ice or starts a run on it with no ice, you may install ice from HQ in its innermost position. Pay [1] per ice already on the fort. Runner is now approaching the new ice.",
+      "When the Runner passes this fort’s last ice or starts a run on this fort while it has no ice, you may install a piece of ice from HQ in the innermost position. Pay [1] per ice already on the fort. The Runner is now approaching the new ice.\n\nUse only once per run on this fort.",
     localizations: {
       fr: {
         title: "Jenny Jett",

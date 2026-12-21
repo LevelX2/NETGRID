@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may advance Remote Development Station before and after you rez it. You may rez it at any time.\n\nIf you overwrite it, draw 3 cards for each advancement counter on it. If Runner trashes it, discard 1 card for each advancement counter on it.",
+      "You may advance Remote Development Station before and after you rez it. You may rez it at any time.\n\nIf you overwrite it, draw 3 cards for each advancement counter on it.\nIf the Runner trashes it, discard 1 card for each advancement counter on it.",
     localizations: {
       de: {
         title: "Externe Entwicklungsstation",
         rulesText:
-          "Du darfst diese Node vor und nach dem Rezzen entwickeln und jederzeit rezzen.\n\nÜberschreibst du sie, ziehe je Entwicklungsmarker 3 Karten. Trasht sie der Runner, wirf je Entwicklungsmarker 1 Karte ab.",
+          "Du darfst diese Node vor und nach dem Rezzen entwickeln und jederzeit rezzen.\n\nÜberschreibst du sie, ziehe je Entwicklungsmarker 3 Karten.\nTrasht sie der Runner, wirf je Entwicklungsmarker 1 Karte ab.",
       },
       fr: {
         title: "Station de développement à distance",

@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of each of your turns, you may roll a die. On a 1, 2, or 3, put [1] from the bank on Diagnostic Agent. On a 4 or 5, put [2] from the bank on the Agent. On a 6, put [3] from the bank on the Agent. Use these bits only to pay for installing hardware. At the end of your turn, return to the bank any of these bits you did not spend.",
+      "At the start of each of your turns, you may roll a die. On a 1, 2, or 3, put [1] from the bank on Diagnostic Agent. On a 4 or 5, put [2] on it instead. On a 6, put [3] on it instead. Use these credits only to install hardware. At the end of your turn, return any unspent credits from this card to the bank.",
     localizations: {
       fr: {
         title: "Agent de diagnostic",

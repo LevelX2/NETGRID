@@ -24,7 +24,8 @@ import {
   Move,
   UserRound,
 } from "lucide-react";
-import { useTranslations } from "use-intl/react";
+import { standardDeckName } from "../../i18n/standard-deck-names";
+import { useLocale, useTranslations } from "use-intl/react";
 import type { DeckFormatReport } from "@netgrid/decks";
 import type { RulesFormatId } from "@netgrid/shared";
 import { DeckFormatBadges } from "./DeckFormatBadges";
@@ -86,6 +87,7 @@ function DeckSlotPicker({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLLabelElement>(null);
+  const openedByPointer = useRef(false);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState({ standard: true, personal: true });
   const [showNonMatching, setShowNonMatching] = useState(false);
@@ -197,11 +199,18 @@ function DeckSlotPicker({
     ).filter(
       (button) => !button.disabled && button.getClientRects().length > 0,
     );
-    (
-      buttons.find(
-        (button) => button.getAttribute("aria-pressed") === "true",
-      ) ?? buttons[0]
-    )?.focus();
+    if (openedByPointer.current) {
+      // Start at the group headings even if a personal deck was selected last.
+      buttons[0]?.focus({ preventScroll: true });
+      const list = menuRef.current!.querySelector(".deckSlotMenuList");
+      if (list) list.scrollTop = 0;
+    } else {
+      (
+        buttons.find(
+          (button) => button.getAttribute("aria-pressed") === "true",
+        ) ?? buttons[0]
+      )?.focus();
+    }
     // WebKit can blur a focused option without focusing the tapped button.
     // Wait for an actual outside target so the button can receive its click.
     const dismissOutside = (event: PointerEvent | FocusEvent) => {
@@ -265,10 +274,14 @@ function DeckSlotPicker({
         aria-haspopup="dialog"
         aria-expanded={visible}
         aria-controls={`${id}-menu`}
-        onClick={() => setOpen(!open)}
+        onClick={(event) => {
+          openedByPointer.current = event.detail > 0;
+          setOpen(!open);
+        }}
         onKeyDown={(event) => {
           if (!visible && ["ArrowDown", "ArrowUp"].includes(event.key)) {
             event.preventDefault();
+            openedByPointer.current = false;
             setOpen(true);
           }
         }}
@@ -500,6 +513,7 @@ export function DeckSlotSelect({
   onOpenLocalDeck?(deckId: string): void;
 }) {
   const t = useTranslations("Decks.selection");
+  const locale = useLocale();
   const validationIssues = useDeckValidationIssues();
   const eligibility = (reports?: DeckFormatReport[]) => {
     const report = reports?.find(
@@ -609,10 +623,10 @@ export function DeckSlotSelect({
             },
             ...snapshots.map((snapshot) => ({
               value: snapshot.deckSnapshotId,
-              ...(snapshot.sourceDeckId && {
-                iconId: deckIconFor(snapshot.sourceDeckId),
+              iconId: deckIconFor(snapshot.sourceDeckId),
+              label: t("standard", {
+                name: standardDeckName(snapshot.sourceDeckId, locale),
               }),
-              label: t("standard", { name: snapshot.name }),
               ...eligibility(snapshot.formatReports),
             })),
           ]}
@@ -677,7 +691,6 @@ export function DeckSlotSelect({
       </DeckSlotControlRow>
       {guideOpen && guideControl?.guide && selectedStandardSnapshot ? (
         <StandardDeckGuideDialog
-          deckName={selectedStandardSnapshot.name}
           side={side}
           guide={guideControl.guide}
           onDismiss={dismissGuide}

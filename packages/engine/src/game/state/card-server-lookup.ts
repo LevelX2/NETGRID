@@ -15,14 +15,16 @@ export function cardInstanceFor(
   state: GameState,
   id: CardInstanceId,
 ): CardInstance | undefined {
-  return state.cardInstances[id];
+  return Object.hasOwn(state.cardInstances, id)
+    ? state.cardInstances[id]
+    : undefined;
 }
 
 export function mustInstance(
   source: Record<CardInstanceId, CardInstance>,
   id: CardInstanceId,
 ): CardInstance {
-  const instance = source[id];
+  const instance = Object.hasOwn(source, id) ? source[id] : undefined;
   if (!instance) throw new Error(`CardInstance fehlt: ${id}`);
   return instance;
 }

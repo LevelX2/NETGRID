@@ -15,7 +15,7 @@ export const cardSpec = {
       de: {
         title: "Schönling",
         rulesText:
-          "→ Zerstöre ein Programm.\n\n→ Verursache 1 Netzschaden.\n\n→ Beende den Run.",
+          "→ Trashe ein Programm.\n\n→ Verursache 1 Netzwerkschaden.\n\n→ Beende den Run.",
       },
       fr: {
         title: "Beau gosse",

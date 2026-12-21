@@ -1,0 +1,285 @@
+import { expect, test } from "@playwright/test";
+import de from "../../apps/web/messages/de.json" with { type: "json" };
+import en from "../../apps/web/messages/en.json" with { type: "json" };
+import fr from "../../apps/web/messages/fr.json" with { type: "json" };
+import { BASE_URL, openApp } from "./helpers/match-flow";
+
+test("Spieleliste behält Spielart, Status und Ansicht beim Aktualisieren und Reiterwechsel", async ({
+  page,
+}) => {
+  await openApp(page);
+  const games = page.getByRole("button", {
+    name: de.AppShell.navigation.games,
+    exact: true,
+  });
+  const panel = page.getByTestId("public-games-panel");
+  const kind = panel.getByRole("combobox");
+  const active = panel.getByRole("button", {
+    name: de.Games.public.filter.active,
+  });
+  const compact = panel.getByRole("button", {
+    name: de.Games.public.view.compact,
+  });
+  await games.click();
+  await expect(kind).toHaveValue("human_vs_human");
+  await kind.selectOption("all");
+  await active.click();
+  await compact.click();
+  const checkSelection = async () => {
+    await expect(kind).toHaveValue("all");
+    await expect(active).toHaveAttribute("aria-pressed", "true");
+    await expect(compact).toHaveAttribute("aria-pressed", "true");
+  };
+  for (let i = 0; i < 2; i++) {
+    const refreshed = page.waitForResponse("**/api/public/matches");
+    await panel.getByTestId("refresh-public-games").click();
+    expect((await refreshed).ok()).toBe(true);
+    await expect(panel.getByTestId("refresh-public-games")).toBeEnabled();
+    await checkSelection();
+    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await expect(panel).toHaveCount(0);
+    await games.click();
+    await checkSelection();
+  }
+  await page.reload();
+  await games.click();
+  await checkSelection();
+});
+
+test("PIN before deck choice, matching standard decks and lobby reconnect", async ({
+  page: host,
+  browser,
+}, testInfo) => {
+  const guest = await browser.newPage();
+  try {
+    let disconnect: (() => void) | undefined;
+    await host.routeWebSocket("**/ws", (socket) => {
+      socket.connectToServer();
+      disconnect = () => {
+        void socket.close({ code: 4011, reason: "test network interruption" });
+      };
+    });
+    await openApp(host);
+    await host.getByTestId("play-mode-human-vs-human").click();
+    await host
+      .getByRole("button", { name: de.MatchStart.access.pin, exact: true })
+      .click();
+    await host.locator(".lobbyPinField input").fill("0632");
+    await host.getByLabel("Name", { exact: true }).fill("Rhea");
+    await host
+      .getByTestId("rules-format-select")
+      .selectOption("revised_constructed");
+    const advanced = host.getByTestId("advanced-match-options");
+    if ((await advanced.getAttribute("open")) === null)
+      await advanced.locator("summary").click();
+    await advanced
+      .getByRole("combobox", {
+        name: de.MatchStart.advanced.playerTime,
+        exact: true,
+      })
+      .selectOption("player_clock");
+    await advanced
+      .getByTestId("trace-rules-profile")
+      .selectOption("classic_blind");
+    const counts: number[] = [];
+    for (const trigger of await host
+      .locator(".matchStartDecks .deckSlotTrigger")
+      .all()) {
+      await trigger.click();
+      const options = host.locator(
+        '.deckSlotMenu:popover-open [data-deck-value^="standard_"]:enabled',
+      );
+      await expect(options.first()).toBeVisible();
+      counts.push(await options.count());
+      await options.first().click();
+    }
+    expect(counts).toHaveLength(2);
+    await host.getByTestId("create-match").click();
+    await expect(
+      host.getByTestId("start-lobby").locator(".statusPill.online"),
+    ).toBeVisible();
+    expect(disconnect).toBeDefined();
+    disconnect!();
+    await expect(host.getByTestId("lobby-reconnect")).toBeVisible();
+    await host.getByTestId("start-lobby").locator("h2").click();
+    await expect(
+      host.getByTestId("start-lobby").locator(".statusPill.online"),
+    ).toBeVisible();
+    await openApp(guest);
+    await guest
+      .getByRole("button", { name: de.AppShell.navigation.games, exact: true })
+      .click();
+    const card = guest
+      .locator(".publicGameCard.open")
+      .filter({ hasText: "Revised Constructed" });
+    await expect(card).toContainText(de.MatchStart.lobby.trace.classic);
+    await expect(card).toContainText("Kulanz");
+    await card
+      .getByRole("button", { name: de.MatchStart.access.joinPin })
+      .click();
+    const pin = guest.locator(".joinPinCheck input");
+    await pin.fill("1234");
+    await guest.locator(".joinPinCheck button").click();
+    await expect(guest.locator(".joinPinCheck [role=alert]")).toBeVisible();
+    await expect(guest.getByTestId("public-games-panel")).toBeVisible();
+    await expect(guest.locator(".joinConsole")).toHaveCount(0);
+    await expect(guest.locator(".joinConsole .deckSlotTrigger")).toHaveCount(0);
+    await pin.fill("0632");
+    await guest.locator(".joinPinCheck button").click();
+    await expect(guest.getByTestId("join-rules")).toContainText(
+      "Revised Constructed",
+    );
+    await expect(guest.getByTestId("join-eligible")).toBeVisible();
+    await expect(guest.getByTestId("join-eligible")).toContainText(
+      `Runner ${counts[0]} · Korp ${counts[1]}`,
+    );
+    const triggers = guest.locator(".joinConsole .deckSlotTrigger");
+    await expect(triggers).toHaveCount(2);
+    for (const [index, count] of counts.entries()) {
+      await triggers.nth(index).click();
+      const options = guest.locator(
+        '.deckSlotMenu:popover-open [data-deck-value^="standard_"]:enabled',
+      );
+      await expect(options).toHaveCount(count);
+      await expect(options.first()).toBeInViewport();
+      await options.first().click();
+    }
+    const tones = await host.evaluateHandle(() => {
+      const nodes: OscillatorNode[] = [];
+      const create = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () {
+        const node = create.call(this);
+        nodes.push(node);
+        return node;
+      };
+      return nodes;
+    });
+    await guest.getByLabel("Name", { exact: true }).fill("Chrome Runner");
+    await guest.getByTestId("join-match").click();
+    await expect(guest.getByTestId("ready-toggle")).toBeVisible();
+    await expect(host.getByTestId("ready-toggle")).toBeVisible();
+    await expect
+      .poll(() => tones.evaluate((nodes) => nodes.length))
+      .toBeGreaterThan(0);
+    const joinTones = await tones.evaluate((nodes) => nodes.length);
+    const lobby = guest.getByTestId("start-lobby");
+    await expect(lobby.locator(".lobbyGuest")).toHaveCount(2);
+    await expect(lobby.locator("[data-ready=false]")).toHaveCount(2);
+    await expect(lobby.locator(".lobbyDisconnected")).toHaveCount(0);
+    disconnect!();
+    await expect(lobby.locator(".lobbyDisconnected")).toBeVisible();
+    await host.getByTestId("lobby-reconnect").click();
+    await expect(
+      host.getByTestId("start-lobby").locator(".statusPill.online"),
+    ).toBeVisible();
+    expect(await tones.evaluate((nodes) => nodes.length)).toBe(joinTones);
+    await expect(lobby.locator(".lobbyDisconnected")).toHaveCount(0);
+    await host.getByTestId("ready-toggle").click();
+    const badges = lobby.locator(".lobbyReadyBadge");
+    await expect(badges).toHaveText([/Nicht bereit$/, /Bereit$/]);
+    await expect(host.locator(".lobbyReadyBadge")).toHaveText([
+      /Bereit$/,
+      /Nicht bereit$/,
+    ]);
+    const input = lobby.locator(".lobbyChatInput input");
+    await expect(input).toHaveAttribute("maxlength", "300");
+    await input.fill("Brauche noch 2 Minuten.");
+    await input.press("Enter");
+    const line = lobby.getByRole("log").locator("p").first();
+    await expect(line).toContainText("Brauche noch 2 Minuten.");
+    await expect(line.locator("time")).toBeVisible();
+    await expect(lobby.locator(".lobbyDisconnected")).toHaveCount(0);
+    await expect(host.locator(".lobbyDisconnected")).toHaveCount(0);
+    await input.blur();
+    await lobby.screenshot({ path: testInfo.outputPath("lobby-desktop.png") });
+    await guest.setViewportSize({ width: 390, height: 844 });
+    await guest.evaluate(() =>
+      window.scrollTo({ top: 0, behavior: "instant" }),
+    );
+    await guest.screenshot({
+      path: testInfo.outputPath("lobby-mobile.png"),
+      fullPage: true,
+    });
+    const message = "a".repeat(300);
+    await input.fill(message);
+    await input.press("Enter");
+    await expect(lobby.getByRole("log")).toContainText(message);
+    expect(
+      await lobby.evaluate(
+        (el) =>
+          el.scrollWidth <= el.clientWidth &&
+          el.getBoundingClientRect().right <= window.innerWidth,
+      ),
+    ).toBe(true);
+    expect(
+      await lobby
+        .getByRole("log")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+    ).toBe(true);
+    await host.getByTestId("ready-toggle").click();
+    await expect(lobby.locator("[data-ready=false]")).toHaveCount(2);
+    await host.getByTestId("ready-toggle").click();
+    await guest.getByTestId("ready-toggle").click();
+    await expect(host.getByTestId("active-game")).toBeVisible({
+      timeout: 20000,
+    });
+    disconnect!();
+    const manual = host.locator("[data-manual-reconnect]");
+    await expect(manual).toBeVisible();
+    await host.mouse.click(10, 10);
+    await expect(manual).toBeHidden();
+    await expect(host.getByTestId("active-game")).toBeVisible();
+  } finally {
+    await guest.close();
+  }
+});
+
+for (const [locale, messages] of Object.entries({ de, en, fr })) {
+  test(
+    "explains advanced lobby settings and fixes the format in " + locale,
+    async ({ page, context }) => {
+      await context.addCookies([
+        { name: "netgrid.locale", value: locale, url: BASE_URL },
+      ]);
+      await openApp(page);
+      await page.getByTestId("play-mode-human-vs-human").click();
+      const advanced = page.getByTestId("advanced-match-options");
+      if ((await advanced.getAttribute("open")) === null)
+        await advanced.locator("summary").click();
+      const t = messages.MatchStart.advanced;
+      await advanced
+        .getByRole("combobox", { name: t.playerTime, exact: true })
+        .selectOption("player_clock");
+      for (const [label, help] of [
+        [t.testSetup, t.testSetupHelp],
+        [t.countdown, t.countdownHelp],
+        [t.gracePerDecision, t.gracePerDecisionHelp],
+      ] as const) {
+        const field = advanced.getByRole(
+          label === t.testSetup ? "checkbox" : "combobox",
+          { name: label, exact: true },
+        );
+        const tooltip = advanced.getByText(help, { exact: true });
+        await expect(field).toHaveAccessibleDescription(help);
+        await field.evaluate((element) =>
+          element.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+        await field.hover();
+        await expect(tooltip).toHaveCSS("opacity", "1");
+        await page.mouse.move(0, 0);
+        await expect(tooltip).toBeHidden();
+        await field.focus();
+        await expect(tooltip).toHaveCSS("opacity", "1");
+        await field.blur();
+      }
+      await page.getByTestId("create-match").click();
+      const lobby = page.getByTestId("start-lobby");
+      await expect(lobby).toContainText(messages.MatchStart.lobby.rulesFormat);
+      await expect(
+        lobby.getByRole("combobox", {
+          name: messages.MatchStart.lobby.rulesFormat,
+        }),
+      ).toHaveCount(0);
+    },
+  );
+}

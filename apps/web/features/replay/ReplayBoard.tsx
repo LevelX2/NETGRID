@@ -5,7 +5,7 @@ import type { LegalAction } from "../../lib/presented-player-view";
 import { Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslations } from "use-intl/react";
-import type { CSSProperties } from "react";
+import { useBoardCardStyles } from "../game-board/useBoardCardStyles";
 
 import {
   attachedSpareParts,
@@ -35,7 +35,6 @@ import { ScoredAgendaOverlay } from "../game-board/ScoredAgendaOverlay";
 import { ChroniclePanel } from "../chronicle/ChroniclePanel";
 import type { ChronicleCardDetailRequests } from "../chronicle/chronicle-card-detail-context";
 import {
-  CARD_SCALE_PERCENT_MIN,
   type CardDisplayMode,
   type ChronicleDetailMode,
 } from "../settings/settings-model";
@@ -48,7 +47,6 @@ import type {
 
 const EMPTY_ACTIONS: LegalAction[] = [];
 const EMPTY_IDS = new Set<string>();
-const CARD_DISPLAY_BASE_MIN_WIDTH = 108;
 
 export function ReplayBoard({
   frame,
@@ -103,44 +101,13 @@ export function ReplayBoard({
   const [cardPreviewCollapsed, setCardPreviewCollapsed] = useState(false);
   const cardScaleSettings = useCardScaleSettings();
   const { cardLanguage } = useCardImagePreference();
-  const handCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    cardScaleSettings.handPercent / 100,
-  );
-  const rigCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    cardScaleSettings.rigPercent / 100,
-  );
-  const zoneCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    cardScaleSettings.zonePercent / 100,
-  );
-  const boardCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
-    cardScaleSettings.boardPercent / 100,
-  );
-  const handCardsStyle = useMemo(
-    () =>
-      ({
-        "--cards-min-width": `${Math.round(CARD_DISPLAY_BASE_MIN_WIDTH * handCardScale)}px`,
-      }) as CSSProperties,
-    [handCardScale],
-  );
-  const ownRigCardsStyle = useMemo(
-    () =>
-      ({
-        "--cards-min-width": `${Math.round(CARD_DISPLAY_BASE_MIN_WIDTH * rigCardScale)}px`,
-      }) as CSSProperties,
-    [rigCardScale],
-  );
-  const zoneCardsStyle = useMemo(
-    () => ({ "--zone-card-scale": String(zoneCardScale) }) as CSSProperties,
-    [zoneCardScale],
-  );
-  const boardLaneStyle = useMemo(
-    () => ({ "--lane-card-scale": String(boardCardScale) }) as CSSProperties,
-    [boardCardScale],
-  );
+  const { handCardsStyle, ownRigCardsStyle, zoneCardsStyle, boardLaneStyle } =
+    useBoardCardStyles({
+      cardHandScalePercent: cardScaleSettings.handPercent,
+      cardRigScalePercent: cardScaleSettings.rigPercent,
+      cardZoneScalePercent: cardScaleSettings.zonePercent,
+      cardBoardScalePercent: cardScaleSettings.boardPercent,
+    });
 
   const enrichCard = (card: VisibleCard): DisplayVisibleCard =>
     enrichVisibleCard(card, cardDetailsById, view);

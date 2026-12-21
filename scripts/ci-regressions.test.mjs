@@ -112,6 +112,37 @@ test("uses the last complete main push, even if red, and skips cancellations, pa
   assert.match(report, /Lauf #2/);
   assert.match(report, /Web tests \| 1 \| 1 \| 1 \|/);
 });
+test("compares Vitest groups independently of concurrent or completed update jobs", () => {
+  const packages = "Verified update packages for protected main";
+  const jobs = (id) => [
+    { ...failed(id), conclusion: "success" },
+    ...(id === 1
+      ? [
+          {
+            name: packages + " / signed-manifest",
+            status: "completed",
+            conclusion: "failure",
+          },
+        ]
+      : [
+          { name: packages + " / linux", status: "in_progress" },
+          { name: packages + " / windows", status: "queued" },
+          { name: packages, status: "completed", conclusion: "skipped" },
+        ]),
+  ];
+  const noLogs = () => assert.fail("a package job is not a Vitest group");
+  assert.match(compareRuns(run(2), [run(1)], jobs, noLogs), /Lauf #1/);
+  assert.throws(
+    () =>
+      compareRuns(
+        run(2),
+        [run(1)],
+        (id) => [...jobs(id), { name: "Server tests", status: "in_progress" }],
+        noLogs,
+      ),
+    /unvollständig/,
+  );
+});
 test("excludes an incomplete baseline explicitly and rejects an incomplete current run", () => {
   const jobs = (id) => [failed(id)];
   const logs = (id) => (id === 2 ? "build failed" : log([old]));

@@ -77,15 +77,13 @@ export function trashSymbolSvg(x, y, size, { value } = {}) {
 }
 
 function simpleCostFragment(text) {
-  return (
-    text
-      .replace(
-        /\b(?:(?:an?|one|two|eine|zwei|0|X|[1-9]\d*)\s+(?:actions?|Aktion(?:en)?|credits?)|action|Aktion)\b/giu,
-        "",
-      )
-      .replace(/\b(?:pay|spend|bezahle|bezahlen|zahle|zahlen|and|und)\b/giu, "")
-      .replace(/[\s,+]/gu, "") === ""
-  );
+  // Consume the entire fragment as cost words and separators.
+  const token =
+    /[\s,+]+|\b(?:(?:an?|one|two|eine|zwei|0|X|[1-9]\d*)\s+(?:actions?|Aktion(?:en)?|credits?)|action|Aktion|pay|spend|bezahle|bezahlen|zahle|zahlen|and|und)\b/iuy;
+  while (token.lastIndex < text.length) {
+    if (!token.test(text)) return false;
+  }
+  return true;
 }
 
 const SELF_TRASH_TYPE_REFERENCES = {
@@ -155,7 +153,14 @@ function selfTrashCosts(text, cardTitle, cardType) {
 /** Nonbreaking groups preserve punctuation; type emphasis may select named types. */
 export function ruleTextGroups(
   text,
-  { cardTitle, cardType, cardTypeReferences = false, germanMaintenanceWindowTerms = false } = {},
+  {
+    cardTitle,
+    cardType,
+    cardTypeReferences = false,
+    germanMaintenanceWindowTerms = false,
+    germanChrysalidMatrixTerms = false,
+    germanRipTerms = false,
+  } = {},
 ) {
   const groups = [];
   let spaced = true;
@@ -290,10 +295,16 @@ export function ruleTextGroups(
       ]
     : [];
   const germanTerms = /\b(?:ICE-Brecher(?:n|s)?|Mauern?|Code-Tor(?:e|en|s)?|Wächter(?:n|s)?|Datenknoten(?:s)?|Vorbereitung(?:en)?)\b|\bAufspüren(?=\s+(?:\d|X\b))/giu;
+  const chrysalidTerms =
+    /(?<![\p{L}\p{N}_])(?:Tarnung|Auffällig|Kontakt(?:e|en|s)?|Icebreakern)(?![\p{L}\p{N}_])/giu;
+  const ripTerms =
+    /(?<![\p{L}\p{N}_])(?:Tarnung|Auffällig(?:e[nmrs]?)?|Killern)(?![\p{L}\p{N}_])/giu;
   const emphasisMatches = [
     ...text.matchAll(mechanicCounters),
     ...text.matchAll(emphasis),
     ...(germanMaintenanceWindowTerms ? text.matchAll(germanTerms) : []),
+    ...(germanChrysalidMatrixTerms ? text.matchAll(chrysalidTerms) : []),
+    ...(germanRipTerms ? text.matchAll(ripTerms) : []),
     ...referencedTypes,
   ]
     .map((match) => ({ index: match.index, raw: match[0], bold: true }))

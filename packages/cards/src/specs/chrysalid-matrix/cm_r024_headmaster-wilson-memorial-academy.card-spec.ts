@@ -13,16 +13,16 @@ export const cardSpec={
     localizations:{
       de:{
         title:"Schulleiter der Wilson Memorial Academy",
-        rulesText:"Bei deinem Zugbeginn trashe einen installierten Kontakt oder die Korp gibt dir einen Tag. Dann erhalte [1] je zwei installierte Kontakte.\nA, A, [1]: Einmal pro Zug drei Aktionen erhalten. Führe damit Runs auf drei verschiedene Forts durch.\nT: Verhindere beliebig viel Fleischschaden.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
+        rulesText:"Trashe zu Beginn deines Zuges einen installierten Kontakt oder erhalte einen Tag von der Korp. Erhalte dann [1] je zwei installierte Kontakte.\nA, A, [1]: Erhalte einmal pro Zug drei Aktionen für je einen Run auf drei verschiedene Forts.\nT: Verhindere beliebig viel Fleischschaden.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
         capabilityText:[
-          {capabilityKey:capabilityKey("connection_upkeep_distinct_fort_runs"),actionLabel:"Drei verschiedene Forts angreifen"},
+          {capabilityKey:capabilityKey("connection_upkeep_distinct_fort_runs"),actionLabel:"Runs auf drei verschiedene Forts durchführen"},
           {capabilityKey:capabilityKey("damage_prevention_sources_damage_prevention"),actionLabel:"Trashen, um sämtlichen Fleischschaden zu verhindern"},
         ],
       },
       fr: {
         title: "Directeur de l’académie Wilson Memorial",
         rulesText:
-          "Au début de chacun de vos tours, effacez un Contact installé ou la Corpo vous donne un tag. Gagnez ensuite [1] par paire de Contacts installés.\nA, A, [1]: Gagnez trois actions. Vous devez les utiliser pour effectuer des piratages sur trois forts distincts. Une seule utilisation par tour.\nT: Prévenez autant de dégâts physiques que vous le souhaitez.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
+          "Au début de chacun de vos tours, effacez un Contact installé ou recevez un tag de la Corpo. Gagnez ensuite [1] par paire de Contacts installés.\nA, A, [1] : Gagnez trois actions. Vous devez les utiliser pour effectuer des piratages sur trois forts distincts. N’utilisez cette capacité qu’une fois par tour.\nT : Prévenez autant de dégâts physiques que vous le souhaitez.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("connection_upkeep_distinct_fort_runs"),

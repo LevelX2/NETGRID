@@ -16,12 +16,12 @@ export const cardSpec = {
       de: {
         title: "Heimtückischer Bug",
         rulesText:
-          "Lege jedes Mal, wenn du ein ungerezztes ICE passierst, einen Bugmarker darauf. Die Korp kann kein ICE mit mindestens 2 Bugmarkern rezzen.\n\nDie Korp darf alle Virusmarker entfernen, indem sie auf ihre nächsten drei Aktionen verzichtet.",
+          "Lege jedes Mal, wenn du ein ungerezztes ICE passierst, einen Bugmarker darauf. Die Korp kann kein ICE mit mindestens 2 Bugmarkern rezzen.\n\nDie Korp darf alle Virus-Counter entfernen, indem sie auf ihre nächsten drei Aktionen verzichtet.",
       },
       fr: {
         title: "Bug insidieux",
         rulesText:
-          "Chaque fois que vous franchissez une glace inactive, placez un marqueur Bug dessus. La Corpo ne peut pas activer une glace portant au moins 2 marqueurs Bug.\n\nLa Corpo peut retirer tous les marqueurs Virus en renonçant à ses trois prochaines actions.",
+          "Chaque fois que vous franchissez une glace non rezzée, placez-y 1 pion Bug. La Corpo ne peut pas rezzer une glace portant au moins 2 pions Bug.\n\nLa Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.",
       },
     },
   },

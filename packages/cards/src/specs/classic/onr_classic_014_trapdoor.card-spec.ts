@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Install only on R&D or HQ.\n*Instead of passing Trapdoor, the Runner encounters the outermost rezzed ICE on a subsidiary data fort you choose. The run is now on that fort. If it has no rezzed ICE, the Runner is considered past its last ICE. The Runner automatically breaks this subroutine if there are no subsidiary data forts.",
+      "Install only on R&D or HQ.\n\n*Instead of passing Trapdoor, the Runner encounters the outermost rezzed ICE on a subsidiary data fort you choose. The run is now on that fort. If it has no rezzed ICE, the Runner is considered past its last ICE. If there are no subsidiary data forts, the Runner automatically breaks this subroutine.",
     localizations: {
       fr: {
         title: "Trappe",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Falltür",
         rulesText:
-          "Installiere Trapdoor nur an F&E oder HQ.\n\n*Statt Trapdoor zu passieren, begegnet der Runner dem äußersten gerezzten ICE eines Neben-Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert. Ohne Neben-Datenforts bricht der Runner diese Subroutine automatisch.",
+          "Installiere Falltür nur an F&E oder HQ.\n\n*Statt Falltür zu passieren, begegnet der Runner dem äußersten gerezzten ICE eines Neben-Datenforts deiner Wahl. Der Run führt nun dorthin. Ohne gerezztes ICE dort gilt das letzte ICE als passiert. Ohne Neben-Datenforts bricht der Runner diese Subroutine automatisch.",
       },
     },
   },

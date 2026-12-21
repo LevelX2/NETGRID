@@ -60,6 +60,44 @@ async function leaveMatch(page: Page) {
   await expect(page.getByTestId("setup-screen")).toBeVisible();
 }
 
+test("system chat shows departure and return without unread badges", async ({
+  page: corp,
+  browser,
+}) => {
+  const other = await browser.newContext({ viewport: desktop });
+  try {
+    await corp.setViewportSize(desktop);
+    const runner = await other.newPage();
+    const join = await createHumanVsHumanLobby(corp, "corp");
+    await joinHumanVsHumanLobby(runner, join);
+    await readyAndWaitForActive(corp, runner);
+    await runner.locator('[aria-controls="match-details-strip"]').click();
+    await runner.getByRole("button", { name: "Partie verlassen" }).click();
+    await expect(corp.locator(".opponentOffline")).toHaveText("Offline");
+    await expect(title(corp, "chat").locator(".chatUnread")).toHaveCount(0);
+    await toggle(corp, "chat").click();
+    const notices = log(corp).locator(".system");
+    await expect(notices).toHaveCount(1);
+    await expect(notices.first()).toContainText("hat die Partie verlassen.");
+    await runner
+      .locator(".resumeSessionInline")
+      .getByRole("button", {
+        name: "Fortsetzen",
+        exact: true,
+      })
+      .click();
+    await expect(corp.locator(".opponentOffline")).toHaveCount(0);
+    await expect(notices).toHaveCount(2);
+    await expect(notices.last()).toContainText("ist wieder verbunden.");
+    await expect(title(corp, "chat").locator(".chatUnread")).toHaveCount(0);
+    await expect(corp.locator(".chronicleList")).not.toContainText(
+      "hat die Partie verlassen.",
+    );
+  } finally {
+    await other.close();
+  }
+});
+
 test("all panel combinations, two players, live windows, reading position and recovery", async ({
   page: corp,
   browser,

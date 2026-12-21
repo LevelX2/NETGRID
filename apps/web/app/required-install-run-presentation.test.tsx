@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -100,7 +101,7 @@ it.each(
           </IntlProvider>,
         );
         expect(
-          html.replace(/<[^>]*>/g, "").toLocaleLowerCase(locale),
+          markupText(html).toLocaleLowerCase(locale),
         ).toContain(wording.toLocaleLowerCase(locale));
       }
     }
@@ -141,7 +142,7 @@ it.each(
         .map((a) => actionButtonLabel(a, cardPresentationsById, locale))
         .some(
           (label) =>
-            label.includes("HQ") &&
+            label.includes(locale === "fr" ? "QG" : "HQ") &&
             /Pflicht-Run|required run|obligatoire/i.test(label),
         ),
     ).toBe(true);
@@ -168,6 +169,6 @@ it.each(
     if (!submitted.ok) throw Error(submitted.error.message);
     state = submitted.state;
     expect(state.run?.attackedServerId).toBe("hq");
-    verify(state, "start", onRun, "HQ");
+    verify(state, "start", onRun, locale === "fr" ? "QG" : "HQ");
   },
 );

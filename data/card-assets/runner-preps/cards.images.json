@@ -105,7 +105,7 @@
       "printingId": "onr_v1_078_arasaka-owns-you",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "078",
-      "printedSpecSHA256": "a55214e1f1a77193398ebe4e47a0468b0fb310b5147b5d912926747728755fc6",
+      "printedSpecSHA256": "ac014495e10e9018faa13b780d64248204cf6f6fb4c43c838273f4a8271bdd84",
       "title": {
         "de": "Arasaka besitzt dich",
         "en": "Arasaka Owns You",
@@ -128,15 +128,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-en-69fc7f7c01b27a35.webp",
-        "sha256": "69fc7f7c01b27a356a7373dbc9cbcddde25d040c357a6a68c35f2ab168d5268e",
+        "file": "generated-runner-preps/onr_v1_078_arasaka-owns-you-en-0e5493905776d13f.webp",
+        "sha256": "0e5493905776d13fdea3f8d5337a6de63bf08a2f91081cabb4607206684cb9b9",
         "layout": {
-          "ruleFont": 35.5,
+          "ruleFont": 33,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 957.1200000000001,
+          "bottom": 976.1200000000001,
           "limit": 977,
-          "lineCount": 7
+          "lineCount": 8
         }
       },
       "fr": {
@@ -193,7 +193,7 @@
       "printingId": "onr_v1_080_core-command-jettison-ice",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "080",
-      "printedSpecSHA256": "da6821e1fb8b47121aa0bc169cc22d38fd9ed6d305c815d491a722fdc8bb72a8",
+      "printedSpecSHA256": "3a20836328a398dad9a69d3e0953bcbb6149b5380f004c0cb5ac212a77a437ed",
       "title": {
         "de": "Kernbefehl: ICE abwerfen",
         "en": "Core Command: Jettison Ice",
@@ -216,15 +216,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-en-39dde045d73e42a6.webp",
-        "sha256": "39dde045d73e42a6cfd3c9ae9635826231308ceb55d493434c284431c2a53564",
+        "file": "generated-runner-preps/onr_v1_080_core-command-jettison-ice-en-689846739ca7b28d.webp",
+        "sha256": "689846739ca7b28d3819561b7ccce7e022f3d6f26fe25301cbf8b5a2fe66e95c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 45,
           "typeFont": 33,
-          "bottom": 789.0400000000001,
+          "bottom": 832.2400000000001,
           "limit": 977,
-          "lineCount": 3
+          "lineCount": 4
         }
       },
       "fr": {
@@ -237,7 +237,7 @@
       "printingId": "onr_v1_081_custodial-position",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "081",
-      "printedSpecSHA256": "da4cf1d09e663e504c7796482f8ba561b370a10a7c30e61203f2ee31ee20f927",
+      "printedSpecSHA256": "b71a78ea7827ebe57bfdc3d1b38415aa1459c61cd902c0f51df031e9e973f395",
       "title": {
         "de": "Hausmeisterstelle",
         "en": "Custodial Position",
@@ -260,8 +260,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_081_custodial-position-en-2e85ee2c7481b605.webp",
-        "sha256": "2e85ee2c7481b6052a067f74c15e9b1a64202a3d98325f3bf8a0960838a48134",
+        "file": "generated-runner-preps/onr_v1_081_custodial-position-en-80a384c39bbf0cd5.webp",
+        "sha256": "80a384c39bbf0cd500e6a580cbdc30e7651525145d74a5c0930b4c696d8aa78f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -281,7 +281,7 @@
       "printingId": "onr_v1_082_deal-with-militech",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "082",
-      "printedSpecSHA256": "f1a5b348e69331d7acae57f3fb0e018f49570bcddf1c36be56a0502ca4acfb9c",
+      "printedSpecSHA256": "a1960280af24a9f6fab20c08d6effc21d1866e6a5530ff08fd3a203d717e0474",
       "title": {
         "de": "Abmachung mit Militech",
         "en": "Deal with Militech",
@@ -304,15 +304,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_082_deal-with-militech-en-a9fd90b3bfbdd19a.webp",
-        "sha256": "a9fd90b3bfbdd19adfe2d6441898d38cc2b6bad7758a8bede71d178b451973ac",
+        "file": "generated-runner-preps/onr_v1_082_deal-with-militech-en-acc8a3a17eee0afa.webp",
+        "sha256": "acc8a3a17eee0afacf0e427083be2676770315759052d4fb919b4476d93876d8",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 875.4400000000002,
+          "bottom": 918.6400000000002,
           "limit": 977,
-          "lineCount": 5
+          "lineCount": 6
         }
       },
       "fr": {
@@ -325,7 +325,7 @@
       "printingId": "onr_v1_083_desperate-competitor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "083",
-      "printedSpecSHA256": "5a021d2516c78b9840bc6219f80bd74aeed7b41fc19ead4c9189c0952a7a6419",
+      "printedSpecSHA256": "f27eb081a9f62bcd8347e594068af40a665238f57e97c0aa3b30eb230cd71cea",
       "title": {
         "de": "Verzweifelter Konkurrent",
         "en": "Desperate Competitor",
@@ -348,8 +348,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-en-c44e34adc180156e.webp",
-        "sha256": "c44e34adc180156e8aa14e03dc19f1c2ac6387d9bff3f4e42847ab6c8b0c71a9",
+        "file": "generated-runner-preps/onr_v1_083_desperate-competitor-en-e5f86682b1a84d16.webp",
+        "sha256": "e5f86682b1a84d166524d5851de67bf1e1a510aef7226037b908cd87290b6015",
         "layout": {
           "ruleFont": 36,
           "titleFont": 56.5,
@@ -369,7 +369,7 @@
       "printingId": "onr_v1_084_edited-shipping-manifests",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "084",
-      "printedSpecSHA256": "c128519a631f6f3e4e84ea986dbc23d7c19ae205ce0fa343afc291e6ac516980",
+      "printedSpecSHA256": "ff7a88cdaca6a7730ad50e0ac132ac2e28cea5662e2fefdef738e15e97db5771",
       "title": {
         "de": "Gefälschte Frachtlisten",
         "en": "Edited Shipping Manifests",
@@ -392,8 +392,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_084_edited-shipping-manifests-en-54e7cd7ecce550ae.webp",
-        "sha256": "54e7cd7ecce550aea31a81ed5d533342063da6e794be77d1735836a45de028e9",
+        "file": "generated-runner-preps/onr_v1_084_edited-shipping-manifests-en-0bd3f26db9ea4208.webp",
+        "sha256": "0bd3f26db9ea420837270b2c62eb580908554abf65bb3c3e324ac21226d7a468",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48,
@@ -413,7 +413,7 @@
       "printingId": "onr_v1_085_executive-wiretaps",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "085",
-      "printedSpecSHA256": "85509661ff3fb33520804667efa02457e73d15b9cfa7bc0da416bffd26510a4e",
+      "printedSpecSHA256": "72e02a83915ef1efa230bb851d43aa332708a76ee5775722dc24c7f007613cd6",
       "title": {
         "de": "Wanzen in der Chefetage",
         "en": "Executive Wiretaps",
@@ -436,15 +436,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-7d3cd36f1111696c.webp",
-        "sha256": "7d3cd36f1111696c0c4fba80f50afc362e1dd349eba03533fa49c37ca481a30c",
+        "file": "generated-runner-preps/onr_v1_085_executive-wiretaps-en-9d322795fc6c0b3f.webp",
+        "sha256": "9d322795fc6c0b3f5f5d4b8e0339e9395cea4c94ffb44d04b17e6ff34c9be593",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 745.84,
+          "bottom": 789.0400000000001,
           "limit": 977,
-          "lineCount": 2
+          "lineCount": 3
         }
       },
       "fr": {
@@ -457,7 +457,7 @@
       "printingId": "onr_v1_086_forged-activation-orders",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "086",
-      "printedSpecSHA256": "0f0b45d30ac9d87c7d3af4eec4dcaf71b1f9c2b220c647cb370805d86bea3fdb",
+      "printedSpecSHA256": "757198a877df99ae79cf4969585819ca273be5af48ae300b09770d66fb90a77e",
       "title": {
         "de": "Gefälschte Startbefehle",
         "en": "Forged Activation Orders",
@@ -480,15 +480,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_086_forged-activation-orders-en-ab77c08dcce5deb4.webp",
-        "sha256": "ab77c08dcce5deb46bb4f2ea23bf7395723eaba91c4eedc9068904b03c6de432",
+        "file": "generated-runner-preps/onr_v1_086_forged-activation-orders-en-b52030c313caeb50.webp",
+        "sha256": "b52030c313caeb5037321bca5236842e07c4ee792143fb62a708d2cee7ad4998",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
           "typeFont": 33,
-          "bottom": 789.0400000000001,
+          "bottom": 745.84,
           "limit": 977,
-          "lineCount": 3
+          "lineCount": 2
         }
       },
       "fr": {
@@ -545,7 +545,7 @@
       "printingId": "onr_v1_088_fortress-respecification",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "088",
-      "printedSpecSHA256": "3ed081c01de65dfaa9c89c6dd55c41cd6d2094b102bad3a382a079ef4c6c4047",
+      "printedSpecSHA256": "da455dc2c7683f2480f1b2dba9a5c4a139e7145b2aa73ed26b047e06221486b6",
       "title": {
         "de": "Fort neu verdrahten",
         "en": "Fortress Respecification",
@@ -568,15 +568,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_088_fortress-respecification-en-e447f667c4f71f31.webp",
-        "sha256": "e447f667c4f71f31366ec33ce5a42cad604ebe1009a924581b8072945f352335",
+        "file": "generated-runner-preps/onr_v1_088_fortress-respecification-en-e9786d6208a22c8a.webp",
+        "sha256": "e9786d6208a22c8a92b097a90487a4bc9752aa734a1856cc2802a3b40302413d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 51,
           "typeFont": 33,
-          "bottom": 875.4400000000002,
+          "bottom": 961.8400000000003,
           "limit": 977,
-          "lineCount": 5
+          "lineCount": 7
         }
       },
       "fr": {
@@ -765,7 +765,7 @@
       "printingId": "onr_v1_093_if-you-want-it-done-right",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "093",
-      "printedSpecSHA256": "840e6f005fd73e720f5402f6f48916c9a5cecbbb7543741b373e35d7ab652292",
+      "printedSpecSHA256": "2cb99299c3335f7b2af60bca5f3ceb1eb3f907cd324eba14ea470ab456df302a",
       "title": {
         "de": "Wenn es richtig werden soll …",
         "en": "If You Want It Done Right...",
@@ -788,15 +788,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_093_if-you-want-it-done-right-en-07f92e23c3da9652.webp",
-        "sha256": "07f92e23c3da96528b6a504e5cfc5d119a559d74c04790c439e93b9637b5c812",
+        "file": "generated-runner-preps/onr_v1_093_if-you-want-it-done-right-en-36f6c578a9932311.webp",
+        "sha256": "36f6c578a9932311ce0f23a359c1f04b15b8f37e5ff20f6ef102305a1f031823",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48.5,
           "typeFont": 33,
-          "bottom": 832.2400000000001,
+          "bottom": 875.4400000000002,
           "limit": 977,
-          "lineCount": 4
+          "lineCount": 5
         }
       },
       "fr": {
@@ -985,7 +985,7 @@
       "printingId": "onr_v1_098_lucidrine-booster-drug",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "098",
-      "printedSpecSHA256": "4a0884e1e6d1497ab7b3d5ffca88c457b3c1b0c5d1515c8e3f1b0b80dd9246c1",
+      "printedSpecSHA256": "8c6323e97e166e8a547713da69d41952080f0fa6534b8b5c78b782b72c7d4188",
       "title": {
         "de": "Lucidrine-Aufputschmittel",
         "en": "Lucidrine™ Booster Drug",
@@ -1008,15 +1008,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_098_lucidrine-booster-drug-en-348013e44c8bdcaf.webp",
-        "sha256": "348013e44c8bdcaf16cca3b67bfd01c5222629814e9768143415cfced45c898b",
+        "file": "generated-runner-preps/onr_v1_098_lucidrine-booster-drug-en-3e33a89b7f8b433d.webp",
+        "sha256": "3e33a89b7f8b433d36c96af65c4db72f139f3b68be3f8f5f0f16cac849a33412",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50.5,
           "typeFont": 33,
-          "bottom": 918.6400000000002,
+          "bottom": 961.8400000000003,
           "limit": 977,
-          "lineCount": 6
+          "lineCount": 7
         }
       },
       "fr": {
@@ -1029,7 +1029,7 @@
       "printingId": "onr_v1_099_mantis-fixer-at-large",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "099",
-      "printedSpecSHA256": "8c90957d6b658d2afc7628610a74a1243a763aace91f60b46edc33aa1f128209",
+      "printedSpecSHA256": "ae02e4a4d4726bce1bd5687783b6c64ba9f965c54f67b5d79b7ad9035222e723",
       "title": {
         "de": "Mantis, freie Vermittlerin",
         "en": "Mantis, Fixer-at-Large",
@@ -1052,8 +1052,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_099_mantis-fixer-at-large-en-6fc45b14f275e503.webp",
-        "sha256": "6fc45b14f275e503ec82ee6dca500ce037e0b4f945f0de9bcc0302e5f02d2fe9",
+        "file": "generated-runner-preps/onr_v1_099_mantis-fixer-at-large-en-42ad059e824df990.webp",
+        "sha256": "42ad059e824df9905ccb04989bedcdd1941836843915b6b38df30e464eb22cc7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1073,7 +1073,7 @@
       "printingId": "onr_v1_100_misc-for-sale",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "100",
-      "printedSpecSHA256": "023cb1cf4f81b64a25cdf8dc89858e67701932d279a2645e4e7a9176c9eadb25",
+      "printedSpecSHA256": "acdb3b3f7107d11734c537ddbb35d7aa4038756fd73cc2916eb6dae141e7b5e1",
       "title": {
         "de": "Diverses zu verkaufen",
         "en": "misc.for-sale",
@@ -1096,15 +1096,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-en-e292553514a7e6c7.webp",
-        "sha256": "e292553514a7e6c71cfc6c12db1dd15fd885e56a6e0274e9da2d09ce79c7a4e8",
+        "file": "generated-runner-preps/onr_v1_100_misc-for-sale-en-5515e9814f8610f8.webp",
+        "sha256": "5515e9814f8610f86d722e9c0ff977f3c6072c8b408973d61dd00085d2060a2e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 789.0400000000001,
+          "bottom": 832.2400000000001,
           "limit": 977,
-          "lineCount": 3
+          "lineCount": 4
         }
       },
       "fr": {
@@ -1117,7 +1117,7 @@
       "printingId": "onr_v1_101_mit-west-tier",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "101",
-      "printedSpecSHA256": "376780de01fd920fb7b6a617c1606337034397ae4742fa3dcd7079a48316490a",
+      "printedSpecSHA256": "03070cf8be7944a2515362fe410c165b3ae6387f82a8ca7d45bb5662520e29de",
       "title": {
         "de": "MIT Westflügel",
         "en": "MIT West Tier",
@@ -1140,8 +1140,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-en-e8ffd5de4647afa7.webp",
-        "sha256": "e8ffd5de4647afa78f3973ce7342ba25f000a88f5201f55f2d88478f7623d0d9",
+        "file": "generated-runner-preps/onr_v1_101_mit-west-tier-en-733bae994c86ad13.webp",
+        "sha256": "733bae994c86ad1316143ecb1a9ff294da921e17ac0c3e59473877f9903a9992",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1205,7 +1205,7 @@
       "printingId": "onr_v1_103_organ-donor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "103",
-      "printedSpecSHA256": "bea6cc920a99b72b88ca5f1335a313487825c026e04f939c6077ddb5278f9e36",
+      "printedSpecSHA256": "8e9e92434581d1f0b538b3f92288d7018498645a0d6505035fca33ddc6d4dbc4",
       "title": {
         "de": "Organspender",
         "en": "Organ Donor",
@@ -1228,15 +1228,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_103_organ-donor-en-a75edb8c1e569b19.webp",
-        "sha256": "a75edb8c1e569b198a2791a9d4089aa1d4afdb5b3287b06a8530d958817cd022",
+        "file": "generated-runner-preps/onr_v1_103_organ-donor-en-df31bdaa485fd2b9.webp",
+        "sha256": "df31bdaa485fd2b91db066e1f54b5b489f694cedde8537ba22d3b7ddb0f3bd7b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 789.0400000000001,
+          "bottom": 832.2400000000001,
           "limit": 977,
-          "lineCount": 3
+          "lineCount": 4
         }
       },
       "fr": {
@@ -1249,7 +1249,7 @@
       "printingId": "onr_v1_104_playful-ai",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "104",
-      "printedSpecSHA256": "61fe8030d707d0c3db76498ee03f174267df46375f96a7327856a8f6e846386c",
+      "printedSpecSHA256": "6ae4226cae735073438f3a5a1aa223414e89bd8c56e5186f1830393727b83326",
       "title": {
         "de": "Verspielte KI",
         "en": "Playful AI",
@@ -1272,15 +1272,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_104_playful-ai-en-1181ca46b98c29a5.webp",
-        "sha256": "1181ca46b98c29a5fbb31434655df8cd3ea6344a35666c518e198da1bae47f15",
+        "file": "generated-runner-preps/onr_v1_104_playful-ai-en-73c4ca37be0faae6.webp",
+        "sha256": "73c4ca37be0faae6826ecce20f1998bb357e53fc71b952991a5cdce1362725bf",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 875.4400000000002,
+          "bottom": 961.8400000000003,
           "limit": 977,
-          "lineCount": 5
+          "lineCount": 7
         }
       },
       "fr": {
@@ -1293,7 +1293,7 @@
       "printingId": "onr_v1_105_priority-wreck",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "105",
-      "printedSpecSHA256": "6c4cacd23da33f361795b707e90f3aa50fa09a842f9aeba5734d6960015e7c59",
+      "printedSpecSHA256": "33f4ff5194877b5ceac6c815093aca637c1b49c856f6691e83c3ea65a4b54b95",
       "title": {
         "de": "Priorität: Totalschaden",
         "en": "Priority Wreck",
@@ -1316,8 +1316,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_105_priority-wreck-en-9ecf6b0288b882b0.webp",
-        "sha256": "9ecf6b0288b882b085192655247da1028f1acf40a4c3f74ef72e3b2920d389d3",
+        "file": "generated-runner-preps/onr_v1_105_priority-wreck-en-b04249ca77234aca.webp",
+        "sha256": "b04249ca77234aca22c343ed706b4f9499bd66fd12418ffaa3dd9deb2ca44e93",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1337,7 +1337,7 @@
       "printingId": "onr_v1_106_private-ldl-access",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "106",
-      "printedSpecSHA256": "ecc8982bdb948e7d790b55cf16e91d927c009003da4c754119678051a4d74268",
+      "printedSpecSHA256": "e9d65726b4108722770cf2ce9743b2e2434ad8e2bb6b062ce6e464e7d384e2e1",
       "title": {
         "de": "Privater LDL-Zugang",
         "en": "Private LDL Access",
@@ -1360,8 +1360,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-en-c283f928457d6837.webp",
-        "sha256": "c283f928457d68377811646e234e891d22783293ba200521e017031c48cb009e",
+        "file": "generated-runner-preps/onr_v1_106_private-ldl-access-en-3a9dd8ae3156fc49.webp",
+        "sha256": "3a9dd8ae3156fc49d8afe0e3e8549ce535c3a0f569a70de36be4a78bf8663636",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1469,7 +1469,7 @@
       "printingId": "onr_v1_109_security-code-worm-chip",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "109",
-      "printedSpecSHA256": "2d2d28c2346ed8153979d4a9d45407beb713fd68b991d81c2ca071dd0b1083a5",
+      "printedSpecSHA256": "2f4cd5e7c5b465e4c5316f52fa2166234aa47f00c597f2e42572588f7857a147",
       "title": {
         "de": "Sicherheitscode auf WORM",
         "en": "Security Code WORM Chip",
@@ -1492,8 +1492,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_109_security-code-worm-chip-en-71498382671f27c1.webp",
-        "sha256": "71498382671f27c1d55f5523011ecc4258d70f79aa6ade0450b8422dd2b6adac",
+        "file": "generated-runner-preps/onr_v1_109_security-code-worm-chip-en-d46868f511d94f03.webp",
+        "sha256": "d46868f511d94f03097ad9b86e2250a2c771aad35ae1bf4db22ac2e33fb2808f",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48.5,
@@ -1513,7 +1513,7 @@
       "printingId": "onr_v1_110_sneak-preview",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "110",
-      "printedSpecSHA256": "a55b40c938a579cf725edb5fa0900a65297d327145a0baa54298b0e40a3b0a18",
+      "printedSpecSHA256": "03159fe449b781c5792c29693894b2f59f69f5fab6d231e2f21783cb20cb0f83",
       "title": {
         "de": "Vorabzugang",
         "en": "Sneak Preview",
@@ -1536,8 +1536,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_110_sneak-preview-en-ce132843caabf8ad.webp",
-        "sha256": "ce132843caabf8adbc325c273edbc5e12be3220f9aece12505f75910d28d76ea",
+        "file": "generated-runner-preps/onr_v1_110_sneak-preview-en-a2423ff0d1e35bf3.webp",
+        "sha256": "a2423ff0d1e35bf34cb41b23f213aa9e2930df714df6febe81892eacd6f22a09",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -1645,7 +1645,7 @@
       "printingId": "onr_v1_113_synchronized-attack-on-hq",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "113",
-      "printedSpecSHA256": "8de36c2e0e36fc00313af884995bf7b25cfdf2b30ea7c541dc3d76ae6789e0a6",
+      "printedSpecSHA256": "77472e3929831196e536744689bea49173676e81434b23ca61bf993994ca41f0",
       "title": {
         "de": "Koordinierter HQ-Angriff",
         "en": "Synchronized Attack on HQ",
@@ -1668,8 +1668,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_113_synchronized-attack-on-hq-en-4619cc5ab314821e.webp",
-        "sha256": "4619cc5ab314821ec98d56529ef699804fcb103bf58a0c8ff2430079676991a9",
+        "file": "generated-runner-preps/onr_v1_113_synchronized-attack-on-hq-en-5e8777649be290c1.webp",
+        "sha256": "5e8777649be290c14144cf0b86af75bebd836bccb2d84d3af7d44dc5d88017b6",
         "layout": {
           "ruleFont": 36,
           "titleFont": 47.5,
@@ -1689,7 +1689,7 @@
       "printingId": "onr_v1_114_temple-microcode-outlet",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "114",
-      "printedSpecSHA256": "3fa422e589ca113dc51221dea9ccdadf94839cdeb670a79a4f8f3174730b006d",
+      "printedSpecSHA256": "5aa1ffe981e69d896a477fffeb0e0ca19fb44d17c51487b8f37133573ed9a7c8",
       "title": {
         "de": "Temple-Microcode-Verkauf",
         "en": "Temple Microcode Outlet",
@@ -1712,8 +1712,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-en-38bfe312b0945b4d.webp",
-        "sha256": "38bfe312b0945b4d31391775cd98c87abaa0063b8d323e4c79e2c291e23c0519",
+        "file": "generated-runner-preps/onr_v1_114_temple-microcode-outlet-en-c0993ea32731a842.webp",
+        "sha256": "c0993ea32731a84278dc8bf37876a7f986138e533b0e608d59aebc1c0f20dea7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50,
@@ -1733,7 +1733,7 @@
       "printingId": "onr_v1_115_terrorist-reprisal",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "115",
-      "printedSpecSHA256": "391e5f1c01d462ab60f811d35147634622c9cf044a6df067f560afa413ea2c3e",
+      "printedSpecSHA256": "e0cb918a836260cd123635d5ef40fff5ab108f28360caa12d5bd83cf564f9531",
       "title": {
         "de": "Die Quittung kommt",
         "en": "Terrorist Reprisal",
@@ -1756,15 +1756,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_115_terrorist-reprisal-en-085f6a51c4a22895.webp",
-        "sha256": "085f6a51c4a2289550bb6ba9e376dbedaaccf83ed99a5e14fb4dcbab0d14cee7",
+        "file": "generated-runner-preps/onr_v1_115_terrorist-reprisal-en-59077e5bcbb9dddb.webp",
+        "sha256": "59077e5bcbb9dddb70a8fd0e3c552b2015ae8878aebc988b816da524be94b8e3",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 832.2400000000001,
+          "bottom": 875.4400000000002,
           "limit": 977,
-          "lineCount": 4
+          "lineCount": 5
         }
       },
       "fr": {
@@ -1821,7 +1821,7 @@
       "printingId": "onr_v1_117_valu-pak-software-bundle",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "117",
-      "printedSpecSHA256": "7d8a2090782980661034c5f78d80ceb4171ef262db28637ebaca71cf5b0567cd",
+      "printedSpecSHA256": "bece9525b6f577e4933bd77f187fc2ea0447aa5ecbfd122a2b4d5bcdd3f80ef2",
       "title": {
         "de": "Valu-Pak-Softwarepaket",
         "en": "Valu-Pak Software Bundle",
@@ -1844,15 +1844,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_117_valu-pak-software-bundle-en-260ee598017f8640.webp",
-        "sha256": "260ee598017f86406ba28bb33cb4a6f1baa50ff4b748108e517a18be810a31f6",
+        "file": "generated-runner-preps/onr_v1_117_valu-pak-software-bundle-en-32ff3a61caf2e219.webp",
+        "sha256": "32ff3a61caf2e219534d8cc9c3892e0b375bddf301637876d1b6fdb05963b58c",
         "layout": {
           "ruleFont": 36,
           "titleFont": 48.5,
           "typeFont": 33,
-          "bottom": 875.4400000000002,
+          "bottom": 918.6400000000002,
           "limit": 977,
-          "lineCount": 5
+          "lineCount": 6
         }
       },
       "fr": {
@@ -1865,7 +1865,7 @@
       "printingId": "onr_v1_118_weather-to-finance-pipe",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "118",
-      "printedSpecSHA256": "d49b8ae8761b3a57a68890e4fcdb7dbd6627b63557aea4649bc47e05334ba8ce",
+      "printedSpecSHA256": "8dd77c659f4ef407f67bb56c8cb0119ad7f73651ee124052f76c2e236da3fe16",
       "title": {
         "de": "Wetterdaten im Finanzkanal",
         "en": "Weather-to-Finance Pipe",
@@ -1888,8 +1888,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_v1_118_weather-to-finance-pipe-en-98284170a59a5895.webp",
-        "sha256": "98284170a59a589596bdad1146e749ddd97f64aa8e2ead399a3bc272998899c6",
+        "file": "generated-runner-preps/onr_v1_118_weather-to-finance-pipe-en-0f210ff472193aac.webp",
+        "sha256": "0f210ff472193aace944616b6acec1cfcd96872768922987a94bde2983d7c03d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 50.5,
@@ -2393,7 +2393,7 @@
       "printingId": "onr_proteus_112_identity-donor",
       "sourceSetId": "proteus",
       "collectorNumber": "P112",
-      "printedSpecSHA256": "bbf7b11309e98e60f438502f40bca848c185c8c4c1287b2466d0fb0ef722512d",
+      "printedSpecSHA256": "a51382868c7faeeece89a92c75db31adf2b2cdfa200d7f18867fabebbaada185",
       "title": {
         "de": "Identitätsspender",
         "en": "Identity Donor",
@@ -2416,8 +2416,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_proteus_112_identity-donor-en-45d189021e2e122c.webp",
-        "sha256": "45d189021e2e122c6f8ab596c86f3e1bab73ab0908c17a55a3da6efb3165f562",
+        "file": "generated-runner-preps/onr_proteus_112_identity-donor-en-6e981e79d35e92ef.webp",
+        "sha256": "6e981e79d35e92ef4788b80d9040288355994d0733f829412b7244b819b5933d",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -3141,7 +3141,7 @@
       "printingId": "onr_classic_035_corruption",
       "sourceSetId": "classic",
       "collectorNumber": "C035",
-      "printedSpecSHA256": "e324f39217f2513d29cfbfb339a8f4e303e97e32cc052fa40136238817911aea",
+      "printedSpecSHA256": "21acc8b51d72a5e14c54ed2c43b784e90e0bd31c0a6baff64bda4d7968c636ab",
       "title": {
         "de": "Bestechlich",
         "en": "Corruption",
@@ -3152,25 +3152,25 @@
         "sha256": "11fc6e49330bd4f086d5873f8407f8a4cb38ec5eb894eb007312db8cef9065fe"
       },
       "de": {
-        "file": "generated-runner-preps/onr_classic_035_corruption-de-a2fc10b70074d7a9.webp",
-        "sha256": "a2fc10b70074d7a973fd50078da7e068db72effb6e2a0e1b1fc499a38463b63b",
+        "file": "generated-runner-preps/onr_classic_035_corruption-de-9f610ba23abecfee.webp",
+        "sha256": "9f610ba23abecfee087a1d9cc9e517d2acfb9812bffadd608ab73766e89fd718",
         "layout": {
-          "ruleFont": 36,
+          "ruleFont": 34.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 918.6400000000002,
+          "bottom": 964.5499999999998,
           "limit": 977,
-          "lineCount": 6
+          "lineCount": 7
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_classic_035_corruption-en-6b9f5e263fb1eeed.webp",
-        "sha256": "6b9f5e263fb1eeed4de6bd3e9fb874eb69b4b3aebf01d19445c06d7cf5656c60",
+        "file": "generated-runner-preps/onr_classic_035_corruption-en-c6f019f7ed9226d1.webp",
+        "sha256": "c6f019f7ed9226d1ed6984ddb746d7053b74bc136034e0fbb43c68a818609090",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 918.6400000000002,
+          "bottom": 935.2000000000002,
           "limit": 977,
           "lineCount": 6
         }
@@ -3229,7 +3229,7 @@
       "printingId": "onr_classic_037_finders-keepers",
       "sourceSetId": "classic",
       "collectorNumber": "C037",
-      "printedSpecSHA256": "1a7e38841b4c255e021a0cc8c45682c29041ed8fdf581c01ee07e123eb8f85c6",
+      "printedSpecSHA256": "e94a0e001f6990c65815c9d3961a8ecf7b3247b51c6127eda0cc18f5d845d748",
       "title": {
         "de": "Gefunden, behalten",
         "en": "Finders Keepers",
@@ -3252,15 +3252,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-preps/onr_classic_037_finders-keepers-en-a51cdf0c5fd1e15a.webp",
-        "sha256": "a51cdf0c5fd1e15aea00f00f47cde96019fa5186cd7f3643cb87228f772e3fce",
+        "file": "generated-runner-preps/onr_classic_037_finders-keepers-en-65adb1da49b58653.webp",
+        "sha256": "65adb1da49b58653cd341aca1024d3b8656fd1acaa24ff43c50d2c444d86a83e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 702.64,
+          "bottom": 745.84,
           "limit": 977,
-          "lineCount": 1
+          "lineCount": 2
         }
       },
       "fr": {

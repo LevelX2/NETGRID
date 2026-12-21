@@ -39,7 +39,7 @@ installieren und gebundene private Bildquellen bei Bedarf lokal bereitstellen.
 
 ```powershell
 $production = 'C:/Users/Lui/.codex/worktrees/studio-production/NETGRID'
-git worktree add -b codex/studio-production $production main
+./scripts/new-netgrid-worktree.ps1 -Name studio-production -Profile Full
 ./scripts/start-set-design-studio.ps1 -SourceRepository $production -WorkspaceRoot (Split-Path $production -Parent) -Background -OpenBrowser
 ```
 
@@ -72,18 +72,27 @@ deutsche Vollkarte des Prüfstands. Entwürfe ohne Druck zeigen den
 Entwurfstext. Der englische Regeltext steht bei Bedarf im Dialog. Der aktuelle Stand für
 eine Überarbeitung ist in der Kartenauswahl des Grunddesigns sichtbar.
 
-- **Ins Grunddesign übernehmen** übernimmt den Befund in die editierbaren
-  Direktiven. Aktuelle Karten nach Name oder Nummer wählen oder neue Karten
-  ergänzen. Erst **Grunddesign starten** legt den Auftrag an.
-- **Zur Umsetzung freigeben** setzt einen freigabefähigen Entwurf im selben
-  Set voraus. Die konkrete Fassung auswählen, prüfen und bestätigen.
+- **Änderung ausarbeiten** öffnet einen editierbaren Überarbeitungsauftrag.
+  Das Studio gleicht die Kartenverweise der geprüften Fassung mit dem
+  aktuellen Set ab. Titel, bevorzugte Variante und zitierte Textersetzungen
+  helfen bei der Vorauswahl. Auch Vergleichskarten können im Befund stehen.
+  Die Auswahl prüfen, bei Bedarf korrigieren oder neue Karten ergänzen.
+  Erst **Überarbeitung starten** legt den Auftrag an.
+- Unter **Prüfungen → Grunddesign** führt **Änderung prüfen** zum fertigen
+  Entwurf des verknüpften Auftrags. **Vorher** zeigt den Kartenstand bei
+  Auftragsstart. Daneben stehen Arbeitswerte und vorgeschlagener Kartentext
+  oder der als solcher gekennzeichnete Grundeffekt. Jede Fassung einzeln
+  prüfen und **Zur Umsetzung freigeben** oder **Grunddesign überarbeiten**.
+- Liegt bereits ein freigabefähiger Entwurf im selben Set vor, ist auch die
+  direkte Freigabe aus der offenen Empfehlung möglich. Bei erkannten
+  Zielkarten stehen nur deren Entwürfe zur Wahl.
 - **Zurückstellen** und **Verwerfen** nehmen die Empfehlung aus der offenen
   Liste. Über den Statusfilter lässt sie sich wieder öffnen.
 
 Der Titel nennt das Urteil. Aufgeklappt folgen Einschätzung, Begründung,
 Vergleich und bei Balancefragen drei nummerierte Möglichkeiten mit ihren
-Folgen. Die bevorzugte steht zuerst. Ins Grunddesign gelangt die begründete
-Empfehlung mit Titel, Einschätzung und Karten. Wer eine andere Variante
+Folgen. Die erste Variante ist vorausgewählt und steht mit Empfehlung,
+Titel, Einschätzung und Karten in den Direktiven. Wer eine andere Variante
 wählt, passt die Direktiven vor dem Start an. Bei redaktionell überarbeiteten Texten
 zeigt **Ursprünglicher Befund** den Wortlaut der Prüfung. Die lokale Datei
 `studio/data/review-edits.json` ordnet die Lesefassung der jeweiligen
@@ -151,8 +160,7 @@ Git-Stand und Auftrag prüfen.
 ```powershell
 foreach ($n in 1..3) {
   $dir = Join-Path $HOME ".codex/worktrees/studio-worker-$n/NETGRID"
-  git worktree add -b "codex/studio-worker-$n" $dir codex/studio-production
-  if ($LASTEXITCODE) { throw "Git-Worker $n konnte nicht angelegt werden." }
+  ./scripts/new-netgrid-worktree.ps1 -Name "studio-worker-$n" -Base codex/studio-production -Profile Full
   corepack pnpm --dir $dir install --frozen-lockfile
   if ($LASTEXITCODE) { throw "Abhängigkeiten für Worker $n fehlen." }
 }

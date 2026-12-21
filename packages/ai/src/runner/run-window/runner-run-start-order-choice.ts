@@ -1,6 +1,7 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 
 import {
+  runnerRunStartHostedCreditAddSourceProfile,
   runnerRunStartRandomStrengthSourceProfile,
   runnerRunStartTrashSourceProfile,
 } from "../../runtime/runner-canonical-card-facts";
@@ -13,17 +14,17 @@ type PendingChoiceOption = PendingChoice["options"][number];
 type BoundRunStartOption = Readonly<{
   optionId: string;
   sourceCardInstanceId: string;
-  sourceKind: "random_strength" | "self_trash";
+  sourceKind: "random_strength" | "self_trash" | "hosted_credit_add";
   definitionId: number;
 }>;
 
 /**
  * Completes only the Engine's mandatory ordering payload for multiple Runner
- * run-start sources whose whole canonical effect is to trash themselves.
+ * run-start sources with a complete order-equivalent canonical profile.
  *
  * This is deliberately not a strategic chooser: the initiating start-run
  * action, its resident root and its executor have already been chosen.  The
- * Engine requires an order even though these independently bound cleanup
+ * Engine requires an order even though these independently bound
  * effects are semantically interchangeable.
  */
 export function selectedRunnerRunStartOrderChoiceOptionId(
@@ -60,7 +61,7 @@ export function selectedRunnerRunStartOrderChoiceOptionId(
   if (!exactRuleWindow) return undefined;
 
   const bound = selectableOptions.map((option) =>
-    boundRunStartTrashOption(input, option),
+    boundRunStartOption(input, option),
   );
   if (
     bound.some((option) => option === undefined) ||
@@ -74,7 +75,7 @@ export function selectedRunnerRunStartOrderChoiceOptionId(
   const sourceKinds = new Set(complete.map((option) => option.sourceKind));
   if (sourceKinds.size !== 1) return undefined;
   if (
-    complete[0]?.sourceKind === "random_strength" &&
+    complete[0]?.sourceKind !== "self_trash" &&
     new Set(complete.map((option) => option.definitionId)).size !== 1
   ) {
     return undefined;
@@ -85,11 +86,11 @@ export function selectedRunnerRunStartOrderChoiceOptionId(
   )[0]?.optionId;
 }
 
-function boundRunStartTrashOption(
+function boundRunStartOption(
   input: AiDecisionInput,
   option: PendingChoiceOption,
 ): BoundRunStartOption | undefined {
-  const selfTrashPrefix = "card_implementation:";
+  const lifecyclePrefix = "card_implementation:";
   const randomStrengthPrefix = "random_strength:";
   if (
     option.selectable === false ||
@@ -98,17 +99,13 @@ function boundRunStartTrashOption(
   ) {
     return undefined;
   }
-  const sourceKind = option.value.startsWith(selfTrashPrefix)
-    ? "self_trash"
+  const prefix = option.value.startsWith(lifecyclePrefix)
+    ? lifecyclePrefix
     : option.value.startsWith(randomStrengthPrefix)
-      ? "random_strength"
+      ? randomStrengthPrefix
       : undefined;
-  if (!sourceKind) return undefined;
-  const sourceCardInstanceId = option.value.slice(
-    sourceKind === "self_trash"
-      ? selfTrashPrefix.length
-      : randomStrengthPrefix.length,
-  );
+  if (!prefix) return undefined;
+  const sourceCardInstanceId = option.value.slice(prefix.length);
   if (sourceCardInstanceId.trim().length === 0) return undefined;
   const source = (input.playerView.own.rig ?? []).find(
     (card) =>
@@ -117,11 +114,15 @@ function boundRunStartTrashOption(
       typeof card.definitionId === "number",
   );
   if (!source?.definitionId) return undefined;
-  const completeProfile =
-    sourceKind === "self_trash"
-      ? runnerRunStartTrashSourceProfile(source.definitionId)
-      : runnerRunStartRandomStrengthSourceProfile(source.definitionId);
-  return completeProfile
+  const sourceKind =
+    prefix === randomStrengthPrefix
+      ? runnerRunStartRandomStrengthSourceProfile(source.definitionId) &&
+        "random_strength"
+      : runnerRunStartTrashSourceProfile(source.definitionId)
+        ? "self_trash"
+        : runnerRunStartHostedCreditAddSourceProfile(source.definitionId) &&
+          "hosted_credit_add";
+  return sourceKind
     ? {
         optionId: option.id,
         sourceCardInstanceId,

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After a successful run on Archives, you may place 1 program from your heap face up on Recovery Thread as a spare part if there is none here.\nThe spare part is not installed and its abilities are inactive.\n1 action: Install the spare part, reducing its install cost by 2 credits, to a minimum of 0. Use this ability only if it was set aside before this turn began.\nWhen Recovery Thread leaves play, put its remaining spare part into your heap.",
+      "After a successful run on Archives, you may place 1 program from your heap face up on Recovery Thread as a spare part if there is none here.\nThe spare part is not installed and its abilities are inactive.\n1 action: Install the spare part, reducing its install cost by 2 credits, to a minimum of 0 credits. Use this ability only if it was set aside before this turn began.\nWhen Recovery Thread ceases to be installed, put its remaining spare part into your heap.",
     localizations: {
       fr: {
         title: "Fil de récupération",

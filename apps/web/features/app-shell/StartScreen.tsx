@@ -10,15 +10,16 @@ import {
   User,
 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
-import { AppBrand, ConnectionBadge, type ConnectionState } from "./AppShell";
+import { AppBrand, ConnectionStatus, type ConnectionState } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
+import { ServerOverview } from "./ServerOverview";
 import { LobbyScreen, type LobbyScreenProps } from "../match-start/LobbyScreen";
 import { matchStartLobbyBlocksSetup } from "../../app/match-start";
 import { useProfilePortrait } from "../settings/ProfilePreferences";
 import { PlayerIdentity } from "../account/PlayerPortrait";
 const tabs = [
-  ["play", "play", Play],
   ["games", "games", Gamepad2],
+  ["play", "play", Play],
   ["catalog", "catalog", ListFilter],
   ["decks", "deckEditor", Layers3],
   ["recent", "recent", Award],
@@ -27,6 +28,9 @@ const tabs = [
 ] as const;
 export type EntryTab = (typeof tabs)[number][0];
 export function StartScreen({
+  reportCsrf,
+  publicReporting,
+  privateDiagnostics,
   practiceStatus,
   entryTab,
   onTab,
@@ -39,6 +43,9 @@ export function StartScreen({
   backgroundStyle,
   brand,
   statusLabel,
+  privateInternetBeta,
+  seatBlocked,
+  accessPanel,
   badgeState,
   statusText,
   connection,
@@ -47,6 +54,9 @@ export function StartScreen({
   notice,
   panels,
 }: {
+  reportCsrf?: string | undefined;
+  publicReporting?: boolean | undefined;
+  privateDiagnostics?: boolean | undefined;
   practiceStatus?: ReactNode;
   entryTab: EntryTab;
   onTab: (tab: EntryTab) => void;
@@ -59,6 +69,9 @@ export function StartScreen({
   backgroundStyle?: CSSProperties;
   brand: React.ComponentProps<typeof AppBrand>;
   statusLabel: string;
+  privateInternetBeta?: boolean;
+  seatBlocked?: boolean;
+  accessPanel?: ReactNode;
   badgeState?: ConnectionState | "interrupted";
   statusText: string;
   connection: ConnectionState;
@@ -84,16 +97,29 @@ export function StartScreen({
         <div className="topbarStatusGroup">
           <AppBrand {...brand} />
           <div className="topbarMeta">
-            <AppRuntimeStatus statusLabel={statusLabel} />
-            {statusText && (
-              <ConnectionBadge
-                text={statusText}
-                state={badgeState ?? connection}
-              />
-            )}
+            <AppRuntimeStatus
+              statusLabel={statusLabel}
+              privateInternetBeta={privateInternetBeta}
+            />
           </div>
         </div>
         {practiceStatus}
+        <ConnectionStatus
+          text={statusText}
+          state={badgeState ?? connection}
+          reportOptions={{
+            csrf: reportCsrf,
+            publicReporting,
+            privateDiagnostics,
+            area: blocked ? "lobby" : entryTab,
+          }}
+        />
+        {accessPanel}
+        <ServerOverview
+          initiallyOpen
+          csrf={publicReporting === false ? undefined : reportCsrf}
+          seatBlocked={seatBlocked}
+        />
       </header>
       <div className="setup v07Entry" data-testid="setup-screen">
         <nav

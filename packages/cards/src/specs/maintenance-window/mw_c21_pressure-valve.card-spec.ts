@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per run: The ice being encountered on this fort gets +4 strength for this encounter and 1 wear counter at encounter end (−1 strength per counter; minimum total strength 0).\n\nRepair: 1 action + 1 credit: Remove all wear counters from one of your ice with wear on this fort.",
+      "Once per run: The ICE being encountered on this fort gets +4 strength for this encounter and 1 wear counter at encounter end (−1 strength per counter; minimum total strength 0).\n\nRepair: 1 action + 1 credit: Remove all wear counters from one of your ICE with wear on this fort.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("boost_current_encounter_ice_strength"),

@@ -39,9 +39,17 @@ const json = (check: Check) => (raw: string) => {
     return false;
   }
 };
-const percent = step(50, 170, 5);
+export const CARD_SCALE_PERCENT_MIN = 25;
+export const HAND_SCALE_PERCENT_MIN = 40;
+export const TOOLTIP_SCALE_PERCENT_MIN = 50;
+export const CARD_SCALE_PERCENT_MAX = 170;
+export const CARD_SCALE_PERCENT_STEP = 5;
+
+const scaleFrom = (min: number) =>
+  step(min, CARD_SCALE_PERCENT_MAX, CARD_SCALE_PERCENT_STEP);
+const percent = scaleFrom(CARD_SCALE_PERCENT_MIN);
 const zones = {
-  handPercent: percent,
+  handPercent: scaleFrom(HAND_SCALE_PERCENT_MIN),
   archivePercent: percent,
   zonePercent: percent,
   boardPercent: percent,
@@ -112,13 +120,13 @@ const validators = {
       record(v) &&
       shape({
         ...zones,
-        tooltipPercent: percent,
+        tooltipPercent: scaleFrom(TOOLTIP_SCALE_PERCENT_MIN),
         minimums: (m) =>
           record(m) &&
           Object.entries(m).every(
             ([key, low]) =>
               Object.hasOwn(zones, key) &&
-              percent(low) &&
+              zones[key as keyof typeof zones](low) &&
               Number(low) <= Number(v[key]),
           ),
       })(v),

@@ -29,6 +29,9 @@ export function accessProgressForBreach(
   for (const [index, entry] of breach.queue.entries()) {
     if (entry.zone !== serverCardOrigin && entry.zone !== "remote_root")
       throw new Error("access_progress_entry_origin_invalid");
+    // A skipped root has left the fort; it does not count as a revealed
+    // or remaining access. Stored-pile reductions keep their own semantics.
+    if (entry.zone === "remote_root" && entry.status === "skipped") continue;
     const isUpgrade =
       serverCardOrigin !== "remote_root" && entry.zone === "remote_root";
     const accessed =

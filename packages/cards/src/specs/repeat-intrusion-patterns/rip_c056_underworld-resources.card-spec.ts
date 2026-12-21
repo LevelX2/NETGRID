@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Trash a unique non-hidden resource at no cost or take a card from the Runner's trash and remove it from the game. Gain 2 Bad Publicity points.",
+      "Choose one:\n• Trash a unique, non-hidden resource at no cost.\n• Remove a card in the Runner’s trash from the game.\nThen gain 2 Bad Publicity points.",
     localizations: {
       de: {
         title: "Kontakte zur Unterwelt",
         rulesText:
-          "Trashe kostenlos eine einzigartige, nicht verborgene Ressource oder nimm eine Karte aus der Ablage des Runners und entferne sie aus dem Spiel. Erhalte 2 Punkte schlechte Publicity.",
+          "Wähle eine Option:\n• Trashe kostenlos eine einzigartige, nicht verborgene Ressource.\n• Entferne eine Karte aus der Ablage des Runners aus dem Spiel.\nErhalte danach 2 Punkte schlechte Publicity.",
       },
       fr: {
         title: "Contacts de la pègre",

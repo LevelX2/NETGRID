@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { GAMEPLAY_SETTINGS_STORAGE_KEY } from "../../apps/web/lib/storage-keys";
 import { stat } from "node:fs/promises";
 import path from "node:path";
+import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
 import deckCatalog from "../../data/decks/standard-deck-catalog-1.0.0.json" with { type: "json" };
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
@@ -28,13 +29,14 @@ import {
   expectRecentSessionsAreSanitized,
 } from "./helpers/leak-scan";
 import { VIEWPORTS } from "./helpers/viewports";
+import { mockDiagnosticAccount } from "./helpers/diagnostic-account";
 
 function standardDeckName(snapshotId: string): string {
   const deck = deckCatalog.decks.find(
     (entry) => `standard_${entry.standardDeckId}_${entry.version}` === snapshotId,
   );
   if (!deck) throw new Error(`Missing browser test deck for ${snapshotId}`);
-  return deck.name;
+  return names[deck.standardDeckId as keyof typeof names].de;
 }
 
 const runnerDeckName = standardDeckName(PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID);
@@ -42,6 +44,28 @@ const corpDeckName = standardDeckName(PRODUCT_DEFAULT_CORP_SNAPSHOT_ID);
 
 test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   test("Startseite und Deckeditor laden nur ihre Katalogdaten", async ({ page }) => {
+    const switchRole = await mockDiagnosticAccount(page);
+    await page.route("**/api/account/decks", (route) => {
+      const request = route.request();
+      if (request.method() === "GET")
+        return route.fulfill({ json: { decks: [], quota: { limit: 50, used: 0, remaining: 50 } } });
+      if (request.method() !== "POST") return route.continue();
+      const now = new Date().toISOString();
+      const deck = {
+        ...request.postDataJSON().deck,
+        deckId: "diagnostic-runner",
+        deckVersion: "1",
+        validationStatus: "needs_revalidation",
+        createdAt: now,
+        updatedAt: now,
+      };
+      return route.fulfill({
+        json: {
+          deck: { cloudDeckId: deck.deckId, deckVersion: 1, deck, validationStatus: deck.validationStatus, createdAt: now, updatedAt: now },
+          quota: { limit: 50, used: 1, remaining: 49 },
+        },
+      });
+    });
     await page.addInitScript(() => {
       localStorage.setItem("netgrid.ai-detail-information.enabled", "true");
     });
@@ -102,6 +126,9 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await page.getByRole("button", { name: "KI-Deckprofil ausklappen" }).click();
     await expect(page.getByTestId("deck-strategy-profile")).toContainText("Diagnose-Testantwort");
     expect(profileRequests).toBe(1);
+    await switchRole("user");
+    await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test user");
+    await expect(page.getByTestId("deck-strategy-profile")).toHaveCount(0);
   });
 
   test("Katalog verwirft eine durch eine neue Suche überholte Anfrage", async ({ page }) => {
@@ -375,6 +402,158 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     }
   });
 
+  test("Zur Lobby über Meine Spiele nach Schließen des Gastgeber-Browsers", async ({
+    browser,
+    page,
+  }) => {
+    const host = await newContextPage(browser, "desktop");
+    const fresh = await newContextPage(browser, "desktop");
+    try {
+      await loginStatisticsAdmin(host.page);
+      const invite = await createHumanVsHumanLobby(host.page, "corp");
+      await expect(host.page.getByTestId("renew-invitation")).toHaveCount(0);
+      await expect(host.page.getByTestId("start-lobby")).toContainText("Du: verbunden");
+      await host.context.close();
+      await page.goto(invite);
+      await expect(page.getByText(/Der Gastgeber ist offline/)).toBeVisible();
+      await loginStatisticsAdmin(fresh.page);
+      const mine = fresh.page.getByRole("button", {
+        name: "Meine Spiele",
+        exact: true,
+      });
+      const entries = fresh.page
+        .getByTestId("recent-games-panel")
+        .locator(".continueGame");
+      await mine.click();
+      const waiting = entries.filter({ hasText: "Wartet auf Mitspieler" });
+      await expect(waiting).toContainText("Privat");
+      await waiting.getByRole("button", { name: "Zur Lobby" }).click();
+      await expect(fresh.page.getByTestId("cancel-match")).toBeEnabled();
+      const renew = fresh.page.getByTestId("renew-invitation");
+      await expect(renew).toHaveAccessibleDescription(
+        "Dadurch wird der bisherige Einladungslink ungültig.",
+      );
+      await fresh.page.evaluate(() => {
+        let copied = "";
+        Object.defineProperty(navigator, "clipboard", {
+          value: {
+            writeText: async (value: string) => {
+              copied = value;
+            },
+            readText: async () => copied,
+          },
+        });
+      });
+      const response = fresh.page.waitForResponse(
+        (result) =>
+          result.url().endsWith("/renew-invitation") &&
+          result.request().method() === "POST",
+      );
+      await renew.click();
+      expect((await response).headers()["cache-control"]).toContain("no-store");
+      await expect(renew).toHaveCount(0);
+      const renewed = await fresh.page.getByTestId("join-link").inputValue();
+      expect(renewed !== invite).toBe(true);
+      await fresh.page
+        .getByRole("button", { name: "Link kopieren", exact: true })
+        .click();
+      await expect(
+        fresh.page.getByText("Einladungslink kopiert.", { exact: true }),
+      ).toBeVisible();
+      const copied = await fresh.page.evaluate(() =>
+        navigator.clipboard.readText(),
+      );
+      expect(copied === renewed).toBe(true);
+      await joinHumanVsHumanLobby(page, copied);
+      await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
+      await mine.click();
+      const ready = entries.filter({ hasText: "Startbereitschaft" });
+      await expect(ready).toContainText("Joiner V107");
+      await fresh.page.goto("about:blank");
+      const pause = page.getByText(/Der Gastgeber ist offline/);
+      await expect(pause).toBeVisible();
+      await fresh.page.goto(BASE_URL);
+      await mine.click();
+      await ready.getByRole("button", { name: "Zur Lobby" }).click();
+      await expect(pause).toHaveCount(0);
+      await expect(fresh.page.getByTestId("ready-toggle")).toBeEnabled();
+      await fresh.page.getByTestId("cancel-match").click();
+      await expect(fresh.page.getByTestId("start-lobby")).toHaveCount(0);
+    } finally {
+      await fresh.context.close();
+      await host.context.close();
+    }
+  });
+
+  test("Chatnamen unterscheiden Gast und Konto in Lobby und Partie", async ({
+    browser,
+    page,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    try {
+      const invite = await createHumanVsHumanLobby(page, "runner");
+      await loginStatisticsAdmin(joiner.page);
+      await joinHumanVsHumanLobby(joiner.page, invite);
+
+      for (const inGame of [false, true]) {
+        if (inGame) await readyAndWaitForActive(page, joiner.page);
+        const input = inGame ? ".matchChatForm input" : ".lobbyChatInput input";
+        const log = inGame ? ".matchChatList" : ".lobbyChatMessages";
+        for (const player of [page, joiner.page]) {
+          if (inGame)
+            await player
+              .locator('[data-rail-title="chat"] button[aria-expanded]')
+              .click();
+          await player.locator(input).fill("Hallo");
+          await player.locator(input).press("Enter");
+        }
+        for (const player of [page, joiner.page]) {
+          const chat = player.locator(log);
+          const mine = chat.locator(".mine strong");
+          const theirs = chat.locator(".theirs strong");
+          await expect(player === page ? mine : theirs).toContainText("(Gast)");
+          await expect(player === page ? theirs : mine).toHaveText("Statistik Alpha");
+          const colors = await chat.locator("strong").evaluateAll((names) =>
+            names.map((name) => getComputedStyle(name).color),
+          );
+          expect(new Set(colors).size).toBe(2);
+        }
+      }
+    } finally {
+      await joiner.context.close();
+    }
+  });
+
+  test("Privater Spielzugang über Meine Spiele funktioniert im neuen Browser", async ({
+    browser,
+    page,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    const fresh = await newContextPage(browser, "desktop");
+    try {
+      const joinUrl = await createHumanVsHumanLobby(page, "runner");
+      await loginStatisticsAdmin(joiner.page);
+      await joinHumanVsHumanLobby(joiner.page, joinUrl);
+      await readyAndWaitForActive(page, joiner.page);
+
+      await loginStatisticsAdmin(fresh.page);
+      await fresh.page
+        .getByRole("button", { name: "Meine Spiele", exact: true })
+        .click();
+      const entry = fresh.page
+        .getByTestId("recent-games-panel")
+        .locator(".continueGame")
+        .filter({ hasText: "Statistik Alpha" });
+      await expect(entry).toContainText("Privat");
+      await entry.getByRole("button", { name: "Spiel fortsetzen" }).click();
+      await expectActiveBoardBasics(fresh.page);
+      await expectActiveBoardBasics(page);
+    } finally {
+      await fresh.context.close();
+      await joiner.context.close();
+    }
+  });
+
   test("Das Profil merkt sich offene Bereiche bis zur nächsten Anmeldung", async ({
     page,
   }) => {
@@ -517,7 +696,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     }
   });
 
-  test("Lifecycle/Reconnect prüft Cancel, Recreate, Leave, Wieder verbinden, Forfeit und Verwerfen", async ({
+  test("Lobbyabbruch erhält die Auswahl nach Warten, Verlassen und Beitritt", async ({
     browser,
     page,
   }, testInfo) => {
@@ -526,10 +705,40 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     try {
       const firstJoinUrl = await createHumanVsHumanLobby(page, "runner");
       await page.getByTestId("cancel-match").click();
-      await expect(
-        page.getByRole("heading", { name: "Match abgebrochen" }),
-      ).toBeVisible();
-      await page.getByTestId("recreate-match").click();
+      const expectSetup = async () => {
+        await expect(
+          page.getByText("Lobby abgebrochen.", { exact: true }),
+        ).toBeVisible();
+        await expect(page.getByTestId("start-lobby")).toHaveCount(0);
+        await expect(page.getByTestId("create-match")).toBeEnabled();
+      };
+      await expectSetup();
+      const names = page.locator(
+        ".matchStartDecks .deckSlotTrigger .deckSlotName",
+      );
+      await expect(names).toHaveText([runnerDeckName, corpDeckName]);
+      for (const trigger of await page
+        .locator(".matchStartDecks .deckSlotTrigger")
+        .all()) {
+        await trigger.click();
+        await page
+          .locator(
+            '.deckSlotMenu:popover-open [data-deck-value^="standard_"]:enabled',
+          )
+          .last()
+          .click();
+      }
+      const selected = await names.allTextContents();
+      expect(selected).not.toEqual([runnerDeckName, corpDeckName]);
+      const advanced = page.getByTestId("advanced-match-options");
+      if ((await advanced.getAttribute("open")) === null)
+        await advanced.locator("summary").click();
+      await page.getByLabel("Deine Startseite").selectOption("corp");
+      await page.getByLabel("Countdown").selectOption("10");
+      await page
+        .getByTestId("trace-rules-profile")
+        .selectOption("classic_blind");
+      await page.getByTestId("create-match").click();
       await expect(page.getByTestId("join-link")).toBeVisible();
       const secondJoinUrl = await page.getByTestId("join-link").inputValue();
       expect(secondJoinUrl).not.toEqual(firstJoinUrl);
@@ -550,15 +759,34 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         "desktop-lifecycle-host-waiting-after-leave",
       );
       await page.getByTestId("cancel-match").click();
+      await expectSetup();
+      await expect(names).toHaveText(selected);
+      await expect(page.getByLabel("Deine Startseite")).toHaveValue("corp");
+      await expect(page.getByLabel("Countdown")).toHaveValue("10");
+      await expect(page.getByTestId("trace-rules-profile")).toHaveValue(
+        "classic_blind",
+      );
+      await page.getByTestId("create-match").click();
+      const thirdJoinUrl = await page.getByTestId("join-link").inputValue();
+      await joinHumanVsHumanLobby(joiner.page, thirdJoinUrl);
+      await expect(page.getByTestId("ready-toggle")).toBeVisible();
+      await page.getByTestId("cancel-match").click();
+      await expectSetup();
+      await expect(names).toHaveText(selected);
       await expect(
-        page.getByRole("heading", { name: "Match abgebrochen" }),
+        joiner.page.getByText("Der Gastgeber hat die Lobby abgebrochen."),
       ).toBeVisible();
-      await page.getByTestId("discard-local-session").click();
-      await expect(page.getByTestId("setup-screen")).toBeVisible();
+      await expect(joiner.page.getByTestId("start-lobby")).toHaveCount(0);
+      await expect(joiner.page.getByTestId("create-match")).toBeVisible();
     } finally {
       await joiner.context.close();
     }
+  });
 
+  test("Lifecycle/Reconnect prüft Wiederverbinden und Aufgeben", async ({
+    page,
+  }) => {
+    await page.setViewportSize(VIEWPORTS.desktop);
     await createHumanVsAiGame(page, "v1-0-7-lifecycle-reconnect");
     await expect(page.getByTestId("active-game")).toBeVisible();
     await page.reload();
@@ -581,7 +809,131 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await expect(page.getByTestId("setup-screen")).toBeVisible();
   });
 
-  test("bestätigt das Verlassen einer laufenden Matchserie im Ergebnisfenster", async ({
+  test("Spielende auf dem Tablet behält das Board hinter dem Ergebnisfenster", async ({
+    page,
+  }) => {
+    await page.setViewportSize(VIEWPORTS.tablet);
+    await createHumanVsAiGame(page, "v1-0-7-ai-desktop", "runner");
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    page.on("console", (message) => {
+      if (
+        /two children with the same key|maximum update depth/i.test(
+          message.text(),
+        )
+      )
+        errors.push(message.text());
+    });
+    const board = page.getByTestId("active-board");
+    const original = await board.evaluateHandle((element) => element);
+    await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
+    await page
+      .getByRole("alertdialog", { name: "Spiel aufgeben?" })
+      .getByRole("button", { name: "Aufgeben" })
+      .click();
+
+    const result = page.getByRole("dialog");
+    await expect(
+      result.getByRole("button", { name: "Board ansehen" }),
+    ).toBeVisible();
+    await result.getByRole("button", { name: "Deckleistung" }).click();
+    await page.getByRole("button", { name: "Deckleistung schließen" }).click();
+    await result.getByRole("button", { name: "Board ansehen" }).click();
+    await expect(result).toBeHidden();
+    expect(
+      await board.evaluate((current, first) => current === first, original),
+    ).toBe(true);
+    expect(errors).toEqual([]);
+  });
+
+  test("Seitenwechsel nach Aufgabe des Beitretenden bleibt für beide verfügbar", async ({
+    page,
+    browser,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    try {
+      const invite = await createHumanVsHumanSeriesLobby(page);
+      await joinHumanVsHumanLobby(joiner.page, invite);
+      await readyAndWaitForActive(page, joiner.page);
+      await joiner.page
+        .getByRole("button", { name: "Aufgeben", exact: true })
+        .click();
+      await joiner.page
+        .getByRole("alertdialog", { name: "Spiel 1 von 2 aufgeben?" })
+        .getByRole("button", { name: "Aktuelles Spiel aufgeben", exact: true })
+        .click();
+      const next = (p: typeof page) =>
+        p
+          .getByRole("dialog")
+          .getByRole("button", { name: "Nächstes Serienspiel", exact: true });
+      await expect(next(joiner.page)).toBeVisible();
+      await expect(next(page)).toBeVisible();
+      await next(joiner.page).click();
+      await expect(joiner.page.getByTestId("start-lobby")).toBeVisible();
+      await page.reload();
+      await expect(next(page)).toBeVisible();
+      await next(page).click();
+      for (const p of [page, joiner.page])
+        await expect(p.getByTestId("active-game")).toBeVisible();
+      await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
+      await expect(
+        page.getByRole("alertdialog", { name: "Spiel 2 von 2 aufgeben?" }),
+      ).toBeVisible();
+    } finally {
+      await joiner.context.close();
+    }
+  });
+
+  test("Gesamte Matchserie aufgeben beendet die Serie für beide Spieler", async ({
+    page,
+    browser,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    try {
+      const invite = await createHumanVsHumanSeriesLobby(page, "corp");
+      await joinHumanVsHumanLobby(joiner.page, invite);
+      await readyAndWaitForActive(page, joiner.page);
+      const giveUp = page.getByRole("button", {
+        name: "Aufgeben",
+        exact: true,
+      });
+      const series = page
+        .getByRole("alertdialog")
+        .getByRole("button", {
+          name: "Gesamte Matchserie aufgeben",
+          exact: true,
+        });
+      await giveUp.click();
+      await series.click();
+      await expect(
+        page.getByRole("alertdialog", { name: "Gesamte Matchserie aufgeben?" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("alertdialog")).toHaveCount(0);
+      await giveUp.click();
+      await series.click();
+      await series.click();
+      for (const p of [page, joiner.page]) {
+        const result = p.getByRole("dialog");
+        await expect(result).toContainText(
+          "Joiner V107 hat die Matchserie gewonnen.",
+        );
+        await expect(result).toContainText(
+          "hat die gesamte Matchserie aufgegeben.",
+        );
+        await expect(
+          result.getByRole("button", { name: "Nächstes Serienspiel" }),
+        ).toHaveCount(0);
+        await expect(
+          result.getByRole("button", { name: "Matchserie aufgeben" }),
+        ).toHaveCount(0);
+      }
+    } finally {
+      await joiner.context.close();
+    }
+  });
+
+  test("bestätigt die Serienaufgabe zwischen zwei Spielen für beide Seiten", async ({
     page,
     browser,
   }) => {
@@ -594,47 +946,117 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
 
       await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
       await page
-        .getByRole("alertdialog", { name: "Spiel aufgeben?" })
-        .getByRole("button", { name: "Aufgeben", exact: true })
+        .getByRole("alertdialog", { name: "Spiel 1 von 2 aufgeben?" })
+        .getByRole("button", { name: "Aktuelles Spiel aufgeben", exact: true })
         .click();
 
       const result = page.getByRole("dialog");
-      const leaveSeries = result.getByRole("button", { name: "Serie verlassen" });
+      const forfeitSeries = result.getByRole("button", {
+        name: "Matchserie aufgeben",
+      });
       const confirmation = page.getByRole("alertdialog", {
-        name: "Matchserie verlassen?",
+        name: "Matchserie aufgeben?",
       });
       await expect(
         result.getByRole("region", { name: "Spiel 1 von 2 · Matchpunkte" }),
       ).toBeVisible();
-      await leaveSeries.click();
+      await forfeitSeries.click();
       await expect(confirmation).toBeVisible();
       const cancel = confirmation.getByRole("button", { name: "Abbrechen" });
       await expect(cancel).toBeFocused();
       await cancel.click();
       await expect(confirmation).toBeHidden();
-      await expect(leaveSeries).toBeFocused();
+      await expect(forfeitSeries).toBeFocused();
       await expect(
         result.getByRole("region", { name: "Spiel 1 von 2 · Matchpunkte" }),
       ).toBeVisible();
 
-      await leaveSeries.click();
+      await forfeitSeries.click();
       await page.keyboard.press("Escape");
       await expect(confirmation).toBeHidden();
-      await expect(leaveSeries).toBeFocused();
+      await expect(forfeitSeries).toBeFocused();
 
       await page.reload();
       await expect(
-        result.getByRole("button", { name: "Nächstes Serienspiel", exact: true }),
+        result.getByRole("button", {
+          name: "Nächstes Serienspiel",
+          exact: true,
+        }),
       ).toBeVisible();
-      await leaveSeries.click();
-      await confirmation.getByRole("button", { name: "Serie verlassen" }).click();
-      await expect(page.getByTestId("setup-screen")).toBeVisible();
-      await expect(result).toBeHidden();
+      await forfeitSeries.click();
+      await confirmation
+        .getByRole("button", { name: "Matchserie aufgeben" })
+        .click();
+      for (const p of [page, joiner.page]) {
+        await expect(p.getByRole("dialog")).toContainText(
+          "Joiner V107 hat die Matchserie gewonnen.",
+        );
+        await expect(
+          p
+            .getByRole("dialog")
+            .getByRole("button", { name: "Nächstes Serienspiel" }),
+        ).toHaveCount(0);
+      }
       await page.reload();
       await expect(page.getByTestId("setup-screen")).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Fortsetzen", exact: true }),
       ).toHaveCount(0);
+    } finally {
+      await joiner.context.close();
+    }
+  });
+
+  test("Serienaufgabe beendet das Warten im bereits geöffneten Folgespiel", async ({
+    page,
+    browser,
+  }) => {
+    const joiner = await newContextPage(browser, "desktop");
+    try {
+      const invite = await createHumanVsHumanSeriesLobby(page);
+      await joinHumanVsHumanLobby(joiner.page, invite);
+      await readyAndWaitForActive(page, joiner.page);
+      await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Aktuelles Spiel aufgeben" })
+        .click();
+      await joiner.page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Nächstes Serienspiel" })
+        .click();
+      const lobby = joiner.page.getByTestId("start-lobby");
+      await expect(lobby).toContainText("gewinnst du die Matchserie");
+      const result = page.getByRole("dialog");
+      await expect(result).toContainText("Dein Gegenüber wartet");
+      await joiner.page.goto("about:blank");
+      await expect(result).toContainText("endet die Matchserie ohne Gesamtsieger");
+      await expect(result).not.toContainText("Dein Gegenüber wartet");
+      await expect(result.getByRole("button", { name: "Nächstes Serienspiel" })).toBeVisible();
+      await joiner.page.goto(BASE_URL);
+      await expect(lobby).toContainText("gewinnst du die Matchserie");
+      await expect(
+        lobby.getByRole("button", { name: "Matchserie aufgeben" }),
+      ).toBeVisible();
+      await expect(result).toContainText("Dein Gegenüber wartet");
+      await expect(result).not.toContainText("endet die Matchserie ohne Gesamtsieger");
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Matchserie aufgeben" })
+        .click();
+      await page
+        .getByRole("alertdialog")
+        .getByRole("button", { name: "Matchserie aufgeben" })
+        .click();
+      await expect(page.getByRole("dialog")).toContainText(
+        "Joiner V107 hat die Matchserie gewonnen.",
+      );
+      await expect(lobby).toBeHidden();
+      await expect(
+        joiner.page.getByText(
+          "Du hast die Matchserie gewonnen. Dein Gegenüber hat aufgegeben.",
+        ),
+      ).toBeVisible();
     } finally {
       await joiner.context.close();
     }
@@ -871,6 +1293,8 @@ async function loginStatisticsAdmin(
     .getByLabel("Passwort", { exact: true })
     .fill("Statistik Browser Alpha 2026!");
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
+  await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele");
+  await page.getByRole("button", { name: "Profil", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Statistik Alpha", exact: true }),
   ).toBeVisible();
@@ -917,6 +1341,7 @@ async function activateBrowserAccount(
   await form
     .getByRole("button", { name: "Konto erstellen", exact: true })
     .click();
+  await page.getByRole("button", { name: "Profil", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: displayName, exact: true }),
   ).toBeVisible();

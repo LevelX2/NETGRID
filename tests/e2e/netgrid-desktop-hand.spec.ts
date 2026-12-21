@@ -244,9 +244,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
   }
 });
 
-test("docked actions and runs grow upward, scroll locally and keep their tooltips in view", async ({
-  page,
-}) => {
+async function showActionPanels(page: Page) {
   const web = new URL("../../apps/web/", import.meta.url);
   const css = new URL("app/globals.css", web);
   const stylesheet = readFileSync(css, "utf8").replace(
@@ -269,7 +267,7 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
         import {GameScreen} from "./features/game-board/GameScreen";
         import {PlayerPanel} from "./features/game-board/SideStatusPanels";
         import {RunTimelineOverlay} from "./features/game-board/RunTimelineOverlay";
-        const noop = () => {};
+        import {parseOverlayPositionPreference, serializeOverlayPositionPreference} from "./lib/overlay-position";
         const view = {
           side: "corp", phase: "run", turnSerial: 2, own: {identity: {}},
           servers: [{id:"hq", ice:[], root:[]}],
@@ -277,7 +275,11 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
         };
         function Fixture() {
           const [bars, setBars] = useState(true);
+          const [collapsed, setCollapsed] = useState(false);
+          const [zones, setZones] = useState(false);
           const [mode, setMode] = useState("docked");
+          const [position, setPosition] = useState({kind:"default"});
+          const save = next => setPosition(parseOverlayPositionPreference(serializeOverlayPositionPreference(next)));
           const [rows, setRows] = useState(2);
           const [handWidth, setHandWidth] = useState(0);
           const [notice, setNotice] = useState(true);
@@ -298,6 +300,8 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
                   <button onClick={()=>setRows(5)}>Mehr</button>
                   <button onClick={()=>setRows(40)}>Lang</button>
                   <button onClick={()=>setBars(!bars)}>Leisten</button>
+                  <button onClick={()=>setCollapsed(!collapsed)}>Chronik</button>
+                  <button onClick={()=>setZones(!zones)}>Sonderzonen</button>
                   <button onClick={()=>setRows(0)}>Run</button>
                   <button onClick={()=>setHandWidth(handWidth === 1100 ? 350 : 1100)}>Handbreite</button>
                   <button onClick={()=>setNotice(!notice)}>Hinweis</button>
@@ -305,7 +309,9 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
                 </div>
               </ActiveMatchChrome>
               {notice && <div className="matchNotice" role="status">Über die Starthand entscheiden</div>}
-              <GameScreen chronicleWidth="wide" playerBars={bars} inlineRun={mode==="docked"}
+              <GameScreen chronicleWidth={collapsed ? "off" : "wide"} rightRailCollapsed={collapsed}
+                playerBars={bars} inlineRun={mode==="docked"}
+                specialZones={zones && <div className="specialZoneStrip">Zone</div>}
                 playerPanel={<PlayerPanel view={view} title="Du" showResourceStats={false} scoreAreaCards={[]} windowControls={controls} />}
                 runWindow={!rows && <RunTimelineOverlay inline view={view} legalActions={[]} runActions={[]} cardDetailsById={{}} />}
                 actions={rows && mode==="docked" ? actions : null}
@@ -314,7 +320,7 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
                 </DesktopHand>}>
                 <div style={{height:1700}} />
               </GameScreen>
-              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay position={{kind:"default"}} onPosition={noop} onDock={()=>setMode("docked")}>{actions}</FloatingActionPanelOverlay>}
+              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay position={position} onPosition={save} onDock={()=>setMode("docked")}>{actions}</FloatingActionPanelOverlay>}
             </main>
           </IntlProvider>;
         }
@@ -343,6 +349,69 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
       await page.addStyleTag({ content: file.text });
     else await page.addScriptTag({ content: file.text });
   }
+}
+
+test("floating actions keep the dropped corner across content and viewport changes", async ({
+  page,
+}) => {
+  await showActionPanels(page);
+  await page.locator(".priorityHoldToggle + .actionPanelModeToggle").click();
+  const panel = page.getByTestId("floating-legal-actions");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const bounds = () =>
+    panel.evaluate((element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      return { left, right, top, bottom };
+    });
+  await button("Mehr").click();
+  for (const x of ["left", "right"] as const) {
+    for (const y of ["top", "bottom"] as const) {
+      const start = await bounds();
+      const left =
+        x === "left" ? 64 : desktop.width - (start.right - start.left) - 64;
+      const top =
+        y === "top" ? 92 : desktop.height - (start.bottom - start.top) - 92;
+      await page.mouse.move(start.left + 20, start.top + 16);
+      await page.mouse.down();
+      await page.mouse.move(left + 20, top + 16, { steps: 4 });
+      await page.mouse.up();
+      const dropped = await bounds();
+      expect(Math.abs(dropped.left - left)).toBeLessThan(1);
+      expect(Math.abs(dropped.top - top)).toBeLessThan(1);
+      const checkAnchor = async () => {
+        const now = await bounds();
+        expect(Math.abs(now[x] - dropped[x])).toBeLessThan(1);
+        expect(Math.abs(now[y] - dropped[y])).toBeLessThan(1);
+        await expect(panel).toBeInViewport({ ratio: 1 });
+      };
+      await button("Lang").click();
+      await checkAnchor();
+      expect(
+        await panel
+          .locator(".actionPanelFloatingBody")
+          .evaluate((el) => el.scrollHeight > el.clientHeight),
+      ).toBe(true);
+      // The expanded panel can cover the fixture controls.
+      await button("Run").press("Enter");
+      await expect(panel).toHaveCount(0);
+      await button("Lang").click();
+      await checkAnchor();
+      await page.setViewportSize({ width: 580, height: 390 });
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      await page.setViewportSize(desktop);
+      await button("Mehr").press("Enter");
+      await checkAnchor();
+    }
+  }
+  await panel.getByRole("button", { name: "Aktionsfenster andocken" }).click();
+  await expect(page.locator(".actionDock")).toBeVisible();
+});
+
+test("docked actions and runs grow upward, scroll locally and keep their tooltips in view", async ({
+  page,
+}) => {
+  await showActionPanels(page);
   const dock = page.locator(".actionDock");
   const toggle = page.locator(".priorityHoldToggle + .actionPanelModeToggle");
   const button = (name: string) =>
@@ -374,8 +443,27 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
   await expect(toggle).toHaveAccessibleName("Aktionsfenster schweben lassen");
   await toggle.hover();
   await expect(page.getByRole("tooltip")).toBeInViewport({ ratio: 1 });
+  const field = page.getByTestId("active-board");
+  const sidebar = page.locator(".main > .sidePanel");
+  const docked = (await field.boundingBox())!;
+  const left = (await sidebar.boundingBox())!.x;
   await toggle.click();
   await expect(dock).toBeHidden();
+  await expect(sidebar).toBeHidden();
+  const expanded = (await field.boundingBox())!;
+  expect(expanded.x).toBe(left);
+  expect(expanded.width).toBeGreaterThan(docked.width);
+  expect(expanded.x + expanded.width).toBe(docked.x + docked.width);
+  await button("Chronik").click();
+  const full = (await field.boundingBox())!;
+  expect(full.x).toBe(left);
+  expect(full.width).toBeGreaterThan(expanded.width);
+  await button("Chronik").click();
+  await button("Sonderzonen").click();
+  await expect(sidebar.locator(".specialZoneStrip")).toBeVisible();
+  expect((await field.boundingBox())!.x).toBe(docked.x);
+  await button("Sonderzonen").click();
+  await expect(sidebar).toBeHidden();
   await expect(page.getByTestId("floating-legal-actions")).toBeVisible();
   await expect(toggle).toHaveAccessibleName("Aktionsfenster andocken");
   await button("Option 0").hover();
@@ -385,8 +473,12 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
     "aria-pressed",
     "false",
   );
+  await button("Handbreite").click();
   await toggle.press("Enter");
   await expect(dock).toBeVisible();
+  expect((await field.boundingBox())!.width).toBe(docked.width);
+  await checkDockWhileScrolling(".desktopHandCards");
+  await button("Handbreite").click();
   await checkDockWhileScrolling();
   await page.setViewportSize({ width: 1181, height: 560 });
   await button("Kopfzeile").click();

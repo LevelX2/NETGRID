@@ -35,7 +35,9 @@ describe("action panel help tooltip", () => {
     expect(genericChoiceSource).toContain(
       "const label = choiceOptionPresentationLabel(",
     );
-    expect(genericChoiceSource).toContain("displayLabel={label}");
+    expect(genericChoiceSource).toContain(
+      "displayLabel={numeric ? String(option.value) : label}",
+    );
     expect(genericChoiceSource).toContain(
       "label={tooltip ? `${label}. ${tooltip}` : label}",
     );

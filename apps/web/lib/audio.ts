@@ -20,7 +20,8 @@ const premiumAudioEngine = new AudioAssetEngine({
 export function seriesAudioOutcome(
   result: GameResultSummary,
 ): GameResultSummary["viewerOutcome"] {
-  if (result.series?.status !== "finished") return result.viewerOutcome;
+  if (result.series?.status !== "finished" || result.series.viewerSeriesOutcome === "no_winner")
+    return result.viewerOutcome;
   return result.series.viewerSeriesOutcome;
 }
 
@@ -94,16 +95,30 @@ export function playLobbyJoined(volume: number): void {
   const context = audioContext();
   if (!context) return;
   const start = context.currentTime;
-  [523.25, 783.99].forEach((frequency, index) =>
+  // Two calls with a higher, longer final note, distinct from the start jingle.
+  const level = Math.min(1, volume);
+  for (const [offset, frequency, duration] of [
+    [0, 659.25, 0.34],
+    [0.18, 987.77, 0.5],
+    [0.68, 659.25, 0.34],
+    [0.86, 1318.51, 0.76],
+  ] as const) {
+    const note = { group: "match-start", start: start + offset } as const;
     scheduleTone(context, {
-      group: "match-start",
-      start: start + index * 0.13,
+      ...note,
       frequency,
-      duration: 0.18,
-      gain: Math.min(1, volume) * 0.05,
+      duration,
+      gain: level * 0.16,
       type: "sine",
-    }),
-  );
+    });
+    scheduleTone(context, {
+      ...note,
+      frequency: frequency / 2,
+      duration: duration * 0.8,
+      gain: level * 0.075,
+      type: "triangle",
+    });
+  }
 }
 
 export function playMatchStartJingle(volume: number): void {
