@@ -2099,8 +2099,8 @@
         "de": "Datenfort-Neukartierung",
         "fr": "Reconfiguration des forts"
       },
-      "printedSpecSHA256": "0864ec6a24cdc59e695ca5bcf01944ea8e0af40f934c125c32b7ca5fe614cb29",
-      "rulesTextSHA256": "e15348b58e42a0b747bef857a0947cb8124e1a87a337672ab974fb20c0d73da2",
+      "printedSpecSHA256": "c9e3ecc46e8a32bc97f41b3104f76dbf3d4c7f2dea6d6e1e8a314d227e4c842e",
+      "rulesTextSHA256": "ae395266937df458d60275cede04b86e25b713066e56dc320d8eab21e50b4c15",
       "subtypes": [
         "gray_ops"
       ],
@@ -2121,8 +2121,8 @@
         "sha256": "73ce4d1d5cbead43b85bbfc5f6866f5a005ccbf87107aa0f6d9fbb2cbc3f0f58"
       },
       "en": {
-        "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-en-95cffa94d7c3d932.webp",
-        "sha256": "95cffa94d7c3d9326635f454650f5dc062c1872d23d82193c40cf5b796816a22",
+        "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-en-67d029d43e707f62.webp",
+        "sha256": "67d029d43e707f625e59a3a236065cb9b325317ecbf582ac4c2654aef1a42b23",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Dumpster cannot be installed on the Archives.\n*Runner is now encountering the outermost piece of rezzed ice on the Archives, instead of passing Dumpster. The run is now considered to be a run on the Archives. If there is no rezzed ice on the Archives, Runner is considered to have passed the last piece of ice on the Archives.",
+      "Do not install Dumpster on the Archives.\n\n*Instead of passing Dumpster, the Runner encounters the outermost rezzed ice on the Archives. The run is now on the Archives. If there is no rezzed ice there, the Runner is considered to have passed the last ice on the Archives.",
     localizations: {
       fr: {
         title: "Benne à ordures",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Müllcontainer",
         rulesText:
-          "Installiere Dumpster nicht an dem Archiv.\n\n*Statt Dumpster zu passieren, begegnet der Runner dem äußersten gerezzten ICE des Archivs. Der Run führt nun auf das Archiv. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
+          "Installiere Müllcontainer nicht am Archiv.\n\n*Statt Müllcontainer zu passieren, begegnet der Runner dem äußersten gerezzten ICE des Archivs. Der Run führt nun auf das Archiv. Ohne gerezztes ICE dort gilt das letzte ICE als passiert.",
       },
     },
   },

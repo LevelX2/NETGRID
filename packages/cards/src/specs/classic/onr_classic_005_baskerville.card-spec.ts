@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*Do 2 Net damage.\n*Trace 5 - If trace is successful, give Runner a Baskerville counter. Each counter does 2 Net damage at the start of each run. Runner may remove a Baskerville counter by taking an action to spend [3].\n*End the run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Baskerville is reduced by [5].",
+      "*Do 2 Net damage.\n*Trace 5 – If successful, give the Runner a Baskerville counter. Each counter does 2 Net damage at the start of each run. The Runner may spend an action and [3] to remove a Baskerville counter.\n*End the run.\n\nIf the Runner has used a noisy icebreaker during this run, reduce the rez cost of Baskerville by [5].",
     localizations: {
       fr: {
         title: "Baskerville",

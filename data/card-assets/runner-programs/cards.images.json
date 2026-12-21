@@ -5253,7 +5253,7 @@
       "printingId": "onr_classic_027_early-worm",
       "sourceSetId": "classic",
       "collectorNumber": "C027",
-      "printedSpecSHA256": "36de9190cc3c24fb410643345937d81015f781f1e9c88b37a716a62b514f6fa2",
+      "printedSpecSHA256": "bd3b7c2bc392d31bf9b816528e30df40c7e2b74642e0e25e24083cfc31633af1",
       "title": {
         "de": "Frühwurm",
         "en": "Early Worm",
@@ -5274,8 +5274,8 @@
         "sha256": "6a3b49d76102d65c2dfe572242ce57ad6ef5d11523ec2cc019a699b8111a9664"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_027_early-worm-de-7122b8d460f39d64.webp",
-        "sha256": "7122b8d460f39d64ae0382c701de811172108ad3e3c81b58de7203f0756f3af2",
+        "file": "generated-runner-programs/onr_classic_027_early-worm-de-c1b65da0763353a4.webp",
+        "sha256": "c1b65da0763353a4f8d36121c7127fcff617f9ab49296d7873ede2dbc5e6398b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -5286,8 +5286,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_027_early-worm-en-bbbbfba667a53e1f.webp",
-        "sha256": "bbbbfba667a53e1f19963bd7f64dbc5d4dcc7f94b8a30f62373da75661ebc3ef",
+        "file": "generated-runner-programs/onr_classic_027_early-worm-en-4e13eb5c5f5788e9.webp",
+        "sha256": "4e13eb5c5f5788e9fef6adf2edad2614770fb1e25e17e99fd3b3f339d7120c07",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -5307,7 +5307,7 @@
       "printingId": "onr_classic_028_matador",
       "sourceSetId": "classic",
       "collectorNumber": "C028",
-      "printedSpecSHA256": "5208f02c1a715dddeaf444d00b45cde802f5286cf9b09103de75f3861cd6f767",
+      "printedSpecSHA256": "09506f9e87370a73c11099d32a4171805853f2bba7b3d64c6df73ffde278d4c8",
       "title": {
         "de": "Matador",
         "en": "Matador",
@@ -5328,8 +5328,8 @@
         "sha256": "7012aebeba2a28bb23f2b419e0b4e208658316d40611fdd1b9ad32b06921b05f"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_028_matador-de-40da53d5f4f0016b.webp",
-        "sha256": "40da53d5f4f0016b180720eece03a89b82999b64d0d2fe19e470c7de5831193a",
+        "file": "generated-runner-programs/onr_classic_028_matador-de-151d743ad1a4b70d.webp",
+        "sha256": "151d743ad1a4b70ded7fbab3b7e7a25fca6f65d8e6c295bddc22ee1282185129",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -5340,8 +5340,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_028_matador-en-b88824331432f15b.webp",
-        "sha256": "b88824331432f15bbf41946dbc988f50cc12d66c697735eeda5767d4f2a45abb",
+        "file": "generated-runner-programs/onr_classic_028_matador-en-9cfd3fd8b6e662b8.webp",
+        "sha256": "9cfd3fd8b6e662b8963a0fa16303c9367b957519bfa8ba4031e8029827f5a143",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -5361,7 +5361,7 @@
       "printingId": "onr_classic_029_ms-todon",
       "sourceSetId": "classic",
       "collectorNumber": "C029",
-      "printedSpecSHA256": "ccb0694e0d363e7dab6e6cc08d807a6f4b9a4a3c08ee230fd7bfda36b50295fd",
+      "printedSpecSHA256": "5c3d5eff9b1a93d5fff79de92a78ed8f1b9521f03a67e5d459cfa0df10a6eb57",
       "title": {
         "de": "MS-todon",
         "en": "MS-todon",
@@ -5382,8 +5382,8 @@
         "sha256": "852df036a4142d4cadc56e7ec3bf2124d4fcfd8f3232b4513663b1a72eeb1752"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_029_ms-todon-de-cb31df00837ae7df.webp",
-        "sha256": "cb31df00837ae7df9b67f2761027e735f913b2e8544748d94a0d70e2980d81d6",
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-de-7b3f4c36812735ae.webp",
+        "sha256": "7b3f4c36812735ae61908bb32dffb8feb44f86e93b953e79ec20270aa68033b5",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -5394,8 +5394,8 @@
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_029_ms-todon-en-f8437e4c8a9b211b.webp",
-        "sha256": "f8437e4c8a9b211b2a6dc840d40e33685b5dd548d60a82255b2d419f516f6bb9",
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-en-160cc85168d2a5e8.webp",
+        "sha256": "160cc85168d2a5e8d30e388cba90e212acd3848bbbacd84e4441b6b8165bbdf4",
         "layout": {
           "ruleFont": 33,
           "titleFont": 57,
@@ -5415,7 +5415,7 @@
       "printingId": "onr_classic_030_psychic-friend",
       "sourceSetId": "classic",
       "collectorNumber": "C030",
-      "printedSpecSHA256": "1cb064dacc9036c9aad4b21589e4986de1f007d93ef8582382ce8e51b41cf234",
+      "printedSpecSHA256": "9c09fdbfde09a68b7fccc8aa1a5cebede7c0ff9048f75b2609f1e8c401e04b7e",
       "title": {
         "de": "Gedankenfreund",
         "en": "Psychic Friend",
@@ -5436,20 +5436,20 @@
         "sha256": "437c3d03a4639ce78828fd811c61d976ce8a6a682806f72a89e297bb2430faf1"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_030_psychic-friend-de-5e1411c25597d1ab.webp",
-        "sha256": "5e1411c25597d1ab937f47649b5bdfe4486a535c8687945f2d1daeac857991ca",
+        "file": "generated-runner-programs/onr_classic_030_psychic-friend-de-8d70c4911192b75d.webp",
+        "sha256": "8d70c4911192b75da8be545b383d2677e4eda35ef42942821f0051e55ea15c50",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 807.7599999999999,
+          "bottom": 763.4799999999999,
           "limit": 977,
-          "lineCount": 3
+          "lineCount": 2
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_030_psychic-friend-en-8206d5642763a0c2.webp",
-        "sha256": "8206d5642763a0c2c1eb93c1b3387ad714f643b4499d5ffa040f3da6db34ffda",
+        "file": "generated-runner-programs/onr_classic_030_psychic-friend-en-34f2afdc0680494f.webp",
+        "sha256": "34f2afdc0680494faeeefe48769549b7843443343c4c5e94c95634d17d49b0a1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
@@ -5469,7 +5469,7 @@
       "printingId": "onr_classic_031_rent-i-con",
       "sourceSetId": "classic",
       "collectorNumber": "C031",
-      "printedSpecSHA256": "fac972e6cee1a47ada736f5578aaf2c2ae869391a5342e215b2f23148fd8964d",
+      "printedSpecSHA256": "91f3c5d4b7e335001cac5d1c1cbdd63845d44f63eb0357306e19d42cca242b48",
       "title": {
         "de": "Miet-Ikone",
         "en": "Rent-I-Con",
@@ -5490,20 +5490,20 @@
         "sha256": "61d64f46621d8ed7f87b8ad9c51290fbd5aa0c3597b569820c8bd4ab49ec40f2"
       },
       "de": {
-        "file": "generated-runner-programs/onr_classic_031_rent-i-con-de-06b1a88f0c6b305f.webp",
-        "sha256": "06b1a88f0c6b305f8c84bd487617ee7c092e816c44bff59d84f7c685c22811d8",
+        "file": "generated-runner-programs/onr_classic_031_rent-i-con-de-4fd3aba60d3d8b84.webp",
+        "sha256": "4fd3aba60d3d8b84706236514cf30e1546f6927bc730114b10af76c4d7fb65e1",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 852.0399999999998,
+          "bottom": 807.7599999999999,
           "limit": 977,
-          "lineCount": 4
+          "lineCount": 3
         }
       },
       "en": {
-        "file": "generated-runner-programs/onr_classic_031_rent-i-con-en-866e883f53c3561d.webp",
-        "sha256": "866e883f53c3561d7e2ba2d6dd190795f38281348c8122a6f546932ef3d67daa",
+        "file": "generated-runner-programs/onr_classic_031_rent-i-con-en-c7799fc2e177453b.webp",
+        "sha256": "c7799fc2e177453bd6d7c0ea9e9c8c8dc0f07bd8462865196f1e935e17309ecf",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,

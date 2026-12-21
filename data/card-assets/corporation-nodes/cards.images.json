@@ -2718,8 +2718,8 @@
         "de": "Geschützte Reserven",
         "fr": "Réserves protégées"
       },
-      "printedSpecSHA256": "f4bd07e3fd30547e512d875fbfd05d569d76564d5af63e28045196de2e479ec7",
-      "rulesTextSHA256": "fedc4865b21104cd4b8acc6355b649313f1c17d64b63b51c066d6791f922a3ff",
+      "printedSpecSHA256": "bec8baaa79fc1bb2349bba25d4c2dd8a159df01b58ec160d050b2f34d428448a",
+      "rulesTextSHA256": "5ddf23b6bb98ffd8700f647778db05678838b795de3b2d2aa5c45729e779d485",
       "subtypes": [
         "transactions"
       ],
@@ -2738,16 +2738,16 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_053_protected-resources.webp",
-        "sha256": "607270da9fdf034c5743ae7fb3b5bb4bfc5c2670edd53326756b148d82fdf583"
+        "sha256": "ff88a432725217b30d62c29de8b8b1307aae74c3c66dc91efcf6b2f9f8f551d3"
       },
       "en": {
-        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-7bec50524e5ca2b3.webp",
-        "sha256": "7bec50524e5ca2b3af4a8aae6907e4654326bb628f91d16d4b84e81dc1e94856",
+        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-311185f35796a54f.webp",
+        "sha256": "311185f35796a54f76d199c3db1df91ec11666d9c3d49dfdeb026d3b7bd76af7",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 924.0399999999998,
+          "bottom": 940.5999999999998,
           "limit": 977,
           "lineCount": 6
         }
