@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ Roll a die. If the roll is below the RIP counter total on Runner icebreakers, end the run.\nAfter encounter: 1 RIP counter per icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+      "→ Roll a die. If the roll is below the RIP counter total on Runner icebreakers, end the run.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Elektronenwall",

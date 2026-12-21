@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ Do 1 brain damage.\n→ Do 1 brain damage.\n→ Do 1 brain damage and end the run.\n+1 strength per RIP counter on Runner icebreakers.\nAfter encounter: 1 RIP counter per icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+      "→ Do 1 brain damage.\n→ Do 1 brain damage.\n→ Do 1 brain damage and end the run.\n+1 strength per RIP counter on Runner icebreakers.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Sparticus",

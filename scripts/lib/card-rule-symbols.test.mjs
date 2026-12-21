@@ -62,6 +62,22 @@ test("Security Pays prints both credit gains as coins and preserves its ICE thre
   }
 });
 
+test("RIP emphasizes German stealth, noisy and inflected killer references only in German rules", () => {
+  const text = "Tarnung, Auffällige Icebreaker und Killern. Tarnungsfeld, Killernetz.";
+  const bold = (options) =>
+    ruleTextGroups(text, options)
+      .flatMap((group) => group.items)
+      .filter((item) => item.bold)
+      .map((item) => item.text);
+  assert.deepEqual(bold({ germanRipTerms: true }), [
+    "Tarnung",
+    "Auffällige",
+    "Icebreaker",
+    "Killern",
+  ]);
+  assert.deepEqual(bold({}), ["Icebreaker"]);
+});
+
 test("Region reminders require both the structured subtype and a separate canonical paragraph", () => {
   const note = "Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.";
   const text = `Move ice.\n\n${note}`;
@@ -242,10 +258,10 @@ test("credit numbers use white ink on a black coin on the dark Runner rules pane
 });
 
 // Read the actual literal DE/EN texts and unadorned titles of these CardSpecs.
-function canonicalSample(filename, locale) {
+function canonicalSample(filename, locale, setId = "maintenance-window") {
   const source = readFileSync(
     new URL(
-      `../../packages/cards/src/specs/maintenance-window/${filename}.card-spec.ts`,
+      `../../packages/cards/src/specs/${setId}/${filename}.card-spec.ts`,
       import.meta.url,
     ),
     "utf8",
@@ -274,6 +290,29 @@ function canonicalSample(filename, locale) {
 function assertRawRoundTrip(text, groups) {
   assert.equal(ruleTextFromGroups(groups), text);
 }
+
+test("RIP separates both Underworld options from their shared consequence and prints the three Region notes", () => {
+  for (const locale of ["de", "en"]) {
+    const sample = (name) =>
+      canonicalSample(name, locale, "repeat-intrusion-patterns").text;
+    const choices = sample("rip_c056_underworld-resources").split("\n");
+    assert.equal(choices.length, 4);
+    assert.deepEqual(choices.map((line) => line.startsWith("• ")), [
+      false, true, true, false,
+    ]);
+    assert.match(choices[3], /2 (?:Punkte schlechte Publicity|Bad Publicity points)/u);
+    for (const name of [
+      "rip_c073_long-island-city-grid",
+      "rip_c074_roanoke-city-grid",
+      "rip_c076_shanghai-city-grid",
+    ]) {
+      const text = sample(name);
+      const note = regionRuleNote(["region"], text, name);
+      assert.equal(note.kind, "region");
+      assert.equal(note.text, text.split("\n\n").at(-1));
+    }
+  }
+});
 
 test("Nemesis prints separate choices, a credit coin and bold wear and trace terms in DE/EN", () => {
   for (const [locale, marker, trace] of [

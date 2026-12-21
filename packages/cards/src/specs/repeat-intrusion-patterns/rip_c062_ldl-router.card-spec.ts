@@ -15,7 +15,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When the Runner starts a run, put an LDL counter on LDL Router. You may rez LDL Router at the start of a run.\n\nLDL counter: Gain [1].",
+      "When the Runner starts a run, put an LDL counter on LDL Router.\nYou may rez LDL Router at the start of a run.\n\nLDL counter: Gain [1].",
     capabilityText: [
       {
         capabilityKey: ldlCounterCredit,
@@ -26,7 +26,7 @@ export const cardSpec = {
       de: {
         title: "LDL-Router",
         rulesText:
-          "Wenn der Runner einen Run beginnt, lege einen LDL-Marker auf den LDL-Router. Du darfst den LDL-Router zu Beginn eines Runs rezzen.\n\nGib 1 LDL-Marker aus: Erhalte [1].",
+          "Wenn der Runner einen Run beginnt, lege einen LDL-Marker auf den LDL-Router.\nDu darfst den LDL-Router zu Beginn eines Runs rezzen.\n\nGib 1 LDL-Marker aus: Erhalte [1].",
         capabilityText: [
           {
             capabilityKey: ldlCounterCredit,

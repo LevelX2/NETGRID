@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ Trace 3–Do 1 Net damage.\n\n→ Trace 4–Do 1 Net damage.\n\n→ Trace 5–Do 1 Net damage.\n\n→ End the run.",
+      "→ Trace 3: If successful, do 1 Net damage.\n\n→ Trace 4: If successful, do 1 Net damage.\n\n→ Trace 5: If successful, do 1 Net damage.\n\n→ End the run.",
     localizations: {
       de: {
         title: "Legionär",

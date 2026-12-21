@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When a program is about to receive a RIP counter, give it to Perpetual Access instead. If Perpetual Access has five or more RIP counters on it at the end of a run, trash Perpetual Access.",
+      "When a program is about to receive a RIP counter, give it to Perpetual Access instead.\nIf Perpetual Access has five or more RIP counters on it at the end of a run, trash Perpetual Access.",
     localizations: {
       de: {
         title: "Dauerzugriff",
         rulesText:
-          "Soll ein Programm einen RIP-Marker erhalten, lege ihn stattdessen auf Dauerzugriff. Liegen am Ende eines Runs mindestens fünf RIP-Marker auf Dauerzugriff, trashe Dauerzugriff.",
+          "Soll ein Programm einen RIP-Marker erhalten, lege ihn stattdessen auf Dauerzugriff.\nLiegen am Ende eines Runs mindestens fünf RIP-Marker auf Dauerzugriff, trashe Dauerzugriff.",
       },
       fr: {
         title: "Accès permanent",

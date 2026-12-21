@@ -26,12 +26,13 @@ test("verifies retained faces without supplying any typography, art or live sour
   await assert.rejects(verifyExistingRipFaces(copy, "/path", read), /RIP_EXISTING_FACE_PATH/u);
 });
 test("partial rendering only retains a known, unchanged source hash and layout", () => {
-  const sourceHashes = { renderer: "r", frames: "f", germanStealthLabel: "s" };
+  const sourceHashes = { renderer: "r", frames: "f", germanStealthLabel: "s", germanOpsLabels: "ops" };
   const artwork = { [printingId]: "a".repeat(64), "repeat_intrusion_patterns_rip-r001": "c".repeat(64) };
   const previous = { ...manifest, sourceHashes, artworkBindingsByPrinting: { [printingId]: artwork[printingId] } };
   assert.doesNotThrow(() => assertRipPartialRenderSafe(previous, sourceHashes, artwork, manifest.cards));
   assert.throws(() => assertRipPartialRenderSafe({ ...manifest, sourceHashes }, sourceHashes, artwork, manifest.cards), /RIP_FULL_RENDER_REQUIRED: retained artwork provenance is missing/u);
   assert.throws(() => assertRipPartialRenderSafe(previous, sourceHashes, { ...artwork, [printingId]: "b".repeat(64) }, manifest.cards), /RIP_FULL_RENDER_REQUIRED: changed retained artwork/u);
+  assert.throws(() => assertRipPartialRenderSafe(previous, { ...sourceHashes, germanOpsLabels: "other" }, artwork, manifest.cards), /RIP_FULL_RENDER_REQUIRED: germanOpsLabels changed/u);
   assert.throws(() => assertRipPartialRenderSafe(previous, { ...sourceHashes, renderer: "other" }, artwork, manifest.cards), /RIP_FULL_RENDER_REQUIRED: renderer changed/u);
   assert.throws(() => assertRipPartialRenderSafe(previous, sourceHashes, artwork, []), /RIP_FULL_RENDER_REQUIRED: removed printing/u);
 });

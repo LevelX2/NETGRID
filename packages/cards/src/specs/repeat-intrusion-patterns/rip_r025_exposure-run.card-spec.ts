@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Enthüllungsrun",
         rulesText:
-          "Führe einen Run auf ein Neben-Datenfort durch. Wenn du während des Runs einem AP-ICE begegnest oder auf einen Hinterhalt zugreifst, erhalte [2] für jede deiner Cyberpunk-Ressourcen im Spiel mit dem Untertyp Media oder Rockerboy.",
+          "Führe einen Run auf ein Neben-Datenfort durch. Wenn du während des Runs einem AP-ICE begegnest oder auf einen Hinterhalt zugreifst, erhalte [2] für jede deiner Cyberpunk-Ressourcen im Spiel mit dem Untertyp Medien oder Rockerboy.",
       },
       fr: {
         title: "Piratage d’investigation",

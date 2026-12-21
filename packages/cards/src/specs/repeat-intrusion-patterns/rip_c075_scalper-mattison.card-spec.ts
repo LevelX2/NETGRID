@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Subsidiary fort only. While rezzed, the Runner cannot trash other cards in or on this fort, even during the run that trashes Scalper. If the Runner trashes Scalper, return all advanced cards inside this fort to HQ.",
+      "Install only in a subsidiary fort.\nWhile Scalper Mattison is rezzed, the Runner cannot trash other cards in or on this fort, even during the run in which they trash Scalper Mattison.\nIf the Runner trashes him, return all cards with advancement counters inside this fort to HQ.",
     localizations: {
       de: {
         title: "Scalper Mattison",
         rulesText:
-          "Installiere diese Karte nur in einem Neben-Datenfort.\nSolange Scalper Mattison gerezzt ist, darf der Runner keine anderen Karten in oder an diesem Fort trashen. Das gilt auch für den Run, in dem er Scalper Mattison trasht. Trasht er ihn, nimm alle Karten mit Entwicklungsmarkern aus diesem Fort ins HQ zurück.",
+          "Installiere diese Karte nur in einem Neben-Datenfort.\nSolange Scalper Mattison gerezzt ist, darf der Runner keine anderen Karten in oder an diesem Fort trashen. Das gilt auch für den Run, in dem er Scalper Mattison trasht.\nTrasht er ihn, nimm alle Karten mit Entwicklungsmarkern aus diesem Fort ins HQ zurück.",
       },
       fr: {
         title: "Scalper Mattison",

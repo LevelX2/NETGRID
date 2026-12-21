@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ For the rest of the run, all encountered ICE have +1 strength.\n→ Runner loses 1 credit from each stealth source.\n+1 strength per RIP counter on Runner icebreakers.\nAfter encounter: 1 RIP counter per icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+      "→ For the rest of the run, all encountered ICE have +1 strength.\n→ Runner loses 1 credit from each stealth source.\n+1 strength per RIP counter on Runner icebreakers.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Pudel",

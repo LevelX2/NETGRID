@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Trash Kamikaze: Break all subroutines on the encountered ice if Kamikaze has at least its strength. Whenever you use this ability, lose all bits from stealth cards.\n\n[2]: +1 strength.",
+      "Trash Kamikaze: Break all subroutines on the encountered ice if Kamikaze has at least its strength. Whenever you use this ability, lose all credits from stealth cards.\n\n[2]: +1 strength.",
     localizations: {
       de: {
         title: "Kamikaze",

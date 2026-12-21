@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [3] at the start each run. When each run is over, pay [3]. For each run after the first in a turn, take 1 meat damage when the run is complete; this damage cannot be prevented.",
+      "At the start of each run, gain [3].\nAt the end of each run, pay [3].\nAt the end of each run after the first in a turn, suffer 1 meat damage. This damage cannot be prevented.",
     localizations: {
       de: {
         title: "Celeritine™-Autoinjektor",
         rulesText:
-          "Erhalte zu Beginn jedes Runs [3]. Zahle am Ende jedes Runs [3]. Erleide bei Abschluss jedes Runs nach dem ersten Run eines Zuges 1 Fleischschaden. Dieser Schaden kann nicht verhindert werden.",
+          "Erhalte zu Beginn jedes Runs [3].\nZahle am Ende jedes Runs [3].\nAb dem zweiten Run eines Zuges erleidest du am Ende jedes Runs 1 Fleischschaden. Dieser Schaden kann nicht verhindert werden.",
       },
       fr: {
         title: "Auto-injecteur Celeritine™",

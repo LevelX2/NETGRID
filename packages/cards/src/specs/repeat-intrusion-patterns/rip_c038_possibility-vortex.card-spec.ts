@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ Give a breaker 1 RIP if any breaker has RIP.\n→ End the run.\n+1 strength per RIP on all icebreakers.\nAfter encounter: give each breaker used 1 RIP.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+      "→ If an icebreaker has a RIP counter, put 1 RIP counter on an icebreaker of your choice.\n→ End the run.\n+1 strength per RIP counter on the Runner’s icebreakers.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Wirbel der Möglichkeiten",
