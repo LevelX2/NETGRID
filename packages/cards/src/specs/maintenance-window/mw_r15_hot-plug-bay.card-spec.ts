@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "+1 maximum hand size.\n\nOverload: During your run, just before encountering rezzed ice: Install 1 program from your hand without an additional action. Pay 3 fewer credits, to a minimum of 0. While overloaded, this card does not increase your maximum hand size.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload counter: no active abilities.)",
+      "+1 maximum hand size.\n\nOverload: During your run, just before encountering rezzed ICE: Install 1 program from your hand without an additional action. Pay 3 credits less, to a minimum of 0 credits. While overloaded, this card does not increase your maximum hand size.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload counter: no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("install_grip_program_before_encounter"),

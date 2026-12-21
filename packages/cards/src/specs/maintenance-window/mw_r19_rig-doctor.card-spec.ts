@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "The first program you install from your hand on each of your turns costs 3 credits less, to a minimum of 0. This discount applies only once across all copies each turn.",
+      "The first program you install from your hand on each of your turns costs 3 credits less, to a minimum of 0 credits. This discount applies only once across all copies each turn.",
     flavorText: "Imani’s sign hung crooked. Her solder joints never did.",
     localizations: {
       fr: {

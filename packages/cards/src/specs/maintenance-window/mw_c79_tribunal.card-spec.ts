@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ The Runner chooses and trashes 1 of their installed programs.\n→ The Runner chooses and trashes 1 of their installed hardware cards.\n→ Do 2 net damage.\n→ End the run.\n\nAfter an encounter in which the Runner breaks all subroutines on Tribunal, put 2 wear counters on it.",
+      "→ The Runner chooses and trashes 1 of their installed programs.\n→ The Runner chooses and trashes 1 of their installed hardware cards.\n→ Do 2 Net damage.\n→ End the run.\n\nAfter an encounter in which the Runner breaks all subroutines on Tribunal, put 2 wear counters on it.",
     localizations: {
       fr: {
         title: "Tribunal",

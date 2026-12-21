@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Overload: Just after passing rezzed ice, if you broke all its subroutines (at least 1) during that encounter, 2 credits: Derez it. The run continues.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload counter: no active abilities.)",
+      "Overload: Just after passing rezzed ICE, if you broke all its subroutines (at least 1) during that encounter, 2 credits: Derez it. The run continues.\n\nMaintenance: 1 action + 1 credit.\n\n(Overload counter: no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("derez_fully_broken_passed_ice"),

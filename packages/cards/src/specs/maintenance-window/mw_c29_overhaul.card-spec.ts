@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose one:\n• For 1 installed overloaded card you control, pay its printed maintenance credits minus 2 (minimum 0, no other modifiers). Then remove its overload counter.\n• Repair: Remove 1 or 2 wear counters from 1 installed ice you control.",
+      "Choose one:\n• For 1 installed overloaded card you control, pay its printed maintenance cost minus 2 credits (minimum 0 credits, no other modifiers). Then remove its overload counter.\n• Repair: Remove 1 or 2 wear counters from 1 installed ICE you control.",
     localizations: {
       fr: {
         title: "Révision complète",
