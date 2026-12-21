@@ -1215,6 +1215,121 @@ bedingtem Zugriff von ½ noch 15. Eine ganz offene Agenda mit gleichem
 Grundwert behielte 10. Die Gegenproben begründen eine Abstufung. Sie
 bestimmen weder ein optimales Gewicht noch eine Gewinnquote.
 
+#### Agenda in HQ halten
+
+Der Zusatz `--hq-hold` vergleicht den sofortigen Einbau mit dem Halten
+**derselben Karte**. Er setzt einen ausdrücklich gewählten Abschlag voraus.
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts dev01 90 --plan-competition --development-discount 50 --hq-hold
+```
+
+Der [Simulator](../../../packages/ai/src/simulation/corp-agenda-hq.ts)
+prüft, ob mindestens ein zugelassener Weg diese Agenda aus der ursprünglichen
+Hand für einen Klick und null Credits einbaut. Er wertet die bereits
+ermittelten Stellungen vor dem ersten Runner-Klick aus. Die aktuelle
+Handgröße kann sich unterwegs ändern, etwa durch eine Geldoperation.
+
+- `hold.access` ist die Chance, bei **einem gezielten Run** genau diese
+  Agenda zu sehen. Die Rechnung lautet
+  `Chance auf Zugang zu HQ × min(Karten je Zugriff, Handgröße) / Handgröße`.
+  Der Runner kann auch andere Ziele wählen. Wiederholte Runs stecken
+  weiterhin in der separaten Schätzung des möglichen Punkteverlusts.
+- Für `hold.window` zählen Einbau, fehlende Marker, verfügbare Klicks und
+  die verbleibenden Pflichtziehungen aus F&E. In der Mehrschrittvorschau kostet jeder fehlende
+  Credit einen weiteren Geldklick. Beim direkten letzten Klick muss die
+  Wertungsreserve nach der Verteidigung schon gedeckt sein.
+  `oneMoreCreditWindow` zeigt, ob ein Credit mehr bei gleichen
+  Verteidigungskosten eine frühere Wertung erlaubt.
+- Im nächsten Corp-Zug beträgt der gewöhnliche Grundwert
+  `14 + 3 × Agendapunkte`, im übernächsten `6 + Agendapunkte`.
+  Später gibt es keinen Bonus. Die [lineare Bewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+  rechnet für HQ mit `(Grundwert − 3 für den Einbauklick) × (1 − Abschlag × Zugriff)`.
+  Die drei Punkte entsprechen dem bisherigen Klickwert. Der Ansatz ist
+  eine Annahme. Der spätere Einbau ist weder zugesichert noch gebunden.
+  `counted` zeigt, ob diese Aussicht die beste ist. Sie wird keiner
+  anderen Agenda zugeschlagen und erhält keine Siegprämie.
+  `originHold` zeigt ihren Ausgangswert bei einem Vergleich der Änderungen.
+
+**Wann kippt die Wahl?** In der [Gegenprobe mit zwei Karten in HQ](../../../packages/ai/src/simulation/corp-agenda-hq.native.test.ts)
+sind zunächst beide Ziele offen. Die Agenda braucht dank Executive Extraction
+zwei Marker für einen Punkt.
+Einbau und beide Marker passen noch in den nächsten Zug. Bei 50 % Abschlag
+ergeben sich folgende Beiträge zur Bewertung.
+
+| Sichtbarer Schutz und Zugriff | Agenda in HQ | Agenda im Fort | Wahl |
+| --- | ---: | ---: | --- |
+| Ein Zugriff auf zwei Karten | 10,5 | 8,5 | Halten |
+| HQ Interface sieht beide Karten | 7 | 8,5 | Einbau beibehalten |
+| HQ geschützt, HQ Interface installiert | 14 | 8,5 | Halten |
+| Fort geschützt, ein Zugriff auf HQ | 10,5 | 17 | Einbauen |
+
+Die [ausgespielten Gegenproben](../../../packages/ai/src/simulation/corp-draw-hq-hold-deadline.native.test.ts)
+bestätigen den Unterschied zwischen zwei und drei Markern. Eine
+Wertungssperre im Einbauzug verschiebt das Fenster auch bei nur zwei
+Markern. Für Synthetic Intelligence meldet die Engine diese Sperre
+am Einbauangebot. Der Bericht zeigt sie als `scoreBlockedOnInstallTurn`.
+Bei fehlender oder widersprüchlicher Zeitprüfung der Einbauangebote
+bleibt der Vergleich offen.
+
+Die [HQ-Runs](../../../packages/ai/src/simulation/corp-draw-hq-hold-access.native.test.ts)
+trennen die einzelne Karte vom Handrisiko. Bei zwei Zugriffen auf
+drei Karten bleibt die Trefferchance für die erste Agenda bei ⅔.
+Ersetzt eine weitere Agenda mit drei Punkten eine Füllkarte, steigt
+der erwartete Punktwert der aufgedeckten Karten von 4/3 auf 10/3.
+
+**Wann reicht das Geld nicht als Grund zum Warten?** In `dev01` braucht
+die betrachtete Ein-Punkt-Agenda drei Marker. Nach der bereits gespielten
+Operation bleiben bei Index 5 vier Handkarten. Der Geldklick ergibt
+`(7 − 3) × (1 − 0,5 × ¼) = 3,5`. Der Einbau bringt 8,5, weil er die
+Wertung schon im nächsten Zug ermöglicht. Bei 100 % Abschlag löst der
+HQ-Wert dagegen den vorherigen Gleichstand zugunsten des Geldklicks auf
+(−285 zu −288). Die [isolierte Gegenprobe](../../../packages/ai/src/simulation/corp-ice-destination.native.test.ts)
+lässt den ersten Schritt dazu unverändert. Bei freier Wahl ab Index 4
+gewinnen mit 50 % weiterhin die beiden Geldklicks. Die fünf Handkarten am
+Anfang und Ende geben jeweils 3,6. Der Betrag hebt sich in der Differenz auf.
+
+**Welche Rolle spielen Gegner und Deck?** `planningContext` zeigt die bisherigen
+Runstarts, den Druck auf HQ, F&E und Forts, sichtbare Brecher und Credits
+sowie die Ziele des eigenen Decks und die dafür verfügbaren Kartengruppen.
+Die [Stellungsvorschau](../../../packages/ai/src/plans/corp-position-value.ts)
+nutzt Druck und Deckziele. Im HQ-Wert verändern die sichtbaren Mittel des
+Runners den Zugang und die Zahl der Zugriffe. Druckwerte sind keine
+Angriffswahrscheinlichkeiten. Auch der Name einer Deckstrategie gibt
+keinen pauschalen Zuschlag.
+
+**Woran erkennt man wiederholtes Abwarten?** `hqTurns` erfasst für
+reguläre Corp und Versuchsvariante getrennt die erste Hauptaktion jedes
+beobachteten Zuges, auch ohne freie Planwahl. `repeated` zählt dieselben
+Agenden in HQ wie am vorigen Messpunkt, `installableAgain` die an beiden
+Zeitpunkten legal einbaubaren Exemplare. Ein Exemplar zählt unabhängig
+von der Zahl seiner Einbauorte einmal. `moneyClicks` und `installed`
+zählen die ausgeführten Geldklicks und Agendaeinbauten im Abschnitt.
+Ein angeschnittener Zug ohne beobachtetes Zugende (`ended: false`)
+belegt keinen vollständigen Geldzug. Nach einer Abweichung beschreiben
+gleiche Aktionsnummern nicht mehr zuverlässig dieselbe Stellung.
+
+Über die ersten 90 Aktionen von `dev01` mit 50 % Abschlag sind beide
+anfänglichen Agenden zu Beginn aller sechs Corp-Züge legal einbaubar.
+Die Versuchs-KI behält beide. An 18 Entscheidungszeitpunkten sind jeweils
+zwei Agenden legal einbaubar (`planningContext.installableAgendas`).
+Kein direktes Angebot in der Auswahl beginnt mit einem solchen Einbau
+(`immediateAgendaOffers` ist leer). Auch ein Angebot mit Rolle `score`
+kann mit Ziehen, Geld oder einem anderen Einbau beginnen. Bei Index 4
+erreicht ein Agendaeinbau nach einer Geldoperation den Vergleich.
+Das Zu- und Abschalten des HQ-Werts ergibt dieselben 90 Befehle und
+Zustandsprüfsummen. In der regulären Vergleichspartie baut die Corp
+eine der beiden Agenden
+im ersten Zug ein und verliert sie an den Runner. Der Abschnitt
+entscheidet keine der Partien.
+
+Die [Gegenprobe mit vertauschter Vorgabe](../../../packages/ai/src/simulation/corp-agenda-hq.native.test.ts)
+zeigt eine wichtige Grenze. Gegen HQ Interface liegt das offene Fort
+bei gleichem Gesamtzugriff 1,5 Bewertungspunkte vor HQ. Gibt der Planer
+den Geldklick vor, sperrt die Schutzvorgabe dennoch den Wechsel ins Fort
+(`leaders: [1]`, `protected: false`, `reason: "unfunded"`). Der Grund
+ist hier der fehlende Schutz, obwohl genug Credits vorhanden sind.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

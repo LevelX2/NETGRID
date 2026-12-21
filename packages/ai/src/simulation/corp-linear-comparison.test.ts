@@ -3,6 +3,7 @@ import {
   compareKnownLinearEndings,
   compareLinearEndings,
   marginalCredit,
+  priceHeldAgenda,
 } from "./corp-linear-comparison";
 
 it("prices exactly one credit against a single stated target and locates its thresholds", () => {
@@ -115,6 +116,85 @@ it("keeps an unknown draw out of both scores and ranks without discarding its me
   expect(() =>
     compareKnownLinearEndings(7, [project(3), bounded, project(4)], [0, 2]),
   ).toThrow("corp_linear:inconsistent_subset");
+});
+
+const heldProject = {
+  cards: 5,
+  accesses: 1,
+  reach: 1,
+  points: 2,
+  advance: 2,
+  delay: false,
+  draws: 2,
+  turns: [3, 3],
+  balance: 0,
+};
+
+it("separates a missing credit from a missing install click and respects mandatory draws", () => {
+  const price = (
+    changes: Partial<typeof heldProject>,
+    budget: "future_clicks" | "reserved" = "future_clicks",
+  ) => priceHeldAgenda({ ...heldProject, ...changes }, 0.5, budget).hold;
+  expect(price({ balance: -1 })).toMatchObject({
+    funding: 1,
+    required: 4,
+    window: "second",
+    oneMoreCreditWindow: "next",
+  });
+  expect(price({ balance: -1 }, "reserved")).toMatchObject({
+    window: "none",
+    credited: 0,
+    oneMoreCreditWindow: "next",
+  });
+  expect(price({ advance: 3 })).toMatchObject({
+    required: 4,
+    window: "second",
+    oneMoreCreditWindow: "second",
+  });
+  expect(price({ advance: 3, draws: 1 })).toMatchObject({
+    window: "none",
+    credited: 0,
+  });
+  expect(price({ draws: 0 }).credited).toBe(0);
+  expect(price({ delay: true, draws: 1 }).window).toBe("none");
+  expect(price({ delay: true, turns: [0, 3] }).window).toBe("none");
+  expect(price({ cards: 1, accesses: 2, reach: 0.5 })).toMatchObject({
+    sampled: 1,
+    access: 0.5,
+    credited: 12.75,
+  });
+  expect(() => price({ cards: 0 })).toThrow("corp_linear:invalid_hold");
+  expect(() => price({ reach: NaN })).toThrow("corp_linear:invalid_hold");
+});
+
+it("counts a retained agenda only once and never adds it to another project or a winning window", () => {
+  const paths = [0, 1, 1].map((access, i) =>
+    offer({
+      points: i === 2 ? 5 : 0,
+      nextTurn: 1,
+      agendas: 1,
+      horizon: {
+        draws: 2,
+        nextPoints: 2,
+        secondPoints: 0,
+        projects: [{ kind: "next", points: 2, access }],
+      },
+    }),
+  );
+  const held = priceHeldAgenda(heldProject, 0.5, "future_clicks");
+  const values = new Map(paths.map((p) => [p.outlook!.after, held] as const));
+  const result = compareLinearEndings(7, paths, 0, 0.5, values);
+  expect(
+    result.rows?.map((r) => [
+      r.hold?.counted,
+      r.components.timing + r.components.potential,
+    ]),
+  ).toEqual([
+    [false, 20],
+    [true, expect.closeTo(15.3, 6)],
+    [false, 94],
+  ]);
+  expect(result.rows?.[2]?.kind).toBe("win_next");
 });
 
 it("values one project, keeps equal endpoints tied and counts no role or progress bonus", () => {

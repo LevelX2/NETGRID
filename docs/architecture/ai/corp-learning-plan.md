@@ -1,6 +1,6 @@
 # Lernende Corporation – Entscheidungen und nächste Schritte
 
-Stand 20.12.2026 · Phase 1 ausgewertet · Schritt 2 im Simulator erprobt
+Stand 21.12.2026 · Phase 1 ausgewertet · Schritt 2 im Simulator erprobt
 
 **Ziel ist eine gemeinsame Wahl zwischen ausführbaren Plänen.** Die
 [zehn Planmodule](corp-linear-evaluation.md) liefern dafür unterschiedliche
@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Im [Planvergleich](corp-decision-diagnostics.md#entwicklungsbonus-und-schutz-der-agenda) zunächst mit 50 % maximalem Abschlag weiterprüfen. Bei gleichem Gesamtwert für HQ und offenes Fort prüfen, wie gut genau diese Agenda in HQ liegt und ob sie nach einem weiteren Geldklick noch rechtzeitig wertbar ist. Eine bereits günstige Wertungsfrist darf durch Abwarten nicht verloren gehen. |
+| Was steht jetzt an? | Den [Planvergleich einschließlich Halten in HQ](corp-decision-diagnostics.md#agenda-in-hq-halten) mit 50 % maximalem Abschlag auf frischen Entwicklungsstarts prüfen. Bei sonst gleicher Konfiguration mit und ohne HQ-Wert spielen. Fehlende Angebote und blockierte Wechsel getrennt zählen. Wiederholtes Halten derselben Agenda, rechtzeitige Wertungen, Diebstähle, Laufzeit und Sieger vergleichen. Der unabhängige Testsatz bleibt geschlossen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -165,6 +165,27 @@ wertete die Corp bis Ende ihres nächsten Zugs 47-mal, der Runner stahl
 28-mal die Agenda und fünf blieben offen. Bei Beschränkung auf den ersten
 Fall je Partie und Agenda lauten die Zahlen 17, 15 und 3. Es handelt
 sich um Entwicklungsfälle mit wiederholten Stellungen.
+
+**Sammelt die Corp zu viele Agenden in HQ?** In den 80 historischen
+Geldzügen von B waren 67-mal mindestens zwei und 44-mal mindestens drei
+unterschiedliche Agenden einbaubar. Jede Instanz zählt
+in `Agendawege.csv` pro Fall einmal, unabhängig von der Anzahl ihrer Orte.
+Bei 35 Geldzügen folgte im nächsten Corp-Zug erneut ein reiner Geldzug.
+Der Abgleich nach Partie, aufeinanderfolgenden Corp-Zügen und Instanz
+ergibt 34 Paare mit mindestens einer identischen einbaubaren Agenda.
+In elf Paaren blieb die gesamte Auswahl erhalten und eine weitere Agenda
+kam hinzu. Diese 35 Paare stammen aus 13 Partien und überschneiden sich.
+
+In der separaten Wiederholung mit der regulären KI auf den 24 ausgewählten
+Starts war HQ bei 57 von 70 Geldzügen über dem Handlimit. In 54 dieser 57 Fälle
+nennt `AktuelleGeldzuege.csv` nur allgemeine Liquidität als Geldzweck.
+Die Handgröße allein sagt wenig über die Zahl der Agenden. Für den
+[nächsten Vergleich](corp-decision-diagnostics.md#agenda-in-hq-halten)
+deshalb dieselben Einbaumöglichkeiten über mehrere Züge verfolgen.
+Getrennt ausweisen, wann der Einbau bereits als Angebot fehlt, wann
+die Bewertung Warten vorzieht und wann die Schutzvorgabe einen besser
+bewerteten Einbau sperrt. Auch eine spätere Wertung oder ein Diebstahl
+in HQ gehört zum Ergebnis.
 
 **Leitfall 39/258.** Der direkte Fortschutz genügt nicht. Beim Vergleich
 mit Warten bleibt der Zugriff auf F&E wegen der Würfelwirkung von

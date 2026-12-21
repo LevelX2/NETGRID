@@ -23,12 +23,19 @@ import {
   remainingAgendaInHq,
   type DrawProject,
 } from "./corp-draw-runner-window";
+import {
+  compareHolding,
+  scoreDelayOnInstall,
+  type HoldWindows,
+} from "./corp-agenda-hq";
 import { fixedIncome } from "./corp-funding-paths";
 import {
   compareLinearEndings,
   priceDevelopment,
+  priceHeldAgenda,
 } from "./corp-linear-comparison";
 
+type Hold = ReturnType<typeof priceHeldAgenda>["hold"] & { counted: boolean };
 type Entry = ReturnType<typeof describeStrategyLine>;
 type Price = {
   index: number;
@@ -36,10 +43,12 @@ type Price = {
   total: number;
   attack: { maximum: number; exposure: number; terminal: boolean };
   protected?: boolean;
+  hold?: Hold;
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
     path: string[];
     total: number;
+    hold?: Hold;
     development?: ReturnType<typeof priceDevelopment>["development"];
   }[];
 };
@@ -102,6 +111,7 @@ function finalClick(
   reference: number,
   slots: number[],
   discount?: number,
+  hqHold = false,
 ) {
   const { input, domain } = s;
   const view = input.playerView;
@@ -145,6 +155,11 @@ function finalClick(
     );
     if (move.source !== agenda) return open("different_projects");
     if (
+      hqHold &&
+      (e.option.immediate.clicks !== 1 || e.option.immediate.credits !== 0)
+    )
+      return open("hq_install_cost");
+    if (
       e.option.role !== "score" ||
       e.option.provider !== "score" ||
       !project?.protectionNeed ||
@@ -168,6 +183,7 @@ function finalClick(
     })),
     reference,
     discount,
+    hqHold,
   );
 }
 
@@ -182,7 +198,12 @@ export function compareFinalAgendaPlans(
   }[],
   reference: number,
   discount?: number,
+  hqHold = false,
 ) {
+  const delay = hqHold
+    ? scoreDelayOnInstall(held.input, held.agenda)
+    : undefined;
+  if (hqHold && delay === undefined) return open("hq_install_timing");
   const rows: Price[] = [];
   let reserve: number | undefined;
   for (const { index, end, project } of endings) {
@@ -195,9 +216,10 @@ export function compareFinalAgendaPlans(
       throw Error("corp_competition:mixed_projects");
     const fort = project && assessDrawWindow(project, end.runnerWindow, 0);
     if (fort?.status === "open") return open(fort.reason);
-    const price = fort
-      ? fort.linear
-      : remainingAgendaInHq(held, end.runnerWindow, 0).linear;
+    const kept = fort
+      ? undefined
+      : remainingAgendaInHq(held, end.runnerWindow, 0, hqHold);
+    const price = fort ? fort.linear : kept!.linear;
     if (price.status !== "known")
       return open(price.status === "open" ? price.reason : "joint_rez_choice");
     reserve ??= price.reserve;
@@ -208,6 +230,39 @@ export function compareFinalAgendaPlans(
       protectedInTime({ price, protection: fort.scoring }, project.maximum);
     if (secured === null) return open("unknown_protection");
     const components = { ...price.components };
+    let hold: Hold | undefined;
+    if (delay !== undefined && kept) {
+      if (kept.hq.status === "open") return open(kept.hq.reason);
+      const p = price.targetAccess;
+      if (
+        discount === undefined ||
+        !p ||
+        !kept.holdTerms?.turns ||
+        !kept.holdTerms.points
+      )
+        return open("hq_terms");
+      const value = priceHeldAgenda(
+        {
+          cards: kept.hq.cards,
+          accesses: kept.hq.accesses,
+          reach: p.numerator / p.denominator,
+          points: Math.min(
+            kept.holdTerms.points,
+            held.input.playerView.agendaPointsToWin - end.view.own.agendaPoints,
+          ),
+          advance: kept.holdTerms.advance,
+          delay,
+          turns: kept.holdTerms.turns,
+          draws: kept.holdTerms.draws,
+          balance: price.balance,
+        },
+        discount,
+        "reserved",
+      );
+      components.timing = value.timing;
+      components.potential = value.potential;
+      hold = { ...value.hold, counted: value.hold.credited > 0 };
+    }
     let development: Price["development"];
     if (
       discount !== undefined &&
@@ -230,6 +285,7 @@ export function compareFinalAgendaPlans(
       total: Object.values(components).reduce((a, b) => a + b, 0),
       components,
       ...(development ? { development } : {}),
+      ...(hold ? { hold } : {}),
       attack: price.attack,
       ...(secured === undefined ? {} : { protected: secured }),
     });
@@ -243,9 +299,12 @@ export function preparePlanCompetition(
   engine: CorpTurnForecast,
   planCheck: PlanCheck,
   discount?: number,
+  hqHold = false,
 ) {
   const roots = new Map<string, CorpTurnStep>();
-  const forecast: CorpTurnForecast = {
+  const windows: HoldWindows | undefined = hqHold ? new WeakMap() : undefined;
+  const forecast: CorpTurnForecast & { windows?: HoldWindows } = {
+    ...(windows ? { windows } : {}),
     ...engine,
     start(id) {
       const step = engine.start(id);
@@ -307,6 +366,7 @@ export function preparePlanCompetition(
         reference,
         slots,
         discount,
+        hqHold,
       );
       if (final) return { receipt: { basis: "agenda", hidden, ...final } };
       // Compare all measured continuations already admitted for each start.
@@ -320,11 +380,35 @@ export function preparePlanCompetition(
         ...first,
         ...extra.map(({ option, outlook }) => ({ ...first[option]!, outlook })),
       ];
+      const holding =
+        windows && discount !== undefined
+          ? compareHolding(
+              s.input,
+              offers.map((_, slot) => {
+                const sibling = extra[slot - first.length];
+                const index = slots[sibling ? sibling.option : slot]!;
+                const { action } = entries[index]!.binding;
+                const move = s.input.legalActions.find(
+                  (a) => a.actionId === action,
+                );
+                if (!move) throw Error("corp_competition:unbound");
+                return {
+                  outlook: sibling ? sibling.outlook : outlooks[index]!,
+                  head: move.source,
+                };
+              }),
+              windows,
+              discount,
+            )
+          : undefined;
+      if (holding?.status === "open")
+        return { receipt: { basis: "turn", hidden, ...open(holding.reason) } };
       const priced = compareLinearEndings(
         facts.context.pointsToWin,
         offers,
         0,
         discount,
+        holding?.values,
       );
       if (!priced.rows)
         return { receipt: { basis: "turn", hidden, ...open(priced.reason) } };
@@ -334,7 +418,7 @@ export function preparePlanCompetition(
       const rows = selected.map((slot, i) => {
         const index = slots[i]!;
         options[index] = offers[slot]!;
-        const { total, components, development } = priced.rows[slot]!;
+        const { total, components, development, hold } = priced.rows[slot]!;
         return {
           index,
           endings: [
@@ -345,6 +429,7 @@ export function preparePlanCompetition(
           ].map((k) => ({
             path: offers[k]!.outlook!.steps.map((step) => step.type),
             total: scores[k]!,
+            ...(priced.rows[k]!.hold ? { hold: priced.rows[k]!.hold } : {}),
             ...(priced.rows[k]!.development
               ? { development: priced.rows[k]!.development }
               : {}),
@@ -352,6 +437,7 @@ export function preparePlanCompetition(
           total,
           components,
           ...(development ? { development } : {}),
+          ...(hold ? { hold } : {}),
           attack: options[index]!.outlook!.after.attack!,
         };
       });
@@ -359,6 +445,7 @@ export function preparePlanCompetition(
         receipt: {
           basis: priced.origin ? "delta" : "turn",
           hidden,
+          ...(priced.origin?.hold ? { originHold: priced.origin.hold } : {}),
           ...(priced.origin?.development
             ? { originDevelopment: priced.origin.development }
             : {}),

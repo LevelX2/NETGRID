@@ -59,7 +59,7 @@ function hqExposure(input: AiDecisionInput) {
   };
 }
 
-function runnerInput(project: DrawProject, window: Window) {
+function runnerInput(project: Pick<DrawProject, "input">, window: Window) {
   if (!window.complete) return unavailable(window.reason);
   const view = window.projectedView;
   if (
@@ -107,21 +107,44 @@ function terms(
   return { status: "known" as const, points, advance, afterScore };
 }
 
-export function remainingAgendaInHq(
-  project: DrawProject,
+// The same side-safe runner window supplies both the reserve and the hand
+// population. Never look up the agenda in the pre-action hand for pricing.
+export function heldAgendaFacts(
+  project: Pick<DrawProject, "agenda" | "input">,
   window: Window,
-  clicks: number,
 ) {
   const frame = runnerInput(project, window);
-  if (frame.status === "open") return { hq: frame, linear: frame };
+  if (frame.status === "open") return frame;
   const { current } = frame;
   const card = current.playerView.own.gripOrHq.find(
     (c) => c.instanceId === project.agenda,
   );
   const info = card ? terms(current, card) : unavailable("agenda_not_in_hq");
-  if (info.status === "open") return { hq: info, linear: info };
+  if (info.status === "open") return info;
+  const hq = hqExposure(current);
+  const own = current.playerView.own;
   return {
-    hq: hqExposure(current),
+    status: "known" as const,
+    current,
+    hq,
+    info,
+    turns: own.corpFutureFlexibleClicks,
+    draws: own.stackOrRdCount,
+  };
+}
+
+export function remainingAgendaInHq(
+  project: DrawProject,
+  window: Window,
+  clicks: number,
+  inspectHq = false,
+) {
+  const held = heldAgendaFacts(project, window);
+  if (held.status === "open") return { hq: held, linear: held };
+  const { current, info, hq, turns, draws } = held;
+  return {
+    hq,
+    ...(inspectHq ? { holdTerms: { ...info, turns, draws } } : {}),
     linear: priceDrawPosition(
       current,
       "hq",
@@ -129,10 +152,10 @@ export function remainingAgendaInHq(
       info.advance,
       info.afterScore,
       clicks,
+      inspectHq,
     ),
   };
 }
-
 // The project has actually arrived at the runner window in this projection.
 // Price defense twice: what can stop the run now, and what can still stop it
 // with all remaining counters, the post-score floor and the central claim held?

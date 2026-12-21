@@ -1,0 +1,117 @@
+import type { CorpTurnForecast } from "@netgrid/engine";
+import type { AiDecisionInput } from "@netgrid/shared";
+import {
+  positionContinuation,
+  type CorpPositionOutlook,
+} from "../plans/corp-position-search";
+import { readCorpAgendaInstallTiming } from "../actions/corp-agenda-install-score-horizon";
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
+import { heldAgendaFacts } from "./corp-draw-runner-window";
+import { priceHeldAgenda } from "./corp-linear-comparison";
+
+export type HoldWindows = WeakMap<object, ReturnType<CorpTurnForecast["wait"]>>;
+type Line = { head: string; outlook: CorpPositionOutlook };
+
+// The Engine certifies any wait after installation on the current offers.
+// This rule follows the card to any site. No future server is assumed.
+export function scoreDelayOnInstall(input: AiDecisionInput, agenda: string) {
+  let delay: boolean | undefined;
+  for (const action of input.legalActions) {
+    if (action.type !== "install_card" || action.source !== agenda) continue;
+    if (!readCorpAgendaInstallTiming(input, action)) return;
+    const blocked =
+      action.payload?.agendaInstallScoreHorizonQuoteScoreTimingBlockedThisTurn;
+    if (blocked !== undefined && blocked !== true) return;
+    if (delay !== undefined && delay !== (blocked === true)) return;
+    delay = blocked === true;
+  }
+  return delay;
+}
+
+// Only a standard installation actually reached by an admitted alternative
+// makes the same initial HQ copy eligible. No unoffered future action gets
+// a vote. Bind privately and send only scalars to the linear comparison.
+export function compareHolding(
+  input: AiDecisionInput,
+  lines: Line[],
+  windows: HoldWindows,
+  discount: number,
+) {
+  const values = new Map<object, ReturnType<typeof priceHeldAgenda>>();
+  const open = (reason: string) => ({ status: "open" as const, reason });
+  const done = { status: "known" as const, values };
+  if (
+    lines.some(
+      ({ outlook: o }) =>
+        o.stop !== "turn_complete" || o.limited || !o.after.attack,
+    )
+  )
+    return done;
+  const hand = input.playerView.own.gripOrHq;
+  let agenda: string | undefined;
+  for (const { head, outlook } of lines) {
+    const path = positionContinuation(outlook);
+    for (const [i, step] of outlook.steps.entries()) {
+      if (step.type !== "install_card") continue;
+      const source = i === 0 ? head : path[i - 1]!.source;
+      if (
+        !hand.some(
+          (c) => c.instanceId === source && c.known && c.type === "agenda",
+        )
+      )
+        continue;
+      if (step.clicks !== 1 || step.credits !== 0)
+        return open("hq_install_cost");
+      if (agenda !== undefined && agenda !== source)
+        return open("different_projects");
+      agenda = source;
+    }
+  }
+  if (agenda === undefined) return done;
+  const delay = scoreDelayOnInstall(input, agenda);
+  if (delay === undefined) return open("hq_install_timing");
+  const before = lines[0]!.outlook.before;
+  const ends = lines.map((l) => l.outlook.after);
+  if (
+    before.attack &&
+    before.free >= 0 &&
+    before.horizon?.draws &&
+    before.futureBudget
+  )
+    ends.push(before);
+  for (const end of ends) {
+    const window = windows.get(end);
+    if (!window?.complete || !end.attack) return open("hq_window");
+    const view = window.projectedView;
+    if (
+      view.servers.some((s) =>
+        visibleInstalledRoot(s).some((c) => c.instanceId === agenda),
+      )
+    )
+      continue;
+    const facts = heldAgendaFacts({ input, agenda }, window);
+    if (facts.status === "open") return open(facts.reason);
+    if (facts.hq.status === "open") return open(facts.hq.reason);
+    if (!facts.turns || !facts.info.points) return open("hq_terms");
+    const { points, advance, afterScore } = facts.info;
+    values.set(
+      end,
+      priceHeldAgenda(
+        {
+          cards: facts.hq.cards,
+          accesses: facts.hq.accesses,
+          reach: end.attack.hq,
+          points,
+          advance,
+          delay,
+          turns: facts.turns,
+          draws: facts.draws,
+          balance: end.free - advance - afterScore,
+        },
+        discount,
+        "future_clicks",
+      ),
+    );
+  }
+  return done;
+}

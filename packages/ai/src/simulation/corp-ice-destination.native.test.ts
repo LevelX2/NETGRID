@@ -441,7 +441,11 @@ it("ranks all executable starts, prices all visited endings and verifies the new
   );
 }, 60000);
 
-function developmentTrial(developmentDiscount?: number, actionIndex?: number) {
+function developmentTrial(
+  developmentDiscount?: number,
+  actionIndex?: number,
+  hqHold = false,
+) {
   const seed = "corp-linear-full-dev01-synthetic-001";
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
@@ -460,6 +464,7 @@ function developmentTrial(developmentDiscount?: number, actionIndex?: number) {
     corpOrderTrial: {
       mode: "plan_competition",
       ...(developmentDiscount !== undefined ? { developmentDiscount } : {}),
+      ...(hqHold ? { hqHold: true as const } : {}),
       ...(actionIndex !== undefined ? { actionIndex } : {}),
     },
     corpStrategyCapture: (b) => batches.push(b),
@@ -554,6 +559,71 @@ it("discounts the actual agenda after income before ranking starts, with a diffe
   expect(last.selected).toBe(last.reference);
   expect(final.game.actionSequence[5]!.actionType).toBe("install_card");
 }, 60000);
+
+it("prices the same held agenda at the origin and after each continuation before ranking", () => {
+  const { choice, batch } = developmentTrial(0.5, undefined, true);
+  const c = choice(4);
+  expect(c.competition).toMatchObject({
+    reason: "change",
+    originHold: {
+      cards: 5,
+      access: 0.2,
+      advance: 3,
+      required: 4,
+      nextClicks: 3,
+      window: "second",
+      credited: 3.6,
+    },
+  });
+  const rows = c.competition!.rows!;
+  expect(rows.find((r) => r.index === c.reference)).toMatchObject({
+    total: expect.closeTo(-11.5, 6),
+    development: { credited: 8.5 },
+    endings: expect.arrayContaining([
+      expect.objectContaining({
+        path: ["play_operation", "gain_credit"],
+        hold: expect.objectContaining({
+          cards: 4,
+          access: 0.25,
+          credited: 3.5,
+        }),
+      }),
+    ]),
+  });
+  expect(rows.find((r) => r.index === c.selected)).toMatchObject({
+    total: -6,
+    hold: { cards: 5, credited: 3.6, counted: true },
+  });
+  expect(batch.planExecutions?.find((r) => r.index === 4)).toMatchObject({
+    confirmedSteps: 2,
+    status: "confirmed",
+  });
+  expect(JSON.stringify(c.competition)).not.toMatch(
+    /actionId|instanceId|candidateId/,
+  );
+}, 60000);
+
+it("lets HQ break a last-click tie only at the tested discount and replays the chosen action", () => {
+  const half = developmentTrial(0.5, 5, true);
+  expect(half.choice(5).competition?.reason).toBe("reference");
+  expect(half.game.actionSequence[5]!.actionType).toBe("install_card");
+  const full = developmentTrial(1, 5, true);
+  expect(full.choice(5).competition).toMatchObject({
+    reason: "change",
+    basis: "agenda",
+    reserve: 3,
+  });
+  expect(full.choice(5).competition?.rows?.map((r) => r.total)).toEqual([
+    -285, -288,
+  ]);
+  expect(full.game.actionSequence[5]!.actionType).toBe("gain_credit");
+}, 60000);
+
+it("requires an explicit development discount for the private HQ trial", () => {
+  expect(() => developmentTrial(undefined, undefined, true)).toThrow(
+    "corp_order:config",
+  );
+});
 
 it("releases the forecast when only the initial choice is enabled", () => {
   const { batch, game } = opening(

@@ -71,6 +71,8 @@ export type AiSimulationConfig = {
         mode: "plan_competition";
         /** Fraction of ordinary development at stake for certain fort access. */
         developmentDiscount?: number;
+        /** Compare an offered installation with retaining that agenda. */
+        hqHold?: true;
       };
   /** Reviewed hypotheses for the private offer observation only. */
   corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;

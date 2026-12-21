@@ -229,6 +229,126 @@ function endValue(
   };
 }
 
+// A retained card earns at most an ordinary opportunity. The Corp still
+// has to install it. This is a relative estimate for a demonstrated standard
+// install, not a future LegalAction or a winning route.
+export function priceHeldAgenda(
+  facts: {
+    cards: number;
+    accesses: number;
+    reach: number;
+    points: number;
+    advance: number;
+    delay: boolean;
+    draws: number;
+    turns: readonly number[];
+    balance: number;
+  },
+  discount: number,
+  budget: "reserved" | "future_clicks",
+) {
+  const { cards, accesses, reach, points, advance, draws, turns, balance } =
+    facts;
+  if (
+    !Number.isSafeInteger(cards) ||
+    cards < 1 ||
+    !Number.isSafeInteger(balance) ||
+    turns.length !== 2 ||
+    points <= 0 ||
+    typeof facts.delay !== "boolean" ||
+    ![accesses, points, advance, draws, ...turns].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    ) ||
+    ![reach, discount].every((n) => Number.isFinite(n) && n >= 0 && n <= 1)
+  )
+    throw Error("corp_linear:invalid_hold");
+  const sampled = Math.min(cards, accesses);
+  const access = reach * (sampled / cards);
+  const install = 1;
+  const funding = Math.max(0, -balance);
+  const required = advance + install + funding;
+  function horizon(shortfall: number) {
+    if ((budget === "reserved" && shortfall > 0) || !draws) return "none";
+    const effort = advance + install + shortfall;
+    if (!facts.delay && effort <= turns[0]!) return "next";
+    if (facts.delay && turns[0]! < install) return "none";
+    return draws >= 2 && effort <= turns[0]! + turns[1]! ? "second" : "none";
+  }
+  const window = horizon(funding);
+  // A diagnostic at a fixed defense bill. The extra credit is not awarded.
+  const oneMoreCreditWindow = horizon(Math.max(0, funding - 1));
+  const receipt = {
+    cards,
+    sampled,
+    reach,
+    access,
+    points,
+    advance,
+    install,
+    funding,
+    required,
+    scoreBlockedOnInstallTurn: facts.delay,
+    nextClicks: turns[0]!,
+    secondClicks: turns[1]!,
+    draws,
+    window,
+    oneMoreCreditWindow,
+    balance,
+    budget,
+  } as const;
+  if (window === "none")
+    return {
+      timing: 0,
+      potential: 0,
+      hold: { ...receipt, base: 0, installCost: 0, credited: 0 },
+    };
+  const bonus = ordinary(window, points);
+  const installCost = linearResources(0, install, 0).clicks;
+  const priced = priceDevelopment(
+    window,
+    { ...bonus, timing: bonus.timing - installCost },
+    access,
+    discount,
+  );
+  return {
+    timing: priced.timing,
+    potential: priced.potential,
+    hold: {
+      ...receipt,
+      base: bonus.timing + bonus.potential,
+      installCost,
+      credited: priced.development.credited,
+    },
+  };
+}
+
+type Held = ReturnType<typeof priceHeldAgenda>;
+type HeldValue = NonNullable<ReturnType<typeof endValue>> & {
+  hold?: Held["hold"] & { counted: boolean };
+};
+function withHold(
+  value: ReturnType<typeof endValue>,
+  held: Held | undefined,
+): HeldValue | null {
+  if (!value || !held) return value;
+  const { kind, components } = value;
+  const best =
+    kind !== "win_next" &&
+    kind !== "win_second" &&
+    held.hold.credited > components.timing + components.potential;
+  const hold = { ...held.hold, counted: best };
+  if (!best) return { ...value, hold };
+  return {
+    kind: held.hold.window,
+    components: {
+      ...components,
+      timing: held.timing,
+      potential: held.potential,
+    },
+    hold,
+  };
+}
+
 // Comparison of fixed endpoints. No access to the chosen command,
 // actual future, hidden cards or evaluator. Every role in a group must be
 // covered. A missing common origin permits end levels only, never a delta.
@@ -237,6 +357,7 @@ export function compareLinearEndings(
   offers: readonly EndOffer[],
   extra: number,
   discount?: number,
+  holds?: ReadonlyMap<object, Held>,
 ) {
   if (
     !Number.isSafeInteger(target) ||
@@ -294,12 +415,15 @@ export function compareLinearEndings(
   }
   const origin =
     measured(before) && before.horizon.draws > 0
-      ? endValue(before, target, extra, discount)
+      ? withHold(endValue(before, target, extra, discount), holds?.get(before))
       : undefined;
   if (origin === null) return open("unknown_protection");
   const rows = [];
   for (const [index, end] of ends.entries()) {
-    const value = endValue(end, target, extra, discount);
+    const value = withHold(
+      endValue(end, target, extra, discount),
+      holds?.get(end),
+    );
     if (!value) return open("unknown_protection");
     const { components } = value;
     if (origin)
