@@ -32,6 +32,7 @@ export function buildPreEncounterInstallActions(
           sourceCardId: paid.sourceCardId,
           sourceDefinitionId: paid.sourceDefinitionId,
           capabilityId: paid.capabilityId,
+          creditDiscount: paid.creditDiscount ?? 0,
         },
       ]
     : preEncounterInstallSources(state);
@@ -43,7 +44,7 @@ export function buildPreEncounterInstallActions(
         buildRunnerGripProgramInstallActions(
           { ...host, state: afterCost },
           programId,
-          { spendAction: false },
+          { spendAction: false, effectCreditDiscount: binding.creditDiscount },
         ).map((install) => {
           const action = buildLegalAction(
             state,

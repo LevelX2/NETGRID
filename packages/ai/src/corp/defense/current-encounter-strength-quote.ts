@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -67,6 +68,7 @@ export function validateCurrentEncounterStrengthQuote(
     "sourceTrashed",
     "expires",
     "remainingEndTheRunCount",
+    "choiceOptionId",
     "complete",
   ];
   if (
@@ -104,6 +106,11 @@ export function validateCurrentEncounterStrengthQuote(
     !["stateVersion", "creditCost", "remainingEndTheRunCount"].every((key) =>
       integer(value[key]),
     ) ||
+    (value.choiceOptionId !== undefined &&
+      (typeof value.choiceOptionId !== "string" ||
+        !value.choiceOptionId.startsWith("copy_ice_") ||
+        value.kind !== "ice_strength" ||
+        value.sourceTrashed)) ||
     value.sourceServerId !== value.targetServerId ||
     (value.complete !== true && value.complete !== false)
   )
@@ -136,7 +143,8 @@ export function validateEncounterStrengthLifecycle(
   const c = value.encounterEndCounter;
   if (
     value.sourceTrashed === true ||
-    value.kind === "ice_subroutine_augmentation"
+    value.kind === "ice_subroutine_augmentation" ||
+    value.choiceOptionId !== undefined
   ) {
     if (c !== null) invalid();
     return;
@@ -351,7 +359,7 @@ export function assessCurrentEncounterStrength(
     fort && run?.position?.kind === "ice"
       ? fort.ice[run.position.iceIndex]
       : undefined;
-  const source = fort && fort.root.find((c) => c.instanceId === action.source);
+  const source = fort && visibleInstalledRoot(fort).find((c) => c.instanceId === action.source);
   const candidates =
     target?.currentEncounterDefenseQuotes?.filter(
       (q) => q.actionId === action.actionId,

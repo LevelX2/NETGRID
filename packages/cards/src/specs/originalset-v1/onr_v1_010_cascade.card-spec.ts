@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run on R&D, give the Corp a Cascade counter. Every two Cascade counters require the Corp to trash faceup one card stored in R&D at the start of each of its turns.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Cascade",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage sur la R&D, donnez un pion Cascade à la Corpo. Au début de chacun de ses tours, la Corpo doit effacer face visible une carte de la R&D par tranche de deux pions Cascade.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Kaskade",
         rulesText:

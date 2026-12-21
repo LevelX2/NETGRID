@@ -1,0 +1,92 @@
+import { expect, it } from "vitest";
+import {
+  createGameAfterSetup,
+  getLegalActions,
+  getPlayerView,
+  hashState,
+  replayEvents,
+} from "../../index";
+import { DEMO_DECKS } from "@netgrid/shared";
+import {
+  apply,
+  applyChoice,
+  installRunnerResourceForTest,
+  moveCorpCardToHq,
+} from "../../test-fixtures/mechanic-smoke-fixtures";
+
+const operation = 663;
+const contact = 677;
+const cyberpunk = 1265;
+const hiddenContact = 678;
+const unrelated = 634;
+
+function setup() {
+  let state = createGameAfterSetup({
+    seed: "we-know-your-friends",
+    corpDeck: {
+      ...DEMO_DECKS.demo_corp_001,
+      cards: [...DEMO_DECKS.demo_corp_001.cards.filter((c) => c.id !== operation), { id: operation, quantity: 1 }],
+    },
+    runnerDeck: {
+      ...DEMO_DECKS.demo_runner_001,
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards.filter((c) => ![contact, cyberpunk, unrelated, hiddenContact].includes(c.id)),
+        { id: contact, quantity: 1 },
+        { id: hiddenContact, quantity: 1 },
+        { id: cyberpunk, quantity: 1 },
+        { id: unrelated, quantity: 1 },
+      ],
+    },
+  });
+  state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+  const source = moveCorpCardToHq(state, operation);
+  state.corp.credits = 2;
+  const offers = () => getLegalActions(state, "corp").filter((a) => a.type === "play_operation" && a.source === source);
+  return { state, source, offers };
+}
+
+it("offers private inspection at zero recent runs even without a trash target", () => {
+  const { state, offers } = setup();
+  const options = offers();
+  expect(options.map((a) => a.payload?.runnerPublicZoneMode)).toEqual(["look_grip"]);
+  const initialGrip = state.runner.grip.map((id) => state.cardInstances[id]!.definitionId);
+  const opened = apply(state, "corp", (a) => a.actionId === options[0]!.actionId);
+  expect(opened.corp.credits).toBe(0);
+  expect(opened.corp.clicks).toBe(state.corp.clicks - 1);
+  expect(getPlayerView(opened, "runner").pendingChoice).toBeUndefined();
+  const ownerChoice = getPlayerView(opened, "corp").pendingChoice!;
+  expect(ownerChoice.options.filter((o) => o.selectable === false)).toHaveLength(initialGrip.length);
+  const next = applyChoice(opened, "corp", "done");
+  expect(next.runner.grip).toEqual(state.runner.grip);
+  expect(next.pendingChoice).toBeUndefined();
+  expect(getPlayerView(next, "corp").publicEvents.at(-1)?.publicPayload.knownRunnerGripDefinitionIds).toEqual(initialGrip);
+  expect(getPlayerView(next, "runner").publicEvents.at(-1)?.publicPayload).not.toHaveProperty("knownRunnerGripDefinitionIds");
+  expect(next.eventLog.at(-1)?.publicPayload).not.toHaveProperty("knownRunnerGripDefinitionIds");
+  expect(replayEvents(state, next.eventLog.slice(state.eventLog.length))).toMatchObject({ ok: true, actualFinalStateHash: hashState(next) });
+});
+
+it("offers only open Contacts and Cyberpunks and does not also inspect the grip", () => {
+  const { state, offers } = setup();
+  const open = installRunnerResourceForTest(state, contact);
+  const openCyberpunk = installRunnerResourceForTest(state, cyberpunk);
+  const other = installRunnerResourceForTest(state, unrelated);
+  const hidden = Object.values(state.cardInstances).find((card) =>
+    card.definitionId === hiddenContact,
+  )!;
+  state.runner.stack = state.runner.stack.filter((id) => id !== hidden.instanceId);
+  state.runner.grip = state.runner.grip.filter((id) => id !== hidden.instanceId);
+  state.runner.rig.resources.push(hidden.instanceId);
+  hidden.zone = { side: "runner", zone: "rig" };
+  hidden.faceup = false;
+  const actions = offers();
+  const trashChoices = actions.filter((a) => a.payload?.runnerPublicZoneMode === "trash_resource");
+  expect(trashChoices.map((a) => a.payload?.targetCardId).sort()).toEqual([open, openCyberpunk].sort());
+  expect(actions.some((a) => a.payload?.runnerPublicZoneMode === "look_grip")).toBe(true);
+  const next = apply(state, "corp", (a) => a.actionId === trashChoices.find((a) => a.payload?.targetCardId === open)!.actionId);
+  expect(next.runner.heap).toContain(open);
+  expect(next.runner.rig.resources).toEqual(expect.arrayContaining([openCyberpunk, hidden.instanceId, other]));
+  expect(next.corp.badPublicity).toBe(state.corp.badPublicity);
+  expect(next.pendingChoice).toBeUndefined();
+  expect(next.runner.grip).toEqual(state.runner.grip);
+  expect(replayEvents(state, next.eventLog.slice(state.eventLog.length))).toMatchObject({ ok: true, actualFinalStateHash: hashState(next) });
+});

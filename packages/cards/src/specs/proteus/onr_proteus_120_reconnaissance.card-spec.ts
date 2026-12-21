@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. Whenever the Corp rezzes a card during that run, gain [1].",
     localizations: {
+      fr: {
+        title: "Reconnaissance",
+        rulesText:
+          "Effectuez un piratage. Chaque fois que la Corpo rezze une carte pendant ce piratage, gagnez [1].",
+      },
       de: {
         title: "Aufklärung",
         rulesText:

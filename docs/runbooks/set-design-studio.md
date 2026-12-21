@@ -39,7 +39,7 @@ installieren und gebundene private Bildquellen bei Bedarf lokal bereitstellen.
 
 ```powershell
 $production = 'C:/Users/Lui/.codex/worktrees/studio-production/NETGRID'
-git worktree add -b codex/studio-production $production main
+./scripts/new-netgrid-worktree.ps1 -Name studio-production -Profile Full
 ./scripts/start-set-design-studio.ps1 -SourceRepository $production -WorkspaceRoot (Split-Path $production -Parent) -Background -OpenBrowser
 ```
 
@@ -48,9 +48,84 @@ bleibt für laufende Aufträge und den lokalen Starter gebunden. Die Neuanlage
 oben gilt nur bei einer Neueinrichtung. Dann auch den lokalen Starter an die
 neue Quelle binden. Ein expliziter
 anderer Pfad muss ebenfalls ein registrierter Worktree auf einem
-`codex/`-Branch sein. Fachquellen, aktueller Kartenpool und Produktionsdateien
-kommen aus diesem Arbeitsstand. Die installierte Programmfassung unter
+`codex/`-Branch sein. Fachquellen und Produktionsdateien kommen aus diesem Arbeitsstand.
+Der aktuelle Spielstand kommt aus dem lokalen Git-Branch `main`. Die installierte Programmfassung unter
 `studio/runtime/active/` enthält Controller, SDK, Rollen und ausführbare Skills.
+
+### Aktuelle Karten prüfen
+
+Unter **Karten** das Set wählen. Die Suche erfasst Namen, Nummern, Typen und
+Regeltexte. **Dieses Set prüfen** übernimmt die Auswahl für einen reinen
+Prüfauftrag. Für eine Prüfung vor der Integration **Entwicklung** wählen.
+Dieser Stand enthält die zusätzlichen Produktionscommits und offenen
+Entwürfe. **Historie** verwendet einen gespeicherten Prüfstand. Erst der
+Start beauftragt die drei Perspektiven und die Zusammenführung.
+
+**Prüfungen** zählt die offenen Empfehlungen der Koordination über alle
+abgeschlossenen Setprüfungen. Auch frühere Prüfungen bleiben mit Datum und
+Prüfstand sichtbar. Die Einzelberichte stehen im jeweiligen Lauf. Zum
+Entscheiden eine Empfehlung aufklappen und bei Bedarf die Belege lesen.
+Eindeutige Kartennummern erscheinen zusammen mit dem Namen. Die aufgeklappte
+Empfehlung zeigt die Werte und deutschen Regeltexte der betroffenen
+Karten und Vergleichskarten direkt. Ein Klick auf den Namen öffnet die
+deutsche Vollkarte des Prüfstands. Entwürfe ohne Druck zeigen den
+Entwurfstext. Der englische Regeltext steht bei Bedarf im Dialog. Der aktuelle Stand für
+eine Überarbeitung ist in der Kartenauswahl des Grunddesigns sichtbar.
+
+- **Änderung ausarbeiten** öffnet einen editierbaren Überarbeitungsauftrag.
+  Das Studio gleicht die Kartenverweise der geprüften Fassung mit dem
+  aktuellen Set ab. Titel, bevorzugte Variante und zitierte Textersetzungen
+  helfen bei der Vorauswahl. Auch Vergleichskarten können im Befund stehen.
+  Die Auswahl prüfen, bei Bedarf korrigieren oder neue Karten ergänzen.
+  Erst **Überarbeitung starten** legt den Auftrag an.
+- Unter **Prüfungen → Grunddesign** führt **Änderung prüfen** zum fertigen
+  Entwurf des verknüpften Auftrags. **Vorher** zeigt den Kartenstand bei
+  Auftragsstart. Daneben stehen Arbeitswerte und vorgeschlagener Kartentext
+  oder der als solcher gekennzeichnete Grundeffekt. Jede Fassung einzeln
+  prüfen und **Zur Umsetzung freigeben** oder **Grunddesign überarbeiten**.
+- Liegt bereits ein freigabefähiger Entwurf im selben Set vor, ist auch die
+  direkte Freigabe aus der offenen Empfehlung möglich. Bei erkannten
+  Zielkarten stehen nur deren Entwürfe zur Wahl.
+- **Zurückstellen** und **Verwerfen** nehmen die Empfehlung aus der offenen
+  Liste. Über den Statusfilter lässt sie sich wieder öffnen.
+
+Der Titel nennt das Urteil. Aufgeklappt folgen Einschätzung, Begründung,
+Vergleich und bei Balancefragen drei nummerierte Möglichkeiten mit ihren
+Folgen. Die erste Variante ist vorausgewählt und steht mit Empfehlung,
+Titel, Einschätzung und Karten in den Direktiven. Wer eine andere Variante
+wählt, passt die Direktiven vor dem Start an. Bei redaktionell überarbeiteten Texten
+zeigt **Ursprünglicher Befund** den Wortlaut der Prüfung. Die lokale Datei
+`studio/data/review-edits.json` ordnet die Lesefassung der jeweiligen
+Empfehlungskennung zu. Das Studio liest sie beim Start neben der Datenbank.
+Sie ändert keine Entscheidungen, Prioritäten oder Berichte.
+
+Eine bestätigte Übergabe bleibt mit dem Folgeauftrag verknüpft. Die Zähler
+bei Grunddesign und Umsetzung zeigen weiterhin die jeweiligen Karten.
+
+Für die Chatsteuerung verwendet `start_set_review` die kanonische `setId`
+sowie optional `objective` und `mode` (`main` als Standard, `development`
+oder die Kennung einer gespeicherten Fassung). Die Oberfläche übergibt die
+angezeigte `edition` aus `GET /api/catalog?mode=main&set=maintenance-window`.
+Bei `CARD_EDITION_CHANGED` die neue Auswahl prüfen. Bei
+`CARD_EDITION_CONFLICT` die genannte Karte oder Fachquelle zwischen Produktion
+und `main` abgleichen. Fehlt ein registriertes Dokument, muss es im gewählten
+Git-Stand lesbar gemacht werden. Die Installation liefert keinen Ersatz.
+Der Auftrag integriert keine Änderungen und startet keine Spiele.
+
+Die gebundene Eingabe enthält unter `reviewStats.sets` die Verteilungen
+je Set, Seite und Typ. Kostenanteile beziehen sich auf feste Preise,
+einschließlich null. Unter `reviewIndex.byNumber` stehen die Positionen in
+`setOverview`. `reviewIndex.comparisons` verweist auf Vergleichskarten.
+Bei Widersprüchen zuerst `environment.sourceManifest` und die CardSpecs
+des Prüfstands heranziehen. Die Koordination erhält alle drei Berichte.
+
+Solange eine reine Setprüfung nur auf laufende Rollen wartet, erneuert
+der Controller seine Besitzbindung ohne erneutes Einlesen der Auftragsliste.
+Fortschrittsmeldungen bleiben sichtbar. Ein Ergebnis oder Steuerbefehl
+weckt die Vergabe. Zeitgrenzen und geplante Wiederholungen bleiben aktiv.
+
+Der Zugriff auf abgeschlossene Aufträge und ältere Kartenfassungen bleibt
+unter **Details und Verlauf** sowie im jeweiligen Archiv erhalten.
 
 ### Produktion zentral steuern
 
@@ -85,8 +160,7 @@ Git-Stand und Auftrag prüfen.
 ```powershell
 foreach ($n in 1..3) {
   $dir = Join-Path $HOME ".codex/worktrees/studio-worker-$n/NETGRID"
-  git worktree add -b "codex/studio-worker-$n" $dir codex/studio-production
-  if ($LASTEXITCODE) { throw "Git-Worker $n konnte nicht angelegt werden." }
+  ./scripts/new-netgrid-worktree.ps1 -Name "studio-worker-$n" -Base codex/studio-production -Profile Full
   corepack pnpm --dir $dir install --frozen-lockfile
   if ($LASTEXITCODE) { throw "Abhängigkeiten für Worker $n fehlen." }
 }
@@ -418,8 +492,8 @@ Auftragsverknüpfungen und eingeklapptem Verlauf früherer Fassungen.
 Nach einer Freigabe bleibt die Ansicht geöffnet und entfernt die Karte
 unmittelbar aus der Grunddesignliste. Sie ist anschließend unter **Umsetzung**
 erreichbar. Die gespeicherte Karte und ihre Aufträge kommen mit der
-Befehlsbestätigung. Bilder, Nachweise, Vorschläge, Kartenpool und Kartenproben
-laden im Hintergrund. Eine kurze Bestätigung erscheint ohne Ansichtswechsel
+Befehlsbestätigung. Der Kartenkatalog und die historischen Bilder, Nachweise, Vorschläge und
+Kartenproben laden erst in den zugehörigen Ansichten. Eine kurze Bestätigung erscheint ohne Ansichtswechsel
 und verschwindet nach drei Sekunden. Weitere Karten können direkt
 nacheinander freigegeben werden. Unter
 **Aufträge und Vorgaben** stehen Arbeitsanlässe und ihre aktuell bearbeitete
@@ -492,8 +566,9 @@ Der gemeinsame Kartenkopf sitzt unabhängig von der Texthöhe direkt am oberen
 Rand, auch in Firefox.
 
 Die Karte zeigt Kartentext, Regel-/Namensprüfung, Bildauftrag und Vorbereitung
-der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Der Bildauftrag
-berücksichtigt die Wiederverwendung passender Illustrationen. Bildgenerierung,
+der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Bei einem begründeten Einzelmotiv mit beiden Arbeitstiteln und ohne
+Freigabehinweis entsteht der Bildbrief während der Illustration.
+Nur die Illustration bewertet vorhandene Bilddateien. Bildgenerierung,
 Kartenmontage und ausführende Codearbeit laufen nach der Freigabe automatisch.
 Die Karte wechselt dabei nach **Umsetzung**; sie behält ID, Informationen und
 Verlauf. Regelcode/Tests, Illustration und Kartenlayout stehen dort getrennt
@@ -756,13 +831,13 @@ und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 
 | Rollen                                                  | Modell        | Reasoning |
 | ------------------------------------------------------- | ------------- | --------- |
-| Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
+| Setabnahme                                              | `gpt-6-astra` | `high`    |
 | Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
 | Implementierung                                         | `gpt-6-astra` | `max`     |
 | Studioqualität                                          | `gpt-6.1-sol` | `xhigh`   |
-| Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
+| Koordination, drei Designer, Namen, Art, Playtest       | `gpt-6.1-sol` | `high`    |
 
-Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
+Diese Kombinationen wurden am 19.12.2026 gegen die tatsächlich angebotene
 Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
 Controllerstart wird der aktuelle Katalog erneut gelesen. Ein nicht
 angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.
@@ -1053,10 +1128,14 @@ Revision, Setbrief, geltende Vorgaben und Quellen sind gebunden.
 | Ideen und Entwurf        | Drei Designperspektiven liefern vollständige DE/EN-Karten, Setfunktion, Altvergleiche, Gegenmöglichkeiten und Deckhypothesen. Sie füllen offene Funktionen und entwickeln Alternativen zu zurückgegebenen Karten.                                                           |
 | Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Die Fachprüfung stammt von einer anderen Rolle und Sitzung als der Entwurf und wird direkt übernommen; eine Metaabnahme entfällt. |
 | Gesamtlinie und Auswahl  | Koordinator schlägt Aufnahme, Überarbeitung, Ersatz oder Streichung vor. Setreview prüft Motiv, neutrale Funktionen, Kurven, Antworten, Dopplungen, Raritäten, Komplexität und die drei bis vier prägenden Karten. Der Autor nimmt seine eigene Änderung nicht ab.          |
-| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Testset als CardSpec umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis.                              |
+| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Entwicklungscheckout als normale CardSpec ihres Sets umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis. |
 | Tests und Auswertung     | Gezielte Engineprüfungen, belegte KI-Nutzung und echte Partien liefern voneinander getrennte Ergebnisse. Auswerter liefern konkrete Rückgaben an Design, Engine oder KI und verlangen danach den passenden Nachtest.                                                        |
 | Gestaltung und Redaktion | Art Brief und eigene Illustration beginnen bei erkennbarem Motiv und grober Kartenfunktion parallel zur Regelarbeit. Rahmen und DE/EN-Satz folgen dem stabileren Textstand. Relevante Textänderungen lösen eine erneute Sprachprüfung aus.                                  |
 | Umgebung                 | Studioqualität prüft verlorene Arbeit, wartende Übergaben, fehlerhafte Quellen, Leerlauf und aussagekräftige Anzeige. Sie darf vorgeschlagene Prozessverbesserungen nicht selbst abschließend abnehmen.                                                                     |
+
+Für die Umsetzung gilt [Set-Einführung und Erweiterung](set-introduction-and-expansion.md):
+Neue Produktkarten benötigen weder ein zusätzliches Testset noch einen
+Sonderkatalog oder eigene Registry- und Hint-Adapter.
 
 Die SDK-Arbeitsplätze sind ein gemeinsam genutzter Pool, keine dauerhaft
 belegten Rollen. Bis zu sechs passende Aufgaben dürfen gleichzeitig laufen.

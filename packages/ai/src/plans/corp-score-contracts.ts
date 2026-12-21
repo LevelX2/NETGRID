@@ -7,6 +7,14 @@ import type { CorpOpeningRushDecision } from "../runtime/corp-opening-rush";
 import type { CorpTerminalAgendaDefense } from "../corp/defense/corp-terminal-agenda-defense";
 import type { CorpAgendaWindowComparison } from "../corp/score/score-agenda-window-comparison";
 
+export type CorpScoreSelectionReason =
+  | "preserve_asset"
+  | "better_window"
+  | "prepared_install"
+  | "prepared_conversion"
+  | "same_project"
+  | "reserve_bank_slot";
+
 export type CorpScorePhase =
   | "select_agenda"
   | "recover_score_support"
@@ -116,12 +124,19 @@ export type CorpScoreProjectSignal = {
     stateVersion: number;
     creditsBeforeScorePayout: number;
   };
+  /** Disposition only. Never include a rejected cashout in the direct route. */
+  rejectedCounterCashout?: {
+    stateVersion: number;
+    actionId: string;
+    evidenceCode: string;
+  };
   /** The exact advance that would skip a funded current-turn cashout. */
   sameTurnCounterCashout?: {
     stateVersion: number;
     replacedAdvanceActionId: string;
   };
   normalAdvanceChoice?: import("../corp/normal-advance-choice").NormalAdvanceChoiceBinding;
+  startOverloadAdvance?: import("../corp/score/start-overload-advance").StartOverloadAdvanceBinding;
   paidAdvancementChoice?: import("../corp/score/score-paid-advancement-choice").PaidAdvancementChoiceBinding;
   projectId: string;
   agendaDefinitionId?: number;

@@ -1,3 +1,7 @@
+import {
+  assertRunnerHeapTopPlay,
+  removeRunnerHeapPlayedPrep,
+} from "./runner-heap-top-play";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { buildLegalAction } from "../turn/action-builders";
 import { definitionFor } from "../state/card-server-lookup";
@@ -29,6 +33,7 @@ export function executeRunnerProgramSwap(
     return false;
   const binding = runnerProgramSwapBinding(state, action.payload.cardId);
   if (!binding) return false;
+  const reinstall = binding.rule.kind === "return_and_reinstall_same_program";
   const returnId = action.payload.targetCardId;
   const programId = action.payload.secondTargetCardId;
   const q = action.runnerProgramSwapQuote;
@@ -48,8 +53,9 @@ export function executeRunnerProgramSwap(
     typeof returnId !== "string" ||
     !canReturnProgramForSwap(state, returnId) ||
     typeof programId !== "string" ||
-    returnId === programId ||
-    !state.runner.grip.includes(programId) ||
+    (returnId === programId) !== reinstall ||
+    (!reinstall && !state.runner.grip.includes(programId)) ||
+    (reinstall && q?.installCredits !== 0) ||
     state.cardInstances[programId]?.owner !== "runner" ||
     state.cardInstances[programId]?.controller !== "runner" ||
     definitionFor(state, programId).type !== "program" ||
@@ -65,12 +71,17 @@ export function executeRunnerProgramSwap(
   )
     throw new Error("runner_program_swap_event_binding_invalid");
   const sourceId = binding.source.instanceId;
+  const playedFromHeap =
+    binding.actionType === "play_event" &&
+    assertRunnerHeapTopPlay(state, action, sourceId);
   const returnedDefinitionId = state.cardInstances[returnId]!.definitionId;
   const installPayload: NonNullable<LegalAction["payload"]> = {
     ...action.payload,
     cardId: programId,
     runnerProgramSwapOriginActionId: action.actionId,
   };
+  delete installPayload.runnerHeapTopPlayGrantSourceId;
+  delete installPayload.runnerHeapTopPlayGrantDefinitionId;
   delete installPayload.targetCardId;
   delete installPayload.secondTargetCardId;
   delete installPayload.cardImplementationCapabilityBindingKind;
@@ -101,12 +112,15 @@ export function executeRunnerProgramSwap(
     throw new Error("runner_program_swap_return_cost_failed");
   if (binding.actionType === "play_event") {
     services.removeFromAllZones(sourceId);
-    state.runner.heap.push(sourceId);
-    state.cardInstances[sourceId] = {
-      ...binding.source,
-      faceup: true,
-      zone: { side: "runner", zone: "heap" },
-    };
+    if (playedFromHeap) removeRunnerHeapPlayedPrep(state, action, sourceId);
+    else {
+      state.runner.heap.push(sourceId);
+      state.cardInstances[sourceId] = {
+        ...binding.source,
+        faceup: true,
+        zone: { side: "runner", zone: "heap" },
+      };
+    }
   }
   state.pendingRunnerProgramSwap = {
     originActionId: action.actionId,
@@ -118,7 +132,7 @@ export function executeRunnerProgramSwap(
     normalInstallActionId: q.normalInstallActionId,
     installAction: structuredClone(install),
   };
-  services.installProgram(install);
+  if (!reinstall) services.installProgram(install);
   action.payload = {
     ...action.payload,
     returnedToGrip: true,

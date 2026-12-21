@@ -22,6 +22,7 @@ async function fixture() {
     seed: "authenticated-join",
     aiPacingMode: "manual",
   });
+  if (!created.playerView) throw new Error("Missing active player view");
   const handle = createNetgridHttpServer(service, {
     deploymentConfig: loadDeploymentConfig({
       NETGRID_ALLOWED_ORIGINS: "http://127.0.0.1:3100",
@@ -66,7 +67,7 @@ async function fixture() {
   return {
     service,
     storage,
-    created,
+    created: { ...created, playerView: created.playerView },
     socket,
     frames,
     baseUrl: `http://127.0.0.1:${address.port}`,
@@ -86,6 +87,31 @@ async function fixture() {
 }
 
 describe("authenticated WebSocket match contract", () => {
+  it("denies history and sending from an authenticated human versus AI socket", async () => {
+    const f = await fixture();
+    try {
+      const ack = f.next("match_joined");
+      f.join();
+      await ack;
+      expect(f.offer().matchChatAvailable).toBeUndefined();
+      for (const type of ["sync_match_chat", "send_match_chat"]) {
+        const answer = f.next("match_chat");
+        const matchId = f.created.matchId;
+        const payload =
+          type === "sync_match_chat"
+            ? { matchId }
+            : { matchId, text: "AI", clientId: "ai" };
+        f.socket.send(JSON.stringify({ type, payload }));
+        expect(await answer).toEqual({
+          type: "match_chat",
+          payload: { matchId, side: "runner", kind: "error", operation: type },
+        });
+      }
+    } finally {
+      await f.close();
+    }
+  });
+
   it("diagnoses an incomplete stored rejection without sending an invalid receipt", async () => {
     const f = await fixture();
     try {

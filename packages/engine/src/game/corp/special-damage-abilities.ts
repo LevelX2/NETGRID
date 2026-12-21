@@ -10,6 +10,11 @@ import type {
   Side,
 } from "@netgrid/shared";
 import type { CardUniqueDirectLongtailImplementation } from "../../ability-engine/definition-types";
+import { DIE_FACES } from "../state/die";
+
+function tagDamageHitFaces(tags: number): number {
+  return Math.min(tags, DIE_FACES);
+}
 
 type SpecialDamagePayload = Record<string, string | number | boolean>;
 
@@ -149,6 +154,9 @@ export function buildCorpSpecialDamageAbilityActionsForCard(
             v1921AssetAbility: "schlaghund_tag_damage",
             gainCreditsAmount: 0,
             damageType: implementation.damageType,
+            damageRecipient: "runner",
+            tagDamageDieFaces: DIE_FACES,
+            tagDamageHitFaces: tagDamageHitFaces(host.state.runner.tags),
             potentialDamageAmount: implementation.damageAmount,
             randomTagThresholdDamage: true,
           },
@@ -278,7 +286,7 @@ function handleSchlaghundAction(
   const randomPurpose: RandomPurpose = [13, definition.id];
   const dieRoll = host.rng.rollDie(randomPurpose);
   const runnerTags = host.state.runner.tags;
-  const tagThresholdMet = runnerTags >= dieRoll;
+  const tagThresholdMet = tagDamageHitFaces(runnerTags) >= dieRoll;
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     randomPurpose: randomPurpose[0],

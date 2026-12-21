@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain three consecutive actions, which you may use only to install cards. You are not required to take all three of these actions.",
     localizations: {
+      fr: {
+        title: "Intérimaires d’Edgerunner, Inc.",
+        rulesText:
+          "Gagnez trois actions consécutives que vous ne pouvez utiliser que pour installer des cartes. Vous n’êtes pas obligé d’effectuer les trois actions.",
+      },
       de: {
         title: "Edgerunner-Zeitarbeiter",
         rulesText:

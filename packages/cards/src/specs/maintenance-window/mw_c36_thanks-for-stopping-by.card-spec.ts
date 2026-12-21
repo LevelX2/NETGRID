@@ -4,19 +4,27 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(695),
-    title: "Thanks for Stopping By",
+    title: "Nemesis Defense Center",
     side: "corp",
-    cardType: "operation",
+    cardType: "asset",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if the Runner initiated at least 1 run during their last turn and currently has at least 2 credits.\nThe Runner loses 2 credits. Gain 2 credits.",
+      "After a successful run, before the first access, you may put 1 strain counter on rezzed ice with strength 1 or more protecting the attacked fort. If you do, choose 1: the Runner loses 2 credits; or Trace 3, giving the Runner 1 tag if successful.",
+    flavorText: "Thank you for visiting. We know where to find you now.",
     localizations: {
-      de: {
-        title: "Danke für Ihren Besuch",
+      fr: {
+        title: "Centre de défense Némésis",
         rulesText:
-          "Nur spielbar, wenn der Runner in seinem letzten Zug mindestens 1 Run begonnen hat und mindestens 2 Credits besitzt.\nDer Runner verliert 2 Credits.\nDu erhältst 2 Credits.",
+          "Après un piratage réussi, avant le premier accès, vous pouvez placer 1 marqueur de tension sur une glace rezzée de force 1 ou plus qui protège le fort attaqué. Si vous le faites, choisissez 1 option : le Runner perd 2 crédits ; ou Trace 3, qui donne 1 tag au Runner si elle réussit.",
+        flavorText: "Merci de votre visite. Nous savons maintenant où vous trouver.",
+      },
+      de: {
+        title: "Nemesis-Abwehrzentrale",
+        rulesText:
+          "Nach einem erfolgreichen Run darfst du vor dem ersten Zugriff 1 Verschleißmarker auf ein gerezztes ICE mit mindestens 1 Stärke legen, das das angegriffene Datenfort schützt. Falls du das tust, wähle eines:\n\n• Der Runner verliert 2 Credits.\n\n• Aufspüren 3. Bei Erfolg erhält der Runner 1 Tag.",
+        flavorText: "Danke für Ihren Besuch. Wir wissen jetzt, wo wir Sie finden.",
       },
     },
   },
@@ -34,47 +42,30 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["asset"],
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: null,
-        trashCost: null,
+        rezCost: 2,
+        trashCost: 3,
         advancementRequirement: null,
         agendaPoints: null,
       },
-      playCost: { kind: "fixed", credits: 0 },
+      playCost: null,
       strength: { kind: "not_applicable" },
     },
-    abilities: [
+    successfulRunFollowups: [
       {
-        capabilityKey: capabilityKey(
-          "abilities_on_play_lose_credits_gain_credits",
-        ),
+        capabilityKey: capabilityKey("successful_run_followups_corp_global_strain_then_payoff"),
         addressability: ["plan", "action", "quote", "debug"],
-        kind: "on_play",
-        costs: "printed",
-        condition: {
-          kind: "all_of",
-          conditions: [
-            { kind: "runner_attempted_run_last_turn", minimumRuns: 1 },
-            { kind: "credit_pool_at_least", side: "runner", amount: 2 },
-          ],
-        },
-        effects: [
-          {
-            kind: "lose_credits",
-            recipient: "runner",
-            amount: 2,
-            visibility: "public",
-          },
-          {
-            kind: "gain_credits",
-            recipient: "controller",
-            amount: 2,
-            visibility: "public",
-          },
-        ],
+        kind: "corp_global_strain_ice_then_credit_loss_or_trace",
+        timing: "after_successful_run_before_first_access",
+        minimumIceStrength: 1,
+        strainCount: 1,
+        runnerCreditLoss: 2,
+        traceLimit: 3,
+        traceTags: 1,
+        visibility: "public",
       },
     ],
   },

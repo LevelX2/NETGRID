@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { DeckDefinition, GameState, LegalAction } from "@netgrid/shared";
 import {
@@ -97,7 +98,7 @@ function initial(mode = "funded") {
       rezzed: false,
     });
   }
-  if (mode === "cannot_pay") state.corp.credits = 1;
+  if (mode === "zero_pool") state.corp.credits = 0;
   if (mode === "no_function_action") state.corp.clicks = 1;
   if (mode.startsWith("mandatory_two"))
     state.purgeableRunnerVirusCounters = { corp: { skivviss: 1 } };
@@ -141,6 +142,11 @@ function choose(state: GameState) {
   return { input: current, decision, action: action! };
 }
 
+it("can prepare the free recycling source with an empty pool", () => {
+  const f = initial("zero_pool");
+  expect(printedRez(675)).toBe(0);
+  expect(choose(f.state).action.payload?.targetCardId).toBe(f.cold);
+});
 it.each([1, 2])(
   "recovers, really rezzes and recycles before the quoted %s-card mandatory draw",
   (requiredDrawCount) => {
@@ -187,8 +193,9 @@ it.each([1, 2])(
     expect(
       rez.decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
     ).toBe(executor);
+    const cash = state.corp.credits;
     state = apply(state, rez.action, rez.decision.selectedChoices);
-    expect(state.corp.credits).toBe(41);
+    expect(state.corp.credits).toBe(cash - printedRez(675));
     expect(state.cardInstances[f.cold]!.rezzed).toBe(true);
     expect(state.cardInstances[f.cold]!.maintenance).not.toBe(true);
     expect(state.corp.rd).toEqual([]);
@@ -228,7 +235,6 @@ it.each([1, 2])(
 );
 
 it.each([
-  "cannot_pay",
   "no_function_action",
   "source_only",
   "mandatory_two_short_actions",

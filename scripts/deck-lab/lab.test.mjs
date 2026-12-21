@@ -1,0 +1,600 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { bundle, plan, digest, slot, config } from "./plan.mjs";
+import { simulateAiGame } from "../../packages/ai/src/product-simulation.ts";
+
+process.env.NETGRID_LAB_TEST_DIR = mkdtempSync(join(tmpdir(), "netgrid-lab-"));
+const { queue, enqueue, job, status, audit, control, adopt, home } =
+  await import("./store.mjs");
+const { execute, simulate, drain, inspectFailures, dispatcherActive } =
+  await import("./dispatch.mjs");
+const { collect, compare } = await import("./report.mjs");
+const ref = JSON.parse(
+  readFileSync(new URL("./reference.json", import.meta.url)),
+);
+const { field, ...opts } = ref;
+const base = {
+  ...opts,
+  stages: [1, 2],
+  runner: ["standard_runner_rd_express"],
+  corp: ["standard_corp_neon_escrow", "standard_corp_zoll_oder_zunder"],
+};
+const { thresholds, intervals, triage } = await import("./stalls.mjs");
+const { diagnostics, selectWork } = await import("./diagnostics.mjs");
+const { verifyReplay, inspectTrace } = await import("./trace.mjs");
+const { writeFileSync, existsSync } = await import("node:fs");
+const { gzipSync } = await import("node:zlib");
+const q = queue();
+const open = (id, change = {}, bytes = Buffer.from("fixture")) =>
+  job(q, enqueue(q, plan({ ...base, id, ...change }), bytes).id);
+test.after(() => q.close());
+
+// Deliberate storage-only model. Native matching of simulator and replay is checked separately.
+function success(p, c) {
+  const players = {};
+  for (const side of ["runner", "corp"]) {
+    const s = c.deckSnapshots[side];
+    players[side] = {
+      deckId: s.sourceDeckId,
+      deckVersion: s.deckVersion,
+      snapshot: s.deckSnapshotId,
+      hash: s.deckHash,
+      listHash: p.decks[side].find(
+        (d) => d.snapshot.sourceDeckId === s.sourceDeckId,
+      ).listHash,
+      controller: "ai",
+      difficulty: c[side + "Difficulty"],
+      profile: c[side + "ProfileId"],
+      name: s.name,
+    };
+  }
+  const e = { net: 0, clicks: 0, agendaCredits: 0, unassigned: 0 };
+  const turns = ["corp", "runner"].map((side, serial) => ({
+    side,
+    serial,
+    complete: true,
+    plays: 0,
+    agenda: false,
+    installs: 0,
+    advances: 0,
+    accesses: 0,
+    progress: false,
+    economy: { runner: e, corp: e },
+  }));
+  const g = {
+    players,
+    turns,
+    status: "finished",
+    winner: "runner",
+    version: p.measurementVersion,
+    matchId: c.matchId,
+    seed: c.seed,
+    format: c.rulesFormatId,
+    target: c.agendaPointsToWin,
+    rules: p.baseline.rulesVersion,
+    traceRules: p.trace,
+    ai: p.baseline.aiControllerSchemaVersion,
+    engine: p.baseline.engineSchemaVersion,
+    reason: "agenda_points",
+    points: { runner: c.agendaPointsToWin, corp: 0 },
+    finalHash: "fixture-end",
+    replayOk: true,
+  };
+  return {
+    terminationKind: "game_result",
+    winner: g.winner,
+    gameEndReason: g.reason,
+    finalAgendaPoints: g.points,
+    finalStateHash: g.finalHash,
+    errors: 0,
+    replayErrors: 0,
+    replayOk: true,
+    measurements: [g],
+  };
+}
+
+test("reference plan and fixed seeds, invalid input and duplicate indexes", () => {
+  const p = plan(ref);
+  assert.equal(p.size, 36);
+  assert.equal(
+    new Set(Array.from({ length: 1440 }, (_, i) => slot(p, i).seed)).size,
+    1440,
+  );
+  assert.equal(digest(p), digest(plan(ref)));
+  for (const bad of [
+    { field: "missing" },
+    { id: "../test" },
+    { runner: [base.runner[0], base.runner[0]] },
+    { corp: base.runner },
+    { stages: [2, 1] },
+    { stages: [] },
+    { storage: "automatic" },
+    { workers: 2 },
+    { revision: "bad" },
+    { extra: 1 },
+  ]) {
+    assert.throws(() => plan({ ...base, ...bad }), /lab_/);
+  }
+  const j = open("repeat");
+  assert.equal(enqueue(q, j.p, Buffer.from("fixture")).dir, j.dir);
+  assert.throws(() => open("repeat", { seedSet: "other" }), /conflict/);
+  control(j, "pause");
+  j.db.close();
+});
+
+test("retain failures across blocks, collect, retry precisely, balanced report and idempotent transfer", async () => {
+  const j = open("failures", { stages: [2] });
+  let tries = 0;
+  const play = async (_, c) =>
+    ++tries === 1
+      ? {
+          terminationKind: "runtime_failure",
+          failures: [{ code: "runtime_test", owner: "scheduler" }],
+        }
+      : success(j.p, c);
+  await execute(j, play);
+  assert.equal(tries, 4);
+  assert.equal(status(j).state, "review");
+  assert.equal(status(j).balancedGames, 2);
+  await inspectFailures(j, async (_, c) => {
+    assert.equal(c.seed, slot(j.p, 0).seed);
+    return success(j.p, c);
+  });
+  const result = collect(j);
+  assert.equal(result.issues[0].details.diagnosis.outcome, "not_reproduced");
+  assert.equal(status(j).verified, 3);
+  assert.equal(result.issues[0].details.owner, "scheduler");
+  assert.equal(result.status.unchecked, 0);
+  const d = JSON.parse(readFileSync(result.files.json));
+  assert.equal(
+    d.balanced.find((p) => p.side === "runner" && !p.opponent).games,
+    2,
+  );
+  assert.equal(
+    d.all.find((p) => p.side === "runner" && !p.opponent).missingEconomy,
+    3,
+  );
+  const dest = new DatabaseSync(":memory:");
+  assert.throws(() => adopt(j, dest, 2), /incomplete/);
+  control(j, "retry", { case: "b1-r1-c1" });
+  await execute(j, play);
+  assert.equal(tries, 5);
+  assert.equal(collect(j).issues[0].resolved, true);
+  assert.equal(status(j).state, "completed");
+  assert.equal(adopt(j, dest, 2).inserted, 4);
+  assert.equal(adopt(j, dest, 2).inserted, 0);
+  assert.equal(
+    dest.prepare("select count(*) n from deck_performance_members").get().n,
+    8,
+  );
+  dest.close();
+  j.db.exec("update deck_performance_games set metrics='{}'");
+  assert.throws(() => collect(j), /measurement_changed/);
+  j.db.close();
+});
+
+test("pause, abandoned attempt, resume with same slot, stage and comparison", async () => {
+  const j = open("recovery"),
+    b = open("basis");
+  const play = async (_, c) => success(j.p, c);
+  await execute(j, async (f, c) => {
+    control(j, "pause");
+    return play(f, c);
+  });
+  assert.equal(status(j).state, "paused");
+  assert.equal(status(j).verified, 1);
+  control(j, "resume");
+  j.db.exec(
+    "update cases set state='running' where n=1;insert into attempts(n,started) values(1,'2026-01-01')",
+  );
+  await execute(j, play);
+  assert.equal(status(j).state, "stage");
+  assert.equal(collect(j).issues[0].error, "interrupted");
+  assert.throws(() => control(j, "advance", { to: "3" }), /transition/);
+  control(j, "advance", { to: "2" });
+  await execute(j, play);
+  await execute(b, play);
+  assert.equal(compare(j, b).common, 2);
+  assert.equal(compare(j, b).onlyLeft, 2);
+  assert.equal(audit(j).length, 4);
+  control(b, "stop");
+  await execute(b, play);
+  assert.equal(status(b).state, "stopped");
+  j.db.close();
+  b.db.close();
+});
+
+test("replay, deck binding, missing measurement and failed writes stop the affected job", async () => {
+  for (const mode of ["replay", "binding", "missing", "sqlite"]) {
+    const j = open(mode);
+    if (mode === "sqlite")
+      j.db.exec(
+        "CREATE TRIGGER broken BEFORE INSERT ON deck_performance_games BEGIN SELECT RAISE(ABORT,'test'); END",
+      );
+    await execute(j, async (_, c) => {
+      const m = success(j.p, c);
+      if (mode === "replay") m.replayOk = false;
+      if (mode === "binding") m.measurements[0].players.runner.hash = "other";
+      if (mode === "missing") m.measurements = [];
+      return m;
+    });
+    assert.equal(status(j).state, "blocked");
+    assert.equal(status(j).verified, 0);
+    assert.equal(status(j).attempts, 1);
+    assert.equal(audit(j).length, 0);
+    assert.equal(collect(j).issues.length, 1);
+    j.db.close();
+  }
+});
+test("real queue drains two distinct jobs despite action limits and serializes dispatchers", async () => {
+  const bytes = await bundle();
+  const a = open("first", { stages: [1], maxActions: 1 }, bytes);
+  const b = open("second", { stages: [1], maxActions: 1 }, bytes);
+  const lock = new DatabaseSync(join(home, "dispatch.sqlite"));
+  lock.exec("BEGIN IMMEDIATE");
+  assert.equal(dispatcherActive(), true);
+  await drain(q, (s) => assert.equal(s, "active"));
+  lock.close();
+  assert.equal(dispatcherActive(), false);
+  await drain(q);
+  for (const j of [a, b]) {
+    assert.equal(status(j).state, "review");
+    assert.equal(status(j).failed, 2);
+    await inspectFailures(j);
+    const picked = collect(j);
+    assert.equal(picked.groups[0].error, "action_limit");
+    assert.ok(
+      picked.issues.every((f) => f.details.diagnosis.outcome === "reproduced"),
+    );
+    await inspectFailures(j, () => assert.fail("duplicate diagnosis"));
+    j.db.close();
+  }
+});
+test("frozen worker and native simulator agree on result, replay, hash and turn measurements", async () => {
+  const j = open(
+    "native",
+    { seedSet: "lab-control", stages: [1], corp: [base.corp[0]] },
+    await bundle(),
+  );
+  const c = config(j.p, slot(j.p, 0));
+  const result = await simulate(join(j.dir, "game.mjs"), c, 1800);
+  const rows = [];
+  const direct = simulateAiGame({ ...c, deckPerformance: (g) => rows.push(g) });
+  assert.equal(direct.terminationKind, "game_result");
+  assert.equal(direct.replayOk, true);
+  assert.equal(result.finalStateHash, direct.finalStateHash);
+  assert.deepEqual(result.measurements, rows);
+  await execute(j, async () => result);
+  assert.equal(collect(j).verifiedSides, 2);
+  const { capture } = await import("./trace.mjs");
+  const trace = await capture(j, audit(j)[0], join(j.dir, "native.jsonl.gz"));
+  assert.equal(trace.actions, result.actions);
+  assert.equal(trace.debugged, result.actions);
+  assert.equal(trace.index.length, result.actions);
+  assert.equal(status(j).attempts, 1);
+  j.db.close();
+});
+
+function stalledGame(p, c, count = 8) {
+  const m = success(p, c);
+  const original = m.measurements[0].turns;
+  m.measurements[0].turns = Array.from({ length: count * 2 }, (_, serial) => ({
+    ...structuredClone(original[serial % 2]),
+    serial,
+  }));
+  return m;
+}
+test("count complete own turns, both sides, interruptions and exact thresholds", () => {
+  const j = open("streaks");
+  try {
+    const g = stalledGame(j.p, config(j.p, slot(j.p, 0)), 13).measurements[0];
+    g.turns[25].complete = false;
+    g.turns[10].progress = true;
+    g.turns[12].economy.corp = { clicks: 2, net: 6 };
+    const rows = intervals(g.turns);
+    assert.deepEqual(
+      rows.map((x) => [x.side, x.from, x.to, x.length, x.priority, x.overlap]),
+      [
+        ["runner", 1, 12, 12, "urgent", true],
+        ["corp", 7, 13, 7, "review", true],
+        ["corp", 1, 5, 5, "review", true],
+      ],
+    );
+    assert.equal(rows[1].clicks, 2);
+    assert.equal(rows[1].net, 6);
+    assert.equal(
+      intervals(g.turns, thresholds({ notice: 4, review: 7, debug: 9 }))[2]
+        .priority,
+      "notice",
+    );
+    for (const bad of [{ debug: 0 }, { notice: 8 }, { unknown: 3 }, null])
+      assert.throws(() => thresholds(bad), /threshold/);
+  } finally {
+    j.db.close();
+  }
+});
+test("prioritize repeated stalls and avoid duplicate pair and side", async () => {
+  const j = open("rank-stalls", { stages: [2] });
+  try {
+    let n = 0;
+    await execute(j, async (_, c) => stalledGame(j.p, c, [8, 5, 12, 10][n++]));
+    const scan = triage(audit(j));
+    assert.deepEqual(scan.counts, {
+      notice: 4,
+      review: 4,
+      debug: 3,
+      urgent: 1,
+    });
+    assert.equal(scan.candidates[0].pauses[0].repeated, 2);
+    assert.deepEqual(
+      selectWork(scan, [], { limit: "3" }).map((a) => a.case),
+      ["b2-r1-c1", "b2-r1-c2"],
+    );
+    assert.deepEqual(
+      selectWork(scan, [{ name: "b2-r1-c1" }], { limit: "3" }).map(
+        (a) => a.case,
+      ),
+      ["b2-r1-c2"],
+    );
+    assert.equal(
+      selectWork(scan, [], { case: "b1-r1-c2" })[0].pauses[0].length,
+      5,
+    );
+    assert.throws(() => selectWork(scan, [], { limit: "0" }), /limit/);
+    assert.equal(status(j).lastStall.case, "b2-r1-c2");
+    assert.deepEqual(
+      JSON.parse(readFileSync(collect(j).files.json)).stalls.counts,
+      scan.counts,
+    );
+  } finally {
+    j.db.close();
+  }
+});
+test("reject a single missing decision trace or a decision differing from its legal action", async () => {
+  const j = open("trace-gaps");
+  try {
+    const x = slot(j.p, 0),
+      g = success(j.p, config(j.p, x)).measurements[0];
+    const path = join(j.dir, "trace.gz");
+    const header = {
+      kind: "deck-lab-trace-1",
+      seed: x.seed,
+      case: x.key,
+      finalHash: g.finalHash,
+    };
+    const legalAction = { actionId: "a", side: "corp", type: "gain_credit" };
+    const step = (i) => ({
+      seed: x.seed,
+      actionIndex: i,
+      side: "corp",
+      stateBefore: { stateVersion: i, turnSerial: 0, corp: {} },
+      stateAfter: { stateVersion: i + 1, corp: {} },
+      input: { side: "corp", legalActions: [legalAction] },
+      legalAction,
+      application: { kind: "direct", command: { actionId: "a" } },
+      decision: { actionId: "a", decisionDebug: {} },
+    });
+    const checkLast = (decision) => {
+      const rows = [header, step(0), { ...step(1), decision }];
+      writeFileSync(
+        path,
+        gzipSync(rows.map((v) => JSON.stringify(v)).join("\n") + "\n"),
+      );
+      return inspectTrace(path, { x, g }, 2);
+    };
+    await assert.rejects(checkLast({ actionId: "a" }), /capture_incomplete/);
+    await assert.rejects(
+      checkLast({ actionId: "b", decisionDebug: {} }),
+      /capture_binding/,
+    );
+    assert.equal((await checkLast(step(1).decision)).debugged, 2);
+  } finally {
+    j.db.close();
+  }
+});
+
+test("diagnostic mismatch, missing evidence, closed finding and guarded cleanup preview", async () => {
+  const j = open("evidence", { stages: [1], corp: [base.corp[0]] });
+  try {
+    const m = stalledGame(j.p, config(j.p, slot(j.p, 0)));
+    await execute(j, async () => m);
+    const game = audit(j)[0],
+      key = game.x.key;
+    verifyReplay(j, game, m);
+    const wrong = structuredClone(m);
+    wrong.measurements[0].turns[0].plays++;
+    assert.throws(() => verifyReplay(j, game, wrong), /diagnostic_mismatch/);
+    await assert.rejects(
+      diagnostics(j, "diagnose", { case: key }, async () => {
+        throw Error("lab_capture_gap");
+      }),
+      /capture_gap/,
+    );
+    const scan = await diagnostics(j, "scan");
+    assert.equal(scan.records[0].error, "lab_capture_gap");
+    const input = join(j.dir, "finding.json");
+    const fixture = async (_, g, path) => {
+      const data = gzipSync(
+        JSON.stringify({
+          kind: "deck-lab-trace-1",
+          case: key,
+          seed: g.x.seed,
+          finalHash: g.g.finalHash,
+        }) + "\n",
+      );
+      writeFileSync(path, data, { flag: "wx" });
+      await assert.rejects(inspectTrace(path, g, 1), /capture_incomplete/);
+      return {
+        actions: 1,
+        debugged: 1,
+        index: [],
+        sha256: digest(data),
+        bytes: data.length,
+      };
+    };
+    const diag = await diagnostics(j, "diagnose", { case: key }, fixture);
+    assert.equal(diag.created.length, 1);
+    const first = diag.created[0];
+    const proof = JSON.parse(readFileSync(first.json));
+    assert.equal(proof.finalHash, game.g.finalHash);
+    assert.equal(status(j).verified, 1);
+    assert.equal(status(j).attempts, 1);
+    assert.equal(
+      (await diagnostics(j, "diagnose", { limit: "1" }, fixture)).created
+        .length,
+      0,
+    );
+    assert.deepEqual((await diagnostics(j, "cleanup-plan")).eligible, []);
+    const finding = {
+      case: key,
+      code: "unclear",
+      note: "Analyse offen",
+      sha256: proof.sha256,
+      closed: true,
+    };
+    const send = async (f) => {
+      writeFileSync(input, JSON.stringify(f));
+      return diagnostics(j, "finding", { case: key, input });
+    };
+    await assert.rejects(send(finding), /finding_invalid/);
+    await send({ ...finding, closed: false });
+    assert.deepEqual((await diagnostics(j, "cleanup-plan")).eligible, []);
+    await assert.rejects(
+      send({ ...finding, code: "strategy", sha256: "wrong" }),
+      /finding_invalid/,
+    );
+    await send({ ...finding, code: "strategy", note: "Abwarten belegt" });
+    const preview = await diagnostics(j, "cleanup-plan");
+    assert.equal(preview.eligible.length, 1);
+    await assert.rejects(
+      diagnostics(j, "cleanup-plan", { expect: preview.fingerprint }),
+      /cleanup_arguments/,
+    );
+    await assert.rejects(diagnostics(j, "cleanup"), /cleanup_arguments/);
+    await assert.rejects(
+      diagnostics(j, "cleanup", { expect: "outdated" }),
+      /cleanup_changed/,
+    );
+    assert(existsSync(first.trace));
+    writeFileSync(first.trace, "damaged fixture");
+    await assert.rejects(
+      diagnostics(j, "cleanup", { expect: preview.fingerprint }),
+      /trace_changed/,
+    );
+    assert(existsSync(first.trace));
+  } finally {
+    j.db.close();
+  }
+});
+
+test("reviewed lab runs publish only audited games, survive retries and never export unrelated rows", async () => {
+  const { reviewedJobs, syncReviewed, releaseSelection, synchronize } =
+    await import("./sync.mjs");
+  const { storePerformance } =
+    await import("../../packages/ai/src/deck-performance-local.ts");
+  const { installDeckReferences, exportPerformance } =
+    await import("../../packages/ai/src/deck-performance-transfer.ts");
+  const j = open("publish-lab", {
+    seedSet: "publish-cases",
+    stages: [1],
+    purpose: "selfplay",
+  });
+  const other = open("publish-active", { seedSet: "active", stages: [1] });
+  const diagnostics = open("publish-diagnostic", {
+    seedSet: "debug",
+    purpose: "diagnostic",
+    stages: [1],
+  });
+  const dest = new DatabaseSync(":memory:"),
+    vps = new DatabaseSync(":memory:");
+  const play = (p, c) => {
+    const m = success(p, c);
+    m.finalStateHash = m.measurements[0].finalHash = "fnv1a:12345678";
+    return m;
+  };
+  try {
+    await assert.rejects(synchronize(q, [j.id]), /lab_test_no_central_access/);
+    await execute(diagnostics, async (_, c) => play(diagnostics.p, c));
+    let n = 0;
+    await execute(j, async (_, c) =>
+      ++n === 1
+        ? {
+            terminationKind: "runtime_failure",
+            failures: [{ code: "fixture" }],
+          }
+        : play(j.p, c),
+    );
+    const { batches, skipped } = reviewedJobs(q, [
+      j.id,
+      other.id,
+      diagnostics.id,
+    ]);
+    assert.deepEqual(
+      skipped.map((x) => x.id),
+      [other.id, diagnostics.id],
+    );
+    assert.equal(batches.length, 1);
+    assert.equal(batches[0].failed, 1);
+    const unrelated = structuredClone(batches[0].rows[0].g);
+    unrelated.seed = "outside";
+    unrelated.matchId = "outside";
+    storePerformance(dest, unrelated, {
+      source: "simulation",
+      purpose: "reference",
+      revision: j.p.cfg.revision,
+      buildNumber: j.p.buildNumber,
+    });
+    assert.equal(releaseSelection(dest).count, 0);
+    const wrong = structuredClone(batches);
+    wrong[0].rows[0].sample = "corrupt";
+    assert.throws(() => syncReviewed(dest, wrong), /lab_registry_binding/);
+    assert.equal(
+      dest.prepare("select count(*) n from deck_performance_games").get().n,
+      1,
+    );
+    assert.equal(syncReviewed(dest, batches)[0].inserted, 1);
+    assert.equal(syncReviewed(dest, batches)[0].selected, 0);
+    const packet = releaseSelection(dest);
+    assert.equal(packet.count, 1);
+    assert.ok(!JSON.stringify(packet).includes(batches[0].rows[0].g.seed));
+    assert.equal(packet.packets[0].items[0].purpose, "reference");
+    assert.equal(
+      installDeckReferences(vps, packet.packets, {
+        revision: j.p.cfg.revision,
+        buildNumber: j.p.buildNumber,
+      }),
+      1,
+    );
+    control(j, "retry", { case: "b1-r1-c1" });
+    assert.equal(reviewedJobs(q, [j.id]).batches.length, 0);
+    await execute(j, async (_, c) => play(j.p, c));
+    const next = reviewedJobs(q, [j.id]).batches;
+    assert.equal(syncReviewed(dest, next)[0].inserted, 1);
+    const second = releaseSelection(dest);
+    assert.equal(second.count, 2);
+    const build = { revision: j.p.cfg.revision, buildNumber: j.p.buildNumber };
+    assert.equal(installDeckReferences(vps, second.packets, build), 1);
+    assert.equal(installDeckReferences(vps, second.packets, build), 0);
+    assert.equal(exportPerformance(vps, "vps").count, 0);
+    assert.equal(
+      vps.prepare("SELECT count(*) n FROM deck_performance_members").get().n,
+      4,
+    );
+    dest.exec(
+      "UPDATE deck_performance_games SET turns='[]' WHERE id IN (SELECT game FROM deck_performance_lab)",
+    );
+    assert.throws(() => releaseSelection(dest), /lab_measurement_changed/);
+    j.db.exec("UPDATE deck_performance_games SET metrics='{}'");
+    assert.throws(() => reviewedJobs(q, [j.id]), /lab_measurement_changed/);
+  } finally {
+    dest.close();
+    vps.close();
+    j.db.close();
+    other.db.close();
+    diagnostics.db.close();
+  }
+});

@@ -35,17 +35,35 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_install_targets"
     | "resolve_encounter_augmentation"
     | "resolve_root_to_hq"
+    | "resolve_maintenance_pair_strain_repair"
+    | "resolve_start_subtype_strain_repair"
+    | "resolve_global_ice_strain"
+    | "resolve_successful_run_grip_shuffle"
     | "resolve_ice_reserve"
+    | "resolve_corp_maintenance"
     | "resolve_rez_subtype"
     | "resolve_trace_boost"
     | "resolve_archives_root_rez"
+    | "resolve_sysop_root_support"
+    | "deploy_sysop_root_support"
+    | "remove_selective_virus"
+    | "deploy_multicompile"
+    | "resolve_multicompile"
+    | "prepare_critical_path"
+    | "resolve_critical_path"
     | "resolve_run_redirect"
+    | "resolve_temporary_named_ice_rez"
     | "resolve_rez_or_trash"
     | "resolve_ice_rez_payment"
     | "resolve_program_trash"
     | "resolve_breaker_counter"
     | "resolve_hardware_trash"
     | "resolve_subroutine_mode"
+    | "resolve_paid_break_countertrace"
+    | "resolve_aardvark_interception"
+    | "resolve_runner_bad_publicity"
+    | "resolve_ice_protection_or_recovery"
+    | "recover_defense_card_from_archives"
     | "resolve_scored_ice_install"
     | "resolve_post_pass_ice_lifecycle"
     | "resolve_strength_counter_transfer"
@@ -54,6 +72,8 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "rez_response"
     | "activate_run_defense"
     | "repair_ice_counters"
+    | "purchase_paid_fort_ice_strength"
+    | "prepare_maintenance"
     | "repair_ice_maintenance"
     | "recover_exposed_agenda"
     | "pass_encounter"
@@ -76,6 +96,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   iceInstallCostSupportActionId?: string;
   rezWindowVerdict?: "productive" | "nonproductive" | "open";
   blocksCurrentTerminalSteal?: true;
+  centralPair?: Readonly<{
+    fort: "rd" | "hq";
+    ice: string;
+    credits: number;
+    target: number;
+    gap: number;
+    stateVersion: number;
+  }>;
   installRoute?: Readonly<{
     disposition: "productive" | "funding_only";
     progressKind?:
@@ -116,6 +144,19 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   }>;
   choiceResolution?:
     | {
+        kind: "ice_protection_or_recovery";
+        choiceId: string;
+        sourceStateVersion: number;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "corp_maintenance";
+        choiceId: string;
+        sourceCardId: string;
+        sourceStateVersion: number;
+        selectedOptionId: string;
+      }
+    | {
         kind: "ice_reserve";
         choiceId: string;
         choiceSource: string;
@@ -135,6 +176,40 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         selectedOptionId: "boost" | "pass";
       }
     | {
+        kind: "maintenance_pair_strain_repair";
+        choiceId: string;
+        choiceSource: "corp.maintenance_pair_strain_repair";
+        sourceStateVersion: number;
+        sourceCardId: string;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "start_subtype_strain_repair";
+        choiceId: string;
+        choiceSource: "corp_start.subtype_strain_repair";
+        sourceStateVersion: number;
+        sourceCardId: string;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "successful_run_grip_shuffle";
+        choiceId: string;
+        choiceSource: string;
+        sourceStateVersion: number;
+        sourceCardId: string;
+        runId: RunId;
+        selectedOptionId: "decline" | "shuffle_grip";
+      }
+    | {
+        kind: "global_ice_strain";
+        choiceId: string;
+        choiceSource: "successful_run.corp_ice_strain";
+        sourceStateVersion: number;
+        sourceCardId: string;
+        runId: RunId;
+        selectedOptionId: string;
+      }
+    | {
         kind: "root_to_hq";
         paidCredits: number;
         choiceId: string;
@@ -149,7 +224,8 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         choiceId: string;
         choiceSource:
           | "ice_encounter.optional_counter_subroutine"
-          | "ice_encounter.optional_strength_counter";
+          | "ice_encounter.optional_strength_counter"
+          | "ice_encounter.copy_rezzed_strength";
         sourceStateVersion: number;
         sourceCardId: string;
         runId: RunId;
@@ -180,6 +256,75 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         payment: import("../corp/defense/ice-rez-payment-current").CorpDefenseIceRezPayment;
       }
     | {
+        kind: "corp_paid_rd_maintenance";
+        choiceId: string;
+        choiceSource: "corp.paid_rd_maintenance_search";
+        sourceStateVersion: number;
+        sourceCardInstanceId: string;
+        sourceDefinitionId: number;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "corp_paid_multicompile";
+        choiceId: string;
+        choiceSource: "corp.paid_same_title_multicompile";
+        sourceStateVersion: number;
+        sourceCardInstanceId: string;
+        sourceDefinitionId: number;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "corp_sysop_root_support";
+        choiceId: string;
+        choiceSource: "corp.root_support_install" | "corp.root_support_rez";
+        sourceStateVersion: number;
+        sourceCardInstanceId: string;
+        sourceDefinitionId: number;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "corp_paid_run_subroutine";
+        choiceId: string;
+        choiceSource: "printed_subroutine.corp_paid_run";
+        sourceStateVersion: number;
+        runId: RunId;
+        sourceIceInstanceId: string;
+        sourceDefinitionId: number;
+        subroutineIndex: number;
+        selectedOptionId: "pay" | "decline";
+      }
+    | {
+        kind: "runner_bad_publicity";
+        choiceId: string;
+        sourceStateVersion: number;
+        selectedOptionId: string;
+      }
+    | {
+        kind: "aardvark_interception";
+        choiceId: string;
+        sourceStateVersion: number;
+        runId: RunId;
+        sourceId: string;
+        breakerId: string;
+        iceId: string;
+        rezCredits: number;
+        selectedOptionId: "rez_trash_worm" | "decline";
+      }
+    | {
+        kind: "paid_break_countertrace";
+        choiceId: string;
+        sourceStateVersion: number;
+        runId: RunId;
+        iceId: string;
+        selectedOptionId: string;
+        played?: {
+          sourceDefinitionId: number;
+          bidCredits: number;
+          traceLimit: number;
+          traceProfile: import("@netgrid/shared").TraceRulesProfile;
+        };
+      }
+    | {
         kind: "subroutine_mode";
         choiceId: string;
         choiceSource: "printed_subroutine.mode";
@@ -199,6 +344,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceStateVersion: number;
         selectedOptionId: string;
         targetCardInstanceId: string;
+      }
+    | {
+        kind: "temporary_named_ice_rez";
+        choiceId: string;
+        choiceSource: "runner_end.rez_temporarily_derezzed_ice";
+        sourceStateVersion: number;
+        targetIceInstanceId: string;
+        selectedOptionId: string;
       }
     | {
         kind: "rez_or_trash_ice";
@@ -241,6 +394,10 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceIceInstanceId: string;
         selectedOptionId: string;
         targetCardInstanceId: string;
+        additionalTargets?: readonly {
+          optionId: string;
+          cardInstanceId: string;
+        }[];
       }
     | {
         kind: "agenda_purge_install_targets";

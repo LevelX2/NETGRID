@@ -9,6 +9,11 @@ import type {
   EngineWindowResolution,
   PlanSchedulerContext,
 } from "../../plans/plan-scheduler";
+import {
+  isRunnerBreakerCoverageRole,
+  type RunnerCoverageGapSignal,
+} from "../../plans/runner-coverage-contracts";
+import type { RunnerPressureSignal } from "../../plans/runner-tactical-plan-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 
 /** A selected movement may cross witnessed Corp rez windows or the exact
@@ -277,4 +282,257 @@ export function resolvePlanBoundRunnerCostPenaltyContinuation(
       timingPoint: context.input.playerView.timingPoint,
     },
   };
+}
+
+/** A suspended Economy payment is still the previously selected step. Do not
+ * offer its original event to another domain as a newly selectable card. */
+export function currentBoundRunnerEconomyPaymentContinuation(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+) {
+  return currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.economy",
+  );
+}
+
+/** A cash event selected to fund an exact breaker cannot change owner
+ * merely because its optional cost-support window hides normal actions. */
+export function currentBoundRunnerCoveragePaymentPreparation(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+): RunnerCoverageGapSignal | undefined {
+  const action = currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.rig_and_coverage",
+  );
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  const executor = previous?.instances.find(
+    (entry) => entry.instanceId === pending?.executorInstanceId,
+  );
+  const state = executor?.moduleState as
+    | { kind?: string; phase?: string; gap?: RunnerCoverageGapSignal }
+    | undefined;
+  const gap = state?.gap;
+  const funding = gap?.preInstallIncome;
+  if (
+    action?.type !== "play_event" ||
+    action.payload?.effectKind !== "gain_credits" ||
+    !pending ||
+    pending.rootPlanInstanceId !== pending.executorInstanceId ||
+    state?.kind !== "coverage" ||
+    state.phase !== "prepare_coverage" ||
+    !gap ||
+    !isRunnerBreakerCoverageRole(gap.requiredRole) ||
+    gap.requesterPlanInstanceId !== undefined ||
+    !gap.preparationActionIds?.includes(action.actionId) ||
+    pending.sourceStepId !==
+      `${pending.executorInstanceId}:prepare:${gap.requiredRole}` ||
+    !funding ||
+    funding.actionId !== action.actionId ||
+    funding.sourceCardInstanceId !== action.source ||
+    !Number.isSafeInteger(funding.netLiquidCreditGain) ||
+    funding.netLiquidCreditGain <= 0 ||
+    (funding.stateVersion !== pending.selectedAtStateVersion &&
+      (pending.windowId === undefined ||
+        funding.stateVersion !== previous?.stateVersion)) ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.known &&
+        card.instanceId === funding.sourceCardInstanceId &&
+        card.type === "event",
+    ) ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.known &&
+        card.instanceId === funding.targetCardInstanceId &&
+        card.definitionId === funding.targetDefinitionId &&
+        card.definitionId === gap.handAnswerDefinitionId &&
+        card.type === "program",
+    )
+  )
+    return;
+  return {
+    ...gap,
+    preparationActionIds: [action.actionId],
+    preInstallIncome: {
+      ...funding,
+      stateVersion: input.playerView.stateVersion,
+    },
+  };
+}
+
+export function currentBoundRunnerCoveragePaymentInstall(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+): { actionId: string; gapId: string } | undefined {
+  const action = currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.rig_and_coverage",
+  );
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  const executor = previous?.instances.find(
+    (instance) => instance.instanceId === pending?.executorInstanceId,
+  );
+  const state = executor?.moduleState as
+    | {
+        kind?: string;
+        phase?: string;
+        gap?: { gapId?: string; requiredRole?: string };
+      }
+    | undefined;
+  if (
+    action?.type !== "install_card" ||
+    !pending ||
+    state?.kind !== "coverage" ||
+    state.phase !== "install_answer" ||
+    !state.gap?.gapId ||
+    !state.gap.requiredRole ||
+    pending.sourceStepId !==
+      `${pending.executorInstanceId}:install:${state.gap.requiredRole}`
+  )
+    return;
+  return { actionId: action.actionId, gapId: state.gap.gapId };
+}
+
+export function currentBoundRunnerCentralPaymentInstall(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+): { actionId: string; pressureId: string } | undefined {
+  const action = currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.pressure_central",
+  );
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  const executor = previous?.instances.find(
+    (instance) => instance.instanceId === pending?.executorInstanceId,
+  );
+  const state = executor?.moduleState as
+    | {
+        kind?: string;
+        signal?: {
+          pressureId?: string;
+          serverId?: string;
+          preparationActionIds?: readonly string[];
+        };
+      }
+    | undefined;
+  if (
+    action?.type !== "install_card" ||
+    !pending ||
+    state?.kind !== "central_pressure" ||
+    !state.signal?.pressureId ||
+    !state.signal.serverId ||
+    !state.signal.preparationActionIds?.includes(action.actionId) ||
+    pending.sourceStepId !==
+      `${pending.executorInstanceId}:pressure:${state.signal.serverId}`
+  )
+    return;
+  return { actionId: action.actionId, pressureId: state.signal.pressureId };
+}
+
+/** Keep a selected access-payoff purchase resident through its own payment
+ * window. Admission still requires the exact fresh native offer and no other
+ * preparation ID can borrow the suspended ownership. */
+export function reconcileBoundCentralPaymentPressure(
+  signals: readonly RunnerPressureSignal[],
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+): RunnerPressureSignal[] {
+  const match = currentBoundRunnerCentralPaymentInstall(input, previous);
+  if (!match) return [...signals];
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  const executor = previous?.instances.find(
+    (i) => i.instanceId === pending?.executorInstanceId,
+  );
+  const original = (
+    executor?.moduleState as { signal?: RunnerPressureSignal } | undefined
+  )?.signal;
+  if (
+    !original ||
+    original.routePreparation !== "develop_payoff" ||
+    !original.reachable ||
+    !(original.marginalValue > 0) ||
+    original.pressureId !== match.pressureId
+  )
+    return [...signals];
+  return [
+    ...signals
+      .filter((signal) => signal.pressureId !== match.pressureId)
+      .map((signal) =>
+        signal.preparationActionIds?.includes(match.actionId)
+          ? {
+              ...signal,
+              preparationActionIds: signal.preparationActionIds.filter(
+                (id) => id !== match.actionId,
+              ),
+            }
+          : signal,
+      ),
+    { ...original, preparationActionIds: [match.actionId] },
+  ];
+}
+
+function currentBoundRunnerMainPaymentContinuation(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+  moduleId:
+    | "runner.economy"
+    | "runner.rig_and_coverage"
+    | "runner.pressure_central",
+) {
+  const origin = previous?.pendingRunnerCostPenaltySupportOrigin;
+  if (
+    input.side !== "runner" ||
+    input.playerView.activeSide !== "runner" ||
+    input.playerView.timingPoint !== "runner_action.main" ||
+    input.playerView.run ||
+    input.playerView.pendingChoice ||
+    !previous ||
+    previous.side !== "runner" ||
+    !origin ||
+    previous.rootForegroundInstanceId !== origin.rootPlanInstanceId ||
+    previous.executorInstanceId !== origin.executorInstanceId ||
+    !previous.instances.some(
+      (instance) =>
+        instance.instanceId === origin.executorInstanceId &&
+        instance.moduleId === moduleId &&
+        instance.side === "runner" &&
+        instance.executionState === "executor",
+    ) ||
+    !paymentOriginHasResidentOwner(previous)
+  )
+    return undefined;
+  const continued = input.legalActions.filter(
+    (action) => action.payload?.runnerCostPenaltySupportContinuation === true,
+  );
+  const action = continued[0];
+  const windowId = action?.payload?.runnerCostPenaltySupportWindowId;
+  if (
+    continued.length !== 1 ||
+    !action ||
+    !actionMatchesCurrentDecision(input, action) ||
+    action.actionId !== origin.originalActionId ||
+    !isRunnerPaymentWindowId(windowId)
+  )
+    return undefined;
+  const opensCurrentWindow = input.eventTail?.some(
+    (event) =>
+      event.stateVersionBefore === origin.selectedAtStateVersion &&
+      event.stateVersionAfter === input.playerView.stateVersion &&
+      event.publicPayload.actor === "runner" &&
+      event.publicPayload.runnerCostPenaltySupportWindowOpened === true &&
+      event.publicPayload.runnerCostPenaltySupportWindowId === windowId &&
+      event.publicPayload.runnerCostPenaltySupportOriginalActionId ===
+        action.actionId,
+  );
+  return origin.windowId === windowId ||
+    (opensCurrentWindow &&
+      originalPaymentSelectionReachesWindow(input, previous, windowId))
+    ? action
+    : undefined;
 }

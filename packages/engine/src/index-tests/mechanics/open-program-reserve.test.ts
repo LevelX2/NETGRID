@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { cardSpec as codeslinger } from "../../../../cards/src/specs/originalset-v1/onr_v1_015_codeslinger.card-spec";
+import { cardSpec as installer } from "../../../../cards/src/specs/originalset-v1/onr_v1_075_zetatech-software-installer.card-spec";
+import { cardSpec as rigDoctor } from "../../../../cards/src/specs/maintenance-window/mw_r19_rig-doctor.card-spec";
+import { cardSpec as recoveryThread } from "../../../../cards/src/specs/maintenance-window/mw_r59_recovery-thread.card-spec";
 import {
   applyAction,
   getLegalActions,
@@ -325,27 +329,28 @@ describe("open program reserves", () => {
     removeFromAllZones(state, handCopy);
     state.runner.grip.push(handCopy);
     state.cardInstances[handCopy]!.zone = { side: "runner", zone: "grip" };
-    expect(
-      installFor(state, handCopy)[0]!.costs.reduce(
-        (n, c) => n + (c.credits ?? 0),
-        0,
-      ),
-    ).toBe(6);
-    expect(
-      installFor(state, f.target)[0]!.costs.reduce(
-        (n, c) => n + (c.credits ?? 0),
-        0,
-      ),
-    ).toBe(5);
+    const price = (id: string) =>
+      installFor(state, id)[0]!.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+    const printed = codeslinger.engine.characteristics.numeric.installCost;
+    const reservePrice =
+      printed - recoveryThread.engine.runnerProgramReserve.installDiscount;
+    // Installing Afreet already used this turn's first program installation.
+    expect(price(handCopy)).toBe(printed);
+    state = nextRunnerTurn(state);
+    expect(price(handCopy)).toBe(
+      printed - rigDoctor.engine.modifiers[0]!.amount,
+    );
+    expect(price(f.target)).toBe(reservePrice);
     const unfunded = structuredClone(state);
     unfunded.runner.credits = 0;
     expect(installFor(unfunded, f.target)).toHaveLength(0);
-    state.runner.credits = 3;
+    const contribution = installer.engine.restrictedHostedCreditSource.capacity;
+    state.runner.credits = reservePrice - contribution;
     const action = installFor(state, f.target).find(
       (a) =>
         a.payload?.hostOnCardId === installed[0] &&
         a.payload?.runnerInstallPaymentSourceIds === installed[2] &&
-        a.payload?.runnerInstallPaymentSourceAmounts === "2",
+        a.payload?.runnerInstallPaymentSourceAmounts === String(contribution),
     )!;
     expect(action).toBeDefined();
     const memoryBefore = state.runner.memoryUsed;
@@ -354,9 +359,9 @@ describe("open program reserves", () => {
     expect(state.runner.memoryUsed).toBe(memoryBefore);
     expect(state.runner.credits).toBe(0);
     expect(state.eventLog.at(-1)!.publicPayload).toMatchObject({
-      installCostPaid: 5,
-      runnerInstallNormalCreditsPaid: 3,
-      runnerInstallHostedCreditsPaid: 2,
+      installCostPaid: reservePrice,
+      runnerInstallNormalCreditsPaid: reservePrice - contribution,
+      runnerInstallHostedCreditsPaid: contribution,
     });
     expect(validateGameState(state).ok).toBe(true);
   });

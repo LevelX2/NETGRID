@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
@@ -49,6 +50,7 @@ type AccessAttack = {
 export function assessCorpAgendaWindowRisk(
   input: AiDecisionInput,
   reservedScoreCredits = 0,
+  eligibleRezSources?: ReadonlySet<string>,
 ): CorpAgendaWindowRisk {
   const view = input.playerView;
   const unknown = (reason: string): CorpAgendaWindowRisk => ({
@@ -74,6 +76,7 @@ export function assessCorpAgendaWindowRisk(
         legalActions: [],
       },
       reservedScoreCredits,
+      eligibleRezSources,
     );
   }
   if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")
@@ -137,7 +140,8 @@ export function assessCorpAgendaWindowRisk(
     for (const { server, exposure, inventoryTotal } of targets) {
       const quote = assessBestFundedCorpScoreProtection({
         serverIce: server.ice,
-        serverRoot: server.root,
+        ...(eligibleRezSources ? { eligibleRezSources } : {}),
+        serverRoot: visibleInstalledRoot(server),
         runnerRig: rig,
         runnerDeckCount: view.opponent.deckCount,
         runnerSetAside: view.specialZones?.setAside ?? [],

@@ -441,6 +441,7 @@ export default function MaintenancePage() {
   };
 
   const loadCleanupPolicy = async () => {
+    setCleanupPolicy(null);
     const response = await auth.request(
       "/api/storage/maintenance/cleanup/policy",
     );
@@ -459,7 +460,10 @@ export default function MaintenancePage() {
       throw new Error(
         "Cleanup-Policy wurde wegen Redaktionsprüfung blockiert.",
       );
-    const policy = payload as MaintenanceCleanupPolicy;
+    showCleanupPolicy(payload as MaintenanceCleanupPolicy);
+  };
+
+  const showCleanupPolicy = (policy: MaintenanceCleanupPolicy) => {
     setCleanupPolicy(policy);
     setPolicyDraft({
       enabled: policy.enabled,
@@ -755,7 +759,7 @@ export default function MaintenancePage() {
         throw new Error(
           "Cleanup-Policy wurde wegen Redaktionsprüfung blockiert.",
         );
-      setCleanupPolicy(payload as MaintenanceCleanupPolicy);
+      showCleanupPolicy(payload as MaintenanceCleanupPolicy);
       setOperationNotice({ tone: "success", message: t("m016") });
     } catch (policyError) {
       setError(t("m017"));
@@ -1939,113 +1943,113 @@ export default function MaintenancePage() {
               ) : null}
             </div>
           ) : null}
-          <div style={cleanupBox}>
-            <div style={panelHeader}>
-              <h3 style={h3}>{t("m154")}</h3>
-              <div style={buttonRow}>
-                <button
-                  type="button"
-                  style={button}
-                  onClick={() =>
-                    queueSensitiveAction(t("m155"), saveCleanupPolicy)
-                  }
-                  disabled={policyLoading}
-                >
-                  {policyLoading ? t("m156") : t("m157")}
-                </button>
-                <button
-                  type="button"
-                  style={button}
-                  onClick={() =>
-                    queueSensitiveAction(t("m158"), runCleanupPolicy)
-                  }
-                  disabled={policyLoading}
-                >
-                  {policyLoading ? t("m159") : t("m160")}
-                </button>
+          {cleanupPolicy ? (
+            <fieldset style={cleanupBox} disabled={policyLoading}>
+              <div style={panelHeader}>
+                <h3 style={h3}>{t("m154")}</h3>
+                <div style={buttonRow}>
+                  <button
+                    type="button"
+                    style={button}
+                    onClick={() =>
+                      queueSensitiveAction(t("m155"), saveCleanupPolicy)
+                    }
+                    disabled={policyLoading}
+                  >
+                    {policyLoading ? t("m156") : t("m157")}
+                  </button>
+                  <button
+                    type="button"
+                    style={button}
+                    onClick={() =>
+                      queueSensitiveAction(t("m158"), runCleanupPolicy)
+                    }
+                    disabled={policyLoading}
+                  >
+                    {policyLoading ? t("m159") : t("m160")}
+                  </button>
+                </div>
               </div>
-            </div>
-            <div style={filtersGrid}>
-              <label style={checkField}>
-                <input
-                  type="checkbox"
-                  checked={policyDraft.enabled}
-                  onChange={(event) =>
-                    setPolicyDraft((current) => ({
-                      ...current,
-                      enabled: event.target.checked,
-                    }))
-                  }
-                />
-                {t("m161")}
-              </label>
-              <Input
-                label={t("m056")}
-                value={policyDraft.olderThanDays}
-                onChange={(olderThanDays) =>
-                  setPolicyDraft((current) => ({ ...current, olderThanDays }))
-                }
-              />
-              <Input
-                label={t("m162")}
-                value={policyDraft.limit}
-                onChange={(limit) =>
-                  setPolicyDraft((current) => ({ ...current, limit }))
-                }
-              />
-              <label style={checkField}>
-                <input
-                  type="checkbox"
-                  checked={policyDraft.createBackup}
-                  onChange={(event) =>
-                    setPolicyDraft((current) => ({
-                      ...current,
-                      createBackup: event.target.checked,
-                    }))
-                  }
-                />
-                {t("m163")}
-              </label>
-              <label style={checkField}>
-                <input
-                  type="checkbox"
-                  checked={policyDraft.includeProtected}
-                  onChange={(event) =>
-                    setPolicyDraft((current) => ({
-                      ...current,
-                      includeProtected: event.target.checked,
-                    }))
-                  }
-                />
-                {t("m164")}
-              </label>
-              <label style={checkField}>
-                <input
-                  type="checkbox"
-                  checked={policyDraft.vacuumAfter}
-                  onChange={(event) =>
-                    setPolicyDraft((current) => ({
-                      ...current,
-                      vacuumAfter: event.target.checked,
-                    }))
-                  }
-                />
-                {t("m165")}
-              </label>
-            </div>
-            <div style={checkboxGrid}>
-              {automaticCleanupStatusValues.map((status) => (
-                <label key={`policy-${status}`} style={checkField}>
+              <div style={filtersGrid}>
+                <label style={checkField}>
                   <input
                     type="checkbox"
-                    checked={policyDraft.statuses.includes(status)}
-                    onChange={() => togglePolicyStatus(status)}
+                    checked={policyDraft.enabled}
+                    onChange={(event) =>
+                      setPolicyDraft((current) => ({
+                        ...current,
+                        enabled: event.target.checked,
+                      }))
+                    }
                   />
-                  {statusLabel(status, locale)}
+                  {t("m161")}
                 </label>
-              ))}
-            </div>
-            {cleanupPolicy ? (
+                <Input
+                  label={t("m056")}
+                  value={policyDraft.olderThanDays}
+                  onChange={(olderThanDays) =>
+                    setPolicyDraft((current) => ({ ...current, olderThanDays }))
+                  }
+                />
+                <Input
+                  label={t("m162")}
+                  value={policyDraft.limit}
+                  onChange={(limit) =>
+                    setPolicyDraft((current) => ({ ...current, limit }))
+                  }
+                />
+                <label style={checkField}>
+                  <input
+                    type="checkbox"
+                    checked={policyDraft.createBackup}
+                    onChange={(event) =>
+                      setPolicyDraft((current) => ({
+                        ...current,
+                        createBackup: event.target.checked,
+                      }))
+                    }
+                  />
+                  {t("m163")}
+                </label>
+                <label style={checkField}>
+                  <input
+                    type="checkbox"
+                    checked={policyDraft.includeProtected}
+                    onChange={(event) =>
+                      setPolicyDraft((current) => ({
+                        ...current,
+                        includeProtected: event.target.checked,
+                      }))
+                    }
+                  />
+                  {t("m164")}
+                </label>
+                <label style={checkField}>
+                  <input
+                    type="checkbox"
+                    checked={policyDraft.vacuumAfter}
+                    onChange={(event) =>
+                      setPolicyDraft((current) => ({
+                        ...current,
+                        vacuumAfter: event.target.checked,
+                      }))
+                    }
+                  />
+                  {t("m165")}
+                </label>
+              </div>
+              <div style={checkboxGrid}>
+                {automaticCleanupStatusValues.map((status) => (
+                  <label key={`policy-${status}`} style={checkField}>
+                    <input
+                      type="checkbox"
+                      checked={policyDraft.statuses.includes(status)}
+                      onChange={() => togglePolicyStatus(status)}
+                    />
+                    {statusLabel(status, locale)}
+                  </label>
+                ))}
+              </div>
               <MiniRows
                 rows={[
                   [t("m054"), cleanupPolicy.enabled ? t("m166") : t("m089")],
@@ -2080,8 +2084,14 @@ export default function MaintenancePage() {
                   ],
                 ]}
               />
-            ) : null}
-          </div>
+            </fieldset>
+          ) : (
+            <p role="status">
+              {t("m154")} ·{" "}
+              {loadSteps.find((step) => step.id === "policy")?.error ??
+                t("m022")}
+            </p>
+          )}
         </CollapsiblePanel>
       </div>
     </main>

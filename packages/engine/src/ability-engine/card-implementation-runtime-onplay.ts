@@ -1,3 +1,4 @@
+import { startMatchedHandDiscard } from "./matched-hand-discard-window";
 import { HAND_DISCARD_SOURCE, startCardEffectDiscard } from "./hand-discard";
 import type {
   CardDefinition,
@@ -18,9 +19,10 @@ import {
   cardImplementationConditionMet,
 } from "./card-implementation-runtime-shared";
 import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
-import { selectedOnPlayTagRemovalAmount } from "./card-implementation-tag-selection";
+import { selectedTagRemovalAmount } from "./card-implementation-tag-selection";
 import { bindCardEffectDrawContinuation } from "./card-effect-draw-continuation";
 import { payOnPlayDamageCost } from "./on-play-damage-cost";
+import { queueRunnerHardwareInstallBundle } from "../mechanics/runner-hardware-install-bundle";
 
 /**
  * Resolves a printed-cost on-play CardImplementation ability after the host has
@@ -81,12 +83,25 @@ export function executeOnPlayCardImplementationAbility(
       effect.mode === "up_to_amount" &&
       continuation?.selectedTagAmount === undefined,
   );
-  const endEffectIndex =
-    deferredTagIndex < 0 ? ability.effects.length : deferredTagIndex;
+  const deferredOptionalIndex = ability.effects.findIndex(
+    (effect, index) =>
+      index >= startEffectIndex &&
+      (effect.kind === "optional_free_maintenance" ||
+        effect.kind === "optional_reveal_grip_hardware_for_reward"),
+  );
+  if (deferredOptionalIndex >= 0 &&
+      (deferredOptionalIndex < 1 ||
+        deferredOptionalIndex !== ability.effects.length - 1 ||
+        legalAction.side !== "runner"))
+    throw Error("on_play_optional_choice_requires_terminal_runner_effect");
+  const endEffectIndex = Math.min(
+    deferredTagIndex < 0 ? ability.effects.length : deferredTagIndex,
+    deferredOptionalIndex < 0 ? ability.effects.length : deferredOptionalIndex,
+  );
   const suspendRunner = (
     nextEffectIndex: number,
     creditGainOrdinal: number,
-    stage: "effects" | "tag_choice",
+    stage: NonNullable<GameState["pendingRunnerOnPlay"]>["stage"],
   ) => {
     if (
       state.pendingRunnerOnPlay ||
@@ -149,10 +164,17 @@ export function executeOnPlayCardImplementationAbility(
         state.pendingChoice?.source === HAND_DISCARD_SOURCE ||
         Boolean(state.pendingCorpDraw) ||
         Boolean(state.pendingCorpCreditGainReplacement),
+      startMatchedHandDiscard: (maximum) =>
+        startMatchedHandDiscard(state, legalAction, cardId, maximum),
+      startNegotiatedExchange: (effect) => {
+        if (!deps.startNegotiatedExchange)
+          throw Error("negotiated_exchange_owner_missing");
+        deps.startNegotiatedExchange(state, legalAction, cardId, effect);
+      },
       discardFromGrip: (amount) =>
         startCardEffectDiscard(state, legalAction, cardId, amount),
-      drawCards: (side, amount) => {
-        const drawn = deps.drawCards(state, side, amount);
+      drawCards: (side, amount, deckEnd) => {
+        const drawn = deps.drawCards(state, side, amount, deckEnd);
         if (
           side === "runner" &&
           (state.runnerDrawSequence ||
@@ -278,6 +300,7 @@ export function executeOnPlayCardImplementationAbility(
         shuffleAfterwards,
         optional,
         installFoundCard,
+        ...count
       ) =>
         deps.startSearchStackToGripChoice(
           state,
@@ -289,6 +312,7 @@ export function executeOnPlayCardImplementationAbility(
           shuffleAfterwards,
           optional,
           installFoundCard,
+          ...count,
         ),
       moveTopTrashToGrip: () =>
         deps.moveTopTrashToGrip(state, legalAction, cardId, definition.id),
@@ -394,6 +418,28 @@ export function executeOnPlayCardImplementationAbility(
         deps.startPayRezCostToTrashRezzedIceChoice(state, legalAction, cardId),
       startTrashUnrezzedIceChoice: () =>
         deps.startTrashUnrezzedIceChoice(state, legalAction, cardId),
+      startRunnerTemporaryConnectionChoice: () =>
+        deps.startRunnerTemporaryConnectionChoice(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+        ),
+      startRunnerUninstallForStackInstall: () =>
+        deps.startRunnerUninstallForStackInstall(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+        ),
+      startBadPublicityTrade: (mode) =>
+        deps.startBadPublicityTrade(
+          state,
+          legalAction,
+          cardId,
+          definition.id,
+          mode,
+        ),
       startCorpChoiceRezOrTrashIceChoice: () =>
         deps.startCorpChoiceRezOrTrashIceChoice(state, legalAction, cardId),
       startCorpChoiceDerezLastRezzedBlackIceOrBadPublicityChoice: () =>
@@ -410,6 +456,14 @@ export function executeOnPlayCardImplementationAbility(
           legalAction,
           cardId,
           retainCostPerCard,
+        ),
+      startRunnerHardwareInstallBundle: (limit, singleInstallDiscount) =>
+        queueRunnerHardwareInstallBundle(
+          state,
+          legalAction,
+          cardId,
+          limit,
+          singleInstallDiscount,
         ),
       startRunnerProgramInstallActionBundle: (actionCount, temporaryCredit) =>
         deps.startRunnerProgramInstallActionBundle(
@@ -443,14 +497,7 @@ export function executeOnPlayCardImplementationAbility(
               state,
               "amount",
               continuation?.selectedTagAmount ??
-                selectedOnPlayTagRemovalAmount(
-                  state,
-                  {
-                    ...legalAction,
-                    ...(effectPayload ? { payload: effectPayload } : {}),
-                  },
-                  amount,
-                ),
+                selectedTagRemovalAmount(state, effectPayload, amount),
             )
           : deps.removeRunnerTags(state, mode, amount),
       avoidNextTag: (amount) => deps.avoidNextTag(state, amount),
@@ -490,6 +537,9 @@ export function executeOnPlayCardImplementationAbility(
           definition.id,
           input,
         ),
+      ...(deps.startCorpIceRedistribution ? {
+        startCorpIceRedistribution: () => deps.startCorpIceRedistribution!(state, cardId),
+      } : {}),
       rezInstalledIceWithCreditReduction: (reduction) =>
         deps.rezInstalledIceWithCreditReduction(
           state,
@@ -523,6 +573,19 @@ export function executeOnPlayCardImplementationAbility(
   }
   if (result.suspendedAtEffectIndex === undefined && deferredTagIndex >= 0)
     suspendRunner(deferredTagIndex, result.creditGainOrdinal, "tag_choice");
+  if (
+    result.suspendedAtEffectIndex === undefined &&
+    deferredOptionalIndex >= 0 &&
+    endEffectIndex === deferredOptionalIndex &&
+    !state.winner
+  )
+    suspendRunner(
+      deferredOptionalIndex,
+      result.creditGainOrdinal,
+      ability.effects[deferredOptionalIndex]?.kind === "optional_free_maintenance"
+        ? "free_maintenance_choice"
+        : "hardware_reveal_choice",
+    );
   if (result.suspendedAtEffectIndex !== undefined) {
     if (damageSuspended) {
       if (state.pendingOnPlayDamageContinuation)
@@ -540,7 +603,7 @@ export function executeOnPlayCardImplementationAbility(
     }
     if (
       runnerDrawSuspended &&
-      deferredTagIndex >= 0 &&
+      (deferredTagIndex >= 0 || deferredOptionalIndex >= 0) &&
       result.suspendedAtEffectIndex + 1 < ability.effects.length
     ) {
       suspendRunner(

@@ -90,6 +90,34 @@ describe("card capability action translations", () => {
     },
   );
 
+  it.each(["chrysalid-matrix", "repeat-intrusion-patterns"])(
+    "keeps static DE and FR action labels aligned with %s cards",
+    (setId) => {
+      const cards = listPublicCardViews().filter((card) =>
+        card.printings.some((printing) => printing.setId === setId),
+      );
+      let checked = 0;
+      for (const card of cards) {
+        for (const { capabilityKey } of card.capabilityText ?? []) {
+          const id = canonicalCapabilityId(card.cardDefinitionId, capabilityKey);
+          const catalogs = CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS;
+          // Structured offers generate their labels from the action payload.
+          if (!catalogs.de[id] && !catalogs.fr[id]) continue;
+          for (const locale of ["de", "fr"] as const) {
+            const label = card.localizations?.[locale]?.capabilityText?.find(
+              (entry) => entry.capabilityKey === capabilityKey,
+            )?.actionLabel;
+            const source = [card.title, capabilityKey, locale].join("/");
+            expect(label?.trim(), source).toBeTruthy();
+            expect(catalogs[locale][id], source).toBe(label);
+          }
+          checked++;
+        }
+      }
+      expect(checked).toBeGreaterThan(0);
+    },
+  );
+
   it("binds every authored German capability label to its canonical translation", () => {
     const differences: {
       card: string;
@@ -306,7 +334,7 @@ describe("card capability action translations", () => {
           text,
         );
         expect(actionButtonLabel(action, undefined, locale)).toBe(
-          `BBS Whispering Campaign${locale === "fr" ? " :" : ":"} ${text}`,
+          `${locale === "fr" ? "Campagne de chuchotements BBS :" : "BBS Whispering Campaign:"} ${text}`,
         );
       }
     },
@@ -340,13 +368,31 @@ describe("card capability action translations", () => {
       "Data Fort Remapping: End the run",
     );
     expect(actionButtonLabel(action, undefined, "fr")).toBe(
-      "Data Fort Remapping : Mettre fin au piratage",
+      "Reconfiguration des forts : Mettre fin au piratage",
     );
     expect(contextualCardActionLabel(action, undefined, "en")).toBe(
       "End the run",
     );
     expect(action).toEqual(original);
   });
+
+  it.each([
+    [71, "déposer des crédits"],
+    [72, "retirer des crédits"],
+  ] as const)(
+    "uses the French title of Protected Resources for action %i",
+    (id, label) => {
+      const action = {
+        type: "activated_card_ability" as const,
+        source: "protected_resources",
+        costs: [],
+        payload: { cardImplementationAbilityId: id },
+      };
+      expect(localizedCardCapabilityActionLabel(action, "fr")).toBe(
+        `Réserves protégées : ${label}`,
+      );
+    },
+  );
 
   it("covers every public card with multiple capability authoring labels", () => {
     const multiCapabilityCards = listPublicCardViews().filter(
@@ -433,8 +479,8 @@ describe("card capability action translations", () => {
         actionButtonLabel(action, undefined, "fr"),
       ),
     ).toEqual([
-      "Broker : placer 3 crédits sur Broker",
-      "Broker : prendre tous les crédits de Broker",
+      "Courtier : placer 3 crédits sur cette carte",
+      "Courtier : prendre tous les crédits de cette carte",
     ]);
     expect(
       [store, withdraw].map((action) =>
@@ -455,8 +501,8 @@ describe("card capability action translations", () => {
         "Load Regulator: remove all wear from one local ice",
       ],
       fr: [
-        "Load Regulator : +4 de force pour cette rencontre",
-        "Load Regulator : retirer tous les marqueurs de tension d’une glace locale",
+        "Régulateur de charge : +4 de force pour cette rencontre",
+        "Régulateur de charge : retirer tous les marqueurs de tension d’une glace locale",
       ],
       contextual: {
         de: [
@@ -517,21 +563,15 @@ describe("card capability action translations", () => {
     },
     {
       cardId: 1245,
-      de: [
-        "3 Karten ziehen, 2 abwerfen; bei abgeworfenem ICE 1 Credit erhalten",
-      ],
-      en: [
-        "Draw 3 cards, discard 2; gain 1 credit if any discarded card is ICE",
-      ],
-      fr: [
-        "Piocher 3 cartes, en défausser 2 et gagner 1 crédit si une glace est défaussée",
-      ],
+      de: ["Wirf 1 ICE aus HQ ab, um 3 Credits zu erhalten"],
+      en: ["Discard 1 piece of ice from HQ to gain 3 credits"],
+      fr: ["Défausser 1 glace du QG pour gagner 3 crédits"],
     },
     {
       cardId: 1183,
-      de: ["Basisverbindung 2 verwenden", "Verbindung um 1 erhöhen"],
+      de: ["Basis-Link 2 verwenden", "Link um 1 erhöhen"],
       en: ["Use base link 2", "Increase link by 1"],
-      fr: ["Utiliser le Link de base 2", "+1 Link"],
+      fr: ["Utiliser un Lien de base de 2", "Augmenter le Lien de 1"],
     },
   ])(
     "keeps card $cardId's published capabilities distinct in DE/EN/FR",

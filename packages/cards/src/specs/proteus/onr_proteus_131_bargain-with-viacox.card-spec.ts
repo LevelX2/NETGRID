@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Starting on your next turn, gain an extra action each turn, which you must use if possible. Roll a die at turn start for its type:\n1: Draw a card. 2: Gain [1].\n3: Run R&D. 4: Run HQ.\n5: Run a subsidiary data fort.\n6: Reveal a random card from your hand to the Corp and play or install it.",
     localizations: {
+      fr: {
+        title: "Pacte avec Viacox",
+        rulesText:
+          "À partir de votre prochain tour, gagnez une action supplémentaire par tour. Vous devez l’utiliser si possible. Au début de votre tour, lancez un dé pour déterminer cette action :\n1 : Piochez une carte. 2 : Gagnez [1].\n3 : Piratez la R&D. 4 : Piratez le HQ.\n5 : Piratez un fort de données secondaire.\n6 : Révélez à la Corpo une carte choisie au hasard dans votre main, puis jouez-la ou installez-la.",
+      },
       de: {
         title: "Pakt mit Viacox",
         rulesText:

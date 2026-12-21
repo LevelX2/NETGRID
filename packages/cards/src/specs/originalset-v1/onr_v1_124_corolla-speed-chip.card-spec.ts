@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [1] from the bank on Corolla Speed Chip when it is installed. Use this bit only to pay for using killers during runs. If you use the bit, replace it from the bank at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Puce accélératrice Corolla",
+        rulesText:
+          "À l’installation de Puce accélératrice Corolla, placez-y [1] de la banque. N’utilisez ce crédit que pour payer l’utilisation de Tueurs pendant les piratages. Si vous l’utilisez, remplacez-le à partir de la banque au début de votre prochain tour.",
+      },
       de: {
         title: "Corolla-Beschleunigerchip",
         rulesText:

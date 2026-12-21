@@ -1,18 +1,18 @@
 import type {
   ApiCreateMatchResponse,
   ApiJoinMatchResponse,
-  ApiLobbyPayload,
-  ApiSidePayload,
 } from "@netgrid/shared";
 import type { useTranslations } from "use-intl/react";
-import { persistSession, type SessionInfo } from "../../app/session-recovery";
+import type { SessionInfo } from "../../app/session-recovery";
 import {
   fromInitialResponse,
   fromJoinedResponse,
   lobbyFromInitialResponse,
   lobbyFromJoinedResponse,
 } from "../../lib/client-api";
-export type MatchView = ApiLobbyPayload | ApiSidePayload;
+import type { MatchSessionState, MatchView } from "./match-session-state";
+import type { MatchSessionStorage } from "./match-session-storage";
+export type { MatchView } from "./match-session-state";
 export type MatchFeedback = {
   noticeT: ReturnType<typeof useTranslations<"Notices">>;
   setNotice: (message: string) => void;
@@ -24,20 +24,15 @@ export function joinedView(response: ApiJoinMatchResponse): MatchView {
     : fromJoinedResponse(response);
 }
 export function matchTransitions({
-  setSession,
-  setPayload,
-  setLobby,
+  sessionState,
+  storage,
   presentMatchStartLogo,
 }: {
-  setSession: (value: SessionInfo | null) => void;
-  setPayload: (value: ApiSidePayload | null) => void;
-  setLobby: (value: ApiLobbyPayload | null) => void;
+  sessionState: MatchSessionState;
+  storage: MatchSessionStorage;
   presentMatchStartLogo: (id: string) => void;
 }) {
-  const showView = (view: MatchView | null) => {
-    setPayload(view && "playerView" in view ? view : null);
-    setLobby(view && !("playerView" in view) ? view : null);
-  };
+  const { setSession, acceptView: showView } = sessionState;
   function openHost(created: ApiCreateMatchResponse, displayName: string) {
     const view =
       created.lobby || created.pendingDeckHandshake || !created.playerView
@@ -54,10 +49,10 @@ export function matchTransitions({
       ...(created.pendingDeckHandshake ? { pendingDeckHandshake: true } : {}),
       ...(created.joinUrl ? { joinUrl: created.joinUrl } : {}),
     };
-    persistSession(nextSession);
-    setSession(nextSession);
-    if ("playerView" in view) presentMatchStartLogo(created.matchId);
-    showView(view);
+    const binding = setSession(nextSession);
+    if (showView(view, binding) && "playerView" in view)
+      presentMatchStartLogo(created.matchId);
+    storage.persist(nextSession, sessionState.getSnapshot().view ?? undefined);
     return view;
   }
   function openJoined(joined: ApiJoinMatchResponse, displayName: string) {
@@ -70,10 +65,11 @@ export function matchTransitions({
       webSocketUrl: joined.webSocketUrl,
       displayName,
     };
-    persistSession(nextSession);
-    setSession(nextSession);
-    showView(view);
+    const binding = setSession(nextSession);
+    showView(view, binding);
+    storage.persist(nextSession, sessionState.getSnapshot().view ?? undefined);
+    return view;
   }
-  return { showView, openHost, openJoined, setSession };
+  return { showView, openHost, openJoined, setSession, sessionState, storage };
 }
 export type MatchTransitions = ReturnType<typeof matchTransitions>;

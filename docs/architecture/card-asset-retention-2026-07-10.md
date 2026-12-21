@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-12-12
+Stand: 2026-12-19
 
 ## Current-State-Vertrag
 
@@ -10,6 +10,30 @@ zusammen mit den Art-Rohbildern, Rahmenquellen und `cards.de.json` versioniert.
 Sie sind keine Regelautorität und verändern weder LegalActions noch Replay,
 StateHash, KI oder Decklegalität.
 
+## Boosterhüllen der Set-Auswahl
+
+Die Familie `setCovers` in `scripts/card-image-manifests.json` bindet für jedes
+auswählbare Set genau ein eigenes, neu generiertes PNG mit 1024 × 1536 Pixeln
+unter `data/card-assets/set-covers/art/` über die Set-ID und SHA-256. Die
+Originale bleiben Entwicklungsquellen. Interne Sets haben keine Hülle.
+
+Mit `corepack pnpm assets:render set-covers` entstehen aus den Motiven,
+der NETGRID-Wortmarke und dem Folienrand verlustfreie WebP-Dateien mit
+384 × 624 Pixeln in `apps/web/public/set-covers/`. Sie sind dort direkt
+für den Webclient verfügbar. `corepack pnpm check:display-assets` und
+`corepack pnpm assets:activate` prüfen den vollständigen Bestand und die
+Übereinstimmung mit den neu berechneten Hüllen.
+
+Der gemeinsame `CardSetPicker` zeigt in Spielstart, Kartenkatalog und
+Deckeditor die Hülle aus `CardSetCover`. Die Komponente setzt den Titel als
+farbige Vektorschrift direkt auf die sprachneutrale WebP-Datei. Das Basisset
+trägt die Beschriftung aus `CardSets.basePack`. Die Erweiterungen zeigen
+„BOOSTER PACK“ und den lokalisierten Set-Namen. Am Auswahlfeld bleibt der
+vollständige Name aus den Set-Metadaten für kleine Ansichten und Screenreader
+erhalten. Bei weiteren Sets die Akzentfarbe in `entry-forms.css`, die
+benötigten Zeichen und die Zeilenumbrüche in allen drei Sprachen prüfen.
+Die Hüllen gehören zu keiner Kartendruckfassung und ändern keine Spielregeln.
+
 ## Bildquellen, Komprimierung und Aufräumen
 
 Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
@@ -17,8 +41,51 @@ Vor der Bildproduktion für Chrysalid Matrix umfasste der reguläre Bestand
 Argus-Fassung. Diese **1421 WebP-Vollkarten** haben **756 × 1056 px** und
 belegen **744051398 Byte**.
 
-Der aktuelle Bestand umfasst **729 Karten** und **1459 WebP-Vollkarten**.
-`assets:activate` prüft die Bildmanifeste.
+Die zwölf aktiven Bildfamilien umfassen **976 Karten** mit je einer deutschen,
+englischen und französischen Fassung. Das ergibt **2928 WebP-Vollkarten**.
+Die französische Argus-Fassung bleibt erhalten.
+
+### Französischer Titelsatz
+
+Die [Rohlinge](../ui-designsets/french-card-shells/) der sechs Sets
+enthalten alle Felder außer dem Titel. Ihre Manifeste beschreiben den
+Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
+`data/card-assets/`. Die fünf Ausschnitte im Wartungsfenster sind mit
+[Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
+belegt. Für alle 976 Karten führen die französischen Titel und Regeln in
+`text.localizations.fr` der jeweiligen CardSpec. Die 975 Rohlinge lassen
+die bereits gesetzte französische Argus-Karte (MW-C11) aus.
+Die französischen Webkataloge für Originalset, Classic und Proteus spiegeln
+die 582 Regeltexte dieser Sets. `additional.fr.json` und die ergänzenden
+`rules.fr.json` enthalten keine weiteren Übersetzungen. Der Katalogtest
+prüft die französischen Titel setübergreifend auf Eindeutigkeit.
+Bei einer Änderung der CardSpec die gemeinsame Prüfsumme
+`printedSpecSHA256` in Bildmanifesten mit diesem Feld erst nach Abgleich
+der unveränderten DE- und EN-Fassungen mit der neuen Quelle aktualisieren.
+Nach Änderungen an diesen Texten die Rohlinge mit `--render` neu setzen,
+dann die Quellen prüfen und die Titel setzen.
+
+Für **Reservehalle Delta (MW-C69)** führt die CardSpec alle drei Sprachfassungen.
+Der französische Rohling verwendet den belegten Ausschnitt der ursprünglichen
+englischen Vollkarte. Diese Quelldatei bleibt für die Herkunftsprüfung erhalten.
+Im Studio-Bildmanifest fehlt das Originalmotiv. Beim erneuten DE/EN-Regelsatz
+mit `normalCardGeometry(1243, "agenda", undefined, locale)` die oberen 610
+Pixelzeilen der jeweiligen bisherigen Vollkarte mit Titel und Motiv unverändert
+übernehmen. Den unteren Teil ab Zeile 610 (nullbasiert) aus dem neuen Satz
+mit Untertyp, Regeltext und Punkten übernehmen und verlustfrei kodieren.
+
+1. Mit `node --import tsx scripts/render-french-card-shells.mjs <set> --check`
+   die Zuordnungen, Quellen, Bildmaße und Prüfsummen kontrollieren.
+   Der Setname entspricht dem Verzeichnisnamen.
+2. Mit `--finish` anstelle von `--check` jeweils ein Set lokal setzen.
+   Die drei historischen Sets teilen sich Bildmanifeste und werden nacheinander
+   verarbeitet. Der Renderer berücksichtigt beim Einpassen auch den rechten
+   Überhang des letzten Zeichens und prüft die tatsächlichen Impact-Glyphen. Lange
+   Titel nutzen bei Bedarf zwei Zeilen. Außerhalb des Titelfelds bleiben
+   die sichtbaren Pixel des Rohlings erhalten.
+3. Nach Sichtprüfung `corepack pnpm assets:activate` ausführen.
+   Für spätere DE/EN-Produktionen übernimmt `assets:render` die separat
+   gesetzte französische Fassung bei gleicher Druck- und Kartenbindung.
 
 Bei der Umstellung am 06.12.2026 umfasste der Bestand 689 Karten mit 1379
 WebP-Vollkarten. Dieser unverändert große Vergleichssatz belegt
@@ -159,11 +226,10 @@ werden nicht als eigene Illustrationen übernommen.
 
 ## Chrysalid Matrix
 
-Alle 15 übernommenen Karten verwenden eigene Illustrationen
+Alle 74 Karten verwenden eigene Illustrationen
 für die NETGRID-Fassung. Das [Illustrationsmanifest](../../data/card-assets/chrysalid-matrix/art/manifest.json)
 enthält den genauen Erzeugungsprompt, die Bildprüfsumme und die Printing-ID.
-Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die fünf nachträglich
-illustrierten Originalimporte sind direkt an ihre registrierte Printing-ID
+Zehn Illustrationen tragen ihre Studio-Fassungsbindung. Die 64 weiteren Originalimporte sind direkt an ihre registrierte Printing-ID
 und aktuelle CardSpec gebunden.
 
 `corepack pnpm assets:render chrysalid-matrix` erzeugt die deutsche und
@@ -172,19 +238,27 @@ Der gemeinsame Studio-Renderer liest Titel, Werte und Regeln aus den
 registrierten CardSpecs. Karten mit laufender Umsetzung erhalten ihre
 Studioansichten aus der freigegebenen Fassung. Der Spielekatalog übernimmt
 Vollkarten erst mit vorhandener CardSpec und bestätigter Quellenbindung.
-Alle 15 haben deutsche und englische NETGRID-Vollbilder in 756 × 1056
+Alle 74 Karten haben deutsche, englische und französische NETGRID-Vollbilder in 756 × 1056
 Pixeln. Übersetzbare deutsche Titel werden in der CardSpec gepflegt, etwa
 „Chinesische Fingerfalle“, „Säurewand“ und „Geduld“. Juniper Samurai und
 TENEBRUM™ Runabout führen ihre Eigennamen; Snowball trägt den Zusatz „(Beta)“.
-Die englischen Originale sind lokal über die
+Der Vollkartensatz prüft vor der Messung und am sichtbaren SVG-Titel die
+tatsächlich verwendeten Impact-Glyphen. Bei acht Sprachfassungen von
+CM-C035, CM-R023, CM-R024, CM-R026, CM-R035 und CM-R036 steht der vollständige Name auf
+zwei Zeilen im Standardfeld. Hekates Rahmen folgt dem Grundtyp Code Gate
+aus der CardSpec. Der gedruckte Typ bleibt X / Zufall.
+
+Die englischen Originale der bisherigen 15 Karten sind lokal über die
 [persönliche Bildsammlung](card-images/personal-card-image-import.md#bevorzugte-bildquelle)
 verfügbar.
 
 ## Wartungsfenster
 
-Die 120 Karten verwenden je eine eigene Illustration aus dem
-[Studiomanifest](../ui-designsets/maintenance-window-studio/art/manifest.json).
-Die sieben Mauern und fünf Code-Tore nutzen direkt ein Hochformat.
+Das Set umfasst 166 Karten. Für die 74 neu gesetzten Drucke sind 20 neue
+und 54 wiederverwendete Illustrationen im
+[Studiomanifest](../ui-designsets/maintenance-window-studio/art/manifest.json)
+nachgewiesen. Die [Renderübergabe](../ui-designsets/maintenance-window-studio/maintenance-window-166-render-handoff.md)
+benennt fünf unveränderte Drucke ohne gebundenes Original im Rohbildmanifest.
 Das zusätzliche Manifest unter `type-variants/` bleibt für den gemeinsamen
 Renderer vorhanden und enthält derzeit keine weiteren Varianten.
 Karte, Fassungsbindung, Motiv, Bilddatei, Prüfsumme und tatsächlich
@@ -193,8 +267,7 @@ verwendeter Prompt gehören zusammen.
 Der [gemeinsame Satz](../ui-designsets/maintenance-window-studio/type-card-previews.md#erzeugung-und-studioanzeige)
 verwendet `--normal-card-images` und die regulären CardSpecs. Das
 [Bildmanifest](../../data/card-assets/maintenance-window/cards.images.json)
-enthält 120 deutsche und 120 englische WebP-Bilder sowie Argus auf
-Französisch. Nach der Veröffentlichung aktualisiert
+enthält je 166 deutsche, englische und französische WebP-Bilder. Nach der Veröffentlichung aktualisiert
 `node --import tsx scripts/build-runner-frame-gallery.mjs` die
 [Runner-Galerie](../ui-designsets/runner-frames/gallery.html) und die
 Typübersichten. Damit verweisen sie vor der Bereinigung alter Derivate
@@ -202,7 +275,7 @@ bereits auf die aktuellen Dateinamen.
 
 ## Repeat Intrusion Patterns
 
-Die zwölf spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
+Die 154 spielbaren Karten des Zusatzsets verwenden eigene Illustrationen
 mit grellen Farbakzenten, starken Silhouetten und reduzierter Umgebung. Die
 Bildrichtung greift Eigenschaften der illustrierten Limited- und Proteus-Drucke
 von 1996 auf. Motiv, Farbauftrag und Komposition sind für jede RIP-Karte
@@ -211,17 +284,76 @@ Bildplatzhalter; die [Erweiterungsquellenbibliothek](../runbooks/netrunner-expan
 führt die Originale.
 
 Der [Illustrationsbestand](../../data/card-assets/repeat-intrusion-patterns/art/manifest.json)
-bindet die zwölf PNG-Quellen mit ihrem tatsächlichen ImageGen-Prompt und
+bindet die 154 PNG-Quellen mit ihrer tatsächlichen Erzeugungsbeschreibung und
 Inhaltshash. Die breiten Motive bleiben beim seitlichen Zuschnitt im
 Typfenster lesbar, Padlock verwendet das schmale Code-Gate-Fenster. Die
-Hauptmotive liegen unter Titel- und Kostenfeldern. Beide Sprachfassungen
+Hauptmotive liegen unter Titel- und Kostenfeldern. Alle drei Sprachfassungen
 verwenden dieselbe Illustration und die gemeinsamen NETGRID-Typrahmen
-mit den bestehenden Kartennamen und deutschen beziehungsweise englischen
-CardSpec-Regeln.
+mit den Kartennamen und Regeln der jeweiligen CardSpec-Sprachfassung.
+Preps verwenden den Prep-Rahmen, Derek den Ressourcenrahmen
+mit seinen Untertypen Cyberpunk und Solo.
 
 `corepack pnpm assets:render repeat-intrusion-patterns` erzeugt und prüft
-alle 24 verlustfreien WebP-Vollkarten und aktiviert ihr
+die 308 deutschen und englischen WebP-Vollkarten und aktiviert ihr
 [Manifest](../../data/card-assets/repeat-intrusion-patterns/cards.images.json).
+Die 154 französischen Vollkarten entstehen im [französischen Titelsatz](#französischer-titelsatz).
+
+Der RIP-Titelsatz verlangt lokal installiertes, lizenziertes **Impact**. Der
+Renderer prüft in Chromium die tatsächlich verwendete Plattformschrift aller
+zu produzierenden Titel vor der Textmessung, einschließlich Umlauten, ß und ™.
+Der sichtbare SVG-Titel nennt nur Impact; seine benutzten Glyphen werden
+vor der WebP-Ausgabe noch einmal geprüft. `RIP_IMPACT_REQUIRED` meldet
+bei fehlender Schrift oder einzelnen Ersatzglyphen deren tatsächliche
+Plattformschrift. Keine Schriftdatei einchecken und keine Ersatzschrift als
+Impact ausgeben. Regeltext, Kostenfelder und andere Bildfamilien behalten
+ihren jeweiligen Satz. Für eine Änderung aller RIP-Titel ist ein
+Vollrender erforderlich. `--only-new` bindet vorhandene Vollkarten nur
+unverändert, wenn der Satz, die Druckspezifikation und der Originalhash samt Zuschnitt jeder
+übernommenen Illustration nachweislich unverändert sind. Bei fehlender alter
+Illustrationsbindung ist einmal ein Vollrender nötig. Mit
+`node scripts/lib/rip-existing-faces.mjs` können vorhandene Bildbytes ohne
+Schriftinstallation geprüft werden; der Modus bestätigt keine aktuelle
+Quellenbindung. Der strengere Renderer-Modus `--check` prüft zusätzlich
+Satzquellen, Druckspezifikationen und die aktuellen Illustrationsbindungen.
+Die Vollkarten und die Aktivierung erst als abgeschlossen melden, wenn
+eine Agenda, ein Sentry, ein Code-Gate sowie eine Runner-Karte als Probe
+und anschließend beide Sprachfassungen jedes Titels sichtbar geprüft wurden.
+
+Für die [Nacharbeit am 124er-Bestand](../set-design/repeat-intrusion-patterns-124-nacharbeit/README.md)
+wurden alle 248 Vollkarten aus den Quellen mit Impact neu erzeugt und
+nach Sichtprüfung über `corepack pnpm assets:activate` eingebunden. Die
+früheren Teilrender und ihre Adapter sind damit im aktuellen RIP-Manifest
+abgelöst.
+
+### Frühere Teilrender
+
+Die sechs DE/EN-Fassungen von Remote Research Center, Long Island City Grid
+und Teamwork wurden mit den gemeinsamen Layout-/SVG-Rahmen in Headless
+Chromium 158.0.8127.0 erzeugt. Der Renderlauf mit `--only-new` bindet die
+bereits vorliegenden, unveränderten Kartenbilder weiter an ihre verifizierten
+Hashes. Der damalige Familiencheck umfasste 42 Fassungen.
+
+AutoCyph™ Prototype ergänzt eine neue Illustration und zwei nach denselben
+Layouts gerenderte Decoder-Vollkarten, jeweils mit eigenem SHA-256. Der
+`--only-new`-Render prüft die bisherigen 42 Dateien, statt sie neu zu schreiben.
+
+Die je sechs Fassungen von Synthetic Intelligence, Arena Champion und Magnetic
+Grapple sowie Charity Work, Data Fort Technical Readouts und Derek wurden über
+die unveränderten Layout-/SVG-Rahmen mit nativer Canvas-Textmessung und
+SVG-Rasterung erstellt, weil der Browser des regulären Renderers in der
+Arbeitsumgebung nicht verfügbar war. Zwei getrennte Manifesteinträge halten
+diese Erzeugung einschließlich Versionen, Fontauflösung und Adapterhash fest.
+Beim langen deutschen Titel von Data Fort Technical Readouts bildet der
+Rasteradapter die kanonisch berechnete SVG-Textbreite durch eine gleichwertige
+horizontale Skalierung ab. Der Titel bleibt vollständig; die gemeinsame
+Layoutberechnung wird nicht geändert.
+
+Der Quellen- und Hashcheck dieser früheren Ergänzung umfasste 84 Fassungen.
+Die gemeinsame Aktivierung prüft alle registrierten Familien einschließlich
+vollständiger Bilddekodierung. Bei der Runner-Ergänzung blieben die bisherigen
+30 Bilder und der erste Erzeugungsnachweis unverändert.
+
+Gladiator 2.0 verwendet die unveränderte native ImageGen-PNG-Ausgabe (SHA-256 im Illustrationsmanifest) und den gemeinsamen Sentry-Rahmen. Beide Sprachfassungen wurden für Lesbarkeit, Kartenwerte und Motivbeschnitt geprüft.
 
 ## Vollkarten und Renderprozess
 
@@ -229,14 +361,20 @@ Zusätzliche vollständige Setkarten werden für Deutsch und Englisch unter
 `data/local-assets/card-images/generated-maintenance-window/` ausgeliefert.
 `data/card-assets/maintenance-window/cards.images.json` bindet ihre normale
 Printing-ID, Sprache und den SHA256 der jeweiligen WebP-Datei. Der Export läuft
-über `@netgrid/runtime-data/display-assets`; Manifest und diese präzise
-WebP-Pfadfamilie sind als `product_optional` klassifiziert. Karten- und
+für Werkzeuge und Prüfungen über `@netgrid/runtime-data/display-assets`.
+Die UI verwendet `@netgrid/runtime-data/browser-display-assets`: Der generierte
+Index enthält nur Karten-/Printing-Kennung, Sprachfassungen, Titel, Bildpfade,
+Inhaltshashes und die zur Bindungsprüfung nötigen Sammlungsfelder. Art-Prompts,
+Quellen, Regeltexte und Renderdiagnosen werden nicht in den Browser importiert.
+Manifeste, Browserindex und diese präzise WebP-Pfadfamilie sind als
+`product_optional` klassifiziert. Karten- und
 Tooltip-Sprache wählen ihre Fassung unabhängig voneinander und von der
 Oberflächensprache (`de`, `en`, `fr`; fehlende Fassungen verwenden Englisch).
 Die URL-Version und der ETag verwenden den
 jeweiligen Contenthash. Diese Vollkarten enthalten bereits Rahmen, Titel,
-Werte, Text und Symbole; die UI ergänzt keine gedruckten Kartenoverlays und
-keinen zweiten Set-Badge. Tatsächliche Spielzustände bleiben die bestehenden
+Werte, Text und Regelsymbole. Die UI ergänzt die abschaltbaren
+[Set-Symbole](ui/ui-structure-guide.md#badges-auf-karten) über der Illustration
+und dupliziert keine gedruckten Inhalte. Tatsächliche Spielzustände bleiben die bestehenden
 separaten Zustandsanzeigen.
 
 Neue Bildfamilien werden in `scripts/card-image-manifests.json` mit erwartetem
@@ -250,15 +388,20 @@ derselbe gemeinsame Aktivierungsschritt.
 Die Aktivierung prüft alle deklarierten Familien, Pflichtsprachen, eindeutigen
 Karten-/Printing-Bindungen, Produktklassifikationen sowie jede Bilddatei auf
 Inhaltshash, vollständige Decodierung, verlustfreien VP8L-Bitstream und Vollkartengröße. Erst nach vollständigem Erfolg
-ersetzt sie `packages/runtime-data/src/display-assets.ts` atomar. Bei Fehlern
-bleibt die bisherige Einbindung unverändert; die Diagnose nennt Code und Pfad.
-`corepack pnpm check:display-assets` prüft zusätzlich, dass die Laufzeitimporte
-exakt der geprüften Konfiguration entsprechen. CI prüft diesen Vertrag und
+bereitet sie `packages/runtime-data/src/display-assets.ts` und
+`data/card-assets/browser-display-assets.json` vollständig vor und ersetzt
+jede Datei atomar. Bei Validierungsfehlern bleibt die bisherige Einbindung
+unverändert; die Diagnose nennt Code und Pfad.
+`corepack pnpm check:display-assets` prüft zusätzlich, dass Laufzeitimporte und
+Browserindex exakt der geprüften Konfiguration und den Manifesten entsprechen.
+CI prüft diesen Vertrag und
 die Regressionen für fehlende Manifeste, Sprachen und Bilddateien sowie
 abgebrochene Renderausgaben.
 
-`display-assets.ts` wird nicht von Hand bearbeitet. Der Webclient bindet die
-geprüften Familien über `fullCardImageCollections` gemeinsam ein; neue
+Beide erzeugten Dateien werden nicht von Hand bearbeitet. Die reine Projektion
+liegt in `scripts/lib/browser-display-assets.mjs` und hat keinen eigenen
+Aktivierungspfad. Der Webclient bindet die geprüften Familien über
+`fullCardImageCollections` des Browserindex gemeinsam ein; neue
 Familien benötigen dort keine weiteren Importe. Auch bei laufendem Devserver
 erhält damit erst eine vollständig erzeugte Bildfamilie einen Laufzeitimport.
 

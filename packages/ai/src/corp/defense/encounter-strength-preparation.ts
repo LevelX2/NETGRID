@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   VisibleCorpEncounterStrengthPreparationQuote,
@@ -74,7 +75,7 @@ export function assessEncounterStrengthPreparation(
   const source =
     context === "install"
       ? view.own.gripOrHq.find((c) => c.instanceId === action.source)
-      : fort?.root.find((c) => c.instanceId === action.source);
+      : visibleInstalledRoot(fort).find((c) => c.instanceId === action.source);
   if (
     !source?.known ||
     source.definitionId !== q.sourceDefinitionId ||

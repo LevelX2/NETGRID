@@ -1,7 +1,8 @@
-import { isFullCardImageId } from "../../app/card-image-manifest";
+import { CardSetSymbol } from "./CardSetSymbol";
 import {
   Check,
   Clipboard,
+  Cog,
   Crosshair,
   Eye,
   Play,
@@ -34,7 +35,7 @@ import {
   selectedTargetDisplayLabel,
   variableIceSubtypeBadgeForCard,
   type IceModifierBadgeView,
-  type InstallMenuLabel,
+  type CardMenuLabel,
   type InactiveCardZone,
 } from "../../app/action-board-ui";
 import { CardImage } from "./card-image-service";
@@ -105,7 +106,7 @@ export type CardChoiceShortcut = {
   onToggle(): void;
   label: string;
   selectedLabel: string;
-  icon?: "add" | "eye" | "rd";
+  icon?: "add" | "eye" | "rd" | "trash";
   selectionOrder?: number;
 };
 
@@ -135,12 +136,14 @@ export function CardView({
   actionLabelForAction,
   slotClassName,
   instanceMarker,
+  handCopy,
   positionBadge,
   modifierBadges = [],
   runPositionActive = false,
   runPositionLabel,
   viewMarkerActive = false,
   showAdvancementCounters = true,
+  countAdvancementGems = false,
   showScoreStateBadges = false,
   scoreStateBadges: explicitScoreStateBadges = [],
   archiveFacedown = false,
@@ -150,7 +153,9 @@ export function CardView({
   allowTooltipPinOnSelect = false,
   choiceShortcut,
   discardShortcut,
+  trashAction,
   paymentSupportShortcuts = [],
+  onCardPointerDown,
   onFocus,
   onSelect,
   onActionContextSelect,
@@ -168,15 +173,17 @@ export function CardView({
   actionDisabled?: boolean;
   highlightPlayableHandCard?: boolean;
   actionMenuAboveMarker?: boolean;
-  actionLabelForAction?: (action: LegalAction, part?: InstallMenuLabel) => string;
+  actionLabelForAction?: (action: LegalAction, part?: CardMenuLabel) => string;
   slotClassName?: string;
   instanceMarker?: string | null;
+  handCopy?: number;
   positionBadge?: string;
   modifierBadges?: IceModifierBadgeView[];
   runPositionActive?: boolean;
   runPositionLabel?: string | undefined;
   viewMarkerActive?: boolean;
   showAdvancementCounters?: boolean;
+  countAdvancementGems?: boolean;
   showScoreStateBadges?: boolean;
   scoreStateBadges?: ScoredAgendaStateLine[];
   archiveFacedown?: boolean;
@@ -186,7 +193,9 @@ export function CardView({
   allowTooltipPinOnSelect?: boolean;
   choiceShortcut?: CardChoiceShortcut;
   discardShortcut?: { selected: boolean; disabled: boolean; onToggle(): void };
+  trashAction?: LegalAction;
   paymentSupportShortcuts?: PaymentSupportShortcut[];
+  onCardPointerDown?: React.PointerEventHandler<HTMLButtonElement>;
   onFocus?(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onSelect?(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onActionContextSelect?(card: DisplayVisibleCard, hiddenSide?: Side): void;
@@ -280,15 +289,26 @@ export function CardView({
     ? {
         ...previewCard,
         counterDisplays:
-          !card.known || forceCardBack || preview
+          forceCardBack || preview
             ? []
-            : previewCard.counterDisplays.map((display) =>
-                localizedCardCounterDisplay(display, locale),
-              ),
+            : previewCard.counterDisplays
+                // Bug markers are public on the installed ICE position;
+                // other counters never come through an unknown card back.
+                .filter(
+                  (display) => card.known || display.counterType === "bug",
+                )
+                .map((display) => localizedCardCounterDisplay(display, locale)),
       }
     : previewCard;
   const lifecycleMarkers =
     preview || forceCardBack ? [] : (card.lifecycleMarkers ?? []);
+  const sparePartLabel =
+    card.known &&
+    !forceCardBack &&
+    !preview &&
+    (card.programReserve || card.iceReserve)
+      ? t("sparePart")
+      : undefined;
   const maintenance =
     card.known &&
     card.maintenance === true &&
@@ -305,9 +325,15 @@ export function CardView({
     locale === "de" &&
     setId === "maintenance-window";
   const selectedSubtypeLabel =
+    (card.selectedSubtype === "black_ops" ||
+    card.selectedSubtype === "gray_ops" ||
+    card.selectedSubtype === "research"
+      ? translateClassification(`subtype.${card.selectedSubtype}`)
+      : undefined) ??
     (germanMaintenanceCard && card.selectedSubtype
       ? maintenanceWindowGermanCardTerms.subtype[card.selectedSubtype]
-      : undefined) ?? card.selectedSubtypeLabel;
+      : undefined) ??
+    card.selectedSubtypeLabel;
   const typeLine =
     germanMaintenanceCard && detailCard.type
       ? formatCardTypeLine(
@@ -349,6 +375,7 @@ export function CardView({
   const tooltipText = card.known
     ? [
         tooltipTitle,
+        sparePartLabel,
         maintenance ? t("maintenance") : undefined,
         ...detailLines,
         tooltipRulesText,
@@ -524,7 +551,8 @@ export function CardView({
     displayTitle,
     metaText,
     rulesText,
-    card.setShortLabel,
+    setId,
+    showSetBadges,
   ]);
 
   const cardStyle = usesTextCardLayout
@@ -645,6 +673,7 @@ export function CardView({
   const cardStateAriaText = [
     playableHandHighlight ? t("playableNow") : "",
     tappedAriaSuffix,
+    sparePartLabel,
     maintenance ? t("maintenance") : "",
     concealedRunnerResourceAriaSuffix,
     visibleStrengthAriaSuffix,
@@ -663,15 +692,22 @@ export function CardView({
   const modifierBadgeAriaSuffix = modifierBadgeAria
     ? `, ${modifierBadgeAria}`
     : "";
-  const setBadgeLabel =
-    card.known && showSetBadges ? card.setShortLabel : undefined;
-  const setBadgeTitle =
-    card.known && showSetBadges ? card.setDetailLabel : undefined;
+  const showSet = card.known && !cardBackSide && showSetBadges && !!setId;
+  const setSymbol = showSet ? (
+    <CardSetSymbol
+      setId={setId}
+      cardId={visibleDefinitionId}
+      type={card.type}
+      subtypes={card.printedSubtypes ?? card.subtypes}
+    />
+  ) : null;
+  const setBadgeTitle = showSet ? card.setDetailLabel : undefined;
   const setBadgeAriaSuffix = setBadgeTitle
     ? `, ${t("set", { set: setBadgeTitle })}`
     : "";
-  const instanceMarkerAriaSuffix = instanceMarker
-    ? `, ${t("instance", { instance: instanceMarker })}`
+  const copyMarker = handCopy ? `#${handCopy}` : instanceMarker;
+  const instanceMarkerAriaSuffix = copyMarker
+    ? `, ${t("instance", { instance: copyMarker })}`
     : "";
   const lifecycleMarkerAriaSuffix =
     lifecycleMarkers.length > 0
@@ -686,8 +722,8 @@ export function CardView({
         ? `${t("card")} ${displayTitle}${instanceMarkerAriaSuffix}${lifecycleMarkerAriaSuffix}${setBadgeAriaSuffix}${archiveFacedown ? `, ${t("archiveFacedown")}` : ""}${inactiveZoneAriaSuffix}${forceCardBack ? `, ${t("backShown")}` : ""}${viewMarkerActive ? `, ${t("beingViewed")}` : ""}${cardStateAria}${modifierBadgeAriaSuffix}`
         : `${t("hiddenCard")}${inactiveZoneAriaSuffix}${modifierBadgeAriaSuffix}`;
 
-  const computedTooltipMaxWidth = (): number => {
-    const viewportLimit = Math.max(160, window.innerWidth - 32);
+  const computedTooltipMaxWidth = (view: Window): number => {
+    const viewportLimit = Math.max(160, view.innerWidth - 32);
     const unscaled = showImageTooltip ? 220 : 300;
     return Math.min(Math.round(unscaled * tooltipScale), viewportLimit);
   };
@@ -709,8 +745,9 @@ export function CardView({
     const tooltip = tooltipRef.current;
     if (!element || !tooltipEnabled || !tooltip) return;
     const cardRect = element.getBoundingClientRect();
-    const visualViewport = window.visualViewport;
-    const viewportHeight = visualViewport?.height ?? window.innerHeight;
+    const view = element.ownerDocument.defaultView!;
+    const visualViewport = view.visualViewport;
+    const viewportHeight = visualViewport?.height ?? view.innerHeight;
     const viewportTop = visualViewport?.offsetTop ?? 0;
     const viewportBottom = viewportTop + viewportHeight;
     const margin = 16;
@@ -723,10 +760,10 @@ export function CardView({
     const spaceAbove = cardRect.top - viewportTop;
     const nextTooltipPlacement =
       spaceBelow < tooltipHeight && spaceAbove > spaceBelow ? "above" : "below";
-    const tooltipMaxWidth = computedTooltipMaxWidth();
+    const tooltipMaxWidth = computedTooltipMaxWidth(view);
     const left = Math.max(
       margin,
-      Math.min(cardRect.left + 6, window.innerWidth - tooltipMaxWidth - margin),
+      Math.min(cardRect.left + 6, view.innerWidth - tooltipMaxWidth - margin),
     );
     const tooltipSizeStyle = showImageTooltip
       ? { width: `${tooltipMaxWidth}px`, maxWidth: `${tooltipMaxWidth}px` }
@@ -780,7 +817,7 @@ export function CardView({
     const nextVisible = !tooltipPinnedVisibleRef.current;
     setPinnedTooltipVisible(nextVisible);
     if (nextVisible) {
-      window.dispatchEvent(
+      cardRef.current?.ownerDocument.defaultView?.dispatchEvent(
         new CustomEvent(CARD_TOOLTIP_PIN_EVENT, {
           detail: { ownerId: tooltipOwnerId },
         }),
@@ -798,17 +835,18 @@ export function CardView({
 
   useEffect(() => {
     if (!showTooltip || !tooltipRef.current) return;
+    const view = tooltipRef.current.ownerDocument.defaultView!;
     updateTooltipPlacement();
     const observer = new ResizeObserver(updateTooltipPlacement);
     observer.observe(tooltipRef.current);
-    window.addEventListener("resize", updateTooltipPlacement);
-    window.addEventListener("scroll", updateTooltipPlacement, true);
-    window.visualViewport?.addEventListener("resize", updateTooltipPlacement);
+    view.addEventListener("resize", updateTooltipPlacement);
+    view.addEventListener("scroll", updateTooltipPlacement, true);
+    view.visualViewport?.addEventListener("resize", updateTooltipPlacement);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", updateTooltipPlacement);
-      window.removeEventListener("scroll", updateTooltipPlacement, true);
-      window.visualViewport?.removeEventListener(
+      view.removeEventListener("resize", updateTooltipPlacement);
+      view.removeEventListener("scroll", updateTooltipPlacement, true);
+      view.visualViewport?.removeEventListener(
         "resize",
         updateTooltipPlacement,
       );
@@ -827,9 +865,10 @@ export function CardView({
       setPinnedTooltipVisible(false);
       setTooltipFocusVisible(false);
     };
-    window.addEventListener(CARD_TOOLTIP_PIN_EVENT, closeWhenOtherTooltipPins);
+    const view = cardRef.current?.ownerDocument.defaultView;
+    view?.addEventListener(CARD_TOOLTIP_PIN_EVENT, closeWhenOtherTooltipPins);
     return () =>
-      window.removeEventListener(
+      view?.removeEventListener(
         CARD_TOOLTIP_PIN_EVENT,
         closeWhenOtherTooltipPins,
       );
@@ -837,16 +876,18 @@ export function CardView({
 
   useEffect(() => {
     if (!tooltipPinnedVisible) return;
+    const view = cardRef.current?.ownerDocument.defaultView;
+    if (!view) return;
     const closePinnedTooltipOnOutsideClick = (event: MouseEvent) => {
       const target = event.target;
-      if (!(target instanceof Node)) return;
+      if (!(target instanceof view.Node)) return;
       const cardElement = cardRef.current;
       const tooltipElement = tooltipRef.current;
       if (cardElement?.contains(target) || tooltipElement?.contains(target))
         return;
       clearTooltipOutsideCloseTimer();
       const targetElement =
-        target instanceof Element ? target : target.parentElement;
+        target instanceof view.Element ? target : target.parentElement;
       const clickedCard = targetElement?.closest(
         'button[data-testid="known-card"], button[data-testid="hidden-card"], button[data-testid="card-choice-card"]',
       );
@@ -860,13 +901,9 @@ export function CardView({
       }
       closePinnedTooltip();
     };
-    window.addEventListener("click", closePinnedTooltipOnOutsideClick, true);
+    view.addEventListener("click", closePinnedTooltipOnOutsideClick, true);
     return () => {
-      window.removeEventListener(
-        "click",
-        closePinnedTooltipOnOutsideClick,
-        true,
-      );
+      view.removeEventListener("click", closePinnedTooltipOnOutsideClick, true);
       clearTooltipOutsideCloseTimer();
     };
   }, [tooltipPinnedVisible]);
@@ -897,17 +934,21 @@ export function CardView({
         onPointerEnter={(event) => hover.open(event, true)}
       >
         {showImageTooltip ? (
-          <CardImage
-            className="cardTooltipImage"
-            src={tooltipImageUrl}
-            variant="preview"
-            priority
-            decorative
-            onUnavailable={() => setTooltipImageUnavailable(true)}
-          />
+          <span className="cardTooltipFace">
+            <CardImage
+              className="cardTooltipImage"
+              src={tooltipImageUrl}
+              variant="preview"
+              priority
+              decorative
+              onUnavailable={() => setTooltipImageUnavailable(true)}
+            />
+            {setSymbol}
+          </span>
         ) : (
           <>
             <strong>{tooltipTitle}</strong>
+            {sparePartLabel && <span>{sparePartLabel}</span>}
             {effectiveTooltipMode === "enhanced" ? (
               <span className="cardTooltipStats">
                 {tooltipStats.map((stat) => (
@@ -956,6 +997,9 @@ export function CardView({
     <div
       className={`cardSlot${slotClassName ? ` ${slotClassName}` : ""}${showCardActions ? " actionMenuOpen" : ""}${viewMarkerActive ? " viewMarkerActiveSlot" : ""}`}
     >
+      {handCopy ? (
+        <span className="cardPositionBadge" aria-hidden="true">{copyMarker}</span>
+      ) : null}
       {instanceMarker ? (
         <span
           className="cardInstanceMarker"
@@ -1017,6 +1061,9 @@ export function CardView({
         type="button"
         className={`card${card.known ? typeClass : " hidden"}${hiddenBackClass}${concealedRunnerResourceClass}${archiveFacedownClass}${inactiveZoneClass}${modeClass}${visualImageUrl ? " withImage" : ""}${preview ? " preview" : ""}${tapped ? " tappedCard" : ""}${installedState === "unrezzed" ? " unrezzedInstalled" : ""}${installedState === "rezzed" ? " rezzedInstalled" : ""}${effectiveModifierBadges.length > 0 ? " hasModifierBadges" : ""}${hasCardActions ? " hasActions" : ""}${playableHandHighlight ? " playableHandCard" : ""}${selected ? " selectedActionSource" : ""}${choiceSelected ? " choiceSelected" : ""}${discardShortcut?.selected ? " discardSelected" : ""}${viewMarkerActive ? " viewMarkerActive" : ""}`}
         aria-current={runPositionActive ? "step" : undefined}
+        data-card-sortable={onCardPointerDown ? "" : undefined}
+        onPointerDown={onCardPointerDown}
+        onDragStart={onCardPointerDown ? (event) => event.preventDefault() : undefined}
         style={cardStyle}
         onClick={() => {
           if (showCardActions) setSuppressCardTooltip(true);
@@ -1038,6 +1085,7 @@ export function CardView({
           togglePinnedTooltip();
         }}
         onPointerEnter={(event) => {
+          if (event.pointerType !== "touch") onFocus?.(card, hiddenSide);
           updateTooltipPlacement();
           if (tooltipEnabled) hover.open(event);
         }}
@@ -1085,6 +1133,7 @@ export function CardView({
         }
         data-archive-facedown={archiveFacedown ? "true" : undefined}
         data-inactive-zone={inactiveZone}
+        data-reserve-card={sparePartLabel ? true : undefined}
       >
         {cardBackSide ? (
           <span
@@ -1103,25 +1152,10 @@ export function CardView({
             onUnavailable={() => setCardImageUnavailable(true)}
           />
         ) : null}
-        {visualImageUrl &&
-        setBadgeLabel &&
-        !isFullCardImageId(card.definitionId) &&
-        !isHardwareImageCard &&
-        !isOperationImageCard ? (
-          <span
-            className="cardImageSetBadge"
-            title={setBadgeTitle}
-            aria-hidden="true"
-          >
-            {setBadgeLabel}
-          </span>
-        ) : null}
         {isHardwareImageCard ? (
           <HardwareImageOverlay
             title={displayTitle}
             rulesText={rulesText}
-            {...(setBadgeLabel ? { setBadgeLabel } : {})}
-            {...(setBadgeTitle ? { setBadgeTitle } : {})}
             {...(card.installCost !== undefined
               ? { installCost: card.installCost }
               : {})}
@@ -1130,8 +1164,6 @@ export function CardView({
           <OperationImageOverlay
             title={displayTitle}
             rulesText={rulesText}
-            {...(setBadgeLabel ? { setBadgeLabel } : {})}
-            {...(setBadgeTitle ? { setBadgeTitle } : {})}
             {...(card.cost !== undefined ? { cost: card.cost } : {})}
           />
         ) : null}
@@ -1141,16 +1173,13 @@ export function CardView({
             {card.known ? displayTitle : t("hiddenCard")}
           </span>
         )}
-        {!visualImageUrl && setBadgeLabel ? (
-          <span
-            className="cardSetBadge"
-            title={setBadgeTitle}
-            aria-hidden="true"
-          >
-            {setBadgeLabel}
-          </span>
-        ) : null}
+        {setSymbol}
         <CardBadgeLayout overImage={Boolean(visualImageUrl)}>
+          {sparePartLabel && (
+            <span className="sparePartBadge" aria-hidden="true">
+              <Cog strokeWidth={2.5} />
+            </span>
+          )}
           {inactiveZoneBadge ? (
             <span className="cardInactiveZoneBadge" aria-hidden="true">
               {inactiveZone === "heap" ? (
@@ -1221,7 +1250,8 @@ export function CardView({
               onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
             />
           ) : null}
-          {strengthModifier !== null && encounterStrengthModifier === undefined ? (
+          {strengthModifier !== null &&
+          encounterStrengthModifier === undefined ? (
             <StrengthModifierBadge amount={strengthModifier} />
           ) : null}
           {renderedCounterDisplays.map((display) => (
@@ -1261,9 +1291,32 @@ export function CardView({
           </span>
         ) : null}
         {advancementDisplay ? (
-          <AdvancementGems card={card} display={advancementDisplay} />
+          <AdvancementGems
+            card={card}
+            display={advancementDisplay}
+            counted={countAdvancementGems}
+          />
         ) : null}
       </button>
+      {trashAction && onAction ? (
+        <button
+          className="cardDiscardShortcut"
+          type="button"
+          data-card-action-surface="true"
+          data-testid="play-cost-trash-shortcut"
+          aria-label={resolvedActionLabelForAction(trashAction)}
+          title={resolvedActionLabelForAction(trashAction)}
+          disabled={actionDisabled}
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setSuppressCardTooltip(true);
+            onAction(trashAction);
+          }}
+        >
+          <Trash2 size={11} strokeWidth={2.35} />
+        </button>
+      ) : null}
       {discardShortcut ? (
         <button
           className={`cardDiscardShortcut${discardShortcut.selected ? " active" : ""}`}
@@ -1289,7 +1342,7 @@ export function CardView({
       ) : null}
       {choiceShortcut ? (
         <button
-          className={`cardChoiceShortcut${choiceShortcut.selected ? " active" : ""}`}
+          className={`${choiceShortcut.icon === "trash" ? "cardDiscardShortcut" : "cardChoiceShortcut"}${choiceShortcut.selected ? " active" : ""}`}
           type="button"
           aria-label={
             choiceShortcut.selected
@@ -1317,7 +1370,13 @@ export function CardView({
           ) : choiceShortcut.selected ? (
             <Check size={11} strokeWidth={2.5} />
           ) : choiceShortcut.icon === "rd" ? (
-            <ZoneIdentityIcon side="corp" kind="rd" label={actionPresentationText(locale, "serverRd")} />
+            <ZoneIdentityIcon
+              side="corp"
+              kind="rd"
+              label={actionPresentationText(locale, "serverRd")}
+            />
+          ) : choiceShortcut.icon === "trash" ? (
+            <Trash2 size={11} strokeWidth={2.35} />
           ) : choiceShortcut.icon === "eye" ? (
             <Eye size={11} strokeWidth={2.35} />
           ) : (
@@ -1361,7 +1420,11 @@ export function CardView({
         </span>
       ) : null}
       {tooltipElement && typeof document !== "undefined"
-        ? createPortal(tooltipElement, cardRef.current?.closest("dialog") ?? document.body)
+        ? createPortal(
+            tooltipElement,
+            cardRef.current?.closest("dialog") ??
+              cardRef.current!.ownerDocument.body,
+          )
         : null}
       {hasCardActions ? (
         <button

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "The next time you access an agenda this turn, score 1 additional agenda point.",
     localizations: {
+      fr: {
+        title: "Des promesses, des promesses",
+        rulesText:
+          "La prochaine fois que vous accédez à un Agenda ce tour-ci, marquez 1 point d’Agenda supplémentaire.",
+      },
       de: {
         title: "Versprochen ist versprochen",
         rulesText:

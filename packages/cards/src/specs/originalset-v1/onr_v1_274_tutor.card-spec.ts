@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       '[Subroutine] For the remainder of the run, all ice encountered has an additional subroutine, "[Subroutine] End the run," after all other subroutines.',
     localizations: {
+      fr: {
+        title: "Tuteur",
+        rulesText:
+          "[Subroutine] Jusqu’à la fin du piratage, chaque glace rencontrée possède une routine supplémentaire après toutes ses autres routines : « [Subroutine] Mettez fin au piratage. »",
+      },
       de: {
         title: "Lehrmeister",
         rulesText:

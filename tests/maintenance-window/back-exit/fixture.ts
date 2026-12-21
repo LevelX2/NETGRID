@@ -25,6 +25,7 @@ export const corpDeck = {
     { id: 57, quantity: 1 },
     { id: 599, quantity: 2 },
     { id: 674, quantity: 1 },
+    { id: 675, quantity: 1 },
     { id: 638, quantity: 1 },
     { id: 541, quantity: 1 },
   ],

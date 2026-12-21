@@ -23,6 +23,11 @@ import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfol
 import { evaluateRunnerRunTargets } from "../runner-run-target-evaluation";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { compareCurrentEncounterDeflection } from "../runner/run-window/run-window-deflection";
+import { runnerRunWindowActionAssessments } from "../runner/run-window/run-window-assessment";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
+import { visibleSourceDefinitionsByInstanceId } from "../runtime/visible-source-definitions";
+import { buildRunnerEconomyPosture } from "../runner-run-target-evaluation";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
@@ -406,6 +411,65 @@ describe("Runner encounter deflection", () => {
     if (programTrash) addRezzedCorpIceForTest(state, 435, "r1", "banpei");
     return { state, encounter: startHq(state) };
   }
+
+  it("does not suppress Vortex continuation in favor of a break the bound probe cannot buy", () => {
+    const state = runnerState("vortex-bound-information", 2);
+    state.runner.credits = 8;
+    addInstalledRunnerProgramForTest(state, 251, "krash");
+    state.runner.memoryUsed = 1;
+    addRezzedCorpIceForTest(state, 19, "hq", "vortex");
+    addRezzedCorpIceForTest(state, 491, "rd", "first-wall");
+    addRezzedCorpIceForTest(state, 491, "rd", "second-wall");
+    const encounter = startHq(state);
+    const input = runnerInput(encounter);
+    const comparison = compareCurrentEncounterDeflection(input, () => true);
+    expect(comparison?.protectTarget).toBe(true);
+    const continueId = comparison!.continueActionId;
+    const breaker = input.legalActions.find(
+      ({ type }) => type === "pump_breaker" || type === "break_subroutine",
+    );
+    expect(breaker).toBeDefined();
+    const candidates = buildActionSemanticCandidates({
+      legalActions: input.legalActions,
+      observerSide: "runner",
+      stateVersion: input.playerView.stateVersion,
+      visibleSourceDefinitionsByInstanceId:
+        visibleSourceDefinitionsByInstanceId(input.playerView),
+      cardSemanticProfilesByDefinitionId:
+        buildActionCardSemanticProfilesByDefinitionId(),
+    });
+    const check = (encounterCreditSpendLimit: number) =>
+      runnerRunWindowActionAssessments(
+        input,
+        candidates,
+        [],
+        buildRunnerEconomyPosture({ input }),
+        { runnerEncounterActionExclusion: () => undefined },
+        { purpose: "information", encounterCreditSpendLimit },
+        undefined,
+      );
+    const constrained = check(0);
+    expect(constrained[breaker!.actionId]?.evidenceCodes).toContain(
+      "runner_run_window_action_excluded:run_plan_information_budget_exceeded",
+    );
+    expect(constrained[continueId]?.admissible).toBe(true);
+    const funded = check(8);
+    expect(funded[breaker!.actionId]?.admissible).toBe(true);
+    expect(funded[continueId]?.evidenceCodes).toContain(
+      "runner_run_window_action_excluded:run_plan_target_preserving_break_available",
+    );
+    const continued = apply(
+      encounter,
+      "runner",
+      (action) => action.actionId === continueId,
+    );
+    expect(continued.pendingChoice).toBeDefined();
+    const replay = replayEvents(
+      state,
+      continued.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok && replay.actualFinalStateHash).toBe(hashState(continued));
+  });
 
   it("allows Trapdoor to take the Runner to the better fort despite a payable break", () => {
     const { state, encounter } = trapdoor("deflector-better-fort", false);

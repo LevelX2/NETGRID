@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { RunnerRunWindowActionAssessment } from "../../plans/runner-tactical-plan-contracts";
 import { strengthCounterTransferFacts } from "../../actions/strength-counter-transfer-facts";
@@ -28,7 +29,7 @@ export function strengthCounterTransferAssessment(
     currentRunRemainingIce(after),
     after.playerView.own.rig!,
     runnerRunWindowCreditBudget(after),
-    server.root,
+    visibleInstalledRoot(server),
     after.playerView.opponent.credits,
     currentRunPathContext(after),
   );

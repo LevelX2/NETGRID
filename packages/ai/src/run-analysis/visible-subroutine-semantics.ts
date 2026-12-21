@@ -28,10 +28,33 @@ export function isVisibleHardEndRunSubroutine(
   subroutine: VisibleEffectiveSubroutine,
 ): boolean {
   return (
+    (subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
+      subroutine.runnerIcebreakerCounterConditionMet === true) ||
     (subroutine.type === "end_the_run_if_last_passage_resolved" &&
       subroutine.lastPassageCondition?.status === "met") ||
+    (subroutine.type === "do_damage" &&
+      subroutine.endRunAfterDamage === true) ||
+    (subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run" &&
+      subroutine.randomEndRunSuccesses === 6) ||
     subroutine.type === "end_the_run" ||
     subroutine.type === "end_the_run_and_trash_source_at_end_of_turn"
+  );
+}
+
+/** Holds when the Corp can stop access to the intended fort if this
+ * optional routine is left unbroken. Does not predict the Corp's choice. */
+export function visibleCorpPaidRunSubroutineCanResolve(
+  subroutine: VisibleEffectiveSubroutine,
+  availableCorpCredits: number | undefined,
+): boolean {
+  const amount = subroutine.amount;
+  return (
+    (subroutine.type === "corp_pay_to_end_run" ||
+      subroutine.type === "corp_pay_to_redirect_or_jack_out") &&
+    typeof amount === "number" &&
+    Number.isSafeInteger(amount) &&
+    amount > 0 &&
+    (availableCorpCredits === undefined || availableCorpCredits >= amount)
   );
 }
 

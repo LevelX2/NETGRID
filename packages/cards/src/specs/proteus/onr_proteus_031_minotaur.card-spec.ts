@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       'For each rezzed code gate or wall installed outside Minotaur, Minotaur has one "*End the run" subroutine.',
     localizations: {
+      fr: {
+        title: "Minotaure",
+        rulesText:
+          "Minotaure possède une routine « *Mettez fin au piratage. » par glace rezzée de type Porte de code ou Mur installée plus à l’extérieur que lui sur ce fort.",
+      },
       de: {
         title: "Minotaurus",
         rulesText:

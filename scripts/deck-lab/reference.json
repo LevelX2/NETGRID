@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "referenz-01-normal",
+  "field": "referenz-01",
+  "revision": "HEAD",
+  "rulesFormatId": "revised_constructed",
+  "agendaPointsToWin": 7,
+  "runnerDifficulty": "normal",
+  "corpDifficulty": "normal",
+  "seedSet": "referenz-01-a",
+  "stages": [10, 20, 40],
+  "maxActions": 2000,
+  "workers": 1,
+  "priority": "belowNormal",
+  "purpose": "reference",
+  "storage": "isolated"
+}

@@ -1,3 +1,5 @@
+import { canonicalCapabilityId, engineCardByDefinitionId } from "@netgrid/cards/engine";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { GameState, RestrictedActionGrantBucket } from "@netgrid/shared";
 import { validateNormalAdvanceState } from "./normal-advance-invariants";
 import { validateFirstDamageRewards } from "./first-damage-invariants";
@@ -41,6 +43,87 @@ export function validateIdentityAbilityUsage(
 }
 
 export function validateTurnState(errors: string[], state: GameState): void {
+  const temporaryDerez = state.runnerTurnFlags?.temporaryNamedIceDerez;
+  if (
+    temporaryDerez !== undefined &&
+    (!Array.isArray(temporaryDerez) ||
+      temporaryDerez.length === 0 ||
+      new Set(temporaryDerez.map(({ target }) => target)).size !==
+        temporaryDerez.length ||
+      temporaryDerez.some((entry) => {
+        const instance = state.cardInstances[entry.target];
+        const rule = cardImplementationForDefinitionId(
+          entry.sourceDefinitionId,
+        )?.runnerEventTargetedEffect;
+        return (
+          rule?.kind !== "temporarily_derez_rezzed_ice_by_title" ||
+          instance?.definitionId !== entry.targetDefinitionId ||
+          instance.controller !== "corp" ||
+          instance.rezzed ||
+          !state.corp.servers.some(({ ice }) => ice.includes(entry.target))
+        );
+      }))
+  )
+    errors.push("temporary_named_ice_derez_state_invalid");
+
+  const damageBreakRestriction = state.run?.nontraceDamageBreakRestriction;
+  if (damageBreakRestriction) {
+    const { sourceDefinitionId, sourceAbilityId } = damageBreakRestriction;
+    const rule = engineCardByDefinitionId(sourceDefinitionId)?.engine.runnerUtilityLongtail;
+    if (rule?.kind !== "hardware_trash_restricted_run" ||
+        canonicalCapabilityId(sourceDefinitionId, rule.capabilityKey) !== sourceAbilityId)
+      errors.push("nontrace_damage_break_restriction_unbound");
+  }
+  const departureDamage = state.pendingRunnerOwnDepartureDamage;
+  if (departureDamage && (
+    state.winner || departureDamage.length === 0 ||
+    new Set(departureDamage.map(({ sourceCardId }) => sourceCardId)).size !== departureDamage.length ||
+    departureDamage.some((row) => {
+      const rule = cardImplementationForDefinitionId(row.sourceDefinitionId)
+        ?.lifecycle?.on_own_runner_installation_departure_damage;
+      return state.cardInstances[row.sourceCardId]?.definitionId !== row.sourceDefinitionId ||
+        !rule || !Number.isSafeInteger(row.nextPacket) || row.nextPacket < 0 ||
+        row.nextPacket >= rule.packets.length;
+    })
+  ))
+    errors.push("runner_departure_damage_queue_invalid");
+  const cyber = state.runnerCyberPsychosis;
+  if (cyber && (!Number.isSafeInteger(cyber.sourceDefinitionId) || cyber.sourceDefinitionId < 1 ||
+      !Number.isSafeInteger(cyber.markers) || cyber.markers < 1))
+    errors.push("runner_cyber_psychosis_state_invalid");
+
+  const quota = state.runnerRunQuota;
+  if (
+    quota &&
+    (!Number.isSafeInteger(quota.sourceDefinitionId) ||
+      quota.sourceDefinitionId < 1 ||
+      !Number.isSafeInteger(quota.markers) ||
+      quota.markers < 1)
+  )
+    errors.push("runner_run_quota_state_invalid");
+
+  const deferredDamage = state.deferredRunnerDamage;
+  if (
+    deferredDamage &&
+    (deferredDamage.turnSerial !== state.turnSerial ||
+      (!deferredDamage.endingSide && !deferredDamage.debts.length) ||
+      new Set(
+        deferredDamage.debts.map(
+          (entry) => `${entry.sourceDefinitionId}.${entry.damageType}`,
+        ),
+      ).size !== deferredDamage.debts.length ||
+      deferredDamage.debts.some(
+        (entry) =>
+          !Number.isSafeInteger(entry.amount) ||
+          entry.amount <= 0 ||
+          state.cardInstances[entry.sourceCardId]?.definitionId !==
+            entry.sourceDefinitionId ||
+          cardImplementationForDefinitionId(entry.sourceDefinitionId)
+            ?.runnerDamageDeferral?.damageType !== entry.damageType,
+      ))
+  )
+    errors.push("deferred_runner_damage_ledger_invalid");
+
   validateNormalAdvanceState(errors, state);
   validateFirstDamageRewards(errors, state);
   const installations = state.runnerInstalledCardTypesThisTurn;
@@ -68,6 +151,26 @@ export function validateTurnState(errors: string[], state: GameState): void {
       receiptSerial > state.turnSerial!)
   )
     errors.push("runner_tag_receipt_turn_serial_invalid");
+  const destination = state.runnerRunDestinationLock;
+  if (
+    destination !== undefined &&
+    (!destination ||
+      destination.counterType !== "jar" ||
+      !Number.isSafeInteger(destination.placedDuringRunId) ||
+      destination.placedDuringRunId <= 0 ||
+      destination.placedDuringRunId > state.stateVersion + 1 ||
+      !state.corp.servers.some((server) => server.id === destination.serverId) ||
+      !cardImplementationForDefinitionId(destination.sourceDefinitionId)
+        ?.accessEffects?.some((effect) =>
+          "capabilityKey" in effect &&
+          effect.capabilityKey === destination.sourceAbilityId &&
+          effect.effects.some((step) =>
+            step.kind === "lock_runs_to_accessed_fort_until_success" &&
+            step.counterType === destination.counterType,
+          ),
+        ))
+  )
+    errors.push("runner_run_destination_lock_invalid");
   const runRestrictions = state.turnServerRunRestrictions;
   if (
     runRestrictions &&
@@ -133,6 +236,35 @@ export function validateTurnState(errors: string[], state: GameState): void {
     errors.push(
       "normalMaintenanceThisTurn must bind a turn and unique controllers.",
     );
+  const followup = state.pendingNormalMaintenanceFollowup;
+  const wearChoice =
+    state.pendingChoice?.source ===
+    "maintenance.normal_completion_optional_ice_wear";
+  if (
+    followup
+      ? followup.turnSerial !== state.turnSerial ||
+        completed?.turnSerial !== followup.turnSerial ||
+        !completed.controllers.includes("runner") ||
+        !!state.run ||
+        (followup.bonusRunSource &&
+          !state.cardInstances[followup.bonusRunSource]) ||
+        new Set(followup.wearSources).size !== followup.wearSources.length ||
+        followup.wearSources.some((id) => !state.cardInstances[id]) ||
+        (wearChoice &&
+          state.pendingChoice?.sourceCardInstanceId !== followup.wearSources[0])
+      : wearChoice
+  )
+    errors.push(
+      "Normal-maintenance followup requires its bound source and paid completion.",
+    );
+  if (
+    state.runnerTurnFlags?.maintenanceBonusRunSource !== undefined &&
+    (state.runnerTurnFlags.bonusRunPending !== true ||
+      !completed?.controllers.includes("runner") ||
+      completed.turnSerial !== state.turnSerial ||
+      !!state.run)
+  )
+    errors.push("Normal-maintenance bonus run must be immediate and unspent.");
   const normalRewards = state.pendingNormalMaintenanceRewards;
   if (normalRewards) {
     const rewards = [
@@ -235,6 +367,14 @@ export function validateTurnState(errors: string[], state: GameState): void {
   )
     errors.push(
       "unsuccessfulRunnerTurnRuns must bind a turn and distinct existing forts.",
+    );
+  if (
+    state.pendingRunnerHackCounterDecay !== undefined &&
+    (!Number.isSafeInteger(state.pendingRunnerHackCounterDecay) ||
+      state.pendingRunnerHackCounterDecay <= 0)
+  )
+    errors.push(
+      "pendingRunnerHackCounterDecay must count strictly positive completed-run obligations.",
     );
   const runRewards = state.pendingRunEndCreditRewards;
   if (
@@ -376,10 +516,13 @@ export function validateTurnState(errors: string[], state: GameState): void {
     if (!Number.isInteger(obligations) || obligations < 0)
       errors.push("activeObligationDebtCount must be a non-negative integer.");
   }
-  if (state.corpBonusAgendaPoints !== undefined) {
-    const points = state.corpBonusAgendaPoints;
-    if (!Number.isInteger(points) || points < 0)
-      errors.push("corpBonusAgendaPoints must be a non-negative integer.");
+  for (const pool of [
+    "corpBonusAgendaPoints",
+    "runnerBonusAgendaPoints",
+  ] as const) {
+    const points = state[pool];
+    if (points !== undefined && (!Number.isSafeInteger(points) || points < 0))
+      errors.push(`${pool} must be a non-negative integer.`);
   }
   if (
     state.runnerTurnFlags?.valuPakTemporaryProgramInstallCredits !== undefined

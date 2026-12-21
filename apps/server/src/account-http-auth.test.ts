@@ -1,4 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { once } from "node:events";
+import { WebSocket } from "ws";
+import { describe, expect, it, vi } from "vitest";
+import type { AccountMailer } from "./invitation-mail";
+import { IssueReporter } from "./issue-reporter";
 import {
   AccountAuthService,
   TEST_ACCOUNT_PASSWORD_KDF,
@@ -16,6 +20,420 @@ const ORIGIN = "http://127.0.0.1:3100";
 const ADMIN_PASSWORD = "Eine starke Admin-Passphrase 2026";
 
 describe("closed account HTTP API", () => {
+  it("restricts Linux update management to authenticated administrators with CSRF", async () => {
+    const origin = "https://play.netgrid.example";
+    const deploymentConfig = loadDeploymentConfig({
+      NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+      NETGRID_WEB_BASE_URL: origin,
+      NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+      NETGRID_ALLOWED_ORIGINS: origin,
+      NETGRID_TOKEN_SALT: "isolated-update-test-salt",
+    } as NodeJS.ProcessEnv);
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      tokenSalt: "isolated-update-test-salt",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    const admin = await accountAuth.bootstrapAdmin({
+      loginName: "admin",
+      displayName: "Admin",
+      password: ADMIN_PASSWORD,
+    });
+    const query = vi.fn(async (command: Record<string, unknown>) => ({
+      action: command.action,
+    }));
+    let held = false;
+    const handle = createNetgridHttpServer(
+      new MultiplayerService(new InMemoryMatchStorage()),
+      {
+        accountAuth,
+        deploymentConfig,
+        webUpdates: { held: () => held, ready: () => held, query },
+      },
+    );
+    const base = await listen(handle);
+    try {
+      const url = base + "/api/account/admin/web-update";
+      expect((await fetch(url)).status).toBe(401);
+      const response = await login(base, "admin", ADMIN_PASSWORD, origin);
+      const headers = authHeaders(
+        response.headers.get("set-cookie")!.split(";")[0]!,
+        (await response.json()).csrfToken,
+        origin,
+      );
+      const post = (h: Record<string, string>) =>
+        fetch(url, {
+          method: "POST",
+          headers: h,
+          body: JSON.stringify({ action: "schedule" }),
+        });
+      expect((await post({ ...headers, "x-netgrid-csrf": "" })).status).toBe(
+        403,
+      );
+      const invite = await accountAuth.createInvite({
+        createdByAccountId: admin.account.accountId,
+      });
+      const player = await fetch(
+        base + "/api/account/invites/" + invite.inviteToken + "/accept",
+        {
+          method: "POST",
+          headers: { origin, "content-type": "application/json" },
+          body: JSON.stringify({
+            loginName: "Berta",
+            displayName: "Bea",
+            password: "Eine sehr lange Testpassphrase",
+          }),
+        },
+      );
+      const guest = authHeaders(
+        player.headers.get("set-cookie")!.split(";")[0]!,
+        (await player.json()).csrfToken,
+        origin,
+      );
+      expect((await post(guest)).status).toBe(403);
+      expect((await fetch(url, { headers: guest })).status).toBe(403);
+      expect(query).not.toHaveBeenCalled();
+      expect(
+        await (
+          await fetch(base + "/api/account/web-update", { headers: guest })
+        ).json(),
+      ).toEqual({ action: "notice" });
+      expect((await post(headers)).status).toBe(200);
+      const socket = new WebSocket(base.replace("http:", "ws:") + "/ws", {
+        origin,
+        headers: { cookie: headers.cookie! },
+      });
+      await once(socket, "open");
+      const closed = once(socket, "close");
+      held = true;
+      expect((await post(headers)).status).toBe(503);
+      expect((await fetch(base + "/api/account/session")).status).toBe(401);
+      expect(await (await fetch(base + "/health")).json()).toMatchObject({
+        updateHeld: true,
+      });
+      await handle.close();
+      expect((await closed)[0]).toBe(1012);
+    } finally {
+      if (handle.server.listening) await handle.close();
+    }
+  });
+  it.each(["optional", "required"] as const)(
+    "verifies private registrations and recovers confirmed addresses (%s)",
+    async (mode) => {
+      const origin = "https://play.netgrid.example";
+      const deploymentConfig = loadDeploymentConfig({
+        NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+        NETGRID_WEB_BASE_URL: origin,
+        NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+        NETGRID_ALLOWED_ORIGINS: origin,
+        NETGRID_TOKEN_SALT: "invitation-mail-test-salt",
+      } as NodeJS.ProcessEnv);
+      const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+        tokenSalt: "invitation-mail-test-salt",
+        passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+      });
+      const admin = await accountAuth.bootstrapAdmin({
+        loginName: "admin",
+        displayName: "Admin",
+        password: ADMIN_PASSWORD,
+      });
+      const messages: Parameters<AccountMailer>[0][] = [];
+      const handle = createNetgridHttpServer(
+        new MultiplayerService(new InMemoryMatchStorage()),
+        {
+          accountAuth,
+          deploymentConfig,
+          accountMailer: {
+            mode,
+            send: async (m) => {
+              messages.push(m);
+            },
+          },
+        },
+      );
+      const base = await listen(handle);
+      const post = (
+        route: string,
+        data: unknown,
+        extra: Record<string, string> = {},
+      ) =>
+        fetch(base + "/api/account/" + route, {
+          method: "POST",
+          body: JSON.stringify(data),
+          headers: { origin, "content-type": "application/json", ...extra },
+        });
+      try {
+        expect(
+          await (await fetch(base + "/api/account/access-policy")).json(),
+        ).toMatchObject({ accountEmailMode: mode });
+        const { inviteToken: token } = await accountAuth.createInvite({
+          createdByAccountId: admin.account.accountId,
+        });
+        const email = "Test@example.org";
+        const user = {
+          loginName: "Sam",
+          displayName: "Abendstern",
+          password: "Eine ausreichend lange Passphrase",
+        };
+        if (mode === "required") {
+          expect(
+            (await post("invites/" + token + "/accept", user)).status,
+          ).toBe(404);
+        } else {
+          const guest = await accountAuth.createInvite({
+            createdByAccountId: admin.account.accountId,
+          });
+          const route = "invites/" + guest.inviteToken + "/accept";
+          const input = { ...user, loginName: "Robin" };
+          const result = await post(route, input);
+          expect(result.status).toBe(200);
+          const account = (await result.json()).account;
+          expect(account).toMatchObject({
+            loginName: "Robin",
+            displayName: "Abendstern",
+          });
+          expect(
+            await accountAuth.verifiedEmail(account.accountId),
+          ).toBeUndefined();
+          expect((await post(route, input)).status).toBe(404);
+          expect(
+            (await login(base, input.loginName, input.password, origin)).status,
+          ).toBe(200);
+          expect(messages).toHaveLength(0);
+        }
+        expect(
+          (
+            await post(
+              "email/verify",
+              { token, email },
+              { origin: "https://other.example" },
+            )
+          ).status,
+        ).toBe(403);
+        expect((await post("email/verify", { token, email })).status).toBe(202);
+        await vi.waitFor(() => expect(messages).toHaveLength(1));
+        expect(messages[0]).toMatchObject({
+          kind: "verify",
+          email: "test@example.org",
+        });
+        const proof = messages[0]!;
+        if (proof.kind !== "verify") throw Error("missing proof");
+        expect(await accountAuth.inspectInvite(token)).toBeDefined();
+        expect(
+          (await login(base, user.loginName, user.password, origin)).status,
+        ).toBe(401);
+        const activate = () =>
+          post("email/activate", { token: proof.token, ...user });
+        const taken = await post("email/activate", {
+          token: proof.token,
+          ...user,
+          loginName: "ADMIN",
+        });
+        expect(taken.status).toBe(400);
+        expect((await taken.json()).error.code).toBe("login_name_unavailable");
+        const accepted = await activate();
+        expect(accepted.status).toBe(200);
+        const cookie = accepted.headers.get("set-cookie")!.split(";")[0]!;
+        const payload = await accepted.text();
+        expect(payload).not.toContain("example.org");
+        expect(JSON.parse(payload).account).toMatchObject({
+          loginName: "Sam",
+          displayName: "Abendstern",
+        });
+        expect((await activate()).status).toBe(404);
+        const forgot = async (address: string) => {
+          const result = await post("email/forgot", { email: address });
+          expect(result.status).toBe(202);
+          return result.json();
+        };
+        expect(await forgot("missing@example.org")).toEqual(
+          await forgot(email),
+        );
+        await forgot(email);
+        await vi.waitFor(() => expect(messages).toHaveLength(2));
+        const recovery = messages[1]!;
+        if (recovery.kind !== "recover") throw Error("missing recovery");
+        const newPassword = "Eine deutlich andere Passphrase";
+        const reset = () =>
+          post("resets/accept", { token: recovery.token, newPassword });
+        expect((await reset()).status).toBe(200);
+        expect((await reset()).status).toBe(404);
+        expect(
+          (await fetch(base + "/api/account/session", { headers: { cookie } }))
+            .status,
+        ).toBe(401);
+        expect(
+          (await login(base, user.loginName, user.password, origin)).status,
+        ).toBe(401);
+        expect(
+          (await login(base, user.loginName, newPassword, origin)).status,
+        ).toBe(200);
+        expect(messages[2]).toEqual({
+          kind: "changed",
+          email: "test@example.org",
+        });
+        expect(messages).toHaveLength(3);
+      } finally {
+        await handle.close();
+      }
+    },
+  );
+
+  it("requires session, CSRF, password and mailbox for an existing account", async () => {
+    const origin = "https://play.netgrid.example";
+    const deploymentConfig = loadDeploymentConfig({
+      NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+      NETGRID_WEB_BASE_URL: origin,
+      NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+      NETGRID_ALLOWED_ORIGINS: origin,
+      NETGRID_TOKEN_SALT: "binding-mail-test-salt",
+    } as NodeJS.ProcessEnv);
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+      tokenSalt: "binding-mail-test-salt",
+    });
+    const created = await accountAuth.createAccountWithPassword({
+      loginName: "Emma",
+      displayName: "Emma",
+      password: ADMIN_PASSWORD,
+    });
+    let token = "";
+    const handle = createNetgridHttpServer(
+      new MultiplayerService(new InMemoryMatchStorage()),
+      {
+        accountAuth,
+        deploymentConfig,
+        accountMailer: {
+          mode: "optional",
+          send: async (m) => {
+            if (m.kind === "bind") token = m.token;
+          },
+        },
+      },
+    );
+    const base = await listen(handle);
+    try {
+      const response = await login(base, "Emma", ADMIN_PASSWORD, origin);
+      const headers = authHeaders(
+        response.headers.get("set-cookie")!.split(";")[0]!,
+        (await response.json()).csrfToken,
+        origin,
+      );
+      const post = (
+        route: string,
+        data: unknown,
+        extra: Record<string, string> = {},
+      ) =>
+        fetch(base + "/api/account/email/" + route, {
+          method: "POST",
+          body: JSON.stringify(data),
+          headers: { ...headers, ...extra },
+        });
+      const email = "emma@example.org";
+      const input = { email, password: ADMIN_PASSWORD };
+      expect((await post("bind", input, { cookie: "" })).status).toBe(401);
+      expect((await post("bind", input, { "x-netgrid-csrf": "" })).status).toBe(
+        403,
+      );
+      expect(
+        (await post("bind", { email, password: "incorrect" })).status,
+      ).toBe(401);
+      expect(token).toBe("");
+      expect((await post("bind", input)).status).toBe(202);
+      await vi.waitFor(() => expect(token).toMatch(/^\d{8}$/));
+      expect(
+        await accountAuth.verifiedEmail(created.account.accountId),
+      ).toBeUndefined();
+      expect((await post("confirm", { token })).status).toBe(200);
+      expect((await post("confirm", { token })).status).toBe(400);
+      expect(
+        await (
+          await fetch(base + "/api/account/email/status", { headers })
+        ).json(),
+      ).toEqual({ verified: true });
+      expect(await accountAuth.verifiedEmail(created.account.accountId)).toBe(
+        email,
+      );
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it("only publishes confirmed issue text from an authenticated same-origin player with CSRF", async () => {
+    const origin = "https://play.netgrid.example";
+    const deploymentConfig = loadDeploymentConfig({
+      NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+      NETGRID_WEB_BASE_URL: origin,
+      NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+      NETGRID_ALLOWED_ORIGINS: origin,
+      NETGRID_TOKEN_SALT: "issue-http-test-salt",
+    } as NodeJS.ProcessEnv);
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      tokenSalt: "issue-http-test-salt",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    await accountAuth.bootstrapAdmin({
+      loginName: "admin",
+      displayName: "Admin",
+      password: ADMIN_PASSWORD,
+    });
+    const posted: unknown[] = [];
+    const handle = createNetgridHttpServer(
+      new MultiplayerService(new InMemoryMatchStorage()),
+      {
+        deploymentConfig,
+        accountAuth,
+        issueReporter: new IssueReporter(":memory:", "123", async (draft) => {
+          posted.push(draft);
+          return 20;
+        }),
+      },
+    );
+    const base = await listen(handle);
+    try {
+      expect(
+        await (await fetch(base + "/api/account/access-policy")).json(),
+      ).toMatchObject({ issueReportingEnabled: true });
+      const signed = await login(base, "admin", ADMIN_PASSWORD, origin);
+      const headers = authHeaders(
+        signed.headers.get("set-cookie")!.split(";")[0]!,
+        (await signed.json()).csrfToken,
+        origin,
+      );
+      const post = (overrides: Record<string, string>, confirmed = true) =>
+        fetch(base + "/api/account/issues", {
+          method: "POST",
+          headers: { ...headers, ...overrides },
+          body: JSON.stringify({
+            confirmed,
+            area: "options",
+            text: "Die Anzeige friert ein.",
+            webBuild: "123",
+          }),
+        });
+      expect((await post({ cookie: "" })).status).toBe(401);
+      expect((await post({ origin: "https://other.example" })).status).toBe(
+        403,
+      );
+      expect((await post({ "x-netgrid-csrf": "wrong" })).status).toBe(403);
+      expect((await post({}, false)).status).toBe(400);
+      expect(posted).toHaveLength(0);
+      expect(await (await post({})).json()).toEqual({
+        status: "published",
+        number: 20,
+      });
+      expect(await (await post({})).json()).toEqual({
+        status: "duplicate",
+        number: 20,
+      });
+      expect(posted).toHaveLength(1);
+      expect(posted[0]).toMatchObject({
+        body: expect.stringContaining("Bereich · Optionen · Web build 123"),
+      });
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("keeps login neutral and enforces HttpOnly cookie, origin, CSRF, admin invite and one-time acceptance", async () => {
     const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
       tokenSalt: "account-http-test-salt",
@@ -38,11 +456,19 @@ describe("closed account HTTP API", () => {
       {
         deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv),
         accountAuth,
+        invitationMailer: async () => {
+          throw Error("LAN must not send email");
+        },
         accountStatistics,
       },
     );
     const baseUrl = await listen(handle);
     try {
+      const policy = await (
+        await fetch(baseUrl + "/api/account/access-policy")
+      ).json();
+      expect(policy).not.toHaveProperty("invitationMailEnabled");
+      expect(policy).not.toHaveProperty("accountEmailMode");
       const unknown = await login(
         baseUrl,
         "unbekannt",
@@ -117,27 +543,78 @@ describe("closed account HTTP API", () => {
       const invited = await fetch(`${baseUrl}/api/account/admin/invites`, {
         method: "POST",
         headers: authHeaders(cookie, signedInPayload.csrfToken),
-        body: JSON.stringify({
-          loginName: "runner-one",
-          displayName: "Runner Eins",
-        }),
+        body: JSON.stringify({ note: "LAN-Notiz" }),
       });
       expect(invited.status).toBe(201);
-      const invitePayload = (await invited.json()) as { inviteToken: string };
-
-      const accepted = await fetch(
-        `${baseUrl}/api/account/invites/${invitePayload.inviteToken}/accept`,
-        {
-          method: "POST",
-          headers: { "content-type": "application/json", origin: ORIGIN },
-          body: JSON.stringify({
-            password: "Sehr sichere Runner Passphrase 2026",
-          }),
-        },
+      const invitePayload = await invited.json();
+      expect(invitePayload.invite).toEqual({ expiresAt: null });
+      const inviteUrl = baseUrl + "/api/account/admin/invites";
+      const adminHeaders = authHeaders(cookie, signedInPayload.csrfToken);
+      const history = async () =>
+        (await (await fetch(inviteUrl, { headers: adminHeaders })).json())
+          .invitations;
+      expect(await history()).toMatchObject([
+        { note: "LAN-Notiz", status: "open" },
+      ]);
+      expect(JSON.stringify(await history())).not.toContain(
+        invitePayload.inviteToken,
       );
+      const change = (action: string, expectedStatus: string) =>
+        fetch(inviteUrl + "/" + invitePayload.inviteId + "/" + action, {
+          method: "POST",
+          headers: adminHeaders,
+          body: JSON.stringify({ expectedStatus }),
+        });
+      const accept = (loginName: string, displayName: string) =>
+        fetch(
+          baseUrl +
+            "/api/account/invites/" +
+            invitePayload.inviteToken +
+            "/accept",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json", origin: ORIGIN },
+            body: JSON.stringify({
+              loginName,
+              displayName,
+              password: "Sehr sichere Runner Passphrase 2026",
+            }),
+          },
+        );
+      expect((await change("block", "open")).status).toBe(200);
+      expect((await accept("runner-one", "Runner Eins")).status).toBe(404);
+      expect((await change("unblock", "blocked")).status).toBe(200);
+      const taken = await accept("ADMIN", "Anderer Spieler");
+      expect(taken.status).toBe(400);
+      expect((await taken.json()).error.code).toBe("login_name_unavailable");
+      expect((await accept("runner-one", "   ")).status).toBe(400);
+      expect(
+        (
+          await fetch(baseUrl + "/api/account/admin/invites/email", {
+            method: "POST",
+            headers: authHeaders(cookie, signedInPayload.csrfToken),
+            body: JSON.stringify({
+              ...invitePayload,
+              email: "demo@example.org",
+              locale: "de",
+            }),
+          })
+        ).status,
+      ).toBe(404);
+
+      const accepted = await accept("runner-one", "Runner Eins");
       expect(accepted.status).toBe(200);
       const acceptedText = await accepted.text();
       expect(acceptedText).not.toContain(invitePayload.inviteToken);
+      expect(acceptedText).not.toContain("LAN-Notiz");
+      expect(JSON.parse(acceptedText).account).toMatchObject({
+        loginName: "runner-one",
+        displayName: "Runner Eins",
+      });
+      expect(await history()).toMatchObject([
+        { note: "LAN-Notiz", status: "registered", loginName: "runner-one" },
+      ]);
+      expect((await accept("somebody", "Andere Person")).status).toBe(404);
       expect(
         (
           await fetch(
@@ -150,14 +627,34 @@ describe("closed account HTTP API", () => {
         account: { loginName: "admin", role: "admin" },
       });
 
+      const userCookie = accepted.headers.get("set-cookie")!.split(";")[0]!;
+      const userCsrf = JSON.parse(acceptedText).csrfToken;
+      for (const [headers, status] of [
+        [authHeaders("", ""), 401],
+        [authHeaders(userCookie, userCsrf), 403],
+        [authHeaders(cookie, ""), 403],
+      ] as const) {
+        const denied = await fetch(`${baseUrl}/api/matches`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            playMode: "human_vs_ai",
+            aiTraceMode: "summary",
+            role: "admin",
+          }),
+        });
+        expect(denied.status).toBe(status);
+      }
+      expect(await matchStorage.list()).toHaveLength(0);
       const createdMatch = await fetch(`${baseUrl}/api/matches`, {
         method: "POST",
-        headers: { "content-type": "application/json", origin: ORIGIN, cookie },
+        headers: authHeaders(cookie, signedInPayload.csrfToken),
         body: JSON.stringify({
           hostSide: "runner",
           playMode: "human_vs_ai",
           humanSide: "runner",
           displayName: "Manipulierter Gastname",
+          aiTraceMode: "detailed",
           seed: "account-name-is-authoritative",
         }),
       });
@@ -165,6 +662,7 @@ describe("closed account HTTP API", () => {
       const storedMatch = (await matchStorage.list()).find(
         (record) => record.match.seed === "account-name-is-authoritative",
       );
+      expect(storedMatch?.match.aiTraceMode).toBe("detailed");
       expect(storedMatch?.sessions[0]?.displayName).toBe("Admin");
       expect(storedMatch?.match.participantIdentities).toEqual({
         player_a: "account",
@@ -191,7 +689,6 @@ describe("closed account HTTP API", () => {
           hostSide: "runner",
           mode: "human_vs_human",
           displayName: "Gastgeber",
-          seed: "account-join-name-is-authoritative",
         }),
       });
       expect(guestLobby.status).toBe(201);
@@ -216,7 +713,8 @@ describe("closed account HTTP API", () => {
       );
       expect(joined.status).toBe(200);
       const joinedMatch = (await matchStorage.list()).find(
-        (record) => record.match.seed === "account-join-name-is-authoritative",
+        (record) =>
+          record.match.matchId === guestLobbyUrl.searchParams.get("matchId"),
       );
       expect(joinedMatch?.sessions[1]?.displayName).toBe("Admin");
       expect(joinedMatch?.match.participantIdentities).toEqual({
@@ -244,6 +742,144 @@ describe("closed account HTTP API", () => {
         (await fetch(`${baseUrl}/api/account/session`, { headers: { cookie } }))
           .status,
       ).toBe(401);
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it("only sends the issuing admin's active link, including on SMTP retry", async () => {
+    const origin = "https://play.netgrid.example";
+    const deploymentConfig = loadDeploymentConfig({
+      NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+      NETGRID_WEB_BASE_URL: origin,
+      NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+      NETGRID_ALLOWED_ORIGINS: origin,
+      NETGRID_TOKEN_SALT: "invitation-mail-test-salt",
+    } as NodeJS.ProcessEnv);
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      tokenSalt: "invitation-mail-test-salt",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    const admin = await accountAuth.bootstrapAdmin({
+      loginName: "admin",
+      displayName: "Admin",
+      password: ADMIN_PASSWORD,
+    });
+    const messages: unknown[] = [];
+    const handle = createNetgridHttpServer(
+      new MultiplayerService(new InMemoryMatchStorage()),
+      {
+        accountAuth,
+        deploymentConfig,
+        invitationMailer: async (message) => {
+          messages.push(message);
+          if (messages.length === 1)
+            throw Error(
+              "SMTP refused " + message.email + " " + message.inviteToken,
+            );
+        },
+      },
+    );
+    const base = await listen(handle);
+    try {
+      expect(
+        await (await fetch(base + "/api/account/access-policy")).json(),
+      ).toMatchObject({ invitationMailEnabled: true, accountEmailMode: "off" });
+      const logged = await login(base, "admin", ADMIN_PASSWORD, origin);
+      const adminHeaders = authHeaders(
+        logged.headers.get("set-cookie")!.split(";")[0]!,
+        (await logged.json()).csrfToken,
+        origin,
+      );
+      const url = base + "/api/account/admin/invites";
+      const post = (path: string, data: unknown, headers = adminHeaders) =>
+        fetch(url + path, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(data),
+        });
+      const created = await post("", { note: "PRIVATE-NOTE" });
+      expect(created.status).toBe(201);
+      const { inviteId, inviteToken } = await created.json();
+      const request = {
+        inviteToken,
+        email: "player@example.org",
+        locale: "fr",
+      };
+      const send = () => post("/email", request);
+      expect(
+        (
+          await post("/email", request, {
+            ...adminHeaders,
+            "x-netgrid-csrf": "",
+          })
+        ).status,
+      ).toBe(403);
+      expect(
+        (
+          await post("/email", request, {
+            ...adminHeaders,
+            origin: "https://other.example",
+          })
+        ).status,
+      ).toBe(403);
+      expect(
+        (
+          await post("/email", {
+            ...request,
+            email: "a@example.org,b@example.org",
+          })
+        ).status,
+      ).toBe(400);
+      expect((await post("/email", { ...request, locale: "xx" })).status).toBe(
+        400,
+      );
+      const other = await accountAuth.createInvite({
+        createdByAccountId: "other",
+      });
+      expect(
+        (await post("/email", { ...request, inviteToken: other.inviteToken }))
+          .status,
+      ).toBe(409);
+      const change = (action: string, expectedStatus: string) =>
+        post("/" + inviteId + "/" + action, { expectedStatus });
+      expect((await change("block", "open")).status).toBe(200);
+      expect((await send()).status).toBe(409);
+      expect((await change("unblock", "blocked")).status).toBe(200);
+      expect(messages).toHaveLength(0);
+      const failure = await send();
+      expect(failure.status).toBe(502);
+      const details = await failure.text();
+      expect(details).not.toContain(request.email);
+      expect(details).not.toContain(inviteToken);
+      expect(await (await send()).json()).toEqual({ accepted: true });
+      const sent = { ...request, expiresAt: null };
+      expect(messages).toEqual([sent, sent]);
+      const rows = await accountAuth.listRegistrationInvites(
+        admin.account.accountId,
+      );
+      expect(rows).toHaveLength(1);
+      expect(JSON.stringify(rows)).not.toContain(request.email);
+      const accept = () =>
+        fetch(base + "/api/account/invites/" + inviteToken + "/accept", {
+          method: "POST",
+          headers: { origin, "content-type": "application/json" },
+          body: JSON.stringify({
+            loginName: "Sam",
+            password: "Eine sichere neue Passphrase 2026",
+          }),
+        });
+      const accepted = await accept();
+      expect(accepted.status).toBe(200);
+      const playerHeaders = authHeaders(
+        accepted.headers.get("set-cookie")!.split(";")[0]!,
+        (await accepted.json()).csrfToken,
+        origin,
+      );
+      expect((await post("/email", request, playerHeaders)).status).toBe(403);
+      expect((await accept()).status).toBe(404);
+      expect((await send()).status).toBe(409);
+      expect(messages).toHaveLength(2);
     } finally {
       await handle.close();
     }

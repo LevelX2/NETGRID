@@ -23,7 +23,7 @@ describe("Bodyguard", () => {
     expect(spec.identity.title).toBe("Bodyguard");
     expect(spec.text.localizations?.de?.title).toBe("Leibwächter");
     expect(spec.engine.characteristics.numeric).toMatchObject({
-      installCost: 4,
+      installCost: 5,
       memoryCost: 1,
     });
     expect(spec.engine.characteristics.strength).toEqual({
@@ -120,12 +120,23 @@ describe("Bodyguard", () => {
     expect(s.runner.rig.programs).toContain(target);
     assertReplay(before, s);
   });
-  it.each(["self", "unaffordable", "overloaded", "decline"] as const)(
+  it("can protect itself, pay exactly one credit and become overloaded", () => {
+    const f = fixture();
+    const source = f.installed[712]![0]!;
+    const before = structuredClone(f.state);
+    const threatened = threaten(encounter(f), source);
+    const after = protect(threatened, source, source);
+    expect(after.runner.rig.programs).toContain(source);
+    expect(after.cardInstances[source]!.maintenance).toBe(true);
+    expect(after.runner.credits).toBe(threatened.runner.credits - 1);
+    assertReplay(before, after);
+  });
+  it.each(["unaffordable", "overloaded", "decline"] as const)(
     "resolves the %s boundary without protection or partial payment",
     (mode) => {
       const f = fixture(),
         source = f.installed[712]![0]!,
-        target = mode === "self" ? source : f.installed[224]![0]!;
+        target = f.installed[224]![0]!;
       if (mode === "unaffordable") f.state.runner.credits = 0;
       if (mode === "overloaded")
         f.state.cardInstances[source]!.maintenance = true;

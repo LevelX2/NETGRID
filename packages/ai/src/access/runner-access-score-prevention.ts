@@ -1,17 +1,13 @@
 import type { AccessImpactDecisionContext } from "./corp-deck-recovery-impact";
+import type { RunnerAccessAgendaImpactQuote } from "@netgrid/shared";
 
-export function runnerAccessScorePrevention(
-  view: AccessImpactDecisionContext["playerView"],
-  trashActionId: string,
-) {
-  const quote = view.run?.agendaImpactQuote;
-  if (
-    !quote ||
-    quote.trashActionId !== trashActionId ||
-    quote.score?.status !== "available"
-  )
-    return;
+type View = AccessImpactDecisionContext["playerView"];
+type Lines = Extract<
+  NonNullable<RunnerAccessAgendaImpactQuote["score"]>,
+  { status: "available" }
+>["alternatives"];
 
+function bestDenial(view: View, alternatives: Lines, current?: string) {
   // Observed agendas provide possible thresholds, never a claim about HQ.
   const agendas = [...view.own.scoreArea, ...view.opponent.scoreArea].flatMap(
     (card) =>
@@ -36,13 +32,24 @@ export function runnerAccessScorePrevention(
 
   const risk = (markers: number, thresholds: ReadonlySet<number>) =>
     [...thresholds].filter((requirement) => markers >= requirement).length;
-  const ranked = quote.score.alternatives
+
+  const baseline = alternatives.find((a) => !a.removedSourceIds.length);
+  if (!baseline) return;
+  const wins = risk(baseline.maxAdvancement, terminal),
+    scores = risk(baseline.maxAdvancement, ordinary);
+  return alternatives
     .map((line) => ({
       ...line,
       terminal: risk(line.maxAdvancement, terminal),
       ordinary: risk(line.maxAdvancement, ordinary),
-      trashNow: line.removedSourceIds.includes(quote.sourceCardInstanceId),
+      trashNow:
+        current !== undefined && line.removedSourceIds.includes(current),
     }))
+    .filter(
+      (line) =>
+        line.terminal < wins ||
+        (line.terminal === wins && line.ordinary < scores),
+    )
     .sort(
       (a, b) =>
         a.terminal - b.terminal ||
@@ -50,54 +57,44 @@ export function runnerAccessScorePrevention(
         a.runnerCreditCost - b.runnerCreditCost ||
         a.removedSourceIds.length - b.removedSourceIds.length ||
         Number(b.trashNow) - Number(a.trashNow),
-    );
-  const best = ranked[0]!;
-  if (!best.trashNow) return;
+    )[0];
+}
+function denial(line: NonNullable<ReturnType<typeof bestDenial>>) {
   return {
-    removedSourceIds: best.removedSourceIds,
-    cost: best.runnerCreditCost,
-    maxAdvancement: best.maxAdvancement,
+    removedSourceIds: line.removedSourceIds,
+    cost: line.runnerCreditCost,
+    maxAdvancement: line.maxAdvancement,
   };
 }
-
-/** Minimum cash for a known reduction in the visible matchpoint score line. */
-export function runnerScoringRemoteTrashReserve(
-  view: AccessImpactDecisionContext["playerView"],
-  serverId: string,
-): number | undefined {
+export function runnerAccessScorePrevention(view: View, trashActionId: string) {
+  const quote = view.run?.agendaImpactQuote;
+  if (
+    !quote ||
+    quote.stateVersion !== view.stateVersion ||
+    quote.trashActionId !== trashActionId ||
+    quote.score?.status !== "available"
+  )
+    return;
+  const best = bestDenial(
+    view,
+    quote.score.alternatives,
+    quote.sourceCardInstanceId,
+  );
+  return best?.trashNow ? denial(best) : undefined;
+}
+export function scoringRemoteDenial(view: View, serverId: string) {
   const quote = view.servers.find(
-    (server) => server.id === serverId,
+    (s) => s.id === serverId,
   )?.runnerScoringRemoteTrashQuote;
   if (
     !quote ||
     quote.stateVersion !== view.stateVersion ||
     quote.serverId !== serverId
   )
-    return undefined;
-  const pointsToWin = view.agendaPointsToWin - view.opponent.agendaPoints;
-  const thresholds = new Set(
-    [...view.own.scoreArea, ...view.opponent.scoreArea].flatMap((card) =>
-      card.type === "agenda" &&
-      card.agendaPoints !== undefined &&
-      card.agendaPoints >= pointsToWin &&
-      card.advancementRequirement !== undefined
-        ? [card.advancementRequirement]
-        : [],
-    ),
-  );
-  const baseline = quote.alternatives.find(
-    (line) => line.removedSourceIds.length === 0,
-  );
-  if (!baseline || !thresholds.size) return undefined;
-  const risk = (markers: number) =>
-    [...thresholds].filter((requirement) => markers >= requirement).length;
-  const baselineRisk = risk(baseline.maxAdvancement);
-  const best = quote.alternatives
-    .map((line) => ({
-      cost: line.runnerCreditCost,
-      risk: risk(line.maxAdvancement),
-    }))
-    .filter((line) => line.risk < baselineRisk)
-    .sort((a, b) => a.risk - b.risk || a.cost - b.cost)[0];
-  return best?.cost;
+    return;
+  const best = bestDenial(view, quote.alternatives);
+  return best ? denial(best) : undefined;
+}
+export function runnerScoringRemoteTrashReserve(view: View, serverId: string) {
+  return scoringRemoteDenial(view, serverId)?.cost;
 }

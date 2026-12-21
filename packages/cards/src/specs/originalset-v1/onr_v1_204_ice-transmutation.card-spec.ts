@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose a piece of rezzed ice when you score Ice Transmutation. That ice now has +1 strength, and each subroutine on it is repeated once. Treat this as if each repeated subroutine appeared immediately after the original subroutine.",
     localizations: {
+      fr: {
+        title: "Transmutation de glace",
+        rulesText:
+          "Lorsque vous marquez Transmutation de glace, choisissez une glace rezzée. Cette glace gagne +1 en force et chacune de ses routines est répétée une fois. Traitez chaque répétition comme si elle figurait juste après la routine d’origine.",
+      },
       de: {
         title: "ICE-Transmutation",
         rulesText:

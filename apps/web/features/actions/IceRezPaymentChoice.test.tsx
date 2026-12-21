@@ -3,100 +3,105 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
-import type { VisibleChoiceRequest } from "../../lib/presented-player-view";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import { apply } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { reserveFixture } from "../../../../tests/cards/rez-reserves/fixture";
+import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
 import { IceRezPaymentChoice } from "./IceRezPaymentChoice";
 import { CardImagePreferenceContext } from "../cards/card-display-settings";
 
-function markup(cash: number, locale: "de" | "en" = "de") {
-  const sources: NonNullable<
-    VisibleChoiceRequest["corpIceRezPayment"]
-  >["sources"] = [
-    {
-      sourceCardInstanceId: "agenda",
-      sourceDefinitionId: 656,
-      available: 2,
-      onEmpty: "retain" as const,
-      availability: "corp_scored" as const,
-      automaticAmount: 2,
-    },
-    {
-      sourceCardInstanceId: "node",
-      sourceDefinitionId: 657,
-      available: 2,
-      onEmpty: "trash_source" as const,
-      availability: "corp_rezzed_root" as const,
-    },
-  ];
-  const choice: VisibleChoiceRequest = {
-    choiceId: 2,
-    side: "corp",
-    source: "corp.ice_rez_payment",
-    prompt: "",
-    kind: "select_option",
-    minSelections: 0,
-    maxSelections: 1,
-    stateVersion: 1,
-    visibility: "private_to_side",
-    corpIceRezPayment: {
-      schemaVersion: "corp-ice-rez-payment-v1",
-      actionId: "rez",
-      originActionId: "rez",
-      stateVersion: 1,
-      targetCardInstanceId: "ice",
-      targetDefinitionId: 1,
-      serverId: "hq",
-      creditCost: 3,
-      regularCreditsAvailable: cash,
-      sources,
-    },
-    options: sources
-      .filter((s) => s.automaticAmount === undefined)
-      .map((source, i) => ({
-        id: i + 1,
-        label: "Reserve Substation",
-        metadata: { corpIceRezPaymentSource: source },
-      })),
-  };
+const rack = listPublicCardViews().find(
+  (card) => card.cardDefinitionId === 657,
+)!;
+const presentations = { [rack.cardDefinitionId]: rack };
+
+function payment(cash: number) {
+  const { state, ice } = reserveFixture({
+    iceTitle: "Tribunal",
+    station: true,
+    cash,
+  });
+  const pending = apply(
+    state,
+    "corp",
+    (a) => a.type === "rez_ice" && a.source === ice,
+  );
+  const choice = buildMatchPlayerOffer(
+    getPlayerView(pending, "corp"),
+  ).pendingChoice!;
+  expect(choice.presentationKey).toBe("corp_ice_rez_payment");
+  expect(
+    choice.options.map(
+      (option) => option.metadata?.corpIceRezPaymentSource?.sourceDefinitionId,
+    ),
+  ).toEqual([rack.cardDefinitionId]);
+  return choice;
+}
+
+function markup(
+  choice: ReturnType<typeof payment>,
+  locale: "de" | "en" = "de",
+) {
   return renderToStaticMarkup(
     <IntlProvider
       locale={locale}
       timeZone="Europe/Berlin"
       messages={locale === "de" ? de : en}
     >
-      <CardImagePreferenceContext.Provider
-        value={{
-          cardImageSourcePreference: "netgrid",
-          cardLanguage: locale === "de" ? "en" : "de",
-          showSetBadges: true,
-        }}
-      >
-        <IceRezPaymentChoice
-          choice={choice}
-          disabled={false}
-          onSubmit={() => undefined}
-        />
-      </CardImagePreferenceContext.Provider>
+      <CatalogCardPresentationsProvider value={presentations}>
+        <CardImagePreferenceContext.Provider
+          value={{
+            cardImageSourcePreference: "netgrid",
+            cardLanguage: locale === "de" ? "en" : "de",
+            showSetBadges: true,
+          }}
+        >
+          <IceRezPaymentChoice
+            choice={choice}
+            disabled={false}
+            onSubmit={() => undefined}
+          />
+        </CardImagePreferenceContext.Provider>
+      </CatalogCardPresentationsProvider>
     </IntlProvider>,
   );
 }
+
 it("shows the compulsory contribution and offers only the optional remainder", () => {
-  const html = markup(1);
+  const choice = payment(6);
+  const html = markup(choice);
   expect(html.match(/type="number"/g)).toHaveLength(1);
   expect(html.match(/value="0"/g)).toHaveLength(1);
-  expect(html).toContain("Verpflichtender Reservebeitrag: 2");
-  expect(html).toContain("Reserve Substation");
-  expect(html).not.toContain("Reservestation");
-  expect(html).toContain("Normaler Creditpool: 1 von 1");
+  expect(html).toContain('max="3"');
+  expect(html).toContain("Verpflichtender Reservebeitrag: 5");
+  expect(html).toContain("Normaler Creditpool: 6 von 6");
+  expect(html).toContain("freiwillig");
   expect(html).not.toContain('type="submit" disabled=""');
+  const english = markup(choice, "en");
+  expect(english).toContain("Normal credit pool: 6 of 6");
+  expect(english).toContain("Compulsory reserve contribution: 5");
 });
-it("requires sufficient chosen funding before confirming and uses English labels", () => {
-  expect(markup(0)).toContain('type="submit" disabled=""');
-  expect(markup(0)).toContain("mindestens 1 Credit aus Vorräten");
-  expect(markup(0)).not.toContain("freiwillig");
-  expect(markup(1)).toContain("freiwillig");
-  expect(markup(0, "en")).toContain("at least 1 credit from reserves");
-  expect(markup(1, "en")).toContain("Normal credit pool: 1 of 1");
-  expect(markup(1, "en")).toContain("Compulsory reserve contribution: 2");
-  expect(markup(1, "en")).toContain("Reservestation");
-  expect(markup(1, "en")).not.toContain("Reserve Substation");
+
+it("requires sufficient chosen funding before confirming in either UI language", () => {
+  const choice = payment(5);
+  const german = markup(choice);
+  expect(german).toContain('type="submit" disabled=""');
+  expect(german).toContain("mindestens 1 Credit aus Vorräten");
+  expect(german).not.toContain("freiwillig");
+  const english = markup(choice, "en");
+  expect(english).toContain("at least 1 credit from reserves");
+  expect(english).toContain('type="submit" disabled=""');
+});
+
+it("uses the catalog title in the chosen card language independently of the UI", () => {
+  const choice = payment(4);
+  const germanTitle = rack.localizations!.de!.title!;
+  expect(germanTitle).not.toBe(rack.title);
+  const germanUI = markup(choice);
+  expect(germanUI).toContain(rack.title);
+  expect(germanUI).not.toContain(germanTitle);
+  const englishUI = markup(choice, "en");
+  expect(englishUI).toContain(germanTitle);
+  expect(englishUI).not.toContain(rack.title);
 });

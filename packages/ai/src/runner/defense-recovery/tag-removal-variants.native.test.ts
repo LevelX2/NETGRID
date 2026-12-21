@@ -1,4 +1,6 @@
+import { printedPlay } from "../../test-fixtures/printed-card.test-support";
 import { buildAiDecisionInputDto } from "../../input-dto";
+import { activatedTagRemovalFixture } from "../../../../engine/src/test-fixtures/activated-tag-removal-fixture";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
@@ -37,10 +39,18 @@ function fixture(tags: number) {
   return { state, source, runnerDeck };
 }
 
-it.each([1, 2])(
-  "keeps all native tag amounts distinct and chooses useful removal at %i tags",
-  (tags) => {
-    const { state, source, runnerDeck } = fixture(tags);
+it.each([
+  { tags: 1, activated: false, removed: 1 },
+  { tags: 2, activated: false, removed: 2 },
+  { tags: 2, activated: true, removed: 2 },
+  { tags: 3, activated: true, removed: 3 },
+  { tags: 5, activated: true, removed: 3 },
+])(
+  "chooses $removed of $tags tags in either offer order (activated=$activated)",
+  ({ tags, activated, removed }) => {
+    const { state, source, runnerDeck } = activated
+      ? activatedTagRemovalFixture(tags)
+      : fixture(tags);
     for (const reversed of [false, true]) {
       resetResidentPlanPortfolioMemory();
       const input = buildAiDecisionInput(state, "runner", {
@@ -66,7 +76,10 @@ it.each([1, 2])(
         (a) => a.actionId === decision.actionId,
       )!;
       expect(selected.source).toBe(source);
-      expect(selected.payload?.cardImplementationTagAmount).toBe(tags);
+      expect(selected.payload?.cardImplementationTagAmount).toBe(removed);
+      expect(selected.executionParameters).toEqual({
+        removeTagAmount: removed,
+      });
       const debug = decision.decisionDebug!.planFirstDecision!;
       expect(
         debug.turnPlanning!.heads.some((h) => h.actionId === zero.actionId),
@@ -84,9 +97,12 @@ it.each([1, 2])(
       });
       expect(result.ok).toBe(true);
       if (!result.ok) throw Error(JSON.stringify(result.error));
-      expect(result.state.runner.tags).toBe(0);
-      expect(result.state.runner.credits).toBe(1);
-      expect(result.state.runner.clicks).toBe(3);
+      expect(result.state.runner.tags).toBe(tags - removed);
+      expect(result.state.runner.credits).toBe(
+        activated ? 0 : state.runner.credits - printedPlay(643),
+      );
+      expect(result.state.runner.clicks).toBe(state.runner.clicks - 1);
+      if (activated) expect(result.state.runner.heap).toContain(source);
       // The next real decision consumes the Engine's applied-action receipt.
       const next = buildAiDecisionInput(result.state, "runner", {
         difficulty: "hard",
@@ -95,7 +111,7 @@ it.each([1, 2])(
       expect(next.observedTurnPlanAction?.boundChoices).toContainEqual({
         choiceId: "action_parameter:removeTagAmount",
         role: "route_defining",
-        value: { kind: "number", value: tags },
+        value: { kind: "number", value: removed },
       });
       const continuation = chooseAiAction(next);
       expect(continuation.fallbackUsed || continuation.timeoutUsed).toBe(false);
@@ -129,10 +145,11 @@ it("declines the same legal tag-removal card when no tags exist", () => {
   ).not.toBe(source);
 });
 
-it.each(["missing", "shifted"])(
+it.each(["missing", "shifted", "effect"])(
   "fails closed on %s execution parameter declarations",
   (mode) => {
-    const { state, source, runnerDeck } = fixture(1);
+    const { state, source, runnerDeck } =
+      mode === "effect" ? activatedTagRemovalFixture(1) : fixture(1);
     const input = buildAiDecisionInput(state, "runner", {
       difficulty: "hard",
       ownDeckSnapshot: {
@@ -148,6 +165,7 @@ it.each(["missing", "shifted"])(
       (a) => a.source === source && a.payload?.removeTagAmount === 1,
     )!;
     if (mode === "missing") delete action.executionParameters;
+    else if (mode === "effect") action.payload!.cardImplementationTagAmount = 0;
     else action.executionParameters = { removeTagAmount: 0 };
     expect(() => chooseAiAction(input)).toThrow("engine_quote_contract_failed");
   },

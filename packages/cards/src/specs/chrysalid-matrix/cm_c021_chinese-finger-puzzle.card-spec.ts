@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "On each rez, put 2 Puzzle counters here.\nEach Puzzle counter gives its host −1 strength.\nOn a successful pass, remove 1 Puzzle counter here. Put 1 on an icebreaker used in the encounter, if any, unless the Runner pays 3 credits or forgoes their next action.\nNo Puzzle counters: Trash this ice (cannot be prevented).\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Piège à doigts chinois",
+        rulesText:
+          "À chaque rez, placez 2 pions Puzzle sur cette glace.\nChaque pion Puzzle donne −1 en force à son hôte.\nSi le Runner franchit cette glace, retirez-en 1 pion Puzzle. Placez-en 1 sur un brise-glace utilisé ici, si possible, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSi cette glace n’a plus de pion Puzzle, effacez-la. Cet effacement ne peut pas être prévenu.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Chinesische Fingerfalle",
         rulesText:
-          "Bei jedem Rez: 2 Rätselmarker darauf.\nJe Rätselmarker: −1 Stärke für den Träger.\nBei erfolgreichem Passieren: Entferne hier 1 Rätselmarker. Lege 1 auf einen dabei benutzten Icebreaker, falls vorhanden, außer der Runner zahlt 3 Credits oder lässt seine nächste Aktion aus.\nOhne Rätselmarker: Trashe dieses ICE (unverhinderbar).\n→ Beende den Run.",
+          "Lege bei jedem Rez 2 Rätselmarker auf dieses ICE. Jeder senkt die Stärke seines Trägers um 1.\nPassiert der Runner dieses ICE, entferne hier 1 Rätselmarker. Lege 1 auf einen dabei genutzten Icebreaker, falls möglich, außer der Runner zahlt 3 Credits oder verzichtet auf seine nächste Aktion.\nOhne Rätselmarker wird dieses ICE getrasht. Das lässt sich nicht verhindern.\n→ Beende den Run.",
       },
     },
   },

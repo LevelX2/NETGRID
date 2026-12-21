@@ -10,6 +10,7 @@ import { chooseCorpAction } from "../../index";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   addInstalledRunnerProgramForTest,
+  addRezzedCorpIceForTest,
   continueRunThroughMovement,
   enterEncounterFromMovementWindow,
 } from "../../../../engine/src/test-fixtures/index-test-helpers";
@@ -28,9 +29,19 @@ import { fixture as blueprintFixture } from "../../../../../tests/maintenance-wi
 import { scoredIceInstallProtection } from "./scored-ice-install-protection";
 import { scoredIceInstallFacts } from "./scored-ice-install";
 import { validKnownInstallProjection } from "./defense-validation";
+import {
+  readCorpCentralAgendaExposure,
+  readCorpCentralDefenseAgendaLoss,
+} from "./corp-central-defense-facts-adapter";
+import { currentScoredAgendaServerDefenseNeeds } from "./scored-agenda-free-rez-defense-target";
 
 afterEach(resetResidentPlanPortfolioMemory);
-function scoredProfileBoard(swapped = false, credits = 4) {
+function scoredProfileBoard(
+  swapped = false,
+  credits = 4,
+  protection?: number,
+  runnerCredits = 10,
+) {
   const f = networkExpansionFixture();
   // Controlled bare centrals, preserving normal leave/installation records.
   for (const id of f.before.corp.servers.flatMap((server) => [...server.ice])) {
@@ -52,8 +63,10 @@ function scoredProfileBoard(swapped = false, credits = 4) {
     ];
   addInstalledRunnerProgramForTest(f.before, 226, "scored_install_profile");
   f.before.runner.memoryUsed++;
-  f.before.runner.credits = 10;
+  f.before.runner.credits = runnerCredits;
   f.before.corp.credits = credits;
+  if (protection)
+    addRezzedCorpIceForTest(f.before, protection, "rd", "central-guard");
   const state = apply(
     f.before,
     offered(
@@ -65,6 +78,46 @@ function scoredProfileBoard(swapped = false, credits = 4) {
   expect(validateGameState(state).ok).toBe(true);
   return { ...f, state };
 }
+
+it.each([
+  { guard: 1317, runnerCredits: 10, reinforce: false },
+  { guard: 1318, runnerCredits: 0, reinforce: false },
+  { guard: 1318, runnerCredits: 10, reinforce: true },
+])(
+  "reinforces R&D only if Codecracker can pass $guard with $runnerCredits credits",
+  ({ guard, runnerCredits, reinforce }) => {
+    const f = scoredProfileBoard(false, 4, guard, runnerCredits);
+    const input = nativeInput(f.state, "corp");
+    const decision = chooseCorpAction(input);
+    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    const plan = decision.decisionDebug?.planFirstDecision;
+    expect(plan?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    expect(plan?.route).toMatchObject({
+      actionId: decision.actionId,
+      stateVersion: f.state.stateVersion,
+      stepId: plan!.selectedStep!.stepId,
+      planInstanceId: plan!.selectedPlan!.instanceId,
+    });
+    const ids = decision.selectedChoices?.selectedOptionIds;
+    expect(ids).toHaveLength(reinforce ? 1 : 0);
+    const after = apply(
+      f.state,
+      input.legalActions.find((a) => a.actionId === decision.actionId)!,
+      decision.selectedChoices,
+    );
+    const ice = after.corp.servers.find((s) => s.id === "rd")!.ice;
+    expect(ice.map((id) => after.cardInstances[id]!.definitionId)).toEqual(
+      reinforce ? [guard, 589] : [guard],
+    );
+    if (!reinforce) expect(after.corp.hq).toEqual(f.state.corp.hq);
+    expect(
+      replayEvents(f.before, after.eventLog.slice(f.before.eventLog.length)),
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(after),
+    });
+  },
+);
 
 it.each([false, true])(
   "uses the existing Defense protection evaluation before same-price ICE identity ties (swapped %s)",
@@ -405,4 +458,113 @@ it("shares the same protection evaluation with the draw-or-install score reward 
   );
   expect(replay.ok, JSON.stringify(replay.errors)).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(after));
+});
+
+it("binds the scored ICE choice without pricing an unknown approach to an agenda-free HQ", () => {
+  const f = networkExpansionFixture();
+  addRezzedCorpIceForTest(f.before, 729, "hq", "smc-hq-guard");
+  addInstalledRunnerProgramForTest(f.before, 271, "smc-hq");
+  f.before.runner.memoryUsed++;
+  f.before.runner.credits = 1;
+  const state = apply(
+    f.before,
+    offered(
+      f.before,
+      "corp",
+      (a) => a.type === "score_agenda" && a.source === f.agenda,
+    ),
+  );
+  expect(validateGameState(state).ok).toBe(true);
+  const input = nativeInput(state, "corp");
+  expect(readCorpCentralAgendaExposure(input, "hq")?.maximumPoints).toBe(0);
+  expect(readCorpCentralDefenseAgendaLoss(input, "hq")).toBeUndefined();
+  // The missing path is still an error when the same visible approach can
+  // actually lead to a valuable agenda.
+  const exposed = structuredClone(state);
+  const agenda = exposed.corp.rd.find(
+    (id) => exposed.cardInstances[id]!.definitionId === 667,
+  )!;
+  expect(agenda).toBeTruthy();
+  removeFromAllZones(exposed, agenda);
+  exposed.corp.hq.push(agenda);
+  exposed.cardInstances[agenda]!.zone = { side: "corp", zone: "hq" };
+  const exposedInput = nativeInput(exposed, "corp");
+  expect(
+    readCorpCentralAgendaExposure(exposedInput, "hq")!.maximumPoints,
+  ).toBeGreaterThan(0);
+  expect(() =>
+    currentScoredAgendaServerDefenseNeeds(exposedInput, f.agenda, ["hq"]),
+  ).toThrow(/missing_plan_module_coverage/);
+  const decision = chooseCorpAction(input);
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  expect(
+    decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("corp.defend_servers");
+  const after = apply(
+    state,
+    input.legalActions.find((a) => a.actionId === decision.actionId)!,
+    decision.selectedChoices,
+  );
+  expect(
+    replayEvents(state, after.eventLog.slice(state.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
+});
+
+it("resolves an optional scored install without requiring R&D odds when visible in-run stack search makes the route unknown", () => {
+  const f = networkExpansionFixture();
+  const guard = f.before.corp.servers.find((s) => s.id === "rd")!.ice[0]!;
+  // A fixed rezzed stopping encounter can be crossed by an unknown program
+  // installed from stack. This does not certify the existing path or a new one.
+  Object.assign(f.before.cardInstances[guard]!, {
+    definitionId: 622,
+    rezzed: true,
+    faceup: true,
+  });
+  addInstalledRunnerProgramForTest(
+    f.before,
+    271,
+    "public-in-run-stack-install",
+  );
+  f.before.runner.memoryUsed++;
+  const state = apply(
+    f.before,
+    offered(
+      f.before,
+      "corp",
+      (a) => a.type === "score_agenda" && a.source === f.agenda,
+    ),
+  );
+  const input = nativeInput(state, "corp");
+  const pending = input.playerView.pendingChoice!;
+  expect(pending.minSelections).toBe(0);
+  expect(pending.options.some((o) => o.metadata?.targetServerId === "rd")).toBe(
+    true,
+  );
+  expect(
+    readCorpCentralAgendaExposure(input, "rd")?.maximumPoints,
+  ).toBeGreaterThan(0);
+  expect(readCorpCentralDefenseAgendaLoss(input, "rd")).toBeUndefined();
+  const choiceAction = input.legalActions.find(
+    (a) => a.type === "resolve_choice",
+  )!;
+  const decision = chooseCorpAction(input);
+  const plan = decision.decisionDebug?.planFirstDecision;
+  expect(decision).toMatchObject({
+    actionId: choiceAction.actionId,
+    fallbackUsed: false,
+    timeoutUsed: false,
+  });
+  expect(plan?.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  expect(plan?.route).toMatchObject({
+    actionId: choiceAction.actionId,
+    stateVersion: state.stateVersion,
+  });
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual([]);
+  const after = apply(state, choiceAction, decision.selectedChoices);
+  expect(after.pendingChoice).toBeUndefined();
+  expect(after.corp.servers).toEqual(state.corp.servers);
+  expect(after.corp.credits).toBe(state.corp.credits);
+  expect(
+    replayEvents(f.before, after.eventLog.slice(f.before.eventLog.length)),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(after) });
 });

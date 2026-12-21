@@ -1,3 +1,5 @@
+import { corpOperationOriginPayload } from "../../mechanics/corp-operation-origin";
+import { actionAmountParameterKey } from "@netgrid/shared";
 import type {
   AbilityPayloadDiscriminatorField,
   ActionType,
@@ -113,10 +115,31 @@ export function buildLegalAction(
     (side === "runner" && type === "install_card")
       ? "public"
       : "private_to_actor";
+  if (type === "play_operation" && side === "corp")
+    payload = { ...payload, ...corpOperationOriginPayload(state,source) };
   const payloadFields: Pick<LegalAction, "payload"> | Record<string, never> =
     payload
       ? { payload: stableLegalActionPayload(type, payload, visibility) }
       : {};
+  const amountKey = actionAmountParameterKey(type, payload);
+  const executionParameters = { ...metadata.executionParameters };
+  if (amountKey) {
+    const amount = payload?.[amountKey];
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      (amountKey in executionParameters &&
+        executionParameters[amountKey] !== amount)
+    )
+      throw Object.assign(new Error("Invalid action amount selector"), {
+        code: "invalid_action_amount",
+        owner: "buildLegalAction",
+        type,
+        amountKey,
+      });
+    executionParameters[amountKey] = amount;
+  }
   return {
     actionId: makeActionId(type, side, payload, source, metadata),
     side,
@@ -154,8 +177,8 @@ export function buildLegalAction(
       : {}),
     ...(metadata.abilityRef ? { abilityRef: metadata.abilityRef } : {}),
     ...(metadata.effectRef ? { effectRef: metadata.effectRef } : {}),
-    ...(metadata.executionParameters
-      ? { executionParameters: { ...metadata.executionParameters } }
+    ...(amountKey || metadata.executionParameters
+      ? { executionParameters }
       : {}),
     ...payloadFields,
   };
@@ -203,6 +226,23 @@ export function makeActionId(
     parts.push("position", String(payload.iceInstallIndex));
   if (type === "install_card" && payload?.replacedRootCardId)
     parts.push(String(payload.replacedRootCardId));
+  if (payload?.cyberpunkBreachTrashSource !== undefined)
+    parts.push("cyberpunk_access", String(payload.cyberpunkBreachTrashSource));
+  if (
+    type === "trash_accessed_card" &&
+    payload?.hiddenResourceCurrentAccessTrash === true
+  ) {
+    const sourceId = payload.hiddenResourceSourceCardId;
+    if (typeof sourceId !== "string" || !sourceId.trim())
+      throw Object.assign(new Error("Missing access trash resource"), {
+        code: "missing_access_trash_resource",
+        owner: "makeActionId",
+        type,
+      });
+    parts.push("hidden_resource_access", sourceId);
+  }
+  if (payload?.agendaTrashProgramId !== undefined)
+    parts.push("agenda_trash_program", String(payload.agendaTrashProgramId));
   if (payload?.accessProtectionId)
     parts.push(String(payload.accessProtectionId));
   if (payload?.bonusRunSource)
@@ -214,6 +254,14 @@ export function makeActionId(
   if (payload?.selectedCardId) parts.push(String(payload.selectedCardId));
   if (payload?.selectedSubtype) parts.push(String(payload.selectedSubtype));
   if (payload?.cardId) parts.push(String(payload.cardId));
+  if (
+    type === "activated_card_ability" &&
+    payload?.cardImplementationEffectKind ===
+      "expose_concealed_runner_resource" &&
+    typeof payload.hiddenResourceSlotId === "string"
+  )
+    parts.push("concealed_resource", payload.hiddenResourceSlotId);
+
   if (payload?.normalAdvanceSelectedSourceIds !== undefined)
     parts.push(
       "advance_rewards",
@@ -224,6 +272,10 @@ export function makeActionId(
   if (payload?.targetCardId) parts.push(String(payload.targetCardId));
   if (payload?.traceSuccessTargetCardId)
     parts.push("trace_target", String(payload.traceSuccessTargetCardId));
+  if (payload?.heapInstallActionId)
+    parts.push("heap_install", String(payload.heapInstallActionId));
+  if (payload?.iceRepairAmount !== undefined)
+    parts.push("ice_repair", String(payload.iceRepairAmount));
   if (payload?.iceCounterSecondTargetId)
     parts.push("ice_counter_second", String(payload.iceCounterSecondTargetId));
   if (type === "play_operation" && payload?.maintenanceRepairSecondTargetId)
@@ -237,6 +289,8 @@ export function makeActionId(
       String(payload.maintenanceRepairTargetId),
       String(payload.maintenanceRepairSecondTargetId ?? "single"),
     );
+  if (payload?.maintenanceReserveId)
+    parts.push("reserve", String(payload.maintenanceReserveId));
   if (payload?.maintenancePaymentSourceIds !== undefined)
     parts.push(
       "maintenance_payment",
@@ -270,6 +324,17 @@ export function makeActionId(
     parts.push(String(payload.variableRezAdditionalCost));
   if (payload?.variableRezValue !== undefined)
     parts.push(String(payload.variableRezValue));
+  if (typeof payload?.runnerIcebreakerCounterAmountBefore === "number")
+    parts.push(
+      "breaker_counter",
+      String(payload.runnerIcebreakerCounterAmountBefore),
+    );
+  if (typeof payload?.singleVirusCounterTargetKey === "string")
+    parts.push(
+      "single_virus_counter",
+      encodeURIComponent(payload.singleVirusCounterTargetKey),
+      String(payload.singleVirusCounterTargetCount),
+    );
   if (payload?.removeTagAmount !== undefined)
     parts.push(String(payload.removeTagAmount));
   if (payload?.cardImplementationAbility)

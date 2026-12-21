@@ -1,3 +1,6 @@
+import { activeCentralReducers } from "./access/central-reduction";
+import { knownRemoteTrashCreditSupport } from "./decision/known-remote-access-commitment";
+import { visibleInstalledServerCards } from "./runtime/visible-server-cards";
 import { assessVisibleRunnerServerPath } from "./run-analysis/visible-run-server-path";
 import { scoreForPayoff } from "./run-analysis/access-payoff-value";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
@@ -180,10 +183,58 @@ export function evaluateKnownCentralAccessPayoff(
       evidence: ["central_target:archives", "central_memory_payoff:agenda"],
     };
   }
+  if (serverId !== "hq" && serverId !== "rd")
+    return unknownCentralPayoff(serverId ?? "none");
+  const reducers = activeCentralReducers(input.playerView, serverId);
+  const skipped = reducers.reduce((sum, source) => sum + source.amount, 0);
+  const base = hqBudget?.baseAccessDepth ?? 1;
+  const stock =
+    serverId === "hq"
+      ? input.playerView.opponent.handCount
+      : input.playerView.opponent.deckCount;
+  const bonus =
+    serverId === "hq"
+      ? input.playerView.own.runnerHqAccessBonus
+      : input.playerView.own.runnerRdAccessBonus;
+  if (skipped && bonus === undefined)
+    return unknownCentralPayoff(serverId, ["central_access_bonus_unknown"]);
+  const remaining =
+    bonus === undefined
+      ? undefined
+      : Math.max(0, Math.min(stock, base + bonus) - skipped);
+  if (skipped && remaining === 0) {
+    const budget = hqBudget ?? defaultCentralAccessBudget(input, serverId);
+    return centralRootOnlyPayoff(input, serverId, budget, skipped);
+  }
   if (serverId === "hq")
-    return evaluateKnownHqAccessPayoff(input, beliefState, hqBudget);
-  if (serverId !== "rd") return unknownCentralPayoff(serverId ?? "none");
-  const freshness = beliefState.runnerOpponentModel?.rndTopFreshness;
+    return evaluateKnownHqAccessPayoff(
+      input,
+      beliefState,
+      skipped && remaining !== undefined
+        ? {
+            ...(hqBudget ?? defaultCentralAccessBudget(input)),
+            remainingHqDepth: remaining,
+          }
+        : hqBudget,
+    );
+  let freshness = beliefState.runnerOpponentModel?.rndTopFreshness;
+  // R&D removes the first pending slots, not the tail of the known sequence.
+  if (skipped) {
+    const sequence = freshness?.knownSequenceDefinitionIds?.slice(skipped);
+    if (!freshness || !sequence?.length)
+      return unknownCentralPayoff("rd", ["rd_known_top_skipped"]);
+    const top = sequence[0]!;
+    freshness = {
+      ...freshness,
+      knownSequenceDefinitionIds: sequence,
+      knownTopDefinitionId: top,
+      knownTopIsAgenda: cardDefinitionType(top) === "agenda",
+    };
+  }
+  const rdDepth =
+    skipped && remaining !== undefined
+      ? remaining
+      : installedRdAccessDepthEstimate(input);
   if (!freshness || freshness.freshness === "invalidated")
     return applyRdAgendaDistributionPressure(
       input,
@@ -222,7 +273,8 @@ export function evaluateKnownCentralAccessPayoff(
   }
 
   const type = definitionId ? cardDefinitionType(definitionId) : undefined;
-  const path = knownCentralPathCost(input, "rd");
+  const path =
+    skipped && hqBudget ? hqBudget : knownCentralPathCost(input, "rd");
   const evidenceBase = [
     "central_target:rd",
     "central_memory_payoff:known",
@@ -240,6 +292,7 @@ export function evaluateKnownCentralAccessPayoff(
     freshness.knownSequenceDefinitionIds,
     path,
     evidenceBase,
+    rdDepth,
   );
   if (sequencePayoff) return sequencePayoff;
 
@@ -263,7 +316,7 @@ export function evaluateKnownCentralAccessPayoff(
     };
   }
 
-  if (hasInstalledRdAccessBonus(input)) {
+  if (rdDepth > 1) {
     return {
       payoff: "access_bonus",
       accessFacts: {
@@ -271,7 +324,7 @@ export function evaluateKnownCentralAccessPayoff(
         trashBudget: "not_applicable",
       },
       knownNoCurrentPayoff: false,
-      accessNoveltyRatio: knownRdAccessNoveltyRatio(input, freshness),
+      accessNoveltyRatio: knownRdAccessNoveltyRatio(rdDepth, freshness),
       score: 120,
       penalty: 0,
       reasons: ["known_rnd_top_repeat_has_access_bonus"],
@@ -428,7 +481,7 @@ function applyRdAgendaDistributionPressure(
   const assessment = assessHqKnownness(
     input,
     memory,
-    defaultHqAccessBudget(input),
+    defaultCentralAccessBudget(input),
   );
   // Speculative HQ upside remains relevant to HQ. It does not undo the
   // distribution evidence from known low-value copies for the R&D route.
@@ -472,7 +525,7 @@ function applyRdAgendaDistributionPressure(
 
 function corpVisibleFastAdvanceSupport(input: AiDecisionInput): boolean {
   return input.playerView.servers.some((server) =>
-    [...server.ice, ...server.root].some((card) => {
+    visibleInstalledServerCards(server).some((card) => {
       if (card.known !== true || !card.definitionId) return false;
       const hint = AI_HINTS_BY_CARD.get(card.definitionId);
       return (
@@ -488,8 +541,8 @@ function evaluateKnownRdAccessSequencePayoff(
   knownSequenceDefinitionIds: readonly number[] | undefined,
   path: { visibleBreakCost: number; creditsAfterPath: number },
   evidenceBase: string[],
+  accessDepth: number,
 ): KnownCentralAccessPayoff | undefined {
-  const accessDepth = installedRdAccessDepthEstimate(input);
   if (accessDepth <= 1) return undefined;
   if (
     !knownSequenceDefinitionIds ||
@@ -596,12 +649,12 @@ function evaluateKnownRdAccessSequencePayoff(
 function evaluateKnownHqAccessPayoff(
   input: AiDecisionInput,
   beliefState: BeliefState,
-  routeBudget?: HqAccessBudget,
+  routeBudget?: HqAccessBudget & { remainingHqDepth?: number },
 ): KnownCentralAccessPayoff {
   const memory = beliefState.runnerOpponentModel?.hqHandMemory;
   if (!memory) return unknownCentralPayoff("hq", ["hq_hand_memory:none"]);
   const safeKnownDefinitions = expandHqSafeDefinitionIds(memory);
-  const economy = routeBudget ?? defaultHqAccessBudget(input);
+  const economy = routeBudget ?? defaultCentralAccessBudget(input);
   const assessment = assessHqKnownness(input, memory, economy);
   const informationChance = assessment.informationChanceEstimate;
   const hqAccess = {
@@ -779,6 +832,76 @@ function evaluateKnownHqAccessPayoff(
   };
 }
 
+function centralRootOnlyPayoff(
+  input: AiDecisionInput,
+  server: "hq" | "rd",
+  budget: HqAccessBudget,
+  skipped: number,
+): KnownCentralAccessPayoff {
+  const root = input.playerView.servers.find((s) => s.id === server)!.root;
+  const support = knownRemoteTrashCreditSupport(input, "upgrade");
+  const options = root
+    .flatMap((card) => {
+      if (!card.known || !card.definitionId || card.type !== "upgrade")
+        return [];
+      const planningCard = planningCardByDefinitionId(card.definitionId);
+      const trashCost = cardDefinitionTrashCost(card.definitionId);
+      if (!planningCard || trashCost === undefined) return [];
+      const impact = assessRunnerAccessTrashImpactFromPlanningCard({
+        accessed: card,
+        planningCard,
+        trashCost,
+        dedicatedTrashCredits: support.dedicatedCredits,
+        decisionContext: input,
+        runnerCredits: budget.creditsAfterPath,
+        economyReserve: budget.economyReserve,
+        minimumCreditFloor: budget.minimumCreditFloor,
+      });
+      return impact ? [impact] : [];
+    })
+    .sort(
+      (a, b) =>
+        Number(b.recommendation === "trash") -
+          Number(a.recommendation === "trash") || b.margin - a.margin,
+    );
+  const best = options[0];
+  const trash = best?.recommendation === "trash";
+  const evidence = [
+    `central_target:${server}`,
+    `central_stored_reduction:${skipped}`,
+    "central_stored_remaining:0",
+    `central_root_credits_after_path:${budget.creditsAfterPath}`,
+    ...(best?.evidenceCodes ?? []),
+  ];
+  const unknownRoot = !trash && root.some((card) => !card.known);
+  return {
+    payoff: trash
+      ? "trash_affordable"
+      : unknownRoot
+        ? "unknown"
+        : "known_low_value",
+    accessFacts: {
+      knownTargetDefinitionIds: best ? [best.targetDefinitionId] : [],
+      trashBudget: best?.generalCreditCost ?? "not_applicable",
+    },
+    ...(server === "hq"
+      ? { hqAccess: { accessDepth: 0, quotedDepth: 0, informationChance: 0 } }
+      : {}),
+    knownNoCurrentPayoff: !trash && !unknownRoot,
+    accessNoveltyRatio: 0,
+    score: 0,
+    penalty: trash || unknownRoot ? 0 : 700,
+    reasons: [
+      trash
+        ? "central_root_trash"
+        : unknownRoot
+          ? "central_root_unknown"
+          : "central_known_no_current_payoff",
+    ],
+    evidence,
+  };
+}
+
 function hqNoCardPayoff(
   evidence: string[],
   hqAccess: NonNullable<KnownCentralAccessPayoff["hqAccess"]>,
@@ -846,12 +969,15 @@ function hqDefinitionIsAgenda(definitionId: number): boolean {
   return cardDefinitionType(definitionId) === "agenda";
 }
 
-function defaultHqAccessBudget(input: AiDecisionInput): HqAccessBudget {
+function defaultCentralAccessBudget(
+  input: AiDecisionInput,
+  server: "hq" | "rd" = "hq",
+): HqAccessBudget {
   const posture = buildRunnerEconomyPosture({ input });
   return {
     ...(input.playerView.run?.successful === true
       ? { visibleBreakCost: 0, creditsAfterPath: input.playerView.own.credits }
-      : knownCentralPathCost(input, "hq")),
+      : knownCentralPathCost(input, server)),
     economyReserve: posture.desiredCreditReserve,
     minimumCreditFloor: posture.minimumCreditFloor,
   };
@@ -860,12 +986,13 @@ function defaultHqAccessBudget(input: AiDecisionInput): HqAccessBudget {
 function assessHqKnownness(
   input: AiDecisionInput,
   memory: NonNullable<BeliefState["runnerOpponentModel"]>["hqHandMemory"],
-  budget: HqAccessBudget,
+  budget: HqAccessBudget & { remainingHqDepth?: number },
 ): HqKnownnessAssessment {
   const baseAccessDepth = Math.max(1, budget.baseAccessDepth ?? 1);
   const currentBonus = input.playerView.own.runnerHqAccessBonus;
   const quotedDepth =
-    currentBonus === undefined ? undefined : baseAccessDepth + currentBonus;
+    budget.remainingHqDepth ??
+    (currentBonus === undefined ? undefined : baseAccessDepth + currentBonus);
   const accessDepthEstimate =
     quotedDepth ?? installedHqAccessDepthEstimate(input, baseAccessDepth);
   const safeKnownDefinitions = expandHqSafeDefinitionIds(memory);
@@ -894,6 +1021,7 @@ function assessHqKnownness(
     const impact = assessRunnerAccessTrashImpactFromPlanningCard({
       planningCard: definition,
       accessed: { known: true, definitionId, rezzed: false },
+      centralZone: "hq",
       trashCost,
       runnerCredits: budget.creditsAfterPath,
       economyReserve: budget.economyReserve,
@@ -1171,10 +1299,6 @@ function knownCentralPathCost(
   };
 }
 
-function hasInstalledRdAccessBonus(input: AiDecisionInput): boolean {
-  return installedRdAccessDepthEstimate(input) > 1;
-}
-
 function installedRdAccessDepthEstimate(input: AiDecisionInput): number {
   const hasInstalledRdMultiaccess = (input.playerView.own.rig ?? []).some(
     (card) =>
@@ -1227,6 +1351,7 @@ function recentRunnerDeclinedKnownRdTopTrash(
   if ((input.playerView.stateVersion ?? 0) - eventVersion(accessEvent) > 12)
     return false;
   let declined = false;
+  let sameRun = true;
   for (const event of history.slice(accessIndex + 1)) {
     const actionType = publicActionType(event);
     const actor = publicActor(event);
@@ -1241,7 +1366,19 @@ function recentRunnerDeclinedKnownRdTopTrash(
         continue;
       }
     }
-    if (eventRefreshesRdTop(event)) return false;
+    // A multiaccess can remove a deeper card while the declined top
+    // remains in place. The caller has already checked top freshness.
+    if (runStartServerIdFromEvent(event)) sameRun = false;
+    const deeperRemoval =
+      sameRun &&
+      declined &&
+      actor === "runner" &&
+      accessEvent.publicPayload.accessIndex === 0 &&
+      eventServerId(event) === "rd" &&
+      (actionType === "steal_agenda" || actionType === "trash_accessed_card") &&
+      typeof event.publicPayload.accessIndex === "number" &&
+      event.publicPayload.accessIndex > 0;
+    if (eventRefreshesRdTop(event) && !deeperRemoval) return false;
     if (
       actor === "runner" &&
       (actionType === "gain_credit" ||
@@ -1400,10 +1537,9 @@ function unknownCentralPayoff(
 }
 
 function knownRdAccessNoveltyRatio(
-  input: AiDecisionInput,
+  accessDepth: number,
   freshness: NonNullable<BeliefState["runnerOpponentModel"]>["rndTopFreshness"],
 ): number {
-  const accessDepth = installedRdAccessDepthEstimate(input);
   const knownDepth = Math.min(
     accessDepth,
     Math.max(1, freshness.knownSequenceDefinitionIds?.length ?? 0),

@@ -1,3 +1,4 @@
+import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { definitionFor, mustInstance } from "./card-server-lookup";
@@ -109,6 +110,7 @@ export function microtechHostedProgramIds(
   state: GameState,
   sourceCardId: CardInstanceId,
 ): CardInstanceId[] {
+  if (!isMicrotechBackupDrive(state, sourceCardId)) return [];
   return orderedHostedProgramIds(
     state,
     sourceCardId,
@@ -156,6 +158,7 @@ export function trashMicrotechBackedProgram(
     zone: { side: "runner", zone: "heap" },
   };
   clearDepartedBreakerStrength(state, cardId);
+  noteTrashedProgramForReserve(state, cardId);
 }
 
 function runnerProgramUsesMemory(

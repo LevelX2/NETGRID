@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from "vitest";
+import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c60_spot-check.card-spec";
 import { planningCardFactsByDefinitionId } from "../../../packages/cards/src/planning";
 import { chooseAiAction } from "../../../packages/ai/src/ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
@@ -18,12 +19,11 @@ import {
   base,
   encounter,
   installFixture,
-  rewardFixture,
+  legacyRewardFixture,
   roll,
   finishRun,
   apply,
   offer,
-  choose,
   assertReplay,
 } from "./fixture";
 import { readPostInstallFortRunQuote } from "../../../packages/ai/src/corp/defense/post-install-fort-run-quote";
@@ -75,9 +75,9 @@ it.each([
   { rd: 2, hand: 1, replacement: true, amount: 0 },
   { rd: 3, hand: 1, replacement: true, amount: 1 },
 ])(
-  "binds the native Hand head to capacity and the complete draw horizon: %j",
+  "binds the legacy draw fixture native Hand head to capacity and the complete draw horizon: %j",
   ({ rd, hand, replacement, amount }) => {
-    const f = rewardFixture("draw");
+    const f = legacyRewardFixture("draw");
     reduceHand(f.state, hand);
     if (replacement)
       addRezzedCorpRootForTest(f.state, 29, "r20", "spot-ai-spg");
@@ -149,41 +149,39 @@ it("binds each non-outer installation variant to the full Engine after-board and
   }
 });
 
-it("resolves repeated die subroutines from their current effective identities, with a native Hand decision at each window", () => {
-  let found: ReturnType<typeof encounter> | undefined;
-  for (let n = 0; n < 40 && !found; n++) {
-    const f = encounter(`spot-repeat-${n}`);
-    reduceHand(f.state, 0);
-    f.state.cardInstances[f.source]!.counters = {
-      ...f.state.cardInstances[f.source]!.counters,
-      mark: 1,
-    };
-    let current = roll(f.state);
-    if (
-      !current.pendingChoice?.source.startsWith(
-        "printed_subroutine.optional_draw:",
-      )
-    )
-      continue;
-    current = roll(choose(current, "draw_0"));
-    if (current.pendingChoice?.source === "printed_subroutine.optional_draw:1")
-      found = f;
-  }
-  expect(found).toBeDefined();
-  let state = roll(found!.state);
-  const first = decide(state, "corp.hand_and_agenda_management");
-  expect(first.decision.selectedChoices?.selectedOptionIds).toEqual(["draw_1"]);
-  state = roll(first.after);
-  expect(state.pendingChoice!.source).toBe(
-    "printed_subroutine.optional_draw:1",
+it("keeps repeated live damage-or-credit subroutines in the Runner's effective quote and deterministic replay", () => {
+  const f = encounter("spot-repeat-current");
+  f.state.cardInstances[f.source]!.counters = {
+    ...f.state.cardInstances[f.source]!.counters,
+    mark: 1,
+  };
+  const before = structuredClone(f.state);
+  const input = nativeInput(f.state, "runner");
+  Object.assign(input, buildAiDecisionInputDto(input));
+  const quote = input.playerView.run!.encounteredIce!.effectiveRunQuote!;
+  expect(
+    quote.subroutines.filter(
+      (subroutine) => subroutine.type === "random_damage",
+    ),
+  ).toHaveLength(2);
+  const state = finishRun(roll(f.state));
+  const resolved = state.eventLog
+    .slice(before.eventLog.length)
+    .flatMap(
+      (event) =>
+        (event.publicPayload.resolvedEffects ?? []) as {
+          subroutineType?: string;
+          dieRoll?: number;
+        }[],
+    );
+  const dice = resolved.filter(
+    (effect) => effect.subroutineType === "random_damage",
   );
-  const second = decide(state, "corp.hand_and_agenda_management");
-  expect(second.decision.selectedChoices?.selectedOptionIds).toEqual([
-    "draw_1",
-  ]);
-  state = finishRun(second.after);
+  expect(dice).toHaveLength(2);
+  for (const effect of dice) expect(effect.dieRoll).toBeGreaterThanOrEqual(1);
   expect(state.run).toBeUndefined();
-  assertReplay(found!.state, state);
+  expect(state.corp.hq).toEqual(before.corp.hq);
+  assertReplay(before, state);
 });
 
 it("selects and pays a real Defense install head, then rezzes that installed source", () => {
@@ -197,7 +195,7 @@ it("selects and pays a real Defense install head, then rezzes that installed sou
   )!;
   moveCorpCardToHq(state, state.cardInstances[agenda]!.definitionId);
   state.corp.clicks = 1;
-  state.corp.credits = 3;
+  state.corp.credits = cardSpec.engine.characteristics.numeric.rezCost;
   state.runner.credits = 1;
   const before = structuredClone(state);
   const install = decide(state, "corp.defend_servers");

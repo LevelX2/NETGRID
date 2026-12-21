@@ -28,7 +28,7 @@ describe("Wrong Address condition contract", () => {
       conditions: [{ kind: "credit_pool_at_least", side: "corp", amount: -1 }],
     },
     { kind: "credit_pool_at_least", side: "opponent", amount: 2 },
-    { kind: "corp_installed_ice_last_turn", cardId: "hidden" },
+    { kind: "corp_has_installed_unrezzed_ice", cardId: "hidden" },
   ])("rejects malformed or identity-bearing conditions: %j", (condition) => {
     const spec = JSON.parse(JSON.stringify(cardSpec));
     spec.engine.abilities[0].condition = condition;

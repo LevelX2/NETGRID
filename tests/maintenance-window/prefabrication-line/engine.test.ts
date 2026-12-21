@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../fixtures/card-localizations";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -25,10 +26,15 @@ import {
   BANK,
 } from "./fixture";
 
-it.each([1, 2, 3])(
-  "pays each of %i active copies separately and preserves snapshot/replay",
-  (copies) => {
+it.each([
+  [1, 2],
+  [2, 5],
+  [3, 10],
+] as const)(
+  "pays each of %i active copies separately for %i credits including the basic advance and preserves snapshot/replay",
+  (copies, total) => {
     const f = fixture(copies);
+    f.state.corp.credits = total + 1; // Reserve one further basic advance.
     const before = structuredClone(f.state);
     let state = advance(f.state, f.target);
     expect(state.corp.clicks).toBe(2);
@@ -36,6 +42,9 @@ it.each([1, 2, 3])(
       getLegalActions(state, "corp").every((a) => a.type === "resolve_choice"),
     ).toBe(true);
     for (let i = 0; i < copies; i++) {
+      expect(state.pendingChoice!.options[0]!.metadata?.creditCost).toBe(
+        copies,
+      );
       expect(state.pendingChoice?.sourceCardInstanceId).toBe(
         f.sources.slice().sort()[i],
       );
@@ -43,11 +52,12 @@ it.each([1, 2, 3])(
     }
     expect(state.pendingChoice).toBeUndefined();
     expect(state.cardInstances[f.target]!.advancementCounters).toBe(1 + copies);
-    expect(state.corp.credits).toBe(9 - copies);
+    expect(before.corp.credits - state.corp.credits).toBe(total);
     expect(state.corp.clicks).toBe(2);
     state = advance(state, f.target);
     expect(state.pendingChoice).toBeUndefined();
     expect(state.cardInstances[f.target]!.advancementCounters).toBe(2 + copies);
+    expect(state.corp.credits).toBe(0);
     const replay = replayEvents(
       before,
       state.eventLog.slice(before.eventLog.length),
@@ -59,7 +69,7 @@ it.each([1, 2, 3])(
 
 it("keeps decisions independent, consumes the occasion despite no budget, and rejects stale or unaffordable choices atomically", () => {
   const f = fixture(3);
-  f.state.corp.credits = 2;
+  f.state.corp.credits = 4;
   let state = advance(f.state, f.target);
   state = choose(state, "decline");
   const staleState = structuredClone(state);
@@ -196,9 +206,15 @@ it("separates actual marker placement from basic Advance and protects hidden tar
     expect(
       payloads.some(
         (p) =>
-          Array.isArray(p.normalAdvanceOutcomes) && p.normalAdvanceOutcomes.some(o => o.status === "paid") && p.resolvedEffects?.some(e =>
-            e.kind === "counter_change" && e.counterMutation?.counterType === "advancement" &&
-            e.counterMutation.amount === 1 && e.targetCardDefinitionId === undefined),
+          Array.isArray(p.normalAdvanceOutcomes) &&
+          p.normalAdvanceOutcomes.some((o) => o.status === "paid") &&
+          p.resolvedEffects?.some(
+            (e) =>
+              e.kind === "counter_change" &&
+              e.counterMutation?.counterType === "advancement" &&
+              e.counterMutation.amount === 1 &&
+              e.targetCardDefinitionId === undefined,
+          ),
       ),
     ).toBe(true);
     for (const p of payloads)
@@ -291,12 +307,24 @@ it("does not renew the fort occasion when Pacifica converts its counters into mo
 
 it("binds the exact approved text, values, printing and studio revision", () => {
   expect(cardSpec.identity.cardDefinitionId).toBe(722);
+  expect(cardSpec.text.rulesText).toContain(
+    "1 credit per active copy of Line Nine in this fort",
+  );
+  expect(cardSpec.text.localizations.de.rulesText).toContain(
+    "1 Credit pro aktiver Linie Neun in diesem Fort",
+  );
   expect(cardSpec.printings[0]).toMatchObject({
     printingId: "maintenance_window_mw-c51",
     collectorNumber: "MW-C51",
     rarity: "uncommon",
   });
-  expect(Object.keys(cardSpec.text.localizations)).toEqual(["de"]);
+  expect(cardSpec.text.localizations).toMatchObject({
+    de: localizedCardText,
+    fr: localizedCardText,
+  });
+  expect(cardSpec.text.localizations.fr.rulesText).toContain(
+    "1 crédit par exemplaire actif de Ligne neuf dans ce fort",
+  );
   expect(cardSpec.text.localizations.de.title).toBe("Linie Neun");
   expect(cardSpec.engine.characteristics.numeric).toMatchObject({
     rezCost: 3,

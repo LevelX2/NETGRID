@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.",
     localizations: {
+      fr: {
+        title: "Attracteur fatal",
+        rulesText:
+          "[Subroutine] La prochaine fois que le Runner rencontre une glace pendant ce piratage, infligez-lui 3 dégâts réseau s’il ne neutralise pas toutes les routines de cette glace.",
+      },
       de: {
         title: "Tödliche Anziehung",
         rulesText:

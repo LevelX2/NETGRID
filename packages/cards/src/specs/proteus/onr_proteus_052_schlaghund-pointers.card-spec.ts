@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner has attempted a run this game. Trace 3 — If trace is successful, give Runner a tag. Pay [1], in addition to the normal cost, for each point of trace above 0.",
     localizations: {
+      fr: {
+        title: "Balises Schlaghund",
+        rulesText:
+          "Ne jouez cette carte que si le Runner a tenté un piratage au cours de cette partie.\n\nTrace 3 — Si la Trace réussit, donnez un tag au Runner. Payez [1] en plus du coût normal pour chaque point de Trace au-delà de 0.",
+      },
       de: {
         title: "Schlaghund-Peiler",
         rulesText:

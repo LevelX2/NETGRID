@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the start of each of your turns, you may trash one of your other installed cards to gain [2].\n\n(Only one unique card of each name may be in play. Trash all but one.)",
     localizations: {
+      fr: {
+        title: "Mont-de-piété de Smith",
+        rulesText:
+          "Au début de chacun de vos tours, vous pouvez effacer une de vos autres cartes installées pour gagner [2].\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+      },
       de: {
         title: "Smiths Pfandhaus",
         rulesText:

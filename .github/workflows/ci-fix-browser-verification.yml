@@ -1,46 +1,36 @@
-name: NETGRID CI fix browser verification
+name: NETGRID Browser Verification
 
 on:
-  push:
-    branches:
-      - codex/verify-ci-fixes-8e29ddd
+  workflow_call:
+  workflow_dispatch:
 
 concurrency:
-  group: netgrid-ci-fix-browser-verification
+  group: netgrid-browser-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-
   e2e:
-    name: End-to-end
-    runs-on: ubuntu-latest
+    name: End-to-end (shard ${{ matrix.shard }}/3)
+    # The locked Playwright version has Firefox builds for Ubuntu 24.04.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
     timeout-minutes: 60
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
         with:
-          version: 10.33.2
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      - uses: ./.github/actions/setup
 
       # Firefox is the configured UI project; multiplayer explicitly launches Chromium.
       - name: Install Playwright browsers
         run: pnpm exec playwright install --with-deps firefox chromium
 
       - name: Run E2E suite
-        run: pnpm e2e
+        run: pnpm e2e --shard=${{ matrix.shard }}/3 --workers=1

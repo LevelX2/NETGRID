@@ -10,6 +10,7 @@ import {
   MECHANIC_SMOKE_DECKS,
   putCorpRootInRemote,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { chronicleCorpusTitles } from "../../../../tests/fixtures/card-title";
 import corpus from "../../app/__fixtures__/chronicle-localization-corpus.json";
 import {
   chronicleStartTurnEffectGroupFromEvent,
@@ -17,8 +18,8 @@ import {
   formatChronicleEvent,
   type ChronicleContext,
   type ChronicleTranslate,
-} from "../../app/chronicle";
-import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
+} from "./chronicle";
+import type { PublicCardPresentationsById } from "../cards/public-card-presentation";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -63,7 +64,10 @@ describe.each(["de", "en", "fr"] as const)(
           translate: t,
           turnSide: row.payload.actor,
           omitTurnActorPrefix: true,
-          cardPresentationsById: corpus.catalogs[row.catalog],
+          cardPresentationsById: {
+            ...chronicleCorpusTitles(locale),
+            ...corpus.catalogs[row.catalog],
+          },
         } as unknown as Omit<ChronicleContext, "side">;
         const items =
           row.kind === "event"

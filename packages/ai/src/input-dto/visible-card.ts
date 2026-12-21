@@ -428,6 +428,18 @@ export function sanitizeVisibleCardWithOptions(
     instanceId: card.instanceId,
     ...(stealQuote ? { effectiveStealCostQuote: { ...stealQuote } } : {}),
     known: card.known,
+    ...(card.known && card.orderedHostedPrograms
+      ? {
+          orderedHostedPrograms: card.orderedHostedPrograms.map(
+            ({ instanceId, definitionId, title, inPlay }) => ({
+              instanceId,
+              definitionId,
+              title,
+              inPlay,
+            }),
+          ),
+        }
+      : {}),
     ...(card.title !== undefined ? { title: card.title } : {}),
     ...(card.definitionId !== undefined
       ? { definitionId: card.definitionId }
@@ -479,6 +491,13 @@ export function sanitizeVisibleCardWithOptions(
     ...(card.rezCost !== undefined ? { rezCost: card.rezCost } : {}),
     ...(card.baseLink !== undefined ? { baseLink: card.baseLink } : {}),
     ...(card.rezzed !== undefined ? { rezzed: card.rezzed } : {}),
+    ...(card.known &&
+    card.type === "ice" &&
+    card.rezzed === false &&
+    card.temporaryTurnRezLocked === true
+      ? { temporaryTurnRezLocked: true as const }
+      : {}),
+
     ...(card.faceup !== undefined ? { faceup: card.faceup } : {}),
     ...(card.maintenance === true ? { maintenance: true as const } : {}),
     ...(card.advancementCounters !== undefined
@@ -494,6 +513,29 @@ export function sanitizeVisibleCardWithOptions(
       ? { overadvanceReward: card.overadvanceReward }
       : {}),
     ...(card.strength !== undefined ? { strength: card.strength } : {}),
+    ...(card.known &&
+    (card.strengthDebt !== undefined ||
+      card.strengthDebtAfterEncounter !== undefined)
+      ? (() => {
+          for (const debt of [
+            card.strengthDebt,
+            card.strengthDebtAfterEncounter,
+          ])
+            if (
+              debt !== undefined &&
+              (!Number.isSafeInteger(debt) || debt <= 0)
+            )
+              throw Error("invalid_visible_breaker_strength_debt");
+          return {
+            ...(card.strengthDebt !== undefined
+              ? { strengthDebt: card.strengthDebt }
+              : {}),
+            ...(card.strengthDebtAfterEncounter !== undefined
+              ? { strengthDebtAfterEncounter: card.strengthDebtAfterEncounter }
+              : {}),
+          };
+        })()
+      : {}),
     ...(randomRunStrengthState ? { randomRunStrengthState } : {}),
     ...(card.known && card.strengthAfterEncounter !== undefined
       ? { strengthAfterEncounter: card.strengthAfterEncounter }
@@ -516,8 +558,19 @@ export function sanitizeVisibleCardWithOptions(
     ...(card.agendaPoints !== undefined
       ? { agendaPoints: card.agendaPoints }
       : {}),
+    ...(card.runnerAgendaSubtypeStealBonus === 1 &&
+    card.known !== false &&
+    card.type === "agenda"
+      ? { runnerAgendaSubtypeStealBonus: 1 as const }
+      : {}),
     ...(card.trashCost !== undefined ? { trashCost: card.trashCost } : {}),
     ...(card.counters !== undefined ? { counters: { ...card.counters } } : {}),
+    ...(card.known && card.faceup && !card.maintenance && card.runnerCentralRunCreditBanks &&
+        Object.keys(card.runnerCentralRunCreditBanks).length > 0 &&
+        Object.entries(card.runnerCentralRunCreditBanks).every(([server, amount]) =>
+          ["hq", "rd", "archives"].includes(server) && Number.isSafeInteger(amount) && Number(amount) > 0)
+      ? { runnerCentralRunCreditBanks: { ...card.runnerCentralRunCreditBanks } }
+      : {}),
     ...(card.counterDisplays !== undefined
       ? { counterDisplays: card.counterDisplays.map(sanitizeCounterDisplay) }
       : {}),
@@ -550,6 +603,7 @@ export function sanitizeVisibleCardWithOptions(
         }
       : {}),
     ...(card.hostedOn !== undefined ? { hostedOn: card.hostedOn } : {}),
+    ...(card.known && card.deckHost?.capacity === 2 && [card.deckHost.activeDeckCount, card.deckHost.parkedDeckCount].every((n) => Number.isSafeInteger(n) && n >= 0) && card.deckHost.activeDeckCount <= 1 && card.deckHost.activeDeckCount + card.deckHost.parkedDeckCount <= 2 ? { deckHost: { ...card.deckHost } } : {}),
     ...(card.currentTraceIceRezQuotes && card.known && card.owner === "corp"
       ? {
           currentTraceIceRezQuotes: card.currentTraceIceRezQuotes.map((q) => ({

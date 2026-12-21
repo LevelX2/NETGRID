@@ -18,6 +18,28 @@ export function derivedFunctionSignals(
 ): string[] {
   const engine = entry.planning.engine;
   const signals = new Set<string>();
+  if (engine.orderedRunnerProgramHost) {
+    signals.add("rig.ordered_runner_program_host");
+    signals.add("risk.program_upkeep_rotation");
+  }
+  if (engine.runnerDamageDeferral) {
+    signals.add("defense.damage_deferral");
+    signals.add("risk.deferred_turn_end_damage");
+  }
+  if (
+    engine.runEncounterInterventions?.some(
+      (effect) => effect.kind === "paid_break_prevention_trace",
+    )
+  )
+    signals.add("run.break_cost_penalty");
+  if (engine.corpFortLastIceLoop) signals.add("ice.future_pressure");
+  if (engine.corpEncounterRdExchange) signals.add("ice.future_pressure");
+  if (engine.corpEncounterProfileCopy) signals.add("ice.future_pressure");
+  if (engine.corpFortTrashProtection) signals.add("ice.future_pressure");
+  if (engine.runnerCentralPileShunt)
+    signals.add(
+      engine.runnerCentralPileShunt.from === "rd" ? "run.rd" : "run.hq",
+    );
   const relativeDynamicDamage = engine.relativeIce?.dynamicDamageSubroutine;
   if (engine.corpRootRezCreditOutcome !== undefined) {
     signals.add("economy.corp_credit_burst");
@@ -35,6 +57,7 @@ export function derivedFunctionSignals(
     for (const effect of access.effects)
       if (
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters"
       ) {
         signals.add(accessDamageAmbushSignal(effect.damageType));
@@ -66,7 +89,10 @@ export function derivedFunctionSignals(
         signals.add("damage.payoff");
       } else signals.add(`corp_ice.${subroutine.damageType}_damage`);
     }
-    if (subroutine.kind === "end_the_run") {
+    if (
+      subroutine.kind === "end_the_run" ||
+      (subroutine.kind === "damage" && subroutine.endRunAfterDamage === true)
+    ) {
       signals.add("corp_ice.end_run");
       signals.add("ice.etr");
     }
@@ -87,6 +113,21 @@ export function derivedFunctionSignals(
   }
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
+      if (effect.kind === "gain_runner_credits_per_last_corp_score") {
+        signals.add("economy.runner_credit_burst");
+        signals.add("condition.corp_scored_asset_agenda_last_turn");
+      }
+      if (
+        effect.kind === "trade_bad_publicity" &&
+        effect.mode === "runner_gain_credits"
+      )
+        signals.add("economy.runner_credit_burst");
+      if (effect.kind === "uninstall_programs_search_stack_install") {
+        signals.add("setup.search");
+        signals.add("setup.program_search");
+      }
+      if (effect.kind === "install_temporary_stack_connection")
+        signals.add("setup.search");
       if (effect.kind === "gain_credits") {
         signals.add(`economy.${effect.recipient}_credit_burst`);
         signals.add("economy.generic");
@@ -290,7 +331,9 @@ export function derivedFunctionSignals(
         signals.add(signal);
     if (subroutine.kind === "random_damage")
       for (const signal of [
-        "corp_ice.brain_damage",
+        subroutine.damageType === "brain"
+          ? "corp_ice.brain_damage"
+          : "corp_ice.net_damage",
         "corp_ice.random_or_guessing",
         "damage.payoff",
         "risk.random_outcome",
@@ -305,6 +348,15 @@ export function derivedFunctionSignals(
     if (subroutine.kind === "trash_program")
       signals.add("corp_ice.program_trash");
     if (subroutine.kind === "deflect_run") signals.add("run.corp_redirect");
+    if (subroutine.kind === "corp_pay_to_end_run")
+      signals.add("corp_ice.conditional_end_run");
+    if (subroutine.kind === "corp_pay_to_redirect_or_jack_out")
+      for (const signal of [
+        "run.corp_redirect",
+        "corp_ice.random_or_guessing",
+        "risk.random_outcome",
+      ])
+        signals.add(signal);
     if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn")
       for (const signal of [
         "corp_ice.end_run",
@@ -509,6 +561,13 @@ export function derivedFunctionSignals(
   )
     signals.add("breaker.self_trash_risk");
   const runnerUtilityKind = engine.runnerUtilityLongtail?.kind;
+  if (runnerUtilityKind === "hardware_trash_restricted_run")
+    signals.add("run.break_cost_penalty");
+  if (runnerUtilityKind === "end_turn_consecutive_run_pair") {
+    signals.add("run.end_turn_pair");
+    signals.add("risk.future_action_debt");
+  }
+
   if (runnerUtilityKind === "hq_access_expose_all_installed_corp_cards")
     for (const signal of ["info.expose", "info.expose_installed_card"])
       signals.add(signal);
@@ -586,6 +645,10 @@ export function derivedFunctionSignals(
           signals.add("economy.corp_credit_denial");
         if (replacement === "archives_faceup_to_rd")
           signals.add("archives.corp_recovery");
+        if (replacement === "successful_run_counter_sabotage") {
+          signals.add("ice.counter_denial");
+          signals.add("advance.counter_disruption");
+        }
         if (replacement === "trash_rezzed_ice_on_fort_and_tag_runner")
           signals.add("ice.trash_rezzed");
         if (replacement === "runner_gain_agenda_point")
@@ -662,7 +725,12 @@ export function derivedFunctionSignals(
       signals.add("setup.memory");
     if (engine.hostedProgramCapacity !== undefined)
       signals.add("setup.program_host");
-    if (engine.modifiers?.some((modifier) => modifier.kind === "hand_size"))
+    if (
+      engine.modifiers?.some(
+        (modifier) =>
+          modifier.kind === "hand_size" && modifier.operation !== "decrease",
+      )
+    )
       signals.add("setup.hand_size");
     if (engine.restrictedHostedCreditSource !== undefined) {
       if (engine.restrictedHostedCreditSource.refresh)
@@ -686,6 +754,8 @@ export function derivedFunctionSignals(
           if (damageType === "core")
             signals.add("defense.brain_damage_prevention");
         }
+    if (engine.automaticTagAvoidance !== undefined)
+      signals.add("defense.tag_prevention");
     for (const source of engine.tagPreventionSources ?? []) {
       signals.add("defense.tag_prevention");
       if (source.cost.kind === "credit_and_forgo_next_action")
@@ -750,7 +820,8 @@ export function derivedTacticSignals(
   if (engine.corpRootRezCreditOutcome !== undefined)
     signals.add("economy.corp_credit_burst");
   for (const modifier of engine.modifiers ?? []) {
-    if (modifier.kind === "rez_cost") signals.add("ice.corp_rez_discount");
+    if (modifier.kind === "rez_cost" && modifier.appliesTo.cardType === "ice")
+      signals.add("ice.corp_rez_discount");
     if (
       modifier.kind === "ice_strength" &&
       entry.facts.side === "corp" &&
@@ -768,9 +839,10 @@ export function derivedTacticSignals(
         modifier.operation === "reduce" ? "discount" : "increase";
       signals.add(`remote.agenda_difficulty_${operation}`);
       signals.add(`score.agenda_difficulty_${operation}`);
-      signals.add(
-        `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
-      );
+      if (modifier.appliesTo.subtype !== undefined)
+        signals.add(
+          `score.${modifier.appliesTo.subtype}_difficulty_${operation}`,
+        );
     }
   }
   for (const access of engine.accessEffects ?? []) {
@@ -785,6 +857,7 @@ export function derivedTacticSignals(
       }
       if (
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters"
       )
         signals.add(accessDamageAmbushSignal(effect.damageType));

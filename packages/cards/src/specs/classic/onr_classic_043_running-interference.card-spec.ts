@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. During that run, the Corp must pay [X], in addition to the normal cost, to rez each piece of ice, where X is the rez cost of that piece of ice. \n\n(Double prep: Playing this costs two consecutive actions instead of one.)",
     localizations: {
+      fr: {
+        title: "Brouillage en cours de piratage",
+        rulesText:
+          "Effectuez un piratage. Pendant celui-ci, pour rezzer chaque glace, la Corpo doit payer [X] en plus du coût normal, X étant le coût de rez de cette glace.\n\n(Double préparation : jouer cette carte coûte deux actions consécutives au lieu d’une.)",
+      },
       de: {
         title: "Störfeuer",
         rulesText:

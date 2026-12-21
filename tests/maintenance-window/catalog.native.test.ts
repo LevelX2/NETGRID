@@ -8,12 +8,13 @@ import {
 import {
   createRuntimeCardsById,
   createRuntimeCardSnapshot,
+  validateSnapshot,
 } from "../../packages/catalog/src/index";
 import {
   buildEngineDeck,
+  CLASSIC_FORMAT_PROFILES,
   createDeckSnapshot,
   validateEditableDeck,
-  type DeckFormatProfile,
   type EditableDeck,
 } from "../../packages/decks/src/index";
 import {
@@ -21,12 +22,17 @@ import {
   validateGameState,
 } from "../../packages/engine/src/index";
 import standardDecks from "../../data/decks/standard-deck-catalog-1.0.0.json";
-import profiles from "../../data/decks/deck-format-profiles-1.3.0.json";
 
-const expectedIds = [622, ...Array.from({ length: 64 }, (_, i) => 624 + i)];
+// Reviewed cards remain required when the set grows.
+const requiredCardIds = [
+  622,
+  ...Array.from({ length: 111 }, (_, i) => 624 + i),
+  ...Array.from({ length: 42 }, (_, i) => 1216 + i),
+];
+const requiredCardIdSet = new Set(requiredCardIds);
 
 describe("Wartungsfenster as a normal additional set", () => {
-  it("discovers the implemented bilingual cards without test cards or registry adapters", () => {
+  it("retains the reviewed bilingual cards and discovers current set additions", () => {
     expect(getPublicSetView("maintenance-window")?.name).toBe(
       "Wartungsfenster / Maintenance Window",
     );
@@ -35,50 +41,62 @@ describe("Wartungsfenster as a normal additional set", () => {
       (c) => c.setId === "maintenance-window",
     );
     const discoveredIds = new Set(cards.map((c) => c.catalogCardId));
-    expect([...discoveredIds].sort((a, b) => a - b)).toEqual(expectedIds);
+    expect([...discoveredIds]).toEqual(expect.arrayContaining(requiredCardIds));
+    expect(discoveredIds.size).toBe(cards.length);
+    expect(validateSnapshot({ ...snapshot, cards })).toEqual({
+      ok: true,
+      errors: [],
+    });
     const publicIds = new Set(
       listPublicCardViews().map((c) => c.cardDefinitionId),
     );
     expect(publicIds.has(cardDefinitionId(621))).toBe(false);
     expect(publicIds.has(cardDefinitionId(623))).toBe(false);
     for (const card of cards) {
-      expect(card.statuses).toMatchObject({
-        playable: true,
-        human_playable: true,
-        ai_supported: true,
-        deck_legal: true,
-        format_legal: true,
-        blocked: false,
-      });
       const spec = authoredCardSpecByDefinitionId(card.catalogCardId);
-      expect(spec?.publication.status).toBe("active");
-      expect(spec?.text.rulesText.trim().length).toBeGreaterThan(0);
-      expect(
-        spec?.text.localizations?.de?.rulesText?.trim().length,
-      ).toBeGreaterThan(0);
+      expect(spec, String(card.catalogCardId)).toBeDefined();
+      expect(spec!.printings.map((printing) => printing.setId)).toContain(
+        "maintenance-window",
+      );
+      expect(card).toMatchObject({
+        title: spec!.identity.title,
+        side: spec!.identity.side,
+        type: spec!.identity.cardType,
+      });
+      expect(card.text, String(card.catalogCardId)).toBe(spec!.text.rulesText);
       expect(JSON.stringify(spec?.text)).not.toContain("\uFFFD");
       expect(Object.isFrozen(spec?.engine)).toBe(true);
+
+      if (requiredCardIdSet.has(card.catalogCardId)) {
+        expect(card.statuses).toMatchObject({
+          playable: true,
+          human_playable: true,
+          ai_supported: true,
+          deck_legal: true,
+          format_legal: true,
+          blocked: false,
+        });
+        expect(spec!.publication.status).toBe("active");
+        expect(spec!.text.rulesText.trim().length).toBeGreaterThan(0);
+        expect(
+          spec!.text.localizations?.de?.rulesText?.trim().length,
+        ).toBeGreaterThan(0);
+      }
     }
-    expect(
-      authoredCardSpecByDefinitionId(cardDefinitionId(625))?.text.localizations
-        ?.de?.rulesText,
-    ).toContain("Züge");
   });
 
   it("builds and starts ordinary validated Runner and Corp decks with the set", () => {
     const cardsById = createRuntimeCardsById();
     function deckFor(side: "corp" | "runner"): EditableDeck {
+      // New catalog entries must not replace this scenario's control decks.
+      const sourceId =
+        side === "runner"
+          ? "standard_runner_bit_denial_lock"
+          : "standard_corp_cheap_bag_tricks";
       const source = standardDecks.decks.find(
-        (d) =>
-          d.side === side &&
-          (side === "runner" ||
-            d.cards.some(
-              (entry) =>
-                cardsById[entry.cardId]?.type === "agenda" &&
-                cardsById[entry.cardId]?.numeric.agendaPoints === 2,
-            )),
+        (deck) => deck.standardDeckId === sourceId,
       );
-      if (!source) throw Error(`Missing standard ${side} deck`);
+      if (!source) throw Error(`Missing control deck ${sourceId}`);
       const cards = source.cards.map((c) => ({
         cardId: cardDefinitionId(c.cardId),
         quantity: c.quantity,
@@ -128,11 +146,11 @@ describe("Wartungsfenster as a normal additional set", () => {
     }
     const engineDecks = (["runner", "corp"] as const).map((side) => {
       const deck = deckFor(side);
-      const profile = profiles.profiles.find(
+      const profile = CLASSIC_FORMAT_PROFILES.find(
         (p) => p.profileId === deck.formatProfileId,
       );
       if (!profile) throw Error(`Missing format ${deck.formatProfileId}`);
-      const context = { cardsById, profile: profile as DeckFormatProfile };
+      const context = { cardsById, profile };
       expect(validateEditableDeck(deck, context).errors).toEqual([]);
       return buildEngineDeck(createDeckSnapshot(deck, context));
     });

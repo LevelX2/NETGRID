@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
+import { AccountRequired, returnToLogin } from "./PrivateAccess";
 import { useTranslations } from "use-intl/react";
 import {
   AccountClientError,
   acceptAccountInvite,
   acceptAccountReset,
   changeAccountPassword,
-  createAccountInvite,
   createAccountReset,
   loadAccountAccessPolicy,
   loadLocalAccountProfiles,
@@ -35,6 +35,7 @@ export type AccountSessionState = {
 };
 
 export function useAccountSession() {
+  const required = useContext(AccountRequired);
   const t = useTranslations("Account.session");
   const [state, setState] = useState<AccountSessionState>({
     status: "loading",
@@ -48,17 +49,21 @@ export function useAccountSession() {
   const [csrfToken, setCsrfToken] = useState("");
   const [refreshVersion, setRefreshVersion] = useState(0);
 
-  const becomeGuest = useCallback((error = "") => {
-    setCsrfToken("");
-    setState((current) => ({
-      ...current,
-      status: "guest",
-      account: null,
-      session: null,
-      error,
-      busy: false,
-    }));
-  }, []);
+  const becomeGuest = useCallback(
+    (error = "") => {
+      if (required) return returnToLogin();
+      setCsrfToken("");
+      setState((current) => ({
+        ...current,
+        status: "guest",
+        account: null,
+        session: null,
+        error,
+        busy: false,
+      }));
+    },
+    [required],
+  );
 
   useEffect(() => {
     if (state.busy) return;
@@ -73,6 +78,18 @@ export function useAccountSession() {
           restoreAccountSession(),
         ]);
         if (!isCurrent()) return;
+        if (
+          required &&
+          [sessionResult, policyResult].some(
+            (result) =>
+              result.status === "rejected" &&
+              result.reason instanceof AccountClientError &&
+              result.reason.status === 401,
+          )
+        ) {
+          window.location.replace("/");
+          return;
+        }
         if (policyResult.status === "rejected") throw policyResult.reason;
         if (
           sessionResult.status === "rejected" &&
@@ -127,7 +144,7 @@ export function useAccountSession() {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, [state.busy, refreshVersion, t]);
+  }, [state.busy, refreshVersion, t, required]);
 
   const runSessionStart = useCallback(
     async (operation: () => ReturnType<typeof loginAccount>) => {
@@ -149,7 +166,13 @@ export function useAccountSession() {
         setState((current) => ({
           ...current,
           busy: false,
-          error: error instanceof Error ? error.message : t("requestFailed"),
+          error:
+            error instanceof AccountClientError &&
+            error.code === "login_name_unavailable"
+              ? t("loginTaken")
+              : error instanceof Error
+                ? error.message
+                : t("requestFailed"),
         }));
         return false;
       }
@@ -204,10 +227,17 @@ export function useAccountSession() {
     [runSessionStart, t],
   );
   const acceptInvite = useCallback(
-    (inviteToken: string, password: string) =>
+    (
+      inviteToken: string,
+      loginName: string,
+      displayName: string,
+      password: string,
+    ) =>
       runSessionStart(() =>
         acceptAccountInvite({
           inviteToken,
+          loginName,
+          displayName,
           password,
           deviceLabel: browserDeviceLabel(t("unknownDevice")),
         }),
@@ -291,29 +321,6 @@ export function useAccountSession() {
     [becomeGuest, csrfToken, t],
   );
 
-  const createInvite = useCallback(
-    async (loginName: string, displayName: string) => {
-      setState((current) => ({ ...current, busy: true, error: "" }));
-      try {
-        const created = await createAccountInvite({
-          loginName,
-          displayName,
-          csrfToken,
-        });
-        setState((current) => ({ ...current, busy: false }));
-        return created;
-      } catch (error) {
-        setState((current) => ({
-          ...current,
-          busy: false,
-          error: error instanceof Error ? error.message : t("inviteFailed"),
-        }));
-        return null;
-      }
-    },
-    [csrfToken, t],
-  );
-
   const createReset = useCallback(
     async (loginName: string) => {
       setState((current) => ({ ...current, busy: true, error: "" }));
@@ -335,6 +342,7 @@ export function useAccountSession() {
 
   return {
     ...state,
+    required,
     csrfToken,
     retry: () => {
       setState((current) => ({ ...current, error: "" }));
@@ -349,7 +357,6 @@ export function useAccountSession() {
     logout,
     revokeAll,
     changePassword,
-    createInvite,
     createReset,
   };
 }

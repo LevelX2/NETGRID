@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   currentCorpRootToHqQuote,
   corpRootToHqPreservationValue,
@@ -24,9 +25,9 @@ function facts(input: AiDecisionInput) {
   const run = input.playerView.run;
   const runId = run?.runId;
   const server = input.playerView.servers.find((s) =>
-    s.root.some((c) => c.instanceId === choice.sourceCardInstanceId),
+    visibleInstalledRoot(s).some((c) => c.instanceId === choice.sourceCardInstanceId),
   );
-  const card = server?.root.find(
+  const card = visibleInstalledRoot(server).find(
     (c) => c.instanceId === choice.sourceCardInstanceId,
   );
   const rule =
@@ -61,7 +62,7 @@ function facts(input: AiDecisionInput) {
   )
     throw Error("corp_root_to_hq_engine_binding_invalid");
   const targets = choice.options.map((o) => {
-    const target = server.root.find((c) => c.instanceId === o.value);
+    const target = visibleInstalledRoot(server).find((c) => c.instanceId === o.value);
     const spec =
       target?.definitionId === undefined
         ? undefined

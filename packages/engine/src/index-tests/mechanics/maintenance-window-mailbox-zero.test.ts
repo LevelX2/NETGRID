@@ -51,7 +51,7 @@ describe("Mailbox Zero", () => {
     const handSize = getPlayerView(f.state, "runner").own.maxHandSize;
     const grip = f.state.runner.grip.length;
     const stack = f.state.runner.stack.length;
-    expect(stack).toBeGreaterThanOrEqual(4);
+    expect(stack).toBeGreaterThanOrEqual(3);
     const offered = getLegalActions(f.state, "runner").find(
       (a) => a.type === "activated_card_ability" && a.source === f.first,
     )!;
@@ -64,8 +64,8 @@ describe("Mailbox Zero", () => {
     expect(state.runner.clicks).toBe(before.runner.clicks - 1);
     expect(state.cardInstances[f.first]!.maintenance).toBe(true);
     expect(state.cardInstances[f.second]!.maintenance).not.toBe(true);
-    expect(state.runner.grip).toHaveLength(grip + 4);
-    expect(state.runner.stack).toHaveLength(stack - 4);
+    expect(state.runner.grip).toHaveLength(grip + 3);
+    expect(state.runner.stack).toHaveLength(stack - 3);
     expect(getPlayerView(state, "runner").own.maxHandSize).toBe(handSize - 1);
     expect(
       getLegalActions(state, "runner").some(
@@ -96,7 +96,7 @@ describe("Mailbox Zero", () => {
       (a) => a.type === "activated_card_ability" && a.source === f.first,
     );
     expect(state.cardInstances[f.first]!.maintenance).toBe(true);
-    expect(state.runner.grip).toHaveLength(grip + 8);
+    expect(state.runner.grip).toHaveLength(grip + 6);
     const replay = replayEvents(
       before,
       state.eventLog.slice(before.eventLog.length),

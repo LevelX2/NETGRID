@@ -31,7 +31,8 @@ export function runPurposeForEvaluation(
   if (evaluation.fortIceTrashObjective) return "access";
   if (
     evaluation.scoreThreat ||
-    evaluation.prerunReserveQuote?.riskTolerance === "terminal_remote_last_chance"
+    evaluation.prerunReserveQuote?.riskTolerance ===
+      "terminal_remote_last_chance"
   ) {
     return "contest";
   }
@@ -59,6 +60,77 @@ export function runPurposeForEvaluation(
   return evaluation.targetKind === "remote" ? "contest" : "access";
 }
 
+export function runnerTerminalCentralAccess(
+  input: AiDecisionInput,
+  evaluation: RunnerRunTargetEvaluation,
+): boolean {
+  return (
+    runnerRunProjectionPreservesNormalAccess(
+      input,
+      evaluation.runActionProjection,
+    ) &&
+    (evaluation.targetServerId === "hq" ||
+      evaluation.targetServerId === "rd") &&
+    evaluation.knownAccessState !== "known_no_current_payoff" &&
+    input.playerView.own.agendaPoints >= input.playerView.agendaPointsToWin - 1
+  );
+}
+
+/** Only a payable normal basic run can use the actual restricted payment.
+ * The gross path cost remains binding for the encounter and all support. */
+export function runnerCentralProbeLiquidCost(
+  evaluation: RunnerRunTargetEvaluation,
+): number | undefined {
+  const quote = evaluation.routeQuote;
+  const reserve = evaluation.prerunReserveQuote;
+  if (
+    !quote ||
+    (evaluation.targetServerId !== "hq" &&
+      evaluation.targetServerId !== "rd") ||
+    evaluation.accessServerId !== evaluation.targetServerId ||
+    evaluation.runActionProjection.sourceKind !== "basic_action" ||
+    evaluation.runActionProjection.structure !== "direct_start_run" ||
+    evaluation.runActionProjection.accessReplacement ||
+    evaluation.pathPassability !== "reachable" ||
+    evaluation.accessPayoff !== "unknown" ||
+    evaluation.fundingNeed.reason !== "none" ||
+    (evaluation.recommendation !== "run_now" &&
+      evaluation.recommendation !== "run_if_free") ||
+    (reserve?.status !== "satisfied" && reserve?.status !== "not_required") ||
+    quote.reachability === "no_access" ||
+    quote.fundingGap !== 0 ||
+    quote.effects.length > 0 ||
+    quote.conditionalReasons.some(
+      (reason) => reason !== "unknown_ice_on_route",
+    ) ||
+    quote.conditionalRiskReasons?.length ||
+    quote.preRunPreparation ||
+    evaluation.pathCost !== quote.guaranteedKnownCost ||
+    quote.knownCost !== quote.guaranteedKnownCost
+  )
+    return undefined;
+  const restricted = quote.restrictedCreditsSpent ?? 0;
+  const liquid = evaluation.pathCost - restricted;
+  if (
+    !Number.isSafeInteger(restricted) ||
+    restricted < 0 ||
+    !Number.isSafeInteger(liquid) ||
+    liquid < 0 ||
+    quote.availableCredits - evaluation.creditsAfterRun !== liquid
+  )
+    return undefined;
+  return liquid;
+}
+
+function withinInformationBudget(evaluation: RunnerRunTargetEvaluation) {
+  if (evaluation.pathCost <= INFORMATION_PROBE_KNOWN_PATH_CREDIT_BUDGET)
+    return true;
+  const liquid = runnerCentralProbeLiquidCost(evaluation);
+  return (
+    liquid !== undefined && liquid <= INFORMATION_PROBE_KNOWN_PATH_CREDIT_BUDGET
+  );
+}
+
 export function runnerInformationProbeCanUseQuotedPath(
   evaluation: RunnerRunTargetEvaluation,
   directlyConvertible: boolean,
@@ -70,10 +142,7 @@ export function runnerInformationProbeCanUseQuotedPath(
   ) {
     return false;
   }
-  if (
-    terminalCentralAccess ||
-    evaluation.pathCost <= INFORMATION_PROBE_KNOWN_PATH_CREDIT_BUDGET
-  ) {
+  if (terminalCentralAccess || withinInformationBudget(evaluation)) {
     return true;
   }
   if (!directlyConvertible) return false;
@@ -87,7 +156,7 @@ export function runnerInformationProbeKnownPathIsAdmitted(
 ): boolean {
   return (
     terminalCentralAccess ||
-    evaluation.pathCost <= INFORMATION_PROBE_KNOWN_PATH_CREDIT_BUDGET ||
+    withinInformationBudget(evaluation) ||
     evaluation.evidence.some(
       (entry) =>
         entry === "central_memory_payoff:partial_known" ||

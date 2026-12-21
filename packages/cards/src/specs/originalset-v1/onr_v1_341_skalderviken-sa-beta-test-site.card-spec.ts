@@ -14,6 +14,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Black ice costs [2] less to rez while this asset is rezzed.",
     localizations: {
+      fr: {
+        title: "Site bêta de Skälderviken SA",
+        rulesText:
+          "Tant que cet atout est rezzé, les glaces Noires coûtent [2] de moins à rezzer.",
+      },
       de: {
         title: "Skälderviken SA – Betatest",
         rulesText:

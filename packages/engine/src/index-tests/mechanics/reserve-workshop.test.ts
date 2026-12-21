@@ -24,15 +24,15 @@ import {
 } from "../../test-fixtures/reserve-workshop-fixture";
 afterEach(() => vi.restoreAllMocks());
 
-it("pays a hand chip, keeps the spare inactive, declines then installs Aster at a later own turn; replays", () => {
+it("retains the hand chip, keeps the spare inactive, declines then installs Aster at a later own turn; replays", () => {
   const f = reserveWorkshopFixture(),
     before = structuredClone(f.state);
   let state = installWorkshop(f.state, f.source);
   const clicks = state.runner.clicks,
     memory = runnerMemoryLimit(state);
-  state = prepareWorkshop(state, f.source, f.target, f.material);
+  state = prepareWorkshop(state, f.source, f.target);
   expect(state.runner.clicks).toBe(clicks - 1);
-  expect(state.runner.heap).toContain(f.material);
+  expect(state.runner.grip).toContain(f.material);
   expect(state.runner.heap).not.toContain(f.target);
   expect(state.cardInstances[f.target]!.counters?.bit ?? 0).toBe(0);
   expect(runnerMemoryLimit(state)).toBe(memory);
@@ -50,7 +50,6 @@ it("pays a hand chip, keeps the spare inactive, declines then installs Aster at 
     ).toContainEqual(
       expect.objectContaining({
         status: "prepared",
-        materialDefinitionId: 346,
         targetDefinitionId: 668,
         actions: 1,
       }),
@@ -70,13 +69,13 @@ it("pays a hand chip, keeps the spare inactive, declines then installs Aster at 
     (o) => o.runnerInstallAction,
   )!;
   expect(option.runnerInstallAction!.costs).toEqual([
-    { clicks: 0, credits: 1 },
+    { clicks: 0, credits: 0 },
   ]);
   const credits = state.runner.credits,
     actions = state.runner.clicks;
   state = applyChoice(state, "runner", option.id);
   expect(state.runner.rig.hardware).toContain(f.target);
-  expect(state.runner.credits).toBe(credits - 1);
+  expect(state.runner.credits).toBe(credits);
   expect(state.runner.clicks).toBe(actions);
   expect(runnerMemoryLimit(state)).toBe(memory + 1);
   expect(state.cardInstances[f.target]!.counters?.bit).toBe(3);
@@ -90,19 +89,19 @@ it("pays a hand chip, keeps the spare inactive, declines then installs Aster at 
   expect(replay.actualFinalStateHash).toBe(hashState(state));
 });
 
-it("requires both targets before any payment, distinguishes same-title instances and rejects stale/altered bindings", () => {
+it("binds only the heap target, accepts an empty hand and rejects forged chip costs and stale actions", () => {
   const f = reserveWorkshopFixture(346);
   let state = installWorkshop(f.state, f.source);
   const action = getLegalActions(state, "runner").find(
-    (a) => a.payload?.secondTargetCardId === f.material,
+    (a) => a.source === f.source && a.payload?.targetCardId === f.target,
   )!;
   expect(action.payload?.targetCardId).toBe(f.target);
   const broken = structuredClone(action);
-  broken.payload!.secondTargetCardId = f.target;
+  broken.payload!.secondTargetCardId = f.material;
   const hash = hashState(state);
   expect(() => executeRunnerReserveTrade(state, broken)).toThrow();
   expect(hashState(state)).toBe(hash);
-  for (const removed of [f.target, f.material]) {
+  for (const removed of [f.target]) {
     const copy = structuredClone(state);
     removeFromAllZones(copy, removed);
     copy.runner.stack.push(removed);
@@ -119,11 +118,14 @@ it("requires both targets before any payment, distinguishes same-title instances
     "runner",
     (a) => a.type === "install_card" && a.source === f.material,
   );
-  expect(
-    getLegalActions(installed, "runner").some((a) => a.source === f.source),
-  ).toBe(false);
-  state = prepareWorkshop(state, f.source, f.target, f.material);
-  expect(state.runner.heap).toContain(f.material);
+  expect(installed.runner.grip).toHaveLength(0);
+  const emptyHand = prepareWorkshop(installed, f.source, f.target);
+  expect(emptyHand.runner.rig.hardware).toContain(f.material);
+  expect(emptyHand.cardInstances[f.target]!.programReserve?.sourceCardId).toBe(
+    f.source,
+  );
+  state = prepareWorkshop(state, f.source, f.target);
+  expect(state.runner.grip).toContain(f.material);
   expect(
     getLegalActions(state, "runner").some((a) => a.source === f.source),
   ).toBe(false);
@@ -137,13 +139,13 @@ it("requires both targets before any payment, distinguishes same-title instances
   ).toBe(false);
 });
 
-it.each([346, 668])(
+it.each([346, 668, 351])(
   "retains an unpaid target and applies the zero floor on actual installation (%i)",
   (id) => {
     let f = preparedWorkshop(id);
     f.state.runner.credits = 0;
     let state = nextTradeTurn(f.state);
-    if (id === 668) {
+    if (id === 351) {
       expect(state.pendingChoice!.options.map((o) => o.id)).toEqual(["keep"]);
       state = applyChoice(state, "runner", "keep");
       expect(state.specialZones?.setAside).toContain(f.target);
@@ -221,9 +223,6 @@ it("starts Pico's private inspection only at actual installation and resumes the
 it("keeps two workshops independent, replaces a deck only on installation and preserves installed hardware after source loss", () => {
   const f = reserveWorkshopFixture(349, [{ id: 349, quantity: 2 }]);
   const second = moveDistinctRunnerCardToGrip(f.state, 1242, [f.source]);
-  const secondMaterial = moveDistinctRunnerCardToGrip(f.state, 346, [
-    f.material,
-  ]);
   const secondTarget = moveDistinctRunnerCardToGrip(f.state, 349, [f.target]);
   const oldDeck = moveDistinctRunnerCardToGrip(f.state, 349, [
     f.target,
@@ -249,14 +248,8 @@ it("keeps two workshops independent, replaces a deck only on installation and pr
     installWorkshop(f.state, f.source),
     f.source,
     f.target,
-    f.material,
   );
-  state = prepareWorkshop(
-    installWorkshop(state, second),
-    second,
-    secondTarget,
-    secondMaterial,
-  );
+  state = prepareWorkshop(installWorkshop(state, second), second, secondTarget);
   expect(state.runner.rig.hardware).toContain(oldDeck);
   state = nextTradeTurn(state);
   expect(state.pendingChoice?.source).toMatch(/runner_start.order/);
@@ -392,7 +385,7 @@ it("keeps origin, material cost and settlement independent through the common na
             if (id !== 1242) return impl;
             const {
               trashGripSubtype: _material,
-              retainOnDecline: _retain,
+              decline: _decline,
               ...rule
             } = impl!.runnerReserveTrade!;
             return {
@@ -402,7 +395,7 @@ it("keeps origin, material cost and settlement independent through the common na
                 fromZone,
                 saleCredits,
                 ...(materialCost ? { trashGripSubtype: "chip" } : {}),
-                ...(retain ? { retainOnDecline: true as const } : {}),
+                decline: retain ? "keep" : "return",
               },
             };
           });

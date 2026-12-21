@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Prevents up to 2 net and/or core damage total each turn.",
     localizations: {
+      fr: {
+        title: "Bouclier de force",
+        rulesText:
+          "Prévient jusqu’à 2 dégâts réseau et/ou cérébraux au total par tour.",
+      },
       de: {
         title: "Kraftschild",
         rulesText:

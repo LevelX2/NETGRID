@@ -1,15 +1,37 @@
 "use client";
 import type { ReactNode, Ref } from "react";
 import type { ChronicleWidth } from "@netgrid/shared";
-import { ActionPanelFloatButton } from "../actions/ActionControls";
+import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
+import { BoardCardTable, type BoardCardTableState } from "./board-card-order";
+
+function observeBoardTop(board: HTMLElement | null) {
+  if (!board) return;
+  const main = board.parentElement!;
+  const update = () => {
+    const top = `${Math.max(0, Math.ceil(board.getBoundingClientRect().top))}px`;
+    if (main.style.getPropertyValue("--board-top") !== top)
+      main.style.setProperty("--board-top", top);
+  };
+  // Notices above the grid can move it without resizing the board itself.
+  const observer = new ResizeObserver(update);
+  observer.observe(main.parentElement!);
+  observer.observe(main);
+  const stop = observeMatchViewport(update);
+  return () => {
+    stop();
+    observer.disconnect();
+    main.style.removeProperty("--board-top");
+  };
+}
+
 type GameScreenProps = {
+  cardTable?: BoardCardTableState;
   chronicleWidth: ChronicleWidth;
   rightRailCollapsed: boolean;
   statusPanelsRef: Ref<HTMLElement>;
   phoneBoard: boolean;
   playerBars: boolean;
   inlineRun: boolean;
-  onFloatPanel: (() => void) | undefined;
   opponentPanel: ReactNode;
   playerPanel: ReactNode;
   scoredActions: ReactNode;
@@ -19,18 +41,18 @@ type GameScreenProps = {
   actions: ReactNode;
   specialZones: ReactNode;
   children: ReactNode;
-  logContent: ReactNode;
+  railRef: Ref<HTMLElement>;
   phoneBar: ReactNode;
   desktopHand: ReactNode;
 };
 export function GameScreen({
+  cardTable,
   chronicleWidth,
   rightRailCollapsed,
   statusPanelsRef,
   phoneBoard,
   playerBars,
   inlineRun,
-  onFloatPanel,
   opponentPanel,
   playerPanel,
   scoredActions,
@@ -40,40 +62,48 @@ export function GameScreen({
   actions,
   specialZones,
   children,
-  logContent,
+  railRef,
   phoneBar,
   desktopHand,
 }: GameScreenProps) {
-  return (
+  const screen = (
     <div
       className={`main chronicle-${chronicleWidth}${rightRailCollapsed ? " rightRailCollapsed" : ""}`}
       data-testid="active-game"
     >
       <aside className="column panel sidePanel" ref={statusPanelsRef}>
-        {!playerBars && opponentPanel}
-        {pacing}
-        {!phoneBoard && onFloatPanel && (
-          <div className="turnActionTools">
-            <ActionPanelFloatButton onFloat={onFloatPanel} />
+        <div className="panel sidePanelInfo">
+          {!playerBars && opponentPanel}
+          {pacing}
+          {playerBars ? scoredActions : playerPanel}
+          {specialZones}
+        </div>
+        {!phoneBoard && (
+          <div className="panel actionDock">
+            {inlineRun && runWindow}
+            {actions}
           </div>
         )}
-        {!phoneBoard && inlineRun && runWindow}
-        {!phoneBoard && actions}
-        {playerBars ? scoredActions : playerPanel}
-        {specialZones}
       </aside>
-      <section className="board boardPanel" data-testid="active-board">
+      <section
+        ref={observeBoardTop}
+        className="board boardPanel"
+        data-testid="active-board"
+      >
         {!playerBars && matchClock}
         {children}
       </section>
       {phoneBoard ? (
         phoneBar
-      ) : (
-        <aside className="log panel rightRail">
-          {!rightRailCollapsed && logContent}
-        </aside>
-      )}
+      ) : !rightRailCollapsed ? (
+        <aside className="log panel rightRail matchRail" ref={railRef} />
+      ) : null}
       {desktopHand}
     </div>
+  );
+  return (
+    <BoardCardTable.Provider value={cardTable ?? null}>
+      {screen}
+    </BoardCardTable.Provider>
   );
 }

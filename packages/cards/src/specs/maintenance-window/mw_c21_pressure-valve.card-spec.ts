@@ -23,6 +23,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Régulateur de charge",
+        rulesText:
+          "Une fois par piratage : La glace rencontrée sur ce fort gagne +4 en force pour cette rencontre et reçoit 1 marqueur de tension à la fin de la rencontre (−1 en force par marqueur ; force totale minimale 0).\n\nRéparation : 1 action + 1 crédit : Retirez tous les marqueurs de tension d’une de vos glaces de ce fort qui en porte.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("boost_current_encounter_ice_strength"),
+            actionLabel: "Régulateur de charge : +4 en force pour cette rencontre",
+          },
+          {
+            capabilityKey: capabilityKey("remove_local_ice_strain"),
+            actionLabel: "Régulateur de charge : retirer tous les marqueurs de tension d’une glace de ce fort",
+          },
+        ],
+      },
       de: {
         title: "Lastregler",
         rulesText:

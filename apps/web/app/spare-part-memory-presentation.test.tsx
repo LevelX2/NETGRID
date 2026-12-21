@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -14,7 +15,7 @@ import {
 import { sellHardware } from "../../../packages/engine/src/test-fixtures/still-worth-something";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { CardView } from "../features/cards/CardView";
-import { SpecialZonesStrip } from "../features/game-board/SpecialZonesStrip";
+import { SparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import {
   runAwareActionButtonLabel,
   boardCardActionLabel,
@@ -122,16 +123,22 @@ it.each(["de", "en", "fr"] as const)(
               messages={messages[locale]}
               timeZone="UTC"
             >
-              <SpecialZonesStrip
+              <SparePartBoard
                 view={buildMatchPlayerOffer(view)}
-                cardDetailsById={{}}
-                displayMode="text-card"
+                selected={f.target}
                 compact={compact}
-                onAction={() => {}}
               />
             </IntlProvider>,
           );
-          expect(html).toContain("special-zones");
+          expect(html).not.toContain("special-zones");
+          expect(html).toContain(`data-host-card-id="${f.source}"`);
+          expect(html).toContain("runnerHostedCardConnector");
+          expect(html).toContain(
+            { de: "Ersatzteil", en: "Spare part", fr: "Pièce de rechange" }[
+              locale
+            ],
+          );
+
           expect(html).toContain("Zetatech");
         }
       }
@@ -160,7 +167,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(titles[1231]!.title);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,

@@ -1,3 +1,4 @@
+import { addRezzedCorpIceForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 import { runnerSurplusProbeReserve } from "./surplus-probe-reserve";
 import { runnerSurplusProbeHasCoveredTagPath } from "../../plans/runner-run-purpose";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
@@ -330,7 +331,7 @@ it("requires a complete avoidance quote for every potential tag on the same path
 
 it("keeps the economy goal but releases surplus against an empty, affordable remote", () => {
   const state = position(16);
-  RealEngineFixtureBuilder.forState(state).withRezzedCorpIceOnServer("r1", 642);
+  addRezzedCorpIceForTest(state, 642, "r1", "affordable");
   expect(validateGameState(state).ok).toBe(true);
   const input = inputFor(state);
   const targets = evaluateRunnerRunTargets({ input });
@@ -349,7 +350,7 @@ it("keeps the economy goal but releases surplus against an empty, affordable rem
 it("retains the surcharge for an occupied remote or a missing breaker", () => {
   const state = position(16);
   const board = RealEngineFixtureBuilder.forState(state);
-  board.withRezzedCorpIceOnServer("r1", 642);
+  addRezzedCorpIceForTest(state, 642, "r1", "affordable");
   const reserve = () => {
     const input = inputFor(state);
     return runnerSurplusProbeReserve(

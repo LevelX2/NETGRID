@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { visibleBreakerCoverageQuote } from "@netgrid/engine";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -10,7 +11,10 @@ import {
 import { readPostInstallSourceRezBranches } from "./post-install-source-rez-branches";
 import { visibleIcePathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
-import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
+import type {
+  CorpDefenseSignal,
+  CorpGenericDefenseSignal,
+} from "../../plans/corp-defense-contracts";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -36,6 +40,7 @@ import {
   readCorpPublicOffServerAccessThreat,
 } from "./corp-central-defense-facts-adapter";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
+import { scorePreservesHqAccessProtection } from "./score-hq-access-protection";
 import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
 import { terminalOffServerTraceBudget } from "./terminal-off-server-trace";
 import {
@@ -250,7 +255,9 @@ export function corpIceInstallDefenseProfile(
     hasImmediateStop:
       profile.hasImmediateStop ||
       quote.conditionalEncounterEffects?.some(
-        (effect) => effect.kind === "corp_paid_add_end_the_run_subroutine",
+        (effect) =>
+          effect.kind === "corp_paid_add_end_the_run_subroutine" ||
+          effect.kind === "random_encounter_run_end",
       ) === true,
   };
 }
@@ -330,6 +337,11 @@ export function corpGlobalDefenseInstallRoute(
   serverId: string,
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
   facts: CorpDefenseDomainSignalFacts,
+  observe?: (
+    actionId: string,
+    fort: string,
+    a: CorpGlobalDefenseInstallRouteAssessment,
+  ) => void,
 ):
   | Readonly<{
       disposition: "productive" | "funding_only";
@@ -352,6 +364,7 @@ export function corpGlobalDefenseInstallRoute(
     centralAllocation,
     facts,
   );
+  observe?.(candidate.actionId, serverId, assessment);
   return assessment.knowledge === "known" &&
     assessment.disposition !== "effect_missing"
     ? {
@@ -371,6 +384,7 @@ export function corpQualitativeIceStagingSignal(
   facts: CorpDefenseDomainSignalFacts,
   layeredParent?: CorpLayeredIceStagingParent,
   paymentBudget?: Readonly<{ credits: number; clicks: number }>,
+  requestedLayer?: string,
 ): CorpDefenseSignal | undefined {
   const isCentral = serverId === "hq" || serverId === "rd";
   const isExistingRemote = isRemoteServerId(serverId);
@@ -383,7 +397,7 @@ export function corpQualitativeIceStagingSignal(
   );
   if (!server && !isBoundNewRemote) return undefined;
   const serverIce = server?.ice ?? [];
-  const serverRoot = server?.root ?? [];
+  const serverRoot = visibleInstalledRoot(server);
   const terminalCentralAdditionalLayer =
     isCentral &&
     serverIce.length >= 1 &&
@@ -392,8 +406,13 @@ export function corpQualitativeIceStagingSignal(
       input,
       serverId: serverId as "hq" | "rd",
     })?.threat === "terminal";
+  const extraCentral =
+    isCentral &&
+    requestedLayer === candidate.actionId &&
+    centralAllocation?.status === "known";
   if (
     serverIce.length > 0 &&
+    !extraCentral &&
     !terminalCentralAdditionalLayer &&
     !(isExistingRemote && layeredParent)
   ) {
@@ -408,6 +427,7 @@ export function corpQualitativeIceStagingSignal(
   if (isCentral) {
     if (
       !terminalCentralAdditionalLayer &&
+      !extraCentral &&
       (centralAllocation?.status === "known"
         ? centralAllocation.selectedServerId !== serverId
         : !bothCentralsEmpty)
@@ -500,8 +520,9 @@ export function corpQualitativeIceStagingSignal(
   // Earlier staging retains its funding-prefix contract; funded layers remain
   // independently eligible for the existing protection assessment.
   if (
-    terminalCentralAdditionalLayer &&
-    available.clicks === candidate.costProfile.clickCost &&
+    (extraCentral ||
+      (terminalCentralAdditionalLayer &&
+        available.clicks === candidate.costProfile.clickCost)) &&
     rezFundingGap > 0
   ) {
     return undefined;
@@ -559,7 +580,8 @@ export function corpQualitativeIceStagingSignal(
     ...(centralPressure && centralPressure !== "none"
       ? { centralPressure }
       : {}),
-    immediateInstallSupport: true,
+    // A discretionary central investment does not continue a locked payment sequence.
+    immediateInstallSupport: !extraCentral,
     value: terminalCentralAdditionalLayer
       ? 18
       : layeredRemoteValue !== undefined
@@ -818,6 +840,7 @@ export function corpSpendConsumesKnownCentralRezReserve(
     | {
         kind: "funded_terminal_score_admission";
         leavingHqCardId?: string;
+        securedAgendaPoints?: number;
       }
     | {
         /** Already paid in this exact profile's expense, not a second reserve. */
@@ -884,8 +907,10 @@ function centralRezReserveConsumedBySpend(
   function fundedCredits(balance: number, remainingClicks: number) {
     const additional = Math.max(
       0,
-      ...basicFunding.map((funding) =>
-        Math.floor(Math.max(0, remainingClicks) / funding.clicks) * funding.gain,
+      ...basicFunding.map(
+        (funding) =>
+          Math.floor(Math.max(0, remainingClicks) / funding.clicks) *
+          funding.gain,
       ),
     );
     return balance + additional;
@@ -913,7 +938,7 @@ function centralProtectionClaimLost(
   if (availableAfter >= availableBefore) return undefined;
   const liquidTerminalScore =
     claimScope?.kind === "funded_terminal_score_admission";
-  const { claims } = corpServerProtectionClaims(
+  const { claims, unknownServerIds } = corpServerProtectionClaims(
     input,
     liquidTerminalScore ? claimScope.leavingHqCardId : undefined,
     {
@@ -944,6 +969,21 @@ function centralProtectionClaimLost(
       claim.credits > availableBefore
     )
       continue;
+    if (
+      liquidTerminalScore &&
+      claim.serverId === "hq" &&
+      claim.credits > availableAfter &&
+      claims.length === 1 &&
+      unknownServerIds.length === 0 &&
+      claimScope.leavingHqCardId !== undefined &&
+      claimScope.securedAgendaPoints !== undefined &&
+      scorePreservesHqAccessProtection(input, claim, {
+        agendaId: claimScope.leavingHqCardId,
+        points: claimScope.securedAgendaPoints,
+        endCredits: availableAfter,
+      })
+    )
+      return undefined;
     availableBefore -= claim.credits;
     const prepaidIceId =
       claimScope?.kind === "bound_fixed_rez_profile"
@@ -951,7 +991,8 @@ function centralProtectionClaimLost(
         : undefined;
     const prepaidCost =
       prepaidIceId !== undefined && claim.iceIds.includes(prepaidIceId)
-        ? input.playerView.servers.find((server) => server.id === claim.serverId)
+        ? input.playerView.servers
+            .find((server) => server.id === claim.serverId)
             ?.ice.find((ice) => ice.instanceId === prepaidIceId)
             ?.effectiveRezCostQuote
         : undefined;
@@ -974,12 +1015,13 @@ const GLOBAL_DEFENSE_ACCESS_TARGET = { numerator: 1, denominator: 2 };
 export function assessGlobalDefenseEntrance(
   input: AiDecisionInput,
   server: AiDecisionInput["playerView"]["servers"][number],
-  available: Readonly<{ credits: number; clicks: number }> = input.playerView.own,
+  available: Readonly<{ credits: number; clicks: number }> = input.playerView
+    .own,
 ) {
   const view = input.playerView;
   return assessBestFundedCorpScoreProtection({
     serverIce: server.ice,
-    serverRoot: server.root,
+    serverRoot: visibleInstalledRoot(server),
     runnerRig: view.opponent.rig ?? [],
     runnerSetAside: view.specialZones?.setAside ?? [],
     ...(view.opponent.memoryUsed !== undefined
@@ -997,6 +1039,88 @@ export function assessGlobalDefenseEntrance(
     scoreReserve: GLOBAL_DEFENSE_SCORE_RESERVE,
     maximumRunnerAccessSuccessProbability: GLOBAL_DEFENSE_ACCESS_TARGET,
   });
+}
+
+/** Budget for a second central, conditional on keeping the first available.
+ * The two individual quotes stay in the current Engine credit frame. */
+export function centralPairBudget(
+  input: AiDecisionInput,
+  serverId: string,
+  allocation: CorpCorePlanDomain["centralDefenseAllocation"],
+  route: NonNullable<CorpGenericDefenseSignal["installRoute"]>,
+) {
+  const { own, servers, stateVersion } = input.playerView;
+  const p = route.projection;
+  if (
+    (serverId !== "hq" && serverId !== "rd") ||
+    allocation?.status !== "known" ||
+    allocation.selectedServerId === serverId ||
+    allocation.canonicalNearTieCandidateServerIds.length ||
+    allocation.hqHold.status !== "ineligible" ||
+    allocation.evidence[allocation.selectedServerId].threat !== "material" ||
+    allocation.evidence[serverId].threat !== "none" ||
+    !servers.some((s) => s.id === serverId && s.ice.length === 0) ||
+    own.installRezOnlyCredits ||
+    route.disposition !== "productive" ||
+    route.progressKind !== "engine_certified_access" ||
+    !p.funded ||
+    !p.preservesReserves ||
+    p.effect !== "satisfied" ||
+    p.targetServerId !== serverId ||
+    p.after.rezSearchIncomplete ||
+    p.after.totalSelectedAgendaPointCost !== 0 ||
+    p.after.protection.runnerAccessSuccessProbability.numerator !== 0 ||
+    p.selectedRezCosts.length !== 1 ||
+    p.selectedRezCosts[0]!.iceInstanceId !== p.sourceCardInstanceId ||
+    p.creditsAfterDefense !==
+      own.credits - p.installCredits - p.after.totalSelectedRezCost ||
+    p.clicksAfterDefense !== own.clicks - p.installClicks
+  )
+    return;
+  const fort = allocation.selectedServerId;
+  const claim = corpServerProtectionClaims(input, undefined, {
+    centralOnly: true,
+    includeMaterialTax: true,
+  }).claims.find((c) => c.serverId === fort && !c.terminal);
+  if (
+    !claim ||
+    claim.observedAtStateVersion !== stateVersion ||
+    claim.credits <= 0 ||
+    claim.credits > own.credits ||
+    claim.iceIds.length !== 1
+  )
+    return;
+  const ice = servers
+    .find((s) => s.id === fort)
+    ?.ice.find((c) => c.instanceId === claim.iceIds[0]);
+  const q = ice?.effectiveRezCostQuote;
+  if (
+    !ice ||
+    ice.rezzed !== false ||
+    !q?.complete ||
+    q.costKind !== "fixed" ||
+    q.context !== "installed" ||
+    q.expiresAtStateVersion !== stateVersion ||
+    q.cardId !== ice.instanceId ||
+    q.targetServerId !== fort ||
+    q.projectedServerId !== fort ||
+    q.mandatoryAdditionalCosts.agendaPoints !== 0 ||
+    q.finalCredits !== claim.credits
+  )
+    return;
+  const target =
+    claim.credits +
+    p.installCredits +
+    p.after.totalSelectedRezCost +
+    p.after.totalScoreReserveCredits;
+  return {
+    fort,
+    ice: ice.instanceId,
+    credits: claim.credits,
+    target,
+    gap: Math.max(0, target - own.credits),
+    stateVersion,
+  };
 }
 
 export function corpGlobalDefenseInstallRouteAssessment(

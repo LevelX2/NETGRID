@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After a successful run on Archives, before the first access, you may forgo all accesses for that run. Instead, privately look at all cards currently stored in HQ.",
+      "After a successful run on Archives, before the first access, you may forgo all accesses for that run. Instead, privately look at all cards currently stored in HQ and gain 2 credits.",
     flavorText: "Head office kept talking.",
     capabilityText: [
       {
@@ -20,10 +20,22 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Les murs ont des oreilles",
+        rulesText:
+          "Après un piratage réussi des Archives, avant le premier accès, vous pouvez renoncer à tous les accès de ce piratage. À la place, regardez en privé toutes les cartes actuellement stockées dans le HQ et gagnez 2 crédits.",
+        flavorText: "Au siège, on parlait toujours.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("replace_archives_access_with_hq_look"),
+            actionLabel: "Renoncer à tous les accès et regarder HQ",
+          },
+        ],
+      },
       de: {
         title: "Die Wände haben Ohren",
         rulesText:
-          "Nach einem erfolgreichen Run auf das Archiv, vor dem ersten Zugriff, darfst du auf sämtliche Zugriffe dieses Runs verzichten. Sieh dir stattdessen privat alle aktuellen Karten in HQ an.",
+          "Nach einem erfolgreichen Run auf das Archiv, vor dem ersten Zugriff, darfst du auf sämtliche Zugriffe dieses Runs verzichten. Sieh dir stattdessen privat alle aktuellen Karten in HQ an und erhalte 2 Credits.",
         flavorText: "Die Zentrale sprach weiter.",
         capabilityText: [
           {
@@ -52,7 +64,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 3,
+        installCost: 4,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -75,6 +87,12 @@ export const cardSpec = {
           serverBasis: "successful_run",
         },
         effects: [
+          {
+            kind: "gain_credits",
+            recipient: "controller",
+            amount: 2,
+            visibility: "public",
+          },
           {
             kind: "private_look",
             zone: "hq",

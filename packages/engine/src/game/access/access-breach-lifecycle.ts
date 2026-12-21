@@ -1,3 +1,5 @@
+import { startAccessedIceInstallation } from "./accessed-ice-installation";
+import { grantRunCrewOccurrencePayout } from "../run/crew-occurrence-payout";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -45,10 +47,10 @@ export function accessCurrentCard(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       accessedCardId: cardId,
-      serverId: breach.serverId,
+      serverId: entry.serverId,
       breachId: breach.breachId,
       accessIndex: breach.currentIndex,
-      accessOrigin: publicAccessOrigin(breach.serverId, entry.zone),
+      accessOrigin: publicAccessOrigin(entry.serverId, entry.zone),
       ...accessCountPayloadForBreach(accessFlowBreachStateHost(host), breach),
     };
     markV1915InstalledRevealAccess(host, entry, legalAction);
@@ -66,13 +68,14 @@ export function accessCurrentCard(
       },
     };
     revealAccessedCard(host, cardId);
+    applyCrewAmbushAccessPayout(host, cardId, legalAction);
     resolveAmbushOnAccessFoundation(host, cardId, legalAction);
     host.effects.executeAccessEffects(cardId, legalAction);
     if (host.state.winner)
       return {
         handled: true,
         accessedCardId: cardId,
-        serverId: breach.serverId,
+        serverId: entry.serverId,
         runFinished: true,
         accessFinished: true,
         resolvedPayload: legalAction.payload,
@@ -100,7 +103,7 @@ export function accessCurrentCard(
       return {
         ...completeResult,
         accessedCardId: cardId,
-        serverId: breach.serverId,
+        serverId: entry.serverId,
         resolvedPayload: legalAction.payload,
         stateChanged: true,
       };
@@ -108,7 +111,7 @@ export function accessCurrentCard(
     return {
       handled: true,
       accessedCardId: cardId,
-      serverId: breach.serverId,
+      serverId: entry.serverId,
       resolvedPayload: legalAction.payload,
       stateChanged: true,
     };
@@ -139,6 +142,7 @@ export function accessCurrentCard(
   );
   host.state.run = { ...run, accessedCardId: cardId };
   revealAccessedCard(host, cardId);
+  applyCrewAmbushAccessPayout(host, cardId, legalAction);
   resolveAmbushOnAccessFoundation(host, cardId, legalAction);
   host.effects.executeAccessEffects(cardId, legalAction);
   if (host.state.winner)
@@ -184,6 +188,16 @@ export function accessCurrentCard(
     resolvedPayload: legalAction.payload,
     stateChanged: true,
   };
+}
+
+function applyCrewAmbushAccessPayout(
+  host: AccessFlowHost,
+  cardId: CardInstanceId,
+  action?: LegalAction,
+): void {
+  if (!host.state.run?.crewOccurrencePayout) return;
+  if (host.cards.cardHasSubtype(host.cards.definitionFor(cardId), "ambush"))
+    grantRunCrewOccurrencePayout(host.state, "ambush_access", action);
 }
 
 export function applyPrearrangedDropAgendaAccess(
@@ -392,6 +406,51 @@ export function installedCorpCardLabel(
   return "installed";
 }
 
+/** A delayed Corp cleanup can remove the pending card already at the cursor. */
+export function resumeBreachAfterFortCleanup(
+  host: AccessFlowHost,
+  legalAction: LegalAction,
+): void {
+  const { state } = host;
+  const run = state.run;
+  const breach = run?.breach;
+  if (
+    !run ||
+    !breach ||
+    breach.completed ||
+    run.accessedCardId ||
+    state.pendingChoice ||
+    state.eventModificationWindow ||
+    state.winner ||
+    state.timingPoint !== "access.resolve_card" ||
+    breach.queue[breach.currentIndex]?.status !== "skipped"
+  )
+    return;
+  const next = breach.queue.findIndex(
+    (entry, index) => index > breach.currentIndex && entry.status === "pending",
+  );
+  if (next !== -1) {
+    breach.currentIndex = next;
+    return;
+  }
+  breach.completed = true;
+  finishCompletedBreach(host, run, legalAction);
+}
+
+function finishCompletedBreach(
+  host: AccessFlowHost,
+  run: ReturnType<typeof mustRun>,
+  legalAction?: LegalAction,
+): boolean {
+  if (
+    startAccessedIceInstallation(host.state) ||
+    host.run.startPostAccessInstalledProgramChoice(run, legalAction)
+  )
+    return false;
+  host.run.finishRun(true, legalAction);
+  return true;
+}
+
 export function completeCurrentBreachAccess(
   host: AccessFlowHost,
   status: BreachEntryStatus,
@@ -411,10 +470,10 @@ export function completeCurrentBreachAccess(
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      serverId: breach.serverId,
+      serverId: current.serverId,
       breachId: breach.breachId,
       accessIndex: breach.currentIndex,
-      accessOrigin: publicAccessOrigin(breach.serverId, current.zone),
+      accessOrigin: publicAccessOrigin(current.serverId, current.zone),
       ...accessProgressForBreach(breach),
     };
   }
@@ -448,19 +507,10 @@ export function completeCurrentBreachAccess(
       },
     };
     host.state.run = completedRun;
-    if (
-      host.run.startPostAccessInstalledProgramChoice(completedRun, legalAction)
-    )
-      return {
-        handled: true,
-        accessFinished: true,
-        breachQueueAdvanced: true,
-        stateChanged: true,
-      };
-    host.run.finishRun(true, legalAction);
+    const runFinished = finishCompletedBreach(host, completedRun, legalAction);
     return {
       handled: true,
-      runFinished: true,
+      ...(runFinished ? { runFinished: true } : {}),
       accessFinished: true,
       breachQueueAdvanced: true,
       stateChanged: true,
@@ -531,6 +581,7 @@ export function advanceArchivesBreachPastNonDecisionCards(
       },
     ];
     autoAccessedCount += 1;
+    applyCrewAmbushAccessPayout(host, current.cardInstanceId, legalAction);
 
     const nextIndex = queue.findIndex(
       (entry, index) => index > currentIndex && entry.status === "pending",

@@ -1,6 +1,7 @@
 import type { PlayerView, LegalAction } from "../../lib/presented-player-view";
 import type { ActionButtonTone } from "./board-types";
 import { actionButtonLabel } from "./action-label";
+import { cardSearchZone } from "./card-choice";
 import { activeRunIceInstanceId } from "./run-status";
 import { breakerIdFromAction, runnerRigForView } from "./breakers";
 import type { VisibleCard } from "@netgrid/shared";
@@ -9,6 +10,10 @@ export function actionButtonTone(
   view: PlayerView,
   action: LegalAction,
 ): ActionButtonTone {
+  if (action.type === "end_turn") {
+    const player = action.side === view.side ? view.own : view.opponent;
+    return player.clicks > 0 ? "danger" : "default";
+  }
   if (isRunnerRunAbortAction(view, action)) return "danger";
   if (isRunnerPayToContinueOnlyAction(view, action)) return "warning";
   if (isRunnerSubroutineResolutionAction(view, action)) return "danger";
@@ -110,13 +115,31 @@ function visibleCardStrength(
     : null;
 }
 
+export function isRunWindowChoice(
+  view: PlayerView,
+  action: LegalAction,
+): boolean {
+  const choice = view.pendingChoice;
+  return (
+    action.type === "resolve_choice" &&
+    !!choice &&
+    action.payload?.choiceId === choice.choiceId &&
+    choice.minSelections === 1 &&
+    choice.maxSelections === 1 &&
+    !cardSearchZone(choice) &&
+    !choice.corpIceRezPayment &&
+    !choice.traceCorpPayment
+  );
+}
+
 export function runWindowActions(
   view: PlayerView,
   actions: LegalAction[],
 ): LegalAction[] {
   if (!view.run) return [];
   return actions.filter((action) => {
-    if (action.type === "resolve_choice" && view.pendingChoice) return true;
+    if (action.type === "resolve_choice")
+      return isRunWindowChoice(view, action);
     if (isAccessWindowAction(action)) return true;
     if (action.type === "continue_run" || action.type === "jack_out")
       return true;

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "A: Roll a die. If you roll less than or equal to the number of tags Runner has, Schlaghund does 10 meat damage and you trash Schlaghund.",
     localizations: {
+      fr: {
+        title: "Schlaghund",
+        rulesText:
+          "A: Lancez un dé. Si le résultat ne dépasse pas le nombre de tags du Runner, Schlaghund inflige 10 points de dégâts physiques, puis vous effacez Schlaghund.",
+      },
       de: {
         title: "Schlaghund",
         rulesText:

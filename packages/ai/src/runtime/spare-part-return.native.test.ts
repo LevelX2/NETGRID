@@ -1,3 +1,7 @@
+import {
+  printedCard,
+  printedPlay,
+} from "../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { AiDecision, GameState } from "@netgrid/shared";
 import {
@@ -10,7 +14,10 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
-import { sparePartReturnFixture } from "../../../engine/src/test-fixtures/spare-part-return-fixture";
+import {
+  reachSparePartReturn,
+  sparePartReturnFixture,
+} from "../../../engine/src/test-fixtures/spare-part-return-fixture";
 import {
   apply,
   applyChoice,
@@ -142,15 +149,134 @@ it.each(["A_high", "Z_high"])(
     expect(decision.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(
       root,
     );
-    state = execute(state, decision);
+    state = reachSparePartReturn(execute(state, decision));
     expect(state.corp.archives).toContain(high);
     expect(state.cardInstances[f.target]!.iceReserve).toBeDefined();
     expect(state.corp.servers.find((s) => s.id === "r1")!.root).toContain(
       f.source,
     );
-    expect(state.runner.credits).toBe(11);
+    const id = before.cardInstances[f.event]!.definitionId;
+    const run = printedCard(id)
+      .abilities!.flatMap((a) => a.effects)
+      .find((e) => e.kind === "make_run");
+    const salvage = run?.successfulRunReturnSparePart;
+    if (
+      !run ||
+      typeof salvage !== "object" ||
+      salvage.kind !== "salvage_public_spare_part" ||
+      !run.successfulRunBeforeAccessCreditGain
+    )
+      throw Error("Expected a rewarded salvage run");
+    expect(state.runner.credits).toBe(
+      before.runner.credits -
+        printedPlay(id) +
+        run.successfulRunBeforeAccessCreditGain +
+        salvage.credits,
+    );
     expect(
       replayEvents(before, state.eventLog.slice(before.eventLog.length)),
     ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
+  },
+);
+
+it.each([1255, 1236])(
+  "keeps the initiating run plan through a private, free stack install at the chosen remote (%i)",
+  (hardware) => {
+    const f = sparePartReturnFixture();
+    for (const id of f.state.runner.grip.slice())
+      if (id !== f.event) {
+        removeFromAllZones(f.state, id);
+        f.state.runner.stack.push(id);
+        f.state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+      }
+    f.state.runner.clicks = 1;
+    f.state.corp.credits = 0;
+    // A controlled, openly scoreable remote is the existing Contest owner's goal.
+    const agenda = addCorpCardToHqForTest(f.state, 7, "public_agenda");
+    removeFromAllZones(f.state, agenda);
+    const hq = f.state.corp.servers.find((s) => s.id === "hq")!;
+    hq.root = hq.root.filter((id) => id !== f.source);
+    f.state.corp.servers.push({
+      id: "r1",
+      kind: "remote",
+      label: "Remote 1",
+      ice: [],
+      root: [agenda, f.source],
+    });
+    for (const id of [agenda, f.source])
+      f.state.cardInstances[id]!.zone = {
+        side: "corp",
+        zone: "serverRoot",
+        serverId: "r1",
+      };
+    f.state.cardInstances[agenda]!.faceup = true;
+    f.state.cardInstances[agenda]!.advancementCounters = 3;
+
+    const state = f.state;
+    state.cardInstances[f.event]!.definitionId = 1256;
+    state.runner.stack.push("chip");
+    state.cardInstances.chip = {
+      ...state.cardInstances[f.event]!,
+      instanceId: "chip",
+      definitionId: hardware,
+      faceup: false,
+      zone: { side: "runner", zone: "stack" },
+    };
+    const start = input(state);
+    const event = start.legalActions.find(
+      (a) =>
+        a.type === "play_event" &&
+        a.source === f.event &&
+        a.payload?.serverId === "r1",
+    )!;
+    expect(event).toBeDefined();
+
+    expect(
+      start.legalActions.some(
+        (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+      ),
+    ).toBe(true);
+    const head = chooseAiAction(start);
+    expect(head.actionId).toBe(event.actionId);
+    let next = execute(state, head);
+    for (
+      let n = 0;
+      n < 16 &&
+      next.run &&
+      next.pendingChoice?.source !== "successful_run.search_stack_hardware";
+      n++
+    ) {
+      if (next.pendingChoice?.side === "corp")
+        next = applyChoice(next, "corp", "decline");
+      else if (next.activeSide === "corp")
+        next = apply(
+          next,
+          "corp",
+          (a) => a.type === "decline_rez" || a.type === "continue_run",
+        );
+      else next = execute(next, chooseAiAction(input(next)));
+    }
+    expect(next.pendingChoice?.source).toBe(
+      "successful_run.search_stack_hardware",
+    );
+    const decision = chooseAiAction(buildAiDecisionInputDto(input(next)));
+    expect(decision.selectedChoices?.selectedOptionIds).toEqual(["search"]);
+    const selection = execute(next, decision);
+    const install = chooseAiAction(buildAiDecisionInputDto(input(selection)));
+    expect(install.decisionDebug!.planFirstDecision!.rootPlanInstanceId).toBe(
+      head.decisionDebug!.planFirstDecision!.rootPlanInstanceId,
+    );
+    let done = execute(selection, install);
+    expect(done.runner.rig.hardware).toContain("chip");
+    expect(done.runner.credits).toBe(next.runner.credits);
+    if (hardware === 1236) {
+      expect(done.pendingChoice?.visibility).toBe("hidden_info_barrier");
+      for (let n = 0; done.pendingChoice && n < 10; n++) {
+        const operation = chooseAiAction(buildAiDecisionInputDto(input(done)));
+        done = execute(done, operation);
+      }
+      expect(done.pendingChoice).toBeUndefined();
+    }
+    expect(done.run?.breach?.serverId).toBe("r1");
   },
 );

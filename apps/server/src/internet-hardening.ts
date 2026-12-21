@@ -303,9 +303,10 @@ export function applyCors(
     "content-type,authorization,x-netgrid-csrf",
   );
   response.setHeader("access-control-max-age", "600");
-  if (!origin) return "allowed";
-  if (!isOriginAllowed(origin, config)) return "denied";
-  response.setHeader("access-control-allow-origin", origin);
+  if (origin === undefined) return "allowed";
+  const allowed = allowedRequestOrigin(origin, config);
+  if (!allowed) return "denied";
+  response.setHeader("access-control-allow-origin", allowed);
   response.setHeader("access-control-allow-credentials", "true");
   return "allowed";
 }
@@ -314,9 +315,18 @@ export function isOriginAllowed(
   origin: string | undefined,
   config: DeploymentConfig,
 ): boolean {
-  if (!origin) return true;
-  const normalized = originOf(origin);
-  return Boolean(normalized && config.allowedOrigins.includes(normalized));
+  return (
+    origin === undefined || allowedRequestOrigin(origin, config) !== undefined
+  );
+}
+
+// A browser sends a serialized origin, never a URL with a path or userinfo.
+function allowedRequestOrigin(origin: string, config: DeploymentConfig) {
+  return config.allowedOrigins.find(
+    (entry) =>
+      (entry.startsWith("https://") || entry.startsWith("http://")) &&
+      entry === origin,
+  );
 }
 
 export function clientIdentity(
@@ -337,6 +347,7 @@ export function clientIdentity(
 export type RateLimitCategory =
   | "create_match"
   | "token_probe"
+  | "account_email"
   | "account_read"
   | "lifecycle"
   | "ai_advance"
@@ -404,6 +415,7 @@ export function createRateLimiter(
       {
         create_match: { limit: 2, windowMs: 60_000 },
         token_probe: { limit: 2, windowMs: 60_000 },
+        account_email: { limit: 2, windowMs: 60_000 },
         account_read: { limit: 2, windowMs: 60_000 },
         lifecycle: { limit: 2, windowMs: 60_000 },
         ai_advance: { limit: 2, windowMs: 60_000 },
@@ -418,6 +430,7 @@ export function createRateLimiter(
       limit: profile === "private_internet" ? 20 : 200,
       windowMs: 60_000,
     },
+    account_email: { limit: 10, windowMs: 60_000 },
     token_probe: {
       limit: profile === "private_internet" ? 60 : 300,
       windowMs: 60_000,
@@ -628,6 +641,7 @@ function emptyRules(): Record<RateLimitCategory, undefined> {
   return {
     create_match: undefined,
     token_probe: undefined,
+    account_email: undefined,
     account_read: undefined,
     lifecycle: undefined,
     ai_advance: undefined,
@@ -719,8 +733,10 @@ function firstHeaderValue(
   return Array.isArray(value) ? value[0] : value;
 }
 
-function trimTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, "");
+export function trimTrailingSlash(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return value.slice(0, end);
 }
 
 function serializedObservabilityValue(value: unknown): string {

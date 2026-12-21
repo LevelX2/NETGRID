@@ -1,3 +1,13 @@
+import { startCorpHostedIceTrashSubroutine } from "./corp-hosted-ice-trash-subroutine";
+import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
+import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
+import { openInstalledIceTrashAttempt } from "./installed-ice-trash-protection";
+import {
+  assertRunnerMayTrashCorpCards,
+  runnerMayTrashCorpCards,
+} from "../../ability-engine/runner-corp-trash-prohibition";
+import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
+import { runnerTrashBlockedInFort } from "./fort-trash-protection";
 import type { RandomPurpose } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -32,7 +42,10 @@ export type EncounterSpecialWindowHost = {
     resetBreakerStrength?: () => void;
     rollDie?: (purpose: RandomPurpose) => number;
     spendCredits?: (side: Side, amount: number) => void;
-    trashCorpInstalledCard?: (cardId: CardInstanceId) => void;
+    trashCorpInstalledCard?: (
+      cardId: CardInstanceId,
+      action?: LegalAction,
+    ) => void;
     trashRunnerInstalledCardToHeap?: (
       cardId: CardInstanceId,
       legalAction?: LegalAction,
@@ -121,6 +134,12 @@ export function resolveEncounterSpecialWindowSubroutine(
       run.resolvedSubroutineIndexes.push(subroutineIndex);
     return { handled: true, suspended: true, stateChanged: true };
   }
+  if (subroutine.type === "corp_burn_hosted_ice_trash_program") {
+    const suspended = startCorpHostedIceTrashSubroutine(host.state, subroutineIndex, subroutine, legalAction);
+    return { handled: true, suspended, stateChanged: suspended };
+  }
+  if (subroutine.type === "first_encounter_outermost_rewind")
+    return startFirstOutermostRewind(host, options.definition, subroutineIndex, legalAction);
   if (subroutine.type === "rewind_run_to_rezzed_ice_by_die") {
     const result = resolveRezzedIceRewindSubroutine(host, legalAction);
     if (
@@ -172,6 +191,8 @@ export function resolveSecretSpendCompareChoice(
   playerAction: PlayerAction,
 ): SecretSpendCompareResult {
   const state = host.state;
+  if (state.pendingChoice?.source === FIRST_OUTERMOST_REWIND_SOURCE)
+    return resolveFirstOutermostRewind(host, legalAction, playerAction);
   if (state.pendingChoice?.source === "card_implementation.vacuum_link_rewind")
     return resolveRezzedIceRewindChoice(host, legalAction, playerAction);
   const choice = state.pendingChoice;
@@ -247,6 +268,132 @@ export function resolveSecretSpendCompareChoice(
   };
 }
 
+export const FIRST_OUTERMOST_REWIND_SOURCE = "subroutine.first_outermost_rewind";
+
+function startFirstOutermostRewind(
+  host: EncounterSpecialWindowHost,
+  definition: CardDefinition,
+  index: number,
+  action: LegalAction | undefined,
+): EncounterSpecialWindowResult {
+  const state = host.state, run = mustRun(state), iceId = run.encounteredIceId;
+  if (!iceId || definitionFor(state, iceId).id !== definition.id || state.pendingChoice)
+    throw Error("first_outermost_rewind_encounter_invalid");
+  if (run.firstOutermostRewindCurrentSourceId !== iceId)
+    return { handled: true, stateChanged: false };
+  const server = mustServer(state, run.attackedServerId);
+  const targetIceIndex = outermostIceIndex(server), targetIceId = server.ice[targetIceIndex];
+  if (!targetIceId || !server.ice.includes(iceId))
+    throw Error("first_outermost_rewind_destination_unavailable");
+  run.firstOutermostRewindChoice = {
+    sourceIceId: iceId,
+    sourceDefinitionId: definition.id,
+    subroutineIndex: index,
+    targetIceId,
+    targetIceIndex,
+  };
+  if (!run.resolvedSubroutineIndexes.includes(index)) run.resolvedSubroutineIndexes.push(index);
+  state.pendingChoice = {
+    choiceId: `${FIRST_OUTERMOST_REWIND_SOURCE}:${run.runId}:${state.stateVersion + 1}`,
+    source: FIRST_OUTERMOST_REWIND_SOURCE,
+    side: "runner",
+    sourceCardInstanceId: iceId,
+    sourceCardDefinitionId: definition.id,
+    presentationKey: "first_outermost_rewind",
+    prompt: "Run abbrechen oder vor dem äußersten ICE fortsetzen?",
+    kind: "select_option",
+    options: [
+      { id: "restart_outermost", value: "restart_outermost", label: "Vor dem äußersten ICE fortsetzen" },
+      { id: "jack_out", value: "jack_out", label: "Run abbrechen" },
+    ],
+    minSelections: 1,
+    maxSelections: 1,
+    stateVersion: state.stateVersion + 1,
+    visibility: "public",
+  };
+  state.activeSide = "runner";
+  legalActionPayload(action, {
+    firstOutermostRewindDecision: "offered",
+    sourceDefinitionId: definition.id,
+  });
+  return { handled: true, suspended: true, stateChanged: true };
+}
+
+function resolveFirstOutermostRewind(
+  host: EncounterSpecialWindowHost,
+  action: LegalAction,
+  player: PlayerAction,
+): RezzedIceRewindResult {
+  const state = host.state, run = mustRun(state), choice = state.pendingChoice;
+  const rewind = run.firstOutermostRewindChoice;
+  const options = selectedChoiceIds(player.selectedChoices), selected = options[0];
+  const iceId = run.encounteredIceId;
+  if (!choice || choice.source !== FIRST_OUTERMOST_REWIND_SOURCE ||
+      choice.kind !== "select_option" || choice.side !== "runner" ||
+      choice.choiceId !== action.payload?.choiceId || choice.stateVersion !== state.stateVersion ||
+      action.side !== "runner" || player.side !== "runner" ||
+      !iceId || !rewind || run.phase !== "encounter_ice" ||
+      iceId !== rewind.sourceIceId || iceId !== choice.sourceCardInstanceId ||
+      iceId !== run.firstOutermostRewindCurrentSourceId ||
+      rewind.sourceDefinitionId !== choice.sourceCardDefinitionId ||
+      rewind.sourceDefinitionId !== definitionFor(state, iceId).id ||
+      !run.resolvedSubroutineIndexes.includes(rewind.subroutineIndex) ||
+      effectiveIceRunSubroutines(state, iceId, definitionFor(state, iceId))[rewind.subroutineIndex]?.type !== "first_encounter_outermost_rewind" ||
+      options.length !== 1 || (selected !== "jack_out" && selected !== "restart_outermost"))
+    throw Error("first_outermost_rewind_choice_unbound");
+  const server = mustServer(state, run.attackedServerId);
+  if (selected === "restart_outermost" &&
+      (rewind.targetIceIndex !== outermostIceIndex(server) ||
+        server.ice[rewind.targetIceIndex] !== rewind.targetIceId))
+    throw Error("first_outermost_rewind_destination_changed");
+  legalActionPayload(action, {
+    firstOutermostRewindDecision: selected,
+    sourceDefinitionId: rewind.sourceDefinitionId,
+  });
+  delete state.pendingChoice;
+  delete run.firstOutermostRewindChoice;
+  delete run.firstOutermostRewindCurrentSourceId;
+  if (selected === "jack_out") {
+    if (!host.callbacks?.finishRun) throw Error("first_outermost_rewind_finish_owner_missing");
+    host.callbacks.finishRun(false, action);
+    return { handled: true, runnerJacksOut: true, runShouldEnd: true, stateChanged: true };
+  }
+  cleanupEncounterDurationMarkers({ state }, action);
+  delete run.encounterPassageContext;
+  delete run.executedSubroutineCountThisEncounter;
+  moveRunBeforeRewindTarget(host, server, rewind.targetIceId, rewind.targetIceIndex);
+  return { handled: true, stateChanged: true, repositionIceId: rewind.targetIceId, repositionIndex: rewind.targetIceIndex };
+}
+
+function moveRunBeforeRewindTarget(
+  host: EncounterSpecialWindowHost,
+  server: CorpServer,
+  targetIceId: CardInstanceId,
+  targetIceIndex: number,
+) {
+  const state = host.state, run = mustRun(state);
+  const {
+    encounteredIceId: _encounteredIceId,
+    accessedCardId: _accessedCardId,
+    vacuumLinkRewindChoice: _vacuumLinkRewindChoice,
+    ...runWithoutEncounter
+  } = run;
+  void _encounteredIceId;
+  void _accessedCardId;
+  void _vacuumLinkRewindChoice;
+  state.run = {
+    ...runWithoutEncounter,
+    phase: "movement",
+    position: { kind: "ice", serverId: server.id, iceIndex: targetIceIndex },
+    approachedIceId: targetIceId,
+    brokenSubroutineIndexes: [],
+    resolvedSubroutineIndexes: [],
+  };
+  state.timingPoint = "run.jack_out_window";
+  state.activeSide = "runner";
+  host.callbacks?.resetBreakerStrength?.();
+}
+
 export function resolveRezzedIceRewindSubroutine(
   host: EncounterSpecialWindowHost,
   legalAction?: LegalAction,
@@ -308,7 +455,7 @@ export function resolveRezzedIceRewindSubroutine(
     source: "card_implementation.vacuum_link_rewind",
     sourceCardInstanceId: run.encounteredIceId,
     sourceCardDefinitionId: definitionFor(state, run.encounteredIceId).id,
-    prompt: "Vacuum Link: Run vom bestimmten ICE fortsetzen oder ausjacken.",
+    prompt: "Vacuum Link: Run abbrechen oder am ermittelten ICE fortsetzen?",
     presentationKey: "vacuum_link",
     kind: "select_option",
     options: [
@@ -317,7 +464,7 @@ export function resolveRezzedIceRewindSubroutine(
         label: "Run vom bestimmten ICE fortsetzen",
         value: "resume_from_rezzed_ice_back",
       },
-      { id: "jack_out", label: "Ausjacken", value: "jack_out" },
+      { id: "jack_out", label: "Run abbrechen", value: "jack_out" },
     ],
     minSelections: 1,
     maxSelections: 1,
@@ -383,30 +530,7 @@ export function resolveRezzedIceRewindChoice(
   const server = mustServer(state, run.attackedServerId);
   if (server.ice[pending.targetIceIndex] !== pending.targetIceId)
     throw new Error("Vacuum-Link-Rewind-Ziel ist nicht mehr gueltig.");
-  const {
-    encounteredIceId: _encounteredIceId,
-    accessedCardId: _accessedCardId,
-    vacuumLinkRewindChoice: _vacuumLinkRewindChoice,
-    ...runWithoutEncounter
-  } = run;
-  void _encounteredIceId;
-  void _accessedCardId;
-  void _vacuumLinkRewindChoice;
-  state.run = {
-    ...runWithoutEncounter,
-    phase: "movement",
-    position: {
-      kind: "ice",
-      serverId: server.id,
-      iceIndex: pending.targetIceIndex,
-    },
-    approachedIceId: pending.targetIceId,
-    brokenSubroutineIndexes: [],
-    resolvedSubroutineIndexes: [],
-  };
-  state.timingPoint = "run.jack_out_window";
-  state.activeSide = "runner";
-  host.callbacks?.resetBreakerStrength?.();
+  moveRunBeforeRewindTarget(host, server, pending.targetIceId, pending.targetIceIndex);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     rezzedIceRewindChoice: "resume_from_rezzed_ice_back",
@@ -487,7 +611,14 @@ export function fullyBrokenPassedIceTrashPostPassActions(
   const state = host.state;
   const run = state.run;
   const targetIceId = run?.fullyBrokenPassedIceTrashPendingId;
-  if (!run || !targetIceId || !state.cardInstances[targetIceId]) return [];
+  if (
+    !runnerMayTrashCorpCards(state) ||
+    !run ||
+    !targetIceId ||
+    !state.cardInstances[targetIceId] ||
+    runnerTrashBlockedInFort(state, targetIceId)
+  )
+    return [];
   if (!rezzedInstalledIceIds(state).includes(targetIceId)) return [];
   if (!run.fullyBrokenIceIds?.includes(targetIceId)) return [];
   const rezCost = printedIceRezCost(state, targetIceId);
@@ -797,7 +928,12 @@ export function resolveFullyBrokenPassedIceDerez(
   const amount = cost.kind === "credit" ? cost.amount : 0;
   if (cost.kind === "credit" && legalAction.payload?.paymentAmount !== amount)
     throw new Error("post_pass_maintenance_cost_invalid");
-  applyContinuingPostPassDerezTransition(host, sourceCardId, targetIceId, legalAction);
+  applyContinuingPostPassDerezTransition(
+    host,
+    sourceCardId,
+    targetIceId,
+    legalAction,
+  );
   // Keep the historical pass receipt for other eligible sources. Derez
   // abilities independently require a still-rezzed target.
   legalAction.payload = {
@@ -838,19 +974,28 @@ export function applyContinuingPostPassDerezTransition(
   legalAction?: LegalAction,
 ): void {
   const state = host.state;
-  const rule = fullyBrokenPassedIceDerezOnlyImplementationForCard(state, sourceCardId);
-  if (!state.runner.rig.programs.includes(sourceCardId) || !rule ||
-      state.cardInstances[sourceCardId]?.maintenance ||
-      !rezzedInstalledIceIds(state).includes(targetIceId))
+  const rule = fullyBrokenPassedIceDerezOnlyImplementationForCard(
+    state,
+    sourceCardId,
+  );
+  if (
+    !state.runner.rig.programs.includes(sourceCardId) ||
+    !rule ||
+    state.cardInstances[sourceCardId]?.maintenance ||
+    !rezzedInstalledIceIds(state).includes(targetIceId)
+  )
     throw Error("post_pass_derez_board_binding_invalid");
   if (!host.callbacks?.derezCorpInstalledCard)
     throw Error("post_pass_derez_callback_missing");
   const cost = rule.cost;
   if (cost.kind === "credit") {
-    if (!Number.isSafeInteger(cost.amount) || cost.amount < 0 ||
-        state.runner.credits < cost.amount ||
-        !canPayMaintenanceEntryCost(state, sourceCardId) ||
-        (cost.amount > 0 && !host.callbacks.spendCredits))
+    if (
+      !Number.isSafeInteger(cost.amount) ||
+      cost.amount < 0 ||
+      state.runner.credits < cost.amount ||
+      !canPayMaintenanceEntryCost(state, sourceCardId) ||
+      (cost.amount > 0 && !host.callbacks.spendCredits)
+    )
       throw Error("post_pass_maintenance_cost_invalid");
   } else if (!host.callbacks.trashRunnerInstalledCardToHeap) {
     throw Error("post_pass_trash_callback_missing");
@@ -870,6 +1015,7 @@ export function resolveFullyBrokenPassedIceTrash(
   legalAction: LegalAction,
 ): FullyBrokenPassedIceTrashWindowResult {
   const state = host.state;
+  assertRunnerMayTrashCorpCards(state);
   if (legalAction.side !== "runner")
     throw new Error("Nur der Runner darf diese Post-Pass-Faehigkeit nutzen.");
   const run = mustRun(state);
@@ -890,6 +1036,7 @@ export function resolveFullyBrokenPassedIceTrash(
     throw new Error("Die Post-Pass-Faehigkeit passt nicht zur Karte.");
   if (
     !targetIceId ||
+    runnerTrashBlockedInFort(state, targetIceId) ||
     run.fullyBrokenPassedIceTrashPendingId !== targetIceId ||
     !run.fullyBrokenIceIds?.includes(targetIceId as CardInstanceId) ||
     !rezzedInstalledIceIds(state).includes(targetIceId as CardInstanceId)
@@ -913,7 +1060,27 @@ export function resolveFullyBrokenPassedIceTrash(
     sourceCardId as CardInstanceId,
     legalAction,
   );
-  host.callbacks.trashCorpInstalledCard(targetIceId as CardInstanceId);
+  const suspended = openInstalledIceTrashAttempt(
+    state,
+    legalAction,
+    targetIceId as CardInstanceId,
+    definitionFor(state, sourceCardId as CardInstanceId).id,
+  );
+  const deferred =
+    !suspended &&
+    queueDamageControlIceTrash(
+      state,
+      targetIceId as CardInstanceId,
+      legalAction,
+    );
+  if (!suspended && !deferred)
+    host.callbacks.trashCorpInstalledCard(
+      targetIceId as CardInstanceId,
+      legalAction,
+    );
+  const actuallyTrashed = state.corp.archives.includes(
+    targetIceId as CardInstanceId,
+  );
   const {
     fullyBrokenPassedIceTrashPendingId: _fullyBrokenPassedIceTrashPending,
     ...runWithoutFullyBrokenPassedIceTrashPending
@@ -927,8 +1094,8 @@ export function resolveFullyBrokenPassedIceTrash(
     sourceDefinitionId: definitionFor(state, sourceCardId as CardInstanceId).id,
     targetIceDefinitionId: targetDefinitionId,
     rezCostPaid: rezCost,
-    trashedCount: 1,
-    trashedCardDefinitionId: targetDefinitionId,
+    trashedCount: actuallyTrashed ? 1 : 0,
+    ...(actuallyTrashed ? { trashedCardDefinitionId: targetDefinitionId } : {}),
     runnerCreditsAfter: state.runner.credits,
     sourceTrashed: true,
     cardImplementationTrashSourceCost: true,
@@ -940,7 +1107,7 @@ export function resolveFullyBrokenPassedIceTrash(
     iceId: targetIceId as CardInstanceId,
     paymentAmount: rezCost,
     paid: rezCost > 0,
-    iceTrashed: true,
+    iceTrashed: actuallyTrashed,
     stateChanged: true,
   };
 }

@@ -58,7 +58,7 @@ it("selects the native Defense installation head and pays its subsequent rez", (
   )!;
   moveCorpCardToHq(state, state.cardInstances[agenda]!.definitionId);
   state.corp.clicks = 1;
-  state.corp.credits = 3;
+  state.corp.credits = 4;
   state.runner.credits = 1;
   const before = structuredClone(state);
   const install = decide(state);

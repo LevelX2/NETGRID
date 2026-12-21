@@ -8,6 +8,25 @@ import type { CorpRemoteMaturityAssessment } from "../../runtime/corp-remote-mat
 export const STRATEGIC_SCORE_REMOTE_PROJECT_ID =
   "strategic-score-remote" as const;
 
+export type CorpRemoteSiteObservation =
+  | { gate: "opening" | "no_doctrine" | "no_demand" }
+  | {
+      gate: "open";
+      policy: "retained" | "lease" | "reuse" | "new";
+      target: string;
+      lease: string | null;
+      need: string | null;
+      cadenceOpen: boolean;
+      band: RemoteProtectionTarget;
+      sites: {
+        server: string;
+        leaseProjects: string[];
+        retained: boolean;
+        placement: "new" | "lease" | "reusable" | "occupied" | "uncertified";
+        maturity: CorpRemoteMaturityAssessment | null;
+      }[];
+    };
+
 export type CorpRemoteProjectNeed = Readonly<{
   needId: string;
   parentProjectId: typeof STRATEGIC_SCORE_REMOTE_PROJECT_ID;
@@ -71,6 +90,15 @@ export type CorpRemoteProjectSignal = Readonly<{
   need?: CorpRemoteProjectNeed;
   consumerSupport?: ScoreConsumerSupportState;
   scoreLeaseId?: string;
+  // Contemporaneous placement offers, independent of the single background
+  // construction target. Only the score owner can install the agenda.
+  scoreSites?: readonly Readonly<{
+    project: string;
+    agenda: string;
+    server: string;
+    version: number;
+    support: ScoreConsumerSupportState;
+  }>[];
   cadence: Readonly<{
     turnKey: string;
     maximumActions: number;

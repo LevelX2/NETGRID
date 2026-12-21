@@ -1,0 +1,186 @@
+# Corporation – welche Entscheidungen in den gemeinsamen Vergleich gehören
+
+Architekturprüfung am 19.12.2026 auf `main` bei `ef0efb0f0b` · KI und Versuchslogik unverändert bei `e4d6f6243f`. Die Abschnitte ab [Zielbild](#zielbild) sind ein Entwurf für den privaten Simulator. Das reguläre Spiel und die G2-Versuchsregeln bleiben unverändert.
+
+## Wichtigste Befunde
+
+1. **Hoch · Der gemeinsame Vergleich setzt zu spät ein.** Wertung, Fortaufbau, Verteidigung und Finanzierung haben bereits Standorte, Empfänger und Zahlungswege ausgewählt. [Die Fachplanung](../../../packages/ai/src/runtime/plan-first/corp.ts#L453) reicht Ergebnisse zwischen den Modulen weiter. Ein späterer Bewerter kann einen verworfenen Plan nicht zurückholen. Bei den [80 Geldzügen](corp-learning-plan.md#1-die-verlorenen-wahlmöglichkeiten-lokalisieren) gab es am ersten Klick jeweils nur ein Angebot.
+2. **Hoch · Mehr Angebote können die Auswahl verschlechtern.** Bei einer einzigen offenen Vorschau enthält sich die [Stellungsbewertung](../../../packages/ai/src/plans/corp-strategy-evaluation.ts#L357) für den ganzen Vergleich. Im Fortwahl-Piloten hatten 151 solcher Aufrufe trotzdem mindestens zwei vollständige Wege. Eine zusätzliche Ziehaktion kann zum Beispiel die Wahl zwischen Geld und Entwicklung beeinflussen, ohne selbst gewählt zu werden.
+3. **Hoch · Derselbe erste Befehl kann verschiedene Pläne beginnen.** Die [Portfolioauswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts#L249) bündelt nach Aktion, bevor sie die Zugenden berechnet. Ein Credit für HQ und ein Credit für eine Agenda können dieselbe Aktion sein. Welches Vorhaben danach die Credits beansprucht, ist eine strategische Entscheidung.
+4. **Mittel · Ein Gleichstand ist oft plausibel.** Bei 228 von 283 Gleichständen im Piloten waren alle erfassten Endmerkmale der Führenden gleich. Darunter waren 210 mit derselben Zusammensetzung der Aktionstypen in anderer Reihenfolge. Die Zusammenfassung kann trotzdem Unterschiede bei Karten, Forts und Reaktionen verdecken. Eine Bevorzugung des Modulnamens würde solche Unterschiede nicht klären.
+
+**Empfehlung.** Zuerst die Konkurrenz um denselben Klick, dasselbe ICE, denselben Platz und dieselben Credits im bestehenden Corp-Zugplaner abbilden. Die Fachmodule liefern jeweils vollständige, ausführbare Vorschläge oder beschreiben einen konkreten Unterstützungsbedarf. Die gemeinsame Corp-Bewertung vergleicht die Folgen der freien Vorschläge. Der Planer bindet die gewählte Variante.
+
+Die Zahlen stammen aus den 79 vollständigen B-Partien von DOT-001 auf `3c8970b2f5`. Der lokale Bericht `docs/Berichte/DOT-001/Planvergleich.md` und die gleichnamige CSV enthalten Rechenweg und Einzelentscheidungen. Die Codeprüfung bezieht sich auf den oben genannten neueren Stand. Die Häufigkeiten sind keine Hochrechnung für heutige Partien.
+
+## Die zehn Module auf main
+
+Die [Registrierung](../../../packages/ai/src/runtime/plan-first-live-runtime.ts#L867) verbindet [vier Kernmodule](../../../packages/ai/src/plans/corp-core-plan-modules.ts), [fünf taktische Module](../../../packages/ai/src/plans/corp-tactical-plan-modules.ts) und den Zugabschluss. Acht können ein strategisches Ziel liefern. Ziel und Ausführer sind getrennt. Das Wertungsfort kann zum Beispiel als Plan gewinnen, obwohl die Verteidigung den ersten Befehl ausführt.
+
+### 1. Wertung · `corp.score_agenda`
+
+**Heute.** Die [Zulassung](../../../packages/ai/src/corp/score/score-project-signals.ts#L842) verbindet zeitliche Machbarkeit, Finanzierung, verfügbare Entwicklungsklicks und eine Auswahl akzeptierter Schutz- und Risikofenster. Ein umkämpfter Ort kann zugelassen werden, wenn der belegte Vergleich mit dem Verbleib in HQ die Gefahr nicht erhöht. Fehlende Gewissheit kann den Weg bereits hier beenden. Die [Standortwahl](../../../packages/ai/src/corp/score/score-discovery.ts#L386) kann den Neubau gegenüber einem vorbereiteten Fort zurückstellen. Auch eine geringere Zugriffsexposition kann [P3 auslösen](../../../packages/ai/src/corp/score/corp-score-priority.ts#L23). Die [lokale Bewertung](../../../packages/ai/src/corp/score/score-plan-module.ts#L136) gewichtet zusätzlich Punkte, Frist, Aufwand und Kontinuität.
+
+**Trennung.** Das Modul belegt je Agenda und Ort Kosten, erforderliche Entwicklungen, Frist, aktuelle Ausführbarkeit und mögliche Anschlusswege. Für Schutz und Zugriff verwendet es die fachlichen Verteidigungsdaten. Im freien Vergleich stehen das Vorlegen unterschiedlicher Agenden, Schutz vor dem Einbau, Warten und die Folgen eines nötigen Abwurfs nebeneinander. Ein belegter Abschluss bleibt geschützt. Ein riskanter Einbau muss als solcher erkennbar sein und darf keine sichere spätere Wertung beanspruchen.
+
+### 2. Wertungsfort · `corp.establish_scoring_remote`
+
+**Heute.** [Deckausrichtung, Eröffnung und Bedarf](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts#L43) entscheiden über das Projekt. Je Kontext entsteht höchstens ein Aufbauziel. Bei mehreren geeigneten beanspruchten Orten kann die erste sortierte Server-ID entscheiden. Der [Simulator](../../../packages/ai/src/runtime/plan-first-live-runtime.ts#L385) kann freie, wiederverwendbare oder neue Standorte als weitere Kontexte prüfen. Die [Ortsprüfung](../../../packages/ai/src/corp/scoring-remote/scoring-remote-signals.ts#L111) schützt unter anderem bestehende Zuteilungen. Der [P6-Auftrag](../../../packages/ai/src/corp/scoring-remote/scoring-remote-plan-module.ts#L21) delegiert die Ausführung.
+
+**Trennung.** Lokal bleiben belegte Plätze, laufende Zusagen, Aufbauzustand und verfügbares Aktionsbudget. Das Modul beschreibt je freiem Ort den nötigen Ausbau. In die gemeinsame Wahl gehören Weiternutzung, zweites Fort, Neubau und Freihalten für eine andere Aufgabe. Ein Ausbau braucht einen ausführbaren ersten Schritt eines zuständigen Moduls.
+
+### 3. Verteidigung · `corp.defend_servers`
+
+**Heute.** Die [Zentralenzuteilung](../../../packages/ai/src/corp/defense/corp-central-defense-allocation.ts#L444) priorisiert HQ oder F&E. Die [Schutzsuche](../../../packages/ai/src/corp/defense/defense-discovery.ts#L1329) kann mehrere ICE für ein Wertungsprojekt behalten, endet aber beim ersten passenden regulären Auftrag für Einbau, Vorbereitung oder Ziehen. Der [Schutzvergleich](../../../packages/ai/src/plans/corp-protection-allocation.ts#L106) und die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts#L1428) legen den Auftrag fest. [Zusätzliche ICE-Angebote](corp-plan-contracts.md#vertrag-für-zusätzliche-planvarianten) im Simulator öffnen einen Teil dieser Auswahl.
+
+**Trennung.** Allein die Verteidigung erzeugt und prüft konkrete ICE-Zuteilungen, Positionen, Rez-Kombinationen und ihre Wirkung auf sämtliche betroffenen Ziele. Sie kann mehrere in sich stimmige Zuteilungen anbieten. Der Corp-Zugplaner vergleicht deren Folgen für die Gesamtstellung. Ein günstiger Stopp mit finanzierter Wertung kann wertvoller sein als ein stärkerer Stopp ohne Wertungsmöglichkeit. Er darf kein ICE selbst umhängen oder eine weitere Rez-Zusage erfinden.
+
+### 4. Wirtschaft · `corp.economy`
+
+**Heute.** Die [Finanzierungssuche](../../../packages/ai/src/corp/economy/economy-routes.ts#L381) übergibt je Bedarf die führende Route mit ihrem Einstieg. Die [Ermittlung der Angebote](../../../packages/ai/src/corp/economy/economy-discovery.ts#L274) vergleicht teilweise bereits Auszahlung und Ziehen nach Schutz. Eine bestätigte Finanzierung kann bei [identischem Geldschritt](../../../packages/ai/src/corp/economy/economy-discovery.ts#L357) einen weiteren gleichrangigen Zweck ausschließen. [Unterstützung](../../../packages/ai/src/corp/economy/economy-plan-module.ts#L607) übernimmt den Vorrang ihres Auftrags.
+
+**Trennung.** Lokal bleiben Zahlung, Nettoertrag, Verwendungsbeschränkung, Zeitpunkt, Verbrauch der Quelle und verbleibende Lücke. Die freie Wahl vergleicht Grundgeld, Operation, Auszahlung und Aufbau einschließlich des danach erreichbaren Zwecks. Ein Geldschritt ohne belegten Empfänger bleibt als Liquidität sichtbar. Ein Teilbeitrag darf keine vollständige Finanzierung versprechen.
+
+### 5. Virusdruck · `corp.respond_to_virus_pressure`
+
+**Heute.** [Einzelentfernung und Bereinigung](../../../packages/ai/src/corp/virus-pressure/virus-pressure-signals.ts#L7) erhalten lokale Nutzenwerte. Bei der Bereinigung genügen drei aktive Zähler oder wiederkehrender Aktionsverlust bereits für die gleiche Dringlichkeitsklasse wie die Rettung vor dem Pflichtziehen. Das [Modul](../../../packages/ai/src/corp/virus-pressure/virus-pressure-plan-module.ts#L66) verlangt positiven Nutzen und aktive Zähler, dann P2 oder P5. Alle 13 im Piloten frei vorgelegten Virusantworten lagen außerhalb der Vorschau.
+
+**Trennung.** Lokal die tatsächlich entfallenden Zähler, Klickverluste, Wirkungen auf ICE und zusätzliche Pflichtzüge belegen. Eine nachgewiesene Überlebenspflicht schützen. Bei freiwilligen Antworten berechnet der gemeinsame Vergleich, ob die vermiedenen Verluste die aufgegebene Wertung oder Verteidigung rechtfertigen. Eine Änderung der P2-Schwelle braucht eine eigene fachliche Prüfung.
+
+### 6. Bestrafung planen · `corp.punish_campaign`
+
+**Heute.** Die [Kampagnenauswahl](../../../packages/ai/src/corp/punish/punish-signals.ts#L310) sortiert die geprüften Routen einer Kampagne nach Bereitschaft, Zeithorizont und fachlichem Wert und behält die erste. Der [Hauptplan](../../../packages/ai/src/corp/punish/punish-campaign-plan-module.ts#L82) bindet das belegte Spielende oder fordert Finanzierung, Karte oder Durchführung an.
+
+**Trennung.** Das Modul belegt mögliche Reaktionen, Schadensgrenzen, Wahrscheinlichkeit soweit bekannt, Kosten und Reihenfolge je Route. Vor der Bindung konkurrieren teure sofortige Wirkung, günstigere Vorbereitung, verbleibende Verteidigung und Wertung. Eine bedingte Schadensfolge erhält keinen sicheren Siegwert.
+
+### 7. Bestrafung ausführen · `corp.execute_punish_sequence`
+
+**Heute und künftig.** Der [Ausführungsplan](../../../packages/ai/src/corp/punish/punish-sequence-plan-module.ts#L14) verlangt eine vollständige, jetzt ausführbare Route mit aktuellem Einstieg und gebundenem Auftrag aus Modul 6. Hier bleibt die Prüfung auf Route, Ziel, Zahlung und Aktion. Fällt eine Voraussetzung weg, muss der Planer die Bindung neu prüfen. Eine zweite strategische Abstimmung während der Auflösung würde den Auftrag entwerten.
+
+### 8. Fallen und Bluff · `corp.ambush_and_bluff`
+
+**Heute.** [Die strategische Ausrichtung](../../../packages/ai/src/corp/ambush/corp-ambush-plan-signals.ts#L83) begrenzt neue Fallen. Bei Täuschungen werden Folgeagenda und Route vorgewählt. Für eine Handkarte erhält der [erste sortierte Ort](../../../packages/ai/src/corp/ambush/corp-ambush-plan-signals.ts#L601) nach Ortswert, Kontinuität und Preis den Zuschlag. [Zugriff und Aufbau](../../../packages/ai/src/corp/ambush/ambush-plan-module.ts#L255) besitzen unterschiedliche Dringlichkeit.
+
+**Trennung.** Die Fachplanung prüft, wie die Falle ausgelöst wird, welche Kosten entstehen und was der Runner bereits wissen kann. Die freie Wahl vergleicht die Folgen verschiedener Orte mit einem echten Agendaweg oder dem Freihalten. Ein möglicher Bluff erzeugt erst bei belegbaren Auswirkungen einen Vorteil. Laufende Zugriffe bleiben gebunden.
+
+### 9. Hand und Agenden · `corp.hand_and_agenda_management`
+
+**Heute.** Die [Agendasuche](../../../packages/ai/src/corp/hand-management/agenda-search.ts#L52) setzt unter anderem Restklicks, Handgröße und passende Verwendung voraus. Die [Entlastung von HQ](../../../packages/ai/src/corp/hand-management/hand-overflow.ts#L147) ordnet Verwendungen und begrenzt deren Anzahl. Die [Prüfung vor dem Ziehen](../../../packages/ai/src/corp/hand-management/hand-draw-arbitration.ts#L187) kann auch Ziehaufträge der Verteidigung entfernen.
+
+**Trennung.** Das Modul ermittelt Handgrenze, Pflichtziehen, konkrete Verwendungen und zulässige Abwürfe. Im Vergleich zählt, welche Agenda oder welches Werkzeug wo gefährdet ist, welche Folge die frei werdende Kapazität ermöglicht und was ein weiterer Zug aus F&E kostet. Eine spätere Abwurfwahl bleibt an ihr echtes Fenster gebunden. Der Inhalt einer unbekannten Ziehkarte bleibt offen.
+
+### 10. Zugabschluss · `corp.complete_turn`
+
+**Heute und künftig.** Der [Abschluss](../../../packages/ai/src/plans/turn-completion-plan-module.ts#L78) verlangt null Klicks, eine aktuelle Ende-Aktion und geklärte freiwillige Aktionen. Der Zugplaner bestätigt die Ausführung im tatsächlich erreichten Zustand. Ein freier Kreditklick ist ein wirtschaftliches Angebot. Ein freiwilliges frühzeitiges Zugende ist hier keine Alternative.
+
+## Wie die heutige Entscheidung zustande kommt
+
+| Stufe | Tatsächliche Auswahl |
+| --- | --- |
+| Reguläres Spiel | Die [Vorbereitung](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts#L381) bündelt Aufträge und bestimmt pro Aktion ein ausführendes Modul. Die [Restzugsuche](../../../packages/ai/src/plans/turn-remainder-search.ts#L1373) vergleicht verletzte und erfüllte Pflichten, Prioritätsklasse und bei gleichem Hauptauftrag dessen Präferenz. Erst dann summiert sie die vorbewerteten Beiträge mit ihrer jeweiligen Richtung. Die [Bindungsprüfung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts#L89) kann einen weiterhin passenden Schritt erhalten. |
+| Versuchsreferenz B | Ein [zusätzlicher Vergleich vor der Bindung](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts#L945) erhält die reguläre Präferenz, weitere Suchlinien, aufbewahrte Einstiege und zugelassene Zusatzvarianten. Im [Portfolio](../../../packages/ai/src/plans/corp-strategy-choice.ts#L201) dürfen freie Angebote aus P4 bis P6 über diese Klassen hinweg konkurrieren. Pflichten und erlaubte Aufschübe müssen übereinstimmen. P1 bis P3, geschützte Wertungsbudgets, laufende Bindungen und Auflösungen bleiben außerhalb. |
+| Vorschau in B | Die [Zugsuche](../../../packages/ai/src/plans/corp-position-search.ts#L280) ordnet Fortsetzungen nach Aktionstyp und behält gewöhnlich höchstens drei Zweige, zunächst einen je Rang. Höchstens vier Schritte je Weg und 24 Übergänge insgesamt. Ein vollständiges Zugende hat Vorrang. Pro Einstieg bleibt ein Weg nach `positionDelta`. Ein wegen des Budgets unbesuchter Zweig hat keine Qualitätsaussage erhalten. |
+| Endauswahl in B | [Mit Vorschau](../../../packages/ai/src/plans/corp-strategy-evaluation.ts#L357) gilt die Stellungsdifferenz zuzüglich eines gerundeten Drittels des Fähigkeitswerts. Der ältere Pfad `assess` ohne Vorschau ist eine getrennte Berechnung. Die Referenz bleibt bei Gleichstand zunächst vorn. [Zugende und Schutz](../../../packages/ai/src/plans/corp-position-tie.ts#L28) können entscheiden. Ein erneut zulässiger [Folgeauftrag](../../../packages/ai/src/plans/corp-position-plan.ts#L95) kann bei bis zu drei Punkten Rückstand bestehen bleiben. |
+| Lernversuch C | Der [lineare G2-Zusatz](../../../scripts/corp-g2-fit.mts#L556) verändert je Angebot den B-Wert um höchstens 4, 8 oder 12 Punkte. Er erhält nur die bereits ausgewählte Vorschau. Fehlt bei einem Angebot das messbare Ende, setzt der Zusatz für alle aus. Im Fortwahl-Piloten spielten B und gezielte Gegenwege. Kein C-Modell wurde daraus trainiert. |
+
+Die [Konfiguration von B](../../../scripts/corp-paired-native.mts#L20) gilt im [G2-Lauf mit zusätzlichen ICE-Varianten](../../../scripts/corp-g2-native.mts#L30). Der Begriff „linear“ bezeichnet hier zwei verschiedene Dinge. B ist eine von Hand geschriebene Summe mit Schwellen, Begrenzungen, Rundung und Sonderregeln. G2 lernt per Ridge-Regression aus den Differenzen von [33 Merkmalen](../../../scripts/corp-paired-model.mts#L24) oder [38 einschließlich Wechselwirkungen](../../../scripts/corp-g2-fit.mts#L17) und den Sieg-Unterschieden der gespielten Paare. Weder der reguläre Planer noch B übergibt die gesamte Entscheidung an G2.
+
+### Was B heute belohnt
+
+Die [Stellungsfunktion](../../../packages/ai/src/plans/corp-position-value.ts#L248) berechnet die Beiträge vor und nach der Folge unter demselben Ausgangskontext. Ausgewählte Größen auf der heutigen Skala sind
+
+| Größe | Beitrag vor Bildung der Differenz |
+| --- | --- |
+| Bereits gewertete Punkte | +100 pro Corp-Punkt, −110 pro Runner-Punkt, zusätzlich ±10.000 beim Erreichen der Sieggrenze |
+| Entwicklung | +5 je installierter Agenda und je Marke bis insgesamt sechs Marken, dazu +1 oder +3 je Einheit aus Deck und Werkzeugen |
+| Reguläres Wertungsfenster | +14 oder +30 nahe dem eigenen Sieg, für den übernächsten Zug 40 % davon, gerundet. Die erreichbare Punktzahl zählt hier nur indirekt über die gesonderte Schlusswertung. |
+| Verteidigung | +3 pro ICE und weitere +3 pro aktivem ICE. −3 oder −6 je Agenda in HQ. Zusätze für Deck und frühe Zentralsicherung. |
+| Zugriff | −13 oder −22 je Einheit bedingter Punktexposition, zusätzlich gewichteter Zieldruck. Ein möglicher Siegzugriff kostet 90 und bei aktiver [Zeitbewertung](../../../packages/ai/src/plans/corp-position-value.ts#L303) im laufenden Spiel weitere 148. |
+| Zeitdruck | Eine erreichbare Schlusswertung im nächsten oder übernächsten Zug zählt 52 oder 24, bei knapper Restzeit 94 oder 48. Bei möglichem gegnerischem Siegzugriff bleibt ein Viertel. |
+| Ressourcen | +3 je freiem Klick, −5 je Karte über dem Limit. Gemeinsamen Rez-Bedarf einmal abziehen. Bei `purposeCredits` zählt ohne ausdrückliche Reserve der allgemeine Puffer nur bis zwei Credits. Eine [belegte spätere Zahlung](../../../packages/ai/src/plans/corp-position-value.ts#L150) kann einmal +3 bringen. |
+
+Die Beiträge wirken zusammen. Ein zusätzlicher ICE kann über Bestand, Deck und gesunkene Gefahr punkten. Eine spätere Wertung kann über Entwicklung, Zeitfenster und Schlusswertung eingehen. Bei der Kalibrierung muss sichtbar sein, welchen zusätzlichen Nutzen jeder Beitrag abbildet. Insbesondere fehlen im G2-Vektor direkte Merkmale für die **gesamte** Exposition und den möglichen Siegzugriff nach dem Zug. Die Zugriffsquote einer einzelnen Schutzmaßnahme beschreibt etwas anderes.
+
+## Zielbild
+
+### Wann darf ein Weg entfallen?
+
+| Grund | Behandlung im vorgeschlagenen Versuch |
+| --- | --- |
+| Aktion oder Bindung ungültig, zwingende Kosten ungedeckt, echte Pflicht verletzt, exklusives Mittel doppelt verplant | Kein ausführbarer Weg. Mit Grund beim zuständigen Modul ausweisen. Ein legitimer Finanzierungsschritt kann ein eigenständiges Angebot sein. |
+| Erster Schritt belegbar, spätere Wirkung bedingt | Den Einstieg mit Bedingungen und Wissensgrenze erhalten. Er darf die ungesicherte Wirkung nicht als Erfolg buchen. |
+| Freie Präferenz für ein Ziel, einen Standort, mehr Schutz oder eine Geldquelle | Die Alternativen vor der Festlegung des Empfängers durch den Corp-Zugplaner vergleichen. Eine weiche Präferenz darf nur einmal in die Entscheidung eingehen. |
+| Gleicher erster Klick | Gemeinsame Berechnung des Anfangs ist möglich. Unterschiedliche Zwecke, Empfänger, Zahlungsfolgen und Reserven bleiben eigenständig bis zur Wahl des Wegs. Für einen Spielversuch mit verändertem Erstbefehl getrennt zählen. |
+| Nachweislich gleiche oder dominierte Wege | Nur bei gleicher Pflichtlage, Wirkung, Information und Fortsetzbarkeit zusammenfassen. Für Dominanz muss ein Weg in jeder relevanten Hinsicht mindestens so gut sein und in einer besser. Bei unbekannter Wirkung ist dieser Nachweis offen. |
+| Suchbudget erschöpft | Sichtbar als ungeprüft melden. Zuerst unterschiedliche Ziele, Begünstigte und Risikolagen berücksichtigen, dann weitere Varianten. Kosten für die Suche und verdrängte Angebote je Aufgabe erfassen. |
+
+Das ist eine Erweiterung von [Fachangebot und interner Bindung](corp-plan-contracts.md#vertrag-für-zusätzliche-planvarianten). Die gemeinsame Infrastruktur bleibt [fachneutral](planning-architecture.md#41-gemeinsamer-plan-kernel). Pro Vorschlag stehen Hauptziel, ausführendes Modul, Begünstigter, Ort, Kostenfolge, Frist, betroffene Reserven, belegte Wirkung und offene Bedingungen fest. Der Bewerter erhält ausschließlich unveränderliche, aus Corp-Sicht erlaubte Merkmale. Die [Ausführungsbindung](../../../packages/ai/src/plans/corp-strategic-offers.ts#L89) mit Instanz, Bedarf, Schritt, Route, Aktion und Version bleibt im Planer. Die Engine prüft jede reale Aktion neu.
+
+**Wichtige Grenze.** P1 bis P3 bleiben im ersten Versuch geschützt. Getrennt untersuchen, wann ein Fachmodul eine freiwillige Vorliebe bereits in eine Dringlichkeitsklasse übersetzt, etwa bei der Verbesserung einer Zugriffslage oder drei Virusmarken. Eine bloße Aufhebung der Klassen würde echte Fristen und laufende Aufträge gefährden.
+
+### Wie offene Folgen vergleichbar werden
+
+Für den ersten Versuch die vollständige Stellung und den kürzeren Vergleich getrennt ausweisen. Vergleichbar sind nur Wege mit derselben Pflichtlage und einer gemeinsamen fachlichen Grenze.
+
+1. **Vollständige Wege.** Alle überprüften Zugenden derselben Entscheidung mit derselben Funktion bewerten. Die Rangfolge der bekannt vollständigen Wege auch dann zur Diagnose berechnen, wenn ein weiterer Weg offen ist.
+2. **Gemischtes Fenster.** Für alle Einstiege die belegten unmittelbaren Veränderungen auf derselben Grundlage ermitteln, etwa gezahlte Klicks und Credits, bekannte Brettwirkung und verbleibende Zeit. Bei einer Ziehaktion bleiben Kartenidentität und Nutzung offen. Ist für alle ein gemeinsamer kürzerer Vergleich belegt, dessen Werte als eigenen Versuch ausweisen. Keine kurzen Teilwerte direkt gegen volle Zugendwerte stellen.
+3. **Prüfen, ob die Unsicherheit entscheidend ist.** Gibt es belegbare Unter- und Obergrenzen auf derselben Skala, kann ein Weg sicher führen, wenn seine Untergrenze alle anderen Obergrenzen übertrifft. Sonst bleibt der Richtungsentscheid offen. Ohne tragfähige gemeinsame Grundlage enthält sich der Versuch ausdrücklich. Die bisherige Planerentscheidung und der Grund bleiben sichtbar. Fehlende Pflichtdaten sind ein Fehler am Erzeuger.
+
+Die zusätzliche offene Option darf den dokumentierten Vergleich der bekannten Wege nicht löschen. Ebenso darf der beste vollständige Weg die offene Option nicht automatisch schlagen. Ein echtes Ziehen, ein Würfelwurf oder eine gegnerische Reaktion löst eine neue Prüfung mit dem dann bekannten Zustand aus.
+
+## Entwurf der linearen Bewertung
+
+**Bewertungseinheit ist ein ausführbarer Weg mit seinem Zweck und den Folgen bis zur vereinbarten Grenze.** Dieselbe Funktion bewertet die Fortsetzungen je Einstieg und dann die besten vergleichbaren Wege der verschiedenen Einstiege. Dadurch kann eine andere Gewichtung auch die bevorzugte Fortsetzung verändern. Über die Wahl, erneute Prüfung und Ausführung entscheidet weiterhin der bestehende Planer.
+
+```text
+Wert(Weg) = Summe über alle Merkmale i von Gewicht[i] × Veränderung[i]
+Veränderung[i] = Merkmal(i, Folgestellung) − Merkmal(i, Ausgangsstellung)
+Vorsprung(A, B) = Summe über i von Gewicht[i] × (VeränderungA[i] − VeränderungB[i])
+```
+
+Wegabhängige Kosten oder Wirkungen, die in keiner Stellung enthalten sind, werden einmal als eigener Beitrag verbucht. Zum Beispiel kann eine notwendige Zwischenzahlung eine andere Reihenfolge erzwingen. Sind Kosten bereits vom Endguthaben abgezogen, fällt dafür kein zweiter Preis an. Für konstante Ausgangsfakten wie die Runner-Credits ist die Differenz null. Nützlich sind ihre Auswirkungen auf die erreichbaren Ziele oder den Finanzbedarf eines konkreten Wegs.
+
+### Erster Zahlenvorschlag
+
+Zuerst die heutigen Beiträge von B unverändert ausgeben und ihre Summe bis zur tatsächlichen Auswahl nachrechnen. Danach folgenden **eigenständigen Vergleich für Wertung, Warten, Fortschutz und Finanzierung** auf vollständigen, laufenden Stellungen erproben. Die Zahlen sind Startannahmen auf der heutigen Skala. Sie sind weder gelernt noch ein Nachweis besserer Spielstärke. Die Beiträge ersetzen für diesen Vergleich die entsprechenden bisherigen Terme. Ein sicher feststehendes Spielende und zwingende Aufträge werden vor dem freien Vergleich behandelt.
+
+| Merkmal in der jeweiligen Stellung | Anfangsgewicht | Was damit geprüft wird |
+| --- | ---: | --- |
+| Gewertete Corp- und Runner-Punkte | +100 / −110 je Punkt | Ergebnis bereits erzielt |
+| Erreichbare reguläre Wertung | +14 im nächsten, sonst +6 im übernächsten eigenen Zug | Frühestes finanziertes Fenster mit ausreichend Klicks und verbleibenden Pflichtzügen. Nur ein gemeinsam finanzierbares Projekt ansetzen. |
+| Mögliche Punkte dieses Projekts | +3 pro Punkt im nächsten, sonst +1 pro Punkt im übernächsten Zug | Wert der Agenda bis zur eigenen Siegdifferenz. Eine bedingte Chance bleibt deutlich unter tatsächlich erzielten Punkten. |
+| Eigener Sieg in Reichweite | +52 / +24, bei höchstens zwei verbleibenden Karten +94 / +48 | Statt der beiden vorigen Fensterbeiträge für dasselbe Projekt. Bei möglichem sofortigen Runner-Sieg nur ein Viertel wie in B. |
+| Bedingte Punktexposition | −13 je Einheit, zusätzlich −9 bei höchstens zwei fehlenden Runner-Punkten | Gesamte Lage nach der Linie mit gemeinsamem Runner-Budget. Die Gefahr in HQ und F&E gehört auch zum Warten. |
+| Möglicher gegnerischer Siegzugriff | −238 einmal | Gemeinsamer Ausgangswert der beiden heutigen Abschläge. Separat auf Übergewicht prüfen. Ein möglicher Sieg ist kein feststehender Sieg. |
+| Freie Mittel nach Rez und konkret begründeter zusätzlicher Reserve | −6 je fehlendem Credit, +1 je Credit Puffer bis zwei, danach 0 | Ein Credit kann eine Lücke schließen. Überschuss ohne Verwendung sammelt keine weiteren Punkte. Nur unabhängige Reserven zusätzlich abziehen. |
+| Noch nutzbare Klicks und unvermeidbarer Überhang | +3 je Klick, −5 je überschüssiger Karte | Nur am gleichen Zeitpunkt vergleichen. Nach einer konkreten Ablage zählen deren Folgen anstelle des abgearbeiteten Überhangs. |
+
+Die Merkmale dürfen Schwellen enthalten. Linear bleibt die Summe für feststehende Merkmale. Für die Schlusswertung und den Zeithorizont getrennte, sich ausschließende Merkmale verwenden. Für die Liquidität mit Restbetrag `f` lautet der Beitrag `−6 × max(0, −f) + min(2, max(0, f))`. Eine Aufstockung von −1 auf 0 zählt sechs Punkte, von 0 auf 1 einen Punkt und von 93 auf 94 keinen. Ein gesicherter Zahlungsweg, der durch den Credit erst möglich wird, verändert zusätzlich das erreichbare Ergebnis.
+
+**Bewusst begrenzter erster Vergleich.** Kein pauschaler Bonus für den Modulnamen, den alten Sieger oder die bloße Zahl der ICE. Die Verringerung des Zugriffs und die nachweislich ermöglichten Wertungen zählen direkt. Damit kann der Entwurf längerfristigen Ausbau unterschätzen. Dafür gesondert untersuchen, wann ein wiederverwendbares Fort, eine verfügbare Einkommensquelle oder ein früher Entwicklungsschritt ein späteres Fenster eröffnet. Abwehr von Virusfolgen, Schaden, Bluff und Kartenverlust brauchen die in den Modulabschnitten beschriebenen eigenen Folgen. Fehlen diese Merkmale, bleibt der Vergleich für die betreffende Aufgabe offen. Der Entwurf ist kein Ersatz für die gesamte laufende KI.
+
+### Wie sich die Gewichte prüfen lassen
+
+**Zuerst an festen Angeboten nachrechnen.** Bei B/74, Index 203, erhalten drei Wege je 29 Punkte. Die Vorschau zeigt drei, drei und vier mögliche Punkte im nächsten eigenen Zug. Allein der versuchsweise Zusatz von drei je möglichem Punkt ergibt 38, 38 und 41. Die bisherige Wahl traf bereits den dritten Weg. Bei B/1, Index 68, bringen die beiden Reihenfolgen von Geld und Entwicklung dieselben Aussichten. Dort soll dieses Merkmal den Gleichstand erhalten.
+
+Über alle 501 vollständigen Aufrufe veränderte ein isolierter Zuschlag von drei je möglichem Punkt im nächsten Zug die Spitzengruppe sechsmal. In allen sechs blieb die B-Auswahl unter den Führenden. Ein pauschaler Zuschlag von drei für die Rolle Wertung änderte 98 Spitzengruppen. In 60 dieser Fälle zeigten alle Angebote dieselbe zusammengefasste Endstellung. Das ist eine Nachrechnung einzelner Terme auf gespeicherten B-Werten. Die obige neue Gesamtfunktion ist noch nicht erprobt.
+
+**Dann die Ursache jedes strittigen Vergleichs bestimmen.**
+
+| Beobachtung | Nächster Eingriff |
+| --- | --- |
+| Fachlich möglicher Weg erscheint nie | Vor der ersten Verwerfung bei Bedarf, Ort, Route oder Priorität ansetzen. |
+| Weg ist vorhanden, aber die Folge fehlt oder die Suche endet vorzeitig | Projektion, Informationsgrenze und Suchbudget getrennt untersuchen. |
+| Spielerisch verschiedene Wege haben dieselben Merkmale | Den fehlenden Unterschied belegen, etwa welche Agenda nach einem Diebstahl noch wertbar ist. Keine Gewichtung und kein Netz kann identische Eingaben auseinanderhalten. |
+| Merkmale unterscheiden sich, die Rangfolge ist fachlich fragwürdig | Beitrag jedes Merkmals zur Differenz auflisten. Bei einem Vorsprung von 6 und einem Merkmalsnachteil von 2 Einheiten entsteht Gleichstand nach einer Gewichtserhöhung um 3. Gegenfälle mit umgekehrter Wahl im selben Durchlauf prüfen. |
+| Bester Weg und ausgeführter Befehl weichen ab | Gleichstandsregel, Folgetoleranz, neue Information, Empfänger und Bindung bis zum Vollzug verfolgen. |
+| Beide Wege sind fachlich plausibel | Gezielt ab derselben Stellung spielen. Einzelergebnisse liefern keine allgemeine Regel. Erst unabhängige freie Vergleiche messen Spielstärke. |
+
+## Empfohlene Reihenfolge
+
+1. **Bestehenden Vergleich erklären.** Die [Diagnose im Simulator](corp-decision-diagnostics.md) verbindet Zulassung, Vorschau, Beiträge und Bindung mit der ausgeführten Folge. B/22 bei Index 80 bestätigt einen beibehaltenen Geldschritt mit drei Punkten Rückstand. B/64 bei Index 206 ist nur historisch verwendbar. Die Neuauflage weicht ab Aktion 7 ab. Auf demselben aktuellen Spielstand müssen die Spielzüge mit und ohne Erfassung übereinstimmen.
+2. **Den gemeinsamen Engpass öffnen.** Für Wertung, Fort, Verteidigung und Wirtschaft pro freiem Zweck die ausführbaren Varianten vor der Festlegung des Empfängers erhalten. Erst unter der heutigen Bewertung messen, welche neuen Entscheidungswege durchkommen. Gleicher Geldklick mit zwei Folgeaufträgen, verschiedene Standorte und knappe gemeinsame Rez-Mittel sind die ersten Gegenproben.
+3. **Vorschau und Wert getrennt prüfen.** Bei den 151 gemischten Fenstern prüfen, welche gemeinsame Grenze belastbar ist. Danach die Gewichte zunächst auf gespeicherten Wegen variieren, anschließend dieselben Stellungen mit neu bewerteten Fortsetzungen prüfen. Geänderte Spitzengruppen, Erstbefehle und ausgeführte Folgen getrennt zählen. Die [Leitfälle 39/258 und 58/382](corp-learning-plan.md#1-die-verlorenen-wahlmöglichkeiten-lokalisieren) sind Kontrollen für Standort, Zeit und Agendawert. Ihre späteren Sieger gehören nie in die Merkmale.
+4. **Übrige Aufgaben ergänzen und erst dann lernen.** Handentlastung und Ziehen, Bereinigung, Bestrafung und Fallen erhalten jeweils eigene Gegenfälle. Änderungen an Vorrangregeln gesondert vergleichen. Für belegte Unsicherheiten gezielte Gegenpartien einsetzen. Danach mit eingefrorener Auswahl, festen Gegnern und getrennten Deckfamilien gemäß [Arbeitsplan](corp-learning-plan.md#3-einen-neuen-pilotversuch-vorbereiten) prüfen.
+
+Ein späteres Netz erhält denselben geprüften Vergleichsrahmen und liefert einen Wert je Weg. Es kann Wechselwirkungen lernen, etwa zwischen Zeitdruck und der Gefahr einer einzelnen großen Agenda. Legale Aktion, Sichtgrenzen, fachliche Ausführung und Neuprüfung bleiben beim bisherigen Eigentümer. Für den Runner sind diese Trennung, die Auswertung von Differenzen und die Kontrollen übertragbar. Seine Merkmale und Gewichte müssen aus Runner-Sicht neu entstehen.

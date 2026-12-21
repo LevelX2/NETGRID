@@ -78,6 +78,8 @@ export type RunEndAftermathResult = {
 
 export type RunEndCleanupHost = {
   state: GameState;
+  trashInstalledIceByRule?: (id: CardInstanceId, action?: LegalAction) => void;
+  trashTemporaryIceByRule?: (id: CardInstanceId, action?: LegalAction) => void;
   cards: {
     definitionFor: (cardId: CardInstanceId) => CardDefinition;
     cardInstanceFor: (cardId: CardInstanceId) => CardInstance;
@@ -111,6 +113,12 @@ export type RunEndCleanupHost = {
     gainCorp: (amount: number) => void;
   };
   damage: {
+    dealUnpreventableRunRepaymentMeatDamage?: (
+      run: ActiveRun,
+      sourceDefinitionId: CardDefinitionId,
+      incident: number,
+      amount: number,
+    ) => RunEndDamageSummary;
     dealUnpreventableCoreDamage: (
       run: ActiveRun,
       sourceDefinitionId: CardDefinitionId,
@@ -193,6 +201,7 @@ export type RunEndCleanupHost = {
   };
   cleanup: {
     cleanupEmptyRemotes: () => void;
+    trashEncounteredCorpIceForCountertrace?: (cardId: CardInstanceId) => void;
     resolveRunnerInstalledProgramTrash: (
       cardId: CardInstanceId,
       source: string,

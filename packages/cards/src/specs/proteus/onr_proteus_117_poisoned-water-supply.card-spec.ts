@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you have at least two connections in play. Trash two connections. Give the Corp 1 Bad Publicity point. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
     localizations: {
+      fr: {
+        title: "Eau potable empoisonnée",
+        rulesText:
+          "Ne jouez cette carte que si vous avez au moins deux contacts en jeu. Effacez deux contacts. Donnez 1 point de mauvaise publicité à la Corpo.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
+      },
       de: {
         title: "Vergiftetes Trinkwasser",
         rulesText:

@@ -1,4 +1,5 @@
 import { currentRunBypassesIce } from "./run-analysis/current-run-bypass";
+import { visibleInstalledServerCards, allVisibleServerCards } from "./runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { isCardDefinitionId, type MatchEventId } from "@netgrid/shared";
 import {
@@ -287,6 +288,7 @@ export function projectRunnerVisibleIceDamage(
           netOrCore: netOrCorePreventionRemaining,
           run: runPreventionRemaining,
         },
+        subroutine.preventable,
       );
       netOrCorePreventionRemaining = prevention.netOrCore;
       runPreventionRemaining = prevention.run;
@@ -620,7 +622,12 @@ export function runnerDamageThreatAssessment(
     .filter((server) => serverHasRunnerExposureRisk(server))
     .map((server) => server.id)
     .sort();
-  const flatlineRiskLevel = runnerFlatlineRiskLevel({
+  const deferredDamage =
+    input.playerView.phase === "runner_action_phase" &&
+    (damageTypes === undefined || damageTypes.includes("net"))
+      ? (input.playerView.deferredRunnerDamage?.minimumDamage ?? 0)
+      : 0;
+  const independentRisk = runnerFlatlineRiskLevel({
     deckBelief,
     handCount,
     effectiveMaxHandSize,
@@ -632,8 +639,12 @@ export function runnerDamageThreatAssessment(
       deckBelief.level === "confirmed" &&
       observedAffordableOperationPunishRisk(input, history),
   });
-  const uncappedRecommendedHandFloor =
-    runnerDamageThreatHandFloor(flatlineRiskLevel);
+  const flatlineRiskLevel =
+    deferredDamage > handCount ? "critical" : independentRisk;
+  const uncappedRecommendedHandFloor = Math.max(
+    runnerDamageThreatHandFloor(independentRisk),
+    deferredDamage,
+  );
   const recommendedHandFloor = Math.min(
     uncappedRecommendedHandFloor,
     effectiveMaxHandSize,
@@ -669,6 +680,9 @@ export function runnerDamageThreatAssessment(
     criticalRunSuppression,
     evidence: [
       `runner_flatline_risk_level:${flatlineRiskLevel}`,
+      ...(deferredDamage > 0
+        ? [`runner_due_minimum_net_damage:${deferredDamage}`]
+        : []),
       `runner_flatline_risk_hand:${handCount}`,
       `runner_flatline_risk_effective_max_hand:${effectiveMaxHandSize}`,
       `runner_flatline_risk_hand_buffer_headroom:${handBufferHeadroom}`,
@@ -1554,10 +1568,7 @@ function visibleOpponentCards(input: AiDecisionInput): VisibleCard[] {
     ...(input.playerView.opponent.discardCards ?? []),
     ...(input.playerView.opponent.scoreArea ?? []),
     ...(input.playerView.opponent.rig ?? []),
-    ...input.playerView.servers.flatMap((server) => [
-      ...server.ice,
-      ...server.root,
-    ]),
+    ...input.playerView.servers.flatMap(allVisibleServerCards),
     ...(input.playerView.specialZones?.setAside ?? []),
     ...(input.playerView.specialZones?.removedFromGame ?? []),
   ].filter((card) => card.known !== false);
@@ -1567,12 +1578,7 @@ function activeOpponentCards(input: AiDecisionInput): VisibleCard[] {
   return [
     input.playerView.opponent.identity,
     ...(input.playerView.opponent.rig ?? []),
-    ...input.playerView.servers.flatMap((server) => [
-      ...server.ice,
-      // Archives exposes discarded cards through a virtual root. They remain
-      // deck evidence, but are not installed threats; its protecting ICE is.
-      ...(server.id === "archives" ? [] : server.root),
-    ]),
+    ...input.playerView.servers.flatMap(visibleInstalledServerCards),
   ].filter((card) => card.known !== false);
 }
 

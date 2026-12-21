@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Contrat ESA",
+        rulesText: "A: Piochez deux cartes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_draw_cards",
+            ),
+            actionLabel: "Piocher deux cartes",
+          },
+        ],
+      },
       de: {
         title: "ESA-Vertrag",
         rulesText: "A: Ziehe zwei Karten.",

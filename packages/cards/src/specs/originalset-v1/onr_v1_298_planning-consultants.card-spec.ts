@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Look at the top five cards of R&D and arrange them in any order you choose.",
     localizations: {
+      fr: {
+        title: "Conseillers en planification",
+        rulesText:
+          "Regardez les cinq cartes du dessus de la R&D et remettez-les dans l’ordre de votre choix.",
+      },
       de: {
         title: "Planungsberater",
         rulesText:

@@ -12,6 +12,8 @@ import {
   nextTradeTurn,
 } from "../../../engine/src/test-fixtures/reserve-workshop-fixture";
 import { removeFromAllZones } from "../../../engine/src/game/state/zone-mutation";
+import { nextSideTurn } from "../../../../tests/maintenance-window/spindle/fixture";
+import { moveRunnerCardToGrip } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import {
@@ -93,6 +95,42 @@ function choose(state: GameState) {
   if (!result.ok) throw Error(result.error.code + ":" + result.error.message);
   return { input, decision, action, projection, state: result.state };
 }
+it("offers the reserved hardware before spending the hand-install budget on the Second Spine", () => {
+  const f = preparedWorkshop(668, [{ id: 1326, quantity: 1 }]);
+  const spine = moveRunnerCardToGrip(f.state, 1326);
+  const start = apply(
+    f.state,
+    "runner",
+    (a) => a.type === "install_card" && a.source === spine,
+  );
+  const state = nextSideTurn(
+    apply(nextSideTurn(start), "corp", (a) => a.type === "mandatory_draw"),
+  );
+  expect(state.pendingChoice?.source).toMatch(/^runner_start\.order:/);
+  const input = inputFor(state);
+  const decision = chooseAiAction(input);
+  expect(decision.selectedChoices?.selectedOptionIds).toEqual([
+    "source_" + f.source,
+  ]);
+  const step = applyAction(state, {
+    matchId: state.matchId,
+    side: "runner",
+    actionId: decision.actionId!,
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices: decision.selectedChoices!,
+  });
+  if (!step.ok) throw Error(step.error.code);
+  expect(step.state.pendingChoice?.source).toBe("runner_start.reserve_trade");
+  const after = choose(step.state).state;
+  expect(after.pendingChoice?.sourceCardInstanceId).toBe(spine);
+  expect(
+    replayEvents(start, after.eventLog.slice(start.eventLog.length)),
+  ).toMatchObject({
+    ok: true,
+    actualFinalStateHash: hashState(after),
+  });
+});
+
 function protectCentrals(state: GameState) {
   const ice = Object.values(state.cardInstances).filter(
     (c) => c.owner === "corp" && c.definitionId === 589,
@@ -109,42 +147,23 @@ function protectCentrals(state: GameState) {
     });
   }
 }
-it("binds the generated material profile and natively builds, prepares and installs useful hardware", () => {
+it("builds, prepares without a chip and installs useful hardware", () => {
   expect(runnerReserveTradeProfile(AI_HINTS_BY_CARD.get(1242))).toMatchObject({
     fromZone: "heap",
-    trashGripSubtype: "chip",
     saleCredits: null,
-    retainOnDecline: true,
+    decline: "keep",
     installDiscount: 2,
   });
-  const f = reserveWorkshopFixture(351, [{ id: 357, quantity: 2 }]);
-  // The spare memory chip is redundant beside an installed copy.
+  expect(
+    runnerReserveTradeProfile(AI_HINTS_BY_CARD.get(1242))?.trashGripSubtype,
+  ).toBeUndefined();
+  const f = reserveWorkshopFixture(351);
   removeFromAllZones(f.state, f.material);
   f.state.runner.stack.push(f.material);
   Object.assign(f.state.cardInstances[f.material]!, {
     faceup: false,
     zone: { side: "runner", zone: "stack" },
   });
-  const chips = Object.values(f.state.cardInstances).filter(
-    (c) => c.definitionId === 357,
-  );
-  const existing = chips[0]!,
-    material = chips[1]!;
-  removeFromAllZones(f.state, existing.instanceId);
-  f.state.runner.rig.hardware.push(existing.instanceId);
-  Object.assign(existing, {
-    faceup: true,
-    rezzed: true,
-    zone: { side: "runner", zone: "rig" },
-  });
-  removeFromAllZones(f.state, material.instanceId);
-  f.state.runner.grip.push(material.instanceId);
-  Object.assign(material, {
-    faceup: false,
-    rezzed: false,
-    zone: { side: "runner", zone: "grip" },
-  });
-  f.material = material.instanceId;
   protectCentrals(f.state);
   const before = structuredClone(f.state);
   const setup = choose(f.state);
@@ -156,8 +175,8 @@ it("binds the generated material profile and natively builds, prepares and insta
   expect(prepared.action.payload?.cardImplementationEffectKind).toBe(
     "prepare_next_turn_reserve_trade",
   );
-  expect(prepared.action.payload?.secondTargetCardId).toBe(f.material);
-  expect(prepared.state.runner.heap).toContain(f.material);
+  expect(prepared.action.payload?.secondTargetCardId).toBeUndefined();
+  expect(prepared.state.runner.stack).toContain(f.material);
   expect(prepared.state.runner.rig.hardware).not.toContain(f.target);
   const start = nextTradeTurn(prepared.state);
   const installed = choose(start);
@@ -290,7 +309,7 @@ it.each([true, false])(
     expect(current.decision.selectedChoices?.selectedOptionIds).toEqual([
       q.optionId,
     ]);
-    expect(current.state.runner.credits).toBe(16);
+    expect(current.state.runner.credits).toBe(state.runner.credits);
     expect(current.state.runner.rig.hardware).toContain(f.target);
     const next = inputFor(current.state),
       run = chooseAiAction(next);

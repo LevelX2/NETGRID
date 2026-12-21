@@ -1,3 +1,4 @@
+import { markupElementTexts } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -20,7 +21,7 @@ const locales = [
     state: "Überlastet",
     cost: "Quelle überlasten",
     maintain: "Wartung durchführen",
-    crew: "Wartung von ein oder zwei anderen Karten durchführen",
+    crew: "Überlastung von zwei anderen Karten entfernen",
   },
   {
     locale: "en",
@@ -28,7 +29,7 @@ const locales = [
     state: "Overloaded",
     cost: "Overload source",
     maintain: "Perform maintenance",
-    crew: "Perform maintenance on one or two other cards",
+    crew: "Remove overload from two other cards",
   },
   {
     locale: "fr",
@@ -36,7 +37,7 @@ const locales = [
     state: "En surcharge",
     cost: "Surcharger la source",
     maintain: "Effectuer la maintenance",
-    crew: "Effectuer la maintenance d’une ou deux autres cartes",
+    crew: "Retirer la surcharge de deux autres cartes",
   },
 ] as const;
 
@@ -108,7 +109,7 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     const crewCosts = actionCostChips(crew, language.locale).map((chip) => chip.label).join(" + ");
     expect(crewMarkup).toContain(`aria-description="${language.messages.Actions.controls.cost.replace("{cost}", crewCosts)}"`);
     expect(normal.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(2);
-    expect(crew.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(3);
+    expect(crew.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(2);
     expect(crew.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(1);
     expect(view).toEqual(before);
   });
@@ -225,7 +226,12 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     const badge = markup.match(/<span class="costChip maintenance"[^>]*>([\s\S]*?)<\/span>/);
     expect(badge?.[0]).toContain(`aria-label="${language.cost}"`);
     expect(badge?.[0]).toContain("lucide-wrench");
-    expect(badge?.[1]?.replace(/<[^>]*>/g, "")).toBe("");
+    expect(
+      markupElementTexts(markup, "span", {
+        name: "class",
+        value: "costChip maintenance",
+      })[0],
+    ).toBe("");
     expect(markup).not.toContain("maintenanceSourceCardId");
   });
 
@@ -304,8 +310,12 @@ it("shows the number of overloaded sources without restoring the long text badge
       />
     </IntlProvider>,
   );
-  const badge = markup.match(/<span class="costChip maintenance"[^>]*>([\s\S]*?)<\/span>/);
-  expect(badge?.[1]?.replace(/<[^>]*>/g, "")).toBe("2");
+  expect(
+    markupElementTexts(markup, "span", {
+      name: "class",
+      value: "costChip maintenance",
+    })[0],
+  ).toBe("2");
   expect(markup).toContain('data-tooltip="Activate. Cost: Overload 2 sources"');
 });
 

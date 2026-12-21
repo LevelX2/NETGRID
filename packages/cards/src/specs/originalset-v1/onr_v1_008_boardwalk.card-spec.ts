@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After each successful run on HQ, give the Corp a Boardwalk counter.\n\nAt the start of each of your turns, the Corp shows you one random HQ card for every two Boardwalk counters, or all cards in HQ if there are not enough.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Promenade",
+        rulesText:
+          "Après chaque piratage réussi sur le HQ, donnez un pion Boardwalk à la Corpo.\n\nAu début de chacun de vos tours, la Corpo vous montre une carte au hasard du HQ par tranche de deux pions Boardwalk, ou toutes les cartes du HQ s’il n’y en a pas assez.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Flaniermeile",
         rulesText:

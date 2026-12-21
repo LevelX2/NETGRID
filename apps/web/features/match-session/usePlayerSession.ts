@@ -1,26 +1,49 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import {
   subscribeToRecoverableSessionChanges,
   shouldRefreshPlayerSession,
-  type SessionInfo,
 } from "../../app/session-recovery";
+import { createMatchSessionState } from "./match-session-state";
+import { createMatchSessionStorage } from "./match-session-storage";
 
 export function usePlayerSession() {
-  const [session, setCurrent] = useState<SessionInfo | null>(null);
-  const sessionRef = useRef<SessionInfo | null>(null);
-  const setSession = useCallback((next: SessionInfo | null) => {
-    sessionRef.current = next;
-    setCurrent(next);
-  }, []);
+  const [sessionState] = useState(createMatchSessionState);
+  const [sessionStorage] = useState(() =>
+    createMatchSessionStorage(sessionState),
+  );
+  const storageSnapshot = useSyncExternalStore(
+    sessionStorage.subscribe,
+    sessionStorage.getSnapshot,
+    sessionStorage.getSnapshot,
+  );
+  const { sessionRef, setSession } = sessionState;
+  const { session, view } = useSyncExternalStore(
+    sessionState.subscribe,
+    sessionState.getSnapshot,
+    sessionState.getSnapshot,
+  );
   useEffect(
     () =>
       subscribeToRecoverableSessionChanges((storedSession) => {
+        sessionStorage.readStored();
         if (!shouldRefreshPlayerSession(sessionRef.current, storedSession))
           return;
         setSession(storedSession);
-      }),
-    [setSession],
+      }, sessionStorage.reportReadFailure),
+    [sessionRef, setSession, sessionStorage],
   );
-  return { session, setSession, sessionRef };
+  useEffect(() => {
+    sessionStorage.readStored();
+  }, [sessionStorage]);
+  return {
+    session,
+    setSession,
+    sessionRef,
+    sessionState,
+    sessionStorage,
+    storageSnapshot,
+    payload: view && "playerView" in view ? view : null,
+    lobby: view && !("playerView" in view) ? view : null,
+  };
 }

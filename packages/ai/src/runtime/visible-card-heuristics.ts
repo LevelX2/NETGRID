@@ -1,3 +1,4 @@
+import { allVisibleServerCards } from "./visible-server-cards";
 import type { PlayerView, VisibleCard } from "@netgrid/shared";
 
 import { rolesMatch } from "../role-match";
@@ -220,7 +221,7 @@ export function visibleCardsByInstanceId(
     ...view.opponent.scoreArea,
     ...(view.opponent.rig ?? []),
     ...(view.opponent.discardCards ?? []),
-    ...view.servers.flatMap((server) => [...server.ice, ...server.root]),
+    ...view.servers.flatMap(allVisibleServerCards),
   ];
   return new Map(cards.map((card) => [card.instanceId, card]));
 }

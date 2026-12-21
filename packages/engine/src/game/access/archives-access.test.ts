@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEMO_DECKS } from "@netgrid/shared";
 import {
   createGameAfterSetup,
   getLegalActions,
@@ -19,8 +20,8 @@ import {
 function currentRunGame(seed: string) {
   return createGameAfterSetup({
     seed,
-    runnerDeckId: "demo_runner_008",
-    corpDeckId: "demo_corp_008",
+    runnerDeck: DEMO_DECKS.demo_runner_008,
+    corpDeck: DEMO_DECKS.demo_corp_008,
     agendaPointsToWin: 7,
   });
 }

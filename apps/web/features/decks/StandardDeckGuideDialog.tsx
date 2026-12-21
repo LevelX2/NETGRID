@@ -5,36 +5,44 @@ import {
   type StandardDeckGuideEntry,
 } from "@netgrid/decks";
 import { BookOpen, Eye, X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
+import { standardDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
+import { useModalFocus } from "../app-shell/useModalFocus";
 
 export function StandardDeckGuideDialog({
-  deckName,
   side,
   guide,
   onDismiss,
 }: {
-  deckName: string;
   side: "runner" | "corp";
   guide: StandardDeckGuideEntry;
   onDismiss(): void;
 }) {
   const t = useTranslations("Decks.guide");
   const displayText = useCardDisplayTextResolver();
-  const resolvedGuide = resolveStandardDeckGuideContent(guide, useLocale());
+  const locale = useLocale();
+  const resolvedGuide = resolveStandardDeckGuideContent(guide, locale);
   const content = resolvedGuide.content;
+  const guideText = (text: string): ReactNode => {
+    if (!text.includes("{")) return text;
+    return text.split(/(\{[^{}]*\})/g).map((part, index) => {
+      if (!part.includes("{")) return part;
+      const ref = /^\{deckName(?::(standard_[a-z0-9_]+))?\}$/.exec(part);
+      if (!ref)
+        throw new Error("invalid_guide_deck_reference:" + guide.standardDeckId);
+      return (
+        <bdi key={index} lang={locale}>
+          {standardDeckName(ref[1] ?? guide.standardDeckId, locale)}
+        </bdi>
+      );
+    });
+  };
   const titleId = useId();
+  const dialogRef = useRef<HTMLElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    closeButtonRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [onDismiss]);
+  useModalFocus({ dialogRef, initialFocusRef: closeButtonRef, onDismiss });
 
   return (
     <div
@@ -46,12 +54,18 @@ export function StandardDeckGuideDialog({
     >
       <button
         className="standardDeckGuideBackdrop"
+        tabIndex={-1}
         type="button"
         aria-label={t("close")}
         onClick={onDismiss}
       />
-      <section className="standardDeckGuidePanel" lang={resolvedGuide.locale}>
-        <header className="standardDeckGuideHeader">
+      <section
+        ref={dialogRef}
+        className="standardDeckGuidePanel"
+        lang={resolvedGuide.locale}
+        tabIndex={-1}
+      >
+        <header className="standardDeckGuideHeader" lang={locale}>
           <div>
             <span className="eyebrow">
               <BookOpen size={14} aria-hidden="true" />
@@ -59,8 +73,10 @@ export function StandardDeckGuideDialog({
                 side: side === "runner" ? t("runner") : t("corp"),
               })}
             </span>
-            <h2 id={titleId}>{deckName}</h2>
-            <p>{content.summary}</p>
+            <h2 id={titleId}>
+              {standardDeckName(guide.standardDeckId, locale)}
+            </h2>
+            <p lang={resolvedGuide.locale}>{guideText(content.summary)}</p>
           </div>
           <button
             ref={closeButtonRef}
@@ -81,21 +97,21 @@ export function StandardDeckGuideDialog({
             </p>
           ) : null}
           <GuideSection title={t("deckIdea")}>
-            <p>{content.deckIdea}</p>
+            <p>{guideText(content.deckIdea)}</p>
           </GuideSection>
           <GuideSection title={t("howToPlay")}>
             <div className="standardDeckGuidePhases">
               <GuidePhase
                 title={t("opening")}
-                text={content.gamePlan.opening}
+                text={guideText(content.gamePlan.opening)}
               />
               <GuidePhase
                 title={t("midgame")}
-                text={content.gamePlan.midgame}
+                text={guideText(content.gamePlan.midgame)}
               />
               <GuidePhase
                 title={t("endgame")}
-                text={content.gamePlan.endgame}
+                text={guideText(content.gamePlan.endgame)}
               />
             </div>
           </GuideSection>
@@ -107,17 +123,28 @@ export function StandardDeckGuideDialog({
                     <strong>
                       {displayText(card.cardId, card.title).title}
                     </strong>
-                    <p>{card.role}</p>
+                    <p>{guideText(card.role)}</p>
                   </article>
                 ))}
               </div>
             ) : (
-              <p>{content.noDistinctKeyCardsReason}</p>
+              <p>
+                {content.noDistinctKeyCardsReason &&
+                  guideText(content.noDistinctKeyCardsReason)}
+              </p>
             )}
           </GuideSection>
           <div className="standardDeckGuideColumns">
-            <GuideList title={t("tips")} entries={content.pilotingTips} />
-            <GuideList title={t("weaknesses")} entries={content.weaknesses} />
+            <GuideList
+              title={t("tips")}
+              entries={content.pilotingTips}
+              renderText={guideText}
+            />
+            <GuideList
+              title={t("weaknesses")}
+              entries={content.weaknesses}
+              renderText={guideText}
+            />
           </div>
         </div>
       </section>
@@ -140,7 +167,7 @@ function GuideSection({
   );
 }
 
-function GuidePhase({ title, text }: { title: string; text: string }) {
+function GuidePhase({ title, text }: { title: string; text: ReactNode }) {
   return (
     <article>
       <strong>{title}</strong>
@@ -149,12 +176,20 @@ function GuidePhase({ title, text }: { title: string; text: string }) {
   );
 }
 
-function GuideList({ title, entries }: { title: string; entries: string[] }) {
+function GuideList({
+  title,
+  entries,
+  renderText,
+}: {
+  title: string;
+  entries: string[];
+  renderText: (text: string) => ReactNode;
+}) {
   return (
     <GuideSection title={title}>
       <ul>
         {entries.map((entry) => (
-          <li key={entry}>{entry}</li>
+          <li key={entry}>{renderText(entry)}</li>
         ))}
       </ul>
     </GuideSection>

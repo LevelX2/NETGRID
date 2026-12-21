@@ -1,3 +1,10 @@
+import { scoredAgendaHostedOperationOrigin } from "../../mechanics/corp-operation-origin";
+import {
+  decksInHost,
+  isDeckDefinitionId,
+  isDeckParkedInHost,
+  runnerDeckHostRule,
+} from "../../mechanics/runner-deck-host-state";
 import { cardReserveBinding } from "../../ability-engine/card-reserve-facts";
 import { corpIceReserveBinding } from "../install/corp-ice-reserve";
 import type { CardInstance, CardInstanceId, GameState } from "@netgrid/shared";
@@ -7,6 +14,7 @@ import { corpServerIdsAreCanonicalAndUnique } from "../state/remote-server-id";
 
 import { isInstalledMaintenanceSource } from "../state/maintenance-state";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { agendaScoreRestrictionMet } from "../../mechanics/agenda-scoring-restrictions";
 
 export function validateCardPlacement(
   errors: string[],
@@ -53,8 +61,29 @@ export function validateCardPlacement(
       errors.push(`CardInstance ${id} is not in any zone.`);
   }
 
-  const reserveSources = new Set<string>();
+  const reserveSourceCounts = new Map<string, number>();
   for (const [id, instance] of Object.entries(state.cardInstances)) {
+    const hasScoreRestriction = Boolean(
+      cardImplementationForDefinitionId(instance.definitionId)
+        ?.scoreRestriction,
+    );
+    if (
+      hasScoreRestriction &&
+      instance.zone.side === "corp" &&
+      instance.zone.zone === "serverRoot"
+    ) {
+      try {
+        agendaScoreRestrictionMet(state, id);
+      } catch {
+        errors.push(
+          `CardInstance ${id} has an invalid installation turn receipt.`,
+        );
+      }
+    } else if (instance.installedAtTurnSerial !== undefined) {
+      errors.push(
+        `CardInstance ${id} retains an unexpected installation turn receipt.`,
+      );
+    }
     if (
       instance.publiclyKnownInstallation &&
       (instance.zone.side !== "corp" || instance.zone.zone !== "serverIce")
@@ -72,19 +101,40 @@ export function validateCardPlacement(
     if (instance.programReserve) {
       try {
         const binding = cardReserveBinding(state, id)!;
+        const count = (reserveSourceCounts.get(binding.sourceCardId) ?? 0) + 1;
         if (
           instance.rezzed ||
           instance.hostedOn ||
-          reserveSources.has(binding.sourceCardId)
+          count > binding.rule.capacity
         )
           errors.push(`CardInstance ${id} has an invalid program reserve.`);
-        reserveSources.add(binding.sourceCardId);
+        reserveSourceCounts.set(binding.sourceCardId, count);
       } catch {
         errors.push(
           `CardInstance ${id} has an invalid program reserve binding.`,
         );
       }
     }
+    if (instance.runnerCentralRunCreditBanks !== undefined) {
+      const rule = cardImplementationForDefinitionId(instance.definitionId)?.runnerCentralRunCreditBanks;
+      const funds = Object.entries(instance.runnerCentralRunCreditBanks);
+      if (!rule || instance.zone.side !== "runner" || instance.zone.zone !== "rig" ||
+          instance.controller !== "runner" || !instance.faceup ||
+          !state.runner.rig.resources.includes(id) || funds.length === 0 ||
+          funds.some(([serverId, amount]) => (serverId !== "hq" && serverId !== "rd" && serverId !== "archives") ||
+            !Number.isSafeInteger(amount) || amount <= 0 || rule.credits[serverId] !== amount))
+        errors.push("runner_central_success_credit_bank_state_invalid");
+    }
+    if (
+      instance.spentQualityCountersAwaitingRefresh !== undefined &&
+      (!Number.isSafeInteger(instance.spentQualityCountersAwaitingRefresh) ||
+        instance.spentQualityCountersAwaitingRefresh < 1 ||
+        instance.zone.side !== "corp" ||
+        instance.zone.zone !== "serverRoot" ||
+        cardImplementationForDefinitionId(instance.definitionId)?.corpUtility
+          ?.kind !== "recurring_liquid_counter_pool")
+    )
+      errors.push("corp_liquid_counter_refill_state_invalid");
     if (
       instance.hostedCreditsSpentSinceRefresh !== undefined &&
       (!Number.isSafeInteger(instance.hostedCreditsSpentSinceRefresh) ||
@@ -181,7 +231,37 @@ export function validateRigAndCounters(
           `Counter ${counterType} on ${id} must be a non-negative integer.`,
         );
     }
+    if (
+      instance.scoredAgendaHostedOperation &&
+      !scoredAgendaHostedOperationOrigin(state, id)
+    )
+      errors.push(
+        `CardInstance ${id} has an invalid scored-agenda hosted Operation.`,
+      );
+    const deckHost = runnerDeckHostRule(state, id);
+    if (deckHost) {
+      const { active, parked } = decksInHost(state, id);
+      if (
+        active.length > 1 ||
+        active.length + parked.length > deckHost.capacity
+      )
+        errors.push(`Deck host ${id} exceeds its active or total slots.`);
+    }
     if (instance.hostedOn) {
+      const hostDefinition =
+        state.cardInstances[instance.hostedOn]?.definitionId;
+      if (
+        hostDefinition !== undefined &&
+        cardImplementationForDefinitionId(hostDefinition)?.runnerDeckHost &&
+        (!runnerDeckHostRule(state, instance.hostedOn) ||
+          !isDeckDefinitionId(instance.definitionId) ||
+          (!instance.faceup &&
+            !isDeckParkedInHost(state, id, instance.hostedOn)) ||
+          (instance.faceup && !state.runner.rig.hardware.includes(id)))
+      )
+        errors.push(
+          `CardInstance ${id} has an invalid open or parked Deck host placement.`,
+        );
       if (instance.hostedOn === id)
         errors.push(`CardInstance ${id} cannot host itself.`);
       if (!state.cardInstances[instance.hostedOn])

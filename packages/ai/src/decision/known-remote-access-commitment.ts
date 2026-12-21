@@ -1,3 +1,4 @@
+import { scoringRemoteDenial } from "../access/runner-access-score-prevention";
 import { isRemoteServerId } from "@netgrid/shared";
 import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
@@ -135,7 +136,14 @@ export function projectKnownRemoteTrashCommitment(
       removalCondition: `Supply canonical trash-impact facts for observed card ${params.definitionId} in ${params.serverId}.`,
     });
   }
+  const prevention = scoringRemoteDenial(input.playerView, params.serverId);
   const impact = assessRunnerAccessTrashImpactFromPlanningCard({
+    scorePrevention:
+      prevention &&
+      params.visibleCard?.instanceId &&
+      prevention.removedSourceIds.includes(params.visibleCard.instanceId)
+        ? prevention
+        : undefined,
     planningCard,
     accessed: {
       known: true,
@@ -333,7 +341,7 @@ function trashCommitment(
   };
 }
 
-function knownRemoteTrashCreditSupport(
+export function knownRemoteTrashCreditSupport(
   input: AiDecisionInput,
   rootType: string,
 ): { dedicatedCredits: number; evidence: string[] } {

@@ -18,6 +18,22 @@ export function sanitizeChoiceOptionMetadata(
   const result: NonNullable<
     VisibleChoiceRequest["options"][number]["metadata"]
   > = {};
+  const ids = metadata.licenseTrashTargetDefinitionIds;
+  const price = metadata.licenseTrashPrintedInstallCredits;
+  const count = metadata.licenseTrashTargetCount;
+  if (
+    typeof ids === "string" &&
+    /^[1-9]\d*(,[1-9]\d*)?$/.test(ids) &&
+    (count === 1 || count === 2) &&
+    ids.split(",").length === count &&
+    typeof price === "number" &&
+    Number.isSafeInteger(price) &&
+    price >= 0
+  ) {
+    result.licenseTrashTargetDefinitionIds = ids;
+    result.licenseTrashPrintedInstallCredits = price;
+    result.licenseTrashTargetCount = count;
+  }
   const amount = metadata.amount;
   if (typeof amount === "number" && Number.isSafeInteger(amount) && amount >= 0)
     result.amount = amount;

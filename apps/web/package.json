@@ -19,16 +19,20 @@
     "@netgrid/engine": "workspace:*",
     "@netgrid/runtime-data": "workspace:*",
     "@netgrid/shared": "workspace:*",
+    "@noble/hashes": "2.0.1",
+    "@zip.js/zip.js": "^2.28.0",
+    "image-size": "^2.4.0",
     "lucide-react": "^1.14.0",
-    "next": "^16.2.4",
+    "next": "^16.4.5",
     "react": "^19.2.5",
     "react-dom": "^19.2.5",
-    "sharp": "0.34.5",
+    "sharp": "0.35.6",
     "use-intl": "^4.13.7"
   },
   "devDependencies": {
     "@netgrid/cards": "workspace:*",
     "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3"
+    "@types/react-dom": "^19.2.3",
+    "parse5": "8.1.1"
   }
 }

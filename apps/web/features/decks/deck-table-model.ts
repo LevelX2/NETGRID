@@ -40,6 +40,7 @@ export type DeckCardEntry = {
 };
 
 export type EditableDeck = {
+  iconId?: import("@netgrid/shared").DeckIconId;
   deckId: string;
   deckVersion: string;
   name: string;
@@ -202,7 +203,10 @@ export function deckFingerprint(deck: EditableDeck): string {
     side: deck.side,
     identityCardId: deck.identityCardId,
     cardPoolSnapshotId: deck.cardPoolSnapshotId,
+    cardPoolVersion: deck.cardPoolVersion ?? "",
     formatProfileId: deck.formatProfileId,
+    formatProfileVersion: deck.formatProfileVersion ?? "",
+    iconId: deck.iconId ?? null,
     notes: deck.notes ?? "",
     tableLayout: deck.tableLayout ?? null,
     cards: [...deck.cards].sort((left, right) => left.cardId - right.cardId),

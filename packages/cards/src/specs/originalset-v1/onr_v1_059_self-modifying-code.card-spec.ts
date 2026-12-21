@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Code auto-modifiable",
+        rulesText:
+          "[T]: Cherchez un programme dans votre pile et installez-le si vous le pouvez. Mélangez ensuite votre pile. N’utilisez cette capacité que pendant un piratage.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_during_run_trash_source",
+            ),
+            actionLabel: "Installer un programme depuis la pile",
+          },
+        ],
+      },
       de: {
         title: "Selbständernder Code",
         rulesText:

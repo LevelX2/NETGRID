@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from "vitest";
+import { cardSpec as coverYourTracks } from "../../../packages/cards/src/specs/maintenance-window/mw_r27_cover-your-tracks.card-spec";
 import { chooseRunnerAction } from "../../../packages/ai/src/index";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
@@ -11,6 +12,7 @@ import { AI_HINTS_BY_CARD } from "../../../packages/ai/src/ai-hints";
 import { hashState } from "../../../packages/engine/src/index";
 import { runnerStart, runnerDeck, apply, offer } from "./fixture";
 
+const eventCost = coverYourTracks.engine.characteristics.playCost.credits;
 afterEach(resetResidentPlanPortfolioMemory);
 function nativeInput(state: ReturnType<typeof runnerStart>) {
   return buildAiDecisionInput(state, "runner", {
@@ -57,7 +59,7 @@ it("projects each actual selected removal amount, including a known zero", () =>
     });
     expect(candidate.semanticActionType).toBe("tag.remove");
     expect(candidate.costProfile).toMatchObject({
-      creditCost: 1,
+      creditCost: eventCost,
       clickCost: 1,
     });
   }
@@ -91,7 +93,7 @@ it("uses exact current tag relief within the existing native recovery sequence",
       expect(selected.payload?.cardImplementationTagAmount).toBe(amount);
       expect(debug.selectedPlan?.moduleId).toBe("runner.defense_and_recovery");
       expect(after.runner.tags).toBe(state.runner.tags - amount);
-      expect(after.runner.credits).toBe(state.runner.credits - 1);
+      expect(after.runner.credits).toBe(state.runner.credits - eventCost);
       used = true;
       break;
     }
@@ -121,7 +123,11 @@ it("chooses the genuine two-tag offer with one remaining click and one credit", 
   });
   expect(decision.fallbackUsed).toBe(false);
   const after = apply(state, selected, decision.selectedChoices);
-  expect(after.runner).toMatchObject({ tags: 0, credits: 0, clicks: 0 });
+  expect(after.runner).toMatchObject({
+    tags: 0,
+    credits: state.runner.credits - eventCost,
+    clicks: 0,
+  });
 });
 it("keeps zero-tag play explicit without pretending a positive cleanup or losing action coverage", () => {
   const { value } = input(0);

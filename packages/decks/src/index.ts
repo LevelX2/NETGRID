@@ -1,4 +1,6 @@
 import {
+  isDeckIconId,
+  type DeckIconId,
   isCardDefinitionId,
   matchCardPoolIncludes,
   type ApiMatchCardPool,
@@ -133,6 +135,7 @@ export function isDeckTableLayout(value: unknown): value is DeckTableLayout {
 }
 
 export type EditableDeck = {
+  iconId?: DeckIconId;
   deckId: string;
   deckVersion: string;
   name: string;
@@ -262,6 +265,7 @@ export type DeckPublicMetadata = {
 };
 
 export type DeckSnapshot = {
+  iconId?: DeckIconId;
   deckSnapshotId: string;
   sourceDeckId: string;
   deckVersion: string;
@@ -427,7 +431,10 @@ export function createDeckSnapshot(
         : {}),
     };
   const validation = validateEditableDeck(deck, context);
+  if (deck.iconId !== undefined && !isDeckIconId(deck.iconId))
+    throw new Error("invalid_deck_icon");
   const snapshot: DeckSnapshot = {
+    ...(deck.iconId !== undefined && { iconId: deck.iconId }),
     deckSnapshotId: options.snapshotId ?? `${deck.deckId}_snapshot_v0_6`,
     sourceDeckId: deck.deckId,
     deckVersion: deck.deckVersion,
@@ -482,6 +489,8 @@ export function createDeckSnapshot(
 
 export function computeDeckHash(snapshot: DeckSnapshot): string {
   const input = structuredClone(snapshot);
+  // Presentation is never part of the engine or replay identity.
+  delete input.iconId;
   input.cards = normalizeCards(input.cards);
   input.deckHash = "pending";
   input.publicMetadata.deckHash = "pending";
@@ -536,6 +545,8 @@ export function importDeck(
       ok: false,
       errors: ["Deck enthält eine ungültige Karten-ID oder Kartenanzahl."],
     };
+  if (deck.iconId !== undefined && !isDeckIconId(deck.iconId))
+    return { ok: false, errors: ["Deck enthält ein ungültiges Symbol."] };
   if (deck.tableLayout !== undefined && !isDeckTableLayout(deck.tableLayout))
     return {
       ok: false,
@@ -577,6 +588,7 @@ export function importDeck(
       ...(typeof deck.notes === "string"
         ? { notes: deck.notes.slice(0, 500) }
         : {}),
+      ...(deck.iconId !== undefined && { iconId: deck.iconId }),
       ...(deck.tableLayout === undefined
         ? {}
         : { tableLayout: deck.tableLayout }),

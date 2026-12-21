@@ -1,3 +1,4 @@
+import { visibleInstalledServerCards } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   type AiDecisionInput,
@@ -107,9 +108,7 @@ export function visibleOwnDefinitionIds(input: AiDecisionInput): Set<number> {
     [
       ...input.playerView.own.gripOrHq,
       ...input.playerView.own.scoreArea,
-      ...input.playerView.servers.flatMap((server) =>
-        server.id === "archives" ? server.ice : [...server.ice, ...server.root],
-      ),
+      ...input.playerView.servers.flatMap(visibleInstalledServerCards),
     ]
       .filter((card) => card.known && card.definitionId)
       .map((card) => card.definitionId!),
@@ -156,13 +155,13 @@ export function serverForInstalledCard(
   cardId: string,
 ): string | undefined {
   return input.playerView.servers.find((server) =>
-    [...server.ice, ...server.root].some((card) => card.instanceId === cardId),
+    visibleInstalledServerCards(server).some((card) => card.instanceId === cardId),
   )?.id;
 }
 
 export function visibleInstalledCard(input: AiDecisionInput, cardId: string) {
   return input.playerView.servers
-    .flatMap((server) => [...server.ice, ...server.root])
+    .flatMap(visibleInstalledServerCards)
     .find((card) => card.instanceId === cardId);
 }
 

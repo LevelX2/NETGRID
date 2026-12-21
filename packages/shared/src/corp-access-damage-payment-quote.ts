@@ -18,6 +18,8 @@ export type CorpAccessDamagePaymentQuote = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   paidCredits: number;
+  /** Present for one specific increment count in a variable payment offer. */
+  paymentOptionId?: string;
 } & (
   | {
       complete: false;

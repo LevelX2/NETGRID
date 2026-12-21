@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "IA régionale de Pacifica",
+        rulesText:
+          "Vous pouvez avancer IA régionale de Pacifica avant ou après l’avoir rezzée.\nPion Avancement de l’IA régionale : Gagnez une action. N’utilisez cette capacité que pendant votre tour.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_actions",
+            ),
+            actionLabel: "Dépenser un pion Avancement pour gagner une action",
+          },
+        ],
+      },
       de: {
         title: "Pacifica-Regional-KI",
         rulesText:

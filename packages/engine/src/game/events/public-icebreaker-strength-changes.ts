@@ -4,6 +4,8 @@ import {
   type IcebreakerStrengthContribution,
 } from "../../ability-engine/icebreaker-strength-modifiers";
 import { cardDefinitionForInstance } from "../../ability-engine/card-implementation-modifiers";
+import { currentTemporaryBreakerStrengthModifiers } from "../state/temporary-breaker-strength";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
 /** Public installed sources/recipients only. Never publish the conditional ICE. */
 export function publicIcebreakerStrengthChanges(
@@ -13,6 +15,31 @@ export function publicIcebreakerStrengthChanges(
   const aggregate = (state: GameState) => {
     const result = new Map<string, IcebreakerStrengthContribution>();
     const contributions = icebreakerStrengthContributions(state);
+    // Installation triggers accumulate on the individual breaker. Use the
+    // actual receipt, never the number of hardware cards still on the board.
+    // Paid turn pumps have their own action result.
+    for (const receipt of currentTemporaryBreakerStrengthModifiers(state)) {
+      const id = receipt.targetBreakerId;
+      if (
+        receipt.sourceCardInstanceId !== id ||
+        !state.runner.rig.programs.includes(id) ||
+        !state.cardInstances[id]?.faceup ||
+        !cardImplementationForDefinitionId(
+          receipt.sourceDefinitionId,
+        )?.modifiers?.some(
+          (m) =>
+            m.kind === "icebreaker_strength" &&
+            m.condition.kind === "installed_card_this_turn" &&
+            m.condition.triggerPerInstallation,
+        )
+      )
+        continue;
+      contributions.push({
+        sourceCardInstanceId: id,
+        targetCardInstanceId: id,
+        amount: receipt.amount,
+      });
+    }
     // The activation publishes the gain. At expiration publish the removed
     // encounter receipt with its original public source and recipient.
     if (state === previous) {

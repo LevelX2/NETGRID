@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you score Breeding Ground, trash all cards installed in or on the fort Breeding Ground was installed in. When Runner accesses Breeding Ground, choose up to two programs for each advancement counter on Breeding Ground; Runner brings those programs into his or her hand.",
     localizations: {
+      fr: {
+        title: "Foyer viral",
+        rulesText:
+          "Lorsque vous marquez « Foyer viral », effacez toutes les cartes installées dans ou sur le fort où cet Agenda était installé. Lorsque le Runner accède à cet Agenda, choisissez jusqu’à deux programmes pour chaque pion d’avancement sur cet Agenda ; le Runner prend ces programmes dans sa main.",
+      },
       de: {
         title: "Virus-Brutstätte",
         rulesText:

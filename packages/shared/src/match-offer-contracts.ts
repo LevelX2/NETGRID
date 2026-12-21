@@ -44,6 +44,7 @@ export const MATCH_CHOICE_OPTION_PRESENTATIONS = [
   "pay_credit",
   "redirect",
   "recover",
+  "restart_outermost",
   "resume_from_rezzed_ice_back",
   "reveal_next",
   "rez",
@@ -146,7 +147,13 @@ export type OfferedLegalAction = Omit<
   | "choiceRequirements"
   | "corpScoreRecoveryQuote"
   | "corpAccessDamagePaymentQuote"
+  | "corpAccessDamagePaymentOptionQuotes"
   | "runEncounterProjectionQuote"
+  | "runnerProtectedRunInstallationQuote"
+  | "runnerTagClearInstallationQuote"
+  | "runnerAgendaSubtypePreparationQuote"
+  | "runnerLicenseRdDeckPressureQuote"
+  | "runnerLicenseEncounterBreakQuote"
   | "runnerActivatedDrawQuote"
   | "runnerIncomeRunPreparation"
   | "runnerNormalMaintenancePreparationQuote"

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on HQ; you may trash, at no cost, any cards you access that were stored in HQ, even if the cards cannot normally be trashed.",
     localizations: {
+      fr: {
+        title: "Virée dans le HQ",
+        rulesText:
+          "Effectuez un piratage sur le HQ. Vous pouvez effacer sans frais les cartes auxquelles vous accédez qui étaient stockées dans le HQ, même si elles ne peuvent normalement pas être effacées.",
+      },
       de: {
         title: "Einmal quer durchs HQ",
         rulesText:

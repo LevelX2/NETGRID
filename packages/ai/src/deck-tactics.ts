@@ -14,33 +14,34 @@ const reviewed: Readonly<
   Record<string, { version: string; hash: string; tactic: Tactic }>
 > = {
   standard_runner_umweg_uebers_archiv: {
-    version: "1.0.0",
-    hash: "standard-deck:bfe98822",
+    version: "1.2.0",
+    hash: "standard-deck:a2f0a8c4",
     tactic: "archive_recovery",
   },
   standard_runner_restwert_express: {
-    version: "1.0.0",
-    hash: "standard-deck:20ae2de0",
+    version: "1.2.0",
+    hash: "standard-deck:460cc17a",
     tactic: "workshop_reinstallation",
   },
   standard_corp_noch_eine_tuer: {
-    version: "1.0.0",
-    hash: "standard-deck:b40b33ab",
+    version: "1.2.0",
+    hash: "standard-deck:0b53e701",
     tactic: "ice_reserve",
   },
   standard_corp_zoll_oder_zunder: {
-    version: "1.0.0",
-    hash: "standard-deck:2719580c",
+    version: "1.2.0",
+    hash: "standard-deck:32edbd7d",
     tactic: "access_traps",
   },
 };
 
-export function reinstallationRun(definitionId: number) {
+export function installationRun(definitionId: number) {
   return (
     planningCardByDefinitionId(definitionId)?.engine.abilities?.some(
       (a) =>
         a.kind === "on_play" &&
-        a.condition?.kind === "runner_reinstalled_card_this_turn" &&
+        a.condition?.kind ===
+          "runner_installed_program_or_hardware_this_turn" &&
         a.effects.some(
           (e) => e.kind === "make_run" && (e.accessCount ?? 1) > 1,
         ),
@@ -95,15 +96,18 @@ export function buildDeckTactics(deck: AiDeckStrategyDeckSnapshot) {
       case "workshop_reinstallation":
         if (
           e.runnerReserveTrade?.fromZone === "heap" &&
-          e.runnerReserveTrade.trashGripSubtype === "chip"
+          e.runnerReserveTrade.target.includes("hardware")
         )
           sources += n;
+        if (card.cardType === "hardware") material += n;
+        // A grip install can use the same hardware pool, but the workshop's
+        // own installation never satisfies that event's separate hand cost.
         if (
-          card.cardType === "hardware" &&
-          e.characteristics.subtypes.includes("chip")
+          e.runnerEventLongtail?.kind === "install_grip_then_central_run" &&
+          e.runnerEventLongtail.allowedTypes.includes("hardware") &&
+          e.runnerEventLongtail.additionalAccesses > 0
         )
-          material += n;
-        if (reinstallationRun(cardId)) payoffs += n;
+          payoffs += n;
         break;
       case "ice_reserve":
         if (e.corpIceReserve?.preparation === "on_score") payoffs += n;

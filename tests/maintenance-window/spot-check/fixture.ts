@@ -40,7 +40,12 @@ export function withRewardParameters(
       targetIceId: source,
       originalSubroutineProvenance: original.provenance!,
       subroutineKind: "roll_die_credit_or_optional_draw",
-      copiedSubroutine: { ...original, ...parameters },
+      copiedSubroutine: {
+        id: original.id,
+        provenance: original.provenance!,
+        type: "roll_die_credit_or_optional_draw",
+        ...parameters,
+      },
     },
   ];
   state.run!.brokenSubroutineIndexes = [0];
@@ -127,16 +132,26 @@ export function roll(state: GameState) {
   return apply(state, offer(state, "runner", "continue_run"));
 }
 const seeds = new Map<string, string>();
-export function rewardFixture(
+export function legacyRewardFixture(
   kind: "draw" | "credit",
   breaker = false,
   investment = false,
 ) {
-  const key = `${kind}:${breaker}:${investment}`;
-  if (seeds.has(key)) return encounter(seeds.get(key), breaker, investment);
+  const setup = (seed?: string) => {
+    const f = encounter(seed, breaker, investment);
+    withRewardParameters(f.state, f.source, {
+      dieFaces: 6,
+      creditOnResults: [1, 2, 3],
+      creditAmount: 2,
+      drawAmount: 1,
+    });
+    return { ...f, before: structuredClone(f.state) };
+  };
+  const key = `legacy:${kind}:${breaker}:${investment}`;
+  if (seeds.has(key)) return setup(seeds.get(key));
   for (let n = 0; n < 50; n++) {
     const seed = `spot-check-${n}`,
-      f = encounter(seed, breaker, investment),
+      f = setup(seed),
       after = roll(f.state);
     const isDraw = after.pendingChoice?.source.startsWith(
       "printed_subroutine.optional_draw:",
@@ -147,6 +162,34 @@ export function rewardFixture(
     }
   }
   throw Error("spot_check_seed_missing");
+}
+export function nativeRewardFixture(
+  kind: "damage" | "credit",
+  breaker = false,
+  investment = false,
+) {
+  const key = `native:${kind}:${breaker}:${investment}`;
+  if (seeds.has(key)) return encounter(seeds.get(key), breaker, investment);
+  for (let n = 0; n < 60; n++) {
+    const seed = `spot-check-${n}`;
+    const f = encounter(seed, breaker, investment);
+    const out = roll(f.state);
+    const effects = out.eventLog.at(-1)?.publicPayload.resolvedEffects as
+      | { subroutineType?: string; dieRoll?: number }[]
+      | undefined;
+    const face = effects?.find(
+      (effect) => effect.subroutineType === "random_damage",
+    )?.dieRoll;
+    if (
+      face !== undefined &&
+      Number.isInteger(face) &&
+      (kind === "damage") === face >= 4
+    ) {
+      seeds.set(key, seed);
+      return f;
+    }
+  }
+  throw Error("spot_check_native_seed_missing");
 }
 export function installFixture() {
   const f = base();

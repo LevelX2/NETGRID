@@ -4,19 +4,24 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(1236),
-    title: "Pico T-5 Component Tester",
+    title: "Pico T-5 Sorting Cartridge",
     side: "runner",
     cardType: "hardware",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this hardware, look at the top 5 cards of your stack. You may reveal 1 hardware card from among them and add it to your hand. Put the remaining cards you looked at on the bottom of your stack in any order.",
+      "When you install this hardware, look at the top 4 cards of your stack. You may reveal 1 hardware card from among them and add it to your hand. Put the remaining cards you looked at on the bottom of your stack in any order.",
     localizations: {
-      de: {
-        title: "Pico T-5, Bauteiltester",
+      fr: {
+        title: "Cartouche de tri Pico T-5",
         rulesText:
-          "Wenn du diese Hardware installierst, sieh dir die obersten 5 Karten deines Stacks an. Du darfst 1 Hardwarekarte darunter vorzeigen und auf deine Hand nehmen. Lege die übrigen angesehenen Karten in beliebiger Reihenfolge unter deinen Stack.",
+          "Lorsque vous installez ce matériel, regardez les 4 cartes du dessus de votre pile. Vous pouvez révéler 1 carte Matériel parmi elles et le prendre en main. Placez les autres cartes regardées au bas de votre pile dans l’ordre de votre choix.",
+      },
+      de: {
+        title: "Pico T-5, Sortierkartusche",
+        rulesText:
+          "Wenn du diese Hardware installierst, sieh dir die obersten 4 Karten deines Stacks an. Du darfst 1 Hardwarekarte darunter vorzeigen und auf deine Hand nehmen. Lege die übrigen angesehenen Karten in beliebiger Reihenfolge unter deinen Stack.",
       },
     },
   },
@@ -36,7 +41,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: ["chip"],
       numeric: {
-        installCost: 1,
+        installCost: 0,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -50,7 +55,7 @@ export const cardSpec = {
       on_install: [
         {
           kind: "look_top_stack_take_matching",
-          count: 5,
+          count: 4,
           allowedTypes: ["hardware"],
           costPerTaken: 0,
           maxTaken: 1,

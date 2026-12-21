@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Swap a piece of unrezzed ice on this fort with an ice card stored in HQ. The new ice card comes into play concealed. Use this ability only once during each run on this fort.",
     localizations: {
+      fr: {
+        title: "Dr Omni Kismet",
+        rulesText:
+          "Échangez une glace non rezzée qui protège ce fort contre une glace du HQ. La nouvelle glace entre en jeu face cachée. N’utilisez cette capacité qu’une fois pendant chaque piratage de ce fort.",
+      },
       de: {
         title: "Omni Kismet, Ph.D.",
         rulesText:

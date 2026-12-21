@@ -181,6 +181,18 @@ späteres Rezzen, neue Kopien, Zielwechsel und aus Markern gewonnene Aktionen
 erneuern den Anlass nicht. Bereits platzierte Marker hängen nicht mehr von
 der Quelle ab.
 
+Die CardSpec gibt mit `creditCostBasis` entweder einen festen Preis
+(`fixed`) oder einen Betrag pro aktiver Kopie derselben Kartendefinition
+im Fort (`per_active_copy_in_fort`) vor. `quoteNormalAdvanceReward` berechnet
+den Preis je Angebot aus `creditCost` und der aktiven Kopienzahl. Die
+Markermenge `amount` bleibt ein eigener Parameter. Für Linie Neun kosten
+bei einer, zwei oder drei aktiven Kopien alle Zusatzmarker zusammen 1, 4
+oder 9 Credits. Mit drei aktiven Kopien kostet ein einzelner Zusatzmarker
+3 Credits, auch nach einem Verzicht. Die Grundaktion wird separat bezahlt.
+Für den Preis zählen alle aktiven Kopien einschließlich der schon
+abgehandelten. Verdeckte, überlastete und in anderen Forts installierte
+Kopien zählen nicht mit.
+
 Die aktuelle Choice bindet ausschließlich das schon entwickelte Ziel.
 Die normale Kartenbedienung bietet vorab zusätzlich gebundene
 `advance_card`-Varianten für die Grundentwicklung und jede bezahlbare
@@ -222,13 +234,17 @@ ihres tatsächlichen Markereffekts innerhalb desselben Ereignisses; verdeckte
 Zielidentitäten und private
 Quelleninstanz-IDs gehören nicht in diese öffentliche Projektion. Die Chronik
 nennt außerdem die tatsächlichen Grundkosten einschließlich Rabatten.
-Bei einer vollständig in einem `advance_card` abgeschlossenen Menüwahl nennt
-sie das Ziel einmal, die gesamte Markermenge und den Gesamtpreis für die eine
-Grundaktion. Bezahlte Kopien derselben Quelle werden mit ihrem gemeinsamen
+Bei einer abgeschlossenen Menüwahl und bei nachgelagerten Entscheidungen
+wie der KI-Wahl für Linie Neun nennt sie das Ziel einmal, die gesamte
+Markermenge und den Gesamtpreis für die eine Grundaktion.
+Bezahlte Kopien derselben Quelle werden mit ihrem gemeinsamen
 Zusatzfortschritt einmal genannt; Verzicht und Grundaktionsrabatte bleiben
 sichtbar. Mengen stammen aus den gebundenen Markereffekten, Preise aus den
-tatsächlichen Zahlungen. Offene und später aufgelöste Einzelentscheidungen
-behalten ihren jeweiligen Fortschritt. Die Engine-Effekte bleiben getrennt.
+tatsächlichen Zahlungen. Die Chronik verbindet nur unmittelbar folgende
+Entscheidungen derselben Zustandskette mit passender Quelle, Zielposition,
+öffentlicher Zielidentität und passendem Angebot. Bei mehreren Kopien bleibt
+das nächste offene Angebot sichtbar. Jede Effekt-ID wird im zugehörigen
+Einzelereignis ausgewertet. Die Engine-Effekte bleiben getrennt.
 `apps/web/app/normal-advance-chronicle.test.tsx` prüft die Zusammenfassung in
 DE/EN/FR aus beiden Sichten und in beiden Chronikmodi, einschließlich verdeckter
 Ziele, Teilnutzung und der Bindung jeder gezählten Markerplatzierung.

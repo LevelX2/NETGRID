@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After each successful run on HQ, give the Corp a Vienna counter. Each Vienna counter allows you to access an additional card from HQ whenever you access cards from HQ.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     localizations: {
+      fr: {
+        title: "Vienna 22",
+        rulesText:
+          "Après chaque piratage réussi du HQ, donnez à la Corpo un pion Vienna. Chaque pion Vienna vous permet d’accéder à une carte supplémentaire du HQ chaque fois que vous accédez à des cartes du HQ.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.)",
+      },
       de: {
         title: "Wien 22",
         rulesText:

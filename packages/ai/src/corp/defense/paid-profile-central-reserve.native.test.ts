@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -75,7 +76,7 @@ it("keeps Security Zone's static trash protection separate from Maintenance and 
   const state = stateWith(8, 3);
   const before = hashState(state);
   const { input, action, candidate } = inspect(state);
-  expect(action.costs).toEqual([{ credits: 3 }]);
+  expect(action.costs).toEqual([{ credits: printedRez(626) }]);
   expect(action.payload).not.toHaveProperty(
     "corpMaintenancePreparationQuoteJson",
   );

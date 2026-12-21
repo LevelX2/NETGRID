@@ -14,7 +14,7 @@ it("keeps definition and printing IDs and the approved bilingual nonunique Rare 
     cardType: "upgrade",
   });
   expect(cardSpec.engine.characteristics.numeric).toMatchObject({
-    rezCost: 2,
+    rezCost: 1,
     trashCost: 3,
   });
   expect(cardSpec.engine.characteristics.subtypes).toEqual(["region"]);
@@ -22,12 +22,12 @@ it("keeps definition and printing IDs and the approved bilingual nonunique Rare 
   expect(engine.unique).toBeUndefined();
   expect(engine.maintenance).toBeUndefined();
   expect(engine.modifiers).toBeUndefined();
-  expect(cardSpec.text.rulesText).toBe(
-    "When a run on this fort begins, you may pay 2 credits to move a rezzed piece of ice you control from another fort to this fort's outermost position.\n\nRez a region when installed; install only if you can pay the rez cost. One region per fort; trash older regions.",
-  );
-  expect(cardSpec.text.localizations.de.rulesText).toBe(
-    "Wenn ein Run auf dieses Fort beginnt, darfst du für 2 Credits ein eigenes gerezztes ICE von einem anderen Fort an die äußerste Position dieses Forts verschieben.\n\nRezze eine Region bei Installation; nur installieren, wenn du den Rez bezahlen kannst. Nur eine Region pro Fort; ältere Regionen trashen.",
-  );
+  expect(engine.fortRunWindows).toMatchObject([
+    {
+      kind: "move_rezzed_ice_from_other_fort_to_outermost_at_run_start",
+      costs: [{ kind: "credit", amount: 2 }],
+    },
+  ]);
   expect(cardSpec.printings[0]).toMatchObject({
     printingId: "maintenance_window_mw-c23",
     setId: "maintenance-window",

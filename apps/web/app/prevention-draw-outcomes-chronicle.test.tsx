@@ -1,32 +1,29 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
-import { afterEach, expect, it } from "vitest";
-import { chooseRunnerAction } from "../../../packages/ai/src/index";
-import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { releaseAiMatchRuntime } from "../../../packages/ai/src/runtime/match-runtime-memory";
+import { expect, it } from "vitest";
+import { cardSpec as supply } from "../../../packages/cards/src/specs/maintenance-window/mw_c27_supply-requisition.card-spec";
 import {
   apply,
   chooseValue,
   encounter,
   fire,
   fixture,
-  offer,
+  choose,
+  prevent,
 } from "../../../tests/maintenance-window/repair-reactive-group/fixture";
-import { input } from "../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 import {
   fixture as corpFixture,
   operation,
 } from "../../../tests/maintenance-window/neutral-operations/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
-afterEach(resetResidentPlanPortfolioMemory);
 it.each(["de", "en", "fr"] as const)(
   "renders actual prevention, pass and ordinary draw outcomes in %s from both sides",
   (locale) => {
@@ -45,12 +42,15 @@ it.each(["de", "en", "fr"] as const)(
       "draw",
     ] as const) {
       let state, start, source, drawn: string | undefined;
+      const baseDraw = supply.engine.abilities[0]!.effects[0]!.amount;
       if (mode === "draw") {
         state = corpFixture(628, 10);
         start = state.eventLog.length;
         source = 628;
         drawn = state.corp.rd[0];
+        const before = state.corp.rd.length;
         state = apply(state, operation(state, 628)!);
+        expect(state.corp.rd).toHaveLength(before - baseDraw);
       } else {
         const damage = mode.startsWith("damage"),
           f = fixture(
@@ -67,31 +67,34 @@ it.each(["de", "en", "fr"] as const)(
         state = encounter(f);
         start = state.eventLog.length;
         state = fire(state);
-        if (!damage) state = chooseValue(chooseValue(state, 0), 0);
-        drawn = state.runner.stack[0];
-        source =
-          mode === "damage_pass"
-            ? 9
-            : mode === "damage_pay"
-              ? 676
-              : mode === "tag_pass"
-                ? 461
-                : 678;
-        releaseAiMatchRuntime(state.matchId);
-        const d = chooseRunnerAction(input(state));
-        state = apply(
-          state,
-          offer(state, "runner", (a) => a.actionId === d.actionId),
-          d.selectedChoices,
-        );
-        for (let n = 0; n < 8 && state.pendingChoice; n++) {
-          const next = chooseRunnerAction(input(state));
-          state = apply(
-            state,
-            offer(state, "runner", (a) => a.actionId === next.actionId),
-            next.selectedChoices,
+        if (damage) {
+          source = mode === "damage_pass" ? 9 : 676;
+          const before = state.runner.grip.length;
+          state =
+            mode === "damage_pass"
+              ? choose(state, "pass")
+              : prevent(state, f.installed[676]![0]!, 1, 2);
+          expect(state.runner.grip).toHaveLength(
+            before - (mode === "damage_pass" ? 2 : 0),
+          );
+        } else {
+          state = chooseValue(chooseValue(state, 0), 0);
+          expect(state.runner.tags).toBe(1);
+          expect(state.pendingChoice?.presentationKey).toBe(
+            "run_tag_receipt_removal",
+          );
+          const remove = mode !== "tag_pass";
+          source = 678;
+          drawn = state.runner.stack[0];
+          const before = state.runner.stack.slice();
+          state = chooseValue(state, remove ? 1 : 0);
+          expect(state.runner.tags).toBe(remove ? 0 : 1);
+          expect(state.runner.stack).toEqual(before);
+          expect(state.runner.heap.includes(f.installed[678]![0]!)).toBe(
+            remove,
           );
         }
+        expect(state.pendingChoice).toBeUndefined();
       }
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(start);
@@ -113,22 +116,37 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+        const text = accessibleCreditText(html);
         expect(text).toContain(presentations[source]!.title);
-        if (mode === "draw") expect(text).toMatch(/4.*(Karte|card|carte)/i);
-        if (mode === "tag_pay" || mode === "tag_tax_pay")
-          expect(text).toMatch(/2.*(Karte|card|carte)/i);
-        if (mode === "tag_pass") expect(text).toMatch(/1.*(Tag|tag|marquage)/);
+        if (mode === "draw")
+          expect(text).toMatch(
+            new RegExp(`\\b${baseDraw}.*(Karte|card|carte)`, "i"),
+          );
+        if (mode.startsWith("tag_")) {
+          const removed = mode !== "tag_pass";
+          expect(events.at(-1)!.publicPayload).toMatchObject({
+            runTagReceiptRemovalAccepted: removed,
+            runTagReceiptRemovalSourceDefinitionId: 678,
+            runnerTagsAfter: removed ? 0 : 1,
+          });
+          expect(text).toContain(presentations[461]!.title);
+          expect(text).toMatch(/1 (Tag|tag|balise)/);
+          expect(text).toMatch(
+            removed
+              ? /getrasht|trashed|effacée/i
+              : /nicht entfernt|not removed|pas été retirée/i,
+          );
+        }
         if (mode === "damage_pass")
           expect(text).toMatch(/2.*(Schaden|damage|dégât)/i);
         if (mode === "damage_pay")
           expect(text).toMatch(/1.*(Credit|credit|crédit)/);
         if (mode === "damage_pay")
           expect(text).toMatch(/Wartung|maintained|maintenance/i);
-        if (mode === "damage_pass" || mode === "tag_pass")
+        if (mode === "damage_pass")
           expect(text).toMatch(/verzichtet|declined|refusée|refusé/i);
         expect(text).not.toMatch(
-          /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
+          /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|resolved a choice|résolu un choix/i,
         );
         expect(html).not.toContain('"runnerPreventionQuote"');
         if (drawn) {

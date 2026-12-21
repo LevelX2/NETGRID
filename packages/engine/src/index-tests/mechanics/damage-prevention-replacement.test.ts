@@ -125,6 +125,7 @@ import {
   applyChoices,
   mustAction,
   toRunnerTurn,
+  toCorpTurnFromRunnerMain,
   toRunnerTurnFromCorpMain,
   sourceDefinition,
   agendaPoints,
@@ -297,9 +298,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     expect(cacheId).toBeDefined();
     if (!cacheId) throw new Error("Missing installed Code Viral Cache");
     setCardCounterForTest(state, cacheId, "virus", 3);
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
+    state = toCorpTurnFromRunnerMain(state);
     state.corp.clicks = 3;
 
     state = apply(
@@ -324,9 +323,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
 
     state.corp.clicks = 1;
     state.corp.credits = 5;
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
+    expect(state.activeSide).toBe("corp");
     state = apply(
       state,
       "corp",
@@ -390,9 +387,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     }
     setCardCounterForTest(state, cacheIds[0]!, "virus", 3);
     setCardCounterForTest(state, cacheIds[1]!, "virus", 2);
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
+    state = toCorpTurnFromRunnerMain(state);
     state.corp.clicks = 3;
     state.corp.credits = 10;
 
@@ -430,9 +425,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     expect(purgeReplay.ok).toBe(true);
     expect(hashState(purgeReplay.state)).toBe(hashState(state));
 
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
+    expect(state.activeSide).toBe("corp");
     state.corp.clicks = 1;
     state.corp.credits = 5;
     state = apply(
@@ -446,9 +439,7 @@ describe("V1.9.13 Damage/Prevention/Replacement Longtail", () => {
     );
     const remainingCacheId = cacheIds[1]!;
     setCardCounterForTest(state, remainingCacheId, "virus", 3);
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
+    expect(state.activeSide).toBe("corp");
     state.corp.clicks = 3;
     state = apply(
       state,

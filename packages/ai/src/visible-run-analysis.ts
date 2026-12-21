@@ -6,6 +6,7 @@ import {
   conditionalBreakerStrengthsForIce,
 } from "./actions/conditional-icebreaker-strength-quote";
 import { carryProjectedBreakerStrength } from "./run-analysis/visible-run-breaker-path";
+import { applyPathWear } from "./run-analysis/breaker-wear";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type CardDefinition,
@@ -89,6 +90,7 @@ import {
 } from "./run-analysis/visible-run-hazards";
 import {
   isVisibleHardEndRunSubroutine,
+  visibleCorpPaidRunSubroutineCanResolve,
   isVisiblePayEndRunSubroutine,
   isVisibleRunnerCreditLossSubroutine,
   visibleRunnerCreditLossAmount,
@@ -493,7 +495,12 @@ function compareKnownPathAssessments(
     Number(runnerKnownPathAssessmentIsCostNoAccess(right)) -
       Number(runnerKnownPathAssessmentIsCostNoAccess(left)) ||
     (left.visibleBreakCost ?? 0) - (right.visibleBreakCost ?? 0) ||
-    right.creditsAfterPath - left.creditsAfterPath
+    right.creditsAfterPath - left.creditsAfterPath ||
+    Object.values(left.sourceStrainAfterPath ?? {}).reduce((a, b) => a + b, 0) -
+      Object.values(right.sourceStrainAfterPath ?? {}).reduce(
+        (a, b) => a + b,
+        0,
+      )
   );
 }
 
@@ -629,7 +636,29 @@ function assessKnownRezzedIcePathBranch(
   let consumedBreakerId: string | undefined;
   const maintenanceSourceIds = new Set<string>();
   const carryingBreakerIds = new Set<string>();
-  const spendPathBreak = (assessment: BreakAssessment) => {
+  const wearTotals = new Map<string, number>();
+  const paidBreaks: BreakAssessment[] = [];
+  const spendPathBreak = (
+    assessment: BreakAssessment,
+    encounterRig: VisibleCard[],
+  ) => {
+    paidBreaks.push(assessment);
+    if (assessment.sourceReturnsToGrip) {
+      const index = rigCards.findIndex(
+        (card) => card.instanceId === assessment.breakerInstanceId,
+      );
+      if (index < 0)
+        throw Error("projected_return_to_grip_breaker_source_unavailable");
+      rigCards.splice(index, 1);
+      // The filtered encounter snapshot can outlive the first subroutine.
+      // Do not quote the same returned breaker for any remaining subroutine.
+      if (encounterRig !== rigCards) {
+        const position = encounterRig.findIndex(
+          (c) => c.instanceId === assessment.breakerInstanceId,
+        );
+        if (position >= 0) encounterRig.splice(position, 1);
+      }
+    }
     if (assessment.sourceEntersMaintenance) {
       const source = rigCards.find(
         (card) => card.instanceId === assessment.breakerInstanceId,
@@ -769,10 +798,21 @@ function assessKnownRezzedIcePathBranch(
     assessedKnownIceCount += 1;
     const quote = requireEffectiveRunQuoteForKnownRezzedIce(effectiveIce);
     if (!quote) continue;
+    paidBreaks.length = 0;
+    const finishWear = () =>
+      applyPathWear(
+        paidBreaks,
+        quote.subroutines.length,
+        rigCards,
+        carriedBreakerStrengths,
+        wearTotals,
+        effectiveIce.fullBreakRestrictedToSource,
+      );
     breakerStrengths = conditionalBreakerStrengthsForIce(
       effectiveIce,
       rigCards,
       carriedBreakerStrengths,
+      deflectorContext.conditionalStrengthBindingRig,
     );
     branchEncounterStrength(
       deflectorContext.futureStrengthFrame,
@@ -796,6 +836,11 @@ function assessKnownRezzedIcePathBranch(
       ) {
         conditionalAccessReasons.add("visible_corp_paid_encounter_etr");
       }
+      if (effect.kind === "random_encounter_run_end")
+        conditionalAccessReasons.add("visible_random_encounter_run_end");
+      if (effect.kind === "random_encounter_subtype") {
+        conditionalAccessReasons.add("visible_random_encounter_subtype");
+      }
       if (effect.kind === "random_strength_or_derez_auto_pass") {
         conditionalAccessReasons.add("visible_random_encounter_strength");
       }
@@ -805,6 +850,18 @@ function assessKnownRezzedIcePathBranch(
         conditionalAccessReasons.add("unresolved_prior_ice_passage");
       if (subroutine.type === "random_damage") {
         conditionalRiskReasons.add("visible_random_damage");
+      }
+      if (
+        subroutine.type === "corp_burn_hosted_ice_trash_program" &&
+        (subroutine.publicHostedIceForProgramTrash ?? 0) > 0
+      ) {
+        conditionalRiskReasons.add("visible_optional_corp_program_trash");
+      }
+      if (
+        subroutine.type === "first_encounter_outermost_rewind" &&
+        subroutine.firstOutermostRewindAvailable === true
+      ) {
+        conditionalAccessReasons.add("visible_first_encounter_rewind");
       }
       if (subroutine.type === "rewind_run_to_rezzed_ice_by_die") {
         conditionalAccessReasons.add("visible_random_rewind");
@@ -819,11 +876,16 @@ function assessKnownRezzedIcePathBranch(
         (deflectorContext.visibleCorpCredits ?? visibleCorpBidCapacity) +
         (visibleCorpCreditsThroughPath - visibleCorpBidCapacity),
     };
-    const activeDeflectors = quote.subroutines.filter((subroutine) =>
-      visibleDeflectorSubroutineCanResolve(
-        subroutine,
-        deflectorContextAtEncounter,
-      ),
+    const activeDeflectors = quote.subroutines.filter(
+      (subroutine) =>
+        visibleDeflectorSubroutineCanResolve(
+          subroutine,
+          deflectorContextAtEncounter,
+        ) ||
+        visibleCorpPaidRunSubroutineCanResolve(
+          subroutine,
+          deflectorContextAtEncounter.visibleCorpCredits,
+        ),
     );
     const accessPreservingBreakCount = endTheRunCount + activeDeflectors.length;
     const programProtectionSubroutines = quote.subroutines.filter(
@@ -883,9 +945,7 @@ function assessKnownRezzedIcePathBranch(
     ) {
       // Both a next-encounter obligation and an optional complete group are
       // quoted together. None of the subroutines is paid for or fired twice.
-      const assessment = runPathEffectsPreventFutureBreaking(
-        activeRunPathEffects,
-      )
+      let assessment = runPathEffectsPreventFutureBreaking(activeRunPathEffects)
         ? undefined
         : minimumCreditsToBreakVisibleSubroutines(
             effectiveIceForQuote(effectiveIce, quote),
@@ -897,6 +957,25 @@ function assessKnownRezzedIcePathBranch(
             deflectorContext.allowRandomBreakAttempts,
             creditBudget,
           );
+      // A grouped break may consume the only source needed at the next ICE.
+      if (assessment?.sourceEntersMaintenance) {
+        const alternatives = sourceStateBreakAlternatives(
+          effectiveIceForQuote(effectiveIce, quote),
+          rigCardsForEncounter,
+          quote.subroutines,
+          breakerStrengths,
+          additionalBreakCostPerSubroutine,
+          deflectorContext.allowRandomBreakAttempts,
+          assessment,
+        );
+        assessment = options.chooseBreakAlternative(
+          quote.iceInstanceId + ":group",
+          alternatives.map((assessment) => ({
+            key: JSON.stringify(assessment),
+            assessment,
+          })),
+        ).assessment;
+      }
       const payment = assessment
         ? projectBreakerCreditPayment(creditBudget, assessment)
         : undefined;
@@ -915,7 +994,7 @@ function assessKnownRezzedIcePathBranch(
       }
       visibleBreakCost += assessment.cost;
       futureClicksLost += assessment.futureClicksLost ?? 0;
-      spendPathBreak(assessment);
+      spendPathBreak(assessment, rigCardsForEncounter);
       advanceVisibleRunBreakerState(breakerState, assessment, true);
       recordProjectedBreakerStrength(
         assessment,
@@ -928,6 +1007,7 @@ function assessKnownRezzedIcePathBranch(
           breakersAtRiskOfBeingTrashed.add(assessment.breakerInstanceId);
       }
       fullyBrokenIceInstanceIds.push(effectiveIce.instanceId!);
+      finishWear();
       creditsAfterAvoidingVisibleIceHazards = creditBudget.credits;
       firstKnownIceBreakable = true;
       requiredFullBreakIceIndex = undefined;
@@ -976,7 +1056,14 @@ function assessKnownRezzedIcePathBranch(
           deflectorContext.allowRandomBreakAttempts,
           breakAssessment,
         );
-        if (alternatives.some((a) => a.sourceEntersMaintenance))
+        if (
+          alternatives.some(
+            (a) =>
+              a.sourceEntersMaintenance ||
+              (a.wear &&
+                accessPreservingBreakCount === quote.subroutines.length),
+          )
+        )
           breakAssessment = options.chooseBreakAlternative(
             `${quote.iceInstanceId}:access`,
             alternatives.map((assessment) => ({
@@ -1053,7 +1140,7 @@ function assessKnownRezzedIcePathBranch(
       if (breakAssessment.conditionalRiskReason)
         conditionalRiskReasons.add(breakAssessment.conditionalRiskReason);
       futureClicksLost += breakAssessment.futureClicksLost ?? 0;
-      spendPathBreak(breakAssessment);
+      spendPathBreak(breakAssessment, rigCardsForEncounter);
       if (consumedBreakerId)
         rigCards = rigCards.filter((c) => c.instanceId !== consumedBreakerId);
       advanceVisibleRunBreakerState(
@@ -1132,7 +1219,7 @@ function assessKnownRezzedIcePathBranch(
       ) {
         visibleBreakCost += breakAssessment.cost;
         futureClicksLost += breakAssessment.futureClicksLost ?? 0;
-        spendPathBreak(breakAssessment);
+        spendPathBreak(breakAssessment, rigCardsForEncounter);
         firstKnownIceBreakable = true;
         recordProjectedBreakerStrength(
           breakAssessment,
@@ -1198,7 +1285,7 @@ function assessKnownRezzedIcePathBranch(
             subroutineId: subroutine.id,
           });
         futureClicksLost += payment.breakAssessment.futureClicksLost ?? 0;
-        spendPathBreak(payment.breakAssessment);
+        spendPathBreak(payment.breakAssessment, rigCardsForEncounter);
         if (isVisibleTrashUnlessRunnerPaysSubroutine(subroutine)) {
           advanceVisibleRunBreakerState(
             breakerState,
@@ -1268,7 +1355,7 @@ function assessKnownRezzedIcePathBranch(
         });
         visibleBreakCost += avoidancePayment.assessment.cost;
         futureClicksLost += avoidancePayment.assessment.futureClicksLost ?? 0;
-        spendPathBreak(avoidancePayment.assessment);
+        spendPathBreak(avoidancePayment.assessment, rigCardsForEncounter);
         recordProjectedBreakerStrength(
           avoidancePayment.assessment,
           breakerStrengths,
@@ -1519,7 +1606,7 @@ function assessKnownRezzedIcePathBranch(
           });
           visibleBreakCost += breakAssessment.cost;
           futureClicksLost += breakAssessment.futureClicksLost ?? 0;
-          spendPathBreak(breakAssessment);
+          spendPathBreak(breakAssessment, rigCardsForEncounter);
           creditsAfterAvoidingVisibleIceHazards = creditBudget.credits;
           firstKnownIceBreakable = true;
           recordProjectedBreakerStrength(
@@ -1666,7 +1753,7 @@ function assessKnownRezzedIcePathBranch(
         });
         visibleBreakCost += breakAssessment.cost;
         futureClicksLost += breakAssessment.futureClicksLost ?? 0;
-        spendPathBreak(breakAssessment);
+        spendPathBreak(breakAssessment, rigCardsForEncounter);
         creditsAfterAvoidingVisibleIceHazards = creditBudget.credits;
         firstKnownIceBreakable = true;
         recordProjectedBreakerStrength(
@@ -1678,6 +1765,7 @@ function assessKnownRezzedIcePathBranch(
         newlyQueuedRunPathEffects.push(effect);
       }
     }
+    finishWear();
     activeRunPathEffects = [
       ...effectsForFutureEncounters,
       ...newlyQueuedRunPathEffects,
@@ -1734,6 +1822,9 @@ function assessKnownRezzedIcePathBranch(
       ),
       creditsAfterPath: creditBudget.credits,
       creditBudgetAfterPath: cloneRunnerRunPathCreditBudget(creditBudget),
+      ...(wearTotals.size
+        ? { sourceStrainAfterPath: Object.fromEntries(wearTotals) }
+        : {}),
       carriedBreakerStrengthAfterPath: Object.fromEntries(
         [...carryingBreakerIds].map((id) => [
           id,
@@ -1775,6 +1866,9 @@ function assessKnownRezzedIcePathBranch(
     knownPathBlockedByEtr: false,
     creditsAfterPath: creditBudget.credits,
     creditBudgetAfterPath: cloneRunnerRunPathCreditBudget(creditBudget),
+    ...(wearTotals.size
+      ? { sourceStrainAfterPath: Object.fromEntries(wearTotals) }
+      : {}),
     carriedBreakerStrengthAfterPath: Object.fromEntries(
       [...carryingBreakerIds].map((id) => [
         id,

@@ -1,3 +1,14 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
+import { assessResourceSacrificePass } from "./resource-sacrifice-pass-assessment";
+import { currentRunnerLicenseEncounterEffect } from "../../actions/runner-license-encounter-break-facts";
+import { assessStealthTrash } from "./stealth-trash-assessment";
+import { assessDrainingBreak } from "./draining-break-assessment";
+import { assessHiddenSubroutinePrevention } from "./hidden-subroutine-prevention-assessment";
+import { assessStrengthBoundBypass } from "./strength-bound-bypass-assessment";
+import {
+  hasVisibleTerminalEncounterPass,
+  oneShotBreakWastesTerminalAccess,
+} from "./run-window-terminal-access";
 import { assessRunnerVisibleEncounterResponses } from "../../run-analysis/runner-corp-encounter-response";
 import { currentCashOnlyRunEndLoss } from "./run-window-cash-only-exit";
 import { runnerEncounterPaymentForAction } from "../../runtime/runner-encounter-credit-budget";
@@ -14,7 +25,10 @@ import { postPassCounterAssessment } from "./run-window-post-pass-counters";
 import { continuingPostPassDerezAssessment } from "./run-window-post-pass-derez";
 import { isRemoteServerId } from "@netgrid/shared";
 import { runnerGeneralCreditsAfterCompletedPath } from "../../run-analysis/visible-run-credit-budget";
-import { paidBreakPrecedesHarmlessResolution } from "./run-window-harmless-resolution";
+import {
+  paidBreakPrecedesHarmlessResolution,
+  returningBreakAgainstInactivePacket,
+} from "./run-window-harmless-resolution";
 import {
   completeEncounterBreakerPayment,
   completeCancellableEncounterPayment,
@@ -40,10 +54,14 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import {
   assessRandomBreakOrDamageRiskForVisibleRunPath,
   randomBreakOrDamageRiskCanCarryRunPath,
+  randomBreakOrDamageRiskProfileForDefinitionId,
 } from "../../actions/risk-action-projection";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { reconstructBeliefState } from "../../belief-state";
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
   ActiveRunnerRunRoot,
@@ -64,6 +82,7 @@ import {
 import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import {
   isVisibleHardEndRunSubroutine,
+  visibleCorpPaidRunSubroutineCanResolve,
   isVisiblePayEndRunSubroutine,
 } from "../../run-analysis/visible-subroutine-semantics";
 import {
@@ -315,7 +334,7 @@ export function runnerRunRiskContractReassessment(
       afterEncounterPayment?.rig ??
         runnerRigAfterEncounter(input.playerView.own.rig ?? []),
       continuationBudget,
-      server.root,
+      visibleInstalledRoot(server),
       continuationInput.playerView.opponent.credits,
       currentRunPathContext(continuationInput),
     );
@@ -387,7 +406,7 @@ export function runnerRunRiskContractReassessment(
     runOrigin?.accessCommitment?.payoff === "score_threat" &&
     currentReserveQuote.handBufferGap === 0 &&
     runnerTargetHasTerminalContestThreat(input, run.attackedServerId) &&
-    unpaidTagEncounterKeepsKnownAccess(input, remainingIce, server.root);
+    unpaidTagEncounterKeepsKnownAccess(input, remainingIce, visibleInstalledRoot(server));
   const currentSubroutines =
     (afterEncounterPayment?.cost ?? 0) > 0 &&
     contract.runCommitment === "probe_only" &&
@@ -597,7 +616,7 @@ export function currentRunAbortAssessment(
     remainingIce,
     input.playerView.own.rig ?? [],
     continuationBudget,
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     {
       ...currentRunPathContext(input),
@@ -616,7 +635,7 @@ export function currentRunAbortAssessment(
         : {}),
       deferredNextEncounterDamage: path.deferredNextEncounterDamage,
       requiredHandFloor:
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin) ??
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input) ??
         runnerConfirmedDamageRequiredHandFloor(input),
       ...(path.fullyBrokenIceInstanceIds
         ? { fullyBrokenIceInstanceIds: path.fullyBrokenIceInstanceIds }
@@ -663,7 +682,9 @@ export function runnerRunWindowEncounterRequiredHandFloor(
   runOrigin:
     | (RunnerRunOrigin & Partial<Pick<ActiveRunnerRunRoot, "parentBinding">>)
     | undefined,
+  input?: AiDecisionInput,
 ): number | undefined {
+  if (input && hasVisibleTerminalEncounterPass(input)) return 0;
   return runOrigin?.parentBinding?.moduleId === "runner.contest_remote" &&
     runOrigin.parentBinding.signal.terminalPatternThreat === true &&
     runOrigin.purpose === "contest" &&
@@ -726,6 +747,31 @@ export function runnerRunWindowActionAssessments(
       runRiskReassessment,
     );
   }
+  const deflection = compareCurrentEncounterDeflection(
+    input,
+    (action) => assessments[action.actionId]?.admissible === true,
+  );
+  if (
+    deflection &&
+    assessments[deflection.continueActionId]?.admissible === true
+  ) {
+    const excludedActionIds = deflection.protectTarget
+      ? [...deflection.discountedBreakIds, deflection.continueActionId]
+      : deflection.discountedBreakIds;
+    for (const actionId of excludedActionIds) {
+      const reason = actionId === deflection.continueActionId
+        ? "run_plan_target_preserving_break_available"
+        : "run_plan_redirect_prefer_continuation";
+      assessments[actionId] = {
+        admissible: false,
+        evidenceCodes: [
+          `runner_run_window_action_excluded:${reason}`,
+          ...deflection.evidence,
+        ],
+      };
+    }
+  }
+
   const admittedAccessPreservingContinue = input.legalActions.some(
     (action) =>
       action.type === "continue_run" &&
@@ -765,6 +811,50 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  if (
+    action.type === "trash_accessed_card" &&
+    typeof action.payload?.cyberpunkBreachTrashSource === "number" &&
+    input.legalActions.some(
+      (other) =>
+        other.type === "trash_accessed_card" &&
+        other.source === action.source &&
+        other.actionId !== action.actionId &&
+        other.payload?.cyberpunkBreachTrashSource === undefined &&
+        other.payload?.hiddenResourceCurrentAccessTrash !== true &&
+        other.payload?.proteusRunnerVirusFreeTrashCounterType === undefined &&
+        other.costs.every(
+          (c) =>
+            Object.keys(c).every((k) => k === "credits") &&
+            (c.credits ?? 0) === 0,
+        ),
+    )
+  )
+    return {
+      admissible: false,
+      evidenceCodes: ["preserve_solo_grant_when_current_trash_is_already_free"],
+    };
+  if (action.payload?.runnerAbility === "license_break_encounter") {
+    const quote = currentRunnerLicenseEncounterEffect(input, action);
+    if (quote && !quote.terminal)
+      return {
+        admissible: true,
+        value: 520,
+        binding: "current_window",
+        evidenceCodes: [
+          "runner_license_break_debt_for_witnessed_agenda_progress",
+        ],
+      };
+  }
+  const stealthTrash = assessStealthTrash(input, action);
+  if (stealthTrash) return stealthTrash;
+  const drainingBreak = assessDrainingBreak(input, action);
+  if (drainingBreak) return drainingBreak;
+  const prevention = assessHiddenSubroutinePrevention(input, action);
+  if (prevention) return prevention;
+  const sacrificePass = assessResourceSacrificePass(input, action);
+  if (sacrificePass) return sacrificePass;
+  const strengthBypass = assessStrengthBoundBypass(input, action);
+  if (strengthBypass) return strengthBypass;
   const strengthSupport = assessRunnerStrengthAlternatives(
     input,
     action,
@@ -789,7 +879,7 @@ function runnerRunWindowActionAssessment(
           remainder,
           payment.rig,
           payment.budget,
-          server.root,
+          visibleInstalledRoot(server),
           after.playerView.opponent.credits,
           currentRunPathContext(after),
         ).canReachAccess
@@ -871,8 +961,13 @@ function runnerRunWindowActionAssessment(
         value: 0,
         binding: "current_window",
         evidenceCodes: [
-          "runner_optional_bonus_run_decline",
-          "runner_optional_bonus_run_decline_preserves_ordinary_actions",
+          ...(optionalBonusRunDeclineAction.payload?.requiredInstallRun ===
+          "unavailable"
+            ? ["runner_required_install_run_impossible"]
+            : [
+                "runner_optional_bonus_run_decline",
+                "runner_optional_bonus_run_decline_preserves_ordinary_actions",
+              ]),
         ],
       };
     }
@@ -1146,7 +1241,7 @@ function runnerRunWindowActionAssessment(
       ? dependencies.runnerEncounterActionExclusion(
           input,
           action,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       : undefined;
   const fullPathCommitmentPreserved = runnerFullPathCommitmentIsPreserved(
@@ -1176,7 +1271,7 @@ function runnerRunWindowActionAssessment(
       ? optionalDamageBreakContinuationQuote(
           input,
           action,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       : undefined;
   const optionalPayments = optionalQuote?.payments ?? [];
@@ -1199,12 +1294,18 @@ function runnerRunWindowActionAssessment(
   const terminalRandomBreakRescue =
     encounterExclusion?.key === "random_break_damage_self_damage_risk" &&
     boundTerminalRandomBreakRescueBreak(input, runOrigin, action);
+  // The encounter projection prices individual roots. Only the run owner
+  // has the funded objective for a combination of scoring sources.
+  const paidScoringDenial =
+    encounterExclusion?.key === "encounter_remote_single_target_value" &&
+    runnerPreservesScoringDenial(input, runOrigin, paidRunRisk);
   const overriddenEncounterExclusion =
     encounterExclusion &&
     ((fullPathCommitmentPreserved &&
       runnerFullPathCommitmentCanOverrideEncounterExclusion(
         encounterExclusion,
       )) ||
+      paidScoringDenial ||
       boundRunReservePreserved ||
       terminalRandomBreakRescue)
       ? encounterExclusion
@@ -1265,7 +1366,7 @@ function runnerRunWindowActionAssessment(
         dependencies.runnerEncounterActionExclusion(
           input,
           alternative,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       )
         return false;
@@ -1290,7 +1391,7 @@ function runnerRunWindowActionAssessment(
     ? currentEncounterMitigationForAction(
         input,
         action,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
       )
     : undefined;
   const programPreservation = programPreservationAssessment(input, action);
@@ -1335,8 +1436,12 @@ function runnerRunWindowActionAssessment(
       fortTrashObjective.sourceCardInstanceId &&
     activeFortTrash.tagsAdded === fortTrashObjective.tagsAdded &&
     activeFortTrash.stateVersion > fortTrashObjective.observedAtStateVersion;
+  const endsRun =
+    runnerRunExitAction(action) ||
+    (action.type === "continue_run" &&
+      action.payload?.encounterWillEndRun === true);
   const committedParentPayoff =
-    !fortTrashObjective || boundFortTrash
+    !endsRun && (!fortTrashObjective || boundFortTrash)
       ? runnerRunOriginCommittedPayoff(runOrigin)
       : undefined;
   const currentEncounterPayment = !exclusion
@@ -1376,7 +1481,7 @@ function runnerRunWindowActionAssessment(
         dependencies.runnerEncounterActionExclusion(
           input,
           alternative,
-          runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+          runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
         )
       )
         return false;
@@ -1506,10 +1611,13 @@ function runnerRunWindowActionAssessment(
           ...(committedParentPayoff
             ? [`runner_run_parent_payoff_preserved:${committedParentPayoff}`]
             : []),
-          ...(boundFortTrash
+          ...(boundFortTrash && !endsRun
             ? ["runner_run_parent_effect_preserved:fort_ice_trash"]
             : []),
-          ...(fullPathCommitmentPreserved
+          ...(paidScoringDenial
+            ? ["runner_paid_scoring_trash_reserve_preserved"]
+            : []),
+          ...(fullPathCommitmentPreserved && !endsRun
             ? ["runner_full_path_commitment_preserved"]
             : []),
           ...(terminalRandomBreakRescue
@@ -1800,6 +1908,44 @@ export function runnerExactRunWindowPhaseActionIds(
   if (exactPayOrEndRunRouteActionIds.length > 0) {
     return exactPayOrEndRunRouteActionIds;
   }
+  if (run.phase === "encounter_ice") {
+    const boundEncounterHeads = admissibleRunWindowCandidates.filter(
+      (candidate) => {
+        const action = actionsById.get(candidate.actionId);
+        return (
+          action &&
+          (assessHiddenSubroutinePrevention(input, action)?.admissible ||
+           assessResourceSacrificePass(input, action)?.admissible ||
+            assessStrengthBoundBypass(input, action)?.admissible ||
+            assessDrainingBreak(input, action)?.admissible ||
+            assessStealthTrash(input, action)?.admissible)
+        );
+      },
+    );
+    if (boundEncounterHeads.length > 0) {
+      const hasUncertainBoundHead = boundEncounterHeads.some((candidate) =>
+        String(actionsById.get(candidate.actionId)?.payload?.runnerAbility ?? "")
+          .startsWith("paid_strength_bound_die_"),
+      );
+      const visibleAgendaContest = hasUncertainBoundHead && input.playerView.servers
+        .find((server) => server.id === run.attackedServerId)
+        ?.root.some((card) => card.known && card.type === "agenda") === true;
+      // A gamble never displaces the safe jack-out alternative. In a visible
+      // agenda contest, do not rank certain failure as an access route.
+      return admissibleRunWindowCandidates
+        .filter(
+          (candidate) =>
+            boundEncounterHeads.includes(candidate) ||
+            candidate.actionType === "pump_breaker" ||
+            candidate.actionType === "break_subroutine" ||
+            (candidate.actionType === "continue_run" &&
+              (!visibleAgendaContest ||
+                actionsById.get(candidate.actionId)?.payload?.encounterWillEndRun !== true)) ||
+            (hasUncertainBoundHead && candidate.actionType === "jack_out"),
+        )
+        .map((candidate) => candidate.actionId);
+    }
+  }
   if (encounterRequiresTargetPreservingBreak) {
     // Keep paid preparation already assessed for this mandatory break.
     const directEncounterActionIds = admissibleRunWindowCandidates
@@ -1920,9 +2066,23 @@ function runnerExactPayOrEndRunAccessRouteActionIds(
     );
   if (!paidContinuation) return [];
 
+  // A random attempt is not a guaranteed free break. Keep it available
+  // when the admitted toll does not certify the full remaining path.
+  const paid = pureEndRunEncounterPayment(input, paidContinuation.action);
+  const guaranteed = paid && pureEndRunEncounterEconomics(input, paid);
   const completeAccessRoutes = input.legalActions.filter((action) => {
     if (!admissibleActionIds.has(action.actionId)) return false;
     if (action.actionId === paidContinuation.action.actionId) return true;
+    if (
+      guaranteed &&
+      action.type === "break_subroutine" &&
+      randomBreakOrDamageRiskProfileForDefinitionId(
+        input.playerView.own.rig?.find(
+          (card) => card.known && card.instanceId === action.source,
+        )?.definitionId,
+      )
+    )
+      return false;
     if (
       (action.type === "pump_breaker" || action.type === "break_subroutine") &&
       pureEndRunEncounterPayment(input, action) !== undefined
@@ -2037,7 +2197,7 @@ function cashOnlyExitDominatesPayment(
       remainder,
       payment.rig,
       payment.budget,
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       currentRunPathContext(input),
     ).canReachAccess,
@@ -2053,6 +2213,19 @@ function runnerRunWindowPlanStepExclusion(
 ): SemanticRuntimeExclusion | undefined {
   const run = input.playerView.run;
   if (!run) return undefined;
+  if (returningBreakAgainstInactivePacket(input, action))
+    return {
+      key: "returning_break_against_inactive_packet",
+      label:
+        "Installierten Breaker bei wirkungslosen Runende-Bedingungen behalten",
+      reason: "all_remaining_counter_end_run_conditions_unmet",
+    };
+  if (oneShotBreakWastesTerminalAccess(input, action))
+    return {
+      key: "one_shot_break_would_waste_terminal_access",
+      label: "Einmaligen Bruch für den spielentscheidenden Zugriff erhalten",
+      reason: "same_source_beats_end_the_run_on_bound_terminal_access",
+    };
 
   if (
     action.type === "trash_accessed_card" &&
@@ -2074,7 +2247,7 @@ function runnerRunWindowPlanStepExclusion(
   const currentMitigation = currentEncounterMitigationForAction(
     input,
     action,
-    runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+    runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
   );
   const cashOnlyExitLoss =
     action.type === "pump_breaker" || action.type === "break_subroutine"
@@ -2175,33 +2348,10 @@ function runnerRunWindowPlanStepExclusion(
     };
   }
 
-  const deflection = compareCurrentEncounterDeflection(
-    input,
-    (offer) =>
-      dependencies.runnerEncounterActionExclusion(
-        input,
-        offer,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
-      ) === undefined,
-  );
-  if (deflection) {
-    if (deflection.discountedBreakIds.has(action.actionId))
-      return {
-        key: "run_plan_redirect_prefer_continuation",
-        label: "Die Umlenkung ist den Breakpreis nicht wert",
-        reason: deflection.evidence.join("|"),
-      };
-    if (
-      action.actionId === deflection.continueActionId &&
-      deflection.protectTarget
-    )
-      return {
-        key: "run_plan_target_preserving_break_available",
-        label: "Der bezahlbare Break erhält den besseren Runpfad",
-        reason: deflection.evidence.join("|"),
-      };
+  // The exact redirect quote is compared across independently admitted
+  // actions after this plan has enforced its current action and budget rules.
+  if (run.phase === "encounter_ice" && run.classicDeflectionQuote)
     return undefined;
-  }
 
   if (
     action.type !== "continue_run" ||
@@ -2222,7 +2372,7 @@ function runnerRunWindowPlanStepExclusion(
       dependencies.runnerEncounterActionExclusion(
         input,
         candidate,
-        runnerRunWindowEncounterRequiredHandFloor(runOrigin),
+        runnerRunWindowEncounterRequiredHandFloor(runOrigin, input),
       ) === undefined &&
       runnerRunWindowPlanStepExclusion(
         input,
@@ -2332,7 +2482,7 @@ export function runnerCurrentEncounterRequiresDamagePreservingBreak(
   return currentEncounterRequiresDamagePreservingBreak(
     input,
     // The bound information-run reserve remains an additional requirement.
-    runnerRunWindowEncounterRequiredHandFloor(runOrigin) ??
+    runnerRunWindowEncounterRequiredHandFloor(runOrigin, input) ??
       Math.max(
         runnerConfirmedDamageRequiredHandFloor(input),
         runOrigin?.purpose === "information"
@@ -2370,6 +2520,36 @@ function runnerFullPathCommitmentIsPreserved(
     contract.reserveQuote.unknownIceCount === 0 &&
     reassessment?.decision === "preserve_continuation" &&
     reassessment.currentReserveQuote?.unknownIceCount === 0
+  );
+}
+
+function runnerPreservesScoringDenial(
+  input: AiDecisionInput,
+  origin: RunnerRunOrigin | undefined,
+  paid: RunnerRunRiskReassessmentSignal | undefined,
+): boolean {
+  const objective = origin?.accessCommitment;
+  const reserve = paid?.currentReserveQuote;
+  const run = input.playerView.run;
+  if (
+    !run ||
+    !paid ||
+    !runnerFullPathCommitmentIsPreserved(input, origin, paid) ||
+    objective?.intendedAction !== "trash" ||
+    objective.payoff !== "trash_affordable" ||
+    reserve?.status !== "satisfied" ||
+    !reserve.scoringRemoteTrashCredits ||
+    (run.accessServerOverride ?? run.attackedServerId) !== paid.serverId
+  )
+    return false;
+  const server = input.playerView.servers.find((s) => s.id === paid.serverId);
+  return !!server?.root.some(
+    (card) =>
+      card.known &&
+      !card.maintenance &&
+      card.definitionId !== undefined &&
+      objective.knownTargetDefinitionIds.includes(card.definitionId) &&
+      planningCardByDefinitionId(card.definitionId)?.engine.normalAdvanceReward,
   );
 }
 
@@ -2427,8 +2607,13 @@ export function currentEncounterHasUnbrokenResolvableDeflector(
       input.playerView.opponent.credits -
       (input.playerView.opponent.installRezOnlyCredits ?? 0),
   };
-  return quote.subroutines.some((subroutine) =>
-    visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext),
+  return quote.subroutines.some(
+    (subroutine) =>
+      visibleDeflectorSubroutineCanResolve(subroutine, deflectorContext) ||
+      visibleCorpPaidRunSubroutineCanResolve(
+        subroutine,
+        deflectorContext.visibleCorpCredits,
+      ),
   );
 }
 

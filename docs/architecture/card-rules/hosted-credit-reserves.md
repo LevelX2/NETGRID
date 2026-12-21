@@ -83,28 +83,23 @@ Startzugresolver setzt anschließend seine Reihenfolge fort, ohne den
 bereits begonnenen Trigger erneut auszulösen. Mehrere Kopien bleiben
 eigenständige Quellen.
 
-Umsetzungs- und Prüfplan für endliche Startzugreserven:
+### Automatische Auszahlung bei Nordkai Leasing (MW-C61)
 
-- CardSpec: Rezladung, Startmaximum und Leerungsfolge sind unabhängig.
-  `north-quay-leasing.test.ts` prüft 0/1/2/3, andere Maxima, Restmengen,
-  Nullzahlung, Installation, erneuten Rez, Kopien, Quellenaktivität,
-  externe Entleerung, ungültige Choices, den Ausschluss direkter ICE-Zahlungen
-  aus diesem Vorrat und Replay.
-- Engineowner: Lifecycle-Start → `hosted-credit-withdrawal.ts` →
-  `card-implementation-effect-adapters.ts` → Credit-Gain-/Zonenowner;
-  `action-runtime-bootstrap.ts` führt den gemeinsamen Leercheckpoint aus.
-  Feste Kampagnen und der normale Nicht-Start-Gewinn bleiben Gegenfälle.
-- KI: `corp.economy` verwendet den bestehenden endlichen Aufbaupfad;
-  `hostedWithdrawalProfile` verbindet dessen reine Rezreserve mit dem
-  bestehenden Mengenowner. Eine geleerte Quelle ohne andere Funktion hat
-  keinen künftigen Ertrag. `north-quay-leasing.native.test.ts` führt echte
-  Installations-, Rez- und Auszahlungsköpfe samt Restmenge aus und prüft
-  fehlende heutige Rezliquidität als Gegenfall.
-- Darstellung: `public-hosted-credit-withdrawal-context.ts` bindet das
-  Ergebnis an die zuvor öffentliche Quelle, auch nach deren Selbsttrash.
-  `north-quay-leasing-presentation.test.tsx` prüft native/nummerierte
-  Optionen und gerenderte Chronik für DE/EN/FR aus beiden Sichten,
-  einschließlich Nullmenge, verbleibendem Vorrat und Leerungsgrund.
+Nordkai Leasing erhält bei jedem tatsächlichen Rez neun Credits. Zu Beginn
+des Korpzugs zahlt die Karte drei Credits aus, bei kleinerem Rest den
+gesamten Rest. Der normale Effekt `take_hosted_credits` mit
+`up_to_amount_if_available` begrenzt die Auszahlung am Vorrat. Ohne
+`chooseHostedCreditAmount` gibt es keine Mengenwahl. Die Credits auf der
+Karte sind nicht direkt ausgebbar. Beim letzten Credit greift der gemeinsame
+Leercheckpoint.
+
+Nur gleichzeitig fällige Kopien dieses Datenknotens werden gemäß
+`order_independent_between_copies` ohne Rückfrage einzeln abgewickelt.
+Bei gemischten Quellen bleibt die Reihenfolge wählbar.
+`north-quay-leasing.test.ts` prüft auch den erneuten Rez, externe
+Entleerung, den Verlust durch Zugriff und Replay. Die Chronik zeigt
+die öffentlichen Effekte mit Quelle, tatsächlicher Entnahme und Leertrash.
+Die wählbare Entnahme von lady@butterfield.bm bleibt unabhängig davon.
 
 ## Aktivierte Mengenwahl
 
@@ -120,7 +115,11 @@ Der gemeinsame Parameterowner `engine/hosted-credit-selection.ts` in Cards
 validiert Profil, Obergrenze und Auswahl. Engine-Angebot, Revalidierung und
 Interpreter verwenden ihn. `hostedCreditTakeAmount` bindet die gewählte Menge
 an die native Action; zusammen mit `gainCreditsAmount` quotiert es genau diese
-Variante einschließlich null. Zahlung und Transfer verwenden unverändert
+Variante einschließlich null. Die Engine führt die gewählte Menge außerdem
+als [Ausführungsparameter](../ai/turn-campaign-planner.md#12-routendefinierende-invocation).
+Damit behalten gleich teure Angebote derselben Fähigkeit im Zugplan und
+bei der Beobachtung der ausgeführten Aktion getrennte Identitäten.
+Zahlung und Transfer verwenden unverändert
 die Aktivierungskosten- und Hosted-Credit-Owner. Bezahlte Fortsetzungen
 erhalten die ursprüngliche Actionpayload. Der generierte Semantikhint
 kennzeichnet den Ertrag als dynamisch und erhält `withdrawalMaximum`;

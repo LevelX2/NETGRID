@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You may rez Department of Misinformation when Runner attempts to expose a card.\n[1]: Prevent a card from being exposed.",
     localizations: {
+      fr: {
+        title: "Service de désinformation",
+        rulesText:
+          "Vous pouvez rezzer Service de désinformation lorsque le Runner tente d’exposer une carte.\n[1] : empêchez qu’une carte soit exposée.",
+      },
       de: {
         title: "Desinformationsabteilung",
         rulesText:

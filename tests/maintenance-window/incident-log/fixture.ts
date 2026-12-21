@@ -66,20 +66,22 @@ export function fixture(
     state.corp.hq.push(id);
     state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
   }
-  putCorpIceOnServer(state, "hq", 449);
+  const ice = putCorpIceOnServer(state, "hq", 449);
   state.corp.credits = 1;
   state.runner.credits = 0;
-  return { state, sources };
+  return { state, sources, ice };
 }
 export function ready(
   outcome: "success" | "ended" | "aborted" | "none" = "aborted",
   profile: TraceRulesProfile = "modern_open",
+  strained = true,
 ) {
   const f = fixture(profile);
   let state = endTurn(f.state, "corp");
   if (outcome !== "none") state = run(state, outcome);
   state = endTurn(state, "runner");
   state.corp.credits = 1;
+  if (strained) state.cardInstances[f.ice]!.counters = { strain: 1 };
   return { ...f, state };
 }
 export function operation(state: GameState) {

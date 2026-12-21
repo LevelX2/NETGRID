@@ -14,10 +14,16 @@ export const cardSpec = {
       "Make a run. During that run, the credit cost to rez ice on the data fort currently being run on is increased by 1 for each other data fort with at least one rezzed piece of ice.",
     flavorText: "They had all turned toward the wrong door.",
     localizations: {
+      fr: {
+        title: "Piratage de flanc",
+        rulesText:
+          "Effectuez un piratage. Pendant ce piratage, le coût en crédits pour rezzer une glace sur le fort actuellement attaqué augmente de 1 par autre fort qui possède au moins une glace rezzée.",
+        flavorText: "Ils s’étaient tous tournés vers la mauvaise porte.",
+      },
       de: {
         title: "Flankenangriff",
         rulesText:
-          "Führe einen Run durch. Während dieses Runs erhöht sich der Creditpreis zum Rezzen von ICE auf dem gerade angegriffenen Datenfort um 1 für jeden anderen Datenfort mit mindestens einem gerezzten ICE.",
+          "Führe einen Run durch. Während dieses Runs erhöht sich der Creditpreis zum Rezzen von ICE auf dem gerade angegriffenen Datenfort um 1 für jedes andere Datenfort mit mindestens einem gerezzten ICE.",
         flavorText: "Sie hatten sich alle der falschen Tür zugewandt.",
       },
     },
@@ -44,7 +50,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["sabotage"],
       numeric: {
         installCost: null,
         memoryCost: null,

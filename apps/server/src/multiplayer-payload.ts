@@ -5,7 +5,10 @@ import {
 } from "@netgrid/engine";
 import {
   SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+  deckIconFor,
+  isPortraitId,
   type ApiPlayerClockSnapshot,
+  type PortraitId,
   type PublicGameEvent,
   type Side,
   type StandardDeckGuideRef,
@@ -13,13 +16,26 @@ import {
 import type {
   AiTurnPresentationState,
   GameResultSummary,
+  SeriesPlayerSlot,
+  SessionRecord,
   SidePayload,
   StoredMatch,
 } from "./multiplayer";
 import { chronicleTurnContextByEventId } from "./chronicle-turn-context";
+import { visibleCardOrders } from "./board-card-order";
 import { advancePublicEventHistory, initialPublicEventHistory } from "./public-event-history";
 
 export { SIDE_PAYLOAD_EVENT_TAIL_LIMIT };
+
+export function allowsMatchChat(record: StoredMatch): boolean {
+  return (
+    record.match.mode === "human_vs_human" &&
+    record.match.status === "active" &&
+    Boolean(record.gameState) &&
+    record.sessions.some((s) => s.side === "runner") &&
+    record.sessions.some((s) => s.side === "corp")
+  );
+}
 
 export type SidePayloadBuilderDeps = {
   isAiSide: (side: Side) => boolean;
@@ -35,7 +51,47 @@ export type SidePayloadBuilderDeps = {
   };
   playerClockSnapshot?: ApiPlayerClockSnapshot;
   ownDeckGuideRef?: StandardDeckGuideRef;
+  aiOpponentStandardDeckId?: string;
 };
+
+export function playerSlotForSession(
+  record: StoredMatch,
+  session: SessionRecord,
+): SeriesPlayerSlot {
+  return record.sessions[0]?.sessionId === session.sessionId
+    ? "player_a"
+    : "player_b";
+}
+
+// Project only the motif of each assigned snapshot, never the unused deck pair.
+function matchDeckIcons(record: StoredMatch): Pick<SidePayload, "deckIcons"> {
+  const assignment = record.match.deckSetup.assignment;
+  const pairs = record.privateDeckSnapshots?.participants;
+  if (!assignment || !pairs) return {};
+  const runner = pairs[assignment.runnerPlayer].runner;
+  const corp = pairs[assignment.corpPlayer].corp;
+  return {
+    deckIcons: {
+      runner: deckIconFor(runner.sourceDeckId, runner.iconId),
+      corp: deckIconFor(corp.sourceDeckId, corp.iconId),
+    },
+  };
+}
+
+// Keep the portrait with the participant across side swaps.
+export function portraitForSide(
+  record: StoredMatch,
+  side: Side | undefined,
+): { portraitId?: PortraitId } {
+  if (!side || record.match.aiControllers?.[side]?.type === "ai") return {};
+  const session = record.sessions.find((candidate) => candidate.side === side);
+  if (!session) return {};
+  const portraitId =
+    record.match.participantPortraits?.[playerSlotForSession(record, session)];
+  if (portraitId === undefined) return {};
+  if (!isPortraitId(portraitId)) throw new Error("invalid_match_portrait");
+  return { portraitId };
+}
 
 export function buildSidePayload(
   record: StoredMatch,
@@ -44,6 +100,7 @@ export function buildSidePayload(
 ): SidePayload {
   if (!record.gameState) throw new Error("match_not_active");
   const opponentSide = opposite(side);
+  const opponentIsAi = deps.isAiSide(opponentSide);
   const tail = record.eventLog.slice(-SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
   let prefix = tail[0]?.history?.before;
   if (!prefix) {
@@ -74,12 +131,14 @@ export function buildSidePayload(
     ...(deps.ownDeckGuideRef
       ? { ownDeckGuideRef: { ...deps.ownDeckGuideRef } }
       : {}),
+    ...(deps.aiOpponentStandardDeckId && opponentIsAi
+      ? { aiOpponentStandardDeckId: deps.aiOpponentStandardDeckId }
+      : {}),
     publicEvents: eventTail,
   };
   const opponent = record.sessions.find(
     (session) => session.side === opponentSide,
   );
-  const opponentIsAi = deps.isAiSide(opponentSide);
   const pendingUndo = record.pendingUndo
     ? opponentIsAi
       ? undefined
@@ -103,15 +162,34 @@ export function buildSidePayload(
       : undefined;
   const aiTurnPresentation = deps.aiTurnPresentationFor(side);
   const opponentDisplayName = deps.safeDisplayNameFor(opponentSide);
+  const ownPortraitId = portraitForSide(record, side).portraitId;
+  const ownName = ownPortraitId && deps.safeDisplayNameFor(side);
+  const cardOrders = record.cardOrders && visibleCardOrders(record.gameState, record.cardOrders, side);
+  if (ownPortraitId && !ownName) throw new Error("portrait_display_name_missing");
 
   return {
     matchId: record.match.matchId,
+    ...(allowsMatchChat(record) ? { matchChatAvailable: true } : {}),
+    ...(record.match.series && record.match.status === "active"
+      ? {
+          seriesGame: {
+            gameNumber: record.match.series.gameNumber,
+            gamesPlanned: record.match.series.gamesPlanned,
+          },
+        }
+      : {}),
     matchStatus: record.match.status,
     matchVersion: record.match.matchVersion,
     isPublic: record.match.isPublic,
     side,
     playerView,
+    ...(cardOrders && Object.keys(cardOrders).length > 0 ? { cardOrders } : {}),
+    ...matchDeckIcons(record),
+    ...(ownPortraitId && ownName && {
+      ownPortrait: { portraitId: ownPortraitId, displayName: ownName },
+    }),
     opponentStatus: {
+      ...portraitForSide(record, opponentSide),
       side: opponentSide,
       connected: opponentIsAi || (opponent?.connected ?? false),
       ...(opponentDisplayName ? { displayName: opponentDisplayName } : {}),

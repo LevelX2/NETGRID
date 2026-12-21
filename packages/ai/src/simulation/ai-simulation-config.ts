@@ -49,6 +49,26 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Private local sink. Never copied into the public simulation summary. */
+  deckPerformance?: false | ((game: import("../deck-performance").PerformanceGame) => void);
+  /** Opt-in Corp trial with a shared defense budget for the next Runner turn. */
+  corpDefenseTrial?: import("../plans/corp-defense-turn-evaluation").CorpDefenseTrial;
+  /** Opt-in, full first Corp turn, confirmed after replay only. */
+  corpTurnTrial?: import("../plans/corp-turn-evaluation").CorpTurnTrial;
+  /** Compare plan purposes at every free Corp main window, or at one bound index. */
+  corpStrategyExperiment?: import("../plans/corp-strategy-choice").CorpStrategyExperiment;
+  /** One controlled Corp comparison. Sequence may revalidate the next click. */
+  corpProjectTrial?: {
+    actionIndex: number;
+    mode: import("../plans/corp-project-comparison").CorpProjectMode;
+  };
+  corpOrderTrial?: { actionIndex: number; mode: "reference" | "deadline" };
+  /** Reviewed hypotheses for the private offer observation only. */
+  corpStrategyAdvice?: import("./corp-offer-deck").CorpReviewedDeckAdvice;
+  /** Private opt-in study. Includes preparation and the confirmed agenda batch. */
+  corpStrategyCapture?: (
+    batch: import("./corp-strategy-recorder").CorpStrategyBatch,
+  ) => void;
   /** Private study only. Prepared before setup, delivered once after replay. */
   corpDeckPreparationCapture?: (record: {
     matchId: string;

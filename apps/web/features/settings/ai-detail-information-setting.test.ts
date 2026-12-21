@@ -1,49 +1,56 @@
 import { describe, expect, it } from "vitest";
-
 import {
   AI_DETAIL_INFORMATION_STORAGE_KEY,
-  readAiDetailInformationEnabled,
-  writeAiDetailInformationEnabled,
+  createAiDetailSetting,
 } from "./ai-detail-information-setting";
 
-describe("AI detail information setting", () => {
-  it("keeps the diagnostic detail surfaces disabled by default", () => {
-    expect(readAiDetailInformationEnabled(null)).toBe(false);
-    expect(readAiDetailInformationEnabled(storageWithValue(null))).toBe(false);
-  });
-
-  it("persists both explicit settings", () => {
+describe("local AI analysis display", () => {
+  it("starts hidden and restores both explicit values", () => {
     const values = new Map<string, string>();
-    const storage = {
+    const storage = () => ({
       getItem: (key: string) => values.get(key) ?? null,
       setItem: (key: string, value: string) => values.set(key, value),
-    };
-
-    writeAiDetailInformationEnabled(storage, false);
-    expect(values.get(AI_DETAIL_INFORMATION_STORAGE_KEY)).toBe("false");
-    expect(readAiDetailInformationEnabled(storage)).toBe(false);
-
-    writeAiDetailInformationEnabled(storage, true);
-    expect(readAiDetailInformationEnabled(storage)).toBe(true);
+    });
+    const store = createAiDetailSetting(storage);
+    store.load();
+    expect(store.getSnapshot().value).toBe(false);
+    for (const enabled of [true, false]) {
+      expect(store.update(enabled)).toBe(true);
+      expect(values.get(AI_DETAIL_INFORMATION_STORAGE_KEY)).toBe(
+        String(enabled),
+      );
+      const fresh = createAiDetailSetting(storage);
+      fresh.load();
+      expect(fresh.getSnapshot().value).toBe(enabled);
+    }
   });
-
-  it("keeps the diagnostic display hidden when browser storage is blocked", () => {
-    const unavailableStorage = {
-      getItem: () => {
-        throw new Error("blocked");
-      },
+  it("keeps the previous value until a failed write succeeds", () => {
+    let blocked = true;
+    const store = createAiDetailSetting(() => ({
+      getItem: () => null,
       setItem: () => {
-        throw new Error("blocked");
+        if (blocked) throw Error("blocked");
       },
-    };
-
-    expect(readAiDetailInformationEnabled(unavailableStorage)).toBe(false);
-    expect(() =>
-      writeAiDetailInformationEnabled(unavailableStorage, false),
-    ).not.toThrow();
+    }));
+    store.load();
+    expect(store.update(true)).toBe(false);
+    expect(store.getSnapshot()).toMatchObject({
+      value: false,
+      issue: { operation: "write" },
+    });
+    blocked = false;
+    expect(store.retry()).toBe(true);
+    expect(store.getSnapshot()).toMatchObject({ value: true, issue: null });
+  });
+  it("keeps diagnostics hidden and reports blocked reads", () => {
+    const store = createAiDetailSetting(() => {
+      throw Error("blocked");
+    });
+    expect(store.load()).toBe(false);
+    expect(store.getSnapshot()).toMatchObject({
+      value: false,
+      issue: { operation: "read" },
+    });
+    expect(store.update(true)).toBe(false);
   });
 });
-
-function storageWithValue(value: string | null): Pick<Storage, "getItem"> {
-  return { getItem: () => value };
-}

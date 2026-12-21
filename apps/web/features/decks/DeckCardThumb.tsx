@@ -3,6 +3,7 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import { useEffect, useState } from "react";
 
+import { CatalogSetSymbol } from "../cards/CardSetSymbol";
 import { CardImage } from "../cards/card-image-service";
 import { CardTextPreview } from "../cards/CardTextPreview";
 import type { CardTextPreviewDensity } from "../cards/CardTextPreview";
@@ -23,6 +24,8 @@ export function DeckCardThumb({
   cardId,
   title: englishTitle,
   cardType,
+  setId,
+  subtypes,
   rulesText: englishRulesText,
   typeLine,
   metricLine,
@@ -36,6 +39,8 @@ export function DeckCardThumb({
   cardId: CardDefinitionId;
   title: string;
   cardType?: string;
+  setId?: string | undefined;
+  subtypes?: readonly string[] | undefined;
   rulesText?: string;
   typeLine?: string;
   metricLine?: string;
@@ -78,6 +83,12 @@ export function DeckCardThumb({
             variant="thumb"
             decorative
             onUnavailable={() => setImageUnavailable(true)}
+          />
+          <CatalogSetSymbol
+            cardId={cardId}
+            setId={setId}
+            type={cardType}
+            subtypes={subtypes}
           />
           {showHardwareOverlay ? (
             <HardwareImageOverlay

@@ -54,6 +54,7 @@ for (const mode of ["grow", "replace", "missing-image", "wrong-count"] as const)
       JSON.parse(readFileSync(path.join(root, file), "utf8"));
     for (const script of [
       "activate-card-image-manifests.mjs",
+      "lib/browser-display-assets.mjs",
       "check-release-product-boundary.mjs",
     ])
       put(

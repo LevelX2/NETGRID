@@ -433,7 +433,10 @@ window.NetgridCardViews = {
             "Setauftrag fortsetzen",
             () => simpleCommand("start_project", {}, "Setauftrag fortgesetzt."),
             "button button-primary",
-            !canWrite() || !!studioState.snapshot.basicDesign,
+            !canWrite() ||
+              !!studioState.snapshot.basicDesign ||
+              studioState.snapshot.runOwnedByDesign ||
+              current.runId !== studioState.snapshot.run?.id,
           ),
         );
       if (current.status === "active")
@@ -461,7 +464,9 @@ window.NetgridCardViews = {
                 "Setauftrag gestoppt; übernommene Entwürfe bleiben erhalten.",
               ),
             "button button-subtle",
-            !canWrite(),
+            !canWrite() ||
+              studioState.snapshot.runOwnedByDesign ||
+              current.runId !== studioState.snapshot.run?.id,
           ),
         );
       const body = el(
@@ -958,7 +963,9 @@ window.NetgridCardViews = {
           el(
             "p",
             "info-line",
-            "Im normalen Set verfügbar · Katalog, Deckbau und Spiel",
+            studioState.currentView === "archive"
+              ? "Im Produktionsstand registriert"
+              : "Im normalen Set verfügbar · Katalog, Deckbau und Spiel",
           ),
           definitions([
             ["Definition", String(normal.cardDefinitionId)],
@@ -1432,6 +1439,7 @@ window.NetgridCardViews = {
     }
 
     function cardsView() {
+      const historical = studioState.currentView === "archive";
       const pool = registeredCards();
       const counts = basicDesignUI.cardCounts();
       const stage = (title, count, description, action) =>
@@ -1478,10 +1486,12 @@ window.NetgridCardViews = {
         "div",
         "",
         sectionHeading(
-          "Karten im Studio",
-          "Hier findest du den Kartenpool und den Weg zu Entwürfen und laufender Umsetzung.",
+          historical ? "Produktionsnachweise" : "Karten im Studio",
+          historical
+            ? "Zum Zeitpunkt der Umsetzung gebundene Studioentwürfe."
+            : "Hier findest du den Kartenpool und den Weg zu Entwürfen und laufender Umsetzung.",
         ),
-        overview,
+        historical ? null : overview,
       );
       if (pool.error) {
         body.append(
@@ -1571,7 +1581,7 @@ window.NetgridCardViews = {
       }
       body.append(
         sectionHeading(
-          "Im Kartenpool",
+          historical ? "Im Studio umgesetzt" : "Im Kartenpool",
           num(filtered.length) +
             " von " +
             num(pool.cards.length) +
@@ -1631,7 +1641,10 @@ window.NetgridCardViews = {
                         el(
                           "div",
                           "badges",
-                          badge("Im Kartenpool", "green"),
+                          badge(
+                            historical ? "Studiofassung" : "Im Kartenpool",
+                            historical ? "neutral" : "green",
+                          ),
                           record.matchesPrintedDraft
                             ? null
                             : badge("Studioentwurf abweichend", "amber"),
@@ -1649,7 +1662,9 @@ window.NetgridCardViews = {
               empty(
                 pool.cards.length
                   ? "Keine passenden Karten"
-                  : "Noch keine Karten im Kartenpool",
+                  : historical
+                    ? "Keine historischen Kartennachweise"
+                    : "Noch keine Karten im Kartenpool",
                 pool.cards.length
                   ? "Passe Suche oder Filter an."
                   : "Entwürfe und freigegebene Karten findest du oben.",
@@ -1658,7 +1673,9 @@ window.NetgridCardViews = {
         el(
           "p",
           "info-line",
-          "Im Kartenpool heißt: im Spiel verfügbar. Prüfungen, gespielte Partien und Abweichungen zwischen Studioentwurf und Umsetzung stehen im Kartendetail.",
+          historical
+            ? "Diese Angaben beziehen sich auf die damalige Studiofassung."
+            : "Im Kartenpool heißt: im Spiel verfügbar. Prüfungen, gespielte Partien und Abweichungen zwischen Studioentwurf und Umsetzung stehen im Kartendetail.",
         ),
       );
       const notices = [

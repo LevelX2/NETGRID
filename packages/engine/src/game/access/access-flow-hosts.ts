@@ -82,6 +82,7 @@ export type AccessFlowCompositionHost = {
       damageType: DamageType,
       amount: number,
       sourceDefinitionId: CardDefinitionId,
+      preventionSurcharge?: number,
     ) => boolean;
     doDamage: (
       state: GameState,
@@ -202,6 +203,11 @@ export type AccessFlowCompositionHost = {
         targetCardType: "hardware" | "program" | "daemon";
         chooser?: "corp" | "runner";
         usesAdvancement?: boolean;
+        accessTargetCounter?: NonNullable<
+          NonNullable<
+            GameState["pendingRunnerInstalledMultiTrash"]
+          >["accessTargetCounter"]
+        >;
         minimumTargets: number;
         maximumTargets: number;
         selectionOrdering: "ordered";
@@ -286,8 +292,7 @@ export function createAccessFlowAdapters(
         mustServer: (serverId) => host.servers.mustServer(state, serverId),
       },
       actions: {
-        buildLegalAction: (side, type, label, source, costs, payload) =>
-          action(state, side, type, label, source, costs, payload),
+        buildLegalAction: (...args) => action(state, ...args),
       },
       payment: {
         hostedPaymentCredits: (cardId) =>
@@ -415,7 +420,12 @@ export function createAccessFlowAdapters(
           host.cards.hiddenReplacementLongtailKindForDefinition,
       },
       damage: {
-        resolveDamageOperation: (damageType, amount, sourceDefinitionId) => {
+        resolveDamageOperation: (
+          damageType,
+          amount,
+          sourceDefinitionId,
+          preventionSurcharge,
+        ) => {
           if (!legalAction) throw new Error("Damage-Aktion fehlt.");
           return host.damage.resolveDamageOperation(
             state,
@@ -423,6 +433,7 @@ export function createAccessFlowAdapters(
             damageType,
             amount,
             sourceDefinitionId,
+            preventionSurcharge,
           );
         },
         doDamage: (damageId, damageType, amount, sourceDefinitionId) =>

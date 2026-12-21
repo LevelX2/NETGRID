@@ -37,6 +37,8 @@ type Context = Pick<
   | "basicDesignState"
   | "designDefaults"
   | "basicTargets"
+  | "catalog"
+  | "reviewInput"
   | "referenceInput"
   | "projectAttention"
   | "chargeTime"
@@ -140,32 +142,38 @@ export function startWorkerAttempt(
     reviewEvidence: null,
     ...(task.execution ? { execution: task.execution.requested } : {}),
     setBrief: store.bundle.setBrief,
-    sourceContexts: [
-      ...store.bundle.authoringSources.map((rule) => ({
-        group: rule.group,
-        sourcePath: rule.sourcePath,
-        body: rule.body,
-      })),
-      ...new Map(
-        state.cards.map((c) => [
-          c.group,
-          {
-            group: task.workflow ? `imported-inspiration:${c.group}` : c.group,
-            sourcePath: c.sourcePath,
-            body: c.context,
-          },
-        ]),
-      ).values(),
-    ],
-    setOverview: task.workflow
-      ? store.projectOverview(state, workflow!, task)
-      : state.cards.map((c) => ({
-          id: c.id,
-          title: c.title,
-          side: c.side,
-          group: c.group,
-          body: c.body,
-        })),
+    sourceContexts: run.assessment
+      ? []
+      : [
+          ...store.bundle.authoringSources.map((rule) => ({
+            group: rule.group,
+            sourcePath: rule.sourcePath,
+            body: rule.body,
+          })),
+          ...new Map(
+            state.cards.map((c) => [
+              c.group,
+              {
+                group: task.workflow
+                  ? `imported-inspiration:${c.group}`
+                  : c.group,
+                sourcePath: c.sourcePath,
+                body: c.context,
+              },
+            ]),
+          ).values(),
+        ],
+    setOverview: run.assessment
+      ? []
+      : task.workflow
+        ? store.projectOverview(state, workflow!, task)
+        : state.cards.map((c) => ({
+            id: c.id,
+            title: c.title,
+            side: c.side,
+            group: c.group,
+            body: c.body,
+          })),
     task: {
       id: task.id,
       objective: task.objective,
@@ -239,8 +247,9 @@ export function startWorkerAttempt(
           }
         : null,
     dependencies,
-    environment:
-      role.id === "studio-quality"
+    environment: run.assessment
+      ? null
+      : role.id === "studio-quality"
         ? typeof environment === "function"
           ? environment()
           : environment
@@ -423,7 +432,8 @@ export function startWorkerAttempt(
       task.basicDesign.kind === "production"
         ? input.basicDesign.protocol
         : `${input.basicDesign.protocol}\nDeine konkrete fachliche Rolle:\n${basicRoleFocus(task.roleId)}\nAllgemeine Designrichtung, soweit sie diesem konkreten Phasenauftrag nicht widerspricht:\n${store.designDefaults?.body ?? BASIC_DESIGN_DIRECTION}`;
-    input.framework = input.basicDesign.protocol;
+    input.framework =
+      "Phasenauftrag und Freigabe gemäß basicDesign und instructions.";
     input.setBrief = {
       title: basic.set.title,
       body: basic.set.brief,
@@ -433,37 +443,83 @@ export function startWorkerAttempt(
           ? store.bundle.setBrief.sourcePath
           : `basic-design:${basic.set.id}`,
     };
-    input.setOverview = store
-      .basicTargets(basic.set.id)
-      .targets.map((target) => ({
-        id: target.id,
-        title: target.title,
-        side: target.side ?? "offen",
-        group: basic.set.id,
-        body: target.seed,
-      }));
+    const setTargets =
+      task.basicDesign.kind === "production"
+        ? basic.scope.targets.filter((t) =>
+            task.basicDesign!.targetIds.includes(t.id),
+          )
+        : basic.edition
+          ? store
+              .catalog(basic.edition)
+              .cards.filter((c) => c.setId === basic.editionSet)
+              .map((c) => ({
+                id: c.id,
+                title: c.title,
+                side: c.side,
+                seed: JSON.stringify(c),
+              }))
+          : store.basicTargets(basic.set.id).targets;
+    input.setOverview = setTargets.map((target) => ({
+      id: target.id,
+      title: target.title,
+      side: target.side ?? "offen",
+      group: basic.set.id,
+      body: target.seed,
+    }));
     input.sourceContexts = store.bundle.authoringSources.map((rule) => ({
       group: rule.group,
       sourcePath: rule.sourcePath,
       body: rule.body,
     }));
-    input.inspirationCards = state.cards.map(
-      ({ id, title, side, group, sourcePath, hash, body }) => ({
-        id,
-        title,
-        side,
-        group,
-        sourcePath,
-        hash,
-        body,
-      }),
-    );
+    input.inspirationCards =
+      task.basicDesign.kind === "production"
+        ? null
+        : state.cards.map(
+            ({ id, title, side, group, sourcePath, hash, body }) => ({
+              id,
+              title,
+              side,
+              group,
+              sourcePath,
+              hash,
+              body,
+            }),
+          );
     input.feedback = basic.directives;
   }
   if (task.basicDesign)
     input.instructions += "\n" + AUTHORING_SOURCE_INSTRUCTION;
   try {
-    Object.assign(input, store.referenceInput(task, input));
+    if (run.assessment) {
+      const assessment = run.assessment;
+      Object.assign(input, store.reviewInput(assessment));
+      input.assessment = assessment;
+      input.instructions =
+        task.objective +
+        " Nutze die gebundenen CardSpecs und die zur Frage passenden Quellen aus sourceContexts. Dokumentiere konkrete Belege und offene Fragen.";
+      input.framework =
+        "Theoretische Setprüfung am gebundenen Kartenstand. Keine Änderungen oder Freigaben.";
+      input.setBrief = {
+        title: assessment.title,
+        sourcePath: "edition:" + assessment.edition,
+        body: assessment.objective,
+        hash: hash(assessment.objective),
+      };
+      input.referenceCardSelection = {
+        status: "not_configured",
+        reason:
+          "Alle Karten des Auftragsstands stehen in setOverview und comparisons.",
+      };
+    } else if (
+      task.basicDesign?.kind === "production" &&
+      task.basicDesign.productionStage !== "implementation"
+    ) {
+      input.referenceCardSelection = {
+        status: "not_configured",
+        reason:
+          "Illustration und Layout verwenden die freigegebene Karte und ihre Bildquellen.",
+      };
+    } else Object.assign(input, store.referenceInput(task, input));
   } catch (error) {
     if (
       !(error instanceof StudioError) ||

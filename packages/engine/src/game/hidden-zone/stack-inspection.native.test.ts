@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { cardSpec as pico } from "../../../../cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
+import { cardSpec as look } from "../../../../cards/src/specs/maintenance-window/mw_r49_look-what-turned-up.card-spec";
+import { cardCounter, setCardCounter } from "../state/turn-flags-counters";
 import {
   applyAction,
   getLegalActions,
@@ -19,11 +22,14 @@ import {
 } from "../../test-fixtures/stack-inspection";
 import { removeFromAllZones } from "../state/zone-mutation";
 
+const installCost = pico.engine.characteristics.numeric.installCost;
+const inspectionCount = pico.engine.lifecycle.on_install[0]!.count;
 describe("installation stack inspection", () => {
   it("allows no hit and triggers again on reinstallation of the same instance", () => {
     let { state, sourceId } = stackInspectionFixture(
       "reinstallation-inspection",
     );
+    const credits = state.runner.credits;
     for (let installation = 0; installation < 2; installation++) {
       if (installation) {
         removeFromAllZones(state, sourceId);
@@ -47,7 +53,7 @@ describe("installation stack inspection", () => {
     expect(
       state.runner.rig.hardware.filter((id) => id === sourceId),
     ).toHaveLength(1);
-    expect(state.runner.credits).toBe(18);
+    expect(state.runner.credits).toBe(credits - 2 * installCost);
   });
 
   it.each(["paid", "turn_start"] as const)(
@@ -74,6 +80,11 @@ describe("installation stack inspection", () => {
       );
       expect(state.pendingChoice).toBeUndefined();
       expect(state.runner.rig.hardware).not.toContain(sourceId);
+      expect(cardCounter(state, sourceId, "shell")).toBe(installCost);
+      // Exercise the final removal separately. A zero-cost Pico starts
+      // with no Shell counters, so there is no removal in that state.
+      setCardCounter(state, sourceId, "shell", 1);
+      const beforeRemoval = state.runner.credits;
       if (mode === "paid")
         state = apply(
           state,
@@ -93,6 +104,10 @@ describe("installation stack inspection", () => {
             String(state.pendingChoice.options[0]!.id),
           );
       }
+      expect(state.runner.credits).toBe(
+        beforeRemoval - (mode === "paid" ? 1 : 0),
+      );
+      expect(cardCounter(state, sourceId, "shell")).toBe(0);
       expect(state.runner.rig.hardware).toContain(sourceId);
       expect(state.pendingChoice?.source).toContain(
         "look_top_stack_take_matching",
@@ -113,7 +128,7 @@ describe("installation stack inspection", () => {
   it("takes any hardware, privately orders the remainder and replays without a draw or shuffle", () => {
     let { state, sourceId } = stackInspectionFixture();
     const top = inspectedStack(state, [591, 602, 227, 1236, 381]);
-    const rest = state.runner.stack.slice(5);
+    const rest = state.runner.stack.slice(inspectionCount);
     const initial = structuredClone(state);
     const eventStart = state.eventLog.length;
     const random = state.randomCounter;
@@ -123,7 +138,7 @@ describe("installation stack inspection", () => {
       (a) => a.type === "install_card" && a.source === sourceId,
     );
     expect(state.runner.rig.hardware).toContain(sourceId);
-    expect(state.runner.credits).toBe(19);
+    expect(state.runner.credits).toBe(initial.runner.credits - installCost);
     expect(state.pendingChoice).toMatchObject({
       minSelections: 0,
       maxSelections: 1,
@@ -134,16 +149,26 @@ describe("installation stack inspection", () => {
         .pendingChoice!.options.filter((o) => o.selectable !== false)
         .map((o) => o.value),
     ).toEqual([top[1], top[3]]);
-    state = applyChoices(state, "runner", [`card_${top[1]}`]);
+    const picked = state.pendingChoice!.options.find(
+      (o) => o.value === top[1],
+    )!;
+    state = applyChoices(state, "runner", [picked.id]);
     expect(state.runner.grip).toContain(top[1]);
     expect(state.pendingChoice?.deckTopOrderPresentation).toMatchObject({
       placement: "bottom",
     });
-    const ordered = [top[4]!, top[2]!, top[0]!, top[3]!];
+    const ordered = top
+      .slice(0, inspectionCount)
+      .filter((id) => id !== top[1])
+      .reverse();
     state = applyChoices(
       state,
       "runner",
-      ordered.map((id) => `card_${id}`),
+      ordered.map(
+        (id) =>
+          state.pendingChoice!.options.find((option) => option.value === id)!
+            .id,
+      ),
     );
     expect(state.runner.stack).toEqual([...rest, ...ordered]);
     expect(state.randomCounter).toBe(random);
@@ -242,8 +267,9 @@ describe("installation stack inspection", () => {
     ).toBe(false);
   });
 
-  it("opens the same lifecycle after a paid event installation", () => {
+  it("opens the same lifecycle after an event installation at the normal price", () => {
     let { state, sourceId } = stackInspectionFixture("event-inspection");
+    const credits = state.runner.credits;
     inspectedStack(state, [591, 591, 602, 227, 381, 1236, 591]);
     const eventId = state.runner.stack.find(
       (id) => state.cardInstances[id]!.definitionId === 719,
@@ -272,6 +298,8 @@ describe("installation stack inspection", () => {
         state.pendingChoice.options.map((o) => o.id),
       );
     expect(state.pendingChoice).toBeUndefined();
-    expect(state.runner.credits).toBe(19);
+    expect(state.runner.credits).toBe(
+      credits - look.engine.characteristics.playCost.credits - installCost,
+    );
   });
 });

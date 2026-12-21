@@ -1,3 +1,5 @@
+import { jobParent } from "./netgrid-work.mjs";
+import { testEnvironment } from "./lib/job-environment.mjs";
 import { build } from "esbuild";
 import { aiTestImports } from "./ai-test-imports.mjs";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -8,21 +10,39 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const aiPackageRoot = path.join(root, "packages", "ai");
 const vitestCli = path.join(root, "node_modules", "vitest", "vitest.mjs");
-const shards = [
-  { label: "test:shard:1", value: "1/3" },
-  { label: "test:shard:2", value: "2/3" },
-  { label: "test:shard:3", value: "3/3" },
-];
+function shardGroup(count) {
+  return Array.from({ length: count }, (_, index) => ({
+    label: `test:shard:${index + 1}/${count}`,
+    value: `${index + 1}/${count}`,
+  }));
+}
+const localShards = shardGroup(3);
+const selectableShards = [...localShards, ...shardGroup(5)];
+const args = process.argv.slice(2);
+const selectedShard =
+  args.length === 1
+    ? selectableShards.find(({ value }) => args[0] === `--shard=${value}`)
+    : undefined;
+if (args.length > 0 && !selectedShard) {
+  throw new Error(
+    "Expected no arguments or exactly one --shard=N/3 or --shard=N/5 with a valid index.",
+  );
+}
+const shards = selectedShard ? [selectedShard] : localShards;
+const shardValues = shards.map(({ value }) => value).join(", ");
 const startedAt = performance.now();
 
 process.stdout.write(
-  `Starting ${shards.length} AI test shards in parallel (one Vitest worker per shard).\n`,
+  `Starting AI test shards [${shardValues}] (one Vitest worker per shard${shards.length > 1 ? ", running in parallel" : ""}).\n`,
 );
 
 // One fresh dependency graph per invocation. Keep AI sources, test doubles
 // and fixtures in Vitest and evaluate the shared chunks in isolated forks.
 const directory = mkdtempSync(
-  path.join(aiPackageRoot, "node_modules", ".ai-shards-"),
+  path.join(
+    jobParent("Builds") ?? path.join(aiPackageRoot, "node_modules"),
+    ".ai-shards-",
+  ),
 );
 let results;
 try {
@@ -40,11 +60,11 @@ const failed = results.filter(({ code }) => code !== 0);
 
 if (failed.length === 0) {
   process.stdout.write(
-    `All ${shards.length} AI test shards passed in ${durationSeconds}s.\n`,
+    `All ${shards.length} AI test shards passed in ${durationSeconds}s (selected: ${shardValues}).\n`,
   );
 } else {
   process.stderr.write(
-    `${failed.length} of ${shards.length} AI test shards failed after ${durationSeconds}s: ${failed
+    `${failed.length} of ${shards.length} AI test shards failed after ${durationSeconds}s (selected: ${shardValues}): ${failed
       .map(({ label, code }) => `${label} (exit ${code})`)
       .join(", ")}.\n`,
   );
@@ -89,6 +109,7 @@ function runShard({ label, value }, manifest) {
         cwd: aiPackageRoot,
         env: {
           ...process.env,
+          ...testEnvironment(),
           NETGRID_AI_TEST_MANIFEST: manifest,
           NODE_COMPILE_CACHE: path.join(directory, "compile"),
         },

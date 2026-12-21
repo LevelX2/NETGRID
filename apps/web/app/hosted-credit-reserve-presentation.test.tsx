@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -119,8 +120,18 @@ it.each(["de", "en", "fr"] as const)(
             (effect) => effect.kind === "add_hosted_credits",
           )?.amount;
         expect(shownAmount).toBeDefined();
-        expect(html).toContain(`data-credit-amount="${shownAmount}"`);
         const p = event.publicPayload.hostedCreditWithdrawal;
+        if (p?.resolved?.amount === 0) {
+          const noWithdrawal = {
+            de: "keine Entnahme",
+            en: "no withdrawal",
+            fr: "aucun retrait",
+          }[locale];
+          expect(markupText(html)).toContain(noWithdrawal);
+          expect(html).not.toContain('data-credit-amount="0"');
+        } else {
+          expect(html).toContain(`data-credit-amount="${shownAmount}"`);
+        }
         if (p?.opened)
           expect(item.title).toBe(
             translate("details.hostedWithdrawalOpened", {

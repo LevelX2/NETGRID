@@ -1,3 +1,5 @@
+import { accessibleCreditText } from "../test-utils/markup";
+import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -27,34 +29,116 @@ import {
   formatChronicleEffectItems,
   type ChronicleTranslate,
 } from "./chronicle";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 const messages = { de, en, fr };
 const plain = (html: string) =>
-  accessibleCreditMarkup(html)
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#x27;/g, "'")
-    .replace(/&amp;/g, "&");
+  accessibleCreditText(html);
+
+function chronicleFor(locale: keyof typeof messages) {
+  const presentations = Object.fromEntries(
+    listPublicCardViews().map((c) => [
+      c.cardDefinitionId,
+      { ...c, title: c.localizations?.[locale]?.title ?? c.title },
+    ]),
+  );
+  const translate = createTranslator({
+    locale,
+    messages: messages[locale],
+    namespace: "Chronicle",
+    onError: (error) => {
+      throw error;
+    },
+  }) as unknown as ChronicleTranslate;
+  const render = (events: PublicGameEvent[], side: Side) =>
+    plain(
+      renderToStaticMarkup(
+        <IntlProvider
+          locale={locale}
+          messages={messages[locale]}
+          timeZone="UTC"
+        >
+          <ChroniclePanel
+            events={events}
+            side={side}
+            cardDetailsById={{}}
+            cardPresentationsById={presentations}
+            displayMode="text-card"
+            detailMode="simple"
+            cardLanguage={locale}
+            onFocusCard={() => {}}
+          />
+        </IntlProvider>,
+      ),
+    );
+  return { presentations, translate, render };
+}
+
+it.each(["de", "en", "fr"] as const)(
+  "names a self-boosting breaker once and keeps distinct sources in %s",
+  (locale) => {
+    const { presentations, translate, render } = chronicleFor(locale);
+    const card = presentations[SPINDLE]!.title;
+    const effect = {
+      kind: "icebreaker_strength_change" as const,
+      visibility: "public" as const,
+      side: "runner" as const,
+      sourceDefinitionId: SPINDLE,
+      cardDefinitionId: SPINDLE,
+      sourceCardInstanceId: "spindle-a",
+      targetCardInstanceId: "spindle-a",
+    };
+    const event: PublicGameEvent = {
+      eventId: 1,
+      type: "end_turn",
+      stateVersionBefore: 1,
+      stateVersionAfter: 2,
+      stateHashAfter: "fnv1a:test",
+      publicPayload: {
+        actor: "runner",
+        actionType: "end_turn",
+        resolvedEffects: [
+          { ...effect, effectId: 0, amount: 2 },
+          { ...effect, effectId: 1, amount: -2 },
+          {
+            ...effect,
+            effectId: 2,
+            amount: 1,
+            sourceCardInstanceId: "spindle-b",
+          },
+        ],
+      },
+    };
+    for (const side of ["runner", "corp"] as const) {
+      const items = formatChronicleEffectItems(
+        event,
+        side,
+        presentations,
+        translate,
+      );
+      expect(items.map((item) => item.title.split(card).length - 1)).toEqual([
+        1, 1, 2,
+      ]);
+      expect(items[0]!.title).toContain("+2");
+      expect(items[1]!.title).toContain("−2");
+      if (locale === "de") {
+        expect(
+          formatChronicleEffectItems(event, side, presentations).map(
+            (item) => item.title,
+          ),
+        ).toEqual(items.map((item) => item.title));
+      }
+      const rendered = render([event], side);
+      for (const item of items) expect(rendered).toContain(item.title);
+    }
+  },
+);
 
 it.each(["de", "en", "fr"] as const)(
   "renders turn-bonus gain/loss, pumps, numbered breaks and native/numbered menus in %s",
   (locale) => {
-    const presentations = Object.fromEntries(
-      listPublicCardViews().map((c) => [
-        c.cardDefinitionId,
-        { ...c, title: c.localizations?.[locale]?.title ?? c.title },
-      ]),
-    );
-    const translate = createTranslator({
-      locale,
-      messages: messages[locale],
-      namespace: "Chronicle",
-      onError: (e) => {
-        throw e;
-      },
-    }) as unknown as ChronicleTranslate;
+    const { presentations, translate, render } = chronicleFor(locale);
     const f = fixture();
     const installed = install(install(f.state, f.cards[0]!), f.cards[1]!);
     const encountered = encounter(installed, f.ice);
@@ -108,26 +192,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           expect(item.title).toContain(state === broken ? "1" : "2");
         } else expect(item.title).toContain("1");
-        const rendered = plain(
-          renderToStaticMarkup(
-            <IntlProvider
-              locale={locale}
-              messages={messages[locale]}
-              timeZone="UTC"
-            >
-              <ChroniclePanel
-                events={[event]}
-                side={side}
-                cardDetailsById={{}}
-                cardPresentationsById={presentations}
-                displayMode="text-card"
-                detailMode="simple"
-                cardLanguage={locale}
-                onFocusCard={() => {}}
-              />
-            </IntlProvider>,
-          ),
-        );
+        const rendered = render([event], side);
         expect(rendered).toContain(item.title);
       }
       const events = getPlayerView(ended, side).publicEvents.filter(
@@ -138,38 +203,17 @@ it.each(["de", "en", "fr"] as const)(
           formatChronicleEffectItems(e, side, presentations, translate),
         )
         .filter((item) => item.cardDefinitionId === SPINDLE);
-      const gain = translate("effect.icebreakerStrengthAdded", {
-        source: title,
+      const gain = translate("effect.icebreakerSelfStrengthAdded", {
         card: title,
         amount: 2,
       });
-      const loss = translate("effect.icebreakerStrengthEnded", {
-        source: title,
+      const loss = translate("effect.icebreakerSelfStrengthEnded", {
         card: title,
         amount: 2,
       });
       expect(changes.some((item) => item.title.includes(gain))).toBe(true);
       expect(changes.some((item) => item.title.includes(loss))).toBe(true);
-      const rendered = plain(
-        renderToStaticMarkup(
-          <IntlProvider
-            locale={locale}
-            messages={messages[locale]}
-            timeZone="UTC"
-          >
-            <ChroniclePanel
-              events={events}
-              side={side}
-              cardDetailsById={{}}
-              cardPresentationsById={presentations}
-              displayMode="text-card"
-              detailMode="simple"
-              cardLanguage={locale}
-              onFocusCard={() => {}}
-            />
-          </IntlProvider>,
-        ),
-      );
+      const rendered = render(events, side);
       expect(rendered).toContain(gain);
       expect(rendered).toContain(loss);
       expect(rendered).not.toMatch(

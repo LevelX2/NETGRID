@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import { catalogSetDetailLabel } from "../catalog/catalog-model";
+import { CatalogSetSymbol } from "../cards/CardSetSymbol";
 import { CardImage } from "../cards/card-image-service";
 import {
   HardwareImageOverlay,
@@ -29,6 +30,7 @@ import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 import { CARD_TOOLTIP_PIN_EVENT } from "../settings/settings-model";
 
 type DeckTooltipCard = {
+  setId?: string;
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -430,14 +432,22 @@ export function DeckCardTooltipTrigger({
                       cost={detail?.numeric.cost}
                     />
                   ) : null}
-                  <CardImage
-                    className="cardTooltipImage"
-                    src={tooltipImageUrl}
-                    variant="preview"
-                    priority
-                    decorative
-                    onUnavailable={() => setTooltipImageUnavailable(true)}
-                  />
+                  <span className="cardTooltipFace">
+                    <CardImage
+                      className="cardTooltipImage"
+                      src={tooltipImageUrl}
+                      variant="preview"
+                      priority
+                      decorative
+                      onUnavailable={() => setTooltipImageUnavailable(true)}
+                    />
+                    <CatalogSetSymbol
+                      cardId={tooltipImageId}
+                      setId={detail?.setId ?? card.setId}
+                      type={card.type}
+                      subtypes={card.subtypes}
+                    />
+                  </span>
                 </>
               ) : (
                 <>

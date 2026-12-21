@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   planningCardByDefinitionId,
   planningCardFactsByDefinitionId,
@@ -47,8 +48,7 @@ export function prepareCorpScoreHandRetention(input: AiDecisionInput) {
     (own.installRezOnlyCredits ?? 0) -
     (own.corpEndTurnCreditObligation?.creditsDue ?? 0);
   const installed = servers
-    .filter((server) => server.id !== "archives")
-    .flatMap((server) => server.root);
+    .flatMap(visibleInstalledRoot);
   const burstsByInstance = new Map(
     own.gripOrHq.flatMap((card) => {
       const burst =

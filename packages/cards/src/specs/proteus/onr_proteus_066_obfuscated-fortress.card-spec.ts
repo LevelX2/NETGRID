@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the start of a run on this fort, Runner announces how many bits they will spend during that run and cannot spend more. After the run, Runner loses any unspent portion of that amount. You may rez Obfuscated Fortress at the start of a run on this fort.",
     localizations: {
+      fr: {
+        title: "Forteresse masquée",
+        rulesText:
+          "Au début d’un piratage de ce fort, le Runner annonce combien de crédits il dépensera pendant ce piratage. Il ne peut pas dépenser davantage. À la fin du piratage, il perd la part non dépensée de ce montant. Vous pouvez rezzer Forteresse masquée au début d’un piratage de ce fort.",
+      },
       de: {
         title: "Verschleierte Festung",
         rulesText:

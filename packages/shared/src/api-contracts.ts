@@ -1,4 +1,6 @@
+import type { DeckIconId } from "./deck-icons";
 import type { MatchEventId, StateHash } from "./identifiers";
+import type { PortraitId } from "./profile-options";
 import type { PlayerView } from "./player-view";
 import type { PublicGameEvent } from "./events";
 import type { Side, TraceRulesProfile, Winner } from "./game-types";
@@ -32,6 +34,15 @@ export type ApiMatchMode =
 export type ApiPublicMatchStatus = "open" | "active" | "finished";
 
 export type ApiPublicMatchListEntry = {
+  lobbyRules?: {
+    rulesFormatId: import("./rules-format").RulesFormatId;
+    playerClock: ApiPlayerClockConfig;
+    traceRulesProfile: TraceRulesProfile;
+    agendaPointsToWin: number;
+    countdownSeconds?: 3 | 5 | 10;
+    preselectedDecks: boolean;
+  };
+  lobbyOptions?: import("./lobby-options").LobbyOptions;
   matchId: string;
   status: ApiPublicMatchStatus;
   matchMode: ApiMatchMode;
@@ -75,7 +86,7 @@ export type ApiSeriesMode = Extract<
 >;
 export type ApiAiPacingMode = "fast" | "paced" | "manual";
 export type ApiSeriesPlayerSlot = "player_a" | "player_b";
-export type ApiSeriesStatus = "active" | "between_games" | "finished";
+export type ApiSeriesStatus = "active" | "between_games" | "finished" | "abandoned";
 export type ApiConnectionQuality = "online" | "unstable" | "offline";
 export type ApiGameResultReason =
   | "agenda_points"
@@ -134,8 +145,10 @@ export type ApiSeriesResultSummary = {
   opponentMatchPoints: number;
   viewerAgendaPoints: number;
   opponentAgendaPoints: number;
-  viewerSeriesOutcome: "won" | "lost" | "draw";
-  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw";
+  viewerSeriesOutcome: "won" | "lost" | "draw" | "no_winner";
+  seriesDecision: "wins" | "match_points" | "agenda_points" | "draw" | "forfeit" | "no_show" | "both_offline" | "inactivity";
+  waitingUntil?: string;
+  inactivityUntil?: string;
   nextAvailable: boolean;
   nextMatchId?: string;
 };
@@ -164,6 +177,17 @@ export type ApiGameResultSummary = {
 };
 
 export type ApiPlayerIdentityKind = "account" | "guest" | "ai";
+
+export type ApiIssueArea =
+  | "play"
+  | "lobby"
+  | "game"
+  | "games"
+  | "catalog"
+  | "decks"
+  | "recent"
+  | "options"
+  | "account";
 
 export type ApiAccountStatisticsOutcome = "win" | "loss" | "draw" | "abandoned";
 export type ApiAccountStatisticsFinishKind =
@@ -246,10 +270,51 @@ export type ApiAccountMatchHistory = {
   nextCursor?: string;
 };
 
-export type ApiAccountActivePublicMatchIds = {
-  schemaVersion: "netgrid-account-active-public-match-ids-v1";
+export type ApiAdminInvitation = {
+  inviteId: string;
+  note: string;
+  createdAt: string;
+  status:
+    | "open"
+    | "blocked"
+    | "registered"
+    | "suspended"
+    | "expired"
+    | "historical";
+  usedAt: string | null;
+  loginName: string | null;
+};
+
+export type ApiInvitationAction = "block" | "unblock" | "delete";
+
+export const ACCOUNT_MATCH_STATUSES = [
+  "pending",
+  "waiting_for_runner",
+  "waiting_for_corp",
+  "waiting_for_joiner_decks",
+  "ready_check",
+  "countdown",
+  "active",
+] as const satisfies readonly ApiMatchStatus[];
+
+export function isAccountMatchStatus(
+  status: string,
+): status is (typeof ACCOUNT_MATCH_STATUSES)[number] {
+  return ACCOUNT_MATCH_STATUSES.some((value) => value === status);
+}
+
+export type ApiAccountActiveMatch = Pick<
+  ApiPublicMatchListEntry,
+  "matchId" | "matchMode" | "participantNames" | "updatedAt"
+> & {
+  status: (typeof ACCOUNT_MATCH_STATUSES)[number];
+  isPublic: boolean;
+};
+
+export type ApiAccountActiveMatches = {
+  schemaVersion: "netgrid-account-active-matches-v1";
   generatedAt: string;
-  matchIds: string[];
+  matches: ApiAccountActiveMatch[];
 };
 
 export type ApiMatchResultSnapshot = {
@@ -266,17 +331,21 @@ export type ApiMatchResultSnapshot = {
   reason: ApiGameResultReason;
   runner: {
     displayName: string;
+    portraitId?: PortraitId;
     identityKind?: ApiPlayerIdentityKind;
     agendaPoints: number;
     matchPoints?: number;
     deckName?: string;
+    standardDeckId?: string;
   };
   corp: {
     displayName: string;
+    portraitId?: PortraitId;
     identityKind?: ApiPlayerIdentityKind;
     agendaPoints: number;
     matchPoints?: number;
     deckName?: string;
+    standardDeckId?: string;
   };
   actionCount: number;
   runCount: number;
@@ -333,12 +402,13 @@ export type ApiRecentSeriesResult = {
   gamesPlayed: number;
   gamesPlanned: number;
   winnerPlayer?: ApiSeriesPlayerSlot;
-  outcome: "player_a" | "player_b" | "draw";
-  decision: "match_points" | "draw";
+  outcome: "player_a" | "player_b" | "draw" | "no_winner";
+  decision: "match_points" | "draw" | "forfeit" | "no_show" | "both_offline" | "inactivity";
   players: Record<
     ApiSeriesPlayerSlot,
     {
       displayName: string;
+      portraitId?: PortraitId;
       identityKind?: ApiPlayerIdentityKind;
       matchPoints: number;
       agendaPoints: number;
@@ -361,7 +431,7 @@ export type ApiLifecycleResultSummary = {
     ApiMatchStatus,
     "cancelled" | "abandoned" | "forfeited" | "finished"
   >;
-  reason: "cancel" | "leave" | "forfeit" | "time_expired";
+  reason: "cancel" | "host_timeout" | "series_timeout" | "series_abandoned" | "series_forfeit" | "leave" | "forfeit" | "time_expired";
   occurredAt: string;
   actorSide: Side;
   winnerSide?: Side;
@@ -383,12 +453,14 @@ export type ApiAiTurnPresentationState = {
 };
 
 export type ApiOpponentStatus = {
+  portraitId?: PortraitId;
   side: Side;
   connected: boolean;
   displayName?: string;
 };
 
 export type ApiLobbyParticipantPayload = {
+  portraitId?: PortraitId;
   displayName: string;
   side?: Side;
   runnerDeckReady: boolean;
@@ -400,6 +472,7 @@ export type ApiLobbyParticipantPayload = {
 
 export type ApiLobbyChatMessage = {
   id: number;
+  identityKind: ApiPlayerIdentityKind;
   side: Side;
   displayName: string;
   sentAt: string;
@@ -407,6 +480,8 @@ export type ApiLobbyChatMessage = {
 };
 
 export type ApiMatchStartLobbyPayload = {
+  lobbyOptions?: import("./lobby-options").LobbyOptions;
+  createdAt?: string;
   rulesFormatId: import("./rules-format").RulesFormatId;
   hostReady: boolean;
   joinerReady: boolean;
@@ -427,7 +502,68 @@ export type ApiMatchStartLobbyPayload = {
   chatMessages: ApiLobbyChatMessage[];
 };
 
+export const MATCH_CHAT_TEXT_LIMIT = 500;
+export const MATCH_CHAT_HISTORY_LIMIT = 100;
+
+export const MATCH_LEAVE_CLOSE_CODE = 4002;
+
+export type ApiMatchChatSystem =
+  | { event: "undoUnavailable" }
+  | {
+      event:
+        | "undoRequested"
+        | "undoAccepted"
+        | "undoDeclined"
+        | "disconnected"
+        | "reconnected"
+        | "left";
+      displayName: string;
+    };
+
+export type ApiMatchChatEntry =
+  | (Omit<ApiLobbyChatMessage, "id" | "sentAt"> & {
+      kind: "player";
+      clientId: string;
+    })
+  | ({ kind: "system" } & ApiMatchChatSystem);
+
+export type ApiMatchChatMessage = ApiMatchChatEntry & {
+  id: number;
+  sentAt: string;
+};
+
+export type ApiMatchChatRequest =
+  | { type: "sync_match_chat"; payload: { matchId: string } }
+  | { type: "read_match_chat"; payload: { matchId: string; through: number } }
+  | {
+      type: "send_match_chat";
+      payload: { matchId: string; clientId: string; text: string };
+    };
+
+export type ApiMatchChatUpdate = { matchId: string; side: Side } & (
+  | { kind: "history"; messages: ApiMatchChatMessage[]; readThrough: number }
+  | { kind: "message"; message: ApiMatchChatMessage }
+  | { kind: "error"; operation: ApiMatchChatRequest["type"] }
+);
+
+export type BoardCardZone = "hand" | "program" | "hardware" | "resource";
+
+/** Positions in the current, side-filtered top-level row. Never private card IDs. */
+export type BoardCardOrder = { revision: number; positions: number[] };
+export type BoardCardOrders = Partial<Record<BoardCardZone, BoardCardOrder>>;
+
+export type BoardCardOrderSubmission = {
+  zone: BoardCardZone;
+  revision: number;
+  instanceIds: string[];
+};
+
 export type ApiSidePayload = {
+  seriesGame?: Pick<ApiSeriesResultSummary, "gameNumber" | "gamesPlanned">;
+  matchChatAvailable?: true;
+  cardOrders?: BoardCardOrders;
+  deckIcons?: Record<Side, DeckIconId>;
+  ownPortrait?: { portraitId: PortraitId; displayName: string };
   matchId: string;
   matchStatus: ApiMatchStatus;
   matchVersion: number;
@@ -448,6 +584,9 @@ export type ApiSidePayload = {
 
 export type ApiLobbyPayload = {
   matchId: string;
+  seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
+  hostReturnDeadline?: string;
   matchStatus: ApiMatchStatus;
   matchVersion: number;
   isPublic: boolean;
@@ -468,6 +607,19 @@ export type ApiLobbyPayload = {
 export type ApiServicePayload = ApiSidePayload | ApiLobbyPayload;
 
 export type ApiServerMessage =
+  | { type: "match_chat"; payload: ApiMatchChatUpdate }
+  | { type: "card_order_rejected"; payload: ApiUserErrorPayload }
+  | {
+      type: "card_order_update";
+      payload: {
+        matchId: string;
+        matchVersion: number;
+        side: Side;
+        zone: BoardCardZone;
+        order: BoardCardOrder;
+      };
+    }
+  | { type: "random_side_assigned"; payload: { matchId: string; side: Side } }
   | { type: "match_joined"; payload: { matchId: string; side: Side } }
   | { type: "state_update"; payload: ApiSidePayload }
   | { type: "lobby_update"; payload: ApiLobbyPayload }
@@ -516,6 +668,13 @@ export type ApiPlayerClockUpdate = {
 };
 
 export type ApiCreateMatchResponse = {
+  seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
+  seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
+  cardOrders?: BoardCardOrders;
+  opponentStatus: ApiOpponentStatus;
+  deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
+  ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   matchStatus?: ApiMatchStatus;
   isPublic: boolean;
@@ -540,6 +699,14 @@ export type ApiCreateMatchResponse = {
 };
 
 export type ApiJoinMatchResponse = {
+  seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
+  seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
+  previousLobbySide?: Side;
+  cardOrders?: BoardCardOrders;
+  opponentStatus: ApiOpponentStatus;
+  deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
+  ownPortrait?: NonNullable<ApiSidePayload["ownPortrait"]>;
   matchId: string;
   isPublic: boolean;
   side: Side;

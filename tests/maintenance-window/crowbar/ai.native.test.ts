@@ -122,7 +122,7 @@ it("rejects incomplete group bindings, insufficient strength and stale facts", (
     "version",
     "source",
   ] as const) {
-    const actor = input(f, pump(f.state, f.breaker));
+    const actor = input(f, pump(pump(f.state, f.breaker), f.breaker));
     const action = actor.legalActions.find(isOverload)!;
     if (kind === "targets") {
       action.subroutineIndexes = [0];

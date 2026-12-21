@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. Give the Corp 1 Bad Publicity point for each advertisement you trash during the run. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
     localizations: {
+      fr: {
+        title: "Corruption subliminale",
+        rulesText:
+          "Effectuez un piratage. Donnez à la Corpo 1 point de mauvaise publicité par carte Publicité que vous effacez pendant ce piratage.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
+      },
       de: {
         title: "Unterschwellige Korruption",
         rulesText:

@@ -1,3 +1,7 @@
+import { territorySearchFacts } from "../actions/territory-search-facts";
+import { runnerHardwareSalvageFacts } from "../actions/runner-hardware-salvage-facts";
+import { coreDamageRepairFacts } from "../actions/runner-core-damage-repair-facts";
+import { discardPriceHqInspectionFacts } from "../actions/discard-price-hq-inspection-facts";
 import {
   currentRunnerReserveTradePreparation,
   currentRunnerReserveTradeSelection,
@@ -41,7 +45,10 @@ import {
   currentScoredIceInstallSelection,
   scoredIceInstallSource,
 } from "../corp/defense/scored-ice-install";
-import { currentRunnerProgramSwapInstallProjection } from "../actions/runner-program-swap-facts";
+import {
+  currentRunnerProgramSwapFacts,
+  currentRunnerProgramSwapInstallProjection,
+} from "../actions/runner-program-swap-facts";
 import { currentPreEncounterInstallFacts } from "../actions/pre-encounter-install-facts";
 import {
   currentDefenseIceRezPayment,
@@ -57,6 +64,10 @@ import { currentRunnerPrepaidRunQuote } from "../actions/runner-prepaid-run-fact
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
 import { projectRunnerEncounterCashCost } from "../actions/runner-encounter-cost-projection";
+import { randomBreakOrDamageRiskProfileForDefinitionId } from "../actions/risk-action-projection";
+import { boundOperationFreeRezQuote } from "../corp/defense/corp-defense-rez-support-facts";
+import { currentCostlessCorpIceRezGain } from "../runtime/corp-exact-ice-rez-route";
+import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
 import type {
   PlanningRulesContext,
@@ -166,11 +177,17 @@ export type BoundaryActionAssessment = {
 
 export type BoundCurrentStepProjection = {
   liquidCreditCost: number;
+  /** A movement may stop at another window before the entry payment. */
+  encounterEntryCreditDelta?: ProjectionValueRange;
   /** Current bound standard gain after allocation, before Engine debt settlement. */
   corpStandardCreditGain?: number;
+  /** Engine-quoted net change; credit interception is already settled. */
+  corpNetRezCreditGain?: number;
   /** Actual current Runner gain, quoted by the native credit owner. */
   runnerCreditGain?: number;
   handCountDelta?: number;
+  /** Cards lost on a failed random break are unknown until resolution. */
+  randomBreakHandDelta?: ProjectionValueRange;
   boundaryKind: TurnBoundaryKind;
   immediateOutcomeCodes?: string[];
   selfDamageOutcome?: CurrentSelfDamageOutcome;
@@ -237,6 +254,103 @@ export function boundCurrentStepProjection(
     action.expiresAtStateVersion !== input.playerView.stateVersion
   )
     return undefined;
+
+  if (
+    input.side === "runner" &&
+    action.type === "break_subroutine" &&
+    action.timingPoint === "run.encounter_ice" &&
+    input.playerView.timingPoint === action.timingPoint &&
+    input.playerView.run?.phase === "encounter_ice" &&
+    action.payload?.breakerId === action.source &&
+    cost.creditCost === 0 &&
+    cost.clickCost === 0 &&
+    cost.additionalCosts.length === 0
+  ) {
+    const breaker = input.playerView.own.rig?.find(
+      (card) => card.known && card.instanceId === action.source,
+    );
+    const risk = randomBreakOrDamageRiskProfileForDefinitionId(
+      breaker?.definitionId,
+    );
+    if (risk)
+      return {
+        liquidCreditCost: 0,
+        randomBreakHandDelta: range(
+          0 - Math.min(input.playerView.own.gripOrHq.length, risk.maxSingleFailureDamage),
+          0,
+        ),
+        boundaryKind: "public_random_outcome",
+        immediateOutcomeCodes: ["random_break_or_damage"],
+      };
+  }
+  if (
+    input.side === "corp" &&
+    action.type === "play_operation" &&
+    action.payload?.operationFreeRezRunQuoteJson !== undefined &&
+    isNonNegativeInteger(cost.creditCost)
+  ) {
+    const post = boundOperationFreeRezQuote(input, action);
+    const income = post?.complete ? post.creditGainOnRez : undefined;
+    if (income && income.creditsBefore === input.playerView.own.credits - cost.creditCost)
+      return {
+        liquidCreditCost: cost.creditCost,
+        corpNetRezCreditGain: income.creditsAfter - input.playerView.own.credits,
+        boundaryKind: "engine_continuation",
+        immediateOutcomeCodes: ["bound_operation_ice_rez_income"],
+      };
+  }
+  if (
+    input.side === "corp" &&
+    action.type === "rez_ice" &&
+    cost.creditCost === 0 &&
+    cost.clickCost === 0 &&
+    cost.additionalCosts.length === 0
+  ) {
+    const gain = currentCostlessCorpIceRezGain(input, candidate);
+    if (gain !== undefined)
+      return {
+        liquidCreditCost: 0,
+        corpNetRezCreditGain: gain,
+        boundaryKind: "engine_continuation",
+        immediateOutcomeCodes: ["bound_costless_ice_rez_income"],
+      };
+  }
+  const run = input.playerView.run;
+  if (
+    input.side === "runner" &&
+    input.playerView.timingPoint === "run.jack_out_window" &&
+    action.timingPoint === input.playerView.timingPoint &&
+    action.type === "continue_run" &&
+    action.source === "game_rule" &&
+    action.costs.length === 0 &&
+    !action.payload &&
+    cost.creditCost === 0 &&
+    cost.additionalCosts.length === 0 &&
+    run?.phase === "movement" &&
+    run.position?.kind === "ice" &&
+    !run.bypassFirstIceRemaining &&
+    run.encounterTaxForFutureIce !== undefined &&
+    run.encounterTaxForFutureIce > 0
+  ) {
+    const position = run.position;
+    const ice = input.playerView.servers.find(
+      (server) => server.id === position.serverId,
+    )?.ice[position.iceIndex];
+    if (ice?.known && ice.rezzed && !currentRunBypassesIce(run, ice.instanceId)) {
+      // The public tax is due on entry, not on declaring continuation.
+      // Corp reactions, bypass or payment windows may still precede entry.
+      const maximumCash = Math.min(
+        input.playerView.own.credits,
+        Math.max(0, run.encounterTaxForFutureIce - visibleRunnerRunOnlyCredits(run)),
+      );
+      return {
+        liquidCreditCost: 0,
+        encounterEntryCreditDelta: range(0 - maximumCash, 0),
+        boundaryKind: "engine_continuation",
+        immediateOutcomeCodes: ["pending_encounter_entry_tax"],
+      };
+    }
+  }
 
   const accessPrice = currentAccessPaymentChoicePrice(
     input,
@@ -619,7 +733,92 @@ export function boundCurrentStepProjection(
       ],
     };
 
+  if (
+    territorySearchFacts(input, action) &&
+    quoted.clickCost === 1 &&
+    quoted.creditCost === 0 &&
+    extras.length === 0
+  )
+    return { liquidCreditCost: 0, boundaryKind: "private_observation" };
+  if (action.payload?.runnerDiscardHardwareSalvage === true) {
+    const q = runnerHardwareSalvageFacts(input, action);
+    if (
+      q &&
+      extras.length === 0 &&
+      quoted.creditCost === 0 &&
+      quoted.clickCost === 1
+    )
+      return {
+        liquidCreditCost: 0,
+        runnerCreditGain: q.credits,
+        boundaryKind: "engine_continuation",
+        knownZoneMoves: [
+          {
+            instanceId: q.card.instanceId,
+            fromZoneId: "own_hand",
+            toZoneId: "projected_committed",
+          },
+        ],
+      };
+    return undefined;
+  }
+  if (action.payload?.runnerCoreDamageRepair === true) {
+    const q = coreDamageRepairFacts(input, action);
+    if (
+      q &&
+      extras.length === 0 &&
+      quoted.creditCost === q.spec.cost.credits &&
+      quoted.clickCost === q.spec.cost.clicks
+    )
+      return {
+        liquidCreditCost: q.spec.cost.credits,
+        boundaryKind: "engine_continuation",
+        handCapacityDelta: 1,
+      };
+    return undefined;
+  }
+  if (action.payload?.runnerDiscardPriceInspection === true) {
+    const facts = discardPriceHqInspectionFacts(input, action);
+    if (
+      facts &&
+      quoted.clickCost === 1 &&
+      quoted.creditCost === 0 &&
+      extras.length === 0
+    )
+      return {
+        liquidCreditCost: 0,
+        boundaryKind: "engine_continuation",
+        knownZoneMoves: [
+          {
+            instanceId: facts.discard.instanceId,
+            fromZoneId: "own_hand",
+            toZoneId: "projected_committed",
+          },
+        ],
+      };
+    return undefined;
+  }
   if (input.side === "runner" && action.runnerProgramSwapQuote !== undefined) {
+    const verified = currentRunnerProgramSwapFacts(input, action);
+    if (verified?.reinstall)
+      return extras.length === 1 &&
+        extras[0] === "returnProgramToGripCardId" &&
+        quoted.clickCost === 1 &&
+        quoted.creditCost === 0
+        ? {
+            liquidCreditCost: 0,
+            boundaryKind: "engine_continuation",
+            // Only the played card is committed. Departure prevention, installation
+            // triggers and the tag must be read from the next real Engine state.
+            knownZoneMoves: [
+              {
+                instanceId: verified.source.instanceId,
+                fromZoneId: "own_hand",
+                toZoneId: "projected_committed",
+              },
+            ],
+          }
+        : undefined;
     const f = currentRunnerProgramSwapInstallProjection(input, action);
     if (
       f &&
@@ -995,6 +1194,7 @@ export function boundCurrentStepProjection(
   if (
     action.type === "rez_ice" &&
     (payload.variableRezKind === "x_strength" ||
+      payload.variableRezKind === "x_counters" ||
       payload.variableRezKind === "paid_end_the_run_subroutines") &&
     isNonNegativeInteger(payload.variableRezValue) &&
     isNonNegativeInteger(payload.variableRezAdditionalCost) &&
@@ -1307,21 +1507,26 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
     expectedBaseFrameKey: params.frame.projectedFrameKey,
     certification: "legal_action_semantics",
     actionCapacityDelta,
-    creditDelta: exactRange(
-      exactCreditDelta(candidate, params.currentStepProjection, debt),
-    ),
+    creditDelta:
+      params.currentStepProjection?.encounterEntryCreditDelta ??
+      exactRange(exactCreditDelta(candidate, params.currentStepProjection, debt)),
     ...(debtPaid > 0 ? { corpCreditGainDebtPaid: debtPaid } : {}),
     ...(candidate.costProfile.additionalCosts.includes("agendaPointCost")
       ? { agendaPointDelta: exactRange(-exactAgendaPointCost(candidate)) }
       : {}),
-    handCountDelta: exactRange(
-      params.currentStepProjection?.handCountDelta ??
-        (params.currentStepProjection?.handInstall
-          ? -1
-          : selfDamage?.handCountDelta) ??
-        exactImmediateHandDelta(candidate) ??
-        0,
-    ),
+    handCountDelta:
+      params.currentStepProjection?.randomBreakHandDelta ??
+      exactRange(
+        params.currentStepProjection?.handCountDelta ??
+          (params.currentStepProjection?.handInstall
+            ? -1
+            : selfDamage?.handCountDelta) ??
+          exactImmediateHandDelta(candidate) ??
+          0,
+      ),
+    ...(params.currentStepProjection?.randomBreakHandDelta
+      ? { forgetHandIdentities: true }
+      : {}),
     ...(selfDamage
       ? {
           handCapacityDelta: selfDamage.handCapacityDelta,
@@ -1368,6 +1573,8 @@ export function exactCreditDelta(
   currentStepProjection?: BoundCurrentStepProjection,
   corpCreditGainDebt = 0,
 ): number {
+  if (currentStepProjection?.corpNetRezCreditGain !== undefined)
+    return currentStepProjection.corpNetRezCreditGain;
   if (currentStepProjection?.runnerCreditGain !== undefined)
     return (
       currentStepProjection.runnerCreditGain -

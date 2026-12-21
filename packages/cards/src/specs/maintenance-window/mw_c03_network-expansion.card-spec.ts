@@ -14,6 +14,12 @@ export const cardSpec = {
       "When you score On All Fronts, you may install up to 2 pieces of ice from HQ, no more than one on each data fort. Pay the normal installation costs.",
     flavorText: "Two sites. The same rain. No delays.",
     localizations: {
+      fr: {
+        title: "Sur tous les fronts",
+        rulesText:
+          "Lorsque vous marquez « Sur tous les fronts », vous pouvez installer jusqu’à 2 glaces du HQ, au plus une sur chaque fort de données. Payez les coûts d’installation normaux.",
+        flavorText: "Deux sites. La même pluie. Aucun retard.",
+      },
       de: {
         title: "An allen Fronten",
         rulesText:

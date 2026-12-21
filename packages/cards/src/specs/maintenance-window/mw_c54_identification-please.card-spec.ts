@@ -14,6 +14,12 @@ export const cardSpec = {
       "After each successful run on this data fort, before the first access, the Runner must either pay 2 credits or take 1 tag.",
     flavorText: "“You can go. The print stays.”",
     localizations: {
+      fr: {
+        title: "Vos papiers, s’il vous plaît",
+        rulesText:
+          "Après chaque piratage réussi de ce fort de données, avant le premier accès, le Runner doit payer 2 crédits ou prendre 1 tag.",
+        flavorText: "« Vous pouvez partir. L’empreinte reste. »",
+      },
       de: {
         title: "Bitte ausweisen",
         rulesText:

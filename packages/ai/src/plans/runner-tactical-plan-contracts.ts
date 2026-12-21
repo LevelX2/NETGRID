@@ -124,6 +124,7 @@ export type RunnerRemoteContestSignal = {
   knownAgendaThreat: boolean;
   expiringAgendaAccessPayoff?: boolean;
   terminalPatternThreat?: boolean;
+  certifiedAgendaSubtypeVictory?: true;
   reachable: boolean;
   marginalValue: number;
   constrainedActionCapacity?: boolean;
@@ -235,6 +236,7 @@ export type RunnerRunWindowSignal = {
     selectedOptionIds: string[];
   };
   maintenancePreventionChoice?: RunnerPreventionChoiceBinding;
+  successfulRunTagTollPrevention?: { runId: number; priorChoiceId: string };
   postBreakTrashCommitment?: RunnerPressureSignal["postBreakTrashCommitment"];
   windowId: string;
   serverId?: string;

@@ -1,7 +1,11 @@
 "use client";
+import { deckIconFor, type DeckIconId } from "@netgrid/shared";
+import { DeckIcon } from "./DeckIcon";
+import { DeckPerformanceButton } from "./DeckPerformance";
 
 import { observeMatchViewport } from "../app-shell/ActiveMatchChrome";
 import {
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
@@ -20,7 +24,8 @@ import {
   Move,
   UserRound,
 } from "lucide-react";
-import { useTranslations } from "use-intl/react";
+import { standardDeckName } from "../../i18n/standard-deck-names";
+import { useLocale, useTranslations } from "use-intl/react";
 import type { DeckFormatReport } from "@netgrid/decks";
 import type { RulesFormatId } from "@netgrid/shared";
 import { DeckFormatBadges } from "./DeckFormatBadges";
@@ -42,12 +47,14 @@ export type { DeckSlotSnapshot } from "./standard-deck-guide-ui";
 export type DeckSlotSide = "runner" | "corp";
 
 type DeckSlotLocalDeck = {
+  iconId?: DeckIconId;
   deckId: string;
   name: string;
   formatReports?: DeckFormatReport[];
 };
 
 type DeckSlotOption = {
+  iconId?: DeckIconId;
   value: string;
   label: string;
   random?: boolean;
@@ -80,6 +87,7 @@ function DeckSlotPicker({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const filterRef = useRef<HTMLLabelElement>(null);
+  const openedByPointer = useRef(false);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState({ standard: true, personal: true });
   const [showNonMatching, setShowNonMatching] = useState(false);
@@ -191,11 +199,18 @@ function DeckSlotPicker({
     ).filter(
       (button) => !button.disabled && button.getClientRects().length > 0,
     );
-    (
-      buttons.find(
-        (button) => button.getAttribute("aria-pressed") === "true",
-      ) ?? buttons[0]
-    )?.focus();
+    if (openedByPointer.current) {
+      // Start at the group headings even if a personal deck was selected last.
+      buttons[0]?.focus({ preventScroll: true });
+      const list = menuRef.current!.querySelector(".deckSlotMenuList");
+      if (list) list.scrollTop = 0;
+    } else {
+      (
+        buttons.find(
+          (button) => button.getAttribute("aria-pressed") === "true",
+        ) ?? buttons[0]
+      )?.focus();
+    }
     // WebKit can blur a focused option without focusing the tapped button.
     // Wait for an actual outside target so the button can receive its click.
     const dismissOutside = (event: PointerEvent | FocusEvent) => {
@@ -259,15 +274,23 @@ function DeckSlotPicker({
         aria-haspopup="dialog"
         aria-expanded={visible}
         aria-controls={`${id}-menu`}
-        onClick={() => setOpen(!open)}
+        onClick={(event) => {
+          openedByPointer.current = event.detail > 0;
+          setOpen(!open);
+        }}
         onKeyDown={(event) => {
           if (!visible && ["ArrowDown", "ArrowUp"].includes(event.key)) {
             event.preventDefault();
+            openedByPointer.current = false;
             setOpen(true);
           }
         }}
       >
-        <SelectedIcon size={16} aria-hidden="true" />
+        {selected?.iconId ? (
+          <DeckIcon id={selected.iconId} />
+        ) : (
+          <SelectedIcon size={16} aria-hidden="true" />
+        )}
         <span className="deckSlotName" id={`${id}-value`}>
           {selected?.label ?? t("chooseDeck")}
         </span>
@@ -342,7 +365,11 @@ function DeckSlotPicker({
                             close();
                           }}
                         >
-                          <Icon size={16} aria-hidden="true" />
+                          {option.iconId ? (
+                            <DeckIcon id={option.iconId} />
+                          ) : (
+                            <Icon size={16} aria-hidden="true" />
+                          )}
                           <span className="deckSlotName">
                             {option.label}
                             {option.disabled ? (
@@ -382,6 +409,76 @@ function DeckSlotPicker({
   );
 }
 
+function DeckSlotControlRow({ children }: { children: ReactNode }) {
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const tooltip = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const tip = tooltip.current;
+    if (!tip || !anchor || !anchor.isConnected) return;
+    // Read the accessible name after React has committed the current locale.
+    tip.textContent = anchor.getAttribute("aria-label");
+    tip.showPopover();
+    const update = () => {
+      const box = anchor.getBoundingClientRect();
+      const gap = 8;
+      const left = box.left + (box.width - tip.offsetWidth) / 2;
+      const top =
+        box.bottom + gap + tip.offsetHeight <= window.innerHeight
+          ? box.bottom + gap
+          : box.top - tip.offsetHeight - gap;
+      tip.style.left = `${Math.max(gap, Math.min(left, window.innerWidth - tip.offsetWidth - gap))}px`;
+      tip.style.top = `${Math.max(gap, top)}px`;
+    };
+    const stop = observeMatchViewport(update);
+    const dismiss = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setAnchor(null);
+    };
+    document.addEventListener("keydown", dismiss);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      stop();
+      if (tip.matches(":popover-open")) tip.hidePopover();
+    };
+  }, [anchor, children]);
+
+  return (
+    <div
+      className="deckSlotControlRow"
+      onPointerOver={(event) => {
+        if (event.pointerType === "mouse")
+          setAnchor(
+            event.target instanceof Element
+              ? event.target.closest<HTMLButtonElement>(
+                  "button[data-deck-help]",
+                )
+              : null,
+          );
+      }}
+      onPointerLeave={() => setAnchor(null)}
+      onFocus={(event) => {
+        if (
+          event.target instanceof HTMLButtonElement &&
+          event.target.matches("[data-deck-help]:focus-visible")
+        )
+          setAnchor(event.target);
+      }}
+      onBlur={() => setAnchor(null)}
+      onClickCapture={() => setAnchor(null)}
+    >
+      {children}
+      {anchor && (
+        <span
+          ref={tooltip}
+          role="tooltip"
+          className="deckSlotTooltip"
+          popover="manual"
+        />
+      )}
+    </div>
+  );
+}
+
 export function DeckSlotSelect({
   rulesFormatId,
   requireAiSupported = false,
@@ -416,6 +513,7 @@ export function DeckSlotSelect({
   onOpenLocalDeck?(deckId: string): void;
 }) {
   const t = useTranslations("Decks.selection");
+  const locale = useLocale();
   const validationIssues = useDeckValidationIssues();
   const eligibility = (reports?: DeckFormatReport[]) => {
     const report = reports?.find(
@@ -460,6 +558,7 @@ export function DeckSlotSelect({
     resolvedSelection?.source === "local"
       ? resolvedSelection.localDeckId
       : undefined;
+  const performanceDeckId = selectedStandardDeckId ?? selectedPersonalDeckId;
   const guideControl = standardDeckGuideControlState({
     source: resolvedSelection?.source ?? source,
     ...(selectedStandardSnapshot ? { snapshot: selectedStandardSnapshot } : {}),
@@ -489,7 +588,7 @@ export function DeckSlotSelect({
           <span>{label}</span>
         </span>
       </label>
-      <div className="deckSlotControlRow">
+      <DeckSlotControlRow>
         <DeckSlotPicker
           id={selectId}
           label={label}
@@ -524,23 +623,36 @@ export function DeckSlotSelect({
             },
             ...snapshots.map((snapshot) => ({
               value: snapshot.deckSnapshotId,
-              label: t("standard", { name: snapshot.name }),
+              iconId: deckIconFor(snapshot.sourceDeckId),
+              label: t("standard", {
+                name: standardDeckName(snapshot.sourceDeckId, locale),
+              }),
               ...eligibility(snapshot.formatReports),
             })),
           ]}
           personalOptions={localDecks.map((deck) => ({
             value: `local:${deck.deckId}`,
+            iconId: deckIconFor(deck.deckId, deck.iconId),
             label: t("personal", { name: deck.name }),
             ...eligibility(deck.formatReports),
           }))}
         />
+        {performanceDeckId ? (
+          <DeckPerformanceButton
+            slot
+            disabled={disabled}
+            standard={!!selectedStandardDeckId}
+            id={performanceDeckId}
+            key={performanceDeckId}
+          />
+        ) : null}
         {guideControl ? (
           <button
             ref={guideButtonRef}
             className={`button deckGuideButton status-${guideControl.status}`}
             type="button"
             disabled={disabled || guideControl.disabled}
-            title={t(`guide.${guideControl.status}`)}
+            data-deck-help=""
             aria-label={t(`guide.${guideControl.status}`)}
             onClick={() => setGuideOpen(true)}
           >
@@ -555,7 +667,7 @@ export function DeckSlotSelect({
             className="button deckTablePreviewButton"
             type="button"
             disabled={disabled}
-            title={t("openOnTable")}
+            data-deck-help=""
             aria-label={t("openOnTable")}
             onClick={() => onOpenStandardDeck(selectedStandardDeckId)}
           >
@@ -568,7 +680,7 @@ export function DeckSlotSelect({
             className="button deckTablePreviewButton"
             type="button"
             disabled={disabled}
-            title={t("editOnTable")}
+            data-deck-help=""
             aria-label={t("editOnTable")}
             onClick={() => onOpenLocalDeck(selectedPersonalDeckId)}
           >
@@ -576,10 +688,9 @@ export function DeckSlotSelect({
             <span className="deckSlotActionText">{t("editOnTable")}</span>
           </button>
         ) : null}
-      </div>
+      </DeckSlotControlRow>
       {guideOpen && guideControl?.guide && selectedStandardSnapshot ? (
         <StandardDeckGuideDialog
-          deckName={selectedStandardSnapshot.name}
           side={side}
           guide={guideControl.guide}
           onDismiss={dismissGuide}

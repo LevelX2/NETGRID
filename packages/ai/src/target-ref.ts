@@ -1,3 +1,4 @@
+import { normalizeIdFragment } from "./runtime/runtime-identifiers";
 import { cardDefinitionIdValue, parseCardDefinitionId } from "./card-definition-id-input";
 export type TargetRefRedactionPolicy =
   | "public"
@@ -379,7 +380,7 @@ function targetRefInputHasHiddenInfo(input: TargetRefInput): boolean {
 function sanitizeId(value: string): string {
   const trimmed = value.trim();
   if (!ID_PATTERN.test(trimmed)) {
-    return trimmed.replace(/[^a-zA-Z0-9_.:-]+/g, "_").replace(/^_+|_+$/g, "");
+    return normalizeIdFragment(trimmed);
   }
   return trimmed;
 }

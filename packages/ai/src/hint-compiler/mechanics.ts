@@ -1,4 +1,5 @@
 import type { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
+import { stateDependentCreditEffect } from "@netgrid/cards/planning";
 import type { PlanningEntry } from "./types";
 import { additionalClickAmount } from "./values";
 import { breakerCoverageForSubtype } from "./breakers";
@@ -43,6 +44,53 @@ export function hasScoredRunEndCounterConsumer(
 export function deriveRequiredMechanics(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
 ): string[] {
+  if (
+    entry.planning.engine.runnerUtilityLongtail?.kind ===
+    "hardware_trash_restricted_run"
+  )
+    return [
+      ...new Set([
+        ...deriveExtendedRequiredMechanics(entry),
+        "installed_hardware_trash_cost",
+        "banked_run_action",
+        "nontrace_damage_break_restriction",
+        "ordered_departure_damage",
+      ]),
+    ].sort();
+  if (
+    entry.planning.engine.scoredAgenda?.kind ===
+    "paid_rd_search_with_persistent_hand_size_cost"
+  )
+    return [
+      ...new Set([
+        ...deriveExtendedRequiredMechanics(entry),
+        "paid_private_rd_search",
+        "corp_agenda_point_cost",
+        "random_hq_discard_cost",
+        "persistent_corp_hand_size_cost",
+      ]),
+    ].sort();
+  if (
+    entry.planning.engine.corpUtility?.kind ===
+    "pay_for_same_title_hq_install_then_rez"
+  )
+    return [
+      ...new Set([
+        ...deriveExtendedRequiredMechanics(entry),
+        "same_title_hq_selection",
+        "full_install_rez_prepayment_proof",
+      ]),
+    ].sort();
+  if (entry.planning.engine.corpUtility?.kind === "corp_sysop_root_support")
+    return [
+      ...new Set([
+        ...deriveExtendedRequiredMechanics(entry),
+        "install_sysop_from_hq_then_rez",
+        "start_of_run",
+        "move_rezzed_sysop_to_other_fort",
+        "optional_rez",
+      ]),
+    ].sort();
   if (usesClosedExtendedMechanicalProfile(entry))
     return deriveExtendedRequiredMechanics(entry);
   const mechanics = new Set(entry.facts.mechanics);
@@ -155,6 +203,11 @@ export function usesClosedExtendedMechanicalProfile(
     ) === true;
   return (
     simpleReviewedBreaker ||
+    engine.abilities?.some((ability) =>
+      ability.effects.some(
+        (effect) => stateDependentCreditEffect(effect) !== undefined,
+      ),
+    ) === true ||
     engine.corpIceReserve !== undefined ||
     engine.maintenance !== undefined ||
     closedCurrentRunAdditionalAccess(entry) !== null ||
@@ -203,6 +256,7 @@ export function usesClosedExtendedMechanicalProfile(
         "next_encounter_unless_fully_break_damage",
         "prohibit_break_next_ice",
         "add_icebreaker_strength_penalty",
+        "add_icebreaker_counter_if_runner_icebreaker_counter",
         "trash_program",
         "deflect_run",
         "end_the_run_and_trash_source_at_end_of_turn",
@@ -388,7 +442,7 @@ function deriveExtendedRequiredMechanics(
       for (const token of [
         "printed_random_damage",
         "random_die_resolution",
-        "core_damage",
+        ...(subroutine.damageType === "brain" ? ["core_damage"] : []),
       ])
         mechanics.add(token);
     if (subroutine.kind === "trace") mechanics.add("trace");
@@ -398,8 +452,17 @@ function deriveExtendedRequiredMechanics(
         mechanics.add(token);
     if (subroutine.kind === "add_icebreaker_strength_penalty")
       mechanics.add("installed_icebreaker_strength_counter");
-    if (subroutine.kind === "trash_program")
+    if (
+      subroutine.kind === "trash_program" ||
+      (subroutine.kind === "runner_select_installed_trash" &&
+        subroutine.targetType === "program")
+    )
       mechanics.add("trash_installed_program");
+    if (
+      subroutine.kind === "runner_select_installed_trash" &&
+      subroutine.targetType === "hardware"
+    )
+      mechanics.add("trash_installed_hardware");
     if (subroutine.kind === "prohibit_break_next_ice")
       mechanics.add("next_encounter_no_break_subroutines");
     if (subroutine.kind === "deflect_run") {
@@ -642,6 +705,10 @@ function deriveExtendedRequiredMechanics(
       mechanics.add(token);
   if (runnerUtilityKind === "start_turn_random_effect_table")
     mechanics.add("random_start_turn_damage");
+  if (runnerUtilityKind === "optional_start_turn_hardware_credit_roll") {
+    mechanics.add("random_start_turn_hardware_credit");
+    mechanics.add("restricted_hardware_install_credit");
+  }
   if (runnerUtilityKind === "first_prep_credit_gain_bonus")
     mechanics.add("prep_credit_gain_bonus");
 
@@ -829,6 +896,7 @@ export function usesExtendedMechanicalSemantics(
         "trace",
         "prohibit_break_next_ice",
         "add_icebreaker_strength_penalty",
+        "add_icebreaker_counter_if_runner_icebreaker_counter",
         "trash_program",
         "deflect_run",
         "end_the_run_and_trash_source_at_end_of_turn",

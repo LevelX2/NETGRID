@@ -26,6 +26,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Courtier",
+        rulesText:
+          "À chacun de vos tours, vous ne pouvez consacrer qu’une seule action à l’utilisation de Courtier.\n\nA: Placez [3] de la banque sur Courtier.\n\nA: Prenez tous les crédits stockés sur Courtier.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("store_credits"),
+            actionLabel: "Stocker 3 crédits",
+          },
+          {
+            capabilityKey: capabilityKey("withdraw_credits"),
+            actionLabel: "Retirer tous les crédits stockés",
+          },
+        ],
+      },
       de: {
         title: "Makler",
         rulesText:

@@ -9,9 +9,14 @@ import { cardImplementationForDefinitionId } from "../card-implementations/regis
 import { runnerDirectDrawProjectionPayload } from "./runner-draw-projection";
 import { runnerOrderedHandProjection } from "./ordered-hand-projection";
 import { onPlayDamageCost } from "./on-play-damage-cost";
-import { controllerHasInstalledUnrezzedIce } from "./installed-unrezzed-ice-condition";
+import {
+  controllerHasInstalledUnrezzedIce,
+  projectedCreditGain,
+} from "./installed-unrezzed-ice-condition";
+import { projectedDrawAmount } from "./corp-installed-draw-condition";
+import { stateDependentCreditEffect } from "@netgrid/cards/engine";
 import { sourceFortHadNoSuccessfulRunLastRunnerTurn } from "../mechanics/runner-turn-run-history";
-import { runnerReinstalledCardThisTurn } from "../mechanics/runner-installation-history";
+import { runnerInstalledProgramOrHardwareThisTurn } from "../mechanics/runner-installation-history";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import type {
   CardAbilityImplementation,
@@ -100,11 +105,20 @@ export function deterministicOnPlayResourcePayload(
       "RUN_STRENGTH_PROJECTION_REQUIRES_PURE_NEGATIVE_RUN_EFFECT",
     );
   const effects = implementation?.effects ?? [];
+  // The ordered quote pays actual costs and resolves each preceding gain/loss.
+  // A pre-cost nominal sum cannot represent a current-state formula.
+  const orderedCreditFormula = effects.some(
+    (effect) =>
+      stateDependentCreditEffect(effect) !== undefined &&
+      effect.kind === "gain_credits" &&
+      effect.condition?.kind !== "controller_has_installed_unrezzed_ice",
+  );
   const conditionalGainIndex = effects.findIndex(
     (effect) =>
       effect.kind === "gain_credits" && effect.condition !== undefined,
   );
   if (
+    !orderedCreditFormula &&
     conditionalGainIndex >= 0 &&
     effects
       .slice(0, conditionalGainIndex)
@@ -141,17 +155,14 @@ export function deterministicOnPlayResourcePayload(
       "recipient" in effect &&
       (effect.recipient === "controller" || effect.recipient === controller);
     if (!recipientMatchesController) continue;
-    if (effect.kind === "gain_credits") {
-      if (effect.condition) {
-        if (!state)
-          throw new Error(
-            "Conditional credit projection requires the current state.",
-          );
-        if (!controllerHasInstalledUnrezzedIce(state, controller)) continue;
-      }
-      gainCreditsAmount += Math.max(0, effect.amount);
+    if (effect.kind === "gain_credits" && !orderedCreditFormula) {
+      gainCreditsAmount += Math.max(
+        0,
+        projectedCreditGain(state, controller, effect),
+      );
     } else if (
       effect.kind === "gain_credits_for_runner_trash_history" &&
+      !orderedCreditFormula &&
       controller === "runner" &&
       state !== undefined
     ) {
@@ -162,8 +173,11 @@ export function deterministicOnPlayResourcePayload(
             ? Math.max(0, effect.transactionsAmount)
             : 0;
     } else if (effect.kind === "draw_cards") {
-      drawCardsAmount += Math.max(0, effect.amount);
-      directDrawAmounts.push(Math.max(0, effect.amount));
+      const drawAmount = projectedDrawAmount(state, controller, effect);
+      if (drawAmount > 0) {
+        drawCardsAmount += drawAmount;
+        directDrawAmounts.push(drawAmount);
+      }
     }
   }
 
@@ -309,6 +323,12 @@ export function deterministicOnPlayResourcePayload(
             ? {
                 corpRezCostSurchargeKind:
                   makeRunEffect.corpRezCostSurcharge.kind,
+                ...(makeRunEffect.corpRezCostSurcharge.kind === "fixed"
+                  ? {
+                      corpRezCostSurchargeAmount:
+                        makeRunEffect.corpRezCostSurcharge.amount,
+                    }
+                  : {}),
                 ...(makeRunEffect.corpRezCostSurcharge.kind ===
                 "per_other_fort_with_rezzed_ice"
                   ? {
@@ -329,6 +349,15 @@ export function deterministicOnPlayResourcePayload(
             : {}),
           ...(makeRunEffect.eventApproachIceExposeBeforeRez
             ? { eventApproachIceExposeBeforeRez: true }
+            : {}),
+          ...(makeRunEffect.runnerCreditRepaymentAtRunEnd
+            ? {
+                runnerRunRepaymentDue:
+                  makeRunEffect.runnerCreditRepaymentAtRunEnd.credits,
+                runnerRunRepaymentMeatDamage:
+                  makeRunEffect.runnerCreditRepaymentAtRunEnd
+                    .unpreventableMeatDamage,
+              }
             : {}),
           ...(makeRunEffect.runTemporaryCredits
             ? { runTemporaryCredits: makeRunEffect.runTemporaryCredits.amount }
@@ -390,6 +419,16 @@ export function cardImplementationConditionMet(
   switch (condition.kind) {
     case "source_fort_no_successful_run_last_runner_turn":
       return sourceFortHadNoSuccessfulRunLastRunnerTurn(state, sourceCardId);
+    case "corp_has_installed_unrezzed_ice":
+      return controllerHasInstalledUnrezzedIce(state, "corp");
+    case "corp_has_installed_ice_with_strain":
+      return state.corp.servers.some((server) =>
+        server.ice.some(
+          (id) =>
+            deps.mustInstance(state.cardInstances, id).controller === "corp" &&
+            deps.cardCounter(state, id, "strain") > 0,
+        ),
+      );
     case "corp_installed_ice_last_turn":
       if (typeof state.corpTurnFlags?.installedIceLastTurn !== "boolean")
         throw Object.assign(new Error("Die Installationshistorie fehlt."), {
@@ -436,6 +475,12 @@ export function cardImplementationConditionMet(
       return deps.corpGeneralCreditAvailability(state) <= condition.amount;
     case "runner_is_tagged":
       return state.runner.tags > 0;
+    case "source_has_no_hosted_credits":
+      return Boolean(
+        sourceCardId &&
+        state.cardInstances[sourceCardId] &&
+        deps.cardCounter(state, sourceCardId, "bit") === 0,
+      );
     case "source_has_hosted_credits":
       return Boolean(
         sourceCardId &&
@@ -467,8 +512,14 @@ export function cardImplementationConditionMet(
       return deps.runnerTrashedTransactionsThisTurn(state);
     case "runner_installed_resource_last_turn":
       return deps.runnerInstalledResourceLastTurn(state);
-    case "runner_reinstalled_card_this_turn":
-      return runnerReinstalledCardThisTurn(state);
+    case "runner_accessed_unscored_agenda_this_turn":
+      return (state.runnerTurnFlags?.accessedAgendaIdsThisTurn ?? []).some(
+        (id) =>
+          !state.runner.scoreArea.includes(id) &&
+          !state.runnerTurnFlags?.stolenAgendaIdsThisTurn?.includes(id),
+      );
+    case "runner_installed_program_or_hardware_this_turn":
+      return runnerInstalledProgramOrHardwareThisTurn(state);
     case "runner_damaged_during_last_three_actions":
       return deps.runnerWasDamagedDuringLastThreeActions(state);
     case "runner_liberated_agenda_subtype_this_turn":

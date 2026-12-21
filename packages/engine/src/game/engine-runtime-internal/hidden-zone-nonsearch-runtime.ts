@@ -1,3 +1,8 @@
+import { discardHandCard } from "../state/zone-mutation";
+import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
+import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
+import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
@@ -25,6 +30,7 @@ import * as nonSearchMemory from "../install/nonsearch-program-install-memory";
 import { parseTemporaryInstallChoiceSource } from "./hidden-zone-nonsearch-choice-source";
 import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
 import { rezCard as executeRezCard } from "../rez/rez-card";
+import { quoteCorpIceRezPayment } from "../payment/corp-ice-rez-payment";
 import { projectForcedIceRezOptionQuote } from "../rez/forced-rez-option-quote";
 
 export function createHiddenZoneNonSearchRuntime(
@@ -71,9 +77,10 @@ export function createHiddenZoneNonSearchRuntime(
         },
       },
       zones: {
+        discardCorpHqCard: (cardId) => discardHandCard(state, "corp", cardId),
         removeFromAllZones: (cardId) => deps.removeFromAllZones(state, cardId),
         trashRunnerInstalledCardToHeap: (cardId) =>
-          deps.trashRunnerInstalledCardToHeap(state, cardId),
+          deps.trashRunnerInstalledCardToHeap(state, cardId, legalAction),
       },
       servers: {
         mustServer: (serverId) => deps.mustServer(state, serverId),
@@ -172,7 +179,9 @@ export function createHiddenZoneNonSearchRuntime(
   ): void {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
-    const targets = deps.affordableRezzedInstalledIceIdsForRunner(state);
+    const targets = deps
+      .affordableRezzedInstalledIceIdsForRunner(state)
+      .filter((id) => !runnerTrashBlockedInFort(state, id));
     if (targets.length === 0)
       throw new Error("Keine bezahlbare gerezzte ICE als Ziel.");
     state.pendingChoice = {
@@ -204,6 +213,7 @@ export function createHiddenZoneNonSearchRuntime(
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ): void {
+    assertRunnerMayTrashCorpCards(state);
     const choice = state.pendingChoice;
     if (
       !choice ||
@@ -217,7 +227,11 @@ export function createHiddenZoneNonSearchRuntime(
         "Diese Choice benoetigt einen erfolgreichen HQ-Run in diesem Zug.",
       );
     const selectedId = selectedChoiceCardIds(choice, playerAction)[0];
-    if (!selectedId || !deps.rezzedInstalledIceIds(state).includes(selectedId))
+    if (
+      !selectedId ||
+      !deps.rezzedInstalledIceIds(state).includes(selectedId) ||
+      runnerTrashBlockedInFort(state, selectedId)
+    )
       throw new Error("Das Ziel ist keine gerezzte installierte ICE.");
     const rezCost = deps.rezCostForCard(state, selectedId);
     if (state.runner.credits < rezCost)
@@ -230,15 +244,25 @@ export function createHiddenZoneNonSearchRuntime(
     const icePositionLabel =
       publicIcePositionLabelForCard(state, selectedId) ?? serverLabel;
     deps.spendCredits(state, "runner", rezCost);
-    deps.trashCorpInstalledCardToArchives(state, selectedId);
     delete state.pendingChoice;
+    const originId = choice.source.split(":")[1];
+    if (!originId) throw Error("ice_trash_attempt_origin_missing");
+    const suspended = openInstalledIceTrashAttempt(
+      state,
+      legalAction,
+      selectedId,
+      deps.definitionFor(state, originId).id,
+    );
+    if (!suspended)
+      deps.trashCorpInstalledCardToArchives(state, selectedId, legalAction);
+    const trashed = state.corp.archives.includes(selectedId);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       v1922RunnerEventAbility:
         "successful_hq_run_pay_rez_cost_trash_rezzed_ice",
       rezCostPaid: rezCost,
       runnerCreditsAfter: state.runner.credits,
-      trashedCount: 1,
+      trashedCount: trashed ? 1 : 0,
       targetCardDefinitionId: definition.id,
       targetServerLabel: serverLabel,
       targetIcePositionLabel: icePositionLabel,
@@ -374,6 +398,10 @@ export function createHiddenZoneNonSearchRuntime(
         ...rezActions.map((action, index) => {
           const optionId =
             rezActions.length === 1 ? "rez_ice" : `rez_ice_${index + 1}`;
+          const fixedPayment =
+            optionId === "rez_ice" && !action.payload?.variableRezKind
+              ? quoteCorpIceRezPayment(state, action)
+              : undefined;
           return {
             id: optionId,
             label: action.label,
@@ -384,6 +412,21 @@ export function createHiddenZoneNonSearchRuntime(
               targetCardInstanceId: selectedId,
               optionKind: "rez",
             },
+            ...(fixedPayment &&
+            !fixedPayment.derezDiscount &&
+            fixedPayment.creditCost > fixedPayment.regularCreditsAvailable
+              ? {
+                  forcedIceRezPayment: {
+                    choiceId,
+                    choiceSource,
+                    optionId: "rez_ice" as const,
+                    payment: {
+                      ...fixedPayment,
+                      stateVersion: state.stateVersion + 1,
+                    },
+                  },
+                }
+              : {}),
             ...(action.payload?.variableRezKind
               ? {
                   forcedIceRezQuote: projectForcedIceRezOptionQuote(
@@ -521,7 +564,9 @@ export function createHiddenZoneNonSearchRuntime(
   ): void {
     if (state.pendingChoice)
       throw new Error("Es ist bereits eine Choice offen.");
-    const targets = deps.unrezzedInstalledIceIds(state);
+    const targets = deps
+      .unrezzedInstalledIceIds(state)
+      .filter((id) => !runnerTrashBlockedInFort(state, id));
     if (targets.length === 0) throw new Error("Keine unrezzte ICE als Ziel.");
     state.pendingChoice = {
       choiceId: `card_implementation_trash_unrezzed_ice_${state.stateVersion + 1}`,
@@ -552,6 +597,7 @@ export function createHiddenZoneNonSearchRuntime(
     legalAction: LegalAction,
     playerAction: PlayerAction,
   ): void {
+    assertRunnerMayTrashCorpCards(state);
     const choice = state.pendingChoice;
     if (
       !choice ||
@@ -565,21 +611,32 @@ export function createHiddenZoneNonSearchRuntime(
     const selectedId = selectedChoiceCardIds(choice, playerAction)[0];
     if (
       !selectedId ||
-      !deps.unrezzedInstalledIceIds(state).includes(selectedId)
+      !deps.unrezzedInstalledIceIds(state).includes(selectedId) ||
+      runnerTrashBlockedInFort(state, selectedId)
     )
       throw new Error("Das Ziel ist keine unrezzte installierte ICE.");
     const definition = deps.definitionFor(state, selectedId);
     const serverLabel =
       deps.publicServerLabelForCard(state, selectedId) ?? "Server";
-    deps.trashCorpInstalledCardToArchives(state, selectedId);
     delete state.pendingChoice;
+    const originId = choice.source.split(":")[1];
+    if (!originId) throw Error("ice_trash_attempt_origin_missing");
+    const suspended = openInstalledIceTrashAttempt(
+      state,
+      legalAction,
+      selectedId,
+      deps.definitionFor(state, originId).id,
+    );
+    if (!suspended)
+      deps.trashCorpInstalledCardToArchives(state, selectedId, legalAction);
+    const trashed = state.corp.archives.includes(selectedId);
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       v1922RunnerEventAbility: "successful_hq_run_trash_unrezzed_ice",
       targetVisibility: "installed_ice_position",
       targetServerLabel: serverLabel,
-      trashedCount: 1,
-      targetCardDefinitionId: definition.id,
+      trashedCount: trashed ? 1 : 0,
+      ...(trashed ? { targetCardDefinitionId: definition.id } : {}),
     };
   }
 
@@ -642,7 +699,7 @@ export function createHiddenZoneNonSearchRuntime(
       : [];
     const selectedOptionId = selectedOptionIds[0] ?? "";
     if (selectedOptionId === "pay_1_return_to_grip") {
-      if (!state.runner.heap.includes(sourceCardId))
+      if (!isPlayedRunnerPrepSource(state, sourceCardId))
         throw new Error("Die Quellkarte liegt nicht im Heap.");
       if (state.runner.credits < 1)
         throw new Error("Der Runner kann die Ruecknahme nicht bezahlen.");
@@ -915,7 +972,7 @@ export function createHiddenZoneNonSearchRuntime(
     const sourceCardId = String(
       legalAction.payload?.cardId ?? "",
     ) as CardInstanceId;
-    if (!sourceCardId || !state.runner.heap.includes(sourceCardId))
+    if (!sourceCardId || !isPlayedRunnerPrepSource(state, sourceCardId))
       throw new Error("Die Runner-Event-Quelle liegt nicht im Heap.");
 
     const eligible = installedRunnerConnectionIds(state).sort();
@@ -1220,7 +1277,7 @@ export function createHiddenZoneNonSearchRuntime(
       parseRunnerInstalledConnectionTrashBadPublicityChoiceSource(
         choice.source,
       );
-    if (!state.runner.heap.includes(sourceCardId))
+    if (!isPlayedRunnerPrepSource(state, sourceCardId))
       throw new Error(
         "Die Runner-Connection-Trash-Choice gehoert nicht zur gespielten Karte.",
       );

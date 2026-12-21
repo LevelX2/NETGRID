@@ -1,0 +1,465 @@
+.cards {
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(var(--cards-min-width, 118px), 1fr)
+  );
+}
+
+.card {
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 5 / 7;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto auto;
+  gap: 5px;
+  border-radius: 8px;
+  background: var(--card-bg);
+  text-align: left;
+  cursor: pointer;
+}
+
+.card.preview {
+  min-height: 220px;
+}
+
+.card.withImage {
+  grid-template-rows: 1fr;
+  gap: 0;
+  padding: 0;
+  border-color: var(--card-image-border);
+  background: var(--card-image-bg);
+  box-shadow: var(--card-shadow);
+  container-type: inline-size;
+}
+
+.card.withImage.preview {
+  min-height: 0;
+}
+
+.cardImagePending {
+  /* The button is a stacking context. A decoded image must already cover
+     the label even if React has not processed its load event yet. */
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 8%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: linear-gradient(145deg, var(--lane-bg), var(--card-bg));
+  color: var(--text);
+  font-size: clamp(9px, 10cqi, 16px);
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+.cardImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.card.withImage.hardware,
+.card.withImage.operation {
+  position: relative;
+  overflow: hidden;
+}
+
+.hardwareImageOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 5px;
+  pointer-events: none;
+  --overlay-name-font-size: 11px;
+  --overlay-kind-font-size: 10px;
+  --overlay-rules-font-size: 11px;
+  --overlay-rules-line-height: 1.28;
+  --overlay-frame-gap: 3px;
+  --overlay-frame-top-padding: 6px;
+  --overlay-frame-horizontal-padding: 7px;
+  --overlay-frame-bottom-padding: 10px;
+  --overlay-rules-bottom-padding: 3px;
+  color: #f3f7f8;
+  background: linear-gradient(
+    180deg,
+    rgb(10 16 24 / 0.04) 0%,
+    rgb(9 15 22 / 0.12) 48%,
+    rgb(7 12 18 / 0.3) 100%
+  );
+}
+
+.hardwareImageOverlay.overlayTextDensityMedium {
+  --overlay-name-font-size: 10px;
+  --overlay-kind-font-size: 9px;
+  --overlay-rules-font-size: 10px;
+  --overlay-rules-line-height: 1.24;
+}
+
+.hardwareImageOverlay.overlayTextDensityCompact {
+  --overlay-name-font-size: 9px;
+  --overlay-kind-font-size: 8px;
+  --overlay-rules-font-size: 9px;
+  --overlay-rules-line-height: 1.2;
+  --overlay-frame-bottom-padding: 9px;
+  --overlay-rules-bottom-padding: 2px;
+}
+
+.hardwareImageOverlayTop {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  right: 5px;
+  min-height: 19px;
+  padding: 3px 7px;
+  border: 1px solid rgb(211 178 113 / 0.84);
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    rgb(172 138 81 / 0.9) 0%,
+    rgb(97 73 34 / 0.95) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 241 198 / 0.36),
+    0 1px 4px rgb(0 0 0 / 0.3);
+}
+
+.hardwareImageOverlayName {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #f7efdc;
+  font-size: var(--overlay-name-font-size);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-shadow: 0 1px 1px rgb(0 0 0 / 0.45);
+}
+
+.hardwareImageOverlayCost {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid rgb(238 222 180 / 0.88);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle at 32% 25%,
+    rgb(248 233 197 / 0.95) 0%,
+    rgb(195 161 98 / 0.98) 45%,
+    rgb(121 88 43 / 1) 100%
+  );
+  color: #160f05;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow:
+    inset 0 1px 0 rgb(255 245 211 / 0.55),
+    0 2px 5px rgb(0 0 0 / 0.38);
+}
+
+.hardwareImageOverlayFrame {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 45%;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--overlay-frame-gap);
+  padding: var(--overlay-frame-top-padding)
+    var(--overlay-frame-horizontal-padding) var(--overlay-frame-bottom-padding);
+  border: 1px solid rgb(216 184 123 / 0.68);
+  border-radius: 4px;
+  background: linear-gradient(
+    180deg,
+    rgb(29 34 41 / 0.82) 0%,
+    rgb(13 18 24 / 0.95) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(247 227 182 / 0.18),
+    0 2px 6px rgb(0 0 0 / 0.3);
+}
+
+.hardwareImageOverlayFrame::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgb(206 174 114 / 0.4);
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.hardwareImageOverlayKind {
+  position: relative;
+  z-index: 1;
+  color: #f5dfb3;
+  font-size: var(--overlay-kind-font-size);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.hardwareImageOverlayRules {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 2px;
+  color: #e7edf2;
+  font-size: var(--overlay-rules-font-size);
+  line-height: var(--overlay-rules-line-height);
+  padding-bottom: var(--overlay-rules-bottom-padding);
+  white-space: pre-line;
+}
+
+.operationImageOverlay {
+  color: #fdf3ed;
+  background: linear-gradient(
+    180deg,
+    rgb(19 9 11 / 0.05) 0%,
+    rgb(24 11 13 / 0.16) 50%,
+    rgb(18 8 11 / 0.34) 100%
+  );
+}
+
+.operationImageOverlay .hardwareImageOverlayTop {
+  border-color: rgb(232 148 124 / 0.88);
+  background: linear-gradient(
+    180deg,
+    rgb(171 69 52 / 0.92) 0%,
+    rgb(106 33 24 / 0.96) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 210 197 / 0.32),
+    0 1px 4px rgb(0 0 0 / 0.34);
+}
+
+.operationImageOverlay .hardwareImageOverlayName {
+  color: #fff2ea;
+}
+
+.operationImageOverlay .hardwareImageOverlayCost {
+  border-color: rgb(255 210 192 / 0.92);
+  background: radial-gradient(
+    circle at 32% 25%,
+    rgb(255 228 216 / 0.97) 0%,
+    rgb(231 153 126 / 0.98) 46%,
+    rgb(157 70 49 / 1) 100%
+  );
+  color: #2b0f08;
+}
+
+.operationImageOverlay .hardwareImageOverlayFrame {
+  border-color: rgb(238 159 136 / 0.72);
+  background: linear-gradient(
+    180deg,
+    rgb(41 18 20 / 0.84) 0%,
+    rgb(22 10 12 / 0.95) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 208 194 / 0.2),
+    0 2px 6px rgb(0 0 0 / 0.32);
+}
+
+.operationImageOverlay .hardwareImageOverlayFrame::before {
+  border-color: rgb(232 148 124 / 0.42);
+}
+
+.operationImageOverlay .hardwareImageOverlayKind {
+  color: #ffd7c7;
+}
+
+.operationImageOverlay .hardwareImageOverlayRules {
+  color: #f8edeb;
+}
+
+.card.withImage.hardware:not(.preview) .hardwareImageOverlay,
+.card.withImage.operation:not(.preview) .hardwareImageOverlay {
+  padding: 4px;
+}
+
+.card.withImage.hardware:not(.preview) .hardwareImageOverlayTop,
+.card.withImage.operation:not(.preview) .hardwareImageOverlayTop {
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  min-height: 16px;
+  padding: 2px 5px;
+}
+
+.card.withImage.hardware:not(.preview) .hardwareImageOverlayName,
+.card.withImage.operation:not(.preview) .hardwareImageOverlayName {
+  font-size: 8px;
+}
+
+.card.withImage.hardware:not(.preview) .hardwareImageOverlayCost,
+.card.withImage.operation:not(.preview) .hardwareImageOverlayCost {
+  top: 5px;
+  right: 5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 10px;
+}
+
+.card.withImage.hardware:not(.preview) .hardwareImageOverlayFrame,
+.card.withImage.operation:not(.preview) .hardwareImageOverlayFrame {
+  left: 4px;
+  right: 4px;
+  bottom: 4px;
+  height: 43%;
+  gap: 2px;
+  padding: 4px 5px 5px;
+}
+
+.card.withImage.hardware:not(.preview) .hardwareImageOverlayKind,
+.card.withImage.operation:not(.preview) .hardwareImageOverlayKind {
+  font-size: 8px;
+}
+
+.card.withImage.hardware:not(.preview) .hardwareImageOverlayRules,
+.card.withImage.operation:not(.preview) .hardwareImageOverlayRules {
+  display: none;
+}
+
+.lane .cardSlot {
+  flex: 0 0 calc(108px * var(--lane-card-scale, 1));
+  width: calc(108px * var(--lane-card-scale, 1));
+  max-width: calc(108px * var(--lane-card-scale, 1));
+}
+
+.lane .card {
+  height: calc(151px * var(--lane-card-scale, 1));
+}
+
+.lane .archivesOverlapRow .cardSlot {
+  width: var(--archive-card-width);
+  max-width: var(--archive-card-width);
+}
+
+.lane .archivesOverlapRow .card {
+  height: var(--archive-card-height);
+}
+
+.lane .cardTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.15;
+}
+
+.lane .cardRulesPreview,
+.lane .cardMeta {
+  display: none;
+}
+
+.cardArt {
+  display: block;
+  min-height: 28px;
+  border-radius: 5px;
+  background: var(--card-art-bg);
+}
+
+.card.textCard .cardArt {
+  min-height: 6px;
+  background: var(--card-art-text-bg);
+}
+
+.card.compactCard {
+  aspect-ratio: 5 / 6;
+}
+
+.card.hidden {
+  background: var(--card-hidden-bg);
+}
+
+.card.hiddenBack {
+  min-height: 106px;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: #151d26;
+  background-image: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.08),
+    transparent 34%
+  );
+}
+
+.card.hiddenBack .cardBackImage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  border-radius: inherit;
+  background-position: center;
+  background-size: contain;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+
+.card.hiddenBack .runnerCardBackImage {
+  background-image: url("/card-backs/netgrid-runner-back.png");
+}
+
+.card.hiddenBack .corpCardBackImage {
+  background-image: url("/card-backs/netgrid-corp-back.png");
+}
+
+.card.hiddenBack::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  z-index: 1;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.card.hiddenBack::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(135deg, rgb(255 255 255 / 0.1), transparent 36%),
+    radial-gradient(circle at 50% 42%, rgb(78 211 255 / 0.18), transparent 54%);
+  pointer-events: none;
+}
+
+.card.hiddenBack .cardArt,
+.card.hiddenBack .cardTitle,
+.card.hiddenBack .cardMeta {
+  display: none;
+}
+
+.card.hidden.withImage {
+  background: var(--card-image-bg);
+}
+
+.card.hidden .cardArt {
+  background: var(--card-hidden-art-bg);
+}
+
+.cardTitle,
+.cardMeta {
+  overflow-wrap: anywhere;
+}
+
+.cardPreviewPanel .card {
+  margin-top: 8px;
+}

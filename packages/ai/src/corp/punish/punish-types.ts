@@ -59,6 +59,8 @@ export type CorpPunishCampaignSignal = {
     runAttempts: number;
     tagOn: number;
   };
+  stackRecallChoice?: import("./runner-stack-recall").RunnerStackRecallBinding;
+  negotiatedChoice?: import("../../actions/negotiated-choice-facts").NegotiatedChoiceBinding;
   optionalTraceChoice?: {
     actionId: string;
     choiceId: string;
@@ -66,6 +68,15 @@ export type CorpPunishCampaignSignal = {
     sourceCardInstanceId: string;
     sourceDefinitionId: number;
     selectedOptionId: "trace" | "decline";
+    optionsFingerprint: string;
+  };
+  fortTrashDamageChoice?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    sourceCardInstanceId: string;
+    sourceDefinitionId: number;
+    selectedOptionId: "pay_damage" | "decline";
     optionsFingerprint: string;
   };
   resourceTrashChoiceBinding?: {

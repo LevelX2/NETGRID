@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
 import { runnerRunPathCreditBudgetAfterEncounter } from "../run-analysis/visible-run-credit-budget";
@@ -31,7 +32,7 @@ export function visibleBreakCostForExposedIce(
     runnerRunPathCreditBudgetAfterEncounter(
       runnerEncounterCreditBudgetForInput(input),
     ),
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     currentRunPathContext(input),
   );

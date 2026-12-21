@@ -71,7 +71,13 @@ function expectTerminalHqClosure(input: AiDecisionInput) {
     selectedStep: {
       stepId: `${expectedPlanId("corp.defend_servers", "server-defense-portfolio")}:allocate`,
     },
+    route: {
+      actionId: action.actionId,
+      stateVersion: input.playerView.stateVersion,
+      planInstanceId: expectedPlanId("corp.defend_servers", "server-defense-portfolio"),
+    },
   });
+  return action;
 }
 
 describe("pairing 472: exact terminal central-defense ownership", () => {
@@ -125,6 +131,37 @@ describe("pairing 472: exact terminal central-defense ownership", () => {
       clientKnownStateVersion: applied.state.stateVersion,
     });
     if (!drawn.ok) throw Error(drawn.error.message);
-    expectTerminalHqClosure(buildAiDecisionInput(drawn.state, "corp", { ownDeckSnapshot: first.input.ownDeckSnapshot! }));
+    const exposed = buildAiDecisionInput(drawn.state, "corp", {
+      ownDeckSnapshot: first.input.ownDeckSnapshot!,
+    });
+    expect(allocateCorpCentralDefenseFromAiFacts({ input: exposed })).toMatchObject({
+      status: "known",
+      evidence: { hq: { threat: "terminal" } },
+    });
+    const existing = exposed.playerView.servers.find(s => s.id === "hq")!.ice;
+    expect(existing).toHaveLength(1);
+    const quote = existing[0]!.effectiveRezCostQuote;
+    if (quote?.complete !== true) throw Error("Missing current HQ rez quote");
+    const income = currentOffer(exposed, "gain_credit");
+    expect(exposed.playerView.own.clicks).toBe(1);
+    expect(exposed.playerView.own.credits + Number(income.payload?.gainCreditsAmount))
+      .toBeLessThan(quote.finalCredits);
+    const install = expectTerminalHqClosure(exposed);
+    const protectedHq = applyAction(drawn.state, {
+      matchId: drawn.state.matchId,
+      side: "corp",
+      actionId: install.actionId,
+      clientKnownStateVersion: drawn.state.stateVersion,
+    });
+    if (!protectedHq.ok) throw Error(protectedHq.error.message);
+    const corp = protectedHq.state.corp;
+    expect(corp.servers.find(s => s.id === "hq")!.ice).toContain(install.source);
+    expect(corp.hq).not.toContain(install.source);
+    expect(corp.credits).toBe(
+      drawn.state.corp.credits - install.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    );
+    expect(corp.credits).toBeGreaterThanOrEqual(
+      Number(install.payload?.postInstallRezQuoteFinalCredits),
+    );
   });
 });

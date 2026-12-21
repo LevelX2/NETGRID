@@ -133,15 +133,17 @@ function choose(state: GameState) {
   if (!result.ok) throw Error(result.error.code + ":" + result.error.message);
   return { input, decision, action, projection, state: result.state };
 }
-it("keeps a useful unaffordable program and natively resolves the granted MU continuation", () => {
+it("sells an unaffordable program when sale is compulsory and natively resolves the granted MU continuation", () => {
   const unfunded = preparedTrade(227);
   unfunded.state.runner.credits = 0;
-  const kept = choose(nextTradeTurn(unfunded.state));
-  expect(kept.decision.selectedChoices?.selectedOptionIds).toEqual(["return"]);
-  expect(kept.projection).toMatchObject({
+  const sold = choose(nextTradeTurn(unfunded.state));
+  expect(sold.decision.selectedChoices?.selectedOptionIds).toEqual(["sell"]);
+  expect(sold.state.specialZones!.removedFromGame).toContain(unfunded.target);
+  expect(sold.state.runner.credits).toBe(4);
+  expect(sold.projection).toMatchObject({
     liquidCreditCost: 0,
-    runnerCreditGain: 0,
-    handCountDelta: 1,
+    runnerCreditGain: 4,
+    handCountDelta: 0,
   });
   resetResidentPlanPortfolioMemory();
   const f = preparedTrade(141, [{ id: 224, quantity: 4 }]);

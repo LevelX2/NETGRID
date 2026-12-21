@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Narcose",
+        rulesText:
+          "Surcharge : Juste après avoir franchi une glace rezzée, si vous avez neutralisé toutes ses routines pendant cette rencontre (au moins 1), 2 crédits : Dérezzez-la. Le piratage continue.\n\nMaintenance : 1 action + 1 crédit.\n\n(Pion Surcharge : aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("derez_fully_broken_passed_ice"),
+            actionLabel: "Narcose : dérezzer la glace qui vient d’être franchie",
+          },
+        ],
+      },
       de: {
         title: "Narkose",
         rulesText:

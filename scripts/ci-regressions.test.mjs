@@ -1,0 +1,139 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  compareRuns,
+  difference,
+  failures,
+  summary,
+} from "./ci-regressions.mjs";
+
+const job = "Web tests";
+const log = (tests) =>
+  tests
+    .map((test) => "2026-12-19T10:01:30.0000000Z \x1b[31m FAIL \x1b[0m " + test)
+    .join("\n") +
+  "\nTests  " +
+  tests.length +
+  " failed | 3 passed (8)\n";
+const old = "app/a.test.tsx > language > failing (de)";
+const next = "app/a.test.tsx > language > failing (fr)";
+const same = "app/b.test.tsx > language > failing (de)";
+test("distinguishes renamed cases and different files even when counts are identical", () => {
+  const before = failures(job, log([old, same]));
+  const after = failures(job, log([next, same]));
+  assert.deepEqual(difference(before, after), {
+    added: [job + " / " + next],
+    removed: [job + " / " + old],
+    unchanged: [job + " / " + same],
+  });
+});
+test("preserves package identity and ignores changes in AI shard number", () => {
+  const output = ["cards", "engine"]
+    .map(
+      (pkg) =>
+        "packages/" +
+        pkg +
+        " test: FAIL  src/a.test.ts > same\npackages/" +
+        pkg +
+        " test:  Tests  1 failed (1)",
+    )
+    .join("\n");
+  assert.equal(failures("Remaining workspace tests", output).size, 2);
+  assert.deepEqual(
+    failures("AI tests (shard 2/5)", log([old])),
+    failures("AI tests (shard 5/5)", log([old])),
+  );
+});
+test("groups actual language combinations only in the display and within one category", () => {
+  const variant = (a, b) =>
+    job + " / de/card.test.tsx > UI " + a + ", card " + b;
+  const report = summary(
+    new Set([variant("de", "fr")]),
+    new Set([variant("de", "fr"), variant("en", "fr"), variant("fr", "de")]),
+    run(1),
+  );
+  assert.match(report, /Web tests \| 2 \| 1 \| 0 \|/);
+  assert.ok(
+    report.includes("de/card.test.tsx &gt; UI {1}, card {2} (en/fr, fr/de)"),
+  );
+  assert.ok(report.includes("UI de, card fr"));
+});
+test("does not interpret a truncated log or a setup error as a green suite", () => {
+  for (const text of [
+    "build error",
+    "FAIL  " + old,
+    log([old, old]),
+    log([old]) + "FAIL  app/b.test.tsx [ app/b.test.tsx ]",
+    log([old]).replace("1 failed", "2 failed"),
+  ])
+    assert.equal(failures(job, text), null);
+});
+const run = (id) => ({
+  id,
+  run_number: id,
+  status: "completed",
+  conclusion: "failure",
+  event: "push",
+  head_branch: "main",
+  head_sha: "1234567890",
+  html_url: "https://github.com/example/run/" + id,
+});
+const failed = (id) => ({
+  id,
+  name: job,
+  status: "completed",
+  conclusion: "failure",
+});
+test("uses the last complete main push, even if red, and skips cancellations, partial groups, PRs and newer runs", () => {
+  const report = compareRuns(
+    run(8),
+    [
+      run(1),
+      run(2),
+      run(3),
+      run(4),
+      { ...run(5), event: "pull_request" },
+      { ...run(6), conclusion: "cancelled" },
+      { ...run(7), head_branch: "topic" },
+      run(8),
+      run(9),
+    ],
+    (id) =>
+      id === 4
+        ? []
+        : id === 3
+          ? [{ ...failed(id), conclusion: "cancelled" }]
+          : [failed(id)],
+    (id) => {
+      assert.ok([2, 8].includes(id));
+      return log([id === 2 ? old : next, same]);
+    },
+  );
+  assert.match(report, /Lauf #2/);
+  assert.match(report, /Web tests \| 1 \| 1 \| 1 \|/);
+});
+test("excludes an incomplete baseline explicitly and rejects an incomplete current run", () => {
+  const jobs = (id) => [failed(id)];
+  const logs = (id) => (id === 2 ? "build failed" : log([old]));
+  const report = compareRuns(run(3), [run(1), run(2)], jobs, logs);
+  assert.match(report, /Vergleich mit \[Lauf #1\]/);
+  assert.match(report, /Lauf #2 ohne vollständige Fehlerliste für Web tests/);
+  assert.throws(
+    () => compareRuns(run(2), [run(1)], jobs, logs),
+    /vollständiger Vitest-Fehlerbestand für Web tests/,
+  );
+});
+test("keeps unavailable baselines explicit and escapes test names in GitHub markup", () => {
+  assert.throws(
+    () =>
+      compareRuns(
+        run(1),
+        [],
+        () => [failed(1)],
+        () => log([old]),
+      ),
+    /Kein vollständiger/,
+  );
+  const report = summary(new Set(), new Set(["<script>&"]), run(2));
+  assert.ok(report.includes("&lt;script&gt;&amp;"));
+});

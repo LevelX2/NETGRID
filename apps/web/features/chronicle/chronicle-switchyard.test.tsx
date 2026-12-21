@@ -15,7 +15,7 @@ import {
   formatChronicleEffectItems,
   formatChronicleEvent,
   type ChronicleTranslate,
-} from "../../app/chronicle";
+} from "./chronicle";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -147,7 +147,7 @@ it.each(["de", "en", "fr"] as const)(
       ];
       const text = moveItems.map((item) => item.title).join(" ");
       expect(text).toContain(sourceName);
-      expect(text).toContain("Boreas");
+      expect(text).toContain(cardPresentationsById[622]!.title);
       expect(text).toContain(originLabel);
       expect(text).toContain(targetLabel);
       expect(text).toMatch(/2\s+(?:credits?|crédits?)/iu);
@@ -168,7 +168,7 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       expect(html).toContain(sourceName);
-      expect(html).toContain("Boreas");
+      expect(html).toContain(cardPresentationsById[622]!.title);
     }
   },
 );

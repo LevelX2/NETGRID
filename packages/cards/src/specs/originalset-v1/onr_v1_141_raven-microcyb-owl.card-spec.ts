@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +1 MU.\n\nPut [3] from the bank on Microcyb Owl when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use any of these bits, replace them from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Raven Microcyb Owl",
+        rulesText:
+          "+1 MU.\n\nÀ l’installation, placez [3] de la banque sur Raven Microcyb Owl. N’utilisez ces crédits que pour utiliser des brise-glaces pendant les piratages, à l’exclusion des brise-glaces Bruyants. Au début de votre prochain tour, reconstituez depuis la banque les crédits utilisés.\n\n(Un seul deck peut être en jeu à la fois. Effacez les decks plus anciens.)",
+      },
       de: {
         title: "Raven Microcyb „Eule“",
         rulesText:

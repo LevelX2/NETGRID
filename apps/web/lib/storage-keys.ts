@@ -1,7 +1,7 @@
-import type { Side } from "@netgrid/shared";
-
+export const BACKGROUND_MUTE_STORAGE_KEY = "netgrid.muteInBackground.v1";
 export const AUDIO_STORAGE_KEY = "netgrid-s01-audio";
 export const ACTION_CUE_SETTINGS_STORAGE_KEY = "netgrid.actionCueSettings.v1";
+export const ACTION_CUE_POSITION_STORAGE_KEY = "netgrid.actionCuePosition.v1";
 export const GAMEPLAY_SETTINGS_STORAGE_KEY = "netgrid.gameplaySettings.v1";
 export const CARD_TOOLTIP_SETTINGS_STORAGE_KEY =
   "netgrid.cardTooltipSettings.v1";
@@ -14,8 +14,7 @@ export const CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY =
 export const CHRONICLE_DETAIL_MODE_STORAGE_KEY =
   "netgrid.chronicleDetailMode.v1";
 export const CHRONICLE_WIDTH_STORAGE_KEY = "netgrid.chronicleWidth.v1";
-export const CARD_PREVIEW_COLLAPSED_STORAGE_PREFIX =
-  "netgrid.cardPreviewCollapsed.v1";
+export const MATCH_RAIL_LAYOUT_KEY = "netgrid.matchRail.v1";
 export const AI_PACING_MODE_STORAGE_KEY = "netgrid.aiPacingMode.v1";
 export const MATCH_START_SETTINGS_STORAGE_KEY = "netgrid.matchStartSettings.v1";
 export const RUN_OVERLAY_POSITION_STORAGE_KEY = "netgrid.runOverlayPosition.v1";
@@ -27,10 +26,4 @@ export const AI_DECISION_DEBUG_DISCLOSURE_STORAGE_KEY =
   "netgrid.aiDecisionDebugDisclosure.v1";
 export const COLOR_SCHEME_STORAGE_KEY = "netgrid-color-scheme";
 export const DISPLAY_NAME_STORAGE_KEY = "netgrid.displayName";
-
-export function cardPreviewCollapsedStorageKeyFor(
-  matchId: string,
-  side: Side,
-): string {
-  return `${CARD_PREVIEW_COLLAPSED_STORAGE_PREFIX}.${matchId}.${side}`;
-}
+export const PROFILE_SECTIONS_STORAGE_KEY = "netgrid.profileSections.v1";

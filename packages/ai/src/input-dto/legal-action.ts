@@ -1,3 +1,7 @@
+import { validateRunnerLicenseEncounterBreakQuote } from "../actions/runner-license-encounter-break-facts";
+import { validateRunnerLicenseRdDeckPressureQuote } from "../actions/runner-license-rd-deck-pressure-facts";
+import { validateRunnerAgendaSubtypePreparationQuote } from "../actions/runner-agenda-subtype-preparation-facts";
+import { validateRunnerTagClearInstallationQuote } from "../actions/runner-tag-clear-installation-facts";
 import { validateRunnerSparePartMemoryQuote } from "../actions/runner-spare-part-memory-facts";
 import { validateRunnerStrengthBoostQuote } from "../actions/runner-strength-boost-quote";
 import { validateRunnerInstallationRewardQuote } from "../actions/runner-installation-reward-facts";
@@ -7,6 +11,7 @@ import { currentProgramPreservationQuote } from "../actions/runner-program-prese
 import { validateRunnerProgramSearchPreparationQuote } from "../actions/runner-program-search-preparation-facts";
 import { currentActionExecutionParameters } from "../actions/action-execution-parameters";
 import { currentTagCreditExchangeQuote } from "../actions/runner-tag-credit-exchange-quote";
+import { readIceSaleQuote } from "../actions/corp-ice-sale-quote";
 import { sanitizeCorpRezStateCostQuote } from "../actions/corp-rez-state-cost-facts";
 import { validateRunnerInstalledCardCostQuote } from "../actions/runner-installed-card-cost-quote";
 import { validateRunnerDrawTaxQuote } from "../actions/runner-draw-tax-quote";
@@ -16,7 +21,10 @@ import { validateInitialPoolInstallQuote } from "../actions/initial-pool-install
 import { validatePrivateRdOrderQuote } from "../actions/private-rd-order-quote";
 import { validateRunnerRunActionQuote } from "../actions/runner-run-action-quote";
 import { sanitizeRunnerTagActionQuote } from "../actions/runner-tag-receipt-quote";
-import { validateRunEncounterProjectionQuote } from "../actions/run-encounter-projection-facts";
+import {
+  validateProtectedRunInstallationQuote,
+  validateRunEncounterProjectionQuote,
+} from "../actions/run-encounter-projection-facts";
 import { validateRunnerActivatedDrawQuote } from "../actions/runner-activated-draw-facts";
 import { validateCorpActivatedDrawQuote } from "../actions/corp-activated-draw-facts";
 import { validateRunnerNormalMaintenancePreparationQuote } from "../actions/runner-normal-maintenance-preparation-facts";
@@ -71,6 +79,9 @@ export function sanitizeAction(
 ): LegalAction {
   const scoreDevelopment = sanitizeCorpScoreDevelopmentQuote(action);
   const drawHorizon = currentCorpDrawHorizonQuote(action);
+  const sale = readIceSaleQuote(action, (c) =>
+    sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
+  );
   const rezStateCost = sanitizeCorpRezStateCostQuote(action, (c) =>
     sanitizeVisibleCardWithOptions(c, { allowEncounteredIceRunQuote: true }),
   );
@@ -97,12 +108,25 @@ export function sanitizeAction(
   const programSearchPreparation =
     validateRunnerProgramSearchPreparationQuote(action);
   const runEncounter = validateRunEncounterProjectionQuote(action);
+  const protectedRunInstall = validateProtectedRunInstallationQuote(action);
+  const tagClearInstall = validateRunnerTagClearInstallationQuote(action);
+  const agendaSubtypePrep = validateRunnerAgendaSubtypePreparationQuote(action);
+  const licenseRdPressure = validateRunnerLicenseRdDeckPressureQuote(action);
+  const licenseEncounterVictory =
+    validateRunnerLicenseEncounterBreakQuote(action);
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const sparePartMemory = validateRunnerSparePartMemoryQuote(action);
   const rootRescueQuote = validateCorpRootToHqQuote(action);
   const accessRecoveryQuote = validateCorpAccessRecoveryQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const accessDamagePaymentQuote = validateCorpAccessDamagePaymentQuote(action);
+  const accessDamagePaymentOptionQuotes =
+    action.corpAccessDamagePaymentOptionQuotes?.map((quote) => {
+      const verified = validateCorpAccessDamagePaymentQuote(action, quote);
+      if (!verified?.paymentOptionId)
+        throw Error("corp_access_damage_package_quote_invalid");
+      return verified;
+    });
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
   const incomeRun = incomeRunPreparation(action);
   const incomeRepairQuote = validateIncomeRepairQuote(action);
@@ -197,6 +221,21 @@ export function sanitizeAction(
                   ...q,
                   outcomes: q.outcomes.map((o) => ({
                     lostProgramInstanceIds: o.lostProgramInstanceIds.slice(),
+                    runAfter: {
+                      runId: o.runAfter.runId,
+                      attackedServerId: o.runAfter.attackedServerId,
+                      phase: o.runAfter.phase,
+                      timingPoint: o.runAfter.timingPoint,
+                      position: { ...o.runAfter.position },
+                      badPublicityCredits: o.runAfter.badPublicityCredits,
+                      ...(o.runAfter.runnerRunTemporaryCredits
+                        ? {
+                            runnerRunTemporaryCredits: {
+                              ...o.runAfter.runnerRunTemporaryCredits,
+                            },
+                          }
+                        : {}),
+                    },
                     after: sanitizeRunnerRunContinuationBoard(
                       o.after,
                       action.expiresAtStateVersion,
@@ -308,6 +347,7 @@ export function sanitizeAction(
       ? { corpIceRezReservePreparationQuote: reservePreparation }
       : {}),
     ...(iceRezPayment ? { corpIceRezPaymentQuote: iceRezPayment } : {}),
+    ...(sale ? { corpIceSaleQuote: sale } : {}),
     ...(rezStateCost ? { corpRezStateCostQuote: rezStateCost } : {}),
     ...(runEncounter
       ? {
@@ -320,6 +360,21 @@ export function sanitizeAction(
             ),
           },
         }
+      : {}),
+    ...(tagClearInstall
+      ? { runnerTagClearInstallationQuote: tagClearInstall }
+      : {}),
+    ...(licenseEncounterVictory
+      ? { runnerLicenseEncounterBreakQuote: licenseEncounterVictory }
+      : {}),
+    ...(licenseRdPressure
+      ? { runnerLicenseRdDeckPressureQuote: licenseRdPressure }
+      : {}),
+    ...(agendaSubtypePrep
+      ? { runnerAgendaSubtypePreparationQuote: agendaSubtypePrep }
+      : {}),
+    ...(protectedRunInstall
+      ? { runnerProtectedRunInstallationQuote: protectedRunInstall }
       : {}),
     ...(activatedDraw ? { runnerActivatedDrawQuote: activatedDraw } : {}),
     ...(corpActivatedDraw ? { corpActivatedDrawQuote: corpActivatedDraw } : {}),
@@ -445,6 +500,9 @@ export function sanitizeAction(
       : {}),
     ...(accessDamagePaymentQuote
       ? { corpAccessDamagePaymentQuote: accessDamagePaymentQuote }
+      : {}),
+    ...(accessDamagePaymentOptionQuotes
+      ? { corpAccessDamagePaymentOptionQuotes: accessDamagePaymentOptionQuotes }
       : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }

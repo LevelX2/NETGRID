@@ -11,12 +11,20 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain 1 credit at the start of each of your turns.",
-    flavorText: "“Your connection keeps working while you sleep.” — South Ring Bandwidth",
+    flavorText:
+      "“Your connection keeps working while you sleep.” — South Ring Bandwidth",
     localizations: {
+      fr: {
+        title: "Central du périphérique sud",
+        rulesText:
+          "Gagnez 1 crédit au début de chacun de vos tours.",
+        flavorText: "« Votre connexion reste active pendant votre sommeil. » — South Ring Bandwidth",
+      },
       de: {
         title: "Börse am Südring",
         rulesText: "Erhalte zu Beginn jedes deiner Züge 1 Credit.",
-        flavorText: "„Ihr Anschluss arbeitet auch dann, wenn Sie schlafen.“ — Südring Netzhandel",
+        flavorText:
+          "„Ihr Anschluss arbeitet auch dann, wenn Sie schlafen.“ — Südring Netzhandel",
       },
     },
   },
@@ -44,7 +52,7 @@ export const cardSpec = {
         installCost: null,
         memoryCost: null,
         rezCost: 4,
-        trashCost: 3,
+        trashCost: 5,
         advancementRequirement: null,
         agendaPoints: null,
       },

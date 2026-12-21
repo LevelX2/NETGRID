@@ -2,12 +2,12 @@
 import type { RulesFormatId } from "@netgrid/shared";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { useId } from "react";
 import type { TraceRulesProfile } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 
 import {
   isAiDeckPolicyAvailable,
-  type HumanAiSideSelection,
   type MatchCardPoolSelection,
 } from "../../app/match-start";
 import type {
@@ -20,7 +20,6 @@ import {
   type DeckSlotSnapshot,
 } from "../decks/DeckSelectionControls";
 
-type AiDifficulty = "easy" | "normal" | "hard";
 type AiDeckPolicy =
   | "fixed"
   | "selected"
@@ -41,23 +40,20 @@ export function MatchStartAdvancedOptions({
   useSecondaryDeckSlots,
   showAiDeckPair,
   isHumanVsHuman,
-  isHumanVsAi,
   isAiVsAi,
   isAiVsAiSeries,
   hasAiOpponent,
   matchCardPool,
   traceRulesProfile,
-  humanAiSideSelection,
   countdownSeconds,
   isPublic,
   playerClockMode,
   playerClockMinutes,
   playerClockGraceSeconds,
   seed,
+  canStartAiTrace,
   aiTraceStartMode,
   testSetupMode,
-  runnerDifficulty,
-  corpDifficulty,
   aiDeckPolicy,
   runnerSnapshots,
   corpSnapshots,
@@ -71,6 +67,7 @@ export function MatchStartAdvancedOptions({
   aiSlotDisabled,
   onCountdownSeconds,
   onIsPublic,
+  practice = false,
   onTraceRulesProfile,
   onPlayerClockMode,
   onPlayerClockMinutes,
@@ -78,8 +75,6 @@ export function MatchStartAdvancedOptions({
   onSeed,
   onAiTraceStartMode,
   onTestSetupMode,
-  onRunnerDifficulty,
-  onCorpDifficulty,
   onAiDeckPolicy,
   onParticipantBRunnerDeckSource,
   onParticipantBCorpDeckSource,
@@ -94,23 +89,20 @@ export function MatchStartAdvancedOptions({
   isHumanVsHuman: boolean;
   useSecondaryDeckSlots: boolean;
   showAiDeckPair: boolean;
-  isHumanVsAi: boolean;
   isAiVsAi: boolean;
   isAiVsAiSeries: boolean;
   hasAiOpponent: boolean;
   matchCardPool: MatchCardPoolSelection;
   traceRulesProfile: TraceRulesProfile;
-  humanAiSideSelection: HumanAiSideSelection;
   countdownSeconds: 3 | 5 | 10;
   isPublic: boolean;
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
   seed: string;
+  canStartAiTrace: boolean;
   aiTraceStartMode: AiTraceStartMode;
   testSetupMode: boolean;
-  runnerDifficulty: AiDifficulty;
-  corpDifficulty: AiDifficulty;
   aiDeckPolicy: AiDeckPolicy;
   runnerSnapshots: DeckSlotSnapshot[];
   corpSnapshots: DeckSlotSnapshot[];
@@ -124,6 +116,7 @@ export function MatchStartAdvancedOptions({
   aiSlotDisabled: boolean;
   onCountdownSeconds(seconds: 3 | 5 | 10): void;
   onIsPublic(isPublic: boolean): void;
+  practice?: boolean;
   onTraceRulesProfile(profile: TraceRulesProfile): void;
   onPlayerClockMode(mode: MatchStartPlayerClockMode): void;
   onPlayerClockMinutes(minutes: MatchStartPlayerClockMinutes): void;
@@ -131,8 +124,6 @@ export function MatchStartAdvancedOptions({
   onSeed(seed: string): void;
   onAiTraceStartMode(mode: AiTraceStartMode): void;
   onTestSetupMode(enabled: boolean): void;
-  onRunnerDifficulty(difficulty: AiDifficulty): void;
-  onCorpDifficulty(difficulty: AiDifficulty): void;
   onAiDeckPolicy(policy: AiDeckPolicy): void;
   onParticipantBRunnerDeckSource(source: DeckSlotSource): void;
   onParticipantBCorpDeckSource(source: DeckSlotSource): void;
@@ -144,6 +135,9 @@ export function MatchStartAdvancedOptions({
   onOpenLocalDeck(deckId: string): void;
 }) {
   const t = useTranslations("MatchStart.advanced");
+  const testSetupHelp = useId();
+  const countdownHelp = useId();
+  const graceHelp = useId();
   return (
     <details
       className="advancedMatchOptions"
@@ -155,15 +149,17 @@ export function MatchStartAdvancedOptions({
         <ChevronDown aria-hidden="true" size={18} />
       </summary>
       <div className="matchStartSwitches">
-        <label className="matchStartSwitch">
-          <input
-            checked={isPublic}
-            onChange={(event) => onIsPublic(event.target.checked)}
-            type="checkbox"
-          />
-          {t("publicGame")}
-        </label>
-        {isHumanVsAi ? (
+        {!practice && !isHumanVsHuman && (
+          <label className="matchStartSwitch">
+            <input
+              checked={isPublic}
+              onChange={(event) => onIsPublic(event.target.checked)}
+              type="checkbox"
+            />
+            {t("publicGame")}
+          </label>
+        )}
+        {hasAiOpponent && canStartAiTrace ? (
           <label className="matchStartSwitch">
             <input
               data-testid="match-start-ai-trace-toggle"
@@ -177,13 +173,22 @@ export function MatchStartAdvancedOptions({
           </label>
         ) : null}
         {isHumanVsHuman ? (
-          <label className="matchStartSwitch">
+          <label className="matchStartSwitch advancedOptionHelp">
             <input
+              aria-describedby={testSetupHelp}
               checked={testSetupMode}
               onChange={(event) => onTestSetupMode(event.target.checked)}
               type="checkbox"
             />
             {t("testSetup")}
+            <span
+              className="matchStartChoiceTooltip"
+              role="tooltip"
+              id={testSetupHelp}
+              aria-hidden="true"
+            >
+              {t("testSetupHelp")}
+            </span>
           </label>
         ) : null}
       </div>
@@ -212,18 +217,22 @@ export function MatchStartAdvancedOptions({
           </small>
         </label>
 
-        <label>
-          Seed
-          <input
-            value={seed}
-            onChange={(event) => onSeed(event.target.value)}
-          />
-        </label>
+        {!isHumanVsHuman && (
+          <label>
+            Seed
+            <input
+              data-testid="match-seed"
+              value={seed}
+              onChange={(event) => onSeed(event.target.value)}
+            />
+          </label>
+        )}
 
         {isHumanVsHuman ? (
-          <label>
-            Countdown
+          <label className="advancedOptionHelp">
+            {t("countdown")}
             <select
+              aria-describedby={countdownHelp}
               value={countdownSeconds}
               onChange={(event) =>
                 onCountdownSeconds(Number(event.target.value) as 3 | 5 | 10)
@@ -233,6 +242,14 @@ export function MatchStartAdvancedOptions({
               <option value={5}>{t("seconds", { count: 5 })}</option>
               <option value={10}>{t("seconds", { count: 10 })}</option>
             </select>
+            <span
+              className="matchStartChoiceTooltip"
+              role="tooltip"
+              id={countdownHelp}
+              aria-hidden="true"
+            >
+              {t("countdownHelp")}
+            </span>
           </label>
         ) : null}
 
@@ -270,9 +287,10 @@ export function MatchStartAdvancedOptions({
                 ))}
               </select>
             </label>
-            <label>
+            <label className="advancedOptionHelp">
               {t("gracePerDecision")}
               <select
+                aria-describedby={graceHelp}
                 value={playerClockGraceSeconds}
                 onChange={(event) =>
                   onPlayerClockGraceSeconds(
@@ -288,42 +306,20 @@ export function MatchStartAdvancedOptions({
                   </option>
                 ))}
               </select>
+              <span
+                className="matchStartChoiceTooltip"
+                role="tooltip"
+                id={graceHelp}
+                aria-hidden="true"
+              >
+                {t("gracePerDecisionHelp")}
+              </span>
             </label>
           </>
         ) : null}
       </div>
       {hasAiOpponent ? (
         <div className="formGrid advancedMatchGrid">
-          {isHumanVsAi && humanAiSideSelection !== "runner" ? (
-            <label>
-              {t("runnerAi")}
-              <select
-                value={runnerDifficulty}
-                onChange={(event) =>
-                  onRunnerDifficulty(event.target.value as AiDifficulty)
-                }
-              >
-                <option value="easy">Easy</option>
-                <option value="normal">Normal</option>
-                <option value="hard">Hard</option>
-              </select>
-            </label>
-          ) : null}
-          {isHumanVsAi && humanAiSideSelection !== "corp" ? (
-            <label>
-              {t("corpAi")}
-              <select
-                value={corpDifficulty}
-                onChange={(event) =>
-                  onCorpDifficulty(event.target.value as AiDifficulty)
-                }
-              >
-                <option value="easy">Easy</option>
-                <option value="normal">Normal</option>
-                <option value="hard">Hard</option>
-              </select>
-            </label>
-          ) : null}
           <label>
             {t("aiDecks")}
             <select

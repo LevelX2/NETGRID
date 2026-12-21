@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText: "Gain [9].",
     flavorText: "“You may keep the coffee. For now.”",
     localizations: {
+      fr: {
+        title: "Créances clients",
+        rulesText: "Gagnez [9].",
+        flavorText: "« Vous pouvez garder le café. Pour le moment. »",
+      },
       de: {
         title: "Forderungseinzug",
         rulesText: "Erhalte [9].",

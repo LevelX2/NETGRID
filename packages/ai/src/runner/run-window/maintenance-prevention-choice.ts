@@ -32,7 +32,9 @@ export function isMaintenancePreventionChoice(input: AiDecisionInput) {
     !c.options.some(
       (option) =>
         option.metadata?.maintenanceSourceCardId !== undefined ||
-        option.metadata?.tagAvoidanceDrawAmount !== undefined,
+        option.metadata?.tagAvoidanceDrawAmount !== undefined ||
+        option.metadata?.tagAvoidanceEndsRun === true ||
+        option.metadata?.damagePreventionTapsSource === true,
     )
   )
     return false;
@@ -83,6 +85,7 @@ export function maintenancePreventionRunWindow(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   activeRunRoot: ActiveRunnerRunRoot | undefined,
+  previous?: ResidentPlanPortfolio,
 ): RunnerRunWindowSignal | undefined {
   if (!input.playerView.run || input.playerView.activeSide !== "runner") return;
   const q = currentMaintenancePreventionSelection(input);
@@ -100,6 +103,33 @@ export function maintenancePreventionRunWindow(
       "Materialize the current optional prevention action in its existing Run owner.",
     );
   const selected = q.selected;
+  const run = input.playerView.run;
+  const previousToll = previous?.runnerOptionalRunChoice;
+  const priorEvent = input.eventTail?.find(
+    (event) => event.stateVersionAfter === input.playerView.stateVersion,
+  );
+  // This leaf temporarily owns avoidance, not a second run. Keep the
+  // already selected toll's receipt only when the Engine actually opened it.
+  const interruptedToll =
+    q.choice.source === "v120.event_modification.avoid" &&
+    run.successful &&
+    typeof run.runId === "number" &&
+    previous?.side === "runner" &&
+    previousToll?.runId === run.runId &&
+    previousToll.stateVersion === previous.stateVersion &&
+    previousToll.rootPlanInstanceId === activeRunRoot?.instanceId &&
+    previousToll.rootPlanInstanceId === previous.rootForegroundInstanceId &&
+    previousToll.executorInstanceId === previous.executorInstanceId &&
+    previousToll.choiceId.startsWith(`successful_run.tag_toll:${run.runId}:`) &&
+    previousToll.selectedOptionIds.length === 1 &&
+    previousToll.selectedOptionIds[0] === "take_tag" &&
+    priorEvent?.type === "resolve_choice" &&
+    priorEvent.stateVersionBefore === previous.stateVersion &&
+    priorEvent.stateVersionAfter === previous.stateVersion + 1 &&
+    priorEvent.publicPayload.actor === "runner" &&
+    priorEvent.publicPayload.choiceId === previousToll.choiceId
+      ? { runId: run.runId, priorChoiceId: previousToll.choiceId }
+      : undefined;
   const windowKey = isPaidTrashPreventionChoice(input)
     ? q.choice.source.startsWith("v120.event_modification.trash_targets:")
       ? q.choice.source.split(":")[1]
@@ -125,6 +155,9 @@ export function maintenancePreventionRunWindow(
         evidenceCodes: ["current_canonical_prevention_price"],
       },
     },
+    ...(interruptedToll
+      ? { successfulRunTagTollPrevention: interruptedToll }
+      : {}),
     maintenancePreventionChoice: {
       actionId: q.action.actionId,
       choiceId: q.choice.choiceId,
@@ -136,6 +169,10 @@ export function maintenancePreventionRunWindow(
       poolCreditCost: selected.poolCreditCost,
       entersMaintenance: selected.entersMaintenance,
       drawAmount: selected.drawAmount,
+      ...("endsRunOnUse" in selected.quote &&
+      selected.quote.endsRunOnUse === true
+        ? { endsRunOnUse: true as const }
+        : {}),
     },
   };
 }
@@ -227,7 +264,9 @@ export function selectedMaintenancePreventionOption(
         o.credits === binding.creditCost &&
         o.poolCreditCost === binding.poolCreditCost &&
         o.entersMaintenance === binding.entersMaintenance &&
-        o.drawAmount === binding.drawAmount,
+        o.drawAmount === binding.drawAmount &&
+        ("endsRunOnUse" in o.quote ? o.quote.endsRunOnUse : undefined) ===
+          binding.endsRunOnUse,
     )
   )
     throw unresolvedChoiceFailure(

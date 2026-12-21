@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] End the run.\n[Subroutine] End the run.\n[Subroutine] End the run.",
     localizations: {
+      fr: {
+        title: "Scanner cortical",
+        rulesText:
+          "[Subroutine] Mettez fin au piratage.\n[Subroutine] Mettez fin au piratage.\n[Subroutine] Mettez fin au piratage.",
+      },
       de: {
         title: "Kortexscanner",
         rulesText:

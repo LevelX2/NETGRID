@@ -84,7 +84,9 @@ export function createRunnerExposeInformationModule(): PlanModule {
               : current.signal.phase === "decline_known_ice"
                 ? "Decline a repeated expose because the exact approached ICE is already known."
                 : current.signal.phase === "install_information_tool"
-                  ? "Install an information tool while unknown ICE remains."
+                  ? current.signal.archivesInspection
+                    ? "Prepare to inspect HQ instead of accessing Archives."
+                    : "Install an information tool while unknown ICE remains."
                   : "Expose currently unknown installed Corp cards.",
         },
         candidates: exposeInformationCandidates(context, current.signal),

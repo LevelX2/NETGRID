@@ -8,6 +8,8 @@ export type VisibleRun = {
   /** Actor-safe Agenda counterfactual for the current access decision. */
   agendaImpactQuote?: import("./runner-access-agenda-impact-quote").RunnerAccessAgendaImpactQuote;
   runId?: RunId;
+  /** Public installed breakers credited with breaks in the current encounter. */
+  brokenSubroutineBreakerByIndex?: Partial<Record<number, CardInstanceId>>;
   classicDeflectionQuote?: import("./runner-run-continuation-board").RunnerClassicDeflectionQuote;
   /** Corp-private sufficient credits for known agendas at the current access destination. */
   corpKnownAgendaStealCreditCeiling?: Readonly<{
@@ -43,11 +45,14 @@ export type VisibleRun = {
   nextApproachBypassIceIds?: CardInstanceId[];
   /** Public run effect: skip the first actual rezzed encounter, not an unrezzed pass. */
   bypassFirstIceRemaining?: boolean;
+  /** The public board reference, never a hidden installation ID. */
+  rezLockedVisibleIceId?: string;
   /** Public Engine receipt; retained even if the passed ICE subsequently leaves. */
   hasPassedIce?: true;
   breach?: {
     breachId: string;
     serverId: Exclude<ServerId, "new_remote">;
+    pileServerId?: "hq" | "rd";
     currentIndex: number;
     remainingCount: number;
     completed: boolean;

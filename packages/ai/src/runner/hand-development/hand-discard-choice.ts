@@ -1,3 +1,7 @@
+import {
+  chooseMatchedExchange,
+  matchedRunnerDiscardSource,
+} from "./matched-discard-assessment";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
@@ -17,24 +21,33 @@ import type {
 export const handDiscardChoiceSource = "card_effect.discard_from_grip";
 function facts(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
-  if (input.side !== "runner" || choice?.source !== handDiscardChoiceSource)
+  if (
+    input.side !== "runner" ||
+    (choice?.source !== handDiscardChoiceSource &&
+      choice?.source !== matchedRunnerDiscardSource)
+  )
     return;
+  const matched = choice.source === matchedRunnerDiscardSource;
   const action = exactCurrentChoiceAction(input, choice);
   const c = choice.continuation;
   if (
     !action ||
     choice.kind !== "select_cards" ||
     choice.visibility !== "hidden_info_barrier" ||
-    c?.family !== "card_effect_discard_from_grip" ||
-    c.createdAtStateVersion !== input.playerView.stateVersion ||
-    c.sourceCardInstanceId !== choice.sourceCardInstanceId ||
-    c.sourceCardDefinitionId !== choice.sourceCardDefinitionId ||
-    choice.minSelections < 1 ||
-    choice.minSelections !== choice.maxSelections ||
+    (matched
+      ? choice.minSelections !== 0 || choice.maxSelections < 1
+      : c?.family !== "card_effect_discard_from_grip" ||
+        c.createdAtStateVersion !== input.playerView.stateVersion ||
+        c.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+        c.sourceCardDefinitionId !== choice.sourceCardDefinitionId ||
+        choice.minSelections < 1 ||
+        choice.minSelections !== choice.maxSelections) ||
+    !choice.sourceCardDefinitionId ||
+    !choice.sourceCardInstanceId ||
     choice.options.some((o) => !o.card?.known)
   )
     throw Error("hand_discard_development_binding_invalid");
-  return { choice, action };
+  return { choice, action, matched };
 }
 
 /** The hand-development owner ranks the actual hand after all draw responses. */
@@ -67,17 +80,24 @@ export function handDiscardDevelopments(
     }));
   if (candidatesForDiscard.length < f.choice.minSelections)
     throw Error("hand_discard_development_assessment_missing");
-  const selectedOptionIds = selectDiscardCardKeys(
-    input,
-    candidatesForDiscard,
-    f.choice.minSelections,
-    (currentInput, card) => {
-      const score = keepScore(currentInput, card);
-      if (!Number.isFinite(score.total))
-        throw Error("hand_discard_development_assessment_missing");
-      return score;
-    },
-  );
+  const selectedOptionIds = f.matched
+    ? chooseMatchedExchange(
+        input,
+        candidatesForDiscard,
+        f.choice.maxSelections,
+        keepScore,
+      )
+    : selectDiscardCardKeys(
+        input,
+        candidatesForDiscard,
+        f.choice.minSelections,
+        (currentInput, card) => {
+          const score = keepScore(currentInput, card);
+          if (!Number.isFinite(score.total))
+            throw Error("hand_discard_development_assessment_missing");
+          return score;
+        },
+      );
   return [
     {
       developmentId: `hand-discard:${f.choice.choiceId}`,
@@ -124,7 +144,8 @@ function binding(
     b.sourceCardId !== f.choice.sourceCardInstanceId ||
     b.optionIds.length !== f.choice.options.length ||
     b.optionIds.some((id, i) => f.choice.options[i]?.id !== id) ||
-    b.selectedOptionIds.length !== f.choice.minSelections ||
+    b.selectedOptionIds.length < f.choice.minSelections ||
+    b.selectedOptionIds.length > f.choice.maxSelections ||
     new Set(b.selectedOptionIds).size !== b.selectedOptionIds.length ||
     b.selectedOptionIds.some(
       (id) =>

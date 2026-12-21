@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "As an additional cost to play this card, suffer 1 unpreventable net damage.\nChoose HQ or R&D and make a run on that data fort.\nIf that run is successful on the chosen data fort, access 2 additional cards stored there.",
     localizations: {
+      fr: {
+        title: "À travers les étincelles",
+        rulesText:
+          "Comme coût supplémentaire pour jouer cette carte, subissez 1 dégât réseau qui ne peut pas être prévenu.\nChoisissez le HQ ou la R&D et effectuez un piratage de ce fort.\nSi ce piratage réussit sur le fort choisi, accédez à 2 cartes stockées supplémentaires.",
+      },
       de: {
         title: "Durch die Funken",
         rulesText:

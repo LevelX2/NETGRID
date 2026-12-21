@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { boundInstalledPostRezIce } from "../../actions/installed-post-rez-ice";
 import { visibleRunnerRunOnlyCredits } from "../../run-analysis/visible-run-credit-budget";
@@ -518,7 +519,7 @@ function assessProtectionAfterRezzing(
     serverIce: ice.map((card) =>
       card.instanceId === rezzedIceId ? projected : card,
     ),
-    serverRoot: server.root,
+    serverRoot: visibleInstalledRoot(server),
     runnerRunOnlyCredits,
     runnerRig: input.playerView.opponent.rig ?? [],
     runnerCredits: input.playerView.opponent.credits,

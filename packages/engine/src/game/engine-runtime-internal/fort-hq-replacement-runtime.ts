@@ -28,6 +28,7 @@ import {
 import { runIsAtServerAfterPassingLastIce } from "../run/windows/after-passing-last-ice-window";
 import { orderedFortRebuildPublicPayload } from "../run/windows/ordered-fort-rebuild-sequence";
 import { applyRunWindowPayloadPatch } from "../run/windows/run-window-sequence-types";
+import { placeCorpRoot } from "../install/corp-root-placement";
 
 export function replaceFortCardsFromHq(
   state: GameState,
@@ -133,14 +134,7 @@ export function replaceFortCardsFromHq(
       if (!canInstallCorpRootCardInServer(state, definition, server))
         throw new Error("Eine Fort-Root-Ersatzkarte ist nicht legal.");
       removeFromAllZones(state, cardId);
-      delete mustInstance(state.cardInstances, cardId).maintenance;
-      server.root.push(cardId);
-      state.cardInstances[cardId] = {
-        ...mustInstance(state.cardInstances, cardId),
-        faceup: false,
-        rezzed: false,
-        zone: { side: "corp", zone: "serverRoot", serverId: server.id },
-      };
+      placeCorpRoot(state, cardId, server, false);
     } else {
       throw new Error(
         "Diese HQ-Karte kann nicht in das Fort installiert werden.",

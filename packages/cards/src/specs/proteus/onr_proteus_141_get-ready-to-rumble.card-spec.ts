@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: The Corp discards two cards at random from HQ. Use this ability only when the Corp successfully does meat damage.\n\n(Hidden resources are installed face down and enter the heap face up.)",
     localizations: {
+      fr: {
+        title: "Place à la bagarre !",
+        rulesText:
+          "[T]: La Corpo défausse deux cartes au hasard du HQ. N’utilisez cette capacité que lorsque la Corpo inflige effectivement des dégâts physiques.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+      },
       de: {
         title: "Auf zum Schlagabtausch",
         rulesText:

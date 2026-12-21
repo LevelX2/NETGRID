@@ -8,11 +8,21 @@ import {
   runnerOnPlayTagMaximum,
 } from "./runner-onplay-continuation-state";
 
+type RunnerOnPlayContinuationPorts = {
+  openFreeMaintenanceChoice(state: GameState, action: LegalAction): boolean;
+  resumeGripHardwareReveal(
+    deps: CardImplementationRuntimeDependencies,
+    state: GameState,
+    action: LegalAction,
+  ): boolean;
+};
+
 /** Resume only after the actual draw, its taxes, replacements and tag reactions. */
 export function resumeRunnerOnPlay(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
   action: LegalAction,
+  ports: RunnerOnPlayContinuationPorts,
 ): void {
   if (state.winner) {
     delete state.pendingRunnerOnPlay;
@@ -27,6 +37,15 @@ export function resumeRunnerOnPlay(
   ) {
     const { pending, definition } = runnerOnPlayBinding(state);
     state.activeSide = "runner";
+    if (pending.stage === "hardware_reveal_choice") {
+      if (ports.resumeGripHardwareReveal(deps, state, action)) return;
+      continue;
+    }
+    if (pending.stage === "free_maintenance_choice") {
+      if (ports.openFreeMaintenanceChoice(state, action)) return;
+      delete state.pendingRunnerOnPlay;
+      continue;
+    }
     if (pending.stage === "tag_choice") {
       const maximum = runnerOnPlayTagMaximum(state);
       if (pending.selectedTagAmount === undefined && maximum > 0) {

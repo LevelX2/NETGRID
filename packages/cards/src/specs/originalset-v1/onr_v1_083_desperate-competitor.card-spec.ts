@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you liberated any Gray Ops agendas this turn. Score 1 agenda point.",
     localizations: {
+      fr: {
+        title: "Concurrent désespéré",
+        rulesText:
+          "Ne jouez cette carte que si vous avez libéré au moins un Agenda Opération grise ce tour-ci. Marquez 1 point d’Agenda.",
+      },
       de: {
         title: "Verzweifelter Konkurrent",
         rulesText:

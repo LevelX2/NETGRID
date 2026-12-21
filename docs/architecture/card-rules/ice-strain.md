@@ -1,13 +1,54 @@
 # Verschleiß und Reparatur
 
-Stand: 04.12.2026
+Stand: 19.12.2026
 
 Dieser Vertrag definiert die gemeinsame Bedeutung von Verschleißmarkern auf
-ICE. Die erste Anwendung ist
+ICE und ausdrücklich dafür vorgesehenen ICE-Brechern. Die erste Anwendung ist
 [Lastregler / Load Regulator](maintenance-window-pilot-contract.md#lastregler).
 Einzelkarten bestimmen Schub, Nutzungsfenster, Markerzeitpunkt, Ziele und
 Reparaturpreis. Neue Anwendungen ergänzen den Vertrag bei Bedarf; die Engine
 bleibt die ausführbare Regelautorität.
+
+## Prometheus
+
+Bricht dasselbe installierte Exemplar von Prometheus sämtliche Subroutinen
+eines ICE, erhält am Begegnungsende sowohl das ICE als auch dieses Exemplar
+je einen Verschleißmarker. Bei einem Teilbruch, einem gemischten Bruch oder
+einer Umgehung entfällt beides. Andere Quellen wie Tribunal erzeugen keinen
+weiteren Marker auf Prometheus.
+
+In `encounterCompletionIceCounters` gilt `amount` für das ICE.
+Nur bei `all_subroutines_broken_by_source` darf `sourceStrain` als positive
+ganze Zahl die zusätzliche Menge auf dem Brecher festlegen. Beide Änderungen
+sind öffentlich. Die sichtbaren Brecher je Subroutine der laufenden Begegnung
+stehen in `brokenSubroutineBreakerByIndex`.
+
+Verschleiß reduziert die Stärke nach den übrigen Beiträgen höchstens bis
+null. Eine bereits negative Stärke durch gewöhnliche
+[−1-Stärkemarker](icebreaker-strength-counters.md) bleibt negativ.
+Bei sechs Verschleißmarkern auf Prometheus ergibt ein Schub von +2 ausgehend
+von Grundstärke 5 noch Stärke 1. Die Engine weist den bei null verbleibenden
+Abzug in `strengthDebt` und für die Zeit nach dem Begegnungsschub in
+`strengthDebtAfterEncounter` aus, wenn er positiv ist.
+
+Die KI verwendet für `runner.convert_run_window` und die gemeinsame
+Pfadbewertung die Engine-Angabe `fullBreakSourceStrain`. Sie berücksichtigt
+auch bereits gebrochene Subroutinen und ordnet die zusätzlichen Marker in
+`sourceStrainAfterPath` jedem Exemplar einzeln zu. Bei sonst gleichwertigen
+Wegen bevorzugt sie den geringeren Eigenverschleiß. Das Bezahlen einer
+Subroutine zum Fortsetzen des Runs zählt dabei als ungebrochene Subroutine.
+
+Der Brecher bleibt bei Stärke null installiert. Der Verschleiß bleibt über
+Run- und Zugenden erhalten und entfällt beim Verlassen des Spiels nach den
+normalen Zonenregeln. Reparaturen für ICE können Prometheus nicht wählen.
+
+## Begrenzte Reparatur durch Generalüberholung
+
+Für MW-C29 bietet die Engine je installiertem eigenem ICE jede zulässige
+Menge von eins bis maximal zwei an. Die Obergrenze ist der aktuelle Bestand.
+Die Projektion für die Korp und die Ausführung verwenden dieselbe Zielbindung.
+Bei verdecktem ICE bleibt die Identität in öffentlichen Ereignissen verborgen.
+Der zweite Modus folgt dem [Wartungsvertrag](maintenance-state.md).
 
 ## Gemeinsame Grundidee und Erweiterungen
 
@@ -18,7 +59,7 @@ Abschaltung durch Überlastung und ihrer Wiederherstellung durch Wartung.
 
 Der technische Markertyp `strain` heißt auf Deutsch **Verschleißmarker**,
 auf Englisch `wear counter` und auf Französisch `marqueur de tension`.
-Er betrifft ICE und bedeutet je Marker −1 Stärke. Andere Kartentypen oder Nachteile werden bei ihrer
+Er senkt die Stärke von ICE und Prometheus um 1 je Marker. Andere Kartentypen oder Nachteile werden bei ihrer
 Ausarbeitung ausdrücklich definiert und in Vertrag und Engine ergänzt;
 der Begriff allein führt keine zusätzliche Wirkung ein.
 
@@ -31,7 +72,7 @@ mögliche Erweiterung, keine bereits vorhandene allgemeine Reparaturaktion.
 
 | Deutsch          | Englisch       | Bedeutung                                                                                                                 |
 | ---------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| Verschleißmarker | wear counter | Stapelbarer Marker auf installiertem ICE oder einem ausdrücklich gebundenen temporär begegneten ICE; je Marker −1 Stärke. |
+| Verschleißmarker | wear counter | Stapelbarer Marker auf installiertem ICE oder einem ausdrücklich gebundenen temporär begegneten ICE sowie auf Prometheus, je Marker −1 Stärke. |
 | Reparatur        | Repair         | Der ausdrücklich beschriebene Effekt entfernt Verschleißmarker von seinem zulässigen Ziel.                                |
 
 Die Gesamtstärke beträgt nach allen Beiträgen mindestens null. Die Markerzahl
@@ -102,7 +143,7 @@ an deren Ende folgt ein Verschleißmarker. Ablehnung erzeugt weder Bonus
 noch Marker. Die Wahl ist keine Subroutine und öffnet vor dem Brechen.
 Eine native Vortex-Wiederbegegnung im selben Run eröffnet sie erneut.
 
-Spundwand hat Rez 3, Stärke 2, eine Runende-Subroutine und keine eigene
+Spundwand hat Rez 4, Stärke 2, eine Runende-Subroutine und keine eigene
 Reparatur. Ohne weitere Modifikatoren ergibt Annahme Stärke 6 und danach
 Stärke 1. Mit Lastregler sind Stärke 10 und anschließend zwei Marker möglich.
 Alle Beiträge werden vor der gemeinsamen Stärkeuntergrenze verrechnet.
@@ -183,7 +224,7 @@ ICE-Zielmenüs einschließlich nummerierter Matchangebote.
 
 ## Mara Voss, Außendienst / Field Service
 
-Mara Voss 708 (MW-C47, Uncommon, Rez 2 / Trash 3) verwendet
+Mara Voss 708 (MW-C47, Uncommon, Rez 1 / Trash 3) verwendet
 `remove_all_counters_from_own_ice` mit `maxTargets: 2`. Die eigene
 installierte, gerezzte und aktive Node repariert im eigenen Hauptaktionsfenster
 außerhalb eines Runs genau ein oder zwei verschiedene eigene installierte ICE
@@ -220,11 +261,11 @@ unveränderter nativer/nummerierter Ausführung.
 
 ## Kavitation / Cavitation
 
-Kavitation 714 (MW-R44, Rare, Installation 3 / MU 1) verwendet
+Kavitation 714 (MW-R44, Rare, Installation 5 / MU 1) verwendet
 `runnerUtilityLongtail.add_counters_to_fully_broken_passed_ice`. Unmittelbar
 nach dem Passieren eines gerezzten ICE mit mindestens einer Subroutine darf
-jedes aktive Exemplar einmal pro Run zwei Credits zahlen und zwei
-Verschleißmarker auf genau dieses ICE legen. Alle effektiven Subroutinen
+jedes aktive Exemplar einmal pro Run kostenlos zwei Verschleißmarker
+auf genau dieses ICE legen. Alle effektiven Subroutinen
 müssen in dieser Begegnung tatsächlich gebrochen worden sein, einschließlich
 hinzugefügter Subroutinen. Bypass, leere Subroutinenlisten und frühere
 Begegnungen begründen kein Angebot. Ablehnung verbraucht die Nutzung nicht.
@@ -242,16 +283,17 @@ werden bei Ausführung erneut geprüft. `runner.convert_run_window` bewertet
 die aktuelle Quote unter Erhalt der Run- und Zugriffsreserve; spätere
 Einsparungen werden nicht als garantiert angenommen.
 
-`tests/maintenance-window/cavitation/` prüft tatsächliches Brechen und Zahlung,
-Kopien und Rungrenze, Narkose-Reihenfolge, zusätzliche Subroutinen,
-Ablehnung, ungültige Bindungen, native KI-Ausführung und Replay.
+`tests/maintenance-window/cavitation/` prüft die kostenlose Nutzung nach
+tatsächlichem Brechen, Kopien und Rungrenze, Narkose-Reihenfolge, zusätzliche
+Subroutinen, Ablehnung, ungültige Bindungen, native KI-Ausführung und Replay.
 `apps/web/app/cavitation-chronicle.test.tsx` rendert die gemeinsamen Zielmenüs
-und die bezahlte Counterfolge in DE/EN/FR aus beiden Sichten, einschließlich
-nummerierter Matchangebote.
+und den Effekt in DE/EN/FR aus beiden Sichten, einschließlich nummerierter
+Matchangebote. Die zusätzlichen Zahlungstests verwenden eine ausdrücklich
+im Test bepreiste Variante für die generische Kostenprüfung.
 
 ## Dr. Keens Diagnose / Dr. Keen's Diagnosis
 
-Das Runnerprogramm 713 (MW-R43, Uncommon, Installation 2 / MU 1) besitzt
+Das Runnerprogramm 713 (MW-R43, Uncommon, Installation 1 / MU 1) besitzt
 keine Untertypen, eigene Stärke oder Einzigartigkeit. Jede aktive installierte
 Kopie gibt allen eigenen aktiven installierten Icebreakern +2 Stärke, solange
 das gerade begegnete ICE mindestens einen Verschleißmarker trägt. Gehostete

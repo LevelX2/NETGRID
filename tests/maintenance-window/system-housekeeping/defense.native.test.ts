@@ -34,16 +34,16 @@ it("keeps gross draw and net HQ growth from the same complete Engine quote", () 
     (a) => a.payload?.virusHandMode === "draw_bottom",
   )!;
   expect(action.payload).toMatchObject({
-    corpZoneTransitionProjectionGrossDrawCount: 3,
-    corpZoneTransitionProjectionNetHqDelta: 1,
+    corpZoneTransitionProjectionGrossDrawCount: 2,
+    corpZoneTransitionProjectionNetHqDelta: 0,
   });
-  expect(corpProjectedDrawCount(action)).toBe(3);
+  expect(corpProjectedDrawCount(action)).toBe(2);
   expect(corpOptionalDrawCapacity(input, action)).toMatchObject({
     eligible: true,
     handCount: 3,
     maxHandSize: 5,
-    projectedDrawCount: 3,
-    freeSlotsAfter: 1,
+    projectedDrawCount: 2,
+    freeSlotsAfter: 2,
   });
 });
 it("binds the real operation to the existing Defense search and resolves its actual bottom choice", () => {
@@ -95,11 +95,11 @@ it("binds the real operation to the existing Defense search and resolves its act
   expect(selected.type).toBe("resolve_choice");
   state = apply(state, selected, next.selectedChoices);
   expect(state.pendingChoice).toBeUndefined();
-  expect(state.corp.hq).toHaveLength(before + 1);
+  expect(state.corp.hq).toHaveLength(before);
 });
-it("keeps full HQ blocked and rejects a malformed quote without legacy-field substitution", () => {
+it("keeps overfull HQ blocked and rejects a malformed quote without legacy-field substitution", () => {
   const state = nativeState();
-  for (const id of state.corp.rd.splice(0, 2)) {
+  for (const id of state.corp.rd.splice(0, 3)) {
     state.corp.hq.push(id);
     state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
   }
@@ -109,8 +109,8 @@ it("keeps full HQ blocked and rejects a malformed quote without legacy-field sub
   )!;
   expect(corpOptionalDrawCapacity(input, action)).toMatchObject({
     eligible: false,
-    handCount: 5,
-    projectedDrawCount: 3,
+    handCount: 6,
+    projectedDrawCount: 2,
     freeSlotsAfter: -1,
   });
   const malformed = structuredClone(action);

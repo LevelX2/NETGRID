@@ -1,3 +1,4 @@
+import { visibleServerAccessCards } from "./visible-server-cards";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 
@@ -35,7 +36,7 @@ export function runnerCurrentRunHasSafeCompletionReward(
   );
   if (
     !server ||
-    server.root.some((card) => {
+    visibleServerAccessCards(server).some((card) => {
       if (!card.known || !card.definitionId) return true;
       const effect = projectKnownCorpCardAccessEffect({
         input,

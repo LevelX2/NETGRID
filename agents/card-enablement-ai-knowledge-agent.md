@@ -53,8 +53,9 @@ Bei Kartenfreischaltung, Regelkonflikten und KI-Befunden das Zusammenspiel von E
 - Typische Codepfade:
   - `packages/engine/src/index.ts`
   - `packages/ai/src/index.ts`
-  - `packages/ai/src/corp-plans.ts`
-  - `packages/ai/src/runner-plans.ts`
+  - `packages/ai/AGENTS.md`
+  - `docs/architecture/ai/change-compass.md`
+  - `docs/architecture/ai/README.md`
   - `packages/ai/src/belief-state.ts`
   - `packages/catalog/src/index.ts`
   - `packages/decks/src/index.ts`

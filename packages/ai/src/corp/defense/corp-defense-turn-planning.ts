@@ -15,6 +15,7 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 
 import type { PriorityClass } from "../../plans/plan-assessment";
+import type { ResponseDeadline } from "../../plans/turn-remainder-search";
 import { corpGenericDefensePriorityClass } from "../../plans/corp-defense-funding-contract";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import {
@@ -24,7 +25,10 @@ import {
   defenseCampaignIdentity,
 } from "../../plans/compact-plan-identity";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
-import { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
+import {
+  assessFundingOnlyIceStaging,
+  isFundedTerminalClosure,
+} from "./corp-defense-staging-policy";
 import { hasExactNonNegativeCostProfile } from "../../runtime/exact-action-cost-facts";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 export { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
@@ -68,6 +72,9 @@ export type CorpDefenseTurnPlanningLine = {
   fundingGapBefore: number;
   fundingGapAfter: number;
   rezReadyAfterLine: boolean;
+  /** Current install plus the quoted rez and protected score reserves. */
+  terminalClosure?: ResponseDeadline;
+  fundedSecondCentral?: ResponseDeadline;
   bluffValue: number;
   defenseValue: number;
   economyValue: number;
@@ -172,7 +179,7 @@ export function buildCorpDefenseTurnPlanningSlice(params: {
         : undefined;
     if (
       route.disposition === "productive" &&
-      !route.projection.funded &&
+      (!route.projection.funded || !!signal.centralPair?.gap) &&
       fundingNeed
     ) {
       return [
@@ -523,6 +530,7 @@ function exactDefenseFundingNeed(
   const projection = signal.installRoute?.projection;
   if (!projection) return undefined;
   const gap =
+    signal.centralPair?.gap ??
     projection.after.minimumAdditionalCreditsToSatisfy ??
     signal.installRoute?.rezFundingGap;
   if (!Number.isSafeInteger(gap) || gap! <= 0) return undefined;
@@ -657,11 +665,14 @@ function createDefenseLine(
   });
   const fundingGain = funding?.gain ?? 0;
   const fundingGapBefore =
+    signal.centralPair?.gap ??
     route.projection.after.minimumAdditionalCreditsToSatisfy ??
     route.rezFundingGap ??
     0;
   const fundingGapAfter = Math.max(0, fundingGapBefore - fundingGain);
-  const rezReadyAfterLine = route.projection.funded || fundingGapAfter === 0;
+  const rezReadyAfterLine = signal.centralPair
+    ? fundingGapAfter === 0
+    : route.projection.funded || fundingGapAfter === 0;
   const defenseValue =
     (route.projection.effect === "satisfied"
       ? 30
@@ -709,9 +720,12 @@ function createDefenseLine(
       ),
     },
     currentMilestoneId: signal.phase,
-    nextMilestoneId: rezReadyAfterLine
-      ? "ice_installed_rez_ready"
-      : "ice_installed_funding_reserved",
+    nextMilestoneId:
+      funding && signal.centralPair
+        ? "revalidate_funded_central_install"
+        : rezReadyAfterLine
+          ? "ice_installed_rez_ready"
+          : "ice_installed_funding_reserved",
     commitment:
       signal.urgent || signal.centralPressure === "acute" ? "hard" : "soft",
     remainingValue: Math.max(0, totalValue),
@@ -791,6 +805,34 @@ function createDefenseLine(
     fundingGapBefore,
     fundingGapAfter,
     rezReadyAfterLine,
+    ...(!funding &&
+    signal.centralPair?.gap === 0 &&
+    signal.phase === "install_ice"
+      ? {
+          fundedSecondCentral: {
+            requiredClicks:
+              route.projection.installClicks +
+              route.projection.after.hardClickReserve,
+            requiredCredits: signal.centralPair.target,
+          },
+        }
+      : {}),
+    ...(!funding &&
+    signal.phase === "install_ice" &&
+    isFundedTerminalClosure(signal) &&
+    route.projection.effect === "satisfied"
+      ? {
+          terminalClosure: {
+            requiredClicks:
+              route.projection.installClicks +
+              route.projection.after.hardClickReserve,
+            requiredCredits:
+              route.projection.installCredits +
+              route.projection.after.totalSelectedRezCost +
+              route.projection.after.totalScoreReserveCredits,
+          },
+        }
+      : {}),
     bluffValue: classification.bluffValue,
     defenseValue,
     economyValue,

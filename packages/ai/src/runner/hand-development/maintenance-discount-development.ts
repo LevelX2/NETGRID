@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { visibleRunnerPreparationIncomePerClick } from "@netgrid/engine";
@@ -69,7 +70,7 @@ export function applyMaintenanceDiscountEvaluations(
               server.ice,
               cards,
               o.prepared.own.credits,
-              server.root,
+              visibleInstalledRoot(server),
               o.prepared.corpCredits,
               visibleRunnerPathTraceContext(input, o.prepared),
             );

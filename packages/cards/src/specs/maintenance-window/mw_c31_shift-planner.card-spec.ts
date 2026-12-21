@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Action: Look at the top 4 cards of R&D (or all cards if fewer remain) and arrange them on top of R&D in any order. Then draw 1 card.",
+      "Action: Look at the top 3 cards of R&D (or all cards if fewer remain) and arrange them on top of R&D in any order. Then draw 1 card.",
     flavorText: "The schedule is already posted. Tessa has just changed it.",
     capabilityText: [
       {
@@ -22,10 +22,22 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Tessa Ried, régulatrice",
+        rulesText:
+          "Action : Regardez les 3 premières cartes de la R&D (ou toutes s’il en reste moins) et replacez-les au sommet de la R&D dans l’ordre de votre choix. Piochez ensuite 1 carte.",
+        flavorText: "Le planning est déjà affiché. Tessa vient de le modifier.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_corp_rd_top_reorder_then_draw"),
+            actionLabel: "Réorganiser le dessus de la R&D, puis piocher 1 carte",
+          },
+        ],
+      },
       de: {
         title: "Tessa Ried, Disposition",
         rulesText:
-          "Eine Aktion: Sieh dir die obersten 4 Karten von F&E an (alle, falls weniger vorhanden sind) und ordne sie in beliebiger Reihenfolge oben auf F&E an. Ziehe danach 1 Karte.",
+          "Eine Aktion: Sieh dir die obersten 3 Karten von F&E an (alle, falls weniger vorhanden sind) und ordne sie in beliebiger Reihenfolge oben auf F&E an. Ziehe danach 1 Karte.",
         flavorText: "Der Plan hängt längst aus. Tessa hat ihn gerade geändert.",
         capabilityText: [
           {
@@ -56,7 +68,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 1,
+        rezCost: 0,
         trashCost: 3,
         advancementRequirement: null,
         agendaPoints: null,
@@ -76,7 +88,7 @@ export const cardSpec = {
         effects: [
           {
             kind: "corp_rd_top_reorder_then_draw",
-            maxLookCount: 4,
+            maxLookCount: 3,
             drawCount: 1,
             visibility: "hidden_info_barrier",
           },

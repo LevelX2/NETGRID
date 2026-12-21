@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Do 2 net damage.\n[Subroutine] Do 2 net damage.\n[Subroutine] End the run.\n[Subroutine] End the run.",
     localizations: {
+      fr: {
+        title: "Mur de glace",
+        rulesText:
+          "[Subroutine] Infligez 2 dégâts réseau.\n[Subroutine] Infligez 2 dégâts réseau.\n[Subroutine] Mettez fin au piratage.\n[Subroutine] Mettez fin au piratage.",
+      },
       de: {
         title: "Eiswall",
         rulesText:

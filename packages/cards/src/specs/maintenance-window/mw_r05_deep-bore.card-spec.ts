@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "During an encounter with a wall, Deep Bore has +1 strength for each other piece of ice installed outside the encountered ice on the same data fort.\n\n1 credit: Break a wall subroutine.\n\n2 credits: +3 strength for the current encounter.",
     localizations: {
+      fr: {
+        title: "Forage profond",
+        rulesText:
+          "Lors d’une rencontre avec un Mur, Forage profond gagne +1 en force par autre glace installée à l’extérieur de la glace rencontrée sur le même fort de données.\n\n1 crédit : Neutralisez une routine d’un Mur.\n\n2 crédits : +3 en force pour la rencontre en cours.",
+      },
       de: {
         title: "Tiefenbohrer",
         rulesText:
@@ -54,7 +59,7 @@ export const cardSpec = {
       playCost: null,
       strength: {
         kind: "fixed",
-        value: 1,
+        value: 2,
       },
     },
     icebreakerAbilities: [

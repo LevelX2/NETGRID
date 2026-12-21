@@ -1,4 +1,9 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
+import { corpMayRezWithPrintedRestriction } from "../rez/corp-printed-rez-restrictions";
 import { corpIceInstallBaseCost } from "./central-ice-install-floor";
+import { isCorpRunRezSurchargeDefinition } from "@netgrid/cards/engine";
 import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { requireCorpRezSubtype } from "../rez/corp-rez-subtype";
 import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
@@ -40,11 +45,13 @@ import {
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForCorpRoot,
+  activeCardImplementationModifiersForScoredCorpAgendas,
   activeCardImplementationModifiersForRunnerInstalled,
   cardDefinitionForInstance,
   cardDefinitionMatchesModifierAppliesTo,
   corpServerIdForInstalledCard,
   isPublicRezzedCorpRootModifier,
+  isPublicScoredCorpAgendaModifier,
   isPublicRunnerInstalledModifier,
   sameServerAsSourceApplies,
 } from "../../ability-engine/card-implementation-modifiers";
@@ -101,10 +108,9 @@ export function operationIceRezCreditReduction(
   if (
     !source ||
     source.controller !== "corp" ||
-    source.zone.side !== "corp" ||
     !(
-      (source.zone.zone === "hq" && state.corp.hq.includes(sourceId)) ||
-      (source.zone.zone === "archives" &&
+      corpOperationOrigin(state,sourceId) ||
+      (source.zone.side === "corp" && source.zone.zone === "archives" &&
         state.corp.archives.includes(sourceId))
     ) ||
     definitionFor(state, sourceId).type !== "operation"
@@ -116,6 +122,14 @@ export function operationIceRezCreditReduction(
     ) ?? [];
   const effects = abilities.flatMap((ability) => ability.effects);
   const effect = effects[0];
+  if (effect?.kind === "redistribute_installed_corp_ice" &&
+      abilities.length === 1 && abilities[0]?.kind === "on_play" &&
+      abilities[0].costs === "printed" && effects.length === 1 &&
+      Number.isSafeInteger(effect.rezReduction) && effect.rezReduction >= 0 &&
+      state.pendingCorpIceRedistribution?.stage === "rez" &&
+      state.pendingCorpIceRedistribution.sourceId === sourceId)
+    return effect.rezReduction;
+
   if (
     abilities.length !== 1 ||
     abilities[0]?.kind !== "on_play" ||
@@ -276,6 +290,33 @@ function projectVariableCorpRezParameter(
     };
   }
 
+  if (variableRez.kind === "x_counters") {
+    const { additionalCostPerValue, minValue, counterType } = variableRez;
+    if (
+      !isExactNonNegativeInteger(minValue) ||
+      !isExactNonNegativeInteger(additionalCostPerValue) ||
+      additionalCostPerValue <= 0 ||
+      counterType !== "deus"
+    )
+      return undefined;
+    const minAdditionalCredits = exactNonNegativeIntegerProduct(
+      minValue,
+      additionalCostPerValue,
+    );
+    const minValueFinalCredits =
+      minAdditionalCredits === undefined
+        ? undefined
+        : exactNonNegativeIntegerSum(finalBaseCredits, minAdditionalCredits);
+    return minValueFinalCredits === undefined
+      ? undefined
+      : {
+          kind: variableRez.kind,
+          additionalCreditsPerValue: additionalCostPerValue,
+          minValue,
+          minValueFinalCredits,
+          counterType,
+        };
+  }
   if (variableRez.kind === "paid_end_the_run_subroutines") {
     if (
       !isExactNonNegativeInteger(variableRez.additionalCostPerSubroutine) ||
@@ -1012,6 +1053,39 @@ function projectCertifiedVariableRezPayload(
         : {}),
     };
   }
+  if (parameter.kind === "x_counters") {
+    const {
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
+    } = parameter;
+    if (
+      !isExactNonNegativeInteger(minValue) ||
+      !isExactNonNegativeInteger(additionalCreditsPerValue) ||
+      additionalCreditsPerValue <= 0 ||
+      counterType !== "deus"
+    )
+      return undefined;
+    const minAdditionalCredits = exactNonNegativeIntegerProduct(
+      minValue,
+      additionalCreditsPerValue,
+    );
+    if (
+      minAdditionalCredits === undefined ||
+      minValueFinalCredits !==
+        exactNonNegativeIntegerSum(finalBaseCredits, minAdditionalCredits)
+    )
+      return undefined;
+    return {
+      postInstallRezQuoteVariableRezKind: parameter.kind,
+      postInstallRezQuoteVariableAdditionalCreditsPerValue:
+        additionalCreditsPerValue,
+      postInstallRezQuoteVariableMinValue: minValue,
+      postInstallRezQuoteVariableMinValueFinalCredits: minValueFinalCredits,
+      postInstallRezQuoteVariableCounterType: counterType,
+    };
+  }
   if (parameter.kind === "paid_end_the_run_subroutines") {
     if (
       !isExactNonNegativeInteger(parameter.additionalCreditsPerSubroutine) ||
@@ -1123,27 +1197,49 @@ function definitionFor(state: GameState, id: CardInstanceId): CardDefinition {
   return cardDefinitionForInstance(state, id);
 }
 
-function corpRezCostModifierAppliesToIce(
+function hasOtherRezzedIceWithSameName(
+  state: GameState,
+  iceId: CardInstanceId,
+  name: string,
+): boolean {
+  return state.corp.servers.some((server) =>
+    server.ice.some(
+      (otherId) =>
+        otherId !== iceId &&
+        state.cardInstances[otherId]?.rezzed === true &&
+        definitionFor(state, otherId).title === name,
+    ),
+  );
+}
+
+function corpRezCostModifierAppliesToCard(
   state: GameState,
   modifier: CardRezCostModifierImplementation,
   sourceCardInstanceId: CardInstanceId,
-  iceId: CardInstanceId,
-  iceDefinition: CardDefinition,
+  cardId: CardInstanceId,
+  definition: CardDefinition,
   projectedServerId?: Exclude<ServerId, "new_remote">,
   selectedIceSubtypes?: readonly string[],
 ): boolean {
   if (
+    sourceCardInstanceId === cardId ||
     modifier.operation !== "reduce" ||
-    !isPublicRezzedCorpRootModifier(modifier)
+    (!isPublicRezzedCorpRootModifier(modifier) &&
+      !isPublicScoredCorpAgendaModifier(modifier))
   )
     return false;
   if (
     !cardDefinitionMatchesModifierAppliesTo(
       selectedIceSubtypes
-        ? { ...iceDefinition, subtypes: [...selectedIceSubtypes] }
-        : iceDefinition,
+        ? { ...definition, subtypes: [...selectedIceSubtypes] }
+        : definition,
       modifier.appliesTo,
     )
+  )
+    return false;
+  if (
+    modifier.appliesTo.noRezzedIceWithSamePrintedName === true &&
+    hasOtherRezzedIceWithSameName(state, cardId, definition.title)
   )
     return false;
   if (modifier.appliesTo.selectedSubtypeAsSource) {
@@ -1158,7 +1254,7 @@ function corpRezCostModifierAppliesToIce(
     if (
       !(
         selectedIceSubtypes ??
-        effectiveSubtypesForCard(state, iceId, iceDefinition)
+        effectiveSubtypesForCard(state, cardId, definition)
       ).includes(selectedSubtype)
     )
       return false;
@@ -1171,37 +1267,37 @@ function corpRezCostModifierAppliesToIce(
   return sameServerAsSourceApplies(
     state,
     sourceCardInstanceId,
-    iceId,
+    cardId,
     modifier.appliesTo.sameServerAsSource,
   );
 }
 
 /**
- * Collects currently active rez-cost modifiers for one ICE.
+ * Collects currently active rez-cost modifiers for one card.
  *
  * Same-server filtering uses either the current installed position or an
  * explicit projected post-install server. Stale action protection relies on
  * callers rebuilding and comparing the quote before pay.
  */
-function activeCorpRezCostModifiersForIce(
+function activeCorpRezCostModifiersForCard(
   state: GameState,
-  iceId: CardInstanceId,
-  iceDefinition: CardDefinition,
+  cardId: CardInstanceId,
+  definition: CardDefinition,
   projectedServerId?: Exclude<ServerId, "new_remote">,
   selectedIceSubtypes?: readonly string[],
 ): ActiveCorpRezCostModifier[] {
   const matches: ActiveCorpRezCostModifier[] = [];
-  for (const match of activeCardImplementationModifiersForCorpRoot(
-    state,
-    "rez_cost",
-  )) {
+  for (const match of [
+    ...activeCardImplementationModifiersForCorpRoot(state, "rez_cost"),
+    ...activeCardImplementationModifiersForScoredCorpAgendas(state, "rez_cost"),
+  ]) {
     if (
-      !corpRezCostModifierAppliesToIce(
+      !corpRezCostModifierAppliesToCard(
         state,
         match.modifier,
         match.sourceCardInstanceId,
-        iceId,
-        iceDefinition,
+        cardId,
+        definition,
         projectedServerId,
         selectedIceSubtypes,
       )
@@ -1383,7 +1479,7 @@ function iceRezCostReductionFor(
   iceId: CardInstanceId,
   iceDefinition: CardDefinition,
 ): number {
-  const activeRootReduction = activeCorpRezCostModifiersForIce(
+  const activeRootReduction = activeCorpRezCostModifiersForCard(
     state,
     iceId,
     iceDefinition,
@@ -1402,7 +1498,7 @@ export function rezCostReductionSourceDefinitionIdsFor(
   iceDefinition: CardDefinition,
 ): CardDefinitionId[] {
   return [
-    ...activeCorpRezCostModifiersForIce(state, iceId, iceDefinition),
+    ...activeCorpRezCostModifiersForCard(state, iceId, iceDefinition),
     ...activeCorpSelfRezCostModifiersForIce(state, iceId, iceDefinition),
   ].map((match) => match.sourceDefinitionId);
 }
@@ -1432,9 +1528,14 @@ export function printedIceRezCost(
 export function rezCostForCard(
   state: GameState,
   cardId: CardInstanceId,
+  destination?: ServerId,
 ): number {
   const definition = definitionFor(state, cardId);
   const baseCost = definition.rezCost ?? 0;
+  if (definition.type === "asset" || definition.type === "upgrade")
+    return destination === undefined
+      ? quoteCorpRezCost(state, cardId).finalCredits
+      : quoteCorpRootInstallRezCredits(state, cardId, destination);
   if (definition.type !== "ice") return baseCost;
   const reduction = iceRezCostReductionFor(state, cardId, definition);
   return (
@@ -1562,16 +1663,13 @@ export function quoteCorpRezCost(
 ): CostQuote {
   const definition = definitionFor(state, iceId);
   const baseCredits = definition.rezCost ?? 0;
-  const existingModifierMatches =
-    definition.type === "ice"
-      ? activeCorpRezCostModifiersForIce(
-          state,
-          iceId,
-          definition,
-          options.projectedServerId,
-          options.selectedIceSubtypes,
-        )
-      : [];
+  const existingModifierMatches = activeCorpRezCostModifiersForCard(
+    state,
+    iceId,
+    definition,
+    options.projectedServerId,
+    options.selectedIceSubtypes,
+  );
   const selfModifierMatches =
     definition.type === "ice"
       ? activeCorpSelfRezCostModifiersForIce(state, iceId, definition)
@@ -1605,6 +1703,30 @@ export function quoteCorpRezCost(
   const publicPayload: NonNullable<LegalAction["payload"]> = {
     cardId: iceId,
   };
+  const conditionalScoredDiscounts =
+    definition.type === "ice" && !options.waiveBaseCreditCost
+      ? activeCardImplementationModifiersForScoredCorpAgendas(
+          state,
+          "rez_cost",
+        ).filter(
+          ({ modifier }) =>
+            isPublicScoredCorpAgendaModifier(modifier) &&
+            modifier.appliesTo.noRezzedIceWithSamePrintedName === true &&
+            cardDefinitionMatchesModifierAppliesTo(
+              definition,
+              modifier.appliesTo,
+            ),
+        )
+      : [];
+  if (
+    conditionalScoredDiscounts.length &&
+    hasOtherRezzedIceWithSameName(state, iceId, definition.title)
+  )
+    publicPayload.rezSameNameDiscountBlockedSourceDefinitionIds =
+      conditionalScoredDiscounts
+        .map(({ sourceDefinitionId }) => sourceDefinitionId)
+        .sort((a, b) => a - b)
+        .join(",");
   const modifiers = existingModifierMatches.map((match) =>
     corpRezCostModifierQuoteForMatch(match),
   );
@@ -1770,12 +1892,27 @@ export function quoteCorpRezCost(
     ],
     modifiers,
     canPay:
+      (definition.type !== "ice" ||
+        (state.run?.rezLockedIceId !== iceId &&
+          !isTurnDerezLocked(state, iceId) &&
+          !iceIsBugRezLocked(state.cardInstances[iceId]))) &&
       state.corp.credits +
         (definition.type === "ice" ? corpIceRezCreditsAvailable(state) : 0) >=
         finalCredits &&
       corpAgendaPointTotalForRezCost(state) >= agendaPointCost,
     publicPayload,
   };
+}
+
+/** A mandatory rez during installation sees currently rezzed sources in the destination. */
+export function quoteCorpRootInstallRezCredits(
+  state: GameState,
+  cardId: CardInstanceId,
+  destination: ServerId,
+): number {
+  return quoteCorpRezCost(state, cardId, {
+    ...(destination === "new_remote" ? {} : { projectedServerId: destination }),
+  }).finalCredits;
 }
 
 /**
@@ -1809,6 +1946,7 @@ export function quoteCorpRootRezCost(
     ...baseQuote,
     canPay:
       baseQuote.canPay &&
+      corpMayRezWithPrintedRestriction(state, definition.id) &&
       corpAgendaPointTotalForRezCost(state) >= agendaPointCost,
     publicPayload: {
       ...baseQuote.publicPayload,
@@ -1968,16 +2106,18 @@ function currentRunRezSurcharge(
 ): { amount: number; sourceDefinitionId: CardDefinitionId } | undefined {
   const surcharge = state.run?.corpRezCostSurcharge;
   if (!surcharge) return undefined;
+  if (!isCorpRunRezSurchargeDefinition(surcharge))
+    throw Error("corp_run_rez_surcharge_rule_invalid");
+  if (definitionFor(state, cardId).type !== "ice") return undefined;
+  if (surcharge.kind === "fixed")
+    return {
+      amount: surcharge.amount,
+      sourceDefinitionId: surcharge.sourceDefinitionId,
+    };
   if (surcharge.kind === "per_other_fort_with_rezzed_ice") {
     if (
-      !Number.isSafeInteger(surcharge.amountPerFort) ||
-      surcharge.amountPerFort <= 0
-    )
-      throw Error("corp_run_rez_surcharge_amount_invalid");
-    if (
-      definitionFor(state, cardId).type !== "ice" ||
       corpServerIdForInstalledCard(state, cardId) !==
-        state.run!.attackedServerId
+      state.run!.attackedServerId
     )
       return undefined;
     return {
@@ -2084,8 +2224,44 @@ export function assertCorpRezCostQuoteValid(
     throw new Error(
       "Rez-Ziel ist nicht mehr unter Corp-Kontrolle installiert.",
     );
+  const swapSourceId = legalAction.payload?.installedIceSwapRezSourceCardId;
+  const swappedRez = swapSourceId !== undefined;
+  if (
+    swappedRez &&
+    (typeof swapSourceId !== "string" ||
+      state.run ||
+      state.activeSide !== "corp" ||
+      state.timingPoint !== "corp_action.main" ||
+      state.pendingSwappedIceRez?.sourceId !== swapSourceId ||
+      state.pendingSwappedIceRez.currentlyResolving !== iceId ||
+      state.cardInstances[swapSourceId]?.zone.zone !== "archives" ||
+      cardImplementationForDefinitionId(
+        state.cardInstances[swapSourceId]!.definitionId,
+      )?.corpUtility?.kind !== "swap_two_installed_ice_then_optional_rez" ||
+      legalAction.type !== "rez_ice" ||
+      legalAction.side !== "corp" ||
+      legalAction.source !== iceId ||
+      legalAction.payload?.cardId !== iceId)
+  )
+    throw Error("swapped_ice_rez_binding_invalid");
+  const multicompileSourceId = legalAction.payload?.multicompileRezSourceCardId;
+  const multicompileRez = multicompileSourceId !== undefined;
+  if (multicompileRez && (
+    typeof multicompileSourceId !== "string" ||
+    state.run || state.pendingChoice || state.activeSide !== "corp" ||
+    state.phase !== "corp_action_phase" || state.timingPoint !== "corp_action.main" ||
+    legalAction.expiresAtStateVersion !== state.stateVersion ||
+    !state.corp.archives.includes(multicompileSourceId) ||
+    state.cardInstances[multicompileSourceId]?.zone.zone !== "archives" ||
+    cardImplementationForDefinitionId(definitionFor(state, multicompileSourceId).id)
+      ?.corpUtility?.kind !== "pay_for_same_title_hq_install_then_rez" ||
+    legalAction.type !== "rez_ice" || legalAction.side !== "corp" ||
+    legalAction.source !== iceId || legalAction.payload?.cardId !== iceId
+  )) throw Error("multicompile_ice_rez_binding_invalid");
   const run =
-    forcedRezOrTrashEffect || operationRezEffect ? state.run : mustRun(state);
+    forcedRezOrTrashEffect || operationRezEffect || swappedRez || multicompileRez
+      ? state.run
+      : mustRun(state);
   const successfulRunForceRezQuote =
     legalAction.payload?.successfulRunForceRezQuote === true &&
     run?.successful === true &&
@@ -2095,6 +2271,8 @@ export function assertCorpRezCostQuoteValid(
   if (
     !forcedRezOrTrashEffect &&
     !operationRezEffect &&
+    !swappedRez &&
+    !multicompileRez &&
     !successfulRunForceRezQuote &&
     (state.timingPoint !== "run.approach_ice" ||
       run?.phase !== "approach_ice" ||
@@ -2126,6 +2304,8 @@ export function assertCorpRezCostQuoteValid(
   const derezDiscount = iceRezDerezDiscountForAction(state, legalAction);
   const quotesAdditionalCost =
     operationRezEffect ||
+    swappedRez ||
+    multicompileRez ||
     derezDiscount ||
     currentNextApproachRezDiscounts(state, iceId).length > 0;
   const quote = quoteCorpRezCost(state, iceId, {

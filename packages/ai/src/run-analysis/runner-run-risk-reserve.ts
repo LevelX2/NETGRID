@@ -84,13 +84,27 @@ export function quoteRunnerRunRiskReserve(params: {
   // Grip buffers must not turn its remaining chance into a hard veto. Known
   // path payments and concrete encounter/access requirements stay separate;
   // unknown ICE never become a certified reachable path.
+  // With a funded scoring denial and a single blind encounter, insure
+  // the largest individual installation as well as the normal ICE buffer.
+  // The actual trash price and known path costs stay fully funded.
+  const singleExposure =
+    params.unknownIceCount === 1 &&
+    params.scoringRemoteTrashCredits !== undefined &&
+    params.scoringRemoteTrashCredits > 0 &&
+    params.visibleCoverage !== "none" &&
+    params.visibleCoverage !== "risky_universal";
   const programReserve =
     params.unknownIceCount > 0 &&
     params.corpRezExposureActive &&
     params.riskTolerance !== "matchpoint_with_stable_universal_coverage" &&
     !terminalContest &&
     programInvestmentCredits !== undefined
-      ? Math.min(params.corpRezCredits, programInvestmentCredits)
+      ? Math.min(
+          params.corpRezCredits,
+          singleExposure
+            ? Math.max(0, ...programs!.map((c) => c.installCost!))
+            : programInvestmentCredits,
+        )
       : 0;
   const baseRequiredCredits =
     params.unknownIceCount > 0 && params.corpRezExposureActive

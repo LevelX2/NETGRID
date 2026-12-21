@@ -649,8 +649,8 @@ function tacticsSections(snapshot: DeckSnapshot): DeckStrategyProfileSection[] {
     ],
     workshop_reinstallation: [
       "Werkstatt und Wiedereinbau",
-      "Für einen möglichen Mehrfachzugriff behält die KI den letzten benötigten Chip, wenn die Werkstatt eine bezahlbare Hardware zurückholen kann.",
-      `${sources} Werkstätten, ${material} Chips und ${payoffs} Run-Karten nach Wiedereinbau`,
+      "Die Werkstatt holt Hardware aus der Ablage zurück. Für den Mehrfachzugriff mit Frisch zusammengesteckt brauchst du zusätzlich ein Programm oder eine Hardware auf der Hand.",
+      `${sources} Werkstätten, ${material} Hardwarekarten und ${payoffs} Runs mit Installation aus der Hand`,
     ],
     ice_reserve: [
       "Reserve für das Wertungsfort",

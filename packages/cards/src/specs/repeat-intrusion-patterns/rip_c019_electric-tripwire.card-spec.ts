@@ -13,8 +13,12 @@ export const cardSpec = {
     rulesText: "→ Do 1 Net damage.\n\n→ Do 1 Net damage.",
     localizations: {
       de: {
-        title: "Electric Tripwire",
-        rulesText: "→ Verursache 1 Netzschaden.\n\n→ Verursache 1 Netzschaden.",
+        title: "Elektrischer Stolperdraht",
+        rulesText: "→ Verursache 1 Netzwerkschaden.\n\n→ Verursache 1 Netzwerkschaden.",
+      },
+      fr: {
+        title: "Fil de détente électrifié",
+        rulesText: "→ Infligez 1 dégât réseau.\n\n→ Infligez 1 dégât réseau.",
       },
     },
   },

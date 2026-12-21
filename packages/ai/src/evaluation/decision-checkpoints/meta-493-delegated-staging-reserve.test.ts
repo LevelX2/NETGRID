@@ -1,3 +1,4 @@
+import { applyAction } from "@netgrid/engine";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -48,7 +49,7 @@ function decide(cp: ReturnType<typeof checkpoint>) {
 }
 function currentFixedEtrControl(credits: number, rezzed: boolean) {
   const cp = checkpoint();
-  const { input } = corpVisibleBoardCompanion(cp.input, {
+  const { input, state } = corpVisibleBoardCompanion(cp.input, {
     missingVisibility: "standard_installation",
     modify: (state) => {
       state.corp.credits = credits;
@@ -92,12 +93,40 @@ function currentFixedEtrControl(credits: number, rezzed: boolean) {
       )?.definitionId === 457,
   )!;
   if (!install) throw new Error("Missing actual Fire Wall installation.");
-  return { cp, install };
+  const sibling = input.legalActions.find(
+    (action) =>
+      action.source === install.source &&
+      action.payload?.placement === "ice" &&
+      action.payload.serverId === "new_remote",
+  );
+  expect(sibling).toBeDefined();
+  return { cp, install, state };
 }
+
+function applyDecision(
+  state: ReturnType<typeof currentFixedEtrControl>["state"],
+  decision: ReturnType<typeof decide>,
+) {
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: decision.actionId!,
+    clientKnownStateVersion: state.stateVersion,
+    ...(decision.selectedChoices
+      ? { selectedChoices: decision.selectedChoices }
+      : {}),
+  });
+  if (!result.ok) throw Error(result.error.message);
+  expect(result.state.corp.servers.map((s) => s.id)).toEqual(
+    state.corp.servers.map((s) => s.id),
+  );
+  return result.state.corp;
+}
+
 it.each([6, 7])(
   "does not turn reserve-policy allowance into an unquoted Score installation at %i credits",
   (credits) => {
-    const { cp, install } = currentFixedEtrControl(credits, false);
+    const { cp, install, state } = currentFixedEtrControl(credits, false);
     const triggerman = cp.input.playerView.servers
       .find((s) => s.id === "hq")!
       .ice.find((c) => c.definitionId === 485)!;
@@ -131,6 +160,11 @@ it.each([6, 7])(
       type: "gain_credit",
       payload: { gainCreditsAmount: 1 },
     });
+    const after = applyDecision(state, decision);
+    expect(after.credits).toBe(
+      credits + Number(selected.payload?.gainCreditsAmount),
+    );
+    expect(after.hq).toContain(install.source);
     const installCredits = install.costs.reduce(
       (n, c) => n + (c.credits ?? 0),
       0,
@@ -160,7 +194,7 @@ it.each([
 ] as const)(
   "retains exact Score-to-Defense delegation with %i credits and rezzed=%s",
   (credits, rezzed, parentOwner) => {
-    const { cp, install } = currentFixedEtrControl(credits, rezzed);
+    const { cp, install, state } = currentFixedEtrControl(credits, rezzed);
     const decision = decide(cp),
       plan = decision.decisionDebug!.planFirstDecision!;
     expect(decision.actionId).toBe(install.actionId);
@@ -178,6 +212,15 @@ it.each([
       planInstanceId: plan.leafExecutorInstanceId,
     });
     expect(decision.reasonCode).toBe("plan_first.corp.defend_servers");
+    const after = applyDecision(state, decision);
+    expect(after.hq).not.toContain(install.source);
+    expect(after.servers.find((s) => s.id === "r1")!.ice).toContain(
+      install.source,
+    );
+    expect(after.credits).toBe(
+      credits -
+        install.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+    );
   },
 );
 

@@ -5,6 +5,11 @@ import {
   type VisibleCard,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
+import {
+  describeStrategyLine,
+  type CorpStrategySources,
+} from "./corp-strategic-offers";
 import { agendaCompetition } from "./corp-agenda-probe";
 
 import type {
@@ -20,6 +25,7 @@ import {
   type TurnPlanningHeadCandidate,
 } from "./turn-planning-contracts";
 import {
+  assessResponseDeadline,
   searchDeterministicRemainderTurnPlans,
   type TurnRemainderSearchOffer,
 } from "./turn-remainder-search";
@@ -29,6 +35,160 @@ import {
 } from "./turn-projection";
 
 describe("deterministic remainder-turn search", () => {
+  it("carries tactical project facts independently of the executor and rejects a stale entry", () => {
+    const setup = searchSetup();
+    const id = syntheticCardDefinitionId("tactical-offer");
+    const domain: CorpPlanDomain = {
+      remoteProjects: [],
+      scoreProjects: [],
+      defenseNeeds: [],
+      economyNeeds: [],
+      handManagement: [],
+      virusPressure: [
+        {
+          pressureId: "virus",
+          actionId: "action:virus",
+          stateVersion: 10,
+          actionCost: 1,
+          virusCounters: 2,
+          impactValue: 500,
+          critical: false,
+          purgeUseful: true,
+          evidenceCode: "pressure",
+        },
+      ],
+      ambushes: [
+        {
+          ambushId: "trap",
+          commitmentVersion: "corp_ambush_commitment_v1",
+          sourceDefinitionId: id,
+          sourceInstanceId: "card:trap",
+          actionIds: ["action:trap"],
+          serverId: "r1",
+          phase: "install",
+          assignedDomainPlanIds: [],
+          duplicateAlreadyInstalled: false,
+          affordableOrSupportable: true,
+          plannedAtStateVersion: 10,
+          plannedAdvancementTarget: 2,
+          value: 2,
+          evidenceCode: "install",
+          runnerKnowledgeState: "unknown",
+        },
+      ],
+      punishCampaigns: [
+        {
+          campaignId: "campaign",
+          identity: {
+            ownerModuleId: "corp.punish_campaign",
+            objectiveKey: "tactical-offer",
+          },
+          phase: "prepare",
+          sourceDefinitionIds: [id],
+          feasible: true,
+          guarantee: "belief_supported",
+          visibleTerminalProjection: false,
+          value: 4,
+          evidenceCode: "prepare",
+        },
+      ],
+    };
+    for (const [key, owner, provider, type, semantic, expected] of [
+      [
+        "virus",
+        "corp.respond_to_virus_pressure",
+        "corp.respond_to_virus_pressure",
+        "purge_virus_counters",
+        "counter.purge_runner_virus",
+        { role: "purge", virus: { counters: 2, critical: false } },
+      ],
+      [
+        "trap",
+        "corp.ambush_and_bluff",
+        "corp.ambush_and_bluff",
+        "install_card",
+        "install.card",
+        {
+          role: "ambush",
+          site: "remote",
+          ambush: { plannedAdvances: 2, known: "unknown" },
+        },
+      ],
+      [
+        "campaign",
+        "corp.punish_campaign",
+        "corp.punish_campaign",
+        "play_operation",
+        "play.corp_operation",
+        {
+          role: "punish",
+          provider: "punish",
+          punish: { guarantee: "belief_supported", route: null },
+        },
+      ],
+      [
+        "campaign",
+        "corp.punish_campaign",
+        "corp.execute_punish_sequence",
+        "play_operation",
+        "play.corp_operation",
+        { role: "punish", provider: "execution", punish: { terminal: false } },
+      ],
+    ] as const) {
+      if (provider === "corp.execute_punish_sequence")
+        domain.punishCampaigns[0]!.phase = "damage";
+      const o = offer(setup, key, {
+        root: "root:" + key,
+        milestone: "prepare",
+        actionType: type,
+        semanticActionType: semantic,
+        flexibility: 1,
+      });
+      o.head = {
+        ...o.head,
+        moduleId: provider,
+        rootPlanModuleId: owner,
+        rootPlanDedupeKey: key,
+        executorPlanInstanceId: "provider",
+      };
+      const source: CorpStrategySources = {
+        domain,
+        offers: [o],
+        funding: new Map(),
+        input: {
+          ...setup.input,
+          legalActions: [
+            {
+              actionId: o.candidate.actionId,
+              side: "corp",
+              type,
+              label: "test",
+              source: "card:" + key,
+              timingPoint: "corp_action.main",
+              costs: [{ clicks: 1 }],
+              targetRequirements: [],
+              visibility: "private_to_actor",
+              expiresAtStateVersion: 10,
+            },
+          ],
+        },
+      };
+      const search = searchDeterministicRemainderTurnPlans({
+        entryFrame: setup.frame,
+        offers: [o],
+      });
+      expect(search.lines).toHaveLength(1);
+      const line = search.lines[0]!;
+      expect(describeStrategyLine(source, line).option).toMatchObject(expected);
+      expect(() =>
+        describeStrategyLine(
+          { ...source, input: { ...source.input, legalActions: [] } },
+          line,
+        ),
+      ).toThrow("corp_strategy:stale_entry");
+    }
+  });
+
   it("observes only competing final roots that reach the scalar comparison", () => {
     const setup = searchSetup();
     const install = offer(setup, "install", {
@@ -83,6 +243,53 @@ describe("deterministic remainder-turn search", () => {
         result.lines.find((line) => line.lineId === result.selectedLineId)
           ?.steps[0]?.candidateId,
       ).toBe(preferred.head.candidateId);
+    },
+  );
+
+  it.each([
+    { clicks: 2, price: 1, held: 0, fits: true },
+    { clicks: 2, price: 2, held: 0, fits: false },
+    { clicks: 2, price: 1, held: 1, fits: false },
+    { clicks: 3, price: 1, held: 1, fits: true },
+  ])(
+    "preserves the quoted rez and action reserve over a later step ($clicks, $price, $held)",
+    ({ clicks, price, held, fits }) => {
+      const setup = searchSetup({ clicks, credits: 5 });
+      const install = offer(setup, "first", {
+        root: "root:defense",
+        milestone: "guard",
+        defense: 5,
+      });
+      install.reserveAfterAction = { requiredCredits: 4, requiredClicks: held };
+      const next = offer(setup, "later", {
+        root: "root:other",
+        milestone: "spend",
+        economy: 9,
+        rootEligible: false,
+        dependencyCandidateIds: [install.head.candidateId],
+      });
+      next.candidate.costProfile.creditCost = price;
+      const result = searchDeterministicRemainderTurnPlans({
+        entryFrame: setup.frame,
+        offers: [install, next],
+      });
+      expect(result.lines.some((line) => line.steps.length === 2)).toBe(fits);
+      expect(
+        result.lines[0]!.projectedFrame.resourceLedger.reservations,
+      ).toContainEqual(
+        expect.objectContaining({
+          resourceKind: "credit",
+          amount: 4,
+          ownerPlanInstanceId: "root:defense",
+        }),
+      );
+      if (!fits)
+        expect(result.pruneEvents).toContainEqual(
+          expect.objectContaining({
+            candidateId: next.head.candidateId,
+            reasonCode: "priority_obligation_violated",
+          }),
+        );
     },
   );
 
@@ -373,9 +580,13 @@ describe("deterministic remainder-turn search", () => {
     const result = searchDeterministicRemainderTurnPlans({
       entryFrame: setup.frame,
       offers: [followup, urgent],
+      preserveStrategicStarts: true,
     });
 
     expect(result.protectedPartitionKeys).toHaveLength(1);
+    expect(result.strategicStarts?.map((l) => l.steps[0]!.candidateId)).toEqual(
+      [urgent.head.candidateId],
+    );
     expect(result.protectedPartitionKeys[0]).toContain("root:defense");
     expect(
       result.lines.some(
@@ -565,6 +776,36 @@ describe("deterministic remainder-turn search", () => {
     expect(selected?.scalarValue).toBe(21);
   });
 
+  it("projects an existing obligation even when it cannot start a new search line", () => {
+    const setup = searchSetup({ clicks: 2, credits: 5 });
+    const step = offer(setup, "operation", {
+      root: "root:economy",
+      milestone: "finance",
+      netCredits: 3,
+      rootEligible: false,
+    });
+    const install = offer(setup, "install", {
+      root: "root:defense",
+      milestone: "install",
+      actionType: "install_card",
+    });
+    const deadline = { requiredClicks: 1, requiredCredits: 4 };
+    const budget = () =>
+      assessResponseDeadline(setup.frame, step, install.candidate, deadline);
+    expect(budget()).toEqual({ clicks: 1, credits: 8, missed: false });
+    delete step.candidate.economyProjection;
+    step.candidate.costProfile.creditCost = 1;
+    expect(budget()).toEqual({ clicks: 1, credits: 4, missed: false });
+    step.candidate.costProfile.creditCost = 2;
+    expect(budget()).toEqual({ clicks: 1, credits: 3, missed: true });
+    const extra = searchSetup({ clicks: 3, credits: 5 });
+    expect(
+      assessResponseDeadline(extra.frame, step, install.candidate, deadline),
+    ).toEqual({ clicks: 2, credits: 3, missed: false });
+    step.candidate.costProfile.costKnownStatus = "unknown";
+    expect(budget()).toBeUndefined();
+  });
+
   it("uses guaranteed restricted action capacity for a compatible follow-up", () => {
     const setup = searchSetup({ clicks: 1 });
     const capacity = offer(setup, "gain-install-actions", {
@@ -583,6 +824,25 @@ describe("deterministic remainder-turn search", () => {
       semanticActionType: "install.card",
       dependencyCandidateIds: [capacity.head.candidateId],
     });
+    const deadline = { requiredClicks: 1, requiredCredits: 0 };
+    expect(
+      assessResponseDeadline(setup.frame, capacity, install.candidate, deadline)
+        ?.missed,
+    ).toBe(false);
+    expect(
+      assessResponseDeadline(
+        setup.frame,
+        capacity,
+        capacity.candidate,
+        deadline,
+      )?.missed,
+    ).toBe(true);
+    expect(
+      assessResponseDeadline(setup.frame, capacity, install.candidate, {
+        ...deadline,
+        requiredClicks: 2,
+      })?.missed,
+    ).toBe(true);
     const result = searchDeterministicRemainderTurnPlans({
       entryFrame: setup.frame,
       offers: [install, capacity],
@@ -710,6 +970,19 @@ describe("deterministic remainder-turn search", () => {
 
     expect(result.conservativeBaselineLineIds).toHaveLength(1);
     expect(result.lines.some((line) => line.scalarValue === 8)).toBe(true);
+    expect(result.strategicStarts).toBeUndefined();
+    const { strategicStarts, ...normal } =
+      searchDeterministicRemainderTurnPlans({
+        entryFrame: setup.frame,
+        offers: [weak, strong],
+        budget: { maximumDepth: 1 },
+        preserveStrategicStarts: true,
+      });
+    expect(normal).toEqual(result);
+    expect(strategicStarts?.map((l) => l.steps[0]!.candidateId)).toEqual([
+      "head:strong",
+      "head:weak",
+    ]);
     expect(result.pruneEvents).toContainEqual(
       expect.objectContaining({
         candidateId: "head:weak",

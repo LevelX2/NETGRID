@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Do 1 net damage.\n[Subroutine] The Runner cannot break any subroutines of the next piece of ice encountered during this run.",
     localizations: {
+      fr: {
+        title: "Lame neurale",
+        rulesText:
+          "[Subroutine] Infligez 1 dégât réseau.\n[Subroutine] Le Runner ne peut neutraliser aucune routine de la prochaine glace qu’il rencontre pendant ce piratage.",
+      },
       de: {
         title: "Neuralklinge",
         rulesText:

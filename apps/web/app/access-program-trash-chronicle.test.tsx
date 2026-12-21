@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import {
   createGameAfterSetup,
   getPlayerView,
@@ -181,7 +182,7 @@ it.each(["de", "en", "fr"] as const)(
               </IntlProvider>,
             );
             const titles = [...html.matchAll(/<strong>(.*?)<\/strong>/gs)].map(
-              (m) => m[1]!.replace(/<[^>]*>/g, ""),
+              (m) => markupText(m[1]!),
             );
             const trashTitle = titles.filter(
               (title) =>

@@ -16,6 +16,8 @@
     production: "Umsetzung",
     setline: "Setlinie",
     cards: "Karten",
+    reviews: "Prüfungen",
+    archive: "Studiohistorie",
     team: "Team & Schritte",
     quality: "Studioqualität",
     events: "Ereignisse",
@@ -105,6 +107,7 @@
   let approvalWrites = Promise.resolve();
   const ambiguousCommands = new Map();
   const basicDesignUI = window.NetgridBasicDesign.create({
+    cardDetails: (card) => catalogUI.cardDetails(card),
     getSnapshot: () => snapshot,
     activityConfirmed,
     refresh,
@@ -349,6 +352,12 @@
     return (
       canWrite() &&
       !!snapshot.run &&
+      !snapshot.run.assessment &&
+      !snapshot.basicDesignOrders.some(
+        (order) => order.runId === snapshot.run.id,
+      ) &&
+      !snapshot.runOwnedByDesign &&
+      !["cancelled", "review_ready"].includes(snapshot.run.status) &&
       snapshot.setProject?.runId !== snapshot.run.id
     );
   }
@@ -398,7 +407,15 @@
         : "Keine Verbindung";
     $("#new-run-button").disabled = !canWrite() || projectOwnsWorkspace();
     $("#new-run-button").hidden =
-      currentView === "design" || !!snapshot?.basicDesignOrders.length;
+      currentView === "design" ||
+      !!snapshot?.basicDesignOrders.length ||
+      !!snapshot?.runOwnedByDesign ||
+      !!snapshot?.run?.assessment;
+    $("#import-original-cards-button").hidden =
+      !!snapshot?.catalogEnabled && currentView !== "design";
+    $("#new-basic-design-button").hidden =
+      !!snapshot?.catalogEnabled &&
+      !["overview", "design"].includes(currentView);
     $("#new-basic-design-button").disabled = !canWrite();
     $("#import-original-cards-button").disabled = !canWrite();
     $("#new-run-button").title = projectOwnsWorkspace()
@@ -412,6 +429,15 @@
   function updateNavigationCounts() {
     const confirmed = activityConfirmed();
     const cards = snapshot ? basicDesignUI.cardCounts() : null;
+    const reviews = $("#nav-review-count");
+    const open = snapshot?.recommendations?.filter(
+      (row) => row.status === "open",
+    ).length;
+    reviews.textContent = open === undefined ? "–" : num(open) + " offen";
+    reviews.title =
+      "Offene Empfehlungen aus abgeschlossenen Setprüfungen" +
+      (confirmed ? "" : " · Aktualität unbestätigt");
+    reviews.dataset.state = confirmed ? "current" : "stale";
     for (const node of document.querySelectorAll("[data-card-phase]")) {
       const count = cards?.[node.dataset.cardPhase];
       const label =
@@ -542,7 +568,9 @@
       try {
         do {
           const minimumRevision = requestedRevision;
-          const state = await request("/api/state");
+          const state = await request("/api/state", {
+            headers: { "X-Studio-View": "workspace" },
+          });
           if (epoch !== connectionEpoch || pageSuspended) return;
           const next = validateSnapshot(state);
           if (next.revision < minimumRevision)
@@ -559,7 +587,7 @@
           $("#alert-banner").hidden = true;
           render();
         } while (requestedRevision > snapshot.revision);
-        void loadCardResources(true);
+        if (needsResources()) void loadCardResources(true);
       } catch (error) {
         if (epoch !== connectionEpoch || pageSuspended) return;
         connected = false;
@@ -669,6 +697,21 @@
   function connectEvents() {
     const source = new EventSource("/api/events");
     eventSource = source;
+    source.addEventListener("activity", (event) => {
+      if (eventSource !== source || !snapshot) return;
+      const { taskId, message, at } = JSON.parse(event.data);
+      const task = snapshot.tasks.find((t) => t.id === taskId);
+      if (!task || task.status !== "running") return;
+      task.lastActivityAt = at;
+      const label = document.querySelector(
+        '[data-task-id="' +
+          CSS.escape(taskId) +
+          '"] .work-job-times span:last-child',
+      );
+      if (label)
+        label.textContent = "Letzte Agentenmeldung · " + date(at, true);
+      if (currentView === "events") void refresh();
+    });
     source.addEventListener("change", (event) => {
       if (eventSource !== source) return;
       const change = JSON.parse(event.data);
@@ -984,7 +1027,39 @@
     return node;
   }
 
-  function findingNode(finding, task) {
+  function reviewSections(finding, text) {
+    const section = (title, content) =>
+      el("div", "review-section", el("h4", "", title), content);
+    const paragraph = (title, value) =>
+      section(title, el("p", "", text(value)));
+    return [
+      paragraph("Einschätzung", finding.observation),
+      paragraph("Begründung", finding.evidence),
+      ...(finding.comparison
+        ? [paragraph("Vergleich", finding.comparison)]
+        : []),
+      ...(finding.options?.length
+        ? [
+            section(
+              "Möglichkeiten",
+              el(
+                "ol",
+                "review-options",
+                finding.options.map((option) => el("li", "", text(option))),
+              ),
+            ),
+          ]
+        : []),
+      paragraph("Empfehlung", finding.recommendation),
+      section(
+        "Betroffene Karten",
+        text.cards
+          ? text.cards(finding)
+          : el("p", "", text(finding.affectedCards)),
+      ),
+    ];
+  }
+  function findingNode(finding, task, text = (value) => value) {
     return el(
       "article",
       "finding",
@@ -994,11 +1069,16 @@
         statusBadge(finding.severity, severityNames),
         badge(finding.category),
       ),
-      el("h3", "", finding.observation),
-      el("span", "finding-label", "Beleg"),
-      el("p", "", finding.evidence),
-      el("span", "finding-label", "Empfehlung"),
-      el("p", "", finding.recommendation),
+      finding.affectedCards
+        ? reviewSections(finding, text)
+        : [
+            el("h3", "", text(finding.observation)),
+            el("span", "finding-label", "Beleg"),
+            el("p", "", text(finding.evidence)),
+            el("span", "finding-label", "Empfehlung"),
+            el("p", "", text(finding.recommendation)),
+            text.cards?.(finding),
+          ],
       task
         ? el(
             "div",
@@ -1060,7 +1140,8 @@
     const focused = document.activeElement;
     const focusId = focused?.id;
     const selection =
-      focused instanceof HTMLInputElement
+      focused instanceof HTMLInputElement ||
+      focused instanceof HTMLTextAreaElement
         ? [focused.selectionStart, focused.selectionEnd]
         : null;
     const alert = $("#production-check-alert");
@@ -1078,10 +1159,17 @@
     if (alert.textContent !== shared) alert.textContent = shared;
     alert.hidden = !shared;
     $("#page-title").textContent = viewNames[currentView];
-    $("#page-eyebrow").textContent = snapshot.run
-      ? snapshot.run.name
-      : "Arbeitsbereich";
+    $("#page-eyebrow").textContent =
+      snapshot.catalogEnabled &&
+      (!snapshot.run ||
+        ["review_ready", "cancelled"].includes(snapshot.run.status))
+        ? "NETGRID Designstudio"
+        : snapshot.run
+          ? snapshot.run.name
+          : "Arbeitsbereich";
     for (const link of document.querySelectorAll("#navigation a")) {
+      if (["archive", "reviews"].includes(link.dataset.view))
+        link.hidden = !snapshot.catalogEnabled;
       if (link.dataset.view === currentView)
         link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -1089,17 +1177,32 @@
     const navigationDetails = $("#navigation-details");
     if (navigationDetails.querySelector('[aria-current="page"]'))
       navigationDetails.open = true;
-    $("#nav-card-count").textContent = !hasLoadedCardResources()
-      ? "Wird geladen …"
-      : cardResources.implementations.error
-        ? "Nicht verfügbar"
-        : `${num(cardResources.implementations.data.records.length)} im Pool`;
+    $("#nav-card-count").textContent =
+      snapshot.catalogEnabled || !needsResources()
+        ? ""
+        : !hasLoadedCardResources()
+          ? "Wird geladen …"
+          : cardResources.implementations.error
+            ? "Nicht verfügbar"
+            : `${num(cardResources.implementations.data.records.length)} im Pool`;
     const views = {
       overview,
       design: basicDesignUI.view,
       production: basicDesignUI.productionView,
       setline: setlineView,
-      cards: cardsView,
+      cards: snapshot.catalogEnabled ? () => catalogUI.view(false) : cardsView,
+      reviews: () => catalogUI.view(true),
+      archive: () =>
+        el(
+          "div",
+          "stack",
+          el(
+            "p",
+            "info-line",
+            "Frühere Studiofassungen und ihre Produktionsnachweise. Aktuelle Karten findest du unter Karten.",
+          ),
+          cardsView(),
+        ),
       team: teamView,
       quality: qualityView,
       events: eventsView,
@@ -1114,8 +1217,9 @@
         replacement.focus({ preventScroll: true });
         if (
           selection &&
-          replacement instanceof HTMLInputElement &&
-          replacement.type === "text"
+          (replacement instanceof HTMLTextAreaElement ||
+            (replacement instanceof HTMLInputElement &&
+              ["search", "text"].includes(replacement.type)))
         )
           replacement.setSelectionRange(selection[0], selection[1]);
       }
@@ -1125,9 +1229,18 @@
   function navigate(view) {
     location.hash = view;
   }
+  function needsResources() {
+    return (
+      currentView === "archive" ||
+      currentView === "setline" ||
+      (currentView === "cards" && !snapshot?.catalogEnabled)
+    );
+  }
   function route() {
     const requested = location.hash.slice(1);
     currentView = Object.hasOwn(viewNames, requested) ? requested : "overview";
+    if (snapshot && needsResources()) void loadCardResources(true);
+    if (["cards", "reviews"].includes(currentView)) catalogUI?.invalidate();
     render();
   }
 
@@ -1264,6 +1377,7 @@
     showCommentDialog,
     showTaskDialog,
   } = window.NetgridTaskDialogs.create({
+    reviewText: (task) => catalogUI.reviewText(task.runId, task.result),
     studioState,
     projectOwnsWorkspace,
     notice,
@@ -1350,6 +1464,7 @@
     qualityView,
     eventsView,
     runsView,
+    showRunDetail,
     updateWorkTimers,
   } = window.NetgridActivityViews.create({
     studioState,
@@ -1398,6 +1513,32 @@
     eventList,
   });
 
+  const catalogUI = window.NetgridCatalog?.create({
+    reviewSections,
+    dialog,
+    basicDesignUI,
+    formDialog,
+    studioState,
+    el,
+    field,
+    input,
+    button,
+    select,
+    panel,
+    badge,
+    request,
+    command,
+    render,
+    canWrite,
+    navigate,
+    roleLabel,
+    showRunDetail,
+    showTaskDetail,
+    date,
+    verdictNames,
+    taskNames,
+    setError,
+  });
   $("#refresh-button").addEventListener("click", reloadSurface);
   setInterval(updateWorkTimers, 1000);
   $("#new-run-button").addEventListener("click", showRunDialog);

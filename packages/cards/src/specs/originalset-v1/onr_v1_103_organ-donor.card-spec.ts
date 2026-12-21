@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Trash up to five cards from your hand. Gain [2] for each card trashed in this way.",
     localizations: {
+      fr: {
+        title: "Donneur d’organes",
+        rulesText:
+          "Effacez jusqu’à cinq cartes de votre main. Gagnez [2] pour chaque carte ainsi effacée.",
+      },
       de: {
         title: "Organspender",
         rulesText:

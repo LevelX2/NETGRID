@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Each source of meat damage inflicts +1 meat damage.",
     localizations: {
+      fr: {
+        title: "Génie des armes biologiques",
+        rulesText:
+          "Chaque source de dégâts physiques inflige +1 dégât physique.",
+      },
       de: {
         title: "Biowaffenentwicklung",
         rulesText:

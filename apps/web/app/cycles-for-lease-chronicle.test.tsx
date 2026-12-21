@@ -1,3 +1,4 @@
+import { accessibleCreditText, markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -20,11 +21,10 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
-  "renders real fort income and no phantom payout in %s, from both sides",
+  "renders actual withdrawals and no phantom payout in %s, from both sides",
   (locale) => {
     const translate = createTranslator({
       locale,
@@ -68,14 +68,25 @@ it.each(["de", "en", "fr"] as const)(
           side,
           presentations,
           translate,
+          { turnSide: "corp", omitTurnActorPrefix: true },
         ).filter((item) => item.cardDefinitionId === CARD);
         expect(effects).toHaveLength(
           mode === "paid" || mode === "ordered" ? 1 : mode === "copies" ? 3 : 0,
         );
+        // The payout comes from the specific card's hosted credits.
+        const withdrawals = (event.publicPayload.resolvedEffects ?? []).filter(
+          (entry) =>
+            entry.kind === "take_hosted_credits" &&
+            entry.sourceDefinitionId === CARD,
+        );
+        expect(withdrawals).toHaveLength(effects.length);
+        expect(
+          withdrawals.map((entry) => entry.sourceCardInstanceId).sort(),
+        ).toEqual(f.sources.slice(0, effects.length).sort());
+        for (const entry of withdrawals) expect(entry.amount).toBe(2);
         for (const effect of effects) {
           expect(effect.title).toContain(presentations[CARD]!.title);
           expect(effect.title).toMatch(/2.*(Credits|credits|crédits)/);
-          expect(effect.title).toContain("Remote");
         }
         const events =
           mode === "ordered"
@@ -114,8 +125,8 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
-        expect(html.replace(/<[^>]*>/g, "")).not.toMatch(/credits?|crédits?/i);
+        const text = accessibleCreditText(html);
+        expect(markupText(html)).not.toMatch(/credits?|crédits?/i);
         if (effects.length) expect(html).toContain('data-credit-amount="2"');
         for (const effect of effects) expect(text).toContain(effect.title);
         if (opened) expect(text).not.toContain(opened.title);

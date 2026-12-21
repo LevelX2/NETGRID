@@ -23,6 +23,24 @@ import { layoutCardFaces } from "./lib/card-face-layout.mjs";
 import { ruleTextGroups } from "./lib/card-rule-symbols.mjs";
 import { writeCardFace } from "./lib/corp-card-renderer.mjs";
 import { runnerConsoleKindForCardSpec } from "./lib/runner-program-console.mjs";
+import {
+  assertRipImpactGlyphs,
+  bindRipImpactTitle,
+  preflightRipImpact,
+  ripTitleSelector,
+} from "./lib/rip-title-font.mjs";
+import {
+  assertRipPartialRenderSafe,
+  verifyExistingRipFaces,
+} from "./lib/rip-existing-faces.mjs";
+
+import {
+  assertRipPreviewFields,
+  createRipPreviewDirectory,
+  parseRipPreview,
+  previewCount,
+  ripPreviewGallery,
+} from "./lib/rip-untitled-preview.mjs";
 
 const setId = "repeat-intrusion-patterns";
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -32,12 +50,16 @@ const imageDirectory = `generated-${setId}`;
 const manifestPath = path.join(assetRoot, "cards.images.json");
 const languages = ["de", "en"];
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const preview = parseRipPreview(process.argv.slice(2));
 const checkOnly = process.argv.includes("--check");
+const newOnly = process.argv.includes("--only-new");
 const families = {
   agenda: { de: "Agenda", en: "Agenda", cost: "advancementRequirement" },
   ice: { de: "Ice", en: "Ice", cost: "rezCost" },
   node: { de: "Node", en: "Node", cost: "rezCost" },
+  upgrade: { de: "Upgrade", en: "Upgrade", cost: "rezCost" },
   operation: { de: "Operation", en: "Operation" },
+  prep: { de: "Prep", en: "Prep" },
   program: { de: "Programm", en: "Program", cost: "installCost" },
   icebreaker: {
     de: "Programm – Icebreaker",
@@ -45,19 +67,57 @@ const families = {
     cost: "installCost",
   },
   hardware: { de: "Hardware", en: "Hardware", cost: "installCost" },
+  resource: { de: "Ressource", en: "Resource", cost: "installCost" },
 };
 const subtypeLabels = {
+  license: ["Lizenz", "License"],
+  bbs: ["BBS", "BBS"],
   asset: ["Anlage", "Asset"],
   research: ["Forschung", "Research"],
+  gray_ops: ["Gray Ops", "Gray Ops"],
+  "black ops": ["Black Ops", "Black Ops"],
+  transactions: ["Transaktionen", "Transactions"],
+  bad_publicity: ["Schlechte Publicity", "Bad Publicity"],
+  sysop: ["Sysop", "Sysop"],
+  ambush: ["Hinterhalt", "Ambush"],
+  ai: ["KI", "AI"],
   sentry: ["Sentry", "Sentry"],
+  bloodhound: ["Bloodhound", "Bloodhound"],
+  watchdog: ["Watchdog", "Watchdog"],
+  random: ["Zufall", "Random"],
+  deckrash: ["DecKrash", "DecKrash"],
   ap: ["AP", "AP"],
+  black_ice: ["Black ICE", "Black ICE"],
+  brainwipe: ["Brainwipe", "Brainwipe"],
   sword: ["Sword", "Sword"],
+  zombie: ["Zombie", "Zombie"],
   hellbolt: ["Hellbolt", "Hellbolt"],
   code_gate: ["Code Gate", "Code Gate"],
+  wall: ["Wall", "Wall"],
   killer: ["Killer", "Killer"],
-  "base link": ["Basisverbindung", "Base Link"],
+  "base link": ["Basis-Link", "Base Link"],
   stealth: [germanMessages.Cards.classification.subtype.stealth, "Stealth"],
   cybernetics: ["Kybernetik", "Cybernetics"],
+  deck: ["Deck", "Deck"],
+  chip: ["Chip", "Chip"],
+  cyberpunk: ["Cyberpunk", "Cyberpunk"],
+  sabotage: ["Sabotage", "Sabotage"],
+  rockerboy: ["Rockerboy", "Rockerboy"],
+  media: ["Medien", "Media"],
+  cop: ["Cop", "Cop"],
+  netrunner: ["Netrunner", "Netrunner"],
+  medtech: ["Medtech", "Medtech"],
+  tech: ["Tech", "Tech"],
+  territory: ["Territorium", "Territory"],
+  fixer: ["Fixer", "Fixer"],
+  hidden: ["Verborgen", "Hidden"],
+  nomad: ["Nomad", "Nomad"],
+  unique: ["Einzigartig", "Unique"],
+  solo: ["Solo", "Solo"],
+  region: ["Region", "Region"],
+  noisy: ["Auffällig", "Noisy"],
+  rip: ["RIP", "RIP"],
+  virus: ["Virus", "Virus"],
 };
 
 const artwork = await readFile(path.join(assetRoot, "art/manifest.json"));
@@ -66,10 +126,20 @@ const catalog = Object.values(createRuntimeCardsById())
   .filter((card) => card.setId === setId)
   .sort((a, b) => a.catalogCardId - b.catalogCardId);
 assert.equal(assets.length, catalog.length);
+if (preview)
+  assert.equal(
+    catalog.length,
+    previewCount,
+    "The untitled preview is scoped to the existing 124 printings.",
+  );
 const assetsByPrinting = new Map(
   assets.map((asset) => [asset.printingId, asset]),
 );
 assert.equal(assetsByPrinting.size, assets.length);
+const artworkBindingsByPrinting = Object.fromEntries(
+  // Bind the original hash and any per-printing crop or other render input.
+  assets.map((asset) => [asset.printingId, hash(JSON.stringify(asset))]),
+);
 const authoringCatalog = JSON.parse(
   await readFile(
     new URL(
@@ -87,6 +157,8 @@ const renderPaths = [
   authoringCatalog.rendering.frames,
   ...authoringCatalog.rendering.dependencies,
   "scripts/lib/corp-card-renderer.mjs",
+  "scripts/lib/rip-title-font.mjs",
+  "scripts/lib/rip-existing-faces.mjs",
 ];
 const sourceHashes = {
   artworkManifest: hash(artwork),
@@ -117,7 +189,8 @@ for (const source of catalog) {
     `Artwork binding: ${printingId}`,
   );
   assert.ok(asset.prompt?.trim(), `Artwork prompt missing: ${printingId}`);
-  const art = await readFile(path.join(assetRoot, "art", asset.file));
+  const artPath = path.join(assetRoot, "art", asset.file);
+  const art = await readFile(artPath);
   assert.equal(hash(art), asset.sha256, `Artwork changed: ${printingId}`);
   assert.equal(
     art.readUInt32BE(0),
@@ -140,15 +213,18 @@ for (const source of catalog) {
       ? "node"
       : source.type === "program" && subtypes.includes("icebreaker")
         ? "icebreaker"
-        : source.type;
+        : source.type === "event"
+          ? "prep"
+          : source.type;
   const profile = families[family];
   assert.ok(profile, `Unsupported frame type: ${printingId}`);
   const iceKind = subtypes.find((subtype) =>
-    ["sentry", "code_gate"].includes(subtype),
+    ["sentry", "code_gate", "wall"].includes(subtype),
   );
   const strength = strengthModel.kind === "fixed" ? strengthModel.value : null;
   const cost =
-    family === "operation" && source.playCost?.kind === "fixed"
+    (family === "operation" || family === "prep") &&
+    source.playCost?.kind === "fixed"
       ? source.playCost.credits
       : numeric[profile.cost];
   assert.ok(
@@ -194,6 +270,22 @@ for (const source of catalog) {
       (isProgram ? ` – ${numeric.memoryCost} MU` : "");
     const paragraphs = text.rulesText.split(/\n\s*\n/u);
     record.title[locale] = text.title;
+    const geometry = normalCardGeometry(cardId, family, iceKind);
+    // Keep the complete, unabridged loss-condition reminder in the standard
+    // agenda window, without shrinking the type below the published minimum.
+    if (cardId === 1101) geometry.rules.lineHeight = 1.05;
+    // Keep the full German conditions in the standard rule windows.
+    if (
+      locale === "de" &&
+      ["RIP-C048", "RIP-C050", "RIP-C074", "RIP-C075"].includes(
+        source.collectorNumber,
+      )
+    ) {
+      geometry.rules.fontFamily = '"Arial Narrow",Arial,sans-serif';
+      geometry.rules.lineHeight = 1.04;
+    }
+    if (locale === "de" && source.collectorNumber === "RIP-C025")
+      geometry.rules.lineHeight = 1.06;
     return {
       id: `${printingId}-${locale}`,
       locale,
@@ -215,21 +307,27 @@ for (const source of catalog) {
       typeLabel,
       cost,
       costLabel:
-        { agenda: "ADV", ice: "REZ", node: "REZ" }[family] ??
+        { agenda: "ADV", ice: "REZ", node: "REZ", upgrade: "REZ" }[family] ??
         (locale === "de" ? "KOSTEN" : "COST"),
       strength,
       points: numeric.agendaPoints,
       pointsLabel: locale === "de" ? "PUNKTE" : "POINTS",
       trash: numeric.trashCost,
       footer: `REPEAT INTRUSION PATTERNS / ${source.collectorNumber}`,
-      geometry: normalCardGeometry(cardId, family, iceKind),
+      geometry,
     };
   });
-  cards.push({ record, art, faces });
+  cards.push(
+    preview
+      ? { record, artPath, artSHA256: asset.sha256, faces }
+      : { record, art, faces },
+  );
 }
 
 if (checkOnly) {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
+  const byteCount = await verifyExistingRipFaces(manifest, imageRoot);
+  console.log(`RIP_EXISTING_CARD_BYTES_VERIFIED ${byteCount}`);
   assert.deepEqual(
     manifest.sourceHashes,
     sourceHashes,
@@ -240,57 +338,168 @@ if (checkOnly) {
     cards.map(({ record }) => record),
     "CardSpec or printing changed.",
   );
-  for (const card of manifest.cards) {
-    for (const locale of languages) {
-      const face = card[locale];
-      assert.match(face.sha256, /^[a-f0-9]{64}$/u);
-      assert.equal(
-        face.file,
-        `${imageDirectory}/${card.printingId}-${locale}-${face.sha256.slice(0, 16)}.webp`,
-      );
-      assert.equal(
-        hash(await readFile(path.join(imageRoot, face.file))),
-        face.sha256,
-      );
-    }
-  }
+  assert.deepEqual(
+    manifest.artworkBindingsByPrinting,
+    artworkBindingsByPrinting,
+    "RIP artwork binding changed.",
+  );
   console.log(`RIP_CARD_FACES_VERIFIED ${cards.length * languages.length}`);
 } else {
-  const browser = await chromium.launch({ headless: true });
+  const previous = newOnly
+    ? JSON.parse(await readFile(manifestPath, "utf8"))
+    : undefined;
+  if (previous) {
+    await verifyExistingRipFaces(previous, imageRoot);
+    assertRipPartialRenderSafe(
+      previous,
+      sourceHashes,
+      artworkBindingsByPrinting,
+      cards.map(({ record }) => record),
+    );
+  }
+  const previousById = new Map(
+    (previous?.cards ?? []).map((card) => [card.cardId, card]),
+  );
+  const renderBatch = cards.filter(
+    ({ record }) => !previousById.has(record.cardId),
+  );
+  for (const { record } of cards) {
+    const prior = previousById.get(record.cardId);
+    if (!prior) continue;
+    const { de, en, ...printed } = prior;
+    assert.deepEqual(
+      printed,
+      record,
+      `Retained printed specification changed: ${record.printingId}`,
+    );
+    record.de = de;
+    record.en = en;
+  }
+  const launch = () =>
+    chromium.launch({
+      headless: true,
+      ...(process.env.NETGRID_CARD_CHROMIUM_PATH
+        ? { executablePath: process.env.NETGRID_CARD_CHROMIUM_PATH }
+        : {}),
+    });
+  let browser = await launch();
   try {
-    const page = await browser.newPage({
+    let page = await browser.newPage({
       viewport: { width: WIDTH, height: HEIGHT },
     });
+    const cdp = preview ? null : await page.context().newCDPSession(page);
+    const renderFaces = renderBatch.flatMap(({ faces }) => faces);
+    if (!preview && renderFaces.length) {
+      const fonts = await preflightRipImpact(page, cdp, renderFaces);
+      console.log(`RIP_TITLE_PLATFORM_FONTS ${fonts.join(", ")}`);
+    }
     const layouts = await layoutCardFaces(
       page,
-      cards.flatMap(({ faces }) => faces),
+      preview
+        ? renderFaces.map((face) => ({ ...face, title: "" }))
+        : renderFaces,
     );
-    for (const { faces } of cards) {
-      for (const face of faces) {
-        const layout = layouts[face.id];
-        assert.ok(
-          !layout.belowProfileMinimum,
-          `RULE_TEXT_EXCEEDS_FRAME: ${face.id} (${layout.ruleFont}px)`,
-        );
+    const overflows = renderFaces
+      .filter(({ id }) => layouts[id].belowProfileMinimum)
+      .map(({ id }) => `${id} (${layouts[id].ruleFont}px)`);
+    assert.equal(
+      overflows.length,
+      0,
+      `RULE_TEXT_EXCEEDS_FRAME: ${overflows.join(", ")}`,
+    );
+    const destination = preview
+      ? await createRipPreviewDirectory(root, preview)
+      : imageRoot;
+    const directory = preview ? "cards" : imageDirectory;
+    await mkdir(path.join(destination, directory), { recursive: true });
+    let previewPrintings = 0;
+    const reopenPreviewBrowser = async () => {
+      await browser.close();
+      browser = await launch();
+      page = await browser.newPage({
+        viewport: { width: WIDTH, height: HEIGHT },
+      });
+    };
+    for (const { art, artPath, artSHA256, faces, record } of renderBatch) {
+      // Cap long-run Chromium state at one printing while keeping one worker.
+      // PNG data is read one printing at a time in this offline export.
+      if (preview) {
+        if (previewPrintings++ % 8 === 0) await reopenPreviewBrowser();
+        else {
+          await page.close();
+          page = await browser.newPage({
+            viewport: { width: WIDTH, height: HEIGHT },
+          });
+        }
       }
-    }
-    await mkdir(path.join(imageRoot, imageDirectory), { recursive: true });
-    for (const { art, faces, record } of cards) {
-      const artDataUrl = `data:image/png;base64,${art.toString("base64")}`;
+      const artBytes = preview ? await readFile(artPath) : art;
+      if (preview)
+        assert.equal(
+          hash(artBytes),
+          artSHA256,
+          `Artwork changed: ${record.printingId}`,
+        );
+      const artDataUrl = `data:image/png;base64,${artBytes.toString("base64")}`;
       for (const face of faces) {
         const layout = layouts[face.id];
-        const svg = cardSvg(face, layout, {
+        const frame = cardSvg(preview ? { ...face, title: "" } : face, layout, {
           illustration: "generated",
           artDataUrl,
         });
-        const webp = await encodeFullCardImage(
-          await writeCardFace(page, { svg, width: WIDTH, height: HEIGHT }),
-        );
+        const svg = preview ? frame : bindRipImpactTitle(frame, face, layout);
+        let png;
+        for (let attempt = 0; ; attempt++) {
+          try {
+            png = await writeCardFace(page, {
+              svg,
+              width: WIDTH,
+              height: HEIGHT,
+            });
+            if (preview) await assertRipPreviewFields(page, face, layout);
+            else
+              await assertRipImpactGlyphs(
+                cdp,
+                ripTitleSelector(face.id),
+                face.id,
+              );
+            break;
+          } catch (error) {
+            if (
+              !preview ||
+              attempt >= 2 ||
+              !/Page crashed|Target page, context or browser has been closed/u.test(
+                error.message,
+              )
+            )
+              throw error;
+            console.warn(`RIP_PREVIEW_BROWSER_RETRY ${face.id} ${attempt + 1}`);
+            await reopenPreviewBrowser();
+          }
+        }
+        const webp = await encodeFullCardImage(png);
         const sha256 = hash(webp);
-        const file = `${imageDirectory}/${face.id}-${sha256.slice(0, 16)}.webp`;
-        await writeCardImageAtomically(path.join(imageRoot, file), webp);
-        record[face.locale] = { file, sha256 };
-        console.log(`${face.id}: ${layout.ruleFont}px`);
+        const file = preview
+          ? `${directory}/${face.id}-untitled-preview.webp`
+          : `${directory}/${face.id}-${sha256.slice(0, 16)}.webp`;
+        await writeCardImageAtomically(path.join(destination, file), webp);
+        record[face.locale] = preview
+          ? {
+              file,
+              sha256,
+              language: face.locale,
+              finalTitle: record.title[face.locale],
+              dimensions: { width: WIDTH, height: HEIGHT },
+              titleProfile: {
+                family: face.family,
+                ...(face.iceKind ? { iceKind: face.iceKind } : {}),
+                ...face.geometry.title,
+                fontFamily: "Impact",
+              },
+            }
+          : { file, sha256 };
+        console.log(
+          `${face.id}: ${layout.ruleFont}px${preview ? " " + sha256 : ""}`,
+        );
       }
     }
     const manifest = {
@@ -298,12 +507,64 @@ if (checkOnly) {
       setId,
       imageFormat: "full_card",
       sourceHashes,
+      artworkBindingsByPrinting,
+      ...(previous
+        ? Object.fromEntries(
+            Object.entries(previous).filter(
+              ([key]) =>
+                ![
+                  "schemaVersion",
+                  "setId",
+                  "imageFormat",
+                  "sourceHashes",
+                  "artworkBindingsByPrinting",
+                  "cards",
+                ].includes(key),
+            ),
+          )
+        : {}),
       cards: cards.map(({ record }) => record),
     };
-    await writeCardImageAtomically(
-      manifestPath,
-      Buffer.from(await format(JSON.stringify(manifest), { parser: "json" })),
-    );
+    if (preview) {
+      const completed = manifest.cards.flatMap(({ de, en }) => [
+        de.file,
+        en.file,
+      ]);
+      assert.equal(new Set(completed).size, previewCount * languages.length);
+      const previewManifest = {
+        ...manifest,
+        schemaVersion: "netgrid-rip-untitled-preview-v1",
+        imageFormat: "untitled_preview",
+        activate: false,
+        previewRendererSHA256: hash(
+          await readFile(
+            new URL("./lib/rip-untitled-preview.mjs", import.meta.url),
+          ),
+        ),
+        width: WIDTH,
+        height: HEIGHT,
+        printingCount: previewCount,
+        imageCount: completed.length,
+      };
+      await writeCardImageAtomically(
+        path.join(destination, "index.html"),
+        Buffer.from(ripPreviewGallery(manifest.cards)),
+      );
+      await writeCardImageAtomically(
+        path.join(destination, "manifest.json"),
+        Buffer.from(
+          await format(JSON.stringify(previewManifest), { parser: "json" }),
+        ),
+      );
+      console.log(
+        `RIP_UNTITLED_PREVIEW_VERIFIED ${completed.length} ${destination}`,
+      );
+    } else {
+      await writeCardImageAtomically(
+        manifestPath,
+        Buffer.from(await format(JSON.stringify(manifest), { parser: "json" })),
+      );
+    }
   } finally {
     await browser.close();
   }

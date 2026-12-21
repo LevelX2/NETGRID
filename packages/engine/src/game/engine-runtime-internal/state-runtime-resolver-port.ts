@@ -122,6 +122,7 @@ export type StateRuntimeResolverPort = {
     legalAction: LegalAction,
   ) => boolean;
   parseVirusCounterPurgePreserveOption: (
+    state: GameState,
     optionId: string,
   ) => VirusCounterPurgePreserveTarget | undefined;
   resolveVirusCounterPurgePreserveChoice: (
@@ -134,6 +135,7 @@ export type StateRuntimeResolverPort = {
     state: GameState,
     amount: number,
     cardType: CardDefinition["type"],
+    payload?: LegalAction["payload"],
   ) => boolean;
   runnerCostPenaltySupportCreditCapacity: (state: GameState) => number;
   openRunnerCostPenaltySupportWindow: (

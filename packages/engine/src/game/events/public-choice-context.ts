@@ -6,6 +6,7 @@ import {
 } from "@netgrid/shared";
 import { RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID } from "../../mechanics/public-payload-schema";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
+import { dueCorpStartIceConvoy } from "../play/corp-start-ice-convoy";
 
 export function applyPublicChoiceContext(
   state: GameState,
@@ -63,6 +64,9 @@ export function applyPublicChoiceContext(
   }
   if (startOrder?.source.startsWith("corp_start.order:")) {
     if (
+      startOrder.side !== "corp" ||
+      startOrder.source !== `corp_start.order:${state.stateVersion}` ||
+      startOrder.options.length < 2 ||
       startOrder.choiceId !== `corp_start_order_${state.stateVersion}` ||
       startOrder.stateVersion !== state.stateVersion
     )
@@ -74,9 +78,11 @@ export function applyPublicChoiceContext(
       if (
         !id ||
         !source ||
+        option.id !== "source_" + id ||
         zone?.side !== "corp" ||
         !(
           (zone.zone === "scoreArea" && state.corp.scoreArea.includes(id)) ||
+          (zone.zone === "serverIce" && dueCorpStartIceConvoy(state, id)) ||
           (zone.zone === "serverRoot" &&
             source.rezzed &&
             state.corp.servers.some(
@@ -88,7 +94,7 @@ export function applyPublicChoiceContext(
         throw Error("public_corp_start_order_source_invalid");
       return {
         definitionId: source.definitionId,
-        location: zone.zone === "serverRoot" ? zone.serverId : "scoreArea",
+        location: "serverId" in zone ? zone.serverId : "scoreArea",
       };
     });
     context.corpStartOrderSourceDefinitionIds = sources
@@ -251,6 +257,7 @@ export function applyPublicChoiceContext(
       "enteredMaintenance",
       "sourceTrashed",
       "paidCredits",
+      "corpStartOverloadAdvancePaid",
       "finalAmount",
       "damagePreventionBypassPaid",
       "damagePreventionBypassCostPerDamage",
@@ -270,6 +277,7 @@ export function applyPublicChoiceContext(
       "accessedFromZone",
       "ambushPaymentAmount",
       "ambushPaidCost",
+      "ambushPaidDamage",
       "ambushPaymentDeclined",
       "hiddenResourcePostMeatDamageDecision",
       "discardedHqCount",

@@ -1,6 +1,9 @@
 import type {
-  ApiAccountActivePublicMatchIds,
+  ApiAccountActiveMatches,
+  ApiAdminInvitation,
+  ApiInvitationAction,
   ApiJoinMatchResponse,
+  InvitationEmail,
 } from "@netgrid/shared";
 
 import { configuredServerHttp } from "../../lib/server-endpoint";
@@ -28,6 +31,10 @@ export type AccountSessionSelf = {
 export type AccountAccessMode = "invite_only" | "simple" | "protected";
 
 export type AccountAccessPolicy = {
+  webUpdatesEnabled?: boolean;
+  issueReportingEnabled?: boolean;
+  invitationMailEnabled?: boolean;
+  accountEmailMode?: "off" | "optional" | "required";
   mode: AccountAccessMode;
   source: "configured_default" | "persisted";
   selfServiceEnabled: boolean;
@@ -123,7 +130,13 @@ export function loginAccount(
 }
 
 export function acceptAccountInvite(
-  input: { inviteToken: string; password: string; deviceLabel?: string },
+  input: {
+    inviteToken: string;
+    loginName: string;
+    displayName: string;
+    password: string;
+    deviceLabel?: string;
+  },
   fetcher: AccountFetch = fetch,
 ): Promise<AccountSessionPayload> {
   return accountRequest(
@@ -132,6 +145,8 @@ export function acceptAccountInvite(
     {
       method: "POST",
       body: JSON.stringify({
+        loginName: input.loginName,
+        displayName: input.displayName,
         password: input.password,
         ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),
       }),
@@ -184,15 +199,15 @@ export function changeAccountPassword(
   });
 }
 
-export function loadAccountActivePublicMatchIds(
+export function loadAccountActiveMatches(
   fetcher: AccountFetch = fetch,
-): Promise<ApiAccountActivePublicMatchIds> {
-  return accountRequest(fetcher, "/api/account/active-public-match-ids", {
+): Promise<ApiAccountActiveMatches> {
+  return accountRequest(fetcher, "/api/account/active-matches", {
     method: "GET",
   });
 }
 
-export function rejoinAccountPublicMatch(
+export function rejoinAccountMatch(
   input: { matchId: string; csrfToken: string },
   fetcher: AccountFetch = fetch,
 ): Promise<ApiJoinMatchResponse> {
@@ -204,19 +219,62 @@ export function rejoinAccountPublicMatch(
 }
 
 export function createAccountInvite(
-  input: { loginName: string; displayName: string; csrfToken: string },
+  input: { csrfToken: string; note: string },
   fetcher: AccountFetch = fetch,
 ): Promise<{
+  inviteId: string;
   inviteToken: string;
-  invite: { loginName: string; displayName: string; expiresAt: string };
+  invite: {
+    loginName?: string;
+    displayName?: string;
+    expiresAt: string | null;
+  };
 }> {
   return accountRequest(fetcher, "/api/account/admin/invites", {
     ...mutation(input.csrfToken),
-    body: JSON.stringify({
-      loginName: input.loginName,
-      displayName: input.displayName,
-    }),
+    body: JSON.stringify({ note: input.note }),
   });
+}
+
+export async function emailInvitation(
+  input: InvitationEmail,
+  csrfToken: string,
+): Promise<void> {
+  const reply = await accountRequest<{ accepted: boolean }>(
+    fetch,
+    "/api/account/admin/invites/email",
+    { ...mutation(csrfToken), body: JSON.stringify(input) },
+  );
+  if (reply.accepted !== true) throw new Error("invitation_mail_unconfirmed");
+}
+
+export function listInvitations(): Promise<{
+  invitations: ApiAdminInvitation[];
+}> {
+  return accountRequest(fetch, "/api/account/admin/invites", {
+    method: "GET",
+    cache: "no-store",
+  });
+}
+export function manageInvitation(
+  item: ApiAdminInvitation,
+  action: ApiInvitationAction,
+  csrfToken: string,
+): Promise<{ ok: true }> {
+  return accountRequest(
+    fetch,
+    "/api/account/admin/invites/" +
+      encodeURIComponent(item.inviteId) +
+      "/" +
+      action,
+    {
+      ...mutation(csrfToken),
+      body: JSON.stringify({
+        expectedStatus: item.status,
+        confirmDelete: action === "delete",
+      }),
+    },
+  );
 }
 
 export function createAccountReset(
@@ -229,12 +287,35 @@ export function createAccountReset(
   });
 }
 
-export function inviteTokenFromLocation(search: string): string {
-  return new URLSearchParams(search).get("invite")?.trim() ?? "";
+export function inviteTokenFromLocation(search: string, hash = ""): string {
+  const params = hash.startsWith("#invite=") ? hash.slice(1) : search;
+  return new URLSearchParams(params).get("invite")?.trim() ?? "";
 }
 
-export function resetTokenFromLocation(search: string): string {
-  return new URLSearchParams(search).get("reset")?.trim() ?? "";
+export function resetTokenFromLocation(search: string, hash = ""): string {
+  const params = hash.startsWith("#reset=") ? hash.slice(1) : search;
+  return new URLSearchParams(params).get("reset")?.trim() ?? "";
+}
+
+export function emailStatus() {
+  return accountRequest<{ verified: boolean }>(
+    fetch,
+    "/api/account/email/status",
+    { method: "GET", cache: "no-store" },
+  );
+}
+export function bindEmail(
+  input: { email: string; password: string } | { token: string },
+  csrfToken: string,
+) {
+  return accountRequest<{ accepted?: boolean; verified?: boolean }>(
+    fetch,
+    "/api/account/email/" + ("token" in input ? "confirm" : "bind"),
+    {
+      ...mutation(csrfToken),
+      body: JSON.stringify(input),
+    },
+  );
 }
 
 function mutation(csrfToken: string): RequestInit {

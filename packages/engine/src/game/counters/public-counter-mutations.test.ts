@@ -5,7 +5,7 @@ import {
   canonicalPublicCounterMutations,
   publicCounterMutation,
   publicCounterMutationsForEvent,
-} from "./public-counter-mutations";
+} from "../../mechanics/public-counter-mutations";
 
 describe("public counter mutations", () => {
   const state = {

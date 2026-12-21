@@ -99,17 +99,6 @@ export function finishTurn(s: GameState, side: Side) {
 export function nextCorpTurn(s: GameState) {
   return finishTurn(finishTurn(s, "corp"), "runner");
 }
-export function withdraw(s: GameState, amount: number) {
-  const choice = s.pendingChoice!;
-  return apply(
-    s,
-    offer(s, "corp", (a) => a.type === "resolve_choice"),
-    {
-      choiceId: choice.choiceId,
-      selectedOptionIds: [choice.options.find((o) => o.value === amount)!.id],
-    },
-  );
-}
 export function mandatoryDraw(s: GameState) {
   return apply(
     s,

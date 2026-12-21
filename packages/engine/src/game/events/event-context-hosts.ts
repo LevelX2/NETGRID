@@ -9,6 +9,10 @@ import {
   publicContextForAction,
   type PublicContextForActionDependencies,
 } from "../../public-context";
+import {
+  runRemainderStrengthBonusForBreaker,
+  temporaryBreakerStrengthBonusUntilEndOfTurn,
+} from "../state/temporary-breaker-strength";
 import type { BreachStateHost } from "../access/breach-state";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
 import { configureBuildEventHost, type BuildEventHost } from "./build-event";
@@ -70,7 +74,11 @@ export function createEventContextHostComposition(
       mustInstance(state.cardInstances, cardId).strengthModifier +
       cards.hostedProgramStrengthModifier(state, cardId) -
       cards.cardCounter(state, cardId, "breaker_strength_penalty") +
+      cards.cardCounter(state, cardId, "breaker_strength_bonus") +
+      cards.cardCounter(state, cardId, "hack") +
       icebreakerStrengthModifierFromDeclarativeCounters(state, cardId) +
+      temporaryBreakerStrengthBonusUntilEndOfTurn(state, cardId) +
+      runRemainderStrengthBonusForBreaker(state.run, cardId) +
       icebreakerStrengthModifier(state, cardId),
     creditCostForAction: context.creditCostForAction,
     definitionFor,

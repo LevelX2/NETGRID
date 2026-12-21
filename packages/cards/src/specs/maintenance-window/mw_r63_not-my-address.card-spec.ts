@@ -4,19 +4,24 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(1226),
-    title: "Not My Address",
+    title: "Ripcord",
     side: "runner",
     cardType: "resource",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Install this resource face down.\nWhen you would receive at least 1 tag, you may trash this resource as a cost: Avoid 1 of those tags and draw 1 card.",
+      "Install this resource face down.\nWhen you would receive a tag during a run, you may trash this resource. If you do, avoid 1 of those tags and end the run.",
     localizations: {
-      de: {
-        title: "Nicht meine Adresse",
+      fr: {
+        title: "Cordon de largage",
         rulesText:
-          "Installiere diese Ressource verdeckt.\nWenn du mindestens 1 Tag erhalten würdest, darfst du diese Ressource als Kosten trashen: Vermeide 1 dieser Tags und ziehe 1 Karte.",
+          "Installez cette ressource face cachée.\nLorsque vous êtes sur le point de recevoir un tag pendant un piratage, vous pouvez effacer cette ressource. Si vous le faites, évitez 1 de ces tags et mettez fin au piratage.",
+      },
+      de: {
+        title: "Reißleine",
+        rulesText:
+          "Installiere diese Ressource verdeckt.\nWürdest du während eines Runs einen Tag erhalten, darfst du diese Ressource trashen. Vermeide dann 1 dieser Tags und beende den Run.",
       },
     },
   },
@@ -36,7 +41,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: ["hidden"],
       numeric: {
-        installCost: 1,
+        installCost: 0,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -53,11 +58,8 @@ export const cardSpec = {
         kind: "avoid_tag",
         amount: 1,
         cost: { kind: "trash_source" },
-        onAvoid: {
-          kind: "draw_cards",
-          recipient: "runner",
-          amount: 1,
-        },
+        activeOnlyDuring: "during_run",
+        onAvoid: { kind: "end_run" },
         priority: 120,
         visibility: "public",
       },

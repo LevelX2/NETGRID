@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 
@@ -132,7 +133,7 @@ export function runnerTargetedBypassPlanCommitment(params: {
         input.playerView.own.credits,
         rig,
       ),
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       visibleRunnerPathTraceContext(input),
     );
@@ -151,7 +152,7 @@ export function runnerTargetedBypassPlanCommitment(params: {
         remainingIce,
         rig,
         runnerRunPathCreditBudgetWithVisiblePools(projectedCredits, rig),
-        server.root,
+        visibleInstalledRoot(server),
         input.playerView.opponent.credits,
         visibleRunnerPathTraceContext(input),
       );

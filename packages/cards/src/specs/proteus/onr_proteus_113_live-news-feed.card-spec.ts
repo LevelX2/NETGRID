@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. If successful, take two tags and give the Corp 1 Bad Publicity per black ice encountered, 1 per Black Ops card it rezzed, and 1 per Black Ops agenda you liberated during the run.\n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
     localizations: {
+      fr: {
+        title: "Journal en direct",
+        rulesText:
+          "Effectuez un piratage. S’il réussit, recevez deux tags et donnez à la Corpo 1 point de mauvaise publicité par glace noire rencontrée, 1 par carte Opération secrète qu’elle a rezzée et 1 par Agenda Opération secrète que vous avez volé pendant ce piratage.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
+      },
       de: {
         title: "Live auf Sendung",
         rulesText:

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { createElement, type ReactNode } from "react";
@@ -7,20 +8,36 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import {
   freshlyRiggedFixture,
-  playFreshlyRigged,
   freshlyRiggedAccess,
 } from "../../../packages/engine/src/test-fixtures/freshly-rigged-fixture";
 import { CardActionsPopover } from "../features/cards/CardActionsPopover";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { boardCardActionLabel } from "./action-board-ui";
+import {
+  boardCardActionLabel,
+  choiceOptionPresentationLabel,
+  choicePromptPresentationLabel,
+} from "./action-board-ui";
+import {
+  apply,
+  applyChoice,
+  moveRunnerCardCopyToGrip,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { cardSpec as rigged } from "../../../packages/cards/src/specs/maintenance-window/mw_r70_freshly-rigged.card-spec";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
-it.each(["de", "en", "fr"] as const)(
-  "renders native/numbered central targets and the actual source, run and stored access count in %s",
-  (locale) => {
+it.each([
+  ["de", "hardware"],
+  ["en", "hardware"],
+  ["fr", "hardware"],
+  ["de", "program"],
+  ["en", "program"],
+  ["fr", "program"],
+] as const)(
+  "renders the required installation, central choices and real access count in %s with a %s from Grip",
+  (locale, origin) => {
     const translate = createTranslator({
       locale,
       messages: messages[locale],
@@ -42,17 +59,27 @@ it.each(["de", "en", "fr"] as const)(
         timeZone: "UTC",
         children: child,
       });
-    const f = freshlyRiggedFixture();
+    const f = freshlyRiggedFixture(false);
+    const target = moveRunnerCardCopyToGrip(
+      f.state,
+      origin === "hardware" ? 351 : 220,
+    );
+    const rule = rigged.engine.runnerEventLongtail;
     const native = getPlayerView(f.state, "runner");
     for (const view of [native, buildMatchPlayerOffer(native)]) {
       const actions = view.legalActions.filter((a) => a.source === f.id);
       const labels = actions.map((a) =>
         boardCardActionLabel(view, a, presentations, locale),
       );
-      expect(actions).toHaveLength(2);
-      expect(new Set(labels).size).toBe(2);
-      for (const server of ["HQ", locale === "de" ? "F&E" : "R&D"])
-        expect(labels.some((label) => label.includes(server))).toBe(true);
+      expect(actions).toHaveLength(1);
+      expect(actions[0]!.type).toBe("play_event");
+      expect(actions[0]!.costs).toEqual([
+        {
+          clicks: 1 + rule.additionalClicks,
+          credits: rigged.engine.characteristics.playCost.credits,
+        },
+      ]);
+      expect(labels[0]).toBeTruthy();
       for (const label of labels)
         expect(label).not.toContain(presentations[1240]!.title);
       const menu = renderToStaticMarkup(
@@ -66,16 +93,58 @@ it.each(["de", "en", "fr"] as const)(
             onAction: () => {},
           }),
         ),
-      ).replace(/&amp;/g, "&");
-      for (const label of labels) expect(menu).toContain(label);
-      expect(menu.match(/role="menuitem"/g)).toHaveLength(2);
+      );
+      for (const label of labels) expect(markupText(menu)).toContain(label);
+      expect(menu.match(/role="menuitem"/g)).toHaveLength(1);
+    }
+    const opening = apply(
+      f.state,
+      "runner",
+      (a) => a.source === f.id && a.type === "play_event",
+    );
+    expect(opening.run).toBeUndefined();
+    expect(
+      getPlayerView(opening, "corp").pendingChoice?.options ?? [],
+    ).toHaveLength(0);
+    const selected = opening.pendingChoice!.options.find(
+      (o) => o.runnerInstallAction?.payload?.cardId === target,
+    );
+    expect(selected, "Required installation from Grip").toBeDefined();
+    const installed = applyChoice(opening, "runner", selected!.id);
+    expect([
+      ...installed.runner.rig.hardware,
+      ...installed.runner.rig.programs,
+    ]).toContain(target);
+    expect(installed.run).toBeUndefined();
+    const selection = getPlayerView(installed, "runner");
+    for (const view of [selection, buildMatchPlayerOffer(selection)]) {
+      const choice = view.pendingChoice!;
+      expect(choice.presentationKey).toBe("runner_install_then_central_run");
+      expect(choicePromptPresentationLabel(choice, locale)).toContain(
+        locale === "fr" ? "QG" : "HQ",
+      );
+      expect(choice.options.map((o) => o.value)).toEqual(rule.allowedServers);
+      const labels = choice.options.map((o) =>
+        choiceOptionPresentationLabel(choice, o, locale, presentations, view),
+      );
+      expect(labels).toEqual([
+        locale === "fr" ? "QG" : "HQ",
+        locale === "de" ? "F&E" : "R&D",
+      ]);
     }
     for (const server of ["hq", "rd"])
       for (const side of ["runner", "corp"] as const)
         for (const detailMode of ["simple", "full"] as const) {
           const state = freshlyRiggedAccess(
-            playFreshlyRigged(f.state, f.id, server),
+            applyChoice(installed, "runner", server),
           );
+          const stored =
+            1 +
+            rule.additionalAccesses +
+            (origin === "hardware" && server === "rd" ? 1 : 0);
+          expect(
+            state.run!.breach!.queue.filter((entry) => entry.zone === server),
+          ).toHaveLength(stored);
           const events = getPlayerView(state, side).publicEvents.slice(
             f.state.eventLog.length,
           );
@@ -93,14 +162,14 @@ it.each(["de", "en", "fr"] as const)(
               }),
             ),
           );
-          const text = html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+          const text = markupText(html);
           expect(text).toContain(presentations[1240]!.title);
           expect(text).toContain(
-            server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+            server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
           );
           if (detailMode === "full")
             expect(text).toContain(
-              translate("details.storedAccessCount", { amount: 3 }),
+              translate("details.storedAccessCount", { amount: stored }),
             );
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,

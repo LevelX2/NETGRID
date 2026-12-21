@@ -30,6 +30,21 @@ export function executeHiddenInformationEffect(
       mergePublicPayload(publicPayload, result.publicPayload);
       return true;
     }
+    case "shuffle_runner_pile": {
+      if (
+        !context.shuffleRunnerPile ||
+        !["stack", "heap"].includes(effect.pile) ||
+        (effect.pile === "stack" &&
+          effect.visibility !== "hidden_info_barrier") ||
+        (effect.pile === "heap" && effect.visibility !== "public")
+      )
+        throw Error("runner_pile_shuffle_contract_invalid");
+      mergePublicPayload(
+        publicPayload,
+        context.shuffleRunnerPile(effect.pile).publicPayload,
+      );
+      return true;
+    }
     case "private_look": {
       if (effect.visibility !== "hidden_info_barrier")
         throw new Error("private_look visibility must be hidden_info_barrier.");
@@ -37,8 +52,17 @@ export function executeHiddenInformationEffect(
         throw new Error(
           "private_look effect requires a startPrivateLook execution context.",
         );
-      if (effect.zone !== "rd" && effect.zone !== "hq")
-        throw new Error("private_look supports only R&D and HQ.");
+      if (
+        effect.zone !== "rd" &&
+        effect.zone !== "hq" &&
+        effect.zone !== "runner_stack"
+      )
+        throw new Error("private_look zone unsupported.");
+      if (
+        effect.zone === "runner_stack" &&
+        (effect.insteadOfAccess || effect.count !== 1)
+      )
+        throw Error("private_runner_stack_top_contract_invalid");
       if (
         effect.count !== "all" &&
         (!Number.isInteger(effect.count) || effect.count <= 0)
@@ -78,6 +102,16 @@ export function executeHiddenInformationEffect(
           publicPayload,
           context.exposeInstalledCard!("any_installed").publicPayload,
         );
+      return true;
+    }
+    case "expose_concealed_runner_resource": {
+      assertPublicVisibility(effect.kind, effect.visibility);
+      if (!context.exposeConcealedRunnerResource)
+        throw Error("concealed_runner_resource_expose_context_missing");
+      mergePublicPayload(
+        publicPayload,
+        context.exposeConcealedRunnerResource().publicPayload,
+      );
       return true;
     }
     case "expose_installed_card": {

@@ -27,6 +27,8 @@ import { corpRezOrTrashDefenseChoiceSignal } from "./rez-or-trash-choice";
 import { selectedCorpRezOrTrashIceOptionId } from "./defense-choice-binding";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { moveCorpCardToHq } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 
 const FAO = 298;
 const CARYATID = 71;
@@ -78,12 +80,27 @@ function apply(
   if (!result.ok) throw Error(JSON.stringify(result.error));
   return result.state;
 }
-function fixture(definitionId: number, credits = 20, worm = false) {
+function fixture(
+  definitionId: number,
+  credits = 20,
+  worm = false,
+  reserveBits?: number,
+) {
   let state = createGameAfterSetup({
     matchId: "forced:" + definitionId,
     seed: "forced:" + definitionId,
     agendaPointsToWin: 7,
-    corpDeck,
+    corpDeck:
+      reserveBits === undefined
+        ? corpDeck
+        : {
+            ...corpDeck,
+            cards: [
+              ...corpDeck.cards,
+              { id: 656, quantity: 1 },
+              { id: 1223, quantity: 1 },
+            ],
+          },
     runnerDeck,
   });
   state = apply(
@@ -96,6 +113,18 @@ function fixture(definitionId: number, credits = 20, worm = false) {
     .withCorpIceOnServer("rd", definitionId)
     .withRunnerCredits(20)
     .withRunnerCardInGrip(FAO);
+  let reserve: string | undefined;
+  if (reserveBits !== undefined) {
+    reserve = moveCorpCardToHq(state, 656);
+    removeFromAllZones(state, reserve);
+    state.corp.scoreArea.push(reserve);
+    Object.assign(state.cardInstances[reserve]!, {
+      zone: { side: "corp", zone: "scoreArea" },
+      faceup: true,
+      counters: { bit: reserveBits },
+      scoredAtStateVersion: state.stateVersion,
+    });
+  }
   if (worm) {
     builder.withRunnerProgramInstalled(286);
     state.runner.memoryUsed = 1;
@@ -109,7 +138,9 @@ function fixture(definitionId: number, credits = 20, worm = false) {
   state = apply(
     state,
     getLegalActions(state, "runner").find(
-      (a) => a.type === "play_event" && state.cardInstances[a.source]?.definitionId === FAO,
+      (a) =>
+        a.type === "play_event" &&
+        state.cardInstances[a.source]?.definitionId === FAO,
     )!,
   );
   const target = state.corp.servers
@@ -121,7 +152,7 @@ function fixture(definitionId: number, credits = 20, worm = false) {
     choiceId: choice.choiceId,
     selectedOptionIds: [option.id],
   });
-  return { state, initial, start, target };
+  return { state, initial, start, target, reserve };
 }
 function inputFor(state: GameState, side: "corp" | "runner" = "corp") {
   const deck = side === "corp" ? corpDeck : runnerDeck;
@@ -167,7 +198,9 @@ describe("native mandatory variable ICE rez", () => {
       expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
       expect(
         JSON.stringify(state.eventLog.slice(start).map((e) => e.publicPayload)),
-      ).not.toMatch(new RegExp('"[^"]*definitionId":' + definitionId + "(?=[,}])", "i"));
+      ).not.toMatch(
+        new RegExp('"[^"]*definitionId":' + definitionId + "(?=[,}])", "i"),
+      );
       expect(
         JSON.stringify(state.eventLog.slice(start).map((e) => e.publicPayload)),
       ).not.toContain("forcedIceRezQuote");
@@ -198,11 +231,7 @@ describe("native mandatory variable ICE rez", () => {
           portfolio,
         ),
       ).toBe(selected.id);
-      const after = apply(
-          state,
-          resolve,
-          decision.selectedChoices,
-        ),
+      const after = apply(state, resolve, decision.selectedChoices),
         view = getPlayerView(after, "corp");
       const card = view.servers
         .flatMap((s) => s.ice)
@@ -273,11 +302,17 @@ describe("native mandatory variable ICE rez", () => {
     const choice = input.playerView.pendingChoice!;
     if (resolution?.kind !== "rez_or_trash_ice")
       throw Error("Expected a rez-or-trash decision");
-    const selected = choice.options.find((o) => o.id === resolution.selectedOptionId);
-    expect(selected?.forcedIceRezQuote?.creditsAfterRez).toBeGreaterThanOrEqual(2);
-    expect(choice.options.some((o) =>
-      o.forcedIceRezQuote && o.forcedIceRezQuote.creditsAfterRez < 2,
-    )).toBe(true);
+    const selected = choice.options.find(
+      (o) => o.id === resolution.selectedOptionId,
+    );
+    expect(selected?.forcedIceRezQuote?.creditsAfterRez).toBeGreaterThanOrEqual(
+      2,
+    );
+    expect(
+      choice.options.some(
+        (o) => o.forcedIceRezQuote && o.forcedIceRezQuote.creditsAfterRez < 2,
+      ),
+    ).toBe(true);
   });
   it("handles a single affordable variable variant and a native trash-only choice", () => {
     const one = inputFor(fixture(CARYATID, 7).state);
@@ -320,7 +355,8 @@ describe("native mandatory variable ICE rez", () => {
     if (defect === "missing_run")
       delete (q as Partial<typeof q>).effectiveRunQuote;
     if (defect === "action_choice")
-      currentOffer(input, "resolve_choice").choiceRequirements![0]!.choiceId = "other";
+      currentOffer(input, "resolve_choice").choiceRequirements![0]!.choiceId =
+        "other";
     expect(() =>
       chooseAiAction({ ...input, ...buildAiDecisionInputDto(input) }),
     ).toThrowError(
@@ -357,3 +393,58 @@ describe("native mandatory variable ICE rez", () => {
     ).toBe(true);
   });
 });
+
+it.each([5, 4])(
+  "binds a forced fixed ICE rez only when the automatic reserve actually funds it (%i)",
+  (bits) => {
+    const { state, initial, start, target, reserve } = fixture(
+      1223,
+      0,
+      false,
+      bits,
+    );
+    const input = inputFor(state);
+    const choice = input.playerView.pendingChoice!;
+    const legal = input.legalActions[0]!;
+    const option = choice.options.find((o) => o.id === "rez_ice");
+    if (bits === 5) {
+      expect(option?.forcedIceRezPayment?.payment).toMatchObject({
+        stateVersion: state.stateVersion,
+        targetCardInstanceId: target,
+        creditCost: 5,
+        regularCreditsAvailable: 0,
+        sources: [{ sourceCardInstanceId: reserve, automaticAmount: 5 }],
+      });
+      expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
+        "forcedIceRezPayment",
+      );
+      const tampered = structuredClone(input);
+      tampered.playerView.pendingChoice!.options.find(
+        (o) => o.id === "rez_ice",
+      )!.forcedIceRezPayment!.payment.stateVersion--;
+      expect(() => chooseAiAction(tampered)).toThrow(
+        /missing_plan_module_coverage/,
+      );
+    } else {
+      expect(option).toBeUndefined();
+    }
+    const decision = chooseAiAction(input);
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.defend_servers");
+    expect(decision.actionId).toBe(legal.actionId);
+    expect(selectedOptionId(decision)).toBe(
+      bits === 5 ? "rez_ice" : "trash_ice",
+    );
+    const after = apply(state, legal, decision.selectedChoices);
+    expect(after.corp.credits).toBe(0);
+    expect(after.cardInstances[reserve!]?.counters?.bit ?? 0).toBe(
+      bits === 5 ? 0 : bits,
+    );
+    expect(after.cardInstances[target]!.rezzed).toBe(bits === 5);
+    expect(replayEvents(initial, after.eventLog.slice(start))).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(after),
+    });
+  },
+);

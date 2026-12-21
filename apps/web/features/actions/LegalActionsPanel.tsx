@@ -1,6 +1,11 @@
 "use client";
 
 import { useContext, type ReactNode } from "react";
+import {
+  groupAmountActions,
+  isAmountChoice,
+} from "../../app/action-board/amount-actions";
+import { AmountActions } from "./AmountActions";
 import { useBoardLayout } from "../game-board/BoardLayout";
 import {
   optionPresentation,
@@ -16,6 +21,7 @@ import {
 } from "lucide-react";
 import type { Side, VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
+import { normalAdvanceActionPresentation } from "../../app/normal-advance-actions";
 import { useLocale, useTranslations } from "use-intl/react";
 
 import {
@@ -136,7 +142,7 @@ export function LegalActionsPanel({
   onDiscardChoiceToggle(optionId: SelectionId): void;
   onFieldCardChoiceClear(): void;
   onFieldCardChoiceToggle?(optionIds: SelectionId[]): void;
-  onPriorityWindowHoldEnabled(enabled: boolean): void;
+  onPriorityWindowHoldEnabled?: ((enabled: boolean) => void) | undefined;
   enrichCard(card: VisibleCard): DisplayVisibleCard;
   connection: "offline" | "connecting" | "online";
   onClearContext(): void;
@@ -156,10 +162,30 @@ export function LegalActionsPanel({
     );
   const menuActions = (actions: LegalAction[]) =>
     iceRepairSelection ? iceCounterRepairMenuActions(actions) : actions;
-  const actionLabel = (action: LegalAction) =>
-    iceRepairSelection && iceCounterRepairGroupKey(action) !== null
-      ? actionPresentationText(locale, "actionRepairIce")
-      : runAwareActionButtonLabel(view, action, cardPresentationsById, locale);
+  const actionLabels = (action: LegalAction) => {
+    const advance = normalAdvanceActionPresentation(
+      action,
+      cardPresentationsById,
+      locale,
+    );
+    if (advance)
+      return {
+        label: advance.tooltip,
+        displayLabel: advance.label,
+        tooltipLabel: advance.tooltip,
+      };
+    return {
+      label:
+        iceRepairSelection && iceCounterRepairGroupKey(action) !== null
+          ? actionPresentationText(locale, "actionRepairIce")
+          : runAwareActionButtonLabel(
+              view,
+              action,
+              cardPresentationsById,
+              locale,
+            ),
+    };
+  };
   const selectAction = (action: LegalAction) => {
     if (iceRepairSelection && iceCounterRepairGroupKey(action) !== null)
       iceRepairSelection.begin(action);
@@ -329,6 +355,7 @@ export function LegalActionsPanel({
         />
       );
     }
+    const numeric = isAmountChoice(genericChoice);
     const trace = traceForChoice(view);
     const sourceTitle = publicCardTitle(
       genericChoice.sourceCardDefinitionId,
@@ -370,6 +397,21 @@ export function LegalActionsPanel({
             cardPresentationsById,
           )}
         </p>
+        {genericChoice.presentationKey === "corp_scored_ice_install" &&
+          genericChoice.minSelections === 0 && (
+            <button
+              type="button"
+              className="button wide"
+              data-testid="decline-scored-ice-install"
+              disabled={disabled || connection !== "online"}
+              onClick={() =>
+                onChoiceOptions(genericChoiceAction, genericChoice.choiceId, [])
+              }
+            >
+              <X size={15} />
+              {actionPresentationText(locale, "choiceDeclineScoredIceInstall")}
+            </button>
+          )}
         {genericChoice.corpIceRezPayment ? (
           <IceRezPaymentChoice
             key={`${genericChoice.choiceId}:${genericChoice.stateVersion}`}
@@ -403,7 +445,7 @@ export function LegalActionsPanel({
           />
         ) : (
           <div
-            className={`actions setupActions${genericChoice.kind === "bid_amount" ? " numericChoiceGrid" : ""}${genericChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
+            className={`actions setupActions${numeric || genericChoice.kind === "bid_amount" ? " numericChoiceGrid" : ""}${genericChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
           >
             {genericChoice.options.map((option) => {
               const mode = printedSubroutineModeOptionPresentation(
@@ -423,6 +465,7 @@ export function LegalActionsPanel({
                 option,
                 locale,
                 cardPresentationsById,
+                view,
               );
               return (
                 <OverflowAwareActionButton
@@ -430,7 +473,7 @@ export function LegalActionsPanel({
                   className={`button actionButton primary${mode?.overload ? " overloadModeButton" : ""}`}
                   key={option.id}
                   label={tooltip ? `${label}. ${tooltip}` : label}
-                  displayLabel={label}
+                  displayLabel={numeric ? String(option.value) : label}
                   {...(tooltip ? { tooltipLabel: tooltip } : {})}
                   serverTargetId={targetServerId}
                   onClick={() =>
@@ -440,7 +483,7 @@ export function LegalActionsPanel({
                       option.id,
                     )
                   }
-                  disabled={disabled}
+                  disabled={disabled || option.selectable === false}
                   data-testid="generic-choice-button"
                 />
               );
@@ -461,6 +504,43 @@ export function LegalActionsPanel({
       </section>
     );
   }
+  const renderActions = (actions: LegalAction[], primary: boolean) =>
+    groupAmountActions(menuActions(actions)).map((entry) => {
+      if (entry.kind === "amount") {
+        const first = entry.options[0]!.action;
+        return (
+          <AmountActions
+            key={first.actionId}
+            group={entry}
+            view={view}
+            surface="list"
+            sourceInHeading={
+              !primary &&
+              selectedContext?.kind === "card" &&
+              selectedContext.id === first.source
+            }
+            onAction={selectAction}
+            disabled={disabled}
+          />
+        );
+      }
+      const { action } = entry;
+      return (
+        <OverflowAwareActionButton
+          action={action}
+          className={
+            primary ? "button actionButton primary" : "button actionButton"
+          }
+          key={action.actionId}
+          {...actionLabels(action)}
+          tone={actionButtonTone(view, action)}
+          onClick={() => selectAction(action)}
+          disabled={disabled}
+          data-testid="action-button"
+          data-action-type={action.type}
+        />
+      );
+    });
   const actionPanelAmbienceClass = interactionAmbienceClassName(
     actionsInteractionAmbience([...primaryActions, ...contextualActions]),
   );
@@ -477,22 +557,7 @@ export function LegalActionsPanel({
         onPriorityWindowHoldEnabled={onPriorityWindowHoldEnabled}
       />
       <div className="actions">
-        {menuActions(primaryActions).map((action) => {
-          const label = actionLabel(action);
-          return (
-            <OverflowAwareActionButton
-              action={action}
-              className="button actionButton primary"
-              key={action.actionId}
-              label={label}
-              tone={actionButtonTone(view, action)}
-              onClick={() => selectAction(action)}
-              disabled={disabled}
-              data-testid="action-button"
-              data-action-type={action.type}
-            />
-          );
-        })}
+        {renderActions(primaryActions, true)}
         {selectedContext ? (
           <div className="actionGroup selectedActionGroup">
             <div className="selectedActionTitle">
@@ -507,22 +572,7 @@ export function LegalActionsPanel({
                 <X size={14} />
               </button>
             </div>
-            {menuActions(contextualActions).map((action) => {
-              const label = actionLabel(action);
-              return (
-                <OverflowAwareActionButton
-                  action={action}
-                  className="button actionButton"
-                  key={action.actionId}
-                  label={label}
-                  tone={actionButtonTone(view, action)}
-                  onClick={() => selectAction(action)}
-                  disabled={disabled}
-                  data-testid="action-button"
-                  data-action-type={action.type}
-                />
-              );
-            })}
+            {renderActions(contextualActions, false)}
             {contextualActions.length === 0 ? (
               <p className="meta">{t("noActionForSelection")}</p>
             ) : null}
@@ -557,8 +607,6 @@ export function ReadOnlyTurnActionPanel({
         actionCapacities={actionCapacities}
         priorityWindowHoldEnabled={false}
         activeAiSide={undefined}
-        onPriorityWindowHoldEnabled={() => undefined}
-        showControls={false}
       />
     </section>
   );
@@ -570,14 +618,12 @@ function TurnActionHeader({
   priorityWindowHoldEnabled,
   activeAiSide,
   onPriorityWindowHoldEnabled,
-  showControls = true,
 }: {
   view: PlayerView;
   actionCapacities: Record<Side, number>;
   priorityWindowHoldEnabled: boolean;
   activeAiSide: Side | undefined;
-  onPriorityWindowHoldEnabled(enabled: boolean): void;
-  showControls?: boolean;
+  onPriorityWindowHoldEnabled?: ((enabled: boolean) => void) | undefined;
 }) {
   const { playerBars } = useBoardLayout();
   if (playerBars) return null;
@@ -587,7 +633,7 @@ function TurnActionHeader({
       actionCapacities={actionCapacities}
       activeAiSide={activeAiSide}
     >
-      {showControls && (
+      {onPriorityWindowHoldEnabled && (
         <PriorityWindowHoldToggle
           enabled={priorityWindowHoldEnabled}
           onToggle={onPriorityWindowHoldEnabled}

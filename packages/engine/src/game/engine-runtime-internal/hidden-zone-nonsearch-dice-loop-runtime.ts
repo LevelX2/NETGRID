@@ -1,3 +1,4 @@
+import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -340,7 +341,7 @@ export function createHiddenZoneNonSearchDiceLoopRuntime(
     } = choiceState;
     if (
       !sourceCardId ||
-      !state.runner.heap.includes(sourceCardId) ||
+      !isPlayedRunnerPrepSource(state, sourceCardId) ||
       typedDeps.runnerEventLongtailForDefinition(
         typedDeps.definitionFor(state, sourceCardId),
       )?.kind !== "random_dice_loop"

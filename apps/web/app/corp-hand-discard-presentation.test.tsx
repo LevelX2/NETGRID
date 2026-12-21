@@ -1,9 +1,10 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import {
   activateCorpDrawDiscard,
   corpDrawDiscardFixture,
@@ -22,8 +23,31 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
+// Exercise the generic draw-then-discard protocol independently of the
+// current discard-only and ambush cards used as its test identities.
+vi.mock("@netgrid/cards/engine", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/engine")>();
+  const { legacyCorpDrawDiscardCard, legacyCorpDrawDiscardDefinition } =
+    await import("../../../packages/engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    cardSpecImplementations: () =>
+      actual
+        .cardSpecImplementations()
+        .map((rule) =>
+          legacyCorpDrawDiscardDefinition(rule, rule.cardDefinitionId),
+        ),
+    cardSpecImplementationById: (id: number) =>
+      legacyCorpDrawDiscardDefinition(
+        actual.cardSpecImplementationById(id),
+        id,
+      ),
+    engineCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.engineCardByDefinitionId(id), id),
+  };
+});
 it.each(["de", "en", "fr"] as const)(
-  "renders real discard opening and outcomes in %s, in both views and numbered offers",
+  "renders draw-then-discard opening and outcomes in %s, in both views and numbered offers",
   (locale) => {
     const t = createTranslator({
       locale,
@@ -126,7 +150,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const text = html.replace(/<[^>]*>/g, "");
+            const text = markupText(html);
             expect(text).toContain(titles[source]!.title);
             expect(text).not.toMatch(
               /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined|missing/,
@@ -139,6 +163,26 @@ it.each(["de", "en", "fr"] as const)(
                   count,
                 }).slice(0, -1),
               );
+            } else if (!spg) {
+              expect(html.match(/class="chronicleEntry /g)).toHaveLength(
+                investmentFirm && snapshot === settled ? 2 : 1,
+              );
+              expect(text).toContain(
+                t("details.compactDraw", { amount: drawn }),
+              );
+              expect(text).toContain(t("details.discardedHq", { count }));
+              const allocating = investmentFirm && snapshot === after;
+              expect(
+                text.includes(
+                  t("details.discardAllocation", { amount: 1, target: titles[541]!.title }).replace(
+                    / (credit|Credit|crédit)\b/,
+                    "",
+                  ),
+                ),
+              ).toBe(allocating);
+              expect(html).not.toContain('data-credit-amount="0"');
+              if (gain > 0)
+                expect(html).toContain(`data-credit-amount="${gain}"`);
             } else {
               // The actor prefix is omitted and currency words become accessible icons.
               const expected = t(

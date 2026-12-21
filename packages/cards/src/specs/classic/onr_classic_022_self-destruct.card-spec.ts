@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Install Self-Destruct only in a subsidiary data fort.\n\n[T]: Trash all other cards installed in or on this data fort. Do 1 Net damage for each card successfully trashed in this way. Use this ability only when Runner accesses Self-Destruct.",
     localizations: {
+      fr: {
+        title: "Autodestruction",
+        rulesText:
+          "Installez Autodestruction uniquement dans un fort de données secondaire.\n\n[T]: Effacez toutes les autres cartes installées dans ou sur ce fort de données. Infligez 1 dégât réseau par carte effectivement effacée de cette manière. N’utilisez cette capacité que lorsque le Runner accède à Autodestruction.",
+      },
       de: {
         title: "Selbstzerstörung",
         rulesText:

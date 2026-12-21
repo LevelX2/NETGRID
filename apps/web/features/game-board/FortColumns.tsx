@@ -11,7 +11,34 @@ import { useTranslations, useLocale } from "use-intl/react";
 import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
 import { localizedServerDisplayLabel } from "../../app/action-board-ui";
 import type { PlayerView } from "../../lib/presented-player-view";
+import { fortColumnsOverflow } from "./card-row-fit";
 import { useBoardLayout } from "./BoardLayout";
+
+export function scrollToFort(fort: HTMLElement, focus: boolean) {
+  const target =
+    fort.querySelector<HTMLElement>(".iceCardSlot:has(.runPositionFrame)") ??
+    fort.querySelector<HTMLElement>(".rootLane") ??
+    fort;
+  if (focus)
+    fort
+      .querySelector<HTMLButtonElement>(".serverContextButton")
+      ?.focus({ preventScroll: true });
+  target.scrollIntoView({ block: "center", inline: "center" });
+  const app = fort.closest(".activeMatch");
+  if (!app) return;
+  const bottom =
+    app
+      .querySelector(".phoneBoardBar, .desktopHandPanel")
+      ?.getBoundingClientRect().top ?? window.innerHeight;
+  const top = Math.max(
+    app.querySelector(".activeMatchChrome")?.getBoundingClientRect().bottom ??
+      0,
+    app.querySelector(".fortNav")?.getBoundingClientRect().bottom ?? 0,
+  );
+  const rect = target.getBoundingClientRect();
+  if (rect.bottom > bottom - 8 || rect.top < top + 8)
+    window.scrollBy(0, rect.top + rect.height / 2 - (top + bottom) / 2);
+}
 
 export function FortColumns({
   view,
@@ -28,8 +55,10 @@ export function FortColumns({
   const [overflow, setOverflow] = useState(false);
   useLayoutEffect(() => {
     const scroller = row.current!;
-    const measure = () =>
-      setOverflow(scroller.scrollWidth > scroller.clientWidth);
+    const measure = () => {
+      const columns = scroller.querySelector(".serverRow.columns");
+      setOverflow(columns !== null && fortColumnsOverflow(columns));
+    };
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
     for (const fort of scroller.querySelectorAll("article[data-server-id]"))
@@ -46,30 +75,7 @@ export function FortColumns({
     const fort = Array.from(
       row.current!.querySelectorAll<HTMLElement>("article[data-server-id]"),
     ).find((el) => el.dataset.serverId === id);
-    if (!fort) return;
-    const target =
-      fort.querySelector<HTMLElement>(".iceCardSlot:has(.runPositionFrame)") ??
-      fort.querySelector<HTMLElement>(".rootLane") ??
-      fort;
-    if (focus)
-      fort
-        .querySelector<HTMLButtonElement>(".serverContextButton")
-        ?.focus({ preventScroll: true });
-    target.scrollIntoView({ block: "center", inline: "center" });
-    const app = fort.closest(".activeMatch");
-    if (!app) return;
-    const bottom =
-      app
-        .querySelector(".phoneBoardBar, .desktopHandPanel")
-        ?.getBoundingClientRect().top ?? window.innerHeight;
-    const top = Math.max(
-      app.querySelector(".activeMatchChrome")?.getBoundingClientRect().bottom ??
-        0,
-      app.querySelector(".fortNav")?.getBoundingClientRect().bottom ?? 0,
-    );
-    const rect = target.getBoundingClientRect();
-    if (rect.bottom > bottom - 8 || rect.top < top + 8)
-      window.scrollBy(0, rect.top + rect.height / 2 - (top + bottom) / 2);
+    if (fort) scrollToFort(fort, focus);
   }
   useLayoutEffect(() => {
     const section = row.current!.parentElement!;
@@ -96,34 +102,22 @@ export function FortColumns({
   }, [run, position]);
   return (
     <section className="fortColumns" data-viewer={view.side} style={style}>
-      {(overflow || run) && (
+      {overflow && (
         <div className="fortNav">
-          {overflow && (
-            <select
-              aria-label={t("fort")}
-              value=""
-              onChange={(event) => go(event.target.value, true)}
-            >
-              <option value="" disabled>
-                {t("fort")}
+          <select
+            aria-label={t("fort")}
+            value=""
+            onChange={(event) => go(event.target.value, true)}
+          >
+            <option value="" disabled>
+              {t("fort")}
+            </option>
+            {servers.map((server) => (
+              <option key={server.id} value={server.id}>
+                {label(server.id)} · {server.ice.length} ICE
               </option>
-              {servers.map((server) => (
-                <option key={server.id} value={server.id}>
-                  {label(server.id)} · {server.ice.length} ICE
-                </option>
-              ))}
-            </select>
-          )}
-          {run && (
-            <button
-              className="button fortRunLink"
-              type="button"
-              onClick={() => go(run, true)}
-            >
-              {t("run", { fort: label(run) })}
-              {position !== null ? " · ICE " + (position + 1) : ""}
-            </button>
-          )}
+            ))}
+          </select>
         </div>
       )}
       <div

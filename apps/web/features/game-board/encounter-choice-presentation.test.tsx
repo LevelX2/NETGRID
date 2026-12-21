@@ -136,7 +136,7 @@ const expected = {
     effect:
       "Effacez 1 programme du Runner installé face visible de votre choix.",
     matching: "Brise-glace adapté : {breaker}",
-    breaker: "Bodyguard",
+    breaker: "Garde du corps",
     unavailable: "Aucune action de brise-glace possible pour le moment.",
   },
 };

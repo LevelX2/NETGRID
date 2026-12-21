@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   CORP_AGENDA_INSTALL_RISK_VERSION,
   type AiDecisionInput,
@@ -319,7 +320,7 @@ export function assessCorpAgendaProtectionWindow(
   };
   return assessBestFundedCorpScoreProtection({
     serverIce: server.ice,
-    serverRoot: server.root,
+    serverRoot: visibleInstalledRoot(server),
     runnerRig: view.opponent.rig ?? [],
     runnerDeckCount: view.opponent.deckCount,
     runnerSetAside: view.specialZones?.setAside ?? [],

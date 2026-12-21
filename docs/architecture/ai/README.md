@@ -122,6 +122,20 @@ Namen. Die normale Live-Runtime verwendet für beide Seiten den Modus
 und kein stiller Fehlerpfad. Die Composition-Kette wird hier dokumentiert;
 ihre Extraktion oder Zusammenlegung ist keine erledigte Änderung.
 
+### Installierte Karten im Archiv
+
+In der Spieleransicht, der Runner-Fortsetzung und der privaten Corp-Brettprojektion
+enthält `root` beim Archiv die für die jeweilige Seite sichtbare Ablage.
+Die Engine liefert installierte Karten separat in `archivesInstalledRoot`.
+Ohne Installation entfällt dieses Feld. Verdeckte Positionen behalten für den
+Runner ihre anonymen Kennungen. Für alle anderen Forts enthält `root` die
+installierten Karten.
+
+Die [gemeinsamen Leser](../../../packages/ai/src/runtime/visible-server-cards.ts)
+trennen Runpfad und aktive Quellen von der allgemeinen Kartensuche. Beim Zugriff
+auf das Archiv können sowohl Ablage als auch installierte Karten relevant sein.
+Die Anzahl der Abwürfe und bekannte Agenden in der Ablage bleiben getrennt.
+
 ## Planowner und Implementierungen
 
 Defense bewertet sichtbare Agendaexposition und unmodellierte
@@ -267,7 +281,16 @@ fachliche Idee steht ausdrücklich als offen in den Ownerverträgen.
 
 ## Weitere aktuelle Referenzen
 
-- [Lernende Corporation](learned-evaluation.md) beschreibt nach acht Pilotpartien die [automatische Vorbereitung eigener Corp-Decks](corp-strategy-analysis.md#automatische-vorbereitung-im-simulator). Die Messung der Ressourcenwahl zwischen Zentralenschutz und Wertungsfort ist noch offen. Die weiteren 32 Starts ruhen.
+- [Lernende Corporation](learned-evaluation.md#einstieg-für-die-fortsetzung)
+  verbindet die [Planangebote der zehn Corp-Module](corp-plan-decisions.md#gemeinsames-angebot-vor-der-bindung)
+  mit der automatischen Deckanalyse. Der [gepaarte Versuch](../../runbooks/corp-paired-training.md)
+  ist einschließlich [Prüfung V2](../../runbooks/corp-paired-evaluation-v2-results.md)
+  abgeschlossen. Die Modelle bleiben auf den Simulator beschränkt.
+  Der [Arbeitsplan nach dem Fortwahl-Piloten](corp-learning-plan.md)
+  trennt fehlende Planangebote, unvollständige Vorschauen und die
+  unabhängige Prüfung der Spielstärke.
+  Die [Prüfung der zehn Module](corp-linear-evaluation.md) erklärt die
+  aktuelle Vorauswahl und schlägt eine lineare Bewertung der Folgen vor.
 - [R&D-Zugriffsgedächtnis](rnd-access-memory.md): geordnete side-sichere Erinnerung.
 - [Simulations- und Evidenzmatrix](simulation-test-matrix.md): passende Nachweise.
 - [Arbeitsboard](../../activities/README.md): aktueller Umsetzungsauftrag.

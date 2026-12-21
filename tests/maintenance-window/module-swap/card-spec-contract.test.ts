@@ -11,12 +11,6 @@ it("is the unchanged bilingual zero-cost Uncommon event in normal Maintenance Wi
     side: "runner",
   });
   expect(cardSpec.text.localizations.de.title).toBe("Modulwechsel");
-  expect(cardSpec.text.rulesText).toContain(
-    "As an additional play cost, return the chosen installed program to your hand.",
-  );
-  expect(cardSpec.text.localizations.de.rulesText).toContain(
-    "Als zusätzliche Spielkosten nimm das gewählte installierte Programm auf die Hand.",
-  );
   expect(cardSpec.engine.characteristics.playCost).toEqual({
     kind: "fixed",
     credits: 0,

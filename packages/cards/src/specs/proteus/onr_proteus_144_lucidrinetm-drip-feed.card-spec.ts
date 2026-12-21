@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the start of each of your turns, if there are two Drip counters on Drip Feed, remove all Drip counters from it and take 1 brain damage, which cannot be prevented; otherwise, put a Drip counter on Drip Feed and gain an action.",
     localizations: {
+      fr: {
+        title: "Perfusion de Lucidrine™",
+        rulesText:
+          "Au début de chacun de vos tours, si Perfusion de Lucidrine™ porte deux pions Drip, retirez-les tous et subissez 1 point de dégâts cérébraux qui ne peut pas être prévenu. Sinon, placez un pion Drip sur cette carte et gagnez une action.",
+      },
       de: {
         title: "Lucidrine-Tropfinfusion",
         rulesText:

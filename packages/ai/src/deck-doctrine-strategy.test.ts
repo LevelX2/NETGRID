@@ -83,9 +83,13 @@ describe("DeckDoctrine strategy aggregation diagnostics", () => {
     );
     expect(profile.primaryStrategies).not.toContain("corp.fast_advance");
     expect(profile.primaryStrategies).not.toContain("corp.deck_recycle_engine");
-    expect(profile.strategyScores["corp.fast_advance"]?.runtimeStatus).toBe(
-      "supporting",
-    );
+    // Artificial Security Directors reduces Black Ops difficulty after
+    // scoring. This exact list has no Black Ops agenda to receive it.
+    expect(profile.strategyScores["corp.fast_advance"]).toMatchObject({
+      runtimeStatus: "diagnostic_only",
+      anchorEvidence: [],
+    });
+    expect(profile.corpProfile?.scoreProfile.scoreAcceleration).toBe(0);
     expect(
       profile.strategyScores["corp.deck_recycle_engine"]?.runtimeStatus,
     ).toBe("supporting");

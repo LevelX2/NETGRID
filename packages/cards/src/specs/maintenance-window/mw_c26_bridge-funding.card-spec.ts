@@ -11,13 +11,21 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Play this operation only if you have no more than 1 credit. Gain 4 credits.",
-    flavorText: "Head office still had its lights on. Tonight, that was good news.",
+    flavorText:
+      "Head office still had its lights on. Tonight, that was good news.",
     localizations: {
+      fr: {
+        title: "Le siège intervient",
+        rulesText:
+          "Ne jouez cette opération que si vous avez au plus 1 crédit. Gagnez 4 crédits.",
+        flavorText: "Le siège avait encore ses lumières allumées. Ce soir-là, c’était une bonne nouvelle.",
+      },
       de: {
         title: "Die Zentrale springt ein",
         rulesText:
           "Spiele diese Operation nur, wenn du höchstens 1 Credit hast. Erhalte 4 Credits.",
-        flavorText: "Im Hauptbüro brannte noch Licht. Das war heute eine gute Nachricht.",
+        flavorText:
+          "Im Hauptbüro brannte noch Licht. Das war heute eine gute Nachricht.",
       },
     },
   },
@@ -83,7 +91,7 @@ export const cardSpec = {
       schemaVersion: "printing-spec-v1",
       printingId: "maintenance_window_627",
       setId: "maintenance-window",
-      collectorNumber: "mw-c26",
+      collectorNumber: "MW-C26",
       rarity: "common",
     },
   ],

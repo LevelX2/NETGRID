@@ -13,7 +13,7 @@ type CorpHandPlanSignal = {
   handSize: number;
   maximumHandSize: number;
   concretePurposeCode: string;
-  priorityClass?: "P2" | "P3" | "P5" | "P6";
+  priorityClass?: "P2" | "P3" | "P4" | "P5" | "P6";
   routeAllowed?: boolean;
   value: number;
   evidenceCode: string;
@@ -41,6 +41,10 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
     | {
         phase: "unique_cleanup";
         uniqueCleanupChoice: UniqueCleanupBinding;
+      }
+    | {
+        phase: "fort_capacity_cleanup";
+        fortCapacityCleanupChoice: CorpHandCardChoiceBinding;
       }
     | {
         phase: "draw_for_plan";
@@ -135,6 +139,7 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
       }
     | {
         phase:
+          | "public_resource_intelligence"
           | "hand_archive_preparation"
           | "hand_archive_restoration"
           | "hq_upgrade_activation"
@@ -142,6 +147,10 @@ export type CorpHandManagementSignal = CorpHandPlanSignal &
         routeValues: Readonly<Record<string, number>>;
       }
     | {
-        phase: "develop_card" | "preserve_draw_horizon" | "search_agenda";
+        phase:
+          | "develop_card"
+          | "preserve_draw_horizon"
+          | "search_agenda"
+          | "root_departure_draw";
       }
   );

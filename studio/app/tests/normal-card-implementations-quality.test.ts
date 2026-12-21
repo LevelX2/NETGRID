@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import {
+  chrysalidImageLanguages,
   normalCardImageImplementations,
   normalCardImplementations,
   registeredSetPrintings,
@@ -267,3 +268,19 @@ for (const drift of [
       );
     assert.throws(() => normalCardImplementations(f.repository, [f.revision]));
   });
+
+test("Chrysalid-Vollkarten folgen der Bildfamilie unabhängig von zusätzlichen Übersetzungen", (t) => {
+  const { repository } = normalImplementationFixture(t);
+  const manifest = path.join(repository, "scripts/card-image-manifests.json");
+  mkdirSync(path.dirname(manifest), { recursive: true });
+  const write = (languages: string[]) =>
+    writeFileSync(manifest, JSON.stringify({
+      families: [{ id: "chrysalid-matrix", languages }],
+    }));
+  write(["de", "en"]);
+  assert.deepEqual(chrysalidImageLanguages(repository), ["de", "en"]);
+  write(["de", "en", "fr"]);
+  assert.deepEqual(chrysalidImageLanguages(repository), ["de", "en"]);
+  write(["de", "fr"]);
+  assert.throws(() => chrysalidImageLanguages(repository), /German and English/);
+});

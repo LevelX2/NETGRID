@@ -1,3 +1,4 @@
+import { moveCorpCardToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { expect, it } from "vitest";
 import { getPlayerView } from "../../../packages/engine/src/index";
 import {
@@ -21,7 +22,7 @@ it.each(["discard", "bottom", "hq", "recovery"] as const)(
   "presents the actual %s hand/archive choice in German and English",
   (mode) => {
     const f = corpFixture(
-      mode === "recovery" ? [675, 674] : [mode === "bottom" ? 675 : 674],
+      mode === "recovery" ? [675, 674] : [mode === "bottom" ? 675 : mode === "discard" ? 1245 : 674],
     );
     let state = f.state;
     if (mode === "hq") {
@@ -42,6 +43,7 @@ it.each(["discard", "bottom", "hq", "recovery"] as const)(
       );
     } else {
       if (mode === "bottom") emptyRdToFaceupArchives(state);
+      if (mode === "discard") moveCorpCardToHq(state, 635);
       state = apply(
         state,
         offer(
@@ -49,7 +51,7 @@ it.each(["discard", "bottom", "hq", "recovery"] as const)(
           "corp",
           (a) =>
             a.type === "activated_card_ability" &&
-            a.source === f.installed[mode === "bottom" ? 675 : 674]![0],
+            a.source === f.installed[mode === "bottom" ? 675 : mode === "discard" ? 1245 : 674]![0],
         ),
       );
     }
@@ -63,10 +65,10 @@ it.each(["discard", "bottom", "hq", "recovery"] as const)(
     if (mode === "recovery") {
       expect(
         choiceOptionPresentationLabel(choice, choice.options[0]!, "de"),
-      ).toContain("1 Credit");
+      ).toContain("2 Credits");
       expect(
         choiceOptionPresentationLabel(choice, choice.options[0]!, "en"),
-      ).toBe("Overload: Pay 1 credit to return the trashed card to HQ");
+      ).toBe("Overload: Pay 2 credits to return the trashed card to HQ");
       expect(
         choiceOptionPresentationLabel(choice, choice.options[1]!, "en"),
       ).toBe("Pass");
@@ -74,7 +76,8 @@ it.each(["discard", "bottom", "hq", "recovery"] as const)(
   },
 );
 
-it("shows the real prevention credit and overload cost, and Alibi's trash and draw, in both languages", () => {
+
+it("shows the real prevention credit and overload cost, and the separate post-receipt removal in all locales", () => {
   const f = fixture([676]),
     source = f.installed[676]![0]!;
   const crash = getPlayerView(fire(encounter(f)), "runner").pendingChoice!;
@@ -97,14 +100,16 @@ it("shows the real prevention credit and overload cost, and Alibi's trash and dr
   let state = fire(encounter(g));
   state = chooseValue(state, 0);
   state = chooseValue(state, 0);
-  const alibi = getPlayerView(state, "runner").pendingChoice!,
-    option = alibi.options.find(
-      (o) => o.metadata?.tagAvoidanceDrawAmount === 2,
-    )!;
-  expect(choiceOptionPresentationLabel(alibi, option, "en")).toContain(
-    "trash to avoid 1 tag, then draw 2",
+  const receipt = getPlayerView(state, "runner").pendingChoice!;
+  expect(receipt.presentationKey).toBe("run_tag_receipt_removal");
+  const option = receipt.options.find((o) => o.value === 1)!;
+  expect(choiceOptionPresentationLabel(receipt, option, "en")).toBe(
+    "Trash and remove 1 tag",
   );
-  expect(choiceOptionPresentationLabel(alibi, option, "de")).toContain(
-    "2 Karten ziehen",
+  expect(choiceOptionPresentationLabel(receipt, option, "de")).toBe(
+    "Trashen und 1 Tag entfernen",
+  );
+  expect(choiceOptionPresentationLabel(receipt, option, "fr")).toBe(
+    "Défausser et retirer 1 tag",
   );
 });

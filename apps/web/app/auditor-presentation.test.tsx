@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createRef } from "react";
@@ -83,7 +84,7 @@ it.each(["de", "en", "fr"] as const)(
         const expected = actionPresentationText(
           locale,
           "actionInstallProtectServerPosition",
-          { server: "HQ", position: index + 1 },
+          { server: locale === "fr" ? "QG" : "HQ", position: index + 1 },
         );
         expect(menu).toContain(expected);
         for (const label of [
@@ -115,13 +116,13 @@ it.each(["de", "en", "fr"] as const)(
         { translate, cardPresentationsById: presentations },
       ).title;
       expect(label).toContain("2");
-      expect(label).toContain("HQ");
+      expect(label).toContain(locale === "fr" ? "QG" : "HQ");
       if (side === "runner") expect(label).not.toContain(source);
     }
     for (const amount of [1, 2]) {
       for (const selected of [0, amount]) {
         const e = encounterChain();
-        if (amount === 2) withOptionalDrawAmount(e.state, e.source, amount);
+        withOptionalDrawAmount(e.state, e.source, amount, amount === 1);
         const opened = continueRun(e.state);
         const privateTitles = opened.corp.rd
           .slice(0, amount)
@@ -178,7 +179,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const text = html.replace(/<[^>]*>/g, "");
+            const text = markupText(html);
             expect(text).toContain(
               translate("details.subroutineDrawChoiceOpened", {
                 source,
@@ -197,7 +198,7 @@ it.each(["de", "en", "fr"] as const)(
               expect(text).toContain(
                 translate("details.subroutineLastPassageNoEndRun", {
                   source,
-                  number: 2,
+                  number: 3,
                 }),
               );
             expect(text).not.toMatch(
@@ -210,11 +211,9 @@ it.each(["de", "en", "fr"] as const)(
       }
     }
     const e = encounterChain([1250]);
-    let s = choose(continueRun(e.state), "draw_0");
-    s = continueRun(s);
+    let s = continueRun(e.state);
     s = continueRun(s);
     const before = s.eventLog.length;
-    s = choose(continueRun(s), "draw_0");
     s = continueRun(s);
     expect(s.run).toBeUndefined();
     for (const side of ["corp", "runner"] as const) {
@@ -238,7 +237,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        expect(html.replace(/<[^>]*>/g, "")).toContain(
+        expect(markupText(html)).toContain(
           translate("details.subroutineLastPassageEndRun", {
             source,
             number: 2,

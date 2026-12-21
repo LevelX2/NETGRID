@@ -1,6 +1,11 @@
+import { CorpPositionPlan } from "../plans/corp-position-plan";
+import { createPerformanceObserver, type PerformancePlayer } from "../deck-performance";
+import { simulationPerformanceSink } from "./simulation-performance";
+import { reportPerformanceFailure } from "../deck-performance-local";
 import {
   applyAction,
   createGame,
+  createCorpTurnForecast,
   getPlayerView,
   hashState,
   replayEvents,
@@ -52,6 +57,11 @@ import { createAgendaProgressionObserver } from "./agenda-progression-observatio
 import { createCorpAgendaRecorder } from "./corp-agenda-recorder";
 import { prepareBoundCorpDeck } from "./corp-deck-preparation";
 import {
+  createCorpStrategyRecorder,
+  createCorpOrderTrial,
+} from "./corp-strategy-recorder";
+import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
+import {
   assertCorpStudyReplay,
   checkCorpStudyDecks,
   createCorpPositionRecorder,
@@ -62,6 +72,7 @@ import {
   selfplayTraceFactsForSimulationDecision,
 } from "./selfplay-trace-facts-adapter";
 import { simulationSafeSelectedActionId } from "./selected-action-id";
+import { projectedPlanCheck } from "./corp-projected-plan-check";
 import { assertAiInputIsSideSafe } from "./side-safe-input";
 import {
   bindSimulationDecks,
@@ -79,6 +90,8 @@ import {
   applySimulationEngineSelection,
 } from "./engine-selection";
 import { metricsFor } from "./simulation-quality-adapters";
+import { simulateOpeningTurn, type OpeningTrace } from "./corp-opening-turn";
+import { CorpTurnUnavailable } from "./corp-opening-projection";
 import { SOAK_SEEDS } from "./soak-seed-data";
 
 type ActionSequenceEntryDiagnostics = Partial<
@@ -167,6 +180,15 @@ export function createAiGameSimulator(
   function simulateAiGame(
     config: AiSimulationConfig = {},
   ): AiSimulationSummary {
+    const trial = config.corpDefenseTrial ?? config.corpTurnTrial;
+    if (trial) return simulateOpeningTurn(config, trial, runIsolated);
+    return runIsolated(config);
+  }
+
+  function runIsolated(
+    config: AiSimulationConfig,
+    trace?: OpeningTrace,
+  ): AiSimulationSummary {
     config = bindSimulationDecks(config);
     const deckSupportErrors = validateSimulationDeckSupport(config);
     if (deckSupportErrors.length > 0) {
@@ -229,13 +251,17 @@ export function createAiGameSimulator(
     // The decision scope owns simulation memory, even with a supplied replay matchId.
     releaseAiMatchRuntime(simulationScopeId);
     try {
-      return runSimulation(config, {
-        seed,
-        simulationRng,
-        simulationScopeId,
-        runnerDeckDefinition,
-        corpDeckDefinition,
-      });
+      return runSimulation(
+        config,
+        {
+          seed,
+          simulationRng,
+          simulationScopeId,
+          runnerDeckDefinition,
+          corpDeckDefinition,
+        },
+        trace,
+      );
     } finally {
       releaseAiMatchRuntime(simulationScopeId);
     }
@@ -256,32 +282,149 @@ export function createAiGameSimulator(
       runnerDeckDefinition: DeckDefinition;
       corpDeckDefinition: DeckDefinition;
     },
+    trace?: OpeningTrace,
   ): AiSimulationSummary {
     const {
       corpPositionCapture,
-      corpStudyCapture,
+      corpStudyCapture: agendaCapture,
       corpDeckPreparationCapture,
+      corpStrategyAdvice,
+      corpStrategyCapture,
+      corpOrderTrial,
+      corpProjectTrial,
+      corpStrategyExperiment,
       ...config
     } = settings;
     if (
-      corpStudyCapture &&
+      corpStrategyExperiment &&
+      (!corpStrategyCapture ||
+        corpOrderTrial ||
+        corpProjectTrial ||
+        (corpStrategyExperiment.scope !== undefined &&
+          corpStrategyExperiment.scope !== "tasks" &&
+          corpStrategyExperiment.scope !== "midgame" &&
+          corpStrategyExperiment.scope !== "portfolio") ||
+        (corpStrategyExperiment.mode !== "observe" &&
+          corpStrategyExperiment.mode !== "evaluate" &&
+          corpStrategyExperiment.mode !== "protection" &&
+          corpStrategyExperiment.mode !== "opening") ||
+        ((corpStrategyExperiment.mode === "protection" ||
+          corpStrategyExperiment.mode === "opening") &&
+          (corpStrategyExperiment.scope !== "tasks" ||
+            (corpStrategyExperiment.mode === "protection"
+              ? typeof corpStrategyExperiment.evaluateProtection !== "function"
+              : typeof corpStrategyExperiment.evaluateOpening !== "function") ||
+            !Number.isSafeInteger(corpStrategyExperiment.actionIndex) ||
+            corpStrategyExperiment.actionIndex < 0 ||
+            corpStrategyExperiment.actionIndex >=
+              (config.maxActions ?? 120))) ||
+        (corpStrategyExperiment.mode === "evaluate" &&
+          ((corpStrategyExperiment.defenseVariants !== undefined &&
+            (corpStrategyExperiment.defenseVariants !== true ||
+              corpStrategyExperiment.scope !== "portfolio" ||
+              corpStrategyExperiment.earlyDefense !== true)) ||
+            ((corpStrategyExperiment.planReview !== undefined ||
+              corpStrategyExperiment.goalPressure !== undefined) &&
+              (corpStrategyExperiment.earlyDefense !== true ||
+                corpStrategyExperiment.planReview !== true ||
+                (corpStrategyExperiment.goalPressure !== undefined &&
+                  corpStrategyExperiment.goalPressure !== true))) ||
+            ((corpStrategyExperiment.incomeActions !== undefined ||
+              corpStrategyExperiment.earlyDefense !== undefined) &&
+              (corpStrategyExperiment.incomeActions !== true ||
+                corpStrategyExperiment.resolveTies !== true ||
+                corpStrategyExperiment.purposeCredits !== true ||
+                (corpStrategyExperiment.earlyDefense !== undefined &&
+                  corpStrategyExperiment.earlyDefense !== true))) ||
+            ((corpStrategyExperiment.followUpOffers !== undefined ||
+              corpStrategyExperiment.resolveTies !== undefined) &&
+              (corpStrategyExperiment.continuation !== "bind" ||
+                corpStrategyExperiment.followUpOffers !== true ||
+                (corpStrategyExperiment.resolveTies !== undefined &&
+                  corpStrategyExperiment.resolveTies !== true))) ||
+            ((corpStrategyExperiment.continuation !== undefined ||
+              corpStrategyExperiment.purposeCredits !== undefined) &&
+              (corpStrategyExperiment.positionPlanning !== true ||
+                corpStrategyExperiment.actionIndex !== undefined ||
+                (corpStrategyExperiment.continuation !== undefined &&
+                  !["observe", "bind"].includes(
+                    corpStrategyExperiment.continuation,
+                  )) ||
+                (corpStrategyExperiment.purposeCredits !== undefined &&
+                  corpStrategyExperiment.purposeCredits !== true))) ||
+            (corpStrategyExperiment.positionPlanning &&
+              corpStrategyExperiment.scope !== "portfolio") ||
+            typeof corpStrategyExperiment.evaluate !== "function" ||
+            (corpStrategyExperiment.actionIndex !== undefined &&
+              (!Number.isSafeInteger(corpStrategyExperiment.actionIndex) ||
+                corpStrategyExperiment.actionIndex < 0 ||
+                corpStrategyExperiment.actionIndex >=
+                  (config.maxActions ?? 120))))))
+    )
+      throw Error("corp_strategy:experiment_config");
+    if (
+      corpOrderTrial &&
+      (!corpStrategyCapture ||
+        !Number.isSafeInteger(corpOrderTrial.actionIndex) ||
+        corpOrderTrial.actionIndex < 0 ||
+        corpOrderTrial.actionIndex >= (config.maxActions ?? 120) ||
+        !["reference", "deadline"].includes(corpOrderTrial.mode))
+    )
+      throw Error("corp_order:config");
+    if (
+      corpProjectTrial &&
+      (!corpStrategyCapture ||
+        corpOrderTrial ||
+        !Number.isSafeInteger(corpProjectTrial.actionIndex) ||
+        corpProjectTrial.actionIndex < 0 ||
+        corpProjectTrial.actionIndex >= (config.maxActions ?? 120) ||
+        ![
+          "reference",
+          "finance",
+          "install",
+          "budget",
+          "risk",
+          "progress",
+          "sequence",
+          "horizon",
+        ].includes(corpProjectTrial.mode))
+    )
+      throw Error("corp_project:config");
+    if (corpStrategyAdvice !== undefined && !corpStrategyCapture)
+      throw Error("corp_offers:advice_without_capture");
+    if (corpStrategyCapture && (agendaCapture || corpDeckPreparationCapture))
+      throw Error("corp_strategy:duplicate_capture");
+    const withStudy = !!(agendaCapture || corpStrategyCapture);
+    if (
+      withStudy &&
       (corpPositionCapture ||
         config.aiDecisionRuntimeOptions ||
         config.corpControllerMode === "random_legal_bot" ||
         config.runnerControllerMode === "random_legal_bot")
     )
       throw Error("corp_study:incompatible_controller_or_capture");
-    const agendaStudy = corpStudyCapture
-      ? createCorpAgendaRecorder()
-      : undefined;
-    if (corpPositionCapture || corpStudyCapture || corpDeckPreparationCapture)
+    const agendaStudy = withStudy ? createCorpAgendaRecorder() : undefined;
+    if (corpPositionCapture || withStudy || corpDeckPreparationCapture)
       checkCorpStudyDecks(corpDeckDefinition, runnerDeckDefinition);
     const source = config.deckSnapshots?.corp;
-    if (corpDeckPreparationCapture && !source)
+    if ((corpDeckPreparationCapture || corpStrategyCapture) && !source)
       throw Error("corp_preparation:missing_corp_snapshot");
     const preparation =
-      corpDeckPreparationCapture && source
+      (corpDeckPreparationCapture || corpStrategyCapture) && source
         ? prepareBoundCorpDeck(source)
+        : undefined;
+    const positionPlan =
+      corpStrategyExperiment?.mode === "evaluate" &&
+      corpStrategyExperiment.continuation
+        ? new CorpPositionPlan(corpStrategyExperiment.continuation === "bind")
+        : undefined;
+    const strategy =
+      corpStrategyCapture && preparation
+        ? createCorpStrategyRecorder(
+            preparation,
+            corpStrategyAdvice,
+            corpStrategyExperiment,
+          )
         : undefined;
     let state = createGame({
       matchId: config.matchId ?? simulationScopeId,
@@ -290,10 +433,8 @@ export function createAiGameSimulator(
         : {}),
       seed,
       agendaPointsToWin: config.agendaPointsToWin ?? 7,
-      ...(config.runnerDeckId ? { runnerDeckId: config.runnerDeckId } : {}),
-      ...(config.corpDeckId ? { corpDeckId: config.corpDeckId } : {}),
-      ...(config.runnerDeck ? { runnerDeck: config.runnerDeck } : {}),
-      ...(config.corpDeck ? { corpDeck: config.corpDeck } : {}),
+      runnerDeck: runnerDeckDefinition,
+      corpDeck: corpDeckDefinition,
       ...(config.runnerDeckMetadata
         ? { runnerDeckMetadata: config.runnerDeckMetadata }
         : {}),
@@ -324,8 +465,10 @@ export function createAiGameSimulator(
       },
     });
     const initial = structuredClone(state);
+    const performanceSink = trace ? undefined : simulationPerformanceSink(settings);
+    let performance = performanceSink ? createPerformanceObserver() : undefined;
     const positions =
-      corpPositionCapture || corpStudyCapture
+      corpPositionCapture || withStudy
         ? createCorpPositionRecorder(state.matchId)
         : undefined;
     const deckSnapshots: Record<Side, AiDeckStrategyDeckSnapshot> = {
@@ -346,6 +489,9 @@ export function createAiGameSimulator(
     const runtimeFailures: AiSimulationRuntimeFailure[] = [];
     const maxActions = config.maxActions ?? 120;
     let completedTurns = 0;
+    let followUp:
+      | import("../plans/corp-project-sequence").CorpScoreHandoff
+      | undefined;
 
     for (let index = 0; index < maxActions && !state.winner; index += 1) {
       const sideSelection = selectAiDecisionSideForState(state);
@@ -363,7 +509,10 @@ export function createAiGameSimulator(
         break;
       }
       const side = sideSelection.side;
+      const ranking: CorpRankingProbe | undefined =
+        strategy && side === "corp" ? {} : undefined;
       const input = buildAiDecisionInput(state, side, {
+        ...(ranking ? { corpRankingProbe: ranking } : {}),
         difficulty:
           side === "runner"
             ? (config.runnerDifficulty ?? "normal")
@@ -393,6 +542,50 @@ export function createAiGameSimulator(
       if (positions && side === "corp") positions.beforeChoice(input);
       const measurement =
         side === "corp" ? agendaStudy?.before(input) : undefined;
+      const strategyRequest =
+        strategy && ranking
+          ? strategy.beforeChoice(input, ranking, measurement)
+          : undefined;
+      const projectTrial =
+        followUp &&
+        measurement &&
+        side === "corp" &&
+        followUp.turn === input.playerView.turnSerial
+          ? {
+              index,
+              version: input.playerView.stateVersion,
+              decisionId: input.decisionId,
+              mode:
+                corpProjectTrial?.mode === "horizon"
+                  ? ("horizon" as const)
+                  : ("sequence" as const),
+              followUp,
+            }
+          : corpProjectTrial?.actionIndex === index
+            ? {
+                index,
+                version: input.playerView.stateVersion,
+                decisionId: input.decisionId,
+                mode: corpProjectTrial.mode,
+              }
+            : undefined;
+      if (
+        projectTrial &&
+        (!measurement || side !== "corp" || !measurement.probe.strategy)
+      )
+        throw Error("corp_project:main_window");
+      let corpProtectionOrder;
+      if (corpOrderTrial?.actionIndex === index) {
+        if (!ranking?.before || !measurement || !preparation || side !== "corp")
+          throw Error("corp_order:main_window");
+        corpProtectionOrder = createCorpOrderTrial(
+          input,
+          ranking.before,
+          measurement.features,
+          preparation,
+          corpOrderTrial.mode,
+        );
+      }
       if (
         config.testOnlyDecisionCheckpointCapture?.actionIndices.includes(index)
       ) {
@@ -416,11 +609,62 @@ export function createAiGameSimulator(
               ...config.aiDecisionRuntimeOptions,
               ...simulationEngineRuntimeOptions(state),
               ...(measurement ? { corpAgendaProbe: measurement.probe } : {}),
+              ...(strategyRequest
+                ? {
+                    corpStrategyRequest:
+                      corpStrategyExperiment?.mode === "evaluate" &&
+                      corpStrategyExperiment.positionPlanning
+                        ? {
+                            ...strategyRequest,
+                            forecast: createCorpTurnForecast(
+                              state,
+                              corpStrategyExperiment.incomeActions === true,
+                            ),
+                            ...(corpStrategyExperiment.incomeActions
+                              ? { incomeActions: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.earlyDefense
+                              ? { earlyDefense: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.defenseVariants
+                              ? { defenseVariants: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.planReview
+                              ? {
+                                  planCheck: projectedPlanCheck(
+                                    state,
+                                    input,
+                                    deckSnapshots.corp,
+                                    corpStrategyExperiment.defenseVariants ===
+                                      true,
+                                  ),
+                                }
+                              : {}),
+                            ...(corpStrategyExperiment.goalPressure
+                              ? { goalPressure: true as const }
+                              : {}),
+                            ...(positionPlan ? { plan: positionPlan } : {}),
+                            ...(corpStrategyExperiment.followUpOffers
+                              ? { followUpOffers: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.resolveTies
+                              ? { resolveTies: true as const }
+                              : {}),
+                            ...(corpStrategyExperiment.purposeCredits
+                              ? { purposeCredits: true as const }
+                              : {}),
+                          }
+                        : strategyRequest,
+                  }
+                : {}),
+              ...(projectTrial ? { corpProjectTrial: projectTrial } : {}),
+              ...(corpProtectionOrder ? { corpProtectionOrder } : {}),
             },
           },
           simulationRng,
         );
       } catch (error) {
+        if (projectTrial || strategyRequest) throw error;
         const failure = classifySimulationRuntimeFailure(error, {
           side,
           stateVersion: state.stateVersion,
@@ -430,6 +674,32 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (projectTrial) {
+        const search = measurement?.probe.strategy?.search;
+        const next = search?.sequence;
+        // A released priority decision still belongs to the Engine. Never
+        // apply a changed line via randomized selection.
+        const released =
+          followUp &&
+          next &&
+          next.reason === "protected_priority" &&
+          next.reference === next.selected &&
+          ["P0", "P1", "P2", "P3"].includes(next.priority) &&
+          decision.selectionKind === "engine_randomized_ice_install_selection";
+        if (
+          !(followUp ? next : search?.projectTrial) ||
+          (decision.selectionKind !== "direct" && !released)
+        )
+          throw Error("corp_project:protected_execution");
+      }
+      if (
+        trace &&
+        index >= 3 &&
+        index <= 6 &&
+        decision.selectionKind !== undefined &&
+        decision.selectionKind !== "direct"
+      )
+        throw new CorpTurnUnavailable("random");
       const randomizedResult = applySimulationEngineSelection(
         state,
         decision,
@@ -460,6 +730,7 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (trace && index >= 3 && index <= 6) trace.step(input, action);
       const stateBeforeAction = state;
       const directCommand: PlayerAction = {
         matchId: state.matchId,
@@ -485,12 +756,30 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (performance) {
+        try {
+          performance.observe(stateBeforeAction, result.state, result.event);
+        } catch (error) {
+          performance = undefined;
+          reportPerformanceFailure(error);
+        }
+      }
       measurement?.applied(
         action,
         decision.selectionKind ?? "direct",
         result.event.stateVersionBefore,
         result.stateHash,
       );
+      positionPlan?.applied(
+        input,
+        action,
+        result.state.corp.credits,
+        result.state.corp.clicks,
+        (decision.selectionKind ?? "direct") === "direct",
+        measurement?.probe.strategy?.search?.strategicChoice?.block,
+      );
+      // Only a confirmed delegation can open the immediately following comparison.
+      followUp = measurement?.probe.strategy?.search?.projectTrial?.handoff;
       if (config.diagnosticAppliedActionCapture) {
         let application: AiSimulationAppliedActionCapture["application"] = {
           kind: "direct",
@@ -751,35 +1040,42 @@ export function createAiGameSimulator(
         isHoldoutSeed(seed, SOAK_SEEDS.holdoutSeeds),
       ),
     };
+    if (corpProjectTrial && !actionSequence[corpProjectTrial.actionIndex])
+      throw Error("corp_project:unreached_window");
+    if (corpOrderTrial && !actionSequence[corpOrderTrial.actionIndex])
+      throw Error("corp_order:unreached_window");
     if (positions) {
       const batch = positions.finish(summary, replay.actualFinalStateHash);
-      if (agendaStudy && corpStudyCapture)
-        corpStudyCapture(
-          agendaStudy.finish(summary, batch, {
-            seed,
-            simulationRngSeed: config.simulationRngSeed ?? `${seed}:sim-rng`,
-            rulesRevision: CURRENT_RULES_BASELINE.rulesVersion,
-            formatRevision: initial.rulesFormatRevision,
-            formatId: initial.rulesFormatId,
-            ...(deckSnapshots.corp.deckHash
-              ? { corpDeckHash: deckSnapshots.corp.deckHash }
-              : {}),
-            ...(deckSnapshots.runner.deckHash
-              ? { runnerDeckHash: deckSnapshots.runner.deckHash }
-              : {}),
-            corpProfileId:
-              config.corpProfileId ??
-              `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`,
-            runnerProfileId:
-              config.runnerProfileId ??
-              `runner-ai-v0.9-${config.runnerDifficulty ?? "normal"}`,
-            corpDifficulty: config.corpDifficulty ?? "normal",
-            runnerDifficulty: config.runnerDifficulty ?? "normal",
-            agendaPointsToWin: initial.agendaPointsToWin,
-            maxActions,
-          }),
-        );
-      else corpPositionCapture?.(batch);
+      if (agendaStudy) {
+        const study = agendaStudy.finish(summary, batch, {
+          seed,
+          simulationRngSeed: config.simulationRngSeed ?? `${seed}:sim-rng`,
+          rulesRevision: CURRENT_RULES_BASELINE.rulesVersion,
+          formatRevision: initial.rulesFormatRevision,
+          formatId: initial.rulesFormatId,
+          ...(deckSnapshots.corp.deckHash
+            ? { corpDeckHash: deckSnapshots.corp.deckHash }
+            : {}),
+          ...(deckSnapshots.runner.deckHash
+            ? { runnerDeckHash: deckSnapshots.runner.deckHash }
+            : {}),
+          corpProfileId:
+            config.corpProfileId ??
+            `corp-ai-v0.9-${config.corpDifficulty ?? "normal"}`,
+          runnerProfileId:
+            config.runnerProfileId ??
+            `runner-ai-v0.9-${config.runnerDifficulty ?? "normal"}`,
+          corpDifficulty: config.corpDifficulty ?? "normal",
+          runnerDifficulty: config.runnerDifficulty ?? "normal",
+          agendaPointsToWin: initial.agendaPointsToWin,
+          maxActions,
+        });
+        if (corpStrategyCapture && strategy)
+          corpStrategyCapture(
+            strategy.finish(summary, study, positionPlan?.reviews),
+          );
+        else agendaCapture?.(study);
+      } else corpPositionCapture?.(batch);
     }
     if (preparation && corpDeckPreparationCapture) {
       if (!positions)
@@ -789,6 +1085,31 @@ export function createAiGameSimulator(
         finalStateHash: summary.finalStateHash,
         preparation,
       });
+    }
+    if (performance && performanceSink) {
+      const player = (s: Side): PerformancePlayer => ({
+        controller: config[`${s}ControllerMode`] === "random_legal_bot"
+          ? "random_legal_bot" : "ai",
+        profile: config[`${s}ProfileId`] ??
+          `${s}-ai-v0.9-${config[`${s}Difficulty`] ?? "normal"}`,
+        difficulty: config[`${s}Difficulty`] ?? "normal",
+        deckId: config.deckSnapshots?.[s]?.sourceDeckId ?? deckSnapshots[s].sourceDeckId ??
+          (s === "runner" ? runnerDeckDefinition : corpDeckDefinition).id,
+        deckVersion: config.deckSnapshots?.[s]?.deckVersion ?? null,
+        snapshot: config.deckSnapshots?.[s]?.deckSnapshotId ??
+          (s === "runner" ? runnerDeckDefinition : corpDeckDefinition).id,
+      });
+      performanceSink(
+        performance.finish(state, { runner: player("runner"), corp: player("corp") }, {
+          status: terminationKind !== "game_result" ? "interrupted"
+            : !replay.ok || errors.length ? "invalid" : "finished",
+          winner: state.winner,
+          reason: state.gameEndReason ?? terminationKind,
+          points: { ...summary.finalAgendaPoints },
+          finalHash: summary.finalStateHash,
+          replayOk: replay.ok,
+        }),
+      );
     }
     return summary;
   }

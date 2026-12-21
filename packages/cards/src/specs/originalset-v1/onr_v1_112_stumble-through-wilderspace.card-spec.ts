@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. You have +9 link for every trace attempt made during that run.",
     localizations: {
+      fr: {
+        title: "Faux pas dans le Wilderspace",
+        rulesText:
+          "Effectuez un piratage. Vous avez +9 au Link pour chaque tentative de Trace pendant ce piratage.",
+      },
       de: {
         title: "Durch den Wilderspace",
         rulesText:

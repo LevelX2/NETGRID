@@ -2,6 +2,7 @@ import { createRuntimeCardsById } from "@netgrid/catalog";
 import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
 import { matchCardPoolFromSelection } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { authoredCardSpecByDefinitionId } from "../../../packages/cards/src/editor/index";
 
 import {
   AccountDeckService,
@@ -21,30 +22,43 @@ const standards = service
       (entry) => cardsById[entry.cardId]?.setId === "maintenance-window",
     ),
   );
-const runners = standards.filter((deck) => deck.side === "runner");
-const corps = standards.filter((deck) => deck.side === "corp");
+// Exact deck recipes and versions belong to these reviewed decks, not to
+// every future standard deck that happens to include a Maintenance Window card.
+const requiredDeckIds = {
+  runner: [
+    "standard_runner_mobile_werkstatt",
+    "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
+    "standard_runner_umweg_uebers_archiv",
+    "standard_runner_restwert_express",
+    "standard_runner_gestohlenes_feuer",
+  ],
+  corp: [
+    "standard_corp_geplanter_verschleiss",
+    "standard_corp_mauerwerk_zum_werkspreis",
+    "standard_corp_modellcup_auftragstakt",
+    "standard_corp_noch_eine_tuer",
+    "standard_corp_zoll_oder_zunder",
+    "standard_corp_schichtwechsel",
+  ],
+};
+const reviewedDeckIds = new Set(Object.values(requiredDeckIds).flat());
+const reviewedDecks = standards.filter((deck) =>
+  reviewedDeckIds.has(deck.standardDeckId),
+);
+const runners = reviewedDecks.filter((deck) => deck.side === "runner");
+const corps = reviewedDecks.filter((deck) => deck.side === "corp");
 
 describe("Maintenance Window standard decks", () => {
   it.each(["runner", "corp"] as const)(
-    "publishes the current, valid %s decks from the current set pool",
+    "preserves the reviewed %s decks, versions and compositions",
     (side) => {
-      const decks = standards.filter((deck) => deck.side === side);
+      const currentIds = standards
+        .filter((deck) => deck.side === side)
+        .map((deck) => deck.standardDeckId);
+      expect(new Set(currentIds).size).toBe(currentIds.length);
+      const decks = reviewedDecks.filter((deck) => deck.side === side);
       expect(decks.map((deck) => deck.standardDeckId).sort()).toEqual(
-        (side === "runner"
-          ? [
-              "standard_runner_mobile_werkstatt",
-              "standard_runner_modellcup_drei_karten_tief_auf_vorschuss",
-              "standard_runner_umweg_uebers_archiv",
-              "standard_runner_restwert_express",
-            ]
-          : [
-              "standard_corp_geplanter_verschleiss",
-              "standard_corp_mauerwerk_zum_werkspreis",
-              "standard_corp_modellcup_auftragstakt",
-              "standard_corp_noch_eine_tuer",
-              "standard_corp_zoll_oder_zunder",
-            ]
-        ).sort(),
+        [...requiredDeckIds[side]].sort(),
       );
 
       for (const deck of decks) {
@@ -56,7 +70,15 @@ describe("Maintenance Window standard decks", () => {
         const isRevised = deck.formatProfileId === "revised_constructed";
         if (isRevised) expect(deck.cardPoolVersion).toBe("maintenance-window");
         expect(deck.version).toBe(
-          isModellcup || isRevised ? "1.0.0" : isWerkspreis ? "0.4.0" : "0.2.0",
+          isModellcup ||
+            deck.standardDeckId === "standard_runner_gestohlenes_feuer" ||
+            deck.standardDeckId === "standard_corp_schichtwechsel"
+            ? "1.0.0"
+            : isRevised
+              ? "1.2.0"
+              : isWerkspreis
+                ? "0.4.0"
+                : "0.2.0",
         );
         const snapshot = service.standardSnapshot(deck.standardDeckId);
         expect(snapshot.validation).toMatchObject({ ok: true, totalCards: 45 });
@@ -97,6 +119,64 @@ describe("Maintenance Window standard decks", () => {
           });
         }
       }
+    },
+  );
+
+  it.each(standards)(
+    "validates and starts current standard $standardDeckId with its actual pool",
+    (deck) => {
+      const snapshot = service.standardSnapshot(deck.standardDeckId);
+      expect(snapshot.validation.ok).toBe(true);
+      expect(snapshot.validation.totalCards).toBe(
+        deck.cards.reduce((sum, entry) => sum + entry.quantity, 0),
+      );
+      expect(deck.guideStatus).toBe("available");
+      expect(deck.guide?.contentByLocale.en).toBeDefined();
+      expect(deck.guide?.contentByLocale.de).toBeDefined();
+      for (const entry of deck.cards)
+        expect(
+          cardsById[entry.cardId]?.statuses,
+          String(entry.cardId),
+        ).toMatchObject({
+          engine_supported: true,
+          human_playable: true,
+          ai_supported: true,
+          deck_legal: true,
+          blocked: false,
+        });
+
+      const runner =
+        deck.side === "runner"
+          ? deck
+          : service.getStandard("standard_runner_mobile_werkstatt");
+      const corp =
+        deck.side === "corp"
+          ? deck
+          : service.getStandard("standard_corp_geplanter_verschleiss");
+      const cardPool = matchCardPoolFromSelection(
+        Object.fromEntries(
+          [...runner.cards, ...corp.cards].map((entry) => [
+            cardsById[entry.cardId]!.setId,
+            true,
+          ]),
+        ),
+      );
+      const pair = {
+        runnerDeckSnapshotId: service.standardSnapshot(runner.standardDeckId)
+          .deckSnapshotId,
+        corpDeckSnapshotId: service.standardSnapshot(corp.standardDeckId)
+          .deckSnapshotId,
+      };
+      const resolved = resolveParticipantDeckPair(pair, { cardPool });
+      const state = createGameAfterSetup({
+        seed: `maintenance-window-standard:${deck.standardDeckId}`,
+        runnerDeck: resolved.runnerDeck,
+        corpDeck: resolved.corpDeck,
+      });
+      expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+      expect(() =>
+        resolveParticipantDeckPair(pair, { cardPool: "originalset" }),
+      ).toThrow("deck_snapshot_card_pool_mismatch");
     },
   );
 
@@ -159,13 +239,14 @@ describe("Maintenance Window standard decks", () => {
     expect(
       ice.every((entry) => cardsById[entry.cardId]!.subtypes.includes("wall")),
     ).toBe(true);
-    expect(
-      ice.reduce(
-        (sum, entry) =>
-          sum + cardsById[entry.cardId]!.numeric.rezCost! * entry.quantity,
-        0,
-      ) / 14,
-    ).toBeCloseTo(55 / 14);
+    for (const entry of ice) {
+      const spec = authoredCardSpecByDefinitionId(entry.cardId);
+      expect(spec?.identity.cardType, String(entry.cardId)).toBe("ice");
+      expect(
+        cardsById[entry.cardId]!.numeric.rezCost,
+        String(entry.cardId),
+      ).toBe(spec!.engine.characteristics.numeric.rezCost);
+    }
     expect(deck.cards).toEqual(
       expect.arrayContaining([
         { cardId: 444, quantity: 3 }, // Crystal Wall: fixed strength 3
@@ -211,7 +292,7 @@ describe("Maintenance Window standard decks", () => {
         "Barn Owl": 3,
         "Line Nine": 5,
         "Security Pays": 8,
-        "Thanks for Stopping By": 4,
+        "Nemesis Defense Center": 4,
       },
     },
     {
@@ -266,13 +347,27 @@ describe("Maintenance Window standard decks", () => {
   );
 
   it.each([
-    ["standard_runner_umweg_uebers_archiv", [1220, 1221, 698, 1240]],
+    [
+      "standard_runner_umweg_uebers_archiv",
+      [1220, 1221, 698, 1323, 1324, 1327],
+    ],
     [
       "standard_runner_restwert_express",
-      [1236, 1242, 668, 1224, 1225, 1240, 1247],
+      [1236, 1242, 668, 1224, 1225, 1240, 1247, 1255, 1256, 714, 1326],
     ],
-    ["standard_corp_noch_eine_tuer", [1245, 1229, 1235, 1230, 1243]],
-    ["standard_corp_zoll_oder_zunder", [725, 724, 723, 727, 728, 1239]],
+    [
+      "standard_corp_noch_eine_tuer",
+      [1245, 1229, 1235, 1230, 1243, 1253, 1254, 705, 1319, 1321],
+    ],
+    [
+      "standard_corp_zoll_oder_zunder",
+      [725, 724, 723, 727, 728, 1239, 1252, 658, 726, 695],
+    ],
+    ["standard_runner_gestohlenes_feuer", [1322, 1325, 1222, 632, 701, 733]],
+    [
+      "standard_corp_schichtwechsel",
+      [1246, 722, 721, 657, 1316, 1317, 1318, 1320],
+    ],
   ] as const)("keeps %s on its Revised Constructed plan", (id, core) => {
     const deck = service.getStandard(id);
     expect(deck.formatProfileId).toBe("revised_constructed");

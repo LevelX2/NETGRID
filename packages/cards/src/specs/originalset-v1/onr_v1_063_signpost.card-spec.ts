@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Panneau indicateur",
+        rulesText:
+          "[1]: +2 au Link. N’utilisez cette capacité qu’une fois par tentative de Trace et seulement après que vous et la Corpo avez révélé combien chacun de vous a dépensé.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+2 au Link",
+          },
+        ],
+      },
       de: {
         title: "Wegweiser",
         rulesText:

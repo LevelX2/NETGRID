@@ -1,3 +1,7 @@
+import {
+  printedGain,
+  printedPlay,
+} from "../test-fixtures/printed-card.test-support";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
 import { beforeEach, expect, it } from "vitest";
@@ -61,19 +65,27 @@ function decide(state: GameState) {
   return { state: result.state, input, decision, action };
 }
 
-it("plays the zero-credit economy/draw Prep through its native coverage owner", () => {
+it("plays the zero-credit economy/draw Prep through its native development owner", () => {
   const { state } = fixture();
+  state.normalMaintenanceThisTurn = {
+    turnSerial: state.turnSerial!,
+    controllers: ["runner"],
+  };
   state.runnerTurnFlags!.runnerRunLockCreditCost = 2;
   moveRunnerCardToGrip(state, 226);
   moveRunnerCardToGrip(state, 228);
   const result = decide(state);
   expect(result.action.type).toBe("play_event");
   expect(state.cardInstances[result.action.source]!.definitionId).toBe(CARD);
-  expect(result.decision.reasonCode).toBe("plan_first.runner.rig_and_coverage");
+  expect(result.decision.reasonCode).toBe(
+    "plan_first.runner.develop_board_and_hand",
+  );
   expect(
     result.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-  ).toBe("runner.rig_and_coverage");
-  expect(result.state.runner.credits).toBe(2);
+  ).toBe("runner.develop_board_and_hand");
+  expect(result.state.runner.credits).toBe(
+    state.runner.credits - printedPlay(CARD) + printedGain(CARD),
+  );
   expect(result.state.runner.clicks).toBe(state.runner.clicks - 1);
   expect(result.state.runner.grip).toHaveLength(state.runner.grip.length);
 });
@@ -96,7 +108,9 @@ it("resolves the actual draw-tax Choice natively with the credits just gained", 
     choiceId: pending.pendingChoice!.choiceId,
     selectedOptionIds: ["pay_credit"],
   });
-  expect(result.state.runner.credits).toBe(1);
+  expect(result.state.runner.credits).toBe(
+    state.runner.credits - printedPlay(CARD) + printedGain(CARD) - 1,
+  );
   expect(result.state.runner.tags).toBe(0);
   expect(result.state.runner.grip).toHaveLength(state.runner.grip.length);
   expect(result.state.pendingChoice).toBeUndefined();

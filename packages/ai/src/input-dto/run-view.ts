@@ -1,8 +1,11 @@
 import { sanitizeRunnerAccessAgendaImpactQuote } from "../actions/runner-access-agenda-impact-facts";
+import { isCorpRunRezSurchargeDefinition } from "@netgrid/cards/planning";
 import { conditionalBreakerStrengthsForIce } from "../actions/conditional-icebreaker-strength-quote";
 import {
   isRunId,
+  isCardDefinitionId,
   RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION,
+  type CorpRunRezSurcharge,
   type PlayerView,
 } from "@netgrid/shared";
 import { isNonNegativeSafeInteger } from "./values";
@@ -11,6 +14,21 @@ import {
   sanitizeVisibleCardWithOptions,
 } from "./visible-card";
 import { sanitizeRunnerRunContinuationBoard } from "./continuation-board";
+
+function publicCorpRunRezSurcharge(
+  surcharge: CorpRunRezSurcharge,
+): CorpRunRezSurcharge {
+  const sourceDefinitionId = surcharge.sourceDefinitionId;
+  if (surcharge.kind === "fixed")
+    return { kind: "fixed", amount: surcharge.amount, sourceDefinitionId };
+  if (surcharge.kind === "per_other_fort_with_rezzed_ice")
+    return {
+      kind: "per_other_fort_with_rezzed_ice",
+      amountPerFort: surcharge.amountPerFort,
+      sourceDefinitionId,
+    };
+  return { kind: "matching_printed_rez_cost", sourceDefinitionId };
+}
 
 export function validateRunContext(view: PlayerView) {
   const conditionalRig =
@@ -43,6 +61,13 @@ export function validateRunContext(view: PlayerView) {
   }
   if (view.run?.runId !== undefined && !isRunId(view.run.runId))
     throw new Error("invalid_current_run_id");
+  const surcharge = view.run?.corpRezCostSurcharge;
+  if (
+    surcharge &&
+    (!isCorpRunRezSurchargeDefinition(surcharge) ||
+      !isCardDefinitionId(surcharge.sourceDefinitionId))
+  )
+    throw Error("run_view_rez_surcharge_rule_invalid");
   const agendaImpactQuote = sanitizeRunnerAccessAgendaImpactQuote(view);
   const fortTrash = view.run?.successfulRunFortIceTrashQuote;
   const knownAgendaStealCredits = view.run?.corpKnownAgendaStealCreditCeiling;
@@ -66,6 +91,21 @@ export function validateRunContext(view: PlayerView) {
   )
     throw new Error("Invalid Engine active successful-run ICE-trash quote.");
   const runEndTrashUsed = view.run?.runEndTrashUsedBreakerIdsThisRun;
+  const breakSources = view.run?.brokenSubroutineBreakerByIndex;
+  if (
+    breakSources !== undefined &&
+    (view.run?.phase !== "encounter_ice" ||
+      !breakSources ||
+      typeof breakSources !== "object" ||
+      Array.isArray(breakSources) ||
+      Object.entries(breakSources).some(
+        ([index, id]) =>
+          !isNonNegativeSafeInteger(Number(index)) ||
+          String(Number(index)) !== index ||
+          !conditionalRig?.some((c) => c.known && c.instanceId === id),
+      ))
+  )
+    throw Error("invalid_visible_encounter_break_sources");
   const postPassTrashCheckUsed =
     view.run?.postPassTrashCheckUsedBreakerIdsThisEncounter;
   if (
@@ -312,6 +352,14 @@ export function projectRun(
                   ],
                 }
               : {}),
+            ...(typeof view.run.rezLockedVisibleIceId === "string" &&
+            view.servers.some((server) =>
+              server.ice.some(
+                (ice) => ice.instanceId === view.run?.rezLockedVisibleIceId,
+              ),
+            )
+              ? { rezLockedVisibleIceId: view.run.rezLockedVisibleIceId }
+              : {}),
             ...(view.run.bypassFirstIceRemaining !== undefined
               ? { bypassFirstIceRemaining: view.run.bypassFirstIceRemaining }
               : {}),
@@ -323,6 +371,13 @@ export function projectRun(
               : {}),
             ...(runEndTrashUsed !== undefined
               ? { runEndTrashUsedBreakerIdsThisRun: runEndTrashUsed.slice() }
+              : {}),
+            ...(view.run.brokenSubroutineBreakerByIndex !== undefined
+              ? {
+                  brokenSubroutineBreakerByIndex: {
+                    ...view.run.brokenSubroutineBreakerByIndex,
+                  },
+                }
               : {}),
             ...(postPassTrashCheckUsed !== undefined
               ? {
@@ -382,6 +437,8 @@ export function projectRun(
                   breach: {
                     breachId: view.run.breach.breachId,
                     serverId: view.run.breach.serverId,
+                    ...(view.run.breach.pileServerId === "hq" || view.run.breach.pileServerId === "rd"
+                      ? { pileServerId: view.run.breach.pileServerId } : {}),
                     currentIndex: view.run.breach.currentIndex,
                     remainingCount: view.run.breach.remainingCount,
                     completed: view.run.breach.completed,
@@ -411,7 +468,7 @@ export function projectRun(
             ...(view.run.corpRezCostSurcharge
               ? {
                   corpRezCostSurcharge: {
-                    ...view.run.corpRezCostSurcharge,
+                    ...publicCorpRunRezSurcharge(view.run.corpRezCostSurcharge),
                   },
                 }
               : {}),

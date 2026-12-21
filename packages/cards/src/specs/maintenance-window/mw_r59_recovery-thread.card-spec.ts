@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "After a successful run on Archives, you may place 1 program from your heap face up on Recovery Thread as a spare part if there is none here.\nThe spare part is not installed and its abilities are inactive.\n1 action: Install the spare part, reducing its install cost by 2 credits, to a minimum of 0. Use this ability only if it was set aside before this turn began.\nWhen Recovery Thread leaves play, put its remaining spare part into your heap.",
     localizations: {
+      fr: {
+        title: "Fil de récupération",
+        rulesText:
+          "Après un piratage réussi des Archives, si cette carte ne porte pas de pièce de rechange, vous pouvez y placer 1 programme de votre tas face visible comme pièce.\nLa pièce n’est pas installée et ses capacités sont inactives.\n1 action : Installez la pièce pour 2 crédits de moins (minimum 0), seulement si elle a été mise de côté avant le début de ce tour.\nLorsque le Fil de récupération quitte le jeu, placez sa pièce restante dans votre tas.",
+      },
       de: {
         title: "Rückholfaden",
         rulesText:
-          "Nach einem erfolgreichen Run auf Archives darfst du 1 Programm aus deinem Heap offen als Ersatzteil auf Rückholfaden legen, falls hier keines liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\n1 Aktion: Installiere das Ersatzteil mit 2 Credits Rabatt, mindestens für 0 Credits. Nutze diese Fähigkeit nur, wenn es vor Beginn dieses Zuges bereitgelegt wurde.\nWenn Rückholfaden die Installation verlässt, lege sein verbliebenes Ersatzteil in deinen Heap.",
+          "Nach einem erfolgreichen Run auf das Archiv darfst du 1 Programm aus deiner Ablage offen als Ersatzteil auf Rückholfaden legen, falls hier keines liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\n1 Aktion: Installiere das Ersatzteil mit 2 Credits Rabatt, mindestens für 0 Credits. Nutze diese Fähigkeit nur, wenn es vor Beginn dieses Zuges bereitgelegt wurde.\nWenn Rückholfaden die Installation verlässt, lege sein verbliebenes Ersatzteil in deine Ablage.",
       },
     },
   },
@@ -36,7 +41,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 2,
+        installCost: 1,
         memoryCost: 1,
         rezCost: null,
         trashCost: null,

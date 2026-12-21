@@ -1,3 +1,4 @@
+import { accessibleCreditText, markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -15,7 +16,6 @@ import {
   installRunnerProgramForTest,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import {
   choicePromptPresentationLabel,
   choiceOptionPresentationLabel,
@@ -118,7 +118,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+          const text = accessibleCreditText(html);
           expect(text).toContain(presentations[CARD]!.title);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
@@ -134,7 +134,7 @@ it.each(["de", "en", "fr"] as const)(
             expect(payouts[0]).toContain(
               `aria-label="5 ${locale === "de" ? "Credits" : locale === "en" ? "credits" : "crédits"}"`,
             );
-            expect(payouts[0]!.replace(/<[^>]*>/g, "")).toBe("5");
+            expect(markupText(payouts[0]!)).toBe("5");
             expect(text).toMatch(/5.*(Credit|credit|crédit)/);
           } else {
             expect(payouts).toHaveLength(0);

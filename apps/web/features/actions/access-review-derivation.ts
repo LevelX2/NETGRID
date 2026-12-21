@@ -1,3 +1,4 @@
+import type { AccessNotice } from "./access-review-text";
 import { optionPresentation } from "../../lib/presented-player-view";
 import type { AccessPresentationId } from "../../app/access-reveal-ui";
 import {
@@ -13,10 +14,7 @@ import type {
 } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 
-import {
-  accessRevealStatusLabel,
-  serverDisplayLabel,
-} from "../../app/action-board-ui";
+import { serverDisplayLabel } from "../../app/action-board-ui";
 import { accessPresentationOutcomeAfter } from "../../app/access-presentation";
 import { isExposeOutermostIceEachDataFortPayload } from "../../app/action-payload";
 import {
@@ -40,7 +38,12 @@ type CatalogCardSummary = {
   subtypes: string[];
 };
 
-type AccessOrigin = "central_root" | "hq" | "rd" | "archives" | "remote_root";
+export type AccessOrigin =
+  | "central_root"
+  | "hq"
+  | "rd"
+  | "archives"
+  | "remote_root";
 
 type CatalogCardDetail = CatalogCardSummary & {
   setId: string;
@@ -87,7 +90,7 @@ export function accessRevealFromLatestEvent(
   const serverLabel = serverDisplayLabel(
     payloadString(event.publicPayload, "serverLabel") ??
       payloadString(event.publicPayload, "serverId") ??
-      "einen Server",
+      "",
   );
   const accessOrigin = payloadAccessOrigin(event.publicPayload);
   const actions = agendaStolen
@@ -125,16 +128,8 @@ export function accessRevealFromLatestEvent(
     actorSide,
     viewerSide,
     serverLabel,
-    serverTitleLabel: accessServerTitleLabel(serverLabel, accessOrigin),
-    serverLocationPhrase: accessServerLocationPhrase(serverLabel, accessOrigin),
-    description: accessRevealDescription(
-      actorSide,
-      viewerSide,
-      serverLabel,
-      accessOrigin,
-    ),
+    accessOrigin,
     ...(accessProgress ? { accessProgress } : {}),
-    accessSourceLabel: accessSourceLabel(serverLabel, accessOrigin, card.type),
     ...(agendaStolen
       ? { hasMoreAccesses: false }
       : accessHasMoreCandidates(event.publicPayload) !== null
@@ -142,21 +137,9 @@ export function accessRevealFromLatestEvent(
         : {}),
     card,
     actions,
-    trashStatus:
-      terminalDamageStatus ??
-      pendingAmbushStatus ??
-      accessRevealStatusLabel(
-        card,
-        actions,
-        actorSide,
-        viewerSide,
-        serverLabel,
-      ),
+    status: terminalDamageStatus ?? pendingAmbushStatus,
     ...(highlighterStatus ? { followupStatus: highlighterStatus } : {}),
     ...(outcome ? { outcome } : {}),
-    ...(outcome?.kind === "stolen"
-      ? { dismissLabel: "Agenda bestätigen" }
-      : {}),
   };
 }
 
@@ -173,7 +156,7 @@ export function accessRevealFromCurrentRun(
   if (!accessedCard?.known || !accessedCard.title) return null;
   const actorSide: Side = "runner";
   const serverLabel = serverDisplayLabel(
-    view.run?.breach?.serverId ?? view.run?.attackedServerId ?? "einen Server",
+    view.run?.breach?.serverId ?? view.run?.attackedServerId ?? "",
   );
   const accessProgress = view.run?.breach?.accessProgress;
   if (view.run?.breach && !accessProgress)
@@ -224,36 +207,16 @@ export function accessRevealFromCurrentRun(
     actorSide,
     viewerSide,
     serverLabel,
-    serverTitleLabel: accessServerTitleLabel(serverLabel, accessOrigin),
-    serverLocationPhrase: accessServerLocationPhrase(serverLabel, accessOrigin),
-    description: accessRevealDescription(
-      actorSide,
-      viewerSide,
-      serverLabel,
-      accessOrigin,
-    ),
+    accessOrigin,
     ...(accessProgress ? { accessProgress } : {}),
-    accessSourceLabel: accessSourceLabel(serverLabel, accessOrigin, card.type),
     ...(view.run?.breach
       ? { hasMoreAccesses: view.run.breach.remainingCount > 0 }
       : {}),
     card,
     actions,
-    trashStatus:
-      terminalDamageStatus ??
-      pendingAmbushStatus ??
-      accessRevealStatusLabel(
-        card,
-        actions,
-        actorSide,
-        viewerSide,
-        serverLabel,
-      ),
+    status: terminalDamageStatus ?? pendingAmbushStatus,
     ...(accessFollowupStatus ? { followupStatus: accessFollowupStatus } : {}),
     ...(outcome ? { outcome } : {}),
-    ...(outcome?.kind === "stolen"
-      ? { dismissLabel: "Agenda bestätigen" }
-      : {}),
   };
 }
 
@@ -295,19 +258,10 @@ export function archivesRevealFromLatestEvent(
     actorSide,
     viewerSide,
     serverLabel,
-    serverTitleLabel: accessServerTitleLabel(serverLabel),
-    serverLocationPhrase: accessServerLocationPhrase(serverLabel),
-    description: archivesRevealDescription(
-      actorSide,
-      viewerSide,
-      count || cards.length,
-    ),
+    archivesRevealCount: count || cards.length,
     revealedCards: cards,
     actions: [],
-    trashStatus:
-      cards.length === 1
-        ? "Diese Karte liegt jetzt offen im Archiv."
-        : "Diese Karten liegen jetzt offen im Archiv.",
+    status: { kind: "archive", count: cards.length },
   };
 }
 
@@ -339,17 +293,12 @@ export function hqAgendaRevealFromLatestEvent(
       : visibleCardFromPublicEvent(event, definitionId, title);
   });
   const actorSide = payloadSide(event.publicPayload, "actor") ?? "corp";
-  const trashSubject =
-    cards.length === 1 ? "Diese Agenda wurde" : "Diese Agenden wurden";
-  const trashVerb = cards.length === 1 ? "bleibt" : "bleiben";
   return {
     eventId: event.eventId,
     kind: "hq_agenda_reveal",
     actorSide,
     viewerSide,
     serverLabel: "HQ",
-    serverTitleLabel: "Hauptquartier (HQ)",
-    serverLocationPhrase: "im Hauptquartier (HQ)",
     description: {
       kind: "hq_agendas",
       source: eventWindowSourceCard(event, detailsById),
@@ -357,9 +306,8 @@ export function hqAgendaRevealFromLatestEvent(
     },
     revealedCards: cards,
     actions: [],
-    trashStatus: `${trashSubject} öffentlich vorgezeigt und ${trashVerb} hier sichtbar, bis du das Ansehen beendest.`,
-    revealedCardStatus: "Aus HQ vorgezeigt",
-    dismissLabel: "Ansehen beenden",
+    status: { kind: "hq", count: cards.length },
+    dismissLabel: "finishViewing",
   };
 }
 
@@ -404,8 +352,6 @@ export function securityPurgeRevealFromLatestEvent(
     actorSide,
     viewerSide,
     serverLabel: "F&E",
-    serverTitleLabel: accessServerTitleLabel("F&E"),
-    serverLocationPhrase: accessServerLocationPhrase("F&E"),
     description: {
       kind: "rd_cards",
       source: eventWindowSourceCard(event, detailsById),
@@ -413,13 +359,11 @@ export function securityPurgeRevealFromLatestEvent(
     },
     revealedCards: cards,
     actions: [],
-    trashStatus: securityPurgeRevealStatus(
-      targetChoiceOpened,
-      revealedIceCount,
-      trashedCount,
-    ),
+    status: targetChoiceOpened
+      ? { kind: "purge", ice: revealedIceCount, count: trashedCount }
+      : { kind: "noIce", count: trashedCount },
     sourceCardDisposition: targetChoiceOpened ? "revealed" : "trashed",
-    dismissLabel: targetChoiceOpened ? "Ansehen beenden" : "Gesehen",
+    dismissLabel: targetChoiceOpened ? "finishViewing" : "seen",
   };
 }
 
@@ -480,8 +424,6 @@ export function gypsyScheduleAnalyzerRevealFromPendingChoice(
     actorSide: "runner",
     viewerSide,
     serverLabel: "F&E",
-    serverTitleLabel: accessServerTitleLabel("F&E"),
-    serverLocationPhrase: accessServerLocationPhrase("F&E"),
     description: {
       kind: "gypsy_rd",
       source: eventWindowSourceCard(sourceEvent, detailsById),
@@ -491,12 +433,13 @@ export function gypsyScheduleAnalyzerRevealFromPendingChoice(
     actions: [],
     choice,
     choiceAction,
-    trashStatus: gypsyScheduleAnalyzerRevealStatus(
-      cards.length,
-      agendaRevealed,
-      revealNextAvailable,
-    ),
-    revealedCardStatus: "Aus F&E aufgedeckt",
+    status: revealNextAvailable
+      ? cards.length
+        ? { kind: "next", count: cards.length }
+        : { kind: "first" }
+      : {
+          kind: agendaRevealed ? "agenda" : cards.length ? "noAgenda" : "empty",
+        },
   };
 }
 
@@ -696,27 +639,6 @@ function eventWindowSourceCard(
   return { definitionId, title };
 }
 
-function securityPurgeRevealStatus(
-  targetChoiceOpened: boolean,
-  revealedIceCount: number,
-  trashedCount: number,
-): string {
-  if (targetChoiceOpened) {
-    const iceText =
-      revealedIceCount === 1
-        ? "1 ICE kann installiert und gerezzt werden"
-        : `${revealedIceCount} ICE können installiert und gerezzt werden`;
-    const trashText =
-      trashedCount === 1
-        ? "die übrige Karte wird anschließend getrasht"
-        : `${trashedCount} übrige Karten werden anschließend getrasht`;
-    return `${iceText}; ${trashText}.`;
-  }
-  if (trashedCount === 1)
-    return "Kein ICE gefunden. Diese Karte wurde getrasht.";
-  return "Kein ICE gefunden. Diese Karten wurden getrasht.";
-}
-
 function payloadString(
   payload: Record<string, unknown>,
   key: string,
@@ -778,7 +700,7 @@ function payloadNumber(
 function accessHighlighterStatus(
   payload: Record<string, unknown>,
   progress: AccessProgress | undefined,
-): string | null {
+): AccessNotice | null {
   const highlighterCounterCount =
     payloadPositiveInteger(payload, "highlighterCounterCount") ?? 0;
   const highlighterAccessBonus =
@@ -796,7 +718,12 @@ function accessHighlighterStatus(
       Math.max(1, baseAccessCount - progress.installedUpgradesTotal)
   )
     return null;
-  return `Zusätzlicher F&E-Zugriff ${progress.serverCardsAccessed} von ${progress.serverCardsTotal}: Die Korp hat ${highlighterCounterCount} Highlighter-Counter.`;
+  return {
+    kind: "highlighter",
+    current: progress.serverCardsAccessed,
+    total: progress.serverCardsTotal,
+    count: highlighterCounterCount,
+  };
 }
 
 function accessHasMoreCandidates(
@@ -815,56 +742,6 @@ function accessHasMoreCandidates(
   )
     return null;
   return accessIndex + 1 < effectiveAccessCount;
-}
-
-function accessSourceLabel(
-  serverLabel: string,
-  accessOrigin: AccessOrigin | null,
-  cardType: string | undefined,
-): string {
-  if (serverLabel === "HQ" && accessOrigin === "hq")
-    return "Zufällige HQ-Handkarte";
-  if (serverLabel === "HQ" && accessOrigin === "central_root")
-    return cardType === "upgrade"
-      ? "Installiertes HQ-Upgrade"
-      : "Installierte Karte im HQ-Root";
-  if (serverLabel === "F&E" && accessOrigin === "central_root")
-    return cardType === "upgrade"
-      ? "Installiertes F&E-Upgrade"
-      : "Installierte Karte im F&E-Root";
-  if (accessOrigin === "remote_root")
-    return `Installierte Karte in ${serverLabel}`;
-  if (accessOrigin === "rd") return "Oberste F&E-Karte";
-  if (accessOrigin === "archives") return "Archivkarte";
-  return `Karte aus ${serverLabel}`;
-}
-
-function accessRevealDescription(
-  actorSide: Side,
-  viewerSide: Side,
-  serverLabel: string,
-  accessOrigin: AccessOrigin | null = null,
-): string {
-  const location = accessServerLocationPhrase(serverLabel, accessOrigin);
-  const object =
-    accessOrigin === "central_root" ? "ein Root-Upgrade" : "eine Karte";
-  if (actorSide === viewerSide)
-    return `Du hast auf ${object} ${location} zugegriffen.`;
-  return `${accessActorSubject(actorSide)} hat auf ${object} ${location} zugegriffen.`;
-}
-
-function archivesRevealDescription(
-  actorSide: Side,
-  viewerSide: Side,
-  count: number,
-): string {
-  const subject =
-    actorSide === viewerSide
-      ? "Du hast"
-      : `${accessActorSubject(actorSide)} hat`;
-  const object =
-    count === 1 ? "eine verdeckte Karte" : `${count} verdeckte Karten`;
-  return `${subject} ${object} im Archiv aufgedeckt.`;
 }
 
 function isArchivesBreachRevealEvent(event: PublicGameEvent): boolean {
@@ -972,50 +849,8 @@ function latestGypsyScheduleAnalyzerRevealEvent(
   return null;
 }
 
-function gypsyScheduleAnalyzerRevealStatus(
-  revealedCount: number,
-  agendaRevealed: boolean,
-  revealNextAvailable: boolean,
-): string {
-  if (revealNextAvailable) {
-    if (revealedCount === 0) return "Bereit: Decke die erste F&E-Karte auf.";
-    return `${revealedCount} ${revealedCount === 1 ? "Karte ist" : "Karten sind"} aufgedeckt. Decke die nächste F&E-Karte auf.`;
-  }
-  if (agendaRevealed)
-    return "Agenda gefunden. Bestätige, um die Agenda nach HQ zu legen und die übrigen Karten in F&E zu mischen.";
-  if (revealedCount > 0)
-    return "Keine Agenda in F&E gefunden. Bestätige, um die aufgedeckten Karten in F&E zu mischen.";
-  return "F&E ist leer. Bestätige, um den Effekt abzuschließen.";
-}
-
 function accessActorSubject(side: Side): string {
   return side === "corp" ? "Die Korp" : "Der Runner";
-}
-
-function accessServerTitleLabel(
-  serverLabel: string,
-  accessOrigin: AccessOrigin | null = null,
-): string {
-  if (accessOrigin === "central_root") return `${serverLabel}-Root`;
-  if (accessOrigin === "hq") return "HQ";
-  if (accessOrigin === "rd") return "F&E";
-  if (accessOrigin === "archives") return "Archiv";
-  if (serverLabel === "HQ") return "Hauptquartier (HQ)";
-  return serverLabel;
-}
-
-function accessServerLocationPhrase(
-  serverLabel: string,
-  accessOrigin: AccessOrigin | null = null,
-): string {
-  if (accessOrigin === "central_root") return `im ${serverLabel}-Root`;
-  if (accessOrigin === "hq") return "in HQ";
-  if (accessOrigin === "rd") return "in F&E";
-  if (accessOrigin === "archives") return "im Archiv";
-  if (serverLabel === "HQ") return "im Hauptquartier (HQ)";
-  if (serverLabel === "Archiv") return "im Archiv";
-  if (/^Remote \d+$/.test(serverLabel)) return `in ${serverLabel}`;
-  return `in ${serverLabel}`;
 }
 
 function payloadAccessOrigin(
@@ -1035,7 +870,7 @@ function latestAccessAmbushPaymentStatus(
   events: PublicGameEvent[],
   accessEvent: PublicGameEvent | null,
   cardDefinitionId?: CardDefinitionId,
-): string | undefined {
+): AccessNotice | undefined {
   if (!accessEvent || !cardDefinitionId) return undefined;
   const accessIndex = events.findIndex(
     (event) => event.eventId === accessEvent.eventId,
@@ -1049,10 +884,8 @@ function latestAccessAmbushPaymentStatus(
       cardDefinitionIdValue(payload["accessEffectSourceDefinitionId"]);
     if (ambushDefinitionId !== cardDefinitionId) continue;
     const paidCost = payloadPositiveInteger(payload, "ambushPaidCost");
-    if (paidCost)
-      return `Die Korp hat ${paidCost} ${paidCost === 1 ? "Credit" : "Credits"} für den Access-Ambush bezahlt.`;
-    if (payload.ambushPaymentDeclined === true)
-      return "Die Korp hat den Access-Ambush nicht bezahlt.";
+    if (paidCost) return { kind: "paid", amount: paidCost };
+    if (payload.ambushPaymentDeclined === true) return { kind: "declined" };
   }
   return undefined;
 }
@@ -1062,7 +895,7 @@ function accessAmbushPendingStatus(
   accessEvent: PublicGameEvent | null | undefined,
   view?: PlayerView,
   events: PublicGameEvent[] = [],
-): string | undefined {
+): AccessNotice | undefined {
   const eventChoiceResolved = accessEvent
     ? accessAmbushPaymentChoiceResolved(events, accessEvent)
     : false;
@@ -1084,42 +917,32 @@ function accessAmbushPendingStatus(
     view?.pendingChoice?.source.startsWith("p3_35.access_payment"),
   );
   if (!pending) return undefined;
-  const amountText = amount
-    ? `${amount} ${amount === 1 ? "Credit" : "Credits"}`
-    : "Credits";
-  if (
-    viewerSide === "corp" &&
-    view?.pendingChoice?.source.startsWith("p3_35.access_payment")
-  ) {
-    return `Du entscheidest jetzt, ob du ${amountText} für den Access-Ambush zahlst.`;
-  }
-  return `Die Korp entscheidet jetzt, ob sie ${amountText} für den Access-Ambush zahlt.`;
+  return {
+    kind: "pending",
+    amount,
+    own:
+      viewerSide === "corp" &&
+      !!view?.pendingChoice?.source.startsWith("p3_35.access_payment"),
+  };
 }
 
 function terminalAccessDamageStatus(
   event: PublicGameEvent,
   viewerSide: Side,
-): string | undefined {
+): AccessNotice | undefined {
   const payload = event.publicPayload;
   if (payload.flatline !== true || payload.damageResolved !== true)
     return undefined;
   const amount = payloadPositiveInteger(payload, "damageAmount");
   const damageType = payloadString(payload, "damageType");
   if (!amount || !damageType) return undefined;
-  const damageLabel =
-    damageType === "net"
-      ? "Net Damage"
-      : damageType === "meat"
-        ? "Meat Damage"
-        : damageType === "core"
-          ? "Core Damage"
-          : "Schaden";
-  const gripBefore = payloadNumber(payload, "runnerGripBefore");
-  const runnerClause =
-    viewerSide === "runner"
-      ? `Du wurdest dadurch flatlined${gripBefore !== null ? `; davor hattest du ${gripBefore} ${gripBefore === 1 ? "Handkarte" : "Handkarten"}` : ""}`
-      : `Der Runner wurde dadurch flatlined${gripBefore !== null ? `; davor hatte er ${gripBefore} ${gripBefore === 1 ? "Handkarte" : "Handkarten"}` : ""}`;
-  return `${amount} ${damageLabel} wurden beim Zugriff sofort aufgelöst. ${runnerClause}. Die Agenda konnte deshalb nicht mehr gestohlen werden.`;
+  return {
+    kind: "damage",
+    amount,
+    damageType,
+    own: viewerSide === "runner",
+    gripBefore: payloadNumber(payload, "runnerGripBefore"),
+  };
 }
 
 function accessAmbushPaymentChoiceResolved(

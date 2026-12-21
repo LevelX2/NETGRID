@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Remove up to two tags, at no cost, and draw three cards. \n\n(Double prep: Playing this costs two consecutive actions instead of one.)",
     localizations: {
+      fr: {
+        title: "Augmentation corporelle",
+        rulesText:
+          "Retirez jusqu’à deux tags sans frais et piochez trois cartes.\n\n(Double préparation : jouer cette carte coûte deux actions consécutives au lieu d’une.)",
+      },
       de: {
         title: "Körper-Upgrade",
         rulesText:

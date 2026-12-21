@@ -1,5 +1,10 @@
+import { activeCentralReducers } from "./central-reduction";
+import { visibleInstalledRoot } from "../visible-installed-root";
 import { visibleRunStartRedirects } from "@netgrid/engine";
-import type { PlanningCardView } from "@netgrid/cards/planning";
+import {
+  planningCardByDefinitionId,
+  type PlanningCardView,
+} from "@netgrid/cards/planning";
 import type {
   RunnerAccessAgendaImpactQuote,
   VisibleCard,
@@ -19,6 +24,7 @@ export type RunnerAccessTrashImpactClass =
   | "defense_or_tax"
   | "damage_or_tags"
   | "program_or_hardware_loss"
+  | "icebreaker_rip"
   | "deck_preservation"
   | "other_visible_impact";
 
@@ -65,6 +71,76 @@ export function removesVisibleRunStartRedirect(
   );
 }
 
+// Deny a repeat exposure at the current trash window. The marks already
+// placed stay on the breaker, and seeking out the trap earns no run value.
+function deniesRepeatRipAccess(
+  view: AccessImpactDecisionContext["playerView"],
+  planning: PlanningCardView,
+  instanceId: VisibleCard["instanceId"],
+): boolean {
+  const accessed = view.run?.accessedCard;
+  const serverId = view.run?.breach?.serverId;
+  if (
+    !planning.engine.accessEffects?.length ||
+    planning.cardType === "agenda" ||
+    !serverId ||
+    !accessed?.known ||
+    accessed.instanceId !== instanceId ||
+    accessed.definitionId !== planning.cardDefinitionId
+  )
+    return false;
+  const server = view.servers.find((s) => s.id === serverId);
+  const source = visibleInstalledRoot(server).find(
+    (card) =>
+      card.instanceId === instanceId &&
+      card.definitionId === accessed.definitionId,
+  );
+  if (!source || source.maintenance) return false;
+  const advances = source.advancementCounters;
+  const active = planning.engine.accessEffects.some((rule) => {
+    if (
+      !rule.sourceZones.includes("installed") ||
+      rule.ignoreIfAccessedFrom?.includes("installed") ||
+      rule.cost ||
+      rule.optional
+    )
+      return false;
+    const activation = rule.installedSourceActivation ?? "requires_rezzed";
+    if (
+      (activation === "requires_rezzed" && source.rezzed !== true) ||
+      (activation === "unrezzed_only" && source.rezzed !== false)
+    )
+      return false;
+    if (
+      rule.condition &&
+      (rule.condition.kind !== "source_has_advancement_counters" ||
+        advances === undefined ||
+        advances < rule.condition.minimum)
+    )
+      return false;
+    return rule.effects.some((step) => {
+      if (step.kind === "choose_installed_icebreaker_counter")
+        return !step.scaleBy || (advances !== undefined && advances > 0);
+      return (
+        step.kind === "add_counter_to_all_installed_runner_icebreakers" &&
+        step.counterType === "rip" &&
+        step.amount > 0
+      );
+    });
+  });
+  return (
+    active &&
+    view.own.rig?.some(
+      (card) =>
+        card.known &&
+        card.faceup &&
+        card.controller === "runner" &&
+        card.type === "program" &&
+        card.subtypes?.includes("icebreaker"),
+    ) === true
+  );
+}
+
 /** Pure canonical projection entry point used by generic fixtures and runtime. */
 export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
   planningCard: PlanningCardView;
@@ -75,6 +151,10 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     Partial<Pick<VisibleCard, "rezzed" | "instanceId">>;
   trashCost: number;
   dedicatedTrashCredits?: number;
+  /** Card in the central zone itself, excluding upgrades installed there. */
+  centralZone?: "hq" | "rd";
+  finiteSoloGrant?: boolean;
+  creditedAfterActualTrash?: number;
   runnerCredits: number;
   economyReserve: number;
   minimumCreditFloor?: number;
@@ -98,7 +178,11 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     nonNegativeInteger(params.dedicatedTrashCredits ?? 0),
   );
   const generalCreditCost = Math.max(0, trashCost - dedicatedTrashCredits);
-  const creditsAfterTrash = params.runnerCredits - generalCreditCost;
+  const creditsBeforeAward = params.runnerCredits - generalCreditCost;
+  const creditedAfterActualTrash = nonNegativeInteger(
+    params.creditedAfterActualTrash ?? 0,
+  );
+  const creditsAfterTrash = creditsBeforeAward + creditedAfterActualTrash;
   const facts = canonicalVisibleImpactFacts(
     params.planningCard,
     params.accessed,
@@ -161,7 +245,67 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
         b.minimumDamage > 0 &&
         !b.hasTagAvoidanceResponse,
     );
-  const protectFloor = renewableEconomy || activeToll;
+  // A repeatable advancement source survives the present turn. Value its
+  // denial even if the Corp cannot currently finance the next installation.
+  // Never infer an agenda in HQ or count this as an immediate score.
+  const context = params.decisionContext?.playerView;
+  const reward = planning.engine.normalAdvanceReward;
+  const scoringFort =
+    reward &&
+    reward.amount > 0 &&
+    params.accessed.rezzed &&
+    context?.servers.find((s) =>
+      s.root.some(
+        (c) =>
+          c.known &&
+          c.instanceId === params.accessed.instanceId &&
+          c.definitionId === planning.cardDefinitionId &&
+          c.rezzed &&
+          !c.maintenance,
+      ),
+    );
+  const activeScoringSupport = !!(
+    scoringFort &&
+    context?.publicEvents.some(
+      (e) =>
+        e.type === "advance_card" &&
+        e.publicPayload.serverId === scoringFort.id &&
+        e.publicPayload.resolvedEffects?.some(
+          (effect) =>
+            effect.kind === "counter_change" &&
+            effect.sourceDefinitionId === planning.cardDefinitionId &&
+            effect.counterType === "advancement" &&
+            typeof effect.addedCounterAmount === "number" &&
+            effect.addedCounterAmount > 0,
+        ),
+    ) &&
+    !scoringFort.root.some(
+      (c) =>
+        c.instanceId !== params.accessed.instanceId &&
+        c.known &&
+        c.rezzed &&
+        c.definitionId &&
+        !c.maintenance &&
+        planningCardByDefinitionId(c.definitionId)?.engine.normalAdvanceReward,
+    )
+  );
+  // Removing a central card denies future setup, not an installed bonus
+  // or a certified score. Only spend into the refill reserve near victory.
+  const prospectiveScoringSupport =
+    params.centralZone !== undefined &&
+    params.accessed.rezzed === false &&
+    reward !== undefined &&
+    reward.amount > 0;
+  const urgentScoringSupport =
+    prospectiveScoringSupport &&
+    context !== undefined &&
+    context.opponent.agendaPoints >= context.agendaPointsToWin - 2;
+  if (
+    (activeScoringSupport || prospectiveScoringSupport || params.scorePrevention) &&
+    !facts.impactClasses.includes("scoring_support")
+  )
+    facts.impactClasses.push("scoring_support");
+  const protectFloor = renewableEconomy || activeToll || urgentScoringSupport;
   const economyReserve = nonNegativeInteger(
     protectFloor && params.minimumCreditFloor !== undefined
       ? params.minimumCreditFloor
@@ -190,19 +334,39 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       params.decisionContext.playerView,
       params.accessed.instanceId,
     );
+  const view = params.decisionContext?.playerView;
+  const ripExposure =
+    view &&
+    params.accessed.instanceId !== undefined &&
+    deniesRepeatRipAccess(view, planning, params.accessed.instanceId);
+  const deniesStoredAccess =
+    view &&
+    params.accessed.instanceId !== undefined &&
+    ["hq", "rd"].some((server) =>
+      activeCentralReducers(view, server).some(
+        ({ card }) =>
+          card.instanceId === params.accessed.instanceId &&
+          card.definitionId === planning.cardDefinitionId,
+      ),
+    );
   const strategicImpactValue =
     Math.max(
       facts.strategicImpactRating,
       deckRecovery?.strategicImpactRating ?? 0,
       removedRedirect ? 2 : 0,
+      activeScoringSupport || deniesStoredAccess || urgentScoringSupport ? 3 : 0,
+      prospectiveScoringSupport ? 2 : 0,
       tagRisk ? 3 : activeToll ? 2 : toll || limit || loss ? 1 : 0,
+      ripExposure ? 1 : 0,
     ) * 400;
   const hazardImpactValue = facts.damageOrTags ? 900 : 0;
   const storedScoreSupportValue = facts.transferableAdvancementCounters * 400;
   const steal = params.agendaStealImpact;
   const remainingSteal = steal?.currentRun;
   const creditsAfterDenial =
-    params.runnerCredits - (params.scorePrevention?.cost ?? generalCreditCost);
+    params.runnerCredits -
+    (params.scorePrevention?.cost ?? generalCreditCost) +
+    creditedAfterActualTrash;
   const blocksCurrentSteal =
     remainingSteal != null &&
     remainingSteal.before <= params.runnerCredits &&
@@ -212,7 +376,54 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     remainingSteal.before > params.runnerCredits &&
     remainingSteal.after <= creditsAfterTrash;
   const stealSavings = (steal?.futureRunCostReduction ?? 0) * 180;
+  const departure = planning.engine.lifecycle?.on_corp_root_departure;
+  const visibleDepartingRoot =
+    departure &&
+    params.accessed.rezzed === true &&
+    context?.servers.some((server) =>
+      server.root.some(
+        (card) =>
+          card.known &&
+          card.rezzed &&
+          !card.maintenance &&
+          card.instanceId === params.accessed.instanceId &&
+          card.definitionId === planning.cardDefinitionId,
+      ),
+    );
+  const forcedCorpDiscard =
+    departure && visibleDepartingRoot
+      ? Math.min(
+          context?.opponent.handCount ?? 0,
+          nonNegativeInteger(params.accessed.advancementCounters ?? 0) *
+            departure.discardPerAdvancementOnRunnerTrash,
+        )
+      : 0;
+  // Normally an operation can never be trashed on access. A certified Solo
+  // grant opens that choice; value denial of a profitable printed operation,
+  // but don't spend the finite use on a negligible gain or unknown follow-up.
+  const playCost = planning.engine.characteristics.playCost;
+  const simpleCorpIncome =
+    params.finiteSoloGrant &&
+    planning.cardType === "operation" &&
+    playCost?.kind === "fixed" &&
+    (context?.opponent.credits ?? -1) >= playCost.credits
+      ? planning.engine.abilities?.find(
+          (ability) =>
+            ability.kind === "on_play" &&
+            !ability.condition &&
+            ability.effects.length === 1 &&
+            ability.effects[0]?.kind === "gain_credits",
+        )?.effects[0]
+      : undefined;
+  const deniedOperationProfit =
+    simpleCorpIncome?.kind === "gain_credits" &&
+    simpleCorpIncome.recipient === "controller" &&
+    playCost?.kind === "fixed"
+      ? Math.max(0, simpleCorpIncome.amount - playCost.credits)
+      : 0;
   const visibleImpactValue =
+    creditedAfterActualTrash * 180 +
+    (deniedOperationProfit >= 3 ? deniedOperationProfit * 220 : 0) +
     storedEconomyValue +
     prospectiveEconomyValue +
     recurringEconomyValue +
@@ -220,10 +431,15 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     strategicImpactValue +
     hazardImpactValue +
     storedScoreSupportValue +
+    forcedCorpDiscard * 350 +
     stealSavings;
-  if ((limit || toll) && !facts.impactClasses.includes("defense_or_tax"))
+  if (
+    (limit || toll || deniesStoredAccess) &&
+    !facts.impactClasses.includes("defense_or_tax")
+  )
     facts.impactClasses.push("defense_or_tax");
   if (loss) facts.impactClasses.push("program_or_hardware_loss");
+  if (ripExposure) facts.impactClasses.push("icebreaker_rip");
   const uncertaintyPenalty = facts.uncertainVisibleImpact ? 80 : 0;
   const opportunityCost = generalCreditCost * 180;
   const reserveDeficit = Math.max(0, requiredReserve - creditsAfterTrash);
@@ -241,7 +457,12 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     uncertaintyPenalty -
     opportunityCost -
     liquidityPenalty;
-  const margin = blocksCurrentSteal
+  const breaksScoringReserve =
+    prospectiveScoringSupport &&
+    (creditsAfterTrash < parentReservedCredits ||
+      (params.minimumCreditFloor !== undefined &&
+        creditsAfterTrash < params.minimumCreditFloor));
+  const margin = blocksCurrentSteal || breaksScoringReserve
     ? Math.min(-1_000, ordinaryMargin)
     : params.scorePrevention || enablesKnownSteal
       ? Math.max(1_000, ordinaryMargin)
@@ -253,7 +474,7 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     params.minimumCreditFloor !== undefined &&
     creditsAfterTrash < requiredReserve;
   const recommendation =
-    creditsAfterTrash >= 0 && margin > 0 && !protectedEconomyReserve
+    creditsBeforeAward >= 0 && margin > 0 && !protectedEconomyReserve
       ? "trash"
       : "decline";
 
@@ -279,15 +500,24 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     impactClasses: [
       ...facts.impactClasses,
       ...(deckRecovery ? ["deck_preservation" as const] : []),
+      ...(forcedCorpDiscard ? ["other_visible_impact" as const] : []),
     ],
     evidenceCodes: [
       "runner_access_trash_impact:canonical_card_spec",
+      ...(deniedOperationProfit >= 3
+        ? [
+            `runner_access_solo_denied_operation_profit:${deniedOperationProfit}`,
+          ]
+        : []),
       ...(deckRecovery?.evidenceCodes ?? []),
       `runner_access_trash_target:${planning.cardDefinitionId}`,
       `runner_access_trash_cost:${trashCost}`,
       `runner_access_trash_dedicated_credits:${dedicatedTrashCredits}`,
       `runner_access_trash_general_credit_cost:${generalCreditCost}`,
       `runner_access_trash_credits_after:${creditsAfterTrash}`,
+      ...(creditedAfterActualTrash > 0
+        ? [`runner_access_trash_post_trash_reward:${creditedAfterActualTrash}`]
+        : []),
       `runner_access_trash_economy_reserve:${economyReserve}`,
       `runner_access_trash_parent_reserved_credits:${parentReservedCredits}`,
       `runner_access_trash_required_reserve:${requiredReserve}`,
@@ -297,8 +527,17 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
       `runner_access_trash_transferable_advancement_counters:${facts.transferableAdvancementCounters}`,
       `runner_access_trash_recurring_economy_per_turn:${facts.recurringEconomyPerTurn}`,
       `runner_access_trash_repeatable_action_credit_profit:${facts.repeatableActionCreditProfit}`,
-      ...(protectedEconomyReserve
+      ...(activeScoringSupport
+        ? ["runner_access_recurring_advancement_support"]
+        : []),
+      ...(prospectiveScoringSupport
+        ? ["runner_access_prospective_advancement_support"]
+        : []),
+      ...(protectedEconomyReserve || breaksScoringReserve
         ? ["runner_access_trash_protected_credit_reserve"]
+        : []),
+      ...(forcedCorpDiscard
+        ? [`runner_access_trash_bound_corp_discard:${forcedCorpDiscard}`]
         : []),
       `runner_access_trash_visible_impact:${visibleImpactValue}`,
       `runner_access_trash_impact_classes:${facts.impactClasses.join(",") || "none"}`,
@@ -349,13 +588,31 @@ function canonicalVisibleImpactFacts(
   impactClasses: RunnerAccessTrashImpactClass[];
 } {
   const capabilities = card.prospectiveCapabilities.capabilities;
-  const finiteStoredEconomy = capabilities.some((capability) =>
-    capability.descriptors.some(
-      (descriptor) =>
-        descriptor.kind === "effect" &&
-        jsonContainsKind(descriptor.value, "take_hosted_credits"),
-    ),
-  );
+  // A successful run clears this balance, but trashing also denies future refills.
+  // Use only the recurring potential here, never a current payable balance.
+  const bank = card.engine.lifecycle?.on_runner_start_corp_fort_income_bank;
+  const renewableDeposit =
+    bank &&
+    card.engine.lifecycle?.start_of_corp_turn?.some((trigger) =>
+      trigger.effects.some(
+        (e) =>
+          e.kind === "take_hosted_credits" &&
+          e.source === "source" &&
+          e.recipient === "controller" &&
+          e.mode === "all",
+      ),
+    )
+      ? bank.amount
+      : 0;
+  const finiteStoredEconomy =
+    renewableDeposit === 0 &&
+    capabilities.some((capability) =>
+      capability.descriptors.some(
+        (descriptor) =>
+          descriptor.kind === "effect" &&
+          jsonContainsKind(descriptor.value, "take_hosted_credits"),
+      ),
+    );
   const visibleStoredCredits = finiteStoredEconomy
     ? Math.max(
         0,
@@ -389,6 +646,7 @@ function canonicalVisibleImpactFacts(
   const prospectiveRezCost =
     prospectiveHostedCredits > 0 ? exactProspectiveRezCost(card) : 0;
   const recurringEconomyPerTurn = Math.max(
+    renewableDeposit,
     ...capabilities.map((capability) => {
       const recurringTiming =
         capability.sourcePath.includes("start_of_corp_turn") ||

@@ -31,7 +31,7 @@ it("offers actor-private draw and ICE-location presentation without revealing un
   const actions = view.legalActions.filter(a => a.source === f.source);
   const draw = actions.find(a => a.payload?.virusHandMode === "draw_bottom")!;
   const purge = actions.find(a => a.payload?.targetCardId === f.ice)!;
-  expect(draw.payload?.virusHandPresentationDrawCount).toBe(3);
+  expect(draw.payload?.virusHandPresentationDrawCount).toBe(2);
   expect(purge.payload).toMatchObject({
     virusHandPresentationDrawCount: 1,
     virusHandPresentationTargetServerId: "hq",
@@ -85,7 +85,7 @@ it.each(["corp", "ice", "server", "empty"] as const)(
     );
     const state = apply(before, action);
     expect(state.corp.clicks).toBe(before.corp.clicks - 1);
-    expect(state.corp.credits).toBe(before.corp.credits - 1);
+    expect(state.corp.credits).toBe(before.corp.credits);
     expect(state.corp.hq.length).toBe(before.corp.hq.length);
     expect(state.corp.hq).toContain(before.corp.rd[0]);
     expect(state.corp.archives).toContain(f.source);
@@ -199,7 +199,7 @@ it.each(["held", "drawn", "agenda"] as const)(
     let state = apply(before, operation(before, f.source));
     expect(state.pendingChoice?.minSelections).toBe(1);
     expect(state.pendingChoice?.maxSelections).toBe(1);
-    expect(state.corp.hq).toEqual([agenda, held, ...rd.slice(0, 3)]);
+    expect(state.corp.hq).toEqual([agenda, held, ...rd.slice(0, 2)]);
     expect(state.pendingChoice?.options.map((o) => o.value)).toEqual(
       state.corp.hq,
     );
@@ -219,10 +219,10 @@ it.each(["held", "drawn", "agenda"] as const)(
     const target = pick === "held" ? held : pick === "agenda" ? agenda : rd[1]!;
     const choiceState = state;
     state = choose(state, target);
-    expect(state.corp.rd).toEqual([...rd.slice(3), target]);
-    expect(state.corp.hq.length).toBe(before.corp.hq.length + 1);
+    expect(state.corp.rd).toEqual([...rd.slice(2), target]);
+    expect(state.corp.hq.length).toBe(before.corp.hq.length);
     expect(state.cardInstances[target]!.faceup).toBe(false);
-    expect(state.corp.credits).toBe(before.corp.credits - 1);
+    expect(state.corp.credits).toBe(before.corp.credits);
     expect(state.corp.clicks).toBe(before.corp.clicks - 1);
     expect(state.randomCounter).toBe(before.randomCounter);
     expect(state.randomDrawRecords).toEqual(before.randomDrawRecords);
@@ -230,7 +230,7 @@ it.each(["held", "drawn", "agenda"] as const)(
     const publicEvents = JSON.stringify(
       getPlayerView(state, "runner").publicEvents.slice(before.eventLog.length),
     );
-    for (const id of [agenda, held, ...rd.slice(0, 3)])
+    for (const id of [agenda, held, ...rd.slice(0, 2)])
       expect(publicEvents).not.toContain(id);
     expect(state.corpHandArchiveSequence).toBeUndefined();
     assertReplay(before, state);
@@ -246,14 +246,14 @@ it("diagnoses a mismatched private HQ option instead of projecting the wrong ide
 });
 
 it.each([0, 1, 2, 3])(
-  "obeys normal deckout while drawing 3 from %s R&D cards",
+  "obeys normal deckout while drawing 2 from %s R&D cards",
   (count) => {
     const f = fixture();
     trimRd(f.state, count);
     const before = structuredClone(f.state);
     let state = apply(before, operation(before, f.source));
-    expect(state.winner).toBe(count < 3 ? "runner" : null);
-    if (count === 3) state = choose(state, state.pendingChoice!.options[0]!.id);
+    expect(state.winner).toBe(count < 2 ? "runner" : null);
+    if (count >= 2) state = choose(state, state.pendingChoice!.options[0]!.id);
     else expect(state.pendingChoice).toBeUndefined();
     expect(state.corpHandArchiveSequence).toBeUndefined();
     assertReplay(before, state);
@@ -293,7 +293,7 @@ it("binds exclusive modes, ordinary costs and current private choices; invalid/s
     (a) => a.source === f.source,
   );
   expect(
-    actions.every((a) => a.costs[0]?.clicks === 1 && a.costs[0]?.credits === 1),
+    actions.every((a) => a.costs[0]?.clicks === 1 && (a.costs[0]?.credits ?? 0) === 0),
   ).toBe(true);
   expect(
     actions.filter((a) => a.payload?.virusHandMode === "draw_bottom"),
@@ -302,13 +302,11 @@ it("binds exclusive modes, ordinary costs and current private choices; invalid/s
     actions.find((a) => a.payload?.virusHandMode === "draw_bottom")?.payload
       ?.virusLocationKind,
   ).toBeUndefined();
-  for (const field of ["credits", "clicks"] as const) {
-    const s = structuredClone(f.state);
-    s.corp[field] = 0;
-    expect(getLegalActions(s, "corp").some((a) => a.source === f.source)).toBe(
-      false,
-    );
-  }
+  const broke = structuredClone(f.state);
+  broke.corp.credits = 0;
+  expect(getLegalActions(broke, "corp").some((a) => a.source === f.source)).toBe(true);
+  broke.corp.clicks = 0;
+  expect(getLegalActions(broke, "corp").some((a) => a.source === f.source)).toBe(false);
   const state = apply(f.state, operation(f.state, f.source));
   const a = offer(state, "corp", (x) => x.type === "resolve_choice");
   const hash = hashState(state);

@@ -9,6 +9,7 @@ import type {
 import { cloneGameStateForAction } from "../apply-action-state";
 import {
   applyRuntimeDamagePreventionCost,
+  payDamagePreventionCandidate,
   applyRuntimeTagPreventionCost,
   cardImplementationTagPreventionSourceForCandidate,
 } from "../damage/prevention-sources";
@@ -103,28 +104,41 @@ export function runnerPreventionOptionQuote(
   };
   const projected = cloneGameStateForAction(state);
   let creditCost = 0,
-    baseDrawCount = 0;
+    baseDrawCount = 0,
+    endsRunOnUse = false;
   if (candidate) {
     const paid =
       event.eventType === "damage"
-        ? applyRuntimeDamagePreventionCost(
-            projected,
-            candidate,
-            preventedAmount,
-          )
+        ? candidate.damagePreventionSurcharge === undefined
+          ? applyRuntimeDamagePreventionCost(
+              projected,
+              candidate,
+              preventedAmount,
+            )
+          : payDamagePreventionCandidate(projected, candidate, preventedAmount)
         : applyRuntimeTagPreventionCost(projected, candidate, preventedAmount);
     creditCost = Number(paid.paidCredits ?? 0);
-    if (event.eventType === "add_tag" && id)
-      baseDrawCount =
-        cardImplementationTagPreventionSourceForCandidate(
-          definitionFor(state, id),
-          candidate,
-        )?.onAvoid?.amount ?? 0;
+    if (event.eventType === "add_tag" && id) {
+      const onAvoid = cardImplementationTagPreventionSourceForCandidate(
+        definitionFor(state, id),
+        candidate,
+      )?.onAvoid;
+      if (onAvoid?.kind === "draw_cards") baseDrawCount = onAvoid.amount;
+      if (onAvoid?.kind === "end_run") {
+        if (!state.run) throw Error("runner_prevention_quote_run_end_unbound");
+        endsRunOnUse = true;
+      }
+    }
   }
+  const poolCreditCost = state.runner.credits - projected.runner.credits;
   if (
     projected.pendingCorpCreditGainReplacement ||
     projected.runnerCostPenaltySupportWindow ||
-    projected.runner.credits !== state.runner.credits - creditCost
+    (candidate?.damagePreventionSurcharge === undefined
+      ? poolCreditCost !== creditCost
+      : !Number.isSafeInteger(poolCreditCost) ||
+        poolCreditCost < 0 ||
+        poolCreditCost > creditCost)
   )
     return {
       ...binding,
@@ -148,10 +162,11 @@ export function runnerPreventionOptionQuote(
     ...binding,
     complete: true,
     creditCost,
-    poolCreditCost: creditCost,
+    poolCreditCost,
     creditsAfterSourcePayment: projected.runner.credits,
     handCountAfterSourcePayment: projected.runner.grip.length,
     maximumHandSizeAfterSourcePayment: maxHandSize(projected, "runner"),
+    ...(endsRunOnUse ? { endsRunOnUse: true as const } : {}),
     baseDrawCount,
     grossDrawCount: draw.projectedGrossDrawCount,
     netDrawHandDelta: draw.projectedNetHandDelta,

@@ -17,6 +17,11 @@ export const cardSpec = {
     rulesText:
       "Search your stack for a card, and bring it into your hand. Reshuffle your stack afterwards.",
     localizations: {
+      fr: {
+        title: "Mantis, intermédiaire indépendant",
+        rulesText:
+          "Cherchez une carte dans votre pile et ajoutez-la à votre main. Mélangez ensuite votre pile.",
+      },
       de: {
         title: "Mantis, freie Vermittlerin",
         rulesText:

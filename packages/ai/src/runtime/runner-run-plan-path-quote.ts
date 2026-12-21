@@ -1,4 +1,5 @@
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   requireVisibleTraceRulesProfile,
@@ -132,7 +133,7 @@ export function quoteRunnerRunPath(
     activeRunTargetsPlan && activeRun.position?.kind === "ice"
       ? activeRunRemainingPathIce(input, server?.ice ?? [])
       : undefined;
-  const serverIce =
+  const activeServerIce =
     activeRunTargetsPlan && activeRun.position?.kind === "server"
       ? []
       : activeRunTargetsPlan && activeRun.phase === "access"
@@ -140,6 +141,9 @@ export function quoteRunnerRunPath(
         : remainingActiveRunIce !== undefined
           ? remainingActiveRunIce
           : (server?.ice ?? []);
+  const serverIce = activeServerIce.filter(
+    (ice) => ice.temporaryTurnRezLocked !== true,
+  );
   const otherIceQuotes = serverIce
     .filter((ice) => ice.instanceId !== currentIceInstanceId)
     .map((ice) =>
@@ -245,7 +249,7 @@ export function quoteRunnerRunPath(
         excludeStealthCredits: serverExcludesStealthCredits(input, serverId),
       },
     ),
-    server?.root ?? [],
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     visibleDeflectorContextForInput(input),
   );

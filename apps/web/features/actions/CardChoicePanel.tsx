@@ -14,23 +14,26 @@ import {
   RotateCcw,
   Search,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import type { VisibleCard } from "@netgrid/shared";
+import { isCardDefinitionId, type VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
+import { actionPresentationText } from "../../i18n/action-presentation";
 
 import {
   cardChoiceIsReadonlyPrivateLook,
   cardChoiceReadonlyConfirmationOptionId,
   cardChoiceUsesOrderedSelection,
   cardChoiceUsesReadableCards,
+  cardSearchZone,
   choiceInteractionAmbience,
   choiceOptionPresentationLabel,
   choicePromptPresentationLabel,
   interactionAmbienceClassName,
   isDataFortReclamationHqChoice,
   isDataFortReclamationRezChoice,
+  isRevealedStackProgramReview,
   newBloodReorderTargetSequenceHint,
   runnerProgramInstallTrashChoiceInfo,
   SECURITY_PURGE_CARD_DEFINITION_ID,
@@ -47,6 +50,7 @@ import {
   isRunnerStackTopChooseOneArrangeRestChoice,
 } from "./card-choice-order-badge";
 import { WindowEventIcon } from "./WindowEventIcon";
+import { useChoiceInspection } from "./useChoiceInspection";
 import { windowEventIconKindForChoice } from "./window-event-icon-kind";
 import {
   publicCardTitle,
@@ -65,6 +69,26 @@ export function enrichVisibleChoiceCardsFromView(
   choice: VisibleChoice,
   view: PlayerView,
 ): VisibleChoice {
+  // These private offers already identify the printed cards. Recall groups
+  // copies by definition, so its preview must not reference a stack instance.
+  const recall = choice.presentationKey === "runner_stack_recall";
+  if (recall || choice.presentationKey === "corp_paid_rd_maintenance_search") {
+    const options = choice.options.map((option) => {
+      const definitionId = recall
+        ? option.value
+        : option.metadata?.targetDefinitionId;
+      const instanceId = recall
+        ? `recall-preview-${choice.choiceId}-${option.id}`
+        : option.value;
+      if (!isCardDefinitionId(definitionId) || typeof instanceId !== "string")
+        throw Error("private_search_card_binding_missing");
+      return {
+        ...option,
+        card: { known: true, instanceId, definitionId, title: option.label },
+      };
+    });
+    return { ...choice, options };
+  }
   if (
     choice.options.every(
       (option) => option.card || typeof option.value !== "string",
@@ -113,8 +137,14 @@ export function CardChoicePanel({
     card?.known
       ? displayText(card.definitionId, card.title ?? "").title
       : undefined;
+  const mixedIceReserve =
+    choice.presentationKey === "ice_reserve_prepare_hq_or_archives";
+  const showOptionLabel =
+    mixedIceReserve ||
+    choice.presentationKey === "runner_stack_recall" ||
+    choice.presentationKey === "corp_paid_rd_maintenance_search";
   const optionTitle = (option: VisibleChoiceOption) =>
-    option.runnerInstallAction
+    option.runnerInstallAction || showOptionLabel
       ? choiceOptionPresentationLabel(
           choice,
           option,
@@ -134,16 +164,18 @@ export function CardChoicePanel({
   const readonlyConfirmationOptionId = readonlyPrivateLook
     ? cardChoiceReadonlyConfirmationOptionId(choice)
     : null;
+  const requiredInstall =
+    choice.presentationKey === "runner_grip_install_required";
+  const installChoice =
+    requiredInstall || choice.presentationKey === "runner_draw_install";
   const hasDisplayOnlyOptions =
+    !installChoice &&
     !readonlyPrivateLook &&
     choice.options.some((option) => option.selectable === false);
-  const visibleOptions = readonlyPrivateLook
-    ? choice.options.filter(
-        (option) => option.id !== readonlyConfirmationOptionId,
-      )
-    : showOnlySelectable
-      ? choice.options.filter(cardChoiceOptionSelectable)
-      : choice.options;
+  const { visibleOptions, skipInstall } = cardChoiceDisplayOptions(
+    choice,
+    showOnlySelectable,
+  );
   const readableCards = cardChoiceUsesReadableCards(choice);
   const rows =
     readableCards && visibleOptions.length > 0
@@ -202,15 +234,31 @@ export function CardChoicePanel({
     setSelected((current) => {
       if (current.includes(optionId))
         return current.filter((id) => id !== optionId);
+      if (choice.source === "scoped_exposure.choose_one_per_fort") {
+        const fort = option.metadata?.targetServerId;
+        if (fort) {
+          const otherForts = current.filter(
+            (id) =>
+              choice.options.find((candidate) => candidate.id === id)?.metadata
+                ?.targetServerId !== fort,
+          );
+          if (otherForts.length < maxSelections)
+            return [...otherForts, optionId];
+        }
+        return current;
+      }
       if (current.length >= maxSelections)
         return singleSelection ? [optionId] : current;
       return [...current, optionId];
     });
   };
 
-  const dialog = (
+  const inspection = useChoiceInspection(choice.choiceId, title);
+  if (typeof document === "undefined") return null;
+  const dialog = (content: ReactNode) => (
     <section
       className="cardChoiceOverlay"
+      hidden={inspection.minimized}
       role="dialog"
       aria-modal="true"
       aria-labelledby="card-choice-source card-choice-title"
@@ -218,7 +266,7 @@ export function CardChoicePanel({
       data-testid="card-choice-panel"
     >
       <div
-        className={`cardChoiceDialog ${ambienceClass} ${highlighted ? "cueHighlight" : ""}${readableCards ? " readableCards" : ""}${orderedSelection ? " orderedChoice" : ""}`}
+        className={`cardChoiceDialog ${ambienceClass} ${highlighted ? "cueHighlight" : ""}${readableCards ? " readableCards" : ""}${orderedSelection ? " orderedChoice" : ""}${installChoice && choice.options.length === 1 ? " singleInstall" : ""}`}
       >
         <header className="cardChoiceHeader">
           <div className="cardChoiceHeading">
@@ -229,7 +277,7 @@ export function CardChoicePanel({
               </strong>
             </p>
             <h2 id="card-choice-title">
-              <Search size={17} />
+              {installChoice ? <Plus size={17} /> : <Search size={17} />}
               {title}
             </h2>
             <div id="card-choice-context" className="cardChoiceInstruction">
@@ -245,6 +293,7 @@ export function CardChoicePanel({
             </div>
           </div>
           <div className="cardChoiceHeaderControls">
+            {inspection.controls}
             <WindowEventIcon
               side={choice.side}
               kind={windowEventIconKindForChoice({
@@ -276,7 +325,7 @@ export function CardChoicePanel({
                 </button>
               </div>
             ) : null}
-            {readonlyPrivateLook ? null : (
+            {readonlyPrivateLook || installChoice ? null : (
               <span className="cardChoiceCounter">
                 {cardChoiceCounterLabel(
                   choice,
@@ -288,6 +337,93 @@ export function CardChoicePanel({
             )}
           </div>
         </header>
+        {content}
+      </div>
+    </section>
+  );
+
+  if (installChoice) {
+    if (
+      choice.minSelections !== (requiredInstall ? 1 : 0) ||
+      choice.maxSelections !== 1 ||
+      (requiredInstall && !choice.options.length)
+    )
+      throw Error("runner_draw_install_choice_invalid");
+    const singleTarget = choice.options.every(
+      (option) =>
+        option.card?.instanceId === choice.options[0]!.card?.instanceId,
+    );
+    const keep = (
+      <button
+        className="button"
+        type="button"
+        disabled={disabled}
+        onClick={() => onChoiceOptions(action, choice.choiceId, [])}
+        data-testid="card-choice-keep"
+      >
+        {t(
+          choice.options.length > 0 && singleTarget
+            ? "submit.keepInHand"
+            : "submit.skipInstall",
+        )}
+      </button>
+    );
+    const routes = (
+      <>
+        <div className="cardChoiceRows" key={choice.choiceId}>
+          <div className="cardChoiceOverlapRow">
+            {choice.options.map((option, index) => {
+              if (!option.card?.known || !option.runnerInstallAction)
+                throw Error("runner_draw_install_presentation_binding_missing");
+              const card = enrichCard(option.card);
+              const routeId = `card-choice-install-${index}`;
+              return (
+                <div className="cardChoiceOptionSlot" key={option.id}>
+                  <CardView
+                    card={card}
+                    displayMode={card.imageUrl ? "placeholder" : "text-card"}
+                  />
+                  <div className="cardChoiceInstallActions">
+                    <p
+                      className="cardChoiceQuestion"
+                      id={routeId}
+                      data-testid="card-choice-install-route"
+                    >
+                      {optionTitle(option)}
+                    </p>
+                    <button
+                      className="button primary"
+                      type="button"
+                      aria-describedby={routeId}
+                      disabled={disabled || !cardChoiceOptionSelectable(option)}
+                      onClick={() =>
+                        onChoiceOptions(action, choice.choiceId, [option.id])
+                      }
+                      data-testid="card-choice-install"
+                    >
+                      <Check size={15} />
+                      {t("submit.installNow")}
+                    </button>
+                    {!requiredInstall && choice.options.length === 1
+                      ? keep
+                      : null}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        {!requiredInstall && choice.options.length !== 1 ? (
+          <footer className="cardChoiceFooter">{keep}</footer>
+        ) : null}
+      </>
+    );
+    return createPortal(dialog(routes), document.body);
+  }
+
+  return createPortal(
+    dialog(
+      <>
         <div className="cardChoiceRows">
           {rows.map((row, rowIndex) => (
             <div
@@ -297,11 +433,22 @@ export function CardChoicePanel({
               {row.map((option) => {
                 const active = selected.includes(option.id);
                 const selectionIndex = selected.indexOf(option.id);
-                const selectable = cardChoiceOptionSelectable(option);
+                const selectable =
+                  cardChoiceOptionSelectable(option) &&
+                  (active ||
+                    choice.cardSearchPresentation?.distinctTitleLimit ===
+                      undefined ||
+                    !selectedOptions.some(
+                      (o) => o.card?.title === option.card?.title,
+                    ));
                 const card = option.card ? enrichCard(option.card) : null;
                 const cardChoiceDisplayMode: CardDisplayMode = card?.imageUrl
                   ? "placeholder"
                   : "text-card";
+                const sourceLabelId =
+                  showOptionLabel && card
+                    ? `choice-label-${option.id}`
+                    : undefined;
                 const orderBadge =
                   orderedSelection && selectionIndex >= 0
                     ? cardChoiceOrderBadge(choice, selectionIndex, t)
@@ -358,6 +505,19 @@ export function CardChoicePanel({
                         </span>
                       </button>
                     )}
+                    {sourceLabelId ? (
+                      <p
+                        className="meta"
+                        id={sourceLabelId}
+                        data-testid={
+                          mixedIceReserve
+                            ? "card-choice-ice-reserve-source"
+                            : undefined
+                        }
+                      >
+                        {optionTitle(option)}
+                      </p>
+                    ) : null}
                     {option.runnerInstallAction ? (
                       <p
                         className="meta"
@@ -387,6 +547,7 @@ export function CardChoicePanel({
                             : t("viewOnly")
                         }
                         aria-pressed={active}
+                        aria-describedby={sourceLabelId}
                         data-testid="card-choice-option"
                       >
                         {selectable ? (
@@ -423,6 +584,24 @@ export function CardChoicePanel({
             </p>
           </div>
           <div className="cardChoiceFooterActions">
+            {skipInstall ? (
+              <button
+                type="button"
+                className="button"
+                disabled={disabled}
+                onClick={() =>
+                  onChoiceOptions(action, choice.choiceId, [skipInstall.id])
+                }
+              >
+                {choiceOptionPresentationLabel(
+                  choice,
+                  skipInstall,
+                  locale,
+                  cardPresentationsById,
+                  view,
+                )}
+              </button>
+            ) : null}
             {orderedSelection && selected.length > 0 ? (
               <button
                 className="button"
@@ -450,19 +629,19 @@ export function CardChoicePanel({
               data-testid="card-choice-submit"
             >
               <Check size={15} />
-              {readonlyPrivateLook
-                ? cardChoiceReadonlySubmitLabel(choice, t)
-                : (programInstallTrashInfo?.submitLabel ??
-                  cardChoiceSubmitLabel(choice, selected.length, t))}
+              {mixedIceReserve && selected.length === 0
+                ? actionPresentationText(locale, "choiceDeclineIceReservePrepare")
+                : readonlyPrivateLook
+                  ? cardChoiceReadonlySubmitLabel(choice, t)
+                  : (programInstallTrashInfo?.submitLabel ??
+                    cardChoiceSubmitLabel(choice, selected.length, t))}
             </button>
           </div>
         </footer>
-      </div>
-    </section>
+      </>,
+    ),
+    document.body,
   );
-
-  if (typeof document === "undefined") return null;
-  return createPortal(dialog, document.body);
 }
 
 type CardChoiceTranslator = (key: any, values?: any) => string;
@@ -501,16 +680,21 @@ export function cardChoiceTitle(
   choice: VisibleChoice,
   t: CardChoiceTranslator,
 ): string {
+  if (
+    choice.presentationKey === "runner_draw_install" ||
+    choice.presentationKey === "runner_grip_install_required"
+  )
+    return t("title.install");
   if (choice.presentationKey === "corp_draw_extra_then_bottom_one")
     return t("title.bottomRd");
   if (choice.deckTopOrderPresentation?.deck === "rd")
     return t("title.arrangeRd");
   if (isDataFortReclamationHqChoice(choice)) return t("title.dataFortOrder");
   if (isDataFortReclamationRezChoice(choice)) return t("title.dataFortRez");
-  if (choice.cardSearchPresentation?.sourceZone === "heap")
-    return t("title.searchHeap");
-  if (choice.cardSearchPresentation?.sourceZone === "stack")
-    return t("title.searchStack");
+  const zone = cardSearchZone(choice);
+  if (zone === "heap") return t("title.searchHeap");
+  if (zone === "stack") return t("title.searchStack");
+  if (zone === "rd") return t("title.searchRd");
   if (isRunnerStackTopChooseOneArrangeRestChoice(choice))
     return t("title.chooseStackTop");
   if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
@@ -525,7 +709,6 @@ export function cardChoiceTitle(
   if (choice.source.includes("sneak_preview_heap_install"))
     return t("title.searchHeap");
   if (choice.source.includes("sneak_preview_free_mu")) return t("title.freeMu");
-  if (choice.source.includes("search_stack")) return t("title.searchStack");
   if (choice.source.includes("arrange_stack")) return t("title.arrangeCards");
   if (cardChoiceUsesOrderedSelection(choice)) return t("title.arrangeCards");
   return t("title.chooseCards");
@@ -550,6 +733,24 @@ function visibleCardsByInstanceId(view: PlayerView): Map<string, VisibleCard> {
     ...(view.run?.accessedCard ? [view.run.accessedCard] : []),
   ];
   return new Map(cards.map((card) => [card.instanceId, card]));
+}
+
+export function cardChoiceDisplayOptions(
+  choice: VisibleChoice,
+  onlySelectable: boolean,
+) {
+  const confirmationId = cardChoiceReadonlyConfirmationOptionId(choice);
+  const skipInstall =
+    choice.cardSearchPresentation?.destination === "install_hardware"
+      ? choice.options.find((option) => option.value === "decline")
+      : undefined;
+  const visibleOptions = choice.options.filter((option) =>
+    confirmationId !== null
+      ? option.id !== confirmationId
+      : option !== skipInstall &&
+        (!onlySelectable || cardChoiceOptionSelectable(option)),
+  );
+  return { visibleOptions, skipInstall };
 }
 
 function cardChoiceOptionSelectable(option: VisibleChoiceOption): boolean {
@@ -582,7 +783,7 @@ function cardChoiceReadonlyPrivateLookTitle(
     ).length;
     return t("readonly.securityPurgeTitle", { count: shownCards });
   }
-  if (choice.source.startsWith("p3_38.mystery_box_corp_review:")) {
+  if (isRevealedStackProgramReview(choice)) {
     const shownCards = choice.options.filter(
       (option) => optionPresentation(option) !== "done",
     ).length;
@@ -615,7 +816,7 @@ function cardChoiceReadonlyQuestion(
   ) {
     return t("readonly.securityPurgeQuestion");
   }
-  if (choice.source.startsWith("p3_38.mystery_box_corp_review:")) {
+  if (isRevealedStackProgramReview(choice)) {
     return t("readonly.mysteryBoxQuestion");
   }
   return t("readonly.privateQuestion");
@@ -668,7 +869,7 @@ export function cardChoiceQuestion(
     return t("question.iceTargetOrder", { count: selectedOptions.length });
   if (cardChoiceUsesOrderedSelection(choice))
     return t("question.cardOrder", { count: selectedOptions.length });
-  if (choice.cardSearchPresentation || choice.source.includes("search_stack")) {
+  if (cardSearchZone(choice)) {
     return selectedOptions.length === 1
       ? t("question.searchSelection")
       : t("question.searchCards", { count: selectedOptions.length });
@@ -720,7 +921,7 @@ function cardChoiceEffectHint(
   if (newBloodHint) return newBloodHint;
   const presentation = choice.cardSearchPresentation;
   const resolution = presentation ?? choice.stackSearchResolution;
-  if (choice.source.startsWith("p3_38.mystery_box_corp_review:")) {
+  if (isRevealedStackProgramReview(choice)) {
     return t("effect.mysteryBox");
   }
   if (
@@ -742,6 +943,8 @@ function cardChoiceEffectHint(
     return t("effect.sneakFreeMu");
   }
   const heapPositionHint = cardChoiceHeapPositionHint(choice);
+  if (presentation?.destination === "install_resource")
+    return t("effect.installTemporaryConnection");
   if (resolution?.destination === "install_program") {
     return t("effect.installProgram", {
       position: heapPositionHint ? `${heapPositionHint} ` : "",
@@ -754,6 +957,8 @@ function cardChoiceEffectHint(
           : "",
     });
   }
+  if (presentation?.selectableFilter === "cyberpunk_resource")
+    return t("effect.cyberpunkSearch", { count: choice.maxSelections });
   if (resolution?.destination === "grip") {
     const movement = t("effect.toGrip", {
       position: heapPositionHint ? `${heapPositionHint} ` : "",

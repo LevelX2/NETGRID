@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you access cards from HQ, expose all of the Corp's installed cards.",
     localizations: {
+      fr: {
+        title: "Moteur de recherche de plans",
+        rulesText:
+          "Chaque fois que vous accédez à des cartes du HQ, exposez toutes les cartes installées de la Corpo.",
+      },
       de: {
         title: "Bauplan-Suchmaschine",
         rulesText:

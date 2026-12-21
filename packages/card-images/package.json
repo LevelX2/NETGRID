@@ -8,13 +8,14 @@
     "./file-write-lock": "./src/file-write-lock.ts",
     "./full-card-encoding": "./src/full-card-encoding.ts",
     "./generated-preview": "./src/generated-preview.ts",
+    "./csv": "./src/csv.ts",
     "./paths": "./src/paths.ts",
     "./runtime": "./src/runtime-entry.ts"
   },
   "types": "./src/index.ts",
   "dependencies": {
     "@netgrid/catalog": "workspace:*",
-    "sharp": "0.34.5",
+    "sharp": "0.35.6",
     "yauzl": "3.4.0",
     "yazl": "3.3.1"
   },

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\nIf Runner passes Datacomb, pay [1], or uninstall it and store it in HQ.",
     localizations: {
+      fr: {
+        title: "Alvéoles de données",
+        rulesText:
+          "*Mettez fin au piratage.\n\nSi le Runner franchit « Alvéoles de données », payez [1] ou désinstallez cette carte et remettez-la dans le HQ.",
+      },
       de: {
         title: "Datenwabe",
         rulesText:

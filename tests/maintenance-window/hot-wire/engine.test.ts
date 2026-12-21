@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../fixtures/card-localizations";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -19,33 +20,16 @@ import {
   passCorp,
 } from "./fixture";
 
-it("binds the approved bilingual text, characteristics, printing and Studio revision", () => {
+it("binds the approved titles, characteristics, printing and Studio revision", () => {
   const spec = authoredCardSpecByDefinitionId(1218)!;
-  expect({
-    de: {
-      ...spec.text.localizations!.de,
-      subtitle: spec.text.localizations!.de.subtitle ?? null,
-    },
-    en: {
-      title: spec.identity.title,
-      subtitle: spec.text.subtitle ?? null,
-      rulesText: spec.text.rulesText,
-    },
-  }).toEqual({
-    de: {
-      title: "Glühdraht",
-      subtitle: null,
-      rulesText:
-        "Zu Beginn jeder Begegnung mit diesem ICE darfst du ihm für diese Begegnung +3 Stärke geben. Wenn du das tust, lege am Ende dieser Begegnung 1 Verschleißmarker auf dieses ICE.\n\n→ Verursache 2 Netzschaden.\n→ Beende den Run.",
-    },
-    en: {
-      title: "Hot Wire",
-      subtitle: null,
-      rulesText:
-        "At the beginning of each encounter with this ice, you may give it +3 strength for this encounter. If you do, place 1 wear counter on this ice at the end of this encounter.\n\n→ Do 2 net damage.\n→ End the run.",
-    },
+  expect(spec.identity.title).toBe("Hot Wire");
+  expect(spec.text.localizations!.de.title).toBe("Glühdraht");
+  expect(spec.text.subtitle).toBeUndefined();
+  expect(spec.text.localizations!.de.subtitle).toBeUndefined();
+  expect(spec.text.localizations).toMatchObject({
+    de: localizedCardText,
+    fr: localizedCardText,
   });
-  expect(Object.keys(spec.text.localizations!)).toEqual(["de"]);
   expect(spec.engine.characteristics).toMatchObject({
     subtypes: ["wall", "ap"],
     numeric: { rezCost: 5 },

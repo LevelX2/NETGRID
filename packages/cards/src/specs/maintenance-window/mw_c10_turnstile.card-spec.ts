@@ -14,6 +14,12 @@ export const cardSpec = {
       "→ The Runner loses 1 credit, if they have any.\n\n→ The Runner loses 1 credit, if they have any.",
     flavorText: "The second step charged admission too.",
     localizations: {
+      fr: {
+        title: "Charon",
+        rulesText:
+          "→ Le Runner perd 1 crédit, s’il en a.\n\n→ Le Runner perd 1 crédit, s’il en a.",
+        flavorText: "La deuxième marche aussi faisait payer l’entrée.",
+      },
       de: {
         title: "Charon",
         rulesText:

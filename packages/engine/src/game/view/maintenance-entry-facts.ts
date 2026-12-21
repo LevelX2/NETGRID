@@ -187,10 +187,13 @@ export function maintenanceEntryFacts(
             "type",
             "amount",
             "damageType",
+            "preventable",
             "sourceDefinitionId",
             "sourceTitle",
             "unbrokenRunEffect",
           ]) ||
+          (s.preventable !== undefined &&
+            (s.type !== "do_damage" || typeof s.preventable !== "boolean")) ||
           (s.unbrokenRunEffect !== undefined &&
             !(
               (s.type === "do_damage" &&
@@ -241,6 +244,7 @@ export function maintenanceEntryFacts(
       });
       if (
         !q ||
+        q.fullBreakSourceStrain !== undefined ||
         q.randomRunStrength ||
         q.stateChangesAfterUse.length ||
         q.coverageStatus === "requires_selection" ||

@@ -91,6 +91,12 @@ export function bindSelectedRunnerTargetedPreparationChoiceContinuation(
       ...(executor ? { planInstanceId: executor.instanceId } : {}),
     });
   }
+  // The target of a title-wide derez is already bound to the legal play.
+  if (
+    commitment.kind === "targeted_ice_trash" &&
+    commitment.targetIceState === "temporarily_derez_title"
+  )
+    return;
   const binding = {
     selectedActionId: head.actionId,
     selectedAtStateVersion: input.playerView.stateVersion,

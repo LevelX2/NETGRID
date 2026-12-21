@@ -6,6 +6,7 @@ import {
 import type { AppLocale } from "../../i18n/locale";
 import { runnerRigForView, runnerRigCardInstanceMarker } from "./breakers";
 import { isConcealedRunnerResourceCard } from "./zones";
+import { displayedHand, displayedRig } from "../../lib/card-order";
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { localizedServerDisplayLabel } from "./servers";
 import { visibleActionCards } from "./references";
@@ -34,7 +35,7 @@ function traceSuccessResourceTargetDetail(
       action.payload.hiddenResourceSlotId !== ref
     )
       throw Error("card_action_trace_hidden_slot_missing");
-    const hidden = rig.filter(isConcealedRunnerResourceCard);
+    const hidden = displayedRig(rig, view.cardOrders).filter(isConcealedRunnerResourceCard);
     const position = hidden.findIndex(
       (candidate) => candidate.instanceId === ref,
     );
@@ -93,7 +94,7 @@ export function archivesRootInstallActionTargetDetail(
   return `${title}${location} → ${localizedServerDisplayLabel(serverId, locale)}`;
 }
 
-function sparePartMemoryTargetDetail(
+export function sparePartTargetDetail(
   view: PlayerView,
   action: LegalAction,
   presentations: PublicCardPresentationsById | undefined,
@@ -110,7 +111,7 @@ function sparePartMemoryTargetDetail(
     return null;
   const cards =
     trade && action.payload?.reserveTradeFromZone === "grip"
-      ? view.own.gripOrHq
+      ? displayedHand(view)
       : view.own.heapOrArchives;
   const target = cards.find(
     (c) => c.instanceId === action.payload?.targetCardId,
@@ -136,7 +137,7 @@ function sparePartMemoryTargetDetail(
     const duplicates =
       view.own.gripOrHq.filter((c) => c.definitionId === material.definitionId)
         .length > 1;
-    return `${targetLabel} · ${actionPresentationText(locale, "actionTrashReserveMaterial", { card: duplicates ? `${name} · ${view.own.gripOrHq.indexOf(material) + 1}` : name })}`;
+    return `${targetLabel} · ${actionPresentationText(locale, "actionTrashReserveMaterial", { card: duplicates ? `${name} · ${displayedHand(view).indexOf(material) + 1}` : name })}`;
   }
   return targetLabel;
 }
@@ -147,9 +148,11 @@ function programSwapActionTargetDetail(
   cardPresentationsById: PublicCardPresentationsById | undefined,
   locale: AppLocale,
 ): string | null {
+  const kind = action.payload?.cardImplementationEffectKind;
+  const reinstall = kind === "return_and_reinstall_same_program";
   if (
-    action.payload?.cardImplementationEffectKind !==
-    "return_installed_program_then_install_grip_program"
+    !reinstall &&
+    kind !== "return_installed_program_then_install_grip_program"
   )
     return null;
   const cards = visibleActionCards(view);
@@ -165,7 +168,7 @@ function programSwapActionTargetDetail(
       card.title;
     if (!title)
       throw new Error("card_action_program_swap_target_title_missing");
-    const zone = [view.own.gripOrHq, view.own.rig ?? []].find((cards) =>
+    const zone = [displayedHand(view), displayedRig(view.own.rig ?? [], view.cardOrders)].find((cards) =>
       cards.includes(card),
     );
     return zone &&
@@ -175,15 +178,17 @@ function programSwapActionTargetDetail(
       ? title + " · " + (zone.indexOf(card) + 1)
       : title;
   };
-  const targets = `${targetTitle(action.payload.targetCardId)} → ${targetTitle(action.payload.secondTargetCardId)}`;
+  const targets = reinstall
+    ? targetTitle(action.payload?.targetCardId)
+    : `${targetTitle(action.payload?.targetCardId)} → ${targetTitle(action.payload?.secondTargetCardId)}`;
   const routes: string[] = [];
-  if (typeof action.payload.hostOnCardId === "string")
+  if (typeof action.payload?.hostOnCardId === "string")
     routes.push(
       actionPresentationText(locale, "actionInstallIn", {
         target: targetTitle(action.payload.hostOnCardId),
       }),
     );
-  if (action.payload.runnerProgramTrashBeforeInstall === true)
+  if (action.payload?.runnerProgramTrashBeforeInstall === true)
     routes.push(
       actionPresentationText(locale, "actionInstallWithProgramTrash"),
     );
@@ -242,7 +247,7 @@ export function installedIceActionTargetDetail(
     action.type === "install_card" &&
     action.payload?.selectedCardId !== undefined;
   let targetCardId =
-    action.type === "break_subroutine"
+    action.type === "break_subroutine" || action.type === "pump_breaker"
       ? action.payload?.iceId
       : action.payload?.targetCardId;
   if (installTarget) {
@@ -327,8 +332,25 @@ export function actionTargetDetail(
   locale: AppLocale,
   label: string,
 ): string | null {
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationEffectKind ===
+      "expose_concealed_runner_resource"
+  ) {
+    const options = displayedRig(runnerRigForView(view), view.cardOrders).filter(
+      isConcealedRunnerResourceCard,
+    );
+    const index = options.findIndex(
+      (card) => card.instanceId === action.payload?.hiddenResourceSlotId,
+    );
+    return index < 0
+      ? null
+      : actionPresentationText(locale, "actionHiddenResourceTarget", {
+          number: index + 1,
+        });
+  }
   return (
-    sparePartMemoryTargetDetail(view, action, cardPresentationsById, locale) ??
+    sparePartTargetDetail(view, action, cardPresentationsById, locale) ??
     traceSuccessResourceTargetDetail(
       view,
       action,

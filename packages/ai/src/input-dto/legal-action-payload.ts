@@ -1,4 +1,7 @@
+import { readPaidFortIceStrengthOffer } from "../corp/defense/paid-fort-ice-strength";
+import { isCardDefinitionId } from "@netgrid/shared";
 import { validateEncounterStrengthPreparationQuote } from "../corp/defense/encounter-strength-preparation-quote";
+import { validateRunnerTrashCostReductionQuote } from "../actions/runner-trash-cost-reduction-facts";
 import { corpRunnerWindowProjectionIsBound } from "../corp/defense/corp-action-risk-projection";
 import { validateIceCounterRepairQuote } from "../corp/defense/ice-counter-repair-quote";
 import {
@@ -12,7 +15,9 @@ import {
 } from "@netgrid/shared";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/planning";
 import { LEGAL_ACTION_PAYLOAD_KEYS } from "./action-fields";
+import { runnerDelayedActionDamage } from "../actions/runner-delayed-action-damage";
 import {
+  isNonEmptyString,
   isNonNegativeSafeInteger,
   sanitizeAllowedPrimitiveRecord,
 } from "./values";
@@ -84,6 +89,80 @@ export function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  Object.assign(result, readPaidFortIceStrengthOffer(action));
+  const delayedDamage = runnerDelayedActionDamage(action);
+  if (delayedDamage) Object.assign(result, delayedDamage);
+  if (payload.randomTagThresholdDamage === true) {
+    const { tagDamageHitFaces, tagDamageDieFaces, potentialDamageAmount } =
+      payload;
+    if (
+      action.side !== "corp" ||
+      action.type !== "gain_credit" ||
+      payload.cardId !== action.source ||
+      payload.gainCreditsAmount !== 0 ||
+      payload.damageRecipient !== "runner" ||
+      payload.damageType !== "meat" ||
+      payload.damageAmount !== undefined ||
+      !isNonNegativeSafeInteger(tagDamageHitFaces) ||
+      !isNonNegativeSafeInteger(tagDamageDieFaces) ||
+      tagDamageDieFaces === 0 ||
+      tagDamageHitFaces > tagDamageDieFaces ||
+      !isNonNegativeSafeInteger(potentialDamageAmount) ||
+      potentialDamageAmount === 0
+    )
+      throw new Error("Invalid conditional tag damage offer.");
+    Object.assign(result, {
+      randomTagThresholdDamage: true,
+      tagDamageHitFaces,
+      tagDamageDieFaces,
+      potentialDamageAmount,
+    });
+  }
+  if (payload.corpOperationOrigin !== undefined) {
+    if (action.side !== "corp" || action.type !== "play_operation" ||
+        payload.corpOperationOrigin !== "scored_agenda_hosted" ||
+        typeof payload.corpOperationHostId !== "string" ||
+        !isCardDefinitionId(payload.corpOperationHostDefinitionId) ||
+        action.source !== payload.cardId)
+      throw Error("invalid_hosted_operation_action_origin");
+    result.corpOperationOrigin = payload.corpOperationOrigin;
+    result.corpOperationHostId = payload.corpOperationHostId;
+    result.corpOperationHostDefinitionId = payload.corpOperationHostDefinitionId;
+  }
+  if (payload.scoreHostedOperationAllowance !== undefined) {
+    if (action.type !== "score_agenda" || action.side !== "corp" ||
+        !isNonNegativeSafeInteger(payload.scoreHostedOperationAllowance))
+      throw Error("invalid_hosted_operation_score_allowance");
+    result.scoreHostedOperationAllowance = payload.scoreHostedOperationAllowance;
+  }
+  if (
+    payload.cardImplementationEffectKind ===
+    "temporarily_derez_rezzed_ice_by_title"
+  ) {
+    const {
+      namedIceDerezAdditionalCredits,
+      namedIceDerezMatchingCount,
+      targetIcePosition,
+    } = payload;
+    if (
+      action.side !== "runner" ||
+      action.type !== "play_event" ||
+      !isNonNegativeSafeInteger(namedIceDerezAdditionalCredits) ||
+      !isNonNegativeSafeInteger(namedIceDerezMatchingCount) ||
+      namedIceDerezMatchingCount === 0 ||
+      !isNonNegativeSafeInteger(targetIcePosition) ||
+      action.costs[1]?.credits !== namedIceDerezAdditionalCredits
+    )
+      throw Error("Invalid Engine temporary named ICE derez quote.");
+    Object.assign(result, {
+      namedIceDerezAdditionalCredits,
+      namedIceDerezMatchingCount,
+      targetIcePosition,
+    });
+  }
+  const trashReduction = validateRunnerTrashCostReductionQuote(action);
+  if (trashReduction)
+    result.runnerTrashCostReductionQuoteJson = JSON.stringify(trashReduction);
   if (payload.corpActionRiskProjectionJson !== undefined) {
     if (
       action.side !== "corp" ||
@@ -246,6 +325,11 @@ export function sanitizeLegalActionPayload(
   )
     result.passedIceId = payload.passedIceId;
   if (action.side === "runner" && action.type === "trash_accessed_card") {
+    if (payload.hiddenResourceCurrentAccessTrash === true) {
+      result.hiddenResourceCurrentAccessTrash = true;
+      if (isNonEmptyString(payload.hiddenResourceSourceCardId))
+        result.hiddenResourceSourceCardId = payload.hiddenResourceSourceCardId;
+    }
     for (const key of [
       "accessTrashBaseCost",
       "accessTrashCostModifier",

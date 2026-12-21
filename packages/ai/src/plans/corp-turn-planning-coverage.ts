@@ -72,11 +72,13 @@ export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModule
       horizonCapability: "context_dependent",
       ownerKind: "defense",
       semanticActionPatterns: [
+        "score.advance_card",
         "card_state.repair",
         "corp.restore_root",
         "install.card",
         "corp_window.rez",
         "corp_window.decline_rez",
+        "corp.defense.paid_fort_ice_strength",
         "draw.card",
         "card_ability.*",
         "play.corp_operation",
@@ -125,6 +127,8 @@ export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModule
         "corp_tag_punish.*",
         "damage.*",
         "trash.resources",
+        // An exact public asset advance can fund an opponent-facing turn-start debit.
+        "score.advance_card",
         "install.card",
         "corp_window.rez",
         "play.corp_operation",

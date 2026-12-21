@@ -43,6 +43,10 @@ export function deriveRiskTags(
     }
   if (isSimpleBreaker(entry)) risks.push("encounter");
   if (entry.facts.type === "hardware") risks.push("install_runner");
+  if (entry.planning.engine.orderedRunnerProgramHost)
+    risks.push("ordered_program_rotation");
+  if (entry.planning.engine.runnerDamageDeferral)
+    risks.push("turn_end_damage_repayment");
   if (
     entry.planning.engine.corpRootRezCreditOutcome !== undefined ||
     isPlainRemoteValueUpgrade(entry)
@@ -114,6 +118,7 @@ export function deriveRiskTags(
       access.effects.some(
         (effect) =>
           effect.kind === "damage" ||
+          effect.kind === "damage_with_runner_prevention_surcharge" ||
           effect.kind === "damage_from_source_advancement_counters",
       ),
     )
@@ -164,7 +169,10 @@ function deriveClosedExtendedRiskTags(
     if (subroutine.kind === "prohibit_break_next_ice")
       risks.add("next_encounter_lock");
     if (subroutine.kind === "random_damage")
-      for (const risk of ["deterministic_random", "core_damage"])
+      for (const risk of [
+        "deterministic_random",
+        subroutine.damageType === "brain" ? "core_damage" : "ap_damage",
+      ])
         risks.add(risk);
     if (subroutine.kind === "trash_program") risks.add("program_trash");
     if (subroutine.kind === "deflect_run") {
@@ -202,6 +210,12 @@ function deriveClosedExtendedRiskTags(
     )
       risks.add("self_bounce_or_maintenance_cost");
   }
+  if (engine.iceEncounter?.kind === "roll_paid_rez_value_dice_to_end_run") {
+    risks.add("deterministic_random");
+    risks.add("installed_source_loss");
+  }
+  if (engine.iceEncounter?.kind === "roll_die_set_ice_subtype")
+    risks.add("deterministic_random");
   if (engine.iceEncounter?.kind === "roll_die_strength_or_derez_auto_pass")
     for (const risk of [
       "deterministic_random",

@@ -93,6 +93,7 @@ export function sanitizeRunnerPreventionOptionQuote(
     "creditsAfterSourcePayment",
     "handCountAfterSourcePayment",
     "maximumHandSizeAfterSourcePayment",
+    "endsRunOnUse",
     "baseDrawCount",
     "grossDrawCount",
     "netDrawHandDelta",
@@ -150,6 +151,13 @@ export function sanitizeRunnerPreventionOptionQuote(
       q.visibleDrawTaxSourceCount,
     ].every(integer) ||
     q.poolCreditCost > q.creditCost ||
+    (q.endsRunOnUse !== undefined &&
+      (q.endsRunOnUse !== true ||
+        q.eventType !== "add_tag" ||
+        q.preventedAmount !== 1 ||
+        q.sourceCardInstanceId === null ||
+        q.baseDrawCount !== 0 ||
+        binding.optionId === "pass")) ||
     q.netDrawHandDelta > q.grossDrawCount ||
     (binding.optionId === "pass" &&
       (q.creditCost !== 0 ||
@@ -178,6 +186,7 @@ export function sanitizeRunnerPreventionOptionQuote(
     creditsAfterSourcePayment: q.creditsAfterSourcePayment,
     handCountAfterSourcePayment: q.handCountAfterSourcePayment,
     maximumHandSizeAfterSourcePayment: q.maximumHandSizeAfterSourcePayment,
+    ...(q.endsRunOnUse ? { endsRunOnUse: true as const } : {}),
     baseDrawCount: q.baseDrawCount,
     grossDrawCount: q.grossDrawCount,
     netDrawHandDelta: q.netDrawHandDelta,

@@ -1,4 +1,11 @@
 import {
+  accessNoticeText,
+  accessOverview,
+  type AccessNotice,
+} from "./access-review-text";
+import type { AccessOrigin } from "./access-review-derivation";
+import { accessRevealStatusLabel } from "../../app/action-board/access";
+import {
   optionPresentation,
   type SelectionId,
 } from "../../lib/presented-player-view";
@@ -27,9 +34,7 @@ import {
 import {
   choiceOptionPresentationLabel,
   interactionAmbienceClassName,
-  localizedServerDisplayLabel,
 } from "../../app/action-board-ui";
-import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
 import { CardView } from "../cards/CardView";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
@@ -63,27 +68,23 @@ export type AccessReveal = {
   actorSide: Side;
   viewerSide: Side;
   serverLabel: string;
-  serverTitleLabel: string;
-  serverLocationPhrase: string;
-  description:
-    | string
-    | {
-        kind: "hq_agendas" | "rd_cards" | "gypsy_rd";
-        source: EventWindowSourceCard;
-        count: number;
-      };
+  accessOrigin?: AccessOrigin | null;
+  archivesRevealCount?: number;
+  description?: {
+    kind: "hq_agendas" | "rd_cards" | "gypsy_rd";
+    source: EventWindowSourceCard;
+    count: number;
+  };
   accessProgress?: AccessProgress;
-  accessSourceLabel?: string;
   hasMoreAccesses?: boolean;
   card?: DisplayVisibleCard;
   revealedCards?: DisplayVisibleCard[];
   actions: LegalAction[];
-  trashStatus: string;
-  followupStatus?: string;
+  status?: AccessNotice | undefined;
+  followupStatus?: AccessNotice;
   outcome?: AccessPresentationOutcome;
-  revealedCardStatus?: string;
   sourceCardDisposition?: "revealed" | "trashed";
-  dismissLabel?: string;
+  dismissLabel?: "finishViewing" | "seen";
   choice?: VisibleChoiceRequest;
   choiceAction?: LegalAction;
 };
@@ -169,8 +170,8 @@ export function AccessRevealModal({
   const isGypsyReveal = reveal.kind === "gypsy_rd_reveal";
   const isHqAgendaReveal = reveal.kind === "hq_agenda_reveal";
   const isSecurityPurgeReveal = reveal.kind === "security_purge_reveal";
-  const sourceDescription =
-    typeof reveal.description === "string" ? null : reveal.description;
+  const overview = accessOverview(reveal, locale, t);
+  const sourceDescription = reveal.description;
   const sourceTitle = sourceDescription
     ? displayText(
         sourceDescription.source.definitionId,
@@ -186,7 +187,7 @@ export function AccessRevealModal({
         actor:
           reveal.actorSide === reveal.viewerSide ? "you" : reveal.actorSide,
       })
-    : (reveal.description as string);
+    : overview.description;
   if (reveal.sourceCardDisposition && !sourceTitle)
     throw new Error("access_reveal_disposition_source_missing");
   const revealedCardStatus = reveal.sourceCardDisposition
@@ -196,12 +197,10 @@ export function AccessRevealModal({
           : "cardRevealedBy",
         { source: sourceTitle! },
       )
-    : reveal.revealedCardStatus;
-  const rdRevealLabel = locale === "de" ? "F&E aufgedeckt" : "R&D Reveal";
-  const serverLabel = localizedServerDisplayLabel(
-    reveal.accessProgress ? reveal.serverLabel : reveal.serverTitleLabel,
-    normalizeActionPresentationLocale(locale),
-  );
+    : isHqAgendaReveal
+      ? t("review.revealedHq")
+      : undefined;
+  const rdRevealLabel = t("review.rdReveal");
   const title = isGypsyReveal
     ? sourceTitle
     : isArchivesReveal
@@ -211,7 +210,7 @@ export function AccessRevealModal({
         : isSecurityPurgeReveal
           ? sourceTitle
           : t("accessTo", {
-              server: serverLabel,
+              server: overview.title,
             });
   const progress = reveal.accessProgress;
   const progressGroup =
@@ -223,7 +222,7 @@ export function AccessRevealModal({
     : isArchivesReveal
       ? t("archives")
       : isHqAgendaReveal
-        ? "HQ Reveal"
+        ? t("review.hqReveal")
         : isSecurityPurgeReveal
           ? rdRevealLabel
           : progress && progressGroup
@@ -256,7 +255,27 @@ export function AccessRevealModal({
         actor:
           outcome.actorSide === reveal.viewerSide ? "you" : outcome.actorSide,
       })
-    : reveal.trashStatus;
+    : reveal.status
+      ? accessNoticeText(t, reveal.status)
+      : reveal.card
+        ? accessRevealStatusLabel(
+            reveal.card,
+            reveal.actions,
+            reveal.actorSide,
+            reveal.viewerSide,
+            overview.server,
+            locale,
+          )
+        : null;
+  const decisionContext = {
+    cardType: reveal.card?.type,
+    cardTitle:
+      reveal.card?.known && reveal.card.title
+        ? displayText(reveal.card.definitionId, reveal.card.title).title
+        : undefined,
+    hasMoreAccesses: reveal.hasMoreAccesses,
+    locale,
+  };
   const choiceOptions =
     reveal.choice && reveal.choiceAction
       ? reveal.choice.options.filter((option) => option.selectable !== false)
@@ -275,8 +294,8 @@ export function AccessRevealModal({
           <div className="accessRevealHeadingText">
             <p className="eyebrow">{eyebrow}</p>
             <h2 id="access-reveal-title">{title}</h2>
-            {!progress && reveal.accessSourceLabel ? (
-              <p className="accessRevealSource">{reveal.accessSourceLabel}</p>
+            {!progress && overview.source ? (
+              <p className="accessRevealSource">{overview.source}</p>
             ) : null}
             <p>{description}</p>
           </div>
@@ -381,7 +400,9 @@ export function AccessRevealModal({
                   }
                 />
                 {reveal.followupStatus ? (
-                  <p className="accessRevealStatus">{reveal.followupStatus}</p>
+                  <p className="accessRevealStatus">
+                    {accessNoticeText(t, reveal.followupStatus)}
+                  </p>
                 ) : null}
                 <p className="accessRevealStatus">{statusText}</p>
                 <div className="accessRevealActions">
@@ -413,19 +434,13 @@ export function AccessRevealModal({
                     : primaryActions.map((action) => {
                         const label = accessDecisionLabel(
                           action,
-                          reveal.serverLabel,
-                          {
-                            cardType: reveal.card?.type,
-                            hasMoreAccesses: reveal.hasMoreAccesses,
-                          },
+                          overview.server,
+                          decisionContext,
                         );
                         const displayLabel = accessDecisionDisplayLabel(
                           action,
-                          reveal.serverLabel,
-                          {
-                            cardType: reveal.card?.type,
-                            hasMoreAccesses: reveal.hasMoreAccesses,
-                          },
+                          overview.server,
+                          decisionContext,
                         );
                         return (
                           <button
@@ -459,11 +474,8 @@ export function AccessRevealModal({
                       <span className="accessRevealActionLabel">
                         {accessDecisionLabel(
                           declineAction,
-                          reveal.serverLabel,
-                          {
-                            cardType: reveal.card?.type,
-                            hasMoreAccesses: reveal.hasMoreAccesses,
-                          },
+                          overview.server,
+                          decisionContext,
                         )}
                       </span>
                     </button>
@@ -477,7 +489,9 @@ export function AccessRevealModal({
                       <span className="accessRevealActionLabel">
                         {outcome?.kind === "stolen"
                           ? t("confirmAgenda")
-                          : (reveal.dismissLabel ?? "OK")}
+                          : reveal.dismissLabel
+                            ? t(`review.${reveal.dismissLabel}`)
+                            : "OK"}
                       </span>
                     </button>
                   ) : null}

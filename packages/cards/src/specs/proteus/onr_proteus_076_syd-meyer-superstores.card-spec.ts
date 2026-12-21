@@ -18,6 +18,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Syd Meyer Superstores",
+        rulesText: "A: Effacez une glace rezzée. Gagnez [4].",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "corp_main_trash_rezzed_ice_for_credits",
+            ),
+            actionLabel: "Effacer une glace rezzée et gagner 4 crédits",
+          },
+        ],
+      },
       de: {
         title: "Syd-Meyer-Megamärkte",
         rulesText: "A: Trashe ein gerezztes ICE. Erhalte [4].",

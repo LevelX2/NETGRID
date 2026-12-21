@@ -1,6 +1,13 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
+import { nontraceSubroutineDealsDamage } from "@netgrid/shared";
+import { boundRunnerHardwareTrashRun } from "../actions/runner-hardware-trash-run-facts";
+import { archiveServiceDevelopmentValue } from "./archive-service-payoff";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { visibleIceCannotRez } from "../runtime/visible-bug-rez-lock";
 import {
   type InternalRunActionProjection,
   runnerRunProjectionPreservesNormalAccess,
+  runnerCentralPileShuntDestination,
   publicRunActionProjection,
 } from "../actions/run-action-projection";
 import {
@@ -122,7 +129,7 @@ export function evaluateRunnerRunTarget(
         key,
         evaluateRunnerIceDeflectionPath(
           withCorpRedirectPayment(params, option.costCredits),
-          retargetRunProjection(projection, option.targetServerId, makeRun),
+          retargetRunProjection(projection, option.targetServerId, makeRun, params.input),
           economy,
           riskModel,
         ),
@@ -255,6 +262,7 @@ function retargetRunProjection(
   projection: InternalRunActionProjection,
   destination: string,
   makeRun: ReturnType<typeof boundMakeRunEffect>,
+  input: EvaluateRunnerRunTargetsParams["input"],
 ): InternalRunActionProjection {
   if (destination === projection.targetServerId) return projection;
   const fixedFort =
@@ -272,17 +280,27 @@ function retargetRunProjection(
     targetServerId: destination,
     targetKind,
   };
-  if (fixedFort || projection.accessServerId === projection.targetServerId)
+  if (projection.action.type === "start_run" && projection.action.source === "basic_action" &&
+      !projection.action.abilityRef) {
+    // A public shunt follows the eventual successful central fort, not a bypassed route.
+    const pile = runnerCentralPileShuntDestination(input, destination);
+    if (pile) redirectedProjection.accessServerId = pile;
+    else delete redirectedProjection.accessServerId;
+  } else if (fixedFort || projection.accessServerId === projection.targetServerId) {
     redirectedProjection.accessServerId = destination;
+  }
   if (fixedFort) {
     redirectedProjection.accessPayoffSignals = [];
     delete redirectedProjection.accessReplacement;
     delete redirectedProjection.accessReplacementCreditLoss;
+    delete redirectedProjection.accessReplacementFortIceStrengthReduction;
     delete redirectedProjection.accessReplacementRequiresCorpCredits;
     delete redirectedProjection.accessReplacementLookCount;
     delete redirectedProjection.conditionalAccessBonus;
     delete redirectedProjection.successfulRunSelfTags;
     delete redirectedProjection.successfulRunRunnerCreditGain;
+    delete redirectedProjection.successfulRunHardwareInstallMaxCost;
+    delete redirectedProjection.successfulRunArchiveService;
     delete redirectedProjection.successfulRunBeforeAccessCreditGain;
     delete redirectedProjection.successfulRunRunnerCreditGainRequiresOpponentCredits;
   }
@@ -319,7 +337,11 @@ function quoteReachableIceDeflection(
   const server = view.servers.find(
     ({ id }) => id === projection.targetServerId,
   );
-  if (!server || projection.encounterIceStrengthDelta !== undefined)
+  if (
+    !server ||
+    projection.encounterIceStrengthDelta !== undefined ||
+    projection.encounterIceBaseStrengthZeroSubtype !== undefined
+  )
     return undefined;
   const ice = projection.bypassFirstIce ? server.ice.slice(0, -1) : server.ice;
   for (let index = ice.length - 1; index >= 0; index--) {
@@ -358,7 +380,7 @@ function quoteReachableIceDeflection(
         outer,
         rig,
         credits,
-        server.root,
+        visibleInstalledRoot(server),
         view.opponent.credits,
         {
           ...visibleRunnerPathTraceContext(params.input),
@@ -434,7 +456,7 @@ function evaluateRunnerIceDeflectionPath(
         iceDeflectionPrefixCost: prefixCost,
       },
       {
-        ...retargetRunProjection(projection, serverId, makeRun),
+        ...retargetRunProjection(projection, serverId, makeRun, params.input),
         bypassFirstIce: false,
       },
       economy,
@@ -589,7 +611,8 @@ function evaluateRunnerRunPath(
   const prefixCost = params.iceDeflectionPrefixCost ?? 0;
   const creditsAfterAction =
     (prepaidRun?.guaranteedNormalCreditsAfterStart ??
-      Math.max(0, params.input.playerView.own.credits - actionCreditCost)) -
+      Math.max(0, params.input.playerView.own.credits - actionCreditCost)) +
+    (projection.runRepayment?.advance ?? 0) -
     prefixCost;
   const temporaryRunCredits = Math.max(0, projection.temporaryRunCredits ?? 0);
   const badPublicityRunCredits = Math.max(
@@ -603,9 +626,21 @@ function evaluateRunnerRunPath(
     params.iceEntryIndex === undefined
       ? visibleServerIce
       : visibleServerIce.slice(0, params.iceEntryIndex + 1);
-  const routeIce = projection.bypassFirstIce
+  const rawRouteIce = projection.bypassFirstIce
     ? enteredIce.slice(0, -1)
     : enteredIce;
+  const lockIndex = projection.rezLockTargetPosition;
+  const locked =
+    lockIndex === undefined ? undefined : visibleServerIce[lockIndex - 1];
+  const rezLockRemovesThreat =
+    locked !== undefined &&
+    !locked.rezzed &&
+    rawRouteIce.some((ice) => ice.instanceId === locked.instanceId);
+  const routeIce = rawRouteIce.filter(
+    (ice) =>
+      !visibleIceCannotRez(ice) &&
+      (!rezLockRemovesThreat || ice.instanceId !== locked.instanceId),
+  );
   const decline = params.declinedIceDeflection;
   const serverIceForVisibleRezProjection = decline
     ? routeIce.map((ice) => {
@@ -622,12 +657,26 @@ function evaluateRunnerRunPath(
         };
       })
     : routeIce;
-  const projectedServerIce =
-    projection.encounterIceStrengthDelta === undefined
+  const iceAfterStrengthProjection =
+    projection.encounterIceStrengthDelta === undefined &&
+    projection.encounterIceBaseStrengthZeroSubtype === undefined
       ? serverIceForVisibleRezProjection
       : serverIceForVisibleRezProjection.map((ice) =>
           projectRunEncounterIce(params.input, projection.action, ice),
         );
+  const projectedServerIce = boundRunnerHardwareTrashRun(params.input, projection.action, "spend")
+    ? iceAfterStrengthProjection.map((ice) => !ice.effectiveRunQuote ? ice : ({
+        ...ice,
+        effectiveRunQuote: {
+          ...ice.effectiveRunQuote,
+          subroutines: ice.effectiveRunQuote.subroutines.map((subroutine) =>
+            nontraceSubroutineDealsDamage(subroutine)
+              ? { ...subroutine, runnerBreakProhibited: true as const }
+              : subroutine,
+          ),
+        },
+      }))
+    : iceAfterStrengthProjection;
   const bypassedFirstIce =
     projection.bypassFirstIce && visibleServerIce.length > 0;
   const stealthCreditsBlocked =
@@ -685,7 +734,7 @@ function evaluateRunnerRunPath(
         financed,
         rig,
         breakBudget(extraFunding),
-        server?.root ?? [],
+        visibleInstalledRoot(server),
         params.input.playerView.opponent.credits,
         {
           ...visibleRunnerPathTraceContext(params.input),
@@ -812,11 +861,15 @@ function evaluateRunnerRunPath(
     projection.successfulRunSelfTags ?? 0,
   );
   const pathBeforeDamageBudget = tolls.path;
-  const creditsAfterRun = generalCreditsRemainingAfterRun(
-    pathBeforeDamageBudget,
-    creditsAfterAction,
-    runOnlyCredits,
-  );
+  const creditsAfterRun =
+    generalCreditsRemainingAfterRun(
+      pathBeforeDamageBudget,
+      creditsAfterAction,
+      runOnlyCredits,
+    ) - tolls.reservedAfterSourceCost;
+  const creditsAfterRepayment = projection.runRepayment
+    ? Math.max(0, creditsAfterRun - projection.runRepayment.due)
+    : creditsAfterRun;
   const replacementPayoff = accessReplacementPayoffForTarget(
     params,
     projection,
@@ -866,6 +919,21 @@ function evaluateRunnerRunPath(
         ? { baseAccessDepth: projection.baseAccessDepth }
         : {}),
     });
+  if (
+    projection.action.runEncounterProjectionQuote
+      ?.ignoreApSubroutinesAndNetCoreDamage &&
+    payoff.knownAccessDamage &&
+    payoff.knownAccessDamage.damageType !== "meat"
+  ) {
+    payoff = {
+      ...payoff,
+      knownAccessDamage: undefined,
+      evidence: [
+        ...payoff.evidence,
+        "run_action_ignores_visible_access_net_core_damage",
+      ],
+    };
+  }
   if (marginalHqRefreshDeferred) {
     payoff = {
       ...payoff,
@@ -1023,9 +1091,7 @@ function evaluateRunnerRunPath(
   const scoringRemoteTrashReserve =
     accessTargetKind === "remote" &&
     runnerRunProjectionPreservesNormalAccess(params.input, projection) &&
-    payoff.accessPayoff !== "agenda" &&
-    params.input.playerView.opponent.agendaPoints >=
-      params.input.playerView.agendaPointsToWin - 2
+    payoff.accessPayoff !== "agenda"
       ? runnerScoringRemoteTrashReserve(params.input.playerView, accessServerId)
       : undefined;
   const accessPayoffRequiresFunding =
@@ -1110,12 +1176,18 @@ function evaluateRunnerRunPath(
     runActionPayoff,
     runnerRunProjectionPreservesNormalAccess(params.input, projection),
   );
+  const developsArchiveService = archiveServiceDevelopmentValue(params.input,projection) > 0;
+  const bankCredits = installedRunPayoff.centralRunCreditBankCredits ?? 0;
+  const earnsCentralBankIncome =
+    path.canReachAccess &&
+    bankCredits > 0 &&
+    creditsAfterRun + bankCredits > params.input.playerView.own.credits;
   if (
     (accessTargetKind === "hq" &&
       payoff.knownAccessState === "known_no_current_payoff" &&
       combinedRunPayoff.scoreBonus - combinedRunPayoff.immediateAccessValue >
         0) ||
-    (reservePayoff.value > 0 &&
+    ((reservePayoff.value > 0 || developsArchiveService || earnsCentralBankIncome) &&
       (payoff.knownAccessState === "unknown" ||
         payoff.knownAccessState === "known_no_current_payoff"))
   ) {
@@ -1128,9 +1200,13 @@ function evaluateRunnerRunPath(
       scoreAdjustment: -scoreForPayoff("access_bonus"),
       evidence: [
         ...payoff.evidence,
-        reservePayoff.value > 0
-          ? "program_reserve_run_independent_payoff"
-          : "hq_run_independent_payoff",
+        developsArchiveService
+          ? "archive_service_run_independent_payoff"
+          : reservePayoff.value > 0
+            ? "program_reserve_run_independent_payoff"
+            : earnsCentralBankIncome
+              ? "central_success_credit_bank_independent_payoff"
+              : "hq_run_independent_payoff",
       ],
     };
   }
@@ -1176,13 +1252,16 @@ function evaluateRunnerRunPath(
         scoreThreat ||
         params.input.playerView.own.agendaPoints >=
           params.input.playerView.agendaPointsToWin - 2),
-    handAfterAction: projectedGripAfterRunAction,
+    handAfterAction: Math.max(
+      0,
+      projectedGripAfterRunAction - (projection.runRepayment?.meatDamage ?? 0),
+    ),
     clicksAfterRun: Math.max(
       0,
       params.input.playerView.own.clicks - actionClickCost,
     ),
     creditsAfterRun:
-      creditsAfterRun +
+      creditsAfterRepayment +
       (projection.successfulRunBeforeAccessCreditGain ?? 0) +
       ((projection.accessReplacement === "optional_runner_gain_credits" &&
         runnerRunProjectionPreservesNormalAccess(params.input, projection)) ||
@@ -1261,11 +1340,21 @@ function evaluateRunnerRunPath(
     availableCredits: creditsAvailableDuringRun,
     unknownIceCount: unknownUnrezzedIceCount,
     runnerGripCount: projectedGripAfterRunAction,
+    ...(tolls.finalUnfundedToll !== undefined &&
+    !tolls.unknown &&
+    !visibleLethalIceDamage &&
+    !selfTagHandSafety
+      ? { finalUnfundedToll: tolls.finalUnfundedToll }
+      : {}),
   });
+  // At the minimum toll top-up the entire remaining general balance is
+  // consumed. The access conversion needs its own funds.
   const accessConversionFundingGap =
     agendaStealCreditRequirement === undefined
       ? undefined
-      : Math.max(0, agendaStealCreditRequirement - creditsAfterRun);
+      : tolls.fundingGap > 0
+        ? tolls.fundingGap + agendaStealCreditRequirement
+        : Math.max(0, agendaStealCreditRequirement - creditsAfterRun);
   const baseRouteQuote = {
     ...pathRouteQuote,
     fundingGap:
@@ -1442,6 +1531,13 @@ function evaluateRunnerRunPath(
   if (visibleDamageViolatesPrerunReserve && pathPassability === "reachable") {
     pathPassability = "blocked_by_visible_damage_hand_buffer";
   }
+  if (
+    pathPassability === "reachable" &&
+    projection.runRepayment &&
+    visibleDamageProjection.projectedHandAfterDamage <
+      projection.runRepayment.meatDamage
+  )
+    pathPassability = "blocked_by_visible_damage_hand_buffer";
   const unrezzedIceRiskUnderfunded = prerunReserveQuote.creditGap > 0;
   const outerIce = visibleServerIce.at(-1);
   const remoteBypassHasGuaranteedPath =
@@ -1478,14 +1574,90 @@ function evaluateRunnerRunPath(
           (outerIce?.known === false &&
             outerIce.rezzed === false &&
             corpCanRezUnknownIce))));
+  const knownRemoteAgenda =
+    accessServer?.root.length === 1 ? accessServer.root[0] : undefined;
+  const certifiedTerminalRepaymentRun =
+    projection.runRepayment !== undefined &&
+    accessTargetKind === "remote" &&
+    accessPayoff === "agenda" &&
+    knownRemoteAgenda?.known === true &&
+    knownRemoteAgenda.type === "agenda" &&
+    typeof knownRemoteAgenda.agendaPoints === "number" &&
+    params.input.playerView.own.agendaPoints + knownRemoteAgenda.agendaPoints >=
+      params.input.playerView.agendaPointsToWin &&
+    pathPassability === "reachable" &&
+    routeQuote.reachability === "guaranteed_access" &&
+    routeQuote.fundingGap === 0 &&
+    routeQuote.effects.length === 0 &&
+    (routeQuote.conditionalRiskReasons?.length ?? 0) === 0 &&
+    payoff.knownAccessDamage === undefined &&
+    visibleDamageProjection.projectedHandAfterDamage >=
+      projection.runRepayment.meatDamage &&
+    !agendaStealBudgetBlocked &&
+    prerunReserveQuote.status !== "blocked";
+  // A current, exact strength-adjusting activation can spend the reserve
+  // only when its normal access ends the game without a risky branch.
+  const currentEncounterQuote = projection.action?.runEncounterProjectionQuote;
+  const certifiedTerminalStrengthRun =
+    projection.action?.type === "activated_card_ability" &&
+    projection.action.expiresAtStateVersion ===
+      params.input.playerView.stateVersion &&
+    currentEncounterQuote?.targetServerId === accessServer?.id &&
+    currentEncounterQuote !== undefined &&
+    ((currentEncounterQuote.encounterIceStrengthDelta ?? 0) < 0 ||
+      currentEncounterQuote.encounterIceBaseStrengthZeroSubtype !==
+        undefined) &&
+    runnerRunProjectionPreservesNormalAccess(params.input, projection) &&
+    accessTargetKind === "remote" &&
+    accessPayoff === "agenda" &&
+    knownRemoteAgenda?.known === true &&
+    knownRemoteAgenda.type === "agenda" &&
+    typeof knownRemoteAgenda.agendaPoints === "number" &&
+    params.input.playerView.own.agendaPoints + knownRemoteAgenda.agendaPoints >=
+      params.input.playerView.agendaPointsToWin &&
+    pathPassability === "reachable" &&
+    routeQuote.reachability === "guaranteed_access" &&
+    routeQuote.fundingGap === 0 &&
+    routeQuote.unknownIceCount === 0 &&
+    routeQuote.effects.length === 0 &&
+    routeQuote.conditionalReasons.length === 0 &&
+    (routeQuote.conditionalRiskReasons?.length ?? 0) === 0 &&
+    creditsAfterRepayment >= 0 &&
+    payoff.knownAccessDamage === undefined &&
+    !agendaStealBudgetBlocked;
+  const certifiedTerminalLicensedAgenda =
+    projection.action?.type === "start_run" &&
+    accessTargetKind === "remote" &&
+    accessPayoff === "agenda" &&
+    knownRemoteAgenda?.known === true &&
+    knownRemoteAgenda.type === "agenda" &&
+    knownRemoteAgenda.runnerAgendaSubtypeStealBonus === 1 &&
+    typeof knownRemoteAgenda.agendaPoints === "number" &&
+    params.input.playerView.own.agendaPoints +
+      knownRemoteAgenda.agendaPoints +
+      1 >=
+      params.input.playerView.agendaPointsToWin &&
+    runnerRunProjectionPreservesNormalAccess(params.input, projection) &&
+    pathPassability === "reachable" &&
+    routeQuote.reachability === "guaranteed_access" &&
+    routeQuote.fundingGap === 0 &&
+    routeQuote.unknownIceCount === 0 &&
+    routeQuote.effects.length === 0 &&
+    routeQuote.conditionalReasons.length === 0 &&
+    (routeQuote.conditionalRiskReasons?.length ?? 0) === 0 &&
+    payoff.knownAccessDamage === undefined &&
+    !agendaStealBudgetBlocked;
   const boundPostRunReserve =
+    certifiedTerminalLicensedAgenda ||
+    certifiedTerminalStrengthRun ||
+    certifiedTerminalRepaymentRun ||
     runnerRunResourcePolicy(prerunReserveQuote) === "terminal_contest"
       ? 0
       : (lastClickBypassReserve ?? params.centralPostRunReserve);
   const targetFundingNeed = runnerRunTargetFundingNeed({
     routeQuote,
     prerunReserveQuote,
-    creditsAfterRun,
+    creditsAfterRun: creditsAfterRepayment,
     economyPosture,
     ...(boundPostRunReserve !== undefined ? { boundPostRunReserve } : {}),
     consumeCurrentGoalReserve:
@@ -1498,51 +1670,57 @@ function evaluateRunnerRunPath(
       (runnerMatchpointCentralAccess &&
         economyPosture.creditReservePolicy.remoteScoreThreat === "none"),
   });
-  const recommendation = recommendationForRunTarget({
-    targetKind: accessTargetKind,
-    accessPayoff,
-    ...(effectiveAccessPayoffContestable !== undefined
-      ? { accessPayoffContestable: effectiveAccessPayoffContestable }
-      : {}),
-    ...(knownAccessDamageSurvivableAfterAction !== undefined
-      ? {
-          knownAccessDamageSurvivable: knownAccessDamageSurvivableAfterAction,
-        }
-      : {}),
-    knownAccessState: payoff.knownAccessState,
-    accessNoveltyRatio: payoff.accessNoveltyRatio,
-    pathPassability,
-    creditsAfterRun,
-    economyPosture,
-    installedRunPayoff: combinedRunPayoff,
-    scoreThreat,
-    unproductiveVisibleRunPath,
-    visibleIceHazardPenalty,
-    futureClicksLost,
-    visibleIceHazardAvoidanceCost,
-    creditsAfterAvoidingVisibleIceHazards,
-    expectedTagsFromVisibleIce,
-    unavoidableVisibleIceHazardCount,
-    visibleTraceTagHazardUnavoidable,
-    ...(futureClicksLost > 0 ? { futureClicksLost } : {}),
-    runnerMatchpointCentralAccess,
-    routeQuote,
-    targetFundingNeed,
-    unrezzedIceRiskUnderfunded,
-    prerunReserveQuote,
-    ...(accessOutcomeMemory ? { accessOutcomeMemory } : {}),
-    ...(rankedAccessTarget ? { rankedAccessTarget } : {}),
-    ...(randomBreakOrDamageRiskAssessment
-      ? { randomBreakOrDamageRiskAssessment }
-      : {}),
-  });
+  const recommendation =
+    certifiedTerminalLicensedAgenda ||
+    certifiedTerminalStrengthRun ||
+    certifiedTerminalRepaymentRun
+      ? "run_now"
+      : recommendationForRunTarget({
+          targetKind: accessTargetKind,
+          accessPayoff,
+          ...(effectiveAccessPayoffContestable !== undefined
+            ? { accessPayoffContestable: effectiveAccessPayoffContestable }
+            : {}),
+          ...(knownAccessDamageSurvivableAfterAction !== undefined
+            ? {
+                knownAccessDamageSurvivable:
+                  knownAccessDamageSurvivableAfterAction,
+              }
+            : {}),
+          knownAccessState: payoff.knownAccessState,
+          accessNoveltyRatio: payoff.accessNoveltyRatio,
+          pathPassability,
+          creditsAfterRun: creditsAfterRepayment,
+          economyPosture,
+          installedRunPayoff: combinedRunPayoff,
+          scoreThreat,
+          unproductiveVisibleRunPath,
+          visibleIceHazardPenalty,
+          futureClicksLost,
+          visibleIceHazardAvoidanceCost,
+          creditsAfterAvoidingVisibleIceHazards,
+          expectedTagsFromVisibleIce,
+          unavoidableVisibleIceHazardCount,
+          visibleTraceTagHazardUnavoidable,
+          ...(futureClicksLost > 0 ? { futureClicksLost } : {}),
+          runnerMatchpointCentralAccess,
+          routeQuote,
+          targetFundingNeed,
+          unrezzedIceRiskUnderfunded,
+          prerunReserveQuote,
+          ...(accessOutcomeMemory ? { accessOutcomeMemory } : {}),
+          ...(rankedAccessTarget ? { rankedAccessTarget } : {}),
+          ...(randomBreakOrDamageRiskAssessment
+            ? { randomBreakOrDamageRiskAssessment }
+            : {}),
+        });
   const rawRouteScore = scoreRunTargetEvaluation({
     targetKind: accessTargetKind,
     accessPayoff,
     guaranteedRemoteBypassAccess,
     knownAccessState: payoff.knownAccessState,
     pathPassability,
-    creditsAfterRun,
+    creditsAfterRun: creditsAfterRepayment,
     economyPosture,
     scoreThreat,
     recommendation,
@@ -1550,7 +1728,13 @@ function evaluateRunnerRunPath(
     installedRunPayoffScore: combinedRunPayoff.scoreBonus,
     installedImmediateAccessValue: combinedRunPayoff.immediateAccessValue,
     accessNoveltyRatio: payoff.accessNoveltyRatio,
-    accessPayoffScoreAdjustment: payoff.scoreAdjustment,
+    accessPayoffScoreAdjustment:
+      payoff.scoreAdjustment +
+      (certifiedTerminalLicensedAgenda ||
+      certifiedTerminalStrengthRun ||
+      certifiedTerminalRepaymentRun
+        ? 400
+        : 0),
     creditDenialReplacesAccess: replacesAccessWithCreditDenial(
       params.input,
       projection,
@@ -1572,8 +1756,19 @@ function evaluateRunnerRunPath(
     runnerMatchpointCentralAccess,
     rawRouteScore,
   });
-  const score =
-    consumableRunOpportunityQuote?.effectiveRouteScore ?? rawRouteScore;
+  const nuisance = params.input.playerView.own.runnerCyberPsychosis?.markers;
+  const routeValue = consumableRunOpportunityQuote?.effectiveRouteScore ?? rawRouteScore;
+  // Three die faces keep the route, two may redirect, and one always ends it.
+  // Never claim a random alternate pile as an assured payoff.
+  const cyberPsychosisRoutePenalty = nuisance ? 18 + Math.floor(Math.max(0, routeValue) / 3) : 0;
+  const visibleLoop = projectedServerIce.length > 0 && visibleInstalledRoot(params.input.playerView.servers
+    .find((server) => server.id === targetServerId)).some((card) =>
+      card.known && card.rezzed && !card.maintenance && card.definitionId !== undefined &&
+      planningCardByDefinitionId(card.definitionId)?.engine.corpFortLastIceLoop !== undefined,
+    );
+  // Public risk only; the engine owns the independent roll after the last pass.
+  const shanghaiRisk = visibleLoop ? 8 + Math.min(42, Math.ceil(routeQuote.guaranteedKnownCost * 2)) : 0;
+  const score = routeValue - cyberPsychosisRoutePenalty - shanghaiRisk;
   const publicProjection = publicRunActionProjection(projection);
   return {
     schemaVersion: RUNNER_RUN_TARGET_EVALUATION_SCHEMA_VERSION,
@@ -1605,6 +1800,10 @@ function evaluateRunnerRunPath(
     pathCost: routeQuote.guaranteedKnownCost + prefixCost,
     ...(futureClicksLost > 0 ? { futureClicksLost } : {}),
     routeQuote,
+    ...(routeQuote.reachability === "guaranteed_access" &&
+    path.runEndTrashSourceIds?.length
+      ? { guaranteedRunEndTrashSourceIds: path.runEndTrashSourceIds }
+      : {}),
     ...(params.quoteRedirectOutcome
       ? {
           redirectOutcome: quoteRunnerRedirectOutcome({
@@ -1629,7 +1828,7 @@ function evaluateRunnerRunPath(
           }),
         }
       : {}),
-    creditsAfterRun,
+    creditsAfterRun: creditsAfterRepayment,
     runCommitment,
     unknownUnrezzedIceCount,
     unrezzedIceRisk,
@@ -1671,6 +1870,8 @@ function evaluateRunnerRunPath(
     score,
     evidence: [
       `target:${targetServerId}`,
+      ...(nuisance ? [`cyber_psychosis_random_route_penalty:${cyberPsychosisRoutePenalty}`] : []),
+      ...(visibleLoop ? [`visible_fort_last_ice_loop_penalty:${shanghaiRisk}`] : []),
       `target_kind:${targetKind}`,
       `access_server:${accessServerId}`,
       `access_target_kind:${accessTargetKind}`,
@@ -1731,7 +1932,17 @@ function evaluateRunnerRunPath(
       `credits_after_run_action:${creditsAfterAction}`,
       `temporary_run_credits:${temporaryRunCredits}`,
       `bad_publicity_run_credits:${badPublicityRunCredits}`,
-      `credits_after_run:${creditsAfterRun}`,
+      `credits_after_run:${creditsAfterRepayment}`,
+      ...(certifiedTerminalRepaymentRun
+        ? ["runner_repayment_run_certified_winning_access"]
+        : []),
+      ...(projection.runRepayment
+        ? [
+            `runner_credit_advance:${projection.runRepayment.advance}`,
+            `runner_credit_repayment_due:${projection.runRepayment.due}`,
+            `runner_credit_available_before_repayment:${creditsAfterRun}`,
+          ]
+        : []),
       ...(economyPosture.creditReservePolicy.remotePressureReserveActive ===
       true
         ? [
@@ -1802,6 +2013,9 @@ function evaluateRunnerRunPath(
       `run_action_projection_no_noisy_breakers:${projection.noNoisyBreakers}`,
       `run_action_projection_bypass_first_ice:${projection.bypassFirstIce}`,
       `run_action_projection_bypassed_first_ice:${bypassedFirstIce}`,
+      ...(rezLockRemovesThreat
+        ? [`run_action_rez_locked_ice_position:${lockIndex}`]
+        : []),
       `server_stealth_credits_blocked:${stealthCreditsBlocked}`,
       `risky_universal_coverage:${riskyUniversalCoverage}`,
       `probabilistic_universal_path_reachable:${probabilisticUniversalPathReachable}`,

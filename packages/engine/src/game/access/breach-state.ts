@@ -35,6 +35,7 @@ export type BreachStateHost = {
 export type AccessQueueEntryBuild = {
   cardInstanceId: CardInstanceId;
   zone: AccessQueueZone;
+  serverId?: "hq" | "rd";
 };
 
 export type AccessCountPayload = Partial<AccessProgress> & {
@@ -57,11 +58,12 @@ export function buildBreachState(
   return {
     breachId: `${run.runId}.breach`,
     serverId: server.id,
+    ...(run.centralPileShunt ? { pileServerId: run.centralPileShunt.to } : {}),
     accessMode: queue.length > 1 ? "multi" : "single",
     queue: queue.map((entry, index) => ({
       entryId: `${run.runId}.breach.${index}`,
       cardInstanceId: entry.cardInstanceId,
-      serverId: server.id,
+      serverId: entry.serverId ?? server.id,
       zone: entry.zone,
       status: "pending",
       hiddenInfo: isBreachEntryHidden(host, entry.cardInstanceId),
@@ -70,6 +72,26 @@ export function buildBreachState(
     completed: false,
     accessedSummaries: [],
   };
+}
+
+/** Invalidate a not-yet-executed access on a removed fort card. The
+ * original entry ID, index and history remain stable for the whole breach. */
+export function skipDepartedFortRootAccess(
+  state: GameState,
+  serverId: Exclude<ServerId, "new_remote">,
+  cardId: CardInstanceId,
+): void {
+  const breach = state.run?.breach;
+  if (!breach || breach.completed || breach.serverId !== serverId) return;
+  for (const entry of breach.queue) {
+    if (
+      entry.zone === "remote_root" &&
+      entry.serverId === serverId &&
+      entry.cardInstanceId === cardId &&
+      entry.status === "pending"
+    )
+      entry.status = "skipped";
+  }
 }
 
 export function accessQueueEntries(
@@ -87,38 +109,21 @@ export function accessQueueEntries(
           : ++contents <= limit.maximum,
       )
     : server.root;
-  if (server.id === "rd")
+  if (server.id === "rd" || server.id === "hq") {
+    const pile = run.centralPileShunt?.to ?? server.id;
+    const bonus = server.id === "hq" ? runnerHqAccessBonus(host) : 0;
+    const count = remainingStoredAccessCount(run, pile, accessCount + bonus);
+    const pileCards = pile === "rd"
+      ? host.state.corp.rd.slice(0, count)
+      : randomHqAccessQueue(host, run.runId, count);
     return [
       ...root
-        .filter(
-          (cardInstanceId) =>
-            host.cards.definitionFor(cardInstanceId).type === "upgrade",
-        )
-        .map((cardInstanceId) => ({
-          cardInstanceId,
-          zone: "remote_root" as const,
-        })),
-      ...host.state.corp.rd
-        .slice(0, remainingStoredAccessCount(run, "rd", accessCount))
-        .map((cardInstanceId) => ({ cardInstanceId, zone: "rd" as const })),
-    ];
-  if (server.id === "hq") {
-    const bonus = runnerHqAccessBonus(host);
-    return [
-      ...root
-        .filter(
-          (cardInstanceId) =>
-            host.cards.definitionFor(cardInstanceId).type === "upgrade",
-        )
-        .map((cardInstanceId) => ({
-          cardInstanceId,
-          zone: "remote_root" as const,
-        })),
-      ...randomHqAccessQueue(
-        host,
-        run.runId,
-        remainingStoredAccessCount(run, "hq", accessCount + bonus),
-      ).map((cardInstanceId) => ({ cardInstanceId, zone: "hq" as const })),
+        .filter((cardInstanceId) => host.cards.definitionFor(cardInstanceId).type === "upgrade")
+        .map((cardInstanceId) => ({ cardInstanceId, zone: "remote_root" as const })),
+      ...pileCards.map((cardInstanceId) => ({
+        cardInstanceId, zone: pile,
+        ...(pile !== server.id ? { serverId: pile } : {}),
+      })),
     ];
   }
   if (server.id === "archives")
@@ -155,11 +160,14 @@ export function accessCountPayloadForBreach(
       ? quoteAccessCountModifiers(host.state, "hq").sourceDefinitionIds
       : []),
   ].sort();
+  const effectiveAccessCount = breach.queue.filter(
+    (entry) => entry.zone !== "remote_root" || entry.status !== "skipped",
+  ).length;
   return {
     ...accessProgressForBreach(breach, true),
-    baseAccessCount: Math.max(1, breach.queue.length - installedAccessBonus),
+    baseAccessCount: Math.max(1, effectiveAccessCount - installedAccessBonus),
     installedAccessBonus,
-    effectiveAccessCount: breach.queue.length,
+    effectiveAccessCount,
     ...(highlighterCounterCount > 0 ? { highlighterCounterCount } : {}),
     ...(highlighterAccessBonus > 0 ? { highlighterAccessBonus } : {}),
     ...(installedAccessBonusSourceDefinitionIds.length > 0
@@ -175,14 +183,14 @@ export function installedAccessBonusForServer(
   host: BreachStateHost,
   serverId: Exclude<ServerId, "new_remote">,
 ): number {
-  const installedBonus = installedAccessBonusSourceDefinitionIdsForServer(
-    host,
-    serverId,
-  ).length;
-  if (serverId !== "rd") return installedBonus;
+  return serverId === "rd" ? runnerRdAccessBonusForState(host.state) : 0;
+}
+
+export function runnerRdAccessBonusForState(state: GameState): number {
+  const installedBonus = quoteAccessCountModifiers(state, "rd").amount;
   const highlighterCounters = Math.max(
     0,
-    Math.floor(host.state.purgeableRunnerVirusCounters?.corp?.highlighter ?? 0),
+    Math.floor(state.purgeableRunnerVirusCounters?.corp?.highlighter ?? 0),
   );
   return installedBonus + Math.max(0, highlighterCounters - 1);
 }

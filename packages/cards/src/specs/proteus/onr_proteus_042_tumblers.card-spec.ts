@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\nIf Runner passes Tumblers, you may choose to uninstall it, store it in HQ, and gain [1].",
     localizations: {
+      fr: {
+        title: "Goupilles",
+        rulesText:
+          "*Mettez fin au piratage.\n\nSi le Runner franchit Goupilles, vous pouvez désinstaller cette glace, la remettre dans le HQ et gagner [1].",
+      },
       de: {
         title: "Schließstifte",
         rulesText:

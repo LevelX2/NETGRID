@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -90,7 +91,7 @@ it.each(["de", "en", "fr"] as const)(
       );
       expect(new Set(labels).size).toBe(3);
       for (let i = 0; i < actions.length; i++) {
-        expect(labels[i]).not.toContain("Berlin City Grid");
+        expect(labels[i]).not.toContain(cards[1018]!.title);
         expect(
           runAwareActionButtonLabel(view, actions[i]!, cards, locale),
         ).toBe(labels[i]);
@@ -113,7 +114,7 @@ it.each(["de", "en", "fr"] as const)(
         ...html.matchAll(
           /<button\b[^>]*role="menuitem"[^>]*>(.*?)<\/button>/gs,
         ),
-      ].map((m) => m[1]!.replace(/<[^>]+>/g, ""));
+      ].map((m) => markupText(m[1]!));
       expect(menus).toHaveLength(3);
       expect(menus.join(" ")).toContain("ICE 1");
       expect(menus.join(" ")).toContain("4");
@@ -137,7 +138,7 @@ it.each(["de", "en", "fr"] as const)(
           />,
         );
         expect(html).toContain(cards[426]!.title);
-        expect(html).toContain("Berlin City Grid");
+        expect(html).toContain(cards[1018]!.title);
       }
       expect(
         getPlayerView(opened, "runner").pendingChoice?.options ?? [],
@@ -160,8 +161,8 @@ it.each(["de", "en", "fr"] as const)(
               onFocusCard={() => {}}
             />,
           );
-          const text = html.replace(/<[^>]*>/g, "");
-          expect(text).toContain("Berlin City Grid");
+          const text = markupText(html);
+          expect(text).toContain(cards[1018]!.title);
           expect(text).not.toContain(cards[426]!.title);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
@@ -213,8 +214,8 @@ it.each(["de", "en", "fr"] as const)(
           onFocusCard={() => {}}
         />,
       );
-      const text = html.replace(/<[^>]*>/g, "");
-      expect(text).toContain("Berlin City Grid");
+      const text = markupText(html);
+      expect(text).toContain(cards[1018]!.title);
       expect(text).toContain(cards[586]!.title);
       expect(text).toContain("3");
       expect(text).not.toContain(cards[426]!.title);
@@ -276,8 +277,8 @@ it.each(["de", "en", "fr"] as const)(
             onFocusCard={() => {}}
           />,
         );
-        const text = html.replace(/<[^>]*>/g, "");
-        expect(text).toContain("Berlin City Grid");
+        const text = markupText(html);
+        expect(text).toContain(cards[1018]!.title);
         expect(text).toContain(cards[573]!.title);
         expect(text).toContain("4");
         expect(text).not.toContain(cards[426]!.title);

@@ -103,7 +103,7 @@ export function corpRunStartOptionQuote(
         corpCreditsAfter: projected.corp.credits,
       }
     : {
-        targetCardIds: m.targetCardIds!.split(","),
+        targetCardIds: m.targetCardIds ? m.targetCardIds.split(",") : [],
         strengthBonus: m.strengthBonus!,
       };
   const frame = {

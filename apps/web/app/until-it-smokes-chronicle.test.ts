@@ -73,7 +73,7 @@ describe.each(["de", "en", "fr"] as const)(
           expect(playedItem.title).toContain(
             translate("details.runStartExposeOffered", {
               source: presentations[679]!.title,
-              server: "HQ",
+              server: locale === "fr" ? "QG" : "HQ",
               count: 1,
               amount: 1,
             }),
@@ -95,7 +95,7 @@ describe.each(["de", "en", "fr"] as const)(
                   side === "runner" ? "actor.you" : "actor.runner",
                 ),
                 source: presentations[679]!.title,
-                server: "HQ",
+                server: locale === "fr" ? "QG" : "HQ",
               }),
             );
           }
@@ -115,7 +115,7 @@ describe.each(["de", "en", "fr"] as const)(
                   side === "runner" ? "actor.you" : "actor.runner",
                 ),
                 source: presentations[692]!.title,
-                server: "HQ",
+                server: locale === "fr" ? "QG" : "HQ",
                 amount: use ? 2 : 0,
               },
             ),

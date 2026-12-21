@@ -1,9 +1,12 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import {
   runnerGeneralCreditsAfterCompletedPath,
   runnerRunPathCreditBudgetAfterEncounter,
 } from "../run-analysis/visible-run-credit-budget";
 
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
+import { fixedFullBreakWear } from "../run-analysis/breaker-wear";
+import { requiresBreakerSourceQuote } from "../actions/runner-run-action-quote";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import { completeEncounterBreakerPayment } from "../runner/run-window/run-window-encounter-payment";
 import type {
@@ -227,7 +230,9 @@ export function createRunnerAccessPathContext(
       ],
       ...(trashProjection.declineReason === "reserve_would_break"
         ? { constraint: "remote_payoff_reserve" as const }
-        : {}),
+        : trashProjection.declineReason === "low_value_target"
+          ? { constraint: "remote_single_target_value" as const }
+          : {}),
     };
   };
 
@@ -298,7 +303,7 @@ export function createRunnerAccessPathContext(
         evidence: ["break_preserves_immediate_safety:true"],
       };
 
-    if (action.costs.some((cost) => cost.trashInstalledCardId !== undefined)) {
+    if (requiresBreakerSourceQuote(input, action)) {
       const payment = completeEncounterBreakerPayment(input, action);
       const after = payment?.continuationInput;
       if (!payment || !after)
@@ -318,7 +323,7 @@ export function createRunnerAccessPathContext(
         currentRunRemainingIce(after),
         payment.rig,
         payment.budget,
-        nextServer.root,
+        visibleInstalledRoot(nextServer),
         after.playerView.opponent.credits,
         currentRunPathContext(after),
       );
@@ -357,7 +362,11 @@ export function createRunnerAccessPathContext(
         evidence: ["break_current_source_state_fact_unavailable"],
       };
     const consumedSourceIds = new Set(
-      maintenance ? [maintenance.sourceCardInstanceId] : [],
+      maintenance
+        ? [maintenance.sourceCardInstanceId]
+        : action.payload?.breakerReturnsToGripOnBreak === true
+          ? [action.source]
+          : [],
     );
     const unbrokenIndexes = currentEncounterUnbrokenSubroutineIndexes(input);
     const remainingSubroutinesAfterBreak =
@@ -501,16 +510,22 @@ export function createRunnerAccessPathContext(
     const assessFuturePath = (
       budget: RunnerEncounterPaymentProjection["budget"],
       consumed: ReadonlySet<string> = consumedSourceIds,
+      fullBreakSource: string | null = remainingSubroutinesAfterBreak.length
+        ? null
+        : (action.source ?? null),
     ) => {
-      const rig = runnerRigAfterEncounter(input.playerView.own.rig ?? [], {}, [
-        ...consumed,
-      ]);
+      const rig = runnerRigAfterEncounter(
+        input.playerView.own.rig ?? [],
+        {},
+        [...consumed],
+        fixedFullBreakWear(input, currentIce, unbrokenIndexes, fullBreakSource),
+      );
       return pathAfterDamageBudget(
         dependencies.assessKnownRezzedIcePath(
           futureIce,
           rig,
           runnerRunPathCreditBudgetAfterEncounter(budget),
-          server.root,
+          visibleInstalledRoot(server),
           input.playerView.opponent.credits,
           {
             ...currentRunPathContext(input),
@@ -529,7 +544,13 @@ export function createRunnerAccessPathContext(
       // innermost ICE. Optional prevention must leave the whole set payable.
       // Any inner path consumes the remaining budget afterwards.
       // This is a cost projection over current Engine actions, not an executor.
-      const pending = [
+      const pending: Array<{
+        remaining: Set<number>;
+        unbroken: Set<number>;
+        budget: RunnerEncounterPaymentProjection["budget"];
+        consumedSourceIds: ReadonlySet<string>;
+        commonSource: string | null;
+      }> = [
         {
           remaining: remainingForcedIndexes,
           unbroken: new Set(
@@ -537,6 +558,8 @@ export function createRunnerAccessPathContext(
           ),
           budget: breakPayment.budget,
           consumedSourceIds,
+          // A later break by another program invalidates single-source wear.
+          commonSource: action.source ?? null,
         },
       ];
       const visited = new Set<string>();
@@ -551,6 +574,7 @@ export function createRunnerAccessPathContext(
           [...state.unbroken].sort((a, b) => a - b),
           state.budget,
           [...state.consumedSourceIds].sort(),
+          state.commonSource,
         ]);
         if (visited.has(key)) continue;
         visited.add(key);
@@ -562,6 +586,7 @@ export function createRunnerAccessPathContext(
           const path = assessFuturePath(
             remainingPayment.budget,
             state.consumedSourceIds,
+            state.unbroken.size === 0 ? state.commonSource : null,
           );
           if (
             path.canReachAccess &&
@@ -583,9 +608,7 @@ export function createRunnerAccessPathContext(
             candidate.choiceRequirements?.length ||
             // A current source-removal quote does not certify a later payment
             // after this search has already changed costs or subroutines.
-            candidate.costs.some(
-              (cost) => cost.trashInstalledCardId !== undefined,
-            ) ||
+            requiresBreakerSourceQuote(input, candidate) ||
             state.consumedSourceIds.has(candidate.source)
           )
             continue;
@@ -624,9 +647,16 @@ export function createRunnerAccessPathContext(
               [...state.unbroken].filter((index) => !indexes.has(index)),
             ),
             budget: payment.budget,
+            commonSource:
+              candidate.source === state.commonSource
+                ? state.commonSource
+                : null,
             consumedSourceIds: new Set([
               ...state.consumedSourceIds,
               ...(sourceState ? [sourceState.sourceCardInstanceId] : []),
+              ...(candidate.payload?.breakerReturnsToGripOnBreak === true
+                ? [candidate.source]
+                : []),
             ]),
           });
         }

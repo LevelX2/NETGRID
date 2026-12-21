@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Do 1 brain damage for each rezzed piece of ice installed outside Mastermind.\n*End the run.\n\nMastermind has +1 strength for each rezzed piece of ice installed outside it.",
     localizations: {
+      fr: {
+        title: "Tireur de ficelles",
+        rulesText:
+          "*Infligez 1 dégât cérébral par glace rezzée installée plus à l’extérieur que Tireur de ficelles sur ce fort.\n*Mettez fin au piratage.\n\nCette glace gagne +1 en force par glace rezzée installée plus à l’extérieur qu’elle sur ce fort.",
+      },
       de: {
         title: "Drahtzieher",
         rulesText:

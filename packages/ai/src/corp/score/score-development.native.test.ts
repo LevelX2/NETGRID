@@ -7,6 +7,47 @@ import { sanitizeCorpScoreDevelopmentQuote } from "./score-development-quote";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
+it.each([2, 3])(
+  "keeps the plain advance forecast off a same-turn accelerator route with %i scored agendas",
+  (scored) => {
+    const game = agendaRiskFixture({
+      name: "same-turn-score-development-" + scored,
+      agendaDefinitionId: 418,
+      credits: 7,
+      corpScoreAgendas: scored,
+      handIceCount: 1,
+      additionalCorpCards: [{ definitionId: 516, zone: "hq" }],
+    });
+    const initial = game.state;
+    const { action, trace } = game.decide();
+    expect(action.type).toBe("install_card");
+    expect(action.corpScoreDevelopmentQuote).toMatchObject({
+      complete: true,
+      steps: ["advance_agenda", "advance_agenda"],
+      outcome: { kind: "conditional_next_corp_turn" },
+    });
+    expect(trace.selectedPlan?.evidenceCodes).toContain(
+      "corp_same_turn_score_conversion:install_score_target",
+    );
+    const line = trace.turnPlanning!.selectedLine;
+    expect(line.scoreDevelopment).toBeUndefined();
+    game.apply(action);
+    for (const type of [
+      "play_operation",
+      "resolve_choice",
+      "advance_card",
+      "score_agenda",
+    ]) {
+      const step = game.decide();
+      expect(step.action.type).toBe(type);
+      game.apply(step.action, step.decision.selectedChoices);
+    }
+    expect(game.state.corp.scoreArea).toContain(action.source);
+    expect(game.state.corp.credits).toBe(1);
+    expectScoreCheckpointReplay(initial, game.state);
+  },
+);
+
 it("does not turn a conditional agenda forecast into a score after the Runner steals it", () => {
   const game = agendaRiskFixture({ name: "stolen-score-development" });
   const initial = game.state;

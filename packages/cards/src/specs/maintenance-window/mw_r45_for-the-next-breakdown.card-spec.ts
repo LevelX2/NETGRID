@@ -1,4 +1,4 @@
-import { cardDefinitionId, type CardSpec } from "../..";
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this hardware, put 3 credits from the bank on it.\n\nYou may use these credits only to pay the credit costs of normal maintenance actions of installed cards you control.\n\nTrash this hardware as soon as it has no credits left on it.",
+      "When you install this hardware, put 2 credits from the bank on it. Spend these credits only on normal maintenance actions of your installed cards. When you would suffer meat damage, you may trash this hardware to prevent 1 of that damage. Trash this hardware immediately when it has no credits left.",
     localizations: {
+      fr: {
+        title: "Kit de secours",
+        rulesText:
+          "Lorsque vous installez ce matériel, placez-y 2 crédits de la banque. Ne les dépensez que pour les actions normales de Maintenance de vos cartes installées. Quand vous devriez subir des dégâts physiques, vous pouvez effacer ce matériel pour prévenir 1 point de ces dégâts. Effacez immédiatement ce matériel dès qu’il ne porte plus de crédits.",
+      },
       de: {
         title: "Koffer für alle Fälle",
         rulesText:
-          "Wenn du diese Hardware installierst, lege 3 Credits aus der Bank darauf.\n\nDu darfst diese Credits nur für die Creditkosten normaler Wartungsaktionen deiner installierten Karten verwenden.\n\nTrashe diese Hardware, sobald keine Credits mehr darauf liegen.",
+          "Lege bei Installation 2 Credits aus der Bank hierauf. Nutze sie nur für normale Wartungsaktionen deiner installierten Karten. Würdest du Fleischschaden erleiden, darfst du diese Hardware trashen, um 1 davon zu verhindern. Trashe sie sofort, sobald sie leer ist.",
       },
     },
   },
@@ -37,7 +42,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 1,
+        installCost: 0,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -52,7 +57,7 @@ export const cardSpec = {
         {
           kind: "add_hosted_credits",
           target: "source",
-          amount: 3,
+          amount: 2,
           visibility: "public",
         },
       ],
@@ -63,6 +68,18 @@ export const cardSpec = {
       availability: "runner_installed",
       onEmpty: "trash_source",
     },
+    damagePreventionSources: [
+      {
+        capabilityKey: capabilityKey("damage_prevention_sources_trash_source"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "damage_prevention",
+        damageTypes: ["meat"],
+        amount: 1,
+        cost: { kind: "trash_source" },
+        priority: 120,
+        visibility: "public",
+      },
+    ],
   },
   printings: [
     {

@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you play Cashout, remove this card from the game.\n\nMake a run on HQ or R&D.\n\nIf this run is successful on HQ or R&D, before the first access you may forgo all accesses for this run, including additional accesses and accesses to root cards, and gain 4 credits instead.",
+      "When you play Cashout, remove this card from the game.\n\nMake a run on HQ or R&D.\n\nIf this run is successful on HQ or R&D, before the first access you may forgo all accesses for this run, including additional accesses and accesses to root cards, and gain 3 credits instead.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -20,10 +20,21 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Encaissement",
+        rulesText:
+          "Lorsque vous jouez Encaissement, retirez cette carte de la partie.\n\nEffectuez un piratage contre le HQ ou la R&D.\n\nSi ce piratage contre le HQ ou la R&D réussit, avant le premier accès, vous pouvez renoncer à tous les accès de ce piratage, y compris les accès supplémentaires et les accès à la racine, pour gagner 3 crédits à la place.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("central_run_with_optional_credit_replacement"),
+            actionLabel: "Pirater le HQ ou la R&D pour des accès ou des crédits",
+          },
+        ],
+      },
       de: {
         title: "Auszahlung",
         rulesText:
-          "Wenn du Auszahlung spielst, entferne diese Karte aus dem Spiel.\n\nFühre einen Run auf HQ oder F&E durch.\n\nWenn dieser Run auf HQ oder F&E erfolgreich ist, darfst du vor dem ersten Zugriff auf sämtliche Zugriffe dieses Runs, einschließlich zusätzlicher Zugriffe und Root-Zugriffe, verzichten und stattdessen 4 Credits erhalten.",
+          "Wenn du Auszahlung spielst, entferne diese Karte aus dem Spiel.\n\nFühre einen Run auf HQ oder F&E durch.\n\nWenn dieser Run auf HQ oder F&E erfolgreich ist, darfst du vor dem ersten Zugriff auf sämtliche Zugriffe dieses Runs, einschließlich zusätzlicher Zugriffe und Root-Zugriffe, verzichten und stattdessen 3 Credits erhalten.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
@@ -61,7 +72,7 @@ export const cardSpec = {
       },
       playCost: {
         kind: "fixed",
-        credits: 1,
+        credits: 0,
       },
       strength: {
         kind: "not_applicable",
@@ -87,7 +98,7 @@ export const cardSpec = {
             },
             successfulRunAllowedServers: ["hq", "rd"],
             successfulRunAccessReplacement: "optional_runner_gain_credits",
-            successfulRunRunnerCreditGain: 4,
+            successfulRunRunnerCreditGain: 3,
             visibility: "public",
           },
         ],

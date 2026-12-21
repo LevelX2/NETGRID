@@ -17,6 +17,7 @@ import {
   apply,
   toRunnerTurnFromCorpMain,
   SOURCE,
+  TARGET,
 } from "../../test-fixtures/central-trash-tax";
 import {
   moveCorpCardToHq,
@@ -25,6 +26,8 @@ import {
 import type { GameState } from "@netgrid/shared";
 
 afterEach(() => vi.restoreAllMocks());
+const targetBase = CARD_DEFINITIONS_BY_ID[TARGET]!.trashCost!;
+
 const quote = (state: GameState, id: string) => {
   const d = CARD_DEFINITIONS_BY_ID[state.cardInstances[id]!.definitionId]!;
   return quoteAccessTrashCost(state, id, d, d.trashCost ?? 0);
@@ -60,7 +63,9 @@ it.each(combinations)(
           ? {
               ...impl,
               modifiers: impl.modifiers!.map((m) =>
-                m.kind === "trash_cost"
+                m.kind === "trash_cost" &&
+                m.sourceZone === "corp_root" &&
+                m.sameServerAsSource
                   ? { ...m, ...parameters, amount: 3 }
                   : m,
               ),
@@ -71,7 +76,7 @@ it.each(combinations)(
     const neighborBase = CARD_DEFINITIONS_BY_ID[578]!.trashCost!;
     expect(quote(state, neighbor).totalCost).toBe(neighborBase + 3);
     expect(quote(state, f.target).totalCost).toBe(
-      parameters.targetScope === "installed" ? 3 : 6,
+      targetBase + (parameters.targetScope === "installed" ? 0 : 3),
     );
     state = approachAccess(state, "hq");
     state = accessNext(state, f.sources[0]);
@@ -94,12 +99,12 @@ it.each(combinations)(
       parameters.targetScope === "stored_and_installed"
         ? 3
         : 0;
-    expect(quote(state, f.target).totalCost).toBe(3 + storedBonus);
+    expect(quote(state, f.target).totalCost).toBe(targetBase + storedBonus);
     while (state.run) {
       if (!state.run.accessedCardId) state = accessNext(state);
       state = apply(state, "runner", (a) => a.type === "decline_trash");
     }
-    expect(quote(state, f.target).totalCost).toBe(3);
+    expect(quote(state, f.target).totalCost).toBe(targetBase);
     const replay = replayEvents(
       baseline,
       state.eventLog.slice(baseline.eventLog.length),
@@ -117,7 +122,7 @@ it("binds a trashed active source to its original fort even during a different r
     (a) => a.type === "start_run" && a.payload?.serverId === "rd",
   );
   trashCorpInstalledCardToArchives(state, f.sources[0]!);
-  expect(quote(state, f.target).totalCost).toBe(5);
+  expect(quote(state, f.target).totalCost).toBe(targetBase + 2);
   expect(
     state.run?.trashCostModifierSnapshots?.every((s) => s.serverId === "hq"),
   ).toBe(true);
@@ -132,7 +137,7 @@ it("binds a trashed active source to its original fort even during a different r
   expect(disabled.run?.trashCostModifierSnapshots).toBeUndefined();
   const outside = prepareCentralTax();
   trashCorpInstalledCardToArchives(outside.state, outside.sources[0]!);
-  expect(quote(outside.state, outside.target).totalCost).toBe(3);
+  expect(quote(outside.state, outside.target).totalCost).toBe(targetBase);
   expect(outside.state.run).toBeUndefined();
 });
 it("does not add the modifier to free trash and preserves exact affordability and hidden boundaries", () => {

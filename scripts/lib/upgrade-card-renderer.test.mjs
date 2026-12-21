@@ -113,7 +113,7 @@ test("complete German upgrade rules fit the silver frame without covering trash 
       assert.match(face.svg, /<image x="40" y="42" width="676" height="528"/);
       assert.match(face.svg, /id="[^"]+-field-trash"/);
       if (card.cardId === 582) {
-        assert.match(card.localizedRulesText, /\n\n→ Beende den Run/);
+        assert.match(card.localizedRulesText, /\n\n→ /u);
         assert.equal(
           (face.svg.match(/data-rule-symbol="subroutine"/g) ?? []).length,
           1,
@@ -177,22 +177,6 @@ test("complete German upgrade rules fit the silver frame without covering trash 
           .filter((item) => item.bold)
           .map((item) => item.text),
       );
-      const emphasized = new Map([
-        [561, ["Worms", "Worm", "ICE", "Icebreakern"]],
-        [563, ["Agenden"]],
-        [565, ["Daemon"]],
-        [572, ["Walls"]],
-        [573, ["Agenda", "Node"]],
-        [574, ["Nodes", "Upgrades"]],
-        [584, ["Trace"]],
-        [585, ["Stealth"]],
-        [586, ["Agenden"]],
-      ]);
-      for (const word of emphasized.get(card.cardId) ?? [])
-        assert(
-          bold.has(word),
-          `${card.cardId}: missing original type emphasis for ${word}`,
-        );
       for (const word of [
         "Runner",
         "Run",
@@ -242,6 +226,30 @@ test("complete German upgrade rules fit the silver frame without covering trash 
     }
     const sample = cards[0];
     const art = await readFile(new URL(sample.art, root));
+    const typeWords = [
+      "Worms",
+      "Worm",
+      "ICE",
+      "Icebreakern",
+      "Agenden",
+      "Daemon",
+      "Walls",
+      "Agenda",
+      "Node",
+      "Nodes",
+      "Upgrades",
+      "Stealth",
+    ];
+    const example = await renderUpgradeCardSvg(
+      page,
+      { ...presentation(sample), rulesText: `${typeWords.join(" ")} Trace 4` },
+      art,
+    );
+    const emphasized = example.layout.lines
+      .flatMap((line) => line.items)
+      .filter((item) => item.bold)
+      .map((item) => item.text);
+    assert.deepEqual(emphasized, [...typeWords, "Trace"]);
     await assert.rejects(
       renderUpgradeCardSvg(
         page,

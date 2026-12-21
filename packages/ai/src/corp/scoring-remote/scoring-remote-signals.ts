@@ -4,6 +4,7 @@ import {
   CorpRemoteOccupancyClaim,
   CorpRemoteProjectNeed,
   CorpRemoteProjectSignal,
+  type CorpRemoteSiteObservation,
   STRATEGIC_SCORE_REMOTE_PROJECT_ID,
   ScoreConsumer,
   ScoreConsumerSupportState,
@@ -29,6 +30,8 @@ export function buildCorpScoringRemoteProjectSignals(
     input: AiDecisionInput;
     previous?: ResidentPlanPortfolio;
     remoteDoctrine?: RemoteDoctrineProfile;
+    alternativeSite?: string;
+    observeSites?: (value: CorpRemoteSiteObservation) => void;
     scoreProjects: readonly ScoreConsumer[];
     remoteOccupancyClaims?: readonly CorpRemoteOccupancyClaim[];
     assessMaturityForServer: (
@@ -41,8 +44,13 @@ export function buildCorpScoringRemoteProjectSignals(
     params.remoteDoctrine ??
     (params.input as AiDecisionInputWithDeckCapabilities)
       .ownRemoteDoctrineProfile;
-  if (!doctrine || isCorpOpeningTurnSerial(params.input.playerView.turnSerial))
+  if (
+    !doctrine ||
+    isCorpOpeningTurnSerial(params.input.playerView.turnSerial)
+  ) {
+    params.observeSites?.({ gate: doctrine ? "opening" : "no_doctrine" });
     return [];
+  }
   const scoreConsumers = params.scoreProjects.map((project) => ({
     project,
     support: scoreConsumerSupportState(
@@ -50,8 +58,10 @@ export function buildCorpScoringRemoteProjectSignals(
       params.input.playerView.stateVersion,
     ),
   }));
-  if (!remoteDoctrineAllowsResidentScoreRemote(doctrine, scoreConsumers))
+  if (!remoteDoctrineAllowsResidentScoreRemote(doctrine, scoreConsumers)) {
+    params.observeSites?.({ gate: "no_demand" });
     return [];
+  }
   const supportEligibleScoreProjects = scoreConsumers
     .filter(({ support }) => support.kind !== "replan_required")
     .map(({ project }) => project);
@@ -77,6 +87,27 @@ export function buildCorpScoringRemoteProjectSignals(
   const retainedServerId =
     reboundServerId ??
     (previousAvailability === "unavailable" ? undefined : previousServerId);
+  const scoreSites = scoreConsumers.flatMap(({ project, support }) => {
+    const { serverId, agendaInstanceId } = project;
+    if (
+      !serverId ||
+      !agendaInstanceId ||
+      !isRemoteServerId(serverId) ||
+      support.kind === "replan_required" ||
+      !params.input.playerView.servers.some((s) => s.id === serverId) ||
+      claims.some((c) => c.serverId === serverId && c.owner !== "score")
+    )
+      return [];
+    return [
+      {
+        project: project.projectId,
+        agenda: agendaInstanceId,
+        server: serverId,
+        version: params.input.playerView.stateVersion,
+        support,
+      },
+    ];
+  });
   const scoreLeaseServerId = supportEligibleScoreProjects
     .map((project) => project.serverId)
     .filter(
@@ -103,7 +134,25 @@ export function buildCorpScoringRemoteProjectSignals(
     maturityByServer.set(serverId, maturity);
     return maturity;
   };
+  // A new comparison can reconsider an idle site, never a lease,
+  // unresolved placement, or the fort just created by the previous ICE.
+  const site = params.alternativeSite;
+  if (
+    site !== undefined &&
+    (reboundServerId ||
+      scoreLeaseServerId ||
+      previousAvailability === "unknown" ||
+      (site !== "new_remote" &&
+        targetServerAvailability(
+          params.input,
+          site,
+          claims,
+          supportEligibleScoreProjects,
+        ) !== "available"))
+  )
+    return [];
   const targetServerId =
+    site ??
     retainedServerId ??
     scoreLeaseServerId ??
     preferredReusableRemote(
@@ -174,6 +223,60 @@ export function buildCorpScoringRemoteProjectSignals(
       })
     : undefined;
   const feasible = need !== undefined;
+  // Inspect the same placement and maturity facts for alternatives skipped
+  // by the short circuit. No extra assessment in live play.
+  if (params.observeSites) {
+    const remotes = params.input.playerView.servers.filter((s) =>
+      isRemoteServerId(s.id),
+    );
+    params.observeSites({
+      gate: "open",
+      target: targetServerId,
+      lease: leasedConsumer?.project.projectId ?? null,
+      need: need?.needId ?? null,
+      policy: retainedServerId
+        ? "retained"
+        : scoreLeaseServerId
+          ? "lease"
+          : targetServerId === "new_remote"
+            ? "new"
+            : "reuse",
+      cadenceOpen: cadence.open,
+      band: doctrine.protectionTarget,
+      sites: [...remotes.map((s) => s.id), "new_remote"].map((server) => {
+        const leaseProjects = supportEligibleScoreProjects
+          .filter((p) => p.serverId === server && server !== "new_remote")
+          .map((p) => p.projectId);
+        const placement =
+          server === "new_remote"
+            ? "new"
+            : leaseProjects.length
+              ? "lease"
+              : claims.some((c) => c.serverId === server)
+                ? "occupied"
+                : targetServerAvailability(
+                      params.input,
+                      server,
+                      claims,
+                      supportEligibleScoreProjects,
+                    ) === "available"
+                  ? "reusable"
+                  : "uncertified";
+        return {
+          server,
+          leaseProjects,
+          retained: server === retainedServerId,
+          placement,
+          maturity:
+            server === targetServerId
+              ? maturity
+              : placement === "occupied" || placement === "uncertified"
+                ? null
+                : maturityFor(server),
+        };
+      }),
+    });
+  }
   return [
     {
       projectId: STRATEGIC_SCORE_REMOTE_PROJECT_ID,
@@ -193,6 +296,7 @@ export function buildCorpScoringRemoteProjectSignals(
       ...(need ? { need } : {}),
       ...(leasedConsumer ? { consumerSupport: leasedConsumer.support } : {}),
       ...(scoreLeaseId ? { scoreLeaseId } : {}),
+      ...(scoreSites.length ? { scoreSites } : {}),
       cadence,
       feasible,
       value: remoteOptionsValue(doctrine!, phase, targetServerId),

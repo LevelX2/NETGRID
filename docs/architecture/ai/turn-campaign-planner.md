@@ -124,6 +124,15 @@ Ein Server- oder KI-Runtime-Neustart löst unabhängig vom Fingerprint
 hartes `PlanCommitment` wird revalidiert und bleibt zwingende Vorgabe. Ein
 reiner Client-Reconnect ohne Runtime-Neustart ist kein Replan-Grund.
 
+Bei der bereits gebundenen Gratis-Rez-Wahl nach einem Score darf derselbe
+Score-Executor genau einen zusätzlichen gegnerischen Antwortschritt überdauern.
+Dafür müssen die zwei angrenzenden sichtbaren Engine-Ereignisse den ursprünglichen
+Score und das tatsächliche Öffnen der Gratis-Rez-Wahl durch den Runner-Verzicht
+für dieselbe Agenda und dasselbe Fort belegen. Ein Versionsabstand allein reicht
+nicht. Die vor dem Score gebundene ICE-Instanz, Rez-Variante und aktuelle
+Choice-Anbindung bleiben unverändert; identifizierende Daten verdeckter
+Runner-Optionen werden dafür nicht übernommen.
+
 ### 1.2 Routendefinierende Invocation
 
 Eine Action-ID allein identifiziert nicht immer die zu bewertende Variante.
@@ -210,7 +219,7 @@ Payload-Werte gebunden. Nur diese Selektoren gehören als
 Payload-, Routing- und Quote-Metadaten dürfen gewöhnliche Fortsetzungen nicht
 umbenennen. Das gilt auch für den Zahlenwert `0`, etwa bei Tag-Mengen 0/1/2.
 Beide KI-DTO-Projektionen erhalten dieselbe positive Parametersicht. Fehlende
-oder verschobene notwendige Tag-Selektion und abweichende deklarierte Werte
+oder verschobene notwendige Mengenselektion und abweichende deklarierte Werte
 scheitern strukturiert. Angebotsfingerprint, Kandidatenidentität, Suchwert,
 Commitment und Rematerialisierung verwenden denselben Vertrag. Die Reihenfolge
 gleichartiger LegalActions darf keine Variante ersetzen. Tatsächliche Ergebniswerte,
@@ -218,6 +227,30 @@ die die Engine erst dem Ausführungsreceipt hinzufügt (etwa die entfernte Tag-M
 der festen Basisaktion), erzeugen keine zusätzliche Invocation-Bindung. Der
 Beobachtungspfad verwendet dieselben expliziten Selektoren wie das ursprüngliche
 Angebot. Native Regressionen setzen nach der Anwendung mit warmer Planung fort.
+
+Im Fenster zum Aufheben eines Stärkebonus nach dem Passieren bindet die
+Engine beide Fortsetzungen mit `executionParameters.decision`. Zahlen und
+Zulassen bleiben damit auch bei gleichem Server und Aktionstyp getrennt.
+Nur die Zahlungsvariante trägt `paymentAmount`.
+
+Für Mengenvarianten bestimmt `actionAmountParameterKey` in
+[`legal-actions.ts`](../../../packages/shared/src/legal-actions.ts) das Feld des
+Angebots. Die Engine deklariert es beim Aktionsaufbau. Beide KI-Eingaben prüfen
+die Übereinstimmung mit der Payload. Dazu gehören die gewählte Entnahme aus
+einem Kartenvorrat, die unmittelbare Tag-Entfernung, X bei Transfers, Ereignissen
+und Operationen, die Zahl reparierter ICE-Marker, die variable
+Breaker-Verstärkung und der Rez-Wert einschließlich der Untertypwahl.
+Feste Auszahlungen und ihre automatische Begrenzung auf den Rest bleiben
+Ergebniswerte. Bei nachgelagerten Choices identifiziert weiterhin die gewählte
+Engine-Option die Variante.
+
+Beim Trash während des Zugriffs bleibt die aufgerufene Karte das Ziel.
+Verbraucht der Runner dafür eine verdeckte Ressource, deklariert die Engine
+deren konkrete Instanz als `hiddenResourceSourceCardId` im privaten Angebot
+und in `executionParameters`. Beide KI-Eingaben prüfen diese Bindung.
+Reguläres Bezahlen und der Verbrauch jedes einzelnen Exemplars müssen im
+Planvergleich und bei der Ausführung unterscheidbar bleiben. Über die
+aufgerufenen Karten entscheidet erst die anschließende Zielwahl.
 
 Nur ein aktueller `TurnPlanningHeadCandidate` besitzt zusätzlich eine
 `CurrentLegalActionBinding`. Zukünftige semantische Steps enthalten weiterhin
@@ -381,6 +414,37 @@ Engine-Frame weitergeplant. Bewertung und Actionwahl bleiben beim Run-Window-
 Owner. `plans/restricted-maintenance-break-payment.native.test.ts` prüft die
 aktuelle Aufteilung, echte Zahlung und Replay sowie falsche Anteile, geleerte
 Quellen und veraltete Bindungen.
+
+Beim kostenlosen Aufdecken von ICE erhält die Zugprojektion denselben
+aktuellen, an Quelle und Position gebundenen Nettozufluss aus
+`creditGainOnRez` wie die Verteidigungsbewertung. Die Engine hat
+eine etwaige Abschöpfung bereits berücksichtigt. Die Folgeplanung beginnt
+mit dem nächsten tatsächlichen Zustand.
+
+Für eine Operation mit kostenlosem ICE-Rez belegt die an Aktion, Zustand
+und Ziel gebundene Quote den Kontostand nach dem Operationspreis und
+der Einnahme. Die Vorauszahlung muss verfügbar sein. Der prognostizierte
+Saldo berücksichtigt beide Bewegungen genau einmal.
+
+Ein kostenloser Zufallsbruch mit möglichem Schaden beendet die Projektion
+am öffentlichen Zufallsergebnis. Aus dem Risikoprofil des installierten
+Breakers ergibt sich ein Intervall von keinem bis zum maximalen Verlust
+eines Versuchs, begrenzt auf die vorhandene Hand. Einzelne Handkarten
+bleiben bis zur Beobachtung ungewiss. Das gilt auch beim Vergleich mit
+einer sicheren Zahlung in derselben Begegnung.
+
+Bei einer normalen Fortsetzung aus `run.jack_out_window` zu einem bekannten
+aktivierten ICE berücksichtigt die Projektion die bereits sichtbare
+`encounterTaxForFutureIce`. Die LegalAction selbst bleibt kostenlos. Zwischen
+Bewegung und Eintritt kann ein weiteres Regelfenster liegen. Deshalb reicht
+die mögliche Ausgabe bis zum sichtbaren Eintrittspreis abzüglich der zuerst
+einzusetzenden Run-Credits, höchstens bis zum eigenen Barbestand.
+Ein bereits gebundener Bypass oder der laufende Encounter löst diese
+Projektion nicht aus. Die wirkliche Zahlung liefert der nächste Engine-Stand.
+Abbruch und Fortsetzung im Ausstiegsfenster verfolgen unterschiedliche
+Meilensteine. Das beim Abbruch gesparte Geld darf die Fortsetzung nicht aus
+der Paretofront verdrängen. Die Bewertung des gesamten Wegs bleibt beim
+Run-Window-Owner.
 
 Der aktuelle fortsetzende Post-Pass-Derez besitzt eine enge Kostenprojektion
 für seine exakt gebundene Credit-/Wartungszahlung. Sie endet nach dieser
@@ -866,6 +930,37 @@ Retention, Preemption und Release tragen strukturierte Diagnose mit altem
 Owner, vorgesehenem nächsten Meilenstein, Grenztyp, Evidence und gegebenenfalls
 übernehmendem Owner.
 
+Bei einem **bereits gebundenen Corp-Schritt** kann ein dringenderer
+Kandidat einer anderen Planinstanz die vollständige Suche öffnen.
+Die [Prüfung der Bindung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+validiert zuerst die tatsächliche Ausführung, den Phaseneintritt und
+die aktuelle Aktion. Besteht die Bindung danach weiter, gilt für die
+Abwehr eines möglichen Spielverlusts vor einer Zentrale folgende Regel.
+
+1. Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-defense-turn-planning.ts)
+   belegt für die gewählte P2-Installation, dass erst dieser Einbau
+   den finanzierten Schutz herstellt und die projizierte Zugriffschance
+   auf null senkt. Die Kosten umfassen Einbau, ausgewählte Rez-Kosten
+   und geschützte Wertungsreserven. Die Zugplanung ordnet diesen Nachweis
+   über aktuelle Aktion und `quoteId` genau der gewählten Variante zu.
+2. Die [Zugplanung](../../../packages/ai/src/plans/turn-remainder-search.ts)
+   berechnet die verbleibenden Mittel nach dem gebundenen Schritt.
+   Nur passende Zusatzaktionen zählen für den Einbau selbst.
+   Ist der Einbau dann zeitlich unmöglich oder fehlt bei genau ausreichenden
+   Klicks das Geld, verdrängt die gewählte Abwehr die weniger dringende
+   Phase mit `urgent_interrupt`. Fehlt für den gebundenen Konkurrenten
+   eine belastbare Kostenrechnung, meldet sie `resource_claim_conflict`.
+3. Die Neuplanung bindet die bereits gewählte Linie. Die Diagnose nennt
+   Bedarf, Fort, abgelöstes Modul, Prioritäten und beide Budgets. Der
+   ursprüngliche Plan der Sequenz kann mit dem übernehmenden identisch
+   sein. Maßgeblich ist die aktuell auszuführende Phase. Für den
+   tatsächlichen Rez gilt später die aktuelle Engine-Entscheidung.
+
+Der Vergleich schützt die Frist der angebotenen Antwort. Er belegt
+bei zusätzlichen freien Klicks noch keine vollständige Finanzierungskette.
+Die [Kontrollen in C2](corp-strategy-analysis.md#fristprüfung-im-zugplaner)
+trennen Zeitreserve, bestehenden Schutz und fehlende Finanzierung.
+
 P6-Restfortschritt erhält dadurch keinen Vorrang vor neu ausführbarer
 Fachplanung. An der internen Fortsetzungsgrenze weicht eine P6-Linie ohne
 hartes PlanCommitment dem aktuell ausgewählten P4-/P5-Head. Der gemeinsame
@@ -952,11 +1047,96 @@ Assessments und residente Kampagnen
 ```
 
 Planning Heads dürfen die vorhandene Executorlogik nicht umgehen. Sie sind
-vergleichbare Vorschläge mit einem ausführbaren aktuellen Witness. Erst die
+vergleichbare Vorschläge mit einem ausführbaren aktuellen Witness. Bei einer
+nativen Eventaktion, die ihren Brecher bereits im Payload des Angebots bindet,
+gehört dieser Empfänger auch ohne zusätzliches Auswahlfeld in die kanonische
+Invocation. Zwei unterschiedliche Empfänger bleiben zwei verschiedene Routen.
+Erst die
 nach der Linienwahl erneut aus den unveränderten `LegalActions`
 materialisierte Route ist ausführbar. Scheitert diese Rematerialisierung,
 liegt ein klassifizierter Bindungsfehler vor; der Scheduler darf nicht
 stillschweigend einen anderen Head nehmen.
+
+Bei [mehreren finanzierten Zentralangeboten](corp-strategy-analysis.md#hq-und-fe-in-der-gemeinsamen-zugplanung)
+bindet der Corp-Zugplaner jeden Vorschlag an Bedarf, Aktion, ICE-Kopie,
+Fort und aktuelle Schutzberechnung. Für diese Gruppe entfällt der
+Vorsprung der vorläufigen Scheduler-Aktion. Die gemeinsame Suche prüft
+zuerst die Pflichten und vergleicht dann die Werte der möglichen Folgen.
+Bei gleichem Wert entscheidet die Empfehlung für die Zentrale und
+dort für das ICE. Die vorläufige Aktion darf die so gewählte Variante
+des gleichen Plans bei der Ausführung nicht wieder verdrängen.
+Eine bereits verbindliche Zugfolge unterliegt weiterhin der Revalidierung.
+
+Einbauten aus derselben Ausgangslage sind hier Alternativen. Sie dürfen
+in einer Projektion nicht denselben Schutzwert und dieselbe Finanzierung
+mehrmals beanspruchen. Der Einbau belastet das aktuelle Guthaben. Die
+Zugrestsuche reserviert den späteren Rez sowie die geschützten Klicks
+und Credits für die Wertung. Jeder projizierte Folgeschritt muss diese
+Reserven erhalten. Nach dem realen Schritt kann eine frische Berechnung
+auch den Einbau vor der zweiten Zentrale belegen. Über Zahlung und Rez
+entscheidet die Verteidigung im tatsächlichen Rez-Fenster.
+
+**Dasselbe ICE für Fort oder Zentrale.** Wenn ein Ziel bereits im
+Verteidigungsmodul ausgeschieden ist, kann die Zugrestsuche dafür
+keine zweite Linie mehr bilden. Der
+[Vergleich im Simulator](corp-plan-contracts.md#vollständiger-eröffnungszug-im-simulator)
+setzt deshalb bei den beiden noch offenen Schutzaufträgen an. Für
+jede Wahl durchläuft er die reguläre Zugplanung bis zum Zugende,
+sofern alle Folgeklicks aus der aktuellen eigenen Sicht belegbar sind.
+Die Steuerung des ersten Einbaus erteilt keine späteren Aktionen im
+Voraus. Die normale Suche darf an einer Beobachtungsgrenze enden.
+
+Für den [Schutzbedarf im Simulator](corp-plan-contracts.md#gemeinsamer-schutzbedarf-im-simulator)
+endet jede Vorschau an derselben Grenze. Der nächste Runner-Zug
+liefert eine Risikoabschätzung aus der zu diesem Zeitpunkt bekannten
+Stellung. Nur der Zugabschluss wird vorab ausgeführt. Die freien
+Runner-Entscheidungen und die tatsächlichen Ausgaben gehören zur
+nachträglichen Prüfung. Die Zugrestsuche bleibt unverändert.
+
+Die [freie Aufgabenwahl nach der Eröffnung](corp-plan-contracts.md#freie-aufgaben-im-laufenden-spiel)
+verwendet ebenfalls die aktuelle Suchfront und die je Anfang belegten
+Linien. Nur im Simulator ist die Grenze zwischen P4, P5 und P6 für
+diese drei Aufgaben durchlässig. Die Prüfung bestehender Bindungen
+findet vor jedem Aufruf statt. Erst die bestätigte Ausführung zählt
+für die [Lernserie](learned-evaluation.md#aufgabenwahl-im-laufenden-spiel).
+
+**Gleiche Agenda, verschiedene Forts.** Bei zwei oder mehr sofort
+zugelassenen P4-Einbauten aus HQ verbindet
+[`compareScoreSites`](../../../packages/ai/src/plans/corp-score-site-costs.ts)
+den Projektauftrag mit dem passenden Platzangebot und der durch die
+Engine belegten Fortsetzung. Die bisherige Präferenz wechselt zu einem
+eindeutig schnelleren Ort, wenn nach der aktuellen Folge gleich viele
+Klicks und liquide Credits verbleiben, die Pflichtziehung gleich ist
+und weder Mindestguthaben noch Entwicklungsbedarf steigen. Geldklicks
+zählen zur Zeit bis zur Wertung. Die Rangfolge der Pflichten sowie die
+Bewertung von Risiko und Wirkung gehen weiter vor. Den Zeitgewinn
+einmal als Entscheidung bei Gleichstand nutzen. Die vorläufige
+Ausführung darf das Ergebnis in derselben Gruppe nicht zurückdrehen.
+
+Eine gebundene Agenda, eine vorgeschriebene Zufallswahl, eine bloße
+Ablage oder ein unbekannter Anschluss liefern keinen solchen Vergleich.
+Der bereits fürs Fort vorgesehene Ausbau allein bindet die neu gezogene
+Agenda nicht. Die [Beispiele](corp-strategy-analysis.md#folgekosten-bis-zur-wertung)
+trennen die bedingte Fortsetzung vom Ausgang nach einem Run.
+
+**Gleicher Geldeingang, verschiedene Aufträge.** Die Zugplanung behält
+die Bindung jedes [Finanzierungsangebots](corp-strategy-analysis.md#geld-für-die-zweite-zentrale-oder-die-wertung)
+an Wirtschaftsinstanz, Elternplan und Bedarf. Die bloße Übereinstimmung
+der Aktion mit dem vorläufigen Vorschlag gibt keinem dieser Zwecke Vorrang.
+Die Suche schließt alle weiteren Verwendungen derselben Aktion aus.
+Bei allgemeinem Geldaufbau löst die erreichte Beobachtungsgrenze eine
+erneute Prüfung der Schwelle aus.
+
+Nach einem ersten Einbau kann dieselbe noch ausstehende Operation die
+Finanzierung der zweiten Zentrale übernehmen. Nur der ausgewählte und
+höher priorisierte Auftrag darf eine freie, exakt identische Geldaktion
+neu binden. Die Suche schützt dann die gemeinsame Summe und den Einbauklick.
+Ist der Schutz schon finanziert, prüft die Zugplanung die Frist vor der
+Bestätigung einer freien Geldaktion. Ein noch rechtzeitig möglicher Einbau
+lässt die Bindung bestehen. Die P2-Fristprüfung bleibt davon unabhängig.
+Wechselt bei der anschließenden Installation der Verteidigungsbedarf,
+wird der bisherige Auftrag freigegeben und die aktuelle Suchwahl verwendet.
+Die Identität des Verteidigungsmoduls genügt für eine Fortsetzung nicht.
 
 ### 2.3 Planbeiträge statt globaler Aktionsliste
 
@@ -1173,6 +1353,38 @@ Zusätzlich sind Linien vor jeder weichen Bewertung ungültig, wenn sie:
 - Rules-Context-, State- oder Invocation-Invarianten verletzen;
 - einen ungeplanten Rootwechsel ohne Phasenübergang oder Replan-Grund
   enthalten.
+
+#### Gemeinsame Planwahl der Corporation im Simulator
+
+Der private Versuch `corpStrategyExperiment` benutzt dieselben
+Kandidaten, Kosten- und Pflichtprüfungen wie der reguläre Zugplaner.
+Die [Suche](../../../packages/ai/src/plans/turn-remainder-search.ts)
+behält dafür zusätzlich die beste geprüfte Linie je angewandtem
+Einstieg vor der abschließenden Dominanz- und Mengenbegrenzung.
+Suchbudget, Abhängigkeiten, Beobachtungsgrenzen und die reguläre
+Rangfolge bleiben erhalten. Nur als Folge zulässige Schritte sind
+keine eigenständigen Einstiege.
+
+Die [gemeinsame Auswahl](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+trennt die Aufgabe von ihrem Ausführer. Erst nach der Prüfung einer
+laufenden Bindung darf sie eine freie Wahl derselben Klasse P4, P5
+oder P6 mit denselben geforderten und erfüllten Pflichten ändern.
+Dabei dürfen die lokale Präferenz und der bisherige Vergleichswert
+zwischen verschiedenen Verwendungen zurücktreten. Ausführung einer
+festen Folge, gebundene Wertung und Zugabschluss sind geschützt.
+
+Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+verwendet bei der Fortsetzungsprüfung zuerst den unveränderten Vorschlag.
+Auch eine erst nach der Suche bestätigte Fortsetzung sperrt den Bewerter.
+Bei Freigabe wird aus derselben Suche eine konkrete Linie gewählt.
+Der normale [Übergang zur Ausführung](../../../packages/ai/src/plans/corp-turn-planner-cutover.ts)
+bindet sie vor dem ersten Schritt. Es gibt keine zweite Auswahl im
+Fachmodul. Beim nächsten echten Zustand werden Bindung und neue
+Pflichten wieder geprüft. Die [Abnahme](learned-evaluation.md#versuchsplan-für-die-gemeinsame-planwahl)
+trennt Beobachtung, kontrollierten Wechsel und spätere Spielstärke.
+Die [deterministische Bewertung](corp-plan-decisions.md#deterministische-bewertung-im-simulator)
+ist als Versuch an genau dieser freien Wahl angeschlossen. Die Ermittlung
+der Prioritäten und die Fortsetzungsprüfung bleiben beim bisherigen Planer.
 
 ### 3.2 Versioniertes Bewertungsregister
 
@@ -1794,6 +2006,23 @@ Nettohandänderung sowie Stackauffüllung. Das strenge KI-DTO erhält diese eige
 Zahlen; der Ressourcenframe addiert den Draw nicht nochmals auf die alte Hand.
 Die zufälligen neuen Karten bleiben hinter der Beobachtungsgrenze. Paarung634
 D132 belegt Hand vier auf fünf sowie netto zwei zusätzliche Stackkarten.
+
+Für den allgemeinen Handaufbau prüft der Runner vor dem Recycling auch die
+vorhandenen Antworten auf sichtbare, bislang unpassierbare ICE. Passt ein
+geeigneter Breaker in den freien Speicher und lässt sich sein Kaufpreis mit
+den verbleibenden Basiscredits erreichen, stellt der Runner die Neumischung
+zurück, sofern Karten im Stack bleiben. Die Finanzierung darf den letzten
+Klick verbrauchen. Die Installation benötigt anschließend ein eigenes legales
+Angebot. Diese Bewertung betrifft nur den allgemeinen Ziehzweck. Spezifische
+Schutzpläne bleiben eigenständig. Paarung 1457 belegt beide Handgrößen.
+
+Verkleinert das Recycling die Hand, prüft der Runner außerdem, ob er vorher
+mit einer Handkarte einen sicheren Überschuss erzielen kann. Dafür müssen
+beide Aktionen zeitlich in den Zug passen. Das einzelne Einkommensereignis
+muss ohne Creditkosten und ohne weiteren Tausch mehr als einen frei nutzbaren
+Credit bringen. Im nächsten Zustand wird der Handwechsel erneut bewertet.
+In Paarung 1458 bringt diese Reihenfolge bei gleicher abschließender Handgröße
+zwei zusätzliche Credits gegenüber dem Handwechsel mit zwei Basiscredits.
 
 ### 7.2 Grenzaktion statt Scheinfortsetzung
 
@@ -2621,3 +2850,12 @@ Erwartete Outcome-Codes sind Sollbedingungen; beobachteter Vollzug kommt
 aus dem Engine-Receipt. Fachlicher Rang stammt aus typisierten Owner-Fakten.
 Die [Evidenzmatrix](simulation-test-matrix.md#vergleichsevidenz-und-standardmodus)
 trennt Vergleichsdiagnostik und Abnahme des Standardmodus.
+
+Die Pflichtauswahl nach einem Runner-Trash mit verlorenem
+Fort-Kapazitätsbonus gehört `corp.hand_and_agenda_management`. Der Plan
+bindet die aktuelle Engine-Continuation mit unmittelbar vorausgegangenem
+öffentlichem Trash-Beleg, identischem Fort und vollständiger Liste der
+aktuell angebotenen Root-Karten. Er schützt zuerst Agenden und dann
+vorhandene Investitionen. Der Choice-Binder reicht nur seine exakt
+gebundene Option weiter. Andere Ursachen und aktivierte Fähigkeiten
+erhalten von diesem Pfad keine Ausführungsautorität.

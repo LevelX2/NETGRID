@@ -1,6 +1,7 @@
 import { selectedPaidAdvancementOption } from "./score-paid-advancement-choice";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import type { HandState } from "../hand-management/hand-management-plan-module";
+import { decisionEventHistory } from "../../decision-event-history";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
@@ -69,9 +70,10 @@ export function selectedCorpScoredAgendaStartDrawChoiceOptionId(
     (instance) => instance.instanceId === portfolio.executorInstanceId,
   );
   const hand = executor?.moduleState as HandState | undefined;
-  const binding = hand?.signal.phase === "optional_start_draw_window"
-    ? hand.signal.optionalStartDrawChoiceBinding
-    : undefined;
+  const binding =
+    hand?.signal.phase === "optional_start_draw_window"
+      ? hand.signal.optionalStartDrawChoiceBinding
+      : undefined;
   if (
     executor?.moduleId !== "corp.hand_and_agenda_management" ||
     executor.executionState !== "executor" ||
@@ -240,7 +242,7 @@ export function selectedCorpScoredAgendaSubtypeRevealOptionIds(
   const moduleState = executor?.moduleState as
     | {
         kind?: unknown;
-        signal?: { agendaInstanceId?: unknown };
+        signal?: { agendaInstanceId?: unknown; serverId?: unknown };
         choiceContinuation?: {
           family?: unknown;
           selectedActionId?: unknown;
@@ -281,7 +283,14 @@ export function selectedCorpScoredAgendaSubtypeRevealOptionIds(
     sourceStateVersion === input.playerView.stateVersion &&
     portfolio !== undefined &&
     portfolio.side === "corp" &&
-    portfolio.stateVersion === input.playerView.stateVersion - 1 &&
+    (portfolio.stateVersion === input.playerView.stateVersion - 1 ||
+      confirmedRunnerPassOpenedScoredAgendaChoice(
+        input,
+        portfolio.stateVersion,
+        sourceAgenda.definitionId,
+        moduleState?.signal?.serverId,
+        "subtype_reveal",
+      )) &&
     executor !== undefined &&
     moduleState?.kind === "score" &&
     moduleState.signal?.agendaInstanceId === sourceAgendaId &&
@@ -292,12 +301,15 @@ export function selectedCorpScoredAgendaSubtypeRevealOptionIds(
     continuation.selectedActionId.length > 0 &&
     choice.side === "corp" &&
     choice.kind === "select_cards" &&
+    choice.sourceCardInstanceId === sourceAgendaId &&
+    choice.sourceCardDefinitionId === sourceAgenda.definitionId &&
     choice.visibility === "hidden_info_barrier" &&
     choice.stateVersion === input.playerView.stateVersion &&
     choice.minSelections === 0 &&
     choice.maxSelections === selectableOptions.length &&
     selectableOptions.length > 0 &&
     exactOptions &&
+    exactCurrentChoiceAction(input, choice) === action &&
     action.side === "corp" &&
     action.type === "resolve_choice" &&
     action.source === "game_rule" &&
@@ -352,7 +364,7 @@ export function selectedCorpScoredAgendaIceMarkOptionId(
   const moduleState = executor?.moduleState as
     | {
         kind?: unknown;
-        signal?: { agendaInstanceId?: unknown };
+        signal?: { agendaInstanceId?: unknown; serverId?: unknown };
         choiceContinuation?: {
           family?: unknown;
           selectedActionId?: unknown;
@@ -397,7 +409,14 @@ export function selectedCorpScoredAgendaIceMarkOptionId(
     choice.maxSelections === 1 &&
     portfolio !== undefined &&
     portfolio.side === "corp" &&
-    portfolio.stateVersion === input.playerView.stateVersion - 1 &&
+    (portfolio.stateVersion === input.playerView.stateVersion - 1 ||
+      confirmedRunnerPassOpenedScoredAgendaChoice(
+        input,
+        portfolio.stateVersion,
+        sourceAgenda?.definitionId,
+        moduleState?.signal?.serverId,
+        "ice_mark",
+      )) &&
     executor !== undefined &&
     moduleState?.kind === "score" &&
     moduleState.signal?.agendaInstanceId === sourceAgendaId &&
@@ -466,7 +485,7 @@ export function selectedCorpScoredAgendaFreeRezOptionId(
   const moduleState = executor?.moduleState as
     | {
         kind?: unknown;
-        signal?: { agendaInstanceId?: unknown };
+        signal?: { agendaInstanceId?: unknown; serverId?: unknown };
         choiceContinuation?: {
           family?: unknown;
           selectedActionId?: unknown;
@@ -515,10 +534,14 @@ export function selectedCorpScoredAgendaFreeRezOptionId(
     choice.maxSelections === 1 &&
     portfolio !== undefined &&
     portfolio.side === "corp" &&
-    // Opening Priority Requisition's Engine-owned choice is the single
-    // committed score transition. The resident executor therefore remains
-    // bound to the exact pre-score state, one version earlier.
-    portfolio.stateVersion === input.playerView.stateVersion - 1 &&
+    (portfolio.stateVersion === input.playerView.stateVersion - 1 ||
+      confirmedRunnerPassOpenedScoredAgendaChoice(
+        input,
+        portfolio.stateVersion,
+        sourceAgenda?.definitionId,
+        moduleState?.signal?.serverId,
+        "free_rez",
+      )) &&
     executor !== undefined &&
     moduleState?.kind === "score" &&
     moduleState.signal?.agendaInstanceId === sourceAgendaId &&
@@ -566,6 +589,59 @@ export function selectedCorpScoredAgendaFreeRezOptionId(
   return [matchingTargetOptions[0]!.id];
 }
 
+/** A Runner response is the only supported extra step: the public Engine
+ * journal must prove it actually opened this agenda's particular continuation.
+ * A two-version distance alone does not establish an origin. */
+function confirmedRunnerPassOpenedScoredAgendaChoice(
+  input: AiDecisionInput,
+  scoreVersion: number,
+  agendaDefinitionId: number | undefined,
+  fort: unknown,
+  family: "free_rez" | "hq_shuffle" | "ice_mark" | "subtype_reveal",
+): boolean {
+  const view = input.playerView;
+  if (
+    scoreVersion + 2 !== view.stateVersion ||
+    !agendaDefinitionId ||
+    typeof fort !== "string"
+  )
+    return false;
+  const [scored, passed, extra] = decisionEventHistory(input).filter(
+    (event) => event.stateVersionBefore >= scoreVersion,
+  );
+  return (
+    !!scored &&
+    !!passed &&
+    !extra &&
+    scored.stateVersionBefore === scoreVersion &&
+    scored.stateVersionAfter === scoreVersion + 1 &&
+    passed.stateVersionBefore === scored.stateVersionAfter &&
+    passed.stateVersionAfter === view.stateVersion &&
+    scored.turnSerial === view.turnSerial &&
+    passed.turnSerial === scored.turnSerial &&
+    scored.type === "score_agenda" &&
+    scored.publicPayload.actionType === "score_agenda" &&
+    scored.publicPayload.actor === "corp" &&
+    scored.publicPayload.cardDefinitionId === agendaDefinitionId &&
+    scored.publicPayload.serverId === fort &&
+    passed.type === "resolve_choice" &&
+    passed.publicPayload.actionType === "resolve_choice" &&
+    passed.publicPayload.actor === "runner" &&
+    passed.publicPayload.targets?.scoredFromServerId === fort &&
+    (family === "free_rez"
+      ? passed.publicPayload.scoredAgendaFreeRezChoiceOpened === true
+      : family === "ice_mark"
+        ? passed.publicPayload.sourceDefinitionId === agendaDefinitionId &&
+          passed.publicPayload.abilityId ===
+            "scored_rezzed_ice_mark_modifier_choice"
+        : family === "subtype_reveal"
+          ? passed.publicPayload.abilityId === "scored_subtype_reveal"
+          : passed.publicPayload.hiddenZoneBarrier === true &&
+            passed.publicPayload.hiddenZoneAction ===
+              "scored_agenda_hq_agenda_shuffle_credits_choice")
+  );
+}
+
 export function residentCorpScoredAgendaHqShuffleBinding(
   input: AiDecisionInput,
   action: LegalAction,
@@ -582,7 +658,7 @@ export function residentCorpScoredAgendaHqShuffleBinding(
   const moduleState = executor?.moduleState as
     | {
         kind?: unknown;
-        signal?: { agendaInstanceId?: unknown };
+        signal?: { agendaInstanceId?: unknown; serverId?: unknown };
         choiceContinuation?: {
           family?: unknown;
           selectedActionId?: unknown;
@@ -598,6 +674,12 @@ export function residentCorpScoredAgendaHqShuffleBinding(
     | undefined;
   const continuation = moduleState?.choiceContinuation;
   const choiceContinuation = choice.continuation;
+  const sourceAgenda =
+    choiceContinuation?.family === "corp_scored_agenda_hq_shuffle"
+      ? input.playerView.own.scoreArea.find(
+          (card) => card.instanceId === choiceContinuation.agendaInstanceId,
+        )
+      : undefined;
   const knownHqAgendaIds = input.playerView.own.gripOrHq
     .filter((card) => card.known && card.type === "agenda")
     .map((card) => card.instanceId)
@@ -648,7 +730,14 @@ export function residentCorpScoredAgendaHqShuffleBinding(
     choiceContinuation.originActionId === continuation.selectedActionId &&
     continuation.selectedAtStateVersion === portfolio.stateVersion &&
     continuation.targetCardId === choiceContinuation.agendaInstanceId &&
-    portfolio.stateVersion + 1 === input.playerView.stateVersion &&
+    (portfolio.stateVersion + 1 === input.playerView.stateVersion ||
+      confirmedRunnerPassOpenedScoredAgendaChoice(
+        input,
+        portfolio.stateVersion,
+        sourceAgenda?.definitionId,
+        moduleState?.signal?.serverId,
+        "hq_shuffle",
+      )) &&
     choice.kind === "select_cards" &&
     choice.visibility === "hidden_info_barrier" &&
     choice.stateVersion === input.playerView.stateVersion &&
@@ -659,18 +748,11 @@ export function residentCorpScoredAgendaHqShuffleBinding(
     optionAgendaIds.every(
       (cardId, index) => cardId === knownHqAgendaIds[index],
     ) &&
-    input.playerView.own.scoreArea.some(
-      (card) =>
-        card.known &&
-        card.type === "agenda" &&
-        card.instanceId === choiceContinuation.agendaInstanceId,
-    ) &&
+    sourceAgenda?.known === true &&
+    sourceAgenda.type === "agenda" &&
     (() => {
-      const sourceAgenda = input.playerView.own.scoreArea.find(
-        (card) => card.instanceId === choiceContinuation.agendaInstanceId,
-      );
       const profile = corpScoredAgendaHqShuffleProfile(
-        sourceAgenda?.definitionId,
+        sourceAgenda.definitionId,
       );
       return (
         profile !== undefined &&

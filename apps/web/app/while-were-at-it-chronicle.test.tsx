@@ -63,7 +63,7 @@ it.each([1, 2])(
           expect(item.title).toMatch(
             /Überlastungsmarker|overload counters?|pions? Surcharge/u,
           );
-          expect(item.title).toMatch(/1 Karte gezogen|1 card|1 carte piochée/u);
+          expect(item.title).not.toMatch(/gezogen|drawn|piochée/u);
           expect(item.title).toMatch(
             count === 2
               ? /4 (Credits|credits|crédits)/u
@@ -108,9 +108,10 @@ it.each([1, 2])(
 );
 
 it.each(["de", "en", "fr"] as const)(
-  "renders the pending draw and its real replacement result in %s for both sides",
+  "renders the actual one-marker strain repair in %s for both sides",
   (locale) => {
     const f = fixture(true);
+    f.state.cardInstances[f.first]!.counters = { strain: 2 };
     const pending = apply(
       f.state,
       operations(f).find(
@@ -125,9 +126,15 @@ it.each(["de", "en", "fr"] as const)(
       )!,
       {
         choiceId: pending.pendingChoice!.choiceId,
-        selectedOptionIds: [pending.pendingChoice!.options[0]!.id],
+        selectedOptionIds: [`repair:${f.first}`],
       },
     );
+    const declined = apply(
+      pending,
+      getLegalActions(pending, "corp").find((action) => action.type === "resolve_choice")!,
+      { choiceId: pending.pendingChoice!.choiceId, selectedOptionIds: ["decline"] },
+    );
+    expect(declined.cardInstances[f.first]!.counters?.strain).toBe(2);
     expect(done.pendingCorpDraw).toBeUndefined();
     const presentations = {
       696: {
@@ -145,12 +152,13 @@ it.each(["de", "en", "fr"] as const)(
         throw error;
       },
     }) as unknown as ChronicleTranslate;
-    const pendingText = {
-      de: "Kartenziehen wartet auf die Auswahl",
-      en: "draw is awaiting a choice",
-      fr: "pioche suivante attend un choix",
-    }[locale];
+    const markerName = { de: "Verschleiß", en: "wear counter", fr: "marqueur de tension" }[locale];
+    const declineText = { de: "verzichtet", en: "declined", fr: "renonce" }[locale];
     for (const side of ["corp", "runner"] as const) {
+      expect(formatChronicleEvent(getPlayerView(declined, side).publicEvents.at(-1)!, side, {
+        translate,
+        cardPresentationsById: presentations,
+      }).title).toContain(declineText);
       const start = getPlayerView(pending, side).publicEvents.at(-1)!;
       const end = getPlayerView(done, side).publicEvents.at(-1)!;
       expect(
@@ -158,15 +166,15 @@ it.each(["de", "en", "fr"] as const)(
           translate,
           cardPresentationsById: presentations,
         }).title,
-      ).toContain(pendingText);
+      ).not.toMatch(/gezogen|drawn|piochée/u);
       const result = formatChronicleEvent(end, side, {
         translate,
         cardPresentationsById: presentations,
       });
-      expect(result.title).toContain("Strategic Planning Group");
-      expect(result.title).toContain("2");
+      expect(result.title).toContain(markerName);
+      expect(result.title).toContain(presentations[696].title);
       expect(result.title).toContain("1");
-      expect(result.title).not.toContain(pendingText);
+      expect(result.title).not.toContain("Strategic Planning Group");
       const html = renderToStaticMarkup(
         <IntlProvider
           locale={locale}
@@ -186,8 +194,8 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       expect(html.match(/class="chronicleEntry /g)).toHaveLength(2);
-      expect(html).toContain(pendingText);
-      expect(html).toContain("Strategic Planning Group");
+      expect(html).not.toMatch(/gezogen|drawn|piochée/u);
+      expect(html).not.toContain("Strategic Planning Group");
     }
   },
 );

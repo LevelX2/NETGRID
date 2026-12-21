@@ -1,4 +1,12 @@
+import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
+import { executeCreditLoss } from "../../ability-engine/credit-loss";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
+import { accessDamagePackageOptions } from "./access-damage-package-options";
+import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
+import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
+import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
 import { isRemoteServerId } from "@netgrid/shared";
+import { placeAccessedFortRunDestinationLock } from "../run/run-destination-lock";
 import { prohibitServerRunsUntilTurnEnd } from "../run/server-run-start-restrictions";
 import type {
   CardDefinition,
@@ -139,6 +147,18 @@ export function installedAccessActivationMet(
   }
 }
 
+export function accessIcebreakerCounterAmount(
+  step: Extract<
+    CardAccessEffectStepImplementation,
+    { kind: "choose_installed_icebreaker_counter" }
+  >,
+  sourceAdvancementCounters: number,
+): number {
+  return step.scaleBy === "source_advancement_counters"
+    ? Math.max(0, Math.floor(sourceAdvancementCounters)) * step.amount
+    : step.amount;
+}
+
 export function accessEffectHiddenZoneAction(
   definition: CardDefinition,
   effect: CardAccessEffectImplementation,
@@ -160,7 +180,9 @@ export function accessEffectHiddenZoneAction(
     return "proteus_doppelganger_counter_access";
   if (
     effect.effects.some(
-      (step) => step.kind === "add_counter_to_all_installed_runner_icebreakers",
+      (step) =>
+        step.kind === "add_counter_to_all_installed_runner_icebreakers" &&
+        step.counterType !== "rip",
     )
   )
     return "proteus_breaker_strength_penalty_access_counters";
@@ -331,6 +353,7 @@ export function resolveCardImplementationAccessEffects(
     }
     if (
       effect.cost?.kind === "corp_may_pay_credits" ||
+      effect.cost?.kind === "remove_all_source_advancement" ||
       ((effect.cost?.kind === "tap_source" ||
         effect.cost?.kind === "trash_source") &&
         effect.optional === true)
@@ -402,6 +425,7 @@ export function startCardImplementationAccessPaymentChoice(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ambushPaymentAvailable: false,
+      ...(cost.repeat ? { ambushPaymentScaled: true } : {}),
       ambushPaymentAmount: cost.amount,
       ambushPaidCost: 0,
       corpCreditsAfter: host.state.corp.credits,
@@ -411,11 +435,13 @@ export function startCardImplementationAccessPaymentChoice(
   if (host.state.pendingChoice)
     throw new Error("Es ist bereits eine Choice offen.");
   const definition = host.cards.definitionFor(cardId);
+  const advancementCost = cost.kind === "remove_all_source_advancement";
+  const paymentChoice = advancementCost || cost.kind === "corp_may_pay_credits";
   host.state.pendingChoice = {
-    choiceId: `p3_35_${cost.kind === "corp_may_pay_credits" ? "access_payment" : "access_activation"}_${host.state.stateVersion + 1}`,
+    choiceId: `p3_35_${paymentChoice ? "access_payment" : "access_activation"}_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `p3_35.${cost.kind === "corp_may_pay_credits" ? "access_payment" : "access_activation"}:${cardId}:${effectIndex}:${accessZone}:${host.state.stateVersion + 1}`,
-    ...(cost.kind === "corp_may_pay_credits"
+    source: `p3_35.${paymentChoice ? "access_payment" : "access_activation"}:${cardId}:${effectIndex}:${accessZone}:${host.state.stateVersion + 1}`,
+    ...(paymentChoice
       ? { sourceCardInstanceId: cardId, sourceCardDefinitionId: definition.id }
       : {}),
     prompt: cardImplementationAccessPaymentPrompt(
@@ -427,37 +453,45 @@ export function startCardImplementationAccessPaymentChoice(
     presentationKey: "access_ability",
     kind: "select_option",
     options: [
-      {
-        id: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
-        label:
-          cost.kind === "corp_may_pay_credits"
-            ? `${cost.amount} Credits zahlen`
-            : cost.kind === "trash_source"
-              ? "Fähigkeit nutzen und Quelle trashen"
-              : "Fähigkeit nutzen und Quelle tappen",
-        publicLabel: "Access-Ambush nutzen",
-        value: cost.kind === "corp_may_pay_credits" ? "pay" : "use",
-        metadata:
-          cost.kind === "corp_may_pay_credits"
-            ? {
-                creditCost: cost.amount,
-                optionKind: "pay_credits",
-                accessPaymentNoOpCertified:
-                  effect.effects.length > 0 &&
-                  effect.effects.every(
-                    (step) =>
-                      step.kind ===
-                      "add_counter_to_all_installed_runner_icebreakers",
-                  ) &&
-                  !host.state.runner.rig.programs.some((id) =>
-                    host.cards.cardHasSubtype(
-                      host.cards.definitionFor(id),
-                      "icebreaker",
-                    ),
-                  ),
-              }
-            : { optionKind: cost.kind },
-      },
+      ...(cost.kind === "corp_may_pay_credits" && cost.repeat
+        ? accessDamagePackageOptions(effect, host.state.corp.credits)
+        : [
+            {
+              id: paymentChoice ? "pay" : "use",
+              label:
+                advancementCost
+                  ? "Alle Entwicklungsmarker entfernen"
+                  : cost.kind === "corp_may_pay_credits"
+                    ? `${cost.amount} Credits zahlen`
+                  : cost.kind === "trash_source"
+                    ? "Fähigkeit nutzen und Quelle trashen"
+                    : "Fähigkeit nutzen und Quelle tappen",
+              publicLabel: "Access-Ambush nutzen",
+              value: paymentChoice ? "pay" : "use",
+              metadata:
+                advancementCost
+                  ? { creditCost: 0, optionKind: "pay_credits", accessPaymentNoOpCertified: host.state.runner.credits === 0 }
+                  : cost.kind === "corp_may_pay_credits"
+                    ? {
+                      creditCost: cost.amount,
+                      optionKind: "pay_credits",
+                      accessPaymentNoOpCertified:
+                        effect.effects.length > 0 &&
+                        effect.effects.every(
+                          (step) =>
+                            step.kind ===
+                            "add_counter_to_all_installed_runner_icebreakers",
+                        ) &&
+                        !host.state.runner.rig.programs.some((id) =>
+                          host.cards.cardHasSubtype(
+                            host.cards.definitionFor(id),
+                            "icebreaker",
+                          ),
+                        ),
+                    }
+                  : { optionKind: cost.kind },
+            },
+          ]),
       {
         id: "decline",
         label: "Nicht zahlen",
@@ -474,8 +508,11 @@ export function startCardImplementationAccessPaymentChoice(
     ...(legalAction.payload ?? {}),
     ambushPaymentAvailable: true,
     ambushPaymentChoiceOpened: true,
-    ...(cost.kind === "corp_may_pay_credits"
-      ? { ambushPaymentAmount: cost.amount }
+    ...(cost.kind === "corp_may_pay_credits" && cost.repeat
+      ? { ambushPaymentScaled: true }
+      : {}),
+    ...(paymentChoice
+      ? { ambushPaymentAmount: advancementCost ? 0 : cost.amount }
       : {
           ...(cost.kind === "tap_source"
             ? { accessEffectTapChoiceOpened: true }
@@ -492,8 +529,10 @@ function cardImplementationAccessPaymentPrompt(
 ): string {
   const costText =
     creditCost === undefined
-      ? effect.cost?.kind === "trash_source"
-        ? "Die Quelle trashen"
+      ? effect.cost?.kind === "remove_all_source_advancement"
+        ? "Alle Entwicklungsmarker entfernen"
+        : effect.cost?.kind === "trash_source"
+          ? "Die Quelle trashen"
         : "Die Quelle tappen"
       : `${creditCost} Credits bezahlen`;
   return `${cardTitle} wurde aus ${accessZoneLabel(accessZone)} accessed. ${costText}, um ${cardImplementationAccessPaymentEffectText(effect)}?`;
@@ -502,6 +541,8 @@ function cardImplementationAccessPaymentPrompt(
 function cardImplementationAccessPaymentEffectText(
   effect: CardAccessEffectImplementation,
 ): string {
+  if (effect.cost?.kind === "remove_all_source_advancement")
+    return "dem Runner Credits zu entziehen";
   const runnerCounter = effect.effects.find(
     (step) => step.kind === "add_runner_counter",
   );
@@ -548,6 +589,8 @@ export function executeCardImplementationAccessEffectSteps(
     );
     if (
       host.state.winner ||
+      host.state.pendingChoice?.source.startsWith("rip.access_mark:") ||
+      host.state.pendingChoice?.source.startsWith("murphy.access_mark:") ||
       host.state.pendingAddTagContinuation ||
       host.state.pendingAccessEffectDamageContinuation
     ) {
@@ -590,6 +633,82 @@ export function executeCardImplementationAccessEffectStep(
 ): void {
   const legalAction = requireLegalAction(host);
   switch (step.kind) {
+    case "allow_agenda_decline_for_credits":
+      // Setting up the access publishes only the required reveal. The
+      // currently accessed agenda pays when the disposition is resolved.
+      return;
+    case "lose_runner_credits_per_removed_source_advancement": {
+      const source = host.cards.mustInstance(cardId);
+      const removed = source.advancementCounters;
+      if (
+        effect.cost?.kind !== "remove_all_source_advancement" ||
+        !Number.isSafeInteger(removed) || removed < 1 ||
+        !Number.isSafeInteger(step.creditsPerCounter) || step.creditsPerCounter < 1
+      )
+        throw Error("access_advancement_credit_loss_unbound");
+      source.advancementCounters = 0;
+      const loss = executeCreditLoss(host.state, "runner", removed * step.creditsPerCounter, {
+        kind: "card_effect",
+        controller: "corp",
+        sourceDefinitionId: definition.id,
+        sourceCardId: cardId,
+      }, undefined);
+      resolvedEffects.push(
+        ...loss.resolvedEffects,
+        {
+          effectId: accessEffectId(definition, cardId, index, "counter_change"),
+          kind: "counter_change",
+          visibility: "public",
+          side: "corp",
+          counterType: "advancement",
+          removedCounterAmount: removed,
+          remainingCounters: 0,
+          sourceDefinitionId: definition.id,
+          sourceCardInstanceId: cardId,
+          reason: "access_effect",
+        },
+        {
+          effectId: accessEffectId(definition, cardId, index, "lose_credits"),
+          kind: "lose_credits",
+          visibility: step.visibility,
+          side: "runner",
+          amount: loss.amount,
+          reason: "access_effect",
+          sourceDefinitionId: definition.id,
+          sourceTitle: definition.title,
+        },
+      );
+      return;
+    }
+    case "clear_corp_bad_publicity": {
+      const amount = host.state.corp.badPublicity;
+      host.state.corp.badPublicity = 0;
+      resolvedEffects.push({
+        effectId: accessEffectId(definition, cardId, index, step.kind),
+        kind: "remove_bad_publicity",
+        visibility: step.visibility,
+        side: "corp",
+        amount,
+        corpBadPublicityAfter: 0,
+        sourceDefinitionId: definition.id,
+        sourceTitle: definition.title,
+      });
+      return;
+    }
+    case "lock_runs_to_accessed_fort_until_success": {
+      if (!("capabilityKey" in effect) || typeof effect.capabilityKey !== "string")
+        throw Error("run_destination_lock_access_capability_missing");
+      const result = placeAccessedFortRunDestinationLock(
+        host.state,
+        cardId,
+        definition.id,
+        effect.capabilityKey,
+        step.counterType,
+        `${definition.id}.access_effect.${effectIndex}.${index}.${step.kind}`,
+      );
+      if (result) resolvedEffects.push(result);
+      return;
+    }
     case "prohibit_accessed_fort_runs_until_turn_end": {
       const run = host.state.run;
       const breach = run?.breach;
@@ -598,8 +717,9 @@ export function executeCardImplementationAccessEffectStep(
           code: "access_fort_binding_missing",
           owner: "executeCardImplementationAccessEffectStep",
         });
+      const accessFort = breach.queue[breach.currentIndex]?.serverId ?? breach.serverId;
       prohibitServerRunsUntilTurnEnd(host.state, {
-        serverId: breach.serverId,
+        serverId: accessFort,
         sourceCardInstanceId: cardId,
         sourceDefinitionId: definition.id,
         sourceAbilityId: `access_effect.${effectIndex}`,
@@ -609,18 +729,22 @@ export function executeCardImplementationAccessEffectStep(
         kind: "prohibit_server_run",
         visibility: "public",
         side: "runner",
-        serverId: breach.serverId,
+        serverId: accessFort,
         reason: "until_turn_end",
         sourceDefinitionId: definition.id,
         sourceTitle: definition.title,
       });
       return;
     }
+    case "damage_with_runner_prevention_surcharge":
     case "damage": {
       const suspended = host.damage.resolveDamageOperation(
         step.damageType,
         step.amount,
         definition.id,
+        step.kind === "damage_with_runner_prevention_surcharge"
+          ? step.preventionSurcharge
+          : undefined,
       );
       if (suspended) {
         host.state.pendingAccessEffectDamageContinuation = {
@@ -824,13 +948,146 @@ export function executeCardImplementationAccessEffectStep(
         counterType: step.counterType,
         addedCounterAmount: step.amount,
         remainingCounters,
+        ...(step.counterType === "obsolescence"
+          ? {
+              counterMutation: publicCounterMutation({
+                operation: "add",
+                counterType: step.counterType,
+                scope: { kind: "side", side: "runner" },
+                before: remainingCounters - step.amount,
+                after: remainingCounters,
+              }),
+            }
+          : {}),
         reason: "access_effect",
         sourceDefinitionId: definition.id,
         sourceTitle: definition.title,
       });
       return;
     }
+    case "choose_installed_runner_program_murphy_counter": {
+      const targets = faceupRunnerControlledProgramIds(host.state);
+      if (!targets.length) return;
+      if (host.state.pendingChoice)
+        throw Error("murphy_program_counter_choice_already_open");
+      const version = host.state.stateVersion + 1;
+      host.state.pendingChoice = {
+        choiceId: `murphy_access_mark_${version}`,
+        side: "corp",
+        source: `murphy.access_mark:${cardId}:${effectIndex}:${index}:${version}`,
+        sourceCardInstanceId: cardId,
+        sourceCardDefinitionId: definition.id,
+        presentationKey: "murphy_program_counter_target",
+        prompt: "Wähle ein installiertes Programm für einen Murphy-Marker.",
+        kind: "select_cards",
+        minSelections: 1,
+        maxSelections: 1,
+        stateVersion: version,
+        visibility: "public",
+        options: targets.map((id) => ({
+          id: `card_${id}`,
+          value: id,
+          label: host.cards.definitionFor(id).title,
+        })),
+      };
+      return;
+    }
+    case "choose_installed_icebreaker_counter": {
+      if (
+        step.chooser !== "corp" ||
+        step.counterType !== "rip" ||
+        step.amount !== 1
+      )
+        throw Error("access_icebreaker_counter_parameters_invalid");
+      const amount = accessIcebreakerCounterAmount(
+        step,
+        host.cards.mustInstance(cardId).advancementCounters,
+      );
+      if (amount === 0) return;
+      const targets = host.state.runner.rig.programs
+        .filter((id) => visibleRunnerIcebreaker(host.state, id))
+        .sort();
+      const effectId = accessEffectId(definition, cardId, index, "rip_choice");
+      if (targets.length > 0) {
+        if (host.state.pendingChoice)
+          throw Error("access_icebreaker_counter_choice_already_open");
+        const version = host.state.stateVersion + 1;
+        host.state.pendingChoice = {
+          choiceId: `rip_access_mark_${version}`,
+          side: "corp",
+          source: `rip.access_mark:${cardId}:${effectIndex}:${index}:${version}${step.scaleBy ? `:${amount}` : ""}`,
+          sourceCardInstanceId: cardId,
+          sourceCardDefinitionId: definition.id,
+          prompt: `${definition.title}: Icebreaker für ${amount} RIP-Marker wählen`,
+          kind: "select_cards",
+          minSelections: 1,
+          maxSelections: 1,
+          stateVersion: version,
+          visibility: "public",
+          options: targets.map((id) => ({
+            id: `card_${id}`,
+            value: id,
+            label: host.cards.definitionFor(id).title,
+          })),
+        };
+      }
+      resolvedEffects.push({
+        effectId,
+        kind: "counter_change",
+        visibility: "public",
+        side: "runner",
+        counterType: "rip",
+        amount: targets.length ? amount : 0,
+        addedCounterAmount: 0,
+        reason: targets.length
+          ? "rip_access_choice_opened"
+          : "rip_access_no_targets",
+        sourceDefinitionId: definition.id,
+        sourceTitle: definition.title,
+      });
+      return;
+    }
     case "add_counter_to_all_installed_runner_icebreakers": {
+      if (step.counterType === "rip") {
+        if (!Number.isSafeInteger(step.amount) || step.amount < 1)
+          throw Error("rip_access_counter_amount_invalid");
+        const targets = host.state.runner.rig.programs
+          .filter((id) => visibleRunnerIcebreaker(host.state, id))
+          .sort();
+        for (const target of targets) {
+          resolvedEffects.push(
+            mutatePublicIcebreakerCounter(
+              host.state,
+              target,
+              "rip",
+              step.amount,
+              definition.id,
+              accessEffectId(definition, cardId, index, "rip") + ":" + target,
+              "rip_access_icebreaker_counter",
+            ),
+          );
+        }
+        if (!targets.length)
+          resolvedEffects.push({
+            effectId: accessEffectId(
+              definition,
+              cardId,
+              index,
+              "rip_no_targets",
+            ),
+            kind: "counter_change",
+            visibility: "public",
+            side: "runner",
+            counterType: "rip",
+            amount: 0,
+            addedCounterAmount: 0,
+            remainingCounters: 0,
+            reason: "rip_access_no_targets",
+            sourceDefinitionId: definition.id,
+            sourceTitle: definition.title,
+          });
+        return;
+      }
       const result = host.counters.addCounterToAllInstalledRunnerIcebreakers(
         step.counterType,
         step.amount,
@@ -898,6 +1155,7 @@ export function executeCardImplementationAccessEffectStep(
         index,
         step.chooser ?? "corp",
         typeof step.amount !== "number",
+        step.requiredTargetCounter,
       );
       return;
     }
@@ -1335,12 +1593,22 @@ export function trashRunnerInstalledTargetsForAccessEffect(
   effectIndex: number,
   chooser: "corp" | "runner" = "corp",
   usesAdvancement = true,
+  requiredCounter?: { counterType: "rip"; minimum: number },
 ): void {
   const legalAction = requireLegalAction(host);
   const eligibleTargetIds = runnerInstalledTrashCandidatesForAccessEffect(
     host,
     target,
+  ).filter(
+    (id) =>
+      !requiredCounter ||
+      isRunnerAccessTrashCounterTarget(host.state, id, requiredCounter),
   );
+  if (requiredCounter)
+    legalAction.payload = {
+      ...(legalAction.payload ?? {}),
+      accessTrashRequiresRipCounter: true,
+    };
   const targetCount = Math.min(amount, eligibleTargetIds.length);
   if (targetCount === 0) {
     legalAction.payload = {
@@ -1354,6 +1622,7 @@ export function trashRunnerInstalledTargetsForAccessEffect(
     return;
   }
   if (
+    requiredCounter ||
     chooser === "runner" ||
     eligibleTargetIds.length > targetCount ||
     targetCount > 1
@@ -1376,6 +1645,9 @@ export function trashRunnerInstalledTargetsForAccessEffect(
         targetCardType: target,
         chooser,
         usesAdvancement,
+        ...(requiredCounter
+          ? { accessTargetCounter: { effectIndex, ...requiredCounter } }
+          : {}),
         minimumTargets: targetCount,
         maximumTargets: targetCount,
         selectionOrdering: "ordered",

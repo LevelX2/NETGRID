@@ -1,3 +1,9 @@
+import { startNegotiatedExchange } from "../choices/negotiated-exchange";
+import { startDamageControlVirusChoice } from "../corp/damage-control-virus-choice";
+import { startRunnerTemporaryConnectionChoice } from "../choices/runner-stack-connection-choice";
+import { startRunnerUninstallForStackInstall } from "../choices/runner-uninstall-for-stack-install";
+import { startBadPublicityTrade } from "../choices/bad-publicity-trade";
+import { queueRequiredInstallRun } from "../run/required-install-run";
 import { addCurrentEncounterSubroutines } from "../../ability-engine/encounter-additional-subroutines";
 import { cloneGameStateForAction } from "../apply-action-state";
 import {
@@ -27,7 +33,11 @@ import {
   createInstallRezCardImplementationRuntimeDeps,
   type InstallRezRuntimeDepsHost,
 } from "./install-rez-runtime-deps";
-import { startRunForCardImplementation } from "./card-implementation-run-deps";
+import {
+  fundSignedActivatedRun,
+  signedActivatedRunRoutes,
+  startRunForCardImplementation,
+} from "./card-implementation-run-deps";
 import { prepaidRunRoutes, resumePrepaidRunPayment } from "./prepaid-run-route";
 import type {
   GameCardImplementationRuntimeDepsHost,
@@ -63,6 +73,8 @@ export function createGameCardImplementationRuntimeDeps(
 
   const result: CardImplementationRuntimeDependencies = {
     cloneStateForQuote: cloneGameStateForAction,
+    startNegotiatedExchange,
+    startDamageControlVirusChoice,
     bindCorpDrawZoneQuote: (state, paid, action, amount) => {
       const source = state.cardInstances[action.source];
       if (!source) throw Error("corp_activated_draw_source_missing");
@@ -81,6 +93,9 @@ export function createGameCardImplementationRuntimeDeps(
         ),
       };
     },
+    startRunnerTemporaryConnectionChoice,
+    startRunnerUninstallForStackInstall,
+    startBadPublicityTrade,
     canStartCorpHandArchiveAbility,
     startCorpHandArchiveAbility,
     corpGeneralCreditAvailability,
@@ -101,6 +116,7 @@ export function createGameCardImplementationRuntimeDeps(
     ...createTraceCardImplementationRuntimeDeps(host.trace),
     ...createDamageCardImplementationRuntimeDeps(host.damage),
     ...createCounterLifecycleCardImplementationRuntimeDeps(host.counters),
+    queueRequiredInstallRun,
     startRun: (state, legalAction, serverId, options) =>
       startRunForCardImplementation(
         host,
@@ -151,6 +167,10 @@ export function createGameCardImplementationRuntimeDeps(
       return lastDamage > 0 && current - lastDamage < 3;
     },
     runnerMadeSuccessfulRunOnServerThisTurn: (state, server) => {
+      if (server === "archives")
+        return (
+          state.runnerTurnRunHistory?.current?.includes("archives") === true
+        );
       if (server === "hq")
         return state.runnerTurnFlags?.successfulHqRunThisTurn === true;
       if (server === "rd")
@@ -238,6 +258,12 @@ export function createGameCardImplementationRuntimeDeps(
     },
     rezInstalledIceWithLifecycleCounters:
       host.callbacks.rezInstalledIceWithLifecycleCounters,
+    ...(host.callbacks.startCorpArchivesIceHostRez ? {
+      startCorpArchivesIceHostRez: host.callbacks.startCorpArchivesIceHostRez,
+    } : {}),
+    ...(host.callbacks.startCorpIceRedistribution ? {
+      startCorpIceRedistribution: host.callbacks.startCorpIceRedistribution,
+    } : {}),
     rezInstalledIceWithCreditReduction:
       host.callbacks.rezInstalledIceWithCreditReduction,
     replaceFortCardsFromHq: host.callbacks.replaceFortCardsFromHq,
@@ -273,6 +299,8 @@ export function createGameCardImplementationRuntimeDeps(
         amount,
       ),
   };
+  result.fundSignedActivatedRun = fundSignedActivatedRun;
+  result.signedActivatedRunRoutes = signedActivatedRunRoutes;
   result.quotePrepaidRunRoutes = (state, sourceId, ability) =>
     prepaidRunRoutes(result, state, sourceId, ability);
   result.resumePrepaidRunPayment = (state, action) =>

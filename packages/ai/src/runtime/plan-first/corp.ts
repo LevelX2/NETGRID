@@ -1,4 +1,24 @@
+import { startOverloadAdvanceScoreSignals } from "../../corp/score/start-overload-advance";
+import { corpResourceIntelligenceSignals } from "../../corp/hand-management/resource-intelligence-signals";
+import { corpRootDepartureDrawSignal } from "../../corp/hand-management/root-departure-draw";
+import {
+  prepareProtectionOrders,
+  bindProtectionPairs,
+  type CorpProtectionOrderTrial,
+} from "../../plans/corp-protection-order";
+import { currentTurnKey as commitmentTurnKey } from "../../plans/corp-turn-planner-cutover";
 import { turnKey } from "../runtime-identifiers";
+import {
+  observeCorpResources,
+  type CorpResourceObserver,
+} from "../../plans/corp-resource-probe";
+import {
+  observeCentralAllocation,
+  observeScoreClaims,
+  observeIceClaims,
+  observeLegalIce,
+} from "../../plans/corp-strategy-probe";
+import type { ObservedCorpProbe as CorpStrategyProbe } from "../../plans/corp-decision-observation";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import {
   candidateIsVisibleCorpIceInstall,
@@ -78,6 +98,7 @@ import {
   corpHandDomainRouteClaims,
   arbitrateCorpHandConversionBeforeDraw,
 } from "../../corp/hand-management/hand-draw-arbitration";
+import { corpFortCapacityCleanupSignal } from "../../corp/hand-management/fort-capacity-cleanup";
 import { corpUniqueCleanupSignal } from "../../corp/hand-management/unique-cleanup";
 import { corpHqRetainPaymentSignal } from "../../corp/hand-management/hq-retain-payment-choice";
 import { corpPrintedDrawChoiceSignal } from "../../corp/hand-management/printed-draw-choice";
@@ -159,11 +180,18 @@ const CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS = {
   defenseDomainSignalFacts: CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
 } satisfies CorpActionDispositionContributorFacts;
 
+import { iceSalePreparations } from "../../corp/economy/ice-sale-preparation";
+
 export function corpContext(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
   discardKeepScore: DiscardKeepScorer | undefined,
+  strategy?: CorpStrategyProbe,
+  orderTrial?: CorpProtectionOrderTrial,
+  protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
+  portfolio = false,
+  alternativeSite?: string,
 ): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
@@ -180,9 +208,29 @@ export function corpContext(
         : candidate;
     }),
   );
-  const rawDomain = buildCorpDomain(input, sourceBoundCandidates, previous);
+  const resources = strategy
+    ? observeCorpResources(input, sourceBoundCandidates)
+    : undefined;
+  const rawDomain = buildCorpDomain(
+    input,
+    sourceBoundCandidates,
+    previous,
+    strategy,
+    resources,
+    orderTrial,
+    protectionTrial,
+    alternativeSite,
+  );
   const discoveredDomain = {
     ...rawDomain,
+    ...(portfolio
+      ? {
+          economyNeeds: [
+            ...rawDomain.economyNeeds,
+            ...iceSalePreparations(input, sourceBoundCandidates, rawDomain),
+          ],
+        }
+      : {}),
     handManagement: [
       ...corpHandArchivePreparationSignals(
         input,
@@ -216,6 +264,7 @@ export function corpContext(
       rawDomain.centralDefenseAllocation,
     ) ??
     corpUniqueCleanupSignal(input, sourceBoundCandidates) ??
+    corpFortCapacityCleanupSignal(input, sourceBoundCandidates) ??
     corpHqRetainPaymentSignal(input, sourceBoundCandidates, discardKeepScore) ??
     hqUpgradeChoiceSignal(
       input,
@@ -259,12 +308,27 @@ export function corpContext(
         ],
       }
     : discoveredDomain;
+  const departureDraw = corpRootDepartureDrawSignal(
+    input,
+    sourceBoundCandidates,
+  );
+  if (departureDraw)
+    baseDomain.handManagement = [...baseDomain.handManagement, departureDraw];
   const drawAdmittedDomain = arbitrateCorpHandConversionBeforeDraw(
     input,
     sourceBoundCandidates,
     baseDomain,
     preArbitrationHandFacts,
   );
+  if (strategy?.ownerDecisions)
+    for (const draw of drawAdmittedDomain.drawArbitrations ?? [])
+      strategy.ownerDecisions.push({
+        module: draw.ownerModuleId,
+        subject: draw.routeId,
+        action: draw.actionId,
+        reason: draw.disposition,
+        retained: draw.disposition === "admitted",
+      });
   const arbitratedDomain = withCorpHostedBankRestTurnDevelopment(
     input,
     sourceBoundCandidates,
@@ -282,6 +346,18 @@ export function corpContext(
     actionDispositions,
   );
   const domain: CorpPlanDomain = { ...arbitratedDomain, handInventoryFacts };
+  if (strategy && resources)
+    strategy.resources = resources.finish(
+      domain.defenseNeeds,
+      domain.economyNeeds,
+    );
+  if (strategy) {
+    strategy.final = observeScoreClaims(
+      domain.scoreProjects,
+      input.playerView.stateVersion,
+    );
+    strategy.defense = observeIceClaims(input, domain.defenseNeeds);
+  }
   return {
     input,
     actionCandidates: sourceBoundCandidates,
@@ -289,6 +365,35 @@ export function corpContext(
     transientSignals: corpTransientPlanSignals(input, domain),
     turnKey: turnKey(input),
     domain,
+  };
+}
+
+export function withStrategicDefense(
+  context: PlanSchedulerContext,
+  defenseId: string,
+  layer?: CorpPlanDomain["defenseNeeds"][number],
+): PlanSchedulerContext {
+  const domain: CorpPlanDomain = {
+    ...(context.domain as CorpPlanDomain),
+    strategicDefenseId: defenseId,
+    ...(layer
+      ? {
+          defenseNeeds: [
+            ...(context.domain as CorpPlanDomain).defenseNeeds,
+            layer,
+          ],
+        }
+      : {}),
+  };
+  return {
+    ...context,
+    domain,
+    actionDispositions: collectCorpActionDispositions(
+      context.input,
+      context.actionCandidates,
+      domain,
+      CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS,
+    ),
   };
 }
 
@@ -360,7 +465,16 @@ function buildCorpDomain(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
+  strategy?: CorpStrategyProbe,
+  resources?: CorpResourceObserver,
+  orderTrial?: CorpProtectionOrderTrial,
+  protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
+  alternativeSite?: string,
 ): CorpPlanDomain {
+  if (strategy) {
+    strategy.legalIce = observeLegalIce(input);
+    strategy.exclusions = [];
+  }
   const {
     centralDefenseAllocation,
     residentDrawAttempt,
@@ -372,6 +486,8 @@ function buildCorpDomain(
     centralDefenseHqHoldCadence,
     centralDefenseHqHoldSelection,
   } = prepareCorpDefenseDiscovery({ input, previous, candidates });
+  if (strategy)
+    strategy.central = observeCentralAllocation(centralDefenseAllocation);
   const scorelineFeasibility = corpScorelineFeasibilityForDecisionInput(input);
   const {
     directScoreProjects,
@@ -387,7 +503,13 @@ function buildCorpDomain(
     scorelineFeasibility,
     centralDefenseAllocation,
   });
+  if (strategy)
+    strategy.direct = observeScoreClaims(
+      [...directScoreProjects, ...nextTurnScoreContinuationProjects],
+      input.playerView.stateVersion,
+    );
   const proposedAmbushes = buildCorpAmbushPlanSignals({
+    ...(strategy?.ownerDecisions ? { observe: strategy.ownerDecisions } : {}),
     reservedScoreCredits: Math.max(
       0,
       ...directScoreProjects.map(
@@ -415,6 +537,34 @@ function buildCorpDomain(
     exactLastClickLiquidityHeadAvailable,
     ownAgendas,
   } = reconcileCorpScoreProjects({
+    ...(strategy
+      ? {
+          observeAlternatives(rows) {
+            strategy.discovered = observeScoreClaims(
+              rows.map((r) => r.project),
+              input.playerView.stateVersion,
+            );
+            strategy.scoreCuts = rows.map((r) => r.cut);
+            if (strategy.ownerDecisions)
+              for (const { project, cut } of rows) {
+                const comparison = project.agendaWindowComparison;
+                if (!comparison) continue;
+                strategy.ownerDecisions.push({
+                  module: "corp.score_agenda",
+                  subject: project.projectId,
+                  action: comparison.actionId,
+                  ...(project.serverId ? { site: project.serverId } : {}),
+                  reason:
+                    comparison.knowledge === "unknown"
+                      ? comparison.reason
+                      : comparison.disposition,
+                  retained:
+                    (!cut || cut === "same_project") && project.feasible,
+                });
+              }
+          },
+        }
+      : {}),
     input,
     candidates,
     proposedAmbushes,
@@ -427,6 +577,11 @@ function buildCorpDomain(
     centralDefenseAllocation,
     previous,
   });
+  if (strategy)
+    strategy.reconciled = observeScoreClaims(
+      initialScoreProjects,
+      input.playerView.stateVersion,
+    );
   const redirectChoiceSignal =
     input.playerView.pendingChoice?.source.startsWith(
       "corp.start_of_run_redirect:",
@@ -452,7 +607,25 @@ function buildCorpDomain(
     (signal) =>
       !scoreOwnedAgendaInstallInstanceIds.has(signal.sourceInstanceId),
   );
+  // At turn change the cutover invalidates the old commitment, including
+  // its lease. Do not retry a decision with an active current-turn binding.
+  const prior = previous?.turnPlanCommitment;
+  const lease = previous?.turnPlanExecutionLease;
+  const expired =
+    prior &&
+    input.playerView.turnSerial !== undefined &&
+    prior.turnKey !== commitmentTurnKey(input) &&
+    (!lease || lease.commitmentId === prior.commitmentId);
+  const allowedTrial =
+    !orderTrial && (expired || (prior?.status !== "active" && !lease))
+      ? protectionTrial
+      : undefined;
+  const allowOrder =
+    orderTrial &&
+    previous?.turnPlanCommitment?.status !== "active" &&
+    !previous?.turnPlanExecutionLease;
   const {
+    allocationOffers,
     scoreProjects,
     terminalRezReserveSignals,
     exactScoreProtectionInstallActionIds,
@@ -463,6 +636,8 @@ function buildCorpDomain(
     defenseDrawSignals,
   } = buildCorpDefenseProtectionSignals({
     scoreProjects: initialScoreProjects,
+    compareOrders: !!allowOrder,
+    ...(resources ? { resources } : {}),
     input,
     residentScoreAgendaInstanceId,
     candidates,
@@ -473,11 +648,39 @@ function buildCorpDomain(
     currentTurnKey,
     defenseDrawAttemptConsumed,
   });
+  const taskTrial = !allowedTrial
+    ? {}
+    : "mode" in allowedTrial
+      ? {
+          openingChoice: {
+            trial: allowedTrial,
+            offers: bindProtectionPairs(input, allowedTrial, allocationOffers),
+          },
+        }
+      : { protectionTrial: allowedTrial };
+  const protectionOrders =
+    allowOrder && orderTrial
+      ? prepareProtectionOrders(input, orderTrial, allocationOffers)
+      : undefined;
+  resources?.select(selectedScoreProtectionSignals);
+  if (strategy)
+    strategy.protection = observeIceClaims(
+      input,
+      selectedScoreProtectionSignals,
+    );
   const deferredLastClickScoreProject = scoreProjects.find(
     (project) =>
       project.projectId === initialDeferredLastClickScoreProject?.projectId,
   );
   const remoteProjects = buildCorpScoringRemoteDiscovery({
+    ...(alternativeSite ? { alternativeSite } : {}),
+    ...(strategy
+      ? {
+          observeSites(value) {
+            strategy.sites = value;
+          },
+        }
+      : {}),
     input,
     previous,
     scoreProjects,
@@ -491,6 +694,9 @@ function buildCorpDomain(
   );
   let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
+    ...(alternativeSite ? { comparisonSite: alternativeSite } : {}),
+    ...(resources ? { observeCentral: resources.central } : {}),
+    ...(strategy?.exclusions ? { exclusions: strategy.exclusions } : {}),
     financedSearch: agendaSearch?.financedSearch === true,
     terminalRezReserveSignals,
     candidates,
@@ -519,11 +725,14 @@ function buildCorpDomain(
       scorelineFeasibility,
       previous,
       scoreProjects,
+      strategy?.ownerDecisions,
+      defenseNeeds,
     ),
     (signal) => signal.campaignId,
   );
   const economyNeeds = buildCorpEconomySignals({
     input,
+    ...(resources ? { observeFunding: resources.funding } : {}),
     candidates,
     scoreProjects,
     defenseNeeds,
@@ -538,6 +747,23 @@ function buildCorpDomain(
     deferredLastClickScoreProject,
   });
   const virusPressure = buildCorpVirusPressureSignals(input);
+  if (strategy?.ownerDecisions)
+    for (const signal of virusPressure)
+      strategy.ownerDecisions.push({
+        module: "corp.respond_to_virus_pressure",
+        action: signal.actionId,
+        subject: signal.pressureId,
+        reason: !signal.virusCounters
+          ? "no_counters"
+          : !signal.purgeUseful
+            ? "no_purge_benefit"
+            : signal.removesMandatoryDrawShortfall
+              ? "mandatory_draw_rescue"
+              : signal.critical
+                ? "critical_pressure"
+                : "useful_purge",
+        retained: signal.purgeUseful && signal.virusCounters > 0,
+      });
   // Recipient support must be an existing current route from the complete
   // ordinary domains, never another Maintenance head witnessing itself.
   const receiverSupports = maintenanceReceiverSupports(input, {
@@ -564,6 +790,8 @@ function buildCorpDomain(
         actionCandidates: candidates,
         turnKey: currentTurnKey,
         domain: {
+          ...taskTrial,
+          ...(protectionOrders ? { protectionOrders } : {}),
           scoreProjects,
           defenseNeeds,
           economyNeeds,
@@ -627,8 +855,11 @@ function buildCorpDomain(
     previous,
   );
   return {
+    ...taskTrial,
+    ...(protectionOrders ? { protectionOrders } : {}),
     scoreProjects: [
       ...paidAdvancement,
+      ...startOverloadAdvanceScoreSignals(input, candidates),
       ...scoreProjects.filter(
         (project) =>
           ![...paidAdvancement, ...advanceRewards.score].some(
@@ -664,6 +895,7 @@ function buildCorpDomain(
     ],
     handManagement: [
       ...handManagement,
+      ...corpResourceIntelligenceSignals(input),
       ...corpPunishHandDrawSignals(input, punishCampaigns),
     ],
   };

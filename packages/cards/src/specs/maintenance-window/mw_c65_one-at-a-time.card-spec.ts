@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Limit 1 per fort.\nEach run, the Runner accesses at most 1 stored card, agenda or node here. The only installed upgrade the Runner can access here is One at a Time. Both limits last until the end of the run, even if this card is trashed.",
     localizations: {
+      fr: {
+        title: "Une à la fois",
+        rulesText:
+          "Limite de 1 par fort.\nÀ chaque piratage, le Runner accède ici à 1 carte au plus parmi les cartes stockées, Agendas et Nodes. La seule Extension installée à laquelle il peut accéder ici est Une à la fois. Les deux limites durent jusqu’à la fin du piratage, même si cette carte est effacée.",
+      },
       de: {
         title: "Einzelabfertigung",
         rulesText:

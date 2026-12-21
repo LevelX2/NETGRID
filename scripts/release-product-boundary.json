@@ -11,6 +11,7 @@
         "data/ai/strategy-goals-v1.json",
         "data/decks/deck-format-profiles-0.8.json",
         "data/decks/deck-format-profiles-1.3.0.json",
+        "data/decks/deck-references-1.json",
         "data/decks/standard-deck-catalog-1.0.0.json",
         "data/decks/standard-deck-curation-2026-07-18.json",
         "data/decks/standard-deck-guides-2.0.0.json",
@@ -21,6 +22,7 @@
       "id": "product_optional",
       "description": "Eigene redistribuierbare Anzeigeassets, die nur über einen ausdrücklichen Produktentscheid ausgeliefert werden.",
       "paths": [
+        "data/card-assets/browser-display-assets.json",
         "data/card-assets/maintenance-window/cards.images.json",
         "data/card-assets/repeat-intrusion-patterns/cards.images.json",
         "data/card-assets/chrysalid-matrix/cards.images.json",
@@ -56,7 +58,9 @@
       "patterns": [
         "data/ai/**",
         "data/card-assets/*.json",
+        "data/card-assets/french-card-shells/maintenance-window/art/*.png",
         "data/card-assets/repeat-intrusion-patterns/art/**",
+        "data/card-assets/set-covers/art/**",
         "data/card-assets/chrysalid-matrix/art/**",
         "data/card-assets/runner-preps/art/**",
         "data/card-assets/runner-programs/art/**",

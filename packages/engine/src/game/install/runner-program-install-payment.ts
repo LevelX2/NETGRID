@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
@@ -72,6 +73,107 @@ export function expandRunnerProgramInstallPaymentActions(
     return [action];
   return payments.map((sourcePayments) =>
     actionWithRunnerInstallPayment(state, action, sourcePayments),
+  );
+}
+
+/** Hardware reserves apply to all hardware; printed Deck-only reserves remain narrow. */
+export function runnerDeckInstallCreditSourceIds(
+  state: GameState,
+  target: CardDefinition,
+): CardInstanceId[] {
+  if (target.type !== "hardware") return [];
+  const options = { installTargetDefinition: target };
+  return [
+    ...new Set([
+      ...restrictedHostedCreditSourceIds(state, "install_hardware", options),
+      ...(cardImplementationForDefinitionId(target.id)?.hardwareDeck === true
+        ? restrictedHostedCreditSourceIds(state, "install_decks", options)
+        : []),
+    ]),
+  ].sort();
+}
+export function runnerDeckInstallCreditTotal(
+  state: GameState,
+  target: CardDefinition,
+): number {
+  return runnerDeckInstallCreditSourceIds(state, target).reduce(
+    (sum, id) => sum + hostedPaymentCredits(state, id),
+    0,
+  );
+}
+
+export function declaredDeckInstallCreditPayments(
+  state: GameState,
+  payload: LegalAction["payload"] | undefined,
+  amount: number,
+): RunnerProgramInstallPaymentSourcePayment[] {
+  const targetId =
+    typeof payload?.cardId === "string" ? payload.cardId : undefined;
+  const target =
+    targetId && state.cardInstances[targetId]
+      ? definitionFor(state, targetId)
+      : undefined;
+  const available = target
+    ? runnerDeckInstallCreditSourceIds(state, target)
+    : [];
+  const declared = runnerInstallPaymentSourcePaymentsFromPayload(payload);
+  if (!declared) {
+    let remaining = amount;
+    return available.map((id) => {
+      const use = Math.min(remaining, hostedPaymentCredits(state, id));
+      remaining -= use;
+      return { sourceCardId: id, amount: use };
+    });
+  }
+  const seen = new Set<CardInstanceId>();
+  let total = 0;
+  for (const entry of declared) {
+    if (
+      seen.has(entry.sourceCardId) ||
+      !available.includes(entry.sourceCardId) ||
+      hostedPaymentCredits(state, entry.sourceCardId) < entry.amount
+    )
+      throw Error("runner_deck_install_payment_source_invalid");
+    seen.add(entry.sourceCardId);
+    total += entry.amount;
+  }
+  if (total > amount) throw Error("runner_deck_install_payment_amount_invalid");
+  return declared;
+}
+
+export function expandRunnerDeckInstallPaymentActions(
+  state: GameState,
+  action: LegalAction,
+  target: CardDefinition,
+  installCost: number,
+  normalCreditCapacity: number,
+): LegalAction[] {
+  const sources = runnerDeckInstallCreditSourceIds(state, target);
+  if (installCost <= 0 || !sources.length) return [action];
+  const options = enumerateHostedCreditPayments(
+    state,
+    sources,
+    installCost,
+    normalCreditCapacity,
+  );
+  if (options.length === 1 && totalSourceCredits(options[0] ?? []) === 0)
+    return [action];
+  return options.map((payment) =>
+    actionWithRunnerInstallPayment(
+      state,
+      {
+        ...action,
+        payload: {
+          ...action.payload,
+          ...(restrictedHostedCreditSourceIds(state, "install_hardware", {
+            installTargetDefinition: target,
+          }).length > 0
+            ? { runnerHardwareInstallReservePayment: true }
+            : { runnerDeckInstallPayment: true }),
+        },
+      },
+      payment,
+    ),
   );
 }
 
@@ -162,7 +264,13 @@ function actionWithRunnerInstallPayment(
   const label = `${action.label} (${paymentLabel(state, sourcePayments)})`;
   return {
     ...action,
-    actionId: makeActionId(action.type, action.side, payload, action.source, action),
+    actionId: makeActionId(
+      action.type,
+      action.side,
+      payload,
+      action.source,
+      action,
+    ),
     label,
     payload,
   };

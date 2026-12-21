@@ -125,3 +125,19 @@ export function fixture(
   });
   return { before, state, input, installed };
 }
+
+// Continue the Corp target test with a controlled Runner pass. The independent
+// prevention tests cover whether paying for protection is worthwhile.
+export function declineProgramProtection(state: GameState) {
+  const c = state.pendingChoice!;
+  expect(c.source).toBe("v120.event_modification.prevent");
+  expect(c.side).toBe("runner");
+  const action = getLegalActions(state, "runner").find((a) =>
+    a.choiceRequirements?.some((r) => r.choiceId === c.choiceId),
+  )!;
+  const pass = c.options.find((o) => o.id === "pass")!;
+  return apply(state, action, {
+    choiceId: c.choiceId,
+    selectedOptionIds: [pass.id],
+  });
+}

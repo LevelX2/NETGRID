@@ -3,6 +3,9 @@ import { isCardDefinitionId } from "@netgrid/shared";
 import { parseOptionalCardDefinitionIdCsv } from "../../card-definition-id-input";
 import type { AiDecisionInput, VisibleCorpRezCostQuote } from "@netgrid/shared";
 import { validCorpRezOrTrashChoiceResolution } from "./rez-or-trash-choice";
+import { centralPairBudget } from "./corp-defense-domain-signals";
+import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
+import { sameStructure } from "./current-encounter-strength-quote";
 import { validDefenseIceRezPayment } from "./ice-rez-payment";
 import {
   CorpDefenseSignal,
@@ -67,6 +70,10 @@ function variableRezChoiceKey(value: unknown): string | undefined {
       return knownNonNegativeInteger(choice.value)
         ? `x_strength:${choice.value}`
         : undefined;
+    case "x_counters":
+      return knownNonNegativeInteger(choice.value)
+        ? `x_counters:${choice.value}`
+        : undefined;
     case "paid_end_the_run_subroutines":
       return knownPositiveInteger(choice.subroutineCount)
         ? `paid_end_the_run_subroutines:${choice.subroutineCount}`
@@ -87,6 +94,7 @@ const POST_INSTALL_VARIABLE_REZ_FIELDS = [
   "postInstallRezQuoteVariableMaxValue",
   "postInstallRezQuoteVariableMinValueFinalCredits",
   "postInstallRezQuoteVariableMaxValueFinalCredits",
+  "postInstallRezQuoteVariableCounterType",
   "postInstallRezQuoteVariableEffectiveStrengthFromValue",
   "postInstallRezQuoteVariableTraceLimitFromValue",
   "postInstallRezQuoteVariableTraceLimitFromValue",
@@ -140,6 +148,28 @@ export function selectedPostInstallRezCreditsFromCurrentQuote(
       minCredits === safeRezCreditTotal(finalBaseCredits, min, additional) &&
       maxCredits === safeRezCreditTotal(finalBaseCredits, max, additional)
       ? minCredits
+      : undefined;
+  }
+  if (kind === "x_counters") {
+    const additional =
+      payload.postInstallRezQuoteVariableAdditionalCreditsPerValue;
+    const minValue = payload.postInstallRezQuoteVariableMinValue;
+    const minValueFinalCredits =
+      payload.postInstallRezQuoteVariableMinValueFinalCredits;
+    return postInstallVariableRezFieldsMatchFamily(payload, [
+      "postInstallRezQuoteVariableRezKind",
+      "postInstallRezQuoteVariableAdditionalCreditsPerValue",
+      "postInstallRezQuoteVariableMinValue",
+      "postInstallRezQuoteVariableMinValueFinalCredits",
+      "postInstallRezQuoteVariableCounterType",
+    ]) &&
+      knownPositiveInteger(additional) &&
+      knownNonNegativeInteger(minValue) &&
+      knownNonNegativeInteger(minValueFinalCredits) &&
+      payload.postInstallRezQuoteVariableCounterType === "deus" &&
+      minValueFinalCredits ===
+        safeRezCreditTotal(finalBaseCredits, minValue, additional)
+      ? minValueFinalCredits
       : undefined;
   }
   if (kind === "paid_end_the_run_subroutines") {
@@ -230,6 +260,26 @@ function selectedVariableRezCredits(
   }
   const parameter = value as Record<string, unknown>;
   if (parameter.kind === "x_strength") return undefined;
+  if (parameter.kind === "x_counters") {
+    const {
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
+    } = parameter;
+    return knownPositiveInteger(additionalCreditsPerValue) &&
+      knownNonNegativeInteger(minValue) &&
+      knownNonNegativeInteger(minValueFinalCredits) &&
+      counterType === "deus" &&
+      minValueFinalCredits ===
+        safeRezCreditTotal(
+          finalBaseCredits,
+          minValue,
+          additionalCreditsPerValue,
+        )
+      ? minValueFinalCredits
+      : undefined;
+  }
   if (parameter.kind === "paid_end_the_run_subroutines") {
     const additionalCreditsPerSubroutine =
       parameter.additionalCreditsPerSubroutine;
@@ -417,10 +467,22 @@ export function knownNonNegativeInteger(value: unknown): value is number {
 export function validDefenseSignals(
   signals: readonly CorpDefenseSignal[],
   context: PlanSchedulerContext,
+  allocation?: CorpCentralDefenseAllocation,
 ): CorpDefenseSignal[] {
   const invalidIndex = signals.findIndex(
     (signal) =>
       !isValidDefenseSignal(signal) ||
+      (signal.kind === "generic" &&
+        signal.centralPair !== undefined &&
+        !sameStructure(
+          signal.centralPair,
+          centralPairBudget(
+            context.input,
+            signal.serverId,
+            allocation,
+            signal.installRoute!,
+          ),
+        )) ||
       (signal.kind === "generic" &&
         signal.handArchiveDrawHorizon !== undefined &&
         signal.handArchiveDrawHorizon.observedAtStateVersion !==
@@ -611,15 +673,33 @@ export function genericDefensePhase(
     value === "resolve_rez_subtype" ||
     value === "resolve_encounter_augmentation" ||
     value === "resolve_root_to_hq" ||
+    value === "resolve_maintenance_pair_strain_repair" ||
+    value === "resolve_global_ice_strain" ||
+    value === "resolve_successful_run_grip_shuffle" ||
+    value === "resolve_start_subtype_strain_repair" ||
+    value === "resolve_corp_maintenance" ||
     value === "resolve_ice_reserve" ||
     value === "resolve_archives_root_rez" ||
+    value === "resolve_sysop_root_support" ||
+    value === "deploy_sysop_root_support" ||
+    value === "remove_selective_virus" ||
+    value === "deploy_multicompile" ||
+    value === "resolve_multicompile" ||
+    value === "prepare_critical_path" ||
+    value === "resolve_critical_path" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
+    value === "resolve_temporary_named_ice_rez" ||
     value === "resolve_ice_rez_payment" ||
     value === "resolve_program_trash" ||
     value === "resolve_breaker_counter" ||
     value === "resolve_hardware_trash" ||
     value === "resolve_subroutine_mode" ||
+    value === "resolve_paid_break_countertrace" ||
+    value === "resolve_aardvark_interception" ||
+    value === "resolve_runner_bad_publicity" ||
+    value === "resolve_ice_protection_or_recovery" ||
+    value === "recover_defense_card_from_archives" ||
     value === "resolve_scored_ice_install" ||
     value === "resolve_post_pass_ice_lifecycle" ||
     value === "resolve_strength_counter_transfer" ||
@@ -628,6 +708,8 @@ export function genericDefensePhase(
     value === "rez_response" ||
     value === "activate_run_defense" ||
     value === "repair_ice_counters" ||
+    value === "purchase_paid_fort_ice_strength" ||
+    value === "prepare_maintenance" ||
     value === "repair_ice_maintenance" ||
     value === "recover_exposed_agenda" ||
     value === "pass_encounter" ||
@@ -1000,6 +1082,7 @@ export const GENERIC_DEFENSE_SIGNAL_KEYS = new Set([
   "rezWindowVerdict",
   "blocksCurrentTerminalSteal",
   "installRoute",
+  "centralPair",
   "rezReserveNeed",
   "rezRoute",
   "rezReserveAssessment",
@@ -1172,6 +1255,36 @@ export function isValidDefenseSignal(
       (value.phase === "install_defense_support" && installRoute !== undefined);
     return (
       hasOnlyKeys(value, GENERIC_DEFENSE_SIGNAL_KEYS) &&
+      (value.centralPair === undefined ||
+        (() => {
+          const pair = value.centralPair as Record<string, unknown> | null;
+          return (
+            !!pair &&
+            typeof pair === "object" &&
+            hasOnlyKeys(
+              pair,
+              new Set([
+                "fort",
+                "ice",
+                "credits",
+                "target",
+                "gap",
+                "stateVersion",
+              ]),
+            ) &&
+            value.phase === "install_ice" &&
+            value.centralPressure === "material" &&
+            value.urgent === false &&
+            installRoute?.disposition === "productive" &&
+            ((pair.fort === "hq" && value.serverId === "rd") ||
+              (pair.fort === "rd" && value.serverId === "hq")) &&
+            nonEmptyString(pair.ice) &&
+            knownNonNegativeInteger(pair.credits) &&
+            knownNonNegativeInteger(pair.target) &&
+            knownNonNegativeInteger(pair.gap) &&
+            knownNonNegativeInteger(pair.stateVersion)
+          );
+        })()) &&
       (value.handArchiveDrawHorizon === undefined ||
         (value.phase === "install_defense_support" &&
           value.urgent === false &&
@@ -1335,6 +1448,8 @@ export function isValidDefenseSignal(
           (value.phase === "resolve_strength_counter_transfer" ||
           value.phase === "prepare_access_protection" ||
           value.phase === "repair_ice_counters" ||
+          value.phase === "purchase_paid_fort_ice_strength" ||
+          value.phase === "prepare_maintenance" ||
           value.phase === "repair_ice_maintenance" ||
           value.iceRezReserveSourceSupport !== undefined
             ? nonEmptyString(value.sourceCardInstanceId) &&
@@ -1474,6 +1589,109 @@ function validDefenseChoiceResolution(
             knownNonNegativeInteger(s.credits)))
       );
     }
+    case "resolve_runner_bad_publicity": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        r.kind === "runner_bad_publicity" &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "sourceStateVersion",
+            "selectedOptionId",
+          ]),
+        ) &&
+        [r.choiceId, r.selectedOptionId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_ice_protection_or_recovery": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        r.kind === "ice_protection_or_recovery" &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "sourceStateVersion",
+            "selectedOptionId",
+          ]),
+        ) &&
+        [r.choiceId, r.selectedOptionId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_aardvark_interception": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        r.kind === "aardvark_interception" &&
+        hasOnlyKeys(r, new Set([
+          "kind", "choiceId", "sourceStateVersion", "runId", "sourceId",
+          "breakerId", "iceId", "rezCredits", "selectedOptionId",
+        ])) &&
+        [r.choiceId, r.sourceId, r.breakerId, r.iceId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        knownNonNegativeInteger(r.rezCredits) &&
+        isRunId(r.runId) &&
+        (r.selectedOptionId === "rez_trash_worm" || r.selectedOptionId === "decline") &&
+        Array.isArray(signal.actionIds) && signal.actionIds.length === 1
+      );
+    }
+    case "resolve_paid_break_countertrace": {
+      const r = defenseRecord(resolution);
+      if (
+        !r ||
+        r.kind !== "paid_break_countertrace" ||
+        !hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "sourceStateVersion",
+            "runId",
+            "iceId",
+            "selectedOptionId",
+            "played",
+          ]),
+        ) ||
+        ![r.choiceId, r.iceId, r.selectedOptionId].every(nonEmptyString) ||
+        !knownNonNegativeInteger(r.sourceStateVersion) ||
+        !isRunId(r.runId) ||
+        !Array.isArray(signal.actionIds) ||
+        signal.actionIds.length !== 1
+      )
+        return false;
+      if (r.played === undefined) return r.selectedOptionId === "decline";
+      const paid = defenseRecord(r.played);
+      return (
+        !!paid &&
+        r.selectedOptionId !== "decline" &&
+        hasOnlyKeys(
+          paid,
+          new Set([
+            "sourceDefinitionId",
+            "bidCredits",
+            "traceLimit",
+            "traceProfile",
+          ]),
+        ) &&
+        isCardDefinitionId(paid.sourceDefinitionId) &&
+        knownNonNegativeInteger(paid.bidCredits) &&
+        knownNonNegativeInteger(paid.traceLimit) &&
+        ["modern_open", "classic_blind", "classic_blind_corp_ties"].includes(
+          String(paid.traceProfile),
+        )
+      );
+    }
     case "resolve_subroutine_mode": {
       const r = defenseRecord(resolution);
       return (
@@ -1494,8 +1712,13 @@ function validDefenseChoiceResolution(
             "traceRulesProfile",
           ]),
         ) &&
-        r.kind === "subroutine_mode" &&
-        r.choiceSource === "printed_subroutine.mode" &&
+        ((r.kind === "subroutine_mode" &&
+          r.choiceSource === "printed_subroutine.mode") ||
+          (r.kind === "corp_paid_run_subroutine" &&
+            r.choiceSource === "printed_subroutine.corp_paid_run" &&
+            (r.selectedOptionId === "pay" ||
+              r.selectedOptionId === "decline") &&
+            r.traceBidCredits === undefined)) &&
         [r.choiceId, r.sourceIceInstanceId, r.selectedOptionId].every(
           nonEmptyString,
         ) &&
@@ -1511,6 +1734,29 @@ function validDefenseChoiceResolution(
               "classic_blind",
               "classic_blind_corp_ties",
             ].includes(String(r.traceRulesProfile))) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_corp_maintenance": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "sourceCardId",
+            "sourceStateVersion",
+            "selectedOptionId",
+          ]),
+        ) &&
+        r.kind === "corp_maintenance" &&
+        [r.choiceId, r.sourceCardId, r.selectedOptionId].every(
+          nonEmptyString,
+        ) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
       );
@@ -1545,6 +1791,61 @@ function validDefenseChoiceResolution(
               : isRunId(r.runId))) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
         knownNonNegativeInteger(r.paidCredits) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_maintenance_pair_strain_repair": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "selectedOptionId"])) &&
+        r.kind === "maintenance_pair_strain_repair" &&
+        r.choiceSource === "corp.maintenance_pair_strain_repair" &&
+        [r.choiceId, r.sourceCardId, r.selectedOptionId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_start_subtype_strain_repair": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "selectedOptionId"])) &&
+        r.kind === "start_subtype_strain_repair" &&
+        r.choiceSource === "corp_start.subtype_strain_repair" &&
+        [r.choiceId, r.sourceCardId, r.selectedOptionId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
+    case "resolve_successful_run_grip_shuffle": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "runId", "selectedOptionId"])) &&
+        r.kind === "successful_run_grip_shuffle" &&
+        typeof r.choiceSource === "string" &&
+        r.choiceSource === `classic.indiscriminate_response_team:${r.sourceCardId}:${r.runId}:${r.sourceStateVersion}` &&
+        [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
+        ["decline", "shuffle_grip"].includes(String(r.selectedOptionId)) &&
+        isRunId(r.runId) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) && signal.actionIds.length === 1
+      );
+    }
+    case "resolve_global_ice_strain": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "runId", "selectedOptionId"])) &&
+        r.kind === "global_ice_strain" &&
+        r.choiceSource === "successful_run.corp_ice_strain" &&
+        [r.choiceId, r.sourceCardId, r.selectedOptionId].every(nonEmptyString) &&
+        isRunId(r.runId) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
       );
@@ -1597,10 +1898,15 @@ function validDefenseChoiceResolution(
         ) &&
         r.kind === "encounter_augmentation" &&
         (r.choiceSource === "ice_encounter.optional_counter_subroutine" ||
-          r.choiceSource === "ice_encounter.optional_strength_counter") &&
+          r.choiceSource === "ice_encounter.optional_strength_counter" ||
+          r.choiceSource === "ice_encounter.copy_rezzed_strength") &&
         [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
         isRunId(r.runId) &&
-        (r.selectedOptionId === "use" || r.selectedOptionId === "decline") &&
+        (r.selectedOptionId === "decline" ||
+          (r.choiceSource === "ice_encounter.copy_rezzed_strength"
+            ? typeof r.selectedOptionId === "string" &&
+              r.selectedOptionId.startsWith("copy_ice_")
+            : r.selectedOptionId === "use")) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
@@ -1684,6 +1990,37 @@ function validDefenseChoiceResolution(
         value.payment.quote.serverId === signal.serverId
       );
     }
+    case "resolve_critical_path": {
+      const row = defenseRecord(resolution);
+      return Boolean(row && hasOnlyKeys(row, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardInstanceId", "sourceDefinitionId", "selectedOptionId"])) &&
+        row.kind === "corp_paid_rd_maintenance" && row.choiceSource === "corp.paid_rd_maintenance_search" &&
+        nonEmptyString(row.choiceId) && knownNonNegativeInteger(row.sourceStateVersion) &&
+        nonEmptyString(row.sourceCardInstanceId) && knownNonNegativeInteger(row.sourceDefinitionId) &&
+        nonEmptyString(row.selectedOptionId) && Array.isArray(signal.actionIds) && signal.actionIds.length === 1);
+    }
+    case "resolve_multicompile": {
+      const row = defenseRecord(resolution);
+      return Boolean(row && hasOnlyKeys(row, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardInstanceId", "sourceDefinitionId", "selectedOptionId"])) &&
+        row.kind === "corp_paid_multicompile" && row.choiceSource === "corp.paid_same_title_multicompile" &&
+        nonEmptyString(row.choiceId) && knownNonNegativeInteger(row.sourceStateVersion) &&
+        nonEmptyString(row.sourceCardInstanceId) && knownNonNegativeInteger(row.sourceDefinitionId) &&
+        nonEmptyString(row.selectedOptionId) && Array.isArray(signal.actionIds) && signal.actionIds.length === 1);
+    }
+    case "resolve_sysop_root_support": {
+      const r = defenseRecord(resolution);
+      return Boolean(r && hasOnlyKeys(r, new Set([
+        "kind", "choiceId", "choiceSource", "sourceStateVersion",
+        "sourceCardInstanceId", "sourceDefinitionId", "selectedOptionId",
+      ])) && r.kind === "corp_sysop_root_support" &&
+        (r.choiceSource === "corp.root_support_install" || r.choiceSource === "corp.root_support_rez") &&
+        nonEmptyString(r.choiceId) && knownNonNegativeInteger(r.sourceStateVersion) &&
+        nonEmptyString(r.sourceCardInstanceId) && knownNonNegativeInteger(r.sourceDefinitionId) &&
+        nonEmptyString(r.selectedOptionId) &&
+        (r.selectedOptionId === "decline" ||
+          (r.choiceSource === "corp.root_support_rez" ? r.selectedOptionId === "rez" : r.selectedOptionId.startsWith("install:"))) &&
+        Array.isArray(signal.actionIds) && signal.actionIds.length === 1
+      );
+    }
     case "resolve_archives_root_rez": {
       const value = defenseRecord(resolution);
       return (
@@ -1708,6 +2045,34 @@ function validDefenseChoiceResolution(
         nonEmptyString(value.targetCardInstanceId) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
+      );
+    }
+    case "resolve_temporary_named_ice_rez": {
+      const r = defenseRecord(resolution);
+      return Boolean(
+        r &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "targetIceInstanceId",
+            "selectedOptionId",
+          ]),
+        ) &&
+        r.kind === "temporary_named_ice_rez" &&
+        r.choiceSource === "runner_end.rez_temporarily_derezzed_ice" &&
+        nonEmptyString(r.choiceId) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        nonEmptyString(r.targetIceInstanceId) &&
+        r.targetIceInstanceId === signal.targetIceInstanceId &&
+        nonEmptyString(r.selectedOptionId) &&
+        (r.selectedOptionId === "decline" ||
+          r.selectedOptionId.startsWith("rez:")) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1,
       );
     }
     case "resolve_rez_or_trash":

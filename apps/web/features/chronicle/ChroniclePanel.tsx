@@ -8,8 +8,17 @@ import {
   type PublicGameEvent,
   type Side,
 } from "@netgrid/shared";
+import { RailToggle } from "../game-board/RailToggle";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { useMemo, useState } from "react";
+import {
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import type { ReadingPosition } from "../match-rail/reading-position";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -30,14 +39,14 @@ import {
   type ChronicleEventProjectionPlan,
   type ChronicleItem,
   type ChronicleTranslate,
-} from "../../app/chronicle";
-import { coalesceAiPumpPresentationEvents } from "../../app/ai-pump-presentation";
-import { coalesceForcedRezTargetPresentationEvents } from "../../app/forced-rez-presentation";
-import { payloadHasAbility } from "../../app/action-payload";
+} from "./chronicle";
+import { coalesceAiPumpPresentationEvents } from "./model/ai-pump-presentation";
+import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
+import { payloadHasAbility } from "../actions/action-payload";
 import {
   publicCardTitle,
   type PublicCardPresentationsById,
-} from "../../app/public-card-presentation";
+} from "../cards/public-card-presentation";
 import {
   chronicleActionTypeBelongsToRunContext,
   chronicleAccessCompletesRun,
@@ -47,7 +56,7 @@ import {
   chronicleResolveChoiceBelongsToRunPayload,
   groupChronicleEntriesForRender,
   orderChronicleEntriesForDisplay,
-} from "../../app/chronicleGrouping";
+} from "./chronicle-grouping";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import { catalogCardPresentationsFor } from "../catalog/catalog-card-presentations";
 import type { CatalogLoadStatus } from "../catalog/catalog-types";
@@ -323,6 +332,7 @@ export function chronicleContextByEventId(
 }
 
 export function ChroniclePanel({
+  rail,
   events,
   turnContextEvents = events,
   side,
@@ -346,13 +356,19 @@ export function ChroniclePanel({
   detailMode: ChronicleDetailMode;
   cardLanguage: CardLanguage;
   onFocusCard(card: DisplayVisibleCard): void;
+  rail?: {
+    header(description: string | undefined): ReactNode;
+    collapsed: boolean;
+    groups: [Set<string>, Dispatch<SetStateAction<Set<string>>>];
+    reading: ReadingPosition;
+  };
 }) {
   const t = useTranslations("Chronicle");
   const translate = t as unknown as ChronicleTranslate;
-  const [collapsed, setCollapsed] = useState(false);
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(
-    () => new Set(),
-  );
+  const [localCollapsed, setCollapsed] = useState(false);
+  const collapsed = rail?.collapsed ?? localCollapsed;
+  const localGroups = useState<Set<string>>(() => new Set());
+  const [collapsedGroups, setCollapsedGroups] = rail?.groups ?? localGroups;
   const entries = useMemo(() => {
     if (cardPresentationStatus !== "ready") return [];
     const presentationEvents = coalesceAiPumpPresentationEvents(
@@ -407,6 +423,15 @@ export function ChroniclePanel({
     [collapsed, entries, translate],
   );
   const shownChronicleGroupLabels = new Set<string>();
+  const reading = rail?.reading;
+  const description =
+    collapsed && entries.length > 0
+      ? t("panel.entryCount", { count: entries.length })
+      : undefined;
+  useLayoutEffect(
+    () => reading?.restore(),
+    [reading, groupedEntries, detailMode],
+  );
   function toggleChronicleGroup(key: string) {
     setCollapsedGroups((current) => {
       const next = new Set(current);
@@ -421,27 +446,19 @@ export function ChroniclePanel({
       className={`section chroniclePanel ${collapsed ? "collapsed" : ""}`}
       data-testid="chronicle"
     >
-      <div className="sectionTitleLine">
-        <div>
-          <h2>{t("panel.title")}</h2>
-          {collapsed && entries.length > 0 ? (
-            <p className="chronicleCollapsedMeta">
-              {t("panel.entryCount", { count: entries.length })}
-            </p>
-          ) : null}
-        </div>
-        <button
-          className="button iconOnly chronicleToggle"
-          type="button"
-          aria-expanded={!collapsed}
-          aria-label={collapsed ? t("panel.expand") : t("panel.collapse")}
-          onClick={() => setCollapsed((current) => !current)}
-        >
-          {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-        </button>
-      </div>
+      {rail ? (
+        rail.header(description)
+      ) : (
+        <RailToggle
+          panel="chronicle"
+          collapsed={collapsed}
+          label={collapsed ? t("panel.expand") : t("panel.collapse")}
+          description={description}
+          onToggle={() => setCollapsed((current) => !current)}
+        />
+      )}
       {!collapsed ? (
-        <div className="chronicleList">
+        <div className="chronicleList" ref={reading?.attach}>
           {cardPresentationStatus !== "ready" ? (
             <p
               className="meta"
@@ -852,7 +869,10 @@ function chronicleEventBelongsToActiveRun(
     return true;
   if (
     actionType === "resolve_choice" &&
-    chronicleResolveChoiceBelongsToRunPayload(event.publicPayload)
+    (event.publicPayload.maintenanceCompletionChanges?.some((change) =>
+      change.status.startsWith("hardware_"),
+    ) ||
+      chronicleResolveChoiceBelongsToRunPayload(event.publicPayload))
   )
     return true;
   if (

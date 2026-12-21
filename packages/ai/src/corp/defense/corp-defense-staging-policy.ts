@@ -13,6 +13,21 @@ export type CorpFundingOnlyIceStagingInput = {
   }>;
 };
 
+export function isFundedTerminalClosure(
+  signal: CorpFundingOnlyIceStagingInput,
+): boolean {
+  const route = signal.installRoute;
+  return (
+    signal.urgent &&
+    signal.centralPressure === "terminal" &&
+    route?.disposition === "productive" &&
+    route.projection.funded &&
+    route.projection.preservesReserves &&
+    route.projection.after.protection.runnerAccessSuccessProbability
+      .numerator === 0
+  );
+}
+
 export function assessFundingOnlyIceStaging(params: {
   input: AiDecisionInput;
   signal: CorpFundingOnlyIceStagingInput;

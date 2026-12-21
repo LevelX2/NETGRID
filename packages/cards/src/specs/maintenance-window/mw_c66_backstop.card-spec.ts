@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "The innermost ice on this fort has +2 strength.",
     localizations: {
+      fr: {
+        title: "Dernier rempart",
+        rulesText:
+          "La glace la plus interne de ce fort a +2 en force.",
+      },
       de: {
         title: "Gegenlager",
         rulesText: "Das innerste ICE an diesem Fort hat +2 Stärke.",

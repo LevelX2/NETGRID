@@ -31,6 +31,21 @@ Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
 
 Aktuelle gemeinsame Mechaniken:
 
+- [Ziehrichtung, lokale Rezkosten und Ressourcen-Einkommen](card-zone-pricing-and-draw.md): gemeinsame Transaktionen und zustandsgebundene Preise und Erträge.
+
+- [Einkommen nach aktuellem Creditstand](current-credit-income.md): geordnete
+  Kosten, unabhängige Schwellen und Erträge sowie aktuelle Engine-Ressourcenquoten.
+- [RIP-Marker: Bruchpreis und Nutzung](rip-marker-pricing-and-targets.md):
+  gemeinsamer Bruchpreis aus öffentlichen Markern und gebundene Zahlung.
+- [Fester Rezaufschlag während eines Runs](run-rez-surcharges.md): alle ICE,
+  unabhängiger Preis, normale Rabatte und gebundene Runlebensdauer.
+- [Runner-Rabatte auf Trashkosten](runner-trash-cost-reductions.md): kombinierte
+  Preise, aktiver Quellenlebenszyklus und bezahlter verhinderbarer Korp-Quellentrash.
+
+- [Wertungssperre im Installationszug und unverhinderbarer Subroutinenschaden](score-timing-and-printed-damage.md):
+  private Installationsbelege, zeitgebundene Score-Prognosen und vollständige
+  Weitergabe der Schadensverhinderbarkeit durch Engine, KI und Chronik.
+
 - [Stack-Suche mit optionaler Installation des Ergebnisses](search-found-grip-install.md):
   unabhängige Suchfilter und Offenlegung, genaue Zielinstanz und gewöhnliche bezahlte Installation.
 
@@ -41,6 +56,8 @@ Aktuelle gemeinsame Mechaniken:
 - [Begrenzte Stack-Sichtung](top-stack-inspection.md): unabhängige Typfilter,
   Aufnahmegrenzen und Preise, private Restreihenfolge oder Mischen sowie
   gemeinsame Installations-, Spiel- und Aktivierungseinstiege.
+
+- [Gedeckte Creditfelder nach erfolgreichem Run](central-run-credit-banks.md): getrennte Zentralfortfelder, öffentliche Einnahmen und zuggebundener Verfall.
 
 - [Einkommen nach erfolglosen Runs](unsuccessful-run-income.md): örtlicher Erstnachweis,
   unabhängige Quellen und fortsetzbare Gewinne über den gemeinsamen Credit-Owner.
@@ -72,7 +89,7 @@ Aktuelle gemeinsame Mechaniken:
   konkrete Heap-Programme, getrennte Quellen und rabattierte spätere Installation.
 
 - [Offene Ersatzteile mit verzögerter Handelswahl](reserve-trade.md): Handkarte
-  vorbereiten, am nächsten Zugbeginn verkaufen, regulär installieren oder zurücknehmen;
+  vorbereiten, am nächsten Zugbeginn verkaufen oder vergünstigt installieren,
   unabhängige Quellen und fortsetzbare Installation.
 
 - [Icebreaker-Stärkevergleich und eigene Stealth-Vorräte](icebreaker-strength-payment.md):

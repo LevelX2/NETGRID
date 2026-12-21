@@ -45,8 +45,8 @@ it.each(["de", "en", "fr"] as const)(
     }) as unknown as ChronicleTranslate;
     const installed = install(start(), 715).state;
     const f = fixture();
-    f.state.runner.credits = 1;
-    const paid = apply(f.state, repair(f.state, f.target, [2]));
+    f.state.runner.credits = 2;
+    const paid = apply(f.state, repair(f.state, f.target, [1]));
     const empty = apply(paid, repair(paid, f.second, [1]));
     for (const [kind, state] of [
       ["install", installed],
@@ -83,7 +83,7 @@ it.each(["de", "en", "fr"] as const)(
           /Aktion ausgeführt|Auswahl aufgelöst|missing|undefined/,
         );
         if (kind === "install") {
-          expect(html).toContain("3");
+          expect(html).toContain("2");
           const visibleSource = (
             side === "runner" ? view.own.rig! : view.opponent.rig!
           ).find((c) => c.definitionId === 715)!;
@@ -95,7 +95,7 @@ it.each(["de", "en", "fr"] as const)(
             "maintenance-credits",
             locale,
           );
-          expect(badge.label).toContain("3");
+          expect(badge.label).toContain("2");
           expect(badge.tooltip).toMatch(
             /normale Wartungsaktionen|normal maintenance actions|actions normales de maintenance/,
           );
@@ -105,7 +105,8 @@ it.each(["de", "en", "fr"] as const)(
             cards[kind === "paid" ? 701 : 689]!.title,
           );
           expect(item.description).toMatch(/Credits|credits|crédits/);
-          expect(html).toContain(kind === "paid" ? "2" : "1");
+          expect(item.title).toContain(item.description);
+          expect(html).toContain("1");
           if (kind === "empty") {
             expect(item.description).toMatch(/getrasht|trashed|effacé/);
             expect(html).toMatch(/getrasht|trashed|effacé/);

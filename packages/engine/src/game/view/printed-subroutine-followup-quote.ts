@@ -109,9 +109,15 @@ export function corpPrintedSubroutineFollowupQuote(
   });
   if (hasUnprovenInstalledRunnerVisibility(state))
     return unknown("hidden_runner_support");
+  // Earlier routines have already resolved or been broken. Only a
+  // remaining suffix would make the direct follow-up projection incomplete.
+  const packet = effectiveIceRunSubroutines(state, sourceId, definitionFor(state, sourceId));
+  const current = packet[receipt.subroutineIndex];
   if (
-    effectiveIceRunSubroutines(state, sourceId, definitionFor(state, sourceId))
-      .length !== 1
+    quote.subroutineIndex !== receipt.subroutineIndex ||
+    receipt.subroutineIndex !== packet.length - 1 ||
+    current?.type !== "choose_mode" ||
+    current.id !== receipt.originalSubroutine.id
   )
     return unknown("current_mode_projection_unavailable");
   const afterMode = projectPrintedSubroutineModeCost(state, sourceId, mode);

@@ -173,6 +173,11 @@ export type RunnerPersistentInstallEvaluation = {
   memoryAfterInstall?: number;
   protectedCreditReserve?: number;
   safeInstallTargetCredits?: number;
+  incomeRecovery?: {
+    incomePerClick: number;
+    recoveryClicks: number;
+    creditGain: number;
+  };
   installedSameDefinitionCount: number;
   installedSameFunctionalGroupCount: number;
   engineAssessment: RunnerPersistentEngineAssessment;
@@ -223,9 +228,11 @@ export type RunnerHandDevelopmentEvaluation = {
   priority: number;
   installPreparation?: {
     kind:
+      | "finite_breaker_pool"
       | "normal_maintenance_funding"
       | "normal_maintenance_discount"
       | "program_install_discount"
+      | "access_trash_discount"
       | "runner_installation_reward";
     actionId: string;
     receiverCardIds: string[];

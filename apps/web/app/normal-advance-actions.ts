@@ -65,27 +65,41 @@ export function normalAdvanceActionPresentation(
     (ids.length === 0 && amount !== 1)
   )
     throw Error("normal_advance_menu_presentation_invalid");
-  const sources = ids
-    .map((id, index) => {
-      const source = publicCardTitle(Number(id), cards, locale);
-      if (
-        !source ||
-        !Number.isSafeInteger(Number(positions[index])) ||
-        Number(positions[index]) < 1
-      )
-        throw Error("normal_advance_menu_source_missing");
-      return Number(payload.normalAdvanceRewardSourceCount) > 1
-        ? actionPresentationText(locale, "actionAdvanceSourcePosition", {
-            source,
-            position: positions[index]!,
-          })
-        : source;
-    })
-    .join(" + ");
-  const label = actionPresentationText(
-    locale,
-    sources ? "actionAdvanceWithSources" : "actionAdvanceOneCounter",
-    { sources, amount: Number(amount) },
+  const sources = ids.map((id, index) => {
+    const source = publicCardTitle(Number(id), cards, locale);
+    if (
+      !source ||
+      !Number.isSafeInteger(Number(positions[index])) ||
+      Number(positions[index]) < 1
+    )
+      throw Error("normal_advance_menu_source_missing");
+    return source;
+  });
+  const showPositions = Number(sourceCount) > 1;
+  const headline = actionPresentationText(locale, "actionAdvanceAmount", {
+    amount: Number(amount),
+  });
+  const groups = new Map<string, string[]>();
+  sources.forEach((source, index) => {
+    const group = groups.get(source) ?? [];
+    group.push(`#${positions[index]}`);
+    groups.set(source, group);
+  });
+  const shortSources = Array.from(groups, ([source, slots]) =>
+    showPositions ? `${source} ${slots.join(", ")}` : source,
   );
-  return { label, tooltip: label };
+  const details = sources.map((source, index) =>
+    showPositions
+      ? actionPresentationText(locale, "actionAdvanceSourcePosition", {
+          source,
+          position: positions[index]!,
+        })
+      : source,
+  );
+  const tooltip = actionPresentationText(
+    locale,
+    sources.length ? "actionAdvanceWithSources" : "actionAdvanceOneCounter",
+    { sources: details.join(" + "), amount: Number(amount) },
+  );
+  return { label: [headline, ...shortSources].join("\n"), tooltip };
 }

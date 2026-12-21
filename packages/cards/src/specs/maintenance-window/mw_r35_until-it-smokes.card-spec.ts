@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Jusqu’à la fumée",
+        rulesText:
+          "Effectuez un piratage du HQ ou de la R&D. Si ce piratage réussit sur le fort choisi et que, pendant ce piratage et avant ou au moment de sa réussite, vous avez surchargé au moins 1 de vos cartes installées avec sa propre capacité normale, accédez à 2 cartes supplémentaires stockées dans ce fort.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("central_run_with_overload_access_bonus"),
+            actionLabel: "Pirater le HQ ou la R&D avec des accès supplémentaires sous condition",
+          },
+        ],
+      },
       de: {
         title: "Bis es raucht",
         rulesText:

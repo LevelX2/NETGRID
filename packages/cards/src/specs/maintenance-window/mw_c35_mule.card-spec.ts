@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When this encounter begins, you may put 1 wear counter on Mule. If you do, add the following subroutine before its other subroutines for this encounter: “→ Trash 1 face-up installed Runner program of your choice.”\n→ The Runner loses up to 2 credits.\n→ End the run.",
+      "When this encounter begins, you may put 1 wear counter on Mule. If you do, add the following subroutine before its other subroutines for this encounter: “→ Trash 1 face-up installed Runner program of your choice.”\n→ The Runner loses 2 credits, or all remaining credits if fewer.\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Mule",
+        rulesText:
+          "Au début de cette rencontre, vous pouvez placer 1 marqueur de tension sur Mule. Si vous le faites, ajoutez la routine suivante avant ses autres routines pour cette rencontre : « → Effacez 1 programme du Runner installé face visible, à votre choix. »\n→ Le Runner perd 2 crédits, ou tous ses crédits restants s’il en a moins.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Maultier",
         rulesText:
-          "Bei Begegnungsbeginn darfst du 1 Verschleißmarker auf Maultier legen. Wenn du das tust, füge für diese Begegnung vor seinen übrigen Subroutinen hinzu: „→ Trashe 1 offen installiertes Runnerprogramm deiner Wahl.“\n→ Der Runner verliert bis zu 2 Credits.\n→ Beende den Run.",
+          "Bei Begegnungsbeginn darfst du 1 Verschleißmarker auf Maultier legen. Wenn du das tust, füge für diese Begegnung vor seinen übrigen Subroutinen hinzu: „→ Trashe 1 offen installiertes Runnerprogramm deiner Wahl.“\n→ Der Runner verliert 2 Credits, soweit vorhanden.\n→ Beende den Run.",
       },
     },
   },

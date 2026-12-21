@@ -18,7 +18,7 @@ import {
   trimRd,
 } from "./fixture";
 
-it("privately reorders four, draws the chosen top card, and repeats for another action", () => {
+it("privately reorders three, draws the chosen top card, and repeats for another action", () => {
   const f = fixture(),
     before = structuredClone(f.state);
   const rd = before.corp.rd.slice(),
@@ -29,9 +29,9 @@ it("privately reorders four, draws the chosen top card, and repeats for another 
   expect(state.corp.hq).toEqual(hq);
   expect(state.pendingChoice?.kind).toBe("select_cards");
   expect(state.pendingChoice?.options.map((o) => o.value)).toEqual(
-    rd.slice(0, 4),
+    rd.slice(0, 3),
   );
-  const order = [rd[2]!, rd[0]!, rd[3]!, rd[1]!];
+  const order = [rd[2]!, rd[0]!, rd[1]!];
   expect(state.pendingChoice?.selectionOrdering).toBe("ordered");
   expect(
     getPlayerView(state, "corp").pendingChoice?.deckTopOrderPresentation,
@@ -40,7 +40,7 @@ it("privately reorders four, draws the chosen top card, and repeats for another 
     getPlayerView(state, "corp").pendingChoice?.options.map(
       (o) => o.card?.instanceId,
     ),
-  ).toEqual(rd.slice(0, 4));
+  ).toEqual(rd.slice(0, 3));
   const reconnected = structuredClone(state);
   expect(getPlayerView(reconnected, "corp").pendingChoice).toEqual(
     getPlayerView(state, "corp").pendingChoice,
@@ -48,7 +48,7 @@ it("privately reorders four, draws the chosen top card, and repeats for another 
   expect(getPlayerView(reconnected, "runner").pendingChoice).toBeUndefined();
   state = chooseCards(state, order);
   expect(state.corp.hq).toEqual([...hq, order[0]]);
-  expect(state.corp.rd).toEqual([...order.slice(1), ...rd.slice(4)]);
+  expect(state.corp.rd).toEqual([...order.slice(1), ...rd.slice(3)]);
   expect(state.corpHandArchiveSequence).toBeUndefined();
   expect(state.pendingChoice).toBeUndefined();
   expect(state.cardInstances[f.source]!.maintenance).toBeUndefined();
@@ -56,13 +56,12 @@ it("privately reorders four, draws the chosen top card, and repeats for another 
   const secondRd = state.corp.rd.slice();
   state = apply(state, activation(state, f.source));
   expect(state.pendingChoice?.options.map((o) => o.value)).toEqual(
-    secondRd.slice(0, 4),
+    secondRd.slice(0, 3),
   );
   state = chooseCards(state, [
     secondRd[1]!,
     secondRd[0]!,
     secondRd[2]!,
-    secondRd[3]!,
   ]);
   expect(state.corp.hq.at(-1)).toBe(secondRd[1]);
   expect(state.corp.rd).toEqual([secondRd[0], ...secondRd.slice(2)]);
@@ -73,20 +72,20 @@ it("privately reorders four, draws the chosen top card, and repeats for another 
   const events = getPlayerView(state, "runner").publicEvents.slice(
     getPlayerView(before, "runner").publicEvents.length,
   );
-  for (const id of rd.slice(0, 4))
+  for (const id of rd.slice(0, 3))
     expect(JSON.stringify(events)).not.toContain(id);
   assertReplay(before, state);
 });
 
 it.each([0, 1, 2, 3, 4, 6])(
-  "automatically uses all available top cards up to four at R&D size %s; empty R&D still draws and loses",
+  "automatically uses all available top cards up to three at R&D size %s; empty R&D still draws and loses",
   (size) => {
     const f = fixture();
     trimRd(f.state, size);
     const before = structuredClone(f.state),
       rd = before.corp.rd.slice();
     let state = apply(before, activation(before, f.source));
-    const count = Math.min(4, size);
+    const count = Math.min(3, size);
     const order = rd.slice(0, count).reverse();
     if (count > 1) {
       expect(state.corp.hq).toEqual(before.corp.hq);
@@ -116,16 +115,16 @@ it.each([0, 1, 2, 3, 4, 6])(
 it("rejects foreign, missing, duplicate and stale private choices without mutation or identity disclosure", () => {
   const f = fixture();
   const state = apply(f.state, activation(f.state, f.source));
-  const ids = state.corp.rd.slice(0, 4),
+  const ids = state.corp.rd.slice(0, 3),
     c = state.pendingChoice!;
   const action = offer(state, "corp", (a) => a.type === "resolve_choice");
   const originalHash = hashState(state);
   for (const selectedOptionIds of [
     [],
     ["count_0"],
-    ids.slice(0, 3),
-    [ids[0]!, ids[0]!, ids[2]!, ids[3]!],
-    [...ids.slice(0, 3), state.corp.rd[4]!],
+    ids.slice(0, 2),
+    [ids[0]!, ids[0]!, ids[2]!],
+    [...ids.slice(0, 2), state.corp.rd[3]!],
   ]) {
     const result = applyAction(state, {
       matchId: state.matchId,
@@ -165,7 +164,7 @@ it("uses the ordinary draw pipeline with Strategic Planning Group, including dec
     before = structuredClone(f.state),
     rd = before.corp.rd.slice();
   let state = apply(before, activation(before, f.source));
-  state = chooseCards(state, [rd[2]!, rd[0]!, rd[3]!, rd[1]!]);
+  state = chooseCards(state, [rd[2]!, rd[0]!, rd[1]!]);
   expect(state.pendingChoice?.source).toContain(
     "strategic_planning_group_draw",
   );

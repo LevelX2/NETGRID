@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run, and trash Puzzle at end of turn.\n*End the run, and trash Puzzle at end of turn.",
     localizations: {
+      fr: {
+        title: "Énigme",
+        rulesText:
+          "*Mettez fin au piratage et effacez « Énigme » à la fin du tour.\n*Mettez fin au piratage et effacez « Énigme » à la fin du tour.",
+      },
       de: {
         title: "Rätsel",
         rulesText:

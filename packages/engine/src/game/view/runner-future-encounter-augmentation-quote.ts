@@ -1,3 +1,7 @@
+import {
+  openEncounterStrengthCopy,
+  resolveEncounterStrengthCopy,
+} from "../run/encounter-strength-copy";
 import type {
   GameState,
   VisibleCard,
@@ -39,7 +43,8 @@ export function runnerFutureEncounterAugmentationQuote(
   )?.iceEncounter;
   if (
     effect?.kind !== "optional_counter_for_subroutine" &&
-    effect?.kind !== "optional_strength_with_encounter_end_counter"
+    effect?.kind !== "optional_strength_with_encounter_end_counter" &&
+    effect?.kind !== "copy_current_rezzed_ice_strength"
   )
     return undefined;
   if (
@@ -83,7 +88,12 @@ export function runnerFutureEncounterAugmentationQuote(
   delete projected.run.encounterEndIceCounters;
   delete projected.run.encounterTemporaryIceStrengthModifiers;
   delete projected.run.encounterTemporaryTraceCredits;
-  openEncounterAugmentation(projected, ice.instanceId);
+  const copy = effect.kind === "copy_current_rezzed_ice_strength";
+  if (copy) {
+    if (!openEncounterStrengthCopy(projected, ice.instanceId)) return undefined;
+  } else {
+    openEncounterAugmentation(projected, ice.instanceId);
+  }
   projected.stateVersion += 1;
   const choice: GameState["pendingChoice"] = (projected as GameState)
     .pendingChoice;
@@ -93,13 +103,30 @@ export function runnerFutureEncounterAugmentationQuote(
   );
   if (!choice || !offer)
     throw Error("future_encounter_augmentation_offer_missing");
-  resolveEncounterAugmentation(projected, offer, {
-    matchId: projected.matchId,
-    side: "corp",
-    actionId: offer.actionId,
-    clientKnownStateVersion: projected.stateVersion,
-    selectedChoices: { choiceId: choice.choiceId, selectedOptionIds: ["use"] },
-  });
+  const optionId = copy
+    ? choice.options
+        .filter((o) => o.id !== "decline" && o.selectable !== false)
+        .sort(
+          (a, b) =>
+            Number(b.metadata?.strength) - Number(a.metadata?.strength) ||
+            a.id.localeCompare(b.id),
+        )[0]?.id
+    : "use";
+  if (!optionId) return undefined;
+  (copy ? resolveEncounterStrengthCopy : resolveEncounterAugmentation)(
+    projected,
+    offer,
+    {
+      matchId: projected.matchId,
+      side: "corp",
+      actionId: offer.actionId,
+      clientKnownStateVersion: projected.stateVersion,
+      selectedChoices: {
+        choiceId: choice.choiceId,
+        selectedOptionIds: [optionId],
+      },
+    },
+  );
   const quote = visibleEffectiveEncounteredIceRunQuote(
     projected,
     ice.instanceId,

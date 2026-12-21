@@ -219,7 +219,7 @@ describe("Maintenance Window state-action chronicle", () => {
           );
           expect(item.title).not.toMatch(/unbekannt|unknown|inconnue?/u);
           expect(item.title).toMatch(/Wartung|maintenance/u);
-          expect(item.title).toContain(card.cardType === "ice" ? "HQ" : "1");
+          expect(item.title).toContain(card.cardType === "ice" ? locale === "fr" ? "QG" : "HQ" : "1");
           if (locale === "de") {
             const plain = formatChronicleEvent(event, viewer, {
               cardTitle: card.title,
@@ -309,7 +309,7 @@ describe("Maintenance Window state-action chronicle", () => {
                 ctx.translate("details.subroutineModeChoiceOpened", {
                   source:
                     ctx.cardPresentationsById[card.cardDefinitionId]!.title,
-                  number: 1,
+                  number: card.cardDefinitionId === 705 ? 2 : 1,
                 }),
               );
             if (phase === normal || phase === overloaded)
@@ -327,12 +327,10 @@ describe("Maintenance Window state-action chronicle", () => {
                   subject,
                   source,
                   outcome: ctx.translate(
-                    card.cardDefinitionId === 658
-                      ? "details.modeCreditsLost"
-                      : card.cardDefinitionId === 705
-                        ? "details.modeActionsLost"
-                        : "details.modePaymentRequired",
-                    { amount: 1 },
+                    card.cardDefinitionId === 659
+                      ? "details.modePaymentRequired"
+                      : "details.modeCreditsLost",
+                    { amount: card.cardDefinitionId === 705 ? 2 : 1 },
                   ),
                 }),
               );

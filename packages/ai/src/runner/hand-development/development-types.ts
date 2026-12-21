@@ -1,3 +1,4 @@
+import type { RunnerStrategicProgramSearchTarget } from "./search-target-types";
 import type {
   RunnerDevelopmentFundingMilestone,
   RunnerFundingRouteAssessment,
@@ -70,10 +71,26 @@ export type RunnerDevelopmentSignal = (
   developmentFundingMilestone?: RunnerDevelopmentFundingMilestone;
   fundingRouteActionIds?: string[];
   fundingRouteAssessment?: RunnerFundingRouteAssessment;
-  priorityClass: "P3" | "P4" | "P5" | "P6";
+  priorityClass: "P2" | "P3" | "P4" | "P5" | "P6";
   value: number;
   evidenceCode: string;
   evidenceCodes?: string[];
+  centralRunChoice?: {
+    choiceId: string;
+    actionId: string;
+    stateVersion: number;
+    sourceCardId: string;
+    selectedOptionId: string;
+  };
+  startInstallOverloadChoice?: { choiceId: string; actionId: string; stateVersion: number; sourceCardId: string; selectedOptionId: "overload" | "decline" };
+  hardwareRevealChoice?: { choiceId: string; actionId: string; stateVersion: number; sourceCardId: string; selectedOptionId: string };
+  freeMaintenanceChoice?: {
+    choiceId: string;
+    actionId: string;
+    stateVersion: number;
+    sourceCardId: string;
+    selectedOptionId: string;
+  };
   optionalGripInstallChoice?: {
     choiceId: string;
     actionId: string;
@@ -101,6 +118,7 @@ export type RunnerDevelopmentSignal = (
     selectedOptionIds: string[];
     paidCredits: number;
   };
+  normalMaintenanceWearChoice?: { choiceId: string; actionId: string; stateVersion: number; sourceCardId: string; selectedOptionId: string };
   normalMaintenanceDrawChoice?: {
     choiceId: string;
     choiceSource:
@@ -153,22 +171,14 @@ export type RunnerDevelopmentSignal = (
     sourceCardInstanceId: string;
     sourceDefinitionId: number;
     targetDefinitionId: number;
-    targetPurpose:
-      | "recurring_breaker_economy"
-      | "memory_support"
-      | "rd_pressure_support"
-      | "hq_pressure_support";
+    targetPurpose: RunnerStrategicProgramSearchTarget["purpose"];
     plannedAtStateVersion: number;
   };
   programSearchCommitment?: {
     sourceCardInstanceId: string;
     sourceDefinitionId: number;
     targetDefinitionId: number;
-    targetPurpose:
-      | "recurring_breaker_economy"
-      | "memory_support"
-      | "rd_pressure_support"
-      | "hq_pressure_support";
+    targetPurpose: RunnerStrategicProgramSearchTarget["purpose"];
     plannedAtStateVersion: number;
     selectedActionId?: string;
     selectedAtStateVersion?: number;

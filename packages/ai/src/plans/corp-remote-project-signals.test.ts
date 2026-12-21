@@ -80,15 +80,19 @@ describe("resident Corp scoring remote project", () => {
         ...buildAiDecisionInputDto(nativeInput),
         ownRemoteDoctrineProfile: doctrine(),
       };
+      const observations: import("../corp/scoring-remote/scoring-remote-types").CorpRemoteSiteObservation[] =
+        [];
       const [signal] = buildCorpScoringRemoteDiscovery({
         input: currentInput,
+        observeSites: (value) => observations.push(value),
         previous: previous ? previousPortfolio(previous) : undefined,
         scoreProjects: [],
         ambushes: [],
         availableRemoteRezCredits: state.corp.credits,
       });
       if (!signal) throw new Error("Missing resident scoring remote");
-      return { signal, currentInput, nativeInput };
+      expect(observations).toHaveLength(1);
+      return { signal, currentInput, nativeInput, sites: observations[0] };
     }
 
     const position = basicAction(setup, "corp", "mandatory_draw");
@@ -103,6 +107,15 @@ describe("resident Corp scoring remote project", () => {
     beginCorpDevelopmentTurn(position);
 
     const before = discover(position);
+    expect(before.sites).toMatchObject({
+      gate: "open",
+      policy: "reuse",
+      target: "r1",
+      sites: expect.arrayContaining([
+        expect.objectContaining({ server: "r1", placement: "reusable" }),
+        expect.objectContaining({ server: "new_remote", placement: "new" }),
+      ]),
+    });
     expect(before.signal.target).toMatchObject({
       status: "bound",
       serverId: "r1",
@@ -111,6 +124,15 @@ describe("resident Corp scoring remote project", () => {
     const spent = basicAction(position, "corp", "gain_credit");
     expect(spent.corp.clicks).toBe(0);
     const after = discover(spent, before.signal);
+    expect(after.sites).toMatchObject({
+      gate: "open",
+      policy: "retained",
+      target: "r1",
+      sites: expect.arrayContaining([
+        expect.objectContaining({ server: "r1", retained: true }),
+        expect.objectContaining({ server: "new_remote", retained: false }),
+      ]),
+    });
     expect(
       after.currentInput.legalActions.some(
         (action) => action.type === "install_card",
@@ -888,7 +910,10 @@ function executedRemoteInstall() {
       },
     },
   ] as AiDecisionInput["eventTail"];
-  const rootId = expectedPlanId("corp.establish_scoring_remote", "strategic-score-remote");
+  const rootId = expectedPlanId(
+    "corp.establish_scoring_remote",
+    "strategic-score-remote",
+  );
   const previous = {
     side: "corp",
     stateVersion: 9,

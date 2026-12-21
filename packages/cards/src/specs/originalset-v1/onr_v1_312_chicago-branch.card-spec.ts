@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Succursale de Chicago",
+        rulesText:
+          "A, [3] : placez deux pions d’avancement sur une carte installée qui peut être avancée.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_distribute_advancement_counters",
+            ),
+            actionLabel: "Placer deux pions d’avancement",
+          },
+        ],
+      },
       de: {
         title: "Niederlassung Chicago",
         rulesText:

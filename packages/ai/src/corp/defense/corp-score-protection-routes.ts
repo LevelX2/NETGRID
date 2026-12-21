@@ -1,3 +1,4 @@
+import { visibleCorpIceDefenseProfile } from "../../runtime/semantic-runtime-corp-effective-defense";
 import { isRemoteServerId } from "@netgrid/shared";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
@@ -72,6 +73,7 @@ type CorpScoreProtectionInstallRouteScan = Readonly<{
     sourceCardInstanceId: string;
     targetServerId: string;
     stateVersion: number;
+    concealedRig: boolean;
   }>[];
   fundingGap?: number;
   directInstallRouteState:
@@ -86,6 +88,10 @@ export function corpScoreProtectionInstallRouteScan(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   project: CorpScoreProjectSignal,
+  observe?: (
+    project: CorpScoreProjectSignal,
+    p: CorpFundedIceInstallRouteProjection,
+  ) => void,
 ): CorpScoreProtectionInstallRouteScan {
   const need = project.protectionNeed;
   if (
@@ -170,9 +176,22 @@ export function corpScoreProtectionInstallRouteScan(
           })
         : readPostInstallFortRunQuote(snapshotBinding)
       : undefined;
+    // A concealed rig invalidates the run forecast. A first, paid layer
+    // can still create an empty scoring site and release one slot in HQ.
+    const concealedRig =
+      need.targetServerId === "new_remote" &&
+      installSnapshot?.status === "unknown" &&
+      installSnapshot.reason === "post_install_fort_quote_incomplete" &&
+      installSnapshot.engineReason === "hidden_background_source" &&
+      action.payload?.postInstallRezQuoteCostKind === "fixed" &&
+      action.payload.postInstallRezQuoteMandatoryAgendaPointCost === 0 &&
+      action.payload.postInstallRezQuoteMandatoryAdditionalCostKind ===
+        undefined &&
+      action.payload.postInstallRezQuoteDomain === "single_source_rez";
     const boundedInstallPreparation =
-      source && installSnapshot?.status === "known"
+      source && (installSnapshot?.status === "known" || concealedRig)
         ? {
+            concealedRig,
             actionId: action.actionId,
             sourceCardInstanceId: source.instanceId,
             targetServerId: need.targetServerId,
@@ -220,6 +239,7 @@ export function corpScoreProtectionInstallRouteScan(
       projectedInstallCredits,
       projectedInstallClicks,
     });
+    observe?.(project, projection);
     return [
       {
         candidate,
@@ -336,45 +356,86 @@ export function corpScoreProtectionStagingInstallSignal(
     input,
     candidate.sourceCardInstanceId,
   );
-  const definition = planningCardFactsByDefinitionId(candidate.sourceDefinitionId);
+  const definition = planningCardFactsByDefinitionId(
+    candidate.sourceDefinitionId,
+  );
   const action = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,
   );
-  const sourceDefense = corpIceInstallDefenseProfile(
-    input,
-    action,
-    source,
-    serverId,
+  const concealedRig = scan.boundedInstallPreparations.some(
+    (entry) => entry.actionId === candidate.actionId && entry.concealedRig,
   );
-  if (!sourceDefense) return undefined;
   const startsFirstScoreProtectionLayer =
     serverId === "new_remote" || existingRemote?.ice.length === 0;
-  const reinforcesExistingIceRole =
-    corpHandDuplicateCount(input, candidate.sourceDefinitionId) > 1 ||
-    existingRemote?.ice.some(
-      (ice) => ice.definitionId === candidate.sourceDefinitionId,
-    ) === true;
-  const boundedConditionalDeterrence =
-    source !== undefined &&
-    (sourceDefense.hasDirectEncounterCostOrDamage ||
-      sourceDefense.hasEncounterDisruption ||
-      ((startsFirstScoreProtectionLayer || reinforcesExistingIceRole) &&
-        sourceDefense.hasMeaningfulTaxOrDamage));
   if (
     source?.definitionId !== candidate.sourceDefinitionId ||
-    definition?.type !== "ice" ||
-    // An additional conditional layer must not spend the funding reserved for
-    // a certified stopping route. The existing layer already supplies staging;
-    // the unresolved need is now money for effective protection.
-    (!startsFirstScoreProtectionLayer &&
-      !sourceDefense.hasImmediateStop &&
-      scan.directInstallRouteState.knowledge === "known" &&
-      scan.directInstallRouteState.disposition === "funding_only" &&
-      typeof scan.fundingGap === "number" &&
-      scan.fundingGap > 0) ||
-    (!sourceDefense.hasImmediateStop && !boundedConditionalDeterrence)
-  ) {
+    definition?.type !== "ice"
+  )
     return undefined;
+  // With the match at risk on a central, leave extra speculative staging
+  // to a later decision. Defense still verifies the actual payment route.
+  if (
+    serverId === "new_remote" &&
+    centralAllocation?.status === "known" &&
+    centralAllocation.evidence[centralAllocation.selectedServerId].threat ===
+      "terminal" &&
+    input.playerView.servers.some(
+      (s) => isRemoteServerId(s.id) && s.root.length === 0 && s.ice.length > 0,
+    )
+  )
+    return undefined;
+  if (concealedRig) {
+    // Printed stopping potential is a reason to prepare, never a forecast of the encounter.
+    if (!visibleCorpIceDefenseProfile(source).hasImmediateStop)
+      return undefined;
+    if (
+      serverId !== "new_remote" ||
+      project.phase !== "install_agenda" ||
+      !input.playerView.own.gripOrHq.some(
+        (card) => card.instanceId === source.instanceId,
+      ) ||
+      input.playerView.servers.some(
+        (server) =>
+          isRemoteServerId(server.id) &&
+          server.root.length === 0 &&
+          server.ice.length > 0,
+      ) ||
+      !corpScorePreparationPressure(input, project)
+    )
+      return undefined;
+  } else {
+    const sourceDefense = corpIceInstallDefenseProfile(
+      input,
+      action,
+      source,
+      serverId,
+    );
+    if (!sourceDefense) return undefined;
+    const reinforcesExistingIceRole =
+      corpHandDuplicateCount(input, candidate.sourceDefinitionId) > 1 ||
+      existingRemote?.ice.some(
+        (ice) => ice.definitionId === candidate.sourceDefinitionId,
+      ) === true;
+    const boundedConditionalDeterrence =
+      source !== undefined &&
+      (sourceDefense.hasDirectEncounterCostOrDamage ||
+        sourceDefense.hasEncounterDisruption ||
+        ((startsFirstScoreProtectionLayer || reinforcesExistingIceRole) &&
+          sourceDefense.hasMeaningfulTaxOrDamage));
+    if (
+      // An additional conditional layer must not spend the funding reserved for
+      // a certified stopping route. The existing layer already supplies staging;
+      // the unresolved need is now money for effective protection.
+      (!startsFirstScoreProtectionLayer &&
+        !sourceDefense.hasImmediateStop &&
+        scan.directInstallRouteState.knowledge === "known" &&
+        scan.directInstallRouteState.disposition === "funding_only" &&
+        typeof scan.fundingGap === "number" &&
+        scan.fundingGap > 0) ||
+      (!sourceDefense.hasImmediateStop && !boundedConditionalDeterrence)
+    ) {
+      return undefined;
+    }
   }
   if (
     !actionMatchesCurrentDecision(input, action) ||
@@ -394,8 +455,9 @@ export function corpScoreProtectionStagingInstallSignal(
     return undefined;
   }
   if (
+    !concealedRig &&
     corpIceInstallPositionEffect(input, action, source, serverId) !==
-    "not_excluded_by_position"
+      "not_excluded_by_position"
   ) {
     return undefined;
   }
@@ -427,6 +489,16 @@ export function corpScoreProtectionStagingInstallSignal(
   ) {
     return undefined;
   }
+  if (
+    concealedRig &&
+    !corpScoreProtectionStagingRezPortfolioIsNearTermFundable(
+      input,
+      project,
+      action,
+      0,
+    )
+  )
+    return undefined;
   const completesBoundedScoreProtectionMaturity =
     existingRemote?.ice.length === 1 &&
     corpScoreProjectNeedsProtectionMaturity(project);
@@ -469,12 +541,14 @@ export function corpScoreProtectionStagingInstallSignal(
     ice: [...(existingRemote?.ice ?? []), source],
     root: existingRemote?.root ?? [],
   };
-  const rushRisk = assessCorpScoreRushRisk({
-    input,
-    server: projectedServer,
-    agendaPoints: project.agendaPoints,
-    remainingAdvancementClicks,
-  });
+  const rushRisk = concealedRig
+    ? undefined
+    : assessCorpScoreRushRisk({
+        input,
+        server: projectedServer,
+        agendaPoints: project.agendaPoints,
+        remainingAdvancementClicks,
+      });
   return {
     kind: "score_protection_staging_install",
     defenseId: `score-protection-staging-install:${project.projectId}:${candidate.actionId}`,
@@ -486,10 +560,12 @@ export function corpScoreProtectionStagingInstallSignal(
     actionId: candidate.actionId,
     sourceCardInstanceId: candidate.sourceCardInstanceId,
     sourceDefinitionId: candidate.sourceDefinitionId,
-    ...(rushRisk.reason === "unmodeled_access_path"
-      ? { developmentRisk: rushRisk.reason }
+    ...(!rushRisk || rushRisk.reason === "unmodeled_access_path"
+      ? { developmentRisk: "unmodeled_access_path" as const }
       : {}),
-    evidenceCode: `score_protection_staging_install:${project.projectId}:${serverId}:development_risk_${rushRisk.reason}`,
+    evidenceCode: rushRisk
+      ? `score_protection_staging_install:${project.projectId}:${serverId}:development_risk_${rushRisk.reason}`
+      : `score_protection_staging_install:${project.projectId}:${serverId}:concealed_rig_access_unknown`,
   };
 }
 
@@ -498,6 +574,7 @@ export function corpPreparedScoreProjectHasExecutableCurrentStep(
   candidates: readonly ActionSemanticCandidate[],
   project: CorpScoreProjectSignal,
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
+  allowStaging: boolean,
 ): boolean {
   if (
     project.feasible &&
@@ -517,17 +594,18 @@ export function corpPreparedScoreProjectHasExecutableCurrentStep(
   const scan = corpScoreProtectionInstallRouteScan(input, candidates, project);
   return (
     scan.productiveRoutes.length > 0 ||
-    candidates.some(
-      (candidate) =>
-        corpScoreProtectionStagingInstallSignal(
-          input,
-          candidate,
-          project,
-          scan,
-          candidates,
-          centralAllocation,
-        ) !== undefined,
-    )
+    (allowStaging &&
+      candidates.some(
+        (candidate) =>
+          corpScoreProtectionStagingInstallSignal(
+            input,
+            candidate,
+            project,
+            scan,
+            candidates,
+            centralAllocation,
+          ) !== undefined,
+      ))
   );
 }
 
@@ -637,6 +715,7 @@ function corpScoreProtectionStagingRezPortfolioIsNearTermFundable(
   input: AiDecisionInput,
   project: CorpScoreProjectSignal,
   action: LegalAction,
+  creditCapacity = 3,
 ): boolean {
   const need = project.protectionNeed;
   if (!need) return false;
@@ -684,8 +763,47 @@ function corpScoreProtectionStagingRezPortfolioIsNearTermFundable(
       pendingRezCredits -
       input.playerView.own.credits,
   );
-  const standardNextCorpTurnBasicCreditCapacity = 3;
-  return nearTermFundingGap <= standardNextCorpTurnBasicCreditCapacity;
+  return nearTermFundingGap <= creditCapacity;
+}
+
+function corpScorePreparationPressure(
+  input: AiDecisionInput,
+  project: CorpScoreProjectSignal,
+): boolean {
+  const { own, servers } = input.playerView;
+  const remaining = corpScoreRemainingAdvancementClicks(input, project);
+  if (
+    remaining === undefined ||
+    !project.agendaInstanceId ||
+    !own.gripOrHq.some((card) => card.instanceId === project.agendaInstanceId)
+  )
+    return false;
+  const archive = servers.find((server) => server.id === "archives");
+  const exposedOverflow =
+    own.gripOrHq.length > own.maxHandSize &&
+    archive?.ice.length === 0 &&
+    !archive.statuses?.some((status) => status.kind === "run_prohibited");
+  const cards = own.stackOrRdCount;
+  const draw = input.playerView.corpMandatoryBaseDrawQuote?.baseCount;
+  const future = own.corpFutureFlexibleClicks;
+  if (
+    cards === undefined ||
+    draw === undefined ||
+    draw <= 0 ||
+    !Number.isSafeInteger(cards) ||
+    !Number.isSafeInteger(draw)
+  )
+    return false;
+  const windows = Math.floor(cards / draw);
+  if (windows <= 0) return false;
+  if (!future || windows > future.length) return exposedOverflow;
+  // A basic credit now leaves one fewer click for both installations
+  // and advancement before the last known mandatory draw window.
+  const available = future
+    .slice(0, windows)
+    .reduce((sum, n) => sum + n, own.clicks);
+  const required = remaining + 2;
+  return available >= required && (exposedOverflow || available === required);
 }
 
 function scoreProtectionStagingMayBackstopDirectRoute(

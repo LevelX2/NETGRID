@@ -1,3 +1,4 @@
+import { isDeckIconId } from "@netgrid/shared";
 import { DEFAULT_RULES_FORMAT, type RulesFormatId } from "@netgrid/shared";
 import type { CardDefinitionId } from "@netgrid/shared";
 import { aiDeckPoolData } from "@netgrid/runtime-data/ai-deck-pool";
@@ -11,7 +12,7 @@ import {
   PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
 } from "@netgrid/runtime-data/product-default-decks";
 import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
-import { createHash } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import {
   aiSupportStageReady,
   createRuntimeCardsById,
@@ -194,6 +195,7 @@ export function standardDeckGuideRefForSnapshot(
     JSON.stringify(binding.snapshot.cards) !== JSON.stringify(snapshot.cards) ||
     binding.snapshot.identityCardId !== snapshot.identityCardId ||
     binding.snapshot.sourceDeckId !== snapshot.sourceDeckId ||
+    binding.snapshot.name !== snapshot.name ||
     binding.snapshot.side !== snapshot.side
   ) {
     return undefined;
@@ -446,12 +448,26 @@ function resolveSnapshot(
   allowTestCards: boolean,
   rulesFormatId?: RulesFormatId,
 ): DeckSnapshot {
+  if (requestedId === "random_standard") {
+    if (supplied || !rulesFormatId || !cardPool)
+      throw new Error("deck_random_invalid");
+    const eligible = curatedStandardSnapshotBindings.filter(
+      ({ snapshot }) =>
+        snapshot.side === side &&
+        snapshotAllowedForCardPool(snapshot, cardPool, allowTestCards) &&
+        snapshotLegalForFormat(snapshot, rulesFormatId, cardPool),
+    );
+    if (!eligible.length) throw new Error("deck_random_pool_empty");
+    requestedId = eligible[randomInt(eligible.length)]!.snapshot.deckSnapshotId;
+  }
   const snapshot =
     supplied ??
     frozenSnapshots.find(
       (candidate) => candidate.deckSnapshotId === (requestedId || fallbackId),
     );
   if (!snapshot) throw new Error("deck_snapshot_not_found");
+  if (snapshot.iconId !== undefined && !isDeckIconId(snapshot.iconId))
+    throw new Error("deck_snapshot_invalid");
   if (snapshot.side !== side) throw new Error("deck_snapshot_wrong_side");
   if (
     !snapshotAllowedForCardPool(
@@ -742,33 +758,14 @@ export function snapshotLegalForFormat(
   ).ok;
 }
 
-/** An explicit lobby format change re-freezes the same authoritative list. */
-export function rebindSnapshotFormat(
+export function validLobbySnapshot(
   snapshot: DeckSnapshot,
   rulesFormatId: RulesFormatId,
   matchCardPool: MatchCardPool,
-): DeckSnapshot {
-  const sourceProfile = profiles.find(
-    (profile) => profile.profileId === snapshot.formatProfileId,
-  );
-  if (
-    !sourceProfile ||
-    !validateDeckSnapshot(snapshot, { cardsById, profile: sourceProfile }).ok
-  )
-    throw Error("deck_snapshot_invalid");
-  const target = createDeckSnapshot(
-    {
-      ...snapshot,
-      deckId: snapshot.sourceDeckId,
-      createdAt: "",
-      updatedAt: "",
-    },
-    { cardsById, profile: classicFormatProfile(rulesFormatId), matchCardPool },
-    {
-      snapshotId: snapshot.deckSnapshotId,
-      rulesBaselineId: snapshot.rulesBaselineId,
-    },
-  );
-  if (!target.validation.ok) throw Error("deck_format_invalid");
-  return target;
+): boolean {
+  return validateDeckSnapshot(snapshot, {
+    cardsById,
+    profile: classicFormatProfile(rulesFormatId),
+    matchCardPool,
+  }).ok;
 }

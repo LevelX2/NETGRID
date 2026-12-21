@@ -15,6 +15,11 @@ export const cardSpec = {
     rulesText:
       "At the start of each of your turns, gain [1] for each agenda card stored in HQ that you show to Runner.",
     localizations: {
+      fr: {
+        title: "Centre de négociation de la Corpo",
+        rulesText:
+          "Au début de chacun de vos tours, gagnez [1] pour chaque Agenda du HQ que vous montrez au Runner.",
+      },
       de: {
         title: "Konzernverhandlungszentrum",
         rulesText:

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -213,7 +214,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(titles[1244]!.title);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
@@ -238,13 +239,28 @@ it.each(["de", "en", "fr"] as const)(
               }).slice(0, -1),
             );
           if (snapshot === snapshots.at(-1)) {
-            expect(text).toContain(
-              t("details.handDiscardResolved", {
-                source: titles[1244]!.title,
-                subject: t(side === "runner" ? "actor.you" : "actor.runner"),
-                count: mode === "empty" ? 0 : parameters.discard,
-              }).slice(0, -1),
-            );
+            if (mode === "replacement") {
+              expect(text).toContain(titles[369]!.title);
+              expect(text).not.toContain(
+                t("details.handDiscardPending", {
+                  source: titles[1244]!.title,
+                  count: parameters.discard,
+                }).slice(0, -1),
+              );
+            }
+            if (mode === "normal" || mode === "amounts") {
+              expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+              expect(text).toContain(
+                t("details.discardedGrip", { count: parameters.discard }),
+              );
+            } else
+              expect(text).toContain(
+                t("details.handDiscardResolved", {
+                  source: titles[1244]!.title,
+                  subject: t(side === "runner" ? "actor.you" : "actor.runner"),
+                  count: mode === "empty" ? 0 : parameters.discard,
+                }).slice(0, -1),
+              );
             expect(html).toContain(`data-credit-amount="${parameters.gain}"`);
             expect(html).toContain(
               `aria-label="${parameters.gain} ${parameters.gain === 1 ? { de: "Credit", en: "credit", fr: "crédit" }[locale] : { de: "Credits", en: "credits", fr: "crédits" }[locale]}"`,

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\nWhen Runner encounters Roadblock, roll a die. On a 6, derez Roadblock, and Runner automatically passes it; otherwise, add the result to Roadblock's strength for that encounter.",
     localizations: {
+      fr: {
+        title: "Barrage routier",
+        rulesText:
+          "*Mettez fin au piratage.\n\nLorsque le Runner rencontre Barrage routier, lancez un dé. Sur un 6, dérezzez Barrage routier et le Runner franchit automatiquement cette glace. Sinon, ajoutez le résultat à la force de Barrage routier pour cette rencontre.",
+      },
       de: {
         title: "Straßensperre",
         rulesText:

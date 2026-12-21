@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run, put a Pox counter in the fort that was run. Every two Pox counters in a fort require the Corp to pay [1], in addition to any other costs, to install a card inside or on that fort.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Variole",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage, placez un pion Pox dans le fort piraté. Pour chaque tranche de deux pions Pox dans un fort, la Corpo doit payer [1], en plus de tous les autres coûts, pour installer une carte dans ou sur ce fort.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Pocken",
         rulesText:

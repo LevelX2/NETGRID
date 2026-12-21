@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break up to two sentry subroutines on a single piece of ice.\n\n[3]: +1 strength",
     localizations: {
+      fr: {
+        title: "Redécorateur",
+        rulesText:
+          "[1]: Neutralisez jusqu’à deux routines de Sentinelle sur une même glace.\n\n[3]: +1 en force.",
+      },
       de: {
         title: "Umgestalter",
         rulesText:

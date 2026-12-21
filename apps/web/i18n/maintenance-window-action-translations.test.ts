@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import {
   canonicalCapabilityId,
   listPublicCardViews,
@@ -31,6 +32,15 @@ import {
   CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS,
   localizedCardCapabilityActionLabel,
 } from "./card-capability-action-translations";
+
+import { cardSpec as relay } from "../../../packages/cards/src/specs/maintenance-window/mw_c18_priority-relay.card-spec";
+import { cardSpec as repo } from "../../../packages/cards/src/specs/maintenance-window/mw_c70_mika-noll-receiving-clerk.card-spec";
+import {
+  corpDrawDiscardFixture,
+  activateCorpDrawDiscard,
+  exactCorpHand,
+} from "../../../packages/engine/src/test-fixtures/corp-draw-discard-fixture";
+import { applyChoices } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 const cards = listPublicCardViews().filter((card) =>
   card.printings.some((printing) => printing.setId === "maintenance-window"),
@@ -275,6 +285,49 @@ describe("Maintenance Window action languages", () => {
     },
   );
 
+  it("localizes the actual and numbered ICE discard before the private choice and pays only on completion", () => {
+    const { state, sourceId } = corpDrawDiscardFixture({
+      source: repo.identity.cardDefinitionId,
+    });
+    const [other, ice] = exactCorpHand(state, [628, 635]);
+    const amount = repo.engine.abilities[0]!.effects[0]!.gainCredits;
+    const view = getPlayerView(state, "corp");
+    for (const offer of [view, buildMatchPlayerOffer(view)]) {
+      const actions = offer.legalActions.filter(
+        (a) => a.source === sourceId && a.type === "activated_card_ability",
+      );
+      expect(actions).toHaveLength(1);
+      for (const [locale, label] of [
+        ["de", `Wirf 1 ICE aus HQ ab, um ${amount} Credits zu erhalten`],
+        ["en", `Discard 1 piece of ice from HQ to gain ${amount} credits`],
+        ["fr", `Défausser 1 glace du QG pour gagner ${amount} crédits`],
+      ] as const) {
+        expect(actionButtonLabel(actions[0]!, undefined, locale)).toBe(label);
+        expect(
+          boardCardActionLabel(offer, actions[0]!, undefined, locale),
+        ).toBe(label);
+      }
+    }
+    const pending = activateCorpDrawDiscard(state, sourceId);
+    expect(pending.corp.credits).toBe(state.corp.credits);
+    expect(pending.pendingChoice!.options.map((o) => o.value)).toEqual([ice]);
+    expect(getPlayerView(pending, "runner").pendingChoice).toBeUndefined();
+    const result = applyChoices(pending, "corp", [ice!]);
+    expect(result.corp.hq).toEqual([other]);
+    expect(result.corp.rd).toEqual(state.corp.rd);
+    expect(result.corp.credits).toBe(state.corp.credits + amount);
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(result, side).publicEvents.slice(
+        state.eventLog.length,
+      );
+      expect(events.at(-1)!.publicPayload).toMatchObject({
+        corpDiscardCreditsGained: amount,
+        movedCount: 1,
+      });
+      expect(JSON.stringify(events)).not.toContain(ice!);
+    }
+  });
+
   it("uses the UI language for Helix R-4's real engine offer without changing it", () => {
     let state = createGameAfterSetup({
       seed: "priority-relay-action-language",
@@ -300,10 +353,12 @@ describe("Maintenance Window action languages", () => {
     );
     if (!action) throw new Error("Helix R-4's credit action was not offered");
     const original = structuredClone(view);
+    const printed = relay.engine.abilities[0]!.effects[0]!.amount;
+    expect(action.payload?.gainCreditsAmount).toBe(printed);
     for (const [locale, menu] of [
-      ["de", "Erhalte 2 Credits"],
-      ["en", "Gain 2 credits"],
-      ["fr", "Gagner 2 crédits"],
+      ["de", `Erhalte ${printed} Credits`],
+      ["en", `Gain ${printed} credits`],
+      ["fr", `Gagner ${printed} crédits`],
     ] as const) {
       expect(actionButtonLabel(action, undefined, locale)).toBe(menu);
       expect(boardCardActionLabel(view, action, undefined, locale)).toBe(menu);
@@ -397,7 +452,7 @@ describe("Maintenance Window action languages", () => {
         );
         if (!offer)
           throw new Error("Missing swap offer for a duplicate program");
-        const expected = `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][765]} (${locale === "de" ? "Codeknacker" : "Codecracker"} → Raptor · ${hand.indexOf(copy) + 1})`;
+        const expected = `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][765]} (${testCardTitle(226, locale)} → ${testCardTitle(266, locale)} · ${hand.indexOf(copy) + 1})`;
         expect(
           boardCardActionLabel(
             view,
@@ -407,6 +462,11 @@ describe("Maintenance Window action languages", () => {
           ),
         ).toBe(expected);
         if (copy === target) expect(label).toBe(expected);
+        const positions = hand.map((_, i) => (i + 1) % hand.length);
+        const sorted = { ...view, cardOrders: { hand: { revision: 1, positions } } };
+        expect(boardCardActionLabel(sorted, offer, undefined, locale)).toBe(
+          expected.replace(`· ${hand.indexOf(copy) + 1})`, `· ${positions.indexOf(hand.indexOf(copy)) + 1})`),
+        );
       }
       const anotherTarget = view.own.gripOrHq.find(
         (card) => card.known && card.title === "Disintegrator",
@@ -442,7 +502,7 @@ describe("Maintenance Window action languages", () => {
         undefined,
         locale,
       );
-      expect(hostedLabel).toContain(locale === "de" ? "Wicht" : host.title);
+      expect(hostedLabel).toContain(testCardTitle(245, locale));
       expect(hostedLabel).not.toBe(label);
     }
     expect(() =>
@@ -474,12 +534,12 @@ describe("Maintenance Window action languages", () => {
       },
     };
     for (const locale of ["de", "en", "fr"] as const) {
-      const server = "HQ";
+      const server = locale === "fr" ? "QG" : "HQ";
       const expected = `${CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][783]} (${server})`;
       expect(actionButtonLabel(base, undefined, locale)).toBe(expected);
       const prefix = { de: "Run auf", en: "Run on", fr: "Pirater" }[locale];
       expect(contextualCardActionLabel(base, undefined, locale)).toBe(
-        `${prefix} HQ`,
+        `${prefix} ${server}`,
       );
       const rd = { ...base, payload: { ...base.payload, serverId: "rd" } };
       expect(contextualCardActionLabel(rd, undefined, locale)).toBe(

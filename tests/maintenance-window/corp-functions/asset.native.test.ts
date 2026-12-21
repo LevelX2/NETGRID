@@ -226,13 +226,13 @@ it("uses the printed three-credit Runner access trash price and then stops payin
   );
   const assetId = state.corp.servers.find((server) => server.id === "r1")!
     .root[0]!;
-  state.runner.credits = 3;
+  state.runner.credits = 5;
   const before = structuredClone(state);
   state = apply(state, offer(state, "runner", "start_run", undefined, "r1"));
   state = apply(state, offer(state, "runner", "access_card"));
   const trash = offer(state, "runner", "trash_accessed_card");
-  expect(trash.costs).toEqual([{ credits: 3 }]);
-  state.runner.credits = 2;
+  expect(trash.costs).toEqual([{ credits: 5 }]);
+  state.runner.credits = 4;
   const poor = hashState(state);
   expect(
     getLegalActions(state, "runner").some(
@@ -248,7 +248,7 @@ it("uses the printed three-credit Runner access trash price and then stops payin
     }).ok,
   ).toBe(false);
   expect(hashState(state)).toBe(poor);
-  state.runner.credits = 3;
+  state.runner.credits = 5;
   state = apply(state, trash);
   expect(state.runner.credits).toBe(0);
   expect(state.corp.archives).toContain(assetId);

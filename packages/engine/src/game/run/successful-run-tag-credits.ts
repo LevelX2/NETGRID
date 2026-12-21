@@ -155,7 +155,13 @@ export function resolveSuccessfulRunTagCredits(
   };
   resultPayload(action, offer, "pending");
   if (
-    addRunnerTagsWithPrevention(state, action, offer.tagAmount, tagSource) ||
+    addRunnerTagsWithPrevention(
+      state,
+      action,
+      offer.tagAmount,
+      tagSource,
+      "runner",
+    ) ||
     state.winner
   )
     return;

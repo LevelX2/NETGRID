@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Snowball has +1 strength for each subroutine it has broken during a run, until the end of that run.\n\n[1]: Break sentry subroutine.\n\n[1]: +1 strength.",
     localizations: {
+      fr: {
+        title: "Boule de neige",
+        rulesText:
+          "Boule de neige gagne +1 en force pour chaque routine que ce programme a neutralisée pendant un piratage, jusqu’à la fin de ce piratage.\n\n[1]: Neutralisez une routine d’une Sentinelle.\n\n[1]: +1 en force.",
+      },
       de: {
         title: "Schneeball",
         rulesText:

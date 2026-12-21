@@ -5,21 +5,21 @@ import {
   getLegalActions,
   hashState,
   replayEvents,
+  validateGameState,
 } from "@netgrid/engine";
 import { freshlyRiggedFixture } from "../../../engine/src/test-fixtures/freshly-rigged-fixture";
 import { addRezzedCorpIceForTest } from "../../../engine/src/test-fixtures/index-test-helpers";
 import { chooseAiAction } from "../index";
 import { buildAiDecisionInput } from "./ai-decision-input";
-import { buildAiDecisionInputDto } from "../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
-import { projectRunnerRunActions } from "../actions/run-action-projection";
-import { buildActionSemanticCandidates } from "../action-semantic-candidate";
-
 import {
-  preparedTrade,
-  nextTradeTurn,
-} from "../../../engine/src/test-fixtures/reserve-trade-fixture";
-import { moveRunnerCardToGrip } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+  apply,
+  moveRunnerCardCopyToGrip,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  add,
+  fixture as emptyGripFixture,
+} from "../../../../tests/maintenance-window/look-what-turned-up/fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function input(state: GameState) {
@@ -51,203 +51,160 @@ function execute(state: GameState, decision: AiDecision) {
   if (!result.ok) throw Error(JSON.stringify(result.error));
   return result.state;
 }
-function reserveTurn() {
-  const f = preparedTrade(668, [{ id: 1240, quantity: 1 }]);
-  const state = nextTradeTurn(f.state);
-  const event = moveRunnerCardToGrip(state, 1240);
-  return { state, event, target: f.target };
-}
-it("uses the current reserve offer to unlock a funded multiaccess without committing the following action", () => {
-  const { state, event, target } = reserveTurn();
-  const before = hashState(state);
-  const i = input(state);
-  expect(hashState(state)).toBe(before);
-  expect(i.runnerReserveRunQuotes?.map((q) => q.serverId).sort()).toEqual([
-    "hq",
-    "rd",
-  ]);
-  expect(i.legalActions.some((a) => a.source === event)).toBe(false);
-  const stale = structuredClone(i);
-  stale.runnerReserveRunQuotes![0]!.stateVersion++;
-  expect(() => buildAiDecisionInputDto(stale)).toThrow(
-    "runner_reserve_run_quote_invalid",
-  );
-  const forged = structuredClone(i);
-  forged.runnerReserveRunQuotes![0]!.frameVersion--;
-  expect(() => buildAiDecisionInputDto(forged)).toThrow(
-    "runner_reserve_run_quote_invalid",
-  );
-  const decision = chooseAiAction(i);
+it("takes the paid mandatory install and re-evaluates the post-install central choice through the actual Engine", () => {
+  const f = freshlyRiggedFixture(false);
+  const target = moveRunnerCardCopyToGrip(f.state, 351);
+  addRezzedCorpIceForTest(f.state, 465, "hq", "exposed-hq-wall");
+  const before = structuredClone(f.state);
+  const event = getLegalActions(f.state, "runner").find(
+    (a) => a.type === "play_event" && a.source === f.id,
+  )!;
+  const played = applyAction(f.state, {
+    matchId: f.state.matchId,
+    side: "runner",
+    actionId: event.actionId,
+    clientKnownStateVersion: f.state.stateVersion,
+  });
+  if (!played.ok) throw Error(JSON.stringify(played.error));
+  const offer = input(played.state);
+  expect(offer.playerView.pendingChoice?.minSelections).toBe(1);
+  const decision = chooseAiAction(offer);
+  expect(decision.selectedChoices?.selectedOptionIds).toHaveLength(1);
   expect(
     decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
   ).toBe("runner.develop_board_and_hand");
-  const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.route).toMatchObject({
-    actionId: i.runnerReserveRunQuotes![0]!.actionId,
-    stateVersion: state.stateVersion,
-  });
-  expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
-  expect(decision.selectedChoices?.selectedOptionIds).toEqual([
-    i.runnerReserveRunQuotes![0]!.optionId,
-  ]);
-  const next = execute(state, decision);
-  expect(next.runner.rig.hardware).toContain(target);
-  expect(next.runner.credits).toBe(state.runner.credits - 1);
-  const j = input(next),
-    follow = chooseAiAction(j);
-  expect(follow.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
-    "runner.pressure_central",
-  );
+  const ids = decision.selectedChoices?.selectedOptionIds;
+  if (!Array.isArray(ids)) throw Error("missing install selection");
+  const selected = offer.playerView.pendingChoice!.options.find(
+    (o) => o.id === ids[0],
+  )!.card!.instanceId;
+  const installed = execute(played.state, decision);
+  expect([
+    ...installed.runner.rig.hardware,
+    ...installed.runner.rig.programs,
+  ]).toContain(selected);
+  expect(played.state.runner.grip).toContain(selected);
+  expect(installed.runner.grip).not.toContain(selected);
   expect(
-    j.legalActions.find((a) => a.actionId === follow.actionId),
-  ).toMatchObject({ type: "play_event", source: event });
-  const run = execute(next, follow);
-  expect(run.run?.accessCount).toBe(3);
+    offer.playerView.pendingChoice?.options.some(
+      (o) => o.card?.instanceId === target,
+    ),
+  ).toBe(true);
+  const destination = input(installed);
+  const chooseFort = chooseAiAction(destination);
+  const plan = chooseFort.decisionDebug?.planFirstDecision;
+  expect(plan?.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
+  expect(plan?.route?.actionId).toBe(chooseFort.actionId);
+  expect(chooseFort.selectedChoices?.selectedOptionIds).toEqual(["rd"]);
+  const run = execute(installed, chooseFort);
+  expect(run.run?.attackedServerId).toBe("rd");
   expect(
-    replayEvents(state, run.eventLog.slice(state.eventLog.length)),
+    replayEvents(before, run.eventLog.slice(before.eventLog.length)),
   ).toMatchObject({ ok: true, actualFinalStateHash: hashState(run) });
 });
-it("keeps the same funded event and installation offers but returns the part when both runs are blocked", () => {
-  const { state, target } = reserveTurn();
-  for (const server of ["hq", "rd"] as const)
-    addRezzedCorpIceForTest(state, 465, server, "wall-" + server);
-  const i = input(state);
-  expect(i.runnerReserveRunQuotes).toHaveLength(2);
-  expect(i.runnerReserveRunQuotes!.every((q) => !q.reachable)).toBe(true);
-  const decision = chooseAiAction(i);
-  expect(decision.selectedChoices?.selectedOptionIds).toEqual(["return"]);
-  expect(execute(state, decision).runner.grip).toContain(target);
-});
-it("does not cycle a useful reserve through a sale preparation without an affordable follow-up", () => {
-  const { state, target } = reserveTurn();
-  state.runner.credits = 1;
-  const i = input(state);
-  expect(i.runnerReserveRunQuotes).toBeUndefined();
-  const next = execute(state, chooseAiAction(i));
-  expect(next.runner.grip).toContain(target);
-  const j = input(next);
-  const prepare = j.legalActions.find(
-    (a) =>
-      a.payload?.cardImplementationEffectKind ===
-        "prepare_next_turn_reserve_trade" && a.payload?.targetCardId === target,
-  );
-  expect(prepare).toBeDefined();
-  const decision = chooseAiAction(j);
-  expect(decision.actionId).not.toBe(prepare!.actionId);
-  expect(
-    decision.decisionDebug?.planFirstDecision?.dispositions,
-  ).toContainEqual(
-    expect.objectContaining({
-      actionId: prepare!.actionId,
-      disposition: "explicitly_nonproductive",
-    }),
-  );
-});
 
-it.each(["hq", "rd"] as const)(
-  "chooses the native paid %s multiaccess route under central pressure and reaches its actual breach",
-  (server) => {
-    const f = freshlyRiggedFixture();
-    addRezzedCorpIceForTest(
-      f.state,
-      465,
-      server === "hq" ? "rd" : "hq",
-      "other-central-wall",
-    );
-    f.state.runner.clicks = 1;
-    const before = structuredClone(f.state);
-    const i = input(before),
-      decision = chooseAiAction(i);
-    const action = i.legalActions.find(
-      (a) => a.actionId === decision.actionId,
-    )!;
-    expect(i.legalActions.some((a) => a.type === "start_run")).toBe(true);
-    expect(action).toMatchObject({
-      type: "play_event",
-      source: f.id,
-      payload: { runnerEventRun: true, serverId: server },
-    });
-    expect(
-      buildAiDecisionInputDto(i).legalActions.find(
-        (a) => a.actionId === action.actionId,
-      ),
-    ).toMatchObject({ source: f.id, payload: { runnerEventRun: true } });
-    expect(
-      projectRunnerRunActions({ input: i }).filter(
-        (p) => p.actionId === action.actionId,
-      ),
-    ).toMatchObject([{ baseAccessDepth: 3 }]);
-    const candidate = buildActionSemanticCandidates({
-      legalActions: [action],
-      observerSide: "runner",
-      stateVersion: before.stateVersion,
-    })[0]!;
-    expect(candidate.costProfile).toMatchObject({
-      creditCost: 1,
-      clickCost: 1,
-    });
-    const plan = decision.decisionDebug!.planFirstDecision!;
-    expect(plan.selectedPlan?.moduleId).toBe("runner.pressure_central");
-    expect(plan.route).toMatchObject({
-      actionId: action.actionId,
-      stateVersion: before.stateVersion,
-    });
-    expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
-    let state = execute(before, decision);
-    expect(state.runner.credits).toBe(before.runner.credits - 1);
-    expect(state.runner.clicks).toBe(0);
-    for (let n = 0; n < 10 && state.run?.phase !== "access"; n++) {
-      expect(state.activeSide).toBe("runner");
-      state = execute(state, chooseAiAction(input(state)));
+it.each([true, false])(
+  "distinguishes mandatory and optional native memory-sacrifice installation (mandatory: %s)",
+  (required) => {
+    let state = emptyGripFixture();
+    state.runner.clicks = 12;
+    state.runner.credits = 60;
+    const eventId = required ? add(state, 1240, "required-install") : "prep";
+    for (const [definition, id] of [
+      [664, "wall-coverage"],
+      [226, "gate-coverage"],
+      [712, "sentry-coverage"],
+    ] as const) {
+      add(state, definition, id);
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "install_card" && a.source === id,
+      );
     }
-    expect(state.run).toMatchObject({
-      successful: true,
-      accessCount: 3,
-      attackedServerId: action.payload?.serverId,
-    });
+    const target = add(
+      state,
+      686,
+      "non-breaker-install",
+      required ? "grip" : "stack",
+    );
+    expect(state.runner.memoryUsed).toBe(state.runner.memoryLimit);
+    expect(validateGameState(state).ok).toBe(true);
+    const before = structuredClone(state);
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "play_event" && a.source === eventId,
+    );
+    const io = input(state);
+    const choice = io.playerView.pendingChoice!;
+    expect(choice.minSelections).toBe(required ? 1 : 0);
+    expect(choice.options).toHaveLength(1);
+    expect(choice.options[0]?.card?.instanceId).toBe(target);
     expect(
-      state.run!.breach!.queue.filter(
-        (e) => e.zone === action.payload?.serverId,
-      ),
-    ).toHaveLength(3);
-    // One real access decision is applied as well as the run's ordinary continuation.
-    state = execute(state, chooseAiAction(input(state)));
-    expect(state.eventLog.at(-1)!.type).toBe("access_card");
+      choice.options[0]?.runnerInstallAction?.payload
+        ?.runnerProgramTrashBeforeInstall,
+    ).toBe(true);
+    const d = chooseAiAction(io);
+    const initialPlan = d.decisionDebug?.planFirstDecision;
+    expect(initialPlan?.selectedPlan?.moduleId).toBe(
+      "runner.develop_board_and_hand",
+    );
+    expect(initialPlan?.route?.actionId).toBe(d.actionId);
+    expect(d.selectedChoices?.selectedOptionIds).toEqual(
+      required ? [choice.options[0]!.id] : [],
+    );
+    const credits = state.runner.credits;
+    const quote = choice.options[0]!.runnerInstallAction!;
+    const installCredits = quote.costs.reduce(
+      (sum, c) => sum + (c.credits ?? 0),
+      0,
+    );
+    state = execute(state, d);
+    if (!required) {
+      expect(state.runner.rig.programs).toEqual(before.runner.rig.programs);
+      expect(state.runner.grip).toContain(target);
+    } else {
+      expect(state.pendingChoice?.continuation?.family).toBe(
+        "runner_program_trash_before_install",
+      );
+      const mi = input(state);
+      const md = chooseAiAction(mi);
+      const sacrificeIds = md.selectedChoices?.selectedOptionIds;
+      if (
+        !Array.isArray(sacrificeIds) ||
+        sacrificeIds.length !== 1 ||
+        typeof sacrificeIds[0] !== "string"
+      )
+        throw Error("missing exact memory sacrifice");
+      expect(mi.playerView.pendingChoice?.options.map((o) => o.id)).toContain(
+        sacrificeIds[0],
+      );
+      expect(md.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(
+        initialPlan?.leafExecutorInstanceId,
+      );
+      state = execute(state, md);
+      expect(state.runner.rig.programs).toContain(target);
+      expect(
+        state.runner.rig.programs.filter((id) =>
+          before.runner.rig.programs.includes(id),
+        ),
+      ).toHaveLength(before.runner.rig.programs.length - 1);
+      expect(state.runner.credits).toBe(credits - installCredits);
+      expect(state.runner.memoryUsed).toBeLessThanOrEqual(
+        state.runner.memoryLimit,
+      );
+      const run = chooseAiAction(input(state));
+      expect(run.selectedChoices?.selectedOptionIds).toHaveLength(1);
+      state = execute(state, run);
+      expect(["hq", "rd"]).toContain(state.run?.attackedServerId);
+    }
+    expect(validateGameState(state).ok).toBe(true);
     expect(
       replayEvents(before, state.eventLog.slice(before.eventLog.length)),
-    ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(state),
+    });
   },
 );
-it("does not anticipate an uncompleted spare-part installation", () => {
-  const f = freshlyRiggedFixture(false);
-  f.state.runner.clicks = 1;
-  expect(
-    getLegalActions(f.state, "runner").some((a) => a.source === f.id),
-  ).toBe(false);
-  const i = input(f.state),
-    decision = chooseAiAction(i);
-  expect(
-    i.legalActions.find((a) => a.actionId === decision.actionId)?.source,
-  ).not.toBe(f.id);
-  const state = execute(f.state, decision);
-  expect(
-    replayEvents(f.state, state.eventLog.slice(f.state.eventLog.length)),
-  ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
-});
-it("keeps a legal and affordable event unused when neither central has additional stored cards", () => {
-  const f = freshlyRiggedFixture();
-  for (const zone of ["hq", "rd"] as const)
-    for (const id of f.state.corp[zone].splice(1)) {
-      f.state.corp.archives.push(id);
-      f.state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
-      f.state.cardInstances[id]!.faceup = false;
-    }
-  f.state.runner.clicks = 1;
-  const i = input(f.state);
-  expect(i.legalActions.filter((a) => a.source === f.id)).toHaveLength(2);
-  const d = chooseAiAction(i);
-  expect(
-    i.legalActions.find((a) => a.actionId === d.actionId),
-  ).not.toMatchObject({ source: f.id });
-  execute(f.state, d);
-});

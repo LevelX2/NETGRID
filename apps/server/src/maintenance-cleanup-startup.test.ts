@@ -27,7 +27,7 @@ describe("maintenance cleanup startup schedule", () => {
     await vi.waitFor(() => expect(cleanup).toHaveBeenCalledTimes(1));
   });
 
-  it("does not run the local cleanup schedule in private internet mode", async () => {
+  it("schedules the stored policy on startup and hourly in private internet mode", async () => {
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       tokenSalt: "startup-cleanup-private-test",
     });
@@ -35,14 +35,20 @@ describe("maintenance cleanup startup schedule", () => {
       .spyOn(service, "runStorageMaintenanceCleanupPolicy")
       .mockResolvedValue(undefined);
     const local = loadDeploymentConfig({} as NodeJS.ProcessEnv);
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const handle = createNetgridHttpServer(service, {
       deploymentConfig: { ...local, profile: "private_internet" },
     });
     handles.push(handle);
 
-    await listen(handle);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(cleanup).not.toHaveBeenCalled();
+    try {
+      await listen(handle);
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(60 * 60 * 1000);
+      expect(cleanup).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("runs the local cleanup schedule in private LAN mode", async () => {

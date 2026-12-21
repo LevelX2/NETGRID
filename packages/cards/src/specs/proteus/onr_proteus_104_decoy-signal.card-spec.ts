@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "Make a run. Whenever you approach an unrezzed piece of ice during that run, expose it. You may jack out before the Corp decides whether to rez the ice.",
     localizations: {
+      fr: {
+        title: "Signal-leurre",
+        rulesText:
+          "Effectuez un piratage. Chaque fois que vous approchez d’une glace non rezzée pendant ce piratage, exposez-la. Vous pouvez vous déconnecter avant que la Corpo décide de la rezzer ou non.",
+      },
       de: {
         title: "Locksignal",
         rulesText:
-          "Führe einen Run durch. Exponiere jedes ungerezzte ICE beim Annähern. Du darfst ausstöpseln, bevor die Korp über dessen Rez entscheidet.",
+          "Führe einen Run durch. Exponiere jedes ungerezzte ICE beim Annähern. Du darfst den Run abbrechen, bevor die Korp über dessen Rez entscheidet.",
       },
     },
   },

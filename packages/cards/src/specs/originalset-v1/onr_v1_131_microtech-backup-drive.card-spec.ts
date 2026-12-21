@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Disque de sauvegarde Microtech",
+        rulesText:
+          "Lorsqu’un ou plusieurs programmes installés devraient rejoindre le tas en même temps, vous pouvez à la place stocker tout ou partie de ces programmes sur cette carte, dans l’ordre de votre choix.\n\nLorsque cette carte quitte le jeu, effacez toutes les cartes qui s’y trouvent.\n\nA: Reprenez en main la carte stockée au sommet.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_move_top_hosted_program_to_grip",
+            ),
+            actionLabel: "Reprendre en main le programme stocké au sommet",
+          },
+        ],
+      },
       de: {
         title: "Microtech-Sicherungslaufwerk",
         rulesText:

@@ -1,0 +1,70 @@
+{
+  "status": "interrupted_cloud_storage_loss",
+  "countsRepresent": "independently restored completed ledger prefix",
+  "pilot": {
+    "planned": 80,
+    "finishedOrigins": 13,
+    "validOrigins": 12,
+    "informativeOrigins": 0,
+    "withoutFreeAlternative": 1,
+    "technicalOrigins": 0,
+    "integrityFailures": 0,
+    "playedGames": 27,
+    "completedPairsByPath": 13,
+    "pendingOriginsWithCompletedBaseline": 1,
+    "phaseWorkerSeconds": 2154.854039849,
+    "totalRecordedWorkerSecondsWithDiagnostics": 2698.4776077360007,
+    "additionalWorkDestroyedAndNotCountedAsResults": true,
+    "ledgerEntries": 31,
+    "sideAndReplayVerification": "native"
+  },
+  "playedAlternativeRoles": {
+    "economy": 9,
+    "score": 2,
+    "defense": 2
+  },
+  "partiesByLane": {
+    "baseline": {
+      "played": 14,
+      "winners": {
+        "runner": 10,
+        "corp": 4
+      },
+      "ice": {
+        "extraOffersAcrossWindows": 90,
+        "pickedInstalls": 11,
+        "laterRezzed": 0,
+        "laterEncountered": 0,
+        "exactEncounterEnded": 0
+      },
+      "meanActions": 270.92857142857144
+    },
+    "counterfactual": {
+      "played": 13,
+      "winners": {
+        "runner": 10,
+        "corp": 3
+      },
+      "ice": {
+        "extraOffersAcrossWindows": 95,
+        "pickedInstalls": 13,
+        "laterRezzed": 2,
+        "laterEncountered": 2,
+        "exactEncounterEnded": 2
+      },
+      "meanActions": 288.38461538461536
+    }
+  },
+  "diagnostic": {
+    "reachableHistoricalDecisionWindow": 3,
+    "regularReplayValidatedGames": 3,
+    "seconds": 402.07261033599997,
+    "trainingRows": 0
+  },
+  "trainingGames": 0,
+  "trainingExamples": 0,
+  "fittedModels": 0,
+  "externalGames": 0,
+  "mainTrainingAuthorized": false,
+  "iceProtectionCausalityEstablished": false
+}

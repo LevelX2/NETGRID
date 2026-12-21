@@ -18,6 +18,38 @@ export function applyPublicRunStartAndAccessContext(
   >,
 ): void {
   const p = legalAction.payload;
+  if (p?.runnerEndRunPairReceipt !== undefined || p?.runnerEndRunPairCompleted === true) {
+    if (!isCardDefinitionId(p.runnerEndRunPairSourceDefinitionId))
+      throw Error("public_runner_end_run_pair_source_unbound");
+    for (const key of [
+      "runnerEndRunPairSourceDefinitionId", "runnerEndRunPairReceipt",
+      "runnerEndRunPairPrice", "runnerEndRunPairOrdinal", "runnerEndRunPairStarted", "runnerEndRunPairRunSuccessful",
+      "runnerEndRunPairResultServerId", "runnerEndRunPairLaunchServerId", "runnerEndRunPairRunId",
+      "runnerEndRunPairCompleted", "runnerEndRunPairBlocked",
+      "runnerEndRunPairSuccessfulRuns", "runnerEndRunPairDebtAdded", "runnerEndRunPairTurnClosed",
+    ] as const)
+      if (p[key] !== undefined) context[key] = p[key];
+  }
+
+  if (p?.counterSabotageStep !== undefined) {
+    if (
+      !isCardDefinitionId(p.sourceDefinitionId) ||
+      typeof p.serverId !== "string"
+    )
+      throw Error("public_counter_sabotage_source_unbound");
+    context.sourceDefinitionId = p.sourceDefinitionId;
+    context.serverId = p.serverId;
+    context.serverLabel = publicServerLabel(state, p.serverId);
+    for (const key of [
+      "counterSabotageStep",
+      "counterSabotageAmount",
+      "counterSabotageCreditsPaid",
+      "counterSabotageIceDefinitionId",
+      "accessSkipped",
+    ] as const)
+      if (p[key] !== undefined) context[key] = p[key];
+  }
+
   if (
     p?.printedSubroutineDrawChoiceOpened === true ||
     typeof p?.printedSubroutineDrawDeclined === "boolean"
@@ -135,6 +167,9 @@ export function applyPublicRunStartAndAccessContext(
     "baseAccessCount",
     "installedAccessBonus",
     "effectiveAccessCount",
+    "corpRezCostSurchargeAmount",
+    "corpRezCostSurchargeAmountPerFort",
+    "corpRezCostSurchargeSourceDefinitionId",
     "conditionalAccessBonusApplied",
     "additionalAccessCount",
     "runStartExposeChoice",
@@ -156,6 +191,12 @@ export function applyPublicRunStartAndAccessContext(
     "vacuumLinkTargetIceIndex",
     "rezzedIceRewindDieRoll",
     "rezzedIceRewindApplied",
+    "firstOutermostRewindDecision",
+    "archivesIceHostedCount",
+    "iceRedistributionMovedCount",
+    "iceRedistributionRezDefinitionId",
+    "iceRedistributionRezCredits",
+    "archivesHostedIceBurnedDefinitionId",
     "rezzedIceRewindChoiceOpened",
     "rezzedIceRewindChoice",
     "rezzedIceRewindRezzedIceBack",
@@ -173,9 +214,40 @@ export function applyPublicRunStartAndAccessContext(
       context[key] = value;
   }
   for (const key of [
+    "cyberpunkBreachSource",
+    "cyberpunkBreachAccessBonus",
+    "cyberpunkBreachFreeTrashes",
+    "cyberpunkBreachTrashSource",
+    "cyberpunkBreachTrashedDefinitionId",
+  ] as const) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number") context[key] = value;
+  }
+  for (const key of [
+    "hqOperationReviewSource",
+    "hqOperationReviewCount",
+    "hqOperationReviewTrashed",
+    "hqOperationReviewPaid",
+  ] as const) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number") context[key] = value;
+  }
+  for (const key of [
+    "discardPriceHqSource",
+    "discardPriceHqPaidDefinitionId",
+    "discardPriceHqValue",
+    "discardPriceHqCount",
+    "discardPriceHqStage",
+  ] as const) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "number" || typeof value === "string")
+      context[key] = value;
+  }
+  for (const key of [
     "serverCardOrigin",
     "currentAccessGroup",
     "conditionalAccessBonusKind",
+    "corpRezCostSurchargeKind",
   ]) {
     const value = legalAction.payload?.[key];
     if (typeof value === "string") context[key] = value;
@@ -269,8 +341,15 @@ export function applyPublicSubroutineBreakContext(
       "breakSubroutineBaseCost",
       "breakSubroutineAdditionalCost",
       "breakSubroutineTotalCost",
+      "breakAbilityUseAdditionalCost",
+      "breakAbilityUseCostSourceDefinitionIds",
+      "breakSubroutineSelectedAdditionalCost",
+      "breakSubroutineSelectedCostSourceDefinitionIds",
       "breakAllMatchingSubroutines",
       "breakerEndsRunAfterBreak",
+      "breakerReturnedToGrip",
+      "breakerDefinitionId",
+      "breakerRemovedOnLeavingPlay",
       "randomBreakOutcomeKind",
       "randomBreakOutcomeRoll",
       "randomBreakOutcomeSuccess",
@@ -287,7 +366,50 @@ export function applyPublicRunContinuationContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  if (typeof legalAction.payload?.hackCounterDecayTargetCount === "number")
+    context.hackCounterDecayTargetCount =
+      legalAction.payload.hackCounterDecayTargetCount;
+
   const payload = legalAction.payload;
+  if (payload?.counterReserveEncounterDefinitionId !== undefined) {
+    if (
+      !isCardDefinitionId(payload.counterReserveEncounterDefinitionId) ||
+      !Number.isSafeInteger(payload.counterReserveDiceCount) ||
+      Number(payload.counterReserveDiceCount) < 0 ||
+      typeof payload.counterReserveDiceResults !== "string" ||
+      typeof payload.counterReserveDiceEndedRun !== "boolean"
+    )
+      throw Error("public_ice_reserve_roll_invalid");
+    const results = payload.counterReserveDiceResults
+      ? payload.counterReserveDiceResults.split(",")
+      : [];
+    if (
+      results.length !== payload.counterReserveDiceCount ||
+      results.some((value) => !/^[1-6]$/.test(value))
+    )
+      throw Error("public_ice_reserve_roll_count_invalid");
+    context.counterReserveEncounterDefinitionId =
+      payload.counterReserveEncounterDefinitionId;
+    context.counterReserveDiceCount = payload.counterReserveDiceCount;
+    context.counterReserveDiceResults = payload.counterReserveDiceResults;
+    context.counterReserveDiceEndedRun = payload.counterReserveDiceEndedRun;
+  }
+  if (payload?.counterReserveDecayDefinitionId !== undefined) {
+    if (
+      !isCardDefinitionId(payload.counterReserveDecayDefinitionId) ||
+      !Number.isSafeInteger(payload.counterReserveDecayRemoved) ||
+      Number(payload.counterReserveDecayRemoved) < 0 ||
+      !Number.isSafeInteger(payload.counterReserveDecayRemaining) ||
+      Number(payload.counterReserveDecayRemaining) < 0 ||
+      typeof payload.counterReserveDecayTrashed !== "boolean"
+    )
+      throw Error("public_ice_reserve_decay_invalid");
+    context.counterReserveDecayDefinitionId =
+      payload.counterReserveDecayDefinitionId;
+    context.counterReserveDecayRemoved = payload.counterReserveDecayRemoved;
+    context.counterReserveDecayRemaining = payload.counterReserveDecayRemaining;
+    context.counterReserveDecayTrashed = payload.counterReserveDecayTrashed;
+  }
   if (
     payload?.tagCreditOpenedSourceDefinitionId !== undefined ||
     payload?.tagCreditStatus !== undefined

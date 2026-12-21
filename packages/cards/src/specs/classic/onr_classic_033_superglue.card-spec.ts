@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Derez a piece of ice. Use this ability only if you have just broken all the subroutines of that piece of ice.",
     localizations: {
+      fr: {
+        title: "Colle instantanée",
+        rulesText:
+          "[T]: Dérezzez une glace. N’utilisez cette capacité que si vous venez de neutraliser toutes les routines de cette glace.",
+      },
       de: {
         title: "Sekundenkleber",
         rulesText:

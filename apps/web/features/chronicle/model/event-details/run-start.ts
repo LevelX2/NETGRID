@@ -1,0 +1,216 @@
+import type { EventDetailContext } from "../event-detail-context";
+import { type ChronicleDetail } from "../detail-types";
+import { cardDefinitionIdsFromCsv } from "../../../cards/card-definition-id";
+
+export function prepaidRunDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { p, sourceId, say } = facts;
+  if (typeof p.prepaidRunActivationPaid === "boolean") {
+    if (
+      sourceId === undefined ||
+      typeof p.prepaidRunPaymentPending !== "boolean" ||
+      typeof p.serverId !== "string"
+    )
+      throw Error("chronicle_prepaid_run_binding_missing");
+    return say(
+      p.prepaidRunPaymentPending
+        ? "overloadedRunPaymentPending"
+        : p.prepaidRunActivationPaid
+          ? "overloadedRunStarted"
+          : "prepaidRunStarted",
+      {},
+      undefined,
+      "run",
+    );
+  }
+}
+
+export function conditionalAccessAndExposeDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { p, n, d, b, name, source, known, say } = facts;
+  if (typeof p.conditionalAccessBonusApplied === "boolean")
+    return say(
+      p.conditionalAccessBonusApplied
+        ? "conditionalAccessAdded"
+        : "conditionalAccessNotAdded",
+      { amount: known(n("additionalAccessCount")) },
+      undefined,
+      "run",
+    );
+  if (b("runStartExposePaid") === false)
+    return say(
+      "runStartExposeDeclined",
+      { source: name(d("runStartExposeSourceDefinitionId")) ?? source },
+      undefined,
+      "run",
+    );
+}
+
+export function fortRunWindowDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { t, p, n, s, d, sourceId, name, say } = facts;
+  if (
+    s("fortRunWindowAbility") === "swap_rezzed_ice_between_forts_at_run_start"
+  ) {
+    const ice = name(d("targetDefinitionId"));
+    const other = name(d("exchangedDefinitionId"));
+    const origin = s("sourceServerLabel"),
+      destination = s("targetServerLabel");
+    const amount = n("creditCost"),
+      firstPosition = n("sourceIceIndex"),
+      secondPosition = n("targetIceIndex");
+    if (
+      !sourceId ||
+      !name(sourceId) ||
+      !ice ||
+      !other ||
+      !origin ||
+      !destination ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0 ||
+      firstPosition === undefined ||
+      !Number.isSafeInteger(firstPosition) ||
+      firstPosition < 0 ||
+      secondPosition === undefined ||
+      !Number.isSafeInteger(secondPosition) ||
+      secondPosition < 0 ||
+      n("movedIceCount") !== 2
+    )
+      throw Error("chronicle_fort_ice_swap_binding_missing");
+    return {
+      ...say(
+        "fortIceSwapped",
+        {
+          ice,
+          other,
+          origin,
+          destination,
+          amount,
+          firstPosition: firstPosition + 1,
+          secondPosition: secondPosition + 1,
+        },
+        undefined,
+        "run",
+      ),
+      groupLabel: t("group.run", { server: destination }),
+    };
+  }
+  if (
+    s("fortRunWindowAbility") ===
+      "move_rezzed_ice_from_other_fort_to_outermost_at_run_start" &&
+    n("movedIceCount") === 1
+  ) {
+    const ice = name(d("targetDefinitionId"));
+    const origin = s("sourceServerLabel");
+    const destination = s("targetServerLabel");
+    const amount = n("creditCost");
+    if (
+      !sourceId ||
+      !name(sourceId) ||
+      !ice ||
+      !origin ||
+      !destination ||
+      amount === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw new Error("chronicle_fort_ice_move_binding_missing");
+    return {
+      ...say(
+        "fortIceMoved",
+        { ice, origin, destination, amount },
+        undefined,
+        "run",
+      ),
+      groupLabel: t("group.run", { server: destination }),
+    };
+  }
+  if (s("fortRunWindowAbility") === "boost_other_fort_ice_at_run_start") {
+    const destination = s("runStartStrengthServerLabel");
+    const count = n("runStartStrengthTargetCount");
+    const amount = n("runStartStrengthAmount");
+    const positions = s("runStartStrengthTargetPositions");
+    if (
+      !sourceId ||
+      !name(sourceId) ||
+      !destination ||
+      count === undefined ||
+      count < 0 ||
+      !amount ||
+      (count > 0 && !positions)
+    )
+      throw Error("chronicle_run_start_strength_binding_missing");
+    return {
+      ...say(
+        count === 0 ? "fortIceStrengthPaidEmpty" : "fortIceStrengthPaid",
+        {
+          destination,
+          count,
+          amount,
+          positions: (positions ?? "")
+            .split(",")
+            .map((p) => Number(p) + 1)
+            .join(", "),
+        },
+        undefined,
+        "run",
+      ),
+      groupLabel: t("group.run", { server: destination }),
+    };
+  }
+  if (s("runStartStrengthDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartStrengthServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw Error("chronicle_run_start_strength_decline_binding_missing");
+    return {
+      ...say(
+        "fortIceStrengthDeclined",
+        { source: sources.join(", "), destination },
+        undefined,
+        "run",
+      ),
+      groupLabel: t("group.run", { server: destination }),
+      chips: sources as string[],
+    };
+  }
+  if (s("runStartIceMoveDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartIceMoveTargetServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw new Error("chronicle_fort_ice_move_decline_binding_missing");
+    return {
+      ...say(
+        "fortIceMoveDeclined",
+        { source: sources.join(", "), destination },
+        undefined,
+        "run",
+      ),
+      groupLabel: t("group.run", { server: destination }),
+      chips: sources as string[],
+    };
+  }
+  if (s("runStartIceSwapDecision") === "declined") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceSwapSourceDefinitionIds);
+    const sources = ids.map(name),
+      destination = s("runStartIceSwapTargetServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw Error("chronicle_fort_ice_swap_decline_binding_missing");
+    return {
+      ...say(
+        "fortIceSwapDeclined",
+        { source: sources.join(", "), destination },
+        undefined,
+        "run",
+      ),
+      groupLabel: t("group.run", { server: destination }),
+      chips: sources as string[],
+    };
+  }
+}

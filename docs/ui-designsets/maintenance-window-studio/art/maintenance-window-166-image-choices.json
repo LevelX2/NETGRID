@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "netgrid.maintenance-window-166-image-choices.v1",
+  "replacements": {
+    "MW-C16": "mw-c16-166",
+    "MW-C36": "mw-c36-166",
+    "MW-C67": "mw-c67-166",
+    "MW-C70": "mw-c70-166",
+    "MW-C73": "mw-c73-166",
+    "MW-C78": "mw-c78-166",
+    "MW-C79": "mw-c79-166",
+    "MW-C80": "mw-c80-166",
+    "MW-C81": "mw-c81-166",
+    "MW-C82": "mw-c82-166",
+    "MW-C83": "mw-c83-166",
+    "MW-R26": "mw-r26-under-the-counter-166",
+    "MW-R63": "mw-r63-ripcord-166",
+    "MW-R74": "mw-r74-wheres-the-shipment-166",
+    "MW-R78": "mw-r78-1996",
+    "MW-R79": "mw-r79-1996",
+    "MW-R80": "mw-r80-1996",
+    "MW-R81": "mw-r81-1996",
+    "MW-R82": "mw-r82-1996",
+    "MW-R83": "mw-r83-1996"
+  }
+}

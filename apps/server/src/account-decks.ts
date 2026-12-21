@@ -1,3 +1,4 @@
+import { isDeckIconId, type DeckIconId } from "@netgrid/shared";
 import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
 import {
   deckFormatProfiles08Data as profilesData,
@@ -47,6 +48,7 @@ export type AccountDeckDraftInput = {
   formatProfileVersion?: string;
   cards: DeckCardEntry[];
   notes?: string;
+  iconId?: DeckIconId;
   tableLayout?: DeckTableLayout;
 };
 
@@ -538,6 +540,8 @@ function editableFromInput(
     !Array.isArray(input.cards)
   )
     throw new AccountDeckError("account_deck_input_invalid");
+  if (input.iconId !== undefined && !isDeckIconId(input.iconId))
+    throw new AccountDeckError("account_deck_input_invalid");
   const name = validName(input.name);
   const cards = input.cards.map((entry) => ({
     cardId: entry.cardId,
@@ -575,6 +579,7 @@ function editableFromInput(
     cards,
     createdAt,
     updatedAt,
+    ...(input.iconId !== undefined && { iconId: input.iconId }),
     ...(typeof input.notes === "string"
       ? { notes: input.notes.slice(0, 2000) }
       : {}),
@@ -788,6 +793,8 @@ function invalidStoredDeckField(deck: EditableDeck): string | undefined {
   if (!Array.isArray(deck.cards)) return "deck.cards";
   const invalidEntry = deck.cards.findIndex((entry) => !isDeckCardEntry(entry));
   if (invalidEntry !== -1) return `deck.cards[${invalidEntry}]`;
+  if (deck.iconId !== undefined && !isDeckIconId(deck.iconId))
+    return "deck.iconId";
   if (deck.tableLayout !== undefined && !isDeckTableLayout(deck.tableLayout))
     return "deck.tableLayout";
   return undefined;

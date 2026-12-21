@@ -1,3 +1,14 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { validateSelectiveVirusRemovalPlay } from "./corp-selective-virus-removal";
+import { assertRunnerTitleRecallOffer } from "./corp-operation-runner-title-recall";
+import { assertCorpOperationPlayOrigin } from "../../mechanics/corp-operation-origin";
+import { boundNamedIceDerezPrice } from "./named-ice-derez-event";
+import {
+  assertRunnerHeapTopPlay,
+  removeRunnerHeapPlayedPrep,
+} from "./runner-heap-top-play";
+import { assertPartitionCounterOperationOffer } from "./corp-operation-partition-counters";
+import { assertCorpOperationSurchargeOffer } from "../payment/corp-operation-surcharge";
 import { ensureSpecialZones } from "../state/zone-mutation";
 import { boundOnPlayInstalledCardCost } from "../../mechanics/on-play-installed-card-cost";
 import { payOnPlayInstalledCardCost } from "./on-play-installed-card-cost";
@@ -107,9 +118,14 @@ function executePlayEventAction(
   host: PlayCardExecutionHost,
   legalAction: LegalAction,
 ): void {
+  const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
+  const playedFromHeap = assertRunnerHeapTopPlay(
+    host.state,
+    legalAction,
+    cardId,
+  );
   if (executeRunnerProgramSwap(host.state, legalAction, host.programSwap))
     return;
-  const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = definitionFor(host.state, cardId);
   const ability = printedCostOnPlayImplementation(definition);
   const sourceDisposition = ability?.sourceDisposition;
@@ -122,7 +138,8 @@ function executePlayEventAction(
     "return_to_grip_instead_of_trash";
   if (
     legalAction.payload?.onPlaySourceDisposition !== undefined &&
-    (!returnToGripRequested ||
+    (playedFromHeap ||
+      !returnToGripRequested ||
       sourceDisposition?.kind !== "return_to_grip_instead_of_trash" ||
       sourceDisposition.decisionTiming !== "when_played")
   )
@@ -140,6 +157,15 @@ function executePlayEventAction(
     fixedPlayCostCredits(definition) + additionalSourceDispositionCost;
   if (legalAction.costs[0]?.credits !== expectedCreditCost)
     throw new Error("Die Event-Kosten sind nicht mehr gueltig.");
+  const installRun = cardImplementationForDefinitionId(
+    definition.id,
+  )?.runnerEventLongtail;
+  if (
+    installRun?.kind === "install_grip_then_central_run" &&
+    (legalAction.costs[0]?.clicks !== 1 + installRun.additionalClicks ||
+      legalAction.payload?.runnerEventInstallThenCentralRun !== true)
+  )
+    throw Error("install_then_run_play_cost_unbound");
   if (host.cardImplementation.canPlayPrintedCostOnPlay(definition)) {
     const expectedClicks = ability
       ? onPlayCardImplementationClickCost(ability)
@@ -149,16 +175,24 @@ function executePlayEventAction(
   }
   boundOnPlayInstalledCardCost(host.state, legalAction);
   const creditCost = expectedCreditCost;
+  const availableWithoutSupport =
+    host.state.runner.credits +
+    (host.payment.spendRunnerEventCredits
+      ? restrictedHostedCredits(host.state, "play_events")
+      : 0);
+  const namedIceDerezPrice = boundNamedIceDerezPrice(
+    host.state,
+    definition,
+    legalAction,
+    Math.max(host.state.runner.credits, availableWithoutSupport),
+  );
+  const eventCreditsAfterBinding =
+    availableWithoutSupport - (namedIceDerezPrice ?? 0);
   if (creditCost > 0) {
-    const availableWithoutSupport =
-      host.state.runner.credits +
-      (host.payment.spendRunnerEventCredits
-        ? restrictedHostedCredits(host.state, "play_events")
-        : 0);
     if (
       openRunnerCostPenaltySupportWindow(host.state, legalAction, {
         amount: creditCost,
-        availableWithoutSupport,
+        availableWithoutSupport: eventCreditsAfterBinding,
         context: "runner_pool",
       })
     )
@@ -169,12 +203,16 @@ function executePlayEventAction(
       creditCost,
     );
   }
+  if (namedIceDerezPrice !== undefined)
+    host.payment.spendCredits("runner", namedIceDerezPrice);
   spendPlayClicks(host, "runner", legalAction.costs[0]?.clicks ?? 1);
   if (host.payment.spendRunnerEventCredits)
     host.payment.spendRunnerEventCredits(creditCost, legalAction);
   else host.payment.spendCredits("runner", creditCost);
   host.zones.removeFromAllZones(cardId);
-  if (sourceDisposition?.kind === "remove_from_game_when_played") {
+  if (playedFromHeap)
+    removeRunnerHeapPlayedPrep(host.state, legalAction, cardId);
+  else if (sourceDisposition?.kind === "remove_from_game_when_played") {
     ensureSpecialZones(host.state).removedFromGame.push(cardId);
     host.state.cardInstances[cardId] = {
       ...mustInstance(host.state.cardInstances, cardId),
@@ -252,18 +290,44 @@ function executePlayOperationAction(
 ): void {
   if (!legalAction.payload?.cardId)
     throw new Error("Die Operation hat keine gueltige Karte.");
+  assertCorpOperationPlayOrigin(
+    host.state,
+    legalAction,
+    String(legalAction.payload.cardId),
+  );
   const operationCreditCost = requiredCreditCost(
     legalAction,
     "Die Operation hat keine gueltigen Credit-Kosten.",
   );
+  const surcharge = assertCorpOperationSurchargeOffer(host.state, legalAction);
+  let waivePlayClick = false;
+
   {
     const cardId = String(legalAction.payload.cardId) as CardInstanceId;
     const definition = definitionFor(host.state, cardId);
-    if (!host.operations.canPlayCorpOperation(definition))
+    waivePlayClick =
+      validateSelectiveVirusRemovalPlay(host.state, legalAction, definition, surcharge.amount) === "turn_start";
+    if (!waivePlayClick && !host.operations.canPlayCorpOperation(definition))
       throw new Error(
         "Diese Operation ist im aktuellen Zustand nicht spielbar.",
       );
     const utility = corpUtilityImplementationForDefinition(definition.id);
+    if (utility?.kind === "return_installed_runner_title_copies")
+      assertRunnerTitleRecallOffer(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+        surcharge.amount,
+      );
+    if (utility?.kind === "pay_to_add_partition_counters")
+      assertPartitionCounterOperationOffer(
+        host.state,
+        definition,
+        legalAction,
+        utility,
+        surcharge.amount,
+      );
     const expectedUtilityClicks = corpUtilityPlayClickCost(utility);
     if (
       expectedUtilityClicks > 1 &&
@@ -279,7 +343,7 @@ function executePlayOperationAction(
         ) ??
         fixedPlayCostCredits(definition) +
           host.cardImplementation.additionalOperationCost(definition);
-      if (operationCreditCost !== expectedCost)
+      if (operationCreditCost !== expectedCost + surcharge.amount)
         throw new Error("Die Operation-Kosten sind nicht mehr gueltig.");
       const ability = printedCostOnPlayImplementation(definition);
       const expectedClicks = ability
@@ -300,7 +364,8 @@ function executePlayOperationAction(
     throw new Error(
       "Die Operation benötigt ausreichend nicht zweckgebundene Credits.",
     );
-  spendPlayClicks(host, "corp", legalAction.costs[0]?.clicks ?? 1);
+  if (!waivePlayClick)
+    spendPlayClicks(host, "corp", legalAction.costs[0]?.clicks ?? 1);
   host.payment.spendCredits("corp", operationCreditCost);
   if (legalAction.payload?.cardId) {
     const cardId = String(legalAction.payload.cardId) as CardInstanceId;
@@ -314,6 +379,25 @@ function executePlayOperationAction(
       zone: { side: "corp", zone: "archives" },
     };
     host.operations.resolveCorpOperation(definition, legalAction);
+    if (surcharge.amount > 0) {
+      legalAction.payload = {
+        ...legalAction.payload,
+        corpOperationSurchargePaid: surcharge.amount,
+        corpOperationSurchargeDefinitionIds: surcharge.definitionIds.join(","),
+      };
+      legalAction.resolvedEffects = [
+        ...(legalAction.resolvedEffects ?? []),
+        ...surcharge.sources.map(({ definitionId, amount }) => ({
+          effectId: `corp.operation.surcharge.${definitionId}`,
+          kind: "lose_credits" as const,
+          visibility: "public" as const,
+          side: "corp" as const,
+          reason: "corp_operation_surcharge",
+          amount,
+          sourceDefinitionId: definitionId,
+        })),
+      ];
+    }
   }
 }
 

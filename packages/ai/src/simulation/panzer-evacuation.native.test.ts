@@ -22,8 +22,8 @@ function exchange(state: GameState, handId: string, rdId: string) {
   state.cardInstances[rdId]!.zone = { side: "corp", zone: "hq" };
 }
 
-it("keeps a contract instead of a fourth spare ICE for the staged fort", () => {
-  const state = panzerPosition(searchPrefix, 153, "a71b88f8");
+it("keeps the only contract for the staged fort when spare ICE and a counter source compete", () => {
+  const state = panzerPosition(searchPrefix, 153);
   exchange(state, "c63_d", "c43_b");
   exchange(state, "cod", "c43_d");
   const end = panzerDecision(state);
@@ -38,14 +38,23 @@ it("keeps a contract instead of a fourth spare ICE for the staged fort", () => {
   );
   expect(discard.after.corp.hq).toContain("c63_9");
   expect(
+    state.corp.hq.filter((id) => state.cardInstances[id]!.definitionId === 109),
+  ).toEqual(["c63_9"]);
+  const discarded = state.corp.hq.filter(
+    (id) => !discard.after.corp.hq.includes(id),
+  );
+  expect(discarded).toHaveLength(1);
+  expect(discard.after.corp.archives).toContain(discarded[0]);
+  expect(state.cardInstances[discarded[0]!]!.definitionId).toBe(559);
+  expect(
     discard.after.corp.hq.filter(
       (id) => state.cardInstances[id]!.definitionId === 73,
     ),
-  ).toHaveLength(3);
+  ).toHaveLength(4);
 });
 
 it("does not reserve every contract when two copies can do the same job", () => {
-  const state = panzerPosition(searchPrefix, 153, "a71b88f8");
+  const state = panzerPosition(searchPrefix, 153);
   const discard = panzerDecision(panzerDecision(state).after);
   expect(discard.action.type).toBe("resolve_choice");
   expect(
@@ -56,7 +65,7 @@ it("does not reserve every contract when two copies can do the same job", () => 
 });
 
 function drawAgenda() {
-  const state = panzerPosition(searchPrefix, 150, "b92459f1");
+  const state = panzerPosition(searchPrefix, 150);
   const rd = state.corp.rd;
   const index = rd.indexOf("c1i");
   expect(index).toBeGreaterThan(0);

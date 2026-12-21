@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { PublicGameEvent } from "@netgrid/shared";
@@ -11,11 +12,10 @@ import {
   formatChronicleEffectItems,
   formatChronicleEvent,
   type ChronicleTranslate,
-} from "../../app/chronicle";
+} from "./chronicle";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 import { compactTurnStartIncomeEntries } from "./turn-start-income";
 
@@ -63,6 +63,14 @@ it.each(["de", "en", "fr"] as const)(
           translate,
         ).filter((item) => item.cardDefinitionId === cycles.CARD);
         expect(effects).toHaveLength(blocked ? 2 : 3);
+        for (const server of f.servers.slice(blocked ? 1 : 0)) {
+          const label = state.corp.servers.find(
+            (fort) => fort.id === server,
+          )!.label;
+          expect(
+            effects.filter((effect) => effect.title.includes(label)),
+          ).toHaveLength(1);
+        }
         for (const detailMode of ["simple", "full"] as const) {
           const html = renderToStaticMarkup(
             <IntlProvider
@@ -91,7 +99,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           expect(summary).toContain(`data-credit-amount="${blocked ? 4 : 6}"`);
           expect(
-            accessibleCreditMarkup(summary!).replace(/<[^>]*>/g, ""),
+            accessibleCreditText(summary!),
           ).toContain(
             translate("details.turnStartIncomeSummary", {
               source: presentations[cycles.CARD]!.title,
@@ -101,7 +109,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           for (const item of effects)
             expect(
-              accessibleCreditMarkup(details!).replace(/<[^>]*>/g, ""),
+              accessibleCreditText(details!),
             ).toContain(item.title);
           expect(details!.match(/data-credit-amount="2"/g)).toHaveLength(
             blocked ? 2 : 3,
@@ -110,7 +118,7 @@ it.each(["de", "en", "fr"] as const)(
             /wählt den nächsten|chooses the next|choisit le prochain/u,
           );
           expect(
-            accessibleCreditMarkup(summary!).replace(/<[^>]*>/g, ""),
+            accessibleCreditText(summary!),
           ).toContain(
             formatChronicleEvent(events[1]!, side, {
               translate,
@@ -239,6 +247,19 @@ it("does not combine income across a payment, an event gap, another source, priv
   for (const changed of [
     entry(event(4)),
     entry(event(2, { turnSerial: 4 })),
+    entry(
+      event(2, {
+        publicPayload: {
+          ...event(2).publicPayload,
+          resolvedEffects: [
+            {
+              ...event(2).publicPayload.resolvedEffects![0]!,
+              kind: "take_hosted_credits",
+            },
+          ],
+        },
+      }),
+    ),
     entry(
       event(2, {
         publicPayload: withoutOrderingResolution,

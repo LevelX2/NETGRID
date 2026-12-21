@@ -1,5 +1,7 @@
 import {
+  MATCH_LEAVE_CLOSE_CODE,
   applyMatchChronicleDelta,
+  type ApiLobbyPayload,
   type ApiServerMessage,
   type ApiServerWireMessage,
   type ApiSidePayload,
@@ -17,13 +19,15 @@ export type MatchTransportNoticeKey =
   | "serverOffline";
 
 export type MatchTransportConnection = {
+  canRetry(): boolean;
   isJoined(): boolean;
+  observeView(view: ApiLobbyPayload | ApiSidePayload): void;
   send(type: string, payload: unknown): boolean;
   submitAction(
     payload: MatchActionSubmission,
     onAccepted?: () => void,
   ): boolean;
-  close(): void;
+  close(reason?: "leave"): void;
   dispose(): void;
 };
 
@@ -64,6 +68,8 @@ export function openMatchConnection(
     return undefined;
   }
   let disposed = false;
+  let interrupted = false;
+  let replaced = false;
   let joined = false;
   let settled = false;
   let pendingAction: PendingAction | undefined;
@@ -83,12 +89,15 @@ export function openMatchConnection(
     options.setActionPending(false);
   };
   const releaseAcceptedAction = () => {
+    // A UI submission has a fresh idempotency key and is never rebased here.
+    // applySubmittedAction checks its exact matchVersion under the match lock
+    // on first acceptance and advances it. A higher accepted matchVersion is
+    // therefore after the action, even when undo has lowered stateVersion again.
     if (
       pendingAction?.stateVersionAfter !== undefined &&
       latestState &&
       latestState.matchVersion >
-        pendingAction.submission.clientKnownMatchVersion &&
-      latestState.playerView.stateVersion >= pendingAction.stateVersionAfter
+        pendingAction.submission.clientKnownMatchVersion
     )
       clearPendingAction();
   };
@@ -132,6 +141,30 @@ export function openMatchConnection(
     };
     sendFullStateRequest();
   };
+  const acceptSnapshot = (view: ApiLobbyPayload | ApiSidePayload) => {
+    if (disposed || !matchesSession(view)) return false;
+    if (resync && view.matchVersion < resync.newestVersion) {
+      if (resync.requestedVersion < resync.newestVersion) {
+        resync.requestedVersion = resync.newestVersion;
+        sendFullStateRequest();
+      }
+      return false;
+    }
+    if (
+      latestMatchVersion !== undefined &&
+      view.matchVersion < latestMatchVersion
+    )
+      return false;
+    latestMatchVersion = view.matchVersion;
+    latestState = "playerView" in view ? view : undefined;
+    if (resync) {
+      clearTimeout(resync.timer);
+      resync = undefined;
+      if (joined) options.setConnection("online");
+    }
+    if (latestState) releaseAcceptedAction();
+    return true;
+  };
   joinTimer = setTimeout(() => {
     if (!disposed && !joined)
       rejectConnection({ type: "error", payload: { code: "not_joined" } });
@@ -149,13 +182,23 @@ export function openMatchConnection(
       }),
     );
   };
-  socket.onclose = () => {
+  socket.onclose = (event) => {
     if (disposed) return;
+    interrupted = !replaced && event?.code !== 4000 && event?.code !== 4001;
+    if (
+      event?.code === 4001 &&
+      document.documentElement.dataset.netgridAccountRequired === "true"
+    ) {
+      disposed = true;
+      window.location.replace("/");
+      return;
+    }
     fail();
     disposed = true;
   };
   socket.onerror = () => {
     if (disposed) return;
+    interrupted = !replaced;
     fail();
     disposed = true;
     socket.close();
@@ -163,6 +206,35 @@ export function openMatchConnection(
   socket.onmessage = (event) => {
     if (disposed) return;
     let message = JSON.parse(event.data as string) as ApiServerWireMessage;
+    if (
+      message.type === "error" &&
+      message.payload.code === "reconnected_elsewhere"
+    )
+      replaced = true;
+    if (message.type === "match_chat") {
+      if (
+        joined &&
+        matchesSession(message.payload) &&
+        latestState?.matchChatAvailable
+      )
+        options.onMessage(message);
+      return;
+    }
+    if (message.type === "card_order_update") {
+      if (!matchesSession(message.payload)) return;
+      const { matchVersion } = message.payload;
+      if (resync) {
+        resync.newestVersion = Math.max(resync.newestVersion, matchVersion);
+        return;
+      }
+      if (
+        latestMatchVersion === undefined ||
+        matchVersion > latestMatchVersion
+      ) {
+        requestFullState(matchVersion);
+        return;
+      }
+    }
     if (message.type === "state_update_delta") {
       if (!matchesSession(message.payload)) return;
       if (resync) {
@@ -204,28 +276,7 @@ export function openMatchConnection(
       return;
     }
     if (message.type === "state_update" || message.type === "lobby_update") {
-      if (!matchesSession(message.payload)) return;
-      if (resync && message.payload.matchVersion < resync.newestVersion) {
-        if (resync.requestedVersion < resync.newestVersion) {
-          resync.requestedVersion = resync.newestVersion;
-          sendFullStateRequest();
-        }
-        return;
-      }
-      if (
-        latestMatchVersion !== undefined &&
-        message.payload.matchVersion < latestMatchVersion
-      )
-        return;
-      latestMatchVersion = message.payload.matchVersion;
-      latestState =
-        message.type === "state_update" ? message.payload : undefined;
-      if (resync) {
-        clearTimeout(resync.timer);
-        resync = undefined;
-        if (joined) options.setConnection("online");
-      }
-      if (message.type === "state_update") releaseAcceptedAction();
+      if (!acceptSnapshot(message.payload)) return;
     }
     if (
       message.type === "action_receipt" &&
@@ -269,7 +320,9 @@ export function openMatchConnection(
     return true;
   };
   return {
+    canRetry: () => interrupted,
     isJoined,
+    observeView: acceptSnapshot,
     send,
     submitAction(submission, onAccepted) {
       if (
@@ -285,7 +338,7 @@ export function openMatchConnection(
       options.setActionPending(true);
       return true;
     },
-    close() {
+    close(reason) {
       if (disposed) return;
       disposed = true;
       joined = false;
@@ -293,7 +346,9 @@ export function openMatchConnection(
       clearPendingAction();
       options.setConnection("offline");
       settle();
-      socket.close();
+      if (reason === "leave" && latestState?.matchChatAvailable)
+        socket.close(MATCH_LEAVE_CLOSE_CODE);
+      else socket.close();
     },
     dispose() {
       disposed = true;

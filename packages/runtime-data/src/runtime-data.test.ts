@@ -146,7 +146,7 @@ describe("product runtime data authority", () => {
     expect(corporationOperationCardImageData.cards).toHaveLength(38);
   });
 
-  it("binds both complete set-card faces to their printing and actual content hash", () => {
+  it("binds all three localized faces to their printing, illustration and content hashes", () => {
     const data = maintenanceWindowCardImageData;
     expect(data.setId).toBe("maintenance-window");
     expect(data.imageFormat).toBe("full_card");
@@ -158,10 +158,16 @@ describe("product runtime data authority", () => {
     expect(new Set(data.cards.map((c) => c.printingId)).size).toBe(
       data.cards.length,
     );
+    const sourceFields = ["artworkSHA256", "artifactHash"] as const;
     for (const card of data.cards) {
       expect(card.cardId).toBeGreaterThan(0);
-      expect(card.artifactHash).toMatch(/^[a-f0-9]{64}$/);
-      for (const language of ["de", "en"] as const) {
+      // The publisher records either the raw artwork or the Studio artifact.
+      const sources = sourceFields.filter((field) =>
+        Object.hasOwn(card, field),
+      );
+      expect(sources, card.printingId).toHaveLength(1);
+      expect(card[sources[0]!], card.printingId).toMatch(/^[a-f0-9]{64}$/);
+      for (const language of ["de", "en", "fr"] as const) {
         const asset = card[language];
         expect(card.title[language].trim()).not.toBe("");
         expect(asset.sha256).toMatch(/^[a-f0-9]{64}$/);

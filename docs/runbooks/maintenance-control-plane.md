@@ -1,11 +1,24 @@
 # Maintenance-Control-Plane betreiben
 
-Stand: 2026-12-04  
+Stand: 2026-12-16  
 Status: verbindlicher ARC-001-Betriebspfad
 
 ## Zweck
 
-Dieses Runbook beschreibt Bootstrap, Anmeldung, Passwortänderung, Reset und HTTPS-Bereitstellung der NETGRID-Maintenance-Control-Plane. Maintenance-Authentifizierung ist eigenständig; Match-, Join-, Session- und Reconnect-Tokens sind keine Adminberechtigung.
+Dieses Runbook beschreibt Bootstrap, Anmeldung, Passwortänderung, Reset und HTTPS-Bereitstellung der NETGRID-Maintenance-Control-Plane. Match-, Join- und Reconnect-Tokens erteilen keine Adminrechte.
+
+Für den [Linux-Spielserver](linux-release-output.md#anmeldung-und-einladungen)
+mit gemeinsamer HTTPS-Origin gilt die passwortgeschützte NETGRID-Adminsitzung.
+Anmeldung und Abmeldung gehören zum Spielerkonto. Ein separates
+Wartungspasswort ist dort deaktiviert. Der Bereich Spielerzugänge zeigt
+Konten und Einladungen. Lokale Profilwechsel, Kartenbildverwaltung und
+private Replay-Nachweise sind an die lokale Umgebung gebunden.
+
+Lokal kann eine passwortgeschützte Admin-Sitzung am zulässigen
+Wartungszugang ebenfalls verwendet werden. Die Auswahl eines einfachen
+Profils genügt nicht. Die folgenden Schritte für ein separates Passwort
+betreffen den eigenständigen Wartungszugang einschließlich Installationen
+mit eigener Admin-Origin.
 
 ## Sichere Defaults
 
@@ -326,6 +339,15 @@ Actor-Snapshot sowie – nur während eines Runs – die damals sichtbare
 Run-/Encounter-Projektion. Der Detailendpunkt liefert diesen Auditvertrag
 vollständig, jedoch nie rohe Zustände, Datenbankzeilen, Logzeilen oder
 gegnerische private Zonen.
+
+Für Runner-Entscheidungen übernimmt der private Actor-Snapshot die
+gebundene KI-Sicht einschließlich der beim Zugriff beobachteten
+Installationen und der Bewertung möglicher Agenda-Folgen. Bei einer
+Verschiebung im Fort bleibt der private Zugriffsbeleg an dieselbe
+Karteninstanz gebunden. Eine verdeckte Ersatzkarte erbt ihn nicht.
+Bei älteren Snapshots kann die gewöhnliche Spieleransicht diese Angaben
+auslassen. Allein daraus lässt sich kein Wissensverlust in der damaligen
+KI ableiten. Die gespeicherten Befunde werden nicht nachträglich ergänzt.
 
 Das Bundle verwendet `netgrid-match-analysis-bundle-v2`. Es enthält die
 Schema-Versionen und im kompakten Decision-Index pro Abschnitt den Status

@@ -108,6 +108,7 @@ function evaluatePurge(
     totalCounters,
     activeCounterTotal,
     recurringActionLoss,
+    hqDiscardInformationCounters,
     criticalIceCount,
     affectsHq,
     affectsRd,
@@ -145,11 +146,15 @@ function evaluatePurge(
       : Math.min(4, Math.floor(remainingDeckCards / drawsPerWindow));
   const preventedActionLoss = recoveryTurns * Math.min(3, recurringActionLoss);
 
-  let value = purgeCounterVolumeValue(activeCounterTotal);
+  // Cam does not trash cards, grant access, or deny actions. The Corp normally
+  // controls what it discards; do not treat information-only counters as a
+  // reason to spend three actions or inflate another purge's material impact.
+  const materialCounters = activeCounterTotal - hqDiscardInformationCounters;
+  let value = purgeCounterVolumeValue(materialCounters);
   if (recurringActionLoss > 0) {
     // Persistent action denial is valued by its recoverable tempo, not by the
     // number of tokens. The finite four-turn horizon does not assume survival.
-    const otherCounters = activeCounterTotal - recurringActionLoss;
+    const otherCounters = materialCounters - recurringActionLoss;
     value =
       (otherCounters > 0
         ? Math.max(0, purgeCounterVolumeValue(otherCounters))

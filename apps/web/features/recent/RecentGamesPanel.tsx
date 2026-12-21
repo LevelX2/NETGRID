@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+import { PlayerIdentity } from "../account/PlayerPortrait";
 import {
   Award,
   BadgeCheck,
@@ -9,6 +11,7 @@ import {
   UserRound,
 } from "lucide-react";
 import Link from "next/link";
+import { displayDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
   ApiMatchFormat,
@@ -24,6 +27,7 @@ import { singleRecentMatchPoints } from "../../app/recent-results-ui";
 import { gamebookDownloadTarget } from "../match-start/public-match-navigation";
 
 export function RecentGamesPanel({
+  activeGames,
   results,
   loading,
   error,
@@ -31,6 +35,7 @@ export function RecentGamesPanel({
   accountMode,
   onRefresh,
 }: {
+  activeGames?: ReactNode;
   results: ApiRecentResultEntry[];
   loading: boolean;
   error: string;
@@ -50,7 +55,7 @@ export function RecentGamesPanel({
         <div className="entryTitle">
           <Award aria-hidden="true" size={22} />
           <p className="eyebrow">{t("title")}</p>
-          <h2>{t("subtitle")}</h2>
+          <h2>{t("overview")}</h2>
         </div>
         <button
           className="button"
@@ -63,6 +68,8 @@ export function RecentGamesPanel({
           {t("refresh")}
         </button>
       </div>
+      {accountMode && activeGames}
+      {accountMode && <h3>{t("subtitle")}</h3>}
       {!accountMode ? (
         <p className="recentGamesEmpty">{t("signInHelp")}</p>
       ) : error ? (
@@ -133,11 +140,21 @@ function RecentGameResultCard({
       <div className="recentGamePrimary">
         <div>
           <p className="recentGameMatchup">
-            <strong>{result.runner.displayName}</strong>
+            <strong>
+              <PlayerIdentity
+                name={result.runner.displayName}
+                portraitId={result.runner.portraitId}
+              />
+            </strong>
             <PlayerIdentityBadge kind={result.runner.identityKind} />
             <span>{t("runner")}</span>
             <em>{t("versus")}</em>
-            <strong>{result.corp.displayName}</strong>
+            <strong>
+              <PlayerIdentity
+                name={result.corp.displayName}
+                portraitId={result.corp.portraitId}
+              />
+            </strong>
             <PlayerIdentityBadge kind={result.corp.identityKind} />
             <span>{t("corp")}</span>
           </p>
@@ -199,12 +216,24 @@ function RecentGameResultCard({
       <div className="recentGameDecks">
         <span>
           {result.runner.deckName
-            ? t("runnerDeckNamed", { name: result.runner.deckName })
+            ? t("runnerDeckNamed", {
+                name: displayDeckName(
+                  result.runner.deckName,
+                  result.runner.standardDeckId,
+                  locale,
+                ),
+              })
             : t("runnerDeck")}
         </span>
         <span>
           {result.corp.deckName
-            ? t("corpDeckNamed", { name: result.corp.deckName })
+            ? t("corpDeckNamed", {
+                name: displayDeckName(
+                  result.corp.deckName,
+                  result.corp.standardDeckId,
+                  locale,
+                ),
+              })
             : t("corpDeck")}
         </span>
         {result.isPublic ? (
@@ -238,19 +267,33 @@ function RecentSeriesResultCard({
 }) {
   const t = useTranslations("Games.recent");
   const winnerLabel =
-    result.outcome === "draw"
-      ? t("seriesDraw")
-      : t("seriesWinner", { name: result.players[result.outcome].displayName });
+    result.outcome === "no_winner"
+      ? t("seriesNoWinner")
+      : result.outcome === "draw"
+        ? t(result.status === "finished" ? "seriesDraw" : "seriesTied")
+        : t(result.status === "finished" ? "seriesWinner" : "seriesLeader", {
+            name: result.players[result.outcome].displayName,
+          });
   return (
     <article className="recentGameCard recentSeriesCard">
       <div className="recentGamePrimary">
         <div>
           <p className="recentGameMatchup">
-            <strong>{result.players.player_a.displayName}</strong>
+            <strong>
+              <PlayerIdentity
+                name={result.players.player_a.displayName}
+                portraitId={result.players.player_a.portraitId}
+              />
+            </strong>
             <PlayerIdentityBadge kind={result.players.player_a.identityKind} />
             <span>{t("playerA")}</span>
             <em>{t("versus")}</em>
-            <strong>{result.players.player_b.displayName}</strong>
+            <strong>
+              <PlayerIdentity
+                name={result.players.player_b.displayName}
+                portraitId={result.players.player_b.portraitId}
+              />
+            </strong>
             <PlayerIdentityBadge kind={result.players.player_b.identityKind} />
             <span>{t("playerB")}</span>
           </p>
@@ -262,6 +305,10 @@ function RecentSeriesResultCard({
               planned: result.gamesPlanned,
             })}{" "}
             · {t(`seriesStatus.${result.status}`)}
+            {result.decision === "forfeit" && ` · ${t("seriesForfeit")}`}
+            {result.decision === "no_show" && ` · ${t("seriesNoShow")}`}
+            {result.decision === "both_offline" && ` · ${t("seriesBothOffline")}`}
+            {result.decision === "inactivity" && ` · ${t("seriesInactivity")}`}
           </p>
         </div>
         <div

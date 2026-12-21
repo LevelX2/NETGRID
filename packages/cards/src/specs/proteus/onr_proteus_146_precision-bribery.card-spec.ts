@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "The Corp cannot create any new data forts.\n\nThe Corp may trash Precision Bribery by taking an action to pay [4]. This trash cannot be prevented.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
     localizations: {
+      fr: {
+        title: "Pot-de-vin ciblé",
+        rulesText:
+          "La Corpo ne peut créer aucun nouveau fort de données.\n\nLa Corpo peut effacer Pot-de-vin ciblé en dépensant une action et [4]. Cet effacement ne peut pas être empêché.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+      },
       de: {
         title: "Gezielte Bestechung",
         rulesText:

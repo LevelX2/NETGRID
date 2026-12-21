@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. If run is successful, do not access cards; instead, trash all rezzed ice on the fort on which you just made a run, and the Corp gives you three tags.",
     localizations: {
+      fr: {
+        title: "Piratage de démolition",
+        rulesText:
+          "Effectuez un piratage. S’il réussit, n’accédez à aucune carte. À la place, effacez toutes les glaces rezzées du fort que vous venez de pirater, et la Corpo vous donne trois tags.",
+      },
       de: {
         title: "Abriss-Run",
         rulesText:

@@ -86,13 +86,23 @@ privat. `field-operations-budget-presentation.test.tsx` prüft beide Sichten,
 alle Spielmodi, offene, teilweise und vollständig verhinderte Pakete sowie
 die native und nummerierte Aktionsdarstellung.
 
+Bei aktivierter freiwilliger Tagentfernung zeigen Kartenmenü und Aktionsliste
+die gewählte Anzahl und gegebenenfalls das Trashen der Quelle. Die Chronik
+fasst die öffentliche `remove_tags`-Wirkung einschließlich der Nullwahl mit
+der Aktivierung zusammen und nennt den Restbestand sowie den tatsächlichen
+Verlust der Quelle. `activated-tag-removal-presentation.test.tsx` prüft
+native und nummerierte Angebote und beide Chroniksichten in DE/EN/FR.
+
 Die spätere freiwillige On-Play-Tagentfernung verwendet `on_play_remove_tags`
 für Prompt und Mengenoptionen einschließlich ausdrücklichem Verzicht.
 `tagRemovalStatus` bindet Auswahlbeginn und Ergebnis an die öffentliche Quelle.
-DE/EN/FR nennen die tatsächliche Entfernung und verbleibende Tags; vorherige
-Ziehsteuer und Ziehersatz behalten ihre eigenen Einträge. Die gerenderte
-Regression `one-step-ahead-presentation.test.tsx` prüft beide Sichten und
-native sowie nummerierte Angebote. Gemeinsame Ziehersatzmeldungen nennen
+Bei „Einen Schritt voraus“ zeigt der Spieleintrag in DE/EN/FR, wie viele Karten
+der Runner gezogen hat, wie viele Tags er entfernt hat und wie viele bleiben.
+Das gilt auch, wenn der Runner keine Tags hatte. Bei leerem Stapel belegt der
+öffentliche Zieheffekt die Anzahl null. Ziehsteuer und Ziehersatz behalten
+ihre eigenen Einträge. `one-step-ahead-presentation.test.tsx` prüft die
+gerenderte Chronik aus beiden Sichten und die nativen sowie nummerierten
+Angebote. Gemeinsame Ziehersatzmeldungen nennen
 auch außerhalb einer Installations- oder Wartungsfortsetzung die tatsächliche
 Ablage beziehungsweise Rücklage anstelle einer allgemeinen Auswahlmeldung.
 
@@ -105,6 +115,17 @@ Die Angabe ist in einfachem und vollständigem Modus sichtbar; Nullpreis
 heißt ausdrücklich kostenfrei. Die native Regression
 `apps/web/app/one-hand-clapping-chronicle.test.tsx` prüft DE/EN/FR, beide
 Sichten, unterschiedliche Preise und die tatsächliche Startzugauffüllung.
+
+Bei öffentlichen Stärkeänderungen eines ICE-Brechers nennt die Chronik die
+Karte einmal, wenn Quelle und Ziel dieselbe Karteninstanz sind. Maßgeblich
+sind `sourceCardInstanceId` und `targetCardInstanceId` im Ereignis
+`icebreaker_strength_change`. Bei verschiedenen Instanzen bleiben beide
+Namen sichtbar, auch bei zwei Exemplaren derselben Karte.
+Bei einem Bonus pro Installation zählt die tatsächlich gebuchte Änderung
+der jeweiligen offenen Brecherinstanz. Der aktuelle Hardwarebestand lässt
+keinen Rückschluss auf die Zahl der vorherigen Auslösungen zu.
+`apps/web/app/spindle-presentation.test.tsx` prüft Gewinn und Verlust des
+Bonus in DE/EN/FR aus beiden Spielersichten.
 
 Ein bezahlter Icebreaker-Überlastungsbruch veröffentlicht
 `breakerEnteredMaintenance` erst nach validierter Quellenzahlung. Der gemeinsame
@@ -181,7 +202,7 @@ Installation, Steuern, Rez und Ziehersatz erhalten bleiben. Die gerenderte
 Regression `runner-installation-reward-presentation.test.tsx` prüft DE/EN/FR,
 beide Sichten, beide Detailmodi und unabhängige Ziehmengen.
 
-Die gemeinsame Projektion `apps/web/app/chronicle-choice-progress.ts` fasst
+Die gemeinsame Projektion `apps/web/features/chronicle/model/chronicle-choice-progress.ts` fasst
 auch kumulative Upgrade-Installationen, den abgeschlossenen Programmaustausch
 und reine Subroutinen-Modusauswahlen zusammen. Überholte Auswahlhinweise für
 Wertungsfolgen, Wartungsnachzug, Rücknahmen nach HQ, Begegnungsboni,
@@ -195,6 +216,41 @@ Die gerenderte Regression `apps/web/app/chronicle-choice-progress.test.tsx`
 prüft native Abläufe in DE/EN/FR aus beiden Sichten im einfachen und
 vollständigen Modus, offene Auswahlen, Verzicht, Kosten, MU-Fortsetzungen
 und unveränderte öffentliche Ereignisse.
+
+Bei einer ausdrücklich gewählten Entnahme von null Credits nennt die Chronik
+den Verzicht („keine Entnahme“) und zeigt kein Credit-Symbol für null. Positive
+Entnahmen zeigen das Symbol mit dem tatsächlichen Betrag. Die Regression
+für lady@butterfield.bm prüft beide Fälle in DE/EN/FR. Nordkai Leasing
+zahlt automatisch aus. Die Chronik zeigt die Entnahme und bei leerer
+Reserve den Selbsttrash aus den öffentlichen Effekten für beide Seiten.
+
+Für Stack- und Heap-Suchen, Sichtungen, Ziehen mit Abwurf oder Tagentfernung,
+Entnahmen, Run-Entscheidungen, Rückholungen, Austausch und Markerplatzierung
+prüft `apps/web/features/chronicle/model/resolved-choices.ts` die passenden öffentlichen
+Angaben jedes Schritts. Bis zur Entscheidung bleibt die Auswahl erkennbar.
+Danach übernimmt das Ergebnis die Aktionsnummer und bei Bedarf Angaben aus
+den vorherigen Schritten. Diese Zusammenfassung existiert nur in der Anzeige.
+`resolved-choice-detail.ts` unterscheidet beispielsweise Ausspielkosten und
+Installationskosten sowie vorgezeigte und verdeckt aufgenommene Karten.
+Eine zusätzliche Reaktion wie Ziehersatz, Schaden oder Kreditverteilung
+bleibt erkennbar. Bei einem Ereignis mit eigener Folge entfällt nur der
+erledigte Auswahlhinweis. Bereits im Ergebnis enthaltene Zahlungen und
+Effekte werden nur bei übereinstimmenden öffentlichen Angaben ausgeblendet.
+Bei einer normalen Entwicklung gehört die Abbuchung von einer Karte nur
+dann zum ausgewiesenen Rabatt, wenn Quelle und Betrag übereinstimmen und
+der Schritt keine weitere Wirkung hat.
+`apps/web/app/chronicle-resolved-choices.test.tsx` prüft auch Ausschnitte mit
+Zugkontext und unterbrochene oder unpassende Ereignisfolgen.
+
+Bei einer Installation mit [Stack-Sichtung](../card-rules/top-stack-inspection.md)
+führt die Chronik die Installation, die Handaufnahme oder den Verzicht und
+die Restablage in einem Eintrag mit der ursprünglichen Aktionsnummer fort.
+Nur unmittelbar folgende Entscheidungen derselben Quelle mit passenden
+Kartenzahlen ersetzen den bisherigen Stand. Bis zur Bestätigung bleibt die
+Sortierung als offen erkennbar. Sichtbar sind nur vorgezeigte Karten, positive
+Aufnahmekosten und die Zahl der Restkarten. Die gerenderte Regression
+`apps/web/app/stack-inspection-presentation.test.tsx` prüft beide Sichten
+und Detailmodi in DE/EN/FR.
 
 Bei der normalen Programminstallation mit vorgeschaltetem Programmtrash
 ersetzt das gebundene Ergebnis den unmittelbar vorangehenden MU-Auswahlhinweis.
@@ -268,8 +324,10 @@ Die Zugriffsrücknahme nach HQ übernimmt den aktuellen Preis aus strukturierter
 Choice-Metadatenbindung. Der gemeinsame Optionstyp `recover` erhält die gleiche
 Präsentation im nativen und nummerierten Matchangebot. Beginn, bezahlte
 Rückholung und Verzicht nennen öffentliche Quelle, getrashtes Ziel, Preis und
-tatsächlichen Überlastungszustand. Normale Wartung und die Auswahl-/Ergebnisfolge
-der offenen Archiv-Rückführung bleiben ebenfalls sichtbar. Nur die bereits
+tatsächlichen Überlastungszustand. Die abgeschlossene Rückholung fasst
+Trash und Entscheidung mit den jeweiligen Kosten zusammen. Bei der offenen
+Archiv-Rückführung ersetzt das Ergebnis die Auswahl. Die normale Wartung
+bleibt separat sichtbar. Nur die bereits
 offene gewählte Archivkarte wird dabei benannt; andere HQ- oder F&E-Identitäten
 werden nicht veröffentlicht. `apps/web/app/cold-storage-chronicle.test.tsx`
 prüft DE/EN/FR aus beiden Sichten bis zur gerenderten Chronik.
@@ -289,6 +347,19 @@ denselben Formatter; Angebots- und Zahlungsstatus bleiben separat gebunden.
 Auswahlbeginn und vollständige Verteilung werden in DE/EN/FR gerendert;
 die native und nummerierte Regression liegt in
 `apps/web/app/parallel-sign-off-presentation.test.tsx`.
+
+Für die Typzeile einer Karte benötigt auch der Untertyp RIP einen Eintrag in
+`Cards.classification.subtype` aller drei Sprachen. Die Bezeichnung der
+Marker in der Chronik und die gerenderten Vollkarten sind davon unabhängig.
+`apps/web/features/cards/card-text-lines.test.ts` prüft alle Katalogeinträge.
+
+Beim Setzen und Entfernen von RIP-Markern verwenden Kurztext und
+Detailansicht die gemeinsame Bezeichnung für `rip` aus `counter-detail.ts`.
+Die Detailansicht setzt den sichtbaren Eintrag aus `PublicCounterMutation`
+zusammen. Ein isolierter Test von `formatSemanticChronicleEffect` erfasst
+diese Ausgabe nur teilweise. `apps/web/app/rip-observed-doorway-chronicle.test.tsx`
+prüft deshalb auch das gerenderte `ChroniclePanel` mit Ziel, Änderung und
+Restbestand in allen drei Detailstufen und Sprachen aus beiden Sichten.
 
 Leere Auswahlen werden nur bei `minSelections = 0` als Verzicht beschrieben.
 Eine ausdrücklich angebotene Pass-/Ablehnungsoption bleibt auch dann gültig,
@@ -348,8 +419,10 @@ Status (offen, abgeschlossen oder verzichtet). Mehrere Kopien bleiben
 einzelne Entscheidungen; die Chronik kann Abschluss und nächste Auswahl im
 selben Ereignis benennen. Unterbrechende Ziehsteuern und Ziehersatz behalten
 Rez-/Creditkosten, Tags und die tatsächliche Ablagefolge in der Chronik.
-`back-online-chronicle.test.ts` prüft DE/EN/FR aus beiden Spielersichten
-für diese unterbrochenen Ziehfolgen einschließlich beider Ablagevarianten.
+`chronicle-choice-progress.test.tsx` prüft die generische Ziehfolge mit einer
+im Test ergänzten Belohnung. `back-online-chronicle.test.ts` prüft in DE/EN/FR
+aus beiden Spielersichten den Verschleiß durch Fremdwartung und den
+anschließenden Bonus-Run von Wieder am Netz.
 Ziehsteuer-Ergebnisse beziehen den Quellnamen aus der öffentlichen
 Definitionsbindung und dem Präsentationskatalog; die Übersetzungsnachricht
 enthält keinen festen Kartennamen. `just-a-small-favor-chronicle.test.tsx`
@@ -370,7 +443,9 @@ freien Credits und getrennten Quellenbeiträgen, Restbeständen und Selbsttrash.
 Die gemeinsame Aktionsdarstellung unterscheidet jede freiwillige Aufteilung,
 auch gleichnamige Kopien, in nativen und nummerierten Angeboten. Die normale
 Chronik nennt Ziel, Quellenzahlung und Trashfolge bereits im einfachen Modus
-in DE/EN/FR. Die gerenderte Regression liegt in
+in DE/EN/FR. Auch wenn eine anschließende Ziehwahl den Eintrag konkretisiert,
+bleiben Zahlung, Restbestand und Selbsttrash im sichtbaren Titel erhalten.
+Die gerenderte Regression liegt in
 `apps/web/app/for-the-next-breakdown-presentation.test.tsx`.
 
 Optionale bezahlte Zugriffseffekte veröffentlichen im gemeinsamen Accesspfad
@@ -387,6 +462,20 @@ einen DE-/EN-/FR-Ziehtext und nennt gegebenenfalls den Selbsttrash;
 native und nummerierte Angebote verwenden denselben Pfad. Die gerenderte
 Regression `apps/web/app/sealed-shipment-presentation.test.tsx` prüft diese
 Darstellung und die Zugriffsergebnisse aus beiden Spielersichten.
+
+## Untertyp bei verzögerter Installation
+
+The Shell Traders verbindet bei `choose_icebreaker_subtype_on_install` jedes
+legale Installationsziel mit jeder zulässigen Erstwahl. Die öffentliche
+Zieloption trägt `delayedInstallSubtype` und `targetDefinitionId`. Der
+Runner wählt beides zusammen. Auch eine anschließende Speicherwahl erhält
+die Bindung. Abgerechnet wird genau ein letzter Counter mit der tatsächlichen
+Installation. Die spätere kostenpflichtige Änderung ist eine eigene Aktion.
+
+Die Chronik unterscheidet `delayedInstallChoiceOpened` und den installierten
+Typ `delayedInstallSubtype`. Quelle und Ziel sind bereits öffentlich.
+`apps/web/app/shell-traders-subtype-presentation.test.ts` prüft die nativen
+und nummerierten Optionen sowie beide Sichten in DE, EN und FR.
 
 ## Linkzahlungen und wiederkehrende Vorräte
 
@@ -537,21 +626,26 @@ Lena-Kopien ohne zusätzliche Auswahlmeldung.
 Benachbarte, vollständig öffentliche Zugbeginn-Gewinne verschiedener Kopien
 derselben Definition erscheinen als eine Summenzeile mit aufklappbaren
 Einzelereignissen. Die Zusammenfassung liest Beträge und Fortbindungen aus
-`resolvedEffects`, nie aus dem aktuellen Kartenbestand. Sie überschreitet
+`resolvedEffects`, nie aus dem aktuellen Kartenbestand. Direkte Gewinne
+(`gain_credits`) und Entnahmen von einer Karte (`take_hosted_credits`)
+bleiben getrennt. Bei Entnahmen zeigen die Einzelheiten auch den
+veröffentlichten Restbestand. Die Zusammenfassung überschreitet
 weder Zahlungen und andere Wirkungen noch Zug- oder Ereignislücken. Zwischen
 zwei Ereignissen ist zusätzlich die aktuelle gebundene Reihenfolgeauflösung
 erforderlich. Die normale Pflichtziehung bleibt ein eigener Eintrag.
 
 ## Semantische Chronikdetails und Regressionen
 
-Der öffentliche Einstieg bleibt `apps/web/app/chronicle.ts`. Die Module in
-`apps/web/app/chronicle/` teilen die Darstellung nach Aufgaben auf.
+Der öffentliche Modelleinstieg liegt in `apps/web/features/chronicle/chronicle.ts`.
+Die Module in `apps/web/features/chronicle/model/` teilen die Darstellung nach
+Aufgaben und Ereignisfamilien auf. `apps/web/app/chronicle.ts` reicht App-Aufrufe
+an diesen Owner weiter.
 
 - `projection.ts` ordnet zusammengehörige Ereignisse zu und entscheidet, welche
   Einträge entfallen. `grouping.ts` liefert die Zug- und Rungruppen.
 - `event.ts` wählt bei vorhandenem Übersetzer `localized-event.ts`. Dieser Weg
-  nutzt weiterhin die übersetzten Detailtexte aus `chronicle-detail-presentation.ts`
-  im übergeordneten Verzeichnis. Ohne Übersetzer bereitet `event-facts.ts`
+  nutzt die übersetzten Detailtexte aus `event-detail.ts`; dessen Ereignisfamilien
+  stehen in `event-details/`. Ohne Übersetzer bereitet `event-facts.ts`
   die Angaben für einen Eintrag vor. `actions.ts` wählt die Darstellung nach
   Aktion und prüft bei `resolve_choice` die Auswahlarten in fester Reihenfolge.
   Nur die erste passende Beschreibung wird angewandt.
@@ -689,6 +783,21 @@ veröffentlichen. Die aktuelle Brettansicht ist dafür keine Datenquelle.
 einzelne und mehrere Marker, ungerezzte Ziele, beide Spieleransichten, DE/EN/FR,
 Kartenverknüpfungen, einen sichtbaren Eintrag und deterministisches Replay.
 
+Für das Umgehen von ICE mit Virusmarkern unterscheidet die Engine zwei
+Auswahlen. `run_counter_bypass_allocate` bindet die Ausgabe der Marker am
+Runbeginn, `run_counter_bypass_approach` die Entscheidung am erreichten ICE.
+Beide Schlüssel gelten auch für nummerierte Angebote. Bei verdecktem ICE
+kennt der Runner das Fort und die Position, aber keine Kartenidentität.
+
+Bricht Prometheus alle Subroutinen selbst, zeigt die Chronik am Ende der
+Begegnung zwei öffentliche Markeränderungen. Bei beiden ist Prometheus die
+Quelle. Das erste Ziel ist das ICE, das zweite das eingesetzte Programm.
+Jeder Eintrag nennt den Zugang und den neuen Bestand des jeweiligen Ziels.
+Das Rig zeigt den Verschleiß des Programms und dessen wirksame Stärke aus
+der Spieleransicht. `chronicle-mw-counter-bypass.test.ts` prüft die gerenderte
+einfache und ausführliche Chronik sowie die Kartenanzeige in DE/EN/FR aus
+beiden Spielersichten.
+
 Zustandsaktionen sind unabhängig von aktivierten Fähigkeiten zu erfassen.
 `maintenance-window-state-chronicle.test.ts` entdeckt alle wartbaren Karten
 und alle modalen ICE des Sets aus der Registry. Native `repair_card`-Aktionen
@@ -742,7 +851,10 @@ erzeugen keine eigene Zeile. Nach Bestätigung nennt der Eintrag Quelle,
 Zone, Kartenanzahl und Zugriffsverzicht. Eine leere Zone beendet den Vorgang
 sofort. Bei Ablehnung nennt der Eintrag die Wahl regulärer Zugriffe.
 Die Aktionsnummer des Runstarts bleibt bei unmittelbar zusammengehörigen
-Schritten erhalten. Eigenständige Effekte bleiben sichtbar. Die Regression
+Schritten erhalten. Ein bereits bei Beginn der Einsicht öffentlich
+ausgezahlter Betrag derselben Quelle erscheint einmal beim bestätigten
+Ergebnis. Bei leerer Zone steht er direkt beim Abschluss. Die eingesehenen
+Karten bleiben privat. Eigenständige Effekte bleiben sichtbar. Die Regression
 `apps/web/app/the-walls-have-ears-panel.test.tsx` prüft beide Sichten in
 DE/EN/FR.
 
@@ -767,7 +879,9 @@ Eine gespielte Karte mit Stack-Suche nennt beim Suchbeginn die öffentliche
 Quellenkarte und das Ausspielen. Erst die anschließende `resolve_choice`
 meldet die tatsächlich gewählte Kartenanzahl und das erfolgte Mischen.
 Private Suchergebnisse bleiben verdeckt; ein öffentlich vorgezeigtes Programm
-wird erst im Auflösungseintrag benannt. `chronicle-stack-search.test.ts`
+wird erst im Auflösungseintrag benannt. Dieser ersetzt bei passender Folge
+den Suchbeginn und wird um die anschließende Installationsentscheidung
+ergänzt. `chronicle-stack-search.test.ts`
 prüft diesen Ablauf für Mantis und Temple Microcode Outlet in DE/EN/FR.
 Werten und Stehlen nennen die tatsächlich erhaltenen Agendapunkte bereits
 im einfachen Modus: `agendaPoints` plus `agendaPointBonus`, ohne den gesamten
@@ -782,8 +896,12 @@ auch bei verborgenem Zugriffskontext als tatsächliches Ergebnis angezeigt.
 Private Zugriffe erhalten dadurch keine öffentliche Kartenidentität.
 `corporation-agenda-card-images.test.tsx` prüft die nativen Schritte aller
 47 alten Agenden samt Replay, beiden Sichten und gerenderten DE-/EN-/FR-Zeilen.
-Die Chronik zeigt beim Jack-out den öffentlichen Server und die nächste
-ICE-Position beziehungsweise den Ausstieg vor dem Zugriff im Titel. Sie
+Die deutsche Oberfläche nennt die Runner-Aktion „Run abbrechen“. Für die
+ICE-Anweisung gilt „Beende den Run“. Die Auswahl bei Möbius und Sprachbox
+liest die Optionsbedeutung über `optionPresentation`. So bleiben Rücksprung,
+Umleitung und die angebotenen Abbruchkosten auch in nummerierten
+Matchangeboten erkennbar. Beim Abbruch zeigt die Chronik im Titel den
+öffentlichen Server und die nächste ICE-Position oder den Zeitpunkt vor dem Zugriff. Sie
 führt den Würfelwurf von Rio de Janeiro City Grid zusammen mit der passierten
 ICE-Position und dem Run-Ergebnis als eigenen Eintrag neben den Subroutinen.
 Auf dem Spielbrett zeigt eine Stärkeplakette bei ICE mit gedrucktem Zahlenwert

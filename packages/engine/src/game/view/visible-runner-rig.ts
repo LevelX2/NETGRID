@@ -1,3 +1,4 @@
+import { decksInHost, runnerDeckHostRule } from "../../mechanics/runner-deck-host-state";
 import type { GameState, Side } from "@netgrid/shared";
 import { runnerInstalledCardIds } from "../../mechanics/runner-installed-cards";
 import { visibleCorpCard, visibleRunnerRigCardForViewer } from "./card-view";
@@ -21,10 +22,11 @@ export function visibleRunnerRig(
 ) {
   const ice = state.run?.phase === "encounter_ice" ? encounter.ice : undefined;
   return runnerInstalledCardIds(state).map((id) =>
-    withCurrentBreakerEncounter(
-      visibleRunnerRigCardForViewer(state, id, side),
-      ice,
-      encounter.quote,
-    ),
+    (() => {
+      const view = withCurrentBreakerEncounter(visibleRunnerRigCardForViewer(state, id, side), ice, encounter.quote);
+      const host = runnerDeckHostRule(state, id);
+      const slots = host && decksInHost(state, id);
+      return slots && view.known ? { ...view, deckHost: { capacity: 2 as const, activeDeckCount: slots.active.length, parkedDeckCount: slots.parked.length } } : view;
+    })(),
   );
 }

@@ -1,0 +1,537 @@
+import type {
+  CorpTurnForecast,
+  CorpTurnOption,
+  CorpTurnStep,
+} from "@netgrid/engine";
+import type {
+  CorpStrategicContext,
+  CorpStrategySources,
+  describeStrategyLine,
+  Frozen,
+} from "./corp-strategic-offers";
+import {
+  positionBoard,
+  positionDelta,
+  totalPosition,
+  traceIncome,
+  type IncomeUse,
+} from "./corp-position-value";
+
+import { protectedSaleTargets } from "../corp/defense/corp-ice-liquidation";
+import { creditUse } from "./corp-credit-use";
+type Entry = ReturnType<typeof describeStrategyLine>;
+type Position = ReturnType<typeof positionBoard>;
+type Move = Pick<
+  CorpTurnOption,
+  "type" | "clicks" | "credits" | "activation"
+> & {
+  cashAfter: number;
+  clicksAfter: number;
+  financed: boolean;
+};
+type ReviewStep = Pick<CorpTurnOption, "matches">;
+export type PlanCheck = (
+  head: string,
+  path: readonly ReviewStep[],
+  view: Extract<CorpTurnStep, { known: true }>["view"],
+) => (step: ReviewStep, provider: Entry["option"]["provider"]) => string | null;
+export type CorpPositionOutlook = {
+  review?: {
+    checked: number;
+    refused: {
+      depth: number;
+      type: string;
+      provider: Entry["option"]["provider"];
+      reason: string;
+    }[];
+  };
+  goalPressure?: true;
+  before: Position;
+  after: Position;
+  steps: Move[];
+  unlocked: Move[][];
+  income?: IncomeUse;
+  earlyDefense?: true;
+  receipts?: {
+    payouts: number;
+    sales: number;
+    protectedSales: number;
+    funded: boolean;
+  };
+  nodes: number;
+  limited: boolean;
+  stop: string;
+};
+// Never serialize the projection functions, source, target or order into
+// strategic facts. They are private evidence used when a real step is offered.
+export type VerifiedNext = Pick<
+  CorpTurnOption,
+  "matches" | "source" | "server"
+> & { buildsFort?: boolean; provider?: Entry["option"]["provider"] };
+const nextSteps = new WeakMap<CorpPositionOutlook, readonly VerifiedNext[]>();
+export function positionContinuation(o: CorpPositionOutlook) {
+  const path = nextSteps.get(o);
+  if (!path || path.length !== o.steps.length - 1)
+    throw Error("corp_position:missing_path");
+  return path;
+}
+type Node = {
+  remoteUsed: number;
+  path: VerifiedNext[];
+  root: number;
+  steps: Move[];
+  move: Pick<CorpTurnOption, "type" | "credits" | "clicks" | "project">;
+  financed: boolean;
+};
+function followUps(n: Node, extra?: CorpTurnOption) {
+  const targets = n.path.map(({ source, server }) => ({ source, server }));
+  if (extra) targets.push({ source: extra.source, server: extra.server });
+  return targets;
+}
+const limit = 24;
+const cache = new WeakMap<
+  CorpTurnForecast,
+  Map<string, CorpPositionOutlook[]>
+>();
+
+// Breadth first, one next branch per head per pass. Only the current owner
+// binding can ever execute. Future options are fresh native projections.
+export function positionOutlooks(
+  forecast: CorpTurnForecast,
+  s: CorpStrategySources,
+  c: Frozen<CorpStrategicContext>,
+  entries: Entry[],
+  purposeCredits = false,
+  followUpOffers = false,
+  incomeActions = false,
+  earlyDefense = false,
+  planCheck?: PlanCheck,
+  goalPressure = false,
+  observation?: import("./corp-decision-observation").CorpDecisionObservation,
+) {
+  const { input } = s;
+  if (forecast.version !== input.playerView.stateVersion)
+    throw Error("corp_position:stale");
+  const key = JSON.stringify([
+    purposeCredits,
+    followUpOffers,
+    incomeActions,
+    earlyDefense,
+    !!planCheck,
+    goalPressure,
+    entries.map((x) => [x.binding.action, x.binding.candidate]),
+  ]);
+  const memo = cache.get(forecast) ?? new Map<string, CorpPositionOutlook[]>();
+  cache.set(forecast, memo);
+  const hit = memo.get(key);
+  if (hit) return hit;
+  if (observation) observation.previews = [];
+  const opening = earlyDefense && c.position.turnSerial <= 4;
+  const before = positionBoard(
+    input,
+    input.playerView,
+    forecast.wait(),
+    opening,
+    goalPressure,
+  );
+  const heads = entries.map((e) => {
+    const a = input.legalActions.find((a) => a.actionId === e.binding.action);
+    if (!a) throw Error("corp_position:unbound");
+    return a;
+  });
+  const offers = entries.map((e) => e.option);
+  const sales = offers.map((o, i) => {
+    if (!incomeActions || !o.liquidation) return;
+    const paths = protectedSaleTargets(input, heads[i]!);
+    const use = creditUse(c, o, offers);
+    return { paths, funded: use?.closes === true };
+  });
+  const prepared = new Set(
+    [...s.funding.values()].flatMap((f) =>
+      f.kind === "prepare_operation" ? [f.operation] : [],
+    ),
+  );
+  const best: CorpPositionOutlook[] = entries.map((_, i) => ({
+    ...(planCheck ? { review: { checked: 0, refused: [] } } : {}),
+    ...(goalPressure ? { goalPressure: true as const } : {}),
+    ...(opening ? { earlyDefense: true as const } : {}),
+    ...(incomeActions
+      ? {
+          receipts: {
+            payouts: 0,
+            sales: 0,
+            protectedSales: sales[i]?.paths.length ?? 0,
+            funded: sales[i]?.funded === true,
+          },
+        }
+      : {}),
+    before,
+    after: before,
+    steps: [],
+    unlocked: [],
+    nodes: 0,
+    limited: false,
+    stop: "budget",
+  }));
+  const quality = entries.map(() => -Infinity);
+  let budget = limit;
+  const queues: Node[][] = entries.map((e, root) => [
+    {
+      root,
+      remoteUsed:
+        e.option.role === "remote" && e.option.provider !== "remote" ? 1 : 0,
+      steps: [],
+      path: [],
+      financed: false,
+      move: {
+        type: heads[root]!.type,
+        clicks: e.option.immediate.clicks,
+        credits: e.option.immediate.credits,
+        project: () => forecast.start(e.binding.action),
+      },
+    },
+  ]);
+  function visit(n: Node) {
+    const b = best[n.root]!;
+    b.nodes++;
+    budget--;
+    const q: CorpTurnStep = n.move.project();
+    if (!q.known) {
+      observation?.previews.push({
+        option: n.root,
+        path: [...n.steps.map((s) => s.type), n.move.type],
+        followUps: followUps(n),
+        stop: q.reason,
+        value: null,
+        preferred: false,
+      });
+      if (!b.steps.length) b.stop = q.reason;
+      return;
+    }
+    const { view } = q;
+    const head = heads[n.root]!;
+    if (q.activation && b.receipts) {
+      if (q.activation === "ice_sale") b.receipts.sales++;
+      else b.receipts.payouts++;
+    }
+    const steps = [
+      ...n.steps,
+      {
+        type: n.move.type,
+        ...(q.activation ? { activation: q.activation } : {}),
+        clicks: n.move.clicks,
+        credits: n.move.credits,
+        cashAfter: view.own.credits,
+        clicksAfter: view.own.clicks,
+        financed: n.financed,
+      },
+    ];
+    if (n.financed) b.unlocked.push(steps);
+    const skipped = (move: CorpTurnOption, stop: string) =>
+      observation?.previews.push({
+        option: n.root,
+        path: [...steps.map((s) => s.type), move.type],
+        followUps: followUps(n, move),
+        stop,
+        value: null,
+        preferred: false,
+      });
+    const options = q.continuations
+      .flatMap((move) => {
+        const { source, type, server } = move;
+        // A second new_remote opens another fort. The original owner
+        // offered one construction site, not a second background project.
+        if (
+          followUpOffers &&
+          type === "install_card" &&
+          server === "new_remote" &&
+          view.own.gripOrHq.some(
+            (a) => a.instanceId === source && a.type === "ice",
+          ) &&
+          ((heads[n.root]!.payload?.placement === "ice" &&
+            heads[n.root]!.payload?.serverId === "new_remote") ||
+            n.path.some((x) => x.server === "new_remote" && x.buildsFort))
+        ) {
+          skipped(move, "second_new_remote");
+          return [];
+        }
+        const agenda = view.servers.some((s) =>
+          s.root.some((a) => a.instanceId === source && a.type === "agenda"),
+        );
+        const offered = heads.findIndex(
+          (h) =>
+            h.type === type &&
+            h.source === source &&
+            (h.payload?.serverId ?? null) === server,
+        );
+        // Only extend the offered investment. A different payout must
+        // itself have an owner. A sale quote is invalid after any detour.
+        const same =
+          source === head.source && n.path.every((x) => x.source === source);
+        const sale = sales[n.root];
+        const setup =
+          incomeActions &&
+          (!sale || sale.funded) &&
+          same &&
+          type === "rez_card" &&
+          n.move.type === "install_card" &&
+          !!offers[n.root]!.campaign &&
+          [
+            "ice_sale_preparation",
+            "finite_pool",
+            "repeatable_action_income",
+          ].includes(offers[n.root]!.campaign!.cadence);
+        const collect =
+          move.activation === "payout" &&
+          ((same &&
+            (n.move.type === "rez_card" || q.activation === "payout")) ||
+            offered >= 0);
+        const sell =
+          move.activation === "ice_sale" &&
+          same &&
+          n.move.type === "rez_card" &&
+          !!sale?.funded &&
+          sale.paths.some((p) => p.ice === move.saleTarget);
+        if (move.activation && !collect && !sell) {
+          skipped(move, "activation_not_offered");
+          return [];
+        }
+        const financed =
+          move.credits > input.playerView.own.credits &&
+          view.own.credits >= move.credits;
+        const fundedTarget =
+          type === "install_card" &&
+          [...s.funding.values()].find(
+            (f) =>
+              (f.kind === "defense" && f.ice === source && f.fort === server) ||
+              (f.kind === "score" && f.agenda === source && f.fort === server),
+          );
+        const rank =
+          type === "score_agenda" && agenda
+            ? 0
+            : type === "play_operation" && prepared.has(source) && financed
+              ? 1
+              : type === "advance_card" && agenda
+                ? 2
+                : setup || collect || sell
+                  ? 2.5
+                  : (offered >= 0 || fundedTarget) && type !== "gain_credit"
+                    ? 3
+                    : type === "gain_credit"
+                      ? 4
+                      : null;
+        const provider =
+          offered >= 0
+            ? entries[offered]!.option.provider
+            : fundedTarget && fundedTarget.kind === "score"
+              ? ("score" as const)
+              : fundedTarget && fundedTarget.kind === "defense"
+                ? ("defense" as const)
+                : undefined;
+        // A projected receipt for the shared background project uses
+        // its per-turn allowance even when a sibling targets another fort.
+        const support =
+          offered >= 0 &&
+          type === "install_card" &&
+          entries[offered]!.option.role === "remote" &&
+          provider === "defense";
+        const slots = support ? entries[offered]!.remoteSlots : undefined;
+        if (planCheck && support && slots === undefined)
+          throw Error("corp_position:missing_remote_budget");
+        if (rank === null) skipped(move, "no_continuation_rank");
+        return rank === null ? [] : [{ move, rank, financed, provider, slots }];
+      })
+      .sort((a, b) => a.rank - b.rank);
+    // A refused sibling cannot occupy the only branch of its class.
+    const branches: typeof options = [];
+    const skippedReasons = observation
+      ? new Map<(typeof options)[number], string>()
+      : undefined;
+    let inspect: ReturnType<PlanCheck> | undefined;
+    for (const option of options) {
+      if (branches.length === 3) {
+        if (skippedReasons)
+          for (const rest of options.slice(options.indexOf(option)))
+            skippedReasons.set(rest, "branch_limit");
+        break;
+      }
+      if (branches.some((x) => x.rank === option.rank)) {
+        skippedReasons?.set(option, "same_rank");
+        continue;
+      }
+      const { move } = option;
+      if (
+        planCheck &&
+        (move.type === "install_card" ||
+          move.type === "advance_card" ||
+          move.type === "play_operation")
+      ) {
+        const provider =
+          option.provider ??
+          (move.type === "advance_card"
+            ? "score"
+            : move.type === "play_operation" && prepared.has(move.source)
+              ? "economy"
+              : undefined);
+        if (!provider || !b.review)
+          throw Error("corp_position:missing_provider");
+        inspect ??= planCheck(head.actionId, n.path, view);
+        const recipient = entries[n.root]!.recipient;
+        // A funding or protection head cannot claim the progress of a
+        // different score project. The next live decision may replan.
+        const switched =
+          recipient &&
+          move.type !== "play_operation" &&
+          provider === "score" &&
+          (move.source !== recipient.agenda ||
+            (move.type === "install_card" &&
+              recipient.site !== undefined &&
+              move.server !== recipient.site));
+        const reason =
+          option.slots !== undefined && n.remoteUsed >= option.slots
+            ? "remote_investment_used"
+            : (inspect(move, provider) ??
+              (switched ? "score_recipient_changed" : null));
+        b.review.checked++;
+        if (reason !== null) {
+          skippedReasons?.set(option, reason.split(":", 1)[0]!);
+          b.review.refused.push({
+            type: move.type,
+            depth: steps.length + 1,
+            provider,
+            reason: reason.split(":", 1)[0]!,
+          });
+          continue;
+        }
+      }
+      branches.push(option);
+    }
+    // Reserve room for the no-sale line, then a second protected target
+    // when it fits. The entire comparison still shares 24 transitions.
+    if (branches.some((x) => x.move.activation === "ice_sale")) {
+      const keep = options.find((x) => x.move.type === "gain_credit");
+      if (keep && !branches.includes(keep) && branches.at(-1)!.rank > 2.5)
+        branches[branches.length - 1] = keep;
+      const other = options.find(
+        (x) => x.move.activation === "ice_sale" && !branches.includes(x),
+      );
+      if (other && branches.length < 3) branches.push(other);
+    }
+    const stop = q.terminal
+      ? "game_over"
+      : !view.own.clicks && !options.some((o) => o.rank === 0)
+        ? "turn_complete"
+        : steps.length === 4
+          ? "depth_limit"
+          : branches.length
+            ? "expanded"
+            : "no_successor";
+    const after = positionBoard(
+      input,
+      view,
+      q.runnerWindow,
+      opening,
+      goalPressure,
+    );
+    // A closed turn takes precedence over an unresolved prefix. Never
+    // use paid income as if it still remained in the treasury.
+    const income = purposeCredits
+      ? traceIncome(c, before, after, steps)
+      : undefined;
+    const positionValue = totalPosition(
+      positionDelta(c, before, after, income, opening, goalPressure),
+    );
+    const score =
+      (stop === "game_over" || (stop === "turn_complete" && after.attack)
+        ? 100000
+        : stop === "turn_complete"
+          ? 20000
+          : 0) + positionValue;
+    if (observation) {
+      const path = steps.map((s) => s.type);
+      observation.previews.push({
+        option: n.root,
+        path,
+        followUps: followUps(n),
+        stop,
+        value: positionValue,
+        preferred: score > quality[n.root]!,
+      });
+      for (const option of options) {
+        if (!branches.includes(option))
+          skipped(
+            option.move,
+            skippedReasons!.get(option) ?? "sale_branch_replaced",
+          );
+        else if (stop === "depth_limit") skipped(option.move, stop);
+      }
+    }
+    if (score > quality[n.root]!) {
+      quality[n.root] = score;
+      Object.assign(b, { steps, after, stop, ...(income ? { income } : {}) });
+      nextSteps.set(b, n.path);
+    }
+    if (stop === "expanded") {
+      const queue = queues[n.root]!;
+      // Finish the paid campaign within its own fair share before
+      // trying unrelated siblings. Score and advancement retain priority.
+      const collectFirst =
+        n.steps.length > 0 &&
+        n.path.every((x) => x.source === head.source) &&
+        (n.move.type === "rez_card" || q.activation === "payout") &&
+        branches[0]?.move.activation === "payout" &&
+        branches[0].move.source === head.source;
+      for (const { move, financed, provider, slots } of branches) {
+        const child: Node = {
+          root: n.root,
+          remoteUsed: n.remoteUsed + Number(slots !== undefined),
+          steps,
+          move,
+          financed,
+          path: [
+            ...n.path,
+            {
+              source: move.source,
+              server: move.server,
+              matches: move.matches,
+              ...(provider ? { provider } : {}),
+              ...(move.server === "new_remote" &&
+              move.type === "install_card" &&
+              view.own.gripOrHq.some(
+                (a) => a.instanceId === move.source && a.type === "ice",
+              )
+                ? { buildsFort: true }
+                : {}),
+            },
+          ],
+        };
+        if (collectFirst && move === branches[0]!.move) queue.unshift(child);
+        else queue.push(child);
+      }
+    }
+  }
+  while (budget > 0 && queues.some((q) => q.length)) {
+    for (const q of queues) {
+      if (!budget) break;
+      const node = q.shift();
+      if (node) visit(node);
+    }
+  }
+  best.forEach((b, i) => {
+    b.limited = queues[i]!.length > 0;
+    if (observation)
+      for (const n of queues[i]!)
+        observation.previews.push({
+          option: i,
+          path: [...n.steps.map((s) => s.type), n.move.type],
+          followUps: followUps(n),
+          stop: "budget",
+          value: null,
+          preferred: false,
+        });
+    if (b.stop === "expanded")
+      b.stop = b.limited ? "budget" : "unresolved_continuation";
+  });
+  memo.set(key, best);
+  return best;
+}

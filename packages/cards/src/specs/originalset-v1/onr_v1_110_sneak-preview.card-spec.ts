@@ -15,6 +15,11 @@ export const cardSpec = {
     rulesText:
       "Choose a program from your heap or search your stack for a program. Install that program, at no cost. Shuffle your stack afterwards. At the end of the turn, take the program into your hand.",
     localizations: {
+      fr: {
+        title: "Avant-première",
+        rulesText:
+          "Choisissez un programme dans votre tas ou cherchez-en un dans votre pile. Installez ce programme sans frais. Mélangez ensuite votre pile. À la fin du tour, reprenez ce programme en main.",
+      },
       de: {
         title: "Vorabzugang",
         rulesText:

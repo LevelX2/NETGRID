@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "1 action: Place 1 ice from Archives face up on this card as a spare part if there is no spare part here.\nThe spare part is not installed and its abilities are inactive.\nAfter the Runner passes this fort’s last ice or starts a run here with no ice, you may install the spare part at this fort’s innermost position without spending an action. Reduce its installation cost by 2 credits (minimum 0). The Runner approaches the new ice.\nWhen this card ceases to be installed, put its remaining spare part into Archives face up.",
     localizations: {
+      fr: {
+        title: "Baie de maintenance",
+        rulesText:
+          "1 action : sans pièce de rechange ici, placez-y 1 glace des Archives face visible comme pièce. Elle reste non installée et ses capacités sont inactives.\nSi le Runner franchit la dernière glace de ce fort ou y lance un piratage sans glace, vous pouvez alors installer la pièce au plus près de ce fort, sans action, pour 2 crédits de moins (minimum 0). Le Runner approche cette glace.\nSi cette carte cesse d’être installée, mettez sa pièce restante face visible aux Archives.",
+      },
       de: {
         title: "Servicebucht",
         rulesText:
-          "1 Aktion: Lege 1 ICE aus Archives offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\nNachdem der Runner das letzte ICE dieses Forts passiert oder hier einen Run ohne ICE beginnt, darfst du das Ersatzteil ohne Aktion ganz innen an diesem Fort installieren. Senke dabei die Installationskosten um 2 Credits (Minimum 0). Der Runner nähert sich dem neuen ICE.\nWenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil offen nach Archives.",
+          "1 Aktion: Lege 1 ICE aus dem Archiv offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\nNachdem der Runner das letzte ICE dieses Forts passiert oder hier einen Run ohne ICE beginnt, darfst du das Ersatzteil ohne Aktion ganz innen an diesem Fort installieren. Senke dabei die Installationskosten um 2 Credits (Minimum 0). Der Runner nähert sich dem neuen ICE.\nWenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil offen ins Archiv.",
       },
     },
   },
@@ -38,7 +43,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 2,
+        rezCost: 1,
         trashCost: 4,
         advancementRequirement: null,
         agendaPoints: null,

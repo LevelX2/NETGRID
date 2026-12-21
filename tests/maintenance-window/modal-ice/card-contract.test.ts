@@ -87,9 +87,9 @@ it("keeps the two printed Iris fees as alternatives, not a five-credit aggregate
 
 it("publishes the accepted Argus text in all three languages with one unchanged maintenance cost", () => {
   const text = getPublicCardView(658)!.localizations!;
-  expect(text.de.rulesText).toContain("Korp wählt eins:");
-  expect(text.en.rulesText).toContain("The Corp chooses one:");
-  expect(text.fr!.rulesText).toContain("La Corpo choisit une option");
+  expect(text.de.rulesText).toBe(argus.text.localizations.de.rulesText);
+  expect(text.en.rulesText).toBe(argus.text.rulesText);
+  expect(text.fr!.rulesText).toBe(argus.text.localizations.fr.rulesText);
   for (const edition of [text.de, text.en, text.fr!]) {
     expect(edition.rulesText.match(/\d+/gu)).toEqual(
       text.en.rulesText.match(/\d+/gu),

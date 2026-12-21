@@ -1,0 +1,72 @@
+import { getPlayerView, getLegalActions } from "@netgrid/engine";
+import { expect, it } from "vitest";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import {
+  apply,
+  applyChoices,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  chuckCorpDeck,
+  chuckFixture,
+  chuckRunnerDeck,
+} from "../../../../../tests/cards/chuck-lie/fixture";
+it("keeps an agenda private and runs both the chosen disclosure and an agenda-revealing alternative", () => {
+  const f = chuckFixture();
+  f.state.corp.clicks = 0;
+  const next = apply(f.state, "corp", (a) => a.type === "end_turn");
+  const input = buildAiDecisionInput(next, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: "chuck-native",
+      side: "corp",
+      cards: chuckCorpDeck,
+    },
+  });
+  const d = chooseAiAction(input);
+  expect(d).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  const selections = d.selectedChoices?.selectedOptionIds;
+  if (
+    !Array.isArray(selections) ||
+    !selections.every((id): id is string => typeof id === "string")
+  )
+    throw Error("Chuck AI selection missing");
+  expect(selections).toHaveLength(2);
+  expect(selections).not.toContain(`card_${f.hiddenAgenda}`);
+  const selected = applyChoices(next, "corp", selections);
+  const alt = applyChoices(next, "corp", [
+    `card_${f.hiddenAgenda}`,
+    selections[0]!,
+  ]);
+  expect(
+    getPlayerView(selected, "runner").pendingChoice?.options.map(
+      (x) => x.value,
+    ),
+  ).not.toContain(f.hiddenAgenda);
+  expect(
+    getPlayerView(alt, "runner").pendingChoice?.options.map((x) => x.value),
+  ).toContain(f.hiddenAgenda);
+  const runner = chooseAiAction(
+    buildAiDecisionInput(selected, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: "chuck-runner-native",
+        side: "runner",
+        cards: chuckRunnerDeck,
+      },
+    }),
+  );
+  expect(runner).toMatchObject({
+    fallbackUsed: false,
+    timeoutUsed: false,
+    selectedChoices: { selectedOptionIds: ["done"] },
+  });
+  expect(
+    getLegalActions(selected, "runner").find(
+      (a) => a.actionId === runner.actionId,
+    )?.type,
+  ).toBe("resolve_choice");
+  expect(
+    applyChoices(selected, "runner", ["done"]).pendingChoice,
+  ).toBeUndefined();
+});

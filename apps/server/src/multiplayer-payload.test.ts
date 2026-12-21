@@ -27,6 +27,47 @@ import {
 } from "./public-event-history";
 
 describe("multiplayer side payload projection", () => {
+  it("keeps a single portrait with each participant when sides change", () => {
+    const record = storedMatchWithEvents(0);
+    record.sessions = (["runner", "corp"] as const).map((side, i) => ({
+      sessionId: String(i),
+      matchId: record.match.matchId,
+      side,
+      displayName: "Player " + i,
+      sessionTokenHash: "",
+      reconnectTokenHash: "",
+      connected: true,
+      createdAt: "",
+      lastSeenAt: "",
+    }));
+    record.match.participantPortraits = {
+      player_a: "corp-17",
+      player_b: "neutral-4",
+    };
+    for (const ownSide of ["runner", "corp"] as const) {
+      const other = ownSide === "runner" ? "corp" : "runner";
+      record.sessions[0]!.side = ownSide;
+      record.sessions[1]!.side = other;
+      const payload = buildSidePayload(record, ownSide, {
+        isAiSide: () => false,
+        safeDisplayNameFor: (side) =>
+          side === ownSide ? "Player 0" : "Player 1",
+        aiTurnPresentationFor: () => undefined,
+        resultSummaryFor: () => undefined,
+        retentionProtectionPayload: { retentionProtected: false },
+      });
+      expect(payload.ownPortrait).toEqual({
+        portraitId: "corp-17",
+        displayName: "Player 0",
+      });
+      expect(payload.opponentStatus).toMatchObject({
+        side: other,
+        portraitId: "neutral-4",
+      });
+      expect(JSON.stringify(payload.playerView)).not.toContain("portrait");
+    }
+  });
+
   it("appends only the side-visible R&D access and drops the oldest entry at the 80-event boundary", () => {
     const record = storedMatchWithEvents(SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
     record.gameState.stateVersion = record.eventLog.length;

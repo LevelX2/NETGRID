@@ -49,7 +49,12 @@ export function visibleClassicDeflectorOptions(
     view.opponent.credits - (view.opponent.installRezOnlyCredits ?? 0);
   if (costCredits > spendable) return undefined;
   const destinations = view.servers
-    .filter(({ id }) => classicDeflectorCanTarget(target, id))
+    .filter(({ id, statuses }) =>
+      classicDeflectorCanTarget(target, id) && !statuses?.some((status) =>
+        status.kind === "run_prohibited" &&
+        status.reason === "different_fort_has_persistent_run_lock",
+      ),
+    )
     .map(({ id, ice }) => ({
       serverId: id,
       entryIndex:

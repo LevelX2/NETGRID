@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import * as registry from "../../card-implementations/registry";
+import { cardSpec as friends } from "../../../../cards/src/specs/maintenance-window/mw_c30_forced-divestment.card-spec";
 import {
   fixture,
   install,
@@ -40,7 +42,7 @@ function use(state: GameState, id: string) {
   return result.state;
 }
 describe("Tool Index normal Stack search", () => {
-  it("pays action, credit and trash before searching; reveals one nonbreaker, then shuffles", () => {
+  it("pays only the trash cost before searching; reveals one nonbreaker, then shuffles", () => {
     const f = install(fixture(), 661),
       before = structuredClone(f.state);
     const target = f.state.runner.stack.find(
@@ -49,8 +51,8 @@ describe("Tool Index normal Stack search", () => {
     const opened = use(f.state, f.id);
     expect(JSON.stringify(getPlayerView(opened, "corp"))).not.toContain(target);
     expect(opened.runner.heap).toContain(f.id);
-    expect(opened.runner.credits).toBe(before.runner.credits - 1);
-    expect(opened.runner.clicks).toBe(before.runner.clicks - 1);
+    expect(opened.runner.credits).toBe(before.runner.credits);
+    expect(opened.runner.clicks).toBe(before.runner.clicks);
     expect(opened.runner.memoryUsed).toBe(before.runner.memoryUsed - 1);
     expect(opened.pendingChoice).toMatchObject({
       minSelections: 0,
@@ -102,7 +104,7 @@ describe("Tool Index normal Stack search", () => {
       replay(before, after);
     },
   );
-  it("rejects a breaker choice, insufficient costs and stale source actions", () => {
+  it("rejects a breaker choice, accepts zero credits and clicks and stale source actions", () => {
     const f = install(fixture(), 661),
       action = activation(f.state, f.id)!;
     const opened = use(f.state, f.id),
@@ -120,11 +122,11 @@ describe("Tool Index normal Stack search", () => {
     ).toBe(false);
     const poor = structuredClone(f.state);
     poor.runner.credits = 0;
-    expect(activation(poor, f.id)).toBeUndefined();
-    expect(submit(poor, action).ok).toBe(false);
+    expect(activation(poor, f.id)).toBeDefined();
+    expect(submit(poor, action).ok).toBe(true);
     const noClicks = structuredClone(f.state);
     noClicks.runner.clicks = 0;
-    expect(activation(noClicks, f.id)).toBeUndefined();
+    expect(activation(noClicks, f.id)).toBeDefined();
     expect(submit(opened, action).ok).toBe(false);
   });
 });
@@ -134,29 +136,20 @@ describe("Afterimage real removal cost and face-up Heap recovery", () => {
       target = putInHeap(f.state, 223),
       hidden = putInHeap(f.state, 35, false),
       before = structuredClone(f.state);
-    expect(
-      activation(f.state, f.id)!.payload?.cardImplementationSearchTargetIds,
-    ).toContain(target);
-    expect(
-      activation(f.state, f.id)!.payload?.cardImplementationSearchTargetIds,
-    ).not.toContain(hidden);
-    const opened = use(f.state, f.id);
-    expect(opened.cardInstances[f.id]!.zone).toMatchObject({
-      side: "special",
-      zone: "removed_from_game",
-    });
-    expect(opened.runner.heap).not.toContain(f.id);
-    expect(opened.runner.memoryUsed).toBe(before.runner.memoryUsed - 1);
-    expect(opened.runner.credits).toBe(before.runner.credits - 1);
-    expect(opened.runner.clicks).toBe(before.runner.clicks - 1);
-    expect(
-      opened.pendingChoice!.options.some(
-        (o) => o.value === hidden && o.selectable !== false,
-      ),
-    ).toBe(false);
-    const after = choose(opened, target);
-    expect(after.runner.grip).toContain(target);
-    expect(after.runner.rig.programs).not.toContain(target);
+    const actions = getLegalActions(f.state, "runner").filter(
+      (a) => a.source === f.id && a.type === "activated_card_ability",
+    );
+    expect(actions.map((x) => x.payload?.targetCardId)).toEqual([target]);
+    expect(actions.some((a) => a.payload?.targetCardId === hidden)).toBe(false);
+    const after = use(f.state, f.id);
+    expect(after.cardInstances[f.id]!.zone.zone).toBe("removed_from_game");
+    expect(after.runner.heap).not.toContain(f.id);
+    expect(after.runner.rig.programs).toContain(target);
+    expect(after.runner.grip).not.toContain(target);
+    expect(after.runner.credits).toBe(
+      before.runner.credits - Number(actions[0]!.payload!.installCostPaid),
+    );
+    expect(after.runner.clicks).toBe(before.runner.clicks - 1);
     replay(before, after);
   });
   it("removes a normally daemon-hosted source without leaving a host binding or charging hosted MU twice", () => {
@@ -172,10 +165,11 @@ describe("Afterimage real removal cost and face-up Heap recovery", () => {
     );
     const target = putInHeap(state, 223),
       before = structuredClone(state),
-      after = choose(use(state, source), target);
+      after = use(state, source);
+    expect(after.runner.rig.programs).toContain(target);
     expect(after.cardInstances[source]!.hostedOn).toBeUndefined();
     expect(after.runner.rig.programs).toContain(host.id);
-    expect(after.runner.memoryUsed).toBe(before.runner.memoryUsed);
+    expect(after.runner.memoryUsed).toBe(before.runner.memoryUsed + 1);
     expect(after.runner.heap).not.toContain(source);
     replay(before, after);
   });
@@ -186,23 +180,19 @@ describe("Afterimage real removal cost and face-up Heap recovery", () => {
     expect(activation(f.state, f.id)).toBeUndefined();
     const other = putInHeap(f.state, 662),
       opened = use(f.state, f.id);
-    expect(submit(opened, getLegalActions(opened, "runner")[0]!, []).ok).toBe(
-      false,
-    );
-    expect(choose(opened, other).runner.grip).toContain(other);
+    expect(opened.runner.rig.programs).toContain(other);
   });
-  it("rejects a target that turned face-down during its exact pending choice without mutating the state", () => {
-    const f = install(fixture(), 662),
-      target = putInHeap(f.state, 223),
-      opened = use(f.state, f.id),
-      option = opened.pendingChoice!.options.find((o) => o.value === target)!;
-    opened.cardInstances[target]!.faceup = false;
-    const before = hashState(opened),
-      choice = getLegalActions(opened, "runner").find(
-        (a) => a.type === "resolve_choice",
-      )!;
-    expect(submit(opened, choice, [option.id]).ok).toBe(false);
-    expect(hashState(opened)).toBe(before);
+  it("uses the freed MU and the exact printed discount", () => {
+    const f = install(fixture(), 662);
+    const target = putInHeap(f.state, 662);
+    f.state.runner.memoryLimit = f.state.runner.memoryUsed;
+    f.state.runner.credits = 0;
+    const before = structuredClone(f.state);
+    const after = use(f.state, f.id);
+    expect(after.runner.rig.programs).toContain(target);
+    expect(after.runner.memoryUsed).toBe(before.runner.memoryUsed);
+    expect(after.runner.credits).toBe(0);
+    replay(before, after);
   });
   it("revalidates face-up state, sources and side; main phase excludes run windows", () => {
     const f = install(fixture(), 662),
@@ -218,7 +208,34 @@ describe("Afterimage real removal cost and face-up Heap recovery", () => {
     expect(activation(run, f.id)).toBeUndefined();
   });
 });
-describe("Forced Divestment previous Runner turn condition", () => {
+describe("generic resource removal gated by the previous Runner turn", () => {
+  const operationId = friends.identity.cardDefinitionId;
+  const price = friends.engine.characteristics.playCost.credits;
+  // The published operation now offers a choice between inspecting the Grip
+  // and trashing an open contact or cyberpunk. Its native tests live in
+  // wartungsfenster-we-know-your-friends.test.ts. Exercise the independent
+  // run threshold, prevention and concealed-target protocol here.
+  beforeEach(() => {
+    const original = registry.cardImplementationForDefinitionId;
+    vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
+      (id) => {
+        const rule = original(id);
+        if (id !== operationId || !rule) return rule;
+        return {
+          ...rule,
+          corpUtility: {
+            kind: "trash_runner_resources",
+            minimumRunsLastTurn: 3,
+            min: 1,
+            max: 1,
+            selectionOrdering: "unordered",
+            visibility: "public",
+          },
+        };
+      },
+    );
+  });
+  afterEach(() => vi.restoreAllMocks());
   function board(runs = 3, resources = [48]) {
     let state = fixture();
     for (const definition of resources)
@@ -227,7 +244,7 @@ describe("Forced Divestment previous Runner turn condition", () => {
     state.activeSide = "corp";
     state.phase = "corp_action_phase";
     state.timingPoint = "corp_action.main";
-    const source = moveCorpCardToHq(state, 663);
+    const source = moveCorpCardToHq(state, operationId);
     return { state, source };
   }
   function operation(state: GameState, source: string) {
@@ -236,11 +253,11 @@ describe("Forced Divestment previous Runner turn condition", () => {
     );
   }
   it.each([3, 4])(
-    "plays without tags after %i begun runs and pays two credits to trash one chosen resource",
+    "plays without tags after %i begun runs and pays the printed price to trash one chosen resource",
     (runs) => {
       const f = board(runs),
         before = structuredClone(f.state);
-      before.corp.credits = 2;
+      before.corp.credits = price;
       expect(before.runner.tags).toBe(0);
       const result = submit(before, operation(before, f.source)!);
       if (!result.ok) throw new Error(result.error.message);
@@ -253,7 +270,11 @@ describe("Forced Divestment previous Runner turn condition", () => {
         side: "corp",
       });
       const target = before.runner.rig.resources[0]!;
-      const after = applyChoices(opened, "corp", [`target_${target}`]);
+      const selected = opened.pendingChoice!.options.find(
+        (o) => o.value === target,
+      );
+      expect(selected).toBeDefined();
+      const after = applyChoices(opened, "corp", [selected!.id]);
       expect(after.runner.heap).toContain(target);
       expect(after.runner.rig.resources).toHaveLength(0);
       replay(before, after);
@@ -269,9 +290,17 @@ describe("Forced Divestment previous Runner turn condition", () => {
         target = state.runner.rig.resources[0]!;
       const played = submit(state, operation(state, source)!);
       if (!played.ok) throw new Error(played.error.message);
-      state = applyChoices(played.state, "corp", [
-        played.state.pendingChoice!.options[0]!.id,
-      ]);
+      const binding =
+        played.state.pendingRunnerInstalledMultiTrash!.eligibleTargets.find(
+          (entry) => entry.cardInstanceId === target,
+        )!;
+      const option = getPlayerView(
+        played.state,
+        "corp",
+      ).pendingChoice!.options.find(
+        (entry) => entry.value === binding.choiceValue,
+      )!;
+      state = applyChoices(played.state, "corp", [option.id]);
       expect(
         state.eventModificationWindow?.candidates.some((c) =>
           c.preventedTrashTargetIds?.includes(target),
@@ -323,7 +352,7 @@ describe("Forced Divestment previous Runner turn condition", () => {
     expect(submit(f.state, action).ok).toBe(false);
     expect(hashState(f.state)).toBe(before);
     const poor = board();
-    poor.state.corp.credits = 1;
+    poor.state.corp.credits = price - 1;
     expect(operation(poor.state, poor.source)).toBeUndefined();
     const empty = board(3, []);
     expect(operation(empty.state, empty.source)).toBeUndefined();
@@ -374,7 +403,7 @@ describe("Forced Divestment previous Runner turn condition", () => {
     state = install(state, 48).state;
     putCorpIceOnServer(state, "archives", 99);
     putCorpIceCopyOnServer(state, "archives", 99);
-    const source = moveCorpCardToHq(state, 663),
+    const source = moveCorpCardToHq(state, operationId),
       before = structuredClone(state);
     for (let count = 0; count < 3; count += 1) {
       state = apply(

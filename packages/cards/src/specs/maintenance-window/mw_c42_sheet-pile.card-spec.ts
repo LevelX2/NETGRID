@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the beginning of each encounter with Sheet Pile, you may give it +4 strength for this encounter. If you do, place 1 wear counter on it at the end of this encounter.\n\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Palplanche",
+        rulesText:
+          "Au début de chaque rencontre avec Palplanche, vous pouvez lui donner +4 en force pour cette rencontre. Si vous le faites, placez 1 marqueur de tension sur cette glace à la fin de la rencontre.\n\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Spundwand",
         rulesText:
@@ -42,7 +47,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 3,
+        rezCost: 4,
         trashCost: null,
         advancementRequirement: null,
         agendaPoints: null,

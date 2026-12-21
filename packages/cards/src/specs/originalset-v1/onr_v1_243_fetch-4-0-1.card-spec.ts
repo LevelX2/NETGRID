@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Trace 3 - If trace is successful, give Runner a tag.",
     localizations: {
+      fr: {
+        title: "Fetch 4.0.1",
+        rulesText:
+          "[Subroutine] Trace 3 - Si la Trace réussit, donnez un tag au Runner.",
+      },
       de: {
         title: "Fetch 4.0.1",
         rulesText:

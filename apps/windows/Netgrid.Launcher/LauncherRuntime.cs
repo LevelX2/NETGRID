@@ -272,7 +272,12 @@ internal sealed partial class LauncherRuntime : IAsyncDisposable
             startInfo.Environment.Remove(key);
         }
         startInfo.Environment.Remove("NODE_OPTIONS");
-        foreach (var (name, value) in _environment.Values) startInfo.Environment[name] = value;
+        foreach (var (name, value) in _environment.Values)
+        {
+            if (!launcherControl && name.StartsWith("NETGRID_SMTP_", StringComparison.OrdinalIgnoreCase))
+                continue;
+            startInfo.Environment[name] = value;
+        }
         if (launcherControl)
         {
             startInfo.Environment["NETGRID_LAUNCHER_CONTROL"] = "stdio";

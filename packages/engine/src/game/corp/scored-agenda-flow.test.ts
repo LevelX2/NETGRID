@@ -49,6 +49,40 @@ function instance(
   } as unknown as CardInstance;
 }
 
+it("revalidates an installation-turn scoring restriction before any score mutation", () => {
+  const host = makeHost({
+    legalAction: makeLegalAction(),
+    definitions: { agenda_1: definition(1110, "agenda") },
+    instances: {
+      agenda_1: {
+        ...instance("agenda_1", 1110, {
+          side: "corp",
+          zone: "serverRoot",
+          serverId: "r1",
+        }),
+        advancementCounters: 2,
+        installedAtTurnSerial: 5,
+      },
+    },
+    effectiveDifficulty: 2,
+  });
+  host.state.turnSerial = 5;
+  host.state.corp.servers = [
+    {
+      id: "r1",
+      kind: "remote",
+      label: "Remote 1",
+      ice: [],
+      root: ["agenda_1"],
+    },
+  ];
+  const before = structuredClone(host.state);
+  expect(() => scoreAgenda(host, "agenda_1")).toThrow(
+    "agenda_score_restricted_this_turn",
+  );
+  expect(host.state).toEqual(before);
+});
+
 it.each(["agenda", "asset"] as const)(
   "captures only agenda subtypes before on-score effects change them (%s)",
   (type) => {
@@ -169,6 +203,7 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
   };
   const counters = new Map<string, number>();
   const removed: CardInstanceId[] = [];
+  let mandatoryBaseDrawSkipped = false;
   const employeeResolved: CardInstanceId[] = [];
   const callbacks = {
     dataFort: [] as CardInstanceId[],
@@ -205,6 +240,7 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
       scoredAgendaForDefinition: (cardDefinition) =>
         input.implementations?.[cardDefinition.id],
       effectiveAgendaDifficulty: () => input.effectiveDifficulty ?? 3,
+      quoteSameTitleScoreDifficulty: () => undefined,
       hasSubtype: (cardDefinition, subtype) =>
         cardDefinition.subtypes?.includes(subtype) ?? false,
       effectiveHasSubtype: (cardId, subtype) => {
@@ -221,6 +257,9 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
       },
     },
     zones: {
+      hostOperationOnScoredAgenda: () => {
+        throw Error("This fixture does not model hosted Operations.");
+      },
       removeFromAllZones: (cardId) => removed.push(cardId),
       cleanupEmptyRemotes: () => {
         callbacks.cleanup += 1;
@@ -254,6 +293,10 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
     },
     flags: {
       markScoredBlackOpsAgendaThisTurn: () => undefined,
+      mandatoryBaseDrawSkipped: () => mandatoryBaseDrawSkipped,
+      skipMandatoryBaseDraw: () => {
+        mandatoryBaseDrawSkipped = true;
+      },
       scoredAgendaStartDrawChoiceResolvedSourceIds: () => employeeResolved,
       markScoredAgendaStartDrawChoiceResolved: (cardId) =>
         employeeResolved.push(cardId),

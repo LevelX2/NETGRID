@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you score Corporate Downsizing, show to Runner any number of agenda cards stored in HQ. Gain bits equal to twice the combined agenda points of these cards; then shuffle them into R&D.",
     localizations: {
+      fr: {
+        title: "Dégraissage de la Corpo",
+        rulesText:
+          "Lorsque vous marquez Dégraissage de la Corpo, montrez au Runner autant de cartes Agenda du HQ que vous le souhaitez. Gagnez autant de crédits que le double du total des points d’Agenda de ces cartes, puis mélangez-les dans la R&D.",
+      },
       de: {
         title: "Personalabbau",
         rulesText:

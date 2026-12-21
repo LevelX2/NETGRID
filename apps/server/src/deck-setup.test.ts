@@ -115,7 +115,6 @@ describe("AI deck readiness stages", () => {
     const created = await service.createMatch({
       hostSide: "runner",
       mode: "human_vs_human",
-      seed: "extension-only",
       settings: { cardPool: "maintenance-window", rulesFormatId: "unlimited" },
       participantADecks: input,
     });
@@ -211,6 +210,49 @@ describe("AI deck readiness stages", () => {
     });
   });
 
+  it.each(["corp", "runner"] as const)(
+    "projects only the assigned deck icons with host %s",
+    async (hostSide) => {
+      const { runnerSnapshot, corpSnapshot } = resolveDeckSetup();
+      const service = new MultiplayerService(new InMemoryMatchStorage(), {
+        tokenSalt: "deck-icons",
+      });
+      const created = await service.createMatch({
+        hostSide,
+        mode:
+          hostSide === "runner"
+            ? "human_runner_vs_corp_ai"
+            : "human_corp_vs_runner_ai",
+        seed: "icons",
+        aiDeckPolicy: "selected",
+        settings: { cardPool: "originalset_classic_proteus" },
+        participantADecks: {
+          runnerDeckSnapshot: { ...runnerSnapshot, iconId: "Ghost" },
+          corpDeckSnapshot: { ...corpSnapshot, iconId: "Vault" },
+        },
+        participantBDecks: {
+          runnerDeckSnapshot: { ...runnerSnapshot, iconId: "Flame" },
+          corpDeckSnapshot: { ...corpSnapshot, iconId: "Rocket" },
+        },
+      });
+      expect(created.deckIcons).toEqual(
+        hostSide === "runner"
+          ? { runner: "Ghost", corp: "Rocket" }
+          : { runner: "Flame", corp: "Vault" },
+      );
+      expect(created.playerView).not.toHaveProperty("deckIcons");
+      expect(() =>
+        resolveParticipantDeckPair({
+          runnerDeckSnapshot: {
+            ...runnerSnapshot,
+            iconId: "constructor" as never,
+          },
+          corpDeckSnapshot: corpSnapshot,
+        }),
+      ).toThrow("deck_snapshot_invalid");
+    },
+  );
+
   it("resolves curated standard decks for match start", () => {
     const participants = resolveParticipantDeckSetup(
       {
@@ -257,9 +299,12 @@ describe("AI deck readiness stages", () => {
     );
     const copied = structuredClone(participants.player_a.runnerSnapshot);
     copied.deckSnapshotId = "account_snapshot_copy";
-    copied.name = "My modified copy";
-
     expect(standardDeckGuideRefForSnapshot(copied)).toBeUndefined();
+
+    const renamed = structuredClone(participants.player_a.runnerSnapshot);
+    renamed.name = "My modified copy";
+    renamed.publicMetadata.deckName = renamed.name;
+    expect(standardDeckGuideRefForSnapshot(renamed)).toBeUndefined();
   });
 
   it("allows selected Proteus playtest decks at the approved stage", () => {

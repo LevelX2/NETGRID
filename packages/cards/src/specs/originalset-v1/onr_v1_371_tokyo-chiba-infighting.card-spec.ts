@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Gain [2] after each unsuccessful run on this fort.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Querelles entre Tokyo et Chiba",
+        rulesText:
+          "Gagnez [2] après chaque piratage raté de ce fort.\n\n(Rezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.)",
+      },
       de: {
         title: "Machtkampf Tokio–Chiba",
         rulesText:

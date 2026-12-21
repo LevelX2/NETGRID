@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   isRemoteServerId,
   type AiDecisionInput,
@@ -69,7 +70,7 @@ function encounterOutcome(params: {
     [...ice],
     rig,
     budget,
-    server.root,
+    visibleInstalledRoot(server),
     params.corpCredits,
     {
       ...currentRunPathContext(framed),
@@ -241,53 +242,52 @@ export function compareCurrentEncounterDeflection(
   input: AiDecisionInput,
   mayPay: (action: LegalAction) => boolean,
 ) {
-  return decisionDerivedValue(input, DEFLECTION, () => {
-    const quote = currentDeflection(input);
-    if (!quote) return undefined;
-    const payments = input.legalActions.flatMap((action) => {
-      if (
-        (action.type !== "pump_breaker" &&
-          action.type !== "break_subroutine") ||
-        !mayPay(action)
-      )
-        return [];
-      const payment = completeEncounterBreakerPayment(input, action);
-      if (!payment || payment.runEndTrashSourceIds.length) return [];
-      const outcome = quote.preserve(payment);
-      return [{ actionId: action.actionId, payment, outcome }];
-    });
-    const preferredBreaks = payments.filter(
-      ({ outcome }) =>
-        !outcome.lethal &&
-        (quote.allow.lethal || outcome.value > quote.allow.value),
-    );
-    return {
-      discountedBreakIds: new Set(
-        payments
-          .filter((entry) => !preferredBreaks.includes(entry))
-          .map(({ actionId }) => actionId),
-      ),
-      continueActionId: quote.continuation.actionId,
-      protectTarget: preferredBreaks.length > 0,
-      evidence: [
-        `runner_encounter_deflection_cost:${quote.cost}`,
-        `runner_encounter_deflection_worst_value:${quote.allow.value}`,
-        ...(quote.decline
-          ? [
-              `runner_encounter_deflection_decline:${quote.decline.reachability}:${quote.decline.value}`,
-            ]
-          : []),
-        ...quote.outcomes.map(
-          ({ serverId, consequence }) =>
-            `runner_encounter_deflection_destination:${serverId}:${consequence.reachability}:damage=${consequence.damage}:program_loss=${consequence.programLossRisk}:lethal=${consequence.lethal}`,
-        ),
-        ...payments.map(
-          ({ outcome, payment }) =>
-            `runner_encounter_deflection_preserve:${payment.cost}:${outcome.value}`,
-        ),
-      ],
-    };
+  const quote = decisionDerivedValue(input, DEFLECTION, () =>
+    currentDeflection(input),
+  );
+  if (!quote) return undefined;
+  const payments = input.legalActions.flatMap((action) => {
+    if (
+      (action.type !== "pump_breaker" && action.type !== "break_subroutine") ||
+      !mayPay(action)
+    )
+      return [];
+    const payment = completeEncounterBreakerPayment(input, action);
+    if (!payment || payment.runEndTrashSourceIds.length) return [];
+    const outcome = quote.preserve(payment);
+    return [{ actionId: action.actionId, payment, outcome }];
   });
+  const preferredBreaks = payments.filter(
+    ({ outcome }) =>
+      !outcome.lethal &&
+      (quote.allow.lethal || outcome.value > quote.allow.value),
+  );
+  return {
+    discountedBreakIds: new Set(
+      payments
+        .filter((entry) => !preferredBreaks.includes(entry))
+        .map(({ actionId }) => actionId),
+    ),
+    continueActionId: quote.continuation.actionId,
+    protectTarget: preferredBreaks.length > 0,
+    evidence: [
+      `runner_encounter_deflection_cost:${quote.cost}`,
+      `runner_encounter_deflection_worst_value:${quote.allow.value}`,
+      ...(quote.decline
+        ? [
+            `runner_encounter_deflection_decline:${quote.decline.reachability}:${quote.decline.value}`,
+          ]
+        : []),
+      ...quote.outcomes.map(
+        ({ serverId, consequence }) =>
+          `runner_encounter_deflection_destination:${serverId}:${consequence.reachability}:damage=${consequence.damage}:program_loss=${consequence.programLossRisk}:lethal=${consequence.lethal}`,
+      ),
+      ...payments.map(
+        ({ outcome, payment }) =>
+          `runner_encounter_deflection_preserve:${payment.cost}:${outcome.value}`,
+      ),
+    ],
+  };
 }
 
 function creditsLostBeforeDeflection(input: AiDecisionInput): number {

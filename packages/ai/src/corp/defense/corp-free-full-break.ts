@@ -2,6 +2,48 @@ import { visibleBreakerEncounterQuote } from "@netgrid/engine";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { visibleCorpIceDefenseProfile } from "../../runtime/semantic-runtime-corp-effective-defense";
 
+/** These layers can only stop a run or charge the Runner for breaking. */
+export function pureStopRunQuote(
+  input: AiDecisionInput,
+  ice: VisibleCard,
+  serverId: string,
+) {
+  const post = ice.effectivePostRezRunQuote;
+  const defense = visibleCorpIceDefenseProfile(ice);
+  if (
+    !ice.known ||
+    !ice.definitionId ||
+    defense.hasMeaningfulTaxOrDamage ||
+    defense.hasEncounterDisruption ||
+    (!ice.rezzed &&
+      (post?.complete !== true ||
+        post.context !== "installed_post_rez" ||
+        post.cardId !== ice.instanceId ||
+        post.iceDefinitionId !== ice.definitionId ||
+        post.targetServerId !== serverId ||
+        post.projectedServerId !== serverId ||
+        post.expiresAtStateVersion !== input.playerView.stateVersion))
+  )
+    return undefined;
+  const run = ice.rezzed
+    ? ice.effectiveRunQuote
+    : post?.complete
+      ? post.effectiveRunQuote
+      : undefined;
+  if (
+    !run ||
+    run.iceInstanceId !== ice.instanceId ||
+    run.iceDefinitionId !== ice.definitionId ||
+    run.subroutines.length === 0 ||
+    run.subroutines.some((subroutine) => subroutine.type !== "end_the_run") ||
+    (run.conditionalEncounterEffects?.length ?? 0) > 0 ||
+    (run.breakSubroutineAdditionalCostPerSubroutine ?? 0) !== 0 ||
+    run.subroutines.some((subroutine) => subroutine.additionalBreakCost)
+  )
+    return undefined;
+  return run;
+}
+
 /** Sufficient proof that this installed, fixed ICE adds neither stop nor tax.
  * Unknown or additional effects never certify a free break. */
 export function corpInstalledIceHasFreeFullBreak(
@@ -9,33 +51,9 @@ export function corpInstalledIceHasFreeFullBreak(
   ice: VisibleCard,
   serverId: string,
 ): boolean {
-  const post = ice.effectivePostRezRunQuote;
-  const defense = visibleCorpIceDefenseProfile(ice);
-  if (
-    !ice.known ||
-    !ice.definitionId ||
-    ice.rezzed ||
-    defense.hasMeaningfulTaxOrDamage ||
-    defense.hasEncounterDisruption ||
-    post?.complete !== true ||
-    post.context !== "installed_post_rez" ||
-    post.cardId !== ice.instanceId ||
-    post.iceDefinitionId !== ice.definitionId ||
-    post.targetServerId !== serverId ||
-    post.projectedServerId !== serverId ||
-    post.expiresAtStateVersion !== input.playerView.stateVersion
-  )
-    return false;
-  const run = post.effectiveRunQuote;
-  if (
-    run.iceInstanceId !== ice.instanceId ||
-    run.iceDefinitionId !== ice.definitionId ||
-    run.subroutines.length === 0 ||
-    run.subroutines.some((subroutine) => subroutine.type !== "end_the_run") ||
-    (run.conditionalEncounterEffects?.length ?? 0) > 0 ||
-    (run.breakSubroutineAdditionalCostPerSubroutine ?? 0) !== 0
-  )
-    return false;
+  if (ice.rezzed) return false;
+  const run = pureStopRunQuote(input, ice, serverId);
+  if (!run) return false;
   return (input.playerView.opponent.rig ?? []).some((breaker) => {
     if (
       !breaker.known ||

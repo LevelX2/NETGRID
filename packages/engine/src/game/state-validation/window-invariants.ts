@@ -1,12 +1,17 @@
+import { validateTrashedProgramReserve } from "../install/trashed-program-reserve";
 import {
   reserveTradeBinding,
   RESERVE_TRADE_CHOICE,
 } from "../install/reserve-trade-state";
 import {
   ON_PLAY_TAG_CHOICE,
+  ON_PLAY_FREE_MAINTENANCE_CHOICE,
+  ON_PLAY_HARDWARE_REVEAL_CHOICE,
   runnerOnPlayBinding,
   runnerOnPlayTagMaximum,
 } from "../../ability-engine/runner-onplay-continuation-state";
+import { assertGripHardwareRevealChoice } from "../choices/on-play-hardware-reveal";
+import { assertFreeMaintenanceChoice } from "../choices/on-play-free-maintenance";
 import { assertAdvancementDistributionBinding } from "../choices/advancement-distribution-binding";
 import {
   isDamageRandomSource,
@@ -90,6 +95,10 @@ export function validatePendingDrawAndPayment(
   if (state.pendingRunnerOnPlay) {
     try {
       const { pending } = runnerOnPlayBinding(state);
+      if (pending.stage === "hardware_reveal_choice")
+        assertGripHardwareRevealChoice(state);
+      if (pending.stage === "free_maintenance_choice")
+        assertFreeMaintenanceChoice(state);
       if (pending.stage === "tag_choice") {
         const maximum = runnerOnPlayTagMaximum(state);
         const choice = state.pendingChoice;
@@ -114,9 +123,15 @@ export function validatePendingDrawAndPayment(
         `Runner on-play continuation requires its paid source, current effect and exact choice: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-  } else if (state.pendingChoice?.source === ON_PLAY_TAG_CHOICE) {
-    errors.push("Runner tag-removal choice requires its on-play continuation.");
+  } else if (state.pendingChoice?.source === ON_PLAY_TAG_CHOICE ||
+    state.pendingChoice?.source === ON_PLAY_FREE_MAINTENANCE_CHOICE ||
+    state.pendingChoice?.source === ON_PLAY_HARDWARE_REVEAL_CHOICE) {
+    errors.push("Runner on-play choice requires its on-play continuation.");
   }
+  if (!validateTrashedProgramReserve(state))
+    errors.push(
+      "Trashed program reserve requires exact public source, target and turn bindings.",
+    );
   const trade = state.pendingRunnerReserveTrade;
   if (trade) {
     try {
@@ -158,7 +173,9 @@ export function validatePendingDrawAndPayment(
       !drawInstall.originActionId ||
       !Number.isSafeInteger(drawInstall.drawnCount) ||
       drawInstall.drawnCount < 0 ||
-      !["drawing", "choosing", "installing"].includes(drawInstall.stage)
+      !["drawing", "choosing", "installing", "choosing_run"].includes(
+        drawInstall.stage,
+      )
     )
       errors.push(
         "Optional grip installation has an invalid stage or draw accumulator.",
@@ -167,14 +184,25 @@ export function validatePendingDrawAndPayment(
       drawInstall.stage === "choosing" &&
       (state.pendingChoice?.source !== RUNNER_DRAW_INSTALL_SOURCE ||
         state.pendingChoice.sourceCardInstanceId !== drawInstall.sourceCardId ||
-        state.pendingChoice.minSelections !== 0 ||
+        state.pendingChoice.minSelections !==
+          (drawInstall.installThenRun ? 1 : 0) ||
         state.pendingChoice.maxSelections !== 1)
     )
       errors.push(
         "Optional grip installation requires its current private choice.",
       );
     if (
-      drawInstall.stage === "installing" &&
+      drawInstall.stage === "choosing_run" &&
+      (!drawInstall.installThenRun?.completed ||
+        state.pendingChoice?.source !== "runner.install_then_central_run" ||
+        state.pendingChoice.sourceCardInstanceId !== drawInstall.sourceCardId ||
+        state.pendingChoice.minSelections !== 1 ||
+        state.pendingChoice.maxSelections !== 1)
+    )
+      errors.push("Install-then-run requires the current destination choice.");
+    if (
+      (drawInstall.stage === "installing" ||
+        drawInstall.stage === "choosing_run") &&
       (!drawInstall.installAction ||
         !drawInstall.normalInstallActionId ||
         drawInstall.installAction.side !== "runner" ||
@@ -445,6 +473,25 @@ export function validateChoiceContinuations(
       "Data Fort Reclamation rez choice requires its sequence state.",
     );
   }
+  const tagRemoval = state.pendingRunTagReceiptRemoval;
+  const tagRemovalChoice =
+    state.pendingChoice?.source === "runner.post_tag_receipt_remove_one";
+  if (
+    tagRemoval
+      ? tagRemoval.runId !== state.run?.runId ||
+        tagRemoval.remaining.length === 0 ||
+        new Set(tagRemoval.remaining).size !== tagRemoval.remaining.length ||
+        tagRemoval.remaining.some((id) => !state.cardInstances[id]) ||
+        (!tagRemovalChoice &&
+          !state.pendingTagDamageReactions &&
+          !state.pendingChoice) ||
+        (tagRemovalChoice &&
+          state.pendingChoice?.sourceCardInstanceId !== tagRemoval.remaining[0])
+      : tagRemovalChoice
+  )
+    errors.push(
+      "Run tag removal requires its bound actual receipt and source.",
+    );
   const tagDamage = state.pendingTagDamageReactions;
   if (tagDamage) {
     const current = tagDamage.resolving;
@@ -499,9 +546,21 @@ export function validateChoiceContinuations(
         "On-play damage continuation requires its damage choice or completed-damage reward.",
       );
   }
+  // The actual receipt can open a post-receipt choice. The original
+  // continuation waits for it, but its prevention window has already closed.
+  const boundTagRemovalAfterReceipt =
+    tagRemovalChoice &&
+    tagRemoval !== undefined &&
+    tagRemoval.returnActiveSide !== undefined &&
+    tagRemoval.runId === state.run?.runId &&
+    state.pendingChoice?.sourceCardInstanceId === tagRemoval.remaining[0] &&
+    state.runnerTagReceiptTurnSerial === state.turnSerial &&
+    !state.eventModificationWindow &&
+    !state.imminentEvent;
   if (
     state.pendingAddTagContinuation &&
     !tagDamage &&
+    !boundTagRemovalAfterReceipt &&
     state.pendingAddTagContinuation.kind !== "corp_start_turn_satellite_choice"
   ) {
     if (state.imminentEvent?.eventType !== "add_tag")
@@ -559,13 +618,33 @@ export function validateChoiceContinuations(
       sequence.currentDrawTaxSourceIds.length
     )
       errors.push("Runner draw sequence tax sources must be unique.");
-    if (!resolvingDrawTax && !resolvingDrawTaxRez && !resolvingDrawTaxTag)
+    const resourceDiscard = sequence.resourceControlDiscard;
+    const resolvingResourceDiscard = Boolean(
+      resourceDiscard &&
+      resourceDiscard.drawOrdinal === sequence.drawnCardIds.length &&
+      state.pendingChoice?.source ===
+        `runner_draw.resource_control_discard:${sequence.sequenceId}:${resourceDiscard.drawOrdinal}` &&
+      state.pendingChoice.side === "runner" &&
+      state.pendingChoice.sourceCardDefinitionId === resourceDiscard.sourceDefinitionId &&
+      state.pendingChoice.sourceCardInstanceId === resourceDiscard.sourceId,
+    );
+    const resolvingResourceCredit = Boolean(
+      sequence.resourceControlAwaitingCreditReplacement &&
+      state.pendingCorpCreditGainReplacement &&
+      state.pendingChoice?.side === "corp",
+    );
+    if (!resolvingDrawTax && !resolvingDrawTaxRez && !resolvingDrawTaxTag &&
+        !resolvingResourceDiscard && !resolvingResourceCredit)
       errors.push("Runner draw sequence requires its pending choice.");
+    if (sequence.resourceControlSources &&
+        new Set(sequence.resourceControlSources).size !== sequence.resourceControlSources.length)
+      errors.push("Resource Control draw sources must be unique.");
   } else if (
     state.pendingChoice?.source.startsWith("runner_draw.draw_tax:") ||
-    state.pendingChoice?.source.startsWith("runner_draw.draw_tax_rez:")
+    state.pendingChoice?.source.startsWith("runner_draw.draw_tax_rez:") ||
+    state.pendingChoice?.source.startsWith("runner_draw.resource_control_discard:")
   ) {
-    errors.push("City Surveillance choice requires a runner draw sequence.");
+    errors.push("Runner draw choice requires a runner draw sequence.");
   }
 }
 

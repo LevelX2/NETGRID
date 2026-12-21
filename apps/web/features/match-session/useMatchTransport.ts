@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MatchChatClient } from "./match-chat-client";
 
 import {
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
   type ApiServerMessage,
+  type BoardCardOrderSubmission,
   type MatchActionSubmission,
 } from "@netgrid/shared";
 
@@ -15,12 +17,18 @@ import {
 export type { MatchTransportNoticeKey } from "./match-transport-connection";
 import type { ConnectionState } from "../app-shell/AppShell";
 import { createPlayerClockUpdates } from "./player-clock-updates";
+import type {
+  MatchSessionBinding,
+  MatchSessionState,
+} from "./match-session-state";
 
 type MatchTransportOptions = {
   session: SessionInfo | null;
+  sessionState: MatchSessionState;
   connectionState: ConnectionState;
   playerClockPresenceEnabled: boolean;
-  onMessage(message: ApiServerMessage): void;
+  chatAvailable: boolean;
+  onMessage(message: ApiServerMessage, source: MatchSessionBinding): void;
   setConnection(connection: ConnectionState): void;
   setNotice(notice: string): void;
   translateNotice(key: MatchTransportNoticeKey): string;
@@ -28,20 +36,31 @@ type MatchTransportOptions = {
 
 export function useMatchTransport({
   session,
+  sessionState,
   connectionState,
   playerClockPresenceEnabled,
+  chatAvailable,
   onMessage,
   setConnection,
   setNotice,
   translateNotice,
 }: MatchTransportOptions) {
   const socketRef = useRef<MatchTransportConnection | null>(null);
+  const socketSessionRef = useRef<MatchSessionBinding | null>(null);
   const onMessageRef = useRef(onMessage);
   const translateNoticeRef = useRef(translateNotice);
   const manualReconnectRef = useRef(false);
   const [reconnectGeneration, setReconnectGeneration] = useState(0);
   const [actionPending, setActionPending] = useState(false);
+  const [pendingOrder, setPendingOrder] =
+    useState<BoardCardOrderSubmission | null>(null);
   const [playerClockUpdates] = useState(createPlayerClockUpdates);
+  const matchId = session?.matchId;
+  const side = session?.side;
+  const chat = useMemo(
+    () => (matchId && side ? new MatchChatClient(matchId, side) : null),
+    [matchId, side],
+  );
 
   useEffect(() => {
     onMessageRef.current = onMessage;
@@ -53,11 +72,31 @@ export function useMatchTransport({
 
   useEffect(() => {
     playerClockUpdates.publish(null);
+    setActionPending(false);
+    setPendingOrder(null);
     if (!session) return;
+    const source = sessionState.captureSession();
+    if (source.session !== session) return;
     const connection = openMatchConnection({
       session,
       reconnecting: manualReconnectRef.current,
       onMessage: (message) => {
+        if (!sessionState.isCurrent(source)) return;
+        if (message.type === "match_chat") {
+          chat?.receive(message.payload);
+          return;
+        }
+        if (
+          message.type === "card_order_update" &&
+          message.payload.matchId === session.matchId &&
+          message.payload.side === session.side
+        ) {
+          const { zone } = message.payload;
+          setPendingOrder((pending) =>
+            pending?.zone === zone ? null : pending,
+          );
+        }
+        if (message.type === "card_order_rejected") setPendingOrder(null);
         if (message.type === "player_clock_update") {
           playerClockUpdates.publish(message.payload);
           return;
@@ -74,30 +113,133 @@ export function useMatchTransport({
             clock: playerClock,
           });
         }
-        onMessageRef.current(message);
+        onMessageRef.current(message, source);
       },
-      setConnection,
-      setActionPending,
-      notice: (key) => setNotice(translateNoticeRef.current(key)),
+      setConnection: (value) => {
+        if (!sessionState.isCurrent(source)) return;
+        if (value !== "online") setPendingOrder(null);
+        setConnection(value);
+      },
+      setActionPending: (value) => {
+        if (sessionState.isCurrent(source)) setActionPending(value);
+      },
+      notice: (key) => {
+        if (sessionState.isCurrent(source))
+          setNotice(translateNoticeRef.current(key));
+      },
       onAttemptSettled: () => {
-        manualReconnectRef.current = false;
+        if (sessionState.isCurrent(source)) manualReconnectRef.current = false;
       },
     });
     socketRef.current = connection ?? null;
+    socketSessionRef.current = source;
+    // Accepted HTTP views are also valid full delta/action bases for this socket.
+    const observeView = () => {
+      if (!sessionState.isCurrent(source)) return;
+      const view = sessionState.getSnapshot().view;
+      if (view) connection?.observeView(view);
+    };
+    observeView();
+    const unsubscribe = sessionState.subscribe(observeView);
     return () => {
-      if (socketRef.current === connection) socketRef.current = null;
+      unsubscribe();
+      if (socketRef.current === connection) {
+        socketRef.current = null;
+        socketSessionRef.current = null;
+      }
       connection?.dispose();
     };
   }, [
-    session?.matchId,
-    session?.sessionToken,
-    session?.side,
-    session?.webSocketUrl,
+    session,
+    sessionState,
     reconnectGeneration,
     setConnection,
     setNotice,
     playerClockUpdates,
+    chat,
   ]);
+
+  useEffect(() => {
+    const transport = socketRef.current;
+    const binding = socketSessionRef.current;
+    if (
+      !chatAvailable ||
+      !chat ||
+      !binding ||
+      connectionState !== "online" ||
+      !transport?.isJoined()
+    )
+      return;
+    return chat.connect(
+      ({ type, payload }) =>
+        sessionState.isCurrent(binding) &&
+        socketRef.current === transport &&
+        transport.isJoined() &&
+        transport.send(type, payload),
+    );
+  }, [
+    chat,
+    chatAvailable,
+    sessionState,
+    session,
+    connectionState,
+    reconnectGeneration,
+  ]);
+
+  useEffect(() => {
+    if (!session || connectionState !== "offline") return;
+    const binding = socketSessionRef.current;
+    const transport = socketRef.current;
+    if (!binding || !transport?.canRetry()) return;
+    const retry = (event: Event) => {
+      if (
+        document.visibilityState !== "visible" ||
+        !sessionState.isCurrent(binding) ||
+        socketRef.current !== transport ||
+        manualReconnectRef.current
+      )
+        return;
+      const view = sessionState.getSnapshot().view;
+      if (
+        !view ||
+        ![
+          "pending",
+          "ready_check",
+          "countdown",
+          "active",
+          "waiting_for_joiner_decks",
+          "waiting_for_runner",
+          "waiting_for_corp",
+        ].includes(view.matchStatus)
+      )
+        return;
+      if (event.type === "click") {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("[data-manual-reconnect]")
+        )
+          return;
+        if (
+          !(
+            event.target instanceof Element &&
+            event.target.closest("a, input, textarea, select, nav")
+          )
+        ) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+        }
+      }
+      manualReconnectRef.current = true;
+      setNotice(translateNoticeRef.current("reconnecting"));
+      setReconnectGeneration((generation) => generation + 1);
+    };
+    window.addEventListener("click", retry, true);
+    window.addEventListener("online", retry);
+    return () => {
+      window.removeEventListener("click", retry, true);
+      window.removeEventListener("online", retry);
+    };
+  }, [session, sessionState, connectionState, reconnectGeneration, setNotice]);
 
   useEffect(() => {
     if (!session || !playerClockPresenceEnabled) return;
@@ -109,16 +251,32 @@ export function useMatchTransport({
       lastVisible = visible;
       window.clearInterval(renewal);
       renewal = undefined;
-      const transport = socketRef.current;
+      const transport =
+        socketSessionRef.current &&
+        sessionState.isCurrent(socketSessionRef.current)
+          ? socketRef.current
+          : null;
       if (!transport?.isJoined()) {
-        if (returning && visible && connectionState === "offline")
+        if (
+          returning &&
+          visible &&
+          connectionState === "offline" &&
+          transport?.canRetry() &&
+          !manualReconnectRef.current
+        )
           setReconnectGeneration((generation) => generation + 1);
         return;
       }
       transport.send("player_clock_presence", { visible });
       if (visible) {
         renewal = window.setInterval(() => {
-          if (isVisible() && transport.isJoined())
+          if (
+            isVisible() &&
+            socketRef.current === transport &&
+            socketSessionRef.current &&
+            sessionState.isCurrent(socketSessionRef.current) &&
+            transport.isJoined()
+          )
             transport.send("player_clock_presence", { visible: true });
         }, PLAYER_CLOCK_VISIBILITY_RENEW_MS);
       }
@@ -144,6 +302,7 @@ export function useMatchTransport({
     session?.sessionToken,
     playerClockPresenceEnabled,
     connectionState,
+    sessionState,
   ]);
 
   const reconnectSocket = () => {
@@ -153,7 +312,12 @@ export function useMatchTransport({
   };
 
   const ensureSocketConnected = () => {
-    if (socketRef.current?.isJoined()) return true;
+    if (
+      socketSessionRef.current &&
+      sessionState.isCurrent(socketSessionRef.current) &&
+      socketRef.current?.isJoined()
+    )
+      return true;
     setNotice(translateNoticeRef.current("serverOffline"));
     return false;
   };
@@ -168,11 +332,25 @@ export function useMatchTransport({
     onAccepted?: () => void,
   ): boolean => {
     if (!ensureSocketConnected()) return false;
-    return socketRef.current?.submitAction(payload, onAccepted) ?? false;
+    const connection = socketRef.current;
+    const source = socketSessionRef.current;
+    if (!connection || !source) return false;
+    return connection.submitAction(
+      payload,
+      onAccepted
+        ? () => {
+            if (
+              socketRef.current === connection &&
+              sessionState.isCurrent(source)
+            )
+              onAccepted();
+          }
+        : undefined,
+    );
   };
 
-  const closeSocket = () => {
-    socketRef.current?.close();
+  const closeSocket = (reason?: "leave") => {
+    socketRef.current?.close(reason);
   };
 
   return {
@@ -180,8 +358,13 @@ export function useMatchTransport({
     ensureSocketConnected,
     reconnectSocket,
     sendSocketMessage,
+    pendingOrder,
+    submitCardOrder(order: BoardCardOrderSubmission) {
+      if (sendSocketMessage("set_card_order", order)) setPendingOrder(order);
+    },
     submitMatchAction,
     actionPending,
     playerClockUpdates,
+    chat: chatAvailable ? chat : null,
   };
 }

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -7,7 +8,8 @@ import { expect, it } from "vitest";
 import {
   encounter,
   withRewardParameters,
-  rewardFixture,
+  legacyRewardFixture,
+  nativeRewardFixture,
   roll,
   choose,
   finishRun,
@@ -80,7 +82,7 @@ it.each(["de", "en", "fr"] as const)(
         const expected = actionPresentationText(
           locale,
           "actionInstallProtectServerPosition",
-          { server: "HQ", position: index + 1 },
+          { server: locale === "fr" ? "QG" : "HQ", position: index + 1 },
         );
         expect(menu).toContain(expected);
         for (const label of [
@@ -112,7 +114,7 @@ it.each(["de", "en", "fr"] as const)(
         cardPresentationsById: presentations,
       }).title;
       expect(label).toContain("2");
-      expect(label).toContain("HQ");
+      expect(label).toContain(locale === "fr" ? "QG" : "HQ");
       if (side === "runner") expect(label).not.toContain(source);
     }
     for (const creditAmount of [0, 5]) {
@@ -174,7 +176,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const text = html.replace(/<[^>]*>/g, "");
+            const text = markupText(html);
             if (draws) expect(text).toMatch(/2 (Karten|cards|cartes)/);
             else
               expect(text).toContain(
@@ -190,8 +192,75 @@ it.each(["de", "en", "fr"] as const)(
       }
       expect(seen.size).toBe(2);
     }
+    for (const kind of ["damage", "credit"] as const) {
+      const fixture = nativeRewardFixture(kind);
+      const ended = roll(fixture.state);
+      expect(ended.pendingChoice).toBeUndefined();
+      for (const side of ["corp", "runner"] as const) {
+        const events = getPlayerView(ended, side).publicEvents;
+        const rez = events.find((event) => event.type === "rez_ice")!;
+        expect(rez.publicPayload.creditChanges).toEqual([
+          {
+            side: "corp",
+            before: fixture.before.corp.credits,
+            after: fixture.state.corp.credits,
+          },
+        ]);
+        const rezTitle = formatChronicleEvent(rez, side, {
+          translate,
+          cardPresentationsById: presentations,
+        }).title;
+        expect(rezTitle).toContain(source);
+        const effect = events
+          .at(-1)!
+          .publicPayload.resolvedEffects!.find(
+            (item) => item.subroutineType === "random_damage",
+          )!;
+        expect(effect.randomDamageApplied).toBe(kind === "damage");
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={presentations}
+              displayMode="text-card"
+              detailMode="full"
+              cardLanguage="en"
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        const text = markupText(html);
+        expect(text).toContain(rezTitle);
+        expect(text).toContain(
+          translate(
+            kind === "damage"
+              ? "details.subroutineRandomDamage"
+              : "details.subroutineRandomMiss",
+            {
+              source,
+              number: 1,
+              roll: effect.dieRoll!,
+              damage: translate("damageType.net"),
+              amount: 2,
+            },
+          ),
+        );
+        expect(text).not.toContain(
+          translate("details.subroutineDrawChoiceOpened", {
+            source,
+            amount: 1,
+          }),
+        );
+      }
+    }
     for (const kind of ["draw", "credit"] as const) {
-      const e = rewardFixture(kind),
+      const e = legacyRewardFixture(kind),
         opened = roll(e.state);
       if (kind === "draw") {
         const view = getPlayerView(opened, "corp");
@@ -257,7 +326,7 @@ it.each(["de", "en", "fr"] as const)(
               : "details.subroutineDieRoll",
             {
               source,
-              number: 1,
+              number: 2,
               roll: dieEffect.dieRoll!,
               amount: 2,
             },
@@ -284,7 +353,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const text = html.replace(/<[^>]*>/g, "");
+            const text = markupText(html);
             expect(text).toContain(source);
             expect(text).toContain(
               kind === "credit"

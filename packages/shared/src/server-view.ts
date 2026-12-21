@@ -11,7 +11,9 @@ export type VisibleServerRunProhibitedStatus = {
   scope: "target_server";
   reason:
     | "required_corp_activity_during_latest_corp_turn_missing"
-    | "access_prohibition_until_turn_end";
+    | "access_prohibition_until_turn_end"
+    | "different_fort_has_persistent_run_lock";
+  permittedServerId?: Exclude<ServerId, "new_remote">;
   targetServerId: Exclude<ServerId, "new_remote">;
   /** Central access effects disclose their definition, never a hidden zone handle. */
   sourceCardInstanceId?: CardInstanceId;
@@ -63,7 +65,16 @@ export type VisibleServerStatus =
   | VisibleServerRunProhibitedStatus
   | VisibleServerCostModifierStatus
   | VisibleServerRunPaymentRestrictionStatus
-  | VisibleServerDuringRunIceRezSupportStatus;
+  | VisibleServerDuringRunIceRezSupportStatus
+  | {
+      id: string;
+      kind: "ice_strength_reduction_for_turn";
+      scope: "target_server";
+      targetServerId: "rd";
+      amount: number;
+      sourceTitle: string;
+      sourceSide: "runner";
+    };
 
 /** Corp-private agenda placement fact independent of the current action window. */
 export type VisibleCorpAgendaRootPlacement = Readonly<{
@@ -128,7 +139,7 @@ export type VisibleServers = Array<{
   };
   /** Corp-private current-turn quote; assumes unchanged installed sources. */
   corpAdvancePlanQuote?: {
-    schemaVersion: "corp-basic-advance-plan-v1";
+    schemaVersion: "corp-basic-advance-plan-v2";
     stateVersion: number;
     serverId: Exclude<ServerId, "new_remote">;
     basicCreditCosts: number[];
@@ -136,7 +147,8 @@ export type VisibleServers = Array<{
     rewards: Array<{
       sourceCardId: CardInstanceId;
       amount: number;
-      credits: number;
+      /** Per-source price at 1..N active copies of this definition in this fort. */
+      creditsByActiveCopies: number[];
       rez?: { actionId: string; credits: number };
     }>;
   };

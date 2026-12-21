@@ -534,6 +534,134 @@ describe("AccountMatchStatisticsService participant binding", () => {
     }
   });
 
+  it.each(["two_game_side_swap", "fixed_pairing_repeat"] as const)(
+    "awards a conceded %s series against the points lead without creating unplayed results",
+    async (matchFormat) => {
+      const storage = new InMemoryMatchStorage();
+      const service = new MultiplayerService(storage);
+      const stats = new AccountMatchStatisticsService(
+        new InMemoryAccountStatisticsStorage(),
+      );
+      const first = await service.createMatch({
+        hostSide: "corp",
+        isPublic: true,
+        identityKind: "account",
+        displayName: "Ada",
+        settings: { matchFormat, seriesGamesPlanned: 6 },
+      });
+      const joined = await service.joinMatch(first.matchId, {
+        displayName: "Ben",
+        identityKind: "account",
+      });
+      if ("error" in joined) throw Error(joined.error.code);
+      let matchId = first.matchId;
+      let a = { side: first.hostSide, sessionToken: first.hostSessionToken };
+      let b = { side: joined.side, sessionToken: joined.sessionToken };
+      for (const slot of ["player_a", "player_b"] as const) {
+        await stats.bindAuthenticatedParticipant({
+          accountId: slot,
+          participantSlot: slot,
+          bindingSource:
+            slot === "player_a" ? "authenticated_create" : "authenticated_join",
+          matchId,
+        });
+      }
+      for (let game = 1; game <= 2; game++) {
+        const end = await service.forfeitMatch({
+          matchId,
+          ...b,
+          scope: "game",
+        });
+        expect(end).toMatchObject({
+          actorPayload: { resultSummary: { series: { nextAvailable: true } } },
+          opponentPayload: {
+            resultSummary: { series: { nextAvailable: true } },
+          },
+        });
+        await stats.recordTerminalMatch((await storage.load(matchId))!);
+        const [nextB, nextA] = await Promise.all([
+          service.startNextSeriesGame(matchId, b),
+          service.startNextSeriesGame(matchId, a),
+        ]);
+        if ("error" in nextA || "error" in nextB)
+          throw Error("Series continuation failed");
+        expect(nextA.matchId).toBe(nextB.matchId);
+        expect(nextA.hostSide).not.toBe(nextB.hostSide);
+        expect(nextA.hostSide).toBe(
+          matchFormat === "two_game_side_swap" ? b.side : a.side,
+        );
+        await stats.inheritMatchParticipants({
+          sourceMatchId: matchId,
+          targetMatchId: nextA.matchId,
+          bindingSource: "inherited_series_next",
+        });
+        matchId = nextA.matchId;
+        a = { side: nextA.hostSide, sessionToken: nextA.hostSessionToken };
+        b = { side: nextB.hostSide, sessionToken: nextB.hostSessionToken };
+      }
+      const conceded = await service.forfeitMatch({
+        matchId,
+        ...a,
+        scope: "series",
+      });
+      const common = {
+        status: "finished",
+        nextAvailable: false,
+        seriesDecision: "forfeit",
+        gameNumber: 3,
+        gamesPlanned: 6,
+      };
+      expect(conceded).toMatchObject({
+        actorPayload: {
+          resultSummary: {
+            series: {
+              ...common,
+              viewerSeriesOutcome: "lost",
+              viewerMatchPoints: 20,
+            },
+          },
+        },
+        opponentPayload: {
+          resultSummary: {
+            series: {
+              ...common,
+              viewerSeriesOutcome: "won",
+              viewerMatchPoints: 10,
+            },
+          },
+        },
+      });
+      expect(await service.startNextSeriesGame(matchId, b)).toMatchObject({
+        error: { code: "series_finished" },
+      });
+      const terminal = (await storage.load(matchId))!;
+      await stats.recordTerminalMatch(terminal);
+      await stats.recordTerminalMatch(terminal);
+      expect(await stats.seriesResultsForAccount("player_a")).toMatchObject([
+        {
+          outcome: "loss",
+          gamesPlayed: 3,
+          wins: 2,
+          losses: 1,
+          matchPointsFor: 20,
+          matchPointsAgainst: 10,
+        },
+      ]);
+      expect(await stats.seriesResultsForAccount("player_b")).toMatchObject([
+        { outcome: "win", gamesPlayed: 3, wins: 1, losses: 2 },
+      ]);
+      expect(await stats.gameResultsForAccount("player_a")).toHaveLength(3);
+      expect(await service.listRecentGameResults()).toMatchObject([
+        {
+          outcome: "player_b",
+          decision: "forfeit",
+          gamesPlayed: 3,
+          gamesPlanned: 6,
+        },
+      ]);
+    },
+  );
+
   it("marks same-account two-slot games as self-play and writes a finished series once", async () => {
     const matchStorage = new InMemoryMatchStorage();
     const matches = new MultiplayerService(matchStorage, {
@@ -656,6 +784,18 @@ describe("AccountMatchStatisticsService participant binding", () => {
         accountId: account.accountId,
         bindingSource: "authenticated_create",
       });
+      for (const matchId of ["match_in_other_database", "another_match"]) {
+        await statistics.bindAuthenticatedParticipant({
+          matchId,
+          participantSlot: "player_b",
+          accountId: account.accountId,
+          bindingSource: "authenticated_join",
+        });
+      }
+      await statistics.releaseLobbyJoiner("match_in_other_database");
+      expect(await statistics.bindingsForMatch("another_match")).toMatchObject([
+        { accountId: account.accountId, participantSlot: "player_b" },
+      ]);
       expect(
         await statistics.bindingsForMatch("match_in_other_database"),
       ).toEqual([

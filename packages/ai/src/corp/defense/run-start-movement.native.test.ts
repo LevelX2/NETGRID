@@ -1,3 +1,4 @@
+import { moveFee } from "../../test-fixtures/printed-card.test-support";
 import { scoreRunnerAgendaForTest } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -107,7 +108,8 @@ it.each(["move", "swap"] as const)(
       });
       if (!result.ok) throw Error(JSON.stringify(result.error));
       expect(result.state.corp.credits).toBe(
-        state.corp.credits - (donorAgenda ? 0 : 2),
+        state.corp.credits -
+          (donorAgenda ? 0 : moveFee(kind === "move" ? 652 : 709)),
       );
       expect(
         result.state.corp.servers
@@ -157,7 +159,7 @@ it("requotes the old outer defender when adding a new outer layer would remove i
   if (!q.complete) throw Error(q.reason);
   expect(
     q.before.servers.find((s) => s.id === setup.targetId)!.ice[0]!.strength,
-  ).toBe(3);
+  ).toBe(4);
   expect(
     q.after.servers.find((s) => s.id === setup.targetId)!.ice[0]!.strength,
   ).toBe(1);
@@ -179,6 +181,11 @@ it("requotes the old outer defender when adding a new outer layer would remove i
   for (let n = 0; n < 40 && after.run && !after.run.breach; n++) {
     const actions = getLegalActions(after, after.activeSide);
     const action =
+      actions.find(
+        (a) =>
+          a.type === "break_subroutine" &&
+          (a.subroutineIndexes?.length ?? 0) > 1,
+      ) ??
       actions.find((a) => a.type === "break_subroutine") ??
       actions.find((a) => a.type === "continue_run") ??
       actions.find((a) => a.type === "decline_rez");

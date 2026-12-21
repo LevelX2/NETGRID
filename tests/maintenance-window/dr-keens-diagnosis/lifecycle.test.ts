@@ -1,11 +1,12 @@
 import { expect, it } from "vitest";
+import { cardSpec as nightjar } from "../../../packages/cards/src/specs/maintenance-window/mw_r04_nightjar.card-spec";
 import {
   getLegalActions,
   getPlayerView,
 } from "../../../packages/engine/src/index";
 import { toRunnerTurnFromCorpMain } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { addRezzedCorpRootForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
-import { visibleRunnerBreakExchangeFacts } from "../../../packages/engine/src/game/view/visible-rez-resource-exchange-quote";
+import { visibleRunnerBreakExchangeFacts } from "../../../packages/engine/src/game/view/visible-runner-break-exchange";
 import {
   apply,
   choose,
@@ -20,8 +21,9 @@ it("includes natively hosted source and recipient and keeps Afreet's independent
   const f = fixture({ strain: 1, hosted: true });
   expect(f.state.cardInstances[f.sources[0]!]!.hostedOn).toBe(f.host);
   expect(f.state.cardInstances[f.breaker]!.hostedOn).toBe(f.host);
-  expect(strength(f.before, f.breaker)).toBe(2);
-  expect(strength(f.state, f.breaker)).toBe(4);
+  expect(strength(f.before, f.breaker)).toBe(1);
+  expect(strength(f.state, f.breaker)).toBe(3);
+  f.state = apply(f.state, offer(f.state, "runner", "pump_breaker"));
   const action = offer(
     f.state,
     "runner",
@@ -44,14 +46,19 @@ it("supports the normal single break and finishes a paid overload after recipien
     (a) => !a.costs.some((c) => c.maintenanceSourceCardId),
   );
   state = apply(state, ordinary);
-  expect(state.runner.credits).toBe(f.state.runner.credits - 2);
+  const [normal, , emergency] = nightjar.engine.icebreakerAbilities;
+  expect(state.runner.credits).toBe(
+    f.state.runner.credits - normal!.cost.amount,
+  );
   const overload = offer(state, "runner", "break_subroutine", (a) =>
     a.costs.some((c) => c.maintenanceSourceCardId === f.breaker),
   );
   state = apply(state, overload);
   expect(state.cardInstances[f.breaker]!.maintenance).toBe(true);
   expect(state.run!.brokenSubroutineIndexes).toHaveLength(2);
-  expect(state.runner.credits).toBe(f.state.runner.credits - 3);
+  expect(state.runner.credits).toBe(
+    f.state.runner.credits - normal!.cost.amount - emergency!.cost.amount,
+  );
   expect(strength(state, f.breaker)).toBe(1);
   expect(strengthChanges(state).map((e) => e.amount)).toEqual([2, -2]);
   expect(
@@ -80,7 +87,7 @@ it("quotes conditional break costs before/after the last marker and pays native 
   repaired.cardInstances[f.ice]!.counters = {};
   expect(quote(repaired)).toMatchObject({
     complete: true,
-    runnerBreak: { pumpCredits: 4 },
+    runnerBreak: { pumpCredits: 6 },
   });
   let state = structuredClone(f.before);
   const source = addRezzedCorpRootForTest(
@@ -114,6 +121,6 @@ it("quotes conditional break costs before/after the last marker and pays native 
   );
   if (state.activeSide === "corp")
     state = apply(state, offer(state, "corp", "continue_run"));
-  expect(strength(state, f.breaker)).toBe(3);
+  expect(strength(state, f.breaker)).toBe(2);
   assertReplay(before, state);
 });

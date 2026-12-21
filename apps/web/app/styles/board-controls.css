@@ -87,7 +87,7 @@
     }
   }
 }
-.sidePanel > .runTimelineOverlay,
+.actionDock > .runTimelineOverlay,
 .phoneDecision > .runTimelineOverlay {
   position: static;
   transform: none;
@@ -221,7 +221,8 @@
 @media (min-width: 961px) {
   .playerBar.opponentBar:has(.barClock) {
     position: relative;
-    padding-inline: 176px;
+    /* The toggle already occupies part of the left clock clearance. */
+    padding-inline: calc(176px - var(--topbar-toggle-width, 0px)) 176px;
     min-height: 40px;
   }
   .playerBar.opponentBar .barTimes:has(.barClock) {
@@ -283,6 +284,11 @@
   line-height: 1.2;
   font-family: inherit;
   font-size: var(--bar-font);
+}
+.sideStatusPanel .opponentOffline {
+  margin-inline-start: 0.4em;
+  color: var(--danger);
+  font-weight: 600;
 }
 .playerBar .sideStatusPanel h2 {
   overflow-wrap: anywhere;
@@ -392,12 +398,14 @@
   border: 1px solid var(--line);
   border-radius: 6px;
 }
-.turnActionTools {
-  display: flex;
-  justify-content: flex-end;
-  padding: 8px 12px 0;
-  grid-column: 1 / -1;
-  order: -1;
+.playerWindowControls {
+  display: inline-flex;
+  flex: none;
+  gap: 5px;
+}
+.sideStatusPanel .playerWindowControls {
+  margin-inline-start: auto;
+  --turn-action-header-accent: var(--side-status-accent);
 }
 @media (max-width: 960px) {
   .playerBar {
@@ -575,14 +583,7 @@
 }
 .phoneBoard .fortNav select {
   min-width: 0;
-  max-width: 46%;
   font-size: 13px;
-}
-.phoneBoard .fortNav .fortRunLink {
-  font-size: 13px;
-  flex: 1;
-  padding: 5px;
-  justify-content: center;
 }
 .phoneBoard .fortColumns .iceCardSlot,
 .phoneBoard .fortColumns .server {

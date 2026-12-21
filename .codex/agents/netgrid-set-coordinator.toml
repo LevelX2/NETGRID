@@ -1,6 +1,6 @@
 name = "netgrid-set-coordinator"
 description = "Koordiniert einen beauftragten NETGRID-Setdesign-Lauf anhand von Setbrief, Abhängigkeiten und aktuellen Nachweisen."
-model = "gpt-6-astra"
+model = "gpt-6.1-sol"
 model_reasoning_effort = "high"
 
 developer_instructions = """

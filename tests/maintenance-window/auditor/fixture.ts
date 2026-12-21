@@ -22,6 +22,7 @@ export function withOptionalDrawAmount(
   state: GameState,
   source: string,
   amount: number,
+  retainConditional = false,
 ) {
   const original = effectiveIceRunSubroutines(
     state,
@@ -37,10 +38,15 @@ export function withOptionalDrawAmount(
       targetIceId: source,
       originalSubroutineProvenance: original.provenance!,
       subroutineKind: "corp_optional_draw",
-      copiedSubroutine: { ...original, amount },
+      copiedSubroutine: {
+        id: original.id,
+        provenance: original.provenance!,
+        type: "corp_optional_draw",
+        amount,
+      },
     },
   ];
-  state.run!.brokenSubroutineIndexes = [0, 2];
+  state.run!.brokenSubroutineIndexes = retainConditional ? [0] : [0, 2];
 }
 export const AUDITOR = 1250;
 export function base(seed = "auditor") {

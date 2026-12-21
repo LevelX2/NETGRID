@@ -130,7 +130,7 @@ it("shows Rent-to-Own on the rezzed ICE through a missed payment and full repaym
           {
             de: `${amount} Term-Marker aus dem Mietkaufvertrag`,
             en: `Term counters: ${amount}. Rent-to-Own Contract`,
-            fr: `Marqueurs Terme : ${amount}. Rent-to-Own Contract`,
+            fr: `Marqueurs Terme : ${amount}. Contrat de location-vente`,
           }[locale],
         );
         expect(markup).toContain(
@@ -167,7 +167,11 @@ it("counts down Emergency Rig until the ICE leaves play", () => {
       for (const locale of locales) {
         const markup = render(card, locale);
         expect(markup).toContain(
-          locale === "de" ? "Notverschaltung" : "Emergency Rig",
+          {
+            de: "Notverschaltung",
+            en: "Emergency Rig",
+            fr: "Montage de secours",
+          }[locale],
         );
         expect(markup).toContain(
           {
@@ -252,13 +256,21 @@ it("keeps ICE markers off previews, forced backs and unknown cards", () => {
 });
 
 it.each([
-  [404, "boon", ["Bonus", "Boon", "Boon"], "Konzernbonus", "Corporate Boon"],
+  [
+    404,
+    "boon",
+    ["Bonus", "Boon", "Aubaine"],
+    "Konzernbonus",
+    "Corporate Boon",
+    "Aubaine pour la Corpo",
+  ],
   [
     64,
     "pdca",
     ["PDCA", "PDCA", "PDCA"],
     "Bitte niemanden würgen",
     "Please Don’t Choke Anyone",
+    "Prière de n’étrangler personne",
   ],
   [
     646,
@@ -266,6 +278,7 @@ it.each([
     ["Wiederaufbau", "Rebuild", "Reconstruction"],
     "Aus den Resten",
     "From the Wreckage",
+    "Pions Reconstruction",
   ],
   [
     202,
@@ -273,10 +286,11 @@ it.each([
     ["Drip", "Drip", "Drip"],
     "Lucidrine-Tropfinfusion",
     "Lucidrine™ Drip Feed",
+    "Perfusion de Lucidrine™",
   ],
 ] as const)(
   "shows and clears counters on card %i in the score area or rig",
-  (id, type, labels, germanTitle, originalTitle) => {
+  (id, type, labels, germanTitle, originalTitle, frenchTooltip) => {
     const state = fixture();
     const target =
       type === "drip"
@@ -300,7 +314,7 @@ it.each([
             )!;
             const tooltip = counterDisplayTooltipText(display, locale);
             expect(tooltip).toContain(
-              locale === "de" ? germanTitle : originalTitle,
+              { de: germanTitle, en: originalTitle, fr: frenchTooltip }[locale],
             );
             expect(markup).toContain(`aria-label="${tooltip}"`);
           } else expect(markup).not.toContain("counter-display-badge");
@@ -335,7 +349,7 @@ it("shows Hacker Tracker credits only once and only on a visible card face", () 
         {
           de: "Hacker-Ortungszentrale: 2. Nach jedem Trace-Versuch",
           en: "Hacker Tracker Central gains one after each trace attempt",
-          fr: "Hacker Tracker Central gagne un crédit après chaque tentative",
+          fr: "Centrale de traque des pirates gagne un crédit après chaque tentative",
         }[locale],
       );
       const otherPool = { ...card.counterDisplays![0]!, id: "restricted_pool" };

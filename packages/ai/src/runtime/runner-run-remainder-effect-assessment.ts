@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
 import type {
@@ -263,7 +264,7 @@ function deferredFullBreakIndexes(input: AiDecisionInput): number[] {
         excludeStealthCredits: serverBlocksStealthBitPayments(server),
       },
     ),
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     {
       ...currentRunPathContext(input),

@@ -5,6 +5,9 @@ import { IntlProvider } from "use-intl/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   workersFundFixture,
+  amounts,
+  payments,
+  reserve,
   withdraw,
   withdrawals,
 } from "../../../packages/engine/src/test-fixtures/workers-fund-fixture";
@@ -46,9 +49,12 @@ it.each(["de", "en", "fr"] as const)(
     const numbered = buildMatchPlayerOffer(view).legalActions.filter(
       (a) => a.type === "activated_card_ability" && a.source === f.source,
     );
-    expect(numbered).toHaveLength(4);
+    expect(f.state.cardInstances[f.source]!.counters?.bit).toBe(reserve);
     for (const actions of [native, numbered]) {
-      expect(new Set(actions.map((a) => a.actionId)).size).toBe(4);
+      expect(actions.map((a) => a.payload?.hostedCreditTakeAmount)).toEqual(
+        amounts,
+      );
+      expect(new Set(actions.map((a) => a.actionId)).size).toBe(amounts.length);
       for (const action of actions) {
         const count = Number(action.payload?.hostedCreditTakeAmount);
         const label = boardCardActionLabel(view, action, cards, locale);
@@ -62,10 +68,13 @@ it.each(["de", "en", "fr"] as const)(
       }
     }
     let emptied = f.state;
-    for (let n = 0; n < 3; n++) emptied = withdraw(emptied, f.source, 3);
+    for (const amount of payments)
+      emptied = withdraw(emptied, f.source, amount);
+    expect(emptied.runner.credits).toBe(f.state.runner.credits + reserve);
+    expect(emptied.runner.heap).toContain(f.source);
     const states = [
       f.state,
-      ...[0, 1, 2, 3].map((n) => withdraw(f.state, f.source, n)),
+      ...amounts.map((n) => withdraw(f.state, f.source, n)),
       emptied,
     ];
     for (const side of ["corp", "runner"] as const) {

@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import standardDeckCatalog from "../../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
@@ -67,7 +68,7 @@ it("binds Boreas' first-layer install and actual outermost rez to Defense", () =
     .withCorpHqSize(0)
     .withCorpCardInHq(622)
     .withCorpCardInHq(agenda.id)
-    .withCorpCredits(3)
+    .withCorpCredits(printedRez(622))
     .withRunnerCredits(1)
     .withRunnerProgramInstalled(248);
   state.runner.memoryUsed = 1;
@@ -132,7 +133,7 @@ it("binds Boreas' first-layer install and actual outermost rez to Defense", () =
   const actual = getPlayerView(state, "runner")
     .servers.flatMap((server) => server.ice)
     .find((ice) => ice.instanceId === selected.source)!;
-  expect(actual.effectiveRunQuote?.effectiveStrength).toBe(3);
+  expect(actual.effectiveRunQuote?.effectiveStrength).toBe(4);
   expect(actual.effectiveRunQuote?.subroutines).toContainEqual(
     expect.objectContaining({ type: "end_the_run" }),
   );

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "A: Set aside a program or hardware card from your hand face up, with Shell counters equal to its install cost.\n\nWhen the last counter is removed, install it at no cost.\nTurn start: Remove one Shell counter from a card.\n\n[1]: Remove one Shell counter from a card.",
     localizations: {
+      fr: {
+        title: "Les marchands de coquilles",
+        rulesText:
+          "A: Mettez de côté, face visible, un programme ou une carte de matériel de votre main, avec autant de pions Coquille que son coût d’installation.\n\nQuand le dernier pion est retiré, installez cette carte gratuitement.\nDébut du tour : retirez un pion Coquille d’une carte.\n\n[1] : retirez un pion Coquille d’une carte.",
+      },
       de: {
         title: "Die Muschelhändler",
         rulesText:

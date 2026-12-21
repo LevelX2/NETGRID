@@ -1,3 +1,7 @@
+import { installThenCentralRunDevelopments } from "../../runner/hand-development/install-then-central-run";
+import { territorySearchDevelopments } from "../../runner/hand-development/territory-search-development";
+import { hardwareSalvageDevelopments } from "../../runner/hand-development/hardware-salvage-development";
+import { discardPriceHqInspectionDevelopments } from "../../runner/hand-development/discard-price-hq-inspection";
 import type { RunnerHandDevelopmentEvaluation } from "../../runner/hand-development/hand-development-evaluation";
 import {
   type RunnerEconomyPosture,
@@ -105,11 +109,25 @@ import { bindRunnerCreditBankCoverageFunding } from "../../runner/credit-bank/cr
 import { uniqueBy } from "../collection";
 import { runnerRunFundingParentHasCurrentNeed } from "../../plans/runner-funding-parent";
 import { runnerDelegatedFundingActionIds } from "./runner-dispositions";
+import {
+  currentBoundRunnerCoveragePaymentInstall,
+  currentBoundRunnerCoveragePaymentPreparation,
+  currentBoundRunnerCentralPaymentInstall,
+  reconcileBoundCentralPaymentPressure,
+  currentBoundRunnerEconomyPaymentContinuation,
+} from "../../runner/run-window/run-window-cost-offers";
 import { runnerCoverageOwnedActionIds } from "../../runner/rig-coverage/coverage-actions";
 import { buildRunnerCardDevelopmentSignals } from "../../runner/hand-development/development-discovery";
 import { runnerUniqueCleanupDevelopments } from "../../runner/hand-development/unique-cleanup";
+import {
+  startInstallOverloadDevelopments,
+  startInstallRepairDevelopments,
+} from "../../runner/hand-development/start-install-overload";
+import { hardwareRevealDevelopments } from "../../runner/hand-development/hardware-reveal";
+import { freeMaintenanceDevelopments } from "../../runner/hand-development/free-maintenance";
 import { normalMaintenanceDrawDevelopments } from "../../runner/hand-development/normal-maintenance-draw";
 import { stackInspectionDevelopments } from "../../runner/hand-development/stack-inspection";
+import { matchedDiscardPlayDevelopments } from "../../runner/hand-development/matched-discard-assessment";
 import { handDiscardDevelopments } from "../../runner/hand-development/hand-discard-choice";
 import { buildRunnerRunWindowSignals } from "../../runner/run-window/run-window-discovery";
 import { runnerMaintenanceIncomeRepairSignals } from "../../runner/economy/maintenance-income-repair";
@@ -513,6 +531,7 @@ export function prepareRunnerDomain(
         candidates,
         (request) =>
           runnerExactFundingRouteContract(input, candidates, request),
+        runTargets,
       );
       const installedAgendaScores = runnerInstalledAgendaScoreSignals(
         input,
@@ -725,7 +744,16 @@ export function prepareRunnerDomain(
         protectedCreditBanks,
         handDevelopment,
       );
-      const { coverageGaps: fundedCoverageGaps } = coverageBankSupport;
+      const pendingCoveragePreparation =
+        currentBoundRunnerCoveragePaymentPreparation(input, previous);
+      const fundedCoverageGaps = pendingCoveragePreparation
+        ? [
+            ...coverageBankSupport.coverageGaps.filter(
+              (gap) => gap.gapId !== pendingCoveragePreparation.gapId,
+            ),
+            pendingCoveragePreparation,
+          ]
+        : coverageBankSupport.coverageGaps;
       // Only a bound bank executor can displace the last-chance Central route.
       const urgentBankSupport = fundedCoverageGaps.some(
         (gap) =>
@@ -775,6 +803,12 @@ export function prepareRunnerDomain(
         candidates,
         input.playerView.stateVersion,
       );
+      const economyPayment = currentBoundRunnerEconomyPaymentContinuation(
+        input,
+        previous,
+      );
+      if (economyPayment)
+        delegatedFundingActionIds.add(economyPayment.actionId);
       const rejectedCreditBankActionIds = new Set(
         creditBanks.flatMap((signal) => signal.rejectedActionIds ?? []),
       );
@@ -782,6 +816,16 @@ export function prepareRunnerDomain(
         input,
         candidates,
         fundedCoverageGaps,
+      );
+      const coveragePaymentInstall = currentBoundRunnerCoveragePaymentInstall(
+        input,
+        previous,
+      );
+      if (coveragePaymentInstall)
+        coverageOwnedActionIds.add(coveragePaymentInstall.actionId);
+      const centralPaymentInstall = currentBoundRunnerCentralPaymentInstall(
+        input,
+        previous,
       );
       const coverageSearchActionIds = new Set(
         fundedCoverageGaps.flatMap((gap) => [
@@ -804,6 +848,12 @@ export function prepareRunnerDomain(
           confirmedDamageTaxedDrawActionIdSet,
           input,
           coverageOwnedActionIds,
+          ...(centralPaymentInstall
+            ? {
+                suspendedSpecialistInstallActionId:
+                  centralPaymentInstall.actionId,
+              }
+            : {}),
           coverageGaps: fundedCoverageGaps,
           centralPressure,
           runTargets,
@@ -816,6 +866,7 @@ export function prepareRunnerDomain(
           defenseSupportAllInstallActionIds,
           exposeInformation,
           delegatedFundingActionIds,
+          fundingNeeds: preDevelopmentFundingNeeds,
           economy,
           minimumHandBuffer,
           assessProgramInstallTarget,
@@ -830,7 +881,12 @@ export function prepareRunnerDomain(
       );
       const developments = [
         ...runnerUniqueCleanupDevelopments(input, candidates),
+        ...installThenCentralRunDevelopments(input, candidates),
         ...normalMaintenanceDrawDevelopments(input, candidates),
+        ...freeMaintenanceDevelopments(input, candidates),
+        ...startInstallOverloadDevelopments(input, candidates),
+        ...startInstallRepairDevelopments(input, candidates),
+        ...hardwareRevealDevelopments(input, candidates),
         ...stackInspectionDevelopments(input, candidates, discardKeepScore),
         ...runnerHardwareSearchDevelopmentSignals(
           input,
@@ -839,6 +895,10 @@ export function prepareRunnerDomain(
           minimumHandBuffer,
         ),
         ...handDiscardDevelopments(input, candidates, discardKeepScore),
+        ...matchedDiscardPlayDevelopments(input, candidates, discardKeepScore),
+        ...discardPriceHqInspectionDevelopments(input, discardKeepScore),
+        ...hardwareSalvageDevelopments(input, discardKeepScore),
+        ...territorySearchDevelopments(input),
         ...optionalGripInstallDevelopments(
           input,
           candidates,
@@ -895,6 +955,7 @@ export function prepareRunnerDomain(
           candidates,
         ),
         coverageGaps: coverageGapsWithResidentRequesters,
+        ...(coveragePaymentInstall ? { coveragePaymentInstall } : {}),
         creditBanks,
         recurringEconomy,
         installedCardLiquidationChoices: installedCardLiquidationChoice
@@ -909,7 +970,11 @@ export function prepareRunnerDomain(
           candidates,
           immediateAgendaPointTerminalWins,
         ),
-        centralPressure,
+        centralPressure: reconcileBoundCentralPaymentPressure(
+          centralPressure,
+          input,
+          previous,
+        ),
         remoteContests,
         developments,
         exposeInformation: exposeInformation.map((signal) =>

@@ -14,7 +14,7 @@ import {
   isHiddenInfoBarrierEvent,
   type BuildEventHost,
 } from "./build-event";
-import { publicCounterMutation } from "../counters/public-counter-mutations";
+import { publicCounterMutation } from "../../mechanics/public-counter-mutations";
 
 describe("game event builder", () => {
   it("publishes actual draw and hand sizes without exposing drawn cards", () => {
@@ -171,11 +171,12 @@ describe("game event builder", () => {
             toPublicEventForSide(event, side).publicPayload.resolvedEffects,
           ).toEqual(event.publicPayload.resolvedEffects);
         }
-        expect(JSON.stringify(event.publicPayload)).not.toContain(internalEffectId);
-        expect(action.resolvedEffects?.map((effect) => effect.effectId)).toEqual([
+        expect(JSON.stringify(event.publicPayload)).not.toContain(
           internalEffectId,
-          internalEffectId,
-        ]);
+        );
+        expect(
+          action.resolvedEffects?.map((effect) => effect.effectId),
+        ).toEqual([internalEffectId, internalEffectId]);
       }
       expect(event.privatePayload?.runner).toEqual({
         action: playerActionFor(previous, action),
@@ -249,9 +250,7 @@ describe("game event builder", () => {
       next.runnerCostPenaltySupportWindow = {
         windowId: 1,
         originalActionId:
-          origin === "same_action"
-            ? legalAction.actionId
-            : "r5",
+          origin === "same_action" ? legalAction.actionId : "r5",
         amountDue: 2,
         kind: "cost",
         createdAtStateVersion: previous.stateVersion,

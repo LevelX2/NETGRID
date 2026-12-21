@@ -132,7 +132,9 @@ describe("semantic chronicle localization", () => {
         position,
         "Ball and Chain",
         locale === "de" ? "F&E" : "R&D",
-        "Rio de Janeiro City Grid",
+        locale === "fr"
+          ? "Réseau urbain de Rio de Janeiro"
+          : "Rio de Janeiro City Grid",
         roll,
         result,
       ])
@@ -169,11 +171,13 @@ describe("semantic chronicle localization", () => {
       });
       const choiceItem = formatChronicleEvent(result, "corp", { translate: t });
       expect(choiceItem.title).toContain(locale === "de" ? "F&E" : "R&D");
-      expect(choiceItem.title).toContain("Social Engineering");
+      expect(choiceItem.title).toContain(
+        locale === "fr" ? "Ingénierie sociale" : "Social Engineering",
+      );
       const effects = formatChronicleEffectItems(result, "corp", undefined, t);
       expect(effects).toHaveLength(1);
       expect(effects[0]).toMatchObject({ category: "run" });
-      expect(effects[0]!.title).toContain("HQ");
+      expect(effects[0]!.title).toContain(locale === "fr" ? "QG" : "HQ");
       expect(effects[0]!.cardTitle).toBeUndefined();
     },
   );
@@ -367,7 +371,7 @@ describe("semantic chronicle localization", () => {
           ? "Social Engineering: Runner 3 Credits, Korp 4 Credits geraten – falsch geraten."
           : locale === "en"
             ? "Social Engineering: Runner hid 3 credits, Corp guessed 4 credits – incorrect guess."
-            : "Social Engineering : le Runner a caché 3 crédits, la Corpo a annoncé 4 crédits – mauvaise réponse.",
+            : "Ingénierie sociale : le Runner a caché 3 crédits, la Corpo a annoncé 4 crédits – mauvaise réponse.",
       );
     },
   );
@@ -404,7 +408,7 @@ describe("semantic chronicle localization", () => {
         expect(item.title).toBe(
           t("socialEngineering.targetChosen", {
             subject: t(side === "runner" ? "actor.you" : "actor.runner"),
-            server: "HQ",
+            server: locale === "fr" ? "QG" : "HQ",
             number: 1,
           }),
         );
@@ -445,7 +449,7 @@ describe("semantic chronicle localization", () => {
           expect(item.visibility).toBe("public");
           if (runnerEventRun === true) {
             expect(item.groupLabel).toBe(
-              translate(locale)("group.run", { server: "HQ" }),
+              translate(locale)("group.run", { server: locale === "fr" ? "QG" : "HQ" }),
             );
           }
         }
@@ -603,7 +607,7 @@ describe("semantic chronicle localization", () => {
           const expected = {
             de: `The Shell Traders: 1 Shell-Counter von ${targets[index]} entfernt.`,
             en: `The Shell Traders: removed 1 shell counter from ${targets[index]}.`,
-            fr: `The Shell Traders : 1 compteur Shell retiré de ${targets[index]}.`,
+            fr: `The Shell Traders : 1 pion Coquille retiré de ${targets[index]}.`,
           }[locale];
           expect(item).toMatchObject({
             title: expected,
@@ -805,7 +809,9 @@ describe("semantic chronicle localization", () => {
       );
       expect(items).toHaveLength(1);
       expect(items[0]?.title).toContain("Quandary");
-      expect(items[0]?.title).toContain("Inside Job");
+      expect(items[0]?.title).toContain(
+        locale === "fr" ? "Coup de l’intérieur" : "Inside Job",
+      );
       expect(items[0]?.actor).toBe("runner");
     },
   );

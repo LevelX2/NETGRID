@@ -75,6 +75,7 @@
   --tooltip-bg: #101820;
   --tooltip-shadow: 0 12px 28px rgb(0 0 0 / 0.38);
   --z-run-overlay: 210;
+  --z-damage-impact-overlay: 220;
   --z-card-choice-overlay: 240;
   --z-access-reveal-overlay: 320;
   --z-match-start-logo-overlay: 400;

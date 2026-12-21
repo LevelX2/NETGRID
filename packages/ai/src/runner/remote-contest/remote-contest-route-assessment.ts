@@ -1,3 +1,5 @@
+import { EMPTY_FORT_RELEASE_EVIDENCE } from "./fort-run-destination-release";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -119,9 +121,22 @@ export function bindRunnerRemoteRunActionAssessments(
   );
   const evaluatedRunActionAssessments = evaluations.map((evaluation) => {
     const actionCandidate = candidatesByActionId.get(evaluation.actionId);
+    const activatedStrengthRun = input.legalActions.some(
+      (action) =>
+        action.actionId === evaluation.actionId &&
+        action.type === "activated_card_ability" &&
+        (action.runEncounterProjectionQuote
+          ?.encounterIceBaseStrengthZeroSubtype !== undefined ||
+          (action.runEncounterProjectionQuote?.encounterIceStrengthDelta ?? 0) <
+            0),
+    );
     const lacksDifferentialPayoff =
       directlyAvailableBasicRun &&
-      actionCandidate?.semanticActionType === "play.runner_event" &&
+      actionCandidate !== undefined &&
+      (actionCandidate.semanticActionType === "play.runner_event" ||
+        activatedStrengthRun ||
+        evaluation.runActionProjection.ignoreApSubroutinesAndNetCoreDamage ===
+          true) &&
       !runnerCardRunHasVisibleDifferentialPayoff(
         input,
         actionCandidate,
@@ -164,7 +179,8 @@ export function bindRunnerRemoteRunActionAssessments(
         directRunCanConvertNow);
     const specialRouteMembership =
       signal.constrainedActionCapacity === true ||
-      signal.evidenceCode === "visible_known_agenda_remote";
+      signal.evidenceCode === "visible_known_agenda_remote" ||
+      signal.evidenceCode === EMPTY_FORT_RELEASE_EVIDENCE;
     const repeatedFreeStopEvidence = runnerRemoteRepeatedFreeStopEvidence(
       input,
       evaluation,
@@ -290,4 +306,49 @@ function runnerRemoteRunVariantNonproductiveEvidence(
     return `runner_remote_run_plan_not_executable:${signal.serverId}:${signal.evidenceCode}`;
   }
   return `runner_remote_run_not_currently_convertible:${signal.serverId}:${evaluation.recommendation}`;
+}
+
+// A visible asset and unadvanced hidden roots justify an expensive speculative
+// entry only if an actual route leaves room to deny the known asset.
+export function speculativeAssetEntryExhaustsBudget(
+  input: AiDecisionInput,
+  economy: RunnerEconomyPosture,
+  serverId: string,
+  targets: readonly RunnerRunTargetEvaluation[],
+) {
+  const root = input.playerView.servers.find((s) => s.id === serverId)?.root;
+  const asset = root?.find((c) => c.known && c.rezzed && c.type === "asset");
+  if (
+    !root ||
+    asset?.trashCost === undefined ||
+    !root.some((c) => !c.known) ||
+    root.some(
+      (c) =>
+        (c.advancementCounters ?? 0) > 0 ||
+        c.type === "agenda" ||
+        (c.known &&
+          c.definitionId &&
+          planningCardByDefinitionId(c.definitionId)?.engine
+            .fortCapacityModifiers?.length),
+    )
+  )
+    return false;
+  const price = asset.trashCost;
+  const reachable = targets.filter(
+    (t) => t.targetServerId === serverId && t.pathPassability === "reachable",
+  );
+  return (
+    reachable.length > 0 &&
+    reachable.every(
+      (t) =>
+        !t.scoreThreat &&
+        !t.fortIceTrashObjective &&
+        t.recommendation === "run_if_free" &&
+        t.knownAccessState === "unknown" &&
+        t.routeQuote &&
+        t.routeQuote.guaranteedKnownCost > price &&
+        t.creditsAfterRun - price <= economy.minimumCreditFloor &&
+        !runnerTerminalRemoteContestIsDirectlyMandatory(input, t),
+    )
+  );
 }

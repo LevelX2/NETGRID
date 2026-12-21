@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "You have +1 MU.\n1 action: Put 1 hardware from your heap face up on this card as a spare part if there is no spare part here.\nThe spare part is not installed and its abilities are inactive.\nWhile there is a spare part here, you have +1 additional MU.\nWhen this card ceases to be installed, put its spare part into your heap.",
     localizations: {
+      fr: {
+        title: "Adaptateur de prise K-2",
+        rulesText:
+          "Vous avez +1 MU.\n1 action : S’il n’y a pas de pièce de rechange ici, placez sur cette carte 1 carte Matériel de votre tas, face visible en tant que pièce de rechange.\nCette pièce n’est pas installée et ses capacités sont inactives.\nTant qu’une pièce est ici, vous avez +1 MU supplémentaire.\nLorsque cette carte cesse d’être installée, placez sa pièce dans votre tas.",
+      },
       de: {
         title: "Sockeladapter K-2",
         rulesText:
-          "Du hast +1 MU.\n1 Aktion: Lege 1 Hardware aus deinem Heap offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\nSolange hier ein Ersatzteil liegt, hast du +1 weitere MU.\nWenn diese Karte die Installation verlässt, lege ihr Ersatzteil in deinen Heap.",
+          "Du hast +1 MU.\n1 Aktion: Lege 1 Hardware aus deiner Ablage offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert und seine Fähigkeiten sind inaktiv.\nSolange hier ein Ersatzteil liegt, hast du +1 weitere MU.\nWenn diese Karte die Installation verlässt, lege ihr Ersatzteil in deine Ablage.",
       },
     },
   },

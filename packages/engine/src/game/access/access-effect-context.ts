@@ -59,6 +59,7 @@ export type AccessEffectHandlerHost = {
       damageType: DamageType,
       amount: number,
       sourceDefinitionId: CardDefinitionId,
+      preventionSurcharge?: number,
     ) => boolean;
     doDamage: (
       damageId: string,
@@ -132,6 +133,11 @@ export type AccessEffectHandlerHost = {
         targetCardType: "hardware" | "program" | "daemon";
         chooser?: "corp" | "runner";
         usesAdvancement?: boolean;
+        accessTargetCounter?: NonNullable<
+          NonNullable<
+            GameState["pendingRunnerInstalledMultiTrash"]
+          >["accessTargetCounter"]
+        >;
         minimumTargets: number;
         maximumTargets: number;
         selectionOrdering: "ordered";

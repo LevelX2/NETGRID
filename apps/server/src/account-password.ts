@@ -1,6 +1,9 @@
+import { AccountEmail } from "./account-email";
+import type { AccountMailer, AccountMailConfig } from "./invitation-mail";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import type {
   AccountInviteRecord,
+  ManageInvitation,
   AccountAccessMode,
   AccountPasswordCredentialRecord,
   AccountResetTokenRecord,
@@ -12,6 +15,7 @@ import type {
 } from "./account-session";
 import {
   AccountSessionService,
+  anonymizedAccount,
   normalizeLoginName,
   validateLoginName,
 } from "./account-session";
@@ -49,9 +53,9 @@ export type AccountPasswordLoginResult =
   | { ok: false; errorCode: "invalid_credentials" };
 
 export type AccountInvitePublicView = {
-  loginName: string;
-  displayName: string;
-  expiresAt: string;
+  loginName?: string;
+  displayName?: string;
+  expiresAt: string | null;
 };
 
 export type AccountAccessPolicyView = {
@@ -99,6 +103,60 @@ export class AccountAuthService {
       ...(options.maxSessionAgeDays
         ? { maxSessionAgeDays: options.maxSessionAgeDays }
         : {}),
+    });
+  }
+
+  email?: AccountEmail;
+
+  enableEmail(
+    mailer: AccountMailer,
+    mode: AccountMailConfig["mode"] = "required",
+  ) {
+    this.email = new AccountEmail(
+      this.storage,
+      mode,
+      mailer,
+      (token) => this.sessions.hashOneTimeToken("email", token),
+      () => Date.parse(this.now()),
+    );
+  }
+
+  verifiedEmail(id: string) {
+    return this.storage.verifiedEmail(id);
+  }
+
+  async requestBinding(id: string, password: string, email: string) {
+    const account = await this.storage.loadAccount(id);
+    const credential = await this.storage.loadPasswordCredential(id);
+    if (
+      !this.email ||
+      account?.status !== "active" ||
+      !credential ||
+      !password ||
+      password.length > 512 ||
+      !(await verifyPasswordCredential(password, credential)).ok
+    )
+      return false;
+    const mail = this.email;
+    setImmediate(() => {
+      void mail
+        .bind(id, account.credentialVersion, email)
+        .catch(() => console.error("account_email_binding_failed"));
+    });
+    return true;
+  }
+
+  async requestRecovery(email: string) {
+    await this.email?.recover(email, async (id) => {
+      const account = await this.storage.loadAccount(id);
+      if (account?.status !== "active") return;
+      return (
+        await this.createResetToken({
+          loginName: account.loginName,
+          expectedAccountId: id,
+          expiresInHours: 1,
+        })
+      )?.resetToken;
     });
   }
 
@@ -298,51 +356,57 @@ export class AccountAuthService {
     return { account, session };
   }
 
+  async listRegistrationInvites(adminId: string) {
+    return this.storage.listRegistrationInvites(adminId, this.now());
+  }
+
+  async manageRegistrationInvite(input: Omit<ManageInvitation, "now">) {
+    return this.storage.manageRegistrationInvite({ ...input, now: this.now() });
+  }
+
   async createInvite(input: {
-    loginName: string;
-    displayName: string;
-    createdByAccountId?: string;
-    expiresInHours?: number;
-  }): Promise<{ inviteToken: string; invite: AccountInvitePublicView }> {
-    const account = await this.sessions.createAccount({
-      loginName: input.loginName,
-      displayName: input.displayName,
-      role: "user",
-      status: "disabled",
-    });
-    const now = this.now();
+    createdByAccountId: string;
+    note?: string;
+  }): Promise<{
+    inviteId: string;
+    inviteToken: string;
+    invite: AccountInvitePublicView;
+  }> {
+    const note = input.note?.trim() ?? "";
+    if (note.length > 160 || /[\u0000-\u001f\u007f]/u.test(note))
+      throw Error("invite_note_invalid");
     const inviteToken = randomBytes(32).toString("base64url");
-    const expiresAt = new Date(
-      Date.parse(now) + clampHours(input.expiresInHours, 72) * 60 * 60 * 1000,
-    ).toISOString();
     const invite: AccountInviteRecord = {
       inviteId: randomId("acct_inv"),
+      note,
       inviteTokenHash: this.sessions.hashOneTimeToken("invite", inviteToken),
-      targetAccountId: account.accountId,
-      createdAt: now,
-      expiresAt,
-      ...(input.createdByAccountId
-        ? { createdByAccountId: input.createdByAccountId }
-        : {}),
+      createdAt: this.now(),
+      expiresAt: null,
+      createdByAccountId: input.createdByAccountId,
     };
     await this.storage.saveInvite(invite);
     return {
+      inviteId: invite.inviteId,
       inviteToken,
-      invite: {
-        loginName: account.loginName,
-        displayName: account.displayName,
-        expiresAt,
-      },
+      invite: { expiresAt: null },
     };
   }
 
   async inspectInvite(
     inviteToken: string,
+    createdByAccountId?: string,
   ): Promise<AccountInvitePublicView | undefined> {
     const invite = await this.storage.loadInviteByTokenHash(
       this.sessions.hashOneTimeToken("invite", inviteToken),
     );
-    if (!invite || !isOneTimeTokenUsable(invite, this.now())) return undefined;
+    if (
+      !invite ||
+      !isOneTimeTokenUsable(invite, this.now()) ||
+      (createdByAccountId !== undefined &&
+        invite.createdByAccountId !== createdByAccountId)
+    )
+      return undefined;
+    if (!invite.targetAccountId) return { expiresAt: invite.expiresAt };
     const account = await this.storage.loadAccount(invite.targetAccountId);
     if (!account || account.status !== "disabled") return undefined;
     return {
@@ -354,6 +418,9 @@ export class AccountAuthService {
 
   async acceptInvite(input: {
     inviteToken: string;
+    verificationToken?: string;
+    loginName?: string;
+    displayName?: string;
     password: string;
     deviceLabel?: string;
   }): Promise<
@@ -363,11 +430,59 @@ export class AccountAuthService {
       }
     | undefined
   > {
+    const proof = this.email?.registrationProof(input.verificationToken ?? "");
+    if (
+      !proof &&
+      (this.email?.mode === "required" || input.verificationToken !== undefined)
+    )
+      return undefined;
     const invite = await this.storage.loadInviteByTokenHash(
-      this.sessions.hashOneTimeToken("invite", input.inviteToken),
+      proof
+        ? proof.inviteHash
+        : this.sessions.hashOneTimeToken("invite", input.inviteToken),
     );
+    if (proof && invite?.targetAccountId) return undefined;
     const now = this.now();
     if (!invite || !isOneTimeTokenUsable(invite, now)) return undefined;
+    if (!invite.targetAccountId) {
+      const name = normalizeLoginName(input.loginName ?? "");
+      validateLoginName(name);
+      validateNewAccountPassword(input.password, name.display);
+      const account = await this.sessions.prepareAccount({
+        loginName: name.display,
+        displayName:
+          input.displayName === undefined
+            ? name.display
+            : input.displayName.trim(),
+        role: "user",
+      });
+      const credential = await createPasswordCredential({
+        accountId: account.accountId,
+        password: input.password,
+        changedAt: now,
+        parameters: this.passwordKdf,
+      });
+      if (
+        proof &&
+        this.email?.registrationProof(input.verificationToken ?? "") !== proof
+      )
+        return undefined;
+      const result = await this.storage.registerInvitedPlayer(
+        invite.inviteId,
+        account,
+        credential,
+        this.now(),
+        proof?.email,
+      );
+      if (result === "unavailable") return undefined;
+      if (result === "taken") throw Error("login_name_unavailable");
+      this.email?.invalidateRegistration(invite.inviteTokenHash);
+      const session = await this.sessions.createSession({
+        accountId: account.accountId,
+        ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),
+      });
+      return { account: accountSelfView(account), session };
+    }
     const account = await this.storage.loadAccount(invite.targetAccountId);
     if (!account || account.status !== "disabled") return undefined;
     validateNewAccountPassword(input.password, account.loginName);
@@ -394,6 +509,7 @@ export class AccountAuthService {
   }
 
   async createResetToken(input: {
+    expectedAccountId?: string;
     loginName: string;
     createdByAccountId?: string;
     expiresInHours?: number;
@@ -401,8 +517,13 @@ export class AccountAuthService {
     const account = await this.storage.loadAccountByLoginNameNormalized(
       normalizeLoginName(input.loginName).normalized,
     );
-    if (!account || account.status === "deleted") return undefined;
+    if (!account || account.status !== "active") return undefined;
     const now = this.now();
+    if (
+      input.expectedAccountId &&
+      input.expectedAccountId !== account.accountId
+    )
+      return undefined;
     const resetToken = randomBytes(32).toString("base64url");
     const expiresAt = new Date(
       Date.parse(now) + clampHours(input.expiresInHours, 2) * 60 * 60 * 1000,
@@ -431,7 +552,7 @@ export class AccountAuthService {
     const now = this.now();
     if (!resetToken || !isOneTimeTokenUsable(resetToken, now)) return false;
     const account = await this.storage.loadAccount(resetToken.targetAccountId);
-    if (!account || account.status === "deleted") return false;
+    if (!account || account.status !== "active") return false;
     validateNewAccountPassword(input.newPassword, account.loginName);
     const credential = await createPasswordCredential({
       accountId: account.accountId,
@@ -439,20 +560,21 @@ export class AccountAuthService {
       changedAt: now,
       parameters: this.passwordKdf,
     });
-    if (!(await this.storage.claimResetToken(resetToken.resetId, now)))
+    if (
+      !(await this.storage.rotatePassword(
+        account,
+        credential,
+        this.now(),
+        resetToken.resetId,
+      ))
+    )
       return false;
-    await this.storage.savePasswordCredential(credential);
-    await this.storage.saveAccount({
-      ...account,
-      status: "active",
-      credentialVersion: account.credentialVersion + 1,
-      updatedAt: now,
-    });
-    await this.sessions.revokeAllAccountSessions(account.accountId);
+    await this.endPasswordSessions(account.accountId);
     return true;
   }
 
   async login(input: {
+    replaceOthers?: boolean;
     loginName: string;
     password: string;
     deviceLabel?: string;
@@ -476,6 +598,12 @@ export class AccountAuthService {
     )
       return { ok: false, errorCode: "invalid_credentials" };
 
+    const current = await this.storage.loadAccount(account.accountId);
+    if (
+      current?.status !== "active" ||
+      current.credentialVersion !== account.credentialVersion
+    )
+      return { ok: false, errorCode: "invalid_credentials" };
     if (verification.needsRehash) {
       await this.storage.savePasswordCredential(
         await createPasswordCredential({
@@ -489,6 +617,7 @@ export class AccountAuthService {
     }
     const session = await this.sessions.createSession({
       accountId: account.accountId,
+      replaceOthers: input.replaceOthers === true,
       ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),
     });
     return { ok: true, account: accountSelfView(account), session };
@@ -511,22 +640,16 @@ export class AccountAuthService {
     )
       return false;
     validateNewAccountPassword(input.newPassword, account.loginName);
-    const nextAccount = {
-      ...account,
-      credentialVersion: account.credentialVersion + 1,
-      updatedAt: this.now(),
-    };
-    await this.storage.savePasswordCredential(
-      await createPasswordCredential({
-        accountId: account.accountId,
-        password: input.newPassword,
-        changedAt: this.now(),
-        parameters: this.passwordKdf,
-        mustChange: false,
-      }),
-    );
-    await this.storage.saveAccount(nextAccount);
-    await this.sessions.revokeAllAccountSessions(account.accountId);
+    const changed = await createPasswordCredential({
+      accountId: account.accountId,
+      password: input.newPassword,
+      changedAt: this.now(),
+      parameters: this.passwordKdf,
+      mustChange: false,
+    });
+    if (!(await this.storage.rotatePassword(account, changed, this.now())))
+      return false;
+    await this.endPasswordSessions(account.accountId);
     return true;
   }
 
@@ -536,25 +659,27 @@ export class AccountAuthService {
     mustChange?: boolean;
   }): Promise<boolean> {
     const account = await this.storage.loadAccount(input.accountId);
-    if (!account || account.status === "deleted") return false;
+    if (!account || account.status !== "active") return false;
     validateNewAccountPassword(input.newPassword, account.loginName);
     const now = this.now();
-    await this.storage.savePasswordCredential(
-      await createPasswordCredential({
-        accountId: account.accountId,
-        password: input.newPassword,
-        changedAt: now,
-        parameters: this.passwordKdf,
-        mustChange: input.mustChange === true,
-      }),
-    );
-    await this.storage.saveAccount({
-      ...account,
-      credentialVersion: account.credentialVersion + 1,
-      updatedAt: now,
+    const credential = await createPasswordCredential({
+      accountId: account.accountId,
+      password: input.newPassword,
+      changedAt: now,
+      parameters: this.passwordKdf,
+      mustChange: input.mustChange === true,
     });
-    await this.sessions.revokeAllAccountSessions(account.accountId);
+    if (!(await this.storage.rotatePassword(account, credential, this.now())))
+      return false;
+    await this.endPasswordSessions(account.accountId);
     return true;
+  }
+
+  private async endPasswordSessions(id: string) {
+    await this.sessions.revokeAllAccountSessions(id);
+    void this.email
+      ?.passwordChanged(id)
+      .catch(() => console.error("account_password_notification_failed"));
   }
 
   async authenticateSession(
@@ -567,8 +692,46 @@ export class AccountAuthService {
     return this.sessions.verifyCsrfToken(sessionToken, csrfToken);
   }
 
+  private readonly maintenanceConfirmations = new Map<string, number>();
+
+  async confirmMaintenance(token: string, password: string): Promise<boolean> {
+    const auth = await this.authenticateSession(token);
+    if (
+      !auth.ok ||
+      auth.account.role !== "admin" ||
+      auth.session.authStrength !== "password"
+    )
+      return false;
+    const id = auth.session.sessionId;
+    this.maintenanceConfirmations.delete(id);
+    const credential = await this.storage.loadPasswordCredential(
+      auth.account.accountId,
+    );
+    if (
+      !credential ||
+      !password ||
+      password.length > 512 ||
+      !(await verifyPasswordCredential(password, credential)).ok
+    )
+      return false;
+    if (!(await this.sessions.isSessionActive(id))) return false;
+    const now = Date.parse(this.now());
+    for (const [key, until] of this.maintenanceConfirmations)
+      if (until <= now) this.maintenanceConfirmations.delete(key);
+    this.maintenanceConfirmations.set(id, now + 60_000);
+    return true;
+  }
+
+  consumeMaintenanceConfirmation(sessionId: string): boolean {
+    const until = this.maintenanceConfirmations.get(sessionId);
+    this.maintenanceConfirmations.delete(sessionId);
+    return until !== undefined && until > Date.parse(this.now());
+  }
+
   async exportAccount(accountId: string) {
-    return this.sessions.exportAccount(accountId);
+    const data = await this.sessions.exportAccount(accountId);
+    const email = await this.storage.verifiedEmail(accountId);
+    return data && email ? { ...data, verifiedEmail: email } : data;
   }
 
   async deleteAccount(input: {
@@ -587,20 +750,14 @@ export class AccountAuthService {
     )
       return false;
     const now = this.now();
-    await this.storage.deleteAccountPrivateData({
-      ...account,
-      loginName: `deleted_${account.accountId}`,
-      loginNameNormalized: `deleted_${account.accountId}`,
-      displayName: "Gelöschter Account",
-      status: "deleted",
-      credentialVersion: account.credentialVersion + 1,
-      updatedAt: now,
-      deletedAt: now,
-    });
+    await this.storage.deleteAccountPrivateData(
+      anonymizedAccount(account, now),
+    );
     return true;
   }
 
   close(): void {
+    this.email?.close();
     this.storage.close?.();
   }
 }
@@ -747,13 +904,14 @@ export function validateAccountLoginName(loginName: string): void {
 }
 
 function isOneTimeTokenUsable(
-  record: { usedAt?: string; revokedAt?: string; expiresAt: string },
+  record: { usedAt?: string; revokedAt?: string; expiresAt: string | null },
   now: string,
 ): boolean {
   return (
     !record.usedAt &&
     !record.revokedAt &&
-    Date.parse(record.expiresAt) > Date.parse(now)
+    (record.expiresAt === null ||
+      Date.parse(record.expiresAt) > Date.parse(now))
   );
 }
 

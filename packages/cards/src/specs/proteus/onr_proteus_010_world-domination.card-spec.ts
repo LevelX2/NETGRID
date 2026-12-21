@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Score an additional 4 agenda points when you score World Domination.",
     localizations: {
+      fr: {
+        title: "Domination mondiale",
+        rulesText:
+          "Lorsque vous marquez « Domination mondiale », marquez 4 points d’Agenda supplémentaires.",
+      },
       de: {
         title: "Weltherrschaft",
         rulesText:

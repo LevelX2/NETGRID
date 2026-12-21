@@ -1,4 +1,7 @@
-import type { DistributeAdvancementCountersEffectImplementation } from "./definition-types";
+import type {
+  DistributeAdvancementCountersEffectImplementation,
+  NegotiatedExchangeEffectImplementation,
+} from "./definition-types";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -26,6 +29,39 @@ export type CardImplementationRuntimeExtendedDependencies = {
     state: GameState,
     action: LegalAction,
     optionId: string,
+  ) => void;
+  heapProgramOffers?: (
+    state: GameState,
+    sourceId: CardInstanceId,
+    discount: number,
+  ) => LegalAction[];
+  installHeapProgram?: (
+    state: GameState,
+    install: LegalAction,
+    discount: number,
+  ) => void;
+  startNegotiatedExchange?: (
+    state: GameState,
+    action: LegalAction,
+    sourceId: CardInstanceId,
+    effect: NegotiatedExchangeEffectImplementation,
+  ) => void;
+  startDamageControlVirusChoice?: (
+    state: GameState,
+    action: LegalAction,
+    sourceId: CardInstanceId,
+  ) => void;
+  canStartCorpHqInstallSequence?: (
+    state: GameState,
+    count: number,
+    localSource?: CardInstanceId,
+  ) => boolean;
+  startCorpHqInstallSequence?: (
+    state: GameState,
+    action: LegalAction,
+    sourceId: CardInstanceId,
+    count: number,
+    sameFortThenRoll?: true,
   ) => void;
   canStartHqUpgradeInstall?: (
     state: GameState,
@@ -95,6 +131,25 @@ export type CardImplementationRuntimeExtendedDependencies = {
     legalAction: LegalAction,
     sourceCardId: CardInstanceId,
   ) => CardEffectHiddenInfoResult;
+  startRunnerTemporaryConnectionChoice: (
+    state: GameState,
+    legalAction: LegalAction,
+    source: CardInstanceId,
+    definition: CardDefinition["id"],
+  ) => CardEffectHiddenInfoResult;
+  startRunnerUninstallForStackInstall: (
+    state: GameState,
+    legalAction: LegalAction,
+    source: CardInstanceId,
+    definition: CardDefinition["id"],
+  ) => CardEffectHiddenInfoResult;
+  startBadPublicityTrade: (
+    state: GameState,
+    legalAction: LegalAction,
+    source: CardInstanceId,
+    definition: CardDefinition["id"],
+    mode: "corp_agenda_points" | "runner_gain_credits",
+  ) => CardEffectHiddenInfoResult;
   startTrashUnrezzedIceChoice: (
     state: GameState,
     legalAction: LegalAction,
@@ -124,8 +179,8 @@ export type CardImplementationRuntimeExtendedDependencies = {
   startRunnerProgramInstallActionBundle: (
     state: GameState,
     legalAction: LegalAction,
-    actionCount: 5,
-    temporaryCredit: 1,
+    actionCount: 3 | 5,
+    temporaryCredit: 0 | 1,
   ) => CardEffectHiddenInfoResult;
   addCounterToAllInstalledRunnerIcebreakers: (
     state: GameState,
@@ -174,7 +229,14 @@ export type CardImplementationRuntimeExtendedDependencies = {
     sourceCardId: CardInstanceId,
     counterType: Extract<
       CounterType,
-      "ablative" | "trauma" | "boon" | "puzzle" | "acid" | "leech"
+      | "ablative"
+      | "trauma"
+      | "boon"
+      | "puzzle"
+      | "acid"
+      | "leech"
+      | "quality"
+      | "emergency_power"
     >,
     amount: number,
   ) => CardEffectCounterResult;
@@ -257,6 +319,12 @@ export type CardImplementationRuntimeExtendedDependencies = {
         | "rent_to_own_start_corp_turn";
     },
   ) => CardEffectHiddenInfoResult;
+  startCorpArchivesIceHostRez?: (
+    state: GameState, sourceCardId: CardInstanceId, legalAction: LegalAction,
+  ) => void;
+  startCorpIceRedistribution?: (
+    state: GameState, sourceCardId: CardInstanceId,
+  ) => void;
   rezInstalledIceWithCreditReduction: (
     state: GameState,
     legalAction: LegalAction,

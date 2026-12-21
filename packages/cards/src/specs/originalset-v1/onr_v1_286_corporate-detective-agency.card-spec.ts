@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner is tagged. Trash up to two Resources at no cost.",
     localizations: {
+      fr: {
+        title: "Agence de détectives de la Corpo",
+        rulesText:
+          "Ne jouez cette carte que si le Runner est tagué. Effacez jusqu’à deux ressources sans frais.",
+      },
       de: {
         title: "Konzern-Detektei",
         rulesText:

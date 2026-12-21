@@ -50,15 +50,63 @@ import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfol
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import type { GameState } from "@netgrid/shared";
+import { CARD_DEFINITIONS_BY_ID } from "../../../engine/src/card-definitions";
 
 afterEach(resetResidentPlanPortfolioMemory);
 
-function snapshot(id: string) {
+type FixtureCards = { cardId: number; quantity: number }[];
+
+// Controlled overflow positions require four small contracts or three
+// concessions and a specific draw. Bind the same recipe to state and AI.
+const reserveOverflow: FixtureCards = [
+  { cardId: 656, quantity: 3 },
+  { cardId: 688, quantity: 4 },
+  { cardId: 690, quantity: 5 },
+  { cardId: 691, quantity: 3 },
+  { cardId: 697, quantity: 1 },
+  { cardId: 703, quantity: 3 },
+  { cardId: 704, quantity: 3 },
+  { cardId: 705, quantity: 2 },
+  { cardId: 635, quantity: 1 },
+  { cardId: 1223, quantity: 2 },
+  { cardId: 1227, quantity: 2 },
+  { cardId: 1229, quantity: 3 },
+  { cardId: 1230, quantity: 1 },
+  { cardId: 1233, quantity: 1 },
+  { cardId: 1235, quantity: 1 },
+  { cardId: 1243, quantity: 3 },
+  { cardId: 1245, quantity: 3 },
+  { cardId: 1253, quantity: 2 },
+  { cardId: 1254, quantity: 2 },
+];
+const tollOverflow: FixtureCards = [
+  { cardId: 638, quantity: 3 },
+  { cardId: 642, quantity: 1 },
+  { cardId: 658, quantity: 3 },
+  { cardId: 690, quantity: 2 },
+  { cardId: 703, quantity: 2 },
+  { cardId: 704, quantity: 3 },
+  { cardId: 723, quantity: 2 },
+  { cardId: 724, quantity: 3 },
+  { cardId: 725, quantity: 3 },
+  { cardId: 726, quantity: 2 },
+  { cardId: 727, quantity: 4 },
+  { cardId: 728, quantity: 3 },
+  { cardId: 729, quantity: 3 },
+  { cardId: 1218, quantity: 3 },
+  { cardId: 1234, quantity: 1 },
+  { cardId: 1239, quantity: 2 },
+  { cardId: 1241, quantity: 3 },
+  { cardId: 1252, quantity: 2 },
+];
+
+function snapshot(id: string, fixtureCards?: FixtureCards) {
   const d = standardDeckCatalogData.decks.find((d) => d.standardDeckId === id)!;
   const profile = classicFormatProfile("revised_constructed");
   return createDeckSnapshot(
     {
       ...d,
+      cards: fixtureCards ?? d.cards,
       deckId: d.standardDeckId,
       deckVersion: d.version,
       createdAt: "2026-12-12",
@@ -76,14 +124,35 @@ function snapshot(id: string) {
 
 const tollDeck = "standard_corp_zoll_oder_zunder";
 const reserveDeck = "standard_corp_noch_eine_tuer";
-function fixture(deck = tollDeck) {
+const reservePreparationCredits =
+  CARD_DEFINITIONS_BY_ID[1229]!.rezCost! +
+  CARD_DEFINITIONS_BY_ID[703]!.rezCost!;
+const reserveScoreCredits = 4;
+
+function fixture(
+  deck = tollDeck,
+  fixtureCards?: FixtureCards,
+  withMarket = false,
+) {
+  const sourceDeck = standardDeck(deck);
+  const runner = standardDeck("standard_runner_restwert_express");
   const state = apply(
     createGameAfterSetup({
       seed: "fort-placement",
       rulesFormatId: "revised_constructed",
-      corpDeck: deckDefinition(standardDeck(deck)),
+      corpDeck: deckDefinition({
+        ...sourceDeck,
+        cards: fixtureCards ?? sourceDeck.cards,
+      }),
       runnerDeck: deckDefinition(
-        standardDeck("standard_runner_restwert_express"),
+        withMarket
+          ? {
+              ...runner,
+              cards: runner.cards.map((entry) =>
+                entry.cardId === 1326 ? { cardId: 1238, quantity: 1 } : entry,
+              ),
+            }
+          : runner,
       ),
     }),
     "corp",
@@ -95,10 +164,14 @@ function fixture(deck = tollDeck) {
     .withCorpCredits(12);
   return { state, builder };
 }
-function choose(state: GameState, deck = tollDeck) {
+function choose(
+  state: GameState,
+  deck = tollDeck,
+  fixtureCards?: FixtureCards,
+) {
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
-    ownDeckSnapshot: snapshot(deck),
+    ownDeckSnapshot: snapshot(deck, fixtureCards),
   });
   const decision = chooseAiAction(input);
 
@@ -245,7 +318,7 @@ it.each([true, false])(
 );
 
 it("spreads idle bays on overflow without claiming stocked ICE", () => {
-  const { state, builder } = fixture(reserveDeck);
+  const { state, builder } = fixture(reserveDeck, reserveOverflow);
   builder.withCorpRemoteRoot("hq", 1229);
   const spare = state.corp.rd.find(
     (id) => state.cardInstances[id]!.definitionId === 1229,
@@ -255,16 +328,18 @@ it("spreads idle bays on overflow without claiming stocked ICE", () => {
   state.cardInstances[spare]!.zone = { side: "corp", zone: "hq" };
   for (const id of [688, 688, 688, 688, 1243]) moveCorpCardCopyToHq(state, id);
   expect(state.corp.hq).toHaveLength(6);
-  const { action } = choose(state, reserveDeck);
+  const { action } = choose(state, reserveDeck, reserveOverflow);
   expect(action).toMatchObject({
     type: "install_card",
     payload: { serverId: "rd" },
   });
 });
 
-it.each([8, 9])(
-  "compares the funded reserve with searching for ICE at %i credits",
-  (credits) => {
+it.each([-1, 0])(
+  "compares the funded reserve with searching for ICE at a %i-credit funding offset",
+  (fundingOffset) => {
+    const credits =
+      reservePreparationCredits + reserveScoreCredits + fundingOffset;
     const { state, builder } = fixture(reserveDeck);
     state.corp.clicks = 2;
     builder
@@ -295,9 +370,9 @@ it.each([8, 9])(
       );
       expect(remote.value).toBeGreaterThan(central.value);
     }
-    // The same preparation is legal in both cases. Five credits fund the
-    // reserve through rez and four more are reserved by the score project.
-    if (credits === 8) {
+    // The same preparation is legal in both cases. Its current source/ICE rez
+    // prices must fit alongside the four credits retained for the score project.
+    if (fundingOffset < 0) {
       expect(action.type).toBe("draw_card");
       expect(next.corp.hq).toHaveLength(2);
       return;
@@ -330,7 +405,7 @@ it.each([8, 9])(
     );
     const active = choose(deploy.next, reserveDeck);
     expect(active.action).toMatchObject({ type: "rez_ice", source: target });
-    expect(active.next.corp.credits).toBe(4);
+    expect(active.next.corp.credits).toBe(reserveScoreCredits);
     const encounter = toSuccess(active.next);
     expect(encounter.pendingChoice?.sourceCardInstanceId).toBe(target);
     const boost = choose(encounter, reserveDeck);
@@ -356,7 +431,7 @@ it.each([710, 712])(
     state.corp.clicks = 3;
     state.runner.credits = 0;
     builder
-      .withCorpCredits(9)
+      .withCorpCredits(reservePreparationCredits + reserveScoreCredits)
       .withCorpCardInHq(1229)
       .withCorpRemoteRoot("r1", 1243)
       .withRunnerProgramInstalled(breaker);
@@ -464,7 +539,7 @@ it.each([
 it.each([false, true])(
   "weighs a breakable Archives run against a dense HQ (existing agenda %s)",
   (existing) => {
-    const { state, builder } = fixture(reserveDeck);
+    const { state, builder } = fixture(reserveDeck, reserveOverflow);
     builder
       .withCorpCredits(5)
       .withCorpIceOnServer("archives", 705)
@@ -480,23 +555,48 @@ it.each([false, true])(
     }
     state.corp.clicks = 0;
     const cleanup = apply(state, "corp", (a) => a.type === "end_turn");
-    const { decision, next } = choose(cleanup, reserveDeck);
+    const { action, decision, next } = choose(
+      cleanup,
+      reserveDeck,
+      reserveOverflow,
+    );
+    expect(action.type).toBe("resolve_choice");
+    expect(decision.selectedChoices?.choiceId).toBe(
+      cleanup.pendingChoice?.choiceId,
+    );
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+    ).toBe("corp.hand_and_agenda_management");
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes,
     ).toContain("corp_discard_compared_central_exposure");
     const moved = next.corp.archives.filter((id) =>
       cleanup.corp.hq.includes(id),
     );
-    expect(moved.map((id) => next.cardInstances[id]!.definitionId)).toEqual([
-      existing ? 703 : 688,
-    ]);
+    expect(moved).toHaveLength(1);
+    // Both spare defenses have the same keep cost. The decision under test
+    // is whether a second agenda can safely be exposed in Archives.
+    const discarded = next.cardInstances[moved[0]!]!.definitionId;
+    if (existing) expect([703, 1235]).toContain(discarded);
+    else expect(discarded).toBe(688);
+    expect(
+      next.corp.hq.filter((id) => next.cardInstances[id]!.definitionId === 688),
+    ).toHaveLength(existing ? 2 : 1);
+    const replay = replayEvents(
+      cleanup,
+      next.eventLog.slice(cleanup.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(next));
   },
 );
 
 it.each([false, true])(
   "binds voluntary capacity relief to the actual post-install window (pending trade %s)",
   (pending) => {
-    const runner = toRunnerTurnFromCorpMain(fixture(reserveDeck).state);
+    const runner = toRunnerTurnFromCorpMain(
+      fixture(reserveDeck, reserveOverflow, true).state,
+    );
     RealEngineFixtureBuilder.forState(runner)
       .withRunnerGripSize(0)
       .withRunnerCredits(20);
@@ -521,7 +621,11 @@ it.each([false, true])(
     for (const id of [656, 688, 688, 1235, 688, 697])
       moveCorpCardCopyToHq(state, id);
     expect(validateGameState(state).ok).toBe(true);
-    const { action, decision, input, next } = choose(state, reserveDeck);
+    const { action, decision, input, next } = choose(
+      state,
+      reserveDeck,
+      reserveOverflow,
+    );
     const plan = decision.decisionDebug!.planFirstDecision!;
     const offers = input.legalActions.filter(
       (a) =>
@@ -583,7 +687,12 @@ it.each([false, true])(
 );
 
 it("clears HQ with a positional upgrade but keeps central ICE funding until its rez is affordable", () => {
-  const { state, builder } = fixture(reserveDeck);
+  // This controlled 45-card list retains the precise defensive board under
+  // test, including Composite Wall, independently of curated-deck revisions.
+  const cards = reserveOverflow;
+  const { state, builder } = fixture(reserveDeck, cards);
+  const choosePosition = (current: GameState) =>
+    choose(current, reserveDeck, cards);
   state.corp.clicks = 3;
   builder
     .withCorpCredits(7)
@@ -598,7 +707,7 @@ it("clears HQ with a positional upgrade but keeps central ICE funding until its 
   for (const id of [656, 688, 688, 1235, 688, 697])
     moveCorpCardCopyToHq(state, id);
   expect(validateGameState(state).ok).toBe(true);
-  const first = choose(state, reserveDeck);
+  const first = choosePosition(state);
   const plan = first.decision.decisionDebug!.planFirstDecision!;
   expect(plan.selectedPlan?.evidenceCodes).toContain(
     "corp_positional_support_deferred_rez:hq",
@@ -620,7 +729,7 @@ it("clears HQ with a positional upgrade but keeps central ICE funding until its 
   });
   expect(first.next.corp.hq).toHaveLength(5);
   expect(first.next.corp.credits).toBe(7);
-  const hold = choose(first.next, reserveDeck);
+  const hold = choosePosition(first.next);
   expect(
     hold.input.legalActions.some(
       (a) => a.type === "rez_card" && a.source === id,
@@ -635,15 +744,17 @@ it("clears HQ with a positional upgrade but keeps central ICE funding until its 
   expect(replay.actualFinalStateHash).toBe(hashState(hold.next));
   resetResidentPlanPortfolioMemory();
   const funded = structuredClone(first.next);
-  funded.corp.credits = 9;
-  expect(choose(funded, reserveDeck).next.cardInstances[id]!.rezzed).toBe(
-    false,
-  );
+  const centralRezReserve =
+    CARD_DEFINITIONS_BY_ID[703]!.rezCost! +
+    CARD_DEFINITIONS_BY_ID[635]!.rezCost!;
+  const supportRezCost = CARD_DEFINITIONS_BY_ID[1235]!.rezCost!;
+  funded.corp.credits = centralRezReserve + supportRezCost - 1;
+  expect(choosePosition(funded).next.cardInstances[id]!.rezzed).toBe(false);
   resetResidentPlanPortfolioMemory();
-  funded.corp.credits = 10;
-  const rez = choose(funded, reserveDeck);
+  funded.corp.credits = centralRezReserve + supportRezCost;
+  const rez = choosePosition(funded);
   expect(rez.action).toMatchObject({ type: "rez_card", source: id });
-  expect(rez.next.corp.credits).toBe(8);
+  expect(rez.next.corp.credits).toBe(centralRezReserve);
   expect(rez.next.cardInstances[id]!.rezzed).toBe(true);
   const paid = replayEvents(
     funded,
@@ -655,7 +766,7 @@ it("clears HQ with a positional upgrade but keeps central ICE funding until its 
   const noOverflow = structuredClone(state);
   RealEngineFixtureBuilder.forState(noOverflow).withCorpHqSize(5);
   expect(noOverflow.corp.hq).toContain(id);
-  const control = choose(noOverflow, reserveDeck);
+  const control = choosePosition(noOverflow);
   expect(
     control.input.legalActions.some(
       (a) =>
@@ -670,7 +781,7 @@ it("clears HQ with a positional upgrade but keeps central ICE funding until its 
 it.each([0, 1])(
   "checks central ICE placement before an overflow draw with %i credits",
   (credits) => {
-    const { state, builder } = fixture();
+    const { state, builder } = fixture(tollDeck, tollOverflow);
     state.corp.clicks = 3;
     builder
       .withCorpCredits(credits)
@@ -697,7 +808,11 @@ it.each([0, 1])(
       });
     }
     putCorpCardOnTopOfRd(state, 642);
-    const { action, input, decision, next } = choose(state);
+    const { action, input, decision, next } = choose(
+      state,
+      tollDeck,
+      tollOverflow,
+    );
     expect(input.legalActions.some((a) => a.type === "draw_card")).toBe(true);
     expect(
       input.legalActions.some(
@@ -744,7 +859,7 @@ it.each([0, 1])(
 it.each([2, 3])(
   "compares two central accesses with %i runner credits",
   (credits) => {
-    const { state, builder } = fixture();
+    const { state, builder } = fixture(tollDeck, tollOverflow);
     builder
       .withCorpCredits(3)
       .withRezzedCorpIceOnServer("hq", 703)
@@ -754,7 +869,11 @@ it.each([2, 3])(
       moveCorpCardCopyToHq(state, id);
     state.corp.clicks = 0;
     const cleanup = apply(state, "corp", (a) => a.type === "end_turn");
-    const { decision, next, input, action } = choose(cleanup);
+    const { decision, next, input, action } = choose(
+      cleanup,
+      tollDeck,
+      tollOverflow,
+    );
     const discarded = next.corp.archives.filter((id) =>
       cleanup.corp.hq.includes(id),
     );

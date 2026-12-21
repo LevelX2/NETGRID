@@ -1,3 +1,5 @@
+import { queueRunEndAfterPrevention } from "../run/run-end-after-prevention";
+import { RUNNER_STACK_RECALL_TRASH } from "../state/runner-stack-recall";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -8,7 +10,10 @@ import type {
   LegalAction,
   PlayerAction,
 } from "@netgrid/shared";
-import { isCardDefinitionId } from "@netgrid/shared";
+import {
+  AUTOMATIC_TAG_AVOIDANCE_CHOICE,
+  isCardDefinitionId,
+} from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import {
@@ -34,13 +39,17 @@ import {
   payDamagePreventionCandidate,
   applyRuntimeTagPreventionCost,
   applyRuntimeTrashPreventionCost,
+  applyAutomaticDamagePrevention,
   collectEventModificationCandidates,
+  collectRuntimeDamagePreventionCandidates,
   damagePreventionSourceForEventCandidate,
+  damagePreventionConnectionChoiceMetadata,
   revalidateDamagePreventionCandidateSource,
   revalidateTagPreventionCandidateSource,
   revalidateTrashPreventionCandidateSource,
   tagAvoidanceSpendsMeatProtectionWhileTagged,
   cardImplementationTagPreventionSourceForCandidate,
+  cardImplementationTrashPreventionSourceForCandidate,
   currentMaintenancePreventionMetadata,
 } from "./prevention-sources";
 import {
@@ -51,6 +60,14 @@ import {
   isMicrotechBackupDrive,
   placeProgramsOnMicrotechBackupDrive,
 } from "../state/microtech-backup";
+
+import { cloneGameStateForAction } from "../apply-action-state";
+
+import {
+  automaticTagAvoidanceChoice,
+  automaticTagAvoidanceReceipt,
+  resolveAutomaticTagAvoidanceChoice,
+} from "./automatic-tag-avoidance";
 
 const DAMAGE_PREVENTION_BYPASS_CHOICE_PREFIX = "damage_prevention_bypass_pay_";
 const SELECTABLE_PREVENT_AMOUNT_CHOICE_SEPARATOR = "__prevent_amount_";
@@ -112,16 +129,19 @@ function damagePreventionPublicContext(
   return {
     damageType: damageTypePayload(event),
     originalAmount: numberPayload(event, "amount"),
-    damagePreventionSourceDefinitionIds: window.candidates
-      .filter(
-        (c) =>
-          c.sourceRef.kind === "card" &&
-          c.sourceRef.instanceId &&
-          state.cardInstances[c.sourceRef.instanceId]?.faceup === true,
-      )
-      .map((c) => c.sourceRef.definitionId)
-      .filter((id) => id !== undefined)
-      .join(","),
+    damagePreventionSourceDefinitionIds: [
+      ...new Set(
+        window.candidates
+          .filter(
+            (c) =>
+              c.sourceRef.kind === "card" &&
+              c.sourceRef.instanceId &&
+              state.cardInstances[c.sourceRef.instanceId]?.faceup === true,
+          )
+          .map((c) => c.sourceRef.definitionId)
+          .filter((id) => id !== undefined),
+      ),
+    ].join(","),
   };
 }
 
@@ -130,7 +150,42 @@ export function openEventModificationWindow(
   event: ImminentEvent,
   legalAction: LegalAction,
 ): boolean {
-  const candidates = collectEventModificationCandidates(state, event);
+  if (
+    event.eventType === "damage" &&
+    typeof event.payload.ignoredRunDamage === "number"
+  )
+    return false;
+  let candidates = collectEventModificationCandidates(state, event);
+  if (
+    event.eventType === "damage" &&
+    !candidates.some((c) => c.kind === "increase")
+  ) {
+    const original = numberPayload(event, "amount");
+    applyAutomaticDamagePrevention(state, event, legalAction);
+    if (numberPayload(event, "amount") !== original)
+      candidates = collectEventModificationCandidates(state, event);
+  }
+  const tagShield = candidates.find(
+    ({ tagAvoidanceBypassCostPerTag }) =>
+      tagAvoidanceBypassCostPerTag !== undefined,
+  );
+  if (
+    tagShield &&
+    (event.controller !== "corp" ||
+      state.corp.credits < tagShield.tagAvoidanceBypassCostPerTag!)
+  ) {
+    legalAction.payload = {
+      ...legalAction.payload,
+      ...automaticTagAvoidanceReceipt(event, tagShield, 0),
+      preventedTags: numberPayload(event, "amount"),
+    };
+    event.payload = {
+      ...event.payload,
+      amount: 0,
+      automaticTagAvoidanceResolved: true,
+    };
+    return false;
+  }
   if (candidates.length === 0) return false;
   // Die sortierte Kandidatenfolge ist zugleich die persistierte Fensterfolge;
   // spätere Choices dürfen sie nicht aus Registry-Iteration neu ableiten.
@@ -170,6 +225,13 @@ export function openEventModificationWindow(
     ...(legalAction.payload ?? {}),
     ...eventModificationPublicContext(state, event),
     ...damagePreventionPublicContext(state, event, window),
+    ...(tagShield
+      ? {
+          tagShieldWindowDefinitionId: tagShield.sourceRef.definitionId!,
+          tagShieldIncoming: numberPayload(event, "amount"),
+          tagShieldCostPerTag: tagShield.tagAvoidanceBypassCostPerTag!,
+        }
+      : {}),
     eventModificationWindowOpened: true,
     eventModificationKind: window.kind,
     eventModificationWindowId: window.windowId,
@@ -191,6 +253,23 @@ export function openEventModificationWindow(
   return true;
 }
 
+function preventionSurchargeChoiceMetadata(
+  state: GameState,
+  candidate: EventModificationCandidate,
+  amount: number,
+): NonNullable<ChoiceRequest["options"][number]["metadata"]> {
+  if (candidate.damagePreventionSurcharge === undefined) return {};
+  const receipt = payDamagePreventionCandidate(
+    cloneGameStateForAction(state),
+    candidate,
+    amount,
+  );
+  return {
+    creditCost: Number(receipt.paidCredits),
+    damagePreventionSurcharge: candidate.damagePreventionSurcharge,
+  };
+}
+
 export function eventModificationChoice(
   state: GameState,
   window: EventModificationWindow,
@@ -202,6 +281,14 @@ export function eventModificationChoice(
     0,
     "Event-Modification-Kandidat fehlt.",
   );
+  if (candidate.tagAvoidanceBypassCostPerTag !== undefined)
+    return automaticTagAvoidanceChoice(
+      state,
+      event,
+      candidate,
+      window.windowId,
+      stateVersion,
+    );
   const amount = numberPayload(event, "amount");
   const corpDamagePreventionCancel = isCorpDamagePreventionCancelCandidate(
     state,
@@ -322,7 +409,16 @@ export function eventModificationChoice(
               value: preventedAmount,
               metadata: {
                 optionKind: "prevent_damage",
+                ...damagePreventionConnectionChoiceMetadata(
+                  state,
+                  stageCandidate,
+                ),
                 ...currentMaintenancePreventionMetadata(state, stageCandidate),
+                ...preventionSurchargeChoiceMetadata(
+                  state,
+                  stageCandidate,
+                  preventedAmount,
+                ),
                 ...(stageCandidate.sourceRef.kind === "card"
                   ? {
                       cardTitle: stageCandidate.sourceRef.label,
@@ -353,6 +449,20 @@ export function eventModificationChoice(
             publicLabel: "Event Modification",
             metadata: {
               ...currentMaintenancePreventionMetadata(state, stageCandidate),
+              ...(event.payload.source === RUNNER_STACK_RECALL_TRASH &&
+              event.eventType === "runner_installed_trash" &&
+              stageCandidate.kind === "prevent" &&
+              stageCandidate.preventedTrashTargetIds?.length
+                ? {
+                    runnerRecallProtectTargetIds:
+                      stageCandidate.preventedTrashTargetIds,
+                  }
+                : {}),
+              ...preventionSurchargeChoiceMetadata(
+                state,
+                stageCandidate,
+                Math.min(amount, stageCandidate.preventAmount ?? 0),
+              ),
               optionKind: corpDamagePreventionCancel
                 ? "allow_prevention"
                 : event.eventType === "add_tag"
@@ -422,6 +532,34 @@ export function resolveEventModificationChoice(
   const event = state.imminentEvent;
   if (!window || !event)
     throw new Error("Es ist kein Event-Modification-Fenster offen.");
+  if (state.pendingChoice?.source === AUTOMATIC_TAG_AVOIDANCE_CHOICE) {
+    const remaining = resolveAutomaticTagAvoidanceChoice(
+      state,
+      event,
+      legalAction,
+      playerAction,
+    );
+    clearEventModificationState(state);
+    if (
+      numberPayload(remaining, "amount") > 0 &&
+      (state.runnerTagAvoidanceCredits ?? 0) > 0
+    ) {
+      const oneShotAfter = (state.runnerTagAvoidanceCredits ?? 0) - 1;
+      state.runnerTagAvoidanceCredits = oneShotAfter;
+      remaining.payload.amount = numberPayload(remaining, "amount") - 1;
+      legalAction.payload = {
+        ...legalAction.payload,
+        tagAvoidanceCreditsAfter: oneShotAfter,
+      };
+    }
+    if (
+      numberPayload(remaining, "amount") > 0 &&
+      openEventModificationWindow(state, remaining, legalAction)
+    )
+      return;
+    resolveAddTagImminentEvent(state, remaining, legalAction);
+    return;
+  }
   const selected = selectedChoiceIds(playerAction.selectedChoices)[0];
   if (!selected)
     throw new Error("Es wurde keine Event-Modification-Option gewählt.");
@@ -587,6 +725,11 @@ export function resolveEventModificationChoice(
         : {}),
     };
     clearEventModificationState(state);
+    if (
+      window.kind === "increase" &&
+      finishBoostWithAutomaticPrevention(state, event, legalAction)
+    )
+      return;
     if (openPdcaDamageReplacementChoice(state, event, legalAction)) return;
     const summary = resolveDamageImminentEvent(state, event);
     setDamagePayload(legalAction, summary);
@@ -811,6 +954,9 @@ export function resolveEventModificationChoice(
         metadata: {
           ...currentMaintenancePreventionMetadata(state, candidate),
           optionKind: "protect_installed_card",
+          ...(event.payload.source === RUNNER_STACK_RECALL_TRASH
+            ? { runnerRecallProtectTargetIds: [cardId] }
+            : {}),
           targetCardInstanceId: cardId,
           amount: 1,
         },
@@ -872,8 +1018,13 @@ export function resolveEventModificationChoice(
         : {}),
       ...preventionCostPayload,
     };
-    if (onAvoid) {
-      if (onAvoid.kind !== "draw_cards" || onAvoid.recipient !== "runner")
+    if (onAvoid?.kind === "end_run") {
+      const sourceDefinitionId = candidate.sourceRef.definitionId;
+      if (!state.run || !sourceDefinitionId || preventedTags !== 1)
+        throw Error("tag_avoidance_run_end_binding_invalid");
+      queueRunEndAfterPrevention(state, sourceDefinitionId);
+    } else if (onAvoid?.kind === "draw_cards") {
+      if (onAvoid.recipient !== "runner")
         throw Error("tag_avoidance_followup_invalid");
       startTagAvoidanceDraw(
         state,
@@ -953,6 +1104,16 @@ export function resolveEventModificationChoice(
       };
       return;
     }
+    const preventionSourceId = candidate.sourceRef.instanceId;
+    if (!preventionSourceId) throw Error("trash_prevention_source_missing");
+    const preventionDefinition = definitionFor(state, preventionSourceId);
+    if (
+      cardImplementationTrashPreventionSourceForCandidate(
+        preventionDefinition,
+        candidate,
+      )?.endRunOnPrevent
+    )
+      queueRunEndAfterPrevention(state, preventionDefinition.id);
     const remainingTargets = String(event.payload.targetCardIds)
       .split(",")
       .filter((id) => !preventedTrashTargetIds.includes(id));
@@ -1074,6 +1235,8 @@ export function resolveEventModificationChoice(
       remainingCounters: source.advancementCounters,
     };
     clearEventModificationState(state);
+    if (finishBoostWithAutomaticPrevention(state, finalEvent, legalAction))
+      return;
     if (openPdcaDamageReplacementChoice(state, finalEvent, legalAction)) return;
     const summary = resolveDamageImminentEvent(state, finalEvent);
     setDamagePayload(legalAction, summary);
@@ -1091,6 +1254,11 @@ export function resolveEventModificationChoice(
   )
     throw new Error("Die gewählte Damage-Prevention-Menge ist nicht legal.");
   const finalAmount = Math.max(0, originalAmount - preventedAmount);
+  if (
+    candidate.damagePreventionSurcharge !==
+    event.payload.damagePreventionSurcharge
+  )
+    throw Error("damage_prevention_surcharge_offer_stale");
   const preventionCostPayload = payDamagePreventionCandidate(
     state,
     candidate,
@@ -1115,6 +1283,25 @@ export function resolveEventModificationChoice(
       : {}),
     ...preventionCostPayload,
   };
+  if (candidate.damagePreventionSurcharge !== undefined) {
+    const causeId =
+      event.source.definitionId ?? legalAction.payload.publicRevealDefinitionId;
+    if (!isCardDefinitionId(causeId))
+      throw Error("damage_prevention_surcharge_source_unbound");
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      {
+        effectId: `damage.prevention_surcharge.${state.stateVersion}.${causeId}`,
+        kind: "lose_credits",
+        visibility: "public",
+        side: "runner",
+        amount: candidate.damagePreventionSurcharge,
+        paidCredits: Number(preventionCostPayload.paidCredits),
+        sourceDefinitionId: causeId,
+        reason: "damage_prevention_surcharge_paid",
+      },
+    ];
+  }
   if (
     finalAmount > 0 &&
     continueEventModificationWindow(
@@ -1130,6 +1317,25 @@ export function resolveEventModificationChoice(
   if (openPdcaDamageReplacementChoice(state, finalEvent, legalAction)) return;
   const summary = resolveDamageImminentEvent(state, finalEvent);
   setDamagePayload(legalAction, summary);
+}
+
+function finishBoostWithAutomaticPrevention(
+  state: GameState,
+  event: ImminentEvent,
+  action: LegalAction,
+): boolean {
+  const original = numberPayload(event, "amount");
+  applyAutomaticDamagePrevention(state, event, action);
+  return (
+    numberPayload(event, "amount") !== original &&
+    continueEventModificationWindow(
+      state,
+      event,
+      collectRuntimeDamagePreventionCandidates(state, event),
+      action,
+      action.payload ?? {},
+    )
+  );
 }
 
 function collectFreshDamagePreventionCandidates(

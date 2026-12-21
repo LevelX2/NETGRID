@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 credit: Break 1 sentry subroutine.\n2 credits: +2 strength for this encounter.\nOverload: During your run, 1 credit: Prevent the current ICE effect from trashing 1 other installed program you control.\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: abilities inactive.)",
+      "1 credit: Break 1 sentry subroutine.\n2 credits: +2 strength for this encounter.\nOverload: During your run, 1 credit: Prevent 1 of your installed programs from being trashed.\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: abilities inactive.)",
     localizations: {
+      fr: {
+        title: "Garde du corps",
+        rulesText:
+          "1 crédit : neutralisez 1 routine d’une Sentinelle.\n2 crédits : +2 en force pour cette rencontre.\nSurcharge : pendant votre piratage, 1 crédit : empêchez l’effacement de 1 de vos programmes installés.\nMaintenance : 1 action + 2 crédits.\n\n(Pion Surcharge : capacités inactives.)",
+      },
       de: {
         title: "Leibwächter",
         rulesText:
-          "1 Credit: Breche 1 Wächter-Subroutine.\n2 Credits: +2 Stärke für diese Begegnung.\nÜberlastung: In deinem Run, 1 Credit: Verhindere, dass der aktuelle ICE-Effekt 1 anderes eigenes installiertes Programm trasht.\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: Fähigkeiten inaktiv.)",
+          "1 Credit: Brich 1 Wächter-Subroutine.\n2 Credits: +2 Stärke für diese Begegnung.\nÜberlastung: In deinem Run, 1 Credit: Verhindere das Trashen eines deiner installierten Programme.\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: Fähigkeiten inaktiv.)",
       },
     },
   },
@@ -37,7 +42,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: ["icebreaker", "killer"],
       numeric: {
-        installCost: 4,
+        installCost: 5,
         memoryCost: 1,
         rezCost: null,
         trashCost: null,
@@ -74,9 +79,7 @@ export const cardSpec = {
         addressability: ["plan", "action", "quote", "debug"],
         kind: "prevent_installed_card_trash",
         protectsCardTypes: ["program"],
-        excludesSelf: true,
         activeOnlyDuring: "own_run",
-        eventSourceType: "ice",
         mode: "one_card",
         cost: { kind: "credit", amount: 1 },
         additionalCost: { kind: "enter_maintenance", amount: 1 },

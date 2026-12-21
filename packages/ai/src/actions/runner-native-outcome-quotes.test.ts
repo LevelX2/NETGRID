@@ -68,6 +68,15 @@ it.each([
   "extra",
   "missing",
   "program",
+  "run_after_missing",
+  "run_after_servers",
+  "run_after_id",
+  "run_after_position",
+  "run_after_pool",
+  "run_after_temporary",
+  "run_after_phase",
+  "run_after_timing",
+  "run_after_extra",
 ] as const)(
   "shares current native program-preservation binding: %s",
   (variant) => {
@@ -91,10 +100,44 @@ it.each([
     if (variant === "missing") Reflect.deleteProperty(q, "payment");
     if (variant === "program")
       q.outcomes[0]!.lostProgramInstanceIds = ["foreign-program"];
+    if (variant === "run_after_servers")
+      Object.assign(q.outcomes[0]!.after, { servers: {} });
+    if (variant === "run_after_missing")
+      Reflect.deleteProperty(q.outcomes[0]!, "runAfter");
+    if (variant === "run_after_id") q.outcomes[0]!.runAfter.runId++;
+    if (variant === "run_after_position")
+      q.outcomes[0]!.runAfter.position.serverId = "r999";
+    if (variant === "run_after_pool")
+      q.outcomes[0]!.runAfter.badPublicityCredits = -1;
+    if (variant === "run_after_temporary")
+      q.outcomes[0]!.runAfter.runnerRunTemporaryCredits = {
+        sourceDefinitionId: 310,
+        remaining: -1,
+        returnUnusedAtRunEnd: true,
+      };
+    if (variant === "run_after_phase")
+      Object.assign(q.outcomes[0]!.runAfter, { phase: "encounter_ice" });
+    if (variant === "run_after_timing")
+      Object.assign(q.outcomes[0]!.runAfter, {
+        timingPoint: "run.encounter_ice",
+      });
+    if (variant === "run_after_extra")
+      Object.assign(q.outcomes[0]!.runAfter, { futureActionId: "not_current" });
     const read = () => currentProgramPreservationQuote(input, action);
-    if (variant === "valid") expect(read()).toEqual(q);
-    else expect(read).toThrow(/engine_quote_contract_failed/);
-    if (["state", "action", "payment", "extra", "missing"].includes(variant))
+    if (variant === "valid") {
+      expect(read()).toEqual(q);
+      const encoded = buildAiDecisionInputDto({ ...p, legalActions: [action] });
+      expect(encoded.legalActions[0]!.runnerProgramPreservationQuote).toEqual(
+        q,
+      );
+      expect(
+        currentProgramPreservationQuote(encoded, encoded.legalActions[0]!),
+      ).toEqual(q);
+    } else expect(read).toThrow(/engine_quote_contract_failed/);
+    if (
+      variant.startsWith("run_after_") ||
+      ["state", "action", "payment", "extra", "missing"].includes(variant)
+    )
       expect(() =>
         buildAiDecisionInputDto({ ...p, legalActions: [action] }),
       ).toThrow(/engine_quote_contract_failed/);

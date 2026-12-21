@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { reserveLoadFacts } from "./hosted-credit-reserve-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -24,7 +25,7 @@ export function corpHostedBankLoadMatches(
     (a) => a.actionId === candidate.actionId,
   );
   const card = input.playerView.servers
-    .flatMap((s) => s.root)
+    .flatMap((s) => visibleInstalledRoot(s))
     .find((c) => c.instanceId === investment.sourceInstanceId);
   const profile = clickCreditBankProfile(investment.sourceDefinitionId);
   return (
@@ -75,7 +76,7 @@ export function corpHostedBankLoadRejectionEvidence(
     return undefined;
   const profile = clickCreditBankProfile(candidate.sourceDefinitionId);
   const card = input.playerView.servers
-    .flatMap((server) => server.root)
+    .flatMap(visibleInstalledRoot)
     .find((entry) => entry.instanceId === candidate.sourceCardInstanceId);
   if (!profile || !card) return undefined;
   return corpHostedBankLoadMatches(input, candidate, {

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +1 MU and +1 hand size.\n\nPut [1] from the bank on Cranial Interface when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Interface crânienne Sunburst",
+        rulesText:
+          "+1 MU et +1 à la taille maximale de votre main.\n\nÀ l’installation, placez [1] de la banque sur Interface crânienne Sunburst. N’utilisez ce crédit que pour payer l’utilisation de brise-glaces pendant les piratages, à l’exclusion des brise-glaces Bruyants. Si vous le dépensez, remettez-le depuis la banque au début de votre prochain tour.\n\n(Un seul deck peut être en jeu à la fois. Effacez les decks plus anciens.)",
+      },
       de: {
         title: "Sunburst-Schädelschnittstelle",
         rulesText:

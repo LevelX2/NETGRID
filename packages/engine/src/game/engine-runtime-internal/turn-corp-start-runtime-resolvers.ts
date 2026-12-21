@@ -1,6 +1,17 @@
+import {
+  hasCorpStartOverloadAdvance,
+  openCorpStartOverloadAdvance,
+} from "../turn/corp-start-overload-advance";
+import { openCorpStartSubtypeStrainRepair } from "../turn/corp-start-subtype-strain-repair";
+import { dueCorpStartIceConvoy, startCorpIceConvoy } from "../play/corp-start-ice-convoy";
+import { settleArchiveServiceForTrash } from "../state/archive-service";
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
 import { quoteCorpTermPayment } from "../corp/term-payment";
 import { CORP_BASE_TURN_ACTIONS } from "../turn/corp-future-action-budget";
-import { startTurnIceReserve, dueTurnIceReserve } from "../install/corp-ice-reserve-lifecycle";
+import {
+  startTurnIceReserve,
+  dueTurnIceReserve,
+} from "../install/corp-ice-reserve-lifecycle";
 import { loseCorpCreditsFromCard } from "../economy/credit-loss";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
@@ -28,7 +39,10 @@ import {
   spendCardCounter,
 } from "../state/turn-flags-counters";
 import { removeFromAllZones } from "../state/zone-mutation";
-import { beginCorpDevelopmentTurn } from "../../mechanics/corp-development";
+import {
+  beginCorpDevelopmentTurn,
+  refillBasicAdvanceCreditBank,
+} from "../../mechanics/corp-development";
 import {
   addCorpActionDebt,
   purgeableRunnerVirusCounterAmount,
@@ -88,7 +102,7 @@ type TurnCorpStartRuntimeResolvers = Pick<
 >;
 
 type CorpMandatoryDrawSummary = {
-  mandatoryCardCount: 1;
+  mandatoryCardCount: 0 | 1;
   mandatoryAgendaSources: Array<{
     cardId: CardInstanceId;
     definitionId: CardDefinitionId;
@@ -207,13 +221,14 @@ export function createTurnCorpStartRuntimeResolvers(
     );
     const additionalCardCount =
       mandatoryAgendaCardCount + optionalAgendaCardCount + skivvissCardCount;
+    const base = state.corpTurnFlags?.corpMandatoryBaseDrawSkipped ? 0 : 1;
     return {
-      mandatoryCardCount: 1,
+      mandatoryCardCount: base,
       mandatoryAgendaSources,
       optionalAgendaSources,
       skivvissCardCount,
       additionalCardCount,
-      totalBaseDrawCount: 1 + additionalCardCount,
+      totalBaseDrawCount: base + additionalCardCount,
       additionalSourceDefinitionIds: [
         ...mandatoryAgendaSources.map((source) => source.definitionId),
         ...optionalAgendaSources.map((source) => source.definitionId),
@@ -233,7 +248,7 @@ export function createTurnCorpStartRuntimeResolvers(
   ): Extract<CorpDrawContinuation, { kind: "corp_mandatory_draw" }> {
     return {
       kind: "corp_mandatory_draw",
-      mandatoryCardCount: 1,
+      mandatoryCardCount: summary.mandatoryCardCount,
       additionalCardCount: summary.additionalCardCount,
       totalBaseDrawCount: summary.totalBaseDrawCount,
       mandatoryAgendaCardCount: summary.mandatoryAgendaSources.reduce(
@@ -409,6 +424,21 @@ export function createTurnCorpStartRuntimeResolvers(
     state.timingPoint = "corp_draw.mandatory_draw";
     state.corp.clicks = CORP_BASE_TURN_ACTIONS;
     state.runner.clicks = 0;
+    for (const id of deps.rezzedCorpRootCardIds(state)) {
+      const refill = refillBasicAdvanceCreditBank(state, id);
+      if (refill)
+        effects?.push({
+          effectId: `corp-start-advance-bank:${state.turnSerial}:${id}`,
+          kind: "counter_change",
+          visibility: "public",
+          side: "corp",
+          counterType: "bit",
+          ...refill,
+          sourceDefinitionId: definitionFor(state, id).id,
+          sourceCardInstanceId: id,
+        });
+    }
+
     deps.clearValuPakProgramInstallFlags(state);
     clearActivityGatedFortRunMarkers(
       deps.fortRunSideFamiliesHostForState(state),
@@ -418,6 +448,7 @@ export function createTurnCorpStartRuntimeResolvers(
     ensureRunnerTurnFlags(state).corpRezzedIceThisTurn = 0;
     ensureCorpTurnFlags(state).counterPreventionUsedSourceIdsThisTurn =
       clearAbilityUsageSourceIds();
+    delete ensureCorpTurnFlags(state).corpMandatoryBaseDrawSkipped;
     ensureCorpTurnFlags(state).scoredAgendaStartDrawChoiceResolvedSourceIds =
       [];
     ensureCorpTurnFlags(state).scoredAgendaStartDrawChoiceSelectedSourceIds =
@@ -618,6 +649,31 @@ export function createTurnCorpStartRuntimeResolvers(
         state,
         cardId,
       );
+      if (recurringTracePool?.kind === "recurring_liquid_counter_pool") {
+        const source = state.cardInstances[cardId]!;
+        const due = source.spentQualityCountersAwaitingRefresh ?? 0;
+        if (due > 0) {
+          const remaining =
+            cardCounter(state, cardId, recurringTracePool.counterType) + due;
+          delete source.spentQualityCountersAwaitingRefresh;
+          setCardCounter(
+            state,
+            cardId,
+            recurringTracePool.counterType,
+            remaining,
+          );
+          effects?.push(
+            links.automaticCounterChangeEffect(
+              `corp.start.recurring_liquid_counter.${cardId}`,
+              "corp",
+              definitionId,
+              recurringTracePool.counterType,
+              remaining,
+              due,
+            ),
+          );
+        }
+      }
       if (
         recurringTracePool?.kind === "recurring_trace_credit_pool" &&
         recurringTracePool.counterType === "bit" &&
@@ -783,7 +839,9 @@ export function createTurnCorpStartRuntimeResolvers(
   }
 
   function corpStartOfTurnSourceIds(state: GameState): CardInstanceId[] {
-    return [...deps.rezzedCorpRootCardIds(state), ...state.corp.scoreArea]
+    return [...deps.rezzedCorpRootCardIds(state), ...state.corp.scoreArea,
+      ...state.corp.servers.flatMap(({ ice }) => ice.filter((id) => dueCorpStartIceConvoy(state, id)))]
+
       .filter((sourceId) => {
         if (
           hasDueCardImplementationStartOfCorpTurnAbility(
@@ -793,7 +851,10 @@ export function createTurnCorpStartRuntimeResolvers(
           )
         )
           return true;
-        return hasAdditionalCorpStartOfTurnPath(deps, state, sourceId);
+        return (
+          hasAdditionalCorpStartOfTurnPath(deps, state, sourceId) ||
+          hasCorpStartOverloadAdvance(state, sourceId) || dueCorpStartIceConvoy(state, sourceId)
+        );
       })
       .filter((sourceId, index, all) => all.indexOf(sourceId) === index)
       .sort();
@@ -877,11 +938,21 @@ export function createTurnCorpStartRuntimeResolvers(
       sourceId,
     );
     if (state.pendingChoice) return;
+    if (openCorpStartOverloadAdvance(state, sourceId)) return;
+    if (openCorpStartSubtypeStrainRepair(state, sourceId)) return;
+    if (dueCorpStartIceConvoy(state, sourceId)) {
+      startCorpIceConvoy(state, sourceId);
+      return;
+    }
     if (dueTurnIceReserve(state, sourceId)) {
-      startTurnIceReserve({
-        install: deps.installCardHost(state),
-        iceInstallCost: (id, server) => deps.corpIceInstallTotalCost(state, id, server).totalCost,
-      }, sourceId);
+      startTurnIceReserve(
+        {
+          install: deps.installCardHost(state),
+          iceInstallCost: (id, server) =>
+            deps.corpIceInstallTotalCost(state, id, server).totalCost,
+        },
+        sourceId,
+      );
       return;
     }
     const definition = definitionFor(state, sourceId);
@@ -889,7 +960,9 @@ export function createTurnCorpStartRuntimeResolvers(
       deps.scoredAgendaImplementationForDefinition(definition);
     if (
       state.corp.scoreArea.includes(sourceId) &&
-      scoredAgenda?.kind === "corp_start_turn_optional_draw"
+      (scoredAgenda?.kind === "corp_start_turn_optional_draw" ||
+        scoredAgenda?.kind ===
+          "corp_start_turn_spend_counter_to_skip_base_draw")
     ) {
       const result = startScoredAgendaStartDrawChoice(
         deps.scoredAgendaFlowHost(state),
@@ -905,13 +978,26 @@ export function createTurnCorpStartRuntimeResolvers(
           "Die optionale Start-Draw-Vorschau benötigt ihre exakte Agenda-Choice.",
         );
       const summary = corpMandatoryDrawSummary(state);
+      const skipBase =
+        scoredAgenda.kind === "corp_start_turn_spend_counter_to_skip_base_draw";
+      const baseReduction = skipBase ? 1 : 0;
       choice.corpStartDrawQuote = {
         sourceCardInstanceId: sourceId,
         observedAtStateVersion: choice.stateVersion,
-        additionalDrawCount: scoredAgenda.drawCount,
-        committedDrawCount: summary.totalBaseDrawCount,
+        additionalDrawCount: skipBase ? 1 : scoredAgenda.drawCount,
+        committedDrawCount: summary.totalBaseDrawCount - baseReduction,
+        ...(skipBase
+          ? {
+              franchiseCounters: cardCounter(
+                state,
+                sourceId,
+                scoredAgenda.counterType,
+              ),
+            }
+          : {}),
         mandatoryDrawCount:
           summary.totalBaseDrawCount -
+          baseReduction -
           summary.optionalAgendaSources.reduce(
             (sum, source) => sum + source.count,
             0,
@@ -952,6 +1038,14 @@ export function createTurnCorpStartRuntimeResolvers(
     applyCorpStartOfTurnEffects(state, effects, legalAction, 0, true);
     if (!state.pendingChoice)
       openCorpStartTurnRestrictedActionOffers(state, effects);
+    if (
+      legalAction &&
+      !state.pendingChoice &&
+      state.phase === "corp_draw_phase" &&
+      state.corpTurnFlags?.corpMandatoryBaseDrawSkipped &&
+      corpMandatoryDrawSummary(state).totalBaseDrawCount === 0
+    )
+      resolveCorpMandatoryDraw(state, legalAction);
   }
 
   function resolveCorpStartOfTurnOrderChoice(
@@ -1024,13 +1118,19 @@ export function createTurnCorpStartRuntimeResolvers(
             index,
           ];
           const dieRoll = rollDeterministicDie(state, randomPurpose);
-          const badPublicityAdded = start.successDieValues.includes(
+          const badPublicityAttempted = start.successDieValues.includes(
             dieRoll as 5 | 6,
           )
             ? start.amountPerSuccess
             : 0;
-          if (badPublicityAdded > 0)
-            state.corp.badPublicity += badPublicityAdded;
+          const badPublicityAdded =
+            badPublicityAttempted > 0
+              ? addRunnerCausedBadPublicity(
+                  state,
+                  badPublicityAttempted,
+                  sourceDefinitionId,
+                )
+              : 0;
           effects?.push({
             effectId: `corp.start.virus.${sourceDefinitionId}.${index}`,
             kind:
@@ -1239,6 +1339,7 @@ export function createTurnCorpStartRuntimeResolvers(
         rezzed: false,
         zone: { side: "corp", zone: "archives" },
       };
+      settleArchiveServiceForTrash(state, state.cardInstances[cardId], "corp");
     }
     return selected;
   }

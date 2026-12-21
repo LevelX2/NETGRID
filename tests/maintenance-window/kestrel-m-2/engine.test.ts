@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { nextSwapTurn } from "../module-swap/fixture";
 import { engineCardByDefinitionId } from "../../../packages/cards/src/engine";
 import {
   applyAction,
@@ -106,6 +107,7 @@ it("returns overloaded hosted programs through ordinary zone rules, keeps the no
   f.state = install(f.state, child, host);
   const doctor = moveRunnerCardCopyToGrip(f.state, 647);
   f.state = install(f.state, doctor);
+  f.state = nextSwapTurn(f.state, [f.target]);
   f.state.cardInstances[child]!.maintenance = true;
   f.state.cardInstances[child]!.counters = { power: 3 };
   f.state.runner.credits = 0;

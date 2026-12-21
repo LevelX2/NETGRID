@@ -14,9 +14,14 @@ export const cardSpec = {
       "→ Trace 3–Do 1 Net damage.\n\n→ Trace 4–Do 1 Net damage.\n\n→ Trace 5–Do 1 Net damage.\n\n→ End the run.",
     localizations: {
       de: {
-        title: "Legionnaire",
+        title: "Legionär",
         rulesText:
-          "→ Aufspüren 3: Verursache bei Erfolg 1 Netzschaden.\n\n→ Aufspüren 4: Verursache bei Erfolg 1 Netzschaden.\n\n→ Aufspüren 5: Verursache bei Erfolg 1 Netzschaden.\n\n→ Beende den Run.",
+          "→ Trace 3: Verursache bei Erfolg 1 Netzwerkschaden.\n\n→ Trace 4: Verursache bei Erfolg 1 Netzwerkschaden.\n\n→ Trace 5: Verursache bei Erfolg 1 Netzwerkschaden.\n\n→ Beende den Run.",
+      },
+      fr: {
+        title: "Légionnaire",
+        rulesText:
+          "→ Trace 3 : En cas de réussite, infligez 1 dégât réseau.\n→ Trace 4 : En cas de réussite, infligez 1 dégât réseau.\n→ Trace 5 : En cas de réussite, infligez 1 dégât réseau.\n→ Mettez fin au piratage.",
       },
     },
   },

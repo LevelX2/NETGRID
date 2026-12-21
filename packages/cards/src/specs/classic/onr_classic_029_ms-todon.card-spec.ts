@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break sentry subroutine.\n\n[1]: +1 strength.\n\nThe first time during each run that you break a sentry subroutine with MS-todon, lose all bits from all stealth cards, if you can, and the Corp gives you a tag.",
     localizations: {
+      fr: {
+        title: "MS-todon",
+        rulesText:
+          "[1]: Neutralisez une routine d’une Sentinelle.\n\n[1]: +1 en force.\n\nLa première fois à chaque piratage que vous neutralisez une routine d’une Sentinelle avec MS-todon, perdez, si vous le pouvez, tous les crédits sur toutes vos cartes avec Furtivité, et la Corpo vous donne un tag.",
+      },
       de: {
         title: "MS-todon",
         rulesText:

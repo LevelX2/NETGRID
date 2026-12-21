@@ -127,6 +127,7 @@ import {
   applyChoices,
   mustAction,
   toRunnerTurn,
+  toCorpTurnFromRunnerMain,
   toRunnerTurnFromCorpMain,
   sourceDefinition,
   agendaPoints,
@@ -1395,6 +1396,16 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
     expect(karlState.runner.credits).toBe(creditsBeforeRun + 1);
     expect(karlState.eventLog.at(-1)?.publicPayload).toMatchObject({
       runnerCreditsAfter: karlState.runner.credits,
+      resolvedEffects: expect.arrayContaining([
+        expect.objectContaining({
+          kind: "gain_credits",
+          reason: "successful_run_end_credit_resource",
+          visibility: "public",
+          side: "runner",
+          sourceDefinitionId: 378,
+          amount: 1,
+        }),
+      ]),
     });
 
     let nevinyrralState = apply(
@@ -1644,11 +1655,9 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
       title: "Simple Economy Asset",
     });
 
-    delete state.run;
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    state.activeSide = "corp";
-    state.corp.clicks = 3;
+    state = apply(state, "runner", (action) => action.type === "access_card");
+    state = apply(state, "runner", (action) => action.type === "decline_trash");
+    state = toCorpTurnFromRunnerMain(state);
     state = apply(
       state,
       "corp",
@@ -2586,9 +2595,33 @@ describe("V1.2.3 Mechanic Unlock Card Release 1", () => {
         (action) =>
           action.type === "install_card" &&
           sourceDefinition(state, action) === 226 &&
-          action.payload?.hostOnCardId === afreetId,
+          action.payload?.hostOnCardId === afreetId &&
+          action.payload?.runnerProgramTrashBeforeInstall !== true,
       ),
     ).toBe(false);
+    const replaceGuest = mustAction(
+      state,
+      "runner",
+      (action) =>
+        action.type === "install_card" &&
+        sourceDefinition(state, action) === 226 &&
+        action.payload?.hostOnCardId === afreetId,
+    );
+    expect(replaceGuest.payload).toMatchObject({
+      runnerProgramTrashBeforeInstall: true,
+      runnerHostMemoryToFree: 1,
+    });
+    const replacing = apply(
+      state,
+      "runner",
+      (action) => action.actionId === replaceGuest.actionId,
+    );
+    expect(replacing.pendingChoice?.continuation?.family).toBe(
+      "runner_program_trash_before_install",
+    );
+    expect(replacing.runner.rig.programs).not.toContain(
+      replaceGuest.payload?.cardId,
+    );
 
     state = apply(
       state,

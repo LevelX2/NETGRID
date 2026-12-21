@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.",
     localizations: {
+      fr: {
+        title: "Boulet au pied",
+        rulesText:
+          "[Subroutine] Jusqu’à la fin de ce piratage, chaque fois que le Runner rencontre une glace, il doit payer [2] en plus de tous les autres coûts, ou mettre fin au piratage.",
+      },
       de: {
         title: "Kugel und Kette",
         rulesText:

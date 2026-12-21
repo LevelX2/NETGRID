@@ -13,6 +13,12 @@ export const cardSpec = {
     rulesText: "Remove up to 2 tags.",
     flavorText: "By morning, the camera remembered only rain.",
     localizations: {
+      fr: {
+        title: "Effacez vos traces",
+        rulesText:
+          "Retirez jusqu’à 2 tags.",
+        flavorText: "Au matin, la caméra ne se souvenait que de la pluie.",
+      },
       de: {
         title: "Spurenverwischung",
         rulesText: "Entferne bis zu 2 Tags.",
@@ -49,7 +55,7 @@ export const cardSpec = {
       },
       playCost: {
         kind: "fixed",
-        credits: 1,
+        credits: 0,
       },
       strength: {
         kind: "not_applicable",

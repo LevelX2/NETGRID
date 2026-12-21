@@ -88,7 +88,12 @@ it.each(
 )(
   "uses the same modifier after paid choice continuation: $target, $amount",
   ({ target, amount }) => {
-    modifier({ ...cardSpec.engine.modifiers[0]!, target, amount });
+    modifier({
+      ...cardSpec.engine.modifiers[0]!,
+      target,
+      amount,
+      condition: { kind: "installed_card_this_turn", cardType: "hardware" },
+    });
     const f = fixture([SPINDLE, 228, HARDWARE, 719]);
     let s = install(install(f.state, f.cards[0]!), f.cards[1]!);
     s = apply(
@@ -182,7 +187,12 @@ it("fails closed on malformed conditions and invalid historical receipts", () =>
 it.each(targets)(
   "projects the full paid installation and every receiver for %s",
   (target) => {
-    modifier({ ...cardSpec.engine.modifiers[0]!, target, amount: 3 });
+    modifier({
+      ...cardSpec.engine.modifiers[0]!,
+      target,
+      amount: 3,
+      condition: { kind: "installed_card_this_turn", cardType: "hardware" },
+    });
     const f = fixture([SPINDLE, 228, HARDWARE]);
     const s = install(install(f.state, f.cards[0]!), f.cards[1]!);
     const a = offer(

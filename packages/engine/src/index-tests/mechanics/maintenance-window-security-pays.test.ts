@@ -72,13 +72,13 @@ describe("Security Pays", () => {
       state.cardInstances[ice]!.faceup = false;
     }
     const before = structuredClone(state);
-    const bonus = ["unrezzed", "revealed", "multiple"].includes(mode) ? 1 : 0;
+    const bonus = ["unrezzed", "revealed", "multiple"].includes(mode) ? 2 : 0;
     const offered = getLegalActions(state, "corp").find(
       (a) => a.type === "play_operation" && a.source === operation,
     );
-    expect(offered?.payload?.gainCreditsAmount).toBe(4 + bonus);
+    expect(offered?.payload?.gainCreditsAmount).toBe(2 + bonus);
     const after = play(state, operation);
-    expect(after.corp.credits).toBe(5 - 1 + 4 + bonus);
+    expect(after.corp.credits).toBe(5 + 2 + bonus);
     expect(after.corp.clicks).toBe(before.corp.clicks - 1);
     expect(validateGameState(after)).toEqual({ ok: true, errors: [] });
     expect(
@@ -104,9 +104,9 @@ describe("Security Pays", () => {
     first.cardInstances[ice]!.rezzed = true;
     first.cardInstances[ice]!.faceup = true;
     const after = play(first, second);
-    expect(after.corp.credits).toBe(12);
+    expect(after.corp.credits).toBe(11);
   });
-  it("revalidates costs and stale actions without partial gains", () => {
+  it("rejects stale actions and is playable with zero credits", () => {
     const { state, operation } = fixture();
     const offered = getLegalActions(state, "corp").find(
       (a) => a.type === "play_operation" && a.source === operation,
@@ -125,15 +125,12 @@ describe("Security Pays", () => {
     ).toBe(false);
     state.corp.credits = 0;
     const beforeHash = hashState(state);
-    expect(applyAction(state, request).ok).toBe(false);
+    const result = applyAction(state, request);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.state.corp.credits).toBe(2);
     expect(hashState(state)).toBe(beforeHash);
-    expect(
-      getLegalActions(state, "corp").some(
-        (a) => a.type === "play_operation" && a.source === operation,
-      ),
-    ).toBe(false);
   });
-  it("resumes after the first investment choice and opens a second gain choice", () => {
+  it("applies one alternative gain and exactly one investment choice", () => {
     const { state, operation } = fixture();
     const ice = addRezzedCorpIceForTest(state, 465, "hq", "secret_ice");
     state.cardInstances[ice]!.rezzed = false;
@@ -141,11 +138,6 @@ describe("Security Pays", () => {
     addRezzedCorpRootForTest(state, 541, "r1", "investment_firm");
     const before = structuredClone(state);
     let next = play(state, operation);
-    expect(next.pendingChoice?.options.some((o) => o.id === "redirect_0")).toBe(
-      true,
-    );
-    next = applyChoices(next, "corp", ["redirect_0"]);
-    expect(next.corp.credits).toBe(8);
     expect(next.pendingChoice?.options.some((o) => o.id === "redirect_0")).toBe(
       true,
     );

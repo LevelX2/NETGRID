@@ -6,8 +6,10 @@ Private NETGRID-Webapplikation für regelgeführtes NETGRID-Spiel.
 
 Bei unbekanntem Stand und Statusfragen `docs/codex/CODEX_STATUS.md` nutzen.
 Bei Änderungen betroffene Paketregeln und aktuelle Architektur-, Entscheidungs-
-und Runbook-Verträge lesen. Lokale Vorgaben stehen, soweit vorhanden, in
-`AGENTS.local.md`. Geprüften unveränderten Kontext wiederverwenden.
+und Runbook-Verträge lesen. Lokale Vorgaben aus `AGENTS.local.md` beachten.
+In Worktrees dafür auch die Datei im Hauptcheckout lesen, sofern vorhanden.
+Den Hauptcheckout nennt der erste Eintrag von `git worktree list --porcelain`.
+Geprüften unveränderten Kontext wiederverwenden.
 Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
 
 ## Arbeitsmodus und Sprache
@@ -16,43 +18,110 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
 - Ziehe Rohquellen, Workspace-Dateien oder Webquellen nur hinzu, wenn diese Quellen Lücken haben, veraltet sind oder verifiziert werden müssen.
 - Führe neue belastbare, wiederverwendbare oder entscheidungsrelevante Erkenntnisse in aktuelle Architektur-, Entscheidungs- oder Runbook-Artefakte zurück.
 - Dokumentiere relevante Prozess-, Architektur-, Gate- und Abschlussentscheidungen nur dort, wo sie eine aktuelle Funktion besitzen; Git bleibt der historische Nachweis.
+- Unter Windows feststehende zusammengehörige Leseoperationen und Suchen
+  bündeln. Abhängige Entscheidungen und Änderungen getrennt prüfen.
 - Sichtbare UI-Texte und normale deutsche Wissensseiten verwenden echtes Deutsch mit Umlauten und `ß`.
-- Kartenaktionen mit installiertem ICE als Ziel verwenden in Handkartenmenüs,
-  auf dem Spielbrett und in Aktionslisten dieselbe gemeinsame Zielpräsentation:
-  Fort, ICE-Position, für die Spielerseite bekannter Name und gebundene Varianten.
-  Neue Karten benötigen dafür keine eigenen UI-Labels. Den Vertrag und die
-  erforderliche Menüregression führt
-  `docs/architecture/ui/ui-structure-guide.md#kartenaktionsmenüs`.
-- Kartenaktionsmenüs benennen die Aktion ohne Wiederholung des eigenen
-  Kartennamens; Modus, fremde Ziele und Varianten bleiben unterscheidbar.
-  Standardaktionen wie Rezzen beziehen ihre Texte zentral aus der gemeinsamen
-  Aktionspräsentation anhand strukturierter LegalActions. Neue Karten benötigen
-  dafür keine eigenen Aktionslabels.
-- Bei neuen oder geänderten Karten die Spielchronik proaktiv mitprüfen:
-  native Engine-Aktion, öffentliches Ereignis und tatsächlich sichtbarer
-  Eintrag in DE/EN/FR sowie aus beiden Spielersichten. Zustandsaktionen,
-  Auswahlbeginn, alle Varianten und ihre Ergebnisse gehören dazu.
-  Meldungen nennen Quelle, Ziel und tatsächliche Folge; ein allgemeines
-  „Aktion ausgeführt“ oder „Auswahl aufgelöst“ genügt nicht. Den Vertrag und
-  die Regressionen führt
-  `docs/architecture/localization/engine-presentation-boundaries.md`.
+- Für Kartenaktionsmenüs die gemeinsame LegalActions-Präsentation ohne
+  eigene Kartenlabels oder Wiederholung des eigenen Kartennamens nutzen.
+  Modus, Ziele und Varianten unterscheidbar halten. Für installiertes ICE
+  in Handmenü, Spielbrett und Aktionsliste dieselbe Zielanzeige mit Fort,
+  ICE-Position, für die Spielerseite bekanntem Namen und gebundenen Varianten verwenden.
+  Menüregression gemäß [UI-Vertrag](docs/architecture/ui/ui-structure-guide.md#kartenaktionsmenüs) prüfen.
+- Bei neuen oder geänderten Karten die [Spielchronik](docs/architecture/localization/engine-presentation-boundaries.md)
+  von der nativen Aktion über das öffentliche Ereignis bis zum sichtbaren
+  Eintrag in DE/EN/FR aus beiden Spielersichten prüfen. Zustandsaktionen,
+  Auswahlbeginn, alle Varianten und Ergebnisse mit Quelle, Ziel und
+  tatsächlicher Folge abdecken.
 - Technische Dateinamen, Pfade, Code-Symbole, IDs, Markdown-Links und originale Quellzitate bleiben in ihrer technischen oder originalen Schreibweise.
 - Karten-, Regel-, Illustrations- und Kartenlayoutaufträge verwenden unabhängig
   vom Chat- oder Studiozugang den gemeinsamen Quellenkatalog
   `docs/architecture/card-rules/card-authoring-sources.json`. Die zur Phase
   passenden Originalquellen lesen; Regeln und Werte führen die aktuellen
   CardSpecs, Rahmen und Satz die dort benannten gemeinsamen Renderquellen.
-- Neue Bildfamilien über `scripts/card-image-manifests.json` deklarieren und
-  mit `corepack pnpm assets:render <Bildfamilie>` vollständig erzeugen, prüfen
-  und einbinden. Nach separater Produktion `corepack pnpm assets:activate`
-  verwenden. `packages/runtime-data/src/display-assets.ts` wird dabei erst
-  nach erfolgreicher Vollständigkeitsprüfung atomar erzeugt; keine manuellen
-  Bildmanifest-Importe ergänzen. Den Ablauf führt
-  `docs/architecture/card-asset-retention-2026-07-10.md`.
+- Neue Bildfamilien in `scripts/card-image-manifests.json` deklarieren und
+  gemäß [Bildvertrag](docs/architecture/card-asset-retention-2026-07-10.md)
+  mit `corepack pnpm assets:render <Bildfamilie>` erzeugen, prüfen und einbinden.
+  Nach separater Produktion `corepack pnpm assets:activate` verwenden.
+  Keine manuellen Bildmanifest-Importe ergänzen.
+
+## Direkt ausführen oder über den Netgrid-Space an Dot übergeben
+
+- Um Abo-Kontingent zu schonen, schätze vor größeren Aufträgen kurz ab,
+  ob Dot die Aufgabe oder einen klar abgrenzbaren Teil selbstständig in der
+  Cloud erledigen und prüfen kann. Als Richtwert gelten etwa 15 Minuten
+  aktive KI-Arbeit, mehrere gleichartige Aufgaben oder eine aufwendige
+  Änderung über mehrere Pakete hinweg. Reine Wartezeit auf Tests zählt nicht.
+- Kleine Aufgaben direkt erledigen. Hat der Nutzer den Ausführungsweg
+  bereits gewählt, folge dieser Wahl ohne erneute Rückfrage.
+- Biete Dot an, wenn die nötigen Quellen in der Cloud verfügbar sind,
+  das Ergebnis überprüfbar ist und die Übergabe einschließlich lokaler
+  Nachprüfung voraussichtlich Aufwand spart. Andernfalls direkt arbeiten.
+  Bei Kartenpaketen kann Dot etwa Umsetzung, Illustrationen und Tests
+  übernehmen. Codex prüft lokal die direkt betroffenen Karten und deren
+  Darstellung.
+- Wenn Dot sinnvoll und der Weg noch offen ist, empfehle kurz eine Aufteilung
+  und frage einmal „Direkt ausführen oder über den Netgrid-Space an Dot
+  übergeben?“ Warte die Entscheidung ab. Bewerte zusammengehörige Arbeiten
+  als Paket.
+
+### Übergabe im Space
+
+„Dot“, „Ok Dot“ oder „an Dot delegieren“ für einen konkreten Auftrag
+bedeutet, dass Codex ihn direkt im ChatGPT-Space **Netgrid** einreiht.
+Der Nutzer muss keinen Prompt kopieren. Keine erneute Rückfrage zum Weg.
+
+1. Öffne **NETGRID · Aufträge für Dot** im Space **Netgrid**. Der Direktlink
+   steht lokal in `AGENTS.local.md`. Prüfe Liste und Auftragsseiten auf
+   Überschneidungen. Nutze bei Fortsetzung dieselbe Seite und vermeide
+   doppelte Einträge.
+2. Lege für einen neuen Auftrag eine eigene Seite im selben Space an.
+   Verlinke die Auftragsliste. Halte den für Dot erreichbaren Ausgangsstand,
+   Ziel, Umfang, Grenzen, Prüfschritte, Abnahmekriterien und Rückgabe fest.
+   Gliedere große Aufträge in prüfbare Etappen. Dot muss ohne Zugriff auf
+   den Ursprungschat oder lokale Skills arbeiten können.
+3. Kennzeichne den vollständigen Auftrag mit **BEREIT**. Füge am Ende der
+   Auftragsliste vor dem Schlusshinweis einen verlinkten, offenen Eintrag
+   mit **BEREIT** und Kurztitel ein. Erhalte Reihenfolge und fremde Einträge.
+   Prüfe beide Seiten nach dem Speichern und melde Link und Status im Chat.
+4. Zwischenstände, Rückgabe und Nacharbeit gehören auf die Auftragsseite.
+   Ihr letzter bestätigter Stand gilt. **BEREIT** bestätigt die Einreihung.
+   Den Haken erst nach abgeschlossener lokaler Prüfung setzen.
+
+Bei fehlendem Space-Zugriff den Auftrag vorbereiten und die blockierte
+Übergabe benennen. Nicht eigenmächtig auf GitHub ausweichen. Die Wahl von
+Dot erlaubt weder einen separaten Start oder Zeitplan noch eine öffentliche
+Veröffentlichung, einen Push, PR oder Merge.
+
+### Ausdrücklich gewählte andere Wege
+
+- Nur bei ausdrücklichem Wunsch nach einem Prompt oder Entwurf den
+  kopierfertigen Text im Chat liefern, ohne den Auftrag einzureihen.
+- Nur bei ausdrücklich beauftragter GitHub-Übergabe den persönlichen Skill
+  `$dot-delegieren` verwenden. Dann enthält der nummerierte Draft-PR Auftrag
+  und Rückgabe. Die Freigaben für öffentliche GitHub-Aktionen beachten.
+
+### Dot-Aufträge für das Corp-Training
+
+Die öffentliche Sicherung der Trainingsdaten ist von der Übergabe des
+Auftrags im Space getrennt. Sie gilt nur im ausdrücklich freigegebenen Umfang.
+
+- Für Pilot und Training die [Vorgaben zur öffentlichen Sicherung](docs/runbooks/corp-g2-dot-sicherung.md)
+  in den Dot-Auftrag übernehmen. Der Auftrag benennt die Serie und erlaubt
+  ausdrücklich den normalen Push auf ihren Sicherungsbranch sowie das
+  Anlegen und Aktualisieren eines öffentlichen Draft-PR in `LevelX2/NETGRID`.
+  Dot sichert vor dem Weiterrechnen den Ausgangsstand, dann spätestens
+  nach jeweils fünf abgeschlossenen Starts und vor jeder Übergabe.
+- Nur geprüfte Daten aus synthetischen Pilot- und Trainingspartien sind
+  dafür freigegeben. Unabhängige Teststellungen und alles, was ihre
+  Rekonstruktion ermöglicht, bleiben bis zu gesonderter Freigabe privat.
+  Das gilt auch für Anhänge, Logs, frühere Commits und verschlüsselte Pakete.
+- Der Sicherungs-PR bleibt getrennt vom Code-PR. Kein automatischer Merge,
+  keine Modellaktivierung. Lokale Arbeitsverzeichnisse und vollständige
+  private Archive bleiben unversioniert.
 
 ## Rollen
 
-Klare Aufgaben direkt bearbeiten. [Rollenübersicht](agents/README.md) für
+[Rollenübersicht](agents/README.md) für
 Planung, Umsetzung, kleine Anpassungen, Karten, Activities, Architektur und
 Tests nutzen. Nur beauftragte oder fachlich erforderliche Rollen laden und
 die verwendete Agentendatei kurz nennen. Rollenwahl löst keine Delegation aus.
@@ -63,19 +132,37 @@ die verwendete Agentendatei kurz nennen. Rollenwahl löst keine Delegation aus.
 - Die Rules Engine ist die einzige Regelautorität.
 - UI, Server, menschliche Spieler und KI dürfen nur `PlayerActions` einreichen, die aus `LegalActions` abgeleitet wurden.
 - `applyAction` validiert Seite, actionId, stateVersion, Timingpunkt, Kosten, Ziele und Choices erneut.
-- Keine verdeckten Kartendaten dürfen in PlayerViews, PublicEvents, KI-Inputs, WebSocket-Payloads, Reconnect-Payloads, Undo-Previews, öffentlichen Replays, Logs oder Client-Fehlern leaken.
+- Keine verdeckten Kartendaten dürfen in PlayerViews, PublicEvents, KI-Inputs, WebSocket-Payloads, Reconnect-Payloads, Undo-Previews, öffentlichen Replays, normalen Betriebslogs oder Client-Fehlern leaken.
 - Die private, privilegierte Bug-/KI-Debuganzeige des lokalen Projektbetreibers
   ist ausdrücklich keine side-sichere Spieler- oder öffentliche
   Observability-Fläche: Sie darf und soll zur Playtest-Kontrolle die
   vollständige Hand der jeweils aktiven KI und ihre Zugplanung anzeigen, nicht
   jedoch die Hand des menschlichen Spielers. Diese Ausnahme darf
   nicht auf PlayerViews, PublicEvents, öffentliche Replays, normale
-  WebSocket-/Reconnect-Payloads, Logs oder Client-Fehler ausgeweitet werden.
+  WebSocket-/Reconnect-Payloads, normale Betriebslogs oder Client-Fehler ausgeweitet werden.
 - Deterministisches Replay und StateHash sind Pflicht.
 - Zufall läuft über Seed, RandomCounter und RandomDrawRecords.
 - Kartenpool, Mechaniken und Produktfunktionen werden nur über den aktuell gültigen Release- und Gate-Stand erweitert.
 - Keine offiziellen Artworks, Card Frames, Logos, Card Backs oder externen Kartendatenbank-Abhängigkeiten ohne eigenes Asset-/Rechts-Gate.
 - Agentendateien dürfen diese globalen NETGRID-Prinzipien konkretisieren, aber nicht abschwächen.
+
+### Vollständige Spielprotokolle für technische Analysen
+
+Bei technischen Auswertungen, Fehleranalysen und KI-Untersuchungen gibt es
+im Spielprotokoll keine Geheimnisse zwischen den Spielseiten. Codex und
+beauftragte Analysten einschließlich Dot im Netgrid-Space dürfen den
+vollständigen Verlauf beider Seiten einsehen und auswerten. Dazu gehören
+beide Hände, verdeckte Karten, Decklisten und Kartenreihenfolge, Seeds,
+Zufallsziehungen, Enginezustände, legale Aktionen sowie die aufgezeichneten
+KI-Eingaben, Pläne, Alternativen und Bewertungen. Bei einem entsprechenden
+Analyseauftrag diese Spieldaten ohne Sichtfilter und ohne gesonderte
+Freigabe für verdeckte Spielinformationen bereitstellen.
+
+Für die Beurteilung einer Entscheidung kenntlich machen, was die handelnde
+Seite damals wusste. Die vollständige Analysesicht ändert weder die
+Informationen der Spielenden und der KI während der Partie noch die
+öffentlichen Ausgaben. Zugangsdaten und personenbezogene Kontodaten gehören
+nicht zum Spielprotokoll. Die Regeln für Veröffentlichungen gelten weiter.
 
 ### Ursachenorientierte Fehlerbehebung und Fallback-Verbot
 
@@ -122,10 +209,7 @@ Umfang auf den aktuellen Stand bringen. Erforderliche Nachweise erhalten.
 - Diese Berichte werden künftig nicht mehr routinemäßig per E-Mail versendet.
   Frühere regelmäßige Versandvereinbarungen begründen keine weitere
   Versandpflicht. Ein Versand erfordert einen neuen ausdrücklichen Auftrag.
-- Vorhandene Gmail-Berichte dürfen bei bestätigter Löschung nach vollständiger Sicherung aller
-  Mailtexte und Anhänge sowie erfolgreicher Dateiprüfung in den Gmail-
-  Papierkorb verschoben werden. Korrekturen bleiben als eigene Fassungen
-  erhalten; reine Projektstatusmails fallen nicht unter diese Löschregel.
+- Für alte Gmail-Berichte gilt der [Sicherungs- und Löschumfang](docs/runbooks/ai-selfplay-evidence-registry.md#berichtsablage-ohne-regelmäßigen-mailversand).
 - `docs/Berichte/` bleibt gemäß `.gitignore` ein lokaler Berichtsordner.
 
 ## Git und lokale Artefakte
@@ -141,96 +225,65 @@ Umfang auf den aktuellen Stand bringen. Erforderliche Nachweise erhalten.
   auch wenn `main` inzwischen weitere Commits enthält.
 - Neue oder ergänzte Activity-Pakete unter `docs/activities/` werden direkt im primären `main`-Checkout angelegt und committed. Dafür wird kein Worktree verwendet, außer der Nutzer verlangt für genau diese Activity-Arbeit ausdrücklich einen Worktree.
 - Bei erwarteter Parallelität auf derselben Datei oder potenziellen Kollisionen arbeitet der Thread mit einem separaten Branch mit Präfix `codex/` (z. B. für mehrere aktive Änderungsstränge).
-- Neue NETGRID-Worktrees einschließlich Worker- und Produktions-Worktrees
-  verwenden den Codex-Standardpfad
-  `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`. Diesen Pfad bei
-  `git worktree add` ausdrücklich setzen und den Checkout mit dem zugehörigen
-  Chat verbinden. Dafür ist keine zusätzliche Pfadfreigabe durch den Nutzer
-  erforderlich. Bereits benötigte Worktrees unter `C:\Projekte\NETGRID-worktrees`
-  bleiben bis zum Abschluss ihres Auftrags an ihrem bisherigen Ort.
+- Neue NETGRID-Worktrees aus dem Hauptcheckout mit
+  `./scripts/new-netgrid-worktree.ps1 -Name <Arbeitsname> -Profile Standard`
+  anlegen. Das Skript erstellt `codex/<Arbeitsname>` ab lokalem `main`
+  (abweichende Basis mit `-Base`), verwendet den Codex-Standardpfad
+  `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID` und registriert den
+  Ursprungschat über `CODEX_THREAD_ID`. Dafür ist keine zusätzliche
+  Pfadfreigabe erforderlich. Den Checkout mit dem zugehörigen Chat verbinden.
+- Das kleinste passende [Worktree-Profil](docs/runbooks/netgrid-cleanup.md#worktree-profile)
+  wählen. `Standard` für allgemeine Arbeiten, `AI` für KI- und Engine-Tests
+  mit Checkpoints, `Web` für die Kartenanzeige, `Full` für Kartenproduktion,
+  Bildquellen, Studio-Worker und Studio-Produktion. Vor Prüfungen fehlende
+  Daten im eigenen sauberen Worktree mit
+  `./scripts/new-netgrid-worktree.ps1 -Expand -Profile AI` (bzw. `Web` oder
+  `Full`) ergänzen. Keine Tests wegen ausgelassener Dateien abschwächen.
+  Hauptcheckout und bisherige Worktrees an beiden Orten unverändert lassen.
 - Andere Threads dürfen bereits eigene Commit-Stände haben; wir richten den Fokus auf Konflikte gezielt im Integrationspunkt (`main`) aus.
 
-- Push, Pull Request und Remote-Integration brauchen eine ausdrückliche Freigabe.
+- Push, Pull Request und Remote-Integration benötigen einen ausdrücklichen Auftrag.
+  Ein direkter Auftrag wie „Git push“ oder „GitHub push“ ist bereits
+  die vollständige Freigabe für den normalen Push auf den konfigurierten
+  Upstream. Keine erneute Bestätigung einholen.
+  Force-Push und abweichende Remote-Ziele benötigen eine eigene Freigabe.
 - Lokale Laufzeitdaten, SQLite-Dateien, temporäre Daten, Builds, Caches und Secrets bleiben unversioniert.
 
 ### Bereinigung
 
-Für Löschungen die ausdrückliche Bestätigung für den betroffenen Umfang prüfen.
-Das [Cleanup-Runbook](docs/runbooks/netgrid-cleanup.md) regelt Bestandsprüfung,
-Windows-Löschverfahren, Worktrees, pnpm-Reste und die zentrale Übergabeliste.
-
-- Aktive Dateien, dynamische Consumer, Gates, lokale Daten und benötigte Nachweise schützen. Erledigte Aufgaben nach Wissensrückführung und Referenzprüfung bereinigen. Git hält die Historie.
-- Eigene temporäre Ausgaben, Screenshots und Zwischenstände nach Abschluss berücksichtigen. Unversionierte oder fremde Arbeit bei Unsicherheit erhalten. Laufende Server, ihre Builds, private Kartenquellen, Werkzeuge und Secrets schützen.
-- Nach Integration sowie bei täglicher Bereinigung beide Worktree-Orte prüfen. Nur eigene oder eindeutig abgeschlossene, saubere und integrierte Worktrees nach Prüfung auf Chats, Sperren, Prozesse, Daten und Links über Git entfernen. Danach Abmeldung, Restpfad und pnpm-Links prüfen. Nur entbehrliche integrierte Branches mit `git branch -d` entfernen.
-- Direkte Windows-Löschungen nach Pfadprüfung einzeln mit `Remove-Item -LiteralPath` ohne `-Force` ausführen. Rekursiv nur bei vollständig geprüftem Baum. Ergebnis und Löschliste abgleichen.
-- Blockierte Reste vor Abschluss in `C:/Projekte/NETGRID/data/local/workspace-cleanup/pending-deletions.txt` gemäß Runbook übergeben. Die tägliche Bereinigung prüft Einträge erneut. Schutzgrenzen und abgelehnte Freigaben bleiben wirksam.
-
-- Die zentrale KI-Evidence-Registry und ihre Backups sind kein temporärer
-  Analysebestand. Benötigte Baselines, offene Nachweise und finale Berichte
-  erhalten; Paarungsberichte gehören nach `docs/Berichte/`. Duplikate erst
-  nach Inhaltsprüfung entfernen.
-- Nach abgeschlossenen, integrierten KI-Analysen die Übernahme der Ergebnisse
-  in Registry und Backup sowie die lokale Berichtssicherung prüfen. Danach
-  nicht mehr benötigte Spiel-/Trace-Exports, Registry-JSON-Snapshots und
-  temporäre Baseline-Quellkopien oder -archive entfernen. Verschachtelte
-  Worktrees zuerst von innen nach außen über Git entfernen; integrierte,
-  saubere Arbeitszweige anschließend ebenfalls aufräumen.
-- Entfernte Dateien und gewonnene Regeln im Abschluss knapp benennen;
-  Referenzen und Diff prüfen. Tests nur ausführen, wenn ausführbare Quellen,
-  Fixtures, Consumer oder deren Verträge betroffen sind.
+Löschungen erfordern eine ausdrückliche Bestätigung für den betroffenen Umfang.
+Vor Bereinigungen das [Cleanup-Runbook](docs/runbooks/netgrid-cleanup.md#abschluss-und-integrierte-worktrees)
+anwenden. Aktive Worktrees, fremde Änderungen, Laufzeitdaten, Secrets,
+die zentrale KI-Evidence-Registry, ihre Backups und benötigte Nachweise
+schützen. Blockierte Reste vor Abschluss gemäß Runbook übergeben.
 
 ## Testbetrieb
 
-Unter Windows feststehende zusammengehörige Leseoperationen und Suchen
-bündeln. Abhängige Entscheidungen und Änderungen getrennt prüfen.
+Vor Testauswahl, Erstellung oder Änderung von Prüfungen, Testausführung
+und Bewertung von Testergebnissen die [Testregeln](docs/runbooks/testing.md)
+lesen und anwenden. Sie gelten unabhängig von Paket und gewählter Rolle.
+Bereits gelesenen unveränderten Kontext wiederverwenden. Weitere Fachverträge
+nur für das betroffene Prüfthema lesen. Reine Dokumentations- und Textarbeiten
+ohne Testbezug lösen diesen Lesepfad nicht aus.
 
-- Ist unter Windows der lokale Starter
-  `%LOCALAPPDATA%\NETGRID\tools\run-tests.ps1` vorhanden, neue pnpm-Testläufe
-  darüber starten: `-Repository` erhält den absoluten Pfad des eigenen
-  Checkouts/Worktrees, `-PnpmArguments` die konkret benötigten pnpm-Argumente.
-  Die Standardargumente des Starters ersetzen nicht die fachlich erforderliche
-  Testauswahl. Der Starter begrenzt TEMP/TMP/TMPDIR auf seine Kindprozesse;
-  globale Umgebungsvariablen und Defender-Ausnahmen nicht eigenständig ändern.
+Browserprüfungen und Testpartien möglichst immer ohne hörbaren Ton
+ausführen, auch in Zusatzfenstern und bei mehreren Testbrowsern. Dafür den
+Testbrowser oder das isolierte Testprofil stummschalten. Systemlautstärke,
+persönliche Browserprofile und Spieloptionen unverändert lassen. Hörbaren
+Ton nur für eine ausdrücklich beauftragte Hörprüfung einschalten.
 
-### Auswahl und Ausführung
+Lokal nur die direkt betroffenen Funktionen, Schnittstellen und Fehlerfälle
+prüfen. Bei `Übertragen` und `Ende` vorhandene gültige Ergebnisse übernehmen
+und nur fehlende oder durch die Zusammenführung betroffene Tests ausführen.
+Nach Konflikten gezielt die geänderten Pfade nachprüfen.
 
-- Während Diagnose und iterativer Entwicklung wird nur der kleinste Test
-  ausgeführt, der den konkret geänderten Pfad belastbar abdeckt.
-- Kleine lokale Änderungen benötigen standardmäßig einen fokussierten
-  Regressionstest oder eine eng begrenzte thematische Prüfung.
-- Paket-Typechecks und Strukturgates werden ausgeführt, wenn Typoberflächen,
-  Paketgrenzen, gemeinsame Verträge oder die betreffende Struktur geändert
-  wurden, nicht automatisch nach jedem lokalen Verhaltensfix.
-- Thematische Testsuiten folgen nach zusammenhängenden Änderungen innerhalb
-  eines Subsystems. Mehrere kleine Änderungen dürfen gesammelt werden, bevor
-  ein vollständiger Lauf erfolgt.
-- Vollständige AI-Shards, Workspace-Tests, Builds oder E2E-Läufe erfolgen an
-  einem bewussten Integrations-, Phasen-, Release- oder
-  `Endfinale`-Checkpoint, bei breiter Wirkung oder auf ausdrücklichen
-  Nutzerwunsch.
-- Ein fehlgeschlagener breiter Test wird ursachenbezogen analysiert. Die
-  fachliche Intention einer korrekten Änderung wird weder durch einen Fallback
-  noch durch vorschnelles Zurücknehmen oder Abschwächen kaschiert. Bereits
-  bekannte, unabhängige Baseline-Fehler werden getrennt ausgewiesen und nicht
-  nebenbei in den aktuellen Scope gezogen.
-- Der vollständige lokale AI-Gate-Lauf an einem solchen Checkpoint ist
-  `corepack pnpm test:ai:shards`. Er startet drei feste Shards parallel und
-  begrenzt jeden Shard auf einen Vitest-Worker.
-- `corepack pnpm --filter @netgrid/ai test` ist der serielle paketnahe
-  Diagnosepfad. `corepack pnpm test:ai:shards:serial` wird nur bei
-  nachgewiesenem Speicherdruck oder Instabilität verwendet.
-- Mehr als drei parallele AI-Shards oder mehr als ein Worker je Shard werden
-  nicht ungeprüft aktiviert. Dafür sind zuerst Laufzeit, Spitzen-RAM,
-  Determinismus und Stabilität zu messen und die neue Grenze zu dokumentieren.
-- Das äußere Prozesszeitfenster eines Agenten- oder Shell-Aufrufs ist vom
-  Vitest-`testTimeout` je Einzeltest zu unterscheiden. Für fokussierte
-  AI-Testdateien und thematische AI-Teilmengen wird mindestens ein äußeres
-  Zeitfenster von 180 Sekunden verwendet; für vollständige AI-Shards sowie
-  breite Workspace-Test-, Typecheck- oder Build-Gates mindestens 600 Sekunden.
-- Liefert das Ausführungswerkzeug für einen noch laufenden Test eine
-  fortsetzbare Prozess- oder Cell-ID zurück, wird dieser Lauf über kurze
-  Statusabfragen weiterverfolgt. Er wird nicht allein wegen des ersten kurzen
-  Ausgabe- oder Yield-Zeitfensters abgebrochen oder neu gestartet.
+Breite Testläufe und Gesamtläufe lokal ausschließlich auf ausdrücklichen
+Nutzerauftrag starten. Das gilt auch für vollständige Paket-, Web-, KI- und
+E2E-Läufe sowie für Hintergrundläufe. Der Umfang einer Änderung, eine
+Integration oder ein Release lösen keinen Gesamtlauf aus.
+Bei Karten, Sets, Bildern und Sprachkatalogen dient
+[`corepack pnpm test:impact --list`](docs/runbooks/testing.md#kartentests-vor-der-integration)
+bei Bedarf als Vorschau. Die direkt betroffenen Tests einzeln auswählen.
 
 ## Lokaler Start- und Serverbetrieb
 
@@ -250,10 +303,19 @@ bündeln. Abhängige Entscheidungen und Änderungen getrennt prüfen.
 
 ## Abschlusskommandos
 
-Wenn der Nutzer `Finito`, `Ende`, `Finale` oder `Endfinale` schreibt, gelten die globalen Abschlusskommandos aus dem Skill `abschlusskommandos`.
+Nur bei ausdrücklichem Abschlussauftrag den Skill `abschlusskommandos` anwenden.
+Fragen, Zitate und die Wahl eines Kommandonamens lösen keinen Abschluss aus.
 
-Lokaler Minimalkontrakt:
+- `Übertragen` prüft und committet die abgeschlossenen Arbeiten des Auftrags
+  einschließlich manueller Änderungen im Hauptcheckout und integriert sie
+  lokal nach `main`. Der Worktree bleibt für weitere Arbeiten erhalten.
+- `Ende` umfasst `Übertragen` und schließt den Chat lokal ab.
+  Frage nur bei neuem, dauerhaft relevantem Chatwissen nach
+  der Übernahme in die Dokumentation. Der ausdrückliche Aufruf bestätigt
+  die lokale Integration der zugehörigen Arbeiten nach `main` und die
+  anschließende Bereinigung eigener temporärer Dateien und vollständig
+  integrierter Arbeits-Worktrees gemäß Skill und Cleanup-Runbook.
 
-- `Finito` oder `Ende`: lokaler Abschluss ohne automatischen Merge und ohne automatischen Push; offene Änderungen prüfen, abgeschlossene Änderungen committen und offene Punkte kompakt benennen.
-- `Finale`: zuerst lokaler Abschluss; wenn nichts Relevantes offen ist, lokal nach `main` integrieren.
-- `Endfinale`: zuerst erweiterten Verify-Lauf ausführen; nur bei Erfolg `Finale` ausführen; danach Wissenspflege-, Status- und Restpunkteprüfung nachziehen.
+Beide Kommandos bleiben lokal. Kein automatischer Push und keine automatische
+Chatarchivierung. Für beide gilt die [direkte Testauswahl](#testbetrieb).
+Eine ausdrücklich angeforderte Erweiterung gilt nur für den genannten Umfang.

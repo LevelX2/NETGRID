@@ -1,35 +1,48 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { CatalogCardList, CatalogPresentationCard } from "./catalog-types";
-
-type CatalogListResult<Data> =
-  | { status: "ready"; data: Data }
-  | { status: "error" };
+import { createCatalogListResource } from "./catalog-list-resource";
 
 export function useCatalogListResource<Data extends CatalogCardList<unknown>>(
   url: string,
   enabled: boolean,
   validate?: (data: Data) => boolean,
 ) {
-  const [result, setResult] = useState<{
+  const owner = useRef<{
     url: string;
-    value: CatalogListResult<Data>;
-  }>();
-  const current = result?.url === url ? result.value : undefined;
-  const ready = current?.status === "ready";
-
+    validate: typeof validate;
+    resource: ReturnType<typeof createCatalogListResource<Data>>;
+  } | null>(null);
+  if (
+    !owner.current ||
+    owner.current.url !== url ||
+    owner.current.validate !== validate
+  ) {
+    owner.current = {
+      url,
+      validate,
+      resource: createCatalogListResource(url, validate),
+    };
+  }
+  const resource = owner.current.resource;
+  const result = useSyncExternalStore(
+    resource.subscribe,
+    resource.getSnapshot,
+    resource.getInitialSnapshot,
+  );
   useEffect(() => {
-    if (!enabled || ready) return;
-    const request = new AbortController();
-    setResult((previous) => (previous?.url === url ? undefined : previous));
-    void loadCatalogList(url, request.signal, validate).then((value) => {
-      if (!request.signal.aborted) setResult({ url, value });
-    });
-    return () => request.abort();
-  }, [enabled, ready, url, validate]);
-
-  return current;
+    if (enabled) resource.start();
+    else resource.stop();
+    return resource.stop;
+  }, [enabled, resource]);
+  return useMemo(
+    () => ({
+      ...result,
+      retry: () => owner.current?.resource === resource && resource.retry(),
+    }),
+    [resource, result],
+  );
 }
 
 export function useCatalogPresentationIndex() {
@@ -37,22 +50,4 @@ export function useCatalogPresentationIndex() {
     "/api/cards/catalog/presentation",
     true,
   );
-}
-
-async function loadCatalogList<Data extends CatalogCardList<unknown>>(
-  url: string,
-  signal: AbortSignal,
-  validate: ((data: Data) => boolean) | undefined,
-): Promise<CatalogListResult<Data>> {
-  try {
-    const response = await fetch(url, { cache: "no-cache", signal });
-    if (!response.ok) return { status: "error" };
-    const data = (await response.json()) as Data | null;
-    if (!data || !Array.isArray(data.cards) || (validate && !validate(data))) {
-      return { status: "error" };
-    }
-    return { status: "ready", data };
-  } catch {
-    return { status: "error" };
-  }
 }

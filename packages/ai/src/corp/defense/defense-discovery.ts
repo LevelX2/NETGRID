@@ -1,4 +1,17 @@
+import { assessPaidFortIceStrength } from "./paid-fort-ice-strength-plan";
+import { iceRedistributionOperationSignal } from "./ice-redistribution-operation";
+import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
+import { runnerBadPublicityDefenseSignal } from "./runner-bad-publicity-response";
+import { corpIceProtectionAndRecoverySignals } from "./installed-ice-trash-protection";
+import { corpPaidBreakCountertraceSignals } from "./paid-break-countertrace";
+import { corpAardvarkInterceptionSignals } from "./aardvark-interception";
+import { temporaryNamedIceRezSignal } from "./temporary-named-ice-rez";
+import { partitionTrashProtectionSignal } from "./partition-trash-protection";
+import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
+import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
+import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
 import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
+import { observeCorpAllocationOffers } from "./corp-allocation-offers";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpScoreHasCurrentContestedInstallAdmission } from "../score/score-agenda-window-comparison";
 import { corpFortSupportRezPreparationSignals } from "./fort-support-rez-preparation";
@@ -18,6 +31,10 @@ import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation
 import { corpStartRunRedirectInstallSignal } from "./start-run-redirect-install";
 import { corpRezOrTrashDefenseChoiceSignal } from "./rez-or-trash-choice";
 import { corpTraceHardwareTrashDefenseSignals } from "./trace-hardware-trash-signal";
+import { corpMulticompileChoiceSignal, corpPaidMulticompileSignal } from "./multicompile-signal";
+import { corpCriticalPathChoiceSignal, corpCriticalPathPreparationSignal } from "./critical-path-signal";
+import { corpMainSysopRootSupportSignal, corpSysopRootSupportSignals } from "./sysop-root-support-signal";
+import { corpPaidRunSubroutineDefenseSignals } from "./paid-run-subroutine-signal";
 import { corpSubroutineModeDefenseSignals } from "./subroutine-mode-signal";
 import { corpScoredIceInstallDefenseSignals } from "./scored-ice-install";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -60,6 +77,7 @@ import {
 } from "./corp-central-defense-facts-adapter";
 import {
   corpGlobalDefenseInstallRoute,
+  centralPairBudget,
   corpQualitativeIceStagingSignal,
 } from "./corp-defense-domain-signals";
 import { corpRemoteHasBoundedStagedIce } from "./corp-defense-layer-certification";
@@ -86,6 +104,10 @@ import {
   corpIceReserveChoiceSignal,
 } from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
+import { corpMaintenancePairStrainRepairSignal } from "./maintenance-pair-strain-repair";
+import { corpStartSubtypeStrainRepairSignal } from "./start-subtype-strain-repair";
+import { corpSuccessfulRunIceStrainSignal } from "./successful-run-ice-strain";
+import { corpSuccessfulRunGripShuffleSignal } from "./successful-run-grip-shuffle";
 import {
   isStoredAccessLimitSource,
   storedAccessLimitPreparationSignal,
@@ -108,6 +130,7 @@ import {
   corpResidentCentralDefenseHqHoldState,
   corpResidentDefenseDrawAttempt,
 } from "./defense-memory";
+import { corpServerProtectionClaims } from "./corp-server-protection-reserve";
 import { financedCentralPlacements } from "./financed-central-placement";
 import {
   currentCorpPlaybook,
@@ -155,6 +178,9 @@ function hasProtectedHqExit(
 
 export function buildCorpDefenseNeeds({
   input,
+  comparisonSite,
+  observeCentral,
+  exclusions,
   financedSearch,
   terminalRezReserveSignals,
   candidates,
@@ -175,6 +201,9 @@ export function buildCorpDefenseNeeds({
   runRedirectDefenseChoice,
 }: {
   input: AiDecisionInput;
+  comparisonSite?: string;
+  exclusions?: import("../../plans/corp-strategy-probe").CorpStrategyProbe["exclusions"];
+  observeCentral?: import("../../plans/corp-resource-probe").CorpResourceObserver["central"];
   financedSearch: boolean;
   terminalRezReserveSignals: CorpGenericDefenseSignal[];
   candidates: readonly ActionSemanticCandidate[];
@@ -212,6 +241,7 @@ export function buildCorpDefenseNeeds({
           serverId,
           centralDefenseAllocation,
           CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+          observeCentral,
         ),
       );
     }
@@ -280,6 +310,26 @@ export function buildCorpDefenseNeeds({
         );
         return recovery ? [recovery] : [];
       }),
+      ...corpSysopRootSupportSignals(input, candidates),
+      ...corpCriticalPathChoiceSignal(input, candidates),
+      ...candidates.flatMap(candidate => {
+        const criticalPath = corpCriticalPathPreparationSignal(input, candidate);
+        return criticalPath ? [criticalPath] : [];
+      }),
+      ...corpMulticompileChoiceSignal(input, candidates),
+      ...candidates.flatMap(candidate=>{
+        const signal=selectiveVirusRemovalPlan(input,candidate);
+        return signal?[signal]:[];
+      }),
+
+      ...candidates.flatMap(candidate => {
+        const deployment = corpPaidMulticompileSignal(input, candidate);
+        return deployment ? [deployment] : [];
+      }),
+      ...candidates.flatMap(candidate => {
+        const support = corpMainSysopRootSupportSignal(input, candidate);
+        return support ? [support] : [];
+      }),
       ...[corpArchivesRootRezChoiceSignal(input, candidates)].filter(
         (signal): signal is CorpGenericDefenseSignal => signal !== undefined,
       ),
@@ -332,6 +382,23 @@ export function buildCorpDefenseNeeds({
           );
           return rescue ? [rescue] : [];
         }
+        const partition = partitionTrashProtectionSignal(input, candidate);
+        if (partition) return [partition];
+        const restructured = innermostHqIceOperationDefenseSignal(
+          input,
+          candidate,
+        );
+        if (restructured) return [restructured];
+        const redistribution = iceRedistributionOperationSignal(input, candidate);
+        if (redistribution) return [redistribution];
+
+        const preparation = normalMaintenanceSupportSignal(
+          input,
+          candidate,
+          scoreProjects,
+          centralDefenseAllocation,
+        );
+        if (preparation) return [preparation];
         const maintenanceRepair = iceMaintenanceRepairSignal(
           input,
           candidate,
@@ -468,8 +535,13 @@ export function buildCorpDefenseNeeds({
               route?.progressKind === "score_material_capacity_release" ||
               route?.progressKind === "staged_central_defense") &&
             hasActiveCentralStop(input, serverId)
-          )
+          ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "existing_stop",
+            });
             return [];
+          }
           const remoteProtectionParent =
             residentRemoteProtectionProject?.serverId === serverId
               ? residentRemoteProtectionProject
@@ -517,24 +589,37 @@ export function buildCorpDefenseNeeds({
                 route?.progressKind === "score_material_capacity_release")) ||
               selectedScoreProtectionPrecedesAdditionalCentralLayer)
           ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: selectedScoreProtectionPrecedesAdditionalCentralLayer
+                ? "score_precedes_layer"
+                : "score_precedes_capacity",
+            });
             return [];
           }
           if (!route) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "no_install_projection",
+            });
+            // In an isolated site comparison, income and other discretionary
+            // projects are competing proposals, not reasons to hide this one.
+            const compareSite =
+              comparisonSite === serverId && !!boundRemoteProtectionParent;
             const layeredRemoteParent = corpLayeredIceStagingParent(
               scoreProtectionProjects,
               remoteProjects,
               serverId,
-              corpScoreProtectionHasMaterialImmediateLiquidityAlternative(
-                input,
-                candidates,
-              ),
-              exactExecutableScoreProjectAvailable,
+              !compareSite &&
+                corpScoreProtectionHasMaterialImmediateLiquidityAlternative(
+                  input,
+                  candidates,
+                ),
+              !compareSite && exactExecutableScoreProjectAvailable,
             );
             const coherentScorePlanPrecedesQualitativeStaging =
               (serverId === "hq" || serverId === "rd") &&
               scorePlanPrecedesRedundantCapacityDefense(serverId);
-            const boundScoreProtectionPrecedesQualitativeStaging =
-              selectedScoreProtectionSignals.length > 0;
             const protectedScoreProjectPrecedesQualitativeStaging =
               layeredRemoteParent === undefined &&
               scoreProjects.some(
@@ -555,6 +640,20 @@ export function buildCorpDefenseNeeds({
               (serverId === "hq" || serverId === "rd") &&
               readKnownCorpCentralAgendaThreat({ input, serverId })?.threat ===
                 "terminal";
+            // The score project may keep priority if this central already
+            // has a stop or a protection reserve we can pay on this board.
+            const boundScoreProtectionPrecedesQualitativeStaging =
+              !compareSite &&
+              selectedScoreProtectionSignals.length > 0 &&
+              (!terminalCentralExposure ||
+                hasActiveCentralStop(input, serverId) ||
+                corpServerProtectionClaims(input, undefined, {
+                  centralOnly: true,
+                }).claims.some(
+                  (claim) =>
+                    claim.serverId === serverId &&
+                    claim.credits <= input.playerView.own.credits,
+                ));
             const exactBoundDefenseAlternativeExists =
               input.playerView.servers.some(
                 (candidateServer) =>
@@ -620,8 +719,13 @@ export function buildCorpDefenseNeeds({
             targetCentralThreat !== undefined &&
             targetCentralThreat !== "terminal" &&
             stalledCentralSaving(input, route.rezFundingGap)
-          )
+          ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "stalled_funding",
+            });
             return [];
+          }
           // Funding a full-price central rez over several turns can wait for
           // a single funded search. Preserve current stops and terminal defense.
           if (
@@ -631,8 +735,13 @@ export function buildCorpDefenseNeeds({
             route.rezFundingGap > input.playerView.own.clicks &&
             targetCentralThreat !== undefined &&
             targetCentralThreat !== "terminal"
-          )
+          ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "funded_search_first",
+            });
             return [];
+          }
           // On the last click a funded agenda also frees one HQ slot. An
           // unrezzable first layer cannot stop the imminent access.
           if (
@@ -658,8 +767,13 @@ export function buildCorpDefenseNeeds({
                 corpScoreProtectionIsSatisfied(input, project)
               );
             })
-          )
+          ) {
+            exclusions?.push({
+              actionId: candidate.actionId,
+              reason: "protected_opening_first",
+            });
             return [];
+          }
           if (
             (serverId === "hq" || serverId === "rd") &&
             route.disposition === "funding_only" &&
@@ -754,6 +868,15 @@ export function buildCorpDefenseNeeds({
                 project.conversion?.runnerStealIsMatchpoint === true,
             );
           if (unfundedOrdinaryCentralStaging) return [];
+          const centralPair =
+            centralPressure === "material" && !boundRemoteProtectionParent
+              ? centralPairBudget(
+                  input,
+                  serverId,
+                  centralDefenseAllocation,
+                  route,
+                )
+              : undefined;
           const terminalCentralInstallIsImmediatelyRelevant =
             centralPressure === "terminal" &&
             (route.progressKind === "engine_certified_access" ||
@@ -796,6 +919,7 @@ export function buildCorpDefenseNeeds({
                 route.progressKind === "staged_central_defense" &&
                 route.rezFundingGap > 0 &&
                 corpVisibleHandHasActionIceRezSupport(input),
+              ...(centralPair ? { centralPair } : {}),
               installRoute: route,
               value:
                 route.progressKind === "engine_certified_access"
@@ -911,6 +1035,11 @@ export function buildCorpDefenseNeeds({
         corpTraceStartBoostSignal(input, candidates),
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
+        corpSuccessfulRunIceStrainSignal(input, candidates),
+        corpSuccessfulRunGripShuffleSignal(input, candidates),
+        corpMaintenancePairStrainRepairSignal(input, candidates),
+        corpStartSubtypeStrainRepairSignal(input, candidates),
+        corpMaintenanceChoiceSignal(input, candidates),
         corpIceReserveChoiceSignal(input, candidates),
       ].filter((s): s is CorpGenericDefenseSignal => s !== undefined),
       ...corpRestrictedRezDefenseSignals(input, scoreProjects),
@@ -920,14 +1049,28 @@ export function buildCorpDefenseNeeds({
       ...(runRedirectDefenseChoice ? [runRedirectDefenseChoice] : []),
       ...[
         corpRezOrTrashDefenseChoiceSignal(input, candidates, scoreProjects),
+        temporaryNamedIceRezSignal(input, candidates),
       ].filter(
         (signal): signal is CorpGenericDefenseSignal => signal !== undefined,
       ),
       ...corpProgramTrashDefenseSignals(input, candidates),
       ...corpInstalledBreakerCounterSignals(input, candidates),
       ...corpTraceHardwareTrashDefenseSignals(input, candidates),
+      ...corpSysopRootSupportSignals(input, candidates),
       ...corpSubroutineModeDefenseSignals(input, candidates),
+      ...corpPaidRunSubroutineDefenseSignals(input, candidates),
+      ...corpPaidBreakCountertraceSignals(input, candidates),
+      ...corpAardvarkInterceptionSignals(input, candidates),
+      ...corpCriticalPathChoiceSignal(input, candidates),
+      ...runnerBadPublicityDefenseSignal(input, candidates),
+      ...corpIceProtectionAndRecoverySignals(input, candidates),
       ...corpScoredIceInstallDefenseSignals(input, candidates),
+      ...candidates.flatMap((candidate) => {
+        const assessed = assessPaidFortIceStrength(
+          input, candidate, scoreProjects, centralDefenseAllocation,
+        );
+        return assessed?.signal ? [assessed.signal] : [];
+      }),
     ]);
   const genuineCurrentDefenseThreat = mergedDefenseNeeds.some(
     (signal) =>
@@ -972,6 +1115,8 @@ export function buildCorpDefenseNeeds({
 
 export function buildCorpDefenseProtectionSignals({
   scoreProjects: initialScoreProjects,
+  resources,
+  compareOrders,
   input,
   residentScoreAgendaInstanceId,
   candidates,
@@ -983,6 +1128,8 @@ export function buildCorpDefenseProtectionSignals({
   defenseDrawAttemptConsumed,
 }: {
   scoreProjects: readonly CorpScoreProjectSignal[];
+  resources?: import("../../plans/corp-resource-probe").CorpResourceObserver;
+  compareOrders?: boolean;
   input: AiDecisionInput;
   residentScoreAgendaInstanceId: string | undefined;
   candidates: readonly ActionSemanticCandidate[];
@@ -1032,8 +1179,40 @@ export function buildCorpDefenseProtectionSignals({
     .sort(compareCorpScoreProtectionProjects);
   const scoreProtectionRouteScans = scoreProtectionProjects.map((project) => ({
     project,
-    scan: corpScoreProtectionInstallRouteScan(input, candidates, project),
+    scan: corpScoreProtectionInstallRouteScan(
+      input,
+      candidates,
+      project,
+      resources?.route,
+    ),
   }));
+  if (resources) {
+    for (const { project, scan } of scoreProtectionRouteScans) {
+      const state = scan.directInstallRouteState;
+      resources.scan(
+        project,
+        state.knowledge === "unknown" ? "unknown" : state.disposition,
+        scan.fundingGap,
+      );
+    }
+  }
+  const allocationOffers =
+    resources || compareOrders
+      ? observeCorpAllocationOffers(
+          input,
+          candidates,
+          centralDefenseAllocation,
+          scoreProtectionRouteScans,
+          (actionId, fort, assessment) =>
+            resources?.initialCenter(
+              actionId,
+              fort,
+              assessment,
+              initialScoreProjects,
+            ),
+        )
+      : undefined;
+  if (allocationOffers) resources?.beforeSelection(allocationOffers);
   const hasResidentScoreProtectionProject = scoreProtectionProjects.some(
     (project) =>
       project.serverId !== undefined &&
@@ -1163,6 +1342,7 @@ export function buildCorpDefenseProtectionSignals({
       project.serverId === "new_remote" &&
       hasResidentScoreProtectionProject
     ) {
+      resources?.examine(project, "resident_project");
       continue;
     }
     if (
@@ -1171,8 +1351,10 @@ export function buildCorpDefenseProtectionSignals({
       project.uncertainty?.currentActionScope === "exact_install_only" &&
       (project.fundingGap ?? 0) === 0
     ) {
+      resources?.examine(project, "direct_install_only");
       continue;
     }
+    resources?.examine(project, "examined");
     if (scan.productiveRoutes.length > 0) {
       selectedScoreProtectionSignals.push(
         ...scan.productiveRoutes.map(({ candidate, projection }) => ({
@@ -1456,6 +1638,7 @@ export function buildCorpDefenseProtectionSignals({
     ),
   );
   return {
+    allocationOffers,
     scoreProjects,
     terminalRezReserveSignals,
     exactScoreProtectionInstallActionIds,

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { currentPostPassCounterPreparation } from "../../actions/post-pass-counter-preparation";
 import { getStructuredBreakerProfileForCard } from "../../breaker-ontology-consumer";
@@ -29,7 +30,8 @@ export function postPassCounterOpportunity(
     for (const consumer of consumers.filter(
       (c) => c.rezzed && !c.maintenance,
     )) {
-      const rig = (input.playerView.own.rig ?? []).filter(
+      const bindingRig = input.playerView.own.rig ?? [];
+      const rig = bindingRig.filter(
         (c) =>
           c.instanceId === consumer.instanceId ||
           !getStructuredBreakerProfileForCard(c.definitionId)?.coverage?.length,
@@ -39,9 +41,12 @@ export function postPassCounterOpportunity(
           [ice],
           rig,
           runnerRunPathCreditBudgetWithVisiblePools(cash, rig),
-          server.root,
+          visibleInstalledRoot(server),
           input.playerView.opponent.credits,
-          visibleRunnerPathTraceContext(input),
+          {
+            ...visibleRunnerPathTraceContext(input),
+            conditionalStrengthBindingRig: bindingRig,
+          },
         );
         if (
           !path.canReachAccess ||
@@ -63,6 +68,7 @@ export function postPassCounterOpportunity(
         beforeCost > afterCost
       )
         return {
+          serverId: server.id,
           consumerId: consumer.instanceId,
           activationCost: q.price,
           targetIceId: target.targetIceId,

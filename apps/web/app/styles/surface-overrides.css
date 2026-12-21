@@ -1,0 +1,57 @@
+.server,
+.stat,
+.deckMini,
+.simulationResult,
+.deckValidation,
+.catalogMetaGrid span,
+.deckEmpty,
+.event {
+  background: var(--section-bg);
+}
+
+.catalogItem:hover,
+.catalogItem.active {
+  background: var(--catalog-active-bg);
+}
+
+.catalogItem.active strong {
+  color: var(--catalog-active-text);
+}
+
+.server {
+  min-height: 0;
+  border-color: color-mix(in srgb, var(--corp-zone-accent), var(--line) 52%);
+  background:
+    linear-gradient(
+      color-mix(in srgb, var(--corp-status-accent), transparent 84%),
+      color-mix(in srgb, var(--corp-status-accent), transparent 84%)
+    ),
+    color-mix(in srgb, var(--corp-status-accent), var(--section-bg) 78%);
+}
+
+.lane {
+  border-color: var(--lane-border);
+  background: var(--lane-bg);
+}
+
+.server .lane {
+  border-color: color-mix(
+    in srgb,
+    var(--corp-zone-accent),
+    var(--lane-border) 55%
+  );
+  background: color-mix(in srgb, var(--corp-status-accent), var(--lane-bg) 82%);
+}
+
+.server .serverLead {
+  border-right-color: color-mix(
+    in srgb,
+    var(--corp-zone-accent),
+    transparent 56%
+  );
+}
+
+.corpHqHandPanel {
+  border-color: color-mix(in srgb, var(--corp-zone-accent), var(--line) 52%);
+  background: color-mix(in srgb, var(--corp-status-accent), var(--lane-bg) 82%);
+}

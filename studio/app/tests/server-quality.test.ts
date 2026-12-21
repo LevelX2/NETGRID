@@ -14,6 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
+import { CardEditions } from "../src/card-editions.ts";
 import { StudioStore } from "../src/store.ts";
 import { StudioController } from "../src/controller.ts";
 import { createStudioServer } from "../src/server.ts";
@@ -324,6 +325,81 @@ async function fixture(
     sourceRepository: temporary,
   };
 }
+
+test("Deutsche Prüfkarten binden Bild und Druck an die gespeicherte Fassung", async (t) => {
+  const f = await fixture(t);
+  const { cookie } = await f.session();
+  f.store.editions = new CardEditions(repository);
+  const edition = f.store.catalog("main");
+  f.store.saveEdition(edition);
+  const url = "/api/review-card/" + edition.digest + "/";
+  for (const number of ["MW-R24", "097", "C015"]) {
+    const card = edition.cards.find((c) => c.number === number)!;
+    const reply = await f.request(url + card.definitionId + ".webp", {
+      cookie,
+    });
+    assert.equal(reply.status, 200, number);
+    assert.equal(reply.headers["content-type"], "image/webp");
+    assert.equal(reply.binary.toString("ascii", 8, 12), "WEBP");
+    assert.throws(
+      () =>
+        f.store.editions!.germanCardImage(
+          {
+            ...edition,
+            cards: [{ ...card, facts: { ...card.facts, printingId: "other" } }],
+          },
+          card.definitionId!,
+        ),
+      { code: "REVIEW_IMAGE_UNAVAILABLE" },
+    );
+    assert.throws(
+      () =>
+        f.store.editions!.germanCardImage(
+          { ...edition, cards: [{ ...card, origin: "draft" }] },
+          card.definitionId!,
+        ),
+      { code: "REVIEW_IMAGE_UNAVAILABLE" },
+    );
+  }
+  assert.equal(
+    (await f.request(url + "99999999.webp", { cookie })).status,
+    404,
+  );
+  assert.equal(
+    (await f.request(url + "681.webp?file=other", { cookie })).status,
+    400,
+  );
+  assert.equal(
+    (await f.request("/api/review-card/main/681.webp", { cookie })).status,
+    400,
+  );
+});
+
+test("Kartenbezüge laden nur die nummerierten und per ID genannten Karten der gespeicherten Fassung", async (t) => {
+  const f = await fixture(t);
+  const { cookie } = await f.session();
+  const digest = "a".repeat(64);
+  const cards = [
+    { number: "MW-C16", id: "card:mw-c16" },
+    { number: "C015", id: "card:definition-19" },
+    { number: "MW-C160", id: "card:mw-c160" },
+  ];
+  t.mock.method(f.store, "catalog", (mode: string) => {
+    assert.equal(mode, digest);
+    return { digest, cards, sets: [] };
+  });
+  const reply = await f.request(
+    "/api/catalog?mode=" +
+      digest +
+      "&references=MW-C16%2Ccard%3Adefinition-19%2Ccard%3Amw-c16",
+    { cookie },
+  );
+  assert.equal(reply.status, 200);
+  assert.deepEqual(JSON.parse(reply.text), {
+    digest,
+    cards: cards.slice(0, 2),
+  });
+});
 
 test("Steuerungsbefehle und Änderungssignale laden keine vollständige Studioansicht", async (t) => {
   const f = await fixture(t);

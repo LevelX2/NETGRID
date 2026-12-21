@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action + trash 1 chip from your hand: Place 1 other piece of hardware from your heap face up on this card as a spare part. Use only if there is no spare part here.\nThe spare part is not installed; its abilities are inactive.\nAt the start of your turn, you may install the spare part without spending an additional action. Reduce its installation cost by 2 credits, to a minimum of 0.\nWhen this resource becomes uninstalled, put its spare part into your heap.",
+      "1 action: Set aside 1 piece of hardware from your heap face up on this resource as a spare part (limit 1).\nAt the start of your turn, you may install the spare part without spending an additional action. Reduce its installation cost by 2 credits, to a minimum of 0.\nWhen this resource becomes uninstalled, put its spare part into your heap.",
     localizations: {
+      fr: {
+        title: "Atelier sous la voie quatre",
+        rulesText:
+          "1 action : Mettez de côté 1 carte de matériel de votre tas, face visible, sur cette ressource comme pièce de rechange (limite : 1).\nAu début de votre tour, vous pouvez installer cette pièce sans dépenser d’action supplémentaire. Réduisez son coût d’installation de 2 crédits, sans descendre sous 0.\nLorsque cette ressource cesse d’être installée, placez sa pièce de rechange dans votre tas.",
+      },
       de: {
         title: "Werkstatt unter Gleis vier",
         rulesText:
-          "1 Aktion + trashe 1 Chip aus deiner Hand: Lege 1 andere Hardware aus deinem Heap offen als Ersatzteil auf diese Karte. Nur verwendbar, wenn hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.\nZu Beginn deines Zuges darfst du das Ersatzteil ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.\nWenn diese Ressource die Installation verlässt, lege ihr Ersatzteil in deinen Heap.",
+          "1 Aktion: Lege 1 Hardwarekarte aus deiner Ablage offen als Ersatzteil auf diese Karte (max. 1).\nZu Beginn deines Zuges darfst du das Ersatzteil ohne zusätzliche Aktion installieren. Senke dabei seine Installationskosten um 2 Credits, mindestens auf 0.\nWenn diese Ressource die Installation verlässt, lege ihr Ersatzteil in deine Ablage.",
       },
     },
   },
@@ -51,13 +56,12 @@ export const cardSpec = {
       addressability: ["plan", "action", "choice", "quote", "debug"],
       timing: "owner_main_outside_run",
       fromZone: "heap",
-      trashGripSubtype: "chip",
       target: ["hardware"],
       capacity: 1,
       actions: 1,
       resolveAt: "next_owner_turn_start",
       saleCredits: null,
-      retainOnDecline: true,
+      decline: "keep",
       installDiscount: 2,
       installActions: 0,
       onSourceLeave: "return_to_heap",

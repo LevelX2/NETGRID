@@ -9,16 +9,47 @@ import { readCorpCounterBankPreparationQuote } from "../../plans/corp-counter-ba
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
+import { withCorpSameTurnScoreDefenseReserve } from "./score-reserve-restoration";
 
-/** Preserve an admitted score and cash a second, separately bound marker
- * before the last advance closes the paid-ability window. */
-export function withCorpDistributedCounterCashout(
+type CounterCashout = CorpScoreProjectSignal & { actionIds: [string] };
+
+/** Keep one project per agenda. Only an admitted cashout displaces the
+ * advance. A rejected one must not lend its payout to the direct route. */
+export function admitCorpScoreWithCounterCashout(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   project: CorpScoreProjectSignal,
   counterBankProjects: readonly CorpScoreProjectSignal[],
   ambushes: readonly CorpAmbushSignal[],
 ): CorpScoreProjectSignal {
+  const proposed = proposeCounterCashout(
+    input,
+    candidates,
+    project,
+    counterBankProjects,
+    ambushes,
+  );
+  if (!proposed) return withCorpSameTurnScoreDefenseReserve(input, project);
+  const assessed = withCorpSameTurnScoreDefenseReserve(input, proposed);
+  if (assessed.feasible) return assessed;
+
+  return {
+    ...withCorpSameTurnScoreDefenseReserve(input, project),
+    rejectedCounterCashout: {
+      stateVersion: input.playerView.stateVersion,
+      actionId: proposed.actionIds[0],
+      evidenceCode: assessed.evidenceCode,
+    },
+  };
+}
+
+function proposeCounterCashout(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  project: CorpScoreProjectSignal,
+  counterBankProjects: readonly CorpScoreProjectSignal[],
+  ambushes: readonly CorpAmbushSignal[],
+): CounterCashout | undefined {
   const view = input.playerView;
   const cost = project.sameTurnConversionResourceCost;
   const agendaId = project.agendaInstanceId;
@@ -41,7 +72,7 @@ export function withCorpDistributedCounterCashout(
     (view.own.installRezOnlyCredits ?? 0) > 0 ||
     cost.credits > view.own.credits
   )
-    return project;
+    return undefined;
 
   const advance = currentAction(input, project.actionIds[0]!);
   if (
@@ -49,7 +80,7 @@ export function withCorpDistributedCounterCashout(
     advance.source !== agendaId ||
     !hasOnlyFixedCosts(advance, 1, 1)
   )
-    return project;
+    return undefined;
 
   // The existing Score bank projects already exclude protected investments,
   // transfers claimed by a current score and unexposed decoys.
@@ -89,7 +120,7 @@ export function withCorpDistributedCounterCashout(
   // Placing the marker spends one ordinary advance. The extra card must
   // already be in an overfull HQ, and the payout must fit before the last click.
   if (cost.clicks < 2 || view.own.gripOrHq.length <= view.own.maxHandSize)
-    return project;
+    return undefined;
   const bankIds = view.servers.flatMap((server) => {
     if (
       !isRemoteServerId(server.id) ||
@@ -127,7 +158,7 @@ export function withCorpDistributedCounterCashout(
         : [];
     });
   });
-  if (bankIds.length !== 1) return project;
+  if (bankIds.length !== 1) return undefined;
 
   const operation = candidates.find((candidate) => {
     if (candidate.semanticActionType !== "score_conversion.place_advancement")
@@ -145,7 +176,7 @@ export function withCorpDistributedCounterCashout(
       hasOnlyFixedCosts(action, 1, 1)
     );
   });
-  if (!operation) return project;
+  if (!operation) return undefined;
   const action = currentAction(input, operation.actionId)!;
   return {
     ...cashPreservingScoreHead(
@@ -199,7 +230,7 @@ function cashPreservingScoreHead(
   semanticActionType: ActionSemanticCandidate["semanticActionType"],
   creditsBeforeScorePayout: number,
   evidenceCode: string,
-): CorpScoreProjectSignal {
+): CounterCashout {
   const { sameTurnConversionResourceCost: _fixedRouteCost, ...score } = project;
   return {
     ...score,

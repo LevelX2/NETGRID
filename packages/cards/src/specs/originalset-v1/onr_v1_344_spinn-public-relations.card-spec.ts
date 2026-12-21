@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Relations publiques Spinn®",
+        rulesText:
+          "Au début de chacun de vos tours, prenez [1] sur Relations publiques Spinn® s’il reste des crédits sur cette carte.\nA: Placez [3] de la banque sur Relations publiques Spinn®.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_add_hosted_credits",
+            ),
+            actionLabel: "Placer 3 crédits sur cette carte",
+          },
+        ],
+      },
       de: {
         title: "Spinn®-PR-Agentur",
         rulesText:

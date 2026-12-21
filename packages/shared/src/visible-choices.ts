@@ -10,7 +10,8 @@ import type { VisibleCard } from "./visible-card";
 import type { MaintenanceEntryCostDefinition } from "./card-definitions";
 import type { VisibleEffectiveSubroutine } from "./ice-quotes";
 import type { LegalActionPayload } from "./action-payload";
-import type { Side } from "./game-types";
+import type { CounterType, Side } from "./game-types";
+import type { PublicCounterMutationScope } from "./events";
 
 export const CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION =
   "corp-optional-rez-choice-quote-v2" as const;
@@ -60,10 +61,31 @@ export type CardToGripSearchFilter =
   | "hardware"
   | "program"
   | "non_icebreaker_program"
+  | "cyberpunk_resource"
+  | "resource"
   | "faceup_program"
   | "any_card";
 
+/** Corp-private, current native price and immediate interruption comparison. */
+export type CorpAardvarkInterceptionQuote = {
+  choiceId: string;
+  actionId: string;
+  stateVersion: number;
+  runId: import("./identifiers").RunId;
+  serverId: Exclude<ServerId, "new_remote">;
+  sourceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  breakerId: CardInstanceId;
+  breakerDefinitionId: CardDefinitionId;
+  iceId: CardInstanceId;
+  rezCredits: number;
+  payableWithCredits: boolean;
+  /** A currently available ETR break is prevented, not a future run prediction. */
+  interruptsStopBreak: boolean;
+};
+
 export type VisibleChoiceOption = ChoiceOption & {
+  corpAardvarkInterceptionQuote?: CorpAardvarkInterceptionQuote;
   runnerRunPaymentQuote?: RunnerRunPaymentQuote;
   corpRunStartOptionQuote?: CorpRunStartOptionQuote;
   runnerPreventionQuote?: RunnerPreventionOptionQuote;
@@ -144,8 +166,32 @@ export function programInstallMemoryForSelection(
   return { ...destination, selectedMemoryFreed };
 }
 
-export type VisibleChoiceRequest = Omit<ChoiceRequest, "side" | "options"> & {
+export type VisibleChoiceRequest = Omit<
+  ChoiceRequest,
+  "side" | "options" | "negotiatedExchange"
+> & {
   side: Side;
+  negotiatedVirusOffer?: {
+    price: number;
+    counters: {
+      type: CounterType;
+      scope: PublicCounterMutationScope;
+      mandatoryDrawReduction: number;
+    }[];
+  };
+  negotiatedExposureOffer?: {
+    creditsPerExposure: number;
+    positions: {
+      serverId: ServerId;
+      area: "root" | "ice";
+      index: number;
+      known: boolean;
+    }[];
+  };
+  negotiatedAgendaOffer?: {
+    targetCount: number;
+    knownTargets: { definitionId: CardDefinitionId; controller: Side }[];
+  };
   programInstallMemory?: ProgramInstallMemoryTarget & {
     daemonTargets?: (ProgramInstallMemoryTarget & {
       hostOnCardId: CardInstanceId;

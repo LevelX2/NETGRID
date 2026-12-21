@@ -10,6 +10,57 @@
   Constructed und 1/15, eigene Agenda-Policies, Unique, gemeinsame Prüfung in
   beiden Editoren und verbindlicher Format-/Poolkontext im Match.
 
+## Deckleistung in Auswahl und Editor
+
+[Deckleistung messen und beurteilen](deck-performance.md) erklärt das
+Messziel, die bisherigen Vergleichsreihen, die Grenzen der Kennzahlen und
+die offenen Fragen für die Weiterarbeit.
+
+Über „Deckleistung“ öffnet sich die Auswertung für das ausgewählte Standarddeck
+oder ein eigenes Deck. Im Kontomodus beziehen sich die Messungen auf den
+gespeicherten Stand. Vor dem Abruf geänderte Entwürfe speichern. Die
+Zufallsauswahl hat noch keine feste Liste. Sie zeigt deshalb keinen Abruf an.
+
+Deckauswahl und Editor zeigen für jede der fünf Kennzahlen den Durchschnitt
+als blau schraffierten Balken wie im [Ergebnisdialog](deck-performance.md#deckleistung-nach-spielende).
+Beim Tempo bedeutet ein kürzerer Balken einen früheren Start. Aufklappen
+zeigt den genauen Wert, die Einheit und die Erklärung der Kennzahl.
+
+`POST /api/decks/performance` liest beim Öffnen über den Deckschlüssel die
+fertige Wertung aus `deck_performance_summaries`. Der Abruf liest keine
+Partienzeilen. Die Antwort enthält für „KI“ und „Mensch“ jeweils höchstens eine
+Zusammenfassung mit den [fünf Kennzahlen und Fallzahlen](../../runbooks/ai-selfplay-evidence-registry.md#kennzahlen-in-messfassung-3).
+Die Abfrage startet keine Partie und gibt keine Einzelspiele, Gegnerlisten,
+Spielernamen, Seeds oder Listenhashes zurück.
+Der Entwicklungscheckout liest die zentrale Registry. Jede Windows-Installation
+und der private Linux-Server lesen ihre eigene dauerhafte Messdatei. Neue
+[KI-Referenzen für Standarddecks](../../runbooks/ai-selfplay-evidence-registry.md#installierte-versionen-und-referenzpartien)
+ergänzen beim Start die Partien dieser Installation. Ausgeschlossene
+Code-Stände bleiben bei der Wertung unberücksichtigt. Der tägliche Abruf
+vom VPS läuft weiterhin in Richtung der lokalen Registry. In Gegenrichtung
+enthält das private Linux-Paket die [geprüften KI-Partien aus dem Decklabor](../../runbooks/deck-lab.md#automatischer-abgleich).
+
+- Bei Standarddecks prüft der Server Katalog-ID, Version und Listenhash.
+  Kontodecks lädt er unter der angemeldeten Konto-ID. Für die Dateien der
+  lokalen Gastbibliothek sind nur im lokalen Profil die eigene ID, die Seite,
+  die Identität und die Kartenzahlen der gewählten Liste zulässig.
+  Eine Kopie mit neuer ID und eine inhaltlich veränderte Liste übernehmen
+  keine Ergebnisse der Vorlage.
+- Maßgeblich ist, wer das gewählte Deck gespielt hat. „Mensch“ umfasst alle
+  menschlichen Spieler dieser Liste. Jede Steuerung zeigt die Gesamtzahl der
+  Partien und zählt jede unterschiedliche gegnerische Kartenliste einmal.
+  Bei einer bis vier Partien weist der Dialog auf die geringe Datenbasis hin.
+- Beim Speichern und Importieren berechnet die gemeinsame Messlogik die
+  Kennzahlen aus den ausgewählten Partien der betroffenen Decks.
+  Spielformat, Punkteziel, KI-Stärke, Gegnersteuerung und Softwarestand
+  teilen die Anzeige nicht weiter auf. Die detaillierte Auswertung per CLI
+  behält ihre Vergleichsgruppen.
+- Der Dialog bevorzugt eine überprüfte Nachmessung der Fassung 3 gegenüber
+  Fassung 2 desselben Spiels. Beide Datensätze bleiben für die getrennte
+  historische Auswertung per CLI erhalten. Fehlende Werte erhalten einen Hinweis,
+  eine gemessene Null eine Markierung am Nullpunkt. Abweichende Fallzahlen
+  und ausgebliebene Starts stehen direkt an der Kennzahl. Ohne vergleichbare Partien erscheint ein eigener Hinweis.
+
 ## Zweck und Kuration der Standarddecks
 
 Standarddecks sollen spielbare Konzepte vermitteln und den Kartenpool zum
@@ -25,21 +76,76 @@ finanzierbare Nutzung oder Beitrag zum Spielplan erfüllt den Testzweck nicht.
 Diese redaktionelle Prüfung gehört zum Deckumbau und benötigt keinen
 zusätzlichen Freigabeprozess.
 
+### Neues Standarddeck anlegen
+
+Lege für jedes neue Standarddeck bei der Aufnahme in den aktiven Katalog
+unter seiner `standardDeckId` im [Namenskatalog](../../../apps/web/i18n/standard-deck-names.json)
+einen Namen auf Deutsch (`de`), Englisch (`en`) und Französisch (`fr`) fest.
+Übersetze redaktionelle Zusätze und behalte historische Originaltitel und
+Personennamen gemäß dem [Sprachvertrag](../localization/translatable-ui.md#namen-der-standarddecks) bei.
+
+Der [Katalogtest](../../../apps/web/i18n/standard-deck-names.test.ts) prüft
+für alle aktiven Standarddecks, ob die drei Namen vorhanden und nicht leer sind.
+
+## Chrysalid Matrix und Repeat Intrusion Patterns
+
+[Acht Standarddecks in Revised Constructed](chrysalid-rip-standard-decks.md)
+stellen pro Set zwei Runner- und zwei Korp-Spielweisen vor.
+
 ## Wartungsfenster in Revised Constructed
 
-Vier Standarddecks bestehen vollständig aus Wartungsfenster. Je 45 Karten,
-18 Agendapunkte pro Korp und der Pool `maintenance-window` genügen für alle
-vier Paarungen. Die Spielanleitungen sind auf Deutsch und Englisch verfügbar.
+Die [sechs Decklisten im Vergleich](maintenance-window-standard-decks.md)
+zeigen die Stückzahlen für drei Runner- und drei Korp-Decks. Jedes enthält
+45 Karten ausschließlich aus `maintenance-window`. Jede Korp spielt
+18 Agendapunkte. [Katalog](../../../data/decks/standard-deck-catalog-1.0.0.json)
+und [DE-/EN-Anleitungen](../../../data/decks/standard-deck-guides-2.0.0.json)
+führen Stückzahlen, Eröffnung, Spielplan und Grenzen.
 
-| Seite | Deck | Entscheidung im Spiel |
-| --- | --- | --- |
-| Runner | Umweg übers Archiv | Lohnt sich der Umweg für Rückholfaden und den Blick ins HQ oder genügt der Graumarkt für den nächsten Mehrfachzugriff? |
-| Runner | Restwert-Express | Pico T-5 selbst installieren oder als Chip für den Wiedereinbau einer Aster B-3 zurückhalten? |
-| Korp | Noch eine Tür | Das ICE im Archiv sofort für die Servicebucht reservieren oder später über Reservehalle Delta an einem anderen Fort einsetzen? |
-| Korp | Zoll oder Zunder | Das Außendienstbudget als Einkommen nutzen oder für einen getaggten Runner aufbewahren? |
+| Seite | Deck | Version | Was trägt den Plan? |
+| --- | --- | --- | --- |
+| Runner | Umweg übers Archiv | 1.2.0 | Geisterstadt sammelt bei Archiv-Runs Marker für Umgehungen. Rückholfaden birgt Programme. Dreibrücken bezahlt Besuche verschiedener Zentralen. Elster fängt verbrauchte Programme auf. |
+| Runner | Restwert-Express | 1.2.0 | 13 Hardwarekarten, vier Verkäufe und drei Werkstätten versorgen Spindel S-2. Die zweite Wirbelsäule spart Aktionen. Für Frisch zusammengesteckt bleibt ein eigenes Installationsziel auf der Hand. |
+| Runner | Gestohlenes Feuer | 1.0.0 | Fünf Prometheus, fünf Belegschaftskassen und drei Für geleistete Dienste machen den Universalbrecher zum Kern. Panorama oder Durch die Funken nutzen ein bezahlbares Zugriffsfenster. Lazarus IX schützt die Investition. |
+| Korp | Noch eine Tür | 1.2.0 | 16 ICE. Mika Noll und Restpostenbörse speisen das Archiv. Servicebucht und Schrottfresser konkurrieren um die besten Stücke. Drei 3/2-Agenden schaffen frühe Wertungen. |
+| Korp | Zoll oder Zunder | 1.2.0 | 14 ICE. Zwei Nemesis-Abwehrzentralen ergänzen Bitte ausweisen. Verschleiß bereitet Einsatzprotokoll vor. Vier Außendienstbudgets finanzieren den Aufbau oder bestrafen Tags. |
+| Korp | Schichtwechsel | 1.0.0 | 15 ICE. Sechs 3/2-Agenden und vier Linie Neun ermöglichen schnelle Wertungen. Nordkai Leasing und Altes Serverrack finanzieren die zweite Verteidigungslinie mit Jormungand, Tribunal und Möbius. |
 
-Die Set- und Matchstarttests prüfen Katalog, Spielbarkeit, Anleitungen und
-Startaufstellungen.
+Die sechs Listen zeigen 42 verschiedene Runner- und 46 verschiedene
+Korp-Karten, darunter alle zwölf neuen Karten. Zuvor waren es 27 und 33.
+Sibyl und Bauplan nach Maß bleiben in Unlimited vertreten. Über alle
+Standarddecks steigt die Zahl verschiedener Wartungsfenster-Karten von
+96 auf 113. Die fünf Unlimited-Listen behalten ihre Stückzahlen.
+Die folgenden Messungen beziehen sich auf frühere Fassungen.
+
+### Messung mit Deckversion 1.1.0
+
+Am 13.12.2026 liefen auf `2e57bb1f0` dieselben zwölf Paarungen und 480 Seeds
+wie bei Version 1.0.0. In Revised Constructed spielten beide Seiten auf
+`hard`. Alle Partien endeten regulär und bestanden die Replay-Prüfung.
+Die Zahlen geben die Runner-Siege aus je 40 Partien an.
+
+| Runner | Noch eine Tür | Zoll oder Zunder | Panzer Division | ASD / Corp War (Kreutzer) |
+| --- | ---: | ---: | ---: | ---: |
+| Umweg übers Archiv | 24 | 26 | 24 | 7 |
+| Restwert-Express | 25 | 29 | 40 | 3 |
+| Big Dig (modernisiert) | 14 | 24 | 34 | 7 |
+
+Intern gewann Umweg übers Archiv 50 statt 51 Partien und Restwert-Express
+54 statt 66. Restwert erzielte auf HQ und F&E der beiden Set-Konzerne in
+424 statt 403 Runs einen Zugriff. Dabei sank die Zahl der Runs mit mehreren
+Zugriffen von 151 auf 103 und die der gestohlenen Agenden von 130 auf 100.
+
+Die KI installierte Fremdwartung trotz 103 Partien mit legaler Gelegenheit
+nie und spielte Materialprobe in keiner der 116 Partien mit Angebot.
+Sie installierte Wartungsrücklage in 24 Partien, rezzte und entwickelte sie
+aber nie. Die Stärke dieser Fähigkeiten bleibt damit offen. Auch Hat noch
+Restwert blieb ungespielt. Der Vergleich umfasst Änderungen an den Karten,
+Listen und der KI. Die spätere Bewertung verbrauchter Suchhardware aus
+`84ff38bf3` war noch nicht enthalten. Der Bericht mit den Einzelvergleichen
+liegt lokal unter
+`docs/Berichte/Wartungsfenster-480-v1.1.0-2e57bb1f0/Spielstaerke.md`.
+
+### Frühere Messung mit Deckversion 1.0.0
 
 Die lokale Spielstärkemessung vom 13.12.2026 auf `59a473943` prüfte
 zwölf Paarungen mit je 40 unterschiedlichen Seeds in Revised Constructed
@@ -62,10 +168,18 @@ Die Ergebnisse gelten für diese Decks und diesen KI-Stand. Der Bericht
 liegt lokal unter
 `docs/Berichte/Wartungsfenster-Spielstaerke-2026-12-13-Nachmessung-Vergleich/Spielstaerke.md`.
 
+## Panzerverbund
+
+Die lokale Variante bewahrt die neun Agenden von Panzer Division und deren
+18 Punkte. Von je 14 Exemplaren Colonel Failure und Rent-to-Own Contract
+bleiben je fünf. Vier Data Wall, drei Mazer und zwei Banpei ergänzen den
+Schutz. Neun Accounts Receivable finanzieren Aktivierungen und Wertungen.
+Die historische Liste und ihr KI-Spielplan bleiben separat.
+
 ## Historische TRQ-Listen
 
 Der Katalog enthält 62 freigegebene Listen aus den 25 Ausgaben von Top Runners’
-Quarterly, neben 66 weiteren Standarddecks. Alle haben gebundene
+Quarterly, neben 75 weiteren Standarddecks. Alle haben gebundene
 DE-/EN-Anleitungen. Heft, Seiten und PDF-Hash stehen als `source.periodical`
 bei der Liste; ausgewählte offene Alternativen und die Panzer-Anpassung sind
 explizit ausgewiesen. Nur Panzer Division wird um eine Corporate Downsizing

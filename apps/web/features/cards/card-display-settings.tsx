@@ -6,8 +6,7 @@ import { localCardImageUrl } from "./card-image-service";
 import { resolveCardDisplayText } from "./card-display-text";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import {
-  CARD_SCALE_DEFAULT_PERCENT,
-  CARD_TOOLTIP_SCALE_DEFAULT_PERCENT,
+  DEFAULT_SCALE_SETTINGS,
   normalizeCardTooltipMode,
   CARD_TOOLTIP_HOVER_OPEN_DELAY_MS,
   type CardScaleSettings,
@@ -28,15 +27,9 @@ export const CardTooltipSettingsContext = createContext<CardTooltipSettings>({
   language: "en",
 });
 
-export const CardScaleSettingsContext = createContext<CardScaleSettings>({
-  tooltipPercent: CARD_TOOLTIP_SCALE_DEFAULT_PERCENT,
-  handPercent: CARD_SCALE_DEFAULT_PERCENT,
-  archivePercent: CARD_SCALE_DEFAULT_PERCENT,
-  zonePercent: CARD_SCALE_DEFAULT_PERCENT,
-  boardPercent: CARD_SCALE_DEFAULT_PERCENT,
-  rigPercent: CARD_SCALE_DEFAULT_PERCENT,
-  specialZonePercent: CARD_SCALE_DEFAULT_PERCENT,
-});
+export const CardScaleSettingsContext = createContext<CardScaleSettings>(
+  DEFAULT_SCALE_SETTINGS,
+);
 
 export const CardImagePreferenceContext =
   createContext<CardImagePreferenceSettings>({

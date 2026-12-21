@@ -1,3 +1,5 @@
+import { definitionFor } from "../../../../engine/src/game/state/card-server-lookup";
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { GameState, CorpIceReserveQuote } from "@netgrid/shared";
 import { assessCorpBoardProtectionDelta } from "./board-protection-delta";
@@ -89,9 +91,67 @@ function choose(
   };
 }
 it.each([true, false])(
+  "reclaims Archives ICE and takes HQ ICE only when immediate HQ coverage survives (extra HQ ICE: %s)",
+  (extraHqIce) => {
+    const f = scoredIceReserveFixture(491);
+    const [archives, hq, spare] = f.targets as [string, string, string];
+    // Author only the fixture's starting zones. Score and selection both
+    // use actual native actions, with identical ICE names in both zones.
+    for (const id of [...f.state.corp.hq]) {
+      const c = f.state.cardInstances[id]!;
+      if (definitionFor(f.state, id).type !== "ice") continue;
+      removeFromAllZones(f.state, id);
+      f.state.corp.rd.push(id);
+      Object.assign(c, { zone: { side: "corp", zone: "rd" }, faceup: false });
+    }
+    for (const id of [hq, spare]) {
+      removeFromAllZones(f.state, id);
+      const zone = id === hq || extraHqIce ? "hq" : "rd";
+      f.state.corp[zone].push(id);
+      Object.assign(f.state.cardInstances[id]!, {
+        zone: { side: "corp", zone },
+        faceup: false,
+      });
+    }
+    const before = structuredClone(f.state);
+    const scored = scoreReserve(f.state, f.source);
+    expect(scored.corp.clicks).toBeGreaterThan(0);
+    expect(scored.pendingChoice?.options).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: archives,
+          metadata: expect.objectContaining({
+            iceReserveSourceZone: "archives",
+          }),
+        }),
+        expect.objectContaining({
+          id: hq,
+          metadata: expect.objectContaining({ iceReserveSourceZone: "hq" }),
+        }),
+      ]),
+    );
+    const stored = choose(scored);
+    expect(stored.selectedOptionIds[0]).toBe(archives);
+    expect(stored.selectedOptionIds).toHaveLength(extraHqIce ? 2 : 1);
+    expect(reservedIceIds(stored.state, f.source)).toEqual(
+      stored.selectedOptionIds,
+    );
+    expect(stored.state.corp.hq.some((id) => id === hq || id === spare)).toBe(
+      true,
+    );
+    expect(stored.state.corp.credits).toBe(scored.corp.credits);
+    expect(
+      replayEvents(before, stored.state.eventLog.slice(before.eventLog.length)),
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(stored.state),
+    });
+  },
+);
+it.each([true, false])(
   "assesses a spare outside unchanged inactive layers and rechecks the later budget, initially funded %s",
   (funded) => {
-    const f = scoredIceReserveFixture(705);
+    const f = scoredIceReserveFixture(635);
     for (const server of ["hq", "rd", "archives"]) {
       const id = moveCorpCardToHq(f.state, 491);
       f.state = apply(
@@ -104,7 +164,7 @@ it.each([true, false])(
       );
     }
     const scored = scoreReserve(f.state, f.source);
-    if (!funded) scored.corp.credits = 0;
+    scored.corp.credits = funded ? printedRez(635) * 2 : 0;
     const stored = choose(scored);
     expect(stored.selectedOptionIds).toHaveLength(funded ? 2 : 0);
     expect(stored.state.corp.credits).toBe(scored.corp.credits);
@@ -253,4 +313,30 @@ it("natively preserves an affordable spare whose current outer installation crea
   ]);
   expect(chosen.state.corp.credits).toBe(turn.corp.credits);
   expect(reservedIceIds(chosen.state, f.source)).toEqual([f.targets[0]]);
+});
+
+it("confirms the empty private scoring choice without a fallback decision", () => {
+  const f = scoredIceReserveFixture();
+  for (const zone of ["hq", "archives"] as const) {
+    for (const id of [...f.state.corp[zone]]) {
+      if (definitionFor(f.state, id).type !== "ice") continue;
+      removeFromAllZones(f.state, id);
+      f.state.corp.rd.push(id);
+      Object.assign(f.state.cardInstances[id]!, {
+        zone: { side: "corp", zone: "rd" },
+        faceup: false,
+      });
+    }
+  }
+  const scored = scoreReserve(f.state, f.source);
+  expect(scored.pendingChoice).toMatchObject({
+    source: "corp.ice_reserve_score",
+    minSelections: 0,
+    maxSelections: 0,
+    options: [],
+  });
+  const result = choose(scored);
+  expect(result.selectedOptionIds).toEqual([]);
+  expect(result.state.pendingChoice).toBeUndefined();
+  expect(reservedIceIds(result.state, f.source)).toEqual([]);
 });

@@ -2,6 +2,7 @@ import { validateRunnerInstalledCardCostQuote } from "./runner-installed-card-co
 import { validateRunnerRunActionQuote } from "./runner-run-action-quote";
 import { corpInstalledCardCostQuote } from "@netgrid/shared";
 import { exactCostDimension } from "../runtime/action-cost";
+import { runnerDelayedActionDamage } from "./runner-delayed-action-damage";
 import { operationIceRezCreditCost } from "./operation-ice-rez-cost";
 import {
   corpIceRezHostedCreditCost,
@@ -44,6 +45,14 @@ export function applyCostAndTimingProfiles(
 
 export function costProfileForAction(action: LegalAction): ActionCostProfile {
   const runActionQuote = validateRunnerRunActionQuote(action);
+  // The transfer window advertises the price of paying to avoid the marker
+  // on all alternatives. Only the exact native action quote binds payment.
+  const boundTransfer =
+    runActionQuote?.complete === true &&
+    runActionQuote.condition ===
+      "after_current_action_costs_and_effects_before_run_continuation"
+      ? runActionQuote
+      : undefined;
   const clickCostDimension = exactCostDimension(action, "clicks");
   const creditCostDimension = exactCostDimension(action, "credits");
   if (
@@ -68,16 +77,17 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
   const payloadCreditCost =
     numberPayload(action, "accessTrashTotalCost") ??
     numberPayload(action, "stealCost") ??
-    numberPayload(action, "paymentAmount") ??
+    (boundTransfer ? undefined : numberPayload(action, "paymentAmount")) ??
     numberPayload(action, "rezCostPaid") ??
     numberPayload(action, "corpCreditsSpent") ??
     numberPayload(action, "runnerCreditsSpent");
   const printedCreditCost =
-    creditCostDimension.status === "known"
+    boundTransfer?.price ??
+    (creditCostDimension.status === "known"
       ? creditCostDimension.explicit
         ? creditCostDimension.value
         : (payloadCreditCost ?? creditCostDimension.value)
-      : payloadCreditCost;
+      : payloadCreditCost);
   const operationRezCreditCost = operationIceRezCreditCost(action);
   if (operationRezCreditCost !== undefined && printedCreditCost === undefined)
     throw new Error("Operation play cost is not known.");
@@ -141,7 +151,9 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
         : "unknown",
     ...(variableCost !== undefined ? { variableCost } : {}),
     additionalCosts: [
-      ...additionalCostFields(action, grossCreditCost),
+      ...additionalCostFields(action, grossCreditCost).filter(
+        (field) => !boundTransfer || field !== "paymentAmount",
+      ),
       ...maintenanceCostFields(action),
       ...(validateRunnerInstalledCardCostQuote(action) ||
       corpInstalledCardCostQuote(action) ||
@@ -320,6 +332,11 @@ function selfDamageForAction(
   action: LegalAction,
 ): NonNullable<ActionCostProfile["selfDamage"]> {
   if (action.side !== "runner" || hasOpposingDamageRecipient(action)) return [];
+  const delayed = runnerDelayedActionDamage(action);
+  if (delayed)
+    return [
+      { type: delayed.delayedDamageType, amount: delayed.delayedDamageAmount },
+    ];
   const amount = numberPayload(action, "damageAmount");
   if (amount === undefined || amount <= 0) return [];
   return [

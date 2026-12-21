@@ -1,3 +1,4 @@
+import type { ApiAdminInvitation, ApiInvitationAction } from "@netgrid/shared";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { envValue, LOCAL_DEFAULT_TOKEN_SALT } from "./internet-hardening";
@@ -62,10 +63,12 @@ export type AccountCredentialRecord = {
 export type AccountInviteRecord = {
   inviteId: string;
   inviteTokenHash: string;
-  targetAccountId: string;
+  targetAccountId?: string;
   createdByAccountId?: string;
+  note?: string;
+  redeemedByAccountId?: string;
   createdAt: string;
-  expiresAt: string;
+  expiresAt: string | null;
   usedAt?: string;
   revokedAt?: string;
 };
@@ -121,7 +124,92 @@ export type AccountSessionAuthResult =
   | { ok: true; account: AccountSelfView; session: AccountSessionSelfView }
   | { ok: false; errorCode: AccountSessionAuthErrorCode };
 
+export type ManageInvitation = {
+  adminId: string;
+  inviteId: string;
+  expectedStatus: string;
+  action: ApiInvitationAction;
+  now: string;
+};
+type ManagementResult = { deletedAccountId?: string } | undefined;
+
+type RegistrationRow = {
+  invite_id: string;
+  created_at: string;
+  used_at: string | null;
+  revoked_at: string | null;
+  expires_at: string | null;
+  admin_note: string;
+  redeemed_by_account_id: string | null;
+  login_name: string | null;
+  status: AccountStatus | null;
+  role: AccountRole | null;
+};
+
+const REGISTRATIONS = `SELECT i.invite_id,i.created_at,i.used_at,i.revoked_at,i.expires_at,i.admin_note,
+  i.redeemed_by_account_id,a.login_name,a.status,a.role
+  FROM account_registration_invites i LEFT JOIN accounts a ON i.redeemed_by_account_id=a.account_id
+  WHERE i.created_by_account_id=?`;
+
+function projectInvite(row: RegistrationRow, now: string): ApiAdminInvitation {
+  let status: ApiAdminInvitation["status"];
+  if (row.used_at) {
+    if (row.role !== "user" || !row.status || row.status === "deleted")
+      status = "historical";
+    else status = row.status === "disabled" ? "suspended" : "registered";
+  } else if (
+    row.expires_at !== null &&
+    (row.revoked_at || !(Date.parse(row.expires_at) > Date.parse(now)))
+  )
+    status = "expired";
+  else status = row.revoked_at ? "blocked" : "open";
+  return {
+    inviteId: row.invite_id,
+    createdAt: row.created_at,
+    note: row.admin_note,
+    status,
+    usedAt: row.used_at,
+    loginName:
+      status === "registered" || status === "suspended" ? row.login_name : null,
+  };
+}
+
+function canManage(row: RegistrationRow, input: ManageInvitation): boolean {
+  const { status } = projectInvite(row, input.now);
+  if (
+    status !== input.expectedStatus ||
+    row.redeemed_by_account_id === input.adminId ||
+    row.role === "admin"
+  )
+    return false;
+  if (input.action === "delete") return true;
+  return input.action === "block"
+    ? status === "open" || status === "registered"
+    : status === "blocked" || status === "suspended";
+}
+
+export function anonymizedAccount(
+  account: AccountRecord,
+  now: string,
+): AccountRecord {
+  return {
+    ...account,
+    loginName: `deleted_${account.accountId}`,
+    loginNameNormalized: `deleted_${account.accountId}`,
+    displayName: "Gelöschter Account",
+    status: "deleted",
+    credentialVersion: account.credentialVersion + 1,
+    updatedAt: now,
+    deletedAt: now,
+  };
+}
+
 export type AccountStorage = {
+  listRegistrationInvites(
+    adminId: string,
+    now: string,
+  ): Promise<ApiAdminInvitation[]>;
+  manageRegistrationInvite(input: ManageInvitation): Promise<ManagementResult>;
   saveAccount(account: AccountRecord): Promise<void>;
   loadAccount(accountId: string): Promise<AccountRecord | undefined>;
   loadAccountByLoginNameNormalized(
@@ -146,7 +234,10 @@ export type AccountStorage = {
   loadCredential(
     credentialId: string,
   ): Promise<AccountCredentialRecord | undefined>;
-  saveSession(session: AccountSessionRecord): Promise<void>;
+  saveSession(
+    session: AccountSessionRecord,
+    replaceOthers?: boolean,
+  ): Promise<void>;
   loadSession(sessionId: string): Promise<AccountSessionRecord | undefined>;
   loadSessionByTokenHash(
     sessionTokenHash: string,
@@ -156,12 +247,32 @@ export type AccountStorage = {
   loadInviteByTokenHash(
     inviteTokenHash: string,
   ): Promise<AccountInviteRecord | undefined>;
+  verifiedEmail(accountId: string): Promise<string | undefined>;
+  emailOwner(email: string): Promise<string | undefined>;
+  verifyEmail(
+    accountId: string,
+    version: number,
+    email: string,
+    now: string,
+  ): Promise<boolean>;
+  rotatePassword(
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    now: string,
+    resetId?: string,
+  ): Promise<boolean>;
+  registerInvitedPlayer(
+    inviteId: string,
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    usedAt: string,
+    email?: string,
+  ): Promise<"registered" | "unavailable" | "taken">;
   claimInvite(inviteId: string, usedAt: string): Promise<boolean>;
   saveResetToken(reset: AccountResetTokenRecord): Promise<void>;
   loadResetTokenByHash(
     resetTokenHash: string,
   ): Promise<AccountResetTokenRecord | undefined>;
-  claimResetToken(resetId: string, usedAt: string): Promise<boolean>;
   deleteAccountPrivateData(account: AccountRecord): Promise<void>;
   close?(): void;
 };
@@ -175,6 +286,7 @@ export type CreateAccountInput = {
 };
 
 export type CreateAccountSessionInput = {
+  replaceOthers?: boolean;
   accountId: string;
   deviceLabel?: string;
   sessionToken?: string;
@@ -299,7 +411,21 @@ export class InMemoryAccountStorage implements AccountStorage {
     return credential ? clone(credential) : undefined;
   }
 
-  async saveSession(session: AccountSessionRecord): Promise<void> {
+  async saveSession(
+    session: AccountSessionRecord,
+    replaceOthers = false,
+  ): Promise<void> {
+    if (this.sessions.get(session.sessionId)?.revokedAt) return;
+    if (replaceOthers) {
+      for (const other of this.sessions.values()) {
+        if (
+          other.accountId === session.accountId &&
+          !other.revokedAt &&
+          other.sessionId !== session.sessionId
+        )
+          other.revokedAt = session.createdAt;
+      }
+    }
     this.sessions.set(session.sessionId, clone(session));
   }
 
@@ -327,6 +453,73 @@ export class InMemoryAccountStorage implements AccountStorage {
       .map((session) => clone(session));
   }
 
+  private registrationRow(invite: AccountInviteRecord): RegistrationRow {
+    const account = invite.redeemedByAccountId
+      ? this.accounts.get(invite.redeemedByAccountId)
+      : undefined;
+    return {
+      invite_id: invite.inviteId,
+      created_at: invite.createdAt,
+      used_at: invite.usedAt ?? null,
+      revoked_at: invite.revokedAt ?? null,
+      expires_at: invite.expiresAt,
+      admin_note: invite.note ?? "",
+      redeemed_by_account_id: invite.redeemedByAccountId ?? null,
+      login_name: account?.loginName ?? null,
+      status: account?.status ?? null,
+      role: account?.role ?? null,
+    };
+  }
+
+  async listRegistrationInvites(
+    adminId: string,
+    now: string,
+  ): Promise<ApiAdminInvitation[]> {
+    return [...this.invites.values()]
+      .filter((i) => !i.targetAccountId && i.createdByAccountId === adminId)
+      .reverse()
+      .map((i) => projectInvite(this.registrationRow(i), now));
+  }
+
+  async manageRegistrationInvite(
+    input: ManageInvitation,
+  ): Promise<ManagementResult> {
+    const invite = this.invites.get(input.inviteId);
+    if (
+      !invite ||
+      invite.targetAccountId ||
+      invite.createdByAccountId !== input.adminId ||
+      !canManage(this.registrationRow(invite), input)
+    )
+      return;
+    if (invite.redeemedByAccountId) {
+      const account = this.accounts.get(invite.redeemedByAccountId);
+      if (!account || account.role !== "user" || account.status === "deleted")
+        return;
+      if (input.action === "delete") {
+        await this.deleteAccountPrivateData(
+          anonymizedAccount(account, input.now),
+        );
+        return { deletedAccountId: account.accountId };
+      }
+      this.accounts.set(account.accountId, {
+        ...account,
+        status: input.action === "block" ? "disabled" : "active",
+        credentialVersion: account.credentialVersion + 1,
+        updatedAt: input.now,
+      });
+      for (const session of this.sessions.values())
+        if (session.accountId === account.accountId && !session.revokedAt)
+          session.revokedAt = input.now;
+      for (const token of this.resetTokens.values())
+        if (token.targetAccountId === account.accountId && !token.revokedAt)
+          token.revokedAt = input.now;
+    } else if (input.action === "delete") this.invites.delete(input.inviteId);
+    else if (input.action === "block") invite.revokedAt = input.now;
+    else delete invite.revokedAt;
+    return {};
+  }
+
   async saveInvite(invite: AccountInviteRecord): Promise<void> {
     this.invites.set(invite.inviteId, clone(invite));
   }
@@ -340,13 +533,51 @@ export class InMemoryAccountStorage implements AccountStorage {
     return invite ? clone(invite) : undefined;
   }
 
+  async registerInvitedPlayer(
+    inviteId: string,
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    usedAt: string,
+    email?: string,
+  ) {
+    if (email && this.emails.has(email)) return "unavailable" as const;
+    const invite = this.invites.get(inviteId);
+    if (
+      !invite ||
+      invite.targetAccountId ||
+      invite.usedAt ||
+      invite.revokedAt ||
+      (invite.expiresAt !== null &&
+        !(Date.parse(invite.expiresAt) > Date.parse(usedAt)))
+    )
+      return "unavailable" as const;
+    if (
+      [...this.accounts.values()].some(
+        (other) =>
+          other.loginNameNormalized === account.loginNameNormalized ||
+          other.accountId === account.accountId,
+      )
+    )
+      return "taken" as const;
+    this.accounts.set(account.accountId, clone(account));
+    this.passwordCredentials.set(account.accountId, clone(credential));
+    if (email) this.emails.set(email, account.accountId);
+    this.invites.set(inviteId, {
+      ...invite,
+      usedAt,
+      redeemedByAccountId: account.accountId,
+    });
+    return "registered" as const;
+  }
+
   async claimInvite(inviteId: string, usedAt: string): Promise<boolean> {
     const invite = this.invites.get(inviteId);
     if (
       !invite ||
       invite.usedAt ||
       invite.revokedAt ||
-      Date.parse(invite.expiresAt) <= Date.parse(usedAt)
+      (invite.expiresAt !== null &&
+        !(Date.parse(invite.expiresAt) > Date.parse(usedAt)))
     )
       return false;
     this.invites.set(inviteId, { ...invite, usedAt });
@@ -366,20 +597,66 @@ export class InMemoryAccountStorage implements AccountStorage {
     return resetToken ? clone(resetToken) : undefined;
   }
 
-  async claimResetToken(resetId: string, usedAt: string): Promise<boolean> {
-    const resetToken = this.resetTokens.get(resetId);
+  private readonly emails = new Map<string, string>();
+
+  async verifiedEmail(id: string) {
+    return [...this.emails].find(([, owner]) => owner === id)?.[0];
+  }
+  async emailOwner(email: string) {
+    return this.emails.get(email);
+  }
+  async verifyEmail(id: string, version: number, email: string, _now: string) {
+    const current = this.accounts.get(id);
     if (
-      !resetToken ||
-      resetToken.usedAt ||
-      resetToken.revokedAt ||
-      Date.parse(resetToken.expiresAt) <= Date.parse(usedAt)
+      current?.status !== "active" ||
+      current.credentialVersion !== version ||
+      this.emails.has(email) ||
+      [...this.emails.values()].includes(id)
     )
       return false;
-    this.resetTokens.set(resetId, { ...resetToken, usedAt });
+    this.emails.set(email, id);
+    return true;
+  }
+  async rotatePassword(
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    now: string,
+    resetId?: string,
+  ) {
+    const id = account.accountId;
+    const current = this.accounts.get(id);
+    if (
+      current?.status !== "active" ||
+      current.credentialVersion !== account.credentialVersion
+    )
+      return false;
+    if (resetId) {
+      const token = this.resetTokens.get(resetId);
+      if (
+        !token ||
+        token.targetAccountId !== id ||
+        token.revokedAt ||
+        token.usedAt ||
+        token.expiresAt <= now
+      )
+        return false;
+      token.usedAt = now;
+    }
+    for (const token of this.resetTokens.values())
+      if (token.targetAccountId === id && !token.usedAt && !token.revokedAt)
+        token.revokedAt = now;
+    this.passwordCredentials.set(id, clone(credential));
+    this.accounts.set(id, {
+      ...current,
+      credentialVersion: current.credentialVersion + 1,
+      updatedAt: now,
+    });
     return true;
   }
 
   async deleteAccountPrivateData(account: AccountRecord): Promise<void> {
+    for (const [email, id] of this.emails)
+      if (id === account.accountId) this.emails.delete(email);
     this.passwordCredentials.delete(account.accountId);
     for (const [credentialId, credential] of this.credentials)
       if (credential.accountId === account.accountId)
@@ -389,6 +666,7 @@ export class InMemoryAccountStorage implements AccountStorage {
         this.sessions.delete(sessionId);
     for (const [inviteId, invite] of this.invites)
       if (
+        invite.redeemedByAccountId === account.accountId ||
         invite.targetAccountId === account.accountId ||
         invite.createdByAccountId === account.accountId
       )
@@ -413,10 +691,13 @@ export class SqliteAccountStorage implements AccountStorage {
   }
 
   async saveAccount(account: AccountRecord): Promise<void> {
-    runSqliteStorageOperation(() =>
-      this.db
-        .prepare(
-          `INSERT INTO accounts (
+    runSqliteStorageOperation(() => this.writeAccount(account));
+  }
+
+  private writeAccount(account: AccountRecord) {
+    this.db
+      .prepare(
+        `INSERT INTO accounts (
           account_id, login_name, login_name_normalized, display_name, status, role,
           credential_version, created_at, updated_at, deleted_at
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -429,20 +710,19 @@ export class SqliteAccountStorage implements AccountStorage {
           credential_version = excluded.credential_version,
           updated_at = excluded.updated_at,
           deleted_at = excluded.deleted_at`,
-        )
-        .run(
-          account.accountId,
-          account.loginName,
-          account.loginNameNormalized,
-          account.displayName,
-          account.status,
-          account.role,
-          account.credentialVersion,
-          account.createdAt,
-          account.updatedAt,
-          account.deletedAt ?? null,
-        ),
-    );
+      )
+      .run(
+        account.accountId,
+        account.loginName,
+        account.loginNameNormalized,
+        account.displayName,
+        account.status,
+        account.role,
+        account.credentialVersion,
+        account.createdAt,
+        account.updatedAt,
+        account.deletedAt ?? null,
+      );
   }
 
   async loadAccount(accountId: string): Promise<AccountRecord | undefined> {
@@ -587,10 +867,13 @@ export class SqliteAccountStorage implements AccountStorage {
   async savePasswordCredential(
     credential: AccountPasswordCredentialRecord,
   ): Promise<void> {
-    runSqliteStorageOperation(() =>
-      this.db
-        .prepare(
-          `INSERT INTO account_password_credentials (
+    runSqliteStorageOperation(() => this.writePasswordCredential(credential));
+  }
+
+  private writePasswordCredential(credential: AccountPasswordCredentialRecord) {
+    this.db
+      .prepare(
+        `INSERT INTO account_password_credentials (
           account_id, algorithm, parameters_version, salt, password_hash, key_length,
           cost, block_size, parallelization, max_memory, changed_at, must_change
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -606,22 +889,21 @@ export class SqliteAccountStorage implements AccountStorage {
           max_memory = excluded.max_memory,
           changed_at = excluded.changed_at,
           must_change = excluded.must_change`,
-        )
-        .run(
-          credential.accountId,
-          credential.algorithm,
-          credential.parametersVersion,
-          credential.salt,
-          credential.passwordHash,
-          credential.keyLength,
-          credential.cost,
-          credential.blockSize,
-          credential.parallelization,
-          credential.maxMemory,
-          credential.changedAt,
-          credential.mustChange ? 1 : 0,
-        ),
-    );
+      )
+      .run(
+        credential.accountId,
+        credential.algorithm,
+        credential.parametersVersion,
+        credential.salt,
+        credential.passwordHash,
+        credential.keyLength,
+        credential.cost,
+        credential.blockSize,
+        credential.parallelization,
+        credential.maxMemory,
+        credential.changedAt,
+        credential.mustChange ? 1 : 0,
+      );
   }
 
   async loadPasswordCredential(
@@ -671,11 +953,29 @@ export class SqliteAccountStorage implements AccountStorage {
     return row ? credentialFromRow(row) : undefined;
   }
 
-  async saveSession(session: AccountSessionRecord): Promise<void> {
-    runSqliteStorageOperation(() =>
-      this.db
-        .prepare(
-          `INSERT INTO account_sessions (
+  async saveSession(
+    session: AccountSessionRecord,
+    replaceOthers = false,
+  ): Promise<void> {
+    if (replaceOthers) {
+      runSqliteTransaction(this.db, () => {
+        this.db
+          .prepare(
+            "UPDATE account_sessions SET revoked_at=? WHERE account_id=? AND session_id<>? AND revoked_at IS NULL",
+          )
+          .run(session.createdAt, session.accountId, session.sessionId);
+        this.writeSession(session);
+      });
+    } else {
+      runSqliteStorageOperation(() => this.writeSession(session));
+    }
+  }
+
+  private writeSession(session: AccountSessionRecord): void {
+    // A concurrent last-seen or CSRF update must never reactivate a revoked session.
+    this.db
+      .prepare(
+        `INSERT INTO account_sessions (
           session_id, account_id, session_token_hash, csrf_token_hash, credential_version,
           auth_strength, created_at, last_seen_at, expires_at, revoked_at, device_label
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -687,22 +987,21 @@ export class SqliteAccountStorage implements AccountStorage {
           last_seen_at = excluded.last_seen_at,
           expires_at = excluded.expires_at,
           revoked_at = excluded.revoked_at,
-          device_label = excluded.device_label`,
-        )
-        .run(
-          session.sessionId,
-          session.accountId,
-          session.sessionTokenHash,
-          session.csrfTokenHash,
-          session.credentialVersion,
-          session.authStrength,
-          session.createdAt,
-          session.lastSeenAt,
-          session.expiresAt,
-          session.revokedAt ?? null,
-          session.deviceLabel ?? null,
-        ),
-    );
+          device_label = excluded.device_label WHERE account_sessions.revoked_at IS NULL`,
+      )
+      .run(
+        session.sessionId,
+        session.accountId,
+        session.sessionTokenHash,
+        session.csrfTokenHash,
+        session.credentialVersion,
+        session.authStrength,
+        session.createdAt,
+        session.lastSeenAt,
+        session.expiresAt,
+        session.revokedAt ?? null,
+        session.deviceLabel ?? null,
+      );
   }
 
   async loadSession(
@@ -735,7 +1034,88 @@ export class SqliteAccountStorage implements AccountStorage {
     ).map(sessionFromRow);
   }
 
+  async listRegistrationInvites(
+    adminId: string,
+    now: string,
+  ): Promise<ApiAdminInvitation[]> {
+    const rows = this.db
+      .prepare(REGISTRATIONS + " ORDER BY i.created_at DESC,i.rowid DESC")
+      .all(adminId) as RegistrationRow[];
+    return rows.map((row) => projectInvite(row, now));
+  }
+
+  async manageRegistrationInvite(
+    input: ManageInvitation,
+  ): Promise<ManagementResult> {
+    return runSqliteTransaction(this.db, () => {
+      const row = this.db
+        .prepare(REGISTRATIONS + " AND i.invite_id=?")
+        .get(input.adminId, input.inviteId) as RegistrationRow | undefined;
+      if (!row || !canManage(row, input)) return;
+      const id = row.redeemed_by_account_id;
+      if (!id) {
+        if (input.action === "delete")
+          this.db
+            .prepare(
+              "DELETE FROM account_registration_invites WHERE invite_id=?",
+            )
+            .run(input.inviteId);
+        else
+          this.db
+            .prepare(
+              "UPDATE account_registration_invites SET revoked_at=? WHERE invite_id=?",
+            )
+            .run(input.action === "block" ? input.now : null, input.inviteId);
+        return {};
+      }
+      if (row.role !== "user" || row.status === "deleted") return;
+      if (input.action === "delete") {
+        const record = this.db
+          .prepare("SELECT * FROM accounts WHERE account_id=?")
+          .get(id) as AccountRow;
+        this.eraseAccount(anonymizedAccount(accountFromRow(record), input.now));
+        return { deletedAccountId: id };
+      }
+      this.db
+        .prepare(
+          "UPDATE accounts SET status=?,credential_version=credential_version+1,updated_at=? WHERE account_id=?",
+        )
+        .run(input.action === "block" ? "disabled" : "active", input.now, id);
+      this.db
+        .prepare(
+          "UPDATE account_sessions SET revoked_at=? WHERE account_id=? AND revoked_at IS NULL",
+        )
+        .run(input.now, id);
+      this.db
+        .prepare(
+          "UPDATE account_reset_tokens SET revoked_at=? WHERE target_account_id=? AND revoked_at IS NULL AND used_at IS NULL",
+        )
+        .run(input.now, id);
+      return {};
+    });
+  }
+
   async saveInvite(invite: AccountInviteRecord): Promise<void> {
+    if (!invite.targetAccountId) {
+      if (!invite.createdByAccountId) throw Error("invite_admin_required");
+      const creator = invite.createdByAccountId;
+      runSqliteStorageOperation(() =>
+        this.db
+          .prepare(
+            "INSERT INTO account_registration_invites (invite_id,invite_token_hash,created_by_account_id,created_at,expires_at,admin_note) VALUES (?,?,?,?,?,?)",
+          )
+          .run(
+            invite.inviteId,
+            invite.inviteTokenHash,
+            creator,
+            invite.createdAt,
+            invite.expiresAt,
+            invite.note ?? "",
+          ),
+      );
+      return;
+    }
+    const target = invite.targetAccountId;
     runSqliteStorageOperation(() =>
       this.db
         .prepare(
@@ -752,7 +1132,7 @@ export class SqliteAccountStorage implements AccountStorage {
         .run(
           invite.inviteId,
           invite.inviteTokenHash,
-          invite.targetAccountId,
+          target,
           invite.createdByAccountId ?? null,
           invite.createdAt,
           invite.expiresAt,
@@ -766,9 +1146,60 @@ export class SqliteAccountStorage implements AccountStorage {
     inviteTokenHash: string,
   ): Promise<AccountInviteRecord | undefined> {
     const row = this.db
-      .prepare("SELECT * FROM account_invites WHERE invite_token_hash = ?")
-      .get(inviteTokenHash) as AccountInviteRow | undefined;
+      .prepare(
+        `SELECT invite_id,invite_token_hash,NULL AS target_account_id,created_by_account_id,created_at,expires_at,used_at,revoked_at
+        FROM account_registration_invites WHERE invite_token_hash = ?
+        UNION ALL SELECT invite_id,invite_token_hash,target_account_id,created_by_account_id,created_at,expires_at,used_at,revoked_at
+        FROM account_invites WHERE invite_token_hash = ?`,
+      )
+      .get(inviteTokenHash, inviteTokenHash) as AccountInviteRow | undefined;
     return row ? inviteFromRow(row) : undefined;
+  }
+
+  async registerInvitedPlayer(
+    inviteId: string,
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    usedAt: string,
+    email?: string,
+  ) {
+    return runSqliteTransaction(this.db, () => {
+      if (
+        email &&
+        this.db
+          .prepare("SELECT 1 FROM account_verified_emails WHERE email=?")
+          .get(email)
+      )
+        return "unavailable" as const;
+      if (
+        this.db
+          .prepare(
+            "SELECT 1 FROM accounts WHERE login_name_normalized=? OR account_id=?",
+          )
+          .get(account.loginNameNormalized, account.accountId)
+      )
+        return "taken" as const;
+      const used = this.db
+        .prepare(
+          "UPDATE account_registration_invites SET used_at=? WHERE invite_id=? AND used_at IS NULL AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at>?)",
+        )
+        .run(usedAt, inviteId, usedAt);
+      if (!used.changes) return "unavailable" as const;
+      this.writeAccount(account);
+      this.writePasswordCredential(credential);
+      if (email)
+        this.db
+          .prepare(
+            "INSERT INTO account_verified_emails(account_id,email,verified_at) VALUES(?,?,?)",
+          )
+          .run(account.accountId, email, usedAt);
+      this.db
+        .prepare(
+          "UPDATE account_registration_invites SET redeemed_by_account_id=? WHERE invite_id=?",
+        )
+        .run(account.accountId, inviteId);
+      return "registered" as const;
+    });
   }
 
   async claimInvite(inviteId: string, usedAt: string): Promise<boolean> {
@@ -818,76 +1249,134 @@ export class SqliteAccountStorage implements AccountStorage {
     return row ? resetTokenFromRow(row) : undefined;
   }
 
-  async claimResetToken(resetId: string, usedAt: string): Promise<boolean> {
-    const result = runSqliteStorageOperation(() =>
+  async verifiedEmail(id: string) {
+    return this.db
+      .prepare("SELECT email FROM account_verified_emails WHERE account_id=?")
+      .get(id)?.email as string | undefined;
+  }
+  async emailOwner(email: string) {
+    return this.db
+      .prepare("SELECT account_id FROM account_verified_emails WHERE email=?")
+      .get(email)?.account_id as string | undefined;
+  }
+  async verifyEmail(id: string, version: number, email: string, now: string) {
+    return runSqliteStorageOperation(
+      () =>
+        Number(
+          this.db
+            .prepare(
+              "INSERT INTO account_verified_emails(account_id,email,verified_at) SELECT account_id,?,? FROM accounts WHERE account_id=? AND status='active' AND credential_version=? ON CONFLICT DO NOTHING",
+            )
+            .run(email, now, id, version).changes,
+        ) === 1,
+    );
+  }
+  async rotatePassword(
+    account: AccountRecord,
+    credential: AccountPasswordCredentialRecord,
+    now: string,
+    resetId?: string,
+  ) {
+    const id = account.accountId;
+    return runSqliteTransaction(this.db, () => {
+      if (
+        !this.db
+          .prepare(
+            "SELECT 1 FROM accounts WHERE account_id=? AND status='active' AND credential_version=?",
+          )
+          .get(id, account.credentialVersion)
+      )
+        return false;
+      if (
+        resetId &&
+        !this.db
+          .prepare(
+            "UPDATE account_reset_tokens SET used_at=? WHERE reset_id=? AND target_account_id=? AND used_at IS NULL AND revoked_at IS NULL AND expires_at>?",
+          )
+          .run(now, resetId, id, now).changes
+      )
+        return false;
       this.db
         .prepare(
-          "UPDATE account_reset_tokens SET used_at = ? WHERE reset_id = ? AND used_at IS NULL AND revoked_at IS NULL AND expires_at > ?",
+          "UPDATE account_reset_tokens SET revoked_at=? WHERE target_account_id=? AND revoked_at IS NULL AND used_at IS NULL",
         )
-        .run(usedAt, resetId, usedAt),
-    );
-    return Number(result.changes) === 1;
+        .run(now, id);
+      this.writePasswordCredential(credential);
+      this.db
+        .prepare(
+          "UPDATE accounts SET credential_version=credential_version+1,updated_at=? WHERE account_id=?",
+        )
+        .run(now, id);
+      return true;
+    });
   }
 
   async deleteAccountPrivateData(account: AccountRecord): Promise<void> {
-    runSqliteTransaction(this.db, () => {
-      this.db
-        .prepare("DELETE FROM account_series_results WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_game_results WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_match_participants WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_decks WHERE owner_account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare(
-          "DELETE FROM account_match_start_preferences WHERE account_id = ?",
-        )
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_ui_preferences WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare(
-          "DELETE FROM account_invites WHERE target_account_id = ? OR created_by_account_id = ?",
-        )
-        .run(account.accountId, account.accountId);
-      this.db
-        .prepare(
-          "DELETE FROM account_reset_tokens WHERE target_account_id = ? OR created_by_account_id = ?",
-        )
-        .run(account.accountId, account.accountId);
-      this.db
-        .prepare("DELETE FROM account_sessions WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare("DELETE FROM account_credentials WHERE account_id = ?")
-        .run(account.accountId);
-      this.db
-        .prepare(
-          "DELETE FROM account_password_credentials WHERE account_id = ?",
-        )
-        .run(account.accountId);
-      this.db
-        .prepare(
-          `UPDATE accounts SET login_name = ?, login_name_normalized = ?, display_name = ?, status = ?,
+    runSqliteTransaction(this.db, () => this.eraseAccount(account));
+  }
+  private eraseAccount(account: AccountRecord) {
+    this.db
+      .prepare("DELETE FROM account_verified_emails WHERE account_id=?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_series_results WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_game_results WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_match_participants WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_decks WHERE owner_account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare(
+        "DELETE FROM account_match_start_preferences WHERE account_id = ?",
+      )
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_ui_preferences WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare(
+        "DELETE FROM account_registration_invites WHERE created_by_account_id = ? OR redeemed_by_account_id = ?",
+      )
+      .run(account.accountId, account.accountId);
+    this.db
+      .prepare(
+        "DELETE FROM account_invites WHERE target_account_id = ? OR created_by_account_id = ?",
+      )
+      .run(account.accountId, account.accountId);
+    this.db
+      .prepare(
+        "DELETE FROM account_reset_tokens WHERE target_account_id = ? OR created_by_account_id = ?",
+      )
+      .run(account.accountId, account.accountId);
+    this.db
+      .prepare("DELETE FROM account_sessions WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_credentials WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare("DELETE FROM account_password_credentials WHERE account_id = ?")
+      .run(account.accountId);
+    this.db
+      .prepare(
+        `UPDATE accounts SET login_name = ?, login_name_normalized = ?, display_name = ?, status = ?,
           credential_version = ?, updated_at = ?, deleted_at = ? WHERE account_id = ?`,
-        )
-        .run(
-          account.loginName,
-          account.loginNameNormalized,
-          account.displayName,
-          account.status,
-          account.credentialVersion,
-          account.updatedAt,
-          account.deletedAt ?? account.updatedAt,
-          account.accountId,
-        );
-    });
+      )
+      .run(
+        account.loginName,
+        account.loginNameNormalized,
+        account.displayName,
+        account.status,
+        account.credentialVersion,
+        account.updatedAt,
+        account.deletedAt ?? account.updatedAt,
+        account.accountId,
+      );
   }
 
   close(): void {
@@ -927,6 +1416,12 @@ export class AccountSessionService {
   }
 
   async createAccount(input: CreateAccountInput): Promise<AccountSelfView> {
+    const account = await this.prepareAccount(input);
+    await this.storage.saveAccount(account);
+    return accountSelfView(account);
+  }
+
+  async prepareAccount(input: CreateAccountInput): Promise<AccountRecord> {
     const now = this.now();
     const accountId = input.accountId ?? randomId("acct");
     const loginName = normalizeLoginName(input.loginName ?? accountId);
@@ -949,8 +1444,7 @@ export class AccountSessionService {
       createdAt: now,
       updatedAt: now,
     };
-    await this.storage.saveAccount(account);
-    return accountSelfView(account);
+    return account;
   }
 
   async saveCredential(
@@ -992,12 +1486,27 @@ export class AccountSessionService {
       expiresAt: input.expiresAt ?? this.expiresAt(now),
       ...(input.deviceLabel ? { deviceLabel: input.deviceLabel } : {}),
     };
-    await this.storage.saveSession(session);
+    await this.storage.saveSession(session, input.replaceOthers);
     return {
       sessionToken,
       csrfToken,
       session: accountSessionSelfView(session),
     };
+  }
+
+  async isSessionActive(sessionId: string): Promise<boolean> {
+    const session = await this.storage.loadSession(sessionId);
+    if (
+      !session ||
+      session.revokedAt ||
+      !(Date.parse(session.expiresAt) > Date.parse(this.now()))
+    )
+      return false;
+    const account = await this.storage.loadAccount(session.accountId);
+    return (
+      account?.status === "active" &&
+      account.credentialVersion === session.credentialVersion
+    );
   }
 
   async authenticateSessionToken(
@@ -1125,7 +1634,10 @@ export class AccountSessionService {
       .digest("base64url");
   }
 
-  hashOneTimeToken(purpose: "invite" | "reset", value: string): string {
+  hashOneTimeToken(
+    purpose: "invite" | "reset" | "email",
+    value: string,
+  ): string {
     return `sha256:${createHmac("sha256", this.tokenSalt).update(`account-${purpose}:${value}`).digest("hex")}`;
   }
 
@@ -1192,10 +1704,10 @@ type AccountSessionRow = {
 type AccountInviteRow = {
   invite_id: string;
   invite_token_hash: string;
-  target_account_id: string;
+  target_account_id: string | null;
   created_by_account_id: string | null;
   created_at: string;
-  expires_at: string;
+  expires_at: string | null;
   used_at: string | null;
   revoked_at: string | null;
 };
@@ -1278,7 +1790,9 @@ function inviteFromRow(row: AccountInviteRow): AccountInviteRecord {
   return {
     inviteId: row.invite_id,
     inviteTokenHash: row.invite_token_hash,
-    targetAccountId: row.target_account_id,
+    ...(row.target_account_id
+      ? { targetAccountId: row.target_account_id }
+      : {}),
     createdAt: row.created_at,
     expiresAt: row.expires_at,
     ...(row.created_by_account_id

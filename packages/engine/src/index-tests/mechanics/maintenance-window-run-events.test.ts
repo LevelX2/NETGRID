@@ -199,7 +199,7 @@ describe("Cashout source disposition and optional total replacement", () => {
       replay(before, state);
     },
   );
-  it("removes the played source immediately and can forgo stored, additional and root accesses for four credits", () => {
+  it("removes the played source immediately and can forgo stored, additional and root accesses for three credits", () => {
     const f = fixture(681);
     addRezzedCorpRootForTest(f.state, 28, "hq", "root");
     const before = structuredClone(f.state);
@@ -209,7 +209,7 @@ describe("Cashout source disposition and optional total replacement", () => {
       zone: "removed_from_game",
     });
     expect(state.runner.heap).not.toContain(f.id);
-    expect(state.runner.credits).toBe(29);
+    expect(state.runner.credits).toBe(30);
     expect(state.run?.breach).toBeUndefined();
     expect(state.pendingChoice?.source).toContain(
       "successful_run.credit_gain_replacement:",
@@ -234,7 +234,7 @@ describe("Cashout source disposition and optional total replacement", () => {
       before = structuredClone(f.state);
     let state = access(play(f.state, f.id, "rd"));
     state = applyChoices(state, "runner", ["access"]);
-    expect(state.runner.credits).toBe(29);
+    expect(state.runner.credits).toBe(30);
     expect(
       state.run?.breach?.queue.some((e) => e.cardInstanceId === root),
     ).toBe(true);
@@ -251,7 +251,7 @@ describe("Cashout source disposition and optional total replacement", () => {
     state = access(state);
     expect(state.pendingChoice).toBeUndefined();
     expect(state.run?.attackedServerId).toBe("r1");
-    expect(state.runner.credits).toBe(29);
+    expect(state.runner.credits).toBe(30);
     expect(state.run?.breach?.queue.length).toBeGreaterThan(0);
     replay(before, state);
   });
@@ -617,7 +617,7 @@ it("forgoes additional stored and root accesses and retains no credit reward aft
   let ended = play(failed.state, failed.id, "hq");
   ended = apply(ended, "runner", (a) => a.type === "continue_run");
   expect(ended.run).toBeUndefined();
-  expect(ended.runner.credits).toBe(29);
+  expect(ended.runner.credits).toBe(30);
   expect(ended.cardInstances[failed.id]!.zone).toMatchObject({
     side: "special",
     zone: "removed_from_game",

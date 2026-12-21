@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +1 MU and +1 hand size.\n\nPrevent up to 1 Net or brain damage each turn.\n\nPut [1] from the bank on Little Black Box when it is installed. Use this bit only to pay for increasing your link. If you use the bit, replace it from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Petite boîte noire",
+        rulesText:
+          "+1 MU et +1 à la taille maximale de votre main.\n\nPrévenez jusqu’à 1 point de dégâts réseau ou cérébraux par tour.\n\nÀ l’installation, placez [1] de la banque sur Petite boîte noire. N’utilisez ce crédit que pour augmenter votre Link. Si vous l’utilisez, remettez-le depuis la banque au début de votre prochain tour.\n\n(Un seul deck peut être en jeu à la fois. Effacez les decks plus anciens.)",
+      },
       de: {
         title: "Kleine schwarze Box",
         rulesText:

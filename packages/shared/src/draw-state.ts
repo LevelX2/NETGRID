@@ -43,6 +43,11 @@ export type CorpDrawContinuation =
       sourceDefinitionId: CardDefinitionId;
     }
   | {
+      kind: "corp_draw_then_order_hq_on_rd";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+    }
+  | {
       kind: "corporate_shuffle_hq_to_rd";
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
@@ -53,7 +58,7 @@ export type CorpDrawContinuation =
     }
   | {
       kind: "corp_mandatory_draw";
-      mandatoryCardCount: 1;
+      mandatoryCardCount: 0 | 1;
       additionalCardCount: number;
       totalBaseDrawCount: number;
       mandatoryAgendaCardCount: number;

@@ -96,7 +96,7 @@ describe("server-owned update preparation", () => {
       const { service, storage } = await start();
       const created = await service.createMatch({
         hostSide: "runner",
-        seed: `drain-${kind}`,
+        identityKind: kind === "account" ? "account" : "guest",
       });
       if (kind === "account") {
         const record = await storage.load(created.matchId);
@@ -128,7 +128,7 @@ describe("server-owned update preparation", () => {
                 reconnectToken: created.hostReconnectToken,
               })
             : kind === "account"
-              ? service.rejoinBoundAccountMatch(created.matchId, "player_a")
+              ? service.rejoinBoundAccountMatch(created.matchId, async () => "player_a")
               : service.bootstrap(
                   created.matchId,
                   "runner",
@@ -192,7 +192,7 @@ describe("server-owned update preparation", () => {
 
   it("rejects an existing persisted lobby and leaves normal operations admitted", async () => {
     const { control, service } = await start();
-    await service.createMatch({ hostSide: "runner", seed: "existing-lobby" });
+    await service.createMatch({ hostSide: "runner" });
     const response = await control("POST");
     expect(response.headers.get("cache-control")).toBe("no-store");
     expect(await response.json()).toEqual({
@@ -201,7 +201,7 @@ describe("server-owned update preparation", () => {
       activeMatchCount: 1,
     });
     await expect(
-      service.createMatch({ hostSide: "corp", seed: "after-denial" }),
+      service.createMatch({ hostSide: "corp" }),
     ).resolves.toHaveProperty("matchId");
     expect((await service.storageMaintenanceSummary())?.nonTerminalCount).toBe(
       2,
@@ -220,7 +220,6 @@ describe("server-owned update preparation", () => {
     });
     const creating = service.createMatch({
       hostSide: "runner",
-      seed: "in-flight-create",
     });
     await entered.promise;
     const summary = vi.spyOn(service, "storageMaintenanceSummary");
@@ -260,7 +259,7 @@ describe("server-owned update preparation", () => {
           side: "runner",
           reconnectToken: "fixture",
         }),
-      () => service.rejoinBoundAccountMatch("missing", "player_a"),
+      () => service.rejoinBoundAccountMatch("missing", async () => "player_a"),
       () => service.bootstrap("missing", "runner", "fixture"),
       () => service.setConnected("missing", "runner", "fixture", true),
       () =>

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { visibleRunnerPathTraceContext } from "../run-analysis/trace-rules-profile-planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
@@ -27,7 +28,7 @@ export function runnerRunActionSpendingCapAssessment(
       input.playerView.own.credits,
       input.playerView.own.rig ?? [],
     ),
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     visibleRunnerPathTraceContext(input),
   );

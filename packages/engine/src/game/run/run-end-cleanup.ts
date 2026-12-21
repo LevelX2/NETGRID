@@ -1,3 +1,10 @@
+import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
+import { recordRunnerEndRunPairResult } from "./runner-end-run-pair";
+import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
+import { settleRunnerRunCreditRepayments } from "./run-end-credit-repayment";
+import { queueHackCounterDecayForRunEnd } from "./hack-counter-run-end";
+import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
+import { ripCounterSinkRunEndThreshold } from "../../mechanics/runner-program-rip-counter-sink";
 import { expireNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { expirePreparedIceEncounters } from "../../ability-engine/prepared-ice-encounters";
 import type {
@@ -33,8 +40,10 @@ import {
   successfulRunServerId,
 } from "./run-server-identities";
 import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encounter-temporary-trace-credits";
+import { finishCounterReserveEncounter } from "../../mechanics/ice-counter-reserve";
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
+import { settleDamagePreventionRunEndBreakerPenalties } from "./run-end-breaker-prevention-penalties";
 import { resolveRunEndBreakerCreditAwards } from "./run-end-breaker-credit-awards";
 import { returnRunScopedHostedCredits } from "../payment/run-scoped-hosted-credits";
 import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
@@ -67,6 +76,11 @@ export function handleRunEndCleanup(
   // values must remain available while triggers and costs inspect them.
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
+  // Some printed effects succeed without opening a normal breach.
+  if (!resumeAfterTag && run && successful)
+    releaseRunDestinationLockOnSuccess(host.state, run, legalAction);
+  if (!resumeAfterTag)
+    markUsedIcebreakersAfterEncounter(host.state, legalAction);
   if (!resumeAfterTag && run)
     expirePreparedIceEncounters(host.state, legalAction);
   if (!resumeAfterTag && run)
@@ -76,10 +90,22 @@ export function handleRunEndCleanup(
   if (!resumeAfterTag && run)
     clearEncounterTemporaryTraceCredits(run, legalAction);
   if (!resumeAfterTag && run)
-    cleanupEncounterIceStrength(host.state, legalAction);
+    cleanupEncounterIceStrength(
+      host.state,
+      legalAction,
+      host.cleanup.trashEncounteredCorpIceForCountertrace,
+    );
+  if (!resumeAfterTag && run)
+    finishCounterReserveEncounter(
+      host.state,
+      legalAction,
+      host.trashInstalledIceByRule,
+      host.trashTemporaryIceByRule,
+    );
   if (!resumeAfterTag && run) {
     returnRunScopedHostedCredits(host.state, legalAction);
     resolveRunEndBreakerCreditAwards(host.state, legalAction);
+    settleDamagePreventionRunEndBreakerPenalties(host.state, legalAction);
   }
   const fortBoundBreakerCounterAward =
     !resumeAfterTag && run
@@ -93,7 +119,12 @@ export function handleRunEndCleanup(
     applyV181SuccessfulRunCounterTriggers(host, run, legalAction);
   if (!resumeAfterTag && run && successful)
     host.followups.applySuccessfulRunEndCreditTriggers(legalAction);
-  if (!resumeAfterTag && run && successful)
+  if (
+    !resumeAfterTag &&
+    run &&
+    successful &&
+    !host.state.runnerTurnFlags?.runnerEndRunPair
+  )
     host.followups.applySuccessfulRunExtraRunFollowup(legalAction);
   if (!resumeAfterTag && run)
     applyRunEndVirusAccessTrashCounterRemoval(host, run, legalAction);
@@ -131,6 +162,9 @@ export function handleRunEndCleanup(
       stateChanged: true,
     };
   }
+  const endTurnRunPair = run
+    ? recordRunnerEndRunPairResult(host.state, run, successful, legalAction)
+    : false;
   const sequenceRun = run
     ? applyMultiServerSuccessSequenceRunResult(
         host,
@@ -161,18 +195,22 @@ export function handleRunEndCleanup(
   const spendCapShortfall = run
     ? applyRunCreditSpendCapShortfall(host, run, legalAction)
     : { handled: false, lostCredits: 0, shortfall: 0 };
+  if (run) {
+    settleRunnerRunCreditRepayments(host, run, legalAction);
+    queueHackCounterDecayForRunEnd(host.state);
+  }
   const runEndTrash = run
     ? applyRunEndTrashUsedBreakers(
         host,
         run,
         legalAction,
-        sequenceRun.deferActionDebtConsumption === true,
+        endTurnRunPair || sequenceRun.deferActionDebtConsumption === true,
       )
     : { handled: false };
   if (!runEndTrash.handled)
     finalizeRunEndCleanup(
       host,
-      sequenceRun.deferActionDebtConsumption === true,
+      endTurnRunPair || sequenceRun.deferActionDebtConsumption === true,
       legalAction,
     );
   return {
@@ -266,7 +304,13 @@ export function applyRunEndTrashUsedBreakers(
   deferActionDebtConsumption = false,
 ): RunDurationCleanupResult {
   const usedBreakerIds = run.runEndTrashUsedBreakerIdsThisRun ?? [];
-  if (usedBreakerIds.length === 0) return { handled: false };
+  const ripThresholdIds = host.state.runner.rig.programs.filter(
+    (source) =>
+      !usedBreakerIds.includes(source) &&
+      ripCounterSinkRunEndThreshold(host.state, source) !== undefined,
+  );
+  if (usedBreakerIds.length + ripThresholdIds.length === 0)
+    return { handled: false };
   if (!legalAction)
     throw new Error(
       "Run-End-Programmtrash benötigt eine LegalAction für Prevention und Replay.",
@@ -274,7 +318,7 @@ export function applyRunEndTrashUsedBreakers(
   host.state.pendingRunEndTrashContinuation ??= {
     runId: run.runId,
     deferActionDebtConsumption,
-    remainingSourceCardIds: [...usedBreakerIds],
+    remainingSourceCardIds: [...usedBreakerIds, ...ripThresholdIds],
     effectCount: usedBreakerIds.length,
     preventedOrReplacedCount: 0,
     trashedDefinitionIds: [],
@@ -306,46 +350,60 @@ function continueRunEndTrashUsedBreakers(
   if (!continuation || !run || continuation.runId !== run.runId)
     throw new Error("Run-End-Programmtrash-Fortsetzung passt nicht zum Run.");
 
-  recordCompletedRunEndTrashEffect(host, continuation);
+  recordCompletedRunEndTrashEffect(host, continuation, legalAction);
   while (continuation.remainingSourceCardIds.length > 0) {
     const breakerId = continuation.remainingSourceCardIds.shift();
     if (!breakerId) break;
     if (!host.state.runner.rig.programs.includes(breakerId)) continue;
+    const ripThresholdCount = ripCounterSinkRunEndThreshold(
+      host.state,
+      breakerId,
+    );
     if (
+      ripThresholdCount === undefined &&
       !host.ice.icebreakerHasSpecial(breakerId, "run_end_trash_source_if_used")
     )
       continue;
     const definitionId = host.cards.definitionFor(breakerId).id;
     continuation.activeSourceCardId = breakerId;
     continuation.activeSourceDefinitionId = definitionId;
+    if (ripThresholdCount !== undefined)
+      continuation.activeRipThresholdCount = ripThresholdCount;
     const resolution = host.cleanup.resolveRunnerInstalledProgramTrash(
       breakerId,
-      `run_end_trash_source_if_used:${breakerId}`,
+      ripThresholdCount === undefined
+        ? `run_end_trash_source_if_used:${breakerId}`
+        : `run_end_rip_counter_threshold:${breakerId}`,
       legalAction,
     );
     if (resolution.suspended) {
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        v1922RunnerProgramAbility: "run_end_trash_used_breaker",
-        runEndTrashEffectCount: continuation.effectCount,
-        runEndTrashEffectsRemaining:
-          continuation.remainingSourceCardIds.length + 1,
-      };
+      if (ripThresholdCount === undefined)
+        legalAction.payload = {
+          ...(legalAction.payload ?? {}),
+          v1922RunnerProgramAbility: "run_end_trash_used_breaker",
+          runEndTrashEffectCount: continuation.effectCount,
+          runEndTrashEffectsRemaining:
+            continuation.remainingSourceCardIds.filter((id) =>
+              (run.runEndTrashUsedBreakerIdsThisRun ?? []).includes(id),
+            ).length + 1,
+        };
       return { handled: true, suspended: true };
     }
-    recordCompletedRunEndTrashEffect(host, continuation);
+    recordCompletedRunEndTrashEffect(host, continuation, legalAction);
   }
 
   const trashedDefinitionIds = continuation.trashedDefinitionIds;
-  legalAction.payload = {
-    ...(legalAction.payload ?? {}),
-    v1922RunnerProgramAbility: "run_end_trash_used_breaker",
-    runEndTrashEffectCount: continuation.effectCount,
-    runEndTrashPreventedOrReplacedCount: continuation.preventedOrReplacedCount,
-    trashedCount: trashedDefinitionIds.length,
-    trashedCardDefinitionId: trashedDefinitionIds[0] ?? "",
-    publicRevealDefinitionIds: trashedDefinitionIds.join(","),
-  };
+  if (continuation.effectCount > 0)
+    legalAction.payload = {
+      ...(legalAction.payload ?? {}),
+      v1922RunnerProgramAbility: "run_end_trash_used_breaker",
+      runEndTrashEffectCount: continuation.effectCount,
+      runEndTrashPreventedOrReplacedCount:
+        continuation.preventedOrReplacedCount,
+      trashedCount: trashedDefinitionIds.length,
+      trashedCardDefinitionId: trashedDefinitionIds[0] ?? "",
+      publicRevealDefinitionIds: trashedDefinitionIds.join(","),
+    };
   const deferred = continuation.deferActionDebtConsumption;
   delete host.state.pendingRunEndTrashContinuation;
   finalizeRunEndCleanup(host, deferred, legalAction);
@@ -355,13 +413,38 @@ function continueRunEndTrashUsedBreakers(
 function recordCompletedRunEndTrashEffect(
   host: RunEndCleanupHost,
   continuation: NonNullable<GameState["pendingRunEndTrashContinuation"]>,
+  legalAction: LegalAction,
 ): void {
   const sourceCardId = continuation.activeSourceCardId;
   const sourceDefinitionId = continuation.activeSourceDefinitionId;
   if (!sourceCardId || !sourceDefinitionId) return;
-  if ((host.state.runner.heap ?? []).includes(sourceCardId))
+  const trashed = (host.state.runner.heap ?? []).includes(sourceCardId);
+  const ripThresholdCount = continuation.activeRipThresholdCount;
+  if (ripThresholdCount !== undefined) {
+    const sourceTitle = host.cards.definitionFor(sourceCardId).title;
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      {
+        effectId: `run_end_rip_counter_threshold:${sourceCardId}`,
+        kind: "trash_card",
+        visibility: "public",
+        side: "runner",
+        reason: "run_end_rip_counter_threshold",
+        sourceDefinitionId,
+        sourceTitle,
+        cardDefinitionId: sourceDefinitionId,
+        cardTitle: sourceTitle,
+        sourceTrashed: trashed,
+        cardsTrashed: trashed ? 1 : 0,
+        amount: ripThresholdCount,
+      },
+    ];
+    delete continuation.activeRipThresholdCount;
+  } else if (trashed) {
     continuation.trashedDefinitionIds.push(sourceDefinitionId);
-  else continuation.preventedOrReplacedCount += 1;
+  } else {
+    continuation.preventedOrReplacedCount += 1;
+  }
   delete continuation.activeSourceCardId;
   delete continuation.activeSourceDefinitionId;
 }
@@ -503,7 +586,12 @@ export function applyBadPublicityRunAftermath(
   }
   if (badPublicityAdded <= 0) return false;
   const before = host.state.corp.badPublicity;
-  host.state.corp.badPublicity += badPublicityAdded;
+  badPublicityAdded = addRunnerCausedBadPublicity(
+    host.state,
+    badPublicityAdded,
+    aftermath.sourceDefinitionId,
+  );
+  if (badPublicityAdded === 0) return false;
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -568,16 +656,19 @@ export function applyMultiServerSuccessSequenceRunResult(
 ): { handled: boolean; deferActionDebtConsumption?: boolean } {
   const sequence = run.activeSequence;
   if (!sequence) return { handled: false };
-  const successfulServerIds = successful
-    ? [...sequence.successfulServerIds, run.attackedServerId]
+  // Pirate Broadcast carries one attempt per fort, not a successful access
+  // at whichever fort a redirect leaves. Keep the two identities separate.
+  const attemptedServerId =
+    run.activeSequenceRedirectedFromServerId ?? run.attackedServerId;
+  const attemptedFortSucceeded =
+    successful && attemptedServerId === run.attackedServerId;
+  const successfulServerIds = attemptedFortSucceeded
+    ? [...sequence.successfulServerIds, attemptedServerId]
     : sequence.successfulServerIds;
-  const anyUnsuccessful = sequence.anyUnsuccessful || !successful;
-  const remainingPendingServerIds =
-    sequence.pendingServerIds[0] === run.attackedServerId
-      ? sequence.pendingServerIds.slice(1)
-      : sequence.pendingServerIds.filter(
-          (serverId) => serverId !== run.attackedServerId,
-        );
+  const anyUnsuccessful = sequence.anyUnsuccessful || !attemptedFortSucceeded;
+  const remainingPendingServerIds = sequence.pendingServerIds.filter(
+    (serverId) => serverId !== attemptedServerId,
+  );
   if (remainingPendingServerIds.length > 0) {
     replacePendingSequence(host.runner.ensureTurnFlags(), {
       ...sequence,
@@ -588,7 +679,7 @@ export function applyMultiServerSuccessSequenceRunResult(
     if (legalAction) {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
-        multiServerSuccessSequenceRunSuccessful: successful,
+        multiServerSuccessSequenceRunSuccessful: attemptedFortSucceeded,
         multiServerSuccessSequenceAnyUnsuccessful: anyUnsuccessful,
         multiServerSuccessSequencePendingServerCount:
           remainingPendingServerIds.length,

@@ -1,3 +1,7 @@
+import {
+  printedGain,
+  printedPlay,
+} from "../test-fixtures/printed-card.test-support";
 // Registered by the native @netgrid/ai package entry point.
 import { afterEach, expect, it, vi } from "vitest";
 import {
@@ -164,6 +168,7 @@ it.each([
 );
 
 it("uses the actual first-Prep credit modifier before paying three taxes", () => {
+  effects([gain(1), draw()]);
   const f = fixture({
     drawTax: true,
     runnerDeck: {
@@ -171,6 +176,7 @@ it("uses the actual first-Prep credit modifier before paying three taxes", () =>
       cards: [...runnerDeck.cards, { id: 49, quantity: 1 }],
     },
   });
+  f.state.runner.credits = 1;
   RealEngineFixtureBuilder.forState(f.state).withRunnerResourceInstalled(49);
   addRezzedCorpRootForTest(f.state, 525, "r1", "bonus-tax-2");
   addRezzedCorpRootForTest(f.state, 525, "r1", "bonus-tax-3");
@@ -272,8 +278,12 @@ it("admits a self-funded multi-draw through the existing Survival hand-buffer ow
   ).toBe(true);
 });
 
-it("selects and executes the previously excluded Coverage route and binds the real tax Choice", () => {
+it("selects and executes the Development route and binds the real tax Choice", () => {
   const f = fixture({ drawTax: true });
+  f.state.normalMaintenanceThisTurn = {
+    turnSerial: f.state.turnSerial!,
+    controllers: ["runner"],
+  };
   f.state.runnerTurnFlags!.runnerRunLockCreditCost = 2;
   moveRunnerCardToGrip(f.state, 226);
   moveRunnerCardToGrip(f.state, 228);
@@ -286,7 +296,7 @@ it("selects and executes the previously excluded Coverage route and binds the re
   expect(action.type).toBe("play_event");
   expect(f.state.cardInstances[action.source]!.definitionId).toBe(718);
   const plan = decision.decisionDebug!.planFirstDecision!;
-  expect(plan.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
+  expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
   expect(plan.route).toMatchObject({
     actionId: action.actionId,
     stateVersion: f.state.stateVersion,
@@ -298,7 +308,9 @@ it("selects and executes the previously excluded Coverage route and binds the re
     choice = chooseAiAction(next);
   expect(choice.selectedChoices?.selectedOptionIds).toEqual(["pay_credit"]);
   state = applyChoice(state, "runner", "pay_credit");
-  expect(state.runner.credits).toBe(1);
+  expect(state.runner.credits).toBe(
+    f.state.runner.credits - printedPlay(718) + printedGain(718) - 1,
+  );
   expect(state.runner.tags).toBe(0);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
 });
@@ -306,6 +318,7 @@ it("selects and executes the previously excluded Coverage route and binds the re
 it.each(["state", "source", "amount", "cost", "missing"])(
   "rejects drift in the ordered draw facts (%s)",
   (drift) => {
+    effects([gain(1), draw()]);
     const f = fixture({ drawTax: true });
     const actor = input(f.state);
     const action = actor.legalActions.find(

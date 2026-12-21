@@ -19,6 +19,17 @@ export const cardSpec = {
     rulesText:
       "[4], trash a card installed in or on this fort: Put an advancement counter on a card in this fort that can be advanced.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau urbain de Berlin",
+        rulesText:
+          "[4], effacez une carte installée dans ou sur ce fort : Placez un pion Avancement sur une carte de ce fort qui peut être avancée.\n\nRezzez une Région lorsque vous l’installez. N’installez une Région que si vous pouvez payer son rez. Une seule Région peut être installée dans chaque fort. Effacez les plus anciennes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("sacrifice_local_card_place_advancement"),
+            actionLabel: "Effacer une carte et placer un pion Avancement",
+          },
+        ],
+      },
       de: {
         title: "Berlin City Grid",
         capabilityText: [
@@ -26,11 +37,11 @@ export const cardSpec = {
             capabilityKey: capabilityKey(
               "sacrifice_local_card_place_advancement",
             ),
-            actionLabel: "Karte opfern: 1 Entwicklungsmarker legen",
+            actionLabel: "Eine Karte trashen und einen Entwicklungsmarker legen",
           },
         ],
         rulesText:
-          "4 Credits + trashe 1 in oder auf diesem Fort installierte Karte: Lege 1 Entwicklungsmarker auf eine Karte in diesem Fort, die entwickelt werden kann.\n\nRezze eine Region, wenn du sie installierst. Installiere eine Region nur, wenn du ihre Rezkosten bezahlen kannst. In jedem Fort darf nur eine Region installiert sein. Trashe ältere Regionen.",
+          "[4], trashe eine in oder an diesem Fort installierte Karte: Lege 1 Entwicklungsmarker auf eine Karte in diesem Fort, die entwickelt werden kann.\n\nRezze eine Region, wenn du sie installierst. Installiere eine Region nur, wenn du ihre Rezkosten bezahlen kannst. In jedem Fort darf nur eine Region installiert sein. Trashe ältere Regionen.",
       },
     },
   },

@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "Once during each run, you may expose a piece of unrezzed ice as you approach it. You may then jack out before the Corp decides whether to rez the ice.",
     localizations: {
+      fr: {
+        title: "Œil futé",
+        rulesText:
+          "Une fois par piratage, vous pouvez exposer une glace non rezzée à votre approche. Vous pouvez alors vous déconnecter avant que la Corpo décide de rezzer ou non cette glace.",
+      },
       de: {
         title: "Scharfauge",
         rulesText:
-          "Einmal pro Run darfst du ein ungerezztes ICE beim Annähern exponieren. Danach darfst du ausstöpseln, bevor die Korp über das Rezzen entscheidet.",
+          "Einmal pro Run darfst du ein ungerezztes ICE beim Annähern exponieren. Danach darfst du den Run abbrechen, bevor die Korp über das Rezzen entscheidet.",
       },
     },
   },

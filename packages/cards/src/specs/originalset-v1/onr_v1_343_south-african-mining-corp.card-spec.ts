@@ -20,6 +20,18 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Compagnie minière sud-africaine",
+        rulesText: "A, A, A: Gagnez [6].",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits",
+            ),
+            actionLabel: "Gagner 6 crédits",
+          },
+        ],
+      },
       de: {
         title: "Südafrika-Bergbaukonzern",
         rulesText: "A, A, A: Erhalte [6].",

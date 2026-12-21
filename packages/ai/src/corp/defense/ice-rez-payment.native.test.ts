@@ -1,3 +1,7 @@
+import {
+  printedCard,
+  printedRez,
+} from "../../test-fixtures/printed-card.test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -73,8 +77,12 @@ function decide(state: GameState, expectedType: string) {
   if (!result.ok) throw Error(result.error.message);
   return { actor, decision, plan, chosen, state: result.state };
 }
+const reserve = printedCard(657).lifecycle!.on_rez!.find(
+  (e) => e.kind === "add_hosted_credits",
+)!;
+const charge = reserve.amount;
 describe("Defense owns finite ICE rez payments", () => {
-  it("keeps missing future facts unknown and rejects a currently unpayable or purposeless reserve setup", () => {
+  it("keeps missing future facts unknown and recognizes free activation but rejects a purposeless reserve setup", () => {
     function setup(cash: number, iceRezzed = false) {
       const f = reserveFixture({ agendas: 0, main: true, cash }),
         node = moveCorpCardToHq(f.state, 657);
@@ -94,22 +102,18 @@ describe("Defense owns finite ICE rez payments", () => {
         }).find((c) => c.actionId === action.actionId)!;
       return { actor, action, candidate };
     }
-    const unfunded = setup(1);
-    expect(unfunded.action.corpIceRezReservePreparationQuote).toMatchObject({
-      preparationPayable: false,
-      regularCreditsAfterActivation: null,
+    const free = setup(0);
+    expect(free.action.corpIceRezReservePreparationQuote).toMatchObject({
+      preparationPayable: true,
+      regularCreditsAfterActivation: 0,
     });
     expect(
       corpIceRezReservePreparationAssessment(
-        unfunded.actor,
-        unfunded.candidate,
+        free.actor,
+        free.candidate,
         "new_remote",
-      ),
-    ).toMatchObject({
-      productive: false,
-      evidenceCode:
-        "corp_ice_rez_reserve_setup_current_credit_budget_insufficient_future_unknown",
-    });
+      )?.productive,
+    ).toBe(true);
     const noNeed = setup(2, true);
     expect(
       corpIceRezReservePreparationAssessment(
@@ -182,8 +186,10 @@ describe("Defense owns finite ICE rez payments", () => {
     expect(installed.state.corp.credits).toBe(2);
     const loaded = decide(installed.state, "rez_card");
     expect(loaded.chosen.source).toBe(node);
-    expect(loaded.state.corp.credits).toBe(0);
-    expect(loaded.state.cardInstances[node]!.counters?.bit).toBe(5);
+    expect(loaded.state.corp.credits).toBe(
+      installed.state.corp.credits - printedRez(657),
+    );
+    expect(loaded.state.cardInstances[node]!.counters?.bit).toBe(charge);
     let state = toRunnerTurnFromCorpMain(loaded.state);
     state = apply(
       state,
@@ -193,8 +199,8 @@ describe("Defense owns finite ICE rez payments", () => {
     const rez = decide(state, "rez_ice"),
       paid = decide(rez.state, "resolve_choice");
     expect(paid.state.cardInstances[f.ice]!.rezzed).toBe(true);
-    expect(paid.state.cardInstances[node]!.counters?.bit).toBe(2);
-    expect(paid.state.corp.archives).not.toContain(node);
+    expect(paid.state.corp.archives).toContain(node);
+    expect(paid.state.corp.credits).toBe(loaded.state.corp.credits);
     const replay = replayEvents(
       initial,
       paid.state.eventLog.slice(initial.eventLog.length),
@@ -303,13 +309,15 @@ describe("Defense owns finite ICE rez payments", () => {
     const initial = structuredClone(f.state);
     const source = decide(f.state, "rez_card");
     expect(source.chosen.source).toBe(f.station);
-    expect(source.state.corp.credits).toBe(0);
-    expect(source.state.cardInstances[f.station!]!.counters?.bit).toBe(5);
+    expect(source.state.corp.credits).toBe(
+      initial.corp.credits - printedRez(657),
+    );
+    expect(source.state.cardInstances[f.station!]!.counters?.bit).toBe(charge);
     const rez = decide(source.state, "rez_ice");
     const paid = decide(rez.state, "resolve_choice");
     expect(paid.state.cardInstances[f.ice]!.rezzed).toBe(true);
-    expect(paid.state.cardInstances[f.station!]!.counters?.bit).toBe(2);
-    expect(paid.state.corp.credits).toBe(0);
+    expect(paid.state.corp.archives).toContain(f.station!);
+    expect(paid.state.corp.credits).toBe(source.state.corp.credits);
     const replay = replayEvents(
       initial,
       paid.state.eventLog.slice(initial.eventLog.length),
@@ -336,7 +344,9 @@ describe("Defense owns finite ICE rez payments", () => {
     expect(
       paid.state.cardInstances[f.agendas[0]!]!.counters?.bit,
     ).toBeUndefined();
-    expect(paid.state.cardInstances[f.station!]!.counters?.bit).toBe(4);
+    expect(paid.state.cardInstances[f.station!]!.counters?.bit).toBe(
+      charge - 1,
+    );
     expect(paid.state.corp.credits).toBe(0);
     const replay = replayEvents(
       initial,
@@ -403,7 +413,7 @@ describe("Defense owns finite ICE rez payments", () => {
     expect(rez.decision.selectedChoices).toBeUndefined();
     expect(rez.state.cardInstances[f.ice]!.rezzed).toBe(true);
     expect(rez.state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(2);
-    expect(rez.state.cardInstances[f.station!]!.counters?.bit).toBe(5);
+    expect(rez.state.cardInstances[f.station!]!.counters?.bit).toBe(charge);
     expect(rez.state.corp.credits).toBe(0);
     const replay = replayEvents(
       initial,

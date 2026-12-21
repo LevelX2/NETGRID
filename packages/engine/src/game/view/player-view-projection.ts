@@ -1,7 +1,10 @@
+import { visibleDeferredRunnerDamage } from "./visible-deferred-runner-damage";
+import { runnerAgendaWinBlocked } from "../install/runner-agenda-score-license";
+import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
 import { successfulRunServerId } from "../run/run-server-identities";
 import { installedCardEncounterProjection } from "./installed-card-encounter-projection";
 import { corpCreditGainDebtRemaining } from "../economy/credit-gain";
-import { runnerHqAccessBonusForState } from "../access/breach-state";
+import { runnerHqAccessBonusForState, runnerRdAccessBonusForState } from "../access/breach-state";
 import { runnerClassicDeflectionQuote } from "./runner-classic-deflection-quote";
 import { visibleCorpFutureFlexibleClicks } from "../turn/corp-future-action-budget";
 import {
@@ -41,6 +44,7 @@ import {
   agendaCostCounterDisplaysForServer,
   poxCounterDisplaysForServer,
   purgeableRunnerVirusCounterDisplaysForServer,
+  runDestinationLockCounterDisplaysForServer,
   spyCounterDisplaysForServer,
   visibleCorpArchives,
   visibleCorpCard,
@@ -50,6 +54,7 @@ import {
   visibleSpecialZones,
 } from "./card-view";
 import { visibleChoice } from "./choice-view";
+import { iceRedistributionBoard } from "./ice-redistribution-board";
 import {
   visibleEncounterForSide,
   visibleRunnerRig,
@@ -90,7 +95,10 @@ import {
   visibleRunnerTraceBidCapacity,
   visibleRunnerTraceSupportQuote,
 } from "./visible-runner-trace-support-quote";
-import { visibleCorpIcePostRezRunQuote } from "./visible-post-rez-run-quote";
+import {
+  visibleCorpIcePostRezRunQuote,
+  visibleInstalledFirstPaidStopRunQuote,
+} from "./visible-post-rez-run-quote";
 import {
   normalizeTraceRulesProfile,
   traceCorpBaseStrength,
@@ -149,7 +157,8 @@ export function buildPlayerViewProjection(
   const runnerNeedsScoringRemoteTrashQuotes =
     runnerSide &&
     state.timingPoint === "runner_action.main" &&
-    agendaPoints(state, "corp") >= state.agendaPointsToWin - 2;
+    (options.includeRunnerRootObservations === true ||
+      agendaPoints(state, "corp") >= state.agendaPointsToWin - 2);
   const visibleServers = state.corp.servers.map((server) => {
     const statuses = visibleServerStatuses(state, server.id);
     const includeRunnerRootObservations =
@@ -216,10 +225,33 @@ export function buildPlayerViewProjection(
       const runnerFutureEncounterAugmentation = runnerSide
         ? runnerFutureEncounterAugmentationQuote(state, visibleIce)
         : undefined;
-      const effectiveRezCostQuote =
+      const baseRezCostQuote =
         side === "corp" || visibleIce.known
           ? projectInstalledCorpIceRezCost(state, id)
           : undefined;
+      const firstPaidStop =
+        side === "corp"
+          ? visibleInstalledFirstPaidStopRunQuote(
+              state,
+              id,
+              visibleIce,
+              baseRezCostQuote,
+            )
+          : undefined;
+      const effectiveRezCostQuote =
+        firstPaidStop &&
+        baseRezCostQuote?.complete &&
+        baseRezCostQuote.costKind === "variable" &&
+        baseRezCostQuote.variableParameter.kind ===
+          "paid_end_the_run_subroutines"
+          ? {
+              ...baseRezCostQuote,
+              variableParameter: {
+                ...baseRezCostQuote.variableParameter,
+                firstEndTheRunRunQuote: firstPaidStop,
+              },
+            }
+          : baseRezCostQuote;
       const effectivePostRezRunQuote =
         side === "corp" || visibleIce.known
           ? visibleCorpIcePostRezRunQuote(state, id, visibleIce)
@@ -234,6 +266,7 @@ export function buildPlayerViewProjection(
               .filter(
                 (action) =>
                   action.payload?.variableRezKind === "x_strength" ||
+                  action.payload?.variableRezKind === "x_counters" ||
                   action.corpIceRezPaymentQuote?.derezDiscount !== undefined,
               )
               .flatMap((action) => {
@@ -422,6 +455,7 @@ export function buildPlayerViewProjection(
         ...(agendaCostCounterDisplaysForServer(state, server.id) ?? []),
         ...(purgeableRunnerVirusCounterDisplaysForServer(state, server.id) ??
           []),
+        ...(runDestinationLockCounterDisplaysForServer(state, server.id) ?? []),
         ...(spyCounterDisplaysForServer(state, server.id) ?? []),
       ]),
     };
@@ -431,6 +465,23 @@ export function buildPlayerViewProjection(
   const { ice: encounteredIce, quote: encounteredIceRunQuote } = encounter;
   const followupRunOpportunity = publicRunFollowupOpportunity(state);
   const runnerRig = visibleRunnerRig(state, side, encounter);
+  const breakSources = state.run?.breakerState?.brokenSubroutineBreakerByIndex;
+  const visibleBreaks =
+    state.run?.phase === "encounter_ice" && breakSources
+      ? state.run.brokenSubroutineIndexes.flatMap((index) => {
+          const id = breakSources[index];
+          return id &&
+            runnerRig.some(
+              (card) =>
+                card.instanceId === id &&
+                card.known &&
+                card.faceup &&
+                card.type === "program",
+            )
+            ? [[index, id] as const]
+            : [];
+        })
+      : [];
   const pendingSequenceRunCount = publicPendingSequenceRunCount(state);
   const approachedIce = state.run?.approachIceExposeViewingIceId
     ? visibleCorpCard(
@@ -470,6 +521,7 @@ export function buildPlayerViewProjection(
       ? state.run.accessServerOverride
       : undefined;
   const accessServerId =
+    state.run?.breach?.queue[state.run.breach.currentIndex]?.serverId ??
     state.run?.breach?.serverId ??
     accessServerOverride ??
     state.run?.attackedServerId;
@@ -514,6 +566,11 @@ export function buildPlayerViewProjection(
               postPassTrashCheckUsedBreakerIdsThisEncounter: [
                 ...new Set(state.run.bartmossUsedBreakerIdsThisEncounter),
               ],
+            }
+          : {}),
+        ...(visibleBreaks.length
+          ? {
+              brokenSubroutineBreakerByIndex: Object.fromEntries(visibleBreaks),
             }
           : {}),
         phase: state.run.phase,
@@ -594,6 +651,16 @@ export function buildPlayerViewProjection(
               ],
             }
           : {}),
+        ...(state.run.rezLockedIceId
+          ? {
+              rezLockedVisibleIceId: visibleCorpCard(
+                state,
+                state.run.rezLockedIceId,
+                side,
+                "ice",
+              ).instanceId,
+            }
+          : {}),
         ...(state.run.bypassFirstIceRemaining !== undefined
           ? { bypassFirstIceRemaining: state.run.bypassFirstIceRemaining }
           : {}),
@@ -603,6 +670,7 @@ export function buildPlayerViewProjection(
               breach: {
                 breachId: state.run.breach.breachId,
                 serverId: state.run.breach.serverId,
+                ...(state.run.breach.pileServerId ? { pileServerId: state.run.breach.pileServerId } : {}),
                 currentIndex: state.run.breach.currentIndex,
                 remainingCount: state.run.breach.queue.filter(
                   (entry) => entry.status === "pending",
@@ -656,7 +724,7 @@ export function buildPlayerViewProjection(
                 locked:
                   state.run.nextEncounterJackOutLock === true ||
                   state.run.jackOutLockedForRun === true,
-                additionalCost: runJackOutAdditionalCost(state.run),
+                additionalCost: runJackOutAdditionalCost(state.run, state),
               },
             }
           : {}),
@@ -806,7 +874,11 @@ export function buildPlayerViewProjection(
     0,
     runnerActionsPerTurn(state) - runnerActionDebtPending(state),
   );
+  const deferredRunnerDamage = visibleDeferredRunnerDamage(state, side);
+  const iceRedistribution = iceRedistributionBoard(state, visibleServers);
   const view: PlayerView = {
+    ...(state.archiveService?.markers ? {archiveServiceMarkers:state.archiveService.markers} : {}),
+    ...(deferredRunnerDamage ? { deferredRunnerDamage } : {}),
     rulesFormatId: state.rulesFormatId,
     rulesFormatRevision: state.rulesFormatRevision,
     side,
@@ -814,6 +886,9 @@ export function buildPlayerViewProjection(
       ? { runnerTagReceiptDamageQuote: tagReceiptDamage }
       : {}),
     runnerNextTurnBasicClicks,
+    ...(runnerAgendaWinBlocked(state)
+      ? { runnerAgendaWinBlocked: true as const }
+      : {}),
     runnerNextTurnCreditClicks: Math.max(0, runnerNextTurnBasicClicks - 1),
     ...(state.corp.badPublicity > 0
       ? { runnerNextRunBadPublicityCredits: state.corp.badPublicity }
@@ -844,11 +919,60 @@ export function buildPlayerViewProjection(
           memoryLimit: runnerMemoryLimit(state),
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerCyberPsychosis ? { runnerCyberPsychosis: { ...state.runnerCyberPsychosis } } : {}),
+          ...(state.runnerRunQuota
+            ? {
+                runnerRunQuota: {
+                  ...state.runnerRunQuota,
+                  runsThisTurn: state.runnerTurnFlags?.runAttemptsThisTurn ?? 0,
+                },
+              }
+            : {}),
           tags: state.runner.tags,
           freeNetOrCoreDamagePreventionRemaining:
             visibleFreeNetOrCoreDamagePreventionRemaining(state),
           runnerTraceSupportQuote: visibleRunnerTraceSupportQuote(state),
           runnerHqAccessBonus: runnerHqAccessBonusForState(state),
+          runnerRdAccessBonus: runnerRdAccessBonusForState(state),
+          ...(() => {
+            const preview = state.runnerTurnFlags?.privateStackPreview;
+            if (
+              !preview ||
+              preview.stateVersion > state.stateVersion ||
+              preview.actionOrdinal !==
+                (state.runnerTurnFlags?.runnerActionOrdinal ?? 0) ||
+              preview.rngCursor !== state.randomCounter ||
+              !preview.cardIds.every(
+                (id, index) => state.runner.stack[index] === id,
+              )
+            )
+              return {};
+            return {
+              runnerStackPreview: preview.cardIds.map((id) =>
+                visibleOwnCard(state, id),
+              ),
+            };
+          })(),
+          ...(() => {
+            const preview = state.runnerTurnFlags?.privateRdPreview;
+            if (
+              !preview ||
+              preview.stateVersion > state.stateVersion ||
+              preview.rngCursor !== state.randomCounter ||
+              !preview.cardIds.every((id, index) => state.corp.rd[index] === id)
+            )
+              return {};
+            return {
+              runnerRdPreview: preview.cardIds.map((id) =>
+                visibleOwnCard(state, id),
+              ),
+            };
+          })(),
+          ...(() => {
+            const runnerRunAdvanceQuote =
+              quoteInstalledRunnerCreditAdvances(state);
+            return runnerRunAdvanceQuote ? { runnerRunAdvanceQuote } : {};
+          })(),
           availableBadPublicityRunCredits: Math.max(
             0,
             Math.floor(state.corp.badPublicity),
@@ -921,6 +1045,15 @@ export function buildPlayerViewProjection(
           handCount: state.runner.grip.length,
           maxHandSize: maxHandSize(state, "runner"),
           coreDamage: state.runner.coreDamage,
+          ...(state.runnerCyberPsychosis ? { runnerCyberPsychosis: { ...state.runnerCyberPsychosis } } : {}),
+          ...(state.runnerRunQuota
+            ? {
+                runnerRunQuota: {
+                  ...state.runnerRunQuota,
+                  runsThisTurn: state.runnerTurnFlags?.runAttemptsThisTurn ?? 0,
+                },
+              }
+            : {}),
           deckCount: state.runner.stack.length,
           discardCount: state.runner.heap.length,
           discardCards: state.runner.heap.map((id) =>
@@ -934,6 +1067,7 @@ export function buildPlayerViewProjection(
           memoryLimit: runnerMemoryLimit(state),
         },
     servers: visibleServers,
+    ...(iceRedistribution ? { iceRedistribution } : {}),
     ...(side === "runner"
       ? {
           runnerPostPassCounterPreparations:

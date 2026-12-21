@@ -1,3 +1,12 @@
+import { hostedArchivesIce } from "../../mechanics/corp-archives-ice-host-state";
+import { breakRestrictedByRunnerResources } from "../run/runner-trace-subroutine-restriction";
+import {
+  totalPublicRunnerIcebreakerCounters,
+  visibleRunnerIcebreaker,
+} from "../../ability-engine/public-runner-icebreaker-counters";
+import { dieEndRunSuccessCount } from "../run/public-ice-run-derivation";
+import { quoteStealthLossPerSource } from "../run/stealth-loss-per-source";
+import { runnerIcebreakerCounterConditionMet } from "../../mechanics/encounter-icebreaker-counter";
 import { lastIcePassageConditionQuote } from "../run/ice-passage-history";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
 import {
@@ -21,9 +30,11 @@ import {
   type VisibleEffectiveSubroutine,
 } from "@netgrid/shared";
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
+import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { iceEncounterGeometry } from "../run/ice-encounter-geometry";
+import { isAccessPointIce } from "../run/trode-set";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { publicEncounterTemporaryTraceCreditsForIce } from "../run/public-ice-run-derivation";
 import {
@@ -39,7 +50,12 @@ export function visibleEffectiveIceRunQuote(
   prospectiveRunEffect?: RunEncounterStrengthEffect,
 ): VisibleEffectiveIceRunQuote | undefined {
   const definitionId = visibleIce.definitionId;
-  if (!visibleIce.known || visibleIce.rezzed !== true || !definitionId)
+  if (
+    !visibleIce.known ||
+    !definitionId ||
+    (visibleIce.rezzed !== true &&
+      !isCurrentTemporaryIceEncounter(state, iceId))
+  )
     return undefined;
   const definition = CARD_DEFINITIONS_BY_ID[definitionId];
   if (!definition || definition.type !== "ice") return undefined;
@@ -50,25 +66,54 @@ export function visibleEffectiveIceRunQuote(
     encounterState.run?.encounteredIceId === iceId
       ? encounterState.run.encounterInstalledCardSnapshot
       : undefined;
+  const protectedRun =
+    prospectiveRunEffect?.ignoreApSubroutinesAndNetCoreDamage === true ||
+    (encounterState.run?.ignoreApSubroutinesAndNetCoreDamage === true &&
+      (encounterState.run.encounteredIceId === iceId ||
+        iceIsOnCurrentRunServer(encounterState, iceId)));
+
   const subroutines = effectiveIceRunSubroutines(
     encounterState,
     iceId,
     definition,
-  ).map((subroutine) => ({
-    ...visibleEffectiveSubroutine(subroutine, {
-      definitionId,
-      title: definition.title,
-      state,
-      iceId,
-    }),
-    ...(subroutine.programTarget === "faceup_runner_controlled_programs"
-      ? {
-          programTarget: subroutine.programTarget,
-          eligibleProgramTargetCount:
-            faceupRunnerControlledProgramIds(state).length,
-        }
-      : {}),
-  }));
+  )
+    .filter(() => !protectedRun || !isAccessPointIce(definition))
+    .map((subroutine, index) => {
+      const additionalBreakCost =
+        subroutine.type === "initiate_trace" ||
+        encounterState.run?.paidBreakerTracePrevention?.iceId === iceId
+          ? quoteBreakSubroutineCostModifiers(
+              encounterState,
+              iceId,
+              1,
+              undefined,
+              [subroutine.type],
+              [index],
+            ).selectedSubroutineAdditionalCost
+          : 0;
+      return {
+        ...visibleEffectiveSubroutine(subroutine, {
+          definitionId,
+          title: definition.title,
+          state,
+          iceId,
+        }),
+        ...(protectedRun &&
+        (subroutine.type === "do_damage" ||
+          subroutine.type === "random_damage") &&
+        (subroutine.damageType ?? "net") !== "meat"
+          ? { amount: 0 }
+          : {}),
+        ...(additionalBreakCost > 0 ? { additionalBreakCost } : {}),
+        ...(subroutine.programTarget === "faceup_runner_controlled_programs"
+          ? {
+              programTarget: subroutine.programTarget,
+              eligibleProgramTargetCount:
+                faceupRunnerControlledProgramIds(state).length,
+            }
+          : {}),
+      };
+    });
   const breakCostQuote = quoteBreakSubroutineCostModifiers(state, iceId, 1);
   const runBreakCost = iceIsOnCurrentRunServer(state, iceId)
     ? Math.max(0, Math.floor(state.run?.breakSubroutineAdditionalCost ?? 0))
@@ -77,8 +122,30 @@ export function visibleEffectiveIceRunQuote(
     runBreakCost + breakCostQuote.perSubroutineAdditionalCost;
   const encounterTemporaryTraceCredits =
     publicEncounterTemporaryTraceCreditsForIce(state, iceId);
-  const conditionalEncounterEffects =
-    visibleConditionalEncounterEffects(definitionId);
+  const conditionalEncounterEffects = visibleConditionalEncounterEffects(
+    definitionId,
+  ).filter(
+    (effect) =>
+      effect.kind !== "random_encounter_subtype" ||
+      state.run?.phase !== "encounter_ice" ||
+      state.run.encounteredIceId !== iceId,
+  );
+  const paidRoll =
+    cardImplementationForDefinitionId(definitionId)?.iceEncounter;
+  const paidReserve = state.cardInstances[iceId]?.variableIceState;
+  if (
+    paidRoll?.kind === "roll_paid_rez_value_dice_to_end_run" &&
+    paidReserve?.family === "x_counters" &&
+    paidReserve.value > 0 &&
+    (state.run?.phase !== "encounter_ice" ||
+      state.run.encounteredIceId !== iceId)
+  )
+    conditionalEncounterEffects.push({
+      kind: "random_encounter_run_end",
+      diceCount: paidReserve.value,
+      dieFaces: paidRoll.dieFaces,
+      endingFaceCount: paidRoll.runEndingResults.length,
+    });
   const conditionalStrength = conditionalIcebreakerStrengthQuote(state, iceId);
 
   return {
@@ -170,10 +237,7 @@ export function visibleEffectiveEncounteredIceRunQuote(
   if (state.run?.encounteredIceId !== iceId || !visibleIce.known) {
     return undefined;
   }
-  return visibleEffectiveIceRunQuote(state, iceId, {
-    ...visibleIce,
-    rezzed: true,
-  });
+  return visibleEffectiveIceRunQuote(state, iceId, visibleIce);
 }
 
 function visibleConditionalEncounterEffects(
@@ -211,6 +275,13 @@ function visibleConditionalEncounterEffects(
     }
   }
   const randomEncounter = implementation.iceEncounter;
+  if (randomEncounter?.kind === "roll_die_set_ice_subtype") {
+    effects.push({
+      kind: "random_encounter_subtype",
+      dieFaces: 6,
+      subtypesByPair: randomEncounter.subtypesByPair,
+    });
+  }
   if (randomEncounter?.kind === "roll_die_strength_or_derez_auto_pass") {
     effects.push({
       kind: "random_strength_or_derez_auto_pass",
@@ -246,12 +317,38 @@ function visibleEffectiveSubroutine(
   },
 ): VisibleEffectiveSubroutine {
   const dynamic = dynamicSubroutineAttributionFor(subroutine);
-  const unbrokenRunEffect = visibleUnbrokenRunEffectForSubroutine(subroutine);
+  const unbrokenRunEffect = visibleUnbrokenRunEffectForSubroutine(
+    subroutine,
+    source.state,
+    source.iceId,
+  );
   const sourceDefinitionId = dynamic?.sourceDefinitionId ?? source.definitionId;
   const sourceTitle = dynamic?.sourceTitle ?? source.title;
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(subroutine.type === "corp_burn_hosted_ice_trash_program"
+      ? { publicHostedIceForProgramTrash: hostedArchivesIce(source.state, source.iceId).length }
+      : {}),
+    ...(subroutine.type === "first_encounter_outermost_rewind"
+      ? { firstOutermostRewindAvailable: source.state.run?.encounteredIceId === source.iceId
+        ? source.state.run.firstOutermostRewindCurrentSourceId === source.iceId && !source.state.run.firstOutermostRewindChoice
+        : !source.state.run?.firstOutermostRewindEncounteredIds?.includes(source.iceId) }
+      : {}),
+    ...(subroutine.runnerSelectedTrashTargetType
+      ? { runnerSelectedTrashTargetType: subroutine.runnerSelectedTrashTargetType }
+      : {}),
+    ...(breakRestrictedByRunnerResources(source.state, subroutine) ? { runnerBreakProhibited: true as const } : {}),
+    ...(subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run"
+      ? { randomEndRunSuccesses: dieEndRunSuccessCount(subroutine) }
+      : {}),
+    ...(subroutine.type === "end_the_run_if_runner_icebreaker_counter" ||
+    subroutine.type === "add_icebreaker_counter_if_runner_icebreaker_counter"
+      ? {
+          runnerIcebreakerCounterConditionMet:
+            runnerIcebreakerCounterConditionMet(source.state, subroutine),
+        }
+      : {}),
     ...(subroutine.type === "end_the_run_if_last_passage_resolved"
       ? {
           lastPassageCondition: lastIcePassageConditionQuote(
@@ -272,9 +369,30 @@ function visibleEffectiveSubroutine(
           })),
         }
       : {}),
-    ...(subroutine.amount !== undefined ? { amount: subroutine.amount } : {}),
+    ...(subroutine.type === "runner_lose_stealth_credits_from_each_source"
+      ? {
+          amount: quoteStealthLossPerSource(
+            source.state,
+            subroutine.amount,
+          ).reduce((sum, loss) => sum + loss.amount, 0),
+        }
+      : subroutine.jackOutCostPerRunnerIcebreakerCounter === "rip"
+        ? {
+            amount:
+              (subroutine.amount ?? 0) *
+              totalPublicRunnerIcebreakerCounters(source.state, "rip"),
+          }
+        : subroutine.amount !== undefined
+          ? { amount: subroutine.amount }
+          : {}),
     ...(subroutine.damageType !== undefined
       ? { damageType: subroutine.damageType }
+      : {}),
+    ...(subroutine.endRunAfterDamage === true
+      ? { endRunAfterDamage: true as const }
+      : {}),
+    ...(subroutine.preventable !== undefined
+      ? { preventable: subroutine.preventable }
       : {}),
     ...(subroutine.traceLimit !== undefined
       ? { traceLimit: subroutine.traceLimit }
@@ -321,6 +439,8 @@ function visibleEffectiveSubroutine(
 
 function visibleUnbrokenRunEffectForSubroutine(
   subroutine: SubroutineDefinition,
+  state: GameState,
+  iceId: CardInstanceId,
 ): VisibleEffectiveSubroutine["unbrokenRunEffect"] | undefined {
   const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
   const traceSuccessEffect =
@@ -331,6 +451,21 @@ function visibleUnbrokenRunEffectForSubroutine(
   switch (subroutine.type) {
     case "set_run_future_end_the_run_subroutine":
       return { addsFutureEndTheRunSubroutines: 1 };
+    case "set_run_unbroken_subroutine_damage":
+      return amount > 0 ? { causesDamageOrProgramTrash: true } : undefined;
+    case "set_run_rip_break_subroutine_cost_modifier": {
+      // A breaker already used on this ICE will be marked when it passes,
+      // even if the surcharge is not active yet. No hidden rig data is read.
+      const willMark =
+        state.run?.encounteredIceId === iceId &&
+        (state.run.usedIcebreakerIdsThisEncounter ?? []).some((id) =>
+          visibleRunnerIcebreaker(state, id),
+        );
+      return amount > 0 &&
+        (willMark || totalPublicRunnerIcebreakerCounters(state, "rip") > 0)
+        ? { increasesFutureBreakCostPerSubroutine: amount }
+        : undefined;
+    }
     case "set_run_break_subroutine_cost_modifier":
       return amount > 0
         ? { increasesFutureBreakCostPerSubroutine: amount }
@@ -345,11 +480,18 @@ function visibleUnbrokenRunEffectForSubroutine(
       return { preventsJackOut: true };
     case "set_next_encounter_lock":
       return { preventsFutureBreaking: true, preventsJackOut: true };
+    case "runner_select_installed_trash":
+      return subroutine.runnerSelectedTrashTargetType === "program"
+        ? { causesDamageOrProgramTrash: true }
+        : undefined;
+    case "do_damage":
+    case "trash_installed_program":
+      return subroutine.amount === 0
+        ? undefined
+        : { causesDamageOrProgramTrash: true };
     case "set_next_encounter_unless_fully_break_damage":
     case "set_run_pass_rezzed_ice_program_trash":
     case "set_run_active_ice_program_trash":
-    case "do_damage":
-    case "trash_installed_program":
       return { causesDamageOrProgramTrash: true };
     case "set_runner_run_lock_actions":
       return { createsRunLockOrActionTax: Math.max(1, amount) };

@@ -44,6 +44,11 @@ Für T-AI-006 gilt der [Fail-closed-Vertrag](controller-contract.md#fail-closed-
 
 ## Scenario/Integration
 
+Die folgenden drei `scenario-v0.3`-Dateien sind historische, deklarative
+Szenariobeschreibungen. Sie besitzen keinen ausführenden Testconsumer und
+sind kein aktueller Integrationsnachweis. Die ausführbaren Nachweise stehen
+im Abschnitt [Aktuelles Live-Engine-Gate](#aktuelles-live-engine-gate).
+
 | ID         | Szenario                  | Erwartung                                                        | Datei                                              |
 | ---------- | ------------------------- | ---------------------------------------------------------------- | -------------------------------------------------- |
 | SCN-AI-001 | Runner stiehlt R&D-Agenda | Runner-KI wählt Access und Steal legal.                          | `data/scenarios/ai-runner-steals-rd-agenda.json`   |
@@ -221,6 +226,10 @@ Optional Chaining oder Zeilenumbrüchen.
 
 ## Gates
 
+Die [Testregeln](../../runbooks/testing.md#prüftiefe-wählen) bestimmen die
+Auswahl. Die folgenden Befehle stehen zur Verfügung. Für lokale Gesamtläufe
+ist ein ausdrücklicher Nutzerauftrag erforderlich.
+
 - `corepack pnpm --filter @netgrid/ai test`
 - `corepack pnpm test:ai:shards`
 - `corepack pnpm check:ai`
@@ -232,9 +241,9 @@ Optional Chaining oder Zeilenumbrüchen.
 - `corepack pnpm test`
 - `corepack pnpm build`
 
-Der normale vollständige AI-Abschlusslauf ist
-`corepack pnpm test:ai:shards`: drei feste Shards laufen parallel, jeder davon
-mit genau einem Vitest-Worker. `corepack pnpm --filter @netgrid/ai test` bleibt
+Beim vollständigen KI-Testlauf startet `corepack pnpm test:ai:shards`
+drei feste Shards parallel, jeder mit genau einem Vitest-Worker.
+`corepack pnpm --filter @netgrid/ai test` bleibt
 als serieller paketnaher Diagnosepfad erhalten. Nur bei nachgewiesenem
 Speicherdruck oder Instabilität wird auf
 `corepack pnpm test:ai:shards:serial` zurückgefallen.

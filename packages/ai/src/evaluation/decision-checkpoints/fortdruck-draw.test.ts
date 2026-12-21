@@ -8,7 +8,7 @@ it.each([19, 56])(
     const action = input.legalActions.find((a) =>
       i === 19
         ? a.type === "draw_card"
-        : a.type === "play_operation" && a.payload?.drawCardsAmount === 4,
+        : a.type === "play_operation" && a.payload?.drawCardsAmount === 2,
     )!;
     expect(action).toBeDefined();
     expect(input.playerView.own.gripOrHq.some((c) => c.type === "agenda")).toBe(

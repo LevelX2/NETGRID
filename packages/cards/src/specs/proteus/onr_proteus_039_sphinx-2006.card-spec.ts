@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\nWhen you rez Sphinx 2006, you may pay [4], above the rez cost, to make it a sentry instead of a code gate.",
     localizations: {
+      fr: {
+        title: "Sphinx 2006",
+        rulesText:
+          "*Mettez fin au piratage.\n\nLorsque vous rezzez Sphinx 2006, vous pouvez payer [4] en plus du coût de rez pour en faire une Sentinelle au lieu d’une Porte de code.",
+      },
       de: {
         title: "Sphinx 2006",
         rulesText:

@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { actionClickCost, actionCreditCost } from "./action-cost";
 import { engineQuoteContractFailure } from "../actions/engine-quote-contract-failure";
 import { basicTagActionCosts } from "@netgrid/engine";
@@ -68,7 +69,7 @@ export function assessRunnerTagCreditInvestment(
         credits: creditsBeforePath,
         ...visibleRunnerRunPathCreditBudgetForRig(rig),
       },
-      server.root,
+      visibleInstalledRoot(server),
       q.after.corpCredits,
     );
     if (

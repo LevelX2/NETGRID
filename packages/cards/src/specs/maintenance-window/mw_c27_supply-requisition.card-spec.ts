@@ -3,19 +3,28 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(628),
-    title: "Night-Shift Supplies",
+    title: "Send Backup",
     side: "corp",
     cardType: "operation",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Draw 4 cards.",
+    rulesText:
+      "Draw 2 cards. If you have at least 1 installed overloaded card, draw 2 additional cards.",
     flavorText: "The delivery note said tools. The crates said: by morning.",
     localizations: {
+      fr: {
+        title: "Envoyez des renforts",
+        rulesText:
+          "Piochez 2 cartes. Si vous avez au moins 1 carte installée surchargée, piochez 2 cartes supplémentaires.",
+        flavorText: "Le bon de livraison disait : outils. Les caisses disaient : pour demain matin.",
+      },
       de: {
-        title: "Nachschub für die Nachtschicht",
-        rulesText: "Ziehe 4 Karten.",
-        flavorText: "Auf dem Lieferschein stand Werkzeug. Auf den Kisten stand: bis morgen.",
+        title: "Wir brauchen Verstärkung",
+        rulesText:
+          "Ziehe 2 Karten. Falls du mindestens 1 eigene installierte überlastete Karte hast, ziehe 2 weitere Karten.",
+        flavorText:
+          "Auf dem Lieferschein stand Werkzeug. Auf den Kisten stand: bis morgen.",
       },
     },
   },
@@ -49,7 +58,7 @@ export const cardSpec = {
       },
       playCost: {
         kind: "fixed",
-        credits: 1,
+        credits: 0,
       },
       strength: {
         kind: "not_applicable",
@@ -65,7 +74,14 @@ export const cardSpec = {
           {
             kind: "draw_cards",
             recipient: "controller",
-            amount: 4,
+            amount: 2,
+            visibility: "public",
+          },
+          {
+            kind: "draw_cards",
+            recipient: "controller",
+            amount: 2,
+            condition: { kind: "corp_has_installed_overloaded_card" },
             visibility: "public",
           },
         ],
@@ -77,7 +93,7 @@ export const cardSpec = {
       schemaVersion: "printing-spec-v1",
       printingId: "maintenance_window_628",
       setId: "maintenance-window",
-      collectorNumber: "mw-c27",
+      collectorNumber: "MW-C27",
       rarity: "common",
     },
   ],

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -139,7 +140,7 @@ it.each([false, true])(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+          const text = markupText(html);
           for (const id of [671, 491, 670])
             expect(text).toContain(titles[id]!.title);
           expect(text).toMatch(/abgeschaltet|inactive/);

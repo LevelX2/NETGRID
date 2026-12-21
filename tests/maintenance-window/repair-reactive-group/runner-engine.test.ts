@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useAvoidanceDrawFixture } from "./avoidance-draw-fixture";
+import { captureRunTagReceiptRemoval } from "../../../packages/engine/src/game/damage/run-tag-receipt-removal";
 import {
   applyAction,
   getLegalActions,
@@ -6,10 +8,7 @@ import {
 } from "../../../packages/engine/src/index";
 import { maintenanceRepairSelectionForAction } from "../../../packages/engine/src/ability-engine/activated-maintenance-repair";
 import { cardSpec as crew } from "../../../packages/cards/src/specs/maintenance-window/mw_r20_pit-crew.card-spec";
-import {
-  collectRuntimeDamagePreventionCandidates,
-  collectRuntimeTagPreventionCandidates,
-} from "../../../packages/engine/src/game/damage/prevention-sources";
+import { collectRuntimeDamagePreventionCandidates } from "../../../packages/engine/src/game/damage/prevention-sources";
 import {
   apply,
   assertReplay,
@@ -23,7 +22,7 @@ import {
 } from "./fixture";
 
 describe("normal Pit Crew repair", () => {
-  it("discounts only other normal repair; pays full printed 3 + 2 for a bundle and disables its own discount", () => {
+  it("discounts only other normal repair; pays a fixed 2 for a bundle and disables its own discount", () => {
     const f = fixture([677, 651, 660]);
     const source = f.installed[677]![0]!,
       first = f.installed[651]![0]!,
@@ -43,16 +42,16 @@ describe("normal Pit Crew repair", () => {
     const options = getLegalActions(before, "runner").filter(
       (a) => a.type === "activated_card_ability" && a.source === source,
     );
-    expect(options).toHaveLength(3);
+    expect(options).toHaveLength(1);
     const pair = options.find(
       (a) => a.payload?.maintenanceRepairSecondTargetId,
     )!;
     expect(pair.costs).toEqual([
-      { clicks: 1, credits: 5 },
+      { clicks: 1, credits: 2 },
       { maintenanceSourceCardId: source },
     ]);
     const after = apply(before, pair);
-    expect(after.runner.credits).toBe(credits - 5);
+    expect(after.runner.credits).toBe(credits - 2);
     expect(after.runner.clicks).toBe(clicks - 1);
     expect(after.cardInstances[first]!.maintenance).toBeUndefined();
     expect(after.cardInstances[second]!.maintenance).toBeUndefined();
@@ -66,26 +65,23 @@ describe("normal Pit Crew repair", () => {
     ).toEqual([{ clicks: 1, credits: 2 }]);
     assertReplay(before, after);
   });
-  it("never discounts its own repair and repairs a single target through the same action", () => {
+  it("offers only normal maintenance when just one other card is overloaded", () => {
     const f = fixture([677, 651]),
       source = f.installed[677]![0]!,
       target = f.installed[651]![0]!;
     f.state.cardInstances[target]!.maintenance = true;
-    const a = offer(
-      f.state,
-      "runner",
-      (a) => a.type === "activated_card_ability" && a.source === source,
-    );
-    expect(a.costs[0]).toEqual({ clicks: 1, credits: 3 });
-    const after = apply(f.state, a);
-    expect(after.cardInstances[target]!.maintenance).toBeUndefined();
+    expect(
+      getLegalActions(f.state, "runner").some(
+        (a) => a.type === "activated_card_ability" && a.source === source,
+      ),
+    ).toBe(false);
     expect(
       offer(
-        after,
+        f.state,
         "runner",
-        (a) => a.type === "repair_card" && a.source === source,
-      ).costs[0]?.credits,
-    ).toBe(2);
+        (a) => a.type === "repair_card" && a.source === target,
+      ).costs,
+    ).toEqual([{ clicks: 1, credits: 2 }]);
   });
   it("does not offer an unfunded pair; rejects changed target and quote price", () => {
     const f = fixture([677, 651, 660]),
@@ -94,13 +90,14 @@ describe("normal Pit Crew repair", () => {
       second = f.installed[660]![0]!;
     f.state.cardInstances[first]!.maintenance = true;
     f.state.cardInstances[second]!.maintenance = true;
-    f.state.runner.credits = 4;
+    f.state.runner.credits = 1;
     expect(
       getLegalActions(f.state, "runner").filter(
         (a) =>
           a.source === source && a.payload?.maintenanceRepairSecondTargetId,
       ),
     ).toHaveLength(0);
+    f.state.runner.credits = 2;
     const a = offer(
       f.state,
       "runner",
@@ -189,19 +186,23 @@ describe("normal Crash Cart prevention", () => {
   });
 });
 
-describe("normal Alibi Contact", () => {
-  it("trashes the source, avoids exactly Hunter's tag, draws 2 and keeps trace success", () => {
+describe("You Were Never Here", () => {
+  it("removes one tag after Hunter's successful trace without preventing or drawing", () => {
     const f = fixture([678], 461),
       source = f.installed[678]![0]!,
       before = structuredClone(f.state);
     let state = fire(encounter(f));
     state = chooseValue(state, 0);
     state = chooseValue(state, 0);
-    const grip = state.runner.grip.length;
-    expect(state.pendingChoice?.source).toContain("event_modification");
-    state = prevent(state, source, 0);
+    expect(state.runner.tags).toBe(1);
+    expect(state.pendingChoice).toMatchObject({
+      source: "runner.post_tag_receipt_remove_one",
+      sourceCardInstanceId: source,
+    });
+    state = choose(state, "remove_1");
     expect(state.runner.tags).toBe(0);
-    expect(state.runner.grip).toHaveLength(grip + 2);
+    expect(state.runnerTurnFlags?.runnerReceivedTagThisTurn).toBe(true);
+    expect(state.runner.grip).toEqual(before.runner.grip);
     expect(state.runner.heap).toContain(source);
     expect(state.tagAvoidanceDrawFrames).toBeUndefined();
     expect(state.pendingChoice).toBeUndefined();
@@ -215,20 +216,28 @@ describe("normal Alibi Contact", () => {
   it("passes voluntarily, offers no outside-run protection, and leaves no double-use candidate", () => {
     const f = fixture([678], 461),
       source = f.installed[678]![0]!;
+    const outside = structuredClone(f.state);
+    outside.runner.tags = 1;
+    captureRunTagReceiptRemoval(outside);
+    expect(outside.pendingRunTagReceiptRemoval).toBeUndefined();
     let state = fire(encounter(f));
     state = chooseValue(state, 0);
     state = chooseValue(state, 0);
-    const event = state.imminentEvent!;
-    const outside = structuredClone(state);
-    delete outside.run;
-    expect(collectRuntimeTagPreventionCandidates(outside, event)).toEqual([]);
-    state = choose(state, "pass");
+    state = choose(state, "remove_0");
+    expect(state.pendingRunTagReceiptRemoval).toBeUndefined();
+    expect(state.pendingChoice).toBeUndefined();
     expect(state.runner.tags).toBe(1);
     expect(state.runner.rig.resources).toContain(source);
   });
+});
+
+describe("generic tag avoidance followed by a draw", () => {
+  beforeEach(useAvoidanceDrawFixture);
+  afterEach(() => vi.restoreAllMocks());
+
   it("uses normal draw taxes and restores the original tag continuation afterwards", () => {
-    const f = fixture([678], 461, true),
-      source = f.installed[678]![0]!,
+    const f = fixture([373], 461, true),
+      source = f.installed[373]![0]!,
       before = structuredClone(f.state);
     let state = fire(encounter(f));
     state = chooseValue(state, 0);
@@ -243,8 +252,8 @@ describe("normal Alibi Contact", () => {
     assertReplay(before, state);
   });
   it("nests a second paid avoidance inside a draw-tax tag and resumes both exact parent draws", () => {
-    const f = fixture([678, 678], 461, true),
-      sources = f.installed[678]!,
+    const f = fixture([373, 373], 461, true),
+      sources = f.installed[373]!,
       before = structuredClone(f.state);
     let state = fire(encounter(f));
     state = chooseValue(state, 0);
@@ -266,8 +275,8 @@ describe("normal Alibi Contact", () => {
     assertReplay(before, state);
   });
   it("retains the normal Crash Everett extra draw / private bottom choice", () => {
-    const f = fixture([678, 369], 461),
-      source = f.installed[678]![0]!,
+    const f = fixture([373, 369], 461),
+      source = f.installed[373]![0]!,
       before = structuredClone(f.state);
     let state = fire(encounter(f));
     state = chooseValue(state, 0);

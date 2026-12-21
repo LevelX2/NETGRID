@@ -19,7 +19,7 @@ import {
 } from "../../../../engine/src/test-fixtures/north-quay-leasing-fixture";
 
 afterEach(() => releaseAiMatchRuntime("north-quay-native"));
-it("orders two real copies and resolves both amounts, including the first source leaving play", () => {
+it("continues to mandatory draw after two automatic payouts, including a depleted copy", () => {
   const f = fixture();
   let state = f.state;
   const second = Object.values(state.cardInstances).find(
@@ -44,19 +44,12 @@ it("orders two real copies and resolves both amounts, including the first source
     offer(state, "corp", (a) => a.type === "rez_card" && a.source === second),
   );
   state.cardInstances[f.source]!.counters = { bit: 1 };
-  state = nextCorpTurn(state);
   const pool = state.corp.credits;
-  let withdrawals = 0;
-  for (let n = 0; state.pendingChoice && n < 6; n++) {
-    const s = choose(state);
-    if (state.pendingChoice.source === "corp_start.hosted_credit_withdrawal") {
-      economy(s);
-      withdrawals++;
-    }
-    state = apply(state, s.action, s.decision.selectedChoices);
-  }
+  state = nextCorpTurn(state);
   expect(state.pendingChoice).toBeUndefined();
-  expect(withdrawals).toBe(2);
+  const draw = choose(state);
+  expect(draw.action.type).toBe("mandatory_draw");
+  state = apply(state, draw.action, draw.decision.selectedChoices);
   expect(state.corp.credits).toBe(pool + 4);
   expect(state.cardInstances[f.source]!.zone.zone).toBe("archives");
   expect(state.cardInstances[second]!.counters?.bit).toBe(6);
@@ -108,7 +101,7 @@ function prepared(credits = 12) {
     .withRezzedCorpIceOnServer("r1", 491);
   return f;
 }
-it("chooses native funded installation, rez and all three later withdrawals through Economy", () => {
+it("chooses funded installation and rez through Economy and receives three automatic payouts", () => {
   const f = prepared();
   const before = structuredClone(f.state);
   let state = f.state;
@@ -121,15 +114,9 @@ it("chooses native funded installation, rez and all three later withdrawals thro
   expect(state.cardInstances[f.source]!.counters?.bit).toBe(9);
   expect(state.corp.credits).toBe(9);
   for (let turn = 0; turn < 3; turn++) {
+    const pool = state.corp.credits;
     state = nextCorpTurn(state);
-    const pool = state.corp.credits,
-      s = choose(state);
-    economy(s);
-    expect(s.action.type).toBe("resolve_choice");
-    expect(s.decision.selectedChoices).toMatchObject({
-      selectedOptionIds: ["take_3"],
-    });
-    state = apply(state, s.action, s.decision.selectedChoices);
+    expect(state.pendingChoice).toBeUndefined();
     expect(state.corp.credits).toBe(pool + 3);
     state = mandatoryDraw(state);
   }
@@ -154,7 +141,7 @@ it("does not finance the initial rez with future withdrawals", () => {
   );
   apply(f.state, s.action, s.decision.selectedChoices);
 });
-it("carries generated variable payout semantics and resolves a native partial final reserve", () => {
+it("bounds the automatic payout by the remaining reserve and exposes the actual income", () => {
   const profile = buildActionCardSemanticProfilesByDefinitionId()[LEASING]!;
   expect(profile.functionalEffects).toContainEqual(
     expect.objectContaining({
@@ -166,16 +153,17 @@ it("carries generated variable payout semantics and resolves a native partial fi
   );
   const f = fixture();
   f.state.cardInstances[f.source]!.counters = { bit: 1 };
-  const pending = nextCorpTurn(f.state),
-    s = choose(pending);
-  economy(s);
-  expect(s.decision.selectedChoices).toMatchObject({
-    selectedOptionIds: ["take_1"],
-  });
-  const result = apply(pending, s.action, s.decision.selectedChoices);
+  const result = nextCorpTurn(f.state);
+  expect(result.pendingChoice).toBeUndefined();
   expect(result.cardInstances[f.source]!.zone.zone).toBe("archives");
   expect(
     getPlayerView(result, "corp").publicEvents.at(-1)!.publicPayload
-      .hostedCreditWithdrawal?.resolved?.amount,
-  ).toBe(1);
+      .resolvedEffects,
+  ).toContainEqual(
+    expect.objectContaining({
+      kind: "take_hosted_credits",
+      sourceDefinitionId: LEASING,
+      amount: 1,
+    }),
+  );
 });

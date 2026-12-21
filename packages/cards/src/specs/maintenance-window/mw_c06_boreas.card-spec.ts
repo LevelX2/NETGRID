@@ -10,14 +10,22 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "While Boreas is the outermost piece of ice on its data fort, it has +2 strength.\n\n→ End the run.",
-    flavorText: "A wind whistled outside the gate that no forecast had predicted.",
+      "While Boreas is the outermost piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses up to 2 credits.\n→ End the run.\n→ End the run.",
+    flavorText:
+      "A wind whistled outside the gate that no forecast had predicted.",
     localizations: {
+      fr: {
+        title: "Borée",
+        rulesText:
+          "Tant que « Borée » est la glace la plus extérieure de son fort de données, elle gagne +3 en force.\n\n→ Le Runner perd jusqu’à 2 crédits.\n→ Mettez fin au piratage.\n→ Mettez fin au piratage.",
+        flavorText: "Un vent qu’aucune prévision n’annonçait sifflait devant la porte.",
+      },
       de: {
         title: "Boreas",
         rulesText:
-          "Solange Boreas das äußerste ICE seines Datenforts ist, hat es +2 Stärke.\n\n→ Beende den Run.",
-        flavorText: "Vor dem Tor pfiff ein Wind, der auf keinem Wetterplan stand.",
+          "Solange Boreas das äußerste ICE seines Datenforts ist, hat es +3 Stärke.\n\n→ Der Runner verliert bis zu 2 Credits.\n→ Beende den Run.\n→ Beende den Run.",
+        flavorText:
+          "Vor dem Tor pfiff ein Wind, der auf keinem Wetterplan stand.",
       },
     },
   },
@@ -43,7 +51,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 3,
+        rezCost: 5,
         trashCost: null,
         advancementRequirement: null,
         agendaPoints: null,
@@ -58,7 +66,7 @@ export const cardSpec = {
       {
         kind: "ice_strength",
         operation: "increase",
-        amount: 2,
+        amount: 3,
         activeWhile: "rezzed",
         sourceZone: "corp_installed",
         visibility: "public",
@@ -72,7 +80,18 @@ export const cardSpec = {
     ],
     printedSubroutines: [
       {
+        capabilityKey: capabilityKey("printed_subroutines_runner_lose_credits"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "runner_lose_credits",
+        amount: 2,
+      },
+      {
         capabilityKey: capabilityKey("printed_subroutines_end_the_run"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "end_the_run",
+      },
+      {
+        capabilityKey: capabilityKey("printed_subroutines_end_the_run_a"),
         addressability: ["plan", "action", "quote", "debug"],
         kind: "end_the_run",
       },

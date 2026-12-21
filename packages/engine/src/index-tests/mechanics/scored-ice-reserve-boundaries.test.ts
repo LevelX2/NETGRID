@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { cardSpec as hourglass } from "../../../../cards/src/specs/maintenance-window/mw_c44_hourglass.card-spec";
 import {
   getLegalActions,
   getPlayerView,
@@ -18,6 +19,7 @@ import {
   nextReserveTurn,
 } from "../../test-fixtures/scored-ice-reserve-fixture";
 import { removeFromAllZones } from "../../game/state/zone-mutation";
+import { definitionFor } from "../../game/state/card-server-lookup";
 import { reservedIceIds } from "../../game/install/corp-ice-reserve";
 import { publicIceReserveChanges } from "../../game/events/public-ice-reserve-context";
 import * as registry from "../../card-implementations/registry";
@@ -29,9 +31,10 @@ import {
   deployIceReserve,
 } from "../../test-fixtures/ice-reserve-fixture";
 
+const hourglassPrice = hourglass.engine.characteristics.numeric.rezCost;
 it.each([
-  [3, 0],
-  [2, 1],
+  [hourglassPrice, 0],
+  [hourglassPrice - 1, 1],
 ])("projects automatic ICE credits (%i) before paying cash", (bits, cash) => {
   const f = scoredIceReserveFixture(705, [656]);
   const state = scoreReserve(f.state, f.source);
@@ -50,9 +53,26 @@ it.each([
     String(getLegalActions(state, "corp")[0]!.payload?.corpIceReserveQuoteJson),
   );
   expect(
-    q.targets.find((t: { serverId: string }) => t.serverId === "hq"),
+    q.targets.find(
+      (t: { serverId: string; targetId: string }) =>
+        t.serverId === "hq" && t.targetId === f.targets[0],
+    ),
   ).toMatchObject({ complete: true, rezCredits: cash });
   expect(hashState(state)).toBe(before);
+  if (cash > 0) {
+    state.corp.credits = cash - 1;
+    const short = JSON.parse(
+      String(
+        getLegalActions(state, "corp")[0]!.payload?.corpIceReserveQuoteJson,
+      ),
+    );
+    expect(
+      short.targets.find(
+        (t: { serverId: string; targetId: string }) =>
+          t.serverId === "hq" && t.targetId === f.targets[0],
+      ),
+    ).toMatchObject({ complete: false, reason: "ice_rez_unfunded" });
+  }
 });
 
 afterEach(() => vi.restoreAllMocks());
@@ -355,18 +375,48 @@ it("retains normal agenda difficulty modifiers for this Asset agenda", () => {
   );
   expect(state.pendingChoice?.source).toBe("corp.ice_reserve_score");
 });
-it("omits preparation without eligible Archives ICE", () => {
-  const f = scoredIceReserveFixture();
-  // Empty only the fixture's eligible Archives; hidden non-ICE cards remain untouched.
-  for (const id of f.targets) {
-    removeFromAllZones(f.state, id);
-    f.state.corp.rd.push(id);
-    f.state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
-  }
-  let state = scoreReserve(f.state, f.source);
-  expect(state.pendingChoice).toBeUndefined();
-  expect(reservedIceIds(state, f.source)).toEqual([]);
-});
+it.each(["none", "hq", "archives"] as const)(
+  "offers only eligible ICE with %s as the only stocked source",
+  (pickZone) => {
+    const f = scoredIceReserveFixture();
+    // Author only source zones; the actual score and resolution use LegalActions.
+    for (const id of [...f.state.corp.hq, ...f.state.corp.archives]) {
+      if (definitionFor(f.state, id).type !== "ice") continue;
+      removeFromAllZones(f.state, id);
+      f.state.corp.rd.push(id);
+      f.state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+    }
+    const candidate = f.targets[0]!;
+    if (pickZone !== "none") {
+      removeFromAllZones(f.state, candidate);
+      f.state.corp[pickZone].push(candidate);
+      f.state.cardInstances[candidate]!.zone = { side: "corp", zone: pickZone };
+    }
+    let state = scoreReserve(f.state, f.source);
+    if (pickZone === "none") {
+      expect(state.pendingChoice).toMatchObject({
+        source: "corp.ice_reserve_score",
+        minSelections: 0,
+        maxSelections: 0,
+        options: [],
+      });
+      state = applyChoices(state, "corp", []);
+      expect(state.pendingChoice).toBeUndefined();
+      expect(reservedIceIds(state, f.source)).toEqual([]);
+      return;
+    }
+    expect(state.pendingChoice).toMatchObject({
+      minSelections: 0,
+      maxSelections: 1,
+      options: [
+        { id: candidate, metadata: { iceReserveSourceZone: pickZone } },
+      ],
+    });
+    state = applyChoices(state, "corp", [candidate]);
+    expect(reservedIceIds(state, f.source)).toEqual([candidate]);
+    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  },
+);
 it("does not prepare a stolen agenda", () => {
   const f = scoredIceReserveFixture();
   let state = apply(

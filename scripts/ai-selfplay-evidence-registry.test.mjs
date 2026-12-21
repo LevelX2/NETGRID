@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { jobParent } from "./netgrid-work.mjs";
 import { join } from "node:path";
 import test from "node:test";
 import {
@@ -24,8 +25,10 @@ import {
   writeEvidenceSnapshot,
 } from "./lib/ai-selfplay-evidence-registry.mjs";
 
+const testRoot = jobParent("Tests") ?? tmpdir();
+
 function withRegistry(run) {
-  const directory = mkdtempSync(join(tmpdir(), "netgrid-selfplay-evidence-"));
+  const directory = mkdtempSync(join(testRoot, "netgrid-selfplay-evidence-"));
   const databasePath = join(directory, "evidence.sqlite");
   const { db } = openEvidenceRegistry(databasePath);
   try {
@@ -579,7 +582,7 @@ test("does not count a delivered pairing again when its evidence is reimported",
 });
 
 test("records crash-safe report state and creates a consistent backup", async () => {
-  const directory = mkdtempSync(join(tmpdir(), "netgrid-selfplay-report-"));
+  const directory = mkdtempSync(join(testRoot, "netgrid-selfplay-report-"));
   const databasePath = join(directory, "evidence.sqlite");
   const backupPath = join(directory, "backup", "evidence.sqlite");
   const { db } = openEvidenceRegistry(databasePath);

@@ -1,8 +1,53 @@
 # GitHub-Prüfläufe eingrenzen
 
 Für einen fehlgeschlagenen Lauf zuerst Commit, Job und erste konkrete
-Fehlermeldung feststellen. Der CI-Job `Test suite` aggregiert die beiden
-Pakettestgruppen; sein roter Status ist keine zusätzliche Fehlerursache.
+Fehlermeldung feststellen. Der Pflichtcheck `Test suite` ist nur grün,
+wenn alle Pakettestgruppen erfolgreich waren. Sein roter Status ist keine
+zusätzliche Fehlerursache.
+
+## CodeQL und Dependabot prüfen
+
+Bei einer Warnung die gemeldete Commit-ID und den vollständigen Datenfluss
+mit dem aktuellen Code abgleichen. Zeilennummern können sich seit dem
+Scan verschoben haben. Den Status nach der Korrektur im neuen Scan für
+denselben Branch und dieselbe Sprache prüfen.
+
+Für `js/insufficient-password-hash` entscheidet der Wert am Aufruf.
+In `apps/server/src/account-password.ts` verarbeitet die Passwortableitung
+das Passwort mit scrypt. Die Anmeldung über eine bestehende Sitzung reicht
+nur `session.sessionToken` an `authenticateSession` weiter.
+`AccountSessionService.hashSecret` bildet den HMAC für Sitzung oder
+CSRF. Bei Änderungen an diesen Pfaden die Trennung anhand von
+`account-password.test.ts`, `account-local-access.test.ts` und
+`account-session.test.ts` erneut prüfen.
+
+`scripts/benchmark-ai-checkpoints.mts` vergleicht Eingaben und Ergebnisse
+des KI-Benchmarks per SHA-256. Der im Datenfluss genannte
+`bypassCodeFixture` gehört zur Spielkarte Bypass Code. Prüfen, ob der
+Benchmark weiterhin ausschließlich Spiel- und Diagnosedaten verarbeitet.
+
+Bei Dependabot zusätzlich transitive Versionen in `pnpm-lock.yaml`
+nachverfolgen. Insbesondere kann `tsx` eine eigene Version von
+`esbuild` einbinden. Nach einem Update die aufgelösten Versionen gegen
+das Advisory prüfen und die Installation mit `--frozen-lockfile` bestätigen.
+
+## Aufteilung der GitHub-Pakettests
+
+Die fünf KI-Shards, Server, Web und der restliche Workspace laufen in
+getrennten Matrix-Jobs. Ein neunter Job führt die Testfindung und die
+Root-Suite unabhängig von den Paketen aus. Alle neun Jobs müssen für
+`Test suite` bestehen. Auch Nightly verteilt die KI auf fünf Runner.
+Für die lokale Diagnose eines CI-Shards dessen Bruch übernehmen, etwa
+`corepack pnpm test:ai:shards --shard=4/5`. Der lokale Gesamtaufruf ohne
+Argument behält drei parallele Shards.
+
+Der Server-Job nutzt einen Vitest-Worker. Damit konkurrieren die
+Server-Testdateien weder miteinander noch mit Web- oder Engine-Tests auf
+demselben Runner. Die Zeitlimits für einzelne Tests und für Matrix-Jobs
+bleiben unverändert. Bei einem neuen Timeout zuerst zwischen dem einzelnen
+Vitest-Test und dem gesamten GitHub-Job unterscheiden. Bleibt ein Test auch
+isoliert langsam, seinen Aufbau und seine Laufzeit messen, bevor Zeitlimits
+geändert werden. Anweisungen zur gezielten Ausführung stehen weiter unten.
 
 ## Browser-Testaufbau
 

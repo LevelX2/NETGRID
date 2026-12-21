@@ -21,6 +21,10 @@ export { quoteRunnerInstalledAgendaScores } from "./game/view/runner-installed-a
 export { quoteCorpAgendaInstallRisk } from "./game/view/corp-agenda-install-risk-quote";
 export { quoteCorpScoreDevelopment } from "./game/view/corp-score-development-quote";
 export {
+  createCorpTurnForecast,
+  type CorpTurnForecast,
+  type CorpTurnStep,
+  type CorpTurnOption,
   quoteCorpActionRisk,
   quoteCorpTurnCompletion,
 } from "./game/view/corp-action-risk-projection";
@@ -33,6 +37,7 @@ export { buildMatchPlayerOffer } from "./game/player-offer";
 export { quoteCorpRestrictedCreditRoute } from "./game/view/corp-restricted-credit-route-quote";
 export { basicTagActionCosts } from "./game/turn/basic-tag-action-costs";
 export { projectVisibleIceAfterPassiveRunnerInstall } from "./ability-engine/ice-strength-modifiers";
+export { breakerStrengthAfterStrain } from "./ability-engine/effective-values";
 export { projectVisibleConditionalStrengthForRig } from "./ability-engine/conditional-icebreaker-strength-projection";
 export { icebreakerStrengthMeetsRequirement } from "./ability-engine/icebreaker-strength-requirement";
 export { quoteAgendaDefinitionSelfStealCreditCost } from "./ability-engine/steal-cost-modifiers";

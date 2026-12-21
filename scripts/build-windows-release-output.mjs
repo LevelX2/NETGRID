@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import {
@@ -98,6 +98,16 @@ try {
   );
   materializeNextRuntimeDependencies(applicationRoot);
 
+  const performanceRelease = execFileSync(
+    process.execPath,
+    ["--import", "tsx", "scripts/deck-release.mts"],
+    {
+      cwd: repositoryRoot,
+      encoding: "utf8",
+      windowsHide: true,
+      maxBuffer: 64 * 1024 * 1024,
+    },
+  );
   const serverResult = await build({
     entryPoints: [path.join(repositoryRoot, "apps/server/src/index.ts")],
     outfile: path.join(applicationRoot, "server.mjs"),
@@ -106,6 +116,7 @@ try {
     platform: "node",
     target: "node24",
     define: {
+      __NETGRID_DECK_RELEASE__: JSON.stringify(performanceRelease),
       "process.env.NETGRID_SERVER_BUILD_INFO": JSON.stringify(
         JSON.stringify({
           buildNumber: releaseGitValue(["rev-list", "--count", "HEAD"]),

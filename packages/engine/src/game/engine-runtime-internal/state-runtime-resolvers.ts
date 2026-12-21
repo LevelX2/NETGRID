@@ -1,3 +1,8 @@
+import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
+import {
+  quoteRunnerStartCreditRefresh,
+  applyRunnerStartCreditRefresh,
+} from "../../mechanics/runner-start-credit-refresh";
 import { withoutVariableIceState as stripVariableIceState } from "../../mechanics/corp-ice-derez";
 import { addEncounterBreakerStrength } from "../state/temporary-breaker-strength";
 import {
@@ -70,7 +75,6 @@ import {
 } from "../damage/damage-core";
 import {
   hostedPaymentCredits,
-  restrictedHostedCreditSourceForDefinition,
   restrictedHostedCreditSourceIds,
   restrictedHostedCredits,
   spendHostedPaymentCredits,
@@ -78,6 +82,7 @@ import {
 } from "../run/run-duration-payment";
 import {
   runnerInstallPaymentSourcePaymentsFromPayload,
+  declaredDeckInstallCreditPayments,
   runnerProgramInstallOptionalCreditSourceIds,
   type RunnerInstallCreditSpendResult,
 } from "../install/runner-program-install-payment";
@@ -280,13 +285,23 @@ export function createStateRuntimeResolvers(
       throw new Error(
         "Die Runner-Resource ist fuer diesen Trace nicht mehr legal.",
       );
+    if (runnerCorpTrashProhibition(state, targetCardId, "corp")) {
+      return {
+        traceSuccessEffect: "trash_runner_resource_and_add_tag",
+        sourceDefinitionId,
+        sourceCardInstanceId,
+        traceId,
+        trashedCount: 0,
+        preventedTrashCount: 1,
+      };
+    }
     const hiddenResource = isConcealedRunnerResource(state, targetCardId);
     const hiddenResourceSlotId = hiddenRunnerResourceSlotId(
       state,
       targetCardId,
     );
     const targetDefinitionId = definitionFor(state, targetCardId).id;
-    deps.trashRunnerInstalledCardToHeap(state, targetCardId);
+    deps.trashRunnerInstalledCardToHeap(state, targetCardId, undefined, "corp");
     return {
       traceSuccessEffect: "trash_runner_resource_and_add_tag",
       sourceDefinitionId,
@@ -484,7 +499,8 @@ export function createStateRuntimeResolvers(
     );
     return side === "corp"
       ? scoredPoints + Math.max(0, Math.floor(state.corpBonusAgendaPoints ?? 0))
-      : scoredPoints;
+      : scoredPoints +
+          Math.max(0, Math.floor(state.runnerBonusAgendaPoints ?? 0));
   }
 
   function addVirusCounterWithCounterPrevention(
@@ -885,6 +901,7 @@ export function createStateRuntimeResolvers(
     for (const cardId of deps.visibleVirusCounterTargetIds(state).sort()) {
       const title = definitionFor(state, cardId).title;
       for (const counterType of CARD_VIRUS_COUNTER_TYPES) {
+        if (counterType === "bug") continue; // Bug markers use a public positional option below.
         const amount = cardCounter(state, cardId, counterType);
         for (let index = 1; index <= amount; index += 1) {
           targets.push({
@@ -896,6 +913,20 @@ export function createStateRuntimeResolvers(
             publicLabel: `${title} ${counterType === "pattel" ? "Pattel" : "Virus"}-Counter ${index}`,
           });
         }
+      }
+    }
+    for (const server of state.corp.servers) {
+      for (const [position, cardId] of server.ice.entries()) {
+        const amount = cardCounter(state, cardId, "bug");
+        for (let index = 1; index <= amount; index++)
+          targets.push({
+            kind: "card",
+            counterType: "bug",
+            cardId,
+            index,
+            optionId: `bug_ice:${server.id}:${position}:${index}`,
+            publicLabel: `Bugmarker ${index} · ${server.label} · ICE ${position + 1}`,
+          });
       }
     }
     for (const [serverId, rawAmount] of Object.entries(
@@ -974,6 +1005,7 @@ export function createStateRuntimeResolvers(
   }
 
   function parseVirusCounterPurgePreserveOption(
+    state: GameState,
     optionId: string,
   ): VirusCounterPurgePreserveTarget | undefined {
     const parts = optionId.split(":");
@@ -1005,6 +1037,22 @@ export function createStateRuntimeResolvers(
         index,
       };
     }
+    if (kind === "bug_ice") {
+      const position = Number(parts[2]);
+      const index = Number(parts[3]);
+      if (
+        !Number.isSafeInteger(position) ||
+        position < 0 ||
+        !Number.isSafeInteger(index) ||
+        index < 1
+      )
+        return undefined;
+      const cardId = state.corp.servers.find((server) => server.id === parts[1])
+        ?.ice[position];
+      return cardId
+        ? { kind: "card", counterType: "bug", cardId, index }
+        : undefined;
+    }
     const counterType = parts[1];
     const id = parts[2];
     const index = Number(parts[3]);
@@ -1029,7 +1077,7 @@ export function createStateRuntimeResolvers(
     maxPreserveCounters: number,
   ): { preserved: number; preservedCardDefinitionIds: CardDefinitionId[] } {
     const selectedTargets = selectedOptionIds
-      .map(parseVirusCounterPurgePreserveOption)
+      .map((id) => parseVirusCounterPurgePreserveOption(state, id))
       .filter((target): target is VirusCounterPurgePreserveTarget =>
         Boolean(target),
       );
@@ -1055,7 +1103,10 @@ export function createStateRuntimeResolvers(
             "Ein zu erhaltender Korp-Virusmarker existiert nicht mehr.",
           );
       } else if (target.kind === "card") {
-        if (!deps.visibleVirusCounterTargetIds(state).includes(target.cardId))
+        if (
+          target.counterType !== "bug" &&
+          !deps.visibleVirusCounterTargetIds(state).includes(target.cardId)
+        )
           throw new Error(
             "Ein Virus-Counter-Erhaltungsziel ist nicht mehr legal.",
           );
@@ -1094,7 +1145,7 @@ export function createStateRuntimeResolvers(
       string,
       {
         cardId: CardInstanceId;
-        counterType: Extract<CounterType, "virus" | "pattel">;
+        counterType: Extract<CounterType, "virus" | "pattel" | "bug">;
         amount: number;
       }
     >();
@@ -1124,7 +1175,8 @@ export function createStateRuntimeResolvers(
     }
     for (const { cardId, counterType, amount } of cardPreserveCounts.values()) {
       setCardCounter(state, cardId, counterType, amount);
-      preservedCardDefinitionIds.push(definitionFor(state, cardId).id);
+      if (counterType !== "bug")
+        preservedCardDefinitionIds.push(definitionFor(state, cardId).id);
     }
     for (const [serverId, amount] of poxPreserveCounts) {
       state.poxCountersByServer = {
@@ -1211,11 +1263,20 @@ export function createStateRuntimeResolvers(
     state: GameState,
     amount: number,
     cardType: CardDefinition["type"],
+    paymentPayload?: LegalAction["payload"],
   ): boolean {
     if (amount <= 0) return true;
     if (cardType === "program")
       return availableRunnerProgramInstallCredits(state) >= amount;
-    return state.runner.credits >= amount;
+    const deckCredit =
+      cardType === "hardware"
+        ? declaredDeckInstallCreditPayments(
+            state,
+            paymentPayload,
+            amount,
+          ).reduce((sum, payment) => sum + payment.amount, 0)
+        : 0;
+    return state.runner.credits + deckCredit >= amount;
   }
 
   function runnerCostPenaltySupportCreditCapacity(state: GameState): number {
@@ -1233,7 +1294,14 @@ export function createStateRuntimeResolvers(
       availableWithoutSupport:
         cardType === "program"
           ? availableRunnerProgramInstallCredits(state)
-          : state.runner.credits,
+          : state.runner.credits +
+            (cardType === "hardware"
+              ? declaredDeckInstallCreditPayments(
+                  state,
+                  legalAction.payload,
+                  amount,
+                ).reduce((sum, payment) => sum + payment.amount, 0)
+              : 0),
       context:
         cardType === "program" ? "runner_program_install" : "runner_install",
     });
@@ -1268,8 +1336,29 @@ export function createStateRuntimeResolvers(
     };
     if (amount <= 0) return result;
     if (cardType !== "program") {
-      spendCredits(state, "runner", amount);
-      result.normalCreditsSpent = amount;
+      const deckPayments =
+        cardType === "hardware"
+          ? declaredDeckInstallCreditPayments(state, paymentPayload, amount)
+          : [];
+      const hosted = deckPayments.reduce(
+        (sum, payment) => sum + payment.amount,
+        0,
+      );
+      // Debit the general balance only after binding every hosted offer to this deck target.
+      spendCredits(state, "runner", amount - hosted);
+      for (const payment of deckPayments) {
+        if (!payment.amount) continue;
+        spendHostedPaymentCredits(state, payment.sourceCardId, payment.amount);
+      }
+      result.hostedCreditsSpent = hosted;
+      result.sourceDefinitionIds = [
+        ...new Set(
+          deckPayments
+            .filter((payment) => payment.amount > 0)
+            .map((payment) => definitionFor(state, payment.sourceCardId).id),
+        ),
+      ].sort((a, b) => a - b);
+      result.normalCreditsSpent = amount - hosted;
       result.runnerCreditsAfter = state.runner.credits;
       return result;
     }
@@ -1435,59 +1524,23 @@ export function createStateRuntimeResolvers(
     effects?: AutomaticEffectCollector,
   ): void {
     if (side !== "runner") return;
-    for (const cardId of runnerInstalledCardIds(state)) {
-      const definition = definitionFor(state, cardId);
-      const restrictedSource =
-        restrictedHostedCreditSourceForDefinition(definition);
-      if (restrictedSource?.refresh?.timing === "run_start") continue;
-      if (restrictedSource?.refresh) {
-        if (
-          restrictedSource.counterType !== "bit" ||
-          restrictedSource.refresh.timing !== "start_of_runner_turn" ||
-          !["refill_to_capacity_if_used", "replace_spent_credits"].includes(
-            restrictedSource.refresh.mode,
-          )
-        )
-          throw new Error("Restricted hosted credit source is invalid.");
-        const previous = cardCounter(state, cardId, "bit");
-        const instance = state.cardInstances[cardId]!;
-        const capacity =
-          restrictedSource.refresh.mode === "replace_spent_credits"
-            ? previous + (instance.hostedCreditsSpentSinceRefresh ?? 0)
-            : Math.max(0, Math.floor(restrictedSource.capacity));
-        delete instance.hostedCreditsSpentSinceRefresh;
-        if (previous < capacity) {
-          setCardCounter(state, cardId, "bit", capacity);
-          effects?.push(
-            deps.automaticCounterChangeEffect(
-              `runner.start.restricted_hosted_credit.${cardId}`,
-              "runner",
-              definition.id,
-              "bit",
-              capacity,
-              capacity - previous,
-            ),
-          );
-        }
-        continue;
-      }
-      const recurringCredits = definition.recurringCredits ?? 0;
-      if (recurringCredits > 0) {
-        const previous = cardCounter(state, cardId, "recurring_credit");
-        setCardCounter(state, cardId, "recurring_credit", recurringCredits);
-        if (previous !== recurringCredits) {
-          effects?.push(
-            deps.automaticCounterChangeEffect(
-              `runner.start.recurring_credit.${cardId}`,
-              "runner",
-              definition.id,
-              "recurring_credit",
-              recurringCredits,
-              Math.max(0, recurringCredits - previous),
-            ),
-          );
-        }
-      }
+    for (const entry of quoteRunnerStartCreditRefresh(state)) {
+      applyRunnerStartCreditRefresh(state, entry);
+      if (entry.before === entry.after) continue;
+      const family =
+        entry.counterType === "bit"
+          ? "restricted_hosted_credit"
+          : "recurring_credit";
+      effects?.push(
+        deps.automaticCounterChangeEffect(
+          `runner.start.${family}.${entry.cardId}`,
+          "runner",
+          entry.definitionId,
+          entry.counterType,
+          entry.after,
+          Math.max(0, entry.after - entry.before),
+        ),
+      );
     }
   }
 

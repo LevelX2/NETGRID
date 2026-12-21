@@ -59,7 +59,36 @@ export function printedSubroutineDefinitionForImplementation(
     subroutine.kind === "end_the_run" ||
     subroutine.kind === "end_the_run_if_last_passage_resolved"
   ) {
-    return { ...identity, type: subroutine.kind };
+    return {
+      ...identity,
+      type: subroutine.kind,
+      ...(subroutine.kind === "end_the_run" &&
+      subroutine.additionalCopiesPerRunnerIcebreakerCounter === "rip"
+        ? { additionalCopiesPerRunnerIcebreakerCounter: "rip" as const }
+        : {}),
+    };
+  }
+  if (subroutine.kind === "end_the_run_if_runner_icebreaker_counter") {
+    if (!Number.isSafeInteger(subroutine.minimum) || subroutine.minimum <= 0)
+      throw Error("printed_icebreaker_counter_condition_invalid");
+    return {
+      ...identity,
+      type: subroutine.kind,
+      runnerIcebreakerCounter: {
+        counterType: subroutine.counterType,
+        minimum: subroutine.minimum,
+      },
+    };
+  }
+  if (subroutine.kind === "roll_below_runner_icebreaker_counter_to_end_run") {
+    if (subroutine.dieFaces !== 6 || subroutine.counterType !== "rip")
+      throw Error("printed_die_end_run_binding_invalid");
+    return {
+      ...identity,
+      type: subroutine.kind,
+      dieFaces: subroutine.dieFaces,
+      dieEndRunCounterType: subroutine.counterType,
+    };
   }
   if (subroutine.kind === "corp_optional_draw") {
     if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
@@ -79,6 +108,27 @@ export function printedSubroutineDefinitionForImplementation(
       amount: subroutine.amount,
     };
   }
+  if (
+    subroutine.kind === "add_icebreaker_counter_if_runner_icebreaker_counter"
+  ) {
+    if (
+      subroutine.counterType !== "rip" ||
+      !Number.isSafeInteger(subroutine.amount) ||
+      subroutine.amount <= 0 ||
+      !Number.isSafeInteger(subroutine.minimum) ||
+      subroutine.minimum <= 0
+    )
+      throw Error("invalid_printed_icebreaker_counter_parameters");
+    return {
+      ...identity,
+      type: subroutine.kind,
+      amount: subroutine.amount,
+      runnerIcebreakerCounter: {
+        counterType: subroutine.counterType,
+        minimum: subroutine.minimum,
+      },
+    };
+  }
   if (subroutine.kind === "add_icebreaker_strength_penalty") {
     if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
       throw Error("Invalid installed icebreaker strength-counter amount.");
@@ -92,6 +142,24 @@ export function printedSubroutineDefinitionForImplementation(
     return {
       ...identity,
       type: "trash_installed_program",
+      ...(subroutine.countPerRunnerIcebreakerCounter
+        ? {
+            trashCountByRunnerIcebreakerCounter: {
+              ...subroutine.countPerRunnerIcebreakerCounter,
+            },
+          }
+        : {}),
+    };
+  }
+  if (subroutine.kind === "corp_burn_hosted_ice_trash_program")
+    return { ...identity, type: "corp_burn_hosted_ice_trash_program" };
+  if (subroutine.kind === "first_encounter_outermost_rewind")
+    return { ...identity, type: subroutine.kind };
+  if (subroutine.kind === "runner_select_installed_trash") {
+    return {
+      ...identity,
+      type: subroutine.kind,
+      runnerSelectedTrashTargetType: subroutine.targetType,
     };
   }
   if (subroutine.kind === "trash_program_unless_runner_pays") {
@@ -119,6 +187,11 @@ export function printedSubroutineDefinitionForImplementation(
           : "set_next_encounter_lock",
       ...(breakTags.length ? { breakTags } : {}),
     };
+  }
+  if (subroutine.kind === "runner_lose_stealth_credits_from_each_source") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("invalid_stealth_loss_per_source");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
   }
   if (subroutine.kind === "run_duration_ice_strength") {
     const breakTags = subroutine.breakTags ? [...subroutine.breakTags] : [];
@@ -164,9 +237,24 @@ export function printedSubroutineDefinitionForImplementation(
       );
     return {
       ...identity,
-      type: "set_run_break_subroutine_cost_modifier",
+      type: subroutine.whileRunnerIcebreakerHasCounter
+        ? "set_run_rip_break_subroutine_cost_modifier"
+        : "set_run_break_subroutine_cost_modifier",
       amount,
       ...(breakTags.length ? { breakTags } : {}),
+    };
+  }
+  if (subroutine.kind === "run_duration_damage_per_unbroken_subroutine") {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("run_unbroken_subroutine_damage_amount_invalid");
+    return {
+      ...identity,
+      type: "set_run_unbroken_subroutine_damage",
+      amount: subroutine.amount,
+      damageType: subroutine.damageType,
+      ...(subroutine.breakTags?.length
+        ? { breakTags: [...subroutine.breakTags] }
+        : {}),
     };
   }
   if (subroutine.kind === "run_duration_cannot_jack_out") {
@@ -201,6 +289,12 @@ export function printedSubroutineDefinitionForImplementation(
     return {
       ...identity,
       type: "set_run_jack_out_additional_cost",
+      ...(subroutine.perRunnerIcebreakerCounter !== undefined
+        ? {
+            jackOutCostPerRunnerIcebreakerCounter:
+              subroutine.perRunnerIcebreakerCounter,
+          }
+        : {}),
       amount,
       ...(breakTags.length ? { breakTags } : {}),
     };
@@ -284,6 +378,14 @@ export function printedSubroutineDefinitionForImplementation(
       ...(breakTags.length ? { breakTags } : {}),
     };
   }
+  if (
+    subroutine.kind === "corp_pay_to_end_run" ||
+    subroutine.kind === "corp_pay_to_redirect_or_jack_out"
+  ) {
+    if (!Number.isSafeInteger(subroutine.amount) || subroutine.amount <= 0)
+      throw Error("corp_paid_run_subroutine_cost_invalid");
+    return { ...identity, type: subroutine.kind, amount: subroutine.amount };
+  }
   if (subroutine.kind === "deflect_run") {
     const breakTags = subroutine.breakTags ? [...subroutine.breakTags] : [];
     const cost =
@@ -302,8 +404,10 @@ export function printedSubroutineDefinitionForImplementation(
     };
   }
   if (subroutine.kind === "damage") {
-    if (subroutine.preventable !== true)
-      throw new Error("Unsupported unpreventable printed damage subroutine.");
+    if (typeof subroutine.preventable !== "boolean")
+      throw new Error(
+        "Printed damage subroutines require boolean preventability.",
+      );
     if (typeof subroutine.amount !== "number") {
       const capabilityKey = (subroutine as { capabilityKey?: string })
         .capabilityKey;
@@ -317,6 +421,10 @@ export function printedSubroutineDefinitionForImplementation(
         id: capabilityKey,
         type: "do_damage",
         damageType: subroutine.damageType === "brain" ? "core" : "net",
+        preventable: subroutine.preventable,
+        ...(subroutine.endRunAfterDamage === true
+          ? { endRunAfterDamage: true as const }
+          : {}),
         derivedAmount: {
           kind: "relative_ice_dynamic_damage",
           ownerCapabilityKey: subroutine.amount.ownerCapabilityKey,
@@ -331,6 +439,16 @@ export function printedSubroutineDefinitionForImplementation(
       type: "do_damage",
       damageType: subroutine.damageType === "brain" ? "core" : "net",
       amount,
+      ...(subroutine.damagePerRunnerIcebreakerCounter !== undefined
+        ? {
+            damagePerRunnerIcebreakerCounter:
+              subroutine.damagePerRunnerIcebreakerCounter,
+          }
+        : {}),
+      preventable: subroutine.preventable,
+      ...(subroutine.endRunAfterDamage === true
+        ? { endRunAfterDamage: true as const }
+        : {}),
     };
   }
   if (subroutine.kind === "reduce_next_inner_ice_rez_cost")
@@ -373,6 +491,9 @@ export function printedSubroutineDefinitionForImplementation(
       type: "random_damage",
       dieFaces: subroutine.dieFaces,
       damageOnResults,
+      ...(subroutine.corpCreditsOnOtherResults === undefined
+        ? {}
+        : { corpCreditsOnOtherResults: subroutine.corpCreditsOnOtherResults }),
       damageType: subroutine.damageType === "brain" ? "core" : "net",
       amount,
     };
@@ -384,6 +505,9 @@ export function printedSubroutineDefinitionForImplementation(
       ...identity,
       type: "initiate_trace",
       traceLimit,
+      ...(subroutine.traceLimitPerRunnerIcebreakerCounter === "rip"
+        ? { traceLimitPerRunnerIcebreakerCounter: "rip" as const }
+        : {}),
       traceSuccessEffect: traceSuccessEffectForCardImplementation(
         subroutine.onSuccess,
       ),

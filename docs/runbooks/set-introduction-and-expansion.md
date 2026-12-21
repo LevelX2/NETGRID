@@ -101,10 +101,10 @@ Bei paralleler Arbeit integriert ein Bearbeiter die gemeinsamen Artefakte
 und regeneriert sie nach den Kartencommits gesammelt.
 
 Nach dem ersten spielbaren Stand werden die restlichen Karten in fachlichen
-Gruppen parallel umgesetzt und im Entwicklungszweig gesammelt. Unterwegs
-genügen die konkret nötigen Mechanik- und Regressionsprüfungen. Die breite
-Setprüfung und die Übernahme in die laufende Anwendung folgen am gemeinsamen
-Paketcheckpoint; nicht erneut nach jeder kleinen Kartengruppe.
+Gruppen parallel umgesetzt und im Entwicklungszweig gesammelt. Die betroffenen
+Mechaniken und ihr Zusammenspiel gezielt prüfen. Die Übernahme in die
+laufende Anwendung erfolgt am gemeinsamen Paketcheckpoint. Dabei vorhandene
+Ergebnisse für unveränderte Pfade wiederverwenden.
 
 Eine Registrierung allein belegt noch keine durchgängige Nutzbarkeit. Den
 wirklichen Weg durch die Anwendung prüfen:
@@ -150,6 +150,31 @@ Hart codierte Altset-Listen in Auswahlfeldern oder Validatoren können ein
 korrekt registriertes Set weiterhin unsichtbar machen. Solche Listen am
 zuständigen normalen Produzenten korrigieren. Ein zweiter Sonderladepfad
 würde diese Lücke lediglich verdecken.
+
+## Setbestand für Regressionen abschließen
+
+Vor der Integration die [direkt betroffenen Karten- und Webtests](testing.md#kartentests-vor-der-integration)
+auswählen. Auch bei neuen Sets, umfangreichen Überarbeitungen und weiteren
+Sprachen läuft die vollständige Websuite lokal nur auf ausdrücklichen
+Nutzerauftrag.
+
+Beim ausdrücklichen Abschluss eines Sets die betroffenen Bestandsprüfungen
+um eine eigene Teilprüfung für dessen geprüfte Karten-IDs ergänzen.
+Neue Karten während der Entwicklung ändern keine globale Sollzahl und
+keinen Gesamt-Hash. Die aktive Veröffentlichung eines Sets ist noch kein
+Abschluss seines Bestands. Der
+[Testvertrag](../architecture/test-tiers-and-package-boundaries-2026-07-10.md#kartenbestand-abgeschlossener-sets)
+führt diese Unterscheidung.
+
+Für Icebreaker die vollständige Liste der geprüften Karten-IDs mit der
+kanonischen Set-ID in `scripts/lib/icebreaker-set-regressions.mjs` aufnehmen.
+Danach `corepack pnpm check:icebreaker-run-semantics` ausführen und die
+setbezogenen Mechaniktests für neue Fähigkeiten ergänzen beziehungsweise
+prüfen. Der gemeinsame Befehl sichert den Bestand jedes eingetragenen Sets
+und die strukturierten Breakfähigkeiten aller aktiven Icebreaker. Zusätzliche
+Karten bleiben zulässig; verlorene Bestandskarten oder falsche Setzuordnungen
+bleiben Fehler. Bestehende geprüfte Einträge werden bei einem neuen Set nicht
+neu aus dem Gesamtinventar abgeleitet.
 
 ## Bilder, zehn Typframes und vollständige Karten
 

@@ -1,6 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
 import {
-  applyAction,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -13,7 +12,6 @@ import {
   offer,
   apply,
   nextCorpTurn,
-  withdraw,
   mandatoryDraw,
   finishTurn,
   LEASING,
@@ -24,7 +22,7 @@ import * as bindings from "../../ability-engine/card-capability-binding";
 import * as registry from "../../card-implementations/registry";
 
 afterEach(() => vi.restoreAllMocks());
-it("cannot spend stored withdrawal credits on ICE rez, then pays only ordinary credits", () => {
+it("cannot spend stored credits on ICE rez, then pays only ordinary credits", () => {
   const f = fixture();
   let s = f.state;
   const ice = Object.values(s.cardInstances).find(
@@ -114,42 +112,62 @@ it("loses the reserve to a native three-credit access trash without paying out",
   replay(before, s);
 });
 it.each([
-  [523, 2],
-  [538, 1],
-])("keeps the fixed campaign %i automatic with payout %i", (id, amount) => {
-  const f = fixture(false);
-  let s = f.state;
-  const source = Object.values(s.cardInstances).find(
-    (c) => c.definitionId === id && c.zone.zone === "rd",
-  )!.instanceId;
-  removeFromAllZones(s, source);
-  s.corp.hq.push(source);
-  s.cardInstances[source]!.zone = { side: "corp", zone: "hq" };
-  const before = structuredClone(s);
-  s = apply(
-    s,
-    offer(
+  [523, 2, false],
+  [538, 1, false],
+  [523, 2, true],
+] as const)(
+  "pays fixed campaign %i automatically (%i credits, alongside Leasing: %s)",
+  (id, amount, withLease) => {
+    const f = fixture(withLease);
+    let s = f.state;
+    const source = Object.values(s.cardInstances).find(
+      (c) => c.definitionId === id && c.zone.zone === "rd",
+    )!.instanceId;
+    removeFromAllZones(s, source);
+    s.corp.hq.push(source);
+    s.cardInstances[source]!.zone = { side: "corp", zone: "hq" };
+    const before = structuredClone(s);
+    s = apply(
       s,
-      "corp",
-      (a) =>
-        a.type === "install_card" &&
-        a.source === source &&
-        a.payload?.serverId === "new_remote",
-    ),
-  );
-  s = apply(
-    s,
-    offer(s, "corp", (a) => a.type === "rez_card" && a.source === source),
-  );
-  expect(s.cardInstances[source]!.counters?.bit).toBe(12);
-  s = finishTurn(s, "corp");
-  const pool = s.corp.credits;
-  s = finishTurn(s, "runner");
-  expect(s.pendingChoice).toBeUndefined();
-  expect(s.corp.credits).toBe(pool + amount!);
-  expect(s.cardInstances[source]!.counters?.bit).toBe(12 - amount!);
-  replay(before, s);
-});
+      offer(
+        s,
+        "corp",
+        (a) =>
+          a.type === "install_card" &&
+          a.source === source &&
+          a.payload?.serverId === "new_remote",
+      ),
+    );
+    s = apply(
+      s,
+      offer(s, "corp", (a) => a.type === "rez_card" && a.source === source),
+    );
+    expect(s.cardInstances[source]!.counters?.bit).toBe(12);
+    s = finishTurn(s, "corp");
+    const pool = s.corp.credits;
+    s = finishTurn(s, "runner");
+    if (withLease) {
+      const order = s.pendingChoice!;
+      expect(order.presentationKey).toBe("turn_start_order");
+      expect(s.corp.credits).toBe(pool);
+      s = apply(
+        s,
+        offer(s, "corp", (a) => a.type === "resolve_choice"),
+        {
+          choiceId: order.choiceId,
+          selectedOptionIds: [
+            order.options.find((o) => o.value === f.source)!.id,
+          ],
+        },
+      );
+      expect(s.cardInstances[f.source]!.counters?.bit).toBe(6);
+    }
+    expect(s.pendingChoice).toBeUndefined();
+    expect(s.corp.credits).toBe(pool + amount + (withLease ? 3 : 0));
+    expect(s.cardInstances[source]!.counters?.bit).toBe(12 - amount);
+    replay(before, s);
+  },
+);
 function replay(before: GameState, after: GameState) {
   expect(validateGameState(after)).toMatchObject({ ok: true });
   const result = replayEvents(
@@ -178,11 +196,18 @@ it("loads only on actual rez and pays nine credits over three starts before one 
   expect(f.state.pendingChoice).toBeUndefined();
   let s = f.state;
   for (let turn = 0; turn < 3; turn++) {
-    const pending = nextCorpTurn(s),
-      pool = pending.corp.credits;
-    s = withdraw(pending, 3);
-    expect(s.corp.credits).toBe(pool + 3);
+    const runner = finishTurn(s, "corp");
+    s = finishTurn(runner, "runner");
+    expect(s.corp.credits).toBe(runner.corp.credits + 3);
+    expect(s.corp.clicks).toBe(3);
     expect(s.pendingChoice).toBeUndefined();
+    expect(
+      getLegalActions(s, "corp").some((a) => a.type === "resolve_choice"),
+    ).toBe(false);
+    expect(s.cardInstances[f.source]!.counters?.bit ?? 0).toBe(6 - 3 * turn);
+    expect(s.cardInstances[f.source]!.zone.zone).toBe(
+      turn < 2 ? "serverRoot" : "archives",
+    );
     s = mandatoryDraw(s);
   }
   expect(s.cardInstances[f.source]!.zone.zone).toBe("archives");
@@ -199,93 +224,56 @@ it("loads only on actual rez and pays nine credits over three starts before one 
   ).toHaveLength(1);
   replay(f.before, s);
 });
-it.each([0, 1, 2, 3])(
-  "takes exactly %i without an action, repeats or a bank refill",
-  (amount) => {
-    const f = fixture(),
-      pending = nextCorpTurn(f.state);
-    expect(pending.pendingChoice!.options.map((o) => o.value)).toEqual([
-      0, 1, 2, 3,
-    ]);
-    const after = withdraw(pending, amount);
-    expect(after.corp.credits).toBe(pending.corp.credits + amount);
-    expect(after.corp.clicks).toBe(pending.corp.clicks);
-    expect(after.cardInstances[f.source]!.counters?.bit).toBe(9 - amount);
-    expect(after.pendingChoice).toBeUndefined();
-    replay(f.before, after);
-  },
-);
 it.each([1, 2])(
-  "bounds the remaining %i credits and keeps the final public source after trash",
+  "automatically pays the last %i credits and publishes the source before trash",
   (stored) => {
     const f = fixture();
     spendCardCounter(f.state, f.source, "bit", 9 - stored);
-    const pending = nextCorpTurn(f.state),
-      before = structuredClone(pending);
-    expect(pending.pendingChoice!.options.map((o) => o.value)).toEqual(
-      Array.from({ length: stored + 1 }, (_, n) => n),
-    );
-    const after = withdraw(pending, stored);
+    const before = structuredClone(f.state);
+    const after = nextCorpTurn(f.state);
+    expect(after.pendingChoice).toBeUndefined();
+    expect(after.corp.credits).toBe(before.corp.credits + stored);
     expect(after.cardInstances[f.source]!.zone.zone).toBe("archives");
-    for (const side of ["corp", "runner"] as const)
-      expect(
-        getPlayerView(after, side).publicEvents.at(-1)!.publicPayload
-          .hostedCreditWithdrawal?.resolved,
-      ).toMatchObject({
-        sourceDefinitionId: LEASING,
-        amount: stored,
-        storedCredits: 0,
-        poolCredits: pending.corp.credits + stored,
-      });
+    for (const side of ["corp", "runner"] as const) {
+      const payload = getPlayerView(after, side).publicEvents.at(
+        -1,
+      )!.publicPayload;
+      expect(payload.hostedCreditWithdrawal).toBeUndefined();
+      expect(payload.resolvedEffects).toMatchObject([
+        {
+          kind: "take_hosted_credits",
+          sourceDefinitionId: LEASING,
+          reason: "start_of_turn",
+          side: "corp",
+          amount: stored,
+          remainingCounters: 0,
+        },
+        {
+          kind: "trash_source_when_empty",
+          sourceDefinitionId: LEASING,
+          reason: "empty_credit_reserve",
+        },
+      ]);
+    }
     replay(before, after);
   },
 );
-it("rejects foreign, stale and invalid amount choices without a mutation", () => {
-  const pending = nextCorpTurn(fixture().state),
-    action = offer(pending, "corp", (a) => a.type === "resolve_choice");
-  const original = hashState(pending);
-  for (const wrong of [
-    { side: "runner" as const },
-    { clientKnownStateVersion: pending.stateVersion - 1 },
-    {
-      selectedChoices: {
-        choiceId: pending.pendingChoice!.choiceId,
-        selectedOptionIds: ["take_4"],
-      },
-    },
-  ]) {
-    expect(
-      applyAction(pending, {
-        matchId: pending.matchId,
-        side: "corp",
-        actionId: action.actionId,
-        clientKnownStateVersion: pending.stateVersion,
-        selectedChoices: {
-          choiceId: pending.pendingChoice!.choiceId,
-          selectedOptionIds: ["take_1"],
-        },
-        ...wrong,
-      }).ok,
-    ).toBe(false);
-    expect(hashState(pending)).toBe(original);
-  }
-});
 it("preserves remaining credits while derezzed and adds nine on the next actual rez", () => {
   const f = fixture();
-  let s = mandatoryDraw(withdraw(nextCorpTurn(f.state), 2));
+  let s = mandatoryDraw(nextCorpTurn(f.state));
   // Controlled derez boundary; all subsequent turns and the re-rez are native.
   s.cardInstances[f.source]!.rezzed = false;
   s.cardInstances[f.source]!.faceup = false;
   const before = structuredClone(s);
   s = nextCorpTurn(s);
   expect(s.pendingChoice).toBeUndefined();
-  expect(s.cardInstances[f.source]!.counters?.bit).toBe(7);
+  expect(s.cardInstances[f.source]!.counters?.bit).toBe(6);
   s = mandatoryDraw(s);
   s = apply(
     s,
     offer(s, "corp", (a) => a.type === "rez_card" && a.source === f.source),
   );
-  expect(s.cardInstances[f.source]!.counters?.bit).toBe(16);
+  expect(s.cardInstances[f.source]!.counters?.bit).toBe(15);
   replay(before, s);
 });
 it("keeps copies independent and does not redirect start income to Investment Firm", () => {
@@ -317,28 +305,14 @@ it("keeps copies independent and does not redirect start income to Investment Fi
   const sources = Object.values(s.cardInstances).filter(
     (c) => c.definitionId === LEASING && c.rezzed,
   );
+  const before = structuredClone(s);
   s = nextCorpTurn(s);
-  const before = structuredClone(s),
-    pool = s.corp.credits;
-  for (const [index, source] of sources.entries()) {
-    if (s.pendingChoice?.source.startsWith("corp_start.order"))
-      s = apply(
-        s,
-        offer(s, "corp", (a) => a.type === "resolve_choice"),
-        {
-          choiceId: s.pendingChoice.choiceId,
-          selectedOptionIds: ["source_" + source.instanceId],
-        },
-      );
-    expect(s.pendingChoice?.sourceCardInstanceId).toBe(source.instanceId);
-    s = withdraw(s, index + 1);
-  }
   expect(sources).toHaveLength(2);
-  expect(s.corp.credits).toBe(pool + 3);
+  expect(s.corp.credits).toBe(before.corp.credits + 6);
   expect(s.pendingChoice).toBeUndefined();
   expect(
     sources.map((c) => s.cardInstances[c.instanceId]!.counters?.bit),
-  ).toEqual([8, 7]);
+  ).toEqual([6, 6]);
   replay(before, s);
 });
 it.each([
@@ -376,7 +350,7 @@ it.each([
   },
 );
 it.each([1, 4])(
-  "preserves the independent start maximum %i through the existing lifecycle choice",
+  "automatically pays the configured start amount %i independently of the rez load",
   (maximum) => {
     const original = bindings.lifecycleForDefinition;
     vi.spyOn(bindings, "lifecycleForDefinition").mockImplementation((d) => {
@@ -392,13 +366,11 @@ it.each([1, 4])(
         })),
       };
     });
-    const f = fixture(),
-      pending = nextCorpTurn(f.state);
-    expect(pending.pendingChoice!.options.map((o) => o.value)).toEqual(
-      Array.from({ length: maximum + 1 }, (_, n) => n),
-    );
-    const after = withdraw(pending, maximum);
-    expect(after.corp.credits).toBe(pending.corp.credits + maximum);
+    const f = fixture();
+    const after = nextCorpTurn(f.state);
+    expect(after.pendingChoice).toBeUndefined();
+    expect(after.corp.credits).toBe(f.state.corp.credits + maximum);
+    expect(after.cardInstances[f.source]!.counters?.bit).toBe(9 - maximum);
     replay(f.before, after);
   },
 );

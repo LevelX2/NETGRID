@@ -170,11 +170,4 @@ export type LegalActionPayload = Record<string, string | number | boolean> &
     runnerFortIceTrashTagsAdded?: number;
   };
 
-export type Cost = {
-  trashInstalledCardId?: CardInstanceId;
-  derezCardId?: CardInstanceId;
-  maintenanceSourceCardId?: CardInstanceId;
-  returnProgramToGripCardId?: CardInstanceId;
-  clicks?: number;
-  credits?: number;
-};
+export type { Cost } from "./action-binding";

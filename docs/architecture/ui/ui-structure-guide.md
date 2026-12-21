@@ -9,7 +9,7 @@
 - `apps/web/features/cards/`: Karten-Textdarstellung, generierte Kartenbild-Overlays und Card-Rendering-Helfer.
 - `apps/web/features/recent/`: Letzte-Spiele-Anzeige.
 - `apps/web/lib/`: Browser-nahe Utilities wie Storage-Keys, Legacy-LocalStorage und Overlay-Positionierung.
-- `apps/web/app/styles/`: globale CSS-Tokens und Basisregeln; `globals.css` bleibt Einstieg und enthält noch die übrigen Feature-Regeln.
+- `apps/web/app/styles/`: globale CSS-Tokens, Basisregeln und geordnete fachliche Abschnitte; `globals.css` ist die führende Importliste.
 
 ## Hauptseite und gemeinsame Bedienung
 
@@ -17,11 +17,21 @@ Die Hauptseite wählt zwischen Start und laufender Partie. Beide Ansichten
 verwenden dieselben Einstellungen für Kartenbilder, Größe und Tooltips.
 Die Spieleruhr erhält nur bei einer aktiven Spieleransicht ihre Partiedaten.
 
-- `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer neuen Partie. Die anderen Tabs bleiben erreichbar.
+- `features/app-shell/StartScreen.tsx` zeigt Kopfzeile, Navigation und den gewählten Arbeitsbereich. Eine wartende Lobby sperrt nur die Einrichtung einer weiteren Partie im selben Tab. Die anderen Tabs bleiben erreichbar. Beim Wechsel dorthin klappt die Lobby zur Statuszeile zusammen. Sie zeigt Wartezeit und Format, nach dem Beitritt den Namen des Gegenübers. Der Wechsel zurück zu „Spiel“ öffnet die Lobby. Die Bereitschaft beider Seiten bleibt erforderlich. Countdown und Endzustand werden immer aufgeklappt angezeigt.
+- Bei Mensch gegen Mensch wählt der Host vor dem Erstellen den Zugang. Öffentliche Partien und Partien mit vierstelliger PIN stehen in der Spieleliste. Die PIN schützt den Beitritt auch bei direkter Anfrage. Zuschauen und Replay bleiben öffentlich. Private Partien erscheinen in keiner öffentlichen Liste und setzen einen gültigen Einladungslink voraus. Die Kontoanforderung des Betriebsprofils bleibt bestehen.
+- Solange der zweite Platz einer privaten Lobby frei ist, kann der Gastgeber den Einladungslink kopieren. Fehlt der Link etwa nach der Rückkehr über „Meine Spiele“, erscheint „Neuen Einladungslink erstellen“ mit einem Hinweis auf die Ungültigkeit des bisherigen Links. Erst der Klick ersetzt die Einladung. Der neue Link bleibt beim Wechsel zwischen den Reitern in der offenen Lobby verfügbar.
+- Die Spieleliste zeigt für offene Partien das Regelformat, den Kartenpool, die Spielerzeit mit Kulanz, das Trace-Profil, die Siegbedingung und gegebenenfalls den Countdown sowie vorgegebene Decks. In der kompakten Liste steht das Formatzeichen mit den Einstellungen im Tooltip.
+- Die Spielauswahl oder ein Einladungslink öffnet den Beitritt. Unter „Spiele“ lässt sich ein Link auch einfügen. Bei PIN-Partien prüft der Server die PIN zunächst über `POST /api/matches/:matchId/join-pin` ohne Platzreservierung. Erst nach Erfolg öffnet sich die Deckwahl. Der Beitritt prüft die PIN erneut. Beide Anfragen teilen sich das Limit von fünf Fehlversuchen pro Partie und Minute. Die PIN bleibt im Arbeitsspeicher der Seite und im jeweiligen POST-Inhalt. Gespeichert wird nur der gesalzene Prüfwert. Pro Gruppe ist ein Spielmerkmal möglich, insgesamt bis zu drei. Die Auswahl wird beim Neuerstellen und in der Serie übernommen.
+- Die Deckwahl wartet auf Format und Kartenpool der Partie und zeigt die Anzahl spielbarer Standarddecks je Seite. Beim Öffnen per Maus oder Touch beginnt die Liste an der ersten Gruppe. Über die Tastatur erhält das gewählte Deck den Fokus. Hat der Host beide Deckpaare vorgegeben, entfällt die Deckwahl für den Gast.
+- Solange ein Platz offen ist, kann der Host im vollständigen und im eingeklappten Panel eine private Partie gegen die KI in einem zweiten Tab starten. Die kompakte Zeile enthält direkt „Gegen KI spielen“. Die Seitenwahl steht in der geöffneten Lobby. Beim Erstellen, Beitreten und Neuerstellen einer Lobby sowie beim Start der privaten KI-Partie entfällt die zusätzliche Erfolgsmeldung. Fehler und Hinweise zur aktivierten KI-Diagnose bleiben sichtbar.
+- Ist der Gastgeber vor Spielbeginn offline, sieht der Mitspieler die Uhrzeit, bis zu der er zurückkehren kann, auch in der eingeklappten Lobby. Nach fünf Minuten ohne Rückkehr führt die Oberfläche mit einem Hinweis auf den Fristablauf zur Spielerstellung zurück.
+- Bricht der Gastgeber vor dem Spielstart ab, führt die bestätigte Aktion direkt zur Spielerstellung zurück. Einstellungen und Deckauswahl bleiben im Formular erhalten. Die PIN wird nach dem Erstellen geleert. Der Gast sieht dort den Hinweis, dass der Gastgeber die Lobby abgebrochen hat. Ein fehlgeschlagener Abbruch lässt die Lobby offen.
+- „Lobby öffnen“ zeigt in der KI-Auswahl und während der KI-Partie die Lobbydetails direkt in der Kopfzeile. Der ursprüngliche Tab „NETGRID · Lobby“ bleibt für Bereitschaft, Chat und die Serververbindung zuständig. `WaitingPractice.tsx` übermittelt dem zugehörigen KI-Tab bei gleicher Herkunft nur die Lobby-ID, Status, öffentlichen Namen des Gegenübers, Zeit, Zugangsart, Merkmale, Seitenwahl und die abbrechbare Version. Sitzungsdaten, PIN und Link bleiben im Lobby-Tab. Bei „Lobby abbrechen“ prüft er Absender, Lobby-ID, Version, Hostrolle und Status vor dem normalen Abbruch. Countdown und laufende Partien sind ausgeschlossen. Ein Beitritt oder Lobbyabbruch beendet die KI-Partie nicht. Die normalen Spieluhren laufen weiter. „KI-Modus verlassen“ schließt den KI-Tab nur außerhalb einer laufenden Partie.
+- Der KI-Tab liest die Startvorgaben, speichert seine Änderungen daran aber nicht zurück. `session-recovery.ts` trennt seine Wiederaufnahmedaten über die Lobby-ID im Sitzungsspeicher des Tabs. Ein Neuladen dieses Tabs erhält die KI-Partie. Nach dem Schließen des Tabs ist die Wiederaufnahme über diesen lokalen Speicher nicht zugesagt.
 - `features/match-start/MatchSetup.tsx` wählt Erstellen, Beitreten oder Fortsetzen. Entfällt die letzte wiederherstellbare Sitzung, wird der vorherige Einrichtungsmodus wieder sichtbar.
+- In der geöffneten Lobby zeigt jede Spielerkarte Name, Porträt oder Gastsymbol, bekannte Seite und Deckstatus. Nach dem Beitritt zeigt ein eigenes Feld mit Symbol und Text die Bereitschaft. Eine unterbrochene Verbindung des Gegenübers steht getrennt davon. Der Lobbychat zeigt Name, Uhrzeit und Nachricht in einer Zeile mit Umbruch und behält die Grenze von 300 Zeichen bei. Beide Chats kennzeichnen Gäste mit „(Gast)“ und verwenden für die eigenen und die gegnerischen Namen unterschiedliche Farben.
 - `features/match-start/LobbyScreen.tsx` bindet die Aktionen des `StartLobbyPanel` an den bestehenden Transport. Der Chatentwurf bleibt beim Tabwechsel erhalten. Ein Partiewechsel oder das Schließen der Lobby beendet den Entwurf. Beim Senden wird er erst geleert, wenn der Transport die Nachricht angenommen hat.
 - `features/game-board/GameScreen.tsx` ordnet Spielbrett, Seitenleisten und mobile Bedienelemente an. `BoardField.tsx` zeigt Forts, Rig und Zonen anhand der aktuellen Spielersicht. Die Bedienung der Karten bleibt an die angebotenen Aktionen gebunden.
-
 
 `page.tsx` stellt die gemeinsamen Eigenschaften für Deckeditor, Optionen,
 öffentliche Spiele und letzte Ergebnisse jeweils einmal zusammen. Startseite
@@ -29,11 +39,143 @@ und laufende Partie unterscheiden sich bei der Übernahme eines Decks und
 beim Beitritt zu offenen Spielen. Die Sitzungsaktionen der Optionen stehen
 nur im laufenden Spiel zur Verfügung.
 
-- `features/match-session/usePlayerSession.ts` übernimmt geänderte Verbindungsdaten aus einem anderen Tab nur für dieselbe Partie und Spielseite. Den Transport führt `useMatchTransport`.
+- `features/match-session/usePlayerSession.ts` bindet Sitzung und sichtbare Partie an den gemeinsamen Zustandsowner `match-session-state.ts`. Geänderte Verbindungsdaten aus einem anderen Tab werden nur für dieselbe Partie und Spielseite übernommen. Den Transport führt `useMatchTransport`.
 - `features/games/useMatchLists.ts` verwaltet die sichtbaren Spiellisten und die regelmäßige Aktualisierung öffentlicher Spiele.
 - `features/decks/useStandardDeckCatalog.ts` lädt Standarddecks und Snapshots gemeinsam. Der zuletzt gestartete Abruf hat Vorrang.
 - `features/game-board/useBoardChoices.ts` gleicht die lokale Auswahl mit dem aktuellen Angebot ab. Bei einem Wechsel der Auswahl bleiben keine vorherigen Markierungen erhalten. `useBoardCardStyles.ts` berechnet die Größen für Hand, Rig, Zonen und Forts.
 - In `features/settings/` verwalten `useAudioPreferences`, `useCardPreferences`, `useActionCuePreferences` und `useGameplayPreferences` die jeweiligen Einstellungen einschließlich lokaler Speicherung.
+- `useMenuMusic` spielt nach der ersten Eingabe außerhalb des sichtbaren Spielbretts (auch bei gespeicherter Sitzung und in den Arbeitsbereichen) den Loop `beyond-the-firewall.ogg`. Die Gruppe `menuMusic` regelt ihn separat von Beitritt, Spielbeginn, Zugwechsel und Ergebnis. Die [Audiosteuerung](options-defaults.md#audio) wendet Gesamtlautstärke und Stummschaltung auf alle vier Gruppen an. Das Audio-Labor bleibt frei von Hintergrundmusik.
+
+## Fachliche Zuständigkeiten und Ladegrenzen
+
+`page.tsx` verbindet die Feature-Owner mit den Ansichten. Zustand, der beim
+Tabwechsel erhalten bleiben muss, liegt oberhalb der nachgeladenen Panels.
+
+- `features/decks/usePersonalDeckLibrary.ts` besitzt geladene Decks, lokale
+  Entwürfe, Auswahl, gespeicherte Fingerprints und Schreibaufträge. Die
+  Account-Schreibwarteschlange bleibt in `account-deck-writes.ts` an Konto und
+  Sitzung gebunden. Speichern aktualisiert nur das betroffene Deck und seinen
+  gespeicherten Stand. Laden und ausdrückliche Deckauswahl melden getrennte
+  Ereignisse an die Spieleinrichtung.
+- `features/match-start/useMatchSetup.ts` besitzt Formularwerte und Deckslots.
+  Gastwerte werden aus definierten Ausgangswerten und dem gespeicherten
+  Datensatz aufgebaut; sie erben keine Felder des zuvor angemeldeten Kontos.
+  `useMatchSetupPreferences.ts` führt Laden und Speichern der Gast- und
+  Account-Einstellungen. Unbekannte oder ungültige notwendige Einstellungen
+  halten die Einrichtung gesperrt und erhalten einen sichtbaren Wiederholenweg.
+- `features/match-session/useMatchPresentation.ts` besitzt Zugriffs- und
+  Schadensanzeigen, Ergebnisbestätigungen und deren Reihenfolge. Derselbe
+  Zustand liefert die Sperren für automatische Spielaktionen. Er arbeitet
+  ausschließlich mit der aktuellen Spielersicht und öffentlichen Ereignissen.
+- `features/chronicle/chronicle.ts` ist der Chronikmodelleinstieg. Die fachlichen
+  Ereignisfamilien und die Reihenfolge ihrer Ergänzungen stehen in
+  `features/chronicle/model/`; den Änderungspfad erklärt `features/chronicle/README.md`.
+
+Katalog, Deckeditor, Optionen, Audio-Labor und KI-Diagnose werden über
+`features/app-shell/deferred-workspaces.tsx` erst beim Anzeigen geladen.
+`DeferredWorkspace.tsx` begrenzt Lade- und Darstellungsfehler auf diesen
+Bereich. Ein erneuter Aufbau ersetzt nur die Ansicht. Entwürfe, Bibliothek
+und Sitzung bleiben beim übergeordneten Owner. Die Produktionslaufzeit
+speichert fehlgeschlagene Chunk-Ladevorgänge; ein solcher Fehler verlangt
+explizites Neuladen der Seite. Das ist bei ungespeicherten Deckentwürfen
+gesperrt, bis diese gespeichert wurden. Ein fehlgeschlagenes Laden löst
+niemals selbst ein Neuladen aus.
+
+## Einstellungen, Dialoge und erneutes Laden
+
+Nach jeder Anmeldung sind alle verfügbaren Profilbereiche eingeklappt.
+`useProfileSections` merkt sich im Browser, welche Bereiche der Spieler
+geöffnet hat. Beim Wechsel der Ansicht und nach dem Neuladen gilt die Auswahl
+nur für dieselbe Kontositzung. Rolle und Zugangsmodus bestimmen weiterhin,
+welche Bereiche das Profil anzeigt.
+
+`features/settings/usePersistentPreference.ts` bindet eine Einstellung an
+ihren Speicherschlüssel. Für die [profilgebundenen Spieloptionen](options-defaults.md)
+stellt `ProfilePreferences` in Spiel und Replay die zur Sitzung gehörenden
+Werte bereit. Gäste verwenden den lokalen Speicher. Beim Profilwechsel
+bleiben ausstehende Antworten an die frühere Sitzung gebunden.
+Ein Schreibfehler ändert den wirksamen Wert nicht;
+Fehler bei Lesen oder Parsing bleiben sichtbar und sperren diesen Pfad.
+Automatische Aktionen warten auf erfolgreich geladene Gameplay- und
+KI-Tempo-Einstellungen. Ungültige gespeicherte Werte können ausschließlich
+über den ausdrücklichen Rücksetzknopf durch Standardwerte ersetzt werden.
+Eine gescheiterte Speicherung zeigt weiterhin einen Wiederholenknopf.
+Die Spieleinrichtung bleibt ein sichtbarer Formularentwurf; ein fehlgeschlagenes
+Speichern dieser Vorauswahl wird ausdrücklich als Speicherfehler gemeldet.
+`PreferenceStorageNotice` zeigt Fehler im geöffneten Optionsdialog innerhalb
+dessen Fokusbereichs, sonst in der gemeinsamen Oberfläche.
+Erstellen und Beitreten prüfen zusätzlich im Entry-Owner, ob die
+Spielvorbelegungen geladen und fehlerfrei sind. Die Wiederaufnahme eines
+bereits bestehenden Accountspiels benötigt diese Vorbelegungen nicht.
+Der Anzeigename wird über denselben Preference-Owner gespeichert; ein dort
+gemeldeter Schreibfehler verwirft keine erfolgreiche Serverantwort.
+
+Die Sitzungs- und Wiederaufnahme-Persistenz in `app/session-recovery.ts`
+liefert für Schreiben und Löschen explizite Ergebnisse je Speicherziel.
+Lesen verändert keine gespeicherten Werte. `match-session-storage.ts` besitzt
+die Fehleranzeige und die noch offenen Speicherabsichten; der Live-Zustand
+bleibt beim vorhandenen Sitzungs-Owner. Eine angenommene Serverantwort,
+der Socket-Neuaufbau und das Verlassen einer Partie hängen daher nicht von
+einem erfolgreichen Browser-Schreibzugriff ab.
+`SessionStorageNotice` meldet Fehler und Wiederholen im aktiven Fokusbereich.
+Wiederholen sendet keinen neuen Erstellen-/Beitreten-Auftrag. Neue Sitzungen,
+erneuerte Zugangsdaten, terminale Zustände und das Verlassen ersetzen
+überholte Speicherabsichten. Die Wiederaufnahme-Schaltfläche verwendet eine
+geprüfte, im Speicher gehaltene Sitzungsidentität statt Browserzugriffen
+während des Renderns; bei offenen Speicherfehlern bleibt sie gesperrt.
+
+Options-, Bestätigungs- und Deckleitfadendialog verwenden `useModalFocus` für
+Anfangsfokus, Tab-Begrenzung, Escape und Rückkehr zum Auslöser. Neue Callback-
+Identitäten bewegen den Fokus nicht. Escape betrifft nur den obersten Dialog.
+Regelgebundene Pflichtauswahlen behalten ihre eigene Abschlussbedingung.
+
+`features/catalog/catalog-list-resource.ts` besitzt Anfrageidentität und
+Abbruch. Ein expliziter Retry lädt Präsentationsindex, Katalog oder Deckliste
+neu; alte oder abgebrochene Antworten können die aktuelle Anfrage nicht
+ersetzen. Fehler und Wiederholenknöpfe stehen direkt an den betroffenen Daten.
+
+## Rechte Seitenleiste im laufenden Spiel
+
+`features/match-rail/MatchPanels.tsx` rendert die drei Bereiche als
+React-Portale. Der Zielknoten liegt in `GameScreen`, auf dem Telefon in
+`PhoneBoardBar` oder in einem eigenen Browserfenster. Jeder Bereich hat
+genau einen Zielknoten. Die Kartenvorschau erhält dieselbe Auswahl aus der
+aktuellen Spielersicht, die Chronik dieselben gefilterten Ereignisse.
+Kartendetails und Anzeigeoptionen kommen aus dem Hauptfenster.
+Tooltips verwenden das Dokument und die Maße ihres jeweiligen Auslösers.
+
+`useMatchWindows` bindet die Fenster an Partie und Seite. Es übernimmt
+Stylesheets, Sprache und Farbschema und schließt die Fenster beim Wechsel
+der Bindung sowie beim Verlassen der Seite. Das Schließen eines einzelnen
+Fensters führt den Bereich zurück. Position und Größe unterliegen den
+Beschränkungen des Browsers. Alle Bereiche sind über das Hauptfenster
+erreichbar. Die [lokale Aufteilung](options-defaults.md#chronik-und-visuelle-zustandsmarkierungen)
+enthält weder Spielinhalte noch Chatnachrichten.
+
+`ReadingPosition` hält den ersten sichtbaren Eintrag und den Abstand zum
+oberen Rand fest. Die Chronik folgt neuen Einträgen oben, der Chat unten.
+Der [Chat](../live-match/README.md#privater-chat-während-einer-partie)
+meldet neue Nachrichten auch in der Hauptansicht. Erst wenn das Ende der
+letzten Nachricht im aktiven Fenster sichtbar ist, bestätigt der Client den
+Lesestand. Der Client hält den Entwurf für dieselbe Partie und Seite, bis
+der Server die Nachricht bestätigt. Eine Wiederverbindung gleicht ausstehende
+Nachrichten mit dem bestätigten Verlauf ab.
+
+Systemmeldungen im privaten Partiechat erscheinen mit Uhrzeit in kleiner,
+kursiver Schrift. Sie bleiben stumm und zählen bei ungelesenen Nachrichten
+nicht mit. Sobald die eigene Verbindung steht, zeigt der Spielbereich
+eine Unterbrechung direkt beim Namen des Gegenübers an. Über „Partie
+verlassen“ in den Partiedetails kehrt man zur Wiederaufnahme zurück.
+Die Partie läuft weiter. Eine Aufgabe bleibt eine eigene Aktion.
+
+## CSS-Kaskade
+
+`app/globals.css` importiert die benannten Abschnitte unter `app/styles/` in
+bewusst festgelegter Reihenfolge. Tokens und Basisregeln stehen weiterhin
+vorn; spätere Anpassungen und Media-Regeln behalten ihre Position. Ein
+Bereich darf mehrere zeitlich geordnete Abschnitte besitzen. Imports nicht
+alphabetisch sortieren und nicht nur anhand gleicher Selektoren zusammenziehen.
+Die Quellprüfungen lesen über `test-utils/read-stylesheet.ts` die gesamte Importfolge.
 
 ## Änderungsleitplanken
 
@@ -69,6 +211,17 @@ Regeltext bleiben frei. Text- und Kompaktkarten zeigen die Badges nach dem
 Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
 Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
 ihre eigenen semantischen Plätze.
+
+Der Schalter „Set-Symbole“ steuert pro bekannter Vorderseite ein einzelnes
+SVG in der Farbe der Setpackung. Die Legende in den Kartenoptionen ordnet
+die Formen den lokalisierten Setnamen zu. Auf Kartenbildern sitzt das Zeichen
+rechts unten in der Illustration. Bei Mauern und Code-Toren bestimmt der
+gedruckte Untertyp das hohe Bildfenster. Beim Doppelgänger-Antikörper gilt
+der gemeinsame Bildbereich der drei Sprachfassungen. Die Breite beträgt
+12 % der Karte, höchstens 40 px. Die Mindestgröße von 10 px sinkt auf
+kleinen Karten auf 18 % der Kartenbreite. Spielmarker lassen den Platz frei.
+Text- und Kompaktkarten zeigen das Zeichen unter dem Titel. Unbekannte
+Karten und angezeigte Rückseiten tragen kein Set-Symbol.
 
 Credits auf Karten erscheinen zentral als kantige Credit-Chips mit
 Graphitkern, Cyanrand und weißem Creditsymbol. Bis neun Credits sind einzeln
@@ -137,8 +290,10 @@ Aus Korp-Sicht schließen die Forts unten bündig ab. Fortname, Kartenanzahl
 und Einklappknopf stehen unter dem Fortinhalt. Aus Runner-Sicht sind die
 Forts oben bündig und die Bedienelemente stehen über dem Inhalt.
 Bei Überbreite bleibt der Anfang der Reihe erreichbar. Nur wenn die Reihe
-horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Rücksprung zum
-laufenden Run bleibt unabhängig davon verfügbar.
+horizontal scrollbar ist, erscheint „Fort anzeigen“. Der Fortname im
+Run-Fenster führt per Klick oder Tastatur zurück zum aktuellen ICE oder
+zum Root des angegriffenen Forts. Die übrige Kopfzeile des schwebenden
+Fensters bleibt zum Verschieben nutzbar.
 Bei verändertem Ziel oder ICE-Index rückt die aktuelle Position ins Bild.
 
 Im aktiven Spiel zeigt die Spielmatte dem Runner vor einem Run den
@@ -155,6 +310,10 @@ Bis zu zwei installierte Karten stehen direkt im Fort. Ab drei Karten
 öffnet die gezählte Vorschau einen Dialog mit allen Karten in der für die
 Spielerseite sichtbaren Reihenfolge. Eine Pflichtwahl, deren Ziele im
 Fortbereich eindeutig in einem Stapel liegen, öffnet diesen Stapel.
+Die Vorschau zeigt eine bekannte Agenda vollständig im Vordergrund.
+Ist keine Agenda bekannt, steht eine Karte mit sichtbaren Entwicklungsmarkern
+vorn. Die Vorschau zeigt deren Anzahl als Zahl am Markersymbol. Verdeckte
+Karten behalten ihre Rückseite. Die Reihenfolge im Dialog bleibt unverändert.
 Die Vorschau selbst ist aus der Fokusreihenfolge ausgenommen.
 Im Archiv enthält `server.root` weiterhin die sichtbare Ablage. Die Engine
 projiziert installierte Archivkarten separat in `archivesInstalledRoot`
@@ -172,6 +331,9 @@ ihren Platz. Die Ablage öffnet die für die Korp sichtbaren Karten in
 einem eigenen Dialog.
 
 Die Spielmatte zentriert die Gruppen im Rig und die Karten jeder Gruppe.
+Der Rahmen des gegnerischen Rigs trägt die zugängliche Beschriftung mit
+Kartenzahl. Beim Überfahren einer Karte bleibt die Kartenvorschau frei von
+einem zusätzlichen Browserhinweis des Rahmens.
 Programme stehen auf der dem ICE zugewandten Seite des Rig. Ab 426 Pixel
 Platz im Rig überlappen sich die Karten desselben Hosts bei Mausbedienung.
 Mauszeiger, Tastaturfokus oder ein geöffnetes Aktionsmenü holen die Karte
@@ -203,11 +365,44 @@ Die Auswahlknöpfe bleiben im sichtbaren Kartenstreifen. Bei vielen Karten
 bleibt der horizontale Abstand mindestens 38 Pixel. Überlange Hände lassen
 sich horizontal scrollen.
 
+## Karten mit Maus oder Finger anordnen
+
+Im laufenden Spiel teilen sich Hand, Handfächer und die drei Rig-Reihen
+des Runners die Bedienung über `useBoardCardRows`. Mit der Maus beginnt das Ziehen nach
+sieben Pixeln horizontaler Bewegung, bei mehreren Zeilen auch vertikal.
+Die übrigen Karten weichen aus und die markierte Lücke zeigt die Einfügestelle.
+Erst das Loslassen innerhalb des Bereichs bestätigt die neue Anordnung.
+Escape, Loslassen außerhalb und Fokusverlust brechen den Vorgang ab.
+Kartenknöpfe für Aktionen und Auswahlen bleiben eigenständig bedienbar.
+
+Auf Touchscreens lassen sich die eigene Hand (HQ oder Grip) und das eigene
+Runner-Rig mit einem Finger sortieren. Das gilt unabhängig von der Fensterbreite
+für die Hand im Spielfeld, den Handfächer und die Telefonansicht.
+Wer die Karte 400 Millisekunden ruhig hält, sieht, wie sie sich anhebt
+und einen Rahmen erhält. Die Karte folgt dem Finger
+innerhalb ihrer Gruppe, im Rig auch über Zeilenumbrüche hinweg. Programme,
+Hardware und Ressourcen bleiben getrennt. Angehängte Karten wandern mit
+ihrem Host. Passt die Hand in der Telefonansicht oder im Fächer nicht
+ganz ins Bild, scrollt sie am Rand weiter. Sofortiges Wischen scrollt
+wie gewohnt.
+Ein zweiter Finger oder eine vom Gerät abgebrochene Geste verwirft die
+Vorschau. Die Browserprüfung steht in `netgrid-card-order.spec.ts`.
+
+Die Darstellung folgt den [Reihen der Partie](../live-match/README.md#anordnung-von-hand-und-runner-rig).
+Positionsangaben in Menüs folgen den sichtbaren Plätzen. Exemplarnummern
+gleicher Karten beruhen auf der ursprünglichen Reihenfolge der aktuellen
+Karten und wandern beim Verschieben mit. Ziele, Marker und gehostete Karten
+bleiben an ihre Instanz gebunden.
+
 ## Kartengrößen im Spielfeld
 
 Für Hand, Archiv, Stack/Ablage, Forts, Rig und Spezialzonen legt der
 Spieler jeweils eine Unter- und Obergrenze fest. Gleiche Werte behalten
-die feste Skalierung bei. Die Tooltipgröße bleibt ein Einzelwert.
+die feste Skalierung bei. Die Untergrenze beträgt für Handkarten 40 %
+und für die übrigen Bereiche 25 % der Ausgangsgröße. Die Spielmatte
+verkleinert auch die Fortspalten und ordnet bei Bedarf die Run- und
+Einklappknöpfe unter dem Fortnamen an. Die Tooltipgröße bleibt ein
+unabhängiger Einzelwert.
 Die Einstellungen werden lokal gespeichert und gelten auch bei der
 Wiedergabe für die dort verwendeten Spielfeldkomponenten.
 
@@ -219,12 +414,32 @@ Kartenplätze einschließlich gehosteter Gruppen. Überstehende Marker
 belegen keinen eigenen Platz. Bei Forts mit Archiv wachsen die beiden
 Skalierungen gemeinsam innerhalb ihrer jeweiligen Grenzen.
 
+Bei unverändertem Layout behalten Forts, Rig und Ablagen ihre Position,
+auch am unteren und seitlichen Scrollrand. Änderungen innerhalb eines
+einzelnen Kartenplatzes wie Entwicklungsmarker, Auswahlknöpfe und
+Kartenmenüs lösen keine neue Messung aus. Bei Änderungen an der Reihe
+oder der verfügbaren Breite reserviert `card-row-fit.ts` die bisherige
+Höhe während der Messung. Erst die endgültige Kartengröße bestimmt wieder
+die Höhe. So verkürzt die kleinste Probegröße den Scrollbereich nicht.
+
+Für die Größe der Fortspalten und die Anzeige „Fort anzeigen“ zählt die
+rechte Kante des letzten Forts. Hilfetexte von Markern im letzten Fort
+öffnen sich nach links. Die Firefox-Prüfung in
+`tests/e2e/netgrid-fort-columns.spec.ts` vergleicht die Positionen auch
+beim Wechsel eines Fortstatus und prüft das Einfügen eines weiteren Forts.
+
 Die Fortspalten auf der Spielmatte, der Handfächer und die Handyhand
 bleiben einreihig. Reicht der Platz am Minimum nicht aus, bleiben
 Überlagerung bzw. horizontales Scrollen verfügbar. Im klassischen HQ
 gilt weiterhin die Obergrenze von zwei Handreihen.
 
 ## Spielerleisten
+
+Das Decksymbol neben dem Porträt zeigt bei Maus- oder Tastaturfokus den
+zugewiesenen Namen aus `PlayerView.deckMetadata.own.deckName`. Das gilt
+auch nach einer Zufallsauswahl. `OpponentPanel` zeigt den Namen aus
+`opponent.deckName` nur für KI-Gegner. Bei einem menschlichen Gegenüber
+oder fehlenden Metadaten bleibt das Symbol ohne Namenshinweis.
 
 Die Einstellung `handInfo` aktiviert im Spiel aus Spielerperspektive
 die gegnerische Leiste unter der Kopfzeile und die eigene am unteren
@@ -250,11 +465,27 @@ einen hellgrünen Hintergrund und eine kräftige grüne Kante zum Spielfeld.
 Bei einer Reaktion der Gegenseite bleibt die Farbe
 bis zum tatsächlichen Zugwechsel auf derselben Seite. Das Pausensymbol
 in der eigenen Leiste schaltet den Halt im nächsten legalen Reaktions-
-oder Rez-Fenster. Am Desktop zeigt die linke Leiste bei angedocktem
-Aktionsfenster immer „Aktionsfenster schweben lassen“. Der Knopf bleibt
-auch bei einem Run, in der Startphase und während einer Auswahl verfügbar,
-unabhängig von den Spielerleisten. Im schwebenden Modus bleibt „Andocken“
-in der linken Leiste erreichbar. Die eigene Leiste zeigt am Desktop auch die aktuelle
+oder Rez-Fenster. Am Desktop schaltet das Symbol direkt daneben das
+Aktionsfenster zwischen angedockter und schwebender Ansicht um. Symbol und
+Tooltip zeigen die nächste Aktion. Ohne Spielerleisten stehen beide Knöpfe
+neben dem eigenen Spielernamen in der Seitenleiste. Sie bleiben beim Run,
+in der Startphase und während einer Auswahl erreichbar. Über den Aktionen
+entfällt die eigene Werkzeugzeile, im schwebenden Modus auch der Platzhalter.
+Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
+Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem
+Aktionsfenster und aktiven Spielerleisten ist das der Regelfall. Spielerwerte
+ohne Spielerleisten, KI-Steuerung, Agenda-Aktionen oder Sonderzonen behalten
+bei Bedarf ihren Platz links. Die belegte Spalte ist am Fenster fixiert.
+Beim Scrollen bleiben die angedockten Aktionen und das Run-Fenster
+10 Pixel über der eigenen Spielerleiste. Ragt der Handfächer in die Spalte,
+gilt der Abstand zu seiner Oberkante. Ohne beide bleibt der Abstand zum
+unteren Fensterrand. Die Oberkante der Spalte folgt der sichtbaren Kopfzeile
+und dem Beginn des Spielfelds unter Hinweisen oder Matchdetails.
+Die Aktionen wachsen nach oben. Lange Inhalte scrollen im Aktionsfenster.
+Aktionshinweise öffnen sich wie im Kartenmenü als Popover über den
+Scrollbereichen. Ihre Position richtet sich nach der gemessenen Größe und
+dem sichtbaren Fenster. Beim Scrollen im Aktionsbereich schließen sie sich.
+Die eigene Leiste zeigt am Desktop auch die aktuelle
 Auswahl oder Run-Position. Die Hilfetexte liegen über dem Handfächer.
 
 `MatchClockProvider` versorgt beide Spieleruhren und die gemeinsame
@@ -300,6 +531,57 @@ erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
 
+Bei einer Mengenwahl stehen Quelle, Effekt und gemeinsame Kosten einmal
+über den Zahlen. Jede Zahl löst die zugehörige unveränderte Aktion aus.
+Die Auswahl übernimmt nur angebotene Werte, auch bei Lücken und bei einem
+Minimum über null. Variable Preise stehen an der jeweiligen Zahl. Bei
+„Einmal einschalten, bitte“ zählt der tatsächlich angebotene reduzierte
+Rez-Preis. Das Kartenmenü zeigt den Namen als Überschrift. In der
+Aktionsliste kann die ausgewählte Karte schon in der Überschrift stehen.
+
+`action-board/amount-actions.ts` gruppiert nach Quelle, Timing, Version,
+Fähigkeit, Ziel, Kosten und übrigen Bindungen. Für einen neuen Effekt
+benennt die Präsentation den Mengenparameter und die davon abhängigen
+Ergebnisfelder. Bei mehrdeutigen Werten bleiben Einzelangebote erhalten.
+Das Menü, die Liste und das Runfenster verwenden `AmountActions`.
+Die Zielanzeige kommt aus `boardCardActionLabel` mit `amountTarget`.
+
+| Mengenwahl | Kartenbeispiele |
+| --- | --- |
+| Karten oder Hirnschaden gegen Credits | Technologieausverkauf, Her mit dem ’Drine |
+| Tags entfernen | Spurenverwischung, Körper-Upgrade, Danshis Zweitidentität |
+| Credits einlagern oder entnehmen | Geschützte Reserven, Belegschaftskasse |
+| Marker auf einem bestimmten Ziel | Isolierte Partitionen, Notverschaltung, Generalüberholung |
+| Hardware oder zusätzliche Züge | Stromnetzüberlastung, Corporate Guard®-Zeitarbeiter |
+| Stärke, Trace-Limit, Marker oder Subroutinen beim Rezzen | Digiconda, Lenkrakete, Deus ex Machina, Torhüter, Essensschlacht, Sandsturm |
+| Stärke gegen Credits und künftige Aktionen | Steter Tropfen |
+
+Reine numerische Folgefragen wie bei Videorechte und lady@butterfield.bm
+verwenden die vorhandene Frage und die ursprünglichen Options-IDs. Bei
+Priorität: Totalschaden, Microtech-KI-Schnittstelle und Verschleierte Festung
+liefert die Engine der entscheidenden Seite auch die sichtbare Quelle.
+Moduswechsel, Ersatzzahlungen, verschiedene Ziele und die Verteilung auf
+mehrere Quellen behalten ihre eigenen Entscheidungen. Die Regressionen
+stehen in `features/actions/amount-actions.test.tsx`,
+`features/game-board/hand-card-action-targets.test.tsx` und
+`features/game-board/run-card-language.test.tsx`.
+
+Das Papierkorbsymbol an einer Karte folgt den Angeboten der aktuellen
+Spielersicht. `action-board/trash-targets.ts` ordnet einer gewählten Quelle
+und dem Zielexemplar genau eine Aktion zu, etwa bei „Hat noch Restwert“.
+Die Korp kann eine eindeutig angebotene Ressourcenaktion direkt am Rig
+auslösen. Gibt es mehrere Zahlungs- oder Zielvarianten, bleibt die Auswahl
+im Menü. Das Symbol gehört zur Aktionsfläche, damit das Menü bis zum Klick
+geöffnet bleibt.
+
+Bei einer Kartenauswahl markiert der Papierkorb die zu trashenden Karten.
+Ein Haken hebt die Markierung auf. Anzahl, Reihenfolge und Bestätigung
+verwenden die gemeinsame Feldauswahl, auch für Handkarten des Runners.
+Bei verdecktem ICE zählen nur das öffentlich angebotene Fort und die Position.
+Smiths Pfandhaus bietet eine einzelne Entscheidung an. Ein Klick auf das
+Ziel bestätigt sie direkt, die Ablehnung bleibt im Aktionsbereich.
+Schützen, Behalten und Zurückholen verwenden eigene Auswahlzeichen.
+
 `apps/web/app/action-board-ui.ts` bündelt die öffentlichen Exporte. Die
 Implementierung liegt in `apps/web/app/action-board/`. Die Module dort
 importieren einander direkt. Für das Kartenmenü und die Aktionsliste
@@ -311,7 +593,44 @@ Exemplare innerhalb derselben Zone.
 `choice-prompt.ts` formuliert die Frage. `choice-option.ts` ordnet die
 Antworten anhand des Auswahltyps den Fachmodulen `option-*.ts` zu.
 Installationen aus dem Reservehandel und nach dem Ziehen verwenden
-dieselbe Darstellung für Ziel und Kosten.
+dieselbe Darstellung für Ziel und Kosten. Dafür übergeben sowohl
+`LegalActionsPanel` bei der Optionswahl als auch `CardChoicePanel` bei der
+Kartenwahl die aktuelle `PlayerView` an `choiceOptionPresentationLabel`.
+
+Bei „Wir bauen das Netz neu“ zeigt das Spielbrett beiden Seiten nach jeder
+Platzierung die neue ICE-Reihenfolge. Ausgewählte ICE warten bis zu ihrer
+Platzierung in einer eigenen Reihe. Die Frage nennt das aktuelle ICE in
+der Kartensprache. Position 1 liegt ganz innen. Ein erneutes Einfügen an
+derselben Position verschiebt das bisherige ICE und alle weiter außen
+liegenden ICE um eine Stelle nach außen.
+
+Für die Forts und die Warteschlange nutzt `ActiveServerGrid` die
+Anordnung aus `PlayerView.iceRedistribution`. Sie verweist ausschließlich
+auf Karten der jeweiligen Spielersicht. Verdecktes ICE behält dort seine
+anonyme Referenz. Die Engine verwendet dieselbe Berechnung für Darstellung,
+Zielangebote und endgültige Verteilung. Erst nach der letzten Platzierung
+entfernt sie Verschleiß und bietet gegebenenfalls den vergünstigten Rez an.
+
+Bei einer optionalen ICE-Installation nach einer Agendawertung zeigt
+`LegalActionsPanel` für `corp_scored_ice_install` mit `minSelections = 0`
+„Kein ICE installieren“ vor den Zielen. Die leere Auswahl beendet die
+Installation und lässt die Agendawertung bestehen.
+
+Offene Runner-Ersatzteile erscheinen auf beiden Seiten neben ihrer sichtbaren
+Quelle im Rig. Die Verbindung folgt `programReserve.sourceCardId`. Der
+Spezialzonenstreifen zieht nur tatsächlich zugeordnete Teile ab. Offene ICE-Ersatzteile
+stehen unter der bekannten Quelle im Fort oder im Punktebereich. Fehlende
+oder verdeckte Quellen führen zu keiner sichtbaren Zuordnung. Alle Teile bleiben
+inaktiv in `setAside`, zählen weder im Rig noch für MU und behalten ihre
+angebotenen Aktionen und Kartenvorschau. `CardView` kennzeichnet bekannte
+Karten mit `programReserve` oder `iceReserve` durch eine feine Schraffur
+und ein Zahnrad im gemeinsamen `CardBadgeLayout`. Erzwungene Rückseiten
+und Vorschauen bleiben frei. Die Kennzeichnung endet mit der Bindung.
+Beim Bereitstellen zeigt die
+Menüzeile direkt das Ziel samt Kopienposition und gegebenenfalls Material.
+Tooltip und zugängliche Beschriftung enthalten die ganze Aktion.
+`reserve-trade-presentation.test.tsx`, `program-reserve-presentation.test.tsx`
+und `spare-part-memory-presentation.test.tsx` prüfen diese Darstellung.
 
 Die Virenpipeline bietet „Pipe-Counter erzeugen“ in der Runner-Aktionsphase
 auch bei den Grundaktionen an. Beide Zugänge verwenden dasselbe Angebot
@@ -321,7 +640,10 @@ Umwandlung an die dort erlaubten Zeitfenster gebunden.
 Für die erste passende Grundentwicklung mit aktiven örtlichen Bonusquellen
 zeigt das Zielkartenmenü unmittelbar die normale Entwicklung und die
 bezahlbaren Engine-Varianten mit Quellenname, Markermenge und Gesamtkosten.
-Mehrere Kopien bleiben durch ihre Rootposition unterscheidbar. Aktionsliste
+„Entwickeln +1“ und „Entwickeln +2“ nennen die Gesamtzahl der neuen Marker.
+Die zweite Zeile nennt die verwendete Quelle. Bei mehreren Kopien stehen
+die Rootpositionen hinter dem gemeinsamen Namen. Der Tooltip beschreibt
+die vollständige Wirkung und nennt jede gewählte Kopie einzeln. Aktionsliste
 und Menü verwenden dieselbe Präsentation. Das äquivalente ungebundene
 Entwicklungsangebot wird auf diesen Oberflächen ausgeblendet, solange
 vorgebundene Varianten vorhanden sind; jede sichtbare Auswahl sendet ihre
@@ -567,8 +889,8 @@ Aktentresors eigene Zusatzoption „Ohne Karten überlasten“ bezahlt auch ohne
 Kartenbewegung die Überlastung. Sie ist kein Kartenziel und bleibt bei leerem
 HQ verfügbar. Eine leere Kartenauswahl mit „Passen“ bezahlt dagegen nichts.
 
-Das Abwerfen eigener Handkarten mit `corp_hand_archive_discard`, etwa nach
-Aktentresors Ziehaktion, verwendet denselben Auswahlpfad wie `discard_phase`:
+Das Abwerfen eigener Handkarten mit `corp_hand_archive_discard`
+verwendet denselben Auswahlpfad wie `discard_phase`:
 die Kartenliste im Aktionsbereich und das Trash-Symbol an den Handkarten.
 `isHandDiscardChoice` bindet beide Oberflächen und die vorhandene Einstellung
 für automatisches Abwerfen an dieselbe Auswahl. Ohne automatisches Abwerfen
@@ -611,14 +933,52 @@ helle, deckende Panel- und Footerfläche mit dunkler Schrift. Die dunkle
 Gewinnerillustration bleibt als abgegrenztes Motiv erhalten. Auf schmalen
 Displays bleibt das Panel scrollbar und der Aktionsfooter hell.
 
-„Serie verlassen“ öffnet bei verfügbarem Folgespiel den gemeinsamen
-Bestätigungsdialog über dem Ergebnisfenster. Die Ergebnisaktionen sind während
-der Abfrage gesperrt. Beim Abbrechen kehrt der Fokus zu „Serie verlassen“ zurück.
+Bei einem Einzelspiel bestätigt „Aufgeben“ die Aufgabe dieses Spiels. In
+einer Matchserie zeigt der Dialog die Spielnummer und bietet „Aktuelles Spiel
+aufgeben“ sowie „Gesamte Matchserie aufgeben“ an. Die Serienaufgabe erfordert
+eine weitere Bestätigung. Beim letzten Spiel weist der Dialog auf die
+Punktewertung bei alleiniger Spielaufgabe hin. Eine laufende Serie zeigt
+den Zwischenstand, eine durch Aufgabe beendete Serie den Grund und den Sieger.
 
-Der bestehende Cyberspace-Schalter steuert beide Themen. Nur bei aktiviertem
-Schalter lädt das helle Thema
-`/backgrounds/cyberspace-board-background-light.png`; das dunkle Thema behält
-sein bisheriges Asset. Das helle Asset wurde mit dem eingebauten
+„Matchserie aufgeben“ öffnet bei verfügbarem Folgespiel den gemeinsamen
+Bestätigungsdialog über dem Ergebnisfenster. Die Ergebnisaktionen sind während
+der Abfrage gesperrt. Beim Abbrechen kehrt der Fokus zur Schaltfläche zurück.
+Die Bestätigung gibt dem Gegenüber den Seriensieg. Sobald ein Mensch das
+Folgespiel öffnet, zeigen die Wartelobby und das Ergebnis des Gegenübers
+die Uhrzeit für den Beitritt an. Beide können die Serie weiterhin aufgeben.
+Bei Ablauf der fünf Minuten sieht der wartende Spieler den Grund für seinen
+Seriensieg. Die andere Seite sieht den Sieger im Ergebnisfenster.
+
+Verliert der Wartende die Verbindung, zeigt das offene Ergebnisfenster die
+Uhrzeit an, zu der die Serie ohne Gesamtsieger endet. Kehrt der Wartende
+zurück oder fordert der andere Spieler das Folgespiel an, beginnen erneut
+fünf Minuten für den Beitritt. Bleibt die Wartelobby fünf Minuten leer,
+melden das Ergebnisfenster und „Letzte Spiele“ die Inaktivität als Grund.
+
+Waren zwischen zwei Spielen beide Spieler fünf Minuten durchgehend
+offline, zeigen das Ergebnisfenster und „Letzte Spiele“ die beendete Serie
+ohne Gesamtsieger an. Der Punktestand und die einzelnen Ergebnisse bleiben
+sichtbar. Ein Unentschieden ist eine eigene Wertung.
+
+[useShellBackgrounds](../../../apps/web/features/app-shell/useShellBackgrounds.ts)
+lädt das Startmotiv und nach dem Einlesen der Einstellungen das gewählte
+Spielfeld. Bei ausgeschaltetem Cyberspace-Hintergrund entfällt der
+Spielfeldabruf. Das Replay lädt nur das eingestellte Spielfeld. Erst nach
+erfolgreichem `decode()` erhält die passende CSS-Variable die Bildadresse.
+Eine verspätete Antwort für ein abgewähltes Thema darf das aktuelle Bild
+nicht ersetzen. Anmeldung und Startseite teilen sich Motiv und Schriftzug.
+
+Die [Bildadressen](../../../apps/web/lib/shell-images.json) verweisen auf
+WebP-Dateien mit den ersten zwölf Hexstellen des SHA-256 der ausgelieferten
+Bytes im Namen. PNG-Quellen und Auflösung bleiben erhalten. Für die drei
+Hintergründe verwendet Sharp `webp({ quality: 95, smartSubsample: true, effort: 6 })`,
+für den Schriftzug `webp({ lossless: true, effort: 6 })`. Bei einem Bildwechsel
+auch die [Zugangsschicht](../../runbooks/linux-release-output.md#dauerbetrieb-auf-dem-ubuntu-vps)
+prüfen. Die Webtests kontrollieren Hash, Auflösung und die gemeinsamen
+Adressen. Der Firefox-Test `workspace-theme.spec.ts` prüft die Freigabe
+nach dem Dekodieren und die Auswahl des Hintergrunds.
+
+Das helle Original wurde mit dem eingebauten
 `image_gen`-Werkzeug und folgendem Prompt erzeugt:
 
 > Use case: stylized-concept. Create a new wide 16:9 raster background asset for the LIGHT THEME of a cyberpunk card game board. An airy luminous cyberspace data architecture: pearlescent white and very pale ice-blue space, delicate translucent glasslike server towers and fine cyan circuit traces toward the side edges, subtle restrained warm silver/gold data accents. Perspective grid fading into an open bright misty center. High-key diffuse daylight, sophisticated calm futuristic atmosphere. Very low contrast overall so dark text and cards above remain clear; mostly near-white/light gray, avoid large dark patches or harsh saturated neon. Background only, no characters, no cards, no panels, no text, no logos, no watermark. Wide quiet central negative space and fine detail concentrated near perimeter. Crisp polished digital environment illustration, not a UI mockup. Generate and save the image.
@@ -661,6 +1021,11 @@ und setzt jeden führenden `[Subroutine]`-Marker als gemeinsames Subroutinensymb
 Regelabsätze ohne Marker bleiben Textabsätze; sie erhalten kein erfundenes Symbol.
 
 ## Run-Stufen und Aktionssymbole
+
+Das Run-Fenster übernimmt nur gebundene Einzelentscheidungen mit genau
+einer Pflichtauswahl ohne eigenes Zahlungsformular oder Kartensuche.
+Betragseingaben wie die ICE-Rezzahlung sowie optionale und mehrfache
+Auswahlen bleiben in allen Darstellungen im Aktionsbereich verfügbar.
 
 Im Run-Fenster beginnen die Phasennamen links auf derselben Textachse;
 die Phasensymbole stehen rechts. Aktionsbuttons reservieren feste Spalten
@@ -751,6 +1116,13 @@ Im Tooltip stehen die beteiligten Karten, gleichnamige Quellen mit ihrer Anzahl.
 ICE-Karten innerhalb einer Serverreihe haben unabhängig vom Rez-Status
 denselben horizontalen Versatz. Der Versatz skaliert mit der Kartengröße;
 gemischte Reihen behalten gleichmäßige Abstände zwischen den ICE-Positionen.
+Die lokal gespeicherte ICE-Überdeckung gilt für Partien und Replays.
+„Fest“ erlaubt 0 bis 60 % der Kartenbreite bzw. auf der Spielmatte der
+Kartenhöhe. „Automatisch“ ist voreingestellt und lässt bis zu zwei ICE
+getrennt. Ab drei ICE verteilt die Ansicht die Karten auf 2,6 Kartenlängen.
+Dabei bleiben mindestens 40 % jeder Karte sichtbar. Auf der Spielmatte
+bestimmt der längste Stapel den gemeinsamen Platz, in der klassischen
+Ansicht zählt jedes Fort für sich.
 
 Archives zeigt aufgedeckte und danach verdeckte Karten in einer gemeinsamen
 überlappenden Kartenfolge. Der Zeilenumbruch richtet sich nach der verfügbaren
@@ -836,6 +1208,28 @@ Die Korp-Auswahl und ihre Optionen behalten ihre bisherigen IDs und Kosten.
 
 ### Kartenauswahl und Reihenfolgen
 
+`cardSearchZone` ordnet die Suche in Stack, F&E oder Ablage dem
+scrollbaren `CardChoicePanel` zu. Das gilt auch während eines Runs mit
+genau einer Pflichtauswahl. Bei Materialprobe bleibt die Frage, ob gesucht
+werden soll, im Run-Fenster. Erst die Zustimmung öffnet die Kartenansicht.
+Bei Wartung am kritischen Pfad steht jede angebotene F&E-Karte einzeln
+zur Wahl. Selektiver Rückruf zeigt eine Karte je angebotener Definition
+mit der Anzahl im Stack und der bekannten installierten Exemplare.
+Bei Wundertüte bestätigt die Korp die Ansicht der gezeigten Stack-Karten.
+Danach wählt der Runner ein installierbares Programm, sofern eines dabei ist.
+Die Bestätigung verwendet jeweils die ursprüngliche Options-ID.
+
+Bei der freiwilligen Installation nach einer Suche oder einem Zieheffekt
+(`runner_draw_install`) zeigt `CardChoicePanel` für jedes Angebot Ziel,
+Variante, Kosten und „Jetzt installieren“. Ein Klick übermittelt genau die
+angebotene Options-ID. Die Karte selbst dient der Vorschau. „Auf der Hand
+behalten“ übermittelt die leere Auswahl. Bei mehreren Zielkarten heißt
+diese Taste „Nichts installieren“. Die vorherige Auswahl im Stack bleibt
+eine eigene Entscheidung. Die Tests `spare-parts-catalogue.test.tsx` und
+`look-what-turned-up.test.tsx` prüfen die Anzeige und die Übergabe an die
+Engine. Die [Regeln für den Suchtreffer](../card-rules/search-found-grip-install.md)
+bestimmen, wann die Installation angeboten wird.
+
 Zugbeginn-Reihenfolgen mit `presentationKey: turn_start_order` verwenden
 `TurnStartOrderChoicePanel`: Die Frage nennt das Timing und den nächsten
 Effekt; jede fällige Karte zeigt ihren lokalisierten Namen, ihren verfügbaren
@@ -879,16 +1273,24 @@ die auslösende Karte als kompakten Kartenlink aus der Chronik, ohne zusätzlich
 Hover und Tastaturfokus zeigen den gemeinsamen Chronik-Tooltip mit dessen
 Sprach-, Darstellungs- und Größeneinstellungen; ein Klick öffnet die
 Kartenvorschau. Dock und schwebendes Aktionspanel lesen dafür denselben
-Kartendetail-Cache und Abruf wie die Chronik. Der Titel kommt ausschließlich
+Kartendetail-Cache und Abruf wie die Chronik. Für alle Kartenlinks über
+der Frage rendert `ChoiceSourceCard` den Tooltip über ein Portal im
+Dokument des Links. So kann er über den Rand des verschiebbaren Fensters
+hinausragen und bleibt beim Scrollen am Link ausgerichtet.
+Der Titel kommt ausschließlich
 aus `pendingChoice.sourceCardDefinitionId` und dem Präsentationsindex der
 Kartensprache. Ohne Kartenbindung entfällt die Zeile; fehlt für eine
 gebundene Quelle die Präsentation, scheitert die Anzeige ausdrücklich.
 `features/actions/decision-source.test.tsx` prüft die nativen Entscheidungen
-von Wieder am Netz und Spundwand sowie die nummerierten Matchangebote in
-DE/EN/FR unabhängig von der Kartensprache. Die Firefox-Prüfung
-`tests/e2e/decision-source-card.spec.ts` rendert dasselbe Aktionspanel mit
-nativer Spundwand-Auswahl und prüft Abstände, drei Tooltip-Arten, stabilen
-zugänglichen Linknamen, Vorschau-Klick sowie Lade- und Fehlerzustände.
+von Fremdwartung und Spundwand sowie die nummerierten Matchangebote in
+DE/EN/FR unabhängig von der Kartensprache. Wieder am Netz bietet den
+Bonus-Run über die Aktionsliste an. `IceRezPaymentChoice.test.tsx` prüft
+den Vorrat des Alten Serverracks mit dem tatsächlichen Zahlungsangebot
+für Tribunal und den Titeln aus dem öffentlichen Kartenkatalog. Die Firefox-Prüfung
+`tests/e2e/decision-source-card.spec.ts` prüft mit Spundwand Abstände,
+drei Tooltip-Arten, stabilen zugänglichen Linknamen, Vorschau-Klick sowie
+Lade- und Fehlerzustände. Bei Wu prüft sie zusätzlich, dass die ganze Karte
+im verschobenen Aktionspanel sichtbar und mit der Maus erreichbar ist.
 
 Gebotsauswahlen (`bid_amount`) ordnen ihre unveränderten angebotenen Optionen
 in drei Spalten an. Beträge bleiben mit vollständiger zugänglicher
@@ -918,6 +1320,22 @@ Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
 der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.
 Der Name der auslösenden Karte folgt der Kartensprache.
 
+`CardChoicePanel` und `SecurityPurgeChoicePanel` lassen sich über
+`useChoiceInspection` einklappen. Das Fenster bleibt für dieselbe Auswahl
+montiert. Filter, markierte Karten und Reihenfolge bleiben erhalten. Beim
+Betrachten sind Scrollen, Kartenvorschau und auf dem Smartphone Hand und Rig
+verfügbar. Die Leiste „Auswahl fortsetzen“ oder Escape öffnet das Fenster
+wieder. Das Umschalten sendet keine Spielaktion. Eine neue Auswahl startet
+aufgeklappt. Der Firefox-Test in `tests/e2e/decision-source-card.spec.ts`
+prüft die Stack-Suche auf schmalen und breiten Bildschirmen.
+
+Bei einer vollständigen Stack-Suche liefert die Engine dem Runner eine private
+`select_cards`-Auswahl mit `cardSearchPresentation`. Das Fenster zeigt alle
+Karten ohne Ziehreihenfolge. „Auswählbar“ blendet Karten mit `selectable: false`
+aus. Bei Materialprobe bleibt die Entscheidung für die Suche öffentlich und
+getrennt. Erst danach zeigt das Fenster die Karten. Für `install_hardware`
+steht „Ohne Einbau mischen“ in der Fußzeile, auch wenn keine Karte passt.
+
 `selectionOrdering` ist für die Sortierbedienung maßgeblich. Eine neue
 geordnete Auswahl benötigt keinen Eintrag in einer Quellnamenliste.
 Nummerierte Karten, der Bestätigungstext und das Zurücksetzen verwenden
@@ -930,8 +1348,9 @@ ist die neue oberste Karte, die letzte Position die unterste der angesehenen
 Karten. Bei anschließendem Ziehen beginnt der normale Ziehpfad an Position 1.
 Diese Information wird nur an die auswählende Seite projiziert. Tessa Ried, Disposition
 und die Neuordnung vor F&E-Zugriffen nutzen denselben Präsentationsvertrag.
-`CardChoicePanel.test.tsx` prüft echte Tessa Ried, Disposition-Angebote mit zwei bis vier
-Karten sowie eine geordnete Grundregelauswahl ohne Kartenquelle.
+`CardChoicePanel.test.tsx` prüft für Tessa Ried, Disposition bei zwei bis vier
+Karten in F&E die Auswahl der obersten höchstens drei Karten sowie eine
+geordnete Grundregelauswahl ohne Kartenquelle.
 
 Bei einem Runner-Sieg durch Agendapunkte erhält die letzte öffentliche
 `steal_agenda`-Nachricht Vorrang vor älteren Access-Präsentationen und dem
@@ -1131,6 +1550,12 @@ Ableitung der Fenster; ein erneuter Beitritt oder ein Neuladen setzt sie nicht
 zurück. Gespeichert werden ausschließlich Präsentationsidentitäten und bei
 öffentlichen Ereignissen deren `stateHashAfter`, keine Karten oder Credentials.
 Der Hash unterscheidet neue Ereignisse mit wiederverwendeter Nummer nach Undo.
+Bei einem Mehrfachzugriff bindet die Anzeige die Ereignisnummer und
+`stateHashAfter` bereits an die sichtbare Karte. Die automatische Fortsetzung
+bestätigt diese Identität erst, wenn die nächste Karte erscheint. So darf das
+erste Ereignis inzwischen aus der übertragenen Chronik herausfallen. Eine
+nach Undo neu belegte Nummer oder ein anderer Breach beendet die alte
+Fortsetzung ohne Bestätigung.
 Unbestätigte und neue Ereignisse bleiben anzeigbar; offene Engine-Choices und
 LegalActions bleiben autoritativ. Speicherfehler werden mit Owner und Operation
 diagnostiziert, ohne eine Bestätigung nur im Arbeitsspeicher vorzutäuschen.
@@ -1149,6 +1574,8 @@ bleibt der Runner sichtbar, auch wenn die Korp über das Rezzen von ICE
 entscheidet. Die Kapazität der Aktionsleiste gehört zum jeweiligen Zug.
 Im Aktionspanel brechen die Symbole bei Platzmangel neben der Restzahl
 auf weitere Zeilen um. Überschrift und Bedienelemente bleiben im Panel.
+„Zug beenden“ ist rot hinterlegt, solange die Zugseite noch Aktionen hat.
+Nach der letzten Aktion wechselt die Schaltfläche zur Standardfarbe.
 Die Chronik unterscheidet den Gewinn der Valu-Pak-Aktionen, die einzelnen
 Installationen und den Verzicht auf verbleibende Aktionen.
 `valu-pak-install.test.tsx` prüft die Hostwahl und die sichtbaren Ergebnisse
@@ -1173,7 +1600,7 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Spielbrett-/Ressourcenanzeige: `features/game-board/`.
 - Action-Buttons, Kostenchips, Floating-/Dock-Controls: `features/actions/`.
 - Kartenbild-Overlays und Regelntext-Segmente: `features/cards/`.
-- Letzte Spiele: `features/recent/`.
+- Meine Spiele: `features/recent/` zeigt Lobbys und laufende Kontopartien vor den Ergebnissen. `features/games/ContinueGames.tsx` verwendet dafür und für den Schnellzugriff im Startbereich die öffentlichen und privaten Lobbys und Partien mit bestätigter Kontobindung, zuletzt aktualisierte zuerst. Vor Spielbeginn zeigen die Einträge den Lobby-Status und „Zur Lobby“. Nach dem Start lautet die Aktion „Spiel fortsetzen“. Private Partien tragen eine eigene Kennzeichnung. Nur die öffentliche Übersicht filtert standardmäßig auf Mensch gegen Mensch.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 
@@ -1189,8 +1616,11 @@ Auf schmalen Displays dürfen Kopfzeilen und Lobby-Aktionen umbrechen.
 wechseln. Die Inhaltsraster öffentlicher Spiele sowie von Lobby und Lobby-Chat
 begrenzen ihre Spalte mit `minmax(0, 1fr)`, damit Teilnehmernamen und Eingaben
 die Panels nicht verbreitern oder über deren Rand schieben.
-In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
-Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
+Die [Optionen](options-defaults.md#aufbau-und-bedienung) nutzen die Breite
+ihres Containers. Bis 820 Pixel stehen die Gruppen untereinander, bis
+560 Pixel verteilen sich die fünf Tabs auf zwei Zeilen. Die Pfeiltasten
+wechseln den Tab, Pos1 und Ende springen zum ersten und letzten Tab.
+Die Steuerelemente bleiben in der Lesereihenfolge per Tabulator erreichbar.
 
 ## Gemeinsame Gestaltung der Startseiten und Match-Ansichten
 
@@ -1202,13 +1632,56 @@ Die Steuerung der Partie liegt unter `apps/web/features/match-session/`.
 Die Hauptseite bindet die Eingaben, die aktuelle Sitzung und die sichtbaren
 Meldungen an die folgenden Module.
 
-- `match-entry.ts` bereitet Deckauswahl, Erstellen, Beitritt und Rückkehr über das Konto vor.
-- `match-transitions.ts` übernimmt die Serverantwort in die Sitzung. Eine ausstehende Deckübergabe führt in die Lobby. Erst mit der Spieleransicht öffnet sich das Brett. Das gilt auch bei Neuerstellung und beim nächsten Spiel einer Serie.
+- `match-entry.ts` bereitet Deckauswahl, Erstellen, Beitritt und Rückkehr über das Konto vor. `match-entry-request.ts` bindet genau einen laufenden Einstieg an Sitzung und Accountkontext; `useMatchEntryRequests.ts` verbindet diese Sperre mit der sichtbaren Ladeanzeige.
+- `match-transitions.ts` eröffnet neue Sitzungen und führt eingehende Sichten durch `match-session-state.ts`. Eine ausstehende Deckübergabe führt in die Lobby. Erst mit der Spieleransicht öffnet sich das Brett. Das gilt auch bei Neuerstellung und beim nächsten Spiel einer Serie.
+- Der Startbereich zeigt die Kontoanmeldung unabhängig von der Spielverbindung. Nur ein fehlgeschlagener Serverkontakt meldet Unerreichbarkeit. Bei einer unterbrochenen Spielverbindung bleibt die Wiederherstellung verfügbar. Lehnt der Server die aktuelle lokale Sitzung mit `invalid_token` oder `not_found` ab, löst der Client nur diese Sitzung mit ihren bisherigen Verbindungsdaten. Das Fortsetzen über das Konto bleibt unabhängig davon möglich.
 - `match-recovery.ts` verarbeitet Wiederverbindungslinks vor Einladungen. Eine Einladung zur bereits gespeicherten Partie öffnet deren Sitzung. Eine andere Einladung befüllt das Beitrittsformular. Nach einem Sitzungswechsel dürfen verspätete Antworten der vorherigen Wiederherstellung keine Ansicht mehr öffnen. Dafür aktualisiert `usePlayerSession` die Sitzungsreferenz bereits beim Setzen der Sitzung.
 - `match-lifecycle.ts` steuert Abbruch, Verlassen, Aufgabe, Aufbewahrung, Neuerstellung und Serienfortsetzung. Die lokale Anzeige verarbeitet beim Abschluss nur die Antwort für die handelnde Seite. Bei der Rückkehr zur Einrichtung bleibt eine fortsetzbare Serie verfügbar.
 
 `match-flow.test.ts` prüft die Übergänge mit simulierten Serverantworten und einer von der Engine erzeugten Spielersicht.
 
+### Gemeinsame Zustandsübernahme
+
+HTTP-Antworten und WebSocket-Updates verwenden denselben synchronen Owner.
+Sein Snapshot enthält die aktuelle Sitzung und genau eine sichtbare Sicht:
+Lobby, Spielersicht oder keine Sicht während der Wiederherstellung. Dadurch
+können Lobby und Brett nicht aus verschiedenen Übernahmen stammen.
+
+Jede Anfrage und jede Verbindung ist an die Sitzungsrevision gebunden.
+Die Annahme prüft zusätzlich Partie, Spielseite und die zuletzt akzeptierte
+`matchVersion`. Abgewiesene Sichten ersetzen den aktuellen Stand nicht und
+lösen keine auf diesen alten Daten beruhenden Folgeeffekte aus. Ein Wechsel
+zu einer anderen Partie oder Spielseite beginnt
+einen neuen Versionsbereich. Erneuerte Zugangsdaten derselben Partie und Seite
+erhalten den bereits bestätigten Spielstand, beenden aber die Bindung alter
+Anfragen. Undo darf bei höherer `matchVersion` eine niedrigere Engine-
+`stateVersion` liefern.
+
+Eine akzeptierte HTTP-Sicht aktualisiert auch die Aktions- und Chronikbasis
+des Transports. Der bestehende Schutz gegen Aktionen mit veralteten Versionen
+bleibt wirksam. Die Regressionen in `match-session-state.test.ts`,
+`match-flow.test.ts` und `match-transport-connection.test.ts` prüfen beide
+HTTP-/WebSocket-Reihenfolgen, alte Lobbyantworten, Sitzungswechsel und die
+weitere Aktionsübermittlung.
+
+Die erfolgreiche Bestätigung eines Lifecycle-Auftrags bleibt von der
+Übernahme seines mitgelieferten Snapshots getrennt. Ein aktueller Auftrag
+darf seinen Bedienablauf abschließen, auch wenn bereits eine neuere Sicht
+vorliegt. Recovery- und Abschlussfolgen verwenden dabei den tatsächlich
+angenommenen aktuellen Zustand.
+
+### Ein laufender Einstieg
+
+Erstellen, Beitreten und Account-Wiederaufnahme teilen eine Auftragssperre,
+die vor dem ersten asynchronen Vorbereitungsschritt gesetzt wird. Beide
+Einstiegsschaltflächen sind währenddessen gesperrt; der laufende Vorgang
+zeigt seinen lokalisierten Ladestatus. Nach jedem Vorbereitungsschritt und
+jeder Antwort wird geprüft, ob der Auftrag noch zur aktuellen Sitzung und
+zum Accountkontext gehört. Überholte Antworten öffnen keine Sitzung und
+überschreiben keine neuen Meldungen. Ein Fehler gibt die Sperre für einen
+ausdrücklichen neuen Versuch frei. Das Ende eines alten Auftrags darf die
+Sperre eines neueren Auftrags nicht lösen. `match-entry.test.ts` prüft diese
+Abläufe mit kontrollierter Antwortreihenfolge.
 
 Die Gestaltung in `apps/web/app/styles/match-start.css` verwendet die Seitenfarben des Spielbretts für Runner und Korp. Die Startnavigation bleibt auf kleinen Bildschirmen zweizeilig. Die Kontoauswahl lädt mit `aria-busy` am Formular. Gespeicherte Einstellungen werden weiterhin automatisch angewendet und aktualisiert. Am Spielstart entfällt die dauerhafte Speicher- und Rücksetzzeile.
 
@@ -1224,10 +1697,22 @@ Wertung. Beim Wechsel vom Einzelspiel sind es zwei. Eine gewählte Serienlänge
 bleibt beim Wechsel der Seitenoption erhalten. Der Hinweis erklärt die aktuelle
 Auswahl. Die Tooltips für Spielart und Format öffnen sich bei Mauszeigerkontakt,
 Tastaturfokus oder erneutem Antippen der aktiven Taste.
+In den erweiterten Einstellungen erklären Tooltips bei Mauszeigerkontakt
+und Tastaturfokus die Testkonstellation, den Countdown und die Kulanz je
+Entscheidung. Das Regelformat steht ab dem Erstellen fest und erscheint
+in der Lobby neben den übrigen Partieangaben.
 
 Kompakte Beschriftungen benennen die Startseite der jeweiligen KI.
-Die eingeklappte Kartenpool-Auswahl zeigt nur die Anzahl gewählter Sets von
-allen verfügbaren Sets. Die geöffnete Auswahl nennt die einzelnen Sets und
+Bleibt der Mauszeiger kurz auf einer Set-Hülle, erscheint beim Spielstart,
+in den Filtern, den Deckinfos und im Katalog eine vergrößerte Vorschau
+mit lokalisiertem Aufdruck. Set-Schaltflächen und Auswahlfelder zeigen
+sie auch bei Tastaturfokus. Escape, Scrollen oder Verlassen schließen die
+Vorschau. Die Vorschau fängt keine Klicks ab und öffnet sich nicht per Touch.
+
+Die eingeklappte Kartenpool-Auswahl zeigt die Hüllen der gewählten Sets
+in Katalogreihenfolge und die Anzahl gewählter Sets von allen verfügbaren
+Sets. Die Miniaturen sind 24 Pixel breit und verkleinern sich bei Platzmangel.
+Die geöffnete Auswahl zeigt bis zu 90 Pixel breite Hüllen mit Set-Namen und
 erklärt, dass mindestens ein Set ausgewählt bleibt. Auch das Originalset
 lässt sich abwählen, sobald ein anderes Set ausgewählt ist.
 
@@ -1256,6 +1741,14 @@ gilt auch nach dem erneuten Laden des Kontos oder Gastprofils.
 
 ## Deckeditorlayout
 
+Katalog und Deckeditor zeigen in ihren Filtern 36 Pixel breite Hüllen mit
+Set-Namen, Trefferzahl und Auswahlmarkierung. In den Deckdetails und im
+Kopf des Decktischs zeigt `DeckSetSummary` die tatsächlich enthaltenen Sets
+einmalig in Katalogreihenfolge, auch in der Standarddeck-Vorschau. Maßgeblich
+sind positive Mengen im Entwurf und der vollständige Deckkatalog vor der
+Filterung. Interne Sets bleiben ausgeblendet. Bei fehlender Kartenzuordnung
+erscheint ein Hinweis. Ein leeres Deck hat keine Hüllenreihe.
+
 Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
 bis zu 1640 Pixel Breite. In beiden Ansichten bleibt das gesamte Panel
 horizontal zentriert; das gilt für Listen- und Tischansicht gleichermaßen.
@@ -1281,8 +1774,15 @@ Filter behalten ihren Platz; Trefferliste und Kartendetails scrollen
 unabhängig. Die Kartenvorschau wächst mit der Fensterhöhe bis auf 360 Pixel
 Breite. Die Höhe der ausgewählten Karte bestimmt nicht mehr die Listenhöhe.
 Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
-Auf schmaleren Displays bleiben Liste und Details untereinander und die
-gesamte Seite scrollbar.
+Auf schmaleren Displays stehen Liste und Details untereinander. Im Hochformat
+bis einschließlich 600 CSS-Pixel nutzt der Katalog dieselbe Geräteabfrage wie
+das Spielbrett. Zunächst ist nur die Liste mit Suche und Filtern sichtbar.
+Ein Tipp öffnet die Vorschau am unteren Rand auf 45 Prozent der sichtbaren
+Höhe. Weitere Treffer bleiben auswählbar. Das Bild oder der Griff öffnet die
+Vollansicht. Dort wechseln horizontale Wischgesten die Karte innerhalb der
+gefilterten Treffer. Die Pfeile funktionieren in beiden Ansichten.
+Herunterziehen am Griff führt stufenweise zurück, das Schließsymbol direkt
+zur Liste. Nur die Vollansicht sperrt die Seite im Hintergrund.
 
 Die Detailfläche ordnet ab 720 Pixel eigener Inhaltsbreite die Kartenvorschau
 links und Überschrift, Regeltext sowie Kennzahlen rechts an. Auf schmaleren
@@ -1309,6 +1809,12 @@ Größe und Verzögerung sowie Fokusbedienung und Anheften per Doppelklick.
 Die gemeinsame Kartenansicht misst den geöffneten Tooltip nach Bild-, Größen-
 und Fensteränderungen neu und hält ihn innerhalb des sichtbaren Fensters.
 Überhohe Inhalte scrollen innerhalb des Tooltips.
+
+Im Kopf der Katalogdetails zeigt die Schaltfläche neben dem Kartentitel
+die kleine Hülle des Sets. Anklicken oder Antippen wechselt zwischen Hülle
+und lokalisiertem Set-Namen. Die Sammlernummer bleibt sichtbar. Die Wahl
+gilt im geöffneten Katalog auch beim Kartenwechsel und beim Blättern in der
+mobilen Vorschau. Die Setkennzeichen auf den Karten selbst bleiben unabhängig.
 
 „Decks mit dieser Karte“ öffnet einen modalen Dialog mit Deckname,
 Bibliothek und tatsächlicher Kartenanzahl. Er liest die bereits geladenen
@@ -1364,8 +1870,8 @@ Suchfeldbedienung im Firefox.
 
 ## Bewusst Noch Groß
 
-- Die Hauptseite hält die sichtbaren Deckslots und die Formularauswahl. Erstellen und Beitreten verwenden gemeinsam `features/match-start/resolve-match-deck-pair.ts`. Es bindet Standarddecks an die gewählte Snapshot-ID, lokale Decks an ihren Speicherstand und validierten Snapshot und Zufallsdecks an Teilnehmer, Spielseite und Seed.
+- `features/match-start/useMatchSetup.ts` hält die sichtbaren Deckslots und die Formularauswahl. Erstellen und Beitreten verwenden gemeinsam `features/match-start/resolve-match-deck-pair.ts`. Es bindet Standarddecks an die gewählte Snapshot-ID, lokale Decks an ihren Speicherstand und validierten Snapshot und Zufallsdecks an Teilnehmer, Spielseite und Seed.
 - `apps/web/app/page.tsx` verbindet die Sitzungssteuerung mit Spielbrett, Katalog, Deckeditor, Chronik, Einstellungen und Debugansichten.
-- `features/match-session/match-transport-connection.ts` behält die zuletzt empfangene Partieversion auch beim Wechsel in die Lobby. Nur eine vollständige Spielansicht kann als Grundlage für Chronik-Deltas dienen. `match-messages.ts` prüft eingehende Ansichten gegen Sitzung und angezeigte Partieversion, bevor es Brett, Lobby, Hinweise oder Wiederherstellungsdaten ändert.
+- `features/match-session/match-transport-connection.ts` behält die zuletzt bestätigte Partieversion auch beim Wechsel in die Lobby. Nur eine vollständige Spielansicht kann als Grundlage für Chronik-Deltas dienen. `match-messages.ts` und HTTP-Transitions verwenden die gemeinsame Annahme in `match-session-state.ts`, bevor sie Brett, Lobby, Hinweise oder Wiederherstellungsdaten ändern.
 - `features/actions/useAutomaticActions.ts` bündelt automatisches Passen im gewählten Run, Pflichtziehen, Zugende und Abwerfen. Es verwendet ausschließlich angebotene Aktionen der verbundenen Seite, wartet bei offenen Undo-Anfragen und merkt sich nur erfolgreich übermittelte Aktionen. Die Hauptseite liefert die sichtbaren Dialoge und Effekte, die ein automatisches Zugende blockieren. Eine Zahlungsvorauswahl wird vor dem Absenden gegen Partie, Zug, Run und verfügbare Fähigkeit geprüft.
-- `apps/web/app/globals.css` enthält weiterhin die meisten Feature-Regeln. Der erste Schnitt trennt nur Tokens und Basisregeln, damit die Kaskade stabil bleibt.
+- `apps/web/app/globals.css` führt die geordnete Importfolge der fachlichen Stylesheets; die Kaskade bleibt über diese Reihenfolge verbindlich.

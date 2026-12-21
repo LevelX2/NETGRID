@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import {
   applyMatchActionOffer,
   buildMatchPlayerOffer,
@@ -19,6 +20,10 @@ import {
   inspectedStack,
 } from "../../../packages/engine/src/test-fixtures/stack-inspection";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
+import {
+  cardCounter,
+  setCardCounter,
+} from "../../../packages/engine/src/game/state/turn-flags-counters";
 import * as registry from "../../../packages/engine/src/card-implementations/registry";
 import { CardChoicePanel } from "../features/actions/CardChoicePanel";
 import { cardChoiceOrderBadge } from "../features/actions/card-choice-order-badge";
@@ -26,21 +31,20 @@ import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-ca
 import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
+  chronicleEventProjectionPlan,
   formatChronicleEvent,
   formatChronicleEffectItems,
   type ChronicleTranslate,
 } from "./chronicle";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
+import { cardSpec as pico } from "../../../packages/cards/src/specs/maintenance-window/mw_r67_pico-t-5-component-tester.card-spec";
 const messages = { de, en, fr };
+const inspected = pico.engine.lifecycle.on_install[0]!.count;
 const plain = (s: string) =>
-  accessibleCreditMarkup(s)
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#x27;/g, "'")
-    .replace(/&amp;/g, "&");
+  accessibleCreditText(s);
 vi.mock("react-dom", async (original) => ({
   ...(await original<typeof import("react-dom")>()),
   createPortal: (children: unknown) => children,
@@ -101,8 +105,12 @@ it.each(
       },
     });
     for (const mode of ["take", "decline", "empty"] as const) {
-      let { state, sourceId } = stackInspectionFixture();
-      const top = inspectedStack(state, [591, 602, 227, 1236, 381]);
+      let { state, sourceId } = stackInspectionFixture("pico-aster", [668]);
+      const top = inspectedStack(state, [591, 668, 227, 1236, 381]);
+      const shownCards = [668, 1236]
+        .slice(0, maxTaken)
+        .map((id) => presentations[id]!.title)
+        .join(", ");
       if (mode === "empty")
         for (const id of [...state.runner.stack]) {
           removeFromAllZones(state, id);
@@ -219,10 +227,22 @@ it.each(
         expect(titles).toHaveLength(mode === "empty" ? 1 : 3);
         for (const title of titles)
           expect(title).toContain(presentations[1236]!.title);
-        expect(titles[0]).toContain(mode === "empty" ? "0" : "5");
+        if (mode === "empty")
+          expect(titles[0]).toMatch(
+            /Stack war leer|stack was empty|pile était vide/,
+          );
+        else
+          expect(titles[0]).toContain(
+            {
+              de: `${inspected} Stackkarten`,
+              en: `${inspected} cards`,
+              fr: `${inspected} premières cartes`,
+            }[locale],
+          );
         if (mode !== "empty") {
-          expect(titles[2]).toContain(
-            String(mode === "take" ? 5 - maxTaken : 5),
+          const rest = mode === "take" ? inspected - maxTaken : inspected;
+          expect(titles[2]!.replace(presentations[1236]!.title, "")).toMatch(
+            new RegExp(`\\b${rest}\\b`),
           );
           if (mode === "take") {
             expect(events[1]!.publicPayload.paidCredits).toBe(
@@ -234,42 +254,76 @@ it.each(
                   side === "runner" ? "actor.you" : "actor.runner",
                 ),
                 source: presentations[1236]!.title,
-                cards: [602, 1236]
-                  .slice(0, maxTaken)
-                  .map((id) => presentations[id]!.title)
-                  .join(", "),
+                cards: shownCards,
                 count: maxTaken,
                 paid: costPerTaken * maxTaken,
               }),
             );
           }
         }
-        const rendered = plain(
-          renderToStaticMarkup(
+        const originalEvents = structuredClone(events);
+        const render = (length: number, detailMode: "simple" | "full") => {
+          const html = renderToStaticMarkup(
             <IntlProvider
               locale={locale}
               messages={messages[locale]}
               timeZone="UTC"
             >
               <ChroniclePanel
-                events={events}
+                events={events.slice(0, length)}
                 side={side}
                 cardDetailsById={{}}
                 cardPresentationsById={presentations}
                 displayMode="text-card"
-                detailMode="simple"
+                detailMode={detailMode}
                 cardLanguage={locale}
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
-          ),
-        );
-        for (const title of titles) expect(rendered).toContain(title);
-        for (const id of [591, 227, 381])
-          expect(rendered).not.toContain(presentations[id]!.title);
-        expect(rendered).not.toMatch(
-          /Auswahl aufgelöst|Choice resolved|Choix résolu/,
-        );
+          );
+          expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+          expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
+          const rendered = plain(html);
+          for (const id of [591, 227, 381])
+            expect(rendered).not.toContain(presentations[id]!.title);
+          expect(rendered).not.toMatch(
+            /Auswahl aufgelöst|Choice resolved|Choix résolu/,
+          );
+          const title = html.match(/<strong>([\s\S]*?)<\/strong>/)![1]!;
+          const taken = mode === "take" && length > 1 ? maxTaken : 0;
+          expect(title.match(/class="chronicleCardName /g)).toHaveLength(
+            1 + taken,
+          );
+          return plain(title);
+        };
+        for (const detailMode of ["simple", "full"] as const) {
+          expect(render(1, detailMode)).toBe(titles[0]);
+          if (mode === "empty") continue;
+          const count = mode === "take" ? maxTaken : 0;
+          const result = count
+            ? translate("details.stackInspectionAdded", {
+                cards: shownCards,
+                count,
+              })
+            : translate("details.stackInspectionSkipped");
+          const paid = count * costPerTaken;
+          const payment = paid
+            ? " " + translate("effect.creditsPaidChip", { amount: paid }) + "."
+            : "";
+          const summary = `${titles[0]} ${result}${payment}`;
+          const remaining = { count: inspected - count };
+          expect(render(2, detailMode)).toBe(
+            summary +
+              " " +
+              translate("details.stackInspectionOrderPending", remaining),
+          );
+          expect(render(3, detailMode)).toBe(
+            summary +
+              " " +
+              translate("details.stackInspectionBottomDone", remaining),
+          );
+        }
+        expect(events).toEqual(originalEvents);
       }
     }
     // An automatic Shell Traders completion has an effect collector rather
@@ -293,7 +347,18 @@ it.each(
         a.payload?.delayedInstallAbility === "set_aside_from_grip" &&
         a.payload.targetCardId === sourceId,
     );
+    expect(cardCounter(state, sourceId, "shell")).toBe(
+      pico.engine.characteristics.numeric.installCost,
+    );
+    // Controlled final-counter scenario. Pico currently costs zero, so its
+    // normal set-aside does not itself produce a last-counter removal.
+    setCardCounter(state, sourceId, "shell", 1);
     state = toRunnerTurn(apply(state, "runner", (a) => a.type === "end_turn"));
+    expect(cardCounter(state, sourceId, "shell")).toBe(0);
+    expect(
+      state.runner.rig.hardware,
+      "Shell Traders must complete the pending installation",
+    ).toContain(sourceId);
     for (const side of ["runner", "corp"] as const) {
       const event = getPlayerView(state, side).publicEvents.at(-1)!;
       expect(event.publicPayload.resolvedEffects).toContainEqual(
@@ -301,7 +366,7 @@ it.each(
           kind: "look_top_stack_take_matching",
           side: "runner",
           sourceDefinitionId: 1236,
-          amount: 5,
+          amount: inspected,
         }),
       );
       const effect = event.publicPayload.resolvedEffects!.find(
@@ -317,7 +382,7 @@ it.each(
         translate("details.stackInspectionOpened", {
           subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
           source: presentations[1236]!.title,
-          count: 5,
+          count: inspected,
         }),
       );
       const html = plain(
@@ -346,3 +411,46 @@ it.each(
     }
   },
 );
+
+it("keeps unrelated or interrupted stack inspections separate", () => {
+  let { state, sourceId } = stackInspectionFixture();
+  inspectedStack(state, [591, 602, 227, 1236, 381]);
+  state = apply(
+    state,
+    "runner",
+    (a) => a.type === "install_card" && a.source === sourceId,
+  );
+  state = applyChoices(state, "runner", []);
+  state = applyChoices(
+    state,
+    "runner",
+    state.pendingChoice!.options.map((o) => o.id),
+  );
+  const events = getPlayerView(state, "runner").publicEvents.slice(-3);
+  for (const index of [1, 2]) {
+    const previous = events[index - 1]!;
+    const next = events[index]!;
+    for (const changes of [
+      { sourceDefinitionId: 602 },
+      { stackRemainderCount: 2 },
+    ]) {
+      const mismatched = {
+        ...next,
+        publicPayload: { ...next.publicPayload, ...changes },
+      };
+      expect(
+        chronicleEventProjectionPlan([previous, mismatched]).suppressedEventIds
+          .size,
+      ).toBe(0);
+    }
+    expect(
+      chronicleEventProjectionPlan([
+        previous,
+        {
+          ...next,
+          stateVersionBefore: previous.stateVersionBefore,
+        },
+      ]).suppressedEventIds.size,
+    ).toBe(0);
+  }
+});

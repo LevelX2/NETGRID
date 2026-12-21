@@ -71,7 +71,7 @@ it.each([true, false])(
     });
     expect(result.ok).toBe(true);
     if (!result.ok) throw Error(JSON.stringify(result.error));
-    expect(result.state.corp.credits).toBe(state.corp.credits - 2);
+    expect(result.state.corp.credits).toBe(state.corp.credits - 1);
     expect(fort(result.state, setup.targetId).ice).toEqual(setup.otherIds);
     const replay = replayEvents(
       state,

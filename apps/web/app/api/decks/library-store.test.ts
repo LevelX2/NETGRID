@@ -192,11 +192,13 @@ describe("deck file library", () => {
   it("writes editable decks as local JSON files and reads them back", async () => {
     const dir = await mkdtemp(join(tmpdir(), "netgrid-decks-"));
     try {
-      await saveLibraryDeck(runnerDeck, dir);
+      await saveLibraryDeck({ ...runnerDeck, iconId: "Ghost" }, dir);
       const file = await readFile(join(dir, "local_runner_test.json"), "utf8");
       expect(file).toContain("netgrid-editable-deck-v1");
       const result = await readDeckLibrary(dir);
-      expect(result.decks).toEqual([runnerDeckNeedsRevalidation]);
+      expect(result.decks).toEqual([
+        { ...runnerDeckNeedsRevalidation, iconId: "Ghost" },
+      ]);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

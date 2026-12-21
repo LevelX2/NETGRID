@@ -81,7 +81,8 @@ it.each([false, true])(
       clientKnownStateVersion: state.stateVersion,
     });
     if (!result.ok) throw Error(result.error.message);
-    expect(result.state.runner.credits).toBe(4);
+    // Dummy Plug now installs for free. Its two-credit break is paid later.
+    expect(result.state.runner.credits).toBe(state.runner.credits);
     expect(result.state.runner.rig.programs).toContain(action.source);
     const replay = replayEvents(
       state,

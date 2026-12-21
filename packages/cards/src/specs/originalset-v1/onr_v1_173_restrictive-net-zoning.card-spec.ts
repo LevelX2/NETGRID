@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose a data fort when Restrictive Net Zoning is installed. The Corp must pay [2], in addition to the normal cost, to install ice on that fort.",
     localizations: {
+      fr: {
+        title: "Zonage restrictif du réseau",
+        rulesText:
+          "Choisissez un fort de données à l’installation de Zonage restrictif du réseau. La Corpo doit payer [2] en plus du coût normal pour installer une glace sur ce fort.",
+      },
       de: {
         title: "Netzbauauflagen",
         rulesText:

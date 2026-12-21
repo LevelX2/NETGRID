@@ -1,3 +1,13 @@
+import { runnerDeckHostDevelopments } from "./deck-host-development";
+import { connectionPublicityDevelopment } from "./connection-publicity";
+import { runnerHeapShuffleRecoveryDevelopments } from "./heap-shuffle-recovery";
+import { runnerDeckCreditDevelopments } from "./deck-credit-development";
+import { runnerFragileHardwareDevelopments } from "./fragile-hardware-development";
+import { runnerHardwareDiscountDevelopments } from "./hardware-discount-development";
+import { runnerCyberpunkSearchDevelopments } from "./cyberpunk-search-development";
+import { runnerHardwareBundleDevelopments } from "./hardware-install-bundle-development";
+import { runnerStealthRefreshDevelopments } from "./stealth-refresh-development";
+import { installedBreakerStrengthDevelopments } from "./installed-breaker-strength-development";
 import { currentRunnerReserveTradePreparation } from "../../actions/runner-reserve-trade-facts";
 import {
   assessReserveTradeSource,
@@ -6,6 +16,7 @@ import {
 import { runnerSparePartMemoryDevelopments } from "./spare-part-memory-development";
 import { assessProgramReserveDevelopment } from "./program-reserve-development";
 import { runnerProgramSwapDevelopments } from "./program-swap-development";
+import { coreDamageRepairDevelopments } from "./core-damage-repair";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
 import { runnerPostBreakDerezRepairDevelopments } from "./post-break-derez-repair";
 import { runnerCentralMultiaccessRepairDevelopments } from "./central-multiaccess-repair";
@@ -62,6 +73,8 @@ import { assessRunStrengthStock } from "./run-strength-stock";
 import { assessPostBreakDerezDevelopment } from "./post-break-derez-development";
 import { assessConditionalStrengthSupportDevelopment } from "./conditional-strength-support-development";
 import { assessConditionalBreakerStrengthDevelopment } from "./conditional-breaker-strength-development";
+import { runnerReserveIncomeAlternativeDispositions } from "../economy/funding-income-alternatives";
+import type { RunnerFundingNeedSignal } from "../../plans/runner-funding-contracts";
 
 export function buildRunnerCardDevelopmentSignals({
   handDevelopment,
@@ -71,6 +84,7 @@ export function buildRunnerCardDevelopmentSignals({
   confirmedDamageTaxedDrawActionIdSet,
   input,
   coverageOwnedActionIds,
+  suspendedSpecialistInstallActionId,
   coverageGaps,
   centralPressure,
   runTargets,
@@ -83,6 +97,7 @@ export function buildRunnerCardDevelopmentSignals({
   defenseSupportAllInstallActionIds,
   exposeInformation,
   delegatedFundingActionIds,
+  fundingNeeds,
   economy,
   minimumHandBuffer,
   assessProgramInstallTarget,
@@ -98,6 +113,7 @@ export function buildRunnerCardDevelopmentSignals({
   confirmedDamageTaxedDrawActionIdSet: ReadonlySet<string>;
   input: AiDecisionInput;
   coverageOwnedActionIds: ReadonlySet<string>;
+  suspendedSpecialistInstallActionId?: string;
   coverageGaps: RunnerPlanDomain["coverageGaps"];
   centralPressure: RunnerPlanDomain["centralPressure"];
   runTargets: readonly RunnerRunTargetEvaluation[];
@@ -110,6 +126,7 @@ export function buildRunnerCardDevelopmentSignals({
   defenseSupportAllInstallActionIds: readonly string[];
   exposeInformation: readonly RunnerExposeInformationSignal[];
   delegatedFundingActionIds: ReadonlySet<string>;
+  fundingNeeds: readonly RunnerFundingNeedSignal[];
   economy: RunnerEconomyPosture;
   minimumHandBuffer: number;
   assessProgramInstallTarget: RunnerDevelopmentInstallServices["assessCard"];
@@ -130,14 +147,26 @@ export function buildRunnerCardDevelopmentSignals({
   ).filter(
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
+  const deckHostSwitches = runnerDeckHostDevelopments(input);
   const programSwaps = runnerProgramSwapDevelopments(input).filter(
     (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
   );
+  const publicity = connectionPublicityDevelopment(
+    input,
+    candidates,
+    runTargets,
+    minimumHandBuffer,
+  );
   const specialistOwnedActionIds = new Set([
+    ...(suspendedSpecialistInstallActionId
+      ? [suspendedSpecialistInstallActionId]
+      : []),
+    ...publicity.flatMap((signal) => signal.actionIds),
     ...input.legalActions
       .filter((action) => currentRunnerReserveTradePreparation(input, action))
       .map((action) => action.actionId),
     ...sparePartMemory.flatMap((signal) => signal.actionIds),
+    ...deckHostSwitches.flatMap((signal) => signal.actionIds),
     ...programSwaps.flatMap((signal) => signal.actionIds),
     ...creditBanks.flatMap((signal) => [
       ...signal.actionIds,
@@ -162,6 +191,18 @@ export function buildRunnerCardDevelopmentSignals({
       (signal) => signal.actionIds ?? [signal.selectedActionId],
     ),
   ]);
+  const fundingIncomeAlternatives = new Set(
+    runnerReserveIncomeAlternativeDispositions({
+      input,
+      candidates,
+      fundingNeeds,
+      independentlyOwnedActionIds: new Set([
+        ...delegatedFundingActionIds,
+        ...coverageOwnedActionIds,
+        ...specialistOwnedActionIds,
+      ]),
+    }).map((disposition) => disposition.actionId),
+  );
   const handCardDevelopments: RunnerPlanDomain["developments"] =
     handDevelopment.flatMap((evaluation): RunnerPlanDomain["developments"] => {
       const runStrengthStock = assessRunStrengthStock(
@@ -400,12 +441,28 @@ export function buildRunnerCardDevelopmentSignals({
       const ownedByActiveEconomyPlan =
         candidate !== undefined &&
         delegatedFundingActionIds.has(candidate.actionId);
-      if (ownedByActiveEconomyPlan) return [];
+      if (
+        ownedByActiveEconomyPlan ||
+        (candidate !== undefined &&
+          fundingIncomeAlternatives.has(candidate.actionId))
+      )
+        return [];
       const evaluationDefinitionId = evaluation.definitionId;
       const assignedCoveragePlanIds = evaluationDefinitionId
         ? coverageGaps
             .filter(
               (gap) =>
+                // An explicit coverage route may own a different legal install
+                // for this card (for example a program swap). That does not
+                // delegate the plain install to Coverage.
+                (evaluation.legalActionId === undefined ||
+                  gap.installActionIds === undefined ||
+                  gap.installActionIds.includes(evaluation.legalActionId) ||
+                  // The exact rejected payment still belongs to Coverage.
+                  // Development must not readmit it as a generic install.
+                  gap.reserveRejectedInstallActionIds?.includes(
+                    evaluation.legalActionId,
+                  )) &&
                 (gap.handAnswerDefinitionId === evaluationDefinitionId ||
                   candidates.some(
                     (boundCandidate) =>
@@ -539,8 +596,18 @@ export function buildRunnerCardDevelopmentSignals({
       const unassignedWeakCardPlan =
         evaluation.developmentRole === "unknown" &&
         evaluation.strategicFit === "weak";
-      const developmentPriorityClass =
-        evaluation.currentNeed === "acute" && !breakerSetupYieldsToProductiveRun
+      const recovery = evaluation.persistentInstallEvaluation?.incomeRecovery;
+      const buildsIncome =
+        executableNow &&
+        !duplicate &&
+        evaluation.developmentRole === "economy_engine" &&
+        recovery !== undefined &&
+        recovery.recoveryClicks > 0 &&
+        !productiveRunNowAvailable;
+      const developmentPriorityClass = buildsIncome
+        ? ("P4" as const)
+        : evaluation.currentNeed === "acute" &&
+            !breakerSetupYieldsToProductiveRun
           ? ("P4" as const)
           : unassignedWeakCardPlan
             ? ("P6" as const)
@@ -558,28 +625,43 @@ export function buildRunnerCardDevelopmentSignals({
       // The mechanic-specific investment quote owns admission as well as value.
       // A deferred investment cannot return through the generic useful-card plan.
       if (runCreditInvestment && !runCreditInvestment.admitted) return [];
-      const normalizedDevelopmentValue = evaluation.installPreparation
-        ? evaluation.installPreparation.value
-        : strengthInvestment?.admitted
-          ? strengthInvestment.value
-          : runCreditInvestment?.admitted
-            ? runCreditInvestment.value
-            : unassignedWeakCardPlan
-              ? Math.min(20, evaluation.priority)
-              : restrictedCapacitySetup
-                ? Math.min(
-                    120,
-                    60 +
-                      candidate.actionCapacityProjection!
-                        .followupActionCapacity *
-                        10,
-                  )
-                : evaluation.currentNeed === "acute"
-                  ? Math.min(300, evaluation.priority)
-                  : evaluation.currentNeed === "useful_now" ||
-                      evaluation.currentNeed === "setup"
-                    ? Math.min(80, evaluation.priority)
-                    : Math.min(20, evaluation.priority);
+      const baseDevelopmentValue = buildsIncome
+        ? 80 + recovery.recoveryClicks * (recovery.incomePerClick - 1) * 20
+        : evaluation.installPreparation
+          ? evaluation.installPreparation.value
+          : strengthInvestment?.admitted
+            ? strengthInvestment.value
+            : runCreditInvestment?.admitted
+              ? runCreditInvestment.value
+              : unassignedWeakCardPlan
+                ? Math.min(20, evaluation.priority)
+                : restrictedCapacitySetup
+                  ? Math.min(
+                      120,
+                      60 +
+                        candidate.actionCapacityProjection!
+                          .followupActionCapacity *
+                          10,
+                    )
+                  : evaluation.currentNeed === "acute"
+                    ? Math.min(300, evaluation.priority)
+                    : evaluation.currentNeed === "useful_now" ||
+                        evaluation.currentNeed === "setup"
+                      ? Math.min(80, evaluation.priority)
+                      : Math.min(20, evaluation.priority);
+      // Immediate income events already belong to this current hand plan.
+      // Compare their Engine-certified net outcome, preserving the existing
+      // urgency class and without valuing an unquoted future branch.
+      const immediateIncome = candidate?.economyProjection;
+      const normalizedDevelopmentValue =
+        baseDevelopmentValue +
+        (candidate?.actionType === "play_event" &&
+        evaluation.developmentRole === "economy_engine" &&
+        immediateIncome?.kind === "immediate_liquid" &&
+        immediateIncome.reliability === "guaranteed" &&
+        immediateIncome.creditRestriction === "general"
+          ? Math.max(0, immediateIncome.netLiquidCreditGain ?? 0)
+          : 0);
       const reserveProtectedTargetCredits = waitingForReserve
         ? evaluation.fundingNeed!.targetCredits
         : undefined;
@@ -721,9 +803,11 @@ export function buildRunnerCardDevelopmentSignals({
                 ? ("P4" as const)
                 : developmentPriorityClass,
           value: normalizedDevelopmentValue,
-          evidenceCode: installTax?.target
-            ? `runner_ice_install_tax_target:${installTax.target.serverId}`
-            : (evaluation.evidence[0] ?? "runner_hand_development"),
+          evidenceCode: buildsIncome
+            ? "runner_install_income_within_protected_turn_budget"
+            : installTax?.target
+              ? `runner_ice_install_tax_target:${installTax.target.serverId}`
+              : (evaluation.evidence[0] ?? "runner_hand_development"),
           ...(strengthInvestment
             ? { evidenceCodes: strengthInvestment.evidenceCodes }
             : runCreditInvestment
@@ -802,11 +886,22 @@ export function buildRunnerCardDevelopmentSignals({
         })
       : [];
   const cardDevelopments: RunnerPlanDomain["developments"] = [
+    ...publicity,
     ...runnerCentralMultiaccessRepairDevelopments(input, runTargets, economy),
     ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
+    ...coreDamageRepairDevelopments(input),
+    ...installedBreakerStrengthDevelopments(input),
+    ...runnerStealthRefreshDevelopments(input),
+    ...runnerHeapShuffleRecoveryDevelopments(input, candidates),
+    ...runnerHardwareBundleDevelopments(input),
+    ...runnerHardwareDiscountDevelopments(input),
+    ...runnerFragileHardwareDevelopments(input),
+    ...runnerDeckCreditDevelopments(input),
+    ...runnerCyberpunkSearchDevelopments(input),
     ...programSwaps,
     ...sparePartMemory,
+    ...deckHostSwitches,
     ...reserveTrades,
     ...handCardDevelopments,
     ...installedRecoveryDevelopments,

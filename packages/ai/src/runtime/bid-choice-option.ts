@@ -1,3 +1,4 @@
+import { visibleInstalledServerCards } from "./visible-server-cards";
 import type { RunnerRunPlan } from "./runner-run-plan-snapshot";
 import type { AiDecisionInput } from "@netgrid/shared";
 
@@ -217,9 +218,7 @@ function runnerRunBudgetPreservingBidOption(
 function runnerFacesVisibleTagPunish(input: AiDecisionInput): boolean {
   const visibleCorpCards = [
     ...input.playerView.opponent.scoreArea,
-    ...input.playerView.servers.flatMap((server) =>
-      server.id === "archives" ? [] : [...server.ice, ...server.root],
-    ),
+    ...input.playerView.servers.flatMap(visibleInstalledServerCards),
   ];
   return visibleCorpCards.some(
     (card) =>

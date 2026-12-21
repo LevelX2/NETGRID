@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When you score this agenda, choose: Draw 2 cards or install 1 non-agenda card from HQ. Pay the normal installation costs; the installation costs no additional action.",
     localizations: {
+      fr: {
+        title: "Plan sur mesure",
+        rulesText:
+          "Lorsque vous marquez cet Agenda, choisissez : piochez 2 cartes, ou installez depuis le HQ 1 carte qui n’est pas un Agenda. Payez les coûts d’installation normaux ; cette installation ne coûte pas d’action supplémentaire.",
+      },
       de: {
         title: "Bauplan nach Maß",
         rulesText:

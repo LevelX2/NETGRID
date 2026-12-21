@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { isRunId } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -171,7 +172,7 @@ export function runnerRunProgramSearchAssessment(
         currentRunRemainingIce(input),
         payment.rig,
         payment.budget,
-        server?.root ?? [],
+        visibleInstalledRoot(server),
         input.playerView.opponent.credits,
         context,
       );

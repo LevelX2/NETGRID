@@ -14,6 +14,7 @@ import {
   applyAction,
   getLegalActions,
   getPlayerView,
+  hashState,
   validateGameState,
 } from "../index";
 import { executeCreditLoss } from "./credit-loss";
@@ -129,6 +130,37 @@ it.each([0, 1, 2])(
     assertReplay(before, state);
   },
 );
+it("rejects foreign, stale and invalid amount choices without a mutation", () => {
+  const f = fixture(10);
+  const pending = startNextCorpTurn(apply(f.state, load(f.state, f.source))),
+    action = offered(pending, "corp", (a) => a.type === "resolve_choice");
+  const original = hashState(pending);
+  for (const wrong of [
+    { side: "runner" as const },
+    { clientKnownStateVersion: pending.stateVersion - 1 },
+    {
+      selectedChoices: {
+        choiceId: pending.pendingChoice!.choiceId,
+        selectedOptionIds: ["take_3"],
+      },
+    },
+  ]) {
+    expect(
+      applyAction(pending, {
+        matchId: pending.matchId,
+        side: "corp",
+        actionId: action.actionId,
+        clientKnownStateVersion: pending.stateVersion,
+        selectedChoices: {
+          choiceId: pending.pendingChoice!.choiceId,
+          selectedOptionIds: ["take_1"],
+        },
+        ...wrong,
+      }).ok,
+    ).toBe(false);
+    expect(hashState(pending)).toBe(original);
+  }
+});
 it("does not offer an empty reserve and bounds a one-credit reserve", () => {
   const empty = fixture();
   expect(startNextCorpTurn(empty.state).pendingChoice?.source).not.toBe(

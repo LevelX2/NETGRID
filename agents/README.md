@@ -4,10 +4,12 @@ Diese Datei ist die Kurzreferenz für die Rollen unter `agents/`.
 
 ## Grundregel
 
-- Der Coordinator in `AGENTS.md` klassifiziert Anfragen und wählt einen primären Agenten.
+- Wähle anhand des Auftrags die fachlich passende Hauptrolle.
 - Die aktive Agentenvorgabe wird kurz ausgegeben; eine separate Bestätigung ist nicht nötig.
 - Es gibt keine automatische Agent-Kette.
-- Rollenwechsel während einer laufenden Aufgabe erfolgen nur auf ausdrücklichen Nutzerwunsch.
+- Ergänzende Fachregeln dürfen bei Bedarf herangezogen werden.
+  Ein Wechsel des Auftrags oder eine Delegation erfordert eine entsprechende
+  Grundlage im Nutzerauftrag oder in den geltenden Projektregeln.
 
 ## Rollen
 

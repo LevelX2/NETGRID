@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Hide at least 2 of your credits. The Corp guesses how many. If correct, lose those credits. Otherwise choose a fort and a piece of ice on it. Run that fort, automatically passing that ice.",
     localizations: {
+      fr: {
+        title: "Ingénierie sociale",
+        rulesText:
+          "Cachez au moins 2 de vos crédits. La Corpo en devine le nombre. Si elle trouve le bon nombre, perdez ces crédits. Sinon, choisissez un fort et une glace installée sur ce fort. Effectuez un piratage de ce fort en franchissant automatiquement cette glace.",
+      },
       de: {
         title: "Social Engineering",
         rulesText:

@@ -12,12 +12,12 @@ export function accessProgressForBreach(
     breach.currentIndex >= breach.queue.length
   )
     throw new Error("access_progress_current_index_invalid");
-  const serverCardOrigin =
+  const serverCardOrigin = breach.pileServerId ?? (
     breach.serverId === "hq" ||
     breach.serverId === "rd" ||
     breach.serverId === "archives"
       ? breach.serverId
-      : "remote_root";
+      : "remote_root");
   const progress: AccessProgress = {
     serverCardOrigin,
     currentAccessGroup: "server_cards",
@@ -29,6 +29,9 @@ export function accessProgressForBreach(
   for (const [index, entry] of breach.queue.entries()) {
     if (entry.zone !== serverCardOrigin && entry.zone !== "remote_root")
       throw new Error("access_progress_entry_origin_invalid");
+    // A skipped root has left the fort; it does not count as a revealed
+    // or remaining access. Stored-pile reductions keep their own semantics.
+    if (entry.zone === "remote_root" && entry.status === "skipped") continue;
     const isUpgrade =
       serverCardOrigin !== "remote_root" && entry.zone === "remote_root";
     const accessed =

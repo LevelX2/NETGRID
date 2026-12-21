@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*If you pay [2], Runner is now encountering the outermost piece of rezzed ice on a data fort of your choice, instead of passing Entrapment. The run is now considered to be a run on that data fort. If there is no rezzed ice on that fort, Runner is considered to have passed the last piece of ice on that fort.",
     localizations: {
+      fr: {
+        title: "Guet-apens",
+        rulesText:
+          "*Si vous payez [2], le Runner rencontre la glace rezzée la plus extérieure d’un fort de données de votre choix au lieu de franchir « Guet-apens ». Le piratage cible désormais ce fort. Si aucune glace n’y est rezzée, le Runner est considéré comme ayant franchi la dernière glace de ce fort.",
+      },
       de: {
         title: "Fangfalle",
         rulesText:

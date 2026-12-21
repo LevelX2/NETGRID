@@ -1,0 +1,174 @@
+import { markupText } from "../test-utils/markup";
+import { createTranslator } from "use-intl/core";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { expect, it } from "vitest";
+import { listPublicCardViews } from "@netgrid/cards/server";
+import {
+  applyMatchActionOffer,
+  buildMatchPlayerOffer,
+  createGameAfterSetup,
+  getLegalActions,
+  getPlayerView,
+} from "@netgrid/engine";
+import { DEMO_DECKS, type GameState } from "@netgrid/shared";
+import {
+  apply,
+  moveRunnerCardCopyToGrip,
+  toRunnerTurnFromCorpMain,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { actionButtonLabel } from "./action-board-ui";
+import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+
+const messages = { de, en, fr };
+
+const wording = [
+  ["de", "Ein Run ist Pflicht", "Pflicht-Run", "Kein zulässiges"],
+  [
+    "en",
+    "A run is required",
+    "started the run required",
+    "no legal, affordable",
+  ],
+  [
+    "fr",
+    "Une exécution est obligatoire",
+    "exécution obligatoire",
+    "aucun fort légal",
+  ],
+] as const;
+it.each(
+  [1178, 1180, 1179].flatMap((cardId) =>
+    wording.map((entry) => [...entry, cardId] as const),
+  ),
+)(
+  "shows native fort offers and the real installation/run outcomes in %s to both sides",
+  (locale, onInstall, onRun, unavailable, cardId) => {
+    const translate = createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (error) => {
+        throw error;
+      },
+    }) as unknown as ChronicleTranslate;
+    const cardPresentationsById = Object.fromEntries(
+      listPublicCardViews().map((card) => [
+        card.cardDefinitionId,
+        { title: card.localizations?.[locale]?.title ?? card.title },
+      ]),
+    );
+    const cardTitle = cardPresentationsById[cardId]!.title;
+    function verify(
+      state: GameState,
+      stage: string,
+      wording: string,
+      fort?: string,
+    ) {
+      for (const side of ["runner", "corp"] as const) {
+        const events = getPlayerView(state, side).publicEvents;
+        const event = events
+          .filter((e) => e.publicPayload.requiredInstallRun === stage)
+          .at(-1)!;
+        expect(event).toBeDefined();
+        const title = formatChronicleEvent(event, side, {
+          translate,
+          cardPresentationsById,
+        }).title;
+        expect(title).toContain(wording);
+        expect(title).toContain(cardTitle);
+        if (fort) expect(title).toContain(fort);
+        const html = renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="UTC"
+          >
+            <ChroniclePanel
+              events={events}
+              side={side}
+              cardDetailsById={{}}
+              cardPresentationsById={cardPresentationsById}
+              displayMode="text-card"
+              detailMode="simple"
+              cardLanguage="en"
+              onFocusCard={() => {}}
+            />
+          </IntlProvider>,
+        );
+        expect(
+          markupText(html).toLocaleLowerCase(locale),
+        ).toContain(wording.toLocaleLowerCase(locale));
+      }
+    }
+
+    let state = createGameAfterSetup({
+      seed: "public-required-run",
+      runnerDeck: {
+        ...DEMO_DECKS.demo_runner_001,
+        cards: [
+          ...DEMO_DECKS.demo_runner_001.cards,
+          { id: cardId, quantity: 1 },
+        ],
+      },
+    });
+    state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+    state = toRunnerTurnFromCorpMain(state);
+    const card = moveRunnerCardCopyToGrip(state, cardId);
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "install_card" && a.source === card,
+    );
+    const native = getLegalActions(state, "runner");
+    expect(
+      native.every(
+        (a) =>
+          a.type === "start_run" && a.payload?.requiredInstallRun === "start",
+      ),
+    ).toBe(true);
+    const offer = buildMatchPlayerOffer(getPlayerView(state, "runner"));
+    expect(offer.legalActions.map((a) => a.payload?.serverId).sort()).toEqual([
+      "archives",
+      "hq",
+      "rd",
+    ]);
+    expect(
+      offer.legalActions
+        .map((a) => actionButtonLabel(a, cardPresentationsById, locale))
+        .some(
+          (label) =>
+            label.includes(locale === "fr" ? "QG" : "HQ") &&
+            /Pflicht-Run|required run|obligatoire/i.test(label),
+        ),
+    ).toBe(true);
+    verify(state, "pending", onInstall);
+    const locked = structuredClone(state);
+    locked.runnerTurnFlags!.runnerRunLockCreditCost = 9;
+    const noRun = apply(
+      locked,
+      "runner",
+      (a) => a.payload?.requiredInstallRun === "unavailable",
+    );
+    verify(noRun, "unavailable", unavailable);
+    const selected = offer.legalActions.find(
+      (a) => a.payload?.serverId === "hq",
+    )!;
+    const submitted = applyMatchActionOffer(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: selected.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      clientKnownMatchVersion: 1,
+      idempotencyKey: "required-install-run-numbered",
+    });
+    if (!submitted.ok) throw Error(submitted.error.message);
+    state = submitted.state;
+    expect(state.run?.attackedServerId).toBe("hq");
+    verify(state, "start", onRun, locale === "fr" ? "QG" : "HQ");
+  },
+);

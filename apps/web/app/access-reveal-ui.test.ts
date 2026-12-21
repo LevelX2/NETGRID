@@ -20,7 +20,9 @@ describe("access reveal UI helpers", () => {
     expect(
       groups.primaryActions.map((action) => accessDecisionLabel(action)),
     ).toEqual(["Trashen"]);
-    expect(accessDecisionLabel(groups.declineAction!)).toBe("Nicht trashen");
+    expect(
+      accessDecisionLabel(groups.declineAction!, "R&D", { cardType: "asset" }),
+    ).toBe("Nicht trashen");
   });
 
   it("shows only OK when the accessed R&D card has no trash action", () => {
@@ -88,7 +90,7 @@ describe("access reveal UI helpers", () => {
     const access = legalAction("access_card", "Karte accessen");
     access.expiresAtStateVersion = 13;
     const continuation = {
-      accessEventId: 100,
+      access: { eventId: 100, stateHashAfter: "access" },
       breachId: "breach_1",
       fromStateVersion: 12,
       nextAccessSubmitted: false,
@@ -157,16 +159,60 @@ describe("access reveal UI helpers", () => {
       installedRunnerProgramMemoryCost: 2,
     };
 
-    expect(accessDecisionLabel(install, "R&D")).toBe(
-      "Theorem Proof als Programm installieren",
-    );
-    expect(accessDecisionDisplayLabel(install, "R&D")).toBe(
-      "Theorem Proof als Programm installieren",
-    );
-    expect(accessDecisionLabel(decline, "R&D")).toBe(
-      "Theorem Proof nicht installieren",
-    );
+    expect(
+      accessDecisionLabel(install, "R&D", { cardTitle: "Theorem Proof" }),
+    ).toBe("Theorem Proof als Programm installieren");
+    expect(
+      accessDecisionDisplayLabel(install, "R&D", {
+        cardTitle: "Theorem Proof",
+      }),
+    ).toBe("Theorem Proof als Programm installieren");
+    expect(
+      accessDecisionLabel(decline, "R&D", { cardTitle: "Theorem Proof" }),
+    ).toBe("Theorem Proof nicht installieren");
   });
+
+  it.each([
+    [
+      "de",
+      "Zahlen & stehlen",
+      "5 Credits wegen Red Herrings bezahlen",
+      "Theorem Proof als Programm installieren",
+    ],
+    [
+      "en",
+      "Pay & steal",
+      "Pay 5 credits because of Red Herrings",
+      "Install Theorem Proof as a program",
+    ],
+    [
+      "fr",
+      "Payer et voler",
+      "Payer 5 crédits à cause de Red Herrings",
+      "Installer Theorem Proof comme programme",
+    ],
+  ] as const)(
+    "localizes the steal cost and replacement action in %s",
+    (locale, short, cost, replacement) => {
+      const steal = legalAction("steal_agenda", "Agenda stehlen");
+      steal.payload = { stealCost: 5, stealCostSourceTitles: "Red Herrings" };
+      expect(accessDecisionLabel(steal, "R&D", { locale })).toContain(cost);
+      expect(accessDecisionDisplayLabel(steal, "R&D", { locale })).toBe(short);
+      const install = legalAction("steal_agenda", "Als Programm installieren");
+      install.payload = {
+        agendaAccessReplacement: "install_as_runner_program",
+      };
+      expect(
+        accessDecisionLabel(install, "R&D", {
+          locale,
+          cardTitle: "Theorem Proof",
+        }),
+      ).toBe(replacement);
+      expect(() => accessDecisionLabel(install, "R&D", { locale })).toThrow(
+        "access_program_title_missing",
+      );
+    },
+  );
 
   it("labels free access trash actions as free", () => {
     const trash = legalAction(

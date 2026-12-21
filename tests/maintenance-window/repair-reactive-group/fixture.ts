@@ -67,19 +67,34 @@ export function chooseValue(state: GameState, value: number | string) {
     );
   return choose(state, o.id);
 }
-export function fixture(ids: number[], iceDefinitionId = 446, city = false) {
+export function fixture(
+  ids: number[],
+  iceDefinitionId = 446,
+  city = false,
+  extraRunnerCards: number[] = [],
+) {
   let state = createGameAfterSetup({
     seed: "maintenance-repair-reactive",
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards,
-        ...[...new Set([650, 651, 660, 676, 677, 678, 369, ...ids])].map(
-          (id) => ({
-            id,
-            quantity: 2,
-          }),
-        ),
+        ...[
+          ...new Set([
+            650,
+            651,
+            660,
+            676,
+            677,
+            678,
+            369,
+            ...ids,
+            ...extraRunnerCards,
+          ]),
+        ].map((id) => ({
+          id,
+          quantity: 2,
+        })),
       ],
     },
     corpDeck: {
@@ -214,6 +229,7 @@ export function corpFixture(ids: number[], spg = false) {
         { id: 599, quantity: 2 },
         { id: 29, quantity: 1 },
         { id: 669, quantity: 1 },
+        ...(ids.includes(1245) ? [{ id: 1245, quantity: 1 }] : []),
       ],
     },
     runnerDeck: DEMO_DECKS.demo_runner_001,
@@ -289,5 +305,14 @@ export function runRemote(state: GameState, cardId: string) {
     state,
     offer(state, "runner", (a) => a.type === "access_card"),
   );
+  // These shared scenarios exercise the later Runner trash and recovery.
+  // An installed Records Vault now first gives Corp its independent paid tag
+  // window. Decline that actual option instead of bypassing or mutating it.
+  if (
+    state.cardInstances[cardId]?.definitionId === 674 &&
+    state.pendingChoice?.sourceCardInstanceId === cardId &&
+    state.pendingChoice.side === "corp" &&
+    state.pendingChoice.options.some((option) => option.id === "decline")
+  ) state = choose(state, "decline");
   return state;
 }

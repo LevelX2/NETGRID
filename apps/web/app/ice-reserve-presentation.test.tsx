@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -16,6 +17,8 @@ import {
 } from "../../../packages/engine/src/test-fixtures/ice-reserve-fixture";
 import { accessNext } from "../../../packages/engine/src/test-fixtures/central-trash-tax";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
+import { CorpSparePartBoard } from "../features/game-board/spare-part-board.fixture";
+import { CardView } from "../features/cards/CardView";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
   actionButtonLabel,
@@ -28,6 +31,37 @@ import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 const messages = { de, en, fr };
+
+it("keeps the reserve mask off hidden faces, forced backs and previews", () => {
+  const f = iceReserveFixture();
+  const state = prepareIceReserve(f.state, f.source, f.target);
+  const card = getPlayerView(state, "runner").specialZones!.setAside.find(
+    (part) => part.instanceId === f.target,
+  )!;
+  const render = (options: {
+    known?: boolean;
+    preview?: boolean;
+    back?: boolean;
+  }) =>
+    renderToStaticMarkup(
+      <IntlProvider locale="de" messages={de} timeZone="UTC">
+        <CardView
+          card={{ ...card, known: options.known ?? card.known }}
+          displayMode="placeholder"
+          preview={options.preview === true}
+          {...(options.back ? { forceCardBack: "corp" as const } : {})}
+        />
+      </IntlProvider>,
+    );
+  expect(render({})).toContain('data-reserve-card="true"');
+  for (const options of [{ known: false }, { back: true }, { preview: true }]) {
+    const markup = render(options);
+    expect(markup).not.toContain("data-reserve-card");
+    expect(markup).not.toContain("sparePartBadge");
+    expect(markup).not.toContain(de.Cards.sparePart);
+  }
+});
+
 it.each(["de", "en", "fr"] as const)(
   "renders native and numbered offers and actual public lifecycle in %s",
   (locale) => {
@@ -104,6 +138,30 @@ it.each(["de", "en", "fr"] as const)(
           a.payload?.corpIceReserveAction === "prepare" &&
           a.payload.targetCardId === f.target,
       );
+      for (const side of ["runner", "corp"] as const) {
+        const native = getPlayerView(state, side);
+        for (const view of [native, buildMatchPlayerOffer(native)]) {
+          const board = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <CorpSparePartBoard view={view} />
+            </IntlProvider>,
+          );
+          expect(board).toContain(`data-host-card-id="${f.source}"`);
+          expect(board).not.toContain("special-zones");
+          const label = createTranslator({
+            locale,
+            messages: messages[locale],
+            namespace: "Board.hosted",
+          });
+          expect(board).toContain(label("spareParts", { count: 1 }));
+          expect(board.match(/class="sparePartBadge"/g)).toHaveLength(1);
+          expect(board).toContain(messages[locale].Cards.sparePart);
+        }
+      }
       state = approachIceReserve(state);
       for (const v of [
         getPlayerView(state, "corp"),
@@ -122,7 +180,7 @@ it.each(["de", "en", "fr"] as const)(
           v,
         );
         expect(label).toContain(titles[491]!.title);
-        expect(label).toContain("HQ");
+        expect(label).toContain(locale === "fr" ? "QG" : "HQ");
         expect(label).toContain(locale === "fr" ? "GLACE 1" : "ICE 1");
         expect(label).toContain(String(mode === "paid" ? 1 : 0));
         expect(
@@ -144,6 +202,22 @@ it.each(["de", "en", "fr"] as const)(
         mode === "decline" || mode === "return"
           ? applyChoice(state, "corp", "decline")
           : deployIceReserve(state, f.target);
+      if (mode === "free" || mode === "paid") {
+        for (const side of ["runner", "corp"] as const) {
+          const board = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <CorpSparePartBoard view={getPlayerView(state, side)} />
+            </IntlProvider>,
+          );
+          expect(board).toContain("unrezzedInstalled");
+          expect(board).not.toContain("sparePartBadge");
+          expect(board).not.toContain(messages[locale].Cards.sparePart);
+        }
+      }
       snapshots.push(state);
       if (mode === "return") {
         state = accessNext(state, f.source);
@@ -174,7 +248,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
           );
@@ -184,7 +258,7 @@ it.each(["de", "en", "fr"] as const)(
                 t(`details.iceReserve_${c.status}`, {
                   source: titles[1229]!.title,
                   target: titles[491]!.title,
-                  ...(c.serverId ? { server: "HQ" } : {}),
+                  ...(c.serverId ? { server: locale === "fr" ? "QG" : "HQ" } : {}),
                   ...(c.credits === undefined ? {} : { credits: c.credits }),
                 })
                   .slice(0, -1)

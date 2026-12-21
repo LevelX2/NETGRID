@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -20,7 +21,6 @@ import {
   allAtOnceFixture,
 } from "../../../packages/engine/src/test-fixtures/all-at-once-fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -85,27 +85,25 @@ it.each(["de", "en", "fr"] as const)(
         for (const detailMode of ["simple", "full"] as const) {
           const view = getPlayerView(sample.state, side),
             event = view.publicEvents.at(-1)!;
-          const html = accessibleCreditMarkup(
-            renderToStaticMarkup(
-              <IntlProvider
-                locale={locale}
-                messages={messages[locale]}
-                timeZone="UTC"
-              >
-                <ChroniclePanel
-                  events={[event]}
-                  side={side}
-                  cardDetailsById={{}}
-                  cardPresentationsById={cards}
-                  displayMode="text-card"
-                  detailMode={detailMode}
-                  cardLanguage={locale}
-                  onFocusCard={() => {}}
-                />
-              </IntlProvider>,
-            ),
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <ChroniclePanel
+                events={[event]}
+                side={side}
+                cardDetailsById={{}}
+                cardPresentationsById={cards}
+                displayMode="text-card"
+                detailMode={detailMode}
+                cardLanguage={locale}
+                onFocusCard={() => {}}
+              />
+            </IntlProvider>,
           );
-          const body = html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ");
+          const body = accessibleCreditText(html).replace(/\s+/gu, " ");
           expect(body).toContain(cards[sample.source]!.title);
           expect(body).toMatch(sample.result);
           if (sample.target)

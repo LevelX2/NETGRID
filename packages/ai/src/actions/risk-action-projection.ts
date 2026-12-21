@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import { decisionEventHistory } from "../decision-event-history";
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
 import { requiredHandBufferAfterUnbrokenNextEncounterLock } from "../run-analysis/runner-run-risk-reserve";
@@ -292,7 +293,7 @@ export function assessRandomBreakOrDamageRiskForVisibleRunPath(
       input.playerView.own.credits,
       rig,
     ),
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     { ...currentRunPathContext(input), allowRandomBreakAttempts: true },
   );
@@ -310,7 +311,7 @@ export function assessRandomBreakOrDamageRiskForVisibleRunPath(
       input.playerView.own.credits,
       stableRig,
     ),
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     currentRunPathContext(input),
   );

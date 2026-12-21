@@ -36,6 +36,59 @@ afterEach(() => {
   }
 });
 
+describe("storage restore CLI", () => {
+  it.each([true, false])(
+    "restores a verified backup with argument separator %s",
+    async (separator) => {
+      const { root, dbPath, backupDir } = fixture();
+      const storage = new SqliteMatchStorage({ dbPath, backupDir });
+      const backup = await storage
+        .backup("manual")
+        .finally(() => storage.close());
+      const target = join(root, "restored.sqlite");
+      const result = spawnSync(
+        process.execPath,
+        [
+          "--import",
+          "tsx",
+          fileURLToPath(new URL("./storage-cli.ts", import.meta.url)),
+          "restore",
+          ...(separator ? ["--"] : []),
+          backup.backupDir,
+        ],
+        {
+          env: {
+            ...process.env,
+            NETGRID_RUNTIME_PROFILE: "development",
+            NETGRID_DATA_ROOT: root,
+            NETGRID_SQLITE_STORAGE_PATH: target,
+            NETGRID_ACCOUNT_SQLITE_PATH: target,
+            NETGRID_STORAGE_BACKUP_DIR: backupDir,
+          },
+          encoding: "utf8",
+          windowsHide: true,
+          timeout: 30_000,
+        },
+      );
+      expect(result.status, result.stderr).toBe(0);
+      expect(JSON.parse(result.stdout)).toMatchObject({
+        ok: true,
+        restoredPath: target,
+      });
+      const restored = new DatabaseSync(target, { readOnly: true });
+      try {
+        expect(
+          restored.prepare("PRAGMA integrity_check").get()?.integrity_check,
+        ).toBe("ok");
+        expect(restored.prepare("PRAGMA foreign_key_check").all()).toEqual([]);
+      } finally {
+        restored.close();
+      }
+    },
+    45_000,
+  );
+});
+
 describe("offline installer readiness", () => {
   it("exposes the read-only CLI command without creating a database or authentication store", () => {
     const { root, dbPath } = fixture();
@@ -107,7 +160,6 @@ describe("offline installer readiness", () => {
     try {
       const match = await service.createMatch({
         hostSide: "runner",
-        seed: "offline-readiness-fixture",
       });
       const record = (await storage.load(match.matchId))!;
       for (const [status, allowed] of Object.entries(cases)) {

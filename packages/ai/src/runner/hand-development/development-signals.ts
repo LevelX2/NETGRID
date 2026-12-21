@@ -598,25 +598,17 @@ export function runnerHardwareSearchDevelopmentSignals(
   strategicIntent: RunnerStrategicIntentProfile,
   minimumHandBuffer: number,
 ): RunnerDevelopmentSignal[] {
-  const targets = runnerStrategicProgramSearchTargets(
-    input,
-    strategicIntent,
-    "hardware",
-  );
   if (
-    !targets?.length ||
     input.playerView.pendingChoice ||
     input.playerView.own.gripOrHq.length < minimumHandBuffer
   )
     return [];
   return candidates.flatMap((candidate) => {
-    if (
-      candidate.actionType !== "play_event" ||
-      !runnerSearchToGripProfiles(candidate.functionalEffects).some(
-        (p) => p.filter === "hardware",
-      )
-    )
-      return [];
+    if (candidate.actionType !== "play_event") return [];
+    const profile = runnerSearchToGripProfiles(
+      candidate.functionalEffects,
+    ).find((p) => p.filter === "hardware");
+    if (!profile) return [];
     const action = input.legalActions.find(
       (a) => a.actionId === candidate.actionId,
     );
@@ -629,23 +621,45 @@ export function runnerHardwareSearchDevelopmentSignals(
       return [];
     const price = action.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0);
     if (price > input.playerView.own.credits) return [];
+    const targets = runnerStrategicProgramSearchTargets(
+      input,
+      strategicIntent,
+      "hardware",
+      price,
+      profile.distinctTitleLimit === undefined
+        ? undefined
+        : {
+            distinctTitleLimit: profile.distinctTitleLimit,
+            reserve: minimumCreditFloorForPersistentInstall(input),
+          },
+    );
+    const best = targets?.[0];
+    if (!best) return [];
+    const funded =
+      best.purpose === "finite_breaker_pool" ||
+      best.purpose === "workshop_material" ||
+      best.purpose === "memory_support";
     return [
       {
         developmentId: "hardware-search:" + candidate.sourceCardInstanceId,
         definitionId: candidate.sourceDefinitionId,
         targetKind: "capability" as const,
         phase: "execute" as const,
-        purposeCode: "acquire_hardware_" + targets[0]!.purpose,
+        purposeCode: "acquire_hardware_" + best.purpose,
         assignedDomainPlanIds: [],
         duplicateAlreadyInstalled: false,
         affordableOrSupportable: true,
         semanticActionTypes: [candidate.semanticActionType],
         actionIds: [candidate.actionId],
-        priorityClass: "P5" as const,
-        value: 20,
+        priorityClass: funded ? ("P4" as const) : ("P5" as const),
+        // One additional useful card at the hand evaluator's base value.
+        value:
+          (funded ? best.rank : 20) +
+          (best.secondDefinitionId !== undefined ? 100 : 0) -
+          (funded || best.secondDefinitionId !== undefined ? price * 20 : 0),
         evidenceCode:
-          "runner_hardware_search_strategy_target:" + targets[0]!.definitionId,
-        evidenceCodes: targets[0]!.evidenceCodes,
+          "runner_hardware_search_strategy_target:" + best.definitionId,
+        evidenceCodes: best.evidenceCodes,
       },
     ];
   });
@@ -711,6 +725,16 @@ export function runnerGenericDrawDevelopmentSignals(
       : throughputTendency?.strength === "medium"
         ? 10
         : 0;
+  const top = input.playerView.own.runnerStackPreview?.[0];
+  const newAffordablePreview =
+    top?.known &&
+    top.definitionId !== undefined &&
+    (top.cost ?? top.installCost ?? 0) <= input.playerView.own.credits &&
+    ![
+      ...input.playerView.own.gripOrHq,
+      ...(input.playerView.own.rig ?? []),
+    ].some((c) => c.known && c.definitionId === top.definitionId) &&
+    handRotation.handCapacityGap > 0;
   return [
     {
       developmentId: "generic:draw-options",
@@ -732,18 +756,25 @@ export function runnerGenericDrawDevelopmentSignals(
       ],
       actionIds: drawCandidates.map((candidate) => candidate.actionId),
       priorityClass:
-        liquiditySaturation.admissible || fundedDeadHandRotation ? "P5" : "P6",
+        liquiditySaturation.admissible ||
+        fundedDeadHandRotation ||
+        newAffordablePreview
+          ? "P5"
+          : "P6",
       value: liquiditySaturation.admissible
         ? 1
         : (fullHandHasKnownRotationTarget
             ? 18
             : 10 + Math.min(5, handRotation.handCapacityGap)) +
-          (doctrineThroughputActive ? doctrineValue : 0),
+          (doctrineThroughputActive ? doctrineValue : 0) +
+          (newAffordablePreview ? 25 : 0),
       evidenceCode: liquiditySaturation.admissible
         ? "runner_repeated_liquidity_saturation_opens_option_development"
-        : fullHandHasKnownRotationTarget
-          ? "runner_full_hand_has_functionally_dead_rotation_target"
-          : "runner_hand_capacity_accepts_immediate_option_development",
+        : newAffordablePreview
+          ? "runner_private_stack_preview_shows_affordable_new_option"
+          : fullHandHasKnownRotationTarget
+            ? "runner_full_hand_has_functionally_dead_rotation_target"
+            : "runner_hand_capacity_accepts_immediate_option_development",
       ...(liquiditySaturation.admissible
         ? {
             evidenceCodes: [

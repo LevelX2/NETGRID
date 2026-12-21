@@ -3338,6 +3338,9 @@
             "rezCostPaid": 6,
             "abilityFamily": "run-access",
             "cardId": "cgu"
+          },
+          "executionParameters": {
+            "variableRezValue": 0
           }
         },
         {
@@ -3364,6 +3367,9 @@
             "rezCostPaid": 7,
             "abilityFamily": "run-access",
             "cardId": "cgu"
+          },
+          "executionParameters": {
+            "variableRezValue": 1
           }
         },
         {
@@ -5534,6 +5540,9 @@
           "rezCostPaid": 6,
           "abilityFamily": "run-access",
           "cardId": "cgu"
+        },
+        "executionParameters": {
+          "variableRezValue": 0
         }
       },
       {
@@ -5560,6 +5569,9 @@
           "rezCostPaid": 7,
           "abilityFamily": "run-access",
           "cardId": "cgu"
+        },
+        "executionParameters": {
+          "variableRezValue": 1
         }
       },
       {

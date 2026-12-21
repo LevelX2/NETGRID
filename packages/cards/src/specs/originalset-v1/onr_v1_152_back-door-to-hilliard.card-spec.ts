@@ -27,6 +27,25 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Accès dérobé à Hilliard",
+        rulesText:
+          "[0] : Link de base 2.\n\n[3] : +1 Link.\n\n(N’utilisez qu’une carte de Link de base par tentative de Trace à votre encontre.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_base_link_window_use_base_link",
+            ),
+            actionLabel: "Utiliser un Link de base de 2",
+          },
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_trace_post_bid_link_window_increase_trace_link",
+            ),
+            actionLabel: "+1 Link",
+          },
+        ],
+      },
       de: {
         title: "Hintertür zu Hilliard",
         rulesText:

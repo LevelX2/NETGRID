@@ -1,19 +1,50 @@
 # CODEX_STATUS
 
-Stand: 2026-12-13
+Stand: 2026-12-20
+
+## Deckleistung
+
+Die [Einstiegsseite zur Deckleistung](../architecture/deck-library/deck-performance.md)
+führt die fünf Kennzahlen, die bisherigen Vergleiche und die offenen Fragen
+zusammen. Seit Build 12346 enthält `main` die vorberechnete Anzeige je
+Steuerung, die Auswahl nach Spielrevision und die ersten zehn KI-Referenzen.
+Für die tatsächliche Datenbasis im Hauptcheckout siehe
+`docs/Berichte/Deckleistung-Uebergabe-2026-12-20.md`. Zum laufenden Stand
+einer Installation deren Serverbuild und Messdatei prüfen.
+
+## Lernende Corporation
+
+Im Fortwahl-Piloten DOT-001 wechselte bei sieben von 80 Starts der Sieger.
+Für das Haupttraining waren mindestens acht erforderlich. Im regulären
+Spiel bleibt die klassische KI aktiv. Der [Arbeitsplan](../architecture/ai/corp-learning-plan.md)
+führt die Auswertung der 80 Geldzüge. In jedem erreichte nur ein Angebot
+die Strategiewahl. Die [Architekturprüfung](../architecture/ai/corp-linear-evaluation.md)
+zeigt die Vorauswahl in allen zehn Modulen. Die optionale
+[Entscheidungsdiagnose](../architecture/ai/corp-decision-diagnostics.md)
+erklärt im privaten Simulator den Weg bis zum ausgeführten Befehl.
+Der lokale Bericht steht unter `docs/Berichte/DOT-001/Bewertungsdiagnose.html`.
+Als Nächstes sollen im
+Simulator Wertung, Fortaufbau, Schutz und Finanzierung gemeinsam vor der
+Bindung verglichen werden. Der Entwurf für die lineare Bewertung ist
+noch nicht umgesetzt. Lokale Berichte unter
+`docs/Berichte/DOT-001/Geldzuege.md` und `docs/Berichte/DOT-001/Planvergleich.md`.
 
 ## Wartungsfenster in Revised Constructed
 
 Die [Deckbibliothek](../architecture/deck-library/README.md#wartungsfenster-in-revised-constructed)
-enthält vier neue reine Setdecks mit je 45 Karten. Umweg übers Archiv und
-Restwert-Express nutzen Ersatzteile für Mehrfachzugriffe. Noch eine Tür
-verteilt ICE aus dem Archiv auf Servicebucht und Reservehalle Delta.
-Zoll oder Zunder verbindet Tag-Druck mit zwei unterschiedlichen Fallen.
-Beide Korp-Decks haben 18 Agendapunkte. Alle vier Paarungen starten im
-reinen Setpool mit Revised Constructed. Die lokale Messung vom 13.12.2026
-auf `59a473943` umfasst 480 regulär beendete Partien mit geprüftem Replay.
-Die beiden Runner gewannen intern 117 von 160 Spielen. Der Vergleich mit
-zwei weiteren Korp-Decks zeigt eine starke Abhängigkeit vom Gegner.
+enthält zum Stand mit 166 Karten je drei reine Setdecks pro Seite.
+Alle sechs haben 45 Karten, die drei Korp-Decks je 18 Agendapunkte.
+Umweg übers Archiv, Restwert-Express, Noch eine Tür und Zoll oder Zunder
+liegen in Version `1.2.0` vor. Gestohlenes Feuer um Prometheus und
+Schichtwechsel mit Linie Neun und schwerem ICE ergänzen sie in Version
+`1.0.0`. Die Listen verwenden zusammen 88 verschiedene Karten.
+
+Die [480 Vergleichspartien](../architecture/deck-library/README.md#messung-mit-deckversion-110)
+auf `2e57bb1f0` endeten regulär und bestanden die Replay-Prüfung.
+Intern gewannen die Runner 104 von 160 Partien, zuvor 117 auf `59a473943`.
+Restwert-Express fiel von 66 auf 54 Siege. Die KI spielte Hat noch Restwert
+trotz legaler Gelegenheit in 135 Partien kein einziges Mal. Die spätere
+KI-Änderung zur Verwertung von Suchhardware ist in der Messung nicht enthalten.
 
 ## KI-Testbestand: Runner-Nachbefunde behoben
 
@@ -69,9 +100,9 @@ in den bisherigen Kontrollstellungen bewiesen.
 
 ## TRQ-Standarddecks und Wundertüte
 
-Die Bibliothek enthält 128 Standarddecks. Zu den 60 bisherigen kommen
-62 freigegebene TRQ-Listen, vier Wartungsfenster-Decks in Revised Constructed
-und die zwei übernommenen Einzeldeck-Sieger der zweiten Modellcup-Abgabe. Auftragstakt (Corp, 45 Karten, 18 Agendapunkte) und Drei Karten tief
+Die Bibliothek enthält 139 Standarddecks, darunter 62 freigegebene TRQ-Listen,
+sechs Wartungsfenster-Decks in Revised Constructed und die zwei übernommenen
+Einzeldeck-Sieger der zweiten Modellcup-Abgabe. Auftragstakt (Corp, 45 Karten, 18 Agendapunkte) und Drei Karten tief
 auf Vorschuss (Runner, 45 Karten) behalten die exakten Turniermengen und sind
 als Unlimited-Standarddecks mit DE-/EN-Anleitungen verfügbar. Quellenbindung
 und historische Mengen der TRQ-Listen bleiben erhalten.
@@ -122,14 +153,22 @@ Regeln, Originalquellen und aktuelle Schnittstellen führt der
 ## Engine und Karten
 
 Die Zusatzsets **Chrysalid Matrix** und **Repeat Intrusion Patterns** sind in
-der gemeinsamen Set-Auswahl registriert. 15 beziehungsweise 12 Karten sind
-nativ spielbar. Die vier Matrix-Upgrades erweitern die generischen Trashschutz-,
+der gemeinsamen Set-Auswahl registriert. Die [Spoilerübersicht](../spoiler/README.md)
+führt die Zahl der spielbaren Karten je Set. Die vier Matrix-Upgrades erweitern die generischen Trashschutz-,
 Creditreserve-, Zugriffssperr- und Regionsanschlüsse einschließlich ihrer
-KI-Fachowner. Alle 27 übernommenen Karten besitzen eigene Illustrationen und
-NETGRID-Vollkarten auf Deutsch und Englisch. Die 15 Matrix-Karten besitzen
-zusätzlich persönliche englische Originalbilder.
-Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt alle
-27 übernommenen und 201 noch offenen Karten.
+KI-Fachowner. Alle übernommenen Karten besitzen eigene Illustrationen und
+NETGRID-Vollkarten auf Deutsch und Englisch. Für alle 74 Matrix-Karten gibt es
+zusätzlich ein privates Paket der englischen Originalbilder für den Browserimport.
+Die [Übernahmeliste](../runbooks/imported-expansion-cards.md) führt die übernommenen und
+noch offenen Karten mit ihren Quellkennungen.
+
+Die drei ergänzten RIP-Karten (1110, 1113, 1127) führen eine generische
+Wertungssperre im Installationszug und unverhinderbaren gedruckten Schaden
+einschließlich nativer KI-, Sichtbarkeits-, Chronik- und Replayintegration.
+Die Runner-Ergänzung (1198, 1199, 1258) bindet zustandsabhängiges Einkommen,
+einen festen Run-Rezaufschlag und stapelbare Trashrabatte an dieselben Engine-,
+KI- und Darstellungspfade. Dereks bezahlter Korp-Quellentrash erhält die normale
+Trashverhinderung und ihre öffentliche Chronik.
 
 Charon (636, MW-C10) ersetzt Drehkreuz / Turnstile in DE/EN und löst die
 Namenskollision mit Turnstile aus Chrysalid Matrix; Werte und Regeln bleiben gleich.
@@ -147,19 +186,13 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Den aktuellen
 implementierten Bestand führt der generierte
 [CardSpec-Importindex](../../packages/cards/src/generated/card-spec-import-index.ts).
-Wartungsfenster umfasst jetzt **148 reguläre Karten**. Blindstecker / Dummy Plug
-(MW-R58) und Rückholfaden / Recovery Thread (MW-R59) sind einschließlich
-Engine, KI, DE-/EN-/FR-Chronik und DE-/EN-Vollkarten integriert. Die sechzehn
-Ergänzungen MW-C52 bis MW-C59 und MW-R50 bis MW-R57 sind mit nativer Engine,
-KI-Anbindung, lokalisierter Chronik, eigenen Illustrationen und vollständigen
-DE-/EN-Kartenbildern umgesetzt. Alle sechzehn Produktionen sind im Studio
-abgeschlossen; die regulären Produktionsprüfungen und die genaue Bindung
-aller 32 Kartenbilder an Entwurf, CardSpec und Spielmanifest sind bestätigt.
-Die ausgewählten 20 Umbenennungen sind in DE/EN umgesetzt; Flechtwerk / Lattice
-behält seinen Namen. 45 Karten erhalten zusätzliche eigene DE-/EN-Stimmungstexte
-bei unveränderter Regelschrift und unveränderten Regelzeilen; zusammen mit den
-sechs vorhandenen Fassungen tragen 51 Karten solche Texte. Der aktuelle Bildsatz
-umfasst 236 DE-/EN-Bilder und die vorhandene französische Argus-Fassung.
+Wartungsfenster umfasst **166 reguläre Karten** mit je 83 Karten pro Seite.
+Der [Prüfbericht](../set-design/sets/maintenance-window/implementation-report-166.md)
+führt die 62 geänderten und zwölf neuen Karten sowie die lokale Abnahme auf.
+Der aktive Bildsatz umfasst je 166 Vollkarten in DE, EN und FR.
+Alle sechs Sets sind mit [französischen Vollkarten](../architecture/card-asset-retention-2026-07-10.md#französischer-titelsatz) verfügbar.
+Die 480 Vergleichspartien mit Deckversion `1.1.0` beziehen sich auf den
+früheren Stand mit 154 Karten.
 Die [Namenssystematik](../set-design/knowledge/naming-and-evidence.md#verbindliche-namenspalette-neuer-sets)
 führt die bevorzugte Mischung und die Herleitung weiterer Namen aus Funktion
 und Spielwelt.
@@ -181,16 +214,17 @@ Linie Neun bietet normale Entwicklung und Entwicklung mit Zusatzmarkern
 direkt im Zielkartenmenü an, mit tatsächlichen Gesamtkosten und unabhängig
 wählbaren Kopien. Die Engine erhält die einzelnen Markerplatzierungen;
 Menü, Aktionsliste und Chronik sind in DE/EN/FR fokussiert geprüft.
-Nur eine Kleinigkeit / Just a Small Favor 718 (MW-R48) ergänzt einen Prep
-für null Spielcredits: zuerst zwei Credits, danach eine Karte. Sie verwendet
-die vorhandenen Gewinn- und Zieheffekte, einschließlich leerem Stapel und
-Ziehsteuer. Native Ausführung, KI-Ausspielen und KI-Ziehsteuerauflösung,
+Nur eine Kleinigkeit / Just a Small Favor 718 (MW-R48) kostet beim Spielen
+null Credits. Der Runner erhält einen Credit, zieht eine Karte und darf
+eine eigene installierte überlastete Karte kostenlos warten. Native Ausführung,
+KI-Ausspielen und KI-Ziehsteuerauflösung,
 Revalidierung, Replay sowie die gerenderte DE-/EN-/FR-Chronik aus beiden
 Sichten sind fokussiert geprüft. Ziehsteuer-Ergebnisse verwenden den
 lokalisierten Quellnamen. Illustration und DE-/EN-Kartensatz sind vorhanden.
-Koffer für alle Fälle / Just-in-Case Kit 715 (MW-R45) ergänzt
-drei bei Installation finanzierte endliche Credits ausschließlich für normale
-Wartung, mit freiwilliger Quellenaufteilung und Selbsttrash bei leerem Vorrat.
+Koffer für alle Fälle / Just-in-Case Kit 715 (MW-R45) kostet bei der
+Installation null Credits und erhält zwei Credits ausschließlich für normale
+Wartung. Ein leerer Koffer wird sofort getrasht. Der Runner kann den Koffer
+auch zur Verhinderung eines Fleischschadens trashen.
 Native Zahlung und KI, Wartungsrabatte, Grenzen, Snapshot/Replay sowie
 gerenderte DE-/EN-/FR-Chronik und Zahlungsmenüs aus beiden Sichten sind
 fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
@@ -214,13 +248,13 @@ Brechziel. Native KI, Kosten und Grenzen, Replay sowie gerenderte
 DE-/EN-/FR-Mehrfachauswahl und Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
 Kreuzkupplung / Cross Coupling 709 (MW-C48) ergänzt den freiwilligen,
 dauerhaften Positionstausch zweier gerezzter ICE zwischen Forts bei Runbeginn.
-Jede aktive Kopie zahlt separat zwei Credits; Marker und Überlastung bleiben
+Jede aktive Kopie zahlt separat einen Credit. Marker und Überlastung bleiben
 erhalten. Native Engine- und Defense-Ausführung, Replay sowie gerenderte
 DE-/EN-/FR-Zielauswahl und Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
-Rechenzeit zu vermieten / Cycles for Lease 706 (MW-C45) ergänzt örtlich
-bedingtes Zugbeginn-Einkommen nach dem letzten Runnerzug. Fortgeschichte,
-Auszahlungsgrenzen, native KI-Reihenfolge, Snapshot/Replay und gerenderte
-DE-/EN-/FR-Chronik sind fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden; der Karten- und Zuglaufzeitvertrag führen die Mechanik.
+Rechenzeit zu vermieten / Cycles for Lease 706 (MW-C45) erhält zu Beginn
+des Runnerzugs zwei Credits. Jeder örtliche Runerfolg leert den Vorrat.
+Die Korp erhält zu ihrem Zugbeginn den Rest. Auszahlungsgrenzen, native
+KI-Reihenfolge, Snapshot/Replay und DE-/EN-/FR-Chronik sind fokussiert geprüft.
 Mara Voss, Außendienst / Field Service 708 (MW-C47) ergänzt die wiederholbare
 fortübergreifende Reparatur von einem oder zwei verschlissenen ICE für insgesamt
 eine Aktion und zwei Credits. Einzel-/Doppelziel, ungerezzte und überlastete
@@ -280,9 +314,9 @@ an alle dann anderen ICE desselben Forts. Die bezahlten Zielbeiträge bleiben
 bis Runende unabhängig von der Quelle bestehen. Native Defense-Auswahl,
 unterbrochene Belohnungen, Replay und öffentliche DE-/EN-/FR-Chronik sind
 fokussiert geprüft. Illustration und DE-/EN-Kartensatz sind vorhanden.
-Falsch zugestellt / Wrong Address 693 ergänzt den festen Zweiertransfer nach
-ICE-Installation im letzten Korpzug, mit regulärer Discovery und gebundenem
-Printing MW-R36. Illustration und DE-/EN-Kartensatz sind vorhanden.
+Falsch zugestellt / Wrong Address 693 (MW-R36) überträgt zwei Credits
+von der Korp zum Runner. Die Korp muss aktuell mindestens zwei Credits
+und ein installiertes ungerezztes ICE haben.
 Der nächste Großauftrag 688 und Briefkasten Null 689 sind über dieselbe
 normale Discovery und mit eigenen DE-/EN-Kartenbildern eingebunden.
 Sicherheit zahlt sich aus 690 und Bis es raucht 692 sind einschließlich
@@ -299,14 +333,12 @@ und gezielte Reparatur aktiven gerezzten ICE. Native Auswahl, echte
 Ausführung, private Fact-Grenzen und Replay sind fokussiert geprüft. Bonusende
 und Verschleiß werden am selben Begegnungsabschluss aufgelöst; Derezzen
 entfernt die Marker nicht, und ungerezztes örtliches ICE bleibt reparierbar.
-Kalibrierstation / Calibration Station ersetzt Integritätsanker 672 bei
-unverändertem Printing. Bei jedem tatsächlichen Rez wird die ICE-Sorte neu
-gewählt; der örtliche Rabatt beträgt weiterhin 2 Credits je passender aktiver
-Kopie. Installation allein verlangt keine Wahl. Normale und effektveranlasste
-Rezzes, erneute Auswahl, Run-/HQ-/Archivfortsetzungen, Replay und native
-KI-Auswahl sind fokussiert geprüft. Der kurze DE-/EN-Text passt wieder in den
-Standardrahmen. Die sieben Upgrades besitzen eigene silberne Geräteseiten,
-eine größere Typzeile und schwarze Credit-Münzen mit weißen Zahlen.
+Kalibrierstation / Calibration Station 672 (MW-C24) kostet vier Credits
+zum Rezzen und ist auf eine Kopie pro Fort begrenzt. Die Korp wählt bei
+jedem Rez die ICE-Sorte für den örtlichen Rezrabatt von zwei Credits.
+Zu Beginn ihres Zuges darf sie einen Verschleißmarker von einem passenden
+ICE an diesem Fort entfernen. Rezzes, erneute Auswahl, Run-/HQ-/Archiv-
+fortsetzungen, Replay und native KI-Auswahl sind fokussiert geprüft.
 Stellwerk ist die erste Region des Sets: Die Installation bezahlt sofort den
 Pflicht-Rez und ersetzt eine ältere örtliche Region. Jede Runbeginn-Verschiebung
 kostet weiterhin zwei Credits. Andere gewöhnliche Upgrades dürfen bleiben.
@@ -343,8 +375,8 @@ Neuordnungs-/Ziehergebnisse und die Erfolgsalternativen erreichen die
 Die zusätzliche Generikprüfung von Spundwand 703 und Sibyl 642 ergab in den
 geprüften Engine-/KI-Pfaden keinen neuen Mangel.
 Auf Abruf 656 bezahlt ICE-Rezkosten automatisch vor anderen Quellen,
-älteste Wertung zuerst; Reservestation 657 bleibt ein freiwilliger endlicher
-ICE-Rezvorrat. Beide verwenden den gemeinsamen Zahlungsplan; Pflichtverbrauch,
+älteste Wertung zuerst. Altes Serverrack 657 bleibt ein freiwilliger endlicher
+ICE-Rezvorrat. Beide verwenden den gemeinsamen Zahlungsplan. Pflichtverbrauch,
 Restwahl, Replay und native KI sind fokussiert geprüft.
 Wir nennen das Effizienz 638 ergänzt ihre drei Wertungscredits um zwei Credits beim
 ersten eigenen Überlastungs-/Wartungseintritt je Seitenzug und gewerteter Kopie.
@@ -354,12 +386,9 @@ Fortsetzung, native Defense-KI, Replay und DE-/EN-Kartenbilder sind fokussiert
 angebunden. Die Werte bleiben vier Entwicklungsmarker und zwei Agendapunkte.
 Lattice 629 und Wir nennen das Effizienz 638 ersetzen die doppelten früheren
 Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
-ist nicht erforderlich. Der aktuelle
-Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
-Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
-Bildbestand enthält für alle 100 Karten eine vollständige
-deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
-Text. Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
+ist nicht erforderlich. Wartungsfenster ist eines von sechs regulär
+wählbaren Sets. Die Poolauswahl gilt für Katalog, Deckbau, Matchstart
+und Beitritt. Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
 zentrierten Beträgen, auch Programme und Icebreaker für Kosten und Gewinne.
 Karten- und Tooltip-Sprache sind unabhängig von der Oberflächensprache
 zwischen Deutsch, Englisch und Französisch wählbar. Fehlende Bildfassungen
@@ -378,7 +407,7 @@ Punkte-, Stärke- und Trashanzeigen.
 Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
 Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
 Subroutinen ausdrücklich und verwenden denselben kleinen kursiven Hinweis.
-Die eigenen Runnerkarten verwenden in beiden Sprachfassungen
+Die eigenen Runnerkarten verwenden in allen drei Sprachfassungen
 die am 05.12.2026 gewählten Typrahmen: gebürstete Metallkonsolen für Programme
 und Icebreaker mit gleich großen, eingelassenen Technik- und Stärkeanzeigen,
 dunklen Stahl mit Messing und kräftiger Warnleiste für Hardware,
@@ -407,13 +436,12 @@ besitzen eigene Illustrationen und 80 vollständige DE-/EN-Kartenbilder im
 gewählten Hardware-Rahmen. Die [Hardware-Galerie](../ui-designsets/runner-hardware/README.md)
 führt Bildbindungen, Namen und Prüfpfade. Auch die 66 Ressourcen aus
 Originalset (40), Proteus (21) und Classic (5) besitzen eigene Illustrationen
-und 132 vollständige DE-/EN-Kartenbilder im gewählten Ressourcen-Rahmen. Die
+und 198 vollständige DE-/EN-/FR-Kartenbilder im gewählten Ressourcen-Rahmen. Die
 [Ressourcengalerie](../ui-designsets/runner-resources/README.md) führt Namen,
 Bildbindungen und Prüfpfade. Alle 291 Runnerkarten der alten Sets sind damit
-zweisprachig im eigenen Design vorhanden. Insgesamt sind 689 deutsche,
-689 englische und eine französische Vollkarte gebunden, zusammen 1379
-Sprachfassungen. Alle 689 Karten aus Originalset, Proteus, Classic und
-Wartungsfenster besitzen damit vollständige deutsche und englische Bilder.
+dreisprachig im eigenen Design vorhanden. Insgesamt sind 976 deutsche,
+976 englische und 976 französische Vollkarten gebunden, zusammen 2928
+Sprachfassungen.
 Lichtbogenlampe verwendet denselben kurzen Aufbau in Deutsch und Englisch und
 passt wieder in das normale Bild- und Textfenster. Die gemeinsame
 [Mechanikregel](../architecture/card-rules/maintenance-state.md) definiert
@@ -430,22 +458,21 @@ Mechaniken, Kosten und Fähigkeits-IDs bleiben unverändert. Neue Bilder setzen
 die vollständigen Regeln mit getrennten kleinen
 Hinweisen in der festen Standardtextbox. Zu lange Texte werden redaktionell
 gekürzt; eine automatische Vergrößerung ist nicht mehr vorgesehen.
-Alle 100 Karten und 200 DE-/EN-Fassungen sind gegen das Standardfenster geprüft.
-Die zwölf längeren Karten sind in ihren CardSpecs gekürzt und neu gesetzt;
+Die frühere Prüfung des Standardfensters umfasste den damaligen Bestand
+von 100 Karten in DE und EN. Die zwölf längeren Karten wurden gekürzt und neu gesetzt,
 auch ihre bisherigen festen Textboxvergrößerungen sind entfernt. Mechanik,
 Werte und Illustrationen bleiben erhalten. Die Wartungskurzform nennt nur
 ihre Kosten; die Markerentfernung führt der gemeinsame Mechanikvertrag.
 Chaos-Virusmarker werden als vollständiger Regelbegriff fett gesetzt.
-Alle 15 ICE-Karten verwenden nun den freigegebenen Typaufbau in Deutsch und
-Englisch: Wall und Code Gate mit weich eingeblendeten Technikbereichen links,
+ICE verwendet den gemeinsamen Typaufbau in Deutsch und Englisch.
+Wall und Code Gate tragen weich eingeblendete Technikbereiche links,
 Sentrys mit breitem Bild oben und vollständigem Regeltext darunter. Schwarze
 Credit-Symbole mit weißen Beträgen, die helle Rezkostenzahl im grünen Kopfbereich
 und die einheitliche Stärkeanzeige mit 64 Pixel Außenradius und 64 Pixel
 Zifferngröße werden von gemeinsamen Rahmenquellen gezeichnet.
-Die zehn Nodes verwenden den ausgewählten Platinenmodul-Rahmen mit
+Datenknoten verwenden den ausgewählten Platinenmodul-Rahmen mit
 dunkelgrüner Platine, asymmetrischen Busleisten und kantigen Anschlüssen.
-Alle zwölf DE-/EN-Bilder sind mit vollständigem aktuellem CardSpec-Text
-gesetzt und visuell geprüft. Helix R-4 671 verwendet die am 03.12.2026
+Helix R-4 671 verwendet die am 03.12.2026
 freigegebene kurze Variante 2: feste 23,5 Pixel Hauptschrift im normalen
 Bildfenster, in Deutsch und Englisch. Die übrigen Nodes behalten mindestens
 28 Pixel und den gemessenen Regelraum.
@@ -457,22 +484,13 @@ auch auf den deutschen und englischen Kartenbildern. Dogcatcher kann Argus'
 Subroutine über den bestehenden generischen Untertypenabgleich brechen.
 Der
 [Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
-führt Quellen und fokussierte Prüfungen. Wartungsfenster besitzt je ein
-Standarddeck pro Seite in Version 0.2.0 mit 45 Karten und DE-/EN-Anleitung;
-ein weiteres Corp-Standarddeck ergänzt den unten beschriebenen Wall-Plan.
-„Mobile Werkstatt“ enthält 43 Setkarten und zwei Temple Microcode Outlet
-für die Programmsuche. Kavitation und Dr. Keens Diagnose verbinden Verschleiß
-mit der neuen Breaker-Ausstattung; Panorama 2.0, Boxenteam und Wieder am
-Netz tragen Mehrfachzugriffe mit normaler Wartung. Das lag hier noch
-(719, MW-R49) ist dreimal enthalten. „Geplanter Verschleiß“ enthält 45
-Setkarten, 15 ICE und 20 Agendapunkte. Betrieb auf Verschleiß verbindet
-Maultier und Spundwand mit gezielter Reparatur; Wir nennen das Effizienz,
-Sanduhr und Generalüberholung tragen den Überlastungszweig. Die vier
-überholten Maintenance-Window-Listen samt Kuration und Guides sind entfernt.
-Für den Spielstart genügen Originalset und Wartungsfenster. Setanteil,
-tragende Karten, Decklegalität, Guides, Matchstart und Kartenpool-Auswahl
-sind fokussiert abgesichert. Die jüngste Kontrollpaarung 1009 umfasst 40
-fehlerfreie Spiele mit 34:6 für Mobile Werkstatt, aufgeteilt in 18:2 und 16:4.
+führt Quellen und fokussierte Prüfungen. Die [sechs aktuellen Standarddecks](../architecture/deck-library/maintenance-window-standard-decks.md)
+umfassen je drei Decks pro Seite mit jeweils 45 Karten.
+
+Die frühere Kontrollpaarung 1009 betraf „Mobile Werkstatt“ und „Geplanter
+Verschleiß“ in Version 0.2.0. Ihre 40 fehlerfreien Partien endeten 34:6
+für Mobile Werkstatt, aufgeteilt in 18:2 und 16:4. Die folgenden Befunde
+beziehen sich auf diese damaligen Listen und den damaligen KI-Stand.
 Die gebundene Restaurierung bekannter Remote-Coverage trotz unbekannter
 weiterer ICE ist korrigiert. Bei voller HQ-Agendakapazität kann die Corp einen
 begrenzten finanzierten Wertungsversuch hinter vorhandener interaktiver ICE
@@ -1074,8 +1092,8 @@ Paketprozess WIN-I00 bis WIN-I08. GitHub Releases bleibt der einzige Kanal;
 der Updater verwendet keinen weiteren Feed, Store oder eigenen Updateserver.
 
 Der persönliche Kartenbildimport besitzt einen persistenten lokalen Store,
-lokale und explizite gehärtete HTTPS-Quellen sowie drei private
-Verzeichnispaketprofile für Originalset, Proteus und Classic. Runtimepfade
+lokale und explizite gehärtete HTTPS-Quellen. Der Browser importiert
+ZIP- oder Ordnerpakete für Originalset, Proteus, Classic und Chrysalid Matrix. Runtimepfade
 bleiben vollständig netzwerkfrei; private Quellen und Paketausgaben sind aus
 Git, CI und Hauptinstaller ausgeschlossen. Die lokale Maintenance-Oberfläche
 unter `/maintenance/card-images` stellt Bestandsprüfung, Vorlagen, Prüfläufe,
@@ -1107,9 +1125,12 @@ Modellwahl. Fehler bleiben zur Einzelprüfung stehen. Der Produktionsstatus
 zeigt angeforderte und bestätigte Modelle getrennt. Bei der Codevergabe
 werden unterschiedliche Seiten und Kartentypen bevorzugt. Gezielte
 Typprüfungen verwenden einen lokalen Cache pro Paket und Worktree.
-Der Kartenpool umfasst registrierte Karten aller gespeicherten Studio-Sets,
-auch wenn bereits ein neuer Setauftrag ausgewählt ist. Aktive Umsetzungen
-sind direkt an der Karte markiert. Bedienung und Betriebsdiagnose führen
+Die Kartenansicht verwendet die aktiven CardSpecs aus dem lokalen `main`.
+Die Entwicklungsansicht ergänzt Produktionscommits und offene Entwürfe.
+Setprüfungen binden Karten, Quellen und gemeinsame Kennzahlen an die
+gewählte Fassung. Die Koordination führt die drei unabhängigen Fachberichte
+zusammen. Aktive Umsetzungen sind direkt an der Karte markiert.
+Bedienung und Betriebsdiagnose führen
 der [Studiovertrag](../set-design/studio-contract.md) und das
 [Runbook](../runbooks/set-design-studio.md).
 
@@ -1239,8 +1260,9 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   `packages/ai/src/runtime/` und `packages/engine/src/index-tests/mechanics/`,
   der Positionskartenvertrag unter `tests/specs/`. Sie werden damit regulär
   entdeckt. Gemeinsame Root-Fixtures bleiben für Web- und Pakettests erhalten.
-  Kavitation verwendet die gemeinsame Runzahlung, frische Restpfadfakten und
-  eine bedingte Development-Bewertung vor der Installation. Der nächste
+  Kavitation kostet fünf Credits bei der Installation. Die kostenlose
+  Aktivierung nach vollständigem Bruch nutzt die gemeinsame Kostenprüfung.
+  Die KI berücksichtigt Restpfad und Installationsvorbereitung. Der nächste
   Großauftrag teilt die Engine-Ertragsableitung mit dem vorgelagerten
   Score-/Defense-Horizont. Wir kennen deine Freunde übernimmt die deklarierten
   Zielmengen im bestehenden Punish-Owner bis zur exakt gebundenen Choice.
@@ -1299,8 +1321,8 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Draw-Fixtures erzeugen aktuelle native Zustände ohne historische Replay-Reparatur.
   Umsetzungsregeln verlangen ausdrücklich dieselbe fachliche Bewertung für
   alternative Aufrufarten und durchgängige Nachherfakten bei Effektfolgen.
-  Bastion und Danke für Ihren Besuch zeigen keinen neuen
-  funktionalen Befund. Kestrel verwendet denselben Austauschowner wie
+  Bei Bastion und der inzwischen abgelösten Operation „Danke für Ihren Besuch“
+  ergab die damalige Prüfung keinen neuen Befund. Kestrel verwendet denselben Austauschowner wie
   Modulwechsel; die dokumentierten Grenzen seiner strategischen Projektion
   bleiben ausdrücklich bestehen.
   Die vorausgegangene zufällige Fünferprüfung vom 06.12.2026 umfasst Bauhof Sieben 707,
@@ -1362,7 +1384,7 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Die gerenderte Chronik nennt tatsächliche Preise, Quellenabschaltung,
   Verzicht und nach Steuerunterbrechung abgeschlossene Ziehmengen aus den
   gemeinsamen öffentlichen Ergebnisrecords in DE/EN/FR und beiden Sichten.
-  Die aktuelle zufällige Fünferprüfung vom 06.12.2026 umfasst Lastregler 624,
+  Die damalige zufällige Fünferprüfung vom 06.12.2026 umfasste Lastregler 624,
   Keil 630, Rechenzeit zu vermieten 706, Atlas 699 und Falsch zugestellt 693.
   Die Auswahl stammt aus 42 zuvor ungeprüften Karten bei 107 registrierten
   Wartungsfenster-Karten (Seed `1962496362832987771`, Xorshift64\* mit
@@ -1373,8 +1395,8 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Breaker-/Pump- und Coverage-Planung; nativ bezahlt er bei fünf Credits
   zweimal den Stärkeschub und einmal den Bruch bis zum Zugriff. Bei vier
   Credits verschwendet er keinen Pump auf die unbezahlbare Gesamtfolge.
-  Falsch zugestellt verwendet gemeinsame Bedingungen, Installationshistorie
-  und geordnete Credit-Effekte samt vollständigem nativen KI-Ausspielen.
+  Der damalige Test von Falsch zugestellt verwendete die frühere
+  Installationsbedingung. Heute zählt der aktuelle Rezstatus.
   In diesen geprüften Pfaden ergibt sich kein neuer funktionaler Befund.
   Die Korrekturen für Atlas und Rechenzeit zu vermieten sind im Prüf-Worktree
   umgesetzt. Atlas teilt Engine-Übergang, Ganzbrettprojektion und positiven
@@ -1434,12 +1456,11 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   funktionaler Befund.
   Die Korrekturen bleiben im Worktree
   `codex/card-generics-audit-round16-20261206` bis zur Integrationsfreigabe.
-  Wieder am Netz verwendet einen an tatsächliche Installation, normalen
-  Wartungsabschluss, Kosten und aktuelle Handkapazität gebundenen Aufbau.
-  Ohne finanzierten Verbraucher beziehungsweise bei verbrauchtem Ersttrigger
-  entsteht kein allgemeiner Ziehmotor. Den
-  [Wartungs-Aufbauvertrag](../architecture/ai/runner-plan-contracts.md#vorbereitung-bedingter-wartungs-ziehbelohnungen)
-  führt der Runner-Planvertrag. Versiegelte Lieferung trennt Zugriff und
+  Die damalige Prüfung der Ziehbelohnung von Wieder am Netz ist überholt.
+  Heute bietet die Karte nach der ersten normalen Wartung im eigenen Zug
+  über alle Kopien einmal einen optionalen Run ohne zusätzliche Aktion an.
+  Der [Wartungsvertrag](../architecture/card-rules/maintenance-state.md#erster-normaler-wartungsabschluss)
+  führt die Reihenfolge mit Fremdwartung. Versiegelte Lieferung trennt Zugriff und
   aktuelle Ziehaktivierung nach ihrer kanonischen Fähigkeit. Der bestehende
   Handowner nutzt dafür den gemeinsamen Zieh-/Zonenproduzenten nach echten
   Quellenkosten, einschließlich Ersatz und nächster Pflichtbruttoreserve.
@@ -1465,9 +1486,9 @@ der [Studiovertrag](../set-design/studio-contract.md) und das
   Diese Prüfungen sind keine vollständigen Partien und belegen keine
   allgemeine Spielstärke.
 
-- [Planung für GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
-  mit lokalem ZIP-Fehlerbericht auf Basis der kompakten Laufzeit-IDs und
-  manuell eingereichtem GitHub-Issue als Meldeweg für V1.0.
+- [GitHub-Fehlermeldungen aus NETGRID](../architecture/live-match/github-bug-reporting-plan.md)
+  mit manueller Freigabe im Spiel, optionaler GitHub App für Servermeldungen
+  und Schutz vor mehrfacher Veröffentlichung. Der lokale ZIP-Export bleibt ein Vorschlag.
 - `docs/activities/inbox/`: offene kleine Findings und Nacharbeiten.
 - `docs/activities/in-progress/`: aktuell beanspruchte Pakete.
 - `docs/activities/done/`: nur kurzlebiger Abschluss-Slot; abgeschlossene Einzelpakete werden nach Rückführung des Ergebnisses entfernt.

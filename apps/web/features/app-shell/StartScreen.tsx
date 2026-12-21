@@ -10,10 +10,12 @@ import {
   User,
 } from "lucide-react";
 import { useTranslations } from "use-intl/react";
-import { AppBrand, ConnectionBadge, type ConnectionState } from "./AppShell";
+import { AppBrand, ConnectionStatus, type ConnectionState } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
 import { LobbyScreen, type LobbyScreenProps } from "../match-start/LobbyScreen";
 import { matchStartLobbyBlocksSetup } from "../../app/match-start";
+import { useProfilePortrait } from "../settings/ProfilePreferences";
+import { PlayerIdentity } from "../account/PlayerPortrait";
 const tabs = [
   ["play", "play", Play],
   ["games", "games", Gamepad2],
@@ -25,15 +27,20 @@ const tabs = [
 ] as const;
 export type EntryTab = (typeof tabs)[number][0];
 export function StartScreen({
+  reportCsrf,
+  practiceStatus,
   entryTab,
   onTab,
   accountActive,
+  accountName,
   topbarStickyEnabled,
   topbarRef,
   topbarHeightPx,
   colorScheme,
+  backgroundStyle,
   brand,
   statusLabel,
+  badgeState,
   statusText,
   connection,
   audioLab,
@@ -41,15 +48,20 @@ export function StartScreen({
   notice,
   panels,
 }: {
+  reportCsrf?: string | undefined;
+  practiceStatus?: ReactNode;
   entryTab: EntryTab;
   onTab: (tab: EntryTab) => void;
   accountActive: boolean;
+  accountName?: string | undefined;
   topbarStickyEnabled: boolean;
   topbarRef: Ref<HTMLElement>;
   topbarHeightPx: number;
   colorScheme: string;
+  backgroundStyle?: CSSProperties;
   brand: React.ComponentProps<typeof AppBrand>;
   statusLabel: string;
+  badgeState?: ConnectionState | "interrupted";
   statusText: string;
   connection: ConnectionState;
   audioLab?: ReactNode;
@@ -58,6 +70,7 @@ export function StartScreen({
   panels: Record<EntryTab, ReactNode>;
 }) {
   const navigationT = useTranslations("AppShell.navigation");
+  const portraitId = useProfilePortrait();
   const blocked =
     entryTab === "play" &&
     lobbyProps &&
@@ -66,6 +79,7 @@ export function StartScreen({
     <main
       className={`app ${topbarStickyEnabled ? "" : "topbarStickyDisabled"}`}
       data-theme={colorScheme}
+      style={backgroundStyle}
     >
       {audioLab}
       <header className="topbar" ref={topbarRef}>
@@ -73,9 +87,14 @@ export function StartScreen({
           <AppBrand {...brand} />
           <div className="topbarMeta">
             <AppRuntimeStatus statusLabel={statusLabel} />
-            <ConnectionBadge text={statusText} state={connection} />
           </div>
         </div>
+        {practiceStatus}
+        <ConnectionStatus
+          text={statusText}
+          state={badgeState ?? connection}
+          reportOptions={{ csrf: reportCsrf, area: blocked ? "lobby" : entryTab }}
+        />
       </header>
       <div className="setup v07Entry" data-testid="setup-screen">
         <nav
@@ -95,7 +114,11 @@ export function StartScreen({
               type="button"
               aria-current={entryTab === id ? "page" : undefined}
             >
-              <Icon size={16} />
+              {id === "account" && portraitId && accountName ? (
+                <PlayerIdentity portraitId={portraitId} name={accountName} />
+              ) : (
+                <Icon size={16} />
+              )}
               {navigationT(
                 id === "account" && accountActive ? "profile" : label,
               )}
@@ -106,15 +129,18 @@ export function StartScreen({
           <LobbyScreen
             key={lobbyProps.lobby.matchId}
             {...lobbyProps}
+            entryTab={entryTab}
             connection={connection}
           />
         ) : null}
-        <div
-          className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
-        >
-          {notice ? <p className="notice entryNotice">{notice}</p> : null}
-          {blocked ? null : panels[entryTab]}
-        </div>
+        {(!blocked || notice) && (
+          <div
+            className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
+          >
+            {notice ? <p className="notice entryNotice">{notice}</p> : null}
+            {blocked ? null : panels[entryTab]}
+          </div>
+        )}
       </div>
     </main>
   );

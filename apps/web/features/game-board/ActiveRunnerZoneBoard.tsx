@@ -2,12 +2,17 @@
 
 import { type SelectionId } from "../../lib/presented-player-view";
 import type { CSSProperties } from "react";
-import type { Side, VisibleCard, VisibleRunnerPaymentSupportAbility } from "@netgrid/shared";
+import type {
+  Side,
+  VisibleCard,
+  VisibleRunnerPaymentSupportAbility,
+} from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
 
 import type { BoardHighlight } from "../../app/action-cues";
 import {
+  attachedSpareParts,
   runnerRigCardInstanceMarker,
   type ActionContext,
 } from "../../app/action-board-ui";
@@ -16,9 +21,11 @@ import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { ActiveHandCards } from "./ActiveHandCards";
+import { bindTouchCardRow } from "./card-row-drag";
 import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
+import { useBoardCardRows } from "./board-card-order";
 import { SideZoneFrame, zoneSideClass } from "./ZoneFrame";
 import { HAND_CARD_ROW_GAP_PX } from "./hand-card-layout";
 import { zoneHighlighted } from "./board-view-helpers";
@@ -27,11 +34,7 @@ import {
   type HiddenResourcePaymentPreselection,
 } from "../../app/hidden-resource-payment-preselection";
 
-type RigGroup = {
-  key: string;
-  label: string;
-  cards: VisibleCard[];
-};
+import type { RigGroup } from "../../app/action-board/zones";
 
 type DiscardOption = {
   id: SelectionId;
@@ -96,8 +99,14 @@ export function ActiveRunnerZoneBoard({
   const fitZones = useFittedRows("zone");
   const fitRig = useFittedRows("rig");
   const zoneCardsStyle = useZoneCardStyle(fixedZoneStyle);
-  if (view.side !== "runner") return null;
   const runnerRig = view.own.rig ?? [];
+  const rowFor = useBoardCardRows(runnerRig, true);
+  if (view.side !== "runner") return null;
+  const groups = ownRigGroups.map((group) => ({
+    ...group,
+    ...rowFor(group.key, group.cards),
+  }));
+  const spareParts = attachedSpareParts(view);
 
   return (
     <div className="runnerGripHeapLayout" ref={fitZones}>
@@ -233,9 +242,12 @@ export function ActiveRunnerZoneBoard({
           onToggleCollapse={() => toggleBoardZoneCollapsed("runner:rig")}
           collapseLabel={t("rig")}
         >
-          {ownRigGroups.length > 0 ? (
-            <div className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups" ref={fitRig}>
-              {ownRigGroups.map((group) => (
+          {groups.length > 0 ? (
+            <div
+              className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups"
+              ref={fitRig}
+            >
+              {groups.map((group) => (
                 <div
                   className="rigGroup rigGroupHorizontal"
                   key={group.key}
@@ -245,7 +257,7 @@ export function ActiveRunnerZoneBoard({
                     <h3
                       className={`rigGroupSideLabel ${zoneSideClass("runner")}`}
                     >
-                      {group.label}
+                      {t(`groups.${group.key}`)}
                     </h3>
                     {group.key === "program" ? (
                       <span
@@ -262,7 +274,10 @@ export function ActiveRunnerZoneBoard({
                       </span>
                     ) : null}
                   </div>
-                  <div className="cards rigGroupCards rigGroupCardsFull">
+                  <div
+                    className="cards rigGroupCards rigGroupCardsFull"
+                    ref={bindTouchCardRow}
+                  >
                     {group.cards.length > 0 ? (
                       group.cards.map((card) => {
                         return (
@@ -270,11 +285,13 @@ export function ActiveRunnerZoneBoard({
                             key={card.instanceId}
                             hostCard={card}
                             rig={runnerRig}
+                            spareParts={spareParts}
                             renderCard={(rigCard) => {
                               const displayCard = enrichCard(rigCard);
                               return (
                                 <CardView
                                   card={displayCard}
+                                  {...group.dragProps(rigCard)}
                                   displayMode={cardDisplayMode}
                                   instanceMarker={runnerRigCardInstanceMarker(
                                     runnerRig,

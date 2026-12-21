@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Do not play Identity Donor as an action; instead, play it during the Corp's turn when you would suffer meat damage. Prevent that meat damage and give the Corp 2 Bad Publicity points. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
     localizations: {
+      fr: {
+        title: "Donneur d’identité",
+        rulesText:
+          "Ne jouez pas « Donneur d’identité » comme une action. Jouez-le plutôt pendant le tour de la Corpo, alors que vous devriez subir des dégâts physiques. Prévenez ces dégâts physiques et donnez 2 points de mauvaise publicité à la Corpo.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
+      },
       de: {
         title: "Identitätsspender",
         rulesText:

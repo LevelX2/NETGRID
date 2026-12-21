@@ -1,10 +1,13 @@
-import { Award, Save } from "lucide-react";
+import { Award, ChartColumn, Save } from "lucide-react";
 import type { ApiGameResultSummary, Side } from "@netgrid/shared";
 import { useId, useRef, useState } from "react";
-import { useFormatter, useTranslations } from "use-intl/react";
+import { useFormatter, useLocale, useTranslations } from "use-intl/react";
 
+import { formatLobbyTime } from "../match-start/lobby-format";
 import { ConfirmationDialog } from "../app-shell/ConfirmationDialog";
 import { Stat } from "../game-board/ResourceStrip";
+import { MatchDeckPerformanceDialog } from "./MatchDeckPerformanceDialog";
+import type { MatchDeckPerformanceSession } from "./match-deck-performance-client";
 import { shortDiagnosticsHash } from "./short-diagnostics-hash";
 import {
   gameStandingForResult,
@@ -24,12 +27,14 @@ export function GameOverModal({
   side,
   onDismiss,
   onNewMatch,
+  onForfeitSeries,
   onReplay,
   onNextSeriesGame,
   opponentName,
   playerName,
   retentionProtected,
   onRetentionProtection,
+  deckPerformanceSession,
   observerMode = false,
   nextSeriesPending = false,
 }: {
@@ -37,17 +42,24 @@ export function GameOverModal({
   side: Side;
   onDismiss(): void;
   onNewMatch(): void;
+  onForfeitSeries(): void;
   onReplay?: () => void;
   onNextSeriesGame?: () => void;
   opponentName?: string;
   playerName?: string;
   retentionProtected: boolean;
   onRetentionProtection(protectedValue: boolean): void;
+  deckPerformanceSession?: MatchDeckPerformanceSession;
   observerMode?: boolean;
   nextSeriesPending?: boolean;
 }) {
   const t = useTranslations("Results.gameOver");
+  const locale = useLocale();
+  const noticeT = useTranslations("Notices");
+  const performanceT = useTranslations("Decks.performance");
+  const [showPerformance, setShowPerformance] = useState(false);
   const [confirmingSeriesExit, setConfirmingSeriesExit] = useState(false);
+  const performanceButtonRef = useRef<HTMLButtonElement>(null);
   const exitButtonRef = useRef<HTMLButtonElement>(null);
   const sideName = (value: Side) => t(value);
   const playerLabel = (value: Side) => {
@@ -73,7 +85,10 @@ export function GameOverModal({
             side: sideName(result.winner),
           });
   const gameStanding = gameStandingForResult(result, side);
-  const winnerMotif = resultWinnerMotifFor(result.winner);
+  const winnerMotif =
+    result.series?.status === "abandoned"
+      ? undefined
+      : resultWinnerMotifFor(result.winner);
   const winnerMotifImage =
     winnerMotif === "runner"
       ? "/result-motifs/result-runner-victory.png"
@@ -85,30 +100,52 @@ export function GameOverModal({
   const playerSeriesLabel = observerMode ? t("aiA") : playerLabel(side);
   const opponentSeriesLabel = observerMode ? t("aiB") : playerLabel(opponent);
   const seriesHeadline =
-    series?.status === "finished"
-      ? series.viewerSeriesOutcome === "won"
-        ? t("seriesWon", { player: playerSeriesLabel })
-        : series.viewerSeriesOutcome === "lost"
-          ? t("seriesWon", { player: opponentSeriesLabel })
-          : t("seriesDraw")
-      : null;
+    series?.status === "abandoned"
+      ? t("seriesAbandoned")
+      : series?.status === "finished"
+        ? series.viewerSeriesOutcome === "won"
+          ? t("seriesWon", { player: playerSeriesLabel })
+          : series.viewerSeriesOutcome === "lost"
+            ? t("seriesWon", { player: opponentSeriesLabel })
+            : t("seriesDraw")
+        : null;
   const headlineText = seriesHeadline ?? outcomeText;
   const lastGameOutcomeText =
     result.winner === "draw"
       ? t("outcomeDrawShort")
       : t("sideWins", { side: sideName(result.winner) });
   const resultReason = t(`reason.${result.reason}`);
-  const reasonText = seriesHeadline
-    ? t("lastGame", { outcome: lastGameOutcomeText, reason: resultReason })
-    : resultReason;
+  const reasonText =
+    series?.seriesDecision === "both_offline" || series?.seriesDecision === "inactivity"
+      ? t(series.seriesDecision === "inactivity" ? "seriesInactivityReason" : "seriesOfflineReason")
+      : series?.seriesDecision === "no_show"
+        ? t("seriesNoShowReason", {
+            player:
+              series.viewerSeriesOutcome === "lost"
+                ? playerSeriesLabel
+                : opponentSeriesLabel,
+          })
+        : series?.seriesDecision === "forfeit"
+          ? t("seriesForfeitReason", {
+              player:
+                series.viewerSeriesOutcome === "lost"
+                  ? playerSeriesLabel
+                  : opponentSeriesLabel,
+            })
+          : seriesHeadline
+            ? t("lastGame", {
+                outcome: lastGameOutcomeText,
+                reason: resultReason,
+              })
+            : resultReason;
   const retentionLabel = retentionProtected
     ? t("removeReplayProtection")
     : t("protectReplay");
   const retentionTitle = retentionProtected
     ? t("removeReplayProtectionHelp")
     : t("protectReplayHelp");
-  const exitNeedsConfirmation = Boolean(onNextSeriesGame);
-  const exitLabel = exitNeedsConfirmation ? t("leaveSeries") : t("backToStart");
+  const exitNeedsConfirmation = Boolean(onNextSeriesGame) && !observerMode;
+  const exitLabel = exitNeedsConfirmation ? t("forfeitSeries") : t("backToStart");
   const showExitConfirmation = exitNeedsConfirmation && confirmingSeriesExit;
   const handleNewMatch = () => {
     if (exitNeedsConfirmation) {
@@ -123,7 +160,7 @@ export function GameOverModal({
   };
   const confirmSeriesExit = () => {
     setConfirmingSeriesExit(false);
-    onNewMatch();
+    onForfeitSeries();
   };
   return (
     <div className={`gameOverOverlay ${result.viewerOutcome}`}>
@@ -133,7 +170,7 @@ export function GameOverModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="game-over-title"
-        inert={showExitConfirmation}
+        inert={showExitConfirmation || showPerformance}
       >
         <div
           className={`gameOverHero ${winnerMotifImage ? "withVisualMotif" : ""}`}
@@ -142,12 +179,26 @@ export function GameOverModal({
             <p className="eyebrow">{t(`format.${result.matchFormat}`)}</p>
             <h2 id="game-over-title">{headlineText}</h2>
             <p>{reasonText}</p>
+            {series?.waitingUntil && (
+              <p role="status">
+                {t("seriesJoinBy", {
+                  time: formatLobbyTime(series.waitingUntil, locale),
+                })}
+              </p>
+            )}
+            {series?.inactivityUntil && (
+              <p role="status">
+                {t("seriesInactiveBy", {
+                  time: formatLobbyTime(series.inactivityUntil, locale),
+                })}
+              </p>
+            )}
           </div>
           <div className="gameOverScoreboard">
             {series ? (
               <MatchPointScore
                 title={t(
-                  series.status === "finished" ? "finalScore" : "interimScore",
+                  series.status === "finished" || series.status === "abandoned" ? "finalScore" : "interimScore",
                 )}
                 viewer={{
                   label: playerSeriesLabel,
@@ -190,7 +241,7 @@ export function GameOverModal({
               compact={Boolean(series)}
             />
           </div>
-          <ResultWinnerMotif motif={winnerMotif} />
+          {winnerMotif && <ResultWinnerMotif motif={winnerMotif} />}
         </div>
         <div className="gameOverStats">
           <Stat
@@ -231,6 +282,21 @@ export function GameOverModal({
                 {t("viewReplay")}
               </button>
             ) : null}
+            {deckPerformanceSession ? (
+              <button
+                className="button"
+                type="button"
+                aria-haspopup="dialog"
+                ref={performanceButtonRef}
+                onClick={(event) => {
+                  event.currentTarget.focus();
+                  setShowPerformance(true);
+                }}
+              >
+                <ChartColumn aria-hidden="true" size={15} />
+                {performanceT("title")}
+              </button>
+            ) : null}
             <button
               className="button"
               onClick={() => onRetentionProtection(!retentionProtected)}
@@ -264,11 +330,21 @@ export function GameOverModal({
           </div>
         </div>
       </section>
+      {showPerformance && deckPerformanceSession ? (
+        <MatchDeckPerformanceDialog
+          session={deckPerformanceSession}
+          observerMode={observerMode}
+          onDismiss={() => {
+            setShowPerformance(false);
+            requestAnimationFrame(() => performanceButtonRef.current?.focus());
+          }}
+        />
+      ) : null}
       {showExitConfirmation ? (
         <ConfirmationDialog
           request={{
-            title: t("leaveSeriesTitle"),
-            message: t("leaveSeriesConfirm"),
+            title: t("forfeitSeriesTitle"),
+            message: noticeT("betweenGamesConfirm"),
             confirmLabel: exitLabel,
             tone: "danger",
             onConfirm: confirmSeriesExit,
