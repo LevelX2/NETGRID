@@ -61,7 +61,7 @@ jobs:
             .repository.full_name == "LevelX2/NETGRID" and
             .head_repository.full_name == "LevelX2/NETGRID" and
             (.path == ".github/workflows/ci.yml" or .path == ".github/workflows/ci.yml@main") and
-            .event == "push" and
+            (.event == "workflow_dispatch" or .event == "push") and
             .head_branch == "main" and .head_sha == $sha and .conclusion == "success"
           ' "$RUNNER_TEMP/netgrid-release-run.json" >/dev/null
 

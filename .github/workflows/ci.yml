@@ -1,9 +1,6 @@
 name: NETGRID CI
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
     branches:
       - main
@@ -163,7 +160,8 @@ jobs:
 
   update-packages:
     name: Verified update packages for protected main
-    if: github.repository == 'LevelX2/NETGRID' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected
+    # Nightly reuses these tests and never produces update packages.
+    if: github.repository == 'LevelX2/NETGRID' && github.event_name == 'workflow_dispatch' && !inputs.nightly && github.ref == 'refs/heads/main' && github.ref_protected
     needs: [static-and-contracts, package-tests]
     uses: ./.github/workflows/netgrid-update-packages.yml
     secrets:
