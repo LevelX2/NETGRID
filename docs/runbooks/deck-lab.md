@@ -71,6 +71,44 @@ Die Befehle sind Einzelbeispiele. Nur gemeldete Fehlfälle wiederholen. Für rei
 - Bei der Abholung die Ausgabe `issues` mit Fall, Decks, Fehlertyp, gegebenenfalls Seite, zuständigem KI-Modul und Zustandsversion auswerten. Die Gegenprobe verändert keine Wertung. Auch ein nicht reproduzierter Fehler bleibt offen, bis ein ausdrückliches `retry` erfolgreich war. Bei einem bestätigten Programmfehler Ursache am ursprünglichen Fall untersuchen, Korrektur im eigenen Worktree prüfen und den geänderten Stand getrennt messen. Der Hintergrundprozess ändert keinen Code.
 - `pause ID`, `resume ID` und `stop ID` steuern einzelne Aufträge. `compare ID BASIS` liefert die Profile gemeinsamer gültiger Fälle in Argumentreihenfolge sowie die Zahl einseitig vorhandener Spiele und die Einstellungen beider Reihen.
 
+### Fehlerkorrektur durch Dot und gezielte Nachspiele
+
+1. **Offene Starts bestimmen.** Originalauftrag, Fallnummer, beide
+   Deckschnappschüsse, Match-ID, Seeds, Profile, Regeln und Limits sichern.
+   Den letzten Versuch und frühere Nachspiele mit der lokalen Wertung
+   abgleichen. Ein alter Auftrag kann nach erfolgreichem separatem Nachspiel
+   weiter `review` melden. Den Fehlerzähler daher nicht als Zahl der noch
+   fehlenden Wertungen übernehmen.
+2. **Nur die Fehler an Dot geben.** Im Netgrid-Space je Auftrag die offenen
+   Fehlstarts, den erreichbaren Code-Stand und die konkreten Befunde ablegen.
+   Gleiche Fehlercodes nach Seite, Zeitpunkt und zuständigem Modul trennen.
+   Dot untersucht zunächst einen passenden Einzelfall je vermuteter Ursache,
+   korrigiert sie und prüft sie gezielt mit einer Gegenprobe. Weitere
+   Beispiele nur bei eigener offener Frage. Nach einem Fix weder die Serie
+   noch die Fehlerliste neu starten. Abgeschlossene Fälle bleiben erledigt.
+3. **Lokal nachspielen.** Nach Prüfung und Übernahme des Patches nur noch
+   offene Originalstarts einzeln mit unveränderten Eingaben prüfen. Das
+   normale `retry` benutzt den eingefrorenen Simulator des alten Auftrags.
+   Für einen neuen Build einen separat gebundenen Nachlauf verwenden.
+   Vorher und nachher Eingabe, Simulator, Revision, Ergebnis und gegebenenfalls
+   Fehlerstelle dokumentieren. Eine neue Fehlerstelle getrennt beurteilen.
+4. **Einmalig werten.** Ein reguläres Ende mit passender Einzelmessung,
+   Zügen beider Seiten, gültigem Replay und übereinstimmendem Endzustand
+   kann die fehlende Beobachtung ersetzen. Vor einer Übernahme über
+   Buildgrenzen die Originalzuordnung explizit prüfen, da die Revision
+   zum Stichprobenschlüssel gehört. Den tatsächlichen Build speichern.
+   Die allgemeine Wertung darf mehrere Builds enthalten. Für gezielte
+   Änderungsvergleiche die Stände getrennt ausweisen. Reine Diagnose- und
+   Kontrollpartien, Fehler und manuell gestoppte Spiele bleiben ungewertet.
+
+Der Dispatcher arbeitet die eingereihten Aufträge ab. Bei Nachschub die
+vorhandenen und wartenden Paarungen berücksichtigen und frische Seedgruppen
+verwenden. Vor einem Standwechsel einen laufenden Auftrag zu Ende spielen
+lassen. Nur wartende Aufträge ohne bisherigen Versuch ersetzen und dabei
+Decks, Positionen, Format, Profile, Limits und Startwerte abgleichen.
+Eine neue Revision im Hauptcheckout aktualisiert keine gespeicherten
+Simulatoren. Die Warteschlange erzeugt selbst keine neuen Serien.
+
 ## Ablage und Übernahme
 
 Index und Sperre liegen lokal unter `data/local/deck-lab/` des Hauptcheckouts. Jeder Auftrag erhält ein [eigenes Arbeitsverzeichnis](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs) unter `Selfplay`. Darin liegen der aufgelöste Plan, der mit esbuild eingefrorene Simulator und `lab.sqlite`. Der Simulator benötigt bei der Wiederaufnahme die gebundene Node-Version. Die App auf den Standardports bleibt unberührt. Arbeitspfade und Berichte erhalten, solange sie für Wiederaufnahme oder Nachweise gebraucht werden.
