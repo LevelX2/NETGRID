@@ -18,6 +18,8 @@ If a second device cannot connect, check that it is on the same private network 
 
 Choose the Linux server package if your group plays from different locations. The administrator provides a shared HTTPS address, manages accounts and invitations, and looks after backups and updates. Players sign in through their browsers.
 
+For a new server, the [Debian package](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/linux-release-output.md#debian-paket-für-eine-neuinstallation) provides guided setup on supported Debian and Ubuntu hosts. The operator supplies a domain, nginx and a valid TLS certificate. Existing manual deployments keep their own setup and [update procedure](Server-administration.md#choose-the-update-procedure). The package does not take over a manual installation.
+
 Accounts, saved decks and match history belong to the installation that created them. Signing in to a different server does not transfer them. Personal image packs stay in the browser and must be imported separately for each site.
 
 ## Downloads and setup references
@@ -28,4 +30,4 @@ Use the [release notes](https://github.com/LevelX2/NETGRID/releases) for the ava
 - [Linux deployment and updates](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/linux-release-output.md) and [account administration](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/account-alpha-operations.md)
 - [Run from source](https://github.com/LevelX2/NETGRID/blob/main/README.md#local-start) for development
 
-[Back to the guide](Home.md)
+[Your first game](Your-first-game.md) · [Server administration](Server-administration.md) · [Contents](Home.md)

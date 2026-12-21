@@ -2,28 +2,40 @@
 
 NETGRID lets you play the classic Netrunner card game in a browser. As the Runner, break into data forts and steal agendas. As the Corp, protect your forts with ICE and advance agendas before the Runner finds them.
 
-**Received a game link?** Open it in your browser. If the server requires an account, sign in with an account for that server. You need a separate account invitation to register.
+**Received a game link?** Open it in your browser. If the server requires a sign-in, use your account for that server. Ask the host for an account invitation if you still need to register.
 
-## Start here
+**Playing solo?** [Set up NETGRID on your PC](Installation.md#one-windows-pc) and [play your first game](Your-first-game.md). To watch a game before taking a side, try [AI vs AI](AI-and-replays.md#watch-a-game).
 
-| I want to… | Where to go |
+## Contents
+
+### Get started
+
+| Guide | What you can do |
 | --- | --- |
-| Play against the AI on my own PC, invite someone on my home network or host a private server | [Installation and hosting](Installation.md) |
-| Pick a set, find a compatible deck or understand the format check | [Card sets and formats](Card-sets-and-formats.md) |
-| Understand legal actions, what the AI can see and how replays work | [Technical overview](Technical-overview.md) |
-| See what is planned for play, the interface and server administration | [Roadmap](Roadmap.md) |
+| [Installation and hosting](Installation.md) | Choose a Windows setup for one PC or a LAN, or host a private Linux server. |
+| [Your first game](Your-first-game.md) | Choose a side, play an opening turn, follow a run and invite a friend. |
 
-## Play your first game
+### Cards and play
 
-1. Choose **Human vs AI** and pick Runner or Corp. Start with the Original Set and the suggested standard decks.
-2. Open the deck guide to see what your deck is trying to do. Start the match and decide whether to keep your opening hand.
-3. On your turn, select a card to see what you can do with it. When a run reaches ICE, check the actions offered for that encounter. The game log records the result.
+| Guide | What you can do |
+| --- | --- |
+| [Card sets and formats](Card-sets-and-formats.md) | Choose your card pool and compare Unlimited, Revised Constructed and 1/15. |
+| [Deck building](Deck-building.md) | Adapt a standard deck and check why a saved deck may be unavailable. |
+| [Personal card images](Personal-card-images.md) | Use your own scans, switch artwork and keep a backup. |
+| [AI and replays](AI-and-replays.md) | Pause a simulation or revisit a turning point in a finished game. |
 
-Prefer to watch first? Choose **AI vs AI** and pause during a run. Step through the encounter to see when the Corp can rez ICE and when the Runner can use an icebreaker.
+### Hosting and help
 
-## More help
+| Guide | What you can do |
+| --- | --- |
+| [Server administration](Server-administration.md) | Invite players, plan downtime and choose the right update procedure. |
+| [FAQ and troubleshooting](FAQ-and-troubleshooting.md) | Resolve problems with connections, decks, images and replays. |
 
-- [Game modes and controls](https://github.com/LevelX2/NETGRID/blob/main/README.md#gameplay) covers series, player clocks and trace rules.
-- [Personal card images](https://github.com/LevelX2/NETGRID/blob/main/README.md#local-card-images) explains how to play with your own scans.
-- [Multiplayer and accounts](https://github.com/LevelX2/NETGRID/blob/main/README.md#multiplayer-accounts-and-history) covers joining, reconnecting and reviewing past matches.
-- [Releases](https://github.com/LevelX2/NETGRID/releases) lists published builds, downloads and release notes.
+### About NETGRID
+
+| Guide | What you can do |
+| --- | --- |
+| [Technical overview](Technical-overview.md) | Follow an action through the engine and see what each player and the AI can know. |
+| [Roadmap](Roadmap.md) | Explore plans for the interface, AI, Sealed, Draft, tournaments, rankings and updates. |
+
+[Project overview](https://github.com/LevelX2/NETGRID#readme) · [Releases and downloads](https://github.com/LevelX2/NETGRID/releases)

@@ -11,6 +11,8 @@ The **card pool** determines which sets you can draw from. The **format** determ
 
 Choose one set or combine several. For a first game, try the Original Set. To explore an expansion, add it to the pool and check which standard decks become available. The card catalogue lets you inspect individual cards, their rules and the decks that use them.
 
+![The card catalogue shows Arena Champion with its strength, rez cost and subroutines](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-cards.jpg)
+
 ## Constructed formats
 
 | Format | What to watch for |
@@ -23,6 +25,6 @@ If a deck disappears after you change the pool or format, check whether it uses 
 
 ## Cards on screen
 
-You can choose the card language separately from the interface language. [Personal image packs](https://github.com/LevelX2/NETGRID/blob/main/README.md#local-card-images) change the artwork you see. If the text on an older printing differs from the current rules, the game follows the rules engine.
+You can choose the card language separately from the interface language. [Personal image packs](Personal-card-images.md) change the artwork you see. If the text on an older printing differs from the current rules, the game follows the rules engine.
 
-[Deck validation reference in German](https://github.com/LevelX2/NETGRID/blob/main/docs/architecture/deck-library/format-validation.md) · [Back to the guide](Home.md)
+[Deck validation reference in German](https://github.com/LevelX2/NETGRID/blob/main/docs/architecture/deck-library/format-validation.md) · [Deck building](Deck-building.md) · [Contents](Home.md)

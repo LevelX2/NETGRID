@@ -21,4 +21,4 @@ NETGRID records actions and random draws so it can reproduce a game with the sam
 
 The host stores matches, accounts and account decks. Personal card images stay in the browser that imported them. Two players can see different illustrations of the same card while the engine applies the same rules.
 
-[Architecture index in German](https://github.com/LevelX2/NETGRID/blob/main/docs/architecture/README.md) · [Technology](https://github.com/LevelX2/NETGRID/blob/main/README.md#technology) · [Back to the guide](Home.md)
+[Architecture index in German](https://github.com/LevelX2/NETGRID/blob/main/docs/architecture/README.md) · [Technology](https://github.com/LevelX2/NETGRID/blob/main/README.md#technology) · [AI and replays](AI-and-replays.md) · [Contents](Home.md)
