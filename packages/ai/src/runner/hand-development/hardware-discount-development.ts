@@ -28,15 +28,23 @@ export function runnerHardwareDiscountDevelopments(
       )
       .map((card) => card.instanceId),
   );
-  return input.legalActions.flatMap((action) => {
+  const bestBySource = new Map<
+    string,
+    {
+      signal: RunnerDevelopmentSignal;
+      remainingCredits: number;
+      remainingClicks: number;
+    }
+  >();
+  for (const action of input.legalActions) {
     const quote = action.runnerInstallDiscountQuote;
     if (
       quote?.assumption !== "native_source_install_then_known_grip_hardware" ||
       !quote.complete
     )
-      return [];
+      continue;
     const source = hand.find((c) => c.instanceId === action.source && c.known);
-    if (!source?.definitionId) return [];
+    if (!source?.definitionId) continue;
     const selected = admittedInstallDiscountPreparation(input, action, useful);
     if (
       !selected ||
@@ -47,9 +55,26 @@ export function runnerHardwareDiscountDevelopments(
         ),
       ).size < 2
     )
-      return [];
-    return [
-      {
+      continue;
+
+    const value = 200 + (selected.savedCredits - quote.sourceCost.credits) * 50;
+    const previous = bestBySource.get(source.instanceId);
+    // Native payment variants compete for the same setup plan. Keep the
+    // concrete offer that was actually quoted, not a merged action binding.
+    if (
+      previous &&
+      (previous.signal.value > value ||
+        (previous.signal.value === value &&
+          (previous.remainingCredits > selected.creditsAfterPreparation ||
+            (previous.remainingCredits === selected.creditsAfterPreparation &&
+              previous.remainingClicks >= selected.clicksAfterPreparation))))
+    )
+      continue;
+
+    bestBySource.set(source.instanceId, {
+      remainingCredits: selected.creditsAfterPreparation,
+      remainingClicks: selected.clicksAfterPreparation,
+      signal: {
         developmentId: `hardware-discount-source:${source.instanceId}`,
         definitionId: source.definitionId,
         targetKind: "capability",
@@ -61,10 +86,11 @@ export function runnerHardwareDiscountDevelopments(
         semanticActionTypes: ["install.card"],
         actionIds: [action.actionId],
         priorityClass: "P3",
-        value: 200 + (selected.savedCredits - quote.sourceCost.credits) * 50,
+        value,
         evidenceCode:
           "runner_exact_hardware_discount_prefix_saves_credits_after_setup",
-      } satisfies RunnerDevelopmentSignal,
-    ];
-  });
+      },
+    });
+  }
+  return [...bestBySource.values()].map(({ signal }) => signal);
 }

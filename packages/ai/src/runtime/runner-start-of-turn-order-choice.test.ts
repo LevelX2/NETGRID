@@ -421,4 +421,110 @@ describe("Runner start-of-turn order choice", () => {
     expect(replay.ok).toBe(true);
     expect(hashGameState(replay.state)).toBe(hashGameState(result.state));
   });
+  it("binds the native hardware reserve roll source without guessing its result", () => {
+    const agent = 1039;
+    const kelp = 1055;
+    const runnerDeck = {
+      ...ONR_V1_9_9_RUNNER_DECK,
+      cards: [
+        ...ONR_V1_9_9_RUNNER_DECK.cards.filter(
+          (card) => card.id !== agent && card.id !== kelp,
+        ),
+        { id: agent, quantity: 1 },
+        { id: kelp, quantity: 1 },
+      ],
+    };
+    let state = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "diagnostic-kelp-order",
+        runnerDeck,
+        corpDeck: ONR_V1_9_9_CORP_DECK,
+      }),
+    );
+    state.runner.credits = 15;
+    function install(id: number) {
+      const instance = moveRunnerCardToGrip(state, id);
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "install_card" && a.source === instance,
+      );
+      return instance;
+    }
+    const agentId = install(agent),
+      kelpId = install(kelp);
+    state.cardInstances[kelpId]!.counters = { bit: 1 };
+    const pending = toRunnerTurn(
+      apply(state, "runner", (a) => a.type === "end_turn"),
+    );
+    const view = (s: typeof state) =>
+      buildAiDecisionInput(s, "runner", {
+        difficulty: "hard",
+        ownDeckSnapshot: {
+          deckSnapshotId: runnerDeck.id,
+          side: "runner",
+          cards: runnerDeck.cards.map(({ id, quantity }) => ({
+            cardId: id,
+            quantity,
+          })),
+        },
+      });
+    const input = view(pending);
+    const choice = input.playerView.pendingChoice!;
+    expect(choice.source).toBe("runner_start.order:" + pending.stateVersion);
+    expect(choice.options.map((o) => o.value).sort()).toEqual(
+      [agentId, kelpId].sort(),
+    );
+    const absent = structuredClone(input);
+    absent.playerView.own.rig = absent.playerView.own.rig!.filter(
+      (c) => c.instanceId !== agentId,
+    );
+    expect(() => chooseAiAction(absent)).toThrow("window_origin_missing");
+    function decide(s: typeof state) {
+      const d = chooseAiAction(view(s));
+      if (!d.actionId || !d.selectedChoices)
+        throw Error("missing native choice");
+      const r = applyAction(s, {
+        matchId: s.matchId,
+        side: "runner",
+        actionId: d.actionId,
+        clientKnownStateVersion: s.stateVersion,
+        selectedChoices: d.selectedChoices,
+      });
+      if (!r.ok) throw Error(r.error.code);
+      return { d, state: r.state };
+    }
+    const order = decide(pending);
+    expect(order.d.selectedChoices?.selectedOptionIds).toEqual([
+      `source_${kelpId}`,
+    ]);
+    expect(
+      order.d.decisionDebug?.planFirstDecision?.executionOrigin,
+    ).toMatchObject({
+      rootPlanInstanceId: "rules",
+      leafPlanInstanceId: "rules.window_resolution",
+      stateVersion: pending.stateVersion,
+    });
+    expect(order.state.runner.credits - pending.runner.credits).toBe(1);
+    expect(order.state.pendingChoice?.source).toBe(
+      "runner_start.hardware_reserve_roll",
+    );
+    expect(order.state.pendingChoice?.sourceCardInstanceId).toBe(agentId);
+    expect(order.state.cardInstances[agentId]!.counters?.bit ?? 0).toBe(0);
+    const rolled = decide(order.state);
+    expect(rolled.d.selectedChoices?.selectedOptionIds).toEqual(["roll"]);
+    expect([1, 2, 3]).toContain(
+      rolled.state.cardInstances[agentId]!.counters?.bit,
+    );
+    expect(rolled.state.runner.credits).toBe(order.state.runner.credits);
+    expect(
+      replayEvents(
+        pending,
+        rolled.state.eventLog.slice(pending.eventLog.length),
+      ),
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashGameState(rolled.state),
+    });
+  });
 });
