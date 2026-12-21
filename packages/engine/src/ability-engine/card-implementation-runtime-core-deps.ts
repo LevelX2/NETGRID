@@ -170,6 +170,10 @@ export type CardImplementationRuntimeCoreDependencies = {
     sourceDefinitionId: CardDefinition["id"],
     installation?: LegalAction,
   ) => void;
+  canStartRunOnServer: (
+    state: GameState,
+    serverId: Exclude<ServerId, "new_remote">,
+  ) => boolean;
   startRun: (
     state: GameState,
     legalAction: LegalAction,

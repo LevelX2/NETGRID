@@ -3,6 +3,8 @@ import {
   createGame,
   getLegalActions,
   getPlayerView,
+  hashState,
+  replayEvents,
 } from "@netgrid/engine";
 import {
   ORIGINALSET_DEFAULT_DECKS,
@@ -21,6 +23,12 @@ import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { activeRunRootPlan } from "../run-window/run-window-origin";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+
+import {
+  addRezzedCorpIceForTest,
+  addRezzedCorpRootForTest,
+} from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { applyChoice } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 const demolition = 163;
 const dwarf = 233;
@@ -57,6 +65,7 @@ function fixture(
   serverId: "rd" | "r1" = "rd",
   credits = expensive ? 60 : 21,
   wallCount = 2,
+  redirect = false,
 ) {
   const decks = ORIGINALSET_DEFAULT_DECKS;
   const runnerDeck = {
@@ -126,6 +135,10 @@ function fixture(
   state.phase = "runner_action_phase";
   state.activeSide = "runner";
   state.timingPoint = "runner_action.main";
+  const siren = redirect
+    ? addRezzedCorpRootForTest(state, 132, "r2", "demolition_siren")
+    : undefined;
+  if (siren) addRezzedCorpIceForTest(state, 449, "r2", "demolition_dest_wall");
   const actions = getLegalActions(state, "runner");
   const selected = actions.find(
     (action) =>
@@ -153,7 +166,7 @@ function fixture(
     (target) => target.actionId === `rs.${serverId}`,
   );
   if (!eventTarget || !normal) throw Error("Missing native comparison routes");
-  return { state, input, selected, eventTarget, normal, runnerDeck, corpDeck };
+  return { state, input, selected, eventTarget, normal, runnerDeck, corpDeck, siren };
 }
 
 describe("Demolition Run's native successful-run replacement", () => {
@@ -387,6 +400,62 @@ describe("Demolition Run's native successful-run replacement", () => {
       state.corp.servers.find((server) => server.id === "rd")?.ice,
     ).toEqual([]);
     expect(state.runner.tags).toBe(3);
+  });
+
+  it("does not reuse the original demolition quote after a native Siren redirect", () => {
+    const { state, input, selected, eventTarget, siren } = fixture(
+      true,
+      "rd",
+      60,
+      2,
+      true,
+    );
+    expect(selected.payload).toMatchObject({
+      runnerFortIceTrashServerId: "rd",
+      runnerFortIceTrashRezzedIceCount: 2,
+    });
+    expect(eventTarget.runStartRedirects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          targetServerId: "r2",
+          sourceCardInstanceId: siren,
+        }),
+      ]),
+    );
+    expect(eventTarget.runActionProjection.accessReplacement).toBe(
+      "trash_rezzed_ice_on_fort_and_tag_runner",
+    );
+    expect(eventTarget.multiaccessAvailable).toBe(false);
+    const started = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: selected.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!started.ok) throw Error(started.error.code);
+    const redirected = applyChoice(started.state, "corp", `redirect_${siren}`);
+    expect(redirected.run?.attackedServerId).toBe("r2");
+    expect(
+      getPlayerView(redirected, "runner").run?.successfulRunFortIceTrashQuote,
+    ).toMatchObject({
+      serverId: "r2",
+      rezzedIceCount: 1,
+      tagsAdded: 3,
+      stateVersion: redirected.stateVersion,
+    });
+    expect(
+      replayEvents(state, redirected.eventLog.slice(state.eventLog.length)),
+    ).toMatchObject({
+      ok: true,
+      actualFinalStateHash: hashState(redirected),
+    });
+    const forged = structuredClone(input);
+    forged.legalActions.find(
+      (a) => a.actionId === selected.actionId,
+    )!.payload!.runnerFortIceTrashServerId = "r2";
+    expect(() => evaluateRunnerRunTargets({ input: forged })).toThrow(
+      "runner_fort_ice_trash_replacement_quote_invalid",
+    );
   });
 
   it("does not silently assign an ordinary access when the bound quote is missing", () => {
