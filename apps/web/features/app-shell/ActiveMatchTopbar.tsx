@@ -271,7 +271,11 @@ export function ActiveMatchTopbar({
         </div>
       ) : null}
       <ServerOverview
-        csrf={reportOptions.csrf}
+        csrf={
+          reportOptions.publicReporting === false
+            ? undefined
+            : reportOptions.csrf
+        }
         seatBlocked={seatBlocked}
         noticeTarget={hidden ? noticeTarget : null}
       />

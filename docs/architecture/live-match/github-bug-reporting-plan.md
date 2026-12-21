@@ -243,3 +243,13 @@ Für die Umsetzung gelten die fokussierten Web- und Servertests, Typechecks
 der betroffenen Pakete, `corepack pnpm check:i18n` und `git diff --check`.
 Die Freigabe erhält gezielte Hidden-Info- und Projektionstests. Der
 Browserlauf verwendet isolierte Ports und Daten.
+
+## Implementierter privater Diagnoseweg
+
+Für freiwillige Diagnosen gilt der getrennte
+[private Diagnoseweg](../../runbooks/private-diagnostic-reports.md), nicht
+der oben dokumentierte historische ZIP-Vorschlag. Öffentliche Issues
+enthalten niemals vollständige Spielberichte oder private Abruflinks.
+Eine serverseitig gebundene Vorgangsreferenz darf in beiden Meldungen
+stehen, gewährt aber keinen Zugriff. Die bisherige Freigabe des öffentlichen
+Textes und die private Einwilligung bleiben voneinander unabhängig.

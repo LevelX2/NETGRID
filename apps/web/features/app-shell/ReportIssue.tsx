@@ -1,29 +1,45 @@
 "use client";
 import type { ApiIssueArea } from "@netgrid/shared";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Bug, ExternalLink, X } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import { NETGRID_BUILD_INFO } from "../../lib/app-build-info";
 import { accountRequest, AccountClientError } from "../account/account-client";
+
+import {
+  PrivateIssueDiagnostics,
+  type IssueDiagnosticMatch,
+} from "./PrivateIssueDiagnostics";
 
 type ReportKind = "bug" | "feedback";
 type MatchVersions = { matchVersion: number; stateVersion: number };
 export type ReportOptions = {
   csrf?: string | undefined;
   area: ApiIssueArea;
+  publicReporting?: boolean | undefined;
+  privateDiagnostics?: boolean | undefined;
   match?: MatchVersions | undefined;
+  diagnosticSeat?: Pick<IssueDiagnosticMatch, "matchId" | "side"> & {
+    seatToken: string;
+  };
 };
 const issues = "https://github.com/LevelX2/NETGRID/issues";
 export function ReportIssue({
   csrf,
   match,
+  diagnosticSeat,
+  publicReporting = true,
+  privateDiagnostics = false,
   area,
 }: ReportOptions & { csrf: string }) {
   const t = useTranslations("IssueReport");
+  const title = t(publicReporting ? "title" : "diagnostics.title");
   const modal = useRef<HTMLDialogElement>(null);
   const [snapshot, setSnapshot] = useState<{
     area: ApiIssueArea;
     match: MatchVersions | undefined;
+    diagnosticMatch: IssueDiagnosticMatch | undefined;
+    seatToken: string | undefined;
   }>();
   const [kind, setKind] = useState<ReportKind>("bug");
   const [description, setDescription] = useState("");
@@ -34,21 +50,88 @@ export function ReportIssue({
   const [busy, setBusy] = useState(false);
   const [consent, setConsent] = useState(false);
   const [unconfirmed, setUnconfirmed] = useState(false);
+  const [diagnosticReference, setDiagnosticReference] = useState<string>();
+  const [diagnosticBusy, setDiagnosticBusy] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [previewLines, setPreviewLines] = useState<string[]>();
+  const bindDiagnosticReference = useCallback(
+    (reference: string | undefined) => {
+      setDiagnosticReference(reference);
+      // The public payload changed, regardless of private consent.
+      setConsent(false);
+    },
+    [],
+  );
+  const matchChanged =
+    snapshot?.diagnosticMatch !== undefined &&
+    (snapshot.diagnosticMatch.matchId !== diagnosticSeat?.matchId ||
+      snapshot.diagnosticMatch.side !== diagnosticSeat.side ||
+      snapshot.seatToken !== diagnosticSeat.seatToken);
   const webBuild = NETGRID_BUILD_INFO.buildNumber;
+  const reportedWebBuild = /^\d{1,12}$/.test(webBuild) ? webBuild : undefined;
   const version =
     "NETGRID " +
     NETGRID_BUILD_INFO.productVersion +
-    " · Web " +
-    webBuild +
+    (reportedWebBuild ? " · Web " + reportedWebBuild : "") +
     (snapshot?.match
       ? " · MatchVersion " +
         snapshot.match.matchVersion +
         " · StateVersion " +
         snapshot.match.stateVersion
       : "");
-  const ready = description.trim().length >= 10 && !busy;
+  const publicDiagnosticReference =
+    privateDiagnostics && !matchChanged ? diagnosticReference : undefined;
+  useEffect(() => {
+    setPreviewLines(undefined);
+    if (!publicReporting || !dialogOpen || !snapshot || diagnosticBusy) return;
+    const controller = new AbortController();
+    void accountRequest<{ lines: string[] }>(
+      fetch,
+      "/api/account/issues/preview",
+      {
+        method: "POST",
+        headers: { "x-netgrid-csrf": csrf },
+        signal: controller.signal,
+        body: JSON.stringify({
+          webBuild: reportedWebBuild,
+          area: snapshot.area,
+          ...snapshot.match,
+          diagnosticReference: publicDiagnosticReference,
+        }),
+      },
+    )
+      .then(({ lines }) => {
+        if (
+          !controller.signal.aborted &&
+          Array.isArray(lines) &&
+          lines.every((line) => typeof line === "string")
+        )
+          setPreviewLines(lines);
+      })
+      .catch(() => {
+        // The client-reported values stay visible if server preview is unavailable.
+      });
+    return () => controller.abort();
+  }, [
+    publicReporting,
+    dialogOpen,
+    csrf,
+    snapshot,
+    publicDiagnosticReference,
+    reportedWebBuild,
+    diagnosticBusy,
+  ]);
+  const ready = description.trim().length >= 10 && !busy && !diagnosticBusy;
   async function publish() {
-    if (!snapshot || !consent || !ready || number || unconfirmed) return;
+    if (
+      !publicReporting ||
+      !snapshot ||
+      !consent ||
+      !ready ||
+      number ||
+      unconfirmed
+    )
+      return;
     setBusy(true);
     setStatus(undefined);
     try {
@@ -61,10 +144,13 @@ export function ReportIssue({
         body: JSON.stringify({
           kind,
           text: description.trim(),
-          webBuild,
+          webBuild: reportedWebBuild,
           confirmed: true,
           area: snapshot.area,
           ...snapshot.match,
+          ...(publicDiagnosticReference
+            ? { diagnosticReference: publicDiagnosticReference }
+            : {}),
         }),
       });
       if (
@@ -92,11 +178,20 @@ export function ReportIssue({
       <button
         className="button iconOnly"
         type="button"
-        aria-label={t("title")}
-        title={t("title")}
+        aria-label={title}
+        title={title}
         onClick={() => {
           setSnapshot({
             area,
+            diagnosticMatch: match &&
+              diagnosticSeat && {
+                matchId: diagnosticSeat.matchId,
+                side: diagnosticSeat.side,
+                matchVersion: match.matchVersion,
+                stateVersion: match.stateVersion,
+              },
+            seatToken:
+              match && diagnosticSeat ? diagnosticSeat.seatToken : undefined,
             match: match && {
               stateVersion: match.stateVersion,
               matchVersion: match.matchVersion,
@@ -108,6 +203,9 @@ export function ReportIssue({
           setConsent(false);
           setNumber(undefined);
           setUnconfirmed(false);
+          setDiagnosticReference(undefined);
+          setDiagnosticBusy(false);
+          setDialogOpen(true);
           modal.current?.showModal();
         }}
       >
@@ -116,62 +214,97 @@ export function ReportIssue({
       <dialog
         className="issueReport"
         ref={modal}
-        aria-label={t("title")}
+        aria-label={title}
         onCancel={(event) => {
-          if (busy) event.preventDefault();
+          if (busy || diagnosticBusy) event.preventDefault();
         }}
+        onClose={() => setDialogOpen(false)}
         onKeyDown={(event) => event.stopPropagation()}
       >
         <div className="issueReportContent">
           <header>
-            <h2>{t("title")}</h2>
+            <h2>{title}</h2>
             <button
               className="button iconOnly"
               type="button"
-              disabled={busy}
+              disabled={busy || diagnosticBusy}
               onClick={() => modal.current?.close()}
               aria-label={t("close")}
             >
               <X size={17} />
             </button>
           </header>
-          <p>{t("privacy")}</p>
-          <label>
-            {t("kind")}
-            <select
-              value={kind}
-              disabled={busy || !!number || unconfirmed}
-              onChange={(event) => {
-                setKind(event.target.value === "feedback" ? "feedback" : "bug");
-                setConsent(false);
-                setStatus(undefined);
-              }}
-            >
-              <option value="bug">{t("bug")}</option>
-              <option value="feedback">{t("feedback")}</option>
-            </select>
-          </label>
-          <label>
-            {t(kind === "feedback" ? "feedbackDescription" : "description")}
-            <textarea
-              rows={6}
-              maxLength={1600}
-              placeholder={t(kind === "feedback" ? "feedbackPrompt" : "prompt")}
-              value={description}
-              readOnly={busy || !!number || unconfirmed}
-              onChange={(event) => {
-                setDescription(event.target.value);
-                setConsent(false);
-                setStatus(undefined);
-              }}
-            />
-          </label>
+          {publicReporting && (
+            <>
+              <p>{t("privacy")}</p>
+              {publicDiagnosticReference && (
+                <small>{t("diagnostics.publicReference")}</small>
+              )}
+              <label>
+                {t("kind")}
+                <select
+                  value={kind}
+                  disabled={busy || !!number || unconfirmed}
+                  onChange={(event) => {
+                    setKind(
+                      event.target.value === "feedback" ? "feedback" : "bug",
+                    );
+                    setConsent(false);
+                    setStatus(undefined);
+                  }}
+                >
+                  <option value="bug">{t("bug")}</option>
+                  <option value="feedback">{t("feedback")}</option>
+                </select>
+              </label>
+              <label>
+                {t(kind === "feedback" ? "feedbackDescription" : "description")}
+                <textarea
+                  rows={6}
+                  maxLength={1600}
+                  placeholder={t(
+                    kind === "feedback" ? "feedbackPrompt" : "prompt",
+                  )}
+                  value={description}
+                  readOnly={busy || !!number || unconfirmed}
+                  onChange={(event) => {
+                    setDescription(event.target.value);
+                    setConsent(false);
+                    setStatus(undefined);
+                  }}
+                />
+              </label>
+            </>
+          )}
           {snapshot && (
             <small>{t("area", { name: t(`areas.${snapshot.area}`) })}</small>
           )}
-          <small>{version}</small>
+          {previewLines ? (
+            <div data-testid="issue-public-metadata">
+              {previewLines.map((line) => (
+                <div key={line}>
+                  <small>{line}</small>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <small>{version}</small>
+          )}
           {snapshot?.match && <small>{t("clock")}</small>}
-          {!number && !unconfirmed && (
+          {privateDiagnostics && dialogOpen && snapshot && (
+            <PrivateIssueDiagnostics
+              csrf={csrf}
+              seatToken={snapshot.seatToken}
+              area={snapshot.area}
+              match={snapshot.diagnosticMatch}
+              matchChanged={matchChanged}
+              webBuild={webBuild}
+              disabled={busy}
+              onReference={bindDiagnosticReference}
+              onBusy={setDiagnosticBusy}
+            />
+          )}
+          {publicReporting && !number && !unconfirmed && (
             <label className="issueConsent">
               <input
                 type="checkbox"
@@ -182,29 +315,31 @@ export function ReportIssue({
               {t("confirm")}
             </label>
           )}
-          <div className="issueActions">
-            {!number && !unconfirmed && (
-              <button
-                type="button"
-                className="button primary"
-                disabled={!consent || !ready}
-                onClick={() => void publish()}
+          {publicReporting && (
+            <div className="issueActions">
+              {publicReporting && !number && !unconfirmed && (
+                <button
+                  type="button"
+                  className="button primary"
+                  disabled={!consent || !ready}
+                  onClick={() => void publish()}
+                >
+                  {t(busy ? "sending" : "publish")}
+                </button>
+              )}
+              <a
+                className="button"
+                rel="noopener noreferrer"
+                target="_blank"
+                referrerPolicy="no-referrer"
+                href={number ? issues + "/" + number : issues}
               >
-                {t(busy ? "sending" : "publish")}
-              </button>
-            )}
-            <a
-              className="button"
-              rel="noopener noreferrer"
-              target="_blank"
-              referrerPolicy="no-referrer"
-              href={number ? issues + "/" + number : issues}
-            >
-              <ExternalLink size={15} />
-              {number ? "#" + number : t("list")}
-            </a>
-          </div>
-          {status && <p role="status">{t(status)}</p>}
+                <ExternalLink size={15} />
+                {number ? "#" + number : t("list")}
+              </a>
+            </div>
+          )}
+          {publicReporting && status && <p role="status">{t(status)}</p>}
         </div>
       </dialog>
     </>
