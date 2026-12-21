@@ -81,3 +81,28 @@
 .issueReport [role="status"] {
   color: #93ebdd;
 }
+.issueReport .privateIssueDiagnostics {
+  display: grid;
+  min-inline-size: 0;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid #598798;
+  border-radius: 6px;
+}
+.issueReport .privateIssueDiagnostics legend {
+  padding-inline: 0.3rem;
+}
+.issueReport .privateIssueDiagnostics dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.2rem 0.6rem;
+  margin: 0;
+}
+.issueReport .privateIssueDiagnostics dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.issueReport .privateIssueDiagnostics .issueConsent small {
+  display: block;
+}
