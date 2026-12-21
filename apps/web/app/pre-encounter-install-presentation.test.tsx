@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -92,8 +93,8 @@ describe("pre-encounter program installation presentation", () => {
         }
         const f = openHotPlug(fixture);
         const native = getPlayerView(f.state, "runner");
-        const sourceName = locale === "de" ? "Wechselschacht" : "Hot-Plug Bay";
-        const programName = locale === "de" ? "Störenfried" : "Troublemaker";
+        const sourceName = testCardTitle(650, locale);
+        const programName = testCardTitle(687, locale);
         for (const view of [native, buildMatchPlayerOffer(native)]) {
           const before = structuredClone(view);
           const actions = view.legalActions.filter(
@@ -138,9 +139,7 @@ describe("pre-encounter program installation presentation", () => {
               )!;
               const name = cards[host.definitionId!]!;
               expect(label).toContain(
-                locale === "de"
-                  ? (name.localizations?.de?.title ?? name.title)
-                  : name.title,
+                name.localizations?.[locale]?.title ?? name.title,
               );
             }
             if (locale === "de")

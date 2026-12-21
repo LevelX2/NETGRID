@@ -102,7 +102,7 @@ describe("Dummy Plug's prepaid source consumption", () => {
     "breaks exactly one %s subroutine regardless of strength, paying both costs",
     (ice) => {
       const f = trioFixture([1220], ice);
-      expect(f.installedState.runner.credits).toBe(29);
+      expect(f.installedState.runner.credits).toBe(30);
       expect(f.installedState.runner.memoryUsed).toBe(1);
       expect(
         getPlayerView(f.state, "runner").own.rig!.find(

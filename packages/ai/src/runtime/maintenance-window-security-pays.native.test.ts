@@ -67,7 +67,7 @@ function fixture(bonus = true, debt = 0) {
     state.corp.rd.push(id);
     state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
   }
-  state.corp.credits = 1;
+  state.corp.credits = 0;
   if (debt > 0)
     state.actionEconomy = {
       ...state.actionEconomy,
@@ -97,7 +97,7 @@ function begin(bonus = true, debt = 0) {
     rootPlanInstanceId: portfolio.rootForegroundInstanceId,
     executorInstanceId: portfolio.executorInstanceId,
     routeKey: portfolio.turnPlanExecutionLease!.routeKey,
-    grossCredits: bonus ? 5 : 4,
+    grossCredits: bonus ? 4 : 2,
   });
   expect(binding.stepId.length).toBeGreaterThan(0);
   const result = applyAction(before, {
@@ -125,7 +125,7 @@ describe("Security Pays native Economy continuation", () => {
         original.instances.find((p) => p.instanceId === originalExecutor)!
           .moduleState as EconomyState
       ).liquidGainContinuation!;
-      for (let i = 0; i < (bonus ? 2 : 1); i++) {
+      {
         expect(state.pendingChoice?.presentationKey).toBe(
           "investment_firm_redirect",
         );
@@ -165,7 +165,7 @@ describe("Security Pays native Economy continuation", () => {
         state = result.state;
       }
       expect(state.pendingChoice).toBeUndefined();
-      expect(state.corp.credits).toBe((bonus ? 5 : 4) - debt);
+      expect(state.corp.credits).toBe((bonus ? 4 : 2) - debt);
       if (debt > 0)
         expect(state.actionEconomy?.corpCreditForfeitDebt).toBeUndefined();
       expect(validateGameState(state)).toEqual({ ok: true, errors: [] });

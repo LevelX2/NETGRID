@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run on a data fort of your choice.\nIf this run is successful on the chosen fort, gain 2 credits before accessing cards. You may then put 1 face-up spare part hosted on a Corp card installed at that fort into Archives face up.",
+      "Make a run. If successful, gain 2 credits. Then you may salvage 1 face-up spare part from either side, on any fort or in a score area, to gain 1 additional credit. Put that part face up in its owner’s Archives or heap without trashing it.",
     localizations: {
+      fr: {
+        title: "Où est la livraison ?",
+        rulesText:
+          "Effectuez un piratage. S’il réussit, gagnez 2 crédits. Vous pouvez ensuite récupérer 1 pièce de rechange face visible de l’un ou l’autre camp, sur n’importe quel fort ou dans une zone de score, pour gagner 1 crédit supplémentaire. Placez la pièce face visible dans les Archives ou le tas de son propriétaire sans l’effacer.",
+      },
       de: {
         title: "Wo ist die Lieferung?",
         rulesText:
-          "Beginne einen Run auf ein Datenfort deiner Wahl.\nIst dieser Run auf dem gewählten Fort erfolgreich, erhalte vor den Zugriffen 2 Credits. Du darfst dann 1 offenes Ersatzteil von einer dort installierten Korp-Karte offen nach Archives legen.",
+          "Führe einen Run durch. Erhalte bei Erfolg 2 Credits. Du darfst dann 1 offenes Ersatzteil einer beliebigen Seite verwerten, um 1 zusätzlichen Credit zu erhalten. Lege das Teil offen ins Archiv beziehungsweise in die Runner-Ablage. Das zählt nicht als Trashen.",
       },
     },
   },
@@ -43,7 +48,7 @@ export const cardSpec = {
         advancementRequirement: null,
         agendaPoints: null,
       },
-      playCost: { kind: "fixed", credits: 1 },
+      playCost: { kind: "fixed", credits: 0 },
       strength: { kind: "not_applicable" },
     },
     abilities: [
@@ -56,9 +61,11 @@ export const cardSpec = {
           {
             kind: "make_run",
             target: { kind: "chosen_server" },
-            successfulRunMustMatchChosenTarget: true,
             successfulRunBeforeAccessCreditGain: 2,
-            successfulRunReturnSparePart: true,
+            successfulRunReturnSparePart: {
+              kind: "salvage_public_spare_part",
+              credits: 1,
+            },
             visibility: "public",
           },
         ],

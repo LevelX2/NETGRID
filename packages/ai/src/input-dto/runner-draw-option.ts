@@ -16,9 +16,14 @@ export function sanitizeRunnerDrawOption(
     playerViewSide,
     playerViewStateVersion,
     ownRig,
+    ownHeap,
   }: Pick<
     ChoiceContext,
-    "choice" | "playerViewSide" | "playerViewStateVersion" | "ownRig"
+    | "choice"
+    | "playerViewSide"
+    | "playerViewStateVersion"
+    | "ownRig"
+    | "ownHeap"
   >,
   option: ChoiceOption,
   metadata: OptionMetadata,
@@ -31,8 +36,11 @@ export function sanitizeRunnerDrawOption(
       choice.source === "installation.first_reinstallation_draw" ||
       choice.source === "damage.first_suffered_draw") &&
     option.id === "draw";
+  const hardwareReveal =
+    playerViewSide === "runner" && choice.side === "runner" &&
+    choice.source === "runner.on_play_hardware_reveal" && option.id !== "decline";
   let runnerDrawProjection: typeof option.runnerDrawProjection;
-  if (normalDraw) {
+  if (normalDraw || hardwareReveal) {
     const q = option.runnerDrawProjection;
     if (
       choice.stateVersion !== playerViewStateVersion ||
@@ -48,7 +56,11 @@ export function sanitizeRunnerDrawOption(
         q.projectedNetHandDelta ||
       !isNonNegativeSafeInteger(option.metadata?.amount) ||
       option.metadata!.amount! <= 0 ||
-      !ownRig.some(
+      !(
+        (choice.source === "maintenance.normal_completion_draw" || hardwareReveal) && ownHeap
+          ? [...ownRig, ...ownHeap]
+          : ownRig
+      ).some(
         (c) =>
           c.known &&
           c.instanceId === choice.sourceCardInstanceId &&
@@ -63,7 +75,14 @@ export function sanitizeRunnerDrawOption(
       projectedNetHandDelta: q.projectedNetHandDelta,
       visibleDrawTaxSourceCount: q.visibleDrawTaxSourceCount,
     };
-    metadata = { ...metadata, amount: option.metadata!.amount! };
+    if (hardwareReveal && (!isNonNegativeSafeInteger(option.metadata?.creditAmount) ||
+        !option.card?.known || option.card.type !== "hardware" || option.card.instanceId !== option.id))
+      throw Error("invalid_optional_hardware_reveal_quote");
+    metadata = {
+      ...metadata,
+      amount: option.metadata!.amount!,
+      ...(hardwareReveal ? { creditAmount: option.metadata!.creditAmount! } : {}),
+    };
   }
   if (
     choice.source === "runner_start.reserve_trade" &&

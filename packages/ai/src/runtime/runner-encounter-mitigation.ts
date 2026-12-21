@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   runnerGeneralCreditsAfterCompletedPath,
@@ -9,6 +10,7 @@ import type {
   LegalAction,
   VisibleCard,
 } from "@netgrid/shared";
+import { requiresBreakerSourceQuote } from "../actions/runner-run-action-quote";
 import { pumpStrengthAmountForAction } from "./encounter-action";
 import { actionCreditCost } from "./action-cost";
 import {
@@ -35,6 +37,7 @@ import { projectVisibleDamagePrevention } from "../run-analysis/visible-damage-p
 import {
   currentEncounteredIceCard,
   currentEncounterRequiresFullBreak,
+  currentUnbrokenNetDamageEach,
   currentEncounterUnbrokenSubroutineIndexes,
   currentRunRemainingIce,
 } from "./current-encounter";
@@ -103,6 +106,12 @@ export function currentEncounterMitigationForAction(
     cost: pumpCost,
   });
   if (!payment.affordable) return undefined;
+  // Source-consuming actions have their own projected rig and grip.
+  if (
+    requiresBreakerSourceQuote(input, action) &&
+    currentEncounterRequiresFullBreak(input)
+  )
+    return;
   const protectOptionalCore = optionalCoreProtectionBeforeTermination();
   const mitigation = currentEncounterMitigationForBreaker(
     input,
@@ -205,7 +214,7 @@ export function currentEncounterMitigationForAction(
       currentRunRemainingIce(input),
       rig,
       runnerRunPathCreditBudgetAfterEncounter(budgetAfterETR),
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       currentRunPathContext(input),
     );
@@ -236,11 +245,23 @@ export function currentEncounterMitigationForBreaker(
     !ice ||
     !quote ||
     input.playerView.run?.phase !== "encounter_ice" ||
-    input.playerView.run.noBreakSubroutinesActive ||
-    currentEncounterRequiresFullBreak(input)
+    input.playerView.run.noBreakSubroutinesActive
   )
     return undefined;
   const unbroken = currentEncounterUnbrokenSubroutineIndexes(input);
+  const perRoutine = currentUnbrokenNetDamageEach(input);
+  if (
+    currentEncounterRequiresFullBreak(input) &&
+    (!perRoutine ||
+      [...unbroken].some((i) => {
+        const s = quote.subroutines[i];
+        return (
+          s?.type !== "end_the_run_if_runner_icebreaker_counter" ||
+          s.runnerIcebreakerCounterConditionMet !== false
+        );
+      }))
+  )
+    return;
   const preserveHand = currentEncounterRequiresDamagePreservingBreak(
     input,
     requiredHandFloor,
@@ -248,16 +269,17 @@ export function currentEncounterMitigationForBreaker(
   const targets = [...unbroken].filter((index) => {
     const s = quote.subroutines[index]!;
     return (
-      (s.type === "trash_installed_program" || s.type === "do_damage") &&
-      (isUnacceptableImmediateSafetyThreatSubroutine(
-        input,
-        s,
-        requiredHandFloor,
-      ) ||
-        preserveHand ||
-        (protectOptionalCore &&
-          s.type === "do_damage" &&
-          s.damageType === "core"))
+      perRoutine !== undefined ||
+      ((s.type === "trash_installed_program" || s.type === "do_damage") &&
+        (isUnacceptableImmediateSafetyThreatSubroutine(
+          input,
+          s,
+          requiredHandFloor,
+        ) ||
+          preserveHand ||
+          (protectOptionalCore &&
+            s.type === "do_damage" &&
+            s.damageType === "core")))
     );
   });
   if (targets.length === 0) return undefined;
@@ -274,6 +296,7 @@ export function currentEncounterMitigationForBreaker(
       subroutine.type,
       subroutine.damageType,
       subroutine.amount,
+      subroutine.preventable !== false,
       subroutine.breakTags,
     ]);
     const previous = families.at(-1);
@@ -353,6 +376,11 @@ export function currentEncounterMitigationForBreaker(
     for (const index of unbroken) {
       if (broken.has(index)) continue;
       const subroutine = quote!.subroutines[index]!;
+      if (perRoutine) {
+        const result = projectVisibleDamagePrevention(perRoutine, "net", pools);
+        pools = { netOrCore: result.netOrCore, run: result.run };
+        damage += result.damage;
+      }
       if (isVisibleHardEndRunSubroutine(subroutine)) break;
       if (subroutine.type === "trash_installed_program")
         programsTrashed = Math.min(programCount, programsTrashed + 1);
@@ -373,6 +401,7 @@ export function currentEncounterMitigationForBreaker(
         Number(amount),
         subroutine.damageType,
         pools,
+        subroutine.preventable,
       );
       pools = { netOrCore: result.netOrCore, run: result.run };
       damage += result.damage;

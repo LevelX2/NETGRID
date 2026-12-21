@@ -370,6 +370,82 @@ function observedOperationDefinitions(
   return ids;
 }
 
+/** A public tag trigger can spend prevention before a known damage operation.
+ * This is a reason to prepare, not a prediction of another hidden operation. */
+export function runnerRepairProtectsDamageSequence(
+  input: AiDecisionInput,
+  definitionId: number,
+  repairCredits: number,
+) {
+  const view = input.playerView;
+  const receipt = view.runnerTagReceiptDamageQuote;
+  if (
+    !receipt ||
+    receipt.stateVersion !== view.stateVersion ||
+    view.own.tags ||
+    !receipt.packets.length ||
+    view.opponent.deckCount === 0 ||
+    !publicRunnerTurnObservations(input, view.turnSerial).runs
+  )
+    return false;
+  const budget = receipt.budgets.find((b) => b.credits === view.own.credits);
+  if (
+    !budget?.complete ||
+    budget.hasTagAvoidanceResponse ||
+    budget.maximumDamage <= 0
+  )
+    return false;
+  const belief = reconstructBeliefState(input).runnerOpponentModel;
+  const threats = [...(belief?.hqHandMemory.knownDefinitions ?? [])];
+  const top = belief?.rndTopFreshness;
+  if (
+    top?.knownToRunner &&
+    top.freshness !== "invalidated" &&
+    top.knownTopDefinitionId !== undefined
+  )
+    threats.push(top.knownTopDefinitionId);
+  const payoff = threats.some((id) => {
+    const op = fixedTaggedDamageOperation(id);
+    return (
+      op &&
+      op.minimumTags === 1 &&
+      op.credits <= view.opponent.credits &&
+      planningCardByDefinitionId(id)?.engine.abilities?.some(
+        (a) =>
+          a.kind === "on_play" &&
+          a.effects.some(
+            (e) =>
+              e.kind === "damage" &&
+              e.damageType === "meat" &&
+              e.preventable &&
+              e.recipient === "runner",
+          ),
+      )
+    );
+  });
+  if (!payoff) return false;
+  return (
+    planningCardByDefinitionId(
+      definitionId,
+    )?.engine.damagePreventionSources?.some(
+      (source) =>
+        source.visibility === "public" &&
+        source.cost.kind === "credit" &&
+        source.cost.amount === 0 &&
+        source.additionalCost?.kind === "enter_maintenance" &&
+        !source.corpMayPayToBypass &&
+        !source.corpMayCancelUntilEndOfTurn &&
+        source.damageTypes.includes("meat") &&
+        typeof source.amount === "number" &&
+        source.amount > 1 &&
+        repairCredits <= view.own.credits &&
+        receipt.packets.some((p) =>
+          source.damageTypes.some((t) => t === p.damageType),
+        ),
+    ) === true
+  );
+}
+
 /** Count a single currently ready, unavoidable prevention source. Other
  * payment windows and combined sources stay with the reaction owner. */
 function readyMeatDamagePrevention(

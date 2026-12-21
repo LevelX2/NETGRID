@@ -33,7 +33,7 @@ function render(
               counts: {
                 "originalset-v1": 374,
                 classic: 0,
-                proteus: 154,
+                proteus: 1,
                 "maintenance-window": 60,
               },
             }
@@ -61,6 +61,37 @@ function render(
 }
 
 describe("shared set selection", () => {
+  it.each(["de", "en", "fr"] as const)(
+    "prints the localized base and expansion titles in %s",
+    (locale) => {
+      const markup = render(locale, "direct");
+      const labels = markup.match(/<label[^>]*>.*?<\/label>/g) ?? [];
+      SELECTABLE_CARD_SETS.forEach((set, index) => {
+        const base = set.cardPoolRole === "base";
+        const title = base
+          ? messages[locale].CardSets.basePack
+          : set.displayNames[locale];
+        expect(labels[index]).toContain(
+          `data-pack-title="${title.toUpperCase()}"`,
+        );
+        expect(labels[index]?.includes('data-pack-kind="booster"')).toBe(!base);
+      });
+    },
+  );
+  it.each(["direct", "compact"] as const)(
+    "binds one decorative pack to each selectable set in %s",
+    (variant) => {
+      const markup = render("de", variant);
+      const labels = markup.match(/<label[^>]*>.*?<\/label>/g) ?? [];
+      expect(labels).toHaveLength(SELECTABLE_CARD_SETS.length);
+      SELECTABLE_CARD_SETS.forEach(({ setId }, index) => {
+        expect(labels[index]).toContain(`data-testid="sets-${setId}"`);
+        expect(labels[index]).toContain(`src="/set-covers/${setId}.webp"`);
+        expect(labels[index]).toContain('alt=""');
+      });
+    },
+  );
+
   it.each([
     ["de", "Originalset", "Wartungsfenster", "Neues Set"],
     ["en", "Original Set", "Maintenance Window", "New Set"],
@@ -76,6 +107,21 @@ describe("shared set selection", () => {
     },
   );
 
+  it("only shows selected sets in the closed match summary, in catalogue order", () => {
+    const markup = render("de", "compact", false, {
+      classic: true,
+      proteus: true,
+      "originalset-v1": false,
+    });
+    const summary = markup.match(/<summary>(.*?)<\/summary>/)?.[1];
+    expect(summary).toContain('aria-label="Proteus, Classic"');
+    expect(summary?.match(/data-pack="[^"]+"/g)).toEqual([
+      'data-pack="proteus"',
+      'data-pack="classic"',
+    ]);
+    expect(summary).not.toContain("<input");
+  });
+
   it("keeps the base selectable in filters and disables sets without matching cards", () => {
     const markup = render("de", "direct");
     expect(markup).toMatch(
@@ -85,6 +131,8 @@ describe("shared set selection", () => {
       /<input(?=[^>]*data-testid="sets-classic")(?=[^>]*disabled="")/,
     );
     expect(markup).not.toContain("<details");
+    expect(markup).toContain(">1 Karte</span>");
+    expect(markup).toContain(">374 Karten</span>");
   });
 
   it.each(["de", "en", "fr"] as const)(

@@ -1,6 +1,6 @@
 # Überlastung und Wartung
 
-Stand: 02.12.2026
+Stand: 19.12.2026
 
 Dieser Vertrag definiert die gemeinsame Kartenmechanik für Runner und Korp.
 Er ist die führende Quelle für ihre Bedeutung und kurze Schreibweise; einzelne
@@ -309,8 +309,8 @@ verwendet unverändert den Runwindow-Owner.
 ## Endliche Finanzierung normaler Wartung
 
 **Koffer für alle Fälle / Just-in-Case Kit (715, MW-R45)** kostet
-1 Installationscredit und erhält bei Installation 3 Bankcredits. Die
-CardSpec bindet die freigegebene Studiofassung. Der generische Zweck
+0 Installationscredits und erhält bei Installation 2 Bankcredits. Der Runner
+darf die Hardware trashen, um 1 Fleischschaden zu verhindern. Der Zweck
 `normal_maintenance` finanziert ausschließlich den Creditanteil einer
 normalen `repair_card`-Aktion eigener installierter überlasteter Karten.
 Wartungsrabatte werden zuerst angewandt; Aktionen bleiben zu bezahlen.
@@ -332,56 +332,89 @@ Zugwechsel füllen den endlichen Vorrat nicht auf.
 Die öffentliche Zahlungsquittung nennt jede sichtbare Quelle, tatsächlichen
 Verbrauch, Restbestand und Selbsttrash. Die normale Chronik sowie native und
 nummerierte Aktionsmenüs zeigen die Aufteilung in DE/EN/FR.
+Ein leerer Koffer wird sofort getrasht. Es gibt keine anschließende Ziehwahl.
+Hat der Koffer noch einen Credit, kostet die normale Wartung des Boxenteams
+bei Verwendung dieses Credits zusätzlich eine Aktion und einen freien Credit.
+Das Boxenteam verbilligt seine eigene Wartung nicht.
+
 `tests/maintenance-window/for-the-next-breakdown/` prüft Wirkung, Grenzen,
-Snapshot/Replay und native KI-Zahlung einschließlich anschließender Ziehwahl;
-`apps/web/app/for-the-next-breakdown-presentation.test.tsx` prüft die
-gerenderte Darstellung aus beiden Sichten.
+Snapshot/Replay und native KI-Zahlung. Die Darstellung aus beiden Sichten
+prüft `apps/web/app/for-the-next-breakdown-presentation.test.tsx`.
+
+## Normale Korpwartung
+
+Jede bezahlbare Kombination aus Wartungsziel und höchstens einer aktiven
+Wartungsrücklage bildet eine eigene Aktion. Die Engine prüft den reduzierten
+Preis vor dem Bezahlen. Der Marker senkt den Creditanteil um 2 bis auf 0.
+Die Aktion bleibt erforderlich. Nach Abschluss kommt zuerst die optionale
+Ziehwahl der bezahlenden Rücklage. Beim ersten normalen Abschluss des Zuges
+folgen aktive Exemplare von Notbetrieb in stabiler Instanzreihenfolge.
+Jede Wahl prüft die verbliebenen Verschleißmarker am jeweiligen Fort erneut.
+Der öffentliche Eintrag nennt bei verdecktem ICE nur Fort und Position.
+
+## Wartung vor dem Passieren
+
+Für Effekte beim Passieren eines vollständig gebrochenen ICE prüft
+`maintenanceAllowsPostPassCounter` bei entsprechender Bedingung die
+abgeschlossene normale Wartung im aktuellen Zug.
+Erst die Ausführung vermerkt die Definition in
+`normalMaintenanceThisTurn.postPassUsedDefinitionIds`. Verzicht lässt die
+Möglichkeit offen. Kavitation behält ihre eigene Begrenzung pro Run und Quelle.
 
 ## Erster normaler Wartungsabschluss
 
 `normalMaintenanceThisTurn` erfasst den erfolgreichen normalen
 `repair_card`-Abschluss je Controller und `turnSerial`, auch ohne aktive
 Belohnungsquelle. Erst nach vollständiger Zahlung und Markerentfernung
-erfasst `game/turn/normal-maintenance-rewards.ts` die dabei aktiven installierten
-Quellen mit `normalMaintenanceReward`. Jede Kopie entscheidet unabhängig;
-Ablehnen, spätere Installation oder Reaktivierung eröffnen keinen zweiten Anlass.
-Der nächste eigene Zug besitzt eine neue Seriennummer. Fehlgeschlagene Aktionen,
-Überlastungseintritt, Verschleißreparatur und Wiederherstellung durch andere
-Karten zählen nicht und verbrauchen den ersten normalen Abschluss nicht.
+erfasst `game/turn/normal-maintenance-followup.ts` die aktiven Ressourcen.
+Fehlgeschlagene Aktionen, Überlastungseintritt, Verschleißreparatur und
+Wiederherstellung durch andere Karten verbrauchen den ersten Abschluss nicht.
 
-**Wieder am Netz / Back Online (694, MW-R37)** verwendet diesen Vertrag:
-Installation 2, nicht einzigartig, optional zwei Karten je aktiver Kopie.
-Boxenteams passiver Rabatt bleibt anwendbar; sein Sammelmodus löst nicht aus,
-seine eigene normale Wartung dagegen schon. Die CardSpec bindet die freigegebene
-Studiofassung unverändert.
+**Fremdwartung / Third-Party Maintenance (1257, MW-R77)** bietet nach jeder
+normalen Runner-Wartung pro aktiver Kopie eine eigene Entscheidung an,
+sofern ein gerezztes ICE zur Wahl steht. Der Runner kann die Ressource
+trashen und 2 Verschleißmarker auf das gewählte ICE legen oder verzichten.
+`normal_maintenance_ice_wear` bindet die jeweilige Quelle und die ICE-Ziele.
 
-`pendingNormalMaintenanceRewards` hält Wartungsziel, verbleibende Quellen
-und die laufende Ziehfolge im deterministischen Zustand. Die normale
-Runner-Ziehfunktion führt kleine Stapel, Ziehsteuer und Ziehersatz aus.
-Erst nach deren Abschluss folgt die nächste Kopie. Die Choice projiziert
-nur Zählwerte und eigene bekannte Quellen; gezogene Identitäten bleiben privat.
-Die Chronik nennt Wartungsziel, Quelle, Auswahlbeginn, tatsächliches Ziehen
-oder Verzicht in DE/EN/FR. Engine-Szenarien prüfen Stapelbarkeit, Zuggrenze,
-Kosten, ungültige Aktionen, Boxenteam, Unterbrechung, Reconnect und Replay;
-native KI-Szenarien prüfen Auswahl und Anwendung im bestehenden
-Handentwicklungsowner.
+**Wieder am Netz / Back Online (694, MW-R37)** bietet nach der ersten
+normalen Wartung im eigenen Zug einen optionalen Run ohne zusätzliche
+Aktion an. Alle aktiven Kopien teilen sich dieses Angebot. Nach den
+Entscheidungen von Fremdwartung erscheinen die erlaubten `start_run`-Aktionen
+und genau eine Verzichtsaktion. Es gibt dafür keine `pendingChoice`.
+Verzicht, spätere Installation oder Reaktivierung eröffnen im selben Zug
+keinen zweiten Anlass.
+
+Die generische Ziehfolge `pendingNormalMaintenanceRewards` verwaltet
+Wartungsziel, verbleibende Quellen und unterbrochene Ziehvorgänge.
+Sie ist von beiden Karten unabhängig. Die Chronik prüft ihre Darstellung
+mit einer ausdrücklich im Test ergänzten Ziehbelohnung.
 
 ## Wartung durch andere Karten und normale Ermäßigung
 
-`mechanics/maintenance-repair.ts` quotiert für `repair_maintained_cards` ein
-oder zwei unterschiedliche eigene installierte überlastete Ziele vollständig vor
-der Zahlung. Grundlage sind ihre gedruckten Wartungscredits; die deklarierte
-Reduktion und der Mindestpreis gelten pro Ziel, Modifikatoren bleiben außen
-vor. Der vorhandene Aktivierungs- beziehungsweise Operationsowner bezahlt
-zusätzlich seine normalen Aktions-, Credit- und Quellüberlastungskosten. Erst die
-gebundene, erneut geprüfte Auswahl entfernt die Überlastungsmarker aller Ziele. Wartung
-installiert und rezzt keine Karte.
+`mechanics/maintenance-repair.ts` prüft bei `repair_maintained_cards` vor
+der Zahlung die gesamte Auswahl eigener installierter überlasteter Karten.
+Je nach Effekt gilt pro Ziel ein fester Betrag oder der gedruckte Wartungspreis
+mit der angegebenen Reduktion und Untergrenze. Aktionskosten, Aktivierungspreis
+und eine etwaige Überlastung der Quelle kommen einmal hinzu. Erst nach
+erneuter Prüfung werden die Marker der ausgewählten Ziele entfernt.
+Die Karten bleiben installiert und behalten ihren Rezstatus.
 
-Der passive Modifikator `maintenance_repair_cost` verändert ausschließlich
-die normale Zustandsaktion für andere eigene installierte Karten. Eine
-inaktive Quelle liefert keinen Rabatt; ihre eigene Wartung und explizit
-modifierfreie Wartungseffekte bleiben unverändert. Boxenteam und Generalüberholung
-entfernen Überlastungsmarker, keine Verschleißmarker.
+Das aktive **Boxenteam (MW-R20)** verbilligt über `maintenance_repair_cost`
+die normale Wartung anderer eigener Karten um einen Credit auf mindestens
+einen Credit. Seine Sammelaktion kostet insgesamt eine Aktion und zwei
+Credits, überlastet die Quelle und stellt genau zwei verschiedene andere
+eigene installierte überlastete Karten wieder her.
+
+**Nur eine Kleinigkeit (MW-R48)** bringt einen Credit und eine Karte.
+Anschließend darf der Runner eine eigene installierte überlastete Karte
+kostenlos warten. Diese Wiederherstellung zählt nicht als normale Wartung
+und löst weder Fremdwartung noch Wieder am Netz aus.
+
+Generalüberholung (MW-C29) bietet zwei getrennte Modi. Die bisherige
+Wartung entfernt Überlastung mit zwei Credits Rabatt. Alternativ entfernt
+die Operation einen oder zwei vorhandene Verschleißmarker von genau einem
+eigenen installierten ICE. Ziel und Anzahl gehören zur Aktions-ID. Dieser
+Modus setzt keine Überlastung voraus und löst keine normale Wartung aus.
 
 Die technischen Namen `maintenance`, `repair_card`, `repair_maintained_cards`
 und `maintenance_repair_cost` bleiben bestehen. Aktions- und Wahltexte nennen

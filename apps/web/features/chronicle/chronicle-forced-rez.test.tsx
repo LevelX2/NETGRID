@@ -11,13 +11,22 @@ import {
   putCorpIceOnServer,
   toRunnerTurn,
 } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { coalesceForcedRezTargetPresentationEvents } from "../../app/forced-rez-presentation";
+import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { ChroniclePanel } from "./ChroniclePanel";
 
 const messages = { de, en, fr };
+const presentations = {
+  298: {
+    title: "Forged Activation Orders",
+    localizations: {
+      de: { title: "Gefälschte Startbefehle", rulesText: "" },
+      fr: { title: "Faux ordres d’activation", rulesText: "" },
+    },
+  },
+};
 
 describe("Forged Activation Orders chronicle", () => {
   it.each(["rez_ice", "trash_ice"])(
@@ -82,6 +91,7 @@ describe("Forged Activation Orders chronicle", () => {
                 events={events}
                 side={side}
                 cardDetailsById={{}}
+                cardPresentationsById={presentations}
                 displayMode="text-card"
                 detailMode="simple"
                 cardLanguage="en"
@@ -100,9 +110,13 @@ describe("Forged Activation Orders chronicle", () => {
     },
   );
 
-  it.each(["de", "en", "fr"] as const)(
-    "renders the two reported AI messages as one entry in %s",
-    (locale) => {
+  it.each([
+    ["de", "fr", "Faux ordres d’activation"],
+    ["en", "de", "Gefälschte Startbefehle"],
+    ["fr", "en", "Forged Activation Orders"],
+  ] as const)(
+    "renders one AI entry in %s with the %s card name",
+    (locale, cardLanguage, title) => {
       const events = pair();
       const html = renderToStaticMarkup(
         <IntlProvider
@@ -114,9 +128,10 @@ describe("Forged Activation Orders chronicle", () => {
             events={events}
             side="corp"
             cardDetailsById={{}}
+            cardPresentationsById={presentations}
             displayMode="text-card"
             detailMode="simple"
-            cardLanguage="en"
+            cardLanguage={cardLanguage}
             onFocusCard={() => {}}
           />
         </IntlProvider>,
@@ -124,6 +139,7 @@ describe("Forged Activation Orders chronicle", () => {
       expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
       expect(html).toContain("ICE 4 in Remote 1");
       expect(html).toContain("chronicleCardName");
+      expect(html).toContain(title);
       expect(html).toContain('class="turnActionBadge ');
     },
   );

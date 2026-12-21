@@ -14,16 +14,17 @@ import {
   RotateCcw,
   X,
 } from "lucide-react";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import { useTranslations } from "use-intl/react";
 import {
   ActiveMatchWorkspaceNav,
   AppBrand,
-  ConnectionBadge,
+  ConnectionStatus,
   type ActiveMatchWorkspace,
   type ConnectionState,
 } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
+import type { ReportOptions } from "./ReportIssue";
 import { nextChronicleWidth, type ChronicleWidth } from "../chronicle/chronicle-width";
 
 type PendingUndoState =
@@ -33,11 +34,15 @@ type PendingUndoState =
   | undefined;
 
 export function ActiveMatchTopbar({
+  reportOptions,
+  hidden,
+  practiceStatus,
   topbarRef,
   appName,
   appStatusLabel,
   appIconSrc,
   appWordmarkSrc,
+  badgeState,
   statusText,
   connection,
   workspace,
@@ -52,6 +57,10 @@ export function ActiveMatchTopbar({
   canForfeit,
   canCancelSimulation,
   rightRailCollapsed,
+  railMenu,
+  allDetached,
+  phoneRail,
+  customWidth,
   chronicleWidth,
   rightRailToggleDisabled,
   canRequestHumanAiAdvice,
@@ -72,11 +81,15 @@ export function ActiveMatchTopbar({
   onOpenDeckGuide,
   onCloseHumanAiAdvice,
 }: {
+  practiceStatus?: import("react").ReactNode;
+  reportOptions: Omit<ReportOptions, "area">;
+  hidden: boolean;
   topbarRef: RefObject<HTMLElement | null>;
   appName: string;
   appStatusLabel: string;
   appIconSrc: string;
   appWordmarkSrc: string;
+  badgeState?: ConnectionState | "interrupted";
   statusText: string;
   connection: ConnectionState;
   workspace: ActiveMatchWorkspace;
@@ -91,6 +104,10 @@ export function ActiveMatchTopbar({
   canForfeit: boolean;
   canCancelSimulation: boolean;
   rightRailCollapsed: boolean;
+  railMenu?: ReactNode;
+  allDetached?: boolean;
+  phoneRail?: boolean;
+  customWidth?: number | null;
   chronicleWidth: ChronicleWidth;
   rightRailToggleDisabled: boolean;
   canRequestHumanAiAdvice: boolean;
@@ -118,13 +135,26 @@ export function ActiveMatchTopbar({
   const matchDetailsLabel = matchDetailsOpen
     ? t("hideMatchStatus")
     : t("showMatchStatus");
-  const rightRailLabel = t("cycleChronicle", {
-    current: t(`chronicleWidths.${chronicleWidth}`),
-    next: t(`chronicleWidths.${nextChronicleWidth(chronicleWidth)}`),
-  });
+  const railT = useTranslations("MatchRail");
+  const rightRailLabel = allDetached
+    ? railT("dockAll")
+    : phoneRail
+      ? t(rightRailCollapsed ? "showRightRail" : "hideRightRail")
+      : t("cycleChronicle", {
+          current:
+            customWidth && !rightRailCollapsed
+              ? customWidth + " px"
+              : t(`chronicleWidths.${chronicleWidth}`),
+          next: t(`chronicleWidths.${nextChronicleWidth(chronicleWidth)}`),
+        });
 
   return (
-    <header className="topbar" ref={topbarRef}>
+    <header
+      id="match-topbar"
+      className="topbar"
+      hidden={hidden}
+      ref={topbarRef}
+    >
       <div className="topbarStatusGroup">
         <AppBrand
           appName={appName}
@@ -133,9 +163,9 @@ export function ActiveMatchTopbar({
         />
         <div className="topbarMeta">
           <AppRuntimeStatus statusLabel={appStatusLabel} />
-          <ConnectionBadge text={statusText} state={connection} />
         </div>
       </div>
+      {practiceStatus}
       <ActiveMatchWorkspaceNav
         workspace={workspace}
         onWorkspace={onWorkspace}
@@ -178,6 +208,7 @@ export function ActiveMatchTopbar({
             <button
               className="button"
               onClick={onReconnect}
+              data-manual-reconnect
               disabled={!canReconnect}
               title={t("reconnect")}
               type="button"
@@ -247,6 +278,7 @@ export function ActiveMatchTopbar({
               {t("cancelSimulation")}
             </button>
           ) : null}
+          {railMenu}
           <button
             className={`button iconOnly rightRailHeaderToggle ${rightRailCollapsed ? "is-hidden" : "is-visible"}`}
             onClick={onToggleRightRail}
@@ -264,6 +296,11 @@ export function ActiveMatchTopbar({
           </button>
         </div>
       ) : null}
+      <ConnectionStatus
+        text={statusText}
+        state={badgeState ?? connection}
+        reportOptions={{ ...reportOptions, area: workspace }}
+      />
       {humanAiAdvice || humanAiAdviceError || humanAiAdviceLoading ? (
         <div className="humanAiAdviceOverlay" role="presentation">
           <section

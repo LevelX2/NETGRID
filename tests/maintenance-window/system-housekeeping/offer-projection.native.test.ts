@@ -99,8 +99,8 @@ it.each([false, true])(
           corpZoneTransitionProjectionSourceDefinitionId: 684,
           corpZoneTransitionProjectionStateVersion: state.stateVersion,
           corpZoneTransitionProjectionTimingPoint: state.timingPoint,
-          corpZoneTransitionProjectionComplete: isPurge || !spg,
-          corpZoneTransitionProjectionGrossDrawCount: (isPurge ? 1 : 3) + extra,
+          corpZoneTransitionProjectionComplete: true,
+          corpZoneTransitionProjectionGrossDrawCount: (isPurge ? 1 : 2) + extra,
           corpZoneTransitionProjectionSourceHqConsumptionCount: 1,
           corpZoneTransitionProjectionPostDrawDispositionCount:
             (isPurge ? 0 : 1) + extra,

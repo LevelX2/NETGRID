@@ -78,12 +78,22 @@
   right: 0;
   --workspace-tooltip-offset: 0px;
 }
+.advancedOptionHelp {
+  position: relative;
+}
+.advancedOptionHelp .matchStartChoiceTooltip {
+  inset: auto auto calc(100% + 6px) 0;
+  max-width: min(320px, 100%);
+  --workspace-tooltip-offset: 0px;
+}
+.advancedOptionHelp:is(:hover, :focus-within) .matchStartChoiceTooltip,
 .matchStartChoiceTooltip[data-open] {
   visibility: visible;
   opacity: 1;
   transform: translateX(var(--workspace-tooltip-offset, -50%));
   transition-delay: 0s;
 }
+.advancedOptionHelp:hover:not(:focus-within) .matchStartChoiceTooltip,
 .matchStartChoiceTooltip[data-open="hover"] {
   transition-delay: 500ms;
 }
@@ -350,10 +360,104 @@
   .matchStartConsole .deckSlotTrigger > .deckSlotName {
     flex-basis: 100%;
   }
+  .matchStartConsole .deckSlotTrigger:has(.deckIcon) > .deckSlotName {
+    flex-basis: calc(100% - 29px);
+  }
   .matchStartConsole .deckSlotTrigger > svg:first-child {
     display: none;
   }
   .matchStartConsole .deckSlotTrigger > svg:last-child {
     margin-left: auto;
   }
+}
+
+.lobbySetup {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+.lobbySetup fieldset {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.lobbySetup legend,
+.lobbyTraits summary {
+  font-size: 14px;
+  font-weight: 650;
+  padding: 0;
+}
+.lobbyAccessChoices,
+.lobbyTraitChoices,
+.lobbyBadges,
+.lobbyPinField {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.lobbyAccessChoices,
+.lobbyTraitChoices,
+.lobbyPinField {
+  margin-top: 8px;
+}
+.lobbyAccessChoices .button {
+  flex: 1 1 124px;
+}
+.lobbySetup .button[aria-pressed="true"],
+.lobbyBadges .lobbyAccessBadge {
+  color: var(--start-accent);
+  background: var(--start-highlight);
+  border-color: currentColor;
+}
+.lobbySetup .meta {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.lobbyPinField {
+  font-size: 14px;
+  gap: 12px;
+}
+.lobbyPinField input {
+  width: 8em;
+  letter-spacing: 0.35em;
+  text-align: center;
+}
+.lobbyTraits {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.lobbyTraits summary {
+  cursor: pointer;
+}
+.lobbyTraits summary .lobbyBadges {
+  margin: 8px 0 0;
+}
+.lobbyTraits[open] summary .lobbyBadges {
+  display: none;
+}
+.lobbyTraits fieldset {
+  margin-top: 12px;
+}
+.lobbyTraitChoices .button {
+  font-size: 13px;
+  padding: 5px 10px;
+  min-height: 32px;
+}
+.lobbyBadges > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+  background: var(--start-control);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.35;
+  white-space: normal;
 }

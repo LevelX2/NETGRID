@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -10,7 +11,6 @@ import {
   preventBoxTrash,
 } from "../../../packages/engine/src/test-fixtures/mystery-box";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -94,10 +94,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = accessibleCreditMarkup(html)
-            .replace(/<[^>]*>/g, "")
-            .replaceAll("&#x27;", "'")
-            .replaceAll("&amp;", "&");
+          const text = accessibleCreditText(html);
           expect(text).toContain(presentations[255]!.title);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
@@ -106,6 +103,10 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).not.toContain(f.target);
           const final = observed === state;
           if (final) {
+            expect(text).not.toMatch(
+              /wählt der Runner ein Programm|Runner chooses a program|Runner choisit un programme|Selbsttrash|self-trash|auto-effacement/,
+            );
+            expect(html.match(/class="chronicleEntry /g)).toHaveLength(3);
             expect(text).toContain(presentations[223]!.title);
             if (mode === "backup")
               expect(text).toContain(presentations[343]!.title);

@@ -10,13 +10,19 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "The installation cost of programs from your hand is reduced by 1 credit.",
+      "The first program you install from your hand on each of your turns costs 3 credits less, to a minimum of 0. This discount applies only once across all copies each turn.",
     flavorText: "Imani’s sign hung crooked. Her solder joints never did.",
     localizations: {
+      fr: {
+        title: "L’atelier clandestin de la Dre Imani",
+        rulesText:
+          "Le premier programme que vous installez de votre main pendant chacun de vos tours coûte 3 crédits de moins, jusqu’à un minimum de 0. La réduction ne s’applique qu’une fois par tour, tous exemplaires confondus.",
+        flavorText: "L’enseigne d’Imani était de travers. Jamais ses soudures.",
+      },
       de: {
         title: "Dr. Imanis Hinterhofwerkstatt",
         rulesText:
-          "Die Installationskosten für Programme aus deiner Hand sind um 1 Credit reduziert.",
+          "Das erste Programm, das du in jedem eigenen Zug aus deiner Hand installierst, kostet 3 Credits weniger, mindestens 0. Der Rabatt gilt über alle Exemplare zusammen nur einmal pro Zug.",
         flavorText: "Imanis Schild hing schief. Ihre Lötstellen nie.",
       },
     },
@@ -41,7 +47,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: ["connection"],
       numeric: {
-        installCost: 2,
+        installCost: 4,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -61,12 +67,13 @@ export const cardSpec = {
       {
         kind: "runner_install_cost",
         operation: "reduce",
-        amount: 1,
+        amount: 3,
         activeWhile: "installed",
         sourceZone: "runner_installed",
         appliesTo: {
           cardType: "program",
           fromZone: "grip",
+          oncePerOwnTurnFirstInstall: true,
         },
         visibility: "public",
       },

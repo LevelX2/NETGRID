@@ -1,12 +1,15 @@
-import { readCorpAgendaInstallScoreHorizon } from "../../actions/corp-agenda-install-score-horizon";
-import { actionClickCost } from "../../runtime/action-cost";
-import { isCorpOpeningTurnSerial } from "../../runtime/corp-opening-rush";
+import { assessPaidFortIceStrength } from "./paid-fort-ice-strength-plan";
+import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
+import { reviewIceLayer, centralCover } from "./ice-layer-review";
+import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
+import { normalMaintenanceSupportSignal } from "./normal-maintenance-reserve";
+import { corpMaintenanceChoiceSignal } from "./corp-maintenance-choice";
 import { corpStrengthCounterTransferSignal } from "./strength-counter-transfer";
 import { corpEncounterAugmentationSignal } from "./encounter-augmentation";
 import { corpDefenseCandidateProjectsCardDraw } from "./defense-discovery-support";
 import {
   corpRootToHqPreparationSignal,
-  corpRootToHqRepairRejectionEvidence,
+  corpRootToHqRepairDisposition,
   isCorpRootToHqSource,
 } from "./root-to-hq-preparation";
 import {
@@ -16,6 +19,10 @@ import {
   corpIceReserveChoiceSignal,
 } from "./ice-reserve";
 import { corpRootToHqSignal } from "./root-to-hq";
+import { corpMaintenancePairStrainRepairSignal } from "./maintenance-pair-strain-repair";
+import { corpStartSubtypeStrainRepairSignal } from "./start-subtype-strain-repair";
+import { corpSuccessfulRunIceStrainSignal } from "./successful-run-ice-strain";
+import { corpSuccessfulRunGripShuffleSignal } from "./successful-run-grip-shuffle";
 import {
   isStoredAccessLimitSource,
   storedAccessLimitPreparationSignal,
@@ -30,6 +37,7 @@ import {
 } from "./ice-rez-reserve-preparation";
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
+import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import {
   assessIceMaintenanceRepair,
   iceMaintenanceRepairSignal,
@@ -45,6 +53,9 @@ import {
 } from "./maintenance-current-head";
 import { corpIceRezSupportEmptyTargetDispositionEvidence } from "./corp-defense-rez-support-facts";
 import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation";
+import { corpPaidMulticompileSignal } from "./multicompile-signal";
+import { corpCriticalPathPreparationSignal } from "./critical-path-signal";
+import { corpMainSysopRootSupportSignal } from "./sysop-root-support-signal";
 import { corpArchivesRootRecoverySignal } from "./archives-root-recovery";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
@@ -97,10 +108,16 @@ import {
   corpEconomyCandidateHasExecutablePayload,
   economyCandidates,
 } from "../economy/economy-routes";
+import {
+  planCorpProtection,
+  planCorpCentralPlacement,
+  isDefensePlacementPhase,
+  type CorpProtectionDecision,
+  type SelectedScoreProtectionRoute,
+} from "../../plans/corp-protection-allocation";
 import { corpScorePriorityClass } from "../score/corp-score-priority";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import {
-  readCorpCentralAgendaExposure,
   readCorpPublicOffServerAccessThreat,
   readKnownCorpCentralAgendaThreat,
 } from "./corp-central-defense-facts-adapter";
@@ -109,7 +126,10 @@ import {
   strongerFundedTerminalEntry,
   type TerminalEntryProtection,
 } from "./terminal-entry-protection";
-import { assessFundingOnlyIceStaging } from "./corp-defense-staging-policy";
+import {
+  assessFundingOnlyIceStaging,
+  isFundedTerminalClosure,
+} from "./corp-defense-staging-policy";
 import { prepareSelectedCorpIceInstallation } from "./corp-ice-install-cost-support";
 import {
   exactIceRezRouteIsCurrent,
@@ -576,18 +596,33 @@ function bindDefenseCandidates(
     signal.phase === "resolve_rez_subtype" ||
     signal.phase === "resolve_encounter_augmentation" ||
     signal.phase === "resolve_root_to_hq" ||
+    signal.phase === "resolve_global_ice_strain" ||
+    signal.phase === "resolve_successful_run_grip_shuffle" ||
+    signal.phase === "resolve_maintenance_pair_strain_repair" ||
+    signal.phase === "resolve_start_subtype_strain_repair" ||
+    signal.phase === "resolve_corp_maintenance" ||
     signal.phase === "resolve_ice_reserve"
   ) {
     const current = (
-      signal.phase === "resolve_trace_boost"
+      signal.phase === "resolve_maintenance_pair_strain_repair"
+        ? corpMaintenancePairStrainRepairSignal
+        : signal.phase === "resolve_trace_boost"
         ? corpTraceStartBoostSignal
         : signal.phase === "resolve_rez_subtype"
           ? corpRezSubtypeChoiceSignal
-          : signal.phase === "resolve_root_to_hq"
-            ? corpRootToHqSignal
-            : signal.phase === "resolve_ice_reserve"
-              ? corpIceReserveChoiceSignal
-              : corpEncounterAugmentationSignal
+          : signal.phase === "resolve_start_subtype_strain_repair"
+            ? corpStartSubtypeStrainRepairSignal
+          : signal.phase === "resolve_successful_run_grip_shuffle"
+            ? corpSuccessfulRunGripShuffleSignal
+          : signal.phase === "resolve_global_ice_strain"
+            ? corpSuccessfulRunIceStrainSignal
+            : signal.phase === "resolve_root_to_hq"
+              ? corpRootToHqSignal
+            : signal.phase === "resolve_corp_maintenance"
+              ? corpMaintenanceChoiceSignal
+              : signal.phase === "resolve_ice_reserve"
+                ? corpIceReserveChoiceSignal
+                : corpEncounterAugmentationSignal
     )(context.input, context.actionCandidates);
     if (
       !current ||
@@ -656,7 +691,7 @@ function bindDefenseCandidates(
     if (
       !route ||
       (route.disposition === "productive" &&
-        !route.projection.funded &&
+        (!route.projection.funded || !!signal.centralPair?.gap) &&
         genericDefenseFundingAlternativeExists(context, signal)) ||
       (route.disposition !== "productive" && !stagingAssessment.admissible) ||
       !exactInstallProjectionMatchesSignal(context, signal, route.projection)
@@ -683,11 +718,19 @@ function bindDefenseCandidates(
   if (
     (signal.phase === "resolve_install_targets" ||
       signal.phase === "resolve_archives_root_rez" ||
+      signal.phase === "resolve_sysop_root_support" ||
+      signal.phase === "resolve_multicompile" ||
+      signal.phase === "resolve_critical_path" ||
       signal.phase === "resolve_run_redirect" ||
       signal.phase === "resolve_rez_or_trash" ||
+      signal.phase === "resolve_temporary_named_ice_rez" ||
       signal.phase === "resolve_program_trash" ||
       signal.phase === "resolve_breaker_counter" ||
       signal.phase === "resolve_subroutine_mode" ||
+      signal.phase === "resolve_paid_break_countertrace" ||
+      signal.phase === "resolve_aardvark_interception" ||
+      signal.phase === "resolve_runner_bad_publicity" ||
+      signal.phase === "resolve_ice_protection_or_recovery" ||
       signal.phase === "resolve_scored_ice_install" ||
       signal.phase === "resolve_hardware_trash") &&
     signal.choiceResolution
@@ -789,6 +832,13 @@ function bindDefenseCandidates(
           !signal.sourceDefinitionIds.includes(candidate.sourceDefinitionId))
       )
         return false;
+      if (signal.phase === "purchase_paid_fort_ice_strength") {
+        const facts = maintenanceCurrentDomainFacts(context.input, context.domain);
+        const current = assessPaidFortIceStrength(
+          context.input, candidate, facts.scoreProjects, facts.centralDefenseAllocation,
+        )?.signal;
+        return current?.defenseId === signal.defenseId && current.value === signal.value;
+      }
       if (signal.phase === "repair_ice_counters") {
         const facts = maintenanceCurrentDomainFacts(
           context.input,
@@ -801,6 +851,22 @@ function bindDefenseCandidates(
             facts.scoreProjects,
             facts.centralDefenseAllocation,
           )?.defenseId === signal.defenseId
+        );
+      }
+      if (signal.phase === "prepare_maintenance") {
+        const facts = maintenanceCurrentDomainFacts(
+          context.input,
+          context.domain,
+        );
+        const active = normalMaintenanceSupportSignal(
+          context.input,
+          candidate,
+          facts.scoreProjects,
+          facts.centralDefenseAllocation,
+        );
+        return (
+          active?.defenseId === signal.defenseId &&
+          active.value === signal.value
         );
       }
       if (signal.phase === "repair_ice_maintenance") {
@@ -818,6 +884,16 @@ function bindDefenseCandidates(
         );
       }
       if (signal.phase === "prepare_access_protection") {
+        if (signal.defenseId.startsWith("partition-trash-protection:"))
+          return (
+            partitionTrashProtectionSignal(context.input, candidate)
+              ?.defenseId === signal.defenseId
+          );
+        if (signal.defenseId.startsWith("innermost-hq-ice-operation:"))
+          return (
+            innermostHqIceOperationDefenseSignal(context.input, candidate)
+              ?.defenseId === signal.defenseId
+          );
         const facts = maintenanceCurrentDomainFacts(
           context.input,
           context.domain,
@@ -881,6 +957,15 @@ function bindDefenseCandidates(
             )?.defenseId === signal.defenseId
           : candidate.semanticActionType === "install.card" &&
               candidateTargetIds(candidate).includes(signal.serverId);
+      if (signal.phase === "recover_defense_card_from_archives")
+        return context.input.legalActions.some(
+          (a) =>
+            a.actionId === candidate.actionId &&
+            a.type === "trigger_ability" &&
+            a.payload?.installedArchivesRecovery === true &&
+            a.side === "corp" &&
+            a.expiresAtStateVersion === context.input.playerView.stateVersion,
+        );
       if (signal.phase === "draw_for_ice")
         return corpDefenseCandidateProjectsCardDraw(candidate);
       if (signal.phase === "pass_encounter")
@@ -896,6 +981,14 @@ function bindDefenseCandidates(
                 context.input.playerView.stateVersion,
           )
         );
+      if (signal.phase==="remove_selective_virus")
+        return selectiveVirusRemovalPlan(context.input,candidate)?.defenseId===signal.defenseId;
+      if (signal.phase === "prepare_critical_path")
+        return corpCriticalPathPreparationSignal(context.input, candidate)?.defenseId === signal.defenseId;
+      if (signal.phase === "deploy_multicompile")
+        return corpPaidMulticompileSignal(context.input, candidate)?.defenseId === signal.defenseId;
+      if (signal.phase === "deploy_sysop_root_support")
+        return corpMainSysopRootSupportSignal(context.input, candidate)?.defenseId === signal.defenseId;
       if (signal.phase === "activate_run_defense")
         return (
           candidate.actionType === "activated_card_ability" ||
@@ -1031,12 +1124,15 @@ type SelectedDefensePortfolioBand =
   | Readonly<{
       kind: "score";
       route: SelectedScoreProtectionRoute;
+      decision?: CorpProtectionDecision;
       priorityClass: CorpScorePriorityClass;
       candidates: PlanMaterialization["candidates"];
     }>
   | Readonly<{
       kind: "generic";
+      decision?: CorpProtectionDecision;
       eligibleSignals: readonly CorpGenericDefenseSignal[];
+      centralOptions?: readonly CentralInstallOption[];
       priorityClass: "P2" | "P3" | "P5" | "P6";
       candidates: PlanMaterialization["candidates"];
     }>;
@@ -1100,10 +1196,15 @@ function evaluateDefensePortfolio(
   const proposals = frame.portfolios.get(signals) ?? new Map();
   const existing = proposals.get(centralAllocation);
   if (existing) return existing;
-  const valid = validDefenseSignals(signals, context);
+  const valid = validDefenseSignals(signals, context, centralAllocation);
+  const proposal = (
+    context.domain as
+      | import("../../plans/corp-tactical-plan-contracts").CorpPlanDomain
+      | undefined
+  )?.strategicDefenseId;
   const selectedBand = selectedDefensePortfolioBand(
     context,
-    valid,
+    proposal ? valid.filter((s) => s.defenseId === proposal) : valid,
     centralAllocation,
   );
   const evaluation = {
@@ -1116,6 +1217,107 @@ function evaluateDefensePortfolio(
   proposals.set(centralAllocation, evaluation);
   frame.portfolios.set(signals, proposals);
   return evaluation;
+}
+
+type DefenseInvestment = {
+  defenseId: string;
+  actionId: string;
+  layer?: CorpGenericDefenseSignal;
+};
+
+// Enumerate executable investments before the single portfolio instance
+// commits to a parent. Every variant still goes through ordinary discovery,
+// assessment, materialization, scheduling and turn search with that parent.
+export function strategicDefenseInvestments(
+  context: PlanSchedulerContext,
+  remoteOnly: boolean,
+  review?: import("../../plans/corp-installation-review").InstallationReview,
+  cover?: "opening" | "expanded",
+): DefenseInvestment[] {
+  const d = domain(context);
+  const { signals, selectedBand, materializedActionIds } =
+    evaluateDefensePortfolio(
+      context,
+      d.defenseNeeds,
+      d.centralDefenseAllocation,
+    );
+  if (
+    ["P1", "P2", "P3"].includes(selectedBand.priorityClass) ||
+    engineRandomizedCentralIceInstallNearTie(
+      context,
+      selectedBand.candidates,
+      d.centralDefenseAllocation,
+    )
+  )
+    return [];
+  const offers: DefenseInvestment[] = signals.flatMap((s) => {
+    if (remoteOnly && !(s.kind === "generic" && s.parentKind === "remote"))
+      return [];
+    if (s.kind === "generic") {
+      if (
+        s.urgent ||
+        !["install_ice", "install_defense_support"].includes(s.phase) ||
+        (s.installRoute?.disposition !== "productive" &&
+          !(
+            s.parentKind === "remote" &&
+            s.immediateInstallSupport &&
+            !s.installRoute
+          )) ||
+        s.iceInstallCostSupportActionId ||
+        !["P5", "P6"].includes(corpGenericDefensePriorityClass([s]))
+      )
+        return [];
+    } else if (
+      s.kind !== "score_protection_install" ||
+      !["P4", "P5", "P6"].includes(s.delegatedPriorityClass)
+    )
+      return [];
+    const band = selectedDefensePortfolioBand(
+      context,
+      [s],
+      d.centralDefenseAllocation,
+    );
+    return band.candidates.flatMap(({ candidate }) => {
+      const actionId = candidate.actionId;
+      if (
+        !context.input.legalActions.some(
+          (a) =>
+            a.actionId === actionId &&
+            a.type === "install_card" &&
+            a.payload?.placement === "ice" &&
+            a.payload.serverId === s.serverId,
+        ) ||
+        (!remoteOnly && materializedActionIds.has(actionId)) ||
+        !(s.kind === "generic"
+          ? s.actionIds?.includes(actionId)
+          : actionId === s.actionId)
+      )
+        return [];
+      return [{ defenseId: s.defenseId, actionId }];
+    });
+  });
+  if (
+    review &&
+    !remoteOnly &&
+    !offers.some((x) => x.actionId === review.action)
+  ) {
+    const layer = reviewIceLayer(context, review);
+    if (layer)
+      offers.push({
+        defenseId: layer.defenseId,
+        actionId: review.action,
+        layer,
+      });
+  }
+  if (cover && !remoteOnly) {
+    for (const x of centralCover(context, cover === "expanded"))
+      if (
+        !materializedActionIds.has(x.actionId) &&
+        !offers.some((y) => y.actionId === x.actionId)
+      )
+        offers.push(x);
+  }
+  return offers;
 }
 
 function exactScoreProtectionParentNeedId(
@@ -1229,7 +1431,8 @@ function defenseResourceGaps(
         capability: signal.rezReserveNeed ? "fund_corp_rez_reserve" : "credits",
         minimum: requirement.gap,
         available: 0,
-        deadline: signal.urgent ? "current_turn" : "multi_turn",
+        deadline:
+          signal.urgent || signal.centralPair ? "current_turn" : "multi_turn",
       } satisfies ResourceGap,
     ];
   });
@@ -1316,241 +1519,50 @@ function selectedDefensePortfolioBand(
   const genericCandidates = selectedGenericBand.candidates;
   const genericBandAvailable =
     genericCandidates.length > 0 || selectedGenericBand.supportable;
-  const scoreCandidates = scoreProtectionRoute
-    ? [
-        {
-          candidate: scoreProtectionRoute.candidate,
-          stepValue:
-            scoreProtectionRoute.signal.kind === "score_protection_install" &&
-            scoreProtectionRoute.signal.effect === "satisfied"
-              ? 2
-              : 1,
-        },
-      ]
-    : [];
-  // The unfinished remote is an option for a future turn. In the same
-  // priority band, protect a repeatedly accessed central with real Agenda
-  // exposure when an immediately funded installation changes the route.
-  const repeatedCentralAccessPrecedesRemoteStaging =
-    scoreProtectionRoute?.signal.kind === "score_protection_install" &&
-    scoreProtectionRoute.signal.effect === "progress" &&
-    scoreProtectionRoute.signal.delegatedPriorityClass === "P3" &&
-    genericPriority === "P3" &&
-    (scoreProtectionRoute.signal.serverId === "new_remote" ||
-      context.input.playerView.servers.some(
-        (server) =>
-          server.id === scoreProtectionRoute.signal.serverId &&
-          server.root.length === 0,
-      )) &&
-    hasFundedDefenseAgainstRepeatedCentralAccess(
-      centralAllocation,
-      selectedGenericBand.eligibleSignals,
-      genericCandidates,
-    );
-  if (
-    scoreProtectionRoute &&
-    !repeatedCentralAccessPrecedesRemoteStaging &&
-    !betterFundedHqProtection(
-      context,
-      scoreProtectionRoute,
-      selectedGenericBand,
-      centralAllocation,
-    ) &&
-    (!genericBandAvailable ||
-      (genericPriority !== "P2" &&
-        fundedOpeningScoreProtection(
+  // Bind the sole portfolio instance only after the plan comparison.
+  const decision =
+    scoreProtectionRoute && genericBandAvailable
+      ? planCorpProtection(
           context,
           scoreProtectionRoute,
+          selectedGenericBand,
           centralAllocation,
-        )) ||
-      defensePriorityRank(scoreProtectionRoute.signal.delegatedPriorityClass) <
-        defensePriorityRank(genericPriority) ||
-      ((scoreProtectionRoute.signal.kind ===
-        "score_protection_terminal_install" ||
-        scoreProtectionRoute.signal.kind === "score_protection_install" ||
-        // A qualitative staging backstop may inherit its parent's tie only
-        // when its own risk model supports the route. An unmodelled access
-        // path cannot displace a same-band, exact central-defense route.
-        (scoreProtectionRoute.signal.kind ===
-          "score_protection_staging_install" &&
-          scoreProtectionRoute.signal.developmentRisk !==
-            "unmodeled_access_path")) &&
-        defensePriorityRank(
-          scoreProtectionRoute.signal.delegatedPriorityClass,
-        ) === defensePriorityRank(genericPriority)))
+        )
+      : undefined;
+  if (
+    scoreProtectionRoute &&
+    (!genericBandAvailable || decision?.kind === "score")
   ) {
+    const { signal, candidate } = scoreProtectionRoute;
     return {
       kind: "score",
       route: scoreProtectionRoute,
-      priorityClass: scoreProtectionRoute.signal.delegatedPriorityClass,
-      candidates: scoreCandidates,
+      ...(decision ? { decision } : {}),
+      priorityClass: signal.delegatedPriorityClass,
+      candidates: [
+        {
+          candidate,
+          stepValue:
+            signal.kind === "score_protection_install" &&
+            signal.effect === "satisfied"
+              ? 2
+              : 1,
+        },
+      ],
     };
   }
-  if (genericBandAvailable || !scoreProtectionRoute) {
-    return {
-      kind: "generic",
-      eligibleSignals: selectedGenericBand.eligibleSignals,
-      priorityClass: genericPriority,
-      candidates: genericCandidates,
-    };
-  }
-  return {
-    kind: "score",
-    route: scoreProtectionRoute,
-    priorityClass: scoreProtectionRoute.signal.delegatedPriorityClass,
-    candidates: scoreCandidates,
-  };
-}
-
-function boundDefenseScoreProject(
-  context: PlanSchedulerContext,
-  signal: CorpScoreProtectionInstallSignal,
-): CorpScoreProjectSignal | undefined {
-  // Early action disposition already carries the reconciled projects but
-  // runs before the complete Corp domain (with hand and economy) exists.
-  const projected = context.domain as
-    | Pick<CorpCorePlanDomain, "scoreProjects">
-    | undefined;
-  if (!Array.isArray(projected?.scoreProjects)) return undefined;
-  return projected.scoreProjects.find(
-    (project) =>
-      project.projectId === signal.parentProjectId &&
-      project.protectionNeed?.needId === signal.parentNeedId &&
-      project.protectionNeed.observedAtStateVersion ===
-        context.input.playerView.stateVersion,
-  );
-}
-/** Commit the first layer only for an exact, payable Agenda line that
- * can install this turn and finish by the next one under the quoted defense. */
-function fundedOpeningScoreProtection(
-  context: PlanSchedulerContext,
-  route: SelectedScoreProtectionRoute,
-  allocation: CorpCentralDefenseAllocation | undefined,
-): boolean {
-  const { signal } = route;
-  const { input } = context;
-  if (
-    signal.kind !== "score_protection_install" ||
-    signal.effect !== "satisfied" ||
-    !signal.projection.funded ||
-    !signal.projection.preservesReserves ||
-    signal.projection.after.protection.runnerAccessSuccessProbability
-      .numerator !== 0 ||
-    !isCorpOpeningTurnSerial(input.playerView.turnSerial) ||
-    allocation?.status !== "known" ||
-    Object.values(allocation.evidence).some(
-      ({ threat }) => threat === "acute" || threat === "terminal",
-    )
-  )
-    return false;
-
-  const server = input.playerView.servers.find(
-    (entry) => entry.id === signal.serverId,
-  );
-  if (
-    signal.serverId !== "new_remote" &&
-    (!server || server.ice.length || server.root.length)
-  )
-    return false;
-  const project = boundDefenseScoreProject(context, signal);
-  const install =
-    project?.phase === "install_agenda"
-      ? input.legalActions.find(
-          (action) =>
-            project.actionIds?.includes(action.actionId) &&
-            action.source === project.agendaInstanceId &&
-            action.payload?.serverId === signal.serverId,
-        )
+  const alternatives =
+    genericPriority === "P3"
+      ? centralInstallAlternatives(selectedGenericBand, centralAllocation)
       : undefined;
-  if (!install) return false;
-  const horizon = readCorpAgendaInstallScoreHorizon(input, install);
-  if (!horizon) return false;
-  const clicksAfterAgendaInstall =
-    signal.projection.clicksAfterDefense - actionClickCost(install);
-  return (
-    clicksAfterAgendaInstall >= 0 &&
-    horizon.advancementRequirement <=
-      Math.min(clicksAfterAgendaInstall, horizon.maximumCurrentTurnAdvances) +
-        horizon.nextCorpTurnFlexibleClicks
-  );
-}
-
-/** When both placements consume the last click and the same piece of ICE,
- * compare the Agenda risk the first HQ layer can actually remove. */
-function betterFundedHqProtection(
-  context: PlanSchedulerContext,
-  route: SelectedScoreProtectionRoute,
-  genericBand: ReturnType<typeof selectedGenericDefensePortfolioBand>,
-  allocation: CorpCentralDefenseAllocation | undefined,
-): boolean {
-  const { signal } = route;
-  if (
-    signal.kind !== "score_protection_install" ||
-    signal.delegatedPriorityClass === "P2" ||
-    allocation?.status !== "known" ||
-    allocation.selectedServerId !== "hq" ||
-    !allocation.evidence.hq.isMultiaccess ||
-    allocation.evidence.hq.installedIceCount !== 0 ||
-    signal.projection.clicksAfterDefense !== 0
-  )
-    return false;
-  const project = boundDefenseScoreProject(context, signal);
-  if (!project || project.terminalScore) return false;
-
-  const hqRisk = readCorpCentralAgendaExposure(
-    context.input,
-    "hq",
-    signal.sourceCardInstanceId,
-  );
-  if (!hqRisk || hqRisk.expectedPoints <= project.agendaPoints) return false;
-  return genericBand.eligibleSignals.some((candidate) => {
-    const install = candidate.installRoute;
-    return (
-      candidate.serverId === "hq" &&
-      install?.disposition === "productive" &&
-      install.projection.sourceCardInstanceId === signal.sourceCardInstanceId &&
-      install.projection.funded &&
-      install.projection.preservesReserves &&
-      install.projection.after.protection.runnerAccessSuccessProbability
-        .numerator === 0 &&
-      genericBand.candidates.some(
-        ({ candidate }) => candidate.actionId === install.projection.actionId,
-      )
-    );
-  });
-}
-function hasFundedDefenseAgainstRepeatedCentralAccess(
-  allocation: CorpCentralDefenseAllocation | undefined,
-  signals: readonly CorpGenericDefenseSignal[],
-  candidates: PlanMaterialization["candidates"],
-): boolean {
-  if (allocation?.status !== "known") return false;
-  const target = allocation.selectedServerId;
-  const pressure = allocation.evidence[target];
-  if (
-    pressure.threat !== "acute" ||
-    pressure.recentSuccessfulAccessRunnerTurns < 2 ||
-    pressure.expectedAgendaLoss.numerator <= 0
-  )
-    return false;
-  return signals.some((signal) => {
-    const route = signal.installRoute;
-    if (
-      signal.serverId !== target ||
-      signal.phase !== "install_ice" ||
-      route?.disposition !== "productive" ||
-      route.progressKind !== "engine_certified_access" ||
-      route.rezFundingGap !== 0 ||
-      !route.projection.preservesReserves ||
-      !route.projection.selectedRezCosts.some(
-        (cost) => cost.iceInstanceId === route.projection.sourceCardInstanceId,
-      )
-    )
-      return false;
-    return candidates.some(
-      ({ candidate }) => candidate.actionId === route.projection.actionId,
-    );
-  });
+  return {
+    kind: "generic",
+    ...(decision ? { decision } : {}),
+    eligibleSignals: selectedGenericBand.eligibleSignals,
+    priorityClass: genericPriority,
+    candidates: genericCandidates,
+    ...alternatives,
+  };
 }
 
 function selectedGenericDefensePortfolioBand(
@@ -1562,16 +1574,27 @@ function selectedGenericDefensePortfolioBand(
   priorityClass: "P2" | "P3" | "P5" | "P6";
   candidates: PlanMaterialization["candidates"];
   supportable: boolean;
+  centralRoutes: readonly GenericIceInstallRoute[];
 }> {
-  const windowEligibleSignals = allocatedCentralPlacementSignals(
+  const windowSignals = urgentDefenseBand(
     context,
-    urgentDefenseBand(
-      context,
-      signals.filter(
-        (signal) => signal.iceInstallCostSupportActionId === undefined,
-      ),
+    signals.filter(
+      (signal) => signal.iceInstallCostSupportActionId === undefined,
     ),
+  );
+  // Capture funded alternatives before the ordinary single-target policy.
+  // The common planner receives these alongside the executable primary route.
+  const centralRoutes = fundedCentralInstallRoutes(
+    context,
+    windowSignals,
     centralAllocation,
+  );
+  const windowEligibleSignals = planCorpCentralPlacement(
+    windowSignals,
+    centralAllocation,
+    (signal) =>
+      defenseCandidates(context, signal).length > 0 ||
+      genericDefenseFundingAlternativeExists(context, signal),
   );
   const priorityClasses = ["P2", "P3", "P5", "P6"] as const;
   for (const priorityClass of priorityClasses) {
@@ -1619,6 +1642,7 @@ function selectedGenericDefensePortfolioBand(
         priorityClass,
         candidates,
         supportable,
+        centralRoutes,
       };
     }
   }
@@ -1630,6 +1654,7 @@ function selectedGenericDefensePortfolioBand(
     priorityClass,
     candidates: [],
     supportable: false,
+    centralRoutes: [],
   };
 }
 
@@ -1638,49 +1663,33 @@ export function corpDefensePlanningSignals(
   signals: readonly CorpDefenseSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
 ): readonly CorpDefenseSignal[] {
+  return corpDefensePlanningPortfolio(context, signals, allocation).signals;
+}
+
+export function corpDefensePlanningPortfolio(
+  context: PlanSchedulerContext,
+  signals: readonly CorpDefenseSignal[],
+  allocation: CorpCentralDefenseAllocation | undefined,
+) {
   const { selectedBand, materializedActionIds } = evaluateDefensePortfolio(
     context,
     signals,
     allocation,
   );
-  if (selectedBand.kind === "score") return [selectedBand.route.signal];
-  return selectedBand.eligibleSignals.filter(
-    (signal) =>
-      defenseCandidates(context, signal).some(({ candidate }) =>
-        materializedActionIds.has(candidate.actionId),
-      ) || genericDefenseFundingAlternativeExists(context, signal),
-  );
-}
-
-function allocatedCentralPlacementSignals(
-  context: PlanSchedulerContext,
-  signals: readonly CorpGenericDefenseSignal[],
-  allocation: CorpCentralDefenseAllocation | undefined,
-): readonly CorpGenericDefenseSignal[] {
-  if (
-    allocation?.status !== "known" ||
-    allocation.canonicalNearTieCandidateServerIds.length === 2
-  ) {
-    return signals;
-  }
-  const selectedPlacementSignals = signals.filter(
-    (signal) =>
-      isDefensePlacementPhase(signal.phase) &&
-      signal.serverId === allocation.selectedServerId,
-  );
-  const selectedPlacementActionable = selectedPlacementSignals.some(
-    (signal) =>
-      defenseCandidates(context, signal).length > 0 ||
-      genericDefenseFundingAlternativeExists(context, signal),
-  );
-  if (!selectedPlacementActionable) return signals;
-  return signals.filter(
-    (signal) =>
-      !isDefensePlacementPhase(signal.phase) ||
-      (signal.serverId !== "hq" && signal.serverId !== "rd") ||
-      signal.serverId === allocation.selectedServerId ||
-      isFundedTerminalClosure(signal),
-  );
+  const planningSignals =
+    selectedBand.kind === "score"
+      ? [selectedBand.route.signal]
+      : selectedBand.eligibleSignals.filter(
+          (signal) =>
+            defenseCandidates(context, signal).some(({ candidate }) =>
+              materializedActionIds.has(candidate.actionId),
+            ) || genericDefenseFundingAlternativeExists(context, signal),
+        );
+  return {
+    signals: planningSignals,
+    band: selectedBand,
+    actions: materializedActionIds,
+  };
 }
 
 function genericDefenseBandHasExactFundingSupport(
@@ -1724,7 +1733,8 @@ function genericDefensePortfolioWithoutInstallPreparation(
   const targetChoiceSignals = eligibleSignals.filter(
     (signal) =>
       signal.phase === "resolve_install_targets" ||
-      signal.phase === "resolve_rez_or_trash",
+      signal.phase === "resolve_rez_or_trash" ||
+      signal.phase === "resolve_temporary_named_ice_rez",
   );
   if (targetChoiceSignals.length > 0) {
     return selectedDirectDefenseRoute(context, targetChoiceSignals);
@@ -1772,6 +1782,22 @@ function genericDefensePortfolioWithoutInstallPreparation(
     context,
     eligibleSignals.filter((signal) => !isDefensePlacementPhase(signal.phase)),
   );
+  // A funded support action already in hand precedes a speculative ICE
+  // draw in the same discretionary band. Retain all urgent routes above.
+  if (
+    allocatedPlacements.length &&
+    eligibleSignals
+      .filter((s) => !isDefensePlacementPhase(s.phase))
+      .every((s) => s.phase === "draw_for_ice") &&
+    eligibleSignals.some(
+      (s) =>
+        s.phase === "prepare_maintenance" &&
+        allocatedPlacements.some((p) =>
+          s.actionIds?.includes(p.candidate.actionId),
+        ),
+    )
+  )
+    return allocatedPlacements;
   return rezCandidates.length > 0 ? rezCandidates : allocatedPlacements;
 }
 
@@ -1906,12 +1932,11 @@ function compareExactIceRezRoutes(
   );
 }
 
-function selectedExactGenericDefenseRoutes(
+function exactGenericIceRoutes(
   context: PlanSchedulerContext,
   signals: readonly CorpGenericDefenseSignal[],
-  allocation: CorpCentralDefenseAllocation | undefined,
-): PlanMaterialization["candidates"] {
-  const exactIceRoutes: GenericIceInstallRoute[] = signals
+): GenericIceInstallRoute[] {
+  return signals
     .filter(
       (
         signal,
@@ -1933,13 +1958,141 @@ function selectedExactGenericDefenseRoutes(
         projection: signal.installRoute.projection,
       })),
     );
+}
+
+export type CentralInstallOption = Readonly<{
+  actionId: string;
+  defenseId: string;
+  ice: string;
+  fort: string;
+  installClicks: number;
+  installCredits: number;
+  rezCredits: number;
+  scoreReserveCredits: number;
+  hardClickReserve: number;
+  preferredFort: boolean;
+  preferredIce: boolean;
+  previousSelection: "preferred" | "other_central" | "other_ice";
+}>;
+
+function fundedCentralInstallRoutes(
+  context: PlanSchedulerContext,
+  signals: readonly CorpGenericDefenseSignal[],
+  allocation: CorpCentralDefenseAllocation | undefined,
+): GenericIceInstallRoute[] {
+  const { own } = context.input.playerView;
+  if (
+    context.input.playerView.timingPoint !== "corp_action.main" ||
+    allocation?.status !== "known" ||
+    allocation.canonicalNearTieCandidateServerIds.length ||
+    allocation.hqHold.status !== "ineligible" ||
+    own.installRezOnlyCredits ||
+    [allocation.evidence.hq, allocation.evidence.rd].some(
+      (e) => e.threat === "acute" || e.threat === "terminal",
+    )
+  )
+    return [];
+  return exactGenericIceRoutes(
+    context,
+    signals.filter(
+      (s) =>
+        (s.serverId === "hq" || s.serverId === "rd") &&
+        s.centralPressure === "material" &&
+        !s.urgent &&
+        !s.parentKind &&
+        !s.immediateInstallSupport &&
+        !s.iceInstallCostSupportActionId &&
+        s.installRoute?.disposition === "productive" &&
+        s.installRoute.projection.effect === "satisfied" &&
+        s.installRoute.projection.funded &&
+        s.installRoute.projection.preservesReserves &&
+        !s.installRoute.projection.after.rezSearchIncomplete &&
+        s.installRoute.projection.after.totalSelectedAgendaPointCost === 0 &&
+        s.installRoute.projection.after.protection
+          .runnerAccessSuccessProbability.numerator === 0,
+    ),
+  )
+    .filter(
+      ({ projection: p }) =>
+        p.creditsAfterDefense ===
+          own.credits - p.installCredits - p.after.totalSelectedRezCost &&
+        p.clicksAfterDefense === own.clicks - p.installClicks &&
+        p.selectedRezCosts.some(
+          (cost) => cost.iceInstanceId === p.sourceCardInstanceId,
+        ),
+    )
+    .sort(compareGenericExactInstallRoutes);
+}
+
+function centralInstallAlternatives(
+  band: ReturnType<typeof selectedGenericDefensePortfolioBand>,
+  allocation: CorpCentralDefenseAllocation | undefined,
+) {
+  const { candidates, eligibleSignals, centralRoutes: routes } = band;
+  if (allocation?.status !== "known" || candidates.length !== 1)
+    return undefined;
+  const primary = routes.find(
+    (r) => r.candidate.actionId === candidates[0]!.candidate.actionId,
+  );
+  if (
+    !primary ||
+    primary.signal.serverId !== allocation.selectedServerId ||
+    !routes.some((r) => r.signal.serverId !== primary.signal.serverId)
+  )
+    return undefined;
+  const ordered = [primary, ...routes.filter((r) => r !== primary)];
+  const centralOptions: CentralInstallOption[] = ordered.map(
+    ({ signal, projection }) => ({
+      actionId: projection.actionId,
+      defenseId: signal.defenseId,
+      ice: projection.sourceCardInstanceId,
+      fort: signal.serverId,
+      installClicks: projection.installClicks,
+      installCredits: projection.installCredits,
+      rezCredits: projection.after.totalSelectedRezCost,
+      scoreReserveCredits: projection.after.totalScoreReserveCredits,
+      hardClickReserve: projection.after.hardClickReserve,
+      preferredFort: signal.serverId === allocation.selectedServerId,
+      preferredIce:
+        routes.find((r) => r.signal.serverId === signal.serverId)?.signal ===
+        signal,
+      previousSelection:
+        signal === primary.signal
+          ? "preferred"
+          : signal.serverId === allocation.selectedServerId
+            ? "other_ice"
+            : "other_central",
+    }),
+  );
+  return {
+    eligibleSignals: [
+      ...new Set([...eligibleSignals, ...ordered.map(({ signal }) => signal)]),
+    ],
+    candidates: ordered.map(({ candidate, stepValue }) => ({
+      candidate,
+      stepValue,
+    })),
+    centralOptions,
+  };
+}
+
+function selectedExactGenericDefenseRoutes(
+  context: PlanSchedulerContext,
+  signals: readonly CorpGenericDefenseSignal[],
+  allocation: CorpCentralDefenseAllocation | undefined,
+): PlanMaterialization["candidates"] {
+  const exactIceRoutes = exactGenericIceRoutes(context, signals);
   const supportRoutes = dedupeDefenseCandidates(
     context,
     signals.filter(
       (signal) =>
         signal.phase === "install_defense_support" ||
+        signal.phase === "deploy_sysop_root_support" ||
+        signal.phase === "deploy_multicompile" ||
+        signal.phase === "prepare_critical_path" ||
         signal.phase === "prepare_access_protection" ||
         signal.phase === "repair_ice_counters" ||
+        signal.phase === "prepare_maintenance" ||
         signal.phase === "repair_ice_maintenance",
     ),
   );
@@ -2084,19 +2237,6 @@ type GenericIceInstallRoute = {
   projection: KnownCorpFundedIceInstallRouteProjection;
   stepValue: number;
 };
-
-function isFundedTerminalClosure(signal: CorpGenericDefenseSignal): boolean {
-  const route = signal.installRoute;
-  return (
-    signal.urgent &&
-    signal.centralPressure === "terminal" &&
-    route?.disposition === "productive" &&
-    route.projection.funded &&
-    route.projection.preservesReserves &&
-    route.projection.after.protection.runnerAccessSuccessProbability
-      .numerator === 0
-  );
-}
 
 function strongerTerminalEntryProtection(
   input: AiDecisionInput,
@@ -2294,15 +2434,6 @@ export function corpDefensePortfolioHasExecutableRoute(
   );
 }
 
-type SelectedScoreProtectionRoute = {
-  signal:
-    | CorpScoreProtectionInstallSignal
-    | CorpScoreProtectionStagingInstallSignal
-    | CorpTerminalProtectionInstallSignal
-    | CorpScoreProtectionDrawSignal;
-  candidate: ActionSemanticCandidate;
-};
-
 function selectedScoreProtectionRoute(
   context: PlanSchedulerContext,
   signals: readonly CorpDefenseSignal[],
@@ -2490,6 +2621,7 @@ function compareScoreProtectionInstallRoutes(
 
 export type CorpDefenseActionDisposition = {
   actionId: string;
+  classification?: "explicitly_nonproductive" | "assessment_unknown";
   evidenceCode: string;
 };
 
@@ -2556,6 +2688,19 @@ export function corpDefenseActionDispositions(
     const sourceAction = context.input.legalActions.find(
       (a) => a.actionId === candidate.actionId,
     );
+    const strength = assessPaidFortIceStrength(
+      context.input,
+      candidate,
+      corpDomainIfAvailable(context)?.scoreProjects ?? [],
+      centralAllocation,
+    );
+    if (strength && !strength.signal) {
+      byActionId.set(candidate.actionId, {
+        actionId: candidate.actionId,
+        evidenceCode: strength.evidenceCode,
+      });
+      continue;
+    }
     const repairFacts = context.domain as
       | { scoreProjects?: readonly CorpScoreProjectSignal[] }
       | undefined;
@@ -2567,16 +2712,16 @@ export function corpDefenseActionDispositions(
         context.input,
         context.domain,
       );
-      const evidenceCode = corpRootToHqRepairRejectionEvidence(
+      const disposition = corpRootToHqRepairDisposition(
         context.input,
         candidate,
         facts.scoreProjects,
         centralAllocation,
       );
-      if (evidenceCode) {
+      if (disposition) {
         byActionId.set(candidate.actionId, {
           actionId: candidate.actionId,
-          evidenceCode,
+          ...disposition,
         });
         continue;
       }
@@ -2704,7 +2849,8 @@ export function corpDefenseActionDispositions(
         signal.phase === "install_ice" &&
         (signal.installRoute?.disposition === "funding_only" ||
           (signal.installRoute?.disposition === "productive" &&
-            !signal.installRoute.projection.funded &&
+            (!signal.installRoute.projection.funded ||
+              !!signal.centralPair?.gap) &&
             genericDefenseFundingAlternativeExists(context, signal))) &&
         signal.installRoute.projection.actionId === candidate.actionId,
     );
@@ -2902,17 +3048,6 @@ function defensePortfolioAssessmentValue(
       : 1;
   }
   return Math.max(1, selectedCandidate.stepValue);
-}
-
-function isDefensePlacementPhase(phase: CorpDefenseSignal["phase"]): boolean {
-  return (
-    phase === "install_ice" ||
-    phase === "install_defense_support" ||
-    phase === "prepare_access_protection" ||
-    phase === "repair_ice_counters" ||
-    phase === "repair_ice_maintenance" ||
-    phase === "resolve_install_targets"
-  );
 }
 
 function dedupeRouteCandidates(

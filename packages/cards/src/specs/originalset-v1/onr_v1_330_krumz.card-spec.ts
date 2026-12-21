@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [1] from the bank on Krumz when you rez it. Use this bit only to pay for traces. If you use this bit, replace it at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Krumz",
+        rulesText:
+          "Lorsque vous rezzez Krumz, placez-y [1] de la banque. N’utilisez ce crédit que pour payer des Traces. Si vous le dépensez, remettez-le au début de votre prochain tour.",
+      },
       de: {
         title: "Krumz",
         rulesText:

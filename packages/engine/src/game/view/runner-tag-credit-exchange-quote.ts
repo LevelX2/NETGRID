@@ -131,6 +131,7 @@ export function visibleRunnerTagCreditExchangeQuote(
           rule.tagAmount,
           `tag_credit_quote:${source.instanceId}`,
           creditsBefore,
+          "runner",
         );
         if (!damage.complete) return { creditsBefore, ...damage };
         const received = damage.receivedTags;

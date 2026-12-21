@@ -49,9 +49,19 @@ afterEach(() => {
   for (const id of matches) releaseAiMatchRuntime(id);
   matches.clear();
 });
-function fixture(seed: string) {
+function fixture(seed: string, extraCorpCard?: number) {
   const state = toRunnerTurn(
-    createGameAfterSetup({ seed, runnerDeck, corpDeck }),
+    createGameAfterSetup({
+      seed,
+      runnerDeck,
+      corpDeck:
+        extraCorpCard === undefined
+          ? corpDeck
+          : {
+              ...corpDeck,
+              cards: [...corpDeck.cards, { id: extraCorpCard, quantity: 1 }],
+            },
+    }),
   );
   matches.add(state.matchId);
   let points = 0;
@@ -159,6 +169,80 @@ it.each([5, 7])(
     expect(final.runner.rig.programs).toHaveLength(credits === 7 ? 1 : 0);
   },
 );
+it.each([
+  { credits: 7, badPublicity: 0, retains: false },
+  { credits: 9, badPublicity: 0, retains: true },
+  { credits: 5, badPublicity: 2, retains: false },
+  { credits: 7, badPublicity: 2, retains: true },
+])(
+  "reserves the inner ICE's two credits at $credits cash and $badPublicity Run credits",
+  ({ credits, badPublicity, retains }) => {
+    let state = fixture(`mongoose-inner-toll-${credits}-${badPublicity}`, 642);
+    installRunnerProgramForTest(state, 224);
+    const inner = putCorpIceOnServer(state, "r1", 642);
+    Object.assign(state.cardInstances[inner]!, { rezzed: true, faceup: true });
+    putCorpIceOnServer(state, "r1", 645);
+    state.runner.credits = credits;
+    state.corp.badPublicity = badPublicity;
+    state = encounterIce(state, "r1", 645);
+    expect(validateGameState(state).errors).toEqual([]);
+    expect(state.run?.badPublicityCredits ?? 0).toBe(badPublicity);
+    const before = structuredClone(state),
+      r = decide(state);
+    const innerQuote = r.input.playerView.servers
+      .find((s) => s.id === "r1")!
+      .ice.find((card) => card.instanceId === inner)!.effectiveRunQuote!;
+    expect(
+      innerQuote.subroutines.map((s) => ({ type: s.type, amount: s.amount })),
+    ).toEqual([{ type: "end_the_run_unless_runner_pays", amount: 2 }]);
+    expect(r.a.payload?.payOrTrashProgramSubroutinePayment ?? 0).toBe(
+      retains ? 2 : 0,
+    );
+    expect(r.d.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId).toBe(
+      "runner.convert_run_window",
+    );
+    const final = finish(before, apply(state, r));
+    expect(final.runner.rig.programs).toHaveLength(retains ? 1 : 0);
+    expect(final.runner.credits).toBe(0);
+  },
+);
+
+it.each([7, 8])(
+  "preserves the current Mongoose pass price before the winning access at %i credits",
+  (credits) => {
+    let state = fixture("mongoose-rasmin-" + credits, 128);
+    installRunnerProgramForTest(state, 224);
+    const rasmin = putCorpRootInRemote(state, 128);
+    Object.assign(state.cardInstances[rasmin]!, { rezzed: true, faceup: true });
+    putCorpIceOnServer(state, "r1", 645);
+    state.runner.credits = credits;
+    state = encounterIce(state, "r1", 645);
+    expect(validateGameState(state).errors).toEqual([]);
+    const before = structuredClone(state),
+      r = decide(state);
+    for (const action of r.input.legalActions) {
+      const q = action.runnerProgramPreservationQuote;
+      if (!q) continue;
+      expect(q.complete).toBe(true);
+      if (!q.complete) throw Error(q.reason);
+      for (const outcome of q.outcomes) {
+        expect(outcome.after.own.credits).toBe(credits - q.payment - 1);
+        expect(outcome.runAfter).toMatchObject({
+          runId: state.run!.runId,
+          phase: "movement",
+          position: { kind: "server", serverId: "r1" },
+        });
+      }
+    }
+    expect(r.a.payload?.payOrTrashProgramSubroutinePayment ?? 0).toBe(
+      credits === 8 ? 2 : 0,
+    );
+    const final = finish(before, apply(state, r));
+    expect(final.runner.rig.programs).toHaveLength(credits === 8 ? 1 : 0);
+    expect(final.runner.credits).toBe(credits === 8 ? 0 : 1);
+  },
+);
+
 function fundingFixture(mode: "none" | "free" | "paid" | "fatal") {
   const state = fixture("fixed-stress-" + mode);
   for (const id of state.runner.grip.splice(0)) {

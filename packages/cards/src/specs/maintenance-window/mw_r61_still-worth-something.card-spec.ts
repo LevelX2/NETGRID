@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "As an additional cost to play this prep, trash 1 of your installed hardware cards.\nGain 4 credits.\nDraw 1 card.",
     localizations: {
+      fr: {
+        title: "Ça vaut encore quelque chose",
+        rulesText:
+          "Comme coût supplémentaire pour jouer cette Préparation, effacez 1 de vos cartes Matériel installées.\nGagnez 4 crédits.\nPiochez 1 carte.",
+      },
       de: {
         title: "Hat noch Restwert",
         rulesText:

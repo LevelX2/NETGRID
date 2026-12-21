@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import type { NextConfig } from "next";
+import shellImages from "./lib/shell-images.json";
 
 function gitValue(args: string[], fallback: string): string {
   try {
@@ -24,13 +25,32 @@ const allowedDevOrigins = (process.env.NETGRID_ALLOWED_DEV_ORIGINS ?? "")
 const repositoryRoot = path.resolve(process.cwd(), "../..");
 const releaseBuild = process.env.NETGRID_RELEASE_BUILD === "true";
 const releaseCardIndex = process.env.NETGRID_RELEASE_CARD_INDEX;
+const webpackCache = process.env.NETGRID_WEBPACK_CACHE;
 
 if (releaseBuild && !releaseCardIndex)
   throw new Error("release_card_index_required");
 
+// Linux source archives carry Git metadata from the exporting checkout.
+const archiveBuild =
+  releaseBuild &&
+  process.platform === "linux" &&
+  process.env.NETGRID_LINUX_BUILD_INFO
+    ? JSON.parse(process.env.NETGRID_LINUX_BUILD_INFO)
+    : undefined;
+
 const nextConfig: NextConfig = {
+  // Keep the project-maintained AGENTS.md unchanged during next dev.
+  agentRules: false,
   // Leave the bottom edge free for hand and decision controls in development.
   devIndicators: { position: "top-left" },
+  async headers() {
+    return Object.values(shellImages).map((source) => ({
+      source,
+      headers: [
+        { key: "Cache-Control", value: "private, max-age=31536000, immutable" },
+      ],
+    }));
+  },
   distDir: process.env.NETGRID_NEXT_DIST_DIR ?? ".next",
   ...(releaseBuild
     ? { output: "standalone" as const, outputFileTracingRoot: repositoryRoot }
@@ -58,8 +78,24 @@ const nextConfig: NextConfig = {
       "",
     ),
     NEXT_PUBLIC_NETGRID_BUILD_DIRTY: String(gitStatus.length > 0),
+    ...(archiveBuild && {
+      NEXT_PUBLIC_NETGRID_BUILD_NUMBER: archiveBuild.buildNumber,
+      NEXT_PUBLIC_NETGRID_BUILD_COMMIT: archiveBuild.commit,
+      NEXT_PUBLIC_NETGRID_BUILD_SOURCE_DATE: archiveBuild.sourceDate,
+      NEXT_PUBLIC_NETGRID_BUILD_DIRTY: String(archiveBuild.dirty),
+    }),
   },
   ...(allowedDevOrigins.length > 0 ? { allowedDevOrigins } : {}),
+  ...(!releaseBuild && webpackCache
+    ? {
+        webpack(config) {
+          if (config.cache?.type === "filesystem") {
+            config.cache.cacheDirectory = webpackCache;
+          }
+          return config;
+        },
+      }
+    : {}),
   ...(releaseBuild
     ? {
         webpack(config) {

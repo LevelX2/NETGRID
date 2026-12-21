@@ -15,7 +15,6 @@ async function invitation(cardPool: MatchCardPool, isPublic = false) {
   const created = await service.createMatch({
     hostSide: "runner",
     mode: "human_vs_human",
-    seed: "join-card-pool-test",
     isPublic,
     settings: { cardPool },
     participantADecks: {
@@ -62,6 +61,7 @@ describe("join-info deck-pool provenance", () => {
       const { service, created, token } = await invitation(cardPool);
       const info = await service.getJoinInfo(created.matchId, token);
       expect(info).toEqual({
+        preselectedDecks: false,
         matchId: created.matchId,
         status: "pending",
         availableSide: "corp",

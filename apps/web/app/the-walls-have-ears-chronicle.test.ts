@@ -1,4 +1,5 @@
 import { createTranslator } from "use-intl/core";
+import { cardSpec as walls } from "../../../packages/cards/src/specs/maintenance-window/mw_r38_the-walls-have-ears.card-spec";
 import { expect, it } from "vitest";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { toPublicEventForSide } from "../../../packages/engine/src/game/view/public-event-view";
@@ -38,8 +39,13 @@ it.each(["de", "en", "fr"] as const)(
       ]),
     );
     const opened = reachWindow(start(fixture()));
+    const gain = walls.engine.abilities[0]!.effects.find(
+      (effect) => effect.kind === "gain_credits",
+    )!.amount;
     const accepted = look(opened);
     const completed = choose(accepted, "done");
+    expect(accepted.runner.credits).toBe(opened.runner.credits + gain);
+    expect(completed.runner.credits).toBe(accepted.runner.credits);
     const declined = apply(
       opened,
       offer(opened, "runner", (a) => a.type === "continue_run"),
@@ -83,17 +89,25 @@ it.each(["de", "en", "fr"] as const)(
         expect(item.title).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action performed|Choice resolved/,
         );
-        expect(item.title).toBe(
-          translate("details." + key, {
-            subject: translate(
-              side === "runner" ? "actor.you" : "actor.runner",
-            ),
-            source: titles[698]!.title,
-            server: translate("server.archives"),
-            zone: "HQ",
-            count: Number(event.publicPayload.privateLookCount ?? 0),
-          }),
-        );
+        const decision = translate("details." + key, {
+          subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
+          source: titles[698]!.title,
+          server: translate("server.archives"),
+          zone: "HQ",
+          count: Number(event.publicPayload.privateLookCount ?? 0),
+        });
+        expect(item.title).toContain(decision.replace(/\.$/u, ""));
+        const payout =
+          event.publicPayload.resolvedEffects?.filter(
+            (e) => e.kind === "gain_credits" && e.sourceDefinitionId === 698,
+          ) ?? [];
+        if (state === accepted || state === empty) {
+          expect(payout).toMatchObject([{ side: "runner", amount: gain }]);
+          expect(item.title).toContain(String(gain));
+        } else {
+          expect(payout).toHaveLength(0);
+          expect(item.title).toBe(decision);
+        }
       }
     }
   },

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Runner must pay [1], in addition to the normal cost, to break each subroutine of each piece of ice encountered during runs on this fort.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau de la station Crystal Palace",
+        rulesText:
+          "Pendant les piratages de ce fort, le Runner doit payer [1] en plus du coût normal pour neutraliser chaque routine de chaque glace rencontrée.\n\n(Rezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.)",
+      },
       de: {
         title: "Stationsnetz Crystal Palace",
         rulesText:

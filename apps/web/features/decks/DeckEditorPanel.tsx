@@ -1,4 +1,6 @@
 "use client";
+import { deckIconFor } from "@netgrid/shared";
+import { DeckIcon, DeckIconPicker } from "./DeckIcon";
 
 import {
   isRulesFormatId,
@@ -33,6 +35,7 @@ import {
   X,
 } from "lucide-react";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { standardDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 import type {
   CSSProperties,
@@ -66,6 +69,7 @@ import { DECK_TABLE_VIEW_SETTINGS_STORAGE_KEY } from "../../lib/storage-keys";
 import { readLocalStorage } from "../../lib/local-storage";
 import { formatCardTypeLine } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
+import { DeckSetSummary } from "./DeckSetSummary";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { matchesCardTextSearch } from "../cards/card-display-text";
 import { DeckAgendaStatusBadge } from "./DeckAgendaStatusBadge";
@@ -80,6 +84,7 @@ import { DeckCardThumb } from "./DeckCardThumb";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { StandardDeckGuideDialog } from "./StandardDeckGuideDialog";
+import { DeckPerformanceButton } from "./DeckPerformance";
 import { standardDeckGuideControlState } from "./standard-deck-guide-ui";
 import { editableStandardDeckPreview } from "./standard-deck-table-preview";
 import { DeckStrategyProfilePanel } from "./DeckStrategyProfilePanel";
@@ -190,6 +195,7 @@ export function DeckEditorPanel({
   playableCards,
   cardDetailsById,
   catalogStatus,
+  onRetryCatalog,
   importText,
   exportText,
   onCreateEmpty,
@@ -209,6 +215,8 @@ export function DeckEditorPanel({
   standardDeckCatalogPhase = "ready",
   standardDeckCatalogRefreshing = false,
   standardCopyBusy = false,
+  saveBusy = false,
+  libraryReady = true,
   standardDeckPreview = null,
   openLocalDeckOnTableId = null,
   onLocalDeckTableOpened,
@@ -228,6 +236,7 @@ export function DeckEditorPanel({
   playableCards: CatalogDeckCard[];
   cardDetailsById: Record<string, CatalogDeckCard>;
   catalogStatus: CatalogLoadStatus;
+  onRetryCatalog(): void;
   importText: string;
   exportText: string;
   onCreateEmpty(side: Side): void;
@@ -247,6 +256,8 @@ export function DeckEditorPanel({
   standardDeckCatalogPhase?: "loading" | "ready" | "error";
   standardDeckCatalogRefreshing?: boolean;
   standardCopyBusy?: boolean;
+  saveBusy?: boolean;
+  libraryReady?: boolean;
   standardDeckPreview?: StandardDeck | null;
   openLocalDeckOnTableId?: string | null;
   onLocalDeckTableOpened?(): void;
@@ -315,7 +326,7 @@ export function DeckEditorPanel({
     );
   const [standardCopySide, setStandardCopySide] = useState<Side>("runner");
   const [standardCopyDeckId, setStandardCopyDeckId] = useState("");
-  const [standardCopyName, setStandardCopyName] = useState("");
+  const [editedCopyName, setEditedCopyName] = useState<string>();
   const [deckSideFilter, setDeckSideFilter] = useState<DeckSideFilter>("all");
   const [previewCardId, setPreviewCardId] = useState<CardDefinitionId | null>(
     null,
@@ -328,6 +339,9 @@ export function DeckEditorPanel({
   const selectedDeck = standardPreviewActive
     ? standardPreviewDraft
     : personalSelectedDeck;
+  const previewName = standardPreviewActive && standardDeckPreview
+    ? standardDeckName(standardDeckPreview.standardDeckId, locale)
+    : undefined;
   const formatComparison = useDeckFormatReports([
     ...localDecks,
     ...(selectedDeck ? [selectedDeck] : []),
@@ -450,6 +464,11 @@ export function DeckEditorPanel({
     standardCopyCandidates.find(
       (deck) => deck.standardDeckId === standardCopyDeckId,
     ) ?? standardCopyCandidates[0];
+  const copySuggestion = (deck: StandardDeck) =>
+    t("copySuggestion", { name: standardDeckName(deck.standardDeckId, locale) });
+  const standardCopyName =
+    editedCopyName ??
+    (selectedStandardCopy ? copySuggestion(selectedStandardCopy) : "");
   const standardCopyGuideControl = selectedStandardCopy
     ? standardDeckGuideControlState({
         source: "snapshot",
@@ -821,22 +840,19 @@ export function DeckEditorPanel({
     if (!first) return;
     setStandardCopySide(first.side);
     setStandardCopyDeckId(first.standardDeckId);
-    setStandardCopyName(`${first.name} Kopie`);
+    setEditedCopyName(undefined);
     setStandardCopyOpen(true);
   };
   const selectStandardCopySide = (side: Side) => {
     const first = standardDecks.find((deck) => deck.side === side);
     setStandardCopySide(side);
     setStandardCopyDeckId(first?.standardDeckId ?? "");
-    setStandardCopyName(first ? `${first.name} Kopie` : "");
+    setEditedCopyName(undefined);
     setStandardCopyGuideOpen(false);
   };
   const selectStandardCopyDeck = (deckId: string) => {
-    const deck = standardCopyCandidates.find(
-      (candidate) => candidate.standardDeckId === deckId,
-    );
     setStandardCopyDeckId(deckId);
-    if (deck) setStandardCopyName(`${deck.name} Kopie`);
+    setEditedCopyName(undefined);
     setStandardCopyGuideOpen(false);
   };
   const submitStandardCopy = () => {
@@ -856,7 +872,7 @@ export function DeckEditorPanel({
       return;
     void onCopyStandard(
       standardDeckPreview,
-      `${standardDeckPreview.name} Kopie`,
+      copySuggestion(standardDeckPreview),
       standardPreviewDraft,
     ).then((copied) => {
       if (copied) onStandardDeckPreviewCopied?.();
@@ -1416,6 +1432,18 @@ export function DeckEditorPanel({
       return;
     }
   };
+  const deckSets = selectedDeck && catalogStatus === "ready" ? (
+    <DeckSetSummary cards={selectedDeck.cards} cardDetailsById={cardDetailsById} />
+  ) : null;
+  const deckIconPicker =
+    selectedDeck && !standardPreviewActive ? (
+      <DeckIconPicker
+        key={selectedDeck.deckId}
+        id={deckIconFor(selectedDeck.deckId, selectedDeck.iconId)}
+        name={selectedDeck.name}
+        onChange={(iconId) => onUpdateDeck({ ...selectedDeck, iconId })}
+      />
+    ) : null;
   const deckManagementPanel = (
     <section className={`deckPickerPanel ${deckPickerOpen ? "" : "collapsed"}`}>
       <div className="deckPickerHeader">
@@ -1456,6 +1484,7 @@ export function DeckEditorPanel({
             <button
               className="button deckRunner"
               onClick={() => createBlankDeck("runner")}
+              disabled={!libraryReady}
             >
               <Plus size={15} />
               {t("newRunnerDeck")}
@@ -1463,6 +1492,7 @@ export function DeckEditorPanel({
             <button
               className="button deckCorp"
               onClick={() => createBlankDeck("corp")}
+              disabled={!libraryReady}
             >
               <Plus size={15} />
               {t("newCorpDeck")}
@@ -1519,7 +1549,7 @@ export function DeckEditorPanel({
               <button
                 className="button wide"
                 onClick={onImport}
-                disabled={!importText.trim()}
+                disabled={!libraryReady || !importText.trim()}
               >
                 <Upload size={15} />
                 {t("import")}
@@ -1544,6 +1574,11 @@ export function DeckEditorPanel({
                   </select>
                 </label>
                 <label>
+                  {selectedStandardCopy && (
+                    <DeckIcon
+                      id={deckIconFor(selectedStandardCopy.standardDeckId)}
+                    />
+                  )}{" "}
                   {t("standardDeck")}
                   <select
                     value={selectedStandardCopy?.standardDeckId ?? ""}
@@ -1556,7 +1591,7 @@ export function DeckEditorPanel({
                         key={deck.standardDeckId}
                         value={deck.standardDeckId}
                       >
-                        {deck.name}
+                        {standardDeckName(deck.standardDeckId, locale)}
                       </option>
                     ))}
                   </select>
@@ -1566,12 +1601,19 @@ export function DeckEditorPanel({
                   <input
                     value={standardCopyName}
                     onChange={(event) =>
-                      setStandardCopyName(event.target.value)
+                      setEditedCopyName(event.target.value)
                     }
                   />
                 </label>
               </div>
               <div className="deckActions">
+                {selectedStandardCopy ? (
+                  <DeckPerformanceButton
+                    standard
+                    id={selectedStandardCopy.standardDeckId}
+                    key={selectedStandardCopy.standardDeckId}
+                  />
+                ) : null}
                 {standardCopyGuideControl ? (
                   <button
                     className={`button deckGuideButton status-${standardCopyGuideControl.status}`}
@@ -1588,6 +1630,7 @@ export function DeckEditorPanel({
                   className="button primary"
                   onClick={submitStandardCopy}
                   disabled={
+                    !libraryReady ||
                     !selectedStandardCopy ||
                     !standardCopyName.trim() ||
                     standardCopyBusy
@@ -1613,7 +1656,6 @@ export function DeckEditorPanel({
               standardCopyGuideControl?.guide &&
               selectedStandardCopy ? (
                 <StandardDeckGuideDialog
-                  deckName={selectedStandardCopy.name}
                   side={selectedStandardCopy.side}
                   guide={standardCopyGuideControl.guide}
                   onDismiss={() => setStandardCopyGuideOpen(false)}
@@ -1663,6 +1705,11 @@ export function DeckEditorPanel({
           </div>
           <div className="deckSelectGrid">
             <label>
+              {selectedDeckSelectValue && selectedDeck && (
+                <DeckIcon
+                  id={deckIconFor(selectedDeck.deckId, selectedDeck.iconId)}
+                />
+              )}{" "}
               {t("showDeck")}
               <select
                 value={selectedDeckSelectValue}
@@ -1701,7 +1748,12 @@ export function DeckEditorPanel({
               {standardPreviewActive && standardDeckPreview ? (
                 <div className="deckStandardPreviewNotice" role="status">
                   <div>
-                    <strong>{t("standardPreviewTitle")}</strong>
+                    <strong>
+                      <DeckIcon
+                        id={deckIconFor(standardDeckPreview.standardDeckId)}
+                      />{" "}
+                      {t("standardPreviewTitle")}
+                    </strong>
                     <span>
                       {onCopyStandard
                         ? t("standardPreviewDescription")
@@ -1709,11 +1761,16 @@ export function DeckEditorPanel({
                     </span>
                   </div>
                   <div className="deckStandardPreviewActions">
+                    <DeckPerformanceButton
+                      standard
+                      id={standardDeckPreview.standardDeckId}
+                      key={standardDeckPreview.standardDeckId}
+                    />
                     {onCopyStandard ? (
                       <button
                         className="button primary"
                         type="button"
-                        disabled={standardCopyBusy}
+                        disabled={!libraryReady || standardCopyBusy}
                         onClick={copyStandardPreviewAsOwnDeck}
                       >
                         <CopyPlus size={15} />
@@ -2000,9 +2057,16 @@ export function DeckEditorPanel({
                         {catalogT("loadingResults")}
                       </p>
                     ) : catalogStatus === "error" ? (
-                      <p className="meta deckEmpty" role="alert">
-                        {catalogT("loadFailed")}
-                      </p>
+                      <div className="meta deckEmpty" role="alert">
+                        <p>{catalogT("loadFailed")}</p>
+                        <button
+                          type="button"
+                          className="button"
+                          onClick={onRetryCatalog}
+                        >
+                          {catalogT("retry")}
+                        </button>
+                      </div>
                     ) : libraryCards.length === 0 ? (
                       <p className="meta deckEmpty">{t("noMatchingCard")}</p>
                     ) : null}
@@ -2014,6 +2078,7 @@ export function DeckEditorPanel({
                       className={`deckDetailsPanel ${deckDetailsOpen ? "" : "collapsed"}`}
                     >
                       <div className="deckDetailsHeader">
+                        {deckIconPicker}
                         <div>
                           <h3>{t("deckDetails")}</h3>
                         </div>
@@ -2044,11 +2109,13 @@ export function DeckEditorPanel({
                       </div>
                       {deckDetailsOpen ? (
                         <>
+                          {deckSets}
                           <div className="deckSelectGrid">
                             <label>
                               {t("changeDeckName")}
                               <input
-                                value={selectedDeck.name}
+                                value={previewName ?? selectedDeck.name}
+                                readOnly={standardPreviewActive}
                                 onChange={(event) =>
                                   onUpdateDeck({
                                     ...selectedDeck,
@@ -2096,6 +2163,12 @@ export function DeckEditorPanel({
                         }
                       : {})}
                   />
+                  {!standardPreviewActive ? (
+                    <DeckPerformanceButton
+                      id={selectedDeck.deckId}
+                      key={selectedDeck.deckId}
+                    />
+                  ) : null}
                   <DeckStrategyProfilePanel
                     deck={selectedDeck}
                     cardCount={totalCards}
@@ -2104,7 +2177,9 @@ export function DeckEditorPanel({
                     <DeckTableBoard
                       copyFillTarget={copyFillTarget}
                       layout={tableLayout}
-                      deckName={selectedDeck.name}
+                      deckIconPicker={deckIconPicker}
+                      deckSets={deckSets}
+                      deckName={previewName ?? selectedDeck.name}
                       deckSide={selectedDeck.side}
                       cardLookup={cardLookup}
                       cardDetailsById={cardDetailsById}
@@ -2115,6 +2190,8 @@ export function DeckEditorPanel({
                       overlapPercent={tableOverlapPercent}
                       tableWidth={tableWidthControlValue}
                       dirty={selectedDeckDirty}
+                      saveBusy={saveBusy}
+                      libraryReady={libraryReady}
                       selectedCardIndexes={selectedTableCardIndexes}
                       selectedCardKeys={selectedTableCardKeySet}
                       selectedCards={selectedTableCards}
@@ -2234,7 +2311,10 @@ export function DeckEditorPanel({
                         <button
                           className="button primary"
                           onClick={onSave}
-                          disabled={!selectedDeckDirty}
+                          disabled={
+                            !libraryReady || !selectedDeckDirty || saveBusy
+                          }
+                          aria-busy={saveBusy}
                         >
                           <Save size={15} />
                           {t("save")}
@@ -2262,11 +2342,19 @@ export function DeckEditorPanel({
                           <Download size={15} />
                           Export
                         </button>
-                        <button className="button" onClick={onDuplicate}>
+                        <button
+                          className="button"
+                          onClick={onDuplicate}
+                          disabled={!libraryReady}
+                        >
                           <CopyPlus size={15} />
                           {t("duplicate")}
                         </button>
-                        <button className="button" onClick={onDelete}>
+                        <button
+                          className="button"
+                          onClick={onDelete}
+                          disabled={!libraryReady}
+                        >
                           <Trash2 size={15} />
                           {t("delete")}
                         </button>

@@ -1,3 +1,8 @@
+import {
+  currentCorpRenewableCounterPayout,
+  currentCorpRenewableCounterRez,
+} from "./renewable-source-counter-payout";
+import { currentRepairDraw } from "../../actions/maintenance-reserve";
 import { automaticRunIncomeFacts } from "./automatic-run-income-choice";
 import { decisionDerivedValue } from "../../decision-derived-cache";
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
@@ -102,6 +107,8 @@ export function economyCandidates(
       const q = action && currentIncomeRepairQuote(context.input, action);
       return candidate.actionId === signal.actionIds[0] &&
         q &&
+        action &&
+        currentRepairDraw(context.input, action) === !!signal.reserveDraw &&
         JSON.stringify(q) === JSON.stringify(signal.quote)
         ? [{ candidate, stepValue: signal.improvement }]
         : [];
@@ -223,7 +230,7 @@ export function economyCandidates(
         context,
         signal.actionIds,
         (candidate) =>
-          visibleCardPayoutCandidateMatchesSignal(candidate, signal),
+          visibleCardPayoutCandidateMatchesSignal(context, candidate, signal),
         () =>
           economyVisibleCardPayoutStepValue(
             signal,
@@ -313,6 +320,15 @@ function economyCampaignCandidateMatches(
     candidate.sourceDefinitionId !== signal.sourceDefinitionId
   )
     return false;
+  if (signal.cadence.kind === "renewable_counter_on_rez")
+    return (
+      currentCorpRenewableCounterRez(
+        context.input,
+        context.input.legalActions.find(
+          (a) => a.actionId === candidate.actionId,
+        ),
+      )?.deferredCredits === signal.payback.projectedCredits
+    );
   if (signal.cadence.kind === "hosted_start_reserve" && signal.phase === "load")
     return reserveLoadFacts(context.input, candidate) !== undefined;
   if (signal.hostedCreditBankInvestment)
@@ -945,10 +961,20 @@ function immediateOperationCandidateMatchesSignal(
 }
 
 function visibleCardPayoutCandidateMatchesSignal(
+  context: PlanSchedulerContext,
   candidate: ActionSemanticCandidate,
   signal: CorpEconomyVisibleCardWithdrawalSignal,
 ): boolean {
   const projection = candidate.economyProjection;
+  const renewable =
+    signal.conversion.payoutSource === "renewable_source_counter"
+      ? currentCorpRenewableCounterPayout(
+          context.input,
+          context.input.legalActions.find(
+            (a) => a.actionId === candidate.actionId,
+          ),
+        )
+      : undefined;
   return (
     candidate.sourceKind === "card" &&
     candidate.sourceCardInstanceId === signal.sourceInstanceId &&
@@ -957,7 +983,10 @@ function visibleCardPayoutCandidateMatchesSignal(
     candidate.semanticActionType === "economy.gain_credit" &&
     candidate.actionType === "activated_card_ability" &&
     candidate.costProfile.costKnownStatus === "known" &&
-    candidate.costProfile.additionalCosts.length === 0 &&
+    (signal.conversion.payoutSource === "renewable_source_counter"
+      ? renewable?.expectedGrossCreditGain ===
+        signal.conversion.grossLiquidCreditGain
+      : candidate.costProfile.additionalCosts.length === 0) &&
     projection?.kind === "immediate_liquid" &&
     projection.timing === "immediate" &&
     projection.creditRestriction === "general" &&
@@ -1002,7 +1031,12 @@ export function economyVisibleCardPayoutStepValue(
   ).intercepted;
   return (
     (signal.withdrawalCampaign?.projectedNetCredits ??
-      signal.conversion.netLiquidCreditGain - debtPaid) * 20
+      signal.conversion.netLiquidCreditGain - debtPaid) *
+      20 +
+    (signal.conversion.payoutSource === "renewable_source_counter" &&
+    debtPaid === 0
+      ? 20
+      : 0)
   );
 }
 

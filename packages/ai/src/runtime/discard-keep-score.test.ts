@@ -958,6 +958,33 @@ describe("discard keep score", () => {
     );
   });
 
+  it("values one spare for the only installed breaker exposed to self-trash", () => {
+    const spare = runnerCard(217, "program");
+    const roles = AI_HINTS_BY_CARD.get(217)!.roles!;
+    const installed = { ...spare, instanceId: "in-use" };
+    const second = { ...spare, instanceId: "extra" };
+    const sole = score(spare, roles, "runner", [installed]);
+    const primary = score(spare, roles, "runner");
+    expect(sole.baseValue).toBeGreaterThan(
+      score(runnerCard(250, "program"), AI_HINTS_BY_CARD.get(250)!.roles!, "runner", [
+        installed,
+      ]).baseValue,
+    );
+    expect(sole.baseValue).toBe(primary.baseValue);
+    expect(sole.evidence).toContain(
+      "discard_score:runner_last_self_trash_breaker_spare",
+    );
+    for (const excess of [
+      score(spare, roles, "runner", [installed], {}, { extraGrip: [second] }),
+      score(spare, roles, "runner", [installed, second]),
+    ]) {
+      expect(excess.baseValue).toBeLessThan(sole.baseValue);
+      expect(excess.evidence).not.toContain(
+        "discard_score:runner_last_self_trash_breaker_spare",
+      );
+    }
+  });
+
   it("discards excess copies of an installed breaker before a unique support program", () => {
     const krash = runnerCard(251, "program");
     const secondKrash = {

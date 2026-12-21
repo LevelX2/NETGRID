@@ -42,6 +42,7 @@ import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 
 type CatalogCardSummary = {
+  setId?: string;
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -61,6 +62,8 @@ type CatalogCardDetail = CatalogCardSummary & {
 export function DeckTableBoard({
   copyFillTarget,
   layout,
+  deckIconPicker,
+  deckSets,
   deckName,
   deckSide,
   cardLookup,
@@ -72,6 +75,8 @@ export function DeckTableBoard({
   overlapPercent,
   tableWidth,
   dirty,
+  saveBusy = false,
+  libraryReady = true,
   selectedCardIndexes,
   selectedCardKeys,
   selectedCards,
@@ -100,6 +105,8 @@ export function DeckTableBoard({
 }: {
   copyFillTarget: number | null;
   layout: DeckTableLayout;
+  deckIconPicker?: React.ReactNode;
+  deckSets: React.ReactNode;
   deckName: string;
   deckSide: Side;
   cardLookup: Map<CardDefinitionId, CatalogCardSummary>;
@@ -111,6 +118,8 @@ export function DeckTableBoard({
   overlapPercent: number;
   tableWidth: number;
   dirty: boolean;
+  saveBusy?: boolean;
+  libraryReady?: boolean;
   selectedCardIndexes: Map<string, number>;
   selectedCardKeys: Set<string>;
   selectedCards: DeckTableSelectionEntry[];
@@ -174,8 +183,10 @@ export function DeckTableBoard({
             })}
           </p>
           <DeckAgendaStatusBadge status={agendaStatus} />
+          {deckSets}
         </div>
         <div className="deckTableBoardTools">
+          {deckIconPicker}
           <button
             className={`button deckTableSelectionButton ${selectionMode ? "active" : ""}`}
             type="button"
@@ -209,7 +220,8 @@ export function DeckTableBoard({
             className="button primary deckTableSaveButton"
             type="button"
             onClick={onSave}
-            disabled={!dirty}
+            disabled={!libraryReady || !dirty || saveBusy}
+            aria-busy={saveBusy}
           >
             <Save size={15} />
             {t("save")}
@@ -621,6 +633,8 @@ function DeckTablePileView({
                     cardId={card.catalogCardId}
                     title={card.title}
                     cardType={card.type}
+                    setId={card.setId ?? detail?.setId}
+                    subtypes={card.subtypes}
                     typeLine={formatCardTypeLine(card, classification, locale)}
                     metricLine={cardMetricLine(detail)}
                     table

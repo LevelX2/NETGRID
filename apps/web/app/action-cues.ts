@@ -1,9 +1,9 @@
 import {
   payloadBooleanValue,
   resolvedEffectsFromPayload,
-} from "./chronicle/payload";
+} from "../features/chronicle/model/payload";
 import type { ActionClip } from "../lib/audio-manifest";
-import { cardDefinitionIdValue } from "./card-definition-id";
+import { cardDefinitionIdValue } from "../features/cards/card-definition-id";
 import type {
   CardDefinitionId,
   MatchEventId,
@@ -28,17 +28,17 @@ import {
   type ChronicleItem,
   type ChronicleTranslate,
   type ChronicleVisibility,
-} from "./chronicle";
+} from "../features/chronicle/chronicle";
 import { serverDisplayLabel } from "./action-board-ui";
 import {
   coalesceAccessActionCues,
   publicAccessOwnsOutcomeEvent,
 } from "./access-presentation";
-import { coalesceAiPumpPresentationEvents } from "./ai-pump-presentation";
+import { coalesceAiPumpPresentationEvents } from "../features/chronicle/model/ai-pump-presentation";
 import {
   isExposeOutermostIceEachDataFortPayload,
   payloadHasAbility,
-} from "./action-payload";
+} from "../features/actions/action-payload";
 
 export type OpponentActionCue = {
   cueId: string;

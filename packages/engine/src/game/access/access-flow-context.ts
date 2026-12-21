@@ -144,6 +144,11 @@ export function revealAccessedCard(
   host: AccessFlowHost,
   cardId: CardInstanceId,
 ): void {
+  if (host.cards.definitionFor(cardId).type === "agenda") {
+    const flags = host.runner.ensureTurnFlags();
+    const accessed = (flags.accessedAgendaIdsThisTurn ??= []);
+    if (!accessed.includes(cardId)) accessed.push(cardId);
+  }
   // Archives cards remain public after they have been accessed. Cards in HQ,
   // R&D, or an installed root are only visible to the Runner through the
   // current access/breach projection and must not become permanently faceup.

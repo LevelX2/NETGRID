@@ -1,7 +1,8 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { runAccountAuthCli } from "./account-auth-cli";
 import {
   AccountAuthService,
   TEST_ACCOUNT_PASSWORD_KDF,
@@ -143,10 +144,42 @@ describe("local account access policy", () => {
         displayName: "Seppel",
         password: SECOND_PASSWORD,
       });
-      await service.createInvite({
-        loginName: "pending",
-        displayName: "Noch nicht aktiv",
-      });
+      const env = {
+        NETGRID_DATA_ROOT: directory,
+        NETGRID_ACCOUNT_SQLITE_PATH: dbPath,
+        NETGRID_SQLITE_STORAGE_PATH: dbPath,
+        NETGRID_STORAGE_BACKUP_DIR: join(directory, "backups"),
+      } as NodeJS.ProcessEnv;
+      const log = vi.spyOn(console, "log").mockImplementation(() => {});
+      const error = vi.spyOn(console, "error").mockImplementation(() => {});
+      try {
+        expect(await runAccountAuthCli(["invite", "--by", "__Sepp"], env)).toBe(
+          1,
+        );
+        expect(error).toHaveBeenCalledWith("active_admin_required");
+        expect(
+          await runAccountAuthCli(
+            ["invite", "--by", "ADMIN", "Noch nicht aktiv"],
+            env,
+          ),
+        ).toBe(0);
+        expect(log).toHaveBeenCalledTimes(1);
+        const issued = JSON.parse(log.mock.calls[0]![0]);
+        expect(issued.invite).toEqual({ expiresAt: null });
+        expect(
+          await service.listRegistrationInvites(first.account.accountId),
+        ).toMatchObject([
+          {
+            inviteId: issued.inviteId,
+            status: "open",
+            note: "Noch nicht aktiv",
+          },
+        ]);
+        expect(await service.listAccountsForMaintenance()).toHaveLength(2);
+      } finally {
+        log.mockRestore();
+        error.mockRestore();
+      }
       const changedPassword = "Neue ausreichend lange Passphrase 2026";
       await expect(
         service.changeLocalAccessMode({

@@ -51,7 +51,7 @@ it.each(["de", "en", "fr"] as const)(
     for (const viewer of ["runner", "corp"] as const) {
       const event = toPublicEventForSide(autoState.eventLog.at(-1)!, viewer);
       expect(formatChronicleEvent(event, viewer, context).title).toContain(
-        translate("details.encounterAutoPassed", { source: "Juniper Samurai" }),
+        translate("details.encounterAutoPassed", { source: titles[1026]!.title }),
       );
     }
     for (const count of [0, 1, 5, 6])
@@ -62,7 +62,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(shouldSuppressChronicleEventItem(event)).toBe(false);
           expect(formatChronicleEvent(event, viewer, context).title).toBe(
             translate("details.encounterInstalledCardSnapshot", {
-              source: "Juniper Samurai",
+              source: titles[1026]!.title,
               count,
               value: Math.floor(count / 2),
             }),
@@ -74,8 +74,8 @@ it.each(["de", "en", "fr"] as const)(
             const broken = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
             expect(shouldSuppressChronicleEventItem(broken)).toBe(false);
             const shown = formatChronicleEvent(broken, viewer, context).title;
-            expect(shown).toContain("Juniper Samurai");
-            expect(shown).toContain("Raptor");
+            expect(shown).toContain(titles[1026]!.title);
+            expect(shown).toContain(titles[266]!.title);
             expect(shown).toContain(String(i + 1));
           }
           s = apply(s, "runner", (a) => a.type === "continue_run");
@@ -83,7 +83,7 @@ it.each(["de", "en", "fr"] as const)(
           const passed = toPublicEventForSide(s.eventLog.at(-1)!, viewer);
           expect(shouldSuppressChronicleEventItem(passed)).toBe(false);
           expect(formatChronicleEvent(passed, viewer, context).title).toContain(
-            "Juniper Samurai",
+            titles[1026]!.title,
           );
           if (x > 0) {
             const endedState = apply(
@@ -105,7 +105,7 @@ it.each(["de", "en", "fr"] as const)(
                 translate,
               ).map((i) => i.title),
             ].join(" ");
-            expect(shown).toContain("Juniper Samurai");
+            expect(shown).toContain(titles[1026]!.title);
             expect(shown).not.toMatch(
               /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
             );

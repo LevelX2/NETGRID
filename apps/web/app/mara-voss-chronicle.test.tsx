@@ -38,8 +38,7 @@ it.each(["de", "en", "fr"] as const)(
         { ...c, title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
-    const title =
-      locale === "de" ? "Mara Voss, Außendienst" : "Mara Voss, Field Service";
+    const title = presentations[708]!.title;
     const translate = createTranslator({
       locale,
       messages: messages[locale],
@@ -80,7 +79,7 @@ it.each(["de", "en", "fr"] as const)(
         );
         expect(html).toContain(title);
         expect(html).toContain("3");
-        expect(html).toContain("HQ");
+        expect(html).toContain(locale === "fr" ? "QG" : "HQ");
         expect(item.title).toContain(title);
         expect(html).not.toContain(hiddenTitle);
         expect(html).not.toMatch(
@@ -116,7 +115,7 @@ it.each(["de", "en", "fr"] as const)(
           a.payload?.iceCounterSecondTargetId === f.other,
       )!;
       expect(boardCardActionLabel(view, pair, presentations, locale)).toContain(
-        "HQ",
+        locale === "fr" ? "QG" : "HQ",
       );
       expect(boardCardActionLabel(view, pair, presentations, locale)).toContain(
         hiddenTitle,

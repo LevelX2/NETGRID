@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { cardSpec as boreasSpec } from "../../../../cards/src/specs/maintenance-window/mw_c06_boreas.card-spec";
 import type { CardInstanceId, GameState, Side } from "@netgrid/shared";
 import {
   createGameAfterSetup,
@@ -174,12 +175,14 @@ describe("Maintenance Window pilot: Boreas", () => {
       "corp",
       (action) => action.type === "rez_ice" && action.source === boreas,
     );
-    expect(state.corp.credits).toBe(creditsBeforeRez - 3);
+    expect(state.corp.credits).toBe(
+      creditsBeforeRez - boreasSpec.engine.characteristics.numeric.rezCost,
+    );
     expect(visibleIce(state, boreas)).toMatchObject({
       known: true,
-      strength: 3,
+      strength: 4,
     });
-    expect(visibleIce(state, boreas, "corp").strength).toBe(3);
+    expect(visibleIce(state, boreas, "corp").strength).toBe(4);
     const canBreak = () =>
       getLegalActions(state, "runner").some(
         (action) =>
@@ -188,7 +191,7 @@ describe("Maintenance Window pilot: Boreas", () => {
           action.payload?.iceId === boreas,
       );
     expect(canBreak()).toBe(false);
-    for (let count = 0; count < 2; count++)
+    for (let count = 0; count < 3; count++)
       state = apply(
         state,
         "runner",
@@ -225,7 +228,7 @@ describe("Maintenance Window pilot: Boreas", () => {
     state.cardInstances[boreas]!.rezzed = true;
     state.cardInstances[boreas]!.faceup = true;
     const outer = moveCorpCardToHq(state, WALL);
-    expect(visibleIce(state, boreas).strength).toBe(3);
+    expect(visibleIce(state, boreas).strength).toBe(4);
     const initial = structuredClone(state);
 
     state = apply(
@@ -276,8 +279,8 @@ describe("Maintenance Window pilot: Boreas", () => {
     expect(
       state.corp.servers.find((server) => server.id === "hq")!.ice,
     ).toEqual([outer, boreas]);
-    expect(visibleIce(state, boreas).strength).toBe(3);
-    expect(visibleIce(state, boreas, "corp").strength).toBe(3);
+    expect(visibleIce(state, boreas).strength).toBe(4);
+    expect(visibleIce(state, boreas, "corp").strength).toBe(4);
     expect(visibleIce(state, outer).strength).toBe(2);
     replayMatches(initial, state);
   });

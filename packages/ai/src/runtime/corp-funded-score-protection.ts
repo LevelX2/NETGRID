@@ -160,6 +160,7 @@ export type CorpSelectedRezCost = Readonly<{
         kind: "x_strength";
         value: number;
       }>
+    | Readonly<{ kind: "x_counters"; value: number }>
     | Readonly<{
         kind: "paid_end_the_run_subroutines";
         subroutineCount: number;
@@ -229,6 +230,9 @@ export type CorpFundedScoreProtectionAssessment =
   | UnknownCorpFundedScoreProtectionAssessment;
 
 export type CorpBestFundedScoreProtectionInput = Readonly<{
+  /** A shared reservation may withhold a physical ICE from this window.
+   * Keep the installed path intact, including outer ICE geometry. */
+  eligibleRezSources?: ReadonlySet<string>;
   serverIce: readonly CorpFundedScoreProtectionIceInput[];
   serverRoot?: readonly VisibleCard[];
   installSourceCardId?: string;
@@ -247,7 +251,7 @@ export type CorpBestFundedScoreProtectionInput = Readonly<{
   runnerMemoryUsed?: number;
   runnerMemoryLimit?: number;
   runnerPreparationCreditClicks?: number;
-  runnerCreditPoolHorizon?: "current" | "next_runner_turn";
+  runnerCreditPoolHorizon?: "current" | "next_runner_turn" | "depleted";
   runnerPublicPreparedBreakers?: readonly PublicHeapBreakerPreparation[];
   runnerCredits: number;
   runnerRunOnlyCredits?: number;
@@ -344,6 +348,8 @@ export type UnknownCorpFundedIceInstallRouteProjection =
     Readonly<{
       knowledge: "unknown";
       effect: "unknown";
+      /** Explain the failed certificate separately from the route verdict. */
+      quoteFailure?: { source: "engine" | "reserve"; reason: string };
       unknownReason:
         | "baseline_unknown"
         | "baseline_drift"
@@ -563,6 +569,11 @@ export function assessBestFundedCorpScoreProtection(
         ],
       );
     }
+    if (
+      input.eligibleRezSources &&
+      !input.eligibleRezSources.has(ice.instanceId)
+    )
+      continue;
     for (const option of quote.options) {
       candidates.push({
         ice: option.projectedIce,
@@ -592,7 +603,11 @@ export function assessBestFundedCorpScoreProtection(
     rezCandidateGroups(candidates),
     (totalRezCost, totalAgendaPointCost, size) => {
       if (totalAgendaPointCost > input.availableCorpAgendaPoints) return true;
-      if (input.requireCompleteRezAssessment || !minimumWitness || !fundedWitness)
+      if (
+        input.requireCompleteRezAssessment ||
+        !minimumWitness ||
+        !fundedWitness
+      )
         return false;
       // Future selections only add nonnegative credit and agenda-point costs.
       // If they cannot improve either satisfying witness, no progress route
@@ -601,8 +616,10 @@ export function assessBestFundedCorpScoreProtection(
         totalAgendaPointCost - witness.totalAgendaPointCost ||
         totalRezCost - witness.totalRezCost ||
         size - witness.selectedRezCosts.length;
-      return costs(minimumWitness) > 0 &&
-        (totalRezCost > availableRezCredits || costs(fundedWitness) > 0);
+      return (
+        costs(minimumWitness) > 0 &&
+        (totalRezCost > availableRezCredits || costs(fundedWitness) > 0)
+      );
     },
   );
   let assessedSubsets = 0;
@@ -719,7 +736,8 @@ export function assessBestFundedCorpScoreProtection(
         minimumWitness = assessment;
       if (
         totalRezCost <= availableRezCredits &&
-        (!fundedWitness || satisfyingAssessmentIsBetter(assessment, fundedWitness))
+        (!fundedWitness ||
+          satisfyingAssessmentIsBetter(assessment, fundedWitness))
       )
         fundedWitness = assessment;
     }
@@ -742,14 +760,24 @@ export function assessBestFundedCorpScoreProtection(
       : {}),
   });
   const best = selectedRoutes.funded;
-  if (rezSearchIncomplete && (!best?.protection.protectsScore || input.requireCompleteRezAssessment)) {
-    return unknownFundedAssessment(input, "search_space_exceeded", reserve.totalCredits, [
-      "fundedScoreProtectionKnown:false",
-      `maximumRezAssessments:${MAX_REZ_ASSESSMENTS}`,
-      `knownRezAssessmentCount:${knownAssessments.length}`,
-    ]);
+  if (
+    rezSearchIncomplete &&
+    (!best?.protection.protectsScore || input.requireCompleteRezAssessment)
+  ) {
+    return unknownFundedAssessment(
+      input,
+      "search_space_exceeded",
+      reserve.totalCredits,
+      [
+        "fundedScoreProtectionKnown:false",
+        `maximumRezAssessments:${MAX_REZ_ASSESSMENTS}`,
+        `knownRezAssessmentCount:${knownAssessments.length}`,
+      ],
+    );
   }
-  const minimumSatisfying = rezSearchIncomplete ? undefined : selectedRoutes.minimumSatisfying;
+  const minimumSatisfying = rezSearchIncomplete
+    ? undefined
+    : selectedRoutes.minimumSatisfying;
   if (
     !best ||
     (input.requireCompleteRezAssessment &&
@@ -1265,6 +1293,9 @@ export function projectCorpFundedIceInstallRoute(
               ]
             : []),
         ],
+        sourceBranches.engineReason
+          ? { source: "engine", reason: sourceBranches.engineReason }
+          : undefined,
       );
     const result = assessSourceRezBranches(
       input,
@@ -1288,6 +1319,9 @@ export function projectCorpFundedIceInstallRoute(
           "fundedIceInstallRouteKnown:false",
           `sourceRezBranchAssessmentReason:${result.reason}`,
         ],
+        result.reserveFailure
+          ? { source: "reserve", reason: result.reserveFailure }
+          : undefined,
       );
     after = result.assessment;
     sourceRezCredits = result.sourceRezCost;
@@ -1310,6 +1344,9 @@ export function projectCorpFundedIceInstallRoute(
             ? [`postInstallFortEngineReason:${fort.engineReason}`]
             : []),
         ],
+        fort.engineReason
+          ? { source: "engine", reason: fort.engineReason }
+          : undefined,
       );
     const projectedIce: CorpFundedScoreProtectionIceInput[] =
       fort.quote.ice.map((ice) => ({
@@ -1507,6 +1544,10 @@ function assessSourceRezBranches(
       reason:
         | "after_assessment_unknown"
         | "post_install_source_rez_reserve_frame_unavailable";
+      reserveFailure?:
+        | "unsafe_price_and_reserve"
+        | "reserve_exceeds_certified_funding"
+        | "reserve_without_rez_branch";
     } {
   const reserve = normalizeScoreReserve(input.need.scoreReserve);
   if (reserve.status === "unknown")
@@ -1651,6 +1692,7 @@ function assessSourceRezBranches(
       return {
         status: "unknown",
         reason: "post_install_source_rez_reserve_frame_unavailable",
+        reserveFailure: "unsafe_price_and_reserve",
       };
     const requiredBeforeRez = minimum.branch
       ? Math.max(
@@ -1673,6 +1715,9 @@ function assessSourceRezBranches(
       return {
         status: "unknown",
         reason: "post_install_source_rez_reserve_frame_unavailable",
+        reserveFailure: minimum.branch
+          ? "reserve_exceeds_certified_funding"
+          : "reserve_without_rez_branch",
       };
   }
   const creditsAfterDefense = best.branch
@@ -1837,6 +1882,30 @@ function readCompleteFundedRezQuote(
     )
       return { status: "unknown", reason: "missing_post_rez_run_quote" };
   }
+  if (
+    quote.costKind === "variable" &&
+    quote.variableParameter.kind === "paid_end_the_run_subroutines" &&
+    input.runnerRig.some(
+      (card) =>
+        card.known && conditionalBreakerStrengthModifier(card.definitionId),
+    )
+  ) {
+    const run =
+      quote.context === "installed"
+        ? quote.variableParameter.firstEndTheRunRunQuote
+        : ice.effectiveRunQuote;
+    if (!run?.conditionalIcebreakerStrength)
+      return { status: "unknown", reason: "missing_post_rez_run_quote" };
+    if (
+      run.conditionalIcebreakerStrength.stateVersion !==
+        input.observedAtStateVersion ||
+      run.iceInstanceId !== ice.instanceId ||
+      run.iceDefinitionId !== ice.definitionId ||
+      run.subroutines.filter((routine) => routine.type === "end_the_run")
+        .length !== quote.variableParameter.firstEndTheRunSubroutineCount
+    )
+      return { status: "unknown", reason: "post_rez_run_quote_drift" };
+  }
   const options = fundedRezOptionsForQuote(projectedIce, quote);
   if (!options) {
     return {
@@ -1931,9 +2000,16 @@ function fundedRezOptionsForQuote(
     // certify, while other exact ICE on the same server remain assessable.
     return [];
   }
+  const exactPaidStop =
+    parameter.kind === "paid_end_the_run_subroutines"
+      ? (parameter.firstEndTheRunRunQuote ??
+        (ice.effectiveRunQuote?.conditionalIcebreakerStrength
+          ? ice.effectiveRunQuote
+          : undefined))
+      : undefined;
   if (
     !nonNegativeSafeInteger(definition.strength) ||
-    ice.strength !== definition.strength
+    (!exactPaidStop && ice.strength !== definition.strength)
   ) {
     return undefined;
   }
@@ -1954,11 +2030,18 @@ function fundedRezOptionsForQuote(
           quote.finalCredits,
           parameter.firstEndTheRunSubroutineCount,
           parameter.additionalCreditsPerSubroutine,
-        )
+        ) ||
+      (exactPaidStop !== undefined &&
+        (exactPaidStop.iceInstanceId !== ice.instanceId ||
+          exactPaidStop.iceDefinitionId !== definition.id ||
+          !nonNegativeSafeInteger(exactPaidStop.effectiveStrength) ||
+          exactPaidStop.subroutines.filter(
+            (routine) => routine.type === "end_the_run",
+          ).length !== parameter.firstEndTheRunSubroutineCount))
     ) {
       return undefined;
     }
-    const effectiveRunQuote: VisibleEffectiveIceRunQuote = {
+    const effectiveRunQuote: VisibleEffectiveIceRunQuote = exactPaidStop ?? {
       iceInstanceId: ice.instanceId,
       iceDefinitionId: definition.id,
       effectiveStrength: definition.strength,
@@ -1979,6 +2062,40 @@ function fundedRezOptionsForQuote(
           kind: "paid_end_the_run_subroutines",
           subroutineCount: parameter.firstEndTheRunSubroutineCount,
         },
+      },
+    ];
+  }
+  if (parameter.kind === "x_counters") {
+    if (
+      !positiveSafeInteger(parameter.additionalCreditsPerValue) ||
+      !nonNegativeSafeInteger(parameter.minValue) ||
+      parameter.counterType !== "deus" ||
+      parameter.minValueFinalCredits !==
+        safeVariableCreditTotal(
+          quote.finalCredits,
+          parameter.minValue,
+          parameter.additionalCreditsPerValue,
+        )
+    )
+      return undefined;
+    // A stochastic stop does not prove a guaranteed threshold. A bound exact
+    // post-install quote may still be assessed by the ordinary path owner.
+    if (
+      quote.context !== "post_install" ||
+      !ice.effectiveRunQuote ||
+      !ice.effectiveRunQuote.conditionalEncounterEffects?.some(
+        (effect) =>
+          effect.kind === "random_encounter_run_end" &&
+          effect.diceCount === parameter.minValue,
+      )
+    )
+      return [];
+    return [
+      {
+        finalCredits: parameter.minValueFinalCredits,
+        mandatoryAgendaPoints: quote.mandatoryAdditionalCosts.agendaPoints,
+        projectedIce: ice,
+        variableRezChoice: { kind: "x_counters", value: parameter.minValue },
       },
     ];
   }
@@ -2163,6 +2280,34 @@ function postInstallVariableRezParameter(
       ...(payload.postInstallRezQuoteVariableTraceLimitFromValue === true
         ? { traceLimitFromValue: true }
         : {}),
+    };
+  }
+  if (kind === "x_counters") {
+    const additionalCreditsPerValue =
+      payload.postInstallRezQuoteVariableAdditionalCreditsPerValue;
+    const minValue = payload.postInstallRezQuoteVariableMinValue;
+    const minValueFinalCredits =
+      payload.postInstallRezQuoteVariableMinValueFinalCredits;
+    const counterType = payload.postInstallRezQuoteVariableCounterType;
+    if (
+      !positiveSafeInteger(additionalCreditsPerValue) ||
+      !nonNegativeSafeInteger(minValue) ||
+      !nonNegativeSafeInteger(minValueFinalCredits) ||
+      counterType !== "deus" ||
+      minValueFinalCredits !==
+        safeVariableCreditTotal(
+          finalBaseCredits,
+          minValue,
+          additionalCreditsPerValue,
+        )
+    )
+      return undefined;
+    return {
+      kind,
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
     };
   }
   if (kind === "paid_end_the_run_subroutines") {
@@ -2647,9 +2792,11 @@ function unknownRoute(
   base: Omit<CorpFundedIceInstallRouteBase, "effect" | "evidence">,
   unknownReason: UnknownCorpFundedIceInstallRouteProjection["unknownReason"],
   evidence: readonly string[],
+  quoteFailure?: UnknownCorpFundedIceInstallRouteProjection["quoteFailure"],
 ): UnknownCorpFundedIceInstallRouteProjection {
   return {
     ...base,
+    ...(quoteFailure ? { quoteFailure } : {}),
     knowledge: "unknown",
     effect: "unknown",
     unknownReason,

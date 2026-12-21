@@ -1,3 +1,4 @@
+import { allVisibleServerCards } from "../../runtime/visible-server-cards";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { isCardDefinitionId, type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
 
@@ -128,10 +129,7 @@ export function visibleCorpCardsOutsideRd(
     ...input.playerView.own.gripOrHq,
     ...input.playerView.own.heapOrArchives,
     ...input.playerView.own.scoreArea,
-    ...input.playerView.servers.flatMap((server) => [
-      ...server.ice,
-      ...server.root,
-    ]),
+    ...input.playerView.servers.flatMap(allVisibleServerCards),
     ...[
       ...(input.playerView.specialZones?.setAside ?? []),
       ...(input.playerView.specialZones?.removedFromGame ?? []),

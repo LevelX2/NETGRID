@@ -1,17 +1,21 @@
 #!/usr/bin/env node
 import {
   closeSync,
+  mkdtempSync,
   openSync,
   readFileSync,
   writeFileSync,
   writeSync,
 } from "node:fs";
 import { resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { workDirectories } from "./netgrid-work.mjs";
 import {
   allocateRegistryId,
   listRegistryIdAllocations,
   backupEvidenceRegistry,
   completeJob,
+  jobPerformanceAudit,
   correctCasePairing,
   getStoredReport,
   getReportingSeries,
@@ -77,9 +81,10 @@ function help() {
 Usage:
   node scripts/ai-selfplay-evidence-registry.mjs init [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs status [--db PATH] [--json]
-  node scripts/ai-selfplay-evidence-registry.mjs register-job --job-id ID [--worktree PATH] [--branch NAME] [--db PATH]
+  node scripts/ai-selfplay-evidence-registry.mjs register-job --job-id ID [--match-db PATH] [--worktree PATH] [--branch NAME] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs register-series --series-id ID --recipient ADDRESS --interval COUNT [--db PATH]
-  node scripts/ai-selfplay-evidence-registry.mjs complete-job --job-id ID [--status completed|abandoned] [--db PATH]
+  node scripts/ai-selfplay-evidence-registry.mjs check-performance --job-id ID [--match-db PATH] [--revision COMMIT] [--db PATH]
+  node scripts/ai-selfplay-evidence-registry.mjs complete-job --job-id ID [--match-db PATH] [--revision COMMIT] [--status completed|abandoned] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs allocate --kind pairing|case --job-id ID [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs allocations --kind pairing|case --job-id ID [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs upsert --input pairing.json [--db PATH]
@@ -87,7 +92,7 @@ Usage:
   node scripts/ai-selfplay-evidence-registry.mjs record-report --input report.json [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs register-reporting-series --input series.json [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs get-reporting-series --series-id ID [--output FILE] [--db PATH]
-  node scripts/ai-selfplay-evidence-registry.mjs backup --output FILE [--db PATH]
+  node scripts/ai-selfplay-evidence-registry.mjs backup [--output FILE] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs import-legacy --reviews-dir DIR --matrix FILE [--reporting-state FILE] [--reports-dir DIR] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs export [--pairings 031,032] [--output FILE] [--db PATH]
   node scripts/ai-selfplay-evidence-registry.mjs export-report --report-id ID|latest --output FILE [--db PATH]
@@ -106,7 +111,11 @@ if (!command || command === "help" || opts.help) {
 }
 
 const databasePath = resolve(opts.db || resolveDefaultEvidenceDatabasePath());
-const { db } = openEvidenceRegistry(databasePath);
+// A missing source must never create a new, empty registry during backup.
+const db =
+  command === "backup"
+    ? new DatabaseSync(databasePath, { readOnly: true })
+    : openEvidenceRegistry(databasePath).db;
 try {
   if (command === "init") {
     console.log(
@@ -127,6 +136,11 @@ try {
       worktreePath: opts.worktree,
       branchName: opts.branch,
     });
+    if (opts["match-db"])
+      db.prepare(
+        `INSERT INTO job_performance_sources(job_id,match_path)
+      VALUES(?,?) ON CONFLICT(job_id) DO UPDATE SET match_path=excluded.match_path`,
+      ).run(opts["job-id"], resolve(required(opts, "match-db")));
     console.log(JSON.stringify({ registered: opts["job-id"], databasePath }));
   } else if (command === "register-series") {
     const series = registerReportingSeries(db, {
@@ -135,13 +149,43 @@ try {
       interval: Number(required(opts, "interval")),
     });
     console.log(JSON.stringify({ registeredSeries: series.id, databasePath }));
-  } else if (command === "complete-job") {
+  } else if (command === "complete-job" || command === "check-performance") {
     const jobId = required(opts, "job-id");
-    completeJob(db, { jobId, status: opts.status ?? "completed" });
+    if (!db.prepare("SELECT job_id FROM jobs WHERE job_id=?").get(jobId))
+      throw Error("performance_job_unknown");
+    const registered = db
+      .prepare("SELECT match_path FROM job_performance_sources WHERE job_id=?")
+      .get(jobId)?.match_path;
+    const source = opts["match-db"]
+      ? resolve(required(opts, "match-db"))
+      : registered;
+    if (registered && source !== registered)
+      throw Error("performance_job_source_mismatch");
+    let recovery;
+    if (
+      source &&
+      (command === "check-performance" || opts.status !== "abandoned")
+    ) {
+      const { tsImport } = await import("tsx/esm/api");
+      const { recoverPerformance } = await tsImport(
+        "./lib/deck-performance-jobs.mts",
+        import.meta.url,
+      );
+      recovery = recoverPerformance(source, databasePath, opts.revision);
+    }
+    const audit =
+      command === "complete-job"
+        ? completeJob(db, { jobId, status: opts.status ?? "completed" })
+        : jobPerformanceAudit(db, jobId);
+    if (command === "check-performance" && audit.problems.length)
+      process.exitCode = 1;
     console.log(
       JSON.stringify({
-        completed: jobId,
-        status: opts.status ?? "completed",
+        ...(command === "complete-job"
+          ? { completed: jobId, status: opts.status ?? "completed" }
+          : { checked: jobId }),
+        audit,
+        recovery,
         databasePath,
       }),
     );
@@ -220,10 +264,40 @@ try {
       ),
     );
   } else if (command === "backup") {
-    const outputPath = await backupEvidenceRegistry(
-      db,
-      resolve(required(opts, "output")),
-    );
+    if (
+      !db
+        .prepare("SELECT value FROM registry_meta WHERE key = 'schema_version'")
+        .get()
+    ) {
+      throw new Error("NETGRID_EVIDENCE_SCHEMA_MISSING");
+    }
+    let target;
+    if (opts.output !== undefined) {
+      target = resolve(required(opts, "output"));
+    } else {
+      const { aiEvidence } = workDirectories().backups;
+      const prefix = "registry-" + new Date().toISOString().slice(0, 10) + "-";
+      target = resolve(
+        mkdtempSync(resolve(aiEvidence, prefix)),
+        "evidence.sqlite",
+      );
+    }
+    if (target === databasePath)
+      throw new Error("NETGRID_EVIDENCE_BACKUP_IS_SOURCE");
+    const outputPath = await backupEvidenceRegistry(db, target);
+    const copy = new DatabaseSync(outputPath, { readOnly: true });
+    try {
+      const checks = copy.prepare("PRAGMA quick_check").all();
+      if (
+        checks.length !== 1 ||
+        checks[0].quick_check !== "ok" ||
+        copy.prepare("PRAGMA foreign_key_check").get()
+      ) {
+        throw new Error("NETGRID_EVIDENCE_BACKUP_INVALID " + outputPath);
+      }
+    } finally {
+      copy.close();
+    }
     console.log(JSON.stringify({ databasePath, outputPath }));
   } else if (command === "import-legacy") {
     const result = importLegacyArtifacts(db, {

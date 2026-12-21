@@ -1,0 +1,439 @@
+import type {
+  corpOfferDeck,
+  CorpOfferGoal,
+} from "../simulation/corp-offer-deck";
+import type { CorpPositionFeatures } from "../simulation/corp-position-features";
+import type { AiDecisionInput } from "@netgrid/shared";
+import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
+import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
+import type { CorpFundingOrder } from "./corp-funding-orders";
+import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
+import type {
+  TurnRemainderSearchLine,
+  TurnRemainderSearchOffer,
+} from "./turn-remainder-search";
+import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
+import { readCorpProtectionHorizon } from "./corp-protection-horizon";
+import { readScoreInstallTiming } from "./corp-score-install-timing";
+
+// A task and its provider are independent axes. A money click can advance a
+// score, a defence or liquidity. Execution-only modules cannot start a goal.
+export const corpStrategicRoles = {
+  "corp.score_agenda": "score",
+  "corp.establish_scoring_remote": "remote",
+  "corp.defend_servers": "defense",
+  "corp.economy": "economy",
+  "corp.respond_to_virus_pressure": "purge",
+  "corp.punish_campaign": "punish",
+  "corp.execute_punish_sequence": "execution",
+  "corp.ambush_and_bluff": "ambush",
+  "corp.hand_and_agenda_management": "hand",
+  "corp.complete_turn": "completion",
+} as const;
+export type Frozen<T> = T extends object
+  ? { readonly [K in keyof T]: Frozen<T[K]> }
+  : T;
+export type CorpStrategicContext = {
+  deck: ReturnType<typeof corpOfferDeck>;
+  position: CorpPositionFeatures;
+  pointsToWin: number;
+  tools: {
+    goal: CorpOfferGoal;
+    groups: { name: string; inDeck: number; inHand: number }[];
+  }[];
+  intent: {
+    active: string;
+    phase: string;
+    decisions: number;
+    reserve: {
+      kind: string;
+      required: number;
+      available: number | null;
+      satisfied: boolean;
+    };
+  };
+};
+
+export type CorpStrategicRole =
+  (typeof corpStrategicRoles)[keyof typeof corpStrategicRoles];
+
+export function strategicRole(module: string | undefined) {
+  if (!module || !Object.hasOwn(corpStrategicRoles, module))
+    throw Error("corp_strategy:unknown_owner");
+  return corpStrategicRoles[module as keyof typeof corpStrategicRoles];
+}
+
+// Count materialised offers at the producer boundary, including the ones
+// that lose their owner or collapse before the bounded search.
+export function strategicOrigins(s: {
+  instances: readonly { moduleId: string; viability: string }[];
+  routes: readonly { instance: { moduleId: string } }[];
+  raw: readonly { head: TurnPlanningHeadCandidate }[];
+  deduplicated: readonly { head: TurnPlanningHeadCandidate }[];
+  heads: readonly TurnPlanningHeadCandidate[];
+}) {
+  return Object.entries(corpStrategicRoles).map(([id, role]) => {
+    const instances = s.instances.filter((i) => i.moduleId === id);
+    return {
+      role,
+      instances: instances.length,
+      ready: instances.filter((i) => i.viability === "ready").length,
+      routes: s.routes.filter((r) => r.instance.moduleId === id).length,
+      materialized: s.raw.filter((r) => r.head.moduleId === id).length,
+      distinct: s.deduplicated.filter((r) => r.head.moduleId === id).length,
+      submitted: s.heads.filter((h) => h.moduleId === id).length,
+      beneficiary: s.heads.filter((h) => h.rootPlanModuleId === id).length,
+    };
+  });
+}
+
+export type CorpStrategySources = {
+  input: AiDecisionInput;
+  domain: CorpPlanDomain;
+  offers: readonly TurnRemainderSearchOffer[];
+  funding: ReadonlyMap<string, CorpFundingOrder>;
+};
+
+function currentStep(
+  source: CorpStrategySources,
+  h: TurnPlanningHeadCandidate,
+) {
+  const { input } = source;
+  const binding = h.currentBinding;
+  const a = input.legalActions.find((x) => x.actionId === binding.actionId);
+  if (
+    !a ||
+    !actionMatchesCurrentDecision(input, a) ||
+    h.side !== "corp" ||
+    binding.stateVersion !== input.playerView.stateVersion ||
+    h.executableWitness.stateVersion !== binding.stateVersion ||
+    h.executableWitness.invocationKey !== binding.invocationKey ||
+    h.invocation.invocationKey !== binding.invocationKey ||
+    !h.executableWitness.allRouteDefiningChoicesBound
+  )
+    throw Error("corp_strategy:stale_entry");
+  return a;
+}
+
+function details(
+  source: CorpStrategySources,
+  h: TurnPlanningHeadCandidate,
+  order: CorpFundingOrder | undefined,
+) {
+  const { domain: d, input } = source;
+  const root = strategicRole(h.rootPlanModuleId);
+  const key = h.rootPlanDedupeKey;
+  const id = h.currentBinding.actionId;
+  const score =
+    root === "score"
+      ? d.scoreProjects.find((p) => p.projectId === key)
+      : undefined;
+  const site =
+    root === "remote"
+      ? d.remoteProjects.find((p) => p.projectId === key)
+      : undefined;
+  const trap =
+    root === "ambush" ? d.ambushes.find((p) => p.ambushId === key) : undefined;
+  const punish =
+    root === "punish" || root === "execution"
+      ? d.punishCampaigns.find((p) => p.campaignId === key)
+      : undefined;
+  const virus =
+    root === "purge"
+      ? d.virusPressure.find((p) => p.pressureId === key && p.actionId === id)
+      : undefined;
+  const hand =
+    root === "hand"
+      ? d.handManagement.find((p) => p.handPlanId === key)
+      : undefined;
+  const economy =
+    root === "economy"
+      ? d.economyNeeds.find((p) => p.needId === key)
+      : undefined;
+  const defense = d.defenseNeeds.find((n) =>
+    n.kind === "generic"
+      ? order?.kind === "defense"
+        ? n.defenseId === order.need
+        : ((root === "defense" && !n.parentProjectId) ||
+            (root === "remote" &&
+              n.parentProjectId === key &&
+              n.parentNeedId === h.executorParentNeedId)) &&
+          n.actionIds?.includes(id) &&
+          h.moduleId === "corp.defend_servers"
+      : n.parentProjectId === key &&
+        n.parentNeedId === h.executorParentNeedId &&
+        n.actionId === id,
+  );
+  const projection =
+    defense?.kind === "generic"
+      ? defense.installRoute?.projection
+      : defense?.kind === "score_protection_install"
+        ? defense.projection
+        : undefined;
+  const assessment = defense
+    ? projection?.after
+    : score?.protectionNeed?.agendaInstallProtection?.assessment;
+  const known =
+    assessment?.knowledge === "known" && !assessment.rezSearchIncomplete
+      ? assessment
+      : null;
+  const target =
+    score?.serverId ?? site?.serverId ?? trap?.serverId ?? defense?.serverId;
+  const deadline =
+    score?.fundingMilestone?.deadline ??
+    (order?.kind === "score" ? order.deadline : null);
+  const route = punish?.routeContract;
+  const timing = score && readScoreInstallTiming(input, score);
+  const direct =
+    !!timing && timing.install === id && h.moduleId === "corp.score_agenda";
+  const protectedEntry =
+    defense?.kind === "score_protection_install" &&
+    projection?.funded &&
+    projection.preservesReserves &&
+    projection.effect === "satisfied" &&
+    known?.fundedProtection &&
+    known.protection.protectsScore &&
+    known.protection.runnerAccessSuccessProbability.numerator === 0;
+  // Only an exact, matched installation earns a projection beyond this click.
+  // Staging, payment and draw must wait for another actual observation.
+  const response =
+    score && (direct || protectedEntry)
+      ? readCorpProtectionHorizon(input, score, !direct)
+      : null;
+  return {
+    target,
+    // Preserve the beneficiary across support steps. Kept outside the
+    // evaluator DTO and outside serialized action bindings.
+    remoteSlots: site
+      ? site.cadence.maximumActions - site.cadence.actionsUsed
+      : undefined,
+    recipient: score?.agendaInstanceId
+      ? { agenda: score.agendaInstanceId, site: score.serverId }
+      : undefined,
+    facts: {
+      score: score
+        ? {
+            phase: score.phase,
+            points: score.agendaPoints,
+            closeout: score.sameTurnCloseout,
+            advances: score.conversion?.remainingAdvancementClicks ?? null,
+            credits: score.conversion?.remainingScoreCredits ?? null,
+            timing: timing?.timing ?? null,
+            response,
+            direct,
+            afterDefense:
+              protectedEntry && projection
+                ? {
+                    clicks: projection.clicksAfterDefense,
+                    credits: projection.creditsAfterDefense,
+                  }
+                : null,
+            deadline,
+            pressure: score.deadlinePressure ?? null,
+            runnerMatchPoint: score.conversion?.runnerStealIsMatchpoint ?? null,
+            fundingGap:
+              score.fundingMilestone?.remainingGap ?? score.fundingGap ?? null,
+          }
+        : null,
+      remote: site
+        ? {
+            phase: site.phase,
+            available: site.cadence.open,
+            recoveryTurns: site.targetRecoveryTurns,
+            need: site.need?.minimum ?? null,
+          }
+        : null,
+      defense: defense
+        ? {
+            phase: defense.phase,
+            kind: defense.kind,
+            pressure:
+              defense.kind === "generic"
+                ? (defense.centralPressure ?? null)
+                : null,
+          }
+        : null,
+      protection: known
+        ? {
+            funded: known.fundedProtection,
+            protectsScore: known.protection.protectsScore,
+            rez: known.totalSelectedRezCost,
+            requiredCredits: known.totalScoreReserveCredits,
+            requiredClicks: known.hardClickReserve,
+            access: known.protection.runnerAccessSuccessProbability,
+          }
+        : null,
+      economy: economy?.kind ?? null,
+      ...(economy?.kind === "develop_campaign"
+        ? {
+            campaign: {
+              cadence: economy.cadence.kind,
+              horizonTurns: economy.payback.horizonTurns,
+              projectedNetCredits: economy.payback.projectedNetCredits,
+              setupCost: economy.payback.setupCreditCost,
+            },
+          }
+        : {}),
+      ...(economy?.kind === "develop_campaign" && economy.liquidation
+        ? { liquidation: economy.liquidation }
+        : {}),
+      funding: order
+        ? {
+            kind: order.kind,
+            gain: order.gain,
+            balance: order.balance,
+            target: "target" in order ? order.target : null,
+            remaining: "remaining" in order ? order.remaining : null,
+          }
+        : null,
+      hand: hand
+        ? {
+            phase: hand.phase,
+            size: hand.handSize,
+            agendas: hand.agendaCount,
+            limit: hand.maximumHandSize,
+          }
+        : null,
+      ambush: trap
+        ? {
+            phase: trap.phase,
+            plannedAdvances: trap.plannedAdvancementTarget,
+            known: trap.runnerKnowledgeState ?? null,
+            compromised: trap.bluffCompromised ?? null,
+          }
+        : null,
+      virus: virus
+        ? {
+            counters: virus.virusCounters,
+            critical: virus.critical,
+            drawRescue: !!virus.removesMandatoryDrawShortfall,
+          }
+        : null,
+      punish: punish
+        ? {
+            phase: punish.phase,
+            guarantee: punish.guarantee,
+            terminal: punish.visibleTerminalProjection,
+            route:
+              route?.quoteStatus === "complete" &&
+              route.quoteStateVersion === input.playerView.stateVersion
+                ? {
+                    clicks: route.totalClicks,
+                    credits: route.totalActionCredits,
+                    response: route.corpResponseCredits,
+                  }
+                : null,
+          }
+        : null,
+    },
+  };
+}
+
+export function describeStrategyLine(
+  s: CorpStrategySources,
+  line: TurnRemainderSearchLine,
+) {
+  const steps = line.steps.map((step) => {
+    const o = s.offers.find((x) => x.head.candidateId === step.candidateId);
+    if (
+      !o ||
+      o.head.rootPlanInstanceId !== step.rootPlanInstanceId ||
+      o.head.invocation.invocationKey !== step.invocation.invocationKey
+    )
+      throw Error("corp_strategy:line_binding");
+    return o;
+  });
+  const entry = steps[0];
+  if (!entry || entry.head.rootPlanInstanceId !== line.rootPlanInstanceId)
+    throw Error("corp_strategy:empty_line");
+  const h = entry.head;
+  const a = currentStep(s, h);
+  const order = s.funding.get(h.candidateId);
+  const { target, facts, recipient, remoteSlots } = details(s, h, order);
+  const server =
+    target ??
+    (typeof a.payload?.serverId === "string" ? a.payload.serverId : null);
+  const kind =
+    server === null
+      ? null
+      : server === "new_remote"
+        ? "new"
+        : server === "hq" || server === "rd" || server === "archives"
+          ? server
+          : "remote";
+  const frame = line.projectedFrame;
+  const quote = a.payload?.postInstallRezQuoteFinalCredits;
+  const installation =
+    a.type === "install_card" &&
+    a.payload?.placement === "ice" &&
+    typeof quote === "number" &&
+    Number.isSafeInteger(quote) &&
+    quote >= 0
+      ? {
+          rez: quote,
+          shortfall: Math.max(
+            0,
+            quote + actionCreditCost(a) - s.input.playerView.own.credits,
+          ),
+        }
+      : null;
+  const role = strategicRole(h.rootPlanModuleId),
+    provider = strategicRole(h.moduleId);
+  return {
+    recipient,
+    remoteSlots,
+    binding: {
+      candidate: h.candidateId,
+      line: line.lineId,
+      root: h.rootPlanInstanceId,
+      plan: h.executorPlanInstanceId,
+      action: a.actionId,
+      need: h.executorParentNeedId ?? null,
+      site: server,
+      step: h.stepFingerprint,
+      invocation: h.invocation.invocationKey,
+      projected: steps.map((o) => o.head.candidateId),
+    },
+    option: {
+      role,
+      provider,
+      site: kind,
+      investment: order?.kind ?? a.type,
+      installation,
+      immediate: {
+        clicks: actionClickCost(a),
+        credits: actionCreditCost(a),
+        agendaPoints: entry.candidate.costProfile.agendaPointCost ?? 0,
+      },
+      ...facts,
+      horizon: h.instanceHorizon,
+      forecast: {
+        steps: steps.map((o) => ({
+          role: strategicRole(o.head.rootPlanModuleId),
+          provider: strategicRole(o.head.moduleId),
+          use: o.candidate.actionType,
+          clicks: actionClickCost(currentStep(s, o.head)),
+          credits: actionCreditCost(currentStep(s, o.head)),
+        })),
+        remainingCredits: { ...frame.ownCredits },
+        remainingClicks: { ...frame.actionCapacityLedger.unrestricted },
+        reserve: entry.reserveAfterAction
+          ? {
+              requiredClicks: entry.reserveAfterAction.requiredClicks,
+              requiredCredits: entry.reserveAfterAction.requiredCredits,
+            }
+          : null,
+        boundary: line.stopReason,
+        benefits: line.valueClaims.map((c) => ({
+          kind: c.contributionKind,
+          amount: c.amount,
+          dimension: c.evaluationDimensionId,
+        })),
+        values: { ...line.evaluationValues },
+      },
+    },
+  };
+}
+export type CorpStrategicOffer = ReturnType<
+  typeof describeStrategyLine
+>["option"];

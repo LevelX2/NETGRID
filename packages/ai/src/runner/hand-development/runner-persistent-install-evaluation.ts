@@ -1,3 +1,5 @@
+import { publicRunnerTurnObservations } from "../../runtime/corp-fixed-tag-damage-operation-facts";
+import { hasRunnerTrashCostReduction } from "../../actions/runner-trash-cost-reduction-facts";
 import { onlyRunnerInstallationDraw } from "../../actions/runner-installation-reward-facts";
 import { hasNormalMaintenanceDiscount } from "../../actions/maintenance-discount-profile";
 import { isRemoteServerId } from "@netgrid/shared";
@@ -284,6 +286,7 @@ export function persistentFunctionalProfileForCard(
   const corpForcedDraw = runnerEffectsProvideCorpForcedDraw(hint?.effects);
   const postPassCounter = postPassCounterProfile(card.definitionId);
   const accessSupport =
+    hasRunnerTrashCostReduction(card.definitionId) ||
     postPassCounter !== undefined ||
     corpForcedDraw ||
     postBreakIceTrash ||
@@ -1691,11 +1694,36 @@ export function persistentIncomeInstallRecovery(
   )
     return undefined;
   const damage = runnerDamageThreatAssessment(input).flatlineRisk;
+  if (damage.level === "critical" || damage.activeDeliverySourceCount > 0)
+    return undefined;
+  // A scored damage payoff is conditional. Keep one action for restoring
+  // the existing grip floor, and do not spend a live run-response reserve.
+  const replacesCard = own.gripOrHq.length - 1 < damage.recommendedHandFloor;
   if (
-    damage.level === "critical" ||
-    damage.level === "confirmed" ||
-    damage.activeDeliverySourceCount > 0 ||
-    own.gripOrHq.length - 1 < damage.recommendedHandFloor
+    damage.level === "confirmed" &&
+    publicRunnerTurnObservations(input, input.playerView.turnSerial).runs > 0
+  )
+    return undefined;
+  if (
+    replacesCard &&
+    (damage.level !== "confirmed" ||
+      own.gripOrHq.length !== damage.recommendedHandFloor ||
+      own.stackOrRdCount < 1 ||
+      !input.legalActions.some(
+        (a) =>
+          a.type === "draw_card" &&
+          a.source === "basic_action" &&
+          a.expiresAtStateVersion === input.playerView.stateVersion &&
+          a.payload?.projectedNetHandDelta === 1 &&
+          a.payload?.visibleDrawTaxSourceCount === 0 &&
+          actionClickCost(a) === 1 &&
+          a.costs.every((cost) =>
+            Object.keys(cost).every(
+              (key) =>
+                key === "clicks" || (key === "credits" && cost.credits === 0),
+            ),
+          ),
+      ))
   )
     return undefined;
   const currentIncome = visibleRunnerPreparationIncomePerClick(own.rig!);
@@ -1709,7 +1737,11 @@ export function persistentIncomeInstallRecovery(
         incomePerClick,
     ),
   );
-  if (recoveryClicks === 0 || recoveryClicks > own.clicks - 1) return undefined;
+  if (
+    recoveryClicks === 0 ||
+    recoveryClicks > own.clicks - 1 - Number(replacesCard)
+  )
+    return undefined;
   return {
     incomePerClick,
     recoveryClicks,

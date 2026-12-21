@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [2] from the bank on ZZ22 Speed Chip when it is installed. Use these bits only to pay for using killers during runs. If you use any of these bits, replace them from the bank at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Puce d’accélération ZZ22",
+        rulesText:
+          "À l’installation, placez [2] de la banque sur Puce d’accélération ZZ22. N’utilisez ces crédits que pour utiliser des brise-glaces Tueurs pendant les piratages. Au début de votre prochain tour, reconstituez depuis la banque les crédits utilisés.",
+      },
       de: {
         title: "ZZ22-Beschleunigerchip",
         rulesText:

@@ -1,0 +1,488 @@
+.gameOverOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 270;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(9 14 18 / 0.62);
+}
+
+.gameOverBackdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgb(66 200 163 / 0.18), transparent 38%),
+    linear-gradient(315deg, rgb(240 106 91 / 0.18), transparent 42%),
+    repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.04) 0,
+      rgb(255 255 255 / 0.04) 1px,
+      transparent 1px,
+      transparent 22px
+    ),
+    radial-gradient(circle at 50% 18%, rgb(216 189 95 / 0.18), transparent 35%);
+}
+
+.gameOverOverlay.won .gameOverBackdrop {
+  background:
+    linear-gradient(140deg, rgb(66 200 163 / 0.32), transparent 42%),
+    repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.05) 0,
+      rgb(255 255 255 / 0.05) 1px,
+      transparent 1px,
+      transparent 20px
+    ),
+    radial-gradient(circle at 48% 24%, rgb(216 189 95 / 0.22), transparent 34%);
+}
+
+.gameOverOverlay.lost .gameOverBackdrop {
+  background:
+    linear-gradient(140deg, rgb(240 106 91 / 0.28), transparent 43%),
+    repeating-linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.04) 0,
+      rgb(255 255 255 / 0.04) 1px,
+      transparent 1px,
+      transparent 20px
+    ),
+    radial-gradient(circle at 48% 24%, rgb(116 169 255 / 0.15), transparent 34%);
+}
+
+.gameOverPanel {
+  position: relative;
+  width: min(760px, 100%);
+  max-height: min(calc(100dvh - 48px), 100%);
+  min-height: 0;
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  box-sizing: border-box;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 8px;
+  background: rgb(18 25 30 / 0.94);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.42);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.gameOverPanel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.gameOverPanel.withMotifHero::before {
+  background:
+    linear-gradient(135deg, rgb(66 200 163 / 0.12), transparent 38%),
+    linear-gradient(315deg, rgb(240 106 91 / 0.11), transparent 42%);
+}
+
+.gameOverPanel > * {
+  position: relative;
+  z-index: 1;
+}
+
+.gameOverHero {
+  display: grid;
+  grid-template-areas:
+    "copy motif"
+    "scoreboard scoreboard";
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 210px);
+  align-items: center;
+  gap: 18px;
+}
+
+.gameOverHero.withVisualMotif {
+  grid-template-columns: minmax(190px, 0.78fr) minmax(360px, 1.55fr);
+  align-items: stretch;
+  min-height: 186px;
+}
+
+.gameOverHeroCopy {
+  grid-area: copy;
+  display: grid;
+  min-width: 0;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+
+.gameOverHero h2 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.08;
+}
+
+.gameOverHeroCopy p:last-child {
+  margin: 0;
+  color: var(--muted);
+}
+
+.resultWinnerMotif {
+  grid-area: motif;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.gameOverHero.withVisualMotif .resultWinnerMotif {
+  align-self: stretch;
+  min-height: 186px;
+  padding: 0;
+  border-color: rgb(255 255 255 / 0.22);
+  background: rgb(7 12 16 / 0.7);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.28),
+    0 14px 38px rgb(0 0 0 / 0.26);
+}
+
+.gameOverHero.withVisualMotif .resultWinnerMotif > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+}
+
+.resultMotifFrame {
+  position: relative;
+  width: min(210px, 100%);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 8px;
+  background:
+    linear-gradient(90deg, rgb(255 255 255 / 0.08) 1px, transparent 1px),
+    linear-gradient(180deg, rgb(255 255 255 / 0.07) 1px, transparent 1px),
+    rgb(11 16 21 / 0.72);
+  background-size: 18px 18px;
+}
+
+.gameOverHero.withVisualMotif .resultMotifFrame {
+  width: 100%;
+  height: 100%;
+  min-height: 186px;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 8px;
+  background: rgb(7 12 16 / 0.88);
+}
+
+.resultWinnerMotif.bitmap .resultMotifFrame {
+  background: rgb(7 12 16 / 0.88);
+}
+
+.resultWinnerMotif.bitmap .resultMotifFrame::before,
+.resultWinnerMotif.bitmap .resultMotifFrame::after {
+  content: none;
+}
+
+.resultMotifFrame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.resultWinnerMotif.runner .resultMotifFrame img {
+  object-position: 74% center;
+}
+
+.resultWinnerMotif.corp .resultMotifFrame img {
+  object-position: 68% center;
+}
+
+.resultMotifCore,
+.resultMotifTrack {
+  position: absolute;
+  display: block;
+}
+
+.resultMotifCore {
+  inset: 18px 42px;
+  border: 2px solid currentColor;
+  border-radius: 999px 999px 10px 10px;
+}
+
+.resultMotifTrack {
+  height: 2px;
+  background: currentColor;
+  opacity: 0.8;
+}
+
+.resultMotifTrack.one {
+  right: 18px;
+  bottom: 25px;
+  width: 64px;
+  transform: rotate(-18deg);
+}
+
+.resultMotifTrack.two {
+  right: 30px;
+  bottom: 45px;
+  width: 44px;
+  transform: rotate(14deg);
+}
+
+.resultMotifTrack.three {
+  left: 22px;
+  bottom: 23px;
+  width: 52px;
+  transform: rotate(23deg);
+}
+
+.resultWinnerMotif.runner {
+  color: var(--runner);
+}
+
+.resultWinnerMotif.runner .resultMotifCore {
+  inset: 20px 58px 26px 34px;
+  border-radius: 40% 52% 22% 40%;
+  transform: skewX(-12deg);
+}
+
+.resultWinnerMotif.runner .resultMotifFrame::before {
+  content: "";
+  position: absolute;
+  left: 70px;
+  top: 38px;
+  width: 46px;
+  height: 2px;
+  background: currentColor;
+  box-shadow:
+    18px 14px 0 currentColor,
+    -22px 22px 0 currentColor;
+}
+
+.resultWinnerMotif.corp {
+  color: var(--corp);
+}
+
+.resultWinnerMotif.corp .resultMotifCore {
+  inset: 18px 52px 16px;
+  border-radius: 6px;
+}
+
+.resultWinnerMotif.corp .resultMotifFrame::before,
+.resultWinnerMotif.corp .resultMotifFrame::after {
+  content: "";
+  position: absolute;
+  bottom: 18px;
+  width: 18px;
+  height: 54px;
+  border: 2px solid currentColor;
+  border-bottom: 0;
+  border-radius: 4px 4px 0 0;
+}
+
+.resultWinnerMotif.corp .resultMotifFrame::before {
+  left: 28px;
+}
+
+.resultWinnerMotif.corp .resultMotifFrame::after {
+  right: 28px;
+}
+
+.resultWinnerMotif.draw {
+  color: var(--agenda);
+}
+
+.resultWinnerMotif.draw .resultMotifCore {
+  inset: 22px 42px;
+  border-radius: 999px;
+}
+
+.resultWinnerMotif.draw .resultMotifTrack.one,
+.resultWinnerMotif.draw .resultMotifTrack.two {
+  left: 50%;
+  right: auto;
+  bottom: 35px;
+  width: 68px;
+  transform-origin: left center;
+}
+
+.resultWinnerMotif.draw .resultMotifTrack.one {
+  transform: rotate(24deg);
+}
+
+.resultWinnerMotif.draw .resultMotifTrack.two {
+  transform: rotate(156deg);
+}
+
+.resultWinnerMotif.bitmap .resultMotifFrame::before,
+.resultWinnerMotif.bitmap .resultMotifFrame::after {
+  content: none;
+}
+
+.gameOverStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.gameOverScoreboard {
+  grid-area: scoreboard;
+  display: grid;
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--runner), var(--line) 72%);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--runner) 7%, transparent);
+}
+
+.resultScore {
+  --result-score-size: clamp(42px, 6vw, 64px);
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  text-align: center;
+}
+
+.resultScore.compact {
+  --result-score-size: clamp(26px, 4vw, 34px);
+  border-top: 1px solid color-mix(in srgb, var(--runner), var(--line) 80%);
+}
+
+.resultScore h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.resultScorePair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(8px, 2vw, 16px);
+}
+
+.resultScoreSide {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.resultScoreSide:first-child {
+  text-align: right;
+}
+
+.resultScoreSide > span {
+  font-weight: 700;
+}
+
+.resultScoreSide strong {
+  order: -1;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.resultScoreSide strong,
+.resultScoreSeparator {
+  font-size: var(--result-score-size);
+  line-height: 1;
+}
+
+.resultScoreSeparator {
+  color: var(--muted);
+}
+
+.resultScoreSide small,
+.resultScoreNote {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.resultScoreSide .resultPlayerTime {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.gameOverFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 4px;
+}
+
+.gameOverFooter div:first-child {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.gameOverFooter small {
+  color: var(--muted);
+}
+
+.gameOverActions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.gameOverActions .seriesExitButton {
+  margin-left: 10px;
+  border-color: rgb(255 255 255 / 0.16);
+  color: var(--muted);
+}
+
+:root[data-theme="white"] .gameOverOverlay {
+  background: rgb(31 51 74 / 0.28);
+  backdrop-filter: blur(5px);
+}
+
+:root[data-theme="white"] .gameOverPanel {
+  border-color: var(--line);
+  background: #f8fafc;
+  color: var(--text);
+  box-shadow: 0 24px 80px rgb(28 48 72 / 0.24);
+}
+
+:root[data-theme="white"] .gameOverPanel.withMotifHero::before {
+  background: linear-gradient(135deg, rgb(21 111 216 / 0.05), transparent 55%);
+}
+
+:root[data-theme="white"] .gameOverHero.withVisualMotif .resultWinnerMotif {
+  border-color: #bfd0df;
+  box-shadow: 0 8px 24px rgb(28 48 72 / 0.14);
+}
+
+:root[data-theme="white"] .gameOverScoreboard {
+  background: #edf4fc;
+  border-color: #b9cee5;
+}
+
+:root[data-theme="white"] .gameOverFooter {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  background: #f8fafc;
+  box-shadow: none;
+}
+
+:root[data-theme="white"] .gameOverActions .seriesExitButton {
+  border-color: var(--line);
+}

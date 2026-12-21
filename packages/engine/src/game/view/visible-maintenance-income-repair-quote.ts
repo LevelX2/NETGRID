@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import type {
   GameState,
   LegalAction,
@@ -11,6 +12,7 @@ import { applyCreditGain } from "../economy/credit-gain";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
 import {
   currentCorpRepairOperationBinding,
+  expectedCorpRepairProjectionChoice,
   projectCurrentCorpRepairOperationForQuote,
 } from "../corp-repair-operation-quote-projection";
 
@@ -118,12 +120,12 @@ export function visibleMaintenanceIncomeRepairQuote(
     prepared.cardInstances[target.instanceId]?.rezzed !== target.rezzed ||
     prepared.stateVersion !== state.stateVersion ||
     prepared.run ||
-    (prepared.pendingChoice && !operationBinding?.draw) ||
+    !expectedCorpRepairProjectionChoice(prepared, operationBinding) ||
     prepared[side].credits !== state[side].credits - currentCost.credits ||
     prepared[side].clicks !== state[side].clicks - currentCost.clicks ||
     (operation &&
       (!prepared.corp.archives.includes(source.instanceId) ||
-        prepared.corp.hq.includes(source.instanceId)))
+        corpOperationOrigin(prepared,source.instanceId)))
   )
     throw Error("income_repair_execution_drift");
   const restoredIncome = incomeFunctions(prepared, target.instanceId).sort(

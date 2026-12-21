@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../../../../tests/fixtures/card-localizations";
 import { expect, it } from "vitest";
 import { createRuntimeCardSnapshot } from "../../../../catalog/src/index";
 import {
@@ -20,19 +21,15 @@ import {
   IDENTIFICATION,
 } from "../../../../../tests/maintenance-window/identification-please/fixture";
 
-it("binds the approved bilingual card and normal discovery", () => {
+it("binds the approved localized card and normal discovery", () => {
   const card = getPublicCardView(IDENTIFICATION)!;
-  expect(card.localizations?.de).toMatchObject({
-    title: "Bitte ausweisen",
-    rulesText:
-      "Nach jedem erfolgreichen Run auf dieses Datenfort, vor dem ersten Zugriff, muss der Runner entweder 2 Credits bezahlen oder 1 Tag nehmen.",
+  expect(card.localizations?.de.title).toBe("Bitte ausweisen");
+  expect(card.localizations?.en.title).toBe("Identification, Please");
+  expect(card.localizations).toMatchObject({
+    de: localizedCardText,
+    en: localizedCardText,
+    fr: localizedCardText,
   });
-  expect(card.localizations?.en).toMatchObject({
-    title: "Identification, Please",
-    rulesText:
-      "After each successful run on this data fort, before the first access, the Runner must either pay 2 credits or take 1 tag.",
-  });
-  expect(Object.keys(card.localizations!)).toEqual(["en", "de"]);
   const entry = createRuntimeCardSnapshot({
     excludedSetIds: ["testset"],
   }).cards.find((c) => c.catalogCardId === IDENTIFICATION);
@@ -131,27 +128,35 @@ it.each([3, 4])(
     assertReplay(f.state, state);
   },
 );
-it("avoids a chosen tag through the native prevention window without a later toll payment", () => {
-  const f = fixture(5, 1, "rd", true);
-  let state = choose(run(f), "take_tag");
-  expect(state.pendingAddTagContinuation?.kind).toBe("successful_run_tag_toll");
-  const option = state.pendingChoice!.options.find((o) =>
-    o.id.startsWith("card_implementation_avoid_tag_"),
-  )!;
-  expect(option).toBeDefined();
-  state = choose(state, option.id);
-  expect(state.runner.tags).toBe(0);
-  expect(state.runner.credits).toBe(5);
-  expect(state.pendingAddTagContinuation).toBeUndefined();
-  expect(state.runner.grip).toHaveLength(f.state.runner.grip.length + 2);
-  expect(
-    state.runner.heap.some(
-      (id) => state.cardInstances[id]!.definitionId === 678,
-    ),
-  ).toBe(true);
-  expect(state.run?.breach).toBeDefined();
-  assertReplay(f.state, state);
-});
+it.each(["remove_1", "remove_0"] as const)(
+  "settles the actual Toll tag before the independent R22 choice (%s)",
+  (option) => {
+    const f = fixture(5, 1, "rd", true);
+    let state = choose(run(f), "take_tag");
+    expect(state.runner.tags).toBe(1);
+    expect(state.pendingAddTagContinuation).toMatchObject({
+      kind: "successful_run_tag_toll", receivedTags: 1,
+    });
+    expect(state.imminentEvent).toBeUndefined();
+    expect(state.eventModificationWindow).toBeUndefined();
+    expect(state.pendingChoice?.source).toBe("runner.post_tag_receipt_remove_one");
+    state = choose(state, option);
+    expect(state.runner.tags).toBe(option === "remove_1" ? 0 : 1);
+    expect(state.runner.credits).toBe(5);
+    expect(state.pendingAddTagContinuation).toBeUndefined();
+    expect(state.pendingRunTagReceiptRemoval).toBeUndefined();
+    expect(state.runner.grip).toEqual(f.state.runner.grip);
+    expect(state.runner.heap.some((id) => state.cardInstances[id]!.definitionId === 678)).toBe(option === "remove_1");
+    expect(state.run?.breach).toBeDefined();
+    for (const side of ["corp", "runner"] as const)
+      expect(getPlayerView(state, side).publicEvents.at(-1)?.publicPayload).toMatchObject({
+        tagTollStatus: "tag", tagTollTagsAdded: 1,
+        runTagReceiptRemovalSourceDefinitionId: 678,
+        runTagReceiptRemovalAccepted: option === "remove_1",
+      });
+    assertReplay(f.state, state);
+  },
+);
 it("rejects stale, foreign and no-longer-funded choices atomically", () => {
   const state = run(fixture(2)),
     action = offer(state, "runner", (a) => a.type === "resolve_choice");
@@ -299,7 +304,7 @@ it.each([
   "preserves independent generic price/tag parameters %s/%s through payment and prevention",
   (creditCost, tags) => {
     for (const decision of ["pay", "take_tag"]) {
-      const f = fixture(5, 1, "rd", true),
+      const f = fixture(5, 1, "rd", true, true, 373),
         captured = run(f);
       // Explicit generic-owner fixture: vary the serialized triggered obligation,
       // leaving the real card registry and its approved values unchanged.

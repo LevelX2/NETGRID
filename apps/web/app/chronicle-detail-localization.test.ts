@@ -1,3 +1,4 @@
+import { chronicleCorpusTitles, testCardTitle } from "../../../tests/fixtures/card-title";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
 import type { PublicGameEvent, Side } from "@netgrid/shared";
@@ -51,7 +52,10 @@ function render(
             row.side as Side,
             {
               ...row.context,
-              cardPresentationsById: catalogs[row.catalog],
+              cardPresentationsById: {
+                ...chronicleCorpusTitles(locale),
+                ...catalogs[row.catalog],
+              },
               translate,
             } as Omit<ChronicleContext, "side">,
           ),
@@ -213,7 +217,7 @@ describe.each(Object.keys(locales) as Locale[])(
         [133, ["Simple Decoder", "4/4", "1"]],
         [197, ["Coyote", "HQ", "2"]],
         [215, ["0", "3", "6"]],
-        [360, ["2", "1", "Hacker Tracker"]],
+        [360, ["2", "1", testCardTitle(537, locale)]],
         [381, ["Garbage", "Highlighter", "2", "1"]],
         [421, ["2", "1", "Pattel"]],
       ];

@@ -38,15 +38,13 @@ describe("account UI preferences HTTP API", () => {
     const preferences = new AccountUiPreferenceService(
       new InMemoryAccountUiPreferenceStorage(),
     );
-    const handle = createNetgridHttpServer(
-      new MultiplayerService(new InMemoryMatchStorage()),
-      {
-        deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv),
-        accountAuth,
-        accountDecks: new AccountDeckService(new InMemoryAccountDeckStorage()),
-        accountUiPreferences: preferences,
-      },
-    );
+    const matches = new MultiplayerService(new InMemoryMatchStorage());
+    const handle = createNetgridHttpServer(matches, {
+      deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv),
+      accountAuth,
+      accountDecks: new AccountDeckService(new InMemoryAccountDeckStorage()),
+      accountUiPreferences: preferences,
+    });
     await new Promise<void>((resolve) =>
       handle.server.listen(0, "127.0.0.1", resolve),
     );
@@ -94,20 +92,140 @@ describe("account UI preferences HTTP API", () => {
         expect(saved.headers.get("cache-control")).toBe("no-store");
         expect(await saved.json()).toEqual({ chronicleWidth: width });
       }
+      const put = (body: unknown) =>
+        fetch(url, {
+          method: "PUT",
+          headers: authHeaders(alpha),
+          body: JSON.stringify(body),
+        });
+      const options = {
+        portrait: "corp-24",
+        theme: "white",
+        pacing: "manual",
+        sizes: JSON.stringify({
+          minimums: { boardPercent: 80, rigPercent: 80 },
+          tooltipPercent: 135,
+          boardPercent: 115,
+          rigPercent: 115,
+          handPercent: 100,
+          archivePercent: 100,
+          zonePercent: 100,
+          specialZonePercent: 100,
+        }),
+      };
+      for (const response of await Promise.all([
+        put({ options: { portrait: options.portrait } }),
+        put({ options: { theme: options.theme } }),
+        put({ options: { pacing: options.pacing, sizes: options.sizes } }),
+      ]))
+        expect(response.status).toBe(200);
+      expect((await put({ chronicleWidth: "narrow" })).status).toBe(200);
+      for (const invalid of [
+        { portrait: "runner-0" },
+        { portrait: "neutral-25" },
+        { portrait: "https://example.com/image" },
+        { portrait: { runner: "runner-2", corp: "corp-2" } },
+        { theme: "red" },
+        { debug: "true" },
+        { gameplay: '{"aiDecisionDebugOverlayEnabled":true}' },
+        { sizes: options.sizes.replace("80", "150") },
+      ])
+        expect((await put({ options: invalid })).status).toBe(400);
       const otherDevice = await login(baseUrl, "alpha");
       const restored = await fetch(url, {
         headers: { cookie: otherDevice.cookie },
       });
-      expect(await restored.json()).toEqual({ chronicleWidth: "off" });
+      expect(await restored.json()).toEqual({
+        chronicleWidth: "narrow",
+        options,
+      });
       expect(
         await (await fetch(url, { headers: { cookie: beta.cookie } })).json(),
       ).toEqual({ chronicleWidth: "wide" });
+      const second = await fetch(url, {
+        method: "PUT",
+        headers: authHeaders(beta),
+        body: JSON.stringify({ options: { portrait: "neutral-12" } }),
+      });
+      expect(second.status).toBe(200);
+      const created = await fetch(`${baseUrl}/api/matches`, {
+        method: "POST",
+        headers: authHeaders(alpha),
+        body: JSON.stringify({
+          hostSide: "runner",
+          mode: "human_vs_human",
+          portraitId: "runner-2",
+        }),
+      });
+      expect(created.status).toBe(201);
+      const host = await created.json();
+      const joined = await fetch(
+        `${baseUrl}/api/matches/${host.matchId}/join`,
+        {
+          method: "POST",
+          headers: authHeaders(beta),
+          body: JSON.stringify({
+            token: new URL(host.joinUrl).searchParams.get("joinToken"),
+            portraitId: "corp-3",
+          }),
+        },
+      );
+      expect(joined.status).toBe(200);
+      const peer = await joined.json();
+      expect(peer.opponentStatus).toMatchObject({
+        displayName: "Alpha",
+        portraitId: "corp-24",
+      });
+      expect((await put({ options: { portrait: "runner-6" } })).status).toBe(
+        200,
+      );
+      const next = await fetch(`${baseUrl}/api/matches`, {
+        method: "POST",
+        headers: authHeaders(alpha),
+        body: JSON.stringify({
+          hostSide: "corp",
+          playMode: "human_vs_ai",
+          humanSide: "corp",
+        }),
+      });
+      expect(next.status).toBe(201);
+      const nextMatch = await next.json();
+      expect(nextMatch.ownPortrait).toEqual({
+        portraitId: "runner-6",
+        displayName: "Alpha",
+      });
+      expect(nextMatch.opponentStatus).not.toHaveProperty("portraitId");
+      for (const [side, token, displayName, portraitId] of [
+        ["runner", host.hostSessionToken, "Beta", "neutral-12"],
+        ["corp", peer.sessionToken, "Alpha", "corp-24"],
+      ] as const) {
+        const state = await matches.bootstrap(host.matchId, side, token, {
+          allowLobby: true,
+        });
+        expect(state).toMatchObject({
+          opponentStatus: { displayName, portraitId },
+        });
+        if ("startLobby" in state && state.startLobby) {
+          expect(state.startLobby.participants.player_a.portraitId).toBe(
+            "corp-24",
+          );
+          expect(state.startLobby.participants.player_b.portraitId).toBe(
+            "neutral-12",
+          );
+        }
+        expect(JSON.stringify(state)).not.toContain(alpha.accountId);
+        expect(JSON.stringify(state)).not.toContain(beta.accountId);
+        expect(JSON.stringify(state)).not.toContain("tooltipPercent");
+      }
       const exported = await fetch(`${baseUrl}/api/account/export`, {
         headers: { cookie: alpha.cookie },
       });
       expect(await exported.json()).toMatchObject({
         schemaVersion: "netgrid-account-export-v4",
-        uiPreferences: { chronicleWidth: "off" },
+        uiPreferences: {
+          chronicleWidth: "narrow",
+          options: { ...options, portrait: "runner-6" },
+        },
       });
       const deleted = await fetch(`${baseUrl}/api/account`, {
         method: "DELETE",
@@ -123,7 +241,10 @@ describe("account UI preferences HTTP API", () => {
       ).toBe(401);
       expect(
         await (await fetch(url, { headers: { cookie: beta.cookie } })).json(),
-      ).toEqual({ chronicleWidth: "wide" });
+      ).toEqual({
+        chronicleWidth: "wide",
+        options: { portrait: "neutral-12" },
+      });
     } finally {
       await handle.close();
     }

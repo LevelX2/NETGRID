@@ -208,11 +208,14 @@ export function validMaintenanceEntryFacts(
                 "type",
                 "amount",
                 "damageType",
+                "preventable",
                 "sourceDefinitionId",
                 "sourceTitle",
                 "unbrokenRunEffect",
               ].includes(k),
           ) ||
+          (s.preventable !== undefined &&
+            (s.type !== "do_damage" || typeof s.preventable !== "boolean")) ||
           (s.unbrokenRunEffect !== undefined &&
             !(
               (s.type === "do_damage" &&

@@ -1,3 +1,4 @@
+import { normalizeIdFragment } from "./runtime/runtime-identifiers";
 import type { LegalAction, Side } from "@netgrid/shared";
 import { containsForbiddenSemanticMarker } from "./diagnostics/semantic-redaction";
 import { fnv1a } from "./runtime/stable-hash";
@@ -400,11 +401,7 @@ function combineRedactionPolicies(
 function safeId(value: string): string {
   if (legalActionWitnessContainsHiddenInfoMarker(value))
     return "hidden_blocked";
-  return value
-    .trim()
-    .replace(/[^a-zA-Z0-9_.:-]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(0, 120);
+  return normalizeIdFragment(value.trim()).slice(0, 120);
 }
 
 function legalActionWitnessContainsHiddenInfoMarker(value: string): boolean {

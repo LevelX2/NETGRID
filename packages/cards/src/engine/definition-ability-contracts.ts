@@ -41,6 +41,8 @@ export type AdditionalActivatedCardAbilityTiming = {
 };
 
 export type CardLifecycleTriggeredAbilityImplementation = {
+  /** Mandatory end-of-Runner-turn credit settlement, not a separate action. */
+  mandatory?: true;
   condition?: CardConditionImplementation;
   /**
    * Explicit author guarantee for simultaneous copies of this lifecycle
@@ -115,6 +117,17 @@ export function additionalTimingCondition(
 }
 
 export type CardUniqueDirectLongtailImplementation =
+  | {
+      kind: "corp_start_overload_advance";
+      creditCost: number;
+      advancement: number;
+      visibility: "public";
+    }
+  | {
+      kind: "runner_start_grip_install_then_overload";
+      extraActions: number;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
   | {
       kind: "successful_run_end_credit_resource";
       amount: 1;

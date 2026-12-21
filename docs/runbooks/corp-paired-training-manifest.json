@@ -1,0 +1,158 @@
+{
+  "base": "c714760124e047348065303012d52dae640e7eab",
+  "codeContent": "cab4a6a6c1720eff1ec1e8244a6d6336655bbb96f2cfaff3b5b0e5f977513cba",
+  "designDigest": "60865cd9a50bed74246f8650f1a0352740f67ecab535171c2c5f3f97fe7fcd14",
+  "manifestChecksum": "8937df359c963b914d40164085ba17cc6f5c11077e95873764a3b5c2c84ed52c",
+  "node": "v24.24.0",
+  "pnpm": "10.33.2",
+  "sets": ["originalset-v1", "proteus", "classic"],
+  "format": "unlimited",
+  "difficulty": "hard",
+  "agendaPointsToWin": 7,
+  "maxActions": 600,
+  "timeoutMs": 420000,
+  "selection": "free-complete-role-priority-v1",
+  "model": "scalar-difference-v1",
+  "modelInfluence": 12,
+  "features": [
+    "role:defense",
+    "role:score",
+    "role:economy",
+    "role:remote",
+    "role:hand",
+    "role:ambush",
+    "role:purge",
+    "role:punish",
+    "central",
+    "remote",
+    "credits",
+    "clicks",
+    "risk:quoted",
+    "risk",
+    "protection:credits",
+    "protection:clicks",
+    "protected:score",
+    "runner:credits",
+    "runner:breakers",
+    "runner:matchpoint",
+    "runner:sitePressure",
+    "score:immediate",
+    "score:turn",
+    "score:advances",
+    "score:next",
+    "score:twoTurns",
+    "funding:gain",
+    "funding:deadline",
+    "resources:free",
+    "deck:eligible",
+    "deck:hand",
+    "deck:pressure",
+    "score:underPressure"
+  ],
+  "decks": {
+    "standard_corp_original_speed_v10": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.0.0",
+      "contentHash": "2cae172a56c27bd1ccf79ede6a7fce5df40ae6302ec4e3cc06b3bef18441e026",
+      "nativeDeckHash": "fnv1a:41a3dae9"
+    },
+    "standard_corp_universal_fast_advance": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.1.0",
+      "contentHash": "afb28f037670403b86127459214e6eb5547c67d0719fe08461058e65cf8ca6ea",
+      "nativeDeckHash": "fnv1a:b8d1776d"
+    },
+    "standard_corp_rent_to_own_war_engine": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.1.0",
+      "contentHash": "2c1247b5575a619891c3dc895a76c3f83035ac54171275f22c1acd215b5e929e",
+      "nativeDeckHash": "fnv1a:79a9286b"
+    },
+    "standard_corp_shadoe_tag_bag": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.1.0",
+      "contentHash": "5bbedd1bb1aca5947f3072c4dd1dd83e5f3afcf5fc982ba8b82c72f6c26a348d",
+      "nativeDeckHash": "fnv1a:7c4c0d3c"
+    },
+    "standard_corp_ivory_bastion": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.1.0",
+      "contentHash": "c926090999cbc26072b4e68692b68ab38a786ef5b02bc72c677736716fb2b2e3",
+      "nativeDeckHash": "fnv1a:99403a5e"
+    },
+    "standard_corp_trq10_a3_2": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.0.0",
+      "contentHash": "cef0da7ad408985a088f88c1eea27af197fad016952a18756ea66c463304800a",
+      "nativeDeckHash": "fnv1a:43927083"
+    },
+    "standard_classic_corp_remote_lab_deflection_2026_07_01": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.2.0",
+      "contentHash": "245b6182a71d76d77977cb6488f1c43a4bfeaa6916366b08c413a8ad2cf06fa8",
+      "nativeDeckHash": "fnv1a:e6fed93b"
+    },
+    "standard_proteus_corp_hidden_node_control_2026_05_25": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.0.0",
+      "contentHash": "027942c1278de7b8b9920fc59af5b56f28ff63ea37635fb8ad7fc2d22c49d48b",
+      "nativeDeckHash": "fnv1a:7303db51"
+    },
+    "standard_corp_tycho_ice_stack": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.1.0",
+      "contentHash": "51ad91fb73f5a0d9bf9af48cc556dd03b8d99c8993f7fd4f342b98c15fb4068d",
+      "nativeDeckHash": "fnv1a:7e7dd28f"
+    },
+    "standard_proteus_corp_variable_ice_gauntlet_2026_05_25": {
+      "side": "corp",
+      "identityCardId": 3,
+      "version": "1.1.0",
+      "contentHash": "97d899fc48926f4d6dcd05d18b4b1cb93eb8f4292c816563cd7dfc777074edc3",
+      "nativeDeckHash": "fnv1a:e74eb4d2"
+    },
+    "standard_runner_rd_express": {
+      "side": "runner",
+      "identityCardId": 587,
+      "version": "1.1.0",
+      "contentHash": "811bb70715f6231dbf5d3881eac78f67dd60b548581451fae0c93b4e7dd6ed8a",
+      "nativeDeckHash": "fnv1a:da29c2da"
+    },
+    "standard_runner_bit_denial_lock": {
+      "side": "runner",
+      "identityCardId": 587,
+      "version": "1.1.0",
+      "contentHash": "ef470c4f4963d702d34bcc1109a8e849e685821b0673e6b9f0dbb9d83318f740",
+      "nativeDeckHash": "fnv1a:5989556e"
+    },
+    "standard_runner_ice_destruction_runner": {
+      "side": "runner",
+      "identityCardId": 587,
+      "version": "1.0.0",
+      "contentHash": "59f33eebf9a605785d785892344bb2b290eddcda227452f6e228a8395ed27600",
+      "nativeDeckHash": "fnv1a:0821daeb"
+    },
+    "standard_classic_runner_prep_economy_pressure_2026_07_01": {
+      "side": "runner",
+      "identityCardId": 587,
+      "version": "1.0.0",
+      "contentHash": "9dbf667cdecf1b9734880875b9c5bc0627d70bb7b6ab38e7648287f5a03327a2",
+      "nativeDeckHash": "fnv1a:dbe255c6"
+    }
+  },
+  "startsByPhase": [
+    { "phase": "heldout", "n": 20 },
+    { "phase": "known", "n": 20 },
+    { "phase": "pilot", "n": 8 },
+    { "phase": "training", "n": 200 }
+  ]
+}

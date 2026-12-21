@@ -25,7 +25,23 @@ import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("uses the open Archives run to learn the HQ hand and does not repeat the look", () => {
-  const before = fixture();
+  const initial = fixture(0);
+  addRunnerCard(initial, 698, "walls_0");
+  const installation = nativeInput(initial, "runner");
+  const buy = chooseAiAction(installation);
+  const install = installation.legalActions.find(
+    (a) => a.actionId === buy.actionId,
+  )!;
+  expect(install).toMatchObject({ type: "install_card", source: "walls_0" });
+  const plan = buy.decisionDebug!.planFirstDecision!;
+  expect(plan.selectedPlan?.moduleId).toBe("runner.expose_information");
+  expect(plan.route).toMatchObject({
+    actionId: install.actionId,
+    stateVersion: initial.stateVersion,
+    stepId: plan.selectedStep!.stepId,
+    planInstanceId: plan.leafExecutorInstanceId,
+  });
+  const before = apply(initial, install, buy.selectedChoices);
   const input = nativeInput(before, "runner");
   expect(input.playerView.opponent.handCount).toBeGreaterThan(1);
   const decision = chooseAiAction(input);
@@ -45,10 +61,15 @@ it("uses the open Archives run to learn the HQ hand and does not repeat the look
     JSON.stringify({
       targets,
       archives: trace?.dispositions?.filter(
-        (d) => d.actionId === currentOffer(input, "start_run", "archives").actionId,
+        (d) =>
+          d.actionId === currentOffer(input, "start_run", "archives").actionId,
       ),
       lines: trace?.turnPlanning?.heads
-        ?.filter((h) => JSON.stringify(h).includes(currentOffer(input, "start_run", "archives").actionId))
+        ?.filter((h) =>
+          JSON.stringify(h).includes(
+            currentOffer(input, "start_run", "archives").actionId,
+          ),
+        )
         .map((h) => Object.keys(h)),
     }),
   ).toMatchObject({ type: "start_run", payload: { serverId: "archives" } });
@@ -78,7 +99,7 @@ it("uses the open Archives run to learn the HQ hand and does not repeat the look
     done.selectedChoices,
   );
   expect(state.run).toBeUndefined();
-  assertReplay(before, state);
+  assertReplay(initial, state);
 
   const observed = nativeInput(state, "runner");
   expect(
@@ -139,7 +160,9 @@ it.each([
     expect(memory.knownCount).toBe(2);
     expect(memory.handCount - memory.knownCount).toBe(1);
     const target = evaluateRunnerRunTargets({ input }).find(
-      (candidate) => candidate.actionId === currentOffer(input, "start_run", "archives").actionId,
+      (candidate) =>
+        candidate.actionId ===
+        currentOffer(input, "start_run", "archives").actionId,
     )!;
     if (deferred) {
       expect(target.evidence).toContain(

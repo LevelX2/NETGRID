@@ -3,11 +3,6 @@ import { postJson, bootstrap } from "../../lib/client-api";
 import { readLocalStorage } from "../../lib/local-storage";
 import { DISPLAY_NAME_STORAGE_KEY } from "../../lib/storage-keys";
 import {
-  persistSession,
-  clearStoredSession,
-  loadStoredSession,
-  loadRecentSession,
-  removeRecentSession,
   type SessionInfo,
   type RecentSessionInfo,
 } from "../../app/session-recovery";
@@ -34,7 +29,6 @@ export function matchRecovery({
   setJoinToken,
   setDisplayName,
   reconnectInFlightRef,
-  sessionRef,
 }: {
   feedback: MatchFeedback;
   transitions: MatchTransitions;
@@ -51,10 +45,10 @@ export function matchRecovery({
   setJoinToken: (token: string) => void;
   setDisplayName: (name: string) => void;
   reconnectInFlightRef: { current: boolean };
-  sessionRef: { current: SessionInfo | null };
 }) {
   const { noticeT, setNotice, localizedUserError } = feedback;
-  const { setSession, showView } = transitions;
+  const { setSession, showView, sessionState, storage } = transitions;
+  const renderedSession = sessionState.captureSession();
   const reconnectSession = async (
     baseSession: SessionInfo,
     fallbackNotice = noticeT("reconnectFailed"),
@@ -62,7 +56,7 @@ export function matchRecovery({
   ) => {
     if (reconnectInFlightRef.current) return false;
     reconnectInFlightRef.current = true;
-    const previous = sessionRef.current;
+    const previous = sessionState.captureSession();
     try {
       let reconnected: JoinMatchResponse;
       try {
@@ -80,31 +74,59 @@ export function matchRecovery({
           },
         );
       } catch {
-        if (sessionRef.current === previous) setNotice(fallbackNotice);
+        if (sessionState.isCurrent(previous)) setNotice(fallbackNotice);
         return false;
       }
-      if (sessionRef.current !== previous) return false;
+      if (!sessionState.isCurrent(previous)) return false;
       if (reconnected.error) {
+        if (
+          previous.session === baseSession &&
+          !recovery &&
+          (reconnected.error.code === "invalid_token" ||
+            reconnected.error.code === "not_found")
+        ) {
+          // A newer login in another tab may already own the same match and side.
+          storage.removeRecent(baseSession, baseSession);
+          storage.clear(baseSession, baseSession);
+          setSession(null);
+          setRecentSession(null);
+          setRecoveryTabSelected(false);
+          setConnection("offline");
+          setNotice(noticeT("sessionExpired"));
+          return false;
+        }
         setNotice(localizedUserError(reconnected.error));
-        setSession(
+        const binding = setSession(
           baseSession.sessionToken.trim() && baseSession.webSocketUrl.trim()
             ? baseSession
             : null,
         );
-        showView(null);
+        showView(null, binding);
         setConnection("offline");
         return false;
       }
+      if (
+        reconnected.matchId !== baseSession.matchId ||
+        (reconnected.side !== baseSession.side &&
+          reconnected.previousLobbySide !== baseSession.side)
+      ) {
+        setNotice(localizedUserError({ code: "wrong_session" }));
+        return false;
+      }
+      if (reconnected.side !== baseSession.side)
+        storage.removeRecent(baseSession, baseSession);
       const nextSession = {
         ...baseSession,
+        side: reconnected.side,
         sessionToken: reconnected.sessionToken,
         reconnectToken: reconnected.reconnectToken,
         webSocketUrl: reconnected.webSocketUrl,
       };
       const view = joinedView(reconnected);
-      persistSession(nextSession, reconnected);
-      setSession(nextSession);
-      showView(view);
+      const binding = setSession(nextSession);
+      showView(view, binding);
+      const acceptedView = sessionState.getSnapshot().view;
+      storage.persist(nextSession, acceptedView ?? undefined);
       reconnectSocket();
       return true;
     } finally {
@@ -113,12 +135,18 @@ export function matchRecovery({
   };
 
   const reconnect = async () => {
-    if (!session || !session.reconnectToken) return;
+    if (
+      !session ||
+      !session.reconnectToken ||
+      renderedSession.session !== session ||
+      !sessionState.isCurrent(renderedSession)
+    )
+      return;
     await reconnectSession(session);
   };
 
   async function restore(stored: SessionInfo, source: "startup" | "recent") {
-    setSession(stored);
+    const binding = setSession(stored);
     let view: MatchView | null;
     try {
       view = await bootstrap(stored);
@@ -126,11 +154,12 @@ export function matchRecovery({
       return failed();
     }
     if (!view) return failed();
-    if (sessionRef.current !== stored) return;
-    showView(view);
-    persistSession(stored, view);
+    if (!showView(view, binding)) return;
+    storage.persist(stored, view);
     function failed() {
-      if (sessionRef.current !== stored) return;
+      if (!sessionState.isCurrent(binding)) return;
+      // The parallel WebSocket may already have supplied an authoritative view.
+      if (sessionState.getSnapshot().view) return;
       if (source === "startup" && stored.reconnectToken)
         return reconnectSession(stored, noticeT("sessionLoadFailed"));
       setNotice(
@@ -148,10 +177,36 @@ export function matchRecovery({
     const reconnectSessionToken = params.get("sessionToken");
     const reconnectSide = params.get("side");
     const recovery = params.get("recovery") === "1";
-    const storedDisplayName = readLocalStorage(
-      DISPLAY_NAME_STORAGE_KEY,
-    )?.trim();
-    const storedSession = loadStoredSession();
+    let storedDisplayName: string | undefined;
+    let storedSession: SessionInfo | null;
+    let storedRecentSession: RecentSessionInfo | null;
+    let stage: "display-name" | "session" | "recent-sessions" = "display-name";
+    try {
+      storedDisplayName = readLocalStorage(DISPLAY_NAME_STORAGE_KEY)?.trim();
+      stage = "session";
+      const saved = storage.readStored();
+      if (!saved.ok) return storageReadFailed(saved.issue.name);
+      storedSession = saved.value;
+      stage = "recent-sessions";
+      const recent = storage.readRecent();
+      if (!recent.ok) return storageReadFailed(recent.issue.name);
+      storedRecentSession = recent.value;
+    } catch (error) {
+      return storageReadFailed(
+        error instanceof Error ? error.name : "StorageError",
+      );
+    }
+    function storageReadFailed(name: string) {
+      // No selection or session transition may use partially loaded recovery data.
+      setNotice(noticeT("sessionStorageReadFailed"));
+      return {
+        kind: "storage-error" as const,
+        owner: "match-session-startup" as const,
+        operation: "load" as const,
+        stage,
+        name,
+      };
+    }
     if (
       matchId &&
       reconnectToken &&
@@ -196,7 +251,7 @@ export function matchRecovery({
     }
     if (storedDisplayName) setDisplayName(storedDisplayName);
     if (!storedSession) {
-      setRecentSession(loadRecentSession());
+      setRecentSession(storedRecentSession);
       return;
     }
     setRecoveryTabSelected(true);
@@ -204,7 +259,12 @@ export function matchRecovery({
   }
   const resumeRecentSession = async () => {
     if (!recentSession) return;
-    const nextSession = loadStoredSession();
+    const saved = storage.readStored();
+    if (!saved.ok) {
+      setNotice(noticeT("sessionStorageReadFailed"));
+      return;
+    }
+    const nextSession = saved.value;
     if (
       !nextSession ||
       nextSession.matchId !== recentSession.matchId ||
@@ -233,9 +293,11 @@ export function matchRecovery({
   const discardRecentSession = () => {
     if (!recentSession) return;
     const discardedSession = recentSession;
-    removeRecentSession(discardedSession);
-    clearStoredSession(discardedSession);
-    const nextRecentSession = loadRecentSession();
+    const removed = storage.removeRecent(discardedSession);
+    const cleared = storage.clear(discardedSession);
+    const recent = storage.readRecent();
+    if (!removed.ok || !cleared.ok || !recent.ok) return;
+    const nextRecentSession = recent.value;
     setRecentSession(nextRecentSession);
     if (nextRecentSession) {
       setRecoveryTabSelected(true);

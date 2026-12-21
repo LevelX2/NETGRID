@@ -37,6 +37,36 @@ it("keeps explicit damage to the opposing side out of the acting side's costs", 
   ).toBeUndefined();
 });
 
+it("binds end-of-turn core damage to the optional extra action alone", () => {
+  const trigger: LegalAction = {
+    ...action("runner"),
+    type: "trigger_ability",
+    costs: [],
+    payload: {
+      cardId: "scored_source",
+      runnerUtilityAbility: "optional_extra_action_with_delayed_damage",
+      gainedActions: 1,
+      delayedDamageAmount: 1,
+      delayedDamageType: "core",
+      damageTiming: "end_of_turn",
+      damagePreventable: false,
+    },
+  };
+  expect(costProfileForAction(trigger).selfDamage).toEqual([
+    { type: "core", amount: 1 },
+  ]);
+  expect(
+    costProfileForAction({ ...trigger, type: "install_card", payload: {} })
+      .selfDamage,
+  ).toBeUndefined();
+  expect(() =>
+    costProfileForAction({
+      ...trigger,
+      payload: { ...trigger.payload, delayedDamageAmount: 0 },
+    }),
+  ).toThrow("runner_delayed_action_damage_quote_invalid");
+});
+
 it.each(["own_corp", "own_runner", "recipient_missing"] as const)(
   "preserves unresolved or self damage cost facts: %s",
   (variant) => {

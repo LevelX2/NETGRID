@@ -1,3 +1,4 @@
+import { filterIceStrengthIncrease } from "./encounter-rolled-ice-subtype";
 import {
   PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,
   type CardInstanceId,
@@ -6,6 +7,7 @@ import {
   type GameState,
   type LegalAction,
   type PublicCounterMutation,
+  type PublicCounterMutationScope,
 } from "@netgrid/shared";
 import type {
   ActivatedCardAbilityImplementation,
@@ -30,7 +32,12 @@ export function installedIceCounterStrength(
     return 0;
   return INSTALLED_ICE_COUNTER_SEMANTICS.reduce(
     (sum, { counterType, amountPerCounter }) =>
-      sum + (instance.counters?.[counterType] ?? 0) * amountPerCounter,
+      sum +
+      filterIceStrengthIncrease(
+        state,
+        iceId,
+        (instance.counters?.[counterType] ?? 0) * amountPerCounter,
+      ),
     0,
   );
 }
@@ -48,7 +55,14 @@ export function applyIceCounterStrengthMinimum(
       !isCurrentTemporaryIceEncounter(state, iceId))
   )
     return strength;
-  return applyDeclaredIceCounterMinimum(instance.counters, strength);
+  return (
+    strength +
+    filterIceStrengthIncrease(
+      state,
+      iceId,
+      applyDeclaredIceCounterMinimum(instance.counters, strength) - strength,
+    )
+  );
 }
 
 /** Shared with projections that can only add further strength reductions. */
@@ -73,6 +87,7 @@ export function iceCounterRemovalEffect(
   const effect = ability.effects[0];
   return ability.effects.length === 1 &&
     (effect?.kind === "remove_all_counters_from_own_same_fort_ice" ||
+      effect?.kind ==="remove_all_counters_from_source_ice" ||
       effect?.kind === "remove_all_counters_from_own_ice")
     ? effect
     : undefined;
@@ -85,6 +100,10 @@ export function iceCounterTargets(
 ): CardInstanceId[] {
   const source = state.cardInstances[sourceId];
   if (!source || source.controller !== "corp" || source.maintenance) return [];
+  if (effect.kind === "remove_all_counters_from_source_ice")
+    return source.rezzed && source.zone.side === "corp" && source.zone.zone === "serverIce" &&
+      state.corp.servers.some(({ ice }) => ice.includes(sourceId)) &&
+      (source.counters?.[effect.counterType] ?? 0) > 0 ? [sourceId] : [];
   const allForts = effect.kind === "remove_all_counters_from_own_ice";
   const sourceType = CARD_DEFINITIONS_BY_ID[source.definitionId]?.type;
   const scoredSource =
@@ -226,14 +245,38 @@ export function removeIceCounters(
     !iceCounterTargets(state, sourceId, effect).includes(targetId)
   )
     throw Error("ICE_COUNTER_TARGET_INVALID");
-  const counterType = effect.counterType;
-  const target = state.cardInstances[targetId]!;
-  const amount = target.counters![counterType]!;
+  return removeInstalledIceCounters(
+    state,
+    targetId,
+    effect.counterType,
+    state.cardInstances[targetId]!.counters![effect.counterType]!,
+  );
+}
+export function removeInstalledIceCounters(
+  state: GameState,
+  targetId: CardInstanceId,
+  counterType: CounterType,
+  amount: number,
+): PublicCounterMutation {
+  const target = state.cardInstances[targetId];
+  const before = target?.counters?.[counterType];
+  if (
+    !target ||
+    target.controller !== "corp" ||
+    target.zone.side !== "corp" ||
+    target.zone.zone !== "serverIce" ||
+    !state.corp.servers.some((s) => s.ice.includes(targetId)) ||
+    before === undefined ||
+    !Number.isSafeInteger(before) ||
+    before < amount
+  )
+    throw Error("ICE_COUNTER_TARGET_INVALID");
   if (!Number.isSafeInteger(amount) || amount <= 0)
     throw Error("ICE_COUNTER_AMOUNT_INVALID");
   const server = state.corp.servers.find((s) => s.ice.includes(targetId))!;
   const counters = { ...target.counters };
-  delete counters[counterType];
+  if (before === amount) delete counters[counterType];
+  else counters[counterType] = before - amount;
   const { counters: _previous, ...rest } = target;
   state.cardInstances[targetId] = Object.keys(counters).length
     ? { ...rest, counters }
@@ -242,9 +285,9 @@ export function removeIceCounters(
     schemaVersion: PUBLIC_COUNTER_MUTATION_SCHEMA_VERSION,
     operation: "remove",
     counterType,
-    before: amount,
+    before,
     amount,
-    after: 0,
+    after: before - amount,
     scope: {
       kind: "installed_corp_card",
       serverId: server.id,
@@ -272,6 +315,40 @@ export function addInstalledIceCounters(
     target.zone.serverId !== server.id
   )
     throw Error("ICE_COUNTER_TARGET_INVALID");
+  return addIceCountersInScope(state, targetId, counterType, amount, {
+    kind: "installed_corp_card",
+    serverId: server.id,
+    area: "ice",
+    positionKey: `ice:${server.ice.indexOf(targetId)}`,
+  });
+}
+
+/** A temporary ICE revealed in a bound encounter may also receive strain. */
+export function addCurrentEncounterIceCounters(
+  state: GameState,
+  targetId: CardInstanceId,
+  counterType: CounterType,
+  amount: number,
+): PublicCounterMutation {
+  if (state.run?.encounteredIceId !== targetId)
+    throw Error("ICE_COUNTER_ENCOUNTER_TARGET_INVALID");
+  if (!isCurrentTemporaryIceEncounter(state, targetId))
+    return addInstalledIceCounters(state, targetId, counterType, amount);
+  return addIceCountersInScope(state, targetId, counterType, amount, {
+    kind: "public_card",
+    side: "corp",
+    cardInstanceId: targetId,
+  });
+}
+
+function addIceCountersInScope(
+  state: GameState,
+  targetId: CardInstanceId,
+  counterType: CounterType,
+  amount: number,
+  scope: PublicCounterMutationScope,
+): PublicCounterMutation {
+  const target = state.cardInstances[targetId]!;
   const before = target.counters?.[counterType] ?? 0;
   const after = before + amount;
   if (
@@ -290,12 +367,7 @@ export function addInstalledIceCounters(
     before,
     amount,
     after,
-    scope: {
-      kind: "installed_corp_card",
-      serverId: server.id,
-      area: "ice",
-      positionKey: `ice:${server.ice.indexOf(targetId)}`,
-    },
+    scope,
   };
 }
 

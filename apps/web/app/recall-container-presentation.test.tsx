@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,7 +15,6 @@ import {
   applyChoice,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import {
   boardCardActionLabel,
   choiceOptionPresentationLabel,
@@ -23,7 +23,12 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { cardSpec as container } from "../../../packages/cards/src/specs/maintenance-window/mw_c67_recall-container.card-spec";
 const messages = { de, en, fr };
+const amount = container.engine.abilities[0]!.effects[0]!.amount;
+const price = container.engine.accessEffects[0]!.cost.amount;
+const creditLabel = (value: number) =>
+  new RegExp(`\\b${value}\\s+(Credit|credit|crédit)`);
 
 it.each(["de", "en", "fr"] as const)(
   "presents native and numbered choices and the actual chronicle in %s from both sides",
@@ -49,7 +54,7 @@ it.each(["de", "en", "fr"] as const)(
         apply(resolved, "runner", (a) => a.type === "trash_accessed_card"),
       ],
       ["cashout", cashOut(own.state, own.source)],
-      ["unaffordable", access(fixture({ credits: 1 }).state)],
+      ["unaffordable", access(fixture({ credits: price - 1 }).state)],
     ] as const) {
       for (const side of ["corp", "runner"] as const) {
         const events = getPlayerView(state, side).publicEvents.slice(-1);
@@ -71,13 +76,13 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+        const text = accessibleCreditText(html);
         expect(text).toContain(presentations[CARD]!.title);
         expect(text).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|undefined/,
         );
         if (mode === "opened" || mode === "paid" || mode === "unaffordable")
-          expect(text).toMatch(/2.*(Credit|credit|crédit)/);
+          expect(text).toMatch(creditLabel(price));
         if (mode === "paid") {
           expect(text).toMatch(/Runner/);
           expect(text).toMatch(/1/);
@@ -90,7 +95,7 @@ it.each(["de", "en", "fr"] as const)(
           );
         }
         if (mode === "cashout") {
-          expect(text).toMatch(/4.*(Credit|credit|crédit)/);
+          expect(text).toMatch(creditLabel(amount));
           expect(text).toMatch(/getrasht|trashed|effacé/);
         }
         if (mode === "trashed") expect(text).toMatch(/getrasht|trashed|effacé/);
@@ -111,7 +116,7 @@ it.each(["de", "en", "fr"] as const)(
       const paymentLabels = payment.options.map((o) =>
         choiceOptionPresentationLabel(payment, o, locale, presentations),
       );
-      expect(paymentLabels[0]).toMatch(/2.*(Credit|credit|crédit)/);
+      expect(paymentLabels[0]).toMatch(creditLabel(price));
       expect(paymentLabels[1]).toMatch(/Ablehnen|Decline|Refuser/);
       const targetView = getPlayerView(paid, "runner");
       const choice = (numbered ? buildMatchPlayerOffer(targetView) : targetView)
@@ -140,7 +145,7 @@ it.each(["de", "en", "fr"] as const)(
         presentations,
         locale,
       );
-      expect(label).toMatch(/4/);
+      expect(label).toMatch(creditLabel(amount));
       expect(label).toMatch(/trash|effacer/i);
       expect(label).not.toContain(presentations[CARD]!.title);
     }

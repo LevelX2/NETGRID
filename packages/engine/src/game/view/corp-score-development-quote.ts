@@ -117,17 +117,22 @@ export function quoteCorpScoreDevelopment(
       (action) =>
         action.type === "advance_card" && action.source === head.source,
     );
-    if (advances.length === 0) {
-      const quote = visibleCorpScoreContinuationQuote(
-        current,
-        head.source,
-        server.id,
-      );
+    const quote = visibleCorpScoreContinuationQuote(
+      current,
+      head.source,
+      server.id,
+    );
+    const waitingForLaterTurn =
+      quote.complete &&
+      quote.remainingAdvancementCounters === 0 &&
+      quote.scoreTimingBlockedThisTurn === true;
+    // Further development cannot satisfy a restriction tied to this turn.
+    if (advances.length === 0 || waitingForLaterTurn) {
       const draw = corpMandatoryDrawCounts(current).gross;
       if (!quote.complete || draw > current.corp.rd.length)
         return certified({ kind: "revalidate", reason: "unproved_next_turn" });
       const remaining = quote.remainingAdvancementCounters;
-      if (remaining === 0)
+      if (remaining === 0 && !waitingForLaterTurn)
         return certified({ kind: "revalidate", reason: "unproved_next_turn" });
       const debt = corpCreditGainDebtRemaining(current);
       const shortfall = Math.max(

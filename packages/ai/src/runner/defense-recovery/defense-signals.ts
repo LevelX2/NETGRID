@@ -1,3 +1,6 @@
+import { runnerCyberPsychosisRemovalValues } from "./cyber-psychosis-removal";
+import { runnerMurphyRemovalValues } from "./murphy-removal";
+import { runnerRunQuotaRemovalValues } from "./run-quota-removal";
 import { RUNNER_DEFENSE_PLAN_ID } from "./defense-identity";
 import { onPlayTagRemovalBinding } from "./on-play-tag-removal";
 import { currentDeferredTagRemovalPreparation } from "./deferred-tag-removal";
@@ -205,6 +208,18 @@ export function runnerDefenseHandBufferFacts(
     minimumHandBuffer,
   };
 }
+import { runnerAgendaScoreLicenseInstall } from "./agenda-score-license";
+import { installsUsefulTrashShield } from "./installed-trash-shield";
+import { installsUsefulProgramRipCounterShield } from "./program-rip-counter-shield";
+import {
+  runnerScoreBonusInterruptInstall,
+  runnerScoreBonusResponse,
+} from "./score-bonus-response";
+import {
+  runnerNegotiatedInitiatingAction,
+  runnerNegotiatedResponse,
+} from "./negotiated-response";
+
 export function buildRunnerDefenseSignals(params: {
   input: AiDecisionInput;
   candidates: readonly ActionSemanticCandidate[];
@@ -418,10 +433,19 @@ export function buildRunnerDefenseSignals(params: {
           fullTagClearFunding.projectedGap === 0)));
   const broadPreserveHandBeforeIncompleteTagClear =
     taggedDamageBufferRequired && !completeTagClearAvailable;
+  const runQuotaRemovalValues = runnerRunQuotaRemovalValues(input);
+  const cyberPsychosisRemovalValues = runnerCyberPsychosisRemovalValues(input);
+  const murphyRemovalValues = runnerMurphyRemovalValues(input);
   const persistentHazardCounterRemovalAvailable = candidates.some(
     (candidate) =>
       candidate.semanticActionType === "counter.remove_trace_tag" ||
-      candidate.semanticActionType === "counter.remove_runner_hazard",
+      (candidate.semanticActionType === "counter.remove_runner_hazard" &&
+        (!candidate.actionTacticSignals.includes("survival.runner_run_quota") ||
+          runQuotaRemovalValues[candidate.actionId] !== undefined) &&
+        (!candidate.actionTacticSignals.includes("survival.murphy_marked_program") ||
+          murphyRemovalValues[candidate.actionId] !== undefined) &&
+        (!candidate.actionTacticSignals.includes("survival.runner_cyber_psychosis") ||
+          cyberPsychosisRemovalValues[candidate.actionId] !== undefined)),
   );
   const conditionalNextCorpTurnDamage =
     nextCorpTurn?.conditionalMeatDamage ?? 0;
@@ -733,7 +757,32 @@ export function buildRunnerDefenseSignals(params: {
       ? currentMaintenancePreventionSelection(input)
       : undefined;
   const tagRemovalBinding = onPlayTagRemovalBinding(input);
+  const trashShieldInstallActionId = installsUsefulTrashShield(
+    input,
+    candidates,
+  );
+  const ripCounterShieldInstallActionId = trashShieldInstallActionId
+    ? undefined
+    : installsUsefulProgramRipCounterShield(input, candidates);
+  const scoreBonusBinding = runnerScoreBonusResponse(input);
+  const scoreBonusInstallActionId = runnerScoreBonusInterruptInstall(
+    input,
+    candidates,
+  );
+  const negotiatedChoiceBinding = runnerNegotiatedResponse(input, candidates);
+  const agendaScoreLicenseInstallActionId = runnerAgendaScoreLicenseInstall(
+    input,
+    candidates,
+  );
+  const negotiatedInitiatorActionId = runnerNegotiatedInitiatingAction(
+    input,
+    candidates,
+  );
   const defense: RunnerDefenseSignals = {
+    ...(trashShieldInstallActionId ? { trashShieldInstallActionId } : {}),
+    ...(ripCounterShieldInstallActionId ? { ripCounterShieldInstallActionId } : {}),
+    ...(scoreBonusBinding ? { scoreBonusBinding } : {}),
+    ...(scoreBonusInstallActionId ? { scoreBonusInstallActionId } : {}),
     ...(deferredTagRemovalPreparations.length
       ? { deferredTagRemovalPreparations }
       : {}),
@@ -754,6 +803,7 @@ export function buildRunnerDefenseSignals(params: {
             poolCreditCost: prevention.selected.poolCreditCost,
             entersMaintenance: prevention.selected.entersMaintenance,
             drawAmount: prevention.selected.drawAmount,
+            ...("endsRunOnUse" in prevention.selected.quote && prevention.selected.quote.endsRunOnUse === true ? { endsRunOnUse: true as const } : {}),
           },
         }
       : {}),
@@ -764,6 +814,11 @@ export function buildRunnerDefenseSignals(params: {
     activeTags: input.playerView.own.tags,
     visibleTagPunish: input.playerView.own.tags > 0,
     persistentHazardCounterRemovalAvailable,
+    ...(Object.keys(murphyRemovalValues).length ? { murphyRemovalValues } : {}),
+    ...(Object.keys(cyberPsychosisRemovalValues).length ? { cyberPsychosisRemovalValues } : {}),
+    ...(Object.keys(runQuotaRemovalValues).length
+      ? { runQuotaRemovalValues }
+      : {}),
     pendingDamage: visiblePendingDamage(candidates),
     damagePreventionNeeded: candidates.some(
       (candidate) =>
@@ -833,6 +888,18 @@ export function buildRunnerDefenseSignals(params: {
     forgoExhaustedStandardCapacity,
     forgoTerminalDeckPressureCapacity,
     ...(discardChoiceBinding ? { discardChoiceBinding } : {}),
+    ...(negotiatedChoiceBinding ? { negotiatedChoiceBinding } : {}),
+    ...(agendaScoreLicenseInstallActionId
+      ? { agendaScoreLicenseInstallActionId }
+      : {}),
+    ...(negotiatedInitiatorActionId
+      ? {
+          negotiatedInitiatorActionId,
+          ...(input.playerView.own.credits <= 2
+            ? { negotiatedInitiatorLowPool: true as const }
+            : {}),
+        }
+      : {}),
     ...(damageReplacementBinding ? { damageReplacementBinding } : {}),
     ...(tagClearFundingNeed ? { tagClearFundingNeed } : {}),
     ...(persistentHazardCounterFundingNeed

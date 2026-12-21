@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "If you pay [4] when Runner accesses TRAP!, it does 3 Net damage and gives Runner a tag, even if TRAP! is not installed. Ignore this effect if Runner accesses it from the Archives. If TRAP! is accessed from R&D, Runner must show it to you.",
     localizations: {
+      fr: {
+        title: "PIÈGE !",
+        rulesText:
+          "Si vous payez [4] lorsque le Runner accède à « PIÈGE ! », cette carte lui inflige 3 points de dégâts réseau et lui donne un tag, même si elle n’est pas installée. Ignorez cet effet si le Runner y accède depuis les Archives. S’il y accède depuis la R&D, il doit vous la montrer.",
+      },
       de: {
         title: "FALLE!",
         rulesText:

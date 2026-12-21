@@ -70,7 +70,7 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
           iceSubtypes: ice.subtypes!,
           iceGeometry: ice.effectiveRunQuote!.iceGeometry,
         })?.effectiveStrength,
-      ).toBe(1 + outside);
+      ).toBe(2 + outside);
       if (outside < 2)
         state = useTrioAction(
           state,
@@ -181,8 +181,13 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
   });
   it("pays Faultline's actual self-trash, stacks signed ICE strength and clears it at encounter end", () => {
     const wildcard = CARD_DEFINITIONS.find((c) => c.title === "Wild Card")!,
-      f = trioFixture([666, 666, wildcard.id], "Cerberus");
+      f = trioFixture([666, 666, wildcard.id], "Cortical Scrub");
     let state = f.state;
+    // Two reductions must cross zero during this encounter.
+    expect(
+      getPlayerView(state, "runner").servers.find((s) => s.id === "hq")!.ice[0]!
+        .strength,
+    ).toBe(3);
     for (const source of f.ids.slice(0, 2)) {
       const cash = state.runner.credits;
       state = useTrioAction(
@@ -202,8 +207,8 @@ describe("normal Deep Bore, Master Key and Faultline mechanics", () => {
       getLegalActions(state, "runner").filter(
         (a) => a.type === "break_subroutine",
       ).length,
-    ).toBe(3);
-    for (let i = 0; i < 3; i++)
+    ).toBe(2);
+    for (let i = 0; i < 2; i++)
       state = useTrioAction(state, (a) => a.type === "break_subroutine");
     state = useTrioAction(state, (a) => a.type === "continue_run");
     expect(state.run?.encounterIceStrengthBonuses).toBeUndefined();

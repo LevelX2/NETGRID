@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Consigne d’aéroport",
+        rulesText:
+          "[5], [T] : cherchez un programme dans votre pile et installez-le si vous le pouvez. Mélangez ensuite votre pile. Vous pouvez utiliser cette capacité pendant une rencontre avec une glace.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("search_install_program"),
+            actionLabel: "Installer un programme depuis la pile",
+          },
+        ],
+      },
       de: {
         title: "Flughafenschließfach",
         rulesText:

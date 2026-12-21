@@ -11,6 +11,7 @@ import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { useCardDisplayText } from "../cards/card-display-settings";
 
 type DeckBuilderCard = {
+  setId?: string;
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -78,6 +79,8 @@ export function DeckTableLibraryCard({
           cardId={card.catalogCardId}
           title={card.title}
           cardType={card.type}
+          setId={card.setId ?? detail?.setId}
+          subtypes={card.subtypes}
           typeLine={typeLine}
           metricLine={cardMetricLine(detail)}
           textDensity="table"
@@ -138,6 +141,8 @@ export function DeckLibraryCard({
         cardId={card.catalogCardId}
         title={card.title}
         cardType={card.type}
+        setId={card.setId ?? detail?.setId}
+        subtypes={card.subtypes}
         typeLine={typeLine}
         metricLine={metrics}
         {...(detail?.text ? { rulesText: detail.text } : {})}
@@ -217,6 +222,8 @@ export function DeckBuilderPreview({
         cardId={card.catalogCardId}
         title={card.title}
         cardType={card.type}
+        setId={card.setId ?? detail?.setId}
+        subtypes={card.subtypes}
         typeLine={typeLine}
         metricLine={metrics}
         preview
@@ -303,6 +310,8 @@ export function DeckListCard({
       <DeckCardThumb
         cardId={card?.catalogCardId ?? cardId}
         title={card?.title ?? String(cardId)}
+        setId={card?.setId ?? detail?.setId}
+        subtypes={card?.subtypes}
         {...(card?.type ? { cardType: card.type } : {})}
         {...(typeLine ? { typeLine } : {})}
         {...(metrics ? { metricLine: metrics } : {})}

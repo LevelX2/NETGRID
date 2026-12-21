@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./runtime/visible-server-cards";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type {
   AiDecisionInput,
@@ -529,7 +530,7 @@ function visibleCardRecords(
     records.push(
       ...playerView.servers.flatMap((server) => [
         ...server.ice.map((card) => ({ card, location: "installed" as const })),
-        ...server.root.map((card) => ({
+        ...visibleInstalledRoot(server).map((card) => ({
           card,
           location: "installed" as const,
         })),
@@ -884,6 +885,7 @@ function searchAccessToolForRecord(
       (e) =>
         e.target === "hardware" ||
         e.target === "resource" ||
+        e.target === "connection" ||
         e.target === "event",
     );
   // An explicit type filter is authoritative; prose saying "search your stack"

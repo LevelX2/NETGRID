@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { beginCorpDevelopmentTurn } from "../../mechanics/corp-development";
 import { serializedDefinitionReferences } from "../../test-fixtures/serialized-definition-references";
 import {
   applyAction,
@@ -2235,6 +2236,30 @@ describe("Proteus PRO006 Simple Corp ICE Resolver", () => {
         action.payload?.decision === "pay",
     );
     expect(pay.costs).toEqual([{ credits: 2 }]);
+    expect(pay.executionParameters).toEqual({ decision: "pay" });
+    const keepBonus = mustAction(
+      state,
+      "runner",
+      (action) =>
+        action.type === "continue_run" &&
+        action.payload?.decision === "continue",
+    );
+    expect(keepBonus.executionParameters).toEqual({ decision: "continue" });
+    expect(pay.payload?.paymentAmount).toBe(2);
+    expect(keepBonus.payload).not.toHaveProperty("paymentAmount");
+    const continued = apply(
+      structuredClone(state),
+      "runner",
+      (action) => action.actionId === keepBonus.actionId,
+    );
+    expect(continued.runner.credits).toBe(state.runner.credits);
+    expect(continued.run?.futureEncounterIceStrengthBonus).toBe(1);
+    const continuedReplay = replayEvents(
+      initial,
+      continued.eventLog.slice(replayStart),
+    );
+    expect(continuedReplay.ok).toBe(true);
+    expect(hashState(continuedReplay.state)).toBe(hashState(continued));
     state = apply(
       state,
       "runner",
@@ -2461,6 +2486,9 @@ describe("Proteus PRO006 Simple Corp ICE Resolver", () => {
         definitionId,
       );
       let { state, iceId } = setup;
+      // This installed ICE was already present when the turn began.
+      beginCorpDevelopmentTurn(state);
+      expect(state.corpDevelopment.continuouslyInstalledCardIds).toContain(iceId);
       const subroutineCount =
         CARD_DEFINITIONS_BY_ID[definitionId]?.subroutines?.length ?? 0;
       state.run!.brokenSubroutineIndexes = Array.from(
@@ -2502,6 +2530,7 @@ describe("Proteus PRO006 Simple Corp ICE Resolver", () => {
         (action) => action.actionId === returnAction.actionId,
       );
       expect(state.corp.hq).toContain(iceId);
+      expect(state.corpDevelopment.continuouslyInstalledCardIds).not.toContain(iceId);
       expect(state.cardInstances[iceId]?.zone).toEqual({
         side: "corp",
         zone: "hq",

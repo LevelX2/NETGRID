@@ -1,3 +1,6 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { finiteHardwareEvaluation } from "./hardware-demand";
+import { shouldDeferGenericRecycling } from "./recycle-coverage";
 import { installationRewardEvaluation } from "./installation-reward-development";
 import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
 import { isPureMaintenanceSupport } from "../../actions/maintenance-discount-profile";
@@ -72,6 +75,8 @@ import {
 import { assessHostedBreakerDevelopment } from "./hosted-breaker-development";
 import { applyMaintenanceFundingEvaluations } from "./maintenance-funding-development";
 import { applyInstallDiscountEvaluations } from "./install-discount-development";
+import { applyTrashCostReductionEvaluations } from "./trash-cost-reduction-development";
+import { hasRunnerTrashCostReduction } from "../../actions/runner-trash-cost-reduction-facts";
 import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
 import { runnerTraceDefenseFunctionalCoverage } from "./runner-trace-defense-facts";
 import { cheaperIncomeRepairInsteadOfReplacement } from "./repairable-income-replacement";
@@ -265,7 +270,12 @@ export function evaluateRunnerHandDevelopment(
           evaluateHandCard(params, context),
         ),
       );
-      if (!investment) return evaluation;
+      if (!investment)
+        return finiteHardwareEvaluation(
+          params.input,
+          context.legalAction,
+          evaluation,
+        );
       if (!investment.admitted)
         return {
           ...evaluation,
@@ -331,7 +341,10 @@ export function evaluateRunnerHandDevelopment(
       params.input,
       applyMaintenanceDiscountEvaluations(
         params.input,
-        applyMaintenanceFundingEvaluations(params.input, evaluations),
+        applyMaintenanceFundingEvaluations(
+          params.input,
+          applyTrashCostReductionEvaluations(params.input, evaluations),
+        ),
       ),
     ),
   ).sort(
@@ -1007,6 +1020,10 @@ function roleForCard(
   params: EvaluateRunnerHandDevelopmentParams,
 ): RunnerHandDevelopmentRole {
   const text = context.signals.text;
+  if (context.card.definitionId !== undefined && planningCardByDefinitionId(context.card.definitionId)?.engine.runnerCentralPileShunt)
+    return "access_payoff";
+  if (hasRunnerTrashCostReduction(context.card.definitionId))
+    return "access_payoff";
   if (isPureMaintenanceSupport(context.card.definitionId))
     return "maintenance_support";
   // The opponent's mandatory draw is pressure, not our own draw/search.
@@ -1189,6 +1206,12 @@ function currentNeedForCard(
   if (context.answersVisibleCoverageNeed) return "useful_now";
   const rigDemandNeed = runnerRigDemandNeedForCard(params, context.card, role);
   if (rigDemandNeed !== undefined) return rigDemandNeed;
+  if (
+    role === "draw_or_search_engine" &&
+    shouldDeferGenericRecycling(params, context)
+  ) {
+    return "none";
+  }
   if (
     role === "draw_or_search_engine" &&
     context.legalAction?.type === "play_event" &&
@@ -1769,6 +1792,7 @@ function evaluateRunnerPersistentInstall(
     ...(safeInstallTargetCredits !== undefined
       ? { safeInstallTargetCredits }
       : {}),
+    ...(incomeRecovery ? { incomeRecovery } : {}),
     installedSameDefinitionCount,
     installedSameFunctionalGroupCount,
     engineAssessment,

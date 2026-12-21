@@ -1,3 +1,5 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
+import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { RunnerPreventionFact } from "./prevention-choice-facts";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
@@ -61,7 +63,7 @@ export function selectRunnerPreventionOption(
             runnerRunPathCreditBudgetAfterEncounter(
               runnerEncounterCreditBudgetForInput(projected),
             ),
-            server.root,
+            visibleInstalledRoot(server),
             input.playerView.opponent.credits,
             currentRunPathContext(projected),
           ).canReachAccess
@@ -82,19 +84,58 @@ export function selectRunnerPreventionOption(
           (after) => after.instanceId === c.instanceId && !after.maintenance,
         ),
     ).length;
+    const compound = fact.option.metadata?.damagePreventionTapsSource === true;
+    const costCard = compound
+      ? input.playerView.own.rig?.find(
+          (card) =>
+            card.instanceId === fact.option.metadata?.targetCardInstanceId,
+        )
+      : undefined;
+    const costHint =
+      costCard?.definitionId === undefined
+        ? undefined
+        : AI_HINTS_BY_CARD.get(costCard.definitionId);
+    const recurringEconomy =
+      costHint?.effects?.some(
+        ({ kind, timing, resource, repeatable, economyMode }) =>
+          kind === "recurring_economy" ||
+          (kind === "counter_economy" &&
+            repeatable === true &&
+            economyMode === "bank_cashout" &&
+            timing === "start_of_turn" &&
+            resource === "credits") ||
+          (kind === "economy" &&
+            resource === "credits" &&
+            timing === "start_of_turn"),
+      ) ?? false;
+    // One card of nonlethal damage is not normally worth a Connection plus
+    // disabling a renewable prevention option until the source untaps.
+    const compoundCost = compound
+      ? 0.65 +
+        0.2 * (costCard?.installCost ?? 0) +
+        0.6 * Number(recurringEconomy)
+      : 0;
     return {
       fact,
       remainingDamage: damage,
       lethal: damage > q.handCountAfterSourcePayment,
       pathRank: !input.playerView.run
         ? 0
-        : blocked === undefined
-          ? 1
-          : blocked
+        : q.endsRunOnUse
+          ? blocked === true
             ? 2
-            : 0,
+            : 3
+          : blocked === undefined
+            ? 1
+            : blocked
+              ? 2
+              : 0,
       tags,
-      value: handValue - 0.5 * (q.poolCreditCost + paidTax) - 0.5 * unavailable,
+      value:
+        handValue -
+        0.5 * (q.poolCreditCost + paidTax) -
+        0.5 * unavailable -
+        compoundCost,
     };
   };
   return options.map(assess).sort(

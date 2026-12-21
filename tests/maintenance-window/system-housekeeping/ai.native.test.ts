@@ -73,22 +73,25 @@ it("the native Virus owner chooses the exact affected location without claiming 
   assertReplay(before, s.after);
 });
 
-it("the native Hand owner plays the draw mode and binds the mandatory new HQ choice to its exact executor", () => {
+it("does not claim zero net HQ growth and still resolves the real private bottom choice through Hand", () => {
   const f = fixture();
   exactHq(f.state, [f.source]);
   const before = structuredClone(f.state);
-  let s = decision(before, "corp.hand_and_agenda_management");
-  expect(s.a.source).toBe(f.source);
-  expect(s.a.payload?.virusHandMode).toBe("draw_bottom");
-  const choice = s.after.pendingChoice!;
-  s = decision(s.after, "corp.hand_and_agenda_management");
+  const drawMode = operation(before, f.source, "draw_bottom");
+  const current = input(before, "corp");
+  expect(corpHandArchiveFunctionSignals(current, candidates(current)).some(
+    (signal) => signal.actionIds?.includes(drawMode.actionId),
+  )).toBe(false);
+  const opened = apply(before, drawMode);
+  const choice = opened.pendingChoice!;
+  const s = decision(opened, "corp.hand_and_agenda_management");
   expect(s.d.selectedChoices?.choiceId).toBe(choice.choiceId);
   const ids = s.d.selectedChoices!.selectedOptionIds;
   expect(ids).toHaveLength(1);
   if (!Array.isArray(ids))
     throw Error("Expected an exact selected-option array");
   expect(s.after.corp.rd.at(-1)).toBe(ids[0]);
-  expect(s.after.corp.hq).toHaveLength(2);
+  expect(s.after.corp.hq).toHaveLength(1);
   assertReplay(before, s.after);
 });
 
@@ -110,7 +113,7 @@ it("the Hand choice fails closed without exact source/options/state/executor; a 
     expect(() => currentCorpHandArchiveChoiceFacts(changed, a)).toThrow();
   }
   exactHq(f.state, [f.source]);
-  trimRd(f.state, 2);
+  trimRd(f.state, 1);
   f.state.corp.clicks = 1;
   const shortInput = input(f.state, "corp");
   const losing = operation(f.state, f.source);

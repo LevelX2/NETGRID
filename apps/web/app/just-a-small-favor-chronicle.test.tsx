@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,7 +15,6 @@ import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 const messages = { de, en, fr };
 
@@ -27,14 +27,26 @@ it.each(["de", "en", "fr"] as const)(
         { title: card.localizations?.[locale]?.title ?? card.title },
       ]),
     );
-    for (const mode of ["normal", "empty", "pay_credit", "take_tag"] as const) {
+    for (const mode of [
+      "normal",
+      "maintained",
+      "empty",
+      "pay_credit",
+      "take_tag",
+    ] as const) {
       const { state, sources } = fixture({
         emptyStack: mode === "empty",
         drawTax: mode === "pay_credit" || mode === "take_tag",
       });
+      if (mode === "maintained")
+        state.normalMaintenanceThisTurn = {
+          controllers: ["runner"],
+          turnSerial: state.turnSerial!,
+        };
       const top = state.runner.stack[0];
       const start = state.eventLog.length;
       const opened = play(state, sources[0]!);
+      expect(opened.runner.credits).toBe(state.runner.credits + 1);
       const completed =
         mode === "pay_credit" || mode === "take_tag"
           ? applyChoice(opened, "runner", mode)
@@ -62,14 +74,15 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+          const text = accessibleCreditText(html);
           expect(text).toContain(presentations[CARD]!.title);
           expect(text).toContain(
             side === "corp"
               ? "Runner"
               : { de: "Du:", en: "You:", fr: "Vous" }[locale],
           );
-          expect(text).toMatch(/2.*(Credit|credit|crédit)/);
+          expect(text).toMatch(/1.*(Credit|credit|crédit)/);
+          expect(text).not.toMatch(/3 (Credits|credits|crédits)/);
           if (mode === "empty") {
             expect(text).not.toMatch(/1 (Karte gezogen|card|carte piochée)/);
           } else {

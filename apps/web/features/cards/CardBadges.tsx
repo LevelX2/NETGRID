@@ -105,17 +105,19 @@ export function SelectedSubtypeBadge({
 export function AdvancementGems({
   card,
   display,
+  counted = false,
 }: {
   card: DisplayVisibleCard;
   display: AdvancementCounterDisplay;
+  counted?: boolean;
 }) {
-  if (display.overflowLabel) {
+  if (counted || display.overflowLabel) {
     return (
       <span className="advancementGems counted" aria-hidden="true">
         <span className="advancementGemCount">
           <span className="advancementGem advancementGemCountIcon" />
           <span className="advancementGemCountAmount">
-            {display.overflowLabel}
+            {display.amount}
           </span>
         </span>
       </span>

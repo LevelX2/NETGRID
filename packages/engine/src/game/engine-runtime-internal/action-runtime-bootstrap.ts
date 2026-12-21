@@ -1,13 +1,33 @@
+import { resumeRunnerStartGripInstall } from "../install/runner-start-grip-install";
+import { advanceFortTrashDamage } from "../run/fort-trash-damage";
+import { resumeRunEndAfterPrevention } from "../run/run-end-after-prevention";
+import { finalizeRunnerEndRunPair } from "../run/runner-end-run-pair";
+import { sweepNegativeInstalledBreakers } from "../run/strength-marker-central-run";
+import { visibleOwnCard } from "../view/card-view";
+import { runnerCurrentEncounterBreakerStrength } from "../run/encounter-actions";
+import { executeInstalledArchivesRecovery } from "../hidden-zone/installed-archives-recovery";
+import { resumeCorpLocalInstallDie } from "../install/corp-local-install-die";
+import { buildCorpHqInstallActions } from "../turn/corp-main-actions";
+import { configureCorpHqInstallSequenceRuntime } from "../install/corp-hq-install-sequence";
+import { cloneGameStateForAction } from "../apply-action-state";
 import { trashEmptyCorpCreditSources } from "../../ability-engine/hosted-credit-checkpoint";
 import { trashEmptyStrengthCounterSources } from "../counters/empty-strength-counter-sources";
+import { enterAccessFromSuccessfulRun } from "../run/run-access-transition";
+import { resumeAfterHardwareSearch } from "../run/successful-run-hardware";
 import { movePastCurrentIce } from "../run/run-movement";
 import { rezCard } from "../rez/rez-card";
 import { resumePendingCardEffectDraw } from "../card-implementation/resume-card-effect-draw";
 import { executeMaintenanceAction } from "../access/maintenance-access-protection";
 import { installCard } from "../install/install-card";
+import { resolveQueuedRunnerLicenseTrash } from "../install/runner-license-trash";
+import { resumeExactFreeProgramReinstall } from "../turn/runner-program-swap-actions";
 import { handleRezActionExecution } from "../rez/rez-action-execution";
 import { handleBoardStateActionExecution } from "../board/board-state-action-execution";
 import { resolvePendingChoice } from "../choices/pending-choice-resolution";
+import { resumeCorpHardwareTrashDamage } from "../play/corp-hardware-trash-damage";
+import { resumeFirstDamageRewards } from "../damage/first-damage-rewards";
+import { openFreeMaintenanceChoice } from "../choices/on-play-free-maintenance";
+import { resumeGripHardwareReveal } from "../choices/on-play-hardware-reveal";
 import { resumeRunnerOnPlay } from "../../ability-engine/runner-onplay-continuation";
 import { resumeUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resumeHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
@@ -129,6 +149,7 @@ import type { CardInstallCapabilityImplementation } from "../../ability-engine/d
 import {
   cardImplementationAgendaPointInstallCost,
   effectiveAgendaDifficultyDeps,
+  finishRun,
   pickRunnerAgendaForAgendaPointCost,
 } from "./runtime-bootstrap-support";
 import type { RuntimeDeps } from "./runtime-shared";
@@ -475,19 +496,121 @@ export function configureActionRuntimeBootstrap({
       runnerAccessActionHost: runtimePorts.runnerAccessActionHost,
     },
   } satisfies LegalActionHostCompositionHost);
+  configureCorpHqInstallSequenceRuntime({
+    options: (state) =>
+      buildCorpHqInstallActions(
+        mainActionHostComposition.corpMainActionGenerationHost(state),
+        undefined,
+        true,
+      ),
+    clone: cloneGameStateForAction,
+    installWithoutClick: (state, action) => {
+      const host = runtimePorts.installCardHost(state);
+      installCard(
+        {
+          ...host,
+          payment: {
+            ...host.payment,
+            spendClick: (side) => {
+              if (side !== "corp")
+                throw Error("corp_hq_install_sequence_wrong_actor");
+            },
+          },
+        },
+        action,
+      );
+    },
+  });
 
   const applyActionHostComposition: ApplyActionHostCompositionHost = {
     actions: {
       applyAction: applyActionFromGame,
       quoteRunnerInstallPoolCost: (state, action) =>
         quoteRunnerInstallPoolCost(state, action, runtimePorts),
+      afterRunnerDepartureReactions: (state, legalAction) => {
+        resumeRunnerStartGripInstall(state, () => {
+          const effects: import("@netgrid/shared").ResolvedGameEffect[] = [];
+          runtimePorts.applyRunnerStartOfTurnEffects(
+            state,
+            effects,
+            "after_delayed_install_choice",
+          );
+          runtimePorts.appendResolvedEffectsToPayload(legalAction, effects);
+        });
+        resolveQueuedRunnerLicenseTrash(state, legalAction, {
+          drawRunnerCards: runtimePorts.drawRunnerCards,
+          applyRunnerDrawSummaryPayload:
+            runtimePorts.applyRunnerDrawSummaryPayload,
+        });
+        if (
+          legalAction.payload?.licenseActionDebtStage === "corp_trash" &&
+          state.activeSide === "runner" &&
+          state.timingPoint === "runner_action.main" &&
+          !state.run &&
+          !state.pendingChoice
+        )
+          runtimePorts.consumeRunnerFutureActionDebt(
+            state,
+            (legalAction.resolvedEffects ??= []),
+          );
+        if (
+          resumeCorpHardwareTrashDamage(state, legalAction, (id, amount) =>
+            cardImplementationRuntimeDeps.unpreventableDamageRunner(
+              state,
+              legalAction,
+              id,
+              "meat",
+              amount,
+            ),
+          )
+        )
+          resumeFirstDamageRewards(state, legalAction);
+        resumeCorpLocalInstallDie(
+          state,
+          legalAction,
+          runtimePorts.trashCorpInstalledCardToArchives,
+        );
+        const swap = state.pendingRunnerProgramSwap;
+        if (!swap || swap.returnedProgramId !== swap.programCardId) return;
+        const route = resumeExactFreeProgramReinstall(
+          mainActionHostComposition.runnerMainActionGenerationHost(state),
+        );
+        if (!route) return;
+        installCard(runtimePorts.installCardHost(state), route);
+        if (route.resolvedEffects?.length)
+          (legalAction.resolvedEffects ??= []).push(...route.resolvedEffects);
+        if (state.pendingChoice && state.pendingRunnerProgramSwap)
+          state.choiceContinuationOriginAction = route;
+        legalAction.payload = {
+          ...legalAction.payload,
+          ...Object.fromEntries(
+            ["tagsAdded", "runnerTagsAfter", "preventedTags"].flatMap((key) =>
+              typeof route.payload?.[key] === "number"
+                ? [[key, route.payload[key]]]
+                : [],
+            ),
+          ),
+          programInstallContinuationOpened: !!state.pendingRunnerProgramSwap,
+        };
+      },
+      afterRunEndCheckpoints: (state, legalAction) =>
+        finalizeRunnerEndRunPair(state, legalAction, () =>
+          runtimePorts.endTurn(state, "runner", legalAction),
+        ),
       afterPerformAction: (state, legalAction) => {
+        runtimePorts.resumeResourceControlAfterCreditReplacement(
+          state,
+          legalAction,
+        );
         resumePendingCardEffectDraw(
           cardImplementationRuntimeDeps,
           state,
           legalAction,
         );
-        resumeRunnerOnPlay(cardImplementationRuntimeDeps, state, legalAction);
+        resumeRunnerOnPlay(cardImplementationRuntimeDeps, state, legalAction, {
+          openFreeMaintenanceChoice,
+          resumeGripHardwareReveal,
+        });
         if (
           state.trace?.status === "corp_bid" &&
           state.pendingChoice?.kind === "bid_amount" &&
@@ -522,6 +645,20 @@ export function configureActionRuntimeBootstrap({
               legalAction,
             );
           },
+        );
+        sweepNegativeInstalledBreakers(
+          state,
+          legalAction,
+          (id) =>
+            state.run?.encounteredIceId && state.run.phase === "encounter_ice"
+              ? runnerCurrentEncounterBreakerStrength(
+                  runtimePorts.runnerEncounterActionHostForState(state),
+                  id,
+                  state.run.encounteredIceId,
+                )
+              : visibleOwnCard(state, id).strength,
+          (id) =>
+            runtimePorts.trashRunnerInstalledCardToHeap(state, id, legalAction),
         );
         startUniqueCheckpoint(state, legalAction);
         startRunnerMemoryCheckpointChoice({
@@ -564,6 +701,13 @@ export function configureActionRuntimeBootstrap({
           );
           runtimePorts.appendResolvedEffectsToPayload(legalAction, effects);
         }
+        if (state.run?.hardwareSearchStage === "resume")
+          resumeAfterHardwareSearch(state, () =>
+            enterAccessFromSuccessfulRun(
+              runtimePorts.runAccessTransitionHost(state),
+              legalAction,
+            ),
+          );
         if (state.corpUpgradeExchange)
           resumeUpgradeExchange(
             runtimePorts.installCardHost(state),
@@ -574,6 +718,12 @@ export function configureActionRuntimeBootstrap({
             runtimePorts.installCardHost(state),
             legalAction,
           );
+        resumeRunEndAfterPrevention(state, legalAction, (successful) =>
+          finishRun(state, successful, legalAction),
+        );
+        advanceFortTrashDamage(state, legalAction, (successful) =>
+          finishRun(state, successful, legalAction),
+        );
       },
     },
     perform: {
@@ -583,6 +733,12 @@ export function configureActionRuntimeBootstrap({
       },
       abilities: {
         triggerAbilityExecutionHost: runtimePorts.triggerAbilityExecutionHost,
+        executeInstalledArchivesRecovery: (state, action) =>
+          executeInstalledArchivesRecovery(
+            state,
+            action,
+            runtimePorts.hiddenZoneNonSearchChoiceHandlerHost,
+          ),
       },
       cardImplementation: {
         activatedCardImplementationExecutionHost:
@@ -597,6 +753,10 @@ export function configureActionRuntimeBootstrap({
       corp: { scoredAgendaFlowHost: runtimePorts.scoredAgendaFlowHost },
       run: {
         startRunActionExecutionHost: runtimePorts.startRunActionExecutionHost,
+        runnerEncounterActionHostForState:
+          runtimePorts.runnerEncounterActionHostForState,
+        trashRunner: runtimePorts.trashRunnerInstalledCardToHeap,
+        trashCorp: runtimePorts.trashCorpInstalledCardToArchives,
         runMovementHostForState: runtimePorts.runMovementHostForState,
         runnerBreakerActionExecutionHost:
           runtimePorts.runnerBreakerActionExecutionHost,

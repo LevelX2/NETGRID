@@ -1,16 +1,17 @@
 "use client";
-import { useEffect, useState } from "react";
+
+import {
+  normalizeIceOverlap,
+  type IceOverlap,
+} from "../game-board/ice-overlap";
+import { useState } from "react";
 import {
   ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
   AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY,
   GAMEPLAY_SETTINGS_STORAGE_KEY,
 } from "../../lib/storage-keys";
 import {
-  readLocalStorage,
-  removeLocalStorageKey,
-} from "../../lib/local-storage";
-import {
-  parseOverlayPositionPreference,
+  normalizeOverlayPositionPreference,
   serializeOverlayPositionPreference,
   type OverlayPositionPreference,
 } from "../../lib/overlay-position";
@@ -22,186 +23,129 @@ import {
   type ResourceStripMode,
   type HandPlacement,
 } from "./settings-model";
+import { parsePreferenceObject } from "./preference-storage";
+import {
+  usePersistentPreference,
+  usePreferenceFieldSetters,
+} from "./usePersistentPreference";
+
+export const DEFAULT_GAMEPLAY_PREFERENCES = {
+  autoEndTurnEnabled: true,
+  autoCorpMandatoryDrawEnabled: true,
+  autoDiscardEnabled: true,
+  priorityWindowHoldEnabled: false,
+  topbarStickyEnabled: true,
+  cyberspaceBackgroundEnabled: true,
+  resourceStripMode: "auto" as ResourceStripMode,
+  handPlacement: "desktop" as HandPlacement,
+  fortColumns: true,
+  iceOverlap: "auto" as IceOverlap,
+  handInfo: true,
+  actionPanelMode: "docked" as ActionPanelMode,
+  exposedCardHighlightEnabled: true,
+  playableHandHighlightEnabled: true,
+};
+
+export function parseGameplayPreferences(raw: string) {
+  const parsed = parsePreferenceObject(raw);
+  const preferences = { ...DEFAULT_GAMEPLAY_PREFERENCES };
+  for (const key of [
+    "autoEndTurnEnabled",
+    "autoCorpMandatoryDrawEnabled",
+    "autoDiscardEnabled",
+    "priorityWindowHoldEnabled",
+    "topbarStickyEnabled",
+    "cyberspaceBackgroundEnabled",
+    "fortColumns",
+    "handInfo",
+    "exposedCardHighlightEnabled",
+    "playableHandHighlightEnabled",
+  ] as const) {
+    if (typeof parsed[key] === "boolean") preferences[key] = parsed[key];
+  }
+  preferences.resourceStripMode = normalizeResourceStripMode(
+    parsed.resourceStripMode,
+  );
+  preferences.actionPanelMode = normalizeActionPanelMode(
+    parsed.actionPanelMode,
+  );
+  preferences.iceOverlap = normalizeIceOverlap(parsed.iceOverlap);
+  preferences.handPlacement = normalizeHandPlacement(parsed.handPlacement);
+  return preferences;
+}
+
+function parsePosition(raw: string) {
+  return normalizeOverlayPositionPreference(parsePreferenceObject(raw));
+}
 
 export function useGameplayPreferences() {
-  const [autoEndTurnEnabled, setAutoEndTurnEnabled] = useState(true);
-  const [autoCorpMandatoryDrawEnabled, setAutoCorpMandatoryDrawEnabled] =
-    useState(true);
-  const [autoDiscardEnabled, setAutoDiscardEnabled] = useState(true);
-  const [priorityWindowHoldEnabled, setPriorityWindowHoldEnabled] =
-    useState(false);
-  const [topbarStickyEnabled, setTopbarStickyEnabled] = useState(true);
-  const [cyberspaceBackgroundEnabled, setCyberspaceBackgroundEnabled] =
-    useState(true);
-  const [resourceStripMode, setResourceStripMode] =
-    useState<ResourceStripMode>("auto");
-  const [handPlacement, setHandPlacement] = useState<HandPlacement>("board");
-  const [preferColumns, setColumns] = useState(false);
-  const [handInfo, setHandInfo] = useState(false);
-  const [actionPanelMode, setActionPanelMode] =
-    useState<ActionPanelMode>("docked");
-  const [aiDecisionDebugOverlayEnabled, setAiDecisionDebugOverlayEnabled] =
-    useState(false);
-  const [exposedCardHighlightEnabled, setExposedCardHighlightEnabled] =
-    useState(true);
-  const [playableHandHighlightEnabled, setPlayableHandHighlightEnabled] =
-    useState(true);
-  const [actionPanelOverlayPosition, setActionPanelOverlayPosition] =
-    useState<OverlayPositionPreference>(() =>
-      typeof window === "undefined"
-        ? { kind: "default" }
-        : parseOverlayPositionPreference(
-            readLocalStorage(ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY),
-          ),
-    );
-  const [aiDecisionDebugOverlayPosition, setAiDecisionDebugOverlayPosition] =
-    useState<OverlayPositionPreference>(() =>
-      typeof window === "undefined"
-        ? { kind: "default" }
-        : parseOverlayPositionPreference(
-            readLocalStorage(AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY),
-          ),
-    );
+  const preferences = usePersistentPreference({
+    key: GAMEPLAY_SETTINGS_STORAGE_KEY,
+    defaultValue: DEFAULT_GAMEPLAY_PREFERENCES,
+    parse: parseGameplayPreferences,
+    serialize: JSON.stringify,
+  });
+  const debug = usePersistentPreference({
+    key: "netgrid.aiDecisionDebugOverlay.v1",
+    defaultValue: false,
+    parse(raw) {
+      if (raw !== "true" && raw !== "false")
+        throw new TypeError("invalid_debug_option");
+      return raw === "true";
+    },
+    serialize: String,
+  });
+  const setters = usePreferenceFieldSetters(
+    preferences.value,
+    preferences.setValue,
+  );
+  const actionPanelPosition =
+    usePersistentPreference<OverlayPositionPreference>({
+      key: ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
+      defaultValue: { kind: "default" },
+      parse: parsePosition,
+      serialize: serializeOverlayPositionPreference,
+    });
+  const debugPosition = usePersistentPreference<OverlayPositionPreference>({
+    key: AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY,
+    defaultValue: { kind: "default" },
+    parse: parsePosition,
+    serialize: serializeOverlayPositionPreference,
+  });
   const [statusPanelsVisible, setStatusPanelsVisible] = useState(true);
-  const [gameplaySettingsLoaded, setGameplaySettingsLoaded] = useState(false);
-  useEffect(() => {
-    const stored = readLocalStorage(GAMEPLAY_SETTINGS_STORAGE_KEY);
-    if (stored) {
-      try {
-        const parsed = JSON.parse(stored) as {
-          autoCorpMandatoryDrawEnabled?: unknown;
-          autoDiscardEnabled?: unknown;
-          autoEndTurnEnabled?: unknown;
-          priorityWindowHoldEnabled?: unknown;
-          topbarStickyEnabled?: unknown;
-          cyberspaceBackgroundEnabled?: unknown;
-          resourceStripMode?: unknown;
-          actionPanelMode?: unknown;
-          handPlacement?: unknown;
-          fortColumns?: unknown;
-          handInfo?: unknown;
-          aiDecisionDebugOverlayEnabled?: unknown;
-          exposedCardHighlightEnabled?: unknown;
-          playableHandHighlightEnabled?: unknown;
-        };
-        if (typeof parsed.autoCorpMandatoryDrawEnabled === "boolean")
-          setAutoCorpMandatoryDrawEnabled(parsed.autoCorpMandatoryDrawEnabled);
-        if (typeof parsed.autoEndTurnEnabled === "boolean")
-          setAutoEndTurnEnabled(parsed.autoEndTurnEnabled);
-        if (typeof parsed.autoDiscardEnabled === "boolean")
-          setAutoDiscardEnabled(parsed.autoDiscardEnabled);
-        if (typeof parsed.priorityWindowHoldEnabled === "boolean")
-          setPriorityWindowHoldEnabled(parsed.priorityWindowHoldEnabled);
-        if (typeof parsed.topbarStickyEnabled === "boolean")
-          setTopbarStickyEnabled(parsed.topbarStickyEnabled);
-        if (typeof parsed.cyberspaceBackgroundEnabled === "boolean")
-          setCyberspaceBackgroundEnabled(parsed.cyberspaceBackgroundEnabled);
-        if (typeof parsed.aiDecisionDebugOverlayEnabled === "boolean")
-          setAiDecisionDebugOverlayEnabled(
-            parsed.aiDecisionDebugOverlayEnabled,
-          );
-        if (typeof parsed.exposedCardHighlightEnabled === "boolean")
-          setExposedCardHighlightEnabled(parsed.exposedCardHighlightEnabled);
-        if (typeof parsed.playableHandHighlightEnabled === "boolean")
-          setPlayableHandHighlightEnabled(parsed.playableHandHighlightEnabled);
-        setResourceStripMode(
-          normalizeResourceStripMode(parsed.resourceStripMode),
-        );
-        setActionPanelMode(normalizeActionPanelMode(parsed.actionPanelMode));
-        setHandPlacement(normalizeHandPlacement(parsed.handPlacement));
-        setColumns(parsed.fortColumns === true);
-        setHandInfo(parsed.handInfo === true);
-      } catch {
-        removeLocalStorageKey(GAMEPLAY_SETTINGS_STORAGE_KEY);
-      }
-    }
-    setGameplaySettingsLoaded(true);
-  }, []);
-  useEffect(() => {
-    if (!gameplaySettingsLoaded) return;
-    window.localStorage.setItem(
-      GAMEPLAY_SETTINGS_STORAGE_KEY,
-      JSON.stringify({
-        autoCorpMandatoryDrawEnabled,
-        autoDiscardEnabled,
-        autoEndTurnEnabled,
-        priorityWindowHoldEnabled,
-        topbarStickyEnabled,
-        cyberspaceBackgroundEnabled,
-        resourceStripMode,
-        actionPanelMode,
-        handPlacement,
-        fortColumns: preferColumns,
-        handInfo,
-        aiDecisionDebugOverlayEnabled,
-        exposedCardHighlightEnabled,
-        playableHandHighlightEnabled,
-      }),
-    );
-  }, [
-    gameplaySettingsLoaded,
-    autoCorpMandatoryDrawEnabled,
-    autoDiscardEnabled,
-    autoEndTurnEnabled,
-    priorityWindowHoldEnabled,
-    topbarStickyEnabled,
-    cyberspaceBackgroundEnabled,
-    resourceStripMode,
-    actionPanelMode,
-    handPlacement,
-    preferColumns,
-    handInfo,
-    aiDecisionDebugOverlayEnabled,
-    exposedCardHighlightEnabled,
-    playableHandHighlightEnabled,
-  ]);
-  useEffect(() => {
-    window.localStorage.setItem(
-      ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
-      serializeOverlayPositionPreference(actionPanelOverlayPosition),
-    );
-  }, [actionPanelOverlayPosition]);
-  useEffect(() => {
-    window.localStorage.setItem(
-      AI_DECISION_DEBUG_OVERLAY_POSITION_STORAGE_KEY,
-      serializeOverlayPositionPreference(aiDecisionDebugOverlayPosition),
-    );
-  }, [aiDecisionDebugOverlayPosition]);
+
   return {
-    preferColumns,
-    handInfo,
-    setColumns,
-    setHandInfo,
-    handPlacement,
-    resourceStripMode,
-    actionPanelMode,
-    setStatusPanelsVisible,
-    topbarStickyEnabled,
-    aiDecisionDebugOverlayEnabled,
+    ...preferences.value,
+    preferColumns: preferences.value.fortColumns,
+    setColumns: setters.fortColumns,
+    setIceOverlap: setters.iceOverlap,
+    setHandInfo: setters.handInfo,
     statusPanelsVisible,
-    cyberspaceBackgroundEnabled,
-    exposedCardHighlightEnabled,
-    priorityWindowHoldEnabled,
-    autoCorpMandatoryDrawEnabled,
-    gameplaySettingsLoaded,
-    autoEndTurnEnabled,
-    autoDiscardEnabled,
-    playableHandHighlightEnabled,
-    setAutoCorpMandatoryDrawEnabled,
-    setAutoDiscardEnabled,
-    setAutoEndTurnEnabled,
-    setTopbarStickyEnabled,
-    setCyberspaceBackgroundEnabled,
-    setResourceStripMode,
-    setActionPanelMode,
-    setHandPlacement,
-    setAiDecisionDebugOverlayEnabled,
-    setExposedCardHighlightEnabled,
-    setPlayableHandHighlightEnabled,
-    setPriorityWindowHoldEnabled,
-    actionPanelOverlayPosition,
-    setActionPanelOverlayPosition,
-    aiDecisionDebugOverlayPosition,
-    setAiDecisionDebugOverlayPosition,
+    setStatusPanelsVisible,
+    // Unread settings and a failed automation change cannot trigger actions.
+    gameplaySettingsLoaded: preferences.loaded && preferences.issue === null,
+    setAutoCorpMandatoryDrawEnabled: setters.autoCorpMandatoryDrawEnabled,
+    setAutoDiscardEnabled: setters.autoDiscardEnabled,
+    setAutoEndTurnEnabled: setters.autoEndTurnEnabled,
+    setTopbarStickyEnabled: setters.topbarStickyEnabled,
+    setCyberspaceBackgroundEnabled: setters.cyberspaceBackgroundEnabled,
+    setResourceStripMode: setters.resourceStripMode,
+    setActionPanelMode: setters.actionPanelMode,
+    setHandPlacement: setters.handPlacement,
+    aiDecisionDebugOverlayEnabled: debug.value,
+    setAiDecisionDebugOverlayEnabled: debug.setValue,
+    setExposedCardHighlightEnabled: setters.exposedCardHighlightEnabled,
+    setPlayableHandHighlightEnabled: setters.playableHandHighlightEnabled,
+    setPriorityWindowHoldEnabled: setters.priorityWindowHoldEnabled,
+    actionPanelOverlayPosition: actionPanelPosition.value,
+    setActionPanelOverlayPosition: actionPanelPosition.setValue,
+    aiDecisionDebugOverlayPosition: debugPosition.value,
+    setAiDecisionDebugOverlayPosition: debugPosition.setValue,
+    storageIssues: [
+      ...preferences.storageIssues,
+      ...debug.storageIssues,
+      ...actionPanelPosition.storageIssues,
+      ...debugPosition.storageIssues,
+    ],
   };
 }

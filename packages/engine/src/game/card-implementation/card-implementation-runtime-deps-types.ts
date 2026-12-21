@@ -27,20 +27,29 @@ export type RuntimePublicPayload = Record<string, string | number | boolean>;
 export type CardImplementationStartRunOptions = Pick<
   RunState,
   | "freeTrashAccessZones"
+  | "cyberpunkBreach"
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
   | "successfulRunEffectTargetServerId"
   | "successfulRunAllowedServers"
   | "encounterIceStrengthDelta"
+  | "encounterIceBaseStrengthZeroSubtype"
+  | "ignoreApSubroutinesAndNetCoreDamage"
   | "successfulRunServerOverride"
   | "successfulRunAccessReplacement"
+  | "runnerCreditRepaymentsAtRunEnd"
+  | "successfulRunFortIceStrengthReduction"
   | "conditionalAccessBonus"
   | "corpRezCostSurcharge"
+  | "crewOccurrencePayout"
   | "successfulRunCreditLoss"
   | "successfulRunRunnerTagGain"
   | "successfulRunCorpDraw"
   | "successfulRunRunnerCreditGain"
+  | "successfulRunArchiveService"
   | "successfulRunBeforeAccessCreditGain"
+  | "successfulRunHardwareInstallMaxCost"
+  | "lockSparePartOnRun"
   | "successfulRunReturnSparePart"
   | "successfulRunRequiresCorpCredits"
   | "successfulRunPrivateLookCount"
@@ -50,6 +59,7 @@ export type CardImplementationStartRunOptions = Pick<
   | "successfulRunSourceDefinitionId"
   | "successfulRunSourceTitle"
   | "bypassFirstIceRemaining"
+  | "rezLockedIceId"
   | "runTraceLinkBonus"
   | "runTraceLinkBonusSourceDefinitionId"
   | "runnerRunTemporaryCredits"
@@ -141,6 +151,8 @@ export type GameCardImplementationRuntimeDepsHost = {
     addCurrentRunAccessCount?: CardImplementationRuntimeDependencies["addCurrentRunAccessCount"];
     passCurrentEncounteredIce?: CardImplementationRuntimeDependencies["passCurrentEncounteredIce"];
     rezInstalledIceWithLifecycleCounters: CardImplementationRuntimeDependencies["rezInstalledIceWithLifecycleCounters"];
+    startCorpArchivesIceHostRez?: NonNullable<CardImplementationRuntimeDependencies["startCorpArchivesIceHostRez"]>;
+    startCorpIceRedistribution?: NonNullable<CardImplementationRuntimeDependencies["startCorpIceRedistribution"]>;
     rezInstalledIceWithCreditReduction: CardImplementationRuntimeDependencies["rezInstalledIceWithCreditReduction"];
     replaceFortCardsFromHq: CardImplementationRuntimeDependencies["replaceFortCardsFromHq"];
     doubleChosenIceStrengthUntilEndOfTurn: CardImplementationRuntimeDependencies["doubleChosenIceStrengthUntilEndOfTurn"];

@@ -14,6 +14,12 @@ export const cardSpec = {
     rulesText: "Gain 12 credits.",
     flavorText: "The invoice called it network maintenance. Silence cost extra.",
     localizations: {
+      fr: {
+        title: "Pour services rendus",
+        rulesText:
+          "Gagnez 12 crédits.",
+        flavorText: "La facture portait la mention « maintenance réseau ». Le silence coûtait plus cher.",
+      },
       de: {
         title: "Für geleistete Dienste",
         rulesText: "Erhalte 12 Credits.",

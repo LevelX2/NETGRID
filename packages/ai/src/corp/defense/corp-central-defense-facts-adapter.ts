@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { decisionEventHistory } from "../../decision-event-history";
 import {
   planningCardByDefinitionId,
@@ -13,6 +14,7 @@ import {
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input-types";
 import {
   allocateCorpCentralDefense,
+  centralDefenseAgendaLoss,
   type CorpCentralDefenseAllocation,
   type CorpCentralDefenseHqHoldCadence,
   type CorpCentralDefenseServerId,
@@ -42,7 +44,7 @@ export function corpCurrentRunAccessServerId(
 ): string | undefined {
   const run = input.playerView.run;
   return run
-    ? (run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId)
+    ? (run.breach?.pileServerId ?? run.breach?.serverId ?? run.accessServerOverride ?? run.attackedServerId)
     : undefined;
 }
 
@@ -212,6 +214,21 @@ export function readKnownCorpCentralAgendaThreat(params: {
     matchpoint,
     maximumAccessibleAgendaPointValue,
   };
+}
+
+// Use the very same inventory, access and pressure facts as for allocation.
+// A run-path estimate for a server outside the target set has no bearing
+// on the expected loss of the server being compared.
+export function readCorpCentralDefenseAgendaLoss(
+  input: AiDecisionInput,
+  id: CorpCentralDefenseServerId,
+) {
+  if (input.side !== "corp" || !validTurnKey(input.playerView)) return undefined;
+  const quote = quotesForCurrentView(input)?.[id];
+  const cards = centralInventory(input)?.[id];
+  if (!quote || !cards) return undefined;
+  const facts = factsFor(input, id, quote, cards);
+  return facts && centralDefenseAgendaLoss(facts);
 }
 
 export function allocateCorpCentralDefenseFromAiFacts(params: {
@@ -389,7 +406,7 @@ export function knownCorpRdDefinitionCounts(
     ...(input.playerView.specialZones?.setAside ?? []).filter(cardIsCorpOwned),
     ...input.playerView.servers.flatMap((server) => [
       ...server.ice,
-      ...(server.id === "archives" ? [] : server.root),
+      ...visibleInstalledRoot(server),
     ]),
   ];
   const nonRd = uniqueVisibleInstances(visibleNonRd);

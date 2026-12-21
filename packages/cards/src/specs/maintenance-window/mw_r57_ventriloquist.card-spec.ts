@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "1 credit: Break 1 code gate subroutine.\n2 credits: +3 strength for this encounter.\nOverload: At the start of a trace against you, before payments: +4 link for this trace.\nMaintenance: 1 action + 2 credits.\n\n(Overload counter: no active abilities.)",
     localizations: {
+      fr: {
+        title: "Ventriloque",
+        rulesText:
+          "1 crédit : neutralisez 1 routine d’une Porte de code.\n2 crédits : +3 en force pour cette rencontre.\nSurcharge : au début d’une Trace vous visant, avant les paiements : +4 au Lien pour cette Trace.\nMaintenance : 1 action + 2 crédits.\n\n(Pion Surcharge : aucune capacité active.)",
+      },
       de: {
         title: "Bauchredner",
         rulesText:
-          "1 Credit: Breche 1 Code-Tor-Subroutine.\n2 Credits: +3 Stärke für diese Begegnung.\nÜberlastung: Zu Beginn eines Aufspürversuchs gegen dich, vor den Zahlungen: +4 Link für diesen Versuch.\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
+          "1 Credit: Brich 1 Code-Tor-Subroutine.\n2 Credits: +3 Stärke für diese Begegnung.\nÜberlastung: Zu Beginn eines Aufspürversuchs gegen dich, vor den Zahlungen: +4 Link für diesen Versuch.\nWartung: 1 Aktion + 2 Credits.\n\n(Überlastungsmarker: keine aktiven Fähigkeiten.)",
       },
     },
   },

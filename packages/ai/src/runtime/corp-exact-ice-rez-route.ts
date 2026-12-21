@@ -3,6 +3,7 @@ import {
   noIndependentPassDefense,
 } from "../corp/defense/visible-free-break";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpRezStateCostOpportunity } from "../corp/defense/rez-state-cost-opportunity";
 import {
@@ -329,7 +330,7 @@ function projectExactCorpIceRezRouteFacts(params: {
     };
   });
   const assessmentInput = {
-    serverRoot: server.root,
+    serverRoot: visibleInstalledRoot(server),
     runnerRig: input.playerView.opponent.rig ?? [],
     runnerCredits: input.playerView.opponent.credits,
     maximumRunnerAccessSuccessProbability: {
@@ -337,12 +338,17 @@ function projectExactCorpIceRezRouteFacts(params: {
       denominator: 2,
     },
   };
+  const generalEncounterCredits =
+    input.playerView.own.credits -
+    (input.playerView.own.installRezOnlyCredits ?? 0);
   const before = assessCorpScoreProtection({
     ...assessmentInput,
+    corpEncounterCredits: generalEncounterCredits,
     serverIce: currentRunEncounterPath(input, targetServerId, serverIce),
   });
   const after = assessCorpScoreProtection({
     ...assessmentInput,
+    corpEncounterCredits: generalEncounterCredits - regularRezCredits,
     serverIce: currentRunEncounterPath(
       input,
       targetServerId,
@@ -587,6 +593,25 @@ function currentInnerBypassContinuation(params: {
   };
 }
 
+/** Bind the net income in the current planning step to the same Defense quote. */
+export function currentCostlessCorpIceRezGain(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+): number | undefined {
+  const position = input.playerView.run?.position;
+  if (candidate.actionType !== "rez_ice" || position?.kind !== "ice")
+    return undefined;
+  const targetServerId = position.serverId;
+  const sourceCard = input.playerView.servers.find(
+    (server) => server.id === targetServerId,
+  )?.ice[position.iceIndex];
+  if (!sourceCard) return undefined;
+  const binding = { input, candidate, sourceCard, targetServerId };
+  const costs = readExactInstalledCorpIceRezQuote(binding);
+  if (!costs) return undefined;
+  return readCostlessImmediateCorpIceCreditGain({ ...binding, ...costs });
+}
+
 /** Credit conversion is a fact of the offered rez; Defense remains its owner. */
 function readCostlessImmediateCorpIceCreditGain(params: {
   input: AiDecisionInput;
@@ -785,6 +810,14 @@ function quoteQualitativeEncounterActivationCredits(params: {
         effect.kind === "corp_paid_add_end_the_run_subroutine" &&
         nonNegativeSafeInteger(effect.creditCost),
     ) === true;
+  const hasEngineQuotedRandomEncounterStop =
+    postRezQuote.complete === true &&
+    postRezQuote.effectiveRunQuote.conditionalEncounterEffects?.some(
+      (effect) =>
+        effect.kind === "random_encounter_run_end" &&
+        effect.diceCount > 0 &&
+        effect.endingFaceCount > 0,
+    ) === true;
   const hasConditionalStop =
     profile.hasImmediateStop &&
     postRezQuote.complete === true &&
@@ -798,6 +831,7 @@ function quoteQualitativeEncounterActivationCredits(params: {
     postRezQuote.complete === true &&
     run.position.iceIndex === 0 &&
     !hasEngineQuotedPaidEncounterEtr &&
+    !hasEngineQuotedRandomEncounterStop &&
     corpIceEffectsOnlyReachFutureEncounters(
       currentEncounterSubroutines!.map((subroutine) => subroutine.type),
     )
@@ -808,7 +842,8 @@ function quoteQualitativeEncounterActivationCredits(params: {
     !profile.hasMeaningfulTaxOrDamage &&
     !profile.hasEncounterDisruption &&
     !hasConditionalStop &&
-    !hasEngineQuotedPaidEncounterEtr
+    !hasEngineQuotedPaidEncounterEtr &&
+    !hasEngineQuotedRandomEncounterStop
   ) {
     return undefined;
   }
@@ -845,6 +880,7 @@ export function corpEffectiveDefenseActivationCredits(
     "trash_installed_program_unless_runner_pays",
     "set_run_encounter_tax",
     "set_run_break_subroutine_cost_modifier",
+    "set_run_rip_break_subroutine_cost_modifier",
     "set_run_future_end_the_run_subroutine",
     "set_run_future_strength_bonus",
     "set_next_encounter_unless_fully_break_damage",
@@ -874,7 +910,14 @@ export function corpEffectiveDefenseActivationCredits(
     }
     return [];
   });
+  // Encounter dice are bound to paid rez and have no second activation cost.
   for (const effect of quote.conditionalEncounterEffects ?? []) {
+    if (
+      effect.kind === "random_encounter_run_end" &&
+      effect.diceCount > 0 &&
+      effect.endingFaceCount > 0
+    )
+      costs.push(0);
     if (
       effect.kind === "corp_paid_add_end_the_run_subroutine" &&
       nonNegativeSafeInteger(effect.creditCost)
@@ -1318,6 +1361,27 @@ function ordinaryRezActionQuote(
       payload.effectiveStrengthAfterRez !== value ||
       (p.traceLimitFromValue &&
         payload.effectiveTraceLimitAfterRez !== value) ||
+      actionCredits !== quote.finalCredits + value * p.additionalCreditsPerValue
+    )
+      return undefined;
+    return { ...quote, finalCredits: actionCredits };
+  }
+  if (
+    quote.costKind === "variable" &&
+    quote.variableParameter.kind === "x_counters"
+  ) {
+    const p = quote.variableParameter;
+    const value = payload?.variableRezValue;
+    if (
+      payload?.variableRezKind !== "x_counters" ||
+      !nonNegativeSafeInteger(value) ||
+      value < p.minValue ||
+      payload.variableRezAdditionalCost !==
+        value * p.additionalCreditsPerValue ||
+      payload.baseRezCost !== quote.finalCredits ||
+      payload.rezCostPaid !== actionCredits ||
+      payload.rezCounterType !== p.counterType ||
+      payload.rezCountersAdded !== value ||
       actionCredits !== quote.finalCredits + value * p.additionalCreditsPerValue
     )
       return undefined;

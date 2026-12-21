@@ -11,28 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action: Draw 2, then discard 1 HQ card.\n\nOverload: On HQ run success, before first access: Put up to 2 HQ cards facedown on the bottom of R&D in any order. Draw that many.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
-    capabilityText: [
-      {
-        capabilityKey: capabilityKey(
-          "abilities_activated_corp_main_corp_draw_then_discard",
-        ),
-        actionLabel: "Draw 2, then discard 1",
-      },
-    ],
+      "When the Runner accesses this installed card, you may pay 2 credits, even if it is unrezzed. If you do, give the Runner 2 tags.\n\nOverload: On HQ run success, before first access: Put up to 2 HQ cards facedown on the bottom of R&D in any order. Draw that many.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
+      fr: {
+        title: "Coffre des registres",
+        rulesText:
+          "Lorsque le Runner accède à cette carte installée, même non rezzée, vous pouvez payer 2 crédits pour lui donner 2 tags.\n\nSurcharge : Lors d’un piratage réussi du HQ, avant le premier accès : Placez jusqu’à 2 cartes du HQ face cachée sous la R&D, dans l’ordre de votre choix. Piochez-en autant.\n\nMaintenance : 1 action + 2 crédits : Retirez le pion Surcharge.\n\n(Surcharge : 1 pion Surcharge sur cette carte ; aucune capacité active.)",
+      },
       de: {
         title: "Aktentresor",
         rulesText:
-          "1 Aktion: Ziehe 2, wirf dann 1 HQ-Karte ab.\n\nÜberlastung: HQ-Run erfolgreich, vor dem 1. Zugriff: Lege bis zu 2 HQ-Karten verdeckt unter F&E, Reihenfolge frei. Ziehe so viele.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
-        capabilityText: [
-          {
-            capabilityKey: capabilityKey(
-              "abilities_activated_corp_main_corp_draw_then_discard",
-            ),
-            actionLabel: "Ziehe 2, dann wirf 1 ab",
-          },
-        ],
+          "Wenn der Runner auf diese installierte Karte zugreift, darfst du 2 Credits bezahlen, auch wenn sie ungerezzt ist. Falls du bezahlst, erhält der Runner 2 Tags.\n\nÜberlastung: HQ-Run erfolgreich, vor dem 1. Zugriff: Lege bis zu 2 HQ-Karten verdeckt unter F&E, Reihenfolge frei. Ziehe so viele.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
       },
     },
   },
@@ -73,7 +62,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: ["node"],
+      subtypes: ["node", "ambush"],
       numeric: {
         installCost: null,
         memoryCost: null,
@@ -94,26 +83,21 @@ export const cardSpec = {
         timing: "owner_main_outside_run",
       },
     },
-    abilities: [
+    accessEffects: [
       {
-        capabilityKey: capabilityKey(
-          "abilities_activated_corp_main_corp_draw_then_discard",
-        ),
+        capabilityKey: capabilityKey("installed_access_paid_tags"),
         addressability: ["plan", "action", "quote", "debug"],
-        kind: "activated",
-        timing: "corp_main",
-        costs: [
-          {
-            kind: "action",
-            amount: 1,
-          },
-        ],
+        kind: "on_access",
+        sourceZones: ["installed"],
+        installedSourceActivation: "any_rez_state",
+        cost: { kind: "corp_may_pay_credits", amount: 2 },
+        visibility: "hidden_info_barrier",
         effects: [
           {
-            kind: "corp_draw_then_discard",
-            drawCount: 2,
-            discardCount: 1,
-            visibility: "hidden_info_barrier",
+            kind: "add_tags",
+            recipient: "runner",
+            amount: 2,
+            visibility: "public",
           },
         ],
       },

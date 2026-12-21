@@ -1,6 +1,6 @@
 import type { VisibleCard } from "@netgrid/shared";
 
-export const ACTION_CUE_POSITION_STORAGE_KEY = "netgrid.actionCuePosition.v1";
+export { ACTION_CUE_POSITION_STORAGE_KEY } from "../../lib/storage-keys";
 
 export type ActionContext = {
   kind: "card" | "server";
@@ -15,7 +15,6 @@ export type ActionSlotVisual = {
 };
 
 export type ActionSlotDisplay = {
-  label: string;
   available: number;
   spent: number;
   capacity: number;

@@ -19,10 +19,22 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Encore un dossier",
+        rulesText:
+          "Choisissez le HQ ou la R&D et effectuez un piratage contre ce fort de données. S’il réussit contre le fort choisi, accédez à 1 carte supplémentaire stockée dans ce fort.",
+        flavorText: "Son nom était sur le dossier.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("central_run_with_one_extra_access"),
+            actionLabel: "Pirater le HQ ou la R&D pour un accès supplémentaire",
+          },
+        ],
+      },
       de: {
         title: "Nur noch eine Datei",
         rulesText:
-          "Wähle HQ oder F&E und führe einen Run auf diesen Datenfort durch. Wenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 1 zusätzliche dort gespeicherte Karte zu.",
+          "Wähle HQ oder F&E und führe einen Run auf dieses Datenfort durch. Wenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 1 zusätzliche dort gespeicherte Karte zu.",
         flavorText: "Der Ordner trug ihren Namen.",
         capabilityText: [
           {

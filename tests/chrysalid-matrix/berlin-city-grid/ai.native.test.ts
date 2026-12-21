@@ -1,12 +1,12 @@
 import { afterEach, expect, it } from "vitest";
 import { moveCorpCardCopyToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { offered } from "./fixture";
+import { offered, paidCleanupFixture } from "./fixture";
 import { chooseAiAction } from "../../../packages/ai/src/index";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { apply, fixture, nativeInput, localIce, activate } from "./fixture";
+import { apply, fixture, nativeInput, localIce } from "./fixture";
 afterEach(resetResidentPlanPortfolioMemory);
 it("uses the native score plan, binds the paid target choice, and scores", () => {
   const f = fixture();
@@ -173,35 +173,9 @@ it("values an unrezzed spare ICE and binds the useful target among two advanceab
 });
 
 it("resolves native mandatory cleanup and the prepaid advancement choice through existing owners", () => {
-  const f = fixture();
-  f.state.corp.credits = 30;
-  const capacity = moveCorpCardCopyToHq(f.state, 573);
-  let state = apply(
-    f.state,
-    offered(
-      f.state,
-      "corp",
-      (a) =>
-        a.type === "install_card" &&
-        a.source === capacity &&
-        a.payload?.serverId === "r1",
-    ),
-  );
-  const node = moveCorpCardCopyToHq(state, 524);
-  state = apply(
-    state,
-    offered(
-      state,
-      "corp",
-      (a) =>
-        a.type === "install_card" &&
-        a.source === node &&
-        a.payload?.serverId === "r1",
-    ),
-  );
-  state.cardInstances[f.target]!.advancementCounters = 2;
-  state.corp.clicks = 0;
-  state = activate(state, f.source, capacity);
+  const f = paidCleanupFixture();
+  const { capacity, node } = f;
+  let state = f.state;
   for (const family of [
     "corp_fort_capacity_cleanup",
     "corp_advancement_counter",
@@ -214,6 +188,11 @@ it("resolves native mandatory cleanup and the prepaid advancement choice through
       (a) => a.actionId === decision.actionId,
     )!;
     expect(action.type).toBe("resolve_choice");
+    expect(decision.reasonCode).toBe(
+      family === "corp_fort_capacity_cleanup"
+        ? "plan_first.corp.hand_and_agenda_management"
+        : "plan_first.corp.score_agenda",
+    );
     state = apply(state, action, decision.selectedChoices);
   }
   expect(state.corp.archives).toEqual(expect.arrayContaining([capacity, node]));

@@ -1,4 +1,5 @@
 import { pathToFileURL } from "node:url";
+import { normalizeLoginName } from "./account-session";
 import { createConfiguredAccountAuth } from "./http-server";
 
 export async function runAccountAuthCli(
@@ -28,13 +29,22 @@ export async function runAccountAuthCli(
       return 0;
     }
     if (command === "invite") {
-      if (!loginName || displayParts.length === 0)
+      const [issuer, ...note] = displayParts;
+      if (loginName !== "--by" || !issuer)
         throw new Error(
-          "usage: account:auth -- invite <loginName> <displayName>",
+          "usage: account:auth -- invite --by <adminLogin> [note]",
         );
+      const normalized = normalizeLoginName(issuer).normalized;
+      const admin = (await auth.listAccountsForMaintenance()).find(
+        (account) =>
+          account.role === "admin" &&
+          account.status === "active" &&
+          normalizeLoginName(account.loginName).normalized === normalized,
+      );
+      if (!admin) throw new Error("active_admin_required");
       const created = await auth.createInvite({
-        loginName,
-        displayName: displayParts.join(" "),
+        createdByAccountId: admin.accountId,
+        note: note.join(" "),
       });
       console.log(JSON.stringify({ ok: true, ...created }, null, 2));
       return 0;

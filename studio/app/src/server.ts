@@ -50,7 +50,7 @@ export function createStudioServer(
   const clients = new Set<ServerResponse>();
   let lastRevision = -1;
   const changed = (confirmedRevision?: number) => {
-    if (controller.store.closed) return;
+    if (controller.store.closed || !clients.size) return;
     if (controller.fatal) {
       const error = {
         code: "CONTROLLER_UNHEALTHY",
@@ -68,6 +68,14 @@ export function createStudioServer(
       client.write(`event: change\ndata: ${JSON.stringify({ revision })}\n\n`);
   };
   controller.onChange = changed;
+  controller.onActivity = (taskId, message) => {
+    for (const client of clients)
+      client.write(
+        "event: activity\ndata: " +
+          JSON.stringify({ taskId, message, at: controller.store.iso() }) +
+          "\n\n",
+      );
+  };
   function json(response: ServerResponse, status: number, body: unknown): void {
     response.writeHead(status, {
       "Content-Type": "application/json; charset=utf-8",
@@ -164,6 +172,85 @@ export function createStudioServer(
           "Lokale Sitzung fehlt. Seite neu öffnen.",
           401,
         );
+        if (url.pathname === "/api/archive" && request.method === "GET") {
+          json(
+            response,
+            200,
+            controller.store.archive(
+              url.searchParams.get("kind"),
+              Number(url.searchParams.get("page")),
+            ),
+          );
+          return;
+        }
+        if (
+          url.pathname === "/api/design-options" &&
+          request.method === "GET"
+        ) {
+          json(response, 200, controller.store.designOptions());
+          return;
+        }
+        if (
+          url.pathname.startsWith("/api/review-card/") &&
+          (request.method === "GET" || request.method === "HEAD")
+        ) {
+          const match =
+            /^\/api\/review-card\/([a-f0-9]{64})\/([1-9]\d{0,8})\.webp$/.exec(
+              url.pathname,
+            );
+          ensure(
+            match && !url.search,
+            "INVALID_REVIEW_CARD",
+            "Prüfstand und Kartennummer erforderlich.",
+            400,
+          );
+          const store = controller.store;
+          ensure(
+            store.editions,
+            "CARD_CATALOG_UNAVAILABLE",
+            "Kein Kartenregister eingerichtet.",
+            409,
+          );
+          const bytes = store.editions.germanCardImage(
+            store.catalog(match[1]!),
+            Number(match[2]),
+          );
+          response.writeHead(200, {
+            "Content-Type": "image/webp",
+            "Content-Length": bytes.length,
+            "Cache-Control": "private, max-age=31536000, immutable",
+          });
+          response.end(request.method === "HEAD" ? undefined : bytes);
+          return;
+        }
+        if (url.pathname === "/api/catalog" && request.method === "GET") {
+          const edition = controller.store.catalog(
+            url.searchParams.get("mode") ?? "main",
+          );
+          const setId = url.searchParams.get("set");
+          const { cards, sets, ...info } = edition;
+          const references = url.searchParams.get("references");
+          if (references !== null) {
+            const keys = new Set(references.split(","));
+            json(response, 200, {
+              digest: edition.digest,
+              cards: cards.filter(
+                (card) =>
+                  keys.has(card.id) || (card.number && keys.has(card.number)),
+              ),
+            });
+            return;
+          }
+          json(response, 200, {
+            ...info,
+            sets: sets.map((set) => ({
+              ...set,
+              count: cards.filter((c) => c.setId === set.id).length,
+            })),
+            cards: cards.filter((card) => card.setId === setId),
+          });
+          return;
+        }
         if (url.pathname === "/api/state" && request.method === "GET") {
           ensure(
             !controller.fatal,
@@ -171,7 +258,13 @@ export function createStudioServer(
             controller.fatal?.message ?? "Controller gestört.",
             503,
           );
-          json(response, 200, controller.store.snapshot());
+          json(
+            response,
+            200,
+            request.headers["x-studio-view"] === "workspace"
+              ? controller.store.workspace()
+              : controller.store.snapshot(),
+          );
           return;
         }
         if (url.pathname === "/api/artworks" && request.method === "GET") {
@@ -457,6 +550,7 @@ export function createStudioServer(
           "activity-views.js",
           "text/javascript; charset=utf-8",
         ],
+        "/catalog.js": ["catalog.js", "text/javascript; charset=utf-8"],
         "/app.js": ["app.js", "text/javascript; charset=utf-8"],
         "/production-panel.js": [
           "production-panel.js",

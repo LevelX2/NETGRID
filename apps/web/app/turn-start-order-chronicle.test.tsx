@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { GameState, PublicGameEvent } from "@netgrid/shared";
@@ -7,8 +8,8 @@ import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
 import * as cycles from "../../../tests/maintenance-window/cycles-for-lease/fixture";
 import * as lena from "../../../tests/maintenance-window/lena-pays-on-time/fixture";
+import { simultaneousConvoyFixture } from "../../../packages/engine/src/test-fixtures/mw-jormungand-fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -73,6 +74,22 @@ it.each(["de", "en", "fr"] as const)(
         { title: card.localizations?.[locale]?.title ?? card.title },
       ]),
     );
+    const convoy = simultaneousConvoyFixture();
+    const title = presentations[1316]!.title;
+    for (const viewer of ["corp", "runner"] as const) {
+      const event = getPlayerView(convoy.state, viewer).publicEvents.at(-1)!;
+      const prompts = [
+        formatChronicleEvent(event, viewer, {
+          cardPresentationsById: presentations,
+          translate,
+        }),
+        ...formatChronicleEffectItems(event, viewer, presentations, translate),
+      ].filter((item) => item.title.includes(title));
+      expect(prompts).toHaveLength(1);
+      expect(prompts[0]!.title).toContain(`${title} (${locale === "fr" ? "QG" : "HQ"})`);
+      expect(prompts[0]!.title).toContain(`${title} (${translate("server.rd")})`);
+      expect(prompts[0]!.title).not.toContain(presentations[1317]!.title);
+    }
     for (const scenario of scenarios) {
       const state =
         scenario.side === "corp"
@@ -163,7 +180,7 @@ it.each(["de", "en", "fr"] as const)(
             .split('<div class="chronicleGroupBlock ')
             .slice(1)
             .map((html) =>
-              accessibleCreditMarkup(html).replace(/<[^>]*>/g, ""),
+              accessibleCreditText(html),
             );
           const nextGroup = groups.find((group) => group.includes(nextLabel));
           const previousGroup = groups.find((group) =>

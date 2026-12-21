@@ -1,3 +1,4 @@
+import { printedInstall } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, describe, it, expect } from "vitest";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState } from "@netgrid/shared";
@@ -113,11 +114,10 @@ describe("actual Run-Window routes for the normal breaker trio", () => {
       ),
     ).toBe(false);
   });
-  it("pumps and breaks with Deep Bore using the actual current position quote", () => {
+  it("breaks without pumping with Deep Bore using the actual current position quote", () => {
     const f = trioFixture([664]);
-    const pumped = decide(f, f.state, "pump_breaker");
-    expect(pumped.chosen.costs[0]?.credits).toBe(2);
-    decide(f, pumped.state, "break_subroutine");
+    const direct = decide(f, f.state, "break_subroutine");
+    expect(direct.chosen.costs[0]?.credits).toBe(1);
   });
   it("uses Master Key's actual grouped break for one normal payment", () => {
     const f = trioFixture([665], "Cortical Scanner"),
@@ -141,7 +141,12 @@ describe("actual Run-Window routes for the normal breaker trio", () => {
   });
   it("uses the actual preparation when no ordinary pump is currently affordable", () => {
     const corrosion = CARD_DEFINITIONS.find((c) => c.title === "Corrosion")!;
-    const f = trioFixture([666, corrosion.id], "Wall of Static", 1, 5);
+    const f = trioFixture(
+      [666, corrosion.id],
+      "Wall of Static",
+      1,
+      printedInstall(666) + printedInstall(corrosion.id),
+    );
     expect(f.state.runner.credits).toBe(0);
     const result = decide(f, f.state, "activated_card_ability");
     decide(f, result.state, "break_subroutine");
@@ -156,7 +161,8 @@ describe("actual Run-Window routes for the normal breaker trio", () => {
       )!;
       const changed = structuredClone(action),
         q = changed.runnerEncounterIceStrengthQuote!;
-      if (kind === "missing") Reflect.deleteProperty(changed,"runnerEncounterIceStrengthQuote");
+      if (kind === "missing")
+        Reflect.deleteProperty(changed, "runnerEncounterIceStrengthQuote");
       if (kind === "state") q.stateVersion++;
       if (kind === "target") q.targetIceId = f.ids[1]!;
       if (kind === "run") Reflect.set(q, "runId", q.runId + 1);

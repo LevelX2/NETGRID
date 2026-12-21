@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [1] from the bank on Hell's Run when it is installed. Use this bit only to pay for increasing your link. If you use the bit, replace it from the bank at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Piratage d’enfer",
+        rulesText:
+          "À l’installation, placez [1] de la banque sur Piratage d’enfer. N’utilisez ce crédit que pour augmenter votre Link. Si vous l’utilisez, remettez-le depuis la banque au début de votre prochain tour.",
+      },
       de: {
         title: "Höllenrun",
         rulesText:

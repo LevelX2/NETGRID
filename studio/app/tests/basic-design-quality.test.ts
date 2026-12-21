@@ -421,6 +421,44 @@ function approve(store: StudioStore) {
   });
 }
 
+test("Gebundene Sammelfreigabe toleriert fremde Revisionen und verwirft geänderte Auswahl, Fassung oder Zuständigkeit", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  const order = store.snapshot().basicDesignOrders[0]!;
+  const payload = {
+    sessionId: order.id,
+    expectedOrderHash: order.controlHash,
+    draftHash: order.latestDraft!.hash,
+    targetIds: order.scope.targetIds,
+  };
+  const send = (changes: Record<string, unknown>) =>
+    store.command({
+      command: "approve_basic_design",
+      payload: { ...payload, ...changes },
+      idempotencyKey: randomUUID(),
+      expectedRevision: store.executionState().revision - 1,
+    });
+  assert.throws(() => send({ expectedOrderHash: "stale" }), {
+    code: "BASIC_DESIGN_CONTROL_CHANGED",
+  });
+  assert.throws(() => send({ targetIds: payload.targetIds.slice(1) }), {
+    code: "BASIC_DESIGN_STALE_APPROVAL",
+  });
+  assert.throws(() => send({ draftHash: "stale" }), {
+    code: "BASIC_DESIGN_STALE_APPROVAL",
+  });
+  const data = store.basicDesignState();
+  const owner = data.cards![0]!.currentOrderId;
+  data.cards![0]!.currentOrderId = "another";
+  store.writeMeta("basic-design", data);
+  assert.throws(() => send({}), { code: "BASIC_DESIGN_CARD_CHANGED" });
+  data.cards![0]!.currentOrderId = owner;
+  store.writeMeta("basic-design", data);
+  send({});
+  assert.deepEqual(store.basicDesign()!.approval!.targetIds, payload.targetIds);
+});
+
 function approveCard(store: StudioStore, index: number, note = "") {
   const card = store.snapshot().basicDesignCards[index]!;
   command(store, "approve_basic_design_card", {
@@ -436,6 +474,81 @@ function approveCard(store: StudioStore, index: number, note = "") {
         order.id === store.snapshot().basicDesignCards[index]!.currentOrderId,
     )!;
 }
+
+test("Eine Empfehlung bleibt bis zur passenden Kartenfreigabe offen und wird nur einmal übergeben", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  const card = store.snapshot().basicDesignCards[0]!;
+  const state = store.readMeta<import("../src/store.ts").State>("state")!;
+  const runId = randomUUID();
+  (state.previousRuns ??= []).push({
+    ...state.run!,
+    id: runId,
+    status: "review_ready",
+    assessment: {
+      setId: "maintenance-window",
+      title: "Test",
+      main: "a",
+      edition: "b",
+      mode: "main",
+      count: 1,
+      objective: "Prüfen",
+    },
+  });
+  const { basicDesign: _design, ...task } = state.tasks.find((t) => t.result)!;
+  state.tasks.push({
+    ...task,
+    id: randomUUID(),
+    runId,
+    roleId: "coordinator",
+    status: "accepted",
+    result: {
+      ...task.result!,
+      findings: [
+        {
+          category: "Kurve",
+          observation: "Preis",
+          evidence: "Karte",
+          recommendation: "Kosten prüfen",
+          severity: "major",
+        },
+      ],
+    },
+  });
+  store.writeMeta("state", state);
+  const row = store.snapshot().recommendations![0]!;
+  const approve = (versionHash: string) =>
+    command(store, "approve_basic_design_card", {
+      setId: card.setId,
+      targetId: card.targetId,
+      versionHash,
+      recommendationId: row.id,
+    });
+  assert.throws(() => approve(card.current!.hash), {
+    code: "RECOMMENDATION_SCOPE",
+  });
+  const workflow = t.mock.method(store, "workflow", () => ({
+    projectId: card.setId,
+    status: "paused",
+  }));
+  t.mock.method(store, "projectSnapshot", () => null);
+  assert.throws(() => approve("stale"));
+  assert.deepEqual(store.snapshot().recommendations, [row]);
+  approve(card.current!.hash);
+  workflow.mock.restore();
+  const after = store.snapshot();
+  assert.deepEqual(after.recommendations, [
+    {
+      ...row,
+      status: "production",
+      orderId: after.basicDesignCards[0]!.currentOrderId,
+    },
+  ]);
+  assert.throws(() => approve(card.current!.hash), {
+    code: "RECOMMENDATION_CHANGED",
+  });
+});
 
 test("Freigabe und Befehlsquittung bleiben bei einem Schreibfehler gemeinsam wiederholbar", (t) => {
   const { store } = fixture(t);
@@ -541,6 +654,14 @@ test("Einzelfreigaben binden ihre Kartenfassung und werden nicht durch andere Wo
     active.task.attemptToken!,
     "activity",
     "Unabhängige Workeraktivität",
+  );
+  assert.equal(store.snapshot().revision, before.revision);
+  assert.equal(store.snapshot().events[0]!.type, "task.activity");
+  store.updateWorker(
+    active.task.id,
+    active.task.attemptToken!,
+    "session",
+    randomUUID(),
   );
   assert.ok(store.snapshot().revision > before.revision);
   store.command({

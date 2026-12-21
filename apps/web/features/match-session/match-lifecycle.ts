@@ -13,10 +13,6 @@ import {
   playerSlotForSide,
 } from "../match-start/lobby-format";
 import {
-  clearStoredSession,
-  loadRecentSession,
-  removeRecentSession,
-  updateSessionRecovery,
   type SessionInfo,
   type RecentSessionInfo,
 } from "../../app/session-recovery";
@@ -41,8 +37,6 @@ export function matchLifecycle({
   feedback,
   transitions,
   session,
-  sessionRef,
-  lobby,
   payload,
   closeSocket,
   setConnection,
@@ -51,7 +45,6 @@ export function matchLifecycle({
   setDismissedResultKey,
   selectStartTab,
   setEntryTab,
-  setOptionsDialogOpen,
   setConfirmationDialog,
   updateLocalAiPacingMode,
   presentMatchStartLogo,
@@ -63,17 +56,14 @@ export function matchLifecycle({
   feedback: MatchFeedback;
   transitions: MatchTransitions;
   session: SessionInfo | null;
-  sessionRef: { current: SessionInfo | null };
-  lobby: LobbyClientPayload | null;
   payload: ClientPayload | null;
-  closeSocket: () => void;
+  closeSocket: (reason?: "leave") => void;
   setConnection: (state: "offline") => void;
   setRecentSession: (recent: RecentSessionInfo | null) => void;
   setSeriesTransitioning: (value: boolean) => void;
   setDismissedResultKey: (key: null) => void;
   selectStartTab: (tab: "host" | "resume") => void;
   setEntryTab: (tab: "play") => void;
-  setOptionsDialogOpen: (value: boolean) => void;
   setConfirmationDialog: (dialog: ConfirmationDialogRequest) => void;
   updateLocalAiPacingMode: (mode: "manual") => void;
   presentMatchStartLogo: (id: string) => void;
@@ -83,26 +73,94 @@ export function matchLifecycle({
   isAiVsAiMatch: boolean;
 }) {
   const { noticeT, setNotice, localizedUserError } = feedback;
-  const { showView, setSession, openHost } = transitions;
-  function applyRemotePayload(remotePayload: MatchView) {
+  const { showView, setSession, openHost, sessionState, storage } = transitions;
+  const refreshRecentSession = () => {
+    const recent = storage.readRecent();
+    if (recent.ok) setRecentSession(recent.value);
+  };
+  const binding = sessionState.captureSession();
+  const isCurrentSession = () =>
+    session !== null &&
+    binding.session === session &&
+    sessionState.isCurrent(binding);
+  function completeLobbyCancellation() {
+    const { view } = sessionState.getSnapshot();
     if (
+      !isCurrentSession() ||
+      view?.matchStatus !== "cancelled" ||
+      "playerView" in view
+    )
+      return;
+    returnToMatchCreation();
+    const reason = view.lifecycleResult?.reason;
+    if (reason === "series_abandoned") {
+      setNotice(noticeT("seriesAbandoned"));
+      return view;
+    }
+    if (reason === "series_timeout" || reason === "series_forfeit") {
+      setNotice(
+        noticeT(
+          reason === "series_timeout"
+            ? "seriesWonByTimeout"
+            : view.lifecycleResult?.actorSide === view.side
+              ? "seriesForfeited"
+              : "seriesWonByForfeit",
+        ),
+      );
+      return view;
+    }
+    setNotice(
+      noticeT(
+        view.lifecycleResult?.reason === "host_timeout"
+          ? "lobbyHostTimedOut"
+          : view.lifecycleResult && view.lifecycleResult.actorSide !== view.side
+            ? "hostCancelledLobby"
+            : "lobbyCancelled",
+      ),
+    );
+    return view;
+  }
+  function applyRemotePayload(remotePayload: MatchView) {
+    if (!session || !isCurrentSession()) return false;
+    if (
+      remotePayload.matchId !== session.matchId ||
+      remotePayload.side !== session.side
+    ) {
+      setNotice(localizedUserError({ code: "wrong_session" }));
+      return false;
+    }
+    const previousView = sessionState.getSnapshot().view;
+    const accepted = showView(remotePayload, binding);
+    // A successful action remains acknowledged if its snapshot was overtaken.
+    // Recovery and terminal effects always use the accepted current view.
+    const currentView = sessionState.getSnapshot().view;
+    if (
+      accepted &&
       "playerView" in remotePayload &&
-      lobby?.matchId === remotePayload.matchId
+      previousView &&
+      !("playerView" in previousView) &&
+      previousView.matchId === remotePayload.matchId
     )
       presentMatchStartLogo(remotePayload.matchId);
-    showView(remotePayload);
-    if (session) {
-      updateSessionRecovery(session, remotePayload);
-      setRecentSession(loadRecentSession());
+    if (completeLobbyCancellation()) return true;
+    if (currentView) {
+      storage.update(session, currentView);
+      refreshRecentSession();
     }
-    if (isInvalidatingTerminalStatus(remotePayload.matchStatus)) {
-      if (!session) clearStoredSession();
+    if (currentView && isInvalidatingTerminalStatus(currentView.matchStatus)) {
       closeSocket();
       setConnection("offline");
     }
+    return true;
   }
   const startNextSeriesGame = async () => {
-    if (!session || !canStartNextSeriesGame || seriesTransitioning) return;
+    if (
+      !session ||
+      !isCurrentSession() ||
+      !canStartNextSeriesGame ||
+      seriesTransitioning
+    )
+      return;
     setSeriesTransitioning(true);
     setNotice("");
     try {
@@ -114,20 +172,22 @@ export function matchLifecycle({
           displayName: session.displayName,
         },
       );
-      if (sessionRef.current !== session) return;
+      if (!isCurrentSession()) return;
       if (next.error) {
         setNotice(localizedUserError(next.error));
         return;
       }
-      openHost(next, session.displayName);
-      removeRecentSession(session);
+      const view = openHost(next, session.displayName);
+      storage.removeRecent(session);
       setDismissedResultKey(null);
-      setNotice(
-        noticeT(next.joinUrl ? "nextSeriesCreatedShare" : "nextSeriesCreated"),
-      );
+      if ("playerView" in view)
+        setNotice(
+          noticeT(
+            next.joinUrl ? "nextSeriesCreatedShare" : "nextSeriesCreated",
+          ),
+        );
     } catch {
-      if (sessionRef.current === session)
-        setNotice(noticeT("nextSeriesFailed"));
+      if (isCurrentSession()) setNotice(noticeT("nextSeriesFailed"));
     } finally {
       setSeriesTransitioning(false);
     }
@@ -136,32 +196,82 @@ export function matchLifecycle({
   async function finish(
     action: "cancel" | "leave" | "forfeit",
     failure: "matchCancelFailed" | "lobbyLeaveFailed" | "forfeitFailed",
+    scope?: "game" | "series" | "between_games",
   ) {
-    if (!session || sessionRef.current !== session) return;
+    if (!session || !isCurrentSession()) return;
     let result: LifecycleActionResponse;
     try {
       result = await postJson<LifecycleActionResponse>(
         `/api/matches/${encodeURIComponent(session.matchId)}/${action}`,
-        { side: session.side, sessionToken: session.sessionToken },
+        {
+          side: session.side,
+          sessionToken: session.sessionToken,
+          ...(scope && { scope }),
+        },
       );
     } catch {
-      if (sessionRef.current === session) setNotice(noticeT(failure));
+      // The server broadcasts the committed cancellation before replying over HTTP.
+      if (action === "cancel") {
+        const confirmed = completeLobbyCancellation();
+        if (confirmed) return confirmed;
+      }
+      if (isCurrentSession()) setNotice(noticeT(failure));
       return;
     }
-    if (sessionRef.current !== session) return;
+    if (!isCurrentSession()) return;
     if (!result.ok) {
       setNotice(localizedUserError(result.error));
       return;
     }
-    applyRemotePayload(result.actorPayload);
-    return result.actorPayload;
+    if (applyRemotePayload(result.actorPayload)) return result.actorPayload;
   }
+  const forfeitBetweenGames = async () => {
+    if (!isCurrentSession() || seriesTransitioning) return;
+    setSeriesTransitioning(true);
+    try {
+      await finish("forfeit", "forfeitFailed", "between_games");
+    } finally {
+      if (isCurrentSession()) setSeriesTransitioning(false);
+    }
+  };
+
   const cancelMatchLifecycle = async () => {
-    if (!(await finish("cancel", "matchCancelFailed"))) return;
+    const { view } = sessionState.getSnapshot();
+    if (view && !("playerView" in view) && (view.seriesJoinDeadline || view.seriesWaitPaused)) {
+      setConfirmationDialog({
+        title: noticeT("forfeitSeriesTitle"),
+        message: noticeT("betweenGamesConfirm"),
+        confirmLabel: noticeT("forfeitSeriesLabel"),
+        tone: "danger",
+        onConfirm: forfeitBetweenGames,
+      });
+      return;
+    }
+    const actor = await finish("cancel", "matchCancelFailed");
+    if (!actor || !("playerView" in actor)) return;
     setNotice(
       noticeT(isAiVsAiMatch ? "simulationCancelled" : "matchCancelled"),
     );
   };
+
+  // The host tab alone owns the session. Recheck the live snapshot before
+  // sending a request from the other tab, even between React renders.
+  async function cancelPracticeLobby(matchId: string, version: number) {
+    const { view } = sessionState.getSnapshot();
+    if (
+      !isCurrentSession() ||
+      !view ||
+      "playerView" in view ||
+      view.matchId !== matchId ||
+      view.matchVersion !== version ||
+      (view.matchStatus !== "pending" && view.matchStatus !== "ready_check") ||
+      !view.startLobby ||
+      playerSlotForSide(view.startLobby, view.side) !== "player_a"
+    )
+      return false;
+    const actor = await finish("cancel", "matchCancelFailed");
+    return actor?.matchStatus === "cancelled";
+  }
 
   const leaveMatchLifecycle = async () => {
     if (!session) {
@@ -179,7 +289,7 @@ export function matchLifecycle({
     setNotice(noticeT("lobbyLeftTerminal"));
   };
 
-  const forfeitMatch = async () => {
+  const forfeitMatch = async (scope: "game" | "series") => {
     if (
       !session ||
       !payload ||
@@ -187,8 +297,12 @@ export function matchLifecycle({
       payload.winner
     )
       return;
-    if (!(await finish("forfeit", "forfeitFailed"))) return;
-    setNotice(noticeT("forfeited"));
+    const result = await finish("forfeit", "forfeitFailed", scope);
+    if (!result || result.lifecycleResult?.actorSide !== session.side) return;
+    const conceded =
+      "playerView" in result &&
+      result.resultSummary?.series?.seriesDecision === "forfeit";
+    setNotice(noticeT(conceded ? "seriesForfeited" : "forfeited"));
   };
 
   const requestForfeitMatch = () => {
@@ -199,12 +313,41 @@ export function matchLifecycle({
       payload.winner
     )
       return;
+    const game = payload.seriesGame;
+    if (!game) {
+      setConfirmationDialog({
+        title: noticeT("forfeitTitle"),
+        message: noticeT("forfeitMessage"),
+        confirmLabel: noticeT("forfeitConfirm"),
+        tone: "danger",
+        onConfirm: () => forfeitMatch("game"),
+      });
+      return;
+    }
     setConfirmationDialog({
-      title: noticeT("forfeitTitle"),
-      message: noticeT("forfeitMessage"),
-      confirmLabel: noticeT("forfeitConfirm"),
+      title: noticeT("forfeitChoiceTitle", {
+        game: game.gameNumber,
+        total: game.gamesPlanned,
+      }),
+      message: noticeT(
+        game.gameNumber === game.gamesPlanned
+          ? "forfeitLastGame"
+          : "forfeitCurrentGame",
+      ),
+      confirmLabel: noticeT("forfeitGameLabel"),
       tone: "danger",
-      onConfirm: forfeitMatch,
+      onConfirm: () => forfeitMatch("game"),
+      alternative: {
+        label: noticeT("forfeitSeriesLabel"),
+        onSelect: () =>
+          setConfirmationDialog({
+            title: noticeT("forfeitSeriesTitle"),
+            message: noticeT("forfeitSeriesMessage"),
+            confirmLabel: noticeT("forfeitSeriesLabel"),
+            tone: "danger",
+            onConfirm: () => forfeitMatch("series"),
+          }),
+      },
     });
   };
 
@@ -221,7 +364,7 @@ export function matchLifecycle({
   };
 
   const setRetentionProtection = async (protectedValue: boolean) => {
-    if (!session) return;
+    if (!session || !isCurrentSession()) return;
     let result: RetentionProtectionResponse;
     try {
       result = await postJson<RetentionProtectionResponse>(
@@ -233,10 +376,10 @@ export function matchLifecycle({
         },
       );
     } catch {
-      if (sessionRef.current === session) setNotice(noticeT("retentionFailed"));
+      if (isCurrentSession()) setNotice(noticeT("retentionFailed"));
       return;
     }
-    if (sessionRef.current !== session) return;
+    if (!isCurrentSession()) return;
     if (!result.ok) {
       setNotice(
         "error" in result
@@ -245,14 +388,14 @@ export function matchLifecycle({
       );
       return;
     }
-    applyRemotePayload(result.payload);
+    if (!applyRemotePayload(result.payload)) return;
     setNotice(
       noticeT(protectedValue ? "retentionProtected" : "retentionUnprotected"),
     );
   };
 
   const recreateMatch = async () => {
-    if (!session) return;
+    if (!session || !isCurrentSession()) return;
     let recreated: CreateMatchResponse | LifecycleActionResponse;
     try {
       recreated = await postJson<CreateMatchResponse | LifecycleActionResponse>(
@@ -264,10 +407,10 @@ export function matchLifecycle({
         },
       );
     } catch {
-      if (sessionRef.current === session) setNotice(noticeT("recreateFailed"));
+      if (isCurrentSession()) setNotice(noticeT("recreateFailed"));
       return;
     }
-    if (sessionRef.current !== session) return;
+    if (!isCurrentSession()) return;
     if ("error" in recreated && recreated.error) {
       setNotice(localizedUserError(recreated.error));
       return;
@@ -276,28 +419,19 @@ export function matchLifecycle({
       setNotice(noticeT("recreateUnavailable"));
       return;
     }
-    openHost(recreated, session.displayName);
+    const view = openHost(recreated, session.displayName);
     setDismissedResultKey(null);
     setEntryTab("play");
-    setNotice(noticeT(recreated.joinUrl ? "recreatedShare" : "recreated"));
+    setNotice(
+      "playerView" in view
+        ? noticeT(recreated.joinUrl ? "recreatedShare" : "recreated")
+        : "",
+    );
   };
 
-  const returnToSetupFromLobby = () => {
-    if (!session || !lobby) {
-      leaveMatch();
-      setEntryTab("play");
-      return;
-    }
-    const isHost = lobby.startLobby
-      ? playerSlotForSide(lobby.startLobby, lobby.side) === "player_a"
-      : true;
-    if (isHost) void cancelMatchLifecycle();
-    else void leaveMatchLifecycle();
-  };
   const clearMatchView = () => {
-    closeSocket();
+    closeSocket("leave");
     setSession(null);
-    showView(null);
     setConnection("offline");
     setSeriesTransitioning(false);
     setDismissedResultKey(null);
@@ -305,9 +439,9 @@ export function matchLifecycle({
   };
 
   const leaveMatch = () => {
-    clearStoredSession(session ?? undefined);
-    if (session) removeRecentSession(session);
-    setRecentSession(loadRecentSession());
+    storage.clear(session ?? undefined);
+    if (session) storage.removeRecent(session);
+    refreshRecentSession();
     clearMatchView();
   };
 
@@ -318,21 +452,51 @@ export function matchLifecycle({
   };
 
   const returnToStartFromGame = () => {
-    if (!session || !payload || !canStartNextSeriesGame) {
+    if (
+      !session ||
+      !payload ||
+      (!canStartNextSeriesGame && !payload.matchChatAvailable)
+    ) {
       returnToMatchCreation();
       return;
     }
-    updateSessionRecovery(session, payload);
-    setRecentSession(loadRecentSession());
+    storage.update(session, payload);
+    refreshRecentSession();
     clearMatchView();
     setEntryTab("play");
     selectStartTab("resume");
   };
 
-  const copyJoinLink = async () => {
-    if (!session?.joinUrl) return;
-    const copied = await copyTextToClipboard(session.joinUrl);
-    setNotice(noticeT(copied ? "joinLinkCopied" : "copyFailed"));
+  const renewJoinLink = async (): Promise<string | undefined> => {
+    if (!session || session.joinUrl || !isCurrentSession()) return;
+    setNotice("");
+    try {
+      const result = await postJson<
+        { joinUrl: string } | { error: ApiUserErrorPayload }
+      >(`/api/matches/${encodeURIComponent(session.matchId)}/renew-invitation`, {
+        side: session.side,
+        sessionToken: session.sessionToken,
+      });
+      if (
+        !isCurrentSession() ||
+        sessionState.getSnapshot().view?.matchStatus !== "pending"
+      )
+        return;
+      if ("error" in result) {
+        setNotice(localizedUserError(result.error));
+        return;
+      }
+      return result.joinUrl;
+    } catch {
+      if (isCurrentSession()) setNotice(noticeT("renewJoinLinkFailed"));
+    }
+  };
+
+  const copyJoinLink = async (url: string) => {
+    if (!isCurrentSession()) return;
+    const copied = await copyTextToClipboard(url);
+    if (isCurrentSession())
+      setNotice(noticeT(copied ? "joinLinkCopied" : "copyFailed"));
   };
 
   const copyReconnectLink = async () => {
@@ -341,28 +505,18 @@ export function matchLifecycle({
     setNotice(noticeT(copied ? "reconnectLinkCopied" : "copyFailed"));
   };
 
-  const discardLocalActiveSession = () => {
-    setConfirmationDialog({
-      title: noticeT("discardSessionTitle"),
-      message: noticeT("discardSessionMessage"),
-      confirmLabel: noticeT("discardSessionConfirm"),
-      tone: "danger",
-      onConfirm: () => {
-        setOptionsDialogOpen(false);
-        leaveMatch();
-      },
-    });
-  };
   return {
     startNextSeriesGame,
+    forfeitBetweenGames,
     cancelMatchLifecycle,
+    completeLobbyCancellation,
+    cancelPracticeLobby,
     leaveMatchLifecycle,
     recreateMatch,
     leaveMatch,
-    returnToSetupFromLobby,
     copyJoinLink,
+    renewJoinLink,
     copyReconnectLink,
-    discardLocalActiveSession,
     returnToStartFromGame,
     requestForfeitMatch,
     requestCancelSimulation,

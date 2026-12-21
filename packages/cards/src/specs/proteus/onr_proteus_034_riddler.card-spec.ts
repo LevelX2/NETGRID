@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Poseur d’énigmes",
+        rulesText:
+          "[2]: Poseur d’énigmes gagne une routine « *Mettez fin au piratage. » pour cette rencontre. N’utilisez cette capacité que lorsque le Runner rencontre Poseur d’énigmes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("encounter_add_end_run_subroutine"),
+            actionLabel: "Ajouter une routine de fin de piratage",
+          },
+        ],
+      },
       de: {
         title: "Rätselsteller",
         rulesText:

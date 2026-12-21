@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[0]: Break wall subroutine.\n\n[X]: +X strength, and forgo your next X actions.",
     localizations: {
+      fr: {
+        title: "Torture japonaise à l’eau",
+        rulesText:
+          "[0]: Neutralisez une routine de Mur.\n\n[X]: +X en force, et renoncez à vos X prochaines actions.",
+      },
       de: {
         title: "Steter Tropfen",
         rulesText:

@@ -70,10 +70,13 @@ export function applyMaintenanceBundleSemantics(
         : undefined;
     if (price === undefined || !Number.isSafeInteger(price) || price < 0)
       return candidate;
-    credits += Math.max(
-      e.payment.minimumPerTarget,
-      price - e.payment.reductionPerTarget,
-    );
+    credits +=
+      e.payment.kind === "fixed_per_target"
+        ? e.payment.credits
+        : Math.max(
+            e.payment.minimumPerTarget,
+            price - e.payment.reductionPerTarget,
+          );
   }
   if (
     credits !== action.payload.maintenanceRepairCredits ||
@@ -97,7 +100,7 @@ export function applyMaintenanceBundleSemantics(
     confidence: "high",
     evidence: [
       ...candidate.evidence,
-      "Exact canonical printed-price maintenance repair offer; target benefit remains plan-owned",
+      "Exact canonical maintenance repair offer; target benefit remains plan-owned",
     ],
   };
 }

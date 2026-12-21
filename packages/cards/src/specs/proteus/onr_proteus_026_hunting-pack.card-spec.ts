@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       'For each rezzed piece of ice installed outside Hunting Pack, Hunting Pack has one subroutine as follows: "*Trace 5-If trace is successful, give Runner a tag."',
     localizations: {
+      fr: {
+        title: "Meute de chasse",
+        rulesText:
+          "Pour chaque glace rezzée installée plus à l’extérieur que « Meute de chasse » sur ce fort, cette glace a la routine suivante : « *Trace 5 – Si la Trace réussit, donnez un tag au Runner. »",
+      },
       de: {
         title: "Jagdmeute",
         rulesText:

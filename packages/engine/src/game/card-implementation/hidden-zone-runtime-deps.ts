@@ -1,4 +1,10 @@
-import type { LegalAction } from "@netgrid/shared";
+import {
+  RandomPurposeCode,
+  type LegalAction,
+  type RandomPurpose,
+} from "@netgrid/shared";
+import { shuffleStateIds } from "../state/draw-random";
+import { shuffleRunnerStackAndRefreshZones } from "../hidden-zone/runner-stack-shuffle";
 import { microtechHostedProgramIds } from "../state/microtech-backup";
 import {
   moveTopHostedProgramToGripForCardImplementation,
@@ -39,6 +45,43 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
   host: HiddenZoneRuntimeDepsHost,
 ): HiddenZoneCardImplementationRuntimeDeps {
   return {
+    shuffleRunnerPile: (state, action, sourceId, sourceDefinitionId, pile) => {
+      if (
+        action.side !== "runner" ||
+        action.type !== "activated_card_ability" ||
+        action.source !== sourceId ||
+        state.cardInstances[sourceId]?.owner !== "runner" ||
+        state.cardInstances[sourceId]?.definitionId !== sourceDefinitionId
+      )
+        throw Error("runner_pile_shuffle_source_unbound");
+      const purpose: RandomPurpose = [
+        RandomPurposeCode.RunnerPileShuffle,
+        sourceDefinitionId,
+        state.stateVersion,
+        pile === "stack" ? 0 : 1,
+      ];
+      if (pile === "stack") {
+        const source = state.runner.stack;
+        state.runner.stack = shuffleRunnerStackAndRefreshZones({
+          stack: source,
+          cardInstances: state.cardInstances,
+          shuffle: (cards) => shuffleStateIds(state, cards, purpose),
+        }).shuffledStack;
+      } else {
+        state.runner.heap = shuffleStateIds(
+          state,
+          [...state.runner.heap],
+          purpose,
+        );
+      }
+      return {
+        publicPayload: {
+          runnerPileShuffled: pile,
+          runnerPileShuffleCount: state.runner[pile].length,
+          ...(pile === "stack" ? { hiddenZoneBarrier: true } : {}),
+        },
+      };
+    },
     startPrivateLook: (
       state,
       legalAction,
@@ -191,6 +234,8 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
       shuffleAfterwards,
       optional,
       installFoundCard,
+      selectionCount,
+      distinctTitleLimit,
     ) =>
       startSearchStackToGripActivation(
         host.hiddenZone.searchActivationHandlerHost(state, legalAction),
@@ -202,6 +247,8 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
           shuffleAfterwards,
           ...(optional ? { optional: true } : {}),
           ...(installFoundCard ? { installFoundCard: true } : {}),
+          ...(selectionCount === undefined ? {} : { selectionCount }),
+          ...(distinctTitleLimit === undefined ? {} : { distinctTitleLimit }),
         },
       ),
     moveTopTrashToGrip: (

@@ -1,4 +1,8 @@
-import { isApiMatchCardPool, isRunId } from "@netgrid/shared";
+import {
+  ACCOUNT_MATCH_STATUSES,
+  isApiMatchCardPool,
+  isRunId,
+} from "@netgrid/shared";
 import { createHash, randomBytes } from "node:crypto";
 import {
   closeSync,
@@ -14,6 +18,14 @@ import {
 } from "node:fs";
 import { dirname, basename, join, resolve } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { reportPerformanceFailure } from "@netgrid/ai/deck-performance-local";
+import {
+  captureDeckVersions,
+  matchPerformanceTarget,
+  initializeMatchPerformance,
+  saveMeasurement,
+  type MatchPerformanceTarget,
+} from "./deck-performance";
 import type { DeckSnapshot } from "@netgrid/decks";
 import { hashState } from "@netgrid/engine";
 import {
@@ -49,7 +61,11 @@ import {
 import { SIDE_PAYLOAD_EVENT_TAIL_LIMIT } from "./multiplayer-payload";
 import { advancePublicEventHistory, initialPublicEventHistory, isStoredPublicEventHistory, type StoredPublicEventHistory } from "./public-event-history";
 import { preserveStoppedSqliteTarget } from "./storage-restore-snapshot";
-import { isStateSnapshotId, type StateSnapshotId } from "./state-snapshot-id";
+import {
+  INITIAL_STATE_SNAPSHOT_ID,
+  isStateSnapshotId,
+  type StateSnapshotId,
+} from "./state-snapshot-id";
 
 export const SQLITE_STORAGE_SCHEMA_VERSION = 13;
 export const SQLITE_STORAGE_FORMAT = "netgrid_multiplayer_sqlite";
@@ -163,8 +179,14 @@ export type StorageHealth = {
 
 export type SqliteMatchStorageOptions = {
   dbPath: string;
+  performanceTarget?: MatchPerformanceTarget;
+  performanceReadOnly?: true;
   backupDir?: string;
-  initialCleanupPolicy?: { enabled: boolean; olderThanDays: number };
+  initialCleanupPolicy?: {
+    enabled: boolean;
+    olderThanDays: number;
+    vacuumAfter?: boolean;
+  };
 };
 
 export type BackupManifest = {
@@ -619,6 +641,43 @@ export function configureSqliteConnection(
   if (options.enableWal) database.exec("PRAGMA journal_mode = WAL");
 }
 
+const ACCOUNT_REGISTRATION_INVITE_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS account_verified_emails (
+    account_id TEXT PRIMARY KEY REFERENCES accounts(account_id) ON DELETE CASCADE,
+    email TEXT NOT NULL UNIQUE,
+    verified_at TEXT NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS account_registration_invites (
+    invite_id TEXT PRIMARY KEY,
+    invite_token_hash TEXT NOT NULL UNIQUE,
+    created_by_account_id TEXT NOT NULL REFERENCES accounts(account_id) ON DELETE CASCADE,
+    created_at TEXT NOT NULL,
+    expires_at TEXT,
+    used_at TEXT,
+    revoked_at TEXT,
+    admin_note TEXT NOT NULL DEFAULT '',
+    redeemed_by_account_id TEXT REFERENCES accounts(account_id) ON DELETE SET NULL
+  );
+`;
+
+function ensureRegistrationInvites(db: DatabaseSync): void {
+  // Upgrade the original 72-hour invitations in place, preserving their hashes.
+  // Expired, revoked and consumed links must never be reactivated.
+  runSqliteTransaction(db, () => {
+    db.exec(ACCOUNT_REGISTRATION_INVITE_SCHEMA);
+    const columns = db.prepare("PRAGMA table_info(account_registration_invites)").all();
+    if (columns.some(col => col.name === "expires_at" && col.notnull === 1)) {
+      db.exec(`ALTER TABLE account_registration_invites ALTER COLUMN expires_at DROP NOT NULL;
+        UPDATE account_registration_invites SET expires_at=NULL
+        WHERE used_at IS NULL AND revoked_at IS NULL AND julianday(expires_at)>julianday('now');`);
+    }
+    if (!columns.some(col => col.name === "admin_note"))
+      db.exec("ALTER TABLE account_registration_invites ADD COLUMN admin_note TEXT NOT NULL DEFAULT ''");
+    if (!columns.some(col => col.name === "redeemed_by_account_id"))
+      db.exec("ALTER TABLE account_registration_invites ADD COLUMN redeemed_by_account_id TEXT REFERENCES accounts(account_id) ON DELETE SET NULL");
+  });
+}
+
 const ACCOUNT_UI_PREFERENCES_SCHEMA = `
   CREATE TABLE IF NOT EXISTS account_ui_preferences (
     account_id TEXT PRIMARY KEY,
@@ -667,6 +726,7 @@ export function openSqliteAccountDatabase(options: {
         "Die Kontodatenbank nutzt kein unterstütztes Kontoschema.",
       );
     runSqliteStorageOperation(() => db.exec(ACCOUNT_UI_PREFERENCES_SCHEMA));
+    ensureRegistrationInvites(db);
     return db;
   } catch (error) {
     db.close();
@@ -746,6 +806,7 @@ function isTransientSqliteLockError(error: unknown): boolean {
 }
 
 export class SqliteMatchStorage implements MultiplayerStorage {
+  private readonly performanceTarget: MatchPerformanceTarget | undefined;
   private readonly db: DatabaseSync;
   private readonly dbPath: string;
   private readonly backupDir: string;
@@ -754,6 +815,19 @@ export class SqliteMatchStorage implements MultiplayerStorage {
   constructor(options: SqliteMatchStorageOptions) {
     this.dbPath = resolve(options.dbPath);
     this.backupDir = resolve(options.backupDir ?? DEFAULT_STORAGE_BACKUP_DIR);
+    if (options.performanceReadOnly) {
+      this.db = new DatabaseSync(this.dbPath, { readOnly: true });
+      this.db.exec("PRAGMA query_only=ON; PRAGMA busy_timeout=15000");
+      return;
+    }
+    this.performanceTarget =
+      options.performanceTarget ?? matchPerformanceTarget(this.dbPath);
+    if (
+      this.performanceTarget &&
+      resolve(this.performanceTarget.path) === this.dbPath
+    )
+      throw Error("performance_source_equals_target");
+    if (this.performanceTarget) initializeMatchPerformance(this.performanceTarget);
     mkdirSync(dirname(this.dbPath), { recursive: true });
     mkdirSync(this.backupDir, { recursive: true });
     let openedDb: DatabaseSync | undefined;
@@ -762,6 +836,11 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       this.db = openedDb;
       configureSqliteConnection(this.db);
       this.ensureSchema();
+      this.db.exec(`CREATE TABLE IF NOT EXISTS performance_origins (
+        match_id TEXT PRIMARY KEY REFERENCES matches(match_id) ON DELETE CASCADE,
+        revision TEXT NOT NULL, channel TEXT NOT NULL, purpose TEXT NOT NULL,
+        decks TEXT NOT NULL CHECK(json_valid(decks))
+      ) STRICT`);
       this.db.exec("PRAGMA journal_mode = WAL");
       this.initializeCleanupPolicy(options.initialCleanupPolicy);
       this.backfillExistingMatchesAsPublic();
@@ -778,7 +857,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
   private initializeCleanupPolicy(
     initial: SqliteMatchStorageOptions["initialCleanupPolicy"],
   ): void {
-    if (!initial || this.meta("maintenance_cleanup_policy_json")) return;
+    if (!initial || this.meta("maintenance_cleanup_policy_json") !== undefined)
+      return;
     const now = new Date().toISOString();
     const policy = normalizeCleanupPolicy(initial, now);
     this.setMeta(
@@ -786,6 +866,166 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       JSON.stringify(policy),
       now,
     );
+  }
+
+  performanceInventory() {
+    return this.db
+      .prepare(
+        `SELECT match_id AS id, status, state_version AS version,
+      state_hash AS hash FROM matches ORDER BY match_id`,
+      )
+      .all() as Array<{
+      id: string;
+      status: string;
+      version: number | null;
+      hash: string | null;
+    }>;
+  }
+
+  reconcilePerformance(
+    matchId: string,
+    target: MatchPerformanceTarget,
+    explicitRevision?: string,
+  ) {
+    if (resolve(target.path) === this.dbPath)
+      throw Error("performance_source_equals_target");
+    const row = this.db
+      .prepare(`${SELECT_MATCH_STATE} WHERE m.match_id=?`)
+      .get(matchId) as MatchStateRow | undefined;
+    if (!row?.gameStateJson) throw Error("performance_match_missing");
+    const origin = this.db
+      .prepare(
+        "SELECT 1 FROM sqlite_schema WHERE type='table' AND name='performance_origins'",
+      )
+      .get()
+      ? this.db
+          .prepare(
+            "SELECT revision,channel,purpose,decks FROM performance_origins WHERE match_id=?",
+          )
+          .get(matchId)
+      : undefined;
+    if (
+      origin &&
+      (origin.channel !== target.channel ||
+        (explicitRevision && explicitRevision !== origin.revision))
+    )
+      throw Error("performance_origin_mismatch");
+    const revision = origin?.revision ?? explicitRevision;
+    if (
+      typeof revision !== "string" ||
+      !/^[a-f0-9]{40}(?:\+local-[a-f0-9]{16})?$/.test(revision)
+    )
+      throw Error("performance_revision_missing");
+    const purpose = origin?.purpose ?? "play";
+    if (
+      purpose !== "play" &&
+      purpose !== "training" &&
+      purpose !== "reference" &&
+      purpose !== "diagnostic"
+    )
+      throw Error("performance_purpose_invalid");
+    const record = JSON.parse(row.recordJson) as StoredMatch;
+    record.gameState = decodeStoredGameState(row.gameStateJson);
+    const decks = this.db
+      .prepare(
+        "SELECT private_deck_snapshots_json AS snapshots FROM private_deck_snapshots WHERE match_id=?",
+      )
+      .get(matchId);
+    if (!decks || typeof decks.snapshots !== "string")
+      throw Error("performance_decks_missing");
+    record.privateDeckSnapshots = JSON.parse(decks.snapshots);
+    const binding = this.db
+      .prepare("SELECT seed,state_hash,status FROM matches WHERE match_id=?")
+      .get(matchId);
+    if (
+      !binding ||
+      record.match.matchId !== matchId ||
+      record.gameState.matchId !== matchId ||
+      record.gameState.seed !== (binding.seed ?? matchId) ||
+      hashState(record.gameState) !== binding.state_hash ||
+      binding.status !== record.match.status ||
+      record.gameState.stateVersion !== row.stateVersion ||
+      row.engineEventCount !== record.gameState.stateVersion + 1
+    )
+      throw Error("performance_journal_mismatch");
+    const versions = origin ? JSON.parse(String(origin.decks)) : undefined;
+    if (origin && !versions) throw Error("performance_deck_origin_mismatch");
+    // A resumed game keeps its original revision. Never attach the new process's build number.
+    return saveMeasurement(
+      this,
+      record,
+      {
+        path: target.path,
+        channel: target.channel,
+        revision,
+        purpose,
+        ...(target.revision === revision && target.buildNumber
+          ? { buildNumber: target.buildNumber }
+          : {}),
+      },
+      versions,
+    );
+  }
+
+  private measureTerminal(record: StoredMatch) {
+    if (
+      !this.performanceTarget ||
+      !record.gameState ||
+      (!record.gameState.stateVersion && !record.resultSnapshot) ||
+      !["finished", "forfeited", "abandoned", "cancelled"].includes(
+        record.match.status,
+      )
+    )
+      return;
+    try {
+      this.reconcilePerformance(record.match.matchId, this.performanceTarget);
+    } catch (error) {
+      // The match is committed. A failed transfer remains subject to the deletion gate.
+      reportPerformanceFailure(error);
+    }
+  }
+
+  /** Private, committed branch only. Stream one pre-action state at a time,
+   * without hydrating decision traces, receipts or public history. */
+  *performanceFrames(matchId: string) {
+    const rows = this.db.prepare(`
+      SELECT e.event_id AS eventId, e.event_json AS eventJson,
+             s.game_state_json AS beforeJson, s.state_hash AS beforeHash
+      FROM engine_events e LEFT JOIN state_snapshots s
+        ON s.match_id=e.match_id AND s.snapshot_id=2*e.event_index
+      WHERE e.match_id=? AND e.event_index>0 ORDER BY e.event_index
+    `).iterate(matchId);
+    for (const row of rows) {
+      if (
+        typeof row.beforeJson !== "string" || typeof row.beforeHash !== "string" ||
+        typeof row.eventId !== "number" || typeof row.eventJson !== "string"
+      )
+        throw Error("performance_snapshot_missing");
+      yield {
+        before: decodeStoredGameState(row.beforeJson),
+        beforeHash: row.beforeHash,
+        event: decodeStoredEngineEvent({
+          eventId: row.eventId, eventJson: row.eventJson,
+        }),
+      };
+    }
+  }
+
+  loadPerformanceDeckVersions(matchId: string) {
+    if (
+      !this.db
+        .prepare("SELECT 1 FROM sqlite_schema WHERE name='performance_origins'")
+        .get()
+    )
+      return undefined;
+    const row = this.db
+      .prepare("SELECT decks FROM performance_origins WHERE match_id=?")
+      .get(matchId);
+    return row
+      ? (JSON.parse(String(row.decks)) as ReturnType<
+          typeof captureDeckVersions
+        >)
+      : undefined;
   }
 
   async load(
@@ -836,6 +1076,33 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     });
   }
 
+  async saveCardOrders(record: StoredMatchWithStorageFlags): Promise<void> {
+    const baseline = record[CONNECTION_BASELINE];
+    if (!baseline || !record.cardOrders)
+      throw new StorageError(
+        "stored_match_invalid",
+        "Fehlende Basis der Kartenanordnung.",
+      );
+    // No activity timestamp, clock, journal, snapshot or game version changes.
+    const result = this.db
+      .prepare(
+        `UPDATE matches SET record_json = json_set(record_json, '$.cardOrders', json(?))
+       WHERE match_id = ? AND match_version = ? AND state_version = ? AND record_json = ?`,
+      )
+      .run(
+        JSON.stringify(record.cardOrders),
+        record.match.matchId,
+        baseline.matchVersion,
+        baseline.stateVersion,
+        baseline.recordJson,
+      );
+    if (Number(result.changes) !== 1)
+      throw new StorageError(
+        "action_persistence_conflict",
+        "Veraltete Basis der Kartenanordnung.",
+      );
+  }
+
   async saveConnection(
     record: StoredMatchWithStorageFlags,
     input: ConnectionPersistenceInput,
@@ -851,7 +1118,9 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         "Verbindung benötigt eine gültige Lade-Baseline und Session.",
       );
     }
-    const lobby = input.kind === "countdown_cancelled" ? record.startLobby : undefined;
+    const hostChanged = input.kind === "lobby_host";
+    const matchChanged = hostChanged || input.kind === "series_pause";
+    const lobby = hostChanged || input.kind === "countdown_cancelled" ? record.startLobby : undefined;
     if (input.kind === "countdown_cancelled" && !lobby) {
       throw new StorageError(
         "stored_match_invalid",
@@ -870,6 +1139,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         const { status, matchVersion, updatedAt, playerClock } = record.match;
         const resultSnapshot = record.resultSnapshot;
         const jsonUpdates = [
+          ...(matchChanged ? ["'$.match', json(@changedMatch)"] : []),
           "'$.match.status', @status",
           "'$.match.matchVersion', @matchVersion",
           "'$.match.updatedAt', @updatedAt",
@@ -893,6 +1163,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           expectedStateVersion: baseline.stateVersion,
           expectedUpdatedAt: baseline.updatedAt,
           ...(playerClock ? { clock: JSON.stringify(playerClock) } : {}),
+          ...(matchChanged ? { changedMatch: JSON.stringify(record.match) } : {}),
           ...(lobby ? { lobby: JSON.stringify(lobby) } : {}),
           ...(resultSnapshot ? { result: JSON.stringify(resultSnapshot) } : {}),
         });
@@ -925,6 +1196,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         }
       }
     });
+    if (input.kind === "time_expired") this.measureTerminal(record);
     if (!hasLiveAiJournal(record))
       this.engineJournalCache.delete(record.match.matchId);
   }
@@ -932,6 +1204,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
   async save(record: StoredMatch): Promise<void> {
     validateStoredMatch(record);
     this.transaction(() => this.saveRecord(record));
+    this.measureTerminal(record);
     if (!hasLiveAiJournal(record))
       this.engineJournalCache.delete(record.match.matchId);
   }
@@ -946,6 +1219,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     }
     const actionState = prepareActionState(record);
     this.transaction(() => this.saveActionDeltaRecord(record, actionState));
+    this.measureTerminal(record);
     if (!hasLiveAiJournal(record))
       this.engineJournalCache.delete(record.match.matchId);
   }
@@ -991,6 +1265,35 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     }));
   }
 
+  async listSeriesIntermissions() {
+    return this.db.prepare(
+      `SELECT match_id AS matchId,
+              json_extract(record_json, '$.match.series.offlineDeadline') AS deadline
+         FROM matches
+        WHERE mode = 'human_vs_human' AND status IN ('finished', 'forfeited')
+          AND json_extract(record_json, '$.match.series.status') = 'between_games'
+          AND json_extract(record_json, '$.match.series.nextMatchId') IS NULL`,
+    ).all() as { matchId: string; deadline: string | null }[];
+  }
+
+  async listLobbyDeadlines() {
+    return this.db
+      .prepare(
+        `SELECT match_id AS matchId,
+                COALESCE(json_extract(record_json, '$.match.series.offlineDeadline'),
+                         json_extract(record_json, '$.match.seriesInactivityDeadline'),
+                         json_extract(record_json, '$.match.seriesJoinDeadline'),
+                         json_extract(record_json, '$.match.hostReturnDeadline')) AS deadline,
+                status = 'pending' AND json_extract(record_json, '$.match.series.previousMatchId') IS NOT NULL AS seriesWait
+           FROM matches
+          WHERE mode = 'human_vs_human'
+            AND status IN (SELECT value FROM json_each(?))
+            AND (json_extract(record_json, '$.match.hostReturnDeadline') IS NOT NULL
+              OR (status = 'pending' AND json_extract(record_json, '$.match.series.previousMatchId') IS NOT NULL))`,
+      )
+      .all(JSON.stringify(ACCOUNT_MATCH_STATUSES)) as { matchId: string; deadline: string | null; seriesWait: number }[];
+  }
+
   async listOpenMatchCandidates(): Promise<StoredMatch[]> {
     const rows = this.db
       .prepare(
@@ -1012,10 +1315,34 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     return rows.map(matchCandidateFromRow);
   }
 
+  async listActiveMatchSummariesByMatchIds(
+    matchIds: readonly string[],
+  ): Promise<Pick<StoredMatch, "match" | "sessions">[]> {
+    if (!matchIds.length) return [];
+    const rows = this.db
+      .prepare(
+        `SELECT json_extract(record_json, '$.match') AS matchJson,
+                json_extract(record_json, '$.sessions') AS sessionsJson
+           FROM matches
+          WHERE status IN (SELECT value FROM json_each(?))
+            AND match_id IN (SELECT value FROM json_each(?))`,
+      )
+      .all(JSON.stringify(ACCOUNT_MATCH_STATUSES), JSON.stringify(matchIds)) as {
+      matchJson: string;
+      sessionsJson: string;
+    }[];
+    return rows.map(({ matchJson, sessionsJson }) => ({
+      match: JSON.parse(matchJson) as StoredMatch["match"],
+      sessions: JSON.parse(sessionsJson) as StoredMatch["sessions"],
+    }));
+  }
+
   async listPublicMatchSummaries(): Promise<PublicMatchListCandidate[]> {
     const rows = this.db
       .prepare(
         `SELECT json_extract(m.record_json, '$.match') AS matchJson,
+                json_extract(m.record_json, '$.startLobby.countdownSeconds') AS countdownSeconds,
+                json_extract(m.record_json, '$.startLobby.preselectedDecks') AS preselectedDecks,
                 json_extract(m.record_json, '$.sessions') AS sessionsJson,
                 json_extract(m.record_json, '$.tokens') AS tokensJson,
                 json_extract(m.record_json, '$.resultSnapshot') AS resultJson,
@@ -1031,6 +1358,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       )
       .all() as Array<{
         matchJson: string;
+        countdownSeconds: 3 | 5 | 10 | null;
+        preselectedDecks: number | null;
         sessionsJson: string;
         tokensJson: string;
         resultJson: string | null;
@@ -1062,6 +1391,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       validateStoredMatchCardPool(match.matchId, match.settings?.cardPool);
       return {
         match,
+        ...(row.countdownSeconds !== null ? { countdownSeconds: row.countdownSeconds } : {}),
+        preselectedDecks: Boolean(row.preselectedDecks),
         sessions: JSON.parse(row.sessionsJson) as StoredMatch["sessions"],
         tokens: JSON.parse(row.tokensJson) as StoredMatch["tokens"],
         hasGameState: Boolean(row.hasGameState),
@@ -2054,6 +2385,27 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     return policy;
   }
 
+  // Revisit deferred compaction on the next pass, even without new deletions.
+  private compactIdleDatabase(): void {
+    const free = this.pragmaNumber("freelist_count");
+    const bytes = free * this.pragmaNumber("page_size");
+    if (
+      bytes < 1024 * 1024 ||
+      (free * 10 < this.pragmaNumber("page_count") && bytes < 64 * 1024 * 1024)
+    )
+      return;
+    if (
+      this.db
+        .prepare(
+          "SELECT 1 FROM matches WHERE status NOT IN (?, ?, ?, ?) LIMIT 1",
+        )
+        .get(...AUTOMATIC_CLEANUP_STATUSES)
+    )
+      return;
+    this.db.exec("VACUUM");
+    this.integrityCheck();
+  }
+
   async runMaintenanceCleanupPolicy(
     now = new Date(),
   ): Promise<StorageMaintenanceCleanupPolicyRunResult> {
@@ -2087,6 +2439,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     };
     const preview = this.maintenanceCleanupPreviewInternal(filters, now);
     if (preview.matchCount === 0) {
+      if (policy.vacuumAfter) this.compactIdleDatabase();
       const finishedAt = new Date().toISOString();
       const nextPolicy = this.recordCleanupPolicyRun(policy, {
         startedAt,
@@ -2112,16 +2465,24 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           filters,
           previewId: preview.previewId,
           createBackup: policy.createBackup === true,
-          ...(policy.vacuumAfter === true ? { vacuumAfter: true } : {}),
         },
         now,
       );
+      let vacuumError = false;
+      if (policy.vacuumAfter) {
+        try {
+          this.compactIdleDatabase();
+        } catch {
+          vacuumError = true;
+        }
+      }
       const finishedAt = new Date().toISOString();
       const nextPolicy = this.recordCleanupPolicyRun(policy, {
         startedAt,
         finishedAt,
         matchedCount: preview.matchCount,
         deletedCount: applyResult.deletedCount,
+        ...(vacuumError ? { errorCode: "cleanup_compaction_failed" } : {}),
         approximateBytes: applyResult.approximateBytes,
         backupCreated: applyResult.backupCreated,
         ...(applyResult.backup
@@ -2324,6 +2685,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
         );
         ${ACCOUNT_UI_PREFERENCES_SCHEMA}
+        ${ACCOUNT_REGISTRATION_INVITE_SCHEMA}
         CREATE TABLE IF NOT EXISTS matches (
           match_id TEXT PRIMARY KEY,
           status TEXT NOT NULL,
@@ -3103,6 +3465,24 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     }
     for (const snapshot of record.stateSnapshots) {
       if (existingSnapshotIds.has(snapshot.snapshotId)) continue;
+      // The Runner AI can resolve its mulligan before the first save.
+      // Bind the decks exactly when we persist the initial snapshot.
+      if (
+        this.performanceTarget &&
+        snapshot.snapshotId === INITIAL_STATE_SNAPSHOT_ID
+      )
+        this.db
+          .prepare(
+            `INSERT INTO performance_origins(match_id,revision,channel,purpose,decks)
+              VALUES(?,?,?,?,?) ON CONFLICT(match_id) DO NOTHING`,
+          )
+          .run(
+            matchId,
+            this.performanceTarget.revision,
+            this.performanceTarget.channel,
+            this.performanceTarget.purpose ?? "play",
+            JSON.stringify(captureDeckVersions(record, snapshot)),
+          );
       insertStateSnapshot.run(
         matchId,
         snapshot.snapshotId,
@@ -3736,14 +4116,37 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     const lastRun = cleanupPolicyLastRunFromMeta(
       this.meta("maintenance_cleanup_last_run_json"),
     );
-    if (!raw) return defaultCleanupPolicy(lastRun);
+    if (raw === undefined) return defaultCleanupPolicy(lastRun);
     try {
       const parsed = JSON.parse(raw) as Partial<
         StorageMaintenanceCleanupPolicyInput & { updatedAt?: string }
       >;
+      if (
+        typeof parsed?.enabled !== "boolean" ||
+        !Array.isArray(parsed.statuses) ||
+        !parsed.statuses.length ||
+        !parsed.statuses.every((status) =>
+          AUTOMATIC_CLEANUP_STATUSES.includes(status),
+        ) ||
+        typeof parsed.olderThanDays !== "number" ||
+        !Number.isInteger(parsed.olderThanDays) ||
+        parsed.olderThanDays < 1 ||
+        parsed.olderThanDays > 3650 ||
+        (parsed.limit !== undefined &&
+          (!Number.isInteger(parsed.limit) ||
+            parsed.limit < 1 ||
+            parsed.limit > 500)) ||
+        [parsed.includeProtected, parsed.createBackup, parsed.vacuumAfter].some(
+          (flag) => flag !== undefined && typeof flag !== "boolean",
+        )
+      )
+        throw new Error("cleanup_policy_invalid");
       return normalizeCleanupPolicy(parsed, parsed.updatedAt, lastRun);
     } catch {
-      return defaultCleanupPolicy(lastRun);
+      throw new StorageError(
+        "storage_config_invalid",
+        "Die gespeicherte Cleanup-Policy ist ungültig.",
+      );
     }
   }
 
@@ -4197,16 +4600,14 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     const normalized = normalizeCleanupFilters(filters);
     const statuses = new Set(normalized.statuses);
     const olderThanSeconds = normalized.olderThanMinutes * 60;
-    const matches = this.maintenanceMatchesInternal(
-      { limit: normalized.limit ?? 500 },
-      now,
-    )
+    const matches = this.maintenanceMatchesInternal({}, now)
       .filter((match) => statuses.has(match.status))
       .filter((match) => match.ageSeconds >= olderThanSeconds)
       .filter(
         (match) =>
           normalized.includeProtected === true || !match.retentionProtected,
       )
+      .reverse()
       .slice(0, normalized.limit ?? 500);
     const statusCounts: Partial<Record<MatchStatus, number>> = {};
     for (const match of matches)
@@ -4255,6 +4656,21 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         "DELETE FROM matches WHERE match_id = ?",
       );
       for (const matchId of matchIds) {
+        const row = this.db
+          .prepare(
+            `SELECT m.status, m.state_version AS version, p.revision
+                  FROM matches m LEFT JOIN performance_origins p USING(match_id) WHERE match_id=?`,
+          )
+          .get(matchId);
+        if (
+          row?.revision &&
+          (Number(row.version) > 0 ||
+            row.status === "finished" ||
+            row.status === "forfeited")
+        ) {
+          if (!this.performanceTarget) throw Error("performance_target_unavailable");
+          this.reconcilePerformance(matchId, this.performanceTarget);
+        }
         const result = statement.run(matchId) as { changes?: number | bigint };
         deleted += Number(result.changes ?? 0);
       }
@@ -4748,7 +5164,10 @@ function retentionProtectionFromRecordJson(recordJson: string): {
         : {}),
     };
   } catch {
-    return { protected: false };
+    throw new StorageError(
+      "storage_corrupt",
+      "Aufbewahrungsschutz des Spiels ist nicht lesbar.",
+    );
   }
 }
 

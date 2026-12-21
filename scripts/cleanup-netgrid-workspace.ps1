@@ -128,7 +128,7 @@ if (-not $Execute) {
       @{Name='Art';Expression={$_.kind}}, @{Name='Status';Expression={$_.status}},
       @{Name='Bytes';Expression={$_.bytes}}, @{Name='Dateien';Expression={$_.files}},
       @{Name='Geändert';Expression={$_.modifiedAt}}, @{Name='Pfad';Expression={$_.target}},
-      @{Name='Grund';Expression={$_.reason}} | ConvertTo-Csv -NoTypeInformation -Delimiter ';') -join "`r`n"
+      @{Name='Ursprungschat';Expression={$_.ownerThreadId}}, @{Name='Grund';Expression={$_.reason}} | ConvertTo-Csv -NoTypeInformation -Delimiter ';') -join "`r`n"
     Write-AtomicText $csvFile ($csv + "`r`n") $true
     Write-AtomicText $planFile ($inventory | ConvertTo-Json -Depth 10)
   }
@@ -139,6 +139,12 @@ if (-not $Execute) {
   Write-Host "NETGRID: $($inventory.worktreeCount) registrierte Arbeitsbereiche. Es wurde nichts gelöscht."
   Write-Host "Bereit: $($ready.Count) | Inhalt prüfen: $($review.Count) | Geschützt: $($blocked.Count)"
   Show-Entries @($ready | Sort-Object bytes -Descending | Select-Object -First 15)
+  if ($inventory.workStorage) {
+    $usage = $inventory.workStorage
+    Write-Host "Arbeitslaufwerk: $($usage.root) | Frei: $([math]::Round($usage.freeBytes / 1GB, 2)) GiB"
+    @($usage.jobs) + @($usage.backups) | Select-Object directory, files,
+      @{Name='MiB';Expression={[math]::Round($_.bytes / 1MB, 2)}}, linksSkipped, vanished | Format-Table
+  }
   Write-Host "Vollständige Liste: $csvFile"
   Write-Host "Gebundene Prüfliste: $planFile"
   Write-Host "Ausnahmen für aktive Arbeit: $($inventory.protectionFile)"
@@ -188,6 +194,9 @@ foreach ($entry in @($effectiveChosen | Sort-Object @{Expression={if ($_.kind -e
   else {
     $current = $matches[0]
     if ($current.status -eq 'blocked') { $result.reason = $current.reason }
+    elseif ($entry.PSObject.Properties['ownerThreadId'] -eq $null -or $entry.ownerThreadId -ne $current.ownerThreadId) {
+      $result.reason = 'Chatzuordnung fehlt im Plan oder wurde geändert. Neue Bestandsaufnahme erforderlich.'
+    }
     elseif (-not $entry.fingerprint -or $entry.fingerprint -ne $current.fingerprint -or $entry.head -ne $current.head -or $entry.branch -ne $current.branch) {
       $result.reason = 'Inhalt, Dateibestand oder Git-Stand seit der Bestandsaufnahme verändert. Neue Bestandsaufnahme erforderlich.'
     } elseif ($current.status -eq 'review' -and -not $ReviewConfirmed) { $result.reason = 'Inhaltsprüfung fehlt.' }

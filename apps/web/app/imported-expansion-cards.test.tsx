@@ -1,10 +1,22 @@
+import { expectDeckAndGameSetSymbols } from "../test-utils/printed-card-face";
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 import { createRuntimeCardsById } from "@netgrid/catalog";
+import {
+  chrysalidMatrixCardImageData,
+  repeatIntrusionPatternsCardImageData,
+} from "@netgrid/runtime-data/display-assets";
 import type { GameState } from "@netgrid/shared";
 import { toPublicEventForSide } from "../../../packages/engine/src/game/view/public-event-view";
+import {
+  moveRunnerCardCopyToGrip,
+  toRunnerTurnFromCorpMain,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { createGameAfterSetup } from "../../../packages/engine/src/index";
+import { DEMO_DECKS } from "@netgrid/shared";
 import { getLegalActions } from "../../../packages/engine/src/index";
 import {
   ALL_IDS,
@@ -19,7 +31,10 @@ import {
   scoredAgenda,
 } from "../../../tests/expansion-import/fixture";
 import { CardSetPicker } from "../features/cards/CardSetPicker";
+import { CardView } from "../features/cards/CardView";
+import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
+import { DeckCardThumb } from "../features/decks/DeckCardThumb";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -47,6 +62,23 @@ const details = Object.fromEntries(
     ];
   }),
 ) as ComponentProps<typeof ChroniclePanel>["cardDetailsById"];
+
+
+const renamedGermanChronicleTitles: Partial<Record<number, string>> = {
+  1119: "Elektrischer Stolperdraht",
+  1126: "Legionär",
+  1133: "Vorhängeschloss",
+  1139: "Schönling",
+  1153: "Kurzer Entwicklungszyklus",
+  1182: "Code-Net™-Prototyp",
+  1183: "Verschlüsselungsalgorithmus",
+  1215: "Bio-Status-Implantate",
+};
+
+function expectedChronicleTitle(id: number, locale: keyof typeof messages) {
+  const approved = locale === "de" ? renamedGermanChronicleTitles[id] : undefined;
+  return approved ?? testCardTitle(id, locale);
+}
 
 type Example = { id: number; before: GameState; after: GameState };
 function nativeExample(id: number, drawAmount = 5): Example {
@@ -165,7 +197,7 @@ describe("imported expansion presentation", () => {
       for (const side of ["corp", "runner"] as const)
         for (const locale of ["de", "en", "fr"] as const) {
           const html = renderChronicle(example, side, locale);
-          expect(html).toContain(catalog[id]!.title);
+          expect(html).toContain(expectedChronicleTitle(id, locale));
           expect(html).not.toContain("UNKNOWN_FUNCTION");
           expect(html).not.toContain("MISSING_MESSAGE");
         }
@@ -179,7 +211,7 @@ describe("imported expansion presentation", () => {
       for (const side of ["corp", "runner"] as const)
         for (const locale of ["de", "en", "fr"] as const) {
           const html = renderChronicle(example, side, locale);
-          expect(html).toContain("Research Technology");
+          expect(html).toContain(expectedChronicleTitle(1108, locale));
           expect(html).toContain(String(count));
         }
     },
@@ -213,11 +245,11 @@ describe("imported expansion presentation", () => {
             side,
             locale,
           );
-          expect(html).toContain("Code-Net™ Prototype");
-          expect(html).toContain("Pretty Boy");
+          expect(html).toContain(expectedChronicleTitle(1182, locale));
+          expect(html).toContain(expectedChronicleTitle(1139, locale));
           if (targetDefinitionId === 226)
             expect(html).toContain(
-              locale === "de" ? "Codeknacker" : "Codecracker",
+              testCardTitle(226, locale),
             );
         }
     },
@@ -239,23 +271,185 @@ describe("imported expansion presentation", () => {
     for (const side of ["corp", "runner"] as const)
       for (const locale of ["de", "en", "fr"] as const) {
         const html = renderChronicle({ id: 1183, before, after }, side, locale);
-        expect(html).toContain("Encryption Algorithm");
-        expect(html).toContain("Legionnaire");
+        expect(html).toContain(expectedChronicleTitle(1183, locale));
+        expect(html).toContain(expectedChronicleTitle(1126, locale));
       }
   });
 
-  it("registers German and English full faces for Repeat Intrusion Patterns", () => {
-    for (const id of ALL_IDS) {
-      const card = catalog[id]!;
-      for (const locale of ["de", "en"] as const) {
-        const asset = fullCardImageAsset(id, locale);
-        if (card.setId === "repeat-intrusion-patterns") {
-          expect(asset).toMatchObject({ printingId: card.printingId });
-        } else {
-          expect(asset).toBeUndefined();
-        }
+  it("shows all three third-wave outcomes from real actions in DE, EN and FR for both sides", () => {
+    let state = createGameAfterSetup({
+      seed: "rip-third-wave-chronicle",
+      corpDeck: {
+        ...DEMO_DECKS.demo_corp_001,
+        cards: [
+          ...DEMO_DECKS.demo_corp_001.cards,
+          { id: 1167, quantity: 1 },
+          { id: 1173, quantity: 1 },
+        ],
+      },
+      runnerDeck: {
+        ...DEMO_DECKS.demo_runner_001,
+        cards: [
+          ...DEMO_DECKS.demo_runner_001.cards,
+          { id: 1211, quantity: 1 },
+          { id: 1258, quantity: 1 },
+        ],
+      },
+    });
+    state = apply(state, offer(state, "corp", "mandatory_draw"));
+    state.corp.credits = 20;
+    const node = moveCorpCardToHq(state, 1167);
+    state = apply(
+      state,
+      getLegalActions(state, "corp").find(
+        (a) =>
+          a.source === node &&
+          a.type === "install_card" &&
+          a.payload?.serverId === "new_remote",
+      )!,
+    );
+    const fort = state.corp.servers.find((s) => s.root.includes(node))!.id;
+    const before = structuredClone(state);
+    const grid = moveCorpCardToHq(state, 1173);
+    state = apply(
+      state,
+      getLegalActions(state, "corp").find(
+        (a) =>
+          a.source === grid &&
+          a.type === "install_card" &&
+          a.payload?.serverId === fort,
+      )!,
+    );
+    state = apply(state, offer(state, "corp", "rez_card", 1167));
+    const drawn = state.corp.rd.at(-1)!;
+    state = apply(state, offer(state, "corp", "activated_card_ability", 1167));
+    expect(state.corp.hq).toContain(drawn);
+    state = toRunnerTurnFromCorpMain(state);
+    state.runner.credits = 10;
+    moveRunnerCardCopyToGrip(state, 1258);
+    state = apply(state, offer(state, "runner", "install_card", 1258));
+    moveRunnerCardCopyToGrip(state, 1211);
+    state = apply(state, offer(state, "runner", "play_event", 1211));
+    expect(state.runner.credits).toBe(10);
+    for (const side of ["corp", "runner"] as const) {
+      for (const locale of ["de", "en", "fr"] as const) {
+        const html = renderChronicle(
+          { id: 1167, before, after: state },
+          side,
+          locale,
+        );
+        const titles =
+          locale === "de"
+            ? [
+                "Externes Forschungszentrum",
+                "Stadtnetz von Long Island",
+                "Teamarbeit",
+              ]
+            : locale === "fr"
+              ? ["Centre de recherche à distance", "Réseau de Long Island City", "Travail d’équipe"]
+              : ["Remote Research Center", "Long Island City Grid", "Teamwork"];
+        for (const title of titles) expect(html).toContain(title);
+        expect(html).toContain('data-credit-amount="1"');
+        expect(html).toContain('data-credit-amount="2"');
+        expect(html).toContain(
+          {
+            de: "Ziehposition: unten in F&amp;E.",
+            en: "Draw position: bottom of R&amp;D.",
+            fr: "Pioche effectuée sous la R&amp;D.",
+          }[locale],
+        );
+        expect(html).toContain(
+          {
+            de: "Rezrabatt durch",
+            en: "Rez discount from",
+            fr: "Réduction du coût de rezz par",
+          }[locale],
+        );
       }
-      expect(fullCardImageAsset(id, "fr")).toBeUndefined();
     }
   });
+
+  // Keep the published faces as a minimum, independently of growing manifests.
+  it.each([
+    1023, 1102, 1108, 1119, 1126, 1133, 1139, 1153, 1164, 1182, 1183, 1188,
+    1215,
+  ])("retains the published DE/EN full faces for imported card %s", (id) => {
+    for (const locale of ["de", "en"] as const) {
+      const card = catalog[id]!;
+      expect(fullCardImageAsset(id, locale)).toMatchObject({
+        printingId: card.printingId,
+      });
+    }
+  });
+
+  it.each(
+    [
+      chrysalidMatrixCardImageData,
+      repeatIntrusionPatternsCardImageData,
+    ].flatMap((manifest) =>
+      manifest.cards.flatMap((entry) => {
+        const editions: Partial<
+          Record<keyof typeof messages, { file: string; sha256: string }>
+        > = entry;
+        return (["de", "en", "fr"] as const).flatMap((locale) => {
+          const edition = editions[locale];
+          return edition
+            ? [{ setId: manifest.setId, entry, locale, edition }]
+            : [];
+        });
+      }),
+    ),
+  )(
+    "binds declared $entry.printingId ($locale) to deck and game rendering",
+    ({ setId, entry, locale, edition }) => {
+      const card = catalog[entry.cardId]!;
+      expect(card).toMatchObject({ printingId: entry.printingId, setId });
+      expect(fullCardImageAsset(entry.cardId, locale)).toEqual({
+        printingId: entry.printingId,
+        file: edition.file,
+        sha256: edition.sha256,
+      });
+      const html = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+          <CardImagePreferenceContext.Provider
+            value={{
+              cardLanguage: locale,
+              cardImageSourcePreference: "netgrid",
+              showSetBadges: true,
+            }}
+          >
+            <DeckCardThumb
+              setId={setId}
+              cardId={entry.cardId}
+              title={card.title}
+              cardType={card.type}
+              rulesText="Already printed in the full face"
+            />
+            <CardView
+              card={{
+                instanceId: "visible",
+                definitionId: entry.cardId,
+                title: card.title,
+                type: card.type,
+                known: true,
+                setId,
+                rulesText: "Already printed in the full face",
+              }}
+              displayMode="placeholder"
+            />
+          </CardImagePreferenceContext.Provider>
+        </IntlProvider>,
+      );
+      const images = html.match(/<img\b[^>]*>/g) ?? [];
+      expect(images).toHaveLength(2);
+      for (const image of images) {
+        expect(image).toContain(`/api/card-images/${entry.cardId}?`);
+        expect(image).toContain(`v=${edition.sha256}`);
+        if (locale !== "en") expect(image).toContain(`skin=${locale}`);
+      }
+      expectDeckAndGameSetSymbols(html, setId);
+      expect(html).not.toContain('class="cardTitle"');
+      expect(html).not.toContain('class="cardRulesPreview"');
+    },
+  );
 });

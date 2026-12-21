@@ -1,4 +1,11 @@
 import {
+  apply,
+  MECHANIC_SMOKE_GAMES,
+  moveRunnerCardToGrip,
+  toRunnerTurn,
+} from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
+import {
   createGameAfterSetup,
   getPlayerView,
   buildMatchPlayerOffer,
@@ -30,6 +37,7 @@ const laserWire = listPublicCardViews().find(
   (card) => card.cardDefinitionId === 465,
 )!;
 const presentations = {
+  317: { title: "Priority Wreck", type: "event" },
   465: { ...laserWire, type: "ice" },
   473: {
     title: "Quandary",
@@ -125,13 +133,40 @@ describe("card language in the run dialog", () => {
   beforeEach(() => vi.stubGlobal("document", { body: {} }));
   afterEach(() => vi.unstubAllGlobals());
 
+  it("shows a single source and offered payment amounts for Priority Wreck", () => {
+    const initial = toRunnerTurn(
+      MECHANIC_SMOKE_GAMES.runAccess("amount-payment"),
+    );
+    initial.runner.credits = 4;
+    const source = moveRunnerCardToGrip(initial, 317);
+    const state = apply(
+      initial,
+      "runner",
+      (a) =>
+        a.type === "play_event" &&
+        a.source === source &&
+        a.payload?.serverId === "hq",
+    );
+    const native = getPlayerView(state, "runner");
+    for (const view of [native, buildMatchPlayerOffer(native)]) {
+      const html = renderRun(view, "de", "en");
+      expect(html).toContain("<strong>Priority Wreck</strong>");
+      expect(html).toContain("amountRunChoice");
+      expect(
+        [...html.matchAll(/class="actionButtonLabel">(\d+)<\/span>/g)].map(
+          (m) => Number(m[1]),
+        ),
+      ).toEqual(view.pendingChoice!.options.map((o) => o.value));
+    }
+  });
+
   for (const locale of ["de", "en", "fr"] as const) {
     it.each(["de", "en", "fr"] as const)(
       `uses %s card names in the header and rez action with ${locale} UI`,
       (cardLanguage) => {
         const { view } = fixture();
         const before = structuredClone(view);
-        const title = cardLanguage === "de" ? "Zwickmühle" : "Quandary";
+        const title = testCardTitle(473, cardLanguage);
         const label =
           locale === "de"
             ? `${title} rezzen`
@@ -172,7 +207,7 @@ describe("card language in the run dialog", () => {
         const expected = {
           de: ["Verursache 1 Netzwerkschaden.", "Beende den Run."],
           en: ["Do 1 net damage.", "End the run."],
-          fr: ["Faites 1 dégâts réseau.", "Terminer l'piratage."],
+          fr: ["Infligez 1 dégât réseau.", "Mettez fin au piratage."],
         }[cardLanguage];
         for (const text of expected)
           expect(rules).toContain(renderToStaticMarkup(<span>{text}</span>));

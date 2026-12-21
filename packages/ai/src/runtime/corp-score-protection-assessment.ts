@@ -1,6 +1,7 @@
 import { hasFreePublicBreak } from "../corp/defense/visible-free-break";
 import { visibleBreakerStrengthPayment } from "../run-analysis/visible-breaker-strength-payment";
 import { carryProjectedBreakerStrength } from "../run-analysis/visible-run-breaker-path";
+import { afterFullBreakWear } from "../run-analysis/breaker-wear";
 import {
   breakerStrengthWithoutEncounterCondition,
   conditionalBreakerStrengthsForIce,
@@ -142,6 +143,8 @@ export type CorpScoreProtectionAssessmentInput = Readonly<{
   serverIce: readonly CorpScoreProtectionIceInput[];
   serverRoot?: readonly VisibleCard[];
   runnerRig: readonly VisibleCard[];
+  /** Bound general post-payment credits for a single paid encounter stop. */
+  corpEncounterCredits?: number;
   runnerDeckCount?: number;
   /**
    * Public, engine-derived delayed-install cards. A Corp-side projection may
@@ -153,7 +156,8 @@ export type CorpScoreProtectionAssessmentInput = Readonly<{
   runnerMemoryLimit?: number;
   runnerCredits: number;
   runnerRunOnlyCredits?: number;
-  runnerCreditPoolHorizon?: "current" | "next_runner_turn";
+  /** A second run can be certified without spending first-run pools twice. */
+  runnerCreditPoolHorizon?: "current" | "next_runner_turn" | "depleted";
   /** Independently quoted public recovery routes with absolute remaining cash. */
   runnerPublicPreparedBreakers?: readonly PublicHeapBreakerPreparation[];
   /** Engine-published next-turn basic income after reserving the run action. */
@@ -361,6 +365,7 @@ type RandomBreakChoice = Readonly<{
 }>;
 
 type AccessPathState = {
+  breakerRig: readonly VisibleCard[];
   credits: number;
   creditBudget: MutableRunnerRunPathCreditBudget;
   probability: Rational;
@@ -385,6 +390,7 @@ type SupportedIce = Readonly<{
   effectiveStrength: number;
   effectiveSubtypes: readonly string[];
   additionalBreakCostPerSubroutine: number;
+  encounterPassProbability?: Rational;
   modalPressure?: Readonly<
     {
       printed: VisibleEffectiveSubroutine;
@@ -616,7 +622,10 @@ export function assessCorpScoreProtection(
   );
   const supportedIce: SupportedIce[] = [];
   for (const card of activeIce) {
-    const readResult = readSupportedIce(card);
+    const readResult = readSupportedIce(
+      card,
+      activeIce.length === 1 ? input.corpEncounterCredits : undefined,
+    );
     if (readResult.knowledge === "unknown") {
       return unknownAssessment(
         input.maximumRunnerAccessSuccessProbability,
@@ -634,16 +643,18 @@ export function assessCorpScoreProtection(
     supportedIce.push(readResult.ice);
   }
 
+  const creditPools = input.runnerCreditPoolHorizon === "depleted"
+    ? runnerRunPathCreditBudgetWithVisiblePools(input.runnerCredits, [])
+    : runnerRunPathCreditBudgetWithVisiblePools(input.runnerCredits, runnerRig, {
+        creditPoolHorizon: input.runnerCreditPoolHorizon ?? "current",
+      });
   let states: AccessPathState[] = [
     {
+      breakerRig: breakRig,
       credits: input.runnerCredits,
       creditBudget: normalizeRunnerRunPathCreditBudget(
         runnerRunPathCreditBudgetAfterEncounter({
-          ...runnerRunPathCreditBudgetWithVisiblePools(
-            input.runnerCredits,
-            runnerRig,
-            { creditPoolHorizon: input.runnerCreditPoolHorizon ?? "current" },
-          ),
+          ...creditPools,
           runOnlyCredits,
         }),
       ),
@@ -658,10 +669,12 @@ export function assessCorpScoreProtection(
       ),
       randomBreaks: [],
       nextEncounterCannotBreak: false,
-      remainingStrengthStock: runnerRig
-        .map(visibleEncounterStrengthStock)
-        .filter((stock) => stock?.available)
-        .map((stock) => stock!.sourceId),
+      remainingStrengthStock: input.runnerCreditPoolHorizon === "depleted"
+        ? []
+        : runnerRig
+            .map(visibleEncounterStrengthStock)
+            .filter((stock) => stock?.available)
+            .map((stock) => stock!.sourceId),
     },
   ];
 
@@ -700,7 +713,7 @@ export function assessCorpScoreProtection(
             const breakStates = accessPreservingBreakStates({
               state: encounter.state,
               ice: encounter.ice,
-              runnerRig: breakRig,
+              runnerRig: encounter.state.breakerRig,
               currentRig: runnerRig,
               requiredSubroutines: [
                 ...ice.endTheRunSubroutines,
@@ -756,7 +769,11 @@ export function assessCorpScoreProtection(
       ],
     );
   }
-  let passProbability = ONE;
+  let passProbability = supportedIce.reduce(
+    (probability, ice) =>
+      multiplyRational(probability, ice.encounterPassProbability ?? ONE),
+    ONE,
+  );
   for (const source of input.serverRoot ?? []) {
     if (!source.rezzed) continue;
     const quote = visibleFortPassProtection(source);
@@ -834,7 +851,10 @@ export function assessCorpScoreProtection(
   };
 }
 
-function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
+function readSupportedIce(
+  card: CorpScoreProtectionIceInput,
+  corpEncounterCredits?: number,
+): IceReadResult {
   if (!card.known || !card.definitionId || !validIdentifier(card.instanceId)) {
     return { knowledge: "unknown", reason: "unknown_rezzed_ice" };
   }
@@ -859,16 +879,55 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
   if (!quote && !matchesStaticCatalogIceFacts(card, definition)) {
     return { knowledge: "unknown", reason: "unknown_rezzed_ice" };
   }
-  if ((quote?.conditionalEncounterEffects?.length ?? 0) > 0) {
-    return {
-      knowledge: "unknown",
-      reason: "unsupported_access_relevant_ice_effect",
-    };
+  const effects = quote?.conditionalEncounterEffects ?? [];
+  let encounterPassProbability: Rational | undefined;
+  if (effects.length > 0) {
+    if (effects.some((effect) => effect.kind !== "random_encounter_run_end"))
+      return {
+        knowledge: "unknown",
+        reason: "unsupported_access_relevant_ice_effect",
+      };
+    encounterPassProbability = ONE;
+    for (const effect of effects) {
+      if (
+        effect.kind !== "random_encounter_run_end" ||
+        effect.dieFaces !== 6 ||
+        !positiveSafeInteger(effect.endingFaceCount) ||
+        effect.endingFaceCount > effect.dieFaces ||
+        !positiveSafeInteger(effect.diceCount) ||
+        effect.diceCount > 64
+      )
+        return { knowledge: "unknown", reason: "invalid_effective_run_quote" };
+      encounterPassProbability = multiplyRational(
+        encounterPassProbability,
+        powerRational(
+          normalizeRational(
+            BigInt(effect.dieFaces - effect.endingFaceCount),
+            BigInt(effect.dieFaces),
+          ),
+          effect.diceCount,
+        ),
+      );
+    }
   }
   const subroutines: readonly (
     | CardPlanningSubroutine
     | VisibleEffectiveSubroutine
   )[] = quote?.subroutines ?? definition.subroutines ?? [];
+  const paidStop = subroutines.find(
+    (subroutine) => subroutine.type === "corp_pay_to_end_run",
+  );
+  if (
+    paidStop &&
+    (subroutines.length !== 1 ||
+      !positiveSafeInteger(paidStop.amount) ||
+      !nonNegativeSafeInteger(corpEncounterCredits))
+  )
+    return {
+      knowledge: "unknown",
+      reason: "unsupported_access_relevant_ice_effect",
+    };
+  const fundedPaidStop = paidStop && corpEncounterCredits! >= paidStop.amount!;
   const modal = subroutines.filter(
     (subroutine) => subroutine.type === "choose_mode",
   );
@@ -891,7 +950,10 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
     };
   // Source shutdown can remove other subroutines and alter the following
   // board. This closed projection certifies single-subroutine ICE only.
-  if (modal.length > 0 && (!family || subroutines.length !== 1))
+  if (
+    modal.length > 0 &&
+    (!family || family.family === "credit_loss_or_end_run" || subroutines.length !== 1)
+  )
     return {
       knowledge: "unknown",
       reason: "unsupported_access_relevant_ice_effect",
@@ -900,6 +962,7 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
     subroutine: CardPlanningSubroutine | VisibleEffectiveSubroutine,
   ) =>
     isHardEndTheRunSubroutine(subroutine) ||
+    (fundedPaidStop === true && subroutine === paidStop) ||
     (subroutine.type === "initiate_trace" &&
       subroutine.id === card.certifiedZeroBidTraceStopId);
   const engine = planningCardByDefinitionId(card.definitionId)?.engine;
@@ -921,12 +984,16 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
       subroutines.length ||
     subroutines.some(
       (subroutine) =>
-        !isAccessStop(subroutine) && !supportedSubroutine(subroutine),
+        subroutine !== paidStop &&
+        !isAccessStop(subroutine) &&
+        !supportedSubroutine(subroutine),
     ) ||
     // Empty maintained/dynamic Engine packets contain no current ETR.
     // Keep other catalog/profile contradictions explicitly unknown.
     (!(card.maintenance === true && quote?.subroutines.length === 0) &&
       !emptyDynamicPacket &&
+      !encounterPassProbability &&
+      !paidStop &&
       catalogMechanicsContradictDirectSubroutines(
         definition.mechanics,
         subroutines,
@@ -951,6 +1018,7 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
       effectiveSubtypes: card.subtypes!,
       additionalBreakCostPerSubroutine:
         quote?.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+      ...(encounterPassProbability ? { encounterPassProbability } : {}),
       ...(family &&
       !(
         family.family === "action_loss_or_end_run" &&
@@ -1051,8 +1119,36 @@ function catalogMechanicsContradictDirectSubroutines(
 function supportedSubroutine(
   subroutine: CardPlanningSubroutine | VisibleEffectiveSubroutine,
 ): boolean {
+  // The Engine offers no trash target without an ICE to burn. Keep the
+  // quoted no-op in the encounter packet so its index and the other
+  // subroutines remain bound. Positive or missing stock is not this case.
+  if (subroutine.type === "corp_burn_hosted_ice_trash_program") {
+    return (
+      "publicHostedIceForProgramTrash" in subroutine &&
+      subroutine.publicHostedIceForProgramTrash === 0
+    );
+  }
+  // Neither Runner-selected trash nor a one-off return to the outermost
+  // ICE guarantees a stop. Give the Runner the intact rig and a direct
+  // passage to the remaining routines, including the eventual hard ETR.
+  if (subroutine.type === "runner_select_installed_trash")
+    return (
+      "runnerSelectedTrashTargetType" in subroutine &&
+      (subroutine.runnerSelectedTrashTargetType === "program" ||
+        subroutine.runnerSelectedTrashTargetType === "hardware")
+    );
+  if (subroutine.type === "first_encounter_outermost_rewind")
+    return (
+      "firstOutermostRewindAvailable" in subroutine &&
+      typeof subroutine.firstOutermostRewindAvailable === "boolean"
+    );
   if (subroutine.type === "choose_mode")
     return readVisiblePrintedModeFamily(subroutine) !== undefined;
+  if (subroutine.type === "end_the_run_if_runner_icebreaker_counter")
+    return (
+      "runnerIcebreakerCounterConditionMet" in subroutine &&
+      typeof subroutine.runnerIcebreakerCounterConditionMet === "boolean"
+    );
   if (subroutine.type === "end_the_run_if_last_passage_resolved")
     return (
       "lastPassageCondition" in subroutine &&
@@ -1135,6 +1231,7 @@ const CONSERVATIVE_NON_ACCESS_PREVENTING_SUBROUTINE_TYPES = new Set<
   "trash_installed_program_unless_runner_pays",
   "set_run_encounter_tax",
   "set_run_break_subroutine_cost_modifier",
+  "set_run_rip_break_subroutine_cost_modifier",
   "set_run_future_strength_bonus",
   "set_next_encounter_unless_fully_break_damage",
   "set_run_jack_out_lock",
@@ -1156,6 +1253,9 @@ function isHardEndTheRunSubroutine(
 ): boolean {
   return (
     subroutine.type === "end_the_run" ||
+    (subroutine.type === "end_the_run_if_runner_icebreaker_counter" &&
+      "runnerIcebreakerCounterConditionMet" in subroutine &&
+      subroutine.runnerIcebreakerCounterConditionMet === true) ||
     (subroutine.type === "end_the_run_if_last_passage_resolved" &&
       "lastPassageCondition" in subroutine &&
       subroutine.lastPassageCondition?.status === "met") ||
@@ -1282,6 +1382,7 @@ function accessPreservingBreakStates(params: {
       !hasDominatingFreeDeterministicFullBreak &&
       !hasMultipleIndependentRandomOptions &&
       !paidSingleBreakerDominatesMixedBreak({
+        subroutineCount: params.ice.subroutines.length,
         creditBudget: params.state.creditBudget,
         partialOptions: partialBreakerOptions,
         fullOptions: breakOptions
@@ -1317,7 +1418,23 @@ function accessPreservingBreakStates(params: {
     spendBreakerCreditsAndApplySideEffects(nextCreditBudget, assessment);
     const nextStrengths = new Map(params.state.breakerStrengths);
     carryProjectedBreakerStrength(assessment, nextStrengths);
+    // Keep wear branch-local. Equal displayed strengths can still have
+    // different pump costs once a source has accumulated excess wear.
+    let breakerRig = params.runnerRig;
+    const wear = assessment.wear;
+    if (wear && wear.broken === params.ice.subroutines.length) {
+      breakerRig = breakerRig.map((card) => {
+        if (card.instanceId !== assessment.breakerInstanceId) return card;
+        const next = afterFullBreakWear(
+          { ...card, strength: nextStrengths.get(card.instanceId)! },
+          wear.amount,
+        );
+        nextStrengths.set(card.instanceId, next.strength!);
+        return next;
+      });
+    }
     states.push({
+      breakerRig,
       nextEncounterCannotBreak: params.state.nextEncounterCannotBreak,
       credits: nextCreditBudget.credits,
       creditBudget: nextCreditBudget,
@@ -1346,6 +1463,7 @@ function accessPreservingBreakStates(params: {
  * improves its remaining general credits or prepares a later encounter.
  */
 function paidSingleBreakerDominatesMixedBreak(params: {
+  subroutineCount: number;
   creditBudget: MutableRunnerRunPathCreditBudget;
   partialOptions: readonly BreakAssessment[];
   fullOptions: readonly BreakAssessment[];
@@ -1392,6 +1510,7 @@ function paidSingleBreakerDominatesMixedBreak(params: {
       params.fullOptions.some(
         (assessment) =>
           isEncounterLocalPayment(assessment) &&
+          assessment.wear?.broken !== params.subroutineCount &&
           assessment.cost <= mixedLowerBound,
       ))
   );
@@ -1501,6 +1620,7 @@ function independentlyCombinedRandomBreakState(params: {
       creditBudget: cloneRunnerRunPathCreditBudget(params.state.creditBudget),
       probability: multiplyRational(params.state.probability, combined),
       breakerStrengths: nextStrengths,
+      breakerRig: params.state.breakerRig,
       randomBreaks: [...params.state.randomBreaks, ...choices],
       remainingStrengthStock: params.state.remainingStrengthStock,
     },
@@ -1532,7 +1652,8 @@ function pruneDominatedStates(
           ([breakerInstanceId, credits]) => `${breakerInstanceId}:${credits}`,
         ),
     ].join(",");
-    const key = `${budgetKey}|${strengthKey}|${state.nextEncounterCannotBreak}|${state.remainingStrengthStock.join(",")}`;
+    const debtKey = state.breakerRig.map((c) => c.strengthDebt ?? 0).join(",");
+    const key = `${budgetKey}|${strengthKey}|${debtKey}|${state.nextEncounterCannotBreak}|${state.remainingStrengthStock.join(",")}`;
     const current = bestByResources.get(key);
     if (!current || accessPathIsBetter(state, current)) {
       bestByResources.set(key, state);
@@ -1772,6 +1893,10 @@ function validSubtype(value: unknown): value is string {
 
 function validIdentifier(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
+}
+
+function positiveSafeInteger(value: unknown): value is number {
+  return nonNegativeSafeInteger(value) && value > 0;
 }
 
 function nonNegativeSafeInteger(value: unknown): value is number {

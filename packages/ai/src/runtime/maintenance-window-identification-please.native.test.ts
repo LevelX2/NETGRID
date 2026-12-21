@@ -350,3 +350,76 @@ it.each([
     assertReplay(before, state);
   },
 );
+
+it("resumes a second distinct toll after a disposable prevention interrupts the first", () => {
+  const f = fixture(12, 2, "rd", true, true, 373);
+  f.state.runner.clicks = 1;
+  const before = structuredClone(f.state);
+  let state = before;
+  const tolls: string[] = [];
+  const selections: string[][] = [];
+  let root: string | undefined;
+  let preventionExecutor: string | undefined;
+  for (let n = 0; n < 20 && !state.run?.breach; n++) {
+    const decline = getLegalActions(state, "corp").find(
+      (a) => a.type === "decline_rez",
+    );
+    if (decline) {
+      state = apply(state, decline);
+      continue;
+    }
+    const i = input(state);
+    if (!state.run)
+      i.legalActions = i.legalActions.filter(
+        (a) => a.type === "start_run" && a.payload?.serverId === "rd",
+      );
+    if (
+      i.playerView.pendingChoice?.source === "successful_run.tag_toll" &&
+      tolls.length === 1
+    ) {
+      const current = i.playerView.stateVersion;
+      const noReceipt = {
+        ...i,
+        eventTail:
+          i.eventTail?.filter((e) => e.stateVersionAfter !== current) ?? [],
+      };
+      expect(() => chooseAiAction(noReceipt)).toThrow(/window_origin_missing/);
+    }
+    const decision = chooseAiAction(i);
+    const debug = decision.decisionDebug!.planFirstDecision!;
+    const action = i.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    root ??= debug.rootPlanInstanceId;
+    if (state.pendingChoice?.source === "v120.event_modification.avoid")
+      preventionExecutor = debug.leafExecutorInstanceId;
+    if (state.pendingChoice?.source === "successful_run.tag_toll") {
+      tolls.push(state.pendingChoice.choiceId);
+      const ids = decision.selectedChoices?.selectedOptionIds;
+      if (
+        !Array.isArray(ids) ||
+        !ids.every((id): id is string => typeof id === "string")
+      )
+        throw Error("missing toll selection");
+      selections.push(ids);
+      expect(debug.rootPlanInstanceId).toBe(root);
+      if (tolls.length === 2) {
+        expect(preventionExecutor).toBeTruthy();
+        expect(debug.leafExecutorInstanceId).toBe(preventionExecutor);
+      }
+    }
+    state = apply(state, action, decision.selectedChoices);
+  }
+  expect(new Set(tolls).size).toBe(2);
+  expect(selections).toEqual([["take_tag"], ["pay"]]);
+  expect(state.run?.breach).toBeDefined();
+  expect(state.runner.tags).toBe(0);
+  expect(state.runner.credits).toBe(10);
+  expect(
+    state.runner.heap.some(
+      (id) => state.cardInstances[id]?.definitionId === 373,
+    ),
+  ).toBe(true);
+  assertReplay(before, state);
+});

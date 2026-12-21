@@ -11,11 +11,17 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { processSetCovers } from "./lib/set-covers.mjs";
 import { crc32, deflateSync } from "node:zlib";
-import { activateCardImageManifests } from "./activate-card-image-manifests.mjs";
+import {
+  activateCardImageManifests,
+  retainFrenchEditions,
+} from "./activate-card-image-manifests.mjs";
 import { encodeFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 
 const output = "packages/runtime-data/src/display-assets.ts";
+const browserOutput = "data/card-assets/browser-display-assets.json";
 
 function pngChunk(type, data) {
   const body = Buffer.concat([Buffer.from(type), data]);
@@ -99,14 +105,31 @@ async function fixture(t) {
   await manifest(active, 1);
   await activateCardImageManifests({ root });
   const liveSource = await readFile(path.join(root, output), "utf8");
+  const liveBrowserSource = await readFile(
+    path.join(root, browserOutput),
+    "utf8",
+  );
   config.families.push(pending);
   await json("scripts/card-image-manifests.json", config);
-  return { root, json, put, config, pending, manifest, liveSource };
+  return {
+    root,
+    json,
+    put,
+    config,
+    pending,
+    manifest,
+    liveSource,
+    liveBrowserSource,
+  };
 }
 
 async function remainsLive(f, code) {
   await assert.rejects(activateCardImageManifests({ root: f.root }), { code });
   assert.equal(await readFile(path.join(f.root, output), "utf8"), f.liveSource);
+  assert.equal(
+    await readFile(path.join(f.root, browserOutput), "utf8"),
+    f.liveBrowserSource,
+  );
   assert.deepEqual(await readdir(path.dirname(path.join(f.root, output))), [
     "display-assets.ts",
   ]);
@@ -244,4 +267,151 @@ test("only complete families are registered, and reruns preserve the generated m
   await activateCardImageManifests({ root: f.root, check: true });
   await activateCardImageManifests({ root: f.root });
   assert.equal(await readFile(path.join(f.root, output), "utf8"), activated);
+});
+
+test("the browser index includes every edition and title without production evidence", async (t) => {
+  const f = await fixture(t);
+  const data = await f.manifest(f.pending, 2);
+  data.cards[0].artPrompt = "Production-only illustration instructions";
+  data.cards[0].en.layout = { ruleFont: 36 };
+  data.cards[0].title.fr = "Carte";
+  data.cards[0].fr = {
+    ...data.cards[0].en,
+    file: data.cards[0].en.file.replace("-en-", "-fr-"),
+  };
+  await f.put(`data/local-assets/card-images/${data.cards[0].fr.file}`, webp);
+  await f.json("data/card-assets/pending/cards.images.json", data);
+  await f.json("data/card-assets/localized/de/cards.de.json", {
+    cards: [
+      {
+        cardId: 3,
+        printingId: "german_card",
+        displayOnly: true,
+        localizedTitle: "Deutsche Karte",
+        artPrompt: "Production-only German illustration instructions",
+        rendered: { full: "rendered/full/german_card.webp" },
+      },
+    ],
+  });
+  await activateCardImageManifests({ root: f.root });
+  const index = JSON.parse(
+    await readFile(path.join(f.root, browserOutput), "utf8"),
+  );
+  const projected = index.fullCardImageCollections[1].data.cards[0];
+  assert.deepEqual(projected, {
+    cardId: 2,
+    printingId: "pending",
+    title: { de: "Karte", en: "Card", fr: "Carte" },
+    en: { file: data.cards[0].en.file, sha256: data.cards[0].en.sha256 },
+    de: data.cards[0].de,
+    fr: { file: data.cards[0].fr.file, sha256: data.cards[0].fr.sha256 },
+  });
+  assert.deepEqual(index.localizedDeCardSkinData.cards, [
+    {
+      cardId: 3,
+      printingId: "german_card",
+      displayOnly: true,
+      localizedTitle: "Deutsche Karte",
+      rendered: { full: "rendered/full/german_card.webp" },
+    },
+  ]);
+  await activateCardImageManifests({ root: f.root, check: true });
+});
+
+test("check mode detects a stale browser projection even when imports are current", async (t) => {
+  const f = await fixture(t);
+  await f.manifest(f.pending, 2);
+  await activateCardImageManifests({ root: f.root });
+  await f.put(browserOutput, f.liveBrowserSource);
+  await assert.rejects(
+    activateCardImageManifests({ root: f.root, check: true }),
+    {
+      code: "CARD_IMAGE_BROWSER_INDEX_STALE",
+      file: browserOutput,
+    },
+  );
+  assert.equal(
+    await readFile(path.join(f.root, browserOutput), "utf8"),
+    f.liveBrowserSource,
+  );
+});
+
+test("an invalid localized display binding cannot publish either output", async (t) => {
+  const f = await fixture(t);
+  await f.manifest(f.pending, 2);
+  await f.json("data/card-assets/localized/de/cards.de.json", {
+    cards: [
+      {
+        cardId: 3,
+        printingId: "broken",
+        displayOnly: true,
+        localizedTitle: "Broken",
+        rendered: {},
+      },
+    ],
+  });
+  await remainsLive(f, "CARD_IMAGE_LOCALIZED_INDEX_INVALID");
+});
+
+test("family render retains the separately verified French edition only for the same printing and source", () => {
+  const card = {
+    cardId: 18,
+    printingId: "trapdoor",
+    title: { en: "Trapdoor" },
+    printedSpecSHA256: "a".repeat(64),
+  };
+  const previous = {
+    cards: [
+      {
+        ...card,
+        title: { ...card.title, fr: "Trapdoor" },
+        fr: { file: "trapdoor-fr.webp" },
+      },
+    ],
+  };
+  const rendered = { cards: [structuredClone(card)], languages: ["en"] };
+  assert.deepEqual(retainFrenchEditions(previous, rendered, "test"), {
+    ...previous,
+    languages: ["en", "fr"],
+  });
+  for (const change of [
+    { cardId: 19 },
+    { printingId: "other" },
+    { printedSpecSHA256: "b".repeat(64) },
+  ]) {
+    assert.throws(
+      () =>
+        retainFrenchEditions(
+          previous,
+          { cards: [{ ...card, ...change }] },
+          "test",
+        ),
+      { code: "CARD_IMAGE_FRENCH_SOURCE_CHANGED" },
+    );
+  }
+});
+
+test("each selectable set has its own verified pack and source", async () => {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  const { setCovers } = JSON.parse(
+    await readFile(
+      path.join(root, "scripts/card-image-manifests.json"),
+      "utf8",
+    ),
+  );
+  const hashes = setCovers.artSHA256;
+  const [first, second] = Object.keys(hashes);
+  await processSetCovers(root, setCovers, false);
+  await assert.rejects(
+    processSetCovers(root, { ...setCovers, artSHA256: {} }, false),
+    { code: "SET_COVER_BINDINGS_INVALID" },
+  );
+  hashes[first] = hashes[second];
+  await assert.rejects(processSetCovers(root, setCovers, false), {
+    code: "SET_COVER_BINDINGS_INVALID",
+  });
+  hashes[first] = "0".repeat(64);
+  await assert.rejects(processSetCovers(root, setCovers, false), {
+    code: "SET_COVER_SOURCE_CHANGED",
+  });
 });

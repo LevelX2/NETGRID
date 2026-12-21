@@ -1,3 +1,4 @@
+import { canRunOnFort } from "../run/run-destination-lock";
 import { runStartRedirectCostForDefinition } from "../run/run-start-redirect-facts";
 import {
   recordRunStartOtherFortIceMoveWindow,
@@ -363,6 +364,7 @@ export function configureFlowRuntimeBootstrap() {
     state: GameState,
     serverId: Exclude<ServerId, "new_remote">,
   ): boolean {
+    if (!canRunOnFort(state, serverId)) return false;
     if (
       isActivityGatedFortRunBlocked(
         runtimePorts.fortRunSideFamiliesHostForState(state),
@@ -408,7 +410,28 @@ export function configureFlowRuntimeBootstrap() {
     );
     if (!run || state.pendingChoice) return false;
     const originalServerId = run.attackedServerId;
-    const iceMoveOptions = runStartOtherFortIceMoveOptions(state);
+    const moves = runStartOtherFortIceMoveOptions(state);
+    const selfMoves = moves.filter((option) =>
+      option.id.startsWith("ice_self_move_"),
+    );
+    if (selfMoves.length) {
+      state.pendingChoice = {
+        choiceId: `corp_start_of_run_self_ice_move_${state.stateVersion + 1}`,
+        source: `corp.start_of_run_self_ice_move:${run.runId}:${originalServerId}`,
+        side: "corp",
+        kind: "select_option",
+        presentationKey: "corp_run_start_self_move",
+        prompt: "Eigenes ICE beim Runstart verschieben?",
+        options: [{ id: "pass", label: "Nicht verschieben" }, ...selfMoves],
+        minSelections: 1,
+        maxSelections: 1,
+        stateVersion: state.stateVersion + 1,
+        visibility: "private_to_side",
+      };
+      state.activeSide = "corp";
+      return true;
+    }
+    const iceMoveOptions = moves;
     const iceStrengthOptions = runStartIceStrengthOptions(state);
     const redirectSourceIds = startOfRunRedirectSourceIds(
       state,
@@ -520,6 +543,7 @@ export function configureFlowRuntimeBootstrap() {
           metadata: {
             cardTitle: definitionFor(state, cardId).title,
             optionKind: "enforce_spend_cap",
+            creditCost: 0,
           },
         })),
         ...unrezzedSpendCapSourceIds.map((cardId) => ({
@@ -531,6 +555,7 @@ export function configureFlowRuntimeBootstrap() {
           metadata: {
             cardTitle: definitionFor(state, cardId).title,
             optionKind: "rez_and_enforce_spend_cap",
+            creditCost: rezCostForCard(state, cardId),
           },
         })),
       ],
@@ -583,6 +608,8 @@ export function configureFlowRuntimeBootstrap() {
       side: "runner",
       source: `corp.start_of_run_redirect.runner_spend_cap:${run.runId}:${sourceCardId}:${serverId}`,
       prompt: "Run-Bit-Ausgabe ansagen",
+      sourceCardInstanceId: sourceCardId,
+      sourceCardDefinitionId: source.definitionId,
       presentationKey: "run_bit_spend",
       kind: "select_option",
       options: Array.from({ length: maxAnnouncement + 1 }, (_, amount) => ({
@@ -1053,10 +1080,11 @@ export function configureFlowRuntimeBootstrap() {
               ...rezAction.payload,
             };
           },
-          resumePaidRunnerBreakerAction: (state, legalAction) =>
+          resumePaidRunnerBreakerAction: (state, legalAction, countertrace) =>
             resumePaidRunnerBreakerAction(
               runtimePorts.runnerBreakerActionExecutionHost(state),
               legalAction,
+              countertrace,
             ),
           installedRevealHelperCount: (state) =>
             runtimePorts.v1915InstalledRevealHelperIds(state).length,

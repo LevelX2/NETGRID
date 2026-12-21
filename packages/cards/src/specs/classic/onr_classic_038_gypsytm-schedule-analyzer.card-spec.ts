@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run on R&D. If run is successful, do not access any cards. Instead, reveal cards one at a time from R&D until you reveal an agenda card or there are no cards left in R&D. Store the agenda, if any, in HQ and shuffle the other revealed cards, if any, into R&D.",
     localizations: {
+      fr: {
+        title: "Analyseur de planning Gypsy™",
+        rulesText:
+          "Effectuez un piratage de la R&D. S’il réussit, n’accédez à aucune carte. À la place, révélez les cartes de la R&D une par une jusqu’à révéler un Agenda ou jusqu’à ce que la R&D soit vide. Placez l’Agenda, s’il y en a un, dans le HQ, puis mélangez les autres cartes révélées, s’il y en a, dans la R&D.",
+      },
       de: {
         title: "Gypsy-Zeitplananalyse",
         rulesText:

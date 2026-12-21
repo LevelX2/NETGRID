@@ -17,33 +17,16 @@ import type {
 } from "./action-payload";
 import type { VisibleCorpRezCostQuote } from "./rez-quotes";
 
-export type ChoiceRequirement = {
-  choiceId: string;
-  minSelections: number;
-  maxSelections: number;
-  optionIds: string[];
-};
-
-export type TargetRequirement = {
-  id: string;
-  kind: "card" | "server" | "subroutine" | "side";
-  zoneScope?: string[];
-  side?: Side;
-  visibility?: "known_to_actor" | "public" | "engine_only";
-  allowedServers?: ServerId[];
-  sourceIceRef?: CardInstanceId;
-  targetCardRef?: CardInstanceId;
-  allowedSides?: Side[];
-};
-
-/** The exact encounter scope and array indexes in the current offer. */
-export type EncounterActionTargets = {
-  encounterSubroutineIds?: readonly string[];
-  encounterRemainingSubroutineIds?: readonly string[];
-  subroutineIndexes?: readonly number[];
-  payOrEndRunSubroutineIndexes?: readonly number[];
-  payOrTrashProgramSubroutineIndexes?: readonly number[];
-};
+import type {
+  ChoiceRequirement,
+  EncounterActionTargets,
+  TargetRequirement,
+} from "./action-binding";
+export type {
+  ChoiceRequirement,
+  EncounterActionTargets,
+  TargetRequirement,
+} from "./action-binding";
 
 export type RunnerMaintenanceHandRepairQuote = {
   schemaVersion: "runner-maintenance-hand-repair-v1";
@@ -69,6 +52,8 @@ export type RunnerProgramSwapQuote = {
   memoryUsedAfterReturn: number;
   memoryLimitAfterReturn: number;
   installCredits: number;
+  /** Present only for a free return-and-reinstall; this actor-only receipt does not expose hidden cards. */
+  reinstallGuaranteedTagAvoidance?: 0 | 1;
 };
 
 export type CorpInstalledCardCostQuote = {
@@ -100,6 +85,40 @@ export type CorpTurnCompletionQuote = {
     }
   | { transition: "engine_continuation" }
 );
+
+/** Only scalar choices present on the original offer identify a route.
+ * Fixed payouts, derived costs and amounts added by resolution are results. */
+export function actionAmountParameterKey(
+  type: ActionType,
+  payload: LegalActionPayload | undefined,
+) {
+  if (!payload) return undefined;
+  if (
+    type === "activated_card_ability" &&
+    payload.hostedCreditTakeMode === "chosen_up_to_amount"
+  )
+    return "hostedCreditTakeAmount";
+  if (
+    payload.cardImplementationTagMode === "up_to_amount" &&
+    (type === "activated_card_ability" ||
+      (type === "play_event" && payload.removeTagAmount !== undefined))
+  )
+    return "removeTagAmount";
+  if (type === "play_operation" && payload.iceRepairAmount !== undefined)
+    return "iceRepairAmount";
+  if (type === "rez_ice" && payload.variableRezKind !== undefined)
+    return "variableRezValue";
+  if (type === "pump_breaker" && payload.pumpAmount !== undefined)
+    return "pumpAmount";
+  if (
+    (type === "play_operation" ||
+      type === "play_event" ||
+      type === "activated_card_ability") &&
+    typeof payload.xValue === "number"
+  )
+    return "xValue";
+  return undefined;
+}
 
 export type LegalAction = EncounterActionTargets & {
   /** Engine-declared scalar execution selectors, bound to equal current payload
@@ -139,8 +158,46 @@ export type LegalAction = EncounterActionTargets & {
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+  corpIceSaleQuote?: import("./corp-board-run-projection").CorpIceSaleQuote;
   corpRezStateCostQuote?: import("./corp-rez-state-cost-quote").CorpRezStateCostQuote;
   runEncounterProjectionQuote?: import("./run-encounter-projection-quote").RunEncounterProjectionQuote;
+  runnerLicenseEncounterBreakQuote?: {
+    actionId: string;
+    stateVersion: number;
+    mode: "install" | "start" | "break";
+    sourceInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetServerId: Exclude<ServerId, "new_remote">;
+    agendaDefinitionId: CardDefinitionId;
+    creditsAfterSteal: number;
+    terminal: boolean;
+  };
+  runnerLicenseRdDeckPressureQuote?: {
+    actionId: string;
+    stateVersion: number;
+    sourceDefinitionId: CardDefinitionId;
+    corpDeckCountBefore: 1;
+    kind: "install" | "mill";
+  };
+  runnerAgendaSubtypePreparationQuote?: {
+    stateVersion: number;
+    preparationActionId: string;
+    sourceDefinitionId: CardDefinitionId;
+    subtype: "black_ops" | "gray_ops" | "research";
+    targetServerId: Exclude<ServerId, "new_remote">;
+    agendaDefinitionId: CardDefinitionId;
+    creditsAfterVictory: number;
+  };
+  runnerTagClearInstallationQuote?: {
+    stateVersion: number;
+    installActionId: string;
+    sourceDefinitionId: CardDefinitionId;
+    activationAbilityId: number;
+    removableTags: number;
+    totalClickCost: number;
+    totalCreditCost: number;
+  };
+  runnerProtectedRunInstallationQuote?: import("./run-encounter-projection-quote").RunnerProtectedRunInstallationQuote;
   runnerActivatedDrawQuote?: import("./runner-activated-draw-quote").RunnerActivatedDrawQuote;
   runnerInstallationRewardQuote?: import("./runner-installation-reward-quote").RunnerInstallationRewardQuote;
   runnerNormalMaintenancePreparationQuote?: import("./runner-normal-maintenance-preparation-quote").RunnerNormalMaintenancePreparationQuote;
@@ -165,6 +222,7 @@ export type LegalAction = EncounterActionTargets & {
   corpRootToHqQuote?: import("./corp-root-to-hq-quote").CorpRootToHqQuote;
   corpAccessRecoveryQuote?: import("./corp-access-recovery-quote").CorpAccessRecoveryQuote;
   corpAccessDamagePaymentQuote?: import("./corp-access-damage-payment-quote").CorpAccessDamagePaymentQuote;
+  corpAccessDamagePaymentOptionQuotes?: import("./corp-access-damage-payment-quote").CorpAccessDamagePaymentQuote[];
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   /** Conditional runner-only budget after a repair or repeatable income.

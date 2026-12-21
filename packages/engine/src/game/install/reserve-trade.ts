@@ -14,7 +14,7 @@ import { installCard, type InstallCardHost } from "./install-card";
 import {
   RESERVE_TRADE_CHOICE,
   reserveTradeBinding,
-  reserveTradeDueTarget,
+  reserveTradeDueTargetIds,
 } from "./reserve-trade-state";
 
 function sell(state: GameState) {
@@ -45,7 +45,8 @@ export function openReserveTrade(
   sourceId: CardInstanceId,
   payment: RunnerInstallPaymentQuoteOwner,
 ): boolean {
-  const targetId = reserveTradeDueTarget(state, sourceId);
+  const targetIds = reserveTradeDueTargetIds(state, sourceId);
+  const targetId = targetIds[0];
   if (!targetId) return false;
   if (state.pendingChoice || state.pendingRunnerReserveTrade)
     throw Error("reserve_trade_window_occupied");
@@ -64,7 +65,6 @@ export function openReserveTrade(
   };
   const saleCredits =
     b.rule.saleCredits === null ? null : sell(cloneGameStateForAction(state));
-  const actions = runnerReserveTradeInstallActions(state, targetId);
   const targetDefinitionId = state.cardInstances[targetId]!.definitionId;
   const poolCost = (action: LegalAction) =>
     quoteRunnerInstallPoolCost(state, action, payment);
@@ -96,33 +96,65 @@ export function openReserveTrade(
               },
             },
           ]),
-      ...actions.map((a) => ({
-        id: `install:${a.actionId}`,
-        value: targetId,
-        label: a.label,
-        runnerInstallAction: {
-          ...a,
-          expiresAtStateVersion: state.stateVersion + 1,
-        },
-        metadata: {
-          optionKind: "install",
-          targetDefinitionId,
-          installPoolCreditCost: poolCost(a),
-          creditCost: a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
-        },
-      })),
-      {
-        id: b.rule.retainOnDecline ? "keep" : "return",
-        value: targetId,
-        label: b.rule.retainOnDecline ? "Liegen lassen" : "Auf die Hand nehmen",
-        metadata: {
-          optionKind: b.rule.retainOnDecline ? "keep" : "return",
-          targetDefinitionId,
-        },
-      },
+      ...targetIds.flatMap((id) => {
+        const projected =
+          id === targetId ? state : cloneGameStateForAction(state);
+        bindReserveTradeTarget(projected, id);
+        return runnerReserveTradeInstallActions(projected, id).map((a) => ({
+          id: `install:${a.actionId}`,
+          value: id,
+          label: a.label,
+          runnerInstallAction: {
+            ...a,
+            expiresAtStateVersion: state.stateVersion + 1,
+          },
+          metadata: {
+            optionKind: "install",
+            targetDefinitionId: projected.cardInstances[id]!.definitionId,
+            installPoolCreditCost:
+              id === targetId
+                ? poolCost(a)
+                : quoteRunnerInstallPoolCost(projected, a, payment),
+            creditCost: a.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),
+          },
+        }));
+      }),
+      ...(b.rule.decline === "none"
+        ? []
+        : [
+            {
+              id: b.rule.decline,
+              value: targetId,
+              label:
+                b.rule.decline === "keep"
+                  ? "Liegen lassen"
+                  : "Auf die Hand nehmen",
+              metadata: {
+                optionKind: b.rule.decline,
+                targetDefinitionId,
+              },
+            },
+          ]),
     ],
   };
   return true;
+}
+
+function bindReserveTradeTarget(state: GameState, id: CardInstanceId) {
+  const pending = state.pendingRunnerReserveTrade;
+  const b = cardReserveBinding(state, id);
+  const target = state.cardInstances[id];
+  if (
+    !pending ||
+    !b ||
+    !target ||
+    b.sourceCardId !== pending.sourceCardId ||
+    b.preparedTurnSerial >= state.turnSerial!
+  )
+    throw Error("reserve_trade_target_binding_invalid");
+  pending.targetCardId = id;
+  pending.targetDefinitionId = target.definitionId;
+  pending.preparedTurnSerial = b.preparedTurnSerial;
 }
 
 export function resolveReserveTrade(
@@ -146,15 +178,22 @@ export function resolveReserveTrade(
     selected.length !== 1
   )
     throw Error("reserve_trade_choice_unbound");
-  const option = choice.options.find(
-    (o) => o.id === selected[0] && o.value === pending.targetCardId,
-  );
-  if (!option) throw Error("reserve_trade_option_changed");
+  const option = choice.options.find((o) => o.id === selected[0]);
+  if (
+    !option ||
+    typeof option.value !== "string" ||
+    (option.value !== pending.targetCardId &&
+      (rule.timing !== "after_own_installed_program_trash" ||
+        !option.id.startsWith("install:")))
+  )
+    throw Error("reserve_trade_option_changed");
+  if (option.value !== pending.targetCardId)
+    bindReserveTradeTarget(state, option.value);
+
   if (option.id === "sell" || option.id === "return" || option.id === "keep") {
     if (
       (option.id === "sell" && rule.saleCredits === null) ||
-      (option.id === "keep" && !rule.retainOnDecline) ||
-      (option.id === "return" && rule.retainOnDecline)
+      (option.id !== "sell" && option.id !== rule.decline)
     )
       throw Error("reserve_trade_result_changed");
     delete state.pendingChoice;

@@ -5,6 +5,11 @@ on:
     # 01:37 UTC = 03:37 CEST / 02:37 CET. An off-hour minute reduces scheduler congestion.
     - cron: "37 1 * * *"
   workflow_dispatch:
+    inputs:
+      additional_only:
+        description: Run only nightly checks when CI already runs for this commit
+        type: boolean
+        default: false
 
 concurrency:
   group: netgrid-nightly
@@ -14,141 +19,49 @@ permissions:
   contents: read
 
 jobs:
-  full-verification:
-    name: Full verification
+  ci:
+    permissions:
+      actions: read
+      contents: read
+    if: ${{ !inputs.additional_only }}
+    uses: ./.github/workflows/ci.yml
+    with:
+      nightly: true
+
+  extra-checks:
+    name: Nightly checks
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-
+    timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
         with:
-          version: 10.33.2
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
+          persist-credentials: false
+      - uses: ./.github/actions/setup
         id: install
-        run: pnpm install --frozen-lockfile
-
-      - name: Typecheck
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm typecheck
-
       - name: Lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm lint
-
-      - name: AI architecture checks
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm check:ai
-
-      - name: Engine source structure
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm check:engine-source-structure
-
-      - name: Card-function abstraction
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm check:card-function-abstraction
-
-      - name: Card-function guard self-tests
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm check:card-function-abstraction:selftest
-
       - name: Engine CardImplementation architecture
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:engine-cardimplementation-architecture-target
-
       - name: Engine credit-gain boundary
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:engine-credit-gain-boundary
-
-      - name: Package boundaries
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm check:package-boundaries
-
-      - name: Icebreaker run semantics
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm check:icebreaker-run-semantics
-
       - name: Proteus AI readiness
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:proteus-ai-readiness
 
-      - name: Contract tests
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm test:contracts
-
-      - name: Full test suite
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm test
-
-      - name: Build
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm build
-
-  ai-shards:
-    name: AI shards
+  build:
+    name: Build
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-
+    timeout-minutes: 45
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
         with:
-          version: 10.33.2
-          run_install: false
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        id: install
+      - run: pnpm build
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Run AI shards
-        run: pnpm test:ai:shards
-
-  e2e:
-    name: End-to-end
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10.33.2
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      # Firefox is the configured UI project; multiplayer explicitly launches Chromium.
-      - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps firefox chromium
-
-      - name: Run E2E suite
-        run: pnpm e2e
+  browser:
+    uses: ./.github/workflows/ci-fix-browser-verification.yml

@@ -1,5 +1,77 @@
 # Geprüfte lokale NETGRID-Bereinigung
 
+## Automatische Spielbereinigung im Backend
+
+Die Einstellung unter Maintenance → Status → Cleanup gehört zur jeweiligen
+Spiel-Datenbank. Sie wird beim ersten Einrichten initialisiert und danach
+über „Speichern“ geändert. Der Schalter erscheint, sobald der Server die
+gespeicherte Einstellung geliefert hat. Eine beschädigte Richtlinie stoppt
+die Bereinigung mit `storage_config_invalid`. Ein fehlender Aktivierungsstatus
+im Speicherauftrag führt zu `cleanup_policy_invalid`.
+
+Der Server prüft in `local`, `private_lan` und `private_internet` beim Start
+und stündlich die gespeicherte Richtlinie. Die Aufbewahrung zählt ab
+`matches.updated_at` in vollen 24-Stunden-Zeiträumen. Erst nach Filterung
+nach Zustand, Alter und Schutz gilt das eingestellte Limit, älteste zuerst.
+Automatisch sind nur `cancelled`, `abandoned`, `forfeited` und `finished`
+zulässig. Die zugehörigen Replays, Spieljournale und Snapshots entfallen.
+Persönliche Statistiken bleiben erhalten.
+
+Für mit aktiver Deckmessung gestartete Partien prüft der Server unmittelbar
+vor der Löschung, ob die Messung vollständig und widerspruchsfrei in der
+lokalen Registry oder der separaten VPS-Messdatei steht. Er holt sie bei
+Bedarf nach. Scheitert der Abgleich, bleibt der Löschvorgang aus. Leere,
+abgebrochene Lobbys sind ausgenommen. Alte Partien ohne Herkunftsvermerk
+werden von dieser automatischen Prüfung nicht erfasst.
+
+Die optionale automatische Komprimierung prüft auch ohne neue Löschungen
+erneut, ob alle Partien beendet sind. SQLite führt `VACUUM` ab 1 MiB
+freien Seiten aus, wenn mindestens 10 Prozent der Seiten oder 64 MiB frei
+sind. Während der Komprimierung kann ein neuer Spielstart warten. Kleinere
+freie Bereiche kann SQLite direkt wiederverwenden. Bei einer Prüfung sind
+der aktuelle Datenbankpfad, der gespeicherte
+Status und der letzte Lauf maßgeblich. Eine Prüfung ohne fällige Partien trägt
+`no_matches` ein. Die Spielbereinigung erfasst keine Git-Worktrees.
+
+## Abschluss und integrierte Worktrees
+
+Vor jeder Löschung die ausdrückliche Bestätigung für den betroffenen Umfang
+prüfen. Erst nach Wissensrückführung und Referenzprüfung bereinigen. Git hält
+die Historie. Aktive Dateien, dynamische Consumer, Gates, lokale Daten und
+benötigte Nachweise schützen. Eigene temporäre Ausgaben, Screenshots und
+Zwischenstände berücksichtigen. Unversionierte oder fremde Arbeit bei
+Unsicherheit erhalten. Laufende Server, ihre Builds, private Kartenquellen,
+Werkzeuge und Secrets schützen.
+
+Nach Integration und bei der täglichen Bereinigung beide Worktree-Orte prüfen
+(`C:\Users\Lui\.codex\worktrees` und `C:\Projekte\NETGRID-worktrees`).
+Nur saubere, integrierte Worktrees entfernen, die zur eigenen Arbeit gehören
+oder eindeutig abgeschlossen sind. Zuvor Chats, Sperren, Prozesse, Daten und
+Links prüfen. Verschachtelte Worktrees von innen nach außen über Git entfernen.
+Danach Abmeldung, Restpfad und pnpm-Links prüfen. Entbehrliche, saubere und
+integrierte Arbeitszweige anschließend mit `git branch -d` entfernen.
+
+Bei abgeschlossenen, integrierten KI-Analysen zuerst die Übernahme der
+Ergebnisse in die zentrale Evidence-Registry und ihr Backup sowie die lokale
+Berichtssicherung unter `docs/Berichte/` prüfen. Registry, Backups, benötigte
+Baselines, offene Nachweise und finale Berichte erhalten. Duplikate erst nach
+Inhaltsprüfung entfernen. Danach entbehrliche Spiel- und Trace-Exporte,
+Registry-JSON-Snapshots und temporäre Baseline-Quellkopien oder -archive
+im bestätigten Umfang bereinigen.
+
+Bei einer eigenen Spiel-Datenbank vor dem Entfernen des Worktrees den
+[Abgleich der Deckmessung](ai-selfplay-evidence-registry.md#abschluss-eines-lokalen-jobs)
+mit dieser Quelle prüfen. Offene Fehler, fehlende Partien oder eine noch
+ausstehende private Übergabe erfordern den Erhalt der Quelle. Die zentrale
+Registry und `deck-performance.sqlite` auf dem VPS gehören nicht zum
+temporären Bestand.
+
+Ergebnis mit der Löschliste abgleichen. Blockierte Reste vor Abschluss an
+die zentrale Liste für die tägliche Nachprüfung übergeben. Schutzgrenzen und
+abgelehnte Freigaben bleiben wirksam. Referenzen und Diff prüfen, entfernte
+Dateien und gewonnene Regeln knapp nennen. Tests nur bei betroffenen
+ausführbaren Quellen, Fixtures, Consumern oder deren Verträgen ausführen.
+
 ## Direktes Löschen unter Windows
 
 1. Vor dem Löschen den absoluten Zielpfad auflösen und Bereich, Eigentümer,
@@ -9,7 +81,7 @@
    einsetzen. Für Dateien und leere Ordner lautet der vollständige Befehl
    `Remove-Item -LiteralPath '<geprüfter absoluter Zielpfad>' -ErrorAction Stop`.
    Nur wenn der gesamte geprüfte Verzeichnisbaum entfallen darf, `-Recurse`
-   ergänzen. Der Löschbefehl steht allein und verwendet standardmäßig kein
+   ergänzen. Der Löschbefehl steht allein und verwendet kein
    `-Force`.
 3. Das Ergebnis in einem weiteren Aufruf mit
    `Test-Path -LiteralPath '<geprüfter absoluter Zielpfad>' -ErrorAction Stop`
@@ -303,9 +375,9 @@ werden sichtbar übersprungen. Pfade außerhalb der ausdrücklich gebundenen
 Verzeichnisse und Reparse-Points in Artefaktpfaden werden abgewiesen.
 
 Lokale Branches bleiben standardmäßig erhalten. Optional ergänzt
-`-IncludeBranches` die Löschung der geprüften Branches. Es gelten weiterhin
-Ancestor-Prüfung, unveränderter Commit, mindestens drei Tage seit der letzten
-protokollierten Git-Nutzung, kein ausgecheckter Worktree und kein Upstream.
+`-IncludeBranches` die Löschung der geprüften Branches ohne Wartefrist.
+Der geprüfte Commit muss unverändert und vollständig in `main` enthalten sein.
+Der Branch darf in keinem Worktree ausgecheckt sein und keinen Upstream haben.
 Ein gleichnamiger Remote-Branch verhindert die Löschung; Remote-Branches
 werden nie gelöscht. Diese Option liest die aktuellen Branchköpfe von
 `origin` und benötigt dessen Erreichbarkeit.
@@ -353,6 +425,154 @@ Nach vollständiger Ausführung wird die einmalige Prüfliste erneut bewertet
 und als erledigte Aufgabe entfernt, sobald sie keine aktuelle Funktion mehr
 hat. Für neue Kandidaten ist eine neue Inhalts- und Referenzprüfung erforderlich.
 
+## Lokale Arbeitsverzeichnisse für Entwicklungsjobs
+
+Der primäre Checkout und alle verknüpften Worktrees lesen den gemeinsamen
+Git-Eintrag `netgrid.workRoot` aus der lokalen Repositorykonfiguration.
+Der Wert bleibt auf dem Rechner. Er beeinflusst weder andere Klone noch
+das Windows-Setup, den Linux-Server oder die globalen TEMP-/TMP-Variablen.
+
+Den vorhandenen absoluten Pfad eines eigenen Arbeitsordners außerhalb
+aller Checkouts in PowerShell einmalig setzen. `$Arbeitsordner` steht
+für den gewählten lokalen Ordner. Vor einer Änderung die aktuelle
+Einstellung mit `git config --local --get netgrid.workRoot` prüfen.
+
+```powershell
+git config --local netgrid.workRoot "$Arbeitsordner"
+node scripts/netgrid-work.mjs init
+node scripts/netgrid-work.mjs check
+node scripts/netgrid-work.mjs usage
+```
+
+`init` legt fehlende Unterordner an und erhält deren Inhalt.
+`check` liest die Zuordnung als JSON und prüft die Verzeichnisse ohne
+Schreibvorgang. Ein fehlender oder mehrdeutiger Eintrag, ein fehlendes
+Laufwerk, Verknüpfungen und Überschneidungen mit Worktrees führen zum
+Abbruch. Ein Wechsel des Eintrags verschiebt keine vorhandenen Daten.
+
+Für einen neuen Job reserviert `node scripts/netgrid-work.mjs create Tests`
+ein eigenes Verzeichnis und gibt dessen absoluten Pfad aus. Node-Skripte
+können dafür `createJobDirectory("Tests")` aus demselben Modul importieren.
+Ein Job behält den zurückgegebenen Pfad für seine gesamte Laufzeit.
+Die Bereiche sind `Temp`, `Selfplay`, `Tests`, `Builds`, `Releases`,
+`Playwright`, `Diagnostics` und `ImageProcessing`. In `Releases` gehören
+nur Zwischenstände der Paketierung.
+
+`workDirectories()` liefert zusätzlich die getrennten Sicherungsziele
+`backups.aiEvidence` und `backups.runtime` unter `Backups`. Sie sind
+keine Jobverzeichnisse. Eine pauschale Bereinigung des Arbeitsordners
+ist unzulässig. Die [Testpfade](testing.md#temporäre-sqlite--und-testpfade) und
+[neuen Selbstspielserver](ai-selfplay-evidence-registry.md#neue-isolierte-selbstspielserver)
+verwenden diese Zuordnung. Laufende Jobs, bestehende Daten, die zentrale
+Registry und vorhandene Sicherungen behalten ihren Platz. Die tägliche
+Speicherprüfung berücksichtigt auch den konfigurierten Arbeitsordner.
+
+### Speicherbelegung und Schutz der Sicherungen
+
+`node scripts/netgrid-work.mjs usage` liest die Größen der Dateien unter
+den acht Arbeitsbereichen und beiden Sicherungszielen. Es meldet freie
+Bytes auf dem Laufwerk, logische Dateigrößen, die Anzahl der Dateien und
+übersprungene Verknüpfungen. Während der Aufnahme verschwundene Pfade
+werden gezählt. Die Größen sind eine Momentaufnahme. Gemeinsame physische
+Blöcke, etwa bei Hardlinks, können mehrfach gezählt werden.
+
+Die JSON-Prüfliste von `scripts/cleanup-netgrid-workspace.ps1` enthält
+dieselbe Übersicht unter `workStorage`. In der CSV stehen weiterhin die
+einzeln prüfbaren Kandidaten. Der gesamte Sicherungsbereich, Selbstspiele,
+Protokolle, dauerhafte Temp-Ordner und Build-Caches bleiben geschützt.
+Ausschließlich bekannte einzelne Jobordner unter `Playwright`, `Tests`,
+`Releases` und `ImageProcessing` kommen für eine manuelle Prüfung infrage.
+Sie gehören nie zu `-AllReady`. Laufende Prozesse, Alter, sensible Inhalte,
+Verweise, Schutzlisten und erneute Fingerabdrücke werden wie bei anderen
+temporären Dateien geprüft. Auch ein Eintrag mit Status `review` ist keine
+Löschfreigabe. Einzellöschungen benötigen eine aktuelle Auswahl per ID,
+Inhaltsprüfung und ausdrückliche Bestätigung.
+
+[KI-Sicherungen](ai-selfplay-evidence-registry.md#bericht-und-sicherung) und
+[Spielersicherungen](account-alpha-operations.md#backup-und-wiederherstellung)
+sind von der Bereinigung ausgeschlossen. Bei der Übernahme älterer Sicherungen
+in einen neuen Archivordner die Quellstruktur samt SQLite-Begleitdateien
+erhalten. Keine laufende Datenbank kopieren. Für eine aktive Datenbank den
+jeweiligen Online-Sicherungsbefehl verwenden. Vor jeder gesondert bestätigten
+Entfernung die unveränderte Quelle, die Prüfsummen aller Kopien, die
+Lesbarkeit mit SQLite und die Verwendung in Berichten und laufenden Jobs
+prüfen. Bei Abweichungen die zusammengehörigen Dateien erhalten.
+Die zweite SSD schützt nicht vor Verlust des gesamten Rechners.
+
+### Builds, Caches und Diagnoseausgaben
+
+`node scripts/netgrid-work.mjs dev` legt bei konfiguriertem Arbeitsordner
+die wiederverwendbaren Verzeichnisse dieses Checkouts an und zeigt sie an.
+Der absolute Checkout-Pfad bestimmt die gemeinsame Kennung. Jeder Worktree
+erhält eigene Ordner. Ohne Git-Eintrag gibt der Befehl `{}` aus.
+
+| Bereich | Verwendung |
+| --- | --- |
+| `Builds/node-…` | Node-Cache für `corepack pnpm build` und die Prozesse des lokalen Entwicklungsstarts |
+| `Builds/webpack-…` | Webpack-Cache des mit `scripts/start-netgrid.ps1` gestarteten Webclients |
+| `Builds/.ai-shards-…` | Bündel, Manifest und Compile-Cache eines einzelnen KI-Testlaufs |
+| `Temp/dev-…` | Temporäre Dateien der Prozesse des Workspace-Builds und des Entwicklungsstarts |
+| `Diagnostics/dev-…` | Protokolle von Launcher, Spielserver und Webclient, auch beim Stoppen |
+| `Playwright/e2e-…` | HTML-Bericht und Testergebnisse des E2E-Starters einschließlich Screenshots, Videos und Traces |
+| `Releases` | Temporäre Ordner für die Prüfung des Windows-Releaseoutputs und die Smoke-Tests von Release, Launcher, Ersteinrichtung und Updater |
+| `ImageProcessing` | Zwischenbilder und Snapshot der lokalen Produktion mit `render-chrysalid-matrix-card-assets.mjs` |
+
+Die Entwicklungsprozesse verwenden diese Verzeichnisse ab ihrem nächsten
+regulären Start. Die Umgebungsvariablen gelten nur für die gestarteten
+Prozesse. Der Starter übergibt Pfade über `cmd.exe`. Arbeitsordner mit
+`%` oder `!` im Namen sind dafür ungeeignet.
+
+Im Checkout bleiben das ausführbare Servermodul in `apps/server/dist`
+mit seinem Bezug zum Quellbaum und die Next.js-Ausgaben einschließlich
+der Turbopack-Dateien. Der Workspace-Build behält seinen bisherigen Bundler.
+Installationsmedien, der Linux-Export, die MSI-Extraktion mit kurzer
+Pfadvorgabe und die Laufzeitpfade installierter Versionen bleiben unverändert.
+Frühere Caches und Protokolle werden weder verschoben noch gelöscht.
+Vor einer Bereinigung auch außerhalb der Checkouts die laufenden Prozesse,
+benötigten Nachweise und die Freigabe prüfen.
+
+## Worktree-Profile
+
+Neue Arbeitsbereiche aus dem primären Checkout anlegen. Das Skript benötigt
+Node, Git mit `extensions.worktreeConfig=true` im Repository und die
+`CODEX_THREAD_ID` des Ursprungschats. Es ändert keine gemeinsame Git-Konfiguration.
+Der Name ist ein einzelner Verzeichnisname aus Buchstaben, Ziffern, Bindestrich
+und Unterstrich mit Buchstabe oder Ziffer am Anfang.
+
+```powershell
+./scripts/new-netgrid-worktree.ps1 -Name decklabor-pruefung
+```
+
+Der neue Branch heißt `codex/decklabor-pruefung`. Die Basis ist der lokale
+Commit von `main`, alternativ ein mit `-Base` angegebener Branch oder Commit.
+Das Skript registriert den Chat nach `git worktree add --no-checkout` und
+setzt die Auswahl vor dem ersten Auschecken. Bei einem Abbruch nach der
+Anlage den gemeldeten Arbeitsbereich und Branch prüfen. Bestehende Ziele
+werden nicht überschrieben.
+
+| `-Profile` | Einsatz und Umfang |
+| --- | --- |
+| `Standard` (Vorgabe) | Code, Dokumentation und Manifeste. Spart die KI-Checkpoints und Rasterbilder in den drei großen Bildverzeichnissen aus. |
+| `AI` | Zusätzlich alle Dateien unter `data/scenarios/ai-decision-checkpoints`, auch für Engine-Tests mit direkten oder dynamischen Importen. |
+| `Web` | Zusätzlich die Kartenbilder unter `data/local-assets` und die deutschen Fassungen unter `data/card-assets/localized/de/rendered`. |
+| `Full` | Vollständiger Checkout für Bildproduktion, Studio, Asset-Prüfungen, Tests mit Originalillustrationen und gemischten Bedarf. |
+
+Die Bildregeln betreffen WebP, PNG, JPG und JPEG unter `data/local-assets`,
+`data/card-assets` und `docs/ui-designsets`. Ausgelassene Dateien bleiben
+in Git versioniert. Vor dem Bearbeiten dieser Dateien oder vor Tests, die
+sie lesen, im neu angelegten Worktree das passende Profil ergänzen.
+
+```powershell
+./scripts/new-netgrid-worktree.ps1 -Expand -Profile Web
+```
+
+Erweiterungen gelten für das aktuelle Arbeitsverzeichnis des Ursprungschats.
+Der Checkout muss sauber sein und die ursprünglichen Profilregeln verwenden.
+`AI` und `Web` zusammen ergeben `Full`. Ein kleineres Profil entfernt keine
+Dateien. Frühere Worktrees ohne Profil und der Hauptcheckout bleiben außen vor.
+Für eine gezielte Prüfung mit einem isolierten Git-Repository unter Windows
+`node --test scripts/test-netgrid-worktree.mjs` verwenden.
+
 ## Große Selbstspiel-Datenbanken und tägliche Speicherprüfung
 
 Für neue NETGRID-Aufträge gilt `C:\Users\Lui\.codex\worktrees\<Arbeitsname>\NETGRID`.
@@ -383,16 +603,44 @@ zur jeweiligen Datenbank und werden nur zusammen mit deren geprüftem
 abgeschlossenem Bestand entfernt. Unklare Studio-Datenbanken sind kein
 allgemeiner temporärer Bestand.
 
-Die tägliche lokale Codex-Aufgabe „NETGRID: tägliche Speicher- und
-Restedateiprüfung“ prüft um 09:00 Uhr freie Kapazität, Wachstum und bekannte
-Ablageorte. Nach ihrem aktuellen Auftrag bereinigt sie eindeutig entbehrliche,
-ungeschützte Reste nach erneuter Prüfung selbstständig. Unklare, geschützte
-oder durch Werkzeugfreigaben blockierte Fälle bleiben mit konkretem Grund
-erhalten. Sie integriert keine Branches und verändert keine Server.
-Aktive Chats, Worktree-Sperren, Abhängigkeiten, laufende Prozesse und
-`data/local/workspace-cleanup/protected-paths.json` werden bei jeder Prüfung
-neu berücksichtigt. Inventare und aktuelle offene Prüfergebnisse liegen
-unter `%LOCALAPPDATA%\NETGRID\workspace-cleanup\inventory`.
+Im neuen Worktree hinterlegt `node scripts/register-netgrid-worktree.mjs`
+die Codex-Chat-ID in der privaten Git-Verwaltung dieses Checkouts. Eine
+abweichende Zuordnung wird abgewiesen. Die Bestandsaufnahme führt
+`ownerThreadId` für den Worktree und zugehörige Arbeitsdateien einschließlich
+der Trace- und Debugausgaben unter `tmp*` und `output`. Beim Entfernen des
+Worktrees über Git entfällt die Zuordnung mit dessen Verwaltungsverzeichnis.
+
+Die lokale Codex-Aufgabe „NETGRID – tägliche Speicher- und Restedateiprüfung“
+prüft um 09:00 Uhr freie Kapazität, Wachstum und offene Übergaben. Die Datei
+`%LOCALAPPDATA%\NETGRID\workspace-cleanup\inventory\daily-plan.json` und die
+zugehörige CSV sind von manuellen Plänen getrennt. Der Auftrag vergleicht
+die Zuordnung mit aktiven und archivierten Chats. Neu archivierte Aufträge
+kommen zuerst an die Reihe. Bei fehlender eindeutiger Zuordnung bleibt der
+Bestand erhalten. Eine Archivierung löst keinen Sofortlauf aus und erteilt
+keine Löschfreigabe. Die Aufgabe meldet lokale Kandidaten zur Bestätigung.
+Sie verändert weder lokale Branches noch den Serverbetrieb.
+
+### GitHub-Prüfung im täglichen Codex-Auftrag
+
+Die lokale Codex-Aufgabe `eb2e5909-11cb-4b8d-99fe-8b26cbc88db9` prüft
+zusätzlich die Branches und Pull Requests in `LevelX2/NETGRID`. Die
+PowerShell-Bestandsaufnahme bleibt davon unabhängig. Die Freigabe vom
+19.12.2026 gilt nur für den täglichen Auftrag und die dort eingegrenzten
+Remote-Arbeitsbranches unter `codex/`, `dot/`, `fix/` oder `merge/`.
+
+Automatisch entfernbar ist nur ein ungeschützter Arbeitsbranch mit
+abgeschlossenem PR gegen `main` aus demselben Repository. Sein aktueller
+Kopf muss dem letzten PR-Stand entsprechen und vollständig in GitHubs
+`main` enthalten sein. Bei Schließung ohne GitHub-Merge muss die lokale
+Integration belegt sein. Kein offener PR, laufender Auftrag, Worktree,
+Tracking-Branch oder Workflow darf ihn noch benötigen. Dauerhafte Branches,
+Sicherungen, Trainingsdaten, Übergaben und Nachweise bleiben geschützt.
+
+Vor jeder Löschung die aktuellen Referenzen und Schutzbedingungen erneut
+prüfen, danach das Ergebnis auf GitHub bestätigen. Bei fehlenden Daten
+nichts auf GitHub ändern. Zweifelsfälle mit Link, Integrationsstand und
+konkreter Empfehlung im lokalen Bericht zur Freigabe vorlegen. PRs bleiben
+unverändert. Der Auftrag selbst enthält die vollständigen Ausführungsregeln.
 
 Die führende lokale Übergabeliste ist
 `data/local/workspace-cleanup/pending-deletions.txt`. Jeder Eintrag nennt Status,

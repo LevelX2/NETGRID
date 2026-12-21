@@ -86,6 +86,21 @@ function punishCapability(signal: CorpPunishCampaignSignal) {
       capabilityId: "resolve_optional_start_tag_roll",
       semanticActionTypes: ["choice.resolve"],
     };
+  if (signal.stackRecallChoice)
+    return {
+      capabilityId: "resolve_runner_stack_recall",
+      semanticActionTypes: ["choice.resolve"],
+    };
+  if (signal.negotiatedChoice)
+    return {
+      capabilityId: "resolve_negotiated_exchange",
+      semanticActionTypes: ["choice.resolve"],
+    };
+  if (signal.fortTrashDamageChoice)
+    return {
+      capabilityId: "resolve_fort_trash_damage",
+      semanticActionTypes: ["choice.resolve"],
+    };
   if (signal.optionalTraceChoice)
     return {
       capabilityId: "resolve_optional_trace",

@@ -12,8 +12,8 @@ import {
   approachNext,
   apply,
   offer,
-  assertReplay,
   choose,
+  assertReplay,
   withCreditAmount,
   FOOTBRIDGE,
 } from "../../../../../tests/maintenance-window/emergency-footbridge/fixture";
@@ -61,8 +61,9 @@ it.each([true, false])(
       passageNumber: 2,
       assumption: "current_encounter",
     });
-    state = choose(continueRun(state), "draw_0");
+    const grip = state.runner.grip.length;
     state = continueRun(state);
+    expect(state.runner.grip).toHaveLength(grip - 1);
     expect(state.run!.position.kind).toBe("server");
     expect(state.run!.lastIcePassage).toMatchObject({
       iceId: f.source,

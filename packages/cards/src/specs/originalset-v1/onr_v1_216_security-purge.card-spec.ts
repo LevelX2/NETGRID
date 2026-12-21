@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.",
     localizations: {
+      fr: {
+        title: "Purge de sécurité",
+        rulesText:
+          "Lorsque vous marquez Purge de sécurité, montrez au Runner les trois cartes du dessus de la R&D. Installez et rezzez sans frais toutes les glaces parmi ces cartes. Effacez les autres cartes.",
+      },
       de: {
         title: "Sicherheitssäuberung",
         rulesText:

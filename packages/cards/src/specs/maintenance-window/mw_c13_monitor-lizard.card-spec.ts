@@ -14,6 +14,12 @@ export const cardSpec = {
       "While Monitor Lizard is the only piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses 2 credits, or all remaining credits if fewer.\n\n→ End the run.",
     flavorText: "“The bite didn’t hurt. The bill did.”",
     localizations: {
+      fr: {
+        title: "Varan de surveillance",
+        rulesText:
+          "Tant que « Varan de surveillance » est la seule glace de son fort de données, elle gagne +3 en force.\n\n→ Le Runner perd 2 crédits, ou tous ses crédits s’il en a moins.\n\n→ Mettez fin au piratage.",
+        flavorText: "« La morsure n’a pas fait mal. La facture, si. »",
+      },
       de: {
         title: "Waran",
         rulesText:
@@ -45,7 +51,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 4,
+        rezCost: 3,
         trashCost: null,
         advancementRequirement: null,
         agendaPoints: null,

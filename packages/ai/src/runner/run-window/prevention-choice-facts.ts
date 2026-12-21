@@ -99,6 +99,8 @@ export function runnerPreventionChoiceFacts(input: AiDecisionInput) {
           option.metadata.amount !== q.preventedAmount) ||
         option.metadata?.maintenanceSourceCardId !==
           (entersMaintenance ? q.sourceCardInstanceId : undefined) ||
+        (q.endsRunOnUse !== option.metadata?.tagAvoidanceEndsRun) ||
+        (q.endsRunOnUse && !input.playerView.run) ||
         (q.baseDrawCount > 0 &&
           option.metadata?.tagAvoidanceDrawAmount !== q.baseDrawCount) ||
         (q.currentEncounterIce &&

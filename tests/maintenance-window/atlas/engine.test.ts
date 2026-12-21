@@ -38,7 +38,7 @@ it("binds the approved CardSpec, exact printing and Studio source with a closed 
   expect(spec.engine.characteristics.numeric.rezCost).toBe(5);
   expect(spec.engine.characteristics.strength).toEqual({
     kind: "fixed",
-    value: 5,
+    value: 3,
   });
   expect(spec.engine.characteristics.subtypes).toEqual(["wall"]);
   expect(spec.engine.unique).toBeUndefined();
@@ -53,7 +53,7 @@ it("binds the approved CardSpec, exact printing and Studio source with a closed 
   for (const patch of [
     { amount: 0 },
     { duration: "turn" },
-    { minimumTargets: 0 },
+    { minimumTargets: -1 },
     { target: "chosen_ice" },
   ]) {
     const invalid = structuredClone(cardSpec);
@@ -64,10 +64,21 @@ it("binds the approved CardSpec, exact printing and Studio source with a closed 
   }
 });
 
-it.each(["alone", "unrezzed", "overloaded"] as const)(
+it("permits paying for the fort aura with no other ICE yet", () => {
+  const started = start(main({ targets: 0 }));
+  const after = overload(started.state);
+  expect(after.cardInstances[started.sources[0]!]!.maintenance).toBe(true);
+  expect(after.run!.runIceStrengthBonuses![0]?.targetFortId).toBe(started.fort);
+  expect(after.eventLog.at(-1)?.publicPayload).toMatchObject({
+    runStartStrengthTargetCount: 0,
+    runStartStrengthTargetPositions: "",
+  });
+  assertReplay(started.initial, after);
+});
+it.each(["unrezzed", "overloaded"] as const)(
   "offers no overload when %s and never creates a late rez window",
   (condition) => {
-    const f = main({ targets: condition === "alone" ? 0 : 1 });
+    const f = main({ targets: 1 });
     const source = f.state.cardInstances[f.sources[0]!]!;
     if (condition === "unrezzed") {
       source.rezzed = false;
@@ -119,9 +130,9 @@ it("pays shutdown once, binds concealed ICE without leaking identity, survives J
     ),
   ).toHaveLength(0);
   expect(strength(state, f.targets[1]!)).toBe(base[1]! + 3);
-  expect(state.run!.runIceStrengthBonuses!.map((b) => b.targetIceId)).toEqual(
-    f.targets,
-  );
+  expect(state.run!.runIceStrengthBonuses).toMatchObject([
+    { targetFortId: f.fort, sourceCardInstanceId: f.sources[0] },
+  ]);
   const hidden = getPlayerView(state, "runner").servers.find(
     (s) => s.id === f.fort,
   )!.ice[0]!;
@@ -155,11 +166,11 @@ it("stacks independent copies without restoring their subroutines, including an 
   expect(strength(begun.state, f.targets[0]!)).toBe(0);
   let state = overload(begun.state, f.sources[0]);
   state = overload(state, f.sources[1]);
-  // Clamp only the total: printed 5 + two paid bonuses of 3 - eight strain = 3.
-  expect(strength(state, f.targets[0]!)).toBe(3);
+  // Clamp only the total: printed 3 + two paid bonuses of 3 - eight strain = 1.
+  expect(strength(state, f.targets[0]!)).toBe(1);
   expect(state.cardInstances[f.targets[0]!]!.counters).toEqual({ strain: 8 });
   for (const id of f.sources) {
-    expect(strength(state, id)).toBe(8);
+    expect(strength(state, id)).toBe(6);
     expect(
       effectiveIceRunSubroutines(state, id, CARD_DEFINITIONS_BY_ID[699]!),
     ).toHaveLength(0);
@@ -167,11 +178,11 @@ it("stacks independent copies without restoring their subroutines, including an 
   assertReplay(begun.initial, state);
 });
 
-it("preserves paid bonuses across installed movement and source loss, but never gives them to later or reinstalled ICE", () => {
+it("keeps the paid bonus on the fort when ICE moves or new ICE arrives, even after source loss", () => {
   const f = start(main());
   const state = overload(f.state);
   const target = f.targets[0]!;
-  const boosted = strength(state, target);
+
   const original = state.corp.servers.find((s) => s.id === f.fort)!;
   original.ice = original.ice.filter((id) => id !== target);
   state.corp.servers.find((s) => s.id === "hq")!.ice.push(target);
@@ -180,9 +191,9 @@ it("preserves paid bonuses across installed movement and source loss, but never 
     zone: "serverIce",
     serverId: "hq",
   };
-  expect(strength(state, target)).toBe(boosted);
+  expect(strength(state, target)).toBe(2);
   uninstallCorpInstalledCardToHq(state, f.sources[0]!);
-  expect(strength(state, target)).toBe(boosted);
+  expect(strength(state, target)).toBe(2);
   const added = Object.values(state.cardInstances).find(
     (c) =>
       c.definitionId === 491 &&
@@ -195,7 +206,7 @@ it("preserves paid bonuses across installed movement and source loss, but never 
     rezzed: true,
     zone: { side: "corp", zone: "serverIce", serverId: f.fort },
   });
-  expect(strength(state, added)).toBe(2);
+  expect(strength(state, added)).toBe(5);
   uninstallCorpInstalledCardToHq(state, target);
   state.corp.hq = state.corp.hq.filter((id) => id !== target);
   state.corp.servers.find((s) => s.id === "hq")!.ice.push(target);

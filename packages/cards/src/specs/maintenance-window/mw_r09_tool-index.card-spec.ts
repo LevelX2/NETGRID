@@ -17,9 +17,21 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Spend an action and 1 credit and trash Ariadne’s Thread: Search your stack. You may reveal 1 program without the icebreaker subtype from it and add it to your hand. Then shuffle your stack.",
+      "Your action phase, outside a run. Trash without an action: Search your stack for up to 1 non-icebreaker program. Reveal it and add it to your hand. Shuffle even if you take none.",
     flavorText: "No hero waited at the other end. Just the right tool.",
     localizations: {
+      fr: {
+        title: "Fil d’Ariane",
+        rulesText:
+          "Pendant votre phase d’action, hors piratage, effacez cette carte sans dépenser d’action : Cherchez dans votre pile jusqu’à 1 programme qui n’est pas un brise-glace. Révélez-le et prenez-le en main. Mélangez votre pile même si vous n’en prenez aucun.",
+        flavorText: "Aucun héros ne vous attendait au bout. Seulement le bon outil.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("search_nonbreaker_program_to_grip"),
+            actionLabel: "Chercher un programme autre qu’un brise-glace",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {
@@ -29,7 +41,7 @@ export const cardSpec = {
         ],
         title: "Ariadnes Faden",
         rulesText:
-          "Eine Aktion, 1 Credit, trashe Ariadnes Faden: Durchsuche deinen Stack. Du darfst daraus 1 Programm ohne den Subtyp ICE-Brecher vorzeigen und auf die Hand nehmen. Mische danach deinen Stack.",
+          "Eigene Aktionsphase, kein Run. Trash ohne Aktion: Suche im Stack bis zu 1 Programm (kein ICE-Brecher). Zeige es vor, nimm es auf die Hand. Mische stets den Stack.",
         flavorText:
           "Am anderen Ende wartete kein Held. Nur das richtige Werkzeug.",
       },
@@ -68,11 +80,7 @@ export const cardSpec = {
         addressability: ["plan", "action", "quote", "debug"],
         kind: "activated",
         timing: "runner_main",
-        costs: [
-          { kind: "action", amount: 1 },
-          { kind: "credit", amount: 1 },
-          { kind: "trash_source", amount: 1 },
-        ],
+        costs: [{ kind: "trash_source", amount: 1 }],
         effects: [
           {
             kind: "search_stack_to_grip",

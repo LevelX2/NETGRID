@@ -135,6 +135,8 @@ function trackedFiles() {
   const output = execFileSync("git", ["ls-files", "-z"], {
     cwd: repositoryRoot,
     encoding: "utf8",
+    // The full index includes all localized card assets and exceeds 1 MiB.
+    maxBuffer: 64 * 1024 * 1024,
   });
   return output.split("\0").filter(Boolean);
 }
@@ -142,6 +144,11 @@ function trackedFiles() {
 function runSelfTest() {
   const policy = loadPolicy();
   const expected = new Map([
+    ["data/card-assets/browser-display-assets.json", "product_optional"],
+    [
+      "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c69.png",
+      "development_gate",
+    ],
     ["data/ai/card-set-ai-readiness-v1.json", "product_runtime"],
     ["data/decks/deck-format-profiles-0.8.json", "product_runtime"],
     ["data/decks/deck-snapshots-0.8.json", "development_gate"],

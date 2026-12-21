@@ -1,3 +1,4 @@
+import { boundRunnerLeavePlayProjection } from "../runner/resource-lifecycle/resource-lifecycle-signals";
 import { boundOptionalGripInstallProjection } from "../runner/hand-development/optional-grip-install";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 import { boundHandDiscardProjection } from "../runner/hand-development/hand-discard-choice";
@@ -308,6 +309,8 @@ export function runnerCoverageDispositions(params: {
     const action = params.input.legalActions.find(
       (legalAction) => legalAction.actionId === candidate.actionId,
     );
+    const unboundDeckHostSwitch = action?.payload?.cardImplementationEffectKind === "park_and_switch_hosted_deck" &&
+      candidate.semanticActionType === "card_ability.trigger";
     const unboundProgramSwap =
       action?.runnerProgramSwapQuote !== undefined &&
       currentRunnerProgramSwapFacts(params.input, action) !== undefined;
@@ -353,7 +356,7 @@ export function runnerCoverageDispositions(params: {
         : undefined;
     const ownerModuleId = hasBoundDirectSwap
       ? ("runner.rig_and_coverage" as const)
-      : unboundProgramSwap
+      : unboundProgramSwap || unboundDeckHostSwitch
         ? ("runner.develop_board_and_hand" as const)
         : isUnboundStrategicExchange
           ? ("runner.economy" as const)
@@ -372,8 +375,10 @@ export function runnerCoverageDispositions(params: {
       ownerModuleId,
       evidenceCode: hasBoundDirectSwap
         ? "runner_program_trash_install_has_exact_bound_direct_swap_route"
-        : unboundProgramSwap
-          ? "runner_program_swap_has_no_current_bound_install_route"
+        : unboundDeckHostSwitch
+          ? "runner_deck_host_switch_has_no_current_valuable_destination"
+          : unboundProgramSwap
+            ? "runner_program_swap_has_no_current_bound_install_route"
           : isUnboundStrategicExchange
             ? "runner_strategic_exchange_requires_current_exact_parent_head"
             : isUnboundBreakerSubtypeChange
@@ -442,7 +447,11 @@ function headsForRoute(params: {
     params.route.assessment.expectedOutcome.terminal,
   );
   return invocations.map((invocation) => {
-    const nextMilestoneId = params.route.step.capability.capabilityId;
+    // Ending the run cannot dominate continued access by saving its entry cost.
+    const nextMilestoneId =
+      action.type === "jack_out" && action.timingPoint === "run.jack_out_window"
+        ? params.route.candidate.semanticActionType
+        : params.route.step.capability.capabilityId;
     const stepFingerprint = turnPlanningFingerprint(
       "runner-planning-head-step",
       {
@@ -864,6 +873,7 @@ function offersForHeads(params: {
         params.input,
         record.route.instance.moduleState,
       ) ??
+      boundRunnerLeavePlayProjection(params.input, candidate) ??
       boundRunSpendDeclarationProjection(record.route.instance.moduleState) ??
       boundRunnerRdReorderProjection(
         params.input,

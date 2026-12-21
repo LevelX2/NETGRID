@@ -11,13 +11,13 @@ import {
 } from "../../index";
 import {
   fixture,
+  fundedAdvanceSource,
   apply,
   advance,
   choose,
   ON_CALL,
 } from "../../../../../tests/maintenance-window/prefabrication-line/fixture";
 import * as registry from "../../card-implementations/registry";
-import { putCorpRootInRemote } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { resumeNormalAdvanceRewards } from "./normal-advance-rewards";
 
 afterEach(() => vi.restoreAllMocks());
@@ -31,18 +31,27 @@ function variants(f: ReturnType<typeof fixture>) {
   );
 }
 
-it.each(["native", "numbered"] as const)(
-  "executes every independently chosen subset using its exact %s offer",
-  (mode) => {
-    const f = fixture(2, ON_CALL);
+it.each([
+  ["native", 1],
+  ["native", 2],
+  ["native", 3],
+  ["numbered", 1],
+  ["numbered", 2],
+  ["numbered", 3],
+] as const)(
+  "executes every independently chosen subset using its exact %s offer with %i active copies",
+  (mode, copies) => {
+    const f = fixture(copies, ON_CALL);
     const actions = variants(f);
-    expect(actions).toHaveLength(4);
-    expect(new Set(actions.map((a) => a.actionId)).size).toBe(4);
+    expect(actions).toHaveLength(2 ** copies);
+    expect(new Set(actions.map((a) => a.actionId)).size).toBe(2 ** copies);
     for (const action of actions) {
       const paidCount = String(action.payload!.normalAdvanceSelectedSourceIds)
         .split(",")
         .filter(Boolean).length;
-      expect(action.costs).toEqual([{ clicks: 1, credits: 1 + paidCount }]);
+      expect(action.costs).toEqual([
+        { clicks: 1, credits: 1 + copies * paidCount },
+      ]);
       const before = hashGameState(f.state);
       let result;
       if (mode === "native")
@@ -74,7 +83,7 @@ it.each(["native", "numbered"] as const)(
       if (!result.ok) throw Error(result.error.code);
       const state = result.state;
       expect(hashGameState(f.state)).toBe(before);
-      expect(state.corp.credits).toBe(9 - paidCount);
+      expect(state.corp.credits).toBe(9 - copies * paidCount);
       expect(state.corp.clicks).toBe(2);
       expect(state.corpDevelopment.basicAdvanceCount).toBe(1);
       expect(state.cardInstances[f.target]!.advancementCounters).toBe(
@@ -91,7 +100,7 @@ it.each(["native", "numbered"] as const)(
       ).toEqual(
         Array.from({ length: paidCount }, (_, index) => [index + 1, index + 2]),
       );
-      expect(event.publicPayload.normalAdvanceOutcomes).toHaveLength(2);
+      expect(event.publicPayload.normalAdvanceOutcomes).toHaveLength(copies);
       expect(
         event.publicPayload.normalAdvanceTargetDefinitionId,
       ).toBeUndefined();
@@ -122,9 +131,7 @@ it.each([
   "keeps basic discounts and source price $price / amount $amount independent in the quote and execution",
   ({ price, amount }) => {
     const f = fixture(2);
-    const discount = putCorpRootInRemote(f.state, 721);
-    f.state.cardInstances[discount]!.rezzed = true;
-    f.state.cardInstances[discount]!.faceup = true;
+    const bank = fundedAdvanceSource(f.state);
     const original = registry.cardImplementationForDefinitionId;
     vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
       (id) => {
@@ -134,6 +141,7 @@ it.each([
               ...value!,
               normalAdvanceReward: {
                 ...value!.normalAdvanceReward!,
+                creditCostBasis: "fixed",
                 creditCost: price,
                 amount,
               },
@@ -153,6 +161,7 @@ it.each([
     )!;
     const state = apply(f.state, selected);
     expect(state.corp.credits).toBe(10 - 2 * price);
+    expect(bank.balance(state)).toBe(bank.before - 1);
     expect(state.cardInstances[f.target]!.advancementCounters).toBe(
       1 + 2 * amount,
     );
@@ -208,5 +217,5 @@ it("discards preselection at an intervening choice and retains the actual remain
   state = choose(state, "decline");
   state = choose(state, "pay");
   expect(state.cardInstances[f.target]!.advancementCounters).toBe(2);
-  expect(state.corp.credits).toBe(8);
+  expect(state.corp.credits).toBe(7);
 });

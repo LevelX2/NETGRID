@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break wall subroutine.\n\n[2]: +1 strength for the remainder of this run.",
     localizations: {
+      fr: {
+        title: "Grubb",
+        rulesText:
+          "[1]: Neutralisez une routine de Mur.\n\n[2]: +1 en force jusqu’à la fin de ce piratage.",
+      },
       de: {
         title: "Grubb",
         rulesText:

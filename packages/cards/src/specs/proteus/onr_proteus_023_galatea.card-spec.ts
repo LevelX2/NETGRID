@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\nWhen you rez Galatea, you may pay [1], above the rez cost, to make it a code gate instead of a wall.",
     localizations: {
+      fr: {
+        title: "Galatée",
+        rulesText:
+          "*Mettez fin au piratage.\n\nLorsque vous rezzez « Galatée », vous pouvez payer [1] en plus de son coût de rez pour en faire une Porte de code au lieu d’un Mur.",
+      },
       de: {
         title: "Galatea",
         rulesText:

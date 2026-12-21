@@ -1,3 +1,25 @@
+import {
+  compareCorpProjects,
+  type CorpProjectTrial,
+} from "./corp-project-comparison";
+import {
+  compareCorpStrategies,
+  type CorpStrategyRequest,
+} from "./corp-strategy-choice";
+import {
+  type CorpStrategySources,
+  strategicOrigins,
+} from "./corp-strategic-offers";
+import { compareCorpScoreFollowUp } from "./corp-project-sequence";
+import { compareCorpScoreSupport } from "./corp-score-support-comparison";
+import { observeStrategySearch } from "./corp-strategy-probe";
+import {
+  compareScoreSites,
+  observeScoreSiteCosts,
+} from "./corp-score-site-costs";
+import { observeCorpAdmission } from "./corp-resource-probe";
+import { observeHead } from "./corp-decision-observation";
+import { corpFundingOrder, type CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
 import type { ScoreState } from "./corp-core-plan-contracts";
 import { readCorpActionRiskProjection } from "../corp/defense/corp-action-risk-projection";
@@ -23,7 +45,10 @@ import type {
 } from "../action-semantic-candidate-types";
 
 import { corpHostedBankTurnPlanningQuote } from "../corp/economy/hosted-credit-bank-turn-planning";
-import { corpDefensePlanningSignals } from "../corp/defense/defense-plan-module";
+import {
+  corpDefensePlanningPortfolio,
+  type CentralInstallOption,
+} from "../corp/defense/defense-plan-module";
 import { planBoundStartRunRedirectSelection } from "../corp/defense/start-run-redirect-choice";
 import type { CorpEconomyNeedSignal } from "../corp/economy/economy-types";
 import { currentCorpCreditObligation } from "./corp-credit-obligation";
@@ -86,9 +111,12 @@ import {
   boundCurrentStepProjection,
   buildProjectedDecisionFrame,
   type BoundaryActionAssessment,
+  type ProjectedDecisionFrame,
 } from "./turn-projection";
 import {
+  assessResponseDeadline,
   searchDeterministicRemainderTurnPlans,
+  type ResponseDeadline,
   type PreparedTurnPlanner,
   type TurnRemainderSearchLine,
   type TurnRemainderSearchOffer,
@@ -124,7 +152,20 @@ type HeadVariant = {
   priorityClass?: PriorityClass;
 };
 
+type DefenseFrame = {
+  context: PlanSchedulerContext;
+  runtimeResult: Extract<PlanSchedulerResult, { lane: "plan" }>;
+  actionId: string;
+  alternativeSite: boolean;
+  strategy: NonNullable<CorpAgendaProbe["strategy"]>;
+};
+type DefenseSearch = {
+  source: CorpStrategySources;
+  search: TurnRemainderSearchResult;
+};
+
 export type CorpTurnPlannerShadowResult = {
+  strategyFrame?: DefenseFrame;
   schemaVersion: typeof CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION;
   debug: AiTurnPlanningDebug;
   coverage: CorpTurnPlanningCoverageReport;
@@ -136,6 +177,9 @@ export type CorpTurnPlannerShadowResult = {
   rejectedCurrentSteps: TurnRemainderSearchResult["rejectedCurrentSteps"];
   selectedLine?: TurnRemainderSearchLine;
   selectedHead?: TurnPlanningHeadCandidate;
+  bindingDeadline?: CorpBindingDeadline;
+  fundingOrders?: ReadonlyMap<string, CorpFundingOrder>;
+  defenseInstallNeeds?: ReadonlyMap<string, string>;
   selectedPlanInstanceId?: string;
   headBindings: Array<{
     candidateId: string;
@@ -146,6 +190,67 @@ export type CorpTurnPlannerShadowResult = {
   }>;
 };
 
+type CorpBindingDeadline = ResponseDeadline & {
+  kind: "terminal" | "second_central";
+  candidateId: string;
+  defenseId: string;
+  targetServerId: string;
+  conflicts: {
+    candidateId: string;
+    budget: ReturnType<typeof assessResponseDeadline>;
+  }[];
+};
+
+// Only the winning line can displace an existing binding. Defense owns
+// the proof of a new stop. The turn planner owns the cost of waiting.
+function selectedBindingDeadline(
+  selected: TurnPlanningHeadCandidate,
+  defense: CorpDefenseTurnPlanningSlice | undefined,
+  offers: readonly TurnRemainderSearchOffer[],
+  frame: ProjectedDecisionFrame,
+): CorpBindingDeadline | undefined {
+  if (
+    (selected.priorityClass !== "P2" && selected.priorityClass !== "P3") ||
+    selected.moduleId !== "corp.defend_servers"
+  )
+    return undefined;
+  const line = defense?.lines.find(
+    (entry) =>
+      entry.currentActionId === selected.currentBinding.actionId &&
+      entry.campaignQuote.quoteId === selected.campaignQuote?.quoteId,
+  );
+  const deadline =
+    selected.priorityClass === "P2"
+      ? line?.terminalClosure
+      : line?.fundedSecondCentral;
+  if (!line || !deadline) return undefined;
+  const byId = new Map(offers.map((offer) => [offer.head.candidateId, offer]));
+  const response = byId.get(selected.candidateId)!;
+  const conflicts: CorpBindingDeadline["conflicts"] = [];
+  for (const [candidateId, step] of byId) {
+    if (
+      step.head.rootPlanInstanceId === selected.rootPlanInstanceId ||
+      step.candidate.actionId === response.candidate.actionId
+    )
+      continue;
+    const budget = assessResponseDeadline(
+      frame,
+      step,
+      response.candidate,
+      deadline,
+    );
+    if (!budget || budget.missed) conflicts.push({ candidateId, budget });
+  }
+  return {
+    candidateId: selected.candidateId,
+    defenseId: line.defenseId,
+    targetServerId: line.targetServerId,
+    kind: selected.priorityClass === "P2" ? "terminal" : "second_central",
+    ...deadline,
+    conflicts,
+  };
+}
+
 export function buildCorpTurnPlannerShadow(
   params: Parameters<typeof prepareCorpTurnPlanner>[0],
 ): CorpTurnPlannerShadowResult | undefined {
@@ -153,6 +258,10 @@ export function buildCorpTurnPlannerShadow(
 }
 
 export function prepareCorpTurnPlanner(params: {
+  strategicFrames?: () => DefenseFrame[];
+  capture?: (s: DefenseSearch) => void;
+  strategyRequest?: CorpStrategyRequest;
+  projectTrial?: CorpProjectTrial;
   agendaProbe?: CorpAgendaProbe;
   input: AiDecisionInput;
   actionSet?: PlanningActionSet;
@@ -208,19 +317,43 @@ export function prepareCorpTurnPlanner(params: {
         }),
       }))
     : [];
-  const defenseSlice = domain
-    ? buildCorpDefenseTurnPlanningSlice({
-        input,
-        defenseNeeds: corpDefensePlanningSignals(
-          params.context,
-          domain.defenseNeeds,
-          domain.centralDefenseAllocation,
-        ),
-        economyNeeds: domain.economyNeeds,
-        candidates: params.context.actionCandidates,
-        stateIdentity,
-      })
+  const strategyProbe = params.agendaProbe?.strategy;
+  if (
+    params.strategyRequest &&
+    (!strategyProbe ||
+      !domain ||
+      params.authorityMode !== "cutover" ||
+      params.projectTrial)
+  )
+    throw Error("corp_strategy:incompatible_comparison");
+  const defense = domain
+    ? corpDefensePlanningPortfolio(
+        params.context,
+        domain.defenseNeeds,
+        domain.centralDefenseAllocation,
+      )
     : undefined;
+  if (strategyProbe && defense) {
+    const { band, actions } = defense;
+    strategyProbe.band = {
+      kind: band.kind,
+      priority: band.priorityClass,
+      ...(band.decision ? { decision: structuredClone(band.decision) } : {}),
+      actions: [...actions],
+      project: band.kind === "score" ? band.route.signal.parentProjectId : null,
+      need: band.kind === "score" ? band.route.signal.parentNeedId : null,
+    };
+  }
+  const defenseSlice =
+    domain && defense
+      ? buildCorpDefenseTurnPlanningSlice({
+          input,
+          defenseNeeds: defense.signals,
+          economyNeeds: domain.economyNeeds,
+          candidates: params.context.actionCandidates,
+          stateIdentity,
+        })
+      : undefined;
   const planningRoutes = includeSpecializedCurrentRoutes({
     routes: enumeration.candidates,
     candidates: params.context.actionCandidates,
@@ -287,6 +420,113 @@ export function prepareCorpTurnPlanner(params: {
       record.head.moduleId,
   );
   const heads = headRecords.map((record) => record.head);
+  const observation = params.strategyRequest?.observation;
+  if (observation) {
+    observation.admission = observeCorpAdmission(
+      params.runtimeResult.portfolio.instances,
+      params.context.actionDispositions ?? [],
+      enumeration.candidates,
+      planningRoutes,
+      rawHeadRecords,
+      true,
+    );
+    const distinct = new Set(deduplicatedHeadRecords);
+    const submitted = new Set(headRecords);
+    for (const record of rawHeadRecords)
+      observation.heads.push({
+        ...observeHead(record.head),
+        stage: submitted.has(record)
+          ? "submitted"
+          : distinct.has(record)
+            ? "other_executor"
+            : "duplicate",
+      });
+  }
+  const fundingOrders = new Map<string, CorpFundingOrder>();
+  const defenseInstallNeeds = new Map<string, string>();
+  const pairedInstalls = new Map<string, ResponseDeadline>();
+  if (domain) {
+    for (const { head, route } of headRecords) {
+      const order = corpFundingOrder(input, domain, head, route);
+      if (order) fundingOrders.set(head.candidateId, order);
+      if (head.moduleId === "corp.defend_servers") {
+        const install = domain.defenseNeeds.find(
+          (n) =>
+            n.kind === "generic" &&
+            n.phase === "install_ice" &&
+            n.installRoute?.projection.actionId ===
+              head.currentBinding.actionId &&
+            n.installRoute.projection.sourceCardInstanceId ===
+              head.invocation.sourceCardInstanceId,
+        );
+        if (install?.kind === "generic") {
+          defenseInstallNeeds.set(head.candidateId, install.defenseId);
+          const pair = install.centralPair;
+          if (pair && install.installRoute) {
+            const p = install.installRoute.projection;
+            pairedInstalls.set(head.candidateId, {
+              requiredCredits: pair.gap
+                ? pair.credits
+                : pair.target - p.installCredits,
+              requiredClicks: p.after.hardClickReserve,
+            });
+          }
+        }
+      }
+    }
+  }
+  const sharedIncome = new Set<string>();
+  const firstIncome = new Map<string, string>();
+  for (const head of heads) {
+    if (!fundingOrders.has(head.candidateId)) continue;
+    const id = head.currentBinding.actionId;
+    const first = firstIncome.get(id);
+    if (first) {
+      sharedIncome.add(first);
+      sharedIncome.add(head.candidateId);
+    } else firstIncome.set(id, head.candidateId);
+  }
+  const centralOptions = new Map<string, CentralInstallOption>();
+  if (defense?.band.kind === "generic" && defense.band.centralOptions) {
+    for (const option of defense.band.centralOptions) {
+      const line = defenseSlice?.lines.find(
+        (l) =>
+          l.defenseId === option.defenseId &&
+          l.currentActionId === option.actionId &&
+          l.targetServerId === option.fort &&
+          !l.supportBinding,
+      );
+      const head = heads.find(
+        (h) =>
+          h.moduleId === "corp.defend_servers" &&
+          h.rootPlanModuleId === "corp.defend_servers" &&
+          h.priorityClass === "P3" &&
+          h.currentBinding.actionId === option.actionId &&
+          h.invocation.sourceCardInstanceId === option.ice &&
+          h.campaignQuote?.quoteId === line?.campaignQuote.quoteId,
+      );
+      if (!line || !head)
+        throw new PlanResolutionFailure("plan_materialization_failed", {
+          side: input.side,
+          stateVersion: stateIdentity.stateVersion,
+          timingPoint: input.playerView.timingPoint,
+          legalActionTypes: ["install_card"],
+          unresolvedActionIds: [option.actionId],
+          owner: "plan_module",
+          removalCondition:
+            "Bind every offered central installation to its current defense line, ICE and server.",
+        });
+      centralOptions.set(head.candidateId, option);
+    }
+  }
+  if (params.agendaProbe?.strategy)
+    params.agendaProbe.strategy.admission = observeCorpAdmission(
+      params.runtimeResult.portfolio.instances,
+      params.context.actionDispositions ?? [],
+      enumeration.candidates,
+      planningRoutes,
+      rawHeadRecords,
+    );
   const coverageDispositions = dispositionsForUnmaterializedSpecializedLines({
     existing: params.context.actionDispositions ?? [],
     heads,
@@ -301,6 +541,8 @@ export function prepareCorpTurnPlanner(params: {
   );
   for (const head of heads) {
     if (
+      !centralOptions.has(head.candidateId) &&
+      !sharedIncome.has(head.candidateId) &&
       head.currentBinding.actionId ===
         params.runtimeResult.route.head.actionId &&
       !(
@@ -396,6 +638,9 @@ export function prepareCorpTurnPlanner(params: {
   const offers = offersForHeads({
     input,
     heads,
+    centralOptions,
+    fundingOrders,
+    pairedInstalls,
     pendingCentralInstalls: new Set(
       domain?.defenseNeeds.flatMap((signal) =>
         signal.kind === "generic" &&
@@ -422,6 +667,15 @@ export function prepareCorpTurnPlanner(params: {
     moduleSelectedActionId: params.runtimeResult.route.head.actionId,
     moduleSelectedPlanInstanceId: params.runtimeResult.route.planInstanceId,
   });
+  const comparedSites = compareScoreSites(
+    input,
+    offers,
+    domain?.remoteProjects ?? [],
+    domain?.scoreProjects ?? [],
+  );
+  const scoreSites = params.agendaProbe?.strategy
+    ? observeScoreSiteCosts(input, offers, comparedSites)
+    : undefined;
   function currentStepSearch(candidateId: string): TurnRemainderSearchResult {
     return searchDeterministicRemainderTurnPlans({
       entryFrame,
@@ -430,15 +684,175 @@ export function prepareCorpTurnPlanner(params: {
     });
   }
 
-  return {
+  // Compare only after the actual continuation check. The initial result
+  // supplies the unmodified lines used to decide whether to retain a plan.
+  // New conditional preparations must not change the incumbent by
+  // consuming its search budget or appearing as a speculative suffix.
+  const optionalSetup = new Set(
+    params.capture || params.strategyRequest?.scope === "portfolio"
+      ? domain?.economyNeeds.flatMap((n) =>
+          n.kind === "develop_campaign" && n.liquidation ? [n.needId] : [],
+        )
+      : [],
+  );
+  function searchWithPreparations() {
+    const isSetup = (o: (typeof offers)[number]) =>
+      o.head.rootPlanDedupeKey !== undefined &&
+      optionalSetup.has(o.head.rootPlanDedupeKey);
+    const setup = optionalSetup.size ? offers.filter(isSetup) : [];
+    const baseline = searchDeterministicRemainderTurnPlans({
+      entryFrame,
+      offers: setup.length ? offers.filter((o) => !isSetup(o)) : offers,
+      ...(params.capture || params.strategyRequest
+        ? { preserveStrategicStarts: true }
+        : {}),
+    });
+    if (!setup.length) return baseline;
+    // The setup consumes a real installation or rez. No successor can
+    // rely on a future sale, so stop here and require a fresh board.
+    const extra = searchDeterministicRemainderTurnPlans({
+      entryFrame,
+      offers: setup,
+      budget: { maximumDepth: 1 },
+      preserveStrategicStarts: true,
+    });
+    return {
+      ...baseline,
+      strategicStarts: [
+        ...baseline.strategicStarts!,
+        ...extra.strategicStarts!,
+      ],
+      pruneEvents: [...baseline.pruneEvents, ...extra.pruneEvents],
+      rejectedCurrentSteps: [
+        ...baseline.rejectedCurrentSteps,
+        ...extra.rejectedCurrentSteps,
+      ],
+      expandedNodeCount: baseline.expandedNodeCount + extra.expandedNodeCount,
+    };
+  }
+  function alternatives() {
+    return (params.strategicFrames?.() ?? []).flatMap((frame) => {
+      let captured: DefenseSearch | undefined;
+      const probe: CorpAgendaProbe = { strategy: { ...frame.strategy } };
+      const branch = prepareCorpTurnPlanner({
+        agendaProbe: probe,
+        input,
+        actionSet,
+        context: frame.context,
+        registry: params.registry,
+        runtimeResult: frame.runtimeResult,
+        selectedChoicesForDecision: params.selectedChoicesForDecision,
+        authorityMode: "cutover",
+        capture: (value) => {
+          captured = value;
+        },
+      });
+      if (!branch || !captured)
+        throw Error("corp_strategy:missing_defense_frame");
+      const { source, search } = captured;
+      const line = [...search.lines, ...(search.strategicStarts ?? [])].find(
+        (l) =>
+          source.offers.some(
+            (o) =>
+              o.head.moduleId === "corp.defend_servers" &&
+              o.head.currentBinding.actionId === frame.actionId &&
+              o.head.candidateId === l.steps[0]?.candidateId,
+          ),
+      );
+      const review = params.strategyRequest?.plan?.installation;
+      if (!line) {
+        if (observation) {
+          const offer = source.offers.find(
+            (o) => o.head.currentBinding.actionId === frame.actionId,
+          );
+          observation.missedDefense.push({
+            action: frame.actionId,
+            reason: offer
+              ? (search.pruneEvents.find(
+                  (e) =>
+                    e.candidateId === offer.head.candidateId && !e.prefixLineId,
+                )?.reasonCode ?? "no_root_line")
+              : "owner_without_admitted_head",
+          });
+        }
+        if (review && review.action === frame.actionId) {
+          const candidate = source.offers.find(
+            (o) => o.head.currentBinding.actionId === review.action,
+          );
+          review.stage = candidate ? "search" : "route";
+          review.reason = candidate
+            ? (search.pruneEvents.find(
+                (e) =>
+                  e.candidateId === candidate.head.candidateId &&
+                  !e.prefixLineId,
+              )?.reasonCode ?? "no_root_line")
+            : "owner_without_admitted_head";
+        }
+        return [];
+      }
+      if (branch.coverage.status !== "pass")
+        throw Error("corp_strategy:unclassified_defense_frame");
+      return [
+        {
+          frame,
+          line,
+          source,
+          alternativeSite: frame.alternativeSite,
+          finish: () => {
+            const selected = branch.finish({
+              ...search,
+              selectedLineId: line.lineId,
+              lines: search.lines.includes(line)
+                ? search.lines
+                : [...search.lines, line],
+            });
+            if (selected.shadowActionId !== frame.actionId)
+              throw Error("corp_strategy:wrong_defense_binding");
+            const choice = strategyProbe?.search?.strategicChoice;
+            const trace = probe.strategy;
+            if (
+              !choice ||
+              !trace?.search ||
+              !params.agendaProbe ||
+              !strategyProbe
+            )
+              throw Error("corp_strategy:missing_branch_trace");
+            trace.search.strategicChoice = choice;
+            Object.assign(strategyProbe, trace);
+            Object.assign(params.agendaProbe, probe, {
+              strategy: strategyProbe,
+            });
+            return { ...selected, strategyFrame: frame };
+          },
+        },
+      ];
+    });
+  }
+  let additional: ReturnType<typeof alternatives> | undefined;
+  let fullSearch: TurnRemainderSearchResult | undefined;
+  let confirmSearch: (() => void) | undefined;
+  const prepared = {
     heads,
     coverage,
     actionSet,
     currentStepSearch,
-    finish(currentStep) {
-      const search =
-        currentStep ??
-        searchDeterministicRemainderTurnPlans({ entryFrame, offers });
+    finish(
+      currentStep?: TurnRemainderSearchResult,
+      free = false,
+    ): CorpTurnPlannerShadowResult {
+      const ranked = currentStep ?? (fullSearch ??= searchWithPreparations());
+      const scoreSupport =
+        !currentStep && domain
+          ? compareCorpScoreSupport(
+              ranked,
+              heads,
+              fundingOrders,
+              domain.defenseNeeds,
+            )
+          : undefined;
+      const ordinary = scoreSupport
+        ? { ...ranked, selectedLineId: scoreSupport.lineId }
+        : ranked;
       const boundedSingleStepSearch =
         !currentStep && params.authorityMode !== "cutover"
           ? searchDeterministicRemainderTurnPlans({
@@ -447,8 +861,8 @@ export function prepareCorpTurnPlanner(params: {
               budget: { maximumDepth: 1 },
             })
           : undefined;
-      const selectedSearchLine = search.lines.find(
-        (line) => line.lineId === search.selectedLineId,
+      const selectedSearchLine = ordinary.lines.find(
+        (line) => line.lineId === ordinary.selectedLineId,
       );
       if (
         !selectedSearchLine &&
@@ -481,7 +895,11 @@ export function prepareCorpTurnPlanner(params: {
           )
         : undefined;
       const liveHead = heads.find(
-        (head) => head.currentBinding.actionId === liveActionId,
+        (head) =>
+          head.currentBinding.actionId === liveActionId &&
+          (!sharedIncome.has(head.candidateId) ||
+            head.executorPlanInstanceId ===
+              params.runtimeResult.route.planInstanceId),
       );
       const liveHeadOffer = liveHead
         ? offers.find(
@@ -490,12 +908,29 @@ export function prepareCorpTurnPlanner(params: {
         : undefined;
       const canRetainLiveHead =
         !currentStep &&
+        !scoreSupport &&
         liveHeadOffer !== undefined &&
         liveHead !== undefined &&
         selectedSearchHead !== undefined &&
         liveActionId !== selectedSearchHead.currentBinding.actionId &&
+        !(
+          sharedIncome.has(liveHead.candidateId) &&
+          sharedIncome.has(selectedSearchHead.candidateId)
+        ) &&
+        !(
+          centralOptions.has(liveHead.candidateId) &&
+          centralOptions.has(selectedSearchHead.candidateId)
+        ) &&
+        !(
+          comparedSites.has(liveHead.candidateId) &&
+          comparedSites.get(liveHead.candidateId) ===
+            comparedSites.get(selectedSearchHead.candidateId)
+        ) &&
         (samePlanStepOwner(liveHead, selectedSearchHead) ||
           (liveHeadOffer.continuationScope === "same_root" &&
+            liveHead.rootPlanInstanceId ===
+              selectedSearchHead.rootPlanInstanceId &&
+            liveHead.rootPlanModuleId === selectedSearchHead.rootPlanModuleId &&
             !["P1", "P2", "P3"].includes(selectedSearchHead.priorityClass)));
       const liveHeadSearch = canRetainLiveHead
         ? currentStepSearch(liveHead.candidateId)
@@ -503,18 +938,145 @@ export function prepareCorpTurnPlanner(params: {
       const liveHeadLine = liveHeadSearch?.lines.find(
         (line) => line.lineId === liveHeadSearch.selectedLineId,
       );
-      const selectedLine = liveHeadLine ?? selectedSearchLine;
+      const handoff = params.projectTrial?.followUp;
+      if (
+        handoff &&
+        ((params.projectTrial?.mode !== "sequence" &&
+          params.projectTrial?.mode !== "horizon") ||
+          params.projectTrial.decisionId !== input.decisionId ||
+          params.projectTrial.index !== input.actionNumber ||
+          params.projectTrial.version !== input.playerView.stateVersion)
+      )
+        throw Error("corp_project:sequence_binding");
+      if (
+        params.projectTrial &&
+        ((!handoff && (currentStep || liveHeadLine)) ||
+          params.authorityMode !== "cutover" ||
+          !strategyProbe)
+      )
+        throw Error("corp_project:retained");
+      const sequence = handoff
+        ? compareCorpScoreFollowUp(
+            input,
+            handoff,
+            liveHeadLine && liveHeadSearch ? liveHeadSearch : ordinary,
+            heads,
+            fundingOrders,
+            domain?.scoreProjects ?? [],
+            !!currentStep || !!liveHeadLine,
+            params.projectTrial?.mode === "horizon",
+          )
+        : undefined;
+      const project =
+        params.projectTrial && !handoff
+          ? compareCorpProjects(
+              params.projectTrial,
+              input,
+              ordinary,
+              heads,
+              fundingOrders,
+              domain?.scoreProjects ?? [],
+              domain?.defenseNeeds ?? [],
+            )
+          : undefined;
+      const base = liveHeadLine ?? selectedSearchLine;
+      const strategic =
+        params.strategyRequest && domain && base
+          ? compareCorpStrategies(
+              params.strategyRequest,
+              {
+                input,
+                domain,
+                offers,
+                funding: fundingOrders,
+              },
+              ordinary,
+              base,
+              !!currentStep || !!liveHeadLine,
+              free,
+              () => (additional ??= alternatives()),
+            )
+          : undefined;
+      const strategicChange =
+        strategic && strategic.receipt.selected !== strategic.receipt.reference
+          ? strategic.line
+          : undefined;
+      const comparison =
+        strategicChange ??
+        project ??
+        (sequence && sequence.receipt.selected !== sequence.receipt.reference
+          ? sequence
+          : undefined);
+      const search = comparison
+        ? {
+            ...ordinary,
+            selectedLineId: comparison.lineId,
+            ...(strategicChange &&
+            !ordinary.lines.some((l) => l.lineId === strategicChange.lineId)
+              ? { lines: [...ordinary.lines, strategicChange] }
+              : {}),
+          }
+        : ordinary;
+      const selectedLine = comparison
+        ? search.lines.find((l) => l.lineId === comparison.lineId)
+        : (liveHeadLine ?? selectedSearchLine);
       if (params.agendaProbe && samples && headLines) {
-        observeCorpAgendaSearch({
-          probe: params.agendaProbe,
-          input,
-          samples,
-          slices: agendaSlices,
-          headLines,
-          records: headRecords,
-          search,
-          retained: !!liveHeadLine,
-        });
+        if (params.agendaProbe.strategy)
+          params.agendaProbe.strategy.search = observeStrategySearch(
+            headRecords,
+            search,
+            input.playerView.stateVersion,
+            offers,
+            scoreSites,
+            centralOptions,
+            fundingOrders,
+            liveHeadLine && liveHead && selectedSearchHead
+              ? samePlanStepOwner(liveHead, selectedSearchHead)
+                ? "same_step"
+                : "support_scope"
+              : undefined,
+            comparison && comparison.lineId !== ordinary.selectedLineId
+              ? undefined
+              : scoreSupport?.comparison,
+            project?.receipt,
+            sequence?.receipt,
+            strategic
+              ? {
+                  ...strategic.receipt,
+                  origins: strategicOrigins({
+                    instances: params.runtimeResult.portfolio.instances,
+                    routes: planningRoutes,
+                    raw: rawHeadRecords,
+                    deduplicated: deduplicatedHeadRecords,
+                    heads,
+                  }),
+                }
+              : undefined,
+          );
+        const branch =
+          strategicChange &&
+          additional?.find((b) => b.line === strategicChange);
+        if (branch) return branch.finish();
+        const probe = params.agendaProbe;
+        const record = () =>
+          observeCorpAgendaSearch({
+            probe,
+            input,
+            samples,
+            slices: agendaSlices,
+            headLines,
+            records: headRecords,
+            search,
+            retained: !!liveHeadLine,
+          });
+        if (
+          !free &&
+          !currentStep &&
+          params.strategyRequest?.evaluate &&
+          !strategic?.receipt.block
+        )
+          confirmSearch = record;
+        else record();
       }
       const shadowHead = selectedLine?.steps[0]
         ? heads.find(
@@ -551,8 +1113,22 @@ export function prepareCorpTurnPlanner(params: {
         portfolio: params.runtimeResult.portfolio,
         authorityMode: params.authorityMode ?? "shadow",
       });
+      const deadline =
+        !currentStep &&
+        shadowHead &&
+        params.runtimeResult.portfolio.turnPlanCommitment?.status === "active"
+          ? selectedBindingDeadline(
+              shadowHead,
+              defenseSlice,
+              offers,
+              entryFrame,
+            )
+          : undefined;
       return {
         schemaVersion: CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION,
+        ...(deadline ? { bindingDeadline: deadline } : {}),
+        fundingOrders,
+        defenseInstallNeeds,
         debug,
         coverage,
         liveActionId,
@@ -577,7 +1153,59 @@ export function prepareCorpTurnPlanner(params: {
         })),
       };
     },
+    ...(params.strategyRequest
+      ? {
+          reviewIncome(head: TurnPlanningHeadCandidate, compared: boolean) {
+            const planned = params.strategyRequest?.plan?.requested(input);
+            if (
+              !planned ||
+              head.currentBinding.actionId === planned ||
+              head.rootPlanModuleId !== "corp.economy" ||
+              head.executorParentNeedId
+            )
+              return false;
+            const old = fundingOrders.get(head.candidateId);
+            if (
+              !old ||
+              !(
+                old.kind === "liquidity" ||
+                old.kind === "remaining_capacity" ||
+                old.kind === "income"
+              )
+            )
+              return false;
+            if (!compared)
+              return (
+                heads.some((h) => h.currentBinding.actionId === planned) ||
+                params.strategyRequest?.plan?.installation?.action === planned
+              );
+            const c = strategyProbe?.search?.strategicChoice;
+            const reopen =
+              !!c &&
+              !c.block &&
+              c.bindings[c.reference]?.candidate === head.candidateId &&
+              c.bindings.some((b) => b.action === planned);
+            if (reopen) params.strategyRequest!.plan!.markReopened();
+            return reopen;
+          },
+          afterContinuation(continued: boolean) {
+            const receipt = strategyProbe?.search?.strategicChoice;
+            if (!receipt) throw Error("corp_strategy:missing_comparison");
+            if (continued) receipt.block = "retained";
+            else if (!receipt.block && params.strategyRequest?.evaluate)
+              return prepared.finish(undefined, true);
+            confirmSearch?.();
+            return undefined;
+          },
+        }
+      : {}),
   };
+  if (params.capture && domain)
+    params.capture({
+      source: { input, domain, offers, funding: fundingOrders },
+      search: (fullSearch ??= searchWithPreparations()),
+    });
+  return prepared;
 }
 
 export function corpPlanProgressRoots(params: {
@@ -1584,11 +2212,16 @@ export function currentTurnPlanningInvocationVariants(params: {
   selectedChoices: AiDecision["selectedChoices"] | undefined;
   allowEngineOnlyTargetRequirements?: boolean;
 }): CanonicalLegalActionInvocation[] {
-  const targetVariants = targetBindingVariants(
-    params.action,
-    params.candidate,
-    params.allowEngineOnlyTargetRequirements === true,
-  );
+  const targetVariants =
+    params.action.side === "runner" &&
+    params.action.type === "break_subroutine" &&
+    params.action.subroutineIndexes !== undefined
+      ? currentGroupedRunnerBreakTargets(params.action, params.candidate)
+      : targetBindingVariants(
+          params.action,
+          params.candidate,
+          params.allowEngineOnlyTargetRequirements === true,
+        );
   const boundChoices = bindTurnPlanChoices(
     params.action,
     params.selectedChoices,
@@ -1616,13 +2249,92 @@ export function currentTurnPlanningInvocationVariants(params: {
   );
 }
 
+/**
+ * A native grouped break names one source ICE and binds all listed
+ * subroutines in the same command. They are not independent target choices.
+ */
+function currentGroupedRunnerBreakTargets(
+  action: LegalAction,
+  candidate: ActionSemanticCandidate,
+): CanonicalLegalActionInvocation["boundTargets"][] {
+  const iceId = action.payload?.iceId;
+  const indexes = action.subroutineIndexes;
+  if (
+    typeof iceId !== "string" ||
+    !iceId ||
+    !Array.isArray(indexes) ||
+    !indexes.length ||
+    indexes.some((index) => !Number.isSafeInteger(index) || index < 0) ||
+    new Set(indexes).size !== indexes.length ||
+    action.payload?.subroutineIndex !== undefined ||
+    action.actionId !== candidate.actionId ||
+    action.expiresAtStateVersion !== candidate.stateVersion ||
+    candidate.semanticActionType !== "breaker.break_subroutine" ||
+    candidate.actorSide !== "runner" ||
+    candidate.sourceCardInstanceId !== action.source ||
+    action.source !== action.payload?.breakerId ||
+    action.targetRequirements.length !== 2 ||
+    action.targetRequirements.some((requirement) => requirement.visibility === "engine_only")
+  ) return [];
+  const encountered = action.targetRequirements.find(
+    (requirement) => requirement.kind === "card" && requirement.id === "encounteredIce",
+  );
+  const target = action.targetRequirements.find(
+    (requirement) => requirement.kind === "subroutine" && requirement.sourceIceRef === iceId,
+  );
+  if (!encountered || !target ||
+    (encountered.targetCardRef !== undefined && encountered.targetCardRef !== iceId))
+    return [];
+
+  const ids = indexes.map((index) => `${iceId}:subroutine:${index}`);
+  const selected = candidate.targetContext?.selectedTargets ?? [];
+  if (
+    selected.length !== ids.length ||
+    !ids.every((id) =>
+      selected.some((s) => s.targetKind === "subroutine" && s.targetId === id),
+    )
+  ) return [];
+  return [[
+    { slotId: encountered.id, ordering: "single", values: [{ kind: "card", id: iceId }] },
+    {
+      slotId: target.id,
+      ordering: "unordered",
+      values: ids.map((id) => ({ kind: "capability", id })),
+    },
+  ]];
+}
+
+
 function targetBindingVariants(
   action: LegalAction,
   candidate: ActionSemanticCandidate,
   allowEngineOnlyTargetRequirements = false,
 ): CanonicalLegalActionInvocation["boundTargets"][] {
   if (action.targetRequirements.length === 0) {
-    const resolvedServerId = action.payload?.serverId;
+    const payload = action.payload;
+    // The Engine already minted a separate native offer per recipient of
+    // this strength counter. No client-side target selection is required;
+    // the recipient still defines the committed invocation.
+    if (
+      action.side === "runner" &&
+      action.type === "play_event" &&
+      typeof payload?.runnerHackStrengthCounterPlacement === "number" &&
+      payload.runnerHackStrengthCounterPlacement > 0
+    ) {
+      const target = payload.targetCardId;
+      return typeof target === "string" && target.length > 0
+        ? [
+            [
+              {
+                slotId: "targetCard",
+                values: [{ kind: "card", id: target }],
+                ordering: "single",
+              },
+            ],
+          ]
+        : [];
+    }
+    const resolvedServerId = payload?.serverId;
     return typeof resolvedServerId === "string" && resolvedServerId.length > 0
       ? [
           [
@@ -1772,7 +2484,10 @@ function creditObligationAfterHead(
 
 function offersForHeads(params: {
   input: AiDecisionInput;
+  centralOptions: ReadonlyMap<string, CentralInstallOption>;
   pendingCentralInstalls: ReadonlySet<string>;
+  fundingOrders: ReadonlyMap<string, CorpFundingOrder>;
+  pairedInstalls: ReadonlyMap<string, ResponseDeadline>;
   scoreProjects: readonly CorpScoreProjectSignal[];
   heads: readonly TurnPlanningHeadCandidate[];
   candidates: readonly ActionSemanticCandidate[];
@@ -1853,20 +2568,25 @@ function offersForHeads(params: {
             }
           : {}),
       });
-      const groupKey = commutativeGroupKey(candidate);
+      const groupKey = params.fundingOrders.has(head.candidateId)
+        ? undefined
+        : commutativeGroupKey(candidate);
       const pendingCentralInstall =
         head.moduleId === "corp.defend_servers" &&
         params.pendingCentralInstalls.has(candidate.actionId);
+      const order = params.fundingOrders.get(head.candidateId);
       const boundary = boundaryForCandidate(
         params.input,
         candidate,
         head,
         pendingCentralInstall,
+        order,
       );
       const boundaryMustBeImmediate =
         boundary !== undefined &&
         head.moduleId === "corp.hand_and_agenda_management";
       const continuationScope = corpPlanningHeadContinuationScope(head);
+      const central = params.centralOptions.get(head.candidateId);
       return {
         head,
         candidate,
@@ -1875,8 +2595,15 @@ function offersForHeads(params: {
         )
           ? 1
           : 0,
-        moduleCandidatePreferenceRank:
-          head.currentBinding.actionId === params.moduleSelectedActionId
+        // Only break equal line values. The scheduler's provisional action
+        // must not settle a strategic choice between two distinct targets.
+        moduleCandidatePreferenceRank: central
+          ? central.preferredFort
+            ? central.preferredIce
+              ? 2
+              : 1
+            : 0
+          : head.currentBinding.actionId === params.moduleSelectedActionId
             ? head.executorPlanInstanceId ===
               params.moduleSelectedPlanInstanceId
               ? 2
@@ -1888,12 +2615,32 @@ function offersForHeads(params: {
         ...(mandatoryCredits !== undefined
           ? { creditObligationAfterAction: mandatoryCredits }
           : {}),
+        ...(params.pairedInstalls.has(head.candidateId)
+          ? { reserveAfterAction: params.pairedInstalls.get(head.candidateId)! }
+          : order?.kind === "defense" && order.reservation
+            ? { reserveAfterAction: order.reservation }
+            : central
+              ? {
+                  reserveAfterAction: {
+                    requiredCredits:
+                      central.rezCredits + central.scoreReserveCredits,
+                    requiredClicks: central.hardClickReserve,
+                  },
+                }
+              : {}),
         ...(dependencyCandidateIds.length > 0
           ? { dependencyCandidateIds, rootEligible: false }
           : {}),
         ...(continuationScope ? { continuationScope } : {}),
         incompatibleCandidateIds: [
           ...new Set([
+            // These are alternative uses of the same pre-installation budget.
+            // Further layers and a second central require a fresh quote.
+            ...(central
+              ? [...params.centralOptions.keys()].filter(
+                  (id) => id !== head.candidateId,
+                )
+              : []),
             ...(
               candidateIdsByActionId.get(head.currentBinding.actionId) ?? []
             ).filter((candidateId) => candidateId !== head.candidateId),
@@ -2081,6 +2828,7 @@ function boundaryForCandidate(
   candidate: ActionSemanticCandidate,
   head: TurnPlanningHeadCandidate,
   pendingCentralInstall: boolean,
+  order: CorpFundingOrder | undefined,
 ): BoundaryActionAssessment | undefined {
   if (head && isExactScoreRootHead(head)) {
     const scoreBoundary = scoreMilestoneBoundary(input, candidate);
@@ -2160,10 +2908,7 @@ function boundaryForCandidate(
     });
   }
   if (
-    head?.rootPlanModuleId === "corp.economy" &&
-    head.rootPlanDedupeKey?.startsWith(
-      "economy-visible-liquidity-development:",
-    ) &&
+    order?.kind === "liquidity" &&
     candidate.semanticActionType === "economy.gain_credit" &&
     candidate.sourceKind === "basic_action"
   ) {
@@ -2889,9 +3634,22 @@ function planBoundCorpDefenseChoices(
         (s.phase === "resolve_breaker_counter" &&
           s.choiceResolution?.kind === "breaker_counter") ||
         (s.phase === "resolve_subroutine_mode" &&
-          s.choiceResolution?.kind === "subroutine_mode") ||
+          (s.choiceResolution?.kind === "subroutine_mode" ||
+            s.choiceResolution?.kind === "corp_paid_run_subroutine")) ||
+        (s.phase === "resolve_runner_bad_publicity" &&
+          s.choiceResolution?.kind === "runner_bad_publicity") ||
+        (s.phase === "resolve_ice_protection_or_recovery" &&
+          s.choiceResolution?.kind === "ice_protection_or_recovery") ||
+        (s.phase === "resolve_aardvark_interception" &&
+          s.choiceResolution?.kind === "aardvark_interception") ||
+        (s.phase === "resolve_paid_break_countertrace" &&
+          s.choiceResolution?.kind === "paid_break_countertrace") ||
         (s.phase === "resolve_hardware_trash" &&
           s.choiceResolution?.kind === "trace_hardware_trash") ||
+        (s.phase === "resolve_critical_path" && s.choiceResolution?.kind === "corp_paid_rd_maintenance") ||
+        (s.phase === "resolve_multicompile" && s.choiceResolution?.kind === "corp_paid_multicompile") ||
+        (s.phase === "resolve_sysop_root_support" &&
+          s.choiceResolution?.kind === "corp_sysop_root_support") ||
         (s.phase === "resolve_archives_root_rez" &&
           s.choiceResolution?.kind === "archives_root_rez")) &&
       Array.isArray(s.actionIds) &&

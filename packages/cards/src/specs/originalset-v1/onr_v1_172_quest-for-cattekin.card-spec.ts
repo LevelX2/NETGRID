@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "At the start of each of your turns, roll a die. On a 6, trash Quest for Cattekin and you gain an action on each of your turns for the remainder of the game. On a 1, suffer 1 brain damage. On a 2, suffer 1 Net damage. Damage from Quest for Cattekin cannot be prevented.",
     localizations: {
+      fr: {
+        title: "À la recherche de Cattekin",
+        rulesText:
+          "Au début de chacun de vos tours, lancez un dé. Sur un 6, effacez À la recherche de Cattekin et gagnez une action à chacun de vos tours jusqu’à la fin de la partie. Sur un 1, subissez 1 point de dégâts cérébraux. Sur un 2, subissez 1 point de dégâts réseau. Les dégâts infligés par À la recherche de Cattekin ne peuvent pas être prévenus.",
+      },
       de: {
         title: "Die Suche nach Cattekin",
         rulesText:

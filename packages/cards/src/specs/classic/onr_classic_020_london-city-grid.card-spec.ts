@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Runner must pay [1], in addition to the normal cost, to use each subroutine of a noisy icebreaker during runs on this fort.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau urbain de Londres",
+        rulesText:
+          "Lors d’un piratage de ce fort, le Runner doit payer [1] en plus du coût normal pour chaque routine d’un brise-glace Bruyant qu’il utilise.\n\nRezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.",
+      },
       de: {
         title: "Stadtnetz London",
         rulesText:

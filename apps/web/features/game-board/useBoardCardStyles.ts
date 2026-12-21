@@ -1,7 +1,10 @@
 "use client";
 import { useMemo } from "react";
 import type { CSSProperties } from "react";
-import { CARD_SCALE_PERCENT_MIN } from "../settings/settings-model";
+import {
+  CARD_SCALE_PERCENT_MIN,
+  HAND_SCALE_PERCENT_MIN,
+} from "../settings/settings-model";
 const CARD_DISPLAY_BASE_MIN_WIDTH = 108;
 export function useBoardCardStyles({
   cardHandScalePercent,
@@ -15,7 +18,7 @@ export function useBoardCardStyles({
   cardRigScalePercent: number;
 }) {
   const handCardScale = Math.max(
-    CARD_SCALE_PERCENT_MIN / 100,
+    HAND_SCALE_PERCENT_MIN / 100,
     cardHandScalePercent / 100,
   );
   const zoneCardScale = Math.max(

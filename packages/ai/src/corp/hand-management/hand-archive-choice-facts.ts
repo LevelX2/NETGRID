@@ -49,6 +49,7 @@ export function currentCorpHandArchiveChoiceFacts(
   if (
     ![
       "draw_discard",
+      "discard_gain_draw",
       "draw_bottom",
       "rd_reorder_draw",
       "archives_bottom",
@@ -161,6 +162,33 @@ export function currentCorpHandArchiveChoiceFacts(
         )))
   )
     return fail();
+  if (mode === "discard_gain_draw") {
+    if (
+      effect?.kind !== "corp_discard_then_gain_draw" ||
+      !source.rezzed ||
+      source.maintenance ||
+      input.playerView.run ||
+      c.minSelections !== 1 ||
+      c.maxSelections !== 1 ||
+      !["any_hq_card", "ice_in_hq"].includes(effect.target)
+    )
+      return fail();
+    const eligible = input.playerView.own.gripOrHq.filter(
+      (card) => effect.target === "any_hq_card" || card.type === "ice",
+    );
+    if (
+      eligible.length !== c.options.length ||
+      eligible.some(
+        (card) =>
+          !c.options.some(
+            (option) =>
+              option.value === card.instanceId &&
+              option.metadata?.targetDefinitionId === card.definitionId,
+          ),
+      )
+    )
+      return fail();
+  }
   if (mode === "draw_discard") {
     if (
       effect?.kind !== "corp_draw_then_discard" ||

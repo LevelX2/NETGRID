@@ -1,3 +1,8 @@
+import {
+  maintenanceDiscounts,
+  payMaintenanceReserve,
+  recordCorpRewards,
+} from "../turn/corp-maintenance-rewards";
 import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { definitionFor } from "../state/card-server-lookup";
@@ -173,30 +178,48 @@ export function maintenanceRepairActions(state: GameState): LegalAction[] {
       )
         return [];
       const repair = normalMaintenanceRepairCost(state, sourceId);
-      if (
-        state[side].clicks < repair.actions ||
-        (side === "corp" && state.corp.credits < repair.credits)
-      )
-        return [];
-      const action = buildLegalAction(
-        state,
-        side,
-        "repair_card",
-        `${definitionFor(state, sourceId).title}: reparieren`,
-        sourceId,
-        [{ clicks: repair.actions, credits: repair.credits }],
-        {
-          cardId: sourceId,
-          ...(source.zone.side === "corp" &&
-          (source.zone.zone === "serverRoot" ||
-            source.zone.zone === "serverIce")
-            ? { serverId: source.zone.serverId }
-            : {}),
-        },
-      );
-      return side === "runner"
-        ? expandRunnerMaintenancePayments(state, action)
-        : [action];
+      if (state[side].clicks < repair.actions) return [];
+      const variants =
+        side === "corp"
+          ? [undefined, ...maintenanceDiscounts(state)]
+          : [undefined];
+      return variants.flatMap((reserve) => {
+        const credits = reserve
+          ? Math.max(0, repair.credits - reserve.discount)
+          : repair.credits;
+        if (side === "corp" && state.corp.credits < credits) return [];
+        const action = buildLegalAction(
+          state,
+          side,
+          "repair_card",
+          `${definitionFor(state, sourceId).title}: reparieren`,
+          sourceId,
+          [{ clicks: repair.actions, credits }],
+          {
+            cardId: sourceId,
+            ...(reserve
+              ? {
+                  maintenanceReserveId: reserve.id,
+                  maintenanceReserveServerId: state.corp.servers.find((s) =>
+                    s.root.includes(reserve.id),
+                  )!.id,
+                  maintenanceReserveDefinitionId: definitionFor(
+                    state,
+                    reserve.id,
+                  ).id,
+                }
+              : {}),
+            ...(source.zone.side === "corp" &&
+            (source.zone.zone === "serverRoot" ||
+              source.zone.zone === "serverIce")
+              ? { serverId: source.zone.serverId }
+              : {}),
+          },
+        );
+        return side === "runner"
+          ? expandRunnerMaintenancePayments(state, action)
+          : [action];
+      });
     });
 }
 
@@ -232,11 +255,20 @@ export function executeMaintenanceAction(
     const repair = normalMaintenanceRepairCost(state, sourceId);
     // Both requirements checked before either mutation, on the canonical offer.
     spendClicks(state, action.side, repair.actions);
-    if (action.side === "runner")
-      payRunnerMaintenanceCredits(state, action, repair.credits);
-    else spendCredits(state, action.side, repair.credits);
+    const paymentRewards =
+      action.side === "runner"
+        ? payRunnerMaintenanceCredits(state, action, repair.credits)
+        : [];
+    const first =
+      state.normalMaintenanceThisTurn?.turnSerial !== state.turnSerial ||
+      !state.normalMaintenanceThisTurn?.controllers.includes("corp");
+    const draw =
+      action.side === "corp" ? payMaintenanceReserve(state, action) : undefined;
+    if (action.side === "corp")
+      spendCredits(state, action.side, bound.costs[0]!.credits!);
     endInstalledMaintenance(state, action.side, sourceId);
-    recordNormalMaintenanceCompletion(state, sourceId);
+    recordNormalMaintenanceCompletion(state, sourceId, paymentRewards);
+    if (action.side === "corp") recordCorpRewards(state, first, draw);
     return true;
   }
   const accessId = currentAccessIdentity(state)!;

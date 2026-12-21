@@ -188,6 +188,51 @@ export const resultSchema = {
   },
 };
 const validate = new Ajv({ allErrors: true }).compile(resultSchema);
+const finding = resultSchema.properties.findings.items;
+const { severity, ...copyFields } = finding.properties;
+const reviewOptions = {
+  type: "array",
+  items: { type: "string", minLength: 1, maxLength: 1200, pattern: "\\S" },
+};
+export const reviewCopySchema = {
+  type: "object",
+  additionalProperties: false,
+  required: [
+    ...Object.keys(copyFields),
+    "affectedCards",
+    "comparison",
+    "options",
+  ],
+  properties: {
+    ...copyFields,
+    comparison: {
+      type: "string",
+      minLength: 1,
+      maxLength: 4000,
+      pattern: "\\S",
+    },
+    options: {
+      anyOf: [
+        { ...reviewOptions, maxItems: 0 },
+        { ...reviewOptions, minItems: 3, maxItems: 3 },
+      ],
+    },
+    affectedCards: {
+      type: "string",
+      minLength: 1,
+      maxLength: 4000,
+      pattern: "\\S",
+    },
+  },
+};
+export const assessmentResultSchema = structuredClone(resultSchema);
+Object.assign(assessmentResultSchema.properties.findings.items, {
+  required: [...reviewCopySchema.required, "severity"],
+  properties: { ...reviewCopySchema.properties, severity },
+});
+const validateAssessment = new Ajv({ allErrors: true }).compile(
+  assessmentResultSchema,
+);
 export const basicDesignResultSchema = structuredClone(resultSchema);
 basicDesignResultSchema.properties.proposal.anyOf[1]!.properties!.body.maxLength =
   MAX_BASIC_DESIGN_BODY_CHARACTERS;
@@ -197,13 +242,30 @@ const validateBasic = new Ajv({ allErrors: true }).compile(
 export function validateResult(
   value: unknown,
   basicDesign = false,
+  assessment = false,
 ): WorkerResult {
-  const validator = basicDesign ? validateBasic : validate;
+  const validator = assessment
+    ? validateAssessment
+    : basicDesign
+      ? validateBasic
+      : validate;
   ensure(
     validator(value),
     "INVALID_WORKER_RESULT",
     `Agentenergebnis verletzt den Vertrag: ${JSON.stringify(validator.errors)}`,
     422,
   );
-  return value as WorkerResult;
+  const result = value as WorkerResult;
+  if (assessment) {
+    for (const { options } of result.findings) {
+      ensure(
+        new Set(options?.map((option) => option.trim())).size ===
+          options?.length,
+        "INVALID_WORKER_RESULT",
+        "Die drei Möglichkeiten müssen sich unterscheiden.",
+        422,
+      );
+    }
+  }
+  return result;
 }

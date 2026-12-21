@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Blanchiment d’informations",
+        rulesText:
+          "Vous pouvez avancer Blanchiment d’informations avant ou après l’avoir rezzé.\nA, T: Gagnez [4] pour chaque pion Avancement sur Blanchiment d’informations.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits_per_advancement_counter_on_source",
+            ),
+            actionLabel: "Gagner des crédits et effacer cette carte",
+          },
+        ],
+      },
       de: {
         title: "Informationswäsche",
         rulesText:

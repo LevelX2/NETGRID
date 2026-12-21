@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -28,6 +29,10 @@ const card: CatalogCardDetail = {
   title: "Hot-Plug Bay",
   text: "Your maximum hand size is increased by 1.",
   localizations: {
+    fr: {
+      title: "Baie de branchement à chaud",
+      rulesText: "+1 à la taille maximale de votre main.",
+    },
     de: {
       title: "Wechselschacht",
       rulesText: "Deine maximale Handgröße ist um 1 erhöht.",
@@ -96,9 +101,12 @@ function render(children: ReactNode, cardLanguage: CardLanguage) {
 describe.each(["de", "en", "fr"] as const)(
   "%s card language across card lists",
   (language) => {
-    const title = language === "de" ? "Wechselschacht" : "Hot-Plug Bay";
-    const rules =
-      language === "de" ? "Deine maximale Handgröße" : "Your maximum hand size";
+    const title = testCardTitle(650, language);
+    const rules = {
+      de: "Deine maximale Handgröße",
+      en: "Your maximum hand size",
+      fr: "taille maximale de votre main",
+    }[language];
 
     it("localizes deck library cards, previews, deck rows and their quantity controls independently of UI and tooltips", () => {
       const shared = { card, detail: card, quantity: 3, onSelect: ignore };
@@ -179,6 +187,7 @@ describe.each(["de", "en", "fr"] as const)(
           onTypeFilter={ignore}
           onSelectAllTypes={ignore}
           onClearTypeFilters={ignore}
+          onRetry={ignore}
         />,
         language,
       );
@@ -208,6 +217,7 @@ describe.each(["de", "en", "fr"] as const)(
             playableCards={[card]}
             cardDetailsById={{ 650: card }}
             catalogStatus="ready"
+            onRetryCatalog={ignore}
             importText=""
             exportText=""
             onCreateEmpty={ignore}
@@ -226,6 +236,8 @@ describe.each(["de", "en", "fr"] as const)(
           language,
         );
         expect(markup).toContain(title);
+        expect(markup).toContain('class="deckSetSummary"');
+        expect(markup.match(/data-pack="maintenance-window"/g)).toHaveLength(1);
         if (mode === "table")
           expect(markup).toContain(
             `<span class="deckTableCardCaption">${title}</span>`,

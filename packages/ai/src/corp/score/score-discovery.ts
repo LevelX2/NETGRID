@@ -15,7 +15,10 @@ import { type AiDecisionInput } from "@netgrid/shared";
 import { withCorpTerminalAgendaDefense } from "./score-terminal-defense";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { recentlyCompromisedCorpRemoteIds } from "../../plans/corp-opponent-campaign-continuity";
-import { type CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import {
+  type CorpScoreProjectSignal,
+  type CorpScoreSelectionReason,
+} from "../../plans/corp-score-contracts";
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { type CorpCentralDefenseAllocation } from "../defense/corp-central-defense-allocation";
@@ -29,13 +32,12 @@ import { visibleCardIsAgenda } from "../../runtime/visible-action-facts";
 import { corpExactCurrentBasicLiquidCreditCandidate } from "../economy/economy-domain-signals";
 import { corpCounterBankScoreProjects } from "./corp-counter-bank-score-plan";
 import { withCorpCounterBankReplacementPreparation } from "./score-counter-bank-replacement";
-import { withCorpDistributedCounterCashout } from "./score-distributed-counter-cashout";
+import { admitCorpScoreWithCounterCashout } from "./score-distributed-counter-cashout";
 import {
   corpAssetPreservingSameTurnScoreRoutes,
   withCorpCampaignSlotRelease,
 } from "./score-asset-preservation";
 import { corpConditionalScoreCreditFunding } from "./score-conditional-credit-funding";
-import { withCorpSameTurnScoreDefenseReserve } from "./score-reserve-restoration";
 import { withCorpFirstAdvanceRezFunding } from "./score-first-advance-timing";
 import { withCorpDeferredAdvanceBudget } from "./score-deferred-advance-window";
 import {
@@ -151,6 +153,7 @@ export function discoverCorpDirectScoreProjects({
 }
 
 export function reconcileCorpScoreProjects({
+  observeAlternatives,
   input,
   candidates,
   proposedAmbushes,
@@ -176,6 +179,12 @@ export function reconcileCorpScoreProjects({
   residentProjectIdentities: ReadonlyMap<string, string>;
   centralDefenseAllocation: CorpCentralDefenseAllocation;
   previous: ResidentPlanPortfolio | undefined;
+  observeAlternatives?: (
+    alternatives: readonly {
+      project: CorpScoreProjectSignal;
+      cut: CorpScoreSelectionReason | null;
+    }[],
+  ) => void;
 }): {
   requiredScoreCreditFloor: number;
   scoreProjects: CorpScoreProjectSignal[];
@@ -281,69 +290,58 @@ export function reconcileCorpScoreProjects({
   const ownAgendas = input.playerView.own.gripOrHq.filter(
     (card) => card.known && visibleCardIsAgenda(input, card),
   ).length;
+  const preparedSites = proposedScoreProjects.filter(
+    (project) =>
+      project.phase === "install_agenda" &&
+      project.serverId !== undefined &&
+      project.serverId !== "new_remote" &&
+      !requiresReprotection(project) &&
+      project.agendaInstanceId !== undefined,
+  );
   const agendaInstancesWithPreparedRemote = new Set(
-    proposedScoreProjects
-      .filter(
-        (project) =>
-          project.phase === "install_agenda" &&
-          project.serverId !== undefined &&
-          project.serverId !== "new_remote" &&
-          !requiresReprotection(project) &&
-          project.agendaInstanceId !== undefined,
+    preparedSites.map((project) => project.agendaInstanceId!),
+  );
+  // A quoted layer already provides staging. A new fort for that agenda
+  // needs an executable install or productive protection, not more staging.
+  const agendasWithReusableIce = new Set(
+    preparedSites
+      .filter((project) =>
+        corpRemoteHasEngineQuotedReusableScoreFriction(
+          input,
+          project.serverId!,
+        ),
       )
       .map((project) => project.agendaInstanceId!),
   );
-  const agendaInstancesWithEngineQuotedReusableRemote = new Set(
-    proposedScoreProjects
-      .filter(
-        (project) =>
-          project.phase === "install_agenda" &&
-          project.serverId !== undefined &&
-          project.serverId !== "new_remote" &&
-          !requiresReprotection(project) &&
-          project.agendaInstanceId !== undefined &&
-          corpRemoteHasEngineQuotedReusableScoreFriction(
-            input,
-            project.serverId,
-          ),
-      )
-      .map((project) => project.agendaInstanceId!),
-  );
-  const actionableScoreProjectIds = new Set(
-    proposedScoreProjects
-      .filter(
-        (project) =>
-          project.phase === "install_agenda" &&
-          project.serverId !== undefined &&
-          project.agendaInstanceId !== undefined &&
-          (project.serverId === "new_remote" ||
-            !requiresReprotection(project)) &&
-          agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
-          (corpPreparedScoreProjectHasExecutableCurrentStep(
+  // A resident project can keep its ID when its target changes. Only the
+  // exact proposal with a current step or funded preparation can displace
+  // another site. Friction alone does not establish such a continuation.
+  const actionableSites = new Set(
+    proposedScoreProjects.filter(
+      (project) =>
+        project.phase === "install_agenda" &&
+        project.serverId !== undefined &&
+        project.agendaInstanceId !== undefined &&
+        (project.serverId === "new_remote" || !requiresReprotection(project)) &&
+        agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
+        (corpPreparedScoreProjectHasExecutableCurrentStep(
+          input,
+          candidates,
+          project,
+          centralDefenseAllocation,
+          project.serverId !== "new_remote" ||
+            !agendasWithReusableIce.has(project.agendaInstanceId),
+        ) ||
+          corpPreparedScoreProjectHasImmediateFundingSupport(
             input,
             candidates,
             project,
-            centralDefenseAllocation,
-          ) ||
-            corpPreparedScoreProjectHasImmediateFundingSupport(
-              input,
-              candidates,
-              project,
-            )),
-      )
-      .map((project) => project.projectId),
+          )),
+    ),
   );
   const agendaInstancesWithActionablePreparedRemote = new Set(
-    proposedScoreProjects
-      .filter(
-        (project) =>
-          project.phase === "install_agenda" &&
-          project.serverId !== undefined &&
-          project.serverId !== "new_remote" &&
-          !requiresReprotection(project) &&
-          project.agendaInstanceId !== undefined &&
-          actionableScoreProjectIds.has(project.projectId),
-      )
+    preparedSites
+      .filter((project) => actionableSites.has(project))
       .map((project) => project.agendaInstanceId!),
   );
   const hqAgendaIds = new Set(
@@ -385,45 +383,42 @@ export function reconcileCorpScoreProjects({
       (p.sameTurnCloseout ||
         (p.phase === "install_agenda" && !requiresReprotection(p))),
   );
-  const concreteScoreProjectsBeforeOpeningRush = uniqueScoreProjects(
-    proposedScoreProjects.filter(
-      (project) =>
-        (project.routeAssessment !== "corp_uncontested_decoy_bluff" ||
-          !hasBetterWindow) &&
-        !(
-          project.phase === "install_agenda" &&
-          project.routeAssessment !== "corp_uncontested_decoy_bluff" &&
-          project.serverId === "new_remote" &&
-          !assetPreservation.preservingProjectIds.has(project.projectId) &&
-          project.agendaInstanceId !== undefined &&
-          // A prepared fort can replace a funded install-and-score only if
-          // this agenda can also finish there before the Runner acts.
-          (!isFundedSameTurnInstall(project) ||
-            preparedSameTurnInstalls.some(
-              (other) =>
-                other.agendaInstanceId === project.agendaInstanceId &&
-                other.agendaPoints >= project.agendaPoints,
-            )) &&
-          (residentScoreDefenseBinding?.agendaInstanceId ===
-            project.agendaInstanceId ||
-            agendaInstancesWithEngineQuotedReusableRemote.has(
+  const siteProjects = proposedScoreProjects.filter(
+    (project) =>
+      (project.routeAssessment !== "corp_uncontested_decoy_bluff" ||
+        !hasBetterWindow) &&
+      !(
+        project.phase === "install_agenda" &&
+        project.routeAssessment !== "corp_uncontested_decoy_bluff" &&
+        project.serverId === "new_remote" &&
+        !assetPreservation.preservingProjectIds.has(project.projectId) &&
+        project.agendaInstanceId !== undefined &&
+        // A prepared fort can replace a funded install-and-score only if
+        // this agenda can also finish there before the Runner acts.
+        (!isFundedSameTurnInstall(project) ||
+          preparedSameTurnInstalls.some(
+            (other) =>
+              other.agendaInstanceId === project.agendaInstanceId &&
+              other.agendaPoints >= project.agendaPoints,
+          )) &&
+        (residentScoreDefenseBinding?.agendaInstanceId ===
+          project.agendaInstanceId ||
+          (agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
+            (agendaInstancesWithActionablePreparedRemote.has(
               project.agendaInstanceId,
             ) ||
-            (agendaInstancesWithPreparedRemote.has(project.agendaInstanceId) &&
-              (agendaInstancesWithActionablePreparedRemote.has(
-                project.agendaInstanceId,
-              ) ||
-                !actionableScoreProjectIds.has(project.projectId))))
-        ) &&
-        !(
-          project.phase === "convert_agenda" &&
-          project.serverId === "new_remote" &&
-          !assetPreservation.preservingProjectIds.has(project.projectId) &&
-          project.agendaInstanceId !== undefined &&
-          agendaInstancesWithPreparedConversion.has(project.agendaInstanceId)
-        ),
-    ),
+              !actionableSites.has(project))))
+      ) &&
+      !(
+        project.phase === "convert_agenda" &&
+        project.serverId === "new_remote" &&
+        !assetPreservation.preservingProjectIds.has(project.projectId) &&
+        project.agendaInstanceId !== undefined &&
+        agendaInstancesWithPreparedConversion.has(project.agendaInstanceId)
+      ),
   );
+  const concreteScoreProjectsBeforeOpeningRush =
+    uniqueScoreProjects(siteProjects);
   const concreteScoreProjects = concreteScoreProjectsBeforeOpeningRush.map(
     (project) => {
       if (
@@ -606,7 +601,7 @@ export function reconcileCorpScoreProjects({
       ),
     )
     .map((project) =>
-      withCorpDistributedCounterCashout(
+      admitCorpScoreWithCounterCashout(
         input,
         candidates,
         project,
@@ -614,7 +609,6 @@ export function reconcileCorpScoreProjects({
         proposedAmbushes,
       ),
     )
-    .map((project) => withCorpSameTurnScoreDefenseReserve(input, project))
     .map((project) =>
       withCorpCounterBankReplacementPreparation(input, candidates, project),
     )
@@ -663,6 +657,42 @@ export function reconcileCorpScoreProjects({
         corpScoreProtectionIsSatisfied(input, p),
     );
   });
+  if (observeAlternatives) {
+    // The funding pass maps the non-dominated observations in discovery
+    // order. Project ID alone cannot distinguish multiple routes here.
+    let next = 0;
+    observeAlternatives(
+      discoveredScoreProjects.map((original) => {
+        if (assetPreservation.dominatedProjectIds.has(original.projectId))
+          return { project: original, cut: "preserve_asset" };
+        const project = proposedScoreProjects[next++]!;
+        if (!siteProjects.includes(project))
+          return {
+            project,
+            cut:
+              project.routeAssessment === "corp_uncontested_decoy_bluff"
+                ? "better_window"
+                : project.phase === "convert_agenda"
+                  ? "prepared_conversion"
+                  : "prepared_install",
+          };
+        if (
+          !concreteScoreProjectsBeforeOpeningRush.includes(project) &&
+          siteProjects.some(
+            (other) =>
+              other !== project && other.projectId === project.projectId,
+          )
+        )
+          return { project, cut: "same_project" };
+        return {
+          project,
+          cut: scoreProjects.some((p) => p.projectId === project.projectId)
+            ? null
+            : "reserve_bank_slot",
+        };
+      }),
+    );
+  }
   scoreProjects.push(
     ...corpSafekeepingProjectsWithoutAdvance(
       input,

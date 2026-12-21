@@ -185,7 +185,7 @@ describe("Recall Container", () => {
       expect(hashState(paid)).toBe(before);
     }
   });
-  it("requires an active rezzed main-action source; self-trash is a cost and gains exactly four", () => {
+  it("requires an active rezzed main-action source; self-trash is a cost and gains exactly two", () => {
     for (const rezzed of [false, true]) {
       const { state, source } = fixture({
         runnerTurn: false,
@@ -199,7 +199,7 @@ describe("Recall Container", () => {
       if (rezzed) {
         const final = cashOut(state, source);
         expect(final.corp.clicks).toBe(state.corp.clicks - 1);
-        expect(final.corp.credits).toBe(4);
+        expect(final.corp.credits).toBe(2);
         expect(final.corp.archives).toContain(source);
         replay(state, final);
       }
@@ -219,7 +219,7 @@ describe("Recall Container", () => {
     expect(pending.pendingChoice).toBeDefined();
     const zero = pending.pendingChoice!.options.find((o) => o.value === 0)!;
     const final = applyChoice(pending, "corp", zero.id);
-    expect(final.corp.credits).toBe(4);
+    expect(final.corp.credits).toBe(2);
     expect(final.corp.clicks).toBe(state.corp.clicks - 1);
     expect(final.pendingChoice).toBeUndefined();
     replay(state, final);

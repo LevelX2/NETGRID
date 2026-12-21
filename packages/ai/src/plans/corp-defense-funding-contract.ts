@@ -9,7 +9,9 @@ export function corpGenericDefensePriorityClass(
     genericSignals.some(
       (signal) =>
         signal.urgent &&
-        (signal.phase === "install_ice" ||
+        ((signal.phase === "prepare_access_protection" &&
+          signal.defenseId.startsWith("innermost-hq-ice-operation:")) ||
+          signal.phase === "install_ice" ||
           signal.phase === "install_defense_support" ||
           signal.phase === "repair_ice_counters" ||
           signal.phase === "fund_rez_reserve" ||
@@ -17,10 +19,22 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "resolve_rez_subtype" ||
           signal.phase === "resolve_encounter_augmentation" ||
           signal.phase === "resolve_root_to_hq" ||
+          signal.phase === "resolve_maintenance_pair_strain_repair" ||
+          signal.phase === "resolve_global_ice_strain" ||
+          signal.phase === "resolve_successful_run_grip_shuffle" ||
+          signal.phase === "resolve_start_subtype_strain_repair" ||
+          signal.phase === "resolve_corp_maintenance" ||
           signal.phase === "resolve_ice_reserve" ||
           signal.phase === "resolve_archives_root_rez" ||
+          signal.phase === "resolve_sysop_root_support" ||
+          signal.phase === "deploy_sysop_root_support" ||
+          signal.phase === "deploy_multicompile" ||
+          signal.phase === "resolve_multicompile" ||
+          signal.phase === "prepare_critical_path" ||
+          signal.phase === "resolve_critical_path" ||
           signal.phase === "resolve_run_redirect" ||
           signal.phase === "resolve_rez_or_trash" ||
+          signal.phase === "resolve_temporary_named_ice_rez" ||
           signal.phase === "resolve_ice_rez_payment" ||
           signal.phase === "resolve_program_trash" ||
           signal.phase === "resolve_breaker_counter" ||
@@ -44,6 +58,9 @@ export function corpGenericDefensePriorityClass(
         // Its exact parent remains P6; score support has a separate delegated
         // contract, and concrete central pressure retains its own priority.
         signal.handArchiveDrawHorizon !== undefined ||
+        ((signal.phase === "prepare_maintenance" ||
+          signal.phase === "repair_ice_maintenance") &&
+          signal.centralPressure === "material") ||
         (signal.immediateInstallSupport && signal.parentKind !== "remote") ||
         (signal.phase === "install_defense_support" &&
           signal.protectedCentralServerId !== undefined &&
@@ -62,7 +79,8 @@ export function corpGenericDefensePriorityClass(
       (signal) =>
         (signal.phase === "rez_response" &&
           signal.rezWindowVerdict === "productive") ||
-        signal.phase === "repair_ice_counters",
+        signal.phase === "repair_ice_counters" ||
+        signal.phase === "purchase_paid_fort_ice_strength",
     )
   )
     return "P5";
@@ -89,6 +107,13 @@ export function genericDefenseFundingRequirement(
       iceInstanceId: string;
     }>
   | undefined {
+  if (signal.centralPair && signal.centralPair.gap > 0 && signal.installRoute) {
+    return {
+      gap: signal.centralPair.gap,
+      targetCredits: signal.centralPair.target,
+      iceInstanceId: signal.installRoute.projection.sourceCardInstanceId,
+    };
+  }
   if (
     signal.phase === "install_ice" &&
     (signal.installRoute?.disposition === "funding_only" ||
@@ -164,6 +189,13 @@ export function genericDefenseFundingRequirementIsCurrent(
   )
     return false;
   if (signal.phase === "install_ice") {
+    const pair = signal.centralPair;
+    if (
+      pair &&
+      (pair.stateVersion !== context.input.playerView.stateVersion ||
+        pair.target !== context.input.playerView.own.credits + pair.gap)
+    )
+      return false;
     return signal.installRoute?.projection.targetServerId === signal.serverId;
   }
   const reserve = signal.rezReserveNeed;

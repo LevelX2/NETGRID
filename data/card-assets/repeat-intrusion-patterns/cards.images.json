@@ -3,118 +3,1365 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "8e1573cce238fa5906fb20d45df49bf007309ed7cfb866b10ccff6979b2987ab",
+    "artworkManifest": "277c1d6be7ad2983cb26026f555ca35a4dd9ed89f54aad072a8c96810a4f5958",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
-    "renderer": "07221977602a4d2a83d067b7a087b13eeda1c1e235f3fa9760f848f40a4851d6",
-    "frames": "2f827e499d0a3d47e2b64b74526dfd3a906bcde00c90b8b2aaf02bc015586ac8"
+    "renderer": "dd68f4752d24b6eafc6055bd1b5612aa6c6259401a6fe0aa47f51f12067630ca",
+    "frames": "530d3d0dab49effb7f36aae9bf09f1df51170515a97ba7082e05b4d4c46caa87"
+  },
+  "artworkBindingsByPrinting": {
+    "repeat_intrusion_patterns_rip-c002": "bd7bc2e57619aaea11b89bd03712adb6e8954ecfd0468d8379a7caef416791fc",
+    "repeat_intrusion_patterns_rip-c007": "899a431dd0b586e3ff5a40ec65fe61804c20a5677c269a4e0de3c08c71dd220c",
+    "repeat_intrusion_patterns_rip-c001": "46780835f3cb0ea965a1fd1f302bf234216330e4ce77b8d3954b571e22db68d7",
+    "repeat_intrusion_patterns_rip-c003": "f4380e06a457f9032558de0f2666dc66c20c02752155a007d14685a23877535a",
+    "repeat_intrusion_patterns_rip-c004": "4bd267f50f5e23782040307261b07f995a10f9e8638f4e455649bfffc3021652",
+    "repeat_intrusion_patterns_rip-c005": "5109c295383f815cdf8bd3c35c42e78314faea6a72830b2af51c8ec9e7d334e8",
+    "repeat_intrusion_patterns_rip-c011": "172cff26647eff0c4d5adff9d6fd09595f4ef97600a80e5b273c2770b37125a3",
+    "repeat_intrusion_patterns_rip-c008": "2c1cf915218a68b190d3ed82178cefc05624250bddf27536a6112a6a4d6a294f",
+    "repeat_intrusion_patterns_rip-c009": "d2e454ad02b3cab906de9e2ee6d47043da07d23fb1d39b7eb7811d5ba22c097c",
+    "repeat_intrusion_patterns_rip-c010": "51fa7272399b423f15f0df763c879ea85542a4abf3ff46bf32323638a8735c12",
+    "repeat_intrusion_patterns_rip-c013": "b909c3746ae56c078dc29c9d70421f4c1f332359b005820d0098c4da5ac7d8d1",
+    "repeat_intrusion_patterns_rip-c014": "fcf6579a03c6edd7d8a846b0f19a3d08492c5e0bf8ce33ff4132045cc09308aa",
+    "repeat_intrusion_patterns_rip-c015": "309f8b11ef8891eb80d25481aa029261d8b6a619f2922881f8e0cf13eac6d92d",
+    "repeat_intrusion_patterns_rip-c016": "349489fd42c874528ee4a2ff60f345911596e47de8a5033226fb6458e78253a0",
+    "repeat_intrusion_patterns_rip-c017": "b345f49c348a0919717ab84b15d50523a05efc8991228bd1c775300af6e6f077",
+    "repeat_intrusion_patterns_rip-c018": "5fd62bc49f76ae5affdada59f01b3ec646bc8f4c78a73a7d15805a61cdf77ff9",
+    "repeat_intrusion_patterns_rip-c019": "b598d98e1aa21d860e40be11162ba64dca4788620d5e06b57f492eda94e7e5c6",
+    "repeat_intrusion_patterns_rip-c020": "8a77e111ba0b66d1112eba1a5eac40d680e8824563a29b9165c7d86544340393",
+    "repeat_intrusion_patterns_rip-c021": "9640647a8efda93639c28b5acf49a98e52dead5bf644524e05ffcd80c0ce6058",
+    "repeat_intrusion_patterns_rip-c024": "99cb000cffea4826cf228a0503e48d9d2a74d3f1bda30e186493c6f955f4b772",
+    "repeat_intrusion_patterns_rip-c023": "0da6cc32913d90c5fde86b3c77daf9b3b5919fa1c396cc7ab24d64a74618e68e",
+    "repeat_intrusion_patterns_rip-c025": "9efeb0f7d30d4a597c6f00910482883e40d5c14c46448d5455a3c5166c0c03aa",
+    "repeat_intrusion_patterns_rip-c028": "a9cb858338a311a1ec8be60fdc1dbee135365e16615c4b9df21a90a94c32f3c0",
+    "repeat_intrusion_patterns_rip-c030": "0cee907977534071daca30e2eb8f92a3424269cef748db05b7f82c7389bbd2cd",
+    "repeat_intrusion_patterns_rip-c036": "88e0529e4768791c5396c7136ec99851f50e28233a7135d3429ae6d5bb22a0b5",
+    "repeat_intrusion_patterns_rip-c040": "34302e5888bc7e58c47d4df44e087d3876589a6f0b21d09df9e480e0bf37029c",
+    "repeat_intrusion_patterns_rip-c038": "4c1e886ae16b48546813c683f69e26b43477ef89e6fad8ff6afb36e9004c3d4f",
+    "repeat_intrusion_patterns_rip-c043": "de1396b0fd1964481b47674797c16eb5e3acaa68ffbec42a7dee83aeb9ab1623",
+    "repeat_intrusion_patterns_rip-c049": "96a26a6942839e5883d31e6fa39600b82c41b3e1954f3e25e6ee5ea3c0114236",
+    "repeat_intrusion_patterns_rip-c052": "368d2fe2452ef04ed12724fe14c08b0b2a618a25dc98b8973c05054fdb9151c4",
+    "repeat_intrusion_patterns_rip-c054": "14a9c209a411845d05af08df91e223e1068468ccbb51d4409c7939e7524d9708",
+    "repeat_intrusion_patterns_rip-c055": "6ea87d8f40ae3c899b39f015f59301e612ef04fb226c83a6c00193ce640ded35",
+    "repeat_intrusion_patterns_rip-c056": "8ff122a6596f615c4eae46fedb85e0fef070cb8b50c1e9211b306b1102b0ac47",
+    "repeat_intrusion_patterns_rip-c057": "e82b5ef14b0c4bf7ff0970b2e574620c28ea9fd9e1e7d36c73b8b662f97c438b",
+    "repeat_intrusion_patterns_rip-c059": "daf26b5e9093bc18c944e4606c8ce2ad25bba2a736805b39fe3af26a206ad314",
+    "repeat_intrusion_patterns_rip-c026": "20d916be438c4e627a1d8d4e9bad2727db0379e3274f4a153f17e4b86b35fd0d",
+    "repeat_intrusion_patterns_rip-c027": "f6935a882ac5642995423b3c6aa66201f1756f25799b74c133aff153a51db704",
+    "repeat_intrusion_patterns_rip-c029": "e1e6e69803fabb8f625acb4fc45dbcc4b352f88c659f0c8d13b17a3b3c7750be",
+    "repeat_intrusion_patterns_rip-c031": "5b776a918529eb0e992a61b3ee68737c54073f38d1e23212ce467f714652c121",
+    "repeat_intrusion_patterns_rip-c032": "7eb5b6243c98e7039531bf1a0f6402da30e9259388b0cb96df493cb82170e059",
+    "repeat_intrusion_patterns_rip-c033": "1cfacec9af3fe7949f81aea950db7cb7a30ccbe1b3e9a3c33c0a364736cb3a45",
+    "repeat_intrusion_patterns_rip-c034": "ebf549104ab02a96f97cfeab19562050395ba6810d4b706ddbbff12d49a785bb",
+    "repeat_intrusion_patterns_rip-c035": "e787a7fd49f576033fe84e994a947ee5ef77f0358f2902d5731a738e59f5f43b",
+    "repeat_intrusion_patterns_rip-c037": "091c1ccd49df9185e81dcfd98d3e914e22fb2d0f6dc067877ccbf65f2af9cafe",
+    "repeat_intrusion_patterns_rip-c039": "9e92bef5a9fa9820563fff4bcb1d203d65b50fcda1a6dd9974edaec16ba72aae",
+    "repeat_intrusion_patterns_rip-c041": "3391ff54106da4aae8b763441285dd1939fc17ca0bb66eddab8c659e2fffbd1b",
+    "repeat_intrusion_patterns_rip-c042": "0178e7e9b13f10bdbc481c0241f25a69033b406cdbc52390ccb383d8ef3e5d5c",
+    "repeat_intrusion_patterns_rip-c044": "6528fad8b80f192eb3f9f3b3058cf9aacc839aec50772686dd2b6b07967ea658",
+    "repeat_intrusion_patterns_rip-c053": "55199b4b9a8ecc89a3b50964b8b77fb55e57fe3a084654ed1a2692f14dd483a3",
+    "repeat_intrusion_patterns_rip-c063": "a645b542cdbb7b94339f5b02ff132650d134a494a6fd6906a2cabef661ba4357",
+    "repeat_intrusion_patterns_rip-c064": "8617d9790e0b77f34fdb5f2e261ff54b441e2da99bfe8ba83e2e48b81e6e30cc",
+    "repeat_intrusion_patterns_rip-c066": "a82470768d90efaef0f77178f8fdbccde8d95e1b0d90133a74a8c1bde077a7db",
+    "repeat_intrusion_patterns_rip-c067": "d60323aab4429dc0559e403719258bdb0f991f950d6bfe1c265720f672d34c08",
+    "repeat_intrusion_patterns_rip-c060": "838949a4c746b7364b57bb3418fd5c7c8f17946e59b35f7a182186d82223a75f",
+    "repeat_intrusion_patterns_rip-c069": "f173658c45f16b49d434b1b491857a5101ce9c9325342aa843521aca9e24017b",
+    "repeat_intrusion_patterns_rip-c070": "ef91a21f4e7019e73ec9f02192e03e323615c2ec79fc90c275e6a5dc29d8ad95",
+    "repeat_intrusion_patterns_rip-c071": "56c9aa175b120659ffe4bd5129e3fb34dde820e2ec200414c15c9d631e091036",
+    "repeat_intrusion_patterns_rip-c072": "c9d94ebf705a675e946f8798c8958adcf026f79c09a77e8ec3d285dab32f8555",
+    "repeat_intrusion_patterns_rip-c073": "018f61e871b1e093ebc5a735b40c6ced35de68f3bc128626987fa96b19daafb5",
+    "repeat_intrusion_patterns_rip-c077": "5a8339f781314d7bcadc2f20829ec76c2d0c5b4a7d49e0f44c87d5124b906294",
+    "repeat_intrusion_patterns_rip-r001": "360b28a3b702b7824ca3077fa42ce6b4ef1a90454e113d20cb0942d695cfcb0c",
+    "repeat_intrusion_patterns_rip-r002": "5e7b885d84ce3cac87fcf0d2f8d16ec41ae0c05db948efe01650fe78a0a5efcb",
+    "repeat_intrusion_patterns_rip-r003": "223eb5a1853ed2e88243ed2e816eb5772483b0f6644be387b9bb38023e12e93f",
+    "repeat_intrusion_patterns_rip-r004": "a909558eb9a753db1b6e2eabe03426e3b50c8b848cf55f804594a9ba83a81fe1",
+    "repeat_intrusion_patterns_rip-r005": "9a477b6f0adafafc2ce8e8d59c072830d67a900c27d455a6dadcab9f405e9017",
+    "repeat_intrusion_patterns_rip-r007": "989be9e99f831eee952b5e9396fd28eea79bb24a17620246a655c3be5f631b46",
+    "repeat_intrusion_patterns_rip-r006": "ac88e86a2322a33c929527a6609ed8864a4d9cbdea5a6eef2dea3f260d1a3ec9",
+    "repeat_intrusion_patterns_rip-r011": "a39034219901e7b072e5fd5571879657998eb1c83ec59ba42e1cf24ffb7fff4d",
+    "repeat_intrusion_patterns_rip-r013": "3b2a4cf7eb08e8a696fb7098ef492d51d675069b2228a96069029be8edaacbe3",
+    "repeat_intrusion_patterns_rip-r017": "2b06d8c68030879cdc9a7fbc0493e56280c5e2b3ecc15ffc3f22f83564b40e4c",
+    "repeat_intrusion_patterns_rip-r018": "59c15a1f6852f8b92e2828fbf18065045b55aab71c7971ceedd5cdfea02b2ea6",
+    "repeat_intrusion_patterns_rip-r021": "7df9cc8cc906b5d30273faf9a7da117997e83c8509bc29185c216b91208c7188",
+    "repeat_intrusion_patterns_rip-r022": "1deb99ad812d87fbb766145b85e5896f2c07980b0a92b521d5e5cc298c61bbf0",
+    "repeat_intrusion_patterns_rip-r032": "0d1c61cb56e70bfffb895e3dc547e8181830908768022a1b3a5dbdd09d4e4274",
+    "repeat_intrusion_patterns_rip-r035": "f29f720d177f1eff168790ed9ca50b9b0ae4584edc3d3585282c8941f4078b07",
+    "repeat_intrusion_patterns_rip-r036": "a71317df9f9299245bfd5a1e4c3f032c100d5ea48e64789b1b31793225440969",
+    "repeat_intrusion_patterns_rip-r037": "aab2b69f390965e41ab6b4140e1b42871efe5fdb6351491e3e2e6557276e7f87",
+    "repeat_intrusion_patterns_rip-r045": "9efefc6efaed815adf23a875e427eb86fb96066310c1ef072e0a535ec8d0ce36",
+    "repeat_intrusion_patterns_rip-r046": "b0e3158bf6986f171213e4f71cc465969cdf9e32896b1af82cf94fe773c77dc1",
+    "repeat_intrusion_patterns_rip-r049": "c08a67dd457950f77d4a1cba6bd03ea39ff324192c5d042d006a549d111a0cc4",
+    "repeat_intrusion_patterns_rip-r051": "3faccfa982735447588710719b5acfba325e319be7f104b29d60d70054f48876",
+    "repeat_intrusion_patterns_rip-r052": "bbb4a0435c53b188b2d9932e982fd88d655308be63677e3ac0116b8dd3312a88",
+    "repeat_intrusion_patterns_rip-r055": "53f45486bb9a20abf871ac0367b453782c9c488291412b7af66f4a6e05b5e5c4",
+    "repeat_intrusion_patterns_rip-r056": "deb45c60537b7bba239d2e67df5a92e265e1a19faf972fe2574d71318fea530f",
+    "repeat_intrusion_patterns_rip-r058": "9dc9d592721e176c0a380117953f906996deb563fdfb047f90d5a8ef9937f3f2",
+    "repeat_intrusion_patterns_rip-r062": "723615a716e26b1a50e8a35f6c1923531679f87aa8b14646ed492f674c1fcf12",
+    "repeat_intrusion_patterns_rip-r063": "606539919e35fe5bb23f8bfcdb2115791005fa8c763302fdfff89984560aa163",
+    "repeat_intrusion_patterns_rip-r065": "a42e465e64f170abe0c9d4689476f458251ed04dcab637e9bc381915a2691502",
+    "repeat_intrusion_patterns_rip-r068": "c2962178609dfff5bd2e22c79715af52d432b150f0a29edc6a8fab68d17ca4f9",
+    "repeat_intrusion_patterns_rip-r074": "4b96a7760acf447d16623f22cae6495c412015a7d81657aa09b724391fdb892b",
+    "repeat_intrusion_patterns_rip-r034": "969f12d7ae68532fd839930ec1f2d2b07c2ba8baa97865d77f7001c75dea9ff9",
+    "repeat_intrusion_patterns_rip-r038": "ad5848cc00a121205b2e50c09d80998196cee5d3730e07fd85367349620bcb6d",
+    "repeat_intrusion_patterns_rip-r054": "7cebb120bf5b1c86e131bd3f8dd64612e8d24380fa9c66a62ff0377fe61c0f91",
+    "repeat_intrusion_patterns_rip-r010": "c2050a95fd139a84ea19eee7a9098f093b3171e5bf5db6a4ce2ff709380f471b",
+    "repeat_intrusion_patterns_rip-r012": "0463f29990bc03accf62e173009902cf6e03cff61f87a044c53f31d258942c42",
+    "repeat_intrusion_patterns_rip-r015": "015492eca864e0f2609ddb61da203ec408c69bda17cd5e8126334a1df88b7771",
+    "repeat_intrusion_patterns_rip-r019": "ada214109b9d363df4c1eb832401f0f9e6c31a5ad3187cb4356959e8e9dd5d61",
+    "repeat_intrusion_patterns_rip-r023": "40cc539366959f30739630a9eff33751861b2fbd770e2ba4c38b0d0693dbde22",
+    "repeat_intrusion_patterns_rip-r024": "e8381c1cc61565d260e6bd592b0a007387ef86546d4ca7bafa62fc5ce0d7c8b7",
+    "repeat_intrusion_patterns_rip-r027": "a56abf99ba7c5af8865fbb4f3ca3e048cba42f45c0b0fa1fd738298cee6a6d48",
+    "repeat_intrusion_patterns_rip-r028": "107f50856311260b01cd1315d0e7d9abb433cebce3ace3a12576ed6f05be0cb0",
+    "repeat_intrusion_patterns_rip-r030": "01d0da41a32057f5a1d67820c659a739bee0d1cc7a3d19805be4be35d329036f",
+    "repeat_intrusion_patterns_rip-r047": "10d330fee4a701d4246586379726fb28bf13c76a9eae2211c2446e89c63f63ba",
+    "repeat_intrusion_patterns_rip-r050": "388094cdb9bfc5019498c1aef71f33104485a2d409511d2173412348a88cbe9b",
+    "repeat_intrusion_patterns_rip-r057": "c2510d00fad8a136ebf70dd8c1fbcad3c052307ceb9173b83216203584db00b9",
+    "repeat_intrusion_patterns_rip-r066": "6d804b41ba2fd1634ca16865e4d2ca3ab066e3e0b58b9d81118c3d8a044692bd",
+    "repeat_intrusion_patterns_rip-r069": "990c525aaea06409131555180a9add23574f1ecd3c0624f1e930b66ebe21002d",
+    "repeat_intrusion_patterns_rip-r070": "d0812304fa5986dcd17e792af4ecc6d464c00e8dfd03ec94564147b3fa3f1809",
+    "repeat_intrusion_patterns_rip-r071": "884ebd6137e10ce1a910a87302f4270924428de5c7e0b636c0b1e78ea601c0d1",
+    "repeat_intrusion_patterns_rip-r072": "363ab6c308bce26751c4ae90ad2f81f409a90f9ffcc259c1cc28e5495c93d3ab",
+    "repeat_intrusion_patterns_rip-r073": "aae3ce54781a5bfce50002a5cfb83f6b49a756fbc31e9d4825477ed54e8cdfd0",
+    "repeat_intrusion_patterns_rip-r077": "d063214d8fe3a880ea50fec11bf2d938d093a13a8bae7b001be4397523ab4e30",
+    "repeat_intrusion_patterns_rip-c006": "c18ca6e2a8927e85f7a6e2bc422169d9c89b2d01c690b808d980b8f853ca417e",
+    "repeat_intrusion_patterns_rip-c045": "9fd699d3ffceec66fef1116ea15aaaeefaf5d8ed8dbce21a5fb613232ed17d20",
+    "repeat_intrusion_patterns_rip-c050": "c2c327c9f8563145b22da82e38eaf27524ca14b4960181f55947ea40604061fe",
+    "repeat_intrusion_patterns_rip-c058": "d96f49518bae75d5b60fd794fe9566f8c2e5ba023d78b2b57ab47f563680eb6f",
+    "repeat_intrusion_patterns_rip-c062": "cf0a89d7593eb9aef6373730b13d162ac8cfca578f69213aa1e490064300557e",
+    "repeat_intrusion_patterns_rip-r008": "4b9c67f1f07ab9ecff0a724d0766285d4ca80ff70269cb5d23f93b5de9f9f56a",
+    "repeat_intrusion_patterns_rip-r009": "c6b9ec5d2f29c6e132728cbd3a3516376f1b99e51096d7d6b68e8e86529dce10",
+    "repeat_intrusion_patterns_rip-r025": "e7f55d546113c0ecdec5f41f0488d468d4ed61fa0e03397a65353dcabc5e9712",
+    "repeat_intrusion_patterns_rip-r033": "71aca042e00e295f34d6aad8fdf523de538bb2ea414b199767bc1a08cf11a41e",
+    "repeat_intrusion_patterns_rip-r043": "1cda50e0fe86965c6e9e9f31ba0c8a84488c4c46043afd282e1f19ff77943bb7",
+    "repeat_intrusion_patterns_rip-r020": "a664a770098cf242541326ae574736ed12e71caf755045646fee1034046ffc1f",
+    "repeat_intrusion_patterns_rip-r039": "814141ec41b399d9fcee9ebe15659ecf14d2cfd9584a62de06925695c2e51924",
+    "repeat_intrusion_patterns_rip-r041": "94c8760fcab36cdf77f2b60dca63b5d5c888c2c27648bfd0160b3b351b50c113",
+    "repeat_intrusion_patterns_rip-r044": "41e4e8e8eb1b357f4c4f0a6b1f85fec10f182b88d6d59388fe5c5581814d7145",
+    "repeat_intrusion_patterns_rip-r061": "1caaad7b3c815056e36df6671f141a3d77303428491526bd88949446b732a0df",
+    "repeat_intrusion_patterns_rip-r048": "8e5c490bde08f0d106ed56410c50f5fd49e4078eef3a8c162ece25f484128259",
+    "repeat_intrusion_patterns_rip-r053": "4603bc1f8899799e813c85e6e9aae385775fbb760f4ba969421955b89f2593a6",
+    "repeat_intrusion_patterns_rip-r059": "deeae6c885c135ea3bbeb5bf44aec5c4b72f1bf2af9493ae2911f2d801ff98a7",
+    "repeat_intrusion_patterns_rip-r064": "dcb448b4831c0442ed00c4da23c2649b542083fec1cde76551722a4f54d0f87f",
+    "repeat_intrusion_patterns_rip-r076": "ef3c383988d60bcfde0de75fea4ac492c9d16aa025b3f6b102f78635fb882cd6",
+    "repeat_intrusion_patterns_rip-c047": "0119a1504d83d118985f71a8f2087ba4bd72b3947985b02ec339d04235af080f",
+    "repeat_intrusion_patterns_rip-c046": "f6ef97e07d4e4e238542284e096816f4dbe27a236e95ee54ee34048ba2c74ba6",
+    "repeat_intrusion_patterns_rip-c051": "449f42e7dffb78ae4fce8df7b05da88b1350471c07dc2c9c63bd625d994660dd",
+    "repeat_intrusion_patterns_rip-r026": "7d682b684c37e58a10a6b0edba31550d8aeb953fdd241a40832176c6ed59e52e",
+    "repeat_intrusion_patterns_rip-r031": "fb91b0ce3e99fc24393ba2db621c4454e65608ad701b622c86dc092fd85a6838",
+    "repeat_intrusion_patterns_rip-r029": "d3147a908f7ffb07b73de703c3141aeeb57585c1cbd3bcb0e3fb8d09e2bda115",
+    "repeat_intrusion_patterns_rip-r075": "9f4b62836de9b2b2b1e82566c645d0cb7aa2f270975e757848860eb0b91b9438",
+    "repeat_intrusion_patterns_rip-r014": "63c89942e4f03694f65ce0e0a6e60a699a20a4f8289bde21af0bc1c2e0f0ab6b",
+    "repeat_intrusion_patterns_rip-c061": "3bb24ecf3c57e0e65a593301a27941c8ec3f4723cc26378357dfe28ea7b75ee1",
+    "repeat_intrusion_patterns_rip-c065": "4ae7eb0f2b6a776c80ecd2f42d9ee7b6850bcae539f24a59ded2c0e7b976d349",
+    "repeat_intrusion_patterns_rip-c068": "a8b63370f8433219a2287e90c24ed6f4b9cfaa0648d2f8ef16e5de90f6482327",
+    "repeat_intrusion_patterns_rip-c074": "d4c994420479aa94a0266ffd854e63f0ea3e0e82cf0666d8c47fc7b742e00e77",
+    "repeat_intrusion_patterns_rip-r040": "9a2ceda6cba4c46e08a79addedf9e5bc57fcb8aa3d316b063cb31bb2126cef0c",
+    "repeat_intrusion_patterns_rip-r042": "c5c5d08cefe5d16ac8e6f512ef8bf4d95c1285e39f9c87855a40a19dd064eb0b",
+    "repeat_intrusion_patterns_rip-c048": "d70b4dca5ac735cc59c9a04bc40215bd058a7cff27bc4101712eb44532ef2606",
+    "repeat_intrusion_patterns_rip-c076": "9307f3e390ad9ecf7dd3d576b3b32a243c152b4edf7b3ba0468acca99dc1f234",
+    "repeat_intrusion_patterns_rip-c075": "0f2dd67ca9cb2fbec9285a9e5446755d3b3a026402098d05137c21e3ba4cdf42",
+    "repeat_intrusion_patterns_rip-c012": "3e0dc3b33f5ff258828f6356463cf217a396c000e52172350e9f8fc109ce3339",
+    "repeat_intrusion_patterns_rip-c022": "9a99bd5e0ad2d9a34bd78dcda33108c66faa2abbe124492b05d960eff7e84f4d",
+    "repeat_intrusion_patterns_rip-r016": "a51ad2483cfd3e23e2c1ca3945aef88c9eb69e9bb91c0b0ff1ba20722b7312b1",
+    "repeat_intrusion_patterns_rip-r060": "ac7d98a7bcb70cf4bf623046f33a702d29e7f2326e3e0bafeb680bcd9e770913",
+    "repeat_intrusion_patterns_rip-r067": "bbf04c371d4f62e0aba4086cf015795829d1a0171ad48347a0819af835fbef3e"
   },
   "cards": [
     {
+      "cardId": 1101,
+      "printingId": "repeat_intrusion_patterns_rip-c001",
+      "printedSpecSHA256": "46c4289022600aee2453489c5a660d3779bcfb909124ff1d7f0cb3734ec85b43",
+      "title": {
+        "de": "Schuldeingeständnis",
+        "en": "Admission of Guilt",
+        "fr": "Aveu de culpabilité"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-de-0f61d1964346b70a.webp",
+        "sha256": "0f61d1964346b70afa8c0cf9a11e3a922e9e464921df1181767a8f7e18def81f"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-en-10b0f43d274de226.webp",
+        "sha256": "10b0f43d274de2262200f7f78ca65f1fd3f1c60e31da4d5c5922f22e66bdccb9"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c001-fr-5a36ccf467f3716b.webp",
+        "sha256": "5a36ccf467f3716b01f05dd86604cef78423f3380a2acda4028fd849068408d8"
+      }
+    },
+    {
       "cardId": 1102,
       "printingId": "repeat_intrusion_patterns_rip-c002",
-      "printedSpecSHA256": "2e14e5178bb6f57aaa30ec61e3fe2b81de2202c2ccb96dd8349d8486c5053566",
-      "title": { "de": "Beneficial Merger", "en": "Beneficial Merger" },
+      "printedSpecSHA256": "85158648fba5b2585fc106da8568ac7afdc99c717865417001f4d63dede1530e",
+      "title": {
+        "de": "Vorteilhafte Fusion",
+        "en": "Beneficial Merger",
+        "fr": "Fusion avantageuse"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-de-ba8af538ba6e9031.webp",
-        "sha256": "ba8af538ba6e9031a09bf38bc5cb4c1ae1fb44fa193d643bc6aa33bc60ab188f"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-de-0669dcdfa5bce045.webp",
+        "sha256": "0669dcdfa5bce04551b28f704df5b3aff7e12e8dfe8fd0aa1f3f46fe5af493c4"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-en-cce190531fa41b7a.webp",
         "sha256": "cce190531fa41b7a7131c0c2b1c298c3ad8855306f95a98821a2a8ef0db997a2"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c002-fr-1ebfe87faed8e98e.webp",
+        "sha256": "1ebfe87faed8e98e4d2fef5eb504d0c7fd873cad1e321249634fc31ece2a7a71"
+      }
+    },
+    {
+      "cardId": 1103,
+      "printingId": "repeat_intrusion_patterns_rip-c003",
+      "printedSpecSHA256": "5f5158118c0aadbf470c2cea38269d84cc6a5bcc064b9f76b8782b616eab090f",
+      "title": {
+        "de": "Dreiste KI",
+        "en": "Brazen AI",
+        "fr": "IA effrontée"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-de-ece0e2199a51b7a0.webp",
+        "sha256": "ece0e2199a51b7a0c6914c576ab630ca1996dcfdef04b17a11c0f9cf737c602b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-en-c4d291583dfe1551.webp",
+        "sha256": "c4d291583dfe15511b1a73168a9e58cbc2a2bacb7c3aad1986d523f6a995b42a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c003-fr-13e5e9d555ed31e2.webp",
+        "sha256": "13e5e9d555ed31e25f38c7e5c5c52738593496752f8290289ad539faea4decde"
+      }
+    },
+    {
+      "cardId": 1104,
+      "printingId": "repeat_intrusion_patterns_rip-c004",
+      "printedSpecSHA256": "4cdab1a620d82a51ebf0b5a99c35c590cf30fb53b6157bf98efd35e9c4bf8e0b",
+      "title": {
+        "de": "Franchise in Mitarbeiterhand",
+        "en": "Employee-Owned Franchise",
+        "fr": "Franchise détenue par les salariés"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-de-a241ee9301c61a2e.webp",
+        "sha256": "a241ee9301c61a2e87cba69caa8bef79615e3efb5ca914d86ecbe8b52b5c5878"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-en-b2e102f65546837f.webp",
+        "sha256": "b2e102f65546837fee5f03be0d200449b32110db1ca2f415e50ba04a067c74e8"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c004-fr-89b1a797ce0a4671.webp",
+        "sha256": "89b1a797ce0a4671aaddc94abedfded6538132a67b36f19b7ba86f89e76413c6"
+      }
+    },
+    {
+      "cardId": 1105,
+      "printingId": "repeat_intrusion_patterns_rip-c005",
+      "printedSpecSHA256": "5249ed142cdcf21eb6d7786cb74bf15b8375909d17c92ee3918648593ec41d0f",
+      "title": {
+        "de": "Bösartige KI",
+        "en": "Malicious AI",
+        "fr": "IA malveillante"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c005-de-12b500019e4b3e2e.webp",
+        "sha256": "12b500019e4b3e2e6dbbb500002bd6c5320e59a5101c0ff92aa3012eac3f80e7"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c005-en-bd45cbe0d0549e14.webp",
+        "sha256": "bd45cbe0d0549e14d2e5af67f0287b196b1d56ad0415c9127acbf01602bec3b5"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c005-fr-a36d4af4c6ec4e6f.webp",
+        "sha256": "a36d4af4c6ec4e6f24deb44027d1bec1f5f9757acf7119a8e6ecf94ba018465a"
+      }
+    },
+    {
+      "cardId": 1106,
+      "printingId": "repeat_intrusion_patterns_rip-c006",
+      "printedSpecSHA256": "1e48d8f46badddad7536878dab36a43faddce2440ee792515ae12ed8f3bb412e",
+      "title": {
+        "de": "Netzmatrix-Technologie",
+        "en": "Net Matrix Technology",
+        "fr": "Technologie de la matrice du réseau"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-de-2259edf1098048bf.webp",
+        "sha256": "2259edf1098048bfaaa95830454655c49d5bbcf5f5a888a8c4bb3a5a85179657"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-en-eb770a388a09795d.webp",
+        "sha256": "eb770a388a09795dd868b770fdd596db593a926aa8992bb4f4c5b884347097a6"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c006-fr-48d3cda3470776f0.webp",
+        "sha256": "48d3cda3470776f002535e28d20600109218a33023aa0930e8e509f22fe728f8"
+      }
+    },
+    {
+      "cardId": 1107,
+      "printingId": "repeat_intrusion_patterns_rip-c007",
+      "printedSpecSHA256": "0d76cd0ab820313fcc6b1995c75b758eb5c6c5b0bf050b5de25652aa89d84e98",
+      "title": {
+        "de": "Musterentwicklung",
+        "en": "Pattern Development",
+        "fr": "Développement de motifs"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-de-51e98851db42781d.webp",
+        "sha256": "51e98851db42781d903622ea4f171124360b57f2406d294ee7061969c2aab559"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-en-0177f6bcfc8db41b.webp",
+        "sha256": "0177f6bcfc8db41b79e64e9be8dafe71a06462509f20d6e3c12e4130b3400f00"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c007-fr-508aac469d0cd3fd.webp",
+        "sha256": "508aac469d0cd3fd1bf3cc718a2eaffc2c460080e51397cd2c6911be0c543404"
       }
     },
     {
       "cardId": 1108,
       "printingId": "repeat_intrusion_patterns_rip-c008",
-      "printedSpecSHA256": "378f85485dd3a23bbdd010798cf8f288c5d9a0b35cd0b2071bbb2f89a0c06569",
-      "title": { "de": "Research Technology", "en": "Research Technology" },
+      "printedSpecSHA256": "3b9050c77841d57884a5a4ab6a9aab116e1d2560bb5794567fba8289d11660db",
+      "title": {
+        "de": "Forschungstechnologie",
+        "en": "Research Technology",
+        "fr": "Technologie de recherche"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-de-9ad3a702824c658f.webp",
-        "sha256": "9ad3a702824c658f37778a74b4e1e66ee5af465d62768d40b6d691886a4f411f"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-de-e438868cbfe88e80.webp",
+        "sha256": "e438868cbfe88e80c61c0b09d7d2cf442ba28499abc0b231b0263755651535f6"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-en-34ab65f4f98a9acd.webp",
         "sha256": "34ab65f4f98a9acd184d9526a77726332236520e9bb064489f61d4d6de52cd31"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c008-fr-a78dd453711c028c.webp",
+        "sha256": "a78dd453711c028c55a711993fddff88fde07e142a1ffffa2b4152ebc2714304"
+      }
+    },
+    {
+      "cardId": 1109,
+      "printingId": "repeat_intrusion_patterns_rip-c009",
+      "printedSpecSHA256": "011c4cb2f40ae6d9b745651ae35401d5ebf9137fe90f824287726c61485eba18",
+      "title": {
+        "de": "RIP-Technologie",
+        "en": "RIP Technology",
+        "fr": "Technologie RIP"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-de-6b84c9d26c06f5bf.webp",
+        "sha256": "6b84c9d26c06f5bf393fa8a85c021d9dc1959e1252623846f94d87e013732159"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-en-929768c12a1d15d8.webp",
+        "sha256": "929768c12a1d15d8d41bcdf0298b6a52ff93cd64eb95e0c4f134256c351d9689"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c009-fr-c72b5ea86804f23b.webp",
+        "sha256": "c72b5ea86804f23b897a70868911a4800be02a58fe735f166c93410dfe7949e6"
+      }
+    },
+    {
+      "cardId": 1110,
+      "printingId": "repeat_intrusion_patterns_rip-c010",
+      "printedSpecSHA256": "dc8230370cf63322b810356f18147c22bc97d1f928808061c6ecfd80e0aa9078",
+      "title": {
+        "de": "Synthetische Intelligenz",
+        "en": "Synthetic Intelligence",
+        "fr": "Intelligence synthétique"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-de-29e2dca42c9e4122.webp",
+        "sha256": "29e2dca42c9e4122504b21300c67324d8c656e7f13013cf9d77fb39e4107b199"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-en-ff0261fedd74b34c.webp",
+        "sha256": "ff0261fedd74b34c5d942fc3cc60011838648348578b9d8bedd0ef1f5abbd664"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c010-fr-f79fdae3201e78a2.webp",
+        "sha256": "f79fdae3201e78a2f6977d349b4a7e9b4409a5ae220a9cbcdf5b2a4dbb765d99"
+      }
+    },
+    {
+      "cardId": 1111,
+      "printingId": "repeat_intrusion_patterns_rip-c011",
+      "printedSpecSHA256": "f4819b6490e345035f4d35a9dc027d741ef2a8ff01afbe89205cb928f2f2d7da",
+      "title": {
+        "de": "Um die Ecke denken",
+        "en": "Think Outside the Box",
+        "fr": "Sortir des sentiers battus"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-de-b5c4806a5444903d.webp",
+        "sha256": "b5c4806a5444903d10a2072aad71518b4722b915d5e61905b572430661eb371b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-en-11b4473304af5f52.webp",
+        "sha256": "11b4473304af5f52c939a9ed81496e21d1d30a3ed7e97602cf5832e06faf8ca0"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c011-fr-9f43e25f6e33c460.webp",
+        "sha256": "9f43e25f6e33c460efee77806d46b61fb4226532fcfe6d6fd4714d8980a21024"
+      }
+    },
+    {
+      "cardId": 1113,
+      "printingId": "repeat_intrusion_patterns_rip-c013",
+      "printedSpecSHA256": "4ccc6c213c8cb0512d732d9f80f6057db2745d375f4a13dbe81337fb0592c7c9",
+      "title": {
+        "de": "Arenameister",
+        "en": "Arena Champion",
+        "fr": "Champion de l’arène"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-de-10a1f6cad741ed0f.webp",
+        "sha256": "10a1f6cad741ed0f463b3cd5f2371b6074707ff1511a67882421f445075d216c"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-en-bc96e4cd33afe603.webp",
+        "sha256": "bc96e4cd33afe6036d95b6e5355cfcc01844499f918cb23c9db5f6f9dc7757b6"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c013-fr-3ec3f9024f27f213.webp",
+        "sha256": "3ec3f9024f27f213e82890f0b0162b85bddf534a0cabf54115ffdacdf0bde998"
+      }
+    },
+    {
+      "cardId": 1114,
+      "printingId": "repeat_intrusion_patterns_rip-c014",
+      "printedSpecSHA256": "69338c6c626b0e48cfc90321987abb116026a897cc95aab17621ece5f3335b5f",
+      "title": {
+        "de": "Stacheldrahtzaun",
+        "en": "Barbed Wire Fence",
+        "fr": "Clôture de barbelés"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-de-7c218dd730b582cd.webp",
+        "sha256": "7c218dd730b582cdeebe2697f270696dd21b422df0f07316b9a48e4ac49e2a49"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-en-0c130fab9b306c93.webp",
+        "sha256": "0c130fab9b306c93d9ed3e0f9727a4cb9c78447465daacc1621f223cbab8b9d6"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c014-fr-1efec7f3fadb97a0.webp",
+        "sha256": "1efec7f3fadb97a0bc0aa47a113491b9251bac01d33b7962a0e62803d19a0068"
+      }
+    },
+    {
+      "cardId": 1115,
+      "printingId": "repeat_intrusion_patterns_rip-c015",
+      "printedSpecSHA256": "5f0762139bc33884bfd2b75f6871c82c3086021afb30a53619af700d297a0641",
+      "title": {
+        "de": "Beagle",
+        "en": "Beagle",
+        "fr": "Beagle"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c015-de-c63fcc61458398cd.webp",
+        "sha256": "c63fcc61458398cdce2b8172f6dfd8e115d0ae994619fdf1aa947e1d87a8db16"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c015-en-f8988169fd831e97.webp",
+        "sha256": "f8988169fd831e97e6258b775757cb5b239cf239f7d44c1a0dc591b2dd22549c"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c015-fr-69e9a23b3368cad3.webp",
+        "sha256": "69e9a23b3368cad337b8d003b6206859c4c7ff249b98152906c6f737798c6131"
+      }
+    },
+    {
+      "cardId": 1116,
+      "printingId": "repeat_intrusion_patterns_rip-c016",
+      "printedSpecSHA256": "b9d547d5c0d671bdb68fff24d71fb0a8a4ab4415916de2086be67ab263328318",
+      "title": {
+        "de": "Zahlenschloss",
+        "en": "Combination Lock",
+        "fr": "Serrure à combinaison"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c016-de-4414cedbf8081850.webp",
+        "sha256": "4414cedbf8081850bb8ca6d43dcdd815eb37c0018b31965f0d396ed366e6b9f8"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c016-en-35fd20cef4d5b80f.webp",
+        "sha256": "35fd20cef4d5b80fb8d84bd5c9b7c69124b66486cfa3f8b8a049a71b68c05fd5"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c016-fr-887f1a246b0a2d48.webp",
+        "sha256": "887f1a246b0a2d48c5b6c56b5377b505b3fb8126c49bacb79c03dde3cb1d3ed2"
+      }
+    },
+    {
+      "cardId": 1117,
+      "printingId": "repeat_intrusion_patterns_rip-c017",
+      "printedSpecSHA256": "e57bd0cb70effa2ea167a8921ef6a8a3b19af5ed2f8a27f7648cd55dc6cdcee5",
+      "title": {
+        "de": "Konzentrische Mauern",
+        "en": "Concentric Walls",
+        "fr": "Murs concentriques"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-de-a684147967d5cf1e.webp",
+        "sha256": "a684147967d5cf1e22ed8f99273883438aa45121a6af074ff6f0fbb13a37a792"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-en-6d41dd8a368a5e76.webp",
+        "sha256": "6d41dd8a368a5e76baa43c559ddb6773fb3595d3d4ae0b811b09e85ef1b47b4b"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c017-fr-cdbf052e11656efd.webp",
+        "sha256": "cdbf052e11656efddbc67e0efc9524317688a1200639e6ec5ecfcecff644c6fa"
+      }
+    },
+    {
+      "cardId": 1118,
+      "printingId": "repeat_intrusion_patterns_rip-c018",
+      "printedSpecSHA256": "c956c9502e15747397a407148a2c954d0a2f5a1978fbaaebcf691e472530c30f",
+      "title": {
+        "de": "Disassembler",
+        "en": "Disassembler",
+        "fr": "Désassembleur"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c018-de-aaada60574686859.webp",
+        "sha256": "aaada6057468685990671f78d43c74ca0ff95136ed21e95d612b25d116fd3e3b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c018-en-e84f0eb02b360ca9.webp",
+        "sha256": "e84f0eb02b360ca953b6ecacc02e1ba1e699acca2f694441ac03c10d28f358f1"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c018-fr-620744bc7ad6fb03.webp",
+        "sha256": "620744bc7ad6fb03fa153f90f72bec1b5c13e33a018407a061588ac08b7a5e90"
       }
     },
     {
       "cardId": 1119,
       "printingId": "repeat_intrusion_patterns_rip-c019",
-      "printedSpecSHA256": "69a697362a7be37cdb2d350ed1815d380447decfaed9bb1446444cda7b25a5d5",
-      "title": { "de": "Electric Tripwire", "en": "Electric Tripwire" },
+      "printedSpecSHA256": "ab5561c2ae4a1ed5015f6129e9a88f48d78394018d72e8ffbf1a1841320b9f59",
+      "title": {
+        "de": "Elektrischer Stolperdraht",
+        "en": "Electric Tripwire",
+        "fr": "Fil de détente électrifié"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-de-63a6aedb74307ab7.webp",
-        "sha256": "63a6aedb74307ab7ad4a4a36fbf7ca4968299bb615cc013c18f02331a500d878"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-de-054630cbe45f2619.webp",
+        "sha256": "054630cbe45f26194fd123bf8193e6f29b1495134b8fdf487c6debc6e08b2485"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-en-efa6de7ae7387acb.webp",
         "sha256": "efa6de7ae7387acb1d05045b554cfb45c4d417d5f01bc03e636bc6d100caf214"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c019-fr-89df6deffc3f5a34.webp",
+        "sha256": "89df6deffc3f5a348f871a3795fef590106df00d0f6748d95bfc393244183b81"
+      }
+    },
+    {
+      "cardId": 1120,
+      "printingId": "repeat_intrusion_patterns_rip-c020",
+      "printedSpecSHA256": "2f894006fbaa79cf2511388bffeed1e6f0e0a071b986fb1e5c2579ca7a5402c4",
+      "title": {
+        "de": "Gladiator",
+        "en": "Gladiator",
+        "fr": "Gladiateur"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-de-7442b9d77fab35c9.webp",
+        "sha256": "7442b9d77fab35c911f44c88edae566fea33fdec90ac512ff22f557f343cc379"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-en-468a413d257bd322.webp",
+        "sha256": "468a413d257bd322de80ebbb0beff3d7b39e85a1ea90eac40739531413edc0bc"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c020-fr-f01a615edc449a28.webp",
+        "sha256": "f01a615edc449a2828878ee4150df23dc9a55c0f8ea80cf1715e258bd753ab47"
+      }
+    },
+    {
+      "cardId": 1121,
+      "printingId": "repeat_intrusion_patterns_rip-c021",
+      "printedSpecSHA256": "2888b3726b093c2ef68834c75fb6215b44796fb4eb474f79cb5bf96afca856f4",
+      "title": {
+        "de": "Gladiator 2.0",
+        "en": "Gladiator 2.0",
+        "fr": "Gladiateur 2.0"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-de-71ebbeb861aa9503.webp",
+        "sha256": "71ebbeb861aa9503a99c5457e1773edb356a0bfe887cfc78a408a411e65e1f59"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-en-c24e4985642a63cd.webp",
+        "sha256": "c24e4985642a63cd2c7031bc803caabc955d9fc040e45c109fe388a5ba859e19"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c021-fr-3116b4db57293c9f.webp",
+        "sha256": "3116b4db57293c9f7d78f851e306853a60af854ae89d8d19dd97bd050a910271"
+      }
+    },
+    {
+      "cardId": 1123,
+      "printingId": "repeat_intrusion_patterns_rip-c023",
+      "printedSpecSHA256": "502be779f71844c90d9d12844b86b454735a8e312f168ac1d9ddf2fa0d29f414",
+      "title": {
+        "de": "Wachsfigurenkabinett",
+        "en": "House of Wax",
+        "fr": "Musée de cire"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-de-ca42c34696b2e095.webp",
+        "sha256": "ca42c34696b2e0957e6635aadbd42f1993c4cebd65aff358487c2e41475b9968"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-en-3abf605f0ac78b72.webp",
+        "sha256": "3abf605f0ac78b72124b66a3da81684d8a70471c8f2d01eb4ad27ff64163538d"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c023-fr-f95e6bf05692bcd0.webp",
+        "sha256": "f95e6bf05692bcd0af43bde06096cf87b3fcb450fd2c8980ed106195c1f2ad3e"
+      }
+    },
+    {
+      "cardId": 1124,
+      "printingId": "repeat_intrusion_patterns_rip-c024",
+      "printedSpecSHA256": "598948f737d38cff89753721dcfc688ee72e5618757e3c4fe777e8e7b1bf8571",
+      "title": {
+        "de": "Jack the Ripper",
+        "en": "Jack the Ripper",
+        "fr": "Jack l’Éventreur"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-de-410bc81e8cba571d.webp",
+        "sha256": "410bc81e8cba571de8a980c800a24cf5dd4a216390690f1152ef91560b78837d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-en-57518b842e261f03.webp",
+        "sha256": "57518b842e261f038f7fbc7261ee01c84a30ddb007142b9f24c64bfdea687114"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c024-fr-39052cf523da4180.webp",
+        "sha256": "39052cf523da41807c554a0a70677bf8e10ffa361f506c7826fe1e4a07c4df5a"
+      }
+    },
+    {
+      "cardId": 1125,
+      "printingId": "repeat_intrusion_patterns_rip-c025",
+      "printedSpecSHA256": "96abe859cb92f02d22313f7d18c489d4a06c18df67016042689f706a5b7ae8cf",
+      "title": {
+        "de": "Labyrinth",
+        "en": "Labyrinth",
+        "fr": "Labyrinthe"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c025-de-26fb08afc7169928.webp",
+        "sha256": "26fb08afc716992804eb4cd5813d955cceff44fa2b1d258593f80f5673fe3249"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c025-en-5665a49e4e561d33.webp",
+        "sha256": "5665a49e4e561d3301b8537a1c9148d182d1b5351282543519cccd5c9f99a828"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c025-fr-816e26b9ee9a0144.webp",
+        "sha256": "816e26b9ee9a0144c0df8309b7e573bc383dbb393ae710227f12880d22c6eb0d"
       }
     },
     {
       "cardId": 1126,
       "printingId": "repeat_intrusion_patterns_rip-c026",
-      "printedSpecSHA256": "ecd024747b5dfabec40f1ff6f19302cec9cbf7919a533b8bcfc4a94ca9696941",
-      "title": { "de": "Legionnaire", "en": "Legionnaire" },
+      "printedSpecSHA256": "6cee88c8c627a6e29942877ade75954167c38841d63b42dd585595590532ee15",
+      "title": {
+        "de": "Legionär",
+        "en": "Legionnaire",
+        "fr": "Légionnaire"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-de-5addacc53877bd6e.webp",
-        "sha256": "5addacc53877bd6e9f9da795c82d724439c04c7b0fd5c7df36bc5d31b021890c"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-de-6b39960fa924d900.webp",
+        "sha256": "6b39960fa924d9009fb73cd2d1f100ecb6ee10fe1faa6b729f9d4dcbcb3e02da"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-en-7a347e2fd4707bf4.webp",
         "sha256": "7a347e2fd4707bf47980333dfe92c2480f66b6a4e77618a1761904454d716341"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c026-fr-79a22622f7b5cfdb.webp",
+        "sha256": "79a22622f7b5cfdb841b22a7a333cd80a8595a6142a5a142e32282757e18130c"
+      }
+    },
+    {
+      "cardId": 1127,
+      "printingId": "repeat_intrusion_patterns_rip-c027",
+      "printedSpecSHA256": "a6f5ed53b7f195098aab5447188ee24754337e192093e89caa6de4c551c3b929",
+      "title": {
+        "de": "Magnetgreifer",
+        "en": "Magnetic Grapple",
+        "fr": "Grappin magnétique"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-de-532bb597eaf8ac6c.webp",
+        "sha256": "532bb597eaf8ac6cb0a3ef67357be41c2646aa092cc2dc08f795b2c63c0e7d1e"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-en-563e5fa29a0f417c.webp",
+        "sha256": "563e5fa29a0f417c9887b4c4108bd2dc4b5d4035d97a46c48a60f520bce264fd"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c027-fr-b814c8114ddaf565.webp",
+        "sha256": "b814c8114ddaf5651ec354d3b1e65cd31adde79d1a170e2297ec3497a48a63a3"
+      }
+    },
+    {
+      "cardId": 1128,
+      "printingId": "repeat_intrusion_patterns_rip-c028",
+      "printedSpecSHA256": "93d453674449e90ba7d0ae0b1fbfdd1c194c266ba24eb4eebcf69d324c8b6017",
+      "title": {
+        "de": "Irrgarten der Verrenkungen",
+        "en": "Maze of Contortions",
+        "fr": "Dédale de contorsions"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-de-d0e5588e0d789f7c.webp",
+        "sha256": "d0e5588e0d789f7c60beadf21e57839eb90ddad3857831ebc5cb66a6d17c613b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-en-480d92bc42c051d9.webp",
+        "sha256": "480d92bc42c051d9ddbec273508547cbc0d1dabd054f55a95a549b2b00519a63"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c028-fr-a8966f80f5ba8fe4.webp",
+        "sha256": "a8966f80f5ba8fe42d02591d8a8b3a25e8989b9c4ba62f466ba154bb6a358606"
+      }
+    },
+    {
+      "cardId": 1129,
+      "printingId": "repeat_intrusion_patterns_rip-c029",
+      "printedSpecSHA256": "2f7db72297ec877faf618aee404d3ce5248b244315da6bd0c9b8c583dd4889d3",
+      "title": {
+        "de": "Irrgarten der Täuschungen",
+        "en": "Maze of Deceptions",
+        "fr": "Dédale d’illusions"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-de-8bd5d5ec89a741a0.webp",
+        "sha256": "8bd5d5ec89a741a09ed061321f5667ab6e2fed8f56c9b3d0036325abf0d82aa4"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-en-b0dcc44d978d79ff.webp",
+        "sha256": "b0dcc44d978d79ff9ef02e5bc8862e13986f62c0c95581bd6c7438c6d7ab4786"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c029-fr-af2a0450aa714924.webp",
+        "sha256": "af2a0450aa714924db7685469921c973920132f59887d334729865aa18e5f647"
+      }
+    },
+    {
+      "cardId": 1130,
+      "printingId": "repeat_intrusion_patterns_rip-c030",
+      "printedSpecSHA256": "6090931a4bcdd7cca4a0b57b840bbbc52572247c39222b621dd65324fa376b44",
+      "title": {
+        "de": "Dornenlabyrinth",
+        "en": "Maze of Thorns",
+        "fr": "Dédale d’épines"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c030-de-b7598abb63c9ca7c.webp",
+        "sha256": "b7598abb63c9ca7cfdd3928889bbb51d57876da40b8c28978e3f2f669d4cf061"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c030-en-e1902e2bb5d7446a.webp",
+        "sha256": "e1902e2bb5d7446a6c282ab3e676cad2dd6b8be4cd1caf5d1305cd673d62f153"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c030-fr-55ea7d3d1cfa10e4.webp",
+        "sha256": "55ea7d3d1cfa10e4d9d451ec12b014fd560575bec297698c99754b1340764e2e"
+      }
+    },
+    {
+      "cardId": 1131,
+      "printingId": "repeat_intrusion_patterns_rip-c031",
+      "printedSpecSHA256": "1c9fad488fb0770df78049a38a2644d464701d91ad9c613c12ec3592639d2668",
+      "title": {
+        "de": "Überwachter Durchgang",
+        "en": "Observed Doorway",
+        "fr": "Passage sous surveillance"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-de-138705be2cf9b859.webp",
+        "sha256": "138705be2cf9b8591972fa78dba5e8cf5ddca182fdb51b7d08635b3c6a5a3895"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-en-9700abeba184fa8e.webp",
+        "sha256": "9700abeba184fa8e87e6ed97b1553e38104a3447d77995d093043ccd904b0f9a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c031-fr-b7004e4dca7cf4c3.webp",
+        "sha256": "b7004e4dca7cf4c35fb47907d2cad99d8fe6f059adf4590c754bc939dc658560"
+      }
+    },
+    {
+      "cardId": 1132,
+      "printingId": "repeat_intrusion_patterns_rip-c032",
+      "printedSpecSHA256": "295dc0efb2d95320bbb5db21d340b32e3a3a093f4cef54cd5014227de702a4a9",
+      "title": {
+        "de": "Mündliche Prüfung",
+        "en": "Oral Exam",
+        "fr": "Examen oral"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-de-a373b59343c3b78a.webp",
+        "sha256": "a373b59343c3b78ab253b75a4bad0b17a005cfe073e907d51cc2159b8810799a"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-en-c460c1739eb0d50b.webp",
+        "sha256": "c460c1739eb0d50ba4108ac49610e5a204ddb775d872afbbaaf7541b820b6aca"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c032-fr-10f01867148e5f99.webp",
+        "sha256": "10f01867148e5f992bc330121a5e9183b7f7f02df7773a3fca68ab8e7695de50"
       }
     },
     {
       "cardId": 1133,
       "printingId": "repeat_intrusion_patterns_rip-c033",
-      "printedSpecSHA256": "8c4384b8f69649df3e4fb4c2eb5be946189eb66cd652582c00ee60a94c290e81",
-      "title": { "de": "Padlock", "en": "Padlock" },
+      "printedSpecSHA256": "f457ead88f1d23d76c953ab2f92ed42305103b57638d2f248e279cac454d2f74",
+      "title": {
+        "de": "Vorhängeschloss",
+        "en": "Padlock",
+        "fr": "Cadenas"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-de-bbb798009bfcf358.webp",
-        "sha256": "bbb798009bfcf358fb0622fbb61f304712f8333a2ea34a40bd351356840839bd"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-de-8a57509e294965dd.webp",
+        "sha256": "8a57509e294965dd5d1f7225c5001ed9b92e763244ac24e1d1c5ca46fa71f9f7"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-en-7785b39cf52dce4a.webp",
         "sha256": "7785b39cf52dce4a6c0111aafc964473918d63c75f4d3a6c326e1263fad27b2f"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c033-fr-a12e5648d0a6bd56.webp",
+        "sha256": "a12e5648d0a6bd560a29601280cbbf6b456157c3d12de251f0f73f45af5451b0"
+      }
+    },
+    {
+      "cardId": 1134,
+      "printingId": "repeat_intrusion_patterns_rip-c034",
+      "printedSpecSHA256": "ca58f74f86714980dad63f25c2c7dbfb35d236341263dc1859ce87444f3595c6",
+      "title": {
+        "de": "Palisade",
+        "en": "Palisade",
+        "fr": "Palissade"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-de-b2a1d16fade9d5cd.webp",
+        "sha256": "b2a1d16fade9d5cd8bc4850272f5773d2e86ca7999335ece35ad61a6a2708b61"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-en-6f7def0b1cb6a035.webp",
+        "sha256": "6f7def0b1cb6a0358569d5217635f527236993b38dc80ea224290a1a17314e19"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c034-fr-3348a71421070668.webp",
+        "sha256": "3348a7142107066811f8ca31fd4b7332069021da5ebcf1e4631333b3d35f4ffb"
+      }
+    },
+    {
+      "cardId": 1135,
+      "printingId": "repeat_intrusion_patterns_rip-c035",
+      "printedSpecSHA256": "c89bf059f06fea55f5470cf5d1db7634e29470a5f03b0789865d78eac913df60",
+      "title": {
+        "de": "Lattenzaun",
+        "en": "Picket Fence",
+        "fr": "Clôture à piquets"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-de-ab40d73633b8dbc3.webp",
+        "sha256": "ab40d73633b8dbc33edb4f84a0814a970e449190f064064118ec7b18cff6b762"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-en-f5be8069c786d955.webp",
+        "sha256": "f5be8069c786d9554b54f14e7359fb604ef92a54c31b6e3da681d158d32fb03e"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c035-fr-1a3fc27e600a41e7.webp",
+        "sha256": "1a3fc27e600a41e7c1c1aecd2ec3790e3a5de2d4cc4be790a94dc37e0ee185c9"
+      }
+    },
+    {
+      "cardId": 1136,
+      "printingId": "repeat_intrusion_patterns_rip-c036",
+      "printedSpecSHA256": "5324b1ec304191b0778fbded128620429e662b2b76ff2774ef027b90a880e0d0",
+      "title": {
+        "de": "Pudel",
+        "en": "Poodle",
+        "fr": "Caniche"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c036-de-5f3c42aeb90d2a03.webp",
+        "sha256": "5f3c42aeb90d2a03673a302bbf76e5677ba7d3dee36efebfb67b82865201a1f3"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c036-en-8b3f3c3575858954.webp",
+        "sha256": "8b3f3c35758589541aa4d8fd3c2561b2ca33ce69d639fb6bc51a0bd443628e3f"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c036-fr-025eda635dfcae53.webp",
+        "sha256": "025eda635dfcae5393e46c4d5949f8ef6aceb0cd99d5383db923aee5c9f02e55"
+      }
+    },
+    {
+      "cardId": 1137,
+      "printingId": "repeat_intrusion_patterns_rip-c037",
+      "printedSpecSHA256": "a1a08e430aa75cabe215eb418fc1be4928e3b09088cc72d8e7806873ef967b5c",
+      "title": {
+        "de": "Überraschungstest",
+        "en": "Pop Quiz",
+        "fr": "Interro surprise"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-de-d3b6c5379737949a.webp",
+        "sha256": "d3b6c5379737949a5e9bad3ca898d26ce55e74a08f449d26aa8c85010987f7c2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-en-9a2e4e0b2b5714bb.webp",
+        "sha256": "9a2e4e0b2b5714bbf3b698ec3250cbce1644c9e02bb13bbc079422e2a0506c96"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c037-fr-29a845a798d75add.webp",
+        "sha256": "29a845a798d75add02beb9ab760887364769fe557905246c46ae93adf92cb4d7"
+      }
+    },
+    {
+      "cardId": 1138,
+      "printingId": "repeat_intrusion_patterns_rip-c038",
+      "printedSpecSHA256": "47a46c5b825aa5cbd88918af9e6e49aa966053650a99edccad5d8ac318fcb66c",
+      "title": {
+        "de": "Wirbel der Möglichkeiten",
+        "en": "Possibility Vortex",
+        "fr": "Tourbillon des possibles"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c038-de-93eecefb3e3c437b.webp",
+        "sha256": "93eecefb3e3c437bb7d3a73c923e2955e3624068e5a91cf2d0d53ca43094f253"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c038-en-4c80567603a573d7.webp",
+        "sha256": "4c80567603a573d77d3768b3d1d9c00ddc445706a1ee5e8a2d1376df9888a47a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c038-fr-ecae42a6803deaef.webp",
+        "sha256": "ecae42a6803deaef0d469a8f6692d58b49aebb87e52d5dc27c087c7babc82c13"
       }
     },
     {
       "cardId": 1139,
       "printingId": "repeat_intrusion_patterns_rip-c039",
-      "printedSpecSHA256": "4a1f5cc33e183b9d9808789cc5d4d195af9ebf43ac308042bfbb5df0f6d18f05",
-      "title": { "de": "Pretty Boy", "en": "Pretty Boy" },
+      "printedSpecSHA256": "2671ed3c4a52561c64b717c250b91b0d7c6e894eaa6c51462a00819c4f1cc9bc",
+      "title": {
+        "de": "Schönling",
+        "en": "Pretty Boy",
+        "fr": "Beau gosse"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-de-9ad217876fa4b076.webp",
-        "sha256": "9ad217876fa4b076fe37b8ff3cb9b4722b08535a2792f551dc97f7171d476677"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-de-8c5a63a4486e3266.webp",
+        "sha256": "8c5a63a4486e3266db0fbd00f81a98a666bf8f994f3b3d0e8807ffb1612eee80"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-en-96499e3b64577e64.webp",
         "sha256": "96499e3b64577e64ad39ac7a32e4d3e1ac38d9268bbd5afae20e3ab92b6b998f"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c039-fr-3e5fce1d2d0d1158.webp",
+        "sha256": "3e5fce1d2d0d11584b9945f4e4021bfd06ac0cad226ab3540bd2f90d7d6b27c8"
+      }
+    },
+    {
+      "cardId": 1140,
+      "printingId": "repeat_intrusion_patterns_rip-c040",
+      "printedSpecSHA256": "b936204630924860301e51e7076a10dbcea638a6626ebf4845e3114efb86bfb7",
+      "title": {
+        "de": "Signalsperre",
+        "en": "Signal Lock",
+        "fr": "Verrouillage du signal"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-de-fffbb8117d89685e.webp",
+        "sha256": "fffbb8117d89685ed764ea0043819584dcdd52d3bc474e7f767261b57826cca7"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-en-95a19b891d76edea.webp",
+        "sha256": "95a19b891d76edea3068eeb387b35f0a90a90c06aa11d73b69b1d975c6bf5b90"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c040-fr-e9addc6e6a6b8531.webp",
+        "sha256": "e9addc6e6a6b8531dcac1fbc18318378f2bf8e6479f5a4451af6ba2e58ce9c13"
+      }
+    },
+    {
+      "cardId": 1141,
+      "printingId": "repeat_intrusion_patterns_rip-c041",
+      "printedSpecSHA256": "21b5be3435e8f985f6baadbbe236b35bfdc151a62d391434fad9a19e2336201c",
+      "title": {
+        "de": "Sparticus",
+        "en": "Sparticus",
+        "fr": "Sparticus"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-de-71c760c57ead42cc.webp",
+        "sha256": "71c760c57ead42ccaa6b29d4ed2a1e74e832d8600049a16d66b34c650a3079e3"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-en-064cf442adb0f092.webp",
+        "sha256": "064cf442adb0f092711c7d1c9abc831dc2e324b98da4beebf7314a71439a8aea"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c041-fr-312e3c7638e15bed.webp",
+        "sha256": "312e3c7638e15bedd1a35dc9b63bdca8bad0afe35e6beae6be3f67180499690f"
+      }
+    },
+    {
+      "cardId": 1142,
+      "printingId": "repeat_intrusion_patterns_rip-c042",
+      "printedSpecSHA256": "895b832244a97f828d0bf2f9bb6ad3b76e05bb1e56fbf6bdc1460d3e2e1afaa8",
+      "title": {
+        "de": "Variabler Zugangscode",
+        "en": "Variable Access Code",
+        "fr": "Code d’accès variable"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-de-ce06128c77075003.webp",
+        "sha256": "ce06128c77075003789ac95b15916d9781ab97cb9da01b8df5fe75b0c0325641"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-en-ff9ac6eaa78a50c4.webp",
+        "sha256": "ff9ac6eaa78a50c476ab3262eb72db2ff6a036934443d9fa511885ad970e7a78"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c042-fr-84fe08ff930a363c.webp",
+        "sha256": "84fe08ff930a363c60e902d06cdcccbfdab63ef6f912842fd844ee30716b42c5"
+      }
+    },
+    {
+      "cardId": 1143,
+      "printingId": "repeat_intrusion_patterns_rip-c043",
+      "printedSpecSHA256": "0da2190994066262ae2dc762eecb2e63efe09be564daf1bb512014737ec7d049",
+      "title": {
+        "de": "Virtueller Feuersturm",
+        "en": "Virtual Firestorm",
+        "fr": "Tempête de feu virtuelle"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c043-de-1e66ffa7be51030b.webp",
+        "sha256": "1e66ffa7be51030b9f1ec78b438d3f3e06bb63a8ece2e35afffc63c4556f5e31"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c043-en-04aa5149ff3adb01.webp",
+        "sha256": "04aa5149ff3adb01ec444fd271f8c33e106586547bfb7a30dc409c133773c5d2"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c043-fr-666275de3c3b191a.webp",
+        "sha256": "666275de3c3b191a7431bdce7f0bb91595c8cad5e5023397b64f4415b3bf0015"
+      }
+    },
+    {
+      "cardId": 1144,
+      "printingId": "repeat_intrusion_patterns_rip-c044",
+      "printedSpecSHA256": "0dcaac40d9dcc40244b36a664f13394c982460334a63f845ba517d0e91b0dd56",
+      "title": {
+        "de": "Elektronenwall",
+        "en": "Wall of Electrons",
+        "fr": "Mur d’électrons"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c044-de-d7f86f9aad694c64.webp",
+        "sha256": "d7f86f9aad694c646556d6ab19a965e6d7939b18b089a2de16f78316252aedb3"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c044-en-a1e6987789fadca2.webp",
+        "sha256": "a1e6987789fadca278ffd482e82fd4a69a0e0e96d34955b4243f0ba6fbec1681"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c044-fr-842a2d317660f112.webp",
+        "sha256": "842a2d317660f112ba002ac4e6f2183d6bf05cfc7deb8060954a72d3d4ae5bd7"
+      }
+    },
+    {
+      "cardId": 1145,
+      "printingId": "repeat_intrusion_patterns_rip-c045",
+      "printedSpecSHA256": "0c76406209793cd17bb71b5c43dd67b921bc23baac1f1fc36b9d54ee6ab712e1",
+      "title": {
+        "de": "Biofeedback",
+        "en": "Bio-Feedback",
+        "fr": "Rétroaction biologique"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-de-2bc35e40525fa008.webp",
+        "sha256": "2bc35e40525fa008013fa0ff0308d421479f422f0ed0c0a8c55cfd8809e75c56"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-en-6cba71e054801834.webp",
+        "sha256": "6cba71e0548018342cf8544b3cce073b01967aefd8c7a92597132968d7af3613"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c045-fr-00ee0ee6b95a13fb.webp",
+        "sha256": "00ee0ee6b95a13fbfca14514688760c8d8176566654fc7e3c373b40ec01f3933"
+      }
+    },
+    {
+      "cardId": 1149,
+      "printingId": "repeat_intrusion_patterns_rip-c049",
+      "printedSpecSHA256": "94d6d33f32ab979ae772c4b0087781c6143ddce657ff175adbdadfe304bc8213",
+      "title": {
+        "de": "Umbau der Festung",
+        "en": "Fortress Restructuring",
+        "fr": "Restructuration de la forteresse"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c049-de-d3c8ddebce0684e7.webp",
+        "sha256": "d3c8ddebce0684e7c422e54ea801088313930656be722e0ee3d79dcfc51d826d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c049-en-eb455b333f1eec69.webp",
+        "sha256": "eb455b333f1eec69c5a7266f79a671f6e7d70677a6afbbdb86ab31f70a1ce690"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c049-fr-7651092165429562.webp",
+        "sha256": "76510921654295621afdee483458ad6e3d3e6a92fe1f18413e32a639d8e6c491"
+      }
+    },
+    {
+      "cardId": 1150,
+      "printingId": "repeat_intrusion_patterns_rip-c050",
+      "printedSpecSHA256": "3c5fb9392829d506025ab3ad1e92f475310c819fc6e06a595dc2711387a17715",
+      "title": {
+        "de": "Netzpsychose",
+        "en": "Net-Psychosis",
+        "fr": "Psychose réseau"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-de-a9e56c23396f0af4.webp",
+        "sha256": "a9e56c23396f0af40c391ab7c786a9d6d918f0c60b5782d4b93a6327bb107845"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-en-51e649dc6e4f8027.webp",
+        "sha256": "51e649dc6e4f80277e5d2c96c30637d839c0ffa27f5e3b33dc1d6f58f52b66da"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c050-fr-8a69097438d120f4.webp",
+        "sha256": "8a69097438d120f46c6fcc294067bab03b14426deff6ca7ae9adb4d671724b8c"
       }
     },
     {
       "cardId": 1153,
       "printingId": "repeat_intrusion_patterns_rip-c053",
-      "printedSpecSHA256": "e76ca7ba09566697f46dca287260115a50906f92b79f1b57ccc8b6620c0a50fb",
+      "printedSpecSHA256": "c4089f9a958c5439be34797fdb9880881d4c29a905e61af71e7fc8272a17573d",
       "title": {
-        "de": "Short Development Cycle",
-        "en": "Short Development Cycle"
+        "de": "Kurzer Entwicklungszyklus",
+        "en": "Short Development Cycle",
+        "fr": "Cycle de développement court"
       },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-de-b469c21aff104027.webp",
-        "sha256": "b469c21aff1040274e347f1a15d040d5c13ef4225e8e2f0f62b373dae7910984"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-de-2e4d95b10a5397fe.webp",
+        "sha256": "2e4d95b10a5397fe3b03e0b9004a4e6dfa2b46c1b856a530ad35dbf7b0a3562c"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-en-4eabec9263650443.webp",
         "sha256": "4eabec9263650443efaa7635a9a98559a57feaca06a7d1cd41aec4783d6dc54c"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c053-fr-95d3e823a232b37a.webp",
+        "sha256": "95d3e823a232b37a8e33c7748521fa95b33d8c32565461b3d6dc1f4aad4dc865"
+      }
+    },
+    {
+      "cardId": 1154,
+      "printingId": "repeat_intrusion_patterns_rip-c054",
+      "printedSpecSHA256": "486e6c83c9503bbc4fe6f3d7c5e21a82d23559bb486bdd86639be159982195e2",
+      "title": {
+        "de": "Statistische Auswertung",
+        "en": "Statistical Analysis",
+        "fr": "Analyse statistique"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-de-131ad796362601c2.webp",
+        "sha256": "131ad796362601c2bef9c482a095a318a2ac3c587317c7bc7c87881128ec1c7a"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-en-a99e916b787051e6.webp",
+        "sha256": "a99e916b787051e60b64339d1a33b0cbfb7966d393bf651cc73834d009fd9398"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c054-fr-b9ccd6c2abf3ebdb.webp",
+        "sha256": "b9ccd6c2abf3ebdbf02945721ff4441ae01c179e069ec5d71df0313dba518af1"
+      }
+    },
+    {
+      "cardId": 1155,
+      "printingId": "repeat_intrusion_patterns_rip-c055",
+      "printedSpecSHA256": "d5b2779e39d9e8d753352ab35af03fd8758111cb2a481d5b6f6a469957a8e8dd",
+      "title": {
+        "de": "Technologieausverkauf",
+        "en": "Technology Sell-Off",
+        "fr": "Liquidation de technologies"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c055-de-abc0d3b1ac323632.webp",
+        "sha256": "abc0d3b1ac32363299b4e041cfee2a13ea2c0b4f2c64ed03d3e4aa92a561fcee"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c055-en-eda4c3e294daa473.webp",
+        "sha256": "eda4c3e294daa4733851300ba48b4cc6dbd656425a0dc90ef7b8b5f49e6b8f9a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c055-fr-418a69c840449560.webp",
+        "sha256": "418a69c840449560db141eaa36efd1fcfe8671ac80cee6235c06894a962dbbc3"
+      }
+    },
+    {
+      "cardId": 1156,
+      "printingId": "repeat_intrusion_patterns_rip-c056",
+      "printedSpecSHA256": "0dcda77ea34c7ee7d1904de7155c32e3db9887c80eba0c999144fd5d8e3be53c",
+      "title": {
+        "de": "Kontakte zur Unterwelt",
+        "en": "Underworld Resources",
+        "fr": "Contacts de la pègre"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-de-e5976a4a1e118158.webp",
+        "sha256": "e5976a4a1e118158e7ff01586f4c920bd446fce6eed9b86ab341d7cefbb539ec"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-en-9dbfbc228f530253.webp",
+        "sha256": "9dbfbc228f5302536eba5af9f9b7c621e489ce89d4855fe7df043c0f08c1e492"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c056-fr-7735f7dfa9e8e171.webp",
+        "sha256": "7735f7dfa9e8e171b139b3af96517d0cefd3578fd4c35a81c88ff3e58c450a8f"
+      }
+    },
+    {
+      "cardId": 1158,
+      "printingId": "repeat_intrusion_patterns_rip-c058",
+      "printedSpecSHA256": "73a7880fa31703b8de472a4af90564115c4c6d9a0ff546b97e8cab1342144a1a",
+      "title": {
+        "de": "ESA-Qualitätsorganisation",
+        "en": "ESA Quality Organization",
+        "fr": "Organisation qualité ESA"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-de-87d7e46b54e29acd.webp",
+        "sha256": "87d7e46b54e29acd61a749cbb0d57ca338aa425408675eb07d79d1994dab23ec"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-en-9f6a16b2403413fe.webp",
+        "sha256": "9f6a16b2403413fe3cccc71406d11041391a2d98799a2ad6667f95de9661c397"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c058-fr-eb576df9650460bf.webp",
+        "sha256": "eb576df9650460bfd814267074e244e058b3994ea375de6b678373a9d130260f"
+      }
+    },
+    {
+      "cardId": 1159,
+      "printingId": "repeat_intrusion_patterns_rip-c059",
+      "printedSpecSHA256": "0f36da8eaf082f6789aea06072521a89ebfb83b09cd539a8b9c417433783f72a",
+      "title": {
+        "de": "Gefälschte Abbuchung",
+        "en": "Falsified Debit",
+        "fr": "Débit frauduleux"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-de-00beb92d93b5d3cc.webp",
+        "sha256": "00beb92d93b5d3cc5e87af12105a1d3d06ef906396be4398a8e1240688f03df2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-en-2e11c3b862be77c5.webp",
+        "sha256": "2e11c3b862be77c5c52ff9cbd6fd03aa2324b3ceb4daf4dbd9e265a560acc313"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c059-fr-6c07a3f1460b5ec5.webp",
+        "sha256": "6c07a3f1460b5ec58e2d65771f6684b6e5b17e3599f55bf00b04b588276c0b8b"
+      }
+    },
+    {
+      "cardId": 1160,
+      "printingId": "repeat_intrusion_patterns_rip-c060",
+      "printedSpecSHA256": "1c97b0c586e62f9521efd8570d9f5f68e19c11e0846750711eaa2f1351cec083",
+      "title": {
+        "de": "Grabwächter",
+        "en": "Gravekeeper",
+        "fr": "Gardien des tombes"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-de-689a06209a9c6f68.webp",
+        "sha256": "689a06209a9c6f680627e7cb0a11f15d8286e3cf25e8723de247007660f630cf"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-en-a7612179721c2086.webp",
+        "sha256": "a7612179721c20865a6bea123c46d76bfeb19f3ecfe68796c8023fe2569c7ef5"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c060-fr-9c96e0d8c405b58a.webp",
+        "sha256": "9c96e0d8c405b58a3edce085bdbdda9406b84afad66d8a143de4ee1d6281ef0a"
+      }
+    },
+    {
+      "cardId": 1162,
+      "printingId": "repeat_intrusion_patterns_rip-c062",
+      "printedSpecSHA256": "1871f46f4c6ad583c9bc90a4213ea7c6b8095db225889cf4f253d960e00b8624",
+      "title": {
+        "de": "LDL-Router",
+        "en": "LDL Router",
+        "fr": "Routeur LDL"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-de-bd5e27e81a59b99f.webp",
+        "sha256": "bd5e27e81a59b99f5ab0827316e511e922fd654b71a251811d66070e5ef2cfbd"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-en-f2ab17700591d454.webp",
+        "sha256": "f2ab17700591d454d89adfe5838ecee862c580e50f29adc31a66e06fe3807896"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c062-fr-ac5bbb8b1e4836e9.webp",
+        "sha256": "ac5bbb8b1e4836e9cc750ec07adab8fd143c41e888097f8d163d314a422ac41a"
+      }
+    },
+    {
+      "cardId": 1163,
+      "printingId": "repeat_intrusion_patterns_rip-c063",
+      "printedSpecSHA256": "9d210b1ee91af5c397d1bda5c4e2d6ed1971c6cede4715b4f4e8f400699fa041",
+      "title": {
+        "de": "Schleichender Hirntod",
+        "en": "Lingering Brain-Death",
+        "fr": "Mort cérébrale progressive"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-de-72845bd2fa75ce28.webp",
+        "sha256": "72845bd2fa75ce28a9c13bd22f2b5df15f6b6a892568890262877f46e6504d6c"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-en-872848825be64f34.webp",
+        "sha256": "872848825be64f34cfce72d961df026e28b66c0cb2477fdc4d376be25370b636"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c063-fr-c893b620906bcc89.webp",
+        "sha256": "c893b620906bcc89964e992438c0c3fa64cb54c00462f680ec6a1622d6ac2c73"
       }
     },
     {
       "cardId": 1164,
       "printingId": "repeat_intrusion_patterns_rip-c064",
-      "printedSpecSHA256": "95197a5b2d0e6f721de5f1c9f83ee9092eee99ee06ac70b04d87214aed85fd35",
-      "title": { "de": "Microkernal", "en": "Microkernal" },
+      "printedSpecSHA256": "c4a0ae3f0f8f974ba2feee8d11f2bf9d05999d773d379825b0f1292b2ecba9f8",
+      "title": {
+        "de": "Microkernal",
+        "en": "Microkernal",
+        "fr": "Micronoyau"
+      },
       "de": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c064-de-8c5551202eea4a8d.webp",
         "sha256": "8c5551202eea4a8d4359bd2da1adb122543069f379f2066bfceb8f0e9fa9a168"
@@ -122,62 +1369,2188 @@
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c064-en-4becac6b25fe91ab.webp",
         "sha256": "4becac6b25fe91ab0dec44111a1ee8ec117409c3453ba5525afb80bc10f890c4"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c064-fr-33224efa12ac980b.webp",
+        "sha256": "33224efa12ac980bf1ae0a84d697bb1ad08a48f203c72419711be900a3f6efeb"
+      }
+    },
+    {
+      "cardId": 1166,
+      "printingId": "repeat_intrusion_patterns_rip-c066",
+      "printedSpecSHA256": "cea2303d3dd5f7437fe45fdbbf7d819c5734c89797630faa0e18caf6a5ddb778",
+      "title": {
+        "de": "Externe Entwicklungsstation",
+        "en": "Remote Development Station",
+        "fr": "Station de développement à distance"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c066-de-26e2d0c4ee52d63b.webp",
+        "sha256": "26e2d0c4ee52d63ba6eb188883e98921003804eb756761a3982f30fbf3f015f2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c066-en-ce2375aeebec5521.webp",
+        "sha256": "ce2375aeebec55213cc4f460be3113046043daa7466067d3b5be46bff6c12ec3"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c066-fr-6427087feba5835d.webp",
+        "sha256": "6427087feba5835dc939a863b6e74ee88f0a7f8c2a8a7c54da9ad1058fa7a229"
+      }
+    },
+    {
+      "cardId": 1167,
+      "printingId": "repeat_intrusion_patterns_rip-c067",
+      "printedSpecSHA256": "7fd389049fd0f0841f0ce536da019dee210577cf4764d212f798a2618d17ecd0",
+      "title": {
+        "de": "Externes Forschungszentrum",
+        "en": "Remote Research Center",
+        "fr": "Centre de recherche à distance"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-de-8284bd9fdcb2e654.webp",
+        "sha256": "8284bd9fdcb2e654aeefc205bb125c6af010c88fd0fb9c2184aa8912298715a8"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-en-e53b63502783e943.webp",
+        "sha256": "e53b63502783e9434eb15241624e59614f120c352817421a04b75cdb7d721002"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c067-fr-0afd2cf001336ab8.webp",
+        "sha256": "0afd2cf001336ab80497ff63bb75432b775596687f86d210d48628345f2c33a8"
+      }
+    },
+    {
+      "cardId": 1169,
+      "printingId": "repeat_intrusion_patterns_rip-c069",
+      "printedSpecSHA256": "7ffbe104ebe0aee94b50ecd694cd82d87414514d1c22c1480c87539734081ca5",
+      "title": {
+        "de": "RIP-Datenbank",
+        "en": "RIP Database",
+        "fr": "Base de données RIP"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-de-0da217dba6c322d1.webp",
+        "sha256": "0da217dba6c322d1923dad09de5b51191e6de4385d0f0ec4d4030e7a164e6257"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-en-dff32ee52d393cde.webp",
+        "sha256": "dff32ee52d393cde10dba9c7c7c66014534c46e356c71465c32ce3af4b214d70"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c069-fr-aa0fe81317217d49.webp",
+        "sha256": "aa0fe81317217d49342987386d8c4937e6136797b7004143841f15cd7f64c2c1"
+      }
+    },
+    {
+      "cardId": 1170,
+      "printingId": "repeat_intrusion_patterns_rip-c070",
+      "printedSpecSHA256": "b4cb8eb2f57cef417611b49e67194b0adaa3518840813fa3e1ef331f2caf3aab",
+      "title": {
+        "de": "Bender Harlow",
+        "en": "Bender Harlow",
+        "fr": "Bender Harlow"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-de-005e0383de29e80a.webp",
+        "sha256": "005e0383de29e80a5ff7aa3fc6144cf681e998040783aafd6da66005f99d1a3d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-en-69b7db774bd84b07.webp",
+        "sha256": "69b7db774bd84b07e09d3ff5959da1157f3f60f35d4c856de5b331026ebc872d"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c070-fr-7fd983c71f84f531.webp",
+        "sha256": "7fd983c71f84f531dc60be37aa65a8b9328a0843fe11cad820ad571c8462866b"
+      }
+    },
+    {
+      "cardId": 1171,
+      "printingId": "repeat_intrusion_patterns_rip-c071",
+      "printedSpecSHA256": "7ee1270601a8c7008053aae10b4668f857ac1cee134f928759efb0c9e22ede91",
+      "title": {
+        "de": "Geist",
+        "en": "Ghost",
+        "fr": "Fantôme"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-de-8789691bc7eaa5d6.webp",
+        "sha256": "8789691bc7eaa5d6c315ff3dc40fded15cd2ca5adda83df9a19d3e857998c549"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-en-f71270ca9d14b50d.webp",
+        "sha256": "f71270ca9d14b50df74ebe4d13cc2c5d1d4413092714bb3d45a6941337b8cb7f"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c071-fr-748965f3e8363f48.webp",
+        "sha256": "748965f3e8363f48f056816d2035c51585d05e3c038b356d8d0f1b0086817e5e"
+      }
+    },
+    {
+      "cardId": 1172,
+      "printingId": "repeat_intrusion_patterns_rip-c072",
+      "printedSpecSHA256": "2da70864d15e67585192619fbb49c5317b9c206472ddff4e41067d1244da55c2",
+      "title": {
+        "de": "JI3",
+        "en": "JI3",
+        "fr": "JI3"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c072-de-e9cc5c129bb130cc.webp",
+        "sha256": "e9cc5c129bb130cc2410037a1284b2adf57cd223c206d25a20d542089857d50b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c072-en-97a25c9c80718034.webp",
+        "sha256": "97a25c9c80718034aacba0e1bacd05e1dfcb7b9a6550e5d3bd36053e36525df9"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c072-fr-4c6d37b8e5826de7.webp",
+        "sha256": "4c6d37b8e5826de71587f5636b7cbd5695a18a44b4f330e36643fc77e4c23d37"
+      }
+    },
+    {
+      "cardId": 1173,
+      "printingId": "repeat_intrusion_patterns_rip-c073",
+      "printedSpecSHA256": "cbf8b3100ff9ae71579561f47c238b728c930e3e206ed3a1403959a7b4a7195e",
+      "title": {
+        "de": "Stadtnetz von Long Island",
+        "en": "Long Island City Grid",
+        "fr": "Réseau de Long Island City"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-de-1ae66be329dc79e0.webp",
+        "sha256": "1ae66be329dc79e05cf61e6b5353aa15eacf5688400fc8041de683c50dee139d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-en-fbcef2f514ef38a3.webp",
+        "sha256": "fbcef2f514ef38a3cd5999fe53ebd2e2bfc58caf55ff5e1e94b3e8bcdeee83d5"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c073-fr-6eda46de1e5dbed7.webp",
+        "sha256": "6eda46de1e5dbed7cfcb032bf204d4626ee10c202e9b109396b5f4087a41919d"
+      }
+    },
+    {
+      "cardId": 1177,
+      "printingId": "repeat_intrusion_patterns_rip-c077",
+      "printedSpecSHA256": "668f4551daabff78d12e973b6c1e7b67101cac7537aac6b01b8f63c9baa3a50b",
+      "title": {
+        "de": "Simon Graves",
+        "en": "Simon Graves",
+        "fr": "Simon Graves"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c077-de-04a11caf7bd65b40.webp",
+        "sha256": "04a11caf7bd65b402f6ee93b49edeea8f845a7f2bd391e068c3a025581a8b533"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c077-en-038b04bee5c98437.webp",
+        "sha256": "038b04bee5c984371abbdecdebebde00e5b50b060155808e123f376e932c7517"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c077-fr-c7e777e72344c779.webp",
+        "sha256": "c7e777e72344c779fa5344fc7767c0b51f199d897a9960af4d6137d17857f61d"
+      }
+    },
+    {
+      "cardId": 1178,
+      "printingId": "repeat_intrusion_patterns_rip-r001",
+      "printedSpecSHA256": "13de3df72f514322d0e24dd3d8b4ea141ad2f0b3dc105d39e741b6804818a2a3",
+      "title": {
+        "de": "AutoCyph™-Prototyp",
+        "en": "AutoCyph™ Prototype",
+        "fr": "Prototype AutoCyph™"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-de-0efdcc963f3d10e1.webp",
+        "sha256": "0efdcc963f3d10e1a986b12abd5029a213b51f7c409a83e9a2622d4c2e578286"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-en-8b5b08f1e255c64f.webp",
+        "sha256": "8b5b08f1e255c64f60e4e415712ed859b2e8862ea92c83d642e09bf786975a5a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r001-fr-85f80f1917273ff5.webp",
+        "sha256": "85f80f1917273ff5a72c1fb11d96b25abbd5e3ab542a9abb13987ec53bbf5f30"
+      }
+    },
+    {
+      "cardId": 1179,
+      "printingId": "repeat_intrusion_patterns_rip-r002",
+      "printedSpecSHA256": "b0922b75b172c3de34ca896a709ef91b48d2b516c336161d4bef49c1b95f6fde",
+      "title": {
+        "de": "AutoGrynd™-Prototyp",
+        "en": "AutoGrynd™ Prototype",
+        "fr": "Prototype AutoGrynd™"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-de-441528fe6c0f503e.webp",
+        "sha256": "441528fe6c0f503e90040a533454126a0d1a9f7d58c8ca2dac43de0c4d04278a"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-en-ab4f0d631a8cb1ec.webp",
+        "sha256": "ab4f0d631a8cb1ec009c5db248b7e16041da0ae455700ef329406de70f7cbc0a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r002-fr-2d24c3ab98d4e3f0.webp",
+        "sha256": "2d24c3ab98d4e3f0c14d72b086f44e189fa0baa72d4248078d1987930dd24488"
+      }
+    },
+    {
+      "cardId": 1180,
+      "printingId": "repeat_intrusion_patterns_rip-r003",
+      "printedSpecSHA256": "f4d4fee52f6dcbfc269db3c47a31d5f218ef7322e54670547cea8827ce94830f",
+      "title": {
+        "de": "AutoPing™-Prototyp",
+        "en": "AutoPing™ Prototype",
+        "fr": "Prototype AutoPing™"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-de-bc20214719dd177d.webp",
+        "sha256": "bc20214719dd177d6f1c5ec8f45a3307ae77be1decebb65c42d1f19052e2a8cf"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-en-2d1bdfd88788b372.webp",
+        "sha256": "2d1bdfd88788b372748a1850cf6fbc15f956865302b2652025d03bc32822fc16"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r003-fr-91e3954963b0c222.webp",
+        "sha256": "91e3954963b0c2225a76ede8781fe958b90919415d14e7b8a2a4d60ef9d6ea32"
+      }
+    },
+    {
+      "cardId": 1181,
+      "printingId": "repeat_intrusion_patterns_rip-r004",
+      "printedSpecSHA256": "d015be1bce4c28b81ee6c5ccab300a9fd67e088d979ab834bd812dd4ce714a03",
+      "title": {
+        "de": "Tarnanstrich",
+        "en": "Camouflage",
+        "fr": "Camouflage"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-de-db9e21a8b3282ec7.webp",
+        "sha256": "db9e21a8b3282ec77aba74fa84041e85ad75830daa86a13f41e873fb04b16575"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-en-66d7cc13c85351c6.webp",
+        "sha256": "66d7cc13c85351c647619b02e8eddcc9e3f5b24e443dde45c32d04324eb49c30"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r004-fr-61848e60f8af2e6f.webp",
+        "sha256": "61848e60f8af2e6f364688cea76839e40654c1ab65ec18becbe2cf40f84997db"
       }
     },
     {
       "cardId": 1182,
       "printingId": "repeat_intrusion_patterns_rip-r005",
-      "printedSpecSHA256": "2f83dba10edcd254eaddff860a046f514f3197dc733334bdb3789095cb1f7230",
-      "title": { "de": "Code-Net™ Prototype", "en": "Code-Net™ Prototype" },
+      "printedSpecSHA256": "0bc6d70ab79b2aee3878c270108f60bb4a742ebb1cf62417c737983cc3c564ab",
+      "title": {
+        "de": "Code-Net™-Prototyp",
+        "en": "Code-Net™ Prototype",
+        "fr": "Prototype Code-Net™"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r005-de-2fc72c9ed72ff0da.webp",
-        "sha256": "2fc72c9ed72ff0da387b9c97b2a0cbb8b91e114912a44f1dab0d67cfd9098183"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r005-de-bfedefd0c6e5049b.webp",
+        "sha256": "bfedefd0c6e5049bdd9700b8f98f34b91ee88693096905ae3316ed5b0cae4242"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r005-en-2416fd3444047d33.webp",
         "sha256": "2416fd3444047d33590889c6a2699f317d41c1016bdcd1bc191186ce475cee00"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r005-fr-854db919dbfc3ea8.webp",
+        "sha256": "854db919dbfc3ea85a9f26fbe08b2e41ab26a4f5467545475678b73788bee9ba"
       }
     },
     {
       "cardId": 1183,
       "printingId": "repeat_intrusion_patterns_rip-r006",
-      "printedSpecSHA256": "fe46417e53e1482356789d5a57c81d42aa07b243be808e0fd6a7c2d0dd05c3a0",
-      "title": { "de": "Encryption Algorithm", "en": "Encryption Algorithm" },
+      "printedSpecSHA256": "1b94a2ea075eaeefc0538337de9f26c7b3e7ee95dc640f81d971d5be82f047c4",
+      "title": {
+        "de": "Verschlüsselungsalgorithmus",
+        "en": "Encryption Algorithm",
+        "fr": "Algorithme de chiffrement"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-de-8402825b31ccad55.webp",
-        "sha256": "8402825b31ccad556ee16cd213c7f7b14ce02c677f221df449a04d31389e41a4"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-de-244be56e53b86cf1.webp",
+        "sha256": "244be56e53b86cf1018dcfe9ab3e309d77e8930bfcc6f91aa007db9ee2d6a135"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-en-6c4476f63ab0af51.webp",
         "sha256": "6c4476f63ab0af51c9a730682f51fc450fd3cec1a7d3aafe87b36abb52f45cd2"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r006-fr-1577f1895060e80d.webp",
+        "sha256": "1577f1895060e80d45f031c0e663181cf35dd49b361c7570655cce4499da255d"
+      }
+    },
+    {
+      "cardId": 1184,
+      "printingId": "repeat_intrusion_patterns_rip-r007",
+      "printedSpecSHA256": "20531f1b7623b4c77fdc4b6d0840050d49841b102e916f4c1cfc0c510d0ebdaf",
+      "title": {
+        "de": "Icepick™-Prototyp",
+        "en": "Icepick™ Prototype",
+        "fr": "Prototype Icepick™"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-de-0f43bb6c5813f8f5.webp",
+        "sha256": "0f43bb6c5813f8f5ab4746e41f501a8f37e7848a42f371f3faf518323c85885b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-en-525f963d53484b93.webp",
+        "sha256": "525f963d53484b93acec955493febd3a5a06a23a28f4e484afe930e16222dd97"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r007-fr-536cadb15fe233ea.webp",
+        "sha256": "536cadb15fe233ea7bb2464486e88787ba59bb3179cd48ebf53b33dcd7c56335"
+      }
+    },
+    {
+      "cardId": 1185,
+      "printingId": "repeat_intrusion_patterns_rip-r008",
+      "printedSpecSHA256": "b4dcd83007ebdd7765543b27bf877f579d458fb230354bf14bb6b4508491e57e",
+      "title": {
+        "de": "Heimtückischer Bug",
+        "en": "Insidious Bug",
+        "fr": "Bug insidieux"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r008-de-ac07b016c82d3c9f.webp",
+        "sha256": "ac07b016c82d3c9f1d8568ff8b909354893f19abf331a2de727025b58dd3311d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r008-en-61e1c531fd6f984c.webp",
+        "sha256": "61e1c531fd6f984c3a1326673b4e7a323be9a93fbe3d9a2668268ecf35a2a25c"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r008-fr-57689dc879b2e146.webp",
+        "sha256": "57689dc879b2e1462fbae5e495824651420566b76b214dc32aaf716d1d12d1ee"
+      }
+    },
+    {
+      "cardId": 1186,
+      "printingId": "repeat_intrusion_patterns_rip-r009",
+      "printedSpecSHA256": "9b9ee97a66e02d7e4f5507cf03049c4a6562a6af3e30fddcb4092e19c2268503",
+      "title": {
+        "de": "Entwerter",
+        "en": "Invalidator",
+        "fr": "Invalidateur"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r009-de-b4e60c4a97a517f9.webp",
+        "sha256": "b4e60c4a97a517f9d3f8ddae2cfa6c89b3547475c2e35aaa5fcda5b35b18263a"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r009-en-b78b5c714162f06e.webp",
+        "sha256": "b78b5c714162f06ec2de8fedbc4b67c485c4bba12b9b61280840a40319003af0"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r009-fr-a29a806555910822.webp",
+        "sha256": "a29a8065559108223fb75a58d7c73749645029c41f139de2a25843592e1c68f2"
+      }
+    },
+    {
+      "cardId": 1187,
+      "printingId": "repeat_intrusion_patterns_rip-r010",
+      "printedSpecSHA256": "5f7683b7d3cb9388883383c71be7501316c576d34398f002977e93ab65c94db0",
+      "title": {
+        "de": "Kamikaze",
+        "en": "Kamikaze",
+        "fr": "Kamikaze"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r010-de-8ab1d372e7fab077.webp",
+        "sha256": "8ab1d372e7fab077b2753e5157a260b20166482c4d4798544be611ccc040d29a"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r010-en-af82e354af3ad1b5.webp",
+        "sha256": "af82e354af3ad1b5accba94dae5023af32c9bc17e67ed021b3aed2045bfd9345"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r010-fr-d417ccb834e5b42d.webp",
+        "sha256": "d417ccb834e5b42d2987167e346a9cecdc0e33383f4ab6d2590dc96482aa2c63"
       }
     },
     {
       "cardId": 1188,
       "printingId": "repeat_intrusion_patterns_rip-r011",
-      "printedSpecSHA256": "fb80e2b31c68fa249c345eeef6cbafc2ea50b3921f436a3c474b2cc02ece04a4",
-      "title": { "de": "Misdirection", "en": "Misdirection" },
+      "printedSpecSHA256": "7748e86a5c8b72ed74fa3d98a48ea821313206f74756b548b4216356afd260cb",
+      "title": {
+        "de": "Ablenkung",
+        "en": "Misdirection",
+        "fr": "Diversion"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-de-19cc83bfb0fed06e.webp",
-        "sha256": "19cc83bfb0fed06e7fe837ed508d3b4b5bbaf384258981d66bdaad2d2e8d07b2"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-de-b4ad48b491a62f42.webp",
+        "sha256": "b4ad48b491a62f4209894ac2d692002b605d2e4dc2c8950a0c81ca6cda6e253e"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-en-c12f5b3fc7e460ea.webp",
         "sha256": "c12f5b3fc7e460eac5b89f718a1a0fe180fc38e68e67d9a20476ec8c111d926b"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r011-fr-74c20573b0869cc8.webp",
+        "sha256": "74c20573b0869cc8fa8da35f77f72529f1757484aedba7e4b0378aa4b782f2a4"
+      }
+    },
+    {
+      "cardId": 1189,
+      "printingId": "repeat_intrusion_patterns_rip-r012",
+      "printedSpecSHA256": "12c339fef1b1f6abd394a5b467bf2b970fa6dc1c3f3632a0c538d0d0dd386166",
+      "title": {
+        "de": "Ninja",
+        "en": "Ninja",
+        "fr": "Ninja"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-de-6086975aa2c50477.webp",
+        "sha256": "6086975aa2c50477c110b29719b983f4e3f3c7e3b918dd873aab5bba69aef969"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-en-7f629f9846f2741e.webp",
+        "sha256": "7f629f9846f2741e119e6999a86aea6ce9e610d23416d92f1946ee92da12a06f"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r012-fr-870f749f28e6d288.webp",
+        "sha256": "870f749f28e6d288afab7beef59087ad504ee22872ac2e9fb432849061ffee79"
+      }
+    },
+    {
+      "cardId": 1190,
+      "printingId": "repeat_intrusion_patterns_rip-r013",
+      "printedSpecSHA256": "e48664fb4a9b18e0af1686539e0c395454d70c80ca48ae6e776b2db0ad352149",
+      "title": {
+        "de": "Programmierwerkzeug",
+        "en": "Programmer's Toolkit",
+        "fr": "Boîte à outils du programmeur"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-de-121f551e73785414.webp",
+        "sha256": "121f551e73785414a25d48d9bbea11e0221ed7230b14b5f23ca71154f471bc00"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-en-b1dc54e10342e42f.webp",
+        "sha256": "b1dc54e10342e42f066f1c7c67e3382b758249f3ca27ca678b6e3e29ce0c4da7"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r013-fr-672f1a8da2f83262.webp",
+        "sha256": "672f1a8da2f8326206852c5c438d13defb6572e6daaafe3d46c9a25f457e71b0"
+      }
+    },
+    {
+      "cardId": 1192,
+      "printingId": "repeat_intrusion_patterns_rip-r015",
+      "printedSpecSHA256": "70860b8778e0d5f7675ec59bd0f969951cfed55af1d0950eda7ecfa556ee42f8",
+      "title": {
+        "de": "Umleiter",
+        "en": "Redirector",
+        "fr": "Redirecteur"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-de-45941ce12f29f3ed.webp",
+        "sha256": "45941ce12f29f3edd325416974a5c2ae16d6fb6bb26b21a7a12003333da54027"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-en-199e015bcc5ba449.webp",
+        "sha256": "199e015bcc5ba449a3f0178b25a120aa8b394def09d433957353934e16b5f26d"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r015-fr-31510b7d180170d2.webp",
+        "sha256": "31510b7d180170d2937ca43eef873725f56a1d9da5649e556a941207f77b210b"
+      }
+    },
+    {
+      "cardId": 1194,
+      "printingId": "repeat_intrusion_patterns_rip-r017",
+      "printedSpecSHA256": "9c368d367066c7083c00c7a3f0e649806af69050ea79f00d1bb6a5c0e97615b0",
+      "title": {
+        "de": "Überwachung",
+        "en": "Surveillance",
+        "fr": "Surveillance"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-de-a630baf07cd7f886.webp",
+        "sha256": "a630baf07cd7f8861ed5a5a9eef7f2bc8ee4ea34a7e0e35ee4d173cbb0716405"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-en-dfdb00abf3a3fcc2.webp",
+        "sha256": "dfdb00abf3a3fcc27d39efd31cc24c4fb704d58ba548b8f4a0ea46bdd99c5fc9"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r017-fr-5d43360634b40c40.webp",
+        "sha256": "5d43360634b40c40969fb8a8ecbe6f98b849fee3df896311d6bc8f6392a04fda"
+      }
+    },
+    {
+      "cardId": 1195,
+      "printingId": "repeat_intrusion_patterns_rip-r018",
+      "printedSpecSHA256": "eb00644a9819ef74d1ff8a106ca186550ac2bf013ede6918a4a9e5801b1608f8",
+      "title": {
+        "de": "Amateurhack",
+        "en": "Amateur Hack",
+        "fr": "Piratage amateur"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-de-9e0a08540070d21c.webp",
+        "sha256": "9e0a08540070d21cd407fa8b2d2747e1b57b6a772f9af2c56514215b4e330cc4"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-en-e7f964a93aab0e67.webp",
+        "sha256": "e7f964a93aab0e67d13e0f83957ee43dab7f4fd62a85c4e3b6feb46f8c5e78c4"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r018-fr-0f590db1f3ab2f98.webp",
+        "sha256": "0f590db1f3ab2f9821639606b0fd42e0dd576178028a28683c653fa04e2934f2"
+      }
+    },
+    {
+      "cardId": 1196,
+      "printingId": "repeat_intrusion_patterns_rip-r019",
+      "printedSpecSHA256": "f8192581e6c33fca639501e670e5a42ab8abe80cff4a7c7c4ed32ea16b1d2022",
+      "title": {
+        "de": "Umgehungscode",
+        "en": "Bypass Code",
+        "fr": "Code de contournement"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r019-de-d38a0a64807f5d33.webp",
+        "sha256": "d38a0a64807f5d33765dd70e25bc876a048a57bb3d330147b70200e6280d0675"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r019-en-be2c5df23c8290d0.webp",
+        "sha256": "be2c5df23c8290d008f22ebcd1d16f23d8c311824d7b2de0387fdb4593eb4772"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r019-fr-4f27dccc6d5d57f0.webp",
+        "sha256": "4f27dccc6d5d57f019c570db193ccfedf1bdc5b7dbc49df324413ba4273e8dbd"
+      }
+    },
+    {
+      "cardId": 1197,
+      "printingId": "repeat_intrusion_patterns_rip-r020",
+      "printedSpecSHA256": "f349fb36a74308e1405f005ee265c1efaafdf68b4b96a8ded93995e324d8a636",
+      "title": {
+        "de": "Celeritine™-Booster",
+        "en": "Celeritine™ Booster",
+        "fr": "Booster Celeritine™"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-de-ee805c95a61061c6.webp",
+        "sha256": "ee805c95a61061c6403085871c5c6abb081820916e2ac7dea8c9bc04b35b1f5d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-en-7b8f578c874923a3.webp",
+        "sha256": "7b8f578c874923a3204302b11c8fc58b14c50c26e5fa3ba46022498dad435093"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r020-fr-a8b9e1cb5da404aa.webp",
+        "sha256": "a8b9e1cb5da404aa7408403894818c3d5dd4926d221c98284eabf46d990a0b2b"
+      }
+    },
+    {
+      "cardId": 1198,
+      "printingId": "repeat_intrusion_patterns_rip-r021",
+      "printedSpecSHA256": "59db1ff73ea7920cfa898b60ed3309d4f7e269d8f438303372e164fc5bcf1bd3",
+      "title": {
+        "de": "Wohltätigkeitsarbeit",
+        "en": "Charity Work",
+        "fr": "Bénévolat"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-de-13985c32696a4cce.webp",
+        "sha256": "13985c32696a4ccebcec489280d6c058454c986ebbf98c8d2dd05df487461975"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-en-2f9c13a91215a0c7.webp",
+        "sha256": "2f9c13a91215a0c7ba06a4f2a3288ac7c231a333a65b46785f256598b07615b8"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r021-fr-a311fc43140193f3.webp",
+        "sha256": "a311fc43140193f3b19bfd90ac5702d995835dee5288fa0b9f6277334defd48d"
+      }
+    },
+    {
+      "cardId": 1199,
+      "printingId": "repeat_intrusion_patterns_rip-r022",
+      "printedSpecSHA256": "9007a30f54ab3f9ec06e68a287b27094a1c50c30fccb21d47d962c27cc2a2e3c",
+      "title": {
+        "de": "Technische Pläne des Datenforts",
+        "en": "Data Fort Technical Readouts",
+        "fr": "Plans techniques du fort de données"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-de-6b56f8243b2d32cf.webp",
+        "sha256": "6b56f8243b2d32cf942ff67e191aa2d6bcb8e832779dda683b925b8bdfb468dc"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-en-33377dbbdf97efce.webp",
+        "sha256": "33377dbbdf97efce4c4c6fbab0b7e94113eacb5faf0e848887ba7b7295ce3325"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r022-fr-dfc2212d26dbc272.webp",
+        "sha256": "dfc2212d26dbc272b8e7f8759cc60ed497f1f6c7d9737bd9b13dc9320c60bd27"
+      }
+    },
+    {
+      "cardId": 1200,
+      "printingId": "repeat_intrusion_patterns_rip-r023",
+      "printedSpecSHA256": "c3bd787ffdcd5a4aa07b78bd633864897c1de4ab05c0772f34d485dfe09c41a2",
+      "title": {
+        "de": "Elektronische Störung",
+        "en": "Electronic Interference",
+        "fr": "Interférences électroniques"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r023-de-77433ac08457ac3c.webp",
+        "sha256": "77433ac08457ac3ce1b8eb46c5965c16a577b389324cddec8db66b63b8586c45"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r023-en-399bda6f1264d278.webp",
+        "sha256": "399bda6f1264d2784c28da48ab89ca3c60fcd462b07726938553cafaeb58a0e5"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r023-fr-5e28b26a65212ab6.webp",
+        "sha256": "5e28b26a65212ab6eccb1c993eae89d4919259e5f45333005c2c4c51748f8541"
+      }
+    },
+    {
+      "cardId": 1201,
+      "printingId": "repeat_intrusion_patterns_rip-r024",
+      "printedSpecSHA256": "ee775717f465e752bfbd49055566df16507f80c02317ed2196306f906c2dd5aa",
+      "title": {
+        "de": "Elektronische Registrierung",
+        "en": "Electronic Registration",
+        "fr": "Enregistrement électronique"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-de-7424da3a64fe2baa.webp",
+        "sha256": "7424da3a64fe2baad5cbee38cef235197e1e166d66e29dacdcb29fbcc4ba9652"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-en-1ac8592e61c8bc6d.webp",
+        "sha256": "1ac8592e61c8bc6d485d8b2b42da9f4352ff584bb1e991c1aafda661621ec049"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r024-fr-ee1f7686a007a56c.webp",
+        "sha256": "ee1f7686a007a56cfc8bbb85ca5606cff77bae7b8a14f8cd744dd40da0f565a3"
+      }
+    },
+    {
+      "cardId": 1202,
+      "printingId": "repeat_intrusion_patterns_rip-r025",
+      "printedSpecSHA256": "fcf15d5e1b90353ff68ad0ead3ca0e5050968b1637e946fbfad66082e32e483b",
+      "title": {
+        "de": "Enthüllungsrun",
+        "en": "Exposure Run",
+        "fr": "Piratage d’investigation"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r025-de-0b586f21a7b2a8aa.webp",
+        "sha256": "0b586f21a7b2a8aa92983ff40481a2514786a4893ef7df2618840399f00aa9a5"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r025-en-80754becf035a6bb.webp",
+        "sha256": "80754becf035a6bbbe1dfe7c27a6296d0781b2604a25ff986fbc73a7be46d4e1"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r025-fr-58a0f68bce1a7607.webp",
+        "sha256": "58a0f68bce1a7607a8c8fc1f74d5b3dc77d6883a2b404b9053339bb7c212550f"
+      }
+    },
+    {
+      "cardId": 1204,
+      "printingId": "repeat_intrusion_patterns_rip-r027",
+      "printedSpecSHA256": "962d6d4bcf997233cd354c4886995fa660994232037a836fb666d00e148ec7dd",
+      "title": {
+        "de": "Schlag gegen das HQ",
+        "en": "Hit on HQ",
+        "fr": "Raid sur le HQ"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-de-2a6ecc527fef0d10.webp",
+        "sha256": "2a6ecc527fef0d109d29edb678e75f967e96745a34f4d6b694e04a3be8cc3c2e"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-en-6e963e728065e895.webp",
+        "sha256": "6e963e728065e895ecdf386b9573792cd5e2d2ea6249de205eaa617b6a0b8f32"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r027-fr-33e9476aca8df04b.webp",
+        "sha256": "33e9476aca8df04bcb2280352ce5179b93090a05ed3bee34f733246d2e6bce71"
+      }
+    },
+    {
+      "cardId": 1205,
+      "printingId": "repeat_intrusion_patterns_rip-r028",
+      "printedSpecSHA256": "15c87fadf70f66c4fa23e163895d01ab5c9411a1477bb16155478df4a7b2b6e8",
+      "title": {
+        "de": "Schlag gegen F&E",
+        "en": "Hit on R&D",
+        "fr": "Raid sur la R&D"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r028-de-8f0713651373daf6.webp",
+        "sha256": "8f0713651373daf68f6dec299df80fdef1bdec16c0ffa1d68077c34d0ca88da0"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r028-en-3aec69b051ed68ee.webp",
+        "sha256": "3aec69b051ed68ee5e18b00adc636c3906cbba2151273f62b751d68254760338"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r028-fr-b709494dedabe69a.webp",
+        "sha256": "b709494dedabe69a8656a35eaae98b9aa440569c4f008c74c3a191a4b9ffc8a7"
+      }
+    },
+    {
+      "cardId": 1207,
+      "printingId": "repeat_intrusion_patterns_rip-r030",
+      "printedSpecSHA256": "50eda7e7f44b5a634f18d69607338bf48ddc948ad7a49035fa15b896b9102459",
+      "title": {
+        "de": "Raldos Bitte",
+        "en": "Raldo's Request",
+        "fr": "La requête de Raldo"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-de-7833e81ecbba6512.webp",
+        "sha256": "7833e81ecbba65129fb5d01d71cf8f32f634c34051a385fbd2adac4110f20d7b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-en-d107a484bc7e1e03.webp",
+        "sha256": "d107a484bc7e1e0364468261a7cf2fae9950744cf22fd9c53c9e541b91ec5fc3"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r030-fr-eab189d7eecb8eb9.webp",
+        "sha256": "eab189d7eecb8eb9644bf39e98a9faa274061616d62990ac7fb36bf8cc10f605"
+      }
+    },
+    {
+      "cardId": 1209,
+      "printingId": "repeat_intrusion_patterns_rip-r032",
+      "printedSpecSHA256": "8270be19979efde79412a6b8141bd226521c0316e3806d3317cc1897efccaee6",
+      "title": {
+        "de": "Sanfter Neustart",
+        "en": "Soft Reset",
+        "fr": "Redémarrage à chaud"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-de-873c184617fab24f.webp",
+        "sha256": "873c184617fab24fd3003f5411917e809176fe2dd1d316badaf12184e1209c79"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-en-5f30208fb44d4992.webp",
+        "sha256": "5f30208fb44d4992751788b35786fd20a7ded1645f162d2d29212cdbdeae6a58"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r032-fr-98d104634ea027d9.webp",
+        "sha256": "98d104634ea027d927522a92f8d288f0264187caa9dc3cfe6a5d3310d5eb274a"
+      }
+    },
+    {
+      "cardId": 1210,
+      "printingId": "repeat_intrusion_patterns_rip-r033",
+      "printedSpecSHA256": "c4d3d81953c8a30b1352a46caea48e3f5c54147700c8cf390a4efcea5c1041eb",
+      "title": {
+        "de": "Statusbericht anfordern",
+        "en": "Status Report Request",
+        "fr": "Demande de rapport d’état"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r033-de-3bf061dfeda2e6da.webp",
+        "sha256": "3bf061dfeda2e6da8ec7b31db647b957d56c57da451f0b212146fba6eeb6e4dd"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r033-en-25494d6e0b139d10.webp",
+        "sha256": "25494d6e0b139d1062725b3193580d3bbe0953528548863e73e3bd3645990c58"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r033-fr-b4d32dda5ef8fd47.webp",
+        "sha256": "b4d32dda5ef8fd47bb652ba28a0f174dbc86235a59d9fdcd560d596df91bdac0"
+      }
+    },
+    {
+      "cardId": 1211,
+      "printingId": "repeat_intrusion_patterns_rip-r034",
+      "printedSpecSHA256": "189fd9431c888f6c1e127ab4f3214dbdcf2a19ee01e6ffc5648654e49c0d3104",
+      "title": {
+        "de": "Teamarbeit",
+        "en": "Teamwork",
+        "fr": "Travail d’équipe"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-de-970873c869da397a.webp",
+        "sha256": "970873c869da397ae4fa2b152725770db0401c760662ed53af6f1734e0472313"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-en-5a5858044b6ce431.webp",
+        "sha256": "5a5858044b6ce4311a0e22739af210b8d1d7237e65f026c68a24395a13b52dc0"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r034-fr-49cd0a74eb550896.webp",
+        "sha256": "49cd0a74eb5508965b393126a91d9ec99032cd4bfaa8b8b5f970fbe24e54e4e4"
+      }
+    },
+    {
+      "cardId": 1212,
+      "printingId": "repeat_intrusion_patterns_rip-r035",
+      "printedSpecSHA256": "2fe0943f337e1e57ea3ff58d08cbdffcd21a1ac220708165eea10974683b86f0",
+      "title": {
+        "de": "Hardware zum Paketpreis",
+        "en": "True-Value Hardware Bundle",
+        "fr": "Lot de matériel à prix réduit"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-de-516e3f8f1e61c84c.webp",
+        "sha256": "516e3f8f1e61c84c3e5018ca3375dd893c09257d7d1f1715fd707d332a0810cf"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-en-d8966b48df8d2818.webp",
+        "sha256": "d8966b48df8d2818e8e11092a746f8ade297443ed0af971e5153269db17ebc63"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r035-fr-3e7268edefd51b3e.webp",
+        "sha256": "3e7268edefd51b3ee33e9936e767eb66e600d300e0a9fcf77f73934f892a34fa"
+      }
+    },
+    {
+      "cardId": 1213,
+      "printingId": "repeat_intrusion_patterns_rip-r036",
+      "printedSpecSHA256": "aeb6a2779a9020e0ee67cbdff19d226a184deafe2015819695a058fa24e4887a",
+      "title": {
+        "de": "Gerüchte von der Straße",
+        "en": "Word on the Street",
+        "fr": "La rumeur court"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-de-b7c573cb5140cade.webp",
+        "sha256": "b7c573cb5140cade7aaf4332be91f9793561a552fc76f38433c4b4b05685417f"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-en-aba83b690b9b928c.webp",
+        "sha256": "aba83b690b9b928c5ae1a53570f1a0da9be69ac82c5d3a13a6f73883a051f31a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r036-fr-634a9ca654496aec.webp",
+        "sha256": "634a9ca654496aec1c3daba46564b8283b150bc34269f3d9dbd24dede1d76168"
+      }
+    },
+    {
+      "cardId": 1214,
+      "printingId": "repeat_intrusion_patterns_rip-r037",
+      "printedSpecSHA256": "f9691b529da67b7ddd511b85cde0c5b4c431445a37323496b12e8ab651a433d8",
+      "title": {
+        "de": "Adaptek™ 2100",
+        "en": "Adaptek™ 2100",
+        "fr": "Adaptek™ 2100"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r037-de-a7dbc88842fa0e20.webp",
+        "sha256": "a7dbc88842fa0e2059febefaecd023f3d1ddd193e33ad8a65a51389825dcedf8"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r037-en-95f41082a0a989f8.webp",
+        "sha256": "95f41082a0a989f884f32d6b069ca160d70b52185737c7127c5dc02a8a0e89f7"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r037-fr-759c72bcc75479dd.webp",
+        "sha256": "759c72bcc75479ddb236655c680e513bd59ddc2df0b6cbcaa6e9847fd03d77bc"
       }
     },
     {
       "cardId": 1215,
       "printingId": "repeat_intrusion_patterns_rip-r038",
-      "printedSpecSHA256": "93c34d7670fe17dc4578fcd151aec319074951637cf5207fc3a91ef4fa74dfaf",
-      "title": { "de": "Bio-Status Implants", "en": "Bio-Status Implants" },
+      "printedSpecSHA256": "603da2cea697a3df5b8450d7ec9482bfb0804c4cc2ede3b9e495d0603be81bb2",
+      "title": {
+        "de": "Bio-Status-Implantate",
+        "en": "Bio-Status Implants",
+        "fr": "Implants de suivi biologique"
+      },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-de-68ceefa533aba377.webp",
-        "sha256": "68ceefa533aba3776c15465e576246c3e9d09f5a42065bd91eef494d459e5edf"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-de-e243cc90ceafd136.webp",
+        "sha256": "e243cc90ceafd13626a2ddeb568fef15a5d08e742837306086e9799c6812ce5c"
       },
       "en": {
         "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-en-3d1a94aef420e97e.webp",
         "sha256": "3d1a94aef420e97e18c39630179c96d37ecba18a57bcb2eba97e3d67b195fbfa"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r038-fr-111c0828a2ff6c0f.webp",
+        "sha256": "111c0828a2ff6c0f77459444ed316b87585dc52b90bffd562a01750e0e4a1885"
+      }
+    },
+    {
+      "cardId": 1258,
+      "printingId": "repeat_intrusion_patterns_rip-r054",
+      "printedSpecSHA256": "52473360f70efb21dec8329a7608af63d26d5b801737f9ffadae1d382903ce5d",
+      "title": {
+        "de": "Derek, Straßenronin",
+        "en": "Derek, Street Ronin",
+        "fr": "Derek, rônin des rues"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-de-0e7c95ef9a14e28b.webp",
+        "sha256": "0e7c95ef9a14e28b354b041c5a8136416db07ef0bcf214a022314190ae2a1a44"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-en-6632130cd2353bb0.webp",
+        "sha256": "6632130cd2353bb05ef02deae8570c3252333da1d3098343a20920d7950d4f15"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r054-fr-bb861d2c41a842d9.webp",
+        "sha256": "bb861d2c41a842d900f7c3159e5685e47b0ba19e76d80dde28c9ecace1cf58cd"
+      }
+    },
+    {
+      "cardId": 1259,
+      "printingId": "repeat_intrusion_patterns_rip-r045",
+      "printedSpecSHA256": "ca2d45ff755a426c843cc2dab8d072f50f437f910440fff2b467924fc43d5261",
+      "title": {
+        "de": "WuTech-Speicherprototyp",
+        "en": "WuTech Memory Prototype",
+        "fr": "Prototype de mémoire WuTech"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-de-6f714745b7df27dd.webp",
+        "sha256": "6f714745b7df27dd84880a409492e6d59e65ea8b8623f3109aa7f3aec74466c2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-en-2c711d15eb6e3e28.webp",
+        "sha256": "2c711d15eb6e3e283083e62362f5619853df2e521a51bdbd6b2ea06750b6362b"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r045-fr-7898fe16b5cbb4cb.webp",
+        "sha256": "7898fe16b5cbb4cb0b3f3c547348cb8be778376dad7f2c1fe96d6c82e9828cd7"
+      }
+    },
+    {
+      "cardId": 1260,
+      "printingId": "repeat_intrusion_patterns_rip-r046",
+      "printedSpecSHA256": "60c1cf9399441d6a5c3706d0289b8c2ec3ee070b73d1ea986d996a38f2397b64",
+      "title": {
+        "de": "ZZ37-Speedchip-Prototyp",
+        "en": "ZZ37 Speed Chip Prototype",
+        "fr": "Prototype de puce accélératrice ZZ37"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-de-4fe375e6290dff6d.webp",
+        "sha256": "4fe375e6290dff6d97d387e1afddad6f70ea68f8a23385bf1e53eadd0fe2f882"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-en-1d1fb94943853c9a.webp",
+        "sha256": "1d1fb94943853c9a5f528179e4a522a0f8697f651e0d0e87cd529815eb6d3b62"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r046-fr-5022d2736809156b.webp",
+        "sha256": "5022d2736809156b6d5236be6abcecadd126953a4bf90e36ab77dd43beaa67c4"
+      }
+    },
+    {
+      "cardId": 1261,
+      "printingId": "repeat_intrusion_patterns_rip-r049",
+      "printedSpecSHA256": "482c5c9980ba274147d929e97d335230bf2de2e6952d3ca85cedf85a0c302ddb",
+      "title": {
+        "de": "Blackball, Rockstar",
+        "en": "Blackball, Major Rocker",
+        "fr": "Blackball, star du rock"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r049-de-76b419979796a232.webp",
+        "sha256": "76b419979796a2322de7d29fe17027c739a4b73a04ecaad1bbfbd81d9abf1530"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r049-en-e20c70996530d8cb.webp",
+        "sha256": "e20c70996530d8cbc8c48db0357c354a0d247d4804ede45bc4a7958c61b29a09"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r049-fr-6fb783bd84fd34aa.webp",
+        "sha256": "6fb783bd84fd34aad3611957766f8193c22592aa52289520b55f0e407ab94b17"
+      }
+    },
+    {
+      "cardId": 1262,
+      "printingId": "repeat_intrusion_patterns_rip-r051",
+      "printedSpecSHA256": "b49c0747c8dcf78e4c83db3e6722718edd544641aae486457a97ae8b385797a3",
+      "title": {
+        "de": "Chuck Lie, Kriminalbeamter",
+        "en": "Chuck Lie, Police Detective",
+        "fr": "Chuck Lie, inspecteur de police"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r051-de-f46ccb9105553a73.webp",
+        "sha256": "f46ccb9105553a73e323194ba4a99082aaa4b62c8981e239c9f871dccaead0fc"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r051-en-796351451143e8ae.webp",
+        "sha256": "796351451143e8aed7a4df42949e44e94dfaaa2ae33a89ca5da73cb0d54c24b0"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r051-fr-50d2fdb41ae1f99b.webp",
+        "sha256": "50d2fdb41ae1f99bf850519b4580e8334af0ab8ed64af535e668f639fbaa04f0"
+      }
+    },
+    {
+      "cardId": 1263,
+      "printingId": "repeat_intrusion_patterns_rip-r052",
+      "printedSpecSHA256": "ca915aae56c34ada4be0574c25065144fd935602b509c9c64840fb91897bd524",
+      "title": {
+        "de": "Clyton, Elite-Solo",
+        "en": "Clyton, Elite Solo",
+        "fr": "Clyton, solo d’élite"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r052-de-d3c2dcae55b0f2b7.webp",
+        "sha256": "d3c2dcae55b0f2b75c6fe7be9eaf3128cc630d1a4ba3f2fa2d95418e88be97a8"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r052-en-9fbdeedcf8fa5ced.webp",
+        "sha256": "9fbdeedcf8fa5cede2bb0163c88f5cdff86cb0e16ef856c448af24f8501cdfab"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r052-fr-3838d58d6331ea47.webp",
+        "sha256": "3838d58d6331ea4713dee85e9cccff41ccb419840d33f2f9b027b13ee055e868"
+      }
+    },
+    {
+      "cardId": 1264,
+      "printingId": "repeat_intrusion_patterns_rip-r056",
+      "printedSpecSHA256": "ba3d5fc8b8686c47bff21e32bbce54f29724e65fb980f38ea0c644284f41a359",
+      "title": {
+        "de": "Gwen Pyro, Medienstar",
+        "en": "Gwen Pyro, Media Personality",
+        "fr": "Gwen Pyro, vedette des médias"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r056-de-fe86b7c4470e0c83.webp",
+        "sha256": "fe86b7c4470e0c8377b36369ad0ff85bc9a83b61a1d9da783ccc7f03abc1edcc"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r056-en-d634ab4568ba7859.webp",
+        "sha256": "d634ab4568ba7859ae66206506f5e250afd3662924ce808554b71519570ee794"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r056-fr-588cf4b69ab6db04.webp",
+        "sha256": "588cf4b69ab6db041f551624ba1fe780e2f01a04b7c8d5d6bff636687de46592"
+      }
+    },
+    {
+      "cardId": 1265,
+      "printingId": "repeat_intrusion_patterns_rip-r074",
+      "printedSpecSHA256": "2f80eb28bc48379079966c407c4231a269a38e385581e46d9b0cf6d926085bb0",
+      "title": {
+        "de": "Weasel, Straßenpunk",
+        "en": "Weasel, Street Punk",
+        "fr": "Weasel, punk des rues"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r074-de-1b2038770d4aab73.webp",
+        "sha256": "1b2038770d4aab7305068f66f4a0b5e827f732e58c6f682a93948798c235ee78"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r074-en-31d0192bea034e80.webp",
+        "sha256": "31d0192bea034e805984871d09d26854fcc64bd582539c784a3ede128dc09087"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r074-fr-e756794d98c0f4c5.webp",
+        "sha256": "e756794d98c0f4c5a69af398b4e18d88332aa244a980dd6de244dc9cc8c2aede"
+      }
+    },
+    {
+      "cardId": 1266,
+      "printingId": "repeat_intrusion_patterns_rip-r047",
+      "printedSpecSHA256": "e4e9a6794b6e3abf72b1ec6b6e448e9b2d370313c4f6122e62850f113e9ca27e",
+      "title": {
+        "de": "Angel Gibson, Polizeichef",
+        "en": "Angel Gibson, Police Chief",
+        "fr": "Angel Gibson, chef de la police"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-de-562eb5c7c5dca87c.webp",
+        "sha256": "562eb5c7c5dca87c570883bf3a8d6e5b5892fe72ee2defe451534ec225615cf8"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-en-0c13f47d3da25cad.webp",
+        "sha256": "0c13f47d3da25cadf1e5b33ef932426f08f89ddaf08fa03349f777a672216903"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-fr-94ae3750c2c7bbcf.webp",
+        "sha256": "94ae3750c2c7bbcfbd331a9a65aeca549a7b5452fb46d096cd32978a6c4d1d06"
+      }
+    },
+    {
+      "cardId": 1267,
+      "printingId": "repeat_intrusion_patterns_rip-r050",
+      "printedSpecSHA256": "26359debf33ae2e92a48c8290790afcdc795077b74157e90ca3e052e9093d469",
+      "title": {
+        "de": "Bootstrap, abtrünniger Sysop",
+        "en": "Bootstrap, Rogue Sysop",
+        "fr": "Bootstrap, administrateur renégat"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-de-6131d369da3deb34.webp",
+        "sha256": "6131d369da3deb34a998a63573edb1cf8aa8d2430917a85089e39eb5a38d31be"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-en-ff63aed181f8446a.webp",
+        "sha256": "ff63aed181f8446aaf822a1def28b1517e47bd3c95bdfb5191fd0c8eb59c77a1"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r050-fr-0ca96eacbb0c352b.webp",
+        "sha256": "0ca96eacbb0c352b013c224567dfa0601bddd31e62538d47c1c948876c47529a"
+      }
+    },
+    {
+      "cardId": 1268,
+      "printingId": "repeat_intrusion_patterns_rip-r057",
+      "printedSpecSHA256": "bbfc779ff34023bc695f28a2998ca1d1a4541d683c52e2278d044a064e9031dd",
+      "title": {
+        "de": "Hardwired, Ripperdoc",
+        "en": "Hardwired, Ripperdoc",
+        "fr": "Hardwired, chirurgien clandestin"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-de-b8bf6bfa2ceae251.webp",
+        "sha256": "b8bf6bfa2ceae25137ec5e0cc3ecbe3ecfe48489a336d19749c932976104c6bc"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-en-b68f4f132702a5b0.webp",
+        "sha256": "b68f4f132702a5b0c3bd20373f7ae01e35a9bcadcad20904f765a3849d5861d5"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r057-fr-37ab9b3cd3695d89.webp",
+        "sha256": "37ab9b3cd3695d8986063068c761dc3e9351ec7ca7097869aa414cf119c49e7f"
+      }
+    },
+    {
+      "cardId": 1269,
+      "printingId": "repeat_intrusion_patterns_rip-r066",
+      "printedSpecSHA256": "42c1fdbda059db05ce7f640ed97251fd989f5b1224785516533332c75b1dcd5a",
+      "title": {
+        "de": "Poppy, Konzertrockerin",
+        "en": "Poppy, Concert Rocker",
+        "fr": "Poppy, rockeuse de scène"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-de-6513c930cbb4e436.webp",
+        "sha256": "6513c930cbb4e43615dcf427cfb103649c95658ce852ffe08b647f82999899f7"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-en-a9ea4d4b99d09487.webp",
+        "sha256": "a9ea4d4b99d094875a2d4cf3c7319d79aed39b5b7b3d0eb4e4f28f1bfa1d2c5a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r066-fr-79c8902486490342.webp",
+        "sha256": "79c89024864903420007b9bee492dc85c67225a077d991fe820aa15d64ae34bc"
+      }
+    },
+    {
+      "cardId": 1270,
+      "printingId": "repeat_intrusion_patterns_rip-r069",
+      "printedSpecSHA256": "5c5070062120c62ddd0b66e2845a84fcbcc291af4cf42a6430b3f26f40e404c4",
+      "title": {
+        "de": "Thane Kent, leitender Ingenieur",
+        "en": "Thane Kent, Senior Engineer",
+        "fr": "Thane Kent, ingénieur principal"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-de-73c4a9e50e3b525c.webp",
+        "sha256": "73c4a9e50e3b525cb264ac1677008fa031b08732e2a0ff31c77a302b37d237b3"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-en-2a68fceaf2336937.webp",
+        "sha256": "2a68fceaf233693729194937943735f77b1498c352fb273523f3d9e0dd883559"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-fr-bcbae3140756505e.webp",
+        "sha256": "bcbae3140756505e81b6b538a0795a662e06e32a58b362593f561675154f795c"
+      }
+    },
+    {
+      "cardId": 1271,
+      "printingId": "repeat_intrusion_patterns_rip-r070",
+      "printedSpecSHA256": "e1f08c2339a1f874e2d26713b0aba5904a51a892bb0885258fa3ecb63fa21547",
+      "title": {
+        "de": "Der europäische Schauplatz",
+        "en": "The EuroTheater",
+        "fr": "Le théâtre européen"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r070-de-1e2d9ecdc6e65040.webp",
+        "sha256": "1e2d9ecdc6e6504071cf5dcdf62cef2affe168a2d911976d5fb17d0f61cc1dbd"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r070-en-851464ed0bc01de5.webp",
+        "sha256": "851464ed0bc01de58deee138b0c9bcccc1cdc4be6945f50521580005bc6f2ed1"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r070-fr-b1546f709efdd9ea.webp",
+        "sha256": "b1546f709efdd9ea6d95c853e46362c4cfc91fb7cc68392c52d3108be3b71579"
+      }
+    },
+    {
+      "cardId": 1272,
+      "printingId": "repeat_intrusion_patterns_rip-r071",
+      "printedSpecSHA256": "ef396cd22a8036506d5e5dc6b640f80940d6817aa3c6862372ea7a17e1ec3d54",
+      "title": {
+        "de": "Der Rostgürtel",
+        "en": "The Rustbelt",
+        "fr": "La ceinture de rouille"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-de-3f9a3bd23e8b9bcf.webp",
+        "sha256": "3f9a3bd23e8b9bcf824439ed21ce8fcf76435fa29ffd29919c31b52da8b7004a"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-en-599e72636e1e8258.webp",
+        "sha256": "599e72636e1e8258e0148d212c29731e89952e24a9ccf5ea61b9333257e5567c"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r071-fr-fb5436fe8ff8f48c.webp",
+        "sha256": "fb5436fe8ff8f48c96123e126913920ca6b4c992211c415020f0d38a542f3dbe"
+      }
+    },
+    {
+      "cardId": 1273,
+      "printingId": "repeat_intrusion_patterns_rip-r072",
+      "printedSpecSHA256": "463cfdabbae0efceb566deb121e776117d4ea3eac2f4f52ff6e5b5d5edd3b905",
+      "title": {
+        "de": "Das Ödland",
+        "en": "The Wasteland",
+        "fr": "Les terres dévastées"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-de-d643c81e15b28845.webp",
+        "sha256": "d643c81e15b28845c3aca83d88706b6a8439f3af67515390c0a63f51a505f0f2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-en-04988acfdbe5b57d.webp",
+        "sha256": "04988acfdbe5b57d4d912a1d0cb1a2861514820329d9c802838fe5cab3c93dbc"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r072-fr-7f5e04434318ba6c.webp",
+        "sha256": "7f5e04434318ba6c26c91d4ca324e9b1c12778816425644ab8f1f8a2f08327e4"
+      }
+    },
+    {
+      "cardId": 1274,
+      "printingId": "repeat_intrusion_patterns_rip-r073",
+      "printedSpecSHA256": "68212df3533333535a85998bb184a4750cc213cb009ee4f857b065f1d07ada27",
+      "title": {
+        "de": "Tokio-Chiba",
+        "en": "Tokyo-Chiba",
+        "fr": "Tokyo-Chiba"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-de-61433947ce75194c.webp",
+        "sha256": "61433947ce75194c33431508623d2500ef99f20e680fc94f186525b11390a7f3"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-en-4b4a39c2b310e758.webp",
+        "sha256": "4b4a39c2b310e758d109c7d380dc5f79edbb997377c9ad248554ac4b44818c8e"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r073-fr-3531929c240ce2c6.webp",
+        "sha256": "3531929c240ce2c619f1562bde3b634fcac1ee9dd26cbd8f4c6a18935181f8a6"
+      }
+    },
+    {
+      "cardId": 1275,
+      "printingId": "repeat_intrusion_patterns_rip-r077",
+      "printedSpecSHA256": "fc16a8f269335363f021a0e162f43276e59250dfce409d0377e8c398d54001fa",
+      "title": {
+        "de": "Wu, Redaktionsreporter",
+        "en": "Wu, Staff Reporter",
+        "fr": "Wu, journaliste de la rédaction"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-de-1da33a6c4b86cb04.webp",
+        "sha256": "1da33a6c4b86cb0410ac281b175016778cd54bb978d9ac425579b96ba69fa75b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-en-0f6f42e6ac2f8194.webp",
+        "sha256": "0f6f42e6ac2f81945776935522913e69a12d0b07c6830653a7e258831dfb778c"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r077-fr-313387cb30c96286.webp",
+        "sha256": "313387cb30c96286c0cdcf19cd455cba73cc947b26a0fde8467d9a169dac99d4"
+      }
+    },
+    {
+      "cardId": 1276,
+      "printingId": "repeat_intrusion_patterns_rip-r043",
+      "printedSpecSHA256": "774781218c757c942dc1efceba82b957001073c474caba2b5c4007dd371be6ca",
+      "title": {
+        "de": "Video-Fernschnittstelle",
+        "en": "Remote Video Interface",
+        "fr": "Interface vidéo à distance"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-de-d81ab99037219167.webp",
+        "sha256": "d81ab99037219167869336d69552ca2c0986c4e76381c0daa2d7115a812cf101"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-en-d36d2f1571485753.webp",
+        "sha256": "d36d2f1571485753885cf04beff06e6d845e8615fbc00133a1d48e7c9392b623"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r043-fr-da36be089a95de7e.webp",
+        "sha256": "da36be089a95de7ee84430667b92d354b92630bd55a015e1f32b369b8e5a72b1"
+      }
+    },
+    {
+      "cardId": 1277,
+      "printingId": "repeat_intrusion_patterns_rip-r039",
+      "printedSpecSHA256": "f126422f2eff246a9db2c067ee41ac68ab24667f6c352e60249df4eb158453b6",
+      "title": {
+        "de": "Celeritine™-Autoinjektor",
+        "en": "Celeritine™ Auto-Inject",
+        "fr": "Auto-injecteur Celeritine™"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-de-3950b554724705f0.webp",
+        "sha256": "3950b554724705f0fca47f94de7ba0617aef1af02c736eb9677ca7e10f48e4bd"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-en-391a43663db792ef.webp",
+        "sha256": "391a43663db792efdd9d7ab40365ba89e046f8932566b0abc3091db0d7850b09"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r039-fr-aa6e93a54bf09391.webp",
+        "sha256": "aa6e93a54bf093912f0746fc2ee493a6b7a2b0bd3a5506360a348e34c3ca9f02"
+      }
+    },
+    {
+      "cardId": 1278,
+      "printingId": "repeat_intrusion_patterns_rip-r041",
+      "printedSpecSHA256": "da10c5da2a2e5fc8b7ec53e2504ecb69f8e85937934cc59316e89502bf5c2b4d",
+      "title": {
+        "de": "Schnittstellenerweiterung",
+        "en": "Interface Upgrade",
+        "fr": "Mise à niveau de l’interface"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-de-c82815a855054060.webp",
+        "sha256": "c82815a8550540602baf1e70a254f81e495deb839f8fd830cbf40f3c48f65ad5"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-en-f7918d4026dd0aa9.webp",
+        "sha256": "f7918d4026dd0aa9aaaf33a5a05a52daf35b59c4d43eb8088ff071c505227090"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r041-fr-762db85d9e670fe1.webp",
+        "sha256": "762db85d9e670fe1063bb8ffcc4f665e8935bf346630a8cc505358042a53e6ea"
+      }
+    },
+    {
+      "cardId": 1279,
+      "printingId": "repeat_intrusion_patterns_rip-r044",
+      "printedSpecSHA256": "e8aa7410cfae5d4b5b9534f0a4da82aae364474fe9a5cad774748fc2433d0503",
+      "title": {
+        "de": "Hautinduktionselektroden",
+        "en": "Skin Inductance 'Trodes",
+        "fr": "Électrodes à induction cutanée"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-de-8badfe9c44b5743e.webp",
+        "sha256": "8badfe9c44b5743e42bd1c6c56fdd577b4e847fa841e1ef5b52fdf2d34261223"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-en-812b19844388cb12.webp",
+        "sha256": "812b19844388cb12eb2f8fdb08d7481a7acc0a78e0ba0fc4c48d9ea875750fc6"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r044-fr-af2b057a4ecc7ac6.webp",
+        "sha256": "af2b057a4ecc7ac669374787c3bfdea99a5b6629440d2c1d44f3dba9d044befc"
+      }
+    },
+    {
+      "cardId": 1280,
+      "printingId": "repeat_intrusion_patterns_rip-r061",
+      "printedSpecSHA256": "5bd9e3245f469741fa4fde9df7ee2f0fdfa27743eeadc405f2ef812fc42e5bb1",
+      "title": {
+        "de": "Das Leben ist schön",
+        "en": "Life is Good",
+        "fr": "La vie est belle"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-de-5362511fb95f773c.webp",
+        "sha256": "5362511fb95f773cf42ee14771a282f44aa1ac69488a29477784a429d97a6adc"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-en-2562a43509cba013.webp",
+        "sha256": "2562a43509cba0134d50d72199bb86915a262b24416c12691a90bd3a60f3f848"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r061-fr-bb99fba29a493a42.webp",
+        "sha256": "bb99fba29a493a4248b67dc537b3782f3d38ef42287e172b6af54da9dc347e1b"
+      }
+    },
+    {
+      "cardId": 1281,
+      "printingId": "repeat_intrusion_patterns_rip-r048",
+      "printedSpecSHA256": "349971930ba83c9ac46df30dc7acfd6f68fa75d4ffb52bb15679a585b0e369e1",
+      "title": {
+        "de": "Arasaka-Lizenz",
+        "en": "Arasaka License",
+        "fr": "Licence Arasaka"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-de-c2ae015b18b3c261.webp",
+        "sha256": "c2ae015b18b3c261ff6595d7351859e7f925500d1a0a4ea56e86959f951c300b"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-en-838ecf6b8bc861a1.webp",
+        "sha256": "838ecf6b8bc861a13954d7a4cf8305201152aa843d9338d4f6767bcd63d3ec09"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r048-fr-456e2861dbcf8dfb.webp",
+        "sha256": "456e2861dbcf8dfb0dee677ed9ef8b1d5ca871a99c7f4b49b7a0585090cf3c73"
+      }
+    },
+    {
+      "cardId": 1282,
+      "printingId": "repeat_intrusion_patterns_rip-r053",
+      "printedSpecSHA256": "0ec32adad0373b98bf97f494b528db24af9e375aafb28024d15cfd4ebc3c5f9e",
+      "title": {
+        "de": "Danshi-Lizenz",
+        "en": "Danshi License",
+        "fr": "Licence Danshi"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-de-b241752f5940223c.webp",
+        "sha256": "b241752f5940223cdba6983c27d1d09d594a1664f99b964a2a65c1e2dd8ad9e3"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-en-a2f547d1f88130d7.webp",
+        "sha256": "a2f547d1f88130d77efcdb05a643057c8d1bea6cbeb9d4cd75c54834503c080c"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r053-fr-2b2756ff19042f34.webp",
+        "sha256": "2b2756ff19042f34903c4d843566edd576f6303d20c58436fd81f885efb84d81"
+      }
+    },
+    {
+      "cardId": 1283,
+      "printingId": "repeat_intrusion_patterns_rip-r059",
+      "printedSpecSHA256": "98d96771e7e8ec8b52010718169ce0a3e4678d7adec8202da693511cd21d80d0",
+      "title": {
+        "de": "Infocomp-Lizenz",
+        "en": "Infocomp License",
+        "fr": "Licence Infocomp"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-de-62669826e47a5179.webp",
+        "sha256": "62669826e47a51798be3f5f0de867d2fdb293d33ab4d66f745179503353c68a7"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-en-bcd73d4a33fbf743.webp",
+        "sha256": "bcd73d4a33fbf74362f32b5fbf1e969e8fb3d9a818d301cc8a8eb2ce8d274e08"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r059-fr-ac76536cf43da75f.webp",
+        "sha256": "ac76536cf43da75f83491c0afd5e75f7dc496d8f3dcebf70aeeeca9b38eaf247"
+      }
+    },
+    {
+      "cardId": 1284,
+      "printingId": "repeat_intrusion_patterns_rip-r064",
+      "printedSpecSHA256": "8b7a0a4a1f99d33c38509690341ed9727acc12e6180397ac8f209f94e3821ecd",
+      "title": {
+        "de": "Microtech-Lizenz",
+        "en": "Microtech License",
+        "fr": "Licence Microtech"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-de-3bb806e542e2cf1b.webp",
+        "sha256": "3bb806e542e2cf1b4ee92549aedfa7b1e72a42fab0cc25b59a67d07d3e511960"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-en-4abf37f824d6700b.webp",
+        "sha256": "4abf37f824d6700bb97cda651fd0672cd51de75bf462a81d5374f2a5a58cee94"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r064-fr-8b8b714947b3b7a7.webp",
+        "sha256": "8b8b714947b3b7a767b2932f479a6b11e92ec1f812eca8ae2941372de022ebe4"
+      }
+    },
+    {
+      "cardId": 1285,
+      "printingId": "repeat_intrusion_patterns_rip-r076",
+      "printedSpecSHA256": "1201ee862f47ce89ec44681c5eb80f54d32ea4962ab4e8f1abda1ed25ab671fb",
+      "title": {
+        "de": "WorldSat-Lizenz",
+        "en": "WorldSat License",
+        "fr": "Licence WorldSat"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-de-93c7dcf2dbc53f0d.webp",
+        "sha256": "93c7dcf2dbc53f0d7c2a24a15fdffd93b9af762d4c15c8e52de6392c82cefc0f"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-en-66b4f9740897f450.webp",
+        "sha256": "66b4f9740897f45053e6c013be8591b531b5098e95f9807187cc55cd0f3f037e"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r076-fr-494dc6a71636b847.webp",
+        "sha256": "494dc6a71636b84726e534572e26425511c6c301ef69d32156d07ada4b40bbc0"
+      }
+    },
+    {
+      "cardId": 1286,
+      "printingId": "repeat_intrusion_patterns_rip-c047",
+      "printedSpecSHA256": "aa0d2e7f6e366f9125adda920c948e67b2706eb50e98691e4dfeab8cdc7809b6",
+      "title": {
+        "de": "Schmiergeld",
+        "en": "Corporate Payoff",
+        "fr": "Pot-de-vin"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-de-39d9c774ba95bdb4.webp",
+        "sha256": "39d9c774ba95bdb44aacaee985eba28bdaba6575831750bf69a685ad59b7e0b6"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-en-d7ccab7154a07eac.webp",
+        "sha256": "d7ccab7154a07eacda04dfdc8be52e97a210f7f2d0a5f6e0e6334daff24965c3"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c047-fr-565f17f60d99f14c.webp",
+        "sha256": "565f17f60d99f14c830674c69dda1e89cc64a6a54d6f3a515b77a68ba61a9fc7"
+      }
+    },
+    {
+      "cardId": 1287,
+      "printingId": "repeat_intrusion_patterns_rip-c046",
+      "printedSpecSHA256": "cae843b5013dec7421d06fc159bc05a7c455a88e61800cbd8697953268a3ffa5",
+      "title": {
+        "de": "Bestechung durch den Konzern",
+        "en": "Corporate Bribery",
+        "fr": "Corruption d’entreprise"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-de-05d8c82381466c31.webp",
+        "sha256": "05d8c82381466c319c47a4421b85fab7e9efaf0a3e56b6a5847907d31ed6dbf8"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-en-7ad80defb3970980.webp",
+        "sha256": "7ad80defb39709809622423a7cb679641f9d38d8ad22ade97c7b4f496cc419ee"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c046-fr-cfc601de8a4dbc12.webp",
+        "sha256": "cfc601de8a4dbc1293bf5b92376a6026ca2d7aafd7004328f9b52025ebe0ff63"
+      }
+    },
+    {
+      "cardId": 1288,
+      "printingId": "repeat_intrusion_patterns_rip-c051",
+      "printedSpecSHA256": "76da68c8543f7a027c6d23c6a1a7fcc23847dac2d9338765daef5232a245c006",
+      "title": {
+        "de": "Allgemein bekannt",
+        "en": "Public Knowledge",
+        "fr": "De notoriété publique"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c051-de-7e05a1ec77277a45.webp",
+        "sha256": "7e05a1ec77277a450cb6f087c61305d7b62d6fcc0cb0ae110b00c24e02123cd9"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c051-en-91c96b36d2248a47.webp",
+        "sha256": "91c96b36d2248a47c5f8d0ba30d254ddcb9f761e4cc684ce7fcce7e7e5fb3fe3"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c051-fr-8d5f0372c98251ba.webp",
+        "sha256": "8d5f0372c98251ba26103d1b29b8df2d1f0424326446ddb6679acbb590d8d3e4"
+      }
+    },
+    {
+      "cardId": 1289,
+      "printingId": "repeat_intrusion_patterns_rip-r026",
+      "printedSpecSHA256": "99973dc38ac68613d275df7763435872d8107218f117bfd2e6cbfc793935c1e8",
+      "title": {
+        "de": "Verborgene Informationen",
+        "en": "Hidden Information",
+        "fr": "Informations dissimulées"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-de-3905292852d5c231.webp",
+        "sha256": "3905292852d5c2314dcd6834c80f402e6e7c3bb28a540ed555f7f3aa15c44026"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-en-edc600c7c6c0370e.webp",
+        "sha256": "edc600c7c6c0370e547846ff87b68e3300f53a9c9d3e34ca59458b3201d7cb60"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r026-fr-3261df65b6b8b211.webp",
+        "sha256": "3261df65b6b8b2112702f07e91454c29e8b45cbd30702e30e0ee57dc3198dc41"
+      }
+    },
+    {
+      "cardId": 1290,
+      "printingId": "repeat_intrusion_patterns_rip-r031",
+      "printedSpecSHA256": "66e21d763e7434642d25488384d8afeabccf47906216ec068ec24d64b4b82a07",
+      "title": {
+        "de": "Angebot zum Widerruf",
+        "en": "Retraction Offer",
+        "fr": "Offre de rétractation"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-de-f59c37603c3c3c8e.webp",
+        "sha256": "f59c37603c3c3c8ec3edbde3ac180d0a495d627a741154e0ab5e3aadc4e5e656"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-en-27511146408e7382.webp",
+        "sha256": "27511146408e73822fcad9252e892a723fb9e051a1aad5e6dba6bb11c3601427"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r031-fr-f1bf73cc62d01ec8.webp",
+        "sha256": "f1bf73cc62d01ec8842b14121880f89c6d4f9fe4a133931f26efca55cb7e0f0e"
+      }
+    },
+    {
+      "cardId": 1291,
+      "printingId": "repeat_intrusion_patterns_rip-r029",
+      "printedSpecSHA256": "6552686514a578aee1fc13b180a43a0436c9938c29bb14bd8fd667280050a305",
+      "title": {
+        "de": "Insiderverhandlungen",
+        "en": "Insider Negotiations",
+        "fr": "Négociations entre initiés"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-de-3c7ca8177d2717b5.webp",
+        "sha256": "3c7ca8177d2717b50ab8e87085f4fca882a75eeecbc6ddd9bbf974b7da6515f2"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-en-3793f0af1d684aff.webp",
+        "sha256": "3793f0af1d684aff9bd43ed4f59049d5252c0d6368c2e98f4abca8b1145a8d3f"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r029-fr-9dbd69cc80b111c4.webp",
+        "sha256": "9dbd69cc80b111c4b248dd59e8fe3be79b20d11c5743fff12ef0b303b8f25598"
+      }
+    },
+    {
+      "cardId": 1292,
+      "printingId": "repeat_intrusion_patterns_rip-r075",
+      "printedSpecSHA256": "cb86fcfe9f450e7722481627701500ec59c34b18b6c299e845be192758daa732",
+      "title": {
+        "de": "WNS-Lizenz",
+        "en": "WNS License",
+        "fr": "Licence WNS"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-de-abe1041c44715eef.webp",
+        "sha256": "abe1041c44715eef9f5c2a7e24bce7479e97d0faea6c1d0e154f979c20739c8e"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-en-f3b6f1db40231e8b.webp",
+        "sha256": "f3b6f1db40231e8b0e8d6af634b7ed88575bf064859411a2b5d2b1788d739e2a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r075-fr-a06cc93ab72930a9.webp",
+        "sha256": "a06cc93ab72930a9648b9f3d38cc5e90771b3b6f596968e2b6567364ddb7e731"
+      }
+    },
+    {
+      "cardId": 1293,
+      "printingId": "repeat_intrusion_patterns_rip-r058",
+      "printedSpecSHA256": "f0535f988e7cfb54cb9d324864356a67a5830bce8b50ef9dab2053c3d8a1d150",
+      "title": {
+        "de": "Hohler Sieg",
+        "en": "Hollow Victory",
+        "fr": "Victoire illusoire"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-de-8b52fa07ce1bb379.webp",
+        "sha256": "8b52fa07ce1bb3791eff2d155ba36ba7fc9b130b0c5dcc4ec0f89d52c221b392"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-en-c8e355bbbd626a73.webp",
+        "sha256": "c8e355bbbd626a731c12b246a13424a51882ab4926c363ba912e4e4a14c1677a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r058-fr-82ba6f3f9d27d86b.webp",
+        "sha256": "82ba6f3f9d27d86bb015236a383c6d55f29113f26924afddc7255e9514c9ac51"
+      }
+    },
+    {
+      "cardId": 1294,
+      "printingId": "repeat_intrusion_patterns_rip-c052",
+      "printedSpecSHA256": "1503c10ad724c0fd13a8db92419d42288d6e44ed7b65eeb079abc580a985c633",
+      "title": {
+        "de": "Selektiver Rückruf",
+        "en": "Selective Recall",
+        "fr": "Rappel sélectif"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-de-3ad8026049bca79d.webp",
+        "sha256": "3ad8026049bca79d04e1d326fc6a862e47fbacea5110a2f3c585687cec705582"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-en-913a900c6b04d05b.webp",
+        "sha256": "913a900c6b04d05b506dd96d632da29e10e06835f809051a3f213634b8f72f5b"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c052-fr-c9790cfbfbcc923e.webp",
+        "sha256": "c9790cfbfbcc923ed5b6fe3a5bc811efb5c38185ffc62459b839b0bbaaee3413"
+      }
+    },
+    {
+      "cardId": 1295,
+      "printingId": "repeat_intrusion_patterns_rip-c057",
+      "printedSpecSHA256": "37b43c8f34c2246d787d5631163e2f6c742b96aa138fbb4ee32354e38ef88186",
+      "title": {
+        "de": "Zentrale für Schadensbegrenzung",
+        "en": "Damage Control Center",
+        "fr": "Centre de gestion de crise"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-de-eb0c8e2d28d3f10b.webp",
+        "sha256": "eb0c8e2d28d3f10ba177b906e1e7a85f71f9f8022a4a68e0619d2854423840c1"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-en-7a7fd77c9d3cdc01.webp",
+        "sha256": "7a7fd77c9d3cdc01957d33631de6640771d12e77ec4a32b7e6c5fe1b30b5a587"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c057-fr-9170c9ea9c80afee.webp",
+        "sha256": "9170c9ea9c80afee11d052b86013fa20654fab7d18783ea96930b3edb7c57f51"
+      }
+    },
+    {
+      "cardId": 1296,
+      "printingId": "repeat_intrusion_patterns_rip-r063",
+      "printedSpecSHA256": "f6056b80c14925877d53908cc7cd7a9630b8220cacd23e30c585f3931d426dbf",
+      "title": {
+        "de": "Lylewood, freier Techniker",
+        "en": "Lylewood, Private Operator",
+        "fr": "Lylewood, technicien indépendant"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-de-ba24ece1ae258f8e.webp",
+        "sha256": "ba24ece1ae258f8e4284605128f5e45da08fcaae738b0ce5779dab135c4ed2db"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-en-138848a3e0e4ebf5.webp",
+        "sha256": "138848a3e0e4ebf5b1a981ad30f72a71cd66ca27b71618eaf64a424a8980f94b"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r063-fr-7ee93808a2d3c3e8.webp",
+        "sha256": "7ee93808a2d3c3e8207ad66510a1d6444d70999085c6af7b7ae95d523aa8063a"
+      }
+    },
+    {
+      "cardId": 1297,
+      "printingId": "repeat_intrusion_patterns_rip-r065",
+      "printedSpecSHA256": "b1ec695c698985dbf1a71eb0f7f9cd01e330c726456d461fd28dd7c284f1eecc",
+      "title": {
+        "de": "Nash, Nomadenspäher",
+        "en": "Nash, Nomad Scout",
+        "fr": "Nash, éclaireur nomade"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-de-746e992d6022cffe.webp",
+        "sha256": "746e992d6022cffe1245ae5f2bc71629e7403462ae90918d4a26a949ca71a378"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-en-95b6bbeb73d1865b.webp",
+        "sha256": "95b6bbeb73d1865beedcd07b9bf450b69fe3841bf2973c588062cb75310ce959"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r065-fr-b4f6ad8cda64916a.webp",
+        "sha256": "b4f6ad8cda64916a364de677dbb5cd9515676fa911bc4e413853bdd8ea2db1dd"
+      }
+    },
+    {
+      "cardId": 1298,
+      "printingId": "repeat_intrusion_patterns_rip-r055",
+      "printedSpecSHA256": "15c9b40e11a359f74111f751d913e93dcfada5077b63b333b7daddebc3815469",
+      "title": {
+        "de": "EBM-Lizenz",
+        "en": "EBM License",
+        "fr": "Licence EBM"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-de-ad81c12e63fc3c29.webp",
+        "sha256": "ad81c12e63fc3c29b46d017e49774834c6bebcc6f4886c726ed5f3c7b7d433d6"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-en-baefbe108eb0f7b5.webp",
+        "sha256": "baefbe108eb0f7b54e0e453716a9409508f23206d144d1f72b98ec9d71769bd8"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r055-fr-a3ddfaacdea9fdab.webp",
+        "sha256": "a3ddfaacdea9fdab4b76bd89575de9cbf6a927a0d38793983bd9952e067787f3"
+      }
+    },
+    {
+      "cardId": 1299,
+      "printingId": "repeat_intrusion_patterns_rip-r062",
+      "printedSpecSHA256": "c3360928a166d2e1a33d88fcf02828166f98d29c8a49112a8c7a328bb10b2278",
+      "title": {
+        "de": "Linc, Sanitäter",
+        "en": "Linc, Patchman",
+        "fr": "Linc, secouriste"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-de-6f040f549cb4e375.webp",
+        "sha256": "6f040f549cb4e375cd9b29ed9b72817e9338c0a82115860abbc6af17f1453ff7"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-en-8d20e948324c11ce.webp",
+        "sha256": "8d20e948324c11cebc90f67c67226fbb04c52480a91a43ca52b698ade4add992"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r062-fr-45fd92481f21a6a6.webp",
+        "sha256": "45fd92481f21a6a6f20ad42ed8b43ac27cedcd048b324d139c1faa0ddcc51e92"
+      }
+    },
+    {
+      "cardId": 1300,
+      "printingId": "repeat_intrusion_patterns_rip-r068",
+      "printedSpecSHA256": "2266b4b918e543e9d717611e2b48bc4ce79f3ac98325b71e4359eab2015967ea",
+      "title": {
+        "de": "Sev Lotrim, Gangsterboss",
+        "en": "Sev Lotrim, Crime Boss",
+        "fr": "Sev Lotrim, parrain de la pègre"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-de-21a407c03acdc5c6.webp",
+        "sha256": "21a407c03acdc5c61303f806bc45c3be3996254f3161cca9acc905bde2d3aefe"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-en-956cd604d8181963.webp",
+        "sha256": "956cd604d8181963addf20b95ca25c3c26b3a6075e19f686440bd96fb32e033a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r068-fr-c8245db527b4ae60.webp",
+        "sha256": "c8245db527b4ae606c29ae83a519011f114dedb8295f8e40398746aa7c2362c0"
+      }
+    },
+    {
+      "cardId": 1301,
+      "printingId": "repeat_intrusion_patterns_rip-r014",
+      "printedSpecSHA256": "6cf23898e1dc18ae3986e80cf62043a54c26703b1d18f1fc37c7c6883f8ec1db",
+      "title": {
+        "de": "Dauerzugriff",
+        "en": "Perpetual Access",
+        "fr": "Accès permanent"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r014-de-5af6ab5e57fa5732.webp",
+        "sha256": "5af6ab5e57fa57323990231c0415433c18d9d27e7a6c269f67d59dd642a498ba"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r014-en-ac8fd566129d1947.webp",
+        "sha256": "ac8fd566129d19472a9a80b540ca850aebb9b29ad91f09a36fb3139655611a9b"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r014-fr-04223e677f0a4098.webp",
+        "sha256": "04223e677f0a40985bb90ea1ca531005dcd940aed585bda71c3f972a89a5fc9c"
+      }
+    },
+    {
+      "cardId": 1302,
+      "printingId": "repeat_intrusion_patterns_rip-c061",
+      "printedSpecSHA256": "2cec4e06e1aefe52118d71e054e6b841c94bea9f2ecf1e7c7d594d40957c2833",
+      "title": {
+        "de": "Heimtückisches Softwarehaus",
+        "en": "Insidious Software House",
+        "fr": "Éditeur de logiciels sans scrupules"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-de-66946633d9903cfa.webp",
+        "sha256": "66946633d9903cfa8b6462b4b9c4a56d7b6f30f365f421ed17cbed286f26f96e"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-en-4d396765a1d497a3.webp",
+        "sha256": "4d396765a1d497a38ee189c0e3212a7e367f1f6a91dc4f80494d5707e7e8d37a"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c061-fr-79c5f06936a78d99.webp",
+        "sha256": "79c5f06936a78d99ae0ca5d0ec528f869cd849e9f73075ff22668ecd6a930a4f"
+      }
+    },
+    {
+      "cardId": 1303,
+      "printingId": "repeat_intrusion_patterns_rip-c065",
+      "printedSpecSHA256": "25f9bd7f45d86fbea603525383f2e51ee0178b786e89985f56a8b90a7806fb2e",
+      "title": {
+        "de": "Murphy",
+        "en": "Murphy",
+        "fr": "Murphy"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c065-de-f3888340be46dd76.webp",
+        "sha256": "f3888340be46dd7639269925f759ffca32a3717a77cb493241442b4390040fb7"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c065-en-07c1792a0261eee3.webp",
+        "sha256": "07c1792a0261eee39c4499690e1d589a13cd6048bab8b8376fb706e41098e553"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c065-fr-8a16cc3793030a53.webp",
+        "sha256": "8a16cc3793030a531a9ae249cdbcf30e3f474dcdbc326bb5da52462082cf1660"
+      }
+    },
+    {
+      "cardId": 1304,
+      "printingId": "repeat_intrusion_patterns_rip-c068",
+      "printedSpecSHA256": "1e305d95e147e2f407d11f05b94a478f3e485b4316e51e94d715d6810a9d72fb",
+      "title": {
+        "de": "Ressourcenkontrolle",
+        "en": "Resource Control",
+        "fr": "Contrôle des ressources"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c068-de-23fb20fd56fdfba7.webp",
+        "sha256": "23fb20fd56fdfba7b37a65139faab477327477be4f40c81c1355c0aa883253d1"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c068-en-9681543bf4c1f799.webp",
+        "sha256": "9681543bf4c1f799943e2cab8cfdc5a1753482d32f48184084550e81c9d8e594"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c068-fr-61d743a9835d316f.webp",
+        "sha256": "61d743a9835d316fd2e0254652a8fea59fa62944086a9e69ae5b6439d8c89ab2"
+      }
+    },
+    {
+      "cardId": 1305,
+      "printingId": "repeat_intrusion_patterns_rip-c074",
+      "printedSpecSHA256": "f44ac57a61adcef58fc007514d6dc00464f28febb3cdd60d78a0d2db0ff20362",
+      "title": {
+        "de": "Stadtnetz von Roanoke",
+        "en": "Roanoke City Grid",
+        "fr": "Réseau de Roanoke"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c074-de-8a914e6e22c3cbb2.webp",
+        "sha256": "8a914e6e22c3cbb207cde5c2aa1cf9952eafab4a93ae7603cbdbe657e72a0e91"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c074-en-3b736dc5e399a93f.webp",
+        "sha256": "3b736dc5e399a93f189a69d2afee431096b1cbc8a6c9a39b812a96f5e40cc6b1"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c074-fr-acbbaeeb54dfe85c.webp",
+        "sha256": "acbbaeeb54dfe85c401af92daad7908ab35472efba0d81dc728d5294d4d0b38f"
+      }
+    },
+    {
+      "cardId": 1306,
+      "printingId": "repeat_intrusion_patterns_rip-r040",
+      "printedSpecSHA256": "0f60af992c7c24d3cfc28be2460d3fefebeb1aad24cf7e1a1d32497f9bc93722",
+      "title": {
+        "de": "Zugriffsumleitung zum HQ",
+        "en": "HQ Access Shunt",
+        "fr": "Dérivation d’accès vers le HQ"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-de-a7c7397ff8194a3a.webp",
+        "sha256": "a7c7397ff8194a3afe9c2d64c16bd5dadaa536f9c6ae83265d8eec6ffd26103d"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-en-f45fd5da7030eb6d.webp",
+        "sha256": "f45fd5da7030eb6d511514a97040481fd03f71ab21716aa0ac0fd991fc4abd28"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r040-fr-688485674836ddce.webp",
+        "sha256": "688485674836ddcefc0909e2a733edab587f33560eed9009185c38ee1da81e74"
+      }
+    },
+    {
+      "cardId": 1307,
+      "printingId": "repeat_intrusion_patterns_rip-r042",
+      "printedSpecSHA256": "b80920ab09b6d9b81731d1de323fa4690580445d16dae74f5a04a6cae305aa39",
+      "title": {
+        "de": "Zugriffsumleitung zu F&E",
+        "en": "R&D Access Shunt",
+        "fr": "Dérivation d’accès vers la R&D"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-de-e135d14b177602cb.webp",
+        "sha256": "e135d14b177602cb719d3de8d7c0d1f89d8ad64c444b6586b0ee9e853a6ea9e5"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-en-d7a88c052decf364.webp",
+        "sha256": "d7a88c052decf3642adb76afa2da2a8f1219cab260e0bf9889047019d90978e8"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r042-fr-5ad0e7fc1de10de8.webp",
+        "sha256": "5ad0e7fc1de10de8fb1a2972c601e3e0ffcaa913ddfdd6cd6330babf0c725dd4"
+      }
+    },
+    {
+      "cardId": 1308,
+      "printingId": "repeat_intrusion_patterns_rip-c048",
+      "printedSpecSHA256": "ddf4e1d4d628075f12f0747faa4ae1d4fde4882372dd8366c76b16fe71f3be35",
+      "title": {
+        "de": "Cyberpsychose",
+        "en": "Cyber-Psychosis",
+        "fr": "Cyberpsychose"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-de-60b169920e52c6fc.webp",
+        "sha256": "60b169920e52c6fcb9900db94932ad0769ecd744bfc0c55c9100bbcfc2875708"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-en-8a7feb4fdf4ad173.webp",
+        "sha256": "8a7feb4fdf4ad173c838eb2147f64dd851e175e592148abaa2f7cbf380836fd2"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c048-fr-5e85161d0c98f2b0.webp",
+        "sha256": "5e85161d0c98f2b09c4d8f219027fa62d8a164b8796f830d436ab2fbc91224fc"
+      }
+    },
+    {
+      "cardId": 1309,
+      "printingId": "repeat_intrusion_patterns_rip-c076",
+      "printedSpecSHA256": "1ca8bd2563c07ea13dbebcea6c0f78869c5406a51ca0e401f9e65c1a8fd9445c",
+      "title": {
+        "de": "Stadtnetz von Shanghai",
+        "en": "Shanghai City Grid",
+        "fr": "Réseau de Shanghai"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-de-a971696a76a20cec.webp",
+        "sha256": "a971696a76a20cecebd301a225d6e3386ca787c6e5bce625f215f2b08ec7d3ca"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-en-3d38036952b6cf47.webp",
+        "sha256": "3d38036952b6cf47736a6760396ce0903863bf03734c635617e4ef0c72b641c2"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c076-fr-814a949551315c3a.webp",
+        "sha256": "814a949551315c3a00487f96cd17f84d647a9f4fd2b799e4b22d748f7344c256"
+      }
+    },
+    {
+      "cardId": 1310,
+      "printingId": "repeat_intrusion_patterns_rip-c075",
+      "printedSpecSHA256": "1c0ab64a80b41be295eb505aec19f726b1f5e58c6eb25f28ec0cc47d3672a832",
+      "title": {
+        "de": "Scalper Mattison",
+        "en": "Scalper Mattison",
+        "fr": "Scalper Mattison"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-de-55d49d0c931d30e0.webp",
+        "sha256": "55d49d0c931d30e0745bec7a23ce398e91c34f11f5d09865e99742cd40361351"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-en-09be339b1de45b7e.webp",
+        "sha256": "09be339b1de45b7e09174f62381b2931e03a28cf4a62a91d967f51ed4806b224"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c075-fr-7e7ee1398f536113.webp",
+        "sha256": "7e7ee1398f536113e7a9e3935981ca5458bb2b8076807613d2e40e805d45b8ad"
+      }
+    },
+    {
+      "cardId": 1311,
+      "printingId": "repeat_intrusion_patterns_rip-c012",
+      "printedSpecSHA256": "659c1798a9c2cdee14af6cc86a4a88c0b9c8c9f590227aba5e3617e65ac6e01f",
+      "title": {
+        "de": "Arena",
+        "en": "Arena",
+        "fr": "Arène"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-de-91ef2bdb455da7de.webp",
+        "sha256": "91ef2bdb455da7de0f688b41af35ab2f7967f9fad3651771da20587ebf4baee4"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-en-e326a147ad244fe6.webp",
+        "sha256": "e326a147ad244fe66d41b6c2ef6eb9256db724a35b1bb0387113f4354348fad0"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c012-fr-d222e6074b61756e.webp",
+        "sha256": "d222e6074b61756e0f5293976315d3d6905401ea5b2df24254a2081dfee35b6a"
+      }
+    },
+    {
+      "cardId": 1312,
+      "printingId": "repeat_intrusion_patterns_rip-c022",
+      "printedSpecSHA256": "f232798c5a1d9924527511ad31cd06af27dc7143ac05788e1d9116ba003a7f0d",
+      "title": {
+        "de": "Spiegelkabinett",
+        "en": "House of Mirrors",
+        "fr": "Palais des glaces"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-de-c1edc6df0a3d425c.webp",
+        "sha256": "c1edc6df0a3d425cdcde9aba65d182c89257f9708f68648a85ba445135afb522"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-en-cae199cc2328de34.webp",
+        "sha256": "cae199cc2328de340d5191b223eaeea5e8c42f61b6a0667c502d2e8fac827348"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-c022-fr-cd38061ab19e157c.webp",
+        "sha256": "cd38061ab19e157cf1a80ceb0cb25d465dd643bbb32fd67d27a17e962aa22a35"
+      }
+    },
+    {
+      "cardId": 1313,
+      "printingId": "repeat_intrusion_patterns_rip-r016",
+      "printedSpecSHA256": "afe7071242b818948acc06d4177c33b70fafbd24c092306857767c2c0bf91bcd",
+      "title": {
+        "de": "Gewehr",
+        "en": "Rifle",
+        "fr": "Fusil"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r016-de-8750695ce29fe7f2.webp",
+        "sha256": "8750695ce29fe7f2b4260e05a16b140e4f952cbd164972b5938658ce4af00c0e"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r016-en-ccb114662671cc01.webp",
+        "sha256": "ccb114662671cc011a70fec7742ef82db681cbaf3829cf8c022f9aa1309c7580"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r016-fr-01057a0ad15ddc9d.webp",
+        "sha256": "01057a0ad15ddc9d0b0e358fac5d3a861bd3668cc6827c85f52400cd3986a16a"
+      }
+    },
+    {
+      "cardId": 1314,
+      "printingId": "repeat_intrusion_patterns_rip-r060",
+      "printedSpecSHA256": "6711c9e6b6ced5f6a864105a121983ef4287f07dc0e1a69ae45b67b3d1a2cefd",
+      "title": {
+        "de": "Interna",
+        "en": "Inside Information",
+        "fr": "Informations privilégiées"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-de-d51839b557bd24b0.webp",
+        "sha256": "d51839b557bd24b06367f9bb47bf2233f2e54413d6e7facbbbb8ef39a69d0554"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-en-c693650c0e67d46e.webp",
+        "sha256": "c693650c0e67d46e3ca6f2112f483241d56ec3e174b0c51753bcf868a2e2e10e"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r060-fr-30bfe5d41efcd833.webp",
+        "sha256": "30bfe5d41efcd8338b93f2ccffe9a54ea2cadf18177e0e6e22acc34d3dcb19b2"
+      }
+    },
+    {
+      "cardId": 1315,
+      "printingId": "repeat_intrusion_patterns_rip-r067",
+      "printedSpecSHA256": "4bcaabc5763cd58cdc7cb9116960ff75484b162eb44e60276e138593d14c0fa2",
+      "title": {
+        "de": "Roberto, unübersehbarer Hacker",
+        "en": "Roberto, Obvious Hacker",
+        "fr": "Roberto, pirate peu discret"
+      },
+      "de": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-de-39bfb39ae804427a.webp",
+        "sha256": "39bfb39ae804427a6fb5a1580cf52ed3a8dda852bcd19fa4a606aeb9d6c4952f"
+      },
+      "en": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-en-fd561e3ddfb21789.webp",
+        "sha256": "fd561e3ddfb21789e965419bb203ad3570aa9c40ea953f78fd5977e3b4ffa13d"
+      },
+      "fr": {
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r067-fr-d7095a1ddd2ac8ca.webp",
+        "sha256": "d7095a1ddd2ac8cabeaed76c49637f6a6d6d1098561963800ca70119efeb384c"
       }
     }
   ]

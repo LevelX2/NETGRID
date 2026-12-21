@@ -1,9 +1,14 @@
+import { CORP_ARCHIVES_ICE_HOST_REZ } from "./corp-archives-ice-host-rez";
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
+import { corpMayRezWithPrintedRestriction } from "./corp-printed-rez-restrictions";
 import {
   corpRezSubtypeChoices,
   startCorpRezSubtypeChoice,
 } from "./corp-rez-subtype";
 import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
 import { quoteCorpRezCost } from "../payment/corp-rez-cost";
+import { loadCounterReserveOnRez } from "../../mechanics/ice-counter-reserve";
 import { recordCorpRezState } from "./corp-rez-state";
 import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
 import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
@@ -131,6 +136,17 @@ export function rezCard(
   },
 ): boolean {
   const definition = host.cards.definitionFor(cardId);
+  if (definition.type === "ice" && isTurnDerezLocked(host.state, cardId))
+    throw Error("corp_ice_rez_locked_until_runner_turn_end");
+  if (definition.type === "ice" && host.state.run?.rezLockedIceId === cardId)
+    throw Error("corp_ice_rez_locked_for_current_run");
+  if (
+    definition.type === "ice" &&
+    iceIsBugRezLocked(host.state.cardInstances[cardId])
+  )
+    throw Error("corp_ice_rez_locked_by_bug_counters");
+  if (!corpMayRezWithPrintedRestriction(host.state, definition.id))
+    throw Error("corp_printed_rez_restriction_unsatisfied");
   const derezDiscount =
     legalAction && iceRezDerezDiscountForAction(host.state, legalAction);
   const standardRezCost = host.payment.rezCostForCard(cardId);
@@ -436,6 +452,13 @@ export function rezCard(
     variableIceState,
     options?.originAction,
   );
+  const hostChoice = host.state.pendingChoice;
+  if (hostChoice?.source === CORP_ARCHIVES_ICE_HOST_REZ) {
+    if (!rootRez && host.state.run && options?.runContinuation !== "none" &&
+        legalAction?.payload?.traceWindowSelfRez !== true)
+      hostChoice.source = `${CORP_ARCHIVES_ICE_HOST_REZ}:approach`;
+    return true;
+  }
   const subtypeContinuation = host.state.pendingChoice?.continuation;
   if (subtypeContinuation?.family === "corp_rez_subtype") {
     if (rootRez && options?.runContinuation !== "none")
@@ -501,6 +524,33 @@ export function effectDrivenCorpIceRezVariants(
         },
       };
     });
+  }
+  if (variableRez.kind === "x_counters") {
+    const maximum = Math.floor(
+      normalizedCredits / variableRez.additionalCostPerValue,
+    );
+    return Array.from(
+      { length: Math.max(0, maximum - variableRez.minValue + 1) },
+      (_, offset) => {
+        const value = variableRez.minValue + offset;
+        const additionalCreditCost = value * variableRez.additionalCostPerValue;
+        return {
+          variantId: `${variableRez.kind}:${value}`,
+          label: `${definition.title} mit X=${value} rezzen`,
+          additionalCreditCost,
+          payload: {
+            cardId: "",
+            variableRezKind: variableRez.kind,
+            baseRezCost: 0,
+            variableRezAdditionalCost: additionalCreditCost,
+            variableRezValue: value,
+            rezCostPaid: additionalCreditCost,
+            rezCounterType: variableRez.counterType,
+            rezCountersAdded: value,
+          },
+        };
+      },
+    );
   }
   if (variableRez.kind === "paid_end_the_run_subroutines") {
     const maxSubroutineCount = Math.floor(
@@ -592,6 +642,8 @@ export function finalizeCorpRezAfterExternalPayment(
 ): void {
   const instance = host.cards.mustInstance(cardId);
   const definition = host.cards.definitionFor(cardId);
+  if (definition.type === "ice" && isTurnDerezLocked(host.state, cardId))
+    throw Error("corp_ice_rez_locked_until_runner_turn_end");
   if (instance.rezzed)
     throw new Error("Die extern bezahlte Rez-Karte ist bereits gerezzed.");
   if (
@@ -625,6 +677,19 @@ function finalizeCorpRezAfterPayment(
     host.runner.ensureTurnFlags,
     legalAction,
   );
+  if (variableIceState?.family === "x_counters") {
+    const rule = host.cards.variableRezForDefinition(definition);
+    if (rule?.kind !== "x_counters")
+      throw Error("x_counters_rez_effect_missing");
+    loadCounterReserveOnRez(
+      state,
+      cardId,
+      definition,
+      rule.counterType,
+      variableIceState.value,
+      legalAction,
+    );
+  }
   if (host.fort.isFortTraceBitPoolSource(cardId)) {
     const capacity = host.fort.fortTraceBitPoolCapacityForCard(cardId);
     host.counters.setCardCounter(cardId, "bit", capacity);
@@ -724,6 +789,21 @@ function variableIceStateForRezAction(
       cap: variableRez.maxValue,
       strength: value,
       ...(variableRez.traceLimitFromValue ? { traceLimit: value } : {}),
+    };
+  }
+  if (variableRez.kind === "x_counters") {
+    if (
+      legalAction.payload.variableRezKind !== variableRez.kind ||
+      value < variableRez.minValue ||
+      additionalCost !== value * variableRez.additionalCostPerValue ||
+      legalAction.payload.rezCounterType !== variableRez.counterType ||
+      legalAction.payload.rezCountersAdded !== value
+    )
+      throw Error("variable_counter_rez_binding_invalid");
+    return {
+      family: "x_counters",
+      additionalCostPaid: Math.min(additionalCost, rezCostPaid),
+      value,
     };
   }
   if (variableRez.kind === "alternate_subtype") {

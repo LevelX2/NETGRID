@@ -1,0 +1,1654 @@
+import { HACKER_TRACKER_CENTRAL_ID } from "./card-ids";
+import { chronicleResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
+import { chronicleAccessedIceInstallation } from "./accessed-ice-installation";
+import { chronicleFaceupCorpHqDiscards } from "./faceup-corp-hq-discards";
+import { chronicleOrderedProgramHostOutcome } from "./ordered-program-host-outcome";
+import { encounterRdExchangeChronicleText } from "./encounter-rd-exchange-receipt";
+import { fortTrashProtectionChronicleText } from "./fort-trash-protection-receipt";
+import { fortLastIceLoopChronicleText } from "./fort-last-ice-loop-receipt";
+import { cyberPsychosisChronicleText } from "./cyber-psychosis-receipt";
+import { centralPileShuntChronicleText } from "./central-pile-shunt-receipt";
+import { localInstallDieChronicleText } from "./local-install-die-receipt";
+import { resourceControlChronicleText } from "./resource-control-receipt";
+import { murphyChronicleText } from "./murphy-receipt";
+import { softwareMarkerChronicleText } from "./software-marker-receipt";
+import { ripCounterSinkChronicleText } from "./rip-counter-sink-receipt";
+import { choiceReportsTags, type ChoiceEvent } from "./resolved-choices";
+import { trashProtectionOutcomes } from "./chronicle-trash-protection";
+import {
+  firstDamageDrawPresentation,
+  runnerInstallationDrawPresentation,
+} from "./chronicle-first-damage-draw";
+import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
+import { chronicleServerLabel } from "./chronicle-public-location";
+import {
+  isCardDefinitionId,
+  type CardDefinitionId,
+  type PublicResolvedGameEffect,
+  type Side,
+} from "@netgrid/shared";
+import { publicCardTitle } from "../../cards/public-card-presentation";
+import { type ChronicleContext, type ChronicleItem } from "./types";
+import {
+  string,
+  firstDefinitionId,
+  firstString,
+  firstNumber,
+  boolean,
+} from "./detail-payload";
+import { chronicleCounterMutationResult, counterTitle } from "./counter-detail";
+
+export function chronicleEventSupplement(
+  event: ChoiceEvent,
+  item: ChronicleItem,
+  context: Omit<ChronicleContext, "side">,
+  mergedEffects: PublicResolvedGameEffect[],
+  presentation: {
+    viewerSide: Side;
+    actorSubject: string;
+    replaceGenericTitle: boolean;
+    rezPaymentPresentedInTitle?: boolean;
+  },
+): ChronicleItem {
+  const t = context.translate!;
+  const p = event.publicPayload;
+  const n = (...keys: string[]) => firstNumber(p, keys);
+  const s = (...keys: string[]) => firstString(p, keys);
+  const name = (id: CardDefinitionId | undefined) =>
+    publicCardTitle(id, context.cardPresentationsById);
+  const lines: string[] = [];
+  if (typeof p.runnerTagsAfter === "number" && choiceReportsTags(p))
+    lines.push(
+      t(
+        presentation.viewerSide === "runner"
+          ? "effect.tagGainCurrentYou"
+          : "effect.tagGainCurrentRunner",
+        { amount: p.runnerTagsAfter },
+      ),
+    );
+  const outcomes: string[] = trashProtectionOutcomes(p, context);
+  for (const [field, key] of [
+    ["runnerCentralRunCreditBanksPaidJson", "centralRunBankPaid"],
+    ["runnerCentralRunCreditBanksExpiredJson", "centralRunBankExpired"],
+  ] as const) {
+    const raw = p[field];
+    if (typeof raw !== "string") continue;
+    const records: unknown = JSON.parse(raw);
+    if (!Array.isArray(records)) throw Error("chronicle_central_run_bank_receipt_invalid");
+    for (const { sourceDefinitionId, serverId, amount } of records) {
+      if (!isCardDefinitionId(sourceDefinitionId) ||
+          !["hq", "rd", "archives"].includes(serverId) ||
+          !Number.isSafeInteger(amount) || amount < 0)
+        throw Error("chronicle_central_run_bank_receipt_invalid");
+      const source = name(sourceDefinitionId);
+      if (!source) throw Error("chronicle_central_run_bank_source_missing");
+      outcomes.push(t("details." + key, { source, fort: chronicleServerLabel(serverId, t), amount }));
+    }
+  }
+  for (const effect of p.resolvedEffects ?? []) {
+    const ordered = chronicleOrderedProgramHostOutcome(
+      effect,
+      t,
+      context.cardPresentationsById,
+    );
+    if (ordered) outcomes.push(ordered);
+  }
+  for (const effect of p.resolvedEffects ?? []) {
+    const key =
+      effect.reason === "damage_deferred_until_turn_end"
+        ? "deferredRunnerDamage"
+        : effect.reason === "deferred_damage_due"
+          ? "deferredRunnerDamageDue"
+          : effect.reason === "deferred_damage_settled"
+            ? "deferredRunnerDamageSettled"
+            : undefined;
+    if (!key || effect.amount === undefined || !effect.damageType) continue;
+    const source = name(effect.sourceDefinitionId) ?? effect.sourceTitle;
+    if (!source) throw Error("chronicle_deferred_damage_source_missing");
+    outcomes.push(
+      t(`details.${key}`, {
+        source,
+        amount: effect.amount,
+        damageType: effect.damageType,
+      }),
+    );
+  }
+
+  if (!p.hostedCreditWithdrawal) {
+    for (const effect of p.resolvedEffects ?? []) {
+      if (
+        effect.kind === "trash_source_when_empty" &&
+        effect.reason === "empty_credit_reserve"
+      ) {
+        const source = name(effect.sourceDefinitionId);
+        if (!source)
+          throw Error("chronicle_empty_credit_reserve_source_missing");
+        outcomes.push(t("details.hostedWithdrawalEmpty", { source }));
+      }
+    }
+  }
+  const discardOutcomes = chronicleFaceupCorpHqDiscards(p, context);
+  const accessedIceOutcomes = chronicleAccessedIceInstallation(p, context);
+  const sacrificeRunOutcomes = chronicleResourceSacrificeRemoteRun(p, context);
+  outcomes.push(...discardOutcomes, ...accessedIceOutcomes, ...sacrificeRunOutcomes);
+  let hasCompactOutcomes = discardOutcomes.length > 0 || accessedIceOutcomes.length > 0 || sacrificeRunOutcomes.length > 0;
+  if (typeof p.runnerTemporaryConnectionReturnsJson === "string") {
+    const rows = JSON.parse(p.runnerTemporaryConnectionReturnsJson) as {
+      sourceDefinitionId: number;
+      connectionDefinitionId?: number;
+    }[];
+    const returned: string[] = [];
+    for (const row of rows) {
+      if (!isCardDefinitionId(row.sourceDefinitionId)) continue;
+      const source = name(row.sourceDefinitionId);
+      const card = isCardDefinitionId(row.connectionDefinitionId)
+        ? name(row.connectionDefinitionId)
+        : undefined;
+      if (source)
+        returned.push(
+          card
+            ? t("details.temporaryConnectionReturned", { source, card })
+            : t("details.hiddenTemporaryConnectionReturned", { source }),
+        );
+    }
+    if (returned.length)
+      return { ...item, title: [item.title, ...returned].join(" ") };
+  }
+  if (p.runnerTemporaryConnectionInstallResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["runnerTemporaryConnectionSourceDefinitionId"]),
+    );
+    const card = name(
+      firstDefinitionId(p, ["runnerTemporaryConnectionDefinitionId"]),
+    );
+    if (source)
+      return {
+        ...item,
+        title:
+          p.runnerTemporaryConnectionInstalled === true
+            ? card
+              ? t("details.temporaryConnectionInstalled", { source, card })
+              : t("details.hiddenTemporaryConnectionInstalled", { source })
+            : t("details.temporaryConnectionNotFound", { source }),
+      };
+  }
+  if (p.runnerRecombinedInstallResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["runnerRecombinedSourceDefinitionId"]),
+    );
+    const card = name(firstDefinitionId(p, ["publicRevealDefinitionId"]));
+    const used = n("runnerRecombinedReserveSpent");
+    const returned = n("runnerRecombinedReserveReturned");
+    if (source && p.runnerRecombinedInstalled === false)
+      return {
+        ...item,
+        title: t("details.runnerRecombinedNotInstalled", { source }),
+      };
+    if (source && card && used !== undefined && returned !== undefined)
+      return {
+        ...item,
+        title: t("details.runnerRecombinedInstalled", {
+          source,
+          card,
+          used,
+          returned,
+        }),
+      };
+  }
+  if (p.runnerLastCorpScorePayout === true) {
+    const source = name(firstDefinitionId(p, ["cardDefinitionId"]));
+    const points = n("runnerLastCorpScoredPoints");
+    const gained = n("runnerLastCorpScorePayoutCredits");
+    if (source && points !== undefined && gained !== undefined)
+      return {
+        ...item,
+        title: t("details.runnerLastCorpScorePayout", {
+          source,
+          points,
+          gained,
+        }),
+      };
+  }
+  if (p.badPublicityTradeResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["badPublicityTradeSourceDefinitionId"]),
+    );
+    const amount = n("badPublicityTradeRemoved"),
+      paid = n("badPublicityTradeAgendaPaid"),
+      gained = n("badPublicityTradeCreditsGained");
+    if (
+      source &&
+      amount !== undefined &&
+      paid !== undefined &&
+      gained !== undefined
+    )
+      return {
+        ...item,
+        title:
+          p.badPublicityTradeMode === "corp_agenda_points"
+            ? t("details.corpBadPublicityPointSwap", { source, amount, paid })
+            : t("details.runnerBadPublicityCreditSwap", {
+                source,
+                amount,
+                gained,
+              }),
+      };
+  }
+  if (typeof p.runnerEndProgramRollReceiptsJson === "string") {
+    const rows = JSON.parse(p.runnerEndProgramRollReceiptsJson) as {
+      sourceDefinitionId?: number;
+      roll?: number;
+    }[];
+    const rendered = rows.flatMap((row) => {
+      const source = name(firstDefinitionId(row, ["sourceDefinitionId"]));
+      return source && Number.isInteger(row.roll)
+        ? [t("details.endProgramRoll", { source, roll: row.roll! })]
+        : [];
+    });
+    if (rendered.length) {
+      outcomes.push(...rendered);
+      hasCompactOutcomes = true;
+    }
+  }
+  if (p.runnerEndProgramReturned === true) {
+    const source = name(
+      firstDefinitionId(p, ["runnerEndProgramReturnSourceDefinitionId"]),
+    );
+    const target = name(
+      firstDefinitionId(p, ["runnerEndProgramReturnedDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(
+        target
+          ? t("details.endProgramReturned", { source, target })
+          : t("details.endHiddenProgramReturned", { source }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (typeof p.traceBaseLinkDieSourceDefinitionId === "number") {
+    const source = name(
+      firstDefinitionId(p, ["traceBaseLinkDieSourceDefinitionId"]),
+    );
+    const roll = n("traceBaseLinkDieResult");
+    if (source && roll !== undefined) {
+      outcomes.push(t("details.traceBaseLinkDieResult", { source, roll }));
+      hasCompactOutcomes = true;
+    }
+  }
+  if (typeof p.runnerHardwareReserveRollSourceDefinitionId === "number") {
+    const source = name(
+      firstDefinitionId(p, ["runnerHardwareReserveRollSourceDefinitionId"]),
+    );
+    const roll = n("runnerHardwareReserveRollDie"),
+      amount = n("runnerHardwareReserveCreditsLoaded");
+    if (source && p.runnerHardwareReserveRollDeclined === true)
+      return {
+        ...item,
+        title: t("details.hardwareReserveRollDeclined", { source }),
+      };
+    if (source && roll !== undefined && amount !== undefined)
+      return {
+        ...item,
+        title: t("details.hardwareReserveRoll", { source, roll, amount }),
+      };
+  }
+  if (p.concealedRunnerResourceExposed === true) {
+    const source = name(
+      firstDefinitionId(p, [
+        "concealedRunnerResourceExposureSourceDefinitionId",
+      ]),
+    );
+    const target = name(firstDefinitionId(p, ["publicRevealDefinitionId"]));
+    if (source && target)
+      return {
+        ...item,
+        title: t("details.concealedRunnerResourceExposed", { source, target }),
+      };
+  }
+  if (p.scopedFortExposureResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["scopedFortExposureSourceDefinitionId"]),
+    );
+    const count = firstNumber(p, ["scopedFortExposureCount"]);
+    if (source && count !== undefined) {
+      outcomes.push(t("details.scopedFortExposure", { source, count }));
+      hasCompactOutcomes = true;
+    }
+  }
+  if (p.runStartSelfIceMoved === true) {
+    const source = name(
+      firstDefinitionId(p, ["runStartSelfIceSourceDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(
+        t(
+          p.runStartSelfIceRevealed === true
+            ? "details.runStartSelfIceMovedRevealed"
+            : "details.runStartSelfIceMoved",
+          { source },
+        ),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (typeof p.installedIceSwapSourceDefinitionId === "number") {
+    const source = name(
+      firstDefinitionId(p, ["installedIceSwapSourceDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(t("details.installedIceSwap", { source }));
+      hasCompactOutcomes = true;
+    }
+  }
+  if (typeof p.installedIceSwapRezDefinitionId === "number") {
+    const source = name(
+      firstDefinitionId(p, ["installedIceSwapRezDefinitionId"]),
+    );
+    const credits = firstNumber(p, ["installedIceSwapRezPaid"]);
+    if (source && credits !== undefined) {
+      outcomes.push(t("details.installedIceSwapRez", { source, credits }));
+      hasCompactOutcomes = true;
+    }
+  }
+  if (typeof p.printedFortAdvanceResolved === "boolean") {
+    const source = name(
+      firstDefinitionId(p, ["printedFortAdvanceSourceDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(
+        t(
+          p.printedFortAdvanceResolved
+            ? "details.printedFortAdvancePaid"
+            : "details.printedFortAdvanceDeclined",
+          { source },
+        ),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (p.selectedIceKeywordApplied === true) {
+    const source = name(
+      firstDefinitionId(p, ["selectedIceKeywordSourceDefinitionId"]),
+    );
+    const target = name(
+      firstDefinitionId(p, ["selectedIceKeywordTargetDefinitionId"]),
+    );
+    const key =
+      typeof p.selectedIceKeyword === "string"
+        ? p.selectedIceKeyword
+        : undefined;
+    if (source && target && key) {
+      const keyword =
+        key === "ap"
+          ? "AP"
+          : key
+              .split("_")
+              .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+              .join(" ");
+      outcomes.push(
+        t("details.selectedIceKeyword", { source, target, keyword }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (p.convertedIceSubtypeApplied === true) {
+    const source = name(
+      firstDefinitionId(p, ["convertedIceSubtypeSourceDefinitionId"]),
+    );
+    const target = name(
+      firstDefinitionId(p, ["convertedIceSubtypeTargetDefinitionId"]),
+    );
+    const previous =
+      p.convertedIceSubtypeFrom === "wall"
+        ? "Wall"
+        : p.convertedIceSubtypeFrom === "sentry"
+          ? "Sentry"
+          : undefined;
+    if (
+      source &&
+      target &&
+      previous &&
+      p.convertedIceSubtypeTo === "code_gate"
+    ) {
+      outcomes.push(
+        t("details.convertedIceSubtype", { source, target, previous }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (typeof p.fullyBrokenIcePassCreditsGained === "number") {
+    const source = name(
+      firstDefinitionId(p, ["fullyBrokenIcePassCreditSourceDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(
+        t("details.fullyBrokenIcePassCredits", {
+          source,
+          credits: p.fullyBrokenIcePassCreditsGained,
+        }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (typeof p.iceEncounterSubtypeRolled === "string") {
+    const source = name(
+      firstDefinitionId(p, ["iceEncounterSubtypeSourceDefinitionId"]),
+    );
+    const die = firstNumber(p, ["iceEncounterSubtypeDie"]);
+    const subtype = { sentry: "Sentry", wall: "Wall", code_gate: "Code Gate" }[
+      p.iceEncounterSubtypeRolled as "sentry" | "wall" | "code_gate"
+    ];
+    if (source && die !== undefined && subtype) {
+      outcomes.push(
+        t("details.iceEncounterSubtypeRoll", { source, die, subtype }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (p.paidFortIceStrengthResolved === true) {
+    const source = name(
+      firstDefinitionId(p, ["paidFortIceStrengthSourceDefinitionId"]),
+    );
+    const fort = firstString(p, ["paidFortIceStrengthServerId"]);
+    const cost = firstNumber(p, ["paidFortIceStrengthCost"]);
+    const amount = firstNumber(p, ["paidFortIceStrengthAmount"]);
+    if (source && fort && cost !== undefined && amount !== undefined) {
+      outcomes.push(
+        t("details.paidFortIceStrength", {
+          source,
+          fort: chronicleServerLabel(fort, t),
+          cost,
+          amount,
+        }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (
+    p.runnerHardwareInstallGrantSpent === true ||
+    p.runnerHardwareInstallGrantBought === true
+  ) {
+    const source = name(
+      firstDefinitionId(p, ["runnerHardwareInstallGrantSourceDefinitionId"]),
+    );
+    if (source) {
+      outcomes.push(
+        t(
+          p.runnerHardwareInstallGrantSpent === true
+            ? "details.hardwareActionGrantSpent"
+            : "details.hardwareActionGrantBought",
+          { source },
+        ),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  if (
+    typeof p.runnerResourceInstallSurchargeAmount === "number" &&
+    typeof p.runnerResourceInstallSurchargeSourceDefinitionIds === "string"
+  ) {
+    const sources = [
+      ...new Set(
+        p.runnerResourceInstallSurchargeSourceDefinitionIds
+          .split(",")
+          .map((id) => name(Number(id)))
+          .filter(Boolean),
+      ),
+    ].join(", ");
+    if (sources) {
+      outcomes.push(
+        t("details.taggedResourceInstallSurcharge", {
+          sources,
+          amount: p.runnerResourceInstallSurchargeAmount,
+        }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  const voluntaryAgendaDeclineSource = firstDefinitionId(p, [
+    "agendaVoluntaryDeclineSourceDefinitionId",
+  ]);
+  if (voluntaryAgendaDeclineSource !== undefined) {
+    const source = name(voluntaryAgendaDeclineSource);
+    if (!source)
+      throw Error("chronicle_agenda_voluntary_decline_source_missing");
+    outcomes.push(t("details.agendaDeclinedVoluntarily", { source }));
+    hasCompactOutcomes = true;
+  }
+  const advanceSources = s("runStartAdvanceSourceDefinitionIds");
+  if (advanceSources) {
+    const ids = cardDefinitionIdsFromCsv(advanceSources);
+    const source = [...new Set(ids.map((id) => name(id)))].join(" + ");
+    const granted = n("runStartAdvanceGrantedCredits");
+    const due = n("runStartAdvanceRepaymentDue");
+    const runNumber = n("runStartAdvanceRunNumber");
+    const scheduledDamage = n("runStartAdvanceMeatDamageAtEnd");
+    if (
+      !source ||
+      granted === undefined ||
+      due === undefined ||
+      runNumber === undefined ||
+      scheduledDamage === undefined ||
+      [granted, due, runNumber, scheduledDamage].some(
+        (value) => !Number.isSafeInteger(value) || value < 0,
+      ) ||
+      runNumber < 1 ||
+      due <= 0
+    )
+      throw Error("chronicle_run_advance_receipt_invalid");
+    outcomes.push(
+      t("details.runCreditAdvance", { source, granted, due, runNumber }),
+    );
+    if (scheduledDamage > 0)
+      outcomes.push(
+        t("details.runCreditAdvanceDamageDue", { amount: scheduledDamage }),
+      );
+    hasCompactOutcomes = true;
+  }
+  const collateralSourceDefinitionId = firstDefinitionId(p, [
+    "runnerHardwareCollateralSourceDefinitionId",
+  ]);
+  const collateralIds = cardDefinitionIdsFromCsv(
+    p.runnerHardwareCollateralTrashedDefinitionIds,
+  );
+  if (collateralSourceDefinitionId !== undefined && collateralIds.length > 0) {
+    const source = name(collateralSourceDefinitionId);
+    const targets = collateralIds.map((id) => name(id)).join(", ");
+    if (!source || !targets)
+      throw Error("chronicle_hardware_collateral_receipt_invalid");
+    outcomes.push(t("details.runnerHardwareCollateral", { source, targets }));
+    hasCompactOutcomes = true;
+  }
+  const pile = s("runnerPileShuffled");
+  const shuffleCount = n("runnerPileShuffleCount");
+  const topSeenId =
+    presentation.viewerSide === "runner" && p.privateLookZone === "runner_stack"
+      ? firstDefinitionId(p, ["knownRunnerStackTopDefinitionId"])
+      : undefined;
+  const topSeenTitle = name(topSeenId);
+  if (shuffleCount !== undefined && pile === "stack") {
+    outcomes.push(
+      t(
+        shuffleCount
+          ? "details.runnerStackShuffleAndLook"
+          : "details.runnerStackShuffleEmpty",
+        { count: shuffleCount },
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
+  if (shuffleCount !== undefined && pile === "heap") {
+    outcomes.push(t("details.runnerHeapShuffle", { count: shuffleCount }));
+    hasCompactOutcomes = true;
+  }
+  if (topSeenTitle) {
+    outcomes.push(
+      t("details.runnerStackPrivatelySeenTop", { card: topSeenTitle }),
+    );
+    hasCompactOutcomes = true;
+  }
+  const debtSource = name(
+    firstDefinitionId(p, ["licenseActionDebtSourceDefinitionId"]),
+  );
+  const debtAdded = n("licenseActionDebtAdded");
+  const debtPending = n("licenseActionDebtPending");
+  const licenseBrokenCount = n("licenseEncounterBrokenCount");
+  const licenseBrokenIce = name(
+    firstDefinitionId(p, ["licenseEncounterBrokenIceDefinitionId"]),
+  );
+  if (debtSource && debtAdded !== undefined && debtPending !== undefined) {
+    if (
+      s("licenseActionDebtStage") === "encounter_break" &&
+      licenseBrokenCount &&
+      licenseBrokenIce
+    )
+      outcomes.push(
+        t("details.licenseEncounterBreak", {
+          source: debtSource,
+          target: licenseBrokenIce,
+          count: licenseBrokenCount,
+          pending: debtPending,
+        }),
+      );
+    if (s("licenseActionDebtStage") === "corp_trash")
+      outcomes.push(
+        t("details.licenseCorpTrashActionDebt", {
+          source: debtSource,
+          amount: debtAdded,
+          pending: debtPending,
+        }),
+      );
+    hasCompactOutcomes = true;
+  }
+  const rdTrashSource = name(
+    firstDefinitionId(p, ["licenseRdTrashSourceDefinitionId"]),
+  );
+  const rdMillCount = n("licenseRdTrashedCount");
+  const rdRemaining = n("licenseRdRemainingCount");
+  if (rdTrashSource && rdMillCount !== undefined && rdRemaining !== undefined) {
+    outcomes.push(
+      t("details.licenseRdTopTrashed", {
+        source: rdTrashSource,
+        count: rdMillCount,
+        remaining: rdRemaining,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
+  const agendaLicenseSubtype = s("licenseAgendaSubtype");
+  if (
+    agendaLicenseSubtype === "black_ops" ||
+    agendaLicenseSubtype === "gray_ops" ||
+    agendaLicenseSubtype === "research"
+  ) {
+    const subtype = t(
+      agendaLicenseSubtype === "black_ops"
+        ? "details.licenseAgendaBlackOps"
+        : agendaLicenseSubtype === "gray_ops"
+          ? "details.licenseAgendaGrayOps"
+          : "details.licenseAgendaResearch",
+    );
+    const agendaLicense = name(
+      firstDefinitionId(p, [
+        "licenseAgendaSubtypeSourceDefinitionId",
+        "licenseAgendaBonusSourceDefinitionId",
+      ]),
+    );
+    const bonus = n("licenseAgendaBonusAmount");
+    const stage = s("licenseAgendaSubtypeStage");
+    if (agendaLicense && bonus !== undefined) {
+      outcomes.push(
+        t("details.licenseAgendaBonus", {
+          source: agendaLicense,
+          subtype,
+          bonus,
+        }),
+      );
+      hasCompactOutcomes = true;
+    } else if (
+      agendaLicense &&
+      (stage === "installed" || stage === "retargeted")
+    ) {
+      outcomes.push(
+        t("details.licenseAgendaSubtypeChosen", {
+          source: agendaLicense,
+          subtype,
+        }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  const licenseRunSource = name(
+    firstDefinitionId(p, ["licenseRunSourceDefinitionId"]),
+  );
+  const licenseRunSubtype = s("licenseRunIceBaseStrengthZeroSubtype");
+  if (
+    licenseRunSource &&
+    (licenseRunSubtype === "code_gate" || licenseRunSubtype === "wall")
+  ) {
+    outcomes.push(
+      t("details.licenseRunBaseZero", {
+        source: licenseRunSource,
+        ice: t(
+          licenseRunSubtype === "code_gate"
+            ? "details.licenseCodeGates"
+            : "details.licenseWalls",
+        ),
+      }),
+    );
+    hasCompactOutcomes = true;
+  } else if (licenseRunSource && n("licenseRunIceStrengthDelta") === -1) {
+    outcomes.push(t("details.licenseRunReduce", { source: licenseRunSource }));
+    hasCompactOutcomes = true;
+  }
+  const heapSource = name(
+    firstDefinitionId(p, ["runnerHeapTopPlayGrantDefinitionId"]),
+  );
+  if (heapSource) {
+    outcomes.push(
+      t(
+        p.runnerHeapTopPrepRemoved === true
+          ? "details.heapTopPrepPlayedAndRemoved"
+          : "details.heapTopCardPlayed",
+        { source: heapSource },
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
+  const trashedLicense = name(
+    firstDefinitionId(p, ["corpTrashedLicenseSourceDefinitionId"]),
+  );
+  const freeHardware = s("licenseFreeHardwareInstallDecision");
+  if (trashedLicense && freeHardware === "offered") {
+    outcomes.push(
+      t("details.licenseHardwareInstallOffered", { source: trashedLicense }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && freeHardware === "decline") {
+    outcomes.push(
+      t("details.licenseHardwareInstallDeclined", { source: trashedLicense }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && freeHardware === "install") {
+    const card = name(
+      firstDefinitionId(p, ["licenseFreeHardwareInstalledDefinitionId"]),
+    );
+    if (card) {
+      outcomes.push(
+        t("details.licenseHardwareInstalled", { source: trashedLicense, card }),
+      );
+      hasCompactOutcomes = true;
+    }
+  }
+  const archiveShuffle = s("licenseArchivesShuffleStage");
+  const archiveCount = n("licenseArchivesShuffleCount");
+  if (
+    trashedLicense &&
+    archiveCount !== undefined &&
+    (archiveShuffle === "offered" ||
+      archiveShuffle === "declined" ||
+      archiveShuffle === "shuffled")
+  ) {
+    outcomes.push(
+      t(
+        archiveShuffle === "offered"
+          ? "details.licenseArchivesShuffleOffered"
+          : archiveShuffle === "shuffled"
+            ? "details.licenseArchivesShuffled"
+            : "details.licenseArchivesShuffleDeclined",
+        { source: trashedLicense, count: archiveCount },
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
+  const licenseDrawStage = s("licenseRunnerDrawStage");
+  const licenseDrawCount = n("licenseRunnerDrawnCount");
+  if (trashedLicense && licenseDrawCount !== undefined) {
+    if (licenseDrawStage === "pending")
+      outcomes.push(
+        t("details.licenseCorpTrashDrawPending", { source: trashedLicense }),
+      );
+    else if (licenseDrawStage === "drawn")
+      outcomes.push(
+        t("details.licenseCorpTrashDrawResult", {
+          source: trashedLicense,
+          count: licenseDrawCount,
+        }),
+      );
+    hasCompactOutcomes = true;
+  }
+  const offeredLicenseTargets = n("licenseBreakerTrashOfferedCount");
+  const trashedBreakerCount = n("licenseBreakerTrashAppliedCount");
+  if (trashedLicense && offeredLicenseTargets) {
+    outcomes.push(
+      t("details.licenseCorpTrashOffered", {
+        source: trashedLicense,
+        count: offeredLicenseTargets,
+      }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && s("licenseBreakerTrashDecision") === "decline") {
+    outcomes.push(
+      t("details.licenseCorpTrashDeclined", { source: trashedLicense }),
+    );
+    hasCompactOutcomes = true;
+  } else if (trashedLicense && trashedBreakerCount !== undefined) {
+    const targets = cardDefinitionIdsFromCsv(
+      p.licenseBreakerTrashedDefinitionIds,
+    )
+      .map((id) => name(id))
+      .filter(Boolean)
+      .join(", ");
+    outcomes.push(
+      t("details.licenseCorpTrashResolved", {
+        source: trashedLicense,
+        count: trashedBreakerCount,
+        targets,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
+  const protectedRunSource = firstDefinitionId(p, [
+    "protectedRunSourceDefinitionId",
+  ]);
+  const protectedRunStrength = n("protectedRunEncounterStrengthIncrease");
+  const protectedRunTitle = name(protectedRunSource);
+  const ignoredSubroutines = n("protectedRunIgnoredApSubroutines");
+  const ignoredRunDamage = n("ignoredRunDamage");
+  if (protectedRunTitle && protectedRunStrength) {
+    outcomes.push(
+      t("details.protectedRun", {
+        source: protectedRunTitle,
+        strength: protectedRunStrength,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
+  if (protectedRunTitle && ignoredSubroutines) {
+    outcomes.push(
+      t("details.protectedRunIgnoredAp", {
+        source: protectedRunTitle,
+        count: ignoredSubroutines,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
+  if (ignoredRunDamage) {
+    outcomes.push(
+      t(
+        p.damageType === "core"
+          ? "details.protectedRunIgnoredCore"
+          : "details.protectedRunIgnoredNet",
+        { amount: ignoredRunDamage },
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
+  const repaymentSources = s("runRepaymentSourceDefinitionIds");
+  if (repaymentSources) {
+    const sourceIds = cardDefinitionIdsFromCsv(repaymentSources);
+    const source = sourceIds.map((id) => name(id)).join(" + ");
+    const due = n("runRepaymentCreditsDue");
+    const paid = n("runRepaymentCreditsPaid");
+    const short = n("runRepaymentCreditsShortfall");
+    const meat = n("runRepaymentMeatDamage");
+    if (
+      !source ||
+      due === undefined ||
+      paid === undefined ||
+      short === undefined ||
+      meat === undefined ||
+      [due, paid, short, meat].some((x) => !Number.isSafeInteger(x) || x < 0) ||
+      due <= 0 ||
+      paid + short !== due
+    )
+      throw Error("chronicle_run_repayment_receipt_invalid");
+    outcomes.push(t("details.runCreditRepayment", { source, due, paid }));
+    if (short > 0)
+      outcomes.push(t("details.runCreditRepaymentShort", { amount: short }));
+    if (meat > 0)
+      outcomes.push(t("details.runCreditRepaymentDamage", { amount: meat }));
+    hasCompactOutcomes = true;
+  }
+  const reserveRollSource = firstDefinitionId(p, [
+    "counterReserveEncounterDefinitionId",
+  ]);
+  if (reserveRollSource !== undefined) {
+    const source = name(reserveRollSource);
+    const dice = n("counterReserveDiceCount");
+    const rollText = s("counterReserveDiceResults");
+    if (
+      !source ||
+      dice === undefined ||
+      !Number.isSafeInteger(dice) ||
+      dice < 0
+    )
+      throw Error("chronicle_ice_reserve_roll_invalid");
+    outcomes.push(
+      dice === 0
+        ? t("details.iceReserveNoDice", { source })
+        : t(
+            p.counterReserveDiceEndedRun === true
+              ? "details.iceReserveRollEndsRun"
+              : "details.iceReserveRollContinues",
+            { source, dice, rolls: rollText ?? "" },
+          ),
+    );
+    hasCompactOutcomes = true;
+  }
+  const reserveDecaySource = firstDefinitionId(p, [
+    "counterReserveDecayDefinitionId",
+  ]);
+  if (reserveDecaySource !== undefined) {
+    const source = name(reserveDecaySource);
+    const count = n("counterReserveDecayRemoved");
+    const remaining = n("counterReserveDecayRemaining");
+    if (!source || count === undefined || remaining === undefined)
+      throw Error("chronicle_ice_reserve_decay_invalid");
+    outcomes.push(
+      p.counterReserveDecayTrashed === true
+        ? t("details.iceReserveExhausted", { source })
+        : t("details.iceReserveDecayed", { source, count, remaining }),
+    );
+    hasCompactOutcomes = true;
+  }
+  const fortDebuffSource = firstDefinitionId(p, [
+    "fortIceStrengthTurnSourceDefinitionId",
+  ]);
+  if (fortDebuffSource !== undefined) {
+    const source = name(fortDebuffSource);
+    const fort = s("fortIceStrengthTurnTargetServerId");
+    const amount = n("fortIceStrengthTurnAmount");
+    const total = n("fortIceStrengthTurnTotal");
+    if (
+      !source ||
+      fort !== "rd" ||
+      amount === undefined ||
+      total === undefined ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0 ||
+      !Number.isSafeInteger(total) ||
+      total < amount
+    )
+      throw Error("chronicle_fort_strength_reduction_receipt_invalid");
+    outcomes.push(
+      t("details.fortStrengthTurnReduction", {
+        source,
+        fort: chronicleServerLabel(fort, t),
+        amount,
+        total,
+      }),
+    );
+    hasCompactOutcomes = true;
+  }
+  const agendaTrashProgram = firstDefinitionId(p, [
+    "agendaTrashProgramDefinitionId",
+  ]);
+  if (agendaTrashProgram !== undefined) {
+    const source = name(agendaTrashProgram);
+    if (!source)
+      throw Error("chronicle_unscorable_agenda_trash_source_missing");
+    outcomes.push(t("details.unscorableAgendaTrashed", { source }));
+    hasCompactOutcomes = true;
+  }
+  for (const mutation of p.counterMutations ?? []) {
+    if (mutation.counterType !== "bug") continue;
+    outcomes.push(
+      chronicleCounterMutationResult(
+        {
+          effectId: 0,
+          kind: "counter_change",
+          visibility: "public",
+          counterMutation: mutation,
+        },
+        context.cardPresentationsById,
+        t,
+      ),
+    );
+    hasCompactOutcomes = true;
+  }
+  const damageDraw = firstDamageDrawPresentation(
+    p,
+    context.cardPresentationsById,
+    t,
+  );
+  if (damageDraw.result && p.firstDamageDrawDecision !== true)
+    outcomes.push(damageDraw.result.text);
+  if (damageDraw.opened) outcomes.push(damageDraw.opened.text);
+  const installationDraw = runnerInstallationDrawPresentation(
+    p,
+    context.cardPresentationsById,
+    t,
+  );
+  if (p.runnerInstallationDrawDecision !== true) {
+    if (installationDraw.result) outcomes.push(installationDraw.result.text);
+    if (installationDraw.opened) outcomes.push(installationDraw.opened.text);
+  }
+  const add = (key: string, values: Record<string, string | number>) =>
+    lines.push(t(`details.${key}`, values));
+  const known = (v: number | undefined) => v ?? t("details.unknown");
+  const decayTargets = n("hackCounterDecayTargetCount");
+  if (decayTargets && decayTargets > 1)
+    outcomes.push(
+      t("details.hackCounterDecayChoiceOpened", { count: decayTargets }),
+    );
+  const action = s("actionType") ?? event.type;
+  const source =
+    item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
+  const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  if (
+    s("imminentEventType") === "add_tag" &&
+    boolean(p, "eventModificationWindowOpened") === true
+  ) {
+    const amount = n("imminentTagAmount");
+    if (amount === undefined || !Number.isSafeInteger(amount) || amount < 1)
+      throw Error("chronicle_tag_window_binding_missing");
+    outcomes.push(
+      t("details.tagPreventionOpened", {
+        source:
+          name(
+            firstDefinitionId(p, [
+              "eventModificationCauseDefinitionId",
+              "sourceDefinitionId",
+            ]),
+          ) ?? source,
+        amount,
+      }),
+    );
+  }
+  const preventionRunEnd = name(firstDefinitionId(p, ["preventionRunEndSourceDefinitionId"]));
+  if (preventionRunEnd)
+    outcomes.push(t("details.preventionRunEnd", { source: preventionRunEnd }));
+  const maintenanceRun = name(
+    firstDefinitionId(p, ["normalMaintenanceRunSourceDefinitionId"]),
+  );
+  if (maintenanceRun)
+    outcomes.push(
+      t("details.normalMaintenanceRunOffered", { source: maintenanceRun }),
+    );
+  const maintenanceWear = name(
+    firstDefinitionId(p, ["normalMaintenanceWearSourceDefinitionId"]),
+  );
+  if (maintenanceWear) {
+    const target = name(
+      firstDefinitionId(p, ["normalMaintenanceWearTargetDefinitionId"]),
+    );
+    outcomes.push(
+      target
+        ? t("details.normalMaintenanceWearPaid", {
+            source: maintenanceWear,
+            target,
+          })
+        : t("details.normalMaintenanceWearDeclined", {
+            source: maintenanceWear,
+          }),
+    );
+  }
+  const receiptRemoval = name(
+    firstDefinitionId(p, ["runTagReceiptRemovalSourceDefinitionId"]),
+  );
+  if (receiptRemoval)
+    outcomes.push(
+      t(
+        boolean(p, "runTagReceiptRemovalAccepted")
+          ? "details.runTagReceiptRemovalPaid"
+          : "details.runTagReceiptRemovalDeclined",
+        { source: receiptRemoval },
+      ),
+    );
+  const hardwareRevealStatus = s("gripHardwareRevealStatus");
+  if (hardwareRevealStatus) {
+    const source = name(firstDefinitionId(p, ["gripHardwareRevealSourceDefinitionId"])) ?? t("card.unknown");
+    const target = name(firstDefinitionId(p, ["publicRevealDefinitionId"])) ?? t("card.unknown");
+    if (hardwareRevealStatus === "offered")
+      outcomes.push(t("details.gripHardwareRevealOffered", { source }));
+    else if (hardwareRevealStatus === "shown")
+      outcomes.push(t("details.gripHardwareRevealShown", { source, target }));
+    else
+      outcomes.push(t("details.gripHardwareRevealDeclined", { source }));
+  }
+  const freeMaintenanceOpened = boolean(p, "freeMaintenanceOpened");
+  const freeMaintenanceResolved = boolean(p, "freeMaintenanceResolved");
+  if (freeMaintenanceOpened === true || freeMaintenanceResolved !== undefined) {
+    const source = name(firstDefinitionId(p, ["freeMaintenanceSourceDefinitionId"])) ?? t("card.unknown");
+    const target = name(firstDefinitionId(p, ["freeMaintenanceTargetDefinitionId"])) ?? t("card.unknown");
+    if (freeMaintenanceOpened === true)
+      outcomes.push(t("details.freeMaintenanceOpened", { source }));
+    else if (freeMaintenanceResolved)
+      outcomes.push(t("details.freeMaintenanceDone", { source, target }));
+    else
+      outcomes.push(t("details.freeMaintenanceDeclined", { source }));
+  }
+  if (s("tagRemovalStatus") === "offered") {
+    const source = name(firstDefinitionId(p, ["tagRemovalSourceDefinitionId"]));
+    const amount = n("tagRemovalMaximum");
+    if (!source || amount === undefined)
+      throw Error("chronicle_on_play_tag_offer_missing");
+    outcomes.push(t("details.onPlayTagsOffered", { source, amount }));
+  }
+  if (boolean(p, "runStartExposeChoice") === true)
+    outcomes.push(
+      t("details.runStartExposeOffered", {
+        source:
+          name(
+            firstDefinitionId(p, ["runStartExposeChoiceSourceDefinitionId"]),
+          ) ?? t("card.unknown"),
+        server: chronicleServerLabel(s("serverLabel", "serverId"), t),
+        amount: known(n("runStartExposeCreditCost")),
+        count:
+          n("runStartExposeMinTargets") === n("runStartExposeMaxTargets")
+            ? known(n("runStartExposeMaxTargets"))
+            : `${known(n("runStartExposeMinTargets"))}–${known(n("runStartExposeMaxTargets"))}`,
+      }),
+    );
+  if (boolean(p, "runStartExposePaid") === true)
+    outcomes.push(
+      t("details.runStartExposePaid", {
+        source:
+          name(firstDefinitionId(p, ["runStartExposeSourceDefinitionId"])) ??
+          t("card.unknown"),
+        amount: known(n("runStartExposeCreditsPaid")),
+      }),
+    );
+  if (s("runStartStrengthDecision") === "offered") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartStrengthSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartStrengthServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw Error("chronicle_run_start_strength_offer_binding_missing");
+    outcomes.push(
+      t("details.fortIceStrengthOffered", {
+        source: sources.join(", "),
+        destination,
+      }),
+    );
+  }
+  // One pass can decline both run-start effects; retain both public outcomes.
+  if (
+    s("runStartStrengthDecision") === "declined" &&
+    s("runStartIceMoveDecision") === "declined"
+  ) {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartIceMoveTargetServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw Error("chronicle_fort_ice_move_decline_binding_missing");
+    outcomes.push(
+      t("details.fortIceMoveDeclined", {
+        subject: presentation.actorSubject,
+        source: sources.join(", "),
+        destination,
+      }),
+    );
+  }
+  if (s("runStartIceMoveDecision") === "offered") {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceMoveSourceDefinitionIds);
+    const sources = ids.map(name);
+    const destination = s("runStartIceMoveTargetServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw new Error("chronicle_fort_ice_move_offer_binding_missing");
+    add("fortIceMoveOffered", { source: sources.join(", "), destination });
+  }
+  if (
+    s("runStartIceSwapDecision") === "offered" ||
+    (s("runStartIceSwapDecision") === "declined" &&
+      (s("runStartStrengthDecision") === "declined" ||
+        s("runStartIceMoveDecision") === "declined"))
+  ) {
+    const ids = cardDefinitionIdsFromCsv(p.runStartIceSwapSourceDefinitionIds);
+    const sources = ids.map(name),
+      destination = s("runStartIceSwapTargetServerLabel");
+    if (!ids.length || sources.some((source) => !source) || !destination)
+      throw Error("chronicle_fort_ice_swap_window_binding_missing");
+    outcomes.push(
+      t(
+        s("runStartIceSwapDecision") === "offered"
+          ? "details.fortIceSwapOffered"
+          : "details.fortIceSwapDeclined",
+        {
+          subject: presentation.actorSubject,
+          source: sources.join(", "),
+          destination,
+        },
+      ),
+    );
+  }
+  if (
+    boolean(p, "replacementWindowOpened") === true &&
+    p.damagePreventionCauseDefinitionId !== undefined
+  ) {
+    const cause = name(
+      firstDefinitionId(p, ["damagePreventionCauseDefinitionId"]),
+    );
+    const amount = n("damagePreventionAmount");
+    const damageType = s("damagePreventionType");
+    if (
+      !cause ||
+      amount === undefined ||
+      !["net", "meat", "core", "brain"].includes(damageType ?? "")
+    )
+      throw Error("chronicle_damage_prevention_opening_binding_missing");
+    outcomes.push(
+      t("details.damageReplacementOpened", {
+        source: cause,
+        amount,
+        damage: t(`damageType.${damageType}`),
+      }),
+    );
+  }
+  const results =
+    event.choiceSummary?.kind === "privateLook"
+      ? [...event.choiceSummary.gains, ...mergedEffects]
+      : mergedEffects;
+  for (const effect of results) {
+    if (
+      (p.corpDiscardSelectionStarted === true ||
+        p.strategicPlanningGroupChoiceResolved === true) &&
+      effect.kind === "draw_cards" &&
+      effect.sourceDefinitionId === p.sourceDefinitionId &&
+      effect.amount ===
+        (p.strategicPlanningGroupChoiceResolved
+          ? p.strategicPlanningGroupDrawnCardCount
+          : p.corpDiscardDrawnCount)
+    )
+      continue;
+    if (
+      p.printedSubroutineDrawDeclined === true &&
+      effect.kind === "draw_cards" &&
+      effect.amount === 0
+    )
+      continue;
+    if (effect.visibility !== "public") continue;
+    const ripSink = softwareMarkerChronicleText(effect, context.cardPresentationsById, t) ??
+      murphyChronicleText(effect, context.cardPresentationsById, t) ??
+      resourceControlChronicleText(effect, context.cardPresentationsById, t) ??
+      localInstallDieChronicleText(effect, context.cardPresentationsById, t) ??
+      centralPileShuntChronicleText(effect, context.cardPresentationsById, t) ??
+      cyberPsychosisChronicleText(effect, context.cardPresentationsById, t) ??
+      fortLastIceLoopChronicleText(effect, context.cardPresentationsById, t) ??
+      fortTrashProtectionChronicleText(effect, context.cardPresentationsById, t) ??
+      encounterRdExchangeChronicleText(effect, context.cardPresentationsById, t) ??
+      ripCounterSinkChronicleText(effect, context.cardPresentationsById, t);
+    if (ripSink) {
+      outcomes.push(ripSink);
+      hasCompactOutcomes = true;
+      continue;
+    }
+    if (
+      effect.kind === "gain_actions" &&
+      effect.reason === "runner_hardware_install_only"
+    )
+      continue;
+    if (effect.kind === "counter_change" && effect.counterMutation) {
+      outcomes.push(
+        chronicleCounterMutationResult(
+          effect,
+          context.cardPresentationsById,
+          t,
+        ),
+      );
+      hasCompactOutcomes = true;
+      continue;
+    }
+    const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
+    if (action === "play_event" && effect.kind === "remove_tags") {
+      const remaining = effect.runnerTagsAfter;
+      if (
+        amount === undefined ||
+        amount !== n("removedTags") ||
+        remaining === undefined ||
+        remaining !== n("runnerTagsAfter")
+      )
+        throw Error("chronicle_on_play_tag_result_invalid");
+      outcomes.push(t("details.removalResult", { amount, remaining }));
+      hasCompactOutcomes = true;
+      continue;
+    }
+    if (action === "activated_card_ability" && effect.kind === "remove_tags") {
+      const remaining = n("runnerTagsAfter");
+      if (
+        amount === undefined ||
+        amount !== n("removedTags") ||
+        remaining === undefined
+      )
+        throw Error("chronicle_activated_tag_result_invalid");
+      outcomes.push(
+        t(
+          amount === 0
+            ? "details.onPlayTagsDeclined"
+            : "details.onPlayTagsRemoved",
+          {
+            subject: presentation.actorSubject,
+            source,
+            amount,
+            remaining,
+          },
+        ),
+      );
+      continue;
+    }
+    const key =
+      (presentation.replaceGenericTitle && effect.side === item.actor
+        ? MERGED_ABILITY_EFFECT_KEYS[effect.kind]
+        : undefined) ?? MERGED_EFFECT_KEYS[effect.kind];
+    if (!key) continue;
+    if (
+      (effect.kind === "take_hosted_credits" &&
+        n("hostedCreditsTaken") !== undefined) ||
+      (effect.kind === "add_hosted_credits" &&
+        n("hostedCreditsAdded") !== undefined &&
+        !["install_card", "rez_card", "rez_ice"].includes(action) &&
+        s("drawInstallStatus") !== "installed")
+    )
+      continue;
+    const sourceCardResult =
+      effect.kind === "add_hosted_credits" ||
+      effect.kind === "trash_source" ||
+      effect.kind === "trash_source_when_empty";
+    const compactKey =
+      context.omitTurnActorPrefix &&
+      item.cardDefinitionId !== undefined &&
+      effect.sourceDefinitionId === item.cardDefinitionId &&
+      (sourceCardResult || effect.side !== undefined)
+        ? COMPACT_MERGED_EFFECT_KEYS[effect.kind]
+        : undefined;
+    if (compactKey) {
+      const result = t(`details.${compactKey}`, {
+        amount: known(amount),
+        damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
+      });
+      outcomes.push(
+        !sourceCardResult && effect.side !== item.actor
+          ? t("details.compactForSide", {
+              subject:
+                effect.side === presentation.viewerSide
+                  ? t("actor.you")
+                  : t(`side.${effect.side}`),
+              result,
+            })
+          : result,
+      );
+      hasCompactOutcomes = true;
+      continue;
+    }
+    outcomes.push(
+      t(`details.${key}`, {
+        damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
+        amount: known(amount),
+        subject: presentation.replaceGenericTitle
+          ? effect.side === presentation.viewerSide
+            ? t("actor.you")
+            : !effect.side || effect.side === item.actor
+              ? presentation.actorSubject
+              : t(`side.${effect.side}`)
+          : effect.side
+            ? t(`side.${effect.side}`)
+            : subject,
+        source:
+          name(effect.sourceDefinitionId) ??
+          string(effect.sourceTitle) ??
+          source,
+      }),
+    );
+  }
+  if (
+    n("hostedCreditsAfter") !== undefined &&
+    n("hostedCreditsAfter") !==
+      p.hostedCreditWithdrawal?.resolved?.storedCredits
+  )
+    add("hostedRemaining", { amount: n("hostedCreditsAfter")! });
+  if (n("recurringCreditsLoaded") !== undefined)
+    add("recurringLoaded", { amount: n("recurringCreditsLoaded")! });
+  if (
+    boolean(p, "sourceTrashed") === true &&
+    !mergedEffects.some(
+      (e) => e.kind === "trash_source" || e.kind === "trash_source_when_empty",
+    )
+  ) {
+    if (
+      p.imminentEventType === "add_tag" &&
+      (p.tagCreditStatus || p.tagTollStatus)
+    ) {
+      const reaction = name(firstDefinitionId(p, ["sourceDefinitionId"]));
+      if (!reaction) throw Error("chronicle_tag_reaction_source_missing");
+      outcomes.push(t("details.sourceTrashed", { source: reaction }));
+    } else if (action === "activated_card_ability")
+      outcomes.push(t("details.sourceTrashed", { source }));
+    else add("sourceTrashed", { source });
+  }
+  if (
+    s("hiddenZoneAction") === "successful_run_temporary_encounter" &&
+    n("rezCostPaid") !== undefined &&
+    !presentation.rezPaymentPresentedInTitle
+  )
+    add("rezPaid", { amount: n("rezCostPaid")! });
+  if (
+    n("revealedCount") !== undefined &&
+    s("accessReplacement") === "reveal_rd_until_agenda_store_in_hq"
+  )
+    add("revealedCount", { count: n("revealedCount")! });
+  if (action === "install_card" || s("drawInstallStatus") === "installed") {
+    const total = n("installCostPaid", "iceInstallTotalCost");
+    if (
+      total !== undefined &&
+      !(
+        event.choiceSummary?.kind === "search" && total === p.drawInstallCredits
+      )
+    )
+      add("installCost", { total });
+    const payments = [
+      ["runnerInstallNormalCreditsPaid", "paymentPool"],
+      ["runnerInstallHostedCreditsPaid", "paymentHosted"],
+      ["runnerInstallTemporaryCreditsPaid", "paymentTemporary"],
+      ["iceInstallAdditionalCost", "paymentExtra"],
+    ] as const;
+    for (const [field, key] of payments)
+      if (n(field) !== undefined && n(field)! > 0)
+        add(key, { amount: n(field)! });
+    const replacements = cardDefinitionIdsFromCsv(p.trashedDeckDefinitionIds)
+      .map(name)
+      .filter(Boolean)
+      .join(", ");
+    if (replacements) add("replacedDecks", { cards: replacements });
+  }
+  if (
+    (action === "rez_card" || action === "rez_ice") &&
+    n("rezCostPaid") !== undefined &&
+    !presentation.rezPaymentPresentedInTitle
+  )
+    add("rezPaid", { amount: n("rezCostPaid")! });
+  if (action === "score_agenda" || action === "steal_agenda") {
+    if (
+      s("agendaAccessReplacement") !==
+        "delay_score_until_runner_next_turn_start" &&
+      s("agendaAccessReplacement") !== "install_as_runner_program" &&
+      (n("agendaPoints") !== undefined || context.agendaPoints != null)
+    )
+      outcomes.push(
+        t("details.agendaPoints", {
+          amount:
+            (n("agendaPoints") ?? context.agendaPoints!) +
+            (n("agendaPointBonus") ?? 0),
+        }),
+      );
+    if (n("onScoreGainCredits") !== undefined)
+      add("mergedGain", { subject, source, amount: n("onScoreGainCredits")! });
+    if (n("onScoreLoseCredits") !== undefined)
+      add("mergedLose", { subject, source, amount: n("onScoreLoseCredits")! });
+    if (n("overadvanceRecurringCredits") !== undefined)
+      add("zurich", {
+        overadvance: known(n("projectZurichOveradvance")),
+        amount: n("overadvanceRecurringCredits")!,
+      });
+    if (n("stealAdditionalCost", "stealCost") !== undefined)
+      add("stealCost", {
+        amount: n("stealAdditionalCost", "stealCost")!,
+        sources: s("stealCostSourceTitles") ?? "",
+      });
+  }
+  if (action === "pump_breaker") {
+    if (boolean(p, "aiPumpPresentation") === true)
+      add("pumpTotal", {
+        count: known(n("pumpCount")),
+        strength: known(n("pumpStrengthTotal")),
+        before: known(n("pumpStrengthStart")),
+        after: known(n("breakerStrengthAfter")),
+        paid: known(n("pumpCreditCostTotal")),
+      });
+    else
+      add("pumpDetails", {
+        strength:
+          n("pumpStrengthAmount") === undefined
+            ? known(undefined)
+            : `${n("pumpStrengthAmount")! >= 0 ? "+" : "−"}${Math.abs(n("pumpStrengthAmount")!)}`,
+        duration: s("pumpStrengthDuration") ?? "current_encounter",
+        after: known(n("breakerStrengthAfter")),
+        cost: known(n("pumpBreakerCreditCost")),
+      });
+  }
+  if (
+    action === "break_subroutine" &&
+    n("breakSubroutineTotalCost", "breakSubroutineCreditCost") !== undefined
+  ) {
+    add("breakCost", {
+      amount: n("breakSubroutineTotalCost", "breakSubroutineCreditCost")!,
+    });
+    const selective = n("breakSubroutineSelectedAdditionalCost") ?? 0;
+    const abilityUse = n("breakAbilityUseAdditionalCost") ?? 0;
+    const remainder =
+      (n("breakSubroutineAdditionalCost") ?? 0) - selective - abilityUse;
+    if (remainder > 0) add("breakSurcharge", { amount: remainder });
+    if (selective > 0) {
+      const ids = cardDefinitionIdsFromCsv(
+        s("breakSubroutineSelectedCostSourceDefinitionIds"),
+      );
+      const titles = ids.map(name);
+      if (!titles.length || titles.some((title) => title === undefined))
+        throw Error("chronicle_break_selective_surcharge_sources_unbound");
+      outcomes.push(
+        t("details.breakSelectiveSurcharge", {
+          amount: selective,
+          source: titles.join(", "),
+        }),
+      );
+    }
+  }
+  if (n("runnerMemoryUsedAfter", "memoryUsedAfter") !== undefined)
+    add("memoryAfter", {
+      used: n("runnerMemoryUsedAfter", "memoryUsedAfter")!,
+      limit: known(n("runnerMemoryLimitAfter", "memoryLimitAfter")),
+    });
+  if (n("memoryFreed") !== undefined)
+    add("memoryFreed", { amount: n("memoryFreed")! });
+  if (
+    event.choiceSummary?.kind !== "search" &&
+    event.choiceSummary?.kind !== "inspection" &&
+    (boolean(p, "shuffled") === true ||
+      boolean(p, "searchShuffleAfter") === true ||
+      boolean(p, "shufflePerformed") === true)
+  )
+    add("stackShuffled", {});
+  if (
+    (n("baseAccessCount") ?? 1) > 1 &&
+    n("serverCardsTotal") !== undefined &&
+    action !== "access_card"
+  )
+    add("storedAccessCount", { amount: n("serverCardsTotal")! });
+  if (action === "access_card" && (n("highlighterAccessBonus") ?? 0) > 0)
+    add("highlighterAccess", {
+      counters: known(n("highlighterCounterCount")),
+      number:
+        n("accessIndex") === undefined
+          ? known(undefined)
+          : n("accessIndex")! + 1,
+      total: known(n("effectiveAccessCount")),
+    });
+  if (
+    action === "trash_accessed_card" &&
+    boolean(p, "freeAccessTrash") === true
+  )
+    add("freeAccessTrash", {});
+  if (
+    n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid") !== undefined ||
+    n(
+      "citySurveillanceTagsAdded",
+      "citySurveillanceTags",
+      "drawTaxTagsAdded",
+      "drawTaxTags",
+    ) !== undefined
+  )
+    add("citySurveillance", {
+      credits: known(n("citySurveillanceCreditsPaid", "drawTaxCreditsPaid")),
+      tags: known(
+        n(
+          "citySurveillanceTagsAdded",
+          "citySurveillanceTags",
+          "drawTaxTagsAdded",
+          "drawTaxTags",
+        ),
+      ),
+    });
+  if (action === "advance_card" && s("serverLabel"))
+    add("selectedServer", { server: s("serverLabel")! });
+  if (n("passedIcePosition") !== undefined)
+    add("passedIce", { number: n("passedIcePosition")! });
+  if (n("selectedTargetIcePosition") !== undefined)
+    add("selectedIce", {
+      card: s("selectedTargetLabel") ?? t("card.unknown"),
+      server: s("selectedTargetServerLabel") ?? t("server.newRemote"),
+      number: n("selectedTargetIcePosition")!,
+    });
+  else if (s("selectedServerLabel"))
+    add("selectedServer", { server: s("selectedServerLabel")! });
+  if (n("exposedIndex") !== undefined)
+    add("exposedPosition", {
+      area: s("exposedArea") === "ice" ? "ICE" : t("details.root"),
+      number: n("exposedIndex")! + 1,
+    });
+  if (n("temporaryProgramReturnedCount") !== undefined)
+    add("returnedPrograms", { count: n("temporaryProgramReturnedCount")! });
+  if (
+    n("pendingTrashCount") !== undefined &&
+    boolean(p, "agendaPurgeTargetChoiceOpened") === true
+  )
+    add("pendingTrash", { count: n("pendingTrashCount")! });
+  if (boolean(p, "fangRunEnded") === true)
+    add("fangLock", { cost: known(n("fangRunLockCreditCost")) });
+  const trackerCounters = n("hackerTrackerCountersAdded");
+  if (trackerCounters !== undefined) {
+    const source = name(HACKER_TRACKER_CENTRAL_ID);
+    if (!source) throw Error("chronicle_hacker_tracker_source_unbound");
+    add("hackerTracker", { source, amount: trackerCounters });
+  }
+  if (s("purgedCounterSummary"))
+    for (const entry of s("purgedCounterSummary")!.split(";")) {
+      const match = /^(?:[^:]+:)?([a-z_]+)=(\d+)$/.exec(entry);
+      if (match)
+        add("purgedType", {
+          counter: counterTitle(match[1], t),
+          amount: Number(match[2]),
+        });
+    }
+  if (action === "forgo_action" && n("corpActionDebtTotalBefore") !== undefined)
+    add("debtPaid", {
+      paid: known(n("actionDebtPaid")),
+      before: n("corpActionDebtTotalBefore")!,
+    });
+  if (!lines.length && !outcomes.length) return item;
+  return {
+    ...item,
+    title:
+      presentation.replaceGenericTitle && hasCompactOutcomes
+        ? t("details.abilityWithOutcomes", {
+            subject: presentation.actorSubject,
+            source,
+            outcomes: outcomes
+              .map((outcome) => outcome.replace(/\.$/u, ""))
+              .join(" · "),
+          })
+        : presentation.replaceGenericTitle && outcomes.length
+          ? outcomes.join(" ")
+          : hasCompactOutcomes
+            ? t("details.actionWithOutcomes", {
+                action: item.title.replace(/\.$/u, ""),
+                outcomes: outcomes
+                  .map((outcome) => outcome.replace(/\.$/u, ""))
+                  .join(" · "),
+              })
+            : [item.title, ...outcomes].join(" "),
+    description: [item.description, ...lines].filter(Boolean).join(" "),
+  };
+}
+
+const MERGED_EFFECT_KEYS: Record<string, string> = {
+  gain_credits: "mergedGain",
+  lose_credits: "mergedLose",
+  draw_cards: "mergedDraw",
+  gain_actions: "mergedActions",
+  damage: "mergedDamage",
+  add_tags: "mergedTags",
+  remove_tags: "mergedRemoveTags",
+  add_hosted_credits: "mergedHosted",
+  take_hosted_credits: "mergedTakeHosted",
+  trash_source: "sourceTrashed",
+  trash_source_when_empty: "sourceTrashed",
+};
+
+const MERGED_ABILITY_EFFECT_KEYS: Record<string, string> = {
+  gain_credits: "abilityGain",
+  draw_cards: "abilityDraw",
+};
+
+const COMPACT_MERGED_EFFECT_KEYS: Record<string, string> = {
+  gain_credits: "compactGain",
+  lose_credits: "compactLose",
+  draw_cards: "compactDraw",
+  gain_actions: "compactActions",
+  damage: "compactDamage",
+  add_tags: "compactTags",
+  add_hosted_credits: "compactHosted",
+  take_hosted_credits: "compactTakeHosted",
+  trash_source: "compactSourceTrashed",
+  trash_source_when_empty: "compactSourceTrashed",
+};

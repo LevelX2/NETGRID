@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
+import { isCardActionSurfaceTarget } from "../../app/card-action-menu-ui";
 import {
   HAND_CARD_MINIMUM_VISIBLE_STEP_PX,
   HAND_CARD_ROW_GAP_PX,
@@ -90,6 +91,16 @@ function lines(row: HTMLElement) {
   return edges.size;
 }
 
+// Fort columns form one line, left-aligned on overflow. Measure the forts
+// themselves, since scrollWidth also includes protruding marker tooltips.
+export function fortColumnsOverflow(row: Element) {
+  const last = row.lastElementChild;
+  return (
+    last !== null &&
+    last.getBoundingClientRect().right > row.getBoundingClientRect().right + 1
+  );
+}
+
 function cost(row: HTMLElement, inner: string) {
   let total = lines(row);
   for (const group of row.querySelectorAll<HTMLElement>(inner)) {
@@ -162,6 +173,20 @@ export function useFittedHandStyle(
   );
 }
 
+// A card's markers, choices and menus share its slot. A group of cards
+// (e.g. ICE reserves) can itself be a slot, so only skip individual cards.
+function affectsRowLayout(change: MutationRecord) {
+  if (
+    change.target instanceof Element &&
+    change.target.closest(".cardSlot:has(> .card)")
+  )
+    return false;
+  if (isCardActionSurfaceTarget(change.target)) return false;
+  return [...change.addedNodes, ...change.removedNodes].some(
+    (node) => !isCardActionSurfaceTarget(node),
+  );
+}
+
 export function useFittedRows(region: Region) {
   const { min, max } = useScaleBounds(`${region}Percent`);
   const { min: archiveMin, max: archiveMax } = useScaleBounds("archivePercent");
@@ -173,7 +198,7 @@ export function useFittedRows(region: Region) {
       const container = root.closest(".boardPanel") ?? root.parentElement!;
       root.dataset.adaptive = region;
       const variable = `--fitted-${region}-scale`;
-      const adjust = () => {
+      const fitRows = () => {
         const rows = forts
           ? root.querySelectorAll<HTMLElement>(".serverRow")
           : [root];
@@ -190,7 +215,7 @@ export function useFittedRows(region: Region) {
           };
           const measure = () => {
             if (forts && row.classList.contains("columns"))
-              return row.scrollWidth > row.clientWidth + 1 ? Infinity : 1;
+              return fortColumnsOverflow(row) ? Infinity : 1;
             return cost(
               row,
               forts
@@ -218,6 +243,17 @@ export function useFittedRows(region: Region) {
           apply(size, archiveSize);
         }
       };
+      const adjust = () => {
+        // Trial sizes force synchronous layout. Keep the current space until
+        // the final scale is applied so the browser can't clamp page scroll.
+        const minHeight = root.style.minHeight;
+        root.style.minHeight = root.getBoundingClientRect().height + "px";
+        try {
+          fitRows();
+        } finally {
+          root.style.minHeight = minHeight;
+        }
+      };
       adjust();
       let width = container.clientWidth;
       const resize = new ResizeObserver(() => {
@@ -226,7 +262,9 @@ export function useFittedRows(region: Region) {
         adjust();
       });
       resize.observe(container);
-      const cards = new MutationObserver(adjust);
+      const cards = new MutationObserver((changes) => {
+        if (changes.some(affectsRowLayout)) adjust();
+      });
       cards.observe(root, { childList: true, subtree: true });
       return () => {
         resize.disconnect();

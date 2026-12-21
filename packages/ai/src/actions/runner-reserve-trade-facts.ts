@@ -39,7 +39,7 @@ export function currentRunnerReserveTradePreparation(
     action.expiresAtStateVersion !== input.playerView.stateVersion ||
     action.costs.reduce((n, c) => n + (c.clicks ?? 0), 0) !== profile.actions ||
     action.payload.reserveTradeFromZone !== profile.fromZone ||
-    action.payload.reserveTradeRetainOnDecline !== profile.retainOnDecline ||
+    action.payload.reserveTradeDecline !== profile.decline ||
     action.payload.reserveTradeSaleCredits !==
       (profile.saleCredits === null ? undefined : profile.saleCredits) ||
     action.payload.reserveTradeInstallDiscount !== profile.installDiscount ||

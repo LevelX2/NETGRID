@@ -19,7 +19,7 @@ import {
   chronicleRunGroupLabelFromEvent,
   formatChronicleEffectItems,
   type ChronicleTranslate,
-} from "../../app/chronicle";
+} from "./chronicle";
 import { ChroniclePanel } from "./ChroniclePanel";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -113,7 +113,7 @@ it.each(["de", "en", "fr"] as const)(
         expect(activation.publicPayload.prepaidRunPaymentPending).toBe(false);
         expect(chronicleRunGroupLabelFromEvent(activation, translate)).toBe(
           translate("group.run", {
-            server: server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+            server: server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
           }),
         );
         const start = activation.publicPayload.resolvedEffects!.find(

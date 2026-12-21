@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { RunnerRunOrigin } from "../../plans/runner-run-origin-contract";
 import type { RunnerRunContinuationPayment } from "./run-window-services";
 import { currentPreEncounterInstallFacts } from "../../actions/pre-encounter-install-facts";
@@ -105,7 +106,7 @@ export function runnerPreEncounterInstallAssessment(
     path,
     rig,
     budget(input.playerView.own.credits, rig, runCredits),
-    server!.root,
+    visibleInstalledRoot(server!),
     input.playerView.opponent.credits,
     context,
   );
@@ -118,7 +119,7 @@ export function runnerPreEncounterInstallAssessment(
     afterServer.ice.slice(0, run.position.iceIndex + 1),
     preparedRig,
     afterInstallBudget,
-    afterServer.root,
+    visibleInstalledRoot(afterServer),
     projected.playerView.opponent.credits,
     currentRunPathContext(projected),
   );

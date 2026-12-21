@@ -1,6 +1,8 @@
+import { settlePaidBreakerCountertrace } from "./paid-break-countertrace";
 import { isSupportedTraceSuccessEffect } from "../trace/trace-success-effect-validation";
 import { applyV181SuccessfulRunCounterTriggers } from "./run-end-counter-triggers";
 import type {
+  CardInstanceId,
   CardDefinitionId,
   CounterType,
   GameState,
@@ -22,6 +24,7 @@ import {
   type RunAccessTransitionHost,
 } from "./run-access-transition";
 import {
+  continueRunStartAfterScoredToll,
   resumeRunAfterStartEffects,
   startRun as startRunFromRunCore,
   type RunCoreExecutionHost,
@@ -101,6 +104,8 @@ import type { RunnerEncounterActionHost } from "./encounter-actions";
 import { applyHqAccessExposeInstalledCorpCards } from "../access/access-breach-lifecycle";
 import type { RunFlowAdapters, RunFlowHost } from "./run-flow-contracts";
 
+import { trashTemporaryEncounterIce } from "./successful-run-followups";
+
 export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
   assertRequiredHostGroups(host);
 
@@ -123,7 +128,10 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
   }
 
   function resumeRunStart(state: GameState, legalAction?: LegalAction): void {
-    resumeRunAfterStartEffects(runCoreExecutionHost(state), legalAction);
+    const core = runCoreExecutionHost(state);
+    if (state.run?.scoredRunStartToll?.stage === "pending")
+      continueRunStartAfterScoredToll(core, legalAction);
+    else resumeRunAfterStartEffects(core, legalAction);
   }
 
   function runCoreExecutionHost(state: GameState): RunCoreExecutionHost {
@@ -290,7 +298,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       payment: {
         availableRunnerRunCredits: (breakerId) =>
           availableRunnerRunCredits(runDurationPaymentHost(state), breakerId),
-        runJackOutAdditionalCost: (run) => runJackOutAdditionalCost(run),
+        runJackOutAdditionalCost: (run) => runJackOutAdditionalCost(run, state),
       },
       actions: {
         buildLegalAction: (type, label, source, costs, payload, metadata) =>
@@ -310,12 +318,20 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         abilityMetadata: host.effects.abilityMetadata,
       },
       costs: {
-        breakSubroutineCostBreakdown: (baseCost, subroutineCount, breakerId) =>
+        breakSubroutineCostBreakdown: (
+          baseCost,
+          subroutineCount,
+          breakerId,
+          subroutineTypes,
+          subroutineIndexes,
+        ) =>
           host.effects.breakSubroutineCostBreakdown(
             state,
             baseCost,
             subroutineCount,
             breakerId,
+            subroutineTypes,
+            subroutineIndexes,
           ),
       },
       callbacks: {
@@ -330,6 +346,29 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
             encounterSpecialWindowHostForState(state),
           ),
         ],
+      },
+    };
+  }
+
+  function ruleIceTrash(state: GameState) {
+    return {
+      trashInstalledIceByRule: (id: CardInstanceId, action?: LegalAction) =>
+        host.zones.trashCorpInstalledCardToArchives(
+          state,
+          id,
+          action,
+          undefined,
+          "rule",
+        ),
+      trashTemporaryIceByRule: (id: CardInstanceId, action?: LegalAction) => {
+        if (
+          !trashTemporaryEncounterIce(
+            successfulRunInterventionHost(state),
+            id,
+            action,
+          )
+        )
+          throw Error("temporary_ice_rule_trash_failed");
       },
     };
   }
@@ -357,8 +396,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           ),
       },
       actions: {
-        buildLegalAction: (side, type, label, source, costs, payload) =>
-          action(state, side, type, label, source, costs, payload),
+        buildLegalAction: (side, type, label, source, costs, payload, metadata) =>
+          action(state, side, type, label, source, costs, payload, metadata),
       },
       encounter: {
         encounterResolutionHost: () => encounterResolutionHostForState(state),
@@ -382,6 +421,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           ),
       },
       cleanup: {
+        ...ruleIceTrash(state),
         finishRun: (successful, legalAction) =>
           host.callbacks.finishRun(state, successful, legalAction),
       },
@@ -456,6 +496,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
             state,
             cardId,
             legalAction,
+            undefined,
+            "rule",
           ),
         canReplaceFortCardsFromHq: (serverId) =>
           host.cards.canReplaceFortCardsFromHq(state, serverId),
@@ -598,6 +640,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           host.callbacks.finishRun(state, successful, legalAction),
         continueRun: (legalAction) => continueRun(state, legalAction),
         rollDie: (purpose) => host.rng.rollDie(state, purpose),
+        trashIceForRdExchange: (id) => host.zones.trashCorpInstalledCardToArchives(state, id),
       },
     };
   }
@@ -757,7 +800,9 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       applyRunnerForgoNextAction: () =>
         host.callbacks.applyRunnerForgoNextAction(state),
       trashRunnerInstalledProgram: (cardId) =>
-        host.zones.trashRunnerInstalledProgram(state, cardId),
+        host.zones.trashRunnerInstalledProgram(state, cardId, "corp"),
+      trashEncounteredCorpIceForCountertrace: (cardId) =>
+        host.zones.trashCorpInstalledCardToArchives(state, cardId),
     });
   }
 
@@ -787,8 +832,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
               amount,
             )
           : host.payment.spendCredits(state, side, amount),
-      trashCorpInstalledCard: (cardId) =>
-        host.zones.trashCorpInstalledCardToArchives(state, cardId),
+      trashCorpInstalledCard: (cardId, action) =>
+        host.zones.trashCorpInstalledCardToArchives(state, cardId, action),
       trashRunnerInstalledCardToHeap: (cardId, legalAction) =>
         host.zones.trashRunnerInstalledCardToHeap(state, cardId, legalAction),
     });
@@ -799,6 +844,21 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
     legalAction?: LegalAction,
   ): EncounterPrintedEffectHost {
     return encounterPrintedEffectHost(state, {
+      settlePaidBreakerCountertrace: (trace, successful, action) =>
+        settlePaidBreakerCountertrace(
+          state,
+          trace,
+          successful,
+          action,
+          (paid, prevented) =>
+            host.callbacks.resumePaidRunnerBreakerAction(
+              state,
+              paid,
+              prevented !== undefined
+                ? { preventedSubroutineIndex: prevented }
+                : {},
+            ),
+        ),
       addCardCounter: (cardId, counterType, amount) =>
         host.counters.addCardCounter(state, cardId, counterType, amount),
       addCorpTraceCounterPoolCounters: () =>
@@ -949,7 +1009,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
             source,
           ),
         trashRunnerInstalledProgram: (cardId) =>
-          host.zones.trashRunnerInstalledProgram(state, cardId),
+          host.zones.trashRunnerInstalledProgram(state, cardId, "corp"),
       },
       choices: {
         selectedChoiceIds: (selectedChoices) =>
@@ -974,6 +1034,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           ),
         finishRun: (successful, actionToResolve) =>
           host.callbacks.finishRun(state, successful, actionToResolve),
+        ...ruleIceTrash(state),
         applyRunnerForgoNextAction: () =>
           host.callbacks.applyRunnerForgoNextAction(state),
       },
@@ -983,6 +1044,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
   function runEndCleanupHost(state: GameState): RunEndCleanupHost {
     return {
       state,
+      ...ruleIceTrash(state),
       cards: {
         definitionFor: (cardId) => host.cards.definitionFor(state, cardId),
         cardInstanceFor: (cardId) => host.cards.cardInstanceFor(state, cardId),
@@ -1046,6 +1108,19 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         },
       },
       damage: {
+        dealUnpreventableRunRepaymentMeatDamage: (
+          run,
+          sourceDefinitionId,
+          incident,
+          amount,
+        ) =>
+          host.damage.doDamage(state, {
+            damageId: `${run.runId}.${sourceDefinitionId}.${incident}.run_end_repayment_meat`,
+            damageType: "meat",
+            amount,
+            source: `run_end:${sourceDefinitionId}`,
+            randomSource: ["c", sourceDefinitionId],
+          }),
         dealUnpreventableCoreDamage: (run, sourceDefinitionId, amount) =>
           host.damage.doDamage(state, {
             damageId: `${run.runId}.${sourceDefinitionId}.run_end_unpreventable_core`,
@@ -1131,6 +1206,8 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       },
       cleanup: {
         cleanupEmptyRemotes: () => host.zones.cleanupEmptyRemotes(state),
+        trashEncounteredCorpIceForCountertrace: (cardId) =>
+          host.zones.trashCorpInstalledCardToArchives(state, cardId),
         resolveRunnerInstalledProgramTrash: (cardId, source, legalAction) => {
           if (
             host.choices.openRunnerInstalledTrashPreventionWindow(
@@ -1234,7 +1311,7 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
         findPreAccessTopRdReorderSource: (run) => {
           if (run.preAccessTopRdReorderResolved) return undefined;
           const accessServerId =
-            run.accessServerOverride ?? run.attackedServerId;
+            run.centralPileShunt?.to ?? run.accessServerOverride ?? run.attackedServerId;
           if (accessServerId !== "rd") return undefined;
           return host.cards
             .runnerInstalledCardIds(state)

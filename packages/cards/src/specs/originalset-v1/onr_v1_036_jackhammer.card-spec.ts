@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[0]: Break wall subroutine.\n\n[1]: +1 strength.\n\nWhenever you break a wall subroutine with Jackhammer, lose 1 credit, if you can, from a stealth card.",
     localizations: {
+      fr: {
+        title: "Marteau-piqueur",
+        rulesText:
+          "[0]: Neutralisez une routine de Mur.\n\n[1]: +1 en force.\n\nChaque fois que « Marteau-piqueur » neutralise une routine de Mur, perdez 1 crédit d’une carte Furtivité si vous le pouvez.",
+      },
       de: {
         title: "Presslufthammer",
         rulesText:

@@ -82,6 +82,38 @@ export function activate(state: GameState, source: string, sacrifice: string) {
     ),
   );
 }
+export function paidCleanupFixture() {
+  const f = fixture();
+  f.state.corp.credits = 30;
+  const capacity = moveCorpCardCopyToHq(f.state, 573);
+  let state = apply(
+    f.state,
+    offered(
+      f.state,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === capacity &&
+        a.payload?.serverId === "r1",
+    ),
+  );
+  const node = moveCorpCardCopyToHq(state, 524);
+  state = apply(
+    state,
+    offered(
+      state,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === node &&
+        a.payload?.serverId === "r1",
+    ),
+  );
+  state.cardInstances[f.target]!.advancementCounters = 2;
+  state.corp.clicks = 0;
+  state = activate(state, f.source, capacity);
+  return { state, capacity, node, source: f.source, target: f.target };
+}
 export function place(state: GameState, target: string) {
   const choice = state.pendingChoice!;
   const option = choice.options.find((o) => o.value === target + ":1");

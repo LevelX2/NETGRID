@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Whenever you make a successful run on HQ, give the Corp a Butcher Boy counter. Every two Butcher Boy counters gain you 1 credit at the start of each of your turns.\n\n(The Corp may remove all Virus counters by forgoing its next three actions.)",
     localizations: {
+      fr: {
+        title: "Garçon boucher",
+        rulesText:
+          "Chaque fois que vous réussissez un piratage sur le HQ, donnez un pion Garçon boucher à la Corpo. Au début de chacun de vos tours, gagnez 1 crédit par tranche de deux pions Garçon boucher.\n\n(La Corpo peut retirer tous les pions Virus en renonçant à ses trois prochaines actions.)",
+      },
       de: {
         title: "Metzgerbursche",
         rulesText:

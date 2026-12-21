@@ -331,40 +331,61 @@ export function quoteCorpPunishRoute(
   const maximumDamage =
     maximumMeatDamage + maximumNetDamage + maximumCoreDamage;
   const hasTagDamage = reactionSequences.some((packets) => packets.length > 0);
-  const tagDamageBounds = hasTagDamage
-    ? tagOutcomes.map((outcome, i) => {
-        const later = certifiedSteps.flatMap((step) => {
-          if (
-            step.condition &&
-            conditionStatusAfterPriorSteps(
-              step.condition,
-              outcome.runner.tags,
-              outcome.runner.tags,
-              step.quote.order === 0,
-            ) !== "met"
-          )
-            return [];
-          return step.effects.flatMap((effect) =>
-            effect.kind === "damage"
-              ? [
-                  createDamageImminentEvent(outcome, {
-                    damageId: step.quote.stepId,
-                    damageType: effect.damageType,
-                    amount: effect.amount,
-                    source: step.quote.sourceCardInstanceId,
-                    randomSource: ["c", step.quote.sourceCardDefinitionId],
-                  }),
-                ]
-              : [],
+  const hasAutomaticShield =
+    maximumMeatDamage > 0 &&
+    runnerInstalledCardIds(state).some((id) => {
+      const installed = state.cardInstances[id];
+      return (
+        installed?.faceup === true &&
+        cardImplementationForDefinitionId(
+          installed.definitionId,
+        )?.damagePreventionSources?.some(
+          (source) =>
+            source.application === "automatic" &&
+            source.damageTypes.includes("meat"),
+        )
+      );
+    });
+  const hasUnpreventableDamage = certifiedSteps.some((step) =>
+    step.effects.some(
+      (effect) => effect.kind === "damage" && effect.preventable === false,
+    ),
+  );
+  const tagDamageBounds =
+    hasTagDamage || hasAutomaticShield || hasUnpreventableDamage
+      ? tagOutcomes.map((outcome, i) => {
+          const later = certifiedSteps.flatMap((step) => {
+            if (
+              step.condition &&
+              conditionStatusAfterPriorSteps(
+                step.condition,
+                outcome.runner.tags,
+                outcome.runner.tags,
+                step.quote.order === 0,
+              ) !== "met"
+            )
+              return [];
+            return step.effects.flatMap((effect) => {
+              if (effect.kind !== "damage") return [];
+              const packet = createDamageImminentEvent(outcome, {
+                damageId: step.quote.stepId,
+                damageType: effect.damageType,
+                amount: effect.amount,
+                source: step.quote.sourceCardInstanceId,
+                randomSource: ["c", step.quote.sourceCardDefinitionId],
+              });
+              if (effect.preventable === false)
+                packet.payload.cannotBePrevented = true;
+              return [packet];
+            });
+          });
+          return quoteDamagePacketSequence(
+            outcome,
+            [...reactionSequences[i]!, ...later],
+            "corp",
           );
-        });
-        return quoteDamagePacketSequence(
-          outcome,
-          [...reactionSequences[i]!, ...later],
-          "corp",
-        );
-      })
-    : undefined;
+        })
+      : undefined;
   if (tagDamageBounds?.some((q) => !q.complete))
     return {
       ok: true,
@@ -380,7 +401,10 @@ export function quoteCorpPunishRoute(
         minimumEffectiveDamage: Math.min(...sequenceDamage),
         prevention: {
           knowledge: "bounded_public",
-          maximumPreventableDamage: maximumDamage - Math.min(...sequenceDamage),
+          maximumPreventableDamage: Math.max(
+            0,
+            maximumDamage - Math.min(...sequenceDamage),
+          ),
           creditCost: { minimum: 0, maximum: state.runner.credits },
         },
       }
@@ -1218,6 +1242,63 @@ function certifyStep(
   if (request.kind === "tag") {
     const encounterTag = certifyEncounterTagStep(state, request, definition);
     if (encounterTag !== undefined) return encounterTag;
+  }
+  const utility = cardImplementationForDefinitionId(definition.id)?.corpUtility;
+  const canonicalUtility = engineCardByDefinitionId(definition.id)?.engine
+    .corpUtility;
+  if (
+    request.kind === "meat_damage" &&
+    utility?.kind === "trash_cybernetics_then_unpreventable_meat_damage"
+  ) {
+    if (
+      canonicalUtility?.kind !== utility.kind ||
+      request.sourceCapabilityBindingKind !== "card_spec_capability_key" ||
+      request.sourceCapabilityId !==
+        canonicalCapabilityId(definition.id, canonicalUtility.capabilityKey) ||
+      utility.minimumRunnerTags !== 2 ||
+      utility.maximumTargets !== 2 ||
+      utility.damageAmount !== 2 ||
+      utility.visibility !== "public"
+    )
+      return { ok: false, reason: "source_capability_unsupported" };
+    const cost = playCostForDefinition(definition);
+    if (cost.kind !== "fixed" || cost.credits !== 3)
+      return { ok: false, reason: "cost_quote_incomplete" };
+    return {
+      ok: true,
+      step: {
+        quote: {
+          stepId: request.stepId,
+          order: request.order,
+          kind: request.kind,
+          sourceCardInstanceId: request.sourceCardInstanceId,
+          sourceCardDefinitionId: definition.id,
+          sourceCapabilityBindingKind: request.sourceCapabilityBindingKind,
+          sourceCapabilityId: request.sourceCapabilityId,
+          clicks: 1,
+          credits: cost.credits,
+        },
+        // All legal target subsets, including none or prevented trash, lead to
+        // the same unavoidable damage packet. This quote does not promise a trash.
+        condition: {
+          kind: "runner_tags_at_least",
+          amount: utility.minimumRunnerTags,
+        },
+        effects: [
+          {
+            kind: "damage",
+            recipient: "runner",
+            damageType: "meat",
+            amount: utility.damageAmount,
+            preventable: false,
+            visibility: "public",
+          },
+        ],
+        ...(request.currentLegalActionId
+          ? { currentLegalActionId: request.currentLegalActionId }
+          : {}),
+      },
+    };
   }
   let capability: OnPlayCardAbilityImplementation | undefined;
   try {

@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play this card only if you have installed at least 1 program or hardware card from your heap or one of your face-up spare-parts areas this turn.\nChoose HQ or R&D and make a run on that data fort.\nIf that run is successful on the chosen data fort, access 2 additional cards stored there.",
+      "As an additional cost to play this card, spend 1 action.\nInstall 1 program or 1 piece of hardware from your hand, paying its normal installation costs without spending an additional action. Then make a run on HQ or R&D. If successful, access 2 additional cards at the attacked data fort.",
     localizations: {
+      fr: {
+        title: "Montage de dernière minute",
+        rulesText:
+          "Comme coût supplémentaire pour jouer cette carte, dépensez 1 action.\nInstallez 1 programme ou 1 carte de matériel de votre main à son coût d’installation normal, sans dépenser d’action supplémentaire. Effectuez ensuite un piratage contre le HQ ou la R&D. S’il réussit, accédez à 2 cartes supplémentaires du fort attaqué.",
+      },
       de: {
         title: "Frisch zusammengesteckt",
         rulesText:
-          "Spiele diese Karte nur, wenn du in diesem Zug mindestens 1 Programm oder 1 Hardwarekarte aus deinem Heap oder von einer deiner offenen Ersatzteilablagen installiert hast.\nWähle HQ oder F&E und beginne einen Run auf dieses Fort.\nIst dieser Run auf dem gewählten Fort erfolgreich, greife auf 2 zusätzliche dort gespeicherte Karten zu.",
+          "Gib 1 zusätzliche Aktion aus, um diese Karte zu spielen.\nInstalliere 1 Programm oder 1 Hardware aus deiner Hand zu den normalen Installationskosten ohne zusätzliche Aktion. Führe anschließend einen Run auf HQ oder F&E durch. Bei Erfolg greifst du auf 2 zusätzliche Karten im angegriffenen Datenfort zu.",
       },
     },
   },
@@ -34,7 +39,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: [],
+      subtypes: ["double"],
       numeric: {
         installCost: null,
         memoryCost: null,
@@ -51,40 +56,28 @@ export const cardSpec = {
         kind: "not_applicable",
       },
     },
-    abilities: [
-      {
-        capabilityKey: capabilityKey("reinstallation_central_run"),
-        addressability: ["plan", "action", "quote", "debug"],
-        kind: "on_play",
-        costs: "printed",
-        condition: {
-          kind: "runner_reinstalled_card_this_turn",
-        },
-        effects: [
-          {
-            kind: "make_run",
-            target: {
-              kind: "chosen_server",
-              allowedServers: ["hq", "rd"],
-            },
-            successfulRunMustMatchChosenTarget: true,
-            accessCount: 3,
-            visibility: "public",
-          },
-        ],
-      },
-    ],
+    runnerEventLongtail: {
+      capabilityKey: capabilityKey("installation_central_run"),
+      addressability: ["plan", "action", "quote", "debug"],
+      kind: "install_grip_then_central_run",
+      additionalClicks: 1,
+      allowedTypes: ["program", "hardware"],
+      installPayment: "normal",
+      allowedServers: ["hq", "rd"],
+      additionalAccesses: 2,
+      visibility: "hidden_info_barrier",
+    },
   },
   planningAnnotations: {
     schemaVersion: "card-planning-annotations-v1",
     card: [
       {
         kind: "plan_role",
-        role: "safe_probe_run",
+        role: "build_rig",
       },
       {
         kind: "plan_role",
-        role: "contest_remote",
+        role: "safe_probe_run",
       },
     ],
     capabilities: [],

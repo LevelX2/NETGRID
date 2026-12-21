@@ -14,6 +14,12 @@ export const cardSpec = {
       "2 credits: Break a sentry subroutine.\n\n2 credits: +3 strength for the current encounter.",
     flavorText: "A polite bow. Then the line was clear.",
     localizations: {
+      fr: {
+        title: "Escrimeur",
+        rulesText:
+          "2 crédits : Neutralisez une routine d’une Sentinelle.\n\n2 crédits : +3 en force pour la rencontre en cours.",
+        flavorText: "Un salut poli. Puis la voie était libre.",
+      },
       de: {
         title: "Fechter",
         rulesText:

@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../../../../tests/fixtures/card-localizations";
 import { expect, it } from "vitest";
 import { getPublicCardView } from "../../../../cards/src/server/index";
 import { applyAction, getPlayerView, hashState } from "../../index";
@@ -18,16 +19,20 @@ import {
   replay,
 } from "../../../../../tests/maintenance-window/emergency-mandate/fixture";
 
-it("registers the bound 5/3 rare agenda and exact DE/EN texts", () => {
+it("registers the bound 5/3 rare agenda and its translations", () => {
   const card = getPublicCardView(724)!;
   expect(card.title).toBe("Emergency Mandate");
-  expect(card.localizations!.de.rulesText).toBe(
-    "Solange diese Agenda im Punktebereich der Korp liegt, verursache 2 Netzschaden am Runner, nachdem er in einem Zug erstmals mindestens 1 Tag erhalten hat.",
-  );
-  expect(card.localizations!.en.rulesText).toBe(
-    "While this agenda is in the Corporation's score area, do 2 net damage to the Runner after the first time they receive at least 1 tag each turn.",
-  );
-  expect(Object.keys(card.localizations!).sort()).toEqual(["de", "en"]);
+  expect(card.localizations!.de.title).toBe("Notfallvollmacht");
+  expect(card.numeric).toMatchObject({
+    advancementRequirement: 5,
+    agendaPoints: 3,
+  });
+  expect(card.printings[0]?.rarity).toBe("rare");
+  expect(card.localizations).toMatchObject({
+    de: localizedCardText,
+    en: localizedCardText,
+    fr: localizedCardText,
+  });
 });
 it.each([1, 2])(
   "resolves %s scored copies separately on voluntary tags, with deterministic public outcomes",

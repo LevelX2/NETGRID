@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Reconstructeur de dossiers",
+        rulesText:
+          "A: Effectuez un piratage des Archives. S’il réussit, n’accédez à aucune carte des Archives. À la place, mélangez leur pile de cartes face visible, puis placez les deux cartes du dessus de cette pile au-dessus de la R&D.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_make_run",
+            ),
+            actionLabel: "Pirater les Archives",
+          },
+        ],
+      },
       de: {
         title: "Datenrekonstruktor",
         rulesText:

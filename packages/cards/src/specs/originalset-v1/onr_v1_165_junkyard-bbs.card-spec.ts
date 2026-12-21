@@ -20,6 +20,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "BBS de la casse",
+        rulesText:
+          "A, [1] : ajoutez à votre main la carte du dessus de votre tas.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_move_top_trash_to_grip",
+            ),
+            actionLabel: "Reprendre en main la carte du dessus du tas",
+          },
+        ],
+      },
       de: {
         title: "Schrottplatz-BBS",
         rulesText:

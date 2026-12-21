@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Roll a die. On a 1, 2, or 3, gain that many bits, set aside that many dice to roll again, or choose some combination thereof. Repeat until you have rolled all the dice you set aside.",
     localizations: {
+      fr: {
+        title: "IA joueuse",
+        rulesText:
+          "Lancez un dé. Sur un 1, 2 ou 3, gagnez autant de crédits, mettez autant de dés de côté pour les relancer, ou répartissez ce nombre entre les deux. Répétez jusqu’à avoir lancé tous les dés mis de côté.",
+      },
       de: {
         title: "Verspielte KI",
         rulesText:

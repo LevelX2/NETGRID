@@ -33,6 +33,7 @@ export type EncounterResolutionHost = {
   callbacks?: {
     applyRunnerForgoNextAction?: () => void;
     trashRunnerInstalledProgram?: (cardId: CardInstanceId) => void;
+    trashEncounteredCorpIceForCountertrace?: (cardId: CardInstanceId) => void;
   };
 };
 
@@ -247,6 +248,49 @@ export function resolveRunDurationMarkerSubroutine(
       stateChanged: amount > 0,
     };
   }
+  if (subroutine.type === "set_run_unbroken_subroutine_damage") {
+    if (
+      !run.encounteredIceId ||
+      !Number.isSafeInteger(subroutine.amount) ||
+      (subroutine.amount ?? 0) <= 0 ||
+      subroutine.damageType !== "net"
+    )
+      throw Error("run_unbroken_subroutine_damage_invalid");
+    run.runUnbrokenSubroutineDamageSources = [
+      ...(run.runUnbrokenSubroutineDamageSources ?? []),
+      {
+        sourceDefinitionId: definition.id,
+        sourceCardInstanceId: run.encounteredIceId,
+        amount: subroutine.amount!,
+      },
+    ];
+    return {
+      handled: true,
+      sourceDefinitionId: definition.id,
+      subroutineId: subroutine.id,
+      setRunMarkers: ["runUnbrokenSubroutineDamageSources"],
+      stateChanged: true,
+    };
+  }
+  if (subroutine.type === "set_run_rip_break_subroutine_cost_modifier") {
+    if (!run.encounteredIceId) throw Error("rip_break_cost_source_missing");
+    const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
+    run.runRipBreakCostModifiers = [
+      ...(run.runRipBreakCostModifiers ?? []),
+      {
+        sourceCardInstanceId: run.encounteredIceId,
+        sourceDefinitionId: definition.id,
+        amount,
+      },
+    ];
+    return {
+      handled: true,
+      sourceDefinitionId: definition.id,
+      subroutineId: subroutine.id,
+      setRunMarkers: ["runRipBreakCostModifiers"],
+      stateChanged: amount > 0,
+    };
+  }
   if (subroutine.type === "set_run_break_subroutine_cost_modifier") {
     const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
     run.breakSubroutineAdditionalCost =
@@ -301,7 +345,7 @@ export function resolveRunDurationMarkerSubroutine(
     run.activeIceProgramTrashSourceIceId = run.encounteredIceId;
     legalActionPayload(legalAction, {
       v1922CorpIceAbility: "active_ice_program_trash_run_modifier",
-      jackOutAdditionalCost: runJackOutAdditionalCost(run),
+      jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       sourceDefinitionId: definition.id,
     });
     return {
@@ -309,25 +353,41 @@ export function resolveRunDurationMarkerSubroutine(
       sourceDefinitionId: definition.id,
       subroutineId: subroutine.id,
       setRunMarkers: ["activeIceProgramTrashSourceIceId"],
-      jackOutAdditionalCost: runJackOutAdditionalCost(run),
+      jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       mustTrashProgramAfterPass: true,
       stateChanged: true,
     };
   }
   if (subroutine.type === "set_run_jack_out_additional_cost") {
     const amount = Math.max(0, Math.floor(subroutine.amount ?? 0));
-    run.jackOutAdditionalCostForRun =
-      Math.max(0, Math.floor(run.jackOutAdditionalCostForRun ?? 0)) + amount;
+    const scaled =
+      subroutine.jackOutCostPerRunnerIcebreakerCounter !== undefined;
+    if (scaled) {
+      if (
+        subroutine.jackOutCostPerRunnerIcebreakerCounter !== "rip" ||
+        typeof subroutine.amount !== "number" ||
+        !Number.isSafeInteger(subroutine.amount) ||
+        subroutine.amount <= 0
+      )
+        throw Error("run_jack_out_rip_modifier_invalid");
+      run.jackOutRipMultiplierForRun =
+        (run.jackOutRipMultiplierForRun ?? 0) + subroutine.amount;
+    } else {
+      run.jackOutAdditionalCostForRun =
+        Math.max(0, Math.floor(run.jackOutAdditionalCostForRun ?? 0)) + amount;
+    }
     legalActionPayload(legalAction, {
-      jackOutAdditionalCost: runJackOutAdditionalCost(run),
+      jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       sourceDefinitionId: definition.id,
     });
     return {
       handled: true,
       sourceDefinitionId: definition.id,
       subroutineId: subroutine.id,
-      setRunMarkers: ["jackOutAdditionalCostForRun"],
-      jackOutAdditionalCost: runJackOutAdditionalCost(run),
+      setRunMarkers: [
+        scaled ? "jackOutRipMultiplierForRun" : "jackOutAdditionalCostForRun",
+      ],
+      jackOutAdditionalCost: runJackOutAdditionalCost(run, host.state),
       stateChanged: amount > 0,
     };
   }
@@ -515,6 +575,32 @@ export function resolvePostEncounterNetDamage(
   )
     run.fullyBrokenPassedIcePendingId = encounteredIceId;
   else delete run.fullyBrokenPassedIcePendingId;
+  delete run.fullyBrokenByOneBreakerPending;
+  if (
+    run.fullyBrokenPassedIcePendingId === encounteredIceId &&
+    encounteredIceId &&
+    options.subroutines.length > 0
+  ) {
+    const sourceByIndex = run.breakerState?.brokenSubroutineBreakerByIndex;
+    const breakerId = sourceByIndex?.[0];
+    const breaker = breakerId ? host.state.cardInstances[breakerId] : undefined;
+    const conversion =
+      breaker &&
+      cardImplementationForDefinitionId(breaker.definitionId)
+        ?.runnerUtilityLongtail;
+    if (
+      breakerId &&
+      conversion?.kind === "convert_just_passed_ice_subtype" &&
+      options.subroutines.every(
+        (_, index) => sourceByIndex?.[index] === breakerId,
+      )
+    ) {
+      run.fullyBrokenByOneBreakerPending = {
+        iceId: encounteredIceId,
+        breakerId,
+      };
+    }
+  }
   if (run.fatalDamageActiveForEncounter) {
     const fatalDamageAmount = Math.max(
       0,
@@ -558,7 +644,13 @@ export function cleanupEncounterDurationMarkers(
   legalAction?: LegalAction,
 ): void {
   const run = mustRun(host.state);
-  cleanupEncounterIceStrength(host.state, legalAction);
+  cleanupEncounterIceStrength(
+    host.state,
+    legalAction,
+    host.callbacks?.trashEncounteredCorpIceForCountertrace,
+  );
+  delete run.encounterIceProfileCopy;
+  delete run.encounterUnbrokenSubroutineDamageProgress;
   if (
     run.encounterAdditionalSubroutines?.some(
       (record) => record.position === "after_all_other",
@@ -974,11 +1066,17 @@ export function appendResolvedSubroutineEffect(
     kind: "resolve_subroutine",
     visibility: "public",
     side: "runner",
-    reason: "ice_subroutine",
+    reason:
+      subroutine.jackOutCostPerRunnerIcebreakerCounter === "rip"
+        ? "rip_run_jack_out_cost"
+        : "ice_subroutine",
     sourceDefinitionId: definition.id,
     sourceTitle: definition.title,
     subroutineIndex,
     subroutineType: subroutine.type,
+    ...(subroutine.preventable !== undefined
+      ? { preventable: subroutine.preventable }
+      : {}),
     ...(subroutine.traceLimit !== undefined
       ? { traceLimit: subroutine.traceLimit }
       : {}),
@@ -1002,7 +1100,11 @@ export function appendResolvedSubroutineEffect(
           cardsTrashed: damageSummary.cardsTrashed,
         }
       : {}),
-    ...(options.amount !== undefined ? { amount: options.amount } : {}),
+    ...(subroutine.jackOutCostPerRunnerIcebreakerCounter === "rip"
+      ? { amount: subroutine.amount }
+      : options.amount !== undefined
+        ? { amount: options.amount }
+        : {}),
     ...(options.paidCredits !== undefined
       ? { paidCredits: options.paidCredits }
       : {}),
@@ -1063,12 +1165,23 @@ export function encounterSubroutinesForNextContinue(
   ).flatMap((index) => (subroutines[index] ? [subroutines[index]!] : []));
 }
 
+export function resolvedEndingDamageSubroutineIndex(
+  run: ActiveRun,
+  subroutines: readonly EncounterSubroutine[],
+): number | undefined {
+  return run.resolvedSubroutineIndexes.find(
+    (index) => subroutines[index]?.endRunAfterDamage === true,
+  );
+}
+
 export function encounterSubroutineIndexesForNextContinue(
   state: GameState,
   iceDefinition: CardDefinition,
   run: ActiveRun,
   subroutines: readonly EncounterSubroutine[],
 ): number[] {
+  if (resolvedEndingDamageSubroutineIndex(run, subroutines) !== undefined)
+    return [];
   const indexes: number[] = [];
   for (let index = 0; index < subroutines.length; index += 1) {
     const subroutine = subroutines[index];
@@ -1086,8 +1199,12 @@ export function encounterSubroutineIndexesForNextContinue(
       break;
     indexes.push(index);
     if (
+      subroutine.endRunAfterDamage === true ||
       subroutine.type === "choose_mode" ||
       subroutine.type === "corp_optional_draw" ||
+      subroutine.type === "corp_optional_paid_same_fort_advancement" ||
+      subroutine.type === "corp_pay_to_end_run" ||
+      subroutine.type === "corp_pay_to_redirect_or_jack_out" ||
       subroutine.type === "initiate_trace" ||
       subroutine.type === "end_the_run_unless_runner_pays" ||
       subroutine.type === "trash_installed_program_unless_runner_pays"
@@ -1111,7 +1228,9 @@ function encounteredIceDefinition(
   return definition;
 }
 
-function aggregateDamageSummaries(summaries: DamageSummary[]): DamageSummary {
+export function aggregateDamageSummaries(
+  summaries: DamageSummary[],
+): DamageSummary {
   return summaries.reduce<DamageSummary>(
     (aggregate, summary) => ({
       damageType: summary.damageType,

@@ -1,3 +1,4 @@
+import { allVisibleServerCards } from "../../runtime/visible-server-cards";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type AiDecisionInput,
@@ -288,10 +289,7 @@ function visibleCorpCardsForPlacement(input: AiDecisionInput): VisibleCard[] {
     ...(view.own.heapOrArchives ?? []),
     ...(view.own.scoreArea ?? []),
     ...(view.own.rig ?? []),
-    ...(view.servers ?? []).flatMap((server) => [
-      ...(server.ice ?? []),
-      ...(server.root ?? []),
-    ]),
+    ...(view.servers ?? []).flatMap(allVisibleServerCards),
     ...(view.specialZones?.setAside ?? []),
     ...(view.specialZones?.removedFromGame ?? []),
   ];
@@ -397,6 +395,7 @@ function subroutineLooksLikeTax(subroutine: unknown): boolean {
   return [
     "corp_gain_credit",
     "set_run_break_subroutine_cost_modifier",
+    "set_run_rip_break_subroutine_cost_modifier",
     "set_run_encounter_tax",
     "trash_installed_program_unless_runner_pays",
     "end_the_run_unless_runner_pays",

@@ -1,3 +1,4 @@
+import { visibleInstalledServerCards } from "./visible-server-cards";
 import {
   currentRunnerProgramSwapFacts,
   validateRunnerProgramSwapQuote,
@@ -41,7 +42,7 @@ export function visibleOwnCardByInstanceId(
     ),
     ...(input.playerView.own.rig ?? []),
     ...input.playerView.servers.flatMap((server) =>
-      [...server.root, ...server.ice].filter(
+      visibleInstalledServerCards(server).filter(
         (card) => card.controller === input.side,
       ),
     ),

@@ -21,6 +21,7 @@ import {
 import { CARD_DEFINITIONS } from "../../../../engine/src/card-definitions";
 import type { GameState } from "@netgrid/shared";
 import { mockOnPlayEffects } from "../../../../engine/src/test-fixtures/mock-on-play-effects";
+import { addRezzedCorpRootForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
 
 afterEach(() => {
   resetResidentPlanPortfolioMemory();
@@ -209,6 +210,63 @@ it.each([0, 20, 30])(
     assertReplay(before, after);
   },
 );
+
+it.each([579, 568])("orders the visible prefix before an unknown root without using its identity (%s)", (definition) => {
+  const f = setup([449, 432, 456]);
+  const hidden = addRezzedCorpRootForTest(f.state, definition, "rd", "private-order");
+  f.state.cardInstances[hidden]!.faceup = false;
+  f.state.cardInstances[hidden]!.rezzed = false;
+  const r = reach(f);
+  const c = choose(r.state, r.root);
+  expect(c.i.playerView.servers.find(s => s.id === "rd")!.root[0]!.known).toBe(false);
+  expect(c.order[0]).toBe(f.prefix[1]);
+  expect(c.after.corp.rd.slice(0, 3)).toEqual(c.order);
+  expect(c.a.runnerPrivateRdOrderQuote).toMatchObject({
+    complete: true, outcomes: expect.arrayContaining([
+      expect.objectContaining({ result: {kind: "unknown", reason: "unknown_access"} }),
+    ]),
+  });
+  assertReplay(f.state, c.after);
+});
+
+it("orders visible F&E agendas after a known root choice whose every branch reaches a hidden root", () => {
+  const f = setup([449, 432, 456]);
+  const visible = addRezzedCorpRootForTest(f.state, 128, "rd", "known-first");
+  const hidden = addRezzedCorpRootForTest(f.state, 579, "rd", "hidden-next");
+  f.state.cardInstances[hidden]!.faceup = false;
+  f.state.cardInstances[hidden]!.rezzed = false;
+  const r = reach(f);
+  const c = choose(r.state, r.root);
+  expect(c.i.playerView.servers.find((s) => s.id === "rd")!.root).toEqual([
+    expect.objectContaining({ instanceId: visible, known: true }),
+    expect.objectContaining({ known: false }),
+  ]);
+  const q = c.a.runnerPrivateRdOrderQuote;
+  const stopped = { kind: "unknown", reason: "unknown_access" };
+  expect(q).toMatchObject({ complete: true, knownAccessCount: 1 });
+  if (!q?.complete) throw Error("No complete native quote");
+  expect(q.outcomes).toHaveLength(3);
+  for (const { result } of q.outcomes)
+    expect(result).toEqual({
+      kind: "runner_choice",
+      children: [{ kind: "runner_choice", children: [stopped, stopped] }],
+    });
+  expect(c.order[0]).toBe(f.prefix[1]);
+  expect(c.after.corp.rd.slice(0, 3)).toEqual(c.order);
+  expect(c.after.runner.credits).toBe(r.state.runner.credits);
+  expect(c.after.runner.scoreArea).toEqual(r.state.runner.scoreArea);
+  assertReplay(r.state, c.after);
+
+  // The exception must not claim any payoff beyond an actual response boundary.
+  resetResidentPlanPortfolioMemory();
+  const a = structuredClone(c.a);
+  const altered = a.runnerPrivateRdOrderQuote;
+  if (!altered?.complete) throw Error("No complete native quote");
+  altered.outcomes[0]!.result = { kind: "unknown", reason: "response_window" };
+  expect(() => chooseRunnerAction({ ...c.i, legalActions: [a] })).toThrow(
+    "engine_quote_contract_failed",
+  );
+});
 
 it("keeps every possible nonlethal damage discard as chance rather than predicting the hidden RNG", () => {
   const f = setup([62, 415, 596], 0, false, 2),

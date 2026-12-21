@@ -236,6 +236,23 @@ export function sanitizeInstalledCorpRezCostQuote(
     quote.variableParameter,
     quote.finalCredits,
   );
+  if (
+    variableParameter?.kind === "paid_end_the_run_subroutines" &&
+    quote.variableParameter.kind === "paid_end_the_run_subroutines" &&
+    quote.variableParameter.firstEndTheRunRunQuote !== undefined
+  ) {
+    const run = sanitizeVisibleEffectiveIceRunQuote(
+      quote.variableParameter.firstEndTheRunRunQuote,
+    );
+    if (
+      !run ||
+      run.iceInstanceId !== quote.cardId ||
+      run.conditionalIcebreakerStrength?.stateVersion !==
+        quote.expiresAtStateVersion
+    )
+      return { ...binding, complete: false };
+    variableParameter.firstEndTheRunRunQuote = run;
+  }
   return variableParameter
     ? {
         ...common,
@@ -298,6 +315,30 @@ function sanitizeVisibleVariableCorpRezCostParameter(
       ...(parameter.traceLimitFromValue === true
         ? { traceLimitFromValue: true }
         : {}),
+    };
+  }
+  if (parameter.kind === "x_counters") {
+    const {
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
+    } = parameter;
+    if (
+      !isPositiveSafeInteger(additionalCreditsPerValue) ||
+      !isNonNegativeSafeInteger(minValue) ||
+      !isNonNegativeSafeInteger(minValueFinalCredits) ||
+      counterType !== "deus" ||
+      minValueFinalCredits !==
+        safeCreditTotal(finalBaseCredits, minValue, additionalCreditsPerValue)
+    )
+      return undefined;
+    return {
+      kind: "x_counters",
+      additionalCreditsPerValue,
+      minValue,
+      minValueFinalCredits,
+      counterType,
     };
   }
   if (parameter.kind === "paid_end_the_run_subroutines") {

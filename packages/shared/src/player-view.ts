@@ -20,10 +20,17 @@ import type { DeckPublicMetadata, StandardDeckGuideRef } from "./game-setup";
 import type { VisibleChoiceRequest } from "./visible-choices";
 import type { PublicGameEvent } from "./events";
 import type { LegalAction } from "./legal-actions";
-import type { RunId, CardDefinitionId } from "./identifiers";
+import type { RunId, CardDefinitionId, CardInstanceId } from "./identifiers";
 import type { PurgeableRunnerVirusCounterType } from "./turn-state";
 
 export type PlayerView = {
+  archiveServiceMarkers?: number;
+  /** Public turn-end debt. The minimum uses the Engine's legal prevention quotes. */
+  deferredRunnerDamage?: {
+    amount: number;
+    minimumDamage?: number;
+    turnSerial: number;
+  };
   /** Runner-private conditional first-receipt facts; no future tag is promised. */
   runnerTagReceiptDamageQuote?: RunnerTagReceiptDamageQuote;
 
@@ -37,6 +44,8 @@ export type PlayerView = {
   runnerNextTurnCreditClicks?: number;
   /** Public run-only pool at the next run start. Omitted if the pool is empty or unavailable under the rules. */
   runnerNextRunBadPublicityCredits?: number;
+  /** Public continuous rule; only the Runner agenda victory condition is suspended. */
+  runnerAgendaWinBlocked?: true;
   side: Side;
   stateVersion: number;
   turnSerial?: number;
@@ -48,6 +57,12 @@ export type PlayerView = {
   own: OwnPlayerView;
   opponent: OpponentView;
   servers: VisibleServers;
+  /** Board layout during sequential placement. References only this view's ICE,
+   * including anonymous slot references for cards hidden from the viewer. */
+  iceRedistribution?: {
+    forts: { serverId: VisibleServers[number]["id"]; ice: CardInstanceId[] }[];
+    waiting: CardInstanceId[];
+  };
   specialZones?: {
     setAside: VisibleCard[];
     removedFromGame: VisibleCard[];
@@ -77,6 +92,8 @@ export type PlayerView = {
     opponent: DeckPublicMetadata;
   };
   ownDeckGuideRef?: StandardDeckGuideRef;
+  /** Only the assigned deck of a visible AI opponent. */
+  aiOpponentStandardDeckId?: string;
   pendingChoice?: VisibleChoiceRequest;
   publicEvents: PublicGameEvent[];
   legalActions: LegalAction[];

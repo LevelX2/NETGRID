@@ -79,8 +79,9 @@ export function conditionalBreakerStrengthsForIce(
   baselines = new Map(
     rig.map((c) => [c.instanceId, breakerStrengthWithoutEncounterCondition(c)]),
   ),
+  bindingRig: readonly VisibleCard[] = rig,
 ): Map<string, number> {
-  const sources = rig.filter(
+  const sources = bindingRig.filter(
     (c) => c.known && conditionalBreakerStrengthModifier(c.definitionId),
   );
   const raw = ice.effectiveRunQuote?.conditionalIcebreakerStrength;
@@ -98,7 +99,7 @@ export function conditionalBreakerStrengthsForIce(
         .map((c) => c.instanceId)
         .sort()
         .join() ||
-    rig.some(
+    bindingRig.some(
       (c) =>
         c.strength !== undefined &&
         c.conditionalEncounterStrength === undefined,
@@ -107,17 +108,20 @@ export function conditionalBreakerStrengthsForIce(
     throw Error("conditional_icebreaker_strength_quote_binding_invalid");
   const result = new Map(baselines);
   for (const contribution of q.contributions) {
-    const source = sources.find(
+    const boundTarget = bindingRig.find(
+      (c) => c.instanceId === contribution.targetCardInstanceId,
+    );
+    if (!boundTarget?.known)
+      throw Error("conditional_icebreaker_strength_receiver_missing");
+    // Validate membership in the Engine's observed rig before projecting into
+    // a restricted assessment. An excluded receiver never supplies a break.
+    const source = rig.find(
       (c) => c.instanceId === contribution.sourceCardInstanceId,
-    )!;
+    );
     const target = rig.find(
       (c) => c.instanceId === contribution.targetCardInstanceId,
     );
-    if (!target || !target.known)
-      throw Error("conditional_icebreaker_strength_receiver_missing");
-    // A caller may assess only a subset of breakers; unused receivers remain
-    // bound to the full public rig and require no fabricated strength baseline.
-    if (!result.has(target.instanceId)) continue;
+    if (!source || !target || !result.has(target.instanceId)) continue;
     if (
       source.maintenance ||
       source.rezzed === false ||

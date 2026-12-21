@@ -1,3 +1,16 @@
+import { resolveTaggedRunnerEndSourceTrash } from "../turn/tagged-runner-end-source-trash";
+import { beginRunnerEndRunPair, resolveRunnerEndRunPairCompletionAction } from "../run/runner-end-run-pair";
+import { advanceTemporaryNamedIceRez } from "../turn/temporary-named-ice-rez";
+import { resolveTemporaryConnectionReturns } from "../choices/runner-stack-connection-choice";
+import { advanceRunnerEndProgramRoll } from "../turn/runner-end-program-roll";
+import { expireRunnerHardwareReserve } from "../turn/runner-hardware-reserve-roll";
+import { expireCentralRunCreditBanks } from "../turn/runner-central-run-credit-banks";
+import { resolvePaidFortIceStrengthEndTurn } from "../corp/scored-agenda/paid-fort-ice-strength";
+import { expireRunnerHardwareInstallAction } from "../../mechanics/runner-hardware-action-grant";
+import { expireTemporaryFortIceStrength } from "../../ability-engine/temporary-fort-ice-strength";
+import { expireRunnerCountersAtTurnEnd } from "../trace/runner-counter-effects";
+import { resolveRunnerRunQuotaAtEndOfTurn } from "../turn/runner-run-quota";
+import { resolveRunnerRunHistoryEndTurnIncome } from "../turn/run-history-end-turn-income";
 import {
   type CardDefinitionId,
   type CardInstanceId,
@@ -12,14 +25,22 @@ import {
   type EndTurnTagContinuationHost,
 } from "../turn/end-turn-tag-continuation";
 import { definitionFor } from "../state/card-server-lookup";
-import { credits } from "../state/economy-mutation";
+import { credits, spendCredits } from "../state/economy-mutation";
 import {
   cardInstanceWithoutCounters,
   ensureCorpTurnFlags,
   ensureRunnerTurnFlags,
 } from "../state/turn-flags-counters";
 import { removeFromAllZones } from "../state/zone-mutation";
-import { addRunnerTagsWithPrevention, doDamage } from "../damage/damage-core";
+import {
+  addRunnerTagsWithPrevention,
+  doDamage,
+  openDamageResolutionWindow,
+  resolveDamageImminentEvent,
+  setDamagePayload,
+} from "../damage/damage-core";
+import { deferredDamageRepaymentEvent } from "../damage/damage-event-resolution";
+import { recordDeferredDamageDue } from "../damage/turn-end-deferred-damage";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import { resolveCardImplementationEndOfRunnerTurnAction } from "../../ability-engine/card-implementation-runtime";
 import type { AutomaticEffectCollector, RuntimeDeps } from "./runtime-shared";
@@ -35,6 +56,7 @@ type TurnEndRuntimeResolvers = Pick<
   | "endTurn"
   | "resumeEndTurnAfterTagPrevention"
   | "resumeRunnerEndTurnAfterDamage"
+  | "resumeTurnEndDeferredDamage"
   | "resolveTemporaryProgramInstallReturns"
   | "resolveCorpObligationEndOfTurn"
   | "startDiscardPhase"
@@ -214,7 +236,13 @@ export function createTurnEndRuntimeResolvers(
       )
         continue;
       trashedDefinitionIds.push(definitionFor(state, cardId).id);
-      deps.trashCorpInstalledCardToArchives(state, cardId, legalAction);
+      deps.trashCorpInstalledCardToArchives(
+        state,
+        cardId,
+        legalAction,
+        undefined,
+        "rule",
+      );
     }
     if (trashedDefinitionIds.length === 0) return;
     legalAction.payload = {
@@ -232,6 +260,8 @@ export function createTurnEndRuntimeResolvers(
     legalAction: LegalAction,
   ): void {
     if (side === "runner") {
+      if (beginRunnerEndRunPair(state, legalAction)) return;
+      resolveRunnerEndRunPairCompletionAction(state, legalAction);
       const resolvedOptionalSource =
         resolveCardImplementationEndOfRunnerTurnAction(
           deps.cardImplementationRuntimeDeps,
@@ -247,20 +277,39 @@ export function createTurnEndRuntimeResolvers(
       resumeRunnerEndTurnAfterDamage(state, legalAction);
       return;
     }
+    if (
+      resolvePaidFortIceStrengthEndTurn(state, legalAction, (cost) =>
+        spendCredits(state, "corp", cost),
+      )
+    )
+      return;
     if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
     finishEndTurnAfterTagPrevention(state, side, legalAction);
+  }
+
+  function waitForRunnerEndDamageRewards(state: GameState): boolean {
+    const pending = state.pendingFirstDamageRewards;
+    if (!pending) return false;
+    pending.resumeTurn = "runner_end";
+    return true;
   }
 
   function resumeRunnerEndTurnAfterDamage(
     state: GameState,
     legalAction: LegalAction,
   ): void {
-    resolveDelayedEndTurnDamageEffects(state, legalAction);
-    if (state.winner) return;
-    if (state.pendingFirstDamageRewards) {
-      state.pendingFirstDamageRewards.resumeTurn = "runner_end";
+    if (
+      state.runnerTurnFlags?.runnerEndProgramRollResolvedSourceIds !== undefined
+    ) {
+      finishEndTurnAfterTagPrevention(state, "runner", legalAction);
       return;
     }
+    resolveDelayedEndTurnDamageEffects(state, legalAction);
+    if (state.winner) return;
+    if (waitForRunnerEndDamageRewards(state)) return;
+    resolveRunnerRunQuotaAtEndOfTurn(state, legalAction);
+    if (state.winner) return;
+    if (waitForRunnerEndDamageRewards(state)) return;
     resolveDelayedCorpInstalledTrashAtEndOfRunnerTurn(state, legalAction);
     if (resolveEndTurnTagIfRunnerReceivedTag(state, legalAction)) return;
     resolveTemporaryProgramInstallReturns(state, legalAction);
@@ -272,13 +321,36 @@ export function createTurnEndRuntimeResolvers(
     side: Side,
     legalAction: LegalAction,
   ): void {
+    if (
+      side === "runner" &&
+      !state.deferredRunnerDamage?.endingSide &&
+      advanceRunnerEndProgramRoll(state, legalAction)
+    )
+      return;
+    if (resolveTurnEndDeferredDamage(state, side, legalAction)) return;
     if (side === "runner") {
+      if (legalAction.payload?.runnerEndRunPairCompleted === true)
+        legalAction.payload.runnerEndRunPairTurnClosed = true;
+      resolveTaggedRunnerEndSourceTrash(state, legalAction, (id) =>
+        deps.trashRunnerInstalledCardToHeap(state, id, legalAction, "runner"),
+      );
+      resolveTemporaryConnectionReturns(
+        state,
+        legalAction,
+        deps.returnRunnerInstalledCardToGrip,
+      );
+      expireRunnerHardwareInstallAction(state);
+      expireRunnerHardwareReserve(state, legalAction);
+      expireCentralRunCreditBanks(state, legalAction);
+      delete state.paidScoredFortIceStrength;
       const flags = ensureRunnerTurnFlags(state);
+      resolveRunnerRunHistoryEndTurnIncome(state, legalAction);
       flags.stoleAgendaLastTurn = flags.stoleAgendaThisTurn;
       flags.stolenAgendaAdvancementCountersLastTurn =
         flags.stolenAgendaAdvancementCountersThisTurn ?? 0;
       flags.stoleAgendaThisTurn = false;
       flags.stolenAgendaIdsThisTurn = [];
+      delete flags.accessedAgendaIdsThisTurn;
       flags.stolenAgendaAdvancementCountersThisTurn = 0;
       flags.runnerReceivedTagThisTurn = false;
       flags.stoleResearchAgendaThisTurn = false;
@@ -286,6 +358,7 @@ export function createTurnEndRuntimeResolvers(
       flags.stoleBlackOpsAgendaThisTurn = false;
       flags.runAttemptsLastTurn = flags.runAttemptsThisTurn ?? 0;
       flags.runAttemptsThisTurn = 0;
+      delete flags.runnerRunQuotaResolvedThisTurn;
       flags.trashedNodeLastTurn = flags.trashedNodeThisTurn === true;
       flags.trashedNodeThisTurn = false;
       flags.trashedAdvertisementThisTurn = false;
@@ -309,10 +382,59 @@ export function createTurnEndRuntimeResolvers(
       ensureRunnerTurnFlags(state).runnerReceivedTagThisTurn = false;
     }
     clearTemporaryIceStrengthModifiersUntilEndOfTurn(state, legalAction);
+    expireTemporaryFortIceStrength(state, legalAction);
     clearTemporaryBreakerStrengthModifiersUntilEndOfTurn(state, legalAction);
     clearTemporaryRunnerMemoryLimitModifiersUntilEndOfTurn(state, legalAction);
     delete state.cancelledDamagePreventionSourceIdsUntilEndOfTurn;
+    expireRunnerCountersAtTurnEnd(state, legalAction);
+    if (side === "runner" && advanceTemporaryNamedIceRez(state, legalAction))
+      return;
     startDiscardPhase(state, side, legalAction);
+  }
+
+  function resolveTurnEndDeferredDamage(
+    state: GameState,
+    side: Side,
+    action: LegalAction,
+  ): boolean {
+    const ledger = state.deferredRunnerDamage;
+    if (!ledger) return false;
+    if (
+      ledger.turnSerial !== state.turnSerial ||
+      (ledger.endingSide && ledger.endingSide !== side)
+    )
+      throw Error("deferred_runner_damage_end_turn_mismatch");
+    ledger.endingSide = side;
+    if (state.winner) {
+      delete state.deferredRunnerDamage;
+      return true;
+    }
+    if (state.pendingChoice || state.pendingFirstDamageRewards) return true;
+    while (ledger.debts.length > 0) {
+      const debt = ledger.debts.shift()!;
+      const event = deferredDamageRepaymentEvent(state, debt);
+      recordDeferredDamageDue(state, debt);
+      if (openDamageResolutionWindow(state, event, action)) return true;
+      setDamagePayload(action, resolveDamageImminentEvent(state, event));
+      if (state.winner) {
+        delete state.deferredRunnerDamage;
+        return true;
+      }
+      if (state.pendingChoice || state.pendingFirstDamageRewards) return true;
+    }
+    delete state.deferredRunnerDamage;
+    return false;
+  }
+
+  function resumeTurnEndDeferredDamage(state: GameState, action: LegalAction) {
+    const side = state.deferredRunnerDamage?.endingSide;
+    if (!side || state.pendingChoice || state.pendingFirstDamageRewards) return;
+    if (state.winner) {
+      delete state.deferredRunnerDamage;
+      return;
+    }
+    state.activeSide = side;
+    finishEndTurnAfterTagPrevention(state, side, action);
   }
 
   function resumeEndTurnAfterTagPrevention(
@@ -599,6 +721,10 @@ export function createTurnEndRuntimeResolvers(
         });
       history.previous = history.current.slice();
       history.current = null;
+      if (state.runnerTurnFlags) {
+        delete state.runnerTurnFlags.restrictedRunGrants;
+        delete state.runnerTurnFlags.hardwareTrashRestrictedRunUsed;
+      }
       links.startCorpTurn(state, effects, legalAction);
       links.appendResolvedEffectsToPayload(legalAction, effects);
       return;
@@ -614,6 +740,7 @@ export function createTurnEndRuntimeResolvers(
     endTurn,
     resumeEndTurnAfterTagPrevention,
     resumeRunnerEndTurnAfterDamage,
+    resumeTurnEndDeferredDamage,
     resolveTemporaryProgramInstallReturns,
     resolveCorpObligationEndOfTurn,
     startDiscardPhase,

@@ -137,14 +137,21 @@ export function validateRunnerNormalMaintenancePreparationQuote(
       (!Array.isArray(q.options) ||
         q.options.some((o) => {
           if (!o) return true;
-          const reward = planningCardByDefinitionId(o.rewardSourceDefinitionId)
-            ?.engine.normalMaintenanceReward;
+          const engine = planningCardByDefinitionId(
+            o.rewardSourceDefinitionId,
+          )?.engine;
+          const funding = engine?.restrictedHostedCreditSource;
+          const amount =
+            funding?.availability === "runner_installed" &&
+            funding.drawAfterLastMaintenanceCredit !== undefined
+              ? funding.drawAfterLastMaintenanceCredit
+              : engine?.normalMaintenanceReward?.effect.amount;
           return (
             !o ||
             typeof o.targetCardId !== "string" ||
             typeof o.rewardSourceCardId !== "string" ||
-            !reward ||
-            reward.effect.amount !== o.amount ||
+            !amount ||
+            amount !== o.amount ||
             !o.repairCost ||
             ![
               o.amount,
@@ -317,7 +324,9 @@ function currentNormalMaintenancePreparationQuote(
       (c) => c.instanceId === option.targetCardId,
     );
     const reward = (
-      q.mode === "install_reward_source"
+      q.mode === "install_reward_source" ||
+      (option.rewardSourceCardId === action.source &&
+        action.type === "install_card")
         ? input.playerView.own.gripOrHq
         : input.playerView.own.rig
     )?.find((c) => c.instanceId === option.rewardSourceCardId);

@@ -1,9 +1,11 @@
+import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
   isCardDefinitionId,
+  RUNNER_BAD_PUBLICITY_RESPONSE,
   CORP_FORT_RUN_ICE_RESERVE_KIND,
   readCorpSuccessfulRunInterventionSource,
 } from "@netgrid/shared";
-import { isNonNegativeSafeInteger, isNonEmptyString } from "./values";
+import { isExistingRunServerId, isNonNegativeSafeInteger, isNonEmptyString } from "./values";
 
 import type {
   ChoiceContext,
@@ -29,6 +31,80 @@ export function sanitizeCorpMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
+    choice.source === RUNNER_BAD_PUBLICITY_RESPONSE &&
+    option.id !== "decline"
+  ) {
+    const m = option.metadata;
+    const [stage, source, sysop] = option.id.split(":");
+    const isRez = stage === "rez";
+    if (
+      choice.stateVersion !== playerViewStateVersion ||
+      value !== option.id ||
+      !m ||
+      (stage !== "rez" && stage !== "prevent") ||
+      m.optionKind !== (isRez ? "bad_publicity_response_rez" : "bad_publicity_response_prevent") ||
+      !isNonNegativeSafeInteger(m.creditCost) ||
+      !isNonNegativeSafeInteger(m.preventionPoolCreditCost) ||
+      !isNonNegativeSafeInteger(m.amount) ||
+      !isNonNegativeSafeInteger(m.secondaryAmount) ||
+      m.secondaryAmount === 0 ||
+      !isExistingRunServerId(m.targetServerId) ||
+      !isCardDefinitionId(m.targetDefinitionId) ||
+      !servers.some((fort) => fort.id === m.targetServerId &&
+        visibleInstalledRoot(fort).some((c) => c.known && c.controller === "corp" &&
+          c.instanceId === source && c.definitionId === m.targetDefinitionId &&
+          (c.rezzed === true) !== isRez)) ||
+      (isRez ? sysop !== undefined : (!isCardDefinitionId(m.sourceDefinitionId) ||
+        !servers.some((fort) => visibleInstalledRoot(fort).some((c) => c.known && c.rezzed &&
+          c.controller === "corp" && c.subtypes?.includes("sysop") &&
+          c.instanceId === sysop && c.definitionId === m.sourceDefinitionId))))
+    ) throw Error("corp_bad_publicity_response_actor_quote_invalid");
+    metadata = {
+      ...metadata,
+      optionKind: m.optionKind,
+      creditCost: m.creditCost,
+      preventionPoolCreditCost: m.preventionPoolCreditCost,
+      amount: m.amount,
+      secondaryAmount: m.secondaryAmount,
+      targetServerId: m.targetServerId,
+      targetDefinitionId: m.targetDefinitionId,
+      ...(m.sourceDefinitionId === undefined ? {} : { sourceDefinitionId: m.sourceDefinitionId }),
+    };
+  }
+  if (
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
+    choice.source === "corp.operation_optional_swapped_ice_rez" &&
+    option.id !== "done"
+  ) {
+    const m = option.metadata;
+    if (
+      choice.stateVersion !== playerViewStateVersion ||
+      value !== option.id ||
+      m?.optionKind !== "rez" ||
+      !isNonEmptyString(m.targetCardInstanceId) ||
+      !isNonNegativeSafeInteger(m.creditCost) ||
+      !servers.some((server) =>
+        server.ice.some(
+          (ice) =>
+            ice.instanceId === m.targetCardInstanceId &&
+            ice.known &&
+            !ice.rezzed &&
+            ice.controller === "corp",
+        ),
+      )
+    )
+      throw Error("swapped_ice_rez_actor_quote_invalid");
+    metadata = {
+      ...metadata,
+      targetCardInstanceId: m.targetCardInstanceId,
+      creditCost: m.creditCost,
+      optionKind: "rez",
+    };
+  }
+  if (
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
     choice.source.startsWith("corp_hand_archive.hq_before_access:") &&
     option.id === "overload_zero"
   ) {
@@ -39,7 +115,7 @@ export function sanitizeCorpMetadata(
       m?.optionKind !== "overload_without_targets" ||
       m.maintenanceSourceCardId !== choice.sourceCardInstanceId ||
       !servers.some((server) =>
-        server.root.some(
+        visibleInstalledRoot(server).some(
           (card) =>
             card.known &&
             card.rezzed &&
@@ -83,7 +159,7 @@ export function sanitizeCorpMetadata(
         !Number.isSafeInteger(m.creditCost) ||
         m.creditCost < 0 ||
         !servers.some((s) =>
-          s.root.some(
+          visibleInstalledRoot(s).some(
             (c) =>
               c.instanceId === m.sourceCardInstanceId &&
               c.known &&
@@ -151,7 +227,7 @@ export function sanitizeCorpMetadata(
     };
     if (choice.source === "corp.exchange_rezzed_upgrade_from_rd") {
       const predecessor = servers
-        .flatMap((server) => server.root)
+        .flatMap(visibleInstalledRoot)
         .find((card) => card.instanceId === m.sourceCardInstanceId);
       if (
         !predecessor ||
@@ -160,7 +236,7 @@ export function sanitizeCorpMetadata(
         !servers.some(
           (server) =>
             server.id === m.targetServerId &&
-            server.root.some(
+            visibleInstalledRoot(server).some(
               (card) => card.instanceId === m.sourceCardInstanceId,
             ),
         )
@@ -279,7 +355,7 @@ export function sanitizeAdvanceReward(
   ) {
     const m = option.metadata;
     const server = servers.find((s) => s.id === m?.targetServerId);
-    const target = server?.root.find(
+    const target = visibleInstalledRoot(server).find(
       (c) => c.instanceId === m?.targetCardInstanceId,
     );
     if (
@@ -293,7 +369,7 @@ export function sanitizeAdvanceReward(
       (m.targetRezQuoteComplete === true &&
         !isNonNegativeSafeInteger(m.targetRezCredits)) ||
       !isNonNegativeSafeInteger(m.sourceRootPosition) ||
-      server!.root.indexOf(target) + 1 !== m.sourceRootPosition
+      visibleInstalledRoot(server).indexOf(target) + 1 !== m.sourceRootPosition
     )
       throw Error("invalid_normal_advance_reward_quote");
     metadata = {

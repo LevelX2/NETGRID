@@ -1,3 +1,4 @@
+import { corpOperationOrigin } from "../../mechanics/corp-operation-origin";
 import type {
   CorpIceMaintenanceRepairQuote,
   CorpRepairedActiveIceFact,
@@ -12,6 +13,7 @@ import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 import {
   currentCorpRepairOperationBinding,
+  expectedCorpRepairProjectionChoice,
   projectCurrentCorpRepairOperationForQuote,
 } from "../corp-repair-operation-quote-projection";
 
@@ -92,10 +94,10 @@ export function visibleIceMaintenanceRepairQuote(
     repaired.cardInstances[target.instanceId]?.rezzed !== target.rezzed ||
     (operation &&
       (!repaired.corp.archives.includes(source.instanceId) ||
-        repaired.corp.hq.includes(source.instanceId))) ||
+        corpOperationOrigin(repaired,source.instanceId))) ||
     repaired.stateVersion !== state.stateVersion ||
     repaired.run ||
-    (repaired.pendingChoice && !operationBinding?.draw) ||
+    !expectedCorpRepairProjectionChoice(repaired, operationBinding) ||
     repaired.corp.credits !== state.corp.credits - currentCost.credits ||
     repaired.corp.clicks !== state.corp.clicks - currentCost.clicks
   )

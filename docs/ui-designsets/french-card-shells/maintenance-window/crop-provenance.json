@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "netgrid-french-art-crops-v1",
+  "crops": [
+    {
+      "printingId": "maintenance_window_mw-c69",
+      "source": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c69-en-4345ca69aa26e9c0.webp",
+      "sourceSHA256": "4345ca69aa26e9c03d6715f26556c2b2ef0eb6aeda0ff7f505aee3ff77950a7c",
+      "crop": {
+        "left": 48,
+        "top": 144,
+        "width": 656,
+        "height": 425
+      },
+      "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c69.png",
+      "artSHA256": "28f1029db0edd40a77a8042058ba08fb8f4c66015017b3093866f0de5e4adff9",
+      "differentPixels": 0
+    },
+    {
+      "printingId": "maintenance_window_mw-c71",
+      "source": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c71-en-010b2fef7d4ba42a.webp",
+      "sourceSHA256": "010b2fef7d4ba42a0f67e336f9fac9d148cdde8bdf577eaa42ceb6bf1b424bbd",
+      "crop": {
+        "left": 48,
+        "top": 144,
+        "width": 656,
+        "height": 425
+      },
+      "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c71.png",
+      "artSHA256": "9c017b742896351415a9105f5ed2e0662e71276d9586b04e8fd1b705d1059400",
+      "differentPixels": 0
+    },
+    {
+      "printingId": "maintenance_window_mw-r73",
+      "source": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r73-en-6a72a4fcbc16da60.webp",
+      "sourceSHA256": "6a72a4fcbc16da60345a5834b6686a5462872c8817916d46d5b2bd67e4792706",
+      "crop": {
+        "left": 52,
+        "top": 145,
+        "width": 651,
+        "height": 414
+      },
+      "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-r73.png",
+      "artSHA256": "39617e5042641a4c08ba81987824ac4e26503d54adf983e029a5d8d0ee11c334",
+      "differentPixels": 0
+    },
+    {
+      "printingId": "maintenance_window_mw-c72",
+      "source": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c72-en-d7811987e5f0e653.webp",
+      "sourceSHA256": "d7811987e5f0e653ef6a549f77f375c65248a0c4b302deab2c1f4576e4dc87ae",
+      "crop": {
+        "left": 389,
+        "top": 148,
+        "width": 320,
+        "height": 850
+      },
+      "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c72.png",
+      "artSHA256": "21c1590fcbb8d94202c8bd6165e9512994b2d0a1a94b796bbaa17432ba092aad",
+      "differentPixels": 0
+    },
+    {
+      "printingId": "maintenance_window_mw-c74",
+      "source": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c74-en-fc3fea171522d354.webp",
+      "sourceSHA256": "fc3fea171522d354671ef5a76e47d50c8fc9553d515c9692133fcc53dfdd0ec9",
+      "crop": {
+        "left": 389,
+        "top": 148,
+        "width": 320,
+        "height": 850
+      },
+      "art": "data/card-assets/french-card-shells/maintenance-window/art/maintenance_window_mw-c74.png",
+      "artSHA256": "788ebf347d2b7e32b9280b71cac66909fcf2f1da286ef50dae92787b11521da3",
+      "differentPixels": 0
+    }
+  ]
+}

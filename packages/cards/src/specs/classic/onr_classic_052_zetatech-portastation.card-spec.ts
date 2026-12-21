@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [1] from the bank on Zetatech Portastation when it is installed. Use this bit only to pay for playing preps. If you use the bit, replace it from the bank at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Zetatech Portastation",
+        rulesText:
+          "À l’installation, placez [1] de la banque sur Zetatech Portastation. N’utilisez ce crédit que pour jouer des préparations. Si vous l’utilisez, remettez-le depuis la banque au début de votre prochain tour.",
+      },
       de: {
         title: "Zetatech-Tragestation",
         rulesText:

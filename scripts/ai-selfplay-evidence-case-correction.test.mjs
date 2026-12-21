@@ -3,13 +3,16 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { jobParent } from "./netgrid-work.mjs";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import * as registry from "./lib/ai-selfplay-evidence-registry.mjs";
 
+const testRoot = jobParent("Tests") ?? tmpdir();
+
 function fixture(run, { matchReference = false, targetFix = false } = {}) {
-  const directory = mkdtempSync(join(tmpdir(), "netgrid-case-correction-"));
+  const directory = mkdtempSync(join(testRoot, "netgrid-case-correction-"));
   const databasePath = join(directory, "evidence.sqlite");
   const { db } = registry.openEvidenceRegistry(databasePath);
   try {
@@ -143,7 +146,9 @@ test("case correction retains links required by a recorded fix", () => {
 
 test("case correction requires the owning job to remain active", () => {
   fixture(({ db }) => {
-    registry.completeJob(db, { jobId: "owner", status: "completed" });
+    // This case-only fixture has no final hashes or measurements.
+    assert.throws(() => registry.completeJob(db, { jobId: "owner", status: "completed" }), /performance_job_incomplete/);
+    registry.completeJob(db, { jobId: "owner", status: "abandoned" });
     const before = persistentSnapshot(db);
     assert.throws(() => registry.correctCasePairing(db, request(db)), { code: "case_pairing_correction_job_not_active" });
     assert.deepEqual(persistentSnapshot(db), before);

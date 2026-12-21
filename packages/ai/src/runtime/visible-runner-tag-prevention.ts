@@ -1,7 +1,10 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { VisibleCard } from "@netgrid/shared";
 
-export function visibleSingleTagAvoidanceCosts(card: VisibleCard) {
+export function visibleSingleTagAvoidanceCosts(
+  card: VisibleCard,
+  window: "outside_run" | "during_run_preserving_path" = "outside_run",
+) {
   if (!card.known || !card.definitionId) return [];
   const sources =
     planningCardByDefinitionId(card.definitionId)?.engine
@@ -12,6 +15,8 @@ export function visibleSingleTagAvoidanceCosts(card: VisibleCard) {
         source.kind === "avoid_tag" &&
         source.amount === 1 &&
         source.visibility === "public" &&
+        source.onAvoid?.kind !== "end_run" &&
+        (source.activeOnlyDuring === undefined || window === "during_run_preserving_path") &&
         (source.cost.kind !== "credit_and_tap_source" || !card.tapped),
     )
     .map((source) => source.cost);

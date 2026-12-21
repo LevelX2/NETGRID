@@ -124,8 +124,13 @@ describe("Access outcome presentation", () => {
       ),
     ).toMatchObject({
       eventId: 100,
-      trashStatus:
-        "2 Net Damage wurden beim Zugriff sofort aufgelöst. Du wurdest dadurch flatlined; davor hattest du 1 Handkarte. Die Agenda konnte deshalb nicht mehr gestohlen werden.",
+      status: {
+        kind: "damage",
+        amount: 2,
+        damageType: "net",
+        own: true,
+        gripBefore: 1,
+      },
       actions: [],
     });
   });
@@ -197,7 +202,6 @@ describe("Access outcome presentation", () => {
       ).toMatchObject({
         eventId: access.eventId,
         outcome: { kind: "stolen", actorSide: "runner" },
-        dismissLabel: "Agenda bestätigen",
         actions: [],
         card: {
           definitionId: 9148,
@@ -283,21 +287,22 @@ describe("Access outcome presentation", () => {
     );
 
     expect(hqRoot).toMatchObject({
-      serverTitleLabel: "HQ-Root",
-      accessSourceLabel: "Installiertes HQ-Upgrade",
+      serverLabel: "HQ",
+      accessOrigin: "central_root",
       hasMoreAccesses: true,
-      description: "Du hast auf ein Root-Upgrade im HQ-Root zugegriffen.",
     });
     expect(hqCard).toMatchObject({
-      serverTitleLabel: "HQ",
-      accessSourceLabel: "Zufällige HQ-Handkarte",
+      serverLabel: "HQ",
+      accessOrigin: "hq",
       hasMoreAccesses: false,
-      description: "Du hast auf eine Karte in HQ zugegriffen.",
     });
-    expect(rdRoot?.serverTitleLabel).toBe("F&E-Root");
+    expect(rdRoot).toMatchObject({
+      serverLabel: "F&E",
+      accessOrigin: "central_root",
+    });
     expect(archivesCard).toMatchObject({
-      serverTitleLabel: "Archiv",
-      description: "Du hast auf eine Karte im Archiv zugegriffen.",
+      serverLabel: "Archiv",
+      accessOrigin: "archives",
     });
   });
 
@@ -434,9 +439,7 @@ describe("Access outcome presentation", () => {
     expect(
       accessRevealFromLatestEvent(event(106, payload), {}, [], "runner")
         ?.followupStatus,
-    ).toBe(
-      "Zusätzlicher F&E-Zugriff 3 von 3: Die Korp hat 3 Highlighter-Counter.",
-    );
+    ).toEqual({ kind: "highlighter", current: 3, total: 3, count: 3 });
     expect(
       accessRevealFromLatestEvent(
         event(107, {
@@ -477,7 +480,7 @@ describe("Access outcome presentation", () => {
     } as unknown as PlayerView;
     const review = accessRevealFromCurrentRun(view, {}, [], "runner", [], null);
     expect(review?.accessProgress).toEqual(accessProgress);
-    expect(review?.accessSourceLabel).toBe("Zufällige HQ-Handkarte");
+    expect(review?.accessOrigin).toBe("hq");
     expect(review?.hasMoreAccesses).toBe(true);
   });
 });
@@ -520,7 +523,7 @@ describe("Gypsy Schedule Analyzer reveal review", () => {
         source: { definitionId: 42, title: "Gypsy™ Schedule Analyzer" },
         count: 0,
       },
-      trashStatus: "Bereit: Decke die erste F&E-Karte auf.",
+      status: { kind: "first" },
       choiceAction: action,
     });
     expect(review?.choice?.options.map((option) => option.id)).toEqual([
@@ -572,8 +575,7 @@ describe("Gypsy Schedule Analyzer reveal review", () => {
     expect(review).toMatchObject({
       eventId: 108,
       kind: "gypsy_rd_reveal",
-      trashStatus:
-        "Agenda gefunden. Bestätige, um die Agenda nach HQ zu legen und die übrigen Karten in F&E zu mischen.",
+      status: { kind: "agenda" },
       choiceAction: action,
     });
     expect(review?.revealedCards?.map((card) => card.title)).toEqual([
@@ -622,9 +624,9 @@ describe("Security Purge reveal review", () => {
         source: { definitionId: 428, title: "Security Purge" },
         count: 3,
       },
-      trashStatus: "Kein ICE gefunden. Diese Karten wurden getrasht.",
+      status: { kind: "noIce", count: 3 },
       sourceCardDisposition: "trashed",
-      dismissLabel: "Gesehen",
+      dismissLabel: "seen",
     });
     expect(review?.revealedCards?.map((card) => card.title)).toEqual([
       "Simple Economy Asset",
@@ -742,10 +744,8 @@ describe("Corporate Negotiating Center reveal review", () => {
         source: { definitionId: 526, title: "Corporate Negotiating Center" },
         count: 2,
       },
-      trashStatus:
-        "Diese Agenden wurden öffentlich vorgezeigt und bleiben hier sichtbar, bis du das Ansehen beendest.",
-      revealedCardStatus: "Aus HQ vorgezeigt",
-      dismissLabel: "Ansehen beenden",
+      status: { kind: "hq", count: 2 },
+      dismissLabel: "finishViewing",
     });
     expect(review?.revealedCards?.map((card) => card.title)).toEqual([
       "Simple Agenda",

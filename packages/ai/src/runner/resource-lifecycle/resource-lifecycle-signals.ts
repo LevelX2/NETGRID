@@ -1,3 +1,7 @@
+import { storedAccessTrashSignal } from "./stored-access-trash";
+import { distinctFortProgrammeSignal } from "./distinct-fort-programme";
+import type { RunnerRunTargetEvaluation } from "../../run-analysis/runner-run-target-types";
+import { publicRootDiscardSignal } from "./public-root-discard";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -16,6 +20,7 @@ export function runnerResourceLifecycleSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   findFundingRoute: ResourceLifecycleFundingSearch,
+  runTargets:readonly RunnerRunTargetEvaluation[] = [],
 ): RunnerResourceLifecycleSignal[] {
   if (input.side !== "runner") return [];
   const actionsById = new Map(input.legalActions.map((a) => [a.actionId, a]));
@@ -253,8 +258,26 @@ export function runnerResourceLifecycleSignals(
     .filter(
       (signal): signal is RunnerResourceLifecycleSignal => signal !== undefined,
     );
+  const publicRootDiscards = candidates.flatMap((candidate) => {
+    const signal = publicRootDiscardSignal(
+      input,
+      candidate,
+      actionsById.get(candidate.actionId),
+    );
+    return signal ? [signal] : [];
+  });
   return uniqueBy(
-    [...leavePlayPaymentSignals, ...voluntarySelfTrashSignals],
+    [
+      ...leavePlayPaymentSignals,
+      ...voluntarySelfTrashSignals,
+      ...candidates.flatMap(candidate=>{
+        const action=actionsById.get(candidate.actionId);
+        const signal=distinctFortProgrammeSignal(input,candidate,action,runTargets)
+          ?? storedAccessTrashSignal(input,candidate,action,runTargets);
+        return signal?[signal]:[];
+      }),
+      ...publicRootDiscards,
+    ],
     (signal) => signal.lifecycleId,
   );
 }
@@ -280,6 +303,34 @@ function runnerCandidateIsLeavePlayPaymentLifecycleAction(
     action.payload?.cardId === candidate.sourceCardInstanceId &&
     action.payload?.cardImplementationLifecycleAction === "end_of_runner_turn"
   );
+}
+
+/** The amount is a leave-play effect, not a price on ordinary end_turn. */
+export function boundRunnerLeavePlayProjection(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+) {
+  if (
+    input.side !== "runner" ||
+    candidate.actionType !== "end_turn" ||
+    !candidate.sourceCardInstanceId
+  )
+    return undefined;
+  const actions = new Map(input.legalActions.map((a) => [a.actionId, a]));
+  if (!runnerCandidateIsLeavePlayPaymentLifecycleAction(input, candidate, actions))
+    return undefined;
+  const quote = runnerLifecycleLeavePlayPaymentQuote(
+    input,
+    candidate.sourceCardInstanceId,
+    [candidate],
+    actions,
+  );
+  if (quote?.status !== "payable") return undefined;
+  return {
+    liquidCreditCost: quote.amount,
+    boundaryKind: "engine_continuation" as const,
+    immediateOutcomeCodes: ["bound_runner_leave_play_payment"],
+  };
 }
 
 function runnerLifecycleLeavePlayPaymentQuote(

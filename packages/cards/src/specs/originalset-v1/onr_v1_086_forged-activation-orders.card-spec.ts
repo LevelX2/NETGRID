@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Choose an unrezzed piece of ice. The Corp either rezzes that piece of ice or trashes it.",
     localizations: {
+      fr: {
+        title: "Faux ordres d’activation",
+        rulesText:
+          "Choisissez une glace non rezzée. La Corpo doit la rezzer ou l’effacer.",
+      },
       de: {
         title: "Gefälschte Startbefehle",
         rulesText:

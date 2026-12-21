@@ -45,6 +45,17 @@ describe("result modal UI helpers", () => {
     expect(resultFooterOutcomeLabel("draw", "runner")).toBe("Draw");
   });
 
+  it("shows a series without a winner separately from a points draw", () => {
+    const stopped = {
+      ...series("won"),
+      status: "abandoned" as const,
+      viewerSeriesOutcome: "no_winner" as const,
+      seriesDecision: "both_offline" as const,
+    };
+    expect(seriesResultHeadline(stopped)).toBe("Matchserie ohne Gesamtsieger beendet.");
+    expect(seriesScoreUi(stopped, "Ada", "Ben").label).toBe("Endergebnis");
+  });
+
   it("uses the finished series winner as the primary result headline", () => {
     expect(seriesResultHeadline(series("won"), "Korp-KI")).toBe(
       "Du hast die Match-Serie gewonnen.",
@@ -126,9 +137,9 @@ describe("result modal UI helpers", () => {
     expect(retentionProtectionUi(true).title).not.toContain("aufheben");
   });
 
-  it("makes the start-screen path secondary when a next series game is available", () => {
+  it("requires confirmation to concede a series between games", () => {
     expect(resultExitButtonUi(true)).toMatchObject({
-      label: "Serie verlassen",
+      label: "Matchserie aufgeben",
       needsConfirmation: true,
     });
     expect(resultExitButtonUi(false)).toMatchObject({

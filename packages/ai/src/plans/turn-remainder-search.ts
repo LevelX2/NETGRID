@@ -54,6 +54,8 @@ export type TurnRemainderSearchOffer = {
   scoreDevelopment?: ScoreDevelopmentProjection;
   /** Validated payment/protection liquidity reserve after this action, allowing funding progress. */
   creditObligationAfterAction?: number;
+  /** Earmarked resources that later steps in this projected line may not spend. */
+  reserveAfterAction?: ResponseDeadline;
 };
 
 export type TurnRemainderSearchStep = {
@@ -114,6 +116,8 @@ export type TurnRemainderSearchResult = {
   schemaVersion: typeof TURN_REMAINDER_SEARCH_SCHEMA_VERSION;
   budget: TurnRemainderSearchBudget;
   expandedNodeCount: number;
+  /** Private Corp experiment. Best validated line per start before the Pareto cut. */
+  strategicStarts?: TurnRemainderSearchLine[];
   protectedPartitionKeys: string[];
   conservativeBaselineLineIds: string[];
   lines: TurnRemainderSearchLine[];
@@ -135,6 +139,13 @@ export type PreparedTurnPlanner<Result extends { coverage: unknown }> = {
   coverage: Result["coverage"];
   currentStepSearch: (candidateId: string) => TurnRemainderSearchResult;
   finish: (currentStep?: TurnRemainderSearchResult) => Result;
+  /** Internal observation boundaries can only release a plan after search. */
+  afterContinuation?: (continued: boolean) => Result | undefined;
+  /** A verified Corp follow-up may challenge a soft income continuation. */
+  reviewIncome?: (
+    head: TurnPlanningHeadCandidate,
+    compared: boolean,
+  ) => boolean;
 };
 
 type SearchState = {
@@ -175,6 +186,7 @@ export function searchDeterministicRemainderTurnPlans(params: {
   entryFrame: ProjectedDecisionFrame;
   offers: readonly TurnRemainderSearchOffer[];
   budget?: Partial<TurnRemainderSearchBudget>;
+  preserveStrategicStarts?: boolean;
   evaluationRegistry?: TurnPlanEvaluationRegistry;
 }): TurnRemainderSearchResult {
   const registry = params.evaluationRegistry ?? TURN_PLAN_EVALUATION_REGISTRY;
@@ -401,9 +413,20 @@ export function searchDeterministicRemainderTurnPlans(params: {
     frontierByPartition = nextFrontierByPartition;
   }
 
+  const starts = params.preserveStrategicStarts
+    ? new Map<string, TurnRemainderSearchLine>()
+    : undefined;
   const selectedLines: TurnRemainderSearchLine[] = [];
   for (const partition of partitions) {
     const states = allStatesByPartition.get(partition.partitionKey) ?? [];
+    if (starts) {
+      for (const { line } of states) {
+        const id = line.steps[0]!.candidateId;
+        const best = starts.get(id);
+        if (!best || compareLines(line, best, registry) < 0)
+          starts.set(id, line);
+      }
+    }
     const front = paretoFront(
       states.map((state) => state.line),
       registry,
@@ -433,6 +456,13 @@ export function searchDeterministicRemainderTurnPlans(params: {
     protectedPartitionKeys,
     conservativeBaselineLineIds,
     lines: selectedLines,
+    ...(starts
+      ? {
+          strategicStarts: [...starts.values()].sort((a, b) =>
+            compareLines(a, b, registry),
+          ),
+        }
+      : {}),
     ...(selected ? { selectedLineId: selected.lineId } : {}),
     pruneEvents: pruneEvents.sort(comparePruneEvents),
     rejectedCurrentSteps: rejectedCurrentSteps.sort(comparePruneEvents),
@@ -545,9 +575,14 @@ function applyOffer(params: {
   const development = score && scoreDevelopmentDelta(frame, score);
   if (score && !development)
     return { ok: false, reasonCode: "candidate_binding_mismatch" };
+  // A deterministic operation payout certifies this first step. It does
+  // not introduce a new observation before a separately admitted draw.
+  const quotedOperationIncome =
+    candidate.actionType === "play_operation" &&
+    currentStepProjection?.corpNetRezCreditGain !== undefined;
   const offeredBoundary =
     development?.boundary ??
-    (currentStepProjection
+    (currentStepProjection && !quotedOperationIncome
       ? assessTurnObservationBoundary({
           boundaryKind: currentStepProjection.boundaryKind,
           remainingActionCapacity: frame.actionCapacityLedger.unrestricted,
@@ -585,9 +620,13 @@ function applyOffer(params: {
     ...(capacity.restrictedConsumes.length > 0
       ? { restrictedActionCapacityConsumes: capacity.restrictedConsumes }
       : {}),
-    creditDelta: exactRange(creditDelta),
+    creditDelta:
+      currentStepProjection?.encounterEntryCreditDelta ?? exactRange(creditDelta),
     agendaPointDelta: exactRange(-agendaPointCost),
-    handCountDelta: exactRange(handDelta),
+    handCountDelta: currentStepProjection?.randomBreakHandDelta ?? exactRange(handDelta),
+    ...(currentStepProjection?.randomBreakHandDelta
+      ? { forgetHandIdentities: true }
+      : {}),
     ...(selfDamageOutcome
       ? {
           handCapacityDelta: selfDamageOutcome.handCapacityDelta,
@@ -616,7 +655,25 @@ function applyOffer(params: {
       `turn_search_invocation:${params.offer.head.invocation.invocationKey}`,
     ],
     publicEventFactAdds: [],
-    reservations: [],
+    reservations: params.offer.reserveAfterAction
+      ? (["credit", "action"] as const).flatMap((resourceKind) => {
+          const reserve = params.offer.reserveAfterAction!;
+          const amount =
+            resourceKind === "credit"
+              ? reserve.requiredCredits
+              : reserve.requiredClicks;
+          return amount === 0
+            ? []
+            : [
+                {
+                  reservationId: `${params.offer.head.candidateId}:${resourceKind}`,
+                  ownerPlanInstanceId: params.offer.head.rootPlanInstanceId,
+                  resourceKind,
+                  amount,
+                },
+              ];
+        })
+      : [],
     portfolioProgress: [
       {
         planInstanceId: params.offer.head.rootPlanInstanceId,
@@ -637,6 +694,20 @@ function applyOffer(params: {
     ...(boundary ? { boundary } : {}),
   };
   const projectedFrame = applyCertifiedTurnProjectionDelta(frame, delta);
+  const reservations = projectedFrame.resourceLedger.reservations;
+  if (reservations.length) {
+    let credits = 0,
+      clicks = 0;
+    for (const r of reservations) {
+      if (r.resourceKind === "credit") credits += r.amount;
+      if (r.resourceKind === "action") clicks += r.amount;
+    }
+    if (
+      credits > projectedFrame.ownCredits.minimum ||
+      clicks > projectedFrame.actionCapacityLedger.unrestricted.minimum
+    )
+      return { ok: false, reasonCode: "priority_obligation_violated" };
+  }
   const steps: TurnRemainderSearchStep[] = [
     ...(params.prefix?.line.steps ?? []),
     {
@@ -751,6 +822,59 @@ function applyOffer(params: {
           }
         : {}),
     },
+  };
+}
+
+export type ResponseDeadline = {
+  requiredClicks: number;
+  requiredCredits: number;
+};
+
+/** Resource effect of an already bound step. Its priority dependencies
+ * can exclude it as a new search root. This does not admit a new line. */
+export function assessResponseDeadline(
+  frame: ProjectedDecisionFrame,
+  step: TurnRemainderSearchOffer,
+  response: ActionSemanticCandidate,
+  deadline: ResponseDeadline,
+): { clicks: number; credits: number; missed: boolean } | undefined {
+  const { candidate, currentStepProjection } = step;
+  if (!candidateCostsAreExact(candidate, currentStepProjection !== undefined))
+    return undefined;
+  const capacity = capacityApplication(frame, candidate);
+  if (!capacity.ok) return undefined;
+  const ledger = frame.actionCapacityLedger;
+  const consumed = new Map(
+    capacity.restrictedConsumes.map(({ tokenId, amount }) => [tokenId, amount]),
+  );
+  const restricted = [...ledger.restrictedTokens, ...capacity.restrictedAdds]
+    .filter((token) => restrictedTokenSupportsCandidate(token, response))
+    .reduce(
+      (sum, token) =>
+        sum + token.remaining - (consumed.get(token.tokenId) ?? 0),
+      0,
+    );
+  // Restricted actions can pay for the response itself, never a hard
+  // reserve for a different action or an additional funding step.
+  const clicks =
+    ledger.unrestricted.minimum +
+    capacity.unrestrictedDelta +
+    Math.min(restricted, response.costProfile.clickCost ?? 0);
+  const credits =
+    frame.ownCredits.minimum +
+    exactCreditDelta(
+      candidate,
+      currentStepProjection,
+      frame.corpCreditGainDebt,
+    );
+  // With spare actions a subsequent funding step may still be possible.
+  return {
+    clicks,
+    credits,
+    missed:
+      clicks < deadline.requiredClicks ||
+      (clicks === deadline.requiredClicks &&
+        credits < deadline.requiredCredits),
   };
 }
 
@@ -1101,6 +1225,18 @@ function validateOffer(
   pruneEvents: TurnRemainderSearchResult["pruneEvents"],
 ): boolean {
   const partitionKey = partitionKeyFor(offer);
+  if (
+    offer.reserveAfterAction &&
+    [
+      offer.reserveAfterAction.requiredCredits,
+      offer.reserveAfterAction.requiredClicks,
+    ].some((value) => !Number.isSafeInteger(value) || value < 0)
+  ) {
+    pruneEvents.push(
+      pruneEvent(partitionKey, offer, "candidate_contract_invalid"),
+    );
+    return false;
+  }
   try {
     assertTurnPlanningHeadCandidate(offer.head, frame.stateIdentity);
   } catch {

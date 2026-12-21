@@ -1,0 +1,441 @@
+import { deckHostDetail } from "./chronicle-deck-host";
+import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
+import { temporaryNamedIceRezDetail } from "./chronicle-temporary-named-ice-rez";
+import type { Side } from "@netgrid/shared";
+import type { ChoiceEvent } from "./resolved-choices";
+import { resolvedChoiceDetail } from "./resolved-choice-detail";
+import type { ChronicleContext } from "./types";
+import type { ChronicleDetail } from "./detail-types";
+import {
+  createEventDetailContext,
+  type EventDetailContext,
+} from "./event-detail-context";
+import { maintenanceCompletionDetail } from "./maintenance-completion-detail";
+import { nextApproachRezDiscountDetail } from "./chronicle-next-approach-rez-discount";
+import { iceMeasurementDetail } from "./chronicle-ice-measurements";
+import { iceReserveDetail } from "./chronicle-ice-reserve";
+import { programReserveDetail } from "./chronicle-program-reserve";
+import { strengthCounterTransferDetail } from "./chronicle-strength-counter-transfer";
+import { accessInstalledTrashDetail } from "./chronicle-access-trash";
+import { corpResourceTrashDetail } from "./chronicle-corp-resource-trash";
+import {
+  printedSubroutineDrawOpenedDetail,
+  printedSubroutineDrawDeclinedDetail,
+  firstDamageDrawDecisionDetail,
+  corpDrawProgressDetail,
+  corpRdReorderDrawDetail,
+  handDiscardDetail,
+  drawAndInstallDetail,
+  completionDrawDetail,
+  corpDrawAndRecoveryDetail,
+  groupDrawReplacementDetail,
+  optionalAndReplacementDrawDetail,
+} from "./event-details/draws";
+import {
+  installedIcePositionDetail,
+  revealedStackInstallationDetail,
+  heapInstallationAndProgramSwapDetail,
+  rootToHqReturnDetail,
+  upgradeAndScoreBuildDetail,
+  archivesRootInstallationDetail,
+  archivesAccessReturnDetail,
+  corpHiddenZoneMovementDetail,
+  hqRetentionDetail,
+  fortReclamationDetail,
+  gripShuffleDetail,
+  programInstallationMemoryDetail,
+  automaticStoredInstallationDetail,
+  publicZoneTransitionDetail,
+} from "./event-details/card-movement";
+import {
+  hostedCreditWithdrawalDetail,
+  agendaPointRezDetail,
+  rezStateCostsDetail,
+  creditGainReplacementDetail,
+  diceChoiceDetail,
+  secretSpendDetail,
+  cardSaleDetail,
+  dieProbeDetail,
+  creditReserveDetail,
+  accessPaymentDetail,
+  rolledCreditGainDetail,
+} from "./event-details/payments";
+import {
+  creditAccessReplacementDetail,
+  storedAccessLimitDetail,
+  agendaSearchAccessReplacementDetail,
+  accessReplacementDecisionDetail,
+  privateAccessLookDetail,
+  runReplacementAndStartDetail,
+} from "./event-details/access";
+import {
+  postPassDerezDetail,
+  rezSubtypeDetail,
+  rezAndTrashDetail,
+  passAndRunContinuationDetail,
+} from "./event-details/run-progress";
+import {
+  traceBoostDetail,
+  traceStartReactionDetail,
+  tracePaymentAndStartDetail,
+} from "./event-details/trace";
+import {
+  standaloneAdvanceDiscountDetail,
+  advancementChoiceOpenedDetail,
+  scoredTitleDifficultyDetail,
+  normalAdvanceDetail,
+  agendaRevealIncomeDetail,
+  agendaAccessOutcomeDetail,
+  advancementPlacementDetail,
+} from "./event-details/advancement";
+import {
+  tagTollDetail,
+  tagRemovalDetail,
+  tagCreditDetail,
+  tagThresholdDamageDetail,
+  drawTaxDetail,
+  damageForCreditsDetail,
+} from "./event-details/damage-tags";
+import {
+  prepaidRunDetail,
+  conditionalAccessAndExposeDetail,
+  fortRunWindowDetail,
+} from "./event-details/run-start";
+import {
+  encounterAndSubroutineDetail,
+  iceStrengthChangeDetail,
+  breakerOutcomeDetail,
+} from "./event-details/encounters";
+import { repairDetail } from "./event-details/maintenance";
+import {
+  automaticDamagePreventionDetail,
+  preventionDetail,
+} from "./event-details/prevention";
+import {
+  stackAndHeapSearchDetail,
+  exposeDetail,
+  revealedReorderAndInstallationDetail,
+  securityPurgeDetail,
+} from "./event-details/search-reveal";
+import {
+  restrictedActionBundleDetail,
+  actionDebtDetail,
+} from "./event-details/turn-actions";
+import {
+  virusPurgeDetail,
+  agendaCreditCountersDetail,
+  storedAndVirusCountersDetail,
+} from "./event-details/counters";
+
+// Public result/choice descriptions can overlap. Their explicit order is part
+// of the presentation contract: the first matching base describes the event.
+// Each family owns its interpretation; none computes legality or game effects.
+const BASE_DETAIL_PRESENTERS: readonly ((
+  facts: EventDetailContext,
+) => ChronicleDetail | undefined)[] = [
+  temporaryNamedIceRezDetail,
+  deckHostDetail,
+  tagShieldAndConnectionPreventionDetail,
+  resolvedChoiceDetail,
+  printedSubroutineDrawOpenedDetail,
+  installedIcePositionDetail,
+  printedSubroutineDrawDeclinedDetail,
+  ({ event, context }) => iceReserveDetail(event, context),
+  ({ event, context }) => programReserveDetail(event, context),
+  ({ event, context }) => strengthCounterTransferDetail(event, context),
+  ({ event, context, server }) =>
+    accessInstalledTrashDetail(event, context, server),
+  corpResourceTrashDetail,
+  hostedCreditWithdrawalDetail,
+  firstDamageDrawDecisionDetail,
+  corpDrawProgressDetail,
+  revealedStackInstallationDetail,
+  creditAccessReplacementDetail,
+  corpRdReorderDrawDetail,
+  agendaPointRezDetail,
+  postPassDerezDetail,
+  traceBoostDetail,
+  standaloneAdvanceDiscountDetail,
+  advancementChoiceOpenedDetail,
+  heapInstallationAndProgramSwapDetail,
+  tagTollDetail,
+  storedAccessLimitDetail,
+  rootToHqReturnDetail,
+  prepaidRunDetail,
+  upgradeAndScoreBuildDetail,
+  rezStateCostsDetail,
+  conditionalAccessAndExposeDetail,
+  creditGainReplacementDetail,
+  fortRunWindowDetail,
+  archivesRootInstallationDetail,
+  rezSubtypeDetail,
+  handDiscardDetail,
+  tagRemovalDetail,
+  drawAndInstallDetail,
+  normalAdvanceDetail,
+  tagCreditDetail,
+  completionDrawDetail,
+  encounterAndSubroutineDetail,
+  repairDetail,
+  iceStrengthChangeDetail,
+  traceStartReactionDetail,
+  corpDrawAndRecoveryDetail,
+  breakerOutcomeDetail,
+  diceChoiceDetail,
+  agendaSearchAccessReplacementDetail,
+  secretSpendDetail,
+  groupDrawReplacementDetail,
+  cardSaleDetail,
+  archivesAccessReturnDetail,
+  tagThresholdDamageDetail,
+  dieProbeDetail,
+  corpHiddenZoneMovementDetail,
+  agendaRevealIncomeDetail,
+  rezAndTrashDetail,
+  hqRetentionDetail,
+  fortReclamationDetail,
+  preventionDetail,
+  gripShuffleDetail,
+  programInstallationMemoryDetail,
+  stackAndHeapSearchDetail,
+  exposeDetail,
+  passAndRunContinuationDetail,
+  revealedReorderAndInstallationDetail,
+  restrictedActionBundleDetail,
+  agendaAccessOutcomeDetail,
+  tracePaymentAndStartDetail,
+  virusPurgeDetail,
+  actionDebtDetail,
+  advancementPlacementDetail,
+  agendaCreditCountersDetail,
+  automaticStoredInstallationDetail,
+  creditReserveDetail,
+  storedAndVirusCountersDetail,
+  accessReplacementDecisionDetail,
+  privateAccessLookDetail,
+  optionalAndReplacementDrawDetail,
+  drawTaxDetail,
+  securityPurgeDetail,
+  accessPaymentDetail,
+  rolledCreditGainDetail,
+  damageForCreditsDetail,
+  runReplacementAndStartDetail,
+  publicZoneTransitionDetail,
+];
+
+function baseEventDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  for (const present of BASE_DETAIL_PRESENTERS) {
+    const detail = present(facts);
+    if (detail !== undefined) return detail;
+  }
+  return undefined;
+}
+
+/** Ordered additions preserve the base metadata except where the addition owns it. */
+function appendEventDetail(
+  base: ChronicleDetail | undefined,
+  addition: ChronicleDetail | undefined,
+): ChronicleDetail | undefined {
+  if (!addition) return base;
+  return {
+    ...base,
+    ...addition,
+    title: [base?.title, addition.title].filter(Boolean).join(" · "),
+  };
+}
+
+function scoredRunStartTagTollDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const status = facts.s("scoredRunStartTollStatus");
+  if (status !== "offered" && status !== "paid" && status !== "ended") return;
+  const sourceId = facts.d("scoredRunStartTollSourceDefinitionId");
+  const source = facts.name(sourceId);
+  const credits = facts.n("scoredRunStartTollCredits");
+  const tags = facts.n("scoredRunStartTollTags");
+  const remaining = facts.n("scoredRunStartTollOutstanding");
+  if (
+    !sourceId ||
+    !source ||
+    credits === undefined ||
+    tags === undefined ||
+    remaining === undefined
+  )
+    throw Error("chronicle_scored_run_start_tag_toll_unbound");
+  const key =
+    status === "offered"
+      ? "scoredRunStartTagTollOffered"
+      : status === "paid"
+        ? "scoredRunStartTagTollPaid"
+        : "scoredRunStartTagTollEnded";
+  return {
+    ...facts.say(key, { source, credits, tags, remaining }, undefined, "run"),
+    cardDefinitionId: sourceId,
+    cardTitle: source,
+  };
+}
+
+function corpHardwareThenDamageDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const stage = facts.s("corpHardwareDamageStage");
+  if (stage !== "choice" && stage !== "resolved") return;
+  if (!facts.sourceId || !facts.name(facts.sourceId))
+    throw Error("chronicle_corp_hardware_then_damage_source_missing");
+  if (stage === "choice") {
+    const limit = facts.n("runnerInstalledMultiTrashMaximumTargets");
+    if (limit === undefined)
+      throw Error("chronicle_corp_hardware_then_damage_limit_missing");
+    return facts.say(
+      "corpHardwareThenDamageOpened",
+      { limit },
+      undefined,
+      "danger",
+    );
+  }
+  const selected = facts.n("corpHardwareDamageSelectedCount");
+  const trashed = facts.n("corpHardwareDamageTrashedCount");
+  const damage = facts.n("damageAmount");
+  const names = facts.titles("corpHardwareDamageTrashedDefinitionIds");
+  if (
+    selected === undefined ||
+    trashed === undefined ||
+    damage === undefined ||
+    facts.b("unpreventableDamage") !== true
+  )
+    throw Error("chronicle_corp_hardware_then_damage_receipt_unbound");
+  return facts.say(
+    names.length
+      ? "corpHardwareThenDamageResolvedNamed"
+      : "corpHardwareThenDamageResolved",
+    { selected, trashed, damage, cards: names.join(", ") },
+    undefined,
+    "danger",
+  );
+}
+
+function ldlRunStartRezDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const credits = facts.n("corpRunStartCounterRezCredits");
+  if (credits === undefined) return;
+  const id = facts.d("corpRunStartCounterRezzedDefinitionId");
+  const source = facts.name(id);
+  if (id === undefined || !source)
+    throw Error("chronicle_ldl_run_start_rez_receipt_invalid");
+  return {
+    ...facts.say(
+      "ldlRunStartRezzed",
+      { source, credits },
+      undefined,
+      "economy",
+    ),
+    cardDefinitionId: id,
+    cardTitle: source,
+    chips: [source],
+  };
+}
+
+function qualityCounterCashoutDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const counter = facts.s("counterType");
+  if (counter !== "quality" && counter !== "ldl") return;
+  const spent = facts.n("removedCounterAmount");
+  if (spent === undefined) return;
+  const remaining = facts.n("remainingCounters");
+  const gain = facts.n("gainedCredits");
+  if (
+    remaining === undefined ||
+    gain === undefined ||
+    !facts.sourceId ||
+    !facts.name(facts.sourceId)
+  )
+    throw Error("chronicle_quality_counter_cashout_receipt_invalid");
+  return facts.say(
+    counter === "quality" ? "qualityCounterSpent" : "ldlCounterSpent",
+    { spent, remaining, gain },
+    undefined,
+    "economy",
+  );
+}
+
+function runnerRunQuotaDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const stage = facts.s("runnerRunQuotaStage");
+  if (
+    stage !== "granted" &&
+    stage !== "removed" &&
+    stage !== "damage" &&
+    stage !== "met"
+  )
+    return;
+  const sourceId = facts.d("runnerRunQuotaSourceDefinitionId");
+  const source = facts.name(sourceId);
+  const markers = facts.n("runnerRunQuotaMarkers");
+  const runs = facts.n("runnerRunQuotaRuns");
+  if (
+    sourceId === undefined ||
+    !source ||
+    markers === undefined ||
+    runs === undefined
+  )
+    throw Error("chronicle_runner_run_quota_unbound");
+  const target = facts.name(facts.d("runnerRunQuotaProgramDefinitionId"));
+  const damage = facts.n("runnerRunQuotaDamage");
+  if (
+    (stage === "removed" && !target) ||
+    (stage === "damage" && damage === undefined)
+  )
+    throw Error("chronicle_runner_run_quota_result_unbound");
+  const key =
+    stage === "granted"
+      ? "runnerRunQuotaGranted"
+      : stage === "removed"
+        ? "runnerRunQuotaRemoved"
+        : stage === "damage"
+          ? "runnerRunQuotaDamage"
+          : "runnerRunQuotaMet";
+  return {
+    ...facts.say(
+      key,
+      { source, markers, runs, target: target ?? "", damage: damage ?? 0 },
+      undefined,
+      stage === "damage" ? "danger" : "card",
+    ),
+    cardDefinitionId: sourceId,
+    cardTitle: source,
+    chips: [source],
+  };
+}
+
+export function chronicleEventDetail(
+  event: ChoiceEvent,
+  side: Side,
+  context: Omit<ChronicleContext, "side">,
+  subject: string,
+  server: string,
+): ChronicleDetail | undefined {
+  // A completion change already carries the complete public outcome.
+  const completion = maintenanceCompletionDetail(event, context);
+  if (completion) return completion;
+  // Validate additions before rendering the base, without copying or deleting
+  // payload fields. Display order is base, measurement, then next-rez discount.
+  const discount = nextApproachRezDiscountDetail(event, context);
+  const measurement = iceMeasurementDetail(event, context);
+  const facts = createEventDetailContext(event, side, context, subject, server);
+  const base = appendEventDetail(
+    ldlRunStartRezDetail(facts) ??
+      qualityCounterCashoutDetail(facts) ??
+      runnerRunQuotaDetail(facts) ??
+      corpHardwareThenDamageDetail(facts) ??
+      baseEventDetail(facts),
+    automaticDamagePreventionDetail(facts),
+  );
+  const withToll = appendEventDetail(base, scoredRunStartTagTollDetail(facts));
+  const withDifficulty = appendEventDetail(withToll, scoredTitleDifficultyDetail(facts));
+  return appendEventDetail(appendEventDetail(withDifficulty, measurement), discount);
+}

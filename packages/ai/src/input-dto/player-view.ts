@@ -50,7 +50,31 @@ export function sanitizePlayerView(
   validateEncounter(view);
   const forecasts = validateTurnForecasts(view);
   const resources = validateCorpResources(view);
+  const debt = view.deferredRunnerDamage;
+  if (
+    debt &&
+    (!Number.isSafeInteger(debt.amount) ||
+      debt.amount <= 0 ||
+      debt.turnSerial !== view.turnSerial ||
+      (debt.minimumDamage !== undefined &&
+        (view.side !== "runner" ||
+          !Number.isSafeInteger(debt.minimumDamage) ||
+          debt.minimumDamage < 0 ||
+          debt.minimumDamage > debt.amount)))
+  )
+    throw Error("ai_deferred_runner_damage_quote_invalid");
   return {
+    ...(debt
+      ? {
+          deferredRunnerDamage: {
+            amount: debt.amount,
+            turnSerial: debt.turnSerial,
+            ...(debt.minimumDamage !== undefined
+              ? { minimumDamage: debt.minimumDamage }
+              : {}),
+          },
+        }
+      : {}),
     side: view.side,
     stateVersion: view.stateVersion,
     ...(tagReceiptDamage
@@ -59,6 +83,9 @@ export function sanitizePlayerView(
 
     rulesFormatId: view.rulesFormatId,
     rulesFormatRevision: view.rulesFormatRevision,
+    ...(view.runnerAgendaWinBlocked === true
+      ? { runnerAgendaWinBlocked: true as const }
+      : {}),
     ...projectTurnForecasts(view, forecasts),
     traceRulesProfile: view.traceRulesProfile ?? "modern_open",
     ...(view.turnSerial !== undefined ? { turnSerial: view.turnSerial } : {}),
@@ -98,6 +125,8 @@ export function sanitizePlayerView(
           },
         }
       : {}),
+    ...(Number.isSafeInteger(view.archiveServiceMarkers) && (view.archiveServiceMarkers ?? 0) > 0
+      ? {archiveServiceMarkers:view.archiveServiceMarkers!} : {}),
     ...projectPlayers(view, resources),
     servers: sanitizeServers(view),
 
@@ -168,6 +197,9 @@ export function sanitizePlayerView(
               ownScoreArea: view.own.scoreArea,
               ownGrip: view.own.gripOrHq,
               ownRig: view.own.rig ?? [],
+              opponentRig: view.opponent.rig ?? [],
+              publicSetAside: view.specialZones?.setAside ?? [],
+              ownHeap: view.own.heapOrArchives,
               servers: view.servers,
             },
             view.run,

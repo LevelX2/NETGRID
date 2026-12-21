@@ -109,6 +109,9 @@ describe("Corp defense/economy turn-planning vertical slice", () => {
         targetServerId: serverId,
         priorityClass: priority,
       });
+      expect(slice.lines[0]!.terminalClosure).toEqual(
+        urgent ? { requiredClicks: 1, requiredCredits: 4 } : undefined,
+      );
     },
   );
 
@@ -708,6 +711,12 @@ function defenseSignal(params: {
         before: { knowledge: "known" },
         after: {
           knowledge: "known",
+          protection: {
+            runnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+          },
+          hardClickReserve: 0,
+          totalSelectedRezCost: 4,
+          totalScoreReserveCredits: 0,
           minimumAdditionalCreditsToSatisfy: params.fundingGap,
         },
         effect: params.effect,

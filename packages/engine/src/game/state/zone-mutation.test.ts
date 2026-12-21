@@ -8,6 +8,9 @@ import {
 } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { detachOrderedProgramHost } from "../../mechanics/ordered-program-host";
+import { applyRunnerStartCreditRefresh } from "../../mechanics/runner-start-credit-refresh";
+import { cardInstanceFor } from "./card-server-lookup";
 import { setCardCounter } from "./turn-flags-counters";
 import {
   cleanupEmptyRemotes,
@@ -52,6 +55,12 @@ function state(): GameState {
   return {
     rulesFormatId: "unlimited",
     rulesFormatRevision: "classic-2026-12-06",
+    turnSerial: 2,
+    corpDevelopment: {
+      turnSerial: 2,
+      basicAdvanceCount: 0,
+      continuouslyInstalledCardIds: [CORP_ASSET],
+    },
     runnerTurnRunHistory: { current: [], previous: null },
     runner: {
       grip: [RUNNER_PROGRAM],
@@ -90,6 +99,27 @@ function state(): GameState {
 }
 
 describe("zone-mutation", () => {
+  it.each(["__proto__", "constructor", "toString"])(
+    "rejects inherited keys before mutating cards or zones (%s)",
+    (id) => {
+      const current = state();
+      const before = structuredClone(current);
+      expect(cardInstanceFor(current, id)).toBeUndefined();
+      expect(() => removeFromAllZones(current, id)).toThrow("CardInstance fehlt");
+      expect(() => detachOrderedProgramHost(current, id)).toThrow("CardInstance fehlt");
+      expect(() =>
+        applyRunnerStartCreditRefresh(current, {
+          cardId: id,
+          counterType: "bit",
+          before: 0,
+          after: 1,
+          clearSpent: true,
+        }),
+      ).toThrow("CardInstance fehlt");
+      expect(current).toEqual(before);
+    },
+  );
+
   it("does not import index or contain public payload wiring", () => {
     const source = readFileSync(
       new URL("./zone-mutation.ts", import.meta.url),
@@ -141,6 +171,7 @@ describe("zone-mutation", () => {
       zone: { side: "corp", zone: "hq" },
     });
     expect(current.cardInstances[CORP_ASSET]?.counters).toBeUndefined();
+    expect(current.corpDevelopment.continuouslyInstalledCardIds).toEqual([]);
   });
 
   it("applies rezzed Nevinyrral leave-play loss to uninstall as well as trash", () => {

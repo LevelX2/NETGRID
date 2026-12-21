@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Protocole relais Destructeur",
+        rulesText:
+          "A: Effectuez un piratage sur les Archives. S’il réussit, n’accédez à aucune carte des Archives ; considérez-le à la place comme un piratage réussi sur le HQ.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_make_run",
+            ),
+            actionLabel: "Pirater les Archives",
+          },
+        ],
+      },
       de: {
         title: "Schredder-Uplink",
         rulesText:

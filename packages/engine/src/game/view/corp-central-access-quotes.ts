@@ -33,7 +33,7 @@ export function quoteCorpCurrentCentralAccess(
   if (!run) return undefined;
   const matchingTarget = successfulRunEffectTargetMatches(run);
   const serverId =
-    run.breach?.serverId ??
+    run.breach?.pileServerId ?? run.centralPileShunt?.to ?? run.breach?.serverId ??
     (matchingTarget ? run.accessServerOverride : undefined) ??
     run.attackedServerId;
   if (serverId !== "hq" && serverId !== "rd") return undefined;
@@ -57,10 +57,11 @@ export function quoteCorpCurrentCentralAccess(
       committedCount < 1
     )
       return undefined;
-    // R&D's installed bonus is committed at run start. HQ's is added at breach.
-    accessCount =
-      committedCount +
-      (serverId === "hq" ? forecast.effectiveAccessCount - 1 : 0);
+    // Bonuses belong to the successful access before a pile-only replacement.
+    const countFort = run.centralPileShunt?.from ?? serverId;
+    const hqForecast = countFort === "hq" ? forecasts?.find((quote) => quote.serverId === "hq") : undefined;
+    if (countFort === "hq" && !hqForecast) return undefined;
+    accessCount = committedCount + (hqForecast ? hqForecast.effectiveAccessCount - 1 : 0);
   }
   if (!Number.isSafeInteger(accessCount) || accessCount < 0) return undefined;
   if (!run.breach)

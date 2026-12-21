@@ -1,3 +1,4 @@
+import { prepareHardwareTrashRun } from "./prepare-hardware-trash-run";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { runnerRunProjectionPreservesNormalAccess } from "../../actions/run-action-projection";
@@ -130,13 +131,17 @@ export function centralPressureModule(): PlanModule {
       const winningArchivesProof =
         priority === "P1" &&
         routeExists &&
-        domain(context).runTargetEvaluations?.some(
+        (domain(context).runTargetEvaluations?.some(
           (target) =>
             candidates.some(
               ({ candidate }) => candidate.actionId === target.actionId,
-            ) &&
-            runnerVisibleArchivesWinningRun(context.input, target),
-        );
+            ) && runnerVisibleArchivesWinningRun(context.input, target),
+        ) ||
+          (current.signal.routePreparation === "develop_payoff" &&
+            prepareHardwareTrashRun(context.input, runnerTacticalAvailableCandidates(context))
+              ?.preparationActionIds?.some((id) =>
+                candidates.some(({ candidate }) => candidate.actionId === id),
+              )));
       const result = assessment(
         instance,
         priority,
@@ -270,6 +275,8 @@ function targetedIcePreparationPurpose(signal: RunnerPressureSignal): string {
     case "rezzed":
     case "unrezzed":
       return `Remove the preflighted ${targetState} ICE target from ${signal.serverId}.`;
+    case "temporarily_derez_title":
+      return `Open the preflighted route on ${signal.serverId} for this turn only.`;
     case "rez_or_trash":
       return `Make the Corp rez or trash the preflighted ICE target on ${signal.serverId}.`;
     default:

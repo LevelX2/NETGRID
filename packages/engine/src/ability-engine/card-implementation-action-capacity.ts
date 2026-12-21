@@ -7,9 +7,10 @@ export type ActionCapacityLegalActionPayload = {
     | "unrestricted"
     | "install_only"
     | "program_install_only"
+    | "hardware_install_only"
     | "run_only";
   actionCapacityAllowedActionType?: string;
-  actionCapacityAllowedCardType?: "program";
+  actionCapacityAllowedCardType?: "program" | "hardware";
   actionCapacityTemporaryCredits?: number;
   actionCapacityReliability?: "guaranteed" | "conditional" | "random";
   actionCapacityExpiresAt?: "side_turn_end" | "duration_end";
@@ -46,6 +47,21 @@ export function actionCapacityLegalActionPayloadForEffects(
     };
   }
 
+  if (
+    controller === "runner" &&
+    effects.some(
+      (effect) => effect.kind === "grant_runner_hardware_install_action",
+    )
+  )
+    return {
+      gainActionsAmount: 1,
+      actionCapacityTiming: "immediate",
+      actionCapacityRestriction: "hardware_install_only",
+      actionCapacityAllowedActionType: "install_card",
+      actionCapacityAllowedCardType: "hardware",
+      actionCapacityReliability: "guaranteed",
+      actionCapacityExpiresAt: "side_turn_end",
+    };
   const programInstallBundle = effects.find(
     (effect) => effect.kind === "start_runner_program_install_action_bundle",
   );

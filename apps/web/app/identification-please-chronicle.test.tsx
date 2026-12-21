@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -22,7 +23,6 @@ import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
   "renders native toll choices and every outcome in %s from both sides",
@@ -43,7 +43,7 @@ it.each(["de", "en", "fr"] as const)(
     );
     const title = presentations[IDENTIFICATION]!.title;
     for (const mode of ["pay", "tag", "avoid"] as const) {
-      const f = fixture(5, 1, "new_remote", mode === "avoid"),
+      const f = fixture(5, 1, "new_remote", mode === "avoid", true, 373),
         opened = run(f);
       const native = getPlayerView(opened, "runner");
       for (const view of [native, buildMatchPlayerOffer(native)]) {
@@ -116,10 +116,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = accessibleCreditMarkup(html)
-            .replace(/<[^>]*>/g, "")
-            .replace(/&#x27;/g, "'")
-            .replace(/&amp;/g, "&");
+          const text = accessibleCreditText(html);
           expect(text).toContain(title);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing choice/,

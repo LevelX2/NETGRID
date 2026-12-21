@@ -74,6 +74,9 @@ describe("trash actions and discard-pile terminology", () => {
       expect(actionPresentationText(locale, "serverRd")).toBe(rd);
       expect(actionPresentationText(locale, "serverArchives")).toBe(archives);
       expect(localizedServerDisplayLabel("F&E-Root", locale)).toBe(`${rd}-Root`);
+      const hq = locale === "fr" ? "QG" : "HQ";
+      expect(localizedServerDisplayLabel("hq", locale)).toBe(hq);
+      expect(translate("Chronicle.server.hq")).toBe(hq);
       expect(translate("Chronicle.server.rd")).toBe(rd);
       expect(translate("Chronicle.server.archives")).toBe(archives);
       expect(actionPresentationText(locale, "actionTrash")).toBe(action);
@@ -123,7 +126,7 @@ describe("trash actions and discard-pile terminology", () => {
     expect(rules(199, "en")).toContain("discards two cards at random from HQ");
     expect(rules(199, "de")).toContain("wirft zufällig zwei Karten aus HQ ab");
     expect(rules(199, "de")).toContain("in die Ablage");
-    expect(rules(199, "fr")).toContain("défausse deux cartes au hasard de HQ");
+    expect(rules(199, "fr")).toContain("défausse deux cartes au hasard du HQ");
     expect(rules(199, "fr")).toContain("dans le tas");
   });
 

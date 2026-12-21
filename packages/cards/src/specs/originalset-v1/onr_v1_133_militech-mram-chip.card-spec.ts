@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Hand size +3.",
     localizations: {
+      fr: {
+        title: "Puce MRAM Militech",
+        rulesText: "Taille de main +3.",
+      },
       de: {
         title: "Militech-MRAM-Chip",
         rulesText: "Handgröße +3.",

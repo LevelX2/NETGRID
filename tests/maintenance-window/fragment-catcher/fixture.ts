@@ -39,7 +39,7 @@ export function fixture(ids = [733]) {
       ...DEMO_DECKS.demo_runner_001,
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards,
-        ...[733, 677, 715].map((id) => ({ id, quantity: 3 })),
+        ...[733, 677, 715, 641].map((id) => ({ id, quantity: 3 })),
       ],
     },
   });

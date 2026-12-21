@@ -10,13 +10,23 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Gain 2 credits and draw 1 card.",
-    flavorText: "“Just a quick favor,” she had said. She had already paid for the coffee.",
+    rulesText:
+      "Gain 1 credit and draw 1 card. You may then remove the overload counter from one installed card you own and control at no cost.",
+    flavorText:
+      "“Just a quick favor,” she had said. She had already paid for the coffee.",
     localizations: {
+      fr: {
+        title: "Juste un petit service",
+        rulesText:
+          "Gagnez 1 crédit et piochez 1 carte. Vous pouvez ensuite retirer gratuitement le pion Surcharge d’une carte installée dont vous êtes propriétaire et que vous contrôlez.",
+        flavorText: "« Un petit service », avait-elle dit. Elle avait déjà payé le café.",
+      },
       de: {
         title: "Nur eine Kleinigkeit",
-        rulesText: "Erhalte 2 Credits und ziehe 1 Karte.",
-        flavorText: "„Nur kurz helfen“, hatte sie gesagt. Den Kaffee hatte sie schon bezahlt.",
+        rulesText:
+          "Erhalte 1 Credit und ziehe 1 Karte. Du darfst 1 eigene installierte überlastete Karte kostenlos warten.",
+        flavorText:
+          "„Nur kurz helfen“, hatte sie gesagt. Den Kaffee hatte sie schon bezahlt.",
       },
     },
   },
@@ -56,7 +66,7 @@ export const cardSpec = {
           {
             kind: "gain_credits",
             recipient: "controller",
-            amount: 2,
+            amount: 1,
             visibility: "public",
           },
           {
@@ -65,6 +75,7 @@ export const cardSpec = {
             amount: 1,
             visibility: "public",
           },
+          { kind: "optional_free_maintenance", visibility: "public" },
         ],
       },
     ],

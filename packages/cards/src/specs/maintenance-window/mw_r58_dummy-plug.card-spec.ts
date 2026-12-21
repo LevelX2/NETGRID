@@ -14,10 +14,16 @@ export const cardSpec = {
       "2 credits + trash this card: Break 1 unbroken subroutine of the ice you are encountering, ignoring its strength.",
     flavorText: "The ice knew the voice on the line.\nIt was its own.",
     localizations: {
+      fr: {
+        title: "Fiche leurre",
+        rulesText:
+          "2 crédits + effacer cette carte : neutralisez 1 routine non neutralisée de la glace que vous rencontrez, en ignorant sa force.",
+        flavorText: "La glace connaissait la voix sur la ligne.\nC’était la sienne.",
+      },
       de: {
         title: "Blindstecker",
         rulesText:
-          "2 Credits + trashe diese Karte: Breche 1 ungebrochene Subroutine des ICE, dem du gerade begegnest, unabhängig von dessen Stärke.",
+          "2 Credits + trashe diese Karte: Brich 1 ungebrochene Subroutine des ICE, dem du gerade begegnest, unabhängig von dessen Stärke.",
         flavorText: "Das ICE kannte die Stimme am Draht.\nEs war seine eigene.",
       },
     },
@@ -38,7 +44,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: ["icebreaker"],
       numeric: {
-        installCost: 1,
+        installCost: 0,
         memoryCost: 1,
         rezCost: null,
         trashCost: null,

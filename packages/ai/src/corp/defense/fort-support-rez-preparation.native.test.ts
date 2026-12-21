@@ -1,3 +1,4 @@
+import { printedRez } from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 import * as registry from "../../../../engine/src/card-implementations/registry";
 import type {
@@ -69,7 +70,7 @@ function initial(id: number, installed = true, scoring = true) {
     .withRezzedCorpIceOnServer("hq", 636)
     .withRezzedCorpIceOnServer("rd", 654);
   if (scoring) b.withCorpRemoteRoot("r1", 638, 0);
-  for (const card of [628, 663, 669, 684, 627]) b.withCorpCardInHq(card);
+  for (const card of [628, 669, 684, 627]) b.withCorpCardInHq(card);
   if (id === 672)
     b.withCorpIceOnServer(scoring ? "r1" : "rd", 635).withCorpIceOnServer(
       scoring ? "r1" : "rd",
@@ -115,6 +116,8 @@ it.each([2, 3])(
       },
     );
     const f = initial(672, false, false);
+    // Three unpaid walls yield a net saving even with the smaller discount.
+    RealEngineFixtureBuilder.forState(f.state).withCorpIceOnServer("rd", 635);
     f.state.corp.clicks = 1;
     const before = structuredClone(f.state);
     const head = choose(f.state);
@@ -131,7 +134,7 @@ it.each([2, 3])(
     ).toMatchObject({
       stage: "prepare_source_install",
       sourceInstallCost: { clicks: 1, credits: 0 },
-      sourceRezCredits: 2,
+      sourceRezCredits: printedRez(672),
       kind: "local_ice_rez_discount",
     });
     let state = apply(f.state, head.action);
@@ -260,19 +263,24 @@ it("rezzes the subtype discount, chooses the actual current setting and pays the
   const facts = currentRootRezPreparationFacts(s.input, s.action)!;
   expect(facts.quote).toMatchObject({
     kind: "local_ice_rez_discount",
-    sourceRezCredits: 2,
+    sourceRezCredits: printedRez(672),
     subtypeOptions: expect.arrayContaining([
       expect.objectContaining({
         subtype: "wall",
         receivers: expect.arrayContaining([
-          expect.objectContaining({ beforeCredits: 5, afterCredits: 3 }),
-          expect.objectContaining({ beforeCredits: 3, afterCredits: 1 }),
+          ...[635, 622].map((definitionId) =>
+            expect.objectContaining({
+              definitionId,
+              beforeCredits: printedRez(definitionId),
+              afterCredits: Math.max(0, printedRez(definitionId) - 2),
+            }),
+          ),
         ]),
       }),
     ]),
   });
   let state = apply(f.state, s.action);
-  expect(state.corp.credits).toBe(10);
+  expect(state.corp.credits).toBe(before.corp.credits - printedRez(672));
   expect(state.cardInstances[f.source]!.selectedSubtype).toBeUndefined();
   expect(state.pendingChoice?.source).toBe("corp.rez_ice_subtype");
   const setting = choose(state);
@@ -358,7 +366,7 @@ it("binds the currently approached ICE ahead of larger conditional savings on ot
   expect(head.action).toMatchObject({ type: "rez_ice", source: wall });
   const cash = state.corp.credits;
   state = apply(state, head.action, head.decision.selectedChoices);
-  expect(state.corp.credits).toBe(cash - 1);
+  expect(state.corp.credits).toBe(cash - (printedRez(622) - 2));
   replay(before, state);
 });
 it("binds all actual subtype options privately and fails closed on a missing or incomplete choice quote", () => {
@@ -520,7 +528,7 @@ it.each([true, false])(
       });
       const after = apply(f.state, selected.action);
       expect(after.cardInstances[f.source]!.rezzed).toBe(true);
-      expect(after.corp.credits).toBe(before.corp.credits - 3);
+      expect(after.corp.credits).toBe(before.corp.credits - printedRez(626));
       replay(before, after);
     } else expect(selected.action.actionId).not.toBe(rez.actionId);
   },

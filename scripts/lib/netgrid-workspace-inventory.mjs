@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
+import { workDirectories, workUsage } from "../netgrid-work.mjs";
 import { inventoryDependencyLinks } from "./netgrid-cleanup-links.mjs";
 
 const request = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
@@ -220,6 +221,23 @@ const protectionFile = path.join(
 );
 assertPlainParents(protectionFile);
 const protectedScopes = [];
+const localWork = workDirectories({ cwd: repository, optional: true });
+if (localWork) {
+  for (const directory of [
+    path.join(localWork.root, "Backups"),
+    localWork.jobs.Selfplay,
+    localWork.jobs.Diagnostics,
+    localWork.jobs.Builds,
+    localWork.jobs.Temp,
+  ]) {
+    protectedScopes.push({
+      path: directory,
+      reason:
+        "Sicherungen, Selbstspiele, Protokolle und wiederverwendbare Arbeitsverzeichnisse erhalten",
+      source: "netgrid.workRoot",
+    });
+  }
+}
 // An absent file means no manually registered scopes. Malformed or unreadable
 // configuration is an error, never an empty replacement list.
 if (exists(protectionFile)) {
@@ -279,6 +297,7 @@ function add(target, kind, owner, initialReason, forcedBlock = null) {
     kind,
     target,
     owner,
+    ownerThreadId: null,
     status: kind === "temporary" ? "review" : "ready",
     reason: initialReason,
     bytes: null,
@@ -406,6 +425,29 @@ if (!selected && exists(previousWorktreeRoot)) {
   }
 }
 
+function worktreeThread(owner) {
+  const marker = path.resolve(
+    git(owner, [
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-path",
+      "netgrid-owner-thread",
+    ]).trim(),
+  );
+  if (
+    path.dirname(path.dirname(marker)) !==
+    path.join(commonGitDirectory, "worktrees")
+  )
+    throw new Error("NETGRID_WORKTREE_OWNER_PATH_INVALID");
+  if (!exists(marker)) return null;
+  assertPlainParents(marker);
+  const thread = fs.readFileSync(marker, "utf8").trim();
+  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(thread))
+    throw new Error("NETGRID_WORKTREE_OWNER_INVALID");
+  return thread;
+}
+
+const ownerThreads = new Map();
 const worktreeEntries = [];
 for (const tree of worktrees) {
   const owner = path.resolve(tree.worktree);
@@ -443,6 +485,7 @@ for (const tree of worktrees) {
       throw new Error(
         "Arbeitsbereich gehört nicht zum erwarteten Git-Repository",
       );
+    if (!isPrimary) ownerThreads.set(owner, worktreeThread(owner));
     const ignored = git(owner, [
       "ls-files",
       "--others",
@@ -557,6 +600,7 @@ for (const tree of worktrees) {
       JSON.stringify([
         tree.HEAD,
         tree.branch ?? null,
+        ownerThreads.get(owner),
         bindings.map(([relative, value]) => [relative, value.fingerprint]),
         ignored.filter(modules).sort(),
       ]),
@@ -601,6 +645,22 @@ for (const name of ["tmp", "workspace-cleanup", "retired-worktrees"]) {
     null,
     (child) => name !== "workspace-cleanup" || child !== "inventory",
   );
+}
+
+// Only per-run directories produced by these launchers are reviewable.
+// Never offer the work root, backup area, stable caches or entire job areas.
+if (localWork) {
+  for (const [area, pattern] of [
+    ["Playwright", /^e2e-[a-zA-Z0-9]{6}$/],
+    ["Tests", /^(?:vitest|e2e-runtime)-[a-zA-Z0-9]{6}$/],
+    ["ImageProcessing", /^netgrid-chrysalid-[a-zA-Z0-9]{6}$/],
+    [
+      "Releases",
+      /^(?:netgrid-(?:launcher-smoke|release-smoke|updater-smoke|release-audit)|ng-first-run)-[a-zA-Z0-9]{6}$/,
+    ],
+  ]) {
+    addChildren(localWork.jobs[area], null, (name) => pattern.test(name));
+  }
 }
 
 // Catch current tracked and untracked consumers in main, including new work.
@@ -685,6 +745,10 @@ for (const owner of new Set(
   );
 }
 
+for (const entry of entries) {
+  entry.ownerThreadId = ownerThreads.get(entry.owner) ?? null;
+}
+
 const result = {
   schemaVersion: 1,
   repositoryRoot: repository,
@@ -692,6 +756,7 @@ const result = {
   createdAt: new Date().toISOString(),
   minimumAgeDays: request.minimumAgeDays,
   worktreeCount: worktrees.length,
+  workStorage: localWork && !selected ? workUsage(localWork) : null,
   protectionFile,
   protectedScopes,
   entries: entries.sort((left, right) =>

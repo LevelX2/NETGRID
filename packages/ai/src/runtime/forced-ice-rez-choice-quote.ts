@@ -1,10 +1,13 @@
 import type {
   CorpForcedIceRezChoiceQuote,
+  CorpForcedIceRezPaymentOption,
   VisibleCard,
   VisibleChoiceRequest,
   VisibleChoiceOption,
   VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
+
+import { validateCorpIceRezPaymentFacts } from "../actions/corp-ice-rez-payment-facts";
 
 export function forcedIceRezChoiceIceId(
   source: string,
@@ -15,6 +18,54 @@ export function forcedIceRezChoiceIceId(
       source,
     );
   return match?.[2] === String(stateVersion) ? match[1] : undefined;
+}
+
+export function sanitizeForcedIceRezPaymentOption(
+  option: VisibleChoiceOption,
+  binding: {
+    choice: VisibleChoiceRequest;
+    stateVersion: number;
+    ownCredits: number;
+    ice: VisibleCard | undefined;
+    serverId: string | undefined;
+  },
+): CorpForcedIceRezPaymentOption | undefined {
+  const value = option.forcedIceRezPayment;
+  const { choice, ice, serverId, stateVersion, ownCredits } = binding;
+  const payment = validateCorpIceRezPaymentFacts(value?.payment);
+  if (
+    !value ||
+    !payment ||
+    payment.derezDiscount ||
+    choice.side !== "corp" ||
+    choice.kind !== "select_option" ||
+    choice.stateVersion !== stateVersion ||
+    value.choiceId !== choice.choiceId ||
+    value.choiceSource !== choice.source ||
+    value.optionId !== "rez_ice" ||
+    option.id !== "rez_ice" ||
+    option.value !== option.id ||
+    option.selectable === false ||
+    choice.options.length !== 2 ||
+    !choice.options.some((candidate) => candidate.id === "trash_ice") ||
+    !ice?.known ||
+    ice.type !== "ice" ||
+    ice.rezzed !== false ||
+    forcedIceRezChoiceIceId(choice.source, stateVersion) !== ice.instanceId ||
+    payment.targetCardInstanceId !== ice.instanceId ||
+    payment.targetDefinitionId !== ice.definitionId ||
+    payment.stateVersion !== stateVersion ||
+    payment.serverId !== serverId ||
+    payment.actionId !== payment.originActionId ||
+    payment.regularCreditsAvailable !== ownCredits
+  )
+    return undefined;
+  return {
+    choiceId: choice.choiceId,
+    choiceSource: choice.source,
+    optionId: "rez_ice",
+    payment,
+  };
 }
 
 export function sanitizeForcedIceRezChoiceQuote(

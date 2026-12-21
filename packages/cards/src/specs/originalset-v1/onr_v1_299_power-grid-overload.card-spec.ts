@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner is tagged. Trash X pieces of hardware, other than cybernetics.",
     localizations: {
+      fr: {
+        title: "Surcharge du réseau électrique",
+        rulesText:
+          "Ne jouez cette carte que si le Runner est tagué. Effacez X matériels, à l’exclusion des implants cybernétiques.",
+      },
       de: {
         title: "Stromnetzüberlastung",
         rulesText:

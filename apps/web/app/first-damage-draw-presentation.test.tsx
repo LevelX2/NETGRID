@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { choiceOptionPresentationForEngineKey } from "@netgrid/shared";
@@ -75,7 +76,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(cards[PHARMACY]!.title);
           expect(text).toContain(cards[730]!.title);
           expect(text).not.toMatch(
@@ -182,7 +183,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(cards[PHARMACY]!.title);
           expect(text).toContain("Runner");
           expect(text).not.toMatch(
@@ -196,6 +197,12 @@ it.each(["de", "en", "fr"] as const)(
               }),
             );
           if (snapshot === state) {
+            expect(text).not.toContain(
+              t("details.firstDamageDraw_opened", {
+                source: cards[PHARMACY]!.title,
+                amount: 1,
+              }),
+            );
             expect(text).toContain(
               t("details.firstDamageDraw_declined", {
                 source: cards[PHARMACY]!.title,
@@ -256,8 +263,8 @@ it.each(["de", "en", "fr"] as const)(
           />
         </IntlProvider>,
       );
-      expect(html.replace(/<[^>]*>/g, "")).toContain(cards[PHARMACY]!.title);
-      expect(html.replace(/<[^>]*>/g, "")).toMatch(/3.*(Karten|cards|cartes)/);
+      expect(markupText(html)).toContain(cards[PHARMACY]!.title);
+      expect(markupText(html)).toMatch(/3.*(Karten|cards|cartes)/);
     }
   },
 );

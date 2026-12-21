@@ -15,6 +15,11 @@ export const cardSpec = {
     rulesText:
       "After Runner makes a successful run, you may have Runner shuffle his or her hand into his or her stack and then draw as many cards as he or she had before.",
     localizations: {
+      fr: {
+        title: "Escouade d’intervention aveugle",
+        rulesText:
+          "Après un piratage réussi du Runner, vous pouvez lui faire mélanger les cartes de sa main dans sa pile, puis lui faire piocher autant de cartes qu’il en avait en main auparavant.",
+      },
       de: {
         title: "Rücksichtsloses Einsatzteam",
         rulesText:

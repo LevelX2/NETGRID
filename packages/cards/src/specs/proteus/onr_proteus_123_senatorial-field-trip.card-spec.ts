@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if the Corp rezzed a piece of Black Ice this turn. The Corp either derezzes that piece of ice or receives 2 Bad Publicity points. \n\n(At 7 Bad Publicity, the Corp loses even if it meets victory conditions simultaneously.)",
     localizations: {
+      fr: {
+        title: "Visite de terrain du Sénat",
+        rulesText:
+          "Ne jouez cette carte que si la Corpo a rezzé une glace noire ce tour-ci. La Corpo dérezze cette glace ou reçoit 2 points de mauvaise publicité.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
+      },
       de: {
         title: "Senatoren auf Ortstermin",
         rulesText:

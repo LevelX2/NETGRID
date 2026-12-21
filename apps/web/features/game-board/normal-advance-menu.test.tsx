@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   applyMatchActionOffer,
@@ -7,13 +8,13 @@ import {
   replayEvents,
 } from "@netgrid/engine";
 import type { LegalAction as EngineLegalAction } from "@netgrid/shared";
-import { putCorpRootInRemote } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ComponentProps } from "react";
 import { IntlProvider } from "use-intl/react";
 import { beforeEach, expect, it, vi } from "vitest";
 import {
   fixture,
+  fundedAdvanceSource,
   apply,
   ON_CALL,
   CARD,
@@ -33,7 +34,6 @@ import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { CardActionsPopover } from "../cards/CardActionsPopover";
 import { LegalActionsPanel } from "../actions/LegalActionsPanel";
 import { ChroniclePanel } from "../chronicle/ChroniclePanel";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 
 const buttons = vi.hoisted(() => vi.fn());
 vi.mock("../actions/ActionControls", async (original) => {
@@ -104,7 +104,10 @@ function render(
             <LegalActionsPanel
               cardPreview={{
                 cardDetailsById: {},
-                cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
+                cardDetailRequests: {
+                  failedDetailIds: new Set(),
+                  requestCardDetail: () => {},
+                },
                 displayMode: "placeholder",
                 onFocusCard: () => {},
               }}
@@ -158,10 +161,19 @@ it.each(["de", "en", "fr"] as const)(
         const label = (props: { displayLabel?: string; label: string }) =>
           props.displayLabel ?? props.label;
         expect(new Set(rendered.map(label)).size).toBe(2);
-        expect(label(rendered[0]!)).toContain("+1");
-        expect(label(rendered[1]!)).toContain("+2");
-        expect(label(rendered[1]!)).toContain(cards("en")[CARD]!.title);
+        expect(rendered.map(label)).toEqual([
+          `${verbs[locale]} +1`,
+          `${verbs[locale]} +2\n${cards("en")[CARD]!.title}`,
+        ]);
+        expect(rendered[0]!.tooltipLabel).toMatch(
+          /1 (Entwicklungsmarker|advancement counter|marqueur de développement)/,
+        );
+        expect(rendered[1]!.tooltipLabel).toMatch(
+          /2 (Entwicklungsmarker|advancement counters|marqueurs de développement)/,
+        );
+        expect(rendered[1]!.tooltipLabel).toContain(cards("en")[CARD]!.title);
         for (const props of rendered) {
+          expect(props.label).toBe(props.tooltipLabel);
           expect(label(props)).toContain(verbs[locale]);
           expect(label(props)).not.toContain(cards(locale)[ON_CALL]!.title);
           expect(label(props)).toBe(
@@ -248,7 +260,7 @@ it.each(["native", "numbered"] as const)(
           expect(html).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|undefined|Chronicle\./,
           );
-          const text = accessibleCreditMarkup(html).replace(/<[^>]+>/g, "");
+          const text = accessibleCreditText(html);
           if (count === 2) {
             expect(text).toMatch(
               /\+2 (Entwicklungsmarker|advancement counters|marqueurs de développement)/,
@@ -268,15 +280,18 @@ it("keeps independent copies distinguishable by position", () => {
     .filter((props) => props.action.type === "advance_card");
   expect(rendered).toHaveLength(4);
   expect(new Set(rendered.map((props) => props.displayLabel)).size).toBe(4);
+  const both = rendered.find(
+    ({ action }) => action.payload.normalAdvanceCounterAmount === 3,
+  )!;
+  expect(both.displayLabel).toMatch(/^Entwickeln \+3\nLine Nine #\d+, #\d+$/);
+  expect(both.tooltipLabel.match(/Position \d+/g)).toHaveLength(2);
 });
 
 it.each([1, 2])(
   "summarizes %i paid copies with actual discounted costs while retaining separate native marker effects",
   (copies) => {
     const f = fixture(copies, ON_CALL);
-    const discount = putCorpRootInRemote(f.state, 721);
-    f.state.cardInstances[discount]!.rezzed = true;
-    f.state.cardInstances[discount]!.faceup = true;
+    const bank = fundedAdvanceSource(f.state);
     const view = getPlayerView(f.state, "corp");
     render(view, "de", f.target, "menu");
     const selected = view.legalActions.find(
@@ -284,8 +299,10 @@ it.each([1, 2])(
         action.source === f.target &&
         action.payload?.normalAdvanceCounterAmount === copies + 1,
     )!;
-    expect(selected.costs).toEqual([{ clicks: 1, credits: copies }]);
+    expect(selected.costs).toEqual([{ clicks: 1, credits: copies * copies }]);
     const after = apply(f.state, selected);
+    expect(bank.balance(after)).toBe(bank.before - 1);
+    expect(after.corp.credits).toBe(f.state.corp.credits - copies * copies);
     expect(
       after.eventLog
         .at(-1)!
@@ -318,9 +335,9 @@ it.each([1, 2])(
             />
           </IntlProvider>,
         );
-        const text = accessibleCreditMarkup(html).replace(/<[^>]+>/g, "");
+        const text = accessibleCreditText(html);
         expect(text).toMatch(
-          new RegExp(`${copies} (Credits?|credits?|crédits?)`),
+          new RegExp(`${copies * copies} (Credits?|credits?|crédits?)`),
         );
         expect(text).toMatch(/Rabatt|discount|réduction/);
         expect(

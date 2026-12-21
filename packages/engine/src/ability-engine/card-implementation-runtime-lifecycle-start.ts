@@ -98,10 +98,23 @@ export function hasDueCardImplementationStartOfRunnerTurnAbility(
     return false;
   const definition = deps.definitionFor(state, cardId);
   return cardImplementationStartOfRunnerTurnAbilities(definition).some(
-    (ability) =>
-      !ability.condition ||
-      cardImplementationConditionMet(deps, state, ability.condition, cardId),
+    (ability) => isRunnerStartAbilityDue(deps, state, cardId, ability),
   );
+}
+
+function isRunnerStartAbilityDue(
+  deps: CardImplementationRuntimeDependencies,
+  state: GameState,
+  cardId: CardInstanceId,
+  ability: CardLifecycleTriggeredAbilityImplementation,
+): boolean {
+  if (
+    ability.effects.some((effect) => effect.kind === "forgo_runner_actions") &&
+    state.cardInstances[cardId]?.faceup !== true
+  )
+    return false;
+  return !ability.condition ||
+    cardImplementationConditionMet(deps, state, ability.condition, cardId);
 }
 
 export function hasCopyOrderIndependentDueCardImplementationStartOfTurnAbilities(
@@ -224,8 +237,9 @@ export function executeCardImplementationStartOfCorpTurnEffects(
       }
       const sourceZone = instance.zone;
       const localIncome =
-        ability.condition?.kind ===
-        "source_fort_no_successful_run_last_runner_turn";
+        ability.condition?.kind === "source_fort_no_successful_run_last_runner_turn" ||
+        (ability.condition?.kind === "source_has_hosted_credits" &&
+          lifecycleForDefinition(definition)?.on_runner_start_corp_fort_income_bank !== undefined);
       const localFort =
         localIncome && sourceZone.zone === "serverRoot"
           ? state.corp.servers.find(
@@ -265,7 +279,8 @@ export function executeCardImplementationStartOfCorpTurnEffects(
               sourceDefinitionId: definition.id,
               amount,
             }),
-          drawCards: (side, amount) => deps.drawCards(state, side, amount),
+          drawCards: (side, amount, deckEnd) =>
+            deps.drawCards(state, side, amount, deckEnd),
           addHostedCredits: (sourceCardId, amount) =>
             deps.addHostedCredits(state, sourceCardId, amount),
           takeHostedCredits: (sourceCardId, side, amount) =>
@@ -317,6 +332,11 @@ export function executeCardImplementationStartOfRunnerTurnEffects(
   state: GameState,
   effects?: RuntimeEffectCollector,
   onlySourceCardId?: CardInstanceId,
+  forgoActions?: (
+    sourceCardId: CardInstanceId,
+    sourceDefinitionId: CardDefinition["id"],
+    amount: number,
+  ) => import("@netgrid/shared").ResolvedGameEffect[],
 ): void {
   const sourceIds = onlySourceCardId
     ? [onlySourceCardId]
@@ -331,11 +351,7 @@ export function executeCardImplementationStartOfRunnerTurnEffects(
     if (!isActiveCardImplementationStartOfRunnerTurnSource(deps, state, cardId))
       continue;
     for (const ability of startAbilities) {
-      if (
-        ability.condition &&
-        !cardImplementationConditionMet(deps, state, ability.condition, cardId)
-      )
-        continue;
+      if (!isRunnerStartAbilityDue(deps, state, cardId, ability)) continue;
       const result = executeCardImplementationEffects(
         state,
         {
@@ -344,6 +360,12 @@ export function executeCardImplementationStartOfRunnerTurnEffects(
           sourceTitle: definition.title,
           controller: instance.controller,
           reason: "start_of_turn",
+          ...(forgoActions
+            ? {
+                forgoRunnerActions: (amount: number) =>
+                  forgoActions(cardId, definition.id, amount),
+              }
+            : {}),
           gainCredits: (side, amount, gainOrdinal, kind) =>
             deps.gainCredits(state, {
               side,

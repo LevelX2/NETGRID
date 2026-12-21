@@ -102,7 +102,7 @@ it.each([1, 4])(
           expect(title).toContain(
             translate("details.runStartExposeOffered", {
               source: "Exposure source",
-              server: "HQ",
+              server: locale === "fr" ? "QG" : "HQ",
               amount: price,
               count: count === 1 ? 1 : "1–2",
             }),

@@ -27,15 +27,20 @@ export async function newContextPage(
 
 export async function openApp(page: Page): Promise<void> {
   await installE2eMatchStartSettings(page);
-  await page.goto(BASE_URL);
+  await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
   await expect(page.getByTestId("setup-screen")).toBeVisible();
   if (await hasAccountSession(page)) {
     await expect(page.getByTestId("match-start-account-name")).toBeVisible();
-    await expect(page.locator(".matchStartConsole")).toHaveAttribute(
-      "aria-busy",
-      "false",
-    );
   }
+  await waitForMatchStartPreferences(page);
+}
+
+export async function waitForMatchStartPreferences(page: Page): Promise<void> {
+  // Guest settings also hydrate asynchronously and can overwrite an early selection.
+  await expect(page.locator(".matchStartConsole")).toHaveAttribute(
+    "aria-busy",
+    "false",
+  );
 }
 
 export async function createHumanVsAiGame(
@@ -67,10 +72,9 @@ export async function createHumanVsAiGame(
 
 export async function createHumanVsHumanLobby(
   page: Page,
-  seed: string,
-  side: "runner" | "corp" = "runner",
+  side: "runner" | "corp" | "random" = "runner",
 ): Promise<string> {
-  return createHumanVsHumanLobbyWithOptions(page, seed, {
+  return createHumanVsHumanLobbyWithOptions(page, {
     side,
     format: "rules_match",
     cardPool: "originalset",
@@ -79,11 +83,10 @@ export async function createHumanVsHumanLobby(
 
 export async function createHumanVsHumanSeriesLobby(
   page: Page,
-  seed: string,
   side: "runner" | "corp" = "runner",
   cardPool: "originalset" | "originalset_classic_proteus" = "originalset",
 ): Promise<string> {
-  return createHumanVsHumanLobbyWithOptions(page, seed, {
+  return createHumanVsHumanLobbyWithOptions(page, {
     side,
     format: "two_game_side_swap",
     cardPool,
@@ -92,15 +95,15 @@ export async function createHumanVsHumanSeriesLobby(
 
 async function createHumanVsHumanLobbyWithOptions(
   page: Page,
-  seed: string,
   options: {
-    side: "runner" | "corp";
+    side: "runner" | "corp" | "random";
     format: "rules_match" | "two_game_side_swap";
     cardPool: "originalset" | "originalset_classic_proteus";
   },
 ): Promise<string> {
   await openApp(page);
   await page.getByTestId("play-mode-human-vs-human").click();
+  await page.getByRole("button", { name: "Privat", exact: true }).click();
   const swap = options.format === "two_game_side_swap";
   await page
     .getByTestId(
@@ -125,7 +128,7 @@ async function createHumanVsHumanLobbyWithOptions(
   await expect(advancedOptions).toHaveAttribute("open", "");
   await page.getByLabel("Deine Startseite").selectOption(options.side);
   await page.getByLabel("Countdown").selectOption("3");
-  await page.getByLabel("Seed").fill(seed);
+  await expect(page.getByTestId("match-seed")).toHaveCount(0);
   if (!(await hasAccountSession(page))) {
     const name = page.getByLabel("Name");
     if (/^Teilnehmer [AB]$/.test((await name.inputValue()).trim())) {
@@ -139,7 +142,10 @@ async function createHumanVsHumanLobbyWithOptions(
     timeout: 20_000,
   });
   await expect(
-    page.getByRole("heading", { name: /Du startest als/ }),
+    page.getByRole("heading", {
+      name:
+        options.side === "random" ? /beim Start ausgelost/ : /Du startest als/,
+    }),
   ).toBeVisible();
   await expect(page.getByText("Gegenüber: Wartet auf Gegenüber")).toBeVisible();
   const joinUrl = await page.getByTestId("join-link").inputValue();
@@ -158,6 +164,11 @@ export async function joinHumanVsHumanLobby(
   await installE2eMatchStartSettings(page);
   await page.goto(joinUrl);
   await expect(page.getByTestId("setup-screen")).toBeVisible();
+  // The access descriptor changes the join form and can close an already open deck picker.
+  await expect(page.locator(".joinConsole .lobbyAccessBadge")).toBeVisible();
+  await expect(
+    page.locator(".joinConsole .deckSlotTrigger .deckSlotName").first(),
+  ).not.toBeEmpty();
   if (await hasAccountSession(page)) {
     await expect(page.getByTestId("match-start-account-name")).toBeVisible();
   } else {
@@ -167,6 +178,9 @@ export async function joinHumanVsHumanLobby(
       await name.fill("Joiner V107");
     }
   }
+  // The join form resolves the link and deck defaults asynchronously.
+  // Opening the picker during that update can close it under the next click.
+  await expect(page.getByTestId("join-match")).toBeEnabled();
   await selectE2eDecks(page, "Dein Runner-Deck", "Dein Korp-Deck");
   if (options.expectedRunnerDeckOption) {
     await page
@@ -236,9 +250,11 @@ export async function clickFirstAction(
 export async function installFirstCorpCard(page: Page): Promise<string> {
   await clickActionIfVisible(page, "mandatory_draw");
   const cardSlots = page
-    .locator(".corpHqHandPanel:not(.corpOpponentHqHandPanel) .cardSlot")
+    .locator(".handCardsRow .cardSlot")
     .filter({ has: page.getByTestId("known-card") });
-  const draw = page.locator('[data-testid="action-button"][data-action-type="draw_card"]').first();
+  const draw = page
+    .locator('[data-testid="action-button"][data-action-type="draw_card"]')
+    .first();
   // In a standard Corp turn, two draws leave one click for the installation.
   for (let draws = 0; draws <= 2; draws += 1) {
     const title = await tryInstallCorpCardFromHq(page, cardSlots);
@@ -248,10 +264,15 @@ export async function installFirstCorpCard(page: Page): Promise<string> {
     await draw.click();
     await expect(cardSlots).toHaveCount(handSize + 1);
   }
-  throw new Error("No legal Corp installation found in HQ after the available draws");
+  throw new Error(
+    "No legal Corp installation found in HQ after the available draws",
+  );
 }
 
-async function tryInstallCorpCardFromHq(page: Page, cardSlots: Locator): Promise<string | null> {
+async function tryInstallCorpCardFromHq(
+  page: Page,
+  cardSlots: Locator,
+): Promise<string | null> {
   const count = await cardSlots.count();
   for (let index = count - 1; index >= 0; index -= 1) {
     const slot = cardSlots.nth(index);
@@ -262,7 +283,8 @@ async function tryInstallCorpCardFromHq(page: Page, cardSlots: Locator): Promise
     const cardClass = (await card.getAttribute("class")) ?? "";
     if (/\boperation\b/.test(cardClass)) continue;
     if (!(await marker.isVisible().catch(() => false))) continue;
-    await card.hover({ position: { x: 8, y: 20 }, timeout: 2_000 });
+    // Inside the exposed strip even when the fan rotates the card edges.
+    await card.hover({ position: { x: 24, y: 32 }, timeout: 2_000 });
     await marker.click({ timeout: 2_000 });
     const install = page
       .locator(
@@ -297,7 +319,7 @@ export async function exerciseCardDisplayModes(page: Page): Promise<void> {
     }
   }
   await page.getByRole("button", { name: "Optionen öffnen" }).click();
-  await page.getByRole("tab", { name: "Darstellung" }).click();
+  await page.getByRole("tab", { name: "Karten" }).click();
   const textMode = page.getByTestId("card-display-text").first();
   const compactMode = page.getByTestId("card-display-compact").first();
   const imageMode = page.getByTestId("card-display-image").first();
@@ -309,22 +331,35 @@ export async function exerciseCardDisplayModes(page: Page): Promise<void> {
   await expect(imageMode).toHaveClass(/active/);
   await page.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
   await expect(page.getByTestId("card-preview")).toBeVisible();
-  await expect(page.getByTestId("card-preview")).toContainText("Kartenanzeige");
+  await expect(page.getByTestId("card-preview")).toContainText(
+    "Kartenvorschau",
+  );
 }
 
 export async function expectActiveBoardBasics(page: Page): Promise<void> {
   await expect(page.getByTestId("legal-actions")).toBeVisible();
-  await expect(page.getByTestId("legal-actions").locator("h2")).toContainText(
-    /Zug:\s*\d+\s+(Runner|Korp)\s+Aktionen/,
-  );
-  await expect(page.getByTestId("action-availability")).toBeVisible();
+  const availability = page.getByTestId("action-availability");
+  await expect(availability).toBeVisible();
+  if (await page.locator(".playerBar").count()) {
+    const active = page.locator(".playerBar").filter({ has: availability });
+    await expect(active.locator("h2")).toContainText(/(Runner|Korp).*Zug \d+/);
+    await expect(availability).toContainText(/Noch \d+ Aktion/);
+    await expect(availability.getByTestId("action-slots")).toHaveAttribute(
+      "aria-label",
+      /verfügbar/,
+    );
+  } else {
+    await expect(page.getByTestId("legal-actions").locator("h2")).toContainText(
+      /Zug:\s*\d+\s+(Runner|Korp)\s+Aktionen/,
+    );
+    await expect(page.getByTestId("action-slots").first()).toContainText(
+      "Aktionen",
+    );
+  }
   await expect(page.getByTestId("run-timeline")).toHaveCount(0);
   await expect
     .poll(async () => page.getByTestId("server").count())
     .toBeGreaterThan(2);
-  await expect(page.getByTestId("action-slots").first()).toContainText(
-    "Aktionen",
-  );
   await expect(page.getByTestId("credit-badge").first()).toHaveAttribute(
     "aria-label",
     /Credits/,
@@ -567,7 +602,12 @@ async function resolveSetupChoices(...pages: Page[]): Promise<void> {
 }
 
 async function advanceAiUntilHumanTurn(page: Page): Promise<void> {
+  const actions = page
+    .locator(".phoneBoardBar")
+    .getByRole("button", { name: "Aktionen", exact: true });
   for (let attempt = 0; attempt < 8; attempt += 1) {
+    if (await actions.isVisible() && (await actions.getAttribute("aria-expanded")) === "false")
+      await actions.click();
     const humanCreditAction = page
       .locator('[data-testid="action-button"][data-action-type="gain_credit"]')
       .first();

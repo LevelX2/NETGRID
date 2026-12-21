@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -98,10 +99,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const rendered = html
-          .replace(/<[^>]*>/g, "")
-          .replace(/&#x27;/g, "'")
-          .replace(/&amp;/g, "&");
+        const rendered = markupText(html);
         for (const item of effects) expect(rendered).toContain(item.title);
         expect(rendered).not.toMatch(
           /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,

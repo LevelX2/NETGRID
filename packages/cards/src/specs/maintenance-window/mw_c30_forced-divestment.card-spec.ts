@@ -12,23 +12,34 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     capabilityText: [
       {
-        capabilityKey: capabilityKey("trash_resource_after_multiple_runs"),
-        actionLabel: "Trash an installed Runner resource",
+        capabilityKey: capabilityKey("trash_open_runner_resource_or_look_grip"),
+        actionLabel: "Trash an open Runner resource or look at their grip",
       },
     ],
     rulesText:
-      "Play this operation only if the Runner initiated at least 3 runs during their last turn.\n\nTrash 1 installed resource controlled by the Runner of your choice.",
+      "Choose 1:\n\n• Trash 1 face-up installed Connection or Cyberpunk resource controlled by the Runner.\n\n• Look at the Runner’s grip.",
     localizations: {
+      fr: {
+        title: "On connaît vos amis",
+        rulesText:
+          "Choisissez 1 option :\n\n• Effacez 1 ressource Contact ou Cyberpunk installée face visible que contrôle le Runner.\n\n• Regardez la main du Runner.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_open_runner_resource_or_look_grip"),
+            actionLabel: "Effacer une ressource visible du Runner ou regarder sa main",
+          },
+        ],
+      },
       de: {
         capabilityText: [
           {
-            capabilityKey: capabilityKey("trash_resource_after_multiple_runs"),
-            actionLabel: "Installierte Runner-Ressource trashen",
+            capabilityKey: capabilityKey("trash_open_runner_resource_or_look_grip"),
+            actionLabel: "Offene Runner-Ressource trashen oder die Runnerhand ansehen",
           },
         ],
         title: "Wir kennen deine Freunde",
         rulesText:
-          "Spiele diese Operation nur, falls der Runner während seines letzten Zugs mindestens 3 Runs begonnen hat.\n\nTrashe 1 installierte Ressource des Runners deiner Wahl.",
+          "Wähle einen der folgenden Effekte:\n\n• Trashe 1 offen installierte Ressource des Runners mit dem Subtyp Kontakt oder Cyberpunk deiner Wahl.\n\n• Sieh dir die Hand des Runners an.",
       },
     },
   },
@@ -60,14 +71,11 @@ export const cardSpec = {
       strength: { kind: "not_applicable" },
     },
     corpUtility: {
-      capabilityKey: capabilityKey("trash_resource_after_multiple_runs"),
+      capabilityKey: capabilityKey("trash_open_runner_resource_or_look_grip"),
       addressability: ["plan", "action", "quote", "debug"],
-      kind: "trash_runner_resources",
-      minimumRunsLastTurn: 3,
-      min: 1,
-      max: 1,
-      selectionOrdering: "unordered",
-      visibility: "public",
+      kind: "trash_open_runner_resource_or_look_grip",
+      resourceSubtypes: ["connection", "cyberpunk"],
+      visibility: "hidden_info_barrier",
     },
   },
   planningAnnotations: {

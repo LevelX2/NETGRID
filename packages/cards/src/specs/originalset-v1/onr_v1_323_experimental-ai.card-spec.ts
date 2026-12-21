@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "You may advance Experimental AI before and after you rez it.\nWhen Runner accesses Experimental AI, trash one program for each advancement counter on it.",
     localizations: {
+      fr: {
+        title: "IA expérimentale",
+        rulesText:
+          "Vous pouvez avancer IA expérimentale avant ou après l’avoir rezzée.\nLorsque le Runner accède à cette carte, effacez un programme pour chaque pion Avancement qui s’y trouve.",
+      },
       de: {
         title: "Experimentelle KI",
         rulesText:

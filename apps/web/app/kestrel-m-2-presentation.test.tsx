@@ -1,4 +1,4 @@
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -29,11 +29,7 @@ import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
 const plain = (html: string) =>
-  accessibleCreditMarkup(html)
-    .replace(/<[^>]*>/g, "")
-    .replace(/&#x27;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"');
+  accessibleCreditText(html);
 
 it.each(["de", "en", "fr"] as const)(
   "renders native and numbered exchange menus and the actual complete/pending/continued results in %s for both sides",

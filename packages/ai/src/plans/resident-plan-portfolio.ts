@@ -155,6 +155,7 @@ export type ResidentPlanPortfolio = {
   turnPlanCommitment?: TurnPlanCommitment;
   turnPlanExecutionLease?: TurnPlanExecutionLease;
   runnerOptionalRunChoice?: {
+    installedHardwareId?: string;
     choiceId: string;
     actionId: string;
     stateVersion: number;
@@ -210,7 +211,7 @@ export type ResidentSelectedActionOrigin = Readonly<{
     | Readonly<{
         immediateChoicePolicy: "resolve_runner_run_start_order";
         sourceStepId: string;
-        sourceActionType: "start_run" | "play_event" | "activated_card_ability";
+        sourceActionType: "start_run" | "play_event" | "activated_card_ability" | "resolve_choice";
         continuedThroughStateVersion: number;
       }>
     | Readonly<{
@@ -752,6 +753,7 @@ export function assertResidentPlanPortfolio(
         selectedActionOrigin.continuedThroughStateVersion ===
           portfolio.stateVersion &&
         (selectedActionOrigin.sourceActionType === "start_run" ||
+          selectedActionOrigin.sourceActionType === "resolve_choice" ||
           selectedActionOrigin.sourceActionType === "play_event" ||
           selectedActionOrigin.sourceActionType ===
             "activated_card_ability")) ||

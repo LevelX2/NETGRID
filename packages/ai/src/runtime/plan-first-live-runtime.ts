@@ -1,3 +1,6 @@
+import { resolveCorpPaidBreakCountertraceBid } from "../corp/defense/paid-break-countertrace";
+import { resolveRunnerConsecutiveProgramWindow } from "./runner-program-install-sequence";
+import { resolveTraceBaseLinkDieWindow } from "./trace-base-link-die-choice";
 import { scoreBluffVariation } from "../corp/score/score-bluff-variation";
 import type {
   AiDecisionInput,
@@ -82,6 +85,7 @@ import {
   reconcileSelectedRunnerCostPenaltySupportOrigin,
 } from "../runner/run-window/run-window-cost-continuation";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
+import { resolvePlanBoundRunnerRandomFortChoice } from "../runner/run-window/run-window-random-fort";
 import { resolvePlanBoundRunnerSubroutinePayment } from "../runner/run-window/run-window-subroutine-payment";
 import {
   resolvePlanBoundCorpArchivesToHqChoice,
@@ -108,7 +112,8 @@ import {
 } from "../runner/run-window/run-window-vacuum-link-continuation";
 import { resolvePlanBoundCorpDelayedSuccessChoice } from "../corp/defense/defense-choice-continuation";
 import { runnerContext } from "./plan-first/runner";
-import { corpContext } from "./plan-first/corp";
+import { corpContext, withStrategicDefense } from "./plan-first/corp";
+import { strategicDefenseInvestments } from "../corp/defense/defense-plan-module";
 import {
   type TurnPlannerCutoverResult,
   resolvePreparedTurnPlannerCutover,
@@ -213,9 +218,11 @@ export function choosePlanFirstLiveAction(
   ): EngineWindowResolution | undefined => {
     if (planBoundRunnerEventInstallChoice) return undefined;
     return (
+      resolveRunnerConsecutiveProgramWindow(schedulerContext) ??
       resolveCorpLiquidGainWindow(schedulerContext, previous) ??
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
       resolveCorpSubroutineModeTraceWindow(schedulerContext, previous) ??
+      resolveCorpPaidBreakCountertraceBid(schedulerContext, previous) ??
       resolveCorpResourceTrashWindow(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunProgramSearchChoice(
         schedulerContext,
@@ -252,6 +259,7 @@ export function choosePlanFirstLiveAction(
       ) ??
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerSubroutinePayment(schedulerContext, previous) ??
+      resolvePlanBoundRunnerRandomFortChoice(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartExposureReview(
         schedulerContext,
@@ -264,6 +272,7 @@ export function choosePlanFirstLiveAction(
         schedulerContext,
         previous,
       ) ??
+      resolveTraceBaseLinkDieWindow(schedulerContext) ??
       resolvePlanBoundRunnerTraceBaseLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceSuccessCancelChoice(
         schedulerContext,
@@ -279,11 +288,21 @@ export function choosePlanFirstLiveAction(
     );
   };
   const boundEngineWindow = resolveCurrentEngineWindow(windowContext);
-  const context = boundEngineWindow
+  let context = boundEngineWindow
     ? windowContext
     : input.side === "runner"
       ? runnerContext(input, candidates, dependencies, previous)
-      : corpContext(input, candidates, previous, dependencies.discardKeepScore);
+      : corpContext(
+          input,
+          candidates,
+          previous,
+          dependencies.discardKeepScore,
+          options.corpAgendaProbe?.strategy,
+          options.corpProtectionOrder,
+          options.corpStrategyRequest?.protectionTrial,
+          options.corpStrategyRequest?.scope === "portfolio" &&
+            options.corpStrategyRequest.context.position.turnSerial > 0,
+        );
   rememberCurrentStrategicIntent(input, options);
   let turnPlannerCutover: TurnPlannerCutoverResult | undefined;
   let turnPlanningDebug: AiTurnPlanningDebug | undefined;
@@ -349,8 +368,99 @@ export function choosePlanFirstLiveAction(
         turnPlanningDebug = planner?.debug;
       }
     } else {
+      if (options.corpStrategyRequest?.followUpOffers)
+        options.corpStrategyRequest.plan!.inspect(context);
       const prepared = prepareCorpTurnPlanner({
         input,
+        strategicFrames: () => {
+          const sites = options.corpAgendaProbe?.strategy?.sites;
+          const contexts = [
+            { base: context, strategy: options.corpAgendaProbe!.strategy! },
+          ];
+          if (
+            sites?.gate === "open" &&
+            sites.cadenceOpen &&
+            !sites.lease &&
+            input.legalActions.some(
+              (a) =>
+                a.type === "install_card" && a.payload?.placement === "ice",
+            )
+          ) {
+            for (const { server, placement } of sites.sites) {
+              if (
+                server === sites.target ||
+                !(placement === "reusable" || placement === "new")
+              )
+                continue;
+              const strategy = {};
+              const alternate = corpContext(
+                input,
+                candidates,
+                previous,
+                dependencies.discardKeepScore,
+                strategy,
+                undefined,
+                undefined,
+                true,
+                server,
+              );
+              if (
+                (alternate.domain as CorpPlanDomain).remoteProjects.some(
+                  (p) =>
+                    p.serverId === server &&
+                    p.need?.capability === "improve_remote_protection_path",
+                )
+              )
+                contexts.push({ base: alternate, strategy });
+            }
+          }
+          const review = options.corpStrategyRequest?.plan?.installation;
+          return contexts.flatMap(({ base, strategy }) => {
+            return strategicDefenseInvestments(
+              base,
+              base !== context,
+              review,
+              options.corpStrategyRequest?.defenseVariants
+                ? "expanded"
+                : options.corpStrategyRequest?.earlyDefense
+                  ? "opening"
+                  : undefined,
+            ).flatMap(({ defenseId, actionId, layer }) => {
+              const variant = withStrategicDefense(base, defenseId, layer);
+              const scheduled = runPlanScheduler({
+                context: variant,
+                registry,
+                ...(previous ? { previousPortfolio: previous } : {}),
+                resolveEngineWindow: resolveCurrentEngineWindow,
+              });
+              if (scheduled.lane !== "plan")
+                throw Error("corp_strategy:alternate_window");
+              scheduled.portfolio.campaigns = reconcileCorpCampaignContinuity({
+                input,
+                previous: previous?.campaigns ?? [],
+                descriptors: corpCampaignDescriptors({
+                  domain: variant.domain as CorpPlanDomain,
+                  portfolio: scheduled.portfolio,
+                }),
+              });
+              return [
+                {
+                  context: variant,
+                  runtimeResult: scheduled,
+                  actionId,
+                  strategy,
+                  alternativeSite: base !== context,
+                },
+              ];
+            });
+          });
+        },
+        ...(options.corpStrategyRequest
+          ? { strategyRequest: options.corpStrategyRequest }
+          : {}),
+        ...(options.corpProjectTrial
+          ? { projectTrial: options.corpProjectTrial }
+          : {}),
         ...(options.corpAgendaProbe
           ? { agendaProbe: options.corpAgendaProbe }
           : {}),
@@ -373,6 +483,11 @@ export function choosePlanFirstLiveAction(
         stateIdentity: planningInput.planningStateIdentity!,
         runtimeInstanceId: "corp-turn-planner-runtime-v1",
       });
+      const planner = turnPlannerCutover.planner;
+      if ("strategyFrame" in planner && planner.strategyFrame) {
+        context = planner.strategyFrame.context;
+        result = planner.strategyFrame.runtimeResult;
+      }
       turnPlanningDebug = turnPlannerCutover.debug;
       result = applyTurnPlannerCutoverSelection(
         input,
@@ -486,7 +601,13 @@ export function choosePlanFirstLiveAction(
   bindSelectedRunnerExposeInformationMemory(input, result);
   bindSelectedEngineWindowRunnerVacuumLinkOrigin(input, result, previous);
   reconcileSelectedRunnerCostPenaltySupportOrigin(input, result, previous);
-  bindRunnerOptionalRunChoice(input, result, previous);
+  bindRunnerOptionalRunChoice(
+    input,
+    result,
+    previous,
+    candidates,
+    dependencies.discardKeepScore,
+  );
   bindSelectedRunnerCoverageMultiSearchChoice(input, result);
   bindSelectedRunnerDelayedProgramSearchChoice(
     input,
@@ -517,7 +638,8 @@ export function choosePlanFirstLiveAction(
     input.side === "corp" &&
       result.lane === "plan" &&
       turnPlannerCutover &&
-      turnPlannerCutover.head.currentBinding.actionId === result.route.head.actionId &&
+      turnPlannerCutover.head.currentBinding.actionId ===
+        result.route.head.actionId &&
       previous?.turnPlanCommitment?.status !== "active"
       ? scoreBluffVariation(
           input,
@@ -535,6 +657,20 @@ export function choosePlanFirstLiveAction(
     } else if (turnPlannerCutover) {
       const { head, lease, continued, replanReason, selectedPlanInstanceId } =
         turnPlannerCutover;
+      if (probe.strategy) {
+        const { commitment } = turnPlannerCutover;
+        if (
+          lease.commitmentId !== commitment.commitmentId ||
+          commitment.side !== "corp"
+        )
+          throw Error("corp_strategy:commitment_binding");
+        probe.strategy.binding = {
+          previous: previous?.turnPlanCommitment?.commitmentId ?? null,
+          current: commitment.commitmentId,
+          predecessor: commitment.predecessorCommitmentId ?? null,
+          node: lease.nodeId,
+        };
+      }
       probe.resolution = {
         kind: "plan",
         continuation: continued === true,

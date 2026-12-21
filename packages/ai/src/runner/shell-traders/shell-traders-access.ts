@@ -1,3 +1,8 @@
+import {
+  preferredShellSubtype,
+  shellInitialSubtypes,
+} from "./shell-traders-initial-subtype";
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
@@ -110,12 +115,20 @@ export function assessShellTradersAccess(
         action.costs.some((cost) => (cost.clicks ?? 0) !== 0)
       )
         return [];
-      return [
-        {
-          card,
-          credits: (counters as number) * nonNegativeActionCreditCost(action),
-        },
-      ];
+      const credits =
+        (counters as number) * nonNegativeActionCreditCost(action);
+      const modes = shellInitialSubtypes(card);
+      if (!modes) return [{ card, credits }];
+      if (credits > input.playerView.own.credits) return [];
+      const selectedSubtype = preferredShellSubtype(
+        input,
+        card,
+        modes,
+        input.playerView.own.credits - credits,
+      );
+      return selectedSubtype
+        ? [{ card: { ...card, selectedSubtype }, credits }]
+        : [];
     },
   );
   const target = prepared.find(
@@ -201,7 +214,7 @@ export function assessShellTradersAccess(
     const key = JSON.stringify([
       targetServerId,
       projectedRig.map((c) => c.instanceId),
-      cards.map((c) => c.instanceId).sort(),
+      cards.map((c) => [c.instanceId, c.selectedSubtype]),
       available,
     ]);
     let path = pathCache.get(key);
@@ -210,7 +223,7 @@ export function assessShellTradersAccess(
         server.ice,
         [...projectedRig, ...cards],
         available,
-        server.root,
+        visibleInstalledRoot(server),
         input.playerView.opponent.credits,
         {
           targetServerId,

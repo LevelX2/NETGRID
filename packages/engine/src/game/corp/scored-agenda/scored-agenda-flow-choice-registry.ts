@@ -1,3 +1,4 @@
+import { SCORED_AGENDA_HOST_OPERATIONS, resolveScoredAgendaHostOperations } from "./score-host-operations";
 import type { ScoredAgendaFlowHost } from "./scored-agenda-flow-host";
 import {
   SCORE_DRAW_CHOICE_PREFIX,
@@ -24,6 +25,11 @@ export type ScoredAgendaFlowChoiceResolver = {
 
 export const SCORED_AGENDA_FLOW_CHOICE_RESOLVERS: readonly ScoredAgendaFlowChoiceResolver[] =
   [
+    {
+      id: "scored_agenda_host_operations",
+      matches: source=>source===SCORED_AGENDA_HOST_OPERATIONS,
+      resolve: resolveScoredAgendaHostOperations,
+    },
     {
       id: "draw_or_install_on_score_choice",
       matches: (source) => source.startsWith("scored_agenda.draw_or_install:"),

@@ -13,11 +13,17 @@ import {
   RUNNER_DRAW_INSTALL_SOURCE,
   runnerDrawInstallBinding,
   reportRunnerDrawInstall,
+  hardwareBundleDiscountOffer,
 } from "./runner-draw-install-state";
+
+import { resumeInstallThenCentralRunChoice } from "../play/install-then-central-run";
 
 function offers(state: GameState) {
   const { pending, rule } = runnerDrawInstallBinding(state);
-  return runnerGripInstallActionsForEffect(state).filter((action) => {
+  return runnerGripInstallActionsForEffect(
+    state,
+    hardwareBundleDiscountOffer(state),
+  ).filter((action) => {
     const target = state.cardInstances[String(action.payload?.cardId)];
     const type =
       target && engineCardByDefinitionId(target.definitionId)?.cardType;
@@ -25,7 +31,8 @@ function offers(state: GameState) {
       (type === "program" || type === "hardware") &&
       rule.allowedTypes.includes(type) &&
       (!pending.searchResult ||
-        target?.instanceId === pending.searchResult.targetCardId)
+        (target &&
+          pending.searchResult.targetCardIds.includes(target.instanceId)))
     );
   });
 }
@@ -75,7 +82,11 @@ export function resumeRunnerDrawInstall(
     delete state.pendingRunnerDrawInstall;
     return;
   }
-  const { pending } = runnerDrawInstallBinding(state);
+  const { pending, rule } = runnerDrawInstallBinding(state);
+  if (pending.installThenRun?.completed && pending.stage === "installing") {
+    resumeInstallThenCentralRunChoice(state);
+    return;
+  }
   if (pending.stage !== "drawing") return;
   if (
     state.pendingChoice ||
@@ -88,8 +99,10 @@ export function resumeRunnerDrawInstall(
   }
   state.activeSide = "runner";
   const actions = offers(state);
-  if (!actions.length) {
-    reportRunnerDrawInstall(state, action, "unavailable");
+  // Always keep the same private decision boundary after a draw, even with no targets.
+  if (!actions.length && rule.drawCount === 0) {
+    if (action.payload?.hardwareInstallBundleStatus !== "installed")
+      reportRunnerDrawInstall(state, action, "unavailable");
     delete state.pendingRunnerDrawInstall;
     return;
   }
@@ -101,11 +114,19 @@ export function resumeRunnerDrawInstall(
     source: RUNNER_DRAW_INSTALL_SOURCE,
     sourceCardInstanceId: pending.sourceCardId,
     sourceCardDefinitionId: pending.sourceDefinitionId,
-    presentationKey: "runner_draw_install",
+    presentationKey: pending.hardwareBundle
+      ? "runner_hardware_install_bundle"
+      : pending.installThenRun
+        ? "runner_grip_install_required"
+        : "runner_draw_install",
     side: "runner",
     kind: "select_cards",
-    prompt: "Optional ein Programm oder Hardware installieren",
-    minSelections: 0,
+    prompt: pending.hardwareBundle
+      ? "Optional Hardware aus dem Paket installieren"
+      : pending.installThenRun
+        ? "Ein Programm oder Hardware installieren"
+        : "Optional ein Programm oder Hardware installieren",
+    minSelections: pending.installThenRun ? 1 : 0,
     maxSelections: 1,
     visibility: "hidden_info_barrier",
     stateVersion: state.stateVersion + 1,
@@ -132,7 +153,8 @@ export function resumeRunnerDrawInstall(
       },
     })),
   };
-  reportRunnerDrawInstall(state, action, "offered");
+  if (action.payload?.hardwareInstallBundleStatus !== "installed")
+    reportRunnerDrawInstall(state, action, "offered");
 }
 
 export function resolveRunnerDrawInstall(
@@ -151,7 +173,8 @@ export function resolveRunnerDrawInstall(
     action.payload?.choiceId !== choice.choiceId ||
     player.side !== "runner" ||
     action.side !== "runner" ||
-    selected.length > 1
+    selected.length > 1 ||
+    (pending.installThenRun && selected.length !== 1)
   )
     throw Error("runner_draw_install_choice_unbound");
   if (!selected.length) {
@@ -193,6 +216,6 @@ export function resolveRunnerDrawInstall(
     ...(action.resolvedEffects ?? []),
     ...(install.resolvedEffects ?? []),
   ];
-  if (state.pendingRunnerDrawInstall)
+  if (state.pendingRunnerDrawInstall?.stage === "installing")
     reportRunnerDrawInstall(state, action, "installing");
 }

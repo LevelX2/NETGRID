@@ -118,6 +118,7 @@ function renderTurn(
   side: Side,
   playerBars = true,
   locale: "de" | "en" | "fr" = "de",
+  disconnected = false,
 ) {
   const view = buildMatchPlayerOffer(
     getPlayerView(state, side, {
@@ -147,7 +148,7 @@ function renderTurn(
           playerBars,
         }}
       >
-        <OpponentPanel {...props} />
+        <OpponentPanel {...props} disconnected={disconnected} />
         <PlayerPanel {...props} title="Du" />
         <TurnActionSummary
           view={view}
@@ -157,6 +158,56 @@ function renderTurn(
     </IntlProvider>,
   );
 }
+
+it.each([
+  ["de", "3 Aktionen"],
+  ["en", "3 actions"],
+  ["fr", "3 actions"],
+] as const)("localizes the action meter for observers in %s", (locale, label) => {
+  const state = createGameAfterSetup({ seed: "observer-action-count" });
+  const html = renderTurn(state, "runner", false, locale);
+  expect(html).toContain(`class="srOnly">${label}</span>`);
+  if (locale !== "de") expect(html).not.toContain("Aktionen");
+});
+
+it.each(["corp", "runner"] as const)(
+  "uses the assigned %s deck name and only names AI opponents",
+  (side) => {
+    const state = createGameAfterSetup({ seed: "deck-icons" });
+    const view = buildMatchPlayerOffer(getPlayerView(state, side));
+    const metadata = view.deckMetadata!;
+    const personalName = "Mein Deck " + "Ä".repeat(110);
+    metadata.own.deckName = personalName;
+    metadata.opponent.deckName = "Aufgelöstes Zufallsdeck";
+    const renderIcons = (aiControlled: boolean) => {
+      const props = {
+        view,
+        deckIconId: "Power" as const,
+        agendaPointsToWin: view.agendaPointsToWin,
+        scoreAreaCards: [],
+        scoreAreaOpen: false,
+        scoreAreaHighlighted: false,
+        onToggleScoreArea: () => {},
+      };
+      return renderToStaticMarkup(
+        <IntlProvider locale="de" messages={de} timeZone="UTC">
+          <PlayerPanel {...props} title="Du" />
+          <OpponentPanel {...props} aiControlled={aiControlled} />
+        </IntlProvider>,
+      );
+    };
+    const human = renderIcons(false);
+    expect(human).toContain(`aria-label="${personalName}"`);
+    expect(human).not.toContain(metadata.opponent.deckName);
+    expect(renderIcons(true)).toContain(
+      `aria-label="${metadata.opponent.deckName}"`,
+    );
+    delete view.deckMetadata;
+    const anonymous = renderIcons(true);
+    expect(anonymous.match(/data-deck-icon=/g)).toHaveLength(2);
+    expect(anonymous).not.toContain("matchDeckIcon");
+  },
+);
 
 it.each(["corp", "runner"] as const)(
   "marks the Runner tag count in the %s view until the last tag is removed",
@@ -287,4 +338,15 @@ describe("turn actions in the resource strip", () => {
       }
     }
   });
+});
+
+it("shows an offline opponent immediately in the board heading", () => {
+  const state = createGameAfterSetup({ seed: "opponent-offline" });
+  expect(renderTurn(state, "corp", true, "de", true)).toContain(
+    'role="status">Offline',
+  );
+  expect(renderTurn(state, "corp", true, "fr", true)).toContain(
+    'role="status">Hors ligne',
+  );
+  expect(renderTurn(state, "corp")).not.toContain("opponentOffline");
 });

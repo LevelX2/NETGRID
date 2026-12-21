@@ -2,6 +2,7 @@ import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION,
   type CardInstanceId,
+  type GameState,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { createGame } from "../create-game";
@@ -12,6 +13,21 @@ import {
   buildCorpServerRootInstallAction,
 } from "./corp-install-actions";
 
+function addHqIce(state: GameState, cardId: CardInstanceId): void {
+  const template = Object.values(state.cardInstances).find(
+    (card) => card.definitionId === 449,
+  );
+  if (!template) throw new Error("Expected Data Wall in the Corp deck");
+  state.cardInstances[cardId] = {
+    ...template,
+    instanceId: cardId,
+    zone: { side: "corp", zone: "hq" },
+    faceup: false,
+    rezzed: false,
+  };
+  state.corp.hq.push(cardId);
+}
+
 describe("corp install main actions", () => {
   it("builds a hidden-info-safe new-remote ICE install action", () => {
     const state = createGame({
@@ -19,6 +35,7 @@ describe("corp install main actions", () => {
       setupMode: "completed",
     });
     const cardId = "corp_ice_test" as CardInstanceId;
+    addHqIce(state, cardId);
 
     expect(buildCorpNewRemoteIceInstallAction(state, cardId)).toMatchObject({
       actionId: "cc.corp_ice_test.new_remote.corp_ice_test",
@@ -39,6 +56,7 @@ describe("corp install main actions", () => {
       setupMode: "completed",
     });
     const cardId = "corp_ice_test" as CardInstanceId;
+    addHqIce(state, cardId);
 
     expect(
       buildCorpServerIceInstallAction(

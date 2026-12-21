@@ -1,3 +1,7 @@
+import {
+  printedCard,
+  printedRez,
+} from "../../test-fixtures/printed-card.test-support";
 import { afterEach, expect, it } from "vitest";
 import type { DeckDefinition, GameState, LegalAction } from "@netgrid/shared";
 import {
@@ -47,7 +51,7 @@ function initial(id = 671, protectedFort = true, credits = 12) {
     .withRunnerCredits(5)
     .withCorpHqSize(0)
     .withCorpRemoteRoot("r1", id);
-  for (const card of [628, 663, 669, 684, 627]) builder.withCorpCardInHq(card);
+  for (const card of [628, 669, 684, 627]) builder.withCorpCardInHq(card);
   if (protectedFort) builder.withRezzedCorpIceOnServer("r1", 635);
   expect(validateGameState(state).ok).toBe(true);
   return state;
@@ -65,7 +69,12 @@ function choose(state: GameState) {
   return { input, decision, action };
 }
 
-it.each([3, 12])(
+const incomeEffect = printedCard(671)
+  .abilities!.flatMap((a) => a.effects)
+  .find((e) => e.kind === "gain_credits");
+if (!incomeEffect || typeof incomeEffect.amount !== "number")
+  throw Error("Missing action income");
+it.each([printedRez(671), 12])(
   "prepares the protected repeatable income source with %s credits through Economy",
   (credits) => {
     const state = initial(671, true, credits),
@@ -81,7 +90,7 @@ it.each([3, 12])(
       route: { actionId: s.action.actionId, stateVersion: state.stateVersion },
     });
     const next = apply(state, s.action);
-    expect(next.corp.credits).toBe(credits - 3);
+    expect(next.corp.credits).toBe(credits - printedRez(671));
     expect(next.cardInstances[s.action.source]!.rezzed).toBe(true);
     const replay = replayEvents(
       state,
@@ -119,7 +128,9 @@ it("repays an exposed permanent source within the same idle turn and keeps it ac
     });
     state = apply(state, payout.action);
   }
-  expect(state.corp.credits).toBe(15);
+  expect(state.corp.credits).toBe(
+    before.corp.credits - printedRez(671) + 3 * incomeEffect.amount,
+  );
   expect(state.corp.clicks).toBe(0);
   expect(state.cardInstances[source.action.source]!.rezzed).toBe(true);
   expect(
@@ -128,8 +139,8 @@ it("repays an exposed permanent source within the same idle turn and keeps it ac
   ).toBe(hashState(state));
 });
 
-it("uses the real two-credit ability after the preparatory rez", () => {
-  let state = initial(671, true, 3),
+it("uses the real credit ability after the preparatory rez", () => {
+  let state = initial(671, true, printedRez(671)),
     s = choose(state);
   state = apply(state, s.action);
   // A concrete funded receiver distinguishes use from an urgent unrelated draw.
@@ -141,7 +152,7 @@ it("uses the real two-credit ability after the preparatory rez", () => {
     .withCorpRemoteRoot("r2", 638, 3)
     .withRezzedCorpIceOnServer("r2", 622)
     .withRezzedCorpIceOnServer("r2", 642);
-  for (const id of [628, 663, 669, 684, 637]) builder.withCorpCardInHq(id);
+  for (const id of [628, 669, 684, 637]) builder.withCorpCardInHq(id);
   const payoutBefore = structuredClone(state);
   const payout = choose(state);
   expect(payout.action).toMatchObject({
@@ -154,7 +165,7 @@ it("uses the real two-credit ability after the preparatory rez", () => {
   const cash = state.corp.credits,
     clicks = state.corp.clicks;
   state = apply(state, payout.action);
-  expect(state.corp.credits).toBe(cash + 2);
+  expect(state.corp.credits).toBe(cash + incomeEffect.amount);
   expect(state.corp.clicks).toBe(clicks - 1);
   const replay = replayEvents(
     payoutBefore,

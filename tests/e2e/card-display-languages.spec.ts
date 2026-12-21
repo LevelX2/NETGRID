@@ -4,11 +4,11 @@ import {
   CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
   CARD_SIZE_SETTINGS_STORAGE_KEY,
 } from "../../apps/web/lib/storage-keys";
-import { BASE_URL } from "./helpers/match-flow";
+import { BASE_URL, waitForMatchStartPreferences } from "./helpers/match-flow";
 
 async function openDisplaySettings(page: Page) {
   await page.getByRole("button", { name: "Optionen", exact: true }).click();
-  await page.getByRole("tab", { name: "Darstellung", exact: true }).click();
+  await page.getByRole("tab", { name: "Karten", exact: true }).click();
 }
 
 async function openDeckCard(
@@ -50,6 +50,7 @@ async function openDeckCard(
   );
   await page.goto(BASE_URL);
   await (await presentations).finished();
+  await waitForMatchStartPreferences(page);
   await page.getByRole("button", { name: "Deck-Editor", exact: true }).click();
   await page
     .getByRole("button", { name: "Neues Runner-Deck", exact: true })
@@ -60,7 +61,12 @@ async function openDeckCard(
     .getByPlaceholder("Titel, Regeltext, Typ, Subtyp")
     .fill("Hot-Plug Bay");
   const card = page.locator(".deckLibraryCard").filter({
-    hasText: settings.card === "de" ? "Wechselschacht" : "Hot-Plug Bay",
+    hasText:
+      settings.card === "de"
+        ? "Wechselschacht"
+        : settings.card === "fr"
+          ? "Baie de branchement à chaud"
+          : "Hot-Plug Bay",
   });
   await expect(card).toHaveCount(1);
   return card;
@@ -70,13 +76,14 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
   page,
 }, testInfo) => {
   await page.goto(BASE_URL);
+  await waitForMatchStartPreferences(page);
   await openDisplaySettings(page);
   const cards = page.getByRole("combobox", {
     name: "Sprache der Karten",
     exact: true,
   });
   const tooltips = page.getByRole("combobox", {
-    name: "Sprache der Tooltips",
+    name: "Vorschausprache",
     exact: true,
   });
   const imageSource = page.getByRole("combobox", {
@@ -86,6 +93,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
   await expect(imageSource).toHaveValue("netgrid");
   await expect(imageSource.locator("option")).toHaveCount(2);
   await imageSource.selectOption("personal");
+  await expect(imageSource).toHaveValue("personal");
   await expect(cards.locator("option")).toHaveCount(3);
   await expect(tooltips.locator("option")).toHaveCount(3);
   await expect(tooltips).toBeEnabled();
@@ -93,7 +101,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
   await tooltips.selectOption("de");
   const cardBounds = await cards.boundingBox();
   const badgeBounds = await page
-    .locator(".cardImageSkinControls .deckBuilderToggle")
+    .locator(".cardImageSkinControls .optionSwitch")
     .boundingBox();
   if (!cardBounds || !badgeBounds)
     throw new Error("Karteneinstellungen sind nicht sichtbar.");
@@ -114,6 +122,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
     fullPage: true,
   });
   await page.reload();
+  await waitForMatchStartPreferences(page);
   await openDisplaySettings(page);
   await expect(cards).toHaveValue("en");
   await expect(imageSource).toHaveValue("personal");
@@ -123,7 +132,7 @@ test("Kartensprache und Tooltip-Sprache bleiben unabhängig und werden gespeiche
     page.getByRole("combobox", { name: "Language of cards", exact: true }),
   ).toHaveValue("en");
   await expect(
-    page.getByRole("combobox", { name: "Language of tooltips", exact: true }),
+    page.getByRole("combobox", { name: "Preview language", exact: true }),
   ).toHaveValue("de");
   await expect(page.locator(".optionsHeaderLocaleSelect select")).toHaveValue(
     "en",
@@ -142,19 +151,19 @@ for (const scenario of [
     const cardImage = card.locator(".deckCardThumb img");
     const cardSrc = await cardImage.getAttribute("src");
     expect(cardSrc?.includes("skin=de")).toBe(scenario.card === "de");
-    expect(cardSrc).not.toContain("skin=fr");
+    expect(cardSrc?.includes("skin=fr")).toBe(scenario.card === "fr");
     await card.hover();
     const tooltipImage = page.locator("body > .cardTooltip img");
     await expect(tooltipImage).toBeVisible();
     const tooltipSrc = await tooltipImage.getAttribute("src");
     expect(tooltipSrc?.includes("skin=de")).toBe(scenario.tooltip === "de");
-    expect(tooltipSrc).not.toContain("skin=fr");
+    expect(tooltipSrc?.includes("skin=fr")).toBe(scenario.tooltip === "fr");
   });
 }
 
 for (const mode of ["enhanced", "simple"]) {
   for (const language of ["de", "fr"]) {
-    test(`${mode}-Tooltip verwendet ${language} oder die englische Ersatzanzeige`, async ({
+    test(`${mode}-Tooltip verwendet ${language} für den Regeltext`, async ({
       page,
     }) => {
       const card = await openDeckCard(page, {
@@ -166,10 +175,12 @@ for (const mode of ["enhanced", "simple"]) {
       const tooltip = page.locator("body > .cardTooltip");
       await expect(tooltip).toBeVisible();
       await expect(tooltip).toContainText(
-        language === "de" ? "+1 maximale Handgröße." : "+1 maximum hand size.",
+        language === "de"
+          ? "+1 maximale Handgröße."
+          : "+1 à la taille maximale de votre main.",
       );
       await expect(tooltip).toContainText(
-        language === "de" ? "Wechselschacht" : "Hot-Plug Bay",
+        language === "de" ? "Wechselschacht" : "Baie de branchement à chaud",
       );
       await expect(tooltip.locator("img")).toHaveCount(0);
     });
@@ -259,7 +270,7 @@ for (const mode of ["image", "enhanced", "simple"] as const) {
   });
 }
 
-test("Katalogvorschau zeigt Text bei einem fehlenden Bild und lädt nach Quellenwechsel wieder ein Bild", async ({
+test("Ein fehlendes NETGRID-Bild im eigenen Set bleibt auch nach Quellenwechsel eine Textkarte", async ({
   page,
 }) => {
   await page.addInitScript(
@@ -313,7 +324,6 @@ test("Katalogvorschau zeigt Text bei einem fehlenden Bild und lädt nach Quellen
     .getByRole("combobox", { name: "Bevorzugte Bildquelle", exact: true })
     .selectOption("personal");
   await page.getByRole("button", { name: "Katalog", exact: true }).click();
-  await expect(card.locator("img")).toHaveAttribute("src", /source=personal/);
-  await expect(card.locator("img")).toHaveJSProperty("naturalWidth", 100);
-  await expect(card).not.toHaveClass(/textCard/);
+  await expect(card).toHaveClass(/textCard/);
+  await expect(card.locator("img")).toHaveCount(0);
 });

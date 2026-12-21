@@ -9,6 +9,7 @@
  * never re-simulated. Changing a job/source/deck binding requires a new assignment.
  */
 import { execFileSync } from "node:child_process";
+import { workDirectories } from "./netgrid-work.mjs";
 import {
   closeSync,
   existsSync,
@@ -49,6 +50,8 @@ import {
 import type { DeckSnapshot } from "../packages/decks/src/index.ts";
 import type { AiSimulationConfig } from "../packages/ai/src/simulation/ai-simulation-config.ts";
 import type { AiSimulationSummary } from "../packages/ai/src/simulation/ai-simulation-summary.ts";
+import type { PerformanceGame } from "../packages/ai/src/deck-performance.ts";
+import { recordPerformance } from "../packages/ai/src/deck-performance-local.ts";
 
 const repository = resolve(import.meta.dirname, "..");
 const json = (path: string): any => JSON.parse(readFileSync(path, "utf8"));
@@ -127,6 +130,31 @@ export type PlaytestRunOptions = {
   registryDb?: string;
   simulate?: (config: AiSimulationConfig) => AiSimulationSummary;
 };
+
+export function recordPlaytestPerformance(
+  databasePath: string,
+  revision: string,
+  snapshots: Record<"runner" | "corp", DeckSnapshot>,
+  game: PerformanceGame,
+): void {
+  for (const side of ["runner", "corp"] as const) {
+    const snapshot = snapshots[side];
+    const player = game.players[side];
+    requireFact(
+      player.hash === snapshot.deckHash,
+      "PERFORMANCE_DECK_MISMATCH",
+      side,
+    );
+    player.deckId = snapshot.sourceDeckId;
+    player.snapshot = snapshot.deckSnapshotId;
+    player.deckVersion = snapshot.deckVersion;
+  }
+  recordPerformance(databasePath, game, {
+    source: "simulation",
+    purpose: "diagnostic",
+    revision,
+  });
+}
 
 function completeGame(summary: AiSimulationSummary): void {
   requireFact(
@@ -388,6 +416,16 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
             corpDifficulty: assignment.ai.difficulty,
             runnerProfileId: assignment.ai.runnerProfileId,
             corpProfileId: assignment.ai.corpProfileId,
+            deckPerformance: (game) =>
+              recordPlaytestPerformance(
+                state.databasePath,
+                `${source.commit}+local-${assignment.sourceManifest.sha256.slice(0, 16)}`,
+                {
+                  runner: validated.snapshots[variant.runnerDeckId]!,
+                  corp: validated.snapshots[variant.corpDeckId]!,
+                },
+                game,
+              ),
             diagnosticAppliedActionCapture: writer.capture,
           });
         } finally {
@@ -561,11 +599,22 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
       ["complete-job", "--job-id", assignment.jobId, "--status", "completed"],
       state.databasePath,
     );
-    const backup = resolve(
-      dirname(state.databasePath),
-      "backups/ai-selfplay-evidence-latest.sqlite",
-    );
-    registryCommand(root, ["backup", "--output", backup], state.databasePath);
+    const managed =
+      !options.registryDb && workDirectories({ cwd: root, optional: true });
+    const backup: string = registryCommand(
+      root,
+      managed
+        ? ["backup"]
+        : [
+            "backup",
+            "--output",
+            resolve(
+              dirname(state.databasePath),
+              "backups/ai-selfplay-evidence-latest.sqlite",
+            ),
+          ],
+      state.databasePath,
+    ).outputPath;
     const checks = registryCommand(
       root,
       ["check", "--json"],

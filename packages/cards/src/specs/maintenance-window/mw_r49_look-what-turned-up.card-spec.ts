@@ -14,6 +14,12 @@ export const cardSpec = {
       "Draw 2 cards. Then you may install 1 program or 1 piece of hardware from your hand. Pay the normal installation costs; this installation costs no additional action.",
     flavorText: "Under the dust, the socket still fit.",
     localizations: {
+      fr: {
+        title: "Regardez ce qui a refait surface",
+        rulesText:
+          "Piochez 2 cartes. Vous pouvez ensuite installer 1 programme ou 1 carte de matériel de votre main. Payez les coûts d’installation normaux ; cette installation ne coûte pas d’action supplémentaire.",
+        flavorText: "Sous la poussière, la prise convenait encore.",
+      },
       de: {
         title: "Das lag hier noch",
         rulesText:

@@ -25,6 +25,7 @@ import {
   serverZoneIdentityIconKind,
 } from "../game-board/ZoneFrame";
 import { WindowEventIcon } from "./WindowEventIcon";
+import { useChoiceInspection } from "./useChoiceInspection";
 
 type VisibleChoice = NonNullable<PlayerView["pendingChoice"]>;
 type VisibleChoiceOption = VisibleChoice["options"][number];
@@ -90,9 +91,12 @@ export function SecurityPurgeChoicePanel({
     .filter((optionId): optionId is SelectionId => optionId !== undefined);
   const canSubmit = selectedOptionIds.length === targetCards.length;
 
+  const title = t("title", { card: sourceTitle });
+  const inspection = useChoiceInspection(choice.choiceId, title);
   const dialog = (
     <section
       className="cardChoiceOverlay"
+      hidden={inspection.minimized}
       role="dialog"
       aria-modal="true"
       aria-labelledby="security-purge-choice-title"
@@ -107,7 +111,7 @@ export function SecurityPurgeChoicePanel({
           <div>
             <h2 id="security-purge-choice-title">
               <Search size={17} />
-              {t("title", { card: sourceTitle })}
+              {title}
             </h2>
             <p className="meta">
               {choicePromptPresentationLabel(
@@ -118,6 +122,7 @@ export function SecurityPurgeChoicePanel({
             </p>
           </div>
           <div className="cardChoiceHeaderControls">
+            {inspection.controls}
             <WindowEventIcon kind="trash" side={choice.side} />
             <span className="cardChoiceCounter">
               {selectedOptionIds.length}/{targetCards.length} ICE

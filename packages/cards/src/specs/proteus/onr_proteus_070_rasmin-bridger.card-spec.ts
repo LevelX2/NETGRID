@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "After Runner passes each piece of ice on this fort, Runner must pay [1] or end the run.",
     localizations: {
+      fr: {
+        title: "Rasmin Bridger",
+        rulesText:
+          "Chaque fois que le Runner passe une glace de ce fort, il doit payer [1] après l’avoir passée ou mettre fin au piratage.",
+      },
       de: {
         title: "Rasmin Bridger",
         rulesText:

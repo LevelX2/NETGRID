@@ -87,10 +87,10 @@ aktuellen Zustand aus. `credit_pool_at_least` bindet Seite und nichtnegative
 ganzzahlige Mindestmenge an deren aktuellen Creditvorrat, ohne gehostete
 Spezialvorräte hinzuzurechnen. Ungültige Schwellen und leere Verknüpfungen
 scheitern bei der CardSpec-Validierung und im Engineowner sichtbar.
-„Danke für Ihren Besuch“ kombiniert so den begonnenen Run im letzten
-Runnerzug mit zwei aktuellen Runnercredits. Die bestehenden Effekte
+„Falsch zugestellt“ (MW-R36) kombiniert die Bedingung
+`corp_has_installed_unrezzed_ice` mit mindestens zwei aktuellen Korpcredits.
 `lose_credits` und `gain_credits` lösen in dieser Reihenfolge innerhalb
-derselben Operation auf; ohne erfüllte Bedingungen gibt es keine Teilwirkung.
+desselben Preps auf. Ohne erfüllte Bedingungen gibt es keine Teilwirkung.
 Beide tatsächlichen Änderungen verwenden die normale öffentliche
 Effektprojektion und den normalen Credit-Gain-Pfad einschließlich Replacements.
 

@@ -126,8 +126,7 @@ export function runnerRemembersInstalledRootAccess(
     return false;
   const serverId = instance.zone.serverId;
   const server = state.corp.servers.find((entry) => entry.id === serverId);
-  const position = server?.root.indexOf(cardId) ?? -1;
-  if (position < 0) return false;
+  if (!server?.root.includes(cardId)) return false;
 
   let observedPosition: string | undefined;
   for (const event of state.eventLog) {
@@ -139,7 +138,10 @@ export function runnerRemembersInstalledRootAccess(
       p.actionType === "access_card" &&
       p.actor === "runner" &&
       p.serverId === serverId &&
-      p.accessedCardPositionKey === `root:${position}` &&
+      // Other removals can shift the index. The runner-private access
+      // receipt below binds the actual instance, not a neighbouring slot.
+      typeof p.accessedCardPositionKey === "string" &&
+      /^root:[0-9]+$/.test(p.accessedCardPositionKey) &&
       p.cardDefinitionId === instance.definitionId &&
       typeof p.installedPositionKey === "string"
     ) {

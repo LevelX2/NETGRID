@@ -1,3 +1,5 @@
+import { corpStartIncomeProfile } from "./start-income-profile";
+import { sanitizeCorpStartIncomeQuote } from "../../actions/corp-start-income-quote";
 import { validateAiHintOntologyFields } from "../../hint-ontology";
 import { deriveCardSpecAiHint } from "../../card-spec-ai-hint-compiler";
 import { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
@@ -33,13 +35,11 @@ import {
   fixture,
   runnerTurn,
   endRunnerTurn,
-  nextRunnerTurn,
   run,
 } from "../../../../../tests/maintenance-window/cycles-for-lease/fixture";
 import { DEMO_DECKS } from "@netgrid/shared";
 import {
   moveCorpCardToHq,
-  putCorpIceCopyOnServer,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { createRemote } from "../../../../engine/src/game/state/zone-mutation";
 import type { GameState } from "@netgrid/shared";
@@ -81,48 +81,45 @@ function protect(state: GameState, fort: string): GameState {
   return state;
 }
 
-it("preserves conditional income from the authored profile through hints and common semantics", () => {
+const legacyConditionalTerm = (amount: number) => ({
+  condition: { kind: "source_fort_no_successful_run_last_runner_turn" as const },
+  effects: [{
+    kind: "gain_credits", recipient: "controller", amount, visibility: "public",
+  }],
+});
+function legacyConditionalEntry(amount: number) {
+  const entry = listPlanningCardsWithFacts().find((c) => c.facts.id === 706)!;
+  const engine = structuredClone(entry.planning.engine);
+  Reflect.deleteProperty(engine.lifecycle!, "on_runner_start_corp_fort_income_bank");
+  Object.assign(engine.lifecycle!, { start_of_corp_turn: [legacyConditionalTerm(amount)] });
+  return { ...entry, planning: { ...entry.planning, engine } };
+}
+
+it("preserves the physical bank, clear and cashout through the actual authored profile and typed hints", () => {
   const hint = AI_HINTS_BY_CARD.get(706)!;
   expect(hint.quality?.strategyCovered).toBe(true);
-  expect(hint.effects).toContainEqual(
-    expect.objectContaining({
-      kind: "conditional_start_of_turn_economy",
-      amount: 2,
-      incomeCondition: {
-        kind: "source_fort_no_successful_run_last_runner_turn",
-      },
-    }),
-  );
-  expect(hint.effects?.some((e) => e.kind === "start_of_turn_economy")).toBe(
-    false,
-  );
-  expect(
-    buildActionCardSemanticProfilesByDefinitionId()[706]!.functionalEffects,
-  ).toEqual(hint.effects);
+  expect(hint.effects).toEqual(expect.arrayContaining([
+    expect.objectContaining({ kind: "counter_economy", amount: 2, target: "economy.corp_fort_income_bank" }),
+    expect.objectContaining({ kind: "counter_economy", timing: "successful_run", target: "economy.clear_corp_fort_income_bank" }),
+    expect.objectContaining({ target: "economy.hosted_credit_cashout", amountKind: "all_available" }),
+  ]));
+  expect(hint.effects?.some((e) => ["start_of_turn_economy", "conditional_start_of_turn_economy"].includes(e.kind))).toBe(false);
+  expect(buildActionCardSemanticProfilesByDefinitionId()[706]!.functionalEffects).toEqual(hint.effects);
+  expect(corpStartCreditProfile(planningCardByDefinitionId(706)!.engine)).toBeUndefined();
+});
+
+it("retains generic typed support for legacy conditional start-credit cards", () => {
   for (const amount of [1, 3, 5]) {
-    const engine = structuredClone(planningCardByDefinitionId(706)!.engine);
-    Object.assign(engine.lifecycle!.start_of_corp_turn![0]!.effects[0]!, {
-      amount,
-    });
-    const entry = listPlanningCardsWithFacts().find((c) => c.facts.id === 706)!;
-    const compiled = deriveCardSpecAiHint({
-      ...entry,
-      planning: { ...entry.planning, engine },
-    });
+    const entry = legacyConditionalEntry(amount);
+    const compiled = deriveCardSpecAiHint(entry);
     expect(compiled.effects).toContainEqual(
       expect.objectContaining({
-        kind: "conditional_start_of_turn_economy",
-        amount,
-        incomeCondition: {
-          kind: "source_fort_no_successful_run_last_runner_turn",
-        },
+        kind: "conditional_start_of_turn_economy", amount,
+        incomeCondition: { kind: "source_fort_no_successful_run_last_runner_turn" },
       }),
     );
-    expect(corpStartCreditProfile(engine)).toEqual([
-      {
-        condition: "source_fort_no_successful_run_last_runner_turn",
-        credits: amount,
-      },
+    expect(corpStartCreditProfile(entry.planning.engine)).toEqual([
+      { condition: "source_fort_no_successful_run_last_runner_turn", credits: amount },
     ]);
   }
   expect(AI_HINTS_BY_CARD.get(637)!.effects).toContainEqual(
@@ -130,7 +127,7 @@ it("preserves conditional income from the authored profile through hints and com
   );
 });
 
-it("installs, rezzes and earns the conditional payout through the native Economy plan", () => {
+it("installs, rezzes and earns the surviving bank payout through the native Economy plan", () => {
   let state = createGameAfterSetup({
     seed: "conditional-income-native-install",
     corpDeck,
@@ -227,7 +224,7 @@ it("installs, rezzes and earns the conditional payout through the native Economy
 });
 
 it.each(["first", "none", "local", "elsewhere"] as const)(
-  "keeps %s historical eligibility separate from future investment and actual income",
+  "does not infer bank credits from %s prior Runner history when pricing future investments",
   (mode) => {
     const f = fixture([706], false);
     let state = f.state;
@@ -250,9 +247,9 @@ it.each(["first", "none", "local", "elsewhere"] as const)(
       card = r.i.playerView.servers
         .flatMap((s) => s.root)
         .find((c) => c.instanceId === f.sources[0])!;
-    expect(card.corpStartIncomeQuote?.baseCreditsDue).toBe(
-      mode === "first" || mode === "local" ? 0 : 2,
-    );
+    expect(card.corpStartIncomeQuote).toBeUndefined();
+    expect(card.counters?.bit ?? 0).toBe(0);
+    expect(corpStartIncomeProfile(r.i, card, true)).toEqual({ credits: 2, currentStartPayoutCredits: 0 });
     expect(r.a).toMatchObject({ type: "rez_card", source: f.sources[0] });
     expect(r.p.selectedPlan?.moduleId).toBe("corp.economy");
     expect(r.after.corp.credits).toBe(6);
@@ -291,27 +288,29 @@ it.each(["unprotected", "unfunded"] as const)(
   },
 );
 
-it.each(["missing", "version", "source", "negative", "extra"])(
-  "rejects %s drift of the Engine income eligibility",
+it.each(["version", "source", "negative", "extra"] as const)(
+  "rejects %s malformed legacy quote facts even though C45 no longer emits them",
   (field) => {
-    const f = fixture([706], false),
-      i = input(f.state, "corp"),
-      card = i.playerView.servers
-        .flatMap((s) => s.root)
-        .find((c) => c.instanceId === f.sources[0])!;
-    if (field === "missing") delete card.corpStartIncomeQuote;
-    else {
-      const q = card.corpStartIncomeQuote!;
-      if (field === "version") q.stateVersion--;
-      if (field === "source") q.sourceCardInstanceId += "_stale";
-      if (field === "negative") q.baseCreditsDue = -1;
-      if (field === "extra") Object.assign(q, { unboundPayout: 99 });
-    }
-    expect(() => chooseCorpAction(buildAiDecisionInputDto(i))).toThrow();
+    const f = fixture([706], false);
+    const i = input(f.state, "corp");
+    const card = i.playerView.servers.flatMap((s) => s.root)
+      .find((c) => c.instanceId === f.sources[0])!;
+    card.corpStartIncomeQuote = {
+      schemaVersion: 1, scope: "previous_completed_runner_turn_before_gain_modifiers",
+      stateVersion: i.playerView.stateVersion, sourceCardInstanceId: card.instanceId,
+      sourceDefinitionId: card.definitionId!, sourceServerId: f.servers[0]!, baseCreditsDue: 2,
+    };
+    expect(() => sanitizeCorpStartIncomeQuote(card)).not.toThrow();
+    const q = card.corpStartIncomeQuote;
+    if (field === "version") q.stateVersion = -1;
+    if (field === "source") q.sourceCardInstanceId += "_stale";
+    if (field === "negative") q.baseCreditsDue = -1;
+    if (field === "extra") Object.assign(q, { unboundPayout: 99 });
+    expect(() => sanitizeCorpStartIncomeQuote(card)).toThrow(/quote_unbound/);
   },
 );
 it("rejects incomplete or unbound conditional hint effects", () => {
-  const good = AI_HINTS_BY_CARD.get(706)!;
+  const good = deriveCardSpecAiHint(legacyConditionalEntry(2));
   expect(validateAiHintOntologyFields(good).errors).toEqual([]);
   const bad = structuredClone(good);
   delete bad.effects!.find(
@@ -321,7 +320,7 @@ it("rejects incomplete or unbound conditional hint effects", () => {
 });
 
 it("does not deduplicate independently declared equal unconditional terms in a conditional family", () => {
-  const entry = listPlanningCardsWithFacts().find((c) => c.facts.id === 706)!;
+  const entry = legacyConditionalEntry(2);
   const engine = structuredClone(entry.planning.engine);
   const gain = {
     kind: "gain_credits",

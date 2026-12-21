@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Do 1 brain damage.\n*End the run.\n\nIf Runner passes Death Yo-Yo, you may choose to uninstall it, store it in HQ, and gain [1].",
     localizations: {
+      fr: {
+        title: "Yoyo de la mort",
+        rulesText:
+          "*Infligez 1 dégât cérébral.\n*Mettez fin au piratage.\n\nSi le Runner franchit « Yoyo de la mort », vous pouvez désinstaller cette carte, la remettre dans le HQ et gagner [1].",
+      },
       de: {
         title: "Todesjojo",
         rulesText:

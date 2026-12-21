@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "If you have [12] or more bits in your pool when you score Corporate War, gain [12]; otherwise, lose all bits.",
     localizations: {
+      fr: {
+        title: "Guerre des Corpos",
+        rulesText:
+          "Lorsque vous marquez Guerre des Corpos, si vous avez au moins [12] dans votre réserve, gagnez [12]. Sinon, perdez tous vos crédits.",
+      },
       de: {
         title: "Konzernkrieg",
         rulesText:

@@ -13,7 +13,8 @@ $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 . (Join-Path $PSScriptRoot "netgrid-start-status.ps1")
 $localWebUrl = "http://127.0.0.1:3100"
 $localServerUrl = "http://127.0.0.1:8787/health"
-$logDir = Join-Path $env:TEMP "netgrid"
+$workPaths = Get-NetgridDevelopmentPaths
+$logDir = $workPaths.diagnostics
 $serverLog = Join-Path $logDir "server.log"
 $webLog = Join-Path $logDir "web.log"
 $launcherLog = Join-Path $logDir "launcher.log"
@@ -383,9 +384,29 @@ function Invoke-NetgridStartup {
   }
 
   $webEnvironment = @{
+    NETGRID_SMTP_HOST = ""
+    NETGRID_SMTP_PORT = ""
+    NETGRID_SMTP_FROM = ""
+    NETGRID_SMTP_BOUNCE = ""
+    NETGRID_SMTP_USER = ""
+    NETGRID_SMTP_PASSWORD = ""
     NETGRID_SERVER_BASE_URL = $serverEnvironment.NETGRID_SERVER_BASE_URL
     NEXT_PUBLIC_NETGRID_SERVER_URL = "http://${lanIp}:8787"
     NETGRID_ALLOWED_DEV_ORIGINS = "localhost,127.0.0.1,${lanIp}"
+  }
+
+  if ($workPaths.temp) {
+    foreach ($childEnvironment in @($serverEnvironment, $webEnvironment)) {
+      foreach ($key in @('TEMP', 'TMP', 'TMPDIR')) {
+        $childEnvironment[$key] = $workPaths.temp
+      }
+      $childEnvironment.NODE_COMPILE_CACHE = $workPaths.compile
+    }
+    $webEnvironment.NETGRID_WEBPACK_CACHE = $workPaths.webpack
+    if ([string]::IsNullOrWhiteSpace($env:NETGRID_STORAGE_BACKUP_DIR) -and
+        "$env:NETGRID_RUNTIME_PROFILE".Trim() -ne 'release') {
+      $serverEnvironment.NETGRID_STORAGE_BACKUP_DIR = $workPaths.runtimeBackup
+    }
   }
 
   Write-NetgridStatus "Prüfe den laufenden Server und die lokale Version …"

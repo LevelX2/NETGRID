@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
 import type {
   AiDecisionInput,
@@ -41,7 +42,7 @@ export function currentRunFuturePathAssessment(
         excludeStealthCredits: serverBlocksStealthBitPayments(server),
       },
     ),
-    server.root,
+    visibleInstalledRoot(server),
     input.playerView.opponent.credits,
     currentRunPathContext(input),
     effects.map(({ effect, subroutineType }) =>

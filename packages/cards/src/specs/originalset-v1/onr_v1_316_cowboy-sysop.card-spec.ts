@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "A: Choose one of your installed cards to be uninstalled. Store it in HQ.",
     localizations: {
+      fr: {
+        title: "Sysop cowboy",
+        rulesText:
+          "A: Choisissez l’une de vos cartes installées. Désinstallez-la et placez-la dans le HQ.",
+      },
       de: {
         title: "Cowboy-Sysop",
         rulesText: "A: Nimm eine deiner installierten Karten auf HQ zurück.",

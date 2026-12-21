@@ -1,3 +1,13 @@
+import { runnerCoverageHasCurrentMaintenanceFundingPreparation } from "../../runner/rig-coverage/coverage-plan-module";
+import { aubreyRunPairIsWorthPaying } from "../../runner/run-window/aubrey-run-pair";
+import { isRunnerPileShuffleAction } from "../../runner/hand-development/heap-shuffle-recovery";
+import { fullyHostedKnownDeckInstall } from "../../runner/hand-development/deck-credit-development";
+import { territorySearchFacts } from "../../actions/territory-search-facts";
+import { runnerHardwareSalvageFacts } from "../../actions/runner-hardware-salvage-facts";
+import { discardPriceHqInspectionFacts } from "../../actions/discard-price-hq-inspection-facts";
+import { isRunnerHardwareBundleAction } from "../../runner/hand-development/hardware-install-bundle-development";
+import { isRunnerStealthRefreshAction } from "../../runner/hand-development/stealth-refresh-development";
+import { isInstalledBreakerStrengthCounterAction } from "../../runner/hand-development/installed-breaker-strength-development";
 import { isCurrentProgramInstallGrantAction } from "../../actions/action-capacity-projection";
 import type { RunnerPlanDomain } from "../../plans/runner-tactical-plan-contracts";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -15,6 +25,7 @@ import {
   runnerCoverageDrawPhaseDisposition,
   addRunnerCoverageRejectedSearchDispositions,
 } from "../../runner/rig-coverage/coverage-dispositions";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { runnerExposeInformationActionDispositions } from "../../runner/expose-information/expose-information-dispositions";
 import {
   runnerCoverageOwnedActionIds,
@@ -22,6 +33,7 @@ import {
 } from "../../runner/rig-coverage/coverage-actions";
 import { turnKey } from "../runtime-identifiers";
 import { runnerInstalledCardCostExclusion } from "../../runner/economy/installed-card-cost-assessment";
+import { runnerReserveIncomeAlternativeDispositions } from "../../runner/economy/funding-income-alternatives";
 import {
   runnerStrategicExchangeHardExclusion,
   runnerStrategicExchangeRequiresBoundParent,
@@ -52,6 +64,7 @@ import { runnerShellTradersActionDispositions } from "../../runner/shell-traders
 import {
   runnerDefenseSafetyDispositions,
   runnerDefenseSupportDispositions,
+  runnerPreventionOnlyRepairDispositions,
 } from "../../runner/defense-recovery/defense-dispositions";
 import { runnerRestrictedActionCapacityDisposition } from "../../runner/hand-development/development-restricted-sequence";
 import { archivesIsKnownWithoutAgenda } from "../visible-server-agenda-facts";
@@ -201,6 +214,31 @@ export function runnerActionDispositions(
       evidenceCode,
     });
   };
+  for (const action of input.legalActions) {
+    if (action.payload?.runnerAbility === "bank_strength_marker_central_run")
+      add(
+        action.actionId,
+        "runner.pressure_central",
+        "runner_can_bind_strength_marker_cost_to_actual_run_instead_of_prepaying",
+      );
+    if (action.payload?.runnerAbility === "bank_resource_sacrifice_remote_run")
+      add(
+        action.actionId,
+        "runner.contest_remote",
+        "runner_can_bind_resource_sacrifice_to_actual_remote_run_instead_of_prepaying",
+      );
+    if (
+      action.payload?.runnerAbility === "bank_hardware_trash_restricted_run" &&
+      !domain.centralPressure.some((s) =>
+        s.preparationActionIds?.includes(action.actionId),
+      )
+    )
+      add(
+        action.actionId,
+        "runner.pressure_central",
+        "runner_hardware_sacrifice_has_no_proven_conversion",
+      );
+  }
   addRunnerCoverageMemoryDispositions(domain, add);
   const remoteIncomePreparation = new Set(
     domain.remoteContests.flatMap((s) =>
@@ -244,9 +282,42 @@ export function runnerActionDispositions(
       (signal) => signal.actionIds ?? [signal.selectedActionId],
     ),
   );
-  for (const disposition of runnerExposeInformationActionDispositions(
+  // An exact multifunction installation can have independent information
+  // and defense purposes. Neither owner's absent demand vetoes the other's
+  // native route; only an agreed refusal reaches the scheduler.
+  const currentInstallActionIds = new Set(
+    input.legalActions.flatMap((action) =>
+      action.type === "install_card" &&
+      actionMatchesCurrentDecision(input, action)
+        ? [action.actionId]
+        : [],
+    ),
+  );
+  const defenseInstallActionIds = new Set(
+    domain.defense.defenseSupportInstallActionIds ?? [],
+  );
+  const informationDispositions = runnerExposeInformationActionDispositions(
     domain.exposeInformation ?? [],
-  )) {
+  );
+  const informationDecidesSharedInstall = new Set(
+    (domain.exposeInformation ?? []).flatMap((signal) =>
+      signal.kind === "proactive"
+        ? (signal.actionIds ?? [signal.selectedActionId]).filter(
+            (id) =>
+              currentInstallActionIds.has(id) &&
+              !defenseInstallActionIds.has(id),
+          )
+        : [],
+    ),
+  );
+  for (const disposition of informationDispositions) {
+    if (
+      currentInstallActionIds.has(disposition.actionId) &&
+      defenseInstallActionIds.has(disposition.actionId) &&
+      disposition.evidenceCode ===
+        "runner_expose_information_deferred_no_unknown_target"
+    )
+      continue;
     addDisposition(disposition);
   }
   const activeRestrictedSequence = domain.developments.find(
@@ -291,6 +362,18 @@ export function runnerActionDispositions(
   const terminalWinOwnedActionIds = new Set(
     (domain.terminalWins ?? []).flatMap((signal) => signal.actionIds ?? []),
   );
+  for (const disposition of runnerReserveIncomeAlternativeDispositions({
+    input,
+    candidates,
+    fundingNeeds: domain.fundingNeeds,
+    independentlyOwnedActionIds: new Set([
+      ...delegatedFundingActionIds,
+      ...coverageOwnedActionIds,
+      ...specializedEconomyActionIds,
+      ...terminalWinOwnedActionIds,
+    ]),
+  }))
+    addDisposition(disposition);
   const coverageInstallDeferrals = runnerCoverageInstallDeferrals(
     input,
     candidates,
@@ -299,6 +382,22 @@ export function runnerActionDispositions(
     turnKey(input),
   );
   for (const candidate of candidates) {
+    if (candidate.actionType === "end_turn") {
+      const offer = input.legalActions.find(
+        (a) => a.actionId === candidate.actionId,
+      );
+      if (
+        offer?.payload?.runnerEndRunPairAction === "begin" &&
+        !aubreyRunPairIsWorthPaying(input, offer)
+      ) {
+        add(
+          candidate.actionId,
+          "runner.resource_lifecycle",
+          "runner_end_run_pair_not_worth_credit_and_future_actions",
+        );
+        continue;
+      }
+    }
     if (
       applyRunnerCoverageCandidateDisposition(
         {
@@ -446,6 +545,11 @@ export function runnerActionDispositions(
     );
     if (
       unconcreteDevelopment &&
+      candidate.actionId !== domain.defense.negotiatedInitiatorActionId &&
+      candidate.actionId !== domain.defense.agendaScoreLicenseInstallActionId &&
+      candidate.actionId !== domain.defense.scoreBonusInstallActionId &&
+      candidate.actionId !== domain.defense.trashShieldInstallActionId &&
+      candidate.actionId !== domain.defense.ripCounterShieldInstallActionId &&
       !cardDevelopmentOwnsActionRoute &&
       !delegatedFundingActionIds.has(candidate.actionId) &&
       !coverageOwnedActionIds.has(candidate.actionId) &&
@@ -607,7 +711,18 @@ export function runnerActionDispositions(
         runTargets,
         domain.developments,
       );
-    if (restrictedCapacityDisposition)
+    if (
+      restrictedCapacityDisposition &&
+      // Defense owns the hard last-click grip boundary; Development must not
+      // issue a second terminal classification for the same restricted grant.
+      !defenseSafetyDispositions.some(
+        (disposition) =>
+          disposition.actionId === candidate.actionId &&
+          disposition.ownerModuleId === "runner.defense_and_recovery" &&
+          disposition.evidenceCode ===
+            "runner_last_action_would_lose_next_corp_turn_hand_buffer",
+      )
+    )
       addDisposition(restrictedCapacityDisposition);
     if (
       !domain.defense.forgoUnsafeRunCapacity &&
@@ -647,11 +762,42 @@ export function runnerActionDispositions(
   const defenseHandBufferActionIds = new Set(
     domain.defense.handBufferActionIds ?? [],
   );
+  const fundedMultiaccessInstallIds = new Set(
+    domain.developments
+      .filter(
+        (signal) =>
+          signal.phase === "execute" &&
+          signal.purposeCode === "restore_funded_central_multiaccess" &&
+          signal.semanticActionTypes.includes("install.card"),
+      )
+      .flatMap((signal) => signal.actionIds),
+  );
   for (const disposition of runnerDefenseSupportDispositions(
     domain.defense,
     candidates,
     optionalProgramTrashInstallDispositionActionIds,
   )) {
+    // Lack of defensive demand cannot veto an independently admitted install,
+    // or repeat a shared offer’s already witnessed information refusal.
+    if (
+      disposition.evidenceCode ===
+        "runner_defense_support_install_deferred_no_current_need_or_constraint" &&
+      (fundedMultiaccessInstallIds.has(disposition.actionId) ||
+        informationDecidesSharedInstall.has(disposition.actionId) ||
+        input.legalActions.some(
+          (action) =>
+            action.actionId === disposition.actionId &&
+            action.type === "install_card" &&
+            domain.coverageGaps.some((gap) =>
+              runnerCoverageHasCurrentMaintenanceFundingPreparation(
+                input,
+                action,
+                gap,
+              ),
+            ),
+        ))
+    )
+      continue;
     addDisposition(disposition);
   }
   // A bound preparation may precede a reachable run. Keep its discovery
@@ -899,6 +1045,21 @@ export function runnerActionDispositions(
       .map((candidate) => candidate.actionId),
   );
   const specializedPlanOwnedActionIds = new Set([
+    ...(domain.defense.trashShieldInstallActionId
+      ? [domain.defense.trashShieldInstallActionId]
+      : []),
+    ...(domain.defense.ripCounterShieldInstallActionId
+      ? [domain.defense.ripCounterShieldInstallActionId]
+      : []),
+    ...(domain.defense.scoreBonusInstallActionId
+      ? [domain.defense.scoreBonusInstallActionId]
+      : []),
+    ...(domain.defense.agendaScoreLicenseInstallActionId
+      ? [domain.defense.agendaScoreLicenseInstallActionId]
+      : []),
+    ...(domain.defense.negotiatedInitiatorActionId
+      ? [domain.defense.negotiatedInitiatorActionId]
+      : []),
     ...admittedCampaignPreparationActionIds,
     ...runnerDefenseCurrentHeadActionIds({
       input,
@@ -1001,6 +1162,35 @@ export function runnerActionDispositions(
       );
     }
   }
+  for (const action of input.legalActions) {
+    const territorySearch = territorySearchFacts(input, action);
+    if (territorySearch && !developmentOwnedActionIds.has(action.actionId))
+      add(
+        action.actionId,
+        "runner.develop_board_and_hand",
+        "runner_territory_search_no_plausible_targets",
+      );
+    const salvage = runnerHardwareSalvageFacts(input, action);
+    if (salvage && !developmentOwnedActionIds.has(action.actionId)) {
+      add(
+        action.actionId,
+        "runner.develop_board_and_hand",
+        salvage.credits <= 1
+          ? "hardware_salvage_no_gain_over_basic_credit"
+          : "hardware_salvage_preserve_useful_hand_card",
+      );
+    }
+    const receipt = discardPriceHqInspectionFacts(input, action);
+    if (receipt && !developmentOwnedActionIds.has(action.actionId)) {
+      add(
+        action.actionId,
+        "runner.develop_board_and_hand",
+        receipt.count < 2
+          ? "private_hq_inspection_too_few_cards"
+          : "private_hq_inspection_preserve_grip",
+      );
+    }
+  }
   for (const evaluation of handDevelopment) {
     if (!evaluation.legalActionId) continue;
     // Run events are owned by the exact central/remote run route. Hand
@@ -1081,6 +1271,28 @@ export function runnerActionDispositions(
       developmentOwnedActionIds.has(evaluation.legalActionId)
     )
       continue;
+    // Two distinct installed cards pay this event. Their persistent abilities
+    // can overlap even when both instances are required by the current plan.
+    const evaluatedActionId = evaluation.legalActionId;
+    if (
+      evaluation.deferReason === "duplicate" &&
+      domain.developments.some(
+        (signal) =>
+          signal.purposeCode === "funded_connection_publicity" &&
+          signal.actionIds.includes(evaluatedActionId),
+      )
+    )
+      continue;
+    if (
+      evaluation.deferReason === "preserve_credit_floor" &&
+      developmentOwnedActionIds.has(evaluation.legalActionId) &&
+      input.legalActions.some(
+        (action) =>
+          action.actionId === evaluation.legalActionId &&
+          fullyHostedKnownDeckInstall(input, action),
+      )
+    )
+      continue;
     if (!runnerHandDevelopmentExplicitlyRejected(evaluation)) continue;
     if (coverageOwnedActionIds.has(evaluation.legalActionId)) {
       continue;
@@ -1140,6 +1352,65 @@ export function runnerActionDispositions(
     existingDispositions: dispositions,
   }))
     addDisposition(disposition);
+  for (const action of input.legalActions) {
+    if (
+      !isInstalledBreakerStrengthCounterAction(action) ||
+      developmentOwnedActionIds.has(action.actionId) ||
+      dispositions.some((entry) => entry.actionId === action.actionId)
+    )
+      continue;
+    addDisposition({
+      actionId: action.actionId,
+      ownerModuleId: "runner.develop_board_and_hand",
+      disposition: "explicitly_nonproductive",
+      evidenceCode:
+        "runner_permanent_breaker_strength_has_no_exact_profitable_target",
+    });
+  }
+  for (const action of input.legalActions) {
+    if (
+      !isRunnerPileShuffleAction(input, action) ||
+      developmentOwnedActionIds.has(action.actionId) ||
+      dispositions.some((entry) => entry.actionId === action.actionId)
+    )
+      continue;
+    addDisposition({
+      actionId: action.actionId,
+      ownerModuleId: "runner.develop_board_and_hand",
+      disposition: "explicitly_nonproductive",
+      evidenceCode:
+        "runner_pile_shuffle_has_no_current_advantage_over_direct_development",
+    });
+  }
+  for (const action of input.legalActions) {
+    if (
+      !isRunnerStealthRefreshAction(action) ||
+      developmentOwnedActionIds.has(action.actionId) ||
+      dispositions.some((entry) => entry.actionId === action.actionId)
+    )
+      continue;
+    addDisposition({
+      actionId: action.actionId,
+      ownerModuleId: "runner.develop_board_and_hand",
+      disposition: "explicitly_nonproductive",
+      evidenceCode:
+        "runner_stealth_refresh_has_no_exact_profitable_current_run",
+    });
+  }
+  for (const action of input.legalActions) {
+    if (
+      !isRunnerHardwareBundleAction(action) ||
+      developmentOwnedActionIds.has(action.actionId) ||
+      dispositions.some((entry) => entry.actionId === action.actionId)
+    )
+      continue;
+    addDisposition({
+      actionId: action.actionId,
+      ownerModuleId: "runner.develop_board_and_hand",
+      disposition: "explicitly_nonproductive",
+      evidenceCode: "runner_hardware_bundle_has_no_productive_install",
+    });
+  }
   for (const disposition of runnerReserveTradeDispositions(
     input,
     developmentOwnedActionIds,
@@ -1335,8 +1606,70 @@ export function runnerActionDispositions(
       `runner_resource_self_trash_assessment_unknown:${action.payload.cardImplementationAbilityKey}`,
     );
   }
+  for (const disposition of runnerPreventionOnlyRepairDispositions(
+    input,
+    new Set([
+      ...exactProductiveActionIds,
+      ...dispositions.map((entry) => entry.actionId),
+    ]),
+  )) {
+    addDisposition(disposition);
+  }
+  const exactLicensedEncounterWin = new Set(
+    (domain.terminalWins ?? [])
+      .filter((s) => s.terminalCondition === "licensed_encounter_victory")
+      .flatMap((s) => s.actionIds),
+  );
+  for (const action of input.legalActions)
+    if (
+      action.payload?.runnerAbility === "license_break_encounter" &&
+      !exactLicensedEncounterWin.has(action.actionId) &&
+      !admissibleRunWindowActionIds.has(action.actionId)
+    )
+      add(
+        action.actionId,
+        "runner.secure_terminal_win",
+        "runner_license_break_debt_without_witnessed_win",
+      );
+  const exactLicensedRdPressure = new Set(
+    (domain.terminalWins ?? [])
+      .filter((s) => s.terminalCondition === "licensed_rd_last_card")
+      .flatMap((s) => s.actionIds),
+  );
+  for (const action of input.legalActions)
+    if (
+      action.payload?.runnerAbility === "license_trash_rd_top" &&
+      !exactLicensedRdPressure.has(action.actionId)
+    )
+      add(
+        action.actionId,
+        "runner.secure_terminal_win",
+        "runner_license_mill_without_witnessed_terminal_pressure",
+      );
+  const exactAgendaLicensePrep = new Set(
+    domain.remoteContests
+      .filter(
+        (s) =>
+          s.routePreparation === "prepare_access_payoff" &&
+          s.evidenceCode.startsWith("runner_agenda_subtype_preparation_win:"),
+      )
+      .flatMap((s) => s.preparationActionIds ?? []),
+  );
+  for (const action of input.legalActions)
+    if (
+      action.payload?.runnerAbility === "change_license_agenda_subtype" &&
+      !exactAgendaLicensePrep.has(action.actionId)
+    )
+      add(
+        action.actionId,
+        "runner.contest_remote",
+        "runner_agenda_subtype_retarget_without_witnessed_gain",
+      );
   return dispositions.filter(
     (entry) =>
+      !exactAgendaLicensePrep.has(entry.actionId) &&
+      !exactLicensedRdPressure.has(entry.actionId) &&
+      !exactLicensedEncounterWin.has(entry.actionId) &&
       !optionalBonusRunDeclineActionIds.has(entry.actionId) &&
       (!runWindowActionIds.has(entry.actionId) ||
         entry.ownerModuleId === "runner.convert_run_window"),

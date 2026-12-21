@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Remove a tag, at no cost. You may pay [1] when you play Open-Ended® Mileage Program to take it back into your hand instead of trashing it.",
     localizations: {
+      fr: {
+        title: "Programme de fidélité Open-Ended®",
+        rulesText:
+          "Retirez gratuitement un tag. Lorsque vous jouez Programme de fidélité Open-Ended®, vous pouvez payer [1] pour le reprendre en main au lieu de l’effacer.",
+      },
       de: {
         title: "Open-Ended-Meilenprogramm",
         rulesText:

@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Mara Voss, technicienne de terrain",
+        rulesText:
+          "Réparation : 1 action + 2 crédits : retirez tous les marqueurs de tension de 1 ou 2 glaces différentes installées que vous contrôlez et qui portent chacune au moins 1 marqueur de tension. Ces glaces peuvent protéger des forts différents.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("repair_ice_strain"),
+            actionLabel: "Réparer une glace",
+          },
+        ],
+      },
       de: {
         title: "Mara Voss, Außendienst",
         rulesText:
@@ -54,7 +65,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 2,
+        rezCost: 1,
         trashCost: 3,
         advancementRequirement: null,
         agendaPoints: null,

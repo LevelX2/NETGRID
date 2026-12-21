@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Overload: At the start of a run on this fort: All other ice currently protecting this fort get +3 strength for this run. At least 1 other piece of ice is required.\n→ End the run.\nMaintenance: 1 action + 3 credits: Remove the overload counter.\n\n(Overload: 1 overload counter on this card; no active subroutines.)",
+      "Overload: At the start of a run on this fort: All other ice protecting this fort has +3 strength for this run.\n→ End the run.\nMaintenance: 1 action + 3 credits: Remove the overload counter.\n\n(Overload: 1 overload counter on this card; no active subroutines.)",
     localizations: {
+      fr: {
+        title: "Atlas",
+        rulesText:
+          "Surcharge : au début d’un piratage de ce fort, toutes les autres glaces qui le protègent gagnent +3 en force pour ce piratage.\n→ Mettez fin au piratage.\nMaintenance : 1 action + 3 crédits : retirez le pion Surcharge.\n\n(Surcharge : 1 pion Surcharge sur cette carte ; aucune routine active.)",
+      },
       de: {
         title: "Atlas",
         rulesText:
-          "Überlastung: Bei Runbeginn auf diesem Fort: Alle anderen ICE, die jetzt dieses Fort schützen, erhalten für diesen Run +3 Stärke. Mindestens 1 anderes ICE ist erforderlich.\n→ Beende den Run.\nWartung: 1 Aktion + 3 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Subroutinen.)",
+          "Überlastung: Bei Runbeginn auf diesem Fort: Jedes andere ICE an diesem Fort hat für diesen Run +3 Stärke.\n→ Beende den Run.\nWartung: 1 Aktion + 3 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Subroutinen.)",
       },
     },
   },
@@ -44,7 +49,7 @@ export const cardSpec = {
         agendaPoints: null,
       },
       playCost: null,
-      strength: { kind: "fixed", value: 5 },
+      strength: { kind: "fixed", value: 3 },
     },
     maintenance: {
       repair: { actions: 1, credits: 3, timing: "owner_main_outside_run" },
@@ -57,7 +62,8 @@ export const cardSpec = {
         timing: "run_start_before_first_approach",
         costs: [{ kind: "enter_maintenance", amount: 1 }],
         target: "all_other_ice_on_source_fort",
-        minimumTargets: 1,
+        minimumTargets: 0,
+        followFort: true,
         amount: 3,
         duration: "run",
         visibility: "public",

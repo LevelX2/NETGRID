@@ -15,6 +15,11 @@ export const cardSpec = {
     rulesText:
       "During runs on this fort, Runner cannot use bits from stealth sources.",
     localizations: {
+      fr: {
+        title: "Surveillance 24 heures sur 24",
+        rulesText:
+          "Pendant les piratages de ce fort, le Runner ne peut pas utiliser de crédits provenant de sources Furtivité.",
+      },
       de: {
         title: "24-Stunden-Überwachung",
         rulesText:

@@ -2129,7 +2129,7 @@ describe("Originalset Spotcheck 2026-05-16 Runner Program Prevention Tools harde
         action.type === "activated_card_ability" &&
         sourceDefinition(toolState, action) === 254,
     );
-    expect(expose.label).toBe("Mouse: installierte Korp-Karte exposen");
+    expect(expose.label).toBe("Expose an installed Corp card");
     expect(expose.payload).not.toHaveProperty("targetDefinitionId");
     expect(expose.payload).not.toHaveProperty(
       "cardImplementationExposeTargetId",
@@ -2273,6 +2273,7 @@ describe("Originalset Spotcheck 2026-05-16 Runner Resource Contacts hardening", 
     options?: {
       shellTraderQuantity?: number;
       includeCloak?: boolean;
+      includeMorph?: boolean;
       includeAfreet?: boolean;
     },
   ): GameState {
@@ -2293,6 +2294,7 @@ describe("Originalset Spotcheck 2026-05-16 Runner Resource Contacts hardening", 
                   ? (options?.shellTraderQuantity ?? 1)
                   : 1,
             })),
+            ...(options?.includeMorph ? [{ id: 150, quantity: 1 }] : []),
             ...(options?.includeCloak
               ? [{ id: 223, quantity: 1 }]
               : []),
@@ -2447,6 +2449,7 @@ describe("Originalset Spotcheck 2026-05-16 Runner Resource Contacts hardening", 
       (action) =>
         action.type === "activated_card_ability" &&
         String(action.payload?.cardId) === danshiId &&
+        action.payload?.removeTagAmount === 3 &&
         sourceDefinition(danshi, action) === 370,
     );
     const removedDanshi = structuredClone(danshi);
@@ -3492,6 +3495,96 @@ describe("Originalset Spotcheck 2026-05-16 Runner Resource Contacts hardening", 
     expect(replay.ok).toBe(true);
     expect(hashState(replay.state)).toBe(hashState(state));
   });
+
+  it.each(["paid", "start_turn", "memory", "host"])(
+    "binds the initial Shell Traders breaker subtype through %s",
+    (path) => {
+      let state = resourceContactState("shell-morph-" + path, {
+        includeMorph: true,
+        includeAfreet: true,
+      });
+      moveRunnerCardToGrip(state, 388);
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "install_card" && sourceDefinition(state, a) === 388,
+      );
+      const host =
+        path === "host" ? installRunnerProgramForTest(state, 213) : undefined;
+      const victim =
+        path === "memory" ? installRunnerProgramForTest(state, 597) : undefined;
+      const id = moveRunnerCardToGrip(state, 150);
+      state = apply(
+        state,
+        "runner",
+        (a) =>
+          a.payload?.delayedInstallAbility === "set_aside_from_grip" &&
+          a.payload.targetCardId === id,
+      );
+      if (victim) state.runner.memoryLimit = state.runner.memoryUsed;
+      setCardCounterForTest(state, id, "shell", 1);
+      const initial = structuredClone(state);
+      if (path === "start_turn") {
+        state = apply(state, "runner", (a) => a.type === "end_turn");
+        state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+        state = apply(state, "corp", (a) => a.type === "end_turn");
+      } else {
+        state = apply(
+          state,
+          "runner",
+          (a) =>
+            a.payload?.delayedInstallAbility === "remove_shell_counter" &&
+            a.payload.targetCardId === id,
+        );
+      }
+      const choice = state.pendingChoice;
+      expect(choice?.presentationKey).toBe("delayed_install_destination");
+      const options = choice!.options.filter(
+        (o) => o.value === (host ?? "rig"),
+      );
+      expect(options.map((o) => o.metadata?.delayedInstallSubtype)).toEqual([
+        "code_gate",
+        "sentry",
+        "wall",
+      ]);
+      expect(cardCounterAmount(state, id, "shell")).toBe(1);
+      expect(state.runner.rig.programs).not.toContain(id);
+      const credits = state.runner.credits;
+      const selected = host ? "wall" : victim ? "sentry" : "code_gate";
+      state = applyChoice(
+        state,
+        "runner",
+        options.find((o) => o.metadata?.delayedInstallSubtype === selected)!.id,
+      );
+      if (victim) {
+        expect(state.pendingChoice?.source).toMatch(
+          /^v1912\.delayed_install_memory:/,
+        );
+        state = applyChoice(
+          state,
+          "runner",
+          state.pendingChoice!.options.find((o) => o.value === victim)!.id,
+        );
+      }
+      expect(state.pendingChoice).toBeUndefined();
+      expect(state.runner.rig.programs).toContain(id);
+      expect(state.cardInstances[id]!.selectedSubtype).toBe(selected);
+      expect(state.cardInstances[id]!.hostedOn).toBe(host);
+      expect(state.runner.credits).toBe(credits);
+      expect(cardCounterAmount(state, id, "shell")).toBe(0);
+      expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+        delayedInstallSubtype: selected,
+        targetCardDefinitionId: 150,
+        sourceDefinitionId: 388,
+      });
+      const replay = replayEvents(
+        initial,
+        state.eventLog.slice(initial.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(state));
+    },
+  );
 
   it("runs Cloak install lifecycle when the paid Shell Traders ability removes the last counter", () => {
     let state = resourceContactState("shell-cloak-paid-lifecycle", {

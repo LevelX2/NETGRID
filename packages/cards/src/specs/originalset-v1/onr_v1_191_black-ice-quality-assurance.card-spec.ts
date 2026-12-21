@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "All black ice has +2 strength.",
     localizations: {
+      fr: {
+        title: "Contrôle qualité des glaces noires",
+        rulesText: "Toutes les glaces noires ont +2 en force.",
+      },
       de: {
         title: "Schwarz-ICE-Qualitätssicherung",
         rulesText: "Alles schwarze ICE hat +2 Stärke.",

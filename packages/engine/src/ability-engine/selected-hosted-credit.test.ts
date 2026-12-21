@@ -10,6 +10,9 @@ import {
 } from "./card-implementation-runtime-activated-validation";
 import {
   workersFundFixture,
+  workersFundDeck,
+  reserve,
+  maximum as printedMaximum,
   withdrawals,
   applyFundAction,
 } from "../test-fixtures/workers-fund-fixture";
@@ -19,7 +22,6 @@ import {
   hashState,
   replayEvents,
 } from "../index";
-import { workersFundDeck } from "../test-fixtures/workers-fund-fixture";
 import {
   apply,
   moveCorpCardToHq,
@@ -97,10 +99,15 @@ it.each(
       Array.from({ length: max! + 1 }, (_, n) => n),
     );
     expect(new Set(options.map((a) => a.actionId)).size).toBe(max! + 1);
+    for (const action of options)
+      expect(action.executionParameters).toEqual({
+        hostedCreditTakeAmount: action.payload?.hostedCreditTakeAmount,
+      });
+    const balance = f.state.runner.credits;
     const after = applyFundAction(f.state, options.at(-1)!);
-    expect(after.runner.credits).toBe(4 - credits! + max!);
-    expect(after.runner.clicks).toBe(3 - clicks!);
-    expect(after.cardInstances[f.source]!.counters?.bit).toBe(9 - max!);
+    expect(after.runner.credits).toBe(balance - credits! + max!);
+    expect(after.runner.clicks).toBe(f.state.runner.clicks - clicks!);
+    expect(after.cardInstances[f.source]!.counters?.bit).toBe(reserve - max!);
     const replay = replayEvents(
       f.state,
       after.eventLog.filter((e) => e.stateVersionAfter > f.state.stateVersion),
@@ -110,7 +117,7 @@ it.each(
     if (credits) {
       f.state.runner.credits = credits - 1;
       expect(withdrawals(f.state, f.source)).toEqual([]);
-      f.state.runner.credits = 4;
+      f.state.runner.credits = balance;
     }
     if (clicks) {
       f.state.runner.clicks = clicks - 1;
@@ -123,7 +130,7 @@ it("rejects malformed or contradictory bound quantities before any cost", () => 
     action = withdrawals(f.state, f.source)[2]!;
   const deps = configureCardRuntimeBootstrap().cardImplementationRuntimeDeps;
   const before = hashState(f.state);
-  for (const amount of [undefined, -1, 0.5, 4, NaN]) {
+  for (const amount of [undefined, -1, 0.5, printedMaximum + 1, NaN]) {
     const bad = { ...action, payload: { ...action.payload } };
     if (amount === undefined) delete bad.payload.hostedCreditTakeAmount;
     else bad.payload.hostedCreditTakeAmount = amount;
@@ -160,6 +167,7 @@ it("resumes the original selected quantity after paid costs without paying or se
   const match = activatedAbilityForLegalAction(deps, f.state, action)!;
   validateActivatedCardImplementationAbility(deps, f.state, action, match);
   const originalActionPayload = { ...action.payload };
+  const balance = f.state.runner.credits;
   payActivatedCardImplementationCosts(
     deps,
     f.state,
@@ -168,7 +176,7 @@ it("resumes the original selected quantity after paid costs without paying or se
     f.source,
     match.ability,
   );
-  expect(f.state.runner.credits).toBe(2);
+  expect(f.state.runner.credits).toBe(balance - 2);
   expect(f.state.runner.clicks).toBe(1);
   resumeActivatedCardImplementationAfterPaidCostCleanup(
     deps,
@@ -184,9 +192,9 @@ it("resumes the original selected quantity after paid costs without paying or se
       originalActionPayload,
     },
   );
-  expect(f.state.runner.credits).toBe(3);
+  expect(f.state.runner.credits).toBe(balance - 2 + 1);
   expect(f.state.runner.clicks).toBe(1);
-  expect(f.state.cardInstances[f.source]!.counters?.bit).toBe(8);
+  expect(f.state.cardInstances[f.source]!.counters?.bit).toBe(reserve - 1);
 });
 it("preserves the existing automatic up-to mode instead of offering a new choice", () => {
   const f = workersFundFixture();
@@ -194,9 +202,10 @@ it("preserves the existing automatic up-to mode instead of offering a new choice
   const options = withdrawals(f.state, f.source);
   expect(options).toHaveLength(1);
   expect(options[0]!.payload?.hostedCreditTakeAmount).toBe(4);
+  expect(options[0]!.executionParameters).toBeUndefined();
   const after = applyFundAction(f.state, options[0]!);
-  expect(after.runner.credits).toBe(8);
-  expect(after.cardInstances[f.source]!.counters?.bit).toBe(5);
+  expect(after.runner.credits).toBe(f.state.runner.credits + 4);
+  expect(after.cardInstances[f.source]!.counters?.bit).toBe(reserve - 4);
 });
 
 it.each([0, 4])(
@@ -239,6 +248,10 @@ it.each([0, 4])(
     expect(options.map((a) => a.payload?.hostedCreditTakeAmount)).toEqual(
       Array.from({ length: maximum + 1 }, (_, n) => n),
     );
+    for (const action of options)
+      expect(action.executionParameters).toEqual({
+        hostedCreditTakeAmount: action.payload?.hostedCreditTakeAmount,
+      });
     const before = structuredClone(state);
     const after = applyFundAction(state, options.at(-1)!);
     expect(after.corp.credits).toBe(before.corp.credits - 2 + maximum);

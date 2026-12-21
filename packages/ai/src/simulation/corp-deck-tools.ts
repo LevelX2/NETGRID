@@ -4,6 +4,10 @@ import {
 } from "@netgrid/cards/planning";
 import type { DeckSnapshot } from "@netgrid/decks";
 import type { CardDefinitionId } from "@netgrid/shared";
+import {
+  agendaDiscountTargets,
+  printedSubtypeMatches,
+} from "../corp-deck-functions";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
 import { corpScoredActionIncomeProfile } from "../corp/economy/repeatable-income-profile";
 import {
@@ -16,7 +20,7 @@ import {
 type Entry = DeckSnapshot["cards"][number];
 type Source = { entry: Entry; card: PlanningCardView };
 
-function sources(deck: DeckSnapshot): Source[] {
+function sources(deck: Pick<DeckSnapshot, "cards">): Source[] {
   return [...deck.cards]
     .sort((a, b) => a.cardId - b.cardId)
     .map((entry) => {
@@ -31,19 +35,18 @@ function sources(deck: DeckSnapshot): Source[] {
     });
 }
 
-function readTools({ entry: { cardId }, card }: Source) {
+function readTools(
+  { entry: { cardId }, card }: Source,
+  discountTargets: number[],
+) {
   const hint = AI_HINTS_BY_CARD.get(cardId);
   const abilities = card.engine.abilities;
   const { numeric } = card.engine.characteristics;
   const ice = card.cardType === "ice";
   const agenda = card.cardType === "agenda";
-  const installedIncome =
-    card.cardType === "asset" &&
-    hint?.strategySupportPairs?.some(
-      (pair) =>
-        pair.strategyId === "corp.asset_economy" &&
-        pair.roleDetail === "installed_economy_engine",
-    );
+  if (!hint || hint.side !== "corp" || hint.cardType !== card.cardType)
+    throw Error("corp_preparation:missing_hint:" + cardId);
+  const has = (name: string) => hint.functionSignals?.includes(name) === true;
   const effects =
     abilities?.flatMap((a) =>
       a.kind === "activated" || a.kind === "on_play" ? [...a.effects] : [],
@@ -52,7 +55,11 @@ function readTools({ entry: { cardId }, card }: Source) {
     ice,
     agenda,
     shortAgenda:
-      agenda && shortScoreRequirement(numeric.advancementRequirement),
+      agenda &&
+      !has("score.requires_prior_install") &&
+      shortScoreRequirement(numeric.advancementRequirement),
+    priorInstall: agenda && has("score.requires_prior_install"),
+    agendaDiscount: discountTargets.length > 0,
     installment: installmentOperation(cardId),
     transfer: hasCorpCounterTransfer(cardId),
     distribute: effects.some(
@@ -60,14 +67,19 @@ function readTools({ entry: { cardId }, card }: Source) {
         e.kind === "distribute_advancement_counters" &&
         e.target === "installed_advanceable_cards",
     ),
-    extraActions: effects.some(
-      (e) => e.kind === "gain_actions" && e.recipient !== "runner",
-    ),
-    operationIncome:
-      card.cardType === "operation" &&
-      effects.some(
-        (e) => e.kind === "gain_credits" && e.recipient !== "runner",
-      ),
+    extraActions:
+      has("score.net_extra_action") ||
+      (!agenda && has("score.banked_action_support")),
+    actionRefund: has("action.corp_action_refund"),
+    scoredActions: agenda && has("score.banked_action_support"),
+    moveCounters:
+      has("score.transfer_existing_counters") && card.cardType === "operation",
+    operationIncome: has("economy.operation_income"),
+    conditionalIncome:
+      has("economy.conditional_operation") ||
+      has("economy.stolen_agenda_recovery") ||
+      has("economy.rd_liquidation") ||
+      has("economy.debt"),
     counterIncome:
       abilities?.some(
         (a) =>
@@ -78,7 +90,13 @@ function readTools({ entry: { cardId }, card }: Source) {
           ),
       ) === true,
     scoredIncome: agenda && !!corpScoredActionIncomeProfile(cardId),
-    assetIncome: installedIncome === true,
+    assetIncome: has("economy.asset_income"),
+    sharedAdvancement:
+      has("score.transfer_existing_counters") &&
+      has("economy.spend_advancement"),
+    rezIncome: has("economy.rez_income"),
+    turnPayout: has("economy.hosted_turn_payout"),
+    clickPayout: has("economy.hosted_action_payout"),
     draw: effects.some(
       (e) => e.kind === "draw_cards" && e.recipient !== "runner",
     ),
@@ -97,17 +115,33 @@ function readTools({ entry: { cardId }, card }: Source) {
 
 type Tool = ReturnType<typeof readTools>[number];
 
-export function corpDeckInventory(deck: DeckSnapshot) {
+export function corpDeckInventory(deck: Pick<DeckSnapshot, "cards">) {
   const all = sources(deck);
   const ice = all.filter((s) => s.card.cardType === "ice");
   const cards = all.map((s) => {
     const { entry, card } = s;
+    const discountTargets = agendaDiscountTargets(entry.cardId, deck.cards);
     const { numeric, playCost, subtypes } = card.engine.characteristics;
     return {
       cardId: entry.cardId,
       quantity: entry.quantity,
       type: card.cardType,
-      tools: readTools(s),
+      tools: readTools(s, discountTargets),
+      discountTargets,
+      agendaDiscounts: (card.engine.modifiers ?? []).flatMap((m) =>
+        m.kind === "agenda_difficulty" &&
+        m.operation === "reduce" &&
+        m.amount > 0
+          ? [
+              {
+                amount: m.amount,
+                activeWhile: m.activeWhile,
+                subtype: m.appliesTo.subtype ?? null,
+                sameServer: m.appliesTo.sameServerAsSource === true,
+              },
+            ]
+          : [],
+      ),
       subtypes: [...subtypes],
       printed: {
         rez: numeric.rezCost,
@@ -153,7 +187,7 @@ export function corpDeckInventory(deck: DeckSnapshot) {
       source: CardDefinitionId;
       kind: "install_cost" | "rez_cost";
       amount: number;
-      activeWhile: "installed" | "rezzed";
+      activeWhile: "installed" | "rezzed" | "scored";
       subtype: string | null;
       requiresSubtypeChoice: boolean;
       sameServer: boolean;
@@ -172,7 +206,10 @@ export function corpDeckInventory(deck: DeckSnapshot) {
       const eligible = ice.filter(
         (s) =>
           subtype === undefined ||
-          s.card.engine.characteristics.subtypes.includes(subtype),
+          printedSubtypeMatches(
+            s.card.engine.characteristics.subtypes,
+            subtype,
+          ),
       );
       rows.push({
         source: entry.cardId,

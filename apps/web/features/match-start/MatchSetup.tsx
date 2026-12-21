@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 type StartTab = "host" | "join" | "resume";
 export function MatchSetup({
+  practice = false,
   mode,
   recoverySelected,
   selectStartTab,
@@ -12,11 +13,13 @@ export function MatchSetup({
   preferencesLoadFailed,
   preferencesLoading,
   retry,
+  latest,
   host,
   join,
   resume,
 }: {
   mode: "host" | "join";
+  practice?: boolean;
   recoverySelected: boolean;
   selectStartTab: (tab: StartTab) => void;
   hasRecentSession: boolean;
@@ -25,6 +28,7 @@ export function MatchSetup({
   preferencesLoadFailed: boolean;
   preferencesLoading: boolean;
   retry: () => void;
+  latest?: ReactNode;
   host: ReactNode;
   join: ReactNode;
   resume: ReactNode;
@@ -37,19 +41,24 @@ export function MatchSetup({
     deckFormatsT = useTranslations("Decks.formats");
   return (
     <section className="setupPanel">
-      <div className={`tabs ${hasRecoveryStartTab ? "threeTabs" : ""}`}>
+      {latest}
+      <div
+        className={`tabs ${hasRecoveryStartTab && mode === "join" ? "threeTabs" : ""}`}
+      >
         <button
           className={`tab ${activeStartTab === "host" ? "active" : ""}`}
           onClick={() => selectStartTab("host")}
         >
           {gameT("createMatch")}
         </button>
-        <button
-          className={`tab ${activeStartTab === "join" ? "active" : ""}`}
-          onClick={() => selectStartTab("join")}
-        >
-          {gameT("join")}
-        </button>
+        {!practice && mode === "join" && (
+          <button
+            className={`tab ${activeStartTab === "join" ? "active" : ""}`}
+            onClick={() => selectStartTab("join")}
+          >
+            {gameT("join")}
+          </button>
+        )}
         {hasRecoveryStartTab ? (
           <button
             className={`tab ${activeStartTab === "resume" ? "active" : ""}`}

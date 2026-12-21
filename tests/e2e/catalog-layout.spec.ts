@@ -1,3 +1,5 @@
+import { build } from "esbuild";
+import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
@@ -133,7 +135,7 @@ for (const activeMatch of [false, true]) {
   });
 }
 
-for (const width of [390, 900]) {
+for (const width of [640, 900]) {
   test(`catalog remains stacked and reachable at ${width}px`, async ({
     page,
   }) => {
@@ -144,10 +146,6 @@ for (const width of [390, 900]) {
     expect(stacked.detail.top).toBeGreaterThan(stacked.list.bottom);
     expect(stacked.documentWidth).toBe(width);
     expect(stacked.documentHeight).toBeGreaterThan(800);
-    if (width === 390) {
-      expect(stacked.information.top).toBeGreaterThan(stacked.image.bottom);
-      expect(stacked.cardImage.bottom).toBeCloseTo(stacked.image.bottom, 0);
-    }
     await page.locator(".catalogMetaGrid").scrollIntoViewIfNeeded();
     await expect(page.locator(".catalogMetaGrid")).toBeInViewport();
   });
@@ -161,4 +159,176 @@ test("short desktop windows keep the catalog reachable through page scrolling", 
   expect((await geometry(page)).documentHeight).toBe(640);
   await page.locator(".catalogMetaGrid").scrollIntoViewIfNeeded();
   await expect(page.locator(".catalogMetaGrid")).toBeInViewport();
+});
+
+test("phone catalog keeps the list usable and pages through matching cards", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await showCatalog(page);
+  await page.route("https://netgrid.test/**", async (route) => {
+    const file = new URL(route.request().url()).pathname;
+    if (
+      file !== "/set-covers/proteus.webp" &&
+      file !== "/set-covers/classic.webp"
+    )
+      return route.abort();
+    await route.fulfill({
+      contentType: "image/webp",
+      body: readFileSync(resolve("apps/web/public" + file)),
+    });
+  });
+  await page.evaluate(() => {
+    const base = document.createElement("base");
+    base.href = "https://netgrid.test/";
+    document.head.append(base);
+  });
+  const bundle = await build({
+    stdin: {
+      resolveDir: resolve("apps/web"),
+      loader: "tsx",
+      contents: `
+      import {createRoot} from "react-dom/client";
+      import {useState} from "react";
+      import {IntlProvider} from "use-intl/react";
+      import de from "./messages/de.json";
+      import {CatalogPanel} from "./features/catalog/CatalogPanel";
+      import {allCatalogProductSets} from "./features/catalog/catalog-model";
+      const cards=Array.from({length:24},(_,i)=>({catalogCardId:i*3+1,title:"Test "+i,side:"runner",type:"program",subtypes:[],setId:i%2?"classic":"proteus",setName:i%2?"Classic":"Proteus",collectorNumber:String(i),text:"Regeltext ".repeat(120),numeric:{strength:i},blockReasons:[]}));
+      cards[2]={...cards[2],catalogCardId:139,title:"Boring Bit",subtypes:["icebreaker","worm"],collectorNumber:"P081"};
+      function App(){
+        const [id,select]=useState(1);
+        return <IntlProvider locale="de" messages={de} timeZone="UTC"><CatalogPanel
+          cards={cards} selectedId={id} detail={cards.find(c=>c.catalogCardId===id)}
+          search="" side="all" setAddons={allCatalogProductSets()} typeFilters={{}} rarityFilter="all"
+          resultStatus="ready" onSelect={select}/></IntlProvider>
+      }
+      createRoot(document.querySelector(".entryContent")).render(<App/>);
+    `,
+    },
+    outfile: "catalog.js",
+    bundle: true,
+    write: false,
+    jsx: "automatic",
+    define: { "process.env.NODE_ENV": '"production"' },
+  });
+
+  await page.addScriptTag({ content: bundle.outputFiles[0]!.text });
+  const list = page.locator(".catalogItem");
+  const sheet = page.locator(".catalogSheet");
+  await expect(list).toHaveCount(24);
+  await expect(page.locator(".catalogDetail")).toHaveCount(0);
+  await list.nth(12).click();
+  await expect(sheet).toHaveAttribute("data-size", "peek");
+  const toggle = page.locator(".catalogSetToggle");
+  await expect(toggle).toHaveAccessibleName("Proteus – Set-Namen anzeigen");
+  await expect(toggle.locator("img")).toHaveJSProperty("naturalWidth", 384);
+  await expect(sheet.locator(".catalogDetailHead .meta")).toContainText("#12");
+  await toggle.click();
+  await expect(toggle).toHaveAccessibleName("Proteus – Set-Hülle anzeigen");
+  await expect(sheet.locator(".catalogDetailHead .meta")).toContainText(
+    "Proteus #12",
+  );
+  const peek = await sheet.evaluate((node) => ({
+    detail: node.getBoundingClientRect().toJSON(),
+    documentWidth: document.documentElement.scrollWidth,
+  }));
+  expect(peek.detail.bottom).toBeCloseTo(844, 0);
+  expect(peek.detail.height).toBeCloseTo(844 * 0.45, 0);
+  expect(peek.documentWidth).toBe(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
+  await list.nth(11).click();
+  await expect(sheet.locator("h3")).toContainText("Test 11");
+  await expect(sheet.locator(".catalogDetailHead .meta")).toContainText(
+    "Classic #11",
+  );
+  await toggle.press("Enter");
+  await expect(toggle.locator("[data-pack]")).toHaveAttribute(
+    "data-pack",
+    "classic",
+  );
+  const position = await page.evaluate(() => scrollY);
+  await page.locator(".catalogPreviewExpand").click();
+  await expect(sheet).toHaveAttribute("data-size", "full");
+  await expect(sheet.locator(".catalogText")).toBeVisible();
+  await page.getByRole("button", { name: "Nächste Karte" }).click();
+  await expect(sheet.locator("h3")).toContainText("Test 12");
+  await expect(toggle.locator("[data-pack]")).toHaveAttribute(
+    "data-pack",
+    "proteus",
+  );
+  await page.locator(".catalogSheetContent").evaluate((node) => {
+    for (const [type, clientX] of [
+      ["touchstart", 50],
+      ["touchend", 240],
+    ] as const) {
+      const event = new Event(type, { bubbles: true });
+      const points = [{ clientX, clientY: 130 }];
+      Object.assign(event, { touches: points, changedTouches: points });
+      node.dispatchEvent(event);
+    }
+  });
+  await expect(sheet.locator("h3")).toContainText("Test 11");
+  await page.locator(".catalogSheetGrip").click();
+  await expect(sheet).toHaveAttribute("data-size", "peek");
+  async function dragGrip(distance: number) {
+    const grip = await page.locator(".catalogSheetGrip").boundingBox();
+    const x = grip!.x + grip!.width / 2;
+    const y = grip!.y + grip!.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x, y + distance, { steps: 5 });
+    await page.mouse.up();
+  }
+  await dragGrip(-120);
+  await expect(sheet).toHaveAttribute("data-size", "full");
+  await dragGrip(100);
+  await expect(sheet).toHaveAttribute("data-size", "peek");
+  await page.getByRole("button", { name: "Kartendetails schließen" }).click();
+  await expect(sheet).toHaveCount(0);
+  expect(await page.evaluate(() => scrollY)).toBe(position);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await list.last().click();
+  await expect(sheet).toHaveAttribute("data-size", "peek");
+  await expect(
+    page.getByRole("button", { name: "Nächste Karte" }),
+  ).toBeDisabled();
+  expect(
+    await list.last().evaluate((node) => node.getBoundingClientRect().bottom),
+  ).toBeLessThanOrEqual(
+    await sheet.evaluate((node) => node.getBoundingClientRect().top),
+  );
+  await page.setViewportSize({ width: 844, height: 390 });
+  await expect(page.locator("article.catalogDetail")).toBeVisible();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await list.nth(2).click();
+  await expect(toggle.locator("img")).toHaveJSProperty("naturalWidth", 384);
+  const heading = page.locator(".catalogDetailHead");
+  await expect(heading.locator("h3")).toContainText("Boring Bit");
+  const coverHeight = await toggle.evaluate(
+    (node) => node.getBoundingClientRect().height,
+  );
+  await heading.screenshot({ path: info.outputPath("cover.png") });
+  await toggle.hover();
+  const preview = page.getByRole("tooltip", { name: "Proteus" });
+  await expect(preview.locator('[data-pack-title="PROTEUS"]')).toBeVisible();
+  await expect(preview).toHaveCSS("width", "224px");
+  await expect(preview).toBeInViewport({ ratio: 1 });
+  expect(
+    await preview.evaluate((node) => node.getBoundingClientRect().right),
+  ).toBeLessThan(
+    await toggle.evaluate((node) => node.getBoundingClientRect().left),
+  );
+  await page.screenshot({ path: info.outputPath("set-preview.png") });
+  await page.keyboard.press("Escape");
+  await expect(preview).toBeHidden();
+  await expect(toggle.locator("img")).toBeVisible();
+  await toggle.press("Space");
+  await expect(toggle).toBeFocused();
+  await expect(heading.locator(".meta")).toContainText("Proteus #P081");
+  expect(
+    await toggle.evaluate((node) => node.getBoundingClientRect().height),
+  ).toBe(coverHeight);
+  await heading.screenshot({ path: info.outputPath("name.png") });
 });

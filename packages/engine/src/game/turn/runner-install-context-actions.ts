@@ -1,3 +1,4 @@
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -50,7 +51,15 @@ export function buildRunnerAgendaPointInstallAction(
     "install_card",
     `${input.definition.title} installieren`,
     input.cardId,
-    [{ clicks: 1, credits: input.definition.installCost ?? 0 }],
+    [
+      {
+        clicks: 1,
+        credits:
+          input.definition.type === "resource"
+            ? runnerInstallCreditCost(state, input.cardId, input.definition)
+            : (input.definition.installCost ?? 0),
+      },
+    ],
     {
       cardId: input.cardId,
       installAgendaPointCost: input.installAgendaPointCost,
@@ -71,7 +80,12 @@ export function buildRunnerSelectedServerInstallAction(
     "install_card",
     `${input.definition.title} auf ${input.selectedServerLabel} ausrichten`,
     input.cardId,
-    [{ clicks: 1, credits: input.definition.installCost ?? 0 }],
+    [
+      {
+        clicks: 1,
+        credits: runnerInstallCreditCost(state, input.cardId, input.definition),
+      },
+    ],
     {
       cardId: input.cardId,
       selectedServerId: input.selectedServerId,

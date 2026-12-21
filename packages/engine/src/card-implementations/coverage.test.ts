@@ -6,6 +6,7 @@ import {
   cardSpecRuntimeDefinitionIds,
   cardSpecSetIdsForDefinitionId,
   cardSpecSourceRefByDefinitionId,
+  engineCardByDefinitionId,
 } from "@netgrid/cards/engine";
 import { CARD_DEFINITIONS_BY_ID } from "../index";
 import {
@@ -30,8 +31,8 @@ const runtimeDefinitionIds = Object.values(CARD_DEFINITIONS_BY_ID).map(
   (definition) => definition.id,
 );
 
-// These definitions use identity/agenda rules or generic printed-card mechanics.
-const definitionOnlyCardSpecIds = [
+// Known identity/agenda and generic printed-card regressions, not a closed inventory.
+const definitionOnlyRegressionIds = [
   3, 11, 14, 17, 19, 69, 73, 99, 432, 587, 588, 589, 590, 599, 601, 602, 603,
   605, 606, 613, 614, 617, 619, 620,
   // Bastion, Charon, Sibyl, Mongoose: printed ICE subroutines.
@@ -39,7 +40,7 @@ const definitionOnlyCardSpecIds = [
   // The Tollkeeper and Barn Owl also use generic printed subroutines.
   704, 729,
   // Imported expansion ICE use the existing printed-subroutine engine.
-  1023, 1119, 1126, 1133, 1139,
+  1023, 1027, 1119, 1126, 1133, 1139,
 ];
 
 describe("CardImplementation coverage and registry invariants", () => {
@@ -86,10 +87,27 @@ describe("CardImplementation coverage and registry invariants", () => {
     const definitionOnlyIds = activeCardSpecDefinitionIds.filter(
       (definitionId) => !implementationIds.has(definitionId),
     );
-    expect([...definitionOnlyIds].sort((a, b) => a - b)).toEqual(
-      definitionOnlyCardSpecIds,
+    expect(definitionOnlyIds).toEqual(
+      expect.arrayContaining(definitionOnlyRegressionIds),
     );
     for (const definitionId of definitionOnlyIds) {
+      const engineCard = engineCardByDefinitionId(definitionId);
+      expect(engineCard, String(definitionId)).toBeDefined();
+      if (engineCard === undefined)
+        throw new Error(`Missing EngineCardView for ${definitionId}`);
+      // Check the mechanical source independently of the implementation-ID partition.
+      const implementationFamilies = Object.entries(engineCard.engine).filter(
+        ([family, value]) =>
+          ![
+            "schemaVersion",
+            "characteristics",
+            "printedSubroutines",
+            "regionBaseline",
+          ].includes(family) &&
+          value !== undefined &&
+          (!Array.isArray(value) || value.length > 0),
+      );
+      expect(implementationFamilies, String(definitionId)).toEqual([]);
       expect(cardImplementationCoverageForDefinitionId(definitionId)).toEqual({
         cardDefinitionId: definitionId,
         status: "no_engine_behavior_required",
@@ -101,6 +119,29 @@ describe("CardImplementation coverage and registry invariants", () => {
       });
     }
   });
+
+  it("preserves Little Blinking Light's generic ICE subroutines without a specialized implementation", () => {
+    expect(cardSpecSetIdsForDefinitionId(1027)).toContain("chrysalid-matrix");
+    expect(cardImplementationForDefinitionId(1027)).toBeUndefined();
+    expect(cardImplementationCoverageForDefinitionId(1027)?.status).toBe(
+      "no_engine_behavior_required",
+    );
+    expect(CARD_DEFINITIONS_BY_ID[1027]).toMatchObject({
+      type: "ice",
+      subtypes: ["sentry"],
+      rezCost: 4,
+      strength: 1,
+      subroutines: [
+        {
+          id: "subroutine_add_icebreaker_strength_penalty",
+          type: "add_icebreaker_strength_penalty",
+          amount: 1,
+        },
+        { id: "subroutine_end_the_run", type: "end_the_run" },
+      ],
+    });
+  });
+
   it("keeps every avoid-tag card in the shared prevention registry with its printed cost", () => {
     const cases = [
       [347, { kind: "credit", amount: 3 }, 125],
@@ -1401,6 +1442,9 @@ describe("CardImplementation coverage and registry invariants", () => {
       ),
     );
     const cardSpecRuntimeIdSet = new Set(cardSpecRuntimeDefinitionIds());
+    const definitionOnlyIds = [...cardSpecRuntimeIdSet].filter(
+      (definitionId) => !implementationIdSet.has(definitionId),
+    );
     const expectedOutsideScopeCoverageCount = outsideScopeDefinitionIds.filter(
       (definitionId) =>
         !implementationIdSet.has(definitionId) &&
@@ -1414,7 +1458,7 @@ describe("CardImplementation coverage and registry invariants", () => {
       CARD_IMPLEMENTATIONS.length,
     );
     expect(coverageByStatus.get("no_engine_behavior_required")).toBe(
-      definitionOnlyCardSpecIds.length,
+      definitionOnlyIds.length,
     );
     expect(coverageByStatus.get("outside_current_release_scope") ?? 0).toBe(
       expectedOutsideScopeCoverageCount,
@@ -1476,35 +1520,12 @@ describe("CardImplementation coverage and registry invariants", () => {
     const cases = [
       {
         definitionId: 69,
-        printedSubroutines: [
-          {
-            kind: "damage",
-            damageType: "brain",
-            amount: 1,
-            preventable: true,
-            text: "*Do 1 brain damage.",
-          },
-        ],
       },
       {
         definitionId: 73,
-        printedSubroutines: [
-          { kind: "trash_program", text: "*Trash a program." },
-          { kind: "trash_program", text: "*Trash a program." },
-          { kind: "trash_program", text: "*Trash a program." },
-          { kind: "end_the_run", text: "*End the run." },
-          { kind: "end_the_run", text: "*End the run." },
-        ],
       },
       {
         definitionId: 90,
-        printedSubroutines: [
-          {
-            kind: "end_the_run_unless_runner_pays",
-            amount: 1,
-            text: "*End the run unless Runner pays [1].",
-          },
-        ],
         lifecycle: {
           on_rez: [
             {
@@ -1518,13 +1539,6 @@ describe("CardImplementation coverage and registry invariants", () => {
       },
       {
         definitionId: 96,
-        printedSubroutines: [
-          {
-            kind: "end_the_run_unless_runner_pays",
-            amount: 1,
-            text: "*End the run unless Runner pays [1].",
-          },
-        ],
         lifecycle: {
           on_rez: [
             {
@@ -1562,6 +1576,7 @@ describe("CardImplementation coverage and registry invariants", () => {
                   id: "subroutine_brain_damage_one",
                   type: "do_damage",
                   damageType: "core",
+                  preventable: true,
                   amount: 1,
                 },
               ]

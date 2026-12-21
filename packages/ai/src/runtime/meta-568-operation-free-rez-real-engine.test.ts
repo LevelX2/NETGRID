@@ -15,6 +15,25 @@ import { corpIceRezSupportEmptyTargetDispositionEvidence } from "../corp/defense
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
+import { boundCurrentStepProjection, exactCreditDelta } from "../plans/turn-projection";
+
+it("projects the bound post-rez balance after the variable operation price", () => {
+  const { i, action, s, candidate } = fixture(107, 72, true);
+  const applied = applyAction(s, {
+    matchId: s.matchId,
+    side: "corp",
+    actionId: action.actionId,
+    clientKnownStateVersion: s.stateVersion,
+  });
+  if (!applied.ok) throw Error(JSON.stringify(applied.error));
+  const projection = boundCurrentStepProjection(i, candidate);
+  expect(applied.state.corp.credits).toBeGreaterThan(s.corp.credits);
+  expect(exactCreditDelta(candidate, projection)).toBe(
+    applied.state.corp.credits - s.corp.credits,
+  );
+  expect(projection?.liquidCreditCost).toBe(1);
+});
+
 function fixture(
   operation = 109,
   target = 82,

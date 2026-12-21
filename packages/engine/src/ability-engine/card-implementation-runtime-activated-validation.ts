@@ -1,3 +1,8 @@
+import { concealedRunnerResourceExposureTarget } from "../mechanics/concealed-runner-resource-exposure";
+import {
+  activatedTagRemovalMaximum,
+  selectedTagRemovalAmount,
+} from "./card-implementation-tag-selection";
 import {
   selectedHostedCreditEffect,
   selectedHostedCreditAmount,
@@ -192,6 +197,22 @@ export function validateActivatedCardImplementationAbility(
     throw new Error(
       "Die zusätzliche Timing-Bedingung der Kartenfähigkeit ist nicht erfüllt.",
     );
+  const tagLimit = activatedTagRemovalMaximum(ability);
+  if (tagLimit !== undefined) {
+    const amount = selectedTagRemovalAmount(
+      state,
+      legalAction.payload,
+      tagLimit,
+    );
+    if (legalAction.executionParameters?.removeTagAmount !== amount)
+      throw Object.assign(
+        new Error("Ungültige Mengenbindung der Tag-Entfernung."),
+        {
+          code: "TAG_SELECTION_INVALID",
+          owner: "validateActivatedCardImplementationAbility",
+        },
+      );
+  }
   const selectedTake = selectedHostedCreditEffect(ability);
   if (selectedTake) {
     const amount = selectedHostedCreditAmount(
@@ -512,6 +533,11 @@ export function validateActivatedCardImplementationAbility(
       "Diese aktivierte Kartenfaehigkeit ist nur in der Korp-Aktionsphase nutzbar.",
     );
   if (
+    !(match.definition.type === "ice" &&
+      ability.timing === "corp_main" &&
+      iceCounterRemovalEffect(ability)?.kind === "remove_all_counters_from_source_ice" &&
+      state.cardInstances[cardId]?.rezzed &&
+      state.corp.servers.some(({ ice }) => ice.includes(cardId))) &&
     !corpActivatedCardImplementationSourceIsAvailable(
       deps,
       state,
@@ -529,6 +555,12 @@ export function validateActivatedCardImplementationAbility(
     cardId,
   );
   validateChosenIceStrengthTarget();
+  if (
+    ability.effects.some(
+      (effect) => effect.kind === "expose_concealed_runner_resource",
+    )
+  )
+    concealedRunnerResourceExposureTarget(state, legalAction);
   const trashRezzedIceEffect = trashOwnRezzedIceForCreditsEffect(ability);
   if (trashRezzedIceEffect) {
     const targetCardId = String(legalAction.payload?.targetCardId ?? "");

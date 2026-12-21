@@ -1,4 +1,6 @@
 import { expect, it } from "vitest";
+import { cardSpec as exchange } from "../../../../cards/src/specs/maintenance-window/mw_c63_replacement-by-parts-list.card-spec";
+import { cardSpec as researchBunker } from "../../../../cards/src/specs/proteus/onr_proteus_072_research-bunker.card-spec";
 import { quoteCorpRezCost } from "../../game/payment/corp-rez-cost";
 import {
   putCorpIceOnServer,
@@ -24,11 +26,14 @@ import {
   removeFromAllZones,
 } from "../../game/state/zone-mutation";
 
+const operationCost = exchange.engine.characteristics.playCost.credits;
+const regionCost = researchBunker.engine.characteristics.numeric.rezCost;
+const totalCost = operationCost + regionCost;
 it("exchanges the last card without replacing its fort; ordinary upgrades stay unrezzed, privately searches and replays", () => {
   const f = fixture();
   const before = structuredClone(f.state);
   let state = apply(before, operation(before, f.source, f.predecessor));
-  expect(state.corp.credits).toBe(19);
+  expect(state.corp.credits).toBe(before.corp.credits - operationCost);
   expect(state.corp.clicks).toBe(before.corp.clicks - 1);
   expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
   expect(
@@ -56,7 +61,7 @@ it("exchanges the last card without replacing its fort; ordinary upgrades stay u
   });
   expect(state.pendingChoice).toBeUndefined();
   expect(state.corpUpgradeExchange).toBeUndefined();
-  expect(state.corp.credits).toBe(19);
+  expect(state.corp.credits).toBe(before.corp.credits - operationCost);
   expect(state.eventLog.at(-1)!.publicPayload).toMatchObject({
     upgradeExchangeStatus: "complete",
     upgradeExchangeReplacementDefinitionId: 672,
@@ -70,20 +75,24 @@ it("exchanges the last card without replacing its fort; ordinary upgrades stay u
   expect(control.corp.servers.some((s) => s.id === f.server)).toBe(false);
 });
 
-it.each([4, 5])(
+it.each([totalCost - 1, totalCost])(
   "quotes and pays mandatory region rez after the operation with %s starting credits",
   (credits) => {
     const f = fixture(652, [130]);
     f.state.corp.credits = credits;
     const before = structuredClone(f.state);
     let state = apply(before, operation(before, f.source, f.predecessor));
+    const affordable = credits >= totalCost;
+    expect(state.corp.credits).toBe(credits - operationCost);
     expect(
       state.pendingChoice!.options.some((o) => o.value === f.targets[0]),
-    ).toBe(credits === 5);
-    state = choose(state, credits === 5 ? f.targets[0] : undefined);
-    expect(state.corp.archives.includes(f.predecessor)).toBe(credits === 5);
-    expect(state.cardInstances[f.targets[0]!]!.rezzed).toBe(credits === 5);
-    expect(state.corp.credits).toBe(credits === 5 ? 0 : 3);
+    ).toBe(affordable);
+    state = choose(state, affordable ? f.targets[0] : undefined);
+    expect(state.corp.archives.includes(f.predecessor)).toBe(affordable);
+    expect(state.cardInstances[f.targets[0]!]!.rezzed).toBe(affordable);
+    expect(state.corp.credits).toBe(
+      credits - operationCost - (affordable ? regionCost : 0),
+    );
     assertReplay(before, state);
   },
 );
@@ -166,7 +175,7 @@ it("keeps the predecessor and shuffles when no differently named compatible repl
   expect(done.corp.servers.find((s) => s.id === f.server)!.root).toEqual([
     f.predecessor,
   ]);
-  expect(done.corp.credits).toBe(19);
+  expect(done.corp.credits).toBe(f.state.corp.credits - operationCost);
   expect(done.randomCounter).toBeGreaterThan(opened.randomCounter);
   assertReplay(f.state, done);
 });

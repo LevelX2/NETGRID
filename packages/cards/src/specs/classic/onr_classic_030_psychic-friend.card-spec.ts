@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break code gate subroutine.\n\n[2]: +1 strength until end of turn",
     localizations: {
+      fr: {
+        title: "Ami télépathe",
+        rulesText:
+          "[1]: Neutralisez une routine d’une Porte de code.\n\n[2]: +1 en force jusqu’à la fin du tour.",
+      },
       de: {
         title: "Gedankenfreund",
         rulesText:

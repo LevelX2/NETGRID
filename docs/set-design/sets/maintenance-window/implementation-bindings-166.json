@@ -1,0 +1,1000 @@
+{
+  "base": "8ddc8722618300180bcd44b3a3499eef849d2aac",
+  "frozenDraft": "847233424b09f75f301362ba7086cfe38c5f5eaf",
+  "edited": 62,
+  "new": 12,
+  "expectedCostCurve": [
+    39,
+    22,
+    27,
+    19,
+    16,
+    10,
+    6,
+    5,
+    2,
+    3,
+    0,
+    2,
+    2,
+    0,
+    0,
+    1
+  ],
+  "affected": [
+    {
+      "collector": "MW-C06",
+      "definitionId": 622,
+      "printingId": "maintenance_window_mw-c06",
+      "newDe": "Boreas",
+      "newCost": 5,
+      "newType": "ice",
+      "newSubtypes": [
+        "wall"
+      ],
+      "oldDe": "Boreas",
+      "oldCost": 3,
+      "oldType": "ice"
+    },
+    {
+      "collector": "MW-C16",
+      "definitionId": 657,
+      "printingId": "maintenance_window_mw-c16",
+      "newDe": "Altes Serverrack",
+      "newCost": 0,
+      "newType": "asset",
+      "newSubtypes": [
+        "node"
+      ],
+      "oldDe": "Reservestation",
+      "oldCost": 2,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C18",
+      "definitionId": 671,
+      "printingId": "maintenance_window_mw-c18",
+      "newDe": "Helix R-4",
+      "newCost": 6,
+      "newType": "asset",
+      "newSubtypes": [
+        "node"
+      ],
+      "oldDe": "Helix R-4",
+      "oldCost": 3,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C19",
+      "definitionId": 674,
+      "printingId": "maintenance_window_mw-c19",
+      "newDe": "Aktentresor",
+      "newCost": 2,
+      "newType": "asset",
+      "newSubtypes": [
+        "node",
+        "ambush"
+      ],
+      "oldDe": "Aktentresor",
+      "oldCost": 2,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C20",
+      "definitionId": 675,
+      "printingId": "maintenance_window_mw-c20",
+      "newDe": "Kaltarchiv",
+      "newCost": 0,
+      "newType": "asset",
+      "newSubtypes": [
+        "asset"
+      ],
+      "oldDe": "Kaltarchiv",
+      "oldCost": 2,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C22",
+      "definitionId": 626,
+      "printingId": "maintenance_window_pilot_006_floodgate",
+      "newDe": "Sicherheitszone",
+      "newCost": 5,
+      "newType": "upgrade",
+      "newSubtypes": [
+        "access_control"
+      ],
+      "oldDe": "Sicherheitszone",
+      "oldCost": 3,
+      "oldType": "upgrade"
+    },
+    {
+      "collector": "MW-C23",
+      "definitionId": 652,
+      "printingId": "maintenance_window_mw-c23",
+      "newDe": "Stellwerk",
+      "newCost": 1,
+      "newType": "upgrade",
+      "newSubtypes": [
+        "region"
+      ],
+      "oldDe": "Stellwerk",
+      "oldCost": 2,
+      "oldType": "upgrade"
+    },
+    {
+      "collector": "MW-C24",
+      "definitionId": 672,
+      "printingId": "maintenance_window_mw-c24",
+      "newDe": "Kalibrierstation",
+      "newCost": 4,
+      "newType": "upgrade",
+      "newSubtypes": [
+        "control_system"
+      ],
+      "oldDe": "Kalibrierstation",
+      "oldCost": 2,
+      "oldType": "upgrade"
+    },
+    {
+      "collector": "MW-C27",
+      "definitionId": 628,
+      "printingId": "maintenance_window_628",
+      "newDe": "Wir brauchen Verstärkung",
+      "newCost": 0,
+      "newType": "operation",
+      "newSubtypes": [],
+      "oldDe": "Nachschub für die Nachtschicht",
+      "oldCost": 1,
+      "oldType": "operation"
+    },
+    {
+      "collector": "MW-C30",
+      "definitionId": 663,
+      "printingId": "mw_c30_forced_divestment",
+      "newDe": "Wir kennen deine Freunde",
+      "newCost": 2,
+      "newType": "operation",
+      "newSubtypes": [
+        "gray_ops"
+      ],
+      "oldDe": "Wir kennen deine Freunde",
+      "oldCost": 2,
+      "oldType": "operation"
+    },
+    {
+      "collector": "MW-C31",
+      "definitionId": 683,
+      "printingId": "maintenance_window_mw-c31",
+      "newDe": "Tessa Ried, Disposition",
+      "newCost": 0,
+      "newType": "asset",
+      "newSubtypes": [
+        "node"
+      ],
+      "oldDe": "Tessa Ried, Disposition",
+      "oldCost": 1,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C32",
+      "definitionId": 684,
+      "printingId": "maintenance_window_mw-c32",
+      "newDe": "Einmal durchwischen",
+      "newCost": 0,
+      "newType": "operation",
+      "newSubtypes": [],
+      "oldDe": "Einmal durchwischen",
+      "oldCost": 1,
+      "oldType": "operation"
+    },
+    {
+      "collector": "MW-C34",
+      "definitionId": 690,
+      "printingId": "maintenance_window_mw-c34",
+      "newDe": "Sicherheit zahlt sich aus",
+      "newCost": 0,
+      "newType": "operation",
+      "newSubtypes": [
+        "transactions"
+      ],
+      "oldDe": "Sicherheit zahlt sich aus",
+      "oldCost": 1,
+      "oldType": "operation"
+    },
+    {
+      "collector": "MW-C36",
+      "definitionId": 695,
+      "printingId": "maintenance_window_mw-c36",
+      "newDe": "Nemesis-Abwehrzentrale",
+      "newCost": 2,
+      "newType": "asset",
+      "newSubtypes": [
+        "asset"
+      ],
+      "oldDe": "Danke für Ihren Besuch",
+      "oldCost": 0,
+      "oldType": "operation"
+    },
+    {
+      "collector": "MW-C37",
+      "definitionId": 696,
+      "printingId": "maintenance_window_mw-c37",
+      "newDe": "In einem Aufwasch",
+      "newCost": 0,
+      "newType": "operation",
+      "newSubtypes": [],
+      "oldDe": "In einem Aufwasch",
+      "oldCost": 0,
+      "oldType": "operation"
+    },
+    {
+      "collector": "MW-C39",
+      "definitionId": 699,
+      "printingId": "maintenance_window_mw-c39",
+      "newDe": "Atlas",
+      "newCost": 5,
+      "newType": "ice",
+      "newSubtypes": [
+        "wall"
+      ],
+      "oldDe": "Atlas",
+      "oldCost": 5,
+      "oldType": "ice"
+    },
+    {
+      "collector": "MW-C44",
+      "definitionId": 705,
+      "printingId": "maintenance_window_mw-c44",
+      "newDe": "Sanduhr",
+      "newCost": 5,
+      "newType": "ice",
+      "newSubtypes": [
+        "code_gate"
+      ],
+      "oldDe": "Sanduhr",
+      "oldCost": 3,
+      "oldType": "ice"
+    },
+    {
+      "collector": "MW-C45",
+      "definitionId": 706,
+      "printingId": "maintenance_window_mw-c45",
+      "newDe": "Rechenzeit zu vermieten",
+      "newCost": 2,
+      "newType": "asset",
+      "newSubtypes": [
+        "transactions"
+      ],
+      "oldDe": "Rechenzeit zu vermieten",
+      "oldCost": 2,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C47",
+      "definitionId": 708,
+      "printingId": "maintenance_window_mw-c47",
+      "newDe": "Mara Voss, Außendienst",
+      "newCost": 1,
+      "newType": "asset",
+      "newSubtypes": [
+        "node"
+      ],
+      "oldDe": "Mara Voss, Außendienst",
+      "oldCost": 2,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C48",
+      "definitionId": 709,
+      "printingId": "maintenance_window_mw-c48",
+      "newDe": "Kreuzkupplung",
+      "newCost": 4,
+      "newType": "upgrade",
+      "newSubtypes": [
+        "control_system"
+      ],
+      "oldDe": "Kreuzkupplung",
+      "oldCost": 3,
+      "oldType": "upgrade"
+    },
+    {
+      "collector": "MW-C50",
+      "definitionId": 721,
+      "printingId": "maintenance_window_mw-c50",
+      "newDe": "Kern & Söhne",
+      "newCost": 3,
+      "newType": "asset",
+      "newSubtypes": [
+        "node"
+      ],
+      "oldDe": "Kern & Söhne",
+      "oldCost": 3,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C57",
+      "definitionId": 728,
+      "printingId": "maintenance_window_mw-c57",
+      "newDe": "Einsatzprotokoll",
+      "newCost": 0,
+      "newType": "operation",
+      "newSubtypes": [
+        "gray_ops"
+      ],
+      "oldDe": "Einsatzprotokoll",
+      "oldCost": 1,
+      "oldType": "operation"
+    },
+    {
+      "collector": "MW-C60",
+      "definitionId": 1223,
+      "printingId": "maintenance_window_mw-c60",
+      "newDe": "Stichprobe",
+      "newCost": 5,
+      "newType": "ice",
+      "newSubtypes": [
+        "wall",
+        "random"
+      ],
+      "oldDe": "Stichprobe",
+      "oldCost": 3,
+      "oldType": "ice"
+    },
+    {
+      "collector": "MW-C62",
+      "definitionId": 1229,
+      "printingId": "maintenance_window_mw-c62",
+      "newDe": "Servicebucht",
+      "newCost": 1,
+      "newType": "upgrade",
+      "newSubtypes": [
+        "control_system"
+      ],
+      "oldDe": "Servicebucht",
+      "oldCost": 2,
+      "oldType": "upgrade"
+    },
+    {
+      "collector": "MW-C63",
+      "definitionId": 1230,
+      "printingId": "maintenance_window_mw-c63",
+      "newDe": "Ersatz laut Stückliste",
+      "newCost": 0,
+      "newType": "operation",
+      "newSubtypes": [
+        "gray_ops"
+      ],
+      "oldDe": "Ersatz laut Stückliste",
+      "oldCost": 1,
+      "oldType": "operation"
+    },
+    {
+      "collector": "MW-C67",
+      "definitionId": 1239,
+      "printingId": "maintenance_window_mw-c67",
+      "newDe": "Rückrufcontainer",
+      "newCost": 0,
+      "newType": "asset",
+      "newSubtypes": [
+        "ambush"
+      ],
+      "oldDe": "Rückrufcontainer",
+      "oldCost": 2,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C70",
+      "definitionId": 1245,
+      "printingId": "maintenance_window_mw-c70",
+      "newDe": "Mika Noll, Pfändungsdienst",
+      "newCost": 0,
+      "newType": "asset",
+      "newSubtypes": [
+        "ambush"
+      ],
+      "oldDe": "Mika Noll, Wareneingang",
+      "oldCost": 1,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C73",
+      "definitionId": 1250,
+      "printingId": "maintenance_window_mw-c73",
+      "newDe": "Revisor",
+      "newCost": 3,
+      "newType": "ice",
+      "newSubtypes": [
+        "sentry",
+        "ap"
+      ],
+      "oldDe": "Revisor",
+      "oldCost": 3,
+      "oldType": "ice"
+    },
+    {
+      "collector": "MW-C76",
+      "definitionId": 1253,
+      "printingId": "maintenance_window_mw-c76",
+      "newDe": "Austauschlager",
+      "newCost": 0,
+      "newType": "asset",
+      "newSubtypes": [
+        "asset"
+      ],
+      "oldDe": "Austauschlager",
+      "oldCost": 1,
+      "oldType": "asset"
+    },
+    {
+      "collector": "MW-C78",
+      "definitionId": 1316,
+      "printingId": "maintenance_window_mw-c78",
+      "newDe": "Jormungand",
+      "newCost": 15,
+      "newType": "ice",
+      "newSubtypes": [
+        "wall"
+      ],
+      "draft": "E1"
+    },
+    {
+      "collector": "MW-C79",
+      "definitionId": 1317,
+      "printingId": "maintenance_window_mw-c79",
+      "newDe": "Tribunal",
+      "newCost": 11,
+      "newType": "ice",
+      "newSubtypes": [
+        "sentry",
+        "killer",
+        "ap"
+      ],
+      "draft": "E2"
+    },
+    {
+      "collector": "MW-C80",
+      "definitionId": 1318,
+      "printingId": "maintenance_window_mw-c80",
+      "newDe": "Möbius",
+      "newCost": 9,
+      "newType": "ice",
+      "newSubtypes": [
+        "code_gate",
+        "deflector"
+      ],
+      "draft": "E3"
+    },
+    {
+      "collector": "MW-C81",
+      "definitionId": 1319,
+      "printingId": "maintenance_window_mw-c81",
+      "newDe": "Schrottfresser",
+      "newCost": 7,
+      "newType": "ice",
+      "newSubtypes": [
+        "sentry",
+        "killer"
+      ],
+      "draft": "E4"
+    },
+    {
+      "collector": "MW-C82",
+      "definitionId": 1320,
+      "printingId": "maintenance_window_mw-c82",
+      "newDe": "Wir bauen das Netz neu",
+      "newCost": 8,
+      "newType": "operation",
+      "newSubtypes": [],
+      "draft": "E5"
+    },
+    {
+      "collector": "MW-C83",
+      "definitionId": 1321,
+      "printingId": "maintenance_window_mw-c83",
+      "newDe": "Restpostenbörse",
+      "newCost": 0,
+      "newType": "asset",
+      "newSubtypes": [
+        "transactions"
+      ],
+      "draft": "E6"
+    },
+    {
+      "collector": "MW-R04",
+      "definitionId": 660,
+      "printingId": "mw_r04_nightjar",
+      "newDe": "Nachtschwalbe",
+      "newCost": 6,
+      "newType": "program",
+      "newSubtypes": [
+        "icebreaker",
+        "killer"
+      ],
+      "oldDe": "Nachtschwalbe",
+      "oldCost": 3,
+      "oldType": "program"
+    },
+    {
+      "collector": "MW-R07",
+      "definitionId": 666,
+      "printingId": "maintenance_window_mw-r07",
+      "newDe": "Bruchlinie",
+      "newCost": 0,
+      "newType": "program",
+      "newSubtypes": [],
+      "oldDe": "Bruchlinie",
+      "oldCost": 2,
+      "oldType": "program"
+    },
+    {
+      "collector": "MW-R14",
+      "definitionId": 641,
+      "printingId": "maintenance_window_mw-r14",
+      "newDe": "Vesper H-4",
+      "newCost": 4,
+      "newType": "hardware",
+      "newSubtypes": [],
+      "oldDe": "Vesper H-4",
+      "oldCost": 3,
+      "oldType": "hardware"
+    },
+    {
+      "collector": "MW-R15",
+      "definitionId": 650,
+      "printingId": "mw_r15_hot_plug_bay",
+      "newDe": "Wechselschacht",
+      "newCost": 5,
+      "newType": "hardware",
+      "newSubtypes": [],
+      "oldDe": "Wechselschacht",
+      "oldCost": 3,
+      "oldType": "hardware"
+    },
+    {
+      "collector": "MW-R17",
+      "definitionId": 625,
+      "printingId": "maintenance_window_pilot_005_service-retainer",
+      "newDe": "Ein paar gute Kunden",
+      "newCost": 4,
+      "newType": "resource",
+      "newSubtypes": [
+        "connection"
+      ],
+      "oldDe": "Ein paar gute Kunden",
+      "oldCost": 4,
+      "oldType": "resource"
+    },
+    {
+      "collector": "MW-R19",
+      "definitionId": 647,
+      "printingId": "maintenance_window_mw-r19",
+      "newDe": "Dr. Imanis Hinterhofwerkstatt",
+      "newCost": 4,
+      "newType": "resource",
+      "newSubtypes": [
+        "connection"
+      ],
+      "oldDe": "Dr. Imanis Hinterhofwerkstatt",
+      "oldCost": 2,
+      "oldType": "resource"
+    },
+    {
+      "collector": "MW-R22",
+      "definitionId": 678,
+      "printingId": "maintenance_window_mw-r22",
+      "newDe": "Du warst nie hier",
+      "newCost": 2,
+      "newType": "resource",
+      "newSubtypes": [
+        "connection"
+      ],
+      "oldDe": "Du warst nie hier",
+      "oldCost": 2,
+      "oldType": "resource"
+    },
+    {
+      "collector": "MW-R24",
+      "definitionId": 681,
+      "printingId": "mw_r24_cashout",
+      "newDe": "Auszahlung",
+      "newCost": 0,
+      "newType": "event",
+      "newSubtypes": [],
+      "oldDe": "Auszahlung",
+      "oldCost": 1,
+      "oldType": "event"
+    },
+    {
+      "collector": "MW-R26",
+      "definitionId": 633,
+      "printingId": "maintenance_window_mw-r26",
+      "newDe": "Unter der Ladentheke",
+      "newCost": 0,
+      "newType": "event",
+      "newSubtypes": [],
+      "oldDe": "Paket ohne Absender",
+      "oldCost": 1,
+      "oldType": "event"
+    },
+    {
+      "collector": "MW-R27",
+      "definitionId": 643,
+      "printingId": "maintenance_window_mw-r27",
+      "newDe": "Spurenverwischung",
+      "newCost": 0,
+      "newType": "event",
+      "newSubtypes": [],
+      "oldDe": "Spurenverwischung",
+      "oldCost": 1,
+      "oldType": "event"
+    },
+    {
+      "collector": "MW-R30",
+      "definitionId": 673,
+      "printingId": "maintenance_window_mw-r30",
+      "newDe": "Flankenangriff",
+      "newCost": 2,
+      "newType": "event",
+      "newSubtypes": [
+        "sabotage"
+      ],
+      "oldDe": "Flankenangriff",
+      "oldCost": 2,
+      "oldType": "event"
+    },
+    {
+      "collector": "MW-R34",
+      "definitionId": 689,
+      "printingId": "maintenance_window_mw-r34",
+      "newDe": "Briefkasten Null",
+      "newCost": 0,
+      "newType": "hardware",
+      "newSubtypes": [],
+      "oldDe": "Briefkasten Null",
+      "oldCost": 2,
+      "oldType": "hardware"
+    },
+    {
+      "collector": "MW-R36",
+      "definitionId": 693,
+      "printingId": "maintenance_window_mw-r36",
+      "newDe": "Falsch zugestellt",
+      "newCost": 0,
+      "newType": "event",
+      "newSubtypes": [
+        "sabotage"
+      ],
+      "oldDe": "Falsch zugestellt",
+      "oldCost": 0,
+      "oldType": "event"
+    },
+    {
+      "collector": "MW-R37",
+      "definitionId": 694,
+      "printingId": "maintenance_window_mw-r37",
+      "newDe": "Wieder am Netz",
+      "newCost": 2,
+      "newType": "resource",
+      "newSubtypes": [],
+      "oldDe": "Wieder am Netz",
+      "oldCost": 2,
+      "oldType": "resource"
+    },
+    {
+      "collector": "MW-R38",
+      "definitionId": 698,
+      "printingId": "maintenance_window_mw-r38",
+      "newDe": "Die Wände haben Ohren",
+      "newCost": 4,
+      "newType": "resource",
+      "newSubtypes": [],
+      "oldDe": "Die Wände haben Ohren",
+      "oldCost": 3,
+      "oldType": "resource"
+    },
+    {
+      "collector": "MW-R42",
+      "definitionId": 712,
+      "printingId": "maintenance_window_mw-r42",
+      "newDe": "Leibwächter",
+      "newCost": 5,
+      "newType": "program",
+      "newSubtypes": [
+        "icebreaker",
+        "killer"
+      ],
+      "oldDe": "Leibwächter",
+      "oldCost": 5,
+      "oldType": "program"
+    },
+    {
+      "collector": "MW-R43",
+      "definitionId": 713,
+      "printingId": "maintenance_window_mw-r43",
+      "newDe": "Dr. Keens Diagnose",
+      "newCost": 1,
+      "newType": "program",
+      "newSubtypes": [],
+      "oldDe": "Dr. Keens Diagnose",
+      "oldCost": 2,
+      "oldType": "program"
+    },
+    {
+      "collector": "MW-R44",
+      "definitionId": 714,
+      "printingId": "maintenance_window_mw-r44",
+      "newDe": "Kavitation",
+      "newCost": 5,
+      "newType": "program",
+      "newSubtypes": [],
+      "oldDe": "Kavitation",
+      "oldCost": 3,
+      "oldType": "program"
+    },
+    {
+      "collector": "MW-R45",
+      "definitionId": 715,
+      "printingId": "maintenance_window_mw-r45",
+      "newDe": "Koffer für alle Fälle",
+      "newCost": 0,
+      "newType": "hardware",
+      "newSubtypes": [],
+      "oldDe": "Koffer für alle Fälle",
+      "oldCost": 1,
+      "oldType": "hardware"
+    },
+    {
+      "collector": "MW-R47",
+      "definitionId": 717,
+      "printingId": "maintenance_window_mw-r47",
+      "newDe": "Lena zahlt pünktlich",
+      "newCost": 1,
+      "newType": "resource",
+      "newSubtypes": [
+        "connection"
+      ],
+      "oldDe": "Lena zahlt pünktlich",
+      "oldCost": 1,
+      "oldType": "resource"
+    },
+    {
+      "collector": "MW-R48",
+      "definitionId": 718,
+      "printingId": "maintenance_window_mw-r48",
+      "newDe": "Nur eine Kleinigkeit",
+      "newCost": 0,
+      "newType": "event",
+      "newSubtypes": [],
+      "oldDe": "Nur eine Kleinigkeit",
+      "oldCost": 0,
+      "oldType": "event"
+    },
+    {
+      "collector": "MW-R53",
+      "definitionId": 733,
+      "printingId": "maintenance_window_mw-r53",
+      "newDe": "Splitterfänger",
+      "newCost": 2,
+      "newType": "hardware",
+      "newSubtypes": [],
+      "oldDe": "Splitterfänger",
+      "oldCost": 2,
+      "oldType": "hardware"
+    },
+    {
+      "collector": "MW-R58",
+      "definitionId": 1220,
+      "printingId": "maintenance_window_mw-r58",
+      "newDe": "Blindstecker",
+      "newCost": 0,
+      "newType": "program",
+      "newSubtypes": [
+        "icebreaker"
+      ],
+      "oldDe": "Blindstecker",
+      "oldCost": 1,
+      "oldType": "program"
+    },
+    {
+      "collector": "MW-R59",
+      "definitionId": 1221,
+      "printingId": "maintenance_window_mw-r59",
+      "newDe": "Rückholfaden",
+      "newCost": 1,
+      "newType": "program",
+      "newSubtypes": [],
+      "oldDe": "Rückholfaden",
+      "oldCost": 2,
+      "oldType": "program"
+    },
+    {
+      "collector": "MW-R60",
+      "definitionId": 1222,
+      "printingId": "maintenance_window_mw-r60",
+      "newDe": "Belegschaftskasse",
+      "newCost": 0,
+      "newType": "resource",
+      "newSubtypes": [],
+      "oldDe": "Belegschaftskasse",
+      "oldCost": 1,
+      "oldType": "resource"
+    },
+    {
+      "collector": "MW-R62",
+      "definitionId": 1225,
+      "printingId": "maintenance_window_mw-r62",
+      "newDe": "Spindel S-2",
+      "newCost": 4,
+      "newType": "program",
+      "newSubtypes": [
+        "icebreaker"
+      ],
+      "oldDe": "Spindel S-2",
+      "oldCost": 4,
+      "oldType": "program"
+    },
+    {
+      "collector": "MW-R63",
+      "definitionId": 1226,
+      "printingId": "maintenance_window_mw-r63",
+      "newDe": "Reißleine",
+      "newCost": 0,
+      "newType": "resource",
+      "newSubtypes": [
+        "hidden"
+      ],
+      "oldDe": "Nicht meine Adresse",
+      "oldCost": 1,
+      "oldType": "resource"
+    },
+    {
+      "collector": "MW-R66",
+      "definitionId": 1232,
+      "printingId": "maintenance_window_mw-r66",
+      "newDe": "Puls L-2, Logikanalysator",
+      "newCost": 1,
+      "newType": "hardware",
+      "newSubtypes": [],
+      "oldDe": "Puls L-2, Logikanalysator",
+      "oldCost": 2,
+      "oldType": "hardware"
+    },
+    {
+      "collector": "MW-R67",
+      "definitionId": 1236,
+      "printingId": "maintenance_window_mw-r67",
+      "newDe": "Pico T-5, Sortierkartusche",
+      "newCost": 0,
+      "newType": "hardware",
+      "newSubtypes": [
+        "chip"
+      ],
+      "oldDe": "Pico T-5, Sortierkartusche",
+      "oldCost": 1,
+      "oldType": "hardware"
+    },
+    {
+      "collector": "MW-R70",
+      "definitionId": 1240,
+      "printingId": "maintenance_window_mw-r70",
+      "newDe": "Frisch zusammengesteckt",
+      "newCost": 1,
+      "newType": "event",
+      "newSubtypes": [
+        "double"
+      ],
+      "oldDe": "Frisch zusammengesteckt",
+      "oldCost": 1,
+      "oldType": "event"
+    },
+    {
+      "collector": "MW-R74",
+      "definitionId": 1248,
+      "printingId": "maintenance_window_mw-r74",
+      "newDe": "Wo ist die Lieferung?",
+      "newCost": 0,
+      "newType": "event",
+      "newSubtypes": [
+        "sabotage"
+      ],
+      "oldDe": "Wo ist die Lieferung?",
+      "oldCost": 1,
+      "oldType": "event"
+    },
+    {
+      "collector": "MW-R75",
+      "definitionId": 1255,
+      "printingId": "maintenance_window_mw-r75",
+      "newDe": "Sita Linkchip",
+      "newCost": 0,
+      "newType": "hardware",
+      "newSubtypes": [
+        "chip",
+        "base link"
+      ],
+      "oldDe": "Diagnosechip",
+      "oldCost": 2,
+      "oldType": "hardware"
+    },
+    {
+      "collector": "MW-R77",
+      "definitionId": 1257,
+      "printingId": "maintenance_window_mw-r77",
+      "newDe": "Fremdwartung",
+      "newCost": 1,
+      "newType": "resource",
+      "newSubtypes": [],
+      "oldDe": "Fremdwartung",
+      "oldCost": 2,
+      "oldType": "resource"
+    },
+    {
+      "collector": "MW-R78",
+      "definitionId": 1322,
+      "printingId": "maintenance_window_mw-r78",
+      "newDe": "Prometheus",
+      "newCost": 12,
+      "newType": "program",
+      "newSubtypes": [
+        "icebreaker"
+      ],
+      "draft": "E7"
+    },
+    {
+      "collector": "MW-R79",
+      "definitionId": 1323,
+      "printingId": "maintenance_window_mw-r79",
+      "newDe": "Geisterstadt",
+      "newCost": 9,
+      "newType": "program",
+      "newSubtypes": [
+        "virus"
+      ],
+      "draft": "E8"
+    },
+    {
+      "collector": "MW-R80",
+      "definitionId": 1324,
+      "printingId": "maintenance_window_mw-r80",
+      "newDe": "Elster",
+      "newCost": 7,
+      "newType": "program",
+      "newSubtypes": [],
+      "draft": "E9"
+    },
+    {
+      "collector": "MW-R81",
+      "definitionId": 1325,
+      "printingId": "maintenance_window_mw-r81",
+      "newDe": "Lazarus IX",
+      "newCost": 11,
+      "newType": "hardware",
+      "newSubtypes": [
+        "deck"
+      ],
+      "draft": "E10"
+    },
+    {
+      "collector": "MW-R82",
+      "definitionId": 1326,
+      "printingId": "maintenance_window_mw-r82",
+      "newDe": "Die zweite Wirbelsäule",
+      "newCost": 8,
+      "newType": "hardware",
+      "newSubtypes": [
+        "cybernetics"
+      ],
+      "draft": "E11"
+    },
+    {
+      "collector": "MW-R83",
+      "definitionId": 1327,
+      "printingId": "maintenance_window_mw-r83",
+      "newDe": "Dreibrücken",
+      "newCost": 7,
+      "newType": "resource",
+      "newSubtypes": [],
+      "draft": "E12"
+    }
+  ]
+}

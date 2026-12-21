@@ -1,3 +1,23 @@
+import { fortTrashDamageSignals } from "./fort-trash-damage";
+import { tagThresholdDamageSignal } from "./tag-threshold-damage";
+import { encounterRdExchangeSignal } from "./encounter-rd-exchange";
+import { fortTrashProtectionSignal } from "./fort-trash-protection";
+import { fortLastIceLoopSignal } from "./fort-last-ice-loop";
+import { runnerCyberPsychosisPressureSignal } from "./runner-cyber-psychosis-pressure";
+import { localInstallDieSignal } from "./local-install-die";
+import { runnerDrawPressureSignal } from "./runner-draw-pressure";
+import { markedProgramTrashSignal } from "./marked-program";
+import { corpRemovalWouldLeaveSameTrashShield } from "../../runner/defense-recovery/installed-trash-shield";
+import { damageControlActionSignal } from "./damage-control-center";
+import { removingAgendaLockWouldGiveRunnerVictory } from "./agenda-lock-removal";
+import { runnerRunQuotaPressureSignal } from "./runner-run-quota-pressure";
+import { runnerStartAdvancementDebitSignal } from "./runner-start-advancement-debit";
+import { runnerTitleRecallSignal } from "./runner-title-recall";
+import {
+  runnerStackRecallChoiceSignal,
+  runnerStackRecallPlaySignal,
+} from "./runner-stack-recall";
+import { runnerPublicZoneDisruptionSignal } from "./runner-public-zone-disruption";
 import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { corpResourceTrashTargetSlots } from "./resource-trash-choice";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
@@ -5,6 +25,7 @@ import {
   compactCampaignId,
   compareCampaignIdentities,
 } from "../../plans/compact-plan-identity";
+import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { corpReservedScoreServerIds } from "../../runtime/corp-scoreline/score-hand-support";
 import { immediateCorpLiquidCreditGain } from "../economy/economy-routes";
@@ -44,7 +65,12 @@ import {
 } from "./punish-types";
 import { corpPunishDevelopmentDrawNeed } from "./punish-development-draw";
 import { optionalTraceSignals } from "./optional-trace";
+import {
+  negotiatedPunishChoiceSignals,
+  negotiatedPunishPlaySignal,
+} from "./negotiated-exchange";
 import { corpStartTagRollSignals } from "./start-tag-roll";
+import { currentCorpSourceResourceTrash } from "../../actions/corp-source-resource-trash-facts";
 
 export function punishSignals(
   input: AiDecisionInput,
@@ -52,20 +78,47 @@ export function punishSignals(
   scorelineFeasibility: CorpScorelineFeasibility | undefined,
   previous: ResidentPlanPortfolio | undefined,
   scoreProjects: readonly CorpScoreProjectSignal[],
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
+  defenseNeeds: readonly CorpDefenseSignal[] = [],
 ): CorpPunishCampaignSignal[] {
+  const recallChoice = runnerStackRecallChoiceSignal(input);
+  if (recallChoice) return [recallChoice];
+  const negotiated = negotiatedPunishChoiceSignals(input, candidates);
+  if (negotiated.length) return negotiated;
   const startTagRoll = corpStartTagRollSignals(input, candidates);
   if (startTagRoll.length > 0) return startTagRoll;
+  const fortDamage = fortTrashDamageSignals(input, candidates);
+  if (fortDamage.length > 0) return fortDamage;
   const optionalTrace = optionalTraceSignals(input, candidates);
   if (optionalTrace.length > 0) return optionalTrace;
-  const quoted = quotedPunishSignals(input, candidates, previous);
-  const preparationAndTrash = mergeStablePunishRoots(
-    preparationAndResourceTrashSignals(
+  const quoted = quotedPunishSignals(input, candidates, previous, observe);
+  const activationOffers = input.legalActions.flatMap((action) => {
+    if (action.payload?.randomTagThresholdDamage !== true) return [];
+    const candidate = candidates.find((c) => c.actionId === action.actionId);
+    if (!candidate || !actionIsCurrentlyAffordable(input, action)) return [];
+    const signal = tagThresholdDamageSignal(input, candidate, action);
+    return signal ? [signal] : [];
+  });
+  const preparationAndTrash = mergeStablePunishRoots([
+    ...activationOffers,
+    // A replacement or second copy cannot improve this roll. On a hit,
+    // re-evaluate preparation after observing damage and source consumption.
+    ...preparationAndResourceTrashSignals(
       input,
       candidates,
       scorelineFeasibility,
       corpReservedScoreServerIds(input, scoreProjects),
+      defenseNeeds,
+    ).filter(
+      (signal) =>
+        signal.phase !== "prepare" ||
+        !activationOffers.some((live) =>
+          signal.sourceDefinitionIds.some((id) =>
+            live.sourceDefinitionIds.includes(id),
+          ),
+        ),
     ),
-  );
+  ]);
   if (
     quoted.some(
       (signal) =>
@@ -160,6 +213,7 @@ function quotedPunishSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
   previous: ResidentPlanPortfolio | undefined,
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
 ): CorpPunishCampaignSignal[] {
   const quoteSet = input.playerView.corpPunishRouteQuoteSet;
   if (
@@ -196,6 +250,7 @@ function quotedPunishSignals(
         candidates,
         campaignId,
         routes,
+        observe,
       );
       return signal ? [signal] : [];
     });
@@ -263,8 +318,9 @@ function selectQuotedPunishSignal(
   candidates: readonly ActionSemanticCandidate[],
   campaignId: string,
   routes: readonly CorpPunishRouteQuote[],
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
 ): CorpPunishCampaignSignal | undefined {
-  return routes
+  const ranked = routes
     .map((route) => {
       const opportunity = assessQuotedPunishOpportunity(route);
       return {
@@ -290,7 +346,17 @@ function selectQuotedPunishSignal(
       return horizonOrder !== 0
         ? horizonOrder
         : compareQuotedPunishRoutes(left, right);
-    })[0]?.signal;
+    });
+  if (observe)
+    for (const entry of ranked)
+      observe.push({
+        module: "corp.punish_campaign",
+        subject: entry.route.routeId,
+        action: entry.signal.routeContract?.currentHeadActionId ?? null,
+        reason: "campaign_route_rank",
+        retained: entry === ranked[0],
+      });
+  return ranked[0]?.signal;
 }
 
 function quotedPunishSignalReadinessRank(
@@ -741,6 +807,7 @@ function preparationAndResourceTrashSignals(
   candidates: readonly ActionSemanticCandidate[],
   scorelineFeasibility: CorpScorelineFeasibility | undefined,
   reservedScoreServerIds: ReadonlySet<string>,
+  defenseNeeds: readonly CorpDefenseSignal[],
 ): CorpPunishCampaignSignal[] {
   const runnerTagged = input.playerView.opponent.tags > 0;
   const visibleTagSource = [...visibleOwnDefinitionIds(input)].some(
@@ -755,11 +822,65 @@ function preparationAndResourceTrashSignals(
     );
     if (!legalAction || !actionIsCurrentlyAffordable(input, legalAction))
       return [];
+    const debit = runnerStartAdvancementDebitSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (debit) return [debit];
+    const fortLastIceLoop = fortLastIceLoopSignal(input, candidate, legalAction);
+    if (fortLastIceLoop) return [fortLastIceLoop];
+    const fortTrashProtection = fortTrashProtectionSignal(input, candidate, legalAction);
+    if (fortTrashProtection) return [fortTrashProtection];
+    const rdExchange = encounterRdExchangeSignal(
+      input,
+      candidate,
+      legalAction,
+      defenseNeeds,
+    );
+    if (rdExchange) return [rdExchange];
+    const cyberPsychosis = runnerCyberPsychosisPressureSignal(input, candidate, legalAction);
+    if (cyberPsychosis) return [cyberPsychosis];
+    const localInstallDie = localInstallDieSignal(input, candidate, legalAction);
+    if (localInstallDie) return [localInstallDie];
+    const damageControl = damageControlActionSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (damageControl) return [damageControl];
+    const markedProgram = markedProgramTrashSignal(input, candidate, legalAction);
+    if (markedProgram) return [markedProgram];
+    const drawPressure = runnerDrawPressureSignal(input, candidate, legalAction);
+    if (drawPressure) return [drawPressure];
+    const recall = runnerStackRecallPlaySignal(input, candidate, legalAction);
+    if (recall) return [recall];
+    const publicZone = runnerPublicZoneDisruptionSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (publicZone) return [publicZone];
+    const titleRecall = runnerTitleRecallSignal(input, candidate, legalAction);
+    if (titleRecall) return [titleRecall];
+    const negotiated = negotiatedPunishPlaySignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (negotiated) return [negotiated];
+    const runQuotaPressure = runnerRunQuotaPressureSignal(
+      input,
+      candidate,
+      legalAction,
+    );
+    if (runQuotaPressure) return [runQuotaPressure];
     const resourceProfile = corpResourceTrashOperationProfile(
       candidate.sourceDefinitionId,
     );
     if (
       resourceProfile &&
+      (!resourceProfile.runnerTagRequired || runnerTagged) &&
       legalAction.type === "play_operation" &&
       legalAction.source === candidate.sourceCardInstanceId &&
       legalAction.payload?.cardId === legalAction.source &&
@@ -794,7 +915,9 @@ function preparationAndResourceTrashSignals(
           visibleTerminalProjection: false,
           priorityClass: "P4",
           value: 200 * targetSlotIds.length,
-          evidenceCode: "corp_engine_legal_resource_trash_after_runs",
+          evidenceCode: resourceProfile.runnerTagRequired
+            ? "corp_engine_legal_tagged_resource_multi_trash"
+            : "corp_engine_legal_resource_trash_after_runs",
           resourceTrashChoiceBinding: {
             sourceActionId: legalAction.actionId,
             selectedAtStateVersion: input.playerView.stateVersion,
@@ -805,16 +928,29 @@ function preparationAndResourceTrashSignals(
         },
       ];
     }
+    const sourceTrash = currentCorpSourceResourceTrash(input, legalAction);
     if (
-      candidate.semanticActionType === "tag.trash_runner_resource" &&
-      runnerTagged
+      (candidate.semanticActionType === "tag.trash_runner_resource" ||
+        candidate.semanticActionType === "tag.return_runner_resource") &&
+      (runnerTagged || sourceTrash)
     ) {
       const targetId =
+        sourceTrash?.target.instanceId ??
         candidateTargetIds(candidate)[0] ??
         (typeof legalAction.payload?.targetCardId === "string"
           ? legalAction.payload.targetCardId
           : undefined);
-      if (!targetId) return [];
+      if (
+        !targetId ||
+        removingAgendaLockWouldGiveRunnerVictory(
+          input,
+          legalAction,
+          targetId,
+        ) ||
+        (candidate.semanticActionType === "tag.trash_runner_resource" &&
+          corpRemovalWouldLeaveSameTrashShield(input, targetId))
+      )
+        return [];
       const target = input.playerView.opponent.rig?.find(
         (card) => card.instanceId === targetId,
       );
@@ -823,26 +959,38 @@ function preparationAndResourceTrashSignals(
         (sum, amount) => sum + Math.max(0, amount),
         0,
       );
+      const objectiveKey = sourceTrash
+        ? `resource-source-trash:${targetId}`
+        : `resource-trash:${targetId}`;
       return [
         {
           campaignId: compactCampaignId({
             ownerModuleId: "corp.punish_campaign",
-            objectiveKey: `resource-trash:${targetId}`,
+            objectiveKey,
           }),
           identity: {
             ownerModuleId: "corp.punish_campaign",
-            objectiveKey: `resource-trash:${targetId}`,
+            objectiveKey,
           },
           phase: "damage",
-          sourceDefinitionIds: [],
+          sourceDefinitionIds: sourceTrash ? [sourceTrash.definitionId] : [],
           actionIds: [candidate.actionId],
           initiatingSemanticActionType: candidate.semanticActionType,
           feasible: true,
-          guarantee: "visible_state_forced",
+          guarantee:
+            sourceTrash && !sourceTrash.rule.trashCannotBePrevented
+              ? "robust_but_reactive"
+              : "visible_state_forced",
           visibleTerminalProjection: false,
-          value: 400 + storedValue * 20,
-          evidenceCode:
-            storedValue > 0
+          value:
+            sourceTrash?.rule.kind === "corp_return_installed_runner_resource"
+              ? 230 + storedValue * 15 - sourceTrash.rule.cost.credits * 12
+              : 400 + storedValue * 20,
+          evidenceCode: sourceTrash
+            ? sourceTrash.rule.kind === "corp_return_installed_runner_resource"
+              ? "corp_engine_legal_paid_source_resource_return"
+              : "corp_engine_legal_paid_source_resource_trash"
+            : storedValue > 0
               ? "corp_tagged_runner_visible_credit_bank_trash"
               : "corp_tagged_runner_visible_resource_trash",
         },
@@ -915,6 +1063,23 @@ function preparationAndResourceTrashSignals(
           !corpFortTraceSupportPlacementIsPreferred(input, candidate)))
     )
       return [];
+    // A replacement in the same main slot adds no tag source. An install
+    // in a separate fort remains a distinct preparation for the same card.
+    if (
+      preparesTagSource &&
+      legalAction.type === "install_card" &&
+      legalAction.payload?.rootReplacement === "asset_to_asset" &&
+      input.playerView.servers
+        .find((server) => server.id === legalAction.payload?.serverId)
+        ?.root.some(
+          (card) =>
+            card.known &&
+            card.type === "asset" &&
+            card.definitionId === candidate.sourceDefinitionId,
+        )
+    )
+      return [];
+
     const stableSourceId =
       candidate.sourceCardInstanceId ?? candidate.sourceDefinitionId;
     const stablePurpose = preparesTagSource

@@ -139,40 +139,15 @@ it("natively chooses the funded maintenance variant in its Development plan and 
   replay(before, state);
 });
 
-it("natively resolves the reward opened by the funded completion without reusing its trashed source", () => {
+it("does not produce a draw decision or reusable maintenance quote when the paid source leaves", () => {
   const f = fixture(1, false, true);
-  f.state.cardInstances[f.sources[0]!]!.counters = { bit: 2 };
   f.state.runner.credits = 0;
-  let state = apply(f.state, repair(f.state, f.target, [2]));
-  const before = structuredClone(state);
-  const input = buildAiDecisionInput(state, "runner", {
-    difficulty: "hard",
-    ownDeckSnapshot: {
-      deckSnapshotId: "breakdown-reward",
-      side: "runner",
-      cards: runnerDeck.cards.map((c) => ({
-        cardId: c.id,
-        quantity: c.quantity,
-      })),
-    },
-  });
-  Object.assign(input, buildAiDecisionInputDto(input));
-  const decision = chooseAiAction(input);
-  const action = offer(state, (a) => a.actionId === decision.actionId);
-  expect(decision).toMatchObject({
-    fallbackUsed: false,
-    timeoutUsed: false,
-    selectedChoices: {
-      choiceId: state.pendingChoice!.choiceId,
-      selectedOptionIds: ["draw"],
-    },
-  });
-  expect(
-    decision.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId,
-  ).toBe("runner.develop_board_and_hand");
-  state = apply(state, action, decision.selectedChoices);
+  const state = apply(f.state, repair(f.state, f.target, [2]));
   expect(state.pendingChoice).toBeUndefined();
   expect(state.runner.heap).toContain(f.sources[0]);
-  expect(state.runner.grip).toHaveLength(before.runner.grip.length + 2);
-  replay(before, state);
+  expect(state.runner.grip).toEqual(f.state.runner.grip);
+  expect(
+    getLegalActions(state, "runner").some((a) => a.type === "repair_card"),
+  ).toBe(false);
+  replay(f.state, state);
 });

@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action: Place 1 program or hardware from your hand face up on this card as a spare part, if there is no spare part here.\nThe spare part is not installed; its abilities are inactive.\nAt the start of your next turn, choose for that spare part: Remove it from the game and gain 4 credits; install it without spending an additional action, paying 2 credits less (minimum 0 credits); or return it to your hand.\nWhen this card ceases to be installed, put its remaining spare part into your heap.",
+      "1 action: Place 1 program or hardware from your hand face up here as a spare part (limit 1).\nAt the start of your next turn, install it for 2 credits less without spending an action, or remove it from the game and gain 4 credits.\nIf this card leaves play, put its spare part into your heap.",
     localizations: {
+      fr: {
+        title: "Marché gris du périphérique",
+        rulesText:
+          "1 action : Placez ici 1 programme ou matériel de votre main, face visible, comme pièce de rechange (limite 1).\nAu début de votre prochain tour, installez-le pour 2 crédits de moins sans dépenser d’action, ou retirez-le de la partie et gagnez 4 crédits.\nSi cette carte quitte le jeu, placez sa pièce dans votre tas.",
+      },
       de: {
         title: "Graumarkt am Ring",
         rulesText:
-          "1 Aktion: Lege 1 Programm oder Hardware aus deiner Hand offen als Ersatzteil auf diese Karte, falls hier kein Ersatzteil liegt.\nDas Ersatzteil ist nicht installiert; seine Fähigkeiten sind inaktiv.\nZu Beginn deines nächsten Zuges wähle für dieses Ersatzteil: Entferne es aus dem Spiel und erhalte 4 Credits; installiere es ohne zusätzliche Aktion mit 2 Credits Rabatt (Minimum 0 Credits); oder nimm es auf die Hand.\nWenn diese Karte die Installation verlässt, lege ihr verbliebenes Ersatzteil in deinen Heap.",
+          "1 Aktion: Lege 1 Programm oder 1 Hardware aus deiner Hand offen als Ersatzteil hier ab (max. 1).\nZu Beginn deines nächsten Zuges installiere es ohne Aktion mit 2 Credits Rabatt oder entferne es aus dem Spiel und erhalte 4 Credits.\nVerlässt diese Karte die Installation, kommt ihr Ersatzteil in deine Ablage.",
       },
     },
   },
@@ -56,6 +61,7 @@ export const cardSpec = {
       actions: 1,
       resolveAt: "next_owner_turn_start",
       saleCredits: 4,
+      decline: "none",
       installDiscount: 2,
       installActions: 0,
       onSourceLeave: "return_to_heap",

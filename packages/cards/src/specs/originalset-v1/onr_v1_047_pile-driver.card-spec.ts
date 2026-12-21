@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[3]: Break up to four wall subroutines on a single piece of ice.\n\n[1]: +1 strength.\n\nWhenever you use Pile Driver’s break-walls subroutine, lose a total of [3] from stealth cards.",
     localizations: {
+      fr: {
+        title: "Marteau-batteur",
+        rulesText:
+          "[3]: Neutralisez jusqu’à quatre routines de Mur sur une seule glace.\n\n[1]: +1 en force.\n\nChaque fois que vous utilisez la capacité de « Marteau-batteur » qui neutralise des routines de Mur, perdez au total [3] sur vos cartes Furtivité.",
+      },
       de: {
         title: "Pfahlramme",
         rulesText:

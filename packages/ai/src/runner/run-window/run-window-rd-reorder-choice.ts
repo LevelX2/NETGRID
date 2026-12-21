@@ -22,15 +22,39 @@ export function runnerRdReorderWindow(
   if (!choice?.source.startsWith("pre_access.top_rd_reorder_prefix:")) return;
   const action = exactCurrentChoiceAction(input, choice);
   if (!action) throw Error("private_rd_order_action_missing");
-  runnerRdReorderOptions(input, action);
+  const options = runnerRdReorderOptions(input, action);
   const q = currentPrivateRdOrderQuote(input, action);
+  // A known root can offer trash/decline before the facedown root.
+  // If every deterministic branch still stops there, only rank prefix exposure.
+  const hiddenRoot =
+    q.complete &&
+    q.knownAccessCount > 0 &&
+    input.playerView.servers.some(
+      (s) => s.id === "rd" && s.root.some((c) => !c.known),
+    ) &&
+    q.outcomes.length > 0 &&
+    q.outcomes.every(({ result }) => stopsAtUnknownAccess(result));
+  const exposure = new Map(
+    options.map((o) => [
+      o.id,
+      o.card!.type === "agenda" ? o.card!.agendaPoints! : 0,
+    ]),
+  );
+  const byExposure = hiddenRoot
+    ? q.outcomes.slice().sort((a, b) =>
+        compareProgress(
+          a.order.map((id) => exposure.get(id)!),
+          b.order.map((id) => exposure.get(id)!),
+        ),
+      )[0]!.order
+    : undefined;
   const known = q.complete
     ? q.outcomes.flatMap((o, index) => {
         const result = assessKnownAccessTree(o.result);
         return result ? [{ order: o.order, result, index }] : [];
       })
     : [];
-  if (!known.length && q.optionIds.length !== 1)
+  if (!hiddenRoot && !known.length && q.optionIds.length !== 1)
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
       side: input.side,
       stateVersion: input.playerView.stateVersion,
@@ -45,7 +69,11 @@ export function runnerRdReorderWindow(
     (a, b) => compareOutcome(a.result, b.result) || a.index - b.index,
   )[0];
   // A single legal permutation is mandatory; it needs no forecast or payoff.
-  const order = q.optionIds.length === 1 ? q.optionIds : selected!.order;
+  const order = hiddenRoot
+    ? byExposure!
+    : q.optionIds.length === 1
+      ? q.optionIds
+      : selected!.order;
   const { root } = boundOwner(input, previous),
     windowId = `run:${q.runId}`;
   return {
@@ -58,8 +86,9 @@ export function runnerRdReorderWindow(
     }),
     semanticActionTypes: ["choice.resolve"],
     purposeCode: "assess_private_rd_reorder",
-    evidenceCode:
-      q.optionIds.length === 1
+    evidenceCode: hiddenRoot
+      ? "runner_private_order_visible_agendas_behind_hidden_root"
+      : q.optionIds.length === 1
         ? "runner_private_order_has_one_legal_permutation"
         : "runner_private_order_uses_native_access_survival_and_payment",
     actionAssessments: {
@@ -67,8 +96,12 @@ export function runnerRdReorderWindow(
         admissible: true,
         binding: "current_window",
         value: 100,
-        evidenceCodes:
-          q.optionIds.length === 1
+        evidenceCodes: hiddenRoot
+          ? [
+              "hidden_root_information_boundary",
+              "visible_prefix_agenda_exposure",
+            ]
+          : q.optionIds.length === 1
             ? ["single_legal_permutation"]
             : ["native_known_access_outcomes", "private_order_owner_assessed"],
       },
@@ -82,6 +115,15 @@ export function runnerRdReorderWindow(
       selectedOptionIds: [...order],
     },
   };
+}
+
+function stopsAtUnknownAccess(node: RunnerKnownAccessTree): boolean {
+  if (node.kind === "unknown") return node.reason === "unknown_access";
+  return (
+    node.kind === "runner_choice" &&
+    node.children.length > 0 &&
+    node.children.every(stopsAtUnknownAccess)
+  );
 }
 
 /** The owner chooses controllable continuations and retains the worst possible

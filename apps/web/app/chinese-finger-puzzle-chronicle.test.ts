@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { createTranslator } from "use-intl/core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import * as transferRules from "../../../packages/engine/src/ability-engine/strength-transfer-rule";
@@ -126,7 +127,9 @@ describe.each(strengthCounterCards)(
                 acid: "Säuremarker",
                 leech: "Egelmarker",
               }[counterType]
-            : counterLabel;
+            : locale === "fr" && counterType === "leech"
+              ? testCardTitle(1029, locale)
+              : counterLabel;
         const original = transferRules.strengthTransferRule,
           rule = original(definitionId)!;
         vi.spyOn(transferRules, "strengthTransferRule").mockImplementation(

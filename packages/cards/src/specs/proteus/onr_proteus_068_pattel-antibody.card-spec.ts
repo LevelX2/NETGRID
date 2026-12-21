@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "When Runner accesses Pattel Antibody, you may pay [3] to put a Pattel counter on all installed icebreakers, even if Pattel Antibody is not installed. Ignore this effect if Runner accesses Pattel Antibody from the Archives. Each Pattel counter on an icebreaker reduces its strength by 1. If Pattel Antibody is accessed from R&D, Runner must show it to you.",
     localizations: {
+      fr: {
+        title: "Anticorps Pattel",
+        rulesText:
+          "Lorsque le Runner accède à Anticorps Pattel, vous pouvez payer [3] pour placer un pion Pattel sur chaque brise-glace installé, même si cette carte n’est pas installée. Ignorez cet effet si le Runner accède à cette carte depuis les Archives. Chaque pion Pattel réduit de 1 la force du brise-glace qui le porte. Si le Runner accède à cette carte depuis la R&D, il doit vous la montrer.",
+      },
       de: {
         title: "Pattel-Antikörper",
         rulesText:

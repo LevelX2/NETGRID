@@ -101,9 +101,13 @@ export type VisibleCard = {
   rezCost?: number;
   baseLink?: number;
   rezzed?: boolean;
+  /** Public engine fact for a previously rezzed ICE bound to a temporary turn lock. */
+  temporaryTurnRezLocked?: true;
+
   /** Unrezzed remote root visible to both players while faceup or under persistent fort exposure. */
   publiclyExposedInRoot?: true;
   advancementCounters?: number;
+  /** Current effective difficulty for a known Agenda, including modifiers. */
   advancementRequirement?: number;
   /** Effective requirement minus printed requirement. Present for known remote-root agendas with a nonzero change. */
   agendaDifficultyModifier?: number;
@@ -123,6 +127,10 @@ export type VisibleCard = {
    * it differs from strength; absence means unchanged strength. Retains hosted,
    * counter, turn and run modifiers; known installed Runner programs only. */
   strengthAfterEncounter?: number;
+  /** Positive excess wear hidden by the strength floor. Absent means zero.
+   * The boundary value excludes expiring pumps and encounter modifiers. */
+  strengthDebt?: number;
+  strengthDebtAfterEncounter?: number;
   /** Current conditional encounter contribution, included in strength.
    * Explicit zero when the public rig contains a conditional strength source. */
   conditionalEncounterStrength?: number;
@@ -139,14 +147,25 @@ export type VisibleCard = {
   /** Explicit run-scoped state for breakers with a run-start random strength. */
   randomRunStrengthState?: VisibleRunStartRandomStrengthState;
   agendaPoints?: number;
+  runnerAgendaSubtypeStealBonus?: 1;
   trashCost?: number;
   counters?: Partial<Record<CounterType, number>>;
   counterDisplays?: CounterDisplay[];
+  /** Active public funds payable only after success at the matching destination. */
+  runnerCentralRunCreditBanks?: CardInstance["runnerCentralRunCreditBanks"];
   maintenance?: true;
   tapped?: boolean;
   concealed?: boolean;
   hiddenRunnerResource?: boolean;
   hostedOn?: CardInstanceId;
+  orderedHostedPrograms?: Array<{
+    instanceId: CardInstanceId;
+    definitionId: CardDefinitionId;
+    title: string;
+    inPlay: boolean;
+  }>;
+  /** Active host with openly known occupied slots but no public inactive identities. */
+  deckHost?: { capacity: 2; activeDeckCount: number; parkedDeckCount: number };
   hostedOnLabel?: string;
   iceReserve?: CardInstance["iceReserve"];
   programReserve?: CardInstance["programReserve"];

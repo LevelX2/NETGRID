@@ -14,6 +14,12 @@ export const cardSpec = {
       "When you score this agenda, gain 2 credits for each agenda point in your score area after scoring it, including this agenda’s point.",
     flavorText: "“We’ll discuss the next contract on the way.”",
     localizations: {
+      fr: {
+        title: "Le prochain gros contrat",
+        rulesText:
+          "Lorsque vous marquez cet Agenda, gagnez 2 crédits par point d’Agenda dans votre zone de score après l’avoir marqué, y compris le point de cet Agenda.",
+        flavorText: "« Nous parlerons du prochain contrat en route. »",
+      },
       de: {
         title: "Der nächste Großauftrag",
         rulesText:

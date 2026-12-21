@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Démonstration de théorème",
+        rulesText:
+          "Si le Runner accède à « Démonstration de théorème », il ne marque pas cet Agenda. Il peut à la place l’installer comme programme de 2 MU doté de la capacité « A: Marquez Démonstration de théorème ». Retirez ce programme de la partie s’il quitte le jeu de toute autre façon.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("score_source_as_agenda"),
+            actionLabel: "Marquer comme Agenda",
+          },
+        ],
+      },
       de: {
         title: "Theorembeweis",
         rulesText:

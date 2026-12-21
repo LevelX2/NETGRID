@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type {
@@ -52,7 +53,7 @@ export function currentCorpRootToHqQuote(
   const q = validateCorpRootToHqQuote(action);
   if (!q) return;
   const fort = input.playerView.servers.find((s) => s.id === q.targetServerId);
-  const expectedTargets = (fort?.root ?? []).filter(
+  const expectedTargets = visibleInstalledRoot(fort).filter(
     (c) =>
       c.instanceId !== q.sourceCardInstanceId &&
       c.known &&
@@ -65,7 +66,7 @@ export function currentCorpRootToHqQuote(
       ? input.playerView.own.gripOrHq.find(
           (c) => c.instanceId === q.sourceCardInstanceId,
         )
-      : fort?.root.find((c) => c.instanceId === q.sourceCardInstanceId);
+      : visibleInstalledRoot(fort).find((c) => c.instanceId === q.sourceCardInstanceId);
   if (
     input.side !== "corp" ||
     !actionMatchesCurrentDecision(input, action) ||
@@ -78,13 +79,13 @@ export function currentCorpRootToHqQuote(
     q.sourceRezzed !== (source.rezzed === true) ||
     q.sourceInMaintenance !== (source.maintenance === true) ||
     JSON.stringify(q.rootOrder) !==
-      JSON.stringify(fort?.root.map((c) => c.instanceId) ?? []) ||
+      JSON.stringify(visibleInstalledRoot(fort).map((c) => c.instanceId)) ||
     JSON.stringify(q.iceOrder) !==
       JSON.stringify(fort?.ice.map((c) => c.instanceId) ?? []) ||
     (q.complete &&
       (q.targets.length !== expectedTargets.length ||
         q.targets.some((t) => {
-          const c = fort?.root.find((c) => c.instanceId === t.cardInstanceId);
+          const c = visibleInstalledRoot(fort).find((c) => c.instanceId === t.cardInstanceId);
           return (
             !c?.known ||
             c.definitionId !== t.definitionId ||
@@ -203,7 +204,7 @@ export function corpRootToHqPreparationSignal(
     })
     .filter((v) => v > 0);
   // One ready copy per worthwhile receiver is sufficient on the current board.
-  const readyCopies = (fort?.root ?? []).filter(
+  const readyCopies = visibleInstalledRoot(fort).filter(
     (c) =>
       c.instanceId !== q.sourceCardInstanceId &&
       c.rezzed &&
@@ -244,15 +245,19 @@ export function corpRootToHqPreparationSignal(
   };
 }
 
-/** A complete native repair quote can have no currently funded preservation
- * need. Defense owns that decline just as it owns a productive repair head.
- * Incomplete quotes are not converted into a negative assessment. */
-export function corpRootToHqRepairRejectionEvidence(
+/** Defense owns the decision to defer an optional repair even when the
+ * Runner's access budget cannot be quoted from the current visible state. */
+export function corpRootToHqRepairDisposition(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   scoreProjects: readonly CorpScoreProjectSignal[],
   allocation?: CorpCentralDefenseAllocation,
-): string | undefined {
+):
+  | {
+      classification: "explicitly_nonproductive" | "assessment_unknown";
+      evidenceCode: string;
+    }
+  | undefined {
   if (
     candidate.actionType !== "repair_card" ||
     !isCorpRootToHqSource(candidate.sourceDefinitionId)
@@ -264,10 +269,55 @@ export function corpRootToHqRepairRejectionEvidence(
   if (!action) return failBinding(input, candidate.actionId, "repair_action");
   const quote = currentCorpRootToHqQuote(input, action);
   if (!quote) return failBinding(input, candidate.actionId, "repair_quote");
-  if (!quote.complete) return;
+  if (!quote.complete) {
+    if (quote.reason !== "unproven_runner_visibility") return;
+    if (
+      candidate.sourceCardInstanceId !== quote.sourceCardInstanceId ||
+      candidate.sourceDefinitionId !== quote.sourceDefinitionId ||
+      !quote.sourceInMaintenance ||
+      candidate.costProfile.costKnownStatus !== "known" ||
+      candidate.costProfile.additionalCosts.length ||
+      candidate.costProfile.creditCost !== quote.currentCost.credits ||
+      candidate.costProfile.clickCost !== quote.currentCost.clicks
+    )
+      return failBinding(input, candidate.actionId, "repair_quote_binding");
+    const fort = input.playerView.servers.find(
+      (server) => server.id === quote.targetServerId,
+    );
+    if (!fort) return;
+    const otherRoot = visibleInstalledRoot(fort).filter(
+      (card) => card.instanceId !== quote.sourceCardInstanceId,
+    );
+    if (
+      !otherRoot.every(
+        (card) =>
+          card.known &&
+          card.owner === "corp" &&
+          card.controller === "corp" &&
+          card.type !== undefined,
+      )
+    )
+      return;
+    if (
+      !otherRoot.some((card) => ["agenda", "asset", "node"].includes(card.type!))
+    )
+      return {
+        classification: "explicitly_nonproductive",
+        evidenceCode:
+          "corp_root_to_hq_repair_has_no_current_preservation_receiver",
+      };
+    return {
+      classification: "assessment_unknown",
+      evidenceCode: "corp_root_to_hq_repair_deferred_unproven_runner_visibility",
+    };
+  }
   if (
     corpRootToHqPreparationSignal(input, candidate, scoreProjects, allocation)
   )
     return;
-  return "corp_root_to_hq_repair_has_no_current_funded_preservation_need";
+  return {
+    classification: "explicitly_nonproductive",
+    evidenceCode:
+      "corp_root_to_hq_repair_has_no_current_funded_preservation_need",
+  };
 }

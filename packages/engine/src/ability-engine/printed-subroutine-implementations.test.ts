@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { capabilityKey } from "@netgrid/cards/engine";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -6,6 +7,7 @@ import type {
 } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 import { cardImplementationCoverageForDefinitionId } from "../card-implementations/coverage";
+import type { CardPrintedSubroutineImplementation } from "./definition-types";
 import {
   printedSubroutineDefinitionForImplementation,
   printedSubroutinesForCardImplementation,
@@ -24,6 +26,116 @@ function runtimePrintedSubroutines(
 }
 
 describe("printed subroutine implementations", () => {
+  it.each(
+    [true, false].flatMap((preventable) =>
+      (["net", "brain"] as const).flatMap((damageType) =>
+        [1, 3].map((amount) => ({ preventable, damageType, amount })),
+      ),
+    ),
+  )(
+    "preserves damage parameters: $damageType, $amount, preventable=$preventable",
+    ({ damageType, amount, preventable }) => {
+      expect(
+        printedSubroutineDefinitionForImplementation(
+          { id: 3474921859 } as CardDefinition,
+          { kind: "damage", damageType, amount, preventable, text: "Damage." },
+          2,
+        ),
+      ).toEqual({
+        id: "2",
+        provenance: ["p", 3474921859, 2],
+        type: "do_damage",
+        damageType: damageType === "brain" ? "core" : "net",
+        amount,
+        preventable,
+      });
+    },
+  );
+
+  it.each([true, false])(
+    "preserves preventable=%s for a derived damage amount",
+    (preventable) => {
+      const subroutine = {
+        capabilityKey: capabilityKey("derived_damage"),
+        kind: "damage",
+        damageType: "net",
+        amount: {
+          kind: "derived",
+          source: "relative_ice_dynamic_damage",
+          ownerCapabilityKey: capabilityKey("damage_owner"),
+        },
+        preventable,
+        text: "Damage.",
+      } as const;
+      expect(
+        printedSubroutineDefinitionForImplementation(
+          { id: 3474921859 } as CardDefinition,
+          subroutine,
+          0,
+        ),
+      ).toMatchObject({
+        type: "do_damage",
+        damageType: "net",
+        preventable,
+        derivedAmount: {
+          kind: "relative_ice_dynamic_damage",
+          ownerCapabilityKey: "damage_owner",
+        },
+      });
+    },
+  );
+
+  it.each([undefined, "false", 0])(
+    "rejects non-boolean printed damage preventability: %s",
+    (preventable) => {
+      expect(() =>
+        printedSubroutineDefinitionForImplementation(
+          { id: 3474921859 } as CardDefinition,
+          {
+            kind: "damage",
+            damageType: "net",
+            amount: 1,
+            preventable,
+            text: "Damage.",
+          } as unknown as CardPrintedSubroutineImplementation,
+          0,
+        ),
+      ).toThrow("Printed damage subroutines require boolean preventability.");
+    },
+  );
+
+  it("registers the RIP unpreventable ICE with independent printed routines", () => {
+    expect(runtimePrintedSubroutines(1113)).toEqual([
+      expect.objectContaining({ type: "trash_installed_program" }),
+      expect.objectContaining({
+        type: "do_damage",
+        damageType: "core",
+        amount: 1,
+        preventable: false,
+      }),
+      expect.objectContaining({
+        type: "do_damage",
+        damageType: "net",
+        amount: 1,
+        preventable: false,
+      }),
+    ]);
+    expect(runtimePrintedSubroutines(1127)).toEqual([
+      expect.objectContaining({
+        type: "do_damage",
+        damageType: "net",
+        amount: 1,
+        preventable: false,
+      }),
+      expect.objectContaining({ type: "end_the_run" }),
+    ]);
+    for (const id of [1113, 1127]) {
+      expect(CARD_DEFINITIONS_BY_ID[id]?.implementationStatus).toBe(
+        "playable_mvp",
+      );
+    }
+  });
+
   it("maps pay-or-end-run printed subroutines with variable amounts", () => {
     const definition = {
       id: 3474921859,

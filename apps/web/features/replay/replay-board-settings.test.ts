@@ -8,6 +8,7 @@ import {
 describe("replay board settings", () => {
   it("starts a fresh browser profile with image tooltips and a simple chronicle", () => {
     expect(loadReplayBoardSettings(() => null)).toMatchObject({
+      fortColumns: true,
       cardTooltipMode: "image",
       cardLanguage: "en",
       cardImageSourcePreference: "netgrid",
@@ -19,11 +20,13 @@ describe("replay board settings", () => {
   it("preserves explicitly saved alternative presentation settings", () => {
     const storage = new Map([
       ["netgrid.cardTooltipSettings.v1", JSON.stringify({ mode: "enhanced" })],
+      ["netgrid.gameplaySettings.v1", JSON.stringify({ fortColumns: false })],
       ["netgrid.chronicleDetailMode.v1", "full"],
     ]);
     expect(
       loadReplayBoardSettings((key) => storage.get(key) ?? null),
     ).toMatchObject({
+      fortColumns: false,
       cardTooltipMode: "enhanced",
       chronicleDetailMode: "full",
     });
@@ -56,6 +59,7 @@ describe("replay board settings", () => {
           topbarStickyEnabled: false,
           cyberspaceBackgroundEnabled: false,
           fortColumns: true,
+          iceOverlap: 35,
           resourceStripMode: "off",
         }),
       ],
@@ -71,6 +75,7 @@ describe("replay board settings", () => {
       cyberspaceBackgroundEnabled: false,
       cardLanguage: "en",
       fortColumns: true,
+      iceOverlap: 35,
       cardImageSourcePreference: "personal",
       resourceStripMode: "off",
       showSetBadges: false,

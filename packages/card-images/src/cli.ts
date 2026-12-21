@@ -109,7 +109,7 @@ export async function runCardImageCli(args: readonly string[]): Promise<void> {
     return;
   }
   throw new Error(
-    "Aufruf: card-images template --output <datei> [--set <setId>] [--side runner|corp] [--missing-only], card-images import --file <datei> [--dry-run] [--on-existing fail|skip|replace], card-images import-https --file <datei> --confirm-rights [--dry-run] [--on-existing fail|skip|replace], card-images pack-template --profile originalset|proteus|classic [--replace], card-images pack-build --profile originalset|proteus|classic --file <datei> [--format directory|zip] [--replace] oder card-images pack-import (--directory <paket> | --zip <paket.zip>) [--collection personal] [--dry-run] [--on-existing fail|skip|replace]",
+    "Aufruf: card-images template --output <datei> [--set <setId>] [--side runner|corp] [--missing-only], card-images import --file <datei> [--dry-run] [--on-existing fail|skip|replace], card-images import-https --file <datei> --confirm-rights [--dry-run] [--on-existing fail|skip|replace], card-images pack-template --profile <profileId> [--replace], card-images pack-build --profile <profileId> --file <datei> [--format directory|zip] [--replace] oder card-images pack-import (--directory <paket> | --zip <paket.zip>) [--collection personal] [--dry-run] [--on-existing fail|skip|replace]",
   );
 }
 

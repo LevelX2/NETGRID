@@ -21,7 +21,8 @@ import type { GameState } from "../../../packages/shared/src/index";
 import { authoredCardSpecByDefinitionId } from "../../../packages/cards/src/editor/index";
 
 import { fixture, install, select, rez, offered, act, hybrid } from "./fixture";
-import { toRunnerTurnFromCorpMain } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { cardCounter, addCardCounter } from "../../../packages/engine/src/game/state/turn-flags-counters";
+import { toRunnerTurnFromCorpMain, apply, applyChoices } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 function replay(before: GameState, after: GameState) {
   const r = replayEvents(before, after.eventLog.slice(before.eventLog.length));
@@ -51,7 +52,7 @@ describe("Calibration Station", () => {
         "code_gate",
       ]);
       expect(getPlayerView(s, "runner").pendingChoice).toBeUndefined();
-      expect(s.corp.credits).toBe(98);
+      expect(s.corp.credits).toBe(96);
       const action = offered(s, (a) => a.type === "resolve_choice"),
         hash = hashState(s);
       for (const ids of [[], ["barrier"], ["wall", "sentry"]]) {
@@ -97,16 +98,17 @@ describe("Calibration Station", () => {
     },
   );
 
-  it("adds matching copies once each, respects type/fort/activity, floors at zero and fails closed on a missing binding", () => {
+  it("limits copies per fort and respects type, fort, active condition, zero floor and exact binding", () => {
     const f = fixture();
-    let s = f.s;
-    const sources: string[] = [];
-    for (const subtype of ["wall", "sentry", "wall"]) {
-      const i = install(s);
-      s = select(rez(i.s, i.source), subtype);
-      sources.push(i.source);
-    }
-    expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(2);
+    const { s: installed, source } = install(f.s);
+    let s = select(rez(installed, source), "wall");
+    const another = s.corp.hq.find((id) => s.cardInstances[id]?.definitionId === 672)!;
+    expect(getLegalActions(s, "corp").some((a) =>
+      a.type === "install_card" && a.source === another && a.payload?.serverId === "hq")).toBe(false);
+    s = act(s, offered(s, (a) =>
+      a.type === "install_card" && a.source === another && a.payload?.serverId === "rd"));
+    s = select(rez(s, another), "wall");
+    expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(4);
     s.cardInstances[f.multi]!.rezzed = true;
     s.cardInstances[f.multi]!.variableIceState = {
       family: "alternate_subtype",
@@ -115,16 +117,16 @@ describe("Calibration Station", () => {
       selectedSubtypes: ["wall", "sentry"],
     };
     expect(quoteCorpRezCost(s, f.multi).finalCredits).toBe(
-      Math.max(0, hybrid.rezCost! - 6),
+      Math.max(0, hybrid.rezCost! - 2),
     );
     expect(quoteCorpRezCost(s, f.low).finalCredits).toBe(0);
     const credits = s.corp.credits;
-    const off = s.cardInstances[sources[0]!]!;
+    const off = s.cardInstances[source]!;
     off.rezzed = false;
-    expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(4);
+    expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(6);
     off.rezzed = true;
     off.maintenance = true;
-    expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(4);
+    expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(6);
     delete off.maintenance;
     const hq = s.corp.servers.find((x) => x.id === "hq")!,
       rd = s.corp.servers.find((x) => x.id === "rd")!;
@@ -135,15 +137,50 @@ describe("Calibration Station", () => {
       zone: "serverIce",
       serverId: "rd",
     };
-    expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(6);
+    expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(4);
     expect(s.corp.credits).toBe(credits);
     delete off.selectedSubtype;
-    expect(() => requireCorpRezSubtype(s, sources[0]!)).toThrow(
+    expect(() => requireCorpRezSubtype(s, source)).toThrow(
       /binding_missing_or_invalid/,
     );
     expect(() => quoteCorpRezCost(s, f.low)).toThrow(
       /binding_missing_or_invalid/,
     );
+  });
+
+  it.each([false, true])("offers a private optional local repair at Corp start (choose repair: %s)", (repair) => {
+    const f = fixture();
+    const { s: installed, source } = install(f.s);
+    let s = select(rez(installed, source), "wall");
+    addCardCounter(s, f.low, "strain", 2);
+    const offFort = putCorpIceOnServer(s, "rd", f.s.cardInstances[f.target]!.definitionId);
+    addCardCounter(s, offFort, "strain", 1);
+    // This ICE's printed subtype is Wall, but it currently binds Code Gate.
+    const other = s.cardInstances[f.multi]!;
+    other.rezzed = true;
+    other.faceup = true;
+    other.variableIceState = {
+      family: "alternate_subtype", additionalCostPaid: 0, value: 1,
+      selectedSubtypes: ["code_gate"],
+    };
+    addCardCounter(s, f.multi, "strain", 1);
+    const before = structuredClone(s);
+    for (const side of ["corp", "runner"] as const) {
+      s = apply(s, side, (a) => a.type === "end_turn");
+      while (s.pendingChoice?.source === "discard_phase") {
+        const { options, minSelections } = s.pendingChoice;
+        s = applyChoices(s, s.pendingChoice.side, options.slice(0, minSelections).map((o) => String(o.id)));
+      }
+    }
+    expect(s.pendingChoice?.source).toBe("corp_start.subtype_strain_repair");
+    expect(s.pendingChoice?.options.map((o) => o.id)).toEqual(["decline", `repair:${f.low}`]);
+    expect(getPlayerView(s, "runner").pendingChoice).toBeUndefined();
+    s = select(s, repair ? `repair:${f.low}` : "decline");
+    expect(cardCounter(s, f.low, "strain")).toBe(repair ? 1 : 2);
+    expect(cardCounter(s, offFort, "strain")).toBe(1);
+    expect(s.pendingChoice).toBeUndefined();
+    expect(getLegalActions(s, "corp").some((a) => a.type === "mandatory_draw")).toBe(true);
+    replay(before, s);
   });
 
   it("chooses afresh on every re-rez; repair and movement retain the active setting", () => {
@@ -319,7 +356,7 @@ describe("Calibration Station", () => {
     expect(spec.identity.title).toBe("Calibration Station");
     expect(spec.text.localizations?.de?.title).toBe("Kalibrierstation");
     expect(spec.engine.characteristics.numeric).toMatchObject({
-      rezCost: 2,
+      rezCost: 4,
       trashCost: 3,
     });
     expect(spec.engine.unique).toBeUndefined();

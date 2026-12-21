@@ -1,3 +1,4 @@
+import { createRuntimeCardsById } from "@netgrid/catalog";
 import { describe, expect, it } from "vitest";
 
 import { cardRulesText } from "./card-rule-translations";
@@ -33,6 +34,12 @@ describe("translated card rules in text tooltips", () => {
     ).toContain("piratage");
   });
 
+  it("sends the Runner to the outermost rezzed ICE on Trapdoor", () => {
+    expect(
+      cardRulesText({ definitionId: 18, englishRulesText, locale: "fr" }),
+    ).toContain("rencontre la glace rezzée la plus extérieure");
+  });
+
   it("falls back to English for unsupported locales or missing translations", () => {
     expect(
       cardRulesText({
@@ -62,14 +69,15 @@ describe("translated card rules in text tooltips", () => {
         localizations,
       }),
     ).toBe("Text aus der CardSpec.");
+    const bay = createRuntimeCardsById()[650]!;
     expect(
       cardRulesText({
-        definitionId: 650,
-        englishRulesText,
+        definitionId: bay.catalogCardId,
+        englishRulesText: bay.text,
         locale: "fr",
-        localizations,
+        localizations: bay.localizations,
       }),
-    ).toBe(englishRulesText);
+    ).toContain("+1 à la taille maximale de votre main.");
     expect(
       cardRulesText({
         definitionId: undefined,

@@ -11,6 +11,31 @@ import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { selectedCorpDiscardChoiceOptionIds } from "./corp-discard-choice-selection";
 
 describe("selectedCorpDiscardChoiceOptionIds", () => {
+  it("limits open Archives losses under concealed pressure while keeping required routes", () => {
+    const input = discardInput([agenda("a", 2), operation("b")], { count: 1 });
+    Object.assign(input.playerView.own, { maxHandSize: 1 });
+    Object.assign(input.playerView.opponent, {
+      rig: [{ instanceId: "hidden", known: false }],
+    });
+    const choice = input.playerView.pendingChoice!;
+    const select = (requiredCardIds: Set<string>) =>
+      selectedCorpDiscardChoiceOptionIds(
+        input,
+        choice,
+        choice.options,
+        (_input, c) => ({
+          total: c.type === "agenda" ? -1000 : 0,
+          planDisposition: "redundant",
+        }),
+        { requiredCardIds },
+      );
+    expect(select(new Set())).toMatchObject({
+      exposedAgendaPoints: 0,
+      selectedOptionIds: ["option-b"],
+    });
+    expect(select(new Set(["b"]))?.selectedOptionIds).toEqual(["option-a"]);
+  });
+
   it("compares the once-per-batch reward with keep value and preserves required routes", () => {
     const input = discardInput(
       [

@@ -11,26 +11,37 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Your maximum hand size is increased by 1.\nOverload: 1 action: Draw 4 cards.\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: 1 overload counter on this card; no active abilities.)",
+      "Your maximum hand size is increased by 1.\nOverload: 1 action: Draw 3 cards.\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: 1 overload counter on this card; no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_draw_cards",
         ),
-        actionLabel: "Draw 4 cards",
+        actionLabel: "Draw 3 cards",
       },
     ],
     localizations: {
+      fr: {
+        title: "Boîte de réception zéro",
+        rulesText:
+          "La taille maximale de votre main augmente de 1.\nSurcharge : 1 action : Piochez 3 cartes.\nMaintenance : 1 action + 2 crédits : Retirez le pion Surcharge.\n\n(Surcharge : 1 pion Surcharge sur cette carte ; aucune capacité active.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_runner_main_draw_cards"),
+            actionLabel: "Piocher 3 cartes",
+          },
+        ],
+      },
       de: {
         title: "Briefkasten Null",
         rulesText:
-          "Deine maximale Handgröße ist um 1 erhöht.\nÜberlastung: 1 Aktion: Ziehe 4 Karten.\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "Deine maximale Handgröße ist um 1 erhöht.\nÜberlastung: 1 Aktion: Ziehe 3 Karten.\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
               "abilities_activated_runner_main_draw_cards",
             ),
-            actionLabel: "Ziehe 4 Karten",
+            actionLabel: "Ziehe 3 Karten",
           },
         ],
       },
@@ -52,7 +63,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 2,
+        installCost: 0,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -92,7 +103,7 @@ export const cardSpec = {
           {
             kind: "draw_cards",
             recipient: "controller",
-            amount: 4,
+            amount: 3,
             visibility: "public",
           },
         ],

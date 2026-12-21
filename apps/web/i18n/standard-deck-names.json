@@ -1,0 +1,697 @@
+{
+  "standard_corp_express_shutdown": {
+    "de": "Express-Abschaltung",
+    "en": "Express Shutdown",
+    "fr": "Coupure express"
+  },
+  "standard_corp_cheap_bag_tricks": {
+    "de": "Trickkiste zum Spartarif",
+    "en": "Cheap Bag of Tricks",
+    "fr": "Des tours à petit prix"
+  },
+  "standard_corp_chrome_rush_bureau": {
+    "de": "Büro für Chrom-Offensiven",
+    "en": "Chrome Rush Bureau",
+    "fr": "Bureau des offensives chromées"
+  },
+  "standard_classic_corp_remote_lab_deflection_2026_07_01": {
+    "de": "Classic-Korp: Umleitung ins Außenlabor",
+    "en": "Classic Corp - Remote Lab Deflection",
+    "fr": "Corpo Classic : détournement vers le labo distant"
+  },
+  "standard_classic_corp_superserum_control_grid_2026_07_01": {
+    "de": "Sperrbezirk",
+    "en": "Restricted Zone",
+    "fr": "Zone interdite"
+  },
+  "standard_corp_code_rot_bitte_eintreten_2026_07_16": {
+    "de": "CODE ROT: Bitte eintreten v2",
+    "en": "CODE RED: Please Come In v2",
+    "fr": "CODE ROUGE : Entrez donc v2"
+  },
+  "standard_corp_mr96xg94": {
+    "de": "Schnell entwickeln, Baby",
+    "en": "Fast Advance, Baby",
+    "fr": "Développement express, bébé"
+  },
+  "standard_corp_ivory_bastion": {
+    "de": "Elfenbeinbastion",
+    "en": "Ivory Bastion",
+    "fr": "Bastion d’ivoire"
+  },
+  "standard_corp_manhunt_pressure_bureau": {
+    "de": "Amt für verschärfte Fahndung",
+    "en": "Manhunt Pressure Bureau",
+    "fr": "Bureau de la traque"
+  },
+  "standard_corp_mph465dv": {
+    "de": "Mumie",
+    "en": "Mummy",
+    "fr": "La momie"
+  },
+  "standard_corp_neon_guillotine": {
+    "de": "Neonguillotine",
+    "en": "Neon Guillotine",
+    "fr": "Guillotine au néon"
+  },
+  "standard_corp_neon_escrow": {
+    "de": "Neon-Treuhand",
+    "en": "Neon Escrow",
+    "fr": "Séquestre au néon"
+  },
+  "standard_corp_original_speed_v10": {
+    "de": "Originaltempo v1.0",
+    "en": "Original Speed v1.0",
+    "fr": "Vitesse d’origine v1.0"
+  },
+  "standard_proteus_corp_hidden_node_control_2026_05_25": {
+    "de": "Proteus-Korp: Versteckter Knoten und Regionenfalle",
+    "en": "Proteus Korp - Hidden Node & Region Trap",
+    "fr": "Corpo Proteus : nœud caché et piège régional"
+  },
+  "standard_proteus_corp_variable_ice_gauntlet_2026_05_25": {
+    "de": "Proteus-Korp: Spießrutenlauf durch variables ICE",
+    "en": "Proteus Korp - Variable ICE Gauntlet",
+    "fr": "Corpo Proteus : le défilé des glaces variables"
+  },
+  "standard_corp_rent_to_own_war_engine": {
+    "de": "Kriegsmaschine auf Mietkauf",
+    "en": "Rent to Own War Engine",
+    "fr": "Machine de guerre en location-vente"
+  },
+  "standard_corp_shadoe_tag_bag": {
+    "de": "Shadoe: Markieren und ausschalten",
+    "en": "Shadoe Tag & Bag",
+    "fr": "Shadoe : marquer puis neutraliser"
+  },
+  "standard_corp_salazar_toll_road": {
+    "de": "Salazars Mautstraße",
+    "en": "Salazar Toll Road",
+    "fr": "Le péage de Salazar"
+  },
+  "standard_corp_siren_fortress": {
+    "de": "Sirens Festung",
+    "en": "Siren Fortress",
+    "fr": "La forteresse de Siren"
+  },
+  "standard_corp_syds_ice_pfandhaus_2026_07_09": {
+    "de": "Syds ICE-Pfandhaus",
+    "en": "Syd’s ICE Pawnshop",
+    "fr": "Le mont-de-piété de Syd : glaces en gage"
+  },
+  "standard_corp_mp1ddh7c": {
+    "de": "Der Korp-Meister",
+    "en": "The Korp Master",
+    "fr": "Le maître de la Corpo"
+  },
+  "standard_corp_tycho_ice_stack": {
+    "de": "Tychos ICE-Stapel",
+    "en": "Tycho Ice Stack",
+    "fr": "Tycho : glaces en cascade"
+  },
+  "standard_corp_mp6g9eku": {
+    "de": "Nachtschicht am Sperrwerk",
+    "en": "Night Shift at the Lock",
+    "fr": "Équipe de nuit au barrage"
+  },
+  "standard_runner_bit_denial_lock": {
+    "de": "Bit-Sperre",
+    "en": "Bit-Denial Lock",
+    "fr": "Verrouillage des bits"
+  },
+  "standard_runner_blink_pressure_rig": {
+    "de": "Blink-Rig auf Angriff",
+    "en": "Blink Pressure Rig",
+    "fr": "Rig Blink à l’offensive"
+  },
+  "standard_classic_runner_cybernetics_risk_rig_2026_07_01": {
+    "de": "Classic-Runner: Cyberware auf Risiko",
+    "en": "Classic Runner - Cybernetics Risk Rig",
+    "fr": "Runner Classic : cybernétique à risques"
+  },
+  "standard_classic_runner_prep_economy_pressure_2026_07_01": {
+    "de": "Classic-Runner: Erst finanzieren, dann angreifen",
+    "en": "Classic Runner - Prep Economy Pressure",
+    "fr": "Runner Classic : financer avant l’assaut"
+  },
+  "standard_runner_deep_market_engine": {
+    "de": "Tiefenmarkt-Motor",
+    "en": "Deep Market Engine",
+    "fr": "Le moteur du marché profond"
+  },
+  "standard_runner_ghost_circuit": {
+    "de": "Geisterschaltkreis",
+    "en": "Ghost Circuit",
+    "fr": "Circuit fantôme"
+  },
+  "standard_runner_ice_destruction_runner": {
+    "de": "Runner auf ICE-Jagd",
+    "en": "Ice Destruction Runner",
+    "fr": "Runner chasseur de glaces"
+  },
+  "standard_runner_inside_forgery_loop": {
+    "de": "Fälschungsschleife von innen",
+    "en": "Inside Forgery Loop",
+    "fr": "Contrefaçon en circuit fermé"
+  },
+  "standard_runner_adb10896": {
+    "de": "König der Straße",
+    "en": "King of the Road",
+    "fr": "Le roi de la route"
+  },
+  "standard_runner_krashkurs_clown_kreditmaschine_2026_07_11": {
+    "de": "Krashkurs: Clown-Kreditmaschine",
+    "en": "Krash Course: The Clown Credit Machine",
+    "fr": "Cours express avec Krash : la machine à crédits des clowns"
+  },
+  "standard_runner_last_call_at_rd": {
+    "de": "Letzte Runde in F&E",
+    "en": "Last Call at R&D",
+    "fr": "Dernier appel à la R&D"
+  },
+  "standard_runner_lucidrine_shell_traders": {
+    "de": "Lucidrine: Handel mit Shells",
+    "en": "Lucidrine Shell Traders",
+    "fr": "Lucidrine : le marché des shells"
+  },
+  "standard_runner_mit_ansage_der_perfekte_coup_2026_07_09": {
+    "de": "Mit Ansage: Der perfekte Coup",
+    "en": "Called Shot: The Perfect Heist",
+    "fr": "Coup annoncé : le casse parfait"
+  },
+  "standard_proteus_runner_breaker_lab_2026_05_25": {
+    "de": "Proteus-Runner: Brecherlabor und Virusdruck",
+    "en": "Proteus Runner - Breaker Lab & Virus Pressure",
+    "fr": "Runner Proteus : labo de brise-glaces et pression virale"
+  },
+  "standard_proteus_runner_hidden_sabotage_2026_05_25": {
+    "de": "Proteus-Runner: Sabotage durch die Hintertür",
+    "en": "Proteus Runner - Hidden Backdoor Sabotage",
+    "fr": "Runner Proteus : sabotage par porte dérobée"
+  },
+  "standard_runner_rd_express": {
+    "de": "F&E-Express",
+    "en": "R&D Express",
+    "fr": "Express de la R&D"
+  },
+  "standard_runner_rd_express_v2": {
+    "de": "F&E-Express – Rangierbahnhof",
+    "en": "R&D Express – Switchyard",
+    "fr": "Express de la R&D – gare de triage"
+  },
+  "standard_runner_rnd_interface_dig": {
+    "de": "Tiefenbohrung per F&E-Interface",
+    "en": "R&D Interface Dig",
+    "fr": "Fouille en profondeur par interface R&D"
+  },
+  "standard_runner_redline_riot": {
+    "de": "Aufstand im roten Bereich",
+    "en": "Redline Riot",
+    "fr": "Émeute en zone rouge"
+  },
+  "standard_runner_rent_i_con_shellspiel_2026_07_17": {
+    "de": "Rent-I-Con: Das Shellspiel",
+    "en": "Rent-I-Con: The Shell Game",
+    "fr": "Rent-I-Con : le jeu du bonneteau"
+  },
+  "standard_runner_mp48400s": {
+    "de": "Run bis zum Schluss",
+    "en": "Run til End",
+    "fr": "Pirater jusqu’au bout"
+  },
+  "standard_runner_skivviss_mill_pressure": {
+    "de": "Skivviss leert F&E",
+    "en": "Skivviss Mill Pressure",
+    "fr": "Skivviss vide la R&D"
+  },
+  "standard_runner_stealth_interface_starter": {
+    "de": "Einstieg mit Tarn-Interface",
+    "en": "Stealth Interface Starter",
+    "fr": "Premiers pas avec l’interface furtive"
+  },
+  "standard_runner_purge_window": {
+    "de": "Fenster zur Virensäuberung",
+    "en": "Purge Window",
+    "fr": "Fenêtre de purge"
+  },
+  "standard_corp_universal_fast_advance": {
+    "de": "Universelle Schnellentwicklung",
+    "en": "Universal Fast Advance",
+    "fr": "Développement express universel"
+  },
+  "standard_corp_dead_channel": {
+    "de": "Toter Kanal",
+    "en": "Dead Channel",
+    "fr": "Canal mort"
+  },
+  "standard_corp_counter_shell": {
+    "de": "Marken unter falscher Hülle",
+    "en": "Counter Shell",
+    "fr": "Compteurs sous couverture"
+  },
+  "standard_corp_lucidrine_lockdown": {
+    "de": "Lucidrine unter Verschluss",
+    "en": "Lucidrine Lockdown",
+    "fr": "Lucidrine sous verrou"
+  },
+  "standard_corp_dr_dreffs_letzte_visite": {
+    "de": "Dr. Dreffs letzte Visite",
+    "en": "Dr. Dreff’s Last Rounds",
+    "fr": "La dernière tournée du Dr Dreff"
+  },
+  "standard_runner_connection_pressure_publicity_network": {
+    "de": "Druck durch Connections – Mediennetz",
+    "en": "Connection Pressure – Publicity Network",
+    "fr": "Réseau d’influence – pression médiatique"
+  },
+  "standard_corp_black_ops_security_foundry": {
+    "de": "Black Ops – Sicherheitsgießerei",
+    "en": "Black Ops – Security Foundry",
+    "fr": "Black Ops – fonderie de sécurité"
+  },
+  "standard_corp_amt_fuer_umleitungen": {
+    "de": "Amt für Umleitungen",
+    "en": "Bureau of Rerouting",
+    "fr": "Bureau des détournements"
+  },
+  "standard_runner_redaktionsschluss": {
+    "de": "Redaktionsschluss",
+    "en": "Copy Deadline",
+    "fr": "Heure de bouclage"
+  },
+  "standard_corp_doppelte_buchfuehrung": {
+    "de": "Doppelte Buchführung",
+    "en": "Double-Entry Bookkeeping",
+    "fr": "Comptabilité en partie double"
+  },
+  "standard_runner_mobile_werkstatt": {
+    "de": "Mobile Werkstatt",
+    "en": "Mobile Workshop",
+    "fr": "Atelier mobile"
+  },
+  "standard_corp_geplanter_verschleiss": {
+    "de": "Geplanter Verschleiß",
+    "en": "Planned Wear",
+    "fr": "Usure programmée"
+  },
+  "standard_corp_mauerwerk_zum_werkspreis": {
+    "de": "Mauerwerk zum Werkspreis",
+    "en": "Factory-Price Walls",
+    "fr": "Murs au prix d’usine"
+  },
+  "standard_corp_trq04_a5_1": {
+    "de": "TRQ 4 – Psycho Tycho",
+    "en": "TRQ 4 – Psycho Tycho",
+    "fr": "TRQ 4 – Psycho Tycho"
+  },
+  "standard_runner_trq05_a4_1": {
+    "de": "TRQ 5 – Precision Bribery / Time to Collect – Panet",
+    "en": "TRQ 5 – Precision Bribery / Time to Collect – Panet",
+    "fr": "TRQ 5 – Precision Bribery / Time to Collect – Panet"
+  },
+  "standard_corp_trq06_a4_1": {
+    "de": "TRQ 6 – Classic Tag ’n’ Bag",
+    "en": "TRQ 6 – Classic Tag ’n’ Bag",
+    "fr": "TRQ 6 – Classic Tag ’n’ Bag"
+  },
+  "standard_runner_trq07_a5_1": {
+    "de": "TRQ 7 – Bozomatic",
+    "en": "TRQ 7 – Bozomatic",
+    "fr": "TRQ 7 – Bozomatic"
+  },
+  "standard_corp_trq08_a5_1": {
+    "de": "TRQ 8 – Rent-to-Own – Grundfassung",
+    "en": "TRQ 8 – Rent-to-Own – Base version",
+    "fr": "TRQ 8 – Rent-to-Own – version de base"
+  },
+  "standard_runner_trq09_a3_1": {
+    "de": "TRQ 9 – HYHADIARS – David Liu",
+    "en": "TRQ 9 – HYHADIARS – David Liu",
+    "fr": "TRQ 9 – HYHADIARS – David Liu"
+  },
+  "standard_corp_trq10_a3_1": {
+    "de": "TRQ 10 – ASD / Corp War – Jens Kreutzer",
+    "en": "TRQ 10 – ASD / Corp War – Jens Kreutzer",
+    "fr": "TRQ 10 – ASD / Corp War – Jens Kreutzer"
+  },
+  "standard_corp_trq10_a3_2": {
+    "de": "TRQ 10 – ASD / Corp War – Yves Savonet",
+    "en": "TRQ 10 – ASD / Corp War – Yves Savonet",
+    "fr": "TRQ 10 – ASD / Corp War – Yves Savonet"
+  },
+  "standard_runner_trq11_a3_1": {
+    "de": "TRQ 11 – Big Dig – Chris Patterson",
+    "en": "TRQ 11 – Big Dig – Chris Patterson",
+    "fr": "TRQ 11 – Big Dig – Chris Patterson"
+  },
+  "standard_runner_trq11_a3_2": {
+    "de": "TRQ 11 – Big Dig – modernisierte Fassung",
+    "en": "TRQ 11 – Big Dig – Modernized version",
+    "fr": "TRQ 11 – Big Dig – version modernisée"
+  },
+  "standard_corp_trq12_a4_1": {
+    "de": "TRQ 12 – The World Would Swing If I Were King",
+    "en": "TRQ 12 – The World Would Swing If I Were King",
+    "fr": "TRQ 12 – The World Would Swing If I Were King"
+  },
+  "standard_runner_trq13_a4_1": {
+    "de": "TRQ 13 – Masochism Rules",
+    "en": "TRQ 13 – Masochism Rules",
+    "fr": "TRQ 13 – Masochism Rules"
+  },
+  "standard_runner_trq13_a4_2": {
+    "de": "TRQ 13 – The Big Hurt",
+    "en": "TRQ 13 – The Big Hurt",
+    "fr": "TRQ 13 – The Big Hurt"
+  },
+  "standard_corp_trq14_a4_1": {
+    "de": "TRQ 14 – The Nasty Code Gate Deck",
+    "en": "TRQ 14 – The Nasty Code Gate Deck",
+    "fr": "TRQ 14 – The Nasty Code Gate Deck"
+  },
+  "standard_runner_trq14_a5_1": {
+    "de": "TRQ 14 – Faked Hit – Alpha / 14 Mantis",
+    "en": "TRQ 14 – Faked Hit – Alpha / 14 Mantis",
+    "fr": "TRQ 14 – Faked Hit – Alpha / 14 Mantis"
+  },
+  "standard_runner_trq14_a5_2": {
+    "de": "TRQ 14 – The Seventh Time Was a Mistake – Fixer",
+    "en": "TRQ 14 – The Seventh Time Was a Mistake – Fixer",
+    "fr": "TRQ 14 – The Seventh Time Was a Mistake – Fixer"
+  },
+  "standard_runner_trq14_a5_3": {
+    "de": "TRQ 14 – The Seventh Time – Alpha / 9 Mantis",
+    "en": "TRQ 14 – The Seventh Time – Alpha / 9 Mantis",
+    "fr": "TRQ 14 – The Seventh Time – Alpha / 9 Mantis"
+  },
+  "standard_runner_trq14_a5_4": {
+    "de": "TRQ 14 – Neato-chism from Chiba",
+    "en": "TRQ 14 – Neato-chism from Chiba",
+    "fr": "TRQ 14 – Neato-chism from Chiba"
+  },
+  "standard_runner_trq15_a3_1": {
+    "de": "TRQ 15 – Proto-TagMe",
+    "en": "TRQ 15 – Proto-TagMe",
+    "fr": "TRQ 15 – Proto-TagMe"
+  },
+  "standard_runner_trq15_a3_2": {
+    "de": "TRQ 15 – Generic TagMe",
+    "en": "TRQ 15 – Generic TagMe",
+    "fr": "TRQ 15 – Generic TagMe"
+  },
+  "standard_runner_trq15_a3_3": {
+    "de": "TRQ 15 – TagMe / Rush Hour",
+    "en": "TRQ 15 – TagMe / Rush Hour",
+    "fr": "TRQ 15 – TagMe / Rush Hour"
+  },
+  "standard_runner_trq15_a3_4": {
+    "de": "TRQ 15 – TagMe / Bad Publicity",
+    "en": "TRQ 15 – TagMe / Bad Publicity",
+    "fr": "TRQ 15 – TagMe / Bad Publicity"
+  },
+  "standard_corp_trq16_a2_1": {
+    "de": "TRQ 16 – Greyhound Demolition Derby",
+    "en": "TRQ 16 – Greyhound Demolition Derby",
+    "fr": "TRQ 16 – Greyhound Demolition Derby"
+  },
+  "standard_corp_trq16_a2_2": {
+    "de": "TRQ 16 – Greyhound Shocker Derby",
+    "en": "TRQ 16 – Greyhound Shocker Derby",
+    "fr": "TRQ 16 – Greyhound Shocker Derby"
+  },
+  "standard_corp_trq16_a2_3": {
+    "de": "TRQ 16 – GreyOps Demolition Derby",
+    "en": "TRQ 16 – GreyOps Demolition Derby",
+    "fr": "TRQ 16 – GreyOps Demolition Derby"
+  },
+  "standard_corp_trq16_a6_1": {
+    "de": "TRQ 16 – Panzer Division",
+    "en": "TRQ 16 – Panzer Division",
+    "fr": "TRQ 16 – Panzer Division"
+  },
+  "standard_runner_trq17_a2_1": {
+    "de": "TRQ 17 – Preying Mantis / Poisoned Water Supply – Chiba",
+    "en": "TRQ 17 – Preying Mantis / Poisoned Water Supply – Chiba",
+    "fr": "TRQ 17 – Preying Mantis / Poisoned Water Supply – Chiba"
+  },
+  "standard_runner_trq17_a2_2": {
+    "de": "TRQ 17 – Preying Mantis / Poisoned Water Supply – misc.for-sale",
+    "en": "TRQ 17 – Preying Mantis / Poisoned Water Supply – misc.for-sale",
+    "fr": "TRQ 17 – Preying Mantis / Poisoned Water Supply – misc.for-sale"
+  },
+  "standard_corp_trq18_a3_1": {
+    "de": "TRQ 18 – Rio Reiser",
+    "en": "TRQ 18 – Rio Reiser",
+    "fr": "TRQ 18 – Rio Reiser"
+  },
+  "standard_corp_trq18_a3_2": {
+    "de": "TRQ 18 – B-Veil, Inc.",
+    "en": "TRQ 18 – B-Veil, Inc.",
+    "fr": "TRQ 18 – B-Veil, Inc."
+  },
+  "standard_corp_trq18_a3_3": {
+    "de": "TRQ 18 – Post-Classic Rio / Siren",
+    "en": "TRQ 18 – Post-Classic Rio / Siren",
+    "fr": "TRQ 18 – Post-Classic Rio / Siren"
+  },
+  "standard_runner_trq19_a2_1": {
+    "de": "TRQ 19 – The Short Stack – Original",
+    "en": "TRQ 19 – The Short Stack – Original",
+    "fr": "TRQ 19 – The Short Stack – Original"
+  },
+  "standard_runner_trq19_a2_2": {
+    "de": "TRQ 19 – The Short Stack Mark 2",
+    "en": "TRQ 19 – The Short Stack Mark 2",
+    "fr": "TRQ 19 – The Short Stack Mark 2"
+  },
+  "standard_corp_trq20_a2_1": {
+    "de": "TRQ 20 – Basic Namatoki Poison Pill",
+    "en": "TRQ 20 – Basic Namatoki Poison Pill",
+    "fr": "TRQ 20 – Basic Namatoki Poison Pill"
+  },
+  "standard_corp_trq20_a2_2": {
+    "de": "TRQ 20 – Basic Siren–Namatoki Poison Pill",
+    "en": "TRQ 20 – Basic Siren–Namatoki Poison Pill",
+    "fr": "TRQ 20 – Basic Siren–Namatoki Poison Pill"
+  },
+  "standard_corp_trq20_a2_3": {
+    "de": "TRQ 20 – Poison Pill – Olivia / Misleading",
+    "en": "TRQ 20 – Poison Pill – Olivia / Misleading",
+    "fr": "TRQ 20 – Poison Pill – Olivia / Misleading"
+  },
+  "standard_corp_trq20_a2_4": {
+    "de": "TRQ 20 – Poison Pill – Tokyo-Chiba Infighting",
+    "en": "TRQ 20 – Poison Pill – Tokyo-Chiba Infighting",
+    "fr": "TRQ 20 – Poison Pill – Tokyo-Chiba Infighting"
+  },
+  "standard_corp_trq20_a2_5": {
+    "de": "TRQ 20 – Poison Pill – Corporate Negotiating Center",
+    "en": "TRQ 20 – Poison Pill – Corporate Negotiating Center",
+    "fr": "TRQ 20 – Poison Pill – Corporate Negotiating Center"
+  },
+  "standard_runner_trq21_a2_1": {
+    "de": "TRQ 21 – HQ Attack / Bit Denial – Frisco Del Rosario",
+    "en": "TRQ 21 – HQ Attack / Bit Denial – Frisco Del Rosario",
+    "fr": "TRQ 21 – HQ Attack / Bit Denial – Frisco Del Rosario"
+  },
+  "standard_runner_trq21_a2_2": {
+    "de": "TRQ 21 – HQ Attack / Bit Denial – Erwin Wagner",
+    "en": "TRQ 21 – HQ Attack / Bit Denial – Erwin Wagner",
+    "fr": "TRQ 21 – HQ Attack / Bit Denial – Erwin Wagner"
+  },
+  "standard_runner_trq21_a2_3": {
+    "de": "TRQ 21 – Bit Denial – Boostergang Connections",
+    "en": "TRQ 21 – Bit Denial – Boostergang Connections",
+    "fr": "TRQ 21 – Bit Denial – Boostergang Connections"
+  },
+  "standard_corp_trq22_a3_2": {
+    "de": "TRQ 22 – Golden Loop – The Duelist",
+    "en": "TRQ 22 – Golden Loop – The Duelist",
+    "fr": "TRQ 22 – Golden Loop – The Duelist"
+  },
+  "standard_corp_trq22_a3_3": {
+    "de": "TRQ 22 – Golden Loop – Improved",
+    "en": "TRQ 22 – Golden Loop – Improved",
+    "fr": "TRQ 22 – Golden Loop – Improved"
+  },
+  "standard_corp_trq22_a3_4": {
+    "de": "TRQ 22 – Golden Loop – Tag ’n’ Bag",
+    "en": "TRQ 22 – Golden Loop – Tag ’n’ Bag",
+    "fr": "TRQ 22 – Golden Loop – Tag ’n’ Bag"
+  },
+  "standard_corp_trq22_a3_5": {
+    "de": "TRQ 22 – Golden Loop – Net Damage",
+    "en": "TRQ 22 – Golden Loop – Net Damage",
+    "fr": "TRQ 22 – Golden Loop – Net Damage"
+  },
+  "standard_corp_trq22_a3_6": {
+    "de": "TRQ 22 – Golden Loop – Slow Advance",
+    "en": "TRQ 22 – Golden Loop – Slow Advance",
+    "fr": "TRQ 22 – Golden Loop – Slow Advance"
+  },
+  "standard_runner_trq23_a2_1": {
+    "de": "TRQ 23 – Ice Destruction – Christopher Fitzgerald",
+    "en": "TRQ 23 – Ice Destruction – Christopher Fitzgerald",
+    "fr": "TRQ 23 – Ice Destruction – Christopher Fitzgerald"
+  },
+  "standard_runner_trq23_a2_2": {
+    "de": "TRQ 23 – Virtually Breakerless – Richard Cripe",
+    "en": "TRQ 23 – Virtually Breakerless – Richard Cripe",
+    "fr": "TRQ 23 – Virtually Breakerless – Richard Cripe"
+  },
+  "standard_runner_trq23_a2_3": {
+    "de": "TRQ 23 – Informed Ice Destruction – Jens Kreutzer",
+    "en": "TRQ 23 – Informed Ice Destruction – Jens Kreutzer",
+    "fr": "TRQ 23 – Informed Ice Destruction – Jens Kreutzer"
+  },
+  "standard_runner_trq23_a2_4": {
+    "de": "TRQ 23 – Rough Ice Destruction – Richard Cripe",
+    "en": "TRQ 23 – Rough Ice Destruction – Richard Cripe",
+    "fr": "TRQ 23 – Rough Ice Destruction – Richard Cripe"
+  },
+  "standard_runner_trq23_a2_5": {
+    "de": "TRQ 23 – You Really Don’t Need Ice",
+    "en": "TRQ 23 – You Really Don’t Need Ice",
+    "fr": "TRQ 23 – You Really Don’t Need Ice"
+  },
+  "standard_corp_trq23_a3_1": {
+    "de": "TRQ 23 – Golden Loop – Corporate Negotiating Center",
+    "en": "TRQ 23 – Golden Loop – Corporate Negotiating Center",
+    "fr": "TRQ 23 – Golden Loop – Corporate Negotiating Center"
+  },
+  "standard_corp_trq24_p3l_1": {
+    "de": "TRQ 24 – Pre-Classic Wall Deck – Daniel Schneider",
+    "en": "TRQ 24 – Pre-Classic Wall Deck – Daniel Schneider",
+    "fr": "TRQ 24 – Pre-Classic Wall Deck – Daniel Schneider"
+  },
+  "standard_corp_trq24_p4r_1": {
+    "de": "TRQ 24 – Post-Classic Wall Deck – Michael Nock",
+    "en": "TRQ 24 – Post-Classic Wall Deck – Michael Nock",
+    "fr": "TRQ 24 – Post-Classic Wall Deck – Michael Nock"
+  },
+  "standard_corp_trq24_p5l_1": {
+    "de": "TRQ 24 – Post-Classic Wall Deck – Jens Kreutzer",
+    "en": "TRQ 24 – Post-Classic Wall Deck – Jens Kreutzer",
+    "fr": "TRQ 24 – Post-Classic Wall Deck – Jens Kreutzer"
+  },
+  "standard_corp_trq24_p6l_1": {
+    "de": "TRQ 24 – Anti-Pile Driver Wall Deck with Sandstorm",
+    "en": "TRQ 24 – Anti-Pile Driver Wall Deck with Sandstorm",
+    "fr": "TRQ 24 – Anti-Pile Driver Wall Deck with Sandstorm"
+  },
+  "standard_corp_trq24_p6r_1": {
+    "de": "TRQ 24 – Con-Crete Walls – Minotaur",
+    "en": "TRQ 24 – Con-Crete Walls – Minotaur",
+    "fr": "TRQ 24 – Con-Crete Walls – Minotaur"
+  },
+  "standard_corp_trq25_p3r_1": {
+    "de": "TRQ 25 – The Toughest-Walls Fortress – Unlimited",
+    "en": "TRQ 25 – The Toughest-Walls Fortress – Unlimited",
+    "fr": "TRQ 25 – The Toughest-Walls Fortress – Unlimited"
+  },
+  "standard_corp_trq25_p4l_1": {
+    "de": "TRQ 25 – The Toughest-Walls Fortress – 1/15",
+    "en": "TRQ 25 – The Toughest-Walls Fortress – 1/15",
+    "fr": "TRQ 25 – The Toughest-Walls Fortress – 1/15"
+  },
+  "standard_runner_trq16_a6_2": {
+    "de": "TRQ 16 – The Best Things Are Free",
+    "en": "TRQ 16 – The Best Things Are Free",
+    "fr": "TRQ 16 – The Best Things Are Free"
+  },
+  "standard_runner_trq25_p2r_1": {
+    "de": "TRQ 25 – Stealthy Mystery Box",
+    "en": "TRQ 25 – Stealthy Mystery Box",
+    "fr": "TRQ 25 – Stealthy Mystery Box"
+  },
+  "standard_runner_trq25_p3l_1": {
+    "de": "TRQ 25 – Silence Sucks",
+    "en": "TRQ 25 – Silence Sucks",
+    "fr": "TRQ 25 – Silence Sucks"
+  },
+  "standard_corp_modellcup_auftragstakt": {
+    "de": "Auftragstakt",
+    "en": "Scoring Cadence",
+    "fr": "Cadence des projets"
+  },
+  "standard_runner_modellcup_drei_karten_tief_auf_vorschuss": {
+    "de": "Drei Karten tief auf Vorschuss",
+    "en": "Three Cards Deep on Credit",
+    "fr": "Trois cartes en profondeur, à crédit"
+  },
+  "standard_runner_umweg_uebers_archiv": {
+    "de": "Umweg übers Archiv",
+    "en": "Detour Through the Archives",
+    "fr": "Détour par les archives"
+  },
+  "standard_runner_restwert_express": {
+    "de": "Restwert-Express",
+    "en": "Salvage Express",
+    "fr": "Express de la récup’"
+  },
+  "standard_corp_noch_eine_tuer": {
+    "de": "Noch eine Tür",
+    "en": "One More Door",
+    "fr": "Encore une porte"
+  },
+  "standard_corp_zoll_oder_zunder": {
+    "de": "Zoll oder Zunder",
+    "en": "Pay the Toll or Get Burned",
+    "fr": "Péage ou brasier"
+  },
+  "standard_corp_panzerverbund": {
+    "de": "Panzerverbund",
+    "en": "Composite Armor",
+    "fr": "Blindage composite"
+  },
+  "standard_runner_werkstatt_am_nebengleis": {
+    "de": "Werkstatt am Nebengleis",
+    "en": "Workshop on the Siding",
+    "fr": "L’atelier sur la voie de garage"
+  },
+  "standard_runner_abendschule_fuer_datenlaeufer": {
+    "de": "Abendschule für Datenläufer",
+    "en": "Night School for Runners",
+    "fr": "Cours du soir pour runners"
+  },
+  "standard_corp_tresor_unter_spannung": {
+    "de": "Tresor unter Spannung",
+    "en": "Live-Wire Vault",
+    "fr": "Coffre sous tension"
+  },
+  "standard_corp_signal_unter_beobachtung": {
+    "de": "Signal unter Beobachtung",
+    "en": "Signal Under Watch",
+    "fr": "Signal sous surveillance"
+  },
+  "standard_runner_prototyp_im_dauerlauf": {
+    "de": "Prototyp im Dauerlauf",
+    "en": "Prototype on the Run",
+    "fr": "Prototype en boucle"
+  },
+  "standard_runner_schlagzeilenjaeger": {
+    "de": "Schlagzeilenjäger",
+    "en": "Headline Hunters",
+    "fr": "Chasseurs de gros titres"
+  },
+  "standard_corp_musterlabor": {
+    "de": "Musterlabor",
+    "en": "Sample Lab",
+    "fr": "Laboratoire d’essais"
+  },
+  "standard_corp_netzpolizei_nachtschicht": {
+    "de": "Netzpolizei Nachtschicht",
+    "en": "Net Police: Night Shift",
+    "fr": "Police du Net : équipe de nuit"
+  },
+  "standard_runner_gestohlenes_feuer": {
+    "de": "Gestohlenes Feuer",
+    "en": "Stolen Fire",
+    "fr": "Le feu volé"
+  },
+  "standard_corp_schichtwechsel": {
+    "de": "Schichtwechsel",
+    "en": "Shift Change",
+    "fr": "Relève d’équipe"
+  }
+}

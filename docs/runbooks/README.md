@@ -2,6 +2,7 @@
 
 Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 
+- [Tests auswählen und ausführen](testing.md)
 - [Maintenance-Control-Plane betreiben](maintenance-control-plane.md)
 - [Account-Alpha betreiben](account-alpha-operations.md)
 - [Lokale NETGRID-Daten übertragen](netgrid-local-transfer.md)

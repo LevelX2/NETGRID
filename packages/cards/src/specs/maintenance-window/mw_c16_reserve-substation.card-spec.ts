@@ -4,19 +4,27 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(657),
-    title: "Reserve Substation",
+    title: "Old Server Rack",
     side: "corp",
     cardType: "asset",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you rez Reserve Substation, put 5 credits from the bank on it.\n\nYou may use these credits to pay the rez costs of your ice.\n\nWhen there are no credits left on Reserve Substation, trash it.",
+      "When you rez Old Server Rack, put 3 credits from the bank on it.\n\nYou may use these credits to pay the rez costs of your ice.\n\nWhen there are no credits left on Old Server Rack, trash it.",
+    flavorText: "Do not discard. Power supply still works.",
     localizations: {
-      de: {
-        title: "Reservestation",
+      fr: {
+        title: "Ancienne baie de serveurs",
         rulesText:
-          "Wenn du Reservestation rezzst, lege 5 Credits aus der Bank darauf.\n\nDu darfst diese Credits zum Bezahlen der Rezkosten deiner ICE verwenden.\n\nWenn keine Credits mehr auf Reservestation liegen, trashe diese Karte.",
+          "Lorsque vous rezzez Ancienne baie de serveurs, placez-y 3 crédits de la banque.\n\nVous pouvez dépenser ces crédits pour payer le rez de vos glaces.\n\nLorsqu’il ne reste plus de crédits sur Ancienne baie de serveurs, effacez-la.",
+        flavorText: "Ne pas jeter. L’alimentation fonctionne encore.",
+      },
+      de: {
+        title: "Altes Serverrack",
+        flavorText: "Nicht entsorgen. Netzteil geht noch.",
+        rulesText:
+          "Wenn du Altes Serverrack rezzst, lege 3 Credits aus der Bank darauf.\n\nDu darfst diese Credits zum Bezahlen der Rezkosten deiner ICE verwenden.\n\nWenn keine Credits mehr auf Altes Serverrack liegen, trashe diese Karte.",
       },
     },
   },
@@ -39,7 +47,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 2,
+        rezCost: 0,
         trashCost: 3,
         advancementRequirement: null,
         agendaPoints: null,
@@ -47,13 +55,12 @@ export const cardSpec = {
       playCost: null,
       strength: { kind: "not_applicable" },
     },
-    unique: { kind: "unique_by_title", controller: "corp" },
     lifecycle: {
       on_rez: [
         {
           kind: "add_hosted_credits",
           target: "source",
-          amount: 5,
+          amount: 3,
           visibility: "public",
         },
       ],

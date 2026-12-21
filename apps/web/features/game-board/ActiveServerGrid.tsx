@@ -1,12 +1,17 @@
 "use client";
 
-import { normalizeActionPresentationLocale } from "../../i18n/action-presentation";
+import {
+  actionPresentationText,
+  normalizeActionPresentationLocale,
+} from "../../i18n/action-presentation";
+import { boardIceLayout } from "./ice-redistribution";
 
 import {
   visibleServerCards,
   type SelectionId,
 } from "../../lib/presented-player-view";
 import { FortColumns, FortContents } from "./FortColumns";
+import { iceOverlapRatio } from "./ice-overlap";
 import { useBoardLayout } from "./BoardLayout";
 import { Route } from "lucide-react";
 import {
@@ -21,8 +26,10 @@ import { useLocale, useTranslations } from "use-intl/react";
 
 import type { BoardHighlight } from "../../app/action-cues";
 import {
+  attachedSpareParts,
   actionButtonLabel,
   actionConsumesClick,
+  advancementCounterDisplay,
   serverTargetIdForAction,
   iceModifierBadgesForServer,
   runPositionStatusLabel,
@@ -31,6 +38,7 @@ import {
   type ActionContext,
 } from "../../app/action-board-ui";
 import { IcePositionBadge } from "../cards/CardBadges";
+import { IceReserveGroup } from "./IceReserveGroup";
 import { CardView } from "../cards/CardView";
 import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import {
@@ -46,6 +54,7 @@ import {
   type CardDisplayMode,
 } from "../settings/settings-model";
 import { ArchivesDualStackLane } from "./ArchivesDualStackLane";
+import { ArchiveServiceBadge } from "./ArchiveServiceBadge";
 import { ActiveHandCards } from "./ActiveHandCards";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { ServerCounterStrip, ServerStatusStrip } from "./CounterStrips";
@@ -74,6 +83,16 @@ const RunIcon = Route;
 type DiscardOption = {
   id: SelectionId;
 };
+
+// The last preview card is the only one fully visible. Keep the dialog in view order.
+function fortPreviewCards(cards: VisibleCard[]) {
+  const limit = cards.length > 4 ? 3 : 4;
+  const front =
+    cards.find((card) => card.known && card.type === "agenda") ??
+    cards.find((card) => advancementCounterDisplay(card) !== null);
+  if (!front) return cards.slice(0, limit);
+  return [...cards.filter((card) => card !== front).slice(0, limit - 1), front];
+}
 
 export function ActiveServerGrid({
   view,
@@ -142,6 +161,7 @@ export function ActiveServerGrid({
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = normalizeActionPresentationLocale(useLocale());
   const cardActionLabel = useBoardCardActionLabel(view);
+  const spareParts = attachedSpareParts(view);
   const fitServers = useFittedRows("board");
   const fitOpponentHand = useFittedRows("zone");
   const opponentHandStyle = useZoneCardStyle(zoneCardsStyle);
@@ -182,7 +202,7 @@ export function ActiveServerGrid({
   }) =>
     `lane ${lane.kind === "ice" ? "iceLane" : "rootLane"}${lane.kind === "ice" && lane.cards.length >= 7 ? " scrollableIceLane" : ""}`;
 
-  const { columns } = useBoardLayout();
+  const { columns, runFortRef, iceOverlap = "auto" } = useBoardLayout();
   const liveRunner =
     showRunActions &&
     view.side === "runner" &&
@@ -196,8 +216,13 @@ export function ActiveServerGrid({
           action.payload?.runnerCostPenaltySupportContinuation !== true,
       )
     : [];
-  const rows = serverBoardRows(view.servers, columns ? "runner" : view.side);
+  const layout = boardIceLayout(view);
+  const rows = serverBoardRows(layout.servers, columns ? "runner" : view.side);
   const servers = rows.flatMap((row) => row.servers);
+  const longestIceStack = Math.max(
+    0,
+    ...servers.map((server) => server.ice.length),
+  );
   const choice = view.pendingChoice;
   const isCandidate = (card: VisibleCard) => {
     const props = fieldChoiceCardProps(card);
@@ -274,8 +299,18 @@ export function ActiveServerGrid({
                   label: zoneLabel,
                 });
               const lanes = serverLanesForSide(view.side, server);
-              const serverLaneStyle =
-                server.id === "archives" ? archiveLaneStyle : fortLaneStyle;
+              const overlap = iceOverlapRatio(
+                iceOverlap,
+                server.ice.length,
+                columns ? longestIceStack : server.ice.length,
+              );
+              const serverLaneStyle = {
+                ...(server.id === "archives"
+                  ? archiveLaneStyle
+                  : fortLaneStyle),
+                "--ice-overlap": overlap,
+                "--ice-gap": overlap === 0 ? "9px" : "0px",
+              } as CSSProperties;
               const isOwnCorpHq = view.side === "corp" && server.id === "hq";
               const isOpponentCorpHq =
                 view.side === "runner" && server.id === "hq";
@@ -377,7 +412,19 @@ export function ActiveServerGrid({
                         : {})}
                     />
                   );
-                  if (lane.kind !== "ice") return cardView;
+                  if (lane.kind !== "ice")
+                    return (
+                      <IceReserveGroup
+                        key={card.instanceId}
+                        source={card}
+                        parts={spareParts}
+                        enrichCard={enrichCard}
+                        displayMode={cardDisplayMode}
+                        onFocus={onFocus}
+                      >
+                        {cardView}
+                      </IceReserveGroup>
+                    );
                   return (
                     <div
                       key={card.instanceId}
@@ -398,7 +445,9 @@ export function ActiveServerGrid({
                 if (lane.kind === "ice") return renderCards(lane);
                 const isArchive = server.id === "archives";
                 const archive = isArchive ? (
-                  <ArchivesDualStackLane
+                  <>
+                    <ArchiveServiceBadge view={view} onAction={onAction} disabled={actionDisabled}/>
+                    <ArchivesDualStackLane
                     viewerSide={view.side}
                     visibleCards={lane.cards}
                     totalArchivesCount={
@@ -418,7 +467,8 @@ export function ActiveServerGrid({
                     onFocus={onFocus}
                     onActionContextSelect={onActionContextSelect}
                     enrichCard={enrichCard}
-                  />
+                    />
+                  </>
                 ) : null;
                 const installed = isArchive
                   ? (server.archivesInstalledRoot ?? [])
@@ -469,18 +519,17 @@ export function ActiveServerGrid({
                             ? choice?.choiceId
                             : undefined
                         }
-                        preview={installed
-                          .slice(0, installed.length > 4 ? 3 : 4)
-                          .map((card) => (
-                            <CardView
-                              key={card.instanceId}
-                              card={enrichCard(card)}
-                              compact
-                              displayMode={cardDisplayMode}
-                              hiddenSide="corp"
-                              installedCorpCard
-                            />
-                          ))}
+                        preview={fortPreviewCards(installed).map((card) => (
+                          <CardView
+                            key={card.instanceId}
+                            card={enrichCard(card)}
+                            countAdvancementGems
+                            compact
+                            displayMode={cardDisplayMode}
+                            hiddenSide="corp"
+                            installedCorpCard
+                          />
+                        ))}
                       >
                         {installedCards}
                       </FortContents>
@@ -494,6 +543,11 @@ export function ActiveServerGrid({
                 <article
                   className={`server ${isCorpHqComposite ? "corpHqServer" : ""} ${serverCollapsed ? "serverCollapsed" : ""} ${serverHighlighted(activeHighlight, server.id) ? "cueHighlight" : ""} ${activeRunTargetIds.includes(server.id) ? "activeRunTarget" : ""} ${selectedActionContext?.kind === "server" && selectedActionContext.id === server.id ? "selectedActionSource" : ""}`}
                   key={server.id}
+                  ref={
+                    view.run?.attackedServerId === server.id
+                      ? runFortRef
+                      : undefined
+                  }
                   data-testid="server"
                   data-server-id={server.id}
                   style={columns ? serverLaneStyle : undefined}
@@ -695,9 +749,36 @@ export function ActiveServerGrid({
       )}
     </div>
   );
-  if (!columns) return grid;
+  const waiting = layout.waiting.length > 0 && (
+    <section className="redistributionQueue" style={boardLaneStyle}>
+      <strong>
+        {actionPresentationText(locale, "iceRedistributionWaiting")}
+      </strong>
+      <div className="lane redistributionCards">
+        {layout.waiting.map((ice) => (
+          <CardView
+            key={ice.instanceId}
+            card={enrichCard(ice)}
+            compact
+            displayMode={cardDisplayMode}
+            hiddenSide="corp"
+            installedCorpCard
+            onFocus={onFocus}
+          />
+        ))}
+      </div>
+    </section>
+  );
+  if (!columns)
+    return (
+      <>
+        {waiting}
+        {grid}
+      </>
+    );
   return (
     <>
+      {waiting}
       <FortColumns view={view} servers={servers} style={boardLaneStyle}>
         {grid}
       </FortColumns>

@@ -1,3 +1,10 @@
+import { applyEncounterCompletionIceCounters } from "./encounter-completion-ice-counters";
+import { startAccessedIceInstallation } from "../access/accessed-ice-installation";
+import { openCorpPaidRunSubroutine } from "./corp-paid-run-subroutine";
+import { openPrintedFortAdvance } from "./printed-fort-advance";
+import { applyRunUnbrokenSubroutineDamage } from "./run-unbroken-subroutine-damage";
+import { dieEndRunSuccessCount } from "./public-ice-run-derivation";
+import { markUsedIcebreakersAfterEncounter } from "../../mechanics/encounter-icebreaker-counter";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   resolvePrintedDieReward,
@@ -14,11 +21,14 @@ import type {
 } from "@netgrid/shared";
 import type { DamageSummary as CoreDamageSummary } from "../damage/damage-core";
 import {
+  aggregateDamageSummaries,
   appendResolvedSubroutineEffect,
+  encounterSubroutineIndexesForNextContinue,
   appendUnpaidPayOrEndRunEffects,
   cleanupEncounterDurationMarkers,
   preparePayOrEndRunSubroutinePayment,
   resolvePostEncounterNetDamage,
+  resolvedEndingDamageSubroutineIndex,
   type DamageSummary,
   type EncounterResolutionHost,
 } from "./encounter-resolution";
@@ -40,7 +50,11 @@ import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
 } from "./trode-set";
-import { movePastCurrentIce, type RunMovementHost } from "./run-movement";
+import {
+  movePastCurrentIce,
+  movePastRemovedEncounterIce,
+  type RunMovementHost,
+} from "./run-movement";
 import {
   finalizeDelayedSuccessfulRunAfterPassedIce,
   type SuccessfulRunInterventionHost,
@@ -96,12 +110,14 @@ export type RunContinuationExecutionHost = {
 export function continueRun(
   host: RunContinuationExecutionHost,
   legalAction?: LegalAction,
+  resumePrintedCorpChoice = false,
 ): void {
   assertRequiredHostGroups(host);
   const { state } = host;
   const run = mustRun(state);
   if (
     legalAction?.side === "corp" &&
+    !resumePrintedCorpChoice &&
     state.timingPoint === "run.encounter_ice"
   ) {
     if (
@@ -121,15 +137,92 @@ export function continueRun(
   }
   if (run.phase !== "encounter_ice" || !run.encounteredIceId) {
     if (run.phase === "access") {
+      if (startAccessedIceInstallation(state)) return;
       host.callbacks.finishRun(true, legalAction);
       return;
     }
     throw new Error("Run kann in diesem Schritt nicht fortgesetzt werden.");
   }
+  if (legalAction?.payload?.removedEncounteredIceId !== undefined) {
+    const target = run.encounteredIceId;
+    if (
+      legalAction.type !== "trigger_ability" ||
+      legalAction.payload.removedEncounteredIceId !== target ||
+      !state.corp.archives.includes(target)
+    )
+      throw Error("removed_encounter_continuation_unbound");
+    cleanupEncounterDurationMarkers(
+      host.encounter.resolutionHost(),
+      legalAction,
+    );
+    host.cleanup.resetBreakerStrength();
+    applyBartmossPostEncounterTrigger(host, run, legalAction);
+    // Actual earlier breaker uses still happened; removal itself isn't a use.
+    markUsedIcebreakersAfterEncounter(state, legalAction);
+    const movement = movePastRemovedEncounterIce(
+      host.movement.host(),
+      legalAction,
+    );
+    if (!movement.runEnded && state.run?.delayedSuccessfulRun)
+      finalizeDelayedSuccessfulRunAfterPassedIce(
+        host.encounter.successfulRunInterventionHost(),
+        target,
+        legalAction,
+      );
+    return;
+  }
   const definition = host.cards.definitionFor(run.encounteredIceId);
   let ended = false;
   const damageSummaries: DamageSummary[] = [];
   const subroutines = host.encounter.currentSubroutines(definition);
+  // The damage owner marks a started subroutine before suspension. Once the
+  // encounter can continue after that response, its bound run-end still fires.
+  const resumedEndingDamageIndex = resolvedEndingDamageSubroutineIndex(
+    run,
+    subroutines,
+  );
+  if (resumedEndingDamageIndex !== undefined) {
+    const subroutine = subroutines[resumedEndingDamageIndex]!;
+    appendResolvedSubroutineEffect(
+      legalAction,
+      definition,
+      resumedEndingDamageIndex,
+      { id: subroutine.id, type: "end_the_run" },
+    );
+    cleanupEncounterDurationMarkers(
+      host.encounter.resolutionHost(),
+      legalAction,
+    );
+    host.cleanup.resetBreakerStrength();
+    host.callbacks.finishRun(false, legalAction);
+    return;
+  }
+  const applyBeforeUnbroken = (index: number) =>
+    applyRunUnbrokenSubroutineDamage(host, {
+      definition,
+      subroutine: subroutines[index]!,
+      index,
+      legalAction,
+      onDamage(summary) {
+        damageSummaries.push(summary);
+        if (legalAction)
+          host.damage.setDamagePayload(
+            legalAction,
+            aggregateDamageSummaries(damageSummaries),
+          );
+      },
+    });
+  // An explicit pay-or-consequence offer is always first. Its damage has to
+  // happen before spending, so a prevention suspension cannot charge twice.
+  if (run.runUnbrokenSubroutineDamageSources?.length) {
+    const [first] = encounterSubroutineIndexesForNextContinue(
+      state,
+      definition,
+      run,
+      subroutines,
+    );
+    if (first !== undefined && applyBeforeUnbroken(first)) return;
+  }
   const payOrEndRunPayment = preparePayOrEndRunSubroutinePayment(
     host.encounter.resolutionHost(),
     subroutines,
@@ -165,6 +258,14 @@ export function continueRun(
           ...(legalAction.payload ?? {}),
           runnerHardwareIgnoredApSubroutine: true,
           ignoredSubroutineIndexes: run.ignoredSubroutineIndexes.join(","),
+          ...(run.ignoreApSubroutinesAndNetCoreDamage
+            ? {
+                protectedRunSourceDefinitionId:
+                  run.successfulRunSourceDefinitionId,
+                protectedRunIgnoredApSubroutines:
+                  run.ignoredSubroutineIndexes.length,
+              }
+            : {}),
         };
       continue;
     }
@@ -182,6 +283,7 @@ export function continueRun(
         continue;
       }
     }
+    if (applyBeforeUnbroken(index)) return;
     run.executedSubroutineCountThisEncounter =
       (run.executedSubroutineCountThisEncounter ?? 0) + 1;
     if (subroutine.type === "choose_mode") {
@@ -212,10 +314,47 @@ export function continueRun(
       if (resolvedEffect)
         resolvedEffect.runnerForgoneActionOrdinal = runnerForgoneActionOrdinal;
     }
+    if (
+      subroutine.type === "corp_pay_to_end_run" ||
+      subroutine.type === "corp_pay_to_redirect_or_jack_out"
+    ) {
+      if (!legalAction) throw Error("corp_paid_run_subroutine_action_missing");
+      if (openCorpPaidRunSubroutine(state, subroutine, index, legalAction))
+        return;
+    }
+    if (subroutine.type === "corp_optional_paid_same_fort_advancement") {
+      if (!legalAction) throw Error("printed_fort_advance_action_missing");
+      if (openPrintedFortAdvance(state, subroutine, index, legalAction)) return;
+    }
     if (subroutine.type === "corp_optional_draw") {
       if (!legalAction) throw Error("printed_optional_draw_action_missing");
       resolvePrintedOptionalDraw(state, subroutine, index, legalAction);
       return;
+    }
+    if (subroutine.type === "roll_below_runner_icebreaker_counter_to_end_run") {
+      const successCount = dieEndRunSuccessCount(subroutine);
+      const dieRoll = host.callbacks.rollDeterministicDie([
+        66,
+        run.runId,
+        run.encounteredIceId,
+        index,
+      ]);
+      const endedRun = dieRoll <= successCount;
+      appendResolvedSubroutineEffect(
+        legalAction,
+        definition,
+        index,
+        subroutine,
+        undefined,
+        { dieRoll, endedRun },
+      );
+      if (!run.resolvedSubroutineIndexes.includes(index))
+        run.resolvedSubroutineIndexes.push(index);
+      if (endedRun) {
+        ended = true;
+        break;
+      }
+      continue;
     }
     if (subroutine.type === "roll_die_credit_or_optional_draw") {
       if (!legalAction) throw Error("printed_die_reward_action_missing");
@@ -248,6 +387,18 @@ export function continueRun(
       );
       if (damageResult.suspended) return;
       if (state.winner) return;
+      if (subroutine.endRunAfterDamage === true) {
+        appendResolvedSubroutineEffect(
+          legalAction,
+          definition,
+          index,
+          subroutine,
+          undefined,
+          { endedRun: true },
+        );
+        ended = true;
+        break;
+      }
     }
     if (subroutine.type === "random_damage") {
       const damageResult = resolvePrintedRandomDamageSubroutine(
@@ -339,6 +490,7 @@ export function continueRun(
   );
   if (postEncounterDamage.suspended) return;
   if (state.winner) return;
+  applyEncounterCompletionIceCounters(state, subroutines, legalAction);
   cleanupEncounterDurationMarkers(host.encounter.resolutionHost(), legalAction);
   host.cleanup.resetBreakerStrength();
   if (ended) {
@@ -346,6 +498,7 @@ export function continueRun(
     return;
   }
   applyBartmossPostEncounterTrigger(host, run, legalAction);
+  markUsedIcebreakersAfterEncounter(state, legalAction);
   movePastCurrentIce(host.movement.host(), legalAction);
   if (
     encounteredIceId &&

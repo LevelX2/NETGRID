@@ -12,6 +12,7 @@ import {
 } from "./card-view";
 
 import { guaranteedNextCorpTurnFlexibleClicks } from "../turn/corp-future-action-budget";
+import { agendaScoreRestrictionMet } from "../../mechanics/agenda-scoring-restrictions";
 
 /**
  * Certifies the narrow, deterministic next-Corp-turn score continuation for
@@ -74,6 +75,9 @@ export function visibleCorpScoreContinuationQuote(
   return {
     ...binding,
     complete: true,
+    ...(!agendaScoreRestrictionMet(state, agendaCardId)
+      ? { scoreTimingBlockedThisTurn: true as const }
+      : {}),
     remainingAdvancementCounters,
     advancementCreditCostPerCounter: 1,
     advancementClickCostPerCounter: 1,

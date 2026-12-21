@@ -92,18 +92,45 @@ export function corpIceReserveBinding(
     installDiscount: rule.installDiscount,
   };
 }
-export function corpIceReserveTargets(state: GameState) {
-  return state.corp.archives
-    .filter((id) => {
-      const card = state.cardInstances[id];
-      return (
-        card?.owner === "corp" &&
-        card.controller === "corp" &&
-        card.zone.side === "corp" &&
-        card.zone.zone === "archives" &&
-        definitionFor(state, id).type === "ice"
-      );
-    })
+type IceReserveSourceRule = NonNullable<
+  ReturnType<typeof corpIceReserveRule>
+>["fromZone"];
+
+/** Current physical source, never an inference from the card name or option ID. */
+export function corpIceReserveTargetZone(
+  state: GameState,
+  id: CardInstanceId,
+  source: IceReserveSourceRule,
+): "hq" | "archives" | undefined {
+  const card = state.cardInstances[id];
+  if (
+    !card ||
+    card.owner !== "corp" ||
+    card.controller !== "corp" ||
+    card.zone.side !== "corp"
+  )
+    return;
+  const zone = card.zone.zone;
+  if (
+    (zone !== "hq" && zone !== "archives") ||
+    (source !== "hq_or_archives" && source !== zone) ||
+    !state.corp[zone].includes(id) ||
+    definitionFor(state, id).type !== "ice"
+  )
+    return;
+  return zone;
+}
+
+export function corpIceReserveTargets(
+  state: GameState,
+  source: IceReserveSourceRule,
+): CardInstanceId[] {
+  const candidates =
+    source === "hq_or_archives"
+      ? [...state.corp.hq, ...state.corp.archives]
+      : state.corp[source];
+  return candidates
+    .filter((id) => corpIceReserveTargetZone(state, id, source) !== undefined)
     .sort();
 }
 /** Shared movement for action preparation, score preparation and conditional quotes. */
@@ -116,9 +143,11 @@ export function prepareCorpIceReserve(
   if (
     !rule ||
     reservedIceIds(state, sourceId).length >= rule.capacity ||
-    !corpIceReserveTargets(state).includes(targetId)
+    !corpIceReserveTargetZone(state, targetId, rule.fromZone)
   )
     throw Error("corp_ice_reserve_prepare_invalid");
+  if (rule.fromZone === "hq" && state.turnSerial === undefined)
+    throw Error("ice_reserve_turn_missing");
   removeFromAllZones(state, targetId);
   const card = state.cardInstances[targetId]!;
   delete card.hostedOn;
@@ -128,7 +157,12 @@ export function prepareCorpIceReserve(
   card.faceup = true;
   card.rezzed = false;
   card.zone = { side: "special", zone: "set_aside", visibility: "public" };
-  card.iceReserve = { sourceCardId: sourceId };
+  card.iceReserve = {
+    sourceCardId: sourceId,
+    ...(rule.fromZone === "hq"
+      ? { preparedTurnSerial: state.turnSerial! }
+      : {}),
+  };
   ensureSpecialZones(state).setAside.push(targetId);
 }
 export function corpIceReservePrepareActions(state: GameState): LegalAction[] {
@@ -157,7 +191,7 @@ export function corpIceReservePrepareActions(state: GameState): LegalAction[] {
     if (!canonical) throw Error("corp_ice_reserve_capability_missing");
     const id = canonicalCapabilityId(definition.id, canonical.capabilityKey);
     const server = state.corp.servers.find((s) => s.root.includes(sourceId));
-    return corpIceReserveTargets(state).map((targetId) =>
+    return corpIceReserveTargets(state, rule.fromZone).map((targetId) =>
       buildLegalAction(
         state,
         "corp",
@@ -167,6 +201,7 @@ export function corpIceReservePrepareActions(state: GameState): LegalAction[] {
         [{ clicks: rule.prepareActions }],
         {
           corpIceReserveAction: "prepare",
+          ...(rule.fromZone === "hq" ? { iceReserveFromHq: true } : {}),
           cardId: sourceId,
           targetCardId: targetId,
           targetDefinitionId: definitionFor(state, targetId).id,

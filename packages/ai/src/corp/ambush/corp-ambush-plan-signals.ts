@@ -44,6 +44,7 @@ const RECYCLING_CLICK_COST_VALUE = 40;
 const RECYCLING_CREDIT_COST_VALUE = 10;
 
 export function buildCorpAmbushPlanSignals(params: {
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[];
   reservedScoreServerIds?: ReadonlySet<string>;
   reservedScoreCredits?: number;
   input: AiDecisionInput;
@@ -58,7 +59,7 @@ export function buildCorpAmbushPlanSignals(params: {
     params.input,
     params.candidates,
   );
-  const accessProgramBounce = accessProgramBounceChoiceSignal(
+  const accessProgramBounce = accessProgramTargetChoiceSignal(
     params.input,
     params.candidates,
   );
@@ -83,6 +84,13 @@ export function buildCorpAmbushPlanSignals(params: {
   const strategicIntent = (params.input as AiDecisionInputWithDeckCapabilities)
     .ownCorpStrategicIntent;
   if (!strategicIntent || !corpIntentSupportsAmbush(strategicIntent)) {
+    params.observe?.push({
+      module: "corp.ambush_and_bluff",
+      action: null,
+      subject: "new_ambush",
+      reason: "intent_excludes_new_ambush",
+      retained: false,
+    });
     return [
       ...(maintenanceAccess ? [maintenanceAccess] : []),
       ...(accessPayment ? [accessPayment] : []),
@@ -135,6 +143,7 @@ export function buildCorpAmbushPlanSignals(params: {
         undefined,
         params.reservedScoreServerIds,
         params.reservedScoreCredits ?? 0,
+        params.observe,
       );
       return signal ? [signal] : [];
     },
@@ -153,19 +162,22 @@ export function buildCorpAmbushPlanSignals(params: {
   ];
 }
 
-function accessProgramBounceChoiceSignal(
+function accessProgramTargetChoiceSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): CorpAmbushSignal | undefined {
   const choice = input.playerView.pendingChoice;
+  const marking = choice?.source.startsWith("rip.access_mark:") === true;
   if (
     input.side !== "corp" ||
     choice?.kind !== "select_cards" ||
-    !choice.source.startsWith("proteus.return_runner_programs:") ||
+    (!marking &&
+      !choice.source.startsWith("proteus.return_runner_programs:")) ||
     choice.side !== "corp" ||
     choice.stateVersion !== input.playerView.stateVersion ||
-    choice.visibility !== "hidden_info_barrier" ||
-    choice.minSelections !== 0 ||
+    choice.visibility !== (marking ? "public" : "hidden_info_barrier") ||
+    choice.minSelections !== (marking ? 1 : 0) ||
+    (marking && choice.maxSelections !== 1) ||
     choice.maxSelections <= 0
   ) {
     return undefined;
@@ -176,11 +188,11 @@ function accessProgramBounceChoiceSignal(
   const accessZone = sourceParts[3];
   const sourceStateVersion = Number(sourceParts[4]);
   if (
-    sourceParts.length !== 5 ||
+    (sourceParts.length !== 5 && (!marking || sourceParts.length !== 6)) ||
     !sourceInstanceId ||
     !Number.isSafeInteger(effectIndex) ||
     effectIndex < 0 ||
-    !accessZone ||
+    (!marking && !accessZone) ||
     sourceStateVersion !== input.playerView.stateVersion
   ) {
     return undefined;
@@ -191,9 +203,35 @@ function accessProgramBounceChoiceSignal(
     !sourceDefinitionId ||
     location.card.known !== true ||
     location.card.owner !== "corp" ||
-    !definitionSupportsProgramBounceAmbush(sourceDefinitionId)
+    (!marking && !definitionSupportsProgramBounceAmbush(sourceDefinitionId))
   ) {
     return undefined;
+  }
+  if (marking) {
+    const source =
+      planningCardByDefinitionId(sourceDefinitionId)?.engine.accessEffects?.[
+        effectIndex
+      ];
+    const step = source?.effects[Number(accessZone)];
+    const activation = source?.installedSourceActivation ?? "requires_rezzed";
+    if (
+      !source?.sourceZones.includes("installed") ||
+      (activation === "requires_rezzed" && location.card.rezzed !== true) ||
+      (activation === "unrezzed_only" && location.card.rezzed === true) ||
+      step?.kind !== "choose_installed_icebreaker_counter"
+    )
+      return undefined;
+    const advancement = Math.max(
+      0,
+      Math.floor(location.card.advancementCounters ?? 0),
+    );
+    if (
+      step.scaleBy
+        ? advancement <= 0 ||
+          sourceParts[5] !== String(advancement * step.amount)
+        : sourceParts.length !== 5
+    )
+      return undefined;
   }
   const resolveCandidates = candidates.filter(
     (candidate) =>
@@ -212,7 +250,8 @@ function accessProgramBounceChoiceSignal(
           card.known === true &&
           card.owner === "runner" &&
           card.controller === "runner" &&
-          card.type === "program",
+          card.type === "program" &&
+          (!marking || card.subtypes?.includes("icebreaker") === true),
       )
       .map((card) => [card.instanceId, card] as const),
   );
@@ -238,20 +277,25 @@ function accessProgramBounceChoiceSignal(
     }))
     .sort(
       (left, right) =>
-        programBounceTargetScore(right.card) -
-          programBounceTargetScore(left.card) ||
+        (marking
+          ? Number((left.card.counters?.rip ?? 0) > 0) -
+            Number((right.card.counters?.rip ?? 0) > 0)
+          : 0) ||
+        visibleProgramTargetScore(right.card) -
+          visibleProgramTargetScore(left.card) ||
         left.optionId.localeCompare(right.optionId),
     )
     .slice(0, choice.maxSelections);
+  const purpose = marking ? "access_icebreaker_mark" : "access_program_bounce";
   return {
     commitmentVersion: CORP_AMBUSH_COMMITMENT_VERSION,
-    ambushId: `access-program-bounce:${choice.choiceId}`,
+    ambushId: `${purpose}:${choice.choiceId}`,
     sourceDefinitionId,
     sourceInstanceId,
     actionIds: [resolveAction.actionId],
     serverId: location.serverId,
     phase: "trigger",
-    purposeCode: `resolve_access_program_bounce:${sourceInstanceId}`,
+    purposeCode: `resolve_${purpose}:${sourceInstanceId}`,
     assignedDomainPlanIds: ["corp.ambush_bluff"],
     duplicateAlreadyInstalled: false,
     affordableOrSupportable: true,
@@ -261,8 +305,8 @@ function accessProgramBounceChoiceSignal(
       location.card.advancementCounters ?? 0,
     ),
     value: 1_000,
-    evidenceCode: `corp_ambush_access_program_bounce_owned:${sourceInstanceId}`,
-    accessProgramBounceChoiceBinding: {
+    evidenceCode: `corp_ambush_${purpose}_owned:${sourceInstanceId}`,
+    accessProgramTargetChoiceBinding: {
       actionId: resolveAction.actionId,
       choiceId: choice.choiceId,
       choiceSource: choice.source,
@@ -270,9 +314,9 @@ function accessProgramBounceChoiceSignal(
       selectedOptionIds: selected.map((entry) => entry.optionId),
       targetProgramInstanceIds: selected.map((entry) => entry.cardId!),
       evidenceCodes: [
-        "corp_ambush_program_bounce_choice_owned_by_ambush_plan",
-        "corp_ambush_program_bounce_bound_to_current_engine_choice",
-        "corp_ambush_program_bounce_targets_ranked_by_visible_board_value",
+        `corp_ambush_${purpose}_owned`,
+        "current_engine_choice",
+        "visible_target_value",
       ],
     },
   };
@@ -291,7 +335,7 @@ function definitionSupportsProgramBounceAmbush(definitionId: number): boolean {
   );
 }
 
-function programBounceTargetScore(card: VisibleCard): number {
+function visibleProgramTargetScore(card: VisibleCard): number {
   const counters = Object.values(card.counters ?? {}).reduce(
     (sum, value) => sum + (typeof value === "number" ? value : 0),
     0,
@@ -308,6 +352,7 @@ function programBounceTargetScore(card: VisibleCard): number {
 }
 
 function scoreDecoySignals(params: {
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[];
   input: AiDecisionInput;
   candidates: readonly ActionSemanticCandidate[];
   continuedSourceIds: ReadonlySet<string>;
@@ -429,6 +474,16 @@ function scoreDecoySignals(params: {
             left.candidate.actionId.localeCompare(right.candidate.actionId),
         );
       const selected = routes[0];
+      if (params.observe)
+        for (const route of routes)
+          params.observe.push({
+            module: "corp.ambush_and_bluff",
+            subject: followupAgenda.instanceId,
+            action: route.candidate.actionId,
+            site: route.serverId,
+            reason: "decoy_site_rank",
+            retained: route === selected,
+          });
       if (!selected) return [];
       return [
         {
@@ -469,6 +524,7 @@ function visibleGripAmbushSignal(
   previous: CorpAmbushSignal | undefined,
   reservedScoreServerIds: ReadonlySet<string> | undefined,
   reservedScoreCredits: number,
+  observe?: import("../../plans/corp-decision-observation").CorpOwnerObservation[],
 ): CorpAmbushSignal | undefined {
   const accessEffects =
     planningCardByDefinitionId(
@@ -573,6 +629,16 @@ function visibleGripAmbushSignal(
         left.candidate.actionId.localeCompare(right.candidate.actionId),
     );
   const selected = ranked[0];
+  if (observe)
+    for (const route of ranked)
+      observe.push({
+        module: "corp.ambush_and_bluff",
+        subject: source.instanceId,
+        action: route.candidate.actionId,
+        site: route.serverId,
+        reason: "ambush_site_rank",
+        retained: route === selected,
+      });
   if (
     !selected &&
     (runProhibition || (previous && reservesScoreSlot(previous.serverId)))

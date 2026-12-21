@@ -4,7 +4,7 @@ import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans
 import { selectedHqUpgradeChoice } from "../../../packages/ai/src/corp/hand-management/hq-upgrade-install";
 import {
   moveCorpCardToHq,
-  putCorpIceOnServer,
+  putCorpIceCopyOnServer,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   fixture,
@@ -20,10 +20,10 @@ it.each([false, true])(
   "selects the native activation, both private installs and draw replacement (%s) with Hand ownership",
   (replacement) => {
     const f = fixture([672, 624], replacement);
-    // Both upgrades have a real shared HQ purpose: a current agenda and an
-    // installed Sentry that benefits from rez discount and encounter support.
+    // Three unpaid sentries make the 4-credit Calibration Station worthwhile
+    // and give Load Regulator an encounter to support in the same fort.
     moveCorpCardToHq(f.state, 588);
-    putCorpIceOnServer(f.state, "hq", 601);
+    for (let i = 0; i < 3; i++) putCorpIceCopyOnServer(f.state, "hq", 601);
     const before = structuredClone(f.state);
     let state = before;
     const firstAction = activation(state, f.source);

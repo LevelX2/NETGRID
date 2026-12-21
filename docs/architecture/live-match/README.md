@@ -16,6 +16,35 @@ Zugriff auf private Matches. Anschließend übergibt der Service Spielzustand,
 Snapshots, öffentliche Spielernamen und Ergebnis an `gamebook-export.ts`.
 Dieses Modul rendert das vollständige Spielbuch in der gewählten Sprache.
 
+## Zufall und Deckbindung bei zwei menschlichen Spielern
+
+Für jede neue Partie erzeugt der Server über `node:crypto.randomBytes(32)`
+einen eigenen Seed. Das gilt auch bei privaten Lobbys, Testaufstellungen,
+Revanchen und jedem Folgespiel beider Serienformate. Erneute Anfragen für ein
+bereits angelegtes Folgespiel und Wiederaufnahmen behalten dessen Zustand.
+Nur beim Erstellen einer Partie mit KI darf der Client einen Seed angeben.
+Bei unzulässigen Seed-Feldern antworten HTTP und Spiel-WebSocket mit
+`bad_request` und der Diagnose `match_seed_forbidden`.
+
+Die Zufallsauswahl eines Standarddecks erfolgt auf dem Server mit
+`randomInt` unter den für Seite, Kartenpool und Regelformat zulässigen Decks.
+Die Auswahl ist unabhängig vom Seed und von der Seitenauslosung. Die normale
+Lobby bindet je ein Deckpaar beim Erstellen und beim Beitritt. Bei zufälligen
+Seiten bleiben die Sitzungen bis zum Countdown-Ende vorläufig. Der Server lost
+nach der Bereitschaft beider Teilnehmer einmal mit `randomInt(2)` aus, ordnet
+Sitzungen, Tokens, Decks und Serienplätze zu und lässt die Engine austeilen.
+Beim Tausch erhalten die bisherigen Verbindungen nur `random_side_assigned`
+und authentifizieren sich für die endgültige Seite neu. Eine unterbrochene
+Sitzung kann mit ihrer bisherigen Seitenangabe und den zugehörigen Tokens
+wieder aufgenommen werden. Bei festen Seiten und bereits gebundenen Decks
+darf die Engine vor dem Beitritt initialisieren. Der Ersteller erhält bis
+zum Beitritt ausschließlich die Lobbyansicht.
+
+Seed, Verfahrenskennung und vollständige Zufallsnachweise bleiben im privaten
+Spielstand. Auch nach Spielende enthalten die Spieler- und Replayansichten
+keinen Seed. Für die Reproduktion gilt der
+[Engine-Vertrag](../engine/README.md#zufallsnachweise).
+
 ## Spielupdates und Aktionsbindung
 
 Die Spieloberfläche erhält bei jedem Update den vollständigen, für ihre
@@ -44,6 +73,16 @@ Eingaben gesperrt. Verspätete Updates können einen neueren Stand nicht
 überschreiben. Der [Lastvergleich mit zehn Partien](../maintenance/action-persistence-contract.md#inkrementelle-chronik-im-lastvergleich)
 führt die gemessene Datenmenge und Antwortzeit.
 
+Im Browser führt `features/match-session/match-session-state.ts` die aktuelle
+Sitzung und ihre sichtbare Lobby- oder Spielersicht gemeinsam. Bootstrap,
+Wiederherstellung, Lifecycle-Antworten und WebSocket-Updates verwenden
+dieselbe Annahme für Sitzung, Spielseite und fortlaufende MatchVersion.
+Eine alte HTTP-Antwort kann daher keinen neueren Live-Stand zurücksetzen.
+Umgekehrt aktualisiert eine akzeptierte HTTP-Sicht auch die Versions- und
+Chronikbasis des aktiven Transports. Sitzungsrevisionen binden Anfragen und
+Verbindungscallbacks an den Kontext ihres Starts, auch wenn zwischenzeitlich
+dieselbe Partie mit erneuerten Zugangsdaten geöffnet wurde.
+
 Aktionsanfragen tragen StateVersion und MatchVersion aus demselben
 Update. Undo-Anfragen binden die Ziel-Ereignis-ID an die MatchVersion.
 Der Server prüft diese Versionen unter dem Match-Lock. Nach einer
@@ -57,23 +96,265 @@ oder ein Verbindungswechsel gibt die Sperre frei. Ein eigenständiger
 WebSocket-Fehler zur Aktion trägt den Idempotenzschlüssel der Anfrage und
 geht an deren Verbindung.
 
+Die UI erzeugt je Auftrag einen frischen Idempotenzschlüssel. Dessen erste
+Annahme setzt unter dem Match-Lock die Übereinstimmung der eingereichten
+MatchVersion voraus und erhöht diese anschließend. Nach einer passenden
+positiven Quittung genügt deshalb eine angenommene Spielersicht mit höherer
+MatchVersion als im Auftrag für die Freigabe. Eine zusätzliche Untergrenze
+für die Engine-StateVersion wäre falsch: Ein zwischenzeitliches Undo kann
+sie wieder senken. Auch eine über HTTP erhaltene aktuelle Sicht erfüllt
+diesen Nachweis. Bestätigungscallbacks bleiben an die absendende Verbindung
+und deren Sitzungsrevision gebunden.
+
+## Verbindung in Lobby und Partie
+
+Bei jedem `lobby_update` ermittelt der Server den Verbindungsstatus beider
+Plätze aus den aktuell offenen WebSockets. Die SQLite-Sitzungsdaten bilden
+diese kurzlebige Information nicht zuverlässig ab. Das gilt auch für Updates
+nach Chatnachrichten und Änderungen der Bereitschaft. Die Zuordnung läuft
+über die interne Seitenzuweisung, auch vor der öffentlichen Seitenauslosung.
+
+Verliert der Gastgeber einer Mensch-gegen-Mensch-Lobby vor dem Start seine
+WebSocket-Verbindung, speichert der Server die Rückkehrfrist von fünf Minuten
+als `hostReturnDeadline`. Er setzt die Bereitschaft des Gastgebers zurück und
+stoppt einen laufenden Countdown. Bis zur erneuten Verbindung fehlen offene
+Lobbys in beiden Spielelisten. Beitritte einschließlich PIN und privater
+Einladungen pausieren. Die Kontobindung unter „Meine Spiele“ bleibt erhalten.
+Erst die erfolgreiche WebSocket-Anmeldung des Gastgebers hebt die Pause auf.
+Ein ersetztes Fenster, der Mitspieler und Chatnachrichten ändern die Frist nicht.
+
+Bei Fristablauf prüft der Server den Lobbyzustand unter der Match-Sperre,
+beendet die Lobby mit `cancelled` und Grund `host_timeout`, widerruft ihre
+Zugänge und benachrichtigt den wartenden Spieler. Ein Neustart übernimmt
+bereits gespeicherte Fristen. Laufende Partien sind ausgenommen.
+
+Nach einem Transportabbruch öffnet der nächste Klick im sichtbaren Fenster
+oder die Rückkehr des Netzwerks den WebSocket der aktuellen Sitzung neu.
+Der Client wartet auf die Bestätigung und die aktuelle Sicht. Er wiederholt
+keine Spielaktion. Bei einer Übernahme durch ein anderes Fenster
+(`reconnected_elsewhere` oder Schließcode 4000), einer abgewiesenen Anmeldung
+oder einem absichtlichen Schließen entfällt dieser automatische Versuch.
+„Wieder verbinden“ verwendet in der Lobby und im Spiel die manuelle
+Sitzungswiederherstellung.
+
+Im Lobby- und Partiechat bestimmt der Server beim Senden den Anzeigenamen
+und die Identitätsart des Absenders. Die Oberfläche kennzeichnet Gäste
+in der gewählten Sprache mit „(Gast)“ und unterscheidet eigene und fremde
+Namen farblich. Eine spätere Platzbelegung ändert ältere Nachrichten nicht.
+
+## Privater Chat während einer Partie
+
+Bei einer aktiven Partie mit zwei menschlichen Spielern setzt der Server
+`matchChatAvailable` an der Spielersicht. Lobby, KI, Zuschauer und Replay
+erhalten keinen Ingame-Chat. Die Chattexte gehören ausschließlich zum
+Nachrichtentyp `match_chat` des bestehenden Spieler-WebSockets.
+
+Nach bestätigtem Beitritt oder Wiederverbindung fragt der Client mit
+`sync_match_chat` den Verlauf und den eigenen Lesestand ab.
+`send_match_chat` trägt die Partie-ID, eine vom Client erzeugte Nachrichten-ID
+und bis zu 500 Zeichen Text. `read_match_chat` bestätigt die zuletzt gelesene
+Nummer für die empfangende Spielseite. Der Server prüft die Partie-ID gegen
+die Verbindung und die Sitzung gegen die aktuelle Partie. Er bestimmt
+Absender, Anzeigenamen, laufende Nummer und Uhrzeit. Vor der Weitergabe
+prüft er auch die Sitzung der Gegenseite und die noch aktuelle Verbindung.
+Antworten sind an Partie und Empfängerseite gebunden. Ein Fehler im Chat
+ändert keine ausstehende Spielaktion. Die Begrenzung auf 40 Chatanfragen
+je Verbindung und zehn Sekunden gilt nur für den Chat.
+
+Im Verlauf kennzeichnet `kind` Spielertexte als `player` und serverseitige
+Meldungen als `system`. Der Server gibt für Systemmeldungen nur den Ereignistyp
+und gegebenenfalls den öffentlichen Anzeigenamen mit. Anfragen zur
+Zurücknahme sowie Zustimmung und Ablehnung erreichen beide Seiten.
+Scheitert die Zurücknahme, bekommt allein die handelnde Seite die Meldung.
+Grund, Ziel und Spielinformationen stehen in keiner Chatmeldung des Systems.
+
+Für den Verbindungsstatus am Namen zählt der aktuelle Spieler-WebSocket.
+Ein Abbruch erscheint nach fünf Sekunden im Chat. Kehrt die Seite früher
+zurück, entfallen beide Meldungen. „Partie verlassen“ schließt die Verbindung
+mit `MATCH_LEAVE_CLOSE_CODE` und erscheint sofort im Chat. Die Partie bleibt
+aktiv. Erst der nächste bestätigte Beitritt meldet die Rückkehr.
+
+`apps/server/src/match-chat.ts` hält je Partie und Empfängerseite die letzten
+100 Einträge und den Lesestand im Speicher der Serverinstanz. Jede Seite
+hat eine eigene lückenlose Nummerierung, damit private Meldungen auch über
+die Nummern verborgen bleiben. Ein erneuter Versand mit
+derselben Kennung, Seite und demselben Text bestätigt im vorhandenen Verlauf
+die ursprüngliche Nachricht. Ein Endstand verwirft den Raum. Nach 24 Stunden
+ohne Chataktivität verfällt der Verlauf beim nächsten Zugriff. Ein Neustart
+des Servers leert alle Räume. Spielstand, MatchVersion, Chronik, Undo,
+Replay, Spielbuch und StateHash bleiben unabhängig vom Chat.
+
+## Anordnung von Hand und Runner-Rig
+
+`set_card_order` ist eine Darstellungsnachricht der beigetretenen Verbindung.
+Der Server prüft unter der Sperre der Partie die aktuelle Sitzung, den
+menschlichen Besitzer, die Revision der Reihe und die vollständige Menge
+der Karteninstanzen. Für die eigene Hand ist jede Seite zuständig, für
+Programme, Hardware und Ressourcen ausschließlich der Runner. Ein Host
+belegt mit seinen angehängten Karten einen Platz. Der aktive Zug und
+offene Entscheidungen haben keinen Einfluss auf das Sortieren.
+
+Nur der Besitzer erhält `card_order_update` für seine Hand. Eine Änderung
+am Rig erhalten beide Seiten. Auch beim Beitritt und bei der Wiederaufnahme
+enthält `ApiSidePayload.cardOrders` nur die für diese Seite bestimmten
+Reihen. Jede Reihe hat eine eigene Revision und überträgt ausschließlich
+Positionen in der jeweiligen ungeänderten Reihe der Spielersicht. Dadurch
+bleiben auch verdeckte Ressourcen an ihre sichtbaren Plätze gebunden,
+ohne ihre Instanz-IDs zu verraten. Der Client prüft Partie, Seite und
+MatchVersion. Bei gleicher MatchVersion gilt die jüngere Reihenrevision.
+
+Sortieren erzeugt keine PlayerAction und ändert weder Uhr noch MatchVersion,
+StateVersion, StateHash, KI-Eingaben oder Replay. Nach jedem Spielschritt,
+auch innerhalb eines KI-Ablaufs und beim Undo, behalten verbliebene Karten
+ihre relative Anordnung. Neue und zurückgekehrte Karten kommen ans rechte
+Ende. Die [Persistenz](../maintenance/action-persistence-contract.md)
+verwaltet diese Angaben pro Partie außerhalb der Engine-Snapshots.
+
 ## Wiederaufnahme zwischen Serienspiel und Folgespiel
 
+Ein Spiel ist eine einzelne Partie. Eine Matchserie umfasst zwei bis sechs
+Spiele mit gemeinsamer Wertung, auch bei Seitenwechsel. Ein Sieg bringt
+zehn Matchpunkte. Der Verlierer erhält seine Agendapunkte. Bei einem
+Unentschieden erhalten beide ihre jeweiligen Agendapunkte.
+
+Im aktiven Spiel bezeichnet `seriesGame` die laufende Nummer und die geplante
+Spielzahl. Bei `POST /api/matches/:id/forfeit` gibt `scope: "game"` nur das
+laufende Spiel auf. Bei `scope: "series"` beendet der Server zusätzlich die
+Serie und speichert den aufgebenden Spielerplatz als `forfeitedBy`. Der andere
+Platz gewinnt unabhängig vom Punktestand. Ergebnisfenster, letzte Ergebnisse
+und Kontostatistik verwenden dieselbe Entscheidung. Nur tatsächlich gespielte
+Partien zählen. Die Spielaufgabe verändert den letzten Enginezustand nicht.
+
 Der Server speichert das abgeschlossene Serienspiel und dessen Ergebnis.
-Sind weitere Spiele geplant, bleibt die Serie im Zustand `between_games`.
+Stehen nach einer Spielaufgabe oder einem regulären Spielende noch Spiele aus,
+bleibt die Serie im Zustand `between_games`.
+Bei zwei Menschen bleibt die Fortsetzung auch nach dem Anlegen des Folgespiels
+durch die andere Seite verfügbar. Beide rufen `series-next` mit der eigenen
+Sitzung des abgeschlossenen Spiels auf. Unter den Sperren beider Spiele prüft
+der Server die Serienverknüpfung und ordnet die Folgeseite nach Spielerplatz zu.
+Ein freier Platz im Folgespiel ist für das bisherige Gegenüber reserviert
+und wird nicht in der offenen Spieleliste angeboten.
+
+Wenn nach einem Spiel noch kein Folgespiel angelegt ist, dürfen beide
+Menschen das Ergebnis ohne Zeitlimit ansehen. Sobald beide WebSockets
+getrennt sind, speichert der Server an der Serie die gemeinsame Frist
+`offlineDeadline`. Eine erneute WebSocket-Anmeldung vor Ablauf der fünf
+Minuten hebt die Frist auf. Gehen beide später wieder offline, beginnen
+neue fünf Minuten. Ein Abruf des Ergebnisses verlängert die Frist nicht.
+
+Bei einem Serverneustart bleibt ein gespeicherter Termin verbindlich.
+War die Serie vor dem Neustart noch verbunden, beginnen die fünf Minuten
+beim Neustart. Nach Fristablauf endet die Serie ohne Gesamtsieger
+(`abandoned`, `no_winner`, `both_offline`). Alle Einzelspiele behalten
+ihre Wertung. Die Kontostatistik zählt weder eine gewonnene, verlorene
+noch eine unentschiedene Serie. Ein späterer Beitritt oder eine Aufgabe
+kann das Ergebnis nicht mehr ändern.
+
+Beim Öffnen des Folgespiels beginnt eine Beitrittsfrist von fünf Minuten.
+Der Server speichert sie als `seriesJoinDeadline` am wartenden Folgespiel
+und zeigt sie am vorherigen Ergebnis als `waitingUntil`. Nur wer im
+Folgespiel verbunden wartet, kann durch Nichterscheinen gewinnen (`no_show`).
+Ein erneuter Abruf oder eine doppelte Anmeldung verlängert die Frist nicht.
+
+Verliert der Wartende die Verbindung, entfällt der bisherige Termin.
+Bleibt das vorherige Ergebnis geöffnet und wartet niemand mehr im
+reservierten Folgespiel, beginnen fünf Minuten ab Verbindungsverlust.
+Der Server speichert `seriesInactivityDeadline` am Folgespiel und zeigt den
+Termin als `inactivityUntil` im Ergebnis an. Ein erneuter Abruf oder eine
+weitere Verbindung zum Ergebnis verschiebt den Termin nicht. Fordert der
+verbliebene Spieler das Folgespiel rechtzeitig an oder kehrt der Wartende
+zurück, beginnt eine neue Beitrittsfrist. Andernfalls endet die Serie ohne
+Gesamtsieger (`abandoned`, `no_winner`, `inactivity`). Nur gespielte Partien
+zählen. Vor der ersten Anforderung eines Folgespiels gilt diese Frist nicht.
+
+Endet auch die letzte Verbindung zum Ergebnis, beginnt die gemeinsame
+Offline-Frist von fünf Minuten. Sie ersetzt die Inaktivitätsfrist. Der Server
+speichert `offlineDeadline` dann am Folgespiel. Beim Neustart bleibt diese
+Frist erhalten. Ohne gespeicherte Offline-Frist beginnt sie beim Neustart.
+Nach Ablauf endet die Serie ohne Gesamtsieger. Das reservierte Spiel wird
+ohne Wertung abgebrochen (`series_abandoned`).
+
+Wer sich vor Ablauf in der Wartelobby verbindet, erhält wieder volle fünf
+Minuten. Das gilt auch, wenn der andere Spieler inzwischen die Warteposition
+übernimmt. Sobald beide das Folgespiel erreicht haben, endet die Wartephase.
+
+Mit `scope: "between_games"` am Endpunkt `forfeit` kann ein Spieler im
+Ergebnis oder beim Warten die Matchserie aufgeben. Der Server sperrt zuerst
+das abgeschlossene und dann das eventuell bereits angelegte Folgespiel.
+Nach dem Start des Folgespiels sind Aufgabe und Fristablauf über das alte
+Ergebnis ausgeschlossen. Bei einer Entscheidung zwischen Spielen erhält
+das letzte gespielte Spiel die abschließende Serienwertung. Sein eigenes
+Ergebnis bleibt bestehen. Das wartende Folgespiel wird ohne Spielwertung
+abgebrochen. Beide Seiten erhalten die Entscheidung über ihre jeweilige
+Verbindung.
+
 Der Client erhält die lokale Matchsitzung, solange das Ergebnis ein weiteres
 Serienspiel anbietet. Ein Reload öffnet denselben Ergebnisstand. Über
 „Startbildschirm“ und „Fortsetzen“ lässt sich die Sitzung auch innerhalb
-des Browsers wieder öffnen. „Serie verlassen“ entfernt nach Bestätigung
-die Browser-Sitzung. Sobald der Client das Folgespiel übernimmt, ersetzt
+des Browsers wieder öffnen. Sobald der Client das Folgespiel übernimmt, ersetzt
 dessen Sitzung die vorherige. Nach einem abgeschlossenen Einzelmatch oder
 dem letzten Serienspiel entfernt der Client die gespeicherten Zugangsdaten
 für dieses Match. Die Rückkehr zum Startbildschirm öffnet „Spiel“ mit dem
 ausgewählten Reiter „Match erstellen“.
 
 Dieser Weg verwendet die vorhandenen Match-Zugangsdaten im Browser.
-Die kontogebundene Wiederaufnahme erfasst aktive öffentliche Spiele mit
-eigener Teilnehmerbindung.
+Für angemeldete Spieler liefert `GET /api/account/active-matches` öffentliche
+und private Lobbys sowie laufende Partien mit eigener Kontobindung.
+`ACCOUNT_MATCH_STATUSES` führt die erlaubten Wartezustände, die Startbereitschaft,
+den Countdown und das laufende Spiel. Die Liste enthält
+nur Match-ID, Modus, Status, Sichtbarkeit, Anzeigenamen und Änderungszeit.
+Beim Fortsetzen über `POST /api/account/matches/:id/rejoin` prüft der Server
+die Kontobindung und den belegten Spielerplatz unter der Match-Sperre.
+Er erneuert nur dessen Sitzung und liefert den aktuellen Lobby- oder
+Spielstand. Hat die Partie inzwischen begonnen, öffnet sich das Spielfeld. Private Partien bleiben aus der öffentlichen Liste und dem
+Zuschauerzugang ausgeschlossen.
+
+Beim Beitritt prüft der Server die Einladung und die Decks und bindet das
+Konto vor dem Speichern an den freien Platz. Verlässt der Mitspieler die
+Lobby vor Spielbeginn, entfernt der Server unter derselben Match-Sperre
+die Zuordnung von `player_b` für diese Partie. Der Gastgeber behält seinen
+Platz. Über dieselbe Einladung kann ein anderes Konto beitreten. Ein
+Verbindungsabbruch allein gibt den Platz nicht frei. Nach dem Spielstart
+bleiben die Kontobindungen bestehen.
+
+Ein privater Einladungslink bleibt beim Wiedereinstieg gültig. Fehlt er
+im Browser, kann der Gastgeber einer wartenden privaten Lobby mit freiem
+Platz über `POST /api/matches/:id/renew-invitation` einen neuen anfordern.
+Der Server prüft die Gastgebersitzung unter der Match-Sperre. Er widerruft
+die bisherige Einladung und speichert den Prüfwert der neuen Einladung
+im selben Schreibvorgang. Nur die Antwort an den Gastgeber enthält den
+neuen Link (`Cache-Control: no-store`). Die Sitzung des Gastgebers bleibt
+unverändert.
+
+## Fehler beim lokalen Speichern der Wiederaufnahme
+
+Eine erfolgreiche Serverantwort wird zuerst als aktuelle Sitzung und Sicht
+angenommen. Die lokale Speicherung ist ein eigener Vorgang mit sichtbarem
+Ergebnis. Verweigerte Storage-Getter, Schreibzugriffe oder Löschungen dürfen
+weder den Zugang zur bereits erzeugten Partie noch den Socket-Neuaufbau,
+terminale Verbindungsübergänge oder das Verlassen unterbrechen.
+
+`app/session-recovery.ts` führt reine Lesezugriffe und explizite
+Mutationsergebnisse für Tab-Sitzung, Wiederaufnahmedaten und Recent-Liste.
+`features/match-session/match-session-storage.ts` hält die offenen Absichten
+und tokenfreie Diagnosen. Unabhängige Speicherziele liefern auch bei einem
+Teilfehler ihren eigenen Status. Eine Fehlermeldung bleibt neben normalen
+Spielmeldungen sichtbar und kann ausdrücklich erneut versucht werden.
+
+Die Wiederholung verwendet die aktuelle Sitzungsabsicht und führt keine
+Match-Erstellung oder keinen Beitritt erneut aus. Ein Seiten-/Partiewechsel,
+erneuerte Zugangsdaten sowie Beenden oder Verlassen verhindern, dass alte
+Zugangsdaten wieder gespeichert werden. Löschungen bleiben an Match und
+Spielseite gebunden; ihre Wiederholung prüft die je Speicherziel zuvor
+tatsächlich gelesenen oder erfolgreich gespeicherten Einträge und schützt
+auch deren Erneuerung in einem anderen Browser-Tab. Das gilt auch, wenn nach
+einer teilweise fehlgeschlagenen Speicherung noch unterschiedliche
+Zugangsdaten in den Speicherzielen liegen. Ohne eine solche vorherige
+Beobachtung bleibt eine noch passende Bereinigung sichtbar fehlgeschlagen;
+der Retry löscht keinen inzwischen aufgetauchten Eintrag auf Verdacht.
+Serien mit einem verfügbaren Folgespiel behalten ihren Wiederaufnahmevertrag.
+Während ein Speicherfehler offen ist, darf die UI eine Wiederaufnahme nach
+dem Schließen nicht als gesichert darstellen.
 
 ## Regel
 

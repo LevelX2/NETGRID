@@ -1,0 +1,609 @@
+.startLobbyPanel {
+  width: min(980px, 100%);
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: clamp(10px, 2vw, 16px);
+  container-name: lobby;
+  container-type: inline-size;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+}
+
+.startLobbyHeader,
+.joinLinkRow,
+.lobbyActions,
+.lobbyChatInput {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.startLobbyHeader,
+.lobbyActions {
+  flex-wrap: wrap;
+}
+
+.startLobbyHeader {
+  justify-content: space-between;
+}
+
+.startLobbyHeaderActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.startLobbyHeader h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+}
+
+.statusPill {
+  padding: 5px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.statusPill.online {
+  color: var(--ok);
+}
+
+.statusPill.connecting {
+  color: var(--agenda);
+}
+
+.joinLinkRow input,
+.lobbyChatInput input {
+  min-width: 0;
+  flex: 1;
+}
+
+.lobbyHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.startLobbyHeader > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lobbyFacts,
+.lobbyParticipants {
+  display: grid;
+  gap: 8px;
+}
+
+.lobbyFacts {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 10px;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.lobbyParticipants {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lobbyParticipantCard {
+  --portrait-size: 48px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-soft);
+  overflow-wrap: anywhere;
+}
+
+.lobbyParticipantCard[data-ready] {
+  --readiness: var(--credit);
+  border-color: color-mix(in srgb, var(--readiness) 40%, var(--line));
+  background: linear-gradient(
+    105deg,
+    var(--panel-soft) 42%,
+    color-mix(in srgb, var(--readiness) 8%, var(--panel-soft))
+  );
+}
+
+.lobbyParticipantCard[data-ready="true"] {
+  --readiness: var(--ok);
+}
+
+.playerPortrait.lobbyGuest {
+  display: grid;
+  place-items: center;
+  color: var(--start-accent);
+  background: var(--start-highlight);
+}
+
+.lobbyParticipantInfo {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lobbyParticipantInfo strong {
+  font-size: 17px;
+}
+
+.lobbySeat {
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lobbyDeckStatus,
+.lobbyDisconnected,
+.lobbyReadyBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.lobbyDeckStatus svg {
+  color: var(--ok);
+}
+
+.lobbyDisconnected {
+  color: var(--danger);
+}
+
+.lobbyReadyBadge {
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-weight: 750;
+  font-size: 14px;
+  color: var(--mark-text);
+  background: var(--readiness);
+}
+
+.lobbyParticipantCard[data-ready="false"] .lobbyReadyBadge {
+  color: #372906;
+}
+
+.lobbyReadyBadge svg,
+.lobbyParticipantInfo svg {
+  flex: none;
+}
+
+.lobbyDeckStatus,
+.countdownText,
+.lobbyChatMessages time,
+.muted {
+  color: var(--muted);
+}
+
+.countdownText {
+  font-size: 14px;
+}
+
+.button.lobbyReadyToggle {
+  height: auto;
+  min-height: 42px;
+  padding: 9px 18px;
+  font-weight: 700;
+  border-color: var(--start-accent);
+  background: var(--start-action);
+  color: var(--start-action-text);
+  box-shadow:
+    inset 0 -2px 0 #0003,
+    0 2px 5px #0002;
+}
+
+.button.lobbyReadyToggle.is-ready {
+  color: var(--start-accent);
+  background: var(--start-highlight);
+}
+
+.button.lobbyReadyToggle:enabled:hover {
+  filter: brightness(1.1);
+  border-color: var(--text);
+}
+
+.button.lobbyReadyToggle:enabled:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px #0004;
+}
+
+.lobbyChat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.lobbyChatMessages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
+  max-height: 150px;
+  overflow: auto;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.lobbyChatMessages p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lobbyChatMessages strong {
+  color: var(--ice);
+}
+
+.lobbyChatMessages .mine strong {
+  color: var(--runner);
+}
+
+.lobbyChatMessages time {
+  margin-inline: 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+@container lobby (max-width: 780px) {
+  .lobbyParticipantCard {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .lobbyReadyBadge {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+@container lobby (max-width: 610px) {
+  .lobbyParticipants {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .lobbyFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 13px;
+  }
+  .lobbyParticipantCard {
+    --portrait-size: 40px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 9px;
+    gap: 8px;
+  }
+  .lobbyReadyBadge {
+    grid-column: auto;
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .startLobbyHeaderActions {
+    justify-content: flex-start;
+  }
+  .startLobbyHeaderActions .button,
+  .lobbyActions .button {
+    height: auto;
+    min-height: 38px;
+    padding-block: 8px;
+  }
+  .lobbyActions:has(.lobbyReadyToggle) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 8px;
+  }
+  .lobbyActions:has(.lobbyReadyToggle) .button {
+    min-height: 44px;
+    padding-inline: 6px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .lobbyActions .countdownText,
+  .lobbyActions:has(.lobbyReadyToggle) .button:nth-of-type(3) {
+    grid-column: 1 / -1;
+  }
+  .lobbySeat {
+    font-size: 11px;
+  }
+}
+
+@container lobby (max-width: 325px) {
+  .lobbyParticipantCard {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .lobbyReadyBadge {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+.lobbyCountdownOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 160;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.lobbyCountdownDigit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.8em;
+  font-size: clamp(84px, 23vw, 280px);
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  padding: 0.08em 0.18em;
+  border-radius: 16px;
+  color: var(--text);
+  background: rgba(8, 12, 20, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.45);
+  animation: lobbyCountdownPulse 0.95s ease-out both;
+}
+
+@keyframes lobbyCountdownPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.62);
+  }
+  24% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floatingCueMessage {
+    animation-name: floating-cue-fade-only;
+  }
+  .cueHighlight {
+    animation: none;
+  }
+  .lobbyCountdownDigit {
+    animation: none;
+  }
+  .publicGameParticipant.winner::after {
+    display: none;
+    animation: none;
+  }
+}
+
+.matchStartLogoOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-match-start-logo-overlay);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at center, rgb(0 194 255 / 0.2), transparent 34%),
+    rgb(2 7 14 / 0.72);
+  animation: matchStartLogoBackdrop 2.1s ease-out both;
+}
+
+.matchStartLogoOverlay::before,
+.matchStartLogoOverlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.matchStartLogoOverlay::before {
+  background: repeating-linear-gradient(
+    0deg,
+    transparent 0,
+    transparent 4px,
+    rgb(83 222 255 / 0.08) 5px
+  );
+  mask-image: radial-gradient(circle at center, black, transparent 68%);
+}
+
+.matchStartLogoOverlay::after {
+  left: 50%;
+  width: min(900px, 92vw);
+  border-left: 1px solid rgb(58 218 255 / 0.34);
+  border-right: 1px solid rgb(58 218 255 / 0.34);
+  transform: translateX(-50%);
+  box-shadow: 0 0 80px rgb(0 189 255 / 0.2);
+  animation: matchStartLogoGate 2.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.matchStartLogoLockup {
+  position: relative;
+  z-index: 1;
+  width: min(760px, 82vw);
+  display: grid;
+  justify-items: center;
+  gap: clamp(12px, 2.4vw, 24px);
+  animation: matchStartLogoPop 2.1s cubic-bezier(0.16, 0.82, 0.24, 1) both;
+}
+
+.matchStartLogoIcon {
+  width: clamp(96px, 18vw, 176px);
+  height: auto;
+  filter: drop-shadow(0 0 24px rgb(0 213 255 / 0.65));
+}
+
+.matchStartLogoWordmark {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0 16px rgb(0 213 255 / 0.7))
+    drop-shadow(0 0 42px rgb(0 119 255 / 0.38));
+}
+
+@keyframes matchStartLogoBackdrop {
+  0% {
+    opacity: 0;
+  }
+  12%,
+  74% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes matchStartLogoPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.56);
+    filter: blur(12px);
+  }
+  22% {
+    opacity: 1;
+    transform: scale(1.06);
+    filter: blur(0);
+  }
+  42%,
+  74% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.08);
+    filter: blur(2px);
+  }
+}
+
+@keyframes matchStartLogoGate {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(0.12);
+  }
+  24%,
+  72% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scaleX(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .matchStartLogoOverlay,
+  .matchStartLogoOverlay::after,
+  .matchStartLogoLockup {
+    animation-name: matchStartLogoReducedMotion;
+    animation-duration: 900ms;
+  }
+}
+
+@keyframes matchStartLogoReducedMotion {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  18%,
+  72% {
+    opacity: 1;
+  }
+}
+
+.startLobbyPanel.lobbyCompact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 10px;
+  font-size: 13px;
+}
+.lobbyCompact strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lobbyCompact .button {
+  padding: 5px 10px;
+  min-height: 32px;
+  font-size: 13px;
+}
+.lobbyCompact .dangerButton {
+  margin-inline-start: auto;
+}
+.lobbyCompact.lobbyJoined {
+  border-color: var(--success);
+}
+.lobbyCompact.lobbyJoined strong {
+  color: var(--success);
+}
+.lobbyElapsed {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.practiceStatus {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  align-items: center;
+  gap: 6px 10px;
+  max-width: 100%;
+  padding: 5px 8px 5px 14px;
+  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 6px 24px #0003;
+}
+.practiceStatus.expanded {
+  width: 100%;
+}
+@media (max-width: 720px) {
+  .topbar:has(> .practiceStatus) {
+    flex-wrap: nowrap;
+  }
+}
+.practiceDetails {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.practiceStatus strong {
+  overflow-wrap: anywhere;
+}
+.practiceStatus .button {
+  min-height: 30px;
+  font-size: 13px;
+  padding: 4px 10px;
+  max-width: 100%;
+}
+.practiceStatus.joined {
+  border-color: var(--success);
+}
+.practiceStatus.joined strong {
+  color: var(--success);
+}

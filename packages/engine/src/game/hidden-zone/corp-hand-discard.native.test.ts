@@ -1,3 +1,5 @@
+import { localizedCardText } from "../../../../../tests/fixtures/card-localizations";
+import { apply, assertReplay, choose, chooseCards, corpFixture, offer } from "../../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   applyAction,
@@ -22,70 +24,50 @@ import {
 import { discardHandCard } from "../state/zone-mutation";
 
 const parameters = vi.hoisted(() => ({
-  active: false,
   drawCount: 3,
   discardCount: 2,
   iceDiscardCreditBonus: 1,
 }));
 vi.mock("@netgrid/cards/engine", async (original) => {
   const actual = await original<typeof import("@netgrid/cards/engine")>();
+  const { legacyCorpDrawDiscardCard, legacyCorpDrawDiscardDefinition } =
+    await import("../../test-fixtures/legacy-corp-draw-discard-implementation");
   return {
     ...actual,
-    cardSpecImplementationById: (id: number) => {
-      const rule = actual.cardSpecImplementationById(id);
-      if (id !== 1245 || !rule || !parameters.active) return rule;
-      return {
-        ...rule,
-        abilities: rule.abilities!.map((a) => ({
-          ...a,
-          effects: a.effects.map((e) =>
-            e.kind === "corp_draw_then_discard"
-              ? {
-                  ...e,
-                  drawCount: parameters.drawCount,
-                  discardCount: parameters.discardCount,
-                  iceDiscardCreditBonus: parameters.iceDiscardCreditBonus,
-                }
-              : e,
-          ),
-        })),
-      };
-    },
-    engineCardByDefinitionId: (id: number) => {
-      const card = actual.engineCardByDefinitionId(id);
-      if (id !== 1245 || !card || !parameters.active) return card;
-      return {
-        ...card,
-        engine: {
-          ...card.engine,
-          abilities: card.engine.abilities!.map((a) => ({
-            ...a,
-            effects: a.effects.map((e) =>
-              e.kind === "corp_draw_then_discard"
-                ? {
-                    ...e,
-                    drawCount: parameters.drawCount,
-                    discardCount: parameters.discardCount,
-                    iceDiscardCreditBonus: parameters.iceDiscardCreditBonus,
-                  }
-                : e,
-            ),
-          })),
-        },
-      };
-    },
+    cardSpecImplementations: () =>
+      actual
+        .cardSpecImplementations()
+        .map((rule) =>
+          legacyCorpDrawDiscardDefinition(rule, rule.cardDefinitionId),
+        ),
+    cardSpecImplementationById: (id: number) =>
+      legacyCorpDrawDiscardDefinition(
+        actual.cardSpecImplementationById(id),
+        id,
+        parameters,
+      ),
+    engineCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(
+        actual.engineCardByDefinitionId(id),
+        id,
+        parameters,
+      ),
   };
 });
 afterEach(() => {
   vi.restoreAllMocks();
-  parameters.active = false;
+  Object.assign(parameters, {
+    drawCount: 3,
+    discardCount: 2,
+    iceDiscardCreditBonus: 1,
+  });
 });
 
-it("binds the approved identity, printing, exact DE/EN texts and empty subtypes", () => {
+it("binds the approved identity, printing, language and ambush subtype", () => {
   expect(cardSpec.identity.cardDefinitionId).toBe(1245);
   expect(cardSpec.engine.characteristics).toMatchObject({
-    subtypes: [],
-    numeric: { rezCost: 1, trashCost: 3 },
+    subtypes: ["ambush"],
+    numeric: { rezCost: 0, trashCost: 3 },
   });
   expect(cardSpec.engine).not.toHaveProperty("unique");
   expect(cardSpec.printings[0]).toMatchObject({
@@ -100,13 +82,10 @@ it("binds the approved identity, printing, exact DE/EN texts and empty subtypes"
         "studio:card:f7597447-4637-43d4-9248-9b1f676b4197-idea-83663b83-b048-4018-bbf0-bf4746c1d862:13660944150ee52c436cec21fbca435d13b75d0ccf46ec629e1c010e952a38f6",
     },
   ]);
-  expect(cardSpec.text.rulesText).toBe(
-    "1 action: Draw 3 cards. Then discard 2 cards of your choice from HQ. If at least 1 of the cards discarded this way is ICE, gain 1 credit.",
-  );
-  expect(cardSpec.text.localizations.de.rulesText).toBe(
-    "1 Aktion: Ziehe 3 Karten. Wirf danach 2 Karten deiner Wahl aus HQ ab. Falls mindestens 1 der so abgeworfenen Karten ICE ist, erhalte 1 Credit.",
-  );
-  expect(Object.keys(cardSpec.text.localizations)).toEqual(["de"]);
+  expect(cardSpec.text.localizations).toMatchObject({
+    de: localizedCardText,
+    fr: localizedCardText,
+  });
 });
 
 it.each([0, 1, 2])(
@@ -162,7 +141,6 @@ it.each([false, true])(
   "preserves independent quantities and zero/other bonus through draw replacement=%s",
   (spg) => {
     const original = registry.cardImplementationForDefinitionId;
-    parameters.active = true;
     vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
       (id) => {
         const rule = original(id);
@@ -385,4 +363,55 @@ it("keeps the existing no-bonus caller and separate activations isolated", () =>
     expect(paid).toBe(before.corp.credits + (source === 1245 ? 1 : 0));
     assertCorpDiscardReplay(before, state);
   }
+});
+
+it("Synthetic legacy draw/discard pays a real action, draws 2 then privately discards exactly 1", () => {
+  const f = corpFixture([674]),
+    source = f.installed[674]![0]!,
+    before = structuredClone(f.state),
+    hand = before.corp.hq.length;
+  let state = apply(
+    before,
+    offer(
+      before,
+      "corp",
+      (a) => a.source === source && a.type === "activated_card_ability",
+    ),
+  );
+  expect(state.corp.clicks).toBe(before.corp.clicks - 1);
+  expect(state.corp.hq).toHaveLength(hand + 2);
+  expect(state.pendingChoice?.minSelections).toBe(1);
+  expect(state.pendingChoice?.maxSelections).toBe(1);
+  const target = state.corp.hq[0]!;
+  state = chooseCards(state, [target]);
+  expect(state.corp.hq).toHaveLength(hand + 1);
+  expect(state.corp.archives).toContain(target);
+  expect(state.cardInstances[source]!.maintenance).toBeUndefined();
+  assertReplay(before, state);
+});
+it("The legacy base draw finishes Strategic Planning Group before its exact discard", () => {
+  const f = corpFixture([674], true),
+    source = f.installed[674]![0]!,
+    before = structuredClone(f.state),
+    hand = before.corp.hq.length;
+  let state = apply(
+    before,
+    offer(
+      before,
+      "corp",
+      (a) => a.source === source && a.type === "activated_card_ability",
+    ),
+  );
+  expect(state.pendingChoice?.source).toContain(
+    "strategic_planning_group_draw",
+  );
+  state = choose(state, state.pendingChoice!.options[0]!.id);
+  expect(state.pendingChoice?.source).toContain(
+    "corp_hand_archive.draw_discard",
+  );
+  expect(state.corp.hq).toHaveLength(hand + 2);
+  state = chooseCards(state, [state.corp.hq[0]!]);
+  expect(state.corp.hq).toHaveLength(hand + 1);
+  expect(state.pendingCorpDraw).toBeUndefined();
+  assertReplay(before, state);
 });

@@ -18,6 +18,17 @@ export const cardSpec = {
       ariaLabelName: "Project Zurich zusätzlicher Credit pro Corp-Zug",
     },
     localizations: {
+      fr: {
+        title: "Projet Zurich",
+        rulesText:
+          "Lorsque vous marquez « Projet Zurich », comptez les pions d’avancement sur cet Agenda au-delà de son seuil d’avancement. Pour chaque tranche de deux de ces pions, gagnez 1 crédit au début de chacun de vos tours.",
+        markCounterDisplay: {
+          id: "project_zurich_credits_per_turn",
+          label: "Crédit/tour",
+          ariaLabelName:
+            "Projet Zurich : crédit supplémentaire par tour de la Corpo",
+        },
+      },
       de: {
         title: "Projekt Zürich",
         rulesText:

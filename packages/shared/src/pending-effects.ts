@@ -21,6 +21,13 @@ export type RunnerDrawSequence = {
   drawTaxCreditsPaid: number;
   drawTaxTagsAdded: number;
   crashEverettSourceCardId?: CardInstanceId;
+  resourceControlSources?: CardInstanceId[];
+  resourceControlAwaitingCreditReplacement?: true;
+  resourceControlDiscard?: {
+    sourceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    drawOrdinal: number;
+  };
 };
 
 /** A tag avoidance's paid follow-up draw may itself suspend for normal draw rules. */
@@ -59,6 +66,13 @@ export type CardCreditGainContinuation =
       creditGainOrdinal: number;
     }
   | {
+      kind: "corp_discard_gain_draw";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      sourceAbilityId: CanonicalCapabilityId;
+      turnSerial: number;
+    }
+  | {
       kind: "corp_root_rez_obligation";
       sourceCardId: CardInstanceId;
       sourceDefinitionId: CardDefinitionId;
@@ -66,6 +80,13 @@ export type CardCreditGainContinuation =
     };
 
 export type PendingAddTagContinuation =
+  | {
+      kind:"runner_connection_upkeep";
+      sourceCardId:CardInstanceId;
+      sourceDefinitionId:CardDefinitionId;
+      turnSerial:number;
+    }
+  | { kind: "successful_run_archive_service"; runId: import("./identifiers").RunId; sourceDefinitionId: CardDefinitionId }
   | {
       kind: "trace_lose_credits";
       sourceDefinitionId: CardDefinitionId;
@@ -156,6 +177,7 @@ export type PendingAddTagContinuation =
       serverId: Exclude<ServerId, "new_remote">;
       tags: number;
       runnerTagsBefore: number;
+      receivedTags?: number;
     }
   | {
       kind: "run_end_cleanup";

@@ -78,6 +78,11 @@ export function applySchema(db) {
       completed_at TEXT
     );
 
+    CREATE TABLE IF NOT EXISTS job_performance_sources (
+      job_id TEXT PRIMARY KEY REFERENCES jobs(job_id),
+      match_path TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS id_allocations (
       kind TEXT NOT NULL CHECK (kind IN ('pairing', 'case')),
       value INTEGER NOT NULL,
@@ -273,7 +278,84 @@ export function registerJob(db, input) {
   );
 }
 
+export function jobPerformanceAudit(db, jobId) {
+  if (!db.prepare("SELECT job_id FROM jobs WHERE job_id=?").get(jobId))
+    throw Error("performance_job_unknown");
+  const expected = db
+    .prepare(
+      `SELECT g.match_id,g.game_key,g.pairing_id,g.state_hash,g.seed,
+    g.winner,g.phase,p.runner_snapshot_hash,p.corp_snapshot_hash
+    FROM games g JOIN pairings p USING(pairing_id) WHERE p.job_id=?`,
+    )
+    .all(jobId);
+  const problems = db
+    .prepare(
+      `SELECT p.pairing_id AS pairing,'games_missing' AS reason FROM pairings p
+    WHERE p.job_id=? AND NOT EXISTS(SELECT 1 FROM games g WHERE g.pairing_id=p.pairing_id)`,
+    )
+    .all(jobId);
+  let confirmed = 0;
+  const lookup = db
+    .prepare(
+      "SELECT 1 FROM sqlite_schema WHERE name='deck_performance_games' AND type='table'",
+    )
+    .get()
+    ? db.prepare(`SELECT result,players,turns,metrics FROM deck_performance_games
+      WHERE source IN ('match','simulation') AND result->>'$.matchId'=? AND result->>'$.finalHash'=?`)
+    : null;
+  for (const g of expected) {
+    const rows =
+      g.match_id && g.state_hash && lookup
+        ? lookup.all(g.match_id, g.state_hash)
+        : [];
+    const valid = rows.some((row) => {
+      const r = JSON.parse(row.result),
+        p = JSON.parse(row.players),
+        m = JSON.parse(row.metrics);
+      if (
+        !g.seed ||
+        g.seed !== r.seed ||
+        ![2, 3].includes(r.version) ||
+        !Array.isArray(JSON.parse(row.turns))
+      )
+        return false;
+      if (
+        g.winner === "Aborted"
+          ? r.status !== "interrupted"
+          : r.status !== "finished" || r.winner !== g.winner?.toLowerCase()
+      )
+        return false;
+      return ["runner", "corp"].every(
+        (s) =>
+          p[s]?.deckId &&
+          p[s].deckVersion &&
+          p[s].listHash &&
+          (!g[s + "_snapshot_hash"] || p[s].hash === g[s + "_snapshot_hash"]) &&
+          Number.isSafeInteger(m[s]?.turns),
+      );
+    });
+    if (valid) confirmed++;
+    else
+      problems.push({
+        pairing: g.pairing_id,
+        game: g.game_key,
+        reason: rows.length ? "inconsistent" : "missing",
+      });
+  }
+  return { expected: expected.length, confirmed, problems };
+}
+
 export function completeJob(db, input) {
+  return withImmediateTransaction(db, () => {
+    const audit = jobPerformanceAudit(db, input.jobId);
+    if ((input.status ?? "completed") === "completed" && audit.problems.length)
+      throw Error("performance_job_incomplete " + JSON.stringify(audit));
+    updateCompletedJob(db, input);
+    return audit;
+  });
+}
+
+function updateCompletedJob(db, input) {
   const jobId = requireText(input?.jobId, "jobId");
   const status = input?.status ?? "completed";
   if (!["completed", "abandoned"].includes(status)) {

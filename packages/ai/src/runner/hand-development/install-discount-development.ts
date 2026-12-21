@@ -69,7 +69,7 @@ export function applyInstallDiscountEvaluations(
     evaluations
       .filter(
         (e) =>
-          e.cardType === "program" &&
+          (e.cardType === "program" || e.cardType === "hardware") &&
           e.currentNeed !== "none" &&
           e.deferReason !== "duplicate" &&
           e.persistentInstallEvaluation?.duplicateRole !==

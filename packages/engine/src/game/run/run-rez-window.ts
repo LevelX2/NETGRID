@@ -1,3 +1,5 @@
+import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
+import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
 import { requiresLastIceRezWindow } from "../turn/root-rez-timing";
 import {
@@ -126,6 +128,12 @@ export function buildCanonicalPaidIceRezActions(
   iceId: CardInstanceId,
   options: CorpRezCostOptions = {},
 ): LegalAction[] {
+  if (
+    host.state.run?.rezLockedIceId === iceId ||
+    isTurnDerezLocked(host.state, iceId) ||
+    iceIsBugRezLocked(host.state.cardInstances[iceId])
+  )
+    return [];
   const variants: CorpRezCostOptions[] = [options];
   if (!options.derezDiscount)
     for (const route of currentIceRezDerezDiscounts(host.state, iceId))
@@ -774,13 +782,13 @@ export function startRezInterruptJackOutChoice(
     choiceId: `rez_interrupt_jack_out_${host.state.stateVersion + 1}`,
     side: "runner",
     source: `rez_interrupt.jack_out:${rezInterruptSourceId}:${rezzedCardId}:${host.state.stateVersion + 1}`,
-    prompt: "Nach dem Rez jack out?",
+    prompt: "Run nach dem Rez abbrechen?",
     presentationKey: "jack_out_after_rez",
     kind: "select_option",
     options: [
       {
         id: "jack_out",
-        label: "Jack out",
+        label: "Run abbrechen",
         publicLabel: "Rez-Interrupt nutzen",
         value: "jack_out",
       },
@@ -979,6 +987,39 @@ function variableIceRezActions(
         },
       );
     });
+  }
+  if (variableRez.kind === "x_counters") {
+    // The effect has no printed cap: bound available choices by actual resources.
+    const maxX = Math.floor(
+      availableAdditionalCredits / variableRez.additionalCostPerValue,
+    );
+    return Array.from(
+      { length: Math.max(0, maxX - variableRez.minValue + 1) },
+      (_, offset) => {
+        const value = variableRez.minValue + offset;
+        const additionalCost = value * variableRez.additionalCostPerValue;
+        const totalCost = baseRezCost + additionalCost;
+        return buildLegalAction(
+          host.state,
+          "corp",
+          "rez_ice",
+          `${definition.title} mit X=${value} rezzen`,
+          iceId,
+          [{ credits: totalCost }],
+          {
+            ...rezQuotePayload,
+            cardId: iceId,
+            variableRezKind: variableRez.kind,
+            baseRezCost,
+            variableRezAdditionalCost: additionalCost,
+            variableRezValue: value,
+            rezCostPaid: totalCost,
+            rezCounterType: variableRez.counterType,
+            rezCountersAdded: value,
+          },
+        );
+      },
+    );
   }
   if (variableRez.kind === "paid_end_the_run_subroutines") {
     const maxSubroutineCount = Math.floor(

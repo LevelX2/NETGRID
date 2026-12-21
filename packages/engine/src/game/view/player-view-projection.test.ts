@@ -42,7 +42,10 @@ import {
   removeEverywhere,
   toRunnerTurn,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
-import { passRootRezWindowBeforeAccessIfOpen } from "../../test-fixtures/index-test-helpers";
+import {
+  addRezzedCorpRootForTest,
+  passRootRezWindowBeforeAccessIfOpen,
+} from "../../test-fixtures/index-test-helpers";
 import { type CardInstanceId } from "@netgrid/shared";
 import {
   CARD_IMPLEMENTATIONS_BY_DEFINITION_ID,
@@ -514,8 +517,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "known-rezzed-ice-run-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -550,8 +553,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "set-aside-encounter-run-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -566,6 +569,8 @@ describe("PlayerView projection", () => {
     state.cardInstances[iceId]!.rezzed = false;
     state.specialZones ??= { setAside: [], removedFromGame: [] };
     state.specialZones.setAside.push(iceId);
+    const source = addRezzedCorpRootForTest(state, 570, "hq", "dreff");
+    state.timingPoint = "run.encounter_ice";
     state.run = {
       runId: 777965,
       attackedServerId: "hq",
@@ -578,6 +583,15 @@ describe("PlayerView projection", () => {
       badPublicityCredits: 0,
     };
 
+    expect(
+      getPlayerView(state, "corp").run?.encounteredIce?.effectiveRunQuote,
+    ).toBeUndefined();
+    state.run.delayedSuccessfulRun = {
+      originalServerId: "hq",
+      interventionSourceId: source,
+      pendingMode: "temporary_hq_ice_encounter",
+      temporaryIceId: iceId,
+    };
     expect(getPlayerView(state, "corp").run?.encounteredIce).toMatchObject({
       instanceId: iceId,
       definitionId: 73,
@@ -585,6 +599,7 @@ describe("PlayerView projection", () => {
       effectiveRunQuote: {
         iceInstanceId: iceId,
         iceDefinitionId: 73,
+        iceGeometry: { kind: "temporary" },
         subroutines: [
           expect.objectContaining({
             id: "0",
@@ -609,8 +624,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "known-rezzed-damage-ice-run-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -635,8 +650,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "fixed-ice-post-rez-run-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -759,8 +774,8 @@ describe("PlayerView projection", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "fixed-ice-post-rez-state-parity",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     state.corp.credits = 20;
@@ -992,8 +1007,8 @@ describe("PlayerView projection", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "incomplete-post-rez-run-quotes",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const variableIceId = "variable-post-rez-ice" as CardInstanceId;
@@ -1405,8 +1420,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "corp-score-continuation-quote",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const agendaId = putCorpRootInRemote(state, 588);
@@ -1441,8 +1456,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "temporary-return-view-marker",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const programId = moveRunnerCardToGrip(state, 591);
@@ -1514,8 +1529,8 @@ describe("PlayerView projection", () => {
     const state = toRunnerTurn(
       createGameAfterSetup({
         seed: "delayed-corp-ice-trash-view-marker",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     const iceId = putCorpIceOnServer(state, "rd", 589);
@@ -1555,8 +1570,8 @@ describe("PlayerView projection", () => {
     let state = toRunnerTurn(
       createGameAfterSetup({
         seed: "visibility",
-        runnerDeckId: "demo_runner_001",
-        corpDeckId: "demo_corp_001",
+        runnerDeck: DEMO_DECKS.demo_runner_001,
+        corpDeck: DEMO_DECKS.demo_corp_001,
       }),
     );
     moveRunnerCardToGrip(state, 600);
@@ -1578,16 +1593,13 @@ describe("PlayerView projection", () => {
     );
 
     expect(knownRunnerCard?.rulesText).toBe(
-      "Mache einen Run auf einen Server deiner Wahl. Wenn der Run erfolgreich ist, erhältst du 2 Credits.",
+      CARD_DEFINITIONS_BY_ID[600]!.rulesText,
     );
-    expect(serialized).not.toContain("Simple Agenda");
-    expect(serialized).not.toContain("Simple Barrier ICE");
-    expect(serialized).not.toContain("Simple Economy Asset");
-    expect(serialized).not.toContain("Keine zusätzliche Fähigkeit.");
-    expect(serialized).not.toContain("End the run.");
-    expect(serialized).not.toContain(
-      "Wenn diese Karte gerezzt wird, erhält die Corp 3 Credits.",
-    );
+    for (const id of [588, 589, 594] as const) {
+      const hidden = CARD_DEFINITIONS_BY_ID[id]!;
+      expect(serialized).not.toContain(hidden.title);
+      expect(serialized).not.toContain(hidden.rulesText);
+    }
     const runnerHiddenAdvancedRoot = runnerView.servers
       .flatMap((server) => server.root)
       .find((card) => card.advancementCounters === 5);

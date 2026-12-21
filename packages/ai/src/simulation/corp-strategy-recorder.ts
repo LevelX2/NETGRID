@@ -1,0 +1,584 @@
+import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
+import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
+import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
+import {
+  beginCorpObservation,
+  type CorpDecisionObservation,
+  type ObservedCorpProbe,
+} from "../plans/corp-decision-observation";
+import type { CorpDeckPreparation } from "./corp-deck-preparation";
+import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
+import type { CorpPositionFeatures } from "./corp-position-features";
+import type { CorpStudyBatch } from "./corp-agenda-recorder";
+import type { AiSimulationSummary } from "./ai-simulation-summary";
+import { traceAllocationOrders } from "./corp-allocation-audit";
+import { observeAllocationValues } from "./corp-allocation-shadow";
+import type { CorpProtectionOrderTrial } from "../plans/corp-protection-order";
+import { corpAllocationRequests } from "./corp-allocation-requests";
+import { corpPlanOffers } from "./corp-plan-offers";
+import { traceCorpCreditUses } from "./corp-credit-uses";
+import { corpOfferDeck, type CorpReviewedDeckAdvice } from "./corp-offer-deck";
+import {
+  inspectIceCompetition,
+  requireCorpDomain,
+} from "./corp-ice-competition";
+
+type Input = AiDecisionInputWithDeckCapabilities;
+type Ranking = NonNullable<CorpRankingProbe["before"]>;
+
+export function readCorpIntent(input: Input, before: Ranking) {
+  const intent = input.ownStrategicIntentState;
+  if (
+    !intent ||
+    input.side !== "corp" ||
+    input.playerView.side !== "corp" ||
+    intent.side !== "corp" ||
+    intent.stateVersion !== input.playerView.stateVersion ||
+    before.stateVersion !== intent.stateVersion ||
+    (intent.transition.previousStrategyId ?? null) !==
+      (before.previous?.strategy ?? null) ||
+    intent.commitment.strategyId !== intent.primaryStrategy.strategyId ||
+    intent.strategyPortfolio?.activeStrategyId !==
+      intent.primaryStrategy.strategyId
+  )
+    throw Error("corp_strategy:intent_binding");
+  return {
+    active: intent.primaryStrategy.strategyId,
+    phase: intent.phase,
+    transition: intent.transition.status,
+    reason: intent.transition.reason,
+    decisions: intent.commitment.decisionsCommitted,
+    reserve: {
+      kind: intent.reserve.kind,
+      required: intent.reserve.required,
+      available: intent.reserve.available ?? null,
+      satisfied: intent.reserve.satisfied,
+    },
+    blockers: intent.blockers.map((b) => ({
+      severity: b.severity,
+      reason: b.reason,
+    })),
+  };
+}
+
+function handSupply(input: Input, preparation: CorpDeckPreparation) {
+  const inventory = preparation.automatic.inventory.cards;
+  const hand = input.playerView.own.gripOrHq.map((c) => {
+    if (!c.known || !c.definitionId)
+      throw Error("corp_strategy:unknown_own_card");
+    const card = inventory.find((row) => row.cardId === c.definitionId);
+    if (!card || card.type !== c.type)
+      throw Error("corp_strategy:hand_binding");
+    return card;
+  });
+  return preparation.automatic.opportunities.map((way) => ({
+    goal: way.goal,
+    groups: Object.entries(way.needs).map(([name, group]) => ({
+      name,
+      inDeck: group.copies,
+      inHand: hand.filter((c) => group.sources.includes(c.cardId)).length,
+    })),
+  }));
+}
+
+type Frame = {
+  index: number;
+  before: Ranking;
+  intent: ReturnType<typeof readCorpIntent>;
+  features: CorpPositionFeatures;
+  hand: ReturnType<typeof handSupply>;
+  probe: CorpStrategyProbe;
+  observation?: CorpDecisionObservation;
+};
+
+// Freeze only current Corp information before discovery, independently of
+// the later record of selection and execution.
+export function createCorpOrderTrial(
+  input: Input,
+  before: Ranking,
+  features: CorpPositionFeatures,
+  preparation: CorpDeckPreparation,
+  mode: CorpProtectionOrderTrial["mode"],
+): CorpProtectionOrderTrial {
+  if (
+    input.ownDeckSnapshot?.deckHash !== preparation.binding.deckHash ||
+    features.turnSerial !== input.playerView.turnSerial
+  )
+    throw Error("corp_order:deck_or_turn");
+  const frame = {
+    before,
+    index: input.actionNumber,
+    intent: readCorpIntent(input, before),
+    hand: handSupply(input, preparation),
+    features,
+  };
+  return {
+    index: frame.index,
+    decisionId: input.decisionId,
+    version: before.stateVersion,
+    mode,
+    assess(allocation) {
+      return corpAllocationRequests({
+        ...frame,
+        domain: { resources: { allocation } },
+      }).map((request) => ({
+        ...request,
+        values: observeAllocationValues(request.input).proposed,
+      }));
+    },
+  };
+}
+
+function changes(previous: Frame | undefined, current: Frame) {
+  if (!previous) return ["first_main"];
+  const f = current.features,
+    p = previous.features,
+    reasons: string[] = [];
+  if (previous.features.turnSerial !== f.turnSerial) reasons.push("new_turn");
+  if (previous.intent.active !== current.intent.active)
+    reasons.push("active_direction");
+  if (previous.before.leader !== current.before.leader) reasons.push("ranking");
+  reasons.push(...pressureChanges(p, f));
+  if (
+    p.visibleBreakers !== f.visibleBreakers ||
+    p.visibleRigCards !== f.visibleRigCards ||
+    p.runnerInstalls !== f.runnerInstalls
+  )
+    reasons.push("visible_rig");
+  if (p.runnerPoints !== f.runnerPoints || p.corpPoints !== f.corpPoints)
+    reasons.push("score");
+  if (p.runnerCredits !== f.runnerCredits) reasons.push("runner_credits");
+  if (
+    p.corpCredits !== f.corpCredits ||
+    p.installRezOnlyCredits !== f.installRezOnlyCredits
+  )
+    reasons.push("corp_credits");
+  if (
+    previous.probe.central &&
+    current.probe.central &&
+    previous.probe.central.target !== current.probe.central.target
+  )
+    reasons.push("central_target");
+  const projectKeys = (f: Frame) =>
+    f.probe.final?.map((p) => [p.project, p.phase, p.feasible]);
+  if (
+    previous.probe.final &&
+    current.probe.final &&
+    JSON.stringify(projectKeys(previous)) !==
+      JSON.stringify(projectKeys(current))
+  )
+    reasons.push("project_changed");
+  if (JSON.stringify(previous.hand) !== JSON.stringify(current.hand))
+    reasons.push("hand_supply");
+  if (previous.intent.reserve.satisfied !== current.intent.reserve.satisfied)
+    reasons.push("reserve");
+  if (
+    p.ice !== f.ice ||
+    p.rezzedIce !== f.rezzedIce ||
+    p.remoteForts !== f.remoteForts ||
+    p.installedAgendas !== f.installedAgendas
+  )
+    reasons.push("board");
+  return reasons;
+}
+
+export function pressureChanges(
+  p: CorpPositionFeatures,
+  f: CorpPositionFeatures,
+) {
+  const changes: string[] = [];
+  if (
+    p.centralPressureEvents !== f.centralPressureEvents ||
+    p.remotePressureEvents !== f.remotePressureEvents
+  )
+    changes.push("observed_pressure");
+  if (
+    p.hqPressure !== f.hqPressure ||
+    p.rdPressure !== f.rdPressure ||
+    p.remotePressure !== f.remotePressure
+  )
+    changes.push("pressure_estimate");
+  return changes;
+}
+
+function completeFrame(
+  frame: Frame,
+  previous: Frame | undefined,
+  study: CorpStudyBatch,
+  i: number,
+) {
+  const { index, before, intent, features, hand, probe } = frame;
+  const window = study.agendaWindows[i];
+  if (
+    !window ||
+    window.actionIndex !== index ||
+    before.stateVersion !== window.stateVersion ||
+    features.turnSerial !== window.turnSerial
+  )
+    throw Error("corp_strategy:unconfirmed_window");
+  const causes = changes(previous, frame);
+  const base = {
+    index,
+    before,
+    intent,
+    features,
+    hand,
+    changes: causes,
+    ...(frame.observation ? { observation: frame.observation } : {}),
+  };
+  if (window.resolution.kind === "engine_window")
+    return {
+      ...base,
+      kind: "engine_window" as const,
+      domain: null,
+      planOffers: null,
+      allocationRequests: [],
+      comparison: null,
+    };
+  const domain = requireCorpDomain(probe);
+  const allocationRequests = corpAllocationRequests({ ...base, domain });
+  const comparison = inspectIceCompetition(domain, window);
+  const kind =
+    window.selection !== "direct"
+      ? "randomized"
+      : window.actionType === "end_turn"
+        ? "turn_end"
+        : window.resolution.continuation || window.retained
+          ? "committed"
+          : ["P0", "P1", "P2", "P3"].includes(comparison.winner.priority)
+            ? "priority"
+            : "plan";
+  const sequence = domain.search.sequence;
+  if (sequence) {
+    const winner = comparison.winner;
+    if (
+      sequence.prior.index + 1 !== index ||
+      sequence.prior.version + 1 !== before.stateVersion ||
+      sequence.action !== window.resolution.actionId ||
+      (window.selection === "direct" && sequence.action !== window.actionId) ||
+      sequence.selected !== winner.candidate ||
+      window.resolution.stepId !== winner.step ||
+      window.resolution.planId !== winner.plan ||
+      (sequence.reason === "keep_protected_window" &&
+        (kind !== "plan" ||
+          winner.rootPlan !== sequence.prior.root ||
+          winner.rootKey !== sequence.prior.project ||
+          winner.module !== "corp.score_agenda"))
+    )
+      throw Error("corp_project:sequence_execution");
+  }
+  const choice = domain.search.strategicChoice;
+  if (choice) {
+    const link = choice.bindings[choice.selected],
+      winner = comparison.winner;
+    const changed = choice.selected !== choice.reference;
+    if (
+      !link ||
+      choice.index !== index ||
+      choice.version !== before.stateVersion ||
+      (changed &&
+        (choice.block ||
+          kind !== "plan" ||
+          !choice.values ||
+          window.selection !== "direct")) ||
+      (choice.values && kind !== "plan") ||
+      (kind === "plan" &&
+        (link.candidate !== winner.candidate ||
+          link.root !== winner.rootPlan ||
+          link.plan !== window.resolution.planId ||
+          winner.step !== window.resolution.stepId ||
+          link.need !== winner.need ||
+          link.action !== window.actionId))
+    )
+      throw Error("corp_strategy:execution");
+  }
+  const trial = domain.search.projectTrial;
+  if (trial) {
+    const link = trial.selected === "finance" ? trial.finance : trial.install;
+    const winner = comparison.winner;
+    if (
+      kind !== "plan" ||
+      trial.index !== index ||
+      trial.version !== before.stateVersion ||
+      link.action !== window.actionId ||
+      link.candidate !== winner.candidate ||
+      link.root !== winner.rootPlan ||
+      link.need !== winner.need ||
+      window.resolution.stepId !== winner.step ||
+      window.resolution.planId !== winner.plan
+    )
+      throw Error("corp_project:execution");
+  }
+  const planOffers = corpPlanOffers(domain, before.stateVersion, index);
+  return { ...base, kind, domain, planOffers, allocationRequests, comparison };
+}
+
+type Transition = {
+  index: number;
+  stateVersion: number;
+  previous: string | null;
+  active: string;
+  trigger: Ranking["trigger"];
+  status: ReturnType<typeof readCorpIntent>["transition"];
+  reason: string;
+};
+
+// Keep subsequent observations separate from facts available at decision
+// time. A new search or a different plan name alone cannot prove completion.
+function followBindings(
+  windows: ReturnType<typeof completeFrame>[],
+  study: CorpStudyBatch,
+) {
+  const links: { from: number; to: number; event: string }[] = [];
+  const last = new Map<string, number>();
+  const firstPlans: number[] = [];
+  let firstTurn: number | undefined;
+  for (const [i, w] of windows.entries()) {
+    const resolution = study.agendaWindows[i]!.resolution;
+    if (!w.domain || resolution.kind !== "plan") continue;
+    const { previous, current, predecessor } = w.domain.binding;
+    const from = previous === null ? undefined : last.get(previous);
+    if (previous !== null && from !== undefined) {
+      links.push({
+        from,
+        to: w.index,
+        event:
+          resolution.replan ??
+          (current === previous
+            ? "continued"
+            : predecessor === previous
+              ? "successor"
+              : "replaced"),
+      });
+      last.delete(previous);
+    }
+    last.set(current, w.index);
+    if (w.kind === "plan" && w.features.turnSerial !== firstTurn) {
+      firstPlans.push(w.index);
+      firstTurn = w.features.turnSerial;
+    }
+  }
+  return { firstPlans, links };
+}
+
+export function createCorpStrategyRecorder(
+  preparation: CorpDeckPreparation,
+  advice?: CorpReviewedDeckAdvice,
+  experiment?: import("../plans/corp-strategy-choice").CorpStrategyExperiment,
+) {
+  const offerDeck = corpOfferDeck(preparation, advice);
+  const frames: Frame[] = [],
+    transitions: Transition[] = [];
+  let closed = false;
+  return {
+    beforeChoice(
+      input: Input,
+      ranking: CorpRankingProbe,
+      measurement?: { probe: CorpAgendaProbe; features: CorpPositionFeatures },
+    ) {
+      if (
+        closed ||
+        !ranking.before ||
+        input.ownDeckSnapshot?.deckHash !== preparation.binding.deckHash
+      )
+        throw Error("corp_strategy:invalid_observation");
+      const before = ranking.before,
+        index = input.actionNumber;
+      const intent = readCorpIntent(input, before);
+      // A reaction may change the next turn's starting intent. Never turn
+      // a choice/rez into a separate strategic training example.
+      if (!measurement) {
+        if (before.trigger || before.previous?.strategy !== intent.active)
+          transitions.push({
+            index,
+            stateVersion: before.stateVersion,
+            previous: before.previous?.strategy ?? null,
+            active: intent.active,
+            trigger: before.trigger,
+            status: intent.transition,
+            reason: intent.reason,
+          });
+        return;
+      }
+      if (measurement.probe.strategy || (frames.at(-1)?.index ?? -1) >= index)
+        throw Error("corp_strategy:duplicate_observation");
+      const observation =
+        experiment?.mode === "evaluate" && experiment.explainDecisions
+          ? beginCorpObservation(input)
+          : undefined;
+      const probe: ObservedCorpProbe = observation
+        ? { ownerDecisions: observation.ownerDecisions }
+        : {};
+      measurement.probe.strategy = probe;
+      const hand = handSupply(input, preparation);
+      frames.push({
+        before,
+        intent,
+        index,
+        features: measurement.features,
+        hand,
+        probe,
+        ...(observation ? { observation } : {}),
+      });
+      if (experiment) {
+        const { active, phase, decisions, reserve } = intent;
+        return {
+          context: {
+            deck: offerDeck,
+            position: measurement.features,
+            pointsToWin: input.playerView.agendaPointsToWin,
+            tools: hand,
+            intent: { active, phase, decisions, reserve },
+          },
+          index,
+          version: before.stateVersion,
+          decisionId: input.decisionId,
+          combinations: preparation.automatic.combinations,
+          ...(observation ? { observation } : {}),
+          ...(experiment.scope ? { scope: experiment.scope } : {}),
+          ...(experiment.mode === "opening" && experiment.actionIndex === index
+            ? {
+                protectionTrial: {
+                  mode: "opening" as const,
+                  index,
+                  decisionId: input.decisionId,
+                  version: before.stateVersion,
+                  evaluate: experiment.evaluateOpening,
+                  assess(allocation) {
+                    return corpAllocationRequests({
+                      before,
+                      intent,
+                      index,
+                      features: measurement.features,
+                      hand,
+                      domain: { resources: { allocation } },
+                    }).map((q) => ({ ...q, values: null }));
+                  },
+                },
+              }
+            : {}),
+          ...(experiment.mode === "protection" &&
+          experiment.actionIndex === index
+            ? {
+                protectionTrial: {
+                  index,
+                  decisionId: input.decisionId,
+                  version: before.stateVersion,
+                  evaluate: experiment.evaluateProtection,
+                },
+              }
+            : {}),
+          ...(experiment.mode === "evaluate" &&
+          (experiment.actionIndex === undefined ||
+            experiment.actionIndex === index)
+            ? { evaluate: experiment.evaluate }
+            : {}),
+        } satisfies import("../plans/corp-strategy-choice").CorpStrategyRequest;
+      }
+    },
+    finish(
+      summary: AiSimulationSummary,
+      study: CorpStudyBatch,
+      reviews?: readonly import("../plans/corp-position-plan").CorpPlanReview[],
+    ) {
+      if (
+        closed ||
+        study.source.corpDeckHash !== preparation.binding.deckHash ||
+        study.finalStateHash !== summary.finalStateHash ||
+        study.source.formatId !== preparation.binding.format ||
+        study.source.formatRevision !== preparation.binding.formatRevision ||
+        study.source.rulesRevision !== preparation.binding.rulesVersion
+      )
+        throw Error("corp_strategy:study_binding");
+      closed = true;
+      const main = summary.actionSequence.flatMap((a, i) =>
+        a.side === "corp" &&
+        a.timingPoint === "corp_action.main" &&
+        a.actionType !== "resolve_choice"
+          ? [i]
+          : [],
+      );
+      if (
+        main.length !== frames.length ||
+        main.length !== study.agendaWindows.length ||
+        frames.some(
+          (f, i) =>
+            f.index !== main[i] ||
+            summary.actionSequence[f.index]?.stateHashAfter !==
+              study.agendaWindows[i]?.stateHashAfter,
+        ) ||
+        transitions.some(
+          (t) =>
+            summary.actionSequence[t.index]?.side !== "corp" ||
+            summary.actionSequence[t.index]?.stateVersionBefore !==
+              t.stateVersion,
+        )
+      )
+        throw Error("corp_strategy:incomplete_sequence");
+      const windows = frames.map((frame, i) =>
+        completeFrame(frame, frames[i - 1], study, i),
+      );
+      if (experiment) {
+        if (experiment.mode === "protection" || experiment.mode === "opening") {
+          const idx = windows.findIndex(
+            (w) => w.index === experiment.actionIndex,
+          );
+          const frame = windows[idx]?.domain,
+            decision = frame?.band.decision;
+          const values = decision?.taskValues;
+          const opening = experiment.mode === "opening";
+          if (
+            !decision ||
+            !values ||
+            decision.reason !==
+              (opening ? "opening_choice" : "ordinary_reference")
+          )
+            throw Error("corp_protection:unavailable_task");
+          const executed = study.agendaWindows[idx]?.actionId;
+          const choice = frame.search.strategicChoice;
+          if (
+            !executed ||
+            windows[idx]?.kind !==
+              (opening && values.central > values.score
+                ? "priority"
+                : "plan") ||
+            !choice ||
+            choice.options[choice.selected]?.provider !== "defense" ||
+            choice.bindings[choice.selected]?.action !== executed ||
+            (values.central > values.score
+              ? decision.kind !== "generic" ||
+                !decision.actions.includes(executed) ||
+                executed === decision.scoreAction
+              : decision.kind !== "score" || executed !== decision.scoreAction)
+          )
+            throw Error("corp_protection:unconfirmed_task");
+        }
+        for (const w of windows)
+          if (w.domain && !w.domain.search.strategicChoice)
+            throw Error("corp_strategy:missing_comparison");
+        if (
+          experiment.mode === "evaluate" &&
+          experiment.actionIndex !== undefined &&
+          !windows.find((w) => w.index === experiment.actionIndex)?.domain
+            ?.search.strategicChoice?.values
+        )
+          throw Error("corp_strategy:unavailable_choice");
+      }
+      return {
+        schema: "corp-strategy-v8" as const,
+        ...(reviews ? { positionReviews: structuredClone(reviews) } : {}),
+        allocations: traceAllocationOrders(windows, study.agendaWindows),
+        offerDeck,
+        preparation,
+        study,
+        windows,
+        transitions,
+        creditUses: traceCorpCreditUses(windows, study.agendaWindows),
+        ...followBindings(windows, study),
+      };
+    },
+  };
+}
+export type CorpStrategyBatch = ReturnType<
+  ReturnType<typeof createCorpStrategyRecorder>["finish"]
+>;

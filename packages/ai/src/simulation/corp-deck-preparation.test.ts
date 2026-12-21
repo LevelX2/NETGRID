@@ -12,6 +12,7 @@ import {
   type CorpStudyBatch,
 } from "../simulation";
 import { standardSnapshot } from "./rd-express.test-support";
+import { corpOfferDeck, type CorpReviewedDeckAdvice } from "./corp-offer-deck";
 
 const lists = [
   "standard_corp_trq25_p3r_1",
@@ -57,6 +58,55 @@ function replace(deck: DeckSnapshot, from: number, to: number, n: number) {
 }
 
 describe("Corp deck preparation before setup", () => {
+  it("binds reviewed offline hypotheses to this custom list and its real tools", () => {
+    const standard = pilot(lists[2]);
+    const own = prepare(
+      freeze(standard, "my-deck", [...standard.cards].reverse(), "My deck"),
+    );
+    const advice: CorpReviewedDeckAdvice = {
+      source: "reviewed_external_analysis",
+      revision: 1,
+      binding: { ...own.binding },
+      hypotheses: [
+        { goal: "installment_score", reconsiderOn: "term_unfunded" },
+      ],
+    };
+    const plain = corpOfferDeck(own);
+    const enriched = corpOfferDeck(own, advice);
+    expect(plain.external).toBeNull();
+    expect(enriched.automatic).toEqual(plain.automatic);
+    expect(enriched.reviewed).toBeNull();
+    expect(enriched.external?.hypotheses).toEqual(advice.hypotheses);
+    expect(() => corpOfferDeck(prepare(standard), advice)).toThrow(
+      "advice_binding",
+    );
+    expect(() =>
+      corpOfferDeck(own, {
+        ...advice,
+        binding: {
+          ...own.binding,
+          profileRevision: own.binding.profileRevision + 1,
+        } as typeof own.binding,
+      }),
+    ).toThrow("advice_binding");
+    const missing = prepare(replace(standard, 109, 105, 14));
+    expect(() =>
+      corpOfferDeck(missing, { ...advice, binding: missing.binding }),
+    ).toThrow("unsupported_hypothesis");
+    const injected = {
+      ...advice,
+      hypotheses: [{ ...advice.hypotheses[0]!, actionId: "execute" }],
+    };
+    expect(() => corpOfferDeck(own, injected)).toThrow("advice_fields");
+    expect(() =>
+      corpOfferDeck(own, {
+        ...advice,
+        hypotheses: [
+          { goal: "central_protection", reconsiderOn: "term_unfunded" },
+        ],
+      }),
+    ).toThrow("unsupported_hypothesis");
+  });
   it.each(lists)(
     "derives the same automatic tools and plans from private copies of %s",
     (id) => {
@@ -91,6 +141,19 @@ describe("Corp deck preparation before setup", () => {
     const deck = pilot(lists[2]);
     const original = prepare(deck);
     expect(original.reviewed?.opening).toBe("protected_score");
+    expect(corpOfferDeck(original).reviewed?.preferredCombination).toBe(
+      "transfer",
+    );
+    expect(original.automatic.combinations).toContainEqual(
+      expect.objectContaining({ kind: "transfer", source: 559, partner: 406 }),
+    );
+    expect(original.automatic.combinations).toContainEqual(
+      expect.objectContaining({
+        kind: "installment",
+        source: 109,
+        partner: 73,
+      }),
+    );
     for (const n of [1, 13, 14]) {
       const variant = prepare(replace(deck, 109, 105, n));
       expect(variant.reviewed).toBeNull();
@@ -159,7 +222,21 @@ describe("Corp deck preparation before setup", () => {
     const rapid = prepare(pilot(lists[3])).automatic;
     expect(
       rapid.opportunities.find((w) => w.goal === "accelerated_score")?.needs,
-    ).toMatchObject({ acceleration: { copies: 12 } });
+    ).toMatchObject({
+      acceleration: { copies: 13, sources: expect.arrayContaining([413]) },
+    });
+    // Executive Extraction enables Corporate Downsizing after scoring.
+    expect(rapid.inventory.cards.find((c) => c.cardId === 413)).toMatchObject({
+      discountTargets: [406],
+      agendaDiscounts: [
+        {
+          amount: 1,
+          activeWhile: "scored",
+          subtype: "gray_ops",
+          sameServer: false,
+        },
+      ],
+    });
     expect(
       rapid.inventory.cards.find((c) => c.cardId === 524)?.abilities,
     ).toMatchObject([

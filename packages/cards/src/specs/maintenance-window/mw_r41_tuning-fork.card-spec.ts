@@ -14,10 +14,16 @@ export const cardSpec = {
       "1 credit: If this icebreaker's strength is sufficient, break 1 or 2 subroutines on the code gate you are encountering.\n2 credits: +1 strength for this encounter.",
     flavorText: "One note. Two locks listened.",
     localizations: {
+      fr: {
+        title: "Diapason",
+        rulesText:
+          "1 crédit : si la force de ce brise-glace est suffisante, neutralisez 1 ou 2 routines de la Porte de code que vous rencontrez.\n2 crédits : +1 en force pour cette rencontre.",
+        flavorText: "Une seule note. Deux serrures ont écouté.",
+      },
       de: {
         title: "Stimmgabel",
         rulesText:
-          "1 Credit: Breche bei ausreichender Stärke 1 oder 2 Subroutinen des Code-Tors, dem du begegnest.\n2 Credits: +1 Stärke für diese Begegnung.",
+          "1 Credit: Brich bei ausreichender Stärke 1 oder 2 Subroutinen des Code-Tors, dem du begegnest.\n2 Credits: +1 Stärke für diese Begegnung.",
         flavorText: "Ein Ton. Zwei Schlösser hörten zu.",
       },
     },
@@ -46,7 +52,7 @@ export const cardSpec = {
         agendaPoints: null,
       },
       playCost: null,
-      strength: { kind: "fixed", value: 3 },
+      strength: { kind: "fixed", value: 2 },
     },
     icebreakerAbilities: [
       {

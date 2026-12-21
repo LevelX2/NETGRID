@@ -1,3 +1,5 @@
+import { tempEnvironment } from "./lib/job-environment.mjs";
+import { jobParent } from "./netgrid-work.mjs";
 import { execFileSync, spawn } from "node:child_process";
 import {
   mkdirSync,
@@ -7,7 +9,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { availableParallelism, tmpdir } from "node:os";
-import { basename, dirname, join, resolve, sep } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   listMatchProgressionBenchmarkDeckSlots,
@@ -78,8 +80,10 @@ const slots = requestedSlotIds.map((slotId) => {
   return slot;
 });
 const seeds = args.seeds ?? DEFAULT_SEEDS;
+const configuredParent = jobParent("Selfplay");
+const workerParent = configuredParent ?? tmpdir();
 const workerDirectory = mkdtempSync(
-  join(tmpdir(), "netgrid-ai-behavior-baseline-"),
+  join(workerParent, "netgrid-ai-behavior-baseline-"),
 );
 try {
   const requestedWorkers =
@@ -331,6 +335,11 @@ function runSlotWorker(params: {
     ],
     {
       cwd: repoRoot,
+      ...(configuredParent
+        ? {
+            env: { ...process.env, ...tempEnvironment(params.workerDirectory) },
+          }
+        : {}),
       stdio: ["ignore", "ignore", "pipe"],
       windowsHide: true,
     },
@@ -379,9 +388,9 @@ function runSlotWorker(params: {
 
 function removeWorkerDirectory(path: string): void {
   const resolvedPath = resolve(path);
-  const resolvedTempRoot = resolve(tmpdir());
+  const resolvedTempRoot = resolve(workerParent);
   if (
-    !resolvedPath.startsWith(`${resolvedTempRoot}${sep}`) ||
+    dirname(resolvedPath) !== resolvedTempRoot ||
     !basename(resolvedPath).startsWith("netgrid-ai-behavior-baseline-")
   ) {
     throw new Error(`Refusing to remove unexpected worker directory: ${path}`);

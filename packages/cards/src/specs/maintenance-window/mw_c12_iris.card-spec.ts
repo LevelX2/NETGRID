@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "→ The Corp chooses one:\n• End the run unless the Runner pays 1 credit.\n• Overload: End the run unless the Runner pays 4 credits.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on Iris; no active subroutines.)",
     localizations: {
+      fr: {
+        title: "Iris",
+        rulesText:
+          "→ La Corpo choisit :\n• Mettez fin au piratage, sauf si le Runner paie 1 crédit.\n• Surcharge : Mettez fin au piratage, sauf si le Runner paie 4 crédits.\n\nMaintenance : 1 action + 2 crédits : Retirez le pion Surcharge.\n\n(Surcharge : Placez 1 pion Surcharge sur Iris ; aucune routine active.)",
+      },
       de: {
         title: "Iris",
         rulesText:

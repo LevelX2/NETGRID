@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you made a successful run on HQ this turn. If the Corp forgoes actions to lose Virus counters, two counters of your choice are not removed.\n\nThe Corp may trash Code Viral Cache by taking an action to pay [5]. This trash cannot be prevented.",
     localizations: {
+      fr: {
+        title: "Cache de code viral",
+        rulesText:
+          "Ne jouez cette carte que si vous avez réussi un piratage du HQ ce tour-ci. Si la Corpo renonce à des actions pour retirer des pions Virus, deux pions de votre choix ne sont pas retirés.\n\nLa Corpo peut effacer Cache de code viral en dépensant une action et en payant [5]. Cet effacement ne peut pas être prévenu.",
+      },
       de: {
         title: "Viruscode-Cache",
         rulesText:

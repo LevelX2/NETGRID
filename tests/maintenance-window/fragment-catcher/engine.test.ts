@@ -186,3 +186,36 @@ describe("Fragment Catcher", () => {
     }
   });
 });
+
+describe("Wartungsfenster self-trash damage shields", () => {
+  it.each([
+    { definition: 641, damage: "net", opposite: "meat", preventAmount: 2, limit: 3 },
+    { definition: 715, damage: "meat", opposite: "net", preventAmount: 1, limit: 1 },
+  ] as const)(
+    "offers the installed $definition only for $damage, with its printed bound",
+    ({ definition, damage, opposite, preventAmount, limit }) => {
+      const f = fixture([definition]);
+      const source = f.installed[definition]![0]!;
+      const wrong = packet(structuredClone(f.state), opposite, 4);
+      expect(wrong.opened).toBe(false);
+      const before = packet(f.state, damage, 4).state;
+      const available = before.pendingChoice!.options.filter(
+        (option) => option.metadata?.sourceCardInstanceId === source,
+      );
+      expect(available.some((option) => option.metadata?.amount === limit)).toBe(true);
+      expect(available.some((option) => Number(option.metadata?.amount) > limit)).toBe(false);
+      const passed = choose(before, "pass");
+      expect(passed.runner.rig.hardware).toContain(source);
+    const selected = available.find(
+      (option) => option.metadata?.amount === preventAmount,
+    )!;
+    const stopped = choose(before, selected.id);
+      expect(stopped.runner.rig.hardware).not.toContain(source);
+      expect(stopped.runner.heap).toContain(source);
+      expect(stopped.runner.credits).toBe(before.runner.credits);
+      expect(stopped.runner.grip).toHaveLength(before.runner.grip.length - (4 - preventAmount));
+      assertReplay(before, passed);
+      assertReplay(before, stopped);
+    },
+  );
+});

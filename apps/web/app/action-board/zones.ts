@@ -1,5 +1,6 @@
 import { type VisibleCard, type Side, isRemoteServerId } from "@netgrid/shared";
 import type { PlayerView } from "../../lib/presented-player-view";
+import { topLevelRigCards } from "../../lib/card-order";
 
 export type InactiveCardZone = "heap" | "archives";
 
@@ -73,33 +74,31 @@ export function hostedOnDetailLabel(
   return `Gehostet auf: ${card.hostedOnLabel}`;
 }
 
+export type RigGroup = {
+  key: "program" | "hardware" | "resource" | "other";
+  cards: VisibleCard[];
+};
+
 export function groupRunnerRigCards(
   cards: VisibleCard[],
   options: { includeEmptyProgramGroup?: boolean } = {},
-): Array<{ key: string; label: string; cards: VisibleCard[] }> {
-  const visibleRigCardIds = new Set(cards.map((card) => card.instanceId));
-  const topLevelCards = cards.filter(
-    (card) => !card.hostedOn || !visibleRigCardIds.has(card.hostedOn),
-  );
-  const groups = [
+): RigGroup[] {
+  const topLevelCards = topLevelRigCards(cards);
+  const groups: RigGroup[] = [
     {
       key: "program",
-      label: "Programme",
       cards: topLevelCards.filter((card) => card.type === "program"),
     },
     {
       key: "hardware",
-      label: "Hardware",
       cards: topLevelCards.filter((card) => card.type === "hardware"),
     },
     {
       key: "resource",
-      label: "Ressourcen",
       cards: topLevelCards.filter((card) => card.type === "resource"),
     },
     {
       key: "other",
-      label: "Sonstiges",
       cards: topLevelCards.filter(
         (card) =>
           card.type !== "program" &&
@@ -115,6 +114,35 @@ export function groupRunnerRigCards(
   );
 }
 
+/** Placement is derived only from known sources on the viewer's board. */
+export function attachedSpareParts(view: PlayerView): VisibleCard[] {
+  return (
+    view.specialZones?.setAside.filter((part) => {
+      if (!part.known) return false;
+      const sourceId =
+        part.programReserve?.sourceCardId ?? part.iceReserve?.sourceCardId;
+      if (!sourceId) return false;
+      const matches = (card: VisibleCard) =>
+        card.known && card.instanceId === sourceId;
+      if (part.programReserve)
+        return (view.side === "runner" ? view.own : view.opponent).rig?.some(
+          matches,
+        );
+      return (
+        (view.side === "corp" ? view.own : view.opponent).scoreArea.some(
+          matches,
+        ) ||
+        view.servers.some((server) =>
+          (server.id === "archives"
+            ? server.archivesInstalledRoot
+            : server.root
+          )?.some(matches),
+        )
+      );
+    }) ?? []
+  );
+}
+
 export function runnerHostedCardsForHost(
   cards: VisibleCard[],
   hostCardId: string,
@@ -125,7 +153,7 @@ export function runnerHostedCardsForHost(
 export function runnerRigMemorySummary(
   view: PlayerView,
   owner: "own" | "opponent",
-): { used: number; limit: number; text: string; ariaLabel: string } | null {
+): { used: number; limit: number; text: string } | null {
   const source = owner === "own" ? view.own : view.opponent;
   if (
     typeof source.memoryUsed !== "number" ||
@@ -136,7 +164,6 @@ export function runnerRigMemorySummary(
     used: source.memoryUsed,
     limit: source.memoryLimit,
     text: `${source.memoryUsed}/${source.memoryLimit}`,
-    ariaLabel: `MU ${source.memoryUsed} von ${source.memoryLimit}`,
   };
 }
 

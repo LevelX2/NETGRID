@@ -1,6 +1,7 @@
 import { sanitizeConditionalIcebreakerStrengthQuote } from "./conditional-icebreaker-strength-quote";
 import {
   isCardDefinitionId,
+  nontraceSubroutineDealsDamage,
   type VisibleEffectiveIceRunQuote,
   type VisibleCard,
   type VisibleEffectiveSubroutine,
@@ -16,10 +17,14 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   gain_credits_and_bypass_inner_ice: true,
   corp_optional_draw: true,
   end_the_run_if_last_passage_resolved: true,
+  end_the_run_if_runner_icebreaker_counter: true,
   roll_die_credit_or_optional_draw: true,
+  roll_below_runner_icebreaker_counter_to_end_run: true,
   choose_mode: true,
   end_the_run: true,
   end_the_run_unless_runner_pays: true,
+  corp_pay_to_end_run: true,
+  corp_pay_to_redirect_or_jack_out: true,
   corp_gain_credit: true,
   runner_lose_credits: true,
   runner_lose_actions: true,
@@ -29,10 +34,15 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   initiate_trace: true,
   end_the_run_and_trash_source_at_end_of_turn: true,
   add_icebreaker_strength_penalty: true,
+  add_icebreaker_counter_if_runner_icebreaker_counter: true,
   trash_installed_program: true,
+  runner_select_installed_trash: true,
+  runner_lose_stealth_credits_from_each_source: true,
   trash_installed_program_unless_runner_pays: true,
   set_run_encounter_tax: true,
   set_run_break_subroutine_cost_modifier: true,
+  set_run_rip_break_subroutine_cost_modifier: true,
+  set_run_unbroken_subroutine_damage: true,
   set_run_future_end_the_run_subroutine: true,
   set_run_active_ice_program_trash: true,
   set_run_future_strength_bonus: true,
@@ -50,9 +60,13 @@ const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
   reorder_corp_rd_top2: true,
   deflect_run: true,
   rewind_run_to_rezzed_ice_by_die: true,
+  corp_burn_hosted_ice_trash_program: true,
+  first_encounter_outermost_rewind: true,
+  corp_optional_paid_same_fort_advancement: true,
 } satisfies Record<SubroutineType, true>;
 
 const TRACE_COUNTER_TYPES = {
+  rip: true,
   advancement: true,
   virus: true,
   boardwalk: true,
@@ -80,6 +94,8 @@ const TRACE_COUNTER_TYPES = {
   pattel: true,
   link_reduction_counter: true,
   breaker_strength_penalty: true,
+  breaker_strength_bonus: true,
+  hack: true,
   baskerville: true,
   cerberus: true,
   trace_tag_counter: true,
@@ -101,15 +117,29 @@ const TRACE_COUNTER_TYPES = {
   trauma: true,
   boon: true,
   pdca: true,
+  franchise: true,
   remap: true,
+  deus: true,
   kludge: true,
   term: true,
   drip: true,
+  quality: true,
+  emergency_power: true,
+  ldl: true,
+  bug: true,
+  software: true,
+  murphy: true,
   strain: true,
   puzzle: true,
   acid: true,
   leech: true,
   rebuild: true,
+  yank: true,
+  tangle: true,
+  obsolescence: true,
+  partition: true,
+  cam: true,
+  jar: true,
 } satisfies Record<CounterType, true>;
 
 export function sanitizeVisibleIceRunQuoteUnavailable(
@@ -379,6 +409,10 @@ export function sanitizeVisibleEffectiveSubroutine(
     value.lastPassageCondition,
   );
   if (
+    (value.type === "end_the_run_if_runner_icebreaker_counter" ||
+    value.type === "add_icebreaker_counter_if_runner_icebreaker_counter"
+      ? typeof value.runnerIcebreakerCounterConditionMet !== "boolean"
+      : value.runnerIcebreakerCounterConditionMet !== undefined) ||
     (value.type === "end_the_run_if_last_passage_resolved"
       ? !lastPassageCondition
       : value.lastPassageCondition !== undefined) ||
@@ -388,6 +422,16 @@ export function sanitizeVisibleEffectiveSubroutine(
       ? !dieReward
       : value.dieReward !== undefined) ||
     !isNonEmptyString(value.id) ||
+    (value.type === "runner_select_installed_trash"
+      ? value.runnerSelectedTrashTargetType !== "program" && value.runnerSelectedTrashTargetType !== "hardware"
+      : value.runnerSelectedTrashTargetType !== undefined) ||
+    (value.type === "corp_burn_hosted_ice_trash_program"
+      ? !Number.isSafeInteger(value.publicHostedIceForProgramTrash) ||
+        Number(value.publicHostedIceForProgramTrash) < 0
+      : value.publicHostedIceForProgramTrash !== undefined) ||
+    (value.type === "first_encounter_outermost_rewind"
+      ? typeof value.firstOutermostRewindAvailable !== "boolean"
+      : value.firstOutermostRewindAvailable !== undefined) ||
     (value.programTarget !== undefined &&
       (value.programTarget !== "faceup_runner_controlled_programs" ||
         value.type !== "trash_installed_program" ||
@@ -395,11 +439,29 @@ export function sanitizeVisibleEffectiveSubroutine(
     (value.eligibleProgramTargetCount !== undefined &&
       value.programTarget !== "faceup_runner_controlled_programs") ||
     !isVisibleEffectiveSubroutineType(value.type) ||
+    (value.type === "roll_below_runner_icebreaker_counter_to_end_run"
+      ? !isNonNegativeSafeInteger(value.randomEndRunSuccesses) ||
+        value.randomEndRunSuccesses > 6
+      : value.randomEndRunSuccesses !== undefined) ||
     (value.amount !== undefined && !isNonNegativeSafeInteger(value.amount)) ||
     (value.damageType !== undefined &&
       value.damageType !== "net" &&
       value.damageType !== "meat" &&
       value.damageType !== "core") ||
+    (value.endRunAfterDamage !== undefined &&
+      (value.type !== "do_damage" || value.endRunAfterDamage !== true)) ||
+    (value.preventable !== undefined &&
+      typeof value.preventable !== "boolean") ||
+    (value.runnerBreakProhibited !== undefined &&
+      (value.runnerBreakProhibited !== true ||
+        (value.type !== "initiate_trace" &&
+          !nontraceSubroutineDealsDamage({
+            type: value.type,
+            ...(modes ? { modes } : {}),
+          })))) ||
+    (value.additionalBreakCost !== undefined &&
+      (!isNonNegativeSafeInteger(value.additionalBreakCost) ||
+        value.additionalBreakCost === 0)) ||
     (value.traceLimit !== undefined &&
       !isNonNegativeSafeInteger(value.traceLimit)) ||
     (value.runFutureStrengthCancelPaymentAmount !== undefined &&
@@ -432,6 +494,21 @@ export function sanitizeVisibleEffectiveSubroutine(
   return {
     id: value.id,
     type: value.type,
+    ...(value.runnerBreakProhibited === true
+      ? { runnerBreakProhibited: true as const }
+      : {}),
+    ...(typeof value.randomEndRunSuccesses === "number"
+      ? { randomEndRunSuccesses: value.randomEndRunSuccesses }
+      : {}),
+    ...(typeof value.publicHostedIceForProgramTrash === "number"
+      ? { publicHostedIceForProgramTrash: value.publicHostedIceForProgramTrash }
+      : {}),
+    ...(typeof value.firstOutermostRewindAvailable === "boolean"
+      ? { firstOutermostRewindAvailable: value.firstOutermostRewindAvailable }
+      : {}),
+    ...(value.runnerSelectedTrashTargetType === "program" || value.runnerSelectedTrashTargetType === "hardware"
+      ? { runnerSelectedTrashTargetType: value.runnerSelectedTrashTargetType }
+      : {}),
     ...(value.programTarget === "faceup_runner_controlled_programs"
       ? {
           programTarget: value.programTarget,
@@ -441,6 +518,15 @@ export function sanitizeVisibleEffectiveSubroutine(
       : {}),
     ...(value.amount !== undefined ? { amount: value.amount } : {}),
     ...(value.damageType !== undefined ? { damageType: value.damageType } : {}),
+    ...(value.endRunAfterDamage === true
+      ? { endRunAfterDamage: true as const }
+      : {}),
+    ...(value.preventable !== undefined
+      ? { preventable: value.preventable }
+      : {}),
+    ...(value.additionalBreakCost !== undefined
+      ? { additionalBreakCost: value.additionalBreakCost }
+      : {}),
     ...(value.traceLimit !== undefined ? { traceLimit: value.traceLimit } : {}),
     ...(value.runFutureStrengthCancelPaymentAmount !== undefined
       ? {
@@ -474,6 +560,12 @@ export function sanitizeVisibleEffectiveSubroutine(
     ...(modes !== undefined ? { modes } : {}),
     ...(dieReward ? { dieReward } : {}),
     ...(lastPassageCondition ? { lastPassageCondition } : {}),
+    ...(typeof value.runnerIcebreakerCounterConditionMet === "boolean"
+      ? {
+          runnerIcebreakerCounterConditionMet:
+            value.runnerIcebreakerCounterConditionMet,
+        }
+      : {}),
   };
 }
 
@@ -693,6 +785,32 @@ function sanitizeVisibleConditionalEncounterEffects(
           }
         : undefined;
     }
+    if (effect.kind === "random_encounter_run_end") {
+      return effect.dieFaces === 6 &&
+        isNonNegativeSafeInteger(effect.diceCount) &&
+        effect.diceCount > 0 &&
+        isNonNegativeSafeInteger(effect.endingFaceCount) &&
+        effect.endingFaceCount > 0 &&
+        effect.endingFaceCount <= 6
+        ? {
+            kind: "random_encounter_run_end" as const,
+            diceCount: effect.diceCount,
+            dieFaces: 6 as const,
+            endingFaceCount: effect.endingFaceCount,
+          }
+        : undefined;
+    }
+    if (
+      effect.kind === "random_encounter_subtype" &&
+      effect.dieFaces === 6 &&
+      Array.isArray(effect.subtypesByPair) &&
+      effect.subtypesByPair.join(",") === "sentry,wall,code_gate"
+    )
+      return {
+        kind: "random_encounter_subtype" as const,
+        dieFaces: 6 as const,
+        subtypesByPair: ["sentry", "wall", "code_gate"] as const,
+      };
     if (
       effect.kind === "random_strength_or_derez_auto_pass" &&
       effect.dieFaces === 6 &&

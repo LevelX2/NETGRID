@@ -1,3 +1,4 @@
+import { archiveServiceMarkerCount, ARCHIVE_SERVICE_REMOVAL, assertArchiveServiceRule } from "../state/archive-service";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -17,7 +18,7 @@ import {
   appendCounterThresholdVisibilityEnded,
   appendPublicCounterMutation,
   publicCounterMutation,
-} from "../counters/public-counter-mutations";
+} from "../../mechanics/public-counter-mutations";
 import { counterThresholdDeactivated } from "../counters/counter-thresholds";
 
 export type CounterUtilityTriggerExecutionHost = {
@@ -59,7 +60,7 @@ export type CounterUtilityTriggerExecutionHost = {
     traceCounterEffectDefinitionFor: (counterType: unknown) =>
       | {
           counterType: CounterType;
-          removeCost: number;
+          removeCost?: number;
           sourceDefinitionId: CardDefinitionId;
         }
       | undefined;
@@ -112,6 +113,28 @@ export function handleCounterUtilityTriggerExecution(
     "optional_extra_action_with_delayed_damage"
   ) {
     resolveOptionalExtraActionWithDelayedDamage(host, legalAction);
+    return handled(legalAction);
+  }
+  if (legalAction.payload?.corpAbility === ARCHIVE_SERVICE_REMOVAL) {
+    const { state } = host;
+    const service = state.archiveService;
+    const markers = archiveServiceMarkerCount(state);
+    if (!service || !markers || legalAction.side !== "corp" || legalAction.source !== "game_rule" ||
+        state.timingPoint !== "corp_action.main" || state.activeSide !== "corp" ||
+        legalAction.payload.serverId !== "archives" ||
+        legalAction.payload.archiveServiceMarkersBefore !== markers ||
+        legalAction.payload.sourceDefinitionId !== service.sourceDefinitionId ||
+        legalAction.costs.length !== 1 ||
+        legalAction.costs[0]?.clicks !== service.rule.corpRemovalClicks ||
+        legalAction.costs[0]?.credits !== service.rule.corpRemovalCredits ||
+        state.corp.clicks < service.rule.corpRemovalClicks ||
+        corpGeneralCreditAvailability(state) < service.rule.corpRemovalCredits)
+      throw Error("archive_service_remove_unbound");
+    assertArchiveServiceRule(service.rule);
+    host.actions.spendClicks(state,"corp",service.rule.corpRemovalClicks);
+    host.credits.spend(state,"corp",service.rule.corpRemovalCredits);
+    if (markers === 1) delete state.archiveService;
+    else service.markers--;
     return handled(legalAction);
   }
   if (legalAction.payload?.corpAbility === "remove_spy_counter") {
@@ -348,7 +371,7 @@ function resolveRemoveRunnerTraceCounter(
   const counterType = legalAction.payload?.counterType;
   const counterEffect =
     host.counters.traceCounterEffectDefinitionFor(counterType);
-  if (!counterEffect)
+  if (!counterEffect || counterEffect.removeCost === undefined)
     throw new Error("Dieser Runner-Trace-Counter ist nicht entfernbar.");
   const removeAmount = Number(legalAction.payload?.removeCounterAmount ?? 0);
   if (!Number.isInteger(removeAmount) || removeAmount !== 1)

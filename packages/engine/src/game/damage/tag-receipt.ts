@@ -1,3 +1,4 @@
+import { captureRunTagReceiptRemoval } from "./run-tag-receipt-removal";
 import type { GameState } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { ensureRunnerTurnFlags } from "./damage-runtime-context";
@@ -8,6 +9,7 @@ export function recordRunnerReceivedTags(
   amount: number,
 ): void {
   if (amount <= 0) return;
+  captureRunTagReceiptRemoval(state);
   ensureRunnerTurnFlags(state).runnerReceivedTagThisTurn = true;
   const reactions = firstTagReceiptDamageReactions(state);
   state.runnerTagReceiptTurnSerial = state.turnSerial!;

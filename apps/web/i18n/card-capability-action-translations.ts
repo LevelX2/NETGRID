@@ -17,6 +17,50 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1214: "Einen Run auf das Archiv durchführen, um einen Dienstmarker zu platzieren",
+  1218: "Alle gelagerten Credits nehmen",
+  1219: "Am Zugende für 2 Credits zwei Runs in Folge durchführen",
+  1220: "Runs auf drei verschiedene Forts durchführen",
+  1221: "Trashen, um sämtlichen Fleischschaden zu verhindern",
+  1223: "Diese Karte trashen, um Fleischschaden zu verhindern",
+  1224: "Ressource trashen und zusätzliche Aktion für ein Neben-Datenfort erhalten",
+  1225: "Alle HQ-Karten privat ansehen",
+  1226: "Bei einem Tag am Zugende diese Karte trashen (nicht verhinderbar)",
+  1227: "HQ-/F&E-Run vorbereiten oder Hand neu ziehen",
+  1228: "Hardware für eine Run-Aktion trashen",
+  1237: "1 HQ-Karte abwerfen, 2 Credits erhalten, dann 1 Karte ziehen",
+  1241: "Wirf 1 ICE aus HQ ab, um 3 Credits zu erhalten",
+  1243: "Offene Runner-Ressource trashen oder die Runnerhand ansehen",
+  1250: "Zu Zugbeginn aus der Hand installieren",
+  1253: "Jormungand: Allen Verschleiß reparieren",
+  1263: "Getrashtes Programm ablegen",
+  1146: "Zum Passieren würfeln oder Stärke erhöhen",
+  1147: "Subroutine verhindern",
+  1148: "Roberto trashen",
+  1141: "Programm mit Softwaremarker trashen",
+  1143: "In diesem Fort installieren und würfeln",
+  1134: "Drei Karten installieren",
+  1135: "Runner einen Virus-Counter wählen lassen",
+  1182: "Dem getaggten Runner 1 Tag geben",
+  1181: "Eine verborgene Ressource exponieren",
+  1187: "Drei Aktionen in Folge zum Installieren von Programmen erhalten",
+  1185: "Für den Basis-Link würfeln",
+  1176: "An ein Fort mit einer gerezzten Wall verschieben",
+  1156: "Eine installierte Ressource trashen und das ICE passieren",
+  1168: "Passiertes ICE zu Code Gate ändern",
+  1172: "Ein Schlüsselwort eines gerezzten ICE wählen",
+  1162: "Hardware-Zusatzaktion kaufen",
+  1123: "Run mit −1 Stärke für jedes ICE, dem du begegnest",
+  1124: "Run mit Grundstärke 0 für den gewählten ICE-Typ",
+  1125: "Alle Tags entfernen",
+  1126: "Einen Tag entfernen",
+  1121: "Ablage mischen",
+  1122: "Stack mischen und oberste Karte ansehen",
+  1120: "Geschützten Run starten",
+  1115: "Nicht stehlbare Agenda trashen",
+  1103: "Hardware im Stack suchen",
+  1105: "Ziehe drei Karten",
+  1102: "Ressource im Stack suchen",
   4: "Run beenden",
   8: "Als Agenda werten",
   36: "ICE-Stärke verdoppeln",
@@ -142,8 +186,8 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   760: "Erhalte 4 Credits und beginne einen Run",
   765: "Installiertes Programm gegen Handprogramm austauschen",
   771: "Programm ohne ICE-Brecher suchen",
-  772: "Offenes Programm aus der Ablage zurückholen",
-  778: "Bruchlinie: −3 ICE-Stärke für diese Begegnung",
+  772: "Offenes Programm aus der Ablage installieren",
+  778: "Bruchlinie: −2 ICE-Stärke für diese Begegnung",
   781: "Ungerezztes ICE exposen",
   782: "Bis zu zwei ICE beim Runstart exposen",
   783: "Run mit ICE-Stärkereduktion",
@@ -151,15 +195,15 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   785: "Run auf HQ oder F&E mit einem Zusatzzugriff",
   786: "Ziehe 2, dann wirf 1 ab",
   788: "Lege eine offene Nichtagenda aus dem Archiv unter F&E",
-  792: "Wartung von ein oder zwei anderen Karten durchführen",
-  798: "Helix R-4: Erhalte 2 Credits",
+  792: "Überlastung von zwei anderen Karten entfernen",
+  798: "Helix R-4: Erhalte 3 Credits",
   801: "Oberste F&E-Karten ordnen, dann 1 ziehen",
   803: "Run auf F&E und vor Zugriffen die obersten 3 Karten ordnen",
   804: "Narkose: Das gerade passierte ICE derezzen",
   806: "Lastregler: allen Verschleiß eines örtlichen ICE entfernen",
   807: "Gerezztes ICE von einem anderen Fort verschieben",
   811: "Installierte Runner-Ressource trashen",
-  813: "Ziehe 4 Karten",
+  813: "Ziehe 3 Karten",
   817: "Run auf HQ oder F&E mit bedingten Zusatzzugriffen",
   824: "Auf alle Zugriffe verzichten und HQ ansehen",
   827: "Überlastung: Run auf HQ oder F&E mit zwei Zusatzzugriffen",
@@ -171,22 +215,77 @@ const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   847: "Programm austauschen",
   851: "Überlastung: 2 Entwicklungsmarker legen",
   868: "1 Entwicklungsmarker für 2 Karten ausgeben",
-  871: "Verbindung um 1 erhöhen",
-  872: "Basisverbindung 2 verwenden",
-  873: "Für 2 Karten zerstören",
+  871: "Link um 1 erhöhen",
+  872: "Basis-Link 2 verwenden",
+  873: "Diese Karte trashen, um 2 Karten zu ziehen",
   877: "Erhalte 2 Credits",
   878: "Überlastung für +3 Basisstärke beim Aufspürversuch",
   882: "Creditreserve auffüllen",
-  884: "Karte opfern: 1 Entwicklungsmarker legen",
+  884: "Eine Karte trashen und einen Entwicklungsmarker legen",
   885: "Ziehe 3 Karten",
   899: "Ziehe 3 Karten",
   920: "Credits nehmen",
   933: "ICE vermessen",
   941: "2 Karten ziehen, 1 Karte abwerfen und 1 Credit erhalten",
   942: "3 Karten ziehen, 2 abwerfen; bei abgeworfenem ICE 1 Credit erhalten",
+  960: "Basislink 1 nutzen",
+  961: "+1 Link",
+  1042: "Einen Virus-Counter entfernen",
+  1044: "Lege einen +1-Stärkemarker",
+  1045: "Entferne einen RIP-Marker",
+  1078: "Mit Tarnung passieren oder verstärken",
+  1079: "+1 Stärke",
+  1080: "Programm trashen und alle Subroutinen brechen",
+  1081: "+1 Stärke",
+  1082: "Tarnkarte opfern und aktuelles ICE trashen",
+  1088: "Dasselbe Programm kostenlos neu installieren, danach einen Tag erhalten",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  1214: "Run on Archives to place a service counter",
+  1218: "Take all stored credits",
+  1219: "Pay 2 credits for two consecutive runs at the end of your turn",
+  1220: "Run on three different forts",
+  1221: "Trash to prevent all meat damage",
+  1223: "Trash Jayne to prevent meat damage",
+  1224: "Trash a resource to gain a run action for a subsidiary data fort",
+  1225: "Look privately at all cards in HQ",
+  1226: "Trash Lars permanently while tagged",
+  1227: "Prepare an HQ or R&D run, or redraw your hand",
+  1228: "Trash hardware to gain a run action",
+  1237: "Discard 1 from HQ, gain 2 credits, then draw 1 card",
+  1241: "Discard 1 piece of ice from HQ to gain 3 credits",
+  1243: "Trash an open Runner resource or look at their grip",
+  1250: "Install from hand at the start of your turn",
+  1253: "Jormungand: Repair all wear",
+  1263: "Store a trashed program",
+  1146: "Roll to pass the ice, or boost strength",
+  1147: "Prevent a subroutine",
+  1148: "Trash Roberto",
+  1141: "Trash a program with a software counter",
+  1143: "Install in this fort and roll",
+  1134: "Install three cards",
+  1135: "Have the Runner choose a virus counter",
+  1182: "Give the tagged Runner 1 tag",
+  1181: "Expose a hidden resource",
+  1187: "Gain three consecutive program installation actions",
+  1185: "Roll a die for Base Link",
+  1176: "Move Gargoyle to a fort with a rezzed Wall",
+  1156: "Trash a resource to pass the ICE",
+  1168: "Convert the passed ICE to Code Gate",
+  1172: "Choose a keyword on rezzed ICE",
+  1162: "Buy hardware install action",
+  1123: "Run with encountered ICE at −1 strength",
+  1124: "Run with chosen ICE type at base strength 0",
+  1125: "Remove all tags",
+  1126: "Remove one tag",
+  1121: "Shuffle trash",
+  1122: "Shuffle stack and look at the top card",
+  1120: "Make a protected run",
+  1115: "Trash the unscorable agenda",
+  1103: "Search your stack for hardware",
+  1105: "Draw three cards",
+  1102: "Search your stack for a resource",
   4: "Data Fort Remapping: End the run",
   36: "Sterdroid: double ICE strength",
   37: "Sterdroid: double ICE strength",
@@ -244,9 +343,9 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   760: "Gain 4 credits and initiate a run",
   765: "Swap an installed program for a program from hand",
   771: "Find a non-icebreaker program",
-  772: "Recover a face-up program from the heap",
+  772: "Install a face-up program from the heap",
   811: "Trash an installed Runner resource",
-  778: "Faultline: −3 ice strength for this encounter",
+  778: "Faultline: −2 ice strength for this encounter",
   781: "Expose an unrezzed piece of ice",
   782: "Expose up to two ice at run start",
   783: "Run with an encounter strength reduction",
@@ -254,8 +353,10 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   785: "Run on HQ or R&D for one extra access",
   786: "Draw 2, then discard 1",
   788: "Put a face-up non-agenda from Archives under R&D",
-  792: "Perform maintenance on one or two other cards",
-  798: "Helix R-4: Gain 2 credits",
+  792: "Remove overload from two other cards",
+  798: "Helix R-4: Gain 3 credits",
+  813: "Draw 3 cards",
+  851: "Overload: place 2 advancement counters",
   801: "Arrange the top R&D cards, then draw 1",
   803: "Run on R&D and arrange its top 3 cards before accessing",
   804: "Narcosis: Derez the just-passed ice",
@@ -278,19 +379,68 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   933: "Measure ice",
   941: "Draw 2 cards, discard 1 card and gain 1 credit",
   942: "Draw 3 cards, discard 2; gain 1 credit if any discarded card is ICE",
+  960: "Use base link 1",
+  961: "+1 link",
+  1042: "Remove one virus counter",
+  1044: "Place one +1 strength counter",
+  1045: "Remove one RIP counter",
+  1078: "Use stealth to pass or boost",
+  1079: "+1 strength",
+  1080: "Trash this program and break all subroutines",
+  1081: "+1 strength",
+  1082: "Trash a stealth card to trash the encountered ICE",
+  1088: "Reinstall the same program for free, then take a tag",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
-  4: "Data Fort Remapping : Mettre fin au piratage",
+  1214: "Pirater les Archives pour y placer un pion Service",
+  1218: "Prendre tous les crédits hébergés",
+  1219: "Payer 2 crédits pour deux piratages consécutifs en fin de tour",
+  1220: "Effectuer des piratages sur trois forts distincts",
+  1221: "Effacer pour prévenir tous les dégâts physiques",
+  1223: "Effacer cette carte pour prévenir les dégâts physiques",
+  1224: "Effacer une ressource pour gagner une action de piratage d’un fort de données secondaire",
+  1225: "Regarder en privé toutes les cartes du HQ",
+  1226: "Effacer cette carte si vous êtes tagué en fin de tour (effacement inévitable)",
+  1227: "Préparer un piratage du HQ ou de la R&D, ou repiocher",
+  1228: "Effacer du matériel pour gagner une action de piratage",
+  1146: "Lancer le dé pour franchir la glace ou augmenter la force",
+  1147: "Empêcher une routine de produire son effet",
+  1148: "Effacer cette ressource",
+  1141: "Effacer un programme portant un pion Logiciel",
+  1143: "Installer dans ce fort et lancer le dé",
+  1134: "Installer trois cartes",
+  1135: "Laisser le Runner choisir un pion Virus",
+  1182: "Donner 1 tag au Runner tagué",
+  1181: "Exposer une ressource cachée",
+  1187: "Gagner trois actions consécutives pour installer des programmes",
+  1185: "Lancer un dé pour le Lien de base",
+  1176: "Déplacer cette glace vers un fort doté d’un Mur rezzé",
+  1156: "Effacer une ressource installée pour franchir la glace",
+  1168: "Convertir la glace franchie en Porte de code",
+  1172: "Choisir un mot-clé sur une glace rezzée",
+  1162: "Acheter une action pour installer du matériel",
+  1123: "Pirater avec −1 en force pour les glaces rencontrées",
+  1124: "Pirater avec une force de base de 0 pour le type de glace choisi",
+  1125: "Retirer tous les tags",
+  1126: "Retirer un tag",
+  1121: "Mélanger le tas",
+  1122: "Mélanger la pile et regarder la carte du dessus",
+  1120: "Lancer un piratage protégé",
+  1115: "Effacer l’Agenda impossible à voler",
+  1103: "Chercher du matériel dans la pile",
+  1105: "Piocher trois cartes",
+  1102: "Chercher une ressource dans la pile",
+  4: "Reconfiguration des forts : Mettre fin au piratage",
   36: "Sterdroid : doubler la force de la glace",
   37: "Sterdroid : doubler la force de la glace",
-  71: "Protected Resources : déposer des crédits",
-  72: "Protected Resources : retirer des crédits",
+  71: "Réserves protégées : déposer des crédits",
+  72: "Réserves protégées : retirer des crédits",
   104: "Choisir X pour le rezzage",
   103: "Infliger 2 dégâts réseau",
   102: "Mettre fin au piratage",
-  167: "Rezzer LDL Traffic Analyzers pendant la Trace",
-  168: "LDL Traffic Analyzers : dépenser 1 pion Avancement pour 5 crédits temporaires",
+  167: "Rezzer les Analyseurs de trafic LDL pendant la Trace",
+  168: "Analyseurs de trafic LDL : dépenser 1 pion d’avancement pour 5 crédits temporaires",
   187: "Choisir une glace",
   185: "Neutraliser une routine de sentinelle",
   186: "+1 force",
@@ -299,37 +449,37 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   205: "Neutraliser une routine du sous-type choisi",
   207: "+1 force",
   218: "Convertir les pions Socket en un pion Pipe",
-  251: "Back Door to Rivals : utiliser le Link de base 2",
-  252: "Back Door to Rivals : +1 Link",
-  259: "Deck, The : utiliser le Link de base 5",
-  260: "Deck, The : +1 Link",
-  268: "Runner Sensei : utiliser le Link de base 4",
-  269: "Runner Sensei : +1 Link",
-  273: "Swiss Bank Account : prendre 2 crédits",
-  272: "Swiss Bank Account : prendre 6 crédits",
-  278: "Baedeker’s Net Map : utiliser le Link de base 1",
-  279: "Baedeker’s Net Map : +1 Link",
+  251: "Porte dérobée des rivaux : utiliser le Link de base 2",
+  252: "Porte dérobée des rivaux : +1 Link",
+  259: "Le Deck : utiliser le Link de base 5",
+  260: "Le Deck : +1 Link",
+  268: "Sensei des Runners : utiliser le Link de base 4",
+  269: "Sensei des Runners : +1 Link",
+  273: "Compte bancaire suisse : prendre 2 crédits",
+  272: "Compte bancaire suisse : prendre 6 crédits",
+  278: "Carte du réseau de Baedeker : utiliser le Link de base 1",
+  279: "Carte du réseau de Baedeker : +1 Link",
   280: "Bakdoor™ : utiliser le Link de base 3",
   281: "Bakdoor™ : +1 Link",
-  431: "Access to Arasaka : utiliser le Link de base 4",
-  432: "Access to Arasaka : +1 Link",
-  433: "Access to Kiribati : utiliser le Link de base 1",
-  434: "Access to Kiribati : +1 Link",
-  436: "Back Door to Hilliard : utiliser le Link de base 2",
-  437: "Back Door to Hilliard : +1 Link",
-  438: "Back Door to Orbital Air : utiliser le Link de base 2",
-  439: "Back Door to Orbital Air : +1 Link",
-  440: "Broker : placer 3 crédits sur Broker",
-  441: "Broker : prendre tous les crédits de Broker",
-  462: "Ronin Around : chercher un matériel au sommet de la pile",
-  461: "Ronin Around : exposer une carte Corpo installée",
-  469: "Submarine Uplink : utiliser le Link de base 4",
-  470: "Submarine Uplink : +1 Link",
-  641: "Department of Truth Enhancement : placer 3 crédits sur cette carte",
-  642: "Department of Truth Enhancement : prendre tous les crédits hébergés",
-  665: "Vapor Ops : dépenser 1 pion Avancement pour 1 crédit",
-  666: "Vapor Ops : déplacer un pion Avancement",
-  731: "Load Regulator : +4 de force pour cette rencontre",
+  431: "Accès à Arasaka : utiliser le Link de base 4",
+  432: "Accès à Arasaka : +1 Link",
+  433: "Accès aux Kiribati : utiliser le Link de base 1",
+  434: "Accès aux Kiribati : +1 Link",
+  436: "Accès dérobé à Hilliard : utiliser le Link de base 2",
+  437: "Accès dérobé à Hilliard : +1 Link",
+  438: "Accès dérobé à Orbital Air : utiliser le Link de base 2",
+  439: "Accès dérobé à Orbital Air : +1 Link",
+  440: "Courtier : placer 3 crédits sur cette carte",
+  441: "Courtier : prendre tous les crédits de cette carte",
+  462: "Un rōnin en vadrouille : chercher un matériel au sommet de la pile",
+  461: "Un rōnin en vadrouille : exposer une carte Corpo installée",
+  469: "Liaison sous-marine : utiliser le Link de base 4",
+  470: "Liaison sous-marine : +1 Link",
+  641: "Service d’amélioration de la vérité : placer 3 crédits sur cette carte",
+  642: "Service d’amélioration de la vérité : prendre tous les crédits hébergés",
+  665: "Opérations Vapeur : dépenser 1 pion Avancement pour 1 crédit",
+  666: "Opérations Vapeur : déplacer un pion Avancement",
+  731: "Régulateur de charge : +4 de force pour cette rencontre",
   742: "Piocher 2 cartes",
   751: "Terminer définitivement cette Trace sans succès",
   753: "Installer un nœud ou une extension face visible depuis les Archives",
@@ -338,9 +488,9 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   760: "Gagner 4 crédits et lancer un piratage",
   765: "Échanger un programme installé contre un programme en main",
   771: "Chercher un programme qui n’est pas un brise-glace",
-  772: "Récupérer un programme face visible dans le Tas",
+  772: "Installer un programme face visible depuis le Tas",
   811: "Effacer une ressource installée du Runner",
-  778: "Faultline : −3 de force pour la glace pendant cette rencontre",
+  778: "Ligne de faille : −2 de force pour la glace pendant cette rencontre",
   781: "Exposer une glace non activée",
   782: "Exposer jusqu’à deux glaces au début du piratage",
   783: "Lancer un piratage avec réduction de force pendant une rencontre",
@@ -348,12 +498,20 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   785: "Pirater HQ ou la R&D pour accéder à une carte supplémentaire",
   786: "Piocher 2 cartes, puis en défausser 1",
   788: "Placer une carte face visible hors agenda des Archives sous la R&D",
-  792: "Effectuer la maintenance d’une ou deux autres cartes",
-  798: "Helix R-4 : Gagner 2 crédits",
+  792: "Retirer la surcharge de deux autres cartes",
+  798: "Helix R-4 : Gagner 3 crédits",
+  813: "Piocher 3 cartes",
+  851: "Surcharger : placer 2 pions avancement",
+  1237: "Défausser 1 carte du QG, gagner 2 crédits, puis piocher 1 carte",
+  1241: "Défausser 1 glace du QG pour gagner 3 crédits",
+  1243: "Effacer une ressource face visible du Runner ou regarder sa main",
+  1250: "Installer depuis la main au début du tour",
+  1253: "Jormungand : réparer toute l’usure",
+  1263: "Mettre de côté un programme effacé",
   801: "Réordonner les premières cartes de la R&D, puis en piocher 1",
   803: "Pirater la R&D et réordonner ses 3 premières cartes avant d’y accéder",
-  804: "Narcosis : Désactiver la glace qui vient d’être franchie",
-  806: "Load Regulator : retirer tous les marqueurs de tension d’une glace locale",
+  804: "Narcose : Désactiver la glace qui vient d’être franchie",
+  806: "Régulateur de charge : retirer tous les marqueurs de tension d’une glace locale",
   807: "Déplacer une glace activée depuis un autre serveur",
   817: "Pirater HQ ou la R&D avec accès supplémentaire sous condition",
   824: "Renoncer à tous les accès et regarder HQ",
@@ -364,14 +522,29 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   837: "Échanger deux glaces activées",
   846: "Placer 2 marqueurs de tension sur la glace qui vient d’être franchie",
   847: "Échanger un programme",
-  871: "+1 Link",
-  872: "Utiliser le Link de base 2",
+  868: "Dépenser 1 pion Avancement pour piocher 2 cartes",
+  871: "Augmenter le Lien de 1",
+  872: "Utiliser un Lien de base de 2",
+  873: "Effacer cette carte pour piocher 2 cartes",
   877: "Gagner 2 crédits",
   878: "Surcharger pour +3 à la force de base de la Trace",
+  882: "Alimenter la réserve de crédits",
+  884: "Effacer une carte et placer un pion Avancement",
   920: "Prendre des crédits",
   933: "Mesurer la glace",
   941: "Piocher 2 cartes, défausser 1 carte et gagner 1 crédit",
   942: "Piocher 3 cartes, en défausser 2 et gagner 1 crédit si une glace est défaussée",
+  960: "Utiliser le Link de base 1",
+  961: "+1 Link",
+  1042: "Retirer un pion Virus",
+  1044: "Placer un pion +1 en force",
+  1045: "Retirer un pion RIP",
+  1078: "Utiliser la Furtivité pour franchir la glace ou augmenter la force",
+  1079: "+1 force",
+  1080: "Effacer ce programme et neutraliser toutes les routines",
+  1081: "+1 force",
+  1082: "Effacer une carte furtive pour effacer la glace rencontrée",
+  1088: "Réinstaller gratuitement le même programme, puis recevoir un tag",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<
@@ -386,7 +559,9 @@ export function cardCapabilityIdForAction(
   action: Pick<LegalAction, "abilityRef" | "payload">,
 ): CanonicalCapabilityId | null {
   const abilityRefId = action.abilityRef?.sourceAbilityId;
-  const payloadId = action.payload?.cardImplementationAbilityId;
+  const payloadId =
+    action.payload?.cardImplementationAbilityId ??
+    action.payload?.agendaTrashProgramCapabilityId;
   if (
     (abilityRefId !== undefined && !isCanonicalCapabilityId(abilityRefId)) ||
     (payloadId !== undefined && !isCanonicalCapabilityId(payloadId))
@@ -430,6 +605,38 @@ export function localizedCardCapabilityActionLabel(
   locale: AppLocale,
   context: "action" | "card" = "action",
 ): string | null {
+  const runnerAbility = action.payload?.runnerAbility;
+  if (action.type === "trigger_ability") {
+    if (runnerAbility === "hidden_prevent_encountered_subroutine") {
+      const index = action.payload?.insideInformationSubroutineIndex;
+      if (typeof index !== "number" || !Number.isSafeInteger(index) || index < 0)
+        throw Error("card_action_invalid_prevented_subroutine_index");
+      return actionPresentationText(locale, "actionPreventIceSubroutine", {
+        number: index + 1,
+      });
+    }
+    if (runnerAbility === "paid_strength_bound_die_pass")
+      return actionPresentationText(locale, "actionRifleRollToPass");
+    if (runnerAbility === "paid_strength_bound_die_boost")
+      return actionPresentationText(locale, "actionRifleBoostStrength");
+  }
+  if (
+    action.type === "activated_card_ability" &&
+    (action.payload?.cardImplementationSourceCounterType === "quality" ||
+      action.payload?.cardImplementationSourceCounterType === "ldl")
+  ) {
+    if (
+      action.payload.cardImplementationSourceCounterCost !== 1 ||
+      action.payload.gainCreditsAmount !== 1
+    )
+      throw Error("quality_cashout_action_presentation_invalid");
+    return actionPresentationText(
+      locale,
+      action.payload.cardImplementationSourceCounterType === "ldl"
+        ? "actionSpendLdlCounter"
+        : "actionSpendQualityCounter",
+    );
+  }
   if (
     action.payload?.cardImplementationEffectKind ===
     "prepare_next_turn_reserve_trade"
@@ -653,6 +860,26 @@ export function localizedCardCapabilityActionLabel(
       credits: actionPresentationNoun(locale, "credit", count),
     });
   }
+  if (
+    action.type === "activated_card_ability" &&
+    action.payload?.cardImplementationTagMode === "up_to_amount"
+  ) {
+    const count = action.payload.removeTagAmount;
+    if (
+      typeof count !== "number" ||
+      !Number.isSafeInteger(count) ||
+      count < 0 ||
+      count !== action.payload.cardImplementationTagAmount
+    )
+      throw Error("card_action_invalid_selected_tag_amount");
+    const removal = actionPresentationText(locale, "actionRemoveSelectedTags", {
+      count,
+      tags: actionPresentationNoun(locale, "tag", count),
+    });
+    return action.payload.cardImplementationTrashSourceCost === true
+      ? `${actionPresentationText(locale, "actionTrashSource")} · ${removal}`
+      : removal;
+  }
   const capabilityId = cardCapabilityIdForAction(action);
   if (
     action.type === "activated_card_ability" &&
@@ -677,7 +904,7 @@ export function localizedCardCapabilityActionLabel(
       );
     return sourcePrefixedCapabilityLabel(
       actionPresentationText(locale, "actionTakeCreditsFromThisCard", {
-        card: "BBS Whispering Campaign",
+        card: locale === "fr" ? "Campagne de chuchotements BBS" : "BBS Whispering Campaign",
         count,
         credits: actionPresentationNoun(locale, "credit", count),
       }),
@@ -699,15 +926,17 @@ function sourcePrefixedCapabilityLabel(
   locale: AppLocale,
   context: "action" | "card",
 ): string | null {
+  if (!label || context === "action") return label;
+  const prefixed = /^([^:]+):\s*(.+)$/.exec(label.trim());
+  const prefix = prefixed?.[1]?.trim();
+  // Authored overload modes are costs, including the German noun and French
+  // spacing before the colon; only source-name prefixes are removed.
   if (
-    !label ||
-    context === "action" ||
-    label.startsWith(
-      actionPresentationText(locale, "actionEnterMaintenance") + ":",
-    )
+    prefix === actionPresentationText(locale, "actionEnterMaintenance") ||
+    (locale === "de" && prefix === "Überlastung")
   )
     return label;
-  return /^[^:]+:\s*(.+)$/.exec(label.trim())?.[1] ?? label;
+  return prefixed?.[2] ?? label;
 }
 
 export function localizedCardCapabilityLabel(

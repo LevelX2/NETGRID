@@ -60,6 +60,33 @@ it.each([
   },
 );
 
+it.each([
+  ["de", "Wartungsfenster – Set-Namen anzeigen"],
+  ["en", "Maintenance Window – Show set name"],
+  ["fr", "Fenêtre de maintenance – Afficher le nom du set"],
+] as const)(
+  "identifies the selected set in %s without changing the collector number",
+  (locale, label) => {
+    const markup = renderCatalog(
+      {
+        ...card,
+        setId: "maintenance-window",
+        setName: "Maintenance Window",
+        collectorNumber: "MW-C23",
+      },
+      locale,
+      "en",
+      card.title,
+    );
+    const heading = markup
+      .split('class="catalogDetailHead"')[1]
+      ?.split("</h3>")[0];
+    expect(heading).toContain(`aria-label="${label}"`);
+    expect(heading).toContain('data-pack="maintenance-window"');
+    expect(markup).toContain(" · #MW-C23</p>");
+  },
+);
+
 it("renders German Node attributes in the filter, card list and detail heading", () => {
   const markup = renderCatalog(
     {
@@ -79,7 +106,7 @@ it("renders German Node attributes in the filter, card list and detail heading",
     "<span>Korp · Node – Hinterhalt – Einzigartig</span>",
   );
   expect(markup).toContain(
-    '<p class="meta">Korp · Node – Hinterhalt – Einzigartig · Proteus #P081</p>',
+    '<p class="meta">Korp · Node – Hinterhalt – Einzigartig · #P081</p>',
   );
 });
 
@@ -103,7 +130,7 @@ it.each([
         `<span>Runner · ${locale === "de" ? "Programm" : "Program"} – Icebreaker / ${label}</span>`,
       );
       expect(markup).toMatch(
-        new RegExp(`<p class="meta">[^<]*${label} · Proteus #P081</p>`),
+        new RegExp(`<p class="meta">[^<]*${label} · #P081</p>`),
       );
     }
   },
@@ -129,7 +156,7 @@ it("shows the German Wartungsfenster type names in the list and details", () => 
 
   expect(markup).toContain("<span>Korp · Datenknoten – Hinterhalt</span>");
   expect(markup).toContain(
-    '<p class="meta">Korp · Datenknoten – Hinterhalt · Wartungsfenster #MW-C23</p>',
+    '<p class="meta">Korp · Datenknoten – Hinterhalt · #MW-C23</p>',
   );
 });
 
@@ -150,6 +177,7 @@ it("starts the selected card image with priority before the detail arrives", () 
   );
   expect(markup).toContain("<strong>Aktentresor</strong>");
   expect(markup).toContain("Kartendetails werden geladen");
+  expect(markup).toContain('aria-label="Proteus – Set-Namen anzeigen"');
   const image = markup
     .match(/<img[^>]+>/g)
     ?.find((tag) => tag.includes("/api/card-images/674"));
@@ -234,6 +262,7 @@ function renderCatalog(
             onTypeFilter={vi.fn()}
             onSelectAllTypes={vi.fn()}
             onClearTypeFilters={vi.fn()}
+            onRetry={vi.fn()}
           />
         </CatalogCardPresentationsProvider>
       </CardImagePreferenceContext.Provider>

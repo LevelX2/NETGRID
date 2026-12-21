@@ -1,5 +1,6 @@
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import { runnerRecycleDrawProjectionStatus } from "../../actions/action-economy-projection";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { type PlanSchedulerResult } from "../../plans/plan-scheduler";
 import { runPurposeForEvaluation } from "../../plans/runner-run-purpose";
@@ -32,13 +33,23 @@ export function bindSelectedPlanActionOrigin(
   const selectedCandidate = candidates.find(
     (candidate) => candidate.actionId === route.head.actionId,
   );
+  // A compound recycle is quoted separately from ordinary draw effects.
+  // Its private replacement still belongs to this exact selected event.
+  const recycle =
+    selectedAction?.type === "play_event" && selectedCandidate
+      ? runnerRecycleDrawProjectionStatus(selectedCandidate, selectedAction)
+      : undefined;
   const canOpenRunnerDrawReplacement =
     route.head.actionType === "draw_card" ||
+    (recycle?.status === "guaranteed" &&
+      recycle.projection.grossDrawCount > 0) ||
     selectedCandidate?.functionalEffects?.some(
       (effect) => effect.kind === "draw",
     ) === true;
   const canOpenRunnerRunStartOrder =
     route.head.actionType === "start_run" ||
+    (selectedAction?.type === "resolve_choice" &&
+      input.playerView.pendingChoice?.source === "runner.install_then_central_run") ||
     (selectedAction?.type === "play_event" &&
       runnerEventStartsRunAfterProgramSearch(
         selectedCandidate?.sourceDefinitionId,
@@ -194,7 +205,9 @@ export function bindSelectedPlanActionOrigin(
             immediateChoicePolicy: "resolve_runner_run_start_order",
             sourceStepId: route.step.stepId,
             sourceActionType:
-              selectedAction.type === "activated_card_ability"
+              selectedAction.type === "resolve_choice"
+                ? "resolve_choice"
+                : selectedAction.type === "activated_card_ability"
                 ? "activated_card_ability"
                 : selectedAction.type === "play_event"
                   ? "play_event"

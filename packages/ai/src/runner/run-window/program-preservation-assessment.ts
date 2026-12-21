@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import { currentRunRemainingIce } from "../../runtime/current-encounter";
 import { runnerRunWindowCreditBudget } from "../../runtime/runner-fort-pass-toll";
@@ -19,10 +20,23 @@ export function programPreservationAssessment(
     const quote = currentProgramPreservationQuote(input, candidate);
     if (!quote?.complete) return;
     const assessments = quote.outcomes.map((outcome) => {
+      const {
+        encounteredIce: _previousEncounter,
+        approachedIce: _previousApproach,
+        runnerRunTemporaryCredits: _previousTemporaryCredits,
+        ...unchangedRun
+      } = input.playerView.run!;
+      const { timingPoint, ...runAfter } = outcome.runAfter;
       const projected: AiDecisionInput = {
         ...input,
+        // Native continuation facts certify the completed packet, not future
+        // offers. Do not retain the old Continue's unresolved subroutine IDs.
+        legalActions: [],
         playerView: {
           ...input.playerView,
+          legalActions: [],
+          timingPoint,
+          run: { ...unchangedRun, ...runAfter },
           own: { ...input.playerView.own, ...outcome.after.own },
           opponent: {
             ...input.playerView.opponent,
@@ -31,10 +45,6 @@ export function programPreservationAssessment(
           servers: outcome.after.servers,
         },
       };
-      const payoff = runnerKnownRemoteAccessPayoff(
-        projected,
-        input.playerView.run!.attackedServerId,
-      );
       const remaining = currentRunRemainingIce(projected),
         server = projected.playerView.servers.find(
           (s) => s.id === projected.playerView.run!.attackedServerId,
@@ -48,10 +58,13 @@ export function programPreservationAssessment(
         remaining,
         projected.playerView.own.rig ?? [],
         runnerRunWindowCreditBudget(projected),
-        server.root,
+        visibleInstalledRoot(server),
         projected.playerView.opponent.credits,
         currentRunPathContext(projected),
       );
+      // The fresh native position and pools let the shared payoff owner price
+      // only the remaining path, including every still-unpaid inner layer.
+      const payoff = runnerKnownRemoteAccessPayoff(projected, server.id);
       const knownPath =
         remaining.every((c) => c.known && c.rezzed && c.effectiveRunQuote) &&
         !path.conditionalRiskReasons?.length &&

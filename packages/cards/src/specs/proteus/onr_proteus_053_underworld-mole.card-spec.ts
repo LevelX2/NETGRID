@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner installed any resources during his or her last turn. Trace 4 — If trace is successful, trash a resource Runner installed during his or her last turn and give Runner a tag.",
     localizations: {
+      fr: {
+        title: "Taupe de la pègre",
+        rulesText:
+          "Ne jouez cette carte que si le Runner a installé au moins une ressource lors de son dernier tour. Trace 4 — Si la Trace réussit, effacez une ressource que le Runner a installée lors de son dernier tour et donnez-lui un tag.",
+      },
       de: {
         title: "Unterweltspitzel",
         rulesText:

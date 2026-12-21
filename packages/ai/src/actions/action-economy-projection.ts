@@ -19,6 +19,7 @@ import {
 import { corpRestrictedCreditProjection } from "./corp-restricted-credit-projection";
 import { corpScoreCreditOutcomeProjection } from "./corp-score-credit-outcome-projection";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { validateRunnerDrawTaxQuote } from "./runner-draw-tax-quote";
 
 export type RootRezCreditOutcomeProjectionStatus =
   | { status: "not_applicable" }
@@ -109,6 +110,13 @@ export function actionEconomyProjectionFor(
   const grossLiquidCreditGain =
     rootRezGrossGain ?? payloadGain ?? basicActionGain;
   const creditCost = Math.max(0, candidate.costProfile.creditCost ?? 0);
+  const orderedResources = validateRunnerDrawTaxQuote(action);
+  const netLiquidCreditGain =
+    orderedResources?.complete &&
+    orderedResources.projectedCreditsGained !== undefined
+      ? orderedResources.creditsAfterResourceEffectsAndTaxes -
+        orderedResources.creditsBeforeAction
+      : (grossLiquidCreditGain ?? 0) - creditCost;
   const clickCost = Math.max(0, candidate.costProfile.clickCost ?? 0);
   const storedCreditsAdded = positiveNumber(
     action.payload?.hostedCreditAddAmount,
@@ -154,10 +162,21 @@ export function actionEconomyProjectionFor(
       ? 1
       : undefined;
   const cardsDrawn = payloadCardsDrawn ?? basicActionCardsDrawn ?? 0;
+  const fromHeap =
+    action.side === "runner" &&
+    (action.type === "play_event" || action.type === "install_card") &&
+    typeof action.payload?.runnerHeapTopPlayGrantSourceId === "string" &&
+    typeof action.payload.runnerHeapTopPlayGrantDefinitionId === "number" &&
+    action.payload.cardId === action.source;
   const cardsConsumed =
+    (fromHeap ? 0 : undefined) ??
     recycleProjection?.sourceConsumption ??
     (handSetAside === "guaranteed" ? 1 : undefined) ??
     corpZoneProjection?.sourceHqConsumptionCount ??
+    (action.type === "play_operation" &&
+    action.payload?.corpOperationOrigin === "scored_agenda_hosted"
+      ? 0
+      : undefined) ??
     (action.type === "play_event" ||
     action.type === "play_operation" ||
     (action.type === "install_card" &&
@@ -254,7 +273,7 @@ export function actionEconomyProjectionFor(
     ...(grossLiquidCreditGain !== undefined
       ? [
           `gross_liquid_credit_gain:${grossLiquidCreditGain}`,
-          `net_liquid_credit_gain:${grossLiquidCreditGain - creditCost}`,
+          `net_liquid_credit_gain:${netLiquidCreditGain}`,
         ]
       : []),
     ...(storedCreditsAdded !== undefined
@@ -322,7 +341,7 @@ export function actionEconomyProjectionFor(
     ...(grossLiquidCreditGain !== undefined
       ? {
           grossLiquidCreditGain,
-          netLiquidCreditGain: grossLiquidCreditGain - creditCost,
+          netLiquidCreditGain,
           ...(action.side === "corp"
             ? { corpStandardCreditGain: grossLiquidCreditGain }
             : {}),
@@ -362,7 +381,7 @@ export function actionEconomyProjectionFor(
   };
 }
 
-function runnerRecycleDrawProjectionStatus(
+export function runnerRecycleDrawProjectionStatus(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ):
@@ -526,9 +545,12 @@ export function corpZoneTransitionProjectionStatus(
         (a) =>
           a.kind === "on_play" &&
           (a.costs === "printed" || a.costs.kind === "printed") &&
-          a.effects.length === 1 &&
-          a.effects[0]?.kind === "draw_cards" &&
-          ["corp", "controller"].includes(a.effects[0].recipient),
+          a.effects.length > 0 &&
+          a.effects.every(
+            (e) =>
+              e.kind === "draw_cards" &&
+              ["corp", "controller"].includes(e.recipient),
+          ),
       );
     return plainDraw
       ? {

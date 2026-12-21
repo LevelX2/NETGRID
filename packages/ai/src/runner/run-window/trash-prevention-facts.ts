@@ -31,9 +31,12 @@ export function isPaidTrashPreventionChoice(input: AiDecisionInput): boolean {
             )?.engine.trashPreventionSources?.some(
               (source) =>
                 source.activeOnlyDuring === "own_run" &&
-                source.eventSourceType === "ice" &&
-                source.cost.kind === "credit" &&
-                source.additionalCost?.kind === "enter_maintenance",
+                (((source.eventSourceType === undefined ||
+                  source.eventSourceType === "ice") &&
+                  source.cost.kind === "credit" &&
+                  source.additionalCost?.kind === "enter_maintenance") ||
+                  (source.cost.kind === "remove_source_counter" &&
+                    source.endRunOnPrevent === true)),
             ),
         ),
     )
@@ -131,15 +134,44 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
         return fail();
       const source = planningCardByDefinitionId(card.definitionId)?.engine
         .trashPreventionSources?.[index];
+      const counterCost =
+        source?.cost.kind === "remove_source_counter" && source.endRunOnPrevent
+          ? source.cost
+          : undefined;
+      const creditCost =
+        source?.cost.kind === "credit" &&
+        (source.eventSourceType === undefined ||
+          source.eventSourceType === "ice") &&
+        source.additionalCost?.kind === "enter_maintenance"
+          ? source.cost
+          : undefined;
       if (
         !source ||
-        source.cost.kind !== "credit" ||
-        source.cost.amount !== m.creditCost ||
+        (!creditCost && !counterCost) ||
         source.mode !== "one_card" ||
         source.activeOnlyDuring !== "own_run" ||
-        source.eventSourceType !== "ice" ||
-        source.additionalCost?.kind !== "enter_maintenance" ||
-        m.maintenanceSourceCardId !== card.instanceId ||
+        (creditCost
+          ? creditCost.amount !== m.creditCost ||
+            m.maintenanceSourceCardId !== card.instanceId
+          : m.creditCost !== 0 ||
+            m.preventionPoolCreditCost !== 0 ||
+            m.maintenanceSourceCardId !== undefined ||
+            !Number.isSafeInteger(counterCost!.amount) ||
+            counterCost!.amount < 1 ||
+            (card.counters?.[counterCost!.counterType] ?? 0) <
+              counterCost!.amount ||
+            quote.outcomes.some((outcome) => {
+              const afterSource = outcome.after.own.rig?.find(
+                (c) => c.instanceId === card.instanceId,
+              );
+              return (
+                !outcome.runEnded ||
+                (afterSource &&
+                  (afterSource.counters?.[counterCost!.counterType] ?? 0) !==
+                    (card.counters?.[counterCost!.counterType] ?? 0) -
+                      counterCost!.amount)
+              );
+            })) ||
         m.optionKind !==
           (targets ? "protect_installed_card" : "select_protected_cards") ||
         !Number.isSafeInteger(m.amount) ||
@@ -159,9 +191,14 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
           !target.definitionId ||
           target.owner !== "runner" ||
           target.controller !== "runner" ||
-          target.type !== "program" ||
+          (target.type !== "program" &&
+            target.type !== "hardware" &&
+            target.type !== "resource") ||
+          (creditCost !== undefined && target.type !== "program") ||
+          !source.protectsCardTypes.includes(target.type) ||
           option.id !== target.instanceId ||
-          target.instanceId === card.instanceId ||
+          (source.excludesSelf === true &&
+            target.instanceId === card.instanceId) ||
           choice.sourceCardInstanceId !== card.instanceId
         )
           return fail();
@@ -179,7 +216,7 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
         index,
         credits: m.creditCost!,
         amount: 1,
-        entersMaintenance: true,
+        entersMaintenance: creditCost !== undefined,
         drawAmount: 0,
         targetValue,
         poolCreditCost: targets ? m.preventionPoolCreditCost! : 0,

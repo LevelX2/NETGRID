@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { mkdtempSync, existsSync } from "node:fs";
 import {
   AccountDeckError,
   AccountDeckService,
@@ -124,7 +127,10 @@ describe("account deck HTTP API", () => {
 
       const alpha = await login(baseUrl, "alpha", PASSWORD_A);
       const beta = await login(baseUrl, "beta", PASSWORD_B);
-      const standard = standardsPayload.catalog.decks[0]!;
+      const standard = accountDecks.getStandard("standard_runner_adb10896");
+      expect(standardsPayload.catalog.decks).toContainEqual(
+        expect.objectContaining({ standardDeckId: standard.standardDeckId }),
+      );
       const copied = await fetch(`${baseUrl}/api/account/decks/copy-standard`, {
         method: "POST",
         headers: authHeaders(alpha),
@@ -142,6 +148,45 @@ describe("account deck HTTP API", () => {
         };
       };
       expect(copiedPayload.deck.ownerAccountId).toBeUndefined();
+      const performanceDb = join(
+        mkdtempSync(join(tmpdir(), "deck-performance-http-")),
+        "empty.sqlite",
+      );
+      vi.stubEnv("NETGRID_SELFPLAY_EVIDENCE_DB", performanceDb);
+      try {
+        const performance = (
+          cookie: string,
+          source = "account",
+          deckId = copiedPayload.deck.cloudDeckId,
+          version = String(copiedPayload.deck.deckVersion),
+        ) =>
+          fetch(`${baseUrl}/api/decks/performance`, {
+            method: "POST",
+            headers: {
+              cookie,
+              origin: ORIGIN,
+              "content-type": "application/json",
+            },
+            body: JSON.stringify({ source, deckId, version }),
+          });
+        expect((await performance("")).status).toBe(401);
+        expect((await performance(beta.cookie)).status).toBe(404);
+        expect((await performance(beta.cookie, "local")).status).toBe(400);
+        const own = await performance(alpha.cookie);
+        expect(own.status).toBe(200);
+        expect(own.headers.get("cache-control")).toContain("no-store");
+        expect(await own.json()).toEqual({ profiles: [] });
+        const catalog = await performance(
+          "",
+          "standard",
+          standard.standardDeckId,
+          standard.version,
+        );
+        expect(await catalog.json()).toEqual({ profiles: [] });
+        expect(existsSync(performanceDb)).toBe(false);
+      } finally {
+        vi.unstubAllEnvs();
+      }
 
       expect(
         (
@@ -167,6 +212,18 @@ describe("account deck HTTP API", () => {
           { headers: { cookie: alpha.cookie } },
         )
       ).json()) as { deck: { deck: Record<string, unknown> } };
+      const invalid = await fetch(
+        `${baseUrl}/api/account/decks/${copiedPayload.deck.cloudDeckId}`,
+        {
+          method: "PUT",
+          headers: authHeaders(alpha),
+          body: JSON.stringify({
+            expectedVersion: 1,
+            deck: { ...current.deck.deck, iconId: "https://example.org/icon" },
+          }),
+        },
+      );
+      expect(invalid.status).toBe(400);
       const updated = await fetch(
         `${baseUrl}/api/account/decks/${copiedPayload.deck.cloudDeckId}`,
         {
@@ -174,11 +231,18 @@ describe("account deck HTTP API", () => {
           headers: authHeaders(alpha),
           body: JSON.stringify({
             expectedVersion: 1,
-            deck: { ...current.deck.deck, name: "Alpha überarbeitet" },
+            deck: {
+              ...current.deck.deck,
+              name: "Alpha überarbeitet",
+              iconId: "Vault",
+            },
           }),
         },
       );
       expect(updated.status).toBe(200);
+      expect(await updated.json()).toMatchObject({
+        deck: { deck: { iconId: "Vault" } },
+      });
       expect(
         (
           await fetch(
@@ -285,9 +349,9 @@ describe("account deck HTTP API", () => {
     );
     const baseUrl = await listen(handle);
     try {
-      const standards = accountDecks.listStandards();
-      const runner = standards.find((deck) => deck.side === "runner")!;
-      const corp = standards.find((deck) => deck.side === "corp")!;
+      // King of the Road and Original Speed both fit the requested pool.
+      const runner = accountDecks.getStandard("standard_runner_adb10896");
+      const corp = accountDecks.getStandard("standard_corp_original_speed_v10");
       const runnerSnapshot = (
         (await (
           await fetch(

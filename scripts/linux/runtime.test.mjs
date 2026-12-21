@@ -1,0 +1,185 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import path from "node:path";
+import { EventEmitter } from "node:events";
+import { configuration, superviseChild } from "./runtime.mjs";
+
+function simulateExit(role, request, code, signal = null, delivered = true) {
+  const parent = new EventEmitter();
+  const child = new EventEmitter();
+  const forwarded = [];
+  child.kill = (value) => {
+    forwarded.push(value);
+    return delivered;
+  };
+  superviseChild(role, child, parent);
+  if (request) parent.emit(request);
+  assert.deepEqual(forwarded, request ? [request] : []);
+  assert.equal(parent.exitCode, undefined);
+  child.emit("exit", code, signal);
+  return parent.exitCode;
+}
+
+test("wertet den angeforderten Webstopp per SIGTERM als Erfolg", () => {
+  assert.equal(simulateExit("web", "SIGTERM", 143), 0);
+  assert.equal(simulateExit("web", "SIGTERM", null, "SIGTERM"), 0);
+  assert.equal(simulateExit("web", "SIGTERM", 0), 0);
+});
+
+test("meldet 143 ohne zugestelltes SIGTERM an den Webclient als Fehler", () => {
+  assert.equal(simulateExit("web", null, 143), 143);
+  assert.equal(simulateExit("web", null, null, "SIGTERM"), 143);
+  assert.equal(simulateExit("web", "SIGINT", 143), 143);
+  assert.equal(simulateExit("web", "SIGTERM", 143, null, false), 143);
+});
+
+test("erhält andere Fehler beim Webstopp und den Status des Spielservers", () => {
+  assert.equal(simulateExit("web", "SIGTERM", 2), 2);
+  assert.equal(simulateExit("web", "SIGTERM", null, "SIGKILL"), 1);
+  assert.equal(simulateExit("server", "SIGTERM", 143), 143);
+  assert.equal(simulateExit("server", "SIGTERM", null, "SIGTERM"), 0);
+});
+
+const env = {
+  NETGRID_WEB_BASE_URL: "https://netgrid.example",
+  NETGRID_DATA_ROOT: path.resolve("isolated-data"),
+  NETGRID_TOKEN_SALT: "a".repeat(32),
+  NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD: "test-only",
+  NETGRID_SERVER_PORT: "19125",
+  PORT: "19124",
+  NETGRID_ALLOWED_ORIGINS: "*",
+  NETGRID_SERVER_HOST: "0.0.0.0",
+  NETGRID_DEPLOYMENT_PROFILE: "local",
+  NETGRID_MAINTENANCE_ENABLED: "true",
+  NETGRID_SQLITE_STORAGE_PATH: "other.sqlite",
+  NODE_OPTIONS: "--inspect",
+};
+test("isoliert Programm, Datenbank und private Origin vom Entwicklungsprofil", () => {
+  const server = configuration("server", env);
+  assert.equal(server.NETGRID_VPS_DECK_PERFORMANCE, "enabled");
+  assert.equal(
+    configuration("storage-admin", env).NETGRID_VPS_DECK_PERFORMANCE,
+    "enabled",
+  );
+  assert.equal(
+    configuration("web", env).NETGRID_VPS_DECK_PERFORMANCE,
+    undefined,
+  );
+  assert.equal(server.NETGRID_DEPLOYMENT_PROFILE, "private_internet");
+  assert.equal(server.NETGRID_RUNTIME_PROFILE, "release");
+  assert.equal(server.NETGRID_ALLOWED_ORIGINS, env.NETGRID_WEB_BASE_URL);
+  assert.equal(server.NETGRID_SERVER_BASE_URL, env.NETGRID_WEB_BASE_URL);
+  assert.equal(server.NETGRID_SERVER_HOST, "127.0.0.1");
+  assert.equal(server.NETGRID_MAINTENANCE_ENABLED, "true");
+  assert.equal(
+    server.NETGRID_MAINTENANCE_ALLOWED_ORIGINS,
+    env.NETGRID_WEB_BASE_URL,
+  );
+  assert.equal(server.NETGRID_MAINTENANCE_TRUSTED_PROXY_ADDRESSES, "127.0.0.1");
+  assert.equal(server.NETGRID_INITIAL_CLEANUP_RETENTION_DAYS, undefined);
+  assert.equal(
+    server.NETGRID_SQLITE_STORAGE_PATH,
+    path.join(
+      env.NETGRID_DATA_ROOT,
+      "runtime",
+      "multiplayer",
+      "netgrid.sqlite",
+    ),
+  );
+  assert.equal(server.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD, undefined);
+  assert.equal(server.NODE_OPTIONS, undefined);
+});
+test("aktiviert die Terminplanung nur für die vorgesehene Linux-Datenbank", () => {
+  const config = { ...env, NETGRID_WEB_UPDATES: "enabled" };
+  assert.throws(
+    () => configuration("server", config),
+    /linux_update_data_root_invalid/,
+  );
+  assert.equal(configuration("web", config).NETGRID_WEB_UPDATES, undefined);
+  assert.equal(configuration("server", env).NETGRID_WEB_UPDATES, undefined);
+  if (process.platform === "linux")
+    assert.equal(
+      configuration("server", {
+        ...config,
+        NETGRID_DATA_ROOT: "/var/lib/netgrid",
+      }).NETGRID_WEB_UPDATES,
+      "enabled",
+    );
+});
+test("übergibt Mailkonfiguration nur dem Spielserver", () => {
+  const mail = {
+    NETGRID_ACCOUNT_EMAIL: "required",
+    NETGRID_SMTP_HOST: "127.0.0.1",
+    NETGRID_SMTP_PORT: "25",
+    NETGRID_SMTP_FROM: "einladung@example.org",
+    NETGRID_SMTP_BOUNCE: "bounces@example.org",
+    NETGRID_SMTP_USER: "test",
+    NETGRID_SMTP_PASSWORD: "test-only",
+  };
+  for (const role of ["web", "server", "account-auth", "storage-admin"]) {
+    const config = configuration(role, {
+      ...env,
+      ...mail,
+      NETGRID_SMTP_EXTRA: "extra",
+    });
+    for (const [key, value] of Object.entries(mail))
+      assert.equal(config[key], role === "server" ? value : undefined);
+    assert.equal(config.NETGRID_SMTP_EXTRA, undefined);
+  }
+});
+test("übergibt nur dem Kontowerkzeug das Bootstrap-Passwort", () => {
+  const web = configuration("web", env);
+  assert.equal(web.HOSTNAME, "127.0.0.1");
+  assert.equal(web.NETGRID_TOKEN_SALT, undefined);
+  assert.equal(web.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD, undefined);
+  assert.equal(
+    configuration("account-auth", env).NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD,
+    env.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD,
+  );
+});
+test("reicht die GitHub-App-Konfiguration nur an den Spielserver weiter", () => {
+  const vars = {
+    NETGRID_GITHUB_APP_ID: "23",
+    NETGRID_GITHUB_INSTALLATION_ID: "412",
+    NETGRID_GITHUB_KEY_FILE: "/run/credentials/test",
+  };
+  for (const role of ["web", "server", "account-auth", "storage-admin"]) {
+    const config = configuration(role, { ...env, ...vars });
+    for (const [key, value] of Object.entries(vars))
+      assert.equal(config[key], role === "server" ? value : undefined);
+  }
+});
+
+test("weist ungültige Startparameter vor dem Prozessstart ab", () => {
+  for (const value of [
+    undefined,
+    "http://example.org",
+    "https://*.example",
+    "https://example.org/web",
+    "https://a@b.example",
+    "https://example.org?q=1",
+  ])
+    assert.throws(
+      () => configuration("server", { ...env, NETGRID_WEB_BASE_URL: value }),
+      /linux_https_origin_required/,
+    );
+  for (const value of [
+    undefined,
+    "relative",
+    path.parse(env.NETGRID_DATA_ROOT).root,
+  ])
+    assert.throws(
+      () => configuration("server", { ...env, NETGRID_DATA_ROOT: value }),
+      /linux_external_data_required/,
+    );
+  for (const value of [undefined, "0", "99999", "1234x"])
+    assert.throws(
+      () => configuration("web", { ...env, PORT: value }),
+      /linux_port_invalid/,
+    );
+  assert.throws(
+    () => configuration("server", { ...env, NETGRID_TOKEN_SALT: " " }),
+    /linux_token_salt_required/,
+  );
+  assert.throws(() => configuration("../other", env), /linux_role_required/);
+});

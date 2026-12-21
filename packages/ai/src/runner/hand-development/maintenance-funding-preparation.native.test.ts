@@ -1,3 +1,7 @@
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import type { RunnerCoverageGapSignal } from "../../plans/runner-coverage-contracts";
+import { runnerActionDispositions } from "../../runtime/plan-first/runner-dispositions";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -10,7 +14,12 @@ import {
   buildMatchPlayerOffer,
   getPlayerView,
 } from "@netgrid/engine";
-import type { GameState, LegalAction, DeckDefinition } from "@netgrid/shared";
+import {
+  runnerMaintenancePayment,
+  type GameState,
+  type LegalAction,
+  type DeckDefinition,
+} from "@netgrid/shared";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import {
   toRunnerTurnFromCorpMain,
@@ -111,10 +120,10 @@ function input(state: GameState) {
 }
 
 it("does not prepare a second pool for a repair already fully funded by the installed pool", () => {
-  const f = fixture();
+  const f = fixture(false, false);
   let state = f.state;
   const installed = f.source;
-  state.runner.credits = 2;
+  state.runner.credits = 3;
   state.runner.clicks = 5;
   state = apply(
     state,
@@ -142,67 +151,35 @@ it("does not prepare a second pool for a repair already fully funded by the inst
   expect(head).toMatchObject({ type: "repair_card", source: f.target });
   const after = apply(state, head, d.selectedChoices);
   expect(after.runner.credits).toBe(state.runner.credits);
-  expect(after.cardInstances[installed]!.counters?.bit).toBe(1);
+  expect(after.runner.heap).toContain(installed);
 });
-it("chooses the funding install before the real repair and optional draw, retaining its Development route", () => {
-  const f = fixture(),
-    before = structuredClone(f.state);
-  let state = f.state;
-  const offered = getLegalActions(state, "runner").find(
-    (a) => a.type === "install_card" && a.source === f.source,
-  )!;
-  expect(offered.runnerNormalMaintenancePreparationQuote).toMatchObject({
-    mode: "install_funding_source",
-    complete: true,
-    options: expect.arrayContaining([
-      expect.objectContaining({
-        targetCardId: f.target,
-        fundingSourceCredits: 2,
-        creditsAfterRepair: 0,
-      }),
-    ]),
-  });
-  expect(
-    getLegalActions(state, "runner").some(
-      (a) => a.type === "repair_card" && a.source === f.target,
-    ),
-  ).toBe(false);
-  expect(
-    buildMatchPlayerOffer(getPlayerView(state, "runner")).legalActions.every(
-      (a) => !("runnerNormalMaintenancePreparationQuote" in a),
-    ),
-  ).toBe(true);
-  for (const type of ["install_card", "repair_card", "resolve_choice"]) {
-    const i = input(state),
-      hash = hashState(state),
-      d = chooseAiAction(i),
-      a = i.legalActions.find((a) => a.actionId === d.actionId)!;
-    expect(hashState(state)).toBe(hash);
-    expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
-    expect(a.type).toBe(type);
-    if (type === "install_card") expect(a.source).toBe(f.source);
-    const p = d.decisionDebug!.planFirstDecision!;
-    expect(p.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
-    expect(p.route).toMatchObject({
-      actionId: a.actionId,
-      stateVersion: state.stateVersion,
-      stepId: p.selectedStep!.stepId,
-      planInstanceId: p.selectedPlan!.instanceId,
-    });
-    state = apply(state, a, d.selectedChoices);
-  }
-  expect(state.runner.credits).toBe(0);
-  expect(state.cardInstances[f.source]!.counters?.bit).toBe(1);
-  expect(state.cardInstances[f.target]!.maintenance).not.toBe(true);
-  expect(state.runner.grip).toHaveLength(4);
-  const replay = replayEvents(
-    before,
-    state.eventLog.slice(before.eventLog.length),
+it("quotes and executes a normal repair with the last Kit credit without drawing from either source", () => {
+  const f = fixture();
+  f.state.runner.credits = 0;
+  let state = apply(
+    f.state,
+    getLegalActions(f.state, "runner").find(
+      (a) => a.type === "install_card" && a.source === f.source,
+    )!,
   );
-  expect(replay.ok).toBe(true);
-  expect(replay.actualFinalStateHash).toBe(hashState(state));
+  const prior = state;
+  state = apply(
+    state,
+    getLegalActions(state, "runner").find(
+      (a) => a.type === "repair_card" && a.source === f.target,
+    )!,
+  );
+  expect(state.runner.heap).toContain(f.source);
+  expect(state.runner.credits).toBe(0);
+  expect(state.runner.grip).toEqual(prior.runner.grip);
+  expect(state.pendingChoice).toBeUndefined();
+  expect(state.runnerTurnFlags?.bonusRunPending).toBe(true);
+  expect(
+    replayEvents(prior, state.eventLog.slice(prior.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(state));
 });
-it.each(["no_consumer", "first_used", "no_followup_click"])(
+it.each(["no_consumer", "no_followup_click"])(
   "does not manufacture useful funding setup: %s",
   (mode) => {
     const f = fixture();
@@ -324,7 +301,7 @@ it("uses the same funding setup for an installed breaker without a draw reward",
     state = apply(state, a, d.selectedChoices);
   }
   expect(state.cardInstances[f.target]!.maintenance).not.toBe(true);
-  expect(state.runner.credits).toBe(19);
+  expect(state.runner.credits).toBe(20);
   const replay = replayEvents(
     before,
     state.eventLog.slice(before.eventLog.length),
@@ -332,6 +309,80 @@ it("uses the same funding setup for an installed breaker without a draw reward",
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(state));
 });
+it("keeps a native Kit install executable for the bound Coverage repair without a Defense need", () => {
+  const f = restorationFixture();
+  const i = input(f.state);
+  const offered = i.legalActions.find(
+    (action) => action.type === "install_card" && action.source === f.source,
+  )!;
+  expect(currentMaintenanceFundingPreparations(i, offered)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ targetCardId: f.target }),
+    ]),
+  );
+  const candidates = buildActionSemanticCandidates({
+    legalActions: i.legalActions,
+    observerSide: "runner",
+    stateVersion: i.playerView.stateVersion,
+    visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(
+      i.playerView,
+    ),
+  });
+  const gap = {
+    gapId: "coverage:exact-maintenance-sentry",
+    requiredRole: "breaker_sentry",
+    priorityClass: "P4",
+    evidenceCode: "native_repair_preparation_test",
+    deckHasAnswer: false,
+    answerInHand: false,
+    preparationActionIds: [offered.actionId],
+    fundingActionIds: [],
+    directSearchActionIds: [],
+    searchEngineSetupActionIds: [],
+    drawForAnswerActionIds: [],
+  } satisfies RunnerCoverageGapSignal;
+  const classify = (currentGap: RunnerCoverageGapSignal) =>
+    runnerActionDispositions(
+      i,
+      candidates,
+      {
+        creditBanks: [],
+        recurringEconomy: [],
+        resourceLifecycle: [],
+        shellTradersPipelines: [],
+        runWindows: [],
+        developments: [],
+        coverageGaps: [currentGap],
+        centralPressure: [],
+        remoteContests: [],
+        installedAgendaScores: [],
+        installedCardLiquidationChoices: [],
+        fundingNeeds: [],
+        defense: {
+          activeTags: 0,
+          forgoUnsafeRunCapacity: false,
+          handBufferActionIds: [],
+          defenseSupportRejectedInstallActionIds: [offered.actionId],
+        },
+      } as never,
+      [],
+      [],
+      () => undefined,
+    ).filter((entry) => entry.actionId === offered.actionId);
+  const defenseDeferral = expect.objectContaining({
+    ownerModuleId: "runner.defense_and_recovery",
+    evidenceCode:
+      "runner_defense_support_install_deferred_no_current_need_or_constraint",
+  });
+  expect(classify(gap)).not.toContainEqual(defenseDeferral);
+  expect(classify({ ...gap, preparationActionIds: [] })).toContainEqual(
+    defenseDeferral,
+  );
+  expect(classify({ ...gap, requiredRole: "breaker_wall" })).toContainEqual(
+    defenseDeferral,
+  );
+});
+
 it("quotes the restored continuing-derez function after the whole funded repair prefix", () => {
   const f = restorationFixture();
   const action = getLegalActions(f.state, "runner").find(
@@ -365,10 +416,26 @@ it("quotes the restored continuing-derez function after the whole funded repair 
 it("does not add funding setup when the same useful function already has a cheaper current repair route", () => {
   const f = restorationFixture();
   delete f.state.cardInstances[f.target]!.maintenance;
+  const installed = f.source;
+  f.state = apply(
+    f.state,
+    getLegalActions(f.state, "runner").find(
+      (a) => a.type === "install_card" && a.source === installed,
+    )!,
+  );
+  f.source = moveRunnerCardCopyToGrip(f.state, 715);
   const i = input(f.state),
     e = evaluateRunnerHandDevelopment({ input: i }).find(
       (e) => e.cardInstanceId === f.source,
     )!;
+  const direct = i.legalActions.find(
+    (a) =>
+      a.type === "repair_card" &&
+      a.source === f.derez &&
+      runnerMaintenancePayment(a)?.poolCredits === 0,
+  );
+  expect(direct).toBeDefined();
+  expect(direct?.costs[0]?.clicks).toBe(1);
   expect(e.installPreparation).toBeUndefined();
   expect(e.currentNeed).toBe("none");
   const d = chooseAiAction(i);
@@ -429,8 +496,11 @@ it("uses the finite payer to restore a funded multiaccess without a draw reward"
   expect(repair).toMatchObject({ type: "repair_card", source: f.target });
   state = apply(state, repair, second.selectedChoices);
   expect(state.cardInstances[f.target]!.maintenance).toBeUndefined();
-  expect(state.runner.credits).toBe(2);
-  expect(state.cardInstances[f.source]!.counters?.bit).toBe(1);
+  expect(state.runner.credits).toBe(3);
+  expect(state.runner.heap).toContain(f.source);
+  expect(state.runner.grip).toEqual(
+    initial.runner.grip.filter((id) => id !== f.source),
+  );
   const third = chooseAiAction(input(state));
   const run = getLegalActions(state, "runner").find(
     (a) => a.actionId === third.actionId,

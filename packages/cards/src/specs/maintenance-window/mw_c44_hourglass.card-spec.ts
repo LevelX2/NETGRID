@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ The Corp chooses one:\n• The Runner loses 1 remaining action of their turn, if able.\n• Overload: End the run.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active subroutines.)",
+      "→ The Runner loses 1 remaining action, if able.\n→ The Corp chooses one:\n• The Runner loses up to 2 credits.\n• Overload: End the run.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active subroutines.)",
     localizations: {
+      fr: {
+        title: "Sablier",
+        rulesText:
+          "→ Le Runner perd 1 action restante s’il le peut.\n→ La Corpo choisit une option :\n• Le Runner perd jusqu’à 2 crédits.\n• Surcharge : mettez fin au piratage.\n\nMaintenance : 1 action + 2 crédits : retirez le pion Surcharge.\n\n(Surcharge : placez 1 pion Surcharge sur cette carte ; aucune routine active.)",
+      },
       de: {
         title: "Sanduhr",
         rulesText:
-          "→ Die Korp wählt eines:\n• Der Runner verliert 1 verbleibende Aktion seines Zugs, falls möglich.\n• Überlastung: Beende den Run.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Subroutinen.)",
+          "→ Der Runner verliert 1 verbleibende Aktion, falls möglich.\n→ Die Korp wählt eines:\n• Der Runner verliert bis zu 2 Credits.\n• Überlastung: Beende den Run.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Subroutinen.)",
       },
     },
   },
@@ -38,7 +43,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 3,
+        rezCost: 5,
         trashCost: null,
         advancementRequirement: null,
         agendaPoints: null,
@@ -51,6 +56,12 @@ export const cardSpec = {
     },
     printedSubroutines: [
       {
+        capabilityKey: capabilityKey("printed_runner_lose_actions"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "runner_lose_actions",
+        amount: 1,
+      },
+      {
         capabilityKey: capabilityKey("modal_subroutine"),
         addressability: ["plan", "action", "quote", "debug"],
         kind: "choose_mode",
@@ -58,7 +69,7 @@ export const cardSpec = {
           {
             id: "normal",
             costs: [],
-            subroutine: { kind: "runner_lose_actions", amount: 1 },
+            subroutine: { kind: "runner_lose_credits", amount: 2 },
           },
           {
             id: "maintenance",

@@ -1,10 +1,12 @@
 // Measure complete card text against the shared frame geometry.
-export async function layoutCardFaces(page, cards) {
-  return page.evaluate((cards) => {
+export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) {
+  return page.evaluate(({ cards, titlesOnly }) => {
     const ctx = document.createElement("canvas").getContext("2d");
     const width = (text, font, size, bold = false, italic = false) => {
       ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size}px ${font}`;
-      return ctx.measureText(text).width;
+      const metrics = ctx.measureText(text);
+      // On the French overlay the final glyph may extend past its advance.
+      return titlesOnly ? Math.max(metrics.width, metrics.actualBoundingBoxRight) : metrics.width;
     };
     return Object.fromEntries(
       cards.map((card) => {
@@ -37,8 +39,28 @@ export async function layoutCardFaces(page, cards) {
           titleFont,
         );
         const titleFitWidth = titleWidth > g.title.width ? g.title.width : null;
-        if (titleFitWidth !== null && titleFitWidth / titleWidth < 0.9)
+        if (titleFitWidth !== null && titleFitWidth / titleWidth < 0.9) {
+          if (titlesOnly) {
+            // Same two-line field as the studio. The prep frame has a bevel on the left.
+            const inset = card.family === "prep" ? 19 : 0;
+            const options = [];
+            for (const match of card.title.matchAll(/ /gu)) {
+              const lines = [card.title.slice(0, match.index), card.title.slice(match.index + 1)];
+              const longest = Math.max(...lines.map((line) => width(line, "Impact", titleFont)));
+              if (longest <= g.title.width - inset) options.push({ lines, longest });
+            }
+            options.sort((a, b) => a.longest - b.longest);
+            if (options.length) return [card.id, { titleFont, lines: options[0].lines, inset }];
+          }
           throw Error(`Title does not fit: ${card.id}`);
+        }
+        if (titlesOnly) {
+          // SVG textLength scales the advance, not the visible glyph bounds.
+          const fit = titleFitWidth === null
+            ? null
+            : titleFitWidth * ctx.measureText(card.title).width / titleWidth;
+          return [card.id, { titleFont, titleFitWidth: fit }];
+        }
         let typeFont = g.type.max;
         const typeWidth = (font) =>
           width(card.typeLabel, g.type.fontFamily, font, true) +
@@ -140,7 +162,7 @@ export async function layoutCardFaces(page, cards) {
               line = [];
               used = 0;
             };
-            for (const group of ruleGroups[p]) {
+            for (const [index, group] of ruleGroups[p].entries()) {
               const marker = group.items.find(
                 (item) => item.symbol === "subroutine" && !item.reference,
               );
@@ -157,7 +179,20 @@ export async function layoutCardFaces(page, cards) {
                 hanging = itemWidth(marker) + space;
               }
               const advance = groupWidth(group);
-              if (line.length && used + space + advance > lineWidth()) finish();
+              // Keep a French title's final punctuation and closing quote with
+              // its last word. Leave the measured items and symbols intact.
+              let required = advance;
+              if (card.locale === "fr") {
+                for (let i = index + 1; i < ruleGroups[p].length; i++) {
+                  const next = ruleGroups[p][i];
+                  if (
+                    next.leadingWhitespace.includes("\n") ||
+                    !/^[!?»][.,]?$/u.test(next.raw)
+                  ) break;
+                  required += space + groupWidth(next);
+                }
+              }
+              if (line.length && used + space + required > lineWidth()) finish();
               if (advance > lineWidth()) wordOverflow = true;
               used += (line.length ? space : 0) + advance;
               line.push(group);
@@ -240,43 +275,8 @@ export async function layoutCardFaces(page, cards) {
           }
           return null;
         };
-        let ruleFont = g.rules.max,
-          measured = wrap(ruleFont),
-          printed = fitPrintedReminder(ruleFont, measured.bottom);
-        // An explicit compact STUDY setting retains all canonical text. It never
-        // claims original-size readability; below-profile sizes are reported.
-        while (
-          !g.rules.fixedSize &&
-          (measured.bottom > g.rules.bottom ||
-            measured.wordOverflow ||
-            (printedReminder && !printed)) &&
-          ruleFont > 12
-        ) {
-          ruleFont -= 0.5;
-          measured = wrap(ruleFont);
-          printed = fitPrintedReminder(ruleFont, measured.bottom);
-        }
-        if (
-          measured.bottom > g.rules.bottom ||
-          measured.wordOverflow ||
-          (printedReminder && !printed)
-        )
-          throw Error(
-            g.rules.fixedSize
-              ? `Complete rules do not fit the fixed-size profile: ${card.id}`
-              : `Complete rules do not fit even the compact study: ${card.id}`,
-          );
-        if (
-          [
-            ...measured.lines.map((line) => line.text),
-            ...(printedReminder ? [printedReminder] : []),
-          ]
-            .join(" ")
-            .replace(/\s+/g, "") !== card.rulesText.replace(/\s+/g, "")
-        )
-          throw Error(`Canonical rules changed during typesetting: ${card.id}`);
-        let flavor = null;
-        if (card.flavorText !== undefined) {
+        const fitFlavor = (ruleFont, measured, printed) => {
+          if (card.flavorText === undefined || (printedReminder && !printed)) return null;
           if (typeof card.flavorText !== "string" || !card.flavorText.trim())
             throw Error(`Invalid flavor text: ${card.id}`);
           const font = Math.min(26, ruleFont * 0.76);
@@ -289,7 +289,9 @@ export async function layoutCardFaces(page, cards) {
           for (let count = 1; ; count++) {
             const firstY = limit - font * 0.24 - (count - 1) * lineHeight;
             if (firstY - font * 0.84 < mainBottom + 18) break;
-            const words = card.flavorText.trim().match(/\S+|\n/gu);
+            const words = card.flavorText.trim().match(
+              card.locale === "fr" ? /\S+(?: »)?|\n/gu : /\S+|\n/gu,
+            );
             const lines = [];
             for (let index = 0; index < count && words.length; index++) {
               const y = firstY + index * lineHeight;
@@ -316,18 +318,56 @@ export async function layoutCardFaces(page, cards) {
               });
             }
             if (!words.length) {
-              flavor = {
+              return {
                 font,
                 fontFamily,
                 lines,
                 bottom: lines.at(-1).y + font * 0.24,
               };
-              break;
             }
           }
-          if (!flavor)
-            throw Error(`Complete flavor text does not fit: ${card.id}`);
+          return null;
+        };
+        let ruleFont = g.rules.max,
+          measured = wrap(ruleFont),
+          printed = fitPrintedReminder(ruleFont, measured.bottom),
+          flavor = fitFlavor(ruleFont, measured, printed);
+        // An explicit compact STUDY setting retains all canonical text. It never
+        // claims original-size readability; below-profile sizes are reported.
+        while (
+          !g.rules.fixedSize &&
+          (measured.bottom > g.rules.bottom ||
+            measured.wordOverflow ||
+            (printedReminder && !printed) ||
+            (card.fitPrintedFlavor && card.flavorText !== undefined && !flavor)) &&
+          ruleFont > 12
+        ) {
+          ruleFont -= 0.5;
+          measured = wrap(ruleFont);
+          printed = fitPrintedReminder(ruleFont, measured.bottom);
+          flavor = fitFlavor(ruleFont, measured, printed);
         }
+        if (
+          measured.bottom > g.rules.bottom ||
+          measured.wordOverflow ||
+          (printedReminder && !printed)
+        )
+          throw Error(
+            g.rules.fixedSize
+              ? `Complete rules do not fit the fixed-size profile: ${card.id}`
+              : `Complete rules do not fit even the compact study: ${card.id}`,
+          );
+        if (
+          [
+            ...measured.lines.map((line) => line.text),
+            ...(printedReminder ? [printedReminder] : []),
+          ]
+            .join(" ")
+            .replace(/\s+/g, "") !== card.rulesText.replace(/\s+/g, "")
+        )
+          throw Error(`Canonical rules changed during typesetting: ${card.id}`);
+        if (card.flavorText !== undefined && !flavor)
+          throw Error(`Complete flavor text does not fit: ${card.id}`);
         let reminder = printed;
         if (card.unique && !printedReminder) {
           const texts = {
@@ -400,5 +440,5 @@ export async function layoutCardFaces(page, cards) {
         ];
       }),
     );
-  }, cards);
+  }, { cards, titlesOnly });
 }

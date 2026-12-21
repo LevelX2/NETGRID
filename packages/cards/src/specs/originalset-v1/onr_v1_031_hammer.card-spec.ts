@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[1]: Break wall subroutine.\n\n[1]: +1 strength.\n\nWhenever you break a wall subroutine with Hammer, lose a total of [2] from stealth cards.",
     localizations: {
+      fr: {
+        title: "Marteau",
+        rulesText:
+          "[1]: Neutralisez une routine de Mur.\n\n[1]: +1 en force.\n\nChaque fois que « Marteau » neutralise une routine de Mur, perdez au total [2] sur vos cartes Furtivité.",
+      },
       de: {
         title: "Hammer",
         rulesText:

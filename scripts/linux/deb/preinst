@@ -1,0 +1,49 @@
+#!/bin/sh
+set -eu
+# NETGRID_PACKAGE_LOCALE
+conf=/etc/netgrid-server
+case "${1-}" in
+  install|upgrade)
+    [ ! -L /run/netgrid-package ] || { netgrid_message unsafeLock; exit 1; }
+    install -d -o root -g root -m 0700 /run/netgrid-package
+    exec 9>/run/netgrid-package/setup.lock
+    flock -n 9 || { netgrid_message busy; exit 1; }
+    # Block adoption of a manually managed layout. Do not stop or change it.
+    if [ -e /opt/netgrid/current ] || [ -L /opt/netgrid/current ] ||
+       [ -f /etc/systemd/system/netgrid-server.service ] ||
+       [ -f /etc/systemd/system/netgrid-web.service ] ||
+       [ -f /usr/lib/systemd/system/netgrid-server.service ] ||
+       [ -f /usr/lib/systemd/system/netgrid-web.service ]; then
+      netgrid_message manual
+      exit 1
+    fi
+    if [ -L "$conf" ] || [ -L /var/lib/netgrid-server ] ||
+       { [ -d "$conf" ] && [ ! -f "$conf/package-owned" ] && [ ! -f "$conf/package-transition" ]; } ||
+       { [ -d /var/lib/netgrid-server ] && [ ! -f "$conf/package-owned" ]; }; then
+      netgrid_message unmanaged; exit 1
+    fi
+    install -d -o root -g root -m 0700 "$conf"
+    marker="$conf/package-transition"
+    # Set a start gate before checking the running state. It remains if dpkg
+    # fails after unpacking; a successful postinst clears it.
+    fresh=no
+    if [ ! -e "$marker" ]; then
+      (umask 077; set -C; : > "$marker")
+      fresh=yes
+    fi
+    abort() {
+      [ "$fresh" = no ] || rm -f -- "$marker"
+      netgrid_message stop
+      exit 1
+    }
+    if [ -e "$conf/ready" ]; then
+      [ -d /run/systemd/system ] || abort
+      states=$(systemctl list-units --plain --no-legend --no-pager         --state=active,activating,reloading,deactivating,maintenance         'netgrid-package-server.service' 'netgrid-package-web.service') || abort
+      [ -z "$states" ] || abort
+      if [ -e /var/lib/netgrid-server/.server.lock ]; then
+        runuser --user netgrid-deb -- flock -n /var/lib/netgrid-server/.server.lock true || abort
+      fi
+    fi
+    ;;
+esac
+exit 0

@@ -13,7 +13,7 @@ import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-cent
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("does not rent a redundant second layer at a protected central with winning points", () => {
-  const state = panzerPosition(prefix23, 152, "e8b2dab1");
+  const state = panzerPosition(prefix23, 152);
   const { input, action, after, plan } = panzerDecision(state);
   const rd = state.corp.servers.find((s) => s.id === "rd")!;
   const target = rd.ice.find((id) => !state.cardInstances[id]!.rezzed)!;
@@ -40,7 +40,7 @@ it("does not rent a redundant second layer at a protected central with winning p
 });
 
 it("still funds an immediate stop against a winning HQ theft even at zero credits", () => {
-  const state = panzerPosition(prefix23, 373, "f8d14510");
+  const state = panzerPosition(prefix23, 373);
   const { input, plan, action, after } = panzerDecision(state);
   expect(hasActiveCentralStop(input, "hq")).toBe(false);
   expect(installmentHorizon(input, 0, 17)).toBeUndefined();
@@ -57,7 +57,7 @@ it("still funds an immediate stop against a winning HQ theft even at zero credit
 });
 
 it("builds a real counter instead of saving at a net zero rate and collects the next payment", () => {
-  const state = panzerPosition(prefix14, 167, "a00f066e");
+  const state = panzerPosition(prefix14, 167);
   const { input, plan, action, after } = panzerDecision(state);
   expect(stalledCentralSaving(input, 10)).toBe(true);
   expect(stalledCentralSaving(input, 4)).toBe(false);

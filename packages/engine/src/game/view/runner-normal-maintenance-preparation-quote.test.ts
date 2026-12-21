@@ -17,18 +17,20 @@ vi.mock("../../card-implementations/registry", async (importOriginal) => {
     ...actual,
     cardImplementationForDefinitionId: (id: number) => {
       const rule = actual.cardImplementationForDefinitionId(id);
-      return id !== 694
-        ? rule
-        : {
-            ...rule!,
-            normalMaintenanceReward: {
-              ...rule!.normalMaintenanceReward!,
-              effect: {
-                ...rule!.normalMaintenanceReward!.effect,
-                amount: parameters.amount,
-              },
-            },
-          };
+      if (id !== 694 || !rule) return rule;
+      // Isolate the draw protocol from Back Online's optional run.
+      // Its printed followup is exercised in maintenance-window-back-online.
+      const { lifecycle: _run, ...base } = rule;
+      return {
+        ...base,
+        normalMaintenanceReward: {
+          availability: "runner_installed",
+          trigger: "first_own_normal_maintenance_completed",
+          optional: true,
+          effect: { kind: "draw_cards", amount: parameters.amount },
+          visibility: "public",
+        },
+      } satisfies typeof rule;
     },
   };
 });

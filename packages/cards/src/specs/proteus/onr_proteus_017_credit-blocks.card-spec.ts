@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*End the run.\n\nWhen you rez Credit Blocks, you may pay [1], above the rez cost, to make it a wall instead of a sentry.",
     localizations: {
+      fr: {
+        title: "Blocs de crédits",
+        rulesText:
+          "*Mettez fin au piratage.\n\nLorsque vous rezzez « Blocs de crédits », vous pouvez payer [1] en plus de son coût de rez pour en faire un Mur au lieu d’une Sentinelle.",
+      },
       de: {
         title: "Creditblöcke",
         rulesText:

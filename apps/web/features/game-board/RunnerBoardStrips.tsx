@@ -13,6 +13,7 @@ import {
   groupRunnerRigCards,
   opponentRunnerRigCardActions,
   runAwareActionButtonLabel,
+  attachedSpareParts,
   runnerRigCardInstanceMarker,
   runnerRigMemorySummary,
   type ActionContext,
@@ -30,6 +31,7 @@ import {
 } from "../settings/settings-model";
 import { CardView, type CardChoiceShortcut } from "../cards/CardView";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
+import { useBoardCardRows } from "./board-card-order";
 import { SideZoneFrame, ZoneIdentityIcon, zoneSideClass } from "./ZoneFrame";
 
 const RUNNER_OPPONENT_GRIP_PREVIEW_LIMIT = 18;
@@ -38,6 +40,7 @@ const CARD_DISPLAY_BASE_MIN_WIDTH = 108;
 type CardDetailsById = Parameters<typeof enrichVisibleCard>[1];
 
 export type FieldChoiceCardProps = {
+  trashAction?: LegalAction;
   choiceSelected?: boolean;
   choiceShortcut?: CardChoiceShortcut;
   onSelect?: (card: DisplayVisibleCard, hiddenSide?: Side) => void;
@@ -295,8 +298,10 @@ export function RunnerRigStrip({
     [rigCardScale],
   );
   const [rigCollapsed, setRigCollapsed] = useState(false);
+  const rowFor = useBoardCardRows(view.opponent.rig ?? [], false);
   if (opponentSide(view.side) !== "runner") return null;
   const runnerRig = view.opponent.rig ?? [];
+  const spareParts = attachedSpareParts(view);
   const memorySummary = runnerRigMemorySummary(view, "opponent");
   const groups = groupRunnerRigCards(runnerRig, {
     includeEmptyProgramGroup: Boolean(memorySummary),
@@ -312,7 +317,6 @@ export function RunnerRigStrip({
       highlighted={zoneHighlighted(highlightedZone ?? null, "runner", "rig")}
       className="runnerOpponentZone runnerOpponentRigZone runnerRigZone"
       style={opponentRigStyle}
-      title={t("rigHelp")}
       ariaLabel={t("runnerRigAria", {
         count: t("cardCount", { count: runnerRig.length }),
       })}
@@ -334,12 +338,15 @@ export function RunnerRigStrip({
             >
               <div className="rigGroupLead">
                 <h3 className={`rigGroupSideLabel ${zoneSideClass("runner")}`}>
-                  {group.label}
+                  {t(`groups.${group.key}`)}
                 </h3>
                 {group.key === "program" && memorySummary ? (
                   <span
                     className="zoneLimitBadge rigMemoryBadge"
-                    aria-label={memorySummary.ariaLabel}
+                    aria-label={t("memoryAria", {
+                      used: memorySummary.used,
+                      limit: memorySummary.limit,
+                    })}
                   >
                     MU <strong>{memorySummary.text}</strong>
                   </span>
@@ -347,12 +354,13 @@ export function RunnerRigStrip({
               </div>
               <div className="cards rigGroupCards rigGroupCardsMini">
                 {group.cards.length > 0 ? (
-                  group.cards.map((card) => {
+                  rowFor(group.key, group.cards).cards.map((card) => {
                     return (
                       <RunnerHostedCardCluster
                         key={card.instanceId}
                         hostCard={card}
                         rig={runnerRig}
+                        spareParts={spareParts}
                         renderCard={(rigCard) => {
                           const displayCard = enrichVisibleCard(
                             rigCard,

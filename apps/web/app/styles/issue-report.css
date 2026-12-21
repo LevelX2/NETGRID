@@ -1,0 +1,81 @@
+.issueReport {
+  width: min(34rem, 94vw);
+  max-height: 92dvh;
+  overflow: auto;
+  margin: auto;
+  border: 1px solid #417488;
+  border-radius: 14px;
+  padding: 0;
+  background: #102430;
+  color: #eef9ff;
+  box-shadow: 0 16px 70px #0009;
+  text-align: left;
+  white-space: normal;
+  font:
+    normal 15px/1.45 system-ui,
+    sans-serif;
+}
+.issueReport::backdrop {
+  background: #010a12c9;
+}
+.issueReport .issueReportContent {
+  display: grid;
+  gap: 0.85rem;
+  padding: clamp(14px, 4vw, 24px);
+  grid-template-columns: minmax(0, 1fr);
+}
+.issueReport :is(h2, p) {
+  margin: 0;
+  color: inherit;
+}
+.issueReport header,
+.issueActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.issueReport header {
+  justify-content: space-between;
+}
+.issueReport small {
+  color: #b4d2dd;
+  overflow-wrap: anywhere;
+}
+.issueReport textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  resize: vertical;
+  min-height: 8rem;
+  background: #081822;
+  color: #fff;
+  border: 1px solid #598798;
+  padding: 10px;
+  border-radius: 6px;
+  font: inherit;
+}
+.issueReport textarea::placeholder {
+  color: #a7beca;
+}
+.issueReport .issueConsent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.issueReport .issueConsent input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: #59ebd7;
+}
+.issueReport .issueActions .button {
+  white-space: normal;
+  height: auto;
+  min-height: 38px;
+  text-decoration: none;
+}
+.issueReport [role="status"] {
+  color: #93ebdd;
+}

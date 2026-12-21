@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { createElement, type ReactNode } from "react";
@@ -52,7 +53,9 @@ it.each(["de", "en", "fr"] as const)(
       );
       expect(actions).toHaveLength(2);
       expect(new Set(labels).size).toBe(2);
-      expect(labels.some((label) => label.includes("HQ"))).toBe(true);
+      expect(
+        labels.some((label) => label.includes(locale === "fr" ? "QG" : "HQ")),
+      ).toBe(true);
       expect(
         labels.some((label) => label.includes(locale === "de" ? "F&E" : "R&D")),
       ).toBe(true);
@@ -67,8 +70,8 @@ it.each(["de", "en", "fr"] as const)(
             onAction: () => {},
           }),
         ),
-      ).replace(/&amp;/g, "&");
-      for (const label of labels) expect(menu).toContain(label);
+      );
+      for (const label of labels) expect(markupText(menu)).toContain(label);
       expect(menu.match(/role="menuitem"/g)).toHaveLength(2);
     }
     for (const server of ["hq", "rd"])
@@ -103,10 +106,10 @@ it.each(["de", "en", "fr"] as const)(
                 }),
               ),
             );
-            const text = html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+            const text = markupText(html);
             const titles = [...html.matchAll(/<strong>(.*?)<\/strong>/gs)].map(
               (match) =>
-                match[1]!.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&"),
+                markupText(match[1]!),
             );
             const damageTitles = titles.filter((title) =>
               title.includes(`1 ${translate("damageType.net")}`),
@@ -115,7 +118,7 @@ it.each(["de", "en", "fr"] as const)(
             expect(damageTitles[0]).toContain(presentations[731]!.title);
             if (hand) {
               expect(damageTitles[0]).toContain(
-                server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+                server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
               );
               expect(
                 titles.filter((title) =>
@@ -127,7 +130,7 @@ it.each(["de", "en", "fr"] as const)(
             expect(text).toContain(`1 ${translate("damageType.net")}`);
             if (hand) {
               expect(text).toContain(
-                server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+                server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
               );
               if (detailMode === "full")
                 expect(text).toContain(

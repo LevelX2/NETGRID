@@ -22,6 +22,7 @@ export type RunnerEncounterBreakAccessAssessment = {
 };
 
 export type RunnerEncounterActionConstraint =
+  | "remote_single_target_value"
   | "remote_payoff_reserve"
   | "turn_reserve";
 
@@ -83,6 +84,8 @@ export function runnerEncounterActionExclusion(
       requiredHandFloor,
     );
     if (assessment.canLeadToBreak) return undefined;
+    if (assessment.constraint === "remote_single_target_value")
+      return singleTargetValueExclusion(action, assessment.evidence);
     return {
       key:
         assessment.constraint === "remote_payoff_reserve"
@@ -129,6 +132,17 @@ export function runnerEncounterActionExclusion(
           "encounter_action:break_subroutine|engine_certified_zero_damage_no_secondary_effect",
       };
     }
+    if (
+      action.payload?.breakSubroutinePurpose ===
+      "unmet_end_run_no_secondary_effect"
+    ) {
+      return {
+        key: "break_has_no_effect_when_end_run_condition_unmet",
+        label: "Die Subroutine beendet den Run in diesem Zustand nicht",
+        reason:
+          "encounter_action:break_subroutine|engine_certified_unmet_end_run_no_secondary_effect",
+      };
+    }
     if (breakOnlyPreventsAbsentNextEncounter(input, action)) {
       return {
         key: "break_targets_absent_next_encounter",
@@ -162,6 +176,8 @@ export function runnerEncounterActionExclusion(
       requiredHandFloor,
     );
     if (assessment.canPreserveAccessPath) return undefined;
+    if (assessment.constraint === "remote_single_target_value")
+      return singleTargetValueExclusion(action, assessment.evidence);
     return {
       key:
         assessment.constraint === "remote_payoff_reserve"
@@ -178,6 +194,19 @@ export function runnerEncounterActionExclusion(
     };
   }
   return undefined;
+}
+
+function singleTargetValueExclusion(
+  action: LegalAction,
+  evidence: string[],
+): SemanticRuntimeExclusion {
+  return {
+    key: "encounter_remote_single_target_value",
+    label: "Kein ausreichender Nutzen eines einzelnen Trash-Ziels",
+    reason: sortedUnique([`encounter_action:${action.type}`, ...evidence]).join(
+      "|",
+    ),
+  };
 }
 
 function breakOnlyPreventsAbsentNextEncounter(

@@ -1,3 +1,4 @@
+import { readStylesheet } from "../test-utils/read-stylesheet";
 import {
   MatchPresentationDismissals,
   presentationDismissalsForEvents,
@@ -5,17 +6,7 @@ import {
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-function readCssWithImports(url: URL, seen = new Set<string>()): string {
-  const key = url.href;
-  if (seen.has(key)) return "";
-  seen.add(key);
-  const source = readFileSync(url, "utf8");
-  return source.replace(/^@import\s+"(.+)";/gm, (_match, specifier: string) =>
-    readCssWithImports(new URL(specifier, url), seen),
-  );
-}
-
-const css = readCssWithImports(new URL("./globals.css", import.meta.url));
+const css = readStylesheet(new URL("./globals.css", import.meta.url));
 const scoredAgendaOverlaySource = readFileSync(
   new URL("../features/game-board/ScoredAgendaOverlay.tsx", import.meta.url),
   "utf8",
@@ -68,7 +59,7 @@ function selectorBlock(selector: string): string {
 describe("run window layering", () => {
   it("renders engine-owned single-choice actions directly in the run window", () => {
     expect(runTimelineOverlaySource).toContain(
-      'action.type === "resolve_choice"',
+      "isRunWindowChoice(view, action)",
     );
     expect(runTimelineOverlaySource).toContain(
       'data-testid="run-choice-action-bar"',
@@ -114,6 +105,15 @@ describe("run window layering", () => {
     expect(runOverlay).toBeLessThan(zLayer("z-card-choice-overlay"));
     expect(runOverlay).toBeLessThan(zLayer("z-access-reveal-overlay"));
     expect(runOverlay).toBeLessThan(zLayer("z-card-tooltip-overlay"));
+  });
+
+  it("keeps damage notifications above the run window and below card choices", () => {
+    expect(selectorBlock(".damageImpactOverlay")).toContain(
+      "z-index: var(--z-damage-impact-overlay)",
+    );
+    const damageOverlay = zLayer("z-damage-impact-overlay");
+    expect(damageOverlay).toBeGreaterThan(zLayer("z-run-overlay"));
+    expect(damageOverlay).toBeLessThan(zLayer("z-card-choice-overlay"));
   });
 
   it("keeps stack-search card choices readable instead of overlapped", () => {
@@ -227,22 +227,16 @@ describe("run window layering", () => {
   });
 
   it("provides a locally toggleable subdued cyberspace board background", () => {
-    expect(css).toContain("/backgrounds/cyberspace-board-background.png");
-    expect(css).toContain(
-      'background: url("/backgrounds/cyberspace-board-background.png")',
+    expect(selectorBlock(".app.activeMatch .main")).toContain(
+      "var(--board-image)",
+    );
+    expect(selectorBlock(".setup.v07Entry::before")).toContain(
+      "var(--world-image)",
     );
     expect(pageSource).toContain("cyberspaceBackgroundEnabled");
     expect(optionsPanelSource).toContain(
       'data-testid="cyberspace-background-toggle"',
     );
-    expect(
-      existsSync(
-        new URL(
-          "../public/backgrounds/cyberspace-board-background.png",
-          import.meta.url,
-        ),
-      ),
-    ).toBe(true);
   });
 
   it("keeps the access ambience visible and adds large event icons", () => {
@@ -350,7 +344,7 @@ describe("run window layering", () => {
       presentationDismissalsForEvents(store(matchId).getSnapshot(), events)
         .dismissedAccessEventIds;
     expect(dismissed("first")).toEqual([]);
-    store("first").dismissAccess(events[0]!.eventId, events);
+    store("first").dismissAccess(events[0]!);
     expect(dismissed("first")).toEqual([events[0]!.eventId]);
     expect(dismissed("other")).toEqual([]);
     expect(accessReviewModalSource).toContain(

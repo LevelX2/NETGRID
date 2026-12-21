@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -19,17 +20,22 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { cardSpec as shipment } from "../../../packages/cards/src/specs/maintenance-window/mw_r74_wheres-the-shipment.card-spec";
+const runEffect = shipment.engine.abilities[0]!.effects[0]!;
 const messages = { de, en, fr };
 afterEach(() => vi.restoreAllMocks());
 
 it.each(
   (["de", "en", "fr"] as const).flatMap((locale) =>
-    [0, 2, 5].map((amount) => ({ locale, amount })),
+    [0, runEffect.successfulRunBeforeAccessCreditGain, 5].map((amount) => ({
+      locale,
+      amount,
+    })),
   ),
 )(
   "presents reward $amount, choice and results in $locale from both sides",
   ({ locale, amount }) => {
-    if (amount !== 2)
+    if (amount !== runEffect.successfulRunBeforeAccessCreditGain)
       mockOnPlayEffects(1248, (effects) =>
         effects.map((e) =>
           e.kind === "make_run"
@@ -50,8 +56,13 @@ it.each(
     );
     for (const decline of [false, true]) {
       const f = sparePartReturnFixture();
-      let state = reachSparePartReturn(playSparePartRun(f.state, f.event));
-      expect(state.runner.credits).toBe(9 + amount);
+      const afterPayment =
+        f.state.runner.credits -
+        shipment.engine.characteristics.playCost.credits;
+      const run = playSparePartRun(f.state, f.event);
+      expect(run.runner.credits).toBe(afterPayment);
+      let state = reachSparePartReturn(run);
+      expect(state.runner.credits).toBe(afterPayment + amount);
       for (const view of [
         getPlayerView(state, "runner"),
         buildMatchPlayerOffer(getPlayerView(state, "runner")),
@@ -69,7 +80,9 @@ it.each(
           view,
         );
         expect(label).toContain(titles[491]!.title);
-        expect(label).toContain(locale === "de" ? "Archiv" : "Archives");
+        expect(label).toContain(
+          { de: "verwerten", en: "Salvage", fr: "Récupérer" }[locale],
+        );
         expect(
           choiceOptionPresentationLabel(
             choice,
@@ -82,6 +95,11 @@ it.each(
       }
       const opened = state;
       state = applyChoice(state, "runner", decline ? "decline" : f.target);
+      state = reachSparePartReturn(state);
+      expect(state.runner.credits).toBe(
+        opened.runner.credits +
+          (decline ? 0 : runEffect.successfulRunReturnSparePart.credits),
+      );
       for (const snapshot of [opened, state])
         for (const side of ["runner", "corp"] as const) {
           const events = getPlayerView(snapshot, side).publicEvents.slice(
@@ -105,7 +123,7 @@ it.each(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(titles[1248]!.title);
           expect(text).not.toMatch(
             /missing|undefined|NaN|Aktion ausgeführt|Auswahl aufgelöst/,
@@ -116,7 +134,7 @@ it.each(
               const expected = t(`details.iceReserve_${change.status}`, {
                 source: titles[source]!.title,
                 target: titles[491]!.title,
-                server: "HQ",
+                server: locale === "fr" ? "QG" : "HQ",
                 ...(change.credits === undefined
                   ? {}
                   : { credits: change.credits }),

@@ -4,11 +4,11 @@ import {
   inviteTokenFromLocation,
   loadAccountAccessPolicy,
   loadLocalAccountProfiles,
-  loadAccountActivePublicMatchIds,
+  loadAccountActiveMatches,
   loginAccount,
   registerLocalProfile,
   registerProtectedAccount,
-  rejoinAccountPublicMatch,
+  rejoinAccountMatch,
   resetTokenFromLocation,
   restoreAccountSession,
   selectLocalProfile,
@@ -95,6 +95,8 @@ describe("account client", () => {
     expect(inviteTokenFromLocation("?invite=abc%20123&matchId=ignored")).toBe(
       "abc 123",
     );
+    expect(inviteTokenFromLocation("", "#invite=link-code")).toBe("link-code");
+    expect(resetTokenFromLocation("", "#reset=reset-code")).toBe("reset-code");
     expect(resetTokenFromLocation("?reset=reset%2Ftoken")).toBe("reset/token");
     const fetcher = vi.fn(
       async () =>
@@ -125,13 +127,13 @@ describe("account client", () => {
           JSON.stringify(
             init?.method === "GET"
               ? {
-                  schemaVersion: "netgrid-account-active-public-match-ids-v1",
+                  schemaVersion: "netgrid-account-active-matches-v1",
                   generatedAt: "2026-07-27T10:00:00.000Z",
-                  matchIds: ["match_own"],
+                  matches: [{ matchId: "match_own", isPublic: false }],
                 }
               : {
                   matchId: "match_own",
-                  isPublic: true,
+                  isPublic: false,
                   side: "runner",
                   sessionToken: "new-session-token",
                   reconnectToken: "new-reconnect-token",
@@ -143,10 +145,12 @@ describe("account client", () => {
           { status: 200 },
         ),
     ) as unknown as typeof fetch;
-    await expect(loadAccountActivePublicMatchIds(fetcher)).resolves.toEqual(
-      expect.objectContaining({ matchIds: ["match_own"] }),
+    await expect(loadAccountActiveMatches(fetcher)).resolves.toEqual(
+      expect.objectContaining({
+        matches: [{ matchId: "match_own", isPublic: false }],
+      }),
     );
-    await rejoinAccountPublicMatch(
+    await rejoinAccountMatch(
       { matchId: "match_own", csrfToken: "account-csrf" },
       fetcher,
     );
@@ -154,7 +158,7 @@ describe("account client", () => {
       .mock.calls[0] as [string, RequestInit];
     const [postUrl, postInit] = (fetcher as unknown as ReturnType<typeof vi.fn>)
       .mock.calls[1] as [string, RequestInit];
-    expect(getUrl).toContain("/api/account/active-public-match-ids");
+    expect(getUrl).toContain("/api/account/active-matches");
     expect(getInit.method).toBe("GET");
     expect(new Headers(getInit.headers).get("x-netgrid-csrf")).toBeNull();
     expect(postUrl).toContain("/api/account/matches/match_own/rejoin");

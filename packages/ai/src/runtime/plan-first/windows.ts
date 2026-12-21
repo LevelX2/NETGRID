@@ -1,9 +1,24 @@
+import { fortCapacityCleanupSource } from "../../corp/hand-management/fort-capacity-cleanup";
+import { mandatoryRunOnlyAction } from "../../runner/run-window/mandatory-run-only-action";
+import { aubreyRunPairWindow } from "../../runner/run-window/aubrey-run-pair";
+import { failedMultiServerSequenceWindow } from "../../runner/run-window/multi-server-sequence-failure";
+import { selectiveVirusStartAction } from "../../corp/defense/selective-virus-removal";
+import { isCorpIceProtectionOrRecoveryChoice } from "../../corp/defense/installed-ice-trash-protection";
+import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
+import { isResourceControlDiscardChoice } from "../discard-choice-selection";
+import {
+  matchedCorpDiscardSource,
+  matchedRunnerDiscardSource,
+} from "../../runner/hand-development/matched-discard-assessment";
 import type {
   PlanSchedulerContext,
   EngineWindowResolution,
 } from "../../plans/plan-scheduler";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { automaticRunIncomeFacts } from "../../corp/economy/automatic-run-income-choice";
+import { runnerStackRecallChoice } from "../../corp/punish/runner-stack-recall";
+import { scoreBonusResponseSource } from "../../runner/defense-recovery/score-bonus-response";
+import { isNegotiatedExchangeChoice } from "../../actions/negotiated-choice-facts";
 import { isCorpHqRetainPaymentChoice } from "../corp-hq-retain-payment-facts";
 import { isRunnerInstalledExposureChoice } from "../../runner/expose-information/expose-installed-choice-plan";
 import { isPaidLocalAdvancementChoice } from "../../corp/score/score-paid-advancement-choice";
@@ -32,6 +47,62 @@ export function resolveEngineWindow(
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   if (automaticRunIncomeFacts(context.input)) return undefined;
+  const endRunPair = aubreyRunPairWindow(context);
+  if (endRunPair) return endRunPair;
+  const failedSequence = failedMultiServerSequenceWindow(context.input);
+  if (failedSequence) return failedSequence;
+  const startVirusDecision = selectiveVirusStartAction(context.input);
+  if (startVirusDecision)
+    return {
+      actionId: startVirusDecision.action.actionId,
+      reasonCode: startVirusDecision.reason,
+      origin: {
+        rootPlanInstanceId: "rules",
+        leafPlanInstanceId: "rules.window_resolution",
+        side: "corp",
+        windowKind: "automatic_resolution",
+        windowId: `${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
+        stateVersion: context.input.playerView.stateVersion,
+        timingPoint: context.input.playerView.timingPoint,
+      },
+    };
+
+  const mandatory = mandatoryRunOnlyAction(context.input);
+  if (mandatory)
+    return {
+      actionId: mandatory.actionId,
+      reasonCode: "runner_mandatory_run_capacity_minimal_visible_risk",
+      origin: {
+        rootPlanInstanceId: "rules",
+        leafPlanInstanceId: "rules.window_resolution",
+        side: "runner",
+        windowKind: "run",
+        windowId: `${context.input.playerView.timingPoint}:${context.input.playerView.stateVersion}`,
+        stateVersion: context.input.playerView.stateVersion,
+        timingPoint: context.input.playerView.timingPoint,
+      },
+    };
+  const protectionChoice = context.input.playerView.pendingChoice;
+  if (
+    protectionChoice &&
+    isCorpIceProtectionOrRecoveryChoice(context.input, protectionChoice)
+  )
+    return undefined;
+  if (
+    protectionChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE ||
+    (context.input.side === "corp" &&
+      protectionChoice?.source.startsWith("v199.aardvark:"))
+  )
+    return undefined;
+  if (
+    isNegotiatedExchangeChoice(
+      context.input.playerView.pendingChoice?.source,
+    ) ||
+    context.input.playerView.pendingChoice?.source ===
+      scoreBonusResponseSource ||
+    context.input.playerView.pendingChoice?.source === runnerStackRecallChoice
+  )
+    return undefined;
   if (isCorpHqRetainPaymentChoice(context.input)) return undefined;
   if (
     isRunnerInstalledExposureChoice(context.input) &&
@@ -41,6 +112,8 @@ export function resolveEngineWindow(
         instance.moduleId === "runner.expose_information",
     )
   )
+    return undefined;
+  if (context.input.side === "corp" && context.input.playerView.pendingChoice?.source === fortCapacityCleanupSource)
     return undefined;
   if (context.input.playerView.pendingChoice?.source === "rules.unique_cleanup")
     return undefined;
@@ -96,9 +169,17 @@ export function resolveEngineWindow(
   )
     return undefined;
   if (
-    ["printed_subroutine.mode", "printed_subroutine.payment"].includes(
-      context.input.playerView.pendingChoice?.source ?? "",
-    )
+    [
+      "printed_subroutine.mode",
+      "printed_subroutine.payment",
+      "printed_subroutine.corp_paid_run",
+      "corp.runner_bad_publicity_prevention",
+      "corp.root_support_install",
+      "corp.paid_same_title_multicompile",
+      "corp.paid_rd_maintenance_search",
+      "corp.root_support_rez",
+      "printed_subroutine.random_fort_or_jack_out",
+    ].includes(context.input.playerView.pendingChoice?.source ?? "")
   )
     return undefined;
   if (
@@ -138,23 +219,33 @@ export function resolveEngineWindow(
   if (
     context.input.side === "runner" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source === "discard_phase"
+    (context.input.playerView.pendingChoice.source === "discard_phase" ||
+      isResourceControlDiscardChoice(
+        context.input.playerView.pendingChoice.source,
+      ))
   ) {
     return undefined;
   }
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source.startsWith(
+    (context.input.playerView.pendingChoice.source.startsWith(
       "proteus.return_runner_programs:",
-    )
+    ) ||
+      context.input.playerView.pendingChoice.source.startsWith(
+        "rip.access_mark:",
+      ))
   ) {
     return undefined;
   }
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source === "discard_phase"
+    (context.input.playerView.pendingChoice.source === "discard_phase" ||
+      context.input.playerView.pendingChoice.source ===
+        "corp.root_departure_discard" ||
+      context.input.playerView.pendingChoice.source ===
+        matchedCorpDiscardSource)
   ) {
     return undefined;
   }
@@ -190,6 +281,8 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source.startsWith(
       "corp.start_of_run_redirect:",
     ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner_end.rez_temporarily_derezzed_ice" ||
     context.input.playerView.pendingChoice?.source.startsWith(
       "card_implementation.corp_choice_rez_or_trash_ice_decision:",
     ) ||
@@ -214,19 +307,39 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "ice_encounter.optional_strength_counter" ||
     context.input.playerView.pendingChoice?.source ===
+      "ice_encounter.copy_rezzed_strength" ||
+    context.input.playerView.pendingChoice?.source ===
       handDiscardChoiceSource ||
+    context.input.playerView.pendingChoice?.source ===
+      matchedRunnerDiscardSource ||
     isStackInspectionChoice(
       context.input.playerView.pendingChoice?.source ?? "",
     ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "maintenance.corp_completion" ||
     isCorpIceReserveChoice(context.input) ||
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===
+      "successful_run.corp_ice_strain" ||
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "classic.indiscriminate_response_team:",
+    ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp_start.subtype_strain_repair" ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp_start.overload_advance" ||
+    context.input.playerView.pendingChoice?.source === "corp.maintenance_pair_strain_repair" ||
+    context.input.playerView.pendingChoice?.source ===
       "maintenance.normal_completion_draw" ||
+    context.input.playerView.pendingChoice?.source ===
+      "maintenance.normal_completion_optional_ice_wear" ||
     context.input.playerView.pendingChoice?.source ===
       "installation.first_reinstallation_draw" ||
     context.input.playerView.pendingChoice?.source ===
       "card_effect.optional_trace" ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp.fort_trash_damage" ||
     context.input.playerView.pendingChoice?.source ===
       "corp.start_turn_tag_roll" ||
     context.input.playerView.pendingChoice?.source ===
@@ -234,9 +347,21 @@ export function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "runner.draw_then_optional_grip_install" ||
     context.input.playerView.pendingChoice?.source ===
+      "runner.install_then_central_run" ||
+    context.input.playerView.pendingChoice?.source ===
       "runner_start.reserve_trade" ||
     context.input.playerView.pendingChoice?.source ===
-      "runner.on_play_remove_tags"
+      "runner.trashed_program_reserve" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.on_play_remove_tags" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.post_tag_receipt_remove_one" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.on_play_free_maintenance" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner_start.install_overload" ||
+    context.input.playerView.pendingChoice?.source ===
+      "runner.on_play_hardware_reveal"
   ) {
     return undefined;
   }

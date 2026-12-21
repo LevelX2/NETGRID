@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Prevents up to 1 Net damage each turn.",
     localizations: {
+      fr: {
+        title: "Tampons antisurtension « Green Knight »",
+        rulesText: "Prévient jusqu’à 1 point de dégâts réseau par tour.",
+      },
       de: {
         title: "„Grüner Ritter“ Schutzpuffer",
         rulesText: "Verhindert pro Zug bis zu 1 Netzwerkschaden.",

@@ -10,13 +10,12 @@ import {
   CARD_ACTION_MENU_MARGIN,
   CARD_ACTION_MENU_MAX_VISIBLE_ACTIONS,
   cardActionMenuVerticalPosition,
-  cardActionTooltipPosition,
 } from "../../app/card-action-menu-ui";
 import {
   actionButtonLabel,
   cardActionModePresentation,
   hasInstallPayment,
-  type InstallMenuLabel,
+  type CardMenuLabel,
 } from "../../app/action-board-ui";
 import { normalAdvancePresentationActions } from "../../app/normal-advance-actions";
 import type { LegalAction } from "../../lib/presented-player-view";
@@ -36,12 +35,17 @@ import { localizedCardCapabilityActionHelp } from "../../i18n/card-capability-ac
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { useCardDisplayPresentations } from "./card-display-settings";
 
-import { OverflowAwareActionButton } from "../actions/ActionControls";
+import {
+  ActionTooltip,
+  OverflowAwareActionButton,
+} from "../actions/ActionControls";
 import { IceCounterRepairSelectionContext } from "../actions/IceCounterRepairSelection";
 import {
   iceCounterRepairGroupKey,
   iceCounterRepairMenuActions,
 } from "../actions/ice-counter-repair-selection";
+
+import { AmountActions } from "../actions/AmountActions";
 
 export function CardActionsPopover({
   card,
@@ -57,12 +61,11 @@ export function CardActionsPopover({
   anchorRef: RefObject<HTMLButtonElement | null>;
   preferAbove?: boolean;
   disabled: boolean;
-  actionLabelForAction(action: LegalAction, part?: InstallMenuLabel): string;
+  actionLabelForAction(action: LegalAction, part?: CardMenuLabel): string;
   onAction(action: LegalAction): void;
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const tooltipRef = useRef<HTMLDivElement>(null);
   const tooltipId = useId();
   const listId = useId();
   const [activeMenuKey, setActiveMenuKey] = useState<string | null>(null);
@@ -81,9 +84,9 @@ export function CardActionsPopover({
     : availableActions;
   const entries = cardActionMenuEntries(menuActions);
   const active = entries.find(
-    (entry) => entry.kind !== "action" && entry.key === activeMenuKey,
+    (entry) => "key" in entry && entry.key === activeMenuKey,
   );
-  const submenu = active?.kind !== "action" ? active : undefined;
+  const submenu = active && "key" in active ? active : undefined;
   const runMenu = submenu?.kind === "run";
   const installMenu = submenu?.kind === "install";
   const heading = submenu
@@ -121,28 +124,6 @@ export function CardActionsPopover({
     const text = anchor.dataset.tooltip;
     if (text) setTooltip({ actionId: action.actionId, anchor, text });
   };
-  useLayoutEffect(() => {
-    const element = tooltipRef.current;
-    if (!element || !tooltip) return;
-    const viewport = window.visualViewport;
-    const bounds = {
-      left: viewport?.offsetLeft ?? 0,
-      top: viewport?.offsetTop ?? 0,
-      width: viewport?.width ?? document.documentElement.clientWidth,
-      height: viewport?.height ?? document.documentElement.clientHeight,
-    };
-    element.style.width = `${Math.max(0, Math.min(360, bounds.width - 16))}px`;
-    element.style.maxHeight = `${Math.max(0, bounds.height - 16)}px`;
-    element.showPopover();
-    const position = cardActionTooltipPosition(
-      tooltip.anchor.getBoundingClientRect(),
-      element.getBoundingClientRect(),
-      bounds,
-    );
-    element.style.left = `${position.left}px`;
-    element.style.top = `${position.top}px`;
-    return () => element.hidePopover();
-  }, [tooltip]);
   useLayoutEffect(() => {
     const menu = menuRef.current;
     const list = listRef.current;
@@ -245,6 +226,18 @@ export function CardActionsPopover({
           </div>
         ) : null}
         {displayedEntries.map((entry, index) => {
+          if (entry.kind === "amount")
+            return (
+              <AmountActions
+                key={entry.options[0]!.action.actionId}
+                group={entry}
+                surface="menu"
+                card={card}
+                labelFor={actionLabelForAction}
+                onAction={onAction}
+                disabled={disabled}
+              />
+            );
           if (entry.kind !== "action")
             return (
               <button
@@ -292,31 +285,42 @@ export function CardActionsPopover({
             locale,
           );
           const payment = hasInstallPayment(action);
-          const actionLabel = installMenu
-            ? actionLabelForAction(action, "payment")
-            : runMenu
-              ? cardRunTargetLabel(action, locale)
-              : repair
-                ? actionPresentationText(locale, "actionRepairIce")
-                : reservation
-                  ? actionPresentationText(locale, "actionReserveHostedCredits")
-                  : (mode?.label ?? actionLabelForAction(action));
+          const sparePart =
+            action.payload?.cardImplementationEffectKind ===
+              "prepare_next_turn_reserve_trade" ||
+            action.payload?.cardImplementationEffectKind ===
+              "reserve_heap_card_for_memory";
+          const actionLabel = sparePart
+            ? actionLabelForAction(action, "sparePart")
+            : installMenu
+              ? actionLabelForAction(action, "payment")
+              : runMenu
+                ? cardRunTargetLabel(action, locale)
+                : repair
+                  ? actionPresentationText(locale, "actionRepairIce")
+                  : reservation
+                    ? actionPresentationText(
+                        locale,
+                        "actionReserveHostedCredits",
+                      )
+                    : (mode?.label ?? actionLabelForAction(action));
           const help = reservation
             ? actionPresentationText(
                 locale,
                 "actionHostedCreditsReservationHelp",
               )
             : localizedCardCapabilityActionHelp(action, locale);
-          const fullLabel = installMenu
-            ? actionLabelForAction(action)
-            : runMenu
-              ? `${actionLabelForAction(action)} · ${actionLabel}`
-              : (mode?.tooltip ??
-                (runEvent
-                  ? actionButtonLabel(action, presentations, locale)
-                  : help
-                    ? `${actionLabel}. ${help}`
-                    : actionLabel));
+          const fullLabel =
+            installMenu || sparePart
+              ? actionLabelForAction(action)
+              : runMenu
+                ? `${actionLabelForAction(action)} · ${actionLabel}`
+                : (mode?.tooltip ??
+                  (runEvent
+                    ? actionButtonLabel(action, presentations, locale)
+                    : help
+                      ? `${actionLabel}. ${help}`
+                      : actionLabel));
           return (
             <OverflowAwareActionButton
               action={action}
@@ -330,7 +334,8 @@ export function CardActionsPopover({
               label={fullLabel}
               displayLabel={actionLabel}
               data-install-payment={payment || undefined}
-              {...(mode || help || runEvent || runMenu || payment
+              data-spare-part={sparePart || undefined}
+              {...(mode || help || runEvent || runMenu || payment || sparePart
                 ? { tooltipLabel: fullLabel }
                 : {})}
               aria-describedby={
@@ -360,16 +365,12 @@ export function CardActionsPopover({
         ) : null}
       </div>
       {tooltip ? (
-        <div
-          ref={tooltipRef}
+        <ActionTooltip
           id={tooltipId}
-          popover="manual"
-          role="tooltip"
-          className="cardActionTooltip"
-          data-card-action-surface="true"
-        >
-          {tooltip.text}
-        </div>
+          anchor={tooltip.anchor}
+          text={tooltip.text}
+          cardMenu
+        />
       ) : null}
     </div>
   );

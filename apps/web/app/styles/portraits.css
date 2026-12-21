@@ -1,0 +1,181 @@
+.matchStartIdentity.account:has(.playerIdentity),
+.workspaceSurface .accountPanelHeader .entryTitle:has(.playerIdentity) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+}
+
+.matchStartIdentity.account:has(.playerIdentity) .matchStartIdentityLabel {
+  min-width: 0;
+  justify-content: center;
+}
+
+.matchStartIdentity.account:has(.playerIdentity) strong {
+  max-width: 100%;
+}
+
+.playerPortrait {
+  display: inline-block;
+  flex: none;
+  width: var(--portrait-size, 32px);
+  aspect-ratio: 1;
+  background-size: 600% 400%;
+  background-repeat: no-repeat;
+  background-color: var(--panel);
+  border-radius: 27%;
+  box-shadow:
+    inset 0 0 0 1px #ffffff38,
+    0 0 0 1px var(--line);
+  vertical-align: middle;
+}
+
+.playerPortrait.aiPortrait {
+  overflow: hidden;
+  box-shadow: 0 0 0 1px #54dcfa, 0 0 9px #22c9ff36;
+}
+.playerPortrait.aiPortrait > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.playerIdentity {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0.46em;
+  align-items: center;
+  vertical-align: middle;
+}
+
+.playerIdentity bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 18ch;
+}
+
+.accountPanelHeader .playerIdentity {
+  --portrait-size: 76px;
+  flex-direction: column;
+  text-align: center;
+}
+
+.accountPanelHeader .playerIdentity bdi {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.entryTab .playerIdentity,
+.playerBar .playerIdentity {
+  --portrait-size: 26px;
+}
+
+.entryTab .playerIdentity bdi,
+.playerBar .playerIdentity bdi {
+  max-width: 12ch;
+}
+
+.portraitLayout {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr);
+  gap: 24px;
+  padding: clamp(12px, 2vw, 22px);
+  border-top: 1px solid var(--line);
+}
+
+.portraitPreview {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  --portrait-size: min(100%, 150px);
+}
+
+.portraitPreview strong {
+  font-size: 1.12rem;
+  color: var(--text);
+}
+
+.portraitPreview p,
+.portraitPreview small {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.portraitPreview [role="alert"] {
+  color: var(--text);
+}
+
+.portraitGroups {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.portraitGroups .button {
+  flex: 1;
+  padding-inline: 5px;
+  min-width: 0;
+}
+
+.portraitGroups [aria-pressed="true"] {
+  background: color-mix(in srgb, var(--runner) 14%, var(--panel));
+  border-color: var(--runner);
+  font-weight: 700;
+}
+
+.portraitGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(7px, 1vw, 12px);
+}
+
+.portraitGrid button {
+  position: relative;
+  display: grid;
+  padding: 0;
+  border: none;
+  border-radius: 27%;
+  background: transparent;
+  cursor: pointer;
+  --portrait-size: 100%;
+}
+
+.portraitGrid button:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  outline: 2px solid var(--runner);
+  outline-offset: 2px;
+}
+
+.portraitGrid button:focus-visible {
+  outline-color: var(--text);
+}
+
+.portraitGrid svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: var(--runner);
+  color: var(--panel);
+  border-radius: 50%;
+  stroke-width: 3;
+}
+
+@media (max-width: 700px) {
+  .portraitLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .portraitPreview {
+    --portrait-size: 84px;
+    gap: 6px;
+  }
+  .portraitGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .playerBar .playerIdentity bdi {
+    max-width: 8ch;
+  }
+}

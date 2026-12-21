@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../../tests/fixtures/card-title";
 import { getPlayerView, hashState } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import type { GameState, Side, VisibleCard } from "@netgrid/shared";
@@ -69,7 +70,7 @@ it.each(["de", "en", "fr"] as const)(
   (locale) => {
     const f = repairFixture(703);
     const source =
-      locale === "de" ? "Betrieb auf Verschleiß" : "Running on Borrowed Time";
+      testCardTitle(702, locale);
     const effect = {
       de: "Run beenden",
       en: "End the run",

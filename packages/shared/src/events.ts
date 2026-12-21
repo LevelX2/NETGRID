@@ -21,18 +21,37 @@ import type {
 export type ResolvedGameEffectKind =
   | "look_top_stack_take_matching"
   | "prohibit_server_run"
+  | "required_install_run_pending"
   | "start_run"
   | "gain_credits"
   | "add_bad_publicity"
+  | "remove_bad_publicity"
   | "draw_cards"
+  | "discard_cards"
   | "lose_credits"
   | "rez_card"
   | "score_agenda"
+  | "prevent_scored_agenda_bonus"
+  | "runner_stack_recall"
+  | "prevent_runner_ice_trash"
+  | "corp_hq_install_sequence"
+  | "prohibit_installed_runner_trash"
+  | "return_installed_hardware_instead_of_trash"
   | "steal_agenda"
   | "trash_card"
   | "purge_counters"
   | "counter_change"
   | "icebreaker_strength_change"
+  | "ice_strength_copy"
+  | "run_unbroken_subroutine_damage"
+  | "corp_root_departure"
+  | "fort_trash_damage"
+  | "runner_strength_bound_bypass"
+  | "runner_breaker_stealth_drain"
+  | "runner_strength_bound_ice_trash"
+  | "runner_run_ice_rez_lock"
+  | "matched_hand_discard"
+  | "negotiated_exchange"
   | "lose_actions"
   | "gain_actions"
   | "add_tags"
@@ -40,12 +59,14 @@ export type ResolvedGameEffectKind =
   | "bad_publicity"
   | "damage"
   | "damage_pending"
+  | "ordered_runner_program_host"
   | "add_hosted_credits"
   | "take_hosted_credits"
   | "trash_source_when_empty"
   | "trash_source"
   | "pay_credits_or_lose_game"
   | "bypass_ice"
+  | "prevent_ice_subroutine"
   | "resolve_subroutine";
 
 export type ResolvedGameEffect<Id extends string | number = string> = {
@@ -54,9 +75,16 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   visibility: EventVisibilityClass;
   side?: Side;
   amount?: number;
+  runnerRecallInstalledTrashed?: number;
+  runnerRecallInstalledNotTrashed?: number;
+  /** Number of runs that funded this public turn-end credit receipt. */
+  runCount?: number;
+  /** Current matching resources at an AP encounter or Ambush access. */
+  crewResourceCount?: number;
   reason?: string;
   counterType?: CounterType;
   removedCounterAmount?: number;
+  advancementCounterCount?: number;
   remainingCounters?: number;
   addedCounterAmount?: number;
   counterMutation?: PublicCounterMutation;
@@ -64,6 +92,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   targetCardInstanceId?: CardInstanceId;
   /** Identity of the counter recipient, only when publicly known. */
   targetCardDefinitionId?: CardDefinitionId;
+  /** Public intended recipient before a counter placement was redirected. */
+  redirectedCounterFromDefinitionId?: CardDefinitionId;
   tagsAdded?: number;
   runnerTagsAfter?: number;
   redactedKind?: string;
@@ -96,6 +126,28 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   flatline?: boolean;
   endedRun?: boolean;
   paidCredits?: number;
+  paidCardDefinitionId?: CardDefinitionId;
+  requiredMatchingDiscard?: number;
+  negotiationStage?: "offered" | "accepted" | "declined" | "unavailable";
+  negotiationTargetCount?: number;
+  negotiationUnit?:
+    | "credits"
+    | "agenda_point"
+    | "exposure"
+    | "virus"
+    | "publicity"
+    | "scored_point";
+  negotiationFacedownTrashCount?: number;
+  negotiationRemovedBadPublicity?: number;
+  negotiationRemovedCounterCount?: number;
+  negotiationBaseCredits?: number;
+  negotiationCreditsGained?: number;
+  negotiationCreditsAfter?: number;
+  negotiationExposedDefinitionIds?: CardDefinitionId[];
+  negotiationPayerAgendaPointsAfter?: number;
+  negotiationPayeeAgendaPointsAfter?: number;
+  negotiationPayerCreditsAfter?: number;
+  negotiationPayeeCreditsAfter?: number;
   preventable?: boolean;
   gameLost?: boolean;
   winner?: Winner;
@@ -106,6 +158,8 @@ export type ResolvedGameEffect<Id extends string | number = string> = {
   cardTitle?: string;
   /** Public binding for a run started inside another action or choice. */
   runId?: RunId;
+  /** Physical fort whose defenses the Runner attacked. */
+  attackedServerId?: Exclude<ServerId, "new_remote">;
   /** Actual access destination; serverId remains the attacked server. */
   accessServerId?: Exclude<ServerId, "new_remote">;
   serverId?: ServerId;
@@ -267,6 +321,35 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Public progress of a turn-start ordering; contains no private source identities. */
   turnStartOrderOpened?: { side: Side; stateVersion: number };
   turnStartOrderResolved?: { side: Side; stateVersion: number };
+  /** Actual HQ discards made publicly face up by a shared Corp virus pool.
+   * Never populated for undisclosed selections or other moves to Archives. */
+  faceupCorpHqDiscards?: Array<{
+    sourceDefinitionId: CardDefinitionId;
+    discardedDefinitionId: CardDefinitionId;
+  }>;
+  resourceSacrificeRemoteRun?: {
+    sourceDefinitionId: CardDefinitionId;
+    paidResourceDefinitionId: CardDefinitionId;
+    stage: "banked" | "spent" | "direct";
+    serverId?: import("./server-ids").RemoteServerId;
+  };
+  strengthMarkerCentralRun?: {
+    sourceDefinitionId: CardDefinitionId;
+    breakerDefinitionId: CardDefinitionId;
+    serverId?: "hq" | "rd";
+    stage?: "banked" | "spent";
+  };
+  accessedIceInstallation?: {
+    sourceDefinitionId: CardDefinitionId;
+    iceDefinitionId: CardDefinitionId;
+    serverId: Exclude<ServerId, "new_remote">;
+    rezzed: boolean;
+    additionalCosts?: {
+      installCredits: number;
+      rezCredits: number;
+      agendaPoints: number;
+    };
+  };
   /** Completed credit replacement and/or the next still-open gain; no ICE targets. */
   creditGainReplacement?: {
     opened?: PublicCreditGainWindow;
@@ -279,6 +362,26 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       targetDefinitionId?: CardDefinitionId;
     };
   };
+  maintenanceCompletionChanges?: Array<{
+    status:
+      | "reserve"
+      | "draw_opened"
+      | "draw_declined"
+      | "draw_taken"
+      | "repair_opened"
+      | "repair_declined"
+      | "repaired"
+      | "hardware_opened"
+      | "hardware_searching"
+      | "hardware_installed"
+      | "hardware_not_found"
+      | "hardware_declined";
+    sourceDefinitionId: CardDefinitionId;
+    targetDefinitionId?: CardDefinitionId;
+    serverId?: Exclude<ServerId, "new_remote">;
+    position?: number;
+    credits?: number;
+  }>;
   iceMeasurementChanges?: PublicIceMeasurementChange[];
   nextApproachRezDiscountChanges?: PublicNextApproachRezDiscountChange[];
   /** Public reserve lifecycle: only the selected, openly prepared card is named. */
@@ -297,9 +400,17 @@ export type PublicEventPayload = Partial<AccessProgress> & {
       | "turn_declined"
       | "turn_installed"
       | "success_reward"
+      | "lock_opened"
+      | "lock_declined"
+      | "locked"
       | "sabotage_opened"
       | "sabotage_declined"
-      | "sabotaged";
+      | "sabotaged"
+      | "salvage_opened"
+      | "salvage_declined"
+      | "salvaged";
+    /** Public rule only; never the actual zones or counts of offered cards. */
+    preparation?: { sources: "hq_or_archives"; capacity: number };
     sourceDefinitionId: CardDefinitionId;
     targetDefinitionId?: CardDefinitionId;
     serverId?: Exclude<ServerId, "new_remote">;
@@ -357,6 +468,8 @@ export type PublicEventPayload = Partial<AccessProgress> & {
   /** Actor-safe canonical location of an installed Corp card. */
   serverId?: ServerId;
   installPlacement?: "ice" | "root";
+  /** The installed root card identity was exposed, rather than merely installed. */
+  corpRootExposedOnInstall?: true;
   /** Opaque stable anchor; never a CardInstanceId or card definition. */
   installedPositionKey?: string;
   runnerCostPenaltySupportWindowOpened?: boolean;

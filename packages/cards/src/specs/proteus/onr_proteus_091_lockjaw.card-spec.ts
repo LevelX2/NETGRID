@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Give one of your icebreakers +2 strength for the remainder of this run. Use this ability only during an encounter with a piece of ice.",
     localizations: {
+      fr: {
+        title: "Trismus",
+        rulesText:
+          "[T]: Donnez +2 en force à l’un de vos brise-glaces pour le reste de ce piratage. N’utilisez cette capacité que pendant une rencontre avec une glace.",
+      },
       de: {
         title: "Kiefersperre",
         rulesText:

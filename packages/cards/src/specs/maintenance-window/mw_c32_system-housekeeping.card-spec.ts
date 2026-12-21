@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose 1:\n\n• Remove all Virus counters from 1 location: yourself, 1 of your installed ice, or 1 of your data forts (even with no counters). Draw 1 card.\n\n• Draw 3 cards, then put 1 card from HQ facedown under R&D.",
+      "Choose 1:\n\n• Remove all Virus counters from 1 location: yourself, 1 of your installed ice, or 1 of your data forts (even with no counters). Draw 1 card.\n\n• Draw 2 cards, then put 1 card from HQ facedown under R&D.",
     localizations: {
+      fr: {
+        title: "Grand nettoyage",
+        rulesText:
+          "Choisissez 1 option :\n\n• Retirez tous les pions Virus de 1 des emplacements suivants : vous-même, 1 de vos glaces installées ou 1 de vos forts de données, même s’il n’y a aucun pion. Piochez 1 carte.\n\n• Piochez 2 cartes, puis placez 1 carte du HQ face cachée sous la R&D.",
+      },
       de: {
         title: "Einmal durchwischen",
         rulesText:
-          "Wähle 1:\n\n• Entferne alle Virusmarker von dir, 1 eigenen installierten ICE oder 1 eigenen Datenfort, auch wenn dort keine liegen. Ziehe 1 Karte.\n\n• Ziehe 3 Karten. Lege danach 1 Karte aus HQ verdeckt unter F&E.",
+          "Wähle 1:\n\n• Entferne alle Virusmarker von dir, 1 eigenen installierten ICE oder 1 eigenen Datenfort, auch wenn dort keine liegen. Ziehe 1 Karte.\n\n• Ziehe 2 Karten. Lege danach 1 Karte aus HQ verdeckt unter F&E.",
       },
     },
   },
@@ -43,7 +48,7 @@ export const cardSpec = {
         advancementRequirement: null,
         agendaPoints: null,
       },
-      playCost: { kind: "fixed", credits: 1 },
+      playCost: { kind: "fixed", credits: 0 },
       strength: { kind: "not_applicable" },
     },
     corpUtility: {
@@ -51,7 +56,7 @@ export const cardSpec = {
       addressability: ["plan", "action", "quote", "debug"],
       kind: "purge_virus_location_or_draw_then_bottom_hq",
       purgeDrawCount: 1,
-      drawCount: 3,
+      drawCount: 2,
       visibility: "hidden_info_barrier",
     },
   },

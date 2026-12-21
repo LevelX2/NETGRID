@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -162,7 +163,7 @@ export function runnerPostBreakTrashPreparationSignals(
         server.ice,
         view.own.rig ?? [],
         view.own.credits - startCredits - target.trashCredits,
-        server.root,
+        visibleInstalledRoot(server),
         view.opponent.credits,
         visibleRunnerPathTraceContext(input),
       );
@@ -232,7 +233,7 @@ export function runnerPostBreakTrashPreparationSignals(
             startCredits -
             installCredits -
             target.trashCredits,
-          server.root,
+          visibleInstalledRoot(server),
           view.opponent.credits,
           visibleRunnerPathTraceContext(input),
         );

@@ -17,6 +17,7 @@ import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-sour
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import * as discovery from "../../corp/economy/economy-discovery";
 import * as defenseWindow from "../../corp/defense/corp-funded-continuation-window";
+import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 
 type Capture = {
   input: AiDecisionInputWithDeckCapabilities;
@@ -268,20 +269,61 @@ describe("SP-611 native Department rest-turn comparison", () => {
       installation?.actionId,
     );
   });
-  it.each([
-    [4, 273],
-    [29, 482],
-  ])("keeps the current Score or installation window at G%i D%i", (game, d) => {
-    const { selected, plan } = replay(game, d);
+  it("uses the already funded protected Score installation at G4 D273", () => {
+    const { f, decision } = replay(4, 273);
+    const { action, root, plan } = expectCurrentPlanBinding(f.input, decision, {
+      root: "corp.score_agenda",
+    });
+    const definitions = visibleSourceDefinitionsByInstanceId(
+      f.input.playerView,
+    );
+    expect(definitions[action.source]).toBe(405);
+    expect(action).toMatchObject({
+      type: "install_card",
+      costs: [{ clicks: 1 }],
+      payload: { serverId: "r1" },
+    });
+    const project = (root.moduleState as { signal: CorpScoreProjectSignal })
+      .signal;
+    expect(project).toMatchObject({
+      feasible: true,
+      routeAssessment: "corp_engine_certified_mature_remote_score_install",
+      fundingMilestone: {
+        targetCredits: 5,
+        observedCredits: 6,
+        remainingGap: 0,
+      },
+      protectionNeed: {
+        agendaInstallProtection: {
+          actionId: action.actionId,
+          observedAtStateVersion: f.input.playerView.stateVersion,
+          assessment: {
+            knowledge: "known",
+            fundedProtection: true,
+            preservesScoreCreditReserve: true,
+          },
+        },
+      },
+    });
+    // The payout remains legal, but its r2 funding need is not a prerequisite
+    // of the already protected, fully financed r1 Score route.
+    expect(f.input.legalActions).toContainEqual(
+      expect.objectContaining({
+        type: "activated_card_ability",
+        payload: expect.objectContaining({ hostedCreditTakeAmount: 3 }),
+      }),
+    );
+    expect(plan.priority?.effectiveClass).toBe("P4");
+  });
+  it("keeps the terminal Score funding window at G29 D482", () => {
+    const { selected, plan } = replay(29, 482);
     expect(selected.payload?.hostedCreditTakeAmount).toBe(3);
-    if (game === 29) {
-      expect(
-        plan?.portfolio.find(
-          (instance) => instance.instanceId === plan?.rootPlanInstanceId,
-        )?.moduleId,
-      ).toBe("corp.score_agenda");
-      expect(plan?.priority?.effectiveClass).toBe("P1");
-    }
+    expect(
+      plan?.portfolio.find(
+        (instance) => instance.instanceId === plan?.rootPlanInstanceId,
+      )?.moduleId,
+    ).toBe("corp.score_agenda");
+    expect(plan?.priority?.effectiveClass).toBe("P1");
   });
   it("loads the bank once the quoted central route eliminates the extra install window at G15 D314", () => {
     const observed: ReturnType<

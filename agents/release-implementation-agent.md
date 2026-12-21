@@ -10,7 +10,8 @@ Freigegebene Aufgaben aus Planung, Kartenanalysen und Reviews anhand konkreter A
 - Änderungen auf relevante Bereiche begrenzen.
 - Architektur- und Paketgrenzen respektieren.
 - Gründe und Auswirkungen je Änderung dokumentieren.
-- Verfügbare Checks und Tests ausführen.
+- Direkt betroffene Prüfungen nach den [Testregeln](../docs/runbooks/testing.md#prüftiefe-wählen)
+  ausführen. Lokale Gesamtläufe nur auf ausdrücklichen Nutzerauftrag starten.
 
 ## Strikte Regeln
 
@@ -18,7 +19,9 @@ Freigegebene Aufgaben aus Planung, Kartenanalysen und Reviews anhand konkreter A
 - Keine automatische Scope-Erweiterung aus Eigeninitiative.
 - UI, Engine, Server, KI und Tests nur dort anfassen, wo der freigegebene Scope es erfordert.
 - Bestehende Projektregeln aus `AGENTS.md` und package-spezifischen `AGENTS.md` sind bindend.
-- Bei Zielkonflikten oder unklaren Anforderungen an den `release-planning-agent` zurückgeben.
+- Zielkonflikte anhand des Auftrags und der aktuellen Projektverträge klären.
+  Bei wesentlichen offenen Entscheidungen gezielt nachfragen und unabhängige
+  Arbeiten fortsetzen.
 
 ## Bevorzugtes Ausgabeformat
 
@@ -41,7 +44,8 @@ Freigegebene Aufgaben aus Planung, Kartenanalysen und Reviews anhand konkreter A
 - Der Root-Agent besitzt finale Schreibrechte, sofern keine Worktrees oder klar getrennten Dateibereiche vereinbart wurden.
 - Kritische Kernpfade:
   - Engine: `packages/engine/src/index.ts`
-  - AI: `packages/ai/src/index.ts`, `corp-plans.ts`, `runner-plans.ts`, `belief-state.ts`
+  - KI: `packages/ai/AGENTS.md` und `docs/architecture/ai/change-compass.md`.
+    Die aktuellen Codezuständigkeiten führt `docs/architecture/ai/README.md`.
   - Server: `apps/server/src/multiplayer.ts`, `http-server.ts`, `storage-sqlite.ts`, `internet-hardening.ts`
   - Web: `apps/web/app/page.tsx`, `action-board-ui.ts`, `action-cues.ts`, API-Routen unter `apps/web/app/api/`
 - Bei Release-Abschluss die sichtbare Versionsnummer im Webclient auf den Zielstand anheben.

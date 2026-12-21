@@ -1,3 +1,4 @@
+import { boundCorpPaidBreakCountertraceBid } from "../../corp/defense/paid-break-countertrace";
 import type { scoreBluffVariation } from "../../corp/score/score-bluff-variation";
 import {
   type AiDecisionInput,
@@ -64,6 +65,12 @@ export function decisionFromScheduler(
     result.lane === "engine_window"
       ? (boundRulesRunnerTraceStartChoices(input, action, result.origin) ??
         boundCorpSubroutineModeTraceChoices(
+          input,
+          action,
+          result.origin,
+          result.portfolio,
+        ) ??
+        boundCorpPaidBreakCountertraceBid(
           input,
           action,
           result.origin,
@@ -229,27 +236,6 @@ export function decisionFromScheduler(
       runnerAccessVariation === undefined &&
       randomizedIceInstallNearTie === undefined &&
       alternative.actionId === actionId;
-    const encounterExclusion =
-      input.side === "runner" &&
-      (alternative.type === "pump_breaker" ||
-        alternative.type === "break_subroutine")
-        ? dependencies.runnerEncounterActionExclusion(
-            input,
-            alternative,
-            runnerRunWindowEncounterRequiredHandFloor(
-              activeRunRootPlan(result.portfolio, input),
-            ),
-          )
-        : undefined;
-    const rejectionEvidence = encounterExclusion
-      ? [
-          `encounter_action_excluded:${encounterExclusion.key}`,
-          ...encounterExclusion.reason
-            .split("|")
-            .map((entry) => entry.trim())
-            .filter(Boolean),
-        ]
-      : [];
     const semanticCandidate = candidates.find(
       (candidate) => candidate.actionId === alternative.actionId,
     );
@@ -277,6 +263,30 @@ export function decisionFromScheduler(
               | undefined
           )?.signal?.actionAssessments?.[alternative.actionId]
         : undefined;
+    // The owner revalidates the paid continuation after the local ICE check.
+    const encounterExclusion =
+      planActionAssessment?.admissible !== true &&
+      input.side === "runner" &&
+      (alternative.type === "pump_breaker" ||
+        alternative.type === "break_subroutine")
+        ? dependencies.runnerEncounterActionExclusion(
+            input,
+            alternative,
+            runnerRunWindowEncounterRequiredHandFloor(
+              activeRunRootPlan(result.portfolio, input),
+              input,
+            ),
+          )
+        : undefined;
+    const rejectionEvidence = encounterExclusion
+      ? [
+          `encounter_action_excluded:${encounterExclusion.key}`,
+          ...encounterExclusion.reason
+            .split("|")
+            .map((entry) => entry.trim())
+            .filter(Boolean),
+        ]
+      : [];
     const planActionAssessmentEvidence = planActionAssessment
       ? [
           `plan_action_assessment_admissible:${planActionAssessment.admissible}`,

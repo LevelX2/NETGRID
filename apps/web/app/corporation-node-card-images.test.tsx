@@ -1,4 +1,6 @@
+import { markupText } from "../test-utils/markup";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
+import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -70,6 +72,7 @@ describe("English old-set Nodes reuse existing artwork and frames", () => {
         expect(entry.title).toEqual({
           en: card.title,
           de: card.localizations!.de!.title,
+          fr: card.localizations?.fr?.title ?? card.title,
         });
         expect(entry.rulesTextSHA256).toBe(sha256(card.text));
         expect(entry.printedSpecSHA256).toBe(
@@ -105,7 +108,7 @@ describe("English old-set Nodes reuse existing artwork and frames", () => {
         );
         expect(cardImageLanguage(entry.cardId, "en")).toBe("en");
         expect(cardImageLanguage(entry.cardId, "de")).toBe("de");
-        expect(cardImageLanguage(entry.cardId, "fr")).toBe("en");
+        expect(cardImageLanguage(entry.cardId, "fr")).toBe("fr");
         expect(hasFullCardImageEdition(entry.cardId, "en")).toBe(true);
         expect(hasFullCardImageEdition(entry.cardId, "de")).toBe(false);
         expect(localizedCardTitle(entry.cardId, "de")).toBe(entry.title.de);
@@ -161,9 +164,23 @@ describe("English old-set Nodes reuse existing artwork and frames", () => {
 
   it("keeps corrupted registered English bindings fail-closed while the separate German edition remains valid", async () => {
     const entry = entries[0]!;
-    const original = entry.en.file;
+    const binding = fullCardImageCollections
+      .find(
+        ({ assetDirectory }) =>
+          assetDirectory === "generated-corporation-nodes",
+      )
+      ?.data.cards.find((card) => card.cardId === entry.cardId);
+    if (!binding) throw Error("Missing active node image binding");
+    const original = binding.en.file;
+    const expected = {
+      printingId: entry.printingId,
+      file: original,
+      sha256: binding.en.sha256,
+    };
+    expect(original).toBe(entry.en.file);
+    expect(fullCardImageAsset(entry.cardId, "en")).toEqual(expected);
     try {
-      entry.en.file = original.replace("-en-", "-de-");
+      binding.en.file = original.replace("-en-", "-de-");
       expect(fullCardImageAsset(entry.cardId, "en")).toBeUndefined();
       expect(
         localCardImageUrl(entry.cardId, { language: "en" }),
@@ -182,8 +199,9 @@ describe("English old-set Nodes reuse existing artwork and frames", () => {
         ),
       ).resolves.toMatchObject({ kind: "localized_de" });
     } finally {
-      entry.en.file = original;
+      binding.en.file = original;
     }
+    expect(fullCardImageAsset(entry.cardId, "en")).toEqual(expected);
   });
 
   it("uses native installations and rez events with DE/EN/FR chronicle text from both player views", () => {
@@ -270,15 +288,13 @@ describe("English old-set Nodes reuse existing artwork and frames", () => {
                     />
                   </IntlProvider>,
                 );
-                const visible = html.replace(/<[^>]*>/gu, "");
-                const title = renderToStaticMarkup(
-                  <>{entry.title[cardLanguage]}</>,
-                );
+                const visible = markupText(html);
+                const title = entry.title[cardLanguage];
                 if (publicName) expect(visible).toContain(title);
                 else
                   for (const name of [entry.title.de, entry.title.en])
                     expect(visible).not.toContain(
-                      renderToStaticMarkup(<>{name}</>),
+                      name,
                     );
                 if (event.type === "rez_card" && entry.cardId === 520) {
                   expect(visible).toMatch(/\b12\b/u);

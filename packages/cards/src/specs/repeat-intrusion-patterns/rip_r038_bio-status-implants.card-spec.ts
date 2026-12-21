@@ -13,12 +13,22 @@ export const cardSpec = {
     rulesText: "[T]: Draw two cards.",
     localizations: {
       de: {
-        title: "Bio-Status Implants",
+        title: "Bio-Status-Implantate",
         rulesText: "[T]: Ziehe 2 Karten.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("trash_to_draw"),
-            actionLabel: "Für 2 Karten zerstören",
+            actionLabel: "Diese Karte trashen, um 2 Karten zu ziehen",
+          },
+        ],
+      },
+      fr: {
+        title: "Implants de suivi biologique",
+        rulesText: "[T] : Piochez deux cartes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("trash_to_draw"),
+            actionLabel: "Effacer cette carte pour piocher 2 cartes",
           },
         ],
       },

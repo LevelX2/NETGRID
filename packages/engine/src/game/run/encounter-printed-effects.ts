@@ -33,6 +33,11 @@ type CurrentTrace = NonNullable<GameState["trace"]>;
 export type EncounterPrintedEffectHost = {
   state: GameState;
   callbacks: {
+    settlePaidBreakerCountertrace?: (
+      trace: CurrentTrace,
+      successful: boolean,
+      action: LegalAction,
+    ) => void;
     addCardCounter: (
       cardId: CardInstanceId,
       counterType: CounterType,
@@ -154,15 +159,19 @@ export function resolvePrintedDamageSubroutine(
   const run = mustRun(state);
   const { definition, subroutine, subroutineIndex, legalAction } = options;
   const damageType = subroutine.damageType ?? "net";
+  const preventable = subroutine.preventable !== false;
   if (
     subroutine.derivedAmount?.kind === "relative_ice_dynamic_damage" &&
     subroutine.amount === undefined
   )
     throw new Error("runtime_unresolved_derived_damage_subroutine");
+  if (subroutine.damagePerRunnerIcebreakerCounter !== undefined)
+    throw Error("runtime_unresolved_counter_scaled_damage_subroutine");
   const printedAmount = subroutine.amount ?? 1;
   const apNetDamageReducerSourceDefinitionId =
     runnerApNetDamageReducerSourceDefinitionId(host);
   const microtechApNetReduction =
+    preventable &&
     damageType === "net" &&
     printedAmount > 1 &&
     cardHasSubtype(definition, "ap") &&
@@ -190,6 +199,7 @@ export function resolvePrintedDamageSubroutine(
       requireSubroutineProvenance(subroutine),
     ],
   });
+  if (!preventable) event.payload.cannotBePrevented = true;
   if (microtechApNetReduction && legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -200,6 +210,7 @@ export function resolvePrintedDamageSubroutine(
     };
   }
   if (
+    preventable &&
     legalAction &&
     host.callbacks.openDamageResolutionWindow(event, legalAction)
   ) {
@@ -294,8 +305,31 @@ export function resolvePrintedRandomDamageSubroutine(
       undefined,
       { dieRoll, randomDamageApplied: false },
     );
+    const gainOnOtherResults = subroutine.corpCreditsOnOtherResults;
+    if (gainOnOtherResults !== undefined) {
+      if (!Number.isSafeInteger(gainOnOtherResults) || gainOnOtherResults < 0)
+        throw Error("printed_random_damage_credit_amount_invalid");
+      const sourceCardId = run.encounteredIceId!;
+      const gain = credits(state, "corp", gainOnOtherResults, {
+        kind: "subroutine",
+        sourceCardId,
+        sourceDefinitionId: definition.id,
+        reason: "printed_die_credit_or_damage",
+      });
+      if (legalAction && !state.pendingCorpCreditGainReplacement)
+        (legalAction.resolvedEffects ??= []).push({
+          effectId: `die-credit:${run.runId}:${subroutineIndex}:${sourceCardId}`,
+          kind: "gain_credits",
+          visibility: "public",
+          side: "corp",
+          amount: gain.creditedAmount,
+          sourceCardInstanceId: sourceCardId,
+          sourceDefinitionId: definition.id,
+        });
+    }
     return {
       handled: true,
+      ...(state.pendingChoice ? { suspended: true } : {}),
       dieRoll,
       damageType: subroutine.damageType ?? "net",
       damageAmount: 0,
@@ -531,6 +565,7 @@ export function applyPrintedTraceSuccessFollowups(
     legalAction: LegalAction;
     runnerLinkFallback?: number;
     extraPayload?: Record<string, unknown> | undefined;
+    effectCancelled?: boolean;
     additionalTagAmount?: number | undefined;
     deletePendingChoice?: boolean | undefined;
     programTrashChoiceResolved?: boolean | undefined;
@@ -822,6 +857,15 @@ export function applyPrintedTraceSuccessFollowups(
     ...(legalAction.payload ?? {}),
     ...payload,
   };
+  if (trace.successEffect.type === "prevent_first_paid_break") {
+    if (!host.callbacks.settlePaidBreakerCountertrace)
+      throw new Error("paid_break_countertrace_runtime_host_missing");
+    host.callbacks.settlePaidBreakerCountertrace(
+      trace,
+      successful && !options.effectCancelled,
+      legalAction,
+    );
+  }
   if (
     successful &&
     trace.successEffect.type === "add_tag_and_counter" &&

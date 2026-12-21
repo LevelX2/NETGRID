@@ -1,3 +1,4 @@
+import { testCardTitle } from "../../../tests/fixtures/card-title";
 import { submitAutomaticAction } from "../features/actions/useAutomaticActions";
 import { describe, expect, it, vi } from "vitest";
 import { buildMatchPlayerOffer } from "@netgrid/engine";
@@ -431,7 +432,7 @@ describe("localized action presentation", () => {
         const destinations =
           type === "ice" || type === "upgrade"
             ? [
-                ["hq", "HQ"],
+                ["hq", locale === "fr" ? "QG" : "HQ"],
                 ["rd", locale === "de" ? "F&E" : "R&D"],
                 ["archives", archives],
                 ["r3", remote],
@@ -575,7 +576,7 @@ describe("localized action presentation", () => {
     ).toContain("HQ ICE 2");
     expect(
       boardCardActionLabel(playerView, actions[0]!, undefined, "fr"),
-    ).toContain("HQ ICE 2");
+    ).toContain("QG ICE 2");
     expect(actions).toEqual(before);
     const basic = legalAction(
       "corp",
@@ -1259,7 +1260,7 @@ describe("localized action presentation", () => {
             },
           },
         }),
-      ).toContain(locale === "de" ? "Die Muschelhändler" : "The Shell Traders");
+      ).toContain(testCardTitle(388, locale));
       expect(
         choiceOptionPresentationLabel(choice, choice.options[1]!, locale),
       ).toBe(
@@ -1309,7 +1310,7 @@ describe("localized action presentation", () => {
       ),
     ).toEqual(["Pay 1 credit", "Take 1 tag"]);
     expect(choicePromptPresentationLabel(choice, "fr", presentations)).toBe(
-      "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
+      "Surveillance urbaine : payer 1 crédit ou prendre 1 tag ?",
     );
   });
 
@@ -2123,6 +2124,24 @@ describe("V1.0.5 action board UI helpers", () => {
     ).toBeUndefined();
   });
 
+  it("labels the German run abort with the offered cost", () => {
+    const action = legalAction(
+      "runner",
+      "jack_out",
+      "game_rule",
+      "Jack out",
+      undefined,
+      "run.jack_out_window",
+    );
+    expect(actionButtonLabel(action)).toBe("Run abbrechen");
+    expect(actionButtonLabel({ ...action, costs: [{ credits: 1 }] })).toBe(
+      "Run abbrechen (1 Credit)",
+    );
+    expect(actionButtonLabel({ ...action, costs: [{ credits: 2 }] })).toBe(
+      "Run abbrechen (2 Credits)",
+    );
+  });
+
   it("maps RunTimeline state, active target and server labels without raw V1.0.5 labels", () => {
     const ice1 = card("ice_1", "Inner ICE", "ice");
     const ice2 = card("ice_2", "Middle ICE", "ice");
@@ -2207,7 +2226,7 @@ describe("V1.0.5 action board UI helpers", () => {
           "run.jack_out_window",
         ),
       ),
-    ).toBe("Jack-out: an ICE 3 abbrechen");
+    ).toBe("Run vor ICE 3 abbrechen");
     expect(
       runAwareActionButtonLabel(
         running,
@@ -2793,6 +2812,23 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(runAwareActionButtonLabel(running, passIce)).toBe("ICE 2 passieren");
   });
 
+  it.each(["corp", "runner"] as const)(
+    "highlights end turn only while %s has unused actions",
+    (side) => {
+      const board = view(side, { own: { ...view(side).own, clicks: 1 } });
+      const endTurn = legalAction(side, "end_turn", "game_rule", "Zug beenden");
+      const credit = legalAction(side, "gain_credit", "game_rule", "Credit nehmen");
+      const draw = legalAction(side, "draw_card", "game_rule", "Karte ziehen");
+
+      expect(actionButtonTone(board, endTurn)).toBe("danger");
+      expect(actionButtonTone(board, credit)).toBe("default");
+      expect(actionButtonTone(board, draw)).toBe("default");
+
+      const spent = { ...board, own: { ...board.own, clicks: 0 } };
+      expect(actionButtonTone(spent, endTurn)).toBe("default");
+    },
+  );
+
   it("marks voluntary run aborts and unnecessary breaker pumps with action tones", () => {
     const decoder = {
       ...card("breaker_1", "Simple Decoder", "program"),
@@ -3044,10 +3080,10 @@ describe("V1.0.5 action board UI helpers", () => {
       card("resource_1", "Resource", "resource"),
     ]);
 
-    expect(groups.map((group) => group.label)).toEqual([
-      "Programme",
-      "Hardware",
-      "Ressourcen",
+    expect(groups.map((group) => group.key)).toEqual([
+      "program",
+      "hardware",
+      "resource",
     ]);
     expect(
       groups.flatMap((group) => group.cards.map((entry) => entry.instanceId)),
@@ -3081,7 +3117,7 @@ describe("V1.0.5 action board UI helpers", () => {
 
     expect(defaultGroups).toEqual([]);
     expect(visibleProgramGroups).toEqual([
-      { key: "program", label: "Programme", cards: [] },
+      { key: "program", cards: [] },
     ]);
   });
 
@@ -3102,7 +3138,6 @@ describe("V1.0.5 action board UI helpers", () => {
       used: 2,
       limit: 4,
       text: "2/4",
-      ariaLabel: "MU 2 von 4",
     });
 
     const updatedCorpView = view("corp", {
@@ -3635,10 +3670,10 @@ describe("V1.0.5 action board UI helpers", () => {
     const mysteryBoxCorpReviewChoice: NonNullable<PlayerView["pendingChoice"]> =
       {
         ...technicianPrivateLookChoice,
-        choiceId: "p3_38_mystery_box_corp_review_7",
+        choiceId: "p3_38_revealed_stack_program_install_corp_review_7",
         side: "corp",
         source:
-          "p3_38.mystery_box_corp_review:mystery_box:onr_v1_043_mystery-box:stack_a,stack_b:7",
+          "p3_38.revealed_stack_program_install_corp_review:box:255:stack_a,stack_b:7",
         prompt: "Mystery Box: Stack-Spitze ansehen",
         options: [
           {
@@ -4185,7 +4220,7 @@ describe("V1.0.5 action board UI helpers", () => {
 describe("V1.0.6 resource and card-display helpers", () => {
   it("renders action slot states for normal Runner, Corp and spent-action cases", () => {
     const runnerStart = actionSlotDisplay("runner", 4, 4, true);
-    expect(runnerStart.label).toBe("4 Aktionen");
+    expect(runnerStart.available).toBe(4);
     expect(runnerStart.slots).toHaveLength(4);
     expect(runnerStart.slots.every((slot) => slot.state === "available")).toBe(
       true,
@@ -4207,7 +4242,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
 
   it("keeps off-turn and bonus-action displays conservative and local", () => {
     const offTurn = actionSlotDisplay("runner", 0, 4, false);
-    expect(offTurn.label).toBe("0 Aktionen");
+    expect(offTurn.available).toBe(0);
     expect(offTurn.slots).toEqual([]);
 
     const bonus = actionSlotDisplay("runner", 5, 4, true);
@@ -4750,7 +4785,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
       "Pattel’s Virus: Each Pattel counter reduces the strength of this ICE by 1. Pattel counters count as virus counters and are removed by a virus purge.",
     );
     expect(counterDisplayTooltipText(pattelDisplay, "fr")).toBe(
-      "Pattel’s Virus : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
+      "Virus de Pattel : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
     );
     expect(counterDisplayTooltipText(pattelDisplay, "es")).toBe(
       counterDisplayTooltipText(pattelDisplay, "en"),
@@ -5158,7 +5193,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
     ],
     [
       "fr",
-      "À partir de 3 pions, le Runner peut regarder la carte du dessus de R&D au début de chacun de ses tours.",
+      "À partir de 3 pions, le Runner peut regarder la carte du dessus de la R&D au début de chacun de ses tours.",
       "« Purger les pions Virus » retire immédiatement tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
     ],
   ])("explains the Thought counter rules in %s", (locale, effect, purge) => {
@@ -5182,7 +5217,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
       amount: 1,
       ariaLabel: "1 Thought-Counter",
     });
-    expect(chip?.tooltip).toContain("Deep Thought");
+    expect(chip?.tooltip).toContain(locale === "fr" ? "Pensée profonde" : "Deep Thought");
     expect(chip?.tooltip).toContain(effect);
     expect(chip?.tooltip).toContain(purge);
   });

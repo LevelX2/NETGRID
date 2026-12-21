@@ -1,16 +1,28 @@
+import { payloadAbilityId } from "../actions/action-payload";
+import {
+  FORGED_ACTIVATION_ORDERS_ID,
+  HACKER_TRACKER_CENTRAL_ID,
+  INVESTMENT_FIRM_ID,
+} from "./model/card-ids";
 import {
   isCardDefinitionId,
   type CardDefinitionId,
   type PublicGameEvent,
 } from "@netgrid/shared";
-import { cardDefinitionIdsFromCsv } from "../../app/card-definition-id";
-import { traceLinkPaymentSources } from "../../app/trace-link-payment-chronicle";
+import { cardDefinitionIdsFromCsv } from "../cards/card-definition-id";
+import { traceLinkPaymentSources } from "./model/trace-link-payment-chronicle";
 
 export function publicChronicleCardDefinitionIds(
   event: PublicGameEvent,
 ): CardDefinitionId[] {
   const ids = new Set<CardDefinitionId>();
   collectPublicCardDefinitionIds(event.publicPayload, ids);
+  if (payloadAbilityId(event.publicPayload) === "force_rez_or_trash_ice")
+    ids.add(FORGED_ACTIVATION_ORDERS_ID);
+  if (event.publicPayload.creditGainReplacement?.opened)
+    ids.add(INVESTMENT_FIRM_ID);
+  if (typeof event.publicPayload.hackerTrackerCountersAdded === "number")
+    ids.add(HACKER_TRACKER_CENTRAL_ID);
   for (const source of traceLinkPaymentSources(event.publicPayload))
     ids.add(source.sourceDefinitionId);
   return Array.from(ids);

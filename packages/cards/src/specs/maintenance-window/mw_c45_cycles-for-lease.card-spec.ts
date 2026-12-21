@@ -11,13 +11,19 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of your turn, gain 2 credits if no run on this fort was successful during the previous Runner turn. Gain nothing before the first Runner turn.",
+      "At the start of the Runner’s turn, place 2 credits from the bank on Cycles for Lease. After each successful run on this fort, remove all credits from Cycles for Lease. At the start of your turn, take all credits from it into your credit pool.",
     flavorText: "The uninterrupted minutes had found a buyer.",
     localizations: {
+      fr: {
+        title: "Cycles à louer",
+        rulesText:
+          "Au début du tour du Runner, placez 2 crédits de la banque sur Cycles à louer. Après chaque piratage réussi de ce fort, retirez tous les crédits de Cycles à louer. Au début de votre tour, prenez tous les crédits qui s’y trouvent et ajoutez-les à votre réserve.",
+        flavorText: "Les minutes sans interruption avaient trouvé preneur.",
+      },
       de: {
         title: "Rechenzeit zu vermieten",
         rulesText:
-          "Zu Beginn deines Zugs erhältst du 2 Credits, falls im vorherigen Runnerzug kein Run auf dieses Fort erfolgreich war. Vor dem ersten Runnerzug erhältst du nichts.",
+          "Zu Beginn des Runnerzugs lege 2 Credits aus der Bank auf diese Karte. Nach jedem erfolgreichen Run auf dieses Fort entferne alle Credits von dieser Karte. Zu Beginn deines Zuges nimm alle Credits von ihr in deinen Vorrat.",
         flavorText: "Ungestörte Minuten hatten einen Käufer gefunden.",
       },
     },
@@ -49,15 +55,21 @@ export const cardSpec = {
       strength: { kind: "not_applicable" },
     },
     lifecycle: {
+      on_runner_start_corp_fort_income_bank: {
+        amount: 2,
+        clearOn: "successful_run_on_source_fort",
+        visibility: "public",
+      },
       start_of_corp_turn: [
         {
           simultaneousResolution: { kind: "order_independent_between_copies" },
-          condition: { kind: "source_fort_no_successful_run_last_runner_turn" },
+          condition: { kind: "source_has_hosted_credits" },
           effects: [
             {
-              kind: "gain_credits",
+              kind: "take_hosted_credits",
+              source: "source",
               recipient: "controller",
-              amount: 2,
+              mode: "all",
               visibility: "public",
             },
           ],
@@ -76,7 +88,7 @@ export const cardSpec = {
         roleDetail: "installed_economy_engine",
         confidence: "medium",
         rationale:
-          "Conditional own-turn income on a protected fort. Economy prices installation and rez as a bounded investment; future payouts never fund current setup.",
+          "Banks public credits at Runner turn start and risks losing the whole bank to a successful run on its fort. Future payouts are income projections, never funding for current setup.",
       },
     ],
     capabilities: [],

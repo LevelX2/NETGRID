@@ -1,9 +1,11 @@
 import {
   currentSearchPreparationCompanion,
+  currentRunnerMainBoardCompanion,
   bindCurrentRunnerPreparationQuotes,
   bindCurrentRunnerMainComponentQuotes,
 } from "./search-preparation-quote.test-support";
 import { readFileSync } from "node:fs";
+import { getPlayerView } from "@netgrid/engine";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -55,6 +57,53 @@ function capture(decision: number, preserveLiveCommitment = true) {
   expect(Object.values(saved.validation)).toEqual(Array(9).fill(true));
   expect(saved.input.matchId).toBe("match_8b16da2cabe9c885");
   expect(saved.input.playerView.stateVersion).toBe(saved.stateVersion);
+  if (
+    saved.input.playerView.timingPoint === "runner_action.main" &&
+    !saved.input.playerView.run &&
+    !saved.input.playerView.pendingChoice
+  ) {
+    // These historical inputs predate Ariadne's free, self-trashing search.
+    // Preserve the recorded position as a declared component fixture, but bind
+    // this changed capability and its visible source to the current Engine.
+    // This is not a replay of the original hidden state or card revision.
+    const model = currentRunnerMainBoardCompanion(saved.input);
+    const currentRig = getPlayerView(model.state, "runner").own.rig!;
+    for (const source of saved.input.playerView.own.rig!.filter(
+      (card) => card.definitionId === 661,
+    )) {
+      const offers = model.actions.filter(
+        (action) =>
+          action.source === source.instanceId &&
+          action.type === "activated_card_ability" &&
+          action.payload?.cardImplementationAbilityKey ===
+            "search_nonbreaker_program_to_grip",
+      );
+      expect(offers).toHaveLength(1);
+      const current = offers[0]!;
+      expect(current.costs).toEqual([]);
+      expect(current.payload).toMatchObject({
+        cardImplementationTrashSourceCost: true,
+        cardImplementationEffectKind: "search_stack_to_grip",
+        cardImplementationSearchFilter: "non_icebreaker_program",
+      });
+      const old = saved.input.legalActions.find(
+        (action) =>
+          action.source === source.instanceId &&
+          action.payload?.cardImplementationAbilityKey ===
+            "search_nonbreaker_program_to_grip",
+      );
+      expect(old).toBeDefined();
+      expect(current.abilityRef).toEqual(old!.abilityRef);
+      saved.input.legalActions = saved.input.legalActions.map((action) =>
+        action === old ? current : action,
+      );
+      Object.assign(
+        source,
+        currentRig.find((card) => card.instanceId === source.instanceId)!,
+      );
+    }
+    saved.input.playerView.legalActions = saved.input.legalActions;
+  }
   if (decision === 103 || decision === 104) {
     const source = saved.input.legalActions.find(
       (a) => a.runnerProgramSearchPreparationQuote,
@@ -107,7 +156,10 @@ function choose(input: AiDecisionInputWithDeckCapabilities) {
 
 function remoteRoute(input: AiDecisionInputWithDeckCapabilities) {
   const starts = input.legalActions.filter(
-    (a) => a.type === "start_run" && a.source === "basic_action" && a.payload?.serverId === "r1",
+    (a) =>
+      a.type === "start_run" &&
+      a.source === "basic_action" &&
+      a.payload?.serverId === "r1",
   );
   expect(starts).toHaveLength(1);
   const [start] = starts;
@@ -296,13 +348,14 @@ describe("match 8b16 Runner income, funding and development", () => {
     expect(opening.decision).toBe("keep");
   });
 
-  it("retains the conditional maintenance draw and central multiaccess facts", () => {
+  it("retains the conditional maintenance run and central multiaccess facts", () => {
     expect(AI_HINTS_BY_CARD.get(694)?.effects).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          kind: "draw",
-          amount: 2,
+          kind: "future_run_effect",
+          amount: 1,
           timing: "after_normal_maintenance",
+          target: "first_normal_maintenance_immediate_click_free_run",
         }),
       ]),
     );

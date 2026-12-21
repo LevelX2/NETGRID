@@ -72,9 +72,9 @@ Handmanagement liefern ihre exakt gebundenen Bedarfe. Die Details stehen im
 - Aktuelle Action-/Choice-/Target-/StateVersion-Bindung belegt.
 - Keine zweite Entscheidungsautorität und kein Hidden-Info-Leak.
 - Passender Known-/Unknown-, Boundary- oder anderer Gegenfall geprüft.
-- Zunächst kleinster belastbarer Regressionstest; weitere Gates nach
-  [AI-Testvertrag](../../../packages/ai/AGENTS.md), breite Shards erst bei
-  breiter Wirkung, Integrationscheckpoint oder ausdrücklichem Auftrag.
+- Direkt betroffene Regressionstests und Prüfungen nach
+  [AI-Testvertrag](../../../packages/ai/AGENTS.md) ausführen. Lokale
+  KI-Gesamtläufe erfordern einen ausdrücklichen Nutzerauftrag.
 - Betroffene Definition und Verweise nach dem
   [Pflegevertrag](README.md#pflegevertrag) aktualisieren.
 

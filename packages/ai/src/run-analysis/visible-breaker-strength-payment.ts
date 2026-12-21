@@ -1,4 +1,5 @@
 import {
+  breakerStrengthAfterStrain,
   icebreakerStrengthMeetsRequirement,
   type visibleBreakerEncounterQuote,
 } from "@netgrid/engine";
@@ -12,6 +13,7 @@ export function visibleBreakerStrengthPayment(
   iceStrength: number,
   runStartStrength?: "minimum_roll",
   requirement?: "ignore" | "equal",
+  breaker?: { strengthDebt?: number; counters?: { strain?: number } },
 ) {
   const unresolvedStrength =
     quote.randomRunStrength?.status === "unresolved"
@@ -26,7 +28,17 @@ export function visibleBreakerStrengthPayment(
     unresolvedStrength && minimumRoll === 0
       ? Math.max(effectiveStrength, unresolvedStrength.expectedStrength)
       : effectiveStrength;
-  const difference = iceStrength - quotedStrength;
+  // The zero floor can satisfy a break now. A positive pump must first
+  // cover all debt, including any conditional contribution already applied.
+  const strain = quote.fullBreakSourceStrain
+    ? (breaker?.counters?.strain ?? 0)
+    : 0;
+  const base = quotedStrength - (breaker?.strengthDebt ?? 0);
+  const current = strain
+    ? breakerStrengthAfterStrain(base + strain, strain)
+    : quotedStrength;
+  const difference =
+    iceStrength - (strain && iceStrength === 0 ? current : base);
   const strengthDeficit =
     requirement === "equal" ? difference : Math.max(0, difference);
   const pumpOption = quote.pumpOptions
@@ -67,7 +79,7 @@ export function visibleBreakerStrengthPayment(
     randomStrengthCanCover,
     payable:
       icebreakerStrengthMeetsRequirement(
-        effectiveStrength,
+        strain ? current : effectiveStrength,
         iceStrength,
         requirement,
       ) ||

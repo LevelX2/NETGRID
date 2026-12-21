@@ -1,6 +1,14 @@
-import type { CardInstanceId, GameState } from "@netgrid/shared";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { cardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
+import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve";
+import { settleArchiveServiceForTrash } from "./archive-service";
+import type { CardInstanceId, GameState, Side } from "@netgrid/shared";
+import {
+  runnerInstalledProgramMemoryCost,
+  runnerProgramUsesMemory,
+} from "../../mechanics/runner-program-memory-state";
+export {
+  runnerInstalledProgramMemoryCost,
+  runnerProgramUsesMemory,
+} from "../../mechanics/runner-program-memory-state";
 import { definitionFor, mustInstance } from "./card-server-lookup";
 import {
   ensureSpecialZones,
@@ -14,6 +22,7 @@ import { clearDepartedBreakerStrength } from "./temporary-breaker-strength";
 export function trashRunnerInstalledProgram(
   state: GameState,
   cardId: CardInstanceId,
+  actor: Side | "system" = "system",
 ): void {
   if (!state.runner.rig.programs.includes(cardId)) return;
   const hostedIds = hostedCardsOn(state, cardId);
@@ -58,36 +67,8 @@ export function trashRunnerInstalledProgram(
     rezzed: true,
     zone: { side: "runner", zone: "heap" },
   };
+  settleArchiveServiceForTrash(state,state.cardInstances[cardId],actor);
   clearCardCounters(state, cardId);
   clearDepartedBreakerStrength(state, cardId);
-}
-
-export function runnerProgramUsesMemory(
-  state: GameState,
-  cardId: CardInstanceId,
-): boolean {
-  const instance = mustInstance(state.cardInstances, cardId);
-  if (!instance.hostedOn) return true;
-  const hostDefinition = definitionFor(state, instance.hostedOn);
-  if (
-    (hostDefinition.type === "program" &&
-      cardHasNormalizedSubtype(hostDefinition, "daemon")) ||
-    cardImplementationForDefinitionId(hostDefinition.id)?.runnerUtilityLongtail
-      ?.kind === "replace_installed_program_trash_with_host_on_source"
-  )
-    return false;
-  return true;
-}
-
-export function runnerInstalledProgramMemoryCost(
-  state: GameState,
-  cardId: CardInstanceId,
-): number {
-  const instance = mustInstance(state.cardInstances, cardId);
-  if (instance.installedAsRunnerProgram)
-    return Math.max(
-      0,
-      Math.floor(instance.installedAsRunnerProgram.memoryCost ?? 0),
-    );
-  return Math.max(0, Math.floor(definitionFor(state, cardId).memoryCost ?? 0));
+  noteTrashedProgramForReserve(state, cardId);
 }

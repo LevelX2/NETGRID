@@ -1,3 +1,13 @@
+import { publicResourceSacrificeRemoteRunResult } from "../run/resource-sacrifice-remote-run";
+import { storedAccessTrashPublicContext } from "./public-stored-access-trash-context";
+import { runnerConnectionProgrammePublicContext } from "./public-runner-connection-programme";
+import { publicAccessedIceInstallationResult } from "../access/accessed-ice-installation";
+import { strengthMarkerRunPublicResult } from "../run/strength-marker-central-run";
+import { archiveServicePublicEvent } from "../state/archive-service";
+import { publicCorpHqDiscardReceipts } from "../counters/faceup-corp-hq-discards";
+import { orderedProgramDepartureEffects } from "./public-ordered-program-host";
+import { publicRunnerDeckHostContext } from "./public-runner-deck-host";
+import { publicMaintenanceCompletion } from "./public-maintenance-completion";
 import { publicNextApproachRezDiscountChanges } from "./public-next-approach-rez-discount-context";
 import { publicIceReserveChanges } from "./public-ice-reserve-context";
 import { publicProgramReserveChanges } from "./public-program-reserve-context";
@@ -30,7 +40,7 @@ import {
   abilityPayloadDiscriminatorEntries,
 } from "../../mechanics/public-payload-schema";
 import { publicIcebreakerStrengthChanges } from "./public-icebreaker-strength-changes";
-import { publicCounterMutationsForEvent } from "../counters/public-counter-mutations";
+import { publicCounterMutationsForEvent } from "../../mechanics/public-counter-mutations";
 import { publicResolvedTurnStartOrder } from "./public-choice-context";
 
 export type BuildEventHost = {
@@ -103,6 +113,39 @@ export function buildEventWithHost(
     legalAction,
     host.publicContext.deps,
   );
+  const retiredAgendaOperations = (
+    previousState.specialZones?.setAside ?? []
+  ).flatMap((id) => {
+    const before = previousState.cardInstances[id],
+      after = state.cardInstances[id];
+    const hostId = before?.scoredAgendaHostedOperation
+      ? before.hostedOn
+      : undefined;
+    const agenda = hostId ? previousState.cardInstances[hostId] : undefined;
+    const currentHost = hostId ? state.cardInstances[hostId] : undefined;
+    if (
+      !hostId ||
+      !before ||
+      !agenda ||
+      !after?.faceup ||
+      !state.corp.archives.includes(id) ||
+      (state.corp.scoreArea.includes(hostId) &&
+        currentHost?.controller === "corp")
+    )
+      return [];
+    return [
+      {
+        agendaDefinitionId: agenda.definitionId,
+        operationDefinitionId: before.definitionId,
+      },
+    ];
+  });
+  if (retiredAgendaOperations.length)
+    actionContext.retiredAgendaHostedOperations = retiredAgendaOperations;
+  Object.assign(
+    actionContext,
+    publicRunnerDeckHostContext(previousState, state, legalAction),
+  );
   const turnStartOrderResolved = publicResolvedTurnStartOrder(
     previousState,
     legalAction,
@@ -131,6 +174,12 @@ export function buildEventWithHost(
     if (!source || !returned || !installed)
       throw Error("public_program_swap_binding_missing");
     actionContext.programSwapSourceDefinitionId = source.definitionId;
+    if (exchange.returnedProgramId === exchange.programCardId) {
+      actionContext.programSwapSameProgram = true;
+      if (typeof legalAction.payload?.preventedTags === "number")
+        actionContext.programSwapPreventedTags =
+          legalAction.payload.preventedTags;
+    }
     actionContext.returnedProgramDefinitionId = returned.definitionId;
     actionContext.programSwapStatus = state.pendingRunnerProgramSwap
       ? "installation_pending"
@@ -162,6 +211,13 @@ export function buildEventWithHost(
   );
   if (measurementChanges.length)
     actionContext.iceMeasurementChanges = measurementChanges;
+  const maintenanceChanges = publicMaintenanceCompletion(
+    previousState,
+    state,
+    legalAction,
+  );
+  if (maintenanceChanges.length)
+    actionContext.maintenanceCompletionChanges = maintenanceChanges;
   const iceReserveChanges = publicIceReserveChanges(
     previousState,
     state,
@@ -182,6 +238,10 @@ export function buildEventWithHost(
       ...effect,
       effectId,
     }));
+  for (const effect of orderedProgramDepartureEffects(previousState, state)) {
+    resolvedEffects ??= [];
+    resolvedEffects.push({ ...effect, effectId: resolvedEffects.length });
+  }
   for (const change of publicIcebreakerStrengthChanges(previousState, state)) {
     resolvedEffects ??= [];
     resolvedEffects.push({ ...change, effectId: resolvedEffects.length });
@@ -272,6 +332,13 @@ export function buildEventWithHost(
     ...actionUseContext,
     ...runnerCostPenaltySupportEventContext(state, legalAction),
     ...actionContext,
+    ...runnerConnectionProgrammePublicContext(legalAction),
+    ...archiveServicePublicEvent(previousState, state, legalAction),
+    ...publicCorpHqDiscardReceipts(state),
+    ...strengthMarkerRunPublicResult(legalAction),
+    ...publicResourceSacrificeRemoteRunResult(legalAction),
+    ...storedAccessTrashPublicContext(legalAction),
+    ...publicAccessedIceInstallationResult(state, legalAction),
     ...publicCreditGainContext(previousState, state, legalAction),
     ...publicHostedCreditWithdrawalContext(previousState, state, legalAction),
     ...installedPositionContext,
@@ -655,6 +722,24 @@ function revealForPublicEvent(
     if (cardId && state.cardInstances[cardId]) {
       const definition = definitionForEvent(state, cardId);
       return { cardDefinitionId: definition.id, title: definition.title };
+    }
+  }
+  if (legalAction.type === "install_card" && legalAction.side === "corp") {
+    const id = legalAction.payload?.cardId ?? legalAction.source;
+    const card = typeof id === "string" ? state.cardInstances[id] : undefined;
+    if (
+      card?.zone.side === "corp" &&
+      card.zone.zone === "serverRoot" &&
+      card.faceup &&
+      !card.rezzed
+    ) {
+      const definition = CARD_DEFINITIONS_BY_ID[card.definitionId];
+      if (definition)
+        return {
+          cardDefinitionId: definition.id,
+          title: definition.title,
+          corpRootExposedOnInstall: true,
+        };
     }
   }
   const revealsCard =

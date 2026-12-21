@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Afreet can host up to 3 MU of programs. Hosted programs use Afreet's hosting capacity instead of Runner MU. All icebreakers hosted on Afreet have their strength reduced by 1. If Afreet leaves play, trash all programs hosted on it.",
     localizations: {
+      fr: {
+        title: "Ifrit",
+        rulesText:
+          "« Ifrit » peut héberger jusqu’à 3 MU de programmes. Les programmes hébergés utilisent la capacité d’hébergement d’« Ifrit » plutôt que les MU du Runner. Tous les brise-glaces hébergés sur « Ifrit » ont -1 en force. Si « Ifrit » quitte le jeu, effacez tous les programmes qu’il héberge.",
+      },
       de: {
         title: "Afrit",
         rulesText:

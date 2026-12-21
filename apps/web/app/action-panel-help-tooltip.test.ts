@@ -9,12 +9,14 @@ describe("action panel help tooltip", () => {
     );
 
     const floatButtonSource = source.slice(
-      source.indexOf("export function ActionPanelFloatButton"),
+      source.indexOf("function ActionPanelModeToggle"),
       source.indexOf("export function PriorityWindowHoldToggle"),
     );
     expect(floatButtonSource).toContain('className="actionControlHelpTooltip"');
     expect(floatButtonSource).toContain('role="tooltip"');
-    expect(floatButtonSource).toContain('t("floatHelp")');
+    expect(floatButtonSource).toContain(
+      't(floating ? "dockHelp" : "floatHelp")',
+    );
     expect(floatButtonSource).toContain("aria-describedby");
     expect(floatButtonSource).not.toContain("title=");
   });
@@ -33,7 +35,13 @@ describe("action panel help tooltip", () => {
     expect(genericChoiceSource).toContain(
       "const label = choiceOptionPresentationLabel(",
     );
-    expect(genericChoiceSource).toContain("label={label}");
+    expect(genericChoiceSource).toContain(
+      "displayLabel={numeric ? String(option.value) : label}",
+    );
+    expect(genericChoiceSource).toContain(
+      "label={tooltip ? `${label}. ${tooltip}` : label}",
+    );
+    expect(genericChoiceSource).toContain("tooltipLabel: tooltip");
     expect(genericChoiceSource).toContain(
       'data-testid="generic-choice-button"',
     );

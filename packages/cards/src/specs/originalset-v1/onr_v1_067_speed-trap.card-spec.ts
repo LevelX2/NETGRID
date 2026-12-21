@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "[0]: Jack out before an upgrade or node takes effect. Use this ability only immediately after the Corp has rezzed that upgrade or node.",
     localizations: {
+      fr: {
+        title: "Radar de vitesse",
+        rulesText:
+          "[0]: Déconnectez-vous avant qu’une mise à niveau ou un nœud ne prenne effet. N’utilisez cette capacité qu’immédiatement après que la Corpo a rezzé cette mise à niveau ou ce nœud.",
+      },
       de: {
         title: "Tempofalle",
         rulesText:
-          "[0]: Stöpsle aus, bevor ein Upgrade oder Node wirkt. Nur unmittelbar nachdem die Korp diesen Node oder dieses Upgrade gerezzt hat.",
+          "[0]: Brich den Run ab, bevor ein Upgrade oder Node wirkt. Nur unmittelbar nachdem die Korp diesen Node oder dieses Upgrade gerezzt hat.",
       },
     },
   },

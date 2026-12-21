@@ -8,7 +8,7 @@ export type RunnerResourceLifecycleSignal = {
   lifecycleId: string;
   sourceCardInstanceId: string;
   definitionId: number;
-  phase: "retain" | "leave_play";
+  phase: "retain" | "leave_play" | "programme";
   actionIds: string[];
   rejectedActionIds?: string[];
   supportNeedId?: string;
@@ -17,7 +17,7 @@ export type RunnerResourceLifecycleSignal = {
   fundingGap?: number;
   fundingRouteActionIds?: string[];
   fundingRouteAssessment?: RunnerFundingRouteAssessment;
-  priorityClass: "P5";
+  priorityClass: "P3" | "P4" | "P5";
   value: number;
   evidenceCodes: string[];
 };

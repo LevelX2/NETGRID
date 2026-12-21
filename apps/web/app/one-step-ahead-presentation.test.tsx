@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -13,6 +14,10 @@ import {
 import { applyChoice } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
+  formatChronicleEffectItems,
+  formatChronicleEvent,
+} from "../features/chronicle/chronicle";
+import {
   choiceOptionPresentationLabel,
   choicePromptPresentationLabel,
 } from "./action-board-ui";
@@ -21,9 +26,16 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 const messages = { de, en, fr };
-it.each(["de", "en", "fr"] as const)(
-  "presents the real choice and rendered outcomes in %s from both sides",
-  (locale) => {
+it.each(
+  (["de", "en", "fr"] as const).flatMap((locale) =>
+    (["simple", "medium", "full"] as const).map((detailMode) => ({
+      locale,
+      detailMode,
+    })),
+  ),
+)(
+  "presents the real choice and rendered outcomes in $locale ($detailMode) from both sides",
+  ({ locale, detailMode }) => {
     const t = createTranslator({
       locale,
       messages: messages[locale],
@@ -44,15 +56,17 @@ it.each(["de", "en", "fr"] as const)(
       "remove",
       "decline",
       "no-tags",
+      "no-tags-empty",
       "empty",
       "tax",
       "replacement",
     ] as const) {
+      const empty = mode === "empty" || mode === "no-tags-empty";
       const { state, sources } = fixture({
-        tags: mode === "tax" || mode === "no-tags" ? 0 : 1,
+        tags: mode === "tax" || mode.startsWith("no-tags") ? 0 : 1,
         drawTax: mode === "tax",
         replacement: mode === "replacement",
-        ...(mode === "empty" ? { stackSize: 0 } : {}),
+        ...(empty ? { stackSize: 0 } : {}),
       });
       let pending = play(state, sources[0]!);
       const snapshots = [pending];
@@ -113,20 +127,20 @@ it.each(["de", "en", "fr"] as const)(
                 cardDetailsById={{}}
                 cardPresentationsById={titles}
                 displayMode="text-card"
-                detailMode="simple"
+                detailMode={detailMode}
                 cardLanguage="en"
                 onFocusCard={() => {}}
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(titles[CARD]!.title);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
           );
           if (mode === "remove" || mode === "decline" || mode === "no-tags")
             expect(text).toMatch(/3 (Karten gezogen|cards|cartes piochées)/);
-          if (mode === "empty")
+          if (empty)
             expect(text).not.toMatch(
               /3 (Karten gezogen|cards|cartes piochées)/,
             );
@@ -137,19 +151,36 @@ it.each(["de", "en", "fr"] as const)(
                 amount: 1,
               }).slice(0, -1),
             );
-          if (snapshot === snapshots.at(-1) && mode !== "no-tags")
+          if (
+            snapshot === snapshots.at(-1) &&
+            mode !== "tax" &&
+            mode !== "replacement"
+          ) {
+            expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
+            expect(html.match(/class="chronicleCardName/g)).toHaveLength(1);
+            const drawn =
+              state.runner.stack.length - snapshot.runner.stack.length;
+            const removal = t("details.removalResult", {
+              amount: state.runner.tags - snapshot.runner.tags,
+              remaining: snapshot.runner.tags,
+            });
             expect(text).toContain(
-              t(
-                mode === "decline"
-                  ? "details.onPlayTagsDeclined"
-                  : "details.onPlayTagsRemoved",
-                {
-                  subject: t(side === "runner" ? "actor.you" : "actor.runner"),
-                  source: titles[CARD]!.title,
-                  amount: mode === "decline" ? 0 : 1,
-                  remaining: snapshot.runner.tags,
-                },
-              ).slice(0, -1),
+              `${t("details.compactDraw", { amount: drawn })} · ${removal}`,
+            );
+            expect(text).not.toContain(
+              t("details.onPlayTagsOffered", {
+                source: titles[CARD]!.title,
+                amount: 1,
+              }).slice(0, -1),
+            );
+          } else if (snapshot === snapshots.at(-1))
+            expect(text).toContain(
+              t("details.onPlayTagsRemoved", {
+                subject: t(side === "runner" ? "actor.you" : "actor.runner"),
+                source: titles[CARD]!.title,
+                amount: 1,
+                remaining: snapshot.runner.tags,
+              }).slice(0, -1),
             );
           if (mode === "tax" && snapshot !== snapshots[0])
             expect(text).toContain(titles[CITY]!.title);
@@ -161,3 +192,24 @@ it.each(["de", "en", "fr"] as const)(
     }
   },
 );
+
+it("merges the actual draw and tag removal only for the played source", () => {
+  const { state, sources } = fixture({ stackSize: 1 });
+  const event = getPlayerView(
+    play(state, sources[0]!),
+    "runner",
+  ).publicEvents.at(-1)!;
+  expect(formatChronicleEvent(event, "runner").title).toContain(
+    "eine Karte gezogen und keine Tags entfernt",
+  );
+  expect(formatChronicleEffectItems(event, "runner")).toEqual([]);
+
+  const otherSource = structuredClone(event);
+  const removal = otherSource.publicPayload.resolvedEffects!.find(
+    (effect) => effect.kind === "remove_tags",
+  )!;
+  removal.sourceDefinitionId = CITY;
+  expect(formatChronicleEffectItems(otherSource, "runner")).toMatchObject([
+    { cardDefinitionId: CITY },
+  ]);
+});

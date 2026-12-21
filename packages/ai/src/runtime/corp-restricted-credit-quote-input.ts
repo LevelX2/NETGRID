@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import {
   CORP_RESTRICTED_CREDIT_ROUTE_QUOTE_VERSION,
   type AiDecisionInput,
@@ -31,7 +32,7 @@ export function collectCorpRestrictedCreditInstalledQuotes(
   for (const payout of payouts) {
     for (const server of input.playerView.servers) {
       for (const [actionType, cards] of [
-        ["rez_card", server.root],
+        ["rez_card", visibleInstalledRoot(server)],
         ["rez_ice", server.ice],
       ] as const) {
         for (const card of cards) {
@@ -78,7 +79,7 @@ export function sanitizeCorpRestrictedCreditRouteQuotes(
       (server) => server.id === consumer.serverId,
     );
     const card = (
-      consumer.actionType === "rez_ice" ? server?.ice : server?.root
+      consumer.actionType === "rez_ice" ? server?.ice : visibleInstalledRoot(server)
     )?.find((entry) => entry.instanceId === consumer.sourceCardInstanceId);
     const numbers = [
       q.payoutCredits,

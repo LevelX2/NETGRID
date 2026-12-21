@@ -28,21 +28,25 @@ export type OnPlayCardAbilityCostImplementation =
 export type CardConditionImplementation =
   | { kind: "source_fort_no_successful_run_last_runner_turn" }
   | { kind: "corp_installed_ice_last_turn" }
+  | { kind: "corp_has_installed_unrezzed_ice" }
+  | { kind: "corp_has_installed_ice_with_strain" }
   | { kind: "all_of"; conditions: readonly CardConditionImplementation[] }
   | { kind: "credit_pool_at_least"; side: "corp" | "runner"; amount: number }
   | { kind: "corp_general_credits_at_most"; amount: number }
   | { kind: "runner_is_tagged" }
   | { kind: "runner_tags_at_least"; amount: number }
   | { kind: "source_has_hosted_credits" }
+  | { kind: "source_has_no_hosted_credits" }
   | { kind: "source_has_advancement_counters"; minimum: number }
   | { kind: "runner_attempted_run_last_turn"; minimumRuns: number }
   | { kind: "runner_attempted_run_this_game"; minimumRuns: number }
+  | { kind: "runner_accessed_unscored_agenda_this_turn" }
   | { kind: "runner_trashed_node_last_turn" }
   | { kind: "runner_trashed_advertisement_this_turn" }
   | { kind: "runner_trashed_transactions_this_turn" }
   | { kind: "runner_installed_resource_last_turn" }
-  /** Completed program/hardware installation from heap or an own face-up spare-parts area. */
-  | { kind: "runner_reinstalled_card_this_turn" }
+  /** Completed program/hardware installation from any origin during this turn. */
+  | { kind: "runner_installed_program_or_hardware_this_turn" }
   | { kind: "runner_damaged_during_last_three_actions" }
   | {
       kind: "runner_liberated_agenda_subtype_this_turn";
@@ -54,7 +58,7 @@ export type CardConditionImplementation =
     }
   | {
       kind: "runner_made_successful_run_on_server_this_turn";
-      server: Extract<ServerId, "hq" | "rd"> | "any_data_fort";
+      server: Extract<ServerId, "hq" | "rd" | "archives"> | "any_data_fort";
     }
   | { kind: "runner_made_successful_hq_and_rd_runs_this_turn" }
   | { kind: "corp_rezzed_black_ice_this_turn" }
@@ -105,15 +109,18 @@ export type CardAbilityCostImplementation =
     }
   | {
       kind: "source_counter";
-      counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
+      counterType: Extract<
+        CounterType,
+        "boon" | "remap" | "rebuild" | "quality" | "ldl"
+      >;
       amount: number;
       source: "source";
     }
   | {
-      /** One owned installed root or ICE card, including the source itself. */
+      /** One eligible installed card, bound to the exact approved instance. */
       kind: "trash_installed_card";
       amount: 1;
-      scope: "source_fort";
+      scope: "source_fort" | "runner_rig_resource";
     }
   | {
       kind: "trash_source";

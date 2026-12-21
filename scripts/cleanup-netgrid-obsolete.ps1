@@ -308,11 +308,7 @@ function Test-Branch($Entry) {
   if ($script:remoteBranchNames -contains $Entry.name) { return New-Result 'branch' $Entry.name 'skipped' 'Ein gleichnamiger Remote-Branch wird erhalten.' }
   $upstream = (Invoke-Git $script:repository @('for-each-ref', '--format=%(upstream)', $ref)).text
   if ($upstream -ne '') { return New-Result 'branch' $Entry.name 'skipped' 'Branch besitzt einen Upstream.' }
-  $lastUse = (Invoke-Git $script:repository @('reflog', 'show', '-1', '--format=%gD', '--date=unix', $ref)).text
-  if ($lastUse -notmatch '@\{([0-9]+)\}') { return New-Result 'branch' $Entry.name 'skipped' 'Letzte protokollierte Git-Nutzung ist nicht bestimmbar.' }
-  $lastUseUtc = ([datetime]'1970-01-01T00:00:00Z').ToUniversalTime().AddSeconds([double]$Matches[1])
-  if ($lastUseUtc -gt [datetime]::UtcNow.AddDays(-3)) { return New-Result 'branch' $Entry.name 'skipped' 'Letzte protokollierte Git-Nutzung liegt weniger als drei Tage zurück.' }
-  return New-Result 'branch' $Entry.name 'ready' 'In main integriert, kein Remote/Upstream, seit mindestens drei Tagen keine protokollierte Git-Nutzung.'
+  return New-Result 'branch' $Entry.name 'ready' 'Vollständig in main integriert, nirgends ausgecheckt und ohne Upstream oder gleichnamigen Remote-Branch.'
 }
 
 if (-not (Test-Path -LiteralPath $PlanPath -PathType Leaf)) { throw "NETGRID_CLEANUP_PLAN_MISSING: $PlanPath" }

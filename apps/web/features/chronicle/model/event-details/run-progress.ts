@@ -1,0 +1,361 @@
+import { FORGED_ACTIVATION_ORDERS_ID } from "../card-ids";
+import type { EventDetailContext } from "../event-detail-context";
+import { type CardDefinitionId } from "@netgrid/shared";
+import { type ChronicleDetail } from "../detail-types";
+import { publicCardPresentation } from "../../../cards/public-card-presentation";
+
+export function postPassDerezDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { t, action, n, s, d, b, sourceId, name, say } = facts;
+  if (
+    action === "trigger_ability" &&
+    s("runnerUtilityAbility") === "derez_fully_broken_passed_ice"
+  ) {
+    const ice = d("targetIceDefinitionId", "targetCardDefinitionId");
+    const trashed = b("sourceTrashed") === true;
+    const amount = n("paidCredits");
+    if (
+      !sourceId ||
+      !ice ||
+      n("derezzedCount") !== 1 ||
+      (trashed
+        ? b("enteredMaintenance") === true
+        : b("enteredMaintenance") !== true ||
+          amount === undefined ||
+          !Number.isSafeInteger(amount) ||
+          amount < 0)
+    )
+      throw Error("chronicle_post_pass_derez_result_missing");
+    return say(
+      trashed ? "postPassDerezTrashed" : "postPassDerezMaintained",
+      {
+        target: name(ice) ?? t("card.unknown"),
+        ...(trashed ? {} : { amount: amount! }),
+      },
+      undefined,
+      "run",
+    );
+  }
+}
+
+export function rezSubtypeDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const { context, subject, action, s, d, b, name, say, detail } = facts;
+  if (b("rezSubtypeChosen") === true || b("rezSubtypeChoiceOpened") === true) {
+    const openedId = d("rezSubtypeChoiceCardDefinitionId");
+    const openedSource = name(openedId);
+    if (b("rezSubtypeChoiceOpened") === true && (!openedId || !openedSource))
+      throw new Error("chronicle_rez_subtype_choice_binding_missing");
+    const choiceSubtype = (
+      id: CardDefinitionId | undefined,
+      subtype: string,
+    ) => {
+      const setId = publicCardPresentation(
+        id,
+        context.cardPresentationsById,
+      )?.setId;
+      return detail(
+        setId === "maintenance-window"
+          ? `maintenance_subtype_${subtype}`
+          : `subtype_${subtype}`,
+      );
+    };
+    const choiceValues = {
+      source: openedSource!,
+      wall: choiceSubtype(openedId, "wall"),
+      sentry: choiceSubtype(openedId, "sentry"),
+      codeGate: choiceSubtype(openedId, "code_gate"),
+    };
+    const opened = openedSource
+      ? detail("rezSubtypeChoiceOpened", { subject, ...choiceValues })
+      : undefined;
+    if (b("rezSubtypeChosen") === true) {
+      const selectedId = d("selectedSubtypeCardDefinitionId");
+      const selectedSource = name(selectedId);
+      const subtype = s("selectedSubtype");
+      if (
+        !selectedId ||
+        !selectedSource ||
+        !subtype ||
+        !["wall", "sentry", "code_gate"].includes(subtype)
+      )
+        throw new Error("chronicle_rez_subtype_result_binding_missing");
+      const label = choiceSubtype(selectedId, subtype);
+      return {
+        ...say(
+          action === "rez_card" ? "rezSubtypeRezzed" : "rezSubtypeChosen",
+          { source: selectedSource, subtype: label },
+          opened,
+        ),
+        cardDefinitionId: selectedId,
+        cardTitle: selectedSource,
+        chips: [selectedSource, label],
+      };
+    }
+    return {
+      ...say("rezSubtypeChoiceOpened", choiceValues),
+      cardDefinitionId: openedId!,
+      cardTitle: openedSource!,
+      chips: [openedSource!],
+    };
+  }
+}
+
+export function rezAndTrashDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const {
+    server,
+    ability,
+    hidden,
+    n,
+    s,
+    d,
+    sourceId,
+    name,
+    target,
+    known,
+    say,
+  } = facts;
+  if (ability === "force_rez_or_trash_ice") {
+    const source = name(FORGED_ACTIVATION_ORDERS_ID);
+    if (!source) throw Error("chronicle_forced_rez_source_unbound");
+    return say(
+      s("corpDecision") === "rez_ice"
+        ? "forcedRez"
+        : s("corpDecision") === "trash_ice"
+          ? "forcedTrash"
+          : "forcedRezTarget",
+      {
+        source,
+        location: s("targetIcePositionLabel", "targetServerLabel") ?? server,
+        amount: known(n("rezCostPaid")),
+      },
+    );
+  }
+  if (
+    hidden === "aardvark_rez_trash_worm" ||
+    hidden === "aardvark_declined_worm_use"
+  )
+    return say(
+      hidden === "aardvark_rez_trash_worm" ? "aardvarkRez" : "aardvarkDeclined",
+      {},
+      undefined,
+      "run",
+    );
+  if (hidden === "v162_priority_requisition_free_rez")
+    return say("priorityRez", {
+      target: name(d("priorityRequisitionTargetDefinitionId")) ?? target,
+      amount: known(n("rezCostPaid")),
+    });
+  if (ability === "successful_hq_run_pay_rez_cost_trash_rezzed_ice")
+    return say(
+      sourceId === undefined ? "paidIceTrashTarget" : "paidIceTrash",
+      {
+        amount: known(n("rezCostPaid")),
+        location: s("targetServerLabel") ?? server,
+      },
+      undefined,
+      "run",
+    );
+}
+
+export function passAndRunContinuationDetail(
+  facts: EventDetailContext,
+): ChronicleDetail | undefined {
+  const {
+    context,
+    subject,
+    server,
+    t,
+    action,
+    ability,
+    hidden,
+    n,
+    s,
+    d,
+    b,
+    sourceId,
+    name,
+    source,
+    target,
+    known,
+    say,
+    detail,
+    roll,
+  } = facts;
+  if (s("corpPostPassIceAbility") === "return_passed_ice_to_hq")
+    return say(
+      s("decision") === "return_to_hq"
+        ? "postPassReturned"
+        : s("decision") === "pay"
+          ? "postPassPaid"
+          : "postPassLeft",
+      { amount: known(n("paidCredits", "paymentAmount")) },
+      undefined,
+      "run",
+    );
+  if (s("postPassFutureStrengthAbility") === "cancel_future_ice_strength_bonus")
+    return say(
+      s("decision") === "pay"
+        ? "futureStrengthPrevented"
+        : "futureStrengthAllowed",
+      {
+        amount: known(n("paidCredits", "paymentAmount")),
+        strength: known(n("strengthBonusAmount")),
+      },
+      undefined,
+      "run",
+    );
+  if (b("temporaryEncounterTrashed") === true)
+    return say(
+      b("successfulRunFinalizedAfterIntervention") === true
+        ? "temporaryEncounterFinished"
+        : "temporaryEncounterRunEnded",
+      { ice: name(d("temporaryIceDefinitionId")) ?? target },
+      undefined,
+      "run",
+    );
+  if (
+    action === "continue_run" &&
+    (b("socialEngineeringAutoPassedIce") === true ||
+      (b("autoPassChosenIce") === true && sourceId === 323))
+  )
+    return say(
+      "socialAutoPass",
+      {
+        number:
+          n("chosenIcePosition") === undefined
+            ? known(undefined)
+            : n("chosenIcePosition")! + 1,
+      },
+      undefined,
+      "run",
+    );
+  if (b("passIceTrashProgramPrompt") === true)
+    return say(
+      "passProgramTrashChoice",
+      { count: known(n("passIceTrashProgramCandidateCount")) },
+      undefined,
+      "run",
+    );
+  if (
+    hidden === "v1922_viral_15_program_trash" ||
+    (sourceId === 488 && n("programTrashCount") !== undefined)
+  )
+    return say(
+      "viralProgramTrashed",
+      {
+        card: name(d("trashedCardDefinitionId")) ?? s("trashedTitle") ?? target,
+        count: known(n("programTrashCount")),
+      },
+      undefined,
+      "run",
+    );
+  if (action === "jack_out") {
+    const number = n("jackOutIcePosition");
+    const titleKey =
+      number !== undefined
+        ? "event.runJackedOutBeforeIce"
+        : b("jackOutBeforeAccess") === true
+          ? "event.runJackedOutBeforeAccess"
+          : "event.runJackedOut";
+    return {
+      title: t(titleKey, { subject, server, number: known(number) }),
+      description: detail(
+        ability === "viral_15_jack_out_tax"
+          ? "viralJackOut"
+          : (n("jackOutAdditionalCost") ?? 0) > 0
+            ? "jackOutPaidNoAccess"
+            : "jackOutNoAccess",
+        { server, amount: known(n("jackOutAdditionalCost")) },
+      ),
+    };
+  }
+  if (ability === "rio_de_janeiro_passed_ice") {
+    const ice = name(d("passedIceDefinitionId"));
+    const number = n("passedIcePosition");
+    const location =
+      number === undefined
+        ? (ice ?? t("card.unknown"))
+        : ice
+          ? t("details.numberedNamedIce", { number, ice })
+          : t("details.numberedIce", { number });
+    const ended = b("rioRunEnded") === true;
+    return {
+      ...say(
+        "rio",
+        {
+          ice: location,
+          roll: known(roll),
+          outcome: detail(ended ? "runEnded" : "runContinues"),
+        },
+        undefined,
+        "run",
+      ),
+      importance: ended ? "critical" : "important",
+    };
+  }
+  if (n("vacuumLinkDieRoll", "rezzedIceRewindDieRoll") !== undefined)
+    return say(
+      b("vacuumLinkRewindApplied") === true ||
+        b("rezzedIceRewindApplied") === true
+        ? "vacuumRewind"
+        : "vacuumNoRewind",
+      {
+        roll: n("vacuumLinkDieRoll", "rezzedIceRewindDieRoll")!,
+        back: known(
+          n("vacuumLinkRewindRezzedIceBack", "rezzedIceRewindRezzedIceBack"),
+        ),
+        position:
+          n("vacuumLinkTargetIceIndex", "rezzedIceRewindTargetIceIndex") ===
+          undefined
+            ? known(undefined)
+            : n("vacuumLinkTargetIceIndex", "rezzedIceRewindTargetIceIndex")! +
+              1,
+      },
+      undefined,
+      "run",
+    );
+  if (ability === "startup_immolator_trash_ice")
+    return say(
+      "startupImmolator",
+      {
+        ice:
+          name(d("targetIceDefinitionId", "trashedCardDefinitionId")) ?? target,
+        amount: known(n("rezCostPaid")),
+      },
+      undefined,
+      "run",
+    );
+  if (s("runnerUtilityAbility") === "i_spy_put_spy_counter")
+    return say("iSpy", {}, detail("iSpyVisibility", { server }), "run");
+  if (action === "rez_ice" && b("oliviaSalazarTemporaryDerez") === true)
+    return say(
+      "oliviaRez",
+      {
+        card: context.cardTitle ?? s("title") ?? source,
+        amount: known(n("rezCostPaid")),
+        cost: known(n("oliviaSalazarRezCostBase")),
+      },
+      undefined,
+      "run",
+    );
+  if (action === "rez_ice" && s("selectedSubtypesAfterRez"))
+    return say(
+      "variableRez",
+      {
+        card: context.cardTitle ?? s("title") ?? source,
+        amount: known(n("rezCostPaid")),
+        extra: known(n("variableRezAdditionalCost")),
+        subtype: s("selectedSubtypesAfterRez")!
+          .split(",")
+          .map((v) => t(`details.subtype_${v}`))
+          .join(" / "),
+      },
+      undefined,
+      "run",
+    );
+}

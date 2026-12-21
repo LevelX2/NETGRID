@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Trace 4 - If trace is successful, end the run and trash a program, and Runner cannot run again until Runner takes an action to pay [1].",
     localizations: {
+      fr: {
+        title: "Tempête de fragmentation",
+        rulesText:
+          "[Subroutine] Trace 4 - Si la Trace réussit, mettez fin au piratage et effacez un programme. Le Runner ne peut plus effectuer de piratage avant d’avoir consacré une action à payer [1].",
+      },
       de: {
         title: "Fragmentierungssturm",
         rulesText:

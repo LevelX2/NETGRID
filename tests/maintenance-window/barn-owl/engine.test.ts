@@ -1,3 +1,4 @@
+import { localizedCardText } from "../../fixtures/card-localizations";
 import { expect, it } from "vitest";
 import {
   applyAction,
@@ -21,21 +22,23 @@ import {
   assertReplay,
 } from "./fixture";
 
-it("registers the approved bilingual Common and revalidates the native four-credit rez", () => {
+it("registers the localized Common with its printed rez cost and subroutines", () => {
   expect(() => finalizeCardSpec(cardSpec)).not.toThrow();
   const view = getPublicCardView(BARN_OWL)!;
-  expect(Object.keys(view.localizations!).sort()).toEqual(["de", "en"]);
+  expect(view.localizations).toMatchObject({
+    de: localizedCardText,
+    en: localizedCardText,
+    fr: localizedCardText,
+  });
   expect(view.localizations!.de).toMatchObject({
     title: "Schleiereule",
     flavorText: cardSpec.text.localizations.de.flavorText,
-    rulesText:
-      "→ Aufspüren 4: Bei Erfolg erhält der Runner 1 Tag.\n→ Beende den Run.",
+    rulesText: cardSpec.text.localizations.de.rulesText,
   });
   expect(view.localizations!.en).toMatchObject({
     title: "Barn Owl",
     flavorText: cardSpec.text.flavorText,
-    rulesText:
-      "→ Trace 4: If successful, the Runner takes 1 tag.\n→ End the run.",
+    rulesText: cardSpec.text.rulesText,
   });
   for (const text of Object.values(view.localizations!))
     expect(text.subtitle).toBeUndefined();
@@ -53,6 +56,9 @@ it("registers the approved bilingual Common and revalidates the native four-cred
       { type: "end_the_run" },
     ],
   });
+});
+
+it("revalidates the native four-credit rez", () => {
   const f = fixture();
   expect(f.state.corp.credits).toBe(f.beforeRez.corp.credits - 4);
   expect(

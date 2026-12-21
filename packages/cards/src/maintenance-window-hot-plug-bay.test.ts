@@ -13,7 +13,14 @@ describe("normal Hot-Plug Bay CardSpec", () => {
       cardType: "hardware",
     });
     expect(finalized.text.localizations?.de?.title).toBe("Wechselschacht");
-    expect(finalized.engine.characteristics.numeric.installCost).toBe(3);
+    expect(finalized.engine.characteristics.numeric.installCost).toBe(5);
+    expect(finalized.engine.fortRunWindows).toMatchObject([
+      {
+        kind: "install_grip_program_before_encounter",
+        installCost: "normal",
+        creditDiscount: 3,
+      },
+    ]);
     expect(finalized.engine.unique).toEqual({
       kind: "unique_by_title",
       controller: "runner",

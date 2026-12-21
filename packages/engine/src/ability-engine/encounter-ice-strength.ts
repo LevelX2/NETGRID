@@ -1,3 +1,4 @@
+import { filterIceStrengthIncrease } from "./encounter-rolled-ice-subtype";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -220,7 +221,7 @@ export function encounterIceStrengthBonusFor(
       side === "runner" &&
       runnerIceStrengthReductionsIgnored(state, iceId)
         ? 0
-        : record.amount)
+        : filterIceStrengthIncrease(state, iceId, record.amount))
     );
   }, 0);
 }

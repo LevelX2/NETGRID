@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Swap a piece of unrezzed ice on this fort with an ice card stored in HQ. The new ice card comes into play concealed. Use this ability only once during each run on this fort.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     localizations: {
+      fr: {
+        title: "Réseau urbain de Singapour",
+        rulesText:
+          "Échangez une glace non rezzée qui protège ce fort contre une glace du HQ. La nouvelle glace entre en jeu face cachée. N’utilisez cette capacité qu’une fois pendant chaque piratage de ce fort.\n\n(Rezzez une région dès que vous l’installez. N’installez une région que si vous pouvez payer son coût de rez. Une seule région peut être installée par fort. Effacez les régions plus anciennes.)",
+      },
       de: {
         title: "Stadtnetz Singapur",
         rulesText:

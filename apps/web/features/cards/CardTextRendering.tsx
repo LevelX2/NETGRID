@@ -2,7 +2,7 @@ import { type CardDefinitionId } from "@netgrid/shared";
 import {
   isGeneratedCardImageId,
   isFullCardImageId,
-} from "../../app/card-image-manifest";
+} from "./card-image-manifest";
 
 export function rulesTextLines(text: string): string[] {
   return text
@@ -108,8 +108,6 @@ function CardImageOverlay({
   kindLabel,
   rulesText,
   cost,
-  setBadgeLabel,
-  setBadgeTitle,
   variantClassName,
   className,
   maxLines = 2,
@@ -118,8 +116,6 @@ function CardImageOverlay({
   kindLabel: string;
   rulesText?: string;
   cost?: number;
-  setBadgeLabel?: string;
-  setBadgeTitle?: string;
   variantClassName?: string;
   className?: string;
   maxLines?: number;
@@ -141,11 +137,6 @@ function CardImageOverlay({
       <span className="hardwareImageOverlayTop">
         <span className="hardwareImageOverlayName">{title}</span>
       </span>
-      {setBadgeLabel ? (
-        <span className="hardwareImageOverlaySetBadge" title={setBadgeTitle}>
-          {setBadgeLabel}
-        </span>
-      ) : null}
       {cost != null ? (
         <span className="hardwareImageOverlayCost">{cost}</span>
       ) : null}
@@ -172,16 +163,12 @@ export function HardwareImageOverlay({
   title,
   rulesText,
   installCost,
-  setBadgeLabel,
-  setBadgeTitle,
   className,
   maxLines = 2,
 }: {
   title: string;
   rulesText?: string;
   installCost?: number | null | undefined;
-  setBadgeLabel?: string;
-  setBadgeTitle?: string;
   className?: string;
   maxLines?: number;
 }) {
@@ -192,8 +179,6 @@ export function HardwareImageOverlay({
       maxLines={maxLines}
       {...(rulesText ? { rulesText } : {})}
       {...(installCost != null ? { cost: installCost } : {})}
-      {...(setBadgeLabel ? { setBadgeLabel } : {})}
-      {...(setBadgeTitle ? { setBadgeTitle } : {})}
       {...(className ? { className } : {})}
     />
   );
@@ -203,16 +188,12 @@ export function OperationImageOverlay({
   title,
   rulesText,
   cost,
-  setBadgeLabel,
-  setBadgeTitle,
   className,
   maxLines = 2,
 }: {
   title: string;
   rulesText?: string;
   cost?: number | null | undefined;
-  setBadgeLabel?: string;
-  setBadgeTitle?: string;
   className?: string;
   maxLines?: number;
 }) {
@@ -224,8 +205,6 @@ export function OperationImageOverlay({
       maxLines={maxLines}
       {...(rulesText ? { rulesText } : {})}
       {...(cost != null ? { cost } : {})}
-      {...(setBadgeLabel ? { setBadgeLabel } : {})}
-      {...(setBadgeTitle ? { setBadgeTitle } : {})}
       {...(className ? { className } : {})}
     />
   );

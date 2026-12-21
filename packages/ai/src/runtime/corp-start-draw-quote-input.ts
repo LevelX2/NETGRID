@@ -16,11 +16,15 @@ export function sanitizeCorpStartDrawQuote(
     quote.sourceCardInstanceId.length === 0 ||
     choice.source !==
       `scored_agenda.start_draw_choice:${quote.sourceCardInstanceId}:${stateVersion}` ||
-    ![
-      quote.additionalDrawCount,
-      quote.committedDrawCount,
-      quote.mandatoryDrawCount,
-    ].every((n) => Number.isSafeInteger(n) && n > 0) ||
+    !Number.isSafeInteger(quote.additionalDrawCount) ||
+    quote.additionalDrawCount <= 0 ||
+    ![quote.committedDrawCount, quote.mandatoryDrawCount].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    ) ||
+    (quote.franchiseCounters !== undefined &&
+      (!Number.isSafeInteger(quote.franchiseCounters) ||
+        quote.franchiseCounters < 1 ||
+        quote.additionalDrawCount !== 1)) ||
     quote.committedDrawCount < quote.mandatoryDrawCount
   )
     return undefined;
@@ -30,5 +34,8 @@ export function sanitizeCorpStartDrawQuote(
     additionalDrawCount: quote.additionalDrawCount,
     committedDrawCount: quote.committedDrawCount,
     mandatoryDrawCount: quote.mandatoryDrawCount,
+    ...(quote.franchiseCounters !== undefined
+      ? { franchiseCounters: quote.franchiseCounters }
+      : {}),
   };
 }

@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "At the start of each encounter with Juniper Samurai, count the total number of installed programs and hardware cards. X is half that number, rounded down. For that encounter, Juniper Samurai gets +X strength and has X “-> End the run.” subroutines.",
     localizations: {
+      fr: {
+        title: "Samouraï Juniper",
+        rulesText:
+          "Au début de chaque rencontre avec Samouraï Juniper, comptez tous les programmes et matériels installés. X est la moitié de ce nombre, arrondie à l’inférieur. Pour cette rencontre, Samouraï Juniper gagne +X en force et possède X routines dont le texte est « Mettez fin au piratage. »",
+      },
       de: {
         title: "Juniper Samurai",
         rulesText:
-          "Bestimme zu Beginn jeder Begegnung mit Juniper Samurai die Gesamtzahl installierter Programme und Hardwarekarten. X ist die Hälfte dieser Zahl, abgerundet. Für diese Begegnung erhält Juniper Samurai +X Stärke und hat X Subroutinen „-> Beende den Run.“.",
+          "Zähle zu Beginn jeder Begegnung mit Juniper Samurai alle installierten Programme und Hardwarekarten. X ist die Hälfte dieser Zahl, abgerundet. Für diese Begegnung erhält Juniper Samurai +X Stärke und X Subroutinen mit dem Text „Beende den Run.“",
       },
     },
   },

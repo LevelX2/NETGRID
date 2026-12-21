@@ -36,7 +36,10 @@ länger, liefert die Prüfung keinen Status. Das Launcherprotokoll zeigt dann
 unter Umständen `serverReady=True`, `webReady=True` und
 `browserReady=False`, obwohl die Netzwerkfreigabe korrekt ist.
 
-Für die Diagnose zusätzlich `%TEMP%\netgrid\web.log` auf Kompilierungszeiten
+Das [Protokollverzeichnis](netgrid-cleanup.md#builds-caches-und-diagnoseausgaben)
+steht in der Ausgabe von `node scripts/netgrid-work.mjs dev` unter `diagnostics`.
+Ohne konfigurierten Arbeitsordner gilt `%TEMP%\netgrid`.
+Für die Diagnose zusätzlich `web.log` auf Kompilierungszeiten
 und Fehler prüfen. Nach abgeschlossenem Webaufbau den regulären Starter
 erneut ausführen und Origin-Freigabe, HTML-Serverbindung sowie identische
 Web-/Server-/Checkout-Buildkennungen prüfen. Ein erfolgreicher Lauf meldet
@@ -47,7 +50,7 @@ Web-/Server-/Checkout-Buildkennungen prüfen. Ein erfolgreicher Lauf meldet
 Die Desktopverknüpfung für den Entwicklungsbetrieb (lokal
 „NETGRID Entwicklung - Starten“) ruft
 `scripts/start-netgrid.ps1` auf. Startdiagnosen stehen unter
-`%TEMP%\netgrid\launcher.log` und `%TEMP%\netgrid\server.log`.
+`launcher.log` und `server.log` im selben Protokollverzeichnis.
 Bei einem Serverstartfehler erklärt der Startdialog bekannte Schemafehler
 mit einem passenden nächsten Schritt. Er wertet ausschließlich neue
 Serverlogausgaben dieses Startversuchs aus und verändert keine Daten.
@@ -115,7 +118,9 @@ unverändert und werden in der Maintenance nebeneinander angezeigt. Im
 einfachen Modus angelegte Profile erhalten derzeit einen automatisch
 erzeugten `local_…`-Anmeldenamen; beim späteren Wechsel zu `protected` ist
 genau dieser in der Maintenance sichtbare Name zu verwenden.
-Das Maintenance-Passwort ist unabhängig von allen Spielerpasswörtern.
+Ein eigenständiges lokales Maintenance-Passwort bleibt vom Spielerpasswort
+getrennt. Bei Wartung mit einer passwortgeschützten Admin-Sitzung gilt
+das Kontopasswort für die Bestätigung sensibler Vorgänge.
 
 Die Maintenance bietet aus `invite_only` beide lokalen Zielmodi an. Für
 `protected` werden ausschließlich aktive Profile mit Passwörtern übermittelt;
@@ -152,23 +157,64 @@ Browseranmeldung. Ein erneuter Bootstrap wird serverseitig abgewiesen.
 
 ## Einladungen und Resets
 
-Administratoren erzeugen Einladungen und Resetlinks über die Accountoberfläche
-beziehungsweise die geschützten Admin-Endpunkte. Für eine lokale
-Betreiberoperation stehen zusätzlich zur Verfügung:
+Bei **NETGRID Lokal/LAN** und auf dem **NETGRID-Webserver** gilt im Modus
+`invite_only` derselbe Ablauf. Unter **Profil → Administration** kann der
+Administrator eine private Notiz mit bis zu 160 Zeichen eintragen und
+**Einladung erstellen** wählen. **Link kopieren** und **Code kopieren**
+geben zwei Wege zu derselben Registrierung. Vor dem Verlassen der Ansicht
+einen davon sichern. Wer den Code erhält, kann ihn einmal einlösen.
+Die Notiz bleibt in der Verwaltung des Ausstellers. Die Liste zeigt Status
+und Erstellungszeit, nach der Einlösung auch Anmeldenamen und Zeitpunkt.
+
+Der Link öffnet die Registrierung mit eingetragenem Code. Für die manuelle
+Eingabe lokal unter **Account → Konto erstellen** den Code einfügen, auf
+dem Webserver **Einladung einlösen** wählen. Der Spieler wählt seinen
+Anmeldenamen und kann den damit vorbelegten Anzeigenamen ändern. Danach
+gibt er das Passwort zweimal ein. Der Anmeldename muss innerhalb der
+Installation nach Normalisierung und unabhängig von Groß- und Kleinschreibung
+eindeutig sein. Bei einem Konflikt bleibt der Code gültig. Erst die
+erfolgreiche Registrierung erstellt das Konto und verbraucht die Einladung
+in derselben Transaktion.
+
+Bei **NETGRID Lokal/LAN** bleibt die Passwortwiederherstellung beim
+Administrator. Unter **Passwort-Reset** erzeugt er mit dem Anmeldenamen
+einen einmaligen Link und den zugehörigen Code. Die lokalen Modi `simple`
+und `protected` behalten ihren eigenen Zugang ohne Einladung.
+
+Neue Einladungen in beiden Installationen erzeugen einen unbefristeten
+Einmallink. In `account_registration_invites` bedeutet `expires_at IS NULL`
+unbefristet. Die Umstellung bestehender Tabellen erfordert SQLite mit
+`ALTER COLUMN expires_at DROP NOT NULL` (geprüft mit SQLite 3.54.1).
+Nur noch gültige offene Einladungen verlieren ihre Frist. ID, HMAC und
+Erstellungszeit bleiben erhalten. Die private Notiz steht in `admin_note`.
+Die Einlösung setzt `used_at` nur bei noch gültigem Link und verknüpft
+das neue Konto über `redeemed_by_account_id`.
+
+`GET /api/account/admin/invites` liefert dem angemeldeten Administrator
+nur eigene Einladungen ohne Rohwerte oder Hashes. Änderungen über
+`POST /api/account/admin/invites/<inviteId>/{block,unblock,delete}`
+prüfen Rolle, Origin, CSRF, Eigentümer und `expectedStatus`. Bei einem
+zwischenzeitlichen Statuswechsel die Übersicht nach HTTP 409 neu laden.
+Eine Löschung erfordert zusätzlich `confirmDelete: true`. So kann die
+Löschung eines offenen Links kein inzwischen registriertes Konto entfernen.
+Administratorkonten sind von diesen Aktionen ausgenommen.
+
+Auf der Konsole bezeichnet `--by` den Anmeldenamen des aktiven Administrators,
+der die Einladung in seiner Übersicht verwaltet. Die Notiz ist optional.
+Der Resetbefehl nimmt den Anmeldenamen des betroffenen Spielers entgegen.
 
 ```powershell
-corepack pnpm account:auth -- invite runner1 "Runner Eins"
+corepack pnpm account:auth -- invite --by admin "Freitagsrunde"
 corepack pnpm account:auth -- reset runner1
 ```
 
 Der jeweilige Rohwert wird genau einmal auf der Konsole ausgegeben. In SQLite
-liegt nur sein HMAC-Hash. Ein Invite ist standardmäßig 72 Stunden, ein Reset
-2 Stunden gültig und kann atomar nur einmal beansprucht werden.
+liegt nur sein HMAC-Hash. Ein Reset gilt standardmäßig zwei Stunden.
 
 ## Sicherheitsverhalten
 
-- Keine Registrierung im Deploymentprofil `private_internet` und keine
-  E-Mail-Erhebung in dieser Stufe.
+- Im Deploymentprofil `private_internet` ist die Registrierung nur mit
+  gültiger Einladung möglich. Bei `NETGRID_ACCOUNT_EMAIL=required` muss der Spieler zusätzlich seine E-Mail-Adresse bestätigen.
 - Browser erhalten den Session-Rohwert ausschließlich als `HttpOnly`-Cookie.
 - Login-, Invite- und Resetmutationen verlangen eine erlaubte Origin;
   eingeloggte Mutationen zusätzlich `X-NETGRID-CSRF`.
@@ -184,11 +230,22 @@ liegt nur sein HMAC-Hash. Ein Invite ist standardmäßig 72 Stunden, ein Reset
 
 ## Backup und Wiederherstellung
 
+Im Entwicklungsbetrieb verwenden der reguläre Serverstart, die lokalen
+Befehle `storage:backup`, `storage:restore`, `storage:optimize` sowie der
+lokale Transfer bei [eingerichtetem Arbeitsordner](netgrid-cleanup.md#lokale-arbeitsverzeichnisse-für-entwicklungsjobs)
+ein eigenes Verzeichnis pro Checkout unter `Backups/Runtime`. Den Pfad
+zeigt `node scripts/netgrid-work.mjs dev` unter `runtimeBackup`.
+`NETGRID_STORAGE_BACKUP_DIR` hat Vorrang. Die aktive SQLite-Datei, vorhandene
+Sicherungen und die Pfade installierter Versionen bleiben unverändert.
+Zur Wiederherstellung den vollständigen Pfad zum Ordner mit `manifest.json`
+angeben. Alte Sicherungsordner bleiben als explizite Quellen verwendbar.
+
 Vor einer SQLite-Schemamigration erzeugt die autoritative Storage-Kette ein
 Backup im konfigurierten Backupverzeichnis. Für manuelle Sicherung und Restore
 gelten dieselben konsistenten SQLite-Regeln wie im Storage-Runbook; die Tabellen
 `accounts`, `account_password_credentials`, `account_sessions`,
-`account_invites`, `account_reset_tokens`, `account_decks`,
+`account_invites`, `account_registration_invites`, `account_verified_emails`,
+`account_reset_tokens`, `account_decks`,
 `account_match_participants`, `account_game_results` und
 `account_series_results` müssen gemeinsam gesichert werden.
 
@@ -303,10 +360,107 @@ Größenwerte ausweisen. Vollständige Statistikantworten gehören nicht in Logs
   der privaten Account-Statistikbindung unabhängig.
   Historische Matches ohne Identitätskategorie werden als Gast behandelt.
 
-## Noch nicht enthalten
+## Einladungen per E-Mail
 
-Diese Alpha versendet keine E-Mails und besitzt weder E-Mail-Verifikation noch
-Self-Service-Recovery, Passkeys oder Zwei-Faktor-Authentisierung. Ein
-verlorenes Spielerpasswort wird lokal durch Maintenance zurückgesetzt. Eine
-Selbstregistrierung außerhalb des lokalen Deploymentprofils darf erst in
-einer späteren, separat gegateten Stufe aktiviert werden.
+Auf dem NETGRID-Webserver können Administratoren im Modus `invite_only` eine
+Empfängeradresse angeben und **Einladung per E-Mail senden** wählen.
+**Einladung erstellen** zeigt Link und Code ohne Versand an.
+Ohne SMTP-Konfiguration bleibt der manuelle Ablauf verfügbar.
+Die Mail enthält den Link und denselben Einmalcode als Text. Die Sprache
+folgt der Oberfläche des einladenden Administrators (DE/EN/FR).
+Die private Notiz bleibt in der Verwaltung. Der Link bleibt übertragbar.
+Bei aktivierter Bestätigung wählt der Spieler die Adresse für sein Konto
+selbst. Sie kann von der ursprünglichen Empfängeradresse abweichen.
+
+Die Administration legt die Einladung wie beim Kopieren an. Danach
+übergibt sie den Code, die Adresse und die Sprache im JSON-Body an
+`POST /api/account/admin/invites/email`. Der Server prüft Sitzung,
+Administratorrolle, Origin, CSRF, Anfragelimit, Aussteller und Gültigkeit.
+Er bildet die URL aus `NETGRID_WEB_BASE_URL` und dem Code. Die Einladung
+verwendet das Fragment `/#invite=…`. NETGRID Lokal/LAN bietet ausschließlich
+die manuelle Weitergabe an. Für den Link muss die LAN-Adresse vom Gerät des
+Empfängers erreichbar sein.
+
+Eine Bestätigung bedeutet, dass der SMTP-Server die Nachricht angenommen
+hat. Bei fehlender Bestätigung den Link kopieren oder in derselben Ansicht
+erneut senden. Wenn die Bestätigung unterwegs verloren ging, kann der
+Empfänger zwei Mails mit demselben Einmalcode erhalten. Der Code bleibt
+nur bis zur ersten erfolgreichen Registrierung verwendbar. Nach Verlassen
+der Ansicht steht der Rohwert wie bisher nicht mehr zur Verfügung.
+Der Einladungsversand selbst speichert keine Empfängeradresse.
+Die beteiligten Mailserver können sie in Warteschlangen und Logs führen.
+
+Für den Spielserver sind `NETGRID_SMTP_HOST`, `NETGRID_SMTP_PORT` und
+`NETGRID_SMTP_FROM` gemeinsam zu setzen. Optional bestimmt
+`NETGRID_SMTP_BOUNCE` den Umschlagabsender, sonst gilt die Absenderadresse.
+`NETGRID_SMTP_USER` und `NETGRID_SMTP_PASSWORD` nur gemeinsam in der
+geschützten Laufzeitkonfiguration hinterlegen. Port 465 verwendet direkt
+TLS. Auf anderen Ports verlangt der Client STARTTLS, außer bei der
+lokalen Übergabe an `127.0.0.1` oder `::1`. Eine unvollständige Einrichtung
+bricht den Serverstart mit `invalid_invitation_mail_config` ab.
+Die [VPS-Einstellungen](linux-release-output.md#postfix-für-einladungen)
+verwenden den lokalen Postfix ohne SMTP-Passwort.
+
+## E-Mail-Bestätigung und Passwort vergessen
+
+Im Profil `private_internet` mit `invite_only` wählt der Betreiber mit
+`NETGRID_ACCOUNT_EMAIL` einen der folgenden Modi.
+
+| Wert | Registrierung mit Einladung | Passwort zurücksetzen |
+| --- | --- | --- |
+| `off` (Standard) | Nur Spielername und Passwort | Über die Administration |
+| `optional` (NETGRID-VPS) | Adresse frei wählbar oder **Ohne E-Mail weiter** | Mit bestätigter Adresse selbst, sonst über die Administration |
+| `required` | Bestätigung vor dem Anlegen des Kontos erforderlich | Mit bestätigter Adresse selbst oder über die Administration |
+
+Ein Moduswechsel löscht keine Adressen. Bestehende Konten behalten Zugang.
+In beiden aktiven Modi können sie nachträglich eine Adresse bestätigen.
+Die Einladungsmail ist unabhängig von dieser Auswahl konfigurierbar.
+
+Dazu die [Linux-Anmeldung und den Mailversand](linux-release-output.md#postfix-für-einladungen)
+gemeinsam aktualisieren. Ein unbekannter Wert oder die Aktivierung ohne
+SMTP bzw. außerhalb des Internetprofils bricht den Start ab. Lokal bleibt
+die Passwortverwaltung bei der Administration.
+
+- **Registrierung mit E-Mail** – Einladung öffnen, Adresse angeben und den Link in
+  der E-Mail innerhalb von 30 Minuten öffnen. Anmeldename, Anzeigename und Passwort
+  werden erst dort festgelegt. Die Einladung bleibt bis zur erfolgreichen
+  Registrierung verfügbar. Eine neue Versandanforderung nach Ablauf der
+  Wartefrist entwertet den vorherigen Bestätigungslink. Bei Versandfehlern
+  die ursprüngliche Einladung erneut öffnen.
+- **Bestehende Konten** – Die Anmeldung bleibt möglich. Unter **Sicherheit**
+  die Adresse und das aktuelle Passwort eingeben und den achtstelligen
+  Code innerhalb von 15 Minuten bestätigen. Nach fünf Fehlversuchen ist ein
+  neuer Code erforderlich. Eine bestätigte Adresse gehört zu genau einem
+  Konto. Die Oberfläche zeigt den Bestätigungsstatus. Ein Adresswechsel
+  ist in diesem Ablauf nicht vorgesehen.
+- **Passwort vergessen?** – Auf der Anmeldeseite die bestätigte Adresse
+  eingeben. Die Antwort bleibt auch bei unbekannten oder gesperrten
+  Konten gleich. Nur aktive Konten mit bestätigter Adresse erhalten einen
+  einmaligen Link für eine Stunde. Nach dem Passwortwechsel verfallen
+  sämtliche offenen Rücksetzlinks und Sitzungen. Die Bestätigungsmail
+  enthält kein Passwort. Danach erneut anmelden. Bei fehlendem Zugriff
+  auf das Postfach bleibt der Reset durch die Administration möglich.
+
+Die Mail-Links nutzen `NETGRID_WEB_BASE_URL` und `/account-access` mit
+einem URL-Fragment. Der Browser entfernt das Fragment und sendet den
+Nachweis erst beim Absenden im POST-Body. Das Öffnen eines Links allein
+ändert keine Kontodaten. Die deutschsprachige Anmeldeseite und die
+Kontomails verwenden denselben SMTP-Dienst wie die Einladungen.
+
+Die Adressen werden in Kleinschreibung mit Konto-ID und Zeitpunkt in
+`account_verified_emails` gespeichert. Sie gehören zum eigenen Datenexport
+und werden bei der Kontolöschung entfernt. Bestätigungsnachweise liegen
+als HMAC zusammen mit der beantragten Adresse nur im Serverprozess.
+Nach einem Neustart eine neue Bestätigung anfordern. Rücksetzlinks
+verwenden die vorhandene Tabelle `account_reset_tokens`.
+
+Pro Adresse und Zweck gelten mindestens 60 Sekunden Abstand und höchstens
+vier Anfragen in einer Stunde, bei der Bestätigung zusätzlich pro Einladung
+bzw. Konto. Die Versandgrenzen gelten pro Serverprozess. Das private
+Ratenlimit erlaubt zehn POST-Anfragen unter `/api/account/email/` pro
+Client und Minute. Eine angenommene Anforderung garantiert keine Zustellung.
+Im Serverprotokoll nach `account_email_delivery_failed`,
+`account_email_binding_failed` oder `account_password_notification_failed`
+suchen. Weitere Zustellhinweise liefert das lokale Postfix-Protokoll.
+
+Passkeys und Zwei-Faktor-Authentisierung sind weiterhin offen.

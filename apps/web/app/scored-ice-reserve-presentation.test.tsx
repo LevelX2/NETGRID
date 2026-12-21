@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
@@ -8,6 +9,7 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
+import { actionPresentationText } from "../i18n/action-presentation";
 import {
   apply,
   applyChoices,
@@ -19,6 +21,7 @@ import {
 } from "../../../packages/engine/src/test-fixtures/scored-ice-reserve-fixture";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
 import { publicIceReserveChanges } from "../../../packages/engine/src/game/events/public-ice-reserve-context";
+import { CorpSparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import {
   choiceOptionPresentationLabel,
@@ -47,6 +50,10 @@ it.each(["de", "en", "fr"] as const)(
     for (const mode of ["free", "paid", "decline", "empty"] as const) {
       const f = scoredIceReserveFixture();
       let state = f.state;
+      const hqIce = f.targets[0]!;
+      removeFromAllZones(state, hqIce);
+      state.corp.hq.push(hqIce);
+      state.cardInstances[hqIce]!.zone = { side: "corp", zone: "hq" };
       const count = mode === "paid" ? 3 : 0;
       for (let i = 0; i < count; i++) {
         const c = Object.values(state.cardInstances).find(
@@ -75,7 +82,30 @@ it.each(["de", "en", "fr"] as const)(
         buildMatchPlayerOffer(getPlayerView(state, "corp")),
       ]) {
         const choice = view.pendingChoice!;
-        expect(choicePromptPresentationLabel(choice, locale)).toContain("2");
+        expect(choicePromptPresentationLabel(choice, locale)).toBe(
+          actionPresentationText(locale, "choicePromptIceReservePrepareHqOrArchives", {
+            amount: 2,
+          }),
+        );
+        const sameName = choice.options.filter(
+          (o) => o.metadata?.cardTitle === choice.options.find(
+            (candidate) => candidate.metadata?.iceReserveSourceZone === "hq",
+          )?.metadata?.cardTitle,
+        );
+        expect(sameName.length).toBeGreaterThanOrEqual(2);
+        for (const zone of ["hq", "archives"] as const) {
+          const option = sameName.find(
+            (candidate) => candidate.metadata?.iceReserveSourceZone === zone,
+          )!;
+          expect(option).toBeDefined();
+          expect(choiceOptionPresentationLabel(choice, option, locale, titles, view)).toBe(
+            actionPresentationText(
+              locale,
+              zone === "hq" ? "actionPrepareIceReserveHq" : "actionPrepareIceReserve",
+              { card: titles[491]!.title },
+            ),
+          );
+        }
         for (const option of choice.options) {
           const label = choiceOptionPresentationLabel(
             choice,
@@ -84,14 +114,25 @@ it.each(["de", "en", "fr"] as const)(
             titles,
             view,
           );
-          expect(label).toContain(titles[491]!.title);
+          if (option.card?.known) {
+            const id = option.card.definitionId;
+            if (id === undefined) throw Error("Known reserve ICE has no definition");
+            expect(label).toContain(titles[id]!.title);
+          } else {
+            expect(label).toContain(option.metadata!.cardTitle!);
+          }
           expect(label).not.toContain(titles[1243]!.title);
           expect(label).not.toMatch(/missing|undefined/);
         }
       }
-      expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
-        f.targets[0],
-      );
+      const runner = getPlayerView(state, "runner");
+      for (const view of [runner, buildMatchPlayerOffer(runner)]) {
+        const serialized = JSON.stringify(view);
+        expect(serialized).not.toContain(hqIce);
+        expect(serialized).not.toContain(f.targets[2]);
+        expect(serialized).not.toContain("iceReserveSourceZone");
+        expect(view.pendingChoice).toBeUndefined();
+      }
       state = applyChoices(
         state,
         "corp",
@@ -99,6 +140,29 @@ it.each(["de", "en", "fr"] as const)(
       );
       snapshots.push(state);
       if (mode !== "empty") {
+        for (const side of ["runner", "corp"] as const) {
+          const native = getPlayerView(state, side);
+          for (const view of [native, buildMatchPlayerOffer(native)]) {
+            const board = renderToStaticMarkup(
+              <IntlProvider
+                locale={locale}
+                messages={messages[locale]}
+                timeZone="UTC"
+              >
+                <CorpSparePartBoard view={view} />
+              </IntlProvider>,
+            );
+            expect(board).toContain(`data-host-card-id="${f.source}"`);
+            expect(board).not.toContain("special-zones");
+            const label = createTranslator({
+              locale,
+              messages: messages[locale],
+              namespace: "Board.hosted",
+            });
+            expect(board).toContain(label("spareParts", { count: 2 }));
+            expect(board.match(/data-reserve-card="true"/g)).toHaveLength(2);
+          }
+        }
         state = nextReserveTurn(state);
         snapshots.push(state);
         for (const view of [
@@ -120,7 +184,7 @@ it.each(["de", "en", "fr"] as const)(
             view,
           );
           expect(label).toContain(titles[491]!.title);
-          expect(label).toContain("HQ");
+          expect(label).toContain(locale === "fr" ? "QG" : "HQ");
           expect(label).toContain(
             (locale === "fr" ? "GLACE " : "ICE ") + (count + 1),
           );
@@ -168,17 +232,24 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
           );
           expect(JSON.stringify(events)).not.toContain(f.targets[2]);
+          expect(JSON.stringify(events)).not.toContain("iceReserveSourceZone");
           for (const event of events)
             for (const change of event.publicPayload.iceReserveChanges ?? []) {
-              const expected = t(`details.iceReserve_${change.status}`, {
+              const key = change.status === "preparation_opened"
+                ? "preparation_opened_hq_or_archives"
+                : change.status;
+              if (change.status === "preparation_opened")
+                expect(change.preparation).toEqual({ sources: "hq_or_archives", capacity: 2 });
+              const expected = t(`details.iceReserve_${key}`, {
+                capacity: 2,
                 source: titles[1243]!.title,
                 target: titles[491]!.title,
-                ...(change.serverId ? { server: "HQ" } : {}),
+                ...(change.serverId ? { server: locale === "fr" ? "QG" : "HQ" } : {}),
                 ...(change.credits === undefined
                   ? {}
                   : { credits: change.credits }),

@@ -1860,6 +1860,7 @@ describe("V1.7.2 Mechanikpaket F", () => {
       (action) =>
         action.type === "activated_card_ability" &&
         String(action.payload?.cardId) === danshiId &&
+        action.payload?.removeTagAmount === 3 &&
         sourceDefinition(state, action) === 370,
     );
     expect(state.runner.tags).toBe(tagsBefore - 3);

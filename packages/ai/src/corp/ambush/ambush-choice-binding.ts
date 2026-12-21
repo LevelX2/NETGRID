@@ -1,3 +1,6 @@
+import { currentVariableAccessDamageOption } from "./variable-access-damage-choice";
+import { projectKnownCorpCardAccessEffect } from "../../runtime/known-corp-card-access-effect-projection";
+import { visibleAccessTrashTargetCards } from "./corp-access-installed-trash-choice";
 import {
   accessTargetExpiryMatchesCurrentInput,
   currentPaidAccessEffect,
@@ -28,6 +31,35 @@ export function selectedCorpAccessPaymentOptionsFromAmbushPlan(
     | { kind?: unknown; signal?: CorpAmbushSignal }
     | undefined;
   const binding = moduleState?.signal?.accessPaymentChoiceBinding;
+  if (binding?.variableDamage) {
+    const current = currentVariableAccessDamageOption(input, action, choice);
+    if (
+      current &&
+      portfolio?.side === "corp" &&
+      portfolio.stateVersion === input.playerView.stateVersion &&
+      executor?.moduleId === "corp.ambush_and_bluff" &&
+      executor.executionState === "executor" &&
+      moduleState?.kind === "ambush" &&
+      moduleState.signal?.phase === "trigger" &&
+      moduleState.signal.sourceDefinitionId === choice.sourceCardDefinitionId &&
+      moduleState.signal.sourceInstanceId === choice.sourceCardInstanceId &&
+      binding.actionId === action.actionId &&
+      binding.choiceId === choice.choiceId &&
+      binding.choiceSource === choice.source &&
+      binding.observedAtStateVersion === input.playerView.stateVersion &&
+      binding.selectedOptionIds.length === 1 &&
+      current.id === binding.selectedOptionIds[0] &&
+      current.cost === binding.creditCost &&
+      JSON.stringify(current.quote) === JSON.stringify(binding.damageQuote) &&
+      selectableOptions.some((option) => option.id === current.id)
+    )
+      return [current.id];
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "The variable access payment plan lost its bound public outcome.",
+    );
+  }
   const pay = selectableOptions.find(
     (option) => option.id === "pay" && option.value === "pay",
   );
@@ -83,7 +115,7 @@ export function selectedCorpAccessPaymentOptionsFromAmbushPlan(
   return [...binding.selectedOptionIds];
 }
 
-export function selectedCorpAccessProgramBounceOptionIdsFromResidentAmbushPlan(
+export function selectedCorpAccessProgramTargetOptionIdsFromResidentAmbushPlan(
   input: AiDecisionInput,
   action: LegalAction,
   choice: PendingChoice,
@@ -97,12 +129,13 @@ export function selectedCorpAccessProgramBounceOptionIdsFromResidentAmbushPlan(
   const moduleState = executor?.moduleState as
     | { kind?: unknown; signal?: CorpAmbushSignal }
     | undefined;
-  const binding = moduleState?.signal?.accessProgramBounceChoiceBinding;
+  const binding = moduleState?.signal?.accessProgramTargetChoiceBinding;
   const optionIds = selectableOptions.map((option) => option.id);
   const selectedCardIds = binding?.selectedOptionIds.flatMap((optionId) => {
     const option = selectableOptions.find((entry) => entry.id === optionId);
     return typeof option?.value === "string" ? [option.value] : [];
   });
+  const marking = choice.source.startsWith("rip.access_mark:");
   const exactBinding =
     input.side === "corp" &&
     portfolio?.side === "corp" &&
@@ -120,8 +153,9 @@ export function selectedCorpAccessProgramBounceOptionIdsFromResidentAmbushPlan(
       (cardId, index) => cardId === binding.targetProgramInstanceIds[index],
     ) &&
     choice.side === "corp" &&
-    choice.visibility === "hidden_info_barrier" &&
-    choice.minSelections === 0 &&
+    choice.visibility === (marking ? "public" : "hidden_info_barrier") &&
+    choice.minSelections === (marking ? 1 : 0) &&
+    (!marking || binding.selectedOptionIds.length === 1) &&
     binding.selectedOptionIds.length <= choice.maxSelections &&
     exactCurrentChoiceAction(input, choice) === action &&
     binding.selectedOptionIds.every((optionId) => optionIds.includes(optionId));
@@ -129,7 +163,7 @@ export function selectedCorpAccessProgramBounceOptionIdsFromResidentAmbushPlan(
     throw unresolvedChoiceFailure(
       input,
       action,
-      "The Corp ambush plan must own and bind the exact program-bounce targets before the choice resolver completes the current Engine payload.",
+      "The Corp ambush plan must own and bind the exact accessed-program targets before the choice resolver completes the current Engine payload.",
     );
   }
   return [...binding.selectedOptionIds];
@@ -155,6 +189,22 @@ export function selectedCorpAccessInstalledTrashOptionIdsFromResidentAmbushPlan(
     const option = selectableOptions.find((entry) => entry.id === optionId);
     return typeof option?.value === "string" ? [option.value] : [];
   });
+  const sourceCard = input.playerView.servers
+    .flatMap((server) => server.root)
+    .find((card) => card.instanceId === choice.sourceCardInstanceId);
+  const projection =
+    sourceCard?.definitionId !== undefined &&
+    sourceCard.definitionId === choice.sourceCardDefinitionId
+      ? projectKnownCorpCardAccessEffect({
+          input,
+          sourceCard,
+          sourceDefinitionId: sourceCard.definitionId,
+        })
+      : undefined;
+  const targets =
+    binding && projection?.status === "complete"
+      ? visibleAccessTrashTargetCards(input, binding.targetCardType, projection)
+      : [];
   const exactBinding =
     input.side === "corp" &&
     portfolio?.side === "corp" &&
@@ -169,22 +219,10 @@ export function selectedCorpAccessInstalledTrashOptionIdsFromResidentAmbushPlan(
     binding.observedAtStateVersion === input.playerView.stateVersion &&
     (binding.targetCardType === "program" ||
       binding.targetCardType === "hardware") &&
-    (input.playerView.opponent.rig ?? []).filter(
-      (c) =>
-        c.known &&
-        c.owner === "runner" &&
-        c.controller === "runner" &&
-        c.type === binding.targetCardType,
-    ).length === selectableOptions.length &&
+    targets.length === selectableOptions.length &&
     selectableOptions.every((o) =>
-      (input.playerView.opponent.rig ?? []).some(
-        (c) =>
-          c.known &&
-          c.owner === "runner" &&
-          c.controller === "runner" &&
-          c.type === binding.targetCardType &&
-          c.instanceId === o.value &&
-          o.id === `target_${c.instanceId}`,
+      targets.some(
+        (c) => c.instanceId === o.value && o.id === `target_${c.instanceId}`,
       ),
     ) &&
     selectedCardIds?.length === binding.targetCardInstanceIds.length &&

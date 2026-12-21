@@ -1,8 +1,16 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "use-intl/react";
 import { CardView } from "../cards/CardView";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 
-export function CatalogCardPreview({ card }: { card: DisplayVisibleCard }) {
+export function CatalogCardPreview({
+  card,
+  expand,
+}: {
+  card: DisplayVisibleCard;
+  expand?: (() => void) | undefined;
+}) {
+  const t = useTranslations("Catalog.sheet");
   const [shown, setShown] = useState<DisplayVisibleCard | null>(null);
   const selected = useRef<HTMLDivElement>(null);
   const switching = shown !== null && shown.instanceId !== card.instanceId;
@@ -38,7 +46,7 @@ export function CatalogCardPreview({ card }: { card: DisplayVisibleCard }) {
           key={face.instanceId}
           ref={face === card ? selected : undefined}
           className="catalogPreviewFace"
-          inert={switching}
+          inert={switching || !!expand}
           aria-hidden={face !== card}
         >
           <CardView
@@ -49,6 +57,14 @@ export function CatalogCardPreview({ card }: { card: DisplayVisibleCard }) {
           />
         </div>
       ))}
+      {expand && (
+        <button
+          type="button"
+          className="catalogPreviewExpand"
+          aria-label={t("expand")}
+          onClick={expand}
+        />
+      )}
     </div>
   );
 }

@@ -278,6 +278,9 @@ describe("corp special damage abilities", () => {
       v1921AssetAbility: "schlaghund_tag_damage",
       gainCreditsAmount: 0,
       damageType: "meat",
+      damageRecipient: "runner",
+      tagDamageHitFaces: 2,
+      tagDamageDieFaces: 6,
       potentialDamageAmount: 10,
       randomTagThresholdDamage: true,
     });

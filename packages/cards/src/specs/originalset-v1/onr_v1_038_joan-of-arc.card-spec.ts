@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[T]: Prevent one or more of your other installed programs from being trashed.\n\n[1]: Prevent one or more of your other installed programs from being trashed, and bring Joan of Arc into your hand.",
     localizations: {
+      fr: {
+        title: "Jeanne d’Arc",
+        rulesText:
+          "[T]: Empêchez l’effacement d’un ou plusieurs de vos autres programmes installés.\n\n[1]: Empêchez l’effacement d’un ou plusieurs de vos autres programmes installés et reprenez « Jeanne d’Arc » en main.",
+      },
       de: {
         title: "Jeanne d'Arc",
         rulesText:

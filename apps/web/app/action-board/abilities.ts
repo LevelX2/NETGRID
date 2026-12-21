@@ -26,7 +26,15 @@ export function iceCounterRepairActionLabel(
   locale: AppLocale,
 ): string | null {
   const kind = action.payload?.cardImplementationEffectKind;
+  if (kind === "install_faceup_heap_program") {
+    const id = action.payload?.targetDefinitionId;
+    if (typeof id !== "number") throw Error("heap_install_target_missing");
+    const target = publicCardTitle(id, presentations, locale);
+    if (!target) throw Error("heap_install_target_title_missing");
+    return actionPresentationText(locale, "actionHeapInstall", { target });
+  }
   if (
+    kind !== "repair_ice_counters" &&
     kind !== "remove_all_counters_from_own_same_fort_ice" &&
     kind !== "remove_all_counters_from_own_ice"
   )
@@ -46,6 +54,14 @@ export function iceCounterRepairActionLabel(
   );
   if (targets.length < 1 || targets.some((target) => !target))
     throw new Error("card_action_ice_counter_targets_missing");
+  if (kind === "repair_ice_counters") {
+    const amount = action.payload?.iceRepairAmount;
+    if (typeof amount !== "number") throw Error("ice_repair_amount_missing");
+    return actionPresentationText(locale, "actionRepairIceAmount", {
+      amount,
+      target: targets[0]!,
+    });
+  }
   return `${actionPresentationText(locale, "actionRepairIce")} (${targets.join("; ")})`;
 }
 
@@ -62,7 +78,7 @@ export function installedIcebreakerActionLabel(
     throw new Error("card_action_breaker_target_missing");
   const target = installedIceActionTargetDetail(
     view,
-    { ...action, payload: { ...action.payload, targetCardId: iceId } },
+    action,
     presentations,
     locale,
     "",

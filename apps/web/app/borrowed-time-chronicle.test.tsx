@@ -40,8 +40,7 @@ it.each(["de", "en", "fr"] as const)(
         { ...c, title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
-    const title =
-      locale === "de" ? "Betrieb auf Verschleiß" : "Running on Borrowed Time";
+    const title = presentations[702]!.title;
     const translate = createTranslator({
       locale,
       messages: messages[locale],
@@ -134,7 +133,7 @@ it.each(["de", "en", "fr"] as const)(
         }
         if (kind === "accepted" || kind === "declined") {
           expect(item.title).toContain("2");
-          expect(item.title).toContain(locale === "de" ? "Maultier" : "Mule");
+          expect(item.title).toContain(presentations[691]!.title);
           expect(item.title).toMatch(
             /Beende den Run|End the run|Terminez le piratage/,
           );
@@ -146,7 +145,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           expect(item.title).toContain("3");
           expect(html).toContain("3");
-          expect(html).toContain("HQ");
+          expect(html).toContain(locale === "fr" ? "QG" : "HQ");
           expect(html).not.toContain(repair.ice);
         }
       }
@@ -166,7 +165,7 @@ it.each(["de", "en", "fr"] as const)(
         labels.every(
           (label) =>
             label.includes("ICE 1") &&
-            label.includes(locale === "de" ? "Maultier" : "Mule"),
+            label.includes(presentations[691]!.title),
         ),
       ).toBe(true);
       expect(labels.every((label) => !label.includes(title))).toBe(true);
@@ -203,8 +202,8 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       expect(html.match(/role="menuitem"/g)).toHaveLength(2);
-      expect(html).toContain("HQ");
-      expect(html).toContain(locale === "de" ? "Maultier" : "Mule");
+      expect(html).toContain(locale === "fr" ? "QG" : "HQ");
+      expect(html).toContain(presentations[691]!.title);
       expect(actions).toEqual(original);
     }
   },

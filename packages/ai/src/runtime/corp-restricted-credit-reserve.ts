@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import type {
   AiDecisionInput,
   CorpRestrictedCreditBankQuote,
@@ -27,7 +28,7 @@ export function currentCorpRestrictedCreditBanks(
 ): CorpRestrictedCreditBankQuote[] {
   if (input.side !== "corp") return [];
   return input.playerView.servers.flatMap((server) =>
-    server.root.flatMap((card) => {
+    visibleInstalledRoot(server).flatMap((card) => {
       const quote = card.restrictedCreditBankQuote;
       return card.known &&
         card.rezzed === true &&
@@ -146,7 +147,7 @@ export function corpRestrictedRezPreparationCandidates(
     });
   });
   const initialPreparations = input.playerView.servers.flatMap((server) =>
-    server.root.flatMap((card) => {
+    visibleInstalledRoot(server).flatMap((card) => {
       const bank = card.restrictedCreditBankQuote;
       if (
         !card.known ||

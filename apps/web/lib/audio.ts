@@ -20,16 +20,12 @@ const premiumAudioEngine = new AudioAssetEngine({
 export function seriesAudioOutcome(
   result: GameResultSummary,
 ): GameResultSummary["viewerOutcome"] {
-  if (result.series?.status !== "finished") return result.viewerOutcome;
+  if (result.series?.status !== "finished" || result.series.viewerSeriesOutcome === "no_winner")
+    return result.viewerOutcome;
   return result.series.viewerSeriesOutcome;
 }
 
-export function primeAudio(volume: number): void {
-  playActionCueSound("choice", volume);
-  void premiumAudioEngine.preloadImportant().catch(() => undefined);
-}
-
-function audioContext(): AudioContext | null {
+export function audioContext(): AudioContext | null {
   const AudioCtor =
     window.AudioContext ??
     (window as unknown as { webkitAudioContext?: typeof AudioContext })
@@ -92,6 +88,37 @@ function playSyntheticResultSound(
     oscillator.start(start);
     oscillator.stop(start + 0.19);
   });
+}
+
+export function playLobbyJoined(volume: number): void {
+  if (volume <= 0) return;
+  const context = audioContext();
+  if (!context) return;
+  const start = context.currentTime;
+  // Two calls with a higher, longer final note, distinct from the start jingle.
+  const level = Math.min(1, volume);
+  for (const [offset, frequency, duration] of [
+    [0, 659.25, 0.34],
+    [0.18, 987.77, 0.5],
+    [0.68, 659.25, 0.34],
+    [0.86, 1318.51, 0.76],
+  ] as const) {
+    const note = { group: "match-start", start: start + offset } as const;
+    scheduleTone(context, {
+      ...note,
+      frequency,
+      duration,
+      gain: level * 0.16,
+      type: "sine",
+    });
+    scheduleTone(context, {
+      ...note,
+      frequency: frequency / 2,
+      duration: duration * 0.8,
+      gain: level * 0.075,
+      type: "triangle",
+    });
+  }
 }
 
 export function playMatchStartJingle(volume: number): void {

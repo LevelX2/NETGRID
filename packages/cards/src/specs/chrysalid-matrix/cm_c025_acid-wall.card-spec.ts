@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "On each rez, put 2 Acid counters here.\nEach Acid counter gives its host −1 strength.\nOn a successful pass, remove 1 Acid counter here. Put 1 on an icebreaker used in the encounter, if any, unless the Runner pays 3 credits or forgoes their next action.\nNo Acid counters: Trash this ice (cannot be prevented).\n→ End the run.",
     localizations: {
+      fr: {
+        title: "Mur d’acide",
+        rulesText:
+          "À chaque rez, placez 2 pions Acide sur cette glace.\nChaque pion Acide donne −1 en force à son hôte.\nSi le Runner franchit cette glace, retirez-en 1 pion Acide. Placez-en 1 sur un brise-glace utilisé ici, si possible, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSi cette glace n’a plus de pion Acide, effacez-la. Cet effacement ne peut pas être prévenu.\n→ Mettez fin au piratage.",
+      },
       de: {
         title: "Säurewand",
         rulesText:
-          "Bei jedem Rez: 2 Säuremarker darauf.\nJe Säuremarker: −1 Stärke für den Träger.\nBei erfolgreichem Passieren: Entferne hier 1 Säuremarker. Lege 1 auf einen dabei benutzten Icebreaker, falls vorhanden, außer der Runner zahlt 3 Credits oder lässt seine nächste Aktion aus.\nOhne Säuremarker: Trashe dieses ICE (unverhinderbar).\n→ Beende den Run.",
+          "Lege bei jedem Rez 2 Säuremarker auf dieses ICE. Jeder senkt die Stärke seines Trägers um 1.\nPassiert der Runner dieses ICE, entferne hier 1 Säuremarker. Lege 1 auf einen dabei genutzten Icebreaker, falls möglich, außer der Runner zahlt 3 Credits oder verzichtet auf seine nächste Aktion.\nOhne Säuremarker wird dieses ICE getrasht. Das lässt sich nicht verhindern.\n→ Beende den Run.",
       },
     },
   },

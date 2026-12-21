@@ -4,11 +4,11 @@ Die aktive normale Karte `maintenance-window` / 652 verwendet die freigegebene
 Studioquelle
 `studio:card:mw-c23:2c10a5e54e0bbc1b06554b99742daeaf626c6e2a0c73e13e4679cb3a14b0fb11`.
 Printing `maintenance_window_mw-c23` bleibt erhalten. Das nicht einzigartige
-Rare-Upgrade mit Untertyp `region` hat Rez 2 und Zugriffstrash 3.
+Rare-Upgrade mit Untertyp `region` hat Rez 1 und Zugriffstrash 3.
 
 ## Region und Installation
 
-Stellwerk wird bei Installation sofort für zwei Credits gerezzt; ohne
+Stellwerk wird bei der Installation sofort für einen Credit gerezzt. Ohne
 bezahlbaren Pflicht-Rez wird keine Installation angeboten. Die normale
 Regionsregel ersetzt und trasht eine ältere Region auf demselben Datenfort,
 auch ein älteres Stellwerk. Andere gewöhnliche Upgrades dürfen bleiben.

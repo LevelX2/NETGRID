@@ -2,31 +2,51 @@
 
 # NETGRID
 
-NETGRID est une application web privée, conçue en priorité pour une utilisation locale, permettant de jouer, de tester et d’analyser le jeu de cartes Netrunner classique.
+En tant que Runner, infiltrez les forts de données. À la tête de la Corp, choisissez les forts à protéger avec des glaces et les endroits où cacher vos projets. NETGRID vous permet de jouer au jeu de cartes classique Netrunner dans votre navigateur, face à une autre personne ou à l’IA intégrée, dans le camp de votre choix.
 
-Elle réunit un moteur de règles déterministe, un mode multijoueur privé, la gestion des cartes et des decks, des replays, une interface web multilingue et une IA intégrée de type plan-first capable de jouer aussi bien le Runner que la Corp.
+**V1.0 · Préversion privée** · Seules des corrections de bugs sont prévues avant la sortie.
 
-**État actuel du produit :** V0.9, préversion privée.
+[Quelle version choisir ?](#choisir-sa-version) · [Guide de jeu et d’hébergement (en anglais)](docs/wiki/Home.md) · [Démarrage à partir des sources](#démarrage-local)
 
-NETGRID est développé activement comme application locale et n’est pas exploité comme service public hébergé. Les API, formats de stockage, formats de replay et données d’exécution locales peuvent encore évoluer d’une version à l’autre.
+![Au tour 12, le Runner utilise Ver contre Mur renforcé lors d’un piratage de R&D. L’aperçu de la carte et le journal de partie figurent à droite.](docs/screenshots/fr-runner.jpg)
+
+Jouez en local en tant qu’invité ou invitez d’autres joueurs sur votre serveur privé. Vous gardez le contrôle de vos données. Les formats de stockage et de replay peuvent évoluer d’une version à l’autre.
+
+## Choisir sa version
+
+Toutes les versions utilisent les mêmes règles et se jouent dans un navigateur. Si vous avez reçu une invitation à une partie, ouvrez le lien. Seule la personne qui héberge la partie doit installer NETGRID.
+
+| Je souhaite… | Version conseillée | Fonctionnement |
+| --- | --- | --- |
+| jouer sur mon PC, par exemple contre l’IA | [Windows 11 x64 · Mode local](docs/runbooks/windows-release-output.md#geführtes-setup) | Le programme d’installation inclut l’environnement d’exécution. Par défaut, seul ce PC peut accéder au jeu. |
+| jouer à plusieurs sur mon réseau domestique | [Windows 11 x64 · Réseau local](docs/runbooks/windows-release-output.md#geführtes-setup) | Activez l’accès réseau dans le même programme d’installation. Les autres joueurs ouvrent l’adresse de votre PC dans leur navigateur tant que NETGRID y fonctionne. |
+| réunir un groupe sur plusieurs réseaux | [Serveur Linux privé](docs/runbooks/linux-release-output.md) | Un administrateur gère les accès et peut envoyer des invitations par e-mail. Les joueurs se connectent à l’adresse HTTPS du serveur. |
+
+Pour une nouvelle installation Linux, consultez le [paquet pour Debian et Ubuntu](docs/runbooks/linux-release-output.md#debian-paket-für-eine-neuinstallation). Les installations manuelles existantes suivent une [procédure de mise à jour distincte](docs/wiki/Server-administration.md#choose-the-update-procedure).
+
+Pour le développement, [démarrez NETGRID à partir des sources](#démarrage-local). Chaque installation conserve ses propres comptes, decks et historiques de parties.
 
 ## Points forts
 
 - Parties entièrement encadrées par les règles, avec des actions légales autorisées côté serveur.
 - Humain contre humain, humain contre IA et IA contre IA.
 - IA jouant aussi bien le Runner que la Corp.
-- Pools de cartes Original Set, Classic et Proteus.
+- Six ensembles de cartes illustrés par NETGRID, jouables séparément ou en combinaison.
 - Interface utilisateur en allemand, anglais et français.
 - Multijoueur privé par lien d’invitation, en loopback, sur le LAN ou via un déploiement privé contrôlé.
 - Bibliothèque de decks, éditeur de decks, catalogue de cartes, decks standard et guides de decks.
 - Lobbies de match, vérification de disponibilité, compte à rebours, chat, reconnexion et demandes d’annulation.
-- Parties simples et séries de 2 à 6 parties avec inversion des camps.
+- Parties individuelles et séries de 2 à 6 parties avec des camps fixes ou en alternance.
 - Horloges de joueur facultatives et rythme de l’IA configurable.
 - Spectateurs en direct, historique des parties, statistiques, chroniques et replays déterministes.
-- Gestion locale des images de cartes, sans dépendance à un service d’images externe pendant l’exécution.
+- Jouez avec les illustrations de NETGRID ou celles de votre propre collection de cartes.
 - Aucun modèle de langage externe ni service d’IA cloud requis.
 
 ## Jeu
+
+À la tête de la Corp, vous voyez ce que cachent vos glaces. Dans cette partie, vous protégez le QG, la R&D et deux serveurs distants. Vous venez d’installer Maçons de données sur le second.
+
+![La Corp au tour 9 avec quatre serveurs protégés par des glaces, quatre cartes en main et un aperçu de Maçons de données](docs/screenshots/fr-corp.jpg)
 
 ### Parties encadrées par les règles
 
@@ -38,7 +58,9 @@ Les règles du jeu restent ainsi séparées de l’interface utilisateur et de l
 
 ### Modes de jeu
 
-NETGRID prend en charge :
+Avant de commencer, choisissez les camps, les ensembles de cartes et les decks. Ici, vous incarnez le Runner face à la Corp contrôlée par l’IA.
+
+![Préparation d’une partie contre l’IA avec le choix du camp, les six ensembles de cartes et un deck par camp](docs/screenshots/fr-setup.jpg)
 
 - **Humain contre humain** au moyen d’un lien privé.
 - **Humain contre IA**, l’humain pouvant jouer le Runner ou la Corp.
@@ -49,10 +71,7 @@ Les parties humain contre humain utilisent un lobby de départ commun avec valid
 
 ### Formats et commandes de match
 
-Les formats disponibles comprennent :
-
-- une partie standard jusqu’à 7 points d’agenda ;
-- une série de 2 à 6 parties avec alternance des camps.
+Une partie standard se joue en 7 points d’agenda. Dans une série de 2 à 6 parties, vous pouvez changer de camp après chaque partie ou conserver les mêmes camps et les mêmes decks.
 
 Selon le mode choisi, NETGRID prend également en charge :
 
@@ -75,7 +94,9 @@ Les engagements cachés sont révélés simultanément. Les paiements de trace u
 
 ## IA intégrée
 
-NETGRID inclut sa propre IA locale de jeu. Il ne s’agit pas d’une intégration à un modèle de langage externe et elle ne nécessite ni API d’IA, ni compte cloud, ni connexion Internet.
+L’IA fonctionne en local, sans compte cloud ni connexion Internet. En mode **IA contre IA**, vous pouvez mettre la partie en pause et suivre les actions pas à pas. Au tour 20, le Runner a installé deux programmes, une puce mémoire et cinq ressources.
+
+![Partie entre deux IA en pause avec cinq serveurs, la plateforme du Runner et un aperçu du brise-glace Boule de neige](docs/screenshots/fr-ai.jpg)
 
 L’IA utilise une architecture plan-first :
 
@@ -102,7 +123,7 @@ Les decks de l’IA peuvent être :
 
 Les decks personnalisés destinés à l’IA sont validés par rapport au format choisi et ne peuvent contenir que des cartes prises en charge par l’IA.
 
-### Pools de cartes pris en charge par l’IA
+### Exemples de combinaisons compatibles avec l’IA
 
 | Pool de cartes sélectionnable    | Jeu humain | Jeu par l’IA |
 | -------------------------------- | ---------: | -----------: |
@@ -113,19 +134,13 @@ Les decks personnalisés destinés à l’IA sont validés par rapport au format
 
 Proteus a franchi les contrôles actuels de préparation de l’IA concernant les hints de cartes révisés, les decks de playtest sélectionnés, les simulations déterministes, l’intégrité des replays et la protection des informations cachées.
 
-Le développement ultérieur de l’IA porte principalement sur la force de jeu, des lignes de plan réutilisables supplémentaires et la couverture de régression, et non sur l’introduction d’un second système de décision.
-
 ## Cartes et decks
 
 ### Contenu pris en charge
 
-NETGRID fournit actuellement des implémentations techniquement jouables pour :
+Choisissez un ou plusieurs ensembles parmi le Set original, Proteus, Classic, Fenêtre de maintenance, Chrysalid Matrix et Repeat Intrusion Patterns. La sélection des decks tient compte de ce choix et du format de jeu.
 
-- l’Original Set ;
-- l’extension Classic ;
-- Proteus.
-
-Classic et Proteus peuvent être activés séparément ou ensemble en complément de l’Original Set.
+![Le catalogue présente Champion de l’arène, ses trois routines, sa force et son coût de rez](docs/screenshots/fr-cards.jpg)
 
 Les données d’implémentation propres aux cartes sont maintenues dans l’architecture centrale `CardSpec`. Celle-ci constitue la source du projet pour les métadonnées, les effets structurés, les projections du moteur et les hints de l’IA. Le moteur de règles reste responsable de la légalité et de l’exécution.
 
@@ -134,6 +149,10 @@ Un jeu interne de cartes de test existe pour le développement et le diagnostic,
 ### Catalogue de cartes et bibliothèque de decks
 
 Le catalogue de cartes du navigateur offre une vue consultable du pool disponible et de ses données.
+
+Dans l’éditeur de deck, regroupez les cartes d’un deck standard par coût pour repérer les plus chères et prévoir les crédits nécessaires. Le classement en piles ne modifie pas la liste des cartes.
+
+![Les 52 cartes de Bastion d’ivoire réparties en dix piles, avec la vérification des formats en haut et la bibliothèque de cartes à droite](docs/screenshots/fr-decks.jpg)
 
 NETGRID comprend également :
 
@@ -150,7 +169,7 @@ Les brouillons personnels invalides peuvent être enregistrés et modifiés, mai
 
 Les decks invités restent dans l’environnement local de l’invité. Les decks liés à un compte sont stockés dans la base de données des comptes.
 
-Les illustrations officielles des cartes ne sont pas distribuées avec NETGRID. Des images personnelles peuvent être importées et gérées localement en option.
+Les captures montrent les illustrations fournies avec NETGRID. Si vous préférez retrouver les illustrations de vos cartes imprimées, vous pouvez [jouer avec vos propres scans](#images-de-cartes-locales). Les illustrations officielles ne sont pas incluses.
 
 ## Multijoueur, comptes et historique
 
@@ -168,7 +187,9 @@ Des spectateurs en direct peuvent suivre les matchs actifs pris en charge au moy
 
 NETGRID peut être utilisé sans compte, en mode invité local.
 
-Un système de comptes facultatif sur invitation ajoute :
+Associez votre nom de joueur à l’un des 72 portraits. Votre portrait reste le même quand vous passez du Runner à la Corp.
+
+Un compte donne aussi accès aux fonctions suivantes.
 
 - le stockage de decks personnels ;
 - un historique privé des matchs ;
@@ -181,7 +202,9 @@ Un système de comptes facultatif sur invitation ajoute :
 
 Les comptes sont volontairement séparés des capacités de match. Un cookie de compte n’autorise ni une action de jeu, ni l’entrée dans un match, ni la reconnexion à un match.
 
-Le système de comptes actuel ne propose ni inscription publique autonome, ni envoi d’e-mails, ni vérification par e-mail, ni passkeys, ni authentification à deux facteurs, ni récupération autonome du mot de passe.
+En local, sur le réseau local et sur le serveur web, les administrateurs peuvent créer une invitation avec une note privée et copier le lien ou le code. Chaque invitation permet une seule inscription. Le joueur choisit son identifiant, son nom affiché et son mot de passe.
+
+Le serveur web permet aussi [l’envoi des invitations par e-mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) et la configuration de [la confirmation de l’adresse et de la récupération du mot de passe](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen). Les joueurs peuvent confirmer leur adresse ultérieurement dans **Sécurité**.
 
 ### Replays et analyse
 
@@ -215,9 +238,18 @@ Des clients différents peuvent afficher le même match dans des langues différ
 
 La localisation couvre l’enveloppe de l’application, les comptes, le démarrage des matchs, les lobbies, les surfaces de cartes et de decks, le plateau, les actions, les choix, les écrans de résultat, les chroniques, les replays, les erreurs destinées à l’utilisateur et la navigation de maintenance.
 
-Les titres imprimés des cartes, leur texte de règles imprimé, le texte d’ambiance, les images de cartes, les identifiants techniques, les traces brutes de l’IA et les diagnostics bruts du moteur ne sont pas traduits.
+Les cartes NETGRID sont disponibles en français, en allemand et en anglais. La langue des cartes se règle indépendamment de celle de l’interface.
 
 ## Images de cartes locales
+
+Pour le Set original, Proteus, Classic et Chrysalid Matrix, vous pouvez utiliser un [pack d’images privé au format IMG07](docs/architecture/card-images/personal-card-image-import.md) complet par ensemble. Importez uniquement des images que vous avez le droit d’utiliser.
+
+1. Ouvrez **Options → Cartes → Packs d’images dans ce navigateur**. Sélectionnez le fichier ZIP ou le dossier du pack et confirmez l’import.
+2. Sous **Source d’images préférée**, choisissez **Imports personnels et originaux**.
+
+Les images restent dans votre navigateur. Les autres joueurs conservent leur propre sélection. Les ensembles sans pack importé utilisent les illustrations de NETGRID.
+
+### Préparation et gestion des packs d’images
 
 Les images personnelles des cartes sont préparées et stockées localement. Pendant une partie, l’application utilise uniquement des variantes locales normalisées et ne récupère aucune illustration auprès de services distants.
 
@@ -419,7 +451,7 @@ NETGRID ne fournit actuellement pas :
 - d’administration de tournois ;
 - d’outils publics de modération ;
 - d’inscription publique autonome ;
-- d’envoi d’e-mails ou de récupération automatique du mot de passe ;
+- de clés d’accès ou d’authentification à deux facteurs
 - d’illustrations officielles de cartes incluses ;
 - de garantie de compatibilité pour les données d’exécution de la préversion.
 

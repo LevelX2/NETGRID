@@ -1893,18 +1893,20 @@
       "brief": "Originale gemalte Cyberpunk-Rohillustration für die Runner-Prep Frisch zusammengesteckt / Freshly Rigged nach dem gebundenen Bildbrief. Zwei unterschiedlich abgenutzte gebrauchte Module sitzen bereits verriegelt in einer alten Deckkonsole; eine blanke Kupferbrücke verbindet sie. Ein türkisgrüner Lichtkeil führt diagonal in einen kantigen surrealen Datenkorridor. Abgelegter Schraubendreher und leere Teilemulde zeigen die gerade beendete Arbeit. Petrol, stumpfes Ocker, Kupfer und ein limettengrünes Aktivierungslicht; klare Formen und kräftige Hell-Dunkel-Kontraste. Kupferbrücke und Verriegelung liegen mittig unterhalb des oberen Drittels, natürliche Wandgliederung und Kabel reichen bis in die Ecken; Beschnittreserve für das Prep-Fenster. Keine Personen, Schrift, Logos, Rahmen, Funken oder Schäden. Rohbild im Checkout visuell geprüft; vollständige DE-/EN-Karten und deren Rahmeneignung sind Gegenstand der späteren Layoutstufe."
     },
     {
-      "id": "pico-t-5-component-tester",
-      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-2753651d-7ded-4cc5-8bf9-a0560fac6291",
+      "id": "pico-t-5-sorting-cartridge",
+      "cardId": "card:mw-r67",
       "title": {
-        "de": "Pico T-5, Bauteiltester",
-        "en": "Pico T-5 Component Tester"
+        "de": "Pico T-5, Sortierkartusche",
+        "en": "Pico T-5 Sorting Cartridge"
       },
-      "artifactHash": "bea0a3f44192c8dff4bd724bfad9a19294df769488f0878900f7ab4abe47a6a7",
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r67",
+      "artifactHash": "77fdfc87ef58df6e1403ab7ec3dbf4c624668e635bd7c41d06a83095807c393a",
       "status": "draft",
-      "file": "pico-t-5-component-tester.png",
-      "sha256": "8fa50ccfd4305767e2b7807d2ac90d01c9f431b0e536e4ff50e9f7c600813a95",
-      "promptFile": "pico-t-5-component-tester.prompt.txt",
-      "brief": "Originale gemalte Cyberpunk-Rohillustration für Runner-Hardware – Chip: intaktes petrolfarbenes Diagnosemodul mit offener Platine, heller Keramikkante und fünf deutlich getrennten federnden Kupfer-Prüfkontakten. Der Kontaktkamm prüft eine separate Geräteplatine in einer offenen Werkbankaufnahme; eine mintgrüne Prüfleuchte setzt einen Akzent. Warmes orangefarbenes Werkbanklicht gegen kühles Schieferblau, kräftige malerische Flächen und natürliche Werkstattumgebung bis zum oberen Rand. Keine Personen, Beschriftungen, Logos oder Kartenrahmen. Hauptmotiv mit seitlicher Beschnittreserve unterhalb der oberen Umgebungszone; endgültiger DE-/EN-Rahmen- und Titeltest folgt in der Layoutstufe."
+      "file": "pico-t-5-sorting-cartridge.png",
+      "sha256": "77fdfc87ef58df6e1403ab7ec3dbf4c624668e635bd7c41d06a83095807c393a",
+      "promptFile": "pico-t-5-sorting-cartridge.prompt.txt",
+      "brief": "Petrolblaue Sortierkartusche mit orangefarbener Grifflasche, sichtbarem Steuerchip und einem Rest fluoreszierenden Pulvers. In der Schrottwanne leuchtet eine einzelne Platine auf. Warmes Werkstattlicht trifft auf blaue Stahlschatten."
     },
     {
       "id": "uncalibrated-test-adapter-b9b299aa",
@@ -1961,6 +1963,422 @@
       "sha256": "9c931d42a3387ccbf66fddde7501aff6451570e6ae226faddfe0252ea8320256",
       "promptFile": "graumarkt-am-ring-010b3235.prompt.txt",
       "brief": "Originale gemalte Cyberpunk-Rohillustration: offener technischer Graumarkt an einer Ringstraße im Morgenlicht. Genau ein gebrauchtes, unverkabeltes Elektronikmodul mit Kühlrippen, asymmetrischem Tragebügel und eingelassener Datenkassette liegt in einer rostorangefarbenen Transportwanne zur Abholung bereit. Schieferblaue Straßenschatten, warmer Lichtakzent und türkise Standbeleuchtung; keine Personen oder Beschriftungen. Für das Ressourcenfenster tief und mittig angelegtes Hauptmotiv mit zusätzlicher seitlicher Umgebung; natürliche Architektur bis an den oberen Rand. Native Ausgabe 1672 × 941 Pixel statt der bevorzugten 1920 × 1080; kein vollständiges Kartenbild und noch keine DE/EN-Rahmenabnahme."
-    }
+    },
+    {
+      "id": "mw-c75-1996",
+      "cardId": "card:mw-c75",
+      "title": {
+        "de": "Wartungsrücklage",
+        "en": "Maintenance Reserve"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c75",
+      "artifactHash": "9dcd458be8daa65ceb1f1fb6edd9f50c2ba8a704d9db049d05e80ce635dce057",
+      "status": "draft",
+      "file": "mw-c75-1996.png",
+      "sha256": "9dcd458be8daa65ceb1f1fb6edd9f50c2ba8a704d9db049d05e80ce635dce057",
+      "promptFile": "mw-c75-1996.prompt.txt",
+      "brief": "Landscape 3:2. A corporate maintenance reserve, underground bank vault cutaway. A row of enormous horizontal glass cylinders, one lit from within by stacked golden industrial credit discs; an angular hydraulic manipulator extracts a single glowing coin. Deep petrol blue, amber electricity and almost black silhouettes. The big disk is the focal point."
+    },
+    {
+      "id": "mw-c76-1996",
+      "cardId": "card:mw-c76",
+      "title": {
+        "de": "Austauschlager",
+        "en": "Exchange Depot"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c76",
+      "artifactHash": "2f303bead63bee3a23250c4b7e5fdfa4e0afcf7d3e8f9aa21751bb849d29d2c3",
+      "status": "draft",
+      "file": "mw-c76-1996.png",
+      "sha256": "2f303bead63bee3a23250c4b7e5fdfa4e0afcf7d3e8f9aa21751bb849d29d2c3",
+      "promptFile": "mw-c76-1996.prompt.txt",
+      "brief": "Landscape 3:2. Exchange depot. Bird's eye forced perspective inside a gigantic nighttime parts warehouse. A single scarlet spare server blade the size of a truck is being lowered by a yellow overhead crane onto a solitary bright empty berth in the middle of neatly stacked teal racks. Tactile scratched paint, mist and dramatic slanting skylight."
+    },
+    {
+      "id": "mw-c77-1996",
+      "cardId": "card:mw-c77",
+      "title": {
+        "de": "Notbetrieb",
+        "en": "Emergency Mode"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-c77",
+      "artifactHash": "94f84b4a1bfe030bca72e63c926d84d7011c531b8a2f42d7e96173a7c99529ca",
+      "status": "draft",
+      "file": "mw-c77-1996.png",
+      "sha256": "94f84b4a1bfe030bca72e63c926d84d7011c531b8a2f42d7e96173a7c99529ca",
+      "promptFile": "mw-c77-1996.prompt.txt",
+      "brief": "Tall portrait 1:2. Emergency mode ICE, a surreal software gate visualised as three enormous concentric broken industrial steel irises closing around a tiny overexposed white opening, orange warning red rotating beacons and emergency cables. Dark plum void, red shards and white sparks. Strong tall composition, central silhouette, an ominous and oppressive digital barrier."
+    },
+    {
+      "id": "mw-r75-1996",
+      "cardId": "card:mw-r75",
+      "title": {
+        "de": "Diagnosechip",
+        "en": "Diagnostic Chip"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r75",
+      "artifactHash": "b4318f1c787448aada479674854622bd8a034d0bc62ee3cf20aca7879aae0831",
+      "status": "draft",
+      "file": "mw-r75-1996.png",
+      "sha256": "b4318f1c787448aada479674854622bd8a034d0bc62ee3cf20aca7879aae0831",
+      "promptFile": "mw-r75-1996.prompt.txt",
+      "brief": "Landscape 3:2. Diagnostic chip, one exotic square transparent jade ceramic microchip, many gold connector pins, held by a heavy rubber-gloved thumb and finger under angled light against a dark electronics workbench. A tiny cyan holographic oscilloscope wave blooms upward from inside the translucent square. Strong macro, black shadows, emerald and lemon yellow."
+    },
+    {
+      "id": "mw-r76-1996",
+      "cardId": "card:mw-r76",
+      "title": {
+        "de": "Materialprobe",
+        "en": "Material Sample"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r76",
+      "artifactHash": "ed350dfb4358c7a89c514ea3468b3fab1c51bd5f1dcf01e564f863dbcc34f9f3",
+      "status": "draft",
+      "file": "mw-r76-1996.png",
+      "sha256": "ed350dfb4358c7a89c514ea3468b3fab1c51bd5f1dcf01e564f863dbcc34f9f3",
+      "promptFile": "mw-r76-1996.prompt.txt",
+      "brief": "Landscape 3:2. Material sample. An isolated gloved hand with delicate steel tweezers is pulling a shard of brilliant icy blue porcelain circuitry out of a huge flaking ochre corporate server shell. Fine copper hairline cracks and electric dust under a narrow white inspection beam. Fragment central, dynamic diagonal, dramatic separation, quiet espionage."
+    },
+    {
+      "id": "mw-r77-1996",
+      "cardId": "card:mw-r77",
+      "title": {
+        "de": "Fremdwartung",
+        "en": "Third-Party Maintenance"
+      },
+      "source": "card-spec",
+      "printingId": "maintenance_window_mw-r77",
+      "artifactHash": "7aa79cd06ae9092683ef84aaf4e09b9f7cd7f829805175fb0e117eeaafcc8c30",
+      "status": "draft",
+      "file": "mw-r77-1996.png",
+      "sha256": "7aa79cd06ae9092683ef84aaf4e09b9f7cd7f829805175fb0e117eeaafcc8c30",
+      "promptFile": "mw-r77-1996.prompt.txt",
+      "brief": "Landscape 3:2. Third party maintenance: a wiry middle-aged male service contractor with curly grey beard and a stained ochre company jumpsuit in a mauve-lit corporate machine room. He watches over his left shoulder while secretly attaching a small red leech-like data coupler to a thick exposed bundle of cables. Taut facial expression, dynamic three-quarter view. Clear readable face and gesture, violet/acid yellow shadows."
+    },
+      {
+        "id": "mw-c78-166",
+        "cardId": "card:mw-c78",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c78",
+        "artifactHash": "e2f9044277834f68972b0e3c77d828c7694c31241999902e2185117eabb3e12a",
+        "status": "draft",
+        "file": "mw-c78-166.png",
+        "sha256": "e2f9044277834f68972b0e3c77d828c7694c31241999902e2185117eabb3e12a",
+        "promptFile": "mw-c78-166.prompt.txt",
+        "brief": "Eine mobile Mauer zieht ein gekoppeltes zweites ICE zwischen zwei Datenforts; glühende Bruchkanten zeigen die Belastung.",
+        "title": {
+          "de": "Jormungand",
+          "en": "Jormungand"
+        }
+      },
+      {
+        "id": "mw-c79-166",
+        "cardId": "card:mw-c79",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c79",
+        "artifactHash": "c4c14cf5cc859004d029d519f94bbd8b420761e7ef81271fad324f7bce1b0ba0",
+        "status": "draft",
+        "file": "mw-c79-166.png",
+        "sha256": "c4c14cf5cc859004d029d519f94bbd8b420761e7ef81271fad324f7bce1b0ba0",
+        "promptFile": "mw-c79-166.prompt.txt",
+        "brief": "Ein dreiköpfiger Wächter zerschlägt Programmchip und Hardwaregehäuse auf einem violetten Netzraster.",
+        "title": {
+          "de": "Tribunal",
+          "en": "Tribunal"
+        }
+      },
+      {
+        "id": "mw-c80-166",
+        "cardId": "card:mw-c80",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c80",
+        "artifactHash": "40bdb88f937fe6bd0aed84c1e5484a73926b205c379427510be21a14bed87bf1",
+        "status": "draft",
+        "file": "mw-c80-166.png",
+        "sha256": "40bdb88f937fe6bd0aed84c1e5484a73926b205c379427510be21a14bed87bf1",
+        "promptFile": "mw-c80-166.prompt.txt",
+        "brief": "Die goldene Datenspur läuft durch das cyanrote, senkrechte Möbiusband zum Ausgangspunkt zurück.",
+        "title": {
+          "de": "Möbius",
+          "en": "Möbius"
+        }
+      },
+      {
+        "id": "mw-c81-166",
+        "cardId": "card:mw-c81",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c81",
+        "artifactHash": "e5f54694c56586e30376b03edd6b2a5baa8b9cde06535cf894ba8537302b8a66",
+        "status": "draft",
+        "file": "mw-c81-166.png",
+        "sha256": "e5f54694c56586e30376b03edd6b2a5baa8b9cde06535cf894ba8537302b8a66",
+        "promptFile": "mw-c81-166.prompt.txt",
+        "brief": "Eine aus Schrottmodulen gebaute Fangschrecke verzehrt ein glühendes Programm.",
+        "title": {
+          "de": "Schrottfresser",
+          "en": "Scrap Eater"
+        }
+      },
+      {
+        "id": "mw-c82-166",
+        "cardId": "card:mw-c82",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c82",
+        "artifactHash": "e396fc261d810610d6f4ba22e2565d5fd0652b9ac7a9b32c83ba8ac7bb26d136",
+        "status": "draft",
+        "file": "mw-c82-166.png",
+        "sha256": "e396fc261d810610d6f4ba22e2565d5fd0652b9ac7a9b32c83ba8ac7bb26d136",
+        "promptFile": "mw-c82-166.prompt.txt",
+        "brief": "Ein Kran setzt einen Verteidigungsblock zwischen zwei Datenforts um; am Ziel beginnen die Reparaturarbeiten.",
+        "title": {
+          "de": "Wir bauen das Netz neu",
+          "en": "We Rebuild the Net"
+        }
+      },
+      {
+        "id": "mw-c83-166",
+        "cardId": "card:mw-c83",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c83",
+        "artifactHash": "5b0413460d030d44e30970c81066b7067a67bb16feb156f8579f43963286e8b0",
+        "status": "draft",
+        "file": "mw-c83-166.png",
+        "sha256": "5b0413460d030d44e30970c81066b7067a67bb16feb156f8579f43963286e8b0",
+        "promptFile": "mw-c83-166.prompt.txt",
+        "brief": "Ein unmarkiertes Altmodul wandert in die Börse, darunter kommen Creditmarken und ein violettes Modul zum Vorschein.",
+        "title": {
+          "de": "Restpostenbörse",
+          "en": "Clearance Exchange"
+        }
+      },
+      {
+        "id": "mw-c36-166",
+        "cardId": "card:mw-c36",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c36",
+        "artifactHash": "eda7bb2183f4bd936e3aa8153b13ecbe3aae2e5cd7104139d63742b476536490",
+        "status": "draft",
+        "file": "mw-c36-166.png",
+        "sha256": "eda7bb2183f4bd936e3aa8153b13ecbe3aae2e5cd7104139d63742b476536490",
+        "promptFile": "mw-c36-166.prompt.txt",
+        "brief": "Die installierte Abwehrzentrale markiert einen abziehenden Eindringling; rote Spur und Anordnung der Forts machen ihre Reichweite sichtbar.",
+        "title": {
+          "de": "Nemesis-Abwehrzentrale",
+          "en": "Nemesis Defense Center"
+        }
+      },
+      {
+        "id": "mw-c70-166",
+        "cardId": "card:mw-c70",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c70",
+        "artifactHash": "6e8e4a904c8f0804d7010be814ee3ee708348ec6fc61db62a53e80db660c71a0",
+        "status": "draft",
+        "file": "mw-c70-166.png",
+        "sha256": "6e8e4a904c8f0804d7010be814ee3ee708348ec6fc61db62a53e80db660c71a0",
+        "promptFile": "mw-c70-166.prompt.txt",
+        "brief": "Der bekannte kahlköpfige Mika mit grauem Schnurrbart hält eine unbeschriftete Kontokarte vor einem versiegelten Pfandgutbehälter.",
+        "title": {
+          "de": "Mika Noll, Pfändungsdienst",
+          "en": "Mika Noll, Repo Agent"
+        }
+      },
+      {
+        "id": "mw-c16-166",
+        "cardId": "card:mw-c16",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c16",
+        "artifactHash": "f40d22116cec08d032fe9b222785fee622a588d34fb9953f2cece19ada96e67d",
+        "status": "draft",
+        "file": "mw-c16-166.png",
+        "sha256": "f40d22116cec08d032fe9b222785fee622a588d34fb9953f2cece19ada96e67d",
+        "promptFile": "mw-c16-166.prompt.txt",
+        "brief": "Das alte Rack rettet mit seinem letzten intakten Netzteil die Stromversorgung eines ICE-Systems.",
+        "title": {
+          "de": "Altes Serverrack",
+          "en": "Old Server Rack"
+        }
+      },
+      {
+        "id": "mw-c67-166",
+        "cardId": "card:mw-c67",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c67",
+        "artifactHash": "04166613d117cd3c8a8d8d00e82a736e0e5a14a9d1b1a728ad5562d8a2519876",
+        "status": "draft",
+        "file": "mw-c67-166.png",
+        "sha256": "04166613d117cd3c8a8d8d00e82a736e0e5a14a9d1b1a728ad5562d8a2519876",
+        "promptFile": "mw-c67-166.prompt.txt",
+        "brief": "Ein unscheinbarer Rückrufcontainer greift mit drei Fangarmen nach einem blau leuchtenden Hardwaremodul.",
+        "title": {
+          "de": "Rückrufcontainer",
+          "en": "Recall Container"
+        }
+      },
+      {
+        "id": "mw-c73-166",
+        "cardId": "card:mw-c73",
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-c73",
+        "artifactHash": "01c1d0c90f2fdb9b6738b27ad7e0dfa3c85d3602a1c8c85b52668e6bb7d5a3c0",
+        "status": "draft",
+        "file": "mw-c73-166.png",
+        "sha256": "01c1d0c90f2fdb9b6738b27ad7e0dfa3c85d3602a1c8c85b52668e6bb7d5a3c0",
+        "promptFile": "mw-c73-166.prompt.txt",
+        "brief": "Der Revisor stoppt im Durchgang einen Eindringling und hält einen unbeschrifteten bernsteinfarbenen Prüfwafer.",
+        "title": {
+          "de": "Revisor",
+          "en": "Auditor"
+        }
+      },
+      {
+        "id": "mw-r78-1996",
+        "cardId": "card:mw-r78",
+        "title": {
+          "de": "Prometheus",
+          "en": "Prometheus"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r78",
+        "artifactHash": "b57f15c688e451073ad759ebd364b4aa0a3656bc204b19df7df9748eb67e0463",
+        "status": "draft",
+        "file": "mw-r78-1996.png",
+        "sha256": "b57f15c688e451073ad759ebd364b4aa0a3656bc204b19df7df9748eb67e0463",
+        "promptFile": "mw-r78-1996.prompt.txt",
+        "brief": "Ein digitaler Feuerträger trennt drei unterschiedlich geschützte Leitungen einer einzigen Barriere; in der Wand bleibt eine Leuchtnarbe."
+      },
+      {
+        "id": "mw-r79-1996",
+        "cardId": "card:mw-r79",
+        "title": {
+          "de": "Geisterstadt",
+          "en": "Ghost Town"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r79",
+        "artifactHash": "49bfa146551c6b6aa2ba57b37ef7955670d976bdcef389b134a59594ab362025",
+        "status": "draft",
+        "file": "mw-r79-1996.png",
+        "sha256": "49bfa146551c6b6aa2ba57b37ef7955670d976bdcef389b134a59594ab362025",
+        "promptFile": "mw-r79-1996.prompt.txt",
+        "brief": "Gelbe Datenspuren aus fensterlosen Archivwohnungen öffnen einen Seitenweg um die kalte Sperre."
+      },
+      {
+        "id": "mw-r80-1996",
+        "cardId": "card:mw-r80",
+        "title": {
+          "de": "Elster",
+          "en": "Magpie"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r80",
+        "artifactHash": "5b6b3eb198655d55e66f35017a37f5dbe854a7e1237167dd8aca51ae60ec9546",
+        "status": "draft",
+        "file": "mw-r80-1996.png",
+        "sha256": "5b6b3eb198655d55e66f35017a37f5dbe854a7e1237167dd8aca51ae60ec9546",
+        "promptFile": "mw-r80-1996.prompt.txt",
+        "brief": "Ein schwarz-weißer digitaler Werkstattvogel birgt ein gelöstes Programmmodul und trägt es zu einem dreifächrigen Nest."
+      },
+      {
+        "id": "mw-r81-1996",
+        "cardId": "card:mw-r81",
+        "title": {
+          "de": "Lazarus IX",
+          "en": "Lazarus IX"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r81",
+        "artifactHash": "455198942ca6a6e186c14bdad694a9908b9065b892c5685673ebc6f2aa88f83c",
+        "status": "draft",
+        "file": "mw-r81-1996.png",
+        "sha256": "455198942ca6a6e186c14bdad694a9908b9065b892c5685673ebc6f2aa88f83c",
+        "promptFile": "mw-r81-1996.prompt.txt",
+        "brief": "Ein rauchendes Deck schirmt ein Steckmodul ab, während die Verbindung abreißt; drei Notstromzellen sitzen im Gehäuse."
+      },
+      {
+        "id": "mw-r82-1996",
+        "cardId": "card:mw-r82",
+        "title": {
+          "de": "Die zweite Wirbelsäule",
+          "en": "The Second Spine"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r82",
+        "artifactHash": "3499c16f4512eface33487ad5870656010852607eefae12dfde742c6f61d4ccc",
+        "status": "draft",
+        "file": "mw-r82-1996.png",
+        "sha256": "3499c16f4512eface33487ad5870656010852607eefae12dfde742c6f61d4ccc",
+        "promptFile": "mw-r82-1996.prompt.txt",
+        "brief": "Eine zweite künstliche Wirbelsäule in einer offenen Jacke entfaltet einen Gelenkarm zum schnellen Einsetzen eines Steckmoduls."
+      },
+      {
+        "id": "mw-r83-1996",
+        "cardId": "card:mw-r83",
+        "title": {
+          "de": "Dreibrücken",
+          "en": "Three Bridges"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r83",
+        "artifactHash": "384628c3f9488ec472784bd739346140ffea351a72d70b69dbe061461e5057dd",
+        "status": "draft",
+        "file": "mw-r83-1996.png",
+        "sha256": "384628c3f9488ec472784bd739346140ffea351a72d70b69dbe061461e5057dd",
+        "promptFile": "mw-r83-1996.prompt.txt",
+        "brief": "Drei voneinander getrennte Übergänge führen zu drei zentralen Bauten; auf allen wartet eine eigene kleine Lieferung."
+      },
+      {
+        "id": "mw-r26-under-the-counter-166",
+        "cardId": "card:mw-r26",
+        "title": {
+          "de": "Unter der Ladentheke",
+          "en": "Under the Counter"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r26",
+        "artifactHash": "aeb1070828b9e2b3575114e6ca35e9a18354e85ec9cb080128b466130c77cadd",
+        "status": "draft",
+        "file": "mw-r26-under-the-counter-166.png",
+        "sha256": "aeb1070828b9e2b3575114e6ca35e9a18354e85ec9cb080128b466130c77cadd",
+        "promptFile": "mw-r26-under-the-counter-166.prompt.txt",
+        "brief": "Ein Händler reicht unter der Theke unauffällig einen tragbaren Hardwarebaustein an eine Runnerin."
+      },
+      {
+        "id": "mw-r63-ripcord-166",
+        "cardId": "card:mw-r63",
+        "title": {
+          "de": "Reißleine",
+          "en": "Ripcord"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r63",
+        "artifactHash": "8b6ab2e8010af2d78d0c688e049adaa0c99164faca2277af55d8bab57e5cfe4d",
+        "status": "draft",
+        "file": "mw-r63-ripcord-166.png",
+        "sha256": "8b6ab2e8010af2d78d0c688e049adaa0c99164faca2277af55d8bab57e5cfe4d",
+        "promptFile": "mw-r63-ripcord-166.prompt.txt",
+        "brief": "Eine Runnerin zieht die Nottaste am dicken Datenkabel; eine elektronische Zielmarkierung verlischt beim Abbruch."
+      },
+      {
+        "id": "mw-r74-wheres-the-shipment-166",
+        "cardId": "card:mw-r74",
+        "title": {
+          "de": "Wo ist die Lieferung?",
+          "en": "Where’s the Shipment?"
+        },
+        "source": "card-spec",
+        "printingId": "maintenance_window_mw-r74",
+        "artifactHash": "70578b60e2c0b493e93a4326df10c542094c30b4c116e0f4361b2dbc6390d806",
+        "status": "draft",
+        "file": "mw-r74-wheres-the-shipment-166.png",
+        "sha256": "70578b60e2c0b493e93a4326df10c542094c30b4c116e0f4361b2dbc6390d806",
+        "promptFile": "mw-r74-wheres-the-shipment-166.prompt.txt",
+        "brief": "Where’s the Shipment?"
+      }
   ]
 }

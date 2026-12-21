@@ -38,6 +38,8 @@ export type CorpIceReserveQuote = {
       serverId: string;
       targetDefinitionId: number;
       optionId: string | null;
+      /** Corp-private origin of an exact scored preparation offer. */
+      sourceZone?: "hq" | "archives";
     } & (
       | { complete: false; reason: string }
       | {

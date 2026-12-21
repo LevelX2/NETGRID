@@ -24,6 +24,12 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
+import { cardSpec as planner } from "../../../packages/cards/src/specs/maintenance-window/mw_c31_shift-planner.card-spec";
+import { cardSpec as cashout } from "../../../packages/cards/src/specs/maintenance-window/mw_r24_cashout.card-spec";
+
+const reorder = planner.engine.abilities[0]!.effects[0]!;
+const reward =
+  cashout.engine.abilities[0]!.effects[0]!.successfulRunRunnerCreditGain;
 const messages = { de, en, fr };
 function context(locale: keyof typeof messages) {
   return {
@@ -54,7 +60,7 @@ it.each(["de", "en", "fr"] as const)(
     for (const replacement of [false, true])
       for (const viewer of ["corp", "runner"] as const) {
         const f = fixture(replacement),
-          rd = f.state.corp.rd.slice(0, 4),
+          rd = f.state.corp.rd.slice(0, reorder.maxLookCount),
           subject = c.translate(viewer === "corp" ? "actor.you" : "actor.corp");
         let state = apply(f.state, activation(f.state, f.source));
         expect(shouldSuppressChronicleEventItem(event(state, viewer))).toBe(
@@ -71,7 +77,12 @@ it.each(["de", "en", "fr"] as const)(
             replacement
               ? "details.rdReorderDrawPending"
               : "details.rdReorderDrawResolved",
-            { subject, source, count: 4, drawn: replacement ? 0 : 1 },
+            {
+              subject,
+              source,
+              count: rd.length,
+              drawn: replacement ? 0 : reorder.drawCount,
+            },
           ),
         );
         if (viewer === "runner")
@@ -85,8 +96,8 @@ it.each(["de", "en", "fr"] as const)(
             c.translate("details.rdReorderDrawResolved", {
               subject,
               source,
-              count: 4,
-              drawn: 1,
+              count: rd.length,
+              drawn: reorder.drawCount,
             }),
           );
         }
@@ -118,6 +129,9 @@ it.each(["de", "en", "fr"] as const)(
           strengthModifier: 0,
         };
         state.runner.credits = 12;
+        const afterPayment =
+          state.runner.credits -
+          cashout.engine.characteristics.playCost.credits;
         state = execute(
           state,
           "runner",
@@ -144,10 +158,11 @@ it.each(["de", "en", "fr"] as const)(
           c.translate("details.successfulRunCreditChoice", {
             subject,
             source,
-            server: "HQ",
-            amount: 4,
+            server: locale === "fr" ? "QG" : "HQ",
+            amount: reward,
           }),
         );
+        expect(state.runner.credits).toBe(afterPayment);
         state = applyChoices(state, "runner", [option]);
         const resolved = event(state, viewer);
         expect(shouldSuppressChronicleEventItem(resolved)).toBe(false);
@@ -156,10 +171,12 @@ it.each(["de", "en", "fr"] as const)(
             option === "access"
               ? "details.successfulRunCreditAccess"
               : "details.successfulRunCreditTaken",
-            { subject, source, server: "HQ", amount: 4 },
+            { subject, source, server: locale === "fr" ? "QG" : "HQ", amount: reward },
           ),
         );
-        expect(state.runner.credits).toBe(option === "access" ? 11 : 15);
+        expect(state.runner.credits).toBe(
+          afterPayment + (option === "access" ? 0 : reward),
+        );
       }
   },
 );

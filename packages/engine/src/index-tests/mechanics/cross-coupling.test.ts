@@ -45,7 +45,7 @@ it("registers the approved bilingual nonunique Rare upgrade with its reserved ID
     cardType: "upgrade",
   });
   expect(cardSpec.engine.characteristics.numeric).toMatchObject({
-    rezCost: 3,
+    rezCost: 4,
     trashCost: 3,
   });
   expect(cardSpec.engine.characteristics.subtypes).toEqual(["control_system"]);
@@ -73,7 +73,7 @@ it("registers the approved bilingual nonunique Rare upgrade with its reserved ID
   }
 });
 
-it("atomically swaps exact inner positions for the last two credits, preserving instances, other layers, markers and replay", () => {
+it("atomically swaps exact inner positions for the last credit, preserving instances, other layers, markers and replay", () => {
   const setup = main({ local: [622, 491, 655], other: [658, 491] });
   const incoming = setup.otherIds[0]!,
     outgoing = setup.localIds[0]!;
@@ -86,7 +86,7 @@ it("atomically swaps exact inner positions for the last two credits, preserving 
     rezzed: false,
     faceup: false,
   });
-  setup.state.corp.credits = 2;
+  setup.state.corp.credits = 1;
   const f = start(setup);
   expect(f.state.run!.approachedIceId).toBeUndefined();
   expect(getLegalActions(f.state, "runner")).toEqual([]);
@@ -117,7 +117,7 @@ it("atomically swaps exact inner positions for the last two credits, preserving 
   expect(payload).toMatchObject({
     sourceDefinitionId: 709,
     movedIceCount: 2,
-    creditCost: 2,
+    creditCost: 1,
     sourceIceIndex: 0,
     targetIceIndex: 0,
   });
@@ -156,7 +156,7 @@ it("resolves each active copy once, rebinds the changed pair, and permits anothe
   state = choose(state, back.id);
   expect(fort(state, f.targetId).ice).toEqual(f.localIds);
   expect(fort(state, f.originId).ice).toEqual(f.otherIds);
-  expect(state.corp.credits).toBe(credits - 4);
+  expect(state.corp.credits).toBe(credits - 2);
   expect(state.pendingChoice).toBeUndefined();
   state = finishStoppedRun(state);
   state = apply(
@@ -169,7 +169,7 @@ it("resolves each active copy once, rebinds the changed pair, and permits anothe
   );
   state = choose(state, swap(state, f.sourceIds[0]).id);
   state = choose(state, "pass");
-  expect(state.corp.credits).toBe(credits - 6);
+  expect(state.corp.credits).toBe(credits - 3);
   replay(f.initial, state);
 });
 
@@ -220,7 +220,7 @@ it.each([
   "no other ICE",
   "local derezzed",
   "other derezzed",
-  "one credit",
+  "zero credits",
 ])("offers no payable pair for %s", (condition) => {
   const f = main({
     local: condition === "no local ICE" ? [] : [622],
@@ -232,7 +232,7 @@ it.each([
     f.state.cardInstances[f.localIds[0]!]!.rezzed = false;
   if (condition === "other derezzed")
     f.state.cardInstances[f.otherIds[0]!]!.rezzed = false;
-  if (condition === "one credit") f.state.corp.credits = 1;
+  if (condition === "zero credits") f.state.corp.credits = 0;
   const begun = start(f);
   expect(
     begun.state.pendingChoice?.options.some(
@@ -273,7 +273,7 @@ it.each([
   if (drift === "other derezzed")
     f.state.cardInstances[f.otherIds[0]!]!.rezzed = false;
   if (drift === "positions changed") fort(f.state, f.targetId).ice.reverse();
-  if (drift === "credits changed") f.state.corp.credits = 1;
+  if (drift === "credits changed") f.state.corp.credits = 0;
   const before = hashState(f.state);
   const result = applyAction(f.state, {
     matchId: f.state.matchId,

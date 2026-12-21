@@ -318,6 +318,10 @@ describe("Resource lifecycle native regressions", () => {
     );
     const end = take(state, action);
     expect(end.runner.credits).toBe(0);
+    expect(line.projectedEndState).toMatchObject({
+      creditMinimum: end.runner.credits,
+      creditMaximum: end.runner.credits,
+    });
     expect(end.runner.rig.resources).not.toContain(action.source);
   });
 });

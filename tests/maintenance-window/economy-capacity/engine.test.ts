@@ -1,4 +1,6 @@
 import { it, expect } from "vitest";
+import { cardSpec as morrow } from "../../../packages/cards/src/specs/maintenance-window/mw_r12_memory-bank.card-spec";
+import { cardSpec as vesper } from "../../../packages/cards/src/specs/maintenance-window/mw_r14_reserve-compartment.card-spec";
 import { getPublicCardView } from "../../../packages/cards/src/server/index";
 import { authoredCardSpecByDefinitionId } from "../../../packages/cards/src/editor/index";
 import {
@@ -106,8 +108,18 @@ it("scores Liquidity Release through real normal actions and gains exactly three
   if (replay.ok) expect(hashState(replay.state)).toBe(hashState(state));
 });
 it.each([
-  [640, 7, "memoryLimit", 4],
-  [641, 3, "maxHandSize", 4],
+  [
+    640,
+    morrow.engine.characteristics.numeric.installCost,
+    "memoryLimit",
+    morrow.engine.modifiers[0]!.amount,
+  ],
+  [
+    641,
+    vesper.engine.characteristics.numeric.installCost,
+    "maxHandSize",
+    vesper.engine.modifiers[0]!.amount,
+  ],
 ] as const)(
   "installs hardware %s once, paying its full price and applying exactly one bonus",
   (id, cost, field, bonus) => {

@@ -20,6 +20,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Consortium Euromarché",
+        rulesText:
+          "Taille maximale de la main : +2.\nA, [1]: Piochez deux cartes.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_draw_cards",
+            ),
+            actionLabel: "Piocher deux cartes",
+          },
+        ],
+      },
       de: {
         title: "Euromarkt-Konsortium",
         rulesText: "Handgröße +2;\n\nA, [1]: Ziehe zwei Karten.",

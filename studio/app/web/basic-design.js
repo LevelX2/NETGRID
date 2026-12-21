@@ -77,16 +77,23 @@ window.NetgridBasicDesign = {
       });
     }
     const cardCount = (count) => count + (count === 1 ? " Karte" : " Karten");
-    const sessions = () => getSnapshot().basicDesignOrders;
+    let archiveOrders = [],
+      optionsBySet;
+    const sessions = () => [
+      ...getSnapshot().basicDesignOrders,
+      ...archiveOrders,
+    ];
     function setChoices() {
       const sets = new Map();
       const project = getSnapshot().setProject?.project;
       if (project)
         sets.set(project.id, { id: project.id, title: project.title.de });
+      for (const set of getSnapshot().designSets ?? []) sets.set(set.id, set);
       for (const session of sessions()) sets.set(session.set.id, session.set);
       return [...sets.values()].filter((set) => !set.originalImport);
     }
     function targetsFor(setId) {
+      if (optionsBySet) return optionsBySet.get(setId)?.targets ?? [];
       const s = getSnapshot();
       const cards = new Map();
       if (s.setProject?.project.id === setId) {
@@ -203,8 +210,29 @@ window.NetgridBasicDesign = {
           : null,
       );
     }
-    function openStart(options = {}) {
-      const choices = setChoices();
+    async function openStart(options = {}) {
+      if (getSnapshot().catalogEnabled) {
+        try {
+          optionsBySet = new Map(
+            (await request("/api/design-options")).map((item) => [
+              item.id,
+              item,
+            ]),
+          );
+        } catch (error) {
+          helpers.showError(error.message);
+          return;
+        }
+      }
+      const choices = setChoices().filter(
+        (set) =>
+          !options.review ||
+          options.review.setId === getSnapshot().reviewProjects[set.id],
+      );
+      if (options.review && !choices.length) {
+        helpers.showError("Für dieses Set ist kein Designprojekt verfügbar.");
+        return;
+      }
       const setControl = select(
         choices.map((s) => [s.id, s.title]),
         options.setId ?? choices[0]?.id,
@@ -216,7 +244,7 @@ window.NetgridBasicDesign = {
           ["type", "Alle Karten eines Typs"],
           ["all", "Ganzes Set"],
           ["additions", "Neue Karten ergänzen"],
-          ["new", "Neues Set"],
+          ...(options.review ? [] : [["new", "Neues Set"]]),
         ],
         options.mode ?? (choices.length ? "cards" : "new"),
         "basic-design-selection",
@@ -283,17 +311,19 @@ window.NetgridBasicDesign = {
       const seeds = textarea("", "basic-design-new-seeds");
       const search = input(
         "search",
-        "Name oder Teil des Namens",
+        "Name oder Kartennummer",
         "",
         "basic-design-card-search",
       );
       const selectionList = el("div", "basic-selection-list");
+      const selectionHint = options.review ? el("p", "task-subtitle") : null;
       const noMatches = el("p", "task-subtitle");
       noMatches.setAttribute("role", "status");
       const cardPicker = el(
         "div",
         "form-stack",
-        field("Karten nach Namen filtern", search),
+        selectionHint,
+        field("Karten nach Namen oder Nummer filtern", search),
         selectionList,
         noMatches,
       );
@@ -341,8 +371,10 @@ window.NetgridBasicDesign = {
       }
       function filterCards() {
         const query = search.value.trim().toLocaleLowerCase("de");
-        const matches = boxes.filter((box) =>
-          box.target.title.toLocaleLowerCase("de").includes(query),
+        const matches = boxes.filter(
+          (box) =>
+            box.target.title.toLocaleLowerCase("de").includes(query) ||
+            box.target.number?.toLocaleLowerCase("de").includes(query),
         );
         selectionList.replaceChildren(...matches.map((box) => box.view));
         selectionList.scrollTop = 0;
@@ -372,12 +404,26 @@ window.NetgridBasicDesign = {
                 el(
                   "small",
                   "",
-                  typeNames[target.cardType] ?? "Kartentyp noch offen",
+                  [
+                    target.number,
+                    typeNames[target.cardType] ?? "Kartentyp noch offen",
+                  ]
+                    .filter(Boolean)
+                    .join(" · "),
                 ),
               ),
             ),
           };
         });
+        if (selectionHint) {
+          boxes.sort((a, b) => Number(b.node.checked) - Number(a.node.checked));
+          const selected = boxes.filter((box) => box.node.checked);
+          selectionHint.textContent = !selected.length
+            ? "Keine eindeutige Vorauswahl. Bitte wähle die zu ändernden Karten aus."
+            : selected.length !== options.targetIds.length
+              ? "Ein Teil der genannten Karten fehlt im aktuellen Set. Bitte prüfe die Auswahl."
+              : "Die Vorauswahl stammt aus der Prüfung. Bitte prüfe, welche Karten geändert werden sollen.";
+        }
         filterCards();
       }
       const setField = field("Set", setControl);
@@ -445,8 +491,10 @@ window.NetgridBasicDesign = {
       fillCards();
       updateMode();
       formDialog(
-        "Grunddesign beginnen",
-        "Drei Designperspektiven arbeiten an dieser Auswahl. Deine Direktiven geben die Richtung vor.",
+        options.review ? "Änderung ausarbeiten" : "Grunddesign beginnen",
+        options.review
+          ? "Prüfe die Kartenauswahl und passe die Direktiven bei Bedarf an. Die Umsetzung gibst du später für jeden Entwurf einzeln frei."
+          : "Drei Designperspektiven arbeiten an dieser Auswahl. Deine Direktiven geben die Richtung vor.",
         el(
           "div",
           "form-stack",
@@ -463,7 +511,7 @@ window.NetgridBasicDesign = {
           seedsField,
           directivesField,
         ),
-        "Grunddesign starten",
+        options.review ? "Überarbeitung starten" : "Grunddesign starten",
         async () => {
           if (mode.value === "new") {
             const ideas = seeds.value
@@ -509,6 +557,12 @@ window.NetgridBasicDesign = {
               );
             await command("start_basic_design", {
               setId: setControl.value,
+              ...(options.review
+                ? {
+                    recommendationId: options.review.id,
+                    edition: optionsBySet.get(setControl.value)?.edition,
+                  }
+                : {}),
               selection: { kind: "additions", count: total, sideCounts },
               directives: directives.value.trim(),
             });
@@ -534,6 +588,10 @@ window.NetgridBasicDesign = {
             } else selection = { kind: "all" };
             await command("start_basic_design", {
               setId: setControl.value,
+              ...(options.review
+                ? { recommendationId: options.review.id }
+                : {}),
+              edition: optionsBySet?.get(setControl.value)?.edition,
               selection,
               directives: directives.value.trim(),
             });
@@ -670,7 +728,60 @@ window.NetgridBasicDesign = {
         values.unique ? el("p", "task-subtitle", "Einzigartig") : null,
       );
     }
-    function sketch(card, context, values, elaboration) {
+    function revision(record, order) {
+      if (
+        !order?.edition ||
+        !order.editionSet ||
+        !["cards", "type", "all"].includes(order.scope.selector.kind)
+      )
+        return null;
+      // Use the immutable edition bound to this order, even after a catalog update.
+      const target = order.scope.targets.find((t) => t.id === record.targetId);
+      const before = JSON.parse(target.seed);
+      if (
+        before.id !== record.targetId ||
+        before.setId !== order.editionSet ||
+        before.digest !== target.sourceHash
+      )
+        throw new Error(
+          "Die Ausgangskarte stimmt nicht mit dem Auftrag überein.",
+        );
+      const { numbers, rules } = helpers.cardDetails(before);
+      const draft = record.current.sketch;
+      return el(
+        "div",
+        "basic-revision",
+        el(
+          "section",
+          "basic-proposed-rules",
+          el("h4", "", "Vorher · " + before.title),
+          el("p", "task-subtitle", numbers),
+          el("p", "basic-effect", rules),
+          before.facts.rulesEn
+            ? el(
+                "details",
+                "basic-history-item",
+                el("summary", "", "Englischer Regeltext"),
+                el("p", "basic-effect", before.facts.rulesEn),
+              )
+            : null,
+        ),
+        el(
+          "section",
+          "basic-proposed-rules",
+          el("h4", "", "Entwurf · " + draft.workingTitle),
+          el("p", "task-subtitle", draft.workingValues),
+          draft.proposedRulesText
+            ? el("p", "basic-effect", draft.proposedRulesText)
+            : [
+                el("p", "task-subtitle", "Grundeffekt · Kartentext noch offen"),
+                el("p", "basic-effect", draft.effect),
+              ],
+        ),
+      );
+    }
+    function sketch(card, context, { elaboration, comparison } = {}) {
+      const values = elaboration?.characteristics;
       const key = context + ":" + card.targetId;
       if (card.originalSource) {
         const { sourcePath, location, characteristics, rarity } =
@@ -778,25 +889,27 @@ window.NetgridBasicDesign = {
           ),
           badge(typeNames[card.cardType] ?? card.cardType),
         ),
-        values ? finalizedValues(values) : workingValues(card.workingValues),
-        el(
-          "section",
-          "basic-proposed-rules",
+        comparison ?? [
+          values ? finalizedValues(values) : workingValues(card.workingValues),
           el(
-            "h4",
-            "basic-effect-heading",
-            elaboration
-              ? "Ausgearbeiteter Kartentext"
-              : "Voraussichtlicher Kartentext",
+            "section",
+            "basic-proposed-rules",
+            el(
+              "h4",
+              "basic-effect-heading",
+              elaboration
+                ? "Ausgearbeiteter Kartentext"
+                : "Voraussichtlicher Kartentext",
+            ),
+            cardText
+              ? el("p", "basic-effect", cardText)
+              : el(
+                  "p",
+                  "task-subtitle",
+                  "Noch kein Kartentextentwurf vorhanden.",
+                ),
           ),
-          cardText
-            ? el("p", "basic-effect", cardText)
-            : el(
-                "p",
-                "task-subtitle",
-                "Noch kein Kartentextentwurf vorhanden.",
-              ),
-        ),
+        ],
         el(
           "section",
           "basic-name-rationale",
@@ -901,7 +1014,17 @@ window.NetgridBasicDesign = {
     function cardAnchor(record) {
       return "basic-card-" + record.setId + "-" + record.targetId;
     }
+    let archiveFocus = null;
     function openCard(record) {
+      if (Number.isInteger(record.archivePage)) {
+        archiveFocus = cardAnchor(record);
+        openedSketches.add("cards:true");
+        pages.set("cards:true", record.archivePage);
+        openedSketches.add("card:" + record.setId + ":" + record.targetId);
+        if (location.hash === "#production") render();
+        else navigate("production");
+        return;
+      }
       const view = inProduction(record) ? "production" : "design";
       openedSketches.add("card:" + record.setId + ":" + record.targetId);
       const reveal = () => {
@@ -915,9 +1038,11 @@ window.NetgridBasicDesign = {
       else window.addEventListener("hashchange", reveal, { once: true });
       navigate(view);
     }
-    function orderView(order) {
+    function orderView(order, archivedCards) {
       const s = getSnapshot();
-      const linked = s.basicDesignCards.filter(
+      const linked = (
+        Array.isArray(archivedCards) ? archivedCards : s.basicDesignCards
+      ).filter(
         (card) =>
           card.setId === order.set.id && card.orderIds.includes(order.id),
       );
@@ -988,6 +1113,7 @@ window.NetgridBasicDesign = {
               try {
                 await command("approve_basic_design", {
                   sessionId: order.id,
+                  expectedOrderHash: order.controlHash,
                   draftHash: draft.hash,
                   targetIds: order.scope.targetIds,
                 });
@@ -1233,17 +1359,24 @@ window.NetgridBasicDesign = {
       );
     }
     function cardView(record) {
+      const orders = sessions().filter((order) =>
+        record.orderIds.includes(order.id),
+      );
+      const currentOrder = orders.find(
+        (order) => order.id === record.currentOrderId,
+      );
+      const ready =
+        record.current &&
+        record.status === "awaiting_approval" &&
+        currentOrder?.status === "awaiting_approval";
       const node = record.current
-        ? sketch(
-            record.current.sketch,
-            "card:" + record.setId,
-            record.approval && record.elaboration?.kind === "card"
-              ? record.elaboration.characteristics
-              : undefined,
-            record.approval && record.elaboration?.kind === "card"
-              ? record.elaboration
-              : undefined,
-          )
+        ? sketch(record.current.sketch, "card:" + record.setId, {
+            elaboration:
+              record.approval && record.elaboration?.kind === "card"
+                ? record.elaboration
+                : undefined,
+            comparison: ready ? revision(record, currentOrder) : null,
+          })
         : el(
             "details",
             "basic-sketch",
@@ -1290,17 +1423,7 @@ window.NetgridBasicDesign = {
           badge(record.setTitle),
         ),
       );
-      const orders = sessions().filter((order) =>
-        record.orderIds.includes(order.id),
-      );
-      const currentOrder = orders.find(
-        (order) => order.id === record.currentOrderId,
-      );
-      if (
-        record.current &&
-        record.status === "awaiting_approval" &&
-        currentOrder?.status === "awaiting_approval"
-      ) {
+      if (ready) {
         const key =
           record.setId + ":" + record.targetId + ":" + record.current.hash;
         const errorKey = record.setId + ":" + record.targetId;
@@ -1481,17 +1604,29 @@ window.NetgridBasicDesign = {
                 ? [
                     currentOrder.set.originalImport
                       ? null
-                      : el(
-                          "li",
-                          "",
-                          "Bildauftrag · " +
-                            stage(
-                              ["art-director"],
-                              reports.some(
-                                (report) => report.roleId === "art-director",
+                      : !reports.some((r) => r.roleId === "art-director") &&
+                          !getSnapshot().tasks.some(
+                            (t) =>
+                              t.basicDesign?.sessionId === currentOrder.id &&
+                              t.basicDesign.kind === "specialist" &&
+                              t.roleId === "art-director",
+                          )
+                        ? el(
+                            "li",
+                            "",
+                            "Motiv und Bildbestand werden bei der Illustration geprüft.",
+                          )
+                        : el(
+                            "li",
+                            "",
+                            "Bildauftrag · " +
+                              stage(
+                                ["art-director"],
+                                reports.some(
+                                  (report) => report.roleId === "art-director",
+                                ),
                               ),
-                            ),
-                        ),
+                          ),
                     el(
                       "li",
                       "",
@@ -1787,6 +1922,71 @@ window.NetgridBasicDesign = {
       helpers,
       productionStageNames,
     );
+    const pages = new Map();
+    function archiveSection(kind, title, total, local, production) {
+      if (!total) return null;
+      const key = kind + ":" + production;
+      const node = el(
+        "details",
+        "basic-history-item basic-archive",
+        el("summary", "", el("span", "", title), " · " + total),
+      );
+      rememberDetails(node, key);
+      let loading = false;
+      async function fill() {
+        if (!node.open || loading || node.childElementCount > 1) return;
+        loading = true;
+        const page = pages.get(key) ?? 0;
+        const content = el("div", "basic-history", "Archiv wird geladen …");
+        node.append(content);
+        try {
+          const remote = getSnapshot().archive
+            ? await request("/api/archive?kind=" + kind + "&page=" + page)
+            : null;
+          const items = remote
+            ? remote[kind]
+            : local.slice(page * 12, page * 12 + 12);
+          archiveOrders = remote?.orders ?? [];
+          const move = (step) => {
+            pages.set(key, page + step);
+            content.remove();
+            void fill();
+          };
+          content.replaceChildren(
+            ...(kind === "cards"
+              ? cardGroups(items)
+              : items.map((order) => orderView(order, remote?.cards))),
+            el(
+              "div",
+              "button-row",
+              page > 0 ? button("Zurück", () => move(-1)) : null,
+              (page + 1) * 12 < total
+                ? button("Weitere anzeigen", () => move(1))
+                : null,
+            ),
+          );
+          if (kind === "cards" && archiveFocus && content.isConnected) {
+            const card = document.getElementById(archiveFocus);
+            if (card) {
+              card.open = true;
+              card.scrollIntoView({ block: "start" });
+              archiveFocus = null;
+            }
+          }
+        } catch (error) {
+          content.textContent = error.message;
+        } finally {
+          loading = false;
+          archiveOrders = [];
+        }
+      }
+      node.addEventListener("toggle", () => {
+        if (node.open) void fill();
+        else node.querySelector(".basic-history")?.remove();
+      });
+      if (node.open) void fill();
+      return node;
+    }
     function view(production = false) {
       const s = getSnapshot();
       const allCards = s.basicDesignCards.filter(
@@ -1803,7 +2003,8 @@ window.NetgridBasicDesign = {
         ? cards.filter((card) => !originals.includes(card))
         : cards;
       const other = s.basicDesignCards.filter(
-        (card) => inProduction(card) !== production,
+        (card) =>
+          card.status !== "implemented" && inProduction(card) !== production,
       );
       const active = sessions().filter(
         (order) =>
@@ -1815,24 +2016,23 @@ window.NetgridBasicDesign = {
           allCards.some((card) => card.orderIds.includes(order.id)) &&
           ["superseded", "elaborated", "implemented"].includes(order.status),
       );
-      const archive = completed.length
-        ? el(
-            "details",
-            "basic-history-item basic-archive",
-            el("summary", "", "Umgesetzte Karten · " + completed.length),
-            ...cardGroups(completed),
-          )
-        : null;
-      if (archive) rememberDetails(archive, "completed-cards");
-      const history = closed.length
-        ? el(
-            "details",
-            "basic-history-item basic-archive",
-            el("summary", "", "Abgeschlossene Aufträge"),
-            el("div", "basic-history", closed.map(orderView)),
-          )
-        : null;
-      if (history) rememberDetails(history, "closed-orders:" + production);
+      const completedCount = production
+        ? (s.archive?.cards ?? completed.length)
+        : 0;
+      const archive = archiveSection(
+        "cards",
+        "Umgesetzte Karten",
+        completedCount,
+        completed,
+        production,
+      );
+      const history = archiveSection(
+        "orders",
+        "Abgeschlossene Aufträge",
+        s.archive?.orders ?? closed.length,
+        closed,
+        production,
+      );
       return el(
         "div",
         "stack",
@@ -1876,17 +2076,17 @@ window.NetgridBasicDesign = {
             ? null
             : panel(
                 production
-                  ? completed.length
+                  ? completedCount
                     ? "Keine offenen Umsetzungen"
                     : "Noch keine Karten freigegeben"
-                  : s.basicDesignCards.length
+                  : s.basicDesignCards.length || s.archive?.cards
                     ? "Keine offenen Grundentwürfe"
                     : "Noch keine Kartenentwürfe",
                 el(
                   "div",
                   "panel-body",
                   production
-                    ? completed.length
+                    ? completedCount
                       ? "Alle freigegebenen Karten sind umgesetzt. Du findest sie unten unter Umgesetzte Karten."
                       : "Freigegebene Karten wechseln automatisch vom Grunddesign hierher."
                     : "Neue Ideen entwickeln wir hier. Freigegebene Karten findest du unter Umsetzung.",
@@ -2023,6 +2223,14 @@ window.NetgridBasicDesign = {
         };
       },
       openStart,
+      openCard,
+      previewSketch: (record) =>
+        sketch(record.current.sketch, "recommendation:" + record.setId, {
+          comparison: revision(
+            record,
+            sessions().find((order) => order.id === record.currentOrderId),
+          ),
+        }),
       openOriginalImport,
       summary,
     };

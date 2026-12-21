@@ -1,12 +1,15 @@
 "use client";
 
+import {
+  CatalogPanel,
+  DeckEditorPanel,
+  OptionsPanel,
+} from "./deferred-workspaces";
 import type { ComponentProps } from "react";
 
-import { CatalogPanel } from "../catalog/CatalogPanel";
-import { DeckEditorPanel } from "../decks/DeckEditorPanel";
 import { PublicGamesPanel } from "../games/PublicGamesPanel";
 import { RecentGamesPanel } from "../recent/RecentGamesPanel";
-import { OptionsPanel } from "../settings/OptionsPanel";
+
 import type { ActiveMatchWorkspace } from "./AppShell";
 
 export function ActiveMatchWorkspaceArea({

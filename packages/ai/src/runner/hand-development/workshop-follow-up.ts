@@ -1,6 +1,6 @@
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-import { deckTactic, reinstallationRun } from "../../deck-tactics";
+import { deckTactic, installationRun } from "../../deck-tactics";
 
 function mechanics(card: VisibleCard) {
   return card.known && card.definitionId
@@ -30,7 +30,7 @@ export function workshopFollowUp(
     return (
       !!event.definitionId &&
       cost?.kind === "fixed" &&
-      reinstallationRun(event.definitionId) &&
+      installationRun(event.definitionId) &&
       own.credits >= setupCredits + Math.max(0, price - discount) + cost.credits
     );
   });

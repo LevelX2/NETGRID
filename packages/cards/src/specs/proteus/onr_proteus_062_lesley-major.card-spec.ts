@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Install Lesley Major only in a subsidiary data fort.\n\n[5]: Add two advancement counters, at no cost, to a card installed in this data fort. Use this ability only when Runner passes the last piece of ice on this fort, and only once per run.",
     localizations: {
+      fr: {
+        title: "Lesley Major",
+        rulesText:
+          "N’installez Lesley Major que dans un fort de données secondaire.\n\n[5] : ajoutez gratuitement deux pions d’avancement à une carte installée dans ce fort. N’utilisez cette capacité que lorsque le Runner passe la dernière glace de ce fort, et une seule fois par piratage.",
+      },
       de: {
         title: "Lesley Major",
         rulesText:

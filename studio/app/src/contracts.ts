@@ -39,6 +39,9 @@ export type LocaleText = {
   rulesText: string;
 };
 export type Finding = {
+  affectedCards?: string;
+  comparison?: string;
+  options?: string[];
   severity: "critical" | "major" | "minor" | "idea";
   category: string;
   observation: string;
@@ -165,7 +168,17 @@ export type Limits = {
   maxMinutes: number | null;
   tokenBudget: number | null;
 };
+export type Assessment = {
+  edition: string;
+  setId: string;
+  title: string;
+  count: number;
+  main: string;
+  mode: "main" | "development";
+  objective: string;
+};
 export type Run = {
+  assessment?: Assessment;
   id: string;
   name: string;
   status: RunStatus;
@@ -242,6 +255,9 @@ export type StudioEvent = {
   message: string;
 };
 export type Snapshot = {
+  recommendations?: ReturnType<
+    typeof import("./review-recommendations.ts").reviewRecommendations
+  >;
   basicDesign: BasicDesignSession | null;
   basicDesignCards: BasicDesignCard[];
   basicDesignOrders: BasicDesignSessionView[];
@@ -317,6 +333,8 @@ export type Command = {
   idempotencyKey: string;
   expectedRevision: number;
   command:
+    | "start_set_review"
+    | "decide_recommendation"
     | "start_basic_design"
     | "import_original_cards"
     | "reconcile_basic_design"

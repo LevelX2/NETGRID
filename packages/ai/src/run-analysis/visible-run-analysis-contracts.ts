@@ -8,6 +8,8 @@ import type {
 } from "@netgrid/shared";
 
 export type IceCardLike = {
+  /** A fragment of an ongoing encounter can only finish its prior source's full break. */
+  fullBreakRestrictedToSource?: string | null;
   instanceId?: string;
   definitionId?: number;
   rezzed?: boolean;
@@ -39,6 +41,8 @@ export type RunPathProjection = {
 };
 
 export type VisibleDeflectorContext = {
+  /** The observed public rig behind a native quote, if pricing a subset of it. */
+  conditionalStrengthBindingRig?: readonly VisibleCard[];
   /** Only whole future encounters, never a partial current payment. */
   futureStrengthFrame?: {
     stateVersion: number;
@@ -90,9 +94,11 @@ export type HardUnbrokenRunEffectKind =
   | "jack_out_lock";
 
 export type BreakAssessment = {
+  wear?: { amount: number; broken: number };
   cost: number;
   /** Paid once for the selected break; the installed source stays in the rig. */
   sourceEntersMaintenance?: true;
+  sourceReturnsToGrip?: true;
   breakerInstanceId: string;
   breakerDefinitionId: number;
   breakerSubtypes: string[];
@@ -105,6 +111,7 @@ export type BreakAssessment = {
   runStrengthGain?: number;
   postBreakStealthLosses?: Array<{
     amount: number;
+    fullDrain?: true;
     occurrences: number;
     trigger: "per_subroutine" | "per_ability_use";
     sourceMode: "single_stealth_card" | "any_stealth_cards";
@@ -355,6 +362,7 @@ export type KnownRezzedIcePathAssessment = {
   creditBudgetAfterPath?: RunnerRunPathCreditBudget;
   /** Strength bought by this quoted path that survives its encounter boundary. */
   carriedBreakerStrengthAfterPath?: Record<string, number>;
+  sourceStrainAfterPath?: Record<string, number>;
   canBreakNextIceButNotFullPath: boolean;
   unpayableIceIndex?: number;
   unbreakableIceIndex?: number;

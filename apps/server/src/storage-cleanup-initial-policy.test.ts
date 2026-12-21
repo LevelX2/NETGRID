@@ -1,10 +1,69 @@
 import { mkdtemp, rm } from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SqliteMatchStorage } from "./storage-sqlite";
 
 describe("installed-product cleanup initialization", () => {
+  it("filters before limiting and retries compaction after the last live match ends", async () => {
+    const root = await mkdtemp(join(tmpdir(), "netgrid-cleanup-retry-"));
+    const dbPath = join(root, "netgrid.sqlite");
+    const storage = new SqliteMatchStorage({
+      dbPath,
+      backupDir: join(root, "backups"),
+    });
+    const db = new DatabaseSync(dbPath);
+    try {
+      const now = new Date("2026-12-16T00:00:00Z");
+      const old = "2026-12-11T00:00:00Z";
+      const young = "2026-12-11T00:00:01Z";
+      const insert = db.prepare(
+        "INSERT INTO matches(match_id,status,mode,match_version,baseline_json,settings_json,record_json,created_at,updated_at) VALUES(?,?,'human_vs_human',1,'{}','{}',?,?,?)",
+      );
+      insert.run(
+        "old",
+        "finished",
+        JSON.stringify({ match: {}, padding: "x".repeat(1500000) }),
+        old,
+        old,
+      );
+      insert.run(
+        "protected",
+        "finished",
+        JSON.stringify({ match: { retentionProtection: { protected: true } } }),
+        old,
+        old,
+      );
+      insert.run("recent", "finished", '{"match":{}}', old, young);
+      insert.run("live", "active", '{"match":{}}', old, old);
+      await storage.setMaintenanceCleanupPolicy({
+        enabled: true,
+        olderThanDays: 5,
+        statuses: ["finished"],
+        limit: 1,
+        vacuumAfter: true,
+      });
+      const result = await storage.runMaintenanceCleanupPolicy(now);
+      expect(result.applyResult?.deletedMatchIds).toEqual(["old"]);
+      expect(db.prepare("SELECT count(*) AS n FROM matches").get()?.n).toBe(3);
+      expect(
+        Number(db.prepare("PRAGMA freelist_count").get()?.freelist_count),
+      ).toBeGreaterThan(0);
+      db.prepare(
+        "UPDATE matches SET status='finished',updated_at=? WHERE match_id='live'",
+      ).run(young);
+      expect(
+        (await storage.runMaintenanceCleanupPolicy(now)).skippedReason,
+      ).toBe("no_matches");
+      expect(db.prepare("PRAGMA freelist_count").get()?.freelist_count).toBe(0);
+    } finally {
+      db.close();
+      storage.close();
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+
   it("sets the selected initial policy once and preserves later policy ownership", async () => {
     const root = await mkdtemp(join(tmpdir(), "netgrid-cleanup-initial-"));
     const dbPath = join(root, "netgrid.sqlite");
@@ -39,9 +98,63 @@ describe("installed-product cleanup initialization", () => {
         enabled: false,
         olderThanDays: 365,
       });
+      await reopened.setMaintenanceCleanupPolicy({
+        enabled: true,
+        statuses: ["finished"],
+        olderThanDays: 4,
+        limit: 500,
+        includeProtected: false,
+        createBackup: false,
+        vacuumAfter: true,
+      });
       reopened.close();
+      const restarted = new SqliteMatchStorage({ dbPath, backupDir });
+      try {
+        expect(await restarted.runMaintenanceCleanupPolicy()).toMatchObject({
+          skippedReason: "no_matches",
+          policy: { enabled: true, olderThanDays: 4, statuses: ["finished"] },
+        });
+      } finally {
+        restarted.close();
+      }
     } finally {
       await rm(root, { recursive: true, force: true });
     }
   });
+
+  it.each(["", "{", "{}", '{"enabled":true,"statuses":[],"olderThanDays":4}'])(
+    "rejects a damaged stored policy %s",
+    async (raw) => {
+      const root = await mkdtemp(join(tmpdir(), "netgrid-cleanup-damaged-"));
+      const dbPath = join(root, "netgrid.sqlite");
+      const backupDir = join(root, "backups");
+      try {
+        new SqliteMatchStorage({
+          dbPath,
+          backupDir,
+          initialCleanupPolicy: { enabled: true, olderThanDays: 4 },
+        }).close();
+        const db = new DatabaseSync(dbPath);
+        db.prepare("UPDATE storage_meta SET value = ? WHERE key = ?").run(
+          raw,
+          "maintenance_cleanup_policy_json",
+        );
+        db.close();
+        const damaged = new SqliteMatchStorage({
+          dbPath,
+          backupDir,
+          initialCleanupPolicy: { enabled: true, olderThanDays: 7 },
+        });
+        try {
+          await expect(
+            damaged.runMaintenanceCleanupPolicy(),
+          ).rejects.toMatchObject({ code: "storage_config_invalid" });
+        } finally {
+          damaged.close();
+        }
+      } finally {
+        await rm(root, { recursive: true, force: true });
+      }
+    },
+  );
 });

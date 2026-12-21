@@ -1,4 +1,6 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
+import { authoredCardSpecByDefinitionId } from "../../../packages/cards/src/editor/index";
 import {
   getPlayerView,
   getLegalActions,
@@ -14,12 +16,13 @@ import {
   approachAccess,
   accessNext,
   apply,
+  SOURCE,
+  TARGET,
 } from "../../../packages/engine/src/test-fixtures/central-trash-tax";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 const messages = { de, en, fr };
 afterEach(() => vi.restoreAllMocks());
 it.each(
@@ -29,6 +32,19 @@ it.each(
 )(
   "renders real prices, continuing and ending protection in $locale with amount $amount for both players",
   ({ locale, amount }) => {
+    const sourceBaseCost =
+      authoredCardSpecByDefinitionId(SOURCE)?.engine.characteristics.numeric
+        .trashCost;
+    const targetBaseCost =
+      authoredCardSpecByDefinitionId(TARGET)?.engine.characteristics.numeric
+        .trashCost;
+    if (
+      typeof sourceBaseCost !== "number" ||
+      typeof targetBaseCost !== "number"
+    )
+      throw new Error(
+        "Missing printed trash cost in central protection fixture",
+      );
     const original = registry.cardImplementationForDefinitionId;
     const impl = original(1015)!;
     vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
@@ -54,7 +70,7 @@ it.each(
     const trash = getLegalActions(state, "runner").find(
       (a) => a.type === "trash_accessed_card",
     )!;
-    expect(trash.costs).toEqual([{ credits: 2 + amount }]);
+    expect(trash.costs).toEqual([{ credits: sourceBaseCost + amount }]);
     const offered = buildMatchPlayerOffer(getPlayerView(state, "runner"));
     const numbered = offered.legalActions.find(
       (a) => a.type === "trash_accessed_card",
@@ -63,7 +79,10 @@ it.each(
     expect(numbered.costs).toEqual(trash.costs);
     expect(actionCostChips(numbered, locale)).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ kind: "credit", amount: 2 + amount }),
+        expect.objectContaining({
+          kind: "credit",
+          amount: sourceBaseCost + amount,
+        }),
       ]),
     );
     const label = actionButtonLabel(
@@ -106,26 +125,26 @@ it.each(
             cardPresentationsById={presentations}
             displayMode="text-card"
             detailMode="simple"
-            cardLanguage="en"
+            cardLanguage={locale}
             onFocusCard={() => {}}
           />
         </IntlProvider>,
       );
-      const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
-      expect(text).toContain("Mother Hen");
-      expect(text).toContain("HQ");
+      const text = accessibleCreditText(html);
+      expect(text).toContain(presentations[1015]!.title);
+      expect(text).toContain(locale === "fr" ? "QG" : "HQ");
       expect(text).toContain(
         {
-          de: `Trashkosten: ${2 + amount} Credits`,
-          en: `Trash cost: ${2 + amount} credits`,
-          fr: `Coût d’effacement : ${2 + amount} crédits`,
+          de: `Trashkosten: ${sourceBaseCost + amount} Credits`,
+          en: `Trash cost: ${sourceBaseCost + amount} credits`,
+          fr: `Coût d’effacement : ${sourceBaseCost + amount} crédits`,
         }[locale],
       );
       expect(text).toContain(
         {
-          de: `Trashkosten: ${3 + amount} Credits`,
-          en: `Trash cost: ${3 + amount} credits`,
-          fr: `Coût d’effacement : ${3 + amount} crédits`,
+          de: `Trashkosten: ${targetBaseCost + amount} Credits`,
+          en: `Trash cost: ${targetBaseCost + amount} credits`,
+          fr: `Coût d’effacement : ${targetBaseCost + amount} crédits`,
         }[locale],
       );
       expect(text).toContain(

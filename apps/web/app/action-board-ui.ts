@@ -38,6 +38,7 @@ export {
   selectedTargetDisplayLabel,
   hostedOnDetailLabel,
   groupRunnerRigCards,
+  attachedSpareParts,
   runnerHostedCardsForHost,
   runnerRigMemorySummary,
   corpInstalledCardState,
@@ -122,6 +123,7 @@ export {
   hasInstallPayment,
 } from "./action-board/install";
 export {
+  type CardMenuLabel,
   boardCardActionLabel,
   contextualCardActionLabel,
   orderedCardContextActions,
@@ -159,10 +161,12 @@ export {
 } from "./action-board/reveal";
 export {
   isHandDiscardChoice,
+  cardSearchZone,
   shouldUseCardChoicePanel,
   isDataFortReclamationHqChoice,
   isDataFortReclamationRezChoice,
   cardChoiceUsesReadableCards,
+  isRevealedStackProgramReview,
   cardChoiceIsReadonlyPrivateLook,
   cardChoiceReadonlyConfirmationOptionId,
   cardChoiceUsesOrderedSelection,
@@ -190,6 +194,7 @@ export {
 export { runAwareActionButtonLabel } from "./action-board/run-label";
 export {
   actionButtonTone,
+  isRunWindowChoice,
   runWindowActions,
   splitRunWindowActionsByServer,
 } from "./action-board/run-actions";

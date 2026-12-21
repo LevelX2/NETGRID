@@ -10,12 +10,18 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Your maximum hand size is increased by 4.",
+    rulesText: "Your maximum hand size is increased by 4.\n\nWhen you would suffer Net damage, you may trash this hardware to prevent up to 3 of that damage.",
     flavorText: "Vesper promised order. I only needed more options.",
     localizations: {
+      fr: {
+        title: "Vesper H-4",
+        rulesText:
+          "La taille maximale de votre main augmente de 4.\n\nLorsque vous devriez subir des dégâts réseau, vous pouvez effacer ce matériel pour prévenir jusqu’à 3 de ces dégâts.",
+        flavorText: "Vesper promettait de l’ordre. Je voulais seulement plus de choix.",
+      },
       de: {
         title: "Vesper H-4",
-        rulesText: "Deine maximale Handgröße ist um 4 erhöht.",
+        rulesText: "Deine maximale Handgröße ist um 4 erhöht.\n\nWürdest du Netzwerkschaden erleiden, darfst du diese Hardware trashen, um bis zu 3 davon zu verhindern.",
         flavorText: "Vesper versprach Ordnung. Ich brauchte nur mehr Möglichkeiten.",
       },
     },
@@ -40,7 +46,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 3,
+        installCost: 4,
         memoryCost: null,
         rezCost: null,
         trashCost: null,
@@ -61,6 +67,19 @@ export const cardSpec = {
         activeWhile: "installed",
         sourceZone: "runner_installed",
         side: "runner",
+        visibility: "public",
+      },
+    ],
+    damagePreventionSources: [
+      {
+        capabilityKey: capabilityKey("damage_prevention_sources_trash_source"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "damage_prevention",
+        damageTypes: ["net"],
+        amount: 3,
+        amountMode: "up_to",
+        cost: { kind: "trash_source" },
+        priority: 120,
         visibility: "public",
       },
     ],

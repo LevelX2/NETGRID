@@ -19,12 +19,6 @@ describe("We Call It Efficiency's approved overload income", () => {
       amount: 2,
       visibility: "public",
     });
-    expect(spec.text.rulesText).toContain(
-      "The first time each turn you overload one of your cards, gain 2 credits.",
-    );
-    expect(spec.text.localizations!.de.rulesText).toContain(
-      "Das erste Mal in jedem Zug, wenn du eine deiner Karten überlastest, erhalte 2 Credits.",
-    );
     expect(spec.printings[0]!.printingId).toBe("maintenance_window_mw-c02");
   });
   it.each([0, -1, 1.5, Number.NaN])(

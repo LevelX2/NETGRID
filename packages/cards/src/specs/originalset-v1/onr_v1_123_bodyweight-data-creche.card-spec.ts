@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Provides +1 MU.\n\nOnce per turn, right after making a successful run, you can choose to make another run without taking an action to do so.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
+      fr: {
+        title: "Berceau de données Bodyweight™",
+        rulesText:
+          "Fournit +1 MU.\n\nUne fois par tour, juste après avoir effectué un piratage réussi, vous pouvez choisir d’en effectuer un autre sans dépenser d’action.\n\n(Un seul Deck peut être en jeu à la fois. Effacez les Decks plus anciens.)",
+      },
       de: {
         title: "Bodyweight-Datenwiege",
         rulesText:

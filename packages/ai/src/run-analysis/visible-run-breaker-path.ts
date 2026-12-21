@@ -689,6 +689,7 @@ export function structuredBreakerAssessment(params: {
         iceStrength,
         params.runStartStrength,
         option.strengthRequirement,
+        params.breakerCard,
       ),
     ]),
   );
@@ -696,6 +697,8 @@ export function structuredBreakerAssessment(params: {
     quote,
     iceStrength,
     params.runStartStrength,
+    undefined,
+    params.breakerCard,
   );
   const remainingIndexes = new Set(
     Array.from(
@@ -712,7 +715,21 @@ export function structuredBreakerAssessment(params: {
   let runEndTrashSourceIfUsed = false;
   let dependsOnRandomBreakAttempt = false;
   let sourceEntersMaintenance = false;
+  let sourceReturnsToGrip = false;
   let requiresStrengthComparison = false;
+  const coverage = (option: (typeof quote.breakOptions)[number]) =>
+    option.breakableSubroutineIndexes.filter((i) => remainingIndexes.has(i))
+      .length;
+  const paymentForGroup = (option: (typeof quote.breakOptions)[number]) =>
+    Math.max(
+      0,
+      Math.ceil(coverage(option) / option.maximumSubroutinesPerUse) -
+        freeBreakUses,
+    ) *
+      option.creditCost +
+    (option.strengthRequirement === "ignore"
+      ? 0
+      : (payments.get(option)!.pumpOption?.totalCost ?? 0));
   while (remainingIndexes.size > 0) {
     const option = quote.breakOptions
       .filter(
@@ -749,20 +766,8 @@ export function structuredBreakerAssessment(params: {
       )
       .sort(
         (left, right) =>
-          right.breakableSubroutineIndexes.filter((index) =>
-            remainingIndexes.has(index),
-          ).length -
-            left.breakableSubroutineIndexes.filter((index) =>
-              remainingIndexes.has(index),
-            ).length ||
-          left.creditCost +
-            (left.strengthRequirement === "ignore"
-              ? 0
-              : (payments.get(left)!.pumpOption?.totalCost ?? 0)) -
-            (right.creditCost +
-              (right.strengthRequirement === "ignore"
-                ? 0
-                : (payments.get(right)!.pumpOption?.totalCost ?? 0))),
+          coverage(right) - coverage(left) ||
+          paymentForGroup(left) - paymentForGroup(right),
       )[0];
     if (!option) return undefined;
     if (option.strengthRequirement !== "ignore")
@@ -786,6 +791,15 @@ export function structuredBreakerAssessment(params: {
     const freeUsesApplied = Math.min(uses, freeBreakUses);
     const paidUses = Math.max(0, uses - freeUsesApplied);
     freeBreakUses = Math.max(0, freeBreakUses - uses);
+    if (
+      option.consequences.some(
+        (effect) => effect.kind === "return_source_to_grip",
+      )
+    ) {
+      if (uses !== 1 || coveredIndexes.length !== remainingIndexes.size)
+        return undefined;
+      sourceReturnsToGrip = true;
+    }
     breakCost += paidUses * option.creditCost;
     const stealthLoss = option.consequences.find(
       (effect) => effect.kind === "lose_stealth_credits",
@@ -793,6 +807,7 @@ export function structuredBreakerAssessment(params: {
     if (stealthLoss)
       postBreakStealthLosses.push({
         amount: stealthLoss.amount,
+        ...(stealthLoss.fullDrain ? { fullDrain: true as const } : {}),
         occurrences:
           stealthLoss.trigger === "per_ability_use"
             ? paidUses
@@ -823,6 +838,7 @@ export function structuredBreakerAssessment(params: {
       0,
     );
   return {
+    ...(sourceReturnsToGrip ? { sourceReturnsToGrip: true as const } : {}),
     ...(sourceEntersMaintenance
       ? { sourceEntersMaintenance: true as const }
       : {}),
@@ -830,9 +846,21 @@ export function structuredBreakerAssessment(params: {
       (pumpOption?.totalCost ?? 0) +
       breakCost +
       Math.max(1, params.subroutineCount) *
-        Math.max(0, params.additionalBreakCostPerSubroutine),
+        Math.max(0, params.additionalBreakCostPerSubroutine) +
+      (params.subroutines?.reduce(
+        (sum, routine) => sum + (routine.additionalBreakCost ?? 0),
+        0,
+      ) ?? 0),
     breakerInstanceId: params.breakerCard.instanceId,
     breakerDefinitionId: params.breakerCard.definitionId,
+    ...(quote.fullBreakSourceStrain !== undefined
+      ? {
+          wear: {
+            amount: quote.fullBreakSourceStrain,
+            broken: params.subroutineCount,
+          },
+        }
+      : {}),
     breakerSubtypes: params.breakerCard.subtypes?.slice() ?? [],
     endingStrength:
       effectiveStrength + requiredPumps * pumpStrengthAmount + runStrengthGain,
@@ -915,7 +943,12 @@ function pendingFreeBreakAssessment(
   subroutines: readonly VisibleEffectiveSubroutine[],
   additionalBreakCostPerSubroutine: number,
 ): BreakAssessment | undefined {
-  if (!ice.definitionId || subroutines.length === 0) return undefined;
+  if (
+    !ice.definitionId ||
+    subroutines.length === 0 ||
+    subroutines.some((s) => s.runnerBreakProhibited)
+  )
+    return undefined;
   const iceSubtypes = ice.subtypes ?? [];
   if (!hasSubtype(iceSubtypes, "sentry")) return undefined;
   const pending = pendingFreeBreaks.find(

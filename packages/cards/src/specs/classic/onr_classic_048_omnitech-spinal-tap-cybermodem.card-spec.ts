@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "+1 MU.\nInstall with [2] from the bank, for icebreakers during runs or increasing link only. Refill used credits at your next turn’s start.\nTurn start: Roll a die; on a 1, take 2 unpreventable brain damage.\nWhen this leaves play: Take 2 brain damage.\n\n(Only one deck can be in play. Trash older decks.)",
     localizations: {
+      fr: {
+        title: "Cybermodem Omnitech « Spinal Tap »",
+        rulesText:
+          "+1 MU.\nÀ l’installation, placez [2] de la banque sur cette carte. Ces crédits ne servent qu’aux brise-glaces pendant les piratages ou à augmenter votre Link. Remettez les crédits utilisés au début de votre prochain tour.\nAu début de votre tour : lancez un dé. Sur un 1, subissez 2 dégâts cérébraux qui ne peuvent pas être prévenus.\nQuand cette carte quitte le jeu : subissez 2 dégâts cérébraux.\n\n(Un seul deck peut être en jeu. Effacez les decks plus anciens.)",
+      },
       de: {
         title: "Omnitech „Spinal Tap“",
         rulesText:

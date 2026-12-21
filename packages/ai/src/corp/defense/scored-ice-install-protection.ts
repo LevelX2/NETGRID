@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, ServerId } from "@netgrid/shared";
 import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
 import {
@@ -86,7 +87,7 @@ export function scoredIceInstallProtection(
   const baseline = assessBestFundedCorpScoreProtection({
     ...runnerFacts,
     serverIce: server?.ice ?? [],
-    ...(server ? { serverRoot: server.root } : {}),
+    ...(server ? { serverRoot: visibleInstalledRoot(server) } : {}),
     targetServerId: option.serverId as ServerId,
     observedAtStateVersion: view.stateVersion,
     availableCorpCredits: view.own.credits,

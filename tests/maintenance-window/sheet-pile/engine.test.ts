@@ -24,7 +24,7 @@ it("binds the approved CardSpec, Common printing and Studio revision", () => {
   expect(spec.text.localizations?.de?.title).toBe("Spundwand");
   expect(spec.engine.characteristics).toMatchObject({
     subtypes: ["wall"],
-    numeric: { rezCost: 3 },
+    numeric: { rezCost: 4 },
     strength: { kind: "fixed", value: 2 },
   });
   expect(spec.printings[0]).toMatchObject({

@@ -112,6 +112,7 @@ export function seriesResultHeadline(
   opponentName?: string,
   viewerName?: string,
 ): string | null {
+  if (series.status === "abandoned") return "Matchserie ohne Gesamtsieger beendet.";
   if (series.status !== "finished") return null;
   const viewerLabel = normalizePlayerName(viewerName);
   if (series.viewerSeriesOutcome === "won")
@@ -131,7 +132,8 @@ export function seriesScoreUi(
   viewerLabel: string,
   opponentLabel: string,
 ): SeriesScoreUi {
-  const label = series.status === "finished" ? "Endergebnis" : "Zwischenstand";
+  const label = series.status === "finished" || series.status === "abandoned"
+    ? "Endergebnis" : "Zwischenstand";
   return {
     label,
     score: `${series.viewerMatchPoints} : ${series.opponentMatchPoints}`,
@@ -163,9 +165,9 @@ export function resultExitButtonUi(hasNextSeriesGame: boolean): {
 } {
   return hasNextSeriesGame
     ? {
-        label: "Serie verlassen",
+        label: "Matchserie aufgeben",
         title:
-          "Verlässt die lokale Serie-Sitzung, ohne das nächste Serienspiel zu starten.",
+          "Das Gegenüber gewinnt die Matchserie.",
         needsConfirmation: true,
       }
     : {

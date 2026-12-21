@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -76,11 +77,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html
-            .replace(/<[^>]*>/g, "")
-            .replaceAll("&#x27;", "'")
-            .replaceAll("&quot;", '"')
-            .replaceAll("&amp;", "&");
+          const text = markupText(html);
           expect(text).toContain(expected);
           if (event.publicPayload.runnerInstallationDrawDecision !== true) {
             const originalEffect = {

@@ -1,3 +1,4 @@
+import { readStylesheet } from "../../test-utils/read-stylesheet";
 import { deckEditorControls } from "./deck-editor-controls";
 import type { DeckEditorMode } from "./deck-table-model";
 import { readFileSync } from "node:fs";
@@ -16,9 +17,8 @@ const builderCardsSource = readFileSync(
   new URL("./DeckBuilderCards.tsx", import.meta.url),
   "utf8",
 );
-const globalStyles = readFileSync(
+const globalStyles = readStylesheet(
   new URL("../../app/globals.css", import.meta.url),
-  "utf8",
 );
 const pageSource = readFileSync(
   new URL("../../app/page.tsx", import.meta.url),
@@ -38,7 +38,11 @@ describe("standard deck table navigation contract", () => {
 
   it("keeps standard deck composition read-only while preserving table arrangement", () => {
     expect(editorSource).toContain("standardPreviewDraft");
-    expect(pageSource).toContain("tableLayout: draft.tableLayout");
+    const librarySource = readFileSync(
+      new URL("./usePersonalDeckLibrary.ts", import.meta.url),
+      "utf8",
+    );
+    expect(librarySource).toContain("tableLayout: draft.tableLayout");
     expect(editorSource).toContain("readOnly={standardPreviewActive}");
     expect(editorSource).not.toContain("deckStandardPreviewHidden");
     expect(globalStyles).not.toContain(

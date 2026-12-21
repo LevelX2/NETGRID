@@ -1,4 +1,9 @@
 import { existsSync } from "node:fs";
+import {
+  cancelIncompatible,
+  inspectUpdateCopy,
+  resumeClocks,
+} from "./update-snapshot";
 import { basename, resolve } from "node:path";
 import {
   SqliteMatchStorage,
@@ -13,7 +18,19 @@ const { matchSqlitePath: dbPath, storageBackupDir: backupDir } =
   resolveServerRuntimePaths();
 
 try {
-  if (command === "update-readiness") {
+  if (command === "update-probe") {
+    console.log(JSON.stringify(await inspectUpdateCopy(dbPath)));
+  } else if (command === "update-resume" || command === "update-resume-live") {
+    resumeClocks(
+      dbPath,
+      Number(process.argv[3]),
+      command === "update-resume-live" ? "live" : "restarted",
+    );
+    console.log(JSON.stringify({ ok: true }));
+  } else if (command === "update-cancel-matches") {
+    cancelIncompatible(dbPath, JSON.parse(process.argv[3] ?? ""));
+    console.log(JSON.stringify({ ok: true }));
+  } else if (command === "update-readiness") {
     console.log(JSON.stringify(inspectSqliteUpdateReadiness(dbPath)));
   } else if (command === "backup" || command === "backup-update") {
     const storage = new SqliteMatchStorage({ dbPath, backupDir });
@@ -40,8 +57,11 @@ try {
       storage.close();
     }
   } else if (command === "restore") {
-    const source = process.argv[3];
-    if (!source) throw new Error("Usage: storage-cli restore <backupDir>");
+    // pnpm can forward its argument separator to the storage command.
+    const args = process.argv.slice(process.argv[3] === "--" ? 4 : 3);
+    const [source] = args;
+    if (args.length !== 1 || !source || source === "--")
+      throw new Error("Usage: storage-cli restore [--] <backupDir>");
     const result = restoreSqliteStorageBackup({
       backupDir: resolve(source),
       targetPath: dbPath,

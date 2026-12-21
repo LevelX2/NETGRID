@@ -1,6 +1,6 @@
 # Studiovertrag
 
-Stand: 2026-12-05
+Stand: 2026-12-19
 
 Dieser Vertrag gilt für die Agentenaufträge des lokalen NETGRID-Designstudios.
 Die globale AGENTS.md und bestehende Engine-, Karten-, KI- und
@@ -102,16 +102,65 @@ Worker teilen; mehrere gleichzeitig neu entwickelte Sets sind dafür keine
 Voraussetzung. Eine Setauswahl im Kartenpool erscheint bei mehreren
 angezeigten Sets, ansonsten genügt die Setüberschrift.
 
-Der Kartenpool liest dafür alle gespeicherten kanonischen Setköpfe und die
-aktuell registrierten CardSpecs mit ihrer `studio:`-Quellenbindung. Die
-ausgewählte Setlinie filtert diesen Bestand nicht. Die API
-`/api/card-implementations` liefert in `netgrid.set-design-normal-implementations.v2`
-die Registrierungen und ihren Setkatalog gemeinsam. Sammlernummer und
-Printing-ID stammen aus der registrierten CardSpec; Werte und Setkontext
-bleiben an den richtigen kanonischen Kartenplatz gebunden. Eine mehrdeutige
-Setzuordnung oder ein fehlender aktiver Slot erscheint als konkreter Fehler.
-Neue Setprojekte und reine Entwürfe erscheinen dadurch nicht vorzeitig im
-Kartenpool.
+**Karten** und **Prüfungen** lesen über `/api/catalog` alle aktiven,
+regulären Sets und Karten aus dem registrierten CardSpec-Index des lokalen
+`main`. Auch Karten ohne Studioauftrag zählen. Maßgeblich sind Set-ID und
+Definition-ID. Eine belegte Studio-ID verbindet die Karte mit ihrem Verlauf.
+Interne System- und Testkarten bleiben außerhalb der Auswahl.
+
+**Entwicklung** ergänzt diesen Stand für laufende Arbeit. Der Controller
+vergleicht den Commit im Produktionsworktree mit dem gemeinsamen Git-Vorfahren
+und mit `main`. Er übernimmt zusätzliche und geänderte Karten der Produktion
+bis zur Integration. Bei konkurrierenden Änderungen derselben Karte meldet
+er den Konflikt. Offene Entwürfe haben in der Entwicklung Vorrang, bis die
+Regelumsetzung übernommen ist. Die Freigabe allein ändert den Spielstand
+nicht. Uncommittete Dateien und abgeschlossene Skizzen überschreiben keine
+CardSpec. Der Beginn eines neuen Grunddesigns für ein angebundenes Set
+verwendet den Entwicklungsstand. Eine Iteration behält ihre Auftragsbasis.
+
+Eine **Setprüfung** bindet die gewählte Kartenfassung, den Quellenkatalog
+und die zugehörigen Dokumente beim Start. In der Entwicklung gilt für
+Dokumente dieselbe gemeinsame Git-Basis wie für Karten. Nur einseitig
+geänderte Quellen stammen aus dem jeweils geänderten Zweig. Bei abweichenden
+beidseitigen Änderungen scheitert der Start mit dem betroffenen Pfad.
+Ein gespeicherter Prüfstand bleibt mit seinen damaligen Quellen auswählbar.
+
+Systeme, Spielerfahrung und Welt lesen unabhängig alle Karten des Sets.
+Alle erhalten dieselben einmal berechneten Kostenkurven, Verteilungen und
+Vergleichszahlen. Die Kurve zählt jeden Druck mit seinem festen Spiel-,
+Rez- oder Installationspreis. Agenden, variable Kosten und offene Entwürfe
+stehen separat. Texttreffer helfen beim Auffinden möglicher Vergleiche.
+Ob zwei Wirkungen tatsächlich gleich sind, beurteilt die jeweilige Rolle.
+
+Die Koordination liest die drei Berichte und prüft Widersprüche gezielt an
+den betreffenden Karten. Die vier Berichte ändern weder Karten noch Freigaben.
+Echte Partien und eine menschliche Entscheidung sind eigenständige Nachweise.
+
+Setprüfungen richten sich an die Person, die über Änderungen entscheidet.
+Der Titel nennt Karte und Urteil. Die erste Aussage erklärt, wie der
+Verfasser die Karte einschätzt und unter welchen Bedingungen das gilt.
+Eine konkrete Spielsituation zeigt Ursache und Gegenspiel. Vergleiche
+nennen ähnliche Karten mit deutschem Namen und Nummer, Kostenunterschiede,
+Ertrag und Voraussetzungen. Bei fehlendem Vergleich ist der Grund zu nennen.
+Vergleiche jede Variante mit der einfachen Standardkarte und einer
+thematischen Alternative. Rechne den Nettoertrag bei Erfolg, typischen
+Kosten und Misserfolg vor. Begründe, ob vorhandene Einschränkungen den
+Vorteil ausgleichen. Nenne die Hauptkarte zuerst in der Kartenliste und
+führe die Vergleichskarten mit auf.
+Bei Textfragen stehen die betreffenden Formulierungen im Mittelpunkt.
+Für eine Balanceentscheidung gibt es drei eigenständige Möglichkeiten
+mit Folgen. Die bevorzugte steht zuerst. Die Empfehlung begründet sie
+und bleibt allein verständlich. Bei eindeutigen Korrekturen genügt
+der Lösungsvorschlag. Bei setweiten Fragen genügt der Bereich. Technische
+Statuswerte und interne Bezeichner bleiben außerhalb des Lesetexts.
+Vermutungen und offene Prüfungen sind als solche zu benennen.
+
+**Prüfungen** zählt pro abgeschlossener Prüfung die offenen Befunde der
+Koordination. Eine Empfehlung kann zurückgestellt, verworfen oder erneut
+geöffnet werden. Erst eine bestätigte Auswahl im Grunddesign oder die
+Freigabe einer konkreten Entwurfsfassung im geprüften Set ordnet ihr einen
+Folgeauftrag zu. Ein Wechsel der Studiofassung erhält abgeschlossene
+Prüfberichte mit ihrem ursprünglichen Stand.
 
 Die Umsetzung markiert Karten mit tatsächlich laufender Workeraufgabe grün
 und mit „Wird gerade bearbeitet“, auch wenn ihr Inhalt eingeklappt ist.
@@ -131,7 +180,7 @@ Arbeitsideen vor dem ersten Entwurf verwenden denselben Kartenkopf wie
 Grundentwürfe. Die Markierung aktiver Bearbeitung wird auch in diesem
 Zustand am Kartenkopf angezeigt.
 
-Start, Pause, Abbruch und Auswahl eines konkreten Auftrags binden
+Start, Pause, Abbruch, Sammelfreigabe und Auswahl eines konkreten Auftrags binden
 `expectedOrderHash` an Set, Auswahl, Direktiven, Entwurf und Freigabe. Die
 Wiederholung eines Arbeitsschritts bindet `expectedInputHash` und
 `expectedAttempt`. Aktivität anderer Worker entwertet diese Befehle nicht;
@@ -139,16 +188,12 @@ eine tatsächlich geänderte Auftrags- oder Eingabefassung wird weiterhin mit
 einer konkreten Diagnose abgewiesen. Die globale Studiorevision schützt
 weiterhin Befehle ohne solche eigene fachliche Versionsbindung.
 
-Die Seite **Karten** zeigt zuerst die regulär registrierten Karten aus
-`/api/card-implementations`. **Entwürfe** und **In Umsetzung** verlinken auf
-die jeweiligen Arbeitsansichten und zählen deren gemeinsamen Kartenbestand
-mit derselben Statuseinteilung. Abgeschlossene Umsetzungen zählen nicht als
-offene Arbeit. Die einmaligen importierten Vorentwürfe bleiben Quellen;
-sie bilden keinen eigenen Navigationsbereich. Der übernommene Setentwurf
-und noch unbelegte Kartenplätze stehen unter **Setlinie**. Verfügbarkeit im
-Kartenpool bedeutet keine bestandene Balanceprüfung. Abweichende Studio-
-und Umsetzungsfassungen bleiben an der Karte sichtbar. Ein Lade- oder
-Zuordnungsfehler darf nicht als Kartenanzahl null erscheinen.
+Bei einer Sammelfreigabe prüft der Controller zusätzlich den Entwurf,
+die exakte Auswahl und für jede Karte die aktuelle Fassung und Zuständigkeit.
+Die **Studiohistorie** zeigt frühere Produktionsnachweise aus
+`/api/card-implementations` getrennt vom aktuellen Kartenstand. Die Navigation
+zählt nur offene Karten. Die Auftragsarchive laden beim Öffnen jeweils
+zwölf Einträge. Ein Quellenfehler muss als Fehler sichtbar bleiben.
 
 Eine Karte besitzt pro Set und stabiler Karten-ID genau einen gemeinsamen
 aktuellen Grundentwurf und Status. Ihr Eintrag enthält Namen, Motiv,
@@ -266,8 +311,12 @@ andere Karten arbeiten weiter. Eine Rückgabe ins Grunddesign entzieht auch
 einer vorgemerkten Karte ihre Freigabe.
 
 Die Einzelfreigabe beauftragt Kartentext DE/EN, Regel- und Namensprüfung,
-einen konkreten Bildauftrag mit Prüfung möglicher Wiederverwendung und die
-Vorbereitung der CardSpec-/Engineumsetzung. Status und Berichte stehen an der
+die Vorbereitung der CardSpec-/Engineumsetzung und bei fehlender
+Motivbegründung, fehlendem englischen Arbeitstitel, mehreren Motiven oder
+einem Freigabehinweis einen eigenen Bildbrief. Bei einem bereits begründeten
+Einzelmotiv entsteht der Bildbrief direkt in der Illustration. Nur dort
+wird anhand der Bilddateien über Wiederverwendung entschieden. Die
+Originalübernahme mit persönlichem Bild behält ihren eigenen Ablauf. Status und Berichte stehen an der
 Karte. Danach folgen automatisch Regelcode mit tatsächlichen Prüfungen,
 Illustration und vollständige DE/EN-Kartenbilder. Weitere Chat-Aufträge sind
 dafür nicht erforderlich. Auch eine Gesamtfreigabe reiht die betroffenen
@@ -398,12 +447,14 @@ gegen die jeweils geltenden Default- und Setvorgaben.
 
 Der [gemeinsame Quellenkatalog](../architecture/card-rules/card-authoring-sources.json)
 führt dieselben Design-, Regel-, Bild- und Rahmenquellen wie normale
-Kartenaufträge. Die Dokumente werden vollständig aus dem Quellrepository
-unter `sourceContexts` bereitgestellt; das Manifest bindet auch Renderer,
-Rahmenmodule, Symbole und Illustrationsmanifeste per Hash. Dies gilt auch
-im Grunddesign und erweitert dessen Auftrag nicht. Aktuelle CardSpecs
-führen vorhandene Karten; importierte Vorentwürfe und frühere Arbeitsfassungen
-sind Anregungs- beziehungsweise Verlaufsquellen.
+Kartenaufträge. Eine Setprüfung erhält unter `sourceContexts` den
+gebundenen Katalog, die allgemeinen Dokumente und die zum gewählten Set
+gehörenden Setquellen. `environment.sourceManifest` nennt je Dokument Pfad,
+Commit und Inhaltshash. Bei Kartenproduktion und Grunddesign bindet das
+Quellenmanifest zusätzlich Renderer, Rahmenmodule, Symbole und
+Illustrationsmanifeste per Hash. Der Umfang des Grunddesigns bleibt gleich.
+Für vorhandene Karten führen die aktuellen CardSpecs. Importierte Vorentwürfe
+und frühere Arbeitsfassungen dienen als Anregungen und zur Nachverfolgung.
 
 - Unterscheide vereinbarte Vorgaben, beobachtete Muster, fachliche
   Hypothesen und Geschmackspräferenzen.

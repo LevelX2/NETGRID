@@ -7,6 +7,7 @@ import type {
   MatchActionSubmission,
 } from "@netgrid/shared";
 import { openMatchConnection } from "./match-transport-connection";
+import { createMatchSessionState } from "./match-session-state";
 
 class TestSocket {
   readonly OPEN = 1;
@@ -19,7 +20,7 @@ class TestSocket {
   send(value: string) {
     this.sent.push(value);
   }
-  close() {
+  close(_code?: number) {
     this.readyState = 3;
     this.onclose?.();
   }
@@ -60,6 +61,71 @@ const joined: ApiServerMessage = {
   type: "match_joined",
   payload: { matchId: "match-test", side: "runner" },
 };
+
+it("retries network interruptions but never takes over a replaced session", () => {
+  for (const replaced of [false, true]) {
+    const { socket, connection } = fixture();
+    socket.open();
+    socket.receive(joined);
+    if (replaced)
+      socket.receive({
+        type: "error",
+        payload: { code: "reconnected_elsewhere" },
+      });
+    socket.close();
+    expect(connection.canRetry()).toBe(!replaced);
+  }
+  const local = fixture();
+  local.connection.close();
+  expect(local.connection.canRetry()).toBe(false);
+});
+
+it("accepts only chat for a joined, chat-enabled current player socket", () => {
+  const { socket, connection, options } = fixture();
+  socket.open();
+  const frame = {
+    type: "match_chat",
+    payload: {
+      ...joined.payload,
+      kind: "history",
+      messages: [],
+      readThrough: 0,
+    },
+  } satisfies ApiServerMessage;
+  const active = stateUpdate(2, 2);
+  active.payload.matchChatAvailable = true;
+  socket.receive(frame);
+  socket.receive(joined);
+  socket.receive(stateUpdate(1, 1));
+  socket.receive(frame);
+  socket.receive(active);
+  socket.receive({ ...frame, payload: { ...frame.payload, side: "corp" } });
+  socket.receive({ ...frame, payload: { ...frame.payload, matchId: "wrong" } });
+  expect(options.onMessage).not.toHaveBeenCalledWith(frame);
+  socket.receive(frame);
+  expect(options.onMessage).toHaveBeenLastCalledWith(frame);
+  connection.dispose();
+  socket.receive(frame);
+  expect(
+    options.onMessage.mock.calls.filter(([m]) => m.type === "match_chat"),
+  ).toHaveLength(1);
+  expect(options.setActionPending).not.toHaveBeenCalledWith(true);
+});
+
+it("signals deliberate departure only on leaving an active player chat", () => {
+  for (const reason of ["leave", undefined] as const) {
+    const { socket, connection } = fixture();
+    const close = vi.spyOn(socket, "close");
+    socket.open();
+    socket.receive(joined);
+    const active = stateUpdate(2, 2);
+    active.payload.matchChatAvailable = true;
+    socket.receive(active);
+    connection.close(reason);
+    if (reason) expect(close).toHaveBeenCalledWith(4002);
+    else expect(close).toHaveBeenCalledWith();
+  }
+});
 
 function stateUpdate(
   matchVersion: number,
@@ -124,6 +190,99 @@ const receipt = {
 };
 
 describe("authenticated match transport", () => {
+  it.each(["receipt-first", "view-first"] as const)(
+    "releases an acknowledged action after a newer HTTP undo (%s)",
+    (order) => {
+      const f = fixture();
+      f.socket.open();
+      f.socket.receive(joined);
+      f.socket.receive(stateUpdate(4, 7));
+      const accepted = vi.fn();
+      expect(f.connection.submitAction(submission, accepted)).toBe(true);
+      if (order === "receipt-first")
+        f.socket.receive({ type: "action_receipt", payload: receipt });
+      f.connection.observeView(stateUpdate(6, 3).payload);
+      if (order === "view-first") {
+        expect(f.options.setActionPending).toHaveBeenLastCalledWith(true);
+        f.socket.receive({ type: "action_receipt", payload: receipt });
+      }
+      f.socket.receive(stateUpdate(5, 8));
+      f.socket.receive(stateUpdate(6, 3));
+      expect(accepted).toHaveBeenCalledOnce();
+      expect(f.options.setActionPending).toHaveBeenLastCalledWith(false);
+      expect(
+        f.connection.submitAction({
+          ...submission,
+          clientKnownMatchVersion: 6,
+          clientKnownStateVersion: 3,
+          idempotencyKey: "after-undo",
+        }),
+      ).toBe(true);
+      f.connection.dispose();
+    },
+  );
+
+  it("uses the accepted HTTP view for actions and never restores an older WebSocket view", () => {
+    const f = fixture();
+    const state = createMatchSessionState();
+    const binding = state.setSession(f.options.session);
+    const unsubscribe = state.subscribe(() => {
+      const view = state.getSnapshot().view;
+      if (state.isCurrent(binding) && view) f.connection.observeView(view);
+    });
+    f.options.onMessage.mockImplementation((message: ApiServerMessage) => {
+      if (message.type === "state_update" || message.type === "lobby_update")
+        state.acceptView(message.payload, binding);
+    });
+    f.socket.open();
+    f.socket.receive(joined);
+    f.socket.receive(stateUpdate(4, 7));
+    // A server-side undo may lower stateVersion while matchVersion advances.
+    const http = stateUpdate(5, 3).payload;
+    state.acceptView(http, binding);
+    const delivered = f.options.onMessage.mock.calls.length;
+    f.socket.receive(stateUpdate(4, 7));
+    expect(f.options.onMessage).toHaveBeenCalledTimes(delivered);
+    expect(state.getSnapshot().view).toBe(http);
+    expect(f.connection.submitAction(submission)).toBe(false);
+    const currentAction = {
+      ...submission,
+      clientKnownMatchVersion: http.matchVersion,
+      clientKnownStateVersion: http.playerView.stateVersion,
+    };
+    expect(f.connection.submitAction(currentAction)).toBe(true);
+    expect(JSON.parse(f.socket.sent.at(-1)!)).toEqual({
+      type: "submit_action",
+      payload: currentAction,
+    });
+    unsubscribe();
+    f.connection.dispose();
+  });
+
+  it("requires HTTP snapshots to reach the newest observed delta before resuming", () => {
+    const f = fixture();
+    f.socket.open();
+    f.socket.receive(joined);
+    f.socket.receive(deltaUpdate(5, 8));
+    f.socket.receive(deltaUpdate(6, 9));
+    f.connection.observeView(stateUpdate(5, 8).payload);
+    expect(f.connection.isJoined()).toBe(false);
+    f.connection.observeView(stateUpdate(6, 9).payload);
+    expect(f.connection.isJoined()).toBe(true);
+    f.socket.receive(deltaUpdate(7, 10));
+    expect(f.options.onMessage).toHaveBeenLastCalledWith({
+      type: "state_update",
+      payload: {
+        ...stateUpdate(7, 10).payload,
+        playerView: {
+          ...stateUpdate(7, 10).payload.playerView,
+          publicEvents: [chronicleEvent(9), chronicleEvent(10)],
+        },
+      },
+    });
+    f.connection.dispose();
+  });
+
   it("takes the socket offline if a requested full view never arrives", () => {
     vi.useFakeTimers();
     try {
@@ -439,6 +598,35 @@ describe("authenticated match transport", () => {
 });
 
 describe("session-bound server messages", () => {
+  it("requests a current board before accepting positions for a newer layout", () => {
+    const f = fixture();
+    f.socket.open();
+    f.socket.receive(joined);
+    f.socket.receive(stateUpdate(4, 7));
+    const payload = {
+      ...joined.payload,
+      matchVersion: 5,
+      zone: "hardware" as const,
+      order: { revision: 1, positions: [1, 0] },
+    };
+    f.socket.receive({
+      type: "card_order_update",
+      payload: { ...payload, side: "corp" },
+    });
+    expect(f.connection.isJoined()).toBe(true);
+    f.socket.receive({ type: "card_order_update", payload });
+    expect(JSON.parse(f.socket.sent.at(-1)!)).toEqual({
+      type: "request_state_update",
+      payload: {},
+    });
+    f.socket.receive(stateUpdate(5, 8));
+    expect(f.connection.isJoined()).toBe(true);
+    f.socket.receive({ type: "card_order_update", payload });
+    expect(f.options.onMessage).toHaveBeenLastCalledWith({
+      type: "card_order_update",
+      payload,
+    });
+  });
   it("does not restore an older board or lobby after a newer lobby update", () => {
     const f = fixture();
     f.socket.open();

@@ -12,6 +12,11 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "[2]: Break sentry subroutine.\n\n[1]: +1 strength.",
     localizations: {
+      fr: {
+        title: "Rapace",
+        rulesText:
+          "[2]: Neutralisez une routine de Sentinelle.\n\n[1]: +1 en force.",
+      },
       de: {
         title: "Raptor",
         rulesText: "[2]: Breche eine Sentry-Subroutine.\n\n[1]: +1 Stärke.",

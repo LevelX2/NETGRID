@@ -1134,6 +1134,9 @@ describe("V1.9.14 Trace/Tag/Resource Longtail", () => {
         (action) => action.payload?.hardwareTrashByCounterTrashCount,
       ),
     ).toEqual([0, 1, 2]);
+    expect(powerGridActions.map((a) => a.executionParameters?.xValue)).toEqual([
+      0, 1, 2,
+    ]);
     expect(powerGridActions.map((action) => action.costs)).toEqual([
       [{ clicks: 1, credits: 0 }],
       [{ clicks: 1, credits: 1 }],

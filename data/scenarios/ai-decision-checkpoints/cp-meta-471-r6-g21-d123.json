@@ -3753,6 +3753,9 @@
             "damageAmount": 1,
             "cardId": "c8x",
             "gainCreditsAmount": 4
+          },
+          "executionParameters": {
+            "xValue": 1
           }
         },
         {
@@ -3780,6 +3783,9 @@
             "damageAmount": 2,
             "cardId": "c8x",
             "gainCreditsAmount": 8
+          },
+          "executionParameters": {
+            "xValue": 2
           }
         },
         {
@@ -3807,6 +3813,9 @@
             "damageAmount": 3,
             "cardId": "c8x",
             "gainCreditsAmount": 12
+          },
+          "executionParameters": {
+            "xValue": 3
           }
         },
         {
@@ -3834,6 +3843,9 @@
             "damageAmount": 4,
             "cardId": "c8x",
             "gainCreditsAmount": 16
+          },
+          "executionParameters": {
+            "xValue": 4
           }
         },
         {
@@ -3861,6 +3873,9 @@
             "damageAmount": 5,
             "cardId": "c8x",
             "gainCreditsAmount": 20
+          },
+          "executionParameters": {
+            "xValue": 5
           }
         },
         {
@@ -6074,6 +6089,9 @@
           "damageAmount": 1,
           "cardId": "c8x",
           "gainCreditsAmount": 4
+        },
+        "executionParameters": {
+          "xValue": 1
         }
       },
       {
@@ -6101,6 +6119,9 @@
           "damageAmount": 2,
           "cardId": "c8x",
           "gainCreditsAmount": 8
+        },
+        "executionParameters": {
+          "xValue": 2
         }
       },
       {
@@ -6128,6 +6149,9 @@
           "damageAmount": 3,
           "cardId": "c8x",
           "gainCreditsAmount": 12
+        },
+        "executionParameters": {
+          "xValue": 3
         }
       },
       {
@@ -6155,6 +6179,9 @@
           "damageAmount": 4,
           "cardId": "c8x",
           "gainCreditsAmount": 16
+        },
+        "executionParameters": {
+          "xValue": 4
         }
       },
       {
@@ -6182,6 +6209,9 @@
           "damageAmount": 5,
           "cardId": "c8x",
           "gainCreditsAmount": 20
+        },
+        "executionParameters": {
+          "xValue": 5
         }
       },
       {

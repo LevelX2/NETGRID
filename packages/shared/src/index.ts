@@ -1,3 +1,13 @@
+export * from "./deck-icons";
+export type {
+  DeckPerformanceProfile,
+  DeckPerformanceResponse,
+  DeckPerformanceValues,
+  MatchDeckPerformanceResponse,
+} from "./deck-performance";
+export * from "./invitation-email";
+export type { ArchiveServiceRule, ArchiveServiceState } from "./archive-service";
+export type { RunnerTrashCostReductionQuote } from "./runner-trash-cost-reduction-quote";
 export {
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
@@ -5,6 +15,7 @@ export {
   type CorpOptionalRezChoiceQuote,
   type CardToGripSearchFilter,
   type VisibleChoiceOption,
+  type CorpAardvarkInterceptionQuote,
   type CorpIceInstallChoiceQuote,
   type VisibleAgendaPurgeArchivesProtectionQuote,
   type ProgramInstallMemoryTarget,
@@ -129,7 +140,10 @@ export type {
   VisibleAgendaStealCostQuote,
   VisibleCard,
 } from "./visible-card";
-export type { VisibleRunnerTraceSupportQuote } from "./player-board";
+export type {
+  VisibleRunnerTraceSupportQuote,
+  VisibleRunnerRunQuota,
+} from "./player-board";
 export {
   CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
   type CorpPunishRouteIncompleteReason,
@@ -243,6 +257,7 @@ export type {
   ChoiceKind,
   ChoicePresentationKey,
   CorpForcedIceRezChoiceQuote,
+  CorpForcedIceRezPaymentOption,
   ChoiceOption,
   StackSearchResolution,
   CardSearchPresentation,
@@ -252,6 +267,16 @@ export type {
   CardEffectDiscardContinuation,
   ChoiceContinuation,
   PendingChoice,
+} from "./pending-choices";
+export {
+  SUCCESSFUL_RUN_HQ_OPERATION_REVIEW,
+  AUTOMATIC_TAG_AVOIDANCE_CHOICE,
+  COUNTER_SABOTAGE_CHOICES,
+  ACCESSED_ICE_INSTALLATION,
+  DECK_HOST_SWITCH_CHOICE,
+  SELECTIVE_VIRUS_REMOVAL_CHOICE,
+  DISCARD_PRICE_HQ_SELECT,
+  DISCARD_PRICE_HQ_VIEW,
 } from "./pending-choices";
 export type {
   ChoiceRequirement,
@@ -390,6 +415,7 @@ export type {
 export type { CorpStartIncomeQuote } from "./corp-start-income-quote";
 export type {
   CorpBoardRunProjection,
+  CorpIceSaleQuote,
   CorpRunStartOptionQuote,
   CorpRunStartIceMoveTarget,
 } from "./corp-board-run-projection";
@@ -470,6 +496,7 @@ export {
 } from "./installed-breaker-counter-source";
 export type { InstalledBreakerCounterSource } from "./installed-breaker-counter-source";
 export * from "./random-purpose";
+export * from "./random-algorithm";
 export {
   CORP_RESTRICTED_CREDIT_ROUTE_QUOTE_VERSION,
   type CorpRestrictedCreditConsumer,
@@ -502,11 +529,20 @@ export {
   type ServerId,
 } from "./server-ids";
 export {
+  ACCOUNT_MATCH_STATUSES,
+  isAccountMatchStatus,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
+  MATCH_LEAVE_CLOSE_CODE,
+  MATCH_CHAT_TEXT_LIMIT,
+  MATCH_CHAT_HISTORY_LIMIT,
 } from "./api-contracts";
 export type {
-  ApiAccountActivePublicMatchIds,
+  ApiAdminInvitation,
+  ApiInvitationAction,
+  ApiAccountActiveMatch,
+  ApiAccountActiveMatches,
+  ApiIssueArea,
   ApiAccountMatchHistory,
   ApiAccountMatchHistoryEntry,
   ApiAccountSeriesStatistics,
@@ -527,6 +563,11 @@ export type {
   ApiJoinMatchResponse,
   ApiLifecycleResultSummary,
   ApiLobbyChatMessage,
+  ApiMatchChatSystem,
+  ApiMatchChatEntry,
+  ApiMatchChatMessage,
+  ApiMatchChatRequest,
+  ApiMatchChatUpdate,
   ApiLobbyParticipantPayload,
   ApiLobbyPayload,
   ApiMatchCardPool,
@@ -558,6 +599,10 @@ export type {
   ApiServerWireMessage,
   ApiServicePayload,
   ApiSidePayload,
+  BoardCardOrder,
+  BoardCardOrders,
+  BoardCardOrderSubmission,
+  BoardCardZone,
 } from "./api-contracts";
 export {
   SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
@@ -594,8 +639,9 @@ export { CURRENT_RULES_BASELINE, type RulesBaseline } from "./baselines";
 
 export type { RunEncounterStrengthEffect } from "./run-encounter-projection-quote";
 
+export { RUNNER_RUN_COUNTER_BYPASS_ALLOCATE, RUNNER_RUN_COUNTER_BYPASS_APPROACH } from "./pending-choices";
 export { RUNNER_RUN_START_EXPOSURE_SOURCE } from "./runner-run-start-exposure";
-export type { RunnerRunStartExposureChoice } from "./pending-choices";
+export type { CorpMulticompileStep, RunnerRunStartExposureChoice } from "./pending-choices";
 
 export type {
   CorpMaintenanceAccessFrame,
@@ -604,7 +650,10 @@ export type {
 } from "./maintenance-access-quote";
 
 export { corpInstalledCardCostQuote } from "./corp-installed-card-cost";
-export { corpAdvancementSacrificeQuote } from "./legal-actions";
+export {
+  actionAmountParameterKey,
+  corpAdvancementSacrificeQuote,
+} from "./legal-actions";
 export {
   type CorpAdvancementSacrificeQuote,
   type CorpAdvancementSacrificeStep,
@@ -716,3 +765,15 @@ export {
   type AiTurnPlanningDebug,
 } from "./ai-turn-planning-debug";
 export { sanitizeAiDecisionDebug } from "./ai-decision-sanitizer";
+
+export * from "./lobby-options";
+export {
+  PAID_BREAK_COUNTERTRACE_SOURCE,
+  type PaidBreakCountertraceChoiceQuote,
+} from "./paid-break-countertrace-choice";
+
+export * from "./bad-publicity-response";
+
+export type { RestrictedRunGrantTarget, RunnerRestrictedRunGrant } from "./restricted-run-grant";
+
+export { nontraceSubroutineDealsDamage } from "./subroutine-damage";

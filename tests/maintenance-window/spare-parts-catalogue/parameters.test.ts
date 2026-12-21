@@ -77,15 +77,19 @@ it.each(
     vi.spyOn(registry, "cardImplementationForDefinitionId").mockImplementation(
       (id) => {
         const card = original(id);
-        return id !== sourceId || !card
+        return id !== sourceId || !card || !card.abilities
           ? card
           : {
               ...card,
-              abilities: card.abilities?.map((ability) => ({
+              abilities: card.abilities.map((ability) => ({
                 ...ability,
-                effects: ability.effects?.map((e) =>
-                  e.kind === "search_stack_to_grip" ? effect : e,
-                ),
+                ...(ability.effects
+                  ? {
+                      effects: ability.effects.map((e) =>
+                        e.kind === "search_stack_to_grip" ? effect : e,
+                      ),
+                    }
+                  : {}),
               })),
             };
       },
@@ -132,6 +136,13 @@ it.each(
                       a.source === "prep",
                   ),
                 );
+          // Playing the preparation spends an action; Ariadne's Thread is
+          // activated by trashing its installed source without another action.
+          expect(searched.runner.clicks).toBe(
+            initial.runner.clicks - (path === "on_play" ? 1 : 0),
+          );
+          if (path === "activated")
+            expect(searched.runner.heap).toContain("prep");
           expect(searched.pendingChoice?.minSelections).toBe(optional ? 0 : 1);
           let state = choose(searched, ["card_found"]);
           expect(state.runner.grip).toContain("found");
@@ -156,7 +167,7 @@ it.each(
             expect(state.pendingChoice).toBeUndefined();
             expect(state.pendingRunnerDrawInstall).toBeUndefined();
           }
-          expect(state.runner.clicks).toBe(0);
+          expect(state.runner.clicks).toBe(searched.runner.clicks);
           assertReplay(initial, state);
         }
   },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  RandomPurposeCode,
   isRandomDrawRecord,
   isRandomHistory,
   isRandomPurpose,
@@ -9,6 +10,11 @@ import {
 } from "./random-purpose";
 
 describe("compact random purposes", () => {
+  it("assigns each deterministic random purpose its own wire code", () => {
+    const codes = Object.values(RandomPurposeCode);
+    expect(new Set(codes).size).toBe(codes.length);
+  });
+
   const validPurposes: RandomPurpose[] = [
     [1],
     [10, 7, 0],
@@ -23,6 +29,11 @@ describe("compact random purposes", () => {
     [62, 0, 0, 8, 9, 0],
     [62, 0, 1, 0, 9, 0],
     [65, 9, "c1", "c2"],
+    [66, 9, "c1", 0],
+    [RandomPurposeCode.RunnerStackRecallShuffle, 433, 9],
+    [RandomPurposeCode.MurphyProgramDie, "c1", 9, 1],
+    [RandomPurposeCode.TraceBaseLinkDie, 1, 433, "c1"],
+    [RandomPurposeCode.RunnerEndProgramReturnDie, 433, 9, "c1"],
   ];
   it.each(validPurposes.map((purpose) => ({ purpose })))(
     "validates and serializes $purpose",
@@ -59,6 +70,8 @@ describe("compact random purposes", () => {
       [65, 9, "", "c2"],
       [65, 9, "c1"],
       [65, 9, "c1", "c2", 3],
+      [66, 9, "c1", -1],
+      [66, 9, "", 0],
     ].map((value) => ({ value })),
   )("rejects an invalid tuple $value", ({ value }) => {
     expect(isRandomPurpose(value)).toBe(false);

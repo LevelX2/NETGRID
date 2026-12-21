@@ -17,6 +17,7 @@ import type { DeckValidationResult } from "@netgrid/decks";
 export type { DeckValidationResult } from "@netgrid/decks";
 
 export type DeckSnapshot = {
+  iconId?: import("@netgrid/shared").DeckIconId;
   deckSnapshotId: string;
   sourceDeckId: string;
   deckVersion: string;

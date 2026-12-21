@@ -1,0 +1,41 @@
+[Unit]
+Description=NETGRID resource and match sampling
+After=local-fs.target netgrid-server.service netgrid-web.service nginx.service
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=netgrid
+Group=netgrid
+ExecStart=/usr/bin/python3 -I -B /opt/netgrid/metrics/metrics.py --collect
+Restart=on-failure
+RestartSec=30s
+StateDirectory=netgrid-metrics
+StateDirectoryMode=0700
+UMask=0077
+Nice=10
+CPUQuota=10%
+MemoryMax=96M
+TasksMax=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectControlGroups=yes
+ProtectKernelLogs=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+RestrictAddressFamilies=AF_UNIX
+IPAddressDeny=any
+CapabilityBoundingSet=
+RestrictSUIDSGID=yes
+LockPersonality=yes
+ReadOnlyPaths=/var/lib/netgrid
+InaccessiblePaths=-/etc/netgrid
+LogRateLimitIntervalSec=1h
+LogRateLimitBurst=8
+
+[Install]
+WantedBy=multi-user.target

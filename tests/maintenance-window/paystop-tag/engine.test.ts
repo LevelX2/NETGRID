@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { cardSpec as coverYourTracks } from "../../../packages/cards/src/specs/maintenance-window/mw_r27_cover-your-tracks.card-spec";
 import {
   applyAction,
   getLegalActions,
@@ -9,6 +10,7 @@ import {
   CARD_DEFINITIONS_BY_ID,
 } from "../../../packages/engine/src/index";
 import { getPublicCardView } from "../../../packages/cards/src/server/index";
+import { authoredCardSpecByDefinitionId } from "../../../packages/cards/src/editor/index";
 import type { GameState } from "../../../packages/shared/src/index";
 import { apply, offer, runnerStart, sibylEncounter } from "./fixture";
 import { moveRunnerCardToGrip } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
@@ -24,18 +26,18 @@ function replay(before: GameState, after: GameState) {
   expect(after.randomCounter).toBe(before.randomCounter);
 }
 it.each([
-  [642, "Sibyl", "→ Beende den Run, es sei denn, der Runner zahlt 2 Credits."],
-  [643, "Spurenverwischung", "Entferne bis zu 2 Tags."],
+  [642, "Sibyl"],
+  [643, "Spurenverwischung"],
 ] as const)(
-  "projects the exact native bilingual text for %s",
-  (id, title, text) => {
+  "projects both languages from the active CardSpec for %s",
+  (id, title) => {
     const view = getPublicCardView(id)!;
-    expect(view.localizations!.de).toMatchObject({ title, rulesText: text });
-    expect(view.localizations!.en.rulesText).toBe(
-      id === 642
-        ? "→ End the run unless the Runner pays 2 credits."
-        : "Remove up to 2 tags.",
+    const { text } = authoredCardSpecByDefinitionId(id)!;
+    expect(view.localizations!.de.title).toBe(title);
+    expect(view.localizations!.de.rulesText).toBe(
+      text.localizations!.de.rulesText,
     );
+    expect(view.localizations!.en.rulesText).toBe(text.rulesText);
   },
 );
 it("loads one genuine pay-two-or-end subroutine, strength3 and rez1", () => {
@@ -110,9 +112,10 @@ it("does not offer a funded pay branch below two and revalidates the old funded 
   ).toBe(false);
   expect(hashState(state)).toBe(before);
 });
-it("pays one credit and one normal click for the tag-removal event", () => {
-  const before = runnerStart(2, 1);
+it("pays only one normal click for the tag-removal event", () => {
+  const before = runnerStart(2, 0);
   const action = offer(before, "runner", "play_event", 643);
+  expect(action.costs).toEqual([{ clicks: 1, credits: 0 }]);
   const after = apply(before, action);
   expect(after.runner.credits).toBe(0);
   expect(after.runner.clicks).toBe(before.runner.clicks - 1);
@@ -137,8 +140,8 @@ it("requires current payment, correct side and current StateVersion for tag remo
     ).toBe(false);
     expect(hashState(state)).toBe(before);
   }
-  state.runner.credits = 0;
-  const poor = hashState(state);
+  state.runner.clicks = 0;
+  const noClicks = hashState(state);
   expect(
     getLegalActions(state, "runner").some(
       (a) => a.actionId === action.actionId,
@@ -152,7 +155,7 @@ it("requires current payment, correct side and current StateVersion for tag remo
       clientKnownStateVersion: state.stateVersion,
     }).ok,
   ).toBe(false);
-  expect(hashState(state)).toBe(poor);
+  expect(hashState(state)).toBe(noClicks);
 });
 it("offers the Runner the actual choice to remove zero, one or two existing tags", () => {
   const before = runnerStart(3, 1);
@@ -167,7 +170,10 @@ it("offers the Runner the actual choice to remove zero, one or two existing tags
   for (const choice of choices) {
     const after = apply(before, choice);
     expect(after.runner.tags).toBe(3 - Number(choice.payload?.removeTagAmount));
-    expect(after.runner.credits).toBe(0);
+    expect(after.runner.credits).toBe(
+      before.runner.credits -
+        coverYourTracks.engine.characteristics.playCost.credits,
+    );
     replay(before, after);
   }
 });

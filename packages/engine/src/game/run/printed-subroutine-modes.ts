@@ -13,6 +13,10 @@ import {
   payMaintenanceEntryCost,
 } from "../../mechanics/maintenance-state";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
+import {
+  subroutineIsUnavailable,
+  trodeSetIgnoresSubroutine,
+} from "./trode-set";
 import { appendResolvedSubroutineEffect } from "./encounter-resolution";
 import {
   startTraceFromPrintedSubroutine,
@@ -265,6 +269,18 @@ function openPaymentChoice(state: GameState, receipt: Receipt): void {
   const amount = effect.amount!;
   const canPay =
     availableRunnerRunCredits(runDurationPaymentHost(state)) >= amount;
+  const iceDefinition = definition(state, receipt.sourceCardInstanceId);
+  const encounterRemainingSubroutineIds = effectiveIceRunSubroutines(
+    state,
+    receipt.sourceCardInstanceId,
+    iceDefinition,
+  )
+    .filter(
+      (subroutine, index) =>
+        !subroutineIsUnavailable(state.run!, index) &&
+        !trodeSetIgnoresSubroutine(state, iceDefinition, subroutine),
+    )
+    .map((subroutine) => subroutine.id);
   const choiceId = `subroutine_payment_${receipt.runId}_${receipt.subroutineIndex}_${state.stateVersion + 1}`;
   state.pendingChoice = {
     choiceId,
@@ -295,6 +311,7 @@ function openPaymentChoice(state: GameState, receipt: Receipt): void {
           costs: [],
           subroutine: structuredClone(effect),
           runnerCanPay: canPay,
+          encounterRemainingSubroutineIds,
         },
       },
       { id: "end_run", label: "Run beenden", value: false },

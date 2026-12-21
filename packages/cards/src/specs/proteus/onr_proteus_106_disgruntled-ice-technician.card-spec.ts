@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Make a run. After passing a piece of ice during this run, you may derez that ice and end your run if you broke all the subroutines of that ice.",
     localizations: {
+      fr: {
+        title: "Technicien des glaces mécontent",
+        rulesText:
+          "Effectuez un piratage. Après avoir franchi une glace pendant ce piratage, si vous avez neutralisé toutes ses routines, vous pouvez la dérezzer et mettre fin à votre piratage.",
+      },
       de: {
         title: "Frustrierter ICE-Techniker",
         rulesText:

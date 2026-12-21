@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
@@ -18,7 +19,7 @@ import {
 } from "../../../packages/engine/src/test-fixtures/program-reserve-fixture";
 import { removeFromAllZones } from "../../../packages/engine/src/game/state/zone-mutation";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
-import { SpecialZonesStrip } from "../features/game-board/SpecialZonesStrip";
+import { SparePartBoard } from "../features/game-board/spare-part-board.fixture";
 import {
   boardCardActionLabel,
   choiceOptionPresentationLabel,
@@ -107,16 +108,22 @@ it.each(["de", "en", "fr"] as const)(
                 messages={messages[locale]}
                 timeZone="UTC"
               >
-                <SpecialZonesStrip
+                <SparePartBoard
                   view={shown}
-                  cardDetailsById={{}}
-                  displayMode="text-card"
+                  selected={f.target}
                   compact={compact}
-                  onAction={() => {}}
                 />
               </IntlProvider>,
             );
-            expect(board).toContain("special-zones");
+            expect(board).not.toContain("special-zones");
+            expect(board).toContain(`data-host-card-id="${f.source}"`);
+            expect(board).toContain("runnerHostedCardConnector");
+            expect(board).toContain(
+              { de: "Ersatzteil", en: "Spare part", fr: "Pièce de rechange" }[
+                locale
+              ],
+            );
+            expect(board).toContain("card-action-button");
           }
         }
         if (mode === "return") {
@@ -155,8 +162,21 @@ it.each(["de", "en", "fr"] as const)(
       }
       for (const snapshot of snapshots)
         for (const side of ["runner", "corp"] as const) {
-          const events = getPlayerView(snapshot, side).publicEvents.slice(
-            f.state.eventLog.length,
+          const view = getPlayerView(snapshot, side);
+          const events = view.publicEvents.slice(f.state.eventLog.length);
+          const board = renderToStaticMarkup(
+            <IntlProvider
+              locale={locale}
+              messages={messages[locale]}
+              timeZone="UTC"
+            >
+              <SparePartBoard view={view} selected={f.target} />
+            </IntlProvider>,
+          );
+          const reserved = mode !== "decline" && snapshot === snapshots[1];
+          expect(board.includes("sparePartBadge")).toBe(reserved);
+          expect(board.includes(messages[locale].Cards.sparePart)).toBe(
+            reserved,
           );
           const html = renderToStaticMarkup(
             <IntlProvider
@@ -176,7 +196,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(titles[1221]!.title);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
@@ -184,6 +204,14 @@ it.each(["de", "en", "fr"] as const)(
           for (const event of events)
             for (const change of event.publicPayload.programReserveChanges ??
               []) {
+              if (change.status === "opened" && snapshot !== snapshots[0]) {
+                expect(text).not.toContain(
+                  t("details.programReserve_opened", {
+                    source: titles[1221]!.title,
+                  }).slice(0, -1),
+                );
+                continue;
+              }
               expect(text).toContain(
                 t(`details.programReserve_${change.status}`, {
                   source: titles[1221]!.title,

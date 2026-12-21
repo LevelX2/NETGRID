@@ -2,6 +2,7 @@ import { mkdtemp, mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
+import { createRuntimeCardsById } from "@netgrid/catalog";
 import { describe, expect, it } from "vitest";
 import {
   CardImageInboxError,
@@ -207,22 +208,24 @@ describe("IMG08 managed card image maintenance inbox", () => {
 });
 
 describe("IMG08 card image collection inventory", () => {
-  it("reports the fixed profile totals and current bindings", async () => {
+  it("reports the catalog profile totals and current bindings", async () => {
     const store = new CardImageStore({ root: await temporaryRoot() });
     const empty = await inventoryCardImageCollection({ store });
 
-    expect(
-      empty.sets.map(({ profileId, total, bound, missing }) => ({
-        profileId,
-        total,
-        bound,
-        missing,
-      })),
-    ).toEqual([
-      { profileId: "originalset", total: 374, bound: 0, missing: 374 },
-      { profileId: "proteus", total: 154, bound: 0, missing: 154 },
-      { profileId: "classic", total: 54, bound: 0, missing: 54 },
-    ]);
+    const cards = Object.values(createRuntimeCardsById());
+    expect(empty.sets).toHaveLength(new Set(cards.map((c) => c.setId)).size);
+    for (const entry of empty.sets) {
+      const inSet = cards.filter((c) => c.setId === entry.setId);
+      expect(entry).toMatchObject({
+        displayName: inSet[0]!.setName,
+        total: inSet.length,
+        bound: 0,
+        missing: inSet.length,
+      });
+      expect(entry.missingPrintingIds).toEqual(
+        inSet.map((c) => c.printingId).sort((a, b) => a.localeCompare(b)),
+      );
+    }
 
     const firstPrintingId = empty.sets[0]!.missingPrintingIds[0]!;
     const asset = await store.putMasterAsset({
@@ -237,7 +240,10 @@ describe("IMG08 card image collection inventory", () => {
     ]);
 
     const bound = await inventoryCardImageCollection({ store });
-    expect(bound.sets[0]).toMatchObject({ bound: 1, missing: 373 });
+    expect(bound.sets[0]).toMatchObject({
+      bound: 1,
+      missing: empty.sets[0]!.total - 1,
+    });
     expect(bound.totalBindings).toBe(2);
     expect(bound.unknownBindings).toBe(1);
   });

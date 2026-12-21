@@ -1,10 +1,16 @@
-export const AUDIO_GROUPS = ["actions", "warnings", "music"] as const;
+export const AUDIO_GROUPS = [
+  "actions",
+  "warnings",
+  "music",
+  "menuMusic",
+] as const;
 export type AudioGroup = (typeof AUDIO_GROUPS)[number];
 export type AudioMix = Record<AudioGroup, number>;
 export const DEFAULT_AUDIO_MIX: AudioMix = {
   actions: 1,
   warnings: 1,
   music: 1,
+  menuMusic: 0.4,
 };
 
 export function readAudioMix(value: unknown): AudioMix {
@@ -21,6 +27,8 @@ export function readAudioMix(value: unknown): AudioMix {
 
 export function audioGroup(key: string): AudioGroup {
   switch (key.replaceAll("-", "_")) {
+    case "menu_music":
+      return "menuMusic";
     case "match_start":
     case "game_won":
     case "game_lost":
@@ -51,8 +59,14 @@ export function audioGroup(key: string): AudioGroup {
 const buses = new Map<AudioGroup, GainNode>();
 let levels = DEFAULT_AUDIO_MIX;
 
-export function setAudioMix(mix: AudioMix, enabled: boolean) {
-  levels = enabled ? mix : { actions: 0, warnings: 0, music: 0 };
+export function setAudioMix(mix: AudioMix, enabled: boolean, master = 1) {
+  const gain = enabled ? master : 0;
+  levels = {
+    actions: mix.actions * gain,
+    warnings: mix.warnings * gain,
+    music: mix.music * gain,
+    menuMusic: mix.menuMusic * gain,
+  };
   for (const [group, bus] of buses)
     bus.gain.setTargetAtTime(levels[group], bus.context.currentTime, 0.008);
 }

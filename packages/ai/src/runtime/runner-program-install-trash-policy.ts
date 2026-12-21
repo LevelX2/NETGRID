@@ -88,6 +88,26 @@ export function selectedMinimalProgramSacrificeCandidates(
   );
 }
 
+/** A compulsory, exact Engine offer cannot be declined on strategic grounds.
+ * The caller still binds these card IDs to the real next memory window. */
+export function selectedRequiredProgramInstallSacrificeCandidates(
+  candidates: readonly ProgramSacrificeCandidate[],
+  requiredMemoryToFree: number,
+): ProgramSacrificeCandidate[] {
+  if (!Number.isSafeInteger(requiredMemoryToFree) || requiredMemoryToFree <= 0)
+    return [];
+  return selectMinimalSacrificeSet(
+    candidates.filter(
+      (candidate) =>
+        typeof candidate.card?.instanceId === "string" &&
+        candidate.card.instanceId.length > 0 &&
+        Number.isSafeInteger(candidate.memoryCost) &&
+        candidate.memoryCost > 0,
+    ),
+    requiredMemoryToFree,
+  );
+}
+
 function selectMinimalSacrificeSet(
   candidates: readonly ProgramSacrificeCandidate[],
   requiredMemoryToFree: number,

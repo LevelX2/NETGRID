@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] For the remainder of the run, Runner must pay [1] to jack out, in addition to any other costs.\n[Subroutine] For the remainder of the run, Runner trashes an installed program after passing each piece of rezzed ice, including Viral 15, unless Runner jacks out.",
     localizations: {
+      fr: {
+        title: "Viral 15",
+        rulesText:
+          "[Subroutine] Jusqu’à la fin du piratage, le Runner doit payer [1] pour se déconnecter, en plus de tout autre coût.\n[Subroutine] Jusqu’à la fin du piratage, le Runner efface un programme installé après avoir franchi chaque glace rezzée, y compris Viral 15, sauf s’il se déconnecte.",
+      },
       de: {
         title: "Viral 15",
         rulesText:
-          "[Subroutine] Für den Rest dieses Runs muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen, um sich auszustöpseln.\n[Subroutine] Für den Rest dieses Runs trasht der Runner nach jedem passierten gerezzten ICE einschließlich Viral 15 ein installiertes Programm, falls er sich nicht ausstöpselt.",
+          "[Subroutine] Um diesen Run abzubrechen, muss der Runner zusätzlich zu allen anderen Kosten [1] zahlen.\n[Subroutine] Für den Rest dieses Runs trasht der Runner nach jedem passierten gerezzten ICE einschließlich Viral 15 ein installiertes Programm, falls er den Run nicht abbricht.",
       },
     },
   },

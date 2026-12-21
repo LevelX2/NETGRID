@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if Runner trashed any nodes during his or her last turn. Give Runner a tag.",
     localizations: {
+      fr: {
+        title: "Tamiseurs de données",
+        rulesText:
+          "Ne jouez cette carte que si le Runner a effacé au moins un nœud lors de son dernier tour. Donnez un tag au Runner.",
+      },
       de: {
         title: "Datensieber",
         rulesText:

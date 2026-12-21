@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "*Do 4 Net damage.\n*Runner cannot break any subroutines on the next piece of ice encountered during this run.\n\nIf Runner has used a noisy icebreaker during this run, the cost to rez Bolter Swarm is reduced by [5].",
     localizations: {
+      fr: {
+        title: "Essaim de Bolters",
+        rulesText:
+          "*Infligez 4 dégâts réseau.\n*Le Runner ne peut neutraliser aucune routine de la prochaine glace qu’il rencontre pendant ce piratage.\n\nSi le Runner a utilisé un brise-glace bruyant pendant ce piratage, réduisez de [5] le coût de rez d’« Essaim de Bolters ».",
+      },
       de: {
         title: "Bolter-Schwarm",
         rulesText:

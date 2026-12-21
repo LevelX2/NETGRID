@@ -15,7 +15,17 @@ export function runnerSparePartReturnSelection(
     : undefined;
   const effects = source?.engine.abilities
     ?.flatMap((a) => a.effects)
-    .filter((e) => e.kind === "make_run" && e.successfulRunReturnSparePart);
+    .filter(
+      (e) =>
+        e.kind === "make_run" &&
+        (e.successfulRunReturnSparePart || e.lockSparePartOnRun),
+    );
+  const salvage = effects?.some(
+    (effect) =>
+      effect.kind === "make_run" &&
+      typeof effect.successfulRunReturnSparePart === "object" &&
+      effect.successfulRunReturnSparePart.kind === "salvage_public_spare_part",
+  );
   const invalid = () =>
     unresolvedChoiceFailure(
       input,
@@ -28,10 +38,16 @@ export function runnerSparePartReturnSelection(
     !source ||
     effects?.length !== 1 ||
     !choice.sourceCardInstanceId ||
-    !run?.successful ||
-    run.phase !== "access" ||
+    !run ||
+    (effects.some((e) => e.kind === "make_run" && e.lockSparePartOnRun)
+      ? run.successful || run.phase !== "approach_ice"
+      : !run.successful ||
+        run.phase !== "access" ||
+        !effects.some(
+          (e) => e.kind === "make_run" && e.successfulRunReturnSparePart,
+        )) ||
     choice.choiceId !==
-      `successful_run.return_spare_part:${run.runId}:${input.playerView.stateVersion}` ||
+      `${choice.source}:${run.runId}:${input.playerView.stateVersion}` ||
     choice.stateVersion !== input.playerView.stateVersion ||
     choice.side !== "runner" ||
     choice.minSelections !== 1 ||
@@ -48,7 +64,7 @@ export function runnerSparePartReturnSelection(
         typeof id === "number" ? planningCardByDefinitionId(id) : undefined;
       if (
         !card ||
-        card.side !== "corp" ||
+        (!salvage && card.side !== "corp") ||
         option.id !== option.value ||
         option.id !== option.metadata?.targetCardInstanceId ||
         option.metadata?.targetServerId !== run.attackedServerId
@@ -59,10 +75,13 @@ export function runnerSparePartReturnSelection(
       const rez = card.engine.characteristics.numeric.rezCost;
       return {
         id: option.id,
-        value: 1 + (typeof rez === "number" ? Math.min(20, rez) : 0),
+        value:
+          card.side === "runner"
+            ? -1
+            : 1 + (typeof rez === "number" ? Math.min(20, rez) : 0),
       };
     });
   if (!targets.length) throw invalid();
   targets.sort((a, b) => b.value - a.value || a.id.localeCompare(b.id));
-  return [targets[0]!.id];
+  return [targets[0]!.value < 0 ? "decline" : targets[0]!.id];
 }

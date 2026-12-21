@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
+import { cardSpec as workshop } from "../../../packages/cards/src/specs/maintenance-window/mw_r19_rig-doctor.card-spec";
+import { cardSpec as corrosion } from "../../../packages/cards/src/specs/proteus/onr_proteus_083_corrosion.card-spec";
+import { nextRunnerTurn } from "../../../packages/engine/src/test-fixtures/program-reserve-fixture";
 import {
   applyAction,
+  buildMatchPlayerOffer,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -104,40 +108,75 @@ describe("Look What Turned Up: ordinary optional installation after draw", () =>
     add(poor, "Tycho Mem Chip", "expensive", "stack");
     const noInstall = play(poor);
     expect(noInstall.runner.grip).toHaveLength(2);
-    expect(noInstall.pendingChoice).toBeUndefined();
-    expect(noInstall.eventLog.at(-1)?.publicPayload).toMatchObject({
-      drawInstallStatus: "unavailable",
-    });
+    expect(noInstall.pendingChoice?.options).toEqual([]);
+    const done = choose(noInstall, []);
+    expect(done.pendingChoice).toBeUndefined();
+    assertReplay(poor, done);
   });
 
-  it("uses normal program discounts and daemon hosting with no extra action", () => {
-    let before = fixture();
-    before.runner.clicks = 5;
-    add(before, "Dr. Imani’s Backstreet Workshop", "doctor");
-    add(before, "Imp", "host");
-    for (const id of ["doctor", "host"])
-      before = apply(
-        before,
-        offer(
-          before,
-          "runner",
-          (a) => a.type === "install_card" && a.source === id,
+  it("keeps the same opponent events before and after an empty selection regardless of legal targets", () => {
+    const observe = (target: string | number, available: boolean) => {
+      const initial = fixture();
+      add(initial, target, "private_draw", "stack");
+      const state = play(initial);
+      expect(state.pendingChoice!.options.length > 0).toBe(available);
+      const during = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+      // Replay checks each full-state hash independently of the visible event data.
+      const visibleEvents = (view: typeof during) =>
+        view.publicEvents
+          .slice(-2)
+          .map(({ stateHashAfter, ...event }) => event);
+      expect(during.pendingChoice).toBeUndefined();
+      const done = choose(state, []);
+      assertReplay(initial, done);
+      return {
+        during: visibleEvents(during),
+        after: visibleEvents(
+          buildMatchPlayerOffer(getPlayerView(done, "corp")),
         ),
-      );
-    add(before, "Corrosion", "program", "stack");
-    before.runner.clicks = 1;
-    const state = play(before);
-    const option = state.pendingChoice!.options.find(
-      (o) =>
-        o.value === "program" &&
-        o.runnerInstallAction?.payload?.hostOnCardId === "host",
-    )!;
-    expect(option).toBeDefined();
-    expect(option.metadata?.creditCost).toBe(2);
-    const after = choose(state, [option.id]);
-    expect(after.cardInstances.program?.hostedOn).toBe("host");
-    expect(after.runner.memoryUsed).toBe(before.runner.memoryUsed);
-    expect(after.runner.credits).toBe(before.runner.credits - 2);
-    assertReplay(before, after);
+        payloads: done.eventLog.slice(-2).map((event) => event.publicPayload),
+      };
+    };
+    expect(observe(633, false)).toEqual(observe("Corrosion", true));
   });
+
+  it.each([false, true])(
+    "applies the first-program discount only in a fresh turn while hosting (fresh %s)",
+    (fresh) => {
+      let before = fixture();
+      before.runner.clicks = 5;
+      add(before, "Dr. Imani’s Backstreet Workshop", "doctor");
+      add(before, "Imp", "host");
+      for (const id of ["doctor", "host"])
+        before = apply(
+          before,
+          offer(
+            before,
+            "runner",
+            (a) => a.type === "install_card" && a.source === id,
+          ),
+        );
+      if (fresh) before = nextRunnerTurn(before);
+      add(before, "Corrosion", "program", "stack");
+      before.runner.clicks = 1;
+      const state = play(before);
+      const option = state.pendingChoice!.options.find(
+        (o) =>
+          o.value === "program" &&
+          o.runnerInstallAction?.payload?.hostOnCardId === "host",
+      )!;
+      expect(option).toBeDefined();
+      const printed = corrosion.engine.characteristics.numeric.installCost;
+      const price = Math.max(
+        0,
+        printed - (fresh ? workshop.engine.modifiers[0]!.amount : 0),
+      );
+      expect(option.metadata?.creditCost).toBe(price);
+      const after = choose(state, [option.id]);
+      expect(after.cardInstances.program?.hostedOn).toBe("host");
+      expect(after.runner.memoryUsed).toBe(before.runner.memoryUsed);
+      expect(after.runner.credits).toBe(before.runner.credits - price);
+      assertReplay(before, after);
+    },
+  );
 });

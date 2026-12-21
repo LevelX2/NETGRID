@@ -1,3 +1,4 @@
+import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -11,6 +12,10 @@ import {
 } from "../state/restricted-action-grants";
 
 export type InstallRezRuntimeDepsKey =
+  | "heapProgramOffers"
+  | "installHeapProgram"
+  | "canStartCorpHqInstallSequence"
+  | "startCorpHqInstallSequence"
   | "canStartHqUpgradeInstall"
   | "startHqUpgradeInstall"
   | "corpArchivesRootInstallOptions"
@@ -46,6 +51,10 @@ export type InstallRezRuntimeDepsHost = {
     ) => CardDefinition;
   };
   install: {
+    heapProgramOffers?: InstallRezCardImplementationRuntimeDeps["heapProgramOffers"];
+    installHeapProgram?: InstallRezCardImplementationRuntimeDeps["installHeapProgram"];
+    canStartCorpHqInstallSequence?: InstallRezCardImplementationRuntimeDeps["canStartCorpHqInstallSequence"];
+    startCorpHqInstallSequence?: InstallRezCardImplementationRuntimeDeps["startCorpHqInstallSequence"];
     canStartHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["canStartHqUpgradeInstall"];
     startHqUpgradeInstall?: InstallRezCardImplementationRuntimeDeps["startHqUpgradeInstall"];
     corpArchivesRootInstallOptions: InstallRezCardImplementationRuntimeDeps["corpArchivesRootInstallOptions"];
@@ -89,17 +98,36 @@ export function createInstallRezCardImplementationRuntimeDeps(
   host: InstallRezRuntimeDepsHost,
 ): InstallRezCardImplementationRuntimeDeps {
   return {
-    ...(host.install.canStartHqUpgradeInstall ? { canStartHqUpgradeInstall: host.install.canStartHqUpgradeInstall } : {}),
-    ...(host.install.startHqUpgradeInstall ? { startHqUpgradeInstall: host.install.startHqUpgradeInstall } : {}),
+    ...(host.install.heapProgramOffers
+      ? { heapProgramOffers: host.install.heapProgramOffers }
+      : {}),
+    ...(host.install.installHeapProgram
+      ? { installHeapProgram: host.install.installHeapProgram }
+      : {}),
+    ...(host.install.canStartCorpHqInstallSequence
+      ? {
+          canStartCorpHqInstallSequence:
+            host.install.canStartCorpHqInstallSequence,
+        }
+      : {}),
+    ...(host.install.startCorpHqInstallSequence
+      ? { startCorpHqInstallSequence: host.install.startCorpHqInstallSequence }
+      : {}),
+    ...(host.install.canStartHqUpgradeInstall
+      ? { canStartHqUpgradeInstall: host.install.canStartHqUpgradeInstall }
+      : {}),
+    ...(host.install.startHqUpgradeInstall
+      ? { startHqUpgradeInstall: host.install.startHqUpgradeInstall }
+      : {}),
     corpArchivesRootInstallOptions: host.install.corpArchivesRootInstallOptions,
     validateCorpArchivesRootInstall:
       host.install.validateCorpArchivesRootInstall,
     installCorpRootFromFaceupArchives:
       host.install.installCorpRootFromFaceupArchives,
     rezzedIceTargetCount: (state) =>
-      host.rez.affordableRezzedInstalledIceIdsForRunner(state).length,
+      host.rez.affordableRezzedInstalledIceIdsForRunner(state).filter((id) => !runnerTrashBlockedInFort(state, id)).length,
     unrezzedIceTargetCount: (state) =>
-      host.rez.unrezzedInstalledIceIds(state).length,
+      host.rez.unrezzedInstalledIceIds(state).filter((id) => !runnerTrashBlockedInFort(state, id)).length,
     rezzedBlackIceTargetCount: (state) =>
       host.rez.rezzedBlackIceIds(state).length,
     runnerValuPakInstallableProgramCount: (state) =>
@@ -171,14 +199,15 @@ function startRunnerProgramInstallActionBundle(
   host: InstallRezRuntimeDepsHost,
   state: RuntimeState,
   legalAction: RuntimeLegalAction,
-  actionCount: 5,
-  temporaryCredit: 1,
+  actionCount: 3 | 5,
+  temporaryCredit: 0 | 1,
 ): CardEffectHiddenInfoResult {
-  if (actionCount !== 5 || temporaryCredit !== 1)
-    throw new Error("Valu-Pak Software Bundle profile is invalid.");
+  const freeReserve = actionCount === 5 && temporaryCredit === 1;
+  if (!freeReserve && !(actionCount === 3 && temporaryCredit === 0))
+    throw new Error("Consecutive program-install action profile is invalid.");
   const installablePrograms =
     host.install.runnerInstallableProgramIdsForValuPak(state);
-  if (installablePrograms.length === 0)
+  if (freeReserve && installablePrograms.length === 0)
     throw new Error(
       "Valu-Pak Software Bundle findet kein installierbares Programm.",
     );
@@ -198,11 +227,16 @@ function startRunnerProgramInstallActionBundle(
       sourceDefinitionId,
       actionType: "install_card",
       remainingActions: actionCount,
-      costProfile: "temporary_credit_bundle",
-      temporaryCredits: {
-        amount: temporaryCredit,
-        usableFor: "runner_program_install",
-      },
+      costProfile: freeReserve ? "temporary_credit_bundle" : "normal_click",
+      ...(freeReserve
+        ? {
+            temporaryCredits: {
+              amount: temporaryCredit,
+              usableFor: "runner_program_install" as const,
+            },
+          }
+        : {}),
+
       cleanupTiming: "side_turn_end",
     },
   );
@@ -212,6 +246,12 @@ function startRunnerProgramInstallActionBundle(
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     v1922RunnerEventAbility: "program_install_action_bundle",
+    ...(!freeReserve
+      ? {
+          runnerConsecutiveProgramInstallGrantSourceDefinitionId:
+            sourceDefinitionId,
+        }
+      : {}),
     gainedActions: actionCount,
     temporaryProgramInstallCredits: temporaryCredit,
     valuPakProgramInstallActionsRemaining:

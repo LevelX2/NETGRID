@@ -122,6 +122,15 @@
     white-space: pre-wrap;
     margin-block: 12px;
   }
+  .basic-revision {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 12px;
+    overflow-wrap: anywhere;
+  }
+  .basic-revision .basic-proposed-rules {
+    margin-block: 12px 0;
+  }
   .basic-proposed-rules {
     margin-block: 16px;
     padding: 16px 18px;
@@ -527,6 +536,7 @@
     color: var(--muted);
     border-radius: 5px;
   }
+  #nav-review-count[data-state="stale"],
   .nav-card-count[data-state="stale"] {
     opacity: 0.65;
   }
@@ -2331,5 +2341,196 @@
     color: var(--muted);
     font-size: 0.7rem;
     overflow-wrap: anywhere;
+  }
+}
+@layer components {
+  .catalog-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .catalog-results {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+  }
+  .catalog-row {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+  }
+  .catalog-row > summary {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr) minmax(9rem, 0.6fr) max-content;
+    gap: 10px;
+    align-items: center;
+    padding: 15px;
+    cursor: pointer;
+  }
+  .catalog-row > summary:hover,
+  .catalog-row[open] > summary {
+    background: #edf4ec;
+  }
+  .catalog-number {
+    color: var(--muted);
+    font-size: 0.79rem;
+  }
+  .catalog-number::before {
+    content: "› ";
+    font-weight: bold;
+  }
+  .catalog-row[open] .catalog-number::before {
+    content: "⌄ ";
+  }
+  .review-section {
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+    white-space: pre-line;
+  }
+  .review-section h4 {
+    margin: 0 0 4px;
+    color: var(--accent);
+  }
+  .review-rules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 12px;
+  }
+  .review-rule {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    min-width: 0;
+    line-height: 1.5;
+  }
+  .review-rule p {
+    margin: 6px 0 0;
+    white-space: pre-line;
+  }
+  .review-rule-heading .review-card-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+  }
+  .review-image-hint {
+    flex-shrink: 0;
+    font-size: 0.8rem;
+  }
+  .review-face {
+    display: block;
+    margin-inline: auto;
+    max-width: 100%;
+    max-height: 72vh;
+    object-fit: contain;
+  }
+  .review-options {
+    margin: 0;
+    padding-inline-start: 1.6em;
+    list-style: decimal;
+  }
+  .review-options li + li {
+    margin-top: 0.5em;
+  }
+  .review-options li::marker {
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .review-card-link {
+    display: inline;
+    padding: 0;
+    color: var(--accent);
+    font-weight: 600;
+    text-align: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+    vertical-align: baseline;
+  }
+  .catalog-copy {
+    padding: 16px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+  .catalog-copy pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .catalog-provenance {
+    overflow-wrap: anywhere;
+    flex: 1;
+  }
+  .catalog-provenance summary,
+  .catalog-copy summary {
+    cursor: pointer;
+    color: var(--muted);
+  }
+}
+@layer responsive {
+  @media (max-width: 600px) {
+    .catalog-controls {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+    .catalog-row > summary {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 5px;
+      font-size: 0.85rem;
+      padding: 12px;
+    }
+    .catalog-row > summary strong {
+      grid-row: 1;
+      grid-column: 1;
+    }
+    .catalog-number {
+      text-align: right;
+    }
+    .sidebar {
+      padding: 10px 12px 0;
+    }
+    .brand small,
+    .sidebar nav a > span:first-child,
+    .topbar .eyebrow {
+      display: none;
+    }
+    #navigation {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px;
+      padding-bottom: 8px;
+    }
+    #navigation a,
+    #navigation summary {
+      white-space: normal;
+      flex-wrap: wrap;
+      padding: 6px;
+      gap: 2px;
+      font-size: 0.78rem;
+    }
+    #navigation .nav-secondary[open] {
+      grid-column: 1/-1;
+    }
+    #navigation .nav-count {
+      margin-left: auto;
+      font-size: 0.65rem;
+      padding: 0 3px;
+    }
+    #navigation a {
+      padding: 5px 4px;
+      gap: 3px;
+    }
+    .topbar {
+      min-height: 0;
+      padding-block: 12px;
+      gap: 7px;
+    }
+    .topbar-actions {
+      gap: 7px;
+    }
   }
 }

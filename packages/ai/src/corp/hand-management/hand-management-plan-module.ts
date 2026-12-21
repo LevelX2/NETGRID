@@ -62,6 +62,7 @@ export function handModule(): PlanModule {
             signal.parentPlanInstanceId && signal.parentNeedId
               ? "flexible_support"
               : signal.phase === "unique_cleanup" ||
+                  signal.phase === "fort_capacity_cleanup" ||
                   signal.phase === "discard_window" ||
                   signal.phase === "draw_filter_window" ||
                   signal.phase === "hq_shuffle_window" ||
@@ -134,6 +135,7 @@ function handSemanticTypes(phase: CorpHandManagementSignal["phase"]): string[] {
       "economy.gain_credit",
       "draw.card",
     ];
+  if (phase === "root_departure_draw") return ["install.card"];
   if (phase === "resolve_hq_overflow")
     return ["install.card", "play.corp_operation"];
   return ["choice.resolve", "play.corp_operation"];
@@ -213,7 +215,7 @@ function handCandidates(
 
 export function corpHandPriorityClass(
   signal: CorpHandManagementSignal,
-): "P2" | "P3" | "P5" | "P6" {
+): NonNullable<CorpHandManagementSignal["priorityClass"]> {
   if (signal.phase === "resolve_hq_overflow") return "P5";
   return signal.priorityClass ?? "P5";
 }

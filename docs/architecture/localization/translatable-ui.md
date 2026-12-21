@@ -96,10 +96,10 @@ verändert keine der beiden Kartenpräferenzen.
 Die zusätzliche Einstellung `cardImageSourcePreference` bevorzugt NETGRID-Bilder
 (`netgrid`, Standard) oder eigene Importe (`personal`). Sie bleibt von allen
 drei Sprachwahlen unabhängig und gilt auch in Bildtooltips und Replays.
-Innerhalb der gewünschten Sprache wird zuerst die bevorzugte, dann die andere
-Quelle gewählt; danach folgt Englisch in derselben Quellenreihenfolge. Der
-aktuelle Importbestand enthält englische Bilder. Den Auflösungs- und
-Cachevertrag führt der
+Bei persönlicher Bildwahl hat ein im Browser installiertes Original auch
+vor übersetzten NETGRID-Bildern Vorrang. Ohne lokales Paket gilt die
+gewählte Bildsprache, ersatzweise Englisch. Text und Regeln behalten ihre
+Sprachwahl. Den Auflösungs- und Cachevertrag führt der
 [persönliche Kartenbildimport](../card-images/personal-card-image-import.md#bevorzugte-bildquelle).
 
 Kartennamen und ausgeschriebene Regeltexte in Kartenlisten, Deckbau,
@@ -138,6 +138,15 @@ Ein ungebundener Quellenname wird nicht aus Text erkannt.
 und Kartensprache sowie verdeckte Schadensquellen. Die Bild- und
 Tooltip-Sprache, Ereignisse und Aktionsidentitäten bleiben unverändert.
 
+Das Zugriffsfenster übernimmt Herkunft, handelnde Seite, Fortschritt, Kosten
+und Folgeeffekte als Daten. `access-review-text.ts` formuliert die Hinweise
+beim Rendern für die aktuelle Spielersicht. Dieselbe Darstellung gilt für
+laufende und nach einer Wiederverbindung angezeigte Zugriffe. Die
+Schaltflächen verwenden die angebotenen Aktionen und die Oberflächensprache.
+Auch die KI-Steuerung und die Gruppenüberschriften im eigenen und gegnerischen
+Rig folgen dieser Einstellung. `i18n/match-surface-language.test.tsx` prüft
+diese Anzeigen auf Deutsch, Englisch und Französisch.
+
 Decks speichern Karten ausschließlich über sprachunabhängige `cardId`-Werte
 und Mengen; die Identität liegt als `identityCardId` vor. Die Sprache wird erst
 bei der Darstellung aufgelöst. Ein Sprachwechsel schreibt keine Titel oder
@@ -164,11 +173,11 @@ Sprachwechsel stellt auch bereits vorhandene Chronikeinträge neu dar;
 Ereignisse und Katalogdaten bleiben unverändert.
 
 Die gewünschte Bildfassung wird pro Karte aus dem Bildmanifest gewählt. Fehlt
-sie, wird die englische Fassung verwendet. Aktuell gibt es englische und
-deutsche vollständige Wartungsfenster-Bilder sowie deutsche Skins einzelner
-Originalkarten. Argus besitzt zusätzlich eine französische vollständige
-Bildfassung aus seiner optionalen, vollständig geprüften französischen
-CardSpec-Übersetzung. Eine verfügbare
+sie, wird die englische Fassung verwendet. Die aktiven Bildfamilien führen
+[Vollkarten in allen drei Sprachen](../card-asset-retention-2026-07-10.md#französischer-titelsatz).
+Bei Repeat Intrusion Patterns sind die französischen Titel und Regeltexte
+aller 154 Karten direkt an die CardSpecs gebunden. Aus dieser Quelle beziehen
+auch Kartensuche, Chronik und Bildsatz die französischen Namen. Eine verfügbare
 Sprachfassung hat Vorrang vor dem persönlichen englischen Basisbild. Fehlerhafte
 registrierte Bildmetadaten werden weiterhin abgewiesen.
 
@@ -613,6 +622,28 @@ als complete.
 - Sichtbare Fehler werden im Client sicher lokalisiert. Rohe Backendprosa,
   technische IDs, Trace-Payloads und persistierte Matchdaten bleiben
   sprachneutral und werden nicht zur Präsentationsautorität.
+
+### Namen der Standarddecks
+
+Der Webclient liest den sichtbaren Titel über die `standardDeckId` aus
+[standard-deck-names.json](../../../apps/web/i18n/standard-deck-names.json).
+Jede aktive ID braucht einen Titel in Deutsch, Englisch und Französisch.
+Historische Originaltitel und Personennamen bleiben erhalten, redaktionelle
+Zusätze werden übersetzt. Der [Katalogtest](../../../apps/web/i18n/standard-deck-names.test.ts)
+prüft die IDs und die Sprachfelder. Die Sprache der Oberfläche bestimmt auch
+den Titel der Anleitung, unabhängig von der Sprache des Anleitungstexts.
+
+Der Katalogname in der Deckliste, im Snapshot und im Guide-Quellhash bleibt
+unverändert. Die persönliche Kopie erhält einmalig einen übersetzten
+Namensvorschlag. Eigene Eingaben bleiben beim Sprachwechsel erhalten.
+
+Im Spiel identifiziert `ownDeckGuideRef.standardDeckId` die eigene Liste.
+Nur für einen KI-Gegner liefert die Spielersicht zusätzlich
+`aiOpponentStandardDeckId`. Der Server prüft jeweils den zugewiesenen
+Snapshot gegen die kuratierte Liste. Abgeschlossene Partien enthalten bei
+diesen Listen pro Seite die `standardDeckId` neben dem gespeicherten
+`deckName`. Eigene Decks und frühere Ergebnisse ohne Zuordnung zeigen
+den gespeicherten Namen. Aus übereinstimmenden Namen wird keine ID abgeleitet.
 
 ### Deckguide-Erweiterung
 

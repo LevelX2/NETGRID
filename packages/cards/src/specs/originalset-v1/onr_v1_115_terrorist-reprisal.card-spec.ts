@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if the Corp scored any Black Ops agendas during its last turn. The Corp discards five cards at random.",
     localizations: {
+      fr: {
+        title: "Représailles terroristes",
+        rulesText:
+          "Ne jouez cette carte que si la Corpo a marqué au moins un Agenda Opération secrète lors de son dernier tour. La Corpo défausse cinq cartes au hasard.",
+      },
       de: {
         title: "Die Quittung kommt",
         rulesText:

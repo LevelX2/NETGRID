@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import type { DeckDefinition, GameState, LegalAction } from "@netgrid/shared";
 import {
   applyAction,
@@ -21,6 +21,38 @@ import { corpHandArchiveNoNeedDisposition } from "./hand-archive-owner";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { corpHandArchivePreparationSignals } from "./hand-archive-preparation";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+
+vi.mock("@netgrid/cards/engine", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/engine")>();
+  const { legacyCorpDrawDiscardCard, legacyCorpDrawDiscardDefinition } =
+    await import("../../../../engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    cardSpecImplementations: () =>
+      actual
+        .cardSpecImplementations()
+        .map((rule) =>
+          legacyCorpDrawDiscardDefinition(rule, rule.cardDefinitionId),
+        ),
+    cardSpecImplementationById: (id: number) =>
+      legacyCorpDrawDiscardDefinition(
+        actual.cardSpecImplementationById(id),
+        id,
+      ),
+    engineCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.engineCardByDefinitionId(id), id),
+  };
+});
+vi.mock("@netgrid/cards/planning", async (original) => {
+  const actual = await original<typeof import("@netgrid/cards/planning")>();
+  const { legacyCorpDrawDiscardCard } =
+    await import("../../../../engine/src/test-fixtures/legacy-corp-draw-discard-implementation");
+  return {
+    ...actual,
+    planningCardByDefinitionId: (id: number) =>
+      legacyCorpDrawDiscardCard(actual.planningCardByDefinitionId(id), id),
+  };
+});
 
 const matches = new Set<string>();
 afterEach(() => {
@@ -212,7 +244,7 @@ it.each([674, 683])(
 it.each(["no_need", "no_function_click", "cannot_pay"])(
   "does not prepare a function without its complete current need: %s",
   (mode) => {
-    const state = initial(683);
+    const state = initial(mode === "cannot_pay" ? 674 : 683);
     if (mode === "no_need")
       for (const id of [628, 663, 684])
         RealEngineFixtureBuilder.forState(state).withCorpCardInHq(id);

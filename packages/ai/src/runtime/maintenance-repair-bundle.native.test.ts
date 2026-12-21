@@ -48,7 +48,7 @@ it("the actual Runner executor uses the paid current damage-prevention option an
   expect(after.runner.grip).toHaveLength(3);
   assertReplay(before, after);
 });
-it("the actual Runner executor consumes Alibi Contact and its completed draw without a second choice owner", () => {
+it("removes one received tag under Runner Defense and leaves the grip unchanged", () => {
   const f = fixture([678], 461),
     source = f.installed[678]![0]!,
     before = structuredClone(f.state);
@@ -60,7 +60,7 @@ it("the actual Runner executor consumes Alibi Contact and its completed draw wit
     debug = d.decisionDebug!.planFirstDecision!;
   expect(d.fallbackUsed).toBe(false);
   expect(debug, JSON.stringify(debug)).toMatchObject({
-    selectedPlan: { moduleId: "runner.convert_run_window" },
+    selectedPlan: { moduleId: "runner.defense_and_recovery" },
   });
   expect(debug.selectedStep?.stepId).toBeTruthy();
   expect(debug.route?.actionId).toBe(d.actionId);
@@ -71,7 +71,7 @@ it("the actual Runner executor consumes Alibi Contact and its completed draw wit
   );
   expect(state.runner.tags).toBe(0);
   expect(state.runner.heap).toContain(source);
-  expect(state.runner.grip).toHaveLength(grip + 2);
+  expect(state.runner.grip).toHaveLength(grip);
   assertReplay(before, state);
 });
 it("the actual Coverage executor restores two required installed killers together through Pit Crew", () => {
@@ -104,7 +104,7 @@ it("the actual Coverage executor restores two required installed killers togethe
   expect(action.source).toBe(crew);
   expect(action.payload?.maintenanceRepairSecondTargetId).toBeTruthy();
   const after = apply(f.state, action, d.selectedChoices);
-  expect(after.runner.credits).toBe(2);
+  expect(after.runner.credits).toBe(4);
   expect(after.runner.clicks).toBe(1);
   expect(after.cardInstances[crew]!.maintenance).toBe(true);
   for (const id of killers)
@@ -125,4 +125,46 @@ it("keeps mixed repair payoff unassessed while other actual owned routes remain 
   expect(action.actionId).not.toBe(f.action.actionId);
   const after = apply(f.state, action, d.selectedChoices);
   assertReplay(before, after);
+});
+
+it("accounts for the exact prevention-only normal repair without inventing a damage opportunity", () => {
+  const f = fixture([676]);
+  const source = f.installed[676]![0]!;
+  f.state.cardInstances[source]!.maintenance = true;
+  f.state.runner.clicks = 2;
+  f.state.runner.credits = 7;
+  const i = input(f.state);
+  const repair = offer(
+    f.state,
+    "runner",
+    (a) => a.type === "repair_card" && a.source === source,
+  );
+  expect(repair.runnerNormalMaintenancePreparationQuote).toMatchObject({
+    complete: true,
+    mode: "normal_repair",
+    sourceCardInstanceId: source,
+    options: [],
+    fundingOptions: [],
+  });
+  const ai = chooseRunnerAction(i);
+  expect(ai.fallbackUsed).toBe(false);
+  expect(ai.actionId).not.toBe(repair.actionId);
+  expect(ai.decisionDebug?.planFirstDecision?.dispositions).toContainEqual(
+    expect.objectContaining({
+      actionId: repair.actionId,
+      ownerModuleId: "runner.defense_and_recovery",
+      evidenceCode: expect.stringMatching(/^runner_prevention_repair_/),
+    }),
+  );
+  const actual = offer(f.state, "runner", (a) => a.actionId === ai.actionId);
+  const after = apply(f.state, actual, ai.selectedChoices);
+  expect(after.cardInstances[source]!.maintenance).toBe(true);
+  assertReplay(f.state, after);
+  // Controlled sibling only: repair is genuinely legal and restores the
+  // source; the free planner above must not fabricate a future prevention.
+  const repaired = apply(f.state, repair);
+  expect(repaired.cardInstances[source]!.maintenance).toBeUndefined();
+  expect(repaired.runner.credits).toBe(f.state.runner.credits - 2);
+  expect(repaired.runner.clicks).toBe(f.state.runner.clicks - 1);
+  assertReplay(f.state, repaired);
 });

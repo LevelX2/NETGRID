@@ -2,7 +2,11 @@
   "schemaVersion": "generated-card-images-v1",
   "status": "complete",
   "imageFormat": "full_card",
-  "sourceSetIds": ["originalset-v1", "proteus", "classic"],
+  "sourceSetIds": [
+    "originalset-v1",
+    "proteus",
+    "classic"
+  ],
   "assetDirectory": "generated-runner-resources",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "frameSHA256": "d7ca8d459a9993c650e1a7d56f40d03a7326cae1e48a00617a7d71d7da64b9c6",
@@ -13,12 +17,15 @@
       "printingId": "onr_v1_148_access-through-alpha",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "148",
-      "printedSpecSHA256": "dbb20a6eec0a062ca30a0e8e0eed5f93f3994170ee02f5aff0616bb285f5ead3",
+      "printedSpecSHA256": "79f7d2e89df1249ce0897fd3e740bb18edfe566166ef99621b0d056d953b8859",
       "title": {
         "de": "Zugang über Alpha",
-        "en": "Access through Alpha"
+        "en": "Access through Alpha",
+        "fr": "Accès par Alpha"
       },
-      "subtypes": ["base link"],
+      "subtypes": [
+        "base link"
+      ],
       "unique": false,
       "header": {
         "installCost": 9
@@ -50,6 +57,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_148_access-through-alpha-fr-05ba6ddf0dc4c72e.webp",
+        "sha256": "05ba6ddf0dc4c72e206cc613a73630f68672d28080841636de882ff929e6c5cf"
       }
     },
     {
@@ -57,12 +68,15 @@
       "printingId": "onr_v1_149_access-to-arasaka",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "149",
-      "printedSpecSHA256": "d3d6c7fc91368cc27b0f172558438ac3e0c3f89c64037dba0780eaa6a715e6d5",
+      "printedSpecSHA256": "c0a26f30b9aee4082af299beabe4131ddbd429b4c507b6773e9bc5878351908f",
       "title": {
         "de": "Zugang zu Arasaka",
-        "en": "Access to Arasaka"
+        "en": "Access to Arasaka",
+        "fr": "Accès à Arasaka"
       },
-      "subtypes": ["base link"],
+      "subtypes": [
+        "base link"
+      ],
       "unique": false,
       "header": {
         "installCost": 2
@@ -94,6 +108,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_149_access-to-arasaka-fr-f1b98ea84b68dcb0.webp",
+        "sha256": "f1b98ea84b68dcb0f229e4651b82f242cbfe5cd90e450c1f6f59cd22209e440c"
       }
     },
     {
@@ -101,12 +119,15 @@
       "printingId": "onr_v1_150_access-to-kiribati",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "150",
-      "printedSpecSHA256": "2193eeade1eb56f170d4620d6c14bd36237cbdd8c2d122eaf92ee90d7934c5ff",
+      "printedSpecSHA256": "aba927e377b241e5cf3a36ee4e4e9b35c0d4601735a53e54466ea364cf0e3f74",
       "title": {
         "de": "Zugang nach Kiribati",
-        "en": "Access to Kiribati"
+        "en": "Access to Kiribati",
+        "fr": "Accès aux Kiribati"
       },
-      "subtypes": ["base link"],
+      "subtypes": [
+        "base link"
+      ],
       "unique": false,
       "header": {
         "installCost": 1
@@ -138,6 +159,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_150_access-to-kiribati-fr-de3085b66a6c0c45.webp",
+        "sha256": "de3085b66a6c0c45238f4b1c911984e7d4341453ed431814ef10ddefe391424b"
       }
     },
     {
@@ -145,12 +170,15 @@
       "printingId": "onr_v1_151_aujourdoui",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "151",
-      "printedSpecSHA256": "15b9936a9829cf73107832fd3328e8fa02878d12bd5a8e1a2201073248247e57",
+      "printedSpecSHA256": "ad341cecc4bc9bc5c2c4a07fe44e9d7c8f56c147667076ee9df2c1203e590f12",
       "title": {
         "de": "Aujourd’Oui",
-        "en": "Aujourd’Oui"
+        "en": "Aujourd’Oui",
+        "fr": "Aujourd’Oui"
       },
-      "subtypes": ["bbs"],
+      "subtypes": [
+        "bbs"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -182,6 +210,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_151_aujourdoui-fr-85b783707a770927.webp",
+        "sha256": "85b783707a770927ae9e661477f0a376950d3cee976d0dd985aef0237488de44"
       }
     },
     {
@@ -189,12 +221,15 @@
       "printingId": "onr_v1_152_back-door-to-hilliard",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "152",
-      "printedSpecSHA256": "c0624c2cdbe51b7be30fcb8ecad1ff45a10e266cbded186735acfa1bfd091bb4",
+      "printedSpecSHA256": "5429f22ae6ed005380cd121a9b624a275f3bba629ba57799d2ed0daa773ea906",
       "title": {
         "de": "Hintertür zu Hilliard",
-        "en": "Back Door to Hilliard"
+        "en": "Back Door to Hilliard",
+        "fr": "Accès dérobé à Hilliard"
       },
-      "subtypes": ["base link"],
+      "subtypes": [
+        "base link"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -226,6 +261,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_152_back-door-to-hilliard-fr-a67a59692f0defe7.webp",
+        "sha256": "a67a59692f0defe74a23402595733e922fecc17e68f559db0afccefc32b8c8dd"
       }
     },
     {
@@ -233,12 +272,15 @@
       "printingId": "onr_v1_153_back-door-to-orbital-air",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "153",
-      "printedSpecSHA256": "05d9b89c8e19bc722322fd4694438067f4326f8e49e319280ccf2de1fb7822c3",
+      "printedSpecSHA256": "046152a76c0004e41e76b28d516c2b7e5f463c27925ef70962aea6134dd0d87d",
       "title": {
         "de": "Hintertür zu Orbital Air",
-        "en": "Back Door to Orbital Air"
+        "en": "Back Door to Orbital Air",
+        "fr": "Accès dérobé à Orbital Air"
       },
-      "subtypes": ["base link"],
+      "subtypes": [
+        "base link"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -270,6 +312,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_153_back-door-to-orbital-air-fr-7b0628a5ff7fdd24.webp",
+        "sha256": "7b0628a5ff7fdd2421891a70b7fd428c538bd63bda9a043a31fa3ec7d6c91e6e"
       }
     },
     {
@@ -277,12 +323,15 @@
       "printingId": "onr_v1_154_broker",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "154",
-      "printedSpecSHA256": "63bc12568ffedbcbbeccfb271044083625a95ac9543dc62ed6d85462f6d5e975",
+      "printedSpecSHA256": "64ffe69f42664a9f55bbd6c2622f6710828c8af417c9366d7d304e643662b3e3",
       "title": {
         "de": "Makler",
-        "en": "Broker"
+        "en": "Broker",
+        "fr": "Courtier"
       },
-      "subtypes": ["connection"],
+      "subtypes": [
+        "connection"
+      ],
       "unique": false,
       "header": {
         "installCost": 3
@@ -314,6 +363,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_154_broker-fr-0b3459ff4e40cdb0.webp",
+        "sha256": "0b3459ff4e40cdb00fcca0f85c8c24a5f0b0e0eb234c539fc2f8cccfcc43eeea"
       }
     },
     {
@@ -321,10 +374,11 @@
       "printingId": "onr_v1_155_code-viral-cache",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "155",
-      "printedSpecSHA256": "42de42b2364df5ed9f2cdd1e21e4bee63ef4aa0a1c4a622c1b835d54d00f9f20",
+      "printedSpecSHA256": "d4cde080a460a70facaa430a6500d32909031ae4972d8087385a47ddc21ba731",
       "title": {
         "de": "Viruscode-Cache",
-        "en": "Code Viral Cache"
+        "en": "Code Viral Cache",
+        "fr": "Cache de code viral"
       },
       "subtypes": [],
       "unique": false,
@@ -358,6 +412,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_155_code-viral-cache-fr-ddf08a3459dfa11b.webp",
+        "sha256": "ddf08a3459dfa11b026bbdf9787a281d36ce4dc5ced3281bbe1f805c4c44e0ef"
       }
     },
     {
@@ -365,12 +423,16 @@
       "printingId": "onr_v1_156_corporate-ally",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "156",
-      "printedSpecSHA256": "8a94d67d25a81bace56918707ed443c5cf0e630e2ae36cf2702013d61233ccba",
+      "printedSpecSHA256": "7558b09947cfc9a9e6f757831fe778fa5e6bef05ea3f35a848ffd4d6a2f90196",
       "title": {
         "de": "Konzernverbündeter",
-        "en": "Corporate Ally"
+        "en": "Corporate Ally",
+        "fr": "Allié de la Corpo"
       },
-      "subtypes": ["connection", "unique"],
+      "subtypes": [
+        "connection",
+        "unique"
+      ],
       "unique": true,
       "header": {
         "installCost": 3
@@ -402,6 +464,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_156_corporate-ally-fr-ff56f549f90dfb46.webp",
+        "sha256": "ff56f549f90dfb46baa554c5278b0646847f72fab41c282d7bf9461b60b24827"
       }
     },
     {
@@ -409,12 +475,16 @@
       "printingId": "onr_v1_157_crash-everett-inventive-fixer",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "157",
-      "printedSpecSHA256": "f05d201f74318ada6791e8a9ef558c31438fb91b9902a33b43538eb72ca94a29",
+      "printedSpecSHA256": "8bf3f0828d47d03646bd1cb8bf9c9a3719e082cc2f435fcb8a739f33b478a4b2",
       "title": {
         "de": "Crash Everett, Tüftler",
-        "en": "Crash Everett, Inventive Fixer"
+        "en": "Crash Everett, Inventive Fixer",
+        "fr": "Crash Everett, arrangeur inventif"
       },
-      "subtypes": ["connection", "unique"],
+      "subtypes": [
+        "connection",
+        "unique"
+      ],
       "unique": true,
       "header": {
         "installCost": 2
@@ -446,6 +516,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-fr-caf6ae0db926a060.webp",
+        "sha256": "caf6ae0db926a060c0793edf9b95bf9c0d991e99f50d3029c921cf915429a292"
       }
     },
     {
@@ -453,10 +527,11 @@
       "printingId": "onr_v1_158_danshis-second-id",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "158",
-      "printedSpecSHA256": "361deae42b8c7aa9cca2feba24f37b55fff33bef63a463dd02f75ab13a1372ae",
+      "printedSpecSHA256": "f05d644cbe96787c7f8e205fd2d921640297b925f6ad2ecf40e3d20811a6363e",
       "title": {
         "de": "Danshis Zweitidentität",
-        "en": "Danshi’s Second ID"
+        "en": "Danshi’s Second ID",
+        "fr": "Seconde identité de Danshi"
       },
       "subtypes": [],
       "unique": false,
@@ -490,6 +565,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_158_danshis-second-id-fr-abc339545d47e39d.webp",
+        "sha256": "abc339545d47e39dc5d2f28ed5ff19ec9bd303938e823a8e8741e23b2e537601"
       }
     },
     {
@@ -497,12 +576,15 @@
       "printingId": "onr_v1_159_databroker",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "159",
-      "printedSpecSHA256": "299d37d24e747c61526a52579ca05543721624d1270de3070a46fd31bdfc7951",
+      "printedSpecSHA256": "a5a8c394413cb3fd7d236d63569e4d9eca04a05d4b318b42371f2280d1822949",
       "title": {
         "de": "Datenmakler",
-        "en": "Databroker"
+        "en": "Databroker",
+        "fr": "Courtier en données"
       },
-      "subtypes": ["connection"],
+      "subtypes": [
+        "connection"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -534,6 +616,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_159_databroker-fr-a48d0a13d34853d8.webp",
+        "sha256": "a48d0a13d34853d87a7c893fd4036f4270f173c83fda1bb73f81837cdd8cb0d3"
       }
     },
     {
@@ -541,12 +627,15 @@
       "printingId": "onr_v1_160_diplomatic-immunity",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "160",
-      "printedSpecSHA256": "50b00ae5162da901abbc6497780a1a0e1b84c686e29da6188bb14e69d9c8825c",
+      "printedSpecSHA256": "16725c074f968181d6904c23771468601d529cb863d6a8ee3bcc1694bd5e9929",
       "title": {
         "de": "Diplomatische Immunität",
-        "en": "Diplomatic Immunity"
+        "en": "Diplomatic Immunity",
+        "fr": "Immunité diplomatique"
       },
-      "subtypes": ["unique"],
+      "subtypes": [
+        "unique"
+      ],
       "unique": true,
       "header": {
         "installCost": 1
@@ -578,6 +667,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_160_diplomatic-immunity-fr-722360fd590d40a4.webp",
+        "sha256": "722360fd590d40a47e06af06583c75b10db2462d42ca87593409285824d684c1"
       }
     },
     {
@@ -585,10 +678,11 @@
       "printingId": "onr_v1_161_fall-guy",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "161",
-      "printedSpecSHA256": "df9d730ebeac7370f9c3e452b6a1bc56e1dc1c3d6ca70cff0e4475ff514f1f35",
+      "printedSpecSHA256": "6de0e1ae613db5452870c9af0f51ea39bc86dbb064aa7ea66cc01313f338e6ee",
       "title": {
         "de": "Sündenbock",
-        "en": "Fall Guy"
+        "en": "Fall Guy",
+        "fr": "Bouc émissaire"
       },
       "subtypes": [],
       "unique": false,
@@ -622,6 +716,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_161_fall-guy-fr-90b239410f91aaba.webp",
+        "sha256": "90b239410f91aabae4a278bdb856dac421f819454906a101d78a73a93c66dbeb"
       }
     },
     {
@@ -629,12 +727,15 @@
       "printingId": "onr_v1_162_field-reporter-for-ice-and-data",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "162",
-      "printedSpecSHA256": "d8ea21e3ccc90023c98cfac4bbef493aa1bb13302b532c75a1a75f8a1d1b5a10",
+      "printedSpecSHA256": "4dd802dd698015baf3b01f43db5a98aeed21d030815e082db8fe276eb87ebf2d",
       "title": {
         "de": "Ice-and-Data-Reporter",
-        "en": "Field Reporter for Ice and Data"
+        "en": "Field Reporter for Ice and Data",
+        "fr": "Reporter de terrain, glaces et données"
       },
-      "subtypes": ["position"],
+      "subtypes": [
+        "position"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -666,6 +767,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-fr-8d4702c444125a9a.webp",
+        "sha256": "8d4702c444125a9a2109f0aca43c8e05d2a41720fcd63df3ff4d1175b948abf2"
       }
     },
     {
@@ -673,12 +778,16 @@
       "printingId": "onr_v1_163_floating-runner-bbs",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "163",
-      "printedSpecSHA256": "26e757962205c88d433858af84e020e52342af2fb04cf1cf80bc2e5120af94c5",
+      "printedSpecSHA256": "121af58f398c1ec0bc4613195c2dacac2d5c47844819ec25bcd7cb4ef3adda2c",
       "title": {
         "de": "Treibendes Runner-BBS",
-        "en": "Floating Runner BBS"
+        "en": "Floating Runner BBS",
+        "fr": "BBS itinérant des Runners"
       },
-      "subtypes": ["bbs", "position"],
+      "subtypes": [
+        "bbs",
+        "position"
+      ],
       "unique": false,
       "header": {
         "installCost": 6
@@ -710,6 +819,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_163_floating-runner-bbs-fr-5b8877f3ec0f8e5f.webp",
+        "sha256": "5b8877f3ec0f8e5fb5c4358a0c3fed2da77fa25f137577c443873158cba0a2c4"
       }
     },
     {
@@ -717,10 +830,11 @@
       "printingId": "onr_v1_164_hells-run",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "164",
-      "printedSpecSHA256": "89242b7ef8f9c635c0a2c9f8a73d0bdad96a554067011d375a40b8973546f5a1",
+      "printedSpecSHA256": "3ab2797aa3840d05d861bd565e56c6e122f5e5e90d2b3a97e3924e82d063a9f3",
       "title": {
         "de": "Höllenrun",
-        "en": "Hell's Run"
+        "en": "Hell's Run",
+        "fr": "Piratage d’enfer"
       },
       "subtypes": [],
       "unique": false,
@@ -754,6 +868,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_164_hells-run-fr-7511ab94d09e14c4.webp",
+        "sha256": "7511ab94d09e14c400dc9871c53090859b00e80422c7cb44fe134ac4cc67d4ed"
       }
     },
     {
@@ -761,12 +879,15 @@
       "printingId": "onr_v1_165_junkyard-bbs",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "165",
-      "printedSpecSHA256": "12e5aaf8dea466787b9ffb4437effd497b6f39165038c16700c068470c785862",
+      "printedSpecSHA256": "90c755afaacdd1e0239feae9355e1ebb483929dfb31710a157ae17355ead45ba",
       "title": {
         "de": "Schrottplatz-BBS",
-        "en": "Junkyard BBS"
+        "en": "Junkyard BBS",
+        "fr": "BBS de la casse"
       },
-      "subtypes": ["bbs"],
+      "subtypes": [
+        "bbs"
+      ],
       "unique": false,
       "header": {
         "installCost": 1
@@ -798,6 +919,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_165_junkyard-bbs-fr-58308931dcc52e5e.webp",
+        "sha256": "58308931dcc52e5e14a9d6a81323adbf48c8d4a0e0ffe902e143d915f74d42f7"
       }
     },
     {
@@ -805,12 +930,16 @@
       "printingId": "onr_v1_166_karl-de-veres-corporate-stooge",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "166",
-      "printedSpecSHA256": "950387d2a9c404e1a8ada6838c9b55ee6aa6f06f52259c490abd4de639942565",
+      "printedSpecSHA256": "2e1a1fcdbdbdf3e42c9e81dd9eacd368a5ca0aa4602a2848d7e5616ea1298c1b",
       "title": {
         "de": "Karl de Veres, Konzernlakei",
-        "en": "Karl de Veres, Corporate Stooge"
+        "en": "Karl de Veres, Corporate Stooge",
+        "fr": "Karl de Veres, homme de paille de la Corpo"
       },
-      "subtypes": ["connection", "unique"],
+      "subtypes": [
+        "connection",
+        "unique"
+      ],
       "unique": true,
       "header": {
         "installCost": 2
@@ -842,6 +971,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_166_karl-de-veres-corporate-stooge-fr-63fb4c5cf85f4cc8.webp",
+        "sha256": "63fb4c5cf85f4cc8fca0d0893600daa04757e5fbb603522ff990e8a5b8919e70"
       }
     },
     {
@@ -849,10 +982,11 @@
       "printingId": "onr_v1_167_leland-corporate-bodyguard",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "167",
-      "printedSpecSHA256": "b7c0baddb15a19691b95b1ac21377afa9819e896be957c42d0d37383c8173971",
+      "printedSpecSHA256": "78d18c439a35daa0836715fea3d52af009ab87782f52103cf2d579fee16895b9",
       "title": {
         "de": "Leland, Konzernleibwächter",
-        "en": "Leland, Corporate Bodyguard"
+        "en": "Leland, Corporate Bodyguard",
+        "fr": "Leland, garde du corps de la Corpo"
       },
       "subtypes": [],
       "unique": false,
@@ -886,6 +1020,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_167_leland-corporate-bodyguard-fr-1bc2552410bca0d1.webp",
+        "sha256": "1bc2552410bca0d1e4f2fdd0b0d65fab6a39a42e1368093c9c36389557507c15"
       }
     },
     {
@@ -893,10 +1031,11 @@
       "printingId": "onr_v1_168_loan-from-chiba",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "168",
-      "printedSpecSHA256": "36b3b6170ac224449387aa9ec186d466db061a2a56edcb815f83f5ce85a7fab8",
+      "printedSpecSHA256": "4cf3f7bfcbda43611e3f5d0e81d9fa34f67edd479135562fb1c22be6232ed790",
       "title": {
         "de": "Kredit aus Chiba",
-        "en": "Loan from Chiba"
+        "en": "Loan from Chiba",
+        "fr": "Prêt de Chiba"
       },
       "subtypes": [],
       "unique": false,
@@ -930,6 +1069,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-fr-d25c869ba397627a.webp",
+        "sha256": "d25c869ba397627acda3ccd9f37b3ad06f7d4a4cef6af661def7eb3c26643098"
       }
     },
     {
@@ -937,12 +1080,15 @@
       "printingId": "onr_v1_169_n-e-t-o",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "169",
-      "printedSpecSHA256": "1da7bad4594431a3882ef43e09cb9938f0c8bfd387e13ad74a1669ee35ce100d",
+      "printedSpecSHA256": "e748baa6ec1ea28b30ca2d56b3adca002f7d19ce9e7f82ce7d3c037b1d99ed09",
       "title": {
         "de": "N.E.T.O.",
-        "en": "N.E.T.O."
+        "en": "N.E.T.O.",
+        "fr": "N.E.T.O."
       },
-      "subtypes": ["bbs"],
+      "subtypes": [
+        "bbs"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -974,6 +1120,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_169_n-e-t-o-fr-52f3af082c32076f.webp",
+        "sha256": "52f3af082c32076fcd0d1798736ebfcd844b7dd26200aa6d20f53eb2cb33e7fe"
       }
     },
     {
@@ -981,12 +1131,15 @@
       "printingId": "onr_v1_170_nomad-allies",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "170",
-      "printedSpecSHA256": "bec0387fad76a8d0dafd9f06d8193673f8fad71988d14f2c0687d1187987c1b3",
+      "printedSpecSHA256": "4f4640330a80044c34633c7d29b748c7fb18c4cb28c101d643b5d5115afbc25e",
       "title": {
         "de": "Nomadenverbündete",
-        "en": "Nomad Allies"
+        "en": "Nomad Allies",
+        "fr": "Alliés nomades"
       },
-      "subtypes": ["connection"],
+      "subtypes": [
+        "connection"
+      ],
       "unique": false,
       "header": {
         "installCost": 2
@@ -1018,6 +1171,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_170_nomad-allies-fr-af3c82e5d9c3b776.webp",
+        "sha256": "af3c82e5d9c3b7760f9a20bf88e97997ca18871b639d2785f48cf366828fc668"
       }
     },
     {
@@ -1025,12 +1182,15 @@
       "printingId": "onr_v1_171_preying-mantis",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "171",
-      "printedSpecSHA256": "f857547e9579c6701a7d730ed474c8adc749125e20cf25656603899a6872edd2",
+      "printedSpecSHA256": "f20bd9cdedb4384c1e78c30cf3aa5029af2cf520f8e77878b0d143935efb982d",
       "title": {
         "de": "Gottesanbeterin",
-        "en": "Preying Mantis"
+        "en": "Preying Mantis",
+        "fr": "Mante à l’affût"
       },
-      "subtypes": ["connection"],
+      "subtypes": [
+        "connection"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1062,6 +1222,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_171_preying-mantis-fr-7a1000b3355fd620.webp",
+        "sha256": "7a1000b3355fd62068b178aae857f56caa457fe3f9a115fa918fa647a5e5f504"
       }
     },
     {
@@ -1069,12 +1233,15 @@
       "printingId": "onr_v1_172_quest-for-cattekin",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "172",
-      "printedSpecSHA256": "e9e92457c45f4eccad35d72e7a53f74bed22cbdbba01371855b4039e63a65fd3",
+      "printedSpecSHA256": "f70656ea8d7528180a7cef8d7df1bf3a3cad78d318c64261d5921f21c2527390",
       "title": {
         "de": "Die Suche nach Cattekin",
-        "en": "Quest for Cattekin"
+        "en": "Quest for Cattekin",
+        "fr": "À la recherche de Cattekin"
       },
-      "subtypes": ["random"],
+      "subtypes": [
+        "random"
+      ],
       "unique": false,
       "header": {
         "installCost": 4
@@ -1106,6 +1273,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-fr-deeb2f9cc4f23c9d.webp",
+        "sha256": "deeb2f9cc4f23c9daa80ada0b939eda869a33a996a8e6c7b1efdedc9a8f69dfb"
       }
     },
     {
@@ -1113,10 +1284,11 @@
       "printingId": "onr_v1_173_restrictive-net-zoning",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "173",
-      "printedSpecSHA256": "95deae1e5d50507fd85650a37a23146fb5e51a9424958995ceedadf466dcfa0e",
+      "printedSpecSHA256": "4f338e83e1a60af3e15f537d5b37d77f9ee6c2b48393b4294084bfdda5a7d596",
       "title": {
         "de": "Netzbauauflagen",
-        "en": "Restrictive Net Zoning"
+        "en": "Restrictive Net Zoning",
+        "fr": "Zonage restrictif du réseau"
       },
       "subtypes": [],
       "unique": false,
@@ -1150,6 +1322,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-fr-68db5e4670114867.webp",
+        "sha256": "68db5e467011486770cc24224a6e152dd063dbe713d3e4471285c10beba0fee1"
       }
     },
     {
@@ -1157,10 +1333,11 @@
       "printingId": "onr_v1_174_rigged-investments",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "174",
-      "printedSpecSHA256": "04664b5cf8e784965822017c77b0803963ffa57b419acaf6ed7d2cfc83b0c476",
+      "printedSpecSHA256": "9c66044a26dfbb5e615e9f151b85aa5979b1a07de70c603e5b80ec3e430ca3eb",
       "title": {
         "de": "Manipulierte Anlagen",
-        "en": "Rigged Investments"
+        "en": "Rigged Investments",
+        "fr": "Placements truqués"
       },
       "subtypes": [],
       "unique": false,
@@ -1194,6 +1371,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_174_rigged-investments-fr-aebe1b3b032fd18c.webp",
+        "sha256": "aebe1b3b032fd18ce4ff9477881126680ed9f9390d7eed7afefa0b40575643da"
       }
     },
     {
@@ -1201,12 +1382,15 @@
       "printingId": "onr_v1_175_ronin-around",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "175",
-      "printedSpecSHA256": "724aa9613d5d82036c88c5250bcdb4f60b836eb3d006dc1e04b315efd7eb2bb3",
+      "printedSpecSHA256": "42b98ab79734e9946228d13433303830541a05a01cdf7fe250efc5e516896414",
       "title": {
         "de": "Ronin auf Tour",
-        "en": "Ronin Around"
+        "en": "Ronin Around",
+        "fr": "Un rōnin en vadrouille"
       },
-      "subtypes": ["bbs"],
+      "subtypes": [
+        "bbs"
+      ],
       "unique": false,
       "header": {
         "installCost": 3
@@ -1238,6 +1422,10 @@
           "limit": 977,
           "lineCount": 7
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_175_ronin-around-fr-eeefeaaf06a40974.webp",
+        "sha256": "eeefeaaf06a4097426e6fc52b5707cc968c863a821fc33febed7d48dc07681f7"
       }
     },
     {
@@ -1245,10 +1433,11 @@
       "printingId": "onr_v1_176_the-shell-traders",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "176",
-      "printedSpecSHA256": "161de442eab21f741019a42ab238e342597ef3564bddcec907bb905e22f3cf36",
+      "printedSpecSHA256": "dc463ea0dd133fdd41718703bc679d3b8fb447e25910c0686bf47d9ef1f3a303",
       "title": {
         "de": "Die Muschelhändler",
-        "en": "The Shell Traders"
+        "en": "The Shell Traders",
+        "fr": "Les marchands de coquilles"
       },
       "subtypes": [],
       "unique": false,
@@ -1282,6 +1471,10 @@
           "limit": 977,
           "lineCount": 8
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_176_the-shell-traders-fr-cf2df8481f494fcf.webp",
+        "sha256": "cf2df8481f494fcf2267605eeee2dec58e9449ef8ecdeff72fe255d57bfeb48d"
       }
     },
     {
@@ -1289,12 +1482,15 @@
       "printingId": "onr_v1_177_the-short-circuit",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "177",
-      "printedSpecSHA256": "8757ab370687e4910a805aba4e9766acf2ccab445effadabf27d691e756e4b63",
+      "printedSpecSHA256": "7c23846654119063382161ceb1faec516d2da7b6bb622f40da6c1fd8a04266df",
       "title": {
         "de": "Der Kurzschluss",
-        "en": "The Short Circuit"
+        "en": "The Short Circuit",
+        "fr": "Le Court-circuit"
       },
-      "subtypes": ["bbs"],
+      "subtypes": [
+        "bbs"
+      ],
       "unique": false,
       "header": {
         "installCost": 1
@@ -1326,6 +1522,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_177_the-short-circuit-fr-2beb2115b74d5641.webp",
+        "sha256": "2beb2115b74d5641b754e2c7be7429f417f3af64855213cb054cdbc690201748"
       }
     },
     {
@@ -1333,12 +1533,15 @@
       "printingId": "onr_v1_178_short-term-contract",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "178",
-      "printedSpecSHA256": "49dede78b8b257fee535313877047adb1aa7312b402cfc11638c1f481e53bb12",
+      "printedSpecSHA256": "cbf974e23f72fa6f87ca381e78a3fe56b9372fc63785b1184ad8fe6f80dd3490",
       "title": {
         "de": "Kurzzeitvertrag",
-        "en": "Short-Term Contract"
+        "en": "Short-Term Contract",
+        "fr": "Contrat à court terme"
       },
-      "subtypes": ["position"],
+      "subtypes": [
+        "position"
+      ],
       "unique": false,
       "header": {
         "installCost": 1
@@ -1370,6 +1573,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_178_short-term-contract-fr-5d3f6d6bc418368b.webp",
+        "sha256": "5d3f6d6bc418368b9b30e779db6bbb9d7009fb5b01f942d2c996f3979ebd22c1"
       }
     },
     {
@@ -1377,12 +1584,15 @@
       "printingId": "onr_v1_179_silicon-saloon-franchise",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "179",
-      "printedSpecSHA256": "0af33056130699cd5156616530346f184a55c9d97646a281c55cbe1bf1bd457b",
+      "printedSpecSHA256": "9da67bed6172312bda7226c967306f2aa8d30311e216dc271253a8533b833bd7",
       "title": {
         "de": "Silicon-Saloon-Filiale",
-        "en": "Silicon Saloon Franchise"
+        "en": "Silicon Saloon Franchise",
+        "fr": "Franchise du Silicon Saloon"
       },
-      "subtypes": ["position"],
+      "subtypes": [
+        "position"
+      ],
       "unique": false,
       "header": {
         "installCost": 8
@@ -1414,6 +1624,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_179_silicon-saloon-franchise-fr-7a2e49f5b7500dd5.webp",
+        "sha256": "7a2e49f5b7500dd5caf8e8133a9ebcabc065db413b9aa79a9b733fc1c1763995"
       }
     },
     {
@@ -1421,12 +1635,16 @@
       "printingId": "onr_v1_180_smiths-pawnshop",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "180",
-      "printedSpecSHA256": "7548c620dd987e6217ea5450243082f3cda00e58a8f7072538ebe401432c3e08",
+      "printedSpecSHA256": "9450e2a451f95efdd1eb0a39262f0aa2d61b994d3c7c4ef8ccdb7cec6e0f7a8c",
       "title": {
         "de": "Smiths Pfandhaus",
-        "en": "Smith's Pawnshop"
+        "en": "Smith's Pawnshop",
+        "fr": "Mont-de-piété de Smith"
       },
-      "subtypes": ["connection", "unique"],
+      "subtypes": [
+        "connection",
+        "unique"
+      ],
       "unique": true,
       "header": {
         "installCost": 0
@@ -1458,6 +1676,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_180_smiths-pawnshop-fr-ca388433cc1f5b36.webp",
+        "sha256": "ca388433cc1f5b3644d70eba0053b319cefc3134b444d6f9ecd225c8843c533b"
       }
     },
     {
@@ -1465,12 +1687,15 @@
       "printingId": "onr_v1_181_the-springboard",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "181",
-      "printedSpecSHA256": "42040c48a2291b59134cd12ebdefcb78d7aefdf9f5e49bdfa624cba00841db8a",
+      "printedSpecSHA256": "37a3fe560a0a41af8ad21a2d227cc9d8b1450e0a84154c6814a5bea001f9a43d",
       "title": {
         "de": "Das Sprungbrett",
-        "en": "The Springboard"
+        "en": "The Springboard",
+        "fr": "Le Tremplin"
       },
-      "subtypes": ["bbs"],
+      "subtypes": [
+        "bbs"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1502,6 +1727,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_181_the-springboard-fr-d66dd2cf187d405a.webp",
+        "sha256": "d66dd2cf187d405a37276d8e70b0a985cc6e36055c18fe896893512719646d43"
       }
     },
     {
@@ -1509,12 +1738,15 @@
       "printingId": "onr_v1_182_submarine-uplink",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "182",
-      "printedSpecSHA256": "e38dee4eba9c3ab99df32f8a0d9b9d2844cd20996e7e6cf9e5b87db7013031b1",
+      "printedSpecSHA256": "874720576d3f6c1dc0b6d26370806c99e0108da5fd507601160125e22483a4d5",
       "title": {
         "de": "U-Boot-Uplink",
-        "en": "Submarine Uplink"
+        "en": "Submarine Uplink",
+        "fr": "Liaison sous-marine"
       },
-      "subtypes": ["base-link"],
+      "subtypes": [
+        "base-link"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1546,6 +1778,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_182_submarine-uplink-fr-6c3a1bbe64ce2eca.webp",
+        "sha256": "6c3a1bbe64ce2eca27b68a7d2c964ede5ad409033c1ce2241d41fddebfd22b59"
       }
     },
     {
@@ -1553,10 +1789,11 @@
       "printingId": "onr_v1_183_technician-lover",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "183",
-      "printedSpecSHA256": "cc6ed4bb6d77d073858a54d6f1fd6339f0870fdec4218443e375596962069d4d",
+      "printedSpecSHA256": "29d27c9c236fb8f28d46fbdba4226bfef1da4fdab7b387087e62cc45509c819c",
       "title": {
         "de": "Technikerliebschaft",
-        "en": "Technician Lover"
+        "en": "Technician Lover",
+        "fr": "Amant technicien"
       },
       "subtypes": [],
       "unique": false,
@@ -1590,6 +1827,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_183_technician-lover-fr-166471ec9bdf9381.webp",
+        "sha256": "166471ec9bdf93812bcf1aaf6eca4e36b9573f05ed725297e01228ecd8ef3464"
       }
     },
     {
@@ -1597,10 +1838,11 @@
       "printingId": "onr_v1_184_top-runners-conference",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "184",
-      "printedSpecSHA256": "1e48475259b866ff5aa3c1b9ef4aaebbc7f26b5563bd87ce36deddededc8c408",
+      "printedSpecSHA256": "cb1f1a6c6945ba9cfef3d999658f5ea465bdc9f143a7e0a8c324fa09043616a2",
       "title": {
         "de": "Toprunner-Konferenz",
-        "en": "Top Runners' Conference"
+        "en": "Top Runners' Conference",
+        "fr": "Conférence des meilleurs Runners"
       },
       "subtypes": [],
       "unique": false,
@@ -1634,6 +1876,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_184_top-runners-conference-fr-0a4938883cab4bc0.webp",
+        "sha256": "0a4938883cab4bc0814d4d1ec550770b813e08755d9107fb6e27465ca4e0fd4d"
       }
     },
     {
@@ -1641,10 +1887,11 @@
       "printingId": "onr_v1_185_trauma-team",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "185",
-      "printedSpecSHA256": "1d95d423fe9b2008141a5b3401c190dcd5551bcc09722410734396995e19881f",
+      "printedSpecSHA256": "3101743c27bd06d866bf5bc61239ccf02da954222b0ce2c94f9108ae7f587bde",
       "title": {
         "de": "Trauma Team",
-        "en": "Trauma Team™"
+        "en": "Trauma Team™",
+        "fr": "Trauma Team™"
       },
       "subtypes": [],
       "unique": false,
@@ -1678,6 +1925,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_185_trauma-team-fr-e473b0b7430e6ad1.webp",
+        "sha256": "e473b0b7430e6ad16a4e5f98f876ce83094ba0ce65f425f8a4c7ff0563db6c73"
       }
     },
     {
@@ -1685,10 +1936,11 @@
       "printingId": "onr_v1_186_umbrella-policy",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "186",
-      "printedSpecSHA256": "6389058a2845895f49c0b7e6a05781280dd3c0bc2c9eccc1802d17adabf894dc",
+      "printedSpecSHA256": "1590765133da38a1fd1ef599e3204920c4c92315de80b5338fed7d56d7dec9bd",
       "title": {
         "de": "Rundumversicherung",
-        "en": "Umbrella Policy"
+        "en": "Umbrella Policy",
+        "fr": "Assurance parapluie"
       },
       "subtypes": [],
       "unique": false,
@@ -1722,6 +1974,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_186_umbrella-policy-fr-c5f1693a12300155.webp",
+        "sha256": "c5f1693a12300155a1aa2501f1cb94f0adeda4d6c4626831e9706eed8aaa75aa"
       }
     },
     {
@@ -1729,10 +1985,11 @@
       "printingId": "onr_v1_187_wilson-weeflerunner-apprentice",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "187",
-      "printedSpecSHA256": "902e4d78e11ae12c42614a9a6d12e1746ab31d4bb1afd636c9fb5d032180b9b1",
+      "printedSpecSHA256": "f2327aa28c4f66e99eb1e17a698eeae9808c705af2c077bad931f84aa38fa700",
       "title": {
         "de": "Wilson, Runner-Lehrling",
-        "en": "Wilson, Weeflerunner Apprentice"
+        "en": "Wilson, Weeflerunner Apprentice",
+        "fr": "Wilson, apprenti Weeflerunner"
       },
       "subtypes": [],
       "unique": false,
@@ -1766,6 +2023,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-fr-c120db430fc47fbb.webp",
+        "sha256": "c120db430fc47fbbe464d37707b3aa79a6697cbf446c7c2d76d982e9903977e9"
       }
     },
     {
@@ -1773,12 +2034,15 @@
       "printingId": "onr_proteus_128_airport-locker",
       "sourceSetId": "proteus",
       "collectorNumber": "P128",
-      "printedSpecSHA256": "84306cabd5fb3c1fa860db9d2cd1eb650a103c4ee7abd15a01feeedd1bcb6b79",
+      "printedSpecSHA256": "2539bd6ef86f254d4a71d7c7d483b8dbc586d8021369476f76a3c5c6d544696d",
       "title": {
         "de": "Flughafenschließfach",
-        "en": "Airport Locker"
+        "en": "Airport Locker",
+        "fr": "Consigne d’aéroport"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1810,6 +2074,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_128_airport-locker-fr-eb3aff02f57dcb51.webp",
+        "sha256": "eb3aff02f57dcb511dbfa504b3b96b95106d487613144388ae604dc957408e05"
       }
     },
     {
@@ -1817,12 +2085,16 @@
       "printingId": "onr_proteus_129_back-door-to-netwatch",
       "sourceSetId": "proteus",
       "collectorNumber": "P129",
-      "printedSpecSHA256": "9a44fc58eeb8fe63c86715765b0416e6aa145f6e171a757751cb7a1447b303f5",
+      "printedSpecSHA256": "96b50babe65795195482ba8cea2c5f5854b5079e980b28b982c6508508dab9b7",
       "title": {
         "de": "Hintertür zu Netwatch",
-        "en": "Back Door to Netwatch"
+        "en": "Back Door to Netwatch",
+        "fr": "Porte dérobée de Netwatch"
       },
-      "subtypes": ["bad_publicity", "hidden"],
+      "subtypes": [
+        "bad_publicity",
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1854,6 +2126,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_129_back-door-to-netwatch-fr-e8d02d018a2d0d19.webp",
+        "sha256": "e8d02d018a2d0d197a161da1974e78472cdfece082fb41b3b38ed76fa6f3c1eb"
       }
     },
     {
@@ -1861,12 +2137,15 @@
       "printingId": "onr_proteus_130_back-door-to-rivals",
       "sourceSetId": "proteus",
       "collectorNumber": "P130",
-      "printedSpecSHA256": "ed8ed0aa0fc24184b82835a9e5c9a9c65b7fc6fa60e5f4041a3cfc5893c4cec8",
+      "printedSpecSHA256": "383d57c40b4973565a524f0e9cf89590d1c3433b52c71163c37029b95e443799",
       "title": {
         "de": "Hintertür zur Konkurrenz",
-        "en": "Back Door to Rivals"
+        "en": "Back Door to Rivals",
+        "fr": "Porte dérobée des rivaux"
       },
-      "subtypes": ["base_link"],
+      "subtypes": [
+        "base_link"
+      ],
       "unique": false,
       "header": {
         "installCost": 2
@@ -1898,6 +2177,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-3ecabcb168ef4c6e.webp",
+        "sha256": "3ecabcb168ef4c6e8428dd9fbfebcdd81469701748708431c3a10b0188289dd9"
       }
     },
     {
@@ -1905,12 +2188,15 @@
       "printingId": "onr_proteus_131_bargain-with-viacox",
       "sourceSetId": "proteus",
       "collectorNumber": "P131",
-      "printedSpecSHA256": "3a9331589278321a8f7a187af43c24e9b07da8914c9947ea929126fd5d425d2f",
+      "printedSpecSHA256": "04f2469ffb38ee730f79cdaa60b43ab260432433e29a3415e0805ebd37205326",
       "title": {
         "de": "Pakt mit Viacox",
-        "en": "Bargain with Viacox"
+        "en": "Bargain with Viacox",
+        "fr": "Pacte avec Viacox"
       },
-      "subtypes": ["random"],
+      "subtypes": [
+        "random"
+      ],
       "unique": false,
       "header": {
         "installCost": 3
@@ -1942,6 +2228,10 @@
           "limit": 977,
           "lineCount": 8
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-fr-1f3d2bd3526c0861.webp",
+        "sha256": "1f3d2bd3526c086127439b7f4c72de613b2f0beb9cce567699b4789b6ca5347d"
       }
     },
     {
@@ -1949,12 +2239,15 @@
       "printingId": "onr_proteus_132_bolt-hole",
       "sourceSetId": "proteus",
       "collectorNumber": "P132",
-      "printedSpecSHA256": "eb6af206c045035c78ef3622e44c0ad9f13e1e5ea5d226ff2765ad6122c98d86",
+      "printedSpecSHA256": "f6b8b95b9adba93c0bf6280c2d9569e7c6e1364d278c23bec194c6cb5aee95c2",
       "title": {
         "de": "Unterschlupf",
-        "en": "Bolt-Hole"
+        "en": "Bolt-Hole",
+        "fr": "Refuge discret"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -1986,6 +2279,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_132_bolt-hole-fr-7d5630252883cec0.webp",
+        "sha256": "7d5630252883cec0977bee23800224bcb1366a1baa03c95d0e082a7ead9eab29"
       }
     },
     {
@@ -1993,12 +2290,15 @@
       "printingId": "onr_proteus_133_chiba-bank-account",
       "sourceSetId": "proteus",
       "collectorNumber": "P133",
-      "printedSpecSHA256": "b8a856621f3eaedf36d6d113f63617199e13cad16d335f225511300b557bd589",
+      "printedSpecSHA256": "d64d8a88b3cffcfd1f35cdf05a139775430b158ba30e06f63f13d683154a212d",
       "title": {
         "de": "Chiba-Bankkonto",
-        "en": "Chiba Bank Account"
+        "en": "Chiba Bank Account",
+        "fr": "Compte bancaire de Chiba"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2030,6 +2330,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_133_chiba-bank-account-fr-87193910d63a9ef5.webp",
+        "sha256": "87193910d63a9ef52a0c36af5591204f2e926f96df293e9369c72f653fd92445"
       }
     },
     {
@@ -2037,12 +2341,16 @@
       "printingId": "onr_proteus_136_credit-subversion",
       "sourceSetId": "proteus",
       "collectorNumber": "P136",
-      "printedSpecSHA256": "05f072d358823c897c37bde440fe631a1939a5bee97448cdcd5d76615e569422",
+      "printedSpecSHA256": "4c2fc484031a2c5bed7445b65773dec04064b76e741de68710de8b449b83c25d",
       "title": {
         "de": "Credit-Unterwanderung",
-        "en": "Credit Subversion"
+        "en": "Credit Subversion",
+        "fr": "Sabotage des crédits"
       },
-      "subtypes": ["hidden", "sabotage"],
+      "subtypes": [
+        "hidden",
+        "sabotage"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2074,6 +2382,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_136_credit-subversion-fr-ebd98f43d7257a8f.webp",
+        "sha256": "ebd98f43d7257a8f5b33d35cfe71110dbbe669b81f248db7db1d236e33f89b8f"
       }
     },
     {
@@ -2081,12 +2393,16 @@
       "printingId": "onr_proteus_137_death-from-above",
       "sourceSetId": "proteus",
       "collectorNumber": "P137",
-      "printedSpecSHA256": "b4fbe95672d618252d071f897d756ff8cd4961b93cfe34233643c834cd6792f8",
+      "printedSpecSHA256": "6733db55e00ce1f57f3d1d0ae559abd8624655c224452ecd95450769f3c2b0ae",
       "title": {
         "de": "Tod von oben",
-        "en": "Death from Above"
+        "en": "Death from Above",
+        "fr": "La mort venue d’en haut"
       },
-      "subtypes": ["hidden", "sabotage"],
+      "subtypes": [
+        "hidden",
+        "sabotage"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2118,6 +2434,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_137_death-from-above-fr-580a882c7f27cead.webp",
+        "sha256": "580a882c7f27cead23afbd1c3e1068c902c890a9c6da365296dccfd0f0623219"
       }
     },
     {
@@ -2125,12 +2445,15 @@
       "printingId": "onr_proteus_140_expendable-family-member",
       "sourceSetId": "proteus",
       "collectorNumber": "P140",
-      "printedSpecSHA256": "064a6d34a2d865428817b3742f388a759f63fea4314bfe660855e054ad8ae8b4",
+      "printedSpecSHA256": "bcb74a5d2cbd9abd55cd8f709a691b15aedb61c4cbb163a8782bc5ae518eabd1",
       "title": {
         "de": "Entbehrlicher Verwandter",
-        "en": "Expendable Family Member"
+        "en": "Expendable Family Member",
+        "fr": "Parent sacrifiable"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2162,6 +2485,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_140_expendable-family-member-fr-2f6dc2abf85071a5.webp",
+        "sha256": "2f6dc2abf85071a5d3f6a2c21776c2872264db3ad8795c960114d7445190ec63"
       }
     },
     {
@@ -2169,12 +2496,16 @@
       "printingId": "onr_proteus_141_get-ready-to-rumble",
       "sourceSetId": "proteus",
       "collectorNumber": "P141",
-      "printedSpecSHA256": "715d7b18cb63e487680471ce1f8700db76879fe70237343e226a30396fb313ba",
+      "printedSpecSHA256": "b44ad7441518b3833b7aef76e72c48777a2b639f4ccd8b58a74353e03d87eb41",
       "title": {
         "de": "Auf zum Schlagabtausch",
-        "en": "Get Ready to Rumble"
+        "en": "Get Ready to Rumble",
+        "fr": "Place à la bagarre !"
       },
-      "subtypes": ["connection", "hidden"],
+      "subtypes": [
+        "connection",
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2206,6 +2537,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_141_get-ready-to-rumble-fr-43f8f6ce2890d728.webp",
+        "sha256": "43f8f6ce2890d7288ccffe56906d600ca5cf45740810a994bd493fa4aae1d908"
       }
     },
     {
@@ -2213,12 +2548,15 @@
       "printingId": "onr_proteus_142_hq-mole",
       "sourceSetId": "proteus",
       "collectorNumber": "P142",
-      "printedSpecSHA256": "2f40723516370ab2667a486ce9f25849aaa23fb8980e0cf7eeb1570a225cac9a",
+      "printedSpecSHA256": "07dd561a9c1ffe37d41af151d96a2693f036a0d4ac4f7a8a2c73f85d9d76a01e",
       "title": {
         "de": "HQ-Maulwurf",
-        "en": "HQ Mole"
+        "en": "HQ Mole",
+        "fr": "Taupe du HQ"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2250,6 +2588,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_142_hq-mole-fr-57c7b340347517f9.webp",
+        "sha256": "57c7b340347517f953f0417350ce964730067963c09fc8a0e3907778e08566ce"
       }
     },
     {
@@ -2257,12 +2599,15 @@
       "printingId": "onr_proteus_143_liberated-savings-account",
       "sourceSetId": "proteus",
       "collectorNumber": "P143",
-      "printedSpecSHA256": "56b8e5aeb0f0994b538e62caf639390178919bbdfad90016e9dbb82928638112",
+      "printedSpecSHA256": "64d2f442ea59717220fca4b16081826f66c1fbe5ce98dcf2ceda3fb92f0c0cfc",
       "title": {
         "de": "Befreites Sparkonto",
-        "en": "Liberated Savings Account"
+        "en": "Liberated Savings Account",
+        "fr": "Épargne libérée"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2294,6 +2639,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_143_liberated-savings-account-fr-66651c7d3e394477.webp",
+        "sha256": "66651c7d3e3944779d9a8b7ab0b5a8f3d6aa11e2eddc9b2dc170f7c3bfaccd7b"
       }
     },
     {
@@ -2301,12 +2650,16 @@
       "printingId": "onr_proteus_145_mercenary-subcontract",
       "sourceSetId": "proteus",
       "collectorNumber": "P145",
-      "printedSpecSHA256": "637c31089d8c4c78552b2820dcd98eee1f3aa7d384e30b0a4c77b32a9928b487",
+      "printedSpecSHA256": "8fda0ac4a84149e577f623674a96b436010671b93a030a065eb96d4a090f9699",
       "title": {
         "de": "Söldner-Subauftrag",
-        "en": "Mercenary Subcontract"
+        "en": "Mercenary Subcontract",
+        "fr": "Contrat de mercenaires"
       },
-      "subtypes": ["hidden", "sabotage"],
+      "subtypes": [
+        "hidden",
+        "sabotage"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2338,6 +2691,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_145_mercenary-subcontract-fr-c6c5549357dbae33.webp",
+        "sha256": "c6c5549357dbae337887bbbdcf3a4a78a5e6dc3c1191da83b15ca8b645705fe4"
       }
     },
     {
@@ -2345,12 +2702,15 @@
       "printingId": "onr_proteus_146_precision-bribery",
       "sourceSetId": "proteus",
       "collectorNumber": "P146",
-      "printedSpecSHA256": "6ddb8c7b21ec0df6b037bde161e0a80e34b7bdfb938e6164cb14efae83aa5722",
+      "printedSpecSHA256": "70c074e6572a814b09a8d4454df6f090bc7d66fd51bcd67db267133e96bd3407",
       "title": {
         "de": "Gezielte Bestechung",
-        "en": "Precision Bribery"
+        "en": "Precision Bribery",
+        "fr": "Pot-de-vin ciblé"
       },
-      "subtypes": ["unique"],
+      "subtypes": [
+        "unique"
+      ],
       "unique": true,
       "header": {
         "installCost": 0
@@ -2382,6 +2742,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_146_precision-bribery-fr-df8f1896b6685ccc.webp",
+        "sha256": "df8f1896b6685ccc2a5a01c542bb9e9651be78eaf24946992fbda44b736f0346"
       }
     },
     {
@@ -2389,12 +2753,15 @@
       "printingId": "onr_proteus_147_r-and-d-mole",
       "sourceSetId": "proteus",
       "collectorNumber": "P147",
-      "printedSpecSHA256": "aa0fb4a79bb9423a66ade4223282394b390194ec0ab79cb068f35ce8040ef01b",
+      "printedSpecSHA256": "f779db62833e5888e444959b0b9ba7505041ad05955a5ff735e98bb1aa8d9da8",
       "title": {
         "de": "F&E-Maulwurf",
-        "en": "R&D Mole"
+        "en": "R&D Mole",
+        "fr": "Taupe de la R&D"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2426,6 +2793,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_147_r-and-d-mole-fr-4b2875b2765c4f8f.webp",
+        "sha256": "4b2875b2765c4f8fe6d83b6e29eca2676d7c5cc9b9090871e1453fc2ffbe3788"
       }
     },
     {
@@ -2433,12 +2804,16 @@
       "printingId": "onr_proteus_148_runner-sensei",
       "sourceSetId": "proteus",
       "collectorNumber": "P148",
-      "printedSpecSHA256": "828f5d1b2b8d2e04195ab7585d5405fa5d4f9419edb74a48f51d6fae3230ad7b",
+      "printedSpecSHA256": "fea69ed8e5867751d266bc52d16d3a166dfc923761bec643052f68366db92684",
       "title": {
         "de": "Runner-Sensei",
-        "en": "Runner Sensei"
+        "en": "Runner Sensei",
+        "fr": "Sensei des Runners"
       },
-      "subtypes": ["base_link", "position"],
+      "subtypes": [
+        "base_link",
+        "position"
+      ],
       "unique": false,
       "header": {
         "installCost": 4
@@ -2470,6 +2845,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-fr-0d2565df6bd7eaf9.webp",
+        "sha256": "0d2565df6bd7eaf91965b0fc8512f30a98c11ef7538ecd93f694dc8e33a95896"
       }
     },
     {
@@ -2477,12 +2856,16 @@
       "printingId": "onr_proteus_149_simulacrum",
       "sourceSetId": "proteus",
       "collectorNumber": "P149",
-      "printedSpecSHA256": "23118b076372831f59eb38493850ae7fd9ddab6125dd2a95965d143b8398c53d",
+      "printedSpecSHA256": "2ea0860cbdeed449b45aad37f44e9d32a0c7347ea07f5f79667a6c4c3547ae56",
       "title": {
         "de": "Simulakrum",
-        "en": "Simulacrum"
+        "en": "Simulacrum",
+        "fr": "Simulacre"
       },
-      "subtypes": ["connection", "hidden"],
+      "subtypes": [
+        "connection",
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2514,6 +2897,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_149_simulacrum-fr-da2d8b6f4cb5c4c9.webp",
+        "sha256": "da2d8b6f4cb5c4c95b36fd070420bb16ab4514f9fbc357953bb4731249d5971d"
       }
     },
     {
@@ -2521,12 +2908,16 @@
       "printingId": "onr_proteus_150_streetware-distributor",
       "sourceSetId": "proteus",
       "collectorNumber": "P150",
-      "printedSpecSHA256": "0056a9cf0d71b9215181b23971259e3b6ee4e1b6461f40a9732713cf63fabbb9",
+      "printedSpecSHA256": "88320a791b74a86b1a3fa152b6522fc45177e5d278ec1a8bf655934cc2d9f8d7",
       "title": {
         "de": "Streetware-Vertrieb",
-        "en": "Streetware Distributor"
+        "en": "Streetware Distributor",
+        "fr": "Distributeur de streetware"
       },
-      "subtypes": ["bbs", "position"],
+      "subtypes": [
+        "bbs",
+        "position"
+      ],
       "unique": false,
       "header": {
         "installCost": 1
@@ -2558,6 +2949,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_150_streetware-distributor-fr-65cfc3fa5eae3bde.webp",
+        "sha256": "65cfc3fa5eae3bde9b8754a4bf7855b52196d4325ac2e8a9c032d07d5916e60a"
       }
     },
     {
@@ -2565,12 +2960,15 @@
       "printingId": "onr_proteus_152_swiss-bank-account",
       "sourceSetId": "proteus",
       "collectorNumber": "P152",
-      "printedSpecSHA256": "7568b19a8f3420f1e11886d397b981039cc89b346c9d82dcb126f259a496356a",
+      "printedSpecSHA256": "4bea63d74363320617962d9c5a6f7cce411c36d5724e58541248e680c98dc94d",
       "title": {
         "de": "Schweizer Bankkonto",
-        "en": "Swiss Bank Account"
+        "en": "Swiss Bank Account",
+        "fr": "Compte bancaire suisse"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2602,6 +3000,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_152_swiss-bank-account-fr-68785c05f4164d45.webp",
+        "sha256": "68785c05f4164d4507a65f686bd6f4f5cc443b048e30028855e56604c0064b66"
       }
     },
     {
@@ -2609,12 +3011,15 @@
       "printingId": "onr_proteus_153_time-to-collect",
       "sourceSetId": "proteus",
       "collectorNumber": "P153",
-      "printedSpecSHA256": "a142b81e2d87832382c2f01c5859eb20a0064f017fc97014eb796b74a21c7a73",
+      "printedSpecSHA256": "7edccd10e5544b0ff39a60f57723427a9a29976d526caa455a5685513cd23962",
       "title": {
         "de": "Zeit zum Kassieren",
-        "en": "Time to Collect"
+        "en": "Time to Collect",
+        "fr": "L’heure d’encaisser"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2646,6 +3051,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_153_time-to-collect-fr-3f625c631b6372da.webp",
+        "sha256": "3f625c631b6372dae9d5cae3d96280dd657914b8532903263ecd1bc2a47cca41"
       }
     },
     {
@@ -2653,12 +3062,15 @@
       "printingId": "onr_proteus_154_wired-switchboard",
       "sourceSetId": "proteus",
       "collectorNumber": "P154",
-      "printedSpecSHA256": "6306eebefa9d18e9fad42f4510f1989db809955c8e807c83e13a46582aac39d0",
+      "printedSpecSHA256": "e022478c4cafd48dd4e39ab0c39694f35d518768523b15807a7862138c5fcafe",
       "title": {
         "de": "Verkabelte Vermittlung",
-        "en": "Wired Switchboard"
+        "en": "Wired Switchboard",
+        "fr": "Standard câblé"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2690,6 +3102,10 @@
           "limit": 977,
           "lineCount": 4
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_proteus_154_wired-switchboard-fr-af598679e1daec60.webp",
+        "sha256": "af598679e1daec607dd718b9b32ad97f3eef0eb5ca25e9c99eca92ae5fd20407"
       }
     },
     {
@@ -2697,12 +3113,15 @@
       "printingId": "onr_classic_044_crash-space",
       "sourceSetId": "classic",
       "collectorNumber": "C044",
-      "printedSpecSHA256": "c2ade7a519e2e6dc73c2eb14ffcfdc3ca89db2680e5ff6f4e0938b0d01016fc5",
+      "printedSpecSHA256": "6c37da56d3242da3faeca7ff489f8daaf38b5ab65260f377388de57135d42302",
       "title": {
         "de": "Absteige",
-        "en": "Crash Space"
+        "en": "Crash Space",
+        "fr": "Piaule de secours"
       },
-      "subtypes": ["unique"],
+      "subtypes": [
+        "unique"
+      ],
       "unique": true,
       "header": {
         "installCost": 2
@@ -2734,6 +3153,10 @@
           "limit": 977,
           "lineCount": 5
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_classic_044_crash-space-fr-ba5d315e4e42792c.webp",
+        "sha256": "ba5d315e4e42792cdc28d534a06fbe49b20221fc957c3149d812a06e1ff8179e"
       }
     },
     {
@@ -2741,12 +3164,16 @@
       "printingId": "onr_classic_045_elena-laskova",
       "sourceSetId": "classic",
       "collectorNumber": "C045",
-      "printedSpecSHA256": "ea75d322c9bd54f1a3a22d4ff2bade38c0530aac61ebc690c4f15427e660cf3b",
+      "printedSpecSHA256": "0b25e53b95ace1f4a70436cc0ffca34431b8e9377a98da3a032097b8175ad5e9",
       "title": {
         "de": "Elena Laskova",
-        "en": "Elena Laskova"
+        "en": "Elena Laskova",
+        "fr": "Elena Laskova"
       },
-      "subtypes": ["connection", "unique"],
+      "subtypes": [
+        "connection",
+        "unique"
+      ],
       "unique": true,
       "header": {
         "installCost": 3
@@ -2778,6 +3205,10 @@
           "limit": 977,
           "lineCount": 3
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_classic_045_elena-laskova-fr-8539bce5a367d07b.webp",
+        "sha256": "8539bce5a367d07bc91fb71927fd74effd5f9e73025fd93e1f5f6f4a7b31a713"
       }
     },
     {
@@ -2785,12 +3216,16 @@
       "printingId": "onr_classic_046_executive-file-clerk",
       "sourceSetId": "classic",
       "collectorNumber": "C046",
-      "printedSpecSHA256": "1502a08d36fd1f89609b0b70283d19570300e264e9735fd2cc66c61de5849596",
+      "printedSpecSHA256": "3467fb45df0392ddb940dc20ee42bc1d97a0b1b08fafab437331863a58d0caf7",
       "title": {
         "de": "Chefarchivar",
-        "en": "Executive File Clerk"
+        "en": "Executive File Clerk",
+        "fr": "Archiviste de direction"
       },
-      "subtypes": ["connection", "hidden"],
+      "subtypes": [
+        "connection",
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2822,6 +3257,10 @@
           "limit": 977,
           "lineCount": 1
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-fr-5c36c311a96ec8a8.webp",
+        "sha256": "5c36c311a96ec8a85dea0f89fec28d3d74fafd1615fac2d5f5e70a62cb7ab80d"
       }
     },
     {
@@ -2829,12 +3268,15 @@
       "printingId": "onr_classic_050_sandbox-dig",
       "sourceSetId": "classic",
       "collectorNumber": "C050",
-      "printedSpecSHA256": "b106c5be00bf1bf72d6936e58fe45b75573d32f82b19489146f31ec2acbf1f7f",
+      "printedSpecSHA256": "9afff940b2b35a6bef7a49b508df8e4a6d9536529c209017fd8ec7bb72f33ddb",
       "title": {
         "de": "Sandbox-Schürfung",
-        "en": "Sandbox Dig"
+        "en": "Sandbox Dig",
+        "fr": "Fouille en bac à sable"
       },
-      "subtypes": ["hidden"],
+      "subtypes": [
+        "hidden"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2866,6 +3308,10 @@
           "limit": 977,
           "lineCount": 2
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_classic_050_sandbox-dig-fr-ee9af1e911c54ae7.webp",
+        "sha256": "ee9af1e911c54ae790da755b0dafdff4d829f531e04154594108aebb39b94ca5"
       }
     },
     {
@@ -2873,12 +3319,15 @@
       "printingId": "onr_classic_054_phone-freak",
       "sourceSetId": "classic",
       "collectorNumber": "C054",
-      "printedSpecSHA256": "1313a96fa179dad0dabb398e9e4ad007aeb4d1369d3141f8280586f1d93ce15e",
+      "printedSpecSHA256": "3d1d7a840feb150eb70cf4c67762caadbd4c2b7efb25c1b65893d0e3ff237648",
       "title": {
         "de": "Telefonfreak",
-        "en": "Phone Freak"
+        "en": "Phone Freak",
+        "fr": "Pirate téléphonique"
       },
-      "subtypes": ["connection"],
+      "subtypes": [
+        "connection"
+      ],
       "unique": false,
       "header": {
         "installCost": 0
@@ -2910,6 +3359,10 @@
           "limit": 977,
           "lineCount": 6
         }
+      },
+      "fr": {
+        "file": "generated-runner-resources/onr_classic_054_phone-freak-fr-dd26ed444a89bd62.webp",
+        "sha256": "dd26ed444a89bd62daa2a81637c27118de58de3f032357cf8d7ab60a1e8ac41e"
       }
     }
   ]

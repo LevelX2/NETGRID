@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Secretly spend [0], [1], or [2]; Runner does the same. Then you and Runner reveal how much each of you spent. End the run unless you spent as many bits as Runner spent.",
     localizations: {
+      fr: {
+        title: "Trop de portes",
+        rulesText:
+          "[Subroutine] Dépensez secrètement [0], [1] ou [2] ; le Runner fait de même. Révélez ensuite tous deux la somme dépensée. Mettez fin au piratage à moins que vous n’ayez dépensé autant de crédits que le Runner.",
+      },
       de: {
         title: "Zu viele Türen",
         rulesText:

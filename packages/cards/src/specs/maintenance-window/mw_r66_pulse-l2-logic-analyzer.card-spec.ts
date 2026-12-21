@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Analyseur logique Pulse L-2",
+        rulesText:
+          "1 action + 1 crédit : remplacez la mesure précédente de cette carte en ciblant 1 glace installée. Exposez-la si elle n’est pas rezzée.\nLors du prochain piratage que vous lancez, la cible a −2 en force pour votre première rencontre avec elle. La mesure prend alors fin.\nElle prend aussi fin à la fin de ce piratage, même sans rencontre, ou si cette carte ou la cible quitte le jeu.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("measure_ice"),
+            actionLabel: "Mesurer une glace",
+          },
+        ],
+      },
       de: {
         title: "Puls L-2, Logikanalysator",
         capabilityText: [
@@ -48,7 +59,7 @@ export const cardSpec = {
       faction: "neutral_demo",
       subtypes: [],
       numeric: {
-        installCost: 2,
+        installCost: 1,
         memoryCost: null,
         rezCost: null,
         trashCost: null,

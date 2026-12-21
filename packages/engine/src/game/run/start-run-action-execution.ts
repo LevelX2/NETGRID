@@ -1,3 +1,16 @@
+import { payResourceSacrificeRemoteRun } from "./resource-sacrifice-remote-run";
+import { spendStoredAccessTrashRunAction } from "./stored-access-trash-run";
+import { unusedMandatoryRunnerRunSources } from "../../ability-engine/runner-mandatory-run-action";
+import {
+  bindRunnerEndRunPairRun,
+  markRunnerEndRunPairRunStarted,
+} from "./runner-end-run-pair";
+import {
+  assertRunnerDistinctFortProgrammeRun,
+  consumeRunnerDistinctFortProgrammeRun,
+} from "./runner-distinct-fort-programme";
+import { spendHardwareTrashRun } from "./hardware-trash-restricted-run";
+import { payStrengthMarkerCentralRun } from "./strength-marker-central-run";
 import {
   isCardDefinitionId,
   type CardInstanceId,
@@ -8,7 +21,12 @@ import {
 } from "@netgrid/shared";
 import type { StartRunOptions } from "./run-core-execution";
 import type { RunTaxPaymentResult } from "./run-duration-payment";
+import {
+  completeRequiredInstallRun,
+  verifyRequiredInstallRunAction,
+} from "./required-install-run";
 import { assertRunStartEligible } from "./run-start-eligibility";
+import { scoredRunStartTagTollTotal } from "./scored-run-start-tag-toll";
 import { applyRunStartCreditLoss } from "./run-start-cost-facts";
 
 export type StartRunActionExecutionHost = {
@@ -21,6 +39,7 @@ export type StartRunActionExecutionHost = {
     ensureRunnerTurnFlags: () => NonNullable<GameState["runnerTurnFlags"]>;
   };
   run: {
+    sweepNegativeInstalledBreakers?: (action: LegalAction) => void;
     startRun: (
       serverId: Exclude<ServerId, "new_remote">,
       legalAction: LegalAction,
@@ -51,12 +70,26 @@ export function executeStartRunAction(
     ServerId,
     "new_remote"
   >;
+  const distinctFortRun = assertRunnerDistinctFortProgrammeRun(
+    host.state,
+    legalAction,
+    serverId,
+  );
   assertRunStartEligible(host.state, serverId);
   const flags = host.turn.ensureRunnerTurnFlags();
+  const endTurnRunPair = bindRunnerEndRunPairRun(
+    host.state,
+    legalAction,
+    serverId,
+  );
+  const requiredInstallRun = verifyRequiredInstallRunAction(
+    host.state,
+    legalAction,
+  );
   const pendingSequence = nextMultiServerSuccessSequence(flags);
   const nextSequenceServerId = pendingSequence?.pendingServerIds[0];
   const bodyweightExtraRunPending = flags.successfulRunExtraRunPending === true;
-  if (bodyweightExtraRunPending) {
+  if (!endTurnRunPair && !requiredInstallRun && bodyweightExtraRunPending) {
     if (
       legalAction.payload?.bonusRunNoClick !== true ||
       !isCardDefinitionId(legalAction.payload?.bonusRunSource) ||
@@ -65,7 +98,12 @@ export function executeStartRunAction(
       throw new Error(
         "Das unmittelbare Bodyweight-Fenster erlaubt nur den angebotenen Bonus-Run.",
       );
-  } else if (pendingSequence && nextSequenceServerId) {
+  } else if (
+    !endTurnRunPair &&
+    !requiredInstallRun &&
+    pendingSequence &&
+    nextSequenceServerId
+  ) {
     if (
       legalAction.payload?.multiServerSuccessSequenceRun !== true ||
       legalAction.payload?.bonusRunNoClick !== true
@@ -85,6 +123,10 @@ export function executeStartRunAction(
     throw new Error("Es ist keine passende Run-Sequenz offen.");
   }
   let runOnlyActionSourceCardId: CardInstanceId | undefined;
+  const mandatory = legalAction.payload?.mandatoryRunOnlyAction === true;
+  if (mandatory && legalAction.payload?.runOnlyAction !== true)
+    throw Error("mandatory_run_action_missing_binding");
+
   if (legalAction.payload?.runOnlyAction === true) {
     const explicitSourceCardId = String(
       legalAction.payload?.runOnlyActionSourceCardId ??
@@ -95,7 +137,15 @@ export function executeStartRunAction(
       throw new Error("Diese Run-Aktion benoetigt eine installierte Quelle.");
     const activeRunActionSpendingCapSourceIds =
       host.run.activeRunActionSpendingCapSourceIds();
-    if (!activeRunActionSpendingCapSourceIds.includes(explicitSourceCardId))
+    const isMandatory = unusedMandatoryRunnerRunSources(host.state).includes(
+      explicitSourceCardId,
+    );
+    if (
+      mandatory !== isMandatory ||
+      legalAction.source !== explicitSourceCardId ||
+      (!mandatory &&
+        !activeRunActionSpendingCapSourceIds.includes(explicitSourceCardId))
+    )
       throw new Error("Die Quelle dieser Run-Aktion ist nicht installiert.");
     const used = flags.runOnlyActionUsedSourceIdsThisTurn ?? [];
     if (used.includes(explicitSourceCardId))
@@ -115,35 +165,87 @@ export function executeStartRunAction(
     ].sort();
     host.state.runner.clicks += 1;
   }
-  if (legalAction.payload?.bonusRunNoClick === true) {
-    if (legalAction.payload?.multiServerSuccessSequenceRun !== true) {
+  const nontraceDamageBreakRestriction = spendHardwareTrashRun(host.state, legalAction, serverId);
+  const accessedIceInstallation = payStrengthMarkerCentralRun(
+    host.state,
+    legalAction,
+    serverId,
+  );
+  if (accessedIceInstallation)
+    host.run.sweepNegativeInstalledBreakers?.(legalAction);
+  const accessedCardTrashProhibitedBy = payResourceSacrificeRemoteRun(
+    host.state,
+    legalAction,
+    serverId,
+  );
+  const storedAccessTrashRunGrant = spendStoredAccessTrashRunAction(
+    host.state,
+    legalAction,
+    serverId,
+  );
+  if (endTurnRunPair) {
+    markRunnerEndRunPairRunStarted(host.state, endTurnRunPair, legalAction);
+  } else if (distinctFortRun) {
+    consumeRunnerDistinctFortProgrammeRun(host.state, legalAction, serverId);
+  } else if (requiredInstallRun) {
+    completeRequiredInstallRun(host.state);
+  } else if (legalAction.payload?.bonusRunNoClick === true) {
+    if (
+      legalAction.payload?.multiServerSuccessSequenceRun !== true &&
+      !distinctFortRun
+    ) {
+      delete flags.maintenanceBonusRunSource;
       flags.bonusRunPending = false;
       flags.successfulRunExtraRunPending = false;
       if (bodyweightExtraRunPending)
         flags.successfulRunExtraRunUsedThisTurn = true;
     }
-  } else {
+  } else if (
+    !accessedIceInstallation &&
+    accessedCardTrashProhibitedBy === undefined &&
+    !storedAccessTrashRunGrant &&
+    !nontraceDamageBreakRestriction
+  ) {
     host.payment.spendRunnerClick();
   }
-  const startRunOptions =
+  const startRunOptions: StartRunOptions | undefined =
     legalAction.payload?.multiServerSuccessSequenceRun === true &&
     pendingSequence
       ? { activeSequence: pendingSequence }
-      : undefined;
-  host.run.startRun(serverId, legalAction, startRunOptions);
+      : accessedIceInstallation
+        ? { accessedIceInstallation }
+        : accessedCardTrashProhibitedBy !== undefined
+          ? { accessedCardTrashProhibitedBy }
+          : storedAccessTrashRunGrant
+            ? { storedAccessTrashRunGrant }
+            : nontraceDamageBreakRestriction
+              ? { nontraceDamageBreakRestriction }
+              : undefined;
+  const payScoredToll = scoredRunStartTagTollTotal(host.state) > 0;
   const runStartLossCredits = Math.max(
     0,
     Math.floor(Number(legalAction.payload?.runStartLossCredits ?? 0)),
   );
-  if (runStartLossCredits > 0) {
+  if (runStartLossCredits > 0 && payScoredToll)
     applyRunStartCreditLoss(
       host.state,
       legalAction,
       serverId,
       runStartLossCredits,
     );
-  }
-  if (legalAction.payload?.runOnlyAction === true && host.state.run) {
+  host.run.startRun(serverId, legalAction, startRunOptions);
+  if (runStartLossCredits > 0 && !payScoredToll)
+    applyRunStartCreditLoss(
+      host.state,
+      legalAction,
+      serverId,
+      runStartLossCredits,
+    );
+  if (
+    legalAction.payload?.runOnlyAction === true &&
+    !mandatory &&
+    host.state.run
+  ) {
     if (!runOnlyActionSourceCardId)
       throw new Error("Diese Run-Aktion benoetigt eine installierte Quelle.");
     const sourceCardId = runOnlyActionSourceCardId;

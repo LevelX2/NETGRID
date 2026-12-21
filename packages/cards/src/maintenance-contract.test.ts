@@ -32,23 +32,19 @@ const maintenanceSpec: CardSpec = {
 };
 
 describe("Maintenance Window CardSpec boundary", () => {
-  it("preserves Security Zone's approved bilingual source, identities and static protection", () => {
+  it("preserves Security Zone's printing, static protection and paid damage trigger", () => {
     const finalized = finalizeCardSpec(cardSpec);
-    expect(finalized.text.localizations?.de).toEqual({
-      title: "Sicherheitszone",
-      rulesText:
-        "Andere auf diesem Datenfort installierte Nodes und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashen.",
-    });
     expect(finalized.identity.title).toBe("Security Zone");
+    expect(finalized.text.localizations?.de?.title).toBe("Sicherheitszone");
+    expect(finalized.text.localizations?.de?.flavorText).toMatch(/\S/u);
     expect(finalized.identity.cardDefinitionId).toBe(626);
-    expect(finalized.text.rulesText).toBe(
-      "Other nodes and upgrades installed in this data fort cost the Runner 3 additional credits to trash when accessed.",
-    );
     expect(finalized.engine.characteristics.numeric).toMatchObject({
-      rezCost: 3,
+      rezCost: 5,
       trashCost: 3,
     });
-    expect(finalized.engine.characteristics.subtypes).toEqual([]);
+    expect(finalized.engine.characteristics.subtypes).toEqual([
+      "access_control",
+    ]);
     expect(finalized.engine.unique).toBeUndefined();
     expect(finalized.engine.maintenance).toBeUndefined();
     expect(finalized.rules.references).toContainEqual({
@@ -61,6 +57,19 @@ describe("Maintenance Window CardSpec boundary", () => {
       finalized,
     );
     expect(projected.maintenance).toBeUndefined();
+    expect(
+      projected.lifecycle?.on_first_other_corp_fort_card_trashed_during_run,
+    ).toEqual({ creditCost: 1, netDamage: 1, visibility: "public" });
+    expect(finalized.engine.modifiers).toMatchObject(
+      ["asset", "upgrade"].map((cardType) => ({
+        kind: "trash_cost",
+        operation: "increase",
+        amount: 3,
+        activeWhile: "rezzed",
+        appliesTo: { cardType },
+        sameServerAsSource: true,
+      })),
+    );
     expect(projected.modifiers).toEqual(finalized.engine.modifiers);
     expect(Object.isFrozen(projected.modifiers)).toBe(true);
     expect(finalized.printings[0]!.printingId).toBe(

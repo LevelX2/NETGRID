@@ -59,6 +59,70 @@ describe("complete set card faces follow the selected card language", () => {
       }
     },
   );
+  it.each([
+    {
+      mode: "placeholder",
+      known: true,
+      enabled: false,
+      back: false,
+      visible: false,
+    },
+    {
+      mode: "placeholder",
+      known: false,
+      enabled: true,
+      back: false,
+      visible: false,
+    },
+    {
+      mode: "placeholder",
+      known: true,
+      enabled: true,
+      back: true,
+      visible: false,
+    },
+    {
+      mode: "text-card",
+      known: true,
+      enabled: true,
+      back: false,
+      visible: true,
+    },
+    { mode: "compact", known: true, enabled: true, back: false, visible: true },
+  ] as const)(
+    "respects set visibility on $mode (known=$known, enabled=$enabled, back=$back)",
+    ({ mode, known, enabled, back, visible }) => {
+      const html = renderToStaticMarkup(
+        <IntlProvider locale="en" messages={messages} timeZone="UTC">
+          <CardImagePreferenceContext.Provider
+            value={{
+              cardImageSourcePreference: "netgrid",
+              cardLanguage: "en",
+              showSetBadges: enabled,
+            }}
+          >
+            <CardView
+              card={{
+                instanceId: "test",
+                definitionId: 622,
+                title: "Boreas",
+                known,
+                setId: "maintenance-window",
+                setDetailLabel: "Maintenance Window #C06",
+              }}
+              displayMode={mode}
+              {...(back ? { forceCardBack: "corp" as const } : {})}
+            />
+          </CardImagePreferenceContext.Provider>
+        </IntlProvider>,
+      );
+      expect(html.includes('data-set-symbol="maintenance-window"')).toBe(
+        visible,
+      );
+      if (visible)
+        expect(html).toMatch(/aria-label="[^"]*Maintenance Window #C06/);
+    },
+  );
   it("retains the existing overlay for bare generated demo art", () => {
     const html = renderToStaticMarkup(
       <DeckCardThumb
@@ -69,7 +133,7 @@ describe("complete set card faces follow the selected card language", () => {
     );
     expect(html).toContain("hardwareImageOverlay");
   });
-  it("adds no printed title, rules, frame or set badge to any registered complete face", () => {
+  it("adds one optional set symbol without duplicating printed content", () => {
     for (const card of maintenanceWindowCardImageData.cards) {
       const html = renderToStaticMarkup(
         <IntlProvider locale="en" messages={messages} timeZone="UTC">
@@ -79,7 +143,7 @@ describe("complete set card faces follow the selected card language", () => {
               definitionId: card.cardId,
               title: card.title.en,
               known: true,
-              setShortLabel: "MW",
+              setId: "maintenance-window",
               setDetailLabel: "Maintenance Window",
               rulesText: "printed in the PNG",
             }}
@@ -88,7 +152,9 @@ describe("complete set card faces follow the selected card language", () => {
         </IntlProvider>,
       );
       expect(html).toContain(`v=${card.en.sha256}`);
-      expect(html).not.toContain('class="cardImageSetBadge"');
+      expect(html.match(/data-set-symbol="maintenance-window"/g)).toHaveLength(
+        1,
+      );
       expect(html).not.toContain('class="cardTitle"');
       expect(html).not.toContain('class="cardRulesPreview"');
       expect(html).not.toContain("hardwareImageOverlay");

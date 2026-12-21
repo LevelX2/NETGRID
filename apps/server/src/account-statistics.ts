@@ -19,6 +19,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import type { StoredMatch } from "./multiplayer";
+import { seriesDecisionFor } from "./series-result";
 import {
   openSqliteAccountDatabase,
   runSqliteStorageOperation,
@@ -87,6 +88,7 @@ export type AccountSeriesResultRecord = {
 
 export type AccountStatisticsStorage = {
   bindParticipant(binding: AccountMatchParticipantBinding): Promise<void>;
+  releaseLobbyJoiner(matchId: string): Promise<void>;
   listMatchParticipants(
     matchId: string,
   ): Promise<AccountMatchParticipantBinding[]>;
@@ -155,6 +157,10 @@ export class InMemoryAccountStatisticsStorage implements AccountStatisticsStorag
     if (existing && existing.accountId !== binding.accountId)
       throw new AccountStatisticsError("account_match_binding_conflict");
     if (!existing) this.bindings.set(key, clone(binding));
+  }
+
+  async releaseLobbyJoiner(matchId: string): Promise<void> {
+    this.bindings.delete(bindingKey(matchId, "player_b"));
   }
 
   async listMatchParticipants(
@@ -291,6 +297,16 @@ export class SqliteAccountStatisticsStorage implements AccountStatisticsStorage 
       | undefined;
     if (stored?.accountId !== binding.accountId)
       throw new AccountStatisticsError("account_match_binding_conflict");
+  }
+
+  async releaseLobbyJoiner(matchId: string): Promise<void> {
+    runSqliteStorageOperation(() =>
+      this.db
+        .prepare(
+          "DELETE FROM account_match_participants WHERE match_id = ? AND participant_slot = 'player_b'",
+        )
+        .run(matchId),
+    );
   }
 
   async listMatchParticipants(
@@ -641,6 +657,10 @@ export class AccountMatchStatisticsService {
     >;
   }): Promise<void> {
     return this.storage.bindParticipant({ ...input, boundAt: this.now() });
+  }
+
+  releaseLobbyJoiner(matchId: string): Promise<void> {
+    return this.storage.releaseLobbyJoiner(matchId);
   }
 
   async inheritMatchParticipants(input: {
@@ -997,12 +1017,13 @@ function seriesResultFor(
         ? SERIES_WIN_MATCH_POINTS
         : opposingAgenda;
   }
-  const outcome =
-    matchPointsFor > matchPointsAgainst
-      ? "win"
-      : matchPointsFor < matchPointsAgainst
-        ? "loss"
-        : "draw";
+  const { outcome: result } = seriesDecisionFor(
+    series.forfeitedBy,
+    binding.participantSlot,
+    matchPointsFor,
+    matchPointsAgainst,
+  );
+  const outcome = result === "won" ? "win" : result === "lost" ? "loss" : "draw";
   return {
     accountSeriesResultId: deterministicId(
       "account_series",

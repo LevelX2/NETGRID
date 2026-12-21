@@ -1,3 +1,31 @@
+// No live card combines avoidance and a draw now. Exercise the generic
+// ordering contract on an isolated avoidance source. The live tag removal
+// is covered independently in maintenance-repair-bundle.native.test.ts.
+import { vi } from "vitest";
+vi.mock(
+  "../../../../cards/src/specs/originalset-v1/onr_v1_170_nomad-allies.card-spec",
+  async (importOriginal) => {
+    const { cardSpec } =
+      await importOriginal<
+        typeof import("../../../../cards/src/specs/originalset-v1/onr_v1_170_nomad-allies.card-spec")
+      >();
+    return {
+      cardSpec: {
+        ...cardSpec,
+        engine: {
+          ...cardSpec.engine,
+          tagPreventionSources: cardSpec.engine.tagPreventionSources.map(
+            (s) => ({
+              ...s,
+              activeOnlyDuring: "own_run",
+              onAvoid: { kind: "draw_cards", recipient: "runner", amount: 2 },
+            }),
+          ),
+        },
+      },
+    };
+  },
+);
 import { afterEach, expect, it } from "vitest";
 import { chooseRunnerAction } from "../../index";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
@@ -81,7 +109,7 @@ it.each([
         (a) =>
           a.type === "break_subroutine" &&
           a.source === breaker &&
-          a.payload?.subroutineIndex === 2,
+          a.subroutineIndexes?.includes(2) === true,
       ),
     );
     state = finishEncounter(state);
@@ -104,13 +132,13 @@ it("compares an ordinary source with the overload rather than filtering it out o
 });
 
 it("keeps hypothetical source payment and count-only draw facts private and bound to the exact option/version", () => {
-  const f = fixture([678], 461, true);
+  const f = fixture([382], 461, true);
   const state = chooseValue(chooseValue(fire(encounter(f)), 0), 0);
   const before = hashState(state),
     view = getPlayerView(state, "runner"),
     choice = view.pendingChoice!;
   const option = choice.options.find(
-    (o) => o.runnerPreventionQuote?.sourceDefinitionId === 678,
+    (o) => o.runnerPreventionQuote?.sourceDefinitionId === 382,
   )!;
   expect(option.runnerPreventionQuote).toMatchObject({
     complete: true,
@@ -119,7 +147,7 @@ it("keeps hypothetical source payment and count-only draw facts private and boun
     visibleDrawTaxSourceCount: 1,
   });
   expect(hashState(state)).toBe(before);
-  expect(state.runner.rig.resources).toContain(f.installed[678]![0]!);
+  expect(state.runner.rig.resources).toContain(f.installed[382]![0]!);
   expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
   expect(JSON.stringify(buildMatchPlayerOffer(view))).not.toContain(
     '"runnerPreventionQuote"',
@@ -176,7 +204,7 @@ it("still prevents lethal damage even when payment gives up the run", () => {
 it.each([false, true])(
   "compares tag avoidance's ordered draw taxes with pass (tax=%s)",
   (tax) => {
-    const f = fixture([678], 461, tax);
+    const f = fixture([382], 461, tax);
     f.state.runner.credits = 0;
     f.state.runner.clicks = 1;
     const initial = structuredClone(f.state);
@@ -194,8 +222,10 @@ it.each([false, true])(
       );
     }
     expect(state.runner.tags).toBe(tax ? 1 : 0);
-    expect(state.runner.grip).toHaveLength(tax ? 5 : 7);
-    expect(state.runner.heap.includes(f.installed[678]![0]!)).toBe(!tax);
+    expect(state.runner.grip).toHaveLength(
+      initial.runner.grip.length + (tax ? 0 : 2),
+    );
+    expect(state.runner.heap.includes(f.installed[382]![0]!)).toBe(!tax);
     expect(alternative.runner.tags).toBe(1);
     assertReplay(initial, state);
     assertReplay(initial, alternative);
@@ -203,7 +233,7 @@ it.each([false, true])(
 );
 
 it("pays known draw taxes when avoidance and the draw remain beneficial and funded", () => {
-  const f = fixture([678], 461, true);
+  const f = fixture([382], 461, true);
   f.state.runner.credits = 2;
   f.state.runner.clicks = 1;
   const initial = structuredClone(f.state);
@@ -219,18 +249,18 @@ it("pays known draw taxes when avoidance and the draw remain beneficial and fund
   }
   expect(state.runner.tags).toBe(0);
   expect(state.runner.credits).toBe(0);
-  expect(state.runner.grip).toHaveLength(7);
+  expect(state.runner.grip).toHaveLength(initial.runner.grip.length + 2);
   assertReplay(initial, state);
 });
 
 it("counts the actual replacement draw before avoidance's private return and draw taxes", () => {
-  const f = fixture([678, 369], 461, true);
+  const f = fixture([382, 369], 461, true);
   f.state.runner.credits = 0;
   const initial = structuredClone(f.state);
   const pending = chooseValue(chooseValue(fire(encounter(f)), 0), 0);
   const i = input(pending),
     source = i.playerView.pendingChoice!.options.find(
-      (o) => o.runnerPreventionQuote?.sourceDefinitionId === 678,
+      (o) => o.runnerPreventionQuote?.sourceDefinitionId === 382,
     )!;
   expect(source.runnerPreventionQuote).toMatchObject({
     baseDrawCount: 2,
@@ -240,12 +270,12 @@ it("counts the actual replacement draw before avoidance's private return and dra
   });
   const state = decide(pending);
   expect(state.runner.tags).toBe(1);
-  expect(state.runner.rig.resources).toContain(f.installed[678]![0]!);
+  expect(state.runner.rig.resources).toContain(f.installed[382]![0]!);
   assertReplay(initial, state);
 });
 
 it("keeps each interrupted avoidance draw's exact progress and emits one normal public draw result", () => {
-  const f = fixture([678], 461, true);
+  const f = fixture([382], 461, true);
   f.state.runner.credits = 2;
   const initial = structuredClone(f.state);
   const pending = chooseValue(chooseValue(fire(encounter(f)), 0), 0);
@@ -279,7 +309,7 @@ it("keeps each interrupted avoidance draw's exact progress and emits one normal 
   ).toContainEqual(
     expect.objectContaining({
       kind: "draw_cards",
-      sourceDefinitionId: 678,
+      sourceDefinitionId: 382,
       amount: 2,
     }),
   );

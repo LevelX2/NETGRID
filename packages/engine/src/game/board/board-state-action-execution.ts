@@ -1,3 +1,6 @@
+import { spendCardCounter } from "../state/turn-flags-counters";
+import { retireScoredAgendaHostedOperations } from "../state/zone-mutation";
+import { isRunnerTerritory } from "../turn/runner-territory";
 import {
   basicAdvanceQuote,
   requireCorpDevelopment,
@@ -122,6 +125,25 @@ function executeAdvanceCardAction(
     throw new Error("basic_advance_target_timing_or_payment_invalid");
   host.payment.spendClick("corp");
   host.payment.spendCredits("corp", quote.credits);
+  if (quote.hostedCreditSourceId) {
+    const source = mustInstance(
+      host.state.cardInstances,
+      quote.hostedCreditSourceId,
+    );
+    spendCardCounter(host.state, source.instanceId, "bit", 1);
+    (legalAction.resolvedEffects ??= []).push({
+      effectId: `advance-credit-bank:${legalAction.actionId}:${source.instanceId}`,
+      kind: "counter_change",
+      visibility: "public",
+      side: "corp",
+      counterType: "bit",
+      removedCounterAmount: 1,
+      remainingCounters:
+        host.state.cardInstances[source.instanceId]!.counters?.bit ?? 0,
+      sourceDefinitionId: source.definitionId,
+      sourceCardInstanceId: source.instanceId,
+    });
+  }
   requireCorpDevelopment(host.state).basicAdvanceCount += 1;
   legalAction.payload = { ...legalAction.payload, ...quote.payload };
   const instance = mustInstance(host.state.cardInstances, advancedCardId);
@@ -166,6 +188,8 @@ function trashResource(
     !host.state.runner.rig.resources.includes(resolvedCardId)
   )
     throw new Error("Diese Resource ist nicht installiert.");
+  if (isRunnerTerritory(host.state, resolvedCardId))
+    throw Error("corp_trash_runner_territory_forbidden");
   const definition = definitionFor(host.state, resolvedCardId);
   if (definition.type !== "resource")
     throw new Error("Nur installierte Resources koennen getrasht werden.");
@@ -313,6 +337,8 @@ function changeCardControl(
   }
   if (instance.controller === newController)
     throw new Error("Die Karte hat diesen Controller bereits.");
+  if (newController !== "corp")
+    retireScoredAgendaHostedOperations(host.state, cardId);
   host.state.cardInstances[cardId] = { ...instance, controller: newController };
   legalAction.payload = {
     ...(legalAction.payload ?? {}),

@@ -13,10 +13,15 @@ export const cardSpec = {
     rulesText:
       "Choose 1 when you play this operation:\n• Gain 5 credits.\n• Only if the Runner has at least 1 tag: Do 3 meat damage to the Runner.",
     localizations: {
+      fr: {
+        title: "Budget des opérations de terrain",
+        rulesText:
+          "Choisissez 1 option en jouant cette opération :\n• Gagnez 5 crédits.\n• Seulement si le Runner a au moins 1 tag : Infligez-lui 3 dégâts physiques.",
+      },
       de: {
         title: "Außendienstbudget",
         rulesText:
-          "Wähle beim Spielen 1:\n• Erhalte 5 Credits.\n• Nur falls der Runner mindestens 1 Tag hat: Verursache beim Runner 3 Körperschaden.",
+          "Wähle beim Spielen 1:\n• Erhalte 5 Credits.\n• Nur falls der Runner mindestens 1 Tag hat: Verursache beim Runner 3 Fleischschaden.",
       },
     },
   },

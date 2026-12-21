@@ -89,6 +89,9 @@ export function useCardTooltipHover(
 
   useEffect(() => {
     if (!visible) return;
+    const doc = triggerRef.current?.ownerDocument;
+    const view = doc?.defaultView;
+    if (!doc || !view) return;
     const onPointerMove = (event: PointerEvent) => {
       const current = session.current;
       if (
@@ -99,7 +102,7 @@ export function useCardTooltipHover(
         return;
       const target = event.target;
       if (
-        target instanceof Node &&
+        target instanceof view.Node &&
         (triggerRef.current?.contains(target) ||
           tooltipRef.current?.contains(target))
       ) {
@@ -116,14 +119,11 @@ export function useCardTooltipHover(
     const onViewportLeave = (event: PointerEvent) => {
       if (event.pointerType !== "touch" && !event.relatedTarget) close();
     };
-    window.addEventListener("pointermove", onPointerMove, true);
-    document.documentElement.addEventListener("pointerleave", onViewportLeave);
+    view.addEventListener("pointermove", onPointerMove, true);
+    doc.documentElement.addEventListener("pointerleave", onViewportLeave);
     return () => {
-      window.removeEventListener("pointermove", onPointerMove, true);
-      document.documentElement.removeEventListener(
-        "pointerleave",
-        onViewportLeave,
-      );
+      view.removeEventListener("pointermove", onPointerMove, true);
+      doc.documentElement.removeEventListener("pointerleave", onViewportLeave);
     };
   }, [visible, triggerRef, tooltipRef]);
 

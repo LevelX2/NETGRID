@@ -31,6 +31,25 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Veuve noire",
+        rulesText:
+          "[1]: Neutralisez une routine de Sentinelle.\n\n[2]: +1 en force.\n\nChoisissez une glace installée lorsque vous installez Veuve noire. Veuve noire gagne +5 en force lors de chaque rencontre avec cette glace.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("select_ice_target"),
+            actionLabel: "Choisir une glace",
+          },
+          {
+            capabilityKey: capabilityKey("break_sentry_subroutine"),
+            actionLabel: "Neutraliser une routine de Sentinelle",
+          },
+          {
+            capabilityKey: capabilityKey("increase_strength"),
+            actionLabel: "+1 en force",
+          },
+        ],
+      },
       de: {
         title: "Schwarze Witwe",
         rulesText:

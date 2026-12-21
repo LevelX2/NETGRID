@@ -21,6 +21,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Nanochirurgiens Lifesaver™",
+        rulesText:
+          "A: Piochez deux cartes. N’utilisez cette capacité que si vous avez subi des dégâts au cours de l’une de vos trois dernières actions.\n\n[T] : prévenez 1 point de dégâts cérébraux.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_runner_main_draw_cards",
+            ),
+            actionLabel: "Piocher deux cartes",
+          },
+        ],
+      },
       de: {
         title: "Lifesaver-Nanochirurgen",
         rulesText:

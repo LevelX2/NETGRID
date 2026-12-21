@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       'Sandstorm has one "*End the run" subroutine for every [2] you pay, above the rez cost, when you rez it.',
     localizations: {
+      fr: {
+        title: "Tempête de sable",
+        rulesText:
+          "Quand vous rezzez Tempête de sable, cette glace gagne une routine « *Mettez fin au piratage. » pour chaque tranche de [2] payée en plus de son coût de rez.",
+      },
       de: {
         title: "Sandsturm",
         rulesText:

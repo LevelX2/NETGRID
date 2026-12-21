@@ -80,7 +80,23 @@ export function visibleRootRezPreparationQuote(
       "cardDefinitionId",
       "rezTargetBinding",
       "modifiers",
+      "installCapabilities",
+      "lifecycle",
     ]) &&
+    (!implementation.installCapabilities ||
+      implementation.installCapabilities.every(
+        (capability) =>
+          capability.kind === "one_per_fort" &&
+          capability.visibility === "public",
+      )) &&
+    (!implementation.lifecycle ||
+      (closed(implementation.lifecycle, [
+        "on_corp_start_optional_strain_repair",
+      ]) &&
+        implementation.lifecycle.on_corp_start_optional_strain_repair
+          ?.amount === 1 &&
+        implementation.lifecycle.on_corp_start_optional_strain_repair
+          .visibility === "hidden_info_barrier")) &&
     implementation.rezTargetBinding?.kind === "choose_ice_subtype_on_rez" &&
     implementation.rezTargetBinding.stores === "selectedSubtype" &&
     implementation.rezTargetBinding.visibility === "public" &&
@@ -108,7 +124,15 @@ export function visibleRootRezPreparationQuote(
     window.timing === "run_start_before_first_approach";
   const protection =
     implementation &&
-    closed(implementation, ["cardDefinitionId", "modifiers"]) &&
+    closed(implementation, ["cardDefinitionId", "modifiers", "lifecycle"]) &&
+    // This optional reaction happens after trashing and does not change the passive price.
+    (!implementation.lifecycle ||
+      (closed(implementation.lifecycle, [
+        "on_first_other_corp_fort_card_trashed_during_run",
+      ]) &&
+        implementation.lifecycle
+          .on_first_other_corp_fort_card_trashed_during_run?.visibility ===
+          "public")) &&
     modifiers?.length &&
     modifiers.every(
       (m) =>
@@ -439,7 +463,10 @@ export function visibleEconomyRootInstallationPrice(
   if (
     !runIncome &&
     !incomeEffects.some(
-      (e) => e.kind === "gain_credits" || e.kind === "take_hosted_credits",
+      (e) =>
+        e.kind === "gain_credits" ||
+        e.kind === "take_hosted_credits" ||
+        e.kind === "trash_own_rezzed_ice_for_credits",
     )
   )
     return;

@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Play only if you liberated any Research agendas this turn. Put a Militech counter on each of your icebreakers. A Militech counter gives the icebreaker it is on +1 strength.",
     localizations: {
+      fr: {
+        title: "Accord avec Militech",
+        rulesText:
+          "Ne jouez cette carte que si vous avez libéré au moins un Agenda de Recherche ce tour-ci. Placez un pion Militech sur chacun de vos brise-glaces. Un pion Militech donne +1 en force au brise-glace qui le porte.",
+      },
       de: {
         title: "Abmachung mit Militech",
         rulesText:

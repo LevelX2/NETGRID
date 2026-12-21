@@ -14,17 +14,32 @@ export const cardSpec = {
       "[1]: Break code gate subroutine.\n\n[1]: Base link 2.\n\n[2]: +1 to link.\n\nUse only one base link card for each trace attempt made against you.",
     localizations: {
       de: {
-        title: "Encryption Algorithm",
+        title: "Verschlüsselungsalgorithmus",
         rulesText:
-          "[1]: Schalte 1 Code-Gate-Subroutine aus.\n\n[1]: Basisverbindung 2.\n\n[2]: +1 Verbindung.\n\nVerwende bei jedem Aufspürversuch gegen dich nur eine Basisverbindungskarte.",
+          "[1]: Brich eine Code-Gate-Subroutine.\n\n[1]: Setze deinen Basis-Link auf 2.\n\n[2]: Erhöhe deinen Link um 1.\n\nVerwende bei jedem Trace gegen dich nur eine Karte für den Basis-Link.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("use_base_link"),
-            actionLabel: "Basisverbindung 2 verwenden",
+            actionLabel: "Basis-Link 2 verwenden",
           },
           {
             capabilityKey: capabilityKey("increase_trace_link"),
-            actionLabel: "Verbindung um 1 erhöhen",
+            actionLabel: "Link um 1 erhöhen",
+          },
+        ],
+      },
+      fr: {
+        title: "Algorithme de chiffrement",
+        rulesText:
+          "[1] : Neutralisez une routine d’une Porte de code.\n\n[1] : Fixez votre Lien de base à 2.\n\n[2] : Augmentez votre Lien de 1.\n\nN’utilisez qu’une seule carte de Lien de base par tentative de Trace vous visant.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("use_base_link"),
+            actionLabel: "Utiliser un Lien de base de 2",
+          },
+          {
+            capabilityKey: capabilityKey("increase_trace_link"),
+            actionLabel: "Augmenter le Lien de 1",
           },
         ],
       },

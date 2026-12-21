@@ -1,3 +1,5 @@
+import { visibleBugPreventsRez } from "./runtime/visible-bug-rez-lock";
+import { visibleInstalledRoot, allVisibleServerCards } from "./runtime/visible-server-cards";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { sortedUnique } from "./runtime/collection";
@@ -543,12 +545,12 @@ function publicBoardEntries(input: AiDecisionInput): BeliefEntry[] {
       key: `server:${server.id}:shape`,
       side: input.side,
       kind: "public_fact",
-      subject: `server_shape:${server.id}:ice:${server.ice.length}:root:${server.root.length}`,
+      subject: `server_shape:${server.id}:ice:${server.ice.length}:root:${visibleInstalledRoot(server).length}`,
       confidence: 1,
       sourceEventIds: [],
       invalidatedBy: [],
     });
-    for (const card of [...server.ice, ...server.root]) {
+    for (const card of allVisibleServerCards(server)) {
       if (!card.known) continue;
       entries.push({
         key: `server:${server.id}:card:${card.instanceId}`,
@@ -681,7 +683,8 @@ function hypothesisEntries(
       });
     }
     const unknownUnrezzedIce = server.ice.filter(
-      (card) => card.rezzed !== true && !card.known,
+      (card) =>
+        card.rezzed !== true && !card.known && !visibleBugPreventsRez(card),
     ).length;
     if (unknownUnrezzedIce > 0) {
       entries.push({
@@ -961,7 +964,7 @@ function positionCurrentlyKnownInView(
   if (!Number.isInteger(index) || index < 0) return false;
   const card =
     area === "root"
-      ? server.root[index]
+      ? visibleInstalledRoot(server)[index]
       : area === "ice"
         ? server.ice[index]
         : undefined;
@@ -1517,11 +1520,17 @@ function invalidateDisplacedIcePositions(
         event.family === "trash" ||
         event.actionType === "trash_card"));
   if (!swappedWithHq && !changedIceRow) return;
-  const servers = [event.serverId, payload.sourceServerId, payload.targetServerId]
+  const servers = [
+    event.serverId,
+    payload.sourceServerId,
+    payload.targetServerId,
+  ]
     .map(stringValue)
     .filter((id): id is string => id !== undefined)
     .map(canonicalStructuredServerId);
-  const swappedIndex = swappedWithHq ? numberValue(payload.iceIndex) : undefined;
+  const swappedIndex = swappedWithHq
+    ? numberValue(payload.iceIndex)
+    : undefined;
   for (const [key, entry] of memory) {
     if (!entry.positionKey.startsWith("ice:")) continue;
     if (servers.length > 0 && !servers.includes(entry.zone)) continue;
@@ -1540,7 +1549,8 @@ function reconcileObservedRootReplacement(
   event: BeliefEventClassification,
   eventsById: Map<MatchEventId, PublicGameEvent>,
 ): void {
-  const indices = eventsById.get(event.eventId)?.publicPayload.replacedRootIndices;
+  const indices = eventsById.get(event.eventId)?.publicPayload
+    .replacedRootIndices;
   if (
     event.family !== "install" ||
     !event.serverId ||
@@ -1636,13 +1646,17 @@ function corpDrawsFromRd(event: BeliefEventClassification): boolean {
   );
 }
 
-function observedCorpDrawnToHqCount(event: PublicGameEvent | undefined): number | undefined {
+function observedCorpDrawnToHqCount(
+  event: PublicGameEvent | undefined,
+): number | undefined {
   const payload = event?.publicPayload;
   if (!payload || payload.corpRdDrawOrderUnresolved === true) return undefined;
   // A completed mandatory draw publishes its exact base count when the
   // Engine settles the whole transition without an intervening choice.
-  const count = payload.corpRdDrawnToHqCount ??
-    (event?.type === "mandatory_draw" && payload.corpMandatoryDrawCompleted === true
+  const count =
+    payload.corpRdDrawnToHqCount ??
+    (event?.type === "mandatory_draw" &&
+    payload.corpMandatoryDrawCompleted === true
       ? payload.corpMandatoryTotalBaseDrawCount
       : undefined);
   return typeof count === "number" && Number.isSafeInteger(count) && count >= 0
@@ -1702,7 +1716,9 @@ function isInstalledRootEvent(event: BeliefEventClassification): boolean {
   );
 }
 
-function observedHqHandCountBefore(event: PublicGameEvent | undefined): number | undefined {
+function observedHqHandCountBefore(
+  event: PublicGameEvent | undefined,
+): number | undefined {
   const count = event?.publicPayload.corpHqCountBefore;
   return Number.isSafeInteger(count) && count! >= 0 ? count : undefined;
 }
@@ -1777,13 +1793,11 @@ function rndTopDefinitionFromEvent(
 ): number | undefined {
   const privateLookTop = rndPrivateLookDefinitions(event)[0];
   if (privateLookTop) return privateLookTop;
-  if (
-    isRunnerRdAccess(classification)
-  )
-    return definitionId;
+  if (isRunnerRdAccess(classification)) return definitionId;
   if (
     classification.serverId === "rd" &&
-    (classification.family === "reveal" || classification.family === "expose") &&
+    (classification.family === "reveal" ||
+      classification.family === "expose") &&
     !isInstalledRootEvent(classification) &&
     !classification.installedPositionKey
   )
@@ -1795,7 +1809,9 @@ function publicKnownCardDefinitionId(
   event: PublicGameEvent,
   classification: BeliefEventClassification,
 ): number | undefined {
-  const cardDefinitionId = cardDefinitionIdValue(event.publicPayload.cardDefinitionId);
+  const cardDefinitionId = cardDefinitionIdValue(
+    event.publicPayload.cardDefinitionId,
+  );
   if (cardDefinitionId) return cardDefinitionId;
   if (classification.actor !== "corp") return undefined;
   if (
@@ -2087,7 +2103,8 @@ function deriveRunnerOpponentModel(
 
   const unrezzedIceRiskModel = input.playerView.servers.map((server) => {
     const unknownUnrezzedIce = server.ice.filter(
-      (card) => card.rezzed !== true && !card.known,
+      (card) =>
+        card.rezzed !== true && !card.known && !visibleBugPreventsRez(card),
     ).length;
     const rezSignals = corpEvents.filter(
       (event) => event.family === "rez" && event.serverId === server.id,
@@ -2812,7 +2829,9 @@ function deriveRndKnowledgeTimeline(
 
   return {
     freshness: {
-      ...(lastKnownAccessEventId === undefined ? {} : { lastKnownAccessEventId }),
+      ...(lastKnownAccessEventId === undefined
+        ? {}
+        : { lastKnownAccessEventId }),
       knownToRunner:
         knownSequenceDefinitionIds.length > 0 ||
         Boolean(lastKnownAccessEventId),
@@ -2905,7 +2924,7 @@ function definitionLooksLowValueRndAccess(definitionId: number): boolean {
 function opponentKnownCardsFromView(input: AiDecisionInput): VisibleCard[] {
   if (input.side === "runner") {
     return input.playerView.servers
-      .flatMap((server) => [...server.ice, ...server.root])
+      .flatMap(allVisibleServerCards)
       .filter((card) => card.known);
   }
   return input.playerView.opponent.rig?.filter((card) => card.known) ?? [];
@@ -3197,10 +3216,11 @@ function parseActor(actor: unknown): Side | "system" {
 
 function hasBreakerSubtype(card: VisibleCard): boolean {
   return (
-    card.subtypes?.some(
-      (subtype) =>
-        subtype === "fracter" || subtype === "decoder" || subtype === "killer",
-    ) ?? false
+    card.known === true &&
+    card.type === "program" &&
+    card.subtypes?.some((subtype) =>
+      ["icebreaker", "fracter", "decoder", "killer"].includes(subtype),
+    ) === true
   );
 }
 

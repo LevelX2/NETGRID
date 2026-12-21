@@ -12,20 +12,31 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("gain_two_credits"),
-        actionLabel: "Helix R-4: Gain 2 credits",
+        actionLabel: "Helix R-4: Gain 3 credits",
       },
     ],
     rulesText:
-      "1 action: Gain 2 credits.\n\nOverload: When rezzing your ice during a Runner run, derez non-overloaded ice you control on another fort with a printed rez cost of at least 1: Pay that much less, up to 4 credits (minimum rez cost 0).\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 action: Gain 3 credits.\n\nOverload: When rezzing your ice during a Runner run, derez non-overloaded ice you control on another fort with a printed rez cost of at least 1: Pay that much less, up to 7 credits (minimum rez cost 0).\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
-      de: {
+      fr: {
         title: "Helix R-4",
         rulesText:
-          "1 Aktion: Erhalte 2 Credits.\n\nÜberlastung: Beim Rezzen deines ICE im Runner-Run, derezze eigenes, nicht überlastetes ICE eines anderen Forts mit gedruckten Rezkosten ab 1: Spare diesen Betrag, höchstens 4 Credits (Rezpreis mindestens 0).\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 action : Gagnez 3 crédits.\n\nSurcharge : Au rez de votre glace pendant un piratage du Runner, dérezzez une de vos glaces non surchargées sur un autre fort (coût de rez imprimé d’au moins 1). Réduisez le rez en cours de ce coût, jusqu’à 7 crédits (minimum 0).\n\nMaintenance : 1 action + 2 crédits : Retirez le pion Surcharge.\n\n(Surcharge : Placez 1 pion Surcharge sur cette carte. Aucune capacité active.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("gain_two_credits"),
-            actionLabel: "Helix R-4: Erhalte 2 Credits",
+            actionLabel: "Helix R-4 : gagner 3 crédits",
+          },
+        ],
+      },
+      de: {
+        title: "Helix R-4",
+        rulesText:
+          "1 Aktion: Erhalte 3 Credits.\n\nÜberlastung: Beim Rezzen deines ICE im Runner-Run, derezze eigenes, nicht überlastetes ICE eines anderen Forts mit gedruckten Rezkosten ab 1: Spare diesen Betrag, höchstens 7 Credits (Rezpreis mindestens 0).\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("gain_two_credits"),
+            actionLabel: "Helix R-4: Erhalte 3 Credits",
           },
         ],
       },
@@ -57,7 +68,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 3,
+        rezCost: 6,
         trashCost: 3,
         advancementRequirement: null,
         agendaPoints: null,
@@ -94,7 +105,7 @@ export const cardSpec = {
           {
             kind: "gain_credits",
             recipient: "controller",
-            amount: 2,
+            amount: 3,
             visibility: "public",
           },
         ],
@@ -108,7 +119,7 @@ export const cardSpec = {
         timing: "during_runner_run",
         target: "installed_own_ice",
         donor: "active_rezzed_own_ice_on_other_target_fort",
-        maximumDiscount: 4,
+        maximumDiscount: 7,
         cost: {
           kind: "enter_maintenance",
           amount: 1,
@@ -132,7 +143,7 @@ export const cardSpec = {
         roleDetail: "installed_economy_engine",
         confidence: "high",
         rationale:
-          "An unconditional action gains two general credits. Preparation must pay its current rez and preserve scoring/defense reserves; future uses are a bounded survival forecast.",
+          "An unconditional action gains three general credits. Preparation must pay its current rez and preserve scoring/defense reserves; future uses are a bounded survival forecast.",
       },
     ],
     capabilities: [],

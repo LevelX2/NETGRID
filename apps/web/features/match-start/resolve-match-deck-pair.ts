@@ -63,7 +63,7 @@ export function matchDeckSlotIsEligible(
 
 type MatchDeckPairInput = MatchDeckCatalog & {
   participant: "participant_a" | "participant_b";
-  seed: string;
+  seed: string | undefined;
   slots: Record<Side, DeckSlotSelection>;
   savedFingerprints: Readonly<Record<string, string>>;
   needsAi: (side: Side) => boolean;
@@ -93,6 +93,7 @@ async function resolveSide(
     return { snapshot: await input.validateLocalDeck(deck) };
   }
   if (selection.source === "random_standard") {
+    if (input.seed === undefined) return { id: "random_standard" };
     const eligible = snapshots.filter((snapshot) =>
       playableInFormat(snapshot, input.rulesFormatId, input.needsAi(side)),
     );

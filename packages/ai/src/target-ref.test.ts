@@ -7,6 +7,13 @@ import {
 } from "./target-ref";
 
 describe("TargetRef v1", () => {
+  it("preserves internal separators and strips long padding on normalized IDs", () => {
+    const optionId = "!" + "_".repeat(50000) + "a__b c" + "_".repeat(50000);
+    expect(
+      buildTargetRef({ kind: "choice", choiceId: "pick", optionId }).identity,
+    ).toBe("choice:pick:a__b_c");
+  });
+
   it("keeps server targets stable", () => {
     expect(buildTargetRef({ kind: "server", serverId: "rd" })).toMatchObject({
       schemaVersion: "target-ref-v1",

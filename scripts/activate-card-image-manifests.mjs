@@ -4,10 +4,12 @@ import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { classifyPath } from "./check-release-product-boundary.mjs";
+import { browserDisplayAssetsSource } from "./lib/browser-display-assets.mjs";
 import { validateFullCardImage } from "../packages/card-images/src/full-card-encoding.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../", import.meta.url));
 const outputPath = "packages/runtime-data/src/display-assets.ts";
+const browserOutputPath = "data/card-assets/browser-display-assets.json";
 const languages = ["de", "en", "fr"];
 
 function requireBinding(condition, code, file, message) {
@@ -188,6 +190,69 @@ async function validateFamily(
       images.push({ file: imageFile, digest: face.sha256 });
     }
   }
+  return { assetDirectory, data: manifest };
+}
+
+function validateLocalizedCards(data, file) {
+  requireBinding(
+    Array.isArray(data.cards),
+    "CARD_IMAGE_LOCALIZED_INDEX_INVALID",
+    file,
+    "Deutsche Kartenanzeige fehlt.",
+  );
+  const ids = new Set();
+  const printings = new Set();
+  for (const card of data.cards) {
+    if (card?.displayOnly !== true) continue;
+    requireBinding(
+      Number.isSafeInteger(card.cardId) &&
+        card.cardId > 0 &&
+        typeof card.printingId === "string" &&
+        /^[a-z0-9_-]+$/.test(card.printingId) &&
+        !ids.has(card.cardId) &&
+        !printings.has(card.printingId) &&
+        typeof card.localizedTitle === "string" &&
+        card.localizedTitle.trim().length > 0 &&
+        card.rendered?.full === `rendered/full/${card.printingId}.webp`,
+      "CARD_IMAGE_LOCALIZED_INDEX_INVALID",
+      file,
+      "Ungültige deutsche Karten-, Titel- oder Bildbindung.",
+    );
+    ids.add(card.cardId);
+    printings.add(card.printingId);
+  }
+}
+
+async function writeGeneratedOutputs(root, outputs, check) {
+  const changed = [];
+  for (const output of outputs) {
+    let current;
+    try {
+      current = (
+        await readFile(path.join(root, output.file), "utf8")
+      ).replaceAll("\r\n", "\n");
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
+    if (current === output.source) continue;
+    requireBinding(!check, output.code, output.file, output.message);
+    changed.push(output);
+  }
+  const staged = [];
+  try {
+    // Prepare all outputs before publishing any of them. Validation or staging
+    // failures leave both existing bindings untouched; each rename is atomic.
+    for (const output of changed) {
+      const destination = path.join(root, output.file);
+      const temporary = `${destination}.${randomUUID()}.next`;
+      staged.push({ temporary, destination });
+      await writeFile(temporary, output.source, { flag: "wx" });
+    }
+    for (const { temporary, destination } of staged)
+      await rename(temporary, destination);
+  } finally {
+    for (const { temporary } of staged) await rm(temporary, { force: true });
+  }
 }
 
 function runtimeSource(families) {
@@ -228,37 +293,73 @@ export async function activateCardImageManifests({
     "scripts/release-product-boundary.json",
     "Produktklassifikationen fehlen.",
   );
-  await readJson(root, "data/card-assets/localized/de/cards.de.json");
+  requireBinding(
+    classifyPath(browserOutputPath, policy) === "product_optional",
+    "CARD_IMAGE_CLASSIFICATION_MISSING",
+    browserOutputPath,
+    "Der Browser-Bildindex ist nicht als Produktasset klassifiziert.",
+  );
+  const localizedFile = "data/card-assets/localized/de/cards.de.json";
+  const localizedDeCardSkinData = await readJson(root, localizedFile);
+  validateLocalizedCards(localizedDeCardSkinData, localizedFile);
   const cardIds = new Set();
   const printings = new Set();
   const images = [];
+  const fullCardImageCollections = [];
   for (const family of families)
-    await validateFamily(root, family, policy, cardIds, printings, images);
+    fullCardImageCollections.push(
+      await validateFamily(root, family, policy, cardIds, printings, images),
+    );
   const report = { files: images.length, decoded: 0 };
   await validateImages(root, images, report);
   onValidation?.(report);
-  const source = runtimeSource(families);
-  const current = (await readRequired(root, outputPath))
-    .toString("utf8")
-    .replaceAll("\r\n", "\n");
-  if (check) {
-    requireBinding(
-      current === source,
-      "CARD_IMAGE_IMPORTS_STALE",
-      outputPath,
-      "Laufzeitimporte weichen von der geprüften Konfiguration ab. Führe assets:activate aus.",
-    );
-  } else if (current !== source) {
-    const destination = path.join(root, outputPath);
-    const temporary = `${destination}.${randomUUID()}.next`;
-    try {
-      await writeFile(temporary, source, { flag: "wx" });
-      await rename(temporary, destination);
-    } finally {
-      await rm(temporary, { force: true });
-    }
-  }
+  await writeGeneratedOutputs(
+    root,
+    [
+      {
+        file: outputPath,
+        source: runtimeSource(families),
+        code: "CARD_IMAGE_IMPORTS_STALE",
+        message:
+          "Laufzeitimporte weichen von der geprüften Konfiguration ab. Führe assets:activate aus.",
+      },
+      {
+        file: browserOutputPath,
+        source: browserDisplayAssetsSource({
+          localizedDeCardSkinData,
+          fullCardImageCollections,
+        }),
+        code: "CARD_IMAGE_BROWSER_INDEX_STALE",
+        message:
+          "Browser-Bildindex weicht von den geprüften Manifesten ab. Führe assets:activate aus.",
+      },
+    ],
+    check,
+  );
   return { families: families.length, cards: cardIds.size };
+}
+
+// Family renderers produce DE/EN. French titles are finished separately with local Impact.
+export function retainFrenchEditions(previous, rendered, file) {
+  const prior = new Map(previous.cards.map((card) => [card.printingId, card]));
+  for (const card of rendered.cards) {
+    const source = prior.get(card.printingId);
+    requireBinding(
+      source?.cardId === card.cardId &&
+        source.fr &&
+        source.title.fr &&
+        (!source.printedSpecSHA256 ||
+          source.printedSpecSHA256 === card.printedSpecSHA256),
+      "CARD_IMAGE_FRENCH_SOURCE_CHANGED",
+      file,
+      `Französische Fassung für ${card.printingId} prüfen und neu setzen.`,
+    );
+    card.fr = source.fr;
+    card.title.fr = source.title.fr;
+  }
+  if (rendered.languages && !rendered.languages.includes("fr"))
+    rendered.languages.push("fr");
+  return rendered;
 }
 
 async function main(args) {
@@ -270,6 +371,21 @@ async function main(args) {
     null,
     "Erwartet: [--check | --render <Bildfamilie>].",
   );
+  // The covers are language-independent UI assets, without a card printing.
+  if (args[0] !== "--render" || args[1] === "set-covers") {
+    const { setCovers } = await readJson(
+      repositoryRoot,
+      "scripts/card-image-manifests.json",
+    );
+    const { processSetCovers } = await import("./lib/set-covers.mjs");
+    const count = await processSetCovers(
+      repositoryRoot,
+      setCovers,
+      args[0] === "--render",
+    );
+    process.stdout.write(`SET_COVERS_OK ${count}\n`);
+    if (args[0] === "--render") return;
+  }
   if (args[0] === "--render") {
     const family = (await readFamilies(repositoryRoot)).find(
       (entry) => entry.id === args[1],
@@ -280,6 +396,10 @@ async function main(args) {
       args[1],
       "Kein vollständiger Renderer für diese Bildfamilie hinterlegt.",
     );
+    const file = `data/card-assets/${family.id}/cards.images.json`;
+    const previous = family.languages.includes("fr")
+      ? await readJson(repositoryRoot, file)
+      : undefined;
     for (const rendererArgs of [[], ["--check"]]) {
       const result = spawnSync(
         process.execPath,
@@ -291,6 +411,16 @@ async function main(args) {
         "CARD_IMAGE_RENDER_FAILED",
         family.renderer,
         "Bildproduktion oder Quellenprüfung fehlgeschlagen; die Laufzeitimporte wurden nicht geändert.",
+      );
+    }
+    if (previous) {
+      const rendered = await readJson(repositoryRoot, file);
+      const data = retainFrenchEditions(previous, rendered, file);
+      const { writeCardImageAtomically } =
+        await import("../packages/card-images/src/full-card-encoding.ts");
+      await writeCardImageAtomically(
+        path.join(repositoryRoot, file),
+        Buffer.from(JSON.stringify(data, null, 2) + "\n"),
       );
     }
   }

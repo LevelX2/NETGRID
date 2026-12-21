@@ -19,6 +19,19 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Force d’intervention Kali",
+        rulesText:
+          "A: Infligez 2 dégâts physiques. N’utilisez cette capacité que si le Runner est tagué.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_damage",
+            ),
+            actionLabel: "Infliger 2 dégâts physiques",
+          },
+        ],
+      },
       de: {
         title: "Einsatzgruppe Kali",
         rulesText:

@@ -10,7 +10,15 @@ import {
   resetTokenFromLocation,
 } from "./account-client";
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
+import { AccountEmailForm } from "./AccountEmailForm";
+import { ServerUpdate } from "./ServerUpdate";
+import { RegistrationManager } from "./RegistrationManager";
 import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
+import { PortraitPicker } from "./PortraitPicker";
+import { PlayerIdentity } from "./PlayerPortrait";
+import { useProfilePortrait } from "../settings/ProfilePreferences";
+import { PreferenceStorageNotice } from "../settings/PreferenceStorageNotice";
+import { useProfileSections } from "./useProfileSections";
 
 export function AccountPanel({
   accountSession,
@@ -19,18 +27,24 @@ export function AccountPanel({
 }) {
   const locale = useLocale();
   const t = useTranslations("Account.panel");
+  const portraitId = useProfilePortrait();
   const [loginName, setLoginName] = useState("");
   const [password, setPassword] = useState("");
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [inviteToken, setInviteToken] = useState("");
+  const [inviteLogin, setInviteLogin] = useState("");
+  const [inviteDisplay, setInviteDisplay] = useState<string>();
   const [invitePassword, setInvitePassword] = useState("");
+  const [inviteRepeat, setInviteRepeat] = useState("");
   const [resetToken, setResetToken] = useState("");
   const [resetPassword, setResetPassword] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [adminLoginName, setAdminLoginName] = useState("");
-  const [adminDisplayName, setAdminDisplayName] = useState("");
-  const [issuedLink, setIssuedLink] = useState("");
+  const [issuedReset, setIssuedReset] = useState("");
+  const { section, storageIssues } = useProfileSections(
+    accountSession.session?.sessionId,
+  );
   const [profileName, setProfileName] = useState("");
   const [registrationName, setRegistrationName] = useState("");
   const [registrationLogin, setRegistrationLogin] = useState("");
@@ -38,8 +52,17 @@ export function AccountPanel({
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      setInviteToken(inviteTokenFromLocation(window.location.search));
-      setResetToken(resetTokenFromLocation(window.location.search));
+      const readInvite = () => {
+        setInviteToken(
+          inviteTokenFromLocation(window.location.search, window.location.hash),
+        );
+        setResetToken(
+          resetTokenFromLocation(window.location.search, window.location.hash),
+        );
+      };
+      readInvite();
+      window.addEventListener("hashchange", readInvite);
+      return () => window.removeEventListener("hashchange", readInvite);
     }
   }, []);
 
@@ -65,6 +88,7 @@ export function AccountPanel({
   }
 
   if (accountSession.account) {
+    const administration = section("administration");
     const submitPassword = async (event: FormEvent) => {
       event.preventDefault();
       if (await accountSession.changePassword(currentPassword, newPassword)) {
@@ -76,9 +100,14 @@ export function AccountPanel({
       <section className="accountPanel">
         <div className="accountPanelHeader">
           <div className="entryTitle">
-            <UserRound aria-hidden="true" size={22} />
+            {!portraitId && <UserRound aria-hidden="true" size={22} />}
             <p className="eyebrow">{t("signedIn")}</p>
-            <h2>{accountSession.account.displayName}</h2>
+            <h2>
+              <PlayerIdentity
+                portraitId={portraitId}
+                name={accountSession.account.displayName}
+              />
+            </h2>
           </div>
           <div className="accountHeaderActions">
             <span className="accountRoleBadge">
@@ -96,7 +125,13 @@ export function AccountPanel({
             </button>
           </div>
         </div>
-        <details className="accountSegment" open>
+        <PreferenceStorageNotice issues={storageIssues} />
+        <PortraitPicker
+          key={accountSession.account.accountId}
+          name={accountSession.account.displayName}
+          {...section("portrait")}
+        />
+        <details className="accountSegment" {...section("account")}>
           <summary>{t("account")}</summary>
           <div className="accountSegmentContent">
             <dl className="accountFacts">
@@ -121,21 +156,32 @@ export function AccountPanel({
             </dl>
           </div>
         </details>
-        <details className="accountSegment" open>
+        <details className="accountSegment" {...section("statistics")}>
           <summary>{t("statistics")}</summary>
           <div className="accountSegmentContent">
             <AccountStatisticsPanel
+              displayName={accountSession.account.displayName}
               accountId={accountSession.account.accountId}
             />
           </div>
         </details>
         {accountSession.error ? (
-          <p className="notice">{accountSession.error}</p>
+          <p className="notice" role="alert">
+            {accountSession.error}
+          </p>
         ) : null}
         {accountSession.accessPolicy?.mode !== "simple" ? (
-          <details className="accountSegment">
+          <details className="accountSegment" {...section("security")}>
             <summary>{t("security")}</summary>
             <div className="accountSegmentContent">
+              {accountSession.accessPolicy?.accountEmailMode &&
+              accountSession.accessPolicy.accountEmailMode !== "off" &&
+              accountSession.csrfToken ? (
+                <AccountEmailForm
+                  key={accountSession.account.accountId}
+                  csrfToken={accountSession.csrfToken}
+                />
+              ) : null}
               <div className="accountActions">
                 <button
                   className="button"
@@ -185,51 +231,51 @@ export function AccountPanel({
           </details>
         ) : null}
         {accountSession.account.role === "admin" &&
+          accountSession.session?.authStrength === "password" &&
+          accountSession.accessPolicy?.mode === "protected" && (
+            <a
+              className="accountBackendLink"
+              href="/maintenance/status"
+              target="_blank"
+              rel="noopener"
+            >
+              {t("backend")}
+            </a>
+          )}
+        {accountSession.account.role === "admin" &&
         accountSession.accessPolicy?.mode === "invite_only" ? (
-          <details className="accountSegment">
+          <details className="accountSegment" {...administration}>
             <summary>{t("administration")}</summary>
-            <div className="accountSegmentContent accountFormGrid">
-              <form
-                className="accountForm"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void accountSession
-                    .createInvite(adminLoginName, adminDisplayName)
-                    .then((created) => {
-                      if (created)
-                        setIssuedLink(
-                          `${window.location.origin}/?invite=${encodeURIComponent(created.inviteToken)}`,
-                        );
-                    });
-                }}
-              >
-                <h3>{t("inviteAccount")}</h3>
-                <label>
-                  {t("loginName")}
-                  <input
-                    onChange={(event) => setAdminLoginName(event.target.value)}
-                    required
-                    value={adminLoginName}
-                  />
-                </label>
-                <label>
-                  {t("displayName")}
-                  <input
-                    onChange={(event) =>
-                      setAdminDisplayName(event.target.value)
-                    }
-                    required
-                    value={adminDisplayName}
-                  />
-                </label>
-                <button
-                  className="button primary"
-                  disabled={accountSession.busy}
-                  type="submit"
+            {accountSession.session?.authStrength === "password" && (
+              <div className="accountSegmentContent">
+                <a
+                  className="accountBackendLink"
+                  href="/maintenance/status"
+                  target="_blank"
+                  rel="noopener"
                 >
-                  {t("createInviteLink")}
-                </button>
-              </form>
+                  {t("backend")}
+                </a>
+              </div>
+            )}
+            {accountSession.accessPolicy.webUpdatesEnabled &&
+              accountSession.session?.authStrength === "password" && (
+                <ServerUpdate
+                  visible={administration.open}
+                  csrfToken={accountSession.csrfToken}
+                />
+              )}
+            <RegistrationManager
+              key={accountSession.account.accountId}
+              visible={administration.open}
+              csrfToken={accountSession.csrfToken}
+              mailEnabled={
+                accountSession.required &&
+                accountSession.accessPolicy.invitationMailEnabled === true
+              }
+            />
+            <details className="accountSegmentContent">
+              <summary>{t("passwordReset")}</summary>
               <form
                 className="accountForm"
                 onSubmit={(event) => {
@@ -237,14 +283,10 @@ export function AccountPanel({
                   void accountSession
                     .createReset(adminLoginName)
                     .then((created) => {
-                      if (created)
-                        setIssuedLink(
-                          `${window.location.origin}/?reset=${encodeURIComponent(created.resetToken)}`,
-                        );
+                      setIssuedReset(created?.resetToken ?? "");
                     });
                 }}
               >
-                <h3>{t("passwordReset")}</h3>
                 <label>
                   {t("loginName")}
                   <input
@@ -262,14 +304,32 @@ export function AccountPanel({
                   {t("createResetLink")}
                 </button>
               </form>
-            </div>
+              {issuedReset && (
+                <div className="accountIssuedLink">
+                  <label>
+                    {t("oneTimeLink")}
+                    <input
+                      readOnly
+                      value={
+                        window.location.origin +
+                        "/#reset=" +
+                        encodeURIComponent(issuedReset)
+                      }
+                      onFocus={(event) => event.target.select()}
+                    />
+                  </label>
+                  <label>
+                    {t("resetCode")}
+                    <input
+                      readOnly
+                      value={issuedReset}
+                      onFocus={(event) => event.target.select()}
+                    />
+                  </label>
+                </div>
+              )}
+            </details>
           </details>
-        ) : null}
-        {issuedLink ? (
-          <label className="accountIssuedLink">
-            {t("oneTimeLink")}
-            <input readOnly value={issuedLink} />
-          </label>
         ) : null}
       </section>
     );
@@ -284,13 +344,36 @@ export function AccountPanel({
   };
   const submitInvite = async (event: FormEvent) => {
     event.preventDefault();
-    if (await accountSession.acceptInvite(inviteToken, invitePassword))
+    if (invitePassword !== inviteRepeat) return;
+    if (
+      await accountSession.acceptInvite(
+        inviteToken.trim(),
+        inviteLogin.trim(),
+        (inviteDisplay ?? inviteLogin).trim(),
+        invitePassword,
+      )
+    ) {
       setInvitePassword("");
+      setInviteRepeat("");
+      setInviteLogin("");
+      setInviteDisplay(undefined);
+      setInviteToken("");
+      const url = new URL(window.location.href);
+      if (url.hash.startsWith("#invite=")) url.hash = "";
+      url.searchParams.delete("invite");
+      window.history.replaceState(window.history.state, "", url);
+    }
   };
   const submitReset = async (event: FormEvent) => {
     event.preventDefault();
-    if (await accountSession.acceptReset(resetToken, resetPassword))
+    if (await accountSession.acceptReset(resetToken.trim(), resetPassword)) {
       setResetPassword("");
+      setResetToken("");
+      const url = new URL(window.location.href);
+      if (url.hash.startsWith("#reset=")) url.hash = "";
+      url.searchParams.delete("reset");
+      window.history.replaceState(window.history.state, "", url);
+    }
   };
   const submitProfile = async (event: FormEvent) => {
     event.preventDefault();
@@ -321,7 +404,9 @@ export function AccountPanel({
         </div>
         <p className="muted">{t("simpleModeHelp")}</p>
         {accountSession.error ? (
-          <p className="notice">{accountSession.error}</p>
+          <p className="notice" role="alert">
+            {accountSession.error}
+          </p>
         ) : null}
         <div className="accountActions">
           {accountSession.profiles.map((profile) => (
@@ -376,9 +461,11 @@ export function AccountPanel({
         </div>
       </div>
       {accountSession.error ? (
-        <p className="notice">{accountSession.error}</p>
+        <p className="notice" role="alert">
+          {accountSession.error}
+        </p>
       ) : null}
-      <details className="accountSegment" open>
+      <details className="accountSegment" open={!inviteToken && !resetToken}>
         <summary>{t("guestAndLogin")}</summary>
         <div className="accountSegmentContent">
           <p className="muted">{t("guestHelp")}</p>
@@ -505,6 +592,30 @@ export function AccountPanel({
                 />
               </label>
               <label>
+                {t("loginName")}
+                <input
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  required
+                  minLength={3}
+                  maxLength={32}
+                  value={inviteLogin}
+                  onChange={(event) => setInviteLogin(event.target.value)}
+                />
+              </label>
+              <small>{t("inviteNameHelp")}</small>
+              <label>
+                {t("displayName")}
+                <input
+                  autoComplete="nickname"
+                  required
+                  maxLength={60}
+                  value={inviteDisplay ?? inviteLogin}
+                  onChange={(event) => setInviteDisplay(event.target.value)}
+                />
+              </label>
+              <label>
                 {t("newPassword")}
                 <input
                   autoComplete="new-password"
@@ -515,10 +626,26 @@ export function AccountPanel({
                   value={invitePassword}
                 />
               </label>
+              <label>
+                {t("repeatPassword")}
+                <input
+                  autoComplete="new-password"
+                  type="password"
+                  required
+                  minLength={15}
+                  value={inviteRepeat}
+                  onChange={(event) => setInviteRepeat(event.target.value)}
+                />
+              </label>
+              {inviteRepeat && inviteRepeat !== invitePassword && (
+                <small role="alert">{t("passwordMismatch")}</small>
+              )}
               <small>{t("inviteHelp")}</small>
               <button
                 className="button primary"
-                disabled={accountSession.busy}
+                disabled={
+                  accountSession.busy || inviteRepeat !== invitePassword
+                }
                 type="submit"
               >
                 {t("activateAccount")}
@@ -527,8 +654,8 @@ export function AccountPanel({
           </div>
         </details>
       ) : null}
-      {resetToken && accountSession.accessPolicy?.mode !== "protected" ? (
-        <details className="accountSegment" open>
+      {accountSession.accessPolicy.mode === "invite_only" ? (
+        <details className="accountSegment" open={Boolean(resetToken)}>
           <summary>{t("resetPassword")}</summary>
           <div className="accountSegmentContent">
             <form

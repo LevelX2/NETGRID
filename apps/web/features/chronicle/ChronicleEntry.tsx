@@ -18,7 +18,7 @@ import {
   type ChronicleCategory,
   type ChronicleIcon as ChronicleIconKind,
   type ChronicleItem,
-} from "../../app/chronicle";
+} from "./chronicle";
 import { TurnActionBadge } from "../actions/TurnActionBadge";
 import { CreditText } from "../credits/CreditAmount";
 import {
@@ -109,7 +109,7 @@ export function ChronicleEntry({
           />
         ) : null}
       </div>
-      <div className="chronicleContent">
+      <div className="chronicleContent" data-read-key={item.id}>
         <div className="chronicleTopLine">
           <strong>
             <ChronicleText

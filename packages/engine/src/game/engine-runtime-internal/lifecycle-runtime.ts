@@ -1,9 +1,42 @@
+import { skipDepartedFortRootAccess } from "../access/breach-state";
+import { noteFortTrashDamage } from "../run/fort-trash-damage";
+import { settleArchiveServiceForTrash } from "../state/archive-service";
+import { discardHandCard } from "../state/zone-mutation";
+import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
+import {
+  armedFortProtectionTrash,
+  resolveFortProtectionAfterRunnerTrash,
+  runnerTrashBlockedInFort,
+} from "../run/fort-trash-protection";
+import {
+  activeResourceControlIds,
+  RESOURCE_CONTROL_DISCARD_SOURCE,
+  resolveResourceControlDiscard,
+  resolveResourceControlForDraw,
+} from "../corp/resource-control-draw";
+import {
+  recordRunnerHardwareTrashReplacement,
+  runnerHardwareTrashReplacement,
+} from "../install/runner-hardware-trash-replacement";
+import {
+  recordRunnerCorpTrashProhibition,
+  runnerCorpTrashProhibition,
+} from "../install/runner-corp-trash-prohibition";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { isRunnerTerritory } from "../turn/runner-territory";
+import {
+  queueDamageControlIceTrash,
+  queueDamageControlPublicity,
+} from "../corp/damage-control-reactions";
+import { awardActualRunnerCorpTrash } from "../economy/runner-corp-trash-reward";
 import {
   trashRunnerInstalledProgram,
   runnerProgramUsesMemory,
   runnerInstalledProgramMemoryCost,
 } from "../state/runner-program-trash";
-import type { RandomHqDiscardContext } from "@netgrid/shared";
+import { recordCorpRootDeparture } from "../install/corp-root-departure";
+import { recordRunnerLicenseCorpTrash } from "../install/runner-license-trash";
+import type { RandomHqDiscardContext, Side } from "@netgrid/shared";
 import { snapshotPersistentTrashCostModifiersForSource } from "../../ability-engine/trash-cost-lifecycle";
 import type {
   CardDefinitionId,
@@ -45,14 +78,7 @@ export function createLifecycleRuntime(
         "HQ discard selection missing.",
       );
       available.splice(selectedIndex, 1);
-      deps.removeFromAllZones(state, cardId);
-      state.corp.archives.push(cardId);
-      state.cardInstances[cardId] = {
-        ...deps.mustInstance(state.cardInstances, cardId),
-        faceup: false,
-        rezzed: false,
-        zone: { side: "corp", zone: "archives" },
-      };
+      discardHandCard(state, "corp", cardId);
       discarded.push(cardId);
     }
     return discarded;
@@ -68,7 +94,15 @@ export function createLifecycleRuntime(
     state: GameState,
     cardId: CardInstanceId,
     legalAction?: LegalAction,
+    trashController?: Side | "system",
   ): void {
+    const actor = trashController ?? legalAction?.side ?? state.activeSide;
+    if (actor === "corp" && isRunnerTerritory(state, cardId)) return;
+    const shield = runnerCorpTrashProhibition(state, cardId, actor);
+    if (shield) {
+      recordRunnerCorpTrashProhibition(state, legalAction, shield, cardId);
+      return;
+    }
     const definition = deps.definitionFor(state, cardId);
     const sourceInstance = deps.mustInstance(state.cardInstances, cardId);
     if (
@@ -76,7 +110,7 @@ export function createLifecycleRuntime(
       (state.runner.rig.programs.includes(cardId) &&
         sourceInstance.installedAsRunnerProgram)
     ) {
-      trashRunnerInstalledProgram(state, cardId);
+      trashRunnerInstalledProgram(state, cardId, actor);
       return;
     }
     if (definition.type !== "hardware" && definition.type !== "resource")
@@ -86,6 +120,7 @@ export function createLifecycleRuntime(
         ? state.runner.rig.hardware
         : state.runner.rig.resources;
     if (!rig.includes(cardId)) return;
+    const replacement = runnerHardwareTrashReplacement(state, cardId);
     deps.executeCardImplementationLifecycleEffects(
       deps.cardImplementationRuntimeDeps,
       state,
@@ -95,7 +130,11 @@ export function createLifecycleRuntime(
       "on_leave_play",
     );
     const microtechBackedIds = microtechHostedProgramIds(state, cardId);
-    for (const hostedId of deps.hostedCardsOn(state, cardId)) {
+    // An ordered host departs as a whole; no parked program is promoted
+    // transiently while its common host is being trashed.
+    for (const hostedId of sourceInstance.orderedHostedProgramIds?.length
+      ? []
+      : deps.hostedCardsOn(state, cardId)) {
       const hostedDefinition = deps.definitionFor(state, hostedId);
       if (microtechBackedIds.includes(hostedId))
         trashMicrotechBackedProgram(state, hostedId);
@@ -106,7 +145,12 @@ export function createLifecycleRuntime(
       state.cardInstances,
       cardId,
     );
-    const { hostedOn: _hostedOn, ...withoutHost } = instanceAfterLifecycle;
+    const {
+      hostedOn: _hostedOn,
+      orderedHostedProgramIds: _ordered,
+      ...withoutHost
+    } = instanceAfterLifecycle;
+    void _ordered;
     void _hostedOn;
     deps.removeFromAllZones(state, cardId);
     if (
@@ -118,26 +162,69 @@ export function createLifecycleRuntime(
         0,
         state.runner.memoryLimit - (definition.memoryLimitBonus ?? 0),
       );
-    state.runner.heap.push(cardId);
+    const destination = replacement ? "grip" : "heap";
+    state.runner[destination].push(cardId);
     state.cardInstances[cardId] = {
       ...withoutHost,
       faceup: true,
       rezzed: true,
-      zone: { side: "runner", zone: "heap" },
+      zone: { side: "runner", zone: destination },
     };
     deps.clearCardCounters(state, cardId);
     clearDepartedBreakerStrength(state, cardId);
+    if (!replacement)
+      settleArchiveServiceForTrash(state,state.cardInstances[cardId],actor);
+    if (replacement)
+      recordRunnerHardwareTrashReplacement(
+        state,
+        legalAction,
+        replacement,
+        cardId,
+        sourceInstance.faceup === true,
+      );
+    else if (definition.type === "hardware")
+      recordRunnerHardwareCollateralAfterTrash(state, cardId, definition.id);
+    if (definition.type === "resource")
+      recordRunnerLicenseCorpTrash(
+        state,
+        cardId,
+        trashController ?? legalAction?.side ?? state.activeSide,
+      );
+  }
+
+  function recordRunnerHardwareCollateralAfterTrash(
+    state: GameState,
+    sourceId: CardInstanceId,
+    sourceDefinitionId: CardDefinitionId,
+  ): void {
+    const rule =
+      cardImplementationForDefinitionId(
+        sourceDefinitionId,
+      )?.runnerHardwareCollateralOnTrash;
+    if (rule?.kind === "trash_decks_and_non_cybernetic_hardware")
+      (state.pendingRunnerHardwareTrashCollateral ??= []).push({
+        sourceId,
+        sourceDefinitionId,
+      });
   }
 
   function trashRunnerInstalledCardsToHeapBatch(
     state: GameState,
     cardIds: readonly CardInstanceId[],
     legalAction?: LegalAction,
+    trashController?: Side | "system",
   ): void {
     const uniqueIds = [...new Set(cardIds)];
     if (uniqueIds.length !== cardIds.length)
       throw new Error("Ein Batch-Trash darf eine Karte nur einmal enthalten.");
-    const snapshots = uniqueIds.map((cardId) => {
+    const actor = trashController ?? legalAction?.side ?? state.activeSide;
+    const allowed = uniqueIds.filter((cardId) => {
+      const shield = runnerCorpTrashProhibition(state, cardId, actor);
+      if (!shield) return true;
+      recordRunnerCorpTrashProhibition(state, legalAction, shield, cardId);
+      return false;
+    });
+    const snapshots = allowed.map((cardId) => {
       const definition = deps.definitionFor(state, cardId);
       if (
         definition.type !== "hardware" &&
@@ -159,6 +246,7 @@ export function createLifecycleRuntime(
         cardId,
         definition,
         instance: deps.mustInstance(state.cardInstances, cardId),
+        replacement: runnerHardwareTrashReplacement(state, cardId),
         hostedIds: deps.hostedCardsOn(state, cardId),
         microtechBackedIds: microtechHostedProgramIds(state, cardId),
         programMemoryCost:
@@ -171,17 +259,49 @@ export function createLifecycleRuntime(
 
     // The selected cards leave play as one batch before any leave-play,
     // hosted-card, memory, or other consequential processing begins.
-    for (const snapshot of snapshots) {
-      const { hostedOn: _hostedOn, ...withoutHost } = snapshot.instance;
+    // Clear ordered hosts in the simultaneous zone-move stage first. A
+    // separately targeted active child is then already removed as collateral.
+    const hostFirst = snapshots
+      .slice()
+      .sort(
+        (a, b) =>
+          Number(!!b.instance.orderedHostedProgramIds?.length) -
+          Number(!!a.instance.orderedHostedProgramIds?.length),
+      );
+    const orderedHostCollateral = new Set<CardInstanceId>();
+    for (const snapshot of hostFirst) {
+      if (orderedHostCollateral.has(snapshot.cardId)) continue;
+      const siblingPrograms = snapshot.instance.orderedHostedProgramIds?.length
+        ? state.runner.rig.programs.slice()
+        : undefined;
+      const {
+        hostedOn: _hostedOn,
+        orderedHostedProgramIds: _ordered,
+        ...withoutHost
+      } = snapshot.instance;
+      void _ordered;
       void _hostedOn;
       deps.removeFromAllZones(state, snapshot.cardId);
-      state.runner.heap.push(snapshot.cardId);
+      for (const id of siblingPrograms ?? [])
+        if (state.runner.heap.includes(id)) orderedHostCollateral.add(id);
+      const destination = snapshot.replacement ? "grip" : "heap";
+      state.runner[destination].push(snapshot.cardId);
       state.cardInstances[snapshot.cardId] = {
         ...withoutHost,
         faceup: true,
         rezzed: true,
-        zone: { side: "runner", zone: "heap" },
+        zone: { side: "runner", zone: destination },
       };
+      if (!snapshot.replacement)
+        settleArchiveServiceForTrash(state,deps.mustInstance(state.cardInstances,snapshot.cardId),actor);
+      if (snapshot.replacement)
+        recordRunnerHardwareTrashReplacement(
+          state,
+          legalAction,
+          snapshot.replacement,
+          snapshot.cardId,
+          snapshot.instance.faceup === true,
+        );
       deps.clearCardCounters(state, snapshot.cardId);
       clearDepartedBreakerStrength(state, snapshot.cardId);
     }
@@ -212,12 +332,29 @@ export function createLifecycleRuntime(
           state.runner.memoryLimit -
             (snapshot.definition.memoryLimitBonus ?? 0),
         );
-      if (snapshot.programMemoryCost > 0)
+      if (
+        snapshot.programMemoryCost > 0 &&
+        !orderedHostCollateral.has(snapshot.cardId)
+      )
         state.runner.memoryUsed = Math.max(
           0,
           state.runner.memoryUsed - snapshot.programMemoryCost,
         );
     }
+    for (const snapshot of snapshots)
+      if (snapshot.definition.type === "resource")
+        recordRunnerLicenseCorpTrash(
+          state,
+          snapshot.cardId,
+          trashController ?? legalAction?.side ?? state.activeSide,
+        );
+    for (const snapshot of snapshots)
+      if (snapshot.definition.type === "hardware" && !snapshot.replacement)
+        recordRunnerHardwareCollateralAfterTrash(
+          state,
+          snapshot.cardId,
+          snapshot.definition.id,
+        );
   }
 
   function returnRunnerInstalledCardToGrip(
@@ -243,8 +380,9 @@ export function createLifecycleRuntime(
       cardId,
       "on_leave_play",
     );
-    for (const hostedId of deps.hostedCardsOn(state, cardId))
-      trashRunnerInstalledCardToHeap(state, hostedId, legalAction);
+    if (!state.cardInstances[cardId]?.orderedHostedProgramIds?.length)
+      for (const hostedId of deps.hostedCardsOn(state, cardId))
+        trashRunnerInstalledCardToHeap(state, hostedId, legalAction, "system");
     moveRunnerInstalledCardToDestination(state, cardId, "removed_from_game");
   }
 
@@ -279,10 +417,12 @@ export function createLifecycleRuntime(
     ) {
       const {
         hostedOn: _hostedOn,
+        orderedHostedProgramIds: _ordered,
         installedAsRunnerProgram: _installedAsRunnerProgram,
         ...withoutHost
       } = sourceInstance;
       void _hostedOn;
+      void _ordered;
       void _installedAsRunnerProgram;
       deps.removeFromAllZones(state, cardId);
       removedFromGameZone(state).push(cardId);
@@ -304,8 +444,13 @@ export function createLifecycleRuntime(
       state.cardInstances,
       cardId,
     );
-    const { hostedOn: _hostedOn, ...withoutHost } = instanceAfterLifecycle;
+    const {
+      hostedOn: _hostedOn,
+      orderedHostedProgramIds: _ordered,
+      ...withoutHost
+    } = instanceAfterLifecycle;
     void _hostedOn;
+    void _ordered;
     deps.removeFromAllZones(state, cardId);
     state.runner.grip.push(cardId);
     state.cardInstances[cardId] = {
@@ -351,8 +496,29 @@ export function createLifecycleRuntime(
     state: GameState,
     cardId: CardInstanceId,
     legalAction?: LegalAction,
-    visibility?: "preserve",
+    visibility?: "preserve" | "overwrite",
+    attribution: "direct" | "rule" | "corp_rule" = "direct",
   ): void {
+    const wasInArchives = state.corp.archives.includes(cardId);
+    const archiveServiceActor = attribution === "corp_rule" ? "corp" :
+      attribution === "rule" ? "system" : legalAction?.side ?? state.activeSide;
+    const actualRunnerTrash =
+      attribution === "direct" &&
+      visibility !== "overwrite" &&
+      legalAction?.side === "runner" &&
+      !state.corp.archives.includes(cardId);
+    if (actualRunnerTrash) assertRunnerMayTrashCorpCards(state);
+    if (actualRunnerTrash && runnerTrashBlockedInFort(state, cardId))
+      throw Error("runner_trash_blocked_in_fort");
+    const fortProtection = actualRunnerTrash
+      ? armedFortProtectionTrash(state, cardId)
+      : undefined;
+    if (
+      actualRunnerTrash &&
+      legalAction &&
+      queueDamageControlIceTrash(state, cardId, legalAction, visibility)
+    )
+      return;
     snapshotPersistentTrashCostModifiersForSource(state, cardId, legalAction);
     for (const hostedId of deps.hostedCardsOn(state, cardId)) {
       const hostedInstance = deps.mustInstance(state.cardInstances, hostedId);
@@ -361,7 +527,8 @@ export function createLifecycleRuntime(
           state,
           hostedId,
           legalAction,
-          visibility,
+          visibility === "overwrite" ? "preserve" : visibility,
+          "rule",
         );
     }
     const instance = deps.mustInstance(state.cardInstances, cardId);
@@ -370,6 +537,9 @@ export function createLifecycleRuntime(
       instance.zone.side === "corp" && instance.zone.zone === "serverRoot"
         ? instance.zone.serverId
         : undefined;
+    const trashFort = instance.zone.side === "corp" &&
+      (instance.zone.zone === "serverRoot" || instance.zone.zone === "serverIce")
+      ? instance.zone.serverId : undefined;
     const leavesFortCapacityModifier = deps
       .leavePlayCleanupImplementationsForCard(state, cardId)
       .some(
@@ -377,10 +547,25 @@ export function createLifecycleRuntime(
           cleanup.kind === "trash_agenda_or_node_if_fort_over_capacity" &&
           cleanup.target === "agenda_or_node_inside_same_fort",
       );
-    const { hostedOn: _hostedOn, ...withoutHost } = instance;
-    void _hostedOn;
-    const faceup = visibility === "preserve" ? instance.faceup : true;
+    if (
+      legalAction &&
+      sourceServerId &&
+      (visibility === "overwrite" || actualRunnerTrash)
+    ) {
+      recordCorpRootDeparture(
+        state,
+        cardId,
+        visibility === "overwrite" ? "overwrite" : "runner_trash",
+      );
+    }
+    const faceup = visibility ? instance.faceup : true;
     deps.removeFromAllZones(state, cardId);
+    // Copy only after the canonical departure clears installation-bound receipts.
+    const { hostedOn: _hostedOn, ...withoutHost } = deps.mustInstance(
+      state.cardInstances,
+      cardId,
+    );
+    void _hostedOn;
     delete withoutHost.publiclyKnownInstallation;
     state.corp.archives.push(cardId);
     state.cardInstances[cardId] = {
@@ -390,6 +575,19 @@ export function createLifecycleRuntime(
       zone: { side: "corp", zone: "archives" },
     };
     deps.clearCardCounters(state, cardId);
+    if (!wasInArchives)
+      settleArchiveServiceForTrash(state,state.cardInstances[cardId],archiveServiceActor);
+    if (actualRunnerTrash && legalAction) {
+      if (trashFort) noteFortTrashDamage(state, cardId, trashFort);
+      if (fortProtection)
+        resolveFortProtectionAfterRunnerTrash(
+          state,
+          fortProtection,
+          legalAction,
+        );
+      awardActualRunnerCorpTrash(state, cardId, definition, legalAction);
+      queueDamageControlPublicity(state, cardId);
+    }
     if (sourceServerId && leavesFortCapacityModifier) {
       cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay(
         state,
@@ -511,7 +709,14 @@ export function createLifecycleRuntime(
         fortAgendaNodeCountBeforeCleanup: mainCardCount,
       };
     }
-    trashCorpInstalledCardToArchives(state, targetId, legalAction);
+    trashCorpInstalledCardToArchives(
+      state,
+      targetId,
+      legalAction,
+      undefined,
+      "corp_rule",
+    );
+    skipDepartedFortRootAccess(state, server.id, targetId);
   }
 
   function resolveFortCapacityCleanupChoice(
@@ -698,9 +903,13 @@ export function createLifecycleRuntime(
         return summary;
       }
 
+      if (resolveResourceControlForDraw(state, sequence)) return summary;
+
       if (sequence.remainingDrawCount <= 0 || state.runner.stack.length <= 0) {
         const crashSourceId = sequence.crashEverettSourceCardId;
-        const drawnCardIds = sequence.drawnCardIds.slice();
+        const drawnCardIds = sequence.drawnCardIds.filter((id) =>
+          state.runner.grip.includes(id),
+        );
         const originActionId = sequence.originActionId;
         delete state.runnerDrawSequence;
         if (crashSourceId && drawnCardIds.length > 0) {
@@ -732,6 +941,9 @@ export function createLifecycleRuntime(
       }
       sequence.remainingDrawCount -= 1;
       sequence.drawnCardIds.push(cardId);
+      const licenseDraw = state.pendingRunnerLicenseCorpTrash?.[0];
+      if (licenseDraw?.drawSequenceId === sequence.sequenceId)
+        licenseDraw.drawnCount = sequence.drawnCardIds.length;
       const drawInstall = state.pendingRunnerDrawInstall;
       if (
         drawInstall?.stage === "drawing" &&
@@ -752,6 +964,9 @@ export function createLifecycleRuntime(
         avoidanceDraw.drawnCount = sequence.drawnCardIds.length;
       summary.drawnCount += 1;
       (summary.drawnCardIds ??= []).push(cardId);
+      const resourceControl = activeResourceControlIds(state);
+      if (resourceControl.length)
+        sequence.resourceControlSources = resourceControl;
       sequence.currentDrawTaxSourceIds = deps.drawTaxSourceIds(state);
       sequence.currentDrawTaxSourceIndex = 0;
       sequence.preDrawRezWindowPassed = false;
@@ -847,7 +1062,8 @@ export function createLifecycleRuntime(
     if (
       drawAmount > 0 &&
       (deps.drawTaxSourceIds(state).length > 0 ||
-        affordableUnrezzedDrawTaxSourceIds(state).length > 0)
+        affordableUnrezzedDrawTaxSourceIds(state).length > 0 ||
+        activeResourceControlIds(state).length > 0)
     ) {
       state.runnerDrawSequence = {
         sequenceId: state.stateVersion + 1,
@@ -890,6 +1106,15 @@ export function createLifecycleRuntime(
     const sequence = state.runnerDrawSequence;
     if (!choice || !sequence)
       throw new Error("Es ist keine City-Surveillance-Choice offen.");
+    if (choice.source.startsWith(RESOURCE_CONTROL_DISCARD_SOURCE)) {
+      resolveResourceControlDiscard(state, legalAction, playerAction, sequence);
+      const continuationSummary = continueRunnerDrawSequence(state);
+      legalAction.payload = {
+        ...(legalAction.payload ?? {}),
+        ...runnerDrawContinuationPayload(state, continuationSummary),
+      };
+      return;
+    }
     if (choice.source.startsWith("runner_draw.draw_tax_rez:")) {
       resolveRunnerDrawTaxRezChoice(state, legalAction, playerAction, choice);
       return;
@@ -979,6 +1204,26 @@ export function createLifecycleRuntime(
       runnerCreditsAfter: state.runner.credits,
       runnerTagsAfter: state.runner.tags,
       ...runnerDrawContinuationPayload(state, continuationSummary),
+    };
+  }
+
+  function resumeResourceControlAfterCreditReplacement(
+    state: GameState,
+    legalAction: LegalAction,
+  ): void {
+    const sequence = state.runnerDrawSequence;
+    if (
+      !sequence?.resourceControlAwaitingCreditReplacement ||
+      state.pendingChoice ||
+      state.eventModificationWindow ||
+      state.pendingCorpCreditGainReplacement
+    )
+      return;
+    delete sequence.resourceControlAwaitingCreditReplacement;
+    const summary = continueRunnerDrawSequence(state);
+    legalAction.payload = {
+      ...(legalAction.payload ?? {}),
+      ...runnerDrawContinuationPayload(state, summary),
     };
   }
 
@@ -1204,6 +1449,7 @@ export function createLifecycleRuntime(
     drawRunnerCards,
     resolveCrashEverettDrawChoice,
     resolveRunnerDrawSequenceChoice,
+    resumeResourceControlAfterCreditReplacement,
     resumeRunnerDrawSequenceAfterTagPrevention,
   };
 }

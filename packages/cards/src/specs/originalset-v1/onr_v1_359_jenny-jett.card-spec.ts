@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Once per run on this fort, when Runner passes its last ice or starts a run on it with no ice, you may install ice from HQ in its innermost position. Pay [1] per ice already on the fort. Runner is now approaching the new ice.",
     localizations: {
+      fr: {
+        title: "Jenny Jett",
+        rulesText:
+          "Une fois par piratage de ce fort, lorsque le Runner franchit sa dernière glace ou commence à le pirater alors qu’aucune glace ne le protège, vous pouvez installer une glace du HQ à la position la plus intérieure. Payez [1] par glace qui protège déjà le fort. Le Runner approche maintenant de la nouvelle glace.",
+      },
       de: {
         title: "Jenny Jett",
         rulesText:

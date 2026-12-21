@@ -91,6 +91,15 @@ it.each([11, 10])(
     expect(result.timeoutUsed).toBe(false);
     const pf = result.decisionDebug!.planFirstDecision!;
     expect(pf.selectedPlan!.moduleId).toBe("runner.resource_lifecycle");
+    const plan = pf.turnPlanning!;
+    const line = plan.consideredLines?.find(
+      (entry) => entry.lineId === plan.selectedLine.lineId,
+    );
+    expect(line?.firstActionId).toBe(actionId);
+    expect(line?.projectedEndState).toMatchObject({
+      creditMinimum: credits - 10,
+      creditMaximum: credits - 10,
+    });
     expect(pf.leafExecutorInstanceId).toBe(pf.rootPlanInstanceId);
     expect(pf.route).toMatchObject({
       actionId,
@@ -121,6 +130,14 @@ it("keeps an immediately unpayable lifecycle action out of the executable plan",
   }
   const { input, result } = choose(cp);
   expect(result.actionId).toBe(ordinaryEndTurn(input));
+  const plan = result.decisionDebug!.planFirstDecision!.turnPlanning!;
+  const line = plan.consideredLines?.find(
+    (entry) => entry.lineId === plan.selectedLine.lineId,
+  );
+  expect(line?.projectedEndState).toMatchObject({
+    creditMinimum: 9,
+    creditMaximum: 9,
+  });
   expect(result.decisionDebug!.planFirstDecision!.selectedPlan!.moduleId).toBe(
     "runner.complete_turn",
   );

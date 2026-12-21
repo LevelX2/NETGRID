@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,7 +15,10 @@ import {
 } from "../../../tests/maintenance-window/hourglass/fixture";
 import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import { printedSubroutineModeOptionPresentation } from "../features/actions/printed-subroutine-mode-presentation";
-import { actionPresentationText } from "../i18n/action-presentation";
+import {
+  actionPresentationText,
+  actionPresentationNoun,
+} from "../i18n/action-presentation";
 import {
   formatChronicleEvent,
   shouldSuppressChronicleEventItem,
@@ -46,6 +50,7 @@ it.each(["de", "en", "fr"] as const)(
     for (const clicks of [0, 3]) {
       const f = fixture(clicks);
       const opened = openModes(f.state);
+      expect(opened.runner.clicks).toBe(Math.max(0, clicks - 1));
       const choice = getPlayerView(opened, "corp").pendingChoice!;
       const numericChoice = buildMatchPlayerOffer(
         getPlayerView(opened, "corp"),
@@ -53,15 +58,26 @@ it.each(["de", "en", "fr"] as const)(
       for (const shown of [choice, numericChoice]) {
         const normal = printedSubroutineModeOptionPresentation(
           shown,
-          shown.options[0]!,
+          shown.options.find(
+            (o) =>
+              o.subroutineModePresentation?.subroutine.type ===
+              "runner_lose_credits",
+          )!,
           locale,
         )!;
         expect(normal.overload).toBe(false);
-        expect(normal.tooltip).toMatch(/1/);
-        expect(normal.tooltip).not.toMatch(/credit|Credit|crédit/);
+        expect(normal.tooltip).toBe(
+          actionPresentationText(locale, "choicePrintedRunnerLosesCredits", {
+            amount: 2,
+            credits: actionPresentationNoun(locale, "credit", 2),
+          }),
+        );
         const peak = printedSubroutineModeOptionPresentation(
           shown,
-          shown.options[1]!,
+          shown.options.find(
+            (o) =>
+              o.subroutineModePresentation?.subroutine.type === "end_the_run",
+          )!,
           locale,
         )!;
         expect(peak.overload).toBe(true);
@@ -73,9 +89,7 @@ it.each(["de", "en", "fr"] as const)(
         let state = choose(opened, mode);
         const outcome =
           mode === "normal"
-            ? translate("details.modeActionsLost", {
-                amount: Math.min(1, clicks),
-              })
+            ? translate("details.modeCreditsLost", { amount: 2 })
             : translate("details.modeRunEnded");
         const resolved = state;
         if (mode === "maintenance") {
@@ -103,31 +117,40 @@ it.each(["de", "en", "fr"] as const)(
           expect(begun).toContain(source);
           expect(chosen).toContain(source);
           expect(chosen).toContain(outcome);
-          const view = getPlayerView(state, side);
-          const html = renderToStaticMarkup(
-            <IntlProvider
-              locale={locale}
-              messages={messages[locale]}
-              timeZone="UTC"
-            >
-              <ChroniclePanel
-                events={view.publicEvents.slice(f.state.eventLog.length)}
-                side={side}
-                cardDetailsById={{}}
-                cardPresentationsById={presentations}
-                displayMode="text-card"
-                detailMode="simple"
-                cardLanguage="en"
-                onFocusCard={() => {}}
-              />
-            </IntlProvider>,
-          );
-          const rendered = html.replace(/<[^>]*>/g, "");
+          const render = (snapshot: typeof state) => {
+            const view = getPlayerView(snapshot, side);
+            const html = renderToStaticMarkup(
+              <IntlProvider
+                locale={locale}
+                messages={messages[locale]}
+                timeZone="UTC"
+              >
+                <ChroniclePanel
+                  events={view.publicEvents.slice(f.state.eventLog.length)}
+                  side={side}
+                  cardDetailsById={{}}
+                  cardPresentationsById={presentations}
+                  displayMode="text-card"
+                  detailMode="simple"
+                  cardLanguage="en"
+                  onFocusCard={() => {}}
+                />
+              </IntlProvider>,
+            );
+            return accessibleCreditText(html);
+          };
+          expect(render(opened)).toContain(begun);
+          const rendered = render(state);
           expect(rendered).not.toContain(begun);
+          expect(rendered).toContain(
+            translate("details.subroutine_runner_lose_actions", {
+              amount: Math.min(1, clicks),
+            }),
+          );
           expect(rendered).toContain(chosen);
           if (mode === "maintenance") {
             const repair = formatChronicleEvent(
-              view.publicEvents.at(-1)!,
+              getPlayerView(state, side).publicEvents.at(-1)!,
               side,
               context,
             ).title;

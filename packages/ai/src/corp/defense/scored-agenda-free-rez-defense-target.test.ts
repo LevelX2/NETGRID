@@ -11,7 +11,10 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
-import { corpScoredAgendaFreeRezDefenseTarget } from "./scored-agenda-free-rez-defense-target";
+import {
+  corpScoredAgendaFreeRezDefenseTarget,
+  currentScoredAgendaServerDefenseNeeds,
+} from "./scored-agenda-free-rez-defense-target";
 
 const fixture = (name: string) =>
   JSON.parse(
@@ -179,6 +182,21 @@ describe("Defense-owned scored-agenda free rez", () => {
             card.instanceId === "c311",
         ).effectiveRezCostQuote.finalCredits,
     ).toBe(13);
+  });
+
+  it("requires a run-path quote only for the actual free-rez targets", () => {
+    const { input } = fixture("free-rez-central-loss");
+    const needs = (targets: string[]) =>
+      currentScoredAgendaServerDefenseNeeds(input, sourceAgendaId, targets);
+    const before = needs(["hq", "rd", "r1"]);
+    const rd = input.playerView.servers.find(
+      (server: { id: string }) => server.id === "rd",
+    );
+    rd.ice[0].effectiveRunQuote.iceInstanceId = "wrong-ice";
+    expect(() => needs(["rd", "r1"])).toThrow(PlanResolutionFailure);
+    expect(needs(["hq", "r1"])).toEqual(
+      new Map([["hq", before.get("hq")], ["r1", before.get("r1")]]),
+    );
   });
 
   it("only ranks rez targets with payable additional agenda points after scoring", () => {

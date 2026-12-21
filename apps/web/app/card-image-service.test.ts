@@ -9,10 +9,10 @@ import {
   repeatIntrusionPatternsCardImageData,
   localizedDeCardSkinData,
 } from "@netgrid/runtime-data/display-assets";
+import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
 import { hasGeneratedCardArt } from "../features/cards/CardTextRendering";
 import {
   localCardImageUrl,
-  withCardImageCollectionRevision,
   withCardImageVariant,
 } from "../features/cards/card-image-service";
 import { readFileSync } from "node:fs";
@@ -30,7 +30,10 @@ describe("card image client service", () => {
     expect(personal.searchParams.get("v")).toBe(normal.searchParams.get("v"));
   });
   it("refuses a full face whose path no longer binds its printing, language and hash", () => {
-    const card = maintenanceWindowCardImageData.cards[0]!,
+    const card = fullCardImageCollections.find(
+        (collection) =>
+          collection.assetDirectory === "generated-maintenance-window",
+      )!.data.cards[0]!,
       original = card.en.file;
     try {
       for (const file of [
@@ -94,16 +97,18 @@ describe("card image client service", () => {
     for (const language of ["de", "fr"] as const) {
       expect(localCardImageUrl(2, { language })).toBe(localCardImageUrl(2));
     }
-    expect(localCardImageUrl(650, { language: "fr" })).toBe(
-      localCardImageUrl(650),
-    );
   });
 
   it("supports a registered French full face with its own language and hash", () => {
-    const card = maintenanceWindowCardImageData
-      .cards[0]! as (typeof maintenanceWindowCardImageData.cards)[number] & {
+    const card = fullCardImageCollections.find(
+      (collection) =>
+        collection.assetDirectory === "generated-maintenance-window",
+    )!.data.cards[0]! as {
+      cardId: number;
+      printingId: string;
       fr?: { file: string; sha256: string };
     };
+    const original = card.fr;
     const sha256 = "f".repeat(64);
     try {
       card.fr = {
@@ -117,7 +122,8 @@ describe("card image client service", () => {
         ...card.fr,
       });
     } finally {
-      delete card.fr;
+      if (original) card.fr = original;
+      else delete card.fr;
     }
   });
 
@@ -275,24 +281,9 @@ describe("card image client service", () => {
     }
   });
 
-  it("binds protected image URLs to a validated collection revision", () => {
-    expect(
-      withCardImageCollectionRevision(
-        "/api/card-images/588?v=current&variant=thumb",
-        59,
-      ),
-    ).toBe(
-      "/api/card-images/588?v=current&variant=thumb&collectionRevision=59",
-    );
-    expect(
-      withCardImageCollectionRevision("https://example.invalid/card.webp", 59),
-    ).toBe("https://example.invalid/card.webp");
-    expect(
-      withCardImageCollectionRevision(
-        "/api/card-images/588?v=current",
-        undefined,
-      ),
-    ).toBe("/api/card-images/588?v=current");
+  it("does not turn a browser image into an HTTP variant request", () => {
+    const objectUrl = "blob:https://example.invalid/8";
+    expect(withCardImageVariant(objectUrl, "thumb")).toBe(objectUrl);
   });
 
   it("switches a known image-mode card to its text layout after all image sources fail", () => {

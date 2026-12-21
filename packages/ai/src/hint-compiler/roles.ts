@@ -5,6 +5,7 @@ import {
   closedCurrentRunAdditionalAccess,
   isSimpleBreaker,
   isSelfOnlyIceStrengthModifier,
+  hasScoredRunEndCounterConsumer,
   hintDamageResource,
   usesClosedExtendedMechanicalProfile,
   hasExtendedHintFamily,
@@ -49,17 +50,20 @@ export function deriveRoles(
     roles.add(`${entry.facts.side}_identity`);
     roles.add("setup");
   }
-  if (
-    cardType === "agenda" &&
-    engine.scoredAgenda === undefined &&
-    engine.agendaAccessReplacement === undefined
-  ) {
+
+  if (cardType === "agenda") {
     roles.add("agenda");
     roles.add("score_plan");
     if (entry.facts.agendaPoints !== undefined)
       roles.add(`agenda_${entry.facts.agendaPoints}pt`);
-    if (!engine.lifecycle?.on_score?.length && !engine.abilities?.length)
+    if (
+      Object.keys(engine).every(
+        (key) => key === "schemaVersion" || key === "characteristics",
+      )
+    )
       roles.add("no_ability_agenda");
+    if (engine.scoreRestriction?.kind === "not_installed_this_turn")
+      roles.add("prior_install_agenda");
   }
   if (
     cardType === "hardware" &&
@@ -87,6 +91,10 @@ export function deriveRoles(
   }
   for (const ability of engine.abilities ?? [])
     for (const effect of ability.effects ?? []) {
+      if (effect.kind === "gain_runner_credits_per_last_corp_score") {
+        roles.add("economy");
+        roles.add(cardType);
+      }
       if (effect.kind === "gain_credits") {
         roles.add("economy");
         roles.add(cardType);
@@ -170,8 +178,10 @@ export function deriveRoles(
     ) {
       roles.add("ice_modifier");
       if (entry.facts.side === "corp") {
-        roles.add("economy_asset");
-        roles.add("remote_support");
+        if (modifier.kind === "rez_cost" && modifier.operation === "reduce")
+          roles.add("rez_discount");
+        if (cardType === "asset" || cardType === "upgrade")
+          roles.add("remote_support");
       } else if (entry.facts.type === "program") {
         roles.add("program");
       }
@@ -196,6 +206,7 @@ export function deriveRoles(
     for (const effect of access.effects)
       if (
         effect.kind === "damage" ||
+        effect.kind === "damage_with_runner_prevention_surcharge" ||
         effect.kind === "damage_from_source_advancement_counters"
       ) {
         roles.add("ambush");
@@ -249,7 +260,11 @@ export function deriveRoles(
         roles.add("tag_ice");
     }
     if (subroutine.kind === "damage") roles.add("damage_ice");
-    if (subroutine.kind === "end_the_run") roles.add("etr_ice");
+    if (
+      subroutine.kind === "end_the_run" ||
+      (subroutine.kind === "damage" && subroutine.endRunAfterDamage === true)
+    )
+      roles.add("etr_ice");
     if (subroutine.kind === "give_runner_tag") roles.add("tag_ice");
     if (
       subroutine.kind === "runner_lose_credits" ||
@@ -258,7 +273,15 @@ export function deriveRoles(
       roles.add("taxing_ice");
   }
   if (entry.facts.subtypes.includes("barrier")) roles.add("barrier_ice");
-  if (entry.facts.subtypes.includes("code_gate")) roles.add("code_gate_ice");
+  if (
+    entry.facts.subtypes.includes("code_gate") ||
+    (cardType === "ice" && entry.facts.subtypes.includes("code gate"))
+  )
+    roles.add("code_gate_ice");
+  if (cardType === "ice" && entry.facts.subtypes.includes("wall"))
+    roles.add("wall_ice");
+  if (cardType === "ice" && entry.facts.subtypes.includes("sentry"))
+    roles.add("sentry_ice");
   if (
     (entry.planning.engine.printedSubroutines !== undefined ||
       engine.relativeIce?.dynamicTraceSubroutines !== undefined) &&
@@ -275,7 +298,7 @@ export function deriveRoles(
       (window) => window.kind === "server_run_start_restriction",
     ) === true
   )
-    for (const role of ["upgrade", "advance", "agenda"]) roles.add(role);
+    roles.add("run_defense");
   if (
     entry.planning.engine.fortRunWindows?.some(
       (window) => window.kind === "discounted_rez_ice_on_this_fort",
@@ -307,7 +330,11 @@ export function deriveRoles(
   if (usesClosedExtendedMechanicalProfile(entry)) {
     if (cardType === "agenda") roles.add("agenda");
     if (engine.scoredAgenda?.kind === "add_counters_on_score")
-      for (const role of ["advanceable", "run_defense", "counter"])
+      for (const role of [
+        "advanceable",
+        "counter",
+        ...(hasScoredRunEndCounterConsumer(engine) ? ["run_defense"] : []),
+      ])
         roles.add(role);
     if (
       engine.scoredAgenda?.kind ===
@@ -334,6 +361,8 @@ export function deriveRoles(
       )
     )
       roles.add("run_support");
+    if (engine.corpUtility?.kind === "return_installed_runner_title_copies")
+      roles.add("tag_punishment_operation");
     if (
       engine.corpUtility?.kind ===
       "runner_memory_limit_modifier_until_end_of_turn"
@@ -376,7 +405,11 @@ export function deriveRoles(
     )
       for (const role of ["ambush", "tag_punishment"]) roles.add(role);
     if (engine.hardwareDeck === true) roles.add("deck");
-    if (engine.tagPreventionSources !== undefined) roles.add("tag_prevention");
+    if (
+      engine.tagPreventionSources !== undefined ||
+      engine.automaticTagAvoidance !== undefined
+    )
+      roles.add("tag_prevention");
     if (engine.damagePreventionSources !== undefined)
       roles.add("damage_prevention");
     for (const subroutine of engine.printedSubroutines ?? []) {
@@ -391,7 +424,11 @@ export function deriveRoles(
           ))
       )
         roles.add("damage");
-      if (subroutine.kind === "random_damage") roles.add("core_damage_ice");
+      if (
+        subroutine.kind === "random_damage" &&
+        subroutine.damageType === "brain"
+      )
+        roles.add("core_damage_ice");
       if (subroutine.kind === "prohibit_break_next_ice")
         roles.add("run_lock_ice");
       if (subroutine.kind === "trash_program") roles.add("program_trash_ice");
@@ -451,7 +488,7 @@ export function deriveRoles(
     )
       roles.add("draw_operation");
     if (engine.accessEffects?.some((access) => access.effects.length > 0))
-      for (const role of ["ambush", "upgrade"]) roles.add(role);
+      roles.add("ambush");
     if (
       engine.accessEffects?.some((access) =>
         access.effects.some(
@@ -610,5 +647,14 @@ export function deriveRoles(
     )
       for (const role of ["asset", "economy", "hosting"]) roles.add(role);
   }
+  if (entry.facts.side === "corp" && cardType !== "identity")
+    roles.add(cardType);
+  if (
+    cardType === "ice" &&
+    engine.printedSubroutines?.some(
+      (r) => r.kind === "end_the_run_and_runner_forgoes_next_action",
+    )
+  )
+    roles.add("etr_ice");
   return [...roles];
 }

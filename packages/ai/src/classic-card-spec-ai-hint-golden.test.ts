@@ -105,7 +105,7 @@ describe("Classic CardSpec AI hint reviewed semantic golden", () => {
         .update(JSON.stringify(priorGeneratedCards))
         .digest("hex")}`,
     ).toBe(
-      "sha256:36697974efb10df777691a591d64f9546876cb3138726793d498aff01568c753",
+      "sha256:03a07bb0b9f6c60502718f1315c6992972cbfd710029af6d1884c09150cf6ffd",
     );
   });
 

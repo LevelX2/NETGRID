@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -28,7 +29,7 @@ import fr from "../messages/fr.json";
 const messages = { de, en, fr };
 
 it.each(["de", "en", "fr"] as const)(
-  "renders material, all priced delivery variants and actual chronology in %s from both sides",
+  "renders chip-free preparation, all priced delivery variants and actual chronology in %s from both sides",
   (locale) => {
     const t = createTranslator({
       locale,
@@ -46,7 +47,8 @@ it.each(["de", "en", "fr"] as const)(
     );
     for (const [targetId, price] of [
       [346, 0],
-      [668, 1],
+      [668, 0],
+      [351, 2],
       [349, 3],
     ])
       for (const mode of ["keep", "install", "source_loss"]) {
@@ -60,14 +62,14 @@ it.each(["de", "en", "fr"] as const)(
           const offer = view.legalActions.find(
             (a) =>
               a.payload?.targetCardId === f.target &&
-              a.payload?.secondTargetCardId === f.material,
+              a.payload?.secondTargetCardId === undefined,
           )!;
           const label = boardCardActionLabel(view, offer, titles, locale);
           expect(runAwareActionButtonLabel(view, offer, titles, locale)).toBe(
             label,
           );
           expect(label).toContain(titles[targetId!]!.title);
-          expect(label).toContain(
+          expect(label).not.toContain(
             actionPresentationText(locale, "actionTrashReserveMaterial", {
               card: titles[346]!.title,
             }),
@@ -92,9 +94,9 @@ it.each(["de", "en", "fr"] as const)(
             </IntlProvider>,
           );
           expect(html).toContain("card-action-button");
-          expect(html.replaceAll("&amp;", "&")).toContain(label);
+          expect(markupText(html)).toContain(label);
         }
-        state = prepareWorkshop(state, f.source, f.target, f.material);
+        state = prepareWorkshop(state, f.source, f.target);
         const snapshots = [state];
         if (mode === "source_loss") {
           state = apply(state, "runner", (a) => a.type === "end_turn");
@@ -160,12 +162,11 @@ it.each(["de", "en", "fr"] as const)(
                 []) {
                 const key =
                   change.status === "prepared"
-                    ? "material_prepared"
+                    ? "trade_prepared"
                     : change.status;
                 const text = t(`details.programReserve_${key}`, {
                   source: titles[1242]!.title,
                   target: titles[targetId!]!.title,
-                  material: titles[346]!.title,
                   actions: 1,
                   ...(change.credits === undefined
                     ? {}
@@ -198,10 +199,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const rendered = html
-              .replace(/<[^>]*>/g, "")
-              .replaceAll("&amp;", "&")
-              .replaceAll("&#x27;", "'");
+            const rendered = markupText(html);
             for (const text of expected)
               expect(rendered).toContain(
                 text.replace(/\s(?:Credits?|credits?|crédits?)\b/g, ""),

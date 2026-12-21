@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "./visible-server-cards";
 import {
   normalizeRunnerRunPathCreditBudget,
   runnerGeneralCreditsAfterCompletedPath,
@@ -77,7 +78,7 @@ export function createRunnerPumpFuturePathContext(
       futureIce,
       futureRig,
       creditBudgetAfterPumpAndBreak,
-      server.root,
+      visibleInstalledRoot(server),
       input.playerView.opponent.credits,
       {
         ...currentRunPathContext(input),

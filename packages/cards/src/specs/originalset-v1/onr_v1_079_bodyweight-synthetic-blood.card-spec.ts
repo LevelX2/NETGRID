@@ -12,6 +12,10 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Draw five cards.",
     localizations: {
+      fr: {
+        title: "Sang synthétique Bodyweight™",
+        rulesText: "Piochez cinq cartes.",
+      },
       de: { title: "Bodyweight-Kunstblut", rulesText: "Ziehe fünf Karten." },
     },
   },

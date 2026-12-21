@@ -1,26 +1,31 @@
-import { AUDIO_GROUPS, type AudioMix } from "../../lib/audio-mix";
+import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
+import { CardSetSymbol } from "../cards/CardSetSymbol";
+import { PackageControls } from "../local-images/PackageControls";
+import { AudioSettings } from "./AudioSettings";
+import { DEFAULT_CUE_POSITION } from "../actions/cue-position";
+import { type AudioMix } from "../../lib/audio-mix";
 import { BoardLayoutSettings } from "../game-board/BoardLayout";
+import { useProfileStorage } from "./ProfilePreferences";
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
-  Activity,
-  CircleHelp,
-  Clipboard,
+  Gamepad2,
+  LayoutDashboard,
+  Layers,
+  Settings2,
   Image,
   Keyboard,
   Moon,
-  Shield,
   SlidersHorizontal,
   Sun,
-  Trash2,
   Volume2,
-  VolumeX,
   ZoomIn,
 } from "lucide-react";
+import { PreferenceStorageNotice } from "./PreferenceStorageNotice";
+import { Switch } from "./Switch";
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { PlayerView } from "../../lib/presented-player-view";
 
-import type { SessionInfo } from "../../app/session-recovery";
 import { APP_LOCALES, normalizeAppLocale } from "../../i18n/locale";
 import { LocaleSelect } from "../../i18n/LocaleSelect";
 import type {
@@ -28,11 +33,13 @@ import type {
   CuePositionPreset,
 } from "../../app/action-board-ui";
 import { NETGRID_BUILD_INFO } from "../../lib/app-build-info";
-import { reconnectUrlForSession } from "../../lib/session-url";
 import { formatAppDateTime } from "../../i18n/format";
 import {
+  CARD_TOOLTIP_HOVER_DELAY_OPTIONS,
   CARD_SCALE_PERCENT_MAX,
   CARD_SCALE_PERCENT_MIN,
+  HAND_SCALE_PERCENT_MIN,
+  TOOLTIP_SCALE_PERCENT_MIN,
   CARD_SCALE_PERCENT_STEP,
   CUE_AUTO_DISMISS_MAX_MS,
   CUE_AUTO_DISMISS_MIN_MS,
@@ -78,6 +85,8 @@ export function OptionsPanel({
   audioEnabled,
   audioVolume,
   audioMix,
+  muteInBackground,
+  onMuteInBackground,
   onAudioMix,
   cardTooltipHoverDelayMs,
   cardTooltipMode,
@@ -98,7 +107,6 @@ export function OptionsPanel({
   cuePosition,
   aiPacingMode,
   modal = false,
-  session = null,
   matchView,
   onActionCueAutoDismissMs,
   onActionCueDisplayMode,
@@ -135,8 +143,6 @@ export function OptionsPanel({
   onColorScheme,
   onCuePosition,
   onAiPacingMode,
-  onCopyReconnectLink,
-  onDiscardLocalSession,
 }: {
   actionCueAutoDismissMs: CueAutoDismissMs;
   actionCueDisplayMode: CueDisplayMode;
@@ -156,7 +162,9 @@ export function OptionsPanel({
   audioEnabled: boolean;
   audioVolume: number;
   audioMix: AudioMix;
-  onAudioMix(value: AudioMix): void;
+  muteInBackground: boolean;
+  onMuteInBackground(value: boolean): void;
+  onAudioMix(value: AudioMix | ((mix: AudioMix) => AudioMix)): void;
   cardTooltipHoverDelayMs: CardTooltipHoverDelayMs;
   cardTooltipMode: CardTooltipMode;
   cardTooltipLanguage: CardLanguage;
@@ -176,7 +184,6 @@ export function OptionsPanel({
   cuePosition: CuePositionPreference;
   aiPacingMode: AiPacingMode;
   modal?: boolean;
-  session?: SessionInfo | null;
   matchView?: Pick<PlayerView, "traceRulesProfile">;
   onActionCueAutoDismissMs(value: CueAutoDismissMs): void;
   onActionCueDisplayMode(value: CueDisplayMode): void;
@@ -213,18 +220,31 @@ export function OptionsPanel({
   onColorScheme(value: ColorScheme): void;
   onCuePosition(value: CuePositionPreference): void;
   onAiPacingMode(value: AiPacingMode): void;
-  onCopyReconnectLink?: (() => void) | undefined;
-  onDiscardLocalSession?: (() => void) | undefined;
 }) {
   const t = useTranslations("Settings");
-  const [activeTab, setActiveTab] = useState<"flow" | "display" | "system">(
-    "flow",
+  const profile = useProfileStorage();
+
+  const g = useTranslations("Settings.gameplay");
+  const [details, setDetails, detailIssues] = useAiDetailInformationSetting();
+  const storageHint = t(
+    profile === undefined
+      ? "storage.guestHint"
+      : profile === null
+        ? "storage.pendingHint"
+        : "storage.profileHint",
   );
+  const icons = {
+    flow: Gamepad2,
+    display: LayoutDashboard,
+    cards: Layers,
+    audio: Volume2,
+    system: Settings2,
+  };
+  const [activeTab, setActiveTab] = useState<keyof typeof icons>("flow");
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const tabs = (["flow", "display", "system"] as const).map((id) => ({
-    id,
-    label: t(`tabs.${id}`),
-  }));
+  const tabs = (["flow", "display", "cards", "audio", "system"] as const).map(
+    (id) => ({ id, Icon: icons[id], label: t(`tabs.${id}`) }),
+  );
   const selectTab = (index: number) => {
     const nextIndex = (index + tabs.length) % tabs.length;
     const nextTab = tabs[nextIndex];
@@ -239,14 +259,16 @@ export function OptionsPanel({
           <div className="entryTitle">
             <SlidersHorizontal aria-hidden="true" size={22} />
             <h2>{t("title")}</h2>
-            <p className="meta">{t("subtitle")}</p>
+            <p className="meta">{storageHint}</p>
           </div>
           <LocaleSelect
             className="optionsHeaderLocaleSelect"
             presentation="header"
           />
         </div>
-      ) : null}
+      ) : (
+        <p className="optionsStorage meta">{storageHint}</p>
+      )}
       <div className="optionsTabs" role="tablist" aria-label={t("tabs.label")}>
         {tabs.map((tab, index) => (
           <button
@@ -278,150 +300,269 @@ export function OptionsPanel({
               }
             }}
           >
+            <tab.Icon size={18} aria-hidden="true" />
             {tab.label}
           </button>
         ))}
       </div>
+      {tabs
+        .filter((tab) => tab.id !== activeTab)
+        .map((tab) => (
+          <div
+            hidden
+            key={tab.id}
+            role="tabpanel"
+            id={"options-panel-" + tab.id}
+            aria-labelledby={"options-tab-" + tab.id}
+          />
+        ))}
       <div
-        className="optionsContent"
+        className={"optionsContent options-" + activeTab}
+        key={activeTab}
+        inert={profile === null && activeTab !== "system"}
         id={`options-panel-${activeTab}`}
         role="tabpanel"
         aria-labelledby={`options-tab-${activeTab}`}
         tabIndex={0}
       >
-        {activeTab === "flow" ? (
+        {activeTab === "flow" && (
           <>
-            <GameplaySettings
-              section="flow"
-              autoCorpMandatoryDrawEnabled={autoCorpMandatoryDrawEnabled}
-              autoDiscardEnabled={autoDiscardEnabled}
-              autoEndTurnEnabled={autoEndTurnEnabled}
-              topbarStickyEnabled={topbarStickyEnabled}
-              cyberspaceBackgroundEnabled={cyberspaceBackgroundEnabled}
-              resourceStripMode={resourceStripMode}
-              actionPanelMode={actionPanelMode}
-              handPlacement={handPlacement}
-              aiDecisionDebugOverlayEnabled={aiDecisionDebugOverlayEnabled}
-              exposedCardHighlightEnabled={exposedCardHighlightEnabled}
-              playableHandHighlightEnabled={playableHandHighlightEnabled}
-              onAutoCorpMandatoryDrawEnabled={onAutoCorpMandatoryDrawEnabled}
-              onAutoDiscardEnabled={onAutoDiscardEnabled}
-              onAutoEndTurnEnabled={onAutoEndTurnEnabled}
-              onTopbarStickyEnabled={onTopbarStickyEnabled}
-              onCyberspaceBackgroundEnabled={onCyberspaceBackgroundEnabled}
-              onResourceStripMode={onResourceStripMode}
-              onActionPanelMode={onActionPanelMode}
-              onHandPlacement={onHandPlacement}
-              onAiDecisionDebugOverlayEnabled={onAiDecisionDebugOverlayEnabled}
-              onExposedCardHighlightEnabled={onExposedCardHighlightEnabled}
-              onPlayableHandHighlightEnabled={onPlayableHandHighlightEnabled}
-            />
-            <AiPacingSettings mode={aiPacingMode} onMode={onAiPacingMode} />
-            <ActionCueSettings
-              enabled={actionCuesEnabled}
-              automaticEffectsEnabled={automaticEffectCuesEnabled}
-              displayMode={actionCueDisplayMode}
-              position={cuePosition}
-              autoDismissMs={actionCueAutoDismissMs}
-              onEnabled={onActionCuesEnabled}
-              onAutomaticEffectsEnabled={onAutomaticEffectCuesEnabled}
-              onDisplayMode={onActionCueDisplayMode}
-              onPosition={onCuePosition}
-              onAutoDismissMs={onActionCueAutoDismissMs}
-            />
-          </>
-        ) : activeTab === "display" ? (
-          <>
-            <ColorSchemeSettings
-              scheme={colorScheme}
-              onChange={onColorScheme}
-            />
-            <CardDisplaySettings
-              mode={cardDisplayMode}
-              onChange={onCardDisplayMode}
-            />
-            <CardImageSkinSettings
-              cardLanguage={cardLanguage}
-              cardImageSourcePreference={cardImageSourcePreference}
-              showSetBadges={showSetBadges}
-              onCardLanguage={onCardLanguage}
-              onCardImageSourcePreference={onCardImageSourcePreference}
-              onShowSetBadges={onShowSetBadges}
-            />
-            <CardTooltipSettings
-              mode={cardTooltipMode}
-              hoverOpenDelayMs={cardTooltipHoverDelayMs}
-              language={cardTooltipLanguage}
-              onMode={onCardTooltipMode}
-              onHoverOpenDelayMs={onCardTooltipHoverDelayMs}
-              onLanguage={onCardTooltipLanguage}
-            />
-            <ChronicleDetailSettings
-              mode={chronicleDetailMode}
-              onChange={onChronicleDetailMode}
-            />
-            <CardSizeSettings
-              tooltipPercent={cardTooltipScalePercent}
-              handPercent={cardHandScalePercent}
-              archivePercent={cardArchiveScalePercent}
-              zonePercent={cardZoneScalePercent}
-              boardPercent={cardBoardScalePercent}
-              rigPercent={cardRigScalePercent}
-              specialZonePercent={cardSpecialZoneScalePercent}
-              onTooltipPercent={onCardTooltipScalePercent}
-              onHandPercent={onCardHandScalePercent}
-              onArchivePercent={onCardArchiveScalePercent}
-              onZonePercent={onCardZoneScalePercent}
-              onBoardPercent={onCardBoardScalePercent}
-              onRigPercent={onCardRigScalePercent}
-              onSpecialZonePercent={onCardSpecialZoneScalePercent}
-            />
-            <GameplaySettings
-              section="display"
-              autoCorpMandatoryDrawEnabled={autoCorpMandatoryDrawEnabled}
-              autoDiscardEnabled={autoDiscardEnabled}
-              autoEndTurnEnabled={autoEndTurnEnabled}
-              topbarStickyEnabled={topbarStickyEnabled}
-              cyberspaceBackgroundEnabled={cyberspaceBackgroundEnabled}
-              resourceStripMode={resourceStripMode}
-              actionPanelMode={actionPanelMode}
-              handPlacement={handPlacement}
-              aiDecisionDebugOverlayEnabled={aiDecisionDebugOverlayEnabled}
-              exposedCardHighlightEnabled={exposedCardHighlightEnabled}
-              playableHandHighlightEnabled={playableHandHighlightEnabled}
-              onAutoCorpMandatoryDrawEnabled={onAutoCorpMandatoryDrawEnabled}
-              onAutoDiscardEnabled={onAutoDiscardEnabled}
-              onAutoEndTurnEnabled={onAutoEndTurnEnabled}
-              onTopbarStickyEnabled={onTopbarStickyEnabled}
-              onCyberspaceBackgroundEnabled={onCyberspaceBackgroundEnabled}
-              onResourceStripMode={onResourceStripMode}
-              onActionPanelMode={onActionPanelMode}
-              onHandPlacement={onHandPlacement}
-              onAiDecisionDebugOverlayEnabled={onAiDecisionDebugOverlayEnabled}
-              onExposedCardHighlightEnabled={onExposedCardHighlightEnabled}
-              onPlayableHandHighlightEnabled={onPlayableHandHighlightEnabled}
-            />
-            <AudioSettings
-              enabled={audioEnabled}
-              volume={audioVolume}
-              mix={audioMix}
-              onMix={onAudioMix}
-              onEnabled={onAudioEnabled}
-              onVolume={onAudioVolume}
-            />
-          </>
-        ) : (
-          <>
-            {matchView ? <MatchRulesSettings view={matchView} /> : null}
-            {session ? (
-              <SessionAccessSettings
-                session={session}
-                onCopyReconnectLink={onCopyReconnectLink}
-                onDiscardLocalSession={onDiscardLocalSession}
+            <div className="optionStack">
+              <section className="optionGroup">
+                <h3>{g("title")}</h3>
+                <Switch
+                  label={g("corpDraw")}
+                  checked={autoCorpMandatoryDrawEnabled}
+                  onChange={onAutoCorpMandatoryDrawEnabled}
+                  help={g("optionHelp.corpDraw")}
+                />
+                <Switch
+                  label={g("autoEndTurn")}
+                  checked={autoEndTurnEnabled}
+                  onChange={onAutoEndTurnEnabled}
+                  help={g("optionHelp.autoEndTurn")}
+                />
+                <Switch
+                  label={g("autoDiscard")}
+                  checked={autoDiscardEnabled}
+                  onChange={onAutoDiscardEnabled}
+                  help={g("optionHelp.autoDiscard")}
+                />
+              </section>
+              <section className="optionGroup">
+                <AiPacingSettings mode={aiPacingMode} onMode={onAiPacingMode} />
+              </section>
+              <section className="optionGroup">
+                <ChronicleDetailSettings
+                  mode={chronicleDetailMode}
+                  onChange={onChronicleDetailMode}
+                />
+              </section>
+            </div>
+            <section className="optionGroup">
+              <ActionCueSettings
+                enabled={actionCuesEnabled}
+                automaticEffectsEnabled={automaticEffectCuesEnabled}
+                displayMode={actionCueDisplayMode}
+                position={cuePosition}
+                autoDismissMs={actionCueAutoDismissMs}
+                onEnabled={onActionCuesEnabled}
+                onAutomaticEffectsEnabled={onAutomaticEffectCuesEnabled}
+                onDisplayMode={onActionCueDisplayMode}
+                onPosition={onCuePosition}
+                onAutoDismissMs={onActionCueAutoDismissMs}
               />
-            ) : null}
-            <BuildInfoSettings />
-            <SystemStatus />
+            </section>
+          </>
+        )}
+        {activeTab === "display" && (
+          <>
+            <div className="optionStack">
+              <section className="optionGroup">
+                <ColorSchemeSettings
+                  scheme={colorScheme}
+                  onChange={onColorScheme}
+                />
+                <Switch
+                  label={g("cyberspaceBackground")}
+                  data-testid="cyberspace-background-toggle"
+                  checked={cyberspaceBackgroundEnabled}
+                  onChange={onCyberspaceBackgroundEnabled}
+                />
+                <Switch
+                  label={g("stickyTopbar")}
+                  data-testid="sticky-topbar-toggle"
+                  checked={topbarStickyEnabled}
+                  onChange={onTopbarStickyEnabled}
+                />
+                <div className="handPlacementSettings">
+                  <span className="settingsTitle">
+                    {g("handPlacement.title")}
+                  </span>
+                  <div
+                    className="segmented"
+                    role="group"
+                    aria-label={g("handPlacement.title")}
+                    aria-describedby="hand-placement-help"
+                  >
+                    {(["board", "desktop"] as const).map((placement) => (
+                      <button
+                        type="button"
+                        className={handPlacement === placement ? "active" : ""}
+                        aria-pressed={handPlacement === placement}
+                        key={placement}
+                        onClick={() => onHandPlacement(placement)}
+                      >
+                        {g(`handPlacement.${placement}`)}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="settingsHelp" id="hand-placement-help">
+                    {g("handPlacement.help")}
+                  </p>
+                </div>
+              </section>
+              <section className="optionGroup">
+                <h3>{g("highlights")}</h3>
+                <Switch
+                  label={g("highlightPlayableHandCards")}
+                  data-testid="playable-hand-highlight-toggle"
+                  checked={playableHandHighlightEnabled}
+                  onChange={onPlayableHandHighlightEnabled}
+                  help={g("optionHelp.highlightPlayableHandCards")}
+                />
+                <Switch
+                  label={g("highlightExposed")}
+                  data-testid="exposed-card-highlight-toggle"
+                  checked={exposedCardHighlightEnabled}
+                  onChange={onExposedCardHighlightEnabled}
+                  help={g("optionHelp.highlightExposed")}
+                />
+              </section>
+            </div>
+            <section className="optionGroup">
+              <BoardLayoutSettings />
+              <div className="resourceStripSettings">
+                <span className="settingsTitle">{g("resourceStrip")}</span>
+                <div
+                  className="segmented resourceStripModeSelector"
+                  role="group"
+                  aria-label={g("resourceStrip")}
+                  aria-describedby="strip-help"
+                >
+                  {(["auto", "on", "off"] as const).map((mode) => (
+                    <button
+                      type="button"
+                      key={mode}
+                      className={resourceStripMode === mode ? "active" : ""}
+                      aria-pressed={resourceStripMode === mode}
+                      onClick={() => onResourceStripMode(mode)}
+                    >
+                      {g(mode)}
+                    </button>
+                  ))}
+                </div>
+                <p className="settingsHelp" id="strip-help">
+                  {g("stripHelp")}
+                </p>
+              </div>
+              <Switch
+                label={g("floatingActions")}
+                data-testid="floating-action-panel-toggle"
+                checked={actionPanelMode === "floating"}
+                onChange={(on) => onActionPanelMode(on ? "floating" : "docked")}
+              />
+            </section>
+          </>
+        )}
+        {activeTab === "cards" && (
+          <>
+            <div className="optionStack">
+              <section className="optionGroup">
+                <CardDisplaySettings
+                  mode={cardDisplayMode}
+                  onChange={onCardDisplayMode}
+                />
+                <CardImageSkinSettings
+                  cardLanguage={cardLanguage}
+                  cardImageSourcePreference={cardImageSourcePreference}
+                  showSetBadges={showSetBadges}
+                  onCardLanguage={onCardLanguage}
+                  onCardImageSourcePreference={onCardImageSourcePreference}
+                  onShowSetBadges={onShowSetBadges}
+                />
+              </section>
+              <section className="optionGroup">
+                <CardTooltipSettings
+                  mode={cardTooltipMode}
+                  hoverOpenDelayMs={cardTooltipHoverDelayMs}
+                  language={cardTooltipLanguage}
+                  onMode={onCardTooltipMode}
+                  onHoverOpenDelayMs={onCardTooltipHoverDelayMs}
+                  onLanguage={onCardTooltipLanguage}
+                />
+              </section>
+            </div>
+            <section className="optionGroup">
+              <CardSizeSettings
+                tooltipPercent={cardTooltipScalePercent}
+                handPercent={cardHandScalePercent}
+                archivePercent={cardArchiveScalePercent}
+                zonePercent={cardZoneScalePercent}
+                boardPercent={cardBoardScalePercent}
+                rigPercent={cardRigScalePercent}
+                specialZonePercent={cardSpecialZoneScalePercent}
+                onTooltipPercent={onCardTooltipScalePercent}
+                onHandPercent={onCardHandScalePercent}
+                onArchivePercent={onCardArchiveScalePercent}
+                onZonePercent={onCardZoneScalePercent}
+                onBoardPercent={onCardBoardScalePercent}
+                onRigPercent={onCardRigScalePercent}
+                onSpecialZonePercent={onCardSpecialZoneScalePercent}
+              />
+            </section>
+          </>
+        )}
+        {activeTab === "audio" && (
+          <AudioSettings
+            enabled={audioEnabled}
+            muteInBackground={muteInBackground}
+            onMuteInBackground={onMuteInBackground}
+            volume={audioVolume}
+            mix={audioMix}
+            onMix={onAudioMix}
+            onEnabled={onAudioEnabled}
+            onVolume={onAudioVolume}
+          />
+        )}
+        {activeTab === "system" && (
+          <>
+            {matchView && (
+              <section className="optionGroup matchRulesGroup">
+                <MatchRulesSettings view={matchView} />
+              </section>
+            )}
+            <section className="optionGroup">
+              <h3>{g("diagnostics")}</h3>
+              <PreferenceStorageNotice issues={detailIssues} />
+              <Switch
+                data-testid="ai-decision-debug-overlay-toggle"
+                checked={aiDecisionDebugOverlayEnabled}
+                onChange={onAiDecisionDebugOverlayEnabled}
+                label={g("aiDebug")}
+                help={g("optionHelp.aiDebug")}
+              />
+              <Switch
+                data-testid="ai-detail-information-toggle"
+                checked={details}
+                onChange={setDetails}
+                label={g("aiDetails")}
+                help={g("optionHelp.aiDetails")}
+              />
+            </section>
+            <section className="optionGroup">
+              <BuildInfoSettings />
+            </section>
           </>
         )}
       </div>
@@ -442,7 +583,7 @@ function MatchRulesSettings({
     classic_blind_corp_ties: startT("trace.classicCorpTies"),
   };
   return (
-    <div className="sessionAccessSettings">
+    <div className="matchRulesSettings">
       <span className="settingsTitle">{startT("traceRule")}</span>
       <p>
         {view.traceRulesProfile
@@ -466,7 +607,7 @@ function BuildInfoSettings() {
   return (
     <div className="buildInfoSettings">
       <div>
-        <span className="settingsTitle">{t("title")}</span>
+        <h3>{t("title")}</h3>
         <span className="meta">
           {t(NETGRID_BUILD_INFO.dirty ? "sourceDirty" : "sourceClean")}
         </span>
@@ -493,77 +634,6 @@ function BuildInfoSettings() {
   );
 }
 
-function SessionAccessSettings({
-  session,
-  onCopyReconnectLink,
-  onDiscardLocalSession,
-}: {
-  session: SessionInfo;
-  onCopyReconnectLink?: (() => void) | undefined;
-  onDiscardLocalSession?: (() => void) | undefined;
-}) {
-  const t = useTranslations("Settings.session");
-  const reconnectUrl = reconnectUrlForSession(session);
-  return (
-    <div className="sessionAccessSettings">
-      <div>
-        <span className="settingsTitle">{t("title")}</span>
-        <span className="meta">{t("subtitle")}</span>
-      </div>
-      <div className="sessionAccessLink">
-        <label>
-          {t("reconnectLink")}
-          <input
-            value={reconnectUrl}
-            readOnly
-            aria-label={t("reconnectLink")}
-          />
-        </label>
-        <button
-          className="button"
-          onClick={onCopyReconnectLink}
-          type="button"
-          disabled={!onCopyReconnectLink || !session.reconnectToken}
-        >
-          <Clipboard size={15} />
-          {t("copy")}
-        </button>
-      </div>
-      <p className="settingsHelp">
-        {t("help", { side: session.side === "runner" ? "Runner" : t("corp") })}
-      </p>
-      <div className="sessionDangerRow">
-        <button
-          className="button dangerButton"
-          onClick={onDiscardLocalSession}
-          type="button"
-          disabled={!onDiscardLocalSession}
-        >
-          <Trash2 size={15} />
-          {t("discard")}
-        </button>
-        <span className="settingsHelp">{t("discardHelp")}</span>
-      </div>
-    </div>
-  );
-}
-
-function SystemStatus() {
-  const t = useTranslations("Settings.systemStatus");
-  return (
-    <div className="systemStatus">
-      <span>
-        <Shield size={15} />
-        {t("hiddenInfo")}
-      </span>
-      <span>
-        <Activity size={15} />
-        {t("replayReady")}
-      </span>
-    </div>
-  );
-}
-
 function ColorSchemeSettings({
   scheme,
   onChange,
@@ -574,10 +644,7 @@ function ColorSchemeSettings({
   const t = useTranslations("Settings.colorScheme");
   return (
     <div className="colorSchemeSettings">
-      <div>
-        <span className="settingsTitle">{t("title")}</span>
-        <span className="meta">{t("localHelp")}</span>
-      </div>
+      <h3>{t("title")}</h3>
       <div
         className="segmented themeToggle"
         role="group"
@@ -585,6 +652,7 @@ function ColorSchemeSettings({
       >
         <button
           className={scheme === "black" ? "active" : ""}
+          aria-pressed={scheme === "black"}
           onClick={() => onChange("black")}
           type="button"
           title={t("blackTitle")}
@@ -595,6 +663,7 @@ function ColorSchemeSettings({
         </button>
         <button
           className={scheme === "white" ? "active" : ""}
+          aria-pressed={scheme === "white"}
           onClick={() => onChange("white")}
           type="button"
           title={t("whiteTitle")}
@@ -620,10 +689,7 @@ function CardDisplaySettings({
   const t = useTranslations("Settings.cardDisplay");
   return (
     <div className={`cardDisplaySettings ${compact ? "compact" : ""}`}>
-      <div>
-        <span className="settingsTitle">{t("title")}</span>
-        {!compact ? <span className="meta">{t("localHelp")}</span> : null}
-      </div>
+      <h3>{t("title")}</h3>
       <CardDisplayModeSelector
         mode={mode}
         onChange={onChange}
@@ -651,6 +717,7 @@ export function CardDisplayModeSelector({
     >
       <button
         className={mode === "placeholder" ? "active" : ""}
+        aria-pressed={mode === "placeholder"}
         onClick={() => onChange("placeholder")}
         type="button"
         title={t("imageTitle")}
@@ -662,6 +729,7 @@ export function CardDisplayModeSelector({
       </button>
       <button
         className={mode === "text-card" ? "active" : ""}
+        aria-pressed={mode === "text-card"}
         onClick={() => onChange("text-card")}
         type="button"
         title={t("textTitle")}
@@ -673,6 +741,7 @@ export function CardDisplayModeSelector({
       </button>
       <button
         className={mode === "compact" ? "active" : ""}
+        aria-pressed={mode === "compact"}
         onClick={() => onChange("compact")}
         type="button"
         title={t("compactTitle")}
@@ -706,28 +775,33 @@ export function CardImageSkinSettings({
   onShowSetBadges(value: boolean): void;
 }) {
   const t = useTranslations("Settings.cardImages");
+  const locale = normalizeAppLocale(useLocale());
   return (
     <div className="cardImageSkinSettings">
-      <div>
-        <span className="settingsTitle">{t("title")}</span>
-        <span className="meta">{t("localHelp")}</span>
-      </div>
       <div className="cardImageSkinControls">
         <CardLanguageSelect
           label={t("language")}
           value={cardLanguage}
           onChange={onCardLanguage}
         />
-        <label
-          className={`deckBuilderToggle ${showSetBadges ? "checked" : ""}`}
-        >
+        <label className="optionSwitch">
           <input
             checked={showSetBadges}
             onChange={(event) => onShowSetBadges(event.target.checked)}
             type="checkbox"
           />
-          {t("showSetBadges")}
+          <span>{t("showSetBadges")}</span>
         </label>
+        {showSetBadges && (
+          <ul className="cardSetLegend" aria-label={t("showSetBadges")}>
+            {SELECTABLE_CARD_SETS.map((set) => (
+              <li key={set.setId}>
+                <CardSetSymbol setId={set.setId} />
+                {set.displayNames[locale]}
+              </li>
+            ))}
+          </ul>
+        )}
         <label className="cardLanguageControl cardImageSourceControl">
           <span>{t("preferredSource")}</span>
           <select
@@ -742,8 +816,13 @@ export function CardImageSkinSettings({
             <option value="netgrid">{t("preferNetgrid")}</option>
             <option value="personal">{t("preferPersonal")}</option>
           </select>
-          <span className="meta">{t("sourceHelp")}</span>
+          <span className="meta">
+            {cardImageSourcePreference === "personal"
+              ? t("sourceHelp")
+              : t("netgridHelp")}
+          </span>
         </label>
+        <PackageControls />
       </div>
     </div>
   );
@@ -790,10 +869,7 @@ function ChronicleDetailSettings({
   const t = useTranslations("Settings.chronicle");
   return (
     <div className="chronicleDetailSettings">
-      <div>
-        <span className="settingsTitle">{t("title")}</span>
-        <span className="meta">{t("localHelp")}</span>
-      </div>
+      <h3>{t("title")}</h3>
       <div
         className="segmented chronicleDetailSelector"
         role="group"
@@ -801,6 +877,7 @@ function ChronicleDetailSettings({
       >
         <button
           className={mode === "simple" ? "active" : ""}
+          aria-pressed={mode === "simple"}
           onClick={() => onChange("simple")}
           type="button"
           title={t("simpleTitle")}
@@ -809,6 +886,7 @@ function ChronicleDetailSettings({
         </button>
         <button
           className={mode === "medium" ? "active" : ""}
+          aria-pressed={mode === "medium"}
           onClick={() => onChange("medium")}
           type="button"
           title={t("mediumTitle")}
@@ -817,6 +895,7 @@ function ChronicleDetailSettings({
         </button>
         <button
           className={mode === "full" ? "active" : ""}
+          aria-pressed={mode === "full"}
           onClick={() => onChange("full")}
           type="button"
           title={t("fullTitle")}
@@ -846,10 +925,7 @@ function CardTooltipSettings({
   const t = useTranslations("Settings.tooltip");
   return (
     <div className="cardTooltipSettings">
-      <div>
-        <span className="settingsTitle">{t("title")}</span>
-        <span className="meta">{t("localHelp")}</span>
-      </div>
+      <h3>{t("title")}</h3>
       <div className="cardTooltipSettingsControls">
         <CardTooltipModeSelector mode={mode} onChange={onMode} />
         <div className="cardTooltipSecondaryControls">
@@ -863,12 +939,11 @@ function CardTooltipSettings({
                 )
               }
             >
-              <option value={300}>{t("seconds", { seconds: "0.3" })}</option>
-              <option value={500}>{t("seconds", { seconds: "0.5" })}</option>
-              <option value={750}>{t("seconds", { seconds: "0.75" })}</option>
-              <option value={1000}>{t("seconds", { seconds: "1.0" })}</option>
-              <option value={1250}>{t("seconds", { seconds: "1.25" })}</option>
-              <option value={1500}>{t("seconds", { seconds: "1.5" })}</option>
+              {CARD_TOOLTIP_HOVER_DELAY_OPTIONS.map((ms) => (
+                <option key={ms} value={ms}>
+                  {t("seconds", { seconds: ms / 1000 })}
+                </option>
+              ))}
             </select>
           </label>
           <CardLanguageSelect
@@ -899,6 +974,7 @@ function CardTooltipModeSelector({
     >
       <button
         className={mode === "image" ? "active" : ""}
+        aria-pressed={mode === "image"}
         onClick={() => onChange("image")}
         type="button"
         title={t("image")}
@@ -910,6 +986,7 @@ function CardTooltipModeSelector({
       </button>
       <button
         className={mode === "enhanced" ? "active" : ""}
+        aria-pressed={mode === "enhanced"}
         onClick={() => onChange("enhanced")}
         type="button"
         title={t("enhanced")}
@@ -921,6 +998,7 @@ function CardTooltipModeSelector({
       </button>
       <button
         className={mode === "simple" ? "active" : ""}
+        aria-pressed={mode === "simple"}
         onClick={() => onChange("simple")}
         type="button"
         title={t("simple")}
@@ -968,14 +1046,11 @@ function CardSizeSettings({
   const t = useTranslations("Settings.cardSizes");
   return (
     <div className="cardSizeSettings">
-      <div>
-        <span className="settingsTitle">{t("title")}</span>
-        <span className="meta">{t("localHelp")}</span>
-      </div>
+      <h3>{t("title")}</h3>
       <CardSizeSliderRow
         label={t("tooltip")}
         value={tooltipPercent}
-        min={CARD_SCALE_PERCENT_MIN}
+        min={TOOLTIP_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
         onChange={onTooltipPercent}
       />
@@ -984,7 +1059,7 @@ function CardSizeSettings({
         zone="handPercent"
         label={t("hand")}
         value={handPercent}
-        min={CARD_SCALE_PERCENT_MIN}
+        min={HAND_SCALE_PERCENT_MIN}
         max={CARD_SCALE_PERCENT_MAX}
         onChange={onHandPercent}
       />
@@ -1096,340 +1171,14 @@ function CardSizeSliderRow({
         max={max}
         step={CARD_SCALE_PERCENT_STEP}
         value={value}
+        aria-label={label}
+        aria-valuetext={value + "%"}
         onChange={(event) =>
           onChange(normalizeCardScalePercent(event.target.value, min, max))
         }
       />
       <strong>{value}%</strong>
     </label>
-  );
-}
-
-function GameplaySettings({
-  section,
-  autoCorpMandatoryDrawEnabled,
-  autoDiscardEnabled,
-  autoEndTurnEnabled,
-  topbarStickyEnabled,
-  cyberspaceBackgroundEnabled,
-  resourceStripMode,
-  actionPanelMode,
-  handPlacement,
-  aiDecisionDebugOverlayEnabled,
-  exposedCardHighlightEnabled,
-  playableHandHighlightEnabled,
-  onAutoCorpMandatoryDrawEnabled,
-  onAutoDiscardEnabled,
-  onAutoEndTurnEnabled,
-  onTopbarStickyEnabled,
-  onCyberspaceBackgroundEnabled,
-  onResourceStripMode,
-  onActionPanelMode,
-  onHandPlacement,
-  onAiDecisionDebugOverlayEnabled,
-  onExposedCardHighlightEnabled,
-  onPlayableHandHighlightEnabled,
-}: {
-  section: "flow" | "display";
-  autoCorpMandatoryDrawEnabled: boolean;
-  autoDiscardEnabled: boolean;
-  autoEndTurnEnabled: boolean;
-  topbarStickyEnabled: boolean;
-  cyberspaceBackgroundEnabled: boolean;
-  resourceStripMode: ResourceStripMode;
-  actionPanelMode: ActionPanelMode;
-  handPlacement: HandPlacement;
-  aiDecisionDebugOverlayEnabled: boolean;
-  exposedCardHighlightEnabled: boolean;
-  playableHandHighlightEnabled: boolean;
-  onAutoCorpMandatoryDrawEnabled(value: boolean): void;
-  onAutoDiscardEnabled(value: boolean): void;
-  onAutoEndTurnEnabled(value: boolean): void;
-  onTopbarStickyEnabled(value: boolean): void;
-  onCyberspaceBackgroundEnabled(value: boolean): void;
-  onResourceStripMode(value: ResourceStripMode): void;
-  onActionPanelMode(value: ActionPanelMode): void;
-  onHandPlacement(value: HandPlacement): void;
-  onAiDecisionDebugOverlayEnabled(value: boolean): void;
-  onExposedCardHighlightEnabled(value: boolean): void;
-  onPlayableHandHighlightEnabled(value: boolean): void;
-}) {
-  const t = useTranslations("Settings.gameplay");
-  const [aiDetailInformationEnabled, setAiDetailInformationEnabled] =
-    useAiDetailInformationSetting();
-  return (
-    <div className="gameplaySettings">
-      <div className="settingsHeaderLine">
-        <div>
-          <span className="settingsTitle">
-            {t(section === "flow" ? "title" : "displayTitle")}
-          </span>
-          <span className="meta">
-            {t(section === "flow" ? "localHelp" : "displayLocalHelp")}
-          </span>
-        </div>
-        <div className="settingsToggleGroup">
-          {section === "flow" ? (
-            <>
-              <label
-                className={`settingsToggle ${autoCorpMandatoryDrawEnabled ? "checked" : ""}`}
-              >
-                <input
-                  type="checkbox"
-                  checked={autoCorpMandatoryDrawEnabled}
-                  aria-describedby="help-corp-draw"
-                  onChange={(event) =>
-                    onAutoCorpMandatoryDrawEnabled(event.target.checked)
-                  }
-                />
-                {t("corpDraw")}
-              </label>
-              <label
-                className={`settingsToggle ${autoEndTurnEnabled ? "checked" : ""}`}
-              >
-                <input
-                  type="checkbox"
-                  checked={autoEndTurnEnabled}
-                  aria-describedby="help-auto-end-turn"
-                  onChange={(event) =>
-                    onAutoEndTurnEnabled(event.target.checked)
-                  }
-                />
-                {t("autoEndTurn")}
-              </label>
-              <label
-                className={`settingsToggle ${autoDiscardEnabled ? "checked" : ""}`}
-              >
-                <input
-                  type="checkbox"
-                  checked={autoDiscardEnabled}
-                  aria-describedby="help-auto-discard"
-                  onChange={(event) =>
-                    onAutoDiscardEnabled(event.target.checked)
-                  }
-                />
-                {t("autoDiscard")}
-              </label>
-            </>
-          ) : (
-            <>
-              <label
-                className={`settingsToggle ${playableHandHighlightEnabled ? "checked" : ""}`}
-              >
-                <input
-                  data-testid="playable-hand-highlight-toggle"
-                  type="checkbox"
-                  checked={playableHandHighlightEnabled}
-                  aria-describedby="help-playable-hand-highlight"
-                  onChange={(event) =>
-                    onPlayableHandHighlightEnabled(event.target.checked)
-                  }
-                />
-                {t("highlightPlayableHandCards")}
-              </label>
-              <label
-                className={`settingsToggle ${topbarStickyEnabled ? "checked" : ""}`}
-              >
-                <input
-                  data-testid="sticky-topbar-toggle"
-                  type="checkbox"
-                  checked={topbarStickyEnabled}
-                  onChange={(event) =>
-                    onTopbarStickyEnabled(event.target.checked)
-                  }
-                />
-                {t("stickyTopbar")}
-              </label>
-              <label
-                className={`settingsToggle ${cyberspaceBackgroundEnabled ? "checked" : ""}`}
-              >
-                <input
-                  data-testid="cyberspace-background-toggle"
-                  type="checkbox"
-                  checked={cyberspaceBackgroundEnabled}
-                  onChange={(event) =>
-                    onCyberspaceBackgroundEnabled(event.target.checked)
-                  }
-                />
-                {t("cyberspaceBackground")}
-              </label>
-              <label
-                className={`settingsToggle ${actionPanelMode === "floating" ? "checked" : ""}`}
-              >
-                <input
-                  data-testid="floating-action-panel-toggle"
-                  type="checkbox"
-                  checked={actionPanelMode === "floating"}
-                  onChange={(event) =>
-                    onActionPanelMode(
-                      event.target.checked ? "floating" : "docked",
-                    )
-                  }
-                />
-                {t("floatingActions")}
-              </label>
-              <label
-                className={`settingsToggle ${aiDecisionDebugOverlayEnabled ? "checked" : ""}`}
-              >
-                <input
-                  data-testid="ai-decision-debug-overlay-toggle"
-                  type="checkbox"
-                  checked={aiDecisionDebugOverlayEnabled}
-                  onChange={(event) =>
-                    onAiDecisionDebugOverlayEnabled(event.target.checked)
-                  }
-                />
-                {t("aiDebug")}
-              </label>
-              <label
-                className={`settingsToggle ${aiDetailInformationEnabled ? "checked" : ""}`}
-              >
-                <input
-                  data-testid="ai-detail-information-toggle"
-                  type="checkbox"
-                  checked={aiDetailInformationEnabled}
-                  aria-describedby="help-ai-detail-information"
-                  onChange={(event) =>
-                    setAiDetailInformationEnabled(event.target.checked)
-                  }
-                />
-                {t("aiDetails")}
-              </label>
-              <label
-                className={`settingsToggle ${exposedCardHighlightEnabled ? "checked" : ""}`}
-              >
-                <input
-                  data-testid="exposed-card-highlight-toggle"
-                  type="checkbox"
-                  checked={exposedCardHighlightEnabled}
-                  onChange={(event) =>
-                    onExposedCardHighlightEnabled(event.target.checked)
-                  }
-                />
-                {t("highlightExposed")}
-              </label>
-            </>
-          )}
-        </div>
-      </div>
-      {section === "flow" ? (
-        <div className="flowHelpRow">
-          <SettingHelp
-            id="help-corp-draw"
-            label={t("corpDraw")}
-            text={t("optionHelp.corpDraw")}
-          />
-          <SettingHelp
-            id="help-auto-end-turn"
-            label={t("autoEndTurn")}
-            text={t("optionHelp.autoEndTurn")}
-          />
-          <SettingHelp
-            id="help-auto-discard"
-            label={t("autoDiscard")}
-            text={t("optionHelp.autoDiscard")}
-          />
-        </div>
-      ) : null}
-      {section === "display" ? (
-        <div className="flowHelpRow">
-          <SettingHelp
-            id="help-playable-hand-highlight"
-            label={t("highlightPlayableHandCards")}
-            text={t("optionHelp.highlightPlayableHandCards")}
-          />
-          <SettingHelp
-            id="help-ai-detail-information"
-            label={t("aiDetails")}
-            text={t("optionHelp.aiDetails")}
-          />
-        </div>
-      ) : null}
-      {section === "display" ? (
-        <div className="resourceStripSettings">
-          <span className="settingsTitle">{t("resourceStrip")}</span>
-          <div
-            className="segmented resourceStripModeSelector"
-            role="group"
-            aria-label={t("resourceStrip")}
-          >
-            {(["auto", "on", "off"] as const).map((mode) => (
-              <button
-                className={resourceStripMode === mode ? "active" : ""}
-                key={mode}
-                onClick={() => onResourceStripMode(mode)}
-                type="button"
-              >
-                {mode === "auto"
-                  ? t("auto")
-                  : mode === "on"
-                    ? t("on")
-                    : t("off")}
-              </button>
-            ))}
-          </div>
-        </div>
-      ) : null}
-      {section === "display" ? (
-        <>
-          <BoardLayoutSettings />
-          <div className="handPlacementSettings">
-            <span className="settingsTitle">{t("handPlacement.title")}</span>
-            <div
-              className="segmented"
-              role="group"
-              aria-label={t("handPlacement.title")}
-              aria-describedby="hand-placement-help"
-            >
-              {(["board", "desktop"] as const).map((placement) => (
-                <button
-                  key={placement}
-                  className={handPlacement === placement ? "active" : ""}
-                  aria-pressed={handPlacement === placement}
-                  onClick={() => onHandPlacement(placement)}
-                  type="button"
-                >
-                  {t(`handPlacement.${placement}`)}
-                </button>
-              ))}
-            </div>
-            <p className="settingsHelp" id="hand-placement-help">
-              {t("handPlacement.help")}
-            </p>
-          </div>
-        </>
-      ) : null}
-      {section === "display" ? (
-        <p className="settingsHelp">{t("displayHelp")}</p>
-      ) : null}
-    </div>
-  );
-}
-
-function SettingHelp({
-  id,
-  label,
-  text,
-}: {
-  id: string;
-  label: string;
-  text: string;
-}) {
-  const t = useTranslations("Settings.tabs");
-  return (
-    <span className="settingHelp">
-      <button
-        type="button"
-        aria-label={t("showHelp", { label })}
-        aria-describedby={id}
-      >
-        <CircleHelp size={15} />
-        <span>{label}</span>
-      </button>
-      <span className="settingHelpTooltip" id={id} role="tooltip">
-        {text}
-      </span>
-    </span>
   );
 }
 
@@ -1443,10 +1192,7 @@ function AiPacingSettings({
   const t = useTranslations("Settings.aiPacing");
   return (
     <div className="aiPacingSettings">
-      <div>
-        <span className="settingsTitle">{t("title")}</span>
-        <span className="meta">{t("localHelp")}</span>
-      </div>
+      <h3>{t("title")}</h3>
       <div
         className="segmented aiPacingSelector"
         role="group"
@@ -1455,6 +1201,7 @@ function AiPacingSettings({
         {(["manual", "paced", "fast"] as const).map((value) => (
           <button
             className={mode === value ? "active" : ""}
+            aria-pressed={mode === value}
             key={value}
             onClick={() => onMode(value)}
             type="button"
@@ -1508,6 +1255,7 @@ function ActionCueSettings({
 }) {
   const t = useTranslations("Settings.cues");
   const previewRef = useRef<HTMLDivElement | null>(null);
+  const grab = useRef({ x: 0, y: 0 });
   const setPreset = (preset: CuePositionPreset) =>
     onPosition({ kind: "preset", preset });
   const anchor = cuePositionPreviewAnchor(position);
@@ -1521,38 +1269,23 @@ function ActionCueSettings({
     const rect = previewRef.current?.getBoundingClientRect();
     if (!rect) return;
     setCustomPosition(
-      ((clientX - rect.left) / Math.max(1, rect.width)) * 100,
-      ((clientY - rect.top) / Math.max(1, rect.height)) * 100,
+      ((clientX - grab.current.x - rect.left) / Math.max(1, rect.width)) * 100,
+      ((clientY - grab.current.y - rect.top) / Math.max(1, rect.height)) * 100,
     );
   };
   return (
     <div className="actionCueSettings">
       <div className="settingsHeaderLine">
         <div>
-          <span className="settingsTitle">{t("title")}</span>
-          <span className="meta">{t("subtitle")}</span>
+          <h3>{t("title")}</h3>
         </div>
-        <label className={`settingsToggle ${enabled ? "checked" : ""}`}>
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={(event) => onEnabled(event.target.checked)}
-          />
-          {t("show")}
-        </label>
-        <label
-          className={`settingsToggle ${automaticEffectsEnabled ? "checked" : ""}`}
-        >
-          <input
-            type="checkbox"
-            checked={automaticEffectsEnabled}
-            onChange={(event) =>
-              onAutomaticEffectsEnabled(event.target.checked)
-            }
-            disabled={!enabled}
-          />
-          {t("showAutomaticEffects")}
-        </label>
+        <Switch label={t("show")} checked={enabled} onChange={onEnabled} />
+        <Switch
+          label={t("showAutomaticEffects")}
+          checked={automaticEffectsEnabled}
+          onChange={onAutomaticEffectsEnabled}
+          disabled={!enabled}
+        />
       </div>
       <div className="cueDisplayModeSetting">
         <span className="settingsTitle">{t("displayMode")}</span>
@@ -1564,6 +1297,7 @@ function ActionCueSettings({
           {(["window", "floating"] as const).map((value) => (
             <button
               className={displayMode === value ? "active" : ""}
+              aria-pressed={displayMode === value}
               key={value}
               onClick={() => onDisplayMode(value)}
               type="button"
@@ -1574,6 +1308,33 @@ function ActionCueSettings({
           ))}
         </div>
         <p className="settingsHelp">{t(`displayHelp.${displayMode}`)}</p>
+      </div>
+      <div className="cueDurationSetting">
+        <label htmlFor="cue-duration-range">
+          <span>{t("duration")}</span>
+          <output htmlFor="cue-duration-range">
+            {t("durationValue", { seconds: autoDismissMs / 1000 })}
+          </output>
+        </label>
+        <input
+          id="cue-duration-range"
+          type="range"
+          min={CUE_AUTO_DISMISS_MIN_MS}
+          max={CUE_AUTO_DISMISS_MAX_MS}
+          step={CUE_AUTO_DISMISS_STEP_MS}
+          value={autoDismissMs}
+          aria-valuetext={t("durationValue", { seconds: autoDismissMs / 1000 })}
+          aria-describedby="cue-duration-help"
+          onChange={(event) =>
+            onAutoDismissMs(
+              normalizeCueAutoDismissMs(Number(event.target.value)),
+            )
+          }
+          disabled={!enabled}
+        />
+        <p className="settingsHelp" id="cue-duration-help">
+          {t("durationHelp")}
+        </p>
       </div>
       <div className="settingsControlGrid">
         <label>
@@ -1598,102 +1359,80 @@ function ActionCueSettings({
         </label>
         <button
           className="button"
-          onClick={() => setPreset("top-right")}
+          onClick={() => onPosition(DEFAULT_CUE_POSITION)}
           type="button"
           disabled={!enabled}
         >
           {t("reset")}
         </button>
       </div>
-      <div className="cueDurationSetting">
-        <label htmlFor="cue-duration-range">
-          <span>{t("duration")}</span>
-          <output htmlFor="cue-duration-range">
-            {t("durationValue", { seconds: autoDismissMs / 1000 })}
-          </output>
-        </label>
-        <input
-          id="cue-duration-range"
-          type="range"
-          min={CUE_AUTO_DISMISS_MIN_MS}
-          max={CUE_AUTO_DISMISS_MAX_MS}
-          step={CUE_AUTO_DISMISS_STEP_MS}
-          value={autoDismissMs}
-          aria-describedby="cue-duration-help"
-          onChange={(event) =>
-            onAutoDismissMs(
-              normalizeCueAutoDismissMs(Number(event.target.value)),
-            )
-          }
-          disabled={!enabled}
-        />
-        <p className="settingsHelp" id="cue-duration-help">
-          {t("durationHelp")}
-        </p>
-      </div>
       <div className="cuePositionPreviewSetting">
         <div>
           <span className="settingsTitle">{t("placementPreview")}</span>
           <span className="meta">{t("placementHelp")}</span>
         </div>
-        <div
-          className="cuePositionPreview"
-          ref={previewRef}
-          aria-label={t("placementPreview")}
-        >
-          <span className="cuePositionPreviewBoard" aria-hidden="true" />
-          <button
-            className="cuePositionMarker"
-            style={{ left: `${anchor.xPercent}%`, top: `${anchor.yPercent}%` }}
-            type="button"
-            role="slider"
-            aria-label={t("placementMarker")}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.round(anchor.xPercent)}
-            aria-valuetext={t("placementValue", {
-              x: Math.round(anchor.xPercent),
-              y: Math.round(anchor.yPercent),
-            })}
-            disabled={!enabled}
-            onPointerDown={(event) => {
-              event.currentTarget.setPointerCapture(event.pointerId);
-              moveMarkerFromPointer(event.clientX, event.clientY);
-            }}
-            onPointerMove={(event) => {
-              if (event.currentTarget.hasPointerCapture(event.pointerId))
-                moveMarkerFromPointer(event.clientX, event.clientY);
-            }}
-            onPointerUp={(event) => {
-              if (event.currentTarget.hasPointerCapture(event.pointerId))
-                event.currentTarget.releasePointerCapture(event.pointerId);
-            }}
-            onPointerCancel={(event) => {
-              if (event.currentTarget.hasPointerCapture(event.pointerId))
-                event.currentTarget.releasePointerCapture(event.pointerId);
-            }}
-            onKeyDown={(event) => {
-              const step = event.shiftKey ? 10 : 2;
-              const delta =
-                event.key === "ArrowLeft"
-                  ? { x: -step, y: 0 }
-                  : event.key === "ArrowRight"
-                    ? { x: step, y: 0 }
-                    : event.key === "ArrowUp"
-                      ? { x: 0, y: -step }
-                      : event.key === "ArrowDown"
-                        ? { x: 0, y: step }
-                        : null;
-              if (!delta) return;
-              event.preventDefault();
-              setCustomPosition(
-                anchor.xPercent + delta.x,
-                anchor.yPercent + delta.y,
-              );
-            }}
-          >
-            <span aria-hidden="true" />
-          </button>
+        <div className="cuePositionPreview" aria-label={t("placementPreview")}>
+          <div className="cuePositionPreviewBoard" ref={previewRef}>
+            <button
+              className="cuePositionMarker"
+              style={{
+                left: `${anchor.xPercent}%`,
+                top: `${anchor.yPercent}%`,
+              }}
+              type="button"
+              role="slider"
+              aria-label={t("placementMarker")}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(anchor.xPercent)}
+              aria-valuetext={t("placementValue", {
+                x: Math.round(anchor.xPercent),
+                y: Math.round(anchor.yPercent),
+              })}
+              disabled={!enabled}
+              onPointerDown={(event) => {
+                const box = event.currentTarget.getBoundingClientRect();
+                grab.current = {
+                  x: event.clientX - box.left,
+                  y: event.clientY - box.top,
+                };
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerMove={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                  moveMarkerFromPointer(event.clientX, event.clientY);
+              }}
+              onPointerUp={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+              }}
+              onPointerCancel={(event) => {
+                if (event.currentTarget.hasPointerCapture(event.pointerId))
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+              }}
+              onKeyDown={(event) => {
+                const step = event.shiftKey ? 10 : 2;
+                const delta =
+                  event.key === "ArrowLeft"
+                    ? { x: -step, y: 0 }
+                    : event.key === "ArrowRight"
+                      ? { x: step, y: 0 }
+                      : event.key === "ArrowUp"
+                        ? { x: 0, y: -step }
+                        : event.key === "ArrowDown"
+                          ? { x: 0, y: step }
+                          : null;
+                if (!delta) return;
+                event.preventDefault();
+                setCustomPosition(
+                  anchor.xPercent + delta.x,
+                  anchor.yPercent + delta.y,
+                );
+              }}
+            >
+              <span aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1705,68 +1444,10 @@ function cuePositionPreviewAnchor(position: CuePositionPreference): {
   yPercent: number;
 } {
   if (position.kind === "custom") return position;
-  if (position.preset === "top-left") return { xPercent: 8, yPercent: 14 };
-  if (position.preset === "top-right") return { xPercent: 72, yPercent: 14 };
-  if (position.preset === "bottom-left") return { xPercent: 8, yPercent: 76 };
-  if (position.preset === "bottom-right") return { xPercent: 72, yPercent: 76 };
-  return { xPercent: 40, yPercent: 45 };
-}
-
-function AudioSettings({
-  enabled,
-  volume,
-  mix,
-  onMix,
-  onEnabled,
-  onVolume,
-}: {
-  enabled: boolean;
-  volume: number;
-  mix: AudioMix;
-  onMix(value: AudioMix): void;
-  onEnabled(value: boolean): void;
-  onVolume(value: number): void;
-}) {
-  const t = useTranslations("Settings.audio");
-  return (
-    <div className="audioSettings">
-      <button
-        className={`button ${enabled ? "primary" : ""}`}
-        type="button"
-        onClick={() => onEnabled(!enabled)}
-        title={enabled ? t("disable") : t("enable")}
-      >
-        {enabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
-        {t("title")}
-      </button>
-      <label>
-        <span>{t("volume")} · {Math.round(volume * 100)} %</span>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          value={volume}
-          onChange={(event) => onVolume(Number(event.target.value))}
-        />
-      </label>
-      {AUDIO_GROUPS.map((group) => (
-        <label key={group}>
-          <span>
-            {t(group)} · {Math.round(mix[group] * 100)} %
-          </span>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.05}
-            value={mix[group]}
-            onChange={(event) =>
-              onMix({ ...mix, [group]: Number(event.target.value) })
-            }
-          />
-        </label>
-      ))}
-    </div>
-  );
+  if (position.preset === "top-left") return { xPercent: 0, yPercent: 0 };
+  if (position.preset === "top-right") return { xPercent: 100, yPercent: 0 };
+  if (position.preset === "bottom-left") return { xPercent: 0, yPercent: 100 };
+  if (position.preset === "bottom-right")
+    return { xPercent: 100, yPercent: 100 };
+  return { xPercent: 50, yPercent: 50 };
 }

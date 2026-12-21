@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Pay [1], in addition to the normal cost, to break each ice subroutine. Ignore all AP subroutines except those that trace, or that do Net damage.\n\nPrevents all but 1 Net damage from each AP subroutine you do not break.",
     localizations: {
+      fr: {
+        title: "Kit d’électrodes Microtech",
+        rulesText:
+          "Payez [1] en plus du coût normal pour neutraliser chaque routine de glace. Ignorez toutes les routines AP, sauf celles qui lancent une Trace ou infligent des dégâts réseau.\n\nPrévient tous les dégâts réseau, sauf 1 point, de chaque routine AP que vous ne neutralisez pas.",
+      },
       de: {
         title: "Microtech-Elektrodensatz",
         rulesText:

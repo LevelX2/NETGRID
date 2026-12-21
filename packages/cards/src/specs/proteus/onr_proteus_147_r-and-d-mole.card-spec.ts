@@ -19,6 +19,17 @@ export const cardSpec = {
       },
     ],
     localizations: {
+      fr: {
+        title: "Taupe de la R&D",
+        rulesText:
+          "[4], [T]: Accédez à deux cartes supplémentaires de la R&D. N’utilisez cette capacité que pendant un accès à des cartes de la R&D.\n\n(Les ressources cachées sont installées face cachée et arrivent dans le tas face visible.)",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("rd_access_start_add_two_accesses"),
+            actionLabel: "Accéder à deux cartes supplémentaires de la R&D",
+          },
+        ],
+      },
       de: {
         title: "F&E-Maulwurf",
         rulesText:

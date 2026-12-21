@@ -90,16 +90,17 @@ export function fromInitialResponse(
     isPublic: response.isPublic,
     side,
     playerView: response.playerView,
-    opponentStatus: {
-      side: side === "runner" ? "corp" : "runner",
-      connected: response.mode !== "human_vs_human",
-    },
+    ...(response.cardOrders && { cardOrders: response.cardOrders }),
+    opponentStatus: response.opponentStatus,
+    ...(response.deckIcons && { deckIcons: response.deckIcons }),
+    ...(response.ownPortrait && { ownPortrait: response.ownPortrait }),
   };
   if (response.playerClock) payload.playerClock = response.playerClock;
   if (response.aiTurnPresentation)
     payload.aiTurnPresentation = response.aiTurnPresentation;
   if (winner) payload.winner = winner;
   if (response.finalStateHash) payload.finalStateHash = response.finalStateHash;
+  if (response.seriesGame) payload.seriesGame = response.seriesGame;
   if (response.resultSummary) payload.resultSummary = response.resultSummary;
   if (response.retentionProtected)
     payload.retentionProtected = response.retentionProtected;
@@ -118,10 +119,10 @@ export function fromJoinedResponse(response: JoinMatchResponse): ClientPayload {
     isPublic: response.isPublic,
     side: response.side,
     playerView: response.playerView,
-    opponentStatus: {
-      side: response.side === "runner" ? "corp" : "runner",
-      connected: false,
-    },
+    ...(response.cardOrders && { cardOrders: response.cardOrders }),
+    opponentStatus: response.opponentStatus,
+    ...(response.deckIcons && { deckIcons: response.deckIcons }),
+    ...(response.ownPortrait && { ownPortrait: response.ownPortrait }),
   };
   if (response.playerClock) payload.playerClock = response.playerClock;
   if (response.aiTurnPresentation)
@@ -129,6 +130,7 @@ export function fromJoinedResponse(response: JoinMatchResponse): ClientPayload {
   if (response.pendingUndo) payload.pendingUndo = response.pendingUndo;
   if (winner) payload.winner = winner;
   if (response.finalStateHash) payload.finalStateHash = response.finalStateHash;
+  if (response.seriesGame) payload.seriesGame = response.seriesGame;
   if (response.resultSummary) payload.resultSummary = response.resultSummary;
   if (response.retentionProtected)
     payload.retentionProtected = response.retentionProtected;
@@ -148,10 +150,7 @@ export function lobbyFromInitialResponse(
     isPublic: response.isPublic,
     side,
     eventTail: [],
-    opponentStatus: {
-      side: side === "runner" ? "corp" : "runner",
-      connected: false,
-    },
+    opponentStatus: response.opponentStatus,
     ...(response.playerClock ? { playerClock: response.playerClock } : {}),
     ...(response.pendingDeckHandshake
       ? {
@@ -164,6 +163,8 @@ export function lobbyFromInitialResponse(
           },
         }
       : {}),
+    ...(response.seriesWaitPaused && { seriesWaitPaused: true as const }),
+    ...(response.seriesJoinDeadline && { seriesJoinDeadline: response.seriesJoinDeadline }),
     ...(response.lobby ? { startLobby: response.lobby } : {}),
   };
 }
@@ -178,11 +179,10 @@ export function lobbyFromJoinedResponse(
     isPublic: response.isPublic,
     side: response.side,
     eventTail: response.eventTail ?? [],
-    opponentStatus: {
-      side: response.side === "runner" ? "corp" : "runner",
-      connected: false,
-    },
+    opponentStatus: response.opponentStatus,
     ...(response.playerClock ? { playerClock: response.playerClock } : {}),
+    ...(response.seriesWaitPaused && { seriesWaitPaused: true as const }),
+    ...(response.seriesJoinDeadline && { seriesJoinDeadline: response.seriesJoinDeadline }),
     ...(response.lobby ? { startLobby: response.lobby } : {}),
   };
 }
@@ -222,6 +222,7 @@ export async function fetchPublicMatches(): Promise<PublicMatchesResponse> {
   } catch {
     throw new ServerConnectionError();
   }
+  if ([502,503,504].includes(response.status)) throw new ServerConnectionError();
   if (!response.ok) {
     let payload: PublicMatchesResponse | undefined;
     try {
@@ -467,12 +468,19 @@ export async function fetchPreparedAiDecisionDebug(
   return result.prepared;
 }
 
-export async function postJson<T>(path: string, body: unknown): Promise<T> {
+export async function postJson<T>(
+  path: string,
+  body: unknown,
+  csrfToken?: string,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${configuredServerHttp()}${path}`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(csrfToken ? { "x-netgrid-csrf": csrfToken } : {}),
+      },
       credentials: "include",
       body: JSON.stringify(body),
     });
@@ -482,7 +490,7 @@ export async function postJson<T>(path: string, body: unknown): Promise<T> {
   return (await response.json()) as T;
 }
 
-class ServerConnectionError extends Error {
+export class ServerConnectionError extends Error {
   constructor() {
     super(serverUnreachableNotice());
     this.name = "ServerConnectionError";

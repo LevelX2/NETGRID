@@ -1,27 +1,32 @@
 import type { VisibleCard } from "@netgrid/shared";
 import { visibleBreakerEncounterQuote } from "@netgrid/engine";
+import { afterFullBreakWear } from "../run-analysis/breaker-wear";
 
 /** Apply the Engine's encounter-boundary fact. No card-rule reconstruction. */
 export function runnerRigAfterEncounter(
   rig: readonly VisibleCard[],
   carriedStrengths: Readonly<Record<string, number>> = {},
   maintenanceSourceIds: readonly string[] = [],
+  wear: Readonly<Record<string, number>> = {},
 ): VisibleCard[] {
-  const boundary = rig.map((card) =>
-    carriedStrengths[card.instanceId] !== undefined
-      ? {
-          ...projectPublicBreakerStrength(
-            card,
-            carriedStrengths[card.instanceId]!,
-          ),
-          ...(card.strengthAfterEncounter !== undefined
-            ? { strengthAfterEncounter: carriedStrengths[card.instanceId]! }
-            : {}),
-        }
-      : card.strengthAfterEncounter !== undefined
-        ? projectPublicBreakerStrength(card, card.strengthAfterEncounter)
-        : card,
-  );
+  const boundary = rig.map((card) => {
+    const projected =
+      carriedStrengths[card.instanceId] !== undefined
+        ? {
+            ...projectPublicBreakerStrength(
+              card,
+              carriedStrengths[card.instanceId]!,
+            ),
+            ...(card.strengthAfterEncounter !== undefined
+              ? { strengthAfterEncounter: carriedStrengths[card.instanceId]! }
+              : {}),
+          }
+        : card.strengthAfterEncounter !== undefined
+          ? projectPublicBreakerStrength(card, card.strengthAfterEncounter)
+          : card;
+    if (wear[card.instanceId] === undefined) return projected;
+    return afterFullBreakWear(projected, wear[card.instanceId]!);
+  });
   if (!maintenanceSourceIds.length) return boundary;
   const inactive = new Set(maintenanceSourceIds);
   return boundary.map((card) =>
@@ -57,8 +62,14 @@ function projectPublicBreakerStrength(
       },
     });
   }
+  const { strengthDebt, ...rest } = card;
+  const debt =
+    card.strengthAfterEncounter === undefined
+      ? strengthDebt
+      : card.strengthDebtAfterEncounter;
   return {
-    ...card,
+    ...rest,
+    ...(debt !== undefined ? { strengthDebt: debt } : {}),
     strength,
     ...(card.conditionalEncounterStrength !== undefined
       ? { conditionalEncounterStrength: 0 }

@@ -4,8 +4,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  VISITOR_TRANSFER,
   afterRunnerTurn,
   operation,
   submit,
@@ -33,10 +34,9 @@ function verifyDisplay(
   for (const viewer of ["corp", "runner"] as const) {
     const events = getPlayerView(state, viewer).publicEvents.slice(offset);
     for (const locale of ["de", "en", "fr"] as const) {
-      const title =
-        locale === "de" ? "Danke für Ihren Besuch" : "Thanks for Stopping By";
+      const title = locale === "de" ? "Testtransfer" : "Test Transfer";
       const presentations = {
-        695: { title },
+        [VISITOR_TRANSFER]: { title },
         541: { title: "Investment Firm" },
       };
       const translate = createTranslator({
@@ -83,7 +83,16 @@ function verifyDisplay(
   }
 }
 
-describe("visitor transfer public chronicle", () => {
+vi.mock(
+  "../../../packages/cards/src/specs/maintenance-window/mw_c690_security-pays.card-spec",
+  async (importOriginal) => {
+    const { transferOperation } =
+      await import("../../../tests/maintenance-window/visitor-transfer/test-operation");
+    return transferOperation(await importOriginal());
+  },
+);
+
+describe("synthetic conditional transfer: public chronicle", () => {
   it("renders the source and both actual credit changes in DE/EN/FR for both players", () => {
     const initial = afterRunnerTurn(visitorFixture());
     const result = submit(initial, operation(initial)!);
@@ -146,7 +155,7 @@ describe("visitor transfer public chronicle", () => {
         state.eventLog.at(-1)!.publicPayload.creditGainReplacement,
       ).toMatchObject({
         resolved: {
-          sourceDefinitionId: 695,
+          sourceDefinitionId: VISITOR_TRANSFER,
           requestedCredits: 2,
           poolCredits: 2 - redirected,
           redirectedCredits: redirected,

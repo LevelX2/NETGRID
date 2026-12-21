@@ -1,6 +1,7 @@
 import type { Side, VisibleCard } from "@netgrid/shared";
-import { useRef, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { useFittedHandStyle } from "./card-row-fit";
+import { bindTouchCardRow } from "./card-row-drag";
 
 import type { ActionContext } from "../../app/action-board-ui";
 import type {
@@ -14,6 +15,7 @@ import type { DisplayVisibleCard } from "../cards/card-view-model";
 import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { DesktopHandFan } from "./DesktopHand";
+import { useBoardCardRows } from "./board-card-order";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { HandCardsRow } from "./ZoneFrame";
 
@@ -58,8 +60,10 @@ export function ActiveHandCards({
 }: ActiveHandCardsProps & { desktop?: boolean; phone?: boolean }) {
   const cardActionLabel = useBoardCardActionLabel(view);
   const isCorp = view.side === "corp";
-  const hand = view.own.gripOrHq;
+  const rowFor = useBoardCardRows(view.own.gripOrHq, true);
+  const { cards: hand, dragProps } = rowFor("hand", view.own.gripOrHq);
   const phoneRow = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => bindTouchCardRow(phoneRow.current), [phone]);
   const phoneStyle = useFittedHandStyle(
     phoneRow,
     handCardsStyle,
@@ -69,10 +73,15 @@ export function ActiveHandCards({
 
   const cards = hand.map((card) => {
     const displayCard = enrichCard(card);
+    const copies = view.own.gripOrHq.filter((item) =>
+      item.known && item.definitionId && item.definitionId === card.definitionId,
+    );
     const discardOption = discardOptionForCard(card);
     return (
       <CardView
         key={card.instanceId}
+        {...dragProps(card)}
+        {...(copies.length > 1 ? { handCopy: copies.indexOf(card) + 1 } : {})}
         card={displayCard}
         displayMode={cardDisplayMode}
         hiddenSide={view.side}
@@ -91,9 +100,9 @@ export function ActiveHandCards({
                 displayCard,
                 corpScoreAreaCards,
               ),
-              ...fieldChoiceCardProps(card),
             }
           : {})}
+        {...fieldChoiceCardProps(card)}
         {...(discardOption
           ? {
               discardShortcut: {

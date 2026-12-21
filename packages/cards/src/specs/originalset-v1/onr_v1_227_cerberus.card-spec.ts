@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "[Subroutine] Do 3 Net damage.\n[Subroutine] Trace 5 - If trace is successful, give Runner a Cerberus counter. Each Cerberus counter does 2 Net damage at the start of each run. Runner may remove a Cerberus counter by taking an action to spend [4].\n[Subroutine] End the run.",
     localizations: {
+      fr: {
+        title: "Cerbère",
+        rulesText:
+          "[Subroutine] Infligez 3 dégâts réseau.\n[Subroutine] Trace 5 - Si la Trace réussit, donnez un pion Cerberus au Runner. Chaque pion inflige 2 dégâts réseau au début de chaque piratage. Le Runner peut retirer un pion Cerberus en consacrant une action à dépenser [4].\n[Subroutine] Mettez fin au piratage.",
+      },
       de: {
         title: "Cerberus",
         rulesText:

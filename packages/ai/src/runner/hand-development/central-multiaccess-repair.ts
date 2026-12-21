@@ -1,3 +1,4 @@
+import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type {
   AiDecisionInput,
   RunnerRunContinuationBoard,
@@ -154,7 +155,7 @@ export function runnerCentralMultiaccessRepairDevelopments(
               server.ice,
               prepared.own.rig,
               prepared.own.credits - facts.profile.credits,
-              server.root,
+              visibleInstalledRoot(server),
               prepared.corpCredits,
               visibleRunnerPathTraceContext(input, prepared),
             );

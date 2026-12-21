@@ -14,6 +14,7 @@ describe("standard deck guide selection UI", () => {
         source: "snapshot",
         snapshot: {
           deckSnapshotId: "snapshot",
+          sourceDeckId: "standard_current",
           name: "Standard",
           guideStatus: "available",
           guide,
@@ -37,6 +38,7 @@ describe("standard deck guide selection UI", () => {
         source: "snapshot",
         snapshot: {
           deckSnapshotId: "missing",
+          sourceDeckId: "standard_current",
           name: "Missing",
           guideStatus: "missing",
         },
@@ -52,6 +54,7 @@ describe("standard deck guide selection UI", () => {
           source: "snapshot",
           snapshot: {
             deckSnapshotId: status,
+            sourceDeckId: "standard_current",
             name: status,
             guideStatus: status,
           },

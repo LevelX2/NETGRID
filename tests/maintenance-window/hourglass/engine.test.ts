@@ -18,16 +18,16 @@ import {
   repairTurn,
 } from "./fixture";
 
-it("registers the approved bilingual Hourglass with its reserved printing and one modal subroutine", () => {
+it("registers the approved bilingual Hourglass with its reserved printing and two subroutines", () => {
   expect(() => assertCardSpecContract(cardSpec)).not.toThrow();
   expect(getPublicCardView(705)?.title).toBe("Hourglass");
   expect(cardSpec.text.localizations.de.title).toBe("Sanduhr");
-  expect(cardSpec.engine.characteristics.numeric.rezCost).toBe(3);
+  expect(cardSpec.engine.characteristics.numeric.rezCost).toBe(5);
   expect(cardSpec.engine.characteristics.strength).toEqual({
     kind: "fixed",
     value: 4,
   });
-  expect(cardSpec.engine.printedSubroutines).toHaveLength(1);
+  expect(cardSpec.engine.printedSubroutines).toHaveLength(2);
   expect(cardSpec.printings[0]).toMatchObject({
     printingId: "maintenance_window_mw-c44",
     collectorNumber: "MW-C44",
@@ -38,11 +38,18 @@ it("registers the approved bilingual Hourglass with its reserved printing and on
   );
 });
 
-it.each([3, 1, 0])(
-  "loses only a remaining action at %s, preserves the run and records the actual result",
-  (clicks) => {
-    const f = fixture(clicks);
+it.each([
+  [3, 5],
+  [1, 1],
+  [0, 0],
+] as const)(
+  "resolves action loss at %s clicks before the normal mode costs up to two of %s credits",
+  (clicks, credits) => {
+    const f = fixture(clicks, { runnerCredits: credits });
     const modes = openModes(f.state);
+    expect(modes.runner.clicks).toBe(Math.max(0, clicks - 1));
+    expect(modes.runner.credits).toBe(credits);
+    expect(modes.run?.resolvedSubroutineIndexes).toEqual([0]);
     expect(modes.pendingChoice?.side).toBe("corp");
     expect(modes.pendingChoice?.options.map((o) => o.id)).toEqual([
       "normal",
@@ -51,26 +58,37 @@ it.each([3, 1, 0])(
     expect(getPlayerView(modes, "runner").pendingChoice).toBeUndefined();
     const quote = getPlayerView(modes, "corp").pendingChoice!.options[0]!
       .subroutineModeQuote!;
-    expect(quote.outcomeQuote?.runnerActionsLost).toBe(Math.min(1, clicks));
+    expect(quote).toMatchObject({
+      subroutineIndex: 1,
+      subroutine: { type: "runner_lose_credits", amount: 2 },
+    });
     const beforeFlags = structuredClone(modes.runnerTurnFlags);
     const state = choose(modes, "normal");
     expect(state.runner.clicks).toBe(Math.max(0, clicks - 1));
     expect(state.runnerTurnFlags).toEqual(beforeFlags);
     expect(state.run?.runId).toBe(modes.run?.runId);
-    expect(state.run?.resolvedSubroutineIndexes).toEqual([0]);
+    expect(state.run?.resolvedSubroutineIndexes).toEqual([0, 1]);
+    expect(state.runner.credits).toBe(Math.max(0, credits - 2));
     expect(state.cardInstances[f.source]!.maintenance).toBeUndefined();
-    expect(state.eventLog.at(-1)!.publicPayload.resolvedEffects).toContainEqual(
+    expect(modes.eventLog.at(-1)!.publicPayload.resolvedEffects).toContainEqual(
       expect.objectContaining({
         sourceDefinitionId: 705,
         subroutineType: "runner_lose_actions",
         amount: Math.min(1, clicks),
       }),
     );
+    expect(state.eventLog.at(-1)!.publicPayload.resolvedEffects).toContainEqual(
+      expect.objectContaining({
+        sourceDefinitionId: 705,
+        subroutineType: "runner_lose_credits",
+        amount: Math.min(2, credits),
+      }),
+    );
     assertReplay(f.before, state);
   },
 );
 
-it("breaks the single printed routine and prevents both modes", () => {
+it("breaks both printed routines and prevents both modes", () => {
   const f = fixture(2, { breaker: true });
   let state = apply(f.state, offer(f.state, "runner", "pump_breaker"));
   state = apply(
@@ -82,6 +100,16 @@ it("breaks the single printed routine and prevents both modes", () => {
       (a) => a.payload?.subroutineIndex === 0,
     ),
   );
+  state = apply(
+    state,
+    offer(
+      state,
+      "runner",
+      "break_subroutine",
+      (a) => a.payload?.subroutineIndex === 1,
+    ),
+  );
+  expect(state.run?.brokenSubroutineIndexes).toEqual([0, 1]);
   state = apply(state, offer(state, "runner", "continue_run"));
   expect(state.pendingChoice).toBeUndefined();
   expect(state.runner.clicks).toBe(2);
@@ -184,7 +212,7 @@ it("rejects stale, wrong-side and altered source choices before paying anything"
     if (drift === "derez") changed.cardInstances[f.source]!.rezzed = false;
     if (drift === "maintenance")
       changed.cardInstances[f.source]!.maintenance = true;
-    if (drift === "broken") changed.run!.brokenSubroutineIndexes = [0];
+    if (drift === "broken") changed.run!.brokenSubroutineIndexes = [1];
     const hash = hashState(changed);
     expect(applyAction(changed, player).ok).toBe(false);
     expect(hashState(changed)).toBe(hash);
@@ -203,7 +231,7 @@ it("keeps a completed run end across an overload-income replacement without repe
   expect(state.run).toBeUndefined();
   expect(state.pendingChoice).toBeUndefined();
   expect(state.corp.credits).toBe(f.state.corp.credits + 2);
-  expect(state.runner.clicks).toBe(1);
+  expect(state.runner.clicks).toBe(0);
   expect(state.cardInstances[f.source]!.maintenance).toBe(true);
   assertReplay(f.before, state);
 });

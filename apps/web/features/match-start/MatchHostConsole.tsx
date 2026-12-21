@@ -1,4 +1,7 @@
 "use client";
+import { LobbyControls, type LobbySetup } from "./LobbyControls";
+import { isLobbyPin } from "@netgrid/shared";
+
 import type { RulesFormatId } from "@netgrid/shared";
 
 import { Bot, Building2, Dices, Play, UserRound, Zap } from "lucide-react";
@@ -31,8 +34,8 @@ import { primaryDeckNeedsAi } from "./ai-deck-selection";
 import type { DeckSlotSelection } from "../decks/deck-slot-selection";
 import type { AccountMatchStartDeckSelection } from "../account/account-match-start-preferences-client";
 import type { TraceRulesProfile } from "@netgrid/shared";
+import type { MatchEntryKind } from "../match-session/match-entry-request";
 
-type AiDifficulty = "easy" | "normal" | "hard";
 type AiDeckPolicy =
   | "fixed"
   | "selected"
@@ -53,6 +56,7 @@ type MatchStartLocalDeck = {
 };
 
 export function MatchHostConsole({
+  entryPending,
   deckSelectionInvalid,
   rulesFormatId,
   playMode,
@@ -65,8 +69,6 @@ export function MatchHostConsole({
   isHumanVsAi,
   humanAiSideSelection,
   gameMode,
-  runnerDifficulty,
-  corpDifficulty,
   aiDeckPolicyUsesPrimaryDeckSlots,
   runnerSnapshots,
   corpSnapshots,
@@ -85,12 +87,15 @@ export function MatchHostConsole({
   humanSideSelection,
   countdownSeconds,
   isPublic,
+  lobbySetup,
+  practice = false,
   playerClockMode,
   playerClockMinutes,
   playerClockGraceSeconds,
   preferencesLoading,
   preferencesLoadFailed,
   seed,
+  canStartAiTrace,
   aiTraceStartMode,
   aiDeckPolicy,
   secondaryDeckSlots,
@@ -104,8 +109,6 @@ export function MatchHostConsole({
   onTraceRulesProfile,
   onDisplayName,
   onHumanAiSideSelection,
-  onRunnerDifficulty,
-  onCorpDifficulty,
   onRunnerDeckSource,
   onCorpDeckSource,
   onSelectedRunnerSnapshotId,
@@ -133,6 +136,7 @@ export function MatchHostConsole({
   onSelectedParticipantBRunnerLocalDeckId,
   onSelectedParticipantBCorpLocalDeckId,
 }: {
+  entryPending: MatchEntryKind | null;
   deckSelectionInvalid: boolean;
   rulesFormatId: RulesFormatId;
   playMode: PlayMode;
@@ -145,8 +149,6 @@ export function MatchHostConsole({
   isHumanVsAi: boolean;
   humanAiSideSelection: HumanAiSideSelection;
   gameMode: string;
-  runnerDifficulty: AiDifficulty;
-  corpDifficulty: AiDifficulty;
   aiDeckPolicyUsesPrimaryDeckSlots: boolean;
   runnerSnapshots: DeckSlotSnapshot[];
   corpSnapshots: DeckSlotSnapshot[];
@@ -165,12 +167,15 @@ export function MatchHostConsole({
   humanSideSelection: HumanSideSelection;
   countdownSeconds: 3 | 5 | 10;
   isPublic: boolean;
+  lobbySetup: LobbySetup;
+  practice?: boolean;
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
   preferencesLoading: boolean;
   preferencesLoadFailed: boolean;
   seed: string;
+  canStartAiTrace: boolean;
   aiTraceStartMode: AiTraceStartMode;
   aiDeckPolicy: AiDeckPolicy;
   secondaryDeckSlots: Record<"runner" | "corp", DeckSlotSelection>;
@@ -184,8 +189,6 @@ export function MatchHostConsole({
   onTraceRulesProfile(profile: TraceRulesProfile): void;
   onDisplayName(value: string): void;
   onHumanAiSideSelection(selection: HumanAiSideSelection): void;
-  onRunnerDifficulty(difficulty: AiDifficulty): void;
-  onCorpDifficulty(difficulty: AiDifficulty): void;
   onRunnerDeckSource(source: DeckSlotSource): void;
   onCorpDeckSource(source: DeckSlotSource): void;
   onSelectedRunnerSnapshotId(snapshotId: string): void;
@@ -278,6 +281,7 @@ export function MatchHostConsole({
         </section>
       )}
       <MatchStartChoiceSections
+        practice={practice}
         rulesFormatId={rulesFormatId}
         onRulesFormat={onRulesFormat}
         playMode={playMode}
@@ -299,37 +303,8 @@ export function MatchHostConsole({
             }}
           />
         ) : null}
-        {gameMode === "ai_vs_ai" ? (
-          <label>
-            {isAiVsAiSeries ? t("aiAStartsRunner") : t("runnerAi")}
-            <select
-              value={runnerDifficulty}
-              onChange={(event) =>
-                onRunnerDifficulty(event.target.value as AiDifficulty)
-              }
-            >
-              <option value="easy">Easy</option>
-              <option value="normal">Normal</option>
-              <option value="hard">Hard</option>
-            </select>
-          </label>
-        ) : null}
-        {gameMode === "ai_vs_ai" ? (
-          <label>
-            {isAiVsAiSeries ? t("aiBStartsCorp") : t("corpAi")}
-            <select
-              value={corpDifficulty}
-              onChange={(event) =>
-                onCorpDifficulty(event.target.value as AiDifficulty)
-              }
-            >
-              <option value="easy">Easy</option>
-              <option value="normal">Normal</option>
-              <option value="hard">Hard</option>
-            </select>
-          </label>
-        ) : null}
       </MatchStartChoiceSections>
+      {isHumanVsHuman && <LobbyControls {...lobbySetup} />}
       {gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots ? (
         <div className="deckSlotGrid matchStartDecks">
           <StandardDeckCatalogStatus
@@ -431,14 +406,22 @@ export function MatchHostConsole({
           })}
         </div>
       ) : setupNote ? (
-        <p className="matchStartNote">{setupNote}</p>
+        <p className="matchStartNote">
+          {setupNote}
+          {isAiVsAiSeries && <> · {t("aiSeriesSeats")}</>}
+        </p>
       ) : null}
       <button
         className="button primary wide"
         onClick={onCreateMatch}
         data-testid="create-match"
         {...FIREFOX_DISABLED_STATE_RESET_PROPS}
+        aria-busy={entryPending === "create"}
         disabled={
+          entryPending !== null ||
+          (isHumanVsHuman &&
+            lobbySetup.options.access === "pin" &&
+            !isLobbyPin(lobbySetup.pin)) ||
           preferencesLoading ||
           preferencesLoadFailed ||
           standardDeckCatalogBlocksStart ||
@@ -457,34 +440,34 @@ export function MatchHostConsole({
         ) : (
           <Play size={17} fill="currentColor" aria-hidden="true" />
         )}
-        {gameMode === "ai_vs_ai"
-          ? t("watchSimulation")
-          : isHumanVsHuman
-            ? t("createLobby")
-            : t("createMatch")}
+        {entryPending === "create"
+          ? t("creating")
+          : gameMode === "ai_vs_ai"
+            ? t("watchSimulation")
+            : isHumanVsHuman
+              ? t("createLobby")
+              : t("createMatch")}
       </button>
       <MatchStartAdvancedOptions
+        practice={practice}
         rulesFormatId={rulesFormatId}
         showAiDeckPair={isHumanVsAi && separate}
         useSecondaryDeckSlots={!isHumanVsAi && separate}
         isHumanVsHuman={isHumanVsHuman}
-        isHumanVsAi={isHumanVsAi}
         isAiVsAi={gameMode === "ai_vs_ai"}
         isAiVsAiSeries={isAiVsAiSeries}
         hasAiOpponent={hasAiOpponent}
         matchCardPool={matchCardPool}
         traceRulesProfile={traceRulesProfile}
-        humanAiSideSelection={humanAiSideSelection}
         countdownSeconds={countdownSeconds}
         isPublic={isPublic}
         playerClockMode={playerClockMode}
         playerClockMinutes={playerClockMinutes}
         playerClockGraceSeconds={playerClockGraceSeconds}
         seed={seed}
+        canStartAiTrace={canStartAiTrace}
         aiTraceStartMode={aiTraceStartMode}
         testSetupMode={testSetupMode}
-        runnerDifficulty={runnerDifficulty}
-        corpDifficulty={corpDifficulty}
         aiDeckPolicy={aiDeckPolicy}
         runnerSnapshots={runnerSnapshots}
         corpSnapshots={corpSnapshots}
@@ -513,8 +496,6 @@ export function MatchHostConsole({
         onSeed={onSeed}
         onAiTraceStartMode={onAiTraceStartMode}
         onTestSetupMode={onTestSetupMode}
-        onRunnerDifficulty={onRunnerDifficulty}
-        onCorpDifficulty={onCorpDifficulty}
         onAiDeckPolicy={onAiDeckPolicy}
         onParticipantBRunnerDeckSource={onParticipantBRunnerDeckSource}
         onParticipantBCorpDeckSource={onParticipantBCorpDeckSource}

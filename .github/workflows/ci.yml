@@ -8,6 +8,11 @@ on:
     branches:
       - main
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      nightly:
+        type: boolean
+        default: false
 
 concurrency:
   group: netgrid-ci-${{ github.workflow }}-${{ github.ref }}
@@ -23,46 +28,46 @@ jobs:
     timeout-minutes: 30
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      - uses: actions/checkout@v4
         with:
-          version: 10.33.2
-          run_install: false
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        id: install
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - name: Test selection and CI comparison
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm test:ci-tools
 
       - name: Typecheck
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm typecheck
 
       - name: Card image manifest activation
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:display-assets && pnpm check:display-assets
 
       - name: AI architecture checks
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:ai
 
       - name: Engine source structure
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:engine-source-structure
 
       - name: Card-function abstraction and guard self-tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:card-function-abstraction && pnpm check:card-function-abstraction:selftest
 
       - name: Package boundaries
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:package-boundaries
 
       - name: Icebreaker run semantics
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm check:icebreaker-run-semantics
 
       - name: Contract tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: pnpm test:contracts
 
   package-tests:
@@ -74,44 +79,81 @@ jobs:
       matrix:
         include:
           - suite: ai
-            name: AI tests
-            command: pnpm --filter @netgrid/ai test
+            name: AI tests (shard 1/5)
+            command: pnpm test:ai:shards --shard=1/5
+          - suite: ai
+            name: AI tests (shard 2/5)
+            command: pnpm test:ai:shards --shard=2/5
+          - suite: ai
+            name: AI tests (shard 3/5)
+            command: pnpm test:ai:shards --shard=3/5
+          - suite: ai
+            name: AI tests (shard 4/5)
+            command: pnpm test:ai:shards --shard=4/5
+          - suite: ai
+            name: AI tests (shard 5/5)
+            command: pnpm test:ai:shards --shard=5/5
+          - suite: root
+            name: Root tests and discovery
+            command: pnpm check:test-discovery && pnpm test:root
+          - suite: server
+            name: Server tests
+            command: pnpm --filter @netgrid/server --fail-if-no-match test --maxWorkers=1
+          - suite: web
+            name: Web tests
+            command: pnpm --filter @netgrid/web --fail-if-no-match test
           - suite: workspace
-            name: Workspace tests (without AI)
-            command: pnpm -r --filter '!@netgrid/ai' --filter '!netgrid-app' --no-bail --if-present test
+            name: Remaining workspace tests
+            command: pnpm -r --filter '!@netgrid/ai' --filter '!@netgrid/server' --filter '!@netgrid/web' --filter '!netgrid-app' --no-bail --if-present test
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+      # AI jobs consume metadata and scenarios, not artwork or rendered images.
+      - uses: actions/checkout@v4
+        if: matrix.suite == 'ai'
         with:
-          version: 10.33.2
-          run_install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/local-assets/
+            !/data/card-assets/**/*.png
+            !/data/card-assets/**/*.webp
+            !/docs/ui-designsets/
+      - uses: actions/checkout@v4
+        if: matrix.suite != 'ai'
         with:
-          node-version: 24
-          cache: pnpm
-
-      - name: Install dependencies
-        id: install
-        run: pnpm install --frozen-lockfile
-
+          persist-credentials: false
+      - uses: ./.github/actions/setup
       - name: Run tests
         run: ${{ matrix.command }}
 
-      - name: Test discovery and root suites
-        if: ${{ !cancelled() && matrix.suite == 'workspace' && steps.install.outcome == 'success' }}
-        run: pnpm check:test-discovery && pnpm test:root
+  regression-comparison:
+    name: CI regression comparison
+    if: ${{ !cancelled() && !inputs.nightly }}
+    needs: [static-and-contracts, package-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci-regressions.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Compare completed test jobs with main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/ci-regressions.mjs
 
-  # Preserve the existing overall check name: it may only pass when both
-  # independent test groups succeeded, even if one failed or was cancelled.
+  # A superseded run is cancelled. In a live run every matrix job must pass.
   tests:
     name: Test suite
-    if: ${{ always() }}
+    if: ${{ !cancelled() }}
     needs: package-tests
     runs-on: ubuntu-latest
     timeout-minutes: 5

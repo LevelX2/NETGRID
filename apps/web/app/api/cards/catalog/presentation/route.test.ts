@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { GET } from "./route";
+import { cardSpec as vault } from "../../../../../../../packages/cards/src/specs/maintenance-window/mw_c19_records-vault.card-spec";
 
 const url = "http://netgrid.local/api/cards/catalog/presentation?view=browse";
 
@@ -14,7 +15,7 @@ describe("catalog browse route", () => {
       ),
     ).toMatchObject({
       type: "asset",
-      subtypes: ["node"],
+      subtypes: vault.engine.characteristics.subtypes,
       unique: true,
       localizedTitles: { de: "Aktentresor" },
     });
@@ -42,6 +43,19 @@ describe("catalog browse route", () => {
     expect(response.headers.get("cache-control")).toBe("private, no-cache");
     expect(revalidated.status).toBe(304);
     expect(await revalidated.text()).toBe("");
+  });
+
+  it("publishes the Classic French title and finds it using the same card ID", async () => {
+    const { cards } = await GET(new Request(url)).json();
+    expect(
+      cards.find((card: { catalogCardId: number }) => card.catalogCardId === 8),
+    ).toMatchObject({
+      title: "Theorem Proof",
+      localizedTitles: { de: "Theorembeweis", fr: "Démonstration de théorème" },
+    });
+    const query = encodeURIComponent("Démonstration de théorème");
+    const result = await GET(new Request(url + "&q=" + query)).json();
+    expect(result.cards).toContainEqual({ catalogCardId: 8 });
   });
 
   it("returns only canonical full-text match IDs for a search query", async () => {

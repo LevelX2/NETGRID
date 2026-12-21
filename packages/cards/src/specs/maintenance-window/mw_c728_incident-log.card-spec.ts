@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain 3 credits.\nIf the Runner initiated at least 1 run during their last turn, you may then initiate Trace 3. If that trace is successful, give the Runner 1 tag.",
+      "Gain 2 credits.\nIf at least 1 of your ice has a strain counter, you may then initiate Trace 3. If that trace is successful, give the Runner 1 tag.",
     localizations: {
+      fr: {
+        title: "Journal des incidents",
+        rulesText:
+          "Gagnez 2 crédits.\nSi au moins 1 de vos glaces porte un marqueur de tension, vous pouvez lancer une Trace 3. Si elle réussit, donnez 1 tag au Runner.",
+      },
       de: {
         title: "Einsatzprotokoll",
         rulesText:
-          "Erhalte 3 Credits.\nFalls der Runner in seinem letzten Zug mindestens 1 Run begonnen hat, darfst du anschließend Aufspüren 3 durchführen. Bei Erfolg erhält der Runner 1 Tag.",
+          "Erhalte 2 Credits.\nFalls mindestens 1 eigenes ICE einen Verschleißmarker hat, darfst du anschließend Aufspüren 3 durchführen. Bei Erfolg erhält der Runner 1 Tag.",
       },
     },
   },
@@ -43,7 +48,7 @@ export const cardSpec = {
         advancementRequirement: null,
         agendaPoints: null,
       },
-      playCost: { kind: "fixed", credits: 1 },
+      playCost: { kind: "fixed", credits: 0 },
       strength: { kind: "not_applicable" },
     },
     abilities: [
@@ -56,7 +61,7 @@ export const cardSpec = {
           {
             kind: "gain_credits",
             recipient: "controller",
-            amount: 3,
+            amount: 2,
             visibility: "public",
           },
           {
@@ -64,8 +69,7 @@ export const cardSpec = {
             traceLimit: 3,
             optional: true,
             condition: {
-              kind: "runner_attempted_run_last_turn",
-              minimumRuns: 1,
+              kind: "corp_has_installed_ice_with_strain",
             },
             onSuccess: [
               {

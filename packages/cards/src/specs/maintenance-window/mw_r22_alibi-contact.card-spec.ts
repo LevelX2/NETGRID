@@ -1,4 +1,4 @@
-import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+import { cardDefinitionId, type CardSpec } from "../..";
 
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
@@ -11,13 +11,19 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you would receive a tag during your own run, you may trash this resource as a cost: Avoid that single tag and draw 2 cards. Use this ability only if that tag can be avoided.",
+      "When you receive one or more tags during your run, you may trash this resource to remove exactly 1 tag.",
     flavorText: "Your glass was already gone.",
     localizations: {
+      fr: {
+        title: "Vous n’avez jamais été ici",
+        rulesText:
+          "Lorsque vous recevez un ou plusieurs tags pendant votre piratage, vous pouvez effacer cette ressource pour retirer exactement 1 tag.",
+        flavorText: "Votre verre avait déjà disparu.",
+      },
       de: {
         title: "Du warst nie hier",
         rulesText:
-          "Wenn du während deines eigenen Runs einen Tag erhalten würdest, darfst du diese Ressource als Kosten trashen: Vermeide genau diesen Tag und ziehe 2 Karten. Verwende diese Fähigkeit nur, wenn dieser Tag vermieden werden kann.",
+          "Wenn du während deines Runs einen oder mehrere Tags erhältst, darfst du diese Ressource trashen, um genau 1 Tag zu entfernen.",
         flavorText: "Dein Glas war schon weg.",
       },
     },
@@ -55,25 +61,9 @@ export const cardSpec = {
         kind: "not_applicable",
       },
     },
-    tagPreventionSources: [
-      {
-        capabilityKey: capabilityKey("tag_prevention_sources_avoid_tag"),
-        addressability: ["plan", "action", "quote", "debug"],
-        kind: "avoid_tag",
-        amount: 1,
-        cost: {
-          kind: "trash_source",
-        },
-        activeOnlyDuring: "own_run",
-        onAvoid: {
-          kind: "draw_cards",
-          recipient: "runner",
-          amount: 2,
-        },
-        priority: 120,
-        visibility: "public",
-      },
-    ],
+    lifecycle: {
+      on_runner_run_tag_receipt: { effect: "trash_source_remove_one_tag", visibility: "public" },
+    },
   },
   planningAnnotations: {
     schemaVersion: "card-planning-annotations-v1",

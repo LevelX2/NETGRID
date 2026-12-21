@@ -13,6 +13,11 @@ export const cardSpec = {
     rulesText:
       "Put [3] from the bank on Cloak when it is installed. Use these bits only to pay for using icebreakers during runs, but not for noisy icebreakers. If you use any of these bits, replace them at the start of your next turn.",
     localizations: {
+      fr: {
+        title: "Cape",
+        rulesText:
+          "Lorsque vous installez « Cape », placez-y [3] de la banque. N’utilisez ces crédits que pour payer l’utilisation de brise-glaces pendant des piratages, et jamais de brise-glaces bruyants. Si vous utilisez de ces crédits, reconstituez-les au début de votre prochain tour.",
+      },
       de: {
         title: "Tarnmantel",
         rulesText:

@@ -13,6 +13,8 @@ export function PhoneBoardBar({
   handRequired,
   status,
   log,
+  logBadge,
+  restoreLog,
   logOpen,
   onLog,
   serverContext,
@@ -24,6 +26,8 @@ export function PhoneBoardBar({
   handRequired: boolean;
   status?: ReactNode;
   log: ReactNode;
+  logBadge?: ReactNode;
+  restoreLog?: (() => void) | undefined;
   logOpen: boolean;
   onLog: (open: boolean) => void;
   serverContext: string | null;
@@ -66,8 +70,16 @@ export function PhoneBoardBar({
   }, [request, onLog]);
   useLayoutEffect(() => {
     const bar = ref.current!;
-    const update = () =>
-      setHeight(Math.ceil(bar.getBoundingClientRect().height));
+    const update = () => {
+      const height = Math.ceil(bar.getBoundingClientRect().height);
+      const log = bar.querySelector<HTMLElement>(".phoneLog");
+      if (log)
+        bar.style.setProperty(
+          "--phone-controls",
+          height - log.offsetHeight + "px",
+        );
+      setHeight(height);
+    };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(bar);
@@ -121,20 +133,27 @@ export function PhoneBoardBar({
             type="button"
             className="button"
             aria-expanded={panel === "hand"}
+            data-choice-inspection=""
             onClick={() => toggle("hand")}
           >
             {t("hand")} {view.own.gripOrHq.length}/{view.own.maxHandSize}
           </button>
-          <button type="button" className="button" onClick={rig}>
+          <button
+            type="button"
+            className="button"
+            data-choice-inspection=""
+            onClick={rig}
+          >
             {t("rig")}
           </button>
           <button
             type="button"
             className="button"
             aria-expanded={panel === "log"}
-            onClick={() => toggle("log")}
+            onClick={() => (restoreLog ? restoreLog() : toggle("log"))}
           >
             {t("log")}
+            {logBadge}
           </button>
           <button
             type="button"

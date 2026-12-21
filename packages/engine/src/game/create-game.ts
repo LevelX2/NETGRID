@@ -8,7 +8,6 @@ import {
   RULES_FORMAT_REVISION,
   isRulesFormatId,
   DEFAULT_TRACE_RULES_PROFILE,
-  DEMO_DECKS,
   ORIGINALSET_DEFAULT_DECKS,
   type CardDefinition,
   type CardDefinitionId,
@@ -32,18 +31,15 @@ export function createGame(config: CreateGameConfig = {}): GameState {
   const rulesFormatId = config.rulesFormatId ?? DEFAULT_RULES_FORMAT;
   if (!isRulesFormatId(rulesFormatId)) throw Error("rules_format_invalid");
   const seed = config.seed ?? "mvp-0.1-default-seed";
-  const random = { counter: 0, records: [] as GameState["randomDrawRecords"] };
+  const random = {
+    counter: 0,
+    records: [] as GameState["randomDrawRecords"],
+    algorithm: config.randomAlgorithm,
+  };
   const instances: Record<CardInstanceId, CardInstance> = {};
   const runnerDeckDefinition =
-    config.runnerDeck ??
-    (config.runnerDeckId
-      ? DEMO_DECKS[config.runnerDeckId]
-      : ORIGINALSET_DEFAULT_DECKS.runner);
-  const corpDeckDefinition =
-    config.corpDeck ??
-    (config.corpDeckId
-      ? DEMO_DECKS[config.corpDeckId]
-      : ORIGINALSET_DEFAULT_DECKS.corp);
+    config.runnerDeck ?? ORIGINALSET_DEFAULT_DECKS.runner;
+  const corpDeckDefinition = config.corpDeck ?? ORIGINALSET_DEFAULT_DECKS.corp;
   const cardPoolVersion = cardPoolVersionForDecks(
     runnerDeckDefinition,
     corpDeckDefinition,
@@ -120,6 +116,9 @@ export function createGame(config: CreateGameConfig = {}): GameState {
       continuouslyInstalledCardIds: [],
     },
     seed,
+    ...(config.randomAlgorithm
+      ? { randomAlgorithm: config.randomAlgorithm }
+      : {}),
     randomCounter: random.counter,
     randomDrawRecords: random.records,
     aiTurnPlanRandomCounter: 0,

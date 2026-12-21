@@ -1,0 +1,344 @@
+.accessRevealOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-access-reveal-overlay);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(9 14 18 / 0.5);
+}
+
+.accessRevealBackdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(9 14 18 / 0.18);
+}
+
+.accessRevealPanel {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: min(720px, calc(100vh - 40px));
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--access-modal-border);
+  border-radius: 8px;
+  background: var(--access-modal-bg);
+  box-shadow: var(--access-modal-shadow);
+  overflow: auto;
+}
+
+.accessRevealHeader {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.accessRevealHeadingText {
+  min-width: 0;
+}
+
+.accessRevealHeader h2 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.12;
+}
+
+.accessRevealHeader .accessRevealSource {
+  width: fit-content;
+  margin: 7px 0 0;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  border-radius: 999px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.accessRevealHeader p:last-child {
+  margin: 5px 0 0;
+  color: var(--muted);
+}
+
+.accessProgressSummary {
+  display: grid;
+  gap: 7px;
+}
+
+.accessProgressGroup {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr) minmax(28px, 68px) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+
+.accessProgressGroup.is-active {
+  border-color: color-mix(
+    in srgb,
+    var(--interaction-ambience-accent) 55%,
+    transparent
+  );
+  color: var(--text);
+  background: color-mix(
+    in srgb,
+    var(--interaction-ambience-accent) 13%,
+    var(--access-modal-bg)
+  );
+}
+
+.accessProgressGroup.is-active > svg {
+  color: var(--interaction-ambience-accent);
+}
+
+.accessProgressLabel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.accessProgressTrack {
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--muted) 22%, transparent);
+}
+
+.accessProgressTrack > span {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+}
+
+.accessProgressGroup.is-active .accessProgressTrack > span {
+  background: var(--interaction-ambience-accent);
+}
+
+.accessProgressCount {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .accessProgressGroup {
+    grid-template-columns: 17px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .accessProgressTrack {
+    display: none;
+  }
+}
+
+.accessRevealBody {
+  display: grid;
+  grid-template-columns: minmax(220px, 292px) minmax(150px, 180px);
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.accessRevealCard {
+  width: min(292px, 100%);
+  justify-self: center;
+}
+
+.accessRevealBody.hasDamageImpact {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.accessRevealBody.hasDamageImpact .accessRevealCard {
+  width: min(180px, 100%);
+}
+
+.accessRevealBody.hasDamageImpact .accessRevealDecision {
+  width: 100%;
+}
+
+.accessRevealCard .card.preview {
+  min-height: 0;
+}
+
+.accessRevealSingleRevealedCard {
+  display: grid;
+  justify-items: center;
+  gap: 9px;
+}
+
+.accessRevealSingleRevealedCard .cardSlot {
+  width: min(220px, 100%);
+}
+
+.accessRevealDecision {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-align: center;
+}
+
+.accessRevealDecision .accessRevealActions {
+  width: 100%;
+}
+
+.accessDamageStage {
+  --access-damage: #39d0ff;
+  --damage-impact: var(--access-damage);
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+}
+
+.accessDamageStage .windowEventIcon {
+  width: 96px;
+  height: 96px;
+  flex-basis: 96px;
+}
+
+.accessDamageStage.damage-meat {
+  --access-damage: #ff5f57;
+}
+
+.accessDamageStage.damage-core {
+  --access-damage: #b98cff;
+}
+
+.accessDamageStage.is-flatline {
+  --access-damage: #ff3b30;
+}
+
+.accessDamageTitle {
+  color: color-mix(in srgb, var(--access-damage), var(--text) 24%);
+  font-size: 18px;
+  line-height: 1.15;
+}
+
+.accessDamageStats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.accessDamageStats span {
+  padding: 4px 7px;
+  border: 1px solid color-mix(in srgb, var(--access-damage), transparent 58%);
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--access-damage), var(--text) 26%);
+  background: color-mix(in srgb, var(--access-damage), transparent 90%);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.accessDamageContinue {
+  min-width: 118px;
+  justify-content: center;
+}
+
+.accessRevealStatus {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.accessRevealActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.accessRevealActions .button {
+  min-height: 42px;
+  justify-content: center;
+  border-radius: 999px;
+}
+
+.accessRevealActionButton {
+  height: auto;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.accessRevealActionButton > svg {
+  justify-self: end;
+  flex: 0 0 auto;
+}
+
+.accessRevealActionLabel {
+  min-width: 0;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.accessRevealActionButton .costChips {
+  margin-left: 0;
+  flex-wrap: nowrap;
+}
+
+.exposeReviewPanel {
+  gap: 16px;
+}
+
+.outermostIceReviewPanel {
+  width: min(760px, 100%);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.outermostIceReviewPanel .exposeReviewCards {
+  overflow-y: auto;
+}
+
+.exposeReviewCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(168px, 1fr));
+  gap: 14px;
+}
+
+.exposeReviewCard {
+  display: grid;
+  gap: 9px;
+  align-content: start;
+}
+
+.exposeReviewCard .cardSlot {
+  justify-self: center;
+}
+
+.exposeReviewCardText {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.exposeReviewCardText strong {
+  color: var(--text);
+}
+
+.exposeReviewActions {
+  justify-content: flex-end;
+}
+
+.button.dangerButton {
+  border-color: var(--danger-button-border);
+  background: var(--danger-button-bg);
+  color: var(--danger);
+}
