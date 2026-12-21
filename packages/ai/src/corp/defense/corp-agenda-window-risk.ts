@@ -1,5 +1,8 @@
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
-import { visibleRunnerNextTurnPreparationCreditGain } from "@netgrid/engine";
+import {
+  visibleRunnerNextTurnPreparationCreditGain,
+  visibleRunnerPreparationIncomePerClick,
+} from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 import {
   assessBestFundedCorpScoreProtection,
@@ -95,6 +98,81 @@ export function assessCorpAgendaWindowRisk(
   // has no points and cannot consume slots in the access combinations.
   vacantSite?: string,
 ): CorpAgendaWindowRisk {
+  return assessBudget(
+    input,
+    reservedScoreCredits,
+    eligibleRezSources,
+    notes,
+    ledger,
+    vacantSite,
+  );
+}
+
+// Sensitivity at the SAME observed board. The Runner saves repeatable income
+// instead of attacking, then has the public base action budget. A finite bank
+// can be spent in the attack budget only. No new rig or future command.
+export function assessAccessAfterSaving(
+  input: AiDecisionInput,
+  first: Extract<CorpAgendaWindowRisk, { knowledge: "known" }>,
+  ledger: AgendaRezLedger,
+) {
+  const view = input.playerView;
+  const allowed = ledger.get(first);
+  if (
+    !allowed ||
+    first.stateVersion !== view.stateVersion ||
+    first.reservedScoreCredits !== 0 ||
+    view.activeSide !== "runner" ||
+    first.runnerCredits !== view.opponent.credits ||
+    first.runnerClicks !== view.opponent.clicks
+  )
+    throw Error("corp_agenda:unbound_saving_budget");
+  const clicks = view.runnerNextTurnBasicClicks;
+  const rig = view.opponent.rig;
+  if (
+    !rig ||
+    clicks === undefined ||
+    !Number.isSafeInteger(clicks) ||
+    clicks <= 0 ||
+    view.runnerNextTurnCreditClicks !== clicks - 1
+  )
+    return;
+  const income = visibleRunnerPreparationIncomePerClick(rig);
+  const saved = first.runnerClicks * income;
+  const credits = first.runnerCredits + saved;
+  if (!Number.isSafeInteger(credits))
+    throw Error("corp_agenda:saving_overflow");
+  // Hold the original union once. No other ICE can take the same credits.
+  const probe = assessBudget(
+    input,
+    view.own.credits - first.jointRezCredits,
+    new Set(allowed.keys()),
+    undefined,
+    ledger,
+    undefined,
+    { clicks, credits, income },
+  );
+  if (probe.knowledge !== "known") return;
+  const charged = ledger.get(probe);
+  if (
+    !charged ||
+    [...charged].some(
+      ([id, cost]) => !allowed.has(id) || cost > allowed.get(id)!,
+    )
+  )
+    return;
+  return { saved, clicks, servers: probe.servers };
+}
+
+function assessBudget(
+  input: AiDecisionInput,
+  reservedScoreCredits: number,
+  eligibleRezSources?: ReadonlySet<string>,
+  notes?: AgendaRiskNotes,
+  ledger?: AgendaRezLedger,
+  vacantSite?: string,
+  saving?: { clicks: number; credits: number; income: number },
+): CorpAgendaWindowRisk {
   const view = input.playerView;
   const unknown = (reason: string): CorpAgendaWindowRisk => ({
     knowledge: "unknown",
@@ -127,7 +205,10 @@ export function assessCorpAgendaWindowRisk(
   }
   if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")
     return unknown("not_a_native_runner_window");
-  const creditClicks = Math.max(0, view.opponent.clicks - 1);
+  const creditClicks = Math.max(
+    0,
+    (saving ? saving.clicks : view.opponent.clicks) - 1,
+  );
   if (
     input.side !== "corp" ||
     !Number.isSafeInteger(creditClicks) ||
@@ -178,9 +259,15 @@ export function assessCorpAgendaWindowRisk(
     preparationClicks < runnerClicks;
     preparationClicks += 1
   ) {
-    const cash =
-      view.opponent.credits +
-      visibleRunnerNextTurnPreparationCreditGain(rig, preparationClicks);
+    const cash = saving
+      ? saving.credits +
+        visibleRunnerNextTurnPreparationCreditGain(
+          rig,
+          preparationClicks,
+          saving.income,
+        )
+      : view.opponent.credits +
+        visibleRunnerNextTurnPreparationCreditGain(rig, preparationClicks);
     const runSlots = runnerClicks - preparationClicks;
     const attacks: AccessAttack[] = [];
     for (const { server, exposure, inventoryTotal } of targets) {
@@ -200,7 +287,7 @@ export function assessCorpAgendaWindowRisk(
           : { runnerMemoryLimit: view.opponent.memoryLimit }),
         runnerCredits: cash,
         runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
-        runnerCreditPoolHorizon: "current",
+        runnerCreditPoolHorizon: saving ? "next_runner_turn" : "current",
         runnerPublicPreparedBreakers: visibleRunnerHeapBreakerPreparations(
           input,
           preparationClicks,
@@ -380,7 +467,7 @@ export function assessCorpAgendaWindowRisk(
       maximumAccessiblePoints >=
       view.agendaPointsToWin - view.opponent.agendaPoints,
     runnerClicks,
-    runnerCredits: view.opponent.credits,
+    runnerCredits: saving ? saving.credits : view.opponent.credits,
     reservedScoreCredits,
     jointRezCredits,
     servers: [...serverFacts.values()],

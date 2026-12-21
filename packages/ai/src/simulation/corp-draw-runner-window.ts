@@ -79,7 +79,7 @@ function runnerInput(project: Pick<DrawProject, "input">, window: Window) {
   return { status: "known" as const, current };
 }
 
-function terms(
+export function agendaTerms(
   current: AiDecisionInput,
   card: PlayerView["own"]["gripOrHq"][number],
 ) {
@@ -119,7 +119,9 @@ export function heldAgendaFacts(
   const card = current.playerView.own.gripOrHq.find(
     (c) => c.instanceId === project.agenda,
   );
-  const info = card ? terms(current, card) : unavailable("agenda_not_in_hq");
+  const info = card
+    ? agendaTerms(current, card)
+    : unavailable("agenda_not_in_hq");
   if (info.status === "open") return info;
   const hq = hqExposure(current);
   const own = current.playerView.own;
@@ -138,6 +140,7 @@ export function remainingAgendaInHq(
   window: Window,
   clicks: number,
   inspectHq = false,
+  scoreHorizon = false,
 ) {
   const held = heldAgendaFacts(project, window);
   if (held.status === "open") return { hq: held, linear: held };
@@ -153,6 +156,7 @@ export function remainingAgendaInHq(
       info.afterScore,
       clicks,
       inspectHq,
+      scoreHorizon,
     ),
   };
 }
@@ -164,6 +168,7 @@ export function assessDrawWindow(
   window: Window,
   clicksLeft: number,
   drawn?: { id: string; installedAt: string | null },
+  scoreHorizon = false,
 ) {
   const frame = runnerInput(project, window);
   if (frame.status === "open") return frame;
@@ -193,7 +198,7 @@ export function assessDrawWindow(
   const card = visibleInstalledRoot(site).find(
     (c) => c.instanceId === project.agenda,
   )!;
-  const info = terms(current, card);
+  const info = agendaTerms(current, card);
   if (info.status === "open") return info;
   const { points, advance, afterScore } = info;
   const hq = hqExposure(current);
@@ -240,6 +245,8 @@ export function assessDrawWindow(
       advance,
       afterScore,
       clicksLeft,
+      false,
+      scoreHorizon,
     ),
     clicksLeft,
     credits: view.own.credits,

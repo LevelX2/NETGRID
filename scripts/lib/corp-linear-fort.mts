@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   CARD_DEFINITIONS_BY_ID,
+  getPlayerView,
   hashState,
 } from "../../packages/engine/src/index";
 import { agendaPointsForScoredCard } from "../../packages/engine/src/game/win-conditions";
@@ -91,7 +92,23 @@ function runnerClicks(s: State, t: State, side: Capture["side"]) {
   return Math.min(s.runner.clicks - t.runner.clicks, after - before);
 }
 
-export function observeFort(id: string) {
+export function observeFort(id: string, traceAgendas = false) {
+  // Join an installation to its own later score or loss, even when the
+  // next copy has the same definition and the server name is recycled.
+  const agendaHistory: {
+    install: number;
+    index: number;
+    turn: number;
+    site: string;
+    action: string;
+    side: string;
+    credits: number;
+    delta: number;
+    counters: number;
+    remaining: number;
+    phase: string;
+  }[] = [];
+  const tracked = new Map<string, { install: number; site: string }>();
   const proofs: ReturnType<typeof proof>[] = [];
   const turns: {
     turn: number;
@@ -226,6 +243,7 @@ export function observeFort(id: string) {
           continue;
         const reuse = recent.has(site.id);
         installed.set(card, { turn, reuse });
+        if (traceAgendas) tracked.set(card, { install: index, site: site.id });
         installs.push({
           index,
           turn,
@@ -234,6 +252,52 @@ export function observeFort(id: string) {
           layers: site.ice.length,
           reuse,
         });
+      }
+    if (traceAgendas)
+      for (const [card, row] of tracked) {
+        const present = t.corp.servers
+          .find((site) => site.id === row.site)
+          ?.root.includes(card);
+        const phase = !present
+          ? t.corp.scoreArea.includes(card)
+            ? "score"
+            : t.runner.scoreArea.includes(card)
+              ? "stolen"
+              : "left"
+          : index === row.install
+            ? "installed"
+            : t.turnSerial !== s.turnSerial
+              ? "turn"
+              : t.run?.runId !== s.run?.runId
+                ? "run"
+                : "payment";
+        const old = s.cardInstances[card]!,
+          next = t.cardInstances[card]!;
+        const delta = t.corp.credits - s.corp.credits;
+        if (
+          phase !== "payment" ||
+          delta ||
+          old.advancementCounters !== next.advancementCounters
+        ) {
+          const counters = (present ? next : old).advancementCounters;
+          const threshold = getPlayerView(present ? t : s, "corp")
+            .servers.find((x) => x.id === row.site)
+            ?.root.find((x) => x.instanceId === card)?.advancementRequirement;
+          assert(threshold !== undefined, "fort:agenda_requirement");
+          agendaHistory.push({
+            ...row,
+            index,
+            turn,
+            side: d.side,
+            action: a.type,
+            credits: t.corp.credits,
+            delta,
+            counters,
+            remaining: Math.max(0, threshold - counters),
+            phase,
+          });
+        }
+        if (!present) tracked.delete(card);
       }
     const before = s.runnerTurnFlags;
     const after = t.runnerTurnFlags;
@@ -341,7 +405,17 @@ export function observeFort(id: string) {
       if (run && !prior) run.points += points;
     }
   }
-  return { proofs, turns, scores, thefts, runs, installs, main, capture };
+  return {
+    proofs,
+    turns,
+    scores,
+    thefts,
+    runs,
+    installs,
+    main,
+    capture,
+    agendaHistory,
+  };
 }
 
 // Include non-scoring games in the denominator. The turn of a missing

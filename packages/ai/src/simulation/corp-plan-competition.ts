@@ -17,6 +17,8 @@ import {
   type CorpPositionOutlook,
 } from "../plans/corp-position-search";
 import { protectedInTime } from "./corp-agenda-last-click";
+import { forecastScoreWindows } from "./corp-score-windows";
+import { scoringTurns, accessBound } from "./corp-score-schedule";
 import { rankCorpPlans, type Hold, type Price } from "./corp-plan-ranking";
 import { inspectIceSupply } from "./corp-ice-supply";
 import { earlyFortRefusal } from "./corp-early-fort";
@@ -37,6 +39,7 @@ import {
   compareLinearEndings,
   priceDevelopment,
   priceHeldAgenda,
+  priceScheduledScore,
 } from "./corp-linear-comparison";
 
 export { rankCorpPlans } from "./corp-plan-ranking";
@@ -60,6 +63,7 @@ function finalClick(
   hqHold = false,
   contestedInstall = false,
   transfer = false,
+  scoreHorizon = false,
 ) {
   const { input } = s;
   const view = input.playerView;
@@ -138,6 +142,7 @@ function finalClick(
     discount,
     hqHold,
     contestedInstall,
+    scoreHorizon,
   );
 }
 
@@ -155,7 +160,10 @@ export function compareFinalAgendaPlans(
   discount?: number,
   hqHold = false,
   contestedInstall = false,
+  scoreHorizon = false,
 ) {
+  if (scoreHorizon && (!hqHold || discount === undefined))
+    throw Error("corp_competition:horizon_config");
   const delay = hqHold
     ? scoreDelayOnInstall(held.input, held.agenda)
     : undefined;
@@ -170,20 +178,39 @@ export function compareFinalAgendaPlans(
       (project.agenda !== held.agenda || project.input !== held.input)
     )
       throw Error("corp_competition:mixed_projects");
-    const fort = project && assessDrawWindow(project, end.runnerWindow, 0);
+    const fort =
+      project &&
+      assessDrawWindow(project, end.runnerWindow, 0, undefined, scoreHorizon);
     if (fort?.status === "open") return open(fort.reason);
+    if (
+      scoreHorizon &&
+      fort &&
+      (fort.defense.status !== "known" || fort.scoring.status !== "known")
+    )
+      return open("unknown_protection");
     const kept = fort
       ? undefined
-      : remainingAgendaInHq(held, end.runnerWindow, 0, hqHold);
+      : remainingAgendaInHq(held, end.runnerWindow, 0, hqHold, scoreHorizon);
     const price = fort ? fort.linear : kept!.linear;
     if (price.status !== "known")
       return open(price.status === "open" ? price.reason : "joint_rez_choice");
     reserve ??= price.reserve;
     if (reserve !== price.reserve) return open("different_reserves");
-    const secured =
-      fort &&
-      project &&
-      protectedInTime({ price, protection: fort.scoring }, project.maximum);
+    const schedule =
+      scoreHorizon && project
+        ? forecastScoreWindows(
+            held.input,
+            end.runnerWindow,
+            price.attack.rez,
+            project.agenda,
+          )?.[0]
+        : undefined;
+    if (scoreHorizon && project && !schedule) return open("unknown_protection");
+    const secured = schedule
+      ? schedule.kind !== "none" && accessBound(schedule) === 0
+      : fort &&
+        project &&
+        protectedInTime({ price, protection: fort.scoring }, project.maximum);
     if (secured === null) return open("unknown_protection");
     const components = { ...price.components };
     let hold: Hold | undefined;
@@ -197,6 +224,11 @@ export function compareFinalAgendaPlans(
         !kept.holdTerms.points
       )
         return open("hq_terms");
+      const draws =
+        scoreHorizon && end.runnerWindow.complete
+          ? scoringTurns(end.runnerWindow.projectedView)
+          : kept.holdTerms.draws;
+      if (draws === undefined) return open("unknown_draw_cost");
       const value = priceHeldAgenda(
         {
           cards: kept.hq.cards,
@@ -209,18 +241,34 @@ export function compareFinalAgendaPlans(
           advance: kept.holdTerms.advance,
           delay,
           turns: kept.holdTerms.turns,
-          draws: kept.holdTerms.draws,
+          draws,
           balance: price.balance,
+          gainDebt:
+            scoreHorizon && end.runnerWindow.complete
+              ? (end.runnerWindow.projectedView.own.corpCreditGainDebt ?? 0)
+              : 0,
         },
         discount,
-        "reserved",
+        scoreHorizon ? "future_clicks" : "reserved",
       );
       components.timing = value.timing;
       components.potential = value.potential;
       hold = { ...value.hold, counted: value.hold.credited > 0 };
     }
     let development: Price["development"];
-    if (
+    if (schedule) {
+      const value = priceScheduledScore(
+        schedule,
+        end.view.agendaPointsToWin - end.view.own.agendaPoints,
+        price.attack.terminal,
+        discount!,
+      );
+      if (price.kind !== value.kind)
+        throw Error("corp_competition:agenda_timing_mismatch");
+      components.timing = value.timing;
+      components.potential = value.potential;
+      development = value.development;
+    } else if (
       discount !== undefined &&
       (price.kind === "next" || price.kind === "second")
     ) {
@@ -244,10 +292,11 @@ export function compareFinalAgendaPlans(
       fort.scoring.status === "known"
         ? {
             next: price.kind === "next" || price.kind === "win_next",
-            funded:
-              price.balance >= 0 &&
-              fort.scoring.cashAfterRez >= fort.scoring.reserve &&
-              (fort.scoring.shortBy === null || fort.scoring.shortBy === 0),
+            funded: schedule
+              ? schedule.kind !== "none"
+              : price.balance >= 0 &&
+                fort.scoring.cashAfterRez >= fort.scoring.reserve &&
+                (fort.scoring.shortBy === null || fort.scoring.shortBy === 0),
             theftWins:
               end.view.opponent.agendaPoints + fort.points >=
               end.view.agendaPointsToWin,
@@ -258,6 +307,7 @@ export function compareFinalAgendaPlans(
       index,
       total: Object.values(components).reduce((a, b) => a + b, 0),
       components,
+      ...(schedule ? { schedule } : {}),
       ...(development ? { development } : {}),
       ...(hold ? { hold } : {}),
       attack: price.attack,
@@ -295,6 +345,7 @@ export function preparePlanCompetition(
     contestedInstall,
     centralDefense,
     earlyFort,
+    scoreHorizon,
   } = options;
   const roots = new Map<string, CorpTurnStep>();
   const windows: HoldWindows | undefined =
@@ -380,6 +431,7 @@ export function preparePlanCompetition(
         hqHold,
         contestedInstall,
         transfer,
+        scoreHorizon,
       );
       if (final) return { receipt: { basis: "agenda", hidden, ...final } };
       // Compare all measured continuations already admitted for each start.
@@ -412,6 +464,7 @@ export function preparePlanCompetition(
               }),
               windows,
               discount,
+              scoreHorizon,
             )
           : undefined;
       if (holding?.status === "open")
@@ -422,6 +475,9 @@ export function preparePlanCompetition(
         0,
         discount,
         holding?.values,
+        scoreHorizon && windows
+          ? (key, rez) => forecastScoreWindows(s.input, windows.get(key), rez)
+          : undefined,
       );
       if (!priced.rows)
         return { receipt: { basis: "turn", hidden, ...open(priced.reason) } };
@@ -446,7 +502,7 @@ export function preparePlanCompetition(
       const rows = selected.map<Price>((slot, i) => {
         const index = slots[i]!;
         options[index] = offers[slot]!;
-        const { components, development, hold } = priced.rows[slot]!;
+        const { components, development, hold, schedule } = priced.rows[slot]!;
         const fort = forts?.[slot];
         const displaced =
           transfer &&
@@ -461,6 +517,27 @@ export function preparePlanCompetition(
         const site = options[index]!.site;
         const end = options[index]!.outlook!.after;
         const window = move ? windows!.get(end) : undefined;
+        // The transferred HQ card must itself be affordable and defended.
+        // A more attractive agenda elsewhere cannot supply that receipt.
+        let funded = end.free >= 0;
+        if (move && scoreHorizon) {
+          const agendas = v.own.gripOrHq.filter(
+            (c) => c.known && c.type === "agenda",
+          );
+          const transferred =
+            agendas.length === 1 && end.attack
+              ? forecastScoreWindows(
+                  s.input,
+                  window,
+                  end.attack.rez,
+                  agendas[0]!.instanceId,
+                )?.[0]
+              : undefined;
+          funded =
+            !!transferred &&
+            transferred.kind !== "none" &&
+            accessBound(transferred) === 0;
+        }
         return {
           index,
           endings: [
@@ -471,6 +548,9 @@ export function preparePlanCompetition(
           ].map((k) => ({
             path: offers[k]!.outlook!.steps.map((step) => step.type),
             total: scores[k]!,
+            ...(priced.rows[k]!.schedule
+              ? { schedule: priced.rows[k]!.schedule }
+              : {}),
             ...(forts?.[k] ? { fort: forts[k] } : {}),
             ...(priced.rows[k]!.hold ? { hold: priced.rows[k]!.hold } : {}),
             ...(priced.rows[k]!.development
@@ -486,10 +566,11 @@ export function preparePlanCompetition(
                 move,
                 window?.complete ? window.projectedView : undefined,
                 end.attack!,
-                end.free >= 0,
+                funded,
               )
             : {}),
           ...(development ? { development } : {}),
+          ...(schedule ? { schedule } : {}),
           ...(hold ? { hold } : {}),
           attack: options[index]!.outlook!.after.attack!,
           ...(central && centralDefense && (site === "hq" || site === "rd")
@@ -502,6 +583,9 @@ export function preparePlanCompetition(
           basis: priced.origin ? "delta" : "turn",
           hidden,
           ...(priced.origin?.hold ? { originHold: priced.origin.hold } : {}),
+          ...(priced.origin?.schedule
+            ? { originSchedule: priced.origin.schedule }
+            : {}),
           ...(priced.origin?.development
             ? { originDevelopment: priced.origin.development }
             : {}),
