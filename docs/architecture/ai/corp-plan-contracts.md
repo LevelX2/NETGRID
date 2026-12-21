@@ -494,6 +494,19 @@ die Sperren für einen Planwechsel bleiben unverändert. Der
 [Versuch zum Entwicklungsbonus](corp-decision-diagnostics.md#entwicklungsbonus-und-schutz-der-agenda)
 ist nur im privaten Planvergleich wählbar.
 
+Mit `hqHold: true` und explizitem `developmentDiscount` berücksichtigt
+der [HQ-Vergleich](corp-decision-diagnostics.md#agenda-in-hq-halten)
+dieselbe Agenda aus der Anfangshand auch auf Wegen, die sie behalten.
+Ein regulärer Einbau für einen Klick ohne Creditkosten muss in einem
+zugelassenen Weg tatsächlich vorkommen. Unterschiedliche angebotene
+Agenden oder eine fehlende Zuordnung lassen die Rechnung offen. Die
+Kartenbindung und die projizierten Runner-Fenster bleiben lokal in der
+Vorschau. Zum Bewerter gelangen nur Messwerte. Für den zeitlichen Vergleich
+kostet die gehaltene Agenda noch einen Einbauklick. Der bedingte Zugriff
+auf genau diese Karte mindert nur ihren Entwicklungswert. Die bisherige
+Gesamtexposition, die Wertungsreserve am letzten Klick und die Bedingungen
+für einen Wechsel bleiben bestehen.
+
 #### Auswahl von ICE und Wertungsfort
 
 Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)

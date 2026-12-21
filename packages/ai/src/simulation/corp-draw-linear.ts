@@ -16,6 +16,7 @@ export function priceDrawPosition(
   advances: number,
   afterScore: number,
   clicks: number,
+  inspectHq = false,
 ) {
   const view = current.playerView;
   const { own, opponent, agendaPointsToWin: target } = view;
@@ -80,7 +81,7 @@ export function priceDrawPosition(
       at,
       kind,
       attack,
-      ...(at === "fort" && targetAccess ? { targetAccess } : {}),
+      ...((at === "fort" || inspectHq) && targetAccess ? { targetAccess } : {}),
       reserve,
       balance: free - reserve,
       components,

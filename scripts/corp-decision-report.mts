@@ -46,6 +46,8 @@ const fixedAt = readIndex("--linear-at");
 const endingsAt = readIndex("--linear-search-at");
 const agendaAt = readIndex("--agenda-after-ice-at");
 const discount = readIndex("--development-discount");
+const hqHold = args.includes("--hq-hold");
+if (hqHold) args.splice(args.indexOf("--hq-hold"), 1);
 assert(
   fixedAt === undefined || endingsAt === undefined,
   "corp_report:multiple_linear_modes",
@@ -59,6 +61,10 @@ const orderTrial =
     : args.at(-1) === "--ice-destination"
       ? "ice_destination"
       : undefined;
+assert(
+  !hqHold || (orderTrial === "plan_competition" && discount !== undefined),
+  "corp_report:hq_hold_requires_discount",
+);
 assert(
   discount === undefined ||
     (orderTrial === "plan_competition" && discount <= 100),
@@ -85,7 +91,7 @@ assert(
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition [--development-discount 0..100] | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition [--development-discount 0..100 [--hq-hold]] | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
 async function readSource(path: string) {
   if ((firstClick || orderTrial) && path === "dev01") {
@@ -151,6 +157,89 @@ if (source.deckHashes)
       source.deckHashes[side],
       "corp_report:deck_changed",
     );
+// First observed main action of each Corp turn, including turns without a
+// free comparison. Match copies privately within a single run only.
+function observeHqTurns() {
+  const turns: {
+    index: number;
+    turn: number;
+    credits: number;
+    rdCards: number;
+    cards: number;
+    limit: number;
+    agendas: number;
+    points: number;
+    installable: number;
+    repeated: number | null;
+    installableAgain: number | null;
+    moneyClicks: number;
+    installed: number;
+    ended: boolean;
+  }[] = [];
+  const installs = new Map<number, Map<string, string>>();
+  let previous: { hand: Set<string>; legal: Set<string> } | undefined;
+  function observe(d: Capture) {
+    const { own, turnSerial } = d.input.playerView;
+    assert(turnSerial !== undefined, "corp_report:hq_turn");
+    const hand = own.gripOrHq.filter((c) => c.type === "agenda");
+    const ids = new Set(hand.map((c) => c.instanceId));
+    const actions = new Map(
+      d.input.legalActions
+        .filter((a) => a.type === "install_card" && ids.has(a.source))
+        .map((a) => [a.actionId, a.source]),
+    );
+    installs.set(d.actionIndex, actions);
+    if (turns.at(-1)?.turn !== turnSerial) {
+      const legal = new Set(actions.values());
+      const last = previous;
+      turns.push({
+        index: d.actionIndex,
+        turn: turnSerial,
+        credits: own.credits,
+        rdCards: own.stackOrRdCount,
+        cards: own.gripOrHq.length,
+        limit: own.maxHandSize,
+        agendas: ids.size,
+        points: hand.reduce((n, c) => {
+          assert(
+            c.known && c.agendaPoints !== undefined,
+            "corp_report:hq_agenda",
+          );
+          return n + c.agendaPoints;
+        }, 0),
+        installable: legal.size,
+        repeated: last
+          ? [...ids].filter((id) => last.hand.has(id)).length
+          : null,
+        installableAgain: last
+          ? [...legal].filter((id) => last.legal.has(id)).length
+          : null,
+        moneyClicks: 0,
+        installed: 0,
+        ended: false,
+      });
+      previous = { hand: ids, legal };
+    }
+    const row = turns.at(-1)!;
+    if (d.legalAction.type === "gain_credit") row.moneyClicks++;
+    if (d.legalAction.type === "install_card" && ids.has(d.legalAction.source))
+      row.installed++;
+    if (d.legalAction.type === "end_turn") row.ended = true;
+  }
+  function offered(index: number, bindings: readonly { action: string }[]) {
+    const legal = installs.get(index);
+    assert(legal, "corp_report:hq_window");
+    const immediateAgendaOffers = bindings.flatMap(({ action }, slot) =>
+      legal.has(action) ? [slot] : [],
+    );
+    return {
+      installableAgendas: new Set(legal.values()).size,
+      immediateAgendaOffers,
+    };
+  }
+  return { observe, turns, offered };
+}
+
 function run(
   explain: boolean,
   split: boolean,
@@ -166,6 +255,7 @@ function run(
   const batches: CorpStrategyBatch[] = [];
   const inputs: string[] = [];
   const commands: string[] = [];
+  const hqTracking = hqHold ? observeHqTurns() : undefined;
   const played: {
     index: number;
     turn: number | undefined;
@@ -236,6 +326,7 @@ function run(
             orderTrial === "plan_competition"
               ? {
                   mode: orderTrial,
+                  ...(hqHold ? { hqHold: true as const } : {}),
                   ...(discount !== undefined
                     ? { developmentDiscount: discount / 100 }
                     : {}),
@@ -267,6 +358,7 @@ function run(
         d.input.playerView.timingPoint === "corp_action.main"
       ) {
         const { type, payload } = d.legalAction;
+        hqTracking?.observe(d);
         played.push({
           index: d.actionIndex,
           turn: d.input.playerView.turnSerial,
@@ -332,6 +424,7 @@ function run(
     batch,
     commands,
     played,
+    hqTracking,
     initial,
     capture,
     targetInput,
@@ -353,6 +446,7 @@ const {
   control,
   commands,
   played,
+  hqTracking,
   initial,
   capture,
   targetInput,
@@ -916,6 +1010,34 @@ if (orderTrial) {
         selected,
         reason: block ?? competition?.reason,
         basis: competition?.basis,
+        ...(hqTracking
+          ? {
+              planningContext: {
+                ...hqTracking.offered(w.index, choice.bindings),
+                hqCards: w.features.hqCards,
+                hqAgendas: w.features.hqAgendas,
+                rdCards: w.features.rdCards,
+                runnerRunStarts: w.features.runnerRunStarts,
+                hqPressure: w.features.hqPressure,
+                rdPressure: w.features.rdPressure,
+                remotePressure: w.features.remotePressure,
+                visibleBreakers: w.features.visibleBreakers,
+                runnerCredits: w.features.runnerCredits,
+                deckGoals: batch.offerDeck.automatic.primary,
+                goalsWithCardsInHand: w.hand
+                  .filter(
+                    (way) =>
+                      way.groups.length > 0 &&
+                      way.groups.every((g) => g.inHand > 0),
+                  )
+                  .map((way) => way.goal),
+              },
+            }
+          : {}),
+        originHold:
+          competition && "originHold" in competition
+            ? competition.originHold
+            : undefined,
         originDevelopment:
           competition && "originDevelopment" in competition
             ? competition.originDevelopment
@@ -1018,6 +1140,15 @@ if (orderTrial) {
       ...(orderTrial === "plan_competition"
         ? {
             plans,
+            ...(hqHold
+              ? {
+                  hqHold: true,
+                  hqTurns: {
+                    reference: baseline.hqTracking!.turns,
+                    trial: hqTracking!.turns,
+                  },
+                }
+              : {}),
             ...(discount !== undefined
               ? { developmentDiscount: discount / 100 }
               : {}),

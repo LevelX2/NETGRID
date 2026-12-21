@@ -176,7 +176,10 @@ const cache = new WeakMap<
 // Breadth first, one next branch per head per pass. Only the current owner
 // binding can ever execute. Future options are fresh native projections.
 export function positionOutlooks(
-  forecast: CorpTurnForecast,
+  forecast: CorpTurnForecast & {
+    // Opt-in comparison evidence, local to this forecast. Never serialized.
+    windows?: WeakMap<object, ReturnType<CorpTurnForecast["wait"]>>;
+  },
   s: CorpStrategySources,
   c: Frozen<CorpStrategicContext>,
   entries: Entry[],
@@ -227,10 +230,11 @@ export function positionOutlooks(
     delete observation.waitWindow;
   }
   const opening = earlyDefense && c.position.turnSerial <= 4;
+  const wait = forecast.wait();
   const before = positionBoard(
     input,
     input.playerView,
-    forecast.wait(),
+    wait,
     opening,
     goalPressure,
     observation
@@ -240,6 +244,7 @@ export function positionOutlooks(
       : undefined,
     collection === "competition",
   );
+  forecast.windows?.set(before, wait);
   const heads = entries.map((e) => {
     const a = input.legalActions.find((a) => a.actionId === e.binding.action);
     if (!a) throw Error("corp_position:unbound");
@@ -645,6 +650,7 @@ export function positionOutlooks(
         : undefined,
       collection === "competition",
     );
+    if (stop === "turn_complete") forecast.windows?.set(after, q.runnerWindow);
     // A closed turn takes precedence over an unresolved prefix. Never
     // use paid income as if it still remained in the treasury.
     const income = purposeCredits
