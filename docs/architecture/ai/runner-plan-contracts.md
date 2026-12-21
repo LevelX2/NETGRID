@@ -74,6 +74,25 @@ bekannten Wegs verbleiben. Gemischte Folgen und unvollständige Angaben
 bleiben gesperrt. Nach den bekannten Kosten müssen die geschützte Reserve,
 der Prerun-Bedarf und das Sättigungsziel der Economy weiter gedeckt sein.
 
+Für diese Probe ermittelt `runnerSurplusProbeReserve` den Betrag, der
+nach der bekannten Strecke verfügbar bleiben soll. Bei belegten Remotes,
+fehlendem Ziel, unvollständiger Abdeckung oder ungeklärtem Weg gilt weiter
+das Economy-Ziel plus drei Credits. Für leere geschützte Forts mit
+einsatzfähiger Abdeckung von Wall, Code-Gate und Sentry zählt der teuerste
+bewertbare Basisweg. Die Zielbewertung berücksichtigt sichtbare
+Begegnungsverstärkungen. Je unbekanntem ICE kommen drei Credits hinzu,
+insgesamt höchstens neun. Für eine mögliche Wartung wird der höchste
+gedruckte Reparaturpreis der aktiven Breaker einschließlich eines
+Basiscredits je Reparaturklick angesetzt.
+
+Das Modell reserviert den vierten Klick des nächsten Runnerzugs für
+den Angriff. Drei mögliche Basiscredits gleichen den Risikozuschlag
+von drei für den Zentralrun aus. Es rechnet weder mit Restklicks noch
+mit einem zweiten Folgezug. Diese Schätzung verspricht keinen Zugang.
+Das Economy-Ziel, mindestens zehn Credits, die geschützte Liquidität
+und der Prerun-Bedarf bleiben Untergrenzen. Die Berechnung ändert weder
+den Sparauftrag noch das Ziel für die Handentwicklung.
+
 Die Zulassung `runner_central_surplus_probe` gehört zur konkreten Route.
 Sie eröffnet keinen Finanzierungsauftrag und verspricht keinen Zugriff.
 Handpuffer, Schadensschutz, erneute Prüfung im Runfenster und die
@@ -1989,6 +2008,16 @@ terminale Coverage-Frist entsteht daraus kein zweiter Draw desselben Zugs.
 Die allgemeine Vollhandrotation erhält dadurch keine Ausnahme.
 Die nativen Regressionen in `coverage-credit-draw-real-engine.test.ts`
 prüfen Engine-Ausführung, Gegenfälle und Replay.
+
+Bei einem konkreten Remote-Weg mit `blocked_missing_coverage` und
+einer vom Weg benannten Lücke hat dieser Befund Vorrang vor der
+allgemeinen Rollenliste installierter Programme. Ein nur einmal nutzbarer
+Universalbreaker kann etwa eine einzelne Subroutine beantworten und
+trotzdem den ganzen Weg nicht öffnen. Der so erhaltene Bedarf durchläuft
+die reguläre Bindung von Ziel, Vorbereitung und Kosten.
+`maintenance-score-followup.native.test.ts` prüft die Reparatur mit und
+ohne einen solchen Universalbreaker bis zum Angriff auf dasselbe Fort.
+Eine gebundene Einkommensvorbereitung darf dabei vor dem Angriff liegen.
 
 Eine normale Reparatur kann die bestehende Phase `prepare_coverage` erfüllen,
 wenn die installierte gewartete Quelle die konkrete Breaker-Lücke schließt.

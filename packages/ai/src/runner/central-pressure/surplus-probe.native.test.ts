@@ -1,3 +1,5 @@
+import { addRezzedCorpIceForTest } from "../../../../engine/src/test-fixtures/index-test-helpers";
+import { runnerSurplusProbeReserve } from "./surplus-probe-reserve";
 import { runnerSurplusProbeHasCoveredTagPath } from "../../plans/runner-run-purpose";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import {
@@ -325,4 +327,68 @@ it("requires a complete avoidance quote for every potential tag on the same path
       },
     }),
   ).toBe(false);
+});
+
+it("keeps the economy goal but releases surplus against an empty, affordable remote", () => {
+  const state = position(16);
+  addRezzedCorpIceForTest(state, 642, "r1", "affordable");
+  expect(validateGameState(state).ok).toBe(true);
+  const input = inputFor(state);
+  const targets = evaluateRunnerRunTargets({ input });
+  expect(runnerSurplusProbeReserve(input, targets, 10)).toBe(10);
+  const { action, plan } = decide(state);
+  expect(action.type).toBe("start_run");
+  expect(plan?.selectedPlan).toMatchObject({
+    moduleId: "runner.pressure_central",
+    evidenceCodes: expect.arrayContaining(["runner_central_surplus_probe"]),
+  });
+  const { current } = executeProbe(state, action);
+  expect(current.runner.credits).toBeGreaterThanOrEqual(10);
+  expect(current.runner.tags).toBe(0);
+});
+
+it("retains the surcharge for an occupied remote or a missing breaker", () => {
+  const state = position(16);
+  const board = RealEngineFixtureBuilder.forState(state);
+  addRezzedCorpIceForTest(state, 642, "r1", "affordable");
+  const reserve = () => {
+    const input = inputFor(state);
+    return runnerSurplusProbeReserve(
+      input,
+      evaluateRunnerRunTargets({ input }),
+      10,
+    );
+  };
+  const wall = state.runner.rig.programs
+    .map((id) => state.cardInstances[id]!)
+    .find((c) => c.definitionId === 710)!;
+  wall.maintenance = true;
+  expect(reserve()).toBe(13);
+  delete wall.maintenance;
+  board.withCorpRemoteRoot("r1", 1241, 1);
+  expect(validateGameState(state).ok).toBe(true);
+  expect(reserve()).toBe(13);
+  expect(
+    decide(state).plan?.portfolio.find((p) => p.dedupeKey === "central:hq")
+      ?.viability,
+  ).toBe("blocked");
+});
+
+it("includes the strongest visible encounter, hidden ICE and one repair in the response budget", () => {
+  const state = position(16);
+  const board = RealEngineFixtureBuilder.forState(state);
+  board.withRezzedCorpIceOnServer("r1", 703).withCorpIceOnServer("r1", 690);
+  expect(validateGameState(state).ok).toBe(true);
+  const input = inputFor(state);
+  const targets = evaluateRunnerRunTargets({ input });
+  const remote = targets.find((t) => t.actionId === "rs.r1")!;
+  expect(remote.routeQuote).toMatchObject({ knownCost: 5, unknownIceCount: 1 });
+  expect(runnerSurplusProbeReserve(input, targets, 10)).toBe(11);
+  expect(
+    runnerSurplusProbeReserve(
+      input,
+      targets.filter((t) => t !== remote),
+      10,
+    ),
+  ).toBe(13);
 });
