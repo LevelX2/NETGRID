@@ -1687,6 +1687,12 @@ Startseite und laufende Partie verwenden für Katalog, Deck-Editor, Spiele, Mein
 ## Spielstart
 
 Die Steuerung der Partie liegt unter `apps/web/features/match-session/`.
+Die Startbestätigung für eine neue Partie gegen die KI oder eine Simulation
+steht nach dem Startlogo acht Sekunden unter der Kopfzeile. Der Pfeil für
+die Partiedetails zeigt die Bestätigung auch danach an. Wer die Details
+wieder schließt, beendet die Vorschau sofort. Andere Meldungen haben auf
+dem Spielfeld Vorrang und behalten ihre eigene Anzeigedauer.
+
 Die Hauptseite bindet die Eingaben, die aktuelle Sitzung und die sichtbaren
 Meldungen an die folgenden Module.
 

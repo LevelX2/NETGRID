@@ -300,6 +300,7 @@ import { type AiDecisionDebugOverlayStatus } from "../features/debug/AiDecisionD
 import { AiPacingControls } from "../features/debug/AiPacingControls";
 import { effectiveAiTurnPresentation } from "../features/match-session/client-payload-helpers";
 import { type MatchNotice } from "../features/match-session/match-notice";
+import { useMatchStartNotice } from "../features/match-session/useMatchStartNotice";
 import { useMatchTransport } from "../features/match-session/useMatchTransport";
 import { MatchHostConsole } from "../features/match-start/MatchHostConsole";
 import { MatchJoinConsole } from "../features/match-start/MatchJoinConsole";
@@ -635,6 +636,12 @@ function GamePage({
   const [undoPanelOpen, setUndoPanelOpen] = useState(false);
   const [focusedCard, setFocusedCard] = useState<FocusedCard | null>(null);
   const [matchDetailsOpen, setMatchDetailsOpen] = useState(false);
+  const { startNotice, onMatchStartNotice } = useMatchStartNotice(
+    payload?.matchId,
+    Boolean(matchStartLogoMatchId),
+    matchDetailsOpen,
+  );
+  const boardNotice = notice || startNotice;
   const {
     storageIssues: audioStorageIssues,
     audioLoaded,
@@ -2156,6 +2163,7 @@ function GamePage({
   });
   const { createMatch, joinMatch, rejoinAccountGame } = matchEntry({
     feedback,
+    onMatchStartNotice,
     transitions,
     requests: matchEntryRequests,
     accountSession,
@@ -3810,15 +3818,16 @@ function GamePage({
                   <span>{gameT("leaveGameHint")}</span>
                 </div>
               )}
+              {startNotice && <p className="matchStripNotice">{startNotice}</p>}
               {notice ? (
                 <p className="matchStripNotice" role="status">
                   {notice}
                 </p>
               ) : null}
             </div>
-          ) : notice ? (
+          ) : boardNotice ? (
             <div className="matchNotice" role="status" aria-live="polite">
-              {notice}
+              {boardNotice}
             </div>
           ) : null}
           <UndoPanel

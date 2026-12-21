@@ -234,6 +234,7 @@ describe("entering a match", () => {
     const accountBinding = { accountId: null, csrfToken: "" };
     const options: Parameters<typeof matchEntry>[0] = {
       feedback: ui.common.feedback,
+      onMatchStartNotice: vi.fn(),
       transitions: ui.transitions,
       requests: createMatchEntryRequests({
         sessionState: ui.sessionState,
