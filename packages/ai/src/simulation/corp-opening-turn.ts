@@ -73,6 +73,7 @@ export function simulateOpeningTurn(
     corpStrategyExperiment,
     corpOrderTrial,
     corpProjectTrial,
+    corpScoreTrial,
     corpStudyCapture,
     corpPositionCapture,
     corpStrategyCapture,
@@ -87,6 +88,7 @@ export function simulateOpeningTurn(
     corpStrategyExperiment ||
     corpOrderTrial ||
     corpProjectTrial ||
+    corpScoreTrial ||
     corpStudyCapture ||
     corpPositionCapture ||
     base.aiDecisionRuntimeOptions ||

@@ -1843,13 +1843,35 @@ Bei geschützter F&E wertete sie die Zwei-Punkte-Agenda zuerst. Hier
 reichte ein einziger vorgegebener Klick auf Hostile Takeover, um die
 Gewinnfolge einzuleiten. Danach entschieden beide Seiten frei.
 
-Das sind Entwicklungsproben mit kontrolliertem Kartenbestand. Sie liefern
-keinen festen Kurs für Credits, Klicks und Punkte. Als nächste Prüfung
-sollte Defense den erwarteten Nutzen des Passes an die konkrete Agenda,
-den spätesten Wertungstermin und die dafür nötigen Aktionen binden.
-Score sollte die Fortsetzung nach dem Pflichtziehen und jedem weiteren
-Schritt mit den dann aktuellen Angeboten prüfen. Eine veränderte Bedrohung kann
-einen Wechsel rechtfertigen. Die Untersuchung selbst ändert keine KI-Wahl.
+#### Den Zeitvorteil nach dem HQ-Pass nutzen
+
+Mit drei Credits und drei Klicks kann die Corp genau eine der beiden
+Agenden im ersten Zug werten. Bei vier eigenen Punkten entscheidet der
+Ertrag der ersten Wertung, ob im zweiten Zug auch die andere gelingt.
+Der [Versuch zur Planfortsetzung](corp-plan-contracts.md#planfortsetzung-nach-einem-hq-pass)
+beginnt vor der ICE-Entscheidung. Beide Seiten wählen ab diesem Zeitpunkt
+frei. In jeder der acht synthetischen Stellungen beginnen die reguläre
+KI, die reine Beobachtung und der Vergleich am selben Spielstand.
+Die Beobachtung reproduziert die Aktionen und den Endhash der Referenz.
+
+| Was ändert sich? | Ergebnis bis zum Ende des zweiten Corp-Zugs oder Spielende |
+| --- | --- |
+| Vier eigene Punkte, geschütztes F&E und beide Außenforts geschützt | Die reguläre KI wertet Marine Arcology zuerst und bleibt bei 6 zu 4. Die frühere Wertung von Hostile Takeover bringt fünf Credits. Drei bezahlen die zweite Agenda. Die Corp gewinnt 7 zu 4 und hat zwei Credits übrig. |
+| Zwei Credits werden einbehalten | Die Engine meldet drei verfügbare Credits. Die Corp gewinnt 7 zu 4 und hat keinen Credit übrig. |
+| Drei Credits werden einbehalten | Zwei verfügbare Credits reichen bei drei notwendigen Entwicklungen und drei Klicks nicht aus. Die Reihenfolge bleibt unverändert. |
+| Die wartende Agenda ist mit einem sichtbaren Icebreaker erreichbar | Der Schutz reicht für die neue Reihenfolge nicht aus. |
+| F&E ist offen | Die Verteidigung hat Vorrang. Der erste Klick geht an ICE vor F&E. Die Wertungsangebote stehen in dieser Entscheidung nicht gleichrangig zur Wahl. |
+| Fünf eigene Punkte | Marine Arcology gewinnt sofort. |
+| Der Runner kann in HQ gewinnen | Die Corp aktiviert das ICE. Es entsteht keine Vormerkung. |
+| Nur Hostile Takeover liegt bereit | Es fehlt eine zweite Verwendung für die Auszahlung. Die Wahl bleibt unverändert. |
+
+Der Versuch klärt die Reihenfolge **nach** dem Pass. Er belegt
+keine allgemeine Gewinnquote. Ob sich das Abgeben der vier Punkte
+in HQ bereits vor dem Pass rechtfertigen ließ, bleibt offen. Die Prüfung des zweiten Forts
+verwendet das aktuelle Runner-Fenster der Engine. Änderungen durch die
+erste Wertung, weitere gezogene Karten und die tatsächliche Runner-Antwort
+zeigen sich erst im gespielten Verlauf. Der nächste Vergleich betrifft
+den Wert des ersten F&E-Schutzes gegen den entgangenen Wertungstermin.
 
 ```powershell
 node --import tsx --test scripts/lib/corp-linear-rez.test.mts

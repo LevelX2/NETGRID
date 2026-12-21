@@ -32,6 +32,10 @@ import {
   simulationEngineRuntimeOptions,
 } from "../../packages/ai/src/simulation/engine-selection";
 import { inspectIceOffer } from "./corp-linear-rez.mts";
+import {
+  CorpScoreContinuation,
+  type CorpScoreTrial,
+} from "../../packages/ai/src/simulation/corp-score-continuation";
 
 const takeover = 415,
   marine = 418,
@@ -58,9 +62,11 @@ type Scenario = {
   openToBreaker?: true;
   noBreaker?: true;
   protectedRd?: true;
-  corp?: 4 | 6;
+  corp?: 4 | 5 | 6;
   runner?: 3 | 4 | 5 | 6;
   second?: true;
+  breakSecond?: true;
+  debt?: 2 | 3;
 };
 
 function start(x: Scenario) {
@@ -104,7 +110,7 @@ function start(x: Scenario) {
   if (x.second) {
     assert.equal(x.project, takeover);
     RealEngineFixtureBuilder.forState(s).withCorpRemoteRoot("r2", marine, 0);
-    const inner = take(quandary);
+    const inner = take(x.breakSecond ? wall : quandary);
     const site = s.corp.servers.find((site) => site.id === "r2")!;
     site.ice.push(inner);
     Object.assign(s.cardInstances[inner]!, {
@@ -148,6 +154,11 @@ function start(x: Scenario) {
   const draws = Array.from({ length: 6 }, () => take(wall));
   s.corp.rd.unshift(...draws);
   assert.deepEqual(validateGameState(s).errors, []);
+  if (x.debt)
+    s.actionEconomy = {
+      ...s.actionEconomy,
+      corpCreditForfeitDebt: { remaining: x.debt },
+    };
   s = step(s, "corp", "end_turn");
   s.runner.clicks = 1;
   assert.deepEqual(validateGameState(s).errors, []);
@@ -217,11 +228,20 @@ type Mode =
   | "reverse"
   | "afterFirst"
   | "firstClick";
-function freeStep(s: GameState, runs: string[], actions: string[]) {
+function freeStep(
+  s: GameState,
+  runs: string[],
+  actions: string[],
+  trial?: CorpScoreContinuation,
+) {
   const { side } = selectAiDecisionSideForState(s);
   assert(side, s.timingPoint);
   const view = input(s, side);
-  const decision = chooseAiAction(view, simulationEngineRuntimeOptions(s));
+  const review = trial?.prepare(view);
+  const decision = chooseAiAction(view, {
+    ...simulationEngineRuntimeOptions(s),
+    ...(review ? { corpScoreReview: review } : {}),
+  });
   assert(!decision.fallbackUsed && !decision.timeoutUsed);
   const offer = view.legalActions.find((a) => a.actionId === decision.actionId);
   assert(offer);
@@ -239,11 +259,32 @@ function freeStep(s: GameState, runs: string[], actions: string[]) {
         })
       : applySimulationEngineSelection(s, decision, "race-" + s.stateVersion);
   assert(result?.ok, s.timingPoint);
+  trial?.applied(
+    view,
+    offer,
+    (decision.selectionKind ?? "direct") === "direct",
+    review,
+  );
   const s2 = result.state;
   assert.equal(result.stateHash, hashState(s2));
   assert.deepEqual(validateGameState(s2).errors, []);
   if (side === "corp") {
     const plan = decision.decisionDebug?.planFirstDecision;
+    if (
+      review &&
+      (offer.type === "advance_card" || offer.type === "score_agenda")
+    ) {
+      assert.equal(plan?.selectedPlan?.moduleId, "corp.score_agenda");
+      assert.equal(
+        plan?.selectedStep?.planInstanceId,
+        plan?.leafExecutorInstanceId,
+      );
+      assert.equal(plan?.route?.planInstanceId, plan?.leafExecutorInstanceId);
+      assert.equal(plan?.route?.stepId, plan?.selectedStep?.stepId);
+      assert.equal(plan?.route?.stateVersion, s.stateVersion);
+      assert.equal(plan?.route?.actionId, offer.actionId);
+      assert.equal(offer.expiresAtStateVersion, s.stateVersion);
+    }
     const id = offer.source;
     const zone = id ? s2.cardInstances[id]?.zone : undefined;
     const site = zone && "serverId" in zone ? zone.serverId : undefined;
@@ -265,10 +306,11 @@ function freeUntil(
   runs: string[],
   actions: string[],
   until: "runner_action.main" | "corp_draw.mandatory_draw",
+  trial?: CorpScoreContinuation,
 ) {
   let s = state;
   for (let i = 0; i < 60 && !s.winner && s.timingPoint !== until; i++)
-    s = freeStep(s, runs, actions);
+    s = freeStep(s, runs, actions, trial);
   assert(s.winner || s.timingPoint === until);
   return s;
 }
@@ -522,4 +564,140 @@ test("isolate just the first advancement before releasing the Corp", () => {
     { hq: tycho, project: takeover, second: true, corp: 4, protectedRd: true },
     "firstClick",
   );
+});
+
+// Both controllers act from the initial ICE window on. The observer doesn't
+// supply a pass, bind an advance or choose the Runner's target.
+function freeRace(
+  { s: opening, projects }: Start,
+  mode?: CorpScoreTrial["mode"],
+) {
+  const events: Parameters<CorpScoreTrial["capture"]>[0][] = [];
+  const trial = mode
+    ? new CorpScoreContinuation({ mode, capture: (e) => events.push(e) })
+    : undefined;
+  const runs: string[] = [],
+    actions: string[] = [];
+  try {
+    let s = freeUntil(
+      opening,
+      runs,
+      actions,
+      "corp_draw.mandatory_draw",
+      trial,
+    );
+    s = freeUntil(s, runs, actions, "runner_action.main", trial);
+    const first = snapshot(s, projects);
+    s = freeUntil(s, runs, actions, "corp_draw.mandatory_draw", trial);
+    s = freeUntil(s, runs, actions, "runner_action.main", trial);
+    checkReplay(opening, s);
+    return {
+      outcome: {
+        first,
+        end: snapshot(s, projects),
+        runs,
+        actions,
+        hash: hashState(s),
+      },
+      events,
+    };
+  } finally {
+    releaseAiMatchRuntime(opening.matchId);
+  }
+}
+
+const sequence = {
+  hq: tycho,
+  project: takeover,
+  second: true,
+  corp: 4,
+  protectedRd: true,
+} as const;
+function pairedRace(x: Scenario) {
+  const opening = start(x),
+    before = hashState(opening.s);
+  const baseline = freeRace(opening);
+  const observe = freeRace(opening, "observe");
+  assert.deepEqual(observe.outcome, baseline.outcome);
+  const comparison = freeRace(opening, "compare");
+  assert.equal(hashState(opening.s), before);
+  return {
+    baseline: baseline.outcome,
+    observe: observe.events,
+    trial: comparison.outcome,
+    events: comparison.events,
+  };
+}
+test("continuation: only the net payout first finances the two-turn win", () => {
+  const { baseline, trial, events, observe } = pairedRace(sequence);
+  assert(
+    events.some((e) => e.reason === "opened"),
+    "expected a real, voluntary pass",
+  );
+  assert.equal(events.find((e) => e.reason === "funded_win")?.net, 5);
+  assert.equal(observe.find((e) => e.reason === "funded_win")?.cash, 5);
+  assert.deepEqual(baseline.first.sites, ["installed", "scored"]);
+  assert.equal(baseline.end.corp, 6);
+  assert.equal(baseline.end.runner, 4);
+  assert.equal(baseline.end.winner, null);
+  assert.deepEqual(trial.first.sites, ["scored", "installed"]);
+  assert.equal(trial.first.cash, 5);
+  assert.equal(trial.end.winner, "corp");
+  assert.equal(trial.end.corp, 7);
+  assert.equal(trial.end.runner, 4);
+  assert.equal(trial.end.cash, 2);
+  assert.equal(events.filter((e) => e.reason === "advanced").length, 6);
+  assert.equal(events.filter((e) => e.reason === "scored").length, 2);
+});
+test("continuation: higher-priority R&D defense remains in charge", () => {
+  const { protectedRd, ...x } = sequence;
+  const { baseline, trial, events } = pairedRace(x);
+  assert(events.some((e) => e.reason === "priority"));
+  assert.deepEqual(trial, baseline);
+  assert(trial.actions.some((a) => a.startsWith("install_card/rd/")));
+});
+test("continuation: an immediate win is never delayed for income", () => {
+  const { baseline, trial, events } = pairedRace({ ...sequence, corp: 5 });
+  assert.deepEqual(trial, baseline);
+  assert.equal(trial.first.winner, "corp");
+  assert.deepEqual(trial.first.sites, ["installed", "scored"]);
+  assert(!events.some((e) => e.reason === "funded_win"));
+});
+test("continuation: a terminal HQ threat that gets stopped opens no plan", () => {
+  const { baseline, trial, events } = pairedRace({ ...sequence, runner: 3 });
+  assert.deepEqual(trial, baseline);
+  assert(trial.actions[0]?.startsWith("rez_ice/"));
+  assert.deepEqual(events, []);
+});
+test("continuation: retained income falls to the actual cash available", () => {
+  const { trial, events } = pairedRace({ ...sequence, debt: 2 });
+  assert.equal(events.find((e) => e.reason === "funded_win")?.net, 3);
+  assert.equal(trial.first.cash, 3);
+  assert.equal(trial.end.cash, 0);
+  assert.equal(trial.end.winner, "corp");
+});
+test("continuation: two net credits no longer buy a three-counter victory", () => {
+  const { baseline, trial, events } = pairedRace({ ...sequence, debt: 3 });
+  assert.deepEqual(trial, baseline);
+  assert(events.some((e) => e.reason === "unfunded"));
+  assert.equal(trial.end.winner, null);
+});
+test("continuation: a public breaker can reach the project that must wait", () => {
+  const { baseline, trial, events } = pairedRace({
+    ...sequence,
+    breakSecond: true,
+  });
+  assert.deepEqual(trial, baseline);
+  assert(events.some((e) => e.reason === "protection"));
+});
+test("continuation: a lone score provides no second use for an early payout", () => {
+  const { baseline, trial, events } = pairedRace({
+    hq: tycho,
+    project: takeover,
+    protectedRd: true,
+  });
+  assert.deepEqual(trial, baseline);
+  assert(events.some((e) => e.reason === "scored"));
+  assert.equal(trial.first.corp, 1);
+  assert.equal(trial.first.runner, 4);
 });

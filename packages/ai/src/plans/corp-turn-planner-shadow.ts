@@ -3,6 +3,10 @@ import {
   type CorpProjectTrial,
 } from "./corp-project-comparison";
 import {
+  compareScoreContinuation,
+  type ScoreReview,
+} from "./corp-score-continuation";
+import {
   compareCorpStrategies,
   type CorpStrategyRequest,
 } from "./corp-strategy-choice";
@@ -268,6 +272,7 @@ export function prepareCorpTurnPlanner(params: {
   capture?: (s: StrategicSearch) => void;
   strategyRequest?: CorpStrategyRequest;
   projectTrial?: CorpProjectTrial;
+  scoreReview?: ScoreReview;
   agendaProbe?: CorpAgendaProbe;
   input: AiDecisionInput;
   actionSet?: PlanningActionSet;
@@ -324,6 +329,14 @@ export function prepareCorpTurnPlanner(params: {
       }))
     : [];
   const strategyProbe = params.agendaProbe?.strategy;
+  if (
+    params.scoreReview &&
+    (params.authorityMode !== "cutover" ||
+      !domain ||
+      params.projectTrial ||
+      params.strategyRequest)
+  )
+    throw Error("corp_continuation:incompatible_comparison");
   if (
     params.strategyRequest &&
     (!strategyProbe ||
@@ -1037,6 +1050,18 @@ export function prepareCorpTurnPlanner(params: {
             )
           : undefined;
       const base = liveHeadLine ?? selectedSearchLine;
+      const continuation =
+        params.scoreReview && domain && base
+          ? compareScoreContinuation(
+              params.scoreReview,
+              input,
+              ordinary,
+              base,
+              heads,
+              domain.scoreProjects,
+              !!currentStep || !!liveHeadLine,
+            )
+          : undefined;
       const strategic =
         params.strategyRequest && domain && base
           ? compareCorpStrategies(
@@ -1072,6 +1097,7 @@ export function prepareCorpTurnPlanner(params: {
             )
           : undefined;
       const comparison =
+        continuation ??
         strategicChange ??
         destination ??
         project ??
