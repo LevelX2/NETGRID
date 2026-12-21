@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put [1] from the bank on Bride of Krumz when you rez it. Use this bit only to pay for traces. If you use this bit, replace it from the bank at the start of your next turn. All ice that has only subroutines that trace gets +1 strength.",
+      "When you rez Bride of Krumz, put [1] from the bank on it. Use this credit only for traces. If you spend it, replace it from the bank at the start of your next turn.\nEach piece of ice whose subroutines all initiate traces gets +1 strength.",
     localizations: {
       fr: {
         title: "La fiancée de Krumz",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Krumz’ Braut",
         rulesText:
-          "Lege beim Rezzen dieser Karte [1] aus der Bank darauf. Verwende diesen Credit nur für Traces. Wenn du ihn ausgibst, ersetze ihn zu Beginn deines nächsten Zuges aus der Bank. Alle ICE, bei denen jede Subroutine einen Trace auslöst, erhalten +1 Stärke.",
+          "Lege beim Rezzen dieser Karte [1] aus der Bank darauf. Verwende diesen Credit nur für Traces. Wenn du ihn ausgibst, ersetze ihn zu Beginn deines nächsten Zuges aus der Bank.\nAlle ICE, bei denen jede Subroutine einen Trace auslöst, erhalten +1 Stärke.",
       },
     },
   },

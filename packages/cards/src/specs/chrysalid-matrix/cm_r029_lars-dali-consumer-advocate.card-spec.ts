@@ -15,7 +15,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of your turn, lose [2] and forgo your next action. If tagged at the end of your turn, trash Lars Dali. This cannot be prevented.\nAgendas with a title the Corp has already scored have +2 difficulty.\nOnly one unique card per title may be in play. Trash all extra copies.",
+      "At the start of your turn, lose [2] and forgo your next action.\nIf tagged at the end of your turn, trash Lars Dali. This cannot be prevented.\nAgendas with a title the Corp has already scored have +2 difficulty.\nOnly one unique card per title may be in play. Trash all extra copies.",
     capabilityText: [
       {
         capabilityKey: taggedDeparture,
@@ -37,7 +37,7 @@ export const cardSpec = {
       de: {
         title: "Lars Dali, Verbraucherschützer",
         rulesText:
-          "Verliere zu Beginn deines Zuges [2] und verzichte auf deine nächste Aktion. Bist du am Zugende getaggt, trashe Lars Dali. Das lässt sich nicht verhindern.\nAgendas mit bereits von der Korp gewerteten Titeln haben +2 Entwicklungsbedarf.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
+          "Verliere zu Beginn deines Zuges [2] und verzichte auf deine nächste Aktion.\nBist du am Zugende getaggt, trashe Lars Dali. Das lässt sich nicht verhindern.\nAgendas mit bereits von der Korp gewerteten Titeln haben +2 Entwicklungsbedarf.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
         capabilityText: [
           {
             capabilityKey: taggedDeparture,

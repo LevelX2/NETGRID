@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Only the top program here is in play. At the start of your turn, pay [1] or move it to the bottom. If Jukebox leaves play, trash all programs on it.\nA: Install a non-icebreaker program on top here.\nA, [1]: Move the top program to the bottom.",
+      "Only the top program here is in play.\nAt the start of your turn, pay [1] or move it to the bottom.\nIf Jukebox leaves play, trash all programs on it.\nA: Install a non-icebreaker program on top here.\nA, [1]: Move the top program to the bottom.",
     localizations: {
       fr: {
         title: "TENEBRUM™ Jukebox",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "TENEBRUM™ Musikbox",
         rulesText:
-          "Nur das oberste Programm hier ist im Spiel. Zu Beginn deines Zuges zahle [1] oder lege es nach unten. Verlässt die Musikbox das Spiel, trashe alle Programme darauf.\nA: Installiere hier oben ein Programm außer einem Icebreaker.\nA, [1]: Lege das oberste Programm nach unten.",
+          "Nur das oberste Programm hier ist im Spiel.\nZu Beginn deines Zuges zahle [1] oder lege es nach unten.\nVerlässt die Musikbox das Spiel, trashe alle Programme darauf.\nA: Installiere hier oben ein Programm außer einem Icebreaker.\nA, [1]: Lege das oberste Programm nach unten.",
       },
     },
   },

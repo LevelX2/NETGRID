@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "On Turnstile, ignore any effect or counter that increases its strength; for all other effects or counters, treat Turnstile as though it had also the keywords wall and sentry. If Runner breaks all subroutines on Turnstile and successfully passes it, gain [1].\n→ End the run.",
+      "Ignore all effects and counters that increase Turnstile’s strength. For all other effects and counters, treat Turnstile as if it also had the keywords wall and sentry.\nIf the Runner breaks all subroutines on Turnstile and successfully passes it, gain [1].\n→ End the run.",
     localizations: {
       fr: {
         title: "Tourniquet",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Drehkreuz",
         rulesText:
-          "Ignoriere bei Drehkreuz alle Effekte und Marker, die seine Stärke erhöhen. Behandle Drehkreuz für alle anderen Effekte und Marker so, als hätte es zusätzlich die Schlüsselwörter Wall und Sentry. Bricht der Runner alle Subroutinen von Drehkreuz und passiert es erfolgreich, erhalte [1].\n→ Beende den Run.",
+          "Ignoriere bei Drehkreuz alle Effekte und Marker, die seine Stärke erhöhen. Behandle Drehkreuz für alle anderen Effekte und Marker so, als hätte es zusätzlich die Schlüsselwörter Wall und Sentry.\nBricht der Runner alle Subroutinen von Drehkreuz und passiert es erfolgreich, erhalte [1].\n→ Beende den Run.",
       },
     },
   },

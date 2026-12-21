@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Chinesische Fingerfalle",
         rulesText:
-          "Lege bei jedem Rez 2 Rätselmarker auf dieses ICE. Jeder senkt die Stärke seines Trägers um 1.\nPassiert der Runner dieses ICE, entferne hier 1 Rätselmarker. Lege 1 auf einen dabei genutzten Icebreaker, falls möglich, außer der Runner zahlt 3 Credits oder verzichtet auf seine nächste Aktion.\nOhne Rätselmarker wird dieses ICE getrasht. Das lässt sich nicht verhindern.\n→ Beende den Run.",
+          "Lege bei jedem Rez 2 Rätselmarker hier ab.\nJeder senkt die Stärke seines Trägers um 1.\nPassiert der Runner dieses ICE, entferne hier 1 Rätselmarker. Lege 1 auf einen dabei genutzten Icebreaker, falls möglich, außer der Runner zahlt 3 Credits oder verzichtet auf seine nächste Aktion.\nOhne Rätselmarker: Trashe dieses ICE unverhinderbar.\n→ Beende den Run.",
       },
     },
   },

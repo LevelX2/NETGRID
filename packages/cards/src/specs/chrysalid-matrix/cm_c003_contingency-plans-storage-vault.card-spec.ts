@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score this agenda, for each excess advancement counter you may search Archives for an operation or choose one from HQ. Show it to Runner and place it face down here. You may play operations on this agenda as if stored in HQ.",
+      "When you score this agenda, for each excess advancement counter you may search Archives for an operation or choose one from HQ. Show it to the Runner and place it face down here.\nYou may play operations on this agenda as if they were in HQ.",
     localizations: {
       de: {
         title: "Tresor für Notfallpläne",
         rulesText:
-          "Wenn du diese Agenda wertest, darfst du für jeden überschüssigen Entwicklungsmarker eine Operation im Archiv suchen oder aus dem HQ wählen. Zeige sie dem Runner und lege sie verdeckt auf diese Agenda. Du darfst diese Operationen wie aus dem HQ spielen.",
+          "Wenn du diese Agenda wertest, darfst du für jeden überschüssigen Entwicklungsmarker eine Operation im Archiv suchen oder aus dem HQ wählen. Zeige sie dem Runner und lege sie verdeckt auf diese Agenda.\nDu darfst diese Operationen wie aus dem HQ spielen.",
       },
       fr: {
         title: "Coffre des plans d’urgence",

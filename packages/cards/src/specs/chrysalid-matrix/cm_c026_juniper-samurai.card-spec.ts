@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Juniper Samurai",
         rulesText:
-          "Zähle zu Beginn jeder Begegnung mit Juniper Samurai alle installierten Programme und Hardwarekarten. X ist die Hälfte dieser Zahl, abgerundet. Für diese Begegnung erhält Juniper Samurai +X Stärke und X Subroutinen mit dem Text „Beende den Run.“",
+          "Zähle zu Beginn jeder Begegnung mit Juniper Samurai alle installierten Programme und Hardwarekarten. X ist die Hälfte dieser Zahl, abgerundet. Für diese Begegnung erhält Juniper Samurai +X Stärke und X Subroutinen mit dem Text „→ Beende den Run.“",
       },
     },
   },

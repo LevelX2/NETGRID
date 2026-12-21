@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "If Runner accesses Tangled Web, give Runner a Tangle counter, even if Tangled Web is not installed. Ignore this effect if Runner accesses Tangled Web from the Archives. If Tangled Web is accessed from R&D, Runner must show it to you. Each Tangle counter does 3 Net damage at the start of each run. Remove all Tangle counters at the end of the turn.",
+      "If the Runner accesses Tangled Web, give them a Tangle counter, even if Tangled Web is not installed. Ignore this effect for accesses from Archives. If the Runner accesses Tangled Web from R&D, they must show it to you.\nEach Tangle counter does 3 Net damage at the start of each run. Remove all Tangle counters at the end of the turn.",
     localizations: {
       fr: {
         title: "Toile emmêlée",

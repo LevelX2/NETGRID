@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "If Runner accesses Lobe Yank, give Runner a Yank counter, even if Lobe Yank is not installed. Ignore this effect if Runner accesses Lobe Yank from the Archives. If Lobe Yank is accessed from R&D, Runner must show it to you. Each Yank counter does 1 brain damage at the start of each run. Remove all Yank counters at the end of the turn.",
+      "If the Runner accesses Lobe Yank, give them a Yank counter, even if Lobe Yank is not installed. Ignore this effect for accesses from Archives. If the Runner accesses Lobe Yank from R&D, they must show it to you.\nEach Yank counter does 1 brain damage at the start of each run. Remove all Yank counters at the end of the turn.",
     localizations: {
       fr: {
         title: "Arrachement du lobe",
