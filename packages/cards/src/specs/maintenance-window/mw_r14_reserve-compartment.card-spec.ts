@@ -10,7 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Your maximum hand size is increased by 4.\n\nWhen you would suffer Net damage, you may trash this hardware to prevent up to 3 of that damage.",
+    rulesText: "Your maximum hand size is increased by 4.\n\nWhen you would suffer Net damage, you may trash this hardware as a cost: Prevent up to 3 of that damage.",
     flavorText: "Vesper promised order. I only needed more options.",
     localizations: {
       fr: {

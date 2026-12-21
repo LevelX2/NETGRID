@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on Archives, put 1 virus counter on Ghost Town.\n\nAt the start of a run on another fort, spend any number of pairs of these counters. For each pair, you may bypass 1 piece of ice when approaching it during this run.",
+      "After each successful run on Archives, put 1 Virus counter on Ghost Town.\n\nAt the start of a run on another fort, spend any number of pairs of these counters. For each pair, you may bypass 1 piece of ice when approaching it during this run.",
     localizations: {
       fr: {
         title: "Ville fantôme",

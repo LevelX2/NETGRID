@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action: Place 1 program or hardware from your hand face up here as a spare part (limit 1).\nAt the start of your next turn, install it for 2 credits less without spending an action, or remove it from the game and gain 4 credits.\nIf this card leaves play, put its spare part into your heap.",
+      "1 action: Place 1 program or 1 piece of hardware from your hand face up here as a spare part (limit 1).\nAt the start of your next turn, install it for 2 credits less at no action cost, or remove it from the game and gain 4 credits.\nIf this card ceases to be installed, put its spare part into your heap.",
     localizations: {
       fr: {
         title: "Marché gris du périphérique",

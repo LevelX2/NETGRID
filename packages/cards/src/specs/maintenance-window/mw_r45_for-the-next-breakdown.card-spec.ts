@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this hardware, put 2 credits from the bank on it. Spend these credits only on normal maintenance actions of your installed cards. When you would suffer meat damage, you may trash this hardware to prevent 1 of that damage. Trash this hardware immediately when it has no credits left.",
+      "When you install this hardware, put 2 credits from the bank on it. Spend these credits only on normal maintenance actions of your installed cards.\nWhen you would suffer meat damage, you may trash this hardware as a cost: Prevent 1 of that damage.\nTrash this hardware immediately when it has no credits left.",
     localizations: {
       fr: {
         title: "Kit de secours",

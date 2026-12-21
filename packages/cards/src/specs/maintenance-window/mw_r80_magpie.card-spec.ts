@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per turn, when another installed program you control is trashed, you may store it faceup on this card as a spare part, up to 3 at a time. At the start of your turn, you may install 1 of these programs without spending an action for 3 credits less, to a minimum of 0. If this card leaves play, put its spare parts into your heap.",
+      "Once per turn, when another installed program you control is trashed, you may store it faceup on this card as a spare part, up to 3 at a time.\nAt the start of your turn, you may install 1 of these programs at no action cost for 3 credits less, to a minimum of 0 credits.\nIf this card ceases to be installed, put its spare parts into your heap.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(

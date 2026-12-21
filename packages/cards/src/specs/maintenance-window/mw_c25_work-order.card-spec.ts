@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Rez an installed, unrezzed piece of ice you control. Reduce the credit cost of that rez by 3 credits, to a minimum of 0.",
+      "Rez an installed, unrezzed piece of ice you control. Reduce the credit cost of that rez by 3 credits, to a minimum of 0 credits.",
     flavorText: "“We’ll argue with the lights on.”",
     localizations: {
       fr: {

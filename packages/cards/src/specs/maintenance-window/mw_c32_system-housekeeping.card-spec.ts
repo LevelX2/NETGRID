@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose 1:\n\n• Remove all Virus counters from 1 location: yourself, 1 of your installed ice, or 1 of your data forts (even with no counters). Draw 1 card.\n\n• Draw 2 cards, then put 1 card from HQ facedown under R&D.",
+      "Choose 1:\n\n• Remove all Virus counters from 1 location: yourself, 1 of your installed ICE, or 1 of your data forts (even with no counters). Draw 1 card.\n\n• Draw 2 cards, then put 1 card from HQ facedown under R&D.",
     localizations: {
       fr: {
         title: "Grand nettoyage",

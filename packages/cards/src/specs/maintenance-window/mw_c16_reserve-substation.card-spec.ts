@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you rez Old Server Rack, put 3 credits from the bank on it.\n\nYou may use these credits to pay the rez costs of your ice.\n\nWhen there are no credits left on Old Server Rack, trash it.",
+      "When you rez Old Server Rack, put 3 credits from the bank on it.\n\nYou may use these credits to pay the rez costs of your ICE.\n\nWhen there are no credits left on Old Server Rack, trash it.",
     flavorText: "Do not discard. Power supply still works.",
     localizations: {
       fr: {

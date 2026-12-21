@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of the Runner’s turn, place 2 credits from the bank on Cycles for Lease. After each successful run on this fort, remove all credits from Cycles for Lease. At the start of your turn, take all credits from it into your credit pool.",
+      "At the start of the Runner’s turn, place 2 credits from the bank on Cycles for Lease.\nAfter each successful run on this fort, remove all credits from Cycles for Lease.\nAt the start of your turn, take all credits from it into your credit pool.",
     flavorText: "The uninterrupted minutes had found a buyer.",
     localizations: {
       fr: {

@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Trash Faultline: The ice you are currently encountering gets −2 strength until the end of this encounter.",
+      "Trash Faultline: The ICE you are currently encountering gets −2 strength until the end of this encounter.",
     flavorText: "You did not have to push. You had to find the right spot.",
     localizations: {
       fr: {

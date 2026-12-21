@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Advanceable before and after rez.\nWhen paying for normal maintenance, you may spend 1 advancement counter here (1 total across all copies per action). If you do, pay 2 fewer credits (minimum 0) and you may draw 1 card after maintenance.",
+      "Advanceable before and after rez.\nWhen paying for normal maintenance, you may spend 1 advancement counter here (1 total across all copies per action). If you do, pay 2 credits less (minimum 0 credits) and you may draw 1 card after maintenance.",
     localizations: {
       fr: {
         title: "Réserve de maintenance",

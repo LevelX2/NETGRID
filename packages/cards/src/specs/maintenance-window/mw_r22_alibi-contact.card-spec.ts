@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you receive one or more tags during your run, you may trash this resource to remove exactly 1 tag.",
+      "When you receive one or more tags during your run, you may trash this resource as a cost: Remove exactly 1 tag.",
     flavorText: "Your glass was already gone.",
     localizations: {
       fr: {

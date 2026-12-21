@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score this agenda, you may place a total of up to 2 pieces of ice from HQ and/or Archives face up on it as spare parts.\n\nThese spare parts are not installed and their abilities are inactive.\n\nAt the start of your turn, you may install 1 of these spare parts at no additional action cost. Reduce its installation cost by 2 credits, to a minimum of 0.",
+      "When you score this agenda, you may place a total of up to 2 pieces of ice from HQ and/or Archives face up on it as spare parts.\n\nThese spare parts are not installed and their abilities are inactive.\n\nAt the start of your turn, you may install 1 of these spare parts at no additional action cost. Reduce its installation cost by 2 credits, to a minimum of 0 credits.",
     localizations: {
       fr: {
         title: "Halle de réserve Delta",
