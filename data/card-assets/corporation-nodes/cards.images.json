@@ -26,7 +26,7 @@
         "de": "ACME Spar- und Kreditbank",
         "fr": "Caisse d’épargne et de crédit ACME"
       },
-      "printedSpecSHA256": "226795e919886ef1696cc6ad118f429c22ea66d4743b00a88c8abbae09367531",
+      "printedSpecSHA256": "9aa16f58f114b401580c7ff50e61589864c0c397c99f95c3857093b26a5396e0",
       "rulesTextSHA256": "4f1d33ddbaebc22e6576c52a61de03b9e95cb9bb948db008684fbf9ee2b1e93e",
       "subtypes": [
         "transactions"
@@ -61,8 +61,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-fr-5420489fc13dab2e.webp",
-        "sha256": "5420489fc13dab2e00729a5807bbeea9738dd7b1a41e66a69b668aa51405c79f"
+        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-fr-b176599729fae672.webp",
+        "sha256": "b176599729fae6721ae894200f9520f59340e61ce7a5ac5fa31a43ccf171ef2f"
       }
     },
     {
