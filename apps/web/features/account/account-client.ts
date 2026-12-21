@@ -210,6 +210,18 @@ export function loadAccountActiveMatches(
   });
 }
 
+export function loadVersionedAccountActiveMatches(version?: string): Promise<{
+  matches?: ApiAccountActiveMatches["matches"];
+  version?: string;
+  unchanged?: boolean;
+}> {
+  const query = new URLSearchParams({ view: "versioned" });
+  if (version) query.set("version", version);
+  return accountRequest(fetch, `/api/account/active-matches?${query}`, {
+    method: "GET",
+  });
+}
+
 export function rejoinAccountMatch(
   input: { matchId: string; csrfToken: string },
   fetcher: AccountFetch = fetch,

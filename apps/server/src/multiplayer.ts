@@ -1,3 +1,4 @@
+import { isPortraitId } from "@netgrid/shared";
 import { performanceListHash } from "@netgrid/ai/deck-performance";
 import type { MatchDeckPerformanceBinding } from "./deck-performance-reader";
 import type { captureDeckVersions } from "./deck-performance";
@@ -5488,6 +5489,9 @@ export class MultiplayerService {
           ...(status === "open" && host
             ? {
                 hostDisplayName: host.displayName?.trim() || "Teilnehmer A",
+                ...(isPortraitId(record.match.participantPortraits?.player_a)
+                  ? { hostPortraitId: record.match.participantPortraits.player_a }
+                  : {}),
                 ...(record.match.randomSide === "pending"
                   ? {}
                   : {

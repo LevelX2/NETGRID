@@ -1,3 +1,4 @@
+import { buildMatchViewDeltaV1, applyMatchViewDeltaV1 } from "@netgrid/shared";
 import { describe, expect, it, vi } from "vitest";
 import type {
   ApiServerMessage,
@@ -673,4 +674,47 @@ describe("session-bound server messages", () => {
       payload: receipt,
     });
   });
+});
+
+it("applies same-socket view patches and requests one full state for a broken anchor", () => {
+  const { socket, connection, options } = fixture();
+  socket.open();
+  expect(JSON.parse(socket.sent[0]!).payload.stateDeltaVersion).toBe(1);
+  socket.receive(joined);
+  const base = stateUpdate(4, 7);
+  base.payload.playerView.side = "runner";
+  base.payload.playerView.gameEndReason = "agenda_points";
+  socket.receive(base);
+  const legacy = deltaUpdate(5, 8);
+  legacy.payload.playerView.side = "runner";
+  const v1 = buildMatchViewDeltaV1(base.payload, legacy)!;
+  expect(v1.payload.viewFields.remove).toContain("gameEndReason");
+  expect(applyMatchViewDeltaV1(base.payload, {
+    ...v1, payload: { ...v1.payload, side: "corp" },
+  })).toBeUndefined();
+  expect(applyMatchViewDeltaV1(base.payload, {
+    ...v1, payload: { ...v1.payload, viewFields: { set: [["__proto__", {}]] } },
+  })).toBeUndefined();
+
+  const full = { ...stateUpdate(5, 8), payload: applyMatchViewDeltaV1(base.payload, v1)! } as const;
+  socket.receive(v1);
+  expect(options.onMessage).toHaveBeenLastCalledWith(full);
+  expect(full.payload.playerView).not.toHaveProperty("gameEndReason");
+  const nextLegacy = deltaUpdate(6, 9);
+  nextLegacy.payload.playerView.side = "runner";
+  nextLegacy.chronicle.previousEventCount = full.payload.playerView.publicEvents.length;
+  const next = buildMatchViewDeltaV1(full.payload, nextLegacy)!;
+  const broken = { ...next, chronicle: { ...next.chronicle, previousStateHash: "other-hash" } };
+  socket.receive(broken);
+  socket.receive(broken);
+  expect(socket.sent.map(s => JSON.parse(s).type).filter(t => t === "request_state_update")).toHaveLength(1);
+  expect(options.onMessage).toHaveBeenLastCalledWith(full);
+  const restored = { type: "state_update", payload: applyMatchViewDeltaV1(full.payload, next)! } as const;
+  expect(restored.payload).toBeDefined();
+  socket.receive(restored);
+  expect(options.onMessage).toHaveBeenLastCalledWith(restored);
+  expect(connection.isJoined()).toBe(true);
+  socket.receive(next);
+  expect(options.onMessage).toHaveBeenLastCalledWith(restored);
+  connection.dispose();
 });

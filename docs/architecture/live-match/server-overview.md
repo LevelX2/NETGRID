@@ -2,8 +2,14 @@
 
 Die Übersicht gehört zur gemeinsamen Spieleroberfläche von LAN und privater
 Internet-Beta. Start- und Match-Kopfzeile verwenden dieselbe Komponente.
-Auf dem Startbildschirm ist die Übersicht offen, im Match standardmäßig
-eingeklappt. Meldungen bleiben auch bei geschlossenem Bereich sichtbar.
+Unter „Spiele“ stehen die Spielerreihe und der Serververlauf unterhalb des
+Hauptmenüs. Wartende stehen zuerst, danach bleibt die Reihenfolge stabil.
+Zunächst sind bis zu zehn Spieler mit vorhandenem Profilporträt sichtbar.
+Weitere Einträge lassen sich dort aufklappen. In anderen Ansichten öffnet
+die Spielerzahl einen modalen Dialog. Das Hauptmenü wird dabei nicht verschoben.
+Der Verlauf zeigt zunächst zehn Ereignisse mit Uhrzeit einschließlich Sekunden.
+Ältere Ereignisse werden seitenweise bis zur Grenze von 100 nachgeladen.
+Meldungen bleiben auch bei geschlossenem Bereich sichtbar.
 Die zusätzlich vorhandene Update-Anzeige bleibt zuständig für den Countdown
 des Update-Dienstes. Bei derselben Zielminute bleibt der manuelle Text
 sichtbar und nur der Update-Dienst zeigt die Restzeit. Bestätigte Termine,
@@ -49,9 +55,13 @@ die Meldung noch die Warteliste überdeckt.
 
 ## Lebenszeichen und Abmeldung
 
-Der Spielclient sendet alle acht Sekunden und zusätzlich bei Rückkehr zum Tab
-ein Lebenszeichen mit einer undurchsichtigen Tab-Kennung. Beide Kopfzeilen im
-selben Tab nutzen dieselbe Kennung. Der Server hält die zugehörige
+Im LAN sendet der sichtbare Spielclient alle acht Sekunden sowie bei Rückkehr
+ein kompaktes Lebenszeichen mit einer undurchsichtigen Tab-Kennung.
+Auch Hintergrundtabs halten nur die kleine LAN-Präsenzmeldung aufrecht.
+Auf dem VPS trägt die bestehende Betapräsenz die kompakte Zusammenfassung.
+Ein zusätzlicher regulärer Präsenzabruf der Übersicht entfällt für Spielberechtigte.
+Beide Kopfzeilen im selben Tab nutzen dieselbe LAN-Kennung.
+Der Server hält die zugehörige
 Verbindung standardmäßig bis zu 30 Sekunden nach dem letzten Lebenszeichen.
 Einzelne ausgefallene Tabs erzeugen deshalb keinen Austritt, solange
 mindestens ein Lebenszeichen für dieselbe Person gültig ist. Im LAN ersetzt
@@ -95,3 +105,57 @@ Der öffentliche Countdown liest nur den aktiv geplanten Wechsel aus dem
 bestehenden Update-Notice-Vertrag. Kanäle, Paketkennungen, Fortschritt,
 Downloadfehler und Berechtigungen bleiben ausschließlich in der administrativen
 Ansicht. Paketvorbereitung ohne Termin ist keine öffentliche Ankündigung.
+
+
+## Versionsstände, vorbereitete Daten und Listen
+
+Spieler, Verlauf und Meldung haben getrennte Versionsstände. Ein Prozesswechsel
+ändert die Übersichtsepoche. Die öffentlichen Zeilen werden je sichtbarer
+Änderung einmal aufbereitet. Der persönliche Eigenindex wird getrennt ergänzt.
+Die kleine Zusammenfassung enthält Anzahl, Versionen, Meldung und Serverzeit.
+Nur ein sichtbarer Bereich mit geändertem Stand fragt die Details ab. Der Verlauf
+übernimmt neue Ereignisse anhand seines letzten Ereignisses. Neustart,
+veralteter Cursor oder widerrufene Sichtbarkeit verlangen einen neuen Abschnitt.
+Ein fehlgeschlagener Detailabruf wird bei weiterhin sichtbarer, berechtigter
+Übersicht nach 15 Sekunden erneut versucht, auch wenn sich die Version nicht
+geändert hat. Rechteverlust entfernt die zugänglichen Details.
+
+Öffentliche Spiele werden bei sichtbarer Ansicht alle 15 Sekunden geprüft,
+eigene aktive Spiele pro Konto alle 30 Sekunden. Änderungen an privaten Partien
+verändern weder die öffentliche Liste noch ihren sichtbaren Versionsstand.
+Jeder Abruf prüft Berechtigung und aktuelle Spielzuordnung. Gemeinsame Caches
+enthalten keine privaten Kontolisten. Hintergrundtabs pausieren Listenabrufe.
+Profilwechsel überträgt nur die geprüfte Porträtkennung, keine Bildbytes.
+
+Die gezielten Browserprüfungen in `server-overview-component.spec.ts` decken
+Erweitern, ältere Ereignisse und Fehlererholung ab. `server-overview.spec.ts`
+rendert zusätzlich den vollständigen Start-/Match-Kopf und prüft Menüposition,
+Dialog, Meldung und Rechteverlust in DE/EN/FR. Beide verwenden synthetische
+Antworten und vorhandene Styles. Dies ist kein Lastnachweis für den VPS.
+
+## Namen und kompakter Spieltransport
+
+Neu vergebene Konto-Anzeigenamen werden in NFC normalisiert und haben 2 bis
+12 Unicode-Buchstaben oder Dezimalziffern mit einem Buchstaben am Anfang.
+Unsichtbare Steuerzeichen sind ausgeschlossen. Groß-/Kleinschreibung bleibt
+sichtbar, kanonischer Unicode-Vergleich verhindert doppelte Kontonamen.
+Die SQLite-Transaktion prüft den Konflikt vor dem Einlösen der Einladung.
+Unveränderte Bestandsnamen bleiben erhalten. Anmeldenamen und systemseitige
+LAN-Gastbezeichnungen haben ihre bestehenden getrennten Zuständigkeiten.
+
+Der optionale WebSocket-Vertrag `state_update_view_delta_v1` wird beim Join
+vereinbart. Die Differenz entsteht ausschließlich aus den bereits autorisierten
+Sichten derselben Partie, Seite und Socketbindung. Sie kann geänderte Felder
+setzen und optionale Felder entfernen. Der Empfänger prüft Versionsfolge und
+den bestehenden Chronikanker. Eine fehlende oder falsche Basis erfordert die
+vollständige Neusynchronisierung. Die UI-Eingabe-/HTTP-Überlagerung ist keine
+Basis für ausgelassene Transportfelder. Der Server sendet die Differenz nur,
+wenn sie tatsächlich kleiner ist. Ungeeignete Mehrschrittantworten bleiben
+vollständig. Aktionen und Quittungen werden weiterhin sofort gesendet.
+
+Die Messung `apps/server/live-transport-baseline.mjs --view-delta --extended`
+vergleicht echte Loopback-Socket-Aktionen mit der bisherigen Chronikdifferenz
+aus genau denselben Sichten. Sie prüft beide rekonstruierten Sichten gegen
+separat angefragte Vollantworten sowie Replay und Zustandshash. Die Bytewerte
+zählen Quittung und beide Seiten gemeinsam. Die Zielgröße 10–15 kB je Aktion
+ist kein Höchstwert für späte Spiele oder mehrschrittige KI-Antworten.

@@ -48,7 +48,7 @@ async function fixture(
     Array.from({ length: 22 }, (_, i) =>
       accountAuth.createAccountWithPassword({
         loginName: `test${i}`,
-        displayName: `Synthetic ${i}`,
+        displayName: `Synthetic${i}`,
         password,
       }),
     ),
@@ -191,7 +191,7 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
         await f.call("/api/server/overview", f.profiles[1]!)
       ).json();
       expect(peer.players).toEqual([
-        { displayName: "Synthetic 1", guest: false, status: "online" },
+        { displayName: "Synthetic1", guest: false, status: "online" },
       ]);
     } finally {
       await f.handle.close();
@@ -523,12 +523,12 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       const game = await first.json();
       const active = await overview();
       expect(active.players).toEqual([
-        { displayName: "Synthetic 0", guest: false, status: "playing" },
+        { displayName: "Synthetic0", guest: false, status: "playing" },
       ]);
       expect(active.events).toContainEqual(
         expect.objectContaining({
           kind: "matchStarted",
-          displayNames: ["Synthetic 0"],
+          displayNames: ["Synthetic0"],
           aiSides: ["runner"],
         }),
       );
@@ -552,7 +552,7 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       const next = await response.json();
       expect(next.hostSide).toBe("runner");
       expect((await overview()).players).toEqual([
-        { displayName: "Synthetic 0", guest: false, status: "playing" },
+        { displayName: "Synthetic0", guest: false, status: "playing" },
       ]);
       const status = await (await f.action(0, { action: "presence" })).json();
       expect(status).toMatchObject({ matchId: next.matchId, area: "ai" });

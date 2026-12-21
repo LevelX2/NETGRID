@@ -51,6 +51,7 @@ export type ApiPublicMatchListEntry = {
   createdAt: string;
   updatedAt: string;
   hostDisplayName?: string;
+  hostPortraitId?: PortraitId;
   hostSide?: Side;
   availableSide?: Side;
   seriesGamesPlanned?: number;
@@ -658,7 +659,24 @@ export type ApiChronicleDeltaMessage = {
   };
 };
 
-export type ApiServerWireMessage = ApiServerMessage | ApiChronicleDeltaMessage;
+export type MatchViewFieldChanges = {
+  set?: ReadonlyArray<readonly [string, unknown]>;
+  remove?: readonly string[];
+};
+export type ApiMatchViewDeltaV1 = {
+  type: "state_update_view_delta_v1";
+  payload: Pick<ApiSidePayload, "matchId" | "side" | "matchVersion"> & {
+    stateVersion: number;
+    sideFields: MatchViewFieldChanges;
+    viewFields: MatchViewFieldChanges;
+  };
+  chronicle: ApiChronicleDeltaMessage["chronicle"];
+};
+
+export type ApiServerWireMessage =
+  | ApiServerMessage
+  | ApiChronicleDeltaMessage
+  | ApiMatchViewDeltaV1;
 
 export type ApiPlayerClockUpdate = {
   matchId: string;

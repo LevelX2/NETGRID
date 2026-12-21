@@ -473,9 +473,7 @@ export class AccountAuthService {
       const account = await this.sessions.prepareAccount({
         loginName: name.display,
         displayName:
-          input.displayName === undefined
-            ? name.display
-            : input.displayName.trim(),
+          input.displayName === undefined ? name.display : input.displayName,
         role: "user",
       });
       const credential = await createPasswordCredential({
@@ -498,6 +496,8 @@ export class AccountAuthService {
       );
       if (result === "unavailable") return undefined;
       if (result === "taken") throw Error("login_name_unavailable");
+      if (result === "display_name_taken")
+        throw Error("display_name_unavailable");
       this.email?.invalidateRegistration(invite.inviteTokenHash);
       const session = await this.sessions.createSession({
         accountId: account.accountId,

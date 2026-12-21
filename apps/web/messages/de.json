@@ -542,6 +542,10 @@
     }
   },
   "ServerOverview": {
+    "less": "Weniger anzeigen",
+    "more": "+{count} weitere",
+    "older": "Ältere",
+    "close": "Schließen",
     "title": "Serverübersicht",
     "count": "{count, plural, one {# Spieler online} other {# Spieler online}}",
     "announcement": "Servermeldung",
@@ -549,7 +553,7 @@
     "guest": "{name} (Gast)",
     "anonymousGuest": "Gast",
     "self": "Du",
-    "onlinePlayers": "Spielerliste",
+    "onlinePlayers": "Jetzt online",
     "noPlayers": "Keine Spieler online.",
     "activity": "Serververlauf",
     "noEvents": "Noch keine Serverereignisse.",
@@ -896,6 +900,8 @@
       "logoutAllFailed": "Das Abmelden aller Geräte ist fehlgeschlagen.",
       "passwordChangedSuccess": "Passwort geändert. Bitte melde dich erneut an.",
       "passwordChangeFailed": "Das Passwort konnte nicht geändert werden.",
+      "displayNameRules": "2 bis 12 Buchstaben oder Ziffern, beginnend mit einem Buchstaben.",
+      "displayNameTaken": "Dieser Anzeigename ist bereits vergeben.",
       "loginTaken": "Dieser Anmeldename ist schon vergeben. Wähle einen anderen. Dein Code bleibt gültig.",
       "resetLinkFailed": "Der Resetlink konnte nicht erstellt werden."
     },

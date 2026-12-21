@@ -542,6 +542,10 @@
     }
   },
   "ServerOverview": {
+    "less": "Show fewer",
+    "more": "+{count} more",
+    "older": "Older",
+    "close": "Close",
     "title": "Server overview",
     "count": "{count, plural, one {# player online} other {# players online}}",
     "announcement": "Server announcement",
@@ -549,7 +553,7 @@
     "guest": "{name} (guest)",
     "anonymousGuest": "Guest",
     "self": "You",
-    "onlinePlayers": "Players",
+    "onlinePlayers": "Online now",
     "noPlayers": "No players online.",
     "activity": "Server activity",
     "noEvents": "No server events yet.",
@@ -896,6 +900,8 @@
       "logoutAllFailed": "Signing out all devices failed.",
       "passwordChangedSuccess": "Password changed. Please sign in again.",
       "passwordChangeFailed": "The password could not be changed.",
+      "displayNameRules": "Use 2 to 12 letters or digits, starting with a letter.",
+      "displayNameTaken": "This display name is already taken.",
       "loginTaken": "This login name is taken. Choose another one. Your code is still valid.",
       "resetLinkFailed": "The reset link could not be created."
     },
