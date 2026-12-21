@@ -98,7 +98,7 @@ import {
   corpHandDomainRouteClaims,
   arbitrateCorpHandConversionBeforeDraw,
 } from "../../corp/hand-management/hand-draw-arbitration";
-import { corpRunnerTrashFortCapacityCleanupSignal } from "../../corp/hand-management/fort-capacity-cleanup";
+import { corpFortCapacityCleanupSignal } from "../../corp/hand-management/fort-capacity-cleanup";
 import { corpUniqueCleanupSignal } from "../../corp/hand-management/unique-cleanup";
 import { corpHqRetainPaymentSignal } from "../../corp/hand-management/hq-retain-payment-choice";
 import { corpPrintedDrawChoiceSignal } from "../../corp/hand-management/printed-draw-choice";
@@ -264,7 +264,7 @@ export function corpContext(
       rawDomain.centralDefenseAllocation,
     ) ??
     corpUniqueCleanupSignal(input, sourceBoundCandidates) ??
-    corpRunnerTrashFortCapacityCleanupSignal(input, sourceBoundCandidates) ??
+    corpFortCapacityCleanupSignal(input, sourceBoundCandidates) ??
     corpHqRetainPaymentSignal(input, sourceBoundCandidates, discardKeepScore) ??
     hqUpgradeChoiceSignal(
       input,

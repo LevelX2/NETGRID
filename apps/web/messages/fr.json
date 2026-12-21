@@ -3068,6 +3068,7 @@
       "hidden": "Caché"
     },
     "server": {
+      "hq": "QG",
       "rd": "R&D",
       "runnerDiscard": "Tas",
       "unknown": "un serveur",

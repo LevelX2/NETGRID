@@ -114,7 +114,7 @@ it.each(["de", "en", "fr"] as const)(
         cardPresentationsById: presentations,
       }).title;
       expect(label).toContain("2");
-      expect(label).toContain("HQ");
+      expect(label).toContain(locale === "fr" ? "QG" : "HQ");
       if (side === "runner") expect(label).not.toContain(source);
     }
     for (const creditAmount of [0, 5]) {

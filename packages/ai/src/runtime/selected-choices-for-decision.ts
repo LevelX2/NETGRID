@@ -104,7 +104,7 @@ import {
   selectedStackInspection,
 } from "../runner/hand-development/stack-inspection";
 import { selectedRunnerUniqueCleanup } from "../runner/hand-development/unique-cleanup";
-import { fortCapacityCleanupSource, selectedCorpRunnerTrashFortCapacityCleanup } from "../corp/hand-management/fort-capacity-cleanup";
+import { fortCapacityCleanupSource, selectedCorpFortCapacityCleanup } from "../corp/hand-management/fort-capacity-cleanup";
 import { selectedCorpUniqueCleanup } from "../corp/hand-management/unique-cleanup";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
@@ -1909,7 +1909,7 @@ export function selectedChoicesForDecision(
   }
   if (input.side === "corp" && choice.source === fortCapacityCleanupSource)
     return resolved(
-      selectedCorpRunnerTrashFortCapacityCleanup(input, action, currentPortfolio),
+      selectedCorpFortCapacityCleanup(input, action, currentPortfolio),
       "resident_corp_fort_capacity_cleanup",
     );
   if (choice.source === "rules.unique_cleanup") {

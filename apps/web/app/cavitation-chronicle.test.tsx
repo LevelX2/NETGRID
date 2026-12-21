@@ -122,7 +122,7 @@ it.each(
       );
       expect(html).toContain(title);
       expect(html).toContain(presentations[446]!.title);
-      expect(html).toContain("HQ");
+      expect(html).toContain(locale === "fr" ? "QG" : "HQ");
       expect(html).toMatch(
         new RegExp(`\\b${rule.amount} (?:Verschleiß|wear|marqueur)`, "i"),
       );
@@ -148,7 +148,7 @@ it.each(
       const original = structuredClone(actions),
         a = actions[0]!;
       const label = boardCardActionLabel(view, a, presentations, locale);
-      expect(label).toContain("HQ");
+      expect(label).toContain(locale === "fr" ? "QG" : "HQ");
       expect(label).toContain(presentations[446]!.title);
       expect(label).not.toContain(title);
       expect(runAwareActionButtonLabel(view, a, presentations, locale)).toBe(
@@ -181,7 +181,7 @@ it.each(
           </CatalogCardPresentationsProvider>
         </IntlProvider>,
       );
-      expect(html).toContain("HQ");
+      expect(html).toContain(locale === "fr" ? "QG" : "HQ");
       expect(html).toContain(presentations[446]!.title);
       expect(html).not.toContain(title);
       expect(actions).toEqual(original);

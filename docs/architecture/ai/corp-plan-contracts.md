@@ -6788,6 +6788,15 @@ importiert weder die Tactical-Registry noch den allgemeinen Choice-Dispatcher.
 
 ## 10. `corp.hand_and_agenda_management`
 
+Sinkt die Fortkapazität, bindet Handmanagement die aktuelle Pflichtauswahl
+an das betroffene Fort und den auslösenden öffentlichen Vorgang. Beim Trash
+durch den Runner müssen alle Kandidaten in der gegebenen Reihenfolge vorliegen.
+Nach einem bezahlten lokalen Opfer dürfen die Engine-Optionen auf die Karten
+beschränkt sein, deren Entfernung die bezahlte Wirkung noch zulässt. Die KI
+prüft Quelle, Opfer, Fort und StateVersion. Sie wählt ausschließlich unter
+diesen Optionen. Die anschließende Platzierung des Fortschrittsmarkers bleibt
+bei `corp.score_agenda`. Beide Pfade prüft `fort-capacity-cleanup.native.test.ts`.
+
 Generische HQ-Überlaufkonversion darf keine funktionale Platzierungsentscheidung
 von Defense oder Economy ersetzen. Installationskandidaten mit typisiertem
 `rootToHqRescue` oder `conditional_start_of_turn_economy` erhalten ausschließlich

@@ -132,7 +132,7 @@ it.each(
       );
       const text = accessibleCreditText(html);
       expect(text).toContain(presentations[1015]!.title);
-      expect(text).toContain("HQ");
+      expect(text).toContain(locale === "fr" ? "QG" : "HQ");
       expect(text).toContain(
         {
           de: `Trashkosten: ${sourceBaseCost + amount} Credits`,

@@ -432,7 +432,7 @@ describe("localized action presentation", () => {
         const destinations =
           type === "ice" || type === "upgrade"
             ? [
-                ["hq", "HQ"],
+                ["hq", locale === "fr" ? "QG" : "HQ"],
                 ["rd", locale === "de" ? "F&E" : "R&D"],
                 ["archives", archives],
                 ["r3", remote],
@@ -576,7 +576,7 @@ describe("localized action presentation", () => {
     ).toContain("HQ ICE 2");
     expect(
       boardCardActionLabel(playerView, actions[0]!, undefined, "fr"),
-    ).toContain("HQ ICE 2");
+    ).toContain("QG ICE 2");
     expect(actions).toEqual(before);
     const basic = legalAction(
       "corp",

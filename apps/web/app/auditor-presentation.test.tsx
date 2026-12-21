@@ -116,7 +116,7 @@ it.each(["de", "en", "fr"] as const)(
         { translate, cardPresentationsById: presentations },
       ).title;
       expect(label).toContain("2");
-      expect(label).toContain("HQ");
+      expect(label).toContain(locale === "fr" ? "QG" : "HQ");
       if (side === "runner") expect(label).not.toContain(source);
     }
     for (const amount of [1, 2]) {

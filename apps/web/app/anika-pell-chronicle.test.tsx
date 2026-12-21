@@ -77,7 +77,7 @@ it.each(["de", "en", "fr"] as const)(
           expect(text).not.toContain(presentations[CARD]!.title);
         else {
           expect(text).toContain(presentations[CARD]!.title);
-          expect(text).toContain("HQ");
+          expect(text).toContain(locale === "fr" ? "QG" : "HQ");
           expect(html).toContain('data-credit-amount="2"');
         }
         if (mode === "replacement") {

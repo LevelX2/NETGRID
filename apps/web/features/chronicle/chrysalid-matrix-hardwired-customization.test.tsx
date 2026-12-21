@@ -42,7 +42,7 @@ it.each(
       {
         de: "Fest verdrahtet: Pflicht-Run auf HQ",
         en: "Hardwired Customization: required run on HQ",
-        fr: `${testCardTitle(1050, "fr")} : piratage obligatoire sur HQ`,
+        fr: `${testCardTitle(1050, "fr")} : piratage obligatoire sur QG`,
       }[locale],
     );
     const after = apply(f.state, action);

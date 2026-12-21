@@ -3068,6 +3068,7 @@
       "hidden": "Verdeckt"
     },
     "server": {
+      "hq": "HQ",
       "rd": "F&E",
       "runnerDiscard": "Ablage",
       "unknown": "einen Server",

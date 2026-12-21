@@ -115,7 +115,7 @@ it.each(
         ),
       )
       .join("\n");
-    expect(html).toContain("HQ ICE 1");
+    expect(html).toContain(locale === "fr" ? "QG ICE 1" : "HQ ICE 1");
     expect(html).toContain(
       locale === "de" ? "Golden-Master-Sicherung" : "Golden Master Security",
     );
@@ -155,7 +155,7 @@ it.each(["de", "en", "fr"] as const)(
       locale,
       presentations,
     );
-    expect(label).toContain("HQ ICE 1");
+    expect(label).toContain(locale === "fr" ? "QG ICE 1" : "HQ ICE 1");
     expect(label).toContain("· 1");
     expect(label).toContain({ de: "rezzen", en: "Rez", fr: "Activer" }[locale]);
   },

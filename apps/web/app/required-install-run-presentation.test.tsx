@@ -169,6 +169,6 @@ it.each(
     if (!submitted.ok) throw Error(submitted.error.message);
     state = submitted.state;
     expect(state.run?.attackedServerId).toBe("hq");
-    verify(state, "start", onRun, "HQ");
+    verify(state, "start", onRun, locale === "fr" ? "QG" : "HQ");
   },
 );

@@ -134,7 +134,7 @@ it.each(
               const expected = t(`details.iceReserve_${change.status}`, {
                 source: titles[source]!.title,
                 target: titles[491]!.title,
-                server: "HQ",
+                server: locale === "fr" ? "QG" : "HQ",
                 ...(change.credits === undefined
                   ? {}
                   : { credits: change.credits }),

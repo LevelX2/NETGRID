@@ -258,7 +258,7 @@ it.each(["de", "en", "fr"] as const)(
                 t(`details.iceReserve_${c.status}`, {
                   source: titles[1229]!.title,
                   target: titles[491]!.title,
-                  ...(c.serverId ? { server: "HQ" } : {}),
+                  ...(c.serverId ? { server: locale === "fr" ? "QG" : "HQ" } : {}),
                   ...(c.credits === undefined ? {} : { credits: c.credits }),
                 })
                   .slice(0, -1)
