@@ -81,7 +81,7 @@ import {
   resumeCorpDiscardGainDraw,
   type CorpHandArchiveResumeHost,
 } from "../hidden-zone/corp-hand-archive";
-import { completeCurrentBreachAccess } from "../access/access-breach-lifecycle";
+import { completeCurrentBreachAccess, resumeBreachAfterFortCleanup } from "../access/access-breach-lifecycle";
 import { resolveCorpArchivesRootRezChoice } from "../install/corp-archives-root-install";
 import { resolveCorpRezSubtypeChoice } from "../rez/corp-rez-subtype";
 import { resumeHqInstallRezAfterSubtype } from "../corp/scored-agenda/hq-to-new-remote-install-rez-sequence";
@@ -1078,6 +1078,7 @@ export function createPendingChoiceRuntimeHosts(
               action,
               paid,
             );
+          resumeBreachAfterFortCleanup(deps.accessFlow.accessFlowHost(state), action);
         },
       },
       setup: {
