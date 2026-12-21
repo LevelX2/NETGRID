@@ -15,6 +15,13 @@ Bei Fortsetzung zuerst Warteschlange, Deckwertung und Auftragsseite neu
 prüfen. Den Stand einer Installation anhand ihres Serverbuilds und ihrer
 Messdatei bestimmen.
 
+Die am 21.12.2026 freigegebene
+[tägliche Laborbetreuung](../runbooks/deck-lab.md#tägliche-laborbetreuung)
+läuft lokal um 08:00 Uhr Europe/Berlin und ergänzt auf geschätzte 48 Stunden
+Vorrat. Sie darf geprüfte Laborfixes lokal nach `main` übernehmen und neue
+Fehlerpakete als P3 im Netgrid-Space einreihen. Erfolgreiche Starts bleiben
+erhalten; Rückstau wird nur gemeldet. Kein Push oder Deployment.
+
 ## Lernende Corporation
 
 Im Fortwahl-Piloten DOT-001 wechselte bei sieben von 80 Starts der Sieger.

@@ -40,6 +40,92 @@ Beim ersten echten Start im primären Windows-Checkout sorgt `resumeAtLogon` sta
 
 Ist der Rechner ausgeschaltet oder der Benutzer abgemeldet, wird keine Rechenzeit zugesichert. Zeigt ein aktiver Auftrag nach einem Abbruch `dispatcherActive: false`, kann `corepack pnpm --silent deck:lab wake` die gesamte Warteschlange wieder aufnehmen. Eine offene, noch unbestätigte Partie beginnt mit identischen Startwerten neu. Der unterbrochene Versuch bleibt vermerkt. Bewusst pausierte, abgeschlossene oder blockierte Aufträge werden übersprungen.
 
+## Tägliche Laborbetreuung
+
+Lui hat am 21.12.2026 die tägliche lokale Betreuung mit **48 Stunden
+geschätztem Spielvorrat** freigegeben. Die Codex-Automation
+**NETGRID · Tägliche Decklaborbetreuung**
+(`aab2eb5f-5d02-4e8e-b374-b6e8d523936a`) läuft täglich um **08:00 Uhr
+Europe/Berlin** im fortlaufenden Betreuungschat auf diesem Gerät. Sie arbeitet
+im Hauptcheckout `C:\Projekte\NETGRID`; Codeprüfung und Korrekturen erfolgen
+in eigenen Worktrees. Die Automation ist von der Windows-Anmeldeaufgabe für
+den Dispatcher getrennt. Rechner und lokale Codex-Ausführung müssen verfügbar
+sein. Die 48 Stunden sind eine Planung anhand gemessener Laufzeiten, keine
+Laufzeitgarantie. Bei Widerruf wird die Automation pausiert.
+
+Die dauerhafte Freigabe umfasst die lokale Integration **geprüfter Fixes aus
+Laboraufträgen** einschließlich zugehöriger Tests und Dokumentation nach
+`main`. Sie gilt nicht für andere Dot-Aufträge. Push, PR, Remote-Integration,
+Deployment und Löschungen sind nicht freigegeben. Fremde Änderungen bleiben
+erhalten. Rückstau wird gemeldet, nicht automatisch höher priorisiert.
+
+Jede Betreuung beginnt mit Gitstand, Laborstatus, Messdatenbank und aktueller
+Dot-Liste samt betroffenen Auftragsseiten. Bei konkurrierender Betreuung
+keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
+
+1. **Gelieferte Laborfixes prüfen und integrieren.** Patchbasis und bisherige
+   Integration abgleichen. Neue Änderungen im eigenen Worktree fachlich
+   prüfen und nur direkt betroffene Regressionen sowie passende gezielte
+   Gates ausführen. Paketregeln, KI-Preflight und Testregeln beachten.
+   Bestandene Fixes lokal committen und nach `main` übernehmen. Fehlerhafte
+   oder unvollständige Rückgaben auf derselben Auftragsseite konkret zur
+   Nacharbeit geben. Blockierte Pakete halten unabhängige Schritte nicht auf.
+2. **Nur noch offene Originalfehlstarts nachspielen.** Den
+   [gebundenen Nachlauf](#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
+   mit unveränderten Eingaben auf dem korrigierten Stand verwenden. Bereits
+   erfolgreiche Starts über alle Builds hinweg erhalten; keine Gesamtserie
+   und keine erneute vollständige Fehlerliste nach jedem Fix starten.
+3. **Gültige Ergebnisse einmalig übernehmen.** Den dokumentierten
+   [Abgleich](#automatischer-abgleich) mit Sicherung und Zuordnungsprüfung
+   verwenden. Unterschiedliche Builds dürfen in die allgemeine Wertung
+   einfließen. Fehlende vollständige Messbelege melden; kompakte Endmatrizen
+   ersetzen keine Zugmessungen und rechtfertigen kein erneutes erfolgreiches
+   Spiel. Diagnosen, Fehler und gestoppte Partien bleiben ungewertet.
+4. **Auf 48 Stunden Vorrat auffüllen.** Nur offene Starts aus `running` und
+   `queued` zählen; `open` enthält bereits die laufende Partie. Ersetzte,
+   gestoppte, pausierte oder blockierte Reihen auslassen. Die Reichweite aus
+   jüngsten abgeschlossenen Versuchen und vollständigen Serien schätzen;
+   Zeitfenster, Fallzahl und Rechenweg berichten. Bei plausibel verschiedenen
+   Geschwindigkeiten die schnellere beobachtete Rate verwenden, die Formate
+   nach Möglichkeit getrennt schätzen. Unter 48 Stunden kleine vollständige
+   Serien ergänzen, bis der Zielvorrat erreicht ist. Vorher Ressourcen,
+   Plan und Fingerprint prüfen. Ohne belastbare Messbasis oder ausreichende
+   Ressourcen die konkrete Lücke melden, nicht unbegrenzt auffüllen.
+   Aktive Standarddecks auf Normal gegen Normal mit frischen Seedgruppen
+   verwenden; seltene Paarungen und verschiedene Mechaniken bevorzugen und
+   bereits gespielte sowie wartende Paarungen berücksichtigen. Neue Reihen
+   an den geprüften aktuellen `main`-Commit binden. Laufende Reihen behalten
+   ihren Simulator; unbegonnene Reihen nur nach vollständigem Eingabeabgleich
+   ersetzen. Einen unerwartet inaktiven Dispatcher bei ausführbarem Vorrat
+   über `wake` wieder aufnehmen; bewusste Pausen und Sperren respektieren.
+5. **Neue Fehler als P3 an Dot geben.** Nur noch ungelöste und nicht bereits
+   beauftragte Originalstarts einreihen. Zunächst nach Originalserie und
+   gleicher Deckpaarung bündeln; bei belegter gemeinsamer Ursache bestehende
+   Aufträge ergänzen. Gleiche Fehlercodes allein genügen dafür nicht.
+   Kleine Pakete im privaten Space Netgrid mit **BEREIT · P3** auf eigener
+   Seite und in der Liste speichern und zurücklesen. Bestehende Prioritäten
+   erhalten. Erreichbare Codebasis, Eingaben, Bindungen und Fehlerstelle
+   bereitstellen; lokal vorausliegende Fixes privat als gebundene Patches
+   übergeben, ohne Push. Dot behebt gezielt die Ursache und liefert Patch,
+   fokussierte Prüfungen und Bericht. Erfolgreiche Partien und Serienläufe
+   gehören nicht in diese Pakete. Bei fehlendem Space-Zugriff lokal
+   vorbereiten und die blockierte Übergabe melden.
+
+Die vorhandene vollständige Referenzmatrix mit **1.440 gewerteten Partien**
+wird nicht erneut gespielt. Die 55 erfolgreichen Restfall-Nachspiele aus
+Zufall 07–11 benötigen zunächst vorhandene vollständige Messbelege; der
+ausdrücklich gestoppte Langfall `zufall-08-normal-b12472/b8-r1-c5` bleibt
+ausgeschlossen. Der bestehende Zufall-12-Auftrag behält P2.
+
+Je Betreuungslauf einen datierten lokalen Bericht unter
+`docs/Berichte/Decklabor/Betreuung/` ablegen. Übernommene Commits, Prüfungen,
+neue Wertungen, offene Originalstarts samt Dot-Seiten, laufenden Fall mit
+Build, Speicherung und Lebenszeichen, Vorrat und Messbasis sowie Rückstau
+festhalten. Dauerhafte Erkenntnisse in die aktuellen Fachverträge
+zurückführen. Erfolgreiche Starts, abgearbeitete Rückgaben und bestehende
+Aufträge vor jeder Aktion abgleichen, damit Wiederanläufe keine Dubletten
+erzeugen. Kein routinemäßiger Mailversand.
+
 ## Auftragsdateien
 
 Für eigene Pläne die Vorlage in eine lokale JSON-Datei kopieren. Die Vorschau prüft den aktuellen Quellstand und bindet einen vollständigen Commit. In der Vorlage kann `HEAD` durch den exakten Commit des aktuellen Checkouts ersetzt werden. Beide Seiten nutzen die reguläre KI mit `easy`, `normal` oder `hard`. Standard sind 1.800 Sekunden je Partie und mindestens 512 MiB freier Platz im Arbeitsverzeichnis. `timeoutSeconds` und `reserveMiB` sind einstellbar. Niedrigere Prozesspriorität ist keine harte CPU-Begrenzung.
