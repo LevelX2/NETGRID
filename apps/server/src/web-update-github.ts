@@ -185,9 +185,12 @@ export class NetgridGitHub {
         throw Error("unsafe_update_redirect");
       const headers = isApi
         ? {
-            accept: binary
-              ? "application/octet-stream"
-              : "application/vnd.github+json",
+            // Actions ZIPs use a JSON API request followed by a CDN redirect.
+            // Only release assets negotiate their bytes via octet-stream.
+            accept:
+              binary && tail.startsWith("releases/assets/")
+                ? "application/octet-stream"
+                : "application/vnd.github+json",
             "x-github-api-version": "2022-11-28",
             "user-agent": "NETGRID-server-update",
             ...(this.token ? { authorization: `Bearer ${this.token}` } : {}),

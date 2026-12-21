@@ -129,6 +129,30 @@ test("reicht die Update-Konfiguration ausschließlich an den aktivierten Spielse
       assert.equal(configuration(role, options)[key], undefined);
   }
 });
+test("beschränkt die feste CDN-Weiterleitung auf den aktivierten Spielserver", () => {
+  const options = {
+    ...env,
+    NETGRID_DATA_ROOT: "/var/lib/netgrid",
+    NETGRID_WEB_UPDATES: "enabled",
+    NETGRID_UPDATE_CDN_PROXY: "enabled",
+    HTTPS_PROXY: "http://untrusted.invalid",
+    NO_PROXY: "*",
+  };
+  const server = configuration("server", options);
+  assert.equal(server.NODE_USE_ENV_PROXY, "1");
+  assert.equal(server.HTTPS_PROXY, "http://127.0.0.1:19289");
+  assert.equal(server.NO_PROXY, "api.github.com,localhost,127.0.0.1,::1");
+  for (const other of [
+    configuration("server", { ...options, NETGRID_WEB_UPDATES: "disabled" }),
+    configuration("server", { ...options, NETGRID_UPDATE_CDN_PROXY: "off" }),
+    configuration("web", options),
+    configuration("storage-admin", options),
+    configuration("account-auth", options),
+  ]) {
+    for (const key of ["HTTPS_PROXY", "NO_PROXY", "NODE_USE_ENV_PROXY"])
+      assert.equal(other[key], undefined);
+  }
+});
 test("übergibt Mailkonfiguration nur dem Spielserver", () => {
   const mail = {
     NETGRID_ACCOUNT_EMAIL: "required",
