@@ -9,13 +9,21 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { ChroniclePanel } from "./ChroniclePanel";
 
+// Static rendering has no mounted button. Model the document of the hovered
+// trigger and render its portal content into the markup under test.
+const ownerDocument = { body: {} };
+vi.mock("react-dom", async (original) => ({
+  ...(await original<typeof import("react-dom")>()),
+  createPortal: (children: unknown, target: unknown) => {
+    expect(target).toBe(ownerDocument.body);
+    return children;
+  },
+}));
 vi.mock("../cards/useCardTooltipHover", () => ({
-  useCardTooltipHover: () => ({
-    visible: true,
-    open: vi.fn(),
-    close: vi.fn(),
-    leave: vi.fn(),
-  }),
+  useCardTooltipHover: (trigger: { current: unknown }) => {
+    trigger.current = { ownerDocument };
+    return { visible: true, open: vi.fn(), close: vi.fn(), leave: vi.fn() };
+  },
 }));
 
 const messages = { de, en, fr };
@@ -85,6 +93,7 @@ describe.each(["de", "en", "fr"] as const)(
       (side) => {
         const html = render(locale, side);
         expect(html).toContain("Der nächste Großauftrag");
+        expect(html).toContain('role="tooltip"');
         expect(html).toMatch(/aria-describedby="chronicle-card-tooltip-688-/);
         expect(html).not.toContain('title="Der nächste Großauftrag"');
         expect(html).not.toContain('role="status"');
