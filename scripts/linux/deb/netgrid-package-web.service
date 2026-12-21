@@ -1,0 +1,34 @@
+[Unit]
+Description=NETGRID Webclient (Debian-Paket)
+After=network.target
+ConditionPathExists=/etc/netgrid-server/ready
+ConditionPathExists=!/etc/netgrid-server/package-transition
+
+[Service]
+Type=simple
+User=netgrid-deb
+Group=netgrid-deb
+EnvironmentFile=/etc/netgrid-server/common.env
+
+WorkingDirectory=/usr/lib/netgrid-server/release
+ExecStart=/usr/lib/netgrid-server/service-control web
+UMask=0077
+Restart=on-failure
+# Next.js reports a requested SIGTERM as exit code 128 + 15.
+SuccessExitStatus=143
+RestartSec=2s
+RestartPreventExitStatus=75
+KillMode=control-group
+StateDirectory=netgrid-server
+StateDirectoryMode=0750
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+
+[Install]
+WantedBy=multi-user.target

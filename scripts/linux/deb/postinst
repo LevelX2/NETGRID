@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+if [ "${1-}" = configure ]; then
+  conf=/etc/netgrid-server
+  [ -d "$conf" ] && [ ! -L "$conf" ] || exit 1
+  if ! getent passwd netgrid-deb >/dev/null; then
+    adduser --system --group --quiet --no-create-home --home /var/lib/netgrid-server \
+      --shell /usr/sbin/nologin netgrid-deb
+  fi
+  entry=$(getent passwd netgrid-deb)
+  case "$entry" in
+    *:/var/lib/netgrid-server:/usr/sbin/nologin) ;;
+    *) echo 'Unpassendes vorhandenes Dienstkonto netgrid-deb.' >&2; exit 1 ;;
+  esac
+  [ "$(id -gn netgrid-deb)" = netgrid-deb ] && [ "$(id -u netgrid-deb)" -gt 0 ] || exit 1
+  if [ ! -e /var/lib/netgrid-server ]; then
+    install -d -o netgrid-deb -g netgrid-deb -m 0750 /var/lib/netgrid-server
+  fi
+  (umask 077; [ -f "$conf/package-owned" ] || (set -C; : > "$conf/package-owned"))
+  if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi
+  rm -f -- "$conf/package-transition"
+fi
+exit 0
