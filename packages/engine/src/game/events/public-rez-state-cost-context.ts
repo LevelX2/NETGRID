@@ -5,6 +5,12 @@ export function applyPublicRezStateCostContext(
   context: Record<string, unknown>,
 ): void {
   const surcharge = legalAction.payload;
+  if (surcharge?.corpIceRezContributionsJson !== undefined) {
+    context.corpIceRezContributionsJson = surcharge.corpIceRezContributionsJson;
+    context.corpIceRezHostedCreditsPaid = surcharge.corpIceRezHostedCreditsPaid;
+    context.corpIceRezRegularCreditsPaid = surcharge.corpIceRezRegularCreditsPaid;
+    context.rezCostPaid = surcharge.rezCostPaid;
+  }
   if (
     surcharge?.corpRezCostSurchargeKind === undefined &&
     surcharge?.corpRezCostSurchargeAmount !== undefined
