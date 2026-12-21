@@ -563,8 +563,35 @@ Punktexposition strikt sinkt. Die [Rangfolge](../../../packages/ai/src/simulatio
 weist diesen Fall unter `beyondVictory` aus. Die ursprünglichen
 Obergrenzen, die Abzüge für mögliche Niederlagen und die Pflicht zum
 eindeutigen linearen Vorsprung bleiben erhalten. Die Ausnahme gilt für
-keinen Agendaeinbau und keinen Fortbau. Die [Nachschubdiagnose](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub)
-beeinflusst die Gewichte noch nicht.
+keinen Agendaeinbau und keinen Fortbau.
+
+Mit `earlyFort` darf die [Meta-Ebene](../../../packages/ai/src/plans/corp-strategy-choice.ts)
+bei genau einer Agenda in HQ und mindestens zwei Klicks einen zusätzlichen
+P4-Schutzweg des Wertungsprojekts gegen die P3-Verteidigung von HQ prüfen.
+Nur die allgemeine Pflicht `priority-band:P3` darf so erfüllt werden.
+Ein gebundener Halteauftrag, eine Auslosung, harte Planbindungen und
+konkrete Pflichten bleiben maßgeblich. Eine weiche HQ-Fortsetzung wird
+nur bei passendem Gegenangebot zum selben Ausgangsbefehl erneut geprüft.
+Der Wechsel verlangt einen eindeutigen Vorsprung und den
+[Nachweis](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
+für genau diese Agenda hinter genau diesem ICE im neuen Fort. Im
+projizierten Runner-Fenster müssen alle Aktivierungen finanzierbar,
+HQ frei von Agenden und die maximale Punktausbeute null sein.
+Der Bericht kennzeichnet den Vergleich mit `hqTransfer` und die
+geprüfte Alternative mit `secured` oder `unproved`.
+
+Nach ICE vor F&E kann die Vorschau den Bau und den anschließenden Einbau
+im selben Fort prüfen. Bei zwei direkt verfügbaren Einbauten vor HQ und
+dem neuen Fort entfällt der mittlere Geldklick in dieser Vorschau
+(`opening_installations`). Der letzte Geldklick bleibt vergleichbar.
+Das gemeinsame Budget von 24 Schritten und die erneute Wahl nach jeder
+Aktion gelten weiter.
+
+Für einen leer bleibenden, jetzt geschützten Platz bewertet erst die
+[gemeinsame Rechnung](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub)
+den möglichen Zeitgewinn und knappen ICE-Nachschub. Schon vorhandener
+ausreichender Schutz, ein belegtes Fort oder ein bereits bewerteter
+Agendaweg erhalten keinen zweiten Nutzungswert.
 
 #### Auswahl von ICE und Wertungsfort
 

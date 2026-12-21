@@ -22,6 +22,8 @@ import {
   describeStrategyLine,
   samePlanObligations,
   isMaterialCentralInstall,
+  isNewScoreFort,
+  singleAgendaOpening,
   type CorpStrategySources,
   type CorpStrategicOffer,
 } from "./corp-strategic-offers";
@@ -274,21 +276,30 @@ export function compareCorpStrategies(
     ((!request.context.position.turnSerial && !request.earlyDefense) ||
       !core(main.role));
   const allocation = s.domain.centralDefenseAllocation;
-  const central =
-    request.centralDefense &&
+  const material =
     request.compete &&
     first.priorityClass === "P3" &&
     isMaterialCentralInstall(main) &&
     allocation?.status === "known" &&
     allocation.hqHold.status === "ineligible" &&
     !allocation.canonicalNearTieCandidateServerIds.length &&
-    allocation.evidence.hq.threat === "material" &&
+    allocation.evidence.hq.threat === "material";
+  const transfer =
+    material &&
+    request.earlyFort &&
+    main.site === "hq" &&
+    singleAgendaOpening(input);
+  const central =
+    material &&
+    request.centralDefense &&
     allocation.evidence.rd.threat === "material";
   const restriction = unavailable
     ? "outside_midgame"
     : locked
       ? "retained"
-      : !central && !["P4", "P5", "P6"].includes(first.priorityClass)
+      : !central &&
+          !transfer &&
+          !["P4", "P5", "P6"].includes(first.priorityClass)
         ? "priority"
         : main.role === "completion"
           ? "completion"
@@ -361,6 +372,25 @@ export function compareCorpStrategies(
       purposes!.has(incumbent) &&
       purposes!.get(incumbent) !== purpose &&
       incumbent.binding.invocation === item.binding.invocation;
+    // Only the generic P3 band for the one exposed HQ agenda can be
+    // discharged by removing that agenda. Exact obligations stay binding.
+    const candidateTransfer = !!(
+      transfer &&
+      alternate &&
+      !alternate.scoreVariant &&
+      line.priorityClass === "P4" &&
+      h.priorityClass === "P4" &&
+      isNewScoreFort(item.option) &&
+      first.priorityCoverage.requiredObligationIds.length === 1 &&
+      first.priorityCoverage.requiredObligationIds[0] === "priority-band:P3" &&
+      first.priorityCoverage.satisfiedObligationIds.length === 1 &&
+      first.priorityCoverage.satisfiedObligationIds[0] === "priority-band:P3" &&
+      !first.priorityCoverage.deferredObligationIds.length &&
+      !line.priorityCoverage.requiredObligationIds.length &&
+      !line.priorityCoverage.satisfiedObligationIds.length &&
+      !line.priorityCoverage.deferredObligationIds.length &&
+      !line.priorityCoverage.violatedObligationIds.length
+    );
     const why =
       restriction ??
       (alternate?.alternativeSite
@@ -373,10 +403,12 @@ export function compareCorpStrategies(
           item.binding.action === reference.binding.action))
         ? "outside_midgame"
         : (
-              central
-                ? line.priorityClass !== "P3" ||
-                  h.priorityClass !== "P3" ||
-                  !isMaterialCentralInstall(item.option)
+              transfer || central
+                ? !candidateTransfer &&
+                  (!central ||
+                    line.priorityClass !== "P3" ||
+                    h.priorityClass !== "P3" ||
+                    !isMaterialCentralInstall(item.option))
                 : mid
                   ? ![line.priorityClass, h.priorityClass].every((p) =>
                       ["P4", "P5", "P6"].includes(p),
@@ -385,7 +417,7 @@ export function compareCorpStrategies(
                     h.priorityClass !== first.priorityClass
             )
           ? "other_priority"
-          : !samePlanObligations(first, line, task)
+          : !candidateTransfer && !samePlanObligations(first, line, task)
             ? "obligations"
             : item.option.role === "completion" ||
                 item.option.role === "execution" ||
@@ -710,6 +742,9 @@ export function compareCorpStrategies(
       version: request.version,
       block,
       ...(central && !block ? { centralDefense: true as const } : {}),
+      ...(transfer && !block && entries.some((e) => isNewScoreFort(e.option))
+        ? { hqTransfer: true as const }
+        : {}),
       ...(request.inspectIceSupply
         ? { iceSupply: request.inspectIceSupply(input, s.domain.scoreProjects) }
         : {}),

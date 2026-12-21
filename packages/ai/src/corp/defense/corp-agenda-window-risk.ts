@@ -91,6 +91,9 @@ export function assessCorpAgendaWindowRisk(
   eligibleRezSources?: ReadonlySet<string>,
   notes?: AgendaRiskNotes,
   ledger?: AgendaRezLedger,
+  // An optional protection quote adds its activation bill. A vacant fort
+  // has no points and cannot consume slots in the access combinations.
+  vacantSite?: string,
 ): CorpAgendaWindowRisk {
   const view = input.playerView;
   const unknown = (reason: string): CorpAgendaWindowRisk => ({
@@ -119,6 +122,7 @@ export function assessCorpAgendaWindowRisk(
       eligibleRezSources,
       notes,
       ledger,
+      vacantSite,
     );
   }
   if (view.activeSide !== "runner" || view.timingPoint !== "runner_action.main")
@@ -138,7 +142,7 @@ export function assessCorpAgendaWindowRisk(
   for (const server of view.servers) {
     const exposure = corpServerAgendaExposure(input, server.id);
     if (!exposure) return unknown(`missing_agenda_exposure:${server.id}`);
-    if (exposure.maximumPoints === 0) continue;
+    if (exposure.maximumPoints === 0 && server.id !== vacantSite) continue;
     const inventoryTotal =
       server.id === "hq" || server.id === "rd"
         ? readCorpCentralAgendaPointTotal(input, server.id)
@@ -280,7 +284,7 @@ export function assessCorpAgendaWindowRisk(
           conditionalExpectedPoints: exposure.expectedPoints,
           maximumPoints: exposure.maximumPoints,
         });
-      if (probability.numerator === 0) continue;
+      if (probability.numerator === 0 || exposure.maximumPoints === 0) continue;
       const remaining = quote.protection.runnerCreditsRemainingOnBestAccessPath;
       if (!Number.isSafeInteger(remaining) || remaining < 0)
         return unknown("invalid_runner_path_balance");

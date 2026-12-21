@@ -1,5 +1,8 @@
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
-import { isMaterialCentralInstall } from "../plans/corp-strategic-offers";
+import {
+  isMaterialCentralInstall,
+  isNewScoreFort,
+} from "../plans/corp-strategic-offers";
 import type { DrawComparison } from "./corp-draw-comparison";
 import type { CorpRankingProbe } from "../runtime/corp-ranking-probe";
 import type { CorpStrategyProbe } from "../plans/corp-strategy-probe";
@@ -283,7 +286,25 @@ function completeFrame(
       choice.options.length >= 2 &&
       choice.bindings.every((b) => b.priority === "P3") &&
       choice.options.every(isMaterialCentralInstall);
-    const comparable = kind === "plan" || central;
+    const transfer =
+      choice.hqTransfer &&
+      window.selection === "direct" &&
+      winner.module === "corp.defend_servers" &&
+      winner.priority === link?.priority &&
+      choice.competition &&
+      choice.options[choice.reference]?.site === "hq" &&
+      choice.options.every(
+        (o, i) =>
+          (choice.bindings[i]?.priority === "P3" &&
+            isMaterialCentralInstall(o)) ||
+          (choice.bindings[i]?.priority === "P4" && isNewScoreFort(o)),
+      ) &&
+      (!isNewScoreFort(choice.options[choice.selected]!) ||
+        choice.competition.rows?.find((r) => r.index === choice.selected)
+          ?.hqTransfer === "secured");
+    const comparable = choice.hqTransfer
+      ? transfer
+      : kind === "plan" || central;
     if (
       !link ||
       choice.index !== index ||

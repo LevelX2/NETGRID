@@ -9,7 +9,7 @@ export type Hold = ReturnType<typeof priceHeldAgenda>["hold"] & {
 };
 export type Price = {
   index: number;
-  components: Components;
+  components: Components & { fort?: number };
   total: number;
   attack: {
     maximum: number;
@@ -19,12 +19,15 @@ export type Price = {
     rd?: number;
   };
   centralTarget?: "hq" | "rd";
+  hqTransfer?: "secured" | "unproved";
+  fort?: import("./corp-fort-opportunity").FortReceipt;
   protected?: boolean;
   contested?: { next: boolean; funded: boolean; theftWins: boolean };
   hold?: Hold;
   development?: ReturnType<typeof priceDevelopment>["development"];
   endings?: {
     path: string[];
+    fort?: import("./corp-fort-opportunity").FortReceipt;
     total: number;
     hold?: Hold;
     development?: ReturnType<typeof priceDevelopment>["development"];
@@ -89,6 +92,8 @@ export function rankCorpPlans(
   const winner = rows.find((row) => row.index === leaders[0])!;
   if (leaders.length !== 1) return { reason: "tie", rows, leaders };
   if (winner === prior) return { reason: "reference", rows, leaders };
+  if (winner.hqTransfer === "unproved")
+    return { reason: "hq_transfer_unproved", rows, leaders };
   if (winner.protected === false) {
     if (!winner.contested) return { reason: "unfunded", rows, leaders };
     // An incumbent operation can be worse than a credit click. Require

@@ -9,6 +9,7 @@ import type {
   describeStrategyLine,
   Frozen,
 } from "./corp-strategic-offers";
+import { singleAgendaOpening } from "./corp-strategic-offers";
 import {
   positionBoard,
   positionDelta,
@@ -35,7 +36,7 @@ type Move = Pick<
   clicksAfter: number;
   financed: boolean;
 };
-type ReviewStep = Pick<CorpTurnOption, "matches">;
+type ReviewStep = Pick<CorpTurnOption, "matches"> & { openingScore?: true };
 type IncomeAlternative = { step: ReviewStep; end: CorpTurnStep };
 type IncomeReview = (
   install: CorpTurnStep,
@@ -186,6 +187,7 @@ export function positionOutlooks(
   forecast: CorpTurnForecast & {
     // Opt-in comparison evidence, local to this forecast. Never serialized.
     windows?: WeakMap<object, ReturnType<CorpTurnForecast["wait"]>>;
+    openingFort?: true;
   },
   s: CorpStrategySources,
   c: Frozen<CorpStrategicContext>,
@@ -392,6 +394,13 @@ export function positionOutlooks(
         reason: project.move ? "already_ranked" : "not_projected",
       });
     }
+    const chain =
+      forecast.openingFort &&
+      planCheck &&
+      collection === "competition" &&
+      head.payload?.serverId === "rd" &&
+      head.payload.placement === "ice" &&
+      singleAgendaOpening(input);
     const options = q.continuations
       .flatMap((move) => {
         const { source, type, server } = move;
@@ -464,6 +473,31 @@ export function positionOutlooks(
               (f.kind === "defense" && f.ice === source && f.fort === server) ||
               (f.kind === "score" && f.agenda === source && f.fort === server),
           );
+        const build =
+          chain &&
+          type === "install_card" &&
+          move.clicks === 1 &&
+          !n.path.length &&
+          view.own.clicks === 2 &&
+          server === "new_remote" &&
+          view.own.gripOrHq.some(
+            (c) => c.type === "ice" && c.instanceId === source,
+          );
+        const place =
+          chain &&
+          type === "install_card" &&
+          move.clicks === 1 &&
+          view.own.clicks === 1 &&
+          n.path.length === 1 &&
+          n.path[0]?.buildsFort &&
+          view.servers.some(
+            (s) =>
+              s.id === server &&
+              s.ice.some((c) => c.instanceId === n.path[0]!.source),
+          ) &&
+          view.own.gripOrHq.some(
+            (c) => c.type === "agenda" && c.instanceId === source,
+          );
         const rank =
           type === "score_agenda" && agenda
             ? 0
@@ -475,17 +509,22 @@ export function positionOutlooks(
                   ? 2.5
                   : (offered >= 0 || fundedTarget) && type !== "gain_credit"
                     ? 3
-                    : type === "gain_credit"
-                      ? 4
-                      : null;
-        const provider =
-          offered >= 0
-            ? entries[offered]!.option.provider
-            : fundedTarget && fundedTarget.kind === "score"
-              ? ("score" as const)
-              : fundedTarget && fundedTarget.kind === "defense"
-                ? ("defense" as const)
-                : undefined;
+                    : build || place
+                      ? 3.5
+                      : type === "gain_credit"
+                        ? 4
+                        : null;
+        const provider = build
+          ? ("defense" as const)
+          : place
+            ? ("score" as const)
+            : offered >= 0
+              ? entries[offered]!.option.provider
+              : fundedTarget && fundedTarget.kind === "score"
+                ? ("score" as const)
+                : fundedTarget && fundedTarget.kind === "defense"
+                  ? ("defense" as const)
+                  : undefined;
         // A projected receipt for the shared background project uses
         // its per-turn allowance even when a sibling targets another fort.
         const support =
@@ -563,7 +602,9 @@ export function positionOutlooks(
           return [];
         }
         if (rank === null) skipped(move, "no_continuation_rank");
-        return rank === null ? [] : [{ move, rank, financed, provider, slots }];
+        return rank === null
+          ? []
+          : [{ move, rank, financed, provider, slots, build }];
       })
       .sort((a, b) => a.rank - b.rank);
     // A refused sibling cannot occupy the only branch of its class.
@@ -625,7 +666,9 @@ export function positionOutlooks(
             : otherIce
               ? "defense_recipient_changed"
               : (inspect(
-                  move,
+                  option.build
+                    ? { matches: move.matches, openingScore: true }
+                    : move,
                   provider,
                   observation
                     ? (quote) =>
@@ -650,6 +693,20 @@ export function positionOutlooks(
         }
       }
       branches.push(option);
+    }
+    // Spend the same bounded search on the two actual installations
+    // when both are available now. Keep the final money click under each.
+    if (
+      branches.some((x) => x.build) &&
+      branches.some(
+        (x) => x.move.type === "install_card" && x.move.server === "hq",
+      )
+    ) {
+      const gain = branches.findIndex((x) => x.move.type === "gain_credit");
+      if (gain >= 0) {
+        skippedReasons?.set(branches[gain]!, "opening_installations");
+        branches.splice(gain, 1);
+      }
     }
     // Reserve room for the no-sale line, then a second protected target
     // when it fits. The entire comparison still shares 24 transitions.

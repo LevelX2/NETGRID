@@ -156,6 +156,46 @@ export function projectedPlanCheck(
       }
       const review = inspectInstallation(context, action, provider);
       if (
+        step.openingScore &&
+        provider === "defense" &&
+        action.payload?.placement === "ice" &&
+        action.payload.serverId === "new_remote"
+      ) {
+        // A delegated score site needs its own bound route. It does not
+        // require an unrelated remote prebuild project to exist.
+        const defense = corpDefensePlanningPortfolio(
+          context,
+          domain.defenseNeeds,
+          domain.centralDefenseAllocation,
+        );
+        const projects = domain.defenseNeeds.filter(
+          (s) =>
+            s.kind === "score_protection_install" &&
+            s.delegatedPriorityClass === "P4" &&
+            s.serverId === "new_remote" &&
+            s.actionId === action.actionId,
+        );
+        if (
+          projects.length &&
+          ((defense.actions.has(action.actionId) &&
+            defense.signals.some((s) => projects.includes(s))) ||
+            strategicDefenseInvestments(
+              context,
+              false,
+              undefined,
+              undefined,
+              false,
+              true,
+            ).some(
+              (a) =>
+                a.actionId === action.actionId &&
+                projects.some((p) => p.defenseId === a.defenseId),
+            ))
+        )
+          return null;
+        return "missing_score_defense";
+      }
+      if (
         recordIce &&
         provider === "defense" &&
         action.payload?.placement === "ice"

@@ -1,6 +1,8 @@
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { knownCorpRdDefinitionCounts } from "../corp/defense/corp-central-defense-facts-adapter";
+import { conditionalBreakerStrengthModifier } from "../actions/conditional-breaker-strength-facts";
+import { assessCorpScoreProtection } from "../runtime/corp-score-protection-assessment";
 import type { CorpScoreProjectSignal } from "../plans/corp-score-contracts";
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input-types";
 import { buildCorpIceDensityProfile } from "../runtime/corp-economy/corp-ice-density";
@@ -108,4 +110,59 @@ export function inspectIceSupply(
         }
       : null,
   };
+}
+
+// Estimate substitutes for the FIRST layer of an uncovered central. As in
+// score-defense density, use printed effects against the visible rig only.
+// The printed price is a filter, never a quote for a future installation.
+export function spareIce(
+  input: AiDecisionInput,
+  inventory: ReadonlyMap<number, number>,
+  funds: number,
+) {
+  const view = input.playerView;
+  const rig = view.opponent.rig;
+  if (
+    !rig ||
+    rig.some(
+      (c) => c.known && conditionalBreakerStrengthModifier(c.definitionId),
+    )
+  )
+    return null;
+  let inHand = 0,
+    inDeck = 0,
+    effectiveCopies = 0;
+  for (const [id, copies] of inventory) {
+    const card = planningCardFactsByDefinitionId(id);
+    if (card?.type !== "ice") continue;
+    const held = view.own.gripOrHq.filter(
+      (c) => c.known && c.definitionId === id,
+    ).length;
+    if (!copies && !held) continue;
+    if (card.rezCost === undefined) return null;
+
+    const quote = assessCorpScoreProtection({
+      serverIce: [
+        {
+          instanceId: `deck-effect-projection:${id}`,
+          definitionId: id,
+          known: true,
+          rezzed: true,
+          ...(card.strength !== undefined ? { strength: card.strength } : {}),
+          subtypes: card.subtypes.slice(),
+        },
+      ],
+      runnerRig: rig,
+      runnerCredits: view.opponent.credits,
+      maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+    });
+    if (quote.knowledge !== "known") return null;
+    if (quote.runnerAccessSuccessProbability.numerator === 0) {
+      effectiveCopies += copies;
+      if (card.rezCost > funds) continue;
+      inHand += held;
+      inDeck += copies;
+    }
+  }
+  return { inHand, inDeck, effectiveCopies };
 }

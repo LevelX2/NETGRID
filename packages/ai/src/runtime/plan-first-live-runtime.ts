@@ -1,4 +1,5 @@
 import { resolveCorpPaidBreakCountertraceBid } from "../corp/defense/paid-break-countertrace";
+import { singleAgendaOpening } from "../plans/corp-strategic-offers";
 import { resolveRunnerConsecutiveProgramWindow } from "./runner-program-install-sequence";
 import { resolveTraceBaseLinkDieWindow } from "./trace-base-link-die-choice";
 import { scoreBluffVariation } from "../corp/score/score-bluff-variation";
@@ -468,6 +469,7 @@ export function choosePlanFirstLiveAction(
                   ? "opening"
                   : undefined,
               !!options.corpStrategyRequest?.centralDefense,
+              !!request?.earlyFort && singleAgendaOpening(input),
             ).map(({ defenseId, actionId, layer }) => ({
               variant: withStrategicDefense(base, defenseId, layer),
               actionId,
