@@ -120,6 +120,8 @@ export type CorpStrategyRequest = {
   incomeActions?: true;
   earlyDefense?: true;
   defenseVariants?: true;
+  /** Only the private competition may add a separately scheduled score offer. */
+  contestedInstall?: true;
   fundingPurposes?: true;
   fundedInstallations?: true;
   collectEndings?: true;
@@ -236,6 +238,7 @@ export function compareCorpStrategies(
     line: TurnRemainderSearchLine;
     source: CorpStrategySources;
     alternativeSite: boolean;
+    scoreVariant?: true;
   }[],
 ) {
   const { input } = s;
@@ -553,6 +556,10 @@ export function compareCorpStrategies(
           request.compete ? true : request.agendaAfterIce,
         )
       : undefined;
+  const alternateFor = (entry: typeof reference) =>
+    additionalLines.find((b) => b.line === selectedLines.get(entry));
+  const sourceFor = (entry: typeof reference) =>
+    alternateFor(entry)?.source ?? s;
   const facts: CorpStrategicInput = {
     schema: "corp-strategy-options-v2",
     ...(portfolio ? { portfolio: true as const } : {}),
@@ -564,11 +571,7 @@ export function compareCorpStrategies(
             ...(outlooks ? { outlook: outlooks[index]! } : {}),
             ...(free && request.clickQuote && outlooks
               ? {
-                  firstClick: request.clickQuote(
-                    additionalLines.find((b) => b.line === selectedLines.get(x))
-                      ?.source ?? s,
-                    x,
-                  ),
+                  firstClick: request.clickQuote(sourceFor(x), x),
                 }
               : {}),
             ...(portfolio
@@ -594,7 +597,7 @@ export function compareCorpStrategies(
       : null;
   const trialPlans =
     free && !block && request.compete
-      ? request.compete(s, entries, facts, referenceIndex, outlooks)
+      ? request.compete(s, entries, facts, referenceIndex, outlooks, sourceFor)
       : undefined;
   const competition = trialPlans?.receipt;
   const completed =
@@ -653,6 +656,22 @@ export function compareCorpStrategies(
   }
   const chosen = entries[selected]!;
   const line = selectedLines.get(chosen)!;
+  function variantBinding(entry: typeof reference):
+    | {
+        additionalDefense?: true;
+        additionalScore?: true;
+        alternativeSite: boolean;
+      }
+    | undefined {
+    const branch = alternateFor(entry);
+    if (!branch) return;
+    return {
+      ...(branch.scoreVariant
+        ? { additionalScore: true }
+        : { additionalDefense: true }),
+      alternativeSite: branch.alternativeSite,
+    };
+  }
   return {
     line,
     receipt: {
@@ -680,12 +699,7 @@ export function compareCorpStrategies(
             }
           : {}),
         fromFront: original.has(x.binding.line),
-        ...additionalLines
-          .filter((b) => b.line === selectedLines.get(x))
-          .map((b) => ({
-            additionalDefense: true,
-            alternativeSite: b.alternativeSite,
-          }))[0],
+        ...variantBinding(x),
       })),
       rejected,
     },

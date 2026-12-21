@@ -181,6 +181,10 @@ const CORP_ACTION_DISPOSITION_CONTRIBUTOR_FACTS = {
 
 import { iceSalePreparations } from "../../corp/economy/ice-sale-preparation";
 
+type StrategicVariant =
+  | { alternativeSite: string }
+  | { contestedAction: string };
+
 export function corpContext(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -190,7 +194,7 @@ export function corpContext(
   orderTrial?: CorpDefenseOrderTrial,
   protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
   portfolio = false,
-  alternativeSite?: string,
+  variant?: StrategicVariant,
 ): PlanSchedulerContext {
   const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
@@ -218,7 +222,7 @@ export function corpContext(
     resources,
     orderTrial,
     protectionTrial,
-    alternativeSite,
+    variant,
   );
   const discoveredDomain = {
     ...rawDomain,
@@ -467,8 +471,12 @@ function buildCorpDomain(
   resources?: CorpResourceObserver,
   orderTrial?: CorpDefenseOrderTrial,
   protectionTrial?: import("../../plans/corp-strategy-choice").CorpStrategyRequest["protectionTrial"],
-  alternativeSite?: string,
+  variant?: StrategicVariant,
 ): CorpPlanDomain {
+  const alternativeSite =
+    variant && "alternativeSite" in variant
+      ? variant.alternativeSite
+      : undefined;
   if (strategy) {
     strategy.legalIce = observeLegalIce(input);
     strategy.exclusions = [];
@@ -501,6 +509,7 @@ function buildCorpDomain(
     scorelineFeasibility,
     centralDefenseAllocation,
     ...(strategy?.windowPairs ? { windowPairs: strategy.windowPairs } : {}),
+    ...(variant && "contestedAction" in variant ? variant : {}),
   });
   if (strategy)
     strategy.direct = observeScoreClaims(

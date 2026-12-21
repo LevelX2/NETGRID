@@ -425,6 +425,10 @@ export function createAiGameSimulator(
       corpOrderTrial &&
       (!corpStrategyCapture ||
         (chooseIce && config.corpControllerMode === "random_legal_bot") ||
+        ("contestedInstall" in corpOrderTrial &&
+          (!choosePlans ||
+            corpOrderTrial.contestedInstall !== true ||
+            corpOrderTrial.hqHold !== true)) ||
         ("hqHold" in corpOrderTrial &&
           (!choosePlans ||
             corpOrderTrial.hqHold !== true ||
@@ -714,6 +718,7 @@ export function createAiGameSimulator(
                     projectedPlanCheck(state, input, deckSnapshots.corp, false),
                     corpOrderTrial.developmentDiscount,
                     corpOrderTrial.hqHold,
+                    corpOrderTrial.contestedInstall,
                   )
                 : undefined,
             )

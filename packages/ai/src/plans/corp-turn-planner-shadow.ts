@@ -155,20 +155,21 @@ type HeadVariant = {
   priorityClass?: PriorityClass;
 };
 
-type DefenseFrame = {
+type StrategicFrame = {
   context: PlanSchedulerContext;
   runtimeResult: Extract<PlanSchedulerResult, { lane: "plan" }>;
   actionId: string;
   alternativeSite: boolean;
+  scoreVariant?: true;
   strategy: NonNullable<CorpAgendaProbe["strategy"]>;
 };
-type DefenseSearch = {
+type StrategicSearch = {
   source: CorpStrategySources;
   search: TurnRemainderSearchResult;
 };
 
 export type CorpTurnPlannerShadowResult = {
-  strategyFrame?: DefenseFrame;
+  strategyFrame?: StrategicFrame;
   schemaVersion: typeof CORP_TURN_PLANNER_SHADOW_SCHEMA_VERSION;
   debug: AiTurnPlanningDebug;
   coverage: CorpTurnPlanningCoverageReport;
@@ -261,8 +262,8 @@ export function buildCorpTurnPlannerShadow(
 }
 
 export function prepareCorpTurnPlanner(params: {
-  strategicFrames?: () => DefenseFrame[];
-  capture?: (s: DefenseSearch) => void;
+  strategicFrames?: () => StrategicFrame[];
+  capture?: (s: StrategicSearch) => void;
   strategyRequest?: CorpStrategyRequest;
   projectTrial?: CorpProjectTrial;
   agendaProbe?: CorpAgendaProbe;
@@ -737,7 +738,7 @@ export function prepareCorpTurnPlanner(params: {
   }
   function alternatives() {
     return (params.strategicFrames?.() ?? []).flatMap((frame) => {
-      let captured: DefenseSearch | undefined;
+      let captured: StrategicSearch | undefined;
       const probe: CorpAgendaProbe = { strategy: { ...frame.strategy } };
       const branch = prepareCorpTurnPlanner({
         agendaProbe: probe,
@@ -753,20 +754,27 @@ export function prepareCorpTurnPlanner(params: {
         },
       });
       if (!branch || !captured)
-        throw Error("corp_strategy:missing_defense_frame");
+        throw Error(
+          frame.scoreVariant
+            ? "corp_strategy:missing_score_frame"
+            : "corp_strategy:missing_defense_frame",
+        );
       const { source, search } = captured;
+      const moduleId = frame.scoreVariant
+        ? "corp.score_agenda"
+        : "corp.defend_servers";
       const line = [...search.lines, ...(search.strategicStarts ?? [])].find(
         (l) =>
           source.offers.some(
             (o) =>
-              o.head.moduleId === "corp.defend_servers" &&
+              o.head.moduleId === moduleId &&
               o.head.currentBinding.actionId === frame.actionId &&
               o.head.candidateId === l.steps[0]?.candidateId,
           ),
       );
       const review = params.strategyRequest?.plan?.installation;
       if (!line) {
-        if (observation) {
+        if (observation && !frame.scoreVariant) {
           const offer = source.offers.find(
             (o) => o.head.currentBinding.actionId === frame.actionId,
           );
@@ -796,13 +804,18 @@ export function prepareCorpTurnPlanner(params: {
         return [];
       }
       if (branch.coverage.status !== "pass")
-        throw Error("corp_strategy:unclassified_defense_frame");
+        throw Error(
+          frame.scoreVariant
+            ? "corp_strategy:unclassified_score_frame"
+            : "corp_strategy:unclassified_defense_frame",
+        );
       return [
         {
           frame,
           line,
           source,
           alternativeSite: frame.alternativeSite,
+          ...(frame.scoreVariant ? { scoreVariant: true as const } : {}),
           finish: () => {
             const selected = branch.finish({
               ...search,
@@ -812,7 +825,11 @@ export function prepareCorpTurnPlanner(params: {
                 : [...search.lines, line],
             });
             if (selected.shadowActionId !== frame.actionId)
-              throw Error("corp_strategy:wrong_defense_binding");
+              throw Error(
+                frame.scoreVariant
+                  ? "corp_strategy:wrong_score_binding"
+                  : "corp_strategy:wrong_defense_binding",
+              );
             const choice = strategyProbe?.search?.strategicChoice;
             const trace = probe.strategy;
             if (

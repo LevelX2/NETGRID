@@ -445,6 +445,7 @@ function developmentTrial(
   developmentDiscount?: number,
   actionIndex?: number,
   hqHold = false,
+  contestedInstall = false,
 ) {
   const seed = "corp-linear-full-dev01-synthetic-001";
   const batches: CorpStrategyBatch[] = [];
@@ -465,6 +466,7 @@ function developmentTrial(
       mode: "plan_competition",
       ...(developmentDiscount !== undefined ? { developmentDiscount } : {}),
       ...(hqHold ? { hqHold: true as const } : {}),
+      ...(contestedInstall ? { contestedInstall: true as const } : {}),
       ...(actionIndex !== undefined ? { actionIndex } : {}),
     },
     corpStrategyCapture: (b) => batches.push(b),
@@ -598,9 +600,104 @@ it("prices the same held agenda at the origin and after each continuation before
     confirmedSteps: 2,
     status: "confirmed",
   });
+  expect(choice(5).bindings.some((b) => b.additionalScore)).toBe(false);
+  expect(choice(5).options[choice(5).selected]?.forecast.steps[0]?.use).toBe(
+    "gain_credit",
+  );
   expect(JSON.stringify(c.competition)).not.toMatch(
     /actionId|instanceId|candidateId/,
   );
+}, 60000);
+
+it("schedules the deferred agenda independently and binds only the selected final click", () => {
+  const { choice, batch, game } = developmentTrial(0.5, undefined, true, true);
+  expect(game.actionSequence.slice(4, 6).map((a) => a.actionType)).toEqual([
+    "gain_credit",
+    "install_card",
+  ]);
+  expect(choice(4).bindings.some((b) => b.additionalScore)).toBe(false);
+  const c = choice(5);
+  const link = c.bindings[c.selected]!;
+  expect(c.bindings.filter((b) => b.additionalScore)).toEqual([link]);
+  expect(link.additionalDefense).toBeUndefined();
+  expect(c.options[c.selected]).toMatchObject({
+    role: "score",
+    provider: "score",
+  });
+  expect(
+    batch.windows.find((w) => w.index === 5)?.comparison?.winner,
+  ).toMatchObject({
+    plan: link.plan,
+    candidate: link.candidate,
+    rootPlan: link.root,
+    actionId: link.action,
+  });
+  expect(
+    batch.study.agendaWindows.find((w) => w.actionIndex === 5),
+  ).toMatchObject({
+    actionId: link.action,
+    selection: "direct",
+    stateVersion: c.version,
+  });
+  expect(batch.planExecutions?.find((r) => r.index === 4)).toMatchObject({
+    confirmedSteps: 1,
+    status: "replanned",
+  });
+  expect(batch.planExecutions?.find((r) => r.index === 5)).toMatchObject({
+    confirmedSteps: 1,
+    status: "confirmed",
+  });
+  expect(c.competition).toMatchObject({
+    basis: "agenda",
+    reason: "change",
+    leaders: [c.selected],
+    risk: {
+      allowed: true,
+      reason: "earlier_score",
+      against: 1,
+      extra: expect.closeTo(0.05, 6),
+      gain: expect.closeTo(4.9, 6),
+      cost: expect.closeTo(0.65, 6),
+    },
+  });
+  expect(c.competition?.rows).toMatchObject([
+    { total: -284.5 },
+    {
+      total: -274,
+      hold: { window: "second" },
+      attack: { maximum: 16, exposure: 3.2 },
+    },
+    {
+      total: -269.75,
+      protected: false,
+      attack: { maximum: 16, exposure: 3.25 },
+      contested: { next: true, funded: true, theftWins: false },
+    },
+  ]);
+  expect(JSON.stringify(c.competition)).not.toMatch(
+    /actionId|instanceId|candidateId/,
+  );
+}, 60000);
+
+it("retains the additional offer even when the discount makes HQ win", () => {
+  const { game, choice, batch } = developmentTrial(0.77, undefined, true, true);
+  const c = choice(5);
+  const extra = c.bindings.findIndex((b) => b.additionalScore);
+  expect(extra).toBeGreaterThanOrEqual(0);
+  expect(
+    c.competition?.rows?.find((r) => r.index === extra)?.total,
+  ).toBeCloseTo(-274.34, 6);
+  expect(
+    c.competition?.rows?.find((r) => r.index === c.selected)?.total,
+  ).toBeCloseTo(-274.216, 6);
+  expect(game.actionSequence.slice(4, 6).map((a) => a.actionType)).toEqual([
+    "gain_credit",
+    "gain_credit",
+  ]);
+  expect(batch.planExecutions?.find((r) => r.index === 4)).toMatchObject({
+    confirmedSteps: 2,
+    status: "confirmed",
+  });
 }, 60000);
 
 it("lets HQ break a last-click tie only at the tested discount and replays the chosen action", () => {
@@ -621,6 +718,9 @@ it("lets HQ break a last-click tie only at the tested discount and replays the c
 
 it("requires an explicit development discount for the private HQ trial", () => {
   expect(() => developmentTrial(undefined, undefined, true)).toThrow(
+    "corp_order:config",
+  );
+  expect(() => developmentTrial(0.5, undefined, false, true)).toThrow(
     "corp_order:config",
   );
 });

@@ -1330,6 +1330,90 @@ den Geldklick vor, sperrt die Schutzvorgabe dennoch den Wechsel ins Fort
 (`leaders: [1]`, `protected: false`, `reason: "unfunded"`). Der Grund
 ist hier der fehlende Schutz, obwohl genug Credits vorhanden sind.
 
+#### Offener Einbau am letzten Klick
+
+Mit `--contested-install` darf die Meta-Ebene einen ungeschützten
+Einbau gegen das Halten in HQ abwägen. Die Option setzt `--hq-hold`
+und einen ausdrücklichen Abschlag voraus. Sie gilt ausschließlich im
+[privaten Planvergleich](corp-plan-contracts.md#einbau-am-letzten-klick).
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts dev01 90 --plan-competition --development-discount 50 --hq-hold --contested-install
+```
+
+Der [Wertungsplan](../../../packages/ai/src/corp/score/score-discovery.ts)
+kann eine wegen erhöhten Zugriffs zurückgestellte Aktion getrennt vom
+bestehenden Plan erneut prüfen. Nur wenn das Modul eine ausführbare
+Variante liefert und die Suche sie zulässt, erscheint sie als
+`additionalScore`. Der Schutzbefund bleibt sichtbar. Ein abgelehnter
+Wechsel und ein fehlendes Angebot sind verschiedene Befunde.
+
+Die [zentrale Wahl](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+verlangt einen eindeutigen Vorsprung und eine finanzierte Wertung im
+nächsten Zug, falls die Karte dort noch liegt. Ein höherer maximaler
+Punkteverlust, eine neue Siegchance des Runners oder ein Sieg durch
+Diebstahl dieser Agenda sperren den Wechsel. Die Rechnung prüft die
+Vorgabe und den besten Weg zum Halten. Bei gestiegener bedingter
+Punktexposition muss ein früheres Wertungsfenster den zusätzlichen
+Abzug mehr als ausgleichen. `risk.against` nennt den Vergleichsplatz,
+`extra` den Zuwachs an gefährdeten Agendapunkten, `gain` und `cost`
+die beiden bereits eingerechneten Beiträge in Bewertungspunkten.
+
+In `dev01` plant die Corp bei 50 % Abschlag zwei Geldklicks.
+Nach dem ersten vergleicht die Meta-Ebene an Index 5 drei Wege.
+
+| Letzter Klick | Bedingte Punktexposition | Entwicklungswert | Gesamtwert |
+| --- | ---: | ---: | ---: |
+| Geldoperation | 4,00 | 3,50 | −284,50 |
+| Geldklick | 3,20 | 3,60 | −274,00 |
+| Einbau ins offene Fort | 3,25 | 8,50 | −269,75 |
+
+Gegen den Geldklick gewinnt der Einbau `8,50 − 3,60 − 13 × 0,05 = 4,25`.
+Die Obergrenze von 16 Punkten und die theoretische Möglichkeit eines
+Runner-Siegs bestehen schon vorher. Die einzelne Agenda ist einen Punkt
+wert. Der Vorteil bei Abschlag `d` beträgt hier `12,35 − 16,2 × d`.
+Bei 76 % liegt der Einbau um 0,038 vorn, bei 77 % das Halten um 0,124.
+Diese Grenze beschreibt die Stellung und begründet kein allgemeines Gewicht.
+
+**Beobachtete Folge.** Bei 50 % holt der Runner nach dem Einbau einen
+Punkt aus F&E und mit seinem letzten Klick die Agenda im Fort.
+Beim bisherigen HQ-Versuch trifft er mit dem letzten Klick in HQ keine
+Agenda. Auch die reguläre Corp baut in dieser Stellung ein. Nach 90
+Aktionen stehen die drei Partien bei 0 zu 2, 0 zu 1 und 0 zu 2 aus
+Corp-Sicht. Keine ist entschieden. `agendaChanges` verfolgt nach der
+Ausführung die zuvor in HQ beobachteten Karten. `installedAt` verbindet
+den Einbau bei Index 5 mit dem Diebstahl bei Index 17. Daraus fließt
+keine Information in die Entscheidung zurück.
+
+**Was ein Run erreichen kann.** Bei den [Gegenproben zum Sofortsieg](../../../packages/ai/src/simulation/corp-draw-risk-terminal.native.test.ts)
+reichen fünf Runner-Punkte und die einzelne Zwei-Punkte-Agenda sowohl
+in offenem HQ als auch im offenen Fort zum Sieg. Ein geschütztes HQ
+verhindert diesen Zugriff. Bei [zwei Agenden für einen und drei Punkte](../../../packages/ai/src/simulation/corp-draw-risk-concentration.native.test.ts)
+kann der Runner alle vier Punkte im selben Zug holen, auch verteilt auf
+zwei offene Ziele. Diese vorgegebenen Angriffe belegen Erreichbarkeit.
+Wie häufig der Runner den jeweiligen Ort tatsächlich angreift, bleibt offen.
+
+**Zwei weitere Eröffnungen.** Mit den Decks und Einstellungen von
+`dev01`, maximal 60 Aktionen und je 50 % Abschlag liefern der
+Planvergleich allein, mit HQ-Wert und zusätzlich mit offenem Einbau
+je Start dieselben Befehle und Endzustände. Als Seed und Match-ID dienen
+`corp-hq-opening-synthetic-001` und `corp-hq-opening-synthetic-002`,
+als Simulationsseed jeweils die ID mit `-rng`.
+
+- Bei `001` liegen am letzten Klick vier Agenden in HQ. Der vorrangige
+  ICE-Einbau vor F&E lässt keinen freien Vergleich zu. Der Runner stiehlt
+  mit einem HQ-Run zweimal vier Punkte und gewinnt nach 18 Aktionen.
+- Bei `002` brauchen die beiden anfänglichen Agenden je vier Marker.
+  Eine geht in HQ verloren, die andere bleibt über vier beobachtete
+  Corp-Zuganfänge in HQ. Der Einbau eröffnet hier keine Wertung im
+  nächsten Zug. Die Versuche enden am Aktionslimit. Die reguläre Corp
+  verliert nach 38 Aktionen mit einem anderen Eröffnungsweg.
+
+Die [native Prüfung](../../../packages/ai/src/simulation/corp-ice-destination.native.test.ts)
+trennt die tatsächlich gebundene neue Aktion von der früheren Vorschau.
+Der zusätzliche Weg entsteht erst bei der erneuten Wahl am letzten
+Klick. Bei zwei verbleibenden Klicks fehlt er noch in der Vorschau.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.

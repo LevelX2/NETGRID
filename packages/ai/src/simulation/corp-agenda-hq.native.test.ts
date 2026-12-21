@@ -13,12 +13,14 @@ import {
 import { assertReplay } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { compareFinalAgendaPlans } from "./corp-plan-competition";
+import { rankCorpPlans } from "./corp-plan-ranking";
 
 function lastClick(
   visible: boolean,
   ice?: "hq" | "r1",
   reference = ice === "r1" ? 0 : 1,
   restricted = false,
+  contestedInstall = false,
 ) {
   // Executive Extraction reduces the Gray Ops agenda to two advances.
   // Synthetic Intelligence also needs two but cannot score on installation.
@@ -103,7 +105,14 @@ function lastClick(
     project: index === 1 ? project : undefined,
   }));
   const control = compareFinalAgendaPlans(project, ends, reference, 0.5);
-  const result = compareFinalAgendaPlans(project, ends, reference, 0.5, true);
+  const result = compareFinalAgendaPlans(
+    project,
+    ends,
+    reference,
+    0.5,
+    true,
+    contestedInstall,
+  );
   expect(result.rows?.map((r) => r.attack)).toEqual(
     control.rows?.map((r) => r.attack),
   );
@@ -173,6 +182,107 @@ it("makes the protection veto visible when the incumbent keeps an agenda in an e
   expect(result.rows?.[1]?.protected).toBe(false);
   expect(result.rows![1]!.total - result.rows![0]!.total).toBeCloseTo(1.5);
   expect(result).toMatchObject({ reason: "unfunded", leaders: [1] });
+});
+
+it("compares the same open fort to an equally exposed hand, keeping the protection result", () => {
+  const { result } = lastClick(true, undefined, 0, false, true);
+  expect(result).toMatchObject({
+    reason: "change",
+    leaders: [1],
+    risk: {
+      allowed: true,
+      against: 0,
+      reason: "no_extra_exposure",
+      extra: 0,
+      gain: 1.5,
+      cost: 0,
+    },
+  });
+  const [hq, fort] = result.rows!;
+  expect(fort).toMatchObject({
+    protected: false,
+    contested: { next: true, funded: true, theftWins: false },
+  });
+  expect(fort!.total - hq!.total).toBeCloseTo(1.5);
+  expect(lastClick(true, "hq", 0, false, true).result.reason).toBe("reference");
+  expect(lastClick(false, undefined, 0, false, true).result.reason).toBe(
+    "reference",
+  );
+});
+
+it("never trades a new winning attack, a higher cap or missing reserves for extra tempo", () => {
+  const { result } = lastClick(true, undefined, 0, false, true);
+  const [hq, fort] = result.rows!;
+  const flags = fort!.contested!;
+  for (const [patch, reason] of [
+    [{ contested: { ...flags, theftWins: true } }, "theft_wins"],
+    [{ contested: { ...flags, funded: false } }, "shortfall"],
+    [{ contested: { ...flags, next: false } }, "no_score_next"],
+    [
+      {
+        attack: {
+          ...fort!.attack,
+          terminal: false,
+          maximum: fort!.attack.maximum + 1,
+        },
+      },
+      "higher_maximum",
+    ],
+    [{ attack: { ...fort!.attack, terminal: true } }, "new_terminal"],
+    [
+      {
+        attack: {
+          ...fort!.attack,
+          terminal: false,
+          exposure: fort!.attack.exposure + 0.01,
+        },
+      },
+      "no_time_saved",
+    ],
+  ] as const) {
+    const attempt = rankCorpPlans(
+      [
+        { ...hq!, attack: { ...hq!.attack, terminal: false } },
+        { ...fort!, attack: { ...fort!.attack, terminal: false }, ...patch },
+      ],
+      0,
+    );
+    expect(attempt.reason).not.toBe("change");
+    expect(attempt.risk).toMatchObject({ allowed: false, reason });
+  }
+  expect(rankCorpPlans([hq!, { ...fort!, total: hq!.total }], 0)).toMatchObject(
+    { reason: "tie" },
+  );
+});
+
+it("checks the exposed winner against every tied way of holding the same agenda", () => {
+  const { result } = lastClick(true, undefined, 0, false, true);
+  const [hq, fort] = result.rows!;
+  // Isolate ranking from forecasting. Swap 2.6 points of liquidity for
+  // lower exposure on one holding route, leaving the two totals tied.
+  const safer = {
+    ...hq!,
+    index: 2,
+    hold: { ...hq!.hold!, window: "second" as const },
+    attack: { ...hq!.attack, exposure: hq!.attack.exposure - 0.2 },
+    components: {
+      ...hq!.components,
+      liquidity: hq!.components.liquidity - 2.6,
+      exposure: hq!.components.exposure + 2.6,
+    },
+  };
+  const ranked = rankCorpPlans([hq!, fort!, safer], 0);
+  expect(ranked).toMatchObject({
+    leaders: [1],
+    reason: "increased_risk",
+    risk: {
+      allowed: false,
+      against: 2,
+      reason: "insufficient_progress",
+      gain: 1.5,
+      cost: expect.closeTo(2.6, 6),
+    },
+  });
 });
 
 it("uses the defense of the actual server even when one access would cover all of HQ", () => {

@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Den [Planvergleich einschließlich Halten in HQ](corp-decision-diagnostics.md#agenda-in-hq-halten) mit 50 % maximalem Abschlag auf frischen Entwicklungsstarts prüfen. Bei sonst gleicher Konfiguration mit und ohne HQ-Wert spielen. Fehlende Angebote und blockierte Wechsel getrennt zählen. Wiederholtes Halten derselben Agenda, rechtzeitige Wertungen, Diebstähle, Laufzeit und Sieger vergleichen. Der unabhängige Testsatz bleibt geschlossen. |
+| Was steht jetzt an? | Beim [offenen Einbau](corp-decision-diagnostics.md#offener-einbau-am-letzten-klick) die gleiche Alternative bereits mit zwei verbleibenden Klicks prüfen. Bei mehreren Agenden in HQ untersuchen, ob der vorrangige Schutz von F&E den wirksameren HQ-Schutz verdrängt. Einbau, tatsächlich verhinderte Zugriffe und Wertungen getrennt messen. Der unabhängige Testsatz bleibt geschlossen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 

@@ -423,6 +423,7 @@ export function scoreProjectForCandidate(
   recentlyCompromisedRemoteIds: ReadonlySet<string> = new Set(),
   residentProjectIdentities?: ReadonlyMap<string, string>,
   observation?: CorpAgendaWindowObserver,
+  contestedAction?: string,
 ): CorpScoreProjectSignal[] {
   const obligationRemovalAction = input.legalActions.find(
     (action) =>
@@ -851,10 +852,31 @@ export function scoreProjectForCandidate(
             observation ? { ...observation, project: projectId } : undefined,
           )
         : undefined;
+    // Test only this exact action in a separate portfolio. Preserve the
+    // negative protection result and all costs for the final comparison.
+    const trialInstall =
+      contestedAction === installAction.actionId &&
+      input.playerView.own.clicks === 1 &&
+      !sameTurnCloseout &&
+      !deadlinePressure &&
+      !preparedScoreContinuationAvailable &&
+      !residentScoreDefenseBinding &&
+      !installAction.payload?.rootReplacement &&
+      agendaPoints > 0 &&
+      input.playerView.opponent.agendaPoints + agendaPoints <
+        input.playerView.agendaPointsToWin &&
+      agendaWindowComparison?.knowledge === "known" &&
+      agendaWindowComparison.disposition === "increases_access_exposure" &&
+      installProtection?.knowledge === "known" &&
+      installProtection.totalSelectedAgendaPointCost === 0 &&
+      !installProtection.rezSearchIncomplete &&
+      (installProtection.minimumAdditionalCreditsToSatisfy === undefined ||
+        installProtection.minimumAdditionalCreditsToSatisfy === 0);
     const comparableContestedScoreWindow =
       certifiedNearTermScoreHorizon &&
       agendaWindowComparison?.knowledge === "known" &&
-      agendaWindowComparison.disposition !== "increases_access_exposure" &&
+      (agendaWindowComparison.disposition !== "increases_access_exposure" ||
+        trialInstall) &&
       installProtection?.knowledge === "known" &&
       installProtection.creditsAfterDefense >= 0 &&
       installProtection.agendaPointsAfterDefense >= 0 &&
@@ -913,7 +935,7 @@ export function scoreProjectForCandidate(
       recentlyCompromisedRemoteIds.has(serverId) &&
       !sameTurnCloseout &&
       !deckoutAgendaFloodScoreWindow &&
-      !comparableContestedScoreWindow &&
+      (!comparableContestedScoreWindow || trialInstall) &&
       !corpScoreProjectHasCurrentProtectionRequote(input, {
         ...(protectionNeed ? { protectionNeed } : {}),
         projectId,
@@ -982,7 +1004,9 @@ export function scoreProjectForCandidate(
                                     ? "corp_bounded_staged_score_install"
                                     : comparableContestedScoreWindow &&
                                         !protectedNearTermScoreWindow
-                                      ? "corp_comparable_contested_score_window"
+                                      ? trialInstall
+                                        ? "corp_contested_install_trial"
+                                        : "corp_comparable_contested_score_window"
                                       : !protectedScoreWindow
                                         ? "corp_score_protection_required"
                                         : !boundedScoreHorizon

@@ -68,6 +68,37 @@ import type {
   CorpAgendaWindowPair,
 } from "./score-agenda-window-comparison";
 
+// Private portfolio comparison only. Return bindings, never fabricated
+// offers. Discovery still has to recheck all other score constraints.
+export function contestedInstallCandidates(
+  input: AiDecisionInput,
+  projects: readonly CorpScoreProjectSignal[],
+) {
+  const { own, stateVersion } = input.playerView;
+  if (
+    own.clicks !== 1 ||
+    own.installRezOnlyCredits ||
+    own.corpEndTurnCreditObligation?.creditsDue
+  )
+    return [];
+  return projects.flatMap((project) => {
+    const comparison = project.agendaWindowComparison;
+    if (
+      project.phase !== "install_agenda" ||
+      project.feasible ||
+      (project.routeAssessment !== "corp_last_click_score_install_deferred" &&
+        project.routeAssessment !== "corp_score_protection_required") ||
+      comparison?.knowledge !== "known" ||
+      comparison.disposition !== "increases_access_exposure" ||
+      comparison.stateVersion !== stateVersion ||
+      project.actionIds?.length !== 1 ||
+      project.actionIds[0] !== comparison.actionId
+    )
+      return [];
+    return [{ actionId: comparison.actionId, projectId: project.projectId }];
+  });
+}
+
 export function discoverCorpDirectScoreProjects({
   input,
   candidates,
@@ -75,9 +106,11 @@ export function discoverCorpDirectScoreProjects({
   scorelineFeasibility,
   centralDefenseAllocation,
   windowPairs,
+  contestedAction,
 }: {
   input: AiDecisionInput;
   windowPairs?: CorpAgendaWindowPair[];
+  contestedAction?: string;
   candidates: readonly ActionSemanticCandidate[];
   previous: ResidentPlanPortfolio | undefined;
   scorelineFeasibility: CorpScorelineFeasibility | undefined;
@@ -151,6 +184,7 @@ export function discoverCorpDirectScoreProjects({
       recentlyCompromisedRemoteIds,
       residentProjectIdentities,
       observation,
+      contestedAction,
     ),
   );
   return {
