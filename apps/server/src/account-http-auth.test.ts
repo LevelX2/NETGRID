@@ -183,13 +183,13 @@ describe("closed account HTTP API", () => {
             createdByAccountId: admin.account.accountId,
           });
           const route = "invites/" + guest.inviteToken + "/accept";
-          const input = { ...user, loginName: "Robin" };
+          const input = { ...user, loginName: "Robin", displayName: "Morgenstern" };
           const result = await post(route, input);
           expect(result.status).toBe(200);
           const account = (await result.json()).account;
           expect(account).toMatchObject({
             loginName: "Robin",
-            displayName: "Abendstern",
+            displayName: "Morgenstern",
           });
           expect(
             await accountAuth.verifiedEmail(account.accountId),
@@ -614,7 +614,7 @@ describe("closed account HTTP API", () => {
         headers: { "content-type": "application/json", origin: ORIGIN, cookie },
         body: JSON.stringify({
           loginName: "runner-one",
-          displayName: "Runner Eins",
+          displayName: "RunnerEins",
         }),
       });
       expect(noCsrf.status).toBe(403);
@@ -671,9 +671,9 @@ describe("closed account HTTP API", () => {
           },
         );
       expect((await change("block", "open")).status).toBe(200);
-      expect((await accept("runner-one", "Runner Eins")).status).toBe(404);
+      expect((await accept("runner-one", "RunnerEins")).status).toBe(404);
       expect((await change("unblock", "blocked")).status).toBe(200);
-      const taken = await accept("ADMIN", "Anderer Spieler");
+      const taken = await accept("ADMIN", "Anderer");
       expect(taken.status).toBe(400);
       expect((await taken.json()).error.code).toBe("login_name_unavailable");
       expect((await accept("runner-one", "   ")).status).toBe(400);
@@ -691,19 +691,19 @@ describe("closed account HTTP API", () => {
         ).status,
       ).toBe(404);
 
-      const accepted = await accept("runner-one", "Runner Eins");
+      const accepted = await accept("runner-one", "RunnerEins");
       expect(accepted.status).toBe(200);
       const acceptedText = await accepted.text();
       expect(acceptedText).not.toContain(invitePayload.inviteToken);
       expect(acceptedText).not.toContain("LAN-Notiz");
       expect(JSON.parse(acceptedText).account).toMatchObject({
         loginName: "runner-one",
-        displayName: "Runner Eins",
+        displayName: "RunnerEins",
       });
       expect(await history()).toMatchObject([
         { note: "LAN-Notiz", status: "registered", loginName: "runner-one" },
       ]);
-      expect((await accept("somebody", "Andere Person")).status).toBe(404);
+      expect((await accept("somebody", "AnderePerson")).status).toBe(404);
       expect(
         (
           await fetch(

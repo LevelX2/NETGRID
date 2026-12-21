@@ -379,6 +379,7 @@ export function RunTimelineOverlay({
                 option,
                 locale,
                 cardPresentationsById,
+                view,
               );
               const accessibleLabel = costLabel
                 ? t("optionCost", { option: optionLabel, cost: costLabel })

@@ -136,3 +136,49 @@
     gap: 8px;
   }
 }
+
+.serverOverviewGamesLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 26%);
+  grid-template-areas: "players history" "games history";
+  grid-template-rows: max-content 1fr;
+  gap: 12px;
+  align-items: start;
+}
+.serverOverviewPlayersSlot { grid-area: players; }
+.serverOverviewHistorySlot { grid-area: history; }
+.serverOverviewOpenGames { grid-area: games; min-width: 0; }
+.serverOverviewInlinePlayers ul,
+.serverOverviewInlineHistory ol {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.serverOverviewInlinePlayers ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.serverOverviewInlinePlayers li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 6px;
+  min-width: 0;
+}
+.serverOverviewInlinePlayers .playerPortrait { width: 26px; height: 26px; flex: 0 0 26px; }
+.serverOverviewName { max-width: 12rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.serverOverviewName:focus { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+.serverOverviewInlineHistory li { margin-bottom: 5px; overflow-wrap: anywhere; }
+.serverOverviewInlineHistory time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.serverOverviewDialog { width: min(46rem, 92vw); max-height: 85dvh; overflow: auto; }
+.serverOverviewDialog::backdrop { background: rgb(0 0 0 / 55%); }
+.serverOverviewDialogContent { display: grid; gap: 10px; margin-block-start: 10px; }
+@media (max-width: 760px) {
+  .serverOverviewGamesLayout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas: "players" "history" "games";
+  }
+}
+.publicGameJoinDetails .playerPortrait { width: 32px; height: 32px; flex: 0 0 32px; }
+
+.serverOverviewName > .playerIdentity { max-width: 100%; }
+.serverOverviewName:not(:focus) bdi { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.serverOverviewName:focus bdi { white-space: normal; overflow-wrap: anywhere; }

@@ -124,6 +124,7 @@ export function sanitizeServers(view: PlayerView): PlayerView["servers"] {
           card.type === "agenda",
         expectedCorpScoreServerId: server.id,
         expectedCorpScoreStateVersion: view.stateVersion,
+        expectedCorpCreditGainDebt: view.own.corpCreditGainDebt ?? 0,
         allowCorpCounterBankPreparationQuote:
           server.id !== "archives" &&
           view.side === "corp" &&

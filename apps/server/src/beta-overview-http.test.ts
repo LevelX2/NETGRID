@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import { once } from "node:events";
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
@@ -100,6 +101,157 @@ async function ownOverview(
 }
 
 describe("server overview through the isolated LAN HTTP surface", () => {
+  it("measures 20 simultaneous client bodies, leaving unchanged sections out", async () => {
+    const { handle, base, heartbeat, post } = await setup();
+    try {
+      const cookies = await Promise.all(
+        Array.from({ length: 20 }, async (_, index) => {
+          const response = await heartbeat(index + 1);
+          await ownOverview(response.clone());
+          return cookieOf(response);
+        }),
+      );
+      async function batch(path: string) {
+        const replies = await Promise.all(
+          cookies.map(async (cookie) => {
+            const response = await fetch(base + path, { headers: { cookie } });
+            expect(response.status).toBe(200);
+            const raw = await response.text();
+            return { bytes: Buffer.byteLength(raw), data: JSON.parse(raw) };
+          }),
+        );
+        return {
+          total: replies.reduce((sum, reply) => sum + reply.bytes, 0),
+          replies,
+        };
+      }
+      const baseline = await batch("/api/server/overview");
+      const summary = await batch("/api/server/overview?view=summary");
+      const initial = await batch("/api/server/overview?view=detail");
+      const first = initial.replies[0]!.data;
+      expect(first.players).toHaveLength(20);
+      expect(first.history.events).toHaveLength(10);
+      expect(new Set(initial.replies.map((r) => r.data.selfIndex)).size).toBe(
+        20,
+      );
+      const query =
+        "/api/server/overview?view=detail&epoch=" +
+        first.versions.epoch +
+        "&players=" +
+        first.versions.players +
+        "&history=" +
+        first.versions.history +
+        "&after=" +
+        first.history.events[0].id;
+      const unchanged = await batch(query);
+      expect(
+        unchanged.replies.every(({ data }) => !data.players && !data.history),
+      ).toBe(true);
+      const joined = await post("/api/server/overview?view=summary", {
+        connectionId: "9".repeat(32),
+      });
+      expect(joined.status).toBe(200);
+      await joined.text();
+      const changed = await batch(query);
+      expect(
+        changed.replies.every(
+          ({ data }) =>
+            data.players.length === 21 &&
+            data.history.mode === "append" &&
+            data.history.events.length === 1,
+        ),
+      ).toBe(true);
+      expect(summary.total).toBeLessThan(baseline.total / 4);
+      expect(unchanged.total).toBeLessThan(baseline.total / 4);
+      if (process.env.NETGRID_OVERVIEW_BENCH)
+        writeFileSync(
+          process.env.NETGRID_OVERVIEW_BENCH,
+          JSON.stringify(
+            {
+              clients: 20,
+              baseline: baseline.total,
+              closed: summary.total,
+              firstOpen: initial.total,
+              unchanged: unchanged.total,
+              afterJoin: changed.total,
+            },
+            null,
+            2,
+          ),
+        );
+    } finally {
+      await handle.close();
+    }
+  });
+
+  it("never signals a new private lobby to a different account or on the public list", async () => {
+    const { handle, base, post } = await setup();
+    try {
+      const badName = await post("/api/account/profiles", {
+        displayName: "Bad Name",
+      });
+      expect(badName.status).toBe(400);
+      expect(await badName.json()).toMatchObject({
+        error: { code: "display_name_invalid" },
+      });
+      const a = cookieOf(
+        await post("/api/account/profiles", { displayName: "Alice" }),
+      );
+      const b = cookieOf(
+        await post("/api/account/profiles", { displayName: "Béatrice" }),
+      );
+      expect(
+        (await post("/api/account/profiles", { displayName: "BE\u0301ATRICE" }))
+          .status,
+      ).toBe(400);
+      const publicPath = "/api/public/matches?view=versioned";
+      const privatePath = "/api/account/active-matches?view=versioned";
+      async function get(path: string, cookie: string, version?: string) {
+        const response = await fetch(
+          base + path + (version ? "&version=" + version : ""),
+          { headers: { cookie } },
+        );
+        expect(response.status).toBe(200);
+        return response.json();
+      }
+      const publicBefore = await get(publicPath, b);
+      const ownBefore = await get(privatePath, a);
+      const otherBefore = await get(privatePath, b);
+      const created = await post(
+        "/api/matches",
+        {
+          hostSide: "runner",
+          mode: "human_vs_human",
+          isPublic: false,
+          displayName: "SpoofedName",
+          lobbyOptions: { access: "private", tags: [] },
+          participantADecks: {
+            runnerDeckSnapshotId: PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
+            corpDeckSnapshotId: PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
+          },
+        },
+        a,
+      );
+      expect(created.status).toBe(201);
+      const { matchId } = await created.json();
+      expect(await get(publicPath, b, publicBefore.version)).toEqual({
+        version: publicBefore.version,
+        unchanged: true,
+      });
+      expect(await get(privatePath, b, otherBefore.version)).toEqual({
+        version: otherBefore.version,
+        unchanged: true,
+      });
+      const own = await get(privatePath, a, ownBefore.version);
+      expect(own.matches).toMatchObject([
+        { matchId, isPublic: false, participantNames: { runner: "Alice" } },
+      ]);
+      expect(own.version).not.toBe(ownBefore.version);
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("counts two independent guests and collapses tabs and local profile sessions", async () => {
     const { handle, base, post, heartbeat } = await setup();
     try {
@@ -118,7 +270,7 @@ describe("server overview through the isolated LAN HTTP surface", () => {
       expect(second.selfIndex).toBe(1);
 
       const registered = await post("/api/account/profiles", {
-        displayName: "Lokales Profil",
+        displayName: "LokalProfil",
       });
       expect(registered.status).toBe(201);
       const profileCookie = cookieOf(registered);
@@ -139,7 +291,7 @@ describe("server overview through the isolated LAN HTTP surface", () => {
       expect(snapshot.selfIndex).toBe(2);
       expect(snapshot.players.filter(({ guest }) => guest)).toHaveLength(2);
       expect(snapshot.players.filter(({ guest }) => !guest)).toEqual([
-        { displayName: "Lokales Profil", guest: false, status: "online" },
+        { displayName: "LokalProfil", guest: false, status: "online" },
       ]);
       expect(
         snapshot.events.filter(({ kind }) => kind === "join"),
@@ -164,7 +316,7 @@ describe("server overview through the isolated LAN HTTP surface", () => {
       );
       expect(promoted.players).toHaveLength(2);
       expect(promoted.players[promoted.selfIndex!]?.displayName).toBe(
-        "Lokales Profil",
+        "LokalProfil",
       );
       expect(
         (await ownOverview(await heartbeat(1, firstCookie))).players,
@@ -184,7 +336,7 @@ describe("server overview through the isolated LAN HTTP surface", () => {
       const guestCookie = cookieOf(await heartbeat(31));
       const privateCookie = cookieOf(await heartbeat(32));
       const registered = await post("/api/account/profiles", {
-        displayName: "Profil Zwei",
+        displayName: "ProfilZwei",
       });
       const profileCookie = cookieOf(registered);
       await ownOverview(await heartbeat(33, profileCookie));
@@ -269,7 +421,7 @@ describe("server overview through the isolated LAN HTTP surface", () => {
         playing.players.filter(({ status }) => status === "playing"),
       ).toEqual([
         { displayName: "Öffentlicher Gast", guest: true, status: "playing" },
-        { displayName: "Profil Zwei", guest: false, status: "playing" },
+        { displayName: "ProfilZwei", guest: false, status: "playing" },
       ]);
       expect(
         playing.events.filter(({ kind }) => kind === "lobbyOpened"),

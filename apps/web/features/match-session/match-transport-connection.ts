@@ -1,6 +1,7 @@
 import {
   MATCH_LEAVE_CLOSE_CODE,
   applyMatchChronicleDelta,
+  applyMatchViewDeltaV1,
   type ApiLobbyPayload,
   type ApiServerMessage,
   type ApiServerWireMessage,
@@ -76,6 +77,9 @@ export function openMatchConnection(
   // A lobby snapshot advances the match version but cannot serve as a delta base.
   let latestMatchVersion: number | undefined;
   let latestState: ApiSidePayload | undefined;
+  // UI or HTTP overlays may advance action eligibility, but are never a
+  // baseline for transport fields that were deliberately omitted on the wire.
+  let wireState: ApiSidePayload | undefined;
   let resync:
     | {
         requestedVersion: number;
@@ -178,6 +182,7 @@ export function openMatchConnection(
           matchId: session.matchId,
           side: session.side,
           sessionToken: session.sessionToken,
+          stateDeltaVersion: 1,
         },
       }),
     );
@@ -235,7 +240,8 @@ export function openMatchConnection(
         return;
       }
     }
-    if (message.type === "state_update_delta") {
+    if (message.type === "state_update_delta" ||
+        message.type === "state_update_view_delta_v1") {
       if (!matchesSession(message.payload)) return;
       if (resync) {
         resync.newestVersion = Math.max(
@@ -249,8 +255,9 @@ export function openMatchConnection(
         message.payload.matchVersion <= latestMatchVersion
       )
         return;
-      const payload =
-        latestState && applyMatchChronicleDelta(latestState, message);
+      const payload = message.type === "state_update_view_delta_v1"
+        ? wireState && applyMatchViewDeltaV1(wireState, message)
+        : latestState && applyMatchChronicleDelta(latestState, message);
       if (!payload) {
         requestFullState(message.payload.matchVersion);
         return;
@@ -277,6 +284,7 @@ export function openMatchConnection(
     }
     if (message.type === "state_update" || message.type === "lobby_update") {
       if (!acceptSnapshot(message.payload)) return;
+      wireState = message.type === "state_update" ? message.payload : undefined;
     }
     if (
       message.type === "action_receipt" &&

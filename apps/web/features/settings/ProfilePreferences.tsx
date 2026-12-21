@@ -15,7 +15,11 @@ import {
 import type { AccountSessionState } from "../account/useAccountSession";
 import type { PreferenceStorageIssue } from "./usePersistentPreference";
 import type { ProfileStorage } from "./profile-storage";
-import { isPortraitId, type PortraitId } from "@netgrid/shared";
+import {
+  DEFAULT_PORTRAIT_ID,
+  isPortraitId,
+  type PortraitId,
+} from "@netgrid/shared";
 
 const PortraitContext = createContext<PortraitId | undefined>(undefined);
 export const useProfilePortrait = () => useContext(PortraitContext);
@@ -114,7 +118,13 @@ export function ProfilePreferences({
             : []
         }
       >
-        <PortraitContext.Provider value={current?.profile?.values.portrait}>
+        <PortraitContext.Provider
+          value={
+            status === "authenticated"
+              ? (current?.profile?.values.portrait ?? DEFAULT_PORTRAIT_ID)
+              : undefined
+          }
+        >
           <LocalImages
             owner={
               status === "guest"
