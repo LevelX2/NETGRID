@@ -46,6 +46,16 @@ Codesigning- oder Installer-Nachweis.
 
 ## Installer bauen und prüfen
 
+Bei tiefen Worktree-Pfaden kann der native WiX-Prozess beim Packen der
+Next.js-Dateien die Windows-Pfadgrenze erreichen. Für einen kurzen,
+separaten Ausgabepfad im Worktree beide Schritte an denselben Stand binden.
+
+```powershell
+node scripts/build-windows-release-output.mjs --output output/w
+if ($LASTEXITCODE -ne 0) { throw "Windows-Export fehlgeschlagen" }
+./scripts/build-windows-installer.ps1 -ReleaseRoot ./output/w -SkipReleaseBuild
+```
+
 Die Toolchain ist auf .NET SDK 10.0.302 und WiX Toolset 7.0.0 festgelegt. WiX
 7 wird unter der bestätigten OSMF-EULA verwendet. Auf einem Buildrechner mit
 dem gepinnten SDK genügt:
@@ -815,6 +825,9 @@ gemeinsam signierten Paketsatzes, ohne einen Server zu aktualisieren. Ein
 separater, geschützter Workflow kann die geprüften Artefakte in einen
 Release-Entwurf übernehmen. Die Veröffentlichung bleibt eine Betreiberfreigabe.
 Die Signatur des Paketsatzes ist **kein** Windows-Authenticode-Nachweis.
-Die Windows-Launcher-Erkennung behält ihre eigene `release-metadata.json`
-und `SHA256SUMS.txt`; diese Marker werden nicht aus dem Entwicklungskanal
-übernommen. Die bestehenden Windows-Freigaben bleiben unverändert.
+Der Installerbau legt `release-metadata.json` und `SHA256SUMS.txt` im separaten
+CI-Artefakt `netgrid-launcher-metadata` ab. Der Entwurfsworkflow prüft beide
+Dateien erneut gegen EXE, MSI und Quellstand und hängt sie dem Entwurf an.
+Beide Kanäle benötigen einen numerischen Tag `v1.0.<Build>`. Bei Beta setzt
+der Workflow zusätzlich die Vorabversionsmarkierung auf GitHub. So kann der
+Windows-Launcher den Tag lesen und die Opt-in-Einstellung berücksichtigen.

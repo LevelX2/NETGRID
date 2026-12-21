@@ -163,6 +163,8 @@ for (const [locale, messages] of [
       await expect(
         page.getByText(t.incompatible, { exact: true }),
       ).toBeVisible();
+      await page.getByRole("button", { name: /12508/ }).click();
+      await expect(picker).toHaveValue("pkg-new");
 
       await picker.selectOption("pkg-old");
       await expect(
@@ -190,10 +192,35 @@ for (const [locale, messages] of [
       // The next polling response confirms preparation, not installation.
       plan = {
         ...base,
+        phase: "prepared",
+        target: "12506",
+        commit: "aaaaaaaaa",
+        history: [
+          {
+            phase: "failed",
+            build: "12507",
+            at: publishedAt,
+            count: 0,
+            failure: "update_archive_insufficient_space",
+          },
+        ],
         revision: 3,
         download: { phase: "ready", packageId: "pkg-old" },
       };
       await expect(page.getByText(t.ready, { exact: true })).toBeVisible();
+      await expect(page.getByText(ui.prepared, { exact: true })).toBeVisible();
+      await page.getByText(ui.history, { exact: true }).click();
+      await expect(page.getByText(t.space, { exact: false })).toBeVisible();
+      await page
+        .getByRole("button", { name: ui.schedule, exact: true })
+        .click();
+      await expect.poll(() => updates.length).toBe(2);
+      expect(updates[1]).toEqual({
+        action: "schedule",
+        revision: 3,
+        commit: "aaaaaaaaa",
+        cancelConflicts: false,
+      });
 
       await page.getByLabel(t.channel).selectOption("beta");
       await expect(picker.locator("option")).toHaveCount(2);
@@ -202,7 +229,7 @@ for (const [locale, messages] of [
       await expect(picker.locator("option")).toHaveCount(4);
       await picker.selectOption("pkg-old");
       await page
-        .getByRole("combobox", { name: ui.when, exact: true })
+        .getByRole("combobox", { name: t.when, exact: true })
         .selectOption("date");
       await page.locator("input[type=datetime-local]").fill("2035-07-14T22:00");
       await expect(
@@ -215,13 +242,13 @@ for (const [locale, messages] of [
         await dialog.dismiss();
       });
       await schedule.click();
-      expect(updates).toHaveLength(1);
+      expect(updates).toHaveLength(2);
       page.once("dialog", (dialog) => dialog.accept());
       await schedule.click();
-      await expect.poll(() => updates.length).toBe(2);
-      expect(updates[1]).toEqual({
+      await expect.poll(() => updates.length).toBe(3);
+      expect(updates[2]).toEqual({
         action: "prepareAndSchedule",
-        revision: 3,
+        revision: 4,
         packageId: "pkg-old",
         channel: "stable",
         at: "2035-07-14T22:00:00+02:00",

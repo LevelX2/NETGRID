@@ -45,7 +45,15 @@ const pkg = Buffer.from("synthetic package, not installed");
 const sha256 = createHash("sha256").update(pkg).digest("hex");
 const prefix = "/repos/LevelX2/NETGRID/";
 const bin = (value: Uint8Array) => new Response(Uint8Array.from(value));
-function synthetic(bad?: "missing" | "signature" | "download" | "forbidden") {
+function synthetic(
+  bad?:
+    | "missing"
+    | "signature"
+    | "download"
+    | "forbidden"
+    | "beta"
+    | "wrongTag",
+) {
   const packages = [
     {
       id: "linux-x64-tar.gz",
@@ -70,7 +78,7 @@ function synthetic(bad?: "missing" | "signature" | "download" | "forbidden") {
     JSON.stringify({
       schemaVersion: 1,
       repository: "LevelX2/NETGRID",
-      channel: "stable",
+      channel: bad === "beta" ? "beta" : "stable",
       version: "1.0.12506",
       build: 12506,
       commit,
@@ -100,9 +108,9 @@ function synthetic(bad?: "missing" | "signature" | "download" | "forbidden") {
         ? new Response("", { status: 403 })
         : Response.json([
             {
-              tag_name: "v1.0.12506",
+              tag_name: bad === "wrongTag" ? "v1.0.12507" : "v1.0.12506",
               draft: false,
-              prerelease: false,
+              prerelease: bad === "beta",
               published_at: new Date(time).toISOString(),
               assets,
             },
@@ -114,7 +122,10 @@ function synthetic(bad?: "missing" | "signature" | "download" | "forbidden") {
               assets,
             },
           ]);
-    if (url.pathname === prefix + "git/ref/tags/v1.0.12506")
+    if (
+      url.pathname === prefix + "git/ref/tags/v1.0.12506" ||
+      url.pathname === prefix + "git/ref/tags/v1.0.12507"
+    )
       return Response.json({ object: { sha: commit, type: "commit" } });
     if (url.pathname === prefix + "releases/assets/5") return bin(manifest);
     if (url.pathname === prefix + "releases/assets/6")
@@ -157,7 +168,14 @@ it("binds the published tag to a signed complete package and writes only the res
     "update_package_stale",
   );
 });
-it.each(["missing", "signature", "forbidden"] as const)(
+it("offers numeric prerelease tags only to opted-in users", async () => {
+  const { catalog } = await fixture("beta");
+  expect((await catalog.refresh("stable")).releases).toHaveLength(0);
+  expect((await catalog.refresh("beta")).releases).toMatchObject([
+    { build: 12506, compatible: true },
+  ]);
+});
+it.each(["missing", "signature", "forbidden", "wrongTag"] as const)(
   "fails closed for %s",
   async (bad) => {
     const { catalog } = await fixture(bad);
@@ -382,6 +400,27 @@ it("reports a download interrupted by restart without sending a stage or schedul
   expect(query.mock.calls).toEqual([[{ action: "status" }]]);
 });
 
+it("does not revive a completed or replaced download after restart", async () => {
+  const { catalog } = await fixture();
+  const packageId = ["stable", commit, sha256].join(":");
+  await catalog.storePreparationStatus({ phase: "ready", packageId });
+  for (const [current, hash, ready] of [
+    ["12506", sha256, false],
+    ["12505", "0".repeat(64), false],
+    ["12505", sha256, true],
+  ] as const) {
+    const query = async () => ({
+      current,
+      target: "12506",
+      targetPin: { commit, sha256: hash },
+    });
+    const recovered = new WebUpdatePreparation(catalog, { query }, () => time);
+    const status = await recovered.manual({ action: "status" });
+    if (ready)
+      expect(status).toMatchObject({ download: { phase: "ready", packageId } });
+    else expect(status).not.toHaveProperty("download");
+  }
+});
 it("never loads development artifacts from an unverified run or expired package", async () => {
   const incoming = await mkdtemp(join(tmpdir(), "netgrid-dev-update-test-"));
   temp.push(incoming);

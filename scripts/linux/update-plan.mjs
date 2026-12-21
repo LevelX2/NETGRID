@@ -214,7 +214,10 @@ export class UpdatePlan {
           ),
       );
       const pin = updatePin(input.target);
-      requireValid(pin.commit !== current.revision);
+      requireValid(
+        pin.commit !== current.revision &&
+          Number(pin.build) > Number(current.build),
+      );
       this.save({
         phase: "preparing",
         preparation: { target: pin },

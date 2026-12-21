@@ -106,6 +106,29 @@ test("aktiviert die Terminplanung nur für die vorgesehene Linux-Datenbank", () 
       "enabled",
     );
 });
+test("reicht die Update-Konfiguration ausschließlich an den aktivierten Spielserver weiter", () => {
+  const options = {
+    ...env,
+    NETGRID_DATA_ROOT: "/var/lib/netgrid",
+    NETGRID_WEB_UPDATES: "enabled",
+    NETGRID_UPDATE_GITHUB_TOKEN: "synthetic",
+    NETGRID_UPDATE_PUBLIC_KEY_FILE: "/etc/netgrid/example.pem",
+  };
+  for (const key of [
+    "NETGRID_UPDATE_GITHUB_TOKEN",
+    "NETGRID_UPDATE_PUBLIC_KEY_FILE",
+  ]) {
+    assert.equal(configuration("server", options)[key], options[key]);
+    assert.equal(
+      configuration("server", { ...options, NETGRID_WEB_UPDATES: "disabled" })[
+        key
+      ],
+      undefined,
+    );
+    for (const role of ["web", "account-auth", "storage-admin"])
+      assert.equal(configuration(role, options)[key], undefined);
+  }
+});
 test("übergibt Mailkonfiguration nur dem Spielserver", () => {
   const mail = {
     NETGRID_ACCOUNT_EMAIL: "required",
@@ -216,11 +239,13 @@ test("requires every updater component and only relocatable package links", asyn
   assert.throws(() => checkTree(root), /release\/update-trust\.mjs/);
   await mkdir(path.join(root, "release"));
   await writeFile(path.join(root, "release", "update-trust.mjs"), "");
-  await symlink("server.mjs", path.join(root, "server-alias.mjs"));
+  if (process.platform !== "win32")
+    await symlink("server.mjs", path.join(root, "server-alias.mjs"));
   assert.doesNotThrow(() => checkTree(root));
   await symlink(
-    path.join(root, "server.mjs"),
+    path.join(root, process.platform === "win32" ? "release" : "server.mjs"),
     path.join(root, "host-path.mjs"),
+    process.platform === "win32" ? "junction" : "file",
   );
   assert.throws(() => checkTree(root), /linux_external_link:host-path\.mjs/);
 });

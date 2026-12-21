@@ -276,8 +276,12 @@ Die nginx-Location `/_netgrid_update/` aus `scripts/linux/private-access/contabo
 
 ```bash
 cd /opt/netgrid/current
-sudo install -d -o root -g root -m 755 /opt/netgrid/updater
+sudo install -d -o root -g root -m 755 /opt/netgrid/updater /opt/netgrid/release
 sudo install -o root -g root -m 644 updater/update-*.mjs /opt/netgrid/updater/
+sudo install -o root -g root -m 644 updater/update-archive.py /opt/netgrid/updater/
+sudo install -o root -g root -m 644 release/update-trust.mjs /opt/netgrid/release/
+sudo install -d -o root -g root -m 755 /var/lib/netgrid-updater
+sudo install -d -o netgrid -g netgrid -m 700 /var/lib/netgrid-updater/incoming
 sudo install -o root -g root -m 644 updater/netgrid-updater.service /etc/systemd/system/
 sudo systemd-analyze verify /etc/systemd/system/netgrid-updater.service
 sudo nginx -t -c /etc/netgrid/nginx.conf
@@ -285,6 +289,11 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now netgrid-updater.service
 sudo systemctl reload nginx
 ```
+
+Bei einer bereits laufenden Steuerung zuerst den Auftragsstatus prüfen.
+Nur im Leerlauf ohne ausstehenden Termin die geprüften Dateien ersetzen und
+den Dienst mit `sudo systemctl restart netgrid-updater.service` neu starten.
+`enable --now` allein lädt bei laufendem Dienst die neuen Module nicht.
 
 Den Spielserver beim manuellen Erstwechsel mit der neuen Konfiguration
 starten. Unter `/health` muss dann `updateHeld: false` stehen. Der Planer
@@ -300,7 +309,7 @@ Er erhält keine sudo-Rechte. Die Speicherbefehle laufen als Benutzer
    bereitstellen. Vor der Ankündigung und vor dem Anhalten prüft der
    Dienst den freien Platz für die Sicherung und eine Prüfkopie anhand
    von Datenbank- und WAL-Größe.
-   Als Betreiber `/opt/netgrid/candidate` auf dessen unveränderliches
+   Beim manuellen Weg `/opt/netgrid/candidate` auf dessen unveränderliches
    Verzeichnis zeigen lassen. Der Webclient kann weder Pfade vorgeben noch
    Pakete herunterladen. Bei einem neuen Ziel den bisherigen Termin absagen.
 2. Unter **Administration → Serverupdate** Build und Termin prüfen.
@@ -881,11 +890,14 @@ Stunden oder mit **Jetzt prüfen**. Ein Abruffehler ist kein aktueller Stand.
 1. In GitHub Hauptzweig und Release-Tags schützen. Die Umgebung
    `netgrid-release` mit erforderlichen Reviewern, Verbot der Eigenfreigabe
    und ausschließlich dem vorgesehenen Branch einrichten. Updates benötigen
-   den genehmigten Signierschlüssel als GitHub-Secret und den passenden
-   öffentlichen Schlüssel über den vorgesehenen Konfigurationsweg; diese
+   den genehmigten Signierschlüssel als GitHub-Secret
+   `NETGRID_UPDATE_SIGNING_KEY_PEM` und den passenden öffentlichen Schlüssel
+   als Variable `NETGRID_UPDATE_PUBLIC_KEY_PEM`. Die
    Einrichtung und eine Schlüsselrotation sind ausdrücklich Betreiberaufgaben.
    Der Workflow für Releases erstellt nur einen Entwurf. Nach eigenem Review
-   veröffentlicht der Betreiber diesen absichtlich; Drafts werden nie angeboten.
+   veröffentlicht der Betreiber den Entwurf. Der Tag `v1.0.<Build>` muss für
+   Stabil und Beta bereits auf den gewählten Commit zeigen. Für Beta setzt
+   der Workflow die Vorabversionsmarkierung. Entwürfe erscheinen in keinem Kanal.
 2. Den unabhängig bestätigten **öffentlichen** Ed25519-Vertrauensanker
    in `/etc/netgrid/update-public-key.pem` root-geschützt, für updater und
    NETGRID lesbar, hinterlegen. Keine privaten Signierschlüssel auf dem VPS.
@@ -894,6 +906,14 @@ Stunden oder mit **Jetzt prüfen**. Ein Abruffehler ist kein aktueller Stand.
    read für Entwicklungsartefakte. Keine Schreibrechte. Den Token nicht in
    Webeinstellungen oder Logs ablegen. Ein Zugriff ohne Token ist nur nutzbar,
    soweit GitHub die betreffenden Daten öffentlich bereitstellt.
+   Die bestehende Freigabe der API-Netze für den Ticketversand allein belegt
+   keine Erreichbarkeit der Paketdateien. Vor der Aktivierung aus der
+   Dienstumgebung von `netgrid-server.service` je benötigtem Kanal einen
+   Abruf bis zum endgültigen Downloadziel prüfen. Die Zielprüfung in
+   `apps/server/src/web-update-github.ts` begrenzt Weiterleitungen unter
+   anderem auf Release-Assets und den Artefaktspeicher. Wenn systemd oder
+   nftables diese Verbindungen sperren, die Freigabe für die benötigten
+   Ziele auf TCP 443 gesondert abstimmen. Die Netzsperre bleibt bestehen.
 3. Den ersten VPS-Wechsel wie oben manuell durchführen. Zusätzlich zur bisherigen
    updater-Installation `updater/update-archive.py` neben den MJS-Dateien in
    `/opt/netgrid/updater` und `release/update-trust.mjs` im root-geschützten
@@ -917,8 +937,9 @@ Stunden oder mit **Jetzt prüfen**. Ein Abruffehler ist kein aktueller Stand.
 
 Pakettyp: Linux x64 mit glibc und Node 24, Protokoll 1. Windows-Installer
 sind keine Linux-Kandidaten. Prüfgrenzen bestehen auch auf der Staging-Seite:
-4 GiB komprimiert, 12 GiB Entpackdaten, 2 GiB pro Datei, 200 000 Einträge,
-15 Minuten. Der manuelle Betreiberpfad bleibt unabhängig benutzbar.
+4 GiB komprimiert, 12 GiB Entpackdaten, 2 GiB pro Datei, 200 000 Einträge.
+Der Dienst begrenzt das Entpacken einschließlich Prüfsummenkopie auf vier
+Minuten. Der manuelle Betreiberpfad bleibt unabhängig benutzbar.
 
 Der Abruf nutzt die offiziellen GitHub-REST-Schnittstellen für
 [Releases](https://docs.github.com/en/rest/releases/releases),
