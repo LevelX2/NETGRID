@@ -45,6 +45,8 @@ export type PublicMatchEntry = ApiPublicMatchListEntry;
 
 export type PublicMatchesResponse = {
   matches?: PublicMatchEntry[];
+  version?: string;
+  unchanged?: boolean;
   error?: { message: string };
 };
 
@@ -190,11 +192,14 @@ export async function bootstrap(
   return (await response.json()) as ClientPayload | LobbyClientPayload;
 }
 
-export async function fetchPublicMatches(): Promise<PublicMatchesResponse> {
+export async function fetchPublicMatches(version?: string): Promise<PublicMatchesResponse> {
+  const params = new URLSearchParams({ view: "versioned" });
+  if (version) params.set("version", version);
   let response: Response;
   try {
-    response = await fetch(`${configuredServerHttp()}/api/public/matches`, {
+    response = await fetch(`${configuredServerHttp()}/api/public/matches?${params}`, {
       cache: "no-store",
+      credentials: "include",
     });
   } catch {
     throw new ServerConnectionError();
@@ -222,6 +227,8 @@ export async function fetchPublicMatches(): Promise<PublicMatchesResponse> {
     };
   }
   const payload = (await response.json()) as PublicMatchesResponse;
+  if (version && payload?.unchanged === true && payload.version === version)
+    return payload;
   if (
     !payload ||
     !Array.isArray(payload.matches) ||

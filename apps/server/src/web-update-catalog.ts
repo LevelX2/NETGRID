@@ -303,7 +303,7 @@ export class WebUpdateCatalog {
   private async development(key: Buffer) {
     const runs = fields(
       await this.api.json(
-        "actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=8",
+        "actions/workflows/ci.yml/runs?branch=main&status=success&per_page=8",
       ),
       "workflow_runs",
     );
@@ -314,7 +314,7 @@ export class WebUpdateCatalog {
         !runId ||
         r.status !== "completed" ||
         r.conclusion !== "success" ||
-        r.event !== "push" ||
+        (r.event !== "workflow_dispatch" && r.event !== "push") ||
         (r.path !== ".github/workflows/ci.yml" &&
           r.path !== ".github/workflows/ci.yml@main") ||
         r.head_branch !== "main" ||

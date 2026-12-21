@@ -190,7 +190,7 @@ export function compareRuns(current, runs, jobsFor, logFor) {
     .filter(
       (run) =>
         run.run_number < current.run_number &&
-        run.event === "push" &&
+        ["workflow_dispatch", "push"].includes(run.event) &&
         run.head_branch === "main" &&
         run.status === "completed" &&
         ["failure", "success"].includes(run.conclusion),
@@ -250,9 +250,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     run_number: Number(process.env.GITHUB_RUN_NUMBER),
   };
   const runs = JSON.parse(
-    api(
-      "workflows/ci.yml/runs?branch=main&event=push&status=completed&per_page=100",
-    ),
+    api("workflows/ci.yml/runs?branch=main&status=completed&per_page=100"),
   );
   const text = compareRuns(
     current,

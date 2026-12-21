@@ -1,4 +1,5 @@
 import {
+  DEFAULT_PORTRAIT_ID,
   isApiAccountUiPreferences,
   isProfileOptions,
   type ApiAccountUiPreferences,
@@ -117,11 +118,11 @@ export class AccountUiPreferenceService {
   constructor(private readonly storage: AccountUiPreferenceStorage) {}
 
   async load(accountId: string): Promise<ApiAccountUiPreferences> {
-    return (
-      (await this.storage.loadForAccount(accountId)) ?? {
-        chronicleWidth: "wide",
-      }
-    );
+    const stored = await this.storage.loadForAccount(accountId);
+    return {
+      chronicleWidth: stored?.chronicleWidth ?? "wide",
+      options: { portrait: DEFAULT_PORTRAIT_ID, ...stored?.options },
+    };
   }
 
   async save(

@@ -917,13 +917,34 @@ export function selectedChoicesForDecision(
     choice.source.startsWith("p3_38.search_stack_install:") &&
     choice.source.includes(":two_reserved_credits:")
   ) {
+    const coverage = runnerCoverageSearchChoiceBinding(
+      input,
+      choice,
+      currentPortfolio,
+    );
     const candidates = selectableOptions
-      .filter((o) => o.card?.known)
+      .filter((option) => {
+        const card = option.card;
+        if (!card?.known) return false;
+        if (!coverage) return true;
+        return (
+          card.type === "program" &&
+          card.definitionId === coverage.targetDefinitionId &&
+          (coverage.targetCardInstanceId === undefined ||
+            card.instanceId === coverage.targetCardInstanceId)
+        );
+      })
       .sort((a, b) => {
         const rank = (o: typeof a) =>
           o.metadata?.optionKind === "installable_with_reserve" ? 0 : 1;
         return rank(a) - rank(b) || a.id.localeCompare(b.id);
       });
+    if (coverage && candidates.length === 0)
+      throw coverageSearchChoiceBindingFailure(
+        input,
+        coverage.planInstanceId,
+        "Bind the reserved-credit Stack install to a selectable copy of the exact coverage target.",
+      );
     return validatedChoiceSelection(
       input,
       action,

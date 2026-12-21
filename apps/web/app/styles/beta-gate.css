@@ -1,0 +1,220 @@
+.app.betaGate {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  height: auto;
+  padding: clamp(20px, 4vw, 70px) clamp(22px, 6vw, 112px);
+  gap: clamp(1.25rem, 5vh, 4rem);
+  background: #041820;
+  color: #f0fafc;
+  text-shadow: 0 2px 12px #001017;
+}
+.betaGateImage,
+.betaGate::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  object-fit: cover;
+  object-position: 76% 50%;
+  pointer-events: none;
+}
+.betaGate::before {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #00151ded, #00151dbb 28%, transparent 62%),
+    linear-gradient(#00141b99, transparent 26%);
+}
+.betaGate header,
+.betaGateControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.betaGate header {
+  justify-content: space-between;
+}
+.betaGateBrand {
+  width: clamp(168px, 18vw, 315px);
+  height: auto;
+}
+.betaGateControls {
+  margin-inline-start: auto;
+}
+.betaGateControls .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: auto;
+}
+.betaGate .betaGateControls .button:has(.playerIdentity) {
+  padding-block: 0.3rem;
+  padding-inline-start: 0.35rem;
+}
+.betaGate .button {
+  background: #061d28e8;
+  color: #edfcff;
+  border: 1px solid #86b8c2;
+  border-radius: 9px;
+  padding: 0.65rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.betaGate .button:hover:not(:disabled),
+.betaGate .button:focus-visible {
+  border-color: #67f2de;
+  background: #0b3645;
+}
+.betaGate .button:disabled {
+  opacity: 0.63;
+  cursor: default;
+}
+.betaGate .serverOverviewNotice {
+  background: #04151eef;
+  border-color: #547e88;
+}
+.betaGate .betaPlayerAccess {
+  width: min(45vw, 44rem);
+  margin: auto 0;
+  padding: 1.5rem 0 max(2rem, 8vh);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  flex: 0 0 auto;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1.2rem;
+  font-size: clamp(1rem, 1.36vw, 1.3rem);
+  line-height: 1.5;
+}
+.betaGate .betaPlayerAccess > :not(button) {
+  width: 100%;
+  margin: 0;
+}
+.betaGate .betaPlayerAccess > strong {
+  order: 2;
+  font-weight: 500;
+  color: #c0d0d6;
+  font-size: 0.84em;
+}
+.betaGate .betaPlayerAccess h1 {
+  margin: 0.3em 0;
+  color: white;
+  font-size: clamp(2rem, 5.4vw, 6.6rem);
+  font-weight: 750;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.betaGate .betaPlayerAccess p {
+  margin: 0;
+}
+.betaGate .queueEyebrow {
+  color: #6af7d5;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.betaGate .queueAhead,
+.betaGate [role="timer"] {
+  color: #6af7d5;
+  font-weight: 700;
+  font-size: clamp(1.3rem, 2.4vw, 2.8rem);
+  line-height: 1.14;
+}
+.betaGate .queueExplanation {
+  box-sizing: border-box;
+  padding-inline-end: max(0px, 100% - 37ch);
+  text-wrap: pretty;
+}
+.betaGate .betaPlayerAccess .button {
+  height: auto;
+  min-height: 44px;
+}
+.betaGate .betaPlayerAccess .button:first-of-type:not(:disabled) {
+  color: #002527;
+  background: #7beed8;
+  border-color: #b3fff0;
+}
+.betaGate .betaPlayerAccess .button:first-of-type:hover:not(:disabled) {
+  background: #a1ffed;
+}
+.betaGateProfile {
+  max-width: 76rem;
+  width: 100%;
+  margin-inline: auto;
+}
+.serverOverviewNotice > div {
+  flex: 1 1 12rem;
+  align-self: center;
+}
+.serverOverviewNotice .serverNoticeToggle,
+.serverNoticeCompact .serverNoticeToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  min-height: 32px;
+}
+.serverOverviewNotice .serverNoticeToggle {
+  order: 1;
+  margin-inline-start: auto;
+  align-self: center;
+}
+.serverNoticeCompact[data-important="true"] .serverNoticeToggle {
+  color: #ffca76;
+  border-color: currentColor;
+}
+@media (max-aspect-ratio: 6/5), (max-width: 720px) {
+  .app.betaGate {
+    gap: 1rem;
+    padding: 18px 5vw;
+  }
+  .betaGateImage {
+    height: min(58vh, 132vw);
+    object-position: 88% 40%;
+  }
+  .betaGate::before {
+    background: linear-gradient(
+      #00141bc4,
+      #00141b11 15vh,
+      #04182000 24vh,
+      #041820 min(57vh, 130vw)
+    );
+  }
+  .betaGateBrand {
+    width: clamp(130px, 32vw, 200px);
+  }
+  .betaGateControls {
+    gap: 6px;
+    font-size: 0.81rem;
+    margin-inline-start: 0;
+    --portrait-size: 26px;
+  }
+  .betaGate .betaGateControls .button {
+    padding: 0.45rem 0.68rem;
+  }
+  .betaGate .betaPlayerAccess {
+    width: 100%;
+    gap: 1rem;
+    margin-top: auto;
+    padding: max(14vh, 4rem) 0 1rem;
+  }
+  .betaGate .betaPlayerAccess h1 {
+    font-size: clamp(2rem, 10vw, 4rem);
+  }
+  .betaGate .betaPlayerAccess > :not(button) {
+    text-shadow:
+      0 1px 5px #001019,
+      0 1px 15px #001019;
+  }
+}

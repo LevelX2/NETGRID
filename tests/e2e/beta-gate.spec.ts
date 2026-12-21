@@ -1,0 +1,203 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { build } from "esbuild";
+import { expect, test } from "@playwright/test";
+import de from "../../apps/web/messages/de.json" with { type: "json" };
+
+const web = new URL("../../apps/web/", import.meta.url);
+const cssUrl = new URL("app/globals.css", web);
+const css = readFileSync(cssUrl, "utf8").replace(
+  /@import "([^"]+)";/g,
+  (_, p: string) => readFileSync(new URL(p, cssUrl), "utf8"),
+);
+const client = build({
+  stdin: {
+    loader: "tsx",
+    resolveDir: fileURLToPath(web),
+    contents: `
+import {createRoot} from "react-dom/client";
+import {IntlProvider} from "use-intl/react";
+import {BetaGate} from "./features/account/BetaGate";
+import {useEffect} from "react";
+import {ProfilePreferences} from "./features/settings/ProfilePreferences";
+const accountSession = {
+  status: "authenticated", account: { accountId:"test", displayName: "Rin", role: window.role }, session: { sessionId: "test-session", authStrength: "password" },
+  accessPolicy: { betaAdmissionEnabled: true }, csrfToken: "test-csrf", required: true,
+};
+function Game() {
+  useEffect(() => {
+    window.playing = true;
+    return () => { window.playing = false; };
+  }, []);
+  return <input aria-label="Draft"/>;
+}
+createRoot(document.querySelector("#root")).render(
+  <IntlProvider locale="de" timeZone="Europe/Berlin" messages={window.messages}>
+    <ProfilePreferences session={accountSession}>
+      <BetaGate accountSession={accountSession}>{() => <Game/>}</BetaGate>
+    </ProfilePreferences>
+  </IntlProvider>
+);
+    `,
+  },
+  bundle: true,
+  write: false,
+  format: "iife",
+  jsx: "automatic",
+  platform: "browser",
+  define: {
+    "process.env.NODE_ENV": JSON.stringify("production"),
+    "process.env": "{}",
+  },
+});
+
+for (const role of ["user", "admin"] as const) {
+  test(`waiting room for ${role} limits polling and only runs the game with a slot`, async ({
+    page,
+  }, testInfo) => {
+    const admin = role === "admin";
+    const portrait = admin ? "netgrid" : "runner-1";
+    const commands: string[] = [];
+    const revisions: string[] = [];
+    const pictures: string[] = [];
+    let state = admin ? "outside" : "waiting";
+    let revision = "a";
+    const origin = "https://netgrid.test";
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.clock.install();
+    await page.route(origin + "/**", async (route) => {
+      const req = route.request();
+      const path = new URL(req.url()).pathname;
+      if (path === "/")
+        return route.fulfill({
+          contentType: "text/html",
+          body: '<!doctype html><html lang="de" data-netgrid-server-origin="https://netgrid.test"><body><div id="root"></div></body></html>',
+        });
+      if (path === "/api/account/ui-preferences")
+        return route.fulfill({
+          json: { chronicleWidth: "wide", options: { portrait } },
+        });
+      if (/^\/(brand|backgrounds|portraits)\/[\w.-]+\.webp$/.test(path)) {
+        if (path.startsWith("/backgrounds/")) pictures.push(path);
+        return route.fulfill({
+          path: fileURLToPath(new URL("public" + path, web)),
+        });
+      }
+      if (path !== "/api/account/beta") return route.abort();
+      const body = req.postDataJSON();
+      commands.push(body.action);
+      if (body.knownRevision) revisions.push(body.knownRevision);
+      expect(body.waitingRoom).toBe(true);
+      const serverTime = Date.now();
+      if (body.knownRevision === revision)
+        return route.fulfill({ json: { unchanged: true, serverTime } });
+      if (body.action === "accept" && body.offerId === "reserved")
+        state = "seated";
+      if (body.action === "join")
+        state = admin && revision === "a" ? "waiting" : "seated";
+      return route.fulfill({
+        json: {
+          state,
+          used: 20,
+          limit: 20,
+          admissionOpen: true,
+          newMatchesOpen: true,
+          maintenance: "off",
+          serverTime,
+          revision: state === "seated" ? undefined : revision,
+          queuePosition: 4,
+          announcement: {
+            text: revision === "a" ? "Heute Freibier!" : "Morgen Wartung",
+            important: false,
+            deadlineAt: null,
+          },
+          offerId: "reserved",
+          offerExpiresAt: serverTime + 90000,
+        },
+      });
+    });
+    await page.goto(origin);
+    await page.addStyleTag({ content: css });
+    await page.addScriptTag({
+      content:
+        "window.role=" +
+        JSON.stringify(role) +
+        ";window.messages=" +
+        JSON.stringify(de) +
+        ";" +
+        (await client).outputFiles[0]!.text,
+    });
+    if (admin) {
+      await expect(
+        page.getByRole("link", { name: de.Account.panel.backend }),
+      ).toBeVisible();
+      await expect(page.getByText(de.BetaPlayerAccess.full)).toBeVisible();
+      expect(commands).toEqual(["presence"]);
+      await page
+        .getByRole("button", { name: de.BetaPlayerAccess.queue })
+        .click();
+    } else {
+      await expect(
+        page.getByRole("link", { name: de.Account.panel.backend }),
+      ).toHaveCount(0);
+    }
+    await expect(page.getByRole("heading", { name: "Platz 4" })).toBeVisible();
+    await expect(page.getByText("Noch 3 Spieler vor dir")).toBeVisible();
+    await expect(page.getByText(de.BetaPlayerAccess.explanation)).toBeVisible();
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+    await expect(page.getByRole("img", { name: "NETGRID" })).toBeVisible();
+    const profile = page.getByRole("button", { name: /Rin.*Profil/ });
+    await expect(
+      profile.locator(`[data-portrait="${portrait}"]`),
+    ).toBeVisible();
+    await page.evaluate(async () =>
+      Promise.all(Array.from(document.images, (img) => img.decode())),
+    );
+    await page.screenshot({ path: testInfo.outputPath("desktop.png") });
+    await page
+      .getByRole("button", { name: de.ServerOverview.collapseNotice })
+      .click();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(page.getByText("Heute Freibier!")).toHaveCount(0);
+    await page.screenshot({
+      path: testInfo.outputPath("mobile.png"),
+      fullPage: true,
+    });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+    await page.clock.fastForward(11000);
+    const initial = admin ? ["presence", "join"] : ["presence"];
+    expect(commands).toEqual(initial);
+    const poll = async (ms: number) => {
+      const done = page.waitForResponse(origin + "/api/account/beta");
+      await page.clock.fastForward(ms);
+      await (await done).finished();
+    };
+    await poll(4100);
+    expect(commands).toEqual([...initial, "presence"]);
+    expect(revisions).toEqual(["a"]);
+    await expect(
+      page.getByRole("button", { name: de.ServerOverview.expandNotice }),
+    ).toBeVisible();
+    revision = "b";
+    state = "offered";
+    await poll(15100);
+    await expect(
+      page.getByText("Morgen Wartung", { exact: false }),
+    ).toBeVisible();
+    expect(pictures).toHaveLength(1);
+    await page
+      .getByRole("button", { name: de.BetaPlayerAccess.accept })
+      .click();
+    const draft = page.getByRole("textbox");
+    await draft.fill("Unsaved");
+    await expect.poll(() => page.evaluate("window.playing")).toBe(true);
+    state = "outside";
+    await poll(4200);
+    await expect(draft).toBeHidden();
+    await expect.poll(() => page.evaluate("window.playing")).toBe(false);
+    await page.getByRole("button", { name: de.BetaPlayerAccess.queue }).click();
+    await expect(draft).toHaveValue("Unsaved");
+  });
+}

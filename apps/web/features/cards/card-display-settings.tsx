@@ -21,6 +21,8 @@ export type CardImagePreferenceSettings = {
   showSetBadges: boolean;
 };
 
+export const ActionCardPreviewContext = createContext(false);
+
 export const CardTooltipSettingsContext = createContext<CardTooltipSettings>({
   hoverOpenDelayMs: CARD_TOOLTIP_HOVER_OPEN_DELAY_MS,
   mode: normalizeCardTooltipMode(undefined),

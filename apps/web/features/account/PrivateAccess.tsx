@@ -9,6 +9,9 @@ import {
 } from "./account-client";
 
 export const AccountRequired = createContext(false);
+export const WaitingRoomContext = createContext<
+  ((waiting: boolean) => void) | null
+>(null);
 const channelName = "netgrid-account-ended";
 
 export function returnToLogin() {
@@ -23,6 +26,7 @@ export function returnToLogin() {
 export function PrivateAccess({ children }: { children: React.ReactNode }) {
   const [deadline, setDeadline] = useState<number | null>(null);
   const [updates, setUpdates] = useState(false);
+  const [waiting, setWaiting] = useState(false);
   useEffect(() => {
     let active = true;
     let pending = false;
@@ -77,9 +81,11 @@ export function PrivateAccess({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <AccountRequired.Provider value={true}>
-      {updates && <UpdateNotice onDeadline={setDeadline} />}
+      {updates && <UpdateNotice onDeadline={setDeadline} waiting={waiting} />}
       <UpdateDeadline.Provider value={deadline}>
-        {children}
+        <WaitingRoomContext.Provider value={setWaiting}>
+          {children}
+        </WaitingRoomContext.Provider>
       </UpdateDeadline.Provider>
     </AccountRequired.Provider>
   );

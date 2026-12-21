@@ -33,6 +33,21 @@ Ein gemeinsamer Reset könnte ungewollt automatische Spielaktionen aktivieren.
 | Audio | Gesamtlautstärke, Stummschaltung, Hintergrundverhalten, Menümusik und drei Gruppen von Spielsignalen. |
 | System | Versionsdaten und Fehler melden. Nur Admins sehen die beiden Schalter für die [lokale KI-Diagnose](ui-structure-guide.md#ki-entscheidungen-im-spiel). In der Partie wird zusätzlich die festgelegte Trace-Regel angezeigt. |
 
+### Aktive Karte in der Vorschau zeigen
+
+Der Schalter unter „Darstellung“ ist standardmäßig aus. Bei eingeschalteter
+Option folgt die Kartenvorschau den neuen, für die Spielseite sichtbaren
+Kartenaktionen beider Seiten. Sie zeigt die gespielte, offen installierte
+oder aktivierte Karte. Bei Fähigkeiten zählt die Quelle. Ziele, abgeworfene
+Karten und reine Auswahlantworten wechseln die Vorschau nicht. Das gilt
+auch bei ausgeschalteten Aktionshinweisen.
+
+Eine Mausbewegung über einer Karte, Tastaturfokus oder die Auswahl eines
+Kartenlinks übernehmen die Vorschau bis zur nächsten Kartenaktion. Beim
+Einstieg und Einschalten bleiben frühere Ereignisse unberücksichtigt.
+Die Einstellung wird als eigene Profiloption `actionCardPreview` gespeichert,
+bei Gästen im Browser.
+
 ### Audio
 
 `useAudioPreferences` steuert über `lib/audio-mix.ts` die vier gemeinsamen
@@ -68,7 +83,11 @@ Im Profil wählt ein Spieler ein gemeinsames Porträt für alle Decks und
 beide Seiten. Die Vorschau zeigt den Anzeigenamen unter dem Motiv.
 „Übernehmen“ speichert nach Serverbestätigung genau eine ID in
 `options.portrait`. Die Gruppen `runner`, `corp` und `neutral` enthalten
-je 24 Motive. Ohne Auswahl und für Gäste bleibt die Namensanzeige erhalten.
+je 24 Motive. Für neue und bestehende Konten ohne eigene Wahl liefert
+der Profildienst die ID `netgrid` mit einer abstrakten Silhouette.
+Das Symbol ist als SVG direkt in der Anzeige enthalten.
+Das Standardporträt lässt sich in der Vorschau erneut wählen und mit
+„Übernehmen“ speichern. Gäste behalten ihre eigene Namensanzeige.
 Die drei eigens erzeugten WebP-Bögen in `apps/web/public/portraits/`
 enthalten je sechs Spalten und vier Zeilen. Die Nummern laufen ab 1
 zeilenweise und bleiben an das Motiv gebunden.

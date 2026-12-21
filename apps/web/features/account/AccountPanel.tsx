@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { Eye, EyeOff, UserRound } from "lucide-react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
@@ -325,7 +325,7 @@ export function AccountPanel({
       await accountSession.acceptInvite(
         inviteToken.trim(),
         inviteLogin.trim(),
-        (inviteDisplay ?? inviteLogin).trim(),
+        inviteDisplay ?? inviteLogin,
         invitePassword,
       )
     ) {
@@ -407,15 +407,7 @@ export function AccountPanel({
           onSubmit={(event) => void submitProfile(event)}
         >
           <h3>{t("createProfile")}</h3>
-          <label>
-            {t("displayName")}
-            <input
-              autoComplete="nickname"
-              onChange={(event) => setProfileName(event.target.value)}
-              required
-              value={profileName}
-            />
-          </label>
+          <DisplayNameField label={t("displayName")} value={profileName} onChange={setProfileName} />
           <button
             className="button primary"
             disabled={accountSession.busy}
@@ -506,15 +498,7 @@ export function AccountPanel({
               className="accountForm"
               onSubmit={(event) => void submitRegistration(event)}
             >
-              <label>
-                {t("displayName")}
-                <input
-                  autoComplete="nickname"
-                  onChange={(event) => setRegistrationName(event.target.value)}
-                  required
-                  value={registrationName}
-                />
-              </label>
+              <DisplayNameField label={t("displayName")} value={registrationName} onChange={setRegistrationName} />
               <label>
                 {t("loginName")}
                 <input
@@ -581,16 +565,7 @@ export function AccountPanel({
                 />
               </label>
               <small>{t("inviteNameHelp")}</small>
-              <label>
-                {t("displayName")}
-                <input
-                  autoComplete="nickname"
-                  required
-                  maxLength={60}
-                  value={inviteDisplay ?? inviteLogin}
-                  onChange={(event) => setInviteDisplay(event.target.value)}
-                />
-              </label>
+              <DisplayNameField label={t("displayName")} value={inviteDisplay ?? inviteLogin} onChange={setInviteDisplay} />
               <label>
                 {t("newPassword")}
                 <input
@@ -680,4 +655,33 @@ function formatDate(value: string | undefined, locale: AppLocale): string {
     dateStyle: "medium",
     timeStyle: "short",
   });
+}
+
+
+function DisplayNameField({ label, value, onChange }: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const hint = useId();
+  const input = useRef<HTMLInputElement>(null);
+  const t = useTranslations("Account.session");
+  const rules = t("displayNameRules");
+  const candidate = value.normalize("NFC");
+  const length = Array.from(candidate).length;
+  const valid = length >= 2 && length <= 12 &&
+    /^\p{L}[\p{L}\p{Nd}]*$/u.test(candidate) &&
+    !/\p{Default_Ignorable_Code_Point}/u.test(candidate);
+  useEffect(() => {
+    input.current?.setCustomValidity(value && !valid ? rules : "");
+  }, [value, valid, rules]);
+  return (
+    <label>
+      {label}
+      <input ref={input} autoComplete="nickname" required value={value}
+        aria-describedby={hint}
+        onChange={(event) => onChange(event.target.value)} />
+      <small id={hint}>{length}/12 · {rules}</small>
+    </label>
+  );
 }

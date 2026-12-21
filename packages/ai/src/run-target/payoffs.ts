@@ -732,6 +732,9 @@ export function accessReplacementPayoffForTarget(
     const fort = input.playerView.servers.find(
       (server) => server.id === projection.targetServerId,
     );
+    const offeredFort = input.playerView.servers.find(
+      (server) => server.id === payload?.serverId,
+    );
     const sourceCard = input.playerView.own.gripOrHq.find(
       (card) =>
         card.instanceId === projection.action.source &&
@@ -741,6 +744,7 @@ export function accessReplacementPayoffForTarget(
     const tags = payload?.runnerFortIceTrashTagsAdded;
     if (
       !fort ||
+      !offeredFort ||
       fort.id !== targetServerId ||
       !sourceCard?.definitionId ||
       projection.action.expiresAtStateVersion !==
@@ -749,13 +753,34 @@ export function accessReplacementPayoffForTarget(
         RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION ||
       payload.runnerFortIceTrashQuoteStateVersion !==
         input.playerView.stateVersion ||
-      payload.runnerFortIceTrashServerId !== fort.id ||
+      payload.runnerFortIceTrashServerId !== offeredFort.id ||
       typeof rezzedIceCount !== "number" ||
-      rezzedIceCount !== fort.ice.filter((ice) => ice.rezzed === true).length ||
+      rezzedIceCount !==
+        offeredFort.ice.filter((ice) => ice.rezzed === true).length ||
       typeof tags !== "number" ||
       tags !== projection.successfulRunSelfTags
     )
       throw new Error("runner_fort_ice_trash_replacement_quote_invalid");
+    // A redirect preserves the replacement and its tags, not the original
+    // fort's trash quote. Only the Engine can quote the eventual target.
+    if (offeredFort.id !== fort.id) {
+      return {
+        accessPayoff: "unknown",
+        accessFacts: {
+          knownTargetDefinitionIds: [],
+          trashBudget: "not_applicable",
+        },
+        knownAccessState: "unknown",
+        accessNoveltyRatio: 0,
+        scoreAdjustment: -scoreForPayoff("unknown"),
+        evidence: [
+          "run_access_replacement:trash_rezzed_ice_on_fort_and_tag_runner",
+          "run_access_replacement_normal_access:false",
+          "fort_ice_trash_redirect_outcome_unquoted",
+          `fort_ice_trash_tags:${tags}`,
+        ],
+      };
+    }
     // On the known path, compare one future traversal with the extra event
     // spend and the standard cost of clearing the new tags (2 credits and
     // one income click each). Unknown future rezzes give no current credit.
