@@ -101,27 +101,43 @@ function specificOptionLabel(data: OptionContext): string | undefined {
     case "corp_start_subtype_strain_repair":
       return option.id === "decline" ? actionPresentationText(locale, "choiceDecline") : cardTitle ?? option.label;
     case "corp_successful_run_ice_strain": {
-      if (option.id === "decline")
+      const mode = optionPresentation(option);
+      if (mode === "decline")
         return actionPresentationText(locale, "choiceDecline");
-      const target =
-        publicCardTitle(
-          metadata?.targetDefinitionId,
-          cardPresentationsById,
-          normalizedLocale,
-        ) ?? cardTitle;
+      const server = data.view?.servers.find(
+        (fort) => fort.id === metadata?.targetServerId,
+      );
+      const index = server?.ice.findIndex(
+        (ice) => ice.instanceId === metadata?.targetCardInstanceId,
+      );
+      const ice = index !== undefined ? server?.ice[index] : undefined;
       const amount = metadata?.amount;
       if (
-        !target ||
-        typeof option.id !== "string" ||
-        (!option.id.startsWith("trace:") && !option.id.startsWith("credit:")) ||
+        (mode !== "credit_loss" && mode !== "trace") ||
+        !server ||
+        index === undefined ||
+        !ice?.known ||
+        !metadata?.targetCardInstanceId ||
+        !isCardDefinitionId(metadata.targetDefinitionId) ||
+        ice.definitionId !== metadata.targetDefinitionId ||
         typeof amount !== "number" ||
         !Number.isSafeInteger(amount) ||
         amount < 1
       )
         throw Error("choice_corp_successful_run_ice_strain_binding_missing");
+      const title =
+        publicCardTitle(ice.definitionId, cardPresentationsById, normalizedLocale) ??
+        ice.title;
+      if (!title) throw Error("card_action_ice_target_title_missing");
+      const target = installedIceTargetPresentation(
+        server.id,
+        index,
+        title,
+        normalizedLocale,
+      );
       return actionPresentationText(
         locale,
-        option.id.startsWith("trace:")
+        mode === "trace"
           ? "choiceCorpSuccessfulRunIceStrainTrace"
           : "choiceCorpSuccessfulRunIceStrainCredits",
         { target, amount },
