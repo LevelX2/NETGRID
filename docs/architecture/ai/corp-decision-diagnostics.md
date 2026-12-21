@@ -1414,6 +1414,40 @@ trennt die tatsächlich gebundene neue Aktion von der früheren Vorschau.
 Der zusätzliche Weg entsteht erst bei der erneuten Wahl am letzten
 Klick. Bei zwei verbleibenden Klicks fehlt er noch in der Vorschau.
 
+#### Die zweite Schicht an HQ
+
+In der [Eröffnung 001](../../../packages/ai/src/simulation/corp-draw-risk-opening.native.test.ts)
+lagen vor dem letzten Klick zehn Agendapunkte unter sechs Handkarten.
+Neural Blade lag vor HQ, F&E hatte noch kein ICE. Die Corp kannte
+ihre Hand, hatte sechs Credits und sah noch kein HQ Interface.
+Der Runner installierte es erst nach Zugübergabe.
+
+Der [Vergleich der Zentralen](../../../packages/ai/src/corp/defense/corp-central-defense-allocation.ts)
+prüft nach unmittelbarer Sieggefahr zuerst, ob eine exponierte Zentrale
+noch gar kein ICE hat. Erst danach vergleicht er den erwarteten
+Agendaverlust. Bei gleicher Gefahrenstufe `material` setzt sich daher
+F&E durch, obwohl die Schätzung vor dem Einbau 5/3 Punkte je Zugriff
+auf HQ und 15/47 auf F&E beträgt. Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+kennt beide finanzierten Einbauten von Crystal Wall. Nur F&E gelangt als
+Verteidigungsplan mit Priorität P3 in die Suche. Die freie Wahl bleibt
+mit `priority` gesperrt.
+
+| Ziel von Crystal Wall | Einbau und Aktivierung | Maximal erreichbare Punkte im Runner-Zug | Bedingte Punktexposition im Runner-Zug | Zugriffe im nachgespielten HQ-Run |
+| --- | ---: | ---: | ---: | ---: |
+| F&E | 0 + 4 | 10 | 8 | 2 |
+| HQ | 1 + 4 | 12 | 60/47 ≈ 1,28 | 0 |
+
+An HQ stoppt die aktivierte Crystal Wall den vorgegebenen Angriff.
+Lässt die Corp dieselbe Wall passieren und aktiviert Neural Blade,
+fallen wieder acht Punkte. Beide ICE zusammen kosten acht Credits,
+nach dem Einbau bleiben fünf. Der freie Runner könnte gegen die Wall
+ein anderes Ziel wählen. Das offene F&E erhöht die Obergrenze.
+Eine bloße Freigabe der P3-Auswahl würde deshalb noch nicht reichen.
+Auch die heutige Sperre gegen einen höheren maximalen Verlust würde
+den Wechsel verhindern. Für eine Gegenprobe beide Wege innerhalb
+derselben Verteidigungsaufgabe prüfen und das Verhalten des Runners
+nach der Abweichung frei lassen.
+
 ### Lineare Auswahl im Simulator prüfen
 
 Die beiden Befehle zeigen die festgelegten Eingaben ohne Spielstart.
