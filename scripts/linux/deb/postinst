@@ -1,8 +1,9 @@
 #!/bin/sh
 set -eu
+# NETGRID_PACKAGE_LOCALE
 if [ "${1-}" = configure ]; then
   conf=/etc/netgrid-server
-  [ -d "$conf" ] && [ ! -L "$conf" ] || exit 1
+  [ -d "$conf" ] && [ ! -L "$conf" ] || { netgrid_message configDir; exit 1; }
   if ! getent passwd netgrid-deb >/dev/null; then
     adduser --system --group --quiet --no-create-home --home /var/lib/netgrid-server \
       --shell /usr/sbin/nologin netgrid-deb
@@ -10,9 +11,9 @@ if [ "${1-}" = configure ]; then
   entry=$(getent passwd netgrid-deb)
   case "$entry" in
     *:/var/lib/netgrid-server:/usr/sbin/nologin) ;;
-    *) echo 'Unpassendes vorhandenes Dienstkonto netgrid-deb.' >&2; exit 1 ;;
+    *) netgrid_message serviceUser; exit 1 ;;
   esac
-  [ "$(id -gn netgrid-deb)" = netgrid-deb ] && [ "$(id -u netgrid-deb)" -gt 0 ] || exit 1
+  [ "$(id -gn netgrid-deb)" = netgrid-deb ] && [ "$(id -u netgrid-deb)" -gt 0 ] || { netgrid_message serviceUser; exit 1; }
   if [ ! -e /var/lib/netgrid-server ]; then
     install -d -o netgrid-deb -g netgrid-deb -m 0750 /var/lib/netgrid-server
   fi
