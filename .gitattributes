@@ -1,4 +1,6 @@
 * text=auto
+scripts/linux/build-deb.py text eol=lf
+scripts/linux/deb/** text eol=lf
 
 .gitattributes text eol=lf
 .node-version text eol=lf

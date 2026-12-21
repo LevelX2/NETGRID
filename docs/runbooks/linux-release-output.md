@@ -664,3 +664,132 @@ passenden NETGRID-Build initialisierte leere Datenbank vornehmen. Das
 Werkzeug verweigert ein belegtes Ziel. Vor Inbetriebnahme Kontoanmeldung,
 Decks und Einstellungen prüfen. Eine neue Anmeldung ist erforderlich.
 Der Spielerdatenexport ersetzt keine Systemsicherung des VPS.
+
+## Debian-Paket für eine Neuinstallation
+
+Das Paket ist für amd64 auf Debian 12/13 und Ubuntu 22.04/24.04 mit
+systemd vorgesehen (glibc mindestens 2.35, libstdc++ aus GCC 12). Eine
+bestehende manuelle NETGRID-Installation wird nicht übernommen. Windows
+und der bisherige manuelle Linux-Updatepfad bleiben unverändert.
+
+### Aus einem geprüften Release bauen
+
+Das normale Linux-Archiv zuerst bauen und mit dem oben beschriebenen
+Release-Smoke prüfen. Die SHA-256-Prüfsumme muss aus diesem geprüften
+Build stammen. Danach das offizielle `node-v24.*-linux-x64.tar.xz` und
+die zugehörigen Node.js-Prüfsummen beschaffen. Den Eintrag gegen das vom
+Projekt signierte `SHASUMS256.txt` und vertrauenswürdig bezogene
+Node.js-Release-Schlüssel prüfen. Das Paket enthält aus der Node-
+Distribution nur das Programm und seine Lizenz, nicht npm oder
+Corepack. Bei Sicherheitsupdates mit einem geprüften Node-24-Patchstand
+neu bauen.
+
+```bash
+python3 scripts/linux/build-deb.py \
+  --release ./netgrid-linux-x64-12468-0105d48ad.tar.gz \
+  --release-sha256 '<geprüfter SHA-256 des Release-Archivs>' \
+  --node ./node-v24.24.0-linux-x64.tar.xz \
+  --node-sha256 '<geprüfter SHA-256 aus den Node.js-Prüfsummen>' \
+  --output ./deb-output
+```
+
+Für den Bau unter Linux-amd64 werden Python ab 3.11 mit
+`tarfile.data_filter`, `readelf` (binutils) und `dpkg-deb` benötigt.
+Das Werkzeug prüft beide Archive, Dateigrenzen,
+Buildvertrag, ELF-Architektur und Laufzeitbibliotheken. Es verwendet den
+Quellzeitpunkt aus `build.json`, feste Paketbesitzer und feste
+Kompression. Identische Eingaben und dieselbe dpkg/xz-Version ergeben
+dasselbe Paket. Die Debian-Paketversion bindet Linux-Build, Commit und
+Node-Version; Herkunft, Prüfsummen und Lizenzen liegen unter
+`/usr/share/doc/netgrid-server/`.
+
+### Installieren und einrichten
+
+- Der öffentliche DNS-Name muss auf den Server zeigen (A/AAAA mit
+  passender IP; TCP 80/443 freigeben). Das Paket ändert weder DNS noch
+  Firewall.
+- nginx mit HTTP-`auth_request` muss laufen und
+  `/etc/nginx/conf.d/*.conf` einbinden. Der Name darf noch nicht von
+  einem anderen Virtualhost beansprucht sein. Das Paket startet nginx
+  nicht automatisch.
+- Für den Namen ein gültiges Zertifikat samt Schlüssel in
+  `/etc/letsencrypt/live/<Domain>/` bereitstellen, etwa über das eigene
+  ACME-Verfahren oder Certbot DNS-01. Der Assistent bestellt kein
+  Zertifikat. Falls für die Erneuerung ein Webroot genutzt wird:
+  `/var/www/netgrid-package-acme` anlegen und für den bestehenden
+  ACME-Client und nginx-Erneuerungs-Hook einrichten.
+
+```bash
+sudo apt install ./netgrid-server_<Version>_amd64.deb
+sudo netgrid setup
+```
+
+Das Paket installiert zwei noch inaktive Dienste. Der Assistent fragt
+HTTPS-Domain, getrennte Loopback-Ports (Vorgabe 19124/19125), und beim
+leeren Kontenbestand Anmeldenamen, Anzeigenamen und zweimal verdeckt
+das Passwort ab. Das Passwort geht nur über eine lokale Pipe in das
+vorhandene `account-auth bootstrap`; es steht nicht in Argumenten,
+Dateien, Prozessumgebung, Protokollen oder Ausgaben. Die vorhandenen
+Kontoregeln behalten Vorrang. Ein Abbruch vor dem Bootstrap legt kein
+Konto an. Bei einer Wiederholung bleiben gespeicherte Einstellungen,
+Salt und Konten erhalten. Ein unvollständig angelegtes Konto ohne
+Passwortnachweis oder eine fehlende bereits eingerichtete Datenbank
+führt zu einem sicheren Stopp; zuerst die Datensicherung prüfen.
+
+Der Assistent prüft nginx und legt höchstens
+`/etc/nginx/conf.d/netgrid-package.conf` an. Fremde Virtualhosts
+werden nicht überschrieben. Die Vorlage übernimmt den vorhandenen
+Private-Access-Vertrag: öffentliche Anmeldung, Sitzungsprüfung vor
+Spiel und WebSocket, zusätzliche Admin-Prüfung bei Wartung und Health;
+Debug- und Gastbibliothek-Pfade bleiben gesperrt. Der Assistent prüft
+beide Loopback-Dienste und anschließend die lokale HTTPS-Anmeldung mit
+SNI und normaler Zertifikatsprüfung. Externe Erreichbarkeit anschließend
+vom Spielernetz aus testen. Wartung: **Profil → Administration →
+Backend öffnen**. Einladungen legt der Administrator wie gewohnt an.
+
+### Daten und Paketwechsel
+
+| Pfad                                     | Inhalt                                             |
+| ---------------------------------------- | -------------------------------------------------- |
+| `/usr/lib/netgrid-server/`               | Programm, eingebettetes Node und Assistent         |
+| `/etc/netgrid-server/`                   | Root-private Konfiguration und unveränderter Salt  |
+| `/var/lib/netgrid-server/`               | SQLite und Bildbestände; Dienstkonto `netgrid-deb` |
+| `/etc/nginx/conf.d/netgrid-package.conf` | Anwendungsspezifischer Virtualhost                 |
+
+Die Einheitennamen sind `netgrid-package-server.service` und
+`netgrid-package-web.service`. Der Paketserver hält eine exklusive
+Sperre in seiner Datenwurzel. Keine manuelle zweite Instanz mit
+dieser Datenbank starten. Das Paket nutzt nicht den Versionslink und
+nicht den automatischen Updater der manuellen Installation.
+Ein apt-Upgrade bei laufenden Paketdiensten wird zurückgewiesen. Vor
+einem Wechsel Daten sichern, Partien geordnet beenden, beide Dienste
+bewusst stoppen und nach dem Paketwechsel `sudo netgrid setup` für
+Prüfung und Neustart ausführen. Nach einem unterbrochenen Paketwechsel
+bleibt der Start bis zu erfolgreichem `sudo dpkg --configure -a`
+gesperrt.
+
+Konten, Salt, Konfiguration, Spiele und Bilder werden bei Entfernen und
+Purge nicht gelöscht. Beim dauerhaften Abschalten den eigenen
+nginx-Virtualhost nach Sicherung manuell deaktivieren. Die
+Paket-Entfernung lädt den gemeinsamen Proxy nicht eigenmächtig neu.
+
+### Isoliert und unprivilegiert prüfen
+
+Beide Prüfungen unter Linux mit Node 24 ausführen. Die Dateitests nutzen
+POSIX-Rechte und synchronisieren Verzeichnisse. Die Paketdateien in
+`scripts/linux/deb/` benötigen auch bei einem Windows-Checkout LF.
+
+```bash
+node --test scripts/linux/deb/setup.test.mjs
+node scripts/linux/deb/smoke.mjs ./deb-output/netgrid-server_<Version>_amd64.deb /pfad/zum/isolierten/nginx
+```
+
+Der Smoke entpackt das wirkliche `.deb`, verwendet Node aus dessen
+Payload und startet eigene Prozesse mit synthetischen Testdaten auf
+freien Loopback-Ports. Mit separatem nginx prüft er zusätzlich TLS,
+Zugriffsschutz und WebSocket; sonst meldet er die fehlende Proxyprüfung.
+Er installiert keine Hostpakete, verändert keine Hostdienste und
+verwendet keinen echten Zertifikatsschlüssel. `apt install`,
+unveränderte systemd-Units, Dienst-UID, Start nach Reboot und
+Paketverwaltung zusätzlich in einer isolierten VM mit systemd prüfen,
+je einmal für die unterstützten Zielsysteme.

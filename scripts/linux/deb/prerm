@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+case "${1-}" in
+  remove|upgrade)
+    conf=/etc/netgrid-server
+    if [ -e "$conf/ready" ]; then
+      [ ! -L /run/netgrid-package ] || exit 1
+      install -d -o root -g root -m 0700 /run/netgrid-package
+      exec 9>/run/netgrid-package/setup.lock
+      flock -n 9 || { echo 'Die NETGRID-Einrichtung läuft noch.' >&2; exit 1; }
+      marker="$conf/package-transition"
+      fresh=no
+      if [ "$1" = remove ] && [ ! -e "$marker" ]; then
+        (umask 077; set -C; : > "$marker")
+        fresh=yes
+      fi
+      abort() {
+        [ "$fresh" = no ] || rm -f -- "$marker"
+        echo 'Vor Upgrade/Entfernung NETGRID-Dienste geordnet stoppen.' >&2; exit 1
+      }
+      [ -d /run/systemd/system ] || abort
+      states=$(systemctl list-units --plain --no-legend --no-pager         --state=active,activating,reloading,deactivating,maintenance         'netgrid-package-server.service' 'netgrid-package-web.service') || abort
+      [ -z "$states" ] || abort
+    fi
+    ;;
+esac
+exit 0
