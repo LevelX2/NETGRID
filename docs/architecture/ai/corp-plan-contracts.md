@@ -476,6 +476,24 @@ und die bisherigen Einzelversuche behalten ihre eigenen Zugänge.
 Der [private Bericht](corp-decision-diagnostics.md#konkurrierende-pläne-im-simulator)
 trennt die Rangfolge, die tatsächlichen Befehle und die erneute Bindung.
 
+Der Simulator kann hier mit `developmentDiscount` zwischen 0 und 1 den
+gewöhnlichen Entwicklungsbonus abstufen. Die [Stellungsrechnung](../../../packages/ai/src/plans/corp-position-value.ts)
+verknüpft Fortschritt und Zugriff je Agenda im selben Runner-Fenster und
+gibt nur Zeitpunkt, Punkte und Zugriff weiter. In der Mehrschrittvorschau
+gehen die gemeinsamen Aktivierungskosten zuerst vom Budget ab. Noch
+fehlende Credits kosten spätere Geldklicks. Beim direkten letzten Einbau
+bleibt die volle gemeinsame Wertungsreserve aus Punkt 4 maßgeblich.
+
+Die [lineare Bewertung](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+kürzt Zeit- und Punktebeitrag proportional zum bedingten Zugriff auf
+dieses Fort. Ausgangsstellung und alle Zugenden erhalten denselben
+Maßstab. Von mehreren erreichbaren Agenden zählt die beste einzeln
+bewertete Aussicht. Fehlt der Zielbezug, bleibt die Rechnung offen.
+Die Prämien für mögliche Siege, die allgemeine Punktexposition und
+die Sperren für einen Planwechsel bleiben unverändert. Der
+[Versuch zum Entwicklungsbonus](corp-decision-diagnostics.md#entwicklungsbonus-und-schutz-der-agenda)
+ist nur im privaten Planvergleich wählbar.
+
 #### Auswahl von ICE und Wertungsfort
 
 Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)

@@ -45,6 +45,7 @@ const measuredAt = readIndex("--measured-at");
 const fixedAt = readIndex("--linear-at");
 const endingsAt = readIndex("--linear-search-at");
 const agendaAt = readIndex("--agenda-after-ice-at");
+const discount = readIndex("--development-discount");
 assert(
   fixedAt === undefined || endingsAt === undefined,
   "corp_report:multiple_linear_modes",
@@ -58,6 +59,11 @@ const orderTrial =
     : args.at(-1) === "--ice-destination"
       ? "ice_destination"
       : undefined;
+assert(
+  discount === undefined ||
+    (orderTrial === "plan_competition" && discount <= 100),
+  "corp_report:invalid_development_discount",
+);
 const standard = args.at(-1) === "--standard";
 const fundedInstallations = args.at(-1) === "--funded-installations";
 const fundingPurposes =
@@ -79,7 +85,7 @@ assert(
     (measuredAt === undefined || (!standard && !fundingPurposes)) &&
     (linearAt === undefined ||
       (!standard && !fundingPurposes && measuredAt === undefined)),
-  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
+  "usage: tsx scripts/corp-decision-report.mts <G2 start.json | B.gz | dev01 (--first-click or --draw-funding or --ice-destination or --plan-competition)> [actions] [--standard | --first-click | --draw-funding | --ice-destination | --plan-competition [--development-discount 0..100] | --funding-purposes | --funded-installations | --measured-at index | --linear-at index | --linear-search-at index | --agenda-after-ice-at index] [--hand-at index] [--development-at index]",
 );
 async function readSource(path: string) {
   if ((firstClick || orderTrial) && path === "dev01") {
@@ -224,7 +230,19 @@ function run(
     deckSnapshots,
     corpStrategyCapture: (b) => batches.push(b),
     ...(experiment ? { corpStrategyExperiment: experiment } : {}),
-    ...(orderTrial && explain ? { corpOrderTrial: { mode: orderTrial } } : {}),
+    ...(orderTrial && explain
+      ? {
+          corpOrderTrial:
+            orderTrial === "plan_competition"
+              ? {
+                  mode: orderTrial,
+                  ...(discount !== undefined
+                    ? { developmentDiscount: discount / 100 }
+                    : {}),
+                }
+              : { mode: orderTrial },
+        }
+      : {}),
     diagnosticAppliedActionCapture(d) {
       if (focus !== undefined) {
         if (d.actionIndex === 0) initial = d.stateBefore;
@@ -898,6 +916,10 @@ if (orderTrial) {
         selected,
         reason: block ?? competition?.reason,
         basis: competition?.basis,
+        originDevelopment:
+          competition && "originDevelopment" in competition
+            ? competition.originDevelopment
+            : undefined,
         unpricedDraws:
           competition && "hidden" in competition
             ? competition.hidden
@@ -996,6 +1018,9 @@ if (orderTrial) {
       ...(orderTrial === "plan_competition"
         ? {
             plans,
+            ...(discount !== undefined
+              ? { developmentDiscount: discount / 100 }
+              : {}),
             ...(equalActions < shared
               ? {
                   played: {

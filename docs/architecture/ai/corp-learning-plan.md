@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Im [gemeinsamen Planvergleich](corp-decision-diagnostics.md#konkurrierende-pläne-im-simulator) prüfen, wann der Entwicklungsbonus bei offener Agenda tragfähig ist. In `dev01` bestätigt er einen bereits gewählten, ungeschützten Einbau. Dieselbe Agenda mit und ohne finanzierbaren Schutz gegen das Halten in HQ vergleichen. |
+| Was steht jetzt an? | Im [Planvergleich](corp-decision-diagnostics.md#entwicklungsbonus-und-schutz-der-agenda) zunächst mit 50 % maximalem Abschlag weiterprüfen. Bei gleichem Gesamtwert für HQ und offenes Fort prüfen, wie gut genau diese Agenda in HQ liegt und ob sie nach einem weiteren Geldklick noch rechtzeitig wertbar ist. Eine bereits günstige Wertungsfrist darf durch Abwarten nicht verloren gehen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 

@@ -136,6 +136,111 @@ it("values one project, keeps equal endpoints tied and counts no role or progres
   expect(totals([later, project(1)]).rows[0]!.total).toBe(9);
 });
 
+it("compares protected and exposed projects separately, including the common origin", () => {
+  function pair(
+    early: number | null,
+    late: number | null,
+    reversed = false,
+  ): Board {
+    const projects = [
+      { kind: "next" as const, points: 1, access: early },
+      { kind: "second" as const, points: 3, access: late },
+    ];
+    return {
+      ...base,
+      agendas: 2,
+      nextTurn: 1,
+      secondTurn: 1,
+      attack: { ...base.attack!, remote: 1, exposure: 3, maximum: 3 },
+      horizon: {
+        draws: 3,
+        nextPoints: 1,
+        secondPoints: 3,
+        projects: reversed ? projects.reverse() : projects,
+      },
+    };
+  }
+  const before = pair(1, 0);
+  const paths = [
+    offer(before, before),
+    offer(pair(0, 1), before),
+    offer(pair(1, 0, true), before),
+  ];
+  const full = compareLinearEndings(7, paths, 0, 1);
+  expect(full.rows?.map((r) => [r.kind, r.total])).toEqual([
+    ["second", 0],
+    ["next", 8],
+    ["second", 0],
+  ]);
+  expect(full).toMatchObject({ leaders: [1] });
+  expect(full.rows?.[0]?.development).toMatchObject({ credited: 9, access: 0 });
+  expect(full.rows?.[1]?.components).toMatchObject({
+    timing: 8,
+    potential: 0,
+    exposure: 0,
+  });
+  expect(compareLinearEndings(7, paths, 0, 0)).toMatchObject({
+    leaders: [0, 1, 2],
+  });
+  expect(
+    compareLinearEndings(7, [offer(pair(null, 0)), offer({})], 0, 1).reason,
+  ).toBe("unknown_protection");
+  expect(compareLinearEndings(7, [project(1), offer({})], 0, 0.5).reason).toBe(
+    "unknown_protection",
+  );
+  for (const n of [-0.01, 1.01, Number.NaN])
+    expect(() => compareLinearEndings(7, paths, 0, n)).toThrow(
+      "corp_linear:invalid_context",
+    );
+});
+
+it("reports the safer of two equally priced projects independently of server order", () => {
+  const exposed = { kind: "next" as const, points: 2, access: 1 };
+  const guarded = { ...exposed, access: 0 };
+  const paths = [
+    [exposed, guarded],
+    [guarded, exposed],
+  ].map((projects) =>
+    offer({
+      nextTurn: 2,
+      agendas: 2,
+      horizon: { draws: 3, nextPoints: 2, secondPoints: 0, projects },
+    }),
+  );
+  const result = compareLinearEndings(7, paths, 0, 0);
+  expect(result.rows?.map((r) => r.development?.access)).toEqual([0, 0]);
+  expect(result.rows?.map((r) => r.total)).toEqual([20, 20]);
+});
+
+it("leaves a winning window and its separate threat price unchanged", () => {
+  const close = {
+    ...base,
+    points: 6,
+    nextTurn: 1,
+    agendas: 1,
+    horizon: {
+      draws: 3,
+      nextPoints: 1,
+      secondPoints: 0,
+      projects: [{ kind: "next" as const, points: 1, access: 1 }],
+    },
+    attack: {
+      ...base.attack!,
+      terminal: true,
+      remote: 1,
+      maximum: 7,
+      exposure: 7,
+    },
+  };
+  const paths = [offer(close), offer({})];
+  const direct = compareLinearEndings(7, paths, 0);
+  expect(direct.rows?.[0]).toMatchObject({
+    kind: "win_next",
+    components: { timing: 13, threat: -238 },
+  });
+  expect(compareLinearEndings(7, paths, 0, 1)).toEqual(direct);
+});
+
 it("replaces ordinary timing and potential when winning, and applies the terminal access charge once", () => {
   const win = {
     points: 5,

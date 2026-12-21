@@ -1163,12 +1163,57 @@ die Meta-Ebene den ursprünglichen Wirtschaftsplan und anschließend den
 Einbau. Alle 24 Aktionen und Zustandsprüfsummen stimmen mit der regulären
 Corp überein.
 
-Der letzte Klick zeigt zugleich die Grenze der Formel. Die Agenda erhält
-den Entwicklungsbonus trotz fehlenden Schutzes (`protected: false`).
-Der Einbau war bereits die Wahl des Zugplaners. Die Sperre gegen einen
-Wechsel zu einer ungeschützten Agenda greift deshalb nicht. Ob sich das
-Risiko lohnt, ist offen. Der kurze Lauf belegt die Auswahl und ihren
-Vollzug.
+#### Entwicklungsbonus und Schutz der Agenda
+
+Im privaten Planvergleich lässt sich der maximale Abschlag in ganzen
+Prozent von 0 bis 100 einstellen. Ohne Parameter gilt die bisherige Formel.
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts dev01 24 --plan-competition --development-discount 50
+```
+
+Der [Versuch](../../../packages/ai/src/simulation/corp-linear-comparison.ts)
+rechnet für jede erreichbare Agenda einzeln mit
+`Bonus × (1 − Abschlag × Zugriff am Zielfort)`. Die [Verteidigung](../../../packages/ai/src/corp/defense/corp-agenda-window-risk.ts)
+schätzt, wie gut der Runner bei gezieltem Angriff im nächsten Fenster
+durchkommt. Ob er angreift, bleibt offen. `development` zeigt den
+Grundwert, den bedingten Zugriff und die angerechneten Punkte. Bei einer
+Differenzrechnung steht der Ausgangswert unter `originDevelopment`.
+
+| Maximaler Abschlag | Bonus für die offene Agenda | Operation und Einbau ab Index 4 | Zwei Geldklicks | Gewählter Weg |
+| ---: | ---: | ---: | ---: | --- |
+| 0 % | 17 | +0,60 | −6 | Einbau |
+| 38 % | 10,54 | −5,86 | −6 | Einbau |
+| 39 % | 10,37 | −6,03 | −6 | Geld |
+| 50 % | 8,5 | −7,90 | −6 | Geld |
+| 100 % | 0 | −16,40 | −6 | Geld |
+
+Der Vorsprung kippt bei `6,6 / 17 ≈ 38,8 %`. Bei exaktem Gleichstand
+bleibt der bisherige Plan. Im ersten Runner-Zug von `dev01` fällt bei
+0 % und 50 % jeweils ein Punkt aus F&E. Bei 0 % stiehlt der Runner auch die
+Agenda im neuen Fort. Bei 50 % greift er stattdessen HQ an und geht dort
+leer aus. Bei 100 % sind die ersten 24 Aktionen und Zustandsprüfsummen
+dieselben wie bei 50 %.
+
+**Ein Klick später ist die Lage anders.** Nach der bereits gespielten
+Operation sind maximaler Verlust und bedingte Punktexposition beider Wege
+gleich. Der [isolierte letzte Klick](../../../packages/ai/src/simulation/corp-ice-destination.native.test.ts)
+ergibt bei vollem Abschlag sowohl für den Einbau als auch für den
+Geldklick −288. Der Planer bevorzugt bereits den Einbau. Seine Wahl
+bleibt bestehen, obwohl `protected: false` einen
+Wechsel zum Einbau sperren würde.
+
+**Warum 50 % als Versuchswert?** Damit kippt die Wahl in `dev01` und
+eine offene Agenda behält die Hälfte ihres Bonus. Ein [gezielter Run](../../../packages/ai/src/simulation/corp-draw-agenda-bonus-run.native.test.ts)
+holt dem Runner zwei Punkte. Verzichtet er in derselben offenen Stellung
+auf den Run, kann die Corp diese zwei Punkte im Folgezug selbst werten.
+Die [Probe mit zwei Forts](../../../packages/ai/src/simulation/corp-draw-agenda-bonus-target.native.test.ts)
+ergibt dieselbe Gesamtexposition von zwei Punkten, ob die früher wertbare
+Agenda offen oder geschützt liegt. Im [Vergleich mit Blink](../../../packages/ai/src/simulation/corp-agenda-development.native.test.ts)
+behält eine Agenda hinter Data Wall 2.0 ohne Brecher 20 Punkte, mit
+bedingtem Zugriff von ½ noch 15. Eine ganz offene Agenda mit gleichem
+Grundwert behielte 10. Die Gegenproben begründen eine Abstufung. Sie
+bestimmen weder ein optimales Gewicht noch eine Gewinnquote.
 
 ### Lineare Auswahl im Simulator prüfen
 
