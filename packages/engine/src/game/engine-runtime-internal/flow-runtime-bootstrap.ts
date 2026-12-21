@@ -543,6 +543,7 @@ export function configureFlowRuntimeBootstrap() {
           metadata: {
             cardTitle: definitionFor(state, cardId).title,
             optionKind: "enforce_spend_cap",
+            creditCost: 0,
           },
         })),
         ...unrezzedSpendCapSourceIds.map((cardId) => ({
@@ -554,6 +555,7 @@ export function configureFlowRuntimeBootstrap() {
           metadata: {
             cardTitle: definitionFor(state, cardId).title,
             optionKind: "rez_and_enforce_spend_cap",
+            creditCost: rezCostForCard(state, cardId),
           },
         })),
       ],
@@ -606,6 +608,8 @@ export function configureFlowRuntimeBootstrap() {
       side: "runner",
       source: `corp.start_of_run_redirect.runner_spend_cap:${run.runId}:${sourceCardId}:${serverId}`,
       prompt: "Run-Bit-Ausgabe ansagen",
+      sourceCardInstanceId: sourceCardId,
+      sourceCardDefinitionId: source.definitionId,
       presentationKey: "run_bit_spend",
       kind: "select_option",
       options: Array.from({ length: maxAnnouncement + 1 }, (_, amount) => ({

@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Obsolescence ciblée",
         rulesText:
-          "Lorsque le Runner accède à cette carte, même si elle n’est pas installée, vous pouvez payer [2] pour lui donner 1 pion Obsolescence. Ignorez cet effet dans les Archives. S’il y accède depuis la R&D, il doit vous montrer cette carte.\nLe Runner perd 1 MU par paire de pions Obsolescence.\nRunner, 1 action + [4]: Retirez 1 pion Obsolescence.",
+          "Lorsque le Runner accède à cette carte, même si elle n’est pas installée, vous pouvez payer [2] pour lui donner 1 pion Obsolescence. Ignorez cet effet dans les Archives. S’il y accède depuis la R&D, il doit vous montrer cette carte.\nLe Runner perd 1 MU par paire de pions Obsolescence.\nRunner, 1 action + [4] : Retirez 1 pion Obsolescence.",
       },
       de: {
         title: "Gezielte Obsoleszenz",
         rulesText:
-          "Beim Zugriff darfst du dem Runner für [2] 1 Obsoleszenzmarker geben, auch wenn diese Karte nicht installiert ist. Kein Effekt im Archiv. Bei Zugriff aus F&E muss er sie dir zeigen.\nJe 2 Obsoleszenzmarker hat der Runner 1 MU weniger.\nRunner, 1 Aktion + [4]: Entferne 1 Obsoleszenzmarker.",
+          "Beim Zugriff darfst du dem Runner für [2] 1 Obsoleszenzmarker geben, auch wenn diese Karte nicht installiert ist. Ignoriere den Effekt im Archiv. Bei Zugriff aus F&E muss er sie dir zeigen.\nFür je 2 Obsoleszenzmarker hat der Runner 1 MU weniger.\nRunner, 1 Aktion + [4]: Entferne 1 Obsoleszenzmarker.",
       },
     },
   },

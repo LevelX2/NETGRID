@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Search your stack for a program. Show that program to the Corp, and then bring it into your hand. Shuffle your stack afterwards.",
+      "Search your stack for a program.\nShow that program to the Corp, and then bring it into your hand.\nShuffle your stack afterwards.",
     localizations: {
       fr: {
         title: "Magasin de microcode Temple",

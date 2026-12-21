@@ -15,6 +15,7 @@ export {
   type CorpOptionalRezChoiceQuote,
   type CardToGripSearchFilter,
   type VisibleChoiceOption,
+  type CorpAardvarkInterceptionQuote,
   type CorpIceInstallChoiceQuote,
   type VisibleAgendaPurgeArchivesProtectionQuote,
   type ProgramInstallMemoryTarget,
@@ -528,15 +529,20 @@ export {
   type ServerId,
 } from "./server-ids";
 export {
+  ACCOUNT_MATCH_STATUSES,
+  isAccountMatchStatus,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
+  MATCH_LEAVE_CLOSE_CODE,
   MATCH_CHAT_TEXT_LIMIT,
   MATCH_CHAT_HISTORY_LIMIT,
 } from "./api-contracts";
 export type {
   ApiAdminInvitation,
   ApiInvitationAction,
-  ApiAccountActivePublicMatchIds,
+  ApiAccountActiveMatch,
+  ApiAccountActiveMatches,
+  ApiIssueArea,
   ApiAccountMatchHistory,
   ApiAccountMatchHistoryEntry,
   ApiAccountSeriesStatistics,
@@ -557,6 +563,8 @@ export type {
   ApiJoinMatchResponse,
   ApiLifecycleResultSummary,
   ApiLobbyChatMessage,
+  ApiMatchChatSystem,
+  ApiMatchChatEntry,
   ApiMatchChatMessage,
   ApiMatchChatRequest,
   ApiMatchChatUpdate,

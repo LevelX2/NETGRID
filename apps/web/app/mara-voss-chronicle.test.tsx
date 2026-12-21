@@ -79,7 +79,7 @@ it.each(["de", "en", "fr"] as const)(
         );
         expect(html).toContain(title);
         expect(html).toContain("3");
-        expect(html).toContain("HQ");
+        expect(html).toContain(locale === "fr" ? "QG" : "HQ");
         expect(item.title).toContain(title);
         expect(html).not.toContain(hiddenTitle);
         expect(html).not.toMatch(
@@ -115,7 +115,7 @@ it.each(["de", "en", "fr"] as const)(
           a.payload?.iceCounterSecondTargetId === f.other,
       )!;
       expect(boardCardActionLabel(view, pair, presentations, locale)).toContain(
-        "HQ",
+        locale === "fr" ? "QG" : "HQ",
       );
       expect(boardCardActionLabel(view, pair, presentations, locale)).toContain(
         hiddenTitle,

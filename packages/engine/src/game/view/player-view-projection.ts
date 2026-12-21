@@ -95,7 +95,10 @@ import {
   visibleRunnerTraceBidCapacity,
   visibleRunnerTraceSupportQuote,
 } from "./visible-runner-trace-support-quote";
-import { visibleCorpIcePostRezRunQuote } from "./visible-post-rez-run-quote";
+import {
+  visibleCorpIcePostRezRunQuote,
+  visibleInstalledFirstPaidStopRunQuote,
+} from "./visible-post-rez-run-quote";
 import {
   normalizeTraceRulesProfile,
   traceCorpBaseStrength,
@@ -222,10 +225,33 @@ export function buildPlayerViewProjection(
       const runnerFutureEncounterAugmentation = runnerSide
         ? runnerFutureEncounterAugmentationQuote(state, visibleIce)
         : undefined;
-      const effectiveRezCostQuote =
+      const baseRezCostQuote =
         side === "corp" || visibleIce.known
           ? projectInstalledCorpIceRezCost(state, id)
           : undefined;
+      const firstPaidStop =
+        side === "corp"
+          ? visibleInstalledFirstPaidStopRunQuote(
+              state,
+              id,
+              visibleIce,
+              baseRezCostQuote,
+            )
+          : undefined;
+      const effectiveRezCostQuote =
+        firstPaidStop &&
+        baseRezCostQuote?.complete &&
+        baseRezCostQuote.costKind === "variable" &&
+        baseRezCostQuote.variableParameter.kind ===
+          "paid_end_the_run_subroutines"
+          ? {
+              ...baseRezCostQuote,
+              variableParameter: {
+                ...baseRezCostQuote.variableParameter,
+                firstEndTheRunRunQuote: firstPaidStop,
+              },
+            }
+          : baseRezCostQuote;
       const effectivePostRezRunQuote =
         side === "corp" || visibleIce.known
           ? visibleCorpIcePostRezRunQuote(state, id, visibleIce)

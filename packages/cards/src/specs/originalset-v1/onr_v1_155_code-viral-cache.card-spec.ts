@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you made a successful run on HQ this turn. If the Corp forgoes actions to lose Virus counters, two counters of your choice are not removed.\n\nThe Corp may trash Code Viral Cache by taking an action to pay [5]. This trash cannot be prevented.",
+      "Install only if you made a successful run on HQ this turn.\n\nIf the Corp forgoes actions to lose Virus counters, two counters of your choice are not removed.\n\nThe Corp may spend 1 action and [5] to trash Code Viral Cache. This trash cannot be prevented.",
     localizations: {
       fr: {
         title: "Cache de code viral",

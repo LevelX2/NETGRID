@@ -25,7 +25,7 @@ export const cardSpec = {
       fr: {
         title: "Profilage des antécédents",
         rulesText:
-          "Vous ne pouvez rezzer « Profilage des antécédents » que si le Runner est tagué.\n[5]: Donnez un tag au Runner. N’utilisez cette capacité que si le Runner est tagué.\nA: Exposez une ressource cachée.",
+          "Vous ne pouvez rezzer « Profilage des antécédents » que si le Runner est tagué.\n[5] : Donnez un tag au Runner. N’utilisez cette capacité que si le Runner est tagué.\nA : Exposez une ressource cachée.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("pay_five_tag_tagged_runner"),

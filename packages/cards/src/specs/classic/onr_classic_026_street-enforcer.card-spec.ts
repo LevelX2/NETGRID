@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Straßen-Vollstrecker",
         rulesText:
-          "Zu Beginn jedes Runs auf diesen Datenfort verliert der Runner [X], wobei X seiner Anzahl an Tags entspricht.",
+          "Zu Beginn jedes Runs auf dieses Datenfort verliert der Runner [X], wobei X seiner Anzahl an Tags entspricht.",
       },
     },
   },

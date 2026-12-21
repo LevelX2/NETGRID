@@ -23,7 +23,7 @@ export const cardSpec = {
       de: {
         title: "Rusty, angehender Vandale",
         rulesText:
-          "Senke dein Handkartenlimit dauerhaft um 2: Einmal im eigenen Zug eine Aktion nur für einen Run auf HQ oder F&E erhalten. Bei Erfolg darfst du beim Zugriff eine gespeicherte Karte gratis trashen, auch eine sonst untrashbare.\nA, [2]: Mische deine Hand in den Stack und ziehe zwei Karten.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
+          "Senke dein Handkartenlimit dauerhaft um 2: Erhalte einmal in deinem Zug eine Aktion für einen Run auf HQ oder F&E. Bei Erfolg darfst du beim Zugriff eine gespeicherte Karte kostenlos trashen, auch wenn das sonst verboten ist.\nA, [2]: Mische deine Hand in den Stack und ziehe zwei Karten.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
         capabilityText: [
           {
             capabilityKey: capability,
@@ -34,7 +34,7 @@ export const cardSpec = {
       fr: {
         title: "Rusty, apprenti vandale",
         rulesText:
-          "Réduisez de 2 la taille maximale de votre main pour le reste de la partie : une fois pendant votre tour, gagnez une action utilisable uniquement pour un piratage du HQ ou de la R&D. S’il réussit, vous pouvez effacer sans frais une carte stockée à laquelle vous accédez, même si elle ne peut normalement pas être effacée.\nA, [2]: Mélangez votre main à votre pile et piochez deux cartes.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
+          "Réduisez de 2 la taille maximale de votre main pour le reste de la partie : Une fois pendant votre tour, gagnez une action utilisable uniquement pour un piratage du HQ ou de la R&D. S’il réussit, vous pouvez effacer sans frais une carte stockée à laquelle vous accédez, même si elle ne peut normalement pas être effacée.\nA, [2] : Mélangez votre main à votre pile et piochez deux cartes.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("central_stored_access_trash_and_grip_redraw"),

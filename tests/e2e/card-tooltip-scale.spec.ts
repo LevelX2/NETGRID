@@ -22,6 +22,8 @@ test.beforeAll(async () => {
         import {useState} from "react";
         import {IntlProvider} from "use-intl/react";
         import messages from "./messages/de.json";
+        import {DesktopHandFan} from "./features/game-board/DesktopHand";
+        import {useBoardCardStyles} from "./features/game-board/useBoardCardStyles";
         import {CardView} from "./features/cards/CardView";
         import {ChronicleCardTrigger} from "./features/chronicle/ChronicleCardTrigger";
         import {DeckCardTooltipTrigger} from "./features/decks/DeckCardTooltipTrigger";
@@ -30,14 +32,20 @@ test.beforeAll(async () => {
         const card = {catalogCardId: 645, title: "Mongoose", type: "ice", subtypes: [], text: "End the run.", numeric: {}};
         function Fixture() {
           const [percent, setPercent] = useState(100);
+          const {handCardsStyle, ownRigCardsStyle} = useBoardCardStyles({
+            cardHandScalePercent: 40, cardRigScalePercent: 25, cardBoardScalePercent: 25, cardZoneScalePercent: 25,
+          });
           return <IntlProvider locale="de" messages={messages} timeZone="UTC">
             <CatalogCardPresentationsProvider value={{}}>
-              <CardScaleSettingsContext.Provider value={{tooltipPercent: percent, handPercent: 100, archivePercent: 100, zonePercent: 100, boardPercent: 100, rigPercent: 100, specialZonePercent: 100}}>
+              <CardScaleSettingsContext.Provider value={{tooltipPercent: percent, handPercent: 40, archivePercent: 25, zonePercent: 25, boardPercent: 25, rigPercent: 25, specialZonePercent: 100}}>
                 <CardTooltipSettingsContext.Provider value={{mode: "image", language: "en", hoverOpenDelayMs: 300}}>
                   {[50, 100, 170].map(value => <button key={value} onClick={() => setPercent(value)}>{value}%</button>)}
-                  <div style={{width: 108, marginTop: 20}}>
+                  <div className="rigGroupCards rigGroupCardsFull" style={{...ownRigCardsStyle, marginTop: 20}}>
                     <CardView card={{...card, instanceId: "sized-ice", definitionId: 645, known: true, rezzed: true}} displayMode="placeholder" />
                   </div>
+                  <DesktopHandFan style={handCardsStyle}>
+                    <CardView card={{...card, instanceId: "hand-ice", definitionId: 645, known: true}} displayMode="placeholder" />
+                  </DesktopHandFan>
                   <ChronicleCardTrigger className="scaleChronicle" card={card} item={{id: "sized-entry", cardDetailLines: []}} displayMode="placeholder" disabled={false} title="Chronik" onClick={() => {}}>Chronik</ChronicleCardTrigger>
                   <DeckCardTooltipTrigger className="scaleDeck" card={card} detail={{...card, side: "corp", setId: "maintenance-window", setName: "Maintenance Window", collectorNumber: "645"}} cardId={645} onSelect={() => {}}>Deck</DeckCardTooltipTrigger>
                 </CardTooltipSettingsContext.Provider>
@@ -62,7 +70,8 @@ test.beforeAll(async () => {
 
 for (const width of [390, 1280]) {
   for (const [name, triggerSelector, tooltipSelector] of [
-    ["Spielbrett", '[data-testid="known-card"]', ".cardTooltip.visible"],
+    ["Spielbrett", '.rigGroupCards [data-testid="known-card"]', ".cardTooltip.visible"],
+    ["Hand", '.desktopHandFan [data-testid="known-card"]', ".cardTooltip.visible"],
     ["Chronik", ".scaleChronicle", ".chronicleCardTooltip.visible"],
     ["Deck", ".scaleDeck", ".cardTooltip.visible"],
   ]) {
@@ -85,6 +94,12 @@ for (const width of [390, 1280]) {
         else await page.addScriptTag({ content: file.text });
       }
       const tooltip = page.locator(tooltipSelector!);
+      if (name === "Spielbrett" || name === "Hand") {
+        await expect(page.locator(triggerSelector!)).toHaveCSS(
+          "width",
+          name === "Hand" ? "43px" : "27px",
+        );
+      }
       for (const percent of [50, 100, 170]) {
         await page
           .getByRole("button", { name: `${percent}%`, exact: true })

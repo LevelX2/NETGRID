@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this ice from HQ with a normal install action, you may choose any position for it on the chosen fort.\n→ Do 1 Net damage.\n→ End the run if at least 1 subroutine resolved during the encounter associated with the last ice passage completed in this run before this encounter began.\nPassing unrezzed ice or bypassing ice counts as a passage with no resolved subroutines.",
+      "When you install this ICE from HQ with a normal install action, you may choose any position for it on the chosen fort.\n→ Do 1 Net damage.\n→ End the run if at least 1 subroutine resolved during the encounter associated with the last ICE passage completed in this run before this encounter began.\nPassing unrezzed ICE or bypassing ICE counts as a passage with no resolved subroutines.",
     localizations: {
       fr: {
         title: "Auditeur",

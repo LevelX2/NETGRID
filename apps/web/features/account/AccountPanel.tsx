@@ -11,6 +11,8 @@ import {
 } from "./account-client";
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
 import { AccountEmailForm } from "./AccountEmailForm";
+import { ServerUpdate } from "./ServerUpdate";
+import { BetaAdministration } from "./BetaAdministration";
 import { RegistrationManager } from "./RegistrationManager";
 import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
 import { PortraitPicker } from "./PortraitPicker";
@@ -257,6 +259,18 @@ export function AccountPanel({
                 </a>
               </div>
             )}
+            {accountSession.accessPolicy.webUpdatesEnabled &&
+              accountSession.session?.authStrength === "password" && (
+                <ServerUpdate
+                  visible={administration.open}
+                  csrfToken={accountSession.csrfToken}
+                />
+              )}
+            {administration.open &&
+              accountSession.accessPolicy.betaAdmissionEnabled &&
+              accountSession.session?.authStrength === "password" && (
+                <BetaAdministration csrfToken={accountSession.csrfToken} />
+              )}
             <RegistrationManager
               key={accountSession.account.accountId}
               visible={administration.open}

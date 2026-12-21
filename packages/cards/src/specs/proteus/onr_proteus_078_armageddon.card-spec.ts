@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run on R&D, you may choose to give the Corp a Doom counter instead of accessing cards from R&D. Each Doom counter forces the Corp to roll a die whenever it installs a card. On a 6, the card is trashed after it is installed, and the Corp removes a Doom counter.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
+      "After each successful run on R&D, you may give the Corp a Doom counter instead of accessing cards from R&D.\n\nWhenever the Corp installs a card, it rolls a die for each Doom counter. On a 6, the Corp trashes that card and removes a Doom counter.\n\n(The Corp may remove all Virus counters at any time, but must then forgo its next three actions.)",
     localizations: {
       fr: {
         title: "Armageddon",

@@ -675,6 +675,7 @@ export function genericDefensePhase(
     value === "resolve_root_to_hq" ||
     value === "resolve_maintenance_pair_strain_repair" ||
     value === "resolve_global_ice_strain" ||
+    value === "resolve_successful_run_grip_shuffle" ||
     value === "resolve_start_subtype_strain_repair" ||
     value === "resolve_corp_maintenance" ||
     value === "resolve_ice_reserve" ||
@@ -695,6 +696,7 @@ export function genericDefensePhase(
     value === "resolve_hardware_trash" ||
     value === "resolve_subroutine_mode" ||
     value === "resolve_paid_break_countertrace" ||
+    value === "resolve_aardvark_interception" ||
     value === "resolve_runner_bad_publicity" ||
     value === "resolve_ice_protection_or_recovery" ||
     value === "recover_defense_card_from_archives" ||
@@ -706,6 +708,7 @@ export function genericDefensePhase(
     value === "rez_response" ||
     value === "activate_run_defense" ||
     value === "repair_ice_counters" ||
+    value === "purchase_paid_fort_ice_strength" ||
     value === "prepare_maintenance" ||
     value === "repair_ice_maintenance" ||
     value === "recover_exposed_agenda" ||
@@ -1445,6 +1448,7 @@ export function isValidDefenseSignal(
           (value.phase === "resolve_strength_counter_transfer" ||
           value.phase === "prepare_access_protection" ||
           value.phase === "repair_ice_counters" ||
+          value.phase === "purchase_paid_fort_ice_strength" ||
           value.phase === "prepare_maintenance" ||
           value.phase === "repair_ice_maintenance" ||
           value.iceRezReserveSourceSupport !== undefined
@@ -1625,6 +1629,23 @@ function validDefenseChoiceResolution(
         signal.actionIds.length === 1
       );
     }
+    case "resolve_aardvark_interception": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        r.kind === "aardvark_interception" &&
+        hasOnlyKeys(r, new Set([
+          "kind", "choiceId", "sourceStateVersion", "runId", "sourceId",
+          "breakerId", "iceId", "rezCredits", "selectedOptionId",
+        ])) &&
+        [r.choiceId, r.sourceId, r.breakerId, r.iceId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        knownNonNegativeInteger(r.rezCredits) &&
+        isRunId(r.runId) &&
+        (r.selectedOptionId === "rez_trash_worm" || r.selectedOptionId === "decline") &&
+        Array.isArray(signal.actionIds) && signal.actionIds.length === 1
+      );
+    }
     case "resolve_paid_break_countertrace": {
       const r = defenseRecord(resolution);
       if (
@@ -1798,6 +1819,21 @@ function validDefenseChoiceResolution(
         knownNonNegativeInteger(r.sourceStateVersion) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
+      );
+    }
+    case "resolve_successful_run_grip_shuffle": {
+      const r = defenseRecord(resolution);
+      return (
+        !!r &&
+        hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "runId", "selectedOptionId"])) &&
+        r.kind === "successful_run_grip_shuffle" &&
+        typeof r.choiceSource === "string" &&
+        r.choiceSource === `classic.indiscriminate_response_team:${r.sourceCardId}:${r.runId}:${r.sourceStateVersion}` &&
+        [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
+        ["decline", "shuffle_grip"].includes(String(r.selectedOptionId)) &&
+        isRunId(r.runId) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) && signal.actionIds.length === 1
       );
     }
     case "resolve_global_ice_strain": {

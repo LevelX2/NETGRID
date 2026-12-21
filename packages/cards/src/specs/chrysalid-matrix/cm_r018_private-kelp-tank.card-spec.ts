@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of each of your turns, if Private Kelp Tank has a bit on it, put that bit into your bit pool; otherwise, put a bit from the bank on Private Kelp Tank. If any of your other installed resources leave play, trash Private Kelp Tank.",
+      "At the start of each of your turns, if Private Kelp Tank has a credit on it, move that credit to your credit pool. Otherwise, put a credit from the bank on Private Kelp Tank.\nIf any of your other installed resources leave play, trash Private Kelp Tank.",
     localizations: {
       fr: {
         title: "Cuve privée de varech",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Privater Algentank",
         rulesText:
-          "Liegt zu Beginn deines Zuges ein Credit auf dem privaten Algentank, nimm ihn in deinen Vorrat. Andernfalls lege einen Credit aus der Bank darauf. Verlässt eine deiner anderen installierten Ressourcen das Spiel, trashe den privaten Algentank.",
+          "Liegt zu Beginn deines Zuges ein Credit auf dem privaten Algentank, nimm ihn in deinen Vorrat. Andernfalls lege einen Credit aus der Bank darauf.\nVerlässt eine deiner anderen installierten Ressourcen das Spiel, trashe den privaten Algentank.",
       },
     },
   },

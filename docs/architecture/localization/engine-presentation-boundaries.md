@@ -66,6 +66,13 @@ zusätzliche Vorratsanzeige im ausführlichen Modus unterdrückt. Die native
 Ressourcenregression prüft den Zugang von zwölf Credits bei Manipulierte
 Anlagen sowie die Auszahlung von Kredit aus Chiba in beiden Modi.
 
+Bei ICE-Rezzahlungen aus Kartenguthaben übermittelt die Engine nach der
+Abbuchung je Quelle nur die öffentliche Kartendefinition und den bezahlten
+Betrag in `corpIceRezContributionsJson`. Die Chronik nennt die Beiträge
+in Zahlungsreihenfolge und den tatsächlich verwendeten Anteil aus dem
+Creditpool. Das gilt für automatische Zahlungen und abgeschlossene Auswahlen.
+Beim Öffnen der Auswahl bleibt das ICE verdeckt.
+
 Rezzes mit Agendapunktkosten nennen den tatsächlich bezahlten Betrag aus
 `agendaPointCostPaid`. Öffentlicher Creditgewinn, Selbsttrash und die Anzahl
 weiterlaufender Zahlungsverpflichtungen gehören in den Haupteintrag und

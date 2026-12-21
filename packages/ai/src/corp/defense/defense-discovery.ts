@@ -1,8 +1,10 @@
+import { assessPaidFortIceStrength } from "./paid-fort-ice-strength-plan";
 import { iceRedistributionOperationSignal } from "./ice-redistribution-operation";
 import { selectiveVirusRemovalPlan } from "./selective-virus-removal";
 import { runnerBadPublicityDefenseSignal } from "./runner-bad-publicity-response";
 import { corpIceProtectionAndRecoverySignals } from "./installed-ice-trash-protection";
 import { corpPaidBreakCountertraceSignals } from "./paid-break-countertrace";
+import { corpAardvarkInterceptionSignals } from "./aardvark-interception";
 import { temporaryNamedIceRezSignal } from "./temporary-named-ice-rez";
 import { partitionTrashProtectionSignal } from "./partition-trash-protection";
 import { innermostHqIceOperationDefenseSignal } from "./innermost-hq-ice-operation";
@@ -105,6 +107,7 @@ import { corpRootToHqSignal } from "./root-to-hq";
 import { corpMaintenancePairStrainRepairSignal } from "./maintenance-pair-strain-repair";
 import { corpStartSubtypeStrainRepairSignal } from "./start-subtype-strain-repair";
 import { corpSuccessfulRunIceStrainSignal } from "./successful-run-ice-strain";
+import { corpSuccessfulRunGripShuffleSignal } from "./successful-run-grip-shuffle";
 import {
   isStoredAccessLimitSource,
   storedAccessLimitPreparationSignal,
@@ -1033,6 +1036,7 @@ export function buildCorpDefenseNeeds({
         corpEncounterAugmentationSignal(input, candidates),
         corpRootToHqSignal(input, candidates),
         corpSuccessfulRunIceStrainSignal(input, candidates),
+        corpSuccessfulRunGripShuffleSignal(input, candidates),
         corpMaintenancePairStrainRepairSignal(input, candidates),
         corpStartSubtypeStrainRepairSignal(input, candidates),
         corpMaintenanceChoiceSignal(input, candidates),
@@ -1056,10 +1060,17 @@ export function buildCorpDefenseNeeds({
       ...corpSubroutineModeDefenseSignals(input, candidates),
       ...corpPaidRunSubroutineDefenseSignals(input, candidates),
       ...corpPaidBreakCountertraceSignals(input, candidates),
+      ...corpAardvarkInterceptionSignals(input, candidates),
       ...corpCriticalPathChoiceSignal(input, candidates),
       ...runnerBadPublicityDefenseSignal(input, candidates),
       ...corpIceProtectionAndRecoverySignals(input, candidates),
       ...corpScoredIceInstallDefenseSignals(input, candidates),
+      ...candidates.flatMap((candidate) => {
+        const assessed = assessPaidFortIceStrength(
+          input, candidate, scoreProjects, centralDefenseAllocation,
+        );
+        return assessed?.signal ? [assessed.signal] : [];
+      }),
     ]);
   const genuineCurrentDefenseThreat = mergedDefenseNeeds.some(
     (signal) =>

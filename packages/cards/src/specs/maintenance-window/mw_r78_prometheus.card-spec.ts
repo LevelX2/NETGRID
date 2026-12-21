@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 credit: Break 1 subroutine of any ice.\n\n1 credit: +2 strength for this encounter.\n\nIf you used Prometheus to break every subroutine of a piece of ice, at the end of the encounter put 1 wear counter each on that ice and on Prometheus.\n\nPrometheus has −1 strength for each wear counter on it.",
+      "1 credit: Break 1 subroutine of any ICE.\n\n1 credit: +2 strength for this encounter.\n\nIf you used Prometheus to break every subroutine of a piece of ice, at the end of the encounter put 1 wear counter each on that ICE and on Prometheus.\n\nPrometheus has −1 strength for each wear counter on it.",
     localizations: {
       fr: {
         title: "Prométhée",

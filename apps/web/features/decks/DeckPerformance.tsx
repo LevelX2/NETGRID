@@ -9,18 +9,13 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { standardDeckName } from "../../i18n/standard-deck-names";
 import { useLocale, useTranslations } from "use-intl/react";
 import {
   ChartColumn,
   Bot,
   UserRound,
-  ChevronDown,
   X,
-  Coins,
-  ChevronsRight,
-  Timer,
-  Activity,
-  Target,
   ChartNoAxesColumn,
   RotateCw,
 } from "lucide-react";
@@ -28,7 +23,7 @@ import type {
   DeckPerformanceProfile as Profile,
   DeckPerformanceResponse,
 } from "@netgrid/shared";
-import { formatPerformanceReading } from "../results/deck-performance-presentation";
+import { PerformanceBars } from "./PerformanceBars";
 import { accountRequest } from "../account/account-client";
 import type { StandardDeck } from "../account/account-deck-client";
 import { useModalFocus } from "../app-shell/useModalFocus";
@@ -54,6 +49,7 @@ export function DeckPerformanceButton({
   slot?: boolean;
   disabled?: boolean;
 }) {
+  const locale = useLocale();
   const library = useContext(DeckPerformanceContext);
   const t = useTranslations("Decks.performance");
   const [host, setHost] = useState<HTMLElement | null>(null);
@@ -61,6 +57,7 @@ export function DeckPerformanceButton({
     ? library?.standards.find((d) => d.standardDeckId === id)
     : library?.personal.find((d) => d.deckId === id);
   if (!library || !deck) return null;
+  const displayName = standard ? standardDeckName(id, locale) : deck.name;
   const close = () => setHost(null);
   return (
     <>
@@ -74,7 +71,7 @@ export function DeckPerformanceButton({
         disabled={disabled}
         title={slot ? undefined : t("title")}
         data-deck-help={slot ? "" : undefined}
-        aria-label={t("open", { deck: deck.name })}
+        aria-label={t("open", { deck: displayName })}
         onClick={(e) => {
           e.currentTarget.focus();
           setHost(
@@ -93,6 +90,7 @@ export function DeckPerformanceButton({
           <PerformanceDialog
             key={JSON.stringify([library.session, standard, id])}
             deck={deck}
+            displayName={displayName}
             library={library}
             onDismiss={close}
           />,
@@ -104,10 +102,12 @@ export function DeckPerformanceButton({
 
 function PerformanceDialog({
   deck,
+  displayName,
   library,
   onDismiss,
 }: {
   deck: StandardDeck | EditableDeck;
+  displayName: string;
   library: Library;
   onDismiss(): void;
 }) {
@@ -132,7 +132,7 @@ function PerformanceDialog({
   return (
     <DeckPerformanceFrame
       side={deck.side}
-      name={deck.name}
+      name={displayName}
       subtitle={
         <>
           {standard ? t("standard") : t("own")} · {t(deck.side)} ·{" "}
@@ -296,13 +296,6 @@ function PerformanceLoad({ query }: { query: string }) {
   return <DeckPerformanceReadings profiles={data} />;
 }
 
-export const deckPerformanceMeasures = [
-  ["economy", Coins],
-  ["throughput", ChevronsRight],
-  ["tempo", Timer],
-  ["flow", Activity],
-  ["effectiveness", Target],
-] as const;
 export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
   const t = useTranslations("Decks.performance");
   const [pilot, setPilot] = useState<Profile["controller"]>(
@@ -335,77 +328,18 @@ export function DeckPerformanceReadings({ profiles }: { profiles: Profile[] }) {
         </div>
       </div>
       {p ? (
-        <DeckPerformanceProfileReadings key={p.controller} profile={p} />
+        <PerformanceBars
+          key={p.controller}
+          profile={p}
+          current={null}
+          compare={false}
+        />
       ) : (
         <div className="performanceNotice" role="status">
           <ChartNoAxesColumn size={25} />
           <b>{t("empty")}</b>
           {t(pilot === "ai" ? "noAi" : "noHuman")}
         </div>
-      )}
-    </>
-  );
-}
-
-function DeckPerformanceProfileReadings({ profile: p }: { profile: Profile }) {
-  const t = useTranslations("Decks.performance");
-  const locale = useLocale();
-  const [detail, setDetail] = useState<string | null>(null);
-  return (
-    <>
-      <div className="performanceReadings">
-        {deckPerformanceMeasures.map(([key, Icon]) => {
-          const value = p[key];
-          const missing =
-            key === "economy"
-              ? p.missingEconomy
-              : key === "flow"
-                ? p.missingFlow
-                : 0;
-          const note = missing
-            ? t("coverage", { valid: p.games - missing, total: p.games })
-            : key === "tempo" && p.neverStarted
-              ? t("never", { count: p.neverStarted })
-              : null;
-          const number =
-            value === null
-              ? null
-              : formatPerformanceReading(locale, key, value);
-          return (
-            <div className="performanceMeasure" key={key}>
-              <button
-                type="button"
-                aria-expanded={detail === key}
-                onClick={() => setDetail(detail === key ? null : key)}
-              >
-                <span className="performanceSymbol">
-                  <Icon size={18} />
-                </span>
-                <span>
-                  <b>{t(`${key}.name`)}</b>
-                  <small>{t(`${key}.unit`)}</small>
-                </span>
-                <span className="performanceValue">
-                  {number === null ? (
-                    <span aria-label={t("unavailable")}>—</span>
-                  ) : key === "tempo" ? (
-                    t("turn", { value: number })
-                  ) : key === "flow" ? (
-                    number + " %"
-                  ) : (
-                    number
-                  )}
-                  {note && <small>{note}</small>}
-                </span>
-                <ChevronDown size={14} aria-hidden="true" />
-              </button>
-              {detail === key ? <p>{t(`${key}.help`)}</p> : null}
-            </div>
-          );
-        })}
-      </div>
-      {p.games < 5 && (
-        <small className="performanceSampleHint">{t("smallSample")}</small>
       )}
     </>
   );

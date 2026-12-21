@@ -46,13 +46,32 @@ export function applySuccessfulRunEndCreditTriggers(
   let gainedCredits = 0;
   const sourceDefinitionIds: CardDefinitionId[] = [];
   for (const sourceId of karlSources) {
+    const definition = host.cards.definitionFor(sourceId);
     const implementation = uniqueDirectLongtailImplementationForDefinition(
-      host.cards.definitionFor(sourceId).id,
+      definition.id,
     );
     if (implementation?.kind !== "successful_run_end_credit_resource") continue;
+    const before = host.state.runner.credits;
     host.credits.gainRunner(implementation.amount);
-    gainedCredits += implementation.amount;
-    sourceDefinitionIds.push(host.cards.definitionFor(sourceId).id);
+    const credited = host.state.runner.credits - before;
+    if (credited <= 0) continue;
+    gainedCredits += credited;
+    sourceDefinitionIds.push(definition.id);
+    if (legalAction) {
+      legalAction.resolvedEffects = [
+        ...(legalAction.resolvedEffects ?? []),
+        {
+          effectId: `run-end-credit.${host.state.stateVersion}.${sourceId}`,
+          kind: "gain_credits",
+          visibility: "public",
+          side: "runner",
+          reason: "successful_run_end_credit_resource",
+          amount: credited,
+          sourceDefinitionId: definition.id,
+          sourceTitle: definition.title,
+        },
+      ];
+    }
   }
   if (gainedCredits > 0 && legalAction) {
     legalAction.payload = {

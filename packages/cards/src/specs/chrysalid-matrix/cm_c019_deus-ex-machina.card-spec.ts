@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you rez Deus Ex Machina, pay [X] to put X Deus counters on it. X must be greater than 1. Remove a Deus counter after each encounter with Deus Ex Machina. If you cannot, trash Deus Ex Machina; that trashing cannot be prevented. At the start of each encounter with Deus Ex Machina, roll X dice. If you rolled at least a 1 or a 2 in this way, end the run.\n→ Pay [1] to end the run.",
+      "When you rez Deus Ex Machina, pay [X] to put X Deus counters on it. X must be greater than 1. After each encounter, remove a Deus counter from this ice. If you cannot, trash this ice. This cannot be prevented.\nAt the start of each encounter with this ice, roll X dice. If any die shows a 1 or 2, end the run.\n→ Pay [1] to end the run.",
     localizations: {
       fr: {
         title: "Deus Ex Machina",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Deus ex Machina",
         rulesText:
-          "Zahle beim Rezzen [X] für X Deus-Marker auf diesem ICE (X > 1). Entferne nach jeder Begegnung einen davon. Geht das nicht, trashe dieses ICE unverhinderbar.\nWirf zu Beginn jeder Begegnung X Würfel. Bei mindestens einer 1 oder 2 endet der Run.\n→ Zahle [1], um den Run zu beenden.",
+          "Zahle beim Rezzen [X] und lege X Deus-Marker auf dieses ICE. X muss größer als 1 sein. Entferne nach jeder Begegnung einen davon. Kannst du das nicht, trashe dieses ICE. Das lässt sich nicht verhindern.\nWirf zu Beginn jeder Begegnung X Würfel. Bei mindestens einer 1 oder 2 endet der Run.\n→ Zahle [1], um den Run zu beenden.",
       },
     },
   },

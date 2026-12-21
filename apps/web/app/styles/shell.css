@@ -243,6 +243,37 @@
   filter: drop-shadow(0 0 10px rgb(122 216 255 / 0.38));
 }
 
+.topbarConnection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  max-width: 100%;
+}
+
+#match-topbar > .topbarConnection {
+  margin-left: 0;
+}
+
+#match-topbar > :is(.serverOverviewNotice, .serverOverviewPanel, .serverOverviewInterrupted) {
+  order: 1;
+}
+
+@media (min-width: 721px) {
+  #match-topbar {
+    justify-content: flex-end;
+  }
+
+  #match-topbar > .topbarStatusGroup {
+    margin-right: auto;
+  }
+}
+
+#match-topbar > .matchRailControls {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
 .topbarMeta {
   min-width: 0;
   display: flex;

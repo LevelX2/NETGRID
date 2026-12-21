@@ -1,41 +1,41 @@
 "use client";
 import { useLocale, useTranslations } from "use-intl/react";
-import { Play } from "lucide-react";
-import type { PublicMatchEntry } from "../../lib/client-api";
+import { DoorOpen, Play } from "lucide-react";
+import type { ApiAccountActiveMatch } from "@netgrid/shared";
 import { formatAppDateTime } from "../../i18n/format";
-import {
-  filterAndSortPublicMatches,
-  publicMatchParticipants,
-} from "./public-games-model";
 
 export function ContinueGames({
-  matches: entries,
-  ownedIds,
+  matches,
   pending,
   onResume,
   onAll,
   error,
   loading,
 }: {
-  matches: PublicMatchEntry[];
-  ownedIds: ReadonlySet<string>;
+  matches: ApiAccountActiveMatch[];
   pending: string | null;
-  onResume(entry: PublicMatchEntry): void;
+  onResume(entry: ApiAccountActiveMatch): void;
   onAll?: (() => void) | undefined;
   error?: string | undefined;
   loading: boolean;
 }) {
-  const matches = filterAndSortPublicMatches(
-    entries.filter((e) => ownedIds.has(e.matchId)),
-    "active",
-  );
+  const access = useTranslations("MatchStart.access");
   const t = useTranslations("Games.public");
   const recent = useTranslations("Games.recent");
+  const status = useTranslations("MatchStart.resume.status");
   const locale = useLocale();
   if (onAll && !matches.length && !error) return null;
   return (
     <section className="continueGames">
-      <h3>{recent(onAll ? "latest" : "running")}</h3>
+      <h3>
+        {recent(
+          !onAll
+            ? "running"
+            : matches[0]?.status === "active"
+              ? "latest"
+              : "latestLobby",
+        )}
+      </h3>
       {error ? (
         <p role="status">{error}</p>
       ) : !matches.length ? (
@@ -44,12 +44,26 @@ export function ContinueGames({
         (onAll ? matches.slice(0, 1) : matches).map((entry) => (
           <div key={entry.matchId} className="continueGame">
             <div>
+              {entry.status !== "active" && (
+                <div className="continueLobbyStatus">
+                  {entry.status === "pending"
+                    ? recent("waitingForPlayer")
+                    : status(entry.status)}
+                </div>
+              )}
               <strong>
-                {publicMatchParticipants(entry)
-                  .map((p) => p.displayName + " (" + t(`side.${p.side}`) + ")")
+                {(["runner", "corp"] as const)
+                  .map((side) => {
+                    const name = entry.participantNames[side]?.trim();
+                    if (entry.status !== "active") return name;
+                    const label = t(`side.${side}`);
+                    return name ? `${name} (${label})` : label;
+                  })
+                  .filter(Boolean)
                   .join(" · ")}
               </strong>
               <div>
+                {!entry.isPublic && `${access("private")} · `}
                 {t(`matchMode.${entry.matchMode}`)} ·{" "}
                 {t("updated", {
                   date: formatAppDateTime(entry.updatedAt, locale, {
@@ -68,8 +82,19 @@ export function ContinueGames({
               disabled={pending !== null}
               onClick={() => onResume(entry)}
             >
-              <Play size={16} aria-hidden="true" />
-              {t(pending === entry.matchId ? "rejoining" : "rejoin")}
+              {entry.status === "active" ? (
+                <>
+                  <Play size={16} aria-hidden="true" />
+                  {t(pending === entry.matchId ? "rejoining" : "rejoin")}
+                </>
+              ) : (
+                <>
+                  <DoorOpen size={16} aria-hidden="true" />
+                  {recent(
+                    pending === entry.matchId ? "openingLobby" : "openLobby",
+                  )}
+                </>
+              )}
             </button>
           </div>
         ))

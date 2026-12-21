@@ -72,7 +72,7 @@ it.each(
       {
         de: "vertauscht zwei installierte ICE",
         en: "swaps two installed pieces of ICE",
-        fr: "échange deux ICE installés",
+        fr: "échange deux glaces installées",
       }[locale],
     );
   },

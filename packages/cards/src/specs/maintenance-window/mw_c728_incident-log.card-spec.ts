@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain 2 credits.\nIf at least 1 of your ice has a strain counter, you may then initiate Trace 3. If that trace is successful, give the Runner 1 tag.",
+      "Gain 2 credits.\nIf at least 1 of your ICE has a wear counter, you may then initiate Trace 3. If that trace is successful, give the Runner 1 tag.",
     localizations: {
       fr: {
         title: "Journal des incidents",

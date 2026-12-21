@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -97,7 +98,7 @@ it.each(["de", "en", "fr"] as const)(
           if (!result) continue;
           expect(html.match(/class="turnActionBadge /g)).toHaveLength(1);
           expect(html).toContain('<span aria-hidden="true">2</span>');
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).toContain(titles[698]!.title);
           expect(text).toContain(result.replace(/\.$/u, ""));
           const gain = walls.engine.abilities[0]!.effects.find(

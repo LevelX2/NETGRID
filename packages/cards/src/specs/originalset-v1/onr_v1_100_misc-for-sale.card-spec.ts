@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Trash any number of your installed cards. Gain [3] for each card trashed in this way.",
+      "Trash any number of your installed cards.\nGain [3] for each card trashed in this way.",
     localizations: {
       fr: {
         title: "divers.à-vendre",

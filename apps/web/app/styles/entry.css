@@ -1,5 +1,6 @@
 /* Shared panels at the start screen and beside an active game. */
-.workspaceSurface {
+.workspaceSurface,
+.startLobbyPanel {
   --start-accent: #65e9ce;
   --start-highlight: #143f44;
   --start-panel: #0c202a;
@@ -9,7 +10,7 @@
   --start-action-text: #04242b;
 }
 
-:root[data-theme="white"] .workspaceSurface {
+:root[data-theme="white"] :is(.workspaceSurface, .startLobbyPanel) {
   --start-accent: #006a70;
   --start-highlight: #cdf6ee;
   --start-panel: #edf7f8;
@@ -187,7 +188,29 @@
     overflow-wrap: anywhere;
   }
 }
+@media (width > 940px) {
+  .entryTabs:has(.playerIdentity) {
+    width: min(1100px, 100%);
+    grid-template-columns: repeat(6, minmax(max-content, 1fr)) minmax(0, 1.65fr);
+  }
+  .entryTab:has(.playerIdentity) {
+    white-space: nowrap;
+  }
+  .entryTab .playerIdentity {
+    padding-inline-end: 10px;
+    border-inline-end: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  }
+}
 @media (max-width: 940px) {
+  .entryTab .playerIdentity {
+    --portrait-size: 20px;
+  }
+  .entryTab .playerIdentity bdi {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
   .entryTabs .entryTab {
     flex-direction: column;
     gap: 3px;

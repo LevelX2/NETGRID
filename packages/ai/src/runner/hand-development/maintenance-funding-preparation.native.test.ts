@@ -1,3 +1,7 @@
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import type { RunnerCoverageGapSignal } from "../../plans/runner-coverage-contracts";
+import { runnerActionDispositions } from "../../runtime/plan-first/runner-dispositions";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { currentMaintenanceFundingPreparations } from "../../actions/runner-normal-maintenance-preparation-facts";
 import { afterEach, expect, it } from "vitest";
 import {
@@ -10,7 +14,12 @@ import {
   buildMatchPlayerOffer,
   getPlayerView,
 } from "@netgrid/engine";
-import { runnerMaintenancePayment, type GameState, type LegalAction, type DeckDefinition } from "@netgrid/shared";
+import {
+  runnerMaintenancePayment,
+  type GameState,
+  type LegalAction,
+  type DeckDefinition,
+} from "@netgrid/shared";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
 import {
   toRunnerTurnFromCorpMain,
@@ -300,6 +309,80 @@ it("uses the same funding setup for an installed breaker without a draw reward",
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(state));
 });
+it("keeps a native Kit install executable for the bound Coverage repair without a Defense need", () => {
+  const f = restorationFixture();
+  const i = input(f.state);
+  const offered = i.legalActions.find(
+    (action) => action.type === "install_card" && action.source === f.source,
+  )!;
+  expect(currentMaintenanceFundingPreparations(i, offered)).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ targetCardId: f.target }),
+    ]),
+  );
+  const candidates = buildActionSemanticCandidates({
+    legalActions: i.legalActions,
+    observerSide: "runner",
+    stateVersion: i.playerView.stateVersion,
+    visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(
+      i.playerView,
+    ),
+  });
+  const gap = {
+    gapId: "coverage:exact-maintenance-sentry",
+    requiredRole: "breaker_sentry",
+    priorityClass: "P4",
+    evidenceCode: "native_repair_preparation_test",
+    deckHasAnswer: false,
+    answerInHand: false,
+    preparationActionIds: [offered.actionId],
+    fundingActionIds: [],
+    directSearchActionIds: [],
+    searchEngineSetupActionIds: [],
+    drawForAnswerActionIds: [],
+  } satisfies RunnerCoverageGapSignal;
+  const classify = (currentGap: RunnerCoverageGapSignal) =>
+    runnerActionDispositions(
+      i,
+      candidates,
+      {
+        creditBanks: [],
+        recurringEconomy: [],
+        resourceLifecycle: [],
+        shellTradersPipelines: [],
+        runWindows: [],
+        developments: [],
+        coverageGaps: [currentGap],
+        centralPressure: [],
+        remoteContests: [],
+        installedAgendaScores: [],
+        installedCardLiquidationChoices: [],
+        fundingNeeds: [],
+        defense: {
+          activeTags: 0,
+          forgoUnsafeRunCapacity: false,
+          handBufferActionIds: [],
+          defenseSupportRejectedInstallActionIds: [offered.actionId],
+        },
+      } as never,
+      [],
+      [],
+      () => undefined,
+    ).filter((entry) => entry.actionId === offered.actionId);
+  const defenseDeferral = expect.objectContaining({
+    ownerModuleId: "runner.defense_and_recovery",
+    evidenceCode:
+      "runner_defense_support_install_deferred_no_current_need_or_constraint",
+  });
+  expect(classify(gap)).not.toContainEqual(defenseDeferral);
+  expect(classify({ ...gap, preparationActionIds: [] })).toContainEqual(
+    defenseDeferral,
+  );
+  expect(classify({ ...gap, requiredRole: "breaker_wall" })).toContainEqual(
+    defenseDeferral,
+  );
+});
+
 it("quotes the restored continuing-derez function after the whole funded repair prefix", () => {
   const f = restorationFixture();
   const action = getLegalActions(f.state, "runner").find(
@@ -334,16 +417,21 @@ it("does not add funding setup when the same useful function already has a cheap
   const f = restorationFixture();
   delete f.state.cardInstances[f.target]!.maintenance;
   const installed = f.source;
-  f.state = apply(f.state, getLegalActions(f.state, "runner").find(
-    (a) => a.type === "install_card" && a.source === installed,
-  )!);
+  f.state = apply(
+    f.state,
+    getLegalActions(f.state, "runner").find(
+      (a) => a.type === "install_card" && a.source === installed,
+    )!,
+  );
   f.source = moveRunnerCardCopyToGrip(f.state, 715);
   const i = input(f.state),
     e = evaluateRunnerHandDevelopment({ input: i }).find(
       (e) => e.cardInstanceId === f.source,
     )!;
   const direct = i.legalActions.find(
-    (a) => a.type === "repair_card" && a.source === f.derez &&
+    (a) =>
+      a.type === "repair_card" &&
+      a.source === f.derez &&
       runnerMaintenancePayment(a)?.poolCredits === 0,
   );
   expect(direct).toBeDefined();
@@ -351,7 +439,9 @@ it("does not add funding setup when the same useful function already has a cheap
   expect(e.installPreparation).toBeUndefined();
   expect(e.currentNeed).toBe("none");
   const d = chooseAiAction(i);
-  expect(i.legalActions.find((a) => a.actionId === d.actionId)?.source).not.toBe(f.source);
+  expect(
+    i.legalActions.find((a) => a.actionId === d.actionId)?.source,
+  ).not.toBe(f.source);
 });
 
 it.each(["frame_version", "receiver", "funding_amount", "function_source"])(

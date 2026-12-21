@@ -10,12 +10,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Uninstall two of your installed programs and shuffle them into your stack. Then search your stack for a program and gain [2], which you may use only to install that program. Install that program, if you can; otherwise, shuffle it to your stack. Shuffle your stack afterwards. Return to the bank any of the [2] you did not spend.",
+      "Uninstall two of your installed programs and shuffle them into your stack. Then search your stack for a program and gain [2], which you may use only to install that program. Install that program, if you can; otherwise, shuffle it into your stack. Shuffle your stack afterwards. Return to the bank any of the [2] you did not spend.",
     localizations: {
       fr: {
         title: "Code source recombinant",
         rulesText:
-          "Désinstallez deux de vos programmes installés et mélangez-les à votre pile. Cherchez ensuite un programme dans votre pile et gagnez [2], utilisables uniquement pour installer ce programme. Installez-le si vous le pouvez ; sinon, mélangez-le à votre pile. Mélangez ensuite votre pile. Rendez à la banque la part non dépensée des [2].",
+          "Désinstallez deux de vos programmes installés et mélangez-les à votre pile. Cherchez ensuite un programme dans votre pile et gagnez [2], utilisables uniquement pour installer ce programme. Installez-le si vous le pouvez. Sinon, mélangez-le à votre pile. Mélangez ensuite votre pile. Rendez à la banque la part non dépensée des [2].",
       },
       de: {
         title: "Rekombinanter Quellcode",

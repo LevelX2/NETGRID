@@ -594,66 +594,56 @@
   height: 15px;
 }
 
-.cardSetBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  max-width: 42px;
-  min-width: 22px;
-  min-height: 15px;
-  margin-top: 3px;
-  padding: 1px 4px;
-  border: 1px solid color-mix(in srgb, var(--text), transparent 78%);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--section-bg), black 18%);
-  color: color-mix(in srgb, var(--text), white 8%);
-  box-shadow: 0 2px 5px rgb(0 0 0 / 0.18);
-  font-size: 8px;
-  font-weight: 800;
-  letter-spacing: 0;
-  line-height: 1.1;
-  overflow: hidden;
+.cardSetSymbol {
+  display: block;
+  width: 20px;
+  height: auto;
+  aspect-ratio: 1;
+  flex: none;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.75));
   pointer-events: none;
-  text-align: center;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
-.cardImageSetBadge {
+.card.textCard > .cardSetSymbol {
+  width: calc(17px * var(--text-card-scale));
+}
+
+.card.compactCard > .cardSetSymbol {
+  width: clamp(7px, 14%, 14px);
+}
+
+.cardImageFace {
+  display: contents;
+}
+
+.cardTooltipFace {
+  position: relative;
+  display: block;
+}
+
+:is(.card.withImage, .deckCardThumb, .cardTooltipFace, .chronicleCardImageFrame) {
+  --set-symbol-width: clamp(min(18%, 10px), 12%, 40px);
+}
+
+:is(.cardImageFace, .deckCardThumb, .cardTooltipFace, .chronicleCardImageFrame)
+  > .cardSetSymbol {
   position: absolute;
-  top: clamp(13px, 16cqw, 64px);
-  left: clamp(2px, 2cqw, 8px);
   z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  max-width: clamp(24px, 15cqw, 54px);
-  min-width: clamp(14px, 6.5cqw, 24px);
-  min-height: clamp(8px, 4.4cqw, 16px);
-  padding: clamp(1px, 0.35cqw, 2px) clamp(2px, 1.15cqw, 5px);
-  border: 1px solid rgb(238 222 180 / 0.55);
-  border-radius: clamp(2px, 0.9cqw, 4px);
-  background: rgb(18 23 30 / 0.78);
-  color: #f7efdc;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-  font-size: clamp(5px, 2.35cqw, 10px);
-  font-weight: 850;
-  letter-spacing: 0;
-  line-height: 1.05;
-  overflow: hidden;
-  pointer-events: none;
-  text-align: center;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
-  white-space: nowrap;
+  right: 8%;
+  bottom: var(--set-symbol-bottom, 49%);
+  width: var(--set-symbol-width);
 }
 
-.card.compactCard .cardSetBadge {
-  max-width: 36px;
-  min-height: 13px;
-  margin-top: 2px;
-  font-size: 7px;
+.cardSetSymbol[data-split-ice] {
+  --set-symbol-bottom: 6.5%;
+}
+
+.cardSetSymbol[data-short-art] {
+  --set-symbol-bottom: 60%;
+}
+
+.cardImageFace:has(> .cardSetSymbol:not([data-split-ice])) ~ .cardBadgeLayout {
+  right: calc(10% + var(--set-symbol-width));
 }
 
 .cardTappedBadge {
@@ -730,12 +720,8 @@
   display: none;
 }
 
-.card.hiddenBack .cardSetBadge,
-.card.hidden .cardSetBadge,
 .card.hiddenBack .cardTappedBadge,
-.card.hidden .cardTappedBadge,
-.card.hiddenBack .cardImageSetBadge,
-.card.hidden .cardImageSetBadge {
+.card.hidden .cardTappedBadge {
   display: none;
 }
 
@@ -817,38 +803,38 @@
   z-index: 4;
   left: calc(-5px * var(--lane-card-scale, 1));
   top: calc(-5px * var(--lane-card-scale, 1));
-  min-width: calc(20px * var(--lane-card-scale, 1));
-  height: calc(20px * var(--lane-card-scale, 1));
-  font-size: calc(11px * var(--lane-card-scale, 1));
+  min-width: max(14px, calc(20px * var(--lane-card-scale, 1)));
+  height: max(14px, calc(20px * var(--lane-card-scale, 1)));
+  font-size: max(8px, calc(11px * var(--lane-card-scale, 1)));
 }
 
 .lane .runPositionMarker {
-  width: calc(26px * var(--lane-card-scale, 1));
-  height: calc(26px * var(--lane-card-scale, 1));
+  width: max(18px, calc(26px * var(--lane-card-scale, 1)));
+  height: max(18px, calc(26px * var(--lane-card-scale, 1)));
 }
 
 .lane .cardViewMarker {
   top: calc(6px * var(--lane-card-scale, 1));
   right: calc(6px * var(--lane-card-scale, 1));
-  width: calc(26px * var(--lane-card-scale, 1));
-  height: calc(26px * var(--lane-card-scale, 1));
+  width: max(18px, calc(26px * var(--lane-card-scale, 1)));
+  height: max(18px, calc(26px * var(--lane-card-scale, 1)));
 }
 
 .lane .runPositionMarker svg,
 .lane .cardViewMarker svg {
-  width: calc(14px * var(--lane-card-scale, 1));
-  height: calc(14px * var(--lane-card-scale, 1));
+  width: max(10px, calc(14px * var(--lane-card-scale, 1)));
+  height: max(10px, calc(14px * var(--lane-card-scale, 1)));
 }
 
 .lane .cardActionMarker {
   bottom: calc(4px * var(--lane-card-scale, 1));
-  width: calc(20px * var(--lane-card-scale, 1));
-  height: calc(18px * var(--lane-card-scale, 1));
+  width: max(14px, calc(20px * var(--lane-card-scale, 1)));
+  height: max(13px, calc(18px * var(--lane-card-scale, 1)));
 }
 
 .lane .cardActionMarker svg {
-  width: calc(10px * var(--lane-card-scale, 1));
-  height: calc(10px * var(--lane-card-scale, 1));
+  width: max(7px, calc(10px * var(--lane-card-scale, 1)));
+  height: max(7px, calc(10px * var(--lane-card-scale, 1)));
 }
 
 .lane .iceModifierBadge {
@@ -1111,6 +1097,14 @@
   position: absolute;
   inset: -13px -14px;
   border-radius: 14px;
+}
+
+/* Leave the upper part of small cards available for hover and selection. */
+.lane .cardActionMarker::before,
+.rigGroupCards .cardActionMarker::before {
+  --slot-width: var(--rig-group-card-width, calc(108px * var(--lane-card-scale, 1)));
+  inset: clamp(-13px, calc(14px - var(--slot-width) / 2), 0px)
+    clamp(-14px, calc(10px - var(--slot-width) / 2), 0px);
 }
 
 .cardActionMarker > svg {

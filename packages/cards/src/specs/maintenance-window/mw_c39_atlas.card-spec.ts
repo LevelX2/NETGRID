@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Overload: At the start of a run on this fort: All other ice protecting this fort has +3 strength for this run.\n→ End the run.\nMaintenance: 1 action + 3 credits: Remove the overload counter.\n\n(Overload: 1 overload counter on this card; no active subroutines.)",
+      "Overload: At the start of a run on this fort: All other ICE protecting this fort has +3 strength for this run.\n→ End the run.\nMaintenance: 1 action + 3 credits: Remove the overload counter.\n\n(Overload: 1 overload counter on this card; no active subroutines.)",
     localizations: {
       fr: {
         title: "Atlas",

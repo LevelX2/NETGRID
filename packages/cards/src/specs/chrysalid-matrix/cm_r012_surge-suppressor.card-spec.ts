@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Parasurtenseur",
         rulesText:
-          "Chaque fois qu’une source de la Corpo est sur le point de vous infliger des dégâts réseau, ces dégâts sont automatiquement prévenus. À la fin de chaque tour, subissez autant de dégâts réseau que Parasurtenseur en a prévenus au total pendant ce tour.\nUne seule carte unique de chaque titre peut être en jeu. Si plusieurs exemplaires sont en jeu, effacez-les tous sauf un.",
+          "Chaque fois qu’une source de la Corpo est sur le point de vous infliger des dégâts réseau, ces dégâts sont automatiquement prévenus. À la fin de chaque tour, subissez autant de dégâts réseau que Parasurtenseur en a prévenus au total pendant ce tour.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
       },
       de: {
         title: "Überspannungsschutz",
         rulesText:
-          "Verhindere automatisch allen Netzwerkschaden aus Korp-Quellen. Erleide am Ende jedes Zuges so viel Netzwerkschaden, wie diese Karte in diesem Zug verhindert hat.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
+          "Verhindere automatisch allen Netzwerkschaden aus Korp-Quellen. Erleide am Ende jedes Zuges so viel Netzwerkschaden, wie diese Karte in diesem Zug verhindert hat.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
       },
     },
   },

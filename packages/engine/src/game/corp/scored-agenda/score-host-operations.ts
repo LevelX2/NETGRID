@@ -85,9 +85,13 @@ export function startScoredAgendaHostOperations(
 ) {
   const { state } = flow;
   const host = scoredAgendaOperationHost(state, agendaId);
-  const scoreVersion = state.stateVersion + 1;
+  // The score action is the original, version-bound command even when
+  // a Runner reaction commits one state transition before this choice.
+  const scoreVersion = action.expiresAtStateVersion + 1;
+  const choiceVersion = state.stateVersion + 1;
   if (
     !host ||
+    (scoreVersion !== choiceVersion && scoreVersion !== choiceVersion - 1) ||
     host.agenda.scoredAtStateVersion !== scoreVersion ||
     !Number.isSafeInteger(difficulty) ||
     difficulty < 0 ||
@@ -112,8 +116,8 @@ export function startScoredAgendaHostOperations(
     maximum,
   };
   state.pendingChoice = {
-    choiceId: `${SCORED_AGENDA_HOST_OPERATIONS}:${scoreVersion}`,
-    stateVersion: scoreVersion,
+    choiceId: `${SCORED_AGENDA_HOST_OPERATIONS}:${choiceVersion}`,
+    stateVersion: choiceVersion,
     side: "corp",
     source: SCORED_AGENDA_HOST_OPERATIONS,
     sourceCardInstanceId: agendaId,
@@ -154,9 +158,10 @@ export function resolveScoredAgendaHostOperations(host: ScoredAgendaFlowHost) {
     player.side !== "corp" ||
     action.payload?.choiceId !== choice.choiceId ||
     choice.stateVersion !== state.stateVersion ||
-    receipt.scoreVersion !== state.stateVersion ||
+    (receipt.scoreVersion !== choice.stateVersion &&
+      receipt.scoreVersion !== choice.stateVersion - 1) ||
     choice.choiceId !==
-      `${SCORED_AGENDA_HOST_OPERATIONS}:${receipt.scoreVersion}` ||
+      `${SCORED_AGENDA_HOST_OPERATIONS}:${choice.stateVersion}` ||
     choice.sourceCardInstanceId !== receipt.agendaId ||
     choice.sourceCardDefinitionId !== receipt.agendaDefinitionId
   )

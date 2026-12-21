@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Roll a die. On a 1, 2, or 3, gain that many bits, set aside that many dice to roll again, or choose some combination thereof. Repeat until you have rolled all the dice you set aside.",
+      "Roll a die.\nOn a 1, 2, or 3, gain that many credits, set aside that many dice to roll again, or choose some combination thereof.\nRepeat until you have rolled all the dice you set aside.",
     localizations: {
       fr: {
         title: "IA joueuse",

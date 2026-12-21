@@ -812,6 +812,7 @@ function assessKnownRezzedIcePathBranch(
       effectiveIce,
       rigCards,
       carriedBreakerStrengths,
+      deflectorContext.conditionalStrengthBindingRig,
     );
     branchEncounterStrength(
       deflectorContext.futureStrengthFrame,

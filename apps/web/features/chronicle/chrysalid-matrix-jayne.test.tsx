@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -33,8 +34,8 @@ const cases = {
     "prevented 4 damage with Jayne, Apprentice Cynic; 0 damage remains",
   ],
   fr: [
-    "action de piratage d’un fort secondaire ce tour-ci",
-    "les projets peuvent être volés",
+    "action de piratage d’un fort de données secondaire ce tour-ci",
+    "les Agendas peuvent être volés",
     "consultation privée de 2 cartes de HQ",
     "4 dégâts évités avec Jayne, Apprentice Cynic ; il reste 0 dégâts",
   ],
@@ -70,7 +71,7 @@ it.each(
     );
     const done = choose(look, "done");
     function render(events: ReturnType<typeof getPlayerView>["publicEvents"]) {
-      return renderToStaticMarkup(
+      return markupText(renderToStaticMarkup(
         <IntlProvider
           locale={locale}
           messages={messages[locale]}
@@ -97,7 +98,7 @@ it.each(
             onFocusCard={() => {}}
           />
         </IntlProvider>,
-      ).replace(/<[^>]*>/g, "");
+      ));
     }
     const whole = render(getPlayerView(run, side).publicEvents);
     expect(whole).toContain(cases[locale][0]);

@@ -8,7 +8,7 @@ und der Windows-Release verwenden weiter ihre eigenen Befehle.
 
 ## Aus einem Commit bauen
 
-Der Export verwendet ausschließlich Dateien aus dem aktuellen Commit und
+Der Export bezieht den Programmstand aus dem aktuellen Commit und
 benötigt die vollständige lokale Git-Historie für die Buildnummer.
 Änderungen vor dem Export prüfen und im Arbeitszweig committen. Unter
 PowerShell ab 7.4 die Binärausgabe direkt in eine neue Datei umleiten.
@@ -22,10 +22,23 @@ New-Item -ItemType Directory -Force -Path output | Out-Null
 node scripts/linux/export.mjs > output/netgrid-source.tar.gz
 ```
 
-Das Quellarchiv enthält die erforderlichen Programme, Webdateien und
-versionierten JSON-Eingaben. Es gehört in einen privaten Buildordner.
-Git-Historie, lokale Daten, persönliche Bilder und Zugangsdaten bleiben auf
-dem Entwicklungsrechner. Der Export lässt die lokale Tutorialseite aus.
+Für den VPS das Quellarchiv aus dem Hauptcheckout mit der lokalen
+Laborwarteschlange erzeugen. Der Export synchronisiert automatisch
+[geprüfte Laborserien](deck-lab.md#automatischer-abgleich) und meldet auf
+stderr mit `LINUX_LAB_REFERENCES` die Zahl der enthaltenen Partien. Diese
+Zahl beim Update prüfen. Ohne lokalen Laborindex enthält das Archiv nur
+die versionierten Referenzen. Bei einem Fehler im Abgleich das Archiv
+nicht verwenden und nach der Korrektur neu erzeugen.
+
+Das private Quellarchiv enthält zusätzlich zu den Programmeingaben bei
+vorhandenen Laborreferenzen genau eine Datei `<SHA-256>.json.gz`. Die
+Prüfsumme steht im vierten Feld von `linux-source.txt` (sonst `-`). Der
+Linux-Build prüft die Datei und importiert beide Referenzbestände zur
+Kontrolle gemeinsam in eine leere Datenbank. Bei der Initialisierung
+ergänzt der Spielserver die bestehende Messdatei transaktional. Bereits
+bekannte Partien zählen auch nach mehreren Updates nur einmal.
+Git-Historie, Datenbanken, Spielprotokolle, persönliche Bilder und
+Zugangsdaten bleiben auf dem Entwicklungsrechner. Der Export lässt die lokale Tutorialseite aus.
 Der Release-Kartenindex und die Release-Deckdaten ersetzen die
 Entwicklungsbestände. Die KI-Simulation wertet für ihre Statistik nur die
 Holdout-Liste aus. Der Serverbuild prüft die tatsächlichen Eingabedateien.
@@ -58,7 +71,9 @@ StateHashes bei wiederholter Simulation, HTTP- und WebSocket-Origin, Adminzugrif
 Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
 Der Kontotest verwendet einen Testadministrator und fünf Einmalcodes.
 Er prüft die zweite Einlösung, eine falsche Anmeldung, parallele Verbindungen,
-den Wechsel der Sitzung und die Abmeldung mit anderen aktiven Konten.
+die getrennte Abmeldung zweier Geräte und den Fortbestand fremder Sitzungen.
+Die Simulation verwendet ein angemeldetes Spielerkonto mit Beta-Platz.
+Der Test prüft auch die Ablehnung einer fremden Origin und einer fehlenden Sitzung.
 Er beendet seine Dienste und entfernt seine Testdaten. Nach erfolgreicher
 Prüfung das Archiv und die Prüfsumme getrennt vom Buildordner aufbewahren.
 
@@ -139,6 +154,33 @@ Der Spielserver vertraut den von nginx gesetzten Clientadressen zur
 Begrenzung von Anfragen. Beide internen Ports bleiben auf Loopback.
 Die Firewall erlaubt SSH, HTTP und HTTPS.
 
+Für den [Ticketversand](../architecture/live-match/github-bug-reporting-plan.md)
+gilt auf dem VPS zusätzlich die Netzsperre von `netgrid-server.service`.
+`IPAddressDeny=any` und die Freigabe für Loopback bleiben bestehen.
+`/etc/systemd/system/netgrid-server.service.d/90-github-api.conf` erlaubt
+zusätzlich die Netze aus dem Feld `api` der [GitHub-Metadaten](https://api.github.com/meta).
+Vor jedem Dienststart lädt `ExecStartPre` die Regeln aus
+`/etc/netgrid/github-api.nft` für die aktuelle Cgroup des Spielservers.
+Die beiden nftables-Tabellen `netgrid_server_github` für IPv4 und IPv6
+beschränken ausgehenden Verkehr außerhalb von Loopback auf TCP-Port 443.
+Beide Dateien bei einer Neueinrichtung gemeinsam übernehmen.
+
+Die Netzliste ist ein Stand vom 21.12.2026. Bei der Wartung und bei
+`github_issue_unconfirmed` die [veränderlichen GitHub-Netze](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-githubs-ip-addresses)
+mit `systemctl show netgrid-server -p IPAddressAllow -p IPAddressDeny`
+abgleichen. Die aktuelle DNS-Antwort allein deckt wechselnde Ziele nicht ab.
+Mit `sudo nft list table ip netgrid_server_github` und derselben Abfrage für
+`ip6` die Portbegrenzung prüfen. Nach Änderungen der Netzliste
+`sudo systemd-analyze verify netgrid-server.service` und
+`sudo systemctl daemon-reload` ausführen. Die Verbindung unter den
+Netzwerkregeln der Dienst-Cgroup prüfen. Ein Abruf als Dienstbenutzer
+in einer SSH-Sitzung allein erfasst diese Regeln nicht.
+
+Beim Stoppen von `netgrid-web` leitet `runtime.mjs web` das `SIGTERM` von
+systemd an Next.js weiter. Next.js beendet sich danach mit Code 143.
+Nur nach erfolgreicher Weiterleitung meldet der Starter dafür Code 0 an
+systemd. Ein unerwarteter Abbruch mit Code 143 bleibt als Fehler sichtbar.
+
 Für die Spiel-Datenbank einen einzigen Spielserver betreiben. Der
 [Multiplayer-Dienst](../../apps/server/src/multiplayer.ts) verarbeitet mit
 `withMatchLock` die Aktionen einer Partie nacheinander. Diese Sperre gilt
@@ -152,6 +194,15 @@ als `/etc/netgrid/nginx.conf` installieren. Die Datei `nginx.conf` im
 Quellverzeichnis beschreibt den früheren Tunnelbetrieb. HTML, CSS und JS
 liegen unter `/opt/netgrid/private-access/`. Öffentlich sind die Startseite, `/account-access`,
 die Zugangsrichtlinie sowie die Anmelde-, Einlöse- und Mailanforderungen. Die Spieloberfläche braucht eine Anmeldung.
+
+Die Zugangsseite bietet Deutsch, Englisch und Französisch. Eine vorhandene
+Auswahl im Browser hat Vorrang; beim Erstbesuch wird die erste unterstützte
+Browsersprache verwendet (zum Beispiel `fr-CA` → Französisch), andernfalls
+Deutsch. Das Fahnen-Dropdown schaltet sofort um, ohne Formulareingaben oder
+einen Einladungscode zu verwerfen. Es verwendet das gemeinsame
+`netgrid.locale`-Cookie der Spieloberfläche. Sprache und Kontodaten anderer
+Browser bleiben unberührt. Für manuell verwaltete Server HTML, CSS und JS
+zusammen ersetzen; für die Sprache sind keine neuen nginx-Pfade nötig.
 
 Für Startmotiv und Schriftzug verwenden Anmeldung und Webclient exakt
 dieselben [versionierten Adressen](../../apps/web/lib/shell-images.json).
@@ -197,7 +248,137 @@ erhält den beständigen Token-Salt aus der nur für root lesbaren Datei
 diesen Wert erhalten. Das Programmarchiv enthält keine Spielstände.
 Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
-### Versionswechsel
+### Geplante Updates mit laufenden Partien
+
+Der NETGRID-Webserver kann ein vorbereitetes Linux-Paket zum gewählten
+Zeitpunkt aktivieren. Lokal/LAN und der Windows-Launcher behalten ihre
+bisherigen Regeln. Der erste Wechsel von einer Version ohne Updateprotokoll
+erfolgt noch nach dem [manuellen Verfahren](#manueller-versionswechsel).
+
+#### Einmalige Einrichtung auf dem VPS
+
+Beide Pakete benötigen `updateProtocol: 1` in `build.json`. Vor dem ersten
+Betrieb den Pakettest oben ausführen. Die Freigabe eines Pakets bleibt
+eine Betreiberentscheidung. Beide entpackten Releases unter `/opt/netgrid`
+einschließlich der Dateien müssen root gehören und für den Dienst lesbar,
+aber nicht schreibbar sein. Prüfen, dass der Node-24-Pfad der Unit,
+`/opt/netgrid/current`, Spielserver-Port 19125, Web-Port 19124, Datenwurzel
+`/var/lib/netgrid` und die öffentliche Origin zum Zielsystem passen.
+Der Planer benötigt für beide Versionen dieselbe Zugangsschicht,
+Bildinstallation und Laufzeit. Bei Änderungen daran die benötigten
+Betriebsmittel zuerst separat prüfen und bereitstellen. Unvereinbare
+Änderungen benötigen einen manuellen Wechsel.
+
+Aus dem geprüften, bereits installierten Paket die Steuerung einmalig
+außerhalb von `current` einrichten. Die Unit benötigt keinen Zugriff auf
+`server.env`. Nur der Spielserver erhält zusätzlich über ein systemd-Drop-in
+im Abschnitt `[Service]` die Zeile `Environment=NETGRID_WEB_UPDATES=enabled`.
+Die nginx-Location `/_netgrid_update/` aus `scripts/linux/private-access/contabo.conf`
+übernehmen. Den Betrieb vor Freigabe der Administration prüfen.
+
+```bash
+cd /opt/netgrid/current
+sudo install -d -o root -g root -m 755 /opt/netgrid/updater /opt/netgrid/release
+sudo install -o root -g root -m 644 updater/update-*.mjs /opt/netgrid/updater/
+sudo install -o root -g root -m 644 updater/update-archive.py /opt/netgrid/updater/
+sudo install -o root -g root -m 644 release/update-trust.mjs /opt/netgrid/release/
+sudo install -d -o root -g root -m 755 /var/lib/netgrid-updater
+sudo install -d -o netgrid -g netgrid -m 700 /var/lib/netgrid-updater/incoming
+sudo install -o root -g root -m 644 updater/netgrid-updater.service /etc/systemd/system/
+sudo systemd-analyze verify /etc/systemd/system/netgrid-updater.service
+sudo nginx -t -c /etc/netgrid/nginx.conf
+sudo systemctl daemon-reload
+sudo systemctl enable --now netgrid-updater.service
+sudo systemctl reload nginx
+```
+
+Bei einer bereits laufenden Steuerung zuerst den Auftragsstatus prüfen.
+Nur im Leerlauf ohne ausstehenden Termin die geprüften Dateien ersetzen und
+den Dienst mit `sudo systemctl restart netgrid-updater.service` neu starten.
+`enable --now` allein lädt bei laufendem Dienst die neuen Module nicht.
+
+Den Spielserver beim manuellen Erstwechsel mit der neuen Konfiguration
+starten. Unter `/health` muss dann `updateHeld: false` stehen. Der Planer
+verwaltet nur die beiden fest benannten systemd-Dienste und den atomaren
+Wechsel von `current`. Der Spielserver erreicht ihn über den lokalen
+Unix-Socket `/run/netgrid-updater/control.sock` mit Gruppe `netgrid`.
+Er erhält keine sudo-Rechte. Die Speicherbefehle laufen als Benutzer
+`netgrid` mit separater Umgebung.
+
+#### Vorbereitung und Termin
+
+1. Genau das freigegebene, geprüfte Release mit seinen relativen Links
+   bereitstellen. Vor der Ankündigung und vor dem Anhalten prüft der
+   Dienst den freien Platz für die Sicherung und eine Prüfkopie anhand
+   von Datenbank- und WAL-Größe.
+   Beim manuellen Weg `/opt/netgrid/candidate` auf dessen unveränderliches
+   Verzeichnis zeigen lassen. Der Webclient kann weder Pfade vorgeben noch
+   Pakete herunterladen. Bei einem neuen Ziel den bisherigen Termin absagen.
+2. Unter **Administration → Serverupdate** Build und Termin prüfen.
+   Ein gespeicherter Standard von zunächst 15 Minuten, 15/30/60 Minuten,
+   ein lokales Datum mit Uhrzeit oder sofort sind möglich. Eine Änderung
+   des Standards lässt einen laufenden Termin unverändert. Die Vorlaufzeit
+   beginnt nach erfolgreicher Vorprüfung. Ein während der Prüfung
+   verstrichener fester Termin verfällt. Bis zum Stichtag lassen sich
+   Update und Zeitpunkt ändern oder absagen.
+3. Der Spielserver verlangt das mit Passwort angemeldete Administratorkonto
+   und für Änderungen CSRF-Schutz. Angemeldete Spieler sehen Termin und
+   Countdown mit Hinweisen bei fünf und einer Minute. Das gilt auch beim
+   späteren Beitritt. Für „Sofort“ gibt es keinen garantierten Vorlauf.
+   Während des Dienstwechsels liefert nginx für die Auftrags-ID nur
+   die jeweilige Phase aus einer separaten JSON-Datei. Partien, Konten
+   und Versionsdetails bleiben aus dieser Antwort ausgeschlossen.
+
+#### Sicherung, Prüfung und Wiederanlauf
+
+Der unabhängige Dienst speichert den Auftrag und die letzten 30 Ergebnisse
+in `/var/lib/netgrid-updater/schedule.sqlite`. Der laufende Server sperrt
+bei vorhandener Datei `pause` neue Aktionen und lässt begonnene Aktionen
+abschließen. Er bestätigt die Sperre mit `updateHeld`. WebSockets schließen
+mit 1012. Nach dem Dienststopp erstellt die alte Version die vollständige
+SQLite-Sicherung `backup-update`. Erst danach prüfen beide Versionen den
+ruhenden Bestand erneut auf getrennten Kopien. Die Prüfung umfasst die
+unterstützten Speicheranpassungen, Konten, Decks, Einstellungen, Einladungen,
+Sitzungen, Partieverknüpfungen, offene Entscheidungen, beide Spielersichten
+und den StateHash jeder laufenden Partie.
+
+Bei einer Abweichung im StateHash bleibt die alte Version zuständig.
+Die Administration kann erneut planen oder ausdrücklich den Abbruch
+der markierten Partien beim Wechsel bestätigen. Die Zustimmung gilt nur
+für exakt die geprüften Stände. Bei geänderten Konflikten wird erneut
+angehalten. Abbrüche werden nach der Sicherung in einer Transaktion ohne
+Sieger verbucht und bleiben auch bei einer anschließenden Rückkehr bestehen.
+Unbekannte Schemata und fehlerhafte Daten erfordern eine eigene geprüfte
+Migration. Ein neuer StateHash allein ersetzt keinen Kompatibilitätsnachweis.
+
+Nach Start der Zielversion bleiben Aktionen bis zur Prüfung von Webbuild,
+Serverbuild, SQLite, Anmeldung, nginx und der erneuten Spielstandsprüfung
+gesperrt. Die Unterbrechung wird bei Spieleruhren und Lobbycountdown
+einmalig ausgeglichen. Der Browser lädt bei geänderter Servergeneration
+automatisch neu und verwendet die normale Sitzungswiederaufnahme.
+Bei Fehlern wird die vorherige Version nur nach erneuter Verträglichkeitsprüfung
+mit dem aktuellen Bestand gestartet. Keine automatische Rücksicherung.
+
+Scheitert die Prüfung vor dem Dienststopp, prüft der Planer die Sperre
+des bisherigen Spielservers erneut über `/health`. Bei bestätigter Sperre
+gleicht `update-resume-live` die Spieluhren und den Lobbycountdown einmalig
+aus. Die Sitzungen bleiben verbunden. Ein während der Sperre fälliger
+Lobbytimer startet nach der verbleibenden Restzeit. Erst nach erfolgreichem
+Ausgleich hebt der Planer die Sperre auf. Fehlt die Bestätigung oder
+scheitert der Ausgleich, bleibt die Sperre bestehen und der Planer wechselt
+zu `manual`.
+
+Bei `manual` die Dienste, `current`, Sicherung, Spielstände und
+`journalctl -u netgrid-updater -u netgrid-server -u netgrid-web` prüfen.
+Den Planer stoppen. Erst nach fachlicher Klärung die verträgliche Version
+mit bestehender Sperre starten und beide Builds sowie den Datenbestand
+prüfen. Der lokale Betreiber kann dann mit
+`sudo /opt/netgrid/node/bin/node /opt/netgrid/updater/update-service.mjs --acknowledge-recovery`
+die Wiederherstellung bestätigen. Bei bestehender Sperre prüft das Kommando
+den laufenden Build und die Spielstände erneut und gibt die Uhren frei.
+Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
+
+### Manueller Versionswechsel
 
 Die Anmeldeseite liegt unter `/opt/netgrid/private-access/`.
 nginx verwendet `/etc/netgrid/nginx.conf`.
@@ -244,7 +425,7 @@ geprüfte Loopback-Zertifikat erneut eingerichtet werden.
 Die zugehörigen Archive mit SHA-256-Prüfsummen liegen unter
 `/home/ubuntu/netgrid-packages/`.
 
-Vor einem Wechsel den Abschluss aller offenen Partien und das Ende
+Vor einem manuellen Wechsel den Abschluss aller offenen Partien und das Ende
 aktiver Spielverbindungen abwarten. Bei freien Diensten die Zugangsschicht
 der Zielversion installieren, die nginx-Konfiguration prüfen und
 `current` atomar auf das zugehörige Release umstellen. Beide NETGRID-Dienste
@@ -400,9 +581,10 @@ auch bei deaktivierter Automatik. Die [Bereinigung](netgrid-cleanup.md)
 läuft unabhängig von der Anmeldung. Die Anmeldung lädt das
 NETGRID-Logo und die vorhandene Startgrafik über eigene Bildpfade.
 
-Ab Build `11721` ersetzt eine erfolgreiche Passwortanmeldung im Profil
-`private_internet` die bisherigen Sitzungen desselben Spielerkontos.
-Eine falsche Eingabe lässt bestehende Sitzungen unverändert. Tabs im selben
+In Beta 1 erlaubt das Profil `private_internet` mehrere angemeldete Geräte
+pro Konto. Sie teilen sich einen Spielplatz. Die Abmeldung auf einem Gerät
+beendet dessen Sitzung und die zugehörigen WebSockets. Die übrigen Geräte
+bleiben angemeldet. Eine falsche Eingabe lässt bestehende Sitzungen unverändert. Tabs im selben
 Browserprofil teilen sich das Cookie. Die Abmeldung im Profil führt zur
 Anmeldeseite und benachrichtigt andere Tabs. Offene Seiten prüfen die
 Sitzung auch bei Fokus und alle 15 Sekunden. Hintergrundtabs können
@@ -530,3 +712,266 @@ passenden NETGRID-Build initialisierte leere Datenbank vornehmen. Das
 Werkzeug verweigert ein belegtes Ziel. Vor Inbetriebnahme Kontoanmeldung,
 Decks und Einstellungen prüfen. Eine neue Anmeldung ist erforderlich.
 Der Spielerdatenexport ersetzt keine Systemsicherung des VPS.
+
+## Debian-Paket für eine Neuinstallation
+
+Das Paket ist für amd64 auf Debian 12/13 und Ubuntu 22.04/24.04 mit
+systemd vorgesehen (glibc mindestens 2.35, libstdc++ aus GCC 12). Eine
+bestehende manuelle NETGRID-Installation wird nicht übernommen. Windows
+und der bisherige manuelle Linux-Updatepfad bleiben unverändert.
+
+### Aus einem geprüften Release bauen
+
+Das normale Linux-Archiv zuerst bauen und mit dem oben beschriebenen
+Release-Smoke prüfen. Die SHA-256-Prüfsumme muss aus diesem geprüften
+Build stammen. Danach das offizielle `node-v24.*-linux-x64.tar.xz` und
+die zugehörigen Node.js-Prüfsummen beschaffen. Den Eintrag gegen das vom
+Projekt signierte `SHASUMS256.txt` und vertrauenswürdig bezogene
+Node.js-Release-Schlüssel prüfen. Das Paket enthält aus der Node-
+Distribution nur das Programm und seine Lizenz, nicht npm oder
+Corepack. Bei Sicherheitsupdates mit einem geprüften Node-24-Patchstand
+neu bauen.
+
+```bash
+python3 scripts/linux/build-deb.py \
+  --release ./netgrid-linux-x64-12468-0105d48ad.tar.gz \
+  --release-sha256 '<geprüfter SHA-256 des Release-Archivs>' \
+  --node ./node-v24.24.0-linux-x64.tar.xz \
+  --node-sha256 '<geprüfter SHA-256 aus den Node.js-Prüfsummen>' \
+  --output ./deb-output
+```
+
+Für den Bau unter Linux-amd64 werden Python ab 3.11 mit
+`tarfile.data_filter`, `readelf` (binutils) und `dpkg-deb` benötigt.
+Das Werkzeug prüft beide Archive, Dateigrenzen,
+Buildvertrag, ELF-Architektur und Laufzeitbibliotheken. Es verwendet den
+Quellzeitpunkt aus `build.json`, feste Paketbesitzer und feste
+Kompression. Identische Eingaben und dieselbe dpkg/xz-Version ergeben
+dasselbe Paket. Die Debian-Paketversion bindet Linux-Build, Commit,
+Node-Version und Debian-Revision. Die Revision `-1` unterscheidet das
+dreisprachige Paket vom ersten deutschsprachigen Paket bei gleichem
+Spielstand. Herkunft, Prüfsummen und Lizenzen liegen unter
+`/usr/share/doc/netgrid-server/`.
+
+### Installieren und einrichten
+
+- Der öffentliche DNS-Name muss auf den Server zeigen (A/AAAA mit
+  passender IP; TCP 80/443 freigeben). Das Paket ändert weder DNS noch
+  Firewall.
+- nginx mit HTTP-`auth_request` muss laufen und
+  `/etc/nginx/conf.d/*.conf` einbinden. Der Name darf noch nicht von
+  einem anderen Virtualhost beansprucht sein. Das Paket startet nginx
+  nicht automatisch.
+- Für den Namen ein gültiges Zertifikat samt Schlüssel in
+  `/etc/letsencrypt/live/<Domain>/` bereitstellen, etwa über das eigene
+  ACME-Verfahren oder Certbot DNS-01. Der Assistent bestellt kein
+  Zertifikat. Falls für die Erneuerung ein Webroot genutzt wird:
+  `/var/www/netgrid-package-acme` anlegen und für den bestehenden
+  ACME-Client und nginx-Erneuerungs-Hook einrichten.
+
+```bash
+sudo apt install ./netgrid-server_<Version>_amd64.deb
+sudo netgrid setup
+```
+
+Das Paket installiert zwei noch inaktive Dienste. Der Assistent fragt
+HTTPS-Domain, getrennte Loopback-Ports (Vorgabe 19124/19125), und beim
+leeren Kontenbestand Anmeldenamen, Anzeigenamen und zweimal verdeckt
+das Passwort ab. Das Passwort geht nur über eine lokale Pipe in das
+vorhandene `account-auth bootstrap`; es steht nicht in Argumenten,
+Dateien, Prozessumgebung, Protokollen oder Ausgaben. Die vorhandenen
+Kontoregeln behalten Vorrang. Ein Abbruch vor dem Bootstrap legt kein
+Konto an. Bei einer Wiederholung bleiben gespeicherte Einstellungen,
+Salt und Konten erhalten. Ein unvollständig angelegtes Konto ohne
+Passwortnachweis oder eine fehlende bereits eingerichtete Datenbank
+führt zu einem sicheren Stopp; zuerst die Datensicherung prüfen.
+
+Der Assistent prüft nginx und legt höchstens
+`/etc/nginx/conf.d/netgrid-package.conf` an. Fremde Virtualhosts
+werden nicht überschrieben. Die Vorlage übernimmt den vorhandenen
+Private-Access-Vertrag: öffentliche Anmeldung, Sitzungsprüfung vor
+Spiel und WebSocket, zusätzliche Admin-Prüfung bei Wartung und Health;
+Debug- und Gastbibliothek-Pfade bleiben gesperrt. Der Assistent prüft
+beide Loopback-Dienste und anschließend die lokale HTTPS-Anmeldung mit
+SNI und normaler Zertifikatsprüfung. Externe Erreichbarkeit anschließend
+vom Spielernetz aus testen. Wartung: **Profil → Administration →
+Backend öffnen**. Einladungen legt der Administrator wie gewohnt an.
+
+### Daten und Paketwechsel
+
+| Pfad                                     | Inhalt                                             |
+| ---------------------------------------- | -------------------------------------------------- |
+| `/usr/lib/netgrid-server/`               | Programm, eingebettetes Node und Assistent         |
+| `/etc/netgrid-server/`                   | Root-private Konfiguration und unveränderter Salt  |
+| `/var/lib/netgrid-server/`               | SQLite und Bildbestände; Dienstkonto `netgrid-deb` |
+| `/etc/nginx/conf.d/netgrid-package.conf` | Anwendungsspezifischer Virtualhost                 |
+
+Die Einheitennamen sind `netgrid-package-server.service` und
+`netgrid-package-web.service`. Der Paketserver hält eine exklusive
+Sperre in seiner Datenwurzel. Keine manuelle zweite Instanz mit
+dieser Datenbank starten. Das Paket nutzt nicht den Versionslink und
+nicht den automatischen Updater der manuellen Installation.
+Ein apt-Upgrade bei laufenden Paketdiensten wird zurückgewiesen. Vor
+einem Wechsel Daten sichern, Partien geordnet beenden, beide Dienste
+bewusst stoppen und nach dem Paketwechsel `sudo netgrid setup` für
+Prüfung und Neustart ausführen. Nach einem unterbrochenen Paketwechsel
+bleibt der Start bis zu erfolgreichem `sudo dpkg --configure -a`
+gesperrt.
+
+Konten, Salt, Konfiguration, Spiele und Bilder werden bei Entfernen und
+Purge nicht gelöscht. Beim dauerhaften Abschalten den eigenen
+nginx-Virtualhost nach Sicherung manuell deaktivieren. Die
+Paket-Entfernung lädt den gemeinsamen Proxy nicht eigenmächtig neu.
+
+### Isoliert und unprivilegiert prüfen
+
+Beide Prüfungen unter Linux mit Node 24 ausführen. Die Dateitests nutzen
+POSIX-Rechte und synchronisieren Verzeichnisse. Die Paketdateien in
+`scripts/linux/deb/` benötigen auch bei einem Windows-Checkout LF.
+
+```bash
+node --test scripts/linux/deb/setup.test.mjs
+node scripts/linux/deb/smoke.mjs ./deb-output/netgrid-server_<Version>_amd64.deb /pfad/zum/isolierten/nginx
+```
+
+Der Smoke entpackt das wirkliche `.deb`, verwendet Node aus dessen
+Payload und startet eigene Prozesse mit synthetischen Testdaten auf
+freien Loopback-Ports. Mit separatem nginx prüft er zusätzlich TLS,
+Zugriffsschutz und WebSocket; sonst meldet er die fehlende Proxyprüfung.
+Er installiert keine Hostpakete, verändert keine Hostdienste und
+verwendet keinen echten Zertifikatsschlüssel. `apt install`,
+unveränderte systemd-Units, Dienst-UID, Start nach Reboot und
+Paketverwaltung zusätzlich in einer isolierten VM mit systemd prüfen,
+je einmal für die unterstützten Zielsysteme.
+
+### Sprache im Debian-Paket prüfen
+
+`sudo netgrid setup` bietet die drei Sprachen bei jedem Aufruf an.
+Enter übernimmt die erkannte Terminalsprache (`LC_ALL`, `LC_MESSAGES`,
+`LANG`; zusätzlich die Liste `LANGUAGE` für übersetzbare Meldungen).
+`C`, `POSIX` und unbekannte Sprachen starten mit Deutsch; die Auswahl ist
+in allen Fällen dreisprachig sichtbar. Die Wahl ist nur für diesen Aufruf
+gültig und verändert weder Konten noch Salt, vorhandene Konfiguration oder
+bereits gesetzte Browserpräferenzen. Systemmeldungen von Linux-Werkzeugen
+werden weiterhin von deren eigener Locale gesteuert.
+
+Der Anmelde-Smokecheck für HTTPS prüft den sprachneutralen Seitenmarker
+`data-netgrid-page="account-access"` und die bekannte Skript-URL. Die
+Zertifikats-, Weiterleitungs- und Zugriffskontrollen bleiben unverändert.
+Die Übersetzungen der Anmeldeseite liegen im bereits erlaubten
+`access.js`; der Terminalkatalog liegt zusammen mit `setup.mjs` im Paket.
+Vorinstallation und Paketwechsel benötigen keine bereits installierten
+NETGRID-Dateien: Der Paketbau bettet ihren gemeinsamen Katalog ein.
+
+Gezielte Prüfungen (Chromium stumm; ohne Parameter die installierte
+Playwright-Version nutzen):
+
+```bash
+node --test scripts/linux/deb/setup.test.mjs
+python3 scripts/linux/deb/package-locale.test.py
+node --test scripts/linux/private-access/access.browser.test.mjs
+# Für ein vorhandenes lokales Chromium optional NETGRID_ACCESS_CHROMIUM setzen.
+```
+
+Der Browsertest lädt die echte Zugangsseite mit der Produktions-CSP und
+verwendet synthetische Kontoantworten. Eine frische Paketinstallation je
+Sprache ergänzt ihn um systemd, nginx/TLS, echte Kontoflüsse und den
+Spielstart. Keine Produktionskonten für diese Prüfungen verwenden.
+
+## GitHub-Pakete in Administration → Serverupdate
+
+Stabil ist voreingestellt und berücksichtigt veröffentlichte reguläre Releases
+mit gültigem Manifest. Beta berücksichtigt zusätzlich veröffentlichte Beta-Releases.
+Entwicklung liest erfolgreiche Push-Läufe von `ci.yml` auf dem geschützten
+Hauptzweig; die signierten CI-Artefakte sind 14 Tage verfügbar. Alle drei Kanäle
+sind an `LevelX2/NETGRID`, Commit, Build, Plattform und Paket gebunden.
+Die serverseitige Prüfung läuft für ausgewählte Kanäle spätestens alle sechs
+Stunden oder mit **Jetzt prüfen**. Ein Abruffehler ist kein aktueller Stand.
+
+### Einmalig vom Betreiber
+
+1. In GitHub Hauptzweig und Release-Tags schützen. Die Umgebung
+   `netgrid-release` mit erforderlichen Reviewern, Verbot der Eigenfreigabe
+   und ausschließlich dem vorgesehenen Branch einrichten. Updates benötigen
+   den genehmigten Signierschlüssel als GitHub-Secret
+   `NETGRID_UPDATE_SIGNING_KEY_PEM` und den passenden öffentlichen Schlüssel
+   als Variable `NETGRID_UPDATE_PUBLIC_KEY_PEM`. Die
+   Einrichtung und eine Schlüsselrotation sind ausdrücklich Betreiberaufgaben.
+   Der Workflow für Releases erstellt nur einen Entwurf. Nach eigenem Review
+   veröffentlicht der Betreiber den Entwurf. Der Tag `v1.0.<Build>` muss für
+   Stabil und Beta bereits auf den gewählten Commit zeigen. Für Beta setzt
+   der Workflow die Vorabversionsmarkierung. Entwürfe erscheinen in keinem Kanal.
+2. Den unabhängig bestätigten **öffentlichen** Ed25519-Vertrauensanker
+   in `/etc/netgrid/update-public-key.pem` root-geschützt, für updater und
+   NETGRID lesbar, hinterlegen. Keine privaten Signierschlüssel auf dem VPS.
+   Optional der Serverumgebung `NETGRID_UPDATE_GITHUB_TOKEN` mit ausschließlich
+   lesenden Repository-Rechten geben: Contents read für Releases und Actions
+   read für Entwicklungsartefakte. Keine Schreibrechte. Den Token nicht in
+   Webeinstellungen oder Logs ablegen. Ein Zugriff ohne Token ist nur nutzbar,
+   soweit GitHub die betreffenden Daten öffentlich bereitstellt.
+   Die bestehende Freigabe der API-Netze für den Ticketversand allein belegt
+   keine Erreichbarkeit der Paketdateien. Vor der Aktivierung aus der
+   Dienstumgebung von `netgrid-server.service` je benötigtem Kanal einen
+   Abruf bis zum endgültigen Downloadziel prüfen. Die Zielprüfung in
+   `apps/server/src/web-update-github.ts` begrenzt Weiterleitungen unter
+   anderem auf Release-Assets und den Artefaktspeicher. Wenn systemd oder
+   nftables diese Verbindungen sperren, die Freigabe für die benötigten
+   Ziele auf TCP 443 gesondert abstimmen. Die Netzsperre bleibt bestehen.
+3. Den ersten VPS-Wechsel wie oben manuell durchführen. Zusätzlich zur bisherigen
+   updater-Installation `updater/update-archive.py` neben den MJS-Dateien in
+   `/opt/netgrid/updater` und `release/update-trust.mjs` im root-geschützten
+   Geschwisterordner `/opt/netgrid/release` installieren. `/usr/bin/python3`
+   mit Standardbibliothek und Linux-procfs sind für automatisches Staging
+   erforderlich. Der Spielserver benötigt weder sudo noch Schreibrechte an
+   current, candidate oder dem Trust-Anchor. Der Betreiber legt die
+   Download-Ablage `/var/lib/netgrid-updater/incoming` mit Eigentümer des
+   NETGRID-Dienstkontos und Modus 0700 an; der privilegierte lokale Dienst
+   überprüft Paket und Besitz nochmals separat. Begrenztes GitHub-CDN,
+   freier Platz für Download, Prüfung und Entpacken sowie der bestehende
+   lokale Unix-Socket müssen verfügbar sein. Keine manuelle Umgehung durch
+   eine frei vorgegebene Download-URL.
+4. Mit Passwort-Adminsitzung das genaue Paket wählen. **Nur vorbereiten**
+   installiert nichts. **Herunterladen und planen** prüft dasselbe Paket,
+   danach beginnt ein relativer Vorlauf; ein verstrichener fester Termin
+   verfällt. Im Spiel bleibt der vorhandene öffentliche Countdown maßgeblich.
+   Unvereinbare Partien werden nicht automatisch abgebrochen. Bei gesperrtem
+   oder manuellem Wiederanlauf die hier beschriebenen Prüf- und
+   Rückkehrschritte verwenden, nicht blind aus einer Sicherung zurückspielen.
+
+Pakettyp: Linux x64 mit glibc und Node 24, Protokoll 1. Windows-Installer
+sind keine Linux-Kandidaten. Prüfgrenzen bestehen auch auf der Staging-Seite:
+4 GiB komprimiert, 12 GiB Entpackdaten, 2 GiB pro Datei, 200 000 Einträge.
+Der Dienst begrenzt das Entpacken einschließlich Prüfsummenkopie auf vier
+Minuten. Der manuelle Betreiberpfad bleibt unabhängig benutzbar.
+
+Der Abruf nutzt die offiziellen GitHub-REST-Schnittstellen für
+[Releases](https://docs.github.com/en/rest/releases/releases),
+[Workflow-Läufe](https://docs.github.com/en/rest/actions/workflow-runs)
+und [Actions-Artefakte](https://docs.github.com/en/rest/actions/artifacts).
+Nur die fest gebundenen GitHub-Endpunkte und Paket-CDNs werden akzeptiert;
+ein API-Token wird nicht an den Download-Host weitergereicht. Ein
+unterbrochener Download wird nach Neustart sichtbar, aber nicht eigenmächtig
+erneut heruntergeladen oder terminiert. Ein bereits privilegiert übernommener
+Auftrag folgt dessen eigenem Wiederanlaufvertrag.
+
+Für Actions-Archive fordert der Server die Weiterleitung beim GitHub-API-Endpunkt
+mit `Accept: application/vnd.github+json` an. Nur direkte Release-Assets
+verwenden `Accept: application/octet-stream`. Den Abruf mit der Serverimplementierung
+unter den Netzregeln der laufenden Unit prüfen. Ein erfolgreicher Download über
+`gh` allein deckt weder die HTTP-Header noch den Weg zum Dateispeicher ab.
+
+Auf einem VPS mit gesperrtem Internetzugriff kann der Betreiber die
+Weiterleitung unter `scripts/linux/update-cdn/` separat installieren.
+`NETGRID_UPDATE_CDN_PROXY=enabled` setzt bei aktiven Webupdates für den
+Spielserver die HTTPS-Weiterleitung auf `127.0.0.1:19289`. GitHub-API und
+Loopback bleiben direkt erreichbar. Die Weiterleitung benötigt keinen
+GitHub-Schlüssel. Sie prüft Zielname und Port und transportiert den
+verschlüsselten Datenstrom. Der Server prüft weiterhin TLS und Signatur.
+Die Liste der Ziele mit `web-update-github.ts` synchron halten.
+Die Python-Datei gehört root-geschützt nach `/opt/netgrid/updater/`,
+die nft-Datei nach `/etc/netgrid/` und die Unit nach `/etc/systemd/system/`.
+Die Unit über `systemctl enable --now netgrid-update-cdn.service` an den
+Server binden. Bei jedem Serverstart die cgroup-Regel neu laden lassen.
+Zugriff aus fremden Diensten und Verbindungen zu anderen Zielen oder
+Ports müssen scheitern. Die GitHub-Zugangsdaten ausschließlich in einer
+root-lesbaren EnvironmentFile der Spielserver-Unit hinterlegen.

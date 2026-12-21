@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if Runner has attempted a run this game. Trace 3 — If trace is successful, give Runner a tag. Pay [1], in addition to the normal cost, for each point of trace above 0.",
+      "Play only if the Runner has attempted a run this game.\n\nTrace 3 – If successful, give the Runner a tag. Pay [1] in addition to the normal cost for each point of trace above 0.",
     localizations: {
       fr: {
         title: "Balises Schlaghund",

@@ -9,10 +9,8 @@ import { describe, expect, it, vi } from "vitest";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import {
-  MatchDeckPerformanceReadings,
-  PerformanceBars,
-} from "./MatchDeckPerformanceDialog";
+import { PerformanceBars } from "../decks/PerformanceBars";
+import { MatchDeckPerformanceReadings } from "./MatchDeckPerformanceDialog";
 import { fetchMatchDeckPerformance } from "./match-deck-performance-client";
 
 const current = {

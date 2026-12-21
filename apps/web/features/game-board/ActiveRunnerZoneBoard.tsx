@@ -2,7 +2,11 @@
 
 import { type SelectionId } from "../../lib/presented-player-view";
 import type { CSSProperties } from "react";
-import type { Side, VisibleCard, VisibleRunnerPaymentSupportAbility } from "@netgrid/shared";
+import type {
+  Side,
+  VisibleCard,
+  VisibleRunnerPaymentSupportAbility,
+} from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useTranslations } from "use-intl/react";
 
@@ -17,8 +21,7 @@ import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { ActiveHandCards } from "./ActiveHandCards";
-import { useBoardLayout } from "./BoardLayout";
-import { bindPhoneCardRow } from "./card-row-drag";
+import { bindTouchCardRow } from "./card-row-drag";
 import { useFittedRows, useZoneCardStyle } from "./card-row-fit";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
@@ -31,11 +34,7 @@ import {
   type HiddenResourcePaymentPreselection,
 } from "../../app/hidden-resource-payment-preselection";
 
-type RigGroup = {
-  key: string;
-  label: string;
-  cards: VisibleCard[];
-};
+import type { RigGroup } from "../../app/action-board/zones";
 
 type DiscardOption = {
   id: SelectionId;
@@ -99,7 +98,6 @@ export function ActiveRunnerZoneBoard({
   const cardActionLabel = useBoardCardActionLabel(view);
   const fitZones = useFittedRows("zone");
   const fitRig = useFittedRows("rig");
-  const { phone } = useBoardLayout();
   const zoneCardsStyle = useZoneCardStyle(fixedZoneStyle);
   const runnerRig = view.own.rig ?? [];
   const rowFor = useBoardCardRows(runnerRig, true);
@@ -245,7 +243,10 @@ export function ActiveRunnerZoneBoard({
           collapseLabel={t("rig")}
         >
           {groups.length > 0 ? (
-            <div className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups" ref={fitRig}>
+            <div
+              className="rigGroups rigGroupsHorizontal rigGroupsTrack runnerRigZoneGroups"
+              ref={fitRig}
+            >
               {groups.map((group) => (
                 <div
                   className="rigGroup rigGroupHorizontal"
@@ -256,7 +257,7 @@ export function ActiveRunnerZoneBoard({
                     <h3
                       className={`rigGroupSideLabel ${zoneSideClass("runner")}`}
                     >
-                      {group.label}
+                      {t(`groups.${group.key}`)}
                     </h3>
                     {group.key === "program" ? (
                       <span
@@ -275,7 +276,7 @@ export function ActiveRunnerZoneBoard({
                   </div>
                   <div
                     className="cards rigGroupCards rigGroupCardsFull"
-                    ref={phone ? bindPhoneCardRow : undefined}
+                    ref={bindTouchCardRow}
                   >
                     {group.cards.length > 0 ? (
                       group.cards.map((card) => {

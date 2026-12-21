@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run. If successful, gain 2 credits. Then you may salvage 1 face-up spare part from either side, on any fort or in a score area, to gain 1 additional credit. Put that part face up in its owner’s Archives or heap without trashing it.",
+      "Make a run. If successful, gain 2 credits. Then you may salvage 1 face-up spare part from either side to gain 1 credit. Put that part face up in its owner’s Archives or heap without trashing it.",
     localizations: {
       fr: {
         title: "Où est la livraison ?",

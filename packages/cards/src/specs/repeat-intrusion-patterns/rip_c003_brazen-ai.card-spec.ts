@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You must expose Brazen AI when you install it. If Runner accesses Brazen AI but does not score it, the Runner gains [5]. A Runner may access Brazen AI, and choose not to score it. If Brazen AI is accessed from R&D, Runner must show it to you.",
+      "Expose Brazen AI when you install it.\nThe Runner may access Brazen AI without stealing it. If they access it but do not steal it, they gain [5].\nThe Runner must show you Brazen AI if they access it from R&D.",
     localizations: {
       de: {
         title: "Dreiste KI",
         rulesText:
-          "Du musst diese Agenda bei der Installation exponieren. Greift der Runner darauf zu, ohne sie zu stehlen, erhält er [5]. Der Runner darf auf diese Agenda zugreifen und sich entscheiden, sie nicht zu stehlen. Greift er aus F&E darauf zu, muss er sie dir zeigen.",
+          "Exponiere diese Agenda bei der Installation.\nDer Runner darf auf sie zugreifen, ohne sie zu stehlen. Stiehlt er sie beim Zugriff nicht, erhält er [5].\nGreift er aus F&E auf diese Agenda zu, muss er sie dir zeigen.",
       },
       fr: {
         title: "IA effrontée",

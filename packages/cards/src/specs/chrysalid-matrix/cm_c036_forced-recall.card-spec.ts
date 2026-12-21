@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Erzwungener Rückruf",
         rulesText:
-          "Nur bei mindestens 2 Tags und 2 bisherigen Runs des Runners. Wähle ein installiertes Programm (weder Tarnung noch Daemon) oder installierte Hardware (weder Kybernetik noch Chip). Bei mehreren Kopien zahle [1] je installierter Kopie, die gewählte mitgezählt. Gib dann alle auf die Hand des Runners zurück.",
+          "Spiele diese Karte nur bei mindestens 2 Tags und 2 bisherigen Runs des Runners. Wähle ein installiertes Programm (weder Tarnung noch Daemon) oder installierte Hardware (weder Kybernetik noch Chip). Bei mehreren Kopien zahle [1] je installierter Kopie, auch für die gewählte, und gib alle auf die Hand des Runners zurück.",
       },
     },
   },

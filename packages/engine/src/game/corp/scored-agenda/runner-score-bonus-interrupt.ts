@@ -107,6 +107,11 @@ export function resolveRunnerScoreBonusResponse(
   const agenda = receipt.agendaBefore.instanceId;
   const current = host.cards.mustInstance(agenda);
   if (
+    choice.choiceId !== `${prefix}:${choice.stateVersion}:${agenda}` ||
+    choice.sourceCardInstanceId !== agenda ||
+    choice.sourceCardDefinitionId !== current.definitionId ||
+    current.definitionId !== receipt.agendaBefore.definitionId ||
+    receipt.scoreAction.expiresAtStateVersion + 1 !== choice.stateVersion ||
     current.scoredAtStateVersion !== choice.stateVersion ||
     current.controller !== "corp" ||
     !host.state.corp.scoreArea.includes(agenda)

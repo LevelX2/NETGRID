@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { expect, it } from "vitest";
@@ -45,7 +46,7 @@ it.each(
         />
       </IntlProvider>,
     );
-    const text = html.replace(/<[^>]+>/gu, "").replace(/\s+/gu, " ");
+    const text = markupText(html).replace(/\s+/gu, " ");
     expect(text).toContain(
       locale === "de" ? "Insiderhandel" : "Insider Trading",
     );
@@ -53,7 +54,7 @@ it.each(
       {
         de: "Im letzten Korp-Zug erzielte Agendapunkte: 4. Erhaltene Credits: 12",
         en: "Agenda points scored last Corp turn: 4. Credits gained: 12",
-        fr: "points de projet marqués au dernier tour de la Corpo : 4. Crédits gagnés : 12",
+        fr: "points d’Agenda marqués au dernier tour de la Corpo : 4. Crédits gagnés : 12",
       }[locale],
     );
   },

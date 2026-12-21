@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Un poing dans le bocal",
         rulesText:
-          "Lorsque le Runner accède à cette carte installée, placez un marqueur Bocal dans son fort si aucun fort n’en contient. Le Runner ne peut effectuer de piratage que contre le fort marqué. Lors d’un piratage réussi sur ce fort, retirez de la partie tous les marqueurs Bocal.\nUne seule carte unique de chaque titre peut être en jeu. Effacez toutes les copies supplémentaires.",
+          "Lorsque le Runner accède à cette carte installée, placez un pion Bocal dans son fort si aucun fort n’en contient. Le Runner ne peut effectuer de piratage que contre le fort marqué. Lors d’un piratage réussi sur ce fort, retirez de la partie tous les pions Bocal.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
       },
       de: {
         title: "Die Faust im Glas",
         rulesText:
-          "Beim Zugriff auf diese installierte Karte lege einen Glasmarker ins Fort, falls noch kein Fort einen hat. Der Runner darf nur das markierte Fort angreifen. Bei einem erfolgreichen Run darauf entferne alle Glasmarker aus dem Spiel.\nNur eine einzigartige Karte je Titel im Spiel. Trashe alle überzähligen Kopien.",
+          "Greift der Runner auf diese installierte Karte zu, lege einen Glasmarker in ihr Fort, falls noch kein Fort einen hat. Der Runner darf Runs nur auf das markierte Fort durchführen. Entferne bei einem erfolgreichen Run auf dieses Fort alle Glasmarker aus dem Spiel.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
       },
     },
   },

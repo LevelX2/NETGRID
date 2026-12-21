@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Boule de neige en bêta",
         rulesText:
-          "Ce programme gagne +1 en force jusqu’à la fin du piratage par routine qu’il a neutralisée pendant ce piratage.\n1 crédit : neutralisez 1 routine d’une glace.\n1 crédit : +1 en force.\nÀ la fin du piratage, placez 1 crédit de la banque sur cette carte si ce programme a neutralisé au moins 1 routine.\nNe dépensez les crédits de cette carte que pour ce programme. Ne payez ce programme qu’avec des crédits de sources Furtivité.",
+          "Ce programme gagne +1 en force jusqu’à la fin du piratage par routine qu’il a neutralisée pendant ce piratage.\n1 crédit : Neutralisez une routine d’une glace.\n1 crédit : +1 en force.\nÀ la fin du piratage, placez 1 crédit de la banque sur cette carte si ce programme a neutralisé au moins 1 routine.\nNe dépensez les crédits de cette carte que pour ce programme. Pour utiliser ce programme, ne dépensez que des crédits de sources Furtivité.",
       },
       de: {
         title: "Snowball (Beta)",
         rulesText:
-          "Für jede von ihm im laufenden Run gebrochene Subroutine: +1 Stärke bis zum Runende.\n1 Credit: Breche 1 ICE-Subroutine.\n1 Credit: +1 Stärke.\nHat es in diesem Run eine Subroutine gebrochen, lege am Runende 1 Credit aus der Bank darauf.\nCredits darauf sind nur hierfür. Zahle nur aus Quellen mit Tarnung.",
+          "Für jede Subroutine, die dieses Programm bricht, erhält es bis zum Runende +1 Stärke.\n1 Credit: Brich eine ICE-Subroutine.\n1 Credit: +1 Stärke.\nHat Snowball in diesem Run eine Subroutine gebrochen, lege am Runende 1 Credit aus der Bank darauf.\nNutze diese Credits nur für Snowball. Zahle dafür nur aus Quellen mit Tarnung.",
       },
     },
   },

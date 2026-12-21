@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run. If run is successful, do not access cards. Instead, you may either pay [X] to remove X counters on a rezzed piece of ice on this fort, or move any number of advancement counters from a card installed in this fort to another installed card of the Corp’s choice, and that can be advanced; if there is no such card, then you may pay two times [X] to remove X advancement counters on this card.",
+      "Make a run. On success, skip access. You may choose one:\n• Pay [X] to remove X counters from a rezzed piece of ice on this fort.\n• Move any number of advancement counters from a card in this fort to another installed, advanceable card of the Corp’s choice. If none exists, you may pay twice [X] to remove X advancement counters from the first card.",
     localizations: {
       fr: {
         title: "Par dépit ou par malice ?",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Trotz oder Tücke?",
         rulesText:
-          "Führe einen Run durch. Bei Erfolg kein Zugriff. Stattdessen darfst du für [X] X Marker von einem gerezzten ICE am Fort entfernen oder beliebig viele Entwicklungsmarker von einer Karte im Fort auf eine andere installierte, entwickelbare Karte nach Wahl der Korp verschieben. Fehlt ein solches Ziel, darfst du für zweimal [X] X Entwicklungsmarker von der ersten Karte entfernen.",
+          "Führe einen Run durch. Bei Erfolg entfällt der Zugriff. Du darfst wählen:\n• Entferne für [X] X Marker von einem gerezzten ICE am Fort.\n• Verschiebe beliebig viele Entwicklungsmarker von einer Karte im Fort auf eine andere installierte, entwickelbare Karte nach Wahl der Korp. Ohne Ziel darfst du für zweimal [X] X davon entfernen.",
       },
     },
   },

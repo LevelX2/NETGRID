@@ -1,3 +1,4 @@
+import { runnerCanForceEmptyCorpDraw } from "./terminal-win-mandatory-draw";
 import { currentRunnerLicenseEncounterVictory } from "../../actions/runner-license-encounter-break-facts";
 import { currentRunnerLicenseRdDeckPressure } from "../../actions/runner-license-rd-deck-pressure-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -39,7 +40,7 @@ export function runnerTerminalWinSignals(
   immediateAgendaPointTerminalWins: readonly RunnerTerminalWinSignal[],
 ): RunnerTerminalWinSignal[] {
   const endTurn =
-    input.side === "runner" && input.playerView.opponent.deckCount === 0
+    runnerCanForceEmptyCorpDraw(input)
       ? input.legalActions.find(
           (action) =>
             actionMatchesCurrentDecision(input, action) &&

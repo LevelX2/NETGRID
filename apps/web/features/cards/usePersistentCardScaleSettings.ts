@@ -5,6 +5,8 @@ import {
   DEFAULT_SCALE_SETTINGS,
   DEFAULT_ADAPTIVE_MINIMUM,
   CARD_TOOLTIP_SCALE_DEFAULT_PERCENT,
+  HAND_SCALE_PERCENT_MIN,
+  TOOLTIP_SCALE_PERCENT_MIN,
   normalizeCardScalePercent,
   scalableZones,
   type ScalableZone,
@@ -20,27 +22,11 @@ export function parseScaleSettings(raw: string) {
   const parsed = parsePreferenceObject(raw);
   const minimums: ScaleMinimums = {};
   const rig = parsed.rigPercent ?? parsed.opponentPercent;
-  for (const zone of scalableZones) {
-    if (
-      (zone === "boardPercent" && parsed.boardPercent === undefined) ||
-      (zone === "rigPercent" && rig === undefined)
-    ) {
-      minimums[zone] = DEFAULT_ADAPTIVE_MINIMUM;
-      continue;
-    }
-    const low = (parsed.minimums as ScaleMinimums | undefined)?.[zone];
-    if (typeof low === "number" && Number.isFinite(low))
-      minimums[zone] = Math.min(
-        normalizeCardScalePercent(low),
-        normalizeCardScalePercent(zone === "rigPercent" ? rig : parsed[zone]),
-      );
-  }
-  return {
-    minimums,
-    tooltipPercent: normalizeCardScalePercent(
-      parsed.tooltipPercent ?? CARD_TOOLTIP_SCALE_DEFAULT_PERCENT,
+  const sizes = {
+    handPercent: normalizeCardScalePercent(
+      parsed.handPercent,
+      HAND_SCALE_PERCENT_MIN,
     ),
-    handPercent: normalizeCardScalePercent(parsed.handPercent),
     archivePercent: normalizeCardScalePercent(
       parsed.archivePercent ?? parsed.zonePercent,
     ),
@@ -52,6 +38,32 @@ export function parseScaleSettings(raw: string) {
       rig ?? DEFAULT_SCALE_SETTINGS.rigPercent,
     ),
     specialZonePercent: normalizeCardScalePercent(parsed.specialZonePercent),
+  };
+  for (const zone of scalableZones) {
+    if (
+      (zone === "boardPercent" && parsed.boardPercent === undefined) ||
+      (zone === "rigPercent" && rig === undefined)
+    ) {
+      minimums[zone] = DEFAULT_ADAPTIVE_MINIMUM;
+      continue;
+    }
+    const low = (parsed.minimums as ScaleMinimums | undefined)?.[zone];
+    if (typeof low === "number" && Number.isFinite(low))
+      minimums[zone] = Math.min(
+        normalizeCardScalePercent(
+          low,
+          zone === "handPercent" ? HAND_SCALE_PERCENT_MIN : undefined,
+        ),
+        sizes[zone],
+      );
+  }
+  return {
+    minimums,
+    tooltipPercent: normalizeCardScalePercent(
+      parsed.tooltipPercent ?? CARD_TOOLTIP_SCALE_DEFAULT_PERCENT,
+      TOOLTIP_SCALE_PERCENT_MIN,
+    ),
+    ...sizes,
   };
 }
 

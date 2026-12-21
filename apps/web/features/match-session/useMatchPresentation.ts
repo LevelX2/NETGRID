@@ -97,7 +97,7 @@ export function useMatchPresentation({
   );
   const resultSummary = payload?.resultSummary ?? null;
   const resultKey = resultSummary
-    ? `${payload?.matchId ?? "match"}:${resultSummary.finalStateHash}`
+    ? `${payload?.matchId ?? "match"}:${resultSummary.finalStateHash}:${resultSummary.series?.status ?? ""}`
     : null;
   const matchEnded = Boolean(
     payload?.winner ||

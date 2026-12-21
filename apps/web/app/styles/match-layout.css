@@ -278,6 +278,14 @@
     position: fixed;
     bottom: calc(var(--rail-bottom) + var(--hand-overlap-height, 0px));
     width: var(--side-panel-width);
+
+    &:has(> .sidePanelInfo:empty + .actionDock:empty) {
+      display: none;
+
+      & + .boardPanel {
+        grid-column: 1 / 3;
+      }
+    }
   }
   .activeMatch .main > :is(.sidePanel, .rightRail) {
     top: var(--rail-top);

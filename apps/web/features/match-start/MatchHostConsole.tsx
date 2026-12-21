@@ -58,6 +58,7 @@ type MatchStartLocalDeck = {
 export function MatchHostConsole({
   entryPending,
   deckSelectionInvalid,
+  playAccessBlocked,
   rulesFormatId,
   playMode,
   matchFormat,
@@ -138,6 +139,7 @@ export function MatchHostConsole({
 }: {
   entryPending: MatchEntryKind | null;
   deckSelectionInvalid: boolean;
+  playAccessBlocked?: boolean;
   rulesFormatId: RulesFormatId;
   playMode: PlayMode;
   matchFormat: MatchFormatSelection;
@@ -418,6 +420,7 @@ export function MatchHostConsole({
         {...FIREFOX_DISABLED_STATE_RESET_PROPS}
         aria-busy={entryPending === "create"}
         disabled={
+          playAccessBlocked === true ||
           entryPending !== null ||
           (isHumanVsHuman &&
             lobbySetup.options.access === "pin" &&

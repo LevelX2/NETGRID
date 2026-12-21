@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Pass the encountered ice if Camouflage has at least its strength.\n\n[2]: +1 strength.\n\nCamouflage can only use stealth bits and may use them as if it is an icebreaker.",
+      "[1]: Pass the encountered ice if Camouflage has at least its strength.\n\n[2]: +1 strength.\n\nUse only credits from stealth cards to pay for Camouflage. For this purpose, treat it as an icebreaker.",
     capabilityText: [
       { capabilityKey: bypass, actionLabel: "Use stealth to pass or boost" },
     ],
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Tarnanstrich",
         rulesText:
-          "[1]: Passiere das ICE, dem du begegnest, wenn Tarnanstrich mindestens dessen Stärke hat.\n\n[2]: +1 Stärke.\n\nTarnanstrich nutzt nur Credits aus Tarnquellen, als wäre es ein Icebreaker.",
+          "[1]: Passiere das ICE, dem du begegnest, wenn Tarnanstrich mindestens dessen Stärke hat.\n\n[2]: +1 Stärke.\n\nTarnanstrich darf nur Credits von Karten mit Tarnung verwenden. Dabei gilt das Programm als Icebreaker.",
         capabilityText: [
           {
             capabilityKey: bypass,

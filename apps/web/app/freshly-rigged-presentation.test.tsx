@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { createElement, type ReactNode } from "react";
@@ -92,8 +93,8 @@ it.each([
             onAction: () => {},
           }),
         ),
-      ).replace(/&amp;/g, "&");
-      for (const label of labels) expect(menu).toContain(label);
+      );
+      for (const label of labels) expect(markupText(menu)).toContain(label);
       expect(menu.match(/role="menuitem"/g)).toHaveLength(1);
     }
     const opening = apply(
@@ -126,7 +127,10 @@ it.each([
       const labels = choice.options.map((o) =>
         choiceOptionPresentationLabel(choice, o, locale, presentations, view),
       );
-      expect(labels).toEqual(["HQ", locale === "de" ? "F&E" : "R&D"]);
+      expect(labels).toEqual([
+        locale === "fr" ? "QG" : "HQ",
+        locale === "de" ? "F&E" : "R&D",
+      ]);
     }
     for (const server of ["hq", "rd"])
       for (const side of ["runner", "corp"] as const)
@@ -158,10 +162,10 @@ it.each([
               }),
             ),
           );
-          const text = html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+          const text = markupText(html);
           expect(text).toContain(presentations[1240]!.title);
           expect(text).toContain(
-            server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+            server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
           );
           if (detailMode === "full")
             expect(text).toContain(

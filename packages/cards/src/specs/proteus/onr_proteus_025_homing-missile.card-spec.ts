@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "*Trace X - If trace is successful, end the run, and Runner cannot make another run until Runner takes an action to pay [2].\n\nPay X credits, above the rez cost, when you rez Homing Missile. X is Homing Missile's strength and trace limit, and X cannot be greater than 8.",
+      "*Trace X – If successful, end the run. The Runner cannot make another run until the Runner spends an action and pays [2].\n\nWhen you rez Homing Missile, pay X credits in addition to its rez cost. X is its strength and trace limit. X cannot exceed 8.",
     localizations: {
       fr: {
         title: "Missile autoguidé",

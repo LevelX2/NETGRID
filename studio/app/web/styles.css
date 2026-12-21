@@ -122,6 +122,15 @@
     white-space: pre-wrap;
     margin-block: 12px;
   }
+  .basic-revision {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    gap: 12px;
+    overflow-wrap: anywhere;
+  }
+  .basic-revision .basic-proposed-rules {
+    margin-block: 12px 0;
+  }
   .basic-proposed-rules {
     margin-block: 16px;
     padding: 16px 18px;

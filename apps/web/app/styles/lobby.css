@@ -3,8 +3,10 @@
   box-sizing: border-box;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  padding: 16px;
+  gap: 12px;
+  padding: clamp(10px, 2vw, 16px);
+  container-name: lobby;
+  container-type: inline-size;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--panel);
@@ -63,82 +65,269 @@
   flex: 1;
 }
 
+.lobbyHeading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+
+.startLobbyHeader > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .lobbyFacts,
-.lobbyParticipants,
-.readinessSummary {
+.lobbyParticipants {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .lobbyFacts {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.lobbyFacts span,
-.lobbyParticipantCard,
-.readinessSummary span {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 10px;
-  background: var(--panel-soft);
-}
-
-.readinessSummary {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  color: var(--muted);
-  font-size: 13px;
+  padding-block: 10px;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
 }
 
 .lobbyParticipants {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .lobbyParticipantCard {
+  --portrait-size: 48px;
   display: grid;
-  gap: 5px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-soft);
+  overflow-wrap: anywhere;
 }
 
-.lobbyParticipantCard span,
+.lobbyParticipantCard[data-ready] {
+  --readiness: var(--credit);
+  border-color: color-mix(in srgb, var(--readiness) 40%, var(--line));
+  background: linear-gradient(
+    105deg,
+    var(--panel-soft) 42%,
+    color-mix(in srgb, var(--readiness) 8%, var(--panel-soft))
+  );
+}
+
+.lobbyParticipantCard[data-ready="true"] {
+  --readiness: var(--ok);
+}
+
+.playerPortrait.lobbyGuest {
+  display: grid;
+  place-items: center;
+  color: var(--start-accent);
+  background: var(--start-highlight);
+}
+
+.lobbyParticipantInfo {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.lobbyParticipantInfo strong {
+  font-size: 17px;
+}
+
+.lobbySeat {
+  font-weight: 650;
+  letter-spacing: 0.05em;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.lobbyDeckStatus,
+.lobbyDisconnected,
+.lobbyReadyBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.lobbyDeckStatus svg {
+  color: var(--ok);
+}
+
+.lobbyDisconnected {
+  color: var(--danger);
+}
+
+.lobbyReadyBadge {
+  padding: 7px 11px;
+  border-radius: 999px;
+  font-weight: 750;
+  font-size: 14px;
+  color: var(--mark-text);
+  background: var(--readiness);
+}
+
+.lobbyParticipantCard[data-ready="false"] .lobbyReadyBadge {
+  color: #372906;
+}
+
+.lobbyReadyBadge svg,
+.lobbyParticipantInfo svg {
+  flex: none;
+}
+
+.lobbyDeckStatus,
 .countdownText,
-.lobbyChatMessages span,
+.lobbyChatMessages time,
 .muted {
   color: var(--muted);
+}
+
+.countdownText {
+  font-size: 14px;
+}
+
+.button.lobbyReadyToggle {
+  height: auto;
+  min-height: 42px;
+  padding: 9px 18px;
+  font-weight: 700;
+  border-color: var(--start-accent);
+  background: var(--start-action);
+  color: var(--start-action-text);
+  box-shadow:
+    inset 0 -2px 0 #0003,
+    0 2px 5px #0002;
+}
+
+.button.lobbyReadyToggle.is-ready {
+  color: var(--start-accent);
+  background: var(--start-highlight);
+}
+
+.button.lobbyReadyToggle:enabled:hover {
+  filter: brightness(1.1);
+  border-color: var(--text);
+}
+
+.button.lobbyReadyToggle:enabled:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 3px #0004;
 }
 
 .lobbyChat {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-}
-
-.lobbyReadyToggle {
-  background: var(--panel-soft);
-  border-color: var(--line);
-  color: var(--text);
-}
-
-.lobbyReadyToggle.is-ready {
-  background: color-mix(in srgb, var(--ok), var(--panel) 86%);
-  border-color: color-mix(in srgb, var(--ok), white 20%);
-  color: color-mix(in srgb, var(--ok), white 78%);
-}
-
-.lobbyReadyToggle.is-ready:hover {
-  background: color-mix(in srgb, var(--ok), var(--panel) 76%);
-  border-color: color-mix(in srgb, var(--ok), white 34%);
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
 }
 
 .lobbyChatMessages {
   display: grid;
-  gap: 6px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 5px;
   max-height: 150px;
   overflow: auto;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
 .lobbyChatMessages p {
   margin: 0;
-  display: grid;
-  gap: 2px;
+  overflow-wrap: anywhere;
+}
+
+.lobbyChatMessages strong {
+  color: var(--ice);
+}
+
+.lobbyChatMessages .mine strong {
+  color: var(--runner);
+}
+
+.lobbyChatMessages time {
+  margin-inline: 8px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+
+@container lobby (max-width: 780px) {
+  .lobbyParticipantCard {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .lobbyReadyBadge {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
+}
+
+@container lobby (max-width: 610px) {
+  .lobbyParticipants {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .lobbyFacts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 13px;
+  }
+  .lobbyParticipantCard {
+    --portrait-size: 40px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 9px;
+    gap: 8px;
+  }
+  .lobbyReadyBadge {
+    grid-column: auto;
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+  .startLobbyHeaderActions {
+    justify-content: flex-start;
+  }
+  .startLobbyHeaderActions .button,
+  .lobbyActions .button {
+    height: auto;
+    min-height: 38px;
+    padding-block: 8px;
+  }
+  .lobbyActions:has(.lobbyReadyToggle) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 8px;
+  }
+  .lobbyActions:has(.lobbyReadyToggle) .button {
+    min-height: 44px;
+    padding-inline: 6px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .lobbyActions .countdownText,
+  .lobbyActions:has(.lobbyReadyToggle) .button:nth-of-type(3) {
+    grid-column: 1 / -1;
+  }
+  .lobbySeat {
+    font-size: 11px;
+  }
+}
+
+@container lobby (max-width: 325px) {
+  .lobbyParticipantCard {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .lobbyReadyBadge {
+    grid-column: 1 / -1;
+    justify-content: center;
+  }
 }
 
 .lobbyCountdownOverlay {

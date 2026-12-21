@@ -653,6 +653,31 @@ describe("DeckCapabilityProfile", () => {
     });
   });
 
+  it("does not turn a Connection-only stack search into breaker access", () => {
+    const inputView = playerView("runner");
+    inputView.own.gripOrHq = [
+      visibleCard("contact-search", 1073, "runner", "event", {
+        title: "Friend of a Friend of a Friend",
+        rulesText: "Search your stack for a Connection and install it.",
+      }),
+    ];
+    const profile = buildDeckCapabilityProfile({
+      side: "runner",
+      playerView: inputView,
+      legalActions: [
+        legalAction("connection-only-search", "runner", "play_event", "contact-search", "Play event"),
+      ],
+      deckSnapshot: runnerSnapshot([[31, 2], [36, 2], [1073, 2]]),
+    });
+
+    expect(profile.runner?.searchAccess).toMatchObject({
+      tools: [],
+      canSearchProgramsNow: false,
+      canSearchBreakersNow: false,
+    });
+    expect(profile.runner?.breakerCoverageMatrix.wall.searchableNow).toBe(false);
+  });
+
   it("uses a reviewed general stack search for breaker access without matching a card title", () => {
     const inputView = playerView("runner");
     inputView.own.gripOrHq = [

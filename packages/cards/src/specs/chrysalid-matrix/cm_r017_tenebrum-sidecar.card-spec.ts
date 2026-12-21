@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Provides +1 MU. All tags are automatically avoided. For each [1] the Corp pays when it is about to give Runner any number of tags, one tag is not avoided by this card. Trash a connection, T: Prevent any amount of Net damage.\nOnly one deck can be in play at a time. Trash any older decks.",
+      "+1 MU.\nYou automatically avoid all tags. When the Corp is about to give you tags, it may pay [1] for each tag it wants this card to let through.\nTrash an installed connection and tap this card: Prevent any amount of Net damage.\nOnly one deck can be in play at a time. Trash any older decks.",
     localizations: {
       fr: {
         title: "TENEBRUM™ Side-car",
         rulesText:
-          "+1 MU. Tous les tags sont automatiquement évités. Pour chaque [1] que la Corpo paie lorsqu’elle est sur le point de donner des tags au Runner, un tag n’est pas évité par cette carte. Effacez un Contact, T : prévenez n’importe quelle quantité de dégâts réseau.\nUn seul deck peut être en jeu à la fois. Effacez les decks plus anciens.",
+          "+1 MU. Tous les tags sont automatiquement évités. Pour chaque [1] que la Corpo paie lorsqu’elle est sur le point de donner des tags au Runner, un tag n’est pas évité par cette carte. Effacez un Contact, T : Prévenez n’importe quelle quantité de dégâts réseau.\nUn seul deck peut être en jeu à la fois. Effacez les decks plus anciens.",
       },
       de: {
         title: "TENEBRUM™ Beiwagen",
         rulesText:
-          "+1 MU. Du vermeidest automatisch alle Tags. Wenn die Korp dir Tags geben will, kann sie für jeden Tag, den diese Karte nicht vermeiden soll, [1] zahlen.\nTrashe einen Kontakt, T: Verhindere beliebig viel Netzwerkschaden.\nEs darf nur ein Deck gleichzeitig im Spiel sein. Trashe alle älteren Decks.",
+          "+1 MU.\nDu vermeidest automatisch alle Tags. Wenn die Korp dir Tags geben will, kann sie für jeden Tag, den diese Karte nicht vermeiden soll, [1] zahlen.\nTrashe einen installierten Kontakt und tappe diese Karte: Verhindere beliebig viel Netzwerkschaden.\nEs darf nur ein Deck gleichzeitig im Spiel sein. Trashe alle älteren Decks.",
       },
     },
   },

@@ -15,7 +15,6 @@ export type ActionSlotVisual = {
 };
 
 export type ActionSlotDisplay = {
-  label: string;
   available: number;
   spent: number;
   capacity: number;

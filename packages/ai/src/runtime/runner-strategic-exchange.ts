@@ -39,8 +39,9 @@ export function runnerStrategicExchangeKinds(
   ) {
     kinds.add("score_progress");
   }
+  // A positive install grant also carries the broad credit_swing risk.
+  // Debt needs its own typed exchange, lifecycle profile, or repayment effect.
   if (
-    risks.has("credit_swing") ||
     effects.some(
       (effect) =>
         effect.kind === "delayed_penalty" &&

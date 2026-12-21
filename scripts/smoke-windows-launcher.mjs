@@ -11,16 +11,22 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
+import { parseArgs } from "node:util";
 import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
 
 const projectRoot = path.resolve(import.meta.dirname, "..");
-const releaseRoot = path.join(projectRoot, "output", "windows-release");
-const installerInput = path.join(
-  projectRoot,
-  "output",
-  "windows-installer-input",
-);
+const { values } = parseArgs({
+  options: {
+    release: { type: "string", default: "output/windows-release" },
+    "installer-input": {
+      type: "string",
+      default: "output/windows-installer-input",
+    },
+  },
+});
+const releaseRoot = path.resolve(projectRoot, values.release);
+const installerInput = path.resolve(projectRoot, values["installer-input"]);
 const scratch = mkdtempSync(
   path.join(jobParent("Releases") ?? tmpdir(), "netgrid-launcher-smoke-"),
 );
@@ -47,35 +53,6 @@ try {
     "runtime-config",
     "NETGRID.RuntimeConfig.exe",
   );
-  const templatePath = path.join(scratch, "runtime.env.example");
-  const template = readFileSync(
-    path.join(releaseRoot, "config", "runtime.env.example"),
-    "utf8",
-  )
-    .replace(/^NETGRID_SERVER_PORT=.*$/m, `NETGRID_SERVER_PORT=${serverPort}`)
-    .replace(/^PORT=.*$/m, `PORT=${webPort}`)
-    .replace(/^NETGRID_WEB_BASE_URL=.*$/m, `NETGRID_WEB_BASE_URL=${webUrl}`)
-    .replace(
-      /^NETGRID_SERVER_BASE_URL=.*$/m,
-      `NETGRID_SERVER_BASE_URL=${serverUrl}`,
-    )
-    .replace(
-      /^NETGRID_ALLOWED_ORIGINS=.*$/m,
-      `NETGRID_ALLOWED_ORIGINS=${webUrl}`,
-    )
-    .replace(
-      /^NEXT_PUBLIC_NETGRID_SERVER_URL=.*$/m,
-      `NEXT_PUBLIC_NETGRID_SERVER_URL=${serverUrl}`,
-    )
-    .replace(
-      /^NETGRID_MAINTENANCE_BASE_URL=.*$/m,
-      `NETGRID_MAINTENANCE_BASE_URL=${webUrl}`,
-    )
-    .replace(
-      /^NETGRID_MAINTENANCE_ALLOWED_ORIGINS=.*$/m,
-      `NETGRID_MAINTENANCE_ALLOWED_ORIGINS=${webUrl}`,
-    );
-  writeFileSync(templatePath, template, "utf8");
   run(runtimeConfig, [
     "initialize",
     "--data-root",
@@ -83,10 +60,27 @@ try {
     "--program-root",
     programRoot,
     "--template",
-    templatePath,
+    path.join(releaseRoot, "config", "runtime.env.example"),
+    "--server-port",
+    String(serverPort),
+    "--web-port",
+    String(webPort),
     "--state-file",
     path.join(scratch, "install-state.json"),
   ]);
+  const environmentPath = path.join(dataRoot, "config", "runtime.env");
+  const settings = readFileSync(environmentPath, "utf8").split(/\r?\n/);
+  for (const assignment of [
+    `PORT=${webPort}`,
+    `NETGRID_SERVER_PORT=${serverPort}`,
+    `NETGRID_LAUNCHER_WEB_URL=${webUrl}`,
+    `NETGRID_LAUNCHER_SERVER_URL=${serverUrl}`,
+    `NETGRID_WEB_BASE_URL=${webUrl}`,
+    `NETGRID_SERVER_BASE_URL=${serverUrl}`,
+  ]) {
+    if (!settings.includes(assignment))
+      throw new Error(`launcher_smoke_network_mismatch:${assignment}`);
+  }
 
   const launcher = spawn(
     path.join(programRoot, "NETGRID.exe"),
@@ -95,7 +89,7 @@ try {
       "--program-root",
       programRoot,
       "--environment-file",
-      path.join(dataRoot, "config", "runtime.env"),
+      environmentPath,
     ],
     {
       cwd: programRoot,
@@ -118,7 +112,6 @@ try {
     throw new Error("launcher_graceful_server_stop_missing");
   await assertPortClosed(serverPort);
   await assertPortClosed(webPort);
-  const environmentPath = path.join(dataRoot, "config", "runtime.env");
   const secret = /^NETGRID_TOKEN_SALT=(.+)$/m.exec(
     readFileSync(environmentPath, "utf8"),
   )?.[1];
@@ -224,9 +217,12 @@ function freePort() {
         reject(new Error("launcher_smoke_port_resolution_failed"));
         return;
       }
-      server.close((error) =>
-        error ? reject(error) : resolvePromise(address.port),
-      );
+      server.close((error) => {
+        if (error) reject(error);
+        else if ([3100, 8787].includes(address.port))
+          reject(new Error("launcher_smoke_reserved_port"));
+        else resolvePromise(address.port);
+      });
     });
   });
 }

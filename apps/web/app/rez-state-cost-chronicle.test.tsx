@@ -1,3 +1,9 @@
+import { accessibleCreditText, markupText } from "../test-utils/markup";
+import {
+  reserveFixture,
+  reservePayment,
+} from "../../../tests/cards/rez-reserves/fixture";
+import { apply as applyNative } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -23,6 +29,98 @@ import fr from "../messages/fr.json";
 
 const messages = { de, en, fr },
   cards = listPublicCardViews();
+it.each(["agenda", "mixed", "station", "decline"] as const)(
+  "names the actual ICE rez contributions after payment (%s)",
+  (mode) => {
+    const station = mode === "station" || mode === "decline";
+    const f = reserveFixture({ iceTitle: "The Tollkeeper", cash: 1, station });
+    const amount = mode === "agenda" ? 2 : 1;
+    f.state.cardInstances[f.agendas[0]!]!.counters = {
+      bit: mode === "agenda" ? 3 : 1,
+    };
+    const before = structuredClone(f.state);
+    let state = applyNative(f.state, "corp", (a) => a.type === "rez_ice");
+    if (station) {
+      expect(state.pendingChoice).toBeDefined();
+      for (const side of ["corp", "runner"] as const)
+        expect(
+          getPlayerView(state, side).publicEvents.at(-1)!.publicPayload
+            .corpIceRezContributionsJson,
+        ).toBeUndefined();
+      const paid = reservePayment(
+        state,
+        mode === "station" ? [[f.station!, 1]] : [],
+      );
+      if (!paid.ok) throw Error(paid.error.message);
+      state = paid.state;
+    }
+    const pool = mode === "mixed" || mode === "decline" ? 1 : 0;
+    expect(state.corp.credits).toBe(1 - pool);
+    assertReplay(before, state);
+    for (const side of ["corp", "runner"] as const) {
+      const event = getPlayerView(state, side).publicEvents.at(-1)!;
+      expect(event.publicPayload).toMatchObject({
+        rezCostPaid: 2,
+        corpIceRezRegularCreditsPaid: pool,
+        corpIceRezHostedCreditsPaid: 2 - pool,
+        corpIceRezContributionsJson: JSON.stringify([
+          { sourceDefinitionId: 656, amount },
+          ...(mode === "station"
+            ? [{ sourceDefinitionId: 657, amount: 1 }]
+            : []),
+        ]),
+      });
+      for (const locale of ["de", "en", "fr"] as const) {
+        const titles = Object.fromEntries(
+          cards.map((c) => [
+            c.cardDefinitionId,
+            { title: c.localizations?.[locale]?.title ?? c.title },
+          ]),
+        );
+        const t = createTranslator({
+          locale,
+          messages: messages[locale],
+          namespace: "Chronicle",
+          onError: (error) => {
+            throw error;
+          },
+        }) as unknown as ChronicleTranslate;
+        for (const detailMode of ["simple", "full"] as const) {
+          const text = accessibleCreditText(
+            renderToStaticMarkup(
+              <IntlProvider
+                locale={locale}
+                messages={messages[locale]}
+                timeZone="UTC"
+              >
+                <ChroniclePanel
+                  events={[event]}
+                  turnContextEvents={[event]}
+                  side={side}
+                  cardDetailsById={{}}
+                  cardPresentationsById={titles}
+                  displayMode="text-card"
+                  detailMode={detailMode}
+                  cardLanguage={locale}
+                  onFocusCard={() => {}}
+                />
+              </IntlProvider>,
+            ),
+          );
+          expect(text).toContain(titles[704]!.title);
+          expect(text).toContain(
+            t("details.rezFromCard", { source: titles[656]!.title, amount }),
+          );
+          expect(text.includes(titles[657]!.title)).toBe(mode === "station");
+          expect(text.includes(t("details.paymentPool", { amount: 1 }))).toBe(
+            pool === 1,
+          );
+        }
+      }
+    }
+  },
+);
+
 it.each([false, true])(
   "shows native rez state costs in both views and every locale (reserve payment: %s)",
   (reserve) => {
@@ -84,7 +182,9 @@ it.each([false, true])(
     for (const locale of ["de", "en", "fr"] as const)
       for (const side of ["corp", "runner"] as const) {
         const event = getPlayerView(state, side)
-          .publicEvents.filter((e) => e.publicPayload.iceRezDerezCostPaid === true)
+          .publicEvents.filter(
+            (e) => e.publicPayload.iceRezDerezCostPaid === true,
+          )
           .at(-1)!;
         expect(event).toBeDefined();
         const saved = structuredClone(event);
@@ -139,7 +239,7 @@ it.each([false, true])(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "").replace(/&amp;/g, "&");
+          const text = markupText(html);
           for (const id of [671, 491, 670])
             expect(text).toContain(titles[id]!.title);
           expect(text).toMatch(/abgeschaltet|inactive/);

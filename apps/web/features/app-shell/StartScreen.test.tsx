@@ -25,8 +25,8 @@ const lobby: NonNullable<Props["lobbyProps"]> = {
   onLeaveMatch: noop,
   onRecreate: noop,
   onDiscardLocal: noop,
-  onReturnToSetup: noop,
   onCopyJoinLink: noop,
+  onRenewJoinLink: async () => undefined,
 };
 const defaults: Props = {
   entryTab: "play",
@@ -65,6 +65,69 @@ function screen(props: Partial<Props>, locale: keyof typeof messages = "de") {
   );
 }
 describe("start screen", () => {
+  it.each(["de", "en", "fr"] as const)(
+    "offers a new invitation only when the private host has no link in %s",
+    (locale) => {
+      const t = messages[locale].MatchStart.lobby;
+      const waiting = {
+        ...lobby,
+        lobby: { ...lobby.lobby, matchStatus: "pending" as const },
+      };
+      const missing = screen({ lobbyProps: waiting }, locale);
+      expect(missing).toContain(t.renewJoinLink);
+      expect(missing).toContain(t.renewJoinLinkHint);
+      expect(missing).not.toContain('data-testid="join-link"');
+      const available = screen(
+        {
+          lobbyProps: { ...waiting, joinUrl: "https://example.invalid/invite" },
+        },
+        locale,
+      );
+      expect(available).toContain(t.copyJoinLink);
+      expect(available).not.toContain(t.renewJoinLink);
+      expect(
+        screen(
+          {
+            lobbyProps: {
+              ...waiting,
+              lobby: { ...waiting.lobby, isPublic: true },
+            },
+          },
+          locale,
+        ),
+      ).not.toContain(t.renewJoinLink);
+    },
+  );
+
+  it("offers manual recovery in both offline lobby layouts", () => {
+    const lobbyProps = { ...lobby, onReconnect: noop };
+    for (const entryTab of ["play", "games"] as const) {
+      expect(screen({ entryTab, lobbyProps, connection: "offline" })).toContain(
+        'data-testid="lobby-reconnect"',
+      );
+      expect(
+        screen({ entryTab, lobbyProps, connection: "online" }),
+      ).not.toContain('data-testid="lobby-reconnect"');
+    }
+  });
+  it("shows one report trigger beside the status only when direct reporting is enabled", () => {
+    expect(screen({ accountActive: true })).not.toContain(de.IssueReport.title);
+    for (const entryTab of Object.keys(
+      defaults.panels,
+    ) as Props["entryTab"][]) {
+      const html = screen({
+        entryTab,
+        accountActive: true,
+        reportCsrf: "test",
+        lobbyProps: lobby,
+      });
+      expect(html).toContain('class="connection online">Online</span><button');
+      expect(
+        html.match(/<button[^>]*aria-label="Fehler melden oder Feedback geben"/g),
+      ).toHaveLength(1);
+      expect(html.match(/<dialog/g)).toHaveLength(1);
+    }
+  });
   it("shows the current build and aligns navigation with the measured header", () => {
     const html = screen({});
     expect(html).toContain(NETGRID_APP_STATUS_LABEL);
@@ -124,40 +187,103 @@ describe("start screen", () => {
       connected: true,
       connectionQuality: "online" as const,
     };
-    const joined = screen({
-      entryTab: "games",
-      lobbyProps: {
-        ...lobby,
+    const joinedLobby: NonNullable<Props["lobbyProps"]> = {
+      ...lobby,
+      lobby: {
+        ...lobby.lobby,
+        matchStatus: "ready_check",
+        opponentStatus: {
+          side: "runner",
+          displayName: "Ada",
+          connected: true,
+        },
+        startLobby: {
+          hostReady: true,
+          joinerReady: false,
+          participants: {
+            player_a: {
+              ...participant,
+              displayName: "Host",
+              portraitId: "corp-1",
+              side: "corp",
+              ready: true,
+            },
+            player_b: { ...participant, displayName: "Ada", side: "runner" },
+          },
+          sideAssignment: {
+            runnerPlayer: "player_b",
+            corpPlayer: "player_a",
+          },
+          matchFormat: "rules_match",
+          countdownSeconds: 3,
+          cardPool: "originalset",
+          rulesFormatId: "revised_constructed",
+          chatMessages: [],
+          agendaPointsToWin: 7,
+          traceRulesProfile: "modern_open",
+        },
+      },
+    };
+    for (const matchStatus of [
+      "pending",
+      "ready_check",
+      "countdown",
+    ] as const) {
+      const html = screen({
+        lobbyProps: {
+          ...joinedLobby,
+          lobby: { ...joinedLobby.lobby, matchStatus },
+        },
+      });
+      expect(html).toContain("Regelformat · Revised Constructed");
+      expect(html).not.toContain('<select aria-label="Regelformat"');
+    }
+    for (const locale of ["de", "en", "fr"] as const) {
+      const t = messages[locale].MatchStart.lobby;
+      const html = screen({ lobbyProps: joinedLobby }, locale);
+      expect(html).not.toContain(t.renewJoinLink);
+      expect(html).toContain('data-portrait="corp-1"');
+      expect(html.match(/class="playerPortrait lobbyGuest"/g)).toHaveLength(1);
+      expect(html.match(/class="lobbyReadyBadge"/g)).toHaveLength(2);
+      expect(html).toContain(t.statusReady);
+      expect(html).toContain(t.statusNotReady);
+      expect(html).toContain(t.withdrawReady);
+      expect(html).not.toContain(t.connection.offline);
+      const paused = {
+        ...joinedLobby,
         lobby: {
-          ...lobby.lobby,
-          matchStatus: "ready_check",
-          opponentStatus: {
-            side: "runner",
-            displayName: "Ada",
-            connected: true,
-          },
-          startLobby: {
-            hostReady: false,
-            joinerReady: false,
-            participants: {
-              player_a: { ...participant, displayName: "Host", side: "corp" },
-              player_b: { ...participant, displayName: "Ada", side: "runner" },
-            },
-            sideAssignment: {
-              runnerPlayer: "player_b",
-              corpPlayer: "player_a",
-            },
-            matchFormat: "rules_match",
-            countdownSeconds: 3,
-            cardPool: "originalset",
-            rulesFormatId: "revised_constructed",
-            chatMessages: [],
-            agendaPointsToWin: 7,
-            traceRulesProfile: "modern_open",
-          },
+          ...joinedLobby.lobby,
+          side: "runner" as const,
+          opponentStatus: { side: "corp" as const, connected: false },
+          hostReturnDeadline: "2026-12-01T10:05:00Z",
+        },
+      };
+      for (const entryTab of ["play", "games"] as const) {
+        const waiting = screen({ lobbyProps: paused, entryTab }, locale);
+        expect(waiting).toContain(t.hostReturn.split("{time}")[0]);
+        expect(waiting).not.toContain("{time}");
+      }
+    }
+    const host = screen({ lobbyProps: joinedLobby });
+    const guest = screen({
+      lobbyProps: {
+        ...joinedLobby,
+        lobby: {
+          ...joinedLobby.lobby,
+          side: "runner",
+          opponentStatus: { side: "corp", displayName: "Host", connected: true },
         },
       },
     });
+    for (const html of [host, guest]) {
+      expect(html).not.toContain("Zurück zur Auswahl");
+      expect(html).toContain('data-testid="ready-toggle"');
+    }
+    expect(host).toContain('data-testid="cancel-match"');
+    expect(host).not.toContain('data-testid="leave-lobby"');
+    expect(guest).toContain('data-testid="leave-lobby"');
+    expect(guest).not.toContain('data-testid="cancel-match"');
+    const joined = screen({ entryTab: "games", lobbyProps: joinedLobby });
     expect(joined).toContain("Ada ist beigetreten");
     expect(joined).toContain("games-visible");
     expect(

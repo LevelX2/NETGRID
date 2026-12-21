@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "During an encounter with a wall, Deep Bore has +1 strength for each other piece of ice installed outside the encountered ice on the same data fort.\n\n1 credit: Break a wall subroutine.\n\n2 credits: +3 strength for the current encounter.",
+      "During an encounter with a wall, Deep Bore has +1 strength for each other piece of ice installed outside the encountered ICE on the same data fort.\n\n1 credit: Break a wall subroutine.\n\n2 credits: +3 strength for the current encounter.",
     localizations: {
       fr: {
         title: "Forage profond",

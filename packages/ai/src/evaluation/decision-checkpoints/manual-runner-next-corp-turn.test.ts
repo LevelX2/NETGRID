@@ -171,7 +171,7 @@ it("respects the installed tag shield when the observed backup trace has no trig
   ).toBeUndefined();
 });
 
-it("preserves the known mandatory draw buffer after one run", () => {
+function proveMandatoryDrawBufferAfterOneRun(resourceEvent: number) {
   const setup = 552;
   const corpDeck = {
     ...ORIGINALSET_DEFAULT_DECKS.corp,
@@ -185,7 +185,7 @@ it("preserves the known mandatory draw buffer after one run", () => {
     ],
   };
   const raptor = 266;
-  const grip = [raptor, 226, 248, 309];
+  const grip = [raptor, 226, 248, resourceEvent];
   const runnerDeck = {
     ...ORIGINALSET_DEFAULT_DECKS.runner,
     cards: [
@@ -259,6 +259,29 @@ it("preserves the known mandatory draw buffer after one run", () => {
     }),
   );
 
+  if (resourceEvent === 329) {
+    const valuPak = state.runner.grip.find(
+      (id) => state.cardInstances[id]?.definitionId === 329,
+    );
+    expect(valuPak).toBeDefined();
+    const restrictedGrant = legal(state, "runner", "play_event", resourceEvent);
+    expect(restrictedGrant.payload?.actionCapacityRestriction).toBe(
+      "program_install_only",
+    );
+    expect(
+      decision.decisionDebug?.planFirstDecision?.dispositions.filter(
+        (item) => item.actionId === restrictedGrant.actionId,
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        actionId: restrictedGrant.actionId,
+        ownerModuleId: "runner.defense_and_recovery",
+        evidenceCode:
+          "runner_last_action_would_lose_next_corp_turn_hand_buffer",
+      }),
+    ]);
+  }
+
   const speculativeRun = input.legalActions.find(
     (action) =>
       action.type === "start_run" && action.payload?.serverId === "r1",
@@ -287,6 +310,12 @@ it("preserves the known mandatory draw buffer after one run", () => {
   expect(
     runnerNextCorpTurnThreat(unknownDraw)?.conditionalMeatDamage ?? 0,
   ).toBe(0);
+}
+it("preserves the known mandatory draw buffer after one run", () => {
+  proveMandatoryDrawBufferAfterOneRun(309);
+});
+it("makes Defense the sole owner when a restricted grant would spend the hand buffer", () => {
+  proveMandatoryDrawBufferAfterOneRun(329);
 });
 
 it("prepares the fifth Grip card at manual D61 when the payoff is known but the tag source is concealed", () => {

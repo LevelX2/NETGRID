@@ -773,6 +773,8 @@ export type RunState = {
     cardId?: CardInstanceId;
   };
   activeSequence?: MultiServerSuccessSequenceState;
+  /** Original fort attempted by the active sequence, retained only after a redirect. */
+  activeSequenceRedirectedFromServerId?: Exclude<ServerId, "new_remote">;
   /** Paid contributions survive source shutdown/loss; fort auras follow the current members. */
   runIceStrengthBonuses?: Array<
     {

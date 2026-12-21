@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
   createGameAfterSetup,
@@ -18,7 +19,6 @@ import {
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import { ChroniclePanel } from "./ChroniclePanel";
 import {
   formatChronicleEffectItems,
@@ -154,7 +154,7 @@ describe("RIP Derek chronicle", () => {
           );
           expect(html.match(/data-credit-amount="1"/g)).toHaveLength(1);
           expect(
-            accessibleCreditMarkup(html).replace(/<[^>]*>/g, ""),
+            accessibleCreditText(html),
           ).toContain(cards[1258]!.title);
           expect(html).not.toContain("MISSING_MESSAGE");
           expect(html).not.toContain("UNKNOWN_FUNCTION");
@@ -227,8 +227,7 @@ describe("RIP Derek chronicle", () => {
         );
         // Turn narration capitalizes an actorless English sentence in the panel.
         expect(
-          accessibleCreditMarkup(html)
-            .replace(/<[^>]*>/g, "")
+          accessibleCreditText(html)
             .toLocaleLowerCase(locale),
         ).toContain(pending.toLocaleLowerCase(locale));
         expect(html.match(/data-credit-amount="1"/g)).toHaveLength(1);

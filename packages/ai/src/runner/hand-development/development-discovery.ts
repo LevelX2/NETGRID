@@ -84,6 +84,7 @@ export function buildRunnerCardDevelopmentSignals({
   confirmedDamageTaxedDrawActionIdSet,
   input,
   coverageOwnedActionIds,
+  suspendedSpecialistInstallActionId,
   coverageGaps,
   centralPressure,
   runTargets,
@@ -112,6 +113,7 @@ export function buildRunnerCardDevelopmentSignals({
   confirmedDamageTaxedDrawActionIdSet: ReadonlySet<string>;
   input: AiDecisionInput;
   coverageOwnedActionIds: ReadonlySet<string>;
+  suspendedSpecialistInstallActionId?: string;
   coverageGaps: RunnerPlanDomain["coverageGaps"];
   centralPressure: RunnerPlanDomain["centralPressure"];
   runTargets: readonly RunnerRunTargetEvaluation[];
@@ -156,6 +158,9 @@ export function buildRunnerCardDevelopmentSignals({
     minimumHandBuffer,
   );
   const specialistOwnedActionIds = new Set([
+    ...(suspendedSpecialistInstallActionId
+      ? [suspendedSpecialistInstallActionId]
+      : []),
     ...publicity.flatMap((signal) => signal.actionIds),
     ...input.legalActions
       .filter((action) => currentRunnerReserveTradePreparation(input, action))
@@ -447,6 +452,17 @@ export function buildRunnerCardDevelopmentSignals({
         ? coverageGaps
             .filter(
               (gap) =>
+                // An explicit coverage route may own a different legal install
+                // for this card (for example a program swap). That does not
+                // delegate the plain install to Coverage.
+                (evaluation.legalActionId === undefined ||
+                  gap.installActionIds === undefined ||
+                  gap.installActionIds.includes(evaluation.legalActionId) ||
+                  // The exact rejected payment still belongs to Coverage.
+                  // Development must not readmit it as a generic install.
+                  gap.reserveRejectedInstallActionIds?.includes(
+                    evaluation.legalActionId,
+                  )) &&
                 (gap.handAnswerDefinitionId === evaluationDefinitionId ||
                   candidates.some(
                     (boundCandidate) =>

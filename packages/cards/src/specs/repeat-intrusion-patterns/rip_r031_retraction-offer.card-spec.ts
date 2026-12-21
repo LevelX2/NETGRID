@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain an action. Offer to remove a Bad Publicity point from a Corp for a specific number of bits from that Corp's bit pool. If the Corp accepts, reduce its bits and increase your bits appropriately, and remove a Bad Publicity point from the Corp.",
+      "Gain an action. Offer to remove 1 Bad Publicity point from the Corp in exchange for a specified number of credits from its credit pool. If the Corp accepts, transfer those credits to your pool and remove 1 Bad Publicity point from the Corp.",
     localizations: {
       de: {
         title: "Angebot zum Widerruf",

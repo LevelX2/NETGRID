@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the start of your turn, you may move Jormungand to the outermost position of another data fort. You may move the ice immediately inside it to the position immediately inside Jormungand. Place 2 wear counters on Jormungand for each ice moved, including Jormungand.\n→ End the run.\n→ End the run.\n→ End the run.\nRepair: 1 action + 3 credits: Remove all wear counters from Jormungand.",
+      "At the start of your turn, you may move Jormungand to the outermost position of another data fort. You may move the ICE immediately inside it to the position immediately inside Jormungand. Place 2 wear counters on Jormungand for each ICE moved, including Jormungand.\n→ End the run.\n→ End the run.\n→ End the run.\nRepair: 1 action + 3 credits: Remove all wear counters from Jormungand.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("repair_own_strain"),

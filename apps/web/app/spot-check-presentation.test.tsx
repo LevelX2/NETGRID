@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -81,7 +82,7 @@ it.each(["de", "en", "fr"] as const)(
         const expected = actionPresentationText(
           locale,
           "actionInstallProtectServerPosition",
-          { server: "HQ", position: index + 1 },
+          { server: locale === "fr" ? "QG" : "HQ", position: index + 1 },
         );
         expect(menu).toContain(expected);
         for (const label of [
@@ -113,7 +114,7 @@ it.each(["de", "en", "fr"] as const)(
         cardPresentationsById: presentations,
       }).title;
       expect(label).toContain("2");
-      expect(label).toContain("HQ");
+      expect(label).toContain(locale === "fr" ? "QG" : "HQ");
       if (side === "runner") expect(label).not.toContain(source);
     }
     for (const creditAmount of [0, 5]) {
@@ -175,7 +176,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const text = html.replace(/<[^>]*>/g, "");
+            const text = markupText(html);
             if (draws) expect(text).toMatch(/2 (Karten|cards|cartes)/);
             else
               expect(text).toContain(
@@ -234,7 +235,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const text = html.replace(/<[^>]*>/g, "");
+        const text = markupText(html);
         expect(text).toContain(rezTitle);
         expect(text).toContain(
           translate(
@@ -352,7 +353,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             );
-            const text = html.replace(/<[^>]*>/g, "");
+            const text = markupText(html);
             expect(text).toContain(source);
             expect(text).toContain(
               kind === "credit"

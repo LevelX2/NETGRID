@@ -1,0 +1,504 @@
+import { once } from "node:events";
+import {
+  createHash,
+  createPrivateKey,
+  createPublicKey,
+  sign,
+} from "node:crypto";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { afterEach, expect, it, vi } from "vitest";
+import {
+  AccountAuthService,
+  TEST_ACCOUNT_PASSWORD_KDF,
+} from "./account-password";
+import { InMemoryAccountStorage } from "./account-session";
+import { AccountMatchStatisticsService } from "./account-statistics";
+import { createNetgridHttpServer } from "./http-server";
+import { loadDeploymentConfig } from "./internet-hardening";
+import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
+import { WebUpdateCatalog } from "./web-update-catalog";
+import { NetgridGitHub } from "./web-update-github";
+import { WebUpdatePreparation } from "./web-update-preparation";
+
+const temp: string[] = [];
+afterEach(async () => {
+  for (const path of temp.splice(0))
+    await rm(path, { recursive: true, force: true });
+});
+// RFC 8032 test vector 1, for synthetic fixtures only.
+const privateKey = createPrivateKey({
+  key: Buffer.from(
+    "302e020100300506032b6570042204209d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+    "hex",
+  ),
+  format: "der",
+  type: "pkcs8",
+});
+const publicKey = Buffer.from(
+  createPublicKey(privateKey).export({ format: "pem", type: "spki" }),
+);
+const commit = "a".repeat(40);
+const time = Date.parse("2026-12-21T08:00:00Z");
+const pkg = Buffer.from("synthetic package, not installed");
+const sha256 = createHash("sha256").update(pkg).digest("hex");
+const prefix = "/repos/LevelX2/NETGRID/";
+const bin = (value: Uint8Array) => new Response(Uint8Array.from(value));
+function synthetic(
+  bad?:
+    | "missing"
+    | "signature"
+    | "download"
+    | "forbidden"
+    | "beta"
+    | "wrongTag",
+) {
+  const packages = [
+    {
+      id: "linux-x64-tar.gz",
+      filename: "game.tar.gz",
+      platform: "linux",
+      runtime: "node24-glibc",
+    },
+    {
+      id: "windows-x64-exe",
+      filename: "game.exe",
+      platform: "windows",
+      runtime: "windows",
+    },
+    {
+      id: "windows-x64-msi",
+      filename: "game.msi",
+      platform: "windows",
+      runtime: "windows",
+    },
+  ].map((p) => ({ ...p, arch: "x64", size: pkg.length, sha256 }));
+  const manifest = Buffer.from(
+    JSON.stringify({
+      schemaVersion: 1,
+      repository: "LevelX2/NETGRID",
+      channel: bad === "beta" ? "beta" : "stable",
+      version: "1.0.12506",
+      build: 12506,
+      commit,
+      createdAt: new Date(time).toISOString(),
+      changes: "Synthetic only",
+      updateProtocol: 1,
+      packages,
+    }),
+  );
+  const signature = sign(null, manifest, privateKey);
+  const assets = [
+    "update-manifest.json",
+    "update-manifest.sig",
+    ...packages.map((x) => x.filename),
+  ]
+    .filter((x) => bad !== "missing" || x !== "game.msi")
+    .map((name, i) => ({
+      name,
+      id: 5 + i,
+      size: pkg.length,
+      state: "uploaded",
+    }));
+  const get = vi.fn(async (input: URL | RequestInfo) => {
+    const url = new URL(String(input));
+    if (url.pathname === prefix + "releases")
+      return bad === "forbidden"
+        ? new Response("", { status: 403 })
+        : Response.json([
+            {
+              tag_name: bad === "wrongTag" ? "v1.0.12507" : "v1.0.12506",
+              draft: false,
+              prerelease: bad === "beta",
+              published_at: new Date(time).toISOString(),
+              assets,
+            },
+            {
+              tag_name: "v1.0.12508",
+              draft: true,
+              prerelease: false,
+              published_at: new Date(time).toISOString(),
+              assets,
+            },
+          ]);
+    if (
+      url.pathname === prefix + "git/ref/tags/v1.0.12506" ||
+      url.pathname === prefix + "git/ref/tags/v1.0.12507"
+    )
+      return Response.json({ object: { sha: commit, type: "commit" } });
+    if (url.pathname === prefix + "releases/assets/5") return bin(manifest);
+    if (url.pathname === prefix + "releases/assets/6")
+      return bin(bad === "signature" ? Buffer.alloc(64) : signature);
+    if (url.pathname === prefix + "releases/assets/7")
+      return bin(bad === "download" ? Buffer.alloc(pkg.length) : pkg);
+    return new Response("", { status: 404 });
+  });
+  return get;
+}
+async function fixture(bad?: Parameters<typeof synthetic>[0]) {
+  const incoming = await mkdtemp(join(tmpdir(), "netgrid-update-test-"));
+  temp.push(incoming);
+  const get = synthetic(bad);
+  let now = time;
+  const catalog = new WebUpdateCatalog({
+    publicKey: async () => publicKey,
+    incoming,
+    glibc: true,
+    get,
+    now: () => now,
+  });
+  return { catalog, incoming, get, advance: (ms: number) => (now += ms) };
+}
+it("binds the published tag to a signed complete package and writes only the resolved ID", async () => {
+  const { catalog, incoming, get, advance } = await fixture();
+  const t = await catalog.refresh("stable");
+  expect(t).toMatchObject({
+    status: "ready",
+    releases: [{ build: 12506, commit, compatible: true }],
+  });
+  expect(get.mock.calls.map((x) => String(x[0]))).not.toContain(
+    expect.stringContaining("12508"),
+  );
+  const selected = catalog.resolve("stable", t.releases[0]!.id);
+  await catalog.prepare(selected, () => {});
+  expect(await readFile(join(incoming, sha256, "package.tar.gz"))).toEqual(pkg);
+  advance(6 * 3600 * 1000);
+  expect(() => catalog.resolve("stable", selected.row.id)).toThrow(
+    "update_package_stale",
+  );
+});
+it("offers numeric prerelease tags only to opted-in users", async () => {
+  const { catalog } = await fixture("beta");
+  expect((await catalog.refresh("stable")).releases).toHaveLength(0);
+  expect((await catalog.refresh("beta")).releases).toMatchObject([
+    { build: 12506, compatible: true },
+  ]);
+});
+it.each(["missing", "signature", "forbidden", "wrongTag"] as const)(
+  "fails closed for %s",
+  async (bad) => {
+    const { catalog } = await fixture(bad);
+    const r = await catalog.refresh("stable");
+    expect(r).toMatchObject({
+      status: "failed",
+      releases: [],
+      reason:
+        bad === "forbidden"
+          ? "update_source_forbidden"
+          : "update_no_verified_packages",
+    });
+  },
+);
+it("does not leave a usable candidate for a wrong downloaded digest", async () => {
+  const { catalog, incoming } = await fixture("download");
+  const t = await catalog.refresh("stable");
+  await expect(
+    catalog.prepare(catalog.resolve("stable", t.releases[0]!.id), () => {}),
+  ).rejects.toThrow("update_package_integrity");
+  await expect(
+    readFile(join(incoming, sha256, "package.tar.gz")),
+  ).rejects.toMatchObject({ code: "ENOENT" });
+});
+it("requests the Actions archive redirect as JSON and reads the ZIP without credentials", async () => {
+  const get = vi.fn<typeof fetch>();
+  const cdn = "https://productionresultssa5.blob.core.windows.net/archive";
+  get.mockImplementationOnce(async (_url, init) => {
+    if (
+      new Headers(init?.headers).get("accept") !== "application/vnd.github+json"
+    )
+      return new Response(null, { status: 415 });
+    return new Response(null, { status: 302, headers: { location: cdn } });
+  });
+  get.mockResolvedValueOnce(bin(pkg));
+  const stream = await new NetgridGitHub("fixture-token", get).download(
+    "actions/artifacts/7/zip",
+  );
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  expect(Buffer.concat(chunks)).toEqual(pkg);
+  expect(get.mock.calls[0]![1]?.headers).toHaveProperty(
+    "authorization",
+    "Bearer fixture-token",
+  );
+  expect(String(get.mock.calls[1]![0])).toBe(cdn);
+  expect(get.mock.calls[1]![1]?.headers).not.toHaveProperty("authorization");
+});
+it("does not forward internal authorization to package CDN or unapproved hosts", async () => {
+  const get = vi.fn<typeof fetch>();
+  get.mockResolvedValueOnce(
+    new Response(null, {
+      status: 302,
+      headers: {
+        location: "https://release-assets.githubusercontent.com/bound",
+      },
+    }),
+  );
+  get.mockResolvedValueOnce(bin(pkg));
+  const api = new NetgridGitHub("fixture-token", get);
+  const stream = await api.download("releases/assets/7");
+  expect(get.mock.calls[0]![1]?.headers).toHaveProperty(
+    "accept",
+    "application/octet-stream",
+  );
+  for await (const _chunk of stream) {
+    /* consume */
+  }
+  expect(get.mock.calls[0]![1]?.headers).toHaveProperty(
+    "authorization",
+    "Bearer fixture-token",
+  );
+  expect(get.mock.calls[1]![1]?.headers).not.toHaveProperty("authorization");
+  get.mockResolvedValueOnce(
+    new Response(null, {
+      status: 302,
+      headers: { location: "https://test.invalid/unapproved" },
+    }),
+  );
+  await expect(api.download("releases/assets/7")).rejects.toThrow(
+    "unsafe_update_redirect",
+  );
+  expect(get).toHaveBeenCalledTimes(3);
+});
+it.each([false, true])(
+  "keeps the approved package pin from preparation through scheduling (%s)",
+  async (schedule) => {
+    const { catalog } = await fixture();
+    const t = await catalog.refresh("stable");
+    const pin = {
+      id: "linux-x64-tar.gz",
+      version: "1.0.12506",
+      build: "12506",
+      commit,
+      sha256,
+    };
+    const query = vi.fn(async (command: Record<string, unknown>) => {
+      if (command.action === "stage")
+        return {
+          phase: "prepared",
+          revision: 9,
+          commit: commit.slice(0, 9),
+          targetPin: pin,
+        };
+      if (command.action === "schedule") return { phase: "checking" };
+      return { phase: "idle", revision: 7, current: "12505" };
+    });
+    const control = new WebUpdatePreparation(
+      catalog,
+      { query },
+      () => time,
+      async () => undefined,
+    );
+    await control.begin({
+      action: schedule ? "prepareAndSchedule" : "prepare",
+      channel: "stable",
+      packageId: t.releases[0]!.id,
+      revision: 7,
+      ...(schedule ? { minutes: 15 } : {}),
+    });
+    await vi.waitFor(async () =>
+      expect(await control.manual({ action: "status" })).toMatchObject({
+        download: { phase: "ready" },
+      }),
+    );
+    expect(query).toHaveBeenCalledWith({
+      action: "stage",
+      revision: 7,
+      target: pin,
+    });
+    if (schedule)
+      expect(query).toHaveBeenCalledWith({
+        action: "schedule",
+        revision: 9,
+        commit: commit.slice(0, 9),
+        target: pin,
+        minutes: 15,
+      });
+    else
+      expect(query.mock.calls.some(([x]) => x.action === "schedule")).toBe(
+        false,
+      );
+  },
+);
+
+it("enforces password-admin and CSRF at the real isolated HTTP boundary", async () => {
+  const { catalog, get } = await fixture();
+  const origin = "https://play.netgrid.example";
+  const config = loadDeploymentConfig({
+    NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+    NETGRID_WEB_BASE_URL: origin,
+    NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+    NETGRID_ALLOWED_ORIGINS: origin,
+    NETGRID_TOKEN_SALT: "synthetic-web-update-fixture",
+  });
+  const auth = new AccountAuthService(new InMemoryAccountStorage(), {
+    tokenSalt: "synthetic-web-update-fixture",
+    passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+  });
+  const admin = await auth.bootstrapAdmin({
+    loginName: "updater",
+    displayName: "Fixture admin",
+    password: "Fixture admin password 2026!",
+  });
+  const player = await auth.createAccountWithPassword({
+    loginName: "beta-player",
+    displayName: "Fixture player",
+    password: "Fixture player password 2026!",
+  });
+  const notice = {
+    now: time,
+    commit: "b".repeat(9),
+    generation: 0,
+    at: null,
+    affected: false,
+  };
+  const query = vi.fn(async () => notice);
+  const handle = createNetgridHttpServer(
+    new MultiplayerService(new InMemoryMatchStorage()),
+    {
+      accountAuth: auth,
+      accountStatistics: new AccountMatchStatisticsService(),
+      deploymentConfig: config,
+      webUpdateCatalog: catalog,
+      webUpdates: { held: () => false, ready: () => false, query },
+      betaMetrics: () => null,
+    },
+  );
+  try {
+    handle.server.listen(0, "127.0.0.1");
+    await once(handle.server, "listening");
+    await handle.accountStatisticsReady;
+    const address = handle.server.address();
+    if (!address || typeof address === "string")
+      throw Error("isolated listener");
+    const base = "http://127.0.0.1:" + address.port + "/api/account/";
+    const cookie = (user: typeof admin) =>
+      `ng_account_session=${user.session.sessionToken}`;
+    const path = "admin/web-update/catalog";
+    expect(
+      (await fetch(base + path, { headers: { cookie: cookie(player) } }))
+        .status,
+    ).toBe(403);
+    const post = (csrf?: string) =>
+      fetch(base + path, {
+        method: "POST",
+        headers: {
+          cookie: cookie(admin),
+          origin,
+          "content-type": "application/json",
+          ...(csrf ? { "x-netgrid-csrf": csrf } : {}),
+        },
+        body: JSON.stringify({ channel: "stable" }),
+      });
+    expect((await post()).status).toBe(403);
+    expect(get).not.toHaveBeenCalled();
+    const verified = await post(admin.session.csrfToken);
+    expect(verified.status).toBe(200);
+    expect(verified.headers.get("cache-control")).toBe("no-store");
+    await expect(verified.json()).resolves.toMatchObject({
+      status: "ready",
+      releases: [{ build: 12506, commit }],
+    });
+    const publicResponse = await fetch(base + "web-update", {
+      headers: { cookie: cookie(player) },
+    });
+    expect(publicResponse.status).toBe(200);
+    await expect(publicResponse.json()).resolves.toEqual(notice);
+  } finally {
+    handle.server.closeIdleConnections();
+    await handle.close();
+  }
+});
+
+it("reports a download interrupted by restart without sending a stage or schedule command", async () => {
+  const { catalog } = await fixture();
+  await catalog.storePreparationStatus({
+    phase: "downloading",
+    packageId: ["stable", commit, sha256].join(":"),
+  });
+  const query = vi.fn(async (_command: Record<string, unknown>) => ({
+    phase: "idle",
+    revision: 7,
+    current: "12505",
+  }));
+  const recovered = new WebUpdatePreparation(catalog, { query }, () => time);
+  expect(await recovered.manual({ action: "status" })).toMatchObject({
+    download: { phase: "failed", reason: "update_interrupted" },
+  });
+  expect(query.mock.calls).toEqual([[{ action: "status" }]]);
+});
+
+it("does not revive a completed or replaced download after restart", async () => {
+  const { catalog } = await fixture();
+  const packageId = ["stable", commit, sha256].join(":");
+  await catalog.storePreparationStatus({ phase: "ready", packageId });
+  for (const [current, hash, ready] of [
+    ["12506", sha256, false],
+    ["12505", "0".repeat(64), false],
+    ["12505", sha256, true],
+  ] as const) {
+    const query = async () => ({
+      current,
+      target: "12506",
+      targetPin: { commit, sha256: hash },
+    });
+    const recovered = new WebUpdatePreparation(catalog, { query }, () => time);
+    const status = await recovered.manual({ action: "status" });
+    if (ready)
+      expect(status).toMatchObject({ download: { phase: "ready", packageId } });
+    else expect(status).not.toHaveProperty("download");
+  }
+});
+it("never loads development artifacts from an unverified run or expired package", async () => {
+  const incoming = await mkdtemp(join(tmpdir(), "netgrid-dev-update-test-"));
+  temp.push(incoming);
+  const baseRun = {
+    id: 7,
+    status: "completed",
+    conclusion: "success",
+    head_branch: "main",
+    head_sha: commit,
+    event: "push",
+    path: ".github/workflows/ci.yml@main",
+    head_repository: { full_name: "LevelX2/NETGRID" },
+  };
+  const get = vi.fn<typeof fetch>(async (input) => {
+    const url = new URL(String(input));
+    if (url.pathname.endsWith("/runs"))
+      return Response.json({
+        workflow_runs: [
+          { ...baseRun, id: 8, event: "pull_request" },
+          {
+            ...baseRun,
+            id: 9,
+            head_repository: { full_name: "foreign/NETGRID" },
+          },
+          baseRun,
+        ],
+      });
+    expect(url.pathname).toBe(prefix + "actions/runs/7/artifacts");
+    return Response.json({
+      artifacts: [
+        {
+          id: 10,
+          name: "netgrid-update-development",
+          expired: false,
+          expires_at: new Date(time - 1000).toISOString(),
+        },
+      ],
+    });
+  });
+  const control = new WebUpdateCatalog({
+    publicKey: async () => publicKey,
+    incoming,
+    glibc: true,
+    get,
+    now: () => time,
+  });
+  expect(await control.refresh("development")).toMatchObject({
+    status: "failed",
+    reason: "update_no_verified_packages",
+    releases: [],
+  });
+  expect(get).toHaveBeenCalledTimes(2);
+});

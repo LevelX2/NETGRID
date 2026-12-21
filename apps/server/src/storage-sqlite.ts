@@ -1,4 +1,8 @@
-import { isApiMatchCardPool, isRunId } from "@netgrid/shared";
+import {
+  ACCOUNT_MATCH_STATUSES,
+  isApiMatchCardPool,
+  isRunId,
+} from "@netgrid/shared";
 import { createHash, randomBytes } from "node:crypto";
 import {
   closeSync,
@@ -1114,7 +1118,9 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         "Verbindung benötigt eine gültige Lade-Baseline und Session.",
       );
     }
-    const lobby = input.kind === "countdown_cancelled" ? record.startLobby : undefined;
+    const hostChanged = input.kind === "lobby_host";
+    const matchChanged = hostChanged || input.kind === "series_pause";
+    const lobby = hostChanged || input.kind === "countdown_cancelled" ? record.startLobby : undefined;
     if (input.kind === "countdown_cancelled" && !lobby) {
       throw new StorageError(
         "stored_match_invalid",
@@ -1133,6 +1139,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         const { status, matchVersion, updatedAt, playerClock } = record.match;
         const resultSnapshot = record.resultSnapshot;
         const jsonUpdates = [
+          ...(matchChanged ? ["'$.match', json(@changedMatch)"] : []),
           "'$.match.status', @status",
           "'$.match.matchVersion', @matchVersion",
           "'$.match.updatedAt', @updatedAt",
@@ -1156,6 +1163,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           expectedStateVersion: baseline.stateVersion,
           expectedUpdatedAt: baseline.updatedAt,
           ...(playerClock ? { clock: JSON.stringify(playerClock) } : {}),
+          ...(matchChanged ? { changedMatch: JSON.stringify(record.match) } : {}),
           ...(lobby ? { lobby: JSON.stringify(lobby) } : {}),
           ...(resultSnapshot ? { result: JSON.stringify(resultSnapshot) } : {}),
         });
@@ -1257,6 +1265,35 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     }));
   }
 
+  async listSeriesIntermissions() {
+    return this.db.prepare(
+      `SELECT match_id AS matchId,
+              json_extract(record_json, '$.match.series.offlineDeadline') AS deadline
+         FROM matches
+        WHERE mode = 'human_vs_human' AND status IN ('finished', 'forfeited')
+          AND json_extract(record_json, '$.match.series.status') = 'between_games'
+          AND json_extract(record_json, '$.match.series.nextMatchId') IS NULL`,
+    ).all() as { matchId: string; deadline: string | null }[];
+  }
+
+  async listLobbyDeadlines() {
+    return this.db
+      .prepare(
+        `SELECT match_id AS matchId,
+                COALESCE(json_extract(record_json, '$.match.series.offlineDeadline'),
+                         json_extract(record_json, '$.match.seriesInactivityDeadline'),
+                         json_extract(record_json, '$.match.seriesJoinDeadline'),
+                         json_extract(record_json, '$.match.hostReturnDeadline')) AS deadline,
+                status = 'pending' AND json_extract(record_json, '$.match.series.previousMatchId') IS NOT NULL AS seriesWait
+           FROM matches
+          WHERE mode = 'human_vs_human'
+            AND status IN (SELECT value FROM json_each(?))
+            AND (json_extract(record_json, '$.match.hostReturnDeadline') IS NOT NULL
+              OR (status = 'pending' AND json_extract(record_json, '$.match.series.previousMatchId') IS NOT NULL))`,
+      )
+      .all(JSON.stringify(ACCOUNT_MATCH_STATUSES)) as { matchId: string; deadline: string | null; seriesWait: number }[];
+  }
+
   async listOpenMatchCandidates(): Promise<StoredMatch[]> {
     const rows = this.db
       .prepare(
@@ -1278,10 +1315,51 @@ export class SqliteMatchStorage implements MultiplayerStorage {
     return rows.map(matchCandidateFromRow);
   }
 
+  async betaRunningMatchCounts(): Promise<{
+    aiMatches: number;
+    humanMatches: number;
+  }> {
+    return runSqliteStorageOperation(() => {
+      const row = this.db
+        .prepare(
+          `
+        SELECT count(*) FILTER (WHERE json_extract(record_json, '$.match.mode') <> 'human_vs_human') AS aiMatches,
+               count(*) FILTER (WHERE json_extract(record_json, '$.match.mode') = 'human_vs_human') AS humanMatches
+          FROM matches WHERE status = 'active'`,
+        )
+        .get() as { aiMatches: number; humanMatches: number };
+      return row;
+    });
+  }
+
+  async listActiveMatchSummariesByMatchIds(
+    matchIds: readonly string[],
+  ): Promise<Pick<StoredMatch, "match" | "sessions">[]> {
+    if (!matchIds.length) return [];
+    const rows = this.db
+      .prepare(
+        `SELECT json_extract(record_json, '$.match') AS matchJson,
+                json_extract(record_json, '$.sessions') AS sessionsJson
+           FROM matches
+          WHERE status IN (SELECT value FROM json_each(?))
+            AND match_id IN (SELECT value FROM json_each(?))`,
+      )
+      .all(JSON.stringify(ACCOUNT_MATCH_STATUSES), JSON.stringify(matchIds)) as {
+      matchJson: string;
+      sessionsJson: string;
+    }[];
+    return rows.map(({ matchJson, sessionsJson }) => ({
+      match: JSON.parse(matchJson) as StoredMatch["match"],
+      sessions: JSON.parse(sessionsJson) as StoredMatch["sessions"],
+    }));
+  }
+
   async listPublicMatchSummaries(): Promise<PublicMatchListCandidate[]> {
     const rows = this.db
       .prepare(
         `SELECT json_extract(m.record_json, '$.match') AS matchJson,
+                json_extract(m.record_json, '$.startLobby.countdownSeconds') AS countdownSeconds,
+                json_extract(m.record_json, '$.startLobby.preselectedDecks') AS preselectedDecks,
                 json_extract(m.record_json, '$.sessions') AS sessionsJson,
                 json_extract(m.record_json, '$.tokens') AS tokensJson,
                 json_extract(m.record_json, '$.resultSnapshot') AS resultJson,
@@ -1297,6 +1375,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       )
       .all() as Array<{
         matchJson: string;
+        countdownSeconds: 3 | 5 | 10 | null;
+        preselectedDecks: number | null;
         sessionsJson: string;
         tokensJson: string;
         resultJson: string | null;
@@ -1328,6 +1408,8 @@ export class SqliteMatchStorage implements MultiplayerStorage {
       validateStoredMatchCardPool(match.matchId, match.settings?.cardPool);
       return {
         match,
+        ...(row.countdownSeconds !== null ? { countdownSeconds: row.countdownSeconds } : {}),
+        preselectedDecks: Boolean(row.preselectedDecks),
         sessions: JSON.parse(row.sessionsJson) as StoredMatch["sessions"],
         tokens: JSON.parse(row.tokensJson) as StoredMatch["tokens"],
         hasGameState: Boolean(row.hasGameState),

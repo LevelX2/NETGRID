@@ -47,9 +47,12 @@ als Referenzgegner ist anhand der tatsächlichen Spielverläufe zu prüfen.
   Stand. Die Gegenprobe erhält keine Wertung. Bei Fehlern der Messintegrität
   oder Speicherung hält der betroffene Auftrag an.
 - Der [Bericht](../../../scripts/deck-lab/report.mjs) trennt vollständige
-  Blöcke von allen gültigen Beobachtungen. Die zentrale Registry und damit
-  die Anzeige im Spiel erhalten Messungen erst nach einer ausdrücklich
-  beauftragten Übernahme vollständiger Blöcke.
+  Blöcke von allen gültigen Beobachtungen. Nach Abschluss der Etappe nimmt
+  der [Abgleich](../../../scripts/deck-lab/sync.mjs) alle geprüften Partien
+  in die lokale Wertung auf, auch aus Blöcken mit einzelnen Fehlversuchen.
+  Das nächste private Linux-Paket erhält die geprüften Standarddeckmessungen
+  über den [Referenzexport](../../runbooks/deck-lab.md#automatischer-abgleich).
+  Für einen ausgewogenen Quervergleich weiterhin ganze Blöcke auswählen.
 
 ## Stillstände und Diagnose
 

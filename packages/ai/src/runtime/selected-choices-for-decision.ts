@@ -1,3 +1,7 @@
+import {
+  runnerVirusPurgePreservationPrefix,
+  selectedRunnerPoolPreservation,
+} from "../runner/resource-lifecycle/virus-purge-preservation";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import {
   START_OVERLOAD_ADVANCE,
@@ -39,6 +43,7 @@ import {
   isCorpIceProtectionOrRecoveryChoice,
 } from "../corp/defense/installed-ice-trash-protection";
 import { boundCorpPaidBreakCountertraceOption } from "../corp/defense/paid-break-countertrace";
+import { boundCorpAardvarkInterceptionOption } from "../corp/defense/aardvark-interception";
 import { selectedTemporaryNamedIceRez } from "../corp/defense/temporary-named-ice-rez";
 import { selectLocalDieAdvance } from "../corp/punish/local-install-die";
 import { isResourceControlDiscardChoice } from "./discard-choice-selection";
@@ -100,6 +105,7 @@ import {
   selectedStackInspection,
 } from "../runner/hand-development/stack-inspection";
 import { selectedRunnerUniqueCleanup } from "../runner/hand-development/unique-cleanup";
+import { fortCapacityCleanupSource, selectedCorpFortCapacityCleanup } from "../corp/hand-management/fort-capacity-cleanup";
 import { selectedCorpUniqueCleanup } from "../corp/hand-management/unique-cleanup";
 import { selectedOptionalGripInstall } from "../runner/hand-development/optional-grip-install";
 import { selectedCorpLiquidGainOption } from "../corp/economy/liquid-gain-continuation";
@@ -147,6 +153,10 @@ import { selectedDefenseRootToHq } from "../corp/defense/root-to-hq";
 import { selectedCorpMaintenancePairStrainRepair } from "../corp/defense/maintenance-pair-strain-repair";
 import { selectedCorpStartSubtypeStrainRepair } from "../corp/defense/start-subtype-strain-repair";
 import { selectedCorpSuccessfulRunIceStrain } from "../corp/defense/successful-run-ice-strain";
+import {
+  corpGripShufflePrefix,
+  selectedCorpSuccessfulRunGripShuffle,
+} from "../corp/defense/successful-run-grip-shuffle";
 import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
 import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
@@ -631,6 +641,26 @@ export function selectedChoicesForDecision(
   }
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
+  if (
+    choice.source.startsWith(runnerVirusPurgePreservationPrefix) &&
+    choice.source.endsWith(":pool_only")
+  ) {
+    const ids = selectedRunnerPoolPreservation(input, action);
+    if (!ids)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Bind Runner virus preservation to the exact visible single-pool purge window.",
+      );
+    return validatedChoiceSelection(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      ids,
+      "runner_corp_pool_virus_preservation",
+    );
+  }
   if (choice.source === SELECTIVE_VIRUS_REMOVAL_CHOICE && input.side === "corp")
     return validatedChoiceSelection(
       input,
@@ -1527,8 +1557,19 @@ export function selectedChoicesForDecision(
       selectedCorpSuccessfulRunIceStrain(input, action, currentPortfolio),
       "resident_corp_successful_run_ice_strain",
     );
-  if (input.side === "corp" && choice.source === "corp.maintenance_pair_strain_repair")
-    return resolved(selectedCorpMaintenancePairStrainRepair(input, action, currentPortfolio), "resident_corp_maintenance_pair_strain_repair");
+  if (input.side === "corp" && choice.source.startsWith(corpGripShufflePrefix))
+    return resolved(
+      selectedCorpSuccessfulRunGripShuffle(input, action, currentPortfolio),
+      "resident_corp_successful_run_grip_shuffle",
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.maintenance_pair_strain_repair"
+  )
+    return resolved(
+      selectedCorpMaintenancePairStrainRepair(input, action, currentPortfolio),
+      "resident_corp_maintenance_pair_strain_repair",
+    );
   if (
     input.side === "corp" &&
     choice.source === "successful_run.corp_root_to_hq"
@@ -1628,8 +1669,14 @@ export function selectedChoicesForDecision(
       selectedCorpArchivesIceHost(input, action),
       "corp_archives_ice_host",
     );
-  if (input.side === "corp" && choice.source.startsWith("corp.ice_redistribution:"))
-    return resolved(selectedCorpIceRedistribution(input, action), "corp_ice_redistribution");
+  if (
+    input.side === "corp" &&
+    choice.source.startsWith("corp.ice_redistribution:")
+  )
+    return resolved(
+      selectedCorpIceRedistribution(input, action),
+      "corp_ice_redistribution",
+    );
   if (input.side === "corp" && choice.source === "corp.start_ice_convoy")
     return resolved(
       [selectedCorpStartIceConvoy(input, action)],
@@ -1861,6 +1908,11 @@ export function selectedChoicesForDecision(
       "resident_corp_corporate_shuffle_hq",
     );
   }
+  if (input.side === "corp" && choice.source === fortCapacityCleanupSource)
+    return resolved(
+      selectedCorpFortCapacityCleanup(input, action, currentPortfolio),
+      "resident_corp_fort_capacity_cleanup",
+    );
   if (choice.source === "rules.unique_cleanup") {
     return resolved(
       input.side === "runner"
@@ -2009,7 +2061,7 @@ export function selectedChoicesForDecision(
       throw unresolvedChoiceFailure(
         input,
         action,
-        "Resolve Runner run-start ordering only from the exact current rule window and a complete canonical pure self-trash source profile.",
+        "Resolve Runner run-start ordering only from the exact current rule window and complete canonical order-equivalent source profiles.",
       );
     }
     return resolved([selectedOptionId], "runner_run_start_order");
@@ -2568,6 +2620,11 @@ export function selectedChoicesForDecision(
     return resolved(
       boundRunnerBadPublicityResponse(input, action, currentPortfolio),
       "corp_runner_bad_publicity_response",
+    );
+  if (input.side === "corp" && choice.source.startsWith("v199.aardvark:"))
+    return resolved(
+      boundCorpAardvarkInterceptionOption(input, action, choice, currentPortfolio),
+      "corp_aardvark_interception",
     );
   if (input.side === "corp" && choice.source === PAID_BREAK_COUNTERTRACE_SOURCE)
     return resolved(
@@ -4466,7 +4523,9 @@ function isExactOptionalRezChoiceQuoteBinding(
     quote?.installedZone === "serverIce"
       ? boundServer?.ice.find((card) => card.instanceId === quote.cardId)
       : quote?.installedZone === "serverRoot"
-        ? visibleInstalledRoot(boundServer).find((card) => card.instanceId === quote.cardId)
+        ? visibleInstalledRoot(boundServer).find(
+            (card) => card.instanceId === quote.cardId,
+          )
         : undefined;
   if (
     input.side !== "corp" ||

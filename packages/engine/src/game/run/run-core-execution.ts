@@ -408,7 +408,12 @@ export function startRun(
       ? { badPublicityRunAftermath: { ...options.badPublicityRunAftermath } }
       : {}),
     ...(options?.activeSequence
-      ? { activeSequence: { ...options.activeSequence } }
+      ? {
+          activeSequence: { ...options.activeSequence },
+          ...(serverId !== server.id
+            ? { activeSequenceRedirectedFromServerId: serverId }
+            : {}),
+        }
       : {}),
     ...(pendingSuccessBonusCredits ? { pendingSuccessBonusCredits } : {}),
   };

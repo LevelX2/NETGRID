@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per run, not as an action, when Runner pays an icebreaker to break subroutines. Trace X (twice the ice’s strength). On success, prevent the first such break. Retrying costs an extra [4]. After the encounter, if successful, forgo your next action and trash that ice. This trash cannot be prevented.",
+      "Play once per run at no action cost when the Runner pays an icebreaker to break subroutines.\nTrace X (twice the ice’s strength). On success, prevent the first break. Retrying costs an extra [4]. If successful, after the encounter forgo your next action and trash that ice. This trash cannot be prevented.",
     localizations: {
       fr: {
         title: "Surtension ciblée",
         rulesText:
-          "Une fois par piratage, sans dépenser d’action, lorsque le Runner paie pour utiliser un brise-glace afin de neutraliser des routines : Trace X (deux fois la force de la glace). En cas de réussite, prévenez la première neutralisation. Réessayer coûte [4] de plus. Après la rencontre, si la Trace a réussi, renoncez à votre prochaine action et effacez cette glace. Cet effacement ne peut pas être prévenu.",
+          "Une fois par piratage, sans dépenser d’action, quand le Runner paie pour neutraliser des routines avec un brise-glace, lancez une Trace de force égale au double de celle de la glace. En cas de réussite, la première routine visée reste active. Retenter de la neutraliser coûte [4] de plus. Après la rencontre, si la Trace a réussi, renoncez à votre prochaine action et effacez cette glace. Cet effacement ne peut pas être prévenu.",
       },
       de: {
         title: "Gezielte Spannungsspitze",
         rulesText:
-          "Einmal pro Run, ohne Aktion, wenn der Runner für einen Bruch per Icebreaker zahlt. Trace X (doppelte ICE-Stärke). Bei Erfolg bleibt die erste betroffene Subroutine ungebrochen. Erneuter Versuch: [4] extra. Nach der Begegnung bei Trace-Erfolg nächste Aktion aufgeben und ICE unverhinderbar trashen.",
+          "Einmal pro Run ohne Aktion: Zahlt der Runner fürs Brechen mit einem Icebreaker, starte Trace X (doppelte ICE-Stärke). Bei Erfolg bleibt die erste Subroutine ungebrochen. Ein neuer Versuch kostet [4] mehr. Bei Trace-Erfolg verzichte nach der Begegnung auf deine nächste Aktion und trashe das ICE unverhinderbar.",
       },
     },
   },

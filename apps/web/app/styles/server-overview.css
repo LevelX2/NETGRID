@@ -1,0 +1,138 @@
+.serverOverviewSelf {
+  display: inline-block;
+  margin-inline-start: 0.5em;
+  padding: 0 0.45em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.8em;
+}
+
+.matchServerNotice:not(:empty) {
+  background: var(--panel);
+}
+
+.app.topbarStickyDisabled
+  > .topbar:has(.serverOverviewNotice[data-important="true"]) {
+  position: sticky;
+}
+
+.app.topbarStickyDisabled
+  > .activeMatchChrome:has(.serverOverviewNotice[data-important="true"]) {
+  top: var(--match-viewport-top, 0px);
+}
+
+.serverOverviewToggle {
+  white-space: nowrap;
+}
+
+.serverOverviewNotice,
+.serverOverviewPanel,
+.serverOverviewInterrupted {
+  flex: 1 0 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.serverOverviewNotice {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-height: 20vh;
+  overflow: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.serverOverviewNotice[data-important="true"] {
+  border-inline-start: 4px solid #e8a540;
+  background: color-mix(in srgb, #e8a540 10%, var(--panel));
+}
+
+.serverOverviewPanel:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: color-mix(in srgb, var(--panel) 90%, transparent);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  max-height: min(250px, 36vh);
+  overflow: auto;
+}
+
+.serverOverviewPanel ul,
+.serverOverviewPanel ol {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.serverOverviewPanel ul li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: 8px;
+}
+
+.serverOverviewPanel small,
+.serverOverviewPanel time {
+  opacity: 0.75;
+}
+
+.serverOverviewInterrupted {
+  margin: 0;
+  font-size: 0.85em;
+}
+
+@media (max-width: 720px) {
+  /* A column with flex-wrap lays full-basis panels outside the viewport. */
+  .app
+    .topbar:has(
+      > :is(.serverOverviewToggle, .serverOverviewNotice, .betaPlayerAccess)
+    ) {
+    flex-flow: row wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 10px;
+    padding: 6px 10px;
+  }
+
+  .topbar:has(> .serverOverviewToggle) .topbarConnection {
+    margin-inline-start: 0;
+  }
+
+  .topbar:has(> .serverOverviewToggle) .appRuntimeStatus {
+    justify-content: center;
+  }
+
+  .topbar
+    .app.topbarStickyDisabled
+    > .topbar:has(.serverOverviewNotice[data-important="true"]) {
+    position: sticky;
+  }
+
+  .app.topbarStickyDisabled
+    > .activeMatchChrome:has(.serverOverviewNotice[data-important="true"]) {
+    top: var(--match-viewport-top, 0px);
+  }
+
+  .serverOverviewToggle {
+    min-height: 32px;
+    font-size: 0.85rem;
+  }
+
+  .activeMatchChrome .serverOverviewPanel:not([hidden]) {
+    max-height: min(190px, 23dvh);
+  }
+}
+
+@media (max-width: 650px) {
+  .serverOverviewPanel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}

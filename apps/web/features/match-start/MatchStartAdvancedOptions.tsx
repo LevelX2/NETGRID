@@ -2,6 +2,7 @@
 import type { RulesFormatId } from "@netgrid/shared";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { useId } from "react";
 import type { TraceRulesProfile } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 
@@ -134,6 +135,9 @@ export function MatchStartAdvancedOptions({
   onOpenLocalDeck(deckId: string): void;
 }) {
   const t = useTranslations("MatchStart.advanced");
+  const testSetupHelp = useId();
+  const countdownHelp = useId();
+  const graceHelp = useId();
   return (
     <details
       className="advancedMatchOptions"
@@ -169,13 +173,22 @@ export function MatchStartAdvancedOptions({
           </label>
         ) : null}
         {isHumanVsHuman ? (
-          <label className="matchStartSwitch">
+          <label className="matchStartSwitch advancedOptionHelp">
             <input
+              aria-describedby={testSetupHelp}
               checked={testSetupMode}
               onChange={(event) => onTestSetupMode(event.target.checked)}
               type="checkbox"
             />
             {t("testSetup")}
+            <span
+              className="matchStartChoiceTooltip"
+              role="tooltip"
+              id={testSetupHelp}
+              aria-hidden="true"
+            >
+              {t("testSetupHelp")}
+            </span>
           </label>
         ) : null}
       </div>
@@ -216,9 +229,10 @@ export function MatchStartAdvancedOptions({
         )}
 
         {isHumanVsHuman ? (
-          <label>
-            Countdown
+          <label className="advancedOptionHelp">
+            {t("countdown")}
             <select
+              aria-describedby={countdownHelp}
               value={countdownSeconds}
               onChange={(event) =>
                 onCountdownSeconds(Number(event.target.value) as 3 | 5 | 10)
@@ -228,6 +242,14 @@ export function MatchStartAdvancedOptions({
               <option value={5}>{t("seconds", { count: 5 })}</option>
               <option value={10}>{t("seconds", { count: 10 })}</option>
             </select>
+            <span
+              className="matchStartChoiceTooltip"
+              role="tooltip"
+              id={countdownHelp}
+              aria-hidden="true"
+            >
+              {t("countdownHelp")}
+            </span>
           </label>
         ) : null}
 
@@ -265,9 +287,10 @@ export function MatchStartAdvancedOptions({
                 ))}
               </select>
             </label>
-            <label>
+            <label className="advancedOptionHelp">
               {t("gracePerDecision")}
               <select
+                aria-describedby={graceHelp}
                 value={playerClockGraceSeconds}
                 onChange={(event) =>
                   onPlayerClockGraceSeconds(
@@ -283,6 +306,14 @@ export function MatchStartAdvancedOptions({
                   </option>
                 ))}
               </select>
+              <span
+                className="matchStartChoiceTooltip"
+                role="tooltip"
+                id={graceHelp}
+                aria-hidden="true"
+              >
+                {t("gracePerDecisionHelp")}
+              </span>
             </label>
           </>
         ) : null}

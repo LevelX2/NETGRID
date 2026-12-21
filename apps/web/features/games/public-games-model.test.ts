@@ -7,6 +7,7 @@ import type {
 import {
   canRejoinPublicMatch,
   filterAndSortPublicMatches,
+  parsePublicGamesSettings,
   publicGamesFilterLabel,
   publicGamesViewModeLabel,
   publicMatchConclusion,
@@ -35,6 +36,18 @@ function entry(
 }
 
 describe("public games model", () => {
+  it("restores only complete, valid list settings from the session", () => {
+    const selection = { kind: "all", filter: "active", viewMode: "compact" };
+    expect(parsePublicGamesSettings(JSON.stringify(selection))).toEqual(selection);
+    for (const field of Object.keys(selection)) {
+      expect(() =>
+        parsePublicGamesSettings(
+          JSON.stringify({ ...selection, [field]: "unknown" }),
+        ),
+      ).toThrow("invalid_public_games_settings");
+    }
+  });
+
   it("orders open before active before finished and uses newest update within each group", () => {
     const result = filterAndSortPublicMatches(
       [

@@ -1,4 +1,4 @@
-import { isFullCardImageId } from "./card-image-manifest";
+import { CardSetSymbol } from "./CardSetSymbol";
 import {
   Check,
   Clipboard,
@@ -551,7 +551,8 @@ export function CardView({
     displayTitle,
     metaText,
     rulesText,
-    card.setShortLabel,
+    setId,
+    showSetBadges,
   ]);
 
   const cardStyle = usesTextCardLayout
@@ -691,10 +692,16 @@ export function CardView({
   const modifierBadgeAriaSuffix = modifierBadgeAria
     ? `, ${modifierBadgeAria}`
     : "";
-  const setBadgeLabel =
-    card.known && showSetBadges ? card.setShortLabel : undefined;
-  const setBadgeTitle =
-    card.known && showSetBadges ? card.setDetailLabel : undefined;
+  const showSet = card.known && !cardBackSide && showSetBadges && !!setId;
+  const setSymbol = showSet ? (
+    <CardSetSymbol
+      setId={setId}
+      cardId={visibleDefinitionId}
+      type={card.type}
+      subtypes={card.printedSubtypes ?? card.subtypes}
+    />
+  ) : null;
+  const setBadgeTitle = showSet ? card.setDetailLabel : undefined;
   const setBadgeAriaSuffix = setBadgeTitle
     ? `, ${t("set", { set: setBadgeTitle })}`
     : "";
@@ -927,14 +934,17 @@ export function CardView({
         onPointerEnter={(event) => hover.open(event, true)}
       >
         {showImageTooltip ? (
-          <CardImage
-            className="cardTooltipImage"
-            src={tooltipImageUrl}
-            variant="preview"
-            priority
-            decorative
-            onUnavailable={() => setTooltipImageUnavailable(true)}
-          />
+          <span className="cardTooltipFace">
+            <CardImage
+              className="cardTooltipImage"
+              src={tooltipImageUrl}
+              variant="preview"
+              priority
+              decorative
+              onUnavailable={() => setTooltipImageUnavailable(true)}
+            />
+            {setSymbol}
+          </span>
         ) : (
           <>
             <strong>{tooltipTitle}</strong>
@@ -1132,35 +1142,23 @@ export function CardView({
           />
         ) : null}
         {visualImageUrl ? (
-          <CardImage
-            className="cardImage"
-            src={visualImageUrl}
-            variant={preview ? "preview" : "thumb"}
-            priority={imagePriority}
-            loadingTitle={displayTitle}
-            decorative
-            onUnavailable={() => setCardImageUnavailable(true)}
-          />
-        ) : null}
-        {visualImageUrl &&
-        setBadgeLabel &&
-        !isFullCardImageId(card.definitionId) &&
-        !isHardwareImageCard &&
-        !isOperationImageCard ? (
-          <span
-            className="cardImageSetBadge"
-            title={setBadgeTitle}
-            aria-hidden="true"
-          >
-            {setBadgeLabel}
+          <span className="cardImageFace">
+            <CardImage
+              className="cardImage"
+              src={visualImageUrl}
+              variant={preview ? "preview" : "thumb"}
+              priority={imagePriority}
+              loadingTitle={displayTitle}
+              decorative
+              onUnavailable={() => setCardImageUnavailable(true)}
+            />
+            {setSymbol}
           </span>
         ) : null}
         {isHardwareImageCard ? (
           <HardwareImageOverlay
             title={displayTitle}
             rulesText={rulesText}
-            {...(setBadgeLabel ? { setBadgeLabel } : {})}
-            {...(setBadgeTitle ? { setBadgeTitle } : {})}
             {...(card.installCost !== undefined
               ? { installCost: card.installCost }
               : {})}
@@ -1169,8 +1167,6 @@ export function CardView({
           <OperationImageOverlay
             title={displayTitle}
             rulesText={rulesText}
-            {...(setBadgeLabel ? { setBadgeLabel } : {})}
-            {...(setBadgeTitle ? { setBadgeTitle } : {})}
             {...(card.cost !== undefined ? { cost: card.cost } : {})}
           />
         ) : null}
@@ -1180,15 +1176,7 @@ export function CardView({
             {card.known ? displayTitle : t("hiddenCard")}
           </span>
         )}
-        {!visualImageUrl && setBadgeLabel ? (
-          <span
-            className="cardSetBadge"
-            title={setBadgeTitle}
-            aria-hidden="true"
-          >
-            {setBadgeLabel}
-          </span>
-        ) : null}
+        {!visualImageUrl && setSymbol}
         <CardBadgeLayout overImage={Boolean(visualImageUrl)}>
           {sparePartLabel && (
             <span className="sparePartBadge" aria-hidden="true">

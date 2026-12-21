@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain an action. Offer the Runner any number of credits from your pool. If the Runner accepts, transfer those credits to the Runner, remove 1 non-agenda card from the game, and expose that card.",
+      "Gain an action. Choose any number of credits from your pool, then choose an installed non-agenda card. Offer those credits to the Runner. If the Runner accepts, pay them that amount, remove the chosen card from the game and expose it.",
     localizations: {
       de: {
         title: "Schmiergeld",
         rulesText:
-          "Erhalte eine Aktion. Biete dem Runner beliebig viele Credits aus deinem Vorrat an. Nimmt der Runner an, übertrage diese Credits an ihn, entferne 1 Nichtagenda-Karte aus dem Spiel und exponiere sie.",
+          "Erhalte eine Aktion. Wähle beliebig viele Credits aus deinem Vorrat und dann eine installierte Karte, die keine Agenda ist. Biete dem Runner diese Credits an. Nimmt er an, zahle sie ihm, entferne die gewählte Karte aus dem Spiel und exponiere sie.",
       },
       fr: {
         title: "Pot-de-vin",
         rulesText:
-          "Gagnez une action. Offrez au Runner un nombre quelconque de crédits de votre réserve. S’il accepte, transférez-lui ces crédits, retirez de la partie 1 carte qui n’est pas un Agenda et exposez cette carte.",
+          "Gagnez une action. Choisissez un nombre de crédits de votre réserve, puis une carte installée qui n’est pas un Agenda. Offrez ces crédits au Runner. S’il accepte, versez-les-lui, retirez la carte choisie de la partie et exposez-la.",
       },
     },
   },

@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0], trash a stealth card: Trash the encountered ice if Ninja has at least its strength.\n\n[2]: +1 strength.\n\nNinja can only use stealth bits.",
+      "[0], trash a stealth card: Trash the encountered ice if Ninja has at least its strength.\n\n[2]: +1 strength.\n\nNinja can only use credits from stealth cards.",
     localizations: {
       de: {
         title: "Ninja",
         rulesText:
-          "[0], trashe eine Karte mit Tarnung: Trashe das ICE, dem du begegnest, wenn Ninja mindestens dessen Stärke hat.\n\n[2]: +1 Stärke.\n\nNinja darf nur Credits aus Tarnquellen verwenden.",
+          "[0], trashe eine Karte mit Tarnung: Trashe das ICE, dem du begegnest, wenn Ninja mindestens dessen Stärke hat.\n\n[2]: +1 Stärke.\n\nNinja darf nur Credits von Karten mit Tarnung verwenden.",
       },
       fr: {
         title: "Ninja",

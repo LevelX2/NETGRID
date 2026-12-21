@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -16,7 +17,6 @@ import { ChroniclePanel } from "../features/chronicle/ChroniclePanel";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 const messages = { de, en, fr };
 it.each(["de", "en", "fr"] as const)(
   "shows source, cost target and actual gain/draw in %s from both sides",
@@ -72,7 +72,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+          const text = accessibleCreditText(html);
           expect(text).toContain(presentations[1224]!.title);
           expect(text).toContain("Aster B-3");
           expect(text).toMatch(/4.*(Credit|credit|crédit)/);

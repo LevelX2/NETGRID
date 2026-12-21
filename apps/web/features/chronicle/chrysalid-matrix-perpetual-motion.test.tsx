@@ -63,7 +63,7 @@ it.each(
       {
         de: "legt einen Entwicklungsmarker in diesem Fort",
         en: "places one advancement counter in this fort",
-        fr: "place un marqueur d’avancement dans ce fort",
+        fr: "place un pion Avancement dans ce fort",
       }[locale],
     );
   },

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install this ice from HQ using a normal install action, you may choose any position for it protecting the chosen fort.\n→ Roll a six-sided die: On 1–3, gain 2 credits; on 4–6, do 2 Net damage.\n→ End the run.",
+      "When you install this ICE from HQ using a normal install action, you may choose any position for it protecting the chosen fort.\n→ Roll a six-sided die: On 1–3, gain 2 credits; on 4–6, do 2 Net damage.\n→ End the run.",
     localizations: {
       fr: {
         title: "Contrôle inopiné",

@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { expectPrintedCardFaces } from "../test-utils/printed-card-face";
 import { fullCardImageCollections } from "@netgrid/runtime-data/browser-display-assets";
 import { validateFullCardImage } from "@netgrid/card-images/full-card-encoding";
@@ -284,7 +285,7 @@ describe("English old-set Upgrades reuse existing artwork and frames", () => {
           for (const locale of ["de", "en", "fr"] as const)
             for (const cardLanguage of ["de", "en"] as const)
               for (const detailMode of ["simple", "full"] as const) {
-                const visible = renderToStaticMarkup(
+                const visible = markupText(renderToStaticMarkup(
                   <IntlProvider
                     locale={locale}
                     messages={messages[locale]}
@@ -307,15 +308,15 @@ describe("English old-set Upgrades reuse existing artwork and frames", () => {
                       onFocusCard={() => {}}
                     />
                   </IntlProvider>,
-                ).replace(/<[^>]*>/gu, "");
+                ));
                 if (record.named)
                   expect(visible).toContain(
-                    renderToStaticMarkup(<>{entry.title[cardLanguage]}</>),
+                    entry.title[cardLanguage],
                   );
                 else
                   for (const name of [entry.title.de, entry.title.en])
                     expect(visible).not.toContain(
-                      renderToStaticMarkup(<>{name}</>),
+                      name,
                     );
               }
         }

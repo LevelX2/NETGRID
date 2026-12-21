@@ -37,19 +37,22 @@
 }
 
 .actionPanelFloatingOverlay {
+  --action-panel-width: clamp(260px, 32vw, 420px);
   position: fixed;
   top: 72px;
   left: 18px;
   z-index: 208;
-  width: clamp(260px, 32vw, 420px);
+  width: var(--action-panel-width);
   max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 92px);
   transform: none;
   pointer-events: none;
 }
 
 .actionPanelFloatingWindow {
   width: 100%;
-  max-height: calc(100dvh - 92px);
+  height: inherit;
+  max-height: inherit;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   border: 1px solid color-mix(in srgb, var(--agenda), var(--line) 44%);
@@ -61,7 +64,6 @@
   backdrop-filter: blur(9px);
   overflow: hidden;
   pointer-events: auto;
-  animation: runOverlaySlideIn 180ms ease-out;
 }
 
 .actionPanelFloatingHead {

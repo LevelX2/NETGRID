@@ -20,6 +20,9 @@ import { isPortraitId, type PortraitId } from "@netgrid/shared";
 const PortraitContext = createContext<PortraitId | undefined>(undefined);
 export const useProfilePortrait = () => useContext(PortraitContext);
 
+const AiDiagnosticsAccess = createContext(false);
+export const useCanViewAiDiagnostics = () => useContext(AiDiagnosticsAccess);
+
 const IssueContext = createContext<PreferenceStorageIssue[]>([]);
 export const useProfileIssues = () => useContext(IssueContext);
 
@@ -121,7 +124,11 @@ export function ProfilePreferences({
                   : undefined
             }
           >
-            {children}
+            <AiDiagnosticsAccess.Provider
+              value={status === "authenticated" && session.account?.role === "admin"}
+            >
+              {children}
+            </AiDiagnosticsAccess.Provider>
           </LocalImages>
         </PortraitContext.Provider>
       </IssueContext.Provider>

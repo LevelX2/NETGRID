@@ -19,6 +19,10 @@ internal static class MsiDataTests
             InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
         try
         {
+            // Exercise the same isolated ACL inheritance as the snapshot tests.
+            var parent = Directory.CreateDirectory(scratch);
+            parent.SetAccessControl(security);
+            Check(parent.GetAccessControl().AreAccessRulesProtected, "fixture_inherits_host_acl");
             var requestArgs = new[] { "--msi-data", "capture", "--program-root", Path.Combine(scratch, "program"),
                 "--msi-lease", id, "--product-code", Guid.NewGuid().ToString("B").ToUpperInvariant() };
             Check(MsiDataRequest.Parse(requestArgs).Lease == id, "strict_request_valid");

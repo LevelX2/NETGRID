@@ -3672,7 +3672,13 @@ gemeinsamen Quellen-, Preis-, Ganzfort- und Rez-Domainlesern. Die vorhandene
 Schutzbewertung berücksichtigt öffentliche Breaker und Vorbereitung, aktuelle
 Mittel, zusätzliche Rezkosten und die neu abgeleiteten ICE-Schichten.
 Finanzierbarer Fortschritt, aktueller Agenda-Verlustbedarf und wirksamer Schutz
-gehen technischen Preis-/ID-Gleichständen voraus. Ein explizit quotierter
+gehen technischen Preis-/ID-Gleichständen voraus. Bei der optionalen Installation
+wird der exakte Agenda-Verlustbedarf nur für tatsächlich vergleichbare, mit
+Schutzfortschritt oder gebundener Mindestfinanzierung belegte Routen verlangt.
+Eine offene Installationswirkung, etwa bei einer möglichen verdeckten
+Breaker-Suche mitten im Run, bleibt offen und ist kein Vergleichswert von null.
+Ohne solche Route darf Defense die genau dafür angebotene Null-Auswahl
+binden. Der Pflichtnachweis für eine gebundene Gratis-Rez bleibt unverändert. Ein explizit quotierter
 Mindestfinanzierungsbedarf darf Aufbau begründen, behauptet aber keinen bereits
 finanzierten Schutz. Fehlende Bindungen scheitern sichtbar; eine unvollständige
 Projektion wird nicht durch billigstes ICE ersetzt. Die eigenständige
@@ -3749,6 +3755,23 @@ Capability- und Versionsdrift. Der Hinttest
 `card-spec-ai-hint-root-to-hq.test.ts` bindet die Parameter 0/1/30 an Compiler,
 Generat und Semantikprofil.
 
+### Aardvark im bezahlten Worm-Fenster
+
+Der aktuelle Root-Rez-Preis stammt aus der Engine, nicht aus den bereits
+bezahlten Runner-Kosten. Die nur für die Korp sichtbare Quote bindet die
+native Choice an Aktion, StateVersion, Fort, Run, Root, Worm und Encounter-ICE.
+Sie vergleicht die beiden nativen Fortsetzungen nur bis zum nächsten
+Informations-, Zufalls- oder Antwortfenster. Eine unveränderte End-the-Run-
+Subroutine, die ohne Rez unmittelbar gebrochen wird oder gebrochen werden
+kann, liefert einen belegten Anlass zum Eingreifen. Ein aktuell verfügbarer
+anderer Break oder unaufgelöster Nutzen ist kein garantierter Runstopp.
+Defense wählt anhand des belegten Vorteils, der Zugriffsgefahr und des
+bezahlbaren Preises; der Choice-Resolver überträgt nur die gebundene Auswahl.
+Der Gegenfall mit einem zweiten sofort einsetzbaren Breaker hält das
+bezahlte Worm-Angebot und die Rez-Option legal, lehnt die Reaktion aber ab.
+Normale nummerierte Angebote und die Runner-Sicht enthalten keine private
+Reaktionsquote.
+
 ### Vertikale Implementierung
 
 Bei gleich dringlichen generischen Installationsrouten ordnet Defense den
@@ -3799,6 +3822,15 @@ erzeugt keine Punkte. Mehrere ungerezzte Punktkosten-ICE gelten weiterhin nicht
 als unabhängige Joint-Rez-Komposition. Der AI-Reader bindet die Kostenart und
 jeden Punkt im Receipt exakt an den aktuellen Installationsvertrag. Native
 Kontrollen prüfen die echte Owner-Auswahl, Zahlung und Journal-Fortsetzung.
+
+Eine nach der Wertung offene Runner-Antwort darf den gebundenen
+Score-Folgeeffekt um genau eine öffentliche Aktion versetzen. Für
+Subtyp-Aufdeckangebote müssen das Wertungsereignis mit Agenda und Fort,
+die unmittelbar folgende Runner-Antwort an demselben Fort mit
+`scored_subtype_reveal` und die aktuelle Corp-eigene Engine-Choice mit
+genau dieser Agenda und vollständiger Optionsmenge übereinstimmen.
+Versionsabstand allein, ein fremdes Angebot oder eine andere Agenda
+reicht nicht; verdeckte ICE werden im Runner-Ereignis nicht identifiziert.
 
 Für den an einen Agenda-Score gebundenen kostenlosen ICE-Rez bestimmt
 `scored-agenda-free-rez-defense-target.ts` nach einem nichtterminalen
@@ -7027,6 +7059,15 @@ importiert weder die Tactical-Registry noch den allgemeinen Choice-Dispatcher.
 
 ## 10. `corp.hand_and_agenda_management`
 
+Sinkt die Fortkapazität, bindet Handmanagement die aktuelle Pflichtauswahl
+an das betroffene Fort und den auslösenden öffentlichen Vorgang. Beim Trash
+durch den Runner müssen alle Kandidaten in der gegebenen Reihenfolge vorliegen.
+Nach einem bezahlten lokalen Opfer dürfen die Engine-Optionen auf die Karten
+beschränkt sein, deren Entfernung die bezahlte Wirkung noch zulässt. Die KI
+prüft Quelle, Opfer, Fort und StateVersion. Sie wählt ausschließlich unter
+diesen Optionen. Die anschließende Platzierung des Fortschrittsmarkers bleibt
+bei `corp.score_agenda`. Beide Pfade prüft `fort-capacity-cleanup.native.test.ts`.
+
 Generische HQ-Überlaufkonversion darf keine funktionale Platzierungsentscheidung
 von Defense oder Economy ersetzen. Installationskandidaten mit typisiertem
 `rootToHqRescue` oder `conditional_start_of_turn_economy` erhalten ausschließlich
@@ -8567,3 +8608,47 @@ Ziehersatz und Pflichtbruttoreserve. Der nativ ausgewählte Handkopf reicht
 Quotes werden positiv durch den DTO-Leser übernommen und aus nummerierten
 Matchangeboten entfernt. Der allgemeine Dispositionstest hält eine echte
 Tag-Fähigkeit weiterhin im Punish-Owner.
+
+### Gebundener Grip-Tausch nach erfolgreichem Run
+
+Defense beurteilt das optionale native Fenster für den Grip-Tausch vor dem
+Zugriff. Die Wirkung ändert weder die Zahl der Handkarten noch verhindert sie
+den Zugriff. Entscheidend für einen Einsatz ist eine unmittelbar belegte
+eigene Sichtung einer vorbereiteten Hand, nicht verdeckte Runner-Information
+oder eine vermutete bessere Ziehung. Ohne aktuellen Beleg einer Störung wird
+die ausdrückliche Verzichtsoption gewählt. Das ist keine Auffangaktion bei
+fehlenden Regeln: Fenster, Quelle, Run, Variante, Action und StateVersion
+müssen vollständig und aktuell gebunden sein. Nach einer zwischenzeitlichen
+Änderung oder einem bereits ausgeführten Tausch wird kein alter Handbeleg
+wiederverwendet.
+
+Die beste bezahlte ETR-Variante einer variabel rezzbaren installierten
+ICE-Schicht verwendet bei bedingter Brecherstärke die native Projektion dieser
+einen bezahlten Variante. Ohne den passenden Frische-, ICE- und Rig-Nachweis
+bleibt ihre Wirkung unbekannt. Die Projektion behauptet keine beliebige
+andere Rez-Variante oder eine bereits finanzierte Zahlung.
+
+### Wertungsgebundener Fortstärkekauf am Zugende
+
+Ein Engine-Angebot für den Fortstärkekauf aus einer gewerteten Agenda
+ist eine exakte Defense-Kartenaktion und kein Standard-Zugabschluss,
+auch wenn beide nativ `end_turn` heißen. Der aktuelle Angebotsbeleg
+bindet gewertete Quelle, gewähltes Fort, tatsächlichen Preis, Bonus
+und nächsten Runnerzug. Bei einem aktuell leeren Fort und einem
+Preis von null beweist `corp.defend_servers` fehlenden unmittelbaren
+Schutzgewinn. Damit kann der normale, separat zertifizierte Zugabschluss
+ohne Kauf offenbleiben. Bezahlte oder nicht belegte Varianten erhalten
+diese Disposition nicht.
+
+Bei einem nichtleeren Fort wird der Kauf bis zur ausgeschöpften normalen
+Klickkapazität zurückgestellt. Defense vergleicht dann den nativen, sofortigen
+Beginn des nächsten Runnerzugs nach normalem Zugabschluss und nach Kauf.
+Die gebundene ICE-Reihenfolge, der Schutzgegenstand, die aktuelle Runner-
+Ausrüstung, das bezahlte Budget und freie bzw. eingeschränkte Credits bleiben
+Teil der Prüfung. Höchstens eine zusätzlich zu rezzende ICE-Schicht wird
+berücksichtigt: Beide Versionen brauchen dieselbe gebundene, feste und
+bezahlbare Engine-Rez-Quote und den jeweiligen exakten Nach-Rez-Pfad. Bei
+fehlender Pfaddeckung, nichtfinanzierbarem Rez, höher priorisierten Reserven
+oder keinem belegbaren zusätzlichen Zugangshindernis gibt der Fachplan
+bewusst kein Geld aus. Eine bezahlte Variante wird ausschließlich als
+Defense-Plan ausgeführt; die normale Engine-Variante bleibt unangetastet.

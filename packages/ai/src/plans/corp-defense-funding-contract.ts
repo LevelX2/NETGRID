@@ -21,6 +21,7 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "resolve_root_to_hq" ||
           signal.phase === "resolve_maintenance_pair_strain_repair" ||
           signal.phase === "resolve_global_ice_strain" ||
+          signal.phase === "resolve_successful_run_grip_shuffle" ||
           signal.phase === "resolve_start_subtype_strain_repair" ||
           signal.phase === "resolve_corp_maintenance" ||
           signal.phase === "resolve_ice_reserve" ||
@@ -78,7 +79,8 @@ export function corpGenericDefensePriorityClass(
       (signal) =>
         (signal.phase === "rez_response" &&
           signal.rezWindowVerdict === "productive") ||
-        signal.phase === "repair_ice_counters",
+        signal.phase === "repair_ice_counters" ||
+        signal.phase === "purchase_paid_fort_ice_strength",
     )
   )
     return "P5";

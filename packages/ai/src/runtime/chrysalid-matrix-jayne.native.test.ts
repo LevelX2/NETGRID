@@ -1,3 +1,7 @@
+import {
+  moveRunnerCardToGrip,
+  putCorpIceOnServer,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { discardHandCard } from "../../../engine/src/game/state/zone-mutation";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -7,6 +11,7 @@ import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfol
 import {
   apply,
   assertReplay,
+  JAYNE,
   jayneDeck,
   jayneFixture,
   offer,
@@ -90,3 +95,48 @@ it("natively sacrifices Jayne to survive a real lethal meat packet", () => {
   expect(after.runner.heap).toContain(f.jayne);
   assertReplay(corp, after);
 });
+
+it.each([false, true])(
+  "classifies the shared information/defense installation once (unseen ICE %s)",
+  (unseenIce) => {
+    const { state } = jayneFixture({ kind: "no_remote" });
+    const instanceId = moveRunnerCardToGrip(state, JAYNE);
+    if (unseenIce) putCorpIceOnServer(state, "rd", 635);
+    const input = buildAiDecisionInput(state, "runner", {
+      ownDeckSnapshot: snapshot,
+      difficulty: "normal",
+    });
+    const install = input.legalActions.find(
+      (action) =>
+        action.source === instanceId && action.type === "install_card",
+    )!;
+    expect(install).toBeDefined();
+    const ai = chooseAiAction(input);
+    expect(ai).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    const dispositions =
+      ai.decisionDebug?.planFirstDecision?.dispositions.filter(
+        ({ actionId }) => actionId === install.actionId,
+      );
+    const action = offer(
+      state,
+      "runner",
+      (entry) => entry.actionId === ai.actionId,
+    );
+    if (unseenIce) {
+      expect(dispositions).toEqual([]);
+      expect(
+        ai.decisionDebug?.planFirstDecision?.turnPlanning?.heads,
+      ).toContainEqual(expect.objectContaining({ actionId: install.actionId }));
+    } else {
+      expect(dispositions).toEqual([
+        expect.objectContaining({
+          ownerModuleId: "runner.expose_information",
+          evidenceCode: "runner_expose_information_deferred_no_unknown_target",
+        }),
+      ]);
+      expect(action.actionId).not.toBe(install.actionId);
+    }
+    const after = apply(state, action, ai.selectedChoices);
+    assertReplay(state, after);
+  },
+);

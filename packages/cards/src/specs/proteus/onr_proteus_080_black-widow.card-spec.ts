@@ -53,7 +53,7 @@ export const cardSpec = {
       de: {
         title: "Schwarze Witwe",
         rulesText:
-          "[1]: Breche eine Sentry-Subroutine.\n\n[2]: +1 Stärke.\n\nWähle beim Installieren von Schwarze Witwe ein installiertes ICE. Schwarze Witwe hat bei jeder Begegnung mit diesem ICE +5 Stärke.",
+          "[1]: Brich eine Sentry-Subroutine.\n\n[2]: +1 Stärke.\n\nWähle beim Installieren von Schwarze Witwe ein installiertes ICE. Schwarze Witwe hat bei jeder Begegnung mit diesem ICE +5 Stärke.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("select_ice_target"),

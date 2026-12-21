@@ -12,7 +12,23 @@
   border: 0;
   border-radius: 0;
 }
+.optionsWikiLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  color: var(--runner);
+  font-size: 14px;
+  font-weight: 700;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
 .optionsStorage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
   margin: 10px 16px;
 }
 .optionsPanel .catalogHeader {
@@ -89,7 +105,7 @@
     .cuePositionPreviewSetting,
     .handPlacementSettings,
     .resourceStripSettings,
-    .sessionAccessSettings,
+    .matchRulesSettings,
     .buildInfoSettings
   ) {
   display: grid;
@@ -146,8 +162,7 @@
 }
 .optionSwitch + .optionSwitch,
 .audioChannel,
-.cardSizeRange,
-.sessionGroup > div + div {
+.cardSizeRange {
   border-top: 1px solid var(--line);
   padding-top: 11px;
 }
@@ -224,8 +239,7 @@
   accent-color: var(--runner);
   cursor: pointer;
 }
-.optionGroup select,
-.sessionAccessLink input {
+.optionGroup select {
   width: 100%;
   min-width: 0;
   min-height: 37px;
@@ -243,8 +257,7 @@
   :is(
     .cardLanguageControl,
     .cardTooltipDelayControl,
-    .settingsControlGrid label,
-    .sessionAccessLink label
+    .settingsControlGrid label
   ) {
   display: grid;
   gap: 5px;
@@ -255,8 +268,7 @@
 .optionGroup select {
   font-weight: 400;
 }
-.settingsControlGrid,
-.sessionAccessLink {
+.settingsControlGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 10px;
@@ -343,6 +355,22 @@
   gap: 12px;
   align-items: end;
 }
+.cardSetLegend {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+}
+
+.cardSetLegend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
 .cardImageSourceControl {
   grid-column: 1/-1;
 }
@@ -459,14 +487,8 @@
   color: var(--text);
   font-size: 14px;
 }
-.sessionGroup {
+.matchRulesGroup {
   grid-column: 1/-1;
-}
-.sessionDangerRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
 }
 .buildInfoDetails {
   display: grid;
@@ -536,8 +558,7 @@
     display: none;
   }
   .cardSizeRange,
-  .settingsControlGrid,
-  .sessionAccessLink {
+  .settingsControlGrid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

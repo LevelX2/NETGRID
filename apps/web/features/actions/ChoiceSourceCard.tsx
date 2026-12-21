@@ -46,6 +46,7 @@ export function ChoiceSourceCard({
         aria-label={t("sourceLabel")}
       >
         <ChronicleCardTrigger
+          portalTooltip
           className="chronicleCardName decisionSourceCardLink"
           card={card}
           cardDefinitionId={definitionId}

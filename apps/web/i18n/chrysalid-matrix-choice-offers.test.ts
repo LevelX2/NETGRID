@@ -43,7 +43,7 @@ const cases = [
     key: "corp_swapped_ice_rez",
     side: "corp",
     open: () => swapped().after,
-    terms: [/rezzen/i, /rez/i, /activer/i],
+    terms: [/rezzen/i, /rez/i, /rezzer/i],
   },
   {
     key: "corp_printed_fort_advance",

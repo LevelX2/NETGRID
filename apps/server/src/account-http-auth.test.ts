@@ -1,3 +1,5 @@
+import { once } from "node:events";
+import { WebSocket } from "ws";
 import { describe, expect, it, vi } from "vitest";
 import type { AccountMailer } from "./invitation-mail";
 import { IssueReporter } from "./issue-reporter";
@@ -18,6 +20,102 @@ const ORIGIN = "http://127.0.0.1:3100";
 const ADMIN_PASSWORD = "Eine starke Admin-Passphrase 2026";
 
 describe("closed account HTTP API", () => {
+  it("restricts Linux update management to authenticated administrators with CSRF", async () => {
+    const origin = "https://play.netgrid.example";
+    const deploymentConfig = loadDeploymentConfig({
+      NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+      NETGRID_WEB_BASE_URL: origin,
+      NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+      NETGRID_ALLOWED_ORIGINS: origin,
+      NETGRID_TOKEN_SALT: "isolated-update-test-salt",
+    } as NodeJS.ProcessEnv);
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      tokenSalt: "isolated-update-test-salt",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    const admin = await accountAuth.bootstrapAdmin({
+      loginName: "admin",
+      displayName: "Admin",
+      password: ADMIN_PASSWORD,
+    });
+    const query = vi.fn(async (command: Record<string, unknown>) => ({
+      action: command.action,
+    }));
+    let held = false;
+    const handle = createNetgridHttpServer(
+      new MultiplayerService(new InMemoryMatchStorage()),
+      {
+        accountAuth,
+        deploymentConfig,
+        webUpdates: { held: () => held, ready: () => held, query },
+      },
+    );
+    const base = await listen(handle);
+    try {
+      const url = base + "/api/account/admin/web-update";
+      expect((await fetch(url)).status).toBe(401);
+      const response = await login(base, "admin", ADMIN_PASSWORD, origin);
+      const headers = authHeaders(
+        response.headers.get("set-cookie")!.split(";")[0]!,
+        (await response.json()).csrfToken,
+        origin,
+      );
+      const post = (h: Record<string, string>) =>
+        fetch(url, {
+          method: "POST",
+          headers: h,
+          body: JSON.stringify({ action: "schedule" }),
+        });
+      expect((await post({ ...headers, "x-netgrid-csrf": "" })).status).toBe(
+        403,
+      );
+      const invite = await accountAuth.createInvite({
+        createdByAccountId: admin.account.accountId,
+      });
+      const player = await fetch(
+        base + "/api/account/invites/" + invite.inviteToken + "/accept",
+        {
+          method: "POST",
+          headers: { origin, "content-type": "application/json" },
+          body: JSON.stringify({
+            loginName: "Berta",
+            displayName: "Bea",
+            password: "Eine sehr lange Testpassphrase",
+          }),
+        },
+      );
+      const guest = authHeaders(
+        player.headers.get("set-cookie")!.split(";")[0]!,
+        (await player.json()).csrfToken,
+        origin,
+      );
+      expect((await post(guest)).status).toBe(403);
+      expect((await fetch(url, { headers: guest })).status).toBe(403);
+      expect(query).not.toHaveBeenCalled();
+      expect(
+        await (
+          await fetch(base + "/api/account/web-update", { headers: guest })
+        ).json(),
+      ).toEqual({ action: "notice" });
+      expect((await post(headers)).status).toBe(200);
+      const socket = new WebSocket(base.replace("http:", "ws:") + "/ws", {
+        origin,
+        headers: { cookie: headers.cookie! },
+      });
+      await once(socket, "open");
+      const closed = once(socket, "close");
+      held = true;
+      expect((await post(headers)).status).toBe(503);
+      expect((await fetch(base + "/api/account/session")).status).toBe(401);
+      expect(await (await fetch(base + "/health")).json()).toMatchObject({
+        updateHeld: true,
+      });
+      await handle.close();
+      expect((await closed)[0]).toBe(1012);
+    } finally {
+      if (handle.server.listening) await handle.close();
+    }
+  });
   it.each(["optional", "required"] as const)(
     "verifies private registrations and recovers confirmed addresses (%s)",
     async (mode) => {
@@ -125,6 +223,22 @@ describe("closed account HTTP API", () => {
         ).toBe(401);
         const activate = () =>
           post("email/activate", { token: proof.token, ...user });
+        const toggleRegistration = async (registrationOpen: boolean) => {
+          const response = await post(
+            "beta/admin",
+            { action: "configure", settings: { registrationOpen } },
+            {
+              cookie: `ng_account_session=${admin.session.sessionToken}`,
+              "x-netgrid-csrf": admin.session.csrfToken,
+            },
+          );
+          expect(response.status).toBe(200);
+        };
+        await toggleRegistration(false);
+        expect((await post("email/verify", { token, email })).status).toBe(409);
+        expect((await activate()).status).toBe(409);
+        expect(messages).toHaveLength(1);
+        await toggleRegistration(true);
         const taken = await post("email/activate", {
           token: proof.token,
           ...user,
@@ -278,39 +392,90 @@ describe("closed account HTTP API", () => {
       displayName: "Admin",
       password: ADMIN_PASSWORD,
     });
-    const posted: unknown[] = [];
+    const posted: { title: string; body: string }[] = [];
+    let now = Date.parse("2026-12-21T12:00:00.000Z");
     const handle = createNetgridHttpServer(
       new MultiplayerService(new InMemoryMatchStorage()),
       {
         deploymentConfig,
         accountAuth,
-        issueReporter: new IssueReporter(":memory:", "123", async (draft) => {
-          posted.push(draft);
-          return 20;
-        }),
+        issueReporter: new IssueReporter(
+          ":memory:",
+          "123",
+          async (draft) => {
+            posted.push(draft);
+            return 20;
+          },
+          () => now,
+        ),
       },
     );
     const base = await listen(handle);
     try {
-      expect(
-        await (await fetch(base + "/api/account/access-policy")).json(),
-      ).toMatchObject({ issueReportingEnabled: true });
+      const policy = await (
+        await fetch(base + "/api/account/access-policy")
+      ).json();
+      expect(policy).toMatchObject({ issueReportingEnabled: true });
+      expect(policy.privateDiagnosticReportingEnabled).toBeUndefined();
       const signed = await login(base, "admin", ADMIN_PASSWORD, origin);
       const headers = authHeaders(
         signed.headers.get("set-cookie")!.split(";")[0]!,
         (await signed.json()).csrfToken,
         origin,
       );
-      const post = (overrides: Record<string, string>, confirmed = true) =>
-        fetch(base + "/api/account/issues", {
+      const match = {
+        area: "game",
+        webBuild: "12469",
+        matchVersion: 327,
+        stateVersion: 298,
+      };
+      const publicInput = { ...match, text: "Die Anzeige friert ein." };
+      const request = (path: string, input: object, overrides = {}) =>
+        fetch(base + "/api/account/issues" + path, {
           method: "POST",
           headers: { ...headers, ...overrides },
-          body: JSON.stringify({
-            confirmed,
-            text: "Die Anzeige friert ein.",
-            webBuild: "123",
-          }),
+          body: JSON.stringify(input),
         });
+      const post = (overrides: Record<string, string>, confirmed = true) =>
+        request("", { ...publicInput, confirmed }, overrides);
+      expect(
+        (await request("/preview", match, { "x-netgrid-csrf": "wrong" }))
+          .status,
+      ).toBe(403);
+      const preview = await request("/preview", {
+        ...match,
+        diagnosticReference: "FORGED",
+        catalogBuild: "MARKER",
+        seatToken: "MARKER",
+      });
+      expect(preview.status).toBe(200);
+      const { lines } = (await preview.json()) as { lines: string[] };
+      expect(lines).toContain("Bereich · Aktives Spiel");
+      expect(lines).toContain("Web build 12469 (vom Client gemeldet)");
+      expect(lines.join("\n")).toMatch(
+        /match version 327 · state version 298 \(vom Client gemeldet/,
+      );
+      expect(lines.join("\n")).toMatch(
+        /Katalogstand \(Server\): fnv1a:[a-f0-9]{8}/,
+      );
+      expect(lines).toContain("Engine build 123");
+      expect(lines).toContain("Server build 123");
+      expect(JSON.stringify(lines)).not.toMatch(
+        /FORGED|MARKER|Privater Diagnosebericht/,
+      );
+      expect(posted).toHaveLength(0);
+      expect(
+        (await request("/preview", { ...match, stateVersion: "298" })).status,
+      ).toBe(400);
+      expect(
+        (
+          await request("", {
+            ...publicInput,
+            confirmed: true,
+            webBuild: "FORGED",
+          })
+        ).status,
+      ).toBe(400);
       expect((await post({ cookie: "" })).status).toBe(401);
       expect((await post({ origin: "https://other.example" })).status).toBe(
         403,
@@ -327,6 +492,32 @@ describe("closed account HTTP API", () => {
         number: 20,
       });
       expect(posted).toHaveLength(1);
+      for (const line of lines) expect(posted[0]!.body).toContain(line);
+      expect(posted[0]!.body).toContain("Die Anzeige friert ein.");
+      expect(posted[0]!.body).not.toContain("Privater Diagnosebericht");
+      const missing = { area: "options" };
+      const missingPreview = await request("/preview", missing);
+      expect(missingPreview.status).toBe(200);
+      const { lines: missingLines } = (await missingPreview.json()) as {
+        lines: string[];
+      };
+      expect(missingLines.join("\n")).not.toMatch(
+        /Web build|match version|state version/,
+      );
+      now += 11 * 60 * 1000;
+      expect(
+        (
+          await request("", {
+            ...missing,
+            confirmed: true,
+            text: "Eine andere Meldung ohne Spielstand.",
+          })
+        ).status,
+      ).toBe(200);
+      expect(posted[1]!.body).not.toMatch(
+        /Web build|match version|state version/,
+      );
+      for (const line of missingLines) expect(posted[1]!.body).toContain(line);
     } finally {
       await handle.close();
     }

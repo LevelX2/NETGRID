@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -66,7 +67,7 @@ it.each([
         );
       const opened = render(f.access);
       expect(opened).toContain(cards[brainDeath]!.title);
-      expect(opened.replace(/<[^>]+>/g, "")).toContain(unit);
+      expect(markupText(opened)).toContain(unit);
       const resolved = render(paid);
       expect(resolved).toContain(cards[brainDeath]!.title);
       expect(resolved.toLowerCase()).toContain(

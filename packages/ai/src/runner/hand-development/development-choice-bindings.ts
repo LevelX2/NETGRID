@@ -1217,7 +1217,7 @@ export function runnerDevelopmentSearchChoiceBinding(
     (programCommitment === undefined ||
       choice.cardSearchPresentation?.selectableFilter ===
         (partialProfile
-          ? "matching_cards"
+          ? partialProfile.targetCardType
           : optionalNonbreakerSearch
             ? "non_icebreaker_program"
             : "program")) &&
@@ -1227,8 +1227,11 @@ export function runnerDevelopmentSearchChoiceBinding(
         choice.cardSearchPresentation.selectableFilter ===
           recoveryCommitment.searchFilter)) &&
     (partialProfile
-      ? choice.cardSearchPresentation?.sourceZone === "stack" &&
+      ? choice.source.startsWith("p3_37.look_top_stack_take_matching:") &&
+        choice.cardSearchPresentation?.sourceZone === "stack" &&
         choice.cardSearchPresentation.destination === "grip" &&
+        choice.cardSearchPresentation.costPerTaken ===
+          partialProfile.costPerTaken &&
         Number.isSafeInteger(choice.maxSelections) &&
         choice.maxSelections >= 0 &&
         choice.maxSelections <= partialProfile.lookCount!

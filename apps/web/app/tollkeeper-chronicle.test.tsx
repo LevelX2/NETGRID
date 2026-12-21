@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -19,7 +20,6 @@ import {
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
-import { accessibleCreditMarkup } from "../test-utils/credit-markup";
 
 const messages = { de, en, fr };
 
@@ -103,7 +103,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const renderedText = accessibleCreditMarkup(html).replace(/<[^>]*>/g, "");
+        const renderedText = accessibleCreditText(html);
         expect(renderedText).toContain(source);
         for (const outcome of expected) expect(renderedText).toContain(outcome);
         expect(renderedText).not.toMatch(

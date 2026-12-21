@@ -114,6 +114,25 @@ function startIncome(event: GameEvent, side: Side) {
   return total;
 }
 
+function successfulRunEndIncome(event: GameEvent, side: Side): number {
+  let total = 0;
+  for (const effect of event.publicPayload.resolvedEffects ?? []) {
+    if (
+      effect.kind !== "gain_credits" ||
+      effect.reason !== "successful_run_end_credit_resource" ||
+      effect.side !== side
+    )
+      continue;
+    if (
+      effect.visibility !== "public" ||
+      !Number.isSafeInteger(effect.sourceDefinitionId)
+    )
+      throw Error("performance_run_end_credit_source");
+    total += amount(effect.amount);
+  }
+  return total;
+}
+
 function agendaIncome(before: GameState, action: LegalAction) {
   const p = action.payload;
   if (action.side !== "corp") return 0;
@@ -195,8 +214,11 @@ export function observeEconomy(
     const start = startIncome(event, s);
     const agenda = s === "corp" ? bonus : 0;
     const payout = s === "runner" ? bank + sale : 0;
+    const endIncome = successfulRunEndIncome(event, s);
     const delta = after[s].credits - before[s].credits;
-    const residual = delta - start - agenda - payout;
+    // The payout is separately witnessed, even if the closing access also pays costs.
+    const residual = delta - start - agenda - payout - endIncome;
+    row.net += endIncome;
     const attributed =
       !agenda &&
       !reserve &&
@@ -219,6 +241,7 @@ export function observeEconomy(
       (start ||
         agenda ||
         payout ||
+        endIncome ||
         (!source &&
           credited === undefined &&
           ![

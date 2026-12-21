@@ -107,6 +107,7 @@
   let approvalWrites = Promise.resolve();
   const ambiguousCommands = new Map();
   const basicDesignUI = window.NetgridBasicDesign.create({
+    cardDetails: (card) => catalogUI.cardDetails(card),
     getSnapshot: () => snapshot,
     activityConfirmed,
     refresh,

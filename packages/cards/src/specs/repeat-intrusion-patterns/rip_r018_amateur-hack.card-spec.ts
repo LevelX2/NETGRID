@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put 3 hack counters on an icebreaker without hack counters. Each gives +1 strength. After each run, remove 1 hack counter from a program of your choice.",
+      "Put 3 hack counters on an icebreaker without hack counters. Each gives +1 strength.\nAfter each run, remove 1 hack counter from a program of your choice.",
     localizations: {
       de: {
         title: "Amateurhack",
         rulesText:
-          "Lege 3 Hackmarker auf einen Icebreaker ohne Hackmarker. Jeder gibt +1 Stärke. Nach jedem Run: Entferne einen Hackmarker von einem Programm deiner Wahl.",
+          "Lege 3 Hackmarker auf einen Icebreaker ohne Hackmarker. Jeder gibt ihm +1 Stärke.\nEntferne nach jedem Run 1 Hackmarker von einem Programm deiner Wahl.",
       },
       fr: {
         title: "Piratage amateur",

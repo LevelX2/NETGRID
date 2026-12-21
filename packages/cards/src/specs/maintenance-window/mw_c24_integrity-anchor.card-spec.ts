@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Limit 1 per fort. When you rez Calibration Station, choose Wall, Sentry, or Code Gate. Ice of the chosen type on this fort costs you 2 credits less to rez (minimum 0). At the start of your turn, you may remove 1 strain counter from a piece of ice of the chosen type on this fort.",
+      "Limit 1 per fort.\nWhen you rez Calibration Station, choose Wall, Sentry, or Code Gate. ICE of the chosen type on this fort costs you 2 credits less to rez (minimum 0 credits).\nAt the start of your turn, you may remove 1 wear counter from a piece of ice of the chosen type on this fort.",
     flavorText: "Finally, the same language.",
     localizations: {
       fr: {

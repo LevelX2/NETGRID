@@ -236,6 +236,23 @@ export function sanitizeInstalledCorpRezCostQuote(
     quote.variableParameter,
     quote.finalCredits,
   );
+  if (
+    variableParameter?.kind === "paid_end_the_run_subroutines" &&
+    quote.variableParameter.kind === "paid_end_the_run_subroutines" &&
+    quote.variableParameter.firstEndTheRunRunQuote !== undefined
+  ) {
+    const run = sanitizeVisibleEffectiveIceRunQuote(
+      quote.variableParameter.firstEndTheRunRunQuote,
+    );
+    if (
+      !run ||
+      run.iceInstanceId !== quote.cardId ||
+      run.conditionalIcebreakerStrength?.stateVersion !==
+        quote.expiresAtStateVersion
+    )
+      return { ...binding, complete: false };
+    variableParameter.firstEndTheRunRunQuote = run;
+  }
   return variableParameter
     ? {
         ...common,

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "At the beginning of each encounter with this ice, you may give it +3 strength for this encounter. If you do, place 1 wear counter on this ice at the end of this encounter.\n\n→ Do 2 net damage.\n→ End the run.",
+      "At the beginning of each encounter with this ICE, you may give it +3 strength for this encounter. If you do, place 1 wear counter on this ICE at the end of this encounter.\n\n→ Do 2 Net damage.\n→ End the run.",
     localizations: {
       fr: {
         title: "Fil sous tension",

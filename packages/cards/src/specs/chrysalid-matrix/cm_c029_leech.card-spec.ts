@@ -16,12 +16,12 @@ export const cardSpec = {
       fr: {
         title: "Sangsue",
         rulesText:
-          "À chaque rez, placez 2 marqueurs Sangsue sur cette glace.\nChaque marqueur Sangsue donne −1 en force à la carte qui le porte.\nSi le Runner franchit cette glace avec succès, retirez-en 1 marqueur Sangsue. Placez-en 1 sur un brise-glace utilisé pendant la rencontre, s’il y en a un, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSans marqueur Sangsue, effacez cette glace. Cet effacement ne peut pas être prévenu.\n→ Mettez fin au piratage.",
+          "À chaque rez, placez 2 pions Sangsue sur cette glace.\nChaque pion Sangsue donne −1 en force à son hôte.\nSi le Runner franchit cette glace, retirez-en 1 pion Sangsue. Placez-en 1 sur un brise-glace utilisé ici, si possible, sauf si le Runner paie 3 crédits ou renonce à sa prochaine action.\nSi cette glace n’a plus de pion Sangsue, effacez-la. Cet effacement ne peut pas être prévenu.\n→ Mettez fin au piratage.",
       },
       de: {
         title: "Blutegel",
         rulesText:
-          "Bei jedem Rez: 2 Egelmarker darauf.\nJe Egelmarker: −1 Stärke für den Träger.\nBei erfolgreichem Passieren: Entferne hier 1 Egelmarker. Lege 1 auf einen dabei benutzten Icebreaker, falls vorhanden, außer der Runner zahlt 3 Credits oder lässt seine nächste Aktion aus.\nOhne Egelmarker: Trashe dieses ICE (unverhinderbar).\n→ Beende den Run.",
+          "Lege bei jedem Rez 2 Egelmarker hier ab.\nJeder senkt die Stärke seines Trägers um 1.\nPassiert der Runner dieses ICE, entferne hier 1 Egelmarker. Lege 1 auf einen dabei genutzten Icebreaker, falls möglich, außer der Runner zahlt 3 Credits oder verzichtet auf seine nächste Aktion.\nOhne Egelmarker: Trashe dieses ICE unverhinderbar.\n→ Beende den Run.",
       },
     },
   },

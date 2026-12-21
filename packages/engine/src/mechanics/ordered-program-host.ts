@@ -1,3 +1,4 @@
+import { mustInstance } from "../game/state/card-server-lookup";
 import { returnProgramReserveOnSourceDeparture } from "./program-reserve-departure";
 import type {
   CardDefinition,
@@ -70,7 +71,7 @@ function parkPrograms(
   hostId: CardInstanceId,
 ): void {
   if (!state.runner.rig.programs.includes(id)) return;
-  const card = state.cardInstances[id]!;
+  const card = mustInstance(state.cardInstances, id);
   returnProgramReserveOnSourceDeparture(state, id);
   for (const child of children(state, id)) parkPrograms(state, child, hostId);
   if (runnerProgramUsesMemory(state, id))
@@ -89,7 +90,7 @@ function activatePrograms(
   id: CardInstanceId,
   hostId: CardInstanceId,
 ): void {
-  const card = state.cardInstances[id]!;
+  const card = mustInstance(state.cardInstances, id);
   if (
     card.inactiveOrderedProgramHost !== hostId ||
     !state.specialZones?.setAside.includes(id)
@@ -124,7 +125,7 @@ export function registerOrderedProgramInstallation(
   hostId: CardInstanceId,
   id: CardInstanceId,
 ): void {
-  const host = state.cardInstances[hostId]!;
+  const host = mustInstance(state.cardInstances, hostId);
   if (
     state.cardInstances[id]?.hostedOn !== hostId ||
     !state.runner.rig.programs.includes(id)
@@ -143,7 +144,8 @@ export function rotateOrderedPrograms(
   if (rest.length) {
     parkPrograms(state, before, hostId);
     activatePrograms(state, after, hostId);
-    state.cardInstances[hostId]!.orderedHostedProgramIds = [...rest, before];
+    const host = mustInstance(state.cardInstances, hostId);
+    host.orderedHostedProgramIds = [...rest, before];
   }
   return { before, after };
 }
@@ -154,11 +156,11 @@ export function removeOrderedProgramFromHost(
   state: GameState,
   id: CardInstanceId,
 ) {
-  const hostId = state.cardInstances[id]?.hostedOn;
+  const hostId = mustInstance(state.cardInstances, id).hostedOn;
   if (!hostId) return;
-  const host = state.cardInstances[hostId];
-  const list = host?.orderedHostedProgramIds;
-  if (!host || !list?.includes(id)) return;
+  const host = mustInstance(state.cardInstances, hostId);
+  const list = host.orderedHostedProgramIds;
+  if (!list?.includes(id)) return;
   const after = list.filter((entry) => entry !== id);
   if (after.length) host.orderedHostedProgramIds = after;
   else delete host.orderedHostedProgramIds;
@@ -171,9 +173,9 @@ export function detachOrderedProgramHost(
   state: GameState,
   hostId: CardInstanceId,
 ): CardInstanceId[] {
-  const host = state.cardInstances[hostId];
-  const list = host?.orderedHostedProgramIds;
-  if (!host || !list?.length) return [];
+  const host = mustInstance(state.cardInstances, hostId);
+  const list = host.orderedHostedProgramIds;
+  if (!list?.length) return [];
   delete host.orderedHostedProgramIds;
   const subtree = (id: CardInstanceId): CardInstanceId[] => [
     ...children(state, id).flatMap(subtree),

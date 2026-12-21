@@ -9,7 +9,11 @@ import {
   runnerRolesCoverCoverageGap,
   type RunnerCoverageGapSignal,
 } from "../../plans/runner-coverage-contracts";
-import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  VisibleCard,
+} from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import type { AiDeckStrategyProfile } from "../../deck-doctrine-strategy";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -414,8 +418,17 @@ function coverageInstallCandidates(
   gap: RunnerCoverageGapSignal,
   rolesForDefinitionId: (definitionId: number) => readonly string[],
 ): PlanMaterialization["candidates"] {
+  const bound = (
+    context.domain as
+      | { coveragePaymentInstall?: { actionId: string; gapId: string } }
+      | undefined
+  )?.coveragePaymentInstall;
   return context.actionCandidates.flatMap((candidate) => {
     if (candidate.semanticActionType !== "install.card") return [];
+    // A resumed multi-role breaker is still the exact originally selected
+    // installation, not a fresh candidate for a different role.
+    if (candidate.actionId === bound?.actionId && gap.gapId !== bound.gapId)
+      return [];
     if (
       gap.installActionIds !== undefined &&
       !gap.installActionIds.includes(candidate.actionId)
@@ -500,6 +513,29 @@ function coverageInstallCandidates(
   });
 }
 
+export function runnerCoverageHasCurrentMaintenanceFundingPreparation(
+  input: AiDecisionInput,
+  action: LegalAction,
+  gap: RunnerCoverageGapSignal,
+): boolean {
+  return (
+    gap.preparationActionIds?.includes(action.actionId) === true &&
+    actionMatchesCurrentDecision(input, action) &&
+    currentMaintenanceFundingPreparations(input, action)?.some((funding) => {
+      const restored = funding.prepared.own.rig?.find(
+        (card) => card.instanceId === funding.targetCardId,
+      );
+      return (
+        restored?.definitionId !== undefined &&
+        runnerRolesCoverCoverageGap(
+          rolesForDeckDoctrineCard(restored.definitionId),
+          gap.requiredRole,
+        )
+      );
+    }) === true
+  );
+}
+
 function coveragePreparationCandidates(
   context: PlanSchedulerContext,
   gap: RunnerCoverageGapSignal,
@@ -536,20 +572,11 @@ function coveragePreparationCandidates(
             rolesForDeckDoctrineCard(candidate.sourceDefinitionId),
             gap.requiredRole,
           )) ||
-        currentMaintenanceFundingPreparations(context.input, action)?.some(
-          (f) => {
-            const restored = f.prepared.own.rig?.find(
-              (c) => c.instanceId === f.targetCardId,
-            );
-            return (
-              !!restored?.definitionId &&
-              runnerRolesCoverCoverageGap(
-                rolesForDeckDoctrineCard(restored.definitionId),
-                gap.requiredRole,
-              )
-            );
-          },
-        ) === true ||
+        runnerCoverageHasCurrentMaintenanceFundingPreparation(
+          context.input,
+          action,
+          gap,
+        ) ||
         exactMemorySupportInstall ||
         (gap.preInstallIncome?.actionId === candidate.actionId &&
           gap.preInstallIncome.stateVersion ===

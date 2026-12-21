@@ -540,6 +540,10 @@
   z-index: 40;
 }
 
+body > .chronicleCardTooltip {
+  z-index: var(--z-card-tooltip-overlay);
+}
+
 .chronicleCardTooltip.above {
   transform: translateY(calc(-100% + 3px));
 }

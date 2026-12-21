@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { getPlayerView, buildMatchPlayerOffer } from "@netgrid/engine";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -126,7 +127,7 @@ it.each(["de", "en", "fr"] as const)(
             en: "no withdrawal",
             fr: "aucun retrait",
           }[locale];
-          expect(html.replace(/<[^>]*>/g, "")).toContain(noWithdrawal);
+          expect(markupText(html)).toContain(noWithdrawal);
           expect(html).not.toContain('data-credit-amount="0"');
         } else {
           expect(html).toContain(`data-credit-amount="${shownAmount}"`);

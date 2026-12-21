@@ -1,8 +1,11 @@
-import { actionPresentationText } from "../../i18n/action-presentation";
+import {
+  actionPresentationText,
+  normalizeActionPresentationLocale,
+} from "../../i18n/action-presentation";
 import type { MatchEventId, PublicGameEvent } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import {
-  normalizeVisibleTerms,
+  localizedServerDisplayLabel,
   stealCostPaymentLabel,
 } from "../../app/action-board-ui";
 
@@ -22,6 +25,7 @@ export function accessRevealActionGroups(
 }
 
 export type AccessDecisionContext = {
+  cardTitle?: string | undefined;
   cardType?: string | undefined;
   hasMoreAccesses?: boolean | undefined;
   locale?: string | undefined;
@@ -48,21 +52,43 @@ export function accessDecisionLabel(
   serverLabel?: string,
   context: AccessDecisionContext = {},
 ): string {
-  const accessContext = accessDecisionContextLabel(serverLabel);
+  const locale = normalizeActionPresentationLocale(context.locale ?? "de");
+  const server = serverLabel
+    ? localizedServerDisplayLabel(serverLabel, locale)
+    : "";
+  const replacement = action.payload?.agendaAccessReplacement;
   if (
-    action.payload?.agendaAccessReplacement === "install_as_runner_program" ||
-    action.payload?.agendaAccessReplacement ===
-      "declined_install_as_runner_program"
-  )
-    return normalizeVisibleTerms(action.label);
+    replacement === "install_as_runner_program" ||
+    replacement === "declined_install_as_runner_program"
+  ) {
+    if (!context.cardTitle) throw Error("access_program_title_missing");
+    return actionPresentationText(
+      locale,
+      replacement === "install_as_runner_program"
+        ? "accessInstallProgram"
+        : "accessDeclineInstall",
+      { card: context.cardTitle },
+    );
+  }
   if (action.type === "access_card")
-    return accessContext ? `Nächste ${accessContext}-Karte` : "Nächste Karte";
+    return actionPresentationText(
+      locale,
+      server ? "accessNextServer" : "accessNext",
+      { server },
+    );
   if (action.type === "steal_agenda") {
-    const paymentLabel = stealCostPaymentLabel(action.payload);
-    const stealLabel = accessContext
-      ? `Agenda aus ${accessContext} stehlen`
-      : "Agenda stehlen";
-    return paymentLabel ? `${paymentLabel} und ${stealLabel}` : stealLabel;
+    const payment = stealCostPaymentLabel(action.payload, locale);
+    const label = actionPresentationText(
+      locale,
+      server ? "accessStealServer" : "actionStealAgenda",
+      { server },
+    );
+    return payment
+      ? actionPresentationText(locale, "accessPaidSteal", {
+          payment,
+          action: label,
+        })
+      : label;
   }
   if (action.type === "trash_accessed_card") {
     const reward = action.payload?.runnerTrashRewardOfferCredits;
@@ -72,34 +98,48 @@ export function accessDecisionLabel(
       reward > 0
     )
       return actionPresentationText(
-        context.locale ?? "de",
+        locale,
         action.payload?.freeAccessTrash === true
           ? "actionAccessFreeTrashReward"
           : "actionAccessTrashReward",
         { reward },
       );
+
     if (action.payload?.freeAccessTrash === true)
-      return accessContext
-        ? `Kostenlos aus ${accessContext} trashen`
-        : "Kostenlos trashen";
-    return accessContext ? `Aus ${accessContext} trashen` : "Trashen";
+      return actionPresentationText(
+        locale,
+        server ? "accessFreeTrashServer" : "accessFreeTrash",
+        { server },
+      );
+    return actionPresentationText(
+      locale,
+      server ? "accessTrashServer" : "actionTrash",
+      { server },
+    );
   }
-  if (action.type === "trash_resource") return "Resource trashen";
+  if (action.type === "trash_resource")
+    return actionPresentationText(locale, "accessTrashResource");
   if (action.type === "decline_trash") {
-    const subject =
+    const key =
       action.payload?.stealCost !== undefined
-        ? "Nicht stehlen"
+        ? "accessDontSteal"
         : context.cardType === "asset" || context.cardType === "upgrade"
-          ? "Nicht trashen"
-          : "Weiter";
-    if (context.hasMoreAccesses === true) return `${subject} – nächste Karte`;
+          ? "accessDontTrash"
+          : "accessContinue";
+    const choice = actionPresentationText(locale, key);
+    if (context.hasMoreAccesses === true)
+      return actionPresentationText(locale, "accessDeclineNext", { choice });
     if (context.hasMoreAccesses === false)
-      return subject === "Weiter"
-        ? "Zugriff beenden"
-        : `${subject} – Zugriff beenden`;
-    return normalizeVisibleTerms(action.label);
+      return actionPresentationText(
+        locale,
+        key === "accessContinue" ? "accessEnd" : "accessDeclineEnd",
+        { choice },
+      );
+    if (key === "accessContinue")
+      return actionPresentationText(locale, "accessFinish");
+    return choice;
   }
-  return normalizeVisibleTerms(action.label);
+  throw Error("unsupported_access_decision");
 }
 
 export function accessDecisionDisplayLabel(
@@ -108,7 +148,7 @@ export function accessDecisionDisplayLabel(
   context: AccessDecisionContext = {},
 ): string {
   if (action.type === "steal_agenda" && stealCostPaymentLabel(action.payload))
-    return "Zahlen & stehlen";
+    return actionPresentationText(context.locale ?? "de", "accessPaySteal");
   return accessDecisionLabel(action, serverLabel, context);
 }
 
@@ -135,13 +175,4 @@ export function confirmedNextAccessAction(
   if (legalActions.length !== 1 || legalActions[0]?.type !== "access_card")
     return null;
   return legalActions[0];
-}
-
-function accessDecisionContextLabel(
-  serverLabel: string | undefined,
-): string | null {
-  if (!serverLabel) return null;
-  const label = normalizeVisibleTerms(serverLabel.trim());
-  if (!label) return null;
-  return label;
 }

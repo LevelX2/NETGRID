@@ -184,6 +184,28 @@ export class AccountAuthService {
       .map(accountSelfView);
   }
 
+  listBetaAdministrationAccounts(adminId: string) {
+    return this.storage.listBetaAdministrationAccounts(adminId, this.now());
+  }
+
+  endBetaAccountSessions(adminId: string, accountId: string) {
+    return this.storage.mutateBetaAdministrationAccount(
+      adminId,
+      accountId,
+      "end_sessions",
+      this.now(),
+    );
+  }
+
+  setBetaAccountBlocked(adminId: string, accountId: string, blocked: boolean) {
+    return this.storage.mutateBetaAdministrationAccount(
+      adminId,
+      accountId,
+      blocked ? "block" : "unblock",
+      this.now(),
+    );
+  }
+
   async registerLocalProfile(input: {
     displayName: string;
     deviceLabel?: string;

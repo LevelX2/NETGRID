@@ -24,11 +24,11 @@ export const cardSpec = {
       fr: {
         title: "Gargouille",
         rulesText:
-          "→ Infligez 1 dégât réseau.\n→ Mettez fin au piratage.\n[1]: Déplacez Gargouille à la position la plus extérieure de n’importe quel autre fort de données contenant un Mur rezzé. N’utilisez cette capacité qu’au début d’un piratage. Vous pouvez l’utiliser même si Gargouille n’est pas rezzée ; révélez-la alors.",
+          "→ Infligez 1 dégât réseau.\n→ Mettez fin au piratage.\n[1] : Déplacez Gargouille à la position la plus extérieure de n’importe quel autre fort de données contenant un Mur rezzé. N’utilisez cette capacité qu’au début d’un piratage. Vous pouvez l’utiliser même si Gargouille n’est pas rezzée. Révélez-la alors.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("move_source_ice_to_rezzed_wall_fort_at_run_start"),
-            actionLabel: "Déplacer Gargouille vers un fort doté d’un Mur rezzé",
+            actionLabel: "Déplacer cette glace vers un fort doté d’un Mur rezzé",
           },
         ],
       },
@@ -41,7 +41,7 @@ export const cardSpec = {
             capabilityKey: capabilityKey(
               "move_source_ice_to_rezzed_wall_fort_at_run_start",
             ),
-            actionLabel: "Wasserspeier an Fort mit gerezzter Wall verschieben",
+            actionLabel: "An ein Fort mit einer gerezzten Wall verschieben",
           },
         ],
       },

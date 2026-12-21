@@ -3,9 +3,11 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import { useContext, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "use-intl/react";
 
 import { shouldActivateChronicleCardTouchDoubleTap } from "./chronicle-interaction";
+import { CatalogSetSymbol } from "../cards/CardSetSymbol";
 import { CardImage } from "../cards/card-image-service";
 import {
   HardwareImageOverlay,
@@ -34,6 +36,8 @@ import { chronicleCardTooltipContentMode } from "./chronicle-card-tooltip-model"
 import { ChronicleCardDetailContext } from "./chronicle-card-detail-context";
 
 type ChronicleTriggerCard = {
+  setId?: string;
+  subtypes?: string[];
   catalogCardId: CardDefinitionId;
   title: string;
   type: string;
@@ -63,6 +67,7 @@ export function ChronicleCardTrigger({
   disabled,
   title,
   ariaLabel,
+  portalTooltip = false,
   onClick,
   children,
 }: {
@@ -74,6 +79,7 @@ export function ChronicleCardTrigger({
   disabled: boolean;
   title: string;
   ariaLabel?: string;
+  portalTooltip?: boolean;
   onClick(): void;
   children: ReactNode;
 }) {
@@ -325,7 +331,11 @@ export function ChronicleCardTrigger({
       const target = event.target;
       if (!(target instanceof view.Node)) return;
       const triggerElement = triggerRef.current;
-      if (triggerElement?.contains(target)) return;
+      if (
+        triggerElement?.contains(target) ||
+        tooltipRef.current?.contains(target)
+      )
+        return;
       closeTooltip();
     };
     view.addEventListener(
@@ -340,6 +350,114 @@ export function ChronicleCardTrigger({
         true,
       );
   }, [tooltipFocusVisible]);
+
+  const tooltip =
+    showTooltip && tooltipId ? (
+      <span
+        ref={tooltipRef}
+        className={`chronicleCardTooltip ${tooltipPlacement} mode-${tooltipMode}${showImageTooltip ? " imageOnly" : ""}${showTooltip ? " visible" : ""}`}
+        id={tooltipId}
+        role="tooltip"
+        style={tooltipPositionStyle}
+        onPointerEnter={(event) => hover.open(event, true)}
+      >
+        {!card ? (
+          <>
+            <strong>{title}</strong>
+            <span role={detailFailed ? "alert" : "status"}>
+              {t(detailFailed ? "detailsLoadFailed" : "detailsLoading")}
+            </span>
+          </>
+        ) : showImageTooltip ? (
+          <span
+            className={`chronicleCardImageFrame ${showHardwareOverlay || showOperationOverlay ? "withOverlay" : ""}`}
+          >
+            <CardImage
+              className="chronicleCardImage"
+              src={imageUrl}
+              variant="preview"
+              priority
+              alt={t("imageAlt", { title: tooltipTitle })}
+              onUnavailable={() => setImageUnavailable(true)}
+            />
+            <CatalogSetSymbol
+              cardId={card.catalogCardId}
+              setId={card.setId}
+              type={card.type}
+              subtypes={card.subtypes}
+            />
+            {showHardwareOverlay ? (
+              <HardwareImageOverlay
+                title={tooltipTitle}
+                rulesText={rulesText}
+                className="chronicleHardwareOverlay"
+                maxLines={2}
+                {...(typeof card.numeric.installCost === "number"
+                  ? { installCost: card.numeric.installCost }
+                  : {})}
+              />
+            ) : showOperationOverlay ? (
+              <OperationImageOverlay
+                title={tooltipTitle}
+                rulesText={rulesText}
+                className="chronicleHardwareOverlay"
+                maxLines={2}
+                {...(typeof card.numeric.cost === "number"
+                  ? { cost: card.numeric.cost }
+                  : {})}
+              />
+            ) : null}
+          </span>
+        ) : (
+          <>
+            <strong>{tooltipTitle}</strong>
+            {tooltipMode === "enhanced" ? (
+              <span className="cardTooltipStats">
+                {tooltipStats.map((stat) => (
+                  <span
+                    key={`${card.catalogCardId}-chronicle-tooltip-stat-${stat.label}`}
+                    className="cardTooltipStat"
+                    title={stat.label}
+                  >
+                    <span className="icon">{stat.icon}</span>
+                    <span>{stat.value}</span>
+                  </span>
+                ))}
+              </span>
+            ) : null}
+            {tooltipMode === "enhanced"
+              ? item.cardDetailLines.map((line) => (
+                  <span key={line}>{line}</span>
+                ))
+              : null}
+            <span className="cardTooltipText">
+              {rulesLines.map((line, index) => (
+                <span
+                  key={`${card.catalogCardId}-chronicle-tooltip-rules-${index}`}
+                  className={
+                    isSubroutineRuleLine(card.type, rulesText, line)
+                      ? "subroutineLine"
+                      : undefined
+                  }
+                >
+                  {shouldAddFallbackSubroutineMarker(
+                    card.type,
+                    rulesText,
+                    line,
+                  ) ? (
+                    <SubroutineIcon />
+                  ) : null}
+                  {renderRuleTextSegments(
+                    line,
+                    `${card.catalogCardId}-chronicle-tooltip-rules-${index}`,
+                  )}
+                </span>
+              ))}
+            </span>
+          </>
+        )}
+      </span>
+    ) : null;
 
   return (
     <button
@@ -389,106 +507,9 @@ export function ChronicleCardTrigger({
       onPointerLeave={hover.leave}
     >
       {children}
-      {showTooltip && tooltipId ? (
-        <span
-          ref={tooltipRef}
-          className={`chronicleCardTooltip ${tooltipPlacement} mode-${tooltipMode}${showImageTooltip ? " imageOnly" : ""}${showTooltip ? " visible" : ""}`}
-          id={tooltipId}
-          role="tooltip"
-          style={tooltipPositionStyle}
-          onPointerEnter={(event) => hover.open(event, true)}
-        >
-          {!card ? (
-            <>
-              <strong>{title}</strong>
-              <span role={detailFailed ? "alert" : "status"}>
-                {t(detailFailed ? "detailsLoadFailed" : "detailsLoading")}
-              </span>
-            </>
-          ) : showImageTooltip ? (
-            <span
-              className={`chronicleCardImageFrame ${showHardwareOverlay || showOperationOverlay ? "withOverlay" : ""}`}
-            >
-              <CardImage
-                className="chronicleCardImage"
-                src={imageUrl}
-                variant="preview"
-                priority
-                alt={t("imageAlt", { title: tooltipTitle })}
-                onUnavailable={() => setImageUnavailable(true)}
-              />
-              {showHardwareOverlay ? (
-                <HardwareImageOverlay
-                  title={tooltipTitle}
-                  rulesText={rulesText}
-                  className="chronicleHardwareOverlay"
-                  maxLines={2}
-                  {...(typeof card.numeric.installCost === "number"
-                    ? { installCost: card.numeric.installCost }
-                    : {})}
-                />
-              ) : showOperationOverlay ? (
-                <OperationImageOverlay
-                  title={tooltipTitle}
-                  rulesText={rulesText}
-                  className="chronicleHardwareOverlay"
-                  maxLines={2}
-                  {...(typeof card.numeric.cost === "number"
-                    ? { cost: card.numeric.cost }
-                    : {})}
-                />
-              ) : null}
-            </span>
-          ) : (
-            <>
-              <strong>{tooltipTitle}</strong>
-              {tooltipMode === "enhanced" ? (
-                <span className="cardTooltipStats">
-                  {tooltipStats.map((stat) => (
-                    <span
-                      key={`${card.catalogCardId}-chronicle-tooltip-stat-${stat.label}`}
-                      className="cardTooltipStat"
-                      title={stat.label}
-                    >
-                      <span className="icon">{stat.icon}</span>
-                      <span>{stat.value}</span>
-                    </span>
-                  ))}
-                </span>
-              ) : null}
-              {tooltipMode === "enhanced"
-                ? item.cardDetailLines.map((line) => (
-                    <span key={line}>{line}</span>
-                  ))
-                : null}
-              <span className="cardTooltipText">
-                {rulesLines.map((line, index) => (
-                  <span
-                    key={`${card.catalogCardId}-chronicle-tooltip-rules-${index}`}
-                    className={
-                      isSubroutineRuleLine(card.type, rulesText, line)
-                        ? "subroutineLine"
-                        : undefined
-                    }
-                  >
-                    {shouldAddFallbackSubroutineMarker(
-                      card.type,
-                      rulesText,
-                      line,
-                    ) ? (
-                      <SubroutineIcon />
-                    ) : null}
-                    {renderRuleTextSegments(
-                      line,
-                      `${card.catalogCardId}-chronicle-tooltip-rules-${index}`,
-                    )}
-                  </span>
-                ))}
-              </span>
-            </>
-          )}
-        </span>
-      ) : null}
+      {portalTooltip && tooltip
+        ? createPortal(tooltip, triggerRef.current!.ownerDocument.body)
+        : tooltip}
     </button>
   );
 }

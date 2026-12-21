@@ -7,7 +7,13 @@ import {
   checkLobbyPin,
   type LobbyPinVerifier,
 } from "./lobby-access";
+import { seriesDecisionFor } from "./series-result";
 import { historicalActorView } from "./historical-actor-view";
+import {
+  PrivateDiagnosticCaptureStore,
+  type DiagnosticCapturedPosition,
+} from "./private-diagnostic-capture";
+import { createIssueReference, isIssueReference, type IssueReference } from "./issue-reporter";
 import {
   DEFAULT_RULES_FORMAT,
   MATCH_RANDOM_ALGORITHM,
@@ -15,7 +21,7 @@ import {
   isRulesFormatId,
   type RulesFormatId,
 } from "@netgrid/shared";
-import { rebindSnapshotFormat, snapshotLegalForFormat } from "./deck-setup";
+import { validLobbySnapshot } from "./deck-setup";
 import {
   advanceCardOrders,
   changeCardOrder,
@@ -95,6 +101,7 @@ import {
 import {
   AI_DECISION_DEBUG_SCHEMA_VERSION,
   CURRENT_RULES_BASELINE,
+  isAccountMatchStatus,
   isApiMatchCardPool,
   sanitizeAiDecisionDebug,
   type ApiAiPacingMode,
@@ -129,6 +136,7 @@ import {
   type ApiPlayerIdentityKind,
   type PortraitId,
   type ApiPublicMatchListEntry,
+  type ApiAccountActiveMatch,
   type ApiReplayAnalysisFrame,
   type AiDecision,
   type AiDifficulty,
@@ -177,6 +185,7 @@ import {
   LOCAL_DEFAULT_SERVER_BASE_URL,
   LOCAL_DEFAULT_TOKEN_SALT,
   LOCAL_DEFAULT_WEB_BASE_URL,
+  trimTrailingSlash,
 } from "./internet-hardening";
 import {
   buildSidePayload,
@@ -275,6 +284,12 @@ export type SeriesGameResult = {
 };
 
 export type MatchSeriesState = {
+  forfeitedBy?: SeriesPlayerSlot;
+  noShow?: true;
+  endedByInactivity?: true;
+  waitingUntil?: string;
+  inactivityUntil?: string;
+  offlineDeadline?: string;
   seriesId: string;
   mode: ApiSeriesMode;
   status: SeriesStatus;
@@ -316,7 +331,15 @@ export type MatchStartLobbyState = {
 
 export type MatchStartLobbyPayload = ApiMatchStartLobbyPayload;
 
+const HOST_RETURN_MS = 5 * 60 * 1000;
+const SERIES_JOIN_MS = 5 * 60 * 1000;
+const SERIES_OFFLINE_MS = 5 * 60 * 1000;
+const SERIES_INACTIVITY_MS = 5 * 60 * 1000;
+
 export type MatchRecord = {
+  seriesJoinDeadline?: string;
+  seriesInactivityDeadline?: string;
+  hostReturnDeadline?: string;
   matchId: string;
   status: MatchStatus;
   mode: MatchMode;
@@ -479,7 +502,7 @@ export type ActionPersistenceLoadInput = {
 
 export type ConnectionPersistenceInput = {
   sessionId: string;
-  kind: "heartbeat" | "time_expired" | "countdown_cancelled";
+  kind: "heartbeat" | "time_expired" | "countdown_cancelled" | "lobby_host" | "series_pause";
 };
 
 export type StoredMatch = {
@@ -790,12 +813,21 @@ export type MultiplayerStorage = {
     input: ConnectionPersistenceInput,
   ): Promise<void>;
   list?(): Promise<StoredMatch[]>;
+  betaRunningMatchCounts?(): Promise<{
+    aiMatches: number;
+    humanMatches: number;
+  }>;
   listStartupReconciliationMetadata?(
     matchIds: readonly string[],
   ): Promise<MatchStartupReconciliationMetadata[]>;
+  listSeriesIntermissions?(): Promise<{ matchId: string; deadline: string | null }[]>;
+  listLobbyDeadlines?(): Promise<{ matchId: string; deadline: string | null; seriesWait: number }[]>;
   listOpenMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchCandidates?(): Promise<StoredMatch[]>;
   listPublicMatchSummaries?(): Promise<PublicMatchListCandidate[]>;
+  listActiveMatchSummariesByMatchIds?(
+    matchIds: readonly string[],
+  ): Promise<Pick<StoredMatch, "match" | "sessions">[]>;
   listResultSnapshotCandidates?(): Promise<StoredMatch[]>;
   listResultSnapshotCandidatesByMatchIds?(
     matchIds: readonly string[],
@@ -999,6 +1031,9 @@ export type SafeErrorPayload = {
 };
 
 export type CreateMatchResult = {
+  seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
+  seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   cardOrders?: NonNullable<ApiSidePayload["cardOrders"]>;
   opponentStatus: ApiSidePayload["opponentStatus"];
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
@@ -1025,6 +1060,9 @@ export type CreateMatchResult = {
 };
 
 export type JoinMatchResult = {
+  seriesJoinDeadline?: string;
+  seriesWaitPaused?: true;
+  seriesGame?: NonNullable<ApiSidePayload["seriesGame"]>;
   cardOrders?: NonNullable<ApiSidePayload["cardOrders"]>;
   opponentStatus: ApiSidePayload["opponentStatus"];
   deckIcons?: NonNullable<ApiSidePayload["deckIcons"]>;
@@ -1131,44 +1169,7 @@ export type AdvanceAiResult =
       payload?: SidePayload;
     };
 
-export type AiDecisionPreview = {
-  matchId: string;
-  matchVersion: number;
-  stateVersion: number;
-  requestedBy: Side;
-  side: Side;
-  generatedAt: string;
-  actionId: string;
-  actionOfferId: number;
-  actionType: LegalAction["type"];
-  actionLabel: string;
-  reasonCode: string;
-  explanation: string;
-  fallbackUsed: boolean;
-  timeoutUsed?: boolean;
-  confidence?: number;
-  selectedChoices?: PlayerAction["selectedChoices"];
-  advisorProfileId: string;
-  advisorDifficulty: AiDifficulty;
-  advisorMode: "fresh_human_side_takeover";
-  detail: Record<string, unknown>;
-};
-
-export type PreviewAiResult =
-  | {
-      ok: true;
-      preview: AiDecisionPreview;
-    }
-  | {
-      ok: false;
-      error: SafeErrorPayload;
-    };
-
-/**
- * A diagnostic prepared from the active server AI decision.  Unlike the
- * human-side advisor preview this is bound to the next server step and is
- * consumed by that step while the state version still matches.
- */
+/** Prepared for the next server AI step and consumed while its state version matches. */
 export type PreparedAiDecisionDebug = {
   matchId: string;
   matchVersion: number;
@@ -1261,9 +1262,19 @@ export class InMemoryMatchStorage implements MultiplayerStorage {
   }
 }
 
+type PrivateDiagnosticSeat = {
+  matchId: string;
+  side: Side;
+  sessionToken: string;
+  resolveAccountSlot?: () => Promise<SeriesPlayerSlot | undefined>;
+};
+
 export class MultiplayerService {
+  private readonly diagnosticCaptures = new PrivateDiagnosticCaptureStore();
   private readonly updateAdmission = new UpdateAdmission();
   private readonly locks = new Map<string, Promise<void>>();
+  // Socket presence belongs to this process. Persist only the joint deadline.
+  private readonly liveSeriesSeats = new Map<string, Set<string>>();
   private readonly tokenSalt: string;
   private readonly webBaseUrl: string;
   private readonly serverBaseUrl: string;
@@ -1310,14 +1321,18 @@ export class MultiplayerService {
       envValue(process.env, "NETGRID_TOKEN_SALT") ??
       LOCAL_DEFAULT_TOKEN_SALT;
     this.webBaseUrl = trimTrailingSlash(
-      options.publicWebBaseUrl ??
+      (
+        options.publicWebBaseUrl ??
         envValue(process.env, "NETGRID_WEB_BASE_URL") ??
-        LOCAL_DEFAULT_WEB_BASE_URL,
+        LOCAL_DEFAULT_WEB_BASE_URL
+      ).trim(),
     );
     this.serverBaseUrl = trimTrailingSlash(
-      options.publicServerBaseUrl ??
+      (
+        options.publicServerBaseUrl ??
         envValue(process.env, "NETGRID_SERVER_BASE_URL") ??
-        LOCAL_DEFAULT_SERVER_BASE_URL,
+        LOCAL_DEFAULT_SERVER_BASE_URL
+      ).trim(),
     );
     this.allowHiddenInfoUndo = options.allowHiddenInfoUndo ?? false;
     this.allowTestCards = options.allowTestCards;
@@ -1428,7 +1443,6 @@ export class MultiplayerService {
     record: StoredMatch,
     input: AiDecisionInputWithDeckCapabilities,
     state: GameState,
-    persistTacticalPlanMemory = true,
   ): Promise<AiDecision> {
     this.aiRuntimeMatchIds.add(record.match.matchId);
     const quotes: LiveAiQuotes = {
@@ -1443,7 +1457,7 @@ export class MultiplayerService {
     if (!this.aiDecisionWorkers)
       return this.chooseAiAction(input, {
         ...quotes,
-        persistTacticalPlanMemory,
+        persistTacticalPlanMemory: true,
       });
 
     const deckSnapshotId = requiredCheckpointDeckSnapshotId(input);
@@ -1451,7 +1465,6 @@ export class MultiplayerService {
       input,
       exportAiRuntimeCheckpoint(input, deckSnapshotId),
       quotes,
-      persistTacticalPlanMemory,
     );
     // The per-match lock is held while the worker decides. The Engine
     // applies the result to the admitted state when a move is submitted.
@@ -1815,7 +1828,7 @@ export class MultiplayerService {
         hostReconnectToken,
         ...(joinToken && (!lobbyOptions || lobbyOptions.access === "private")
           ? {
-              joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
+              joinUrl: this.joinUrl(matchId, joinToken),
             }
           : {}),
         webSocketUrl: this.webSocketUrl(),
@@ -1826,6 +1839,7 @@ export class MultiplayerService {
         ...(lobbyPayload.playerClock
           ? { playerClock: lobbyPayload.playerClock }
           : {}),
+        ...(lobbyPayload.seriesWaitPaused && { seriesWaitPaused: true as const }),
         ...(lobbyPayload.startLobby ? { lobby: lobbyPayload.startLobby } : {}),
       };
     }
@@ -1915,6 +1929,13 @@ export class MultiplayerService {
       match: {
         matchId,
         status: mode === "human_vs_human" ? "pending" : "active",
+        ...(mode === "human_vs_human" && input.series?.previousMatchId
+          ? {
+              seriesJoinDeadline: new Date(
+                Date.parse(now) + SERIES_JOIN_MS,
+              ).toISOString(),
+            }
+          : {}),
         mode,
         matchVersion: 1,
         seed,
@@ -2034,7 +2055,7 @@ export class MultiplayerService {
       (!record.match.lobbyOptions ||
         record.match.lobbyOptions.access === "private")
         ? {
-            joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
+            joinUrl: this.joinUrl(matchId, joinToken),
           }
         : {}),
       webSocketUrl: this.webSocketUrl(),
@@ -2096,8 +2117,10 @@ export class MultiplayerService {
         };
       }
 
+      this.updateSeriesPause(record);
       this.finalizeGameResult(record);
       if (
+        series.status === "abandoned" ||
         series.status === "finished" ||
         series.results.length >= series.gamesPlanned
       ) {
@@ -2125,10 +2148,24 @@ export class MultiplayerService {
             nextMatchId,
             seriesId: series.seriesId,
             requesterPlayer,
-            displayName: input.displayName ?? session.displayName,
+            ...portraitForSide(record, session.side),
+            displayName: session.displayName,
           }),
         );
-        if (resumed) return resumed;
+        if (resumed) {
+          if (
+            !("error" in resumed) &&
+            ((resumed.matchStatus === "active" && series.waitingUntil) ||
+              series.inactivityUntil)
+          ) {
+            delete series.inactivityUntil;
+            if (resumed.seriesJoinDeadline) series.waitingUntil = resumed.seriesJoinDeadline;
+            else delete series.waitingUntil;
+            record.match.matchVersion += 1;
+            await this.persist(record);
+          }
+          return resumed;
+        }
         await this.persist(record);
         return {
           error: safeError(
@@ -2231,6 +2268,11 @@ export class MultiplayerService {
         record.lobbyPinVerifier,
       );
       series.nextMatchId = next.matchId;
+      delete series.offlineDeadline;
+      if (next.seriesJoinDeadline) {
+        series.waitingUntil = next.seriesJoinDeadline;
+        record.match.matchVersion += 1;
+      }
       record.match.updatedAt = this.now();
       await this.persist(record);
       return next;
@@ -2242,8 +2284,9 @@ export class MultiplayerService {
     nextMatchId: string;
     seriesId: string;
     requesterPlayer: SeriesPlayerSlot;
+    portraitId?: PortraitId;
     displayName: string;
-  }): Promise<CreateMatchResult | undefined> {
+  }): Promise<CreateMatchResult | { error: SafeErrorPayload } | undefined> {
     const record = await this.mustLoad(input.nextMatchId);
     const series = record?.match.series;
     if (
@@ -2262,30 +2305,55 @@ export class MultiplayerService {
     const session = record.sessions.find(
       (candidate) => candidate.side === side,
     );
-    if (!side || !session) return undefined;
+    if (!side || this.hostTimedOut(record.match)) return undefined;
+    const paused = this.lobbyPauseError(record.match);
+    if (paused) return { error: paused };
 
     const now = this.now();
     const sessionToken = generateToken();
     const reconnectToken = generateToken();
-    this.revokeTokenByHash(record, "session", session.sessionTokenHash, now);
-    this.revokeTokenByHash(
-      record,
-      "reconnect",
-      session.reconnectTokenHash,
-      now,
-    );
-    record.sessions = record.sessions.map((candidate) =>
-      candidate.sessionId === session.sessionId
-        ? {
-            ...candidate,
-            displayName: input.displayName.trim() || candidate.displayName,
-            connected: false,
-            sessionTokenHash: this.hashToken(sessionToken),
-            reconnectTokenHash: this.hashToken(reconnectToken),
-            lastSeenAt: now,
-          }
-        : candidate,
-    );
+    if (session) {
+      this.revokeTokenByHash(record, "session", session.sessionTokenHash, now);
+      this.revokeTokenByHash(record, "reconnect", session.reconnectTokenHash, now);
+      session.connected = false;
+      session.sessionTokenHash = this.hashToken(sessionToken);
+      session.reconnectTokenHash = this.hashToken(reconnectToken);
+      session.lastSeenAt = now;
+    } else {
+      // The first player to continue created the game. The other player
+      // authenticates with their own previous seat under both match locks.
+      const invitation = this.openJoinToken(record);
+      if (
+        record.match.mode !== "human_vs_human" ||
+        record.match.status !== "pending" ||
+        !record.gameState ||
+        invitation?.allowedSide !== side
+      )
+        return undefined;
+      invitation.usedAt = now;
+      record.sessions.push({
+        sessionId: randomId("session"),
+        matchId: record.match.matchId,
+        side,
+        displayName: input.displayName,
+        sessionTokenHash: this.hashToken(sessionToken),
+        reconnectTokenHash: this.hashToken(reconnectToken),
+        connected: false,
+        createdAt: now,
+        lastSeenAt: now,
+      });
+      if (input.portraitId)
+        record.match.participantPortraits = {
+          ...record.match.participantPortraits,
+          player_b: input.portraitId,
+        };
+      this.activateJoinedGame(record);
+    }
+    // A timely request counts even if the socket opens after the old cutoff.
+    if (record.match.seriesInactivityDeadline) {
+      delete record.match.seriesInactivityDeadline;
+      record.match.seriesJoinDeadline = new Date(Date.parse(now) + SERIES_JOIN_MS).toISOString();
+    }
     record.tokens.push(
       this.tokenRecord(
         record.match.matchId,
@@ -2309,24 +2377,7 @@ export class MultiplayerService {
       record.match.mode === "human_vs_human" &&
       !record.sessions.some((candidate) => candidate.side === joinSide)
     ) {
-      record.tokens = record.tokens.map((candidate) =>
-        candidate.kind === "join" &&
-        candidate.allowedSide === joinSide &&
-        !candidate.usedAt &&
-        !candidate.revokedAt
-          ? { ...candidate, revokedAt: now }
-          : candidate,
-      );
-      joinToken = generateToken();
-      record.tokens.push(
-        this.tokenRecord(
-          record.match.matchId,
-          joinSide,
-          "join",
-          joinToken,
-          now,
-        ),
-      );
+      joinToken = this.replaceOpenJoinToken(record, joinSide, now);
     }
 
     this.syncPlayerClock(record, now);
@@ -2347,7 +2398,7 @@ export class MultiplayerService {
       (!record.match.lobbyOptions ||
         record.match.lobbyOptions.access === "private")
         ? {
-            joinUrl: `${this.webBaseUrl}/?matchId=${encodeURIComponent(record.match.matchId)}&joinToken=${encodeURIComponent(joinToken)}`,
+            joinUrl: this.joinUrl(record.match.matchId, joinToken),
           }
         : {}),
       webSocketUrl: this.webSocketUrl(),
@@ -2387,6 +2438,7 @@ export class MultiplayerService {
         cardPool?: MatchCardPool;
         rulesFormatId?: RulesFormatId;
         rulesFormatRevision?: string;
+        preselectedDecks?: boolean;
       }
     | SafeErrorPayload
   > {
@@ -2405,6 +2457,8 @@ export class MultiplayerService {
         "Der Join-Link ist nicht gültig oder abgelaufen.",
       );
     }
+    const paused = this.lobbyPauseError(record.match);
+    if (paused) return paused;
     const cardPool = record.match.settings.cardPool;
     if (cardPool === undefined)
       return {
@@ -2441,8 +2495,49 @@ export class MultiplayerService {
         : {}),
       rulesFormatId: record.match.settings.rulesFormatId!,
       rulesFormatRevision: RULES_FORMAT_REVISION,
+      preselectedDecks: Boolean(
+        record.startLobby?.preselectedDecks || record.gameState,
+      ),
       cardPool,
     };
+  }
+
+  async verifyLobbyPin(matchId: string, pin: string | undefined) {
+    return this.withMatchLock(matchId, async () => {
+      const record = await this.mustLoad(matchId);
+      if (
+        !record ||
+        record.match.lobbyOptions?.access !== "pin" ||
+        !this.resolveJoinTokenForJoinInput(record, undefined)
+      )
+        return { error: safeError("not_found", "Die Lobby ist nicht verfügbar.") };
+      const error = await this.validateLobbyAccess(record, pin);
+      return error ? { error } : { matchId, verified: true };
+    });
+  }
+
+  private async validateLobbyAccess(
+    record: StoredMatch,
+    pin: string | undefined,
+  ): Promise<SafeErrorPayload | undefined> {
+    const paused = this.lobbyPauseError(record.match);
+    if (paused) return paused;
+    if (record.match.lobbyOptions?.access !== "pin") return;
+    const verifier = record.lobbyPinVerifier;
+    if (!verifier)
+      return {
+        ...safeError("server_operation_failed", "Die PIN kann nicht geprüft werden."),
+        diagnosticCode: "lobby_pin_verifier_missing",
+      };
+    const result = checkLobbyPin(
+      verifier, pin, this.tokenSalt, Date.parse(this.now()),
+    );
+    if (result === "rate_limited")
+      return safeError(result, "Zu viele Versuche. Bitte warte kurz.");
+    if (result === "invalid_lobby_pin") {
+      await this.persist(record);
+      return safeError(result, "Die Spiel-PIN stimmt nicht.");
+    }
   }
 
   async joinMatch(
@@ -2454,16 +2549,18 @@ export class MultiplayerService {
       identityKind?: Exclude<ApiPlayerIdentityKind, "ai">;
       portraitId?: PortraitId;
     } & ParticipantDeckPairInput,
+    bindAccount?: () => Promise<void>,
   ): Promise<JoinMatchResult | { error: SafeErrorPayload }> {
     if (containsSeed(input)) return { error: new MatchSeedError() };
     return this.withMatchLock(matchId, () =>
-      this.joinAdmittedMatch(matchId, input),
+      this.joinAdmittedMatch(matchId, input, bindAccount),
     );
   }
 
   private async joinAdmittedMatch(
     matchId: string,
     input: Parameters<MultiplayerService["joinMatch"]>[1],
+    bindAccount?: () => Promise<void>,
   ): Promise<JoinMatchResult | { error: SafeErrorPayload }> {
     const record = await this.mustLoad(matchId);
     if (!record)
@@ -2488,33 +2585,8 @@ export class MultiplayerService {
           "Der Join-Link ist nicht gültig oder abgelaufen.",
         ),
       };
-    if (record.match.lobbyOptions?.access === "pin") {
-      const verifier = record.lobbyPinVerifier;
-      if (!verifier)
-        return {
-          error: {
-            ...safeError(
-              "server_operation_failed",
-              "Die PIN kann nicht geprüft werden.",
-            ),
-            diagnosticCode: "lobby_pin_verifier_missing",
-          },
-        };
-      const result = checkLobbyPin(
-        verifier,
-        input.lobbyPin,
-        this.tokenSalt,
-        Date.parse(this.now()),
-      );
-      if (result === "rate_limited")
-        return {
-          error: safeError(result, "Zu viele Versuche. Bitte warte kurz."),
-        };
-      if (result === "invalid_lobby_pin") {
-        await this.persist(record);
-        return { error: safeError(result, "Die Spiel-PIN stimmt nicht.") };
-      }
-    }
+    const accessError = await this.validateLobbyAccess(record, input.lobbyPin);
+    if (accessError) return { error: accessError };
     if (
       record.sessions.some(
         (session) => session.side === tokenRecord.allowedSide,
@@ -2544,7 +2616,9 @@ export class MultiplayerService {
     });
     record.match.participantIdentities = {
       ...(record.match.participantIdentities ?? {}),
-      player_b: input.identityKind ?? "guest",
+      [record.match.series
+        ? seriesPlayerForSide(record.match.series, tokenRecord.allowedSide)
+        : "player_b"]: input.identityKind ?? "guest",
     };
     if (input.portraitId)
       record.match.participantPortraits = {
@@ -2624,12 +2698,14 @@ export class MultiplayerService {
         };
       }
     } else {
-      record.match.status = "active";
+      this.activateJoinedGame(record);
     }
     record.match.matchVersion += 1;
     record.match.updatedAt = now;
     if (record.match.status === "active")
       await this.maybeRunAiAfterTransition(record);
+    // A conflicting account must not occupy the seat, even temporarily.
+    await bindAccount?.();
     await this.persist(record);
 
     const currentStatus = record.match.status as MatchStatus;
@@ -2656,6 +2732,7 @@ export class MultiplayerService {
         ...(lobbyPayload.playerClock
           ? { playerClock: lobbyPayload.playerClock }
           : {}),
+        ...(lobbyPayload.seriesWaitPaused && { seriesWaitPaused: true as const }),
         ...(lobbyPayload.startLobby ? { lobby: lobbyPayload.startLobby } : {}),
       };
     }
@@ -2713,6 +2790,8 @@ export class MultiplayerService {
           "Dieses private Match ist nicht verfügbar.",
         ),
       };
+    if (this.hostTimedOut(record.match))
+      return { error: safeError("match_terminal", "Die Lobby ist abgelaufen.") };
     const sessionToken = this.findToken(record, input.sessionToken, "session");
     const reconnectToken = this.findToken(
       record,
@@ -2741,9 +2820,10 @@ export class MultiplayerService {
     session.lastSeenAt = now;
     const timeExpired = this.syncPlayerClock(record, now);
     record.match.updatedAt = now;
+    const seriesPauseChanged = this.updateSeriesPause(record);
     await this.persistConnection(record, {
       sessionId: session.sessionId,
-      kind: timeExpired ? "time_expired" : "heartbeat",
+      kind: timeExpired ? "time_expired" : seriesPauseChanged ? "series_pause" : "heartbeat",
     });
 
     const payload = this.shouldUseLobbyPayload(record)
@@ -2806,6 +2886,8 @@ export class MultiplayerService {
           "Dieses private Match ist nicht verfügbar.",
         ),
       };
+    if (this.hostTimedOut(record.match))
+      return { error: safeError("match_terminal", "Die Lobby ist abgelaufen.") };
     const recoveryToken = this.findToken(
       record,
       input.reconnectToken,
@@ -2866,16 +2948,34 @@ export class MultiplayerService {
     record.match.updatedAt = now;
     await this.persist(record);
 
+    return this.reconnectResult(
+      record,
+      session,
+      sessionToken,
+      reconnectToken,
+      input.side,
+    );
+  }
+
+  private reconnectResult(
+    record: StoredMatch,
+    session: SessionRecord,
+    sessionToken: string,
+    reconnectToken: string,
+    previousSide = session.side,
+  ): ReconnectResult {
     const payload = this.shouldUseLobbyPayload(record)
       ? this.lobbyPayloadFor(record, session.side)
       : this.payloadFor(record, session.side);
     return {
-      matchId,
+      matchId: record.match.matchId,
       isPublic: record.match.isPublic,
       sessionToken,
       reconnectToken,
       side: session.side,
-      ...(session.side !== input.side ? { previousLobbySide: input.side } : {}),
+      ...(session.side !== previousSide
+        ? { previousLobbySide: previousSide }
+        : {}),
       webSocketUrl: this.webSocketUrl(),
       ...matchResponseIdentity(payload),
       ...(isSidePayload(payload) ? { playerView: payload.playerView } : {}),
@@ -2906,11 +3006,17 @@ export class MultiplayerService {
 
   async rejoinBoundAccountMatch(
     matchId: string,
-    participantSlot: ApiSeriesPlayerSlot,
+    resolveSlot: () => Promise<ApiSeriesPlayerSlot | undefined>,
   ): Promise<ReconnectResult | { error: SafeErrorPayload }> {
-    return this.withMatchLock(matchId, () =>
-      this.rejoinAdmittedAccountMatch(matchId, participantSlot),
-    );
+    return this.withMatchLock(matchId, async () => {
+      // The joiner can leave and be replaced between listing and opening.
+      const slot = await resolveSlot();
+      if (!slot)
+        return {
+          error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
+        };
+      return this.rejoinAdmittedAccountMatch(matchId, slot);
+    });
   }
 
   private async rejoinAdmittedAccountMatch(
@@ -2918,22 +3024,21 @@ export class MultiplayerService {
     participantSlot: ApiSeriesPlayerSlot,
   ): Promise<ReconnectResult | { error: SafeErrorPayload }> {
     const record = await this.mustLoad(matchId);
-    if (!record || !record.match.isPublic || record.match.status !== "active")
+    if (
+      !record ||
+      !isAccountMatchStatus(record.match.status) ||
+      this.hostTimedOut(record.match) ||
+      record.match.participantIdentities?.[participantSlot] !== "account"
+    )
       return {
         error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
       };
-    const side = sideForPlayerSlot(record, participantSlot);
-    if (!side)
-      return {
-        error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
-      };
-    const session = record.sessions.find(
-      (candidate) => candidate.side === side,
-    );
+    const session = accountMatchSession(record, participantSlot);
     if (!session)
       return {
         error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
       };
+    const side = session.side;
 
     const now = this.now();
     const sessionToken = generateToken();
@@ -2967,31 +3072,7 @@ export class MultiplayerService {
     record.match.updatedAt = now;
     await this.persist(record);
 
-    const payload = this.payloadFor(record, side);
-    return {
-      matchId,
-      isPublic: record.match.isPublic,
-      sessionToken,
-      reconnectToken,
-      side,
-      webSocketUrl: this.webSocketUrl(),
-      ...matchResponseIdentity(payload),
-      playerView: payload.playerView,
-      matchVersion: record.match.matchVersion,
-      matchStatus: payload.matchStatus,
-      ...(payload.pendingUndo ? { pendingUndo: payload.pendingUndo } : {}),
-      ...(payload.playerClock ? { playerClock: payload.playerClock } : {}),
-      ...(payload.aiTurnPresentation
-        ? { aiTurnPresentation: payload.aiTurnPresentation }
-        : {}),
-      ...(payload.winner ? { winner: payload.winner } : {}),
-      ...(payload.finalStateHash
-        ? { finalStateHash: payload.finalStateHash }
-        : {}),
-      ...(payload.resultSummary
-        ? { resultSummary: payload.resultSummary }
-        : {}),
-    };
+    return this.reconnectResult(record, session, sessionToken, reconnectToken);
   }
 
   async bootstrap(
@@ -3028,10 +3109,11 @@ export class MultiplayerService {
       const now = this.now();
       session.lastSeenAt = now;
       const timeExpired = this.syncPlayerClock(record, now);
-      if (timeExpired || this.storage instanceof InMemoryMatchStorage) {
+      const seriesPauseChanged = this.updateSeriesPause(record);
+      if (timeExpired || seriesPauseChanged || this.storage instanceof InMemoryMatchStorage) {
         await this.persistConnection(record, {
           sessionId: session.sessionId,
-          kind: timeExpired ? "time_expired" : "heartbeat",
+          kind: timeExpired ? "time_expired" : seriesPauseChanged ? "series_pause" : "heartbeat",
         });
       }
       if (this.shouldUseLobbyPayload(record)) {
@@ -3049,15 +3131,194 @@ export class MultiplayerService {
     });
   }
 
+  private activateJoinedGame(record: StoredMatch) {
+    // When the first player has left, the second may take over the wait.
+    // The game must not start against an empty seat.
+    if (isWaitingSeriesGame(record.match) && !record.match.seriesJoinDeadline)
+      return;
+    record.match.status = "active";
+    delete record.match.seriesJoinDeadline;
+    const previousId = record.match.series?.previousMatchId;
+    if (previousId) this.liveSeriesSeats.delete(previousId);
+  }
+
+  private trackSeriesSeat(
+    record: StoredMatch,
+    session: SessionRecord,
+    connected: boolean,
+  ) {
+    const { matchId, mode, series } = record.match;
+    if (mode !== "human_vs_human" || !series) return;
+    if (
+      series.status === "finished" ||
+      series.status === "abandoned"
+    ) {
+      this.liveSeriesSeats.delete(matchId);
+      return;
+    }
+    const seats = this.liveSeriesSeats.get(matchId) ?? new Set<string>();
+    if (connected) seats.add(session.sessionId);
+    else seats.delete(session.sessionId);
+    if (seats.size) this.liveSeriesSeats.set(matchId, seats);
+    else this.liveSeriesSeats.delete(matchId);
+  }
+
+  private updateSeriesPause(record: StoredMatch): boolean {
+    const { match } = record;
+    const series = match.series;
+    if (
+      match.mode !== "human_vs_human" ||
+      series?.status !== "between_games" ||
+      series.nextMatchId
+    )
+      return false;
+
+    const now = this.now();
+    const deadline = series.offlineDeadline;
+    if (deadline && Date.parse(deadline) <= Date.parse(now)) {
+      // Even if the timer is queued, a late reconnect cannot reopen the series.
+      series.status = "abandoned";
+      this.liveSeriesSeats.delete(match.matchId);
+      delete series.offlineDeadline;
+    } else if (this.liveSeriesSeats.has(match.matchId)) {
+      if (!deadline) return false;
+      delete series.offlineDeadline;
+    } else {
+      if (deadline) return false;
+      series.offlineDeadline = new Date(
+        Date.parse(now) + SERIES_OFFLINE_MS,
+      ).toISOString();
+    }
+    match.matchVersion += 1;
+    match.updatedAt = now;
+    return true;
+  }
+
+  async listSeriesIntermissions() {
+    if (this.storage.listSeriesIntermissions)
+      return this.storage.listSeriesIntermissions();
+    const records = await this.storage.list?.();
+    return (
+      records?.flatMap(({ match }) =>
+        match.mode === "human_vs_human" &&
+        match.series?.status === "between_games" &&
+        !match.series.nextMatchId
+          ? [
+              {
+                matchId: match.matchId,
+                deadline: match.series.offlineDeadline ?? null,
+              },
+            ]
+          : [],
+      ) ?? []
+    );
+  }
+
+  async checkSeriesPause(matchId: string) {
+    return this.updateAdmission.runWhenOpen(() =>
+      this.withAdmittedMatchLock(matchId, async () => {
+        const record = await this.mustLoad(matchId);
+        if (!record) return;
+        if (this.updateSeriesPause(record)) await this.persist(record);
+        return record.match.series?.offlineDeadline;
+      }),
+    );
+  }
+
+  async listLobbyDeadlines() {
+    if (this.storage.listLobbyDeadlines)
+      return this.storage.listLobbyDeadlines();
+    const records = await this.storage.list?.();
+    return (
+      records?.flatMap(({ match }) =>
+        isWaitingSeriesGame(match)
+          ? [
+              {
+                matchId: match.matchId,
+                deadline: match.series?.offlineDeadline ?? match.seriesInactivityDeadline ??
+                  match.seriesJoinDeadline ?? null,
+                seriesWait: 1,
+              },
+            ]
+          : match.hostReturnDeadline
+            ? [
+                {
+                  matchId: match.matchId,
+                  deadline: match.hostReturnDeadline,
+                  seriesWait: 0,
+                },
+              ]
+            : [],
+      ) ?? []
+    );
+  }
+
+  lobbyDeadlineDelay(deadline: string): number {
+    return Math.max(0, Date.parse(deadline) - Date.parse(this.now()));
+  }
+
+  private hostTimedOut(match: MatchRecord): boolean {
+    return (
+      !!match.hostReturnDeadline &&
+      this.lobbyDeadlineDelay(match.hostReturnDeadline) === 0
+    );
+  }
+
+  private lobbyPauseError(match: MatchRecord) {
+    if (
+      (match.seriesJoinDeadline && this.lobbyDeadlineDelay(match.seriesJoinDeadline) === 0) ||
+      (match.seriesInactivityDeadline && this.lobbyDeadlineDelay(match.seriesInactivityDeadline) === 0) ||
+      (isWaitingSeriesGame(match) && match.series?.offlineDeadline &&
+        this.lobbyDeadlineDelay(match.series.offlineDeadline) === 0)
+    )
+      return safeError(
+        "series_finished",
+        "Die Frist für das Folgespiel ist abgelaufen.",
+      );
+    if (!match.hostReturnDeadline) return;
+    return this.hostTimedOut(match)
+      ? safeError("match_terminal", "Die Lobby ist abgelaufen.")
+      : safeError(
+          "lobby_host_offline",
+          "Der Gastgeber ist vorübergehend offline.",
+        );
+  }
+
+  async expireDisconnectedLobby(matchId: string) {
+    return this.updateAdmission.runWhenOpen(() =>
+      this.expireAdmittedLobby(matchId),
+    );
+  }
+
+  private async expireAdmittedLobby(matchId: string) {
+    return this.withAdmittedMatchLock(matchId, async () => {
+      const record = await this.mustLoad(matchId);
+      if (
+        !record ||
+        record.match.mode !== "human_vs_human" ||
+        !isCancellableLobbyStatus(record.match.status) ||
+        !this.hostTimedOut(record.match)
+      )
+        return;
+      const host = record.sessions[0];
+      if (!host) throw new Error("lobby_host_missing");
+      this.terminalizeLifecycle(record, "cancelled", "host_timeout", host.side);
+      await this.persist(record);
+      return this.lifecycleResultFor(record, host.side);
+    });
+  }
+
   async setConnected(
     matchId: string,
     side: Side,
     sessionToken: string,
     connected: boolean,
+    notify?: (change: LifecycleActionResult) => void,
   ): Promise<
     ServicePayload | { error: SafeErrorPayload; assignedSide?: Side }
   > {
-    return this.withMatchLock(matchId, async () => {
+    let pendingId: string | undefined;
+    const view = await this.withMatchLock(matchId, async () => {
       const record = await this.loadConnection(matchId);
       if (!record)
         return {
@@ -3077,8 +3338,36 @@ export class MultiplayerService {
           ...(assigned ? { assignedSide: assigned.side } : {}),
         };
       }
+      if (this.hostTimedOut(record.match))
+        return { error: safeError("match_terminal", "Die Lobby ist abgelaufen.") };
+      if (isWaitingSeriesGame(record.match)) {
+        const expired = this.lobbyPauseError(record.match);
+        if (connected && expired) return { error: expired };
+        pendingId = matchId;
+      } else if (record.match.series?.status === "between_games") {
+        pendingId = record.match.series.nextMatchId;
+      }
       session.connected = connected;
       session.lastSeenAt = this.now();
+      this.trackSeriesSeat(record, session, connected);
+      const seriesPauseChanged = this.updateSeriesPause(record);
+      const hostPresenceChanged =
+        record.match.mode === "human_vs_human" &&
+        isCancellableLobbyStatus(record.match.status) &&
+        !isWaitingSeriesGame(record.match) &&
+        isHostSession(record, session) &&
+        (connected
+          ? !!record.match.hostReturnDeadline
+          : !record.match.hostReturnDeadline);
+      if (hostPresenceChanged) {
+        if (connected) delete record.match.hostReturnDeadline;
+        else {
+          record.match.hostReturnDeadline = new Date(
+            Date.parse(session.lastSeenAt) + HOST_RETURN_MS,
+          ).toISOString();
+          if (record.startLobby) record.startLobby.hostReady = false;
+        }
+      }
       const timeExpired = this.syncPlayerClock(record, session.lastSeenAt);
       const clock = record.match.playerClock;
       const clockVisibilityCleared =
@@ -3103,18 +3392,27 @@ export class MultiplayerService {
         this.storage instanceof InMemoryMatchStorage;
       if (
         timeExpired ||
+        seriesPauseChanged ||
+        hostPresenceChanged ||
         countdownCancelled ||
         persistTransientConnectionState ||
         clockVisibilityCleared
       ) {
         const kind = timeExpired
           ? "time_expired"
-          : countdownCancelled
-            ? "countdown_cancelled"
-            : "heartbeat";
+          : seriesPauseChanged
+            ? "series_pause"
+            : hostPresenceChanged
+              ? "lobby_host"
+              : countdownCancelled
+                ? "countdown_cancelled"
+                : "heartbeat";
         if (
           !timeExpired &&
-          (countdownCancelled || persistTransientConnectionState)
+          !seriesPauseChanged &&
+          (hostPresenceChanged ||
+            countdownCancelled ||
+            persistTransientConnectionState)
         )
           record.match.matchVersion += 1;
         record.match.updatedAt = this.now();
@@ -3127,6 +3425,25 @@ export class MultiplayerService {
         return this.lobbyPayloadFor(record, side);
       return this.payloadFor(record, side);
     });
+    // Release the socket's lock first. Series transitions always lock the
+    // completed game before its successor, regardless of which socket changed.
+    if (pendingId && !("error" in view)) {
+      const { result, related } = await this.updateAdmission.run(() =>
+        this.updateSeriesWait(pendingId!, "presence"),
+      );
+      if (related) notify?.(related);
+      if (result.ok && pendingId === matchId) {
+        const payload = result.actorPayload.side === side
+          ? result.actorPayload : result.opponentPayload;
+        if (payload) return payload;
+      }
+      if (related?.ok && pendingId !== matchId) {
+        const payload = related.actorPayload.side === side
+          ? related.actorPayload : related.opponentPayload;
+        if (payload) return payload;
+      }
+    }
+    return view;
   }
 
   async setPlayerClockPresence(
@@ -3197,65 +3514,6 @@ export class MultiplayerService {
     });
   }
 
-  async setLobbyRulesFormat(input: {
-    matchId: string;
-    side: Side;
-    sessionToken: string;
-    rulesFormatId: RulesFormatId;
-  }): Promise<LobbyActionResult> {
-    if (containsSeed(input)) return { ok: false, error: new MatchSeedError() };
-    return this.withMatchLock(input.matchId, async () => {
-      const record = await this.mustLoad(input.matchId, {
-        includeStateSnapshots: false,
-      });
-      if (!record)
-        return {
-          ok: false,
-          error: safeError("not_found", "Dieses Match ist nicht verfügbar."),
-        };
-      const session = this.authenticate(record, input.side, input.sessionToken);
-      if (!session)
-        return {
-          ok: false,
-          error: safeError("unauthorized", "Die Session ist nicht gültig."),
-        };
-      if (playerSlotForSession(record, session) !== "player_a")
-        return {
-          ok: false,
-          error: safeError(
-            "host_required",
-            "Nur der Host darf das Regelformat ändern.",
-          ),
-        };
-      if (
-        record.gameState ||
-        !record.startLobby ||
-        !["pending", "ready_check", "countdown"].includes(record.match.status)
-      )
-        return {
-          ok: false,
-          error: safeError(
-            "lobby_not_available",
-            "Das Regelformat ist nach dem Spielstart festgelegt.",
-          ),
-        };
-      if (!isRulesFormatId(input.rulesFormatId))
-        return {
-          ok: false,
-          error: safeError("bad_request", "Das Regelformat ist ungültig."),
-        };
-      record.match.settings.rulesFormatId = input.rulesFormatId;
-      record.startLobby.rulesFormatId = input.rulesFormatId;
-      record.startLobby.hostReady = false;
-      record.startLobby.joinerReady = false;
-      this.clearCountdown(record);
-      record.match.matchVersion += 1;
-      record.match.updatedAt = this.now();
-      await this.persist(record);
-      return this.lobbyResultFor(record, input.side);
-    });
-  }
-
   async setLobbyReady(input: {
     matchId: string;
     side: Side;
@@ -3298,12 +3556,13 @@ export class MultiplayerService {
       if (input.ready) {
         const player = playerSlotForSession(record, session);
         const pair = record.privateDeckSnapshots?.participants?.[player];
-        const format = record.startLobby.rulesFormatId,
+        const format = record.match.settings.rulesFormatId,
           pool = record.startLobby.cardPool;
         if (
           !pair ||
-          !snapshotLegalForFormat(pair.runner, format, pool) ||
-          !snapshotLegalForFormat(pair.corp, format, pool)
+          format !== record.startLobby.rulesFormatId ||
+          !validLobbySnapshot(pair.runner, format, pool) ||
+          !validLobbySnapshot(pair.corp, format, pool)
         )
           return {
             ok: false,
@@ -3312,12 +3571,11 @@ export class MultiplayerService {
               "Die Decks erfüllen das gewählte Regelformat nicht.",
             ),
           };
-        pair.runner = rebindSnapshotFormat(pair.runner, format, pool);
-        pair.corp = rebindSnapshotFormat(pair.corp, format, pool);
       }
       this.setReadyFlagForSession(record, session, input.ready);
       if (!input.ready) this.clearCountdown(record);
       else if (
+        !record.match.hostReturnDeadline &&
         record.startLobby.hostReady &&
         record.startLobby.joinerReady &&
         record.match.status !== "countdown"
@@ -3378,6 +3636,47 @@ export class MultiplayerService {
     });
   }
 
+  async renewLobbyInvitation(input: {
+    matchId: string;
+    side: Side;
+    sessionToken: string;
+  }): Promise<{ joinUrl: string } | { error: SafeErrorPayload }> {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.mustLoad(input.matchId);
+      const session =
+        record && this.authenticate(record, input.side, input.sessionToken);
+      if (!record || !session || !isHostSession(record, session))
+        return {
+          error: safeError("unauthorized", "Kein Zugriff auf die Einladung."),
+        };
+      if (
+        record.match.mode !== "human_vs_human" ||
+        record.match.status !== "pending" ||
+        record.match.isPublic ||
+        (record.match.lobbyOptions &&
+          record.match.lobbyOptions.access !== "private") ||
+        record.sessions.length !== 1
+      )
+        return {
+          error: safeError(
+            "lobby_not_available",
+            "Keine offene private Lobby.",
+          ),
+        };
+
+      const now = this.now();
+      const token = this.replaceOpenJoinToken(
+        record,
+        opposite(session.side),
+        now,
+      );
+      record.match.matchVersion += 1;
+      record.match.updatedAt = now;
+      await this.persist(record);
+      return { joinUrl: this.joinUrl(input.matchId, token) };
+    });
+  }
+
   async cancelMatch(input: {
     matchId: string;
     side: Side;
@@ -3418,8 +3717,8 @@ export class MultiplayerService {
       const activeAiSimulation =
         record.match.mode === "ai_vs_ai" && record.match.status === "active";
       if (
-        !isCancellableLobbyStatus(record.match.status) &&
-        !activeAiSimulation
+        isWaitingSeriesGame(record.match) ||
+        (!isCancellableLobbyStatus(record.match.status) && !activeAiSimulation)
       ) {
         return {
           ok: false,
@@ -3438,6 +3737,7 @@ export class MultiplayerService {
   }
 
   async leaveMatch(input: {
+    releaseLobbyJoiner?: (matchId: string) => Promise<void>;
     matchId: string;
     side: Side;
     sessionToken: string;
@@ -3484,6 +3784,8 @@ export class MultiplayerService {
       ) {
         this.removeJoinerFromOpenLobby(record, session);
         await this.persist(record);
+        // Keep the match locked until another account can claim the open seat.
+        await input.releaseLobbyJoiner?.(input.matchId);
         return this.lifecycleResultFor(record, input.side);
       }
       return {
@@ -3497,7 +3799,218 @@ export class MultiplayerService {
     });
   }
 
+  async forfeitBetweenGames(
+    matchId: string,
+    player: { side: Side; sessionToken: string },
+  ) {
+    return this.updateAdmission.run(() =>
+      this.updateSeriesWait(matchId, "forfeit", player),
+    );
+  }
+
+  async expireSeriesWait(matchId: string) {
+    return this.updateAdmission.runWhenOpen(() =>
+      this.updateSeriesWait(matchId, "timeout"),
+    );
+  }
+
+  async restoreSeriesWait(matchId: string) {
+    return this.updateAdmission.runWhenOpen(() =>
+      this.updateSeriesWait(matchId, "restart"),
+    );
+  }
+
+  // Always lock the completed game before its successor, just like series-next.
+  // The pending game has no result of its own. Only the previous series is scored.
+  private async updateSeriesWait(
+    matchId: string,
+    event: "forfeit" | "timeout" | "presence" | "restart",
+    player?: { side: Side; sessionToken: string },
+  ): Promise<{
+    result: LifecycleActionResult;
+    related?: LifecycleActionResult;
+  }> {
+    const unavailable = {
+      result: {
+        ok: false,
+        error: safeError("series_not_available", "Keine offene Matchserie."),
+      },
+    } as const;
+    const source = await this.mustLoad(matchId);
+    if (!source || (!player && !isWaitingSeriesGame(source.match)))
+      return unavailable;
+    const previousId = isWaitingSeriesGame(source.match)
+      ? source.match.series?.previousMatchId
+      : matchId;
+    if (!previousId) return unavailable;
+    return this.withAdmittedMatchLock(previousId, async () => {
+      const previous = await this.mustLoad(previousId);
+      if (previous && this.updateSeriesPause(previous))
+        await this.persist(previous);
+      const series = previous?.match.series;
+      if (
+        !previous ||
+        !series ||
+        !isSeriesGameCompleteForNext(previous) ||
+        series.status !== "between_games" ||
+        previous.match.mode === "ai_vs_ai"
+      )
+        return unavailable;
+
+      const decide = async (pending?: StoredMatch) => {
+        const current = previousId === matchId ? previous : pending;
+        if (!current || current.match.matchId !== matchId) return unavailable;
+        if (
+          player &&
+          (!this.authenticate(current, player.side, player.sessionToken) ||
+            this.isAiSide(current, player.side))
+        ) {
+          return {
+            result: {
+              ok: false,
+              error: safeError("unauthorized", "Die Session ist nicht gültig."),
+            },
+          } as const;
+        }
+        const live = pending && this.liveSeriesSeats.get(pending.match.matchId);
+        const online = pending?.sessions.filter((seat) => live?.has(seat.sessionId)) ?? [];
+        const waiting = online[0] ?? pending?.sessions[0];
+        const deadline = pending?.match.seriesJoinDeadline;
+        const offline = pending?.match.series?.offlineDeadline;
+        const inactivity = pending?.match.seriesInactivityDeadline;
+        if (
+          pending &&
+          (!isWaitingSeriesGame(pending.match) ||
+            !waiting ||
+            pending.match.series?.seriesId !== series.seriesId ||
+            pending.match.series.previousMatchId !== previousId)
+        )
+          return unavailable;
+
+        const inactive = !!inactivity && !this.lobbyDeadlineDelay(inactivity);
+        const abandoned = inactive || (!!offline && !this.lobbyDeadlineDelay(offline));
+        const expired = !!deadline && !this.lobbyDeadlineDelay(deadline) &&
+          online.length === 1;
+        if (!abandoned && !expired && !player) {
+          if (!pending || !waiting || !pending.match.series) return unavailable;
+          // A stale timer must never restart or stop a newer wait.
+          if (event === "timeout" && (!deadline || this.lobbyDeadlineDelay(deadline)))
+            return unavailable;
+          const now = this.now();
+          const bothHere = online.length === 2;
+          const joinUntil = online.length === 1
+            ? deadline ?? new Date(Date.parse(now) + SERIES_JOIN_MS).toISOString()
+            : undefined;
+          const resultOpen = this.liveSeriesSeats.has(previousId);
+          const offlineUntil = !online.length && !resultOpen
+            ? offline ?? new Date(Date.parse(now) + SERIES_OFFLINE_MS).toISOString()
+            : undefined;
+          const inactivityUntil = !online.length && resultOpen
+            ? inactivity ?? new Date(Date.parse(now) + SERIES_INACTIVITY_MS).toISOString()
+            : undefined;
+          if (!bothHere && joinUntil === deadline && offlineUntil === offline &&
+              inactivityUntil === inactivity)
+            return unavailable;
+
+          if (joinUntil) pending.match.seriesJoinDeadline = joinUntil;
+          else delete pending.match.seriesJoinDeadline;
+          if (offlineUntil) pending.match.series.offlineDeadline = offlineUntil;
+          else delete pending.match.series.offlineDeadline;
+          if (inactivityUntil) pending.match.seriesInactivityDeadline = inactivityUntil;
+          else delete pending.match.seriesInactivityDeadline;
+          if (bothHere) {
+            pending.match.status = "active";
+            this.liveSeriesSeats.delete(previousId);
+            this.syncPlayerClock(pending, now);
+          }
+          pending.match.matchVersion += 1;
+          pending.match.updatedAt = now;
+          await this.persist(pending);
+
+          const result = this.lifecycleResultFor(pending, waiting.side);
+          if (series.waitingUntil === joinUntil && series.inactivityUntil === inactivityUntil)
+            return { result };
+          if (inactivityUntil) series.inactivityUntil = inactivityUntil;
+          else delete series.inactivityUntil;
+          if (joinUntil) series.waitingUntil = joinUntil;
+          else delete series.waitingUntil;
+          previous.match.matchVersion += 1;
+          previous.match.updatedAt = now;
+          await this.persist(previous);
+          return {
+            result,
+            related: this.lifecycleResultFor(previous, previous.sessions[0]!.side),
+          };
+        }
+        if (abandoned && pending && waiting) {
+          series.status = "abandoned";
+          if (inactive) series.endedByInactivity = true;
+          delete series.inactivityUntil;
+          delete series.waitingUntil;
+          this.liveSeriesSeats.delete(previousId);
+          previous.match.matchVersion += 1;
+          previous.match.updatedAt = this.now();
+          await this.persist(previous);
+          this.terminalizeLifecycle(pending, "cancelled", "series_abandoned", waiting.side);
+          await this.persist(pending);
+          const completed = this.lifecycleResultFor(previous, previous.sessions[0]!.side);
+          const lobby = this.lifecycleResultFor(pending, waiting.side);
+          if (player) return { ...unavailable, related: completed };
+          return { result: lobby, related: completed };
+        }
+        const loser =
+          expired && pending?.match.series && waiting
+            ? oppositeSeriesPlayer(
+                seriesPlayerForSide(pending.match.series, waiting.side),
+              )
+            : player && current.match.series
+              ? seriesPlayerForSide(current.match.series, player.side)
+              : undefined;
+        if (!loser) return unavailable;
+        const previousSide = sideForPlayerSlot(previous, loser);
+        const pendingSide = pending && sideForPlayerSlot(pending, loser);
+        if (!previousSide || (pending && !pendingSide)) return unavailable;
+        this.liveSeriesSeats.delete(previousId);
+        series.forfeitedBy = loser;
+        if (expired) series.noShow = true;
+        series.status = "finished";
+        delete series.waitingUntil;
+        delete series.inactivityUntil;
+        delete series.offlineDeadline;
+        previous.match.matchVersion += 1;
+        previous.match.updatedAt = this.now();
+        await this.persist(previous);
+        const completed = this.lifecycleResultFor(
+          previous,
+          previousId === matchId && player ? player.side : previousSide,
+        );
+        if (!pending || !waiting || !pendingSide) return { result: completed };
+        this.terminalizeLifecycle(
+          pending,
+          "cancelled",
+          expired ? "series_timeout" : "series_forfeit",
+          pendingSide,
+        );
+        await this.persist(pending);
+        const lobby = this.lifecycleResultFor(
+          pending, player && matchId !== previousId ? player.side : waiting.side,
+        );
+        return previousId === matchId
+          ? { result: completed, related: lobby }
+          : { result: lobby, related: completed };
+      };
+      const nextId = series.nextMatchId;
+      if (!nextId) return decide();
+      if (nextId === previousId) return unavailable;
+      return this.withAdmittedMatchLock(nextId, async () => {
+        const next = await this.mustLoad(nextId);
+        return next ? decide(next) : unavailable;
+      });
+    });
+  }
+
   async forfeitMatch(input: {
+    scope?: "game" | "series";
     matchId: string;
     side: Side;
     sessionToken: string;
@@ -3544,6 +4057,15 @@ export class MultiplayerService {
         };
 
       const now = this.now();
+      if (input.scope === "series") {
+        const series = record.match.series;
+        if (!series)
+          return {
+            ok: false,
+            error: safeError("series_not_available", "Keine Matchserie aktiv."),
+          };
+        series.forfeitedBy = seriesPlayerForSide(series, input.side);
+      }
       const winnerSide = opposite(input.side);
       const finalEngineStateHash = hashState(record.gameState);
       record.match.status = "forfeited";
@@ -3659,6 +4181,7 @@ export class MultiplayerService {
     if (!session) return;
     return {
       displayName: session.displayName,
+      identityKind: identityKindForSide(record, session.side),
       peerAuthorized: Boolean(
         peerToken && this.authenticate(record, opposite(actor.side), peerToken),
       ),
@@ -3719,6 +4242,7 @@ export class MultiplayerService {
           id: lastId + 1,
           side: input.side,
           displayName: session.displayName,
+          identityKind: identityKindForSide(record, session.side),
           sentAt: this.now(),
           text,
         },
@@ -4177,12 +4701,15 @@ export class MultiplayerService {
         await this.persistAction(record);
         return {
           ok: false,
-          error: safeError(
-            "ai_decision_action_not_legal",
-            "Die KI wählte keine aktuell legale Aktion.",
-            record.gameState,
-            input.side,
-          ),
+          error: {
+            ...safeError(
+              "ai_decision_action_not_legal",
+              "Die KI wählte keine aktuell legale Aktion.",
+              record.gameState,
+              input.side,
+            ),
+            ...(aiStepResult.diagnosticCode ? { diagnosticCode: aiStepResult.diagnosticCode } : {}),
+          },
           payload: this.payloadFor(record, input.side),
         };
       }
@@ -4517,238 +5044,6 @@ export class MultiplayerService {
     });
   }
 
-  async previewAi(input: {
-    matchId: string;
-    requesterSide: Side;
-    targetSide: Side;
-    sessionToken: string;
-    knownStateVersion?: number;
-    knownMatchVersion?: number;
-  }): Promise<PreviewAiResult> {
-    return this.withMatchLock(input.matchId, async () => {
-      const record = await this.mustLoad(input.matchId, {
-        includeStateSnapshots: false,
-      });
-      if (!record)
-        return {
-          ok: false,
-          error: safeError(
-            "not_found",
-            "Dieses private Match ist nicht verfügbar.",
-          ),
-        };
-      const session = this.authenticate(
-        record,
-        input.requesterSide,
-        input.sessionToken,
-      );
-      if (!session)
-        return {
-          ok: false,
-          error: safeError("unauthorized", "Die Session ist nicht gültig."),
-        };
-      if (input.targetSide !== input.requesterSide)
-        return {
-          ok: false,
-          error: safeError(
-            "preview_side_forbidden",
-            "Die Session darf nur die eigene Seite bewerten.",
-          ),
-        };
-      if (
-        record.match.mode !== "human_runner_vs_corp_ai" &&
-        record.match.mode !== "human_corp_vs_runner_ai"
-      )
-        return {
-          ok: false,
-          error: safeError(
-            "preview_mode_forbidden",
-            "Die KI-Vorschau ist auf private Human-vs-KI-Spielersessions begrenzt.",
-          ),
-        };
-      if (this.isAiSide(record, input.requesterSide))
-        return {
-          ok: false,
-          error: safeError(
-            "ai_session_forbidden",
-            "Nur die menschliche Seite darf eine eigene KI-Vorschau anfordern.",
-          ),
-        };
-      if (record.match.status !== "active" || !record.gameState)
-        return {
-          ok: false,
-          error: safeError(
-            "match_not_active",
-            "Das Match ist noch nicht aktiv.",
-          ),
-        };
-      const decisionSide = selectAiDecisionSideForState(record.gameState).side;
-      if (!decisionSide || decisionSide !== input.targetSide) {
-        return {
-          ok: false,
-          error: safeError(
-            "preview_side_not_active",
-            "Die eigene Seite darf im aktuellen Zustand nicht entscheiden.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      if (
-        input.knownStateVersion !== undefined &&
-        input.knownStateVersion !== record.gameState.stateVersion
-      ) {
-        return {
-          ok: false,
-          error: safeError(
-            "stale_state",
-            "Der Spielzustand ist veraltet.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      if (
-        input.knownMatchVersion !== undefined &&
-        input.knownMatchVersion !== record.match.matchVersion
-      ) {
-        return {
-          ok: false,
-          error: safeError(
-            "stale_match",
-            "Der Matchzustand ist veraltet.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-
-      const legalActions = getLegalActions(record.gameState, input.targetSide);
-      if (legalActions.length === 0) {
-        return {
-          ok: false,
-          error: safeError(
-            "ai_no_action",
-            "Die KI hat aktuell keine legalen Aktionen.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      const advisorDifficulty =
-        record.match.aiControllers?.[opposite(input.targetSide)]?.difficulty ??
-        "normal";
-      const advisorProfileId = `${input.targetSide}-human-advisor-v0.9-${advisorDifficulty}`;
-      let aiInput: AiDecisionInputWithDeckCapabilities;
-      try {
-        const ownDeckSnapshot = assertRecordAiDeckSnapshotForRuntime(
-          record,
-          input.targetSide,
-        );
-        aiInput = buildAiDecisionInput(record.gameState, input.targetSide, {
-          difficulty: advisorDifficulty,
-          profileId: advisorProfileId,
-          decisionId: `${record.match.matchId}:${record.gameState.stateVersion}:${input.targetSide}:human-advisor`,
-          actionNumber: record.gameState.stateVersion,
-          ownDeckSnapshot,
-          expectedDeckSnapshot: aiDeckSnapshotExpectationFor(
-            record,
-            input.targetSide,
-          ),
-          chronicle: this.aiChronicle,
-        });
-      } catch (error) {
-        if (isAiDeckSnapshotRuntimeError(error)) {
-          return {
-            ok: false,
-            error: safeError(
-              error.code,
-              aiDeckSnapshotErrorMessage(error.code),
-              record.gameState,
-              input.requesterSide,
-            ),
-          };
-        }
-        throw error;
-      }
-      const decision = await this.chooseMatchAiAction(
-        record,
-        aiInput,
-        record.gameState,
-        false,
-      );
-      if (
-        decision.selectionKind === "engine_randomized_ice_install_selection" ||
-        decision.selectionKind === "engine_randomized_turn_plan_selection" ||
-        decision.selectionKind === "engine_randomized_trace_bid_selection"
-      ) {
-        return {
-          ok: false,
-          error: safeError(
-            "ai_randomized_selection_requires_execution",
-            "Diese KI-Entscheidung wird erst bei der Ausführung durch die Engine ausgewählt.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      const legalAction = legalActionForAiDecision(decision, legalActions);
-      if (!legalAction) {
-        return {
-          ok: false,
-          error: safeError(
-            "ai_decision_action_not_legal",
-            "Die KI wählte keine aktuell legale Aktion.",
-            record.gameState,
-            input.requesterSide,
-          ),
-        };
-      }
-      const safeDebug = sanitizeAiDecisionDebug(decision.decisionDebug);
-      const detail = safeDebug
-        ? aiDecisionTraceJson(
-            safeDebug,
-            input.targetSide,
-            legalAction,
-            "detailed",
-          )
-        : minimalAiPreviewDetail(input.targetSide, legalAction, decision);
-      const preview: AiDecisionPreview = {
-        matchId: record.match.matchId,
-        matchVersion: record.match.matchVersion,
-        stateVersion: record.gameState.stateVersion,
-        requestedBy: input.requesterSide,
-        side: input.targetSide,
-        generatedAt: this.now(),
-        actionId: legalAction.actionId,
-        actionOfferId:
-          getLegalActions(record.gameState, input.targetSide).findIndex(
-            (candidate) => candidate.actionId === legalAction.actionId,
-          ) + 1,
-        actionType: legalAction.type,
-        actionLabel: legalAction.label,
-        reasonCode: decision.reasonCode,
-        explanation: decision.explanation,
-        fallbackUsed: decision.fallbackUsed,
-        ...(decision.timeoutUsed ? { timeoutUsed: true } : {}),
-        ...(typeof decision.confidence === "number"
-          ? { confidence: decision.confidence }
-          : {}),
-        ...(decision.selectedChoices
-          ? { selectedChoices: decision.selectedChoices }
-          : {}),
-        advisorProfileId,
-        advisorDifficulty,
-        advisorMode: "fresh_human_side_takeover",
-        detail,
-      };
-      return {
-        ok: true,
-        preview,
-      };
-    });
-  }
-
   async requestUndo(input: {
     matchId: string;
     side: Side;
@@ -4988,6 +5283,8 @@ export class MultiplayerService {
         (record) =>
           record.match.mode === "human_vs_human" &&
           record.match.status === "pending" &&
+          !record.match.hostReturnDeadline &&
+          !record.match.series?.previousMatchId &&
           record.match.isPublic,
       )
       .map((record) => {
@@ -5016,6 +5313,110 @@ export class MultiplayerService {
       .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
   }
 
+  async listAccountActiveMatches(
+    bindings: readonly {
+      matchId: string;
+      participantSlot: ApiSeriesPlayerSlot;
+    }[],
+  ): Promise<ApiAccountActiveMatch[]> {
+    const slots = new Map<string, ApiSeriesPlayerSlot>();
+    for (const { matchId, participantSlot } of bindings) {
+      // Resolve self-play in the same slot order as bindingsForMatch on rejoin.
+      if (participantSlot === "player_a" || !slots.has(matchId))
+        slots.set(matchId, participantSlot);
+    }
+    if (!slots.size) return [];
+    const records = this.storage.listActiveMatchSummariesByMatchIds
+      ? await this.storage.listActiveMatchSummariesByMatchIds([...slots.keys()])
+      : await this.storage.list?.();
+    if (!records) throw new Error("account_active_match_list_unavailable");
+    const matches: ApiAccountActiveMatch[] = [];
+    for (const record of records) {
+      const { match } = record;
+      const slot = slots.get(match.matchId);
+      if (
+        !slot ||
+        !isAccountMatchStatus(match.status) ||
+        this.hostTimedOut(match) ||
+        match.participantIdentities?.[slot] !== "account" ||
+        !accountMatchSession(record, slot)
+      )
+        continue;
+      matches.push({
+        matchId: match.matchId,
+        status: match.status,
+        isPublic: match.isPublic,
+        matchMode: match.mode,
+        participantNames: participantNamesForReplay(record),
+        updatedAt: match.updatedAt,
+      });
+    }
+    return matches.sort(
+      (left, right) =>
+        right.updatedAt.localeCompare(left.updatedAt) ||
+        left.matchId.localeCompare(right.matchId),
+    );
+  }
+
+  private publicMatchListStatus(
+    record: PublicMatchListCandidate,
+  ): PublicMatchListEntry["status"] | undefined {
+    if (!record.match.isPublic) return undefined;
+    if (
+      record.match.mode === "human_vs_human" &&
+      record.match.status === "pending" &&
+      !record.match.hostReturnDeadline &&
+      !record.match.series?.previousMatchId &&
+      this.openJoinToken(record)
+    )
+      return "open";
+    if (record.match.status === "active") return "active";
+    if (isCompletedGameStatus(record.match.status) && record.hasGameState)
+      return "finished";
+    return undefined;
+  }
+
+  betaOverviewMatch(record: StoredMatch) {
+    const { match } = record;
+    if (!match.isPublic) return undefined;
+    const candidate = publicMatchListCandidateFor(record);
+    const listed = this.publicMatchListStatus(candidate);
+    const status: "pending" | "active" | "finished" | "cancelled" | undefined =
+      listed === "open"
+        ? "pending"
+        : (listed ?? (match.status === "cancelled" ? "cancelled" : undefined));
+    if (!status) return undefined;
+    const aiSides = (["runner", "corp"] as const).filter(
+      (side) => match.aiControllers?.[side]?.type === "ai",
+    );
+    const participants = (["player_a", "player_b"] as const).flatMap((slot) => {
+      const session = accountMatchSession(record, slot);
+      return session && !aiSides.includes(session.side)
+        ? [
+            {
+              slot,
+              sessionId: session.sessionId,
+              displayName: session.displayName,
+            },
+          ]
+        : [];
+    });
+    const winningSide =
+      record.resultSnapshot?.winnerSide ??
+      (candidate.winner === "corp" || candidate.winner === "runner"
+        ? candidate.winner
+        : undefined);
+    return {
+      status,
+      participants,
+      aiSides,
+      winnerAi: winningSide && aiSides.includes(winningSide) ? winningSide : undefined,
+      winner: winningSide && !aiSides.includes(winningSide)
+        ? publicDisplayNameForSide(record, winningSide)
+        : undefined,
+    };
+  }
+
   async listPublicMatches(): Promise<PublicMatchListEntry[]> {
     const candidates = this.storage.listPublicMatchSummaries
       ? await this.storage.listPublicMatchSummaries()
@@ -5040,21 +5441,7 @@ export class MultiplayerService {
     }
     return records
       .map((record): PublicMatchListEntry | undefined => {
-        let status: PublicMatchListEntry["status"] | undefined;
-        if (
-          record.match.mode === "human_vs_human" &&
-          record.match.status === "pending" &&
-          this.openJoinToken(record)
-        ) {
-          status = "open";
-        } else if (record.match.status === "active") {
-          status = "active";
-        } else if (
-          isCompletedGameStatus(record.match.status) &&
-          record.hasGameState
-        ) {
-          status = "finished";
-        }
+        const status = this.publicMatchListStatus(record);
         if (!status) return undefined;
 
         const participantNames: ReplayIndexEntry["participantNames"] =
@@ -5084,6 +5471,16 @@ export class MultiplayerService {
           status,
           matchMode: record.match.mode,
           matchFormat: record.match.settings.matchFormat,
+          ...(status === "open" ? {
+            lobbyRules: {
+              rulesFormatId: record.match.settings.rulesFormatId,
+              traceRulesProfile: normalizeTraceRulesProfile(record.match.settings.traceRulesProfile),
+              agendaPointsToWin: record.match.settings.agendaPointsToWin,
+              playerClock: normalizePlayerClockConfig(record.match.settings.playerClock),
+              ...(record.countdownSeconds ? {countdownSeconds: record.countdownSeconds} : {}),
+              preselectedDecks: Boolean(record.preselectedDecks || record.hasGameState),
+            },
+          } : {}),
           cardPool: record.match.settings.cardPool ?? "originalset",
           createdAt: record.match.createdAt,
           updatedAt: record.match.updatedAt,
@@ -5461,6 +5858,60 @@ export class MultiplayerService {
     };
   }
 
+  async betaRunningMatchCounts(): Promise<
+    { aiMatches: number; humanMatches: number } | undefined
+  > {
+    if (this.storage.betaRunningMatchCounts)
+      return this.storage.betaRunningMatchCounts();
+    const records = await this.storage.list?.();
+    if (!records) return undefined;
+    const active = records.filter(({ match }) => match.status === "active");
+    return {
+      aiMatches: active.filter(({ match }) => match.mode !== "human_vs_human")
+        .length,
+      humanMatches: active.filter(
+        ({ match }) => match.mode === "human_vs_human",
+      ).length,
+    };
+  }
+
+  async overviewMatchRecord(matchId: string): Promise<StoredMatch | undefined> {
+    return (
+      (await this.storage.loadForConnection?.(matchId)) ??
+      (await this.storage.load(matchId, { includeStateSnapshots: false }))
+    );
+  }
+
+  async betaMatchMetadata(matchId: string): Promise<
+    | {
+        status: MatchStatus;
+        mode: MatchMode;
+        holdUntil?: number;
+      }
+    | undefined
+  > {
+    const match =
+      (await this.storage.listActiveMatchSummariesByMatchIds?.([matchId]))?.[0]
+        ?.match ??
+      (await this.storage.loadForConnection?.(matchId))?.match ??
+      (await this.storage.load(matchId, { includeStateSnapshots: false }))
+        ?.match;
+    if (!match) return undefined;
+    const deadlines = [
+      match.hostReturnDeadline,
+      match.seriesJoinDeadline,
+      match.seriesInactivityDeadline,
+      match.series?.offlineDeadline,
+    ]
+      .flatMap((date) => (date ? [Date.parse(date)] : []))
+      .filter(Number.isFinite);
+    return {
+      status: match.status,
+      mode: match.mode,
+      ...(deadlines.length ? { holdUntil: Math.max(...deadlines) } : {}),
+    };
+  }
+
   async loadForTest(matchId: string): Promise<StoredMatch | undefined> {
     return this.storage.load(matchId);
   }
@@ -5487,6 +5938,17 @@ export class MultiplayerService {
     return this.updateAdmission.prepare(
       owner,
       async () => (await this.storageMaintenanceSummary())?.nonTerminalCount,
+    );
+  }
+
+  // Only the Linux supervisor may hold admission across non-terminal games.
+  // The launcher keeps its original, stricter contract.
+  prepareWebUpdate(owner: string) {
+    return this.updateAdmission.prepare(
+      owner,
+      async () => (await this.storageMaintenanceSummary())?.nonTerminalCount,
+      30_000,
+      true,
     );
   }
 
@@ -5534,6 +5996,103 @@ export class MultiplayerService {
     filters?: StorageMaintenanceMatchAnalysisFilters,
   ): Promise<StorageMaintenanceMatchAnalysisBundle | undefined> {
     return this.storage.maintenanceMatchAnalysis?.(matchId, filters);
+  }
+
+  /**
+   * Freeze a dialog position without advancing the engine, match or clock. Only
+   * the reporting handler may consume the returned private evidence.
+   */
+  async preparePrivateDiagnosticCapture(input: PrivateDiagnosticSeat & {
+    stateVersion: number;
+    matchVersion: number;
+    incidentReference?: IssueReference;
+  }) {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.storage.load(input.matchId);
+      if (!record?.gameState || record.match.matchVersion !== input.matchVersion ||
+        record.gameState.stateVersion !== input.stateVersion) return undefined;
+      const slot = await this.privateDiagnosticSeatSlot(record, input);
+      if (!slot) return undefined;
+      const forSlot = (capture: ReturnType<PrivateDiagnosticCaptureStore["capture"]>) =>
+        capture && { ...capture, slot };
+      if (input.incidentReference) {
+        const captured = this.diagnosticCaptures.withRetainedInitial(record, input.incidentReference);
+        if (captured) return forSlot(captured);
+      }
+      const historicalFailure = record.aiDecisionTraces?.slice().reverse().find((trace) =>
+        trace.schemaVersion === "ai-decision-failure-attempt-v1" &&
+        trace.stateVersion === record.gameState.stateVersion &&
+        trace.eventId === record.eventLog.at(-1)?.eventId &&
+        (!input.incidentReference || trace.traceJson.incidentReference === input.incidentReference));
+      const referenceValue = historicalFailure?.traceJson.incidentReference;
+      if (isIssueReference(referenceValue)) {
+        const previous = this.diagnosticCaptures.withRetainedInitial(record, referenceValue);
+        if (previous) return forSlot(previous);
+      }
+      const immediateFailure =
+        historicalFailure?.matchVersion === record.match.matchVersion ? historicalFailure : undefined;
+      // Generation/version must be exact for a recovery based only on disk.
+      // An existing in-process incident can survive harmless reconnects because
+      // the reference is still bound to the exact original event prefix.
+      if (input.incidentReference && !immediateFailure) return undefined;
+      const engineEvidence = recordValue(recordValue(immediateFailure?.traceJson.historicalAudit)?.engineEvidence);
+      const verifiedFailure =
+        engineEvidence?.stateHash === hashState(record.gameState) ? immediateFailure : undefined;
+      if (input.incidentReference && !verifiedFailure) return undefined;
+      const capturedReference = verifiedFailure && isIssueReference(referenceValue) ? referenceValue : undefined;
+      const errorClass = recordValue(verifiedFailure?.traceJson.attempt)?.phase === "apply"
+        ? (verifiedFailure?.traceJson.privateDiagnosticErrorClass === "ai_decision_action_not_legal"
+          ? "ai_decision_action_not_legal" : "ai_engine_action_rejected")
+        : verifiedFailure ? "ai_decision_failed" : undefined;
+      return forSlot(this.diagnosticCaptures.capture(
+        record, input.side, verifiedFailure?.createdAt ?? this.now(),
+        capturedReference, verifiedFailure, errorClass,
+      ));
+    });
+  }
+
+  async revalidatePrivateDiagnosticCapture(
+    input: PrivateDiagnosticSeat & { reference: IssueReference },
+    onValidated?: (capture: DiagnosticCapturedPosition & { slot: SeriesPlayerSlot }) => void,
+  ) {
+    return this.withMatchLock(input.matchId, async () => {
+      const record = await this.storage.load(input.matchId, { includeStateSnapshots: false });
+      if (!record?.gameState) return undefined;
+      const slot = await this.privateDiagnosticSeatSlot(record, input);
+      if (!slot) return undefined;
+      const captured = this.diagnosticCaptures.byReference(record, input.reference);
+      if (!captured) return undefined;
+      const result = { ...captured, slot };
+      // Begin an already authorised handoff before a queued game mutation can
+      // invalidate the capture; the network/storage promise is not awaited here.
+      onValidated?.(result);
+      return result;
+    });
+  }
+
+  /** Public allowlist only; never return the private capture at the reporter callsite. */
+  privateDiagnosticFailureContext(matchId: string, diagnosticCode?: string) {
+    if (!diagnosticCode) return undefined;
+    const captured = this.diagnosticCaptures.failureReference(matchId, diagnosticCode);
+    if (!captured) return undefined;
+    const { reference, capturedAt, mode, side, turn, phase, stateVersion, matchVersion, lastPublicAction, errorClass } = captured;
+    return {
+      reference,
+      facts: {
+        occurredAt: capturedAt,
+        mode, side, phase, stateVersion, matchVersion,
+        ...(turn === undefined ? {} : { turn }),
+        ...(lastPublicAction ? { lastPublicAction } : {}),
+        ...(errorClass ? { errorClass } : {}),
+      },
+    };
+  }
+
+  private async privateDiagnosticSeatSlot(record: StoredMatch, input: PrivateDiagnosticSeat) {
+    const session = this.authenticate(record, input.side, input.sessionToken);
+    if (!session || this.isAiSide(record, input.side)) return undefined;
+    const slot = playerSlotForSession(record, session);
+    return !input.resolveAccountSlot || await input.resolveAccountSlot() === slot ? slot : undefined;
   }
 
   async storageMaintenancePrivateReplayProof(matchId: string) {
@@ -5969,6 +6528,7 @@ export class MultiplayerService {
   }
 
   closeStorage(): void {
+    this.diagnosticCaptures.clear();
     this.aiDecisionWorkers?.close();
     for (const matchId of this.aiRuntimeMatchIds)
       this.releaseAiRuntimeFor(matchId);
@@ -6088,6 +6648,7 @@ export class MultiplayerService {
       (event) => event.stateVersionAfter <= snapshot.stateVersion,
     );
     advanceCardOrders(record, snapshot.gameState);
+    this.diagnosticCaptures.clearMatch(record.match.matchId);
     record.gameState = { ...clone(snapshot.gameState), eventLog };
     // A rewind deliberately invalidates the state-bound plan authority. A
     // later decision may rebuild it, but must never reuse a future portfolio.
@@ -6157,11 +6718,22 @@ export class MultiplayerService {
   private terminalizeLifecycle(
     record: StoredMatch,
     status: "cancelled" | "abandoned",
-    reason: "cancel" | "leave",
+    reason:
+      | "cancel"
+      | "host_timeout"
+      | "series_abandoned"
+      | "series_timeout"
+      | "series_forfeit"
+      | "leave",
     actorSide: Side,
   ): void {
     const now = this.now();
     this.clearCountdown(record);
+    delete record.match.hostReturnDeadline;
+    delete record.match.seriesJoinDeadline;
+    delete record.match.seriesInactivityDeadline;
+    if (record.match.series) delete record.match.series.offlineDeadline;
+    this.liveSeriesSeats.delete(record.match.matchId);
     record.match.status = status;
     delete record.match.winner;
     delete record.pendingUndo;
@@ -6194,6 +6766,8 @@ export class MultiplayerService {
     );
     if (record.match.participantPortraits)
       delete record.match.participantPortraits.player_b;
+    if (record.match.participantIdentities)
+      delete record.match.participantIdentities.player_b;
     record.tokens = record.tokens.map((token) => {
       if (
         token.kind !== "join" ||
@@ -6595,7 +7169,11 @@ export class MultiplayerService {
 
   private payloadFor(record: StoredMatch, side: Side): SidePayload {
     const playerClockSnapshot = this.playerClockSnapshotFor(record);
-    const ownDeckGuideRef = ownDeckGuideRefFor(record, side);
+    const ownDeckGuideRef = assignedStandardDeckRef(record, side);
+    const opponent = opposite(side);
+    const aiOpponentStandardDeckId = this.isAiSide(record, opponent)
+      ? assignedStandardDeckRef(record, opponent)?.standardDeckId
+      : undefined;
     return buildSidePayload(record, side, {
       isAiSide: (candidateSide) => this.isAiSide(record, candidateSide),
       safeDisplayNameFor: (candidateSide) =>
@@ -6606,6 +7184,7 @@ export class MultiplayerService {
         resultSummaryFor(record, candidateSide, finalStateHash),
       retentionProtectionPayload: retentionProtectionPayload(record),
       ...(ownDeckGuideRef ? { ownDeckGuideRef } : {}),
+      ...(aiOpponentStandardDeckId ? { aiOpponentStandardDeckId } : {}),
       ...(playerClockSnapshot ? { playerClockSnapshot } : {}),
     });
   }
@@ -6622,6 +7201,15 @@ export class MultiplayerService {
       matchVersion: record.match.matchVersion,
       isPublic: record.match.isPublic,
       side,
+      ...(isWaitingSeriesGame(record.match) && !record.match.seriesJoinDeadline && {
+        seriesWaitPaused: true as const,
+      }),
+      ...(record.match.seriesJoinDeadline && {
+        seriesJoinDeadline: record.match.seriesJoinDeadline,
+      }),
+      ...(record.match.hostReturnDeadline
+        ? { hostReturnDeadline: record.match.hostReturnDeadline }
+        : {}),
       eventTail: [],
       opponentStatus: {
         side: opposite(side),
@@ -6716,7 +7304,7 @@ export class MultiplayerService {
         hasParticipantSession &&
         Boolean(
           decks?.runner &&
-          snapshotLegalForFormat(
+          validLobbySnapshot(
             decks.runner,
             lobby.rulesFormatId,
             lobby.cardPool,
@@ -6726,7 +7314,7 @@ export class MultiplayerService {
         hasParticipantSession &&
         Boolean(
           decks?.corp &&
-          snapshotLegalForFormat(
+          validLobbySnapshot(
             decks.corp,
             lobby.rulesFormatId,
             lobby.cardPool,
@@ -6944,7 +7532,7 @@ export class MultiplayerService {
     const series = record.match.series;
     const state = record.gameState;
     const winner = record.lifecycleResult?.winnerSide ?? state?.winner;
-    if (!series || !state || !winner) return;
+    if (!series || !state || !winner || series.status === "abandoned") return;
     const finalStateHash =
       record.lifecycleResult?.finalEngineStateHash ?? hashState(state);
     if (
@@ -6981,9 +7569,10 @@ export class MultiplayerService {
       });
     }
     series.status =
-      series.results.length >= series.gamesPlanned
+      series.forfeitedBy || series.results.length >= series.gamesPlanned
         ? "finished"
         : "between_games";
+    this.updateSeriesPause(record);
   }
 
   private async maybeRunAiAfterTransition(record: StoredMatch): Promise<void> {
@@ -7123,8 +7712,16 @@ export class MultiplayerService {
       decision.selectionKind !== "engine_randomized_turn_plan_selection" &&
       decision.selectionKind !== "engine_randomized_trace_bid_selection" &&
       !directLegalAction
-    )
-      return { ok: false, code: "ai_decision_action_not_legal" };
+    ) {
+      const diagnosticCode = this.captureAiDecisionFailureAttempt(
+        record, state, side, legalActions, decisionInput, "apply",
+        { code: "ai_decision_action_not_legal" }, { decision },
+      );
+      return {
+        ok: false, code: "ai_decision_action_not_legal",
+        ...(diagnosticCode ? { diagnosticCode } : {}),
+      };
+    }
     const snapshot = this.snapshotFor(
       record.match.matchId,
       state,
@@ -7315,6 +7912,12 @@ export class MultiplayerService {
         anchorEvent.eventId,
         record.publicHistoryPrefix?.chronicle,
       ) ?? 1;
+    const privateDebug = privateFailureDecisionDebug(decision);
+    const incidentReference = createIssueReference();
+    const errorClass = phase === "apply"
+      ? (recordValue(error)?.code === "ai_decision_action_not_legal"
+        ? "ai_decision_action_not_legal" : "ai_engine_action_rejected")
+      : "ai_decision_failed";
     const trace: AiDecisionTraceRecord = {
       matchId: record.match.matchId,
       eventId: anchorEvent.eventId,
@@ -7333,6 +7936,9 @@ export class MultiplayerService {
       schemaVersion: "ai-decision-failure-attempt-v1",
       traceJson: {
         schemaVersion: "ai-decision-failure-attempt-v1",
+        incidentReference,
+        privateDiagnosticErrorClass: errorClass,
+        ...(privateDebug ? { privateDiagnosticDecision: privateDebug } : {}),
         attempt: {
           outcome: "failed",
           phase,
@@ -7398,6 +8004,7 @@ export class MultiplayerService {
     traces.push(trace);
     record.aiDecisionTraces = traces;
     record.stateSnapshots.push(snapshot);
+    this.diagnosticCaptures.capture(record, side, createdAt, incidentReference, trace, errorClass);
     return diagnosticCode;
   }
 
@@ -7552,6 +8159,30 @@ export class MultiplayerService {
     );
   }
 
+  private joinUrl(matchId: string, token: string): string {
+    return `${this.webBaseUrl}/?matchId=${encodeURIComponent(matchId)}&joinToken=${encodeURIComponent(token)}`;
+  }
+
+  private replaceOpenJoinToken(
+    record: StoredMatch,
+    joinSide: Side,
+    now: string,
+  ): string {
+    record.tokens = record.tokens.map((candidate) =>
+      candidate.kind === "join" &&
+      candidate.allowedSide === joinSide &&
+      !candidate.usedAt &&
+      !candidate.revokedAt
+        ? { ...candidate, revokedAt: now }
+        : candidate,
+    );
+    const token = generateToken();
+    record.tokens.push(
+      this.tokenRecord(record.match.matchId, joinSide, "join", token, now),
+    );
+    return token;
+  }
+
   private resolveJoinTokenForJoinInput(
     record: StoredMatch,
     token: string | undefined,
@@ -7561,6 +8192,7 @@ export class MultiplayerService {
     if (
       record.match.mode !== "human_vs_human" ||
       record.match.status !== "pending" ||
+      record.match.series?.previousMatchId ||
       !record.match.isPublic
     )
       return undefined;
@@ -7593,6 +8225,11 @@ export class MultiplayerService {
     tokenHash: string,
     now: string,
   ): void {
+    if (kind === "session" && record.match.series) {
+      const session = record.sessions.find((seat) => seat.sessionTokenHash === tokenHash);
+      if (session) this.trackSeriesSeat(record, session, false);
+      this.updateSeriesPause(record);
+    }
     record.tokens = record.tokens.map((token) =>
       token.kind === kind && token.tokenHash === tokenHash && !token.revokedAt
         ? { ...token, revokedAt: now }
@@ -7708,7 +8345,7 @@ export class MultiplayerService {
   }
 }
 
-function ownDeckGuideRefFor(
+function assignedStandardDeckRef(
   record: StoredMatch,
   side: Side,
 ): StandardDeckGuideRef | undefined {
@@ -7723,6 +8360,9 @@ function ownDeckGuideRefFor(
 function matchResponseIdentity(payload: ServicePayload) {
   return {
     opponentStatus: payload.opponentStatus,
+    ...(!isSidePayload(payload) && payload.seriesWaitPaused && { seriesWaitPaused: true as const }),
+    ...(!isSidePayload(payload) && payload.seriesJoinDeadline && { seriesJoinDeadline: payload.seriesJoinDeadline }),
+    ...(isSidePayload(payload) && payload.seriesGame && { seriesGame: payload.seriesGame }),
     ...(isSidePayload(payload) && payload.cardOrders && { cardOrders: payload.cardOrders }),
     ...(isSidePayload(payload) &&
       payload.deckIcons && { deckIcons: payload.deckIcons }),
@@ -7773,8 +8413,19 @@ function publicMatchStatusPriority(
   return 2;
 }
 
+function accountMatchSession(
+  record: Pick<StoredMatch, "match" | "sessions" | "startLobby">,
+  slot: ApiSeriesPlayerSlot,
+): SessionRecord | undefined {
+  // Before the start, a random side may still be undecided.
+  if (record.match.status !== "active")
+    return record.sessions[slot === "player_a" ? 0 : 1];
+  const side = sideForPlayerSlot(record, slot);
+  return record.sessions.find((session) => session.side === side);
+}
+
 function sideForPlayerSlot(
-  record: StoredMatch,
+  record: Pick<StoredMatch, "match" | "sessions" | "startLobby">,
   participantSlot: ApiSeriesPlayerSlot,
 ): Side | undefined {
   const series = record.match.series;
@@ -7806,6 +8457,11 @@ function isSeriesGameCompleteForNext(record: StoredMatch): boolean {
     record.lifecycleResult?.reason === "forfeit" &&
     Boolean(record.lifecycleResult.winnerSide)
   );
+}
+
+function isWaitingSeriesGame(match: MatchRecord) {
+  return match.status === "pending" && match.mode === "human_vs_human" &&
+    !!match.series?.previousMatchId;
 }
 
 function isCancellableLobbyStatus(status: MatchStatus): boolean {
@@ -8095,6 +8751,8 @@ export type PublicMatchListCandidate = Pick<
   StoredMatch,
   "match" | "sessions" | "tokens" | "resultSnapshot"
 > & {
+  countdownSeconds?: 3 | 5 | 10;
+  preselectedDecks?: boolean;
   hasGameState: boolean;
   winner?: NonNullable<GameState["winner"]>;
 };
@@ -8103,6 +8761,12 @@ function publicMatchListCandidateFor(
   record: StoredMatch,
 ): PublicMatchListCandidate {
   return {
+    ...(record.startLobby
+      ? {
+          countdownSeconds: record.startLobby.countdownSeconds,
+          preselectedDecks: Boolean(record.startLobby.preselectedDecks),
+        }
+      : {}),
     match: record.match,
     sessions: record.sessions,
     tokens: record.tokens,
@@ -8585,6 +9249,23 @@ function nextAiDecisionIndex(record: StoredMatch): number {
     Math.max(0, traceCount - baseline.loadedAiDecisionTraceCount) +
     1
   );
+}
+
+function privateFailureDecisionDebug(decision: AiDecision | undefined): Record<string, unknown> | undefined {
+  try {
+    const debug = decision?.decisionDebug && sanitizeAiDecisionDebug(decision.decisionDebug);
+    if (!debug) return undefined;
+    const projected = Object.fromEntries(
+      (["schemaVersion", "planId", "planKind", "planFirstDecision", "decisionChain",
+        "rankedAlternatives", "actionAlternatives", "score", "confidence", "scoreBreakdown"] as const)
+        .filter((name) => debug[name] !== undefined)
+        .map((name) => [name, debug[name]]),
+    );
+    return Buffer.byteLength(JSON.stringify(projected)) <= 64 * 1024 ? projected : undefined;
+  } catch {
+    // At an existing failure, optional debug must never introduce a new one.
+    return undefined;
+  }
 }
 
 function structuredAiDecisionFailure(error: unknown): Record<string, unknown> {
@@ -9834,37 +10515,6 @@ function aiDecisionDetailSectionIsPriority(id: string | undefined): boolean {
   );
 }
 
-function minimalAiPreviewDetail(
-  actor: Side,
-  legalAction: LegalAction,
-  decision: AiDecision,
-): Record<string, unknown> {
-  return {
-    schemaVersion: "ai-decision-preview-v1",
-    actor,
-    selectedActionId: legalAction.actionId,
-    selectedActionType: legalAction.type,
-    debugSelectionMatchesApplied: true,
-    summary: decision.explanation,
-    confidence: decision.confidence,
-    fallbackUsed: decision.fallbackUsed,
-    timeoutUsed: Boolean(decision.timeoutUsed),
-    visibleReasons: decision.evidence?.slice(0, 8) ?? [decision.reasonCode],
-    actionAlternatives: [
-      {
-        rank: 1,
-        actionId: legalAction.actionId,
-        actionType: legalAction.type,
-        label: legalAction.label,
-        source: String(legalAction.source),
-        selected: true,
-        whyChosen: ["selected_action"],
-      },
-    ],
-    scoreBreakdown: [],
-  };
-}
-
 function replayRandomDrawEntries(record: StoredMatch): ReplayRandomDrawEntry[] {
   return [
     ...record.gameState.randomDrawRecords.map((entry) => ({
@@ -10142,6 +10792,7 @@ function matchResultSnapshotFor(
       identityKind: identityKindForSide(record, "runner"),
       agendaPoints: runnerAgendaPoints,
       matchPoints: runnerMatchPoints,
+      ...assignedStandardDeckRef(record, "runner"),
       ...(record.match.deckSetup.runner.deckName
         ? { deckName: record.match.deckSetup.runner.deckName }
         : {}),
@@ -10152,6 +10803,7 @@ function matchResultSnapshotFor(
       identityKind: identityKindForSide(record, "corp"),
       agendaPoints: corpAgendaPoints,
       matchPoints: corpMatchPoints,
+      ...assignedStandardDeckRef(record, "corp"),
       ...(record.match.deckSetup.corp.deckName
         ? { deckName: record.match.deckSetup.corp.deckName }
         : {}),
@@ -10301,7 +10953,7 @@ function recentSeriesResultEntryFor(
   const latestRecord = records
     .slice()
     .sort((left, right) =>
-      right.match.updatedAt.localeCompare(left.match.updatedAt),
+      right.match.series!.gameNumber - left.match.series!.gameNumber,
     )[0];
   const latestSeries = latestRecord?.match.series;
   if (!latestRecord || !latestSeries) return undefined;
@@ -10365,10 +11017,16 @@ function recentSeriesResultEntryFor(
       finalStateHash: result.finalStateHash,
     };
   });
+  const decision = seriesDecisionFor(
+    latestSeries.forfeitedBy,
+    "player_a",
+    playerStats.player_a.matchPoints,
+    playerStats.player_b.matchPoints,
+  );
   const outcome =
-    playerStats.player_a.matchPoints > playerStats.player_b.matchPoints
+    decision.outcome === "won"
       ? "player_a"
-      : playerStats.player_b.matchPoints > playerStats.player_a.matchPoints
+      : decision.outcome === "lost"
         ? "player_b"
         : "draw";
   const finishedAt = gameEntries.reduce(
@@ -10393,9 +11051,16 @@ function recentSeriesResultEntryFor(
     finishedAt,
     gamesPlayed: gameEntries.length,
     gamesPlanned: latestSeries.gamesPlanned,
-    ...(outcome === "draw" ? {} : { winnerPlayer: outcome }),
-    outcome,
-    decision: outcome === "draw" ? "draw" : "match_points",
+    ...(latestSeries.status === "abandoned"
+      ? {
+          outcome: "no_winner" as const,
+          decision: latestSeries.endedByInactivity ? "inactivity" as const : "both_offline" as const,
+        }
+      : {
+          ...(outcome === "draw" ? {} : { winnerPlayer: outcome }),
+          outcome,
+          decision: latestSeries.noShow ? "no_show" : decision.decision,
+        }),
     players: playerStats,
     games: gameEntries,
   };
@@ -10491,6 +11156,8 @@ function seriesSummaryFor(
   }
   const opponentPlayer = oppositeSeriesPlayer(viewerPlayer);
   const seriesDecision = seriesDecisionFor(
+    series.forfeitedBy,
+    viewerPlayer,
     matchPoints[viewerPlayer],
     matchPoints[opponentPlayer],
   );
@@ -10508,22 +11175,19 @@ function seriesSummaryFor(
     opponentMatchPoints: matchPoints[opponentPlayer],
     viewerAgendaPoints: agendaPoints[viewerPlayer],
     opponentAgendaPoints: agendaPoints[opponentPlayer],
-    viewerSeriesOutcome: seriesDecision.outcome,
-    seriesDecision: seriesDecision.decision,
-    nextAvailable: series.status === "between_games" && !series.nextMatchId,
+    viewerSeriesOutcome:
+      series.status === "abandoned" ? "no_winner" : seriesDecision.outcome,
+    seriesDecision:
+      series.status === "abandoned"
+        ? series.endedByInactivity ? "inactivity" : "both_offline"
+        : series.noShow ? "no_show" : seriesDecision.decision,
+    ...(series.waitingUntil && { waitingUntil: series.waitingUntil }),
+    ...(series.inactivityUntil && { inactivityUntil: series.inactivityUntil }),
+    nextAvailable:
+      series.status === "between_games" &&
+      (!series.nextMatchId || record.match.mode === "human_vs_human"),
     ...(series.nextMatchId ? { nextMatchId: series.nextMatchId } : {}),
   };
-}
-
-function seriesDecisionFor(
-  viewerMatchPoints: number,
-  opponentMatchPoints: number,
-): { outcome: "won" | "lost" | "draw"; decision: "match_points" | "draw" } {
-  if (viewerMatchPoints > opponentMatchPoints)
-    return { outcome: "won", decision: "match_points" };
-  if (viewerMatchPoints < opponentMatchPoints)
-    return { outcome: "lost", decision: "match_points" };
-  return { outcome: "draw", decision: "draw" };
 }
 
 function seriesMatchPointsFor(
@@ -10975,8 +11639,4 @@ function cloneGameStateWithoutEventLog(gameState: GameState): GameState {
     ...clone({ ...gameState, eventLog: [] }),
     eventLog: [],
   };
-}
-
-function trimTrailingSlash(value: string): string {
-  return value.trim().replace(/\/+$/, "");
 }

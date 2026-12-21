@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put [1] from the bank on Zetatech Portastation when it is installed. Use this bit only to pay for playing preps. If you use the bit, replace it from the bank at the start of your next turn.",
+      "When you install Zetatech Portastation, put [1] from the bank on it. Use this credit only to play preps. If you use it, replace it from the bank at the start of your next turn.",
     localizations: {
       fr: {
         title: "Zetatech Portastation",

@@ -1,3 +1,4 @@
+import { accessibleCreditText } from "../../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { getPlayerView, hashState } from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -19,7 +20,6 @@ import { choicePromptPresentationLabel } from "../../app/action-board/choice-pro
 import { choiceOptionPresentationLabel } from "../../app/action-board/choice-option";
 import { actionPresentationText } from "../../i18n/action-presentation";
 import { ChroniclePanel } from "./ChroniclePanel";
-import { accessibleCreditMarkup } from "../../test-utils/credit-markup";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -154,10 +154,7 @@ it.each(["de", "en", "fr"] as const)(
             />
           </IntlProvider>,
         );
-        const visible = accessibleCreditMarkup(html)
-          .replace(/<[^>]*>/g, "")
-          .replace(/&#x27;/g, "'")
-          .replace(/&amp;/g, "&");
+        const visible = accessibleCreditText(html);
         expect(visible).toContain(
           t("details.counterSabotageOpened", { source, server }),
         );

@@ -1,5 +1,5 @@
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
-import { copiedEncounterIceSubtypes } from "../../ability-engine/card-implementation-modifiers";
+import { copiedEncounterIceSubtypes, normalizeSubtypeLabel } from "../../ability-engine/card-implementation-modifiers";
 import { isConcealedRunnerResource } from "../../mechanics/concealed-runner-resource-state";
 export {
   isConcealedRunnerResource,
@@ -1967,13 +1967,6 @@ function spyCountersForServer(
 
 function cardHasSubtype(definition: CardDefinition, subtype: string): boolean {
   return definition.subtypes?.includes(subtype) ?? false;
-}
-
-function normalizeSubtypeLabel(subtype: string): string {
-  return subtype
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "_")
-    .replace(/^_+|_+$/g, "");
 }
 
 function stableSubtypeList(subtypes: readonly string[]): string[] {

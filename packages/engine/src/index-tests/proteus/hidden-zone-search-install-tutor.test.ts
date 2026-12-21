@@ -60,7 +60,7 @@ function addRunnerGrip(
   id: string,
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
-  removeEverywhere(state, cardId);
+  expect(Object.hasOwn(state.cardInstances, cardId)).toBe(false);
   state.runner.grip.unshift(cardId);
   state.cardInstances[cardId] = cardInstance(cardId, definitionId, "runner", {
     side: "runner",
@@ -75,7 +75,7 @@ function addRunnerStack(
   id: string,
 ): CardInstanceId {
   const cardId = id as CardInstanceId;
-  removeEverywhere(state, cardId);
+  expect(Object.hasOwn(state.cardInstances, cardId)).toBe(false);
   state.runner.stack.unshift(cardId);
   state.cardInstances[cardId] = cardInstance(cardId, definitionId, "runner", {
     side: "runner",

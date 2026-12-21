@@ -300,12 +300,15 @@ export function applyCors(
   );
   response.setHeader(
     "access-control-allow-headers",
-    "content-type,authorization,x-netgrid-csrf",
+    pathname === "/api/account/issues/diagnostics"
+      ? "content-type,authorization,x-netgrid-csrf,x-netgrid-diagnostic-seat"
+      : "content-type,authorization,x-netgrid-csrf",
   );
   response.setHeader("access-control-max-age", "600");
-  if (!origin) return "allowed";
-  if (!isOriginAllowed(origin, config)) return "denied";
-  response.setHeader("access-control-allow-origin", origin);
+  if (origin === undefined) return "allowed";
+  const allowed = allowedRequestOrigin(origin, config);
+  if (!allowed) return "denied";
+  response.setHeader("access-control-allow-origin", allowed);
   response.setHeader("access-control-allow-credentials", "true");
   return "allowed";
 }
@@ -314,9 +317,18 @@ export function isOriginAllowed(
   origin: string | undefined,
   config: DeploymentConfig,
 ): boolean {
-  if (!origin) return true;
-  const normalized = originOf(origin);
-  return Boolean(normalized && config.allowedOrigins.includes(normalized));
+  return (
+    origin === undefined || allowedRequestOrigin(origin, config) !== undefined
+  );
+}
+
+// A browser sends a serialized origin, never a URL with a path or userinfo.
+function allowedRequestOrigin(origin: string, config: DeploymentConfig) {
+  return config.allowedOrigins.find(
+    (entry) =>
+      (entry.startsWith("https://") || entry.startsWith("http://")) &&
+      entry === origin,
+  );
 }
 
 export function clientIdentity(
@@ -723,8 +735,10 @@ function firstHeaderValue(
   return Array.isArray(value) ? value[0] : value;
 }
 
-function trimTrailingSlash(value: string): string {
-  return value.replace(/\/+$/, "");
+export function trimTrailingSlash(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return value.slice(0, end);
 }
 
 function serializedObservabilityValue(value: unknown): string {

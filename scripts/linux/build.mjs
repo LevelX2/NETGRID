@@ -16,7 +16,7 @@ import { checkPlatform, checkTree } from "./runtime.mjs";
 checkPlatform();
 const root = fileURLToPath(new URL("../../", import.meta.url));
 process.chdir(root);
-const [buildNumber, revision, sourceDate, ...extra] = readFileSync(
+const [buildNumber, revision, sourceDate, labHash, ...extra] = readFileSync(
   "linux-source.txt",
   "utf8",
 )
@@ -26,6 +26,7 @@ if (
   !/^[1-9]\d*$/.test(buildNumber) ||
   !/^[a-f0-9]{40}$/.test(revision) ||
   !Number.isFinite(Date.parse(sourceDate)) ||
+  (labHash !== "-" && !/^[a-f0-9]{64}$/.test(labHash)) ||
   extra.length
 )
   throw Error("linux_source_identity_invalid");
@@ -82,7 +83,14 @@ const server = await build({
     __NETGRID_DECK_RELEASE__: JSON.stringify(
       execFileSync(
         process.execPath,
-        ["--import", "tsx", "scripts/deck-release.mts", revision, buildNumber],
+        [
+          "--import",
+          "tsx",
+          "scripts/deck-release.mts",
+          revision,
+          buildNumber,
+          labHash,
+        ],
         { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
       ),
     ),
@@ -188,9 +196,34 @@ for (const pkg of [
     });
 }
 cpSync("scripts/linux/runtime.mjs", path.join(out, "runtime.mjs"));
+for (const name of [
+  "update-service.mjs",
+  "update-plan.mjs",
+  "update-stage.mjs",
+  "update-pin.mjs",
+  "update-archive.mjs",
+  "update-archive.py",
+  "netgrid-updater.service",
+]) {
+  cpSync(path.join("scripts/linux", name), path.join(out, "updater", name));
+}
+mkdirSync(path.join(out, "release"), { recursive: true });
+cpSync(
+  "scripts/release/update-trust.mjs",
+  path.join(out, "release", "update-trust.mjs"),
+);
 writeFileSync(
   path.join(out, "build.json"),
-  JSON.stringify({ ...info, revision }, null, 2) + "\n",
+  JSON.stringify(
+    {
+      ...info,
+      revision,
+      productVersion: "1.0." + buildNumber,
+      updateProtocol: 1,
+    },
+    null,
+    2,
+  ) + "\n",
 );
 checkTree(out);
 execFileSync("tar", ["-czf", name + ".tar.gz", name], {

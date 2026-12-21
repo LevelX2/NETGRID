@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { RegistrationManager } from "../../../features/account/RegistrationManager";
+import { LanBetaAnnouncement } from "../../../features/account/BetaAnnouncement";
 import { Eye, EyeOff, KeyRound, ShieldCheck, Users } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import {
@@ -19,6 +20,7 @@ type ManagedAccount = {
   role: "user" | "admin";
 };
 type AccessPayload = {
+  publicOverviewEnabled?: boolean;
   invitationMailEnabled?: boolean;
   policy: { mode: AccountMode; source: "configured_default" | "persisted" };
   accounts: ManagedAccount[];
@@ -258,6 +260,12 @@ export default function MaintenanceAccountsPage() {
           </p>
         ) : null}
         {busy ? <p role="status">{t("saving")}</p> : null}
+
+        {auth.status === "authenticated" && data?.publicOverviewEnabled && (
+          <section style={panel} className="accountPanel">
+            <LanBetaAnnouncement request={auth.request} />
+          </section>
+        )}
 
         <section style={panel}>
           <h2 style={subheading}>

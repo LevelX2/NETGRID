@@ -23,7 +23,7 @@ export const cardSpec = {
       fr: {
         title: "Informations privilégiées",
         rulesText:
-          "[2], T : Empêchez une routine d’une glace de produire son effet.\n\nLes ressources cachées sont installées face cachée, mais sont effacées face visible.",
+          "[2], T : Empêchez une routine d’une glace de produire son effet.\n\nLes ressources cachées sont installées face cachée, mais sont mises dans le tas face visible.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("prevent_encountered_ice_subroutine"),

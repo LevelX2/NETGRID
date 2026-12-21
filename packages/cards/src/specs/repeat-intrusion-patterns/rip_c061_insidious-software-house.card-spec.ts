@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When the Runner installs a program, you may pay [2] to give it a software counter. If Runner is tagged, you may take an action and pay [2] to trash a program with a software counter.",
+      "When the Runner installs a program, you may pay [2] to put a software counter on it.\n1 action + [2]: Trash a program with a software counter. Use only if the Runner is tagged.",
     capabilityText: [
       { capabilityKey: markAndTrash, actionLabel: "Trash a program with a software counter" },
     ],
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Heimtückisches Softwarehaus",
         rulesText:
-          "Wenn der Runner ein Programm installiert, darfst du [2] zahlen, um einen Softwaremarker darauf zu legen. Ist der Runner getaggt, darfst du eine Aktion ausgeben und [2] zahlen, um ein Programm mit einem Softwaremarker zu trashen.",
+          "Installiert der Runner ein Programm, darfst du [2] zahlen, um 1 Softwaremarker darauf zu legen.\n1 Aktion + [2]: Trashe ein Programm mit einem Softwaremarker. Nutze diese Fähigkeit nur, wenn der Runner getaggt ist.",
         capabilityText: [
           { capabilityKey: markAndTrash, actionLabel: "Programm mit Softwaremarker trashen" },
         ],

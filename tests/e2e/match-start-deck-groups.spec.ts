@@ -1,5 +1,6 @@
 import { deckIconFor } from "../../packages/shared/src/deck-icons";
 import { expect, test } from "@playwright/test";
+import names from "../../apps/web/i18n/standard-deck-names.json" with { type: "json" };
 import de from "../../apps/web/messages/de.json" with { type: "json" };
 import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
@@ -20,6 +21,7 @@ const template = catalog.decks.find(
     PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
 );
 if (!template) throw new Error("match_start_test_runner_deck_missing");
+const defaultRunnerNames = names[template.standardDeckId as keyof typeof names];
 const personalDeck = {
   ...template,
   deckId: "e2e-personal-runner",
@@ -81,7 +83,7 @@ test.describe("Mobile Deckauswahl als Gast", () => {
     const corp = page.locator(".matchStartDecks .corp .deckSlotTrigger");
     await expect(runner).toContainText(empty.name);
     await expect(corp.locator(".deckSlotName")).toHaveText(
-      "Cheap Bag of Tricks",
+      names.standard_corp_cheap_bag_tricks.de,
     );
     await expect(page.getByTestId("create-match")).toBeDisabled();
     await runner.evaluate((button) =>
@@ -92,16 +94,16 @@ test.describe("Mobile Deckauswahl als Gast", () => {
     await expect(menu).toBeInViewport({ ratio: 0.99 });
     const deck = menu
       .locator(".deckSlotOption")
-      .filter({ hasText: "Bit-Denial Lock" });
+      .filter({ hasText: defaultRunnerNames.de });
     await expect(deck).toBeEnabled();
     const field = (await runner.boundingBox())!;
     const list = (await menu.boundingBox())!;
     expect(list.y - field.y - field.height).toBeCloseTo(5, 0);
     await deck.tap();
     await expect(menu).toBeHidden();
-    await expect(runner.locator(".deckSlotName")).toHaveText("Bit-Denial Lock");
+    await expect(runner.locator(".deckSlotName")).toHaveText(defaultRunnerNames.de);
     await expect(corp.locator(".deckSlotName")).toHaveText(
-      "Cheap Bag of Tricks",
+      names.standard_corp_cheap_bag_tricks.de,
     );
     await expect(page.getByTestId("create-match")).toBeEnabled();
     await runner.tap();
@@ -123,7 +125,7 @@ test.describe("Mobile Deckauswahl als Gast", () => {
     await expect(corp.locator(".deckSlotName")).toHaveText(
       de.Decks.selection.randomStandard,
     );
-    await expect(runner.locator(".deckSlotName")).toHaveText("Bit-Denial Lock");
+    await expect(runner.locator(".deckSlotName")).toHaveText(defaultRunnerNames.de);
   });
 });
 
@@ -158,7 +160,7 @@ for (const [locale, width] of [
       deckIconFor(template.standardDeckId),
     );
     const selectedName = trigger.locator(".deckSlotName");
-    await expect(selectedName).toHaveText(template.name);
+    await expect(selectedName).toHaveText(defaultRunnerNames[locale]);
     await trigger.click();
     const menu = slot.getByRole("dialog");
     const standardHeading = menu.getByRole("button", {
@@ -196,7 +198,7 @@ for (const [locale, width] of [
     await expect(personalOption).toBeVisible();
     await personalHeading.click();
     await expect(personalOption).toBeHidden();
-    await expect(selectedName).toHaveText(template.name);
+    await expect(selectedName).toHaveText(defaultRunnerNames[locale]);
     await personalHeading.click();
     await personalOption.click();
     await expect(menu).toBeHidden();
@@ -257,7 +259,9 @@ for (const [locale, width] of [
     expect(bounds.left).toBeGreaterThanOrEqual(0);
     expect(bounds.right).toBeLessThanOrEqual(width);
     expect(bounds.overflowing).toBe(false);
-    await page.locator(".entryTabs").getByRole("button").first().click();
+    await page
+      .getByRole("button", { name: messages.AppShell.navigation.play, exact: true })
+      .click();
     await expect(menu).toBeHidden();
     await expect(selectedName).toHaveText(
       messages.Decks.selection.randomStandard,
@@ -340,7 +344,29 @@ test("Gewählte Standarddecks funktionieren beim Erstellen und Beitreten", async
   const joinUrl = await createHumanVsHumanLobby(page);
   const joinContext = await browser.newContext();
   try {
-    await joinHumanVsHumanLobby(await joinContext.newPage(), joinUrl);
+    const guest = await joinContext.newPage();
+    await guest.route("**/api/decks/library", (route) =>
+      route.fulfill({ json: { decks: [personalDeck] } }),
+    );
+    await guest.goto(joinUrl);
+    await expect(guest.getByTestId("join-eligible")).toBeVisible();
+    const runner = guest.locator(
+      ".joinConsole .deckSlotSelect.runner .deckSlotTrigger",
+    );
+    await runner.click();
+    await guest
+      .locator(`[data-deck-value="local:${personalDeck.deckId}"]`)
+      .click();
+    await runner.click();
+    await expect(
+      guest
+        .locator(
+          '.deckSlotMenu:popover-open [data-deck-value^="standard_"]:enabled',
+        )
+        .first(),
+    ).toBeInViewport();
+    await guest.keyboard.press("Escape");
+    await joinHumanVsHumanLobby(guest, joinUrl);
     await expect(page.getByTestId("start-lobby")).toBeVisible();
   } finally {
     await joinContext.close();
@@ -374,8 +400,34 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
       },
     }),
   );
+  await page.route("**/api/account/ui-preferences", (route) =>
+    route.fulfill({
+      json: { chronicleWidth: "wide", options: { portrait: "runner-1" } },
+    }),
+  );
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(BASE_URL);
+  const navigation = page.locator(".entryTabs");
+  await expect(navigation.getByRole("button").first()).toHaveText("Spiele");
+  await expect(navigation.locator('[aria-current="page"]')).toHaveText("Spiele");
+  await expect(page.getByTestId("public-games-panel")).toBeVisible();
+  const identity = navigation.locator(".playerIdentity");
+  await expect(identity).toHaveAttribute("title", displayName);
+  const profileTab = navigation.getByRole("button", { name: /Profil/ });
+  const playTab = navigation.getByRole("button", { name: "Spiel", exact: true });
+  await expect(profileTab).toBeVisible();
+  expect(
+    await profileTab.evaluate(
+      (el) =>
+        el.scrollWidth <= el.clientWidth &&
+        el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).minHeight),
+    ),
+  ).toBe(true);
+  await page.setViewportSize({ width: 375, height: 900 });
+  await expect(identity.locator(".playerPortrait")).toBeVisible();
+  await expect(profileTab).toBeInViewport();
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await playTab.click();
   const accountName = page.getByTestId("match-start-account-name");
   await expect(accountName).toHaveText(displayName);
   const profile = page.getByRole("region", {
@@ -394,9 +446,15 @@ test("Spielstart zeigt den Account kompakt und erklärt die Startseiten der KI-S
     page.locator('.matchStartSettings option[value="hard"]'),
   ).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Beitreten", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Beitreten", exact: true }),
+  ).toHaveCount(0);
+  await page
+    .getByRole("button", { name: de.AppShell.navigation.games, exact: true })
+    .click();
+  await page.getByTestId("join-by-link").click();
   await expect(page.getByTestId("join-link-input")).toBeVisible();
-  await expect(accountName).toHaveText(displayName);
+  await expect(page.locator(".joinConsole .deckSlotTrigger")).toHaveCount(0);
 });
 
 test("Deckfilter und Liste bleiben am Formularrand bedienbar", async ({

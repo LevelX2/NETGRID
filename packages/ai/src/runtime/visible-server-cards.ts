@@ -1,21 +1,11 @@
 import type { VisibleCard } from "@netgrid/shared";
+import {
+  visibleInstalledRoot,
+  type RootProjection,
+} from "../visible-installed-root";
 
-type RootProjection = {
-  id: string;
-  root: VisibleCard[];
-  archivesInstalledRoot?: VisibleCard[];
-};
+export { visibleInstalledRoot };
 type ServerProjection = RootProjection & { ice: VisibleCard[] };
-
-/** The Archives root is the discard projection, never the installed root. */
-export function visibleInstalledRoot(
-  server: RootProjection | undefined,
-): VisibleCard[] {
-  if (!server) return [];
-  return server.id === "archives"
-    ? (server.archivesInstalledRoot ?? [])
-    : server.root;
-}
 
 /** All installed positions, including anonymous positions, not discards. */
 export function visibleInstalledServerCards(

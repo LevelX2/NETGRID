@@ -28,6 +28,12 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { validateEncounterStrengthPreparationQuote } from "./encounter-strength-preparation-quote";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { validateIceCounterRepairQuote } from "./ice-counter-repair-quote";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
+import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { iceCounterRepairSignal } from "./ice-counter-repair";
+import { mergeDefenseSignals } from "./defense-discovery-support";
+import { validDefenseSignals } from "./defense-validation";
 
 afterEach(() => {
   resetResidentPlanPortfolioMemory();
@@ -65,9 +71,10 @@ function native(
   protectedCentrals = true,
   iceDefinition = 491,
   breakerDefinition = 248,
+  sourceDefinition = 624,
 ) {
   const corpDeck = deck("standard_corp_code_rot_bitte_eintreten_2026_07_16", [
-    624,
+    sourceDefinition,
     491,
     456,
     iceDefinition,
@@ -82,7 +89,7 @@ function native(
   state = apply(state, "corp", (a) => a.type === "mandatory_draw");
   state.corp.credits = 6;
   state.runner.credits = runnerCredits;
-  const source = moveCorpCardToHq(state, 624);
+  const source = moveCorpCardToHq(state, sourceDefinition);
   const agenda = putCorpRootInRemote(state, 63);
   const ice = putCorpIceOnServer(state, "r1", iceDefinition);
   state.cardInstances[ice]!.rezzed = true;
@@ -324,6 +331,93 @@ it("repairs strain through the real Defense plan, removes only those counters, a
   expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
     "corpIceCounterRepairQuoteJson",
   );
+  replay(initial, after);
+});
+
+it("keeps two native Overhaul repair amounts separate through Defense discovery and controlled execution", () => {
+  // At nine credits, the visible breaker can afford the 6→8 line but not
+  // the 6→10 line. Both repairs are legal and improve the same installed ICE.
+  const f = native("overhaul-distinct-repair-amounts", 9, true, 691, 251, 669);
+  const state = f.state;
+  state.cardInstances[f.ice]!.counters = { strain: 2, power: 2 };
+  const initial = structuredClone(state);
+  const input = f.input(state);
+  const options = input.legalActions
+    .filter(
+      (a) =>
+        a.type === "play_operation" &&
+        a.source === f.source &&
+        a.payload?.targetCardId === f.ice &&
+        a.payload?.iceRepairAmount !== undefined,
+    )
+    .sort(
+      (a, b) =>
+        Number(a.payload?.iceRepairAmount) - Number(b.payload?.iceRepairAmount),
+    );
+  expect(options.map((a) => a.payload?.iceRepairAmount)).toEqual([1, 2]);
+  const quotes = options.map((a) =>
+    validateIceCounterRepairQuote(
+      JSON.parse(String(a.payload?.corpIceCounterRepairQuoteJson)),
+    ),
+  );
+  expect(quotes).toMatchObject([
+    {
+      complete: true,
+      afterExchange: {
+        runnerBreak: {
+          normalCreditsRequired: 8,
+          canPayFromCurrentCredits: true,
+        },
+      },
+    },
+    {
+      complete: true,
+      afterExchange: {
+        runnerBreak: {
+          normalCreditsRequired: 10,
+          canPayFromCurrentCredits: false,
+        },
+      },
+    },
+  ]);
+  const candidates = buildActionSemanticCandidates({
+    legalActions: options,
+    observerSide: "corp",
+    stateVersion: state.stateVersion,
+    visibleSourceDefinitionsByInstanceId: visibleSourceDefinitionsByInstanceId(
+      input.playerView,
+    ),
+    cardSemanticProfilesByDefinitionId:
+      buildActionCardSemanticProfilesByDefinitionId(),
+  });
+  const bids = candidates.map(
+    (candidate) => iceCounterRepairSignal(input, candidate, [])!,
+  );
+  expect(bids.map((bid) => bid.actionIds)).toEqual(
+    options.map((action) => [action.actionId]),
+  );
+  expect(bids[1]!.value).toBeGreaterThan(bids[0]!.value);
+  expect(
+    validDefenseSignals(mergeDefenseSignals(bids), {
+      input,
+      actionCandidates: candidates,
+      turnKey: "overhaul-amount",
+    }),
+  ).toEqual(bids);
+
+  // The full free scheduler must no longer abort. Its other plans may still
+  // win; the actual repairs are checked here as controlled native branches.
+  chosen(f, state);
+  const partial = execute(state, options[0]!);
+  expect(partial.cardInstances[f.ice]!.counters).toEqual({
+    strain: 1,
+    power: 2,
+  });
+  replay(initial, partial);
+  const after = execute(state, options[1]!);
+  expect(after.corp.clicks).toBe(state.corp.clicks - 1);
+  expect(after.corp.credits).toBe(state.corp.credits);
+  expect(after.cardInstances[f.ice]!.counters).toEqual({ power: 2 });
   replay(initial, after);
 });
 

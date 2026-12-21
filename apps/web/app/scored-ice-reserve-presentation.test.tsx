@@ -1,3 +1,4 @@
+import { markupText } from "../test-utils/markup";
 import { createTranslator } from "use-intl/core";
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
@@ -183,7 +184,7 @@ it.each(["de", "en", "fr"] as const)(
             view,
           );
           expect(label).toContain(titles[491]!.title);
-          expect(label).toContain("HQ");
+          expect(label).toContain(locale === "fr" ? "QG" : "HQ");
           expect(label).toContain(
             (locale === "fr" ? "GLACE " : "ICE ") + (count + 1),
           );
@@ -231,7 +232,7 @@ it.each(["de", "en", "fr"] as const)(
               />
             </IntlProvider>,
           );
-          const text = html.replace(/<[^>]*>/g, "");
+          const text = markupText(html);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved|missing|undefined/,
           );
@@ -248,7 +249,7 @@ it.each(["de", "en", "fr"] as const)(
                 capacity: 2,
                 source: titles[1243]!.title,
                 target: titles[491]!.title,
-                ...(change.serverId ? { server: "HQ" } : {}),
+                ...(change.serverId ? { server: locale === "fr" ? "QG" : "HQ" } : {}),
                 ...(change.credits === undefined
                   ? {}
                   : { credits: change.credits }),

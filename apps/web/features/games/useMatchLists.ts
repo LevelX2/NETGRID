@@ -1,19 +1,34 @@
 "use client";
 import { useTranslations } from "use-intl/react";
 import { useEffect, useRef, useState } from "react";
-import type { ApiRecentResultEntry } from "@netgrid/shared";
+import type {
+  ApiAccountActiveMatch,
+  ApiRecentResultEntry,
+} from "@netgrid/shared";
 import {
   fetchPublicMatches,
   ServerConnectionError,
   fetchPersonalRecentGameResults,
   type PublicMatchEntry,
 } from "../../lib/client-api";
-import { shouldRefreshPublicGames } from "./public-games-model";
-import { loadAccountActivePublicMatchIds } from "../account/account-client";
+import {
+  parsePublicGamesSettings,
+  shouldRefreshPublicGames,
+  type PublicGamesSettings,
+} from "./public-games-model";
+import { loadAccountActiveMatches } from "../account/account-client";
+import { usePersistentPreference } from "../settings/usePersistentPreference";
+
+const defaultSettings: PublicGamesSettings = {
+  kind: "human_vs_human",
+  filter: "all",
+  viewMode: "detailed",
+};
 
 export function useMatchLists({
   disconnected,
   accountId,
+  sessionId,
   matchId,
   hasActivePlayerView,
   entryTab,
@@ -21,12 +36,22 @@ export function useMatchLists({
 }: {
   disconnected: boolean;
   accountId: string | undefined;
+  sessionId: string | undefined;
   matchId: string | undefined;
   hasActivePlayerView: boolean;
   entryTab: string;
   activeMatchWorkspace: string;
 }) {
   const noticeT = useTranslations("Notices");
+  const selection = usePersistentPreference(
+    {
+      key: `netgrid.publicGames.v1.${sessionId ?? "guest"}`,
+      defaultValue: defaultSettings,
+      parse: parsePublicGamesSettings,
+      serialize: JSON.stringify,
+    },
+    "sessionStorage",
+  );
   const resultsRequest = useRef(0);
   const [openLanMatches, setOpenLanMatches] = useState<PublicMatchEntry[]>([]);
   const [openLanLoading, setOpenLanLoading] = useState(false);
@@ -35,11 +60,11 @@ export function useMatchLists({
   const [openLanUpdatedAt, setOpenLanUpdatedAt] = useState<string | null>(null);
   const [owned, setOwned] = useState<{
     accountId: string;
-    ids: string[];
+    matches: ApiAccountActiveMatch[];
     error?: string;
   }>();
-  const accountRejoinableMatchIds =
-    owned?.accountId === accountId ? (owned?.ids ?? []) : [];
+  const accountActiveMatches =
+    owned?.accountId === accountId ? (owned?.matches ?? []) : [];
   const activeGamesError =
     owned?.accountId === accountId ? owned?.error : undefined;
   const requestId = useRef(0);
@@ -57,22 +82,25 @@ export function useMatchLists({
     if (!silent) setOpenLanLoading(true);
     setOpenLanError("");
     try {
-      const [response, personal] = await Promise.all([
+      const [publicList, personal] = await Promise.allSettled([
         fetchPublicMatches(),
-        accountId
-          ? loadAccountActivePublicMatchIds().then(
-              ({ matchIds }) => ({ accountId, ids: matchIds }),
-              () => ({
-                accountId,
-                ids: [],
-                error: noticeT("publicGamesLoadFailed"),
-              }),
-            )
-          : undefined,
+        accountId ? loadAccountActiveMatches() : undefined,
       ]);
       if (id !== requestId.current) return;
+      if (accountId) {
+        setOwned(
+          personal.status === "fulfilled" && personal.value
+            ? { accountId, matches: personal.value.matches }
+            : {
+                accountId,
+                matches: [],
+                error: noticeT("recentGamesLoadFailed"),
+              },
+        );
+      }
+      if (publicList.status === "rejected") throw publicList.reason;
+      const response = publicList.value;
       setServerUnavailable(false);
-      setOwned(personal);
       if (response.error) {
         setOpenLanMatches([]);
         setOpenLanError(noticeT("publicGamesLoadFailed"));
@@ -183,6 +211,9 @@ export function useMatchLists({
     void refreshRecentGameResults();
   }, [activeMatchWorkspace, hasActivePlayerView, matchId, accountId]);
   return {
+    publicGamesSettings: selection.value,
+    setPublicGamesSettings: selection.setValue,
+    publicGamesStorageIssues: selection.storageIssues,
     openLanMatches,
     refreshOpenLanMatches,
     openLanLoading,
@@ -190,7 +221,7 @@ export function useMatchLists({
     openLanUpdatedAt,
     serverUnavailable,
     activeGamesError,
-    accountRejoinableMatchIds,
+    accountActiveMatches,
     recentGameResults,
     recentGameResultsLoading,
     recentGameResultsError,

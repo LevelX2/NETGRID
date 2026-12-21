@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
+import { AccountAuthService, TEST_ACCOUNT_PASSWORD_KDF } from "./account-password";
+import { InMemoryAccountStorage } from "./account-session";
+import { AccountMatchStatisticsService } from "./account-statistics";
 import {
+  MATCH_LEAVE_CLOSE_CODE,
   BASE_CARD_SET_ID,
   isCardDefinitionId,
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
@@ -96,6 +100,7 @@ import {
   loadDeploymentConfig,
   redactSensitiveText,
   redactedJoinUrl,
+  trimTrailingSlash,
   type DeploymentConfig,
 } from "./internet-hardening";
 import {
@@ -334,6 +339,16 @@ describe("server-owned human match randomness", () => {
           }),
         );
         await joinedLobby;
+        const formatDenied = waitForMessage(socket, "error");
+        socket.send(
+          JSON.stringify({
+            type: "set_lobby_rules_format",
+            payload: { rulesFormatId: "revised_constructed" },
+          }),
+        );
+        expect(await formatDenied).toMatchObject({
+          payload: { code: "bad_message" },
+        });
         const denied = waitForMessage(socket, "error");
         socket.send(
           JSON.stringify({
@@ -350,6 +365,7 @@ describe("server-owned human match randomness", () => {
         });
       }
       expect((await service.loadForTest(matchId))!.startLobby).toMatchObject({
+        rulesFormatId: "unlimited",
         hostReady: false,
         joinerReady: false,
       });
@@ -1305,6 +1321,13 @@ describe("V1.0.9 private internet hardening", () => {
     });
   });
 
+  it("only trims trailing slashes from deployment URLs", () => {
+    const base = "https://netgrid.example";
+    const path = base + "/".repeat(50000) + "matches";
+    expect(trimTrailingSlash(path + "//")).toBe(path);
+    expect(trimTrailingSlash(base + "/".repeat(50000))).toBe(base);
+  });
+
   it("uses explicit REST CORS origins and keeps health redacted", async () => {
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       tokenSalt: "private-health-salt",
@@ -1330,6 +1353,20 @@ describe("V1.0.9 private internet hardening", () => {
       expect(preflight.headers.get("access-control-allow-methods")).toBe(
         "GET,POST,OPTIONS",
       );
+
+      expect(preflight.headers.get("access-control-allow-credentials")).toBe(
+        "true",
+      );
+      for (const origin of ["https://netgrid.example/path", "null", "*"]) {
+        const response = await fetch(`${baseUrl}/health`, {
+          headers: { origin },
+        });
+        expect(response.status).toBe(403);
+        expect(response.headers.has("access-control-allow-origin")).toBe(false);
+        expect(response.headers.has("access-control-allow-credentials")).toBe(
+          false,
+        );
+      }
 
       const denied = await fetch(`${baseUrl}/health`, {
         headers: { origin: "https://evil.example" },
@@ -1367,14 +1404,13 @@ describe("V1.0.9 private internet hardening", () => {
       publicWebBaseUrl: "https://netgrid.example",
       publicServerBaseUrl: "https://api.netgrid.example",
     });
-    const handle = createNetgridHttpServer(service, {
-      deploymentConfig: privateDeploymentConfig(),
-    });
-    const baseUrl = await listen(handle);
+    const { handle, baseUrl, seat } = await privateMatchFixture(service);
     try {
+      const cookie = await seat();
       const response = await fetch(`${baseUrl}/api/matches`, {
         method: "POST",
         headers: {
+          cookie,
           "content-type": "application/json",
           origin: "https://netgrid.example",
         },
@@ -1426,14 +1462,12 @@ describe("V1.0.9 private internet hardening", () => {
     const created = await service.createMatch({
       hostSide: "runner",
     });
-    const handle = createNetgridHttpServer(service, {
-      deploymentConfig: privateDeploymentConfig(),
-    });
-    const baseUrl = await listen(handle);
+    const { handle, baseUrl, seat } = await privateMatchFixture(service);
+    const cookie = await seat(created.matchId);
     const wsUrl = baseUrl.replace(/^http:/, "ws:") + "/ws";
     const deniedMessages: string[] = [];
     const denied = new WebSocket(wsUrl, {
-      headers: { Origin: "https://evil.example" },
+      headers: { Origin: "https://evil.example", cookie },
     });
     try {
       denied.on("message", (raw) => deniedMessages.push(raw.toString()));
@@ -1441,7 +1475,7 @@ describe("V1.0.9 private internet hardening", () => {
       expect(deniedMessages).toEqual([]);
 
       const allowed = new WebSocket(wsUrl, {
-        headers: { Origin: "https://netgrid.example" },
+        headers: { Origin: "https://netgrid.example", cookie },
       });
       try {
         await waitForOpen(allowed);
@@ -1475,16 +1509,13 @@ describe("V1.0.9 private internet hardening", () => {
       publicWebBaseUrl: "https://netgrid.example",
       publicServerBaseUrl: "https://api.netgrid.example",
     });
-    const handle = createNetgridHttpServer(service, {
-      deploymentConfig: privateDeploymentConfig(),
-      rateLimiter: createRateLimiter("test"),
-    });
-    const baseUrl = await listen(handle);
+    const { handle, baseUrl, seat } = await privateMatchFixture(service, createRateLimiter("test"));
     try {
       for (let index = 0; index < 2; index += 1) {
         const response = await fetch(`${baseUrl}/api/matches`, {
           method: "POST",
           headers: {
+            cookie: await seat(),
             "content-type": "application/json",
             origin: "https://netgrid.example",
           },
@@ -1497,6 +1528,7 @@ describe("V1.0.9 private internet hardening", () => {
       const limited = await fetch(`${baseUrl}/api/matches`, {
         method: "POST",
         headers: {
+          cookie: await seat(),
           "content-type": "application/json",
           origin: "https://netgrid.example",
         },
@@ -1533,14 +1565,11 @@ describe("V1.0.9 private internet hardening", () => {
       ws_handshake: { limit: 10, windowMs: 60_000 },
       ws_join: { limit: 1, windowMs: 60_000 },
     });
-    const wsHandle = createNetgridHttpServer(wsService, {
-      deploymentConfig: privateDeploymentConfig(),
-      rateLimiter: wsLimiter,
-    });
-    const wsBaseUrl = await listen(wsHandle);
+    const { handle: wsHandle, baseUrl: wsBaseUrl, seat: wsSeat } =
+      await privateMatchFixture(wsService, wsLimiter);
     const wsUrl = wsBaseUrl.replace(/^http:/, "ws:") + "/ws";
     const socket = new WebSocket(wsUrl, {
-      headers: { Origin: "https://netgrid.example" },
+      headers: { Origin: "https://netgrid.example", cookie: await wsSeat(created.matchId) },
     });
     try {
       await waitForOpen(socket);
@@ -2055,6 +2084,37 @@ describe("Backend 0.5 private storage maintenance", () => {
     }
   });
 
+  it("limits trace activation errors to public codes", async () => {
+    const service = new MultiplayerService(new InMemoryMatchStorage());
+    const maintenance = await authenticatedMaintenanceServer(service);
+    const enable = vi.spyOn(service, "enableStorageMaintenanceAiDecisionTrace");
+    try {
+      for (const [failure, expected] of [
+        [new Error("ai_trace_match_has_no_ai"), "ai_trace_match_has_no_ai"],
+        [new Error("ai_trace_match_terminal"), "ai_trace_match_terminal"],
+        [new Error("private diagnostic"), "ai_trace_enable_failed"],
+        ["private diagnostic", "ai_trace_enable_failed"],
+      ] as const) {
+        enable.mockRejectedValueOnce(failure);
+        const response = await maintenance.request(
+          "/api/storage/maintenance/ai-decision-traces/matches/example/enable",
+          {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: "{}",
+          },
+        );
+        expect(response.status).toBe(409);
+        const payload = await response.json();
+        expect(payload).toMatchObject({ error: { code: expected } });
+        expect(JSON.stringify(payload)).not.toContain("private diagnostic");
+      }
+    } finally {
+      enable.mockRestore();
+      await maintenance.handle.close();
+    }
+  });
+
   it("stores enabled AI decision traces in SQLite and exposes redacted maintenance views only", async () => {
     const dir = await tempStorageDir();
     const dbPath = join(dir, "netgrid.sqlite");
@@ -2133,26 +2193,6 @@ describe("Backend 0.5 private storage maintenance", () => {
       },
       "keep",
       "ai-trace-off-setup",
-    );
-    const beforePreview = await service.loadForTest(traced.matchId);
-    const preview = await service.previewAi({
-      matchId: traced.matchId,
-      requesterSide: "runner",
-      targetSide: "corp",
-      sessionToken: traced.hostSessionToken,
-      knownStateVersion: tracedSetup.playerView.stateVersion,
-      knownMatchVersion: tracedSetup.matchVersion,
-    });
-    const afterPreview = await service.loadForTest(traced.matchId);
-    expect(preview.ok).toBe(false);
-    if (preview.ok) throw new Error("Expected foreign-side preview rejection");
-    expect(preview.error.code).toBe("preview_side_forbidden");
-    expect(JSON.stringify(preview)).not.toMatch(
-      /aiPrivateHandPreview|developerPrivateHandsPreview|privateDeckSnapshots|cardInstances/,
-    );
-    expect(afterPreview?.eventLog.length).toBe(beforePreview?.eventLog.length);
-    expect(afterPreview?.gameState?.stateVersion).toBe(
-      beforePreview?.gameState?.stateVersion,
     );
     const tracedAdvanced = await service.advanceAi({
       matchId: traced.matchId,
@@ -6982,9 +7022,9 @@ describe("MVP 0.2 multiplayer service", () => {
     if (!chat.ok) throw new Error(chat.error.message);
     expect(
       "startLobby" in chat.actorPayload
-        ? chat.actorPayload.startLobby?.chatMessages.at(-1)?.text
-        : "",
-    ).toBe("Hallo zum Start <b>");
+        ? chat.actorPayload.startLobby?.chatMessages.at(-1)
+        : undefined,
+    ).toMatchObject({ text: "Hallo zum Start <b>", identityKind: "guest" });
     expect(JSON.stringify(chat.actorPayload)).not.toContain("sessionToken");
     expect(JSON.stringify(chat.actorPayload)).not.toContain("deckHash");
 
@@ -11258,6 +11298,70 @@ describe("MVP 0.2 multiplayer service", () => {
     },
   );
 
+  it("single game rejects a series forfeit without ending play", async () => {
+    const { service, matchId, corp } = await joinedMatch("forfeit-no-series");
+    expect(
+      await service.forfeitMatch({ ...corp, matchId, scope: "series" }),
+    ).toMatchObject({ ok: false, error: { code: "series_not_available" } });
+    expect((await service.loadForTest(matchId))?.match.status).toBe("active");
+  });
+
+  it("starts the series pause only on the last socket close and cancels it on a live return", async () => {
+    const { service, matchId, corp, runner } = await joinedMatch(
+      "series-socket-pause",
+      { matchFormat: "two_game_side_swap", seriesGamesPlanned: 2 },
+    );
+    const handle = createNetgridHttpServer(service);
+    const url = (await listen(handle)).replace("http:", "ws:") + "/ws";
+    const sockets: WebSocket[] = [];
+    const connect = async (seat: typeof corp | typeof runner) => {
+      const socket = new WebSocket(url);
+      sockets.push(socket);
+      await waitForOpen(socket);
+      const joined = waitForMessage(socket, "match_joined");
+      socket.send(
+        JSON.stringify({
+          type: "join_match",
+          payload: {
+            matchId,
+            side: seat.side,
+            sessionToken: seat.sessionToken,
+          },
+        }),
+      );
+      await joined;
+      return socket;
+    };
+    try {
+      const a = await connect(corp);
+      const b = await connect(runner);
+      const result = await service.forfeitMatch({ matchId, ...runner });
+      expect(result.ok).toBe(true);
+      handle.realtime.broadcastLifecycle(result);
+      const paused = async () =>
+        (await service.loadForTest(matchId))!.match.series!;
+      expect((await paused()).offlineDeadline).toBeUndefined();
+      a.close();
+      await vi.waitFor(async () => {
+        const record = await service.loadForTest(matchId);
+        expect(
+          record?.sessions.find((s) => s.side === corp.side)?.connected,
+        ).toBe(false);
+      });
+      expect((await paused()).offlineDeadline).toBeUndefined();
+      b.close();
+      await vi.waitFor(async () =>
+        expect((await paused()).offlineDeadline).toBeDefined(),
+      );
+      await connect(corp);
+      expect((await paused()).offlineDeadline).toBeUndefined();
+      expect((await paused()).status).toBe("between_games");
+    } finally {
+      for (const socket of sockets) socket.terminate();
+      await handle.close();
+    }
+  });
+
   it("treats forfeit in game 1 of a private series as a single-game result and keeps series-next available", async () => {
     const match = await joinedMatch("series-forfeit-game-1", {
       agendaPointsToWin: 7,
@@ -11316,6 +11420,23 @@ describe("MVP 0.2 multiplayer service", () => {
     if ("error" in next) throw new Error(next.error.message);
     expect(next.hostSide).toBe("corp");
     expect(next.matchId).not.toBe(match.matchId);
+    const hostResult = await match.service.bootstrap(
+      match.matchId,
+      match.corp.side,
+      match.corp.sessionToken,
+    );
+    expect(hostResult).toMatchObject({
+      resultSummary: { series: { status: "between_games", nextAvailable: true } },
+    });
+    const continued = await match.service.startNextSeriesGame(match.matchId, match.corp);
+    expect(continued).toMatchObject({
+      matchId: next.matchId,
+      hostSide: "runner",
+      matchStatus: "active",
+      seriesGame: { gameNumber: 2, gamesPlanned: 2 },
+    });
+    const invitation = new URL(next.joinUrl!).searchParams.get("joinToken")!;
+    expect(await match.service.joinMatch(next.matchId, { token: invitation })).toHaveProperty("error");
     expect(
       (await match.service.loadForTest(match.matchId))?.match.series
         ?.nextMatchId,
@@ -11848,6 +11969,7 @@ describe("MVP 0.2 multiplayer service", () => {
         id: 1,
         side: "corp",
         text,
+        identityKind: "guest",
         displayName: before!.sessions.find((s) => s.side === "corp")!
           .displayName,
       };
@@ -11872,6 +11994,8 @@ describe("MVP 0.2 multiplayer service", () => {
       for (const invalid of [
         { ...payload, matchId: "unrelated" },
         { ...payload, side: "runner" },
+        { ...payload, kind: "system", event: "left" },
+        { ...payload, identityKind: "account" },
         { ...payload, text: " " },
         { ...payload, text: "x".repeat(501) },
       ])
@@ -11904,13 +12028,34 @@ describe("MVP 0.2 multiplayer service", () => {
         corp.sessionToken,
       );
       expect(JSON.stringify(bootstrap)).not.toContain(text);
+
+      const departure = waitForMessage(b, "match_chat");
+      const offline = waitForMessage(b, "state_update");
+      a.close(MATCH_LEAVE_CLOSE_CODE);
+      expect(messagePayload(await departure)).toMatchObject({
+        message: { kind: "system", event: "left", displayName: message.displayName },
+      });
+      expect(messagePayload(await offline)).toMatchObject({
+        opponentStatus: { connected: false },
+      });
+      const back = waitForMessage(b, "match_chat");
+      const online = waitForMessage(b, "state_update");
+      await send(stranger, "join_match", {
+        matchId, side: "corp", sessionToken: corp.sessionToken,
+      }, "match_joined");
+      expect(messagePayload(await back)).toMatchObject({
+        message: { kind: "system", event: "reconnected", displayName: message.displayName },
+      });
+      expect(messagePayload(await online)).toMatchObject({
+        opponentStatus: { connected: true },
+      });
     } finally {
       for (const socket of [a, b, stranger]) socket.terminate();
       await handle.close();
     }
   });
 
-  it("clears pending undo prompts over WebSocket after a response", async () => {
+  it.each(["accept_undo", "decline_undo"])("clears pending undo prompts over WebSocket after %s", async (response) => {
     const match = await joinedMatch("ws-undo-clear");
     const mandatory = await submit(
       match.service,
@@ -11958,7 +12103,15 @@ describe("MVP 0.2 multiplayer service", () => {
       );
       const [corpCurrent] = await Promise.all([corpRefreshed, runnerJoined]);
       const { matchVersion } = messagePayload(corpCurrent) as SidePayload;
-
+      const failure = waitForMessage(corpSocket, "match_chat");
+      corpSocket.send(JSON.stringify({
+        type: "request_undo",
+        payload: { targetEventId, clientKnownMatchVersion: matchVersion - 1 },
+      }));
+      expect(messagePayload(await failure)).toMatchObject({
+        message: { id: 1, kind: "system", event: "undoUnavailable" },
+      });
+      const requested = waitForMessage(runnerSocket, "match_chat");
       const corpPendingUpdate = waitForMessage(corpSocket, "state_update");
       const runnerPendingUpdate = waitForMessage(runnerSocket, "state_update");
       corpSocket.send(
@@ -11976,6 +12129,11 @@ describe("MVP 0.2 multiplayer service", () => {
       const runnerUpdate = messagePayload(
         await runnerPendingUpdate,
       ) as SidePayload;
+      const announcement = messagePayload(await requested);
+      expect(announcement).toMatchObject({
+        message: { id: 1, kind: "system", event: "undoRequested", displayName: runnerUpdate.opponentStatus.displayName },
+      });
+      expect(JSON.stringify(announcement)).not.toContain("Misclick");
       expect(corpUpdate.pendingUndo?.needsResponse).toBe(false);
       const runnerUndoPayload = runnerUpdate.pendingUndo;
       expect(runnerUndoPayload?.needsResponse).toBe(true);
@@ -11984,17 +12142,24 @@ describe("MVP 0.2 multiplayer service", () => {
       );
       expect(runnerUndoPayload?.undoRequestId).toBeTruthy();
 
+      const answered = waitForMessage(corpSocket, "match_chat");
       const corpClearedUpdate = waitForMessage(corpSocket, "state_update");
       const runnerClearedUpdate = waitForMessage(runnerSocket, "state_update");
       runnerSocket.send(
         JSON.stringify({
-          type: "accept_undo",
+          type: response,
           payload: { undoRequestId: runnerUndoPayload!.undoRequestId },
         }),
       );
 
       const corpAfterUndo = messagePayload(await corpClearedUpdate) as ApiSidePayload;
       const runnerAfterUndo = messagePayload(await runnerClearedUpdate) as ApiSidePayload;
+      expect(messagePayload(await answered)).toMatchObject({
+        message: {
+          id: 3, kind: "system", displayName: corpUpdate.opponentStatus.displayName,
+          event: response === "accept_undo" ? "undoAccepted" : "undoDeclined",
+        },
+      });
       expect(corpAfterUndo.pendingUndo).toBeUndefined();
       expect(runnerAfterUndo.pendingUndo).toBeUndefined();
       const corpBootstrap = await match.service.bootstrap(
@@ -12408,6 +12573,30 @@ describe("MVP 0.2 multiplayer service", () => {
       ).toBe(true);
       expect(JSON.stringify(hostPayload)).not.toContain("deckHash");
       expect(JSON.stringify(hostPayload)).not.toContain("cardInstances");
+
+      const chatUpdate = waitForMessage(hostSocket, "lobby_update");
+      joinerSocket.send(
+        JSON.stringify({ type: "send_lobby_chat", payload: { text: "Hallo!" } }),
+      );
+      const online = { connected: true, connectionQuality: "online" };
+      expect(messagePayload(await chatUpdate)).toMatchObject({
+        opponentStatus: { connected: true },
+        startLobby: {
+          participants: { player_a: online, player_b: online },
+          chatMessages: [{ text: "Hallo!" }],
+        },
+      });
+      const offlineUpdate = waitForMessage(hostSocket, "lobby_update");
+      joinerSocket.close();
+      expect(messagePayload(await offlineUpdate)).toMatchObject({
+        opponentStatus: { connected: false },
+        startLobby: {
+          participants: {
+            player_a: online,
+            player_b: { connected: false, connectionQuality: "offline" },
+          },
+        },
+      });
     } finally {
       hostSocket.close();
       joinerSocket?.close();
@@ -14630,25 +14819,6 @@ describe("MVP 0.2 multiplayer service", () => {
 
     const stateVersionBefore = before.gameState.stateVersion;
     const randomCounterBefore = before.gameState.randomCounter;
-    const eventCountBefore = before.gameState.eventLog.length;
-    const preview = await service.previewAi({
-      matchId: created.matchId,
-      requesterSide: "runner",
-      targetSide: "corp",
-      sessionToken: created.hostSessionToken,
-    });
-    expect(preview.ok).toBe(false);
-    if (preview.ok)
-      throw new Error("Randomized selection preview must not draw.");
-    expect(preview.error.code).toBe("preview_side_forbidden");
-    expect(JSON.stringify(preview)).not.toMatch(
-      /candidateFingerprint|test-near-tie|engine_randomized_ice_install_selection/,
-    );
-    const afterPreview = await service.loadForTest(created.matchId);
-    expect(afterPreview?.gameState.stateVersion).toBe(stateVersionBefore);
-    expect(afterPreview?.gameState.randomCounter).toBe(randomCounterBefore);
-    expect(afterPreview?.gameState.eventLog).toHaveLength(eventCountBefore);
-
     const advanced = await service.advanceAi({
       matchId: created.matchId,
       side: "runner",
@@ -14721,7 +14891,7 @@ describe("MVP 0.2 multiplayer service", () => {
     );
   });
 
-  it("rejects foreign-side Punish previews while binding live Corp quotes without exposing them", async () => {
+  it("binds live Corp Punish quotes without exposing them", async () => {
     const quoteBindings: {
       matchId: string;
       stateVersion: number;
@@ -14820,36 +14990,6 @@ describe("MVP 0.2 multiplayer service", () => {
       throw new Error("Missing state-bound Punish test state.");
     expect(before.gameState.timingPoint).toBe("corp_action.main");
 
-    const preview = await service.previewAi({
-      matchId: created.matchId,
-      requesterSide: "runner",
-      targetSide: "corp",
-      sessionToken: created.hostSessionToken,
-      knownStateVersion: before.gameState.stateVersion,
-      knownMatchVersion: before.match.matchVersion,
-    });
-
-    expect(preview).toMatchObject({
-      ok: false,
-      error: { code: "preview_side_forbidden" },
-    });
-    expect(quoteBindings).toEqual([]);
-    const afterPreview = await service.loadForTest(created.matchId);
-    expect(afterPreview?.gameState.stateVersion).toBe(
-      before.gameState.stateVersion,
-    );
-    expect(afterPreview?.gameState.eventLog).toHaveLength(
-      before.gameState.eventLog.length,
-    );
-    expect(afterPreview?.gameState.randomCounter).toBe(
-      before.gameState.randomCounter,
-    );
-    expect(afterPreview?.gameState.randomDrawRecords).toEqual(
-      before.gameState.randomDrawRecords,
-    );
-    expect(afterPreview?.gameState.winner).toBe(before.gameState.winner);
-
-    quoteBindings.length = 0;
     const advanced = await service.advanceAi({
       matchId: created.matchId,
       side: "runner",
@@ -14879,90 +15019,27 @@ describe("MVP 0.2 multiplayer service", () => {
     );
   });
 
-  it("does not preview or execute a substitute action when the AI decision action is unknown", async () => {
-    let rejectAiDecision = false;
+  it("does not execute a substitute action when the AI decision action is unknown", async () => {
     const storage = new InMemoryMatchStorage();
     const service = new MultiplayerService(storage, {
       tokenSalt: "ai-invalid-decision-no-substitute",
-      chooseAiAction: (input, options): AiDecision =>
-        rejectAiDecision
-          ? {
-              actionId: "missing-ai-action",
-              reasonCode: "test.invalid_ai_action",
-              explanation:
-                "Test decision references an action outside current LegalActions.",
-              consideredActionIds: input.legalActions.map(
-                (action) => action.actionId,
-              ),
-              fallbackUsed: false,
-              evidence: ["test_invalid_ai_action"],
-              timeoutUsed: false,
-              profileId: input.profileId,
-              difficulty: input.difficulty,
-              confidence: 0,
-              reason: "test.invalid_ai_action",
-            }
-          : chooseRuntimeAiAction(input, options),
+      chooseAiAction: (input): AiDecision => ({
+        actionId: "missing-ai-action",
+        reasonCode: "test.invalid_ai_action",
+        explanation:
+          "Test decision references an action outside current LegalActions.",
+        consideredActionIds: input.legalActions.map(
+          (action) => action.actionId,
+        ),
+        fallbackUsed: false,
+        evidence: ["test_invalid_ai_action"],
+        timeoutUsed: false,
+        profileId: input.profileId,
+        difficulty: input.difficulty,
+        confidence: 0,
+        reason: "test.invalid_ai_action",
+      }),
     });
-    const previewMatch = await service.createMatch({
-      mode: "human_runner_vs_corp_ai",
-      hostSide: "runner",
-      seed: "ai-invalid-decision-preview-no-substitute",
-      corpDifficulty: "normal",
-    });
-    const runner = {
-      side: "runner" as const,
-      sessionToken: previewMatch.hostSessionToken,
-      reconnectToken: previewMatch.hostReconnectToken,
-    };
-    await submitChoice(
-      service,
-      previewMatch.matchId,
-      runner,
-      "keep",
-      "invalid-ai-action-preview-setup",
-    );
-    const previewRecord = await storage.load(previewMatch.matchId);
-    if (!previewRecord?.gameState)
-      throw new Error("Missing preview match state");
-    if (previewRecord.gameState.pendingChoice?.side === "corp") {
-      const optionId =
-        previewRecord.gameState.pendingChoice.options.find(
-          (option) => option.id === "keep",
-        )?.id ?? previewRecord.gameState.pendingChoice.options[0]?.id;
-      if (!optionId) throw new Error("Missing Corp setup choice");
-      previewRecord.gameState = applyEngineChoice(
-        previewRecord.gameState,
-        "corp",
-        [String(optionId)],
-      );
-    }
-    previewRecord.gameState = toRunnerTurnEngine(previewRecord.gameState);
-    await storage.save(previewRecord);
-    const runnerPreviewTurn = await bootstrap(
-      service,
-      previewMatch.matchId,
-      runner,
-    );
-    expect(runnerPreviewTurn.playerView.activeSide).toBe("runner");
-    rejectAiDecision = true;
-    const beforePreview = await service.loadForTest(previewMatch.matchId);
-
-    const preview = await service.previewAi({
-      matchId: previewMatch.matchId,
-      requesterSide: "runner",
-      targetSide: "runner",
-      sessionToken: previewMatch.hostSessionToken,
-      knownStateVersion: runnerPreviewTurn.playerView.stateVersion,
-      knownMatchVersion: runnerPreviewTurn.matchVersion,
-    });
-
-    expect(preview.ok).toBe(false);
-    if (preview.ok) throw new Error("Expected preview rejection");
-    expect(preview.error.code).toBe("ai_decision_action_not_legal");
-    const afterPreview = await service.loadForTest(previewMatch.matchId);
-    expect(afterPreview).toEqual(beforePreview);
-
     const executionMatch = await service.createMatch({
       mode: "human_runner_vs_corp_ai",
       hostSide: "runner",
@@ -15567,188 +15644,6 @@ describe("MVP 0.2 multiplayer service", () => {
     });
   });
 
-  it("keeps the structured plan-first authority contract in AI previews", async () => {
-    const storage = new InMemoryMatchStorage();
-    const service = new MultiplayerService(storage, {
-      tokenSalt: "ai-preview-plan-first-contract",
-      chooseAiAction: (input): AiDecision => {
-        const action = input.legalActions[0];
-        if (!action)
-          throw new Error("Missing legal action for AI preview test");
-        return {
-          actionId: action.actionId,
-          reasonCode: "test.preview_plan_first_contract",
-          explanation: "Test decision with structured plan-first diagnostics.",
-          consideredActionIds: input.legalActions.map(
-            (candidate) => candidate.actionId,
-          ),
-          fallbackUsed: false,
-          evidence: ["test_preview_plan_first_contract"],
-          timeoutUsed: false,
-          profileId: input.profileId,
-          confidence: 0.9,
-          decisionDebug: {
-            schemaVersion: AI_DECISION_DEBUG_SCHEMA_VERSION,
-            aiLevel: 2,
-            planKind: "runner.economy",
-            selectedActionType: action.type,
-            planFirstDecision: {
-              schemaVersion: AI_PLAN_FIRST_DECISION_DEBUG_SCHEMA_VERSION,
-              stateVersion: input.playerView.stateVersion,
-              lane: "plan",
-              selectionAuthority: "resident_plan_instance",
-              rootPlanInstanceId: "plan:runner.pressure_central:rd",
-              leafExecutorInstanceId: "plan:runner.economy:fund-rd",
-              executionOrigin: {
-                rootPlanInstanceId: "plan:runner.pressure_central:rd",
-                leafPlanInstanceId: "plan:runner.economy:fund-rd",
-                side: "runner",
-                windowKind: "main_action",
-                windowId: `${input.playerView.timingPoint}:${input.playerView.stateVersion}`,
-                stateVersion: input.playerView.stateVersion,
-                timingPoint: input.playerView.timingPoint,
-              },
-              selectedStep: {
-                planInstanceId: "plan:runner.economy:fund-rd",
-                stepId: "fund_run",
-                parentInstanceId: "plan:runner.pressure_central:rd",
-                needId: "run-funding:rd",
-              },
-              selectedPlan: {
-                instanceId: "plan:runner.economy:fund-rd",
-                dedupeKey: "fund-rd",
-                moduleId: "runner.economy",
-                moduleVersion: "1",
-                viability: "ready",
-                portfolioRole: "foreground",
-                executionState: "executor",
-                persistencePolicy: "flexible_support",
-                phase: "fund_parent_need",
-                milestone: "open",
-                parentInstanceId: "plan:runner.pressure_central:rd",
-                parentNeedId: "run-funding:rd",
-                openNeedIds: [],
-                blockers: [],
-                evidenceCodes: ["exact_parent_funding_need"],
-              },
-              priority: {
-                requestedClass: "P5",
-                effectiveClass: "P5",
-                reasonCode: "required_parent_support",
-                horizon: "current_turn",
-                readiness: "executable_now",
-                intentFit: "aligned",
-                validationReasonCodes: ["priority_claim_accepted"],
-                delegatedFromPlanInstanceId: "plan:runner.pressure_central:rd",
-                parentNeedId: "run-funding:rd",
-              },
-              route: {
-                planInstanceId: "plan:runner.economy:fund-rd",
-                stepId: "fund_run",
-                capabilityId: "gain_credits",
-                purpose: "Fund the exact R&D route.",
-                actionId: action.actionId,
-                actionType: action.type,
-                semanticActionType: "economy.gain_credit",
-                stateVersion: input.playerView.stateVersion,
-              },
-              strategicContext: {
-                authority: "diagnostic_only",
-                primaryStrategyId: "runner.rnd_pressure",
-                phase: "develop",
-                intentFit: "aligned",
-                signals: [],
-              },
-              engineQuoteEvidence: {
-                status: "certified",
-                evidenceCodes: ["engine_certified_basic_liquidity"],
-              },
-              assessmentEvidenceCodes: ["exact_parent_funding_need"],
-              dispositions: [],
-              portfolio: [],
-            },
-            actionAlternatives: [
-              {
-                rank: 1,
-                actionId: action.actionId,
-                actionType: action.type,
-                label: action.label,
-                selected: true,
-                whyChosen: ["selected_by_plan:plan:runner.economy:fund-rd"],
-              },
-            ],
-          },
-        };
-      },
-    });
-    const created = await service.createMatch({
-      mode: "human_runner_vs_corp_ai",
-      hostSide: "runner",
-      seed: "ai-preview-plan-first-contract",
-      corpDifficulty: "normal",
-    });
-    await submitChoice(
-      service,
-      created.matchId,
-      {
-        side: "runner",
-        sessionToken: created.hostSessionToken,
-        reconnectToken: created.hostReconnectToken,
-      },
-      "keep",
-      "preview-plan-first-contract-setup",
-    );
-    const record = await storage.load(created.matchId);
-    if (!record?.gameState) throw new Error("Missing AI preview test state");
-    if (record.gameState.pendingChoice?.side === "corp") {
-      const optionId =
-        record.gameState.pendingChoice.options.find(
-          (option) => option.id === "keep",
-        )?.id ?? record.gameState.pendingChoice.options[0]?.id;
-      if (!optionId) throw new Error("Missing Corp setup choice");
-      record.gameState = applyEngineChoice(record.gameState, "corp", [
-        String(optionId),
-      ]);
-    }
-    record.gameState = toRunnerTurnEngine(record.gameState);
-    await storage.save(record);
-    const runnerTurn = await bootstrap(service, created.matchId, {
-      side: "runner",
-      sessionToken: created.hostSessionToken,
-      reconnectToken: created.hostReconnectToken,
-    });
-
-    const preview = await service.previewAi({
-      matchId: created.matchId,
-      requesterSide: "runner",
-      targetSide: "runner",
-      sessionToken: created.hostSessionToken,
-      knownStateVersion: runnerTurn.playerView.stateVersion,
-      knownMatchVersion: runnerTurn.matchVersion,
-    });
-
-    expect(preview.ok).toBe(true);
-    if (!preview.ok) throw new Error(preview.error.message);
-    expect(preview.preview.detail.planFirstDecision).toMatchObject({
-      schemaVersion: AI_PLAN_FIRST_DECISION_DEBUG_SCHEMA_VERSION,
-      selectionAuthority: "resident_plan_instance",
-      rootPlanInstanceId: "plan:runner.pressure_central:rd",
-      leafExecutorInstanceId: "plan:runner.economy:fund-rd",
-      selectedPlan: {
-        parentInstanceId: "plan:runner.pressure_central:rd",
-        parentNeedId: "run-funding:rd",
-      },
-      route: {
-        actionId: expect.any(String),
-        stepId: "fund_run",
-      },
-      strategicContext: { authority: "diagnostic_only" },
-    });
-    expect(JSON.stringify(preview.preview.detail)).not.toMatch(
-      /Tactical Plan|plan_rank\||raw action score/i,
-    );
-  });
-
   it("restores the resident plan portfolio before preparing an AI decision after a server restart", async () => {
     resetResidentPlanPortfolioMemory();
     try {
@@ -15934,480 +15829,6 @@ describe("MVP 0.2 multiplayer service", () => {
     }
   });
 
-  it("binds session AI previews to the human side without leaking hidden opponent cards or mutating the match", async () => {
-    const runnerPreviewMemoryFlags: Array<boolean | undefined> = [];
-    const runnerStorage = new InMemoryMatchStorage();
-    const runnerService = new MultiplayerService(runnerStorage, {
-      tokenSalt: "runner-own-side-ai-preview-redaction",
-      chooseAiAction: (input, options) => {
-        runnerPreviewMemoryFlags.push(options?.persistTacticalPlanMemory);
-        return chooseRuntimeAiAction(input, options);
-      },
-    });
-    const runnerMatch = await runnerService.createMatch({
-      mode: "human_runner_vs_corp_ai",
-      hostSide: "runner",
-      seed: "runner-own-side-ai-preview-redaction",
-      corpDifficulty: "normal",
-    });
-    const runnerAfterSetup = await submitChoice(
-      runnerService,
-      runnerMatch.matchId,
-      {
-        side: "runner",
-        sessionToken: runnerMatch.hostSessionToken,
-        reconnectToken: runnerMatch.hostReconnectToken,
-      },
-      "keep",
-      "runner-own-side-ai-preview-setup",
-    );
-    const runnerTurn = await runnerService.advanceAi({
-      matchId: runnerMatch.matchId,
-      side: "runner",
-      sessionToken: runnerMatch.hostSessionToken,
-      knownStateVersion: runnerAfterSetup.playerView.stateVersion,
-      knownMatchVersion: runnerAfterSetup.matchVersion,
-      mode: "until_human",
-    });
-    expect(runnerTurn.ok).toBe(true);
-    if (!runnerTurn.ok) throw new Error(runnerTurn.error.message);
-    let runnerRecordBefore = await runnerService.loadForTest(
-      runnerMatch.matchId,
-    );
-    if (!runnerRecordBefore?.gameState)
-      throw new Error("Missing Runner preview state");
-    const runnerPayloadJson = JSON.stringify(runnerTurn.requesterPayload);
-    const hiddenCorpCardId = runnerRecordBefore.gameState.corp.hq[0];
-    const hiddenCorpSentinelDefinition = Object.entries(
-      CARD_DEFINITIONS_BY_ID,
-    ).find(
-      ([definitionId, definition]) =>
-        definition.side === "corp" &&
-        !runnerPayloadJson.includes(definitionId) &&
-        !runnerPayloadJson.includes(definition.title),
-    );
-    if (!hiddenCorpCardId || !hiddenCorpSentinelDefinition)
-      throw new Error("Missing hidden Corp sentinel card");
-    const hiddenCorpCard = {
-      instanceId: hiddenCorpCardId,
-      definitionId: hiddenCorpSentinelDefinition[1].id,
-      title: hiddenCorpSentinelDefinition[1].title,
-    };
-    runnerRecordBefore.gameState.cardInstances[hiddenCorpCardId]!.definitionId =
-      hiddenCorpCard.definitionId;
-    await runnerStorage.save(runnerRecordBefore);
-    runnerRecordBefore = await runnerService.loadForTest(runnerMatch.matchId);
-    if (!runnerRecordBefore?.gameState)
-      throw new Error("Missing stored Runner preview sentinel state");
-    runnerPreviewMemoryFlags.length = 0;
-
-    const runnerPreview = await runnerService.previewAi({
-      matchId: runnerMatch.matchId,
-      requesterSide: "runner",
-      targetSide: "runner",
-      sessionToken: runnerMatch.hostSessionToken,
-      knownStateVersion: runnerTurn.requesterPayload.playerView.stateVersion,
-      knownMatchVersion: runnerTurn.requesterPayload.matchVersion,
-    });
-
-    expect(runnerPreview.ok).toBe(true);
-    if (!runnerPreview.ok) throw new Error(runnerPreview.error.message);
-    expect(runnerPreview.preview).toMatchObject({
-      requestedBy: "runner",
-      side: "runner",
-      actionId: expect.any(String),
-      actionType: expect.any(String),
-      advisorProfileId: "runner-human-advisor-v0.9-normal",
-      advisorDifficulty: "normal",
-      advisorMode: "fresh_human_side_takeover",
-    });
-    expect(
-      runnerTurn.requesterPayload.playerView.legalActions.map(
-        (action) => action.actionId,
-      ),
-    ).toContain(runnerPreview.preview.actionId);
-    const runnerPreviewJson = JSON.stringify(runnerPreview);
-    expect(runnerPreviewJson).not.toContain(hiddenCorpCard.instanceId);
-    expect(runnerPreviewJson).not.toMatch(
-      new RegExp(
-        `"(?:[a-z]*definitionId|cardId)":${hiddenCorpCard.definitionId}\\b`,
-        "i",
-      ),
-    );
-    expect(runnerPreviewJson).not.toContain(hiddenCorpCard.title);
-    expect(runnerPreviewJson).not.toMatch(
-      /aiPrivateHandPreview|developerPrivateHandsPreview|privateDeckSnapshots|cardInstances/,
-    );
-    const repeatedRunnerPreview = await runnerService.previewAi({
-      matchId: runnerMatch.matchId,
-      requesterSide: "runner",
-      targetSide: "runner",
-      sessionToken: runnerMatch.hostSessionToken,
-      knownStateVersion: runnerTurn.requesterPayload.playerView.stateVersion,
-      knownMatchVersion: runnerTurn.requesterPayload.matchVersion,
-    });
-    expect(repeatedRunnerPreview.ok).toBe(true);
-    if (!repeatedRunnerPreview.ok)
-      throw new Error(repeatedRunnerPreview.error.message);
-    expect(repeatedRunnerPreview.preview.actionId).toBe(
-      runnerPreview.preview.actionId,
-    );
-    expect(repeatedRunnerPreview.preview.actionType).toBe(
-      runnerPreview.preview.actionType,
-    );
-    expect(repeatedRunnerPreview.preview.selectedChoices).toEqual(
-      runnerPreview.preview.selectedChoices,
-    );
-    expect(repeatedRunnerPreview.preview.detail).toEqual(
-      runnerPreview.preview.detail,
-    );
-    expect(runnerPreviewMemoryFlags).toEqual([false, false]);
-    const staleStatePreview = await runnerService.previewAi({
-      matchId: runnerMatch.matchId,
-      requesterSide: "runner",
-      targetSide: "runner",
-      sessionToken: runnerMatch.hostSessionToken,
-      knownStateVersion:
-        runnerTurn.requesterPayload.playerView.stateVersion - 1,
-      knownMatchVersion: runnerTurn.requesterPayload.matchVersion,
-    });
-    expect(staleStatePreview.ok).toBe(false);
-    if (staleStatePreview.ok)
-      throw new Error("Expected stale-state preview rejection");
-    expect(staleStatePreview.error.code).toBe("stale_state");
-    const staleMatchPreview = await runnerService.previewAi({
-      matchId: runnerMatch.matchId,
-      requesterSide: "runner",
-      targetSide: "runner",
-      sessionToken: runnerMatch.hostSessionToken,
-      knownStateVersion: runnerTurn.requesterPayload.playerView.stateVersion,
-      knownMatchVersion: runnerTurn.requesterPayload.matchVersion - 1,
-    });
-    expect(staleMatchPreview.ok).toBe(false);
-    if (staleMatchPreview.ok)
-      throw new Error("Expected stale-match preview rejection");
-    expect(staleMatchPreview.error.code).toBe("stale_match");
-    const runnerRecordAfter = await runnerService.loadForTest(
-      runnerMatch.matchId,
-    );
-    expect(runnerRecordAfter).toEqual(runnerRecordBefore);
-    expect(hashState(runnerRecordAfter!.gameState)).toBe(
-      hashState(runnerRecordBefore.gameState),
-    );
-
-    const foreignSidePreview = await runnerService.previewAi({
-      matchId: runnerMatch.matchId,
-      requesterSide: "runner",
-      targetSide: "corp",
-      sessionToken: runnerMatch.hostSessionToken,
-    });
-    expect(foreignSidePreview.ok).toBe(false);
-    if (foreignSidePreview.ok)
-      throw new Error("Expected foreign-side preview rejection");
-    expect(foreignSidePreview.error.code).toBe("preview_side_forbidden");
-
-    const corpPreviewMemoryFlags: Array<boolean | undefined> = [];
-    const corpStorage = new InMemoryMatchStorage();
-    const corpService = new MultiplayerService(corpStorage, {
-      tokenSalt: "corp-own-side-ai-preview-redaction",
-      chooseAiAction: (input, options) => {
-        corpPreviewMemoryFlags.push(options?.persistTacticalPlanMemory);
-        return chooseRuntimeAiAction(input, options);
-      },
-    });
-    const corpMatch = await corpService.createMatch({
-      mode: "human_corp_vs_runner_ai",
-      hostSide: "corp",
-      seed: "corp-own-side-ai-preview-redaction",
-      runnerDifficulty: "normal",
-    });
-    const corpTurn = await submitChoice(
-      corpService,
-      corpMatch.matchId,
-      {
-        side: "corp",
-        sessionToken: corpMatch.hostSessionToken,
-        reconnectToken: corpMatch.hostReconnectToken,
-      },
-      "keep",
-      "corp-own-side-ai-preview-setup",
-    );
-    let corpRecordBefore = await corpService.loadForTest(corpMatch.matchId);
-    if (!corpRecordBefore?.gameState)
-      throw new Error("Missing Corp preview state");
-    const corpPayloadJson = JSON.stringify(corpTurn);
-    const hiddenRunnerCardIds = [
-      corpRecordBefore.gameState.runner.grip[0],
-      corpRecordBefore.gameState.runner.stack[0],
-    ];
-    const hiddenRunnerSentinelDefinitions = Object.entries(
-      CARD_DEFINITIONS_BY_ID,
-    )
-      .filter(
-        ([definitionId, definition]) =>
-          definition.side === "runner" &&
-          !corpPayloadJson.includes(definitionId) &&
-          !corpPayloadJson.includes(definition.title),
-      )
-      .slice(0, hiddenRunnerCardIds.length);
-    if (
-      hiddenRunnerCardIds.some((instanceId) => !instanceId) ||
-      hiddenRunnerSentinelDefinitions.length !== hiddenRunnerCardIds.length
-    )
-      throw new Error("Missing hidden Runner sentinel cards");
-    const hiddenRunnerCards = hiddenRunnerCardIds.map((instanceId, index) => ({
-      instanceId: instanceId!,
-      definitionId: hiddenRunnerSentinelDefinitions[index]![1].id,
-      title: hiddenRunnerSentinelDefinitions[index]![1].title,
-    }));
-    for (const hiddenRunnerCard of hiddenRunnerCards) {
-      corpRecordBefore.gameState.cardInstances[
-        hiddenRunnerCard.instanceId
-      ]!.definitionId = hiddenRunnerCard.definitionId;
-    }
-    await corpStorage.save(corpRecordBefore);
-    corpRecordBefore = await corpService.loadForTest(corpMatch.matchId);
-    if (!corpRecordBefore?.gameState)
-      throw new Error("Missing stored Corp preview sentinel state");
-    corpPreviewMemoryFlags.length = 0;
-
-    const corpPreview = await corpService.previewAi({
-      matchId: corpMatch.matchId,
-      requesterSide: "corp",
-      targetSide: "corp",
-      sessionToken: corpMatch.hostSessionToken,
-      knownStateVersion: corpTurn.playerView.stateVersion,
-      knownMatchVersion: corpTurn.matchVersion,
-    });
-
-    expect(corpPreview.ok).toBe(true);
-    if (!corpPreview.ok) throw new Error(corpPreview.error.message);
-    expect(corpPreview.preview).toMatchObject({
-      requestedBy: "corp",
-      side: "corp",
-      actionId: expect.any(String),
-      actionType: expect.any(String),
-      advisorProfileId: "corp-human-advisor-v0.9-normal",
-      advisorDifficulty: "normal",
-      advisorMode: "fresh_human_side_takeover",
-    });
-    const corpPreviewJson = JSON.stringify(corpPreview);
-    for (const hiddenRunnerCard of hiddenRunnerCards) {
-      expect(corpPreviewJson).not.toContain(hiddenRunnerCard.instanceId);
-      expect(corpPreviewJson).not.toMatch(
-        new RegExp(
-          `"(?:[a-z]*definitionId|cardId)":${hiddenRunnerCard.definitionId}\\b`,
-          "i",
-        ),
-      );
-      expect(corpPreviewJson).not.toContain(hiddenRunnerCard.title);
-    }
-    expect(corpPreviewJson).not.toMatch(
-      /aiPrivateHandPreview|developerPrivateHandsPreview|privateDeckSnapshots|cardInstances/,
-    );
-    expect(corpPreviewMemoryFlags).toEqual([false]);
-    const corpRecordAfter = await corpService.loadForTest(corpMatch.matchId);
-    expect(corpRecordAfter).toEqual(corpRecordBefore);
-    expect(hashState(corpRecordAfter!.gameState)).toBe(
-      hashState(corpRecordBefore.gameState),
-    );
-
-    const observerService = new MultiplayerService(new InMemoryMatchStorage(), {
-      tokenSalt: "ai-vs-ai-preview-redaction",
-    });
-    const observerMatch = await observerService.createMatch({
-      mode: "ai_vs_ai",
-      hostSide: "runner",
-      seed: "ai-vs-ai-preview-redaction",
-      runnerDifficulty: "normal",
-      corpDifficulty: "normal",
-    });
-    const observerPreview = await observerService.previewAi({
-      matchId: observerMatch.matchId,
-      requesterSide: "runner",
-      targetSide: "runner",
-      sessionToken: observerMatch.hostSessionToken,
-    });
-    expect(observerPreview.ok).toBe(false);
-    if (observerPreview.ok)
-      throw new Error("Expected observer preview rejection");
-    expect(observerPreview.error.code).toBe("preview_mode_forbidden");
-    expect(JSON.stringify(observerPreview)).not.toMatch(
-      /aiPrivateHandPreview|developerPrivateHandsPreview|privateDeckSnapshots|cardInstances/,
-    );
-  });
-
-  it("does not resolve an Engine-randomized selection or consume randomness for a human-side advisor preview", async () => {
-    const storage = new InMemoryMatchStorage();
-    const previewMemoryFlags: Array<boolean | undefined> = [];
-    const service = new MultiplayerService(storage, {
-      tokenSalt: "human-advisor-randomized-selection",
-      chooseAiAction: (input, options): AiDecision => {
-        previewMemoryFlags.push(options?.persistTacticalPlanMemory);
-        if (input.side !== "corp") return chooseRuntimeAiAction(input, options);
-        return {
-          selectionKind: "engine_randomized_ice_install_selection",
-          engineCommand: {
-            kind: "engine_randomized_ice_install_selection",
-            quote: {
-              schemaVersion:
-                ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION,
-              visibility: "private_to_actor",
-              complete: true,
-              matchId: input.matchId ?? "human-advisor-randomized-selection",
-              side: "corp",
-              stateVersion: input.playerView.stateVersion,
-              timingPoint: input.playerView.timingPoint,
-              planStepId: "plan:human-advisor:test-randomized-selection",
-              candidates: [],
-              candidateFingerprint: "test-preview-must-not-execute",
-              legalActions: [],
-            },
-          },
-          reasonCode: "test.human_advisor_randomized_selection",
-          explanation:
-            "The Engine must resolve this randomized selection only during execution.",
-          consideredActionIds: input.legalActions.map(
-            (action) => action.actionId,
-          ),
-          fallbackUsed: false,
-          evidence: ["test_human_advisor_randomized_selection"],
-          timeoutUsed: false,
-          profileId: input.profileId,
-          difficulty: input.difficulty,
-          confidence: 1,
-          reason: "test.human_advisor_randomized_selection",
-        };
-      },
-    });
-    const created = await service.createMatch({
-      mode: "human_corp_vs_runner_ai",
-      hostSide: "corp",
-      seed: "human-advisor-randomized-selection",
-      runnerDifficulty: "normal",
-    });
-    const corpTurn = await submitChoice(
-      service,
-      created.matchId,
-      {
-        side: "corp",
-        sessionToken: created.hostSessionToken,
-        reconnectToken: created.hostReconnectToken,
-      },
-      "keep",
-      "human-advisor-randomized-selection-setup",
-    );
-    const before = await service.loadForTest(created.matchId);
-    if (!before?.gameState)
-      throw new Error("Missing randomized advisor preview state");
-    previewMemoryFlags.length = 0;
-
-    const preview = await service.previewAi({
-      matchId: created.matchId,
-      requesterSide: "corp",
-      targetSide: "corp",
-      sessionToken: created.hostSessionToken,
-      knownStateVersion: corpTurn.playerView.stateVersion,
-      knownMatchVersion: corpTurn.matchVersion,
-    });
-
-    expect(preview.ok).toBe(false);
-    if (preview.ok) throw new Error("Expected randomized preview rejection");
-    expect(preview.error.code).toBe(
-      "ai_randomized_selection_requires_execution",
-    );
-    expect(previewMemoryFlags).toEqual([false]);
-    expect(await service.loadForTest(created.matchId)).toEqual(before);
-  });
-
-  it("returns a current own-side resolve_choice LegalAction and selected choices without applying them", async () => {
-    const storage = new InMemoryMatchStorage();
-    const service = new MultiplayerService(storage, {
-      tokenSalt: "human-advisor-choice-preview",
-      chooseAiAction: (input): AiDecision => {
-        const action = input.legalActions[0];
-        if (!action)
-          throw new Error("Missing LegalAction for advisor choice preview");
-        const pendingChoice = input.playerView.pendingChoice;
-        return {
-          actionId: action.actionId,
-          ...(action.type === "resolve_choice" && pendingChoice
-            ? {
-                selectedChoices: {
-                  choiceId: pendingChoice.choiceId,
-                  selectedOptionIds: [
-                    String(pendingChoice.options[0]?.id ?? ""),
-                  ],
-                },
-              }
-            : {}),
-          reasonCode: "test.human_advisor_choice",
-          explanation: "Choose the first visible option from the own choice.",
-          consideredActionIds: input.legalActions.map(
-            (candidate) => candidate.actionId,
-          ),
-          fallbackUsed: false,
-          evidence: ["test_human_advisor_choice"],
-          timeoutUsed: false,
-          profileId: input.profileId,
-          difficulty: input.difficulty,
-          confidence: 1,
-          reason: "test.human_advisor_choice",
-        };
-      },
-    });
-    const created = await service.createMatch({
-      mode: "human_corp_vs_runner_ai",
-      hostSide: "corp",
-      seed: "human-advisor-choice-preview",
-      runnerDifficulty: "normal",
-    });
-    await submitChoice(
-      service,
-      created.matchId,
-      {
-        side: "corp",
-        sessionToken: created.hostSessionToken,
-        reconnectToken: created.hostReconnectToken,
-      },
-      "keep",
-      "human-advisor-choice-preview-setup",
-    );
-    const record = await storage.load(created.matchId);
-    if (!record?.gameState)
-      throw new Error("Missing advisor choice preview state");
-    const ownChoice = choiceRequest(record.gameState, "corp");
-    record.gameState.pendingChoice = ownChoice;
-    await storage.save(record);
-    const corpChoice = await bootstrap(service, created.matchId, {
-      side: "corp",
-      sessionToken: created.hostSessionToken,
-      reconnectToken: created.hostReconnectToken,
-    });
-    const before = await service.loadForTest(created.matchId);
-
-    const preview = await service.previewAi({
-      matchId: created.matchId,
-      requesterSide: "corp",
-      targetSide: "corp",
-      sessionToken: created.hostSessionToken,
-      knownStateVersion: corpChoice.playerView.stateVersion,
-      knownMatchVersion: corpChoice.matchVersion,
-    });
-
-    expect(preview.ok).toBe(true);
-    if (!preview.ok) throw new Error(preview.error.message);
-    expect(preview.preview.actionType).toBe("resolve_choice");
-    expect(preview.preview.selectedChoices).toEqual({
-      choiceId: ownChoice.choiceId,
-      selectedOptionIds: ["keep"],
-    });
-    expect(
-      corpChoice.playerView.legalActions.map((action) => action.actionId),
-    ).toContain(preview.preview.actionId);
-    expect(await service.loadForTest(created.matchId)).toEqual(before);
-  });
-
   it("advances Corp AI in the post-jack-out root-rez window", async () => {
     const storage = new InMemoryMatchStorage();
     const service = new MultiplayerService(storage, {
@@ -16583,6 +16004,13 @@ describe("MVP 0.2 multiplayer service", () => {
       throw new Error("Missing server address");
 
     try {
+      const retired = await fetch(
+        `http://127.0.0.1:${address.port}/api/matches/${encodeURIComponent(created.matchId)}/ai-preview`,
+        { method: "POST" },
+      );
+      expect(retired.status).toBe(404);
+      expect(await retired.json()).toMatchObject({ error: { code: "not_found" } });
+
       const response = await fetch(
         `http://127.0.0.1:${address.port}/api/matches/${encodeURIComponent(created.matchId)}/ai-advance`,
         {
@@ -18606,6 +18034,55 @@ function waitForMessage(socket: WebSocket, type: string): Promise<unknown> {
 
 function messagePayload(message: unknown): { matchStatus?: string } {
   return (message as { payload?: { matchStatus?: string } }).payload ?? {};
+}
+
+async function privateMatchFixture(
+  service: MultiplayerService,
+  rateLimiter = createRateLimiter("private_internet"),
+) {
+  const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+    tokenSalt: "private-test-salt",
+    passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+  });
+  const accountStatistics = new AccountMatchStatisticsService();
+  const handle = createNetgridHttpServer(service, {
+    deploymentConfig: privateDeploymentConfig(),
+    accountAuth,
+    accountStatistics,
+    rateLimiter,
+  });
+  const baseUrl = await listen(handle);
+  let number = 0;
+  async function seat(matchId?: string) {
+    const name = `Player${++number}`;
+    const { account, session } = await accountAuth.createAccountWithPassword({
+      loginName: name,
+      displayName: name,
+      password: "Synthetic private test account",
+    });
+    const cookie = `ng_account_session=${session.sessionToken}`;
+    const response = await fetch(`${baseUrl}/api/account/beta`, {
+      method: "POST",
+      headers: {
+        origin: "https://netgrid.example",
+        "content-type": "application/json",
+        "x-netgrid-csrf": session.csrfToken,
+        cookie,
+      },
+      body: JSON.stringify({ action: "join", connectionId: `test-connection-${number}` }),
+    });
+    expect(await response.json()).toMatchObject({ state: "seated" });
+    if (matchId) {
+      await accountStatistics.bindAuthenticatedParticipant({
+        accountId: account.accountId,
+        matchId,
+        participantSlot: "player_a",
+        bindingSource: "authenticated_create",
+      });
+    }
+    return cookie;
+  }
+  return { handle, baseUrl, seat };
 }
 
 function privateDeploymentConfig(): DeploymentConfig {

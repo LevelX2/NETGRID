@@ -4,13 +4,27 @@
 
 As the Runner, break into data forts. As the Corp, decide which forts to protect with ICE and where to hide your agendas. NETGRID brings the classic Netrunner card game to your browser. Play a friend or take either side against the built-in AI.
 
-**V1.0 · Private pre-release**
+**V1.0 · Private pre-release** · Only bug fixes are planned before release.
 
-[Windows and LAN](docs/runbooks/windows-release-output.md) · [Private Linux server](docs/runbooks/linux-release-output.md) · [Run from source](#local-start)
+[Which version should I use?](#which-version-should-i-use) · [Player and host guide](https://github.com/LevelX2/NETGRID/wiki) · [Run from source](#local-start)
 
-![Runner facing the Corp AI with cards in hand, data forts and the game log](docs/screenshots/en-runner.jpg)
+![On turn 12 the Runner uses Worm against Reinforced Wall during a run on R&D. The card preview and game log are on the right.](docs/screenshots/en-runner.jpg)
 
 Play locally as a guest or invite others to your private server. You control the data. Storage and replay formats may change between versions.
+
+## Which version should I use?
+
+All versions use the same game rules and run in a browser. If someone has already invited you to a game, open their link. Only the host needs to install NETGRID.
+
+| I want to… | Choose | How it works |
+| --- | --- | --- |
+| Play on my PC, for example against the AI | [Windows 11 x64 · Local](docs/runbooks/windows-release-output.md#geführtes-setup) | The installer includes the runtime. By default, only this PC can connect. |
+| Play with others on my home network | [Windows 11 x64 · LAN](docs/runbooks/windows-release-output.md#geführtes-setup) | Enable LAN access in the same installer. Other players connect to the host PC from their browsers while it is running. |
+| Host games for a group across different networks | [Private Linux server](docs/runbooks/linux-release-output.md) | An administrator manages access and can send invitations by email. Players use the server’s HTTPS address. |
+
+For a new Linux installation, see the [server package for Debian and Ubuntu](docs/runbooks/linux-release-output.md#debian-paket-für-eine-neuinstallation). Existing manual deployments have a separate [update procedure](https://github.com/LevelX2/NETGRID/wiki/Server-administration#choose-the-update-procedure).
+
+For development, [run NETGRID from source](#local-start). Each installation keeps its own accounts, decks and match history.
 
 ## Highlights
 
@@ -22,13 +36,17 @@ Play locally as a guest or invite others to your private server. You control the
 - Private-link multiplayer over loopback, LAN, or a controlled private deployment.
 - Deck library, deck editor, card catalogue, standard decks, and deck guides.
 - Match lobbies, ready checks, countdowns, chat, reconnect, and undo requests.
-- Single matches and side-swap series of 2 to 6 games.
+- Single games and series of 2 to 6 games with fixed or alternating sides.
 - Optional player clocks and configurable AI pacing.
 - Live spectators, match history, statistics, chronicles, and deterministic replays.
-- Local card-image management without a runtime dependency on external image services.
+- Play with NETGRID illustrations or familiar artwork from your own card collection.
 - No external language model or cloud AI service required.
 
 ## Gameplay
+
+As the Corp, you can see what lies behind your ICE. In this game you’re protecting HQ, R&D and two remote forts. You’ve just installed Data Masons in the second remote.
+
+![Corp on turn 9 with four ICE-protected forts, four cards in HQ and a preview of the newly installed node](docs/screenshots/en-corp.jpg)
 
 ### Rules-enforced matches
 
@@ -40,7 +58,9 @@ This keeps game rules separate from the user interface and from AI decision logi
 
 ### Play modes
 
-NETGRID supports:
+Choose sides, card sets and decks before you start. In this example you’re playing the Runner against the Corp AI.
+
+![Setting up a game against the AI with a choice of sides, all six card sets and a deck for each side](docs/screenshots/en-setup.jpg)
 
 - **Human vs Human** through a private join link.
 - **Human vs AI**, with the human playing either Runner or Corp.
@@ -51,10 +71,7 @@ Human vs Human matches include a shared start lobby with deck readiness, ready c
 
 ### Match formats and controls
 
-Available match formats include:
-
-- a standard rules match to 7 agenda points;
-- a series of 2 to 6 games with alternating sides.
+A standard game is played to 7 agenda points. In a series of 2 to 6 games, you can switch sides after each game or keep the same sides and decks throughout.
 
 Depending on the selected mode, NETGRID also supports:
 
@@ -77,7 +94,9 @@ Blind commitments are revealed together. Trace payments use the normal legal pay
 
 ## Built-in AI
 
-NETGRID includes its own local game-playing AI. It is not an integration with an external language model and does not require an AI API, cloud account, or internet connection.
+The AI runs locally without a cloud account or an internet connection. In **AI vs AI** mode you can pause a game and step through individual actions. By turn 20 the Runner has installed two programs, a memory chip and five resources.
+
+![Paused AI game with five data forts, a fully equipped rig and a preview of the Snowball icebreaker](docs/screenshots/en-ai.jpg)
 
 The AI uses a plan-first architecture:
 
@@ -115,15 +134,13 @@ Custom AI decks are validated against the selected format and must contain AI-su
 
 Proteus has passed the current AI-readiness gates for reviewed card hints, selected playtest decks, deterministic simulations, replay integrity, and hidden-information protection.
 
-Further AI development primarily focuses on playing strength, additional reusable plan lines, and regression coverage rather than introducing a second decision system.
-
 ## Cards and decks
 
 ### Supported content
 
 Choose one or more sets from the Original Set, Proteus, Classic, Maintenance Window, Chrysalid Matrix and Repeat Intrusion Patterns. The deck picker takes your selection and the game format into account.
 
-![Card catalogue showing a Corp agenda with its illustration, rules and stats](docs/screenshots/en-cards.jpg)
+![The catalogue shows Arena Champion with its three subroutines, strength and rez cost](docs/screenshots/en-cards.jpg)
 
 Card-specific implementation data is maintained through the central `CardSpec` architecture. It serves as the project source for card metadata, structured effects, engine projections, and AI hints. The rules engine remains responsible for legality and execution.
 
@@ -132,6 +149,10 @@ An internal test card set exists for development and diagnostics but is disabled
 ### Card catalogue and deck library
 
 The browser card catalogue provides a searchable view of the available card pool and its card data.
+
+In the deck editor, sort a standard deck into piles by cost to see how many expensive cards you’ll need to budget for. Rearranging the cards leaves the deck list intact.
+
+![Ivory Bastion’s 52 cards in ten piles with format checks above and the card library on the right](docs/screenshots/en-decks.jpg)
 
 NETGRID also includes:
 
@@ -148,7 +169,7 @@ Invalid personal drafts may be saved and edited, but only a successfully validat
 
 Guest decks remain local to the guest environment. Account decks are stored in the account database.
 
-The screenshots use the included NETGRID cards. You can also import personal images locally. Official card artwork is not included.
+The screenshots show the included NETGRID illustrations. If you prefer the familiar artwork on your printed cards, you can [play with your own scans](#local-card-images). Official card artwork is not included.
 
 ## Multiplayer, accounts, and history
 
@@ -220,6 +241,15 @@ The localisation scope includes the application shell, accounts, match setup, lo
 NETGRID cards are available in English, German and French. You can set the card language independently of the interface language.
 
 ## Local card images
+
+You can use one complete private [IMG07 image pack](docs/architecture/card-images/personal-card-image-import.md) for each supported set (Original Set, Proteus, Classic and Chrysalid Matrix). Only import images you have permission to use.
+
+1. Open **Options → Cards → Image packs in this browser**. Select the ZIP file or pack folder and confirm the import.
+2. Under **Preferred image source**, select **Personal imports and originals**.
+
+The images stay in your browser. Other players still see their own selection. Sets without an imported pack use NETGRID illustrations.
+
+### Preparing and managing image packs
 
 Personal card images are prepared and stored locally. The match runtime reads only normalised local variants and does not fetch artwork from remote services.
 
@@ -379,12 +409,7 @@ corepack pnpm test:e2e:multiplayer
 corepack pnpm test:e2e:multiplayer:chrome-edge
 ```
 
-`test:e2e:multiplayer` startet zwei voneinander getrennte Browserprozesse mit
-isolierten Sitzungen. Die Variante `:chrome-edge` verwendet das lokal
-installierte Google Chrome als Host und Microsoft Edge als beitretenden
-Browser. Beide Befehle starten Webclient und Multiplayer-Backend auf freien
-Ports mit einer eigenen temporären SQLite-Datenbank und räumen die Laufzeit
-danach wieder auf.
+`test:e2e:multiplayer` runs two separate browser processes with isolated sessions. The `:chrome-edge` variant uses the locally installed Google Chrome for the host and Microsoft Edge for the guest. Both commands start the web client and multiplayer server on free ports with a temporary SQLite database and clean up after the run.
 
 Important architecture-specific checks include:
 

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run. During that run, the credit cost to rez ice on the data fort currently being run on is increased by 1 for each other data fort with at least one rezzed piece of ice.",
+      "Make a run. During that run, the credit cost to rez ICE on the data fort currently being run on is increased by 1 credit for each other data fort with at least one rezzed piece of ice.",
     flavorText: "They had all turned toward the wrong door.",
     localizations: {
       fr: {

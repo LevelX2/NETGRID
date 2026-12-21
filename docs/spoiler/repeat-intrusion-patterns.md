@@ -12,7 +12,7 @@ Repeat Intrusion Patterns V0.5 von R. G. Flack, 1999, aus der Sammlung v2.24. Di
 
 ## Korp
 
-[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 68 von 77 Karten spielbar
+[Original-PDF · Korp](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-C.pdf) · 77 von 77 Karten spielbar
 
 ### Agenda
 
@@ -49,7 +49,7 @@ If the Corp has 7 or more Bad Publicity points, it loses the game, even if it fu
 **Agenda – Gray Ops** · Entwicklungsbedarf 4 · Agendapunkte 2 · Rare · [ID 1104](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c004_employee-owned-franchise.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 1 · Spalte 4
 
 **DE** Wenn du diese Agenda wertest, lege 6 Franchisemarker darauf.<br>
-Franchisemarker: Überspringe in diesem Zug das Pflichtziehen. Nutze diese Fähigkeit nur zu Beginn deines Zuges.
+Gib 1 Franchisemarker aus: Überspringe in diesem Zug das Pflichtziehen. Nutze diese Fähigkeit nur zu Beginn deines Zuges.
 
 **EN** Place 6 franchise counters on Employee-Owned Franchise when you score it.<br>
 Franchise counter: Do not take your mandatory draw this turn. You may only use this ability at the start of your turn.
@@ -214,8 +214,8 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 **ICE – Sentry / AP / Sword** · Rez 3 · Stärke 1 · Uncommon · [ID 1119](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c019_electric-tripwire.card-spec.ts) · **Spielbar** · PDF S. 3 · Zeile 1 · Spalte 3
 
-**DE** → Verursache 1 Netzschaden.<br><br>
-→ Verursache 1 Netzschaden.
+**DE** → Verursache 1 Netzwerkschaden.<br><br>
+→ Verursache 1 Netzwerkschaden.
 
 **EN** → Do 1 Net damage.<br><br>
 → Do 1 Net damage.
@@ -290,17 +290,17 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 **ICE – Code Gate / RIP** · Rez 8 · Stärke 4 · Uncommon · [ID 1125](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c025_labyrinth.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 1
 
-**DE** → Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
-→ Beende den Run, wenn auf mindestens einem Icebreaker ein RIP-Marker liegt.<br>
-Der Runner muss zum Brechen jeder einzelnen Subroutine des Labyrinths zusätzlich zu den normalen Kosten [1] für jeden RIP-Marker auf allen Icebreakern zahlen.<br>
-Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>
-Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entfernen.
+**DE** → Beende den Run, falls ein Icebreaker einen RIP-Marker hat.<br>
+→ Beende den Run, falls ein Icebreaker einen RIP-Marker hat.<br>
+Das Brechen jeder Subroutine dieses ICE kostet pro RIP-Marker auf den Icebreakern des Runners [1] mehr.<br>
+Nach der Begegnung erhält jeder hier genutzte Icebreaker 1 RIP-Marker.<br>
+Runner, 1 Aktion + [1]: Entferne 1 RIP-Marker.
 
-**EN** → End the run if any icebreaker has a RIP counter.<br>
-→ End the run if any icebreaker has a RIP counter.<br>
-Runner must pay [1] for each RIP counter on all icebreakers, in addition to the normal cost, to break each subroutine of Labyrinth.<br>
-If Runner uses an icebreaker on Labyrinth, give that icebreaker a RIP counter after the encounter.<br>
-The Runner may remove a RIP counter by taking an action to pay [1].
+**EN** → End the run if an icebreaker has a RIP counter.<br>
+→ End the run if an icebreaker has a RIP counter.<br>
+Breaking each subroutine on this ice costs [1] extra per RIP counter on the Runner’s icebreakers.<br>
+After the encounter, put 1 RIP counter on each icebreaker used here.<br>
+Runner, 1 action + [1]: Remove 1 RIP counter.
 
 <a id="rip-c026--legionnaire"></a>
 
@@ -308,9 +308,9 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 **ICE – Sentry / AP / Hellbolt** · Rez 6 · Stärke 5 · Rare · [ID 1126](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c026_legionnaire.card-spec.ts) · **Spielbar** · PDF S. 4 · Zeile 1 · Spalte 2
 
-**DE** → Aufspüren 3: Verursache bei Erfolg 1 Netzschaden.<br><br>
-→ Aufspüren 4: Verursache bei Erfolg 1 Netzschaden.<br><br>
-→ Aufspüren 5: Verursache bei Erfolg 1 Netzschaden.<br><br>
+**DE** → Trace 3: Verursache bei Erfolg 1 Netzwerkschaden.<br><br>
+→ Trace 4: Verursache bei Erfolg 1 Netzwerkschaden.<br><br>
+→ Trace 5: Verursache bei Erfolg 1 Netzwerkschaden.<br><br>
 → Beende den Run.
 
 **EN** → Trace 3–Do 1 Net damage.<br><br>
@@ -472,8 +472,8 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 **ICE – Sentry / AP / Sword / Killer** · Rez 8 · Stärke 3 · Common · [ID 1139](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c039_pretty-boy.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 3
 
-**DE** → Zerstöre ein Programm.<br><br>
-→ Verursache 1 Netzschaden.<br><br>
+**DE** → Trashe ein Programm.<br><br>
+→ Verursache 1 Netzwerkschaden.<br><br>
 → Beende den Run.
 
 **EN** → Trash a program.<br><br>
@@ -517,14 +517,14 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 **ICE – Code Gate / RIP** · Rez 5 · Stärke 2 · Rare · [ID 1142](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c042_variable-access-code.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 1 · Spalte 2
 
 **DE** → Beende den Run.<br>
-Der Runner muss zum Brechen jeder einzelnen Subroutine dieses ICE zusätzlich zu den normalen Kosten [1] für jeden RIP-Marker auf seinen Icebreakern zahlen.<br>
-Setzt der Runner einen Icebreaker gegen dieses ICE ein, gib diesem Icebreaker nach der Begegnung einen RIP-Marker.<br>
-Der Runner darf eine Aktion ausgeben und [1] zahlen, um einen RIP-Marker zu entfernen.
+Das Brechen jeder Subroutine dieses ICE kostet pro RIP-Marker auf den Icebreakern des Runners [1] mehr.<br>
+Nach der Begegnung erhält jeder hier genutzte Icebreaker 1 RIP-Marker.<br>
+Runner, 1 Aktion + [1]: Entferne 1 RIP-Marker.
 
 **EN** → End the run.<br>
-Runner must pay [1] for each RIP counter on Runner's icebreakers, in addition to the normal cost, to break each subroutine of Variable Access Code.<br>
-If Runner uses an icebreaker on Variable Access Code, give that icebreaker a RIP counter after the encounter.<br>
-The Runner may remove a RIP counter by taking an action to pay [1].
+Breaking each subroutine on this ice costs [1] extra per RIP counter on the Runner’s icebreakers.<br>
+After the encounter, put 1 RIP counter on each icebreaker used here.<br>
+Runner, 1 action + [1]: Remove 1 RIP counter.
 
 #### RIP-C043 · Virtueller Feuersturm / Virtual Firestorm
 
@@ -576,11 +576,9 @@ Expose any card removed from the game.
 
 **Operation – Gray Ops** · Spielkosten 0 · Uncommon · [ID 1286](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c047_corporate-payoff.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 3
 
-**DE** Erhalte eine Aktion. Biete einem Runner beliebig viele Credits aus deinem Vorrat an. Nimmt er an, übertrage diese Credits aus deinem Vorrat in seinen und entferne 1 beliebige Karte, die keine Agenda ist, aus dem Spiel.<br>
-Exponiere jede so aus dem Spiel entfernte Karte.
+**DE** Erhalte eine Aktion. Wähle beliebig viele Credits aus deinem Vorrat und dann eine installierte Karte, die keine Agenda ist. Biete dem Runner diese Credits an. Nimmt er an, zahle sie ihm, entferne die gewählte Karte aus dem Spiel und exponiere sie.
 
-**EN** Gain an action. Offer any number of bits you have to a Runner. If the Runner accepts, reduce your bit pool and increase the Runner's bit pool appropriately, and remove from the game any 1 non-agenda card.<br>
-Expose any card removed from the game.
+**EN** Gain an action. Choose any number of credits from your pool, then choose an installed non-agenda card. Offer those credits to the Runner. If the Runner accepts, pay them that amount, remove the chosen card from the game and expose it.
 
 #### RIP-C048 · Cyberpsychose / Cyber-Psychosis
 
@@ -681,7 +679,7 @@ If a Runner trashes Damage Control Center, remove up to 4 Bad Publicity points.
 **Node** · Rez 0 · Trashkosten 2 · Common · [ID 1158](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c058_esa-quality-organization.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 1 · Spalte 2
 
 **DE** Lege beim Rezzen dieser Node einen Qualitätsmarker darauf. Verwendest du den Marker, ersetze ihn zu Beginn deines nächsten Zuges.<br>
-Qualitätsmarker: Erhalte [1].
+Gib 1 Qualitätsmarker aus: Erhalte [1].
 
 **EN** Place a quality counter on ESA Quality Organization when it is rezzed. If you use the counter, replace it at the start of your next turn.<br>
 Quality counter: Gain [1].
@@ -717,7 +715,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 **Node** · Rez 1 · Trashkosten 0 · Uncommon · [ID 1162](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c062_ldl-router.card-spec.ts) · **Spielbar** · PDF S. 8 · Zeile 2 · Spalte 2
 
 **DE** Wenn der Runner einen Run beginnt, lege einen LDL-Marker auf den LDL-Router. Du darfst den LDL-Router zu Beginn eines Runs rezzen.<br>
-LDL-Marker: Erhalte [1].
+Gib 1 LDL-Marker aus: Erhalte [1].
 
 **EN** When the Runner starts a run put an LDL counter on LDL Router. You may rez LDL Router at the start of a run.<br>
 LDL counter: Gain [1].
@@ -832,13 +830,13 @@ Rez a region when you install it. Install a region only if you can pay to rez it
 
 **Upgrade – Region / Random** · Rez 1 · Trashkosten 4 · Uncommon · [ID 1305](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c074_roanoke-city-grid.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 2
 
-**DE** Installiere diese Karte nur in einem Neben-Datenfort.<br>
-A, [1]: Installiere eine Karte zu den normalen Kosten in diesem Neben-Datenfort und wirf dann einen Würfel. Bei einer 1 oder 2 darfst du einen Entwicklungsmarker auf die installierte Karte legen, falls sie entwickelt werden kann. Bei einer 6 trashe das Stadtnetz von Roanoke.<br>
-Rezze eine Region bei der Installation. Installiere eine Region nur, wenn du ihren Rez bezahlen kannst. In jedem Fort darf nur eine Region installiert sein. Trashe ältere Regionen.
+**DE** Installiere nur in einem Neben-Datenfort.<br>
+A, [1]: Installiere hier eine Karte zu normalen Kosten und würfle. Bei 1–2 darfst du 1 Entwicklungsmarker auf sie legen, falls sie entwickelbar ist. Bei 6 trashe diese Region.<br>
+Installiere Regionen nur, wenn du den Rez bezahlen kannst. Rezze sie sofort und trashe ältere Regionen hier.
 
-**EN** Install only inside a subsidiary data fort.<br>
-A, [1]: Install a card in this subsidiary data fort, at normal cost, then roll a die. On a 1 or 2, you may place an advancement counter on the installed card if it can be advanced. On a 6, trash Roanoke City Grid.<br>
-Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.
+**EN** Subsidiary fort only.<br>
+A, [1]: Install a card here at normal cost, then roll. 1–2: You may place 1 advancement counter on it if eligible. 6: Trash this grid.<br>
+Install a region only if you can pay its rez cost. Rez it on install and trash older regions in this fort.
 
 #### RIP-C075 · Scalper Mattison
 
@@ -852,11 +850,11 @@ Rez a region when you install it. Install a region only if you can pay to rez it
 
 **Upgrade – Region / Random** · Rez 2 · Trashkosten 7 · Rare · [ID 1309](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_c076_shanghai-city-grid.card-spec.ts) · **Spielbar** · PDF S. 10 · Zeile 1 · Spalte 4
 
-**DE** Wirf einen Würfel, wenn der Runner bei einem Run auf dieses Fort das letzte ICE passiert. Bei einer 1 setzt er den Run am ersten ICE an diesem Fort fort und muss zusätzlich [4] zahlen, um den Run abzubrechen.<br>
-Rezze eine Region bei der Installation. Installiere eine Region nur, wenn du ihren Rez bezahlen kannst. In jedem Fort darf nur eine Region installiert sein. Trashe ältere Regionen.
+**DE** Würfle, wenn der Runner das letzte ICE dieses Forts passiert. Bei 1 setzt er den Run am ersten ICE fort. Der Runabbruch kostet dann [4] mehr.<br>
+Installiere Regionen nur, wenn du den Rez bezahlen kannst. Rezze sie sofort und trashe ältere Regionen hier.
 
-**EN** Roll a die when the Runner passes the last piece of ice during a run on this fort. On a 1, the Runner resumes the run at the first piece of ice on this fort, and must pay [4] to jack out in addition to any normal costs.<br>
-Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.
+**EN** Roll as Runner passes this fort’s last ice. On 1, return to its first ice and pay [4] extra to jack out.<br>
+Install a region only if you can pay its rez cost. Rez it on install and trash older regions in this fort.
 
 #### RIP-C077 · Simon Graves
 
@@ -870,7 +868,7 @@ The Runner may remove a RIP counter by taking an action to pay [1].
 
 ## Runner
 
-[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 71 von 77 Karten spielbar
+[Original-PDF · Runner](../source/PrivateScans/expansions/repeat-intrusion-patterns/originals/NR_v2.24.RepeatIntrusionPatterns-R.pdf) · 77 von 77 Karten spielbar
 
 ### Programm
 
@@ -930,7 +928,7 @@ Camouflage can only use stealth bits and may use them as if it is an icebreaker.
 
 **Programm** · Installation 0 · MU 1 · Common · [ID 1182](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r005_code-net-prototype.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 1
 
-**DE** [0]: Verhindere, dass eines deiner Programme zerstört wird, und nimm Code-Net™-Prototyp auf deine Hand zurück.<br><br>
+**DE** [0]: Verhindere, dass eines deiner Programme getrasht wird, und nimm Code-Net™-Prototyp auf deine Hand zurück.<br><br>
 Wenn du Code-Net™-Prototyp installierst, erhältst du [1].
 
 **EN** [0]: Prevent one of your programs from being trashed, and return Code-Net™ Prototype to your hand.<br><br>
@@ -940,12 +938,12 @@ Gain [1] when you install Code-Net™ Prototype.
 
 #### RIP-R006 · Verschlüsselungsalgorithmus / Encryption Algorithm
 
-**Programm – Icebreaker / Basislink** · Installation 3 · MU 1 · Stärke 2 · Basis-Link 2 · Common · [ID 1183](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 2
+**Programm – Icebreaker / Basis-Link** · Installation 3 · MU 1 · Stärke 2 · Basis-Link 2 · Common · [ID 1183](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r006_encryption-algorithm.card-spec.ts) · **Spielbar** · PDF S. 1 · Zeile 2 · Spalte 2
 
-**DE** [1]: Schalte 1 Code-Gate-Subroutine aus.<br><br>
-[1]: Basisverbindung 2.<br><br>
-[2]: +1 Verbindung.<br><br>
-Verwende bei jedem Aufspürversuch gegen dich nur eine Basisverbindungskarte.
+**DE** [1]: Brich eine Code-Gate-Subroutine.<br><br>
+[1]: Setze deinen Basis-Link auf 2.<br><br>
+[2]: Erhöhe deinen Link um 1.<br><br>
+Verwende bei jedem Trace gegen dich nur eine Karte für den Basis-Link.
 
 **EN** [1]: Break code gate subroutine.<br><br>
 [1]: Base link 2.<br><br>
@@ -1224,7 +1222,7 @@ Redirector can only use stealth bits.
 
 **Hardware – Deck** · Installation 4 · Rare · [ID 1214](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r037_adaptekt-2100.card-spec.ts) · **Spielbar** · PDF S. 5 · Zeile 2 · Spalte 1
 
-**DE** +1 MU.<br>
+**DE** Du erhältst 1 zusätzliche MU.<br>
 Senke die Installationskosten jeder nicht kybernetischen Chip-Hardware um [3] auf mindestens [0].
 
 **EN** +1 MU.<br>
@@ -1292,7 +1290,7 @@ Reduce the installation cost of any non-cybernetic chip hardware by [3], to a mi
 
 **Hardware – Chip** · Installation 0 · Common · [ID 1259](../../packages/cards/src/specs/repeat-intrusion-patterns/rip_r045_wutech-memory-prototype.card-spec.ts) · **Spielbar** · PDF S. 6 · Zeile 2 · Spalte 1
 
-**DE** +2 MU.<br>
+**DE** Du erhältst 2 zusätzliche MU.<br>
 Erhalte [1], wenn du diese Hardware installierst. Verlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.
 
 **EN** +2 MU.<br>

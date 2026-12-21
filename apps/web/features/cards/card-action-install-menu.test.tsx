@@ -1,3 +1,4 @@
+import { markupText } from "../../test-utils/markup";
 import {
   applyMatchActionOffer,
   buildMatchPlayerOffer,
@@ -569,7 +570,7 @@ describe("replacing installer #2 in a full Succubus", () => {
             />,
           );
           expect(html.match(/class="chronicleEntry /g)).toHaveLength(1);
-          const text = html.replace(/<[^>]+>/g, "");
+          const text = markupText(html);
           expect(text).toContain("Succubus");
           if (count === 2) {
             expect(text).toContain(title);
@@ -719,7 +720,7 @@ describe("Afreet inside Afreet", () => {
         );
         for (const id of [outer, inner, breaker])
           expect(html.split(`data-copy="${id}"`)).toHaveLength(2);
-        expect(html.replace(/<[^>]+>/g, "")).toContain(
+        expect(markupText(html)).toContain(
           {
             de: "Afreet auf Afreet",
             en: "Afreet on Afreet",

@@ -1,4 +1,5 @@
 import {
+  MATCH_LEAVE_CLOSE_CODE,
   applyMatchChronicleDelta,
   type ApiLobbyPayload,
   type ApiServerMessage,
@@ -18,6 +19,7 @@ export type MatchTransportNoticeKey =
   | "serverOffline";
 
 export type MatchTransportConnection = {
+  canRetry(): boolean;
   isJoined(): boolean;
   observeView(view: ApiLobbyPayload | ApiSidePayload): void;
   send(type: string, payload: unknown): boolean;
@@ -25,7 +27,7 @@ export type MatchTransportConnection = {
     payload: MatchActionSubmission,
     onAccepted?: () => void,
   ): boolean;
-  close(): void;
+  close(reason?: "leave"): void;
   dispose(): void;
 };
 
@@ -66,6 +68,8 @@ export function openMatchConnection(
     return undefined;
   }
   let disposed = false;
+  let interrupted = false;
+  let replaced = false;
   let joined = false;
   let settled = false;
   let pendingAction: PendingAction | undefined;
@@ -180,6 +184,7 @@ export function openMatchConnection(
   };
   socket.onclose = (event) => {
     if (disposed) return;
+    interrupted = !replaced && event?.code !== 4000 && event?.code !== 4001;
     if (
       event?.code === 4001 &&
       document.documentElement.dataset.netgridAccountRequired === "true"
@@ -193,6 +198,7 @@ export function openMatchConnection(
   };
   socket.onerror = () => {
     if (disposed) return;
+    interrupted = !replaced;
     fail();
     disposed = true;
     socket.close();
@@ -200,6 +206,11 @@ export function openMatchConnection(
   socket.onmessage = (event) => {
     if (disposed) return;
     let message = JSON.parse(event.data as string) as ApiServerWireMessage;
+    if (
+      message.type === "error" &&
+      message.payload.code === "reconnected_elsewhere"
+    )
+      replaced = true;
     if (message.type === "match_chat") {
       if (
         joined &&
@@ -309,6 +320,7 @@ export function openMatchConnection(
     return true;
   };
   return {
+    canRetry: () => interrupted,
     isJoined,
     observeView: acceptSnapshot,
     send,
@@ -326,7 +338,7 @@ export function openMatchConnection(
       options.setActionPending(true);
       return true;
     },
-    close() {
+    close(reason) {
       if (disposed) return;
       disposed = true;
       joined = false;
@@ -334,7 +346,9 @@ export function openMatchConnection(
       clearPendingAction();
       options.setConnection("offline");
       settle();
-      socket.close();
+      if (reason === "leave" && latestState?.matchChatAvailable)
+        socket.close(MATCH_LEAVE_CLOSE_CODE);
+      else socket.close();
     },
     dispose() {
       disposed = true;

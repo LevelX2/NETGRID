@@ -395,10 +395,16 @@ export function rezCard(
         source.amount,
       );
     host.payment.spendCredits("corp", balance.regularCredits);
+    const contributions = [];
     for (const paid of balance.payments) {
       const source = quote.sources.find(
         (s) => s.sourceCardInstanceId === paid.sourceCardInstanceId,
-      )!;
+      );
+      if (!source) throw Error("corp_ice_rez_payment_source_missing");
+      contributions.push({
+        sourceDefinitionId: source.sourceDefinitionId,
+        amount: paid.amount,
+      });
       if (
         source.onEmpty === "trash_source" &&
         (host.state.cardInstances[paid.sourceCardInstanceId]?.counters?.bit ??
@@ -416,6 +422,9 @@ export function rezCard(
       ...legalAction.payload,
       corpIceRezHostedCreditsPaid: balance.hostedCredits,
       corpIceRezRegularCreditsPaid: balance.regularCredits,
+      ...(contributions.length
+        ? { corpIceRezContributionsJson: JSON.stringify(contributions) }
+        : {}),
       rezCostPaid: creditCost,
     };
   } else host.payment.spendCredits("corp", creditCost);

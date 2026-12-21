@@ -120,8 +120,8 @@
         "de": "Verbindungsdatenprüfung",
         "fr": "Audit des appels"
       },
-      "printedSpecSHA256": "d6567d5cbed5b177b208630a035dfd685879766c04c0b705ca3d56f2a9059959",
-      "rulesTextSHA256": "5332bce860ba3a07dcdfdb03ff0712baabc5ab52227e54691182c6fef1a19d48",
+      "printedSpecSHA256": "e1860cc3fde27ca6c265e28b7d107a422717c0068e9d05f32e56140f0b3283bd",
+      "rulesTextSHA256": "b41d0edd20a30158f21e1e85527937899238bc17ac4550f0f42c8042fbe2ecb5",
       "subtypes": [],
       "frame": {
         "id": "maintenance-window-operation-v1"
@@ -139,15 +139,15 @@
         "sha256": "b0d5201e8e8b161716038becbab5f8cfb8460c7da108d9e9a892c40713b656e9"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_283_audit-of-call-records-en-42a348dfa45646c0.webp",
-        "sha256": "42a348dfa45646c02e77761d0bbd2555b45fc566bb40adfbccd130b830dd5687",
+        "file": "generated-corporation-operations/onr_v1_283_audit-of-call-records-en-a1c6372fad207052.webp",
+        "sha256": "a1c6372fad20705212fc263ed45c9c4a169eb70f12f92d861f23558746555307",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 858.4799999999999,
+          "bottom": 919.3199999999998,
           "limit": 957,
-          "lineCount": 4
+          "lineCount": 5
         }
       },
       "fr": {
@@ -165,8 +165,8 @@
         "de": "Zufallsbeobachtung",
         "fr": "Observation fortuite"
       },
-      "printedSpecSHA256": "06618c2196525dc635ce01e41c21269bdcc67f7a05d9a1ff2bb8334c6781d622",
-      "rulesTextSHA256": "58f9ef348ac0d8442c5547989a4aaccbb8960376f0895974ba1ac1748e67e866",
+      "printedSpecSHA256": "f49662c6392b178f5d51469e190dbacb470761656f30515e006d238438a3c364",
+      "rulesTextSHA256": "b3294f20ce6bec0a005af4821e0ee665409317f6c5aa8cd43e40cb3100718af9",
       "subtypes": [],
       "frame": {
         "id": "maintenance-window-operation-v1"
@@ -184,15 +184,15 @@
         "sha256": "025757bf271aeeb6735fe27f388f9ef3ad3635d079b9e6e9739122221703fcc2"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_v1_284_chance-observation-en-3dc1d0d8dd984b95.webp",
-        "sha256": "3dc1d0d8dd984b95df26f51eb844bb44889be34b84012635c17bceaecca34a8a",
+        "file": "generated-corporation-operations/onr_v1_284_chance-observation-en-35d2e6a604f8151f.webp",
+        "sha256": "35d2e6a604f8151f17c160459ed0ac4a8c2976bdd07ba37cdf93b9ef745dbb9e",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 814.1999999999999,
+          "bottom": 875.0399999999998,
           "limit": 957,
-          "lineCount": 3
+          "lineCount": 4
         }
       },
       "fr": {
@@ -1447,8 +1447,8 @@
         "de": "Menschenjagd",
         "fr": "Chasse à l’homme"
       },
-      "printedSpecSHA256": "835e783e3d2d563aa91c9ac57bcfb2b20c121f877a1b7626bc497b0d151402ce",
-      "rulesTextSHA256": "18a41c0955708cd9e5f9fe9743981b0bc5d1befca15648ad78f6ba56c4565eab",
+      "printedSpecSHA256": "debca544c1834eac8942c52e4bcea7376efa92840c5b91b5946f93872935d2b9",
+      "rulesTextSHA256": "b79e81fa628d1d5aff9c387b7aa4001e842e95e42f12c0e3627263b87649c113",
       "subtypes": [
         "gray_ops"
       ],
@@ -1468,13 +1468,13 @@
         "sha256": "9ffa77394aea978ca7e4faa51f10f1a6eb48ef240f4cc9a034e03c068c653151"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_050_manhunt-en-5b5d0d4a7d29237c.webp",
-        "sha256": "5b5d0d4a7d29237c7b42ac8b98a0c44e4c10d2d67d01bf154c417170a9b3f611",
+        "file": "generated-corporation-operations/onr_proteus_050_manhunt-en-efff877b219932dd.webp",
+        "sha256": "efff877b219932dd0db9067196b5b9463a3303a3abae90a1f8b61bd54dc331dc",
         "layout": {
-          "ruleFont": 36,
+          "ruleFont": 35,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 947.0399999999998,
+          "bottom": 955.7499999999998,
           "limit": 957,
           "lineCount": 6
         }
@@ -1541,8 +1541,8 @@
         "de": "Schlaghund-Peiler",
         "fr": "Balises Schlaghund"
       },
-      "printedSpecSHA256": "9797c3ab1c1ed0d5b1591dca6f3ddc712ac2e598c4015ba55643eb5d3624e0b4",
-      "rulesTextSHA256": "b7744b0a7f1db6520a1449d9186d4bdfd4f294ecc516825997ab72164572fa39",
+      "printedSpecSHA256": "c2a872b5b702eeb879480881b5517e75e4ebae91bdf08fca956bdf2faaf12125",
+      "rulesTextSHA256": "e42ae870c6f0838995c7ab603fee5c55e6ca3a61a19fad9d0a554e817eb3a234",
       "subtypes": [],
       "frame": {
         "id": "maintenance-window-operation-v1"
@@ -1560,13 +1560,13 @@
         "sha256": "4be7091b4530bdb6fdda9a53c3f4fd2634d26433d09566e02a28b01ee51310d6"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-en-3923e8c192d09d3e.webp",
-        "sha256": "3923e8c192d09d3ed29d9a60e56a7484fbf5fd54971ddcd37fa7d7c5fd2ecb73",
+        "file": "generated-corporation-operations/onr_proteus_052_schlaghund-pointers-en-9d5d2ea45b370beb.webp",
+        "sha256": "9d5d2ea45b370beb420c12ec2581b3199abf652617bf4da83e3af5993dbb924a",
         "layout": {
-          "ruleFont": 36,
+          "ruleFont": 35,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 947.0399999999998,
+          "bottom": 955.7499999999998,
           "limit": 957,
           "lineCount": 6
         }
@@ -1586,8 +1586,8 @@
         "de": "Unterweltspitzel",
         "fr": "Taupe de la pègre"
       },
-      "printedSpecSHA256": "5198d06a3057f0b65ed56881e6f93f0d23a4d54ce81bbe767fd22b010f77b0a6",
-      "rulesTextSHA256": "aadb72d60e05e6c69f02336a3aff15f3a72ffe453c0c772a7c79682214f8eca1",
+      "printedSpecSHA256": "a31d61ef310de50761a70f6e1b88a2e89de103decbe70f2d84791e89f88d6355",
+      "rulesTextSHA256": "546f0cf4d13bf9d1284bb22d58a92c2d012dd1d35b01dfd0baa42572ef947ea9",
       "subtypes": [
         "gray_ops"
       ],
@@ -1607,13 +1607,13 @@
         "sha256": "ea3d05bfb0bf52c82afe91b090dbb241356297cf543aa013dea9dcd50681ed3c"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-a7808cdb0bf54765.webp",
-        "sha256": "a7808cdb0bf54765d14494fc202718108bb528244655eda8f2fffed488aa89a2",
+        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-en-94e2c10ca019907b.webp",
+        "sha256": "94e2c10ca019907bb9aa84710fdff9365a9d1c608ac328ba99dc0fde7b2b5e2f",
         "layout": {
-          "ruleFont": 36,
+          "ruleFont": 35,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 947.0399999999998,
+          "bottom": 955.7499999999998,
           "limit": 957,
           "lineCount": 6
         }
@@ -1727,8 +1727,8 @@
         "de": "Rückgewinnungsprojekt",
         "fr": "Projet de récupération"
       },
-      "printedSpecSHA256": "e96dcae4235afd0cc03099e5942f559ae76844a955bc9cc3166d639f23b063ad",
-      "rulesTextSHA256": "18c57e6f8ec8dd33299d7983c15c00f91c04886f5e5f34702080ff2a19e50471",
+      "printedSpecSHA256": "8896adc96deb28765197236c05080a8dd6ada1f1be671da36d5fa59f338e019b",
+      "rulesTextSHA256": "9e8020307285ce4be109361c0bf3691677a11ef14c01f5b389ffd544adebba29",
       "subtypes": [
         "double"
       ],
@@ -1748,13 +1748,13 @@
         "sha256": "133c87650e6079b93f00edc8a1430cc6ba5a991a0e20fb42a5d2cf19c5600987"
       },
       "en": {
-        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-9b5b03784b1c3e63.webp",
-        "sha256": "9b5b03784b1c3e63c6592dc9dddd6a971e3a47552a1eebec235b5a3fffff5f5f",
+        "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-24a1e4925b1d4e60.webp",
+        "sha256": "24a1e4925b1d4e60cd86308cd37203ec4419a264b66416f21bc8c519ae8139d4",
         "layout": {
-          "ruleFont": 34.5,
+          "ruleFont": 34,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 951.3249999999998,
+          "bottom": 947.9000000000002,
           "limit": 957,
           "lineCount": 6
         }

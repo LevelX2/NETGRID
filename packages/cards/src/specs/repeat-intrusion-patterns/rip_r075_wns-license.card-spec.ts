@@ -11,17 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score an agenda, give the Corp a Bad Publicity point. You may not win by agenda while WNS License is in play.\n\nIf the Corp trashes Licensed by WNS, remove 3 Bad Publicity points from the Corp.\n\nOnly one license can be in play at a time. You cannot play a license while you have one in play.",
+      "When you steal an agenda, give the Corp 1 Bad Publicity point.\nWhile WNS License is in play, you cannot win by agenda points.\n\nIf the Corp trashes WNS License, remove 3 Bad Publicity points from the Corp.\n\nYou cannot install a license while another license is in play.",
     localizations: {
       de: {
         title: "WNS-Lizenz",
         rulesText:
-          "Stiehlst du eine Agenda, erhält die Korp 1 Punkt schlechte Publicity. Mit der WNS-Lizenz kannst du nicht durch Agendapunkte gewinnen.\n\nTrasht die Korp diese Lizenz, verliert sie 3 Punkte schlechte Publicity.\n\nNur eine Lizenz darf im Spiel sein. Du kannst keine weitere installieren.",
+          "Stiehlst du eine Agenda, erhält die Korp 1 Punkt schlechte Publicity.\nMit der WNS-Lizenz kannst du nicht durch Agendapunkte gewinnen.\n\nTrasht die Korp diese Lizenz, verliert sie 3 Punkte schlechte Publicity.\n\nSolange eine Lizenz im Spiel ist, darfst du keine weitere installieren.",
       },
       fr: {
         title: "Licence WNS",
         rulesText:
-          "Lorsque vous volez un Agenda, donnez à la Corpo un point de Mauvaise publicité. Tant que Licence WNS est en jeu, vous ne pouvez pas gagner aux points d’Agenda.\n\nSi la Corpo efface Licence WNS, retirez-lui 3 points de Mauvaise publicité.\n\nUne seule Licence peut être en jeu à la fois. Vous ne pouvez pas jouer de Licence si vous en avez déjà une en jeu.",
+          "Lorsque vous volez un Agenda, donnez à la Corpo 1 point de Mauvaise publicité. Tant que Licence WNS est en jeu, vous ne pouvez pas gagner aux points d’Agenda.\n\nSi la Corpo efface Licence WNS, retirez-lui 3 points de Mauvaise publicité.\n\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
       },
     },
   },

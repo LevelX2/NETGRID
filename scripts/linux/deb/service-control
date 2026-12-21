@@ -1,0 +1,10 @@
+#!/bin/sh
+# The flock is held across the whole lifetime of runtime.mjs and its child.
+set -eu
+base=/usr/lib/netgrid-server
+case "${1-}" in
+  web) exec "$base/node" "$base/release/runtime.mjs" web ;;
+  server) exec /usr/bin/flock -n -E 75 /var/lib/netgrid-server/.server.lock \
+    "$base/node" "$base/release/runtime.mjs" server ;;
+  *) exit 2 ;;
+esac

@@ -60,7 +60,7 @@ describe("Security Purge target labels", () => {
     [
       "fr",
       [
-        "Installer dans HQ",
+        "Installer dans QG",
         "Installer dans R&D",
         "Installer dans les Archives",
         "Installer dans Serveur distant 1",
