@@ -800,6 +800,16 @@ function buildCorpDomain(
     ),
     (signal) => signal.campaignId,
   );
+  const paidAdvancement = scorePaidAdvancementChoiceSignals(
+    input,
+    candidates,
+    previous,
+  );
+  // A prepaid placement replaces the ordinary score project for this exact
+  // window. Its previous credit milestone cannot fund the already paid choice.
+  const paidAdvancementFundingIds = new Set(
+    paidAdvancement.map((project) => `score-support:${project.projectId}`),
+  );
   const economyNeeds = buildCorpEconomySignals({
     input,
     ...(resources ? { observeFunding: resources.funding } : {}),
@@ -815,7 +825,12 @@ function buildCorpDomain(
     previous,
     currentTurnKey,
     deferredLastClickScoreProject,
-  });
+  }).filter(
+    (need) =>
+      need.kind !== "parent_funding" ||
+      need.parentPlanModuleId !== "corp.score_agenda" ||
+      !paidAdvancementFundingIds.has(need.needId),
+  );
   const virusPressure = buildCorpVirusPressureSignals(input);
   if (strategy?.ownerDecisions)
     for (const signal of virusPressure)
@@ -919,11 +934,6 @@ function buildCorpDomain(
       previous,
     ),
   };
-  const paidAdvancement = scorePaidAdvancementChoiceSignals(
-    input,
-    candidates,
-    previous,
-  );
   return {
     ...taskTrial,
     ...(protectionOrders ? { protectionOrders } : {}),
