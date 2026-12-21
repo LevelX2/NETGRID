@@ -410,6 +410,7 @@
       "corpDraw": "Draw the mandatory card",
       "autoEndTurn": "End turn",
       "autoDiscard": "Confirm discards",
+      "followActionCard": "Show the active card in the preview",
       "stickyTopbar": "Pin header",
       "cyberspaceBackground": "Cyberspace background",
       "handPlacement": {
@@ -428,6 +429,7 @@
       "on": "On",
       "off": "Off",
       "optionHelp": {
+        "followActionCard": "For either side, the preview shows the card played or the source of an ability. Move the pointer over a card to preview it instead.",
         "highlightPlayableHandCards": "A green outline marks cards you can play or install now.",
         "corpDraw": "The Corp draws at the start of its turn when no other action is available.",
         "autoEndTurn": "Your turn ends when this is the only action left.",

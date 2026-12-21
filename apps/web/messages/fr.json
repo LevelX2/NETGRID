@@ -410,6 +410,7 @@
       "corpDraw": "Piocher la carte obligatoire",
       "autoEndTurn": "Terminer le tour",
       "autoDiscard": "Confirmer la défausse",
+      "followActionCard": "Afficher la carte active dans l’aperçu",
       "stickyTopbar": "Épingler l’en-tête",
       "cyberspaceBackground": "Décor du cyberespace",
       "handPlacement": {
@@ -428,6 +429,7 @@
       "on": "Activé",
       "off": "Désactivé",
       "optionHelp": {
+        "followActionCard": "Pour les deux camps, l’aperçu montre la carte jouée ou la source d’une capacité. Survolez une carte pour l’afficher à la place.",
         "highlightPlayableHandCards": "Un cadre vert indique les cartes que vous pouvez jouer ou installer maintenant.",
         "corpDraw": "La Corp pioche au début du tour dès que c’est la seule action possible.",
         "autoEndTurn": "Votre tour se termine dès que c’est la seule action possible.",

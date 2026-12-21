@@ -81,6 +81,7 @@ export function OptionsPanel({
   actionPanelMode,
   handPlacement,
   aiDecisionDebugOverlayEnabled,
+  followActionCard,
   exposedCardHighlightEnabled,
   playableHandHighlightEnabled,
   audioEnabled,
@@ -122,6 +123,7 @@ export function OptionsPanel({
   onActionPanelMode,
   onHandPlacement,
   onAiDecisionDebugOverlayEnabled,
+  onFollowActionCard,
   onExposedCardHighlightEnabled,
   onPlayableHandHighlightEnabled,
   onAudioEnabled,
@@ -158,6 +160,7 @@ export function OptionsPanel({
   actionPanelMode: ActionPanelMode;
   handPlacement: HandPlacement;
   aiDecisionDebugOverlayEnabled: boolean;
+  followActionCard: boolean;
   exposedCardHighlightEnabled: boolean;
   playableHandHighlightEnabled: boolean;
   audioEnabled: boolean;
@@ -199,6 +202,7 @@ export function OptionsPanel({
   onActionPanelMode(value: ActionPanelMode): void;
   onHandPlacement(value: HandPlacement): void;
   onAiDecisionDebugOverlayEnabled(value: boolean): void;
+  onFollowActionCard(value: boolean): void;
   onExposedCardHighlightEnabled(value: boolean): void;
   onPlayableHandHighlightEnabled(value: boolean): void;
   onAudioEnabled(value: boolean): void;
@@ -412,6 +416,13 @@ export function OptionsPanel({
                   data-testid="sticky-topbar-toggle"
                   checked={topbarStickyEnabled}
                   onChange={onTopbarStickyEnabled}
+                />
+                <Switch
+                  label={g("followActionCard")}
+                  data-testid="follow-action-card-toggle"
+                  checked={followActionCard}
+                  onChange={onFollowActionCard}
+                  help={g("optionHelp.followActionCard")}
                 />
                 <div className="handPlacementSettings">
                   <span className="settingsTitle">

@@ -33,6 +33,21 @@ Ein gemeinsamer Reset könnte ungewollt automatische Spielaktionen aktivieren.
 | Audio | Gesamtlautstärke, Stummschaltung, Hintergrundverhalten, Menümusik und drei Gruppen von Spielsignalen. |
 | System | Versionsdaten und Fehler melden. Nur Admins sehen die beiden Schalter für die [lokale KI-Diagnose](ui-structure-guide.md#ki-entscheidungen-im-spiel). In der Partie wird zusätzlich die festgelegte Trace-Regel angezeigt. |
 
+### Aktive Karte in der Vorschau zeigen
+
+Der Schalter unter „Darstellung“ ist standardmäßig aus. Bei eingeschalteter
+Option folgt die Kartenvorschau den neuen, für die Spielseite sichtbaren
+Kartenaktionen beider Seiten. Sie zeigt die gespielte, offen installierte
+oder aktivierte Karte. Bei Fähigkeiten zählt die Quelle. Ziele, abgeworfene
+Karten und reine Auswahlantworten wechseln die Vorschau nicht. Das gilt
+auch bei ausgeschalteten Aktionshinweisen.
+
+Eine Mausbewegung über einer Karte, Tastaturfokus oder die Auswahl eines
+Kartenlinks übernehmen die Vorschau bis zur nächsten Kartenaktion. Beim
+Einstieg und Einschalten bleiben frühere Ereignisse unberücksichtigt.
+Die Einstellung wird als eigene Profiloption `actionCardPreview` gespeichert,
+bei Gästen im Browser.
+
 ### Audio
 
 `useAudioPreferences` steuert über `lib/audio-mix.ts` die vier gemeinsamen

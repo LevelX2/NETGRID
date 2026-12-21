@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ACTION_CARD_PREVIEW_STORAGE_KEY,
   CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
   CARD_TOOLTIP_SETTINGS_STORAGE_KEY,
   CHRONICLE_DETAIL_MODE_STORAGE_KEY,
@@ -46,6 +47,16 @@ function parseCardTooltips(raw: string) {
 }
 
 export function useCardPreferences() {
+  const actionPreview = usePersistentPreference({
+    key: ACTION_CARD_PREVIEW_STORAGE_KEY,
+    defaultValue: false,
+    parse(raw) {
+      if (raw !== "true" && raw !== "false")
+        throw new TypeError("invalid_action_card_preview");
+      return raw === "true";
+    },
+    serialize: String,
+  });
   const images = usePersistentPreference({
     key: CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
     defaultValue: {
@@ -80,6 +91,8 @@ export function useCardPreferences() {
   });
   return {
     ...images.value,
+    followActionCard: actionPreview.value,
+    setFollowActionCard: actionPreview.setValue,
     cardTooltipHoverDelayMs: tooltips.value.hoverOpenDelayMs,
     cardTooltipMode: tooltips.value.mode,
     cardTooltipLanguage: tooltips.value.language,
@@ -92,6 +105,7 @@ export function useCardPreferences() {
     setShowSetBadges: imageSetters.showSetBadges,
     setChronicleDetailMode: chronicle.setValue,
     storageIssues: [
+      ...actionPreview.storageIssues,
       ...images.storageIssues,
       ...tooltips.storageIssues,
       ...chronicle.storageIssues,
