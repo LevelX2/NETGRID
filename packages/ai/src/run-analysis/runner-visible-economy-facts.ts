@@ -23,6 +23,10 @@ export function hasRiskyUniversalPressure(
   );
 }
 
+export function runnerUnknownIceBuffer(count: number): number {
+  return Math.min(9, count * 3);
+}
+
 export function runnerCreditReservePhase(
   input: AiDecisionInput,
   remoteScoreThreat: RunnerRemoteScoreThreat,
