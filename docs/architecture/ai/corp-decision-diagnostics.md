@@ -1631,8 +1631,38 @@ an der jeweiligen Mauer. Nur die neue braucht einen Aktivierungscredit.
 | [Welches Ziel braucht die letzte Schicht?](../../../packages/ai/src/simulation/corp-draw-reuse-target.native.test.ts) | In HQ liegt genau eine Karte. Schützt Quandary das Fort vor Dwarf, kostet der Einbau einen Credit. Der getrennte HQ-Angriff holt je nach Handinhalt null oder zwei Punkte. Vor HQ kostet der Einbau nichts, dafür gewinnt der Angriff aufs Fort einen Punkt. Jeder Angriff startet mit eigenem Budget. |
 | [Bleibt das Fort nach der Wertung erhalten?](../../../packages/ai/src/simulation/corp-draw-reuse-empty.native.test.ts) | Mit ICE bleibt `r1` erhalten. Ohne ICE verschwindet das leere Fort. Ein neues kann wieder `r1` heißen. Nur das frische Einbauangebot und die fortbestehenden ICE-Instanzen belegen die Wiederverwendung. |
 
-Wie häufig ein freier Runner die Ziele wählt und wie oft die Corp die
-zweite Agenda tatsächlich wertet, bleibt im Partievergleich zu messen.
+#### Freie Runner bei identischem Start
+
+[Entwicklungsvergleich dev07](../../../scripts/corp-linear-fort-dev07.mts)
+spielt je Start die reguläre KI (A), die Plankonkurrenz mit Zentralenschutz,
+HQ-Halten, umkämpftem Einbau und Entwicklungsfaktor 0,5 (M) und zusätzlich
+die frühe Fortoption (F). Beide Seiten spielen frei. Alle drei Läufe
+verwenden dieselben Decks, Seeds und Anfangszustände. Bis zur ersten
+abweichenden Corp-Aktion müssen auch Entscheidungsgrundlagen und
+bisheriger Verlauf übereinstimmen. `--spec` listet die zwölf Startkennungen.
+`--summary` mit einer oder mehreren Kennungen vergleicht nur vollständige
+Dreiergruppen. Für HQ zählt `matched` je Start nur die gemeinsam erreichten
+Übergaben an den Runner.
+
+Im Entwicklungsstand `8e294698e8` änderte F gegenüber M einen von zwölf
+Verläufen. In `fort-free-dev-20261221-ivory-2` schützte die Corp F&E
+anstelle von HQ und belegte das neue Fort sofort. Die erste Abwehr gelang.
+Im nächsten eigenen Hauptfenster hatte die Corp null Credits. Der Runner
+holte vier Punkte im Fort statt aus F&E. Beide Varianten gewannen 7 zu 4,
+F wertete in Zug 13 und 17 statt 9 und 13. Sieben erfolgreiche HQ-Runs
+ohne unmittelbare Punkte belegen für sich keinen Tempogewinn der Corp.
+
+Elf Starts endeten dreimal regulär. A/M/F gewannen 4/5/5 davon. Der einzige
+Siegerwechsel trat bereits zwischen A und M auf. Alle drei Varianten
+werteten sieben Folgeagenden in vier Partien hinter fortbestehendem ICE.
+Davon erfolgten drei Wertungen im Einbauzug und vier nach mindestens einem
+Runner-Zug. Keine Entscheidung hing hier von der Gleichstandsregel ab. Bei je 130
+vergleichbaren Übergaben blieben 41/42/41 Mal mindestens zwei Agenden in HQ.
+In `lab-3` erreichte A die Grenze von 600 Aktionen. Der gesamte Start
+bleibt außerhalb der Ergebnisbilanz. Die kleine Entwicklungsprobe trägt
+weder eine Änderung der Gewichte noch eine Freigabe. Für die nächste
+Prüfung sind sofortige Wertungen von Einbauten zu trennen, die über eine
+oder mehrere Runner-Runden finanziert und geschützt werden müssen.
 
 ### Lineare Auswahl im Simulator prüfen
 
