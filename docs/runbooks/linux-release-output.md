@@ -953,3 +953,25 @@ ein API-Token wird nicht an den Download-Host weitergereicht. Ein
 unterbrochener Download wird nach Neustart sichtbar, aber nicht eigenmächtig
 erneut heruntergeladen oder terminiert. Ein bereits privilegiert übernommener
 Auftrag folgt dessen eigenem Wiederanlaufvertrag.
+
+Für Actions-Archive fordert der Server die Weiterleitung beim GitHub-API-Endpunkt
+mit `Accept: application/vnd.github+json` an. Nur direkte Release-Assets
+verwenden `Accept: application/octet-stream`. Den Abruf mit der Serverimplementierung
+unter den Netzregeln der laufenden Unit prüfen. Ein erfolgreicher Download über
+`gh` allein deckt weder die HTTP-Header noch den Weg zum Dateispeicher ab.
+
+Auf einem VPS mit gesperrtem Internetzugriff kann der Betreiber die
+Weiterleitung unter `scripts/linux/update-cdn/` separat installieren.
+`NETGRID_UPDATE_CDN_PROXY=enabled` setzt bei aktiven Webupdates für den
+Spielserver die HTTPS-Weiterleitung auf `127.0.0.1:19289`. GitHub-API und
+Loopback bleiben direkt erreichbar. Die Weiterleitung benötigt keinen
+GitHub-Schlüssel. Sie prüft Zielname und Port und transportiert den
+verschlüsselten Datenstrom. Der Server prüft weiterhin TLS und Signatur.
+Die Liste der Ziele mit `web-update-github.ts` synchron halten.
+Die Python-Datei gehört root-geschützt nach `/opt/netgrid/updater/`,
+die nft-Datei nach `/etc/netgrid/` und die Unit nach `/etc/systemd/system/`.
+Die Unit über `systemctl enable --now netgrid-update-cdn.service` an den
+Server binden. Bei jedem Serverstart die cgroup-Regel neu laden lassen.
+Zugriff aus fremden Diensten und Verbindungen zu anderen Zielen oder
+Ports müssen scheitern. Die GitHub-Zugangsdaten ausschließlich in einer
+root-lesbaren EnvironmentFile der Spielserver-Unit hinterlegen.

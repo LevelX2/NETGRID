@@ -1,0 +1,6 @@
+# Refresh the server cgroup ID before accepting local connections.
+add table ip netgrid_update_cdn
+add chain ip netgrid_update_cdn output { type filter hook output priority -6; policy accept; }
+flush chain ip netgrid_update_cdn output
+add rule ip netgrid_update_cdn output ip daddr 127.0.0.1 tcp dport 19289 meta skuid "netgrid" socket cgroupv2 level 2 "system.slice/netgrid-server.service" counter accept
+add rule ip netgrid_update_cdn output ip daddr 127.0.0.1 tcp dport 19289 counter reject

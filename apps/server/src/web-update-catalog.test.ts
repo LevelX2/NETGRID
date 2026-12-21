@@ -200,6 +200,30 @@ it("does not leave a usable candidate for a wrong downloaded digest", async () =
     readFile(join(incoming, sha256, "package.tar.gz")),
   ).rejects.toMatchObject({ code: "ENOENT" });
 });
+it("requests the Actions archive redirect as JSON and reads the ZIP without credentials", async () => {
+  const get = vi.fn<typeof fetch>();
+  const cdn = "https://productionresultssa5.blob.core.windows.net/archive";
+  get.mockImplementationOnce(async (_url, init) => {
+    if (
+      new Headers(init?.headers).get("accept") !== "application/vnd.github+json"
+    )
+      return new Response(null, { status: 415 });
+    return new Response(null, { status: 302, headers: { location: cdn } });
+  });
+  get.mockResolvedValueOnce(bin(pkg));
+  const stream = await new NetgridGitHub("fixture-token", get).download(
+    "actions/artifacts/7/zip",
+  );
+  const chunks: Buffer[] = [];
+  for await (const chunk of stream) chunks.push(Buffer.from(chunk));
+  expect(Buffer.concat(chunks)).toEqual(pkg);
+  expect(get.mock.calls[0]![1]?.headers).toHaveProperty(
+    "authorization",
+    "Bearer fixture-token",
+  );
+  expect(String(get.mock.calls[1]![0])).toBe(cdn);
+  expect(get.mock.calls[1]![1]?.headers).not.toHaveProperty("authorization");
+});
 it("does not forward internal authorization to package CDN or unapproved hosts", async () => {
   const get = vi.fn<typeof fetch>();
   get.mockResolvedValueOnce(
@@ -213,6 +237,10 @@ it("does not forward internal authorization to package CDN or unapproved hosts",
   get.mockResolvedValueOnce(bin(pkg));
   const api = new NetgridGitHub("fixture-token", get);
   const stream = await api.download("releases/assets/7");
+  expect(get.mock.calls[0]![1]?.headers).toHaveProperty(
+    "accept",
+    "application/octet-stream",
+  );
   for await (const _chunk of stream) {
     /* consume */
   }

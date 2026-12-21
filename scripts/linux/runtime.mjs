@@ -122,6 +122,11 @@ export function configuration(role, env) {
       if (data !== "/var/lib/netgrid")
         throw Error("linux_update_data_root_invalid");
       config.NETGRID_WEB_UPDATES = "enabled";
+      if (env.NETGRID_UPDATE_CDN_PROXY === "enabled") {
+        config.NODE_USE_ENV_PROXY = "1";
+        config.HTTPS_PROXY = "http://127.0.0.1:19289";
+        config.NO_PROXY = "api.github.com,localhost,127.0.0.1,::1";
+      }
       for (const key of [
         "NETGRID_UPDATE_GITHUB_TOKEN",
         "NETGRID_UPDATE_PUBLIC_KEY_FILE",

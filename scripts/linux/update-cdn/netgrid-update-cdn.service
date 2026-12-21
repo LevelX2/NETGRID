@@ -1,0 +1,24 @@
+[Unit]
+Description=NETGRID GitHub package HTTPS tunnel
+After=netgrid-server.service
+PartOf=netgrid-server.service
+BindsTo=netgrid-server.service
+
+[Service]
+Type=exec
+ExecStartPre=+/usr/sbin/nft -f /etc/netgrid/update-cdn.nft
+ExecStart=/usr/bin/python3 -I /opt/netgrid/updater/update-cdn.py
+DynamicUser=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_UNIX
+RestrictNamespaces=yes
+Restart=on-failure
+RestartSec=3
+MemoryMax=96M
+
+[Install]
+WantedBy=netgrid-server.service
