@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Arasaka vous tient",
         rulesText:
-          "Ne jouez pas cette carte comme une action ordinaire. Jouez-la si des dégâts devaient vous faire subir une flatline : prévenez ces dégâts, effacez cette carte et retirez tous vos dégâts cérébraux. Complétez votre main jusqu’à sa taille maximale. Gagnez [10] et retirez tous vos tags sans frais. Renoncez à vos quatre prochaines actions et aux 3 prochains points d’Agenda que vous marquerez.",
+          "Ne jouez pas cette carte comme une action ordinaire. Jouez-la si des dégâts devaient vous faire subir une flatline : prévenez ces dégâts, effacez cette carte et retirez tous vos dégâts cérébraux. Complétez votre main jusqu’à sa taille maximale. Gagnez [10] et retirez tous vos tags sans frais. Renoncez à vos 4 prochaines actions et aux 3 prochains points d’Agenda que vous marquerez.",
       },
       de: {
         title: "Arasaka besitzt dich",
