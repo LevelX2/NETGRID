@@ -14,8 +14,6 @@ WorkingDirectory=/usr/lib/netgrid-server/release
 ExecStart=/usr/lib/netgrid-server/service-control web
 UMask=0077
 Restart=on-failure
-# Next.js reports a requested SIGTERM as exit code 128 + 15.
-SuccessExitStatus=143
 RestartSec=2s
 RestartPreventExitStatus=75
 KillMode=control-group
