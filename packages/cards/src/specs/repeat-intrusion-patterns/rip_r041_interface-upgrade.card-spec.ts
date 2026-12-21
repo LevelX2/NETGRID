@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put [4] from the bank on Interface Upgrade when it is installed. Use these bits only to pay for installing a deck. If you use any of these bits, replace them from the bank at the start of your next turn. If Interface Upgrade is trashed, trash your deck and all of your non-cybernetic hardware.",
+      "When you install Interface Upgrade, put [4] from the bank on it. Use these credits only to install a deck.\nAt the start of your next turn, replace any spent credits from the bank.\nIf Interface Upgrade is trashed, trash your deck and all your non-cybernetic hardware.",
     localizations: {
       de: {
         title: "Schnittstellenerweiterung",
         rulesText:
-          "Lege bei der Installation [4] aus der Bank auf diese Hardware. Bezahle mit diesen Credits nur die Installation eines Decks. Ersetze verbrauchte Credits zu Beginn deines nächsten Zuges aus der Bank. Wird diese Hardware getrasht, trashe dein Deck und deine gesamte nicht kybernetische Hardware.",
+          "Lege bei der Installation [4] aus der Bank auf diese Hardware. Nutze diese Credits nur zur Installation eines Decks.\nErsetze ausgegebene Credits zu Beginn deines nächsten Zuges aus der Bank.\nWird diese Hardware getrasht, trashe dein Deck und deine gesamte nicht kybernetische Hardware.",
       },
       fr: {
         title: "Mise à niveau de l’interface",

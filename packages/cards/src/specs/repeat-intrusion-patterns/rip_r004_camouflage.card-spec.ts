@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1]: Pass the encountered ice if Camouflage has at least its strength.\n\n[2]: +1 strength.\n\nCamouflage can only use stealth bits and may use them as if it is an icebreaker.",
+      "[1]: Pass the encountered ice if Camouflage has at least its strength.\n\n[2]: +1 strength.\n\nUse only credits from stealth cards to pay for Camouflage. For this purpose, treat it as an icebreaker.",
     capabilityText: [
       { capabilityKey: bypass, actionLabel: "Use stealth to pass or boost" },
     ],

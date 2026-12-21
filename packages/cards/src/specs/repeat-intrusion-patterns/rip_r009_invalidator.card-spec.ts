@@ -15,7 +15,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "If you access an agenda, but cannot score it, you may trash that agenda.",
+      "If you access an agenda but cannot steal it, you may trash it.",
     capabilityText: [
       {
         capabilityKey: trashUnscorable,

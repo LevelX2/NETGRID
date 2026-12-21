@@ -10,11 +10,11 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "After a successful run on R&D, access cards from HQ instead of R&D. Install only after a successful run on HQ this turn.",
+    rulesText: "After a successful run on R&D, access cards from HQ instead of R&D.\nInstall only after a successful run on HQ this turn.",
     localizations: {
       de: {
         title: "Zugriffsumleitung zum HQ",
-        rulesText: "Greife nach einem erfolgreichen Run auf F&E statt auf Karten aus F&E auf Karten aus dem HQ zu. Installiere diese Hardware erst nach einem erfolgreichen HQ-Run in diesem Zug.",
+        rulesText: "Greife nach einem erfolgreichen Run auf F&E statt auf Karten aus F&E auf Karten aus dem HQ zu.\nInstalliere diese Hardware erst nach einem erfolgreichen HQ-Run in diesem Zug.",
       },
       fr: {
         title: "Dérivation d’accès vers le HQ",

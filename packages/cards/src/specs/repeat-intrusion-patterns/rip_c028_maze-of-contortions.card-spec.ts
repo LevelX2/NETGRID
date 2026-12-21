@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ Rest of run: +[1] per break while any icebreaker has a RIP counter.\n\nAfter encounter: 1 RIP counter per icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+      "→ For the rest of the run, each subroutine costs [1] extra to break while any icebreaker has a RIP counter.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Irrgarten der Verrenkungen",

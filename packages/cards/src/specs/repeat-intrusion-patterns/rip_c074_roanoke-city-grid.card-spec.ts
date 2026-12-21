@@ -11,14 +11,14 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Subsidiary fort only.\nA, [1]: Install a card here at normal cost, then roll. 1–2: You may place 1 advancement counter on it if eligible. 6: Trash this grid.\nInstall a region only if you can pay its rez cost. Rez it on install and trash older regions in this fort.",
+      "Subsidiary fort only.\nA, [1]: Install a card here at normal cost, then roll. 1–2: You may place 1 advancement counter on it if eligible. 6: Trash this grid.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
     capabilityText: [{ capabilityKey: capabilityKey("roanoke_install_and_roll"), actionLabel: "Install in this fort and roll" }],
     localizations: {
       de: {
         title: "Stadtnetz von Roanoke",
         capabilityText: [{ capabilityKey: capabilityKey("roanoke_install_and_roll"), actionLabel: "In diesem Fort installieren und würfeln" }],
         rulesText:
-          "Installiere nur in einem Neben-Datenfort.\nA, [1]: Installiere hier eine Karte zu normalen Kosten und würfle. Bei 1–2 darfst du 1 Entwicklungsmarker auf sie legen, falls sie entwickelbar ist. Bei 6 trashe diese Region.\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst. Rezze sie sofort und trashe ältere Regionen hier.",
+          "Installiere nur in einem Neben-Datenfort.\nA, [1]: Installiere hier eine Karte zu normalen Kosten und würfle. Bei 1–2 darfst du 1 Entwicklungsmarker auf sie legen, falls sie entwickelbar ist. Bei 6 trashe diese Region.\n\nRezze eine Region bei der Installation. Installiere eine Region nur, wenn du ihren Rez bezahlen kannst. In jedem Fort darf nur eine Region installiert sein. Trashe ältere Regionen.",
       },
       fr: {
         title: "Réseau de Roanoke",

@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You must expose Admission of Guilt when you install it. If Runner accesses Admission of Guilt, remove all Bad Publicity counters. If you score Admission of Guilt, gain 1 Bad Publicity counter.\nIf the Corp has 7 or more Bad Publicity points, it loses the game, even if it fulfills victory conditions at the same time.",
+      "Expose this agenda when you install it.\nWhen the Runner accesses it, remove all Bad Publicity counters.\nWhen you score this agenda, gain 1 Bad Publicity counter.\nIf the Corp has 7 or more Bad Publicity points, it loses the game, even if it meets the victory conditions at the same time.",
     localizations: {
       de: {
         title: "Schuldeingeständnis",
         rulesText:
-          "Du musst diese Agenda bei der Installation exponieren. Greift der Runner auf sie zu, entferne alle Marker für schlechte Publicity. Wenn du diese Agenda wertest, erhältst du 1 Marker für schlechte Publicity.\nHat die Korp mindestens 7 Punkte schlechte Publicity, verliert sie die Partie, selbst wenn sie gleichzeitig die Siegbedingungen erfüllt.",
+          "Exponiere diese Agenda bei der Installation.\nGreift der Runner darauf zu, entferne alle Marker für schlechte Publicity.\nWenn du diese Agenda wertest, erhältst du 1 Marker für schlechte Publicity.\nHat die Korp mindestens 7 Punkte schlechte Publicity, verliert sie die Partie, selbst wenn sie zugleich die Siegbedingungen erfüllt.",
       },
       fr: {
         title: "Aveu de culpabilité",

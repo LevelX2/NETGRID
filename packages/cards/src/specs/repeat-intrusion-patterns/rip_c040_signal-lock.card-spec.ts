@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ This run: Jack out costs [1] per RIP counter on Runner icebreakers.\n→ End the run.\nAfter encounter: 1 RIP counter per icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+      "→ For the rest of this run, jacking out costs [1] per RIP counter on Runner icebreakers.\n→ End the run.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Signalsperre",

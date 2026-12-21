@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "A, discard a card: If the discarded card is a hardware card, gain bits equal to half its cost to play, rounded up.\nThe Corp may take an action and pay [5] to return Thane Kent, Senior Engineer to the Runner's hand.",
+      "A, discard a card: If the discarded card is a hardware card, gain credits equal to half its cost to play, rounded up.\nThe Corp may take an action and pay [5] to return Thane Kent, Senior Engineer to the Runner's hand.",
     localizations: {
       de: {
         title: "Thane Kent, leitender Ingenieur",

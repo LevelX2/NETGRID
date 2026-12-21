@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [1] when you install ZZ37 Speed Chip Prototype. Put [1] from the bank on ZZ37 Speed Chip Prototype when it is installed. Use this bit only to pay for using killers during runs. If you use the bit, replace it from the bank at the start of your next turn. If any of your programs or hardware is removed from play, trash ZZ37 Speed Chip Prototype.",
+      "When you install ZZ37 Speed Chip Prototype, gain [1] and put [1] from the bank on this card.\nUse this credit only to pay for using killers during runs. If spent, replace it from the bank at the start of your next turn.\nIf any of your programs or hardware leaves play, trash this card.",
     localizations: {
       de: {
         title: "ZZ37-Speedchip-Prototyp",
         rulesText:
-          "Erhalte [1], wenn du diese Hardware installierst. Lege bei der Installation [1] aus der Bank darauf. Nutze diesen Credit nur für den Einsatz von Killern während eines Runs. Verwendest du ihn, ersetze ihn zu Beginn deines nächsten Zuges aus der Bank. Verlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.",
+          "Erhalte bei der Installation dieser Hardware [1] und lege [1] aus der Bank darauf.\nNutze diesen Credit nur für den Einsatz von Killern während eines Runs. Verwendest du ihn, ersetze ihn zu Beginn deines nächsten Zuges aus der Bank.\nVerlässt eines deiner Programme oder eine deiner Hardwarekarten das Spiel, trashe diese Hardware.",
       },
       fr: {
         title: "Prototype de puce accélératrice ZZ37",

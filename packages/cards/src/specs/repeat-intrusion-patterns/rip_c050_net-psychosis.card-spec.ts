@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if Runner is tagged and made at least 2 runs last turn. Give Runner 1 Net-Psychosis counter. At the end of Runner’s turn, if they made fewer runs than they have Net-Psychosis counters, do 1 unpreventable meat damage. Runner may spend an action to trash a program and remove 1 Net-Psychosis counter.",
+      "Play only if the Runner is tagged and made at least 2 runs last turn. Give them 1 Net-Psychosis counter.\nAt the end of their turn, if they made fewer runs than they have such counters, do 1 unpreventable meat damage.\nRunner, 1 action: Trash a program to remove 1 Net-Psychosis counter.",
     localizations: {
       de: {
         title: "Netzpsychose",
         rulesText:
-          "Spiele diese Karte nur, wenn der Runner getaggt ist und in seinem letzten Zug mindestens 2 Runs durchgeführt hat. Gib ihm 1 Netzpsychosemarker. Hat er in seinem Zug weniger Runs durchgeführt, als er Netzpsychosemarker hat, erleidet er am Zugende 1 unverhinderbaren Fleischschaden.\nRunner, 1 Aktion: Trashe ein Programm, um 1 Netzpsychosemarker zu entfernen.",
+          "Spiele diese Karte nur, wenn der Runner getaggt ist und im letzten eigenen Zug mindestens 2 Runs durchgeführt hat. Gib ihm 1 Netzpsychosemarker.\nAm Ende seines Zuges erleidet er 1 unverhinderbaren Fleischschaden, falls er weniger Runs durchgeführt hat, als er Netzpsychosemarker hat.\nRunner, 1 Aktion: Trashe ein Programm, um 1 Netzpsychosemarker zu entfernen.",
       },
       fr: {
         title: "Psychose réseau",

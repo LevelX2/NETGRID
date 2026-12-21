@@ -20,7 +20,7 @@ import {
   HEIGHT,
 } from "../docs/ui-designsets/maintenance-window/frames.mjs";
 import { layoutCardFaces } from "./lib/card-face-layout.mjs";
-import { ruleTextGroups } from "./lib/card-rule-symbols.mjs";
+import { regionRuleNote, ruleTextGroups } from "./lib/card-rule-symbols.mjs";
 import { writeCardFace } from "./lib/corp-card-renderer.mjs";
 import { runnerConsoleKindForCardSpec } from "./lib/runner-program-console.mjs";
 import {
@@ -74,8 +74,8 @@ const subtypeLabels = {
   bbs: ["BBS", "BBS"],
   asset: ["Anlage", "Asset"],
   research: ["Forschung", "Research"],
-  gray_ops: ["Gray Ops", "Gray Ops"],
-  "black ops": ["Black Ops", "Black Ops"],
+  gray_ops: [germanMessages.Cards.classification.subtype.gray_ops, "Gray Ops"],
+  "black ops": [germanMessages.Cards.classification.subtype.black_ops, "Black Ops"],
   transactions: ["Transaktionen", "Transactions"],
   bad_publicity: ["Schlechte Publicity", "Bad Publicity"],
   sysop: ["Sysop", "Sysop"],
@@ -163,6 +163,9 @@ const renderPaths = [
 const sourceHashes = {
   artworkManifest: hash(artwork),
   germanStealthLabel: hash(subtypeLabels.stealth[0]),
+  germanOpsLabels: hash(
+    JSON.stringify([subtypeLabels.gray_ops[0], subtypeLabels["black ops"][0]]),
+  ),
   renderer: hash(await readFile(fileURLToPath(import.meta.url))),
   frames: hash(
     Buffer.concat(
@@ -297,11 +300,13 @@ for (const source of catalog) {
       paragraphs: paragraphs.map((paragraph) => paragraph.replace(/\n/gu, " ")),
       rulesText: text.rulesText,
       flavorText: text.flavorText,
+      ruleNote: regionRuleNote(subtypes, text.rulesText, `${printingId}-${locale}`),
       ruleGroups: paragraphs.map((paragraph) =>
         ruleTextGroups(paragraph, {
           cardTitle: text.title,
           cardType: source.type,
           cardTypeReferences: true,
+          germanRipTerms: locale === "de",
         }),
       ),
       typeLabel,
@@ -324,6 +329,21 @@ for (const source of catalog) {
   );
 }
 
+// The production manifest also contains the separately typeset French edition.
+// Validate that edition before comparing the DE/EN printing with its sources.
+async function printedRecord(card) {
+  const { de, en, fr, title, ...printed } = card;
+  if (!Object.hasOwn(card, "fr")) return { ...printed, title };
+  const { fr: frenchTitle, ...titles } = title;
+  const expected = getPublicCardView(card.cardId).localizations?.fr?.title;
+  assert.ok(expected && frenchTitle === expected, `RIP French title changed: ${card.printingId}`);
+  assert.match(fr.sha256, /^[a-f0-9]{64}$/u);
+  const file = `${imageDirectory}/${card.printingId}-fr-${fr.sha256.slice(0, 16)}.webp`;
+  assert.equal(fr.file, file);
+  assert.equal(hash(await readFile(path.join(imageRoot, file))), fr.sha256, file);
+  return { ...printed, title: titles };
+}
+
 if (checkOnly) {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   const byteCount = await verifyExistingRipFaces(manifest, imageRoot);
@@ -334,7 +354,7 @@ if (checkOnly) {
     "Render sources changed.",
   );
   assert.deepEqual(
-    manifest.cards.map(({ de, en, ...record }) => record),
+    await Promise.all(manifest.cards.map(printedRecord)),
     cards.map(({ record }) => record),
     "CardSpec or printing changed.",
   );
@@ -366,7 +386,8 @@ if (checkOnly) {
   for (const { record } of cards) {
     const prior = previousById.get(record.cardId);
     if (!prior) continue;
-    const { de, en, ...printed } = prior;
+    const { de, en } = prior;
+    const printed = await printedRecord(prior);
     assert.deepEqual(
       printed,
       record,
@@ -378,6 +399,7 @@ if (checkOnly) {
   const launch = () =>
     chromium.launch({
       headless: true,
+      args: ["--mute-audio"],
       ...(process.env.NETGRID_CARD_CHROMIUM_PATH
         ? { executablePath: process.env.NETGRID_CARD_CHROMIUM_PATH }
         : {}),
