@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run on HQ. If run is successful, do not access cards from HQ; instead, treat run as a successful run on R&D.",
+      "Make a run on HQ.\nIf successful, instead of accessing cards from HQ, treat the run as a successful run on R&D.",
     localizations: {
       fr: {
         title: "Accès LDL privé",

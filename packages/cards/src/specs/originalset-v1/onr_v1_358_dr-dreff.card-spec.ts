@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per run on this fort, when Runner passes its last ice or starts a run on it with no ice, you may choose an ice card from HQ. Pay half its rez cost, rounded down, to make Runner encounter it. Runner must pass it for the run to be successful. Trash that ice after the encounter.",
+      "When the Runner passes this fort’s last ice or starts a run here when it has no ice, you may choose ice from HQ.\n\nPay half its rez cost, rounded down. The Runner encounters it and must pass it for the run to succeed. Trash it after the encounter. Use only once per run here.",
     localizations: {
       fr: {
         title: "Dr Dreff",

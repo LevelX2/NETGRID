@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When damage would flatline you, play this instead of an action: prevent it, trash this card and remove all brain damage. Fill your hand to its maximum. Gain [10] and remove all tags at no cost. Forgo your next four actions; forfeit the next 3 agenda points you score.",
+      "When damage would flatline you, play this card at no action cost. Prevent that damage, trash this card and remove all brain damage. Fill your hand to its maximum. Gain [10] and remove all tags at no cost. Forgo your next 4 actions and forfeit the next 3 agenda points you score.",
     localizations: {
       fr: {
         title: "Arasaka vous tient",

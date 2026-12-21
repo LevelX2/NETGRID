@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Look through the top five cards of your stack. Bring one of those cards into your hand, and arrange the rest in any order you choose.",
+      "Look through the top five cards of your stack.\nBring one of those cards into your hand, and arrange the rest in any order you choose.",
     localizations: {
       fr: {
         title: "On n’est jamais mieux servi…",

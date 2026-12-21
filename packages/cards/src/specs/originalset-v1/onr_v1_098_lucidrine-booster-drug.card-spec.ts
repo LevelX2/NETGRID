@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run, and gain [9], which you may use only during that run. After that run is completed, suffer 1 brain damage; this damage cannot be prevented. Then, return to the bank any of the [9] not spent.",
+      "Make a run, and gain [9], which you may use only during that run.\nAfter that run is completed, suffer 1 brain damage; this damage cannot be prevented.\nThen, return to the bank any of the [9] not spent.",
     localizations: {
       fr: {
         title: "Stimulant Lucidrine™",

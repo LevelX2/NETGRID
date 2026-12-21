@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if you liberated any Research agendas this turn. Put a Militech counter on each of your icebreakers. A Militech counter gives the icebreaker it is on +1 strength.",
+      "Play only if you liberated any Research agendas this turn.\nPut a Militech counter on each of your icebreakers.\nA Militech counter gives the icebreaker it is on +1 strength.",
     localizations: {
       fr: {
         title: "Accord avec Militech",

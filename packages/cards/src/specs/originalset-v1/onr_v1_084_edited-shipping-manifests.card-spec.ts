@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run on HQ. If run is successful, and the Corp has any credits when you would access HQ, do not access cards from HQ; instead, the Corp loses [1] and gives you a tag, and you gain [10].",
+      "Make a run on HQ.\nIf the run is successful and the Corp has any credits when you would access HQ, do not access cards from HQ. Instead, the Corp loses [1] and gives you a tag, and you gain [10].",
     localizations: {
       fr: {
         title: "Manifestes d’expédition falsifiés",

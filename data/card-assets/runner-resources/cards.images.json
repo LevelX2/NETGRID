@@ -374,7 +374,7 @@
       "printingId": "onr_v1_155_code-viral-cache",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "155",
-      "printedSpecSHA256": "d4cde080a460a70facaa430a6500d32909031ae4972d8087385a47ddc21ba731",
+      "printedSpecSHA256": "72c9683583d5607cf8f1a0aadb302b55a3077baaa2fb0e6650776e41e3c3a8e6",
       "title": {
         "de": "Viruscode-Cache",
         "en": "Code Viral Cache",
@@ -402,13 +402,13 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_155_code-viral-cache-en-a46bc8c4773eb987.webp",
-        "sha256": "a46bc8c4773eb987b4c6c0318b4614a7abcd0e5d6fa9f225323785961d57f878",
+        "file": "generated-runner-resources/onr_v1_155_code-viral-cache-en-4b8d238e4850c07d.webp",
+        "sha256": "4b8d238e4850c07db8c3e248bd574aca0b0cc7f15fc2b9aefe64fe8d76c54236",
         "layout": {
-          "ruleFont": 33,
+          "ruleFont": 30,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 957.6400000000001,
+          "bottom": 944.1999999999998,
           "limit": 977,
           "lineCount": 7
         }
@@ -423,7 +423,7 @@
       "printingId": "onr_v1_156_corporate-ally",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "156",
-      "printedSpecSHA256": "7558b09947cfc9a9e6f757831fe778fa5e6bef05ea3f35a848ffd4d6a2f90196",
+      "printedSpecSHA256": "676214eb4899dc2fb12f456c15d5c058d8b3b96d02b90d49562bd8f4a232c63e",
       "title": {
         "de": "Konzernverbündeter",
         "en": "Corporate Ally",
@@ -454,13 +454,13 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_156_corporate-ally-en-a7906b2cb9bb9536.webp",
-        "sha256": "a7906b2cb9bb9536fbf6ef144688f80ece3db21288b68e1f87ccfc17bd0d8664",
+        "file": "generated-runner-resources/onr_v1_156_corporate-ally-en-53100fec6cc583d3.webp",
+        "sha256": "53100fec6cc583d30f23d89d61abc32d5241d0358857c91d2fc9b7766346d45b",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 835.4799999999999,
+          "bottom": 852.0399999999998,
           "limit": 977,
           "lineCount": 4
         }
@@ -1031,7 +1031,7 @@
       "printingId": "onr_v1_168_loan-from-chiba",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "168",
-      "printedSpecSHA256": "4cf3f7bfcbda43611e3f5d0e81d9fa34f67edd479135562fb1c22be6232ed790",
+      "printedSpecSHA256": "401188cdc858f3bb7da682f6962cf82c525bb12fdfcb3098c55c4395830153e9",
       "title": {
         "de": "Kredit aus Chiba",
         "en": "Loan from Chiba",
@@ -1059,13 +1059,13 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-en-86627246ea791bf9.webp",
-        "sha256": "86627246ea791bf946bd21ddac471836a68436e9d7f4ff4e7a5bc790c80f9dce",
+        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-en-98d49b68e28bfc72.webp",
+        "sha256": "98d49b68e28bfc72ded445e3c9366c0695a2a8a42c4979a5a95d5147de32ce3b",
         "layout": {
-          "ruleFont": 33,
+          "ruleFont": 32,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 932.23,
+          "bottom": 938.6400000000001,
           "limit": 977,
           "lineCount": 6
         }
@@ -1233,7 +1233,7 @@
       "printingId": "onr_v1_172_quest-for-cattekin",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "172",
-      "printedSpecSHA256": "f70656ea8d7528180a7cef8d7df1bf3a3cad78d318c64261d5921f21c2527390",
+      "printedSpecSHA256": "4e161218a7d4a38550384f0a21846c2e958a31b7fec25aa5a95aa738041a349b",
       "title": {
         "de": "Die Suche nach Cattekin",
         "en": "Quest for Cattekin",
@@ -1263,15 +1263,15 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-en-07c8de90f152fad8.webp",
-        "sha256": "07c8de90f152fad84a122b788304fc363ff3dfb9d271af9fe43a169be46cbcc7",
+        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-en-a987e6bf2130fb77.webp",
+        "sha256": "a987e6bf2130fb773bb8510db5295216e1fdf980e817dcf376fa41dc6171ec4c",
         "layout": {
-          "ruleFont": 35.5,
+          "ruleFont": 32,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 963.5099999999998,
+          "bottom": 973.2,
           "limit": 977,
-          "lineCount": 7
+          "lineCount": 8
         }
       },
       "fr": {
@@ -1738,7 +1738,7 @@
       "printingId": "onr_v1_182_submarine-uplink",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "182",
-      "printedSpecSHA256": "874720576d3f6c1dc0b6d26370806c99e0108da5fd507601160125e22483a4d5",
+      "printedSpecSHA256": "963b27d2d7460e790fc7c9376ccd5c9bcb12f1e83360ef2d87b6075ffa960b7d",
       "title": {
         "de": "U-Boot-Uplink",
         "en": "Submarine Uplink",
@@ -1768,13 +1768,13 @@
         }
       },
       "en": {
-        "file": "generated-runner-resources/onr_v1_182_submarine-uplink-en-3a5f756df65547e7.webp",
-        "sha256": "3a5f756df65547e7bf07c30b8bc75273ec7ec475f42e1067a32f6890e39c9f3d",
+        "file": "generated-runner-resources/onr_v1_182_submarine-uplink-en-72ca37a822e8411f.webp",
+        "sha256": "72ca37a822e8411fcd4216b43a01a072532ccb7c6dc71b105c4910e33927e34f",
         "layout": {
-          "ruleFont": 36,
+          "ruleFont": 31.5,
           "titleFont": 57,
           "typeFont": 33,
-          "bottom": 896.3199999999998,
+          "bottom": 881.52,
           "limit": 977,
           "lineCount": 5
         }

@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [10] and choose up to four cards stored in HQ when you score Data Fort Reclamation. Create a new data fort using the cards chosen. Install the cards one at a time; you may rez them when you install them. Then, return to the bank any of the [10] not spent.",
+      "When you score Data Fort Reclamation, gain [10] and choose up to four cards stored in HQ.\n\nInstall them one at a time in a new data fort. You may rez each as you install it. Then return any of the [10] not spent to the bank.",
     capabilityText: [
       {
         capabilityKey: buildNewRemote,

@@ -1485,8 +1485,8 @@
         "de": "Heimzerstörer™",
         "fr": "Homewrecker™"
       },
-      "printedSpecSHA256": "174cdfe95135f2b7e2e5d13e96fcb4e58a98676d069569a429c81048e956d5ac",
-      "rulesTextSHA256": "45ea86080c2f295869097b62f14ba7dbcd510acbcc0cbf05560b0099c6442b83",
+      "printedSpecSHA256": "cb7d585c2839587f57bcfdc6a6826519ff39a1a83dc3b9b1f5eb66f890a67c69",
+      "rulesTextSHA256": "8560873407e210f6c2082a9f319d62fc6cd02d34df0ce9cf01c450c7315cfbb9",
       "subtypes": [
         "ap",
         "black ice",
@@ -1515,8 +1515,8 @@
         "sha256": "df9cf0e331e7588f937d4e35ee4f7b81562b2980f91ca704eb629e521844eacf"
       },
       "en": {
-        "file": "generated-corporation-ice/onr_v1_248_homewrecker-en-eb56072dcd565568.webp",
-        "sha256": "eb56072dcd565568fcb5e3cdaaa76a5fbe5fbc9df7e7529d88a5d251c7c4ae1d",
+        "file": "generated-corporation-ice/onr_v1_248_homewrecker-en-6c78e5b8f2d33757.webp",
+        "sha256": "6c78e5b8f2d337571d98cfd336a335a85b0a86005fdfbf143151f6df9a62df78",
         "layout": {
           "ruleFont": 36,
           "titleFont": 57,
