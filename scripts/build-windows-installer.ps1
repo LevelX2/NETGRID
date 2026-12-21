@@ -166,7 +166,7 @@ try {
   if (-not (Test-Path -LiteralPath $launcherExecutable -PathType Leaf)) {
     throw "Der selbst enthaltene NETGRID-Launcher fehlt."
   }
-  & node scripts/smoke-windows-launcher.mjs
+  & node scripts/smoke-windows-launcher.mjs --release $ReleaseRoot --installer-input $installerInputRoot
   if ($LASTEXITCODE -ne 0) { throw "Der NETGRID-Launcher hat den isolierten Windows-Smoke nicht bestanden." }
   & $dotnet publish apps/windows/Netgrid.FirstRun/Netgrid.FirstRun.csproj `
     -c Release -r win-x64 --self-contained true $nativeVersionProperty `
