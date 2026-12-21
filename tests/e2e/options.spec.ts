@@ -1,9 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
+  BASE_URL,
   createHumanVsAiGame,
   openApp,
   waitForMatchStartPreferences,
 } from "./helpers/match-flow";
+import { mockDiagnosticAccount } from "./helpers/diagnostic-account";
 import {
   AUDIO_STORAGE_KEY,
   BACKGROUND_MUTE_STORAGE_KEY,
@@ -81,7 +83,8 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   );
   await tabs.nth(2).press("End");
   await expect(tabs.last()).toBeFocused();
-  await area.getByTestId("ai-detail-information-toggle").check();
+  await expect(area.getByTestId("ai-detail-information-toggle")).toHaveCount(0);
+  await expect(area.getByTestId("ai-decision-debug-overlay-toggle")).toHaveCount(0);
   await expect(
     area.getByRole("heading", { name: "NETGRID-Version" }),
   ).toBeVisible();
@@ -107,7 +110,30 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
     "140",
   );
   await tabs.first().press("ArrowLeft");
-  await expect(area.getByTestId("ai-detail-information-toggle")).toBeChecked();
+  await expect(area.getByText("KI-Diagnose auf diesem Gerät")).toHaveCount(0);
+});
+
+test("Nur Admins sehen beide KI-Diagnoseoptionen auf demselben Gerät", async ({
+  page,
+}) => {
+  const switchRole = await mockDiagnosticAccount(page);
+  await page.goto(BASE_URL);
+  await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test admin");
+  await openOptions(page);
+  await page.getByRole("tab", { name: "System", exact: true }).click();
+  const details = page.getByTestId("ai-detail-information-toggle");
+  const debug = page.getByTestId("ai-decision-debug-overlay-toggle");
+  await details.check();
+  await debug.check();
+  await switchRole("user");
+  await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test user");
+  await expect(details).toHaveCount(0);
+  await expect(debug).toHaveCount(0);
+  await expect(page.getByText("KI-Diagnose auf diesem Gerät")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "NETGRID-Version" })).toBeVisible();
+  await switchRole("admin");
+  await expect(details).toBeChecked();
+  await expect(debug).toBeChecked();
 });
 
 test("Tonspuren, Probehören, Stummschaltung und gespeicherte Pegel", async ({
@@ -203,11 +229,16 @@ test("Tonspuren, Probehören, Stummschaltung und gespeicherte Pegel", async ({
 test("System zeigt im Spiel die feste Trace-Regel ohne Spielzugang", async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("netgrid.aiDecisionDebugOverlay.v1", "true");
+  });
   await createHumanVsAiGame(page, "options-in-match", "corp");
+  await expect(page.getByTestId("ai-decision-debug-overlay")).toHaveCount(0);
   await page.getByRole("button", { name: "Optionen öffnen" }).click();
   await page.getByRole("tab", { name: "System", exact: true }).click();
   const area = page.getByRole("tabpanel");
   await expect(area.getByText("Trace-Regel", { exact: true })).toBeVisible();
+  await expect(area.getByText("KI-Diagnose auf diesem Gerät")).toHaveCount(0);
   await expect(area.getByText("Spielzugang", { exact: true })).toHaveCount(0);
   await expect(
     area.getByRole("textbox", { name: "Wiederverbindungslink" }),

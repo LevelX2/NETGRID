@@ -29,6 +29,7 @@ import {
   expectRecentSessionsAreSanitized,
 } from "./helpers/leak-scan";
 import { VIEWPORTS } from "./helpers/viewports";
+import { mockDiagnosticAccount } from "./helpers/diagnostic-account";
 
 function standardDeckName(snapshotId: string): string {
   const deck = deckCatalog.decks.find(
@@ -43,6 +44,28 @@ const corpDeckName = standardDeckName(PRODUCT_DEFAULT_CORP_SNAPSHOT_ID);
 
 test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   test("Startseite und Deckeditor laden nur ihre Katalogdaten", async ({ page }) => {
+    const switchRole = await mockDiagnosticAccount(page);
+    await page.route("**/api/account/decks", (route) => {
+      const request = route.request();
+      if (request.method() === "GET")
+        return route.fulfill({ json: { decks: [], quota: { limit: 50, used: 0, remaining: 50 } } });
+      if (request.method() !== "POST") return route.continue();
+      const now = new Date().toISOString();
+      const deck = {
+        ...request.postDataJSON().deck,
+        deckId: "diagnostic-runner",
+        deckVersion: "1",
+        validationStatus: "needs_revalidation",
+        createdAt: now,
+        updatedAt: now,
+      };
+      return route.fulfill({
+        json: {
+          deck: { cloudDeckId: deck.deckId, deckVersion: 1, deck, validationStatus: deck.validationStatus, createdAt: now, updatedAt: now },
+          quota: { limit: 50, used: 1, remaining: 49 },
+        },
+      });
+    });
     await page.addInitScript(() => {
       localStorage.setItem("netgrid.ai-detail-information.enabled", "true");
     });
@@ -103,6 +126,9 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await page.getByRole("button", { name: "KI-Deckprofil ausklappen" }).click();
     await expect(page.getByTestId("deck-strategy-profile")).toContainText("Diagnose-Testantwort");
     expect(profileRequests).toBe(1);
+    await switchRole("user");
+    await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test user");
+    await expect(page.getByTestId("deck-strategy-profile")).toHaveCount(0);
   });
 
   test("Katalog verwirft eine durch eine neue Suche überholte Anfrage", async ({ page }) => {

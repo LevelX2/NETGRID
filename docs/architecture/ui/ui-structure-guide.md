@@ -136,8 +136,13 @@ ersetzen. Fehler und Wiederholenknöpfe stehen direkt an den betroffenen Daten.
 
 ## KI-Entscheidungen im Spiel
 
-Unter **Optionen → System → KI-Diagnose auf diesem Gerät** öffnet der
-Schalter **KI-Entscheidungen im Spiel** ein verschiebbares Fenster in der
+Nur angemeldete Admins sehen **Optionen → System → KI-Diagnose auf diesem Gerät**.
+Beide Schalter sind gerätebezogen. Für Gäste und normale Konten bleiben
+gespeicherte Einstellungen wirkungslos, auch direkt nach einem Kontowechsel.
+**KI-Analyse von Karten und Decks** zeigt zusätzliche Informationen im
+Katalog und im Deckeditor.
+
+Der Schalter **KI-Entscheidungen im Spiel** öffnet ein verschiebbares Fenster in der
 Partie. Es zeigt den Plan zu Zugbeginn, die nächste vorbereitete Aktion
 und verfügbare Alternativen der aktiven KI. Ihre Hand ist nur in dieser
 privaten Diagnose sichtbar. Die Hand des menschlichen Spielers bleibt
