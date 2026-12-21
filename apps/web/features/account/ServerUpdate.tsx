@@ -4,7 +4,15 @@ import { createContext, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
-import { AccountClientError, accountRequest } from "./account-client";
+import {
+  AccountClientError,
+  accountRequest,
+  type AccountFetch,
+} from "./account-client";
+import {
+  maintenanceAccountFetch,
+  type MaintenanceAccountRequest,
+} from "./maintenance-account-fetch";
 import {
   GithubServerUpdate,
   githubUpdateReasonKey,
@@ -171,9 +179,15 @@ export function UpdateNotice({
 export function ServerUpdate({
   csrfToken,
   visible,
+  standalone = false,
+  request,
+  onDirtyChange,
 }: {
   csrfToken: string;
   visible: boolean;
+  standalone?: boolean;
+  request?: MaintenanceAccountRequest | undefined;
+  onDirtyChange?: ((dirty: boolean) => void) | undefined;
 }) {
   const t = useTranslations("Account.panel.update");
   const locale = useLocale() as AppLocale;
@@ -189,6 +203,21 @@ export function ServerUpdate({
   const acceptedRevision = useRef(-1);
   const operationGeneration = useRef(0);
   const [restricted, setRestricted] = useState(false);
+  const [githubDirty, setGithubDirty] = useState(false);
+  const dirty =
+    visible &&
+    (minutes !== undefined ||
+      choice !== "default" ||
+      date !== "" ||
+      githubDirty);
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
+  const requestRef = useRef(request);
+  requestRef.current = request;
+  const fetcher: AccountFetch = (input, init) =>
+    (requestRef.current ? maintenanceAccountFetch(requestRef.current) : fetch)(
+      input,
+      init,
+    );
   function rejectAccess(reason: unknown) {
     if (
       !(reason instanceof AccountClientError) ||
@@ -214,16 +243,20 @@ export function ServerUpdate({
   useEffect(() => {
     if (!visible) return;
     let active = true;
+    const controller = new AbortController();
     let running = false;
     const poll = async () => {
       if (running || sending.current) return;
       running = true;
       const generation = operationGeneration.current;
       try {
-        const next = await accountRequest<Plan>(fetch, adminPath, {
+        const next = await accountRequest<Plan>(fetcher, adminPath, {
           method: "GET",
           cache: "no-store",
-          signal: AbortSignal.timeout(6000),
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(6000),
+          ]),
         });
         if (active && generation === operationGeneration.current) accept(next);
       } catch (reason) {
@@ -239,7 +272,10 @@ export function ServerUpdate({
           try {
             const status = await fetch("/_netgrid_update/" + id, {
               cache: "no-store",
-              signal: AbortSignal.timeout(3000),
+              signal: AbortSignal.any([
+                controller.signal,
+                AbortSignal.timeout(3000),
+              ]),
             });
             if (!status.ok) throw Error("progress_unavailable");
             const { phase } = await status.json();
@@ -269,17 +305,18 @@ export function ServerUpdate({
     const timer = window.setInterval(poll, 3000);
     return () => {
       active = false;
+      controller.abort();
       window.clearInterval(timer);
     };
   }, [visible]);
   async function send(action: string, params: Record<string, unknown> = {}) {
-    if (!plan || sending.current) return;
+    if (!plan || sending.current) return false;
     setError(null);
     operationGeneration.current++;
     sending.current = true;
     setPending(true);
     try {
-      const data = await accountRequest<Plan>(fetch, adminPath, {
+      const data = await accountRequest<Plan>(fetcher, adminPath, {
         method: "POST",
         headers: { "x-netgrid-csrf": csrfToken },
         body: JSON.stringify({
@@ -288,18 +325,25 @@ export function ServerUpdate({
           commit: plan.commit,
           ...params,
         }),
+        keepalive: true,
         signal: AbortSignal.timeout(10000),
       });
       accept(data);
       if (action === "default") setMinutes(undefined);
+      if (action === "schedule") {
+        setChoice("default");
+        setDate("");
+      }
+      return true;
     } catch (reason) {
-      if (rejectAccess(reason)) return;
+      if (rejectAccess(reason)) return false;
       setError(
         (action === "prepare" || action === "prepareAndSchedule") &&
           reason instanceof AccountClientError
           ? reason.code
           : true,
       );
+      return false;
     } finally {
       sending.current = false;
       setPending(false);
@@ -345,10 +389,12 @@ export function ServerUpdate({
       "failed",
       "rolledBack",
     ].includes(plan.phase);
-  return (
-    <details className="accountSegmentContent">
-      <summary>{t("title")}</summary>
+  const content = (
+    <>
       {offline && <p role="status">{t("retry")}</p>}
+      {!plan && !offline && !restricted && (
+        <p role="status">{t("github.loading")}</p>
+      )}
       {restricted && <p role="alert">{t("github.forbidden")}</p>}
       {error && !restricted && (
         <p role="alert">
@@ -374,6 +420,8 @@ export function ServerUpdate({
             visible={visible}
             blocked={blocked || plan.phase === "scheduled"}
             download={plan.download}
+            fetcher={fetcher}
+            onDirtyChange={setGithubDirty}
             send={send}
           />
           <label>
@@ -492,6 +540,14 @@ export function ServerUpdate({
           </details>
         </div>
       )}
+    </>
+  );
+  return standalone ? (
+    <section className="accountSegmentContent">{content}</section>
+  ) : (
+    <details className="accountSegmentContent">
+      <summary>{t("title")}</summary>
+      {content}
     </details>
   );
 }

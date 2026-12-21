@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
-import { accountRequest, AccountClientError } from "./account-client";
+import {
+  accountRequest,
+  AccountClientError,
+  type AccountFetch,
+} from "./account-client";
 import { githubUpdateTime } from "./server-update-time";
 
 const catalogPath = "/api/account/admin/web-update/catalog";
@@ -113,15 +117,19 @@ export function GithubServerUpdate({
   blocked,
   download,
   send,
+  fetcher = fetch,
+  onDirtyChange,
 }: {
   visible: boolean;
   csrfToken: string;
   blocked: boolean;
   download: UpdateDownload | undefined;
+  fetcher?: AccountFetch;
+  onDirtyChange?: (dirty: boolean) => void;
   send: (
     action: "prepare" | "prepareAndSchedule",
     payload: Record<string, unknown>,
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 }) {
   const t = useTranslations("Account.panel.update.github");
   const shared = useTranslations("Account.panel.update");
@@ -135,6 +143,11 @@ export function GithubServerUpdate({
   const [loading, setLoading] = useState(false);
   const [locked, setLocked] = useState(false);
   const request = useRef<AbortController | null>(null);
+  const requestFetch = useRef(fetcher);
+  requestFetch.current = fetcher;
+  const [edited, setEdited] = useState(false);
+  const dirty = visible && !!selection && edited;
+  useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
   const catalog = snapshot?.channel === channel ? snapshot : undefined;
   const release = catalog?.releases.find((item) => item.id === selection);
@@ -164,7 +177,7 @@ export function GithubServerUpdate({
     setNetworkFailure(false);
     try {
       const result = await accountRequest<Catalog>(
-        fetch,
+        requestFetch.current,
         refresh ? catalogPath : `${catalogPath}?channel=${next}`,
         {
           method: refresh ? "POST" : "GET",
@@ -177,6 +190,7 @@ export function GithubServerUpdate({
             ? {
                 headers: { "x-netgrid-csrf": csrfToken },
                 body: JSON.stringify({ channel: next }),
+                keepalive: true,
               }
             : {}),
         },
@@ -207,10 +221,11 @@ export function GithubServerUpdate({
     return () => request.current?.abort();
   }, [channel, visible]);
 
-  function submit(schedule: boolean) {
+  async function submit(schedule: boolean) {
     if (!release || !canAct) return;
     if (!schedule) {
-      void send("prepare", { packageId: release.id, channel });
+      if (await send("prepare", { packageId: release.id, channel }))
+        setEdited(false);
       return;
     }
     const selectedTime = githubUpdateTime(timing, date);
@@ -229,11 +244,14 @@ export function GithubServerUpdate({
       )
     )
       return;
-    void send("prepareAndSchedule", {
-      packageId: release.id,
-      channel,
-      ...selectedTime,
-    });
+    if (
+      await send("prepareAndSchedule", {
+        packageId: release.id,
+        channel,
+        ...selectedTime,
+      })
+    )
+      setEdited(false);
   }
 
   function displayDate(at: number) {
@@ -311,7 +329,10 @@ export function GithubServerUpdate({
               type="button"
               className="button"
               disabled={loading || blocked}
-              onClick={() => setSelection(newest.id)}
+              onClick={() => {
+                setSelection(newest.id);
+                setEdited(true);
+              }}
             >
               {t("latest", { version: newest.version, build: newest.build })}
             </button>
@@ -326,7 +347,10 @@ export function GithubServerUpdate({
                 catalog.status !== "ready" ||
                 networkFailure
               }
-              onChange={(event) => setSelection(event.target.value)}
+              onChange={(event) => {
+                setSelection(event.target.value);
+                setEdited(true);
+              }}
             >
               <option value="">{t("choose")}</option>
               {catalog.releases.map((item) => (
@@ -376,7 +400,10 @@ export function GithubServerUpdate({
         {t("when")}
         <select
           value={timing}
-          onChange={(event) => setTiming(event.target.value)}
+          onChange={(event) => {
+            setTiming(event.target.value);
+            setEdited(true);
+          }}
         >
           <option value="0">{shared("now")}</option>
           {[15, 30, 60].map((minutes) => (
@@ -393,7 +420,10 @@ export function GithubServerUpdate({
           <input
             type="datetime-local"
             value={date}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={(event) => {
+              setDate(event.target.value);
+              setEdited(true);
+            }}
           />
         </label>
       )}

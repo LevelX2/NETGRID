@@ -55,17 +55,24 @@ Anmeldung lokal: `http://127.0.0.1:3100/maintenance`.
 
 ## Bereichsauswahl und Statusabruf
 
-`/maintenance` prüft zunächst die Maintenance-Sitzung und liest die kompakte
-Backend-Buildkennung über `/health`. Fachliche Wartungsdaten
-werden erst nach Auswahl von „Status“, „Spielerzugänge“ oder „Kartenbilder“
-geladen; „Passwort ändern“ ist ebenfalls direkt erreichbar.
+`/maintenance` prüft zunächst die Maintenance-Sitzung, die verfügbaren
+Serverfunktionen und die kompakte Buildkennung über `/health`. Fachliche
+Wartungsdaten werden erst beim Öffnen des jeweiligen Bereichs abgerufen.
 
-Alle Maintenance-Routen verwenden dasselbe persistente Next-Layout mit
-Navigation, einer Sprachauswahl und gemeinsamen Sicherheitskontrollen.
-Tabwechsel erfolgen clientseitig ohne Dokumentneuladung. Der
-Maintenance-Sitzungscontroller bleibt im Layout; eine Sessionprüfung gehört
-zum Einstieg, nicht zu jedem Tabwechsel. HTTP 401, Abmeldung und
-Passwortänderung entfernen geschützte Inhalte weiterhin unmittelbar.
+Die Bereiche sind einzeln erreichbar: Status, Serverauslastung,
+Serversteuerung, Servermeldung, Spielerkonten, Einladungen und Updates.
+Kartenbilder bleiben ein rein lokaler Bereich. Die Navigation zeigt nur die
+für das gewählte Profil und die bestätigte Sitzung verfügbaren Bereiche.
+Die Server-Endpunkte behalten ihre eigenen Zugriffs- und CSRF-Prüfungen.
+
+Alle Routen verwenden dasselbe Next-Layout mit Navigation, Sprachauswahl und
+Sicherheitskontrollen. Tabwechsel laden das Dokument neu, damit der Browser
+beim Wechsel, Neuladen und Zurückgehen vor ungespeicherten Eingaben warnen
+kann. Die Sitzung wird dabei erneut geprüft; Browser-Formularentwürfe und
+Geheimnisse werden nicht gespeichert. Laufende serverseitige Aktionen werden
+nicht abgebrochen, ihr aktueller Zustand erscheint beim erneuten Öffnen des
+Bereichs. HTTP 401, Abmeldung und Passwortänderung entfernen geschützte Inhalte
+weiterhin unmittelbar.
 Während der anfänglichen Sessionprüfung erscheint nur ein neutraler
 Prüfstatus, kein Anmeldeformular.
 

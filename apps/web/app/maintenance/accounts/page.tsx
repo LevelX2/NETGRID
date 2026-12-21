@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useState, type CSSProperties } from "react";
-import { RegistrationManager } from "../../../features/account/RegistrationManager";
-import { LanBetaAnnouncement } from "../../../features/account/BetaAnnouncement";
-import { Eye, EyeOff, KeyRound, ShieldCheck, Users } from "lucide-react";
+import { BetaAdministration } from "../../../features/account/BetaAdministration";
+import {
+  BetaPlayerAccounts,
+  type BasicBetaAdminAccount,
+} from "../../../features/account/BetaPlayerAccounts";
+import { KeyRound, ShieldCheck, Users } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import {
   MaintenanceReauthenticationDialog,
@@ -11,30 +14,20 @@ import {
   useMaintenanceSession,
 } from "../../maintenance-auth-ui";
 
+import { useMaintenanceDraftGuard } from "../maintenance-draft-guard";
+
 type AccountMode = "invite_only" | "simple" | "protected";
-type ManagedAccount = {
-  accountId: string;
-  loginName: string;
-  displayName: string;
-  status: "active" | "disabled" | "deleted";
-  role: "user" | "admin";
-};
+type ManagedAccount = BasicBetaAdminAccount;
 type AccessPayload = {
-  publicOverviewEnabled?: boolean;
-  invitationMailEnabled?: boolean;
   policy: { mode: AccountMode; source: "configured_default" | "persisted" };
   accounts: ManagedAccount[];
 };
 
 export default function MaintenanceAccountsPage() {
   const t = useTranslations("Maintenance.accounts");
-  const passwordText = useTranslations("Account.panel");
   const auth = useMaintenanceSession();
   const [data, setData] = useState<AccessPayload | null>(null);
   const [passwords, setPasswords] = useState<Record<string, string>>({});
-  const [visiblePasswords, setVisiblePasswords] = useState<
-    Record<string, boolean>
-  >({});
   const [resetPasswords, setResetPasswords] = useState<Record<string, string>>(
     {},
   );
@@ -46,28 +39,38 @@ export default function MaintenanceAccountsPage() {
     run: () => Promise<void>;
   } | null>(null);
 
-  const load = async () => {
+  useMaintenanceDraftGuard(
+    busy ||
+      sensitiveAction !== null ||
+      Object.values(passwords).some(Boolean) ||
+      Object.values(resetPasswords).some(Boolean),
+  );
+
+  const load = async (signal?: AbortSignal) => {
     setError("");
     const response = await auth.request(
       "/api/storage/maintenance/accounts/access-policy",
-      { cache: "no-store" },
+      { cache: "no-store", ...(signal ? { signal } : {}) },
     );
     const payload = (await response.json()) as AccessPayload & {
       error?: { message?: string };
     };
     if (!response.ok)
       throw new Error(payload.error?.message ?? t("loadFailed"));
-    setData(payload);
+    if (!signal?.aborted) setData(payload);
     return payload;
   };
 
   useEffect(() => {
     if (auth.status !== "authenticated") return;
-    void load().catch((loadError) =>
-      setError(
-        loadError instanceof Error ? loadError.message : t("loadFailed"),
-      ),
-    );
+    const request = new AbortController();
+    void load(request.signal).catch((loadError: unknown) => {
+      if (!request.signal.aborted)
+        setError(
+          loadError instanceof Error ? loadError.message : t("loadFailed"),
+        );
+    });
+    return () => request.abort();
     // The authenticated transition is the load boundary. Mutations refresh explicitly.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.status]);
@@ -98,7 +101,6 @@ export default function MaintenanceAccountsPage() {
       if (!response.ok)
         throw new Error(describeError(payload.error, t("changeFailed")));
       setPasswords({});
-      setVisiblePasswords({});
       const refreshed = await load();
       if (refreshed.policy.mode !== mode) throw new Error(t("modeNotSaved"));
       setNotice(t("modeChanged"));
@@ -188,37 +190,21 @@ export default function MaintenanceAccountsPage() {
       <main style={pageShell}>
         <div style={page}>
           <h1 style={heading}>
-            <Users size={24} /> {passwordText("administration")}
+            <Users size={24} aria-hidden="true" /> {t("title")}
           </h1>
           {error && (
             <p role="alert" style={errorBox}>
               {error}
             </p>
           )}
-          {data && (
-            <section style={panel}>
-              <h2>{t("title")}</h2>
-              {data.accounts.map((account) => (
-                <div key={account.accountId} style={accountRow}>
-                  <strong>{account.displayName}</strong>
-                  <span>
-                    {t("loginName")}: {account.loginName}
-                  </span>
-                  <span>
-                    {account.role === "admin"
-                      ? passwordText("admin")
-                      : account.status}
-                  </span>
-                </div>
-              ))}
-            </section>
-          )}
           {auth.csrfToken && (
             <section style={panel} className="accountPanel">
-              <RegistrationManager
-                visible
+              <BetaAdministration
+                section="accounts"
                 csrfToken={auth.csrfToken}
-                mailEnabled={data?.invitationMailEnabled === true}
+                betaEnabled={auth.capabilities?.betaAdmissionEnabled === true}
+                baseAccounts={data?.accounts}
+                request={auth.request}
               />
             </section>
           )}
@@ -261,12 +247,6 @@ export default function MaintenanceAccountsPage() {
         ) : null}
         {busy ? <p role="status">{t("saving")}</p> : null}
 
-        {auth.status === "authenticated" && data?.publicOverviewEnabled && (
-          <section style={panel} className="accountPanel">
-            <LanBetaAnnouncement request={auth.request} />
-          </section>
-        )}
-
         <section style={panel}>
           <h2 style={subheading}>
             <ShieldCheck size={20} /> {t("modeTitle")}
@@ -275,71 +255,84 @@ export default function MaintenanceAccountsPage() {
             {data ? t(`mode.${data.policy.mode}`) : t("loading")}
           </p>
           <p style={muted}>{t("namesHelp")}</p>
-          {activeAccounts.map((account) => (
-            <p key={account.accountId}>
-              <strong>{account.displayName}</strong> · {t("loginName")}:{" "}
-              <code>{account.loginName}</code>
-            </p>
-          ))}
+          {data && (
+            <div className="accountPanel" style={stack}>
+              {data.policy.mode === "protected" ? (
+                <>
+                  <h3 style={subheading}>
+                    <KeyRound size={20} /> {t("passwordsTitle")}
+                  </h3>
+                  <p style={muted}>{t("passwordsHelp")}</p>
+                </>
+              ) : (
+                <p>{t("protectedHelp")}</p>
+              )}
+              <p style={muted}>{t("passwordRequirements")}</p>
+              <BetaPlayerAccounts
+                baseAccounts={data.accounts}
+                busy={busy}
+                renderLocalAction={(accountId) => {
+                  const account = activeAccounts.find(
+                    (row) => row.accountId === accountId,
+                  );
+                  if (!account) return null;
+                  if (data.policy.mode !== "protected")
+                    return (
+                      <MaintenancePasswordInput
+                        aria-label={t("initialPassword", {
+                          name: account.displayName,
+                        })}
+                        autoComplete="new-password"
+                        disabled={busy}
+                        onChange={(event) =>
+                          setPasswords((current) => ({
+                            ...current,
+                            [accountId]: event.target.value,
+                          }))
+                        }
+                        value={passwords[accountId] ?? ""}
+                      />
+                    );
+                  return (
+                    <div style={field}>
+                      <MaintenancePasswordInput
+                        aria-label={t("newPasswordFor", {
+                          name: account.displayName,
+                        })}
+                        autoComplete="new-password"
+                        disabled={busy}
+                        onChange={(event) =>
+                          setResetPasswords((current) => ({
+                            ...current,
+                            [accountId]: event.target.value,
+                          }))
+                        }
+                        placeholder={t("newPassword")}
+                        value={resetPasswords[accountId] ?? ""}
+                      />
+                      <button
+                        disabled={busy || !(resetPasswords[accountId] ?? "")}
+                        onClick={() => {
+                          if (!validatePasswords([account], resetPasswords))
+                            return;
+                          setSensitiveAction({
+                            label: t("resetFor", { name: account.displayName }),
+                            run: () => resetPassword(account),
+                          });
+                        }}
+                        style={button}
+                        type="button"
+                      >
+                        {t("reset")}
+                      </button>
+                    </div>
+                  );
+                }}
+              />
+            </div>
+          )}
           {data && data.policy.mode !== "protected" ? (
             <div style={stack}>
-              <p>{t("protectedHelp")}</p>
-              <p style={muted}>{t("passwordRequirements")}</p>
-              {activeAccounts.map((account) => (
-                <div key={account.accountId} style={field}>
-                  <label htmlFor={`initial-password-${account.accountId}`}>
-                    {t("initialPassword", { name: account.displayName })} ·{" "}
-                    {t("loginName")}: {account.loginName}
-                  </label>
-                  <span style={{ display: "flex", gap: 6, minWidth: 0 }}>
-                    <input
-                      id={`initial-password-${account.accountId}`}
-                      style={{ flex: 1, minWidth: 0 }}
-                      autoComplete="new-password"
-                      disabled={busy}
-                      onChange={(event) =>
-                        setPasswords((current) => ({
-                          ...current,
-                          [account.accountId]: event.target.value,
-                        }))
-                      }
-                      type={
-                        visiblePasswords[account.accountId]
-                          ? "text"
-                          : "password"
-                      }
-                      value={passwords[account.accountId] ?? ""}
-                    />
-                    <button
-                      type="button"
-                      style={button}
-                      disabled={busy}
-                      aria-label={`${passwordText(visiblePasswords[account.accountId] ? "hidePassword" : "showPassword")} · ${account.displayName}`}
-                      title={passwordText(
-                        visiblePasswords[account.accountId]
-                          ? "hidePassword"
-                          : "showPassword",
-                      )}
-                      aria-pressed={
-                        visiblePasswords[account.accountId] === true
-                      }
-                      aria-controls={`initial-password-${account.accountId}`}
-                      onClick={() =>
-                        setVisiblePasswords((current) => ({
-                          ...current,
-                          [account.accountId]: !current[account.accountId],
-                        }))
-                      }
-                    >
-                      {visiblePasswords[account.accountId] ? (
-                        <EyeOff size={18} aria-hidden="true" />
-                      ) : (
-                        <Eye size={18} aria-hidden="true" />
-                      )}
-                    </button>
-                  </span>
-                </div>
-              ))}
               <button
                 disabled={busy || !data}
                 onClick={() => {
@@ -375,56 +368,6 @@ export default function MaintenanceAccountsPage() {
             </div>
           ) : null}
         </section>
-
-        {data?.policy.mode === "protected" ? (
-          <section style={panel}>
-            <h2 style={subheading}>
-              <KeyRound size={20} /> {t("passwordsTitle")}
-            </h2>
-            <p style={muted}>{t("passwordsHelp")}</p>
-            <p style={muted}>{t("passwordRequirements")}</p>
-            {activeAccounts.map((account) => (
-              <div key={account.accountId} style={accountRow}>
-                <div>
-                  <strong>{account.displayName}</strong>
-                  <br />
-                  <span style={muted}>
-                    {t("loginName")}: {account.loginName}
-                  </span>
-                </div>
-                <MaintenancePasswordInput
-                  aria-label={t("newPasswordFor", {
-                    name: account.displayName,
-                  })}
-                  autoComplete="new-password"
-                  disabled={busy}
-                  onChange={(event) =>
-                    setResetPasswords((current) => ({
-                      ...current,
-                      [account.accountId]: event.target.value,
-                    }))
-                  }
-                  placeholder={t("newPassword")}
-                  value={resetPasswords[account.accountId] ?? ""}
-                />
-                <button
-                  disabled={busy || !(resetPasswords[account.accountId] ?? "")}
-                  onClick={() => {
-                    if (!validatePasswords([account], resetPasswords)) return;
-                    setSensitiveAction({
-                      label: t("resetFor", { name: account.displayName }),
-                      run: () => resetPassword(account),
-                    });
-                  }}
-                  style={button}
-                  type="button"
-                >
-                  {t("reset")}
-                </button>
-              </div>
-            ))}
-          </section>
-        ) : null}
       </div>
     </main>
   );
@@ -456,14 +399,6 @@ const panel: CSSProperties = {
 };
 const stack: CSSProperties = { display: "grid", gap: 12 };
 const field: CSSProperties = { display: "grid", gap: 6 };
-const accountRow: CSSProperties = {
-  display: "grid",
-  gridTemplateColumns: "minmax(160px, 1fr) minmax(220px, 1fr) auto",
-  gap: 12,
-  alignItems: "center",
-  padding: "12px 0",
-  borderTop: "1px solid var(--line)",
-};
 const button: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
