@@ -72,7 +72,7 @@ export const cardSpec = {
       de: {
         title: "Wandelwerkzeug",
         rulesText:
-          "[2]: Breche eine Subroutine des zuletzt gewählten ICE-Typs.\n\n[1]: +1 Stärke.\n\n[1], A: Wähle Code Gate, Sentry oder Wall.\n\nWähle auch beim Installieren einen dieser ICE-Typen.",
+          "[2]: Brich eine Subroutine des zuletzt gewählten ICE-Typs.\n\n[1]: +1 Stärke.\n\n[1], A: Wähle Code Gate, Sentry oder Wall.\n\nWähle auch beim Installieren einen dieser ICE-Typen.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("select_breaker_subtype"),

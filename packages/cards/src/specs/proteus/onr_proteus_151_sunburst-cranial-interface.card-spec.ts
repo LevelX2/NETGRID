@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Provides +1 MU and +1 hand size.\n\nPut [1] from the bank on Cranial Interface when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
+      "Provides +1 MU and +1 hand size.\n\nWhen you install Cranial Interface, put [1] from the bank on it. Use this credit only to pay for using icebreakers during runs, except noisy icebreakers. If you use it, replace it from the bank at the start of your next turn.\n\n(Only one deck can be in play at a time. Trash any older decks.)",
     localizations: {
       fr: {
         title: "Interface crânienne Sunburst",

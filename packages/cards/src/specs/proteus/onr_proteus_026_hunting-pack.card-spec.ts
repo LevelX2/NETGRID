@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      'For each rezzed piece of ice installed outside Hunting Pack, Hunting Pack has one subroutine as follows: "*Trace 5-If trace is successful, give Runner a tag."',
+      'For each rezzed piece of ice installed outside Hunting Pack, Hunting Pack has the following subroutine: "*Trace 5 – If successful, give the Runner a tag."',
     localizations: {
       fr: {
         title: "Meute de chasse",

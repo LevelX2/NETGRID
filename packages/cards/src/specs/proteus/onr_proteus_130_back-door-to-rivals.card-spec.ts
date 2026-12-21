@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Base link 2.\n\n[3]: +1 link. Gain [1] whenever you successfully use Back Door to Rivals to avoid a trace.\n\n(Use only one base link card for each trace attempt made against you.)",
+      "[0]: Base link 2.\n\n[3]: +1 link.\n\nGain [1] whenever you successfully use Back Door to Rivals to avoid a trace.\n\n(Use only one base link card for each trace attempt made against you.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trace_base_link_two"),
