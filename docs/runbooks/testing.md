@@ -6,6 +6,10 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
 
 ## Prüftiefe wählen
 
+- Zusammengehörige Änderungen als fachlich vollständiges Paket prüfen.
+  Während der Umsetzung frühe Prüfungen dort einsetzen, wo sie eine konkrete
+  Ursache oder eine unsichere Schnittstelle klären. Nach erfolgreicher Prüfung
+  nur bei weiteren Änderungen oder neuen Befunden erneut testen.
 - Lokal nur die Tests auswählen, die das geänderte Verhalten, die betroffenen
   Schnittstellen und die zugehörigen Fehlerfälle direkt prüfen. Bei einer
   gemeinsamen Exportdatei zählt, welche Exporte sich tatsächlich ändern und

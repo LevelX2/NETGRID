@@ -219,6 +219,20 @@ Regressionstests müssen die fachlich oder technisch garantierte Eigenschaft
 prüfen. Sie dürfen eine bei der Erstellung lediglich beobachtete Ausprägung
 nicht stillschweigend zum Vertrag erklären.
 
+Ein Testfall beschreibt die Ausgangslage, die ausgeführte Handlung und die
+beobachtbare zugesagte Folge. Für eine fachliche Aussage werden erwartete
+Werte aus dem Vertrag oder einer unabhängigen Kontrollrechnung gewonnen.
+Dieselbe produktive Ableitung für Ist und Soll zu verwenden, belegt deren
+Korrektheit nicht. Das bloße Vorhandensein einer ID, eines Textes oder eines
+Feldes ersetzt keine Prüfung des damit zugesagten Verhaltens.
+
+Regressionen sollen den konkreten Fehler auslösen und an der betroffenen
+Schnittstelle sichtbar machen. Ein Darstellungsfehler im Onlinespiel wird
+deshalb auch mit dem tatsächlich übertragenen Angebot und der gerenderten
+Bedienung geprüft. Eine native Engine-Prüfung allein belegt diesen Weg
+nicht. Vorhandene Fachschnittstellen werden dafür wiederverwendet; eine
+zusätzliche Produktionsschicht nur für Tests ist nicht erforderlich.
+
 - Wachsende Kataloge prüfen eine fachlich begründete Mindestmenge und danach
   die Vollständigkeit, Eindeutigkeit und Gültigkeit jedes aktuell enthaltenen
   Eintrags. Eine exakte Anzahl ist nur zulässig, wenn gerade die Kardinalität
