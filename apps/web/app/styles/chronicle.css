@@ -530,22 +530,8 @@
   text-align: left;
   overflow-wrap: anywhere;
   line-height: 1.35;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(-3px);
-  transition:
-    opacity 120ms ease,
-    transform 120ms ease;
-  visibility: hidden;
-  z-index: 40;
-}
-
-body > .chronicleCardTooltip {
+  overflow: auto;
   z-index: var(--z-card-tooltip-overlay);
-}
-
-.chronicleCardTooltip.above {
-  transform: translateY(calc(-100% + 3px));
 }
 
 .chronicleCardTooltip.imageOnly {
@@ -561,6 +547,7 @@ body > .chronicleCardTooltip {
 }
 
 .chronicleCardImageFrame {
+  min-width: 0;
   position: relative;
   display: block;
   border-radius: 6px;
@@ -585,17 +572,6 @@ body > .chronicleCardTooltip {
 .chronicleCardTooltip p {
   margin: 2px 0 0;
   color: var(--text);
-}
-
-.chronicleCardTooltip.visible {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-  visibility: visible;
-}
-
-.chronicleCardTooltip.above.visible {
-  transform: translateY(-100%);
 }
 
 .winner {

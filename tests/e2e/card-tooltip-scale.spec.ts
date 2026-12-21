@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 const webDirectory = new URL("../../apps/web/", import.meta.url);
 const stylesheetUrl = new URL("app/globals.css", webDirectory);
@@ -68,6 +68,59 @@ test.beforeAll(async () => {
   fixtureFiles = bundle.outputFiles;
 });
 
+async function mountFixture(page: Page) {
+  await page.route("**/api/card-images/**", (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="700"><rect width="500" height="700" fill="#224466"/></svg>',
+    }),
+  );
+  await page.setContent(
+    '<base href="http://netgrid.test/"><div id="root"></div>',
+  );
+  await page.addStyleTag({ content: stylesheet });
+  for (const file of fixtureFiles) {
+    if (file.path.endsWith(".css")) await page.addStyleTag({ content: file.text });
+    else await page.addScriptTag({ content: file.text });
+  }
+}
+
+test("Chronik: Vergrößertes Kartenbild bleibt am rechten Rand vollständig sichtbar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 1024 });
+  await mountFixture(page);
+  await page.addStyleTag({
+    content: ".scaleChronicle { position: fixed; top: 62%; right: 12px; }",
+  });
+  await page.getByRole("button", { name: "170%" }).click();
+  const link = page.locator(".scaleChronicle");
+  await link.hover();
+  const tooltip = page.locator(".chronicleCardTooltip.visible");
+  const image = tooltip.locator("img.chronicleCardImage");
+  await expect(image).toBeVisible();
+  await image.evaluate((img: HTMLImageElement) => img.decode());
+  await expect(tooltip).toBeInViewport({ ratio: 1 });
+  await expect(image).toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => {
+    const box = await tooltip.boundingBox();
+    return box!.y + box!.height;
+  }).toBeLessThan((await link.boundingBox())!.y);
+
+  for (const height of [800, 360]) {
+    await page.setViewportSize({ width: 1280, height });
+    await link.hover();
+    await expect(image).toBeVisible();
+    await image.evaluate((img: HTMLImageElement) => img.decode());
+    await expect(tooltip).toBeInViewport({ ratio: 1 });
+    await expect(image).toBeInViewport({ ratio: 1 });
+    await expect.poll(async () => {
+      const box = await tooltip.boundingBox();
+      return box!.x + box!.width;
+    }).toBeLessThan((await link.boundingBox())!.x);
+  }
+});
+
 for (const width of [390, 1280]) {
   for (const [name, triggerSelector, tooltipSelector] of [
     ["Spielbrett", '.rigGroupCards [data-testid="known-card"]', ".cardTooltip.visible"],
@@ -79,20 +132,7 @@ for (const width of [390, 1280]) {
       page,
     }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.route("**/api/card-images/**", (route) =>
-        route.fulfill({
-          contentType: "image/svg+xml",
-          body: '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="700"><rect width="500" height="700" fill="#224466"/></svg>',
-        }),
-      );
-      await page.setContent(
-        '<base href="http://netgrid.test/"><div id="root"></div>',
-      );
-      await page.addStyleTag({ content: stylesheet });
-      for (const file of fixtureFiles) {
-        if (file.path.endsWith(".css")) await page.addStyleTag({ content: file.text });
-        else await page.addScriptTag({ content: file.text });
-      }
+      await mountFixture(page);
       const tooltip = page.locator(tooltipSelector!);
       if (name === "Spielbrett" || name === "Hand") {
         await expect(page.locator(triggerSelector!)).toHaveCSS(
