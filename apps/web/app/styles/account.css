@@ -115,6 +115,29 @@
   max-width: 100%;
 }
 
+.serverUpdate .updatePreferences > div {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 10px;
+}
+
+.serverUpdate .updateFeedback:not(:empty) {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-inline-start: 3px solid var(--accent);
+  background: var(--panel);
+}
+
+.serverUpdate .updateFeedback:empty {
+  margin-block-end: -10px;
+}
+
+.serverUpdate .updateFeedback progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
 .serverUpdate li {
   overflow-wrap: anywhere;
 }
