@@ -174,6 +174,113 @@ describe("Runner encounter remote payoff", () => {
     });
   });
 
+  it("keeps first-success central search order and rejects unaffordable or already-broken offers", () => {
+    const first = legalAction(
+      "costly-break",
+      "runner",
+      "break_subroutine",
+      "Break",
+      { credits: 3 },
+      {
+        source: "costly-breaker",
+        payload: { subroutineIndex: 0, breakerId: "costly-breaker" },
+      },
+    );
+    const second = legalAction(
+      "cheap-break",
+      "runner",
+      "break_subroutine",
+      "Break",
+      { credits: 1 },
+      {
+        source: "cheap-breaker",
+        payload: { subroutineIndex: 1, breakerId: "cheap-breaker" },
+      },
+    );
+    const cont = legalAction(
+      "after-breaks",
+      "runner",
+      "continue_run",
+      "Continue",
+      { credits: 0 },
+      {
+        payload: {
+          encounterContinue: true,
+          encounterWillEndRun: true,
+          unbrokenSubroutineCount: 2,
+        },
+        encounterSubroutineIds: ["first", "second"],
+      },
+    );
+    const lastPayable = {
+      ...second,
+      actionId: "last-payable",
+      source: "other-breaker",
+      costs: [{ credits: 3 }],
+      payload: { subroutineIndex: 1, breakerId: "other-breaker" },
+    };
+    const unaffordable = {
+      ...lastPayable,
+      actionId: "unaffordable",
+      costs: [{ credits: 5 }],
+    };
+    const alreadyBroken = Array.from({ length: 256 }, (_, i) => ({
+      ...first,
+      actionId: `already-broken-${i}`,
+    }));
+    const input = aiInput("runner", [
+      first,
+      second,
+      ...alreadyBroken,
+      lastPayable,
+      unaffordable,
+      cont,
+    ]);
+    const ice = withEffectiveRunQuote(
+      visibleCard("wall", "corp", "ice", {
+        definitionId: 449,
+        rezzed: true,
+      }),
+      {
+        effectiveStrength: 0,
+        subroutines: [
+          { id: "first", type: "end_the_run" },
+          { id: "second", type: "end_the_run" },
+        ],
+      },
+    );
+    input.playerView.traceRulesProfile = "modern_open";
+    input.playerView.own.credits = 7;
+    input.playerView.servers = [server("rd", [ice])];
+    input.playerView.run = {
+      runId: 1,
+      attackedServerId: "rd",
+      phase: "encounter_ice",
+      position: { kind: "ice", serverId: "rd", iceIndex: 0 },
+      encounteredIce: ice,
+      successful: false,
+    };
+    expect(context.breakAccessPathAssessment(input, first)).toMatchObject({
+      canPreserveAccessPath: true,
+      evidence: expect.arrayContaining(["break_credits_after:1"]),
+    });
+    const reversed = {
+      ...input,
+      legalActions: [
+        first,
+        lastPayable,
+        ...alreadyBroken,
+        second,
+        unaffordable,
+        cont,
+      ],
+    };
+    expect(context.breakAccessPathAssessment(reversed, first)).toMatchObject({
+      canPreserveAccessPath: true,
+      evidence: expect.arrayContaining(["break_credits_after:3"]),
+    });
+  });
+
   it("keeps reachable access when a different visible root has a payoff", () => {
     const input = aiInput("runner", []);
     input.playerView.own.credits = 18;

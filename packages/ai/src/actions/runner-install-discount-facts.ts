@@ -118,39 +118,53 @@ export function currentRunnerInstallDiscountQuote(
   const source = input.playerView.own.gripOrHq.find(
     (c) => c.instanceId === action.source,
   );
+  const modifiers = source?.definitionId
+    ? (planningCardByDefinitionId(
+        source.definitionId,
+      )?.engine.modifiers?.flatMap((modifier) =>
+        modifier.kind === "runner_install_cost" &&
+        modifier.operation === "reduce"
+          ? [modifier.appliesTo]
+          : [],
+      ) ?? [])
+    : [];
   if (!q) {
-    if (
-      action.type === "install_card" &&
-      source?.definitionId &&
-      planningCardByDefinitionId(source.definitionId)?.engine.modifiers?.some(
-        (m) => m.kind === "runner_install_cost" && m.operation === "reduce",
-      )
-    )
+    if (action.type === "install_card" && modifiers.length > 0)
       return fail(action);
     return;
   }
-  if (
-    !source?.known ||
-    !source.definitionId ||
-    !planningCardByDefinitionId(source.definitionId)?.engine.modifiers?.some(
-      (m) => m.kind === "runner_install_cost" && m.operation === "reduce",
-    )
-  )
-    return fail(action);
+  const receiverType =
+    q.assumption === "native_source_install_then_known_grip_programs"
+      ? "program"
+      : "hardware";
+  const filters = modifiers.filter(
+    (filter) => filter.cardType === receiverType,
+  );
+  if (!source?.known || !filters.length) return fail(action);
   if (q.complete)
     for (const option of q.options)
       for (const receiver of option.receivers) {
         const card = input.playerView.own.gripOrHq.find(
           (c) => c.instanceId === receiver.cardId,
         );
+        const canonical = card?.definitionId
+          ? planningCardByDefinitionId(card.definitionId)
+          : undefined;
         if (
           !card?.known ||
           card.controller !== "runner" ||
-          (q.assumption === "native_source_install_then_known_grip_programs"
-            ? card.type !== "program"
-            : card.type !== "hardware" ||
-              !card.subtypes?.includes("chip") ||
-              card.subtypes.includes("cybernetics"))
+          card.type !== receiverType ||
+          canonical?.cardType !== receiverType ||
+          !filters.some((filter) => {
+            if (filter.cardType === "program")
+              return filter.fromZone === "grip";
+            const subtypes = canonical.engine.characteristics.subtypes;
+            return (
+              subtypes.includes(filter.requiredSubtype) &&
+              (filter.excludedSubtype === undefined ||
+                !subtypes.includes(filter.excludedSubtype))
+            );
+          })
         )
           return fail(action);
       }

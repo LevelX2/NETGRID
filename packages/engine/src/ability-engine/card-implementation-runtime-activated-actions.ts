@@ -196,8 +196,22 @@ export function pushActivatedCardImplementationActionsForTiming(
     };
     if (
       side === "runner" &&
-      options.canStartRun === false &&
-      ability.effects.some((effect) => effect.kind === "make_run")
+      ability.effects.some((effect) => {
+        if (effect.kind !== "make_run") return false;
+        if (options.canStartRun === false) return true;
+        const { target } = effect;
+        // A run-starting capability cannot offer a fort its execution rejects.
+        // Match the declared physical target, not an access replacement.
+        return !state.corp.servers.some((server) => {
+          const matches =
+            target.kind === "central_server"
+              ? target.server === server.id
+              : (!target.remoteOnly || server.kind === "remote") &&
+                (!target.allowedServers ||
+                  target.allowedServers.some((id) => id === server.id));
+          return matches && deps.canStartRunOnServer(state, server.id);
+        });
+      })
     )
       continue;
     if (

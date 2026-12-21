@@ -1,4 +1,6 @@
 import { visibleInstalledRoot } from "./visible-server-cards";
+import { decisionDerivedValue } from "../decision-derived-cache";
+import { breakerIdForEncounterAction } from "./encounter-action";
 import {
   runnerGeneralCreditsAfterCompletedPath,
   runnerRunPathCreditBudgetAfterEncounter,
@@ -235,6 +237,79 @@ export function createRunnerAccessPathContext(
           : {}),
     };
   };
+
+  const continuationOfferCache = Symbol("runner encounter continuation offers");
+  function continuationOffers(input: AiDecisionInput) {
+    return decisionDerivedValue(input, continuationOfferCache, () => {
+      type Offer = {
+        action: LegalAction;
+        ordinal: number;
+        paymentBreaker: string | undefined;
+      } & (
+        | { parsed: true; indexes: readonly number[] }
+        | { parsed: false; error: unknown }
+      );
+      const byIndex = new Map<number, Offer[]>();
+      const requiringValidation: Offer[] = [];
+      const maintenanceByOffer = new Map<
+        LegalAction,
+        ReturnType<typeof currentMaintenanceBreakFacts>
+      >();
+      for (const [ordinal, action] of input.legalActions.entries()) {
+        if (
+          action.type !== "break_subroutine" ||
+          action.choiceRequirements?.length ||
+          requiresBreakerSourceQuote(input, action)
+        )
+          continue;
+        const binding = {
+          action,
+          ordinal,
+          paymentBreaker: breakerIdForEncounterAction(action),
+        };
+        let indexes: number[];
+        try {
+          indexes = [...dependencies.breakSubroutineIndexesForAction(action)];
+        } catch (error) {
+          // Keep the original error at the point where this node examines
+          // its offer, not an earlier node where the source is consumed.
+          requiringValidation.push({ ...binding, parsed: false, error });
+          continue;
+        }
+        const offer: Offer = { ...binding, parsed: true, indexes };
+        if (
+          action.costs.some(
+            (cost) => cost.maintenanceSourceCardId !== undefined,
+          )
+        )
+          requiringValidation.push(offer);
+        for (const index of indexes) {
+          const offers = byIndex.get(index);
+          if (offers) offers.push(offer);
+          else byIndex.set(index, [offer]);
+        }
+      }
+      return {
+        candidatesFor(indexes: Iterable<number>) {
+          const offers = new Set(requiringValidation);
+          for (const index of indexes) {
+            for (const offer of byIndex.get(index) ?? []) offers.add(offer);
+          }
+          // Preserve original Engine order and therefore the DFS's tie order.
+          return [...offers].sort((a, b) => a.ordinal - b.ordinal);
+        },
+        maintenanceFor(action: LegalAction) {
+          if (!maintenanceByOffer.has(action)) {
+            maintenanceByOffer.set(
+              action,
+              currentMaintenanceBreakFacts(input, action),
+            );
+          }
+          return maintenanceByOffer.get(action);
+        },
+      };
+    });
+  }
 
   const breakAccessPathAssessment = (
     input: AiDecisionInput,
@@ -563,6 +638,7 @@ export function createRunnerAccessPathContext(
         },
       ];
       const visited = new Set<string>();
+      const continuation = continuationOffers(input);
       const compareRemotePayoff = dependencies.isRemoteServerTarget(server.id);
       while (
         pending.length > 0 &&
@@ -602,17 +678,17 @@ export function createRunnerAccessPathContext(
           }
           continue;
         }
-        for (const candidate of input.legalActions) {
-          if (
-            candidate.type !== "break_subroutine" ||
-            candidate.choiceRequirements?.length ||
-            // A current source-removal quote does not certify a later payment
-            // after this search has already changed costs or subroutines.
-            requiresBreakerSourceQuote(input, candidate) ||
-            state.consumedSourceIds.has(candidate.source)
-          )
-            continue;
-          const sourceState = currentMaintenanceBreakFacts(input, candidate);
+        const paymentsByBreaker = new Map<
+          string | undefined,
+          Map<number, RunnerEncounterPaymentProjection>
+        >();
+        const needed = remainingPayment.affordable
+          ? state.remaining
+          : new Set([...state.remaining, ...conditionalEndRunIndexes]);
+        for (const entry of continuation.candidatesFor(needed)) {
+          const { action: candidate, paymentBreaker } = entry;
+          if (state.consumedSourceIds.has(candidate.source)) continue;
+          const sourceState = continuation.maintenanceFor(candidate);
           if (
             candidate.costs.some(
               (cost) => cost.maintenanceSourceCardId !== undefined,
@@ -620,31 +696,39 @@ export function createRunnerAccessPathContext(
             !sourceState
           )
             continue;
-          const indexes =
-            dependencies.breakSubroutineIndexesForAction(candidate);
+          if (!entry.parsed) throw entry.error;
+          const { indexes } = entry;
           if (
-            ![...indexes].some(
-              (index) =>
-                state.remaining.has(index) ||
-                (!remainingPayment.affordable &&
-                  conditionalEndRunIndexes.has(index)),
-            ) ||
-            [...indexes].some((index) => !state.unbroken.has(index))
+            !indexes.some((index) => needed.has(index)) ||
+            indexes.some((index) => !state.unbroken.has(index))
           )
             continue;
-          const payment = spendRunnerEncounterActionCost({
-            input,
-            action: candidate,
-            budget: state.budget,
-            cost: dependencies.actionCreditCost(candidate),
-          });
+          const cost = dependencies.actionCreditCost(candidate);
+          let payments = paymentsByBreaker.get(paymentBreaker);
+          if (!payments) {
+            payments = new Map();
+            paymentsByBreaker.set(paymentBreaker, payments);
+          }
+          let payment = payments.get(cost);
+          if (!payment) {
+            // The quote consumes the exact same ledger for this whole node.
+            // Its other inputs are the paying breaker, action type and cost.
+            payment = spendRunnerEncounterActionCost({
+              input,
+              action: candidate,
+              budget: state.budget,
+              cost,
+            });
+            payments.set(cost, payment);
+          }
           if (!payment.affordable) continue;
+          const broken = new Set(indexes);
           pending.push({
             remaining: new Set(
-              [...state.remaining].filter((index) => !indexes.has(index)),
+              [...state.remaining].filter((index) => !broken.has(index)),
             ),
             unbroken: new Set(
-              [...state.unbroken].filter((index) => !indexes.has(index)),
+              [...state.unbroken].filter((index) => !broken.has(index)),
             ),
             budget: payment.budget,
             commonSource:

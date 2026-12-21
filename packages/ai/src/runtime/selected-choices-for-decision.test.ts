@@ -43,6 +43,80 @@ describe("selectedChoicesForDecision", () => {
     resetResidentPlanPortfolioMemory();
   });
 
+  it("keeps the Coverage target through a reserved-credit Stack install without a replacement pick", () => {
+    const source = "c6le";
+    const option = (
+      instanceId: string,
+      definitionId: number,
+      canInstall: boolean,
+    ) => ({
+      id: `card_${instanceId}`,
+      value: instanceId,
+      label: instanceId,
+      metadata: {
+        optionKind: canInstall
+          ? "installable_with_reserve"
+          : "not_installable_with_reserve",
+      },
+      card: { instanceId, definitionId, known: true, type: "program" as const },
+    });
+    const input = inputWithChoice(
+      {
+        kind: "select_cards",
+        source: `p3_38.search_stack_install:${source}:1068:program:two_reserved_credits:shuffle:7`,
+        sourceCardInstanceId: source,
+        sourceCardDefinitionId: 1068,
+        minSelections: 1,
+        maxSelections: 1,
+        options: [
+          option("c1", 226, true),
+          option("c2", 1042, false),
+          option("c3", 1042, false),
+        ],
+      },
+      { side: "runner" },
+    );
+    input.playerView.timingPoint = "runner_action.main";
+    const action = resolveChoiceActionForInput(input);
+    const original = structuredClone(action);
+    const choose = () =>
+      selectedChoicesForDecision(input, action, unusedDependencies());
+    expect(choose()?.selectedOptionIds).toEqual(["card_c1"]);
+    const bind = (target: number, targetCardInstanceId?: string) =>
+      rememberChoiceExecutor(
+        input,
+        "runner.rig_and_coverage",
+        "recombine-coverage",
+        {
+          kind: "coverage",
+          phase: "search_answer",
+          selectedSearchActionId: "reserved-coverage-search",
+          selectedSearchStateVersion: input.playerView.stateVersion,
+          gap: {
+            requiredRole: "breaker_code_gate",
+            directSearchChoiceBindings: [
+              {
+                actionId: "reserved-coverage-search",
+                sourceCardInstanceId: source,
+                sourceDefinitionId: 1068,
+                targetDefinitionId: target,
+                ...(targetCardInstanceId ? { targetCardInstanceId } : {}),
+              },
+            ],
+          },
+        },
+      );
+    bind(1042);
+    expect(choose()?.selectedOptionIds).toEqual(["card_c2"]);
+    bind(1042, "c3");
+    expect(choose()?.selectedOptionIds).toEqual(["card_c3"]);
+    bind(1042, "missing-copy");
+    expect(choose).toThrow(
+      expect.objectContaining({ code: "invalid_support_graph" }),
+    );
+    expect(action).toEqual(original);
+  });
+
   it("orders two identical AI Boon run-start strength sources without changing the action", () => {
     const firstId = "c1bl";
     const secondId = "c1bm";

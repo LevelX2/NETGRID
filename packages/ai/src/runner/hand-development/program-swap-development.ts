@@ -39,7 +39,13 @@ export function runnerProgramSwapDevelopments(
         duplicateAlreadyInstalled: false,
         affordableOrSupportable: assessment.admitted,
         semanticActionTypes: ["install.card"],
-        actionIds: [action.actionId],
+        // A voluntary swap with an additional, unbound memory sacrifice is
+        // not an executable development route. Keep its rejection evidence.
+        actionIds:
+          !assessment.admitted &&
+          action.payload?.runnerProgramTrashBeforeInstall === true
+            ? []
+            : [action.actionId],
         priorityClass: assessment.admitted ? (f.reinstall ? "P3" : "P4") : "P6",
         value: assessment.admitted
           ? (f.reinstall ? 940 : 160) + assessment.savings
