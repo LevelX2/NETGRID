@@ -316,11 +316,13 @@ window.NetgridBasicDesign = {
         "basic-design-card-search",
       );
       const selectionList = el("div", "basic-selection-list");
+      const selectionHint = options.review ? el("p", "task-subtitle") : null;
       const noMatches = el("p", "task-subtitle");
       noMatches.setAttribute("role", "status");
       const cardPicker = el(
         "div",
         "form-stack",
+        selectionHint,
         field("Karten nach Namen oder Nummer filtern", search),
         selectionList,
         noMatches,
@@ -413,6 +415,15 @@ window.NetgridBasicDesign = {
             ),
           };
         });
+        if (selectionHint) {
+          boxes.sort((a, b) => Number(b.node.checked) - Number(a.node.checked));
+          const selected = boxes.filter((box) => box.node.checked);
+          selectionHint.textContent = !selected.length
+            ? "Keine eindeutige Vorauswahl. Bitte wähle die zu ändernden Karten aus."
+            : selected.length !== options.targetIds.length
+              ? "Ein Teil der genannten Karten fehlt im aktuellen Set. Bitte prüfe die Auswahl."
+              : "Die Vorauswahl stammt aus der Prüfung. Bitte prüfe, welche Karten geändert werden sollen.";
+        }
         filterCards();
       }
       const setField = field("Set", setControl);
@@ -480,8 +491,10 @@ window.NetgridBasicDesign = {
       fillCards();
       updateMode();
       formDialog(
-        "Grunddesign beginnen",
-        "Drei Designperspektiven arbeiten an dieser Auswahl. Deine Direktiven geben die Richtung vor.",
+        options.review ? "Änderung ausarbeiten" : "Grunddesign beginnen",
+        options.review
+          ? "Prüfe die Kartenauswahl und passe die Direktiven bei Bedarf an. Die Umsetzung gibst du später für jeden Entwurf einzeln frei."
+          : "Drei Designperspektiven arbeiten an dieser Auswahl. Deine Direktiven geben die Richtung vor.",
         el(
           "div",
           "form-stack",
@@ -498,7 +511,7 @@ window.NetgridBasicDesign = {
           seedsField,
           directivesField,
         ),
-        "Grunddesign starten",
+        options.review ? "Überarbeitung starten" : "Grunddesign starten",
         async () => {
           if (mode.value === "new") {
             const ideas = seeds.value
@@ -715,7 +728,60 @@ window.NetgridBasicDesign = {
         values.unique ? el("p", "task-subtitle", "Einzigartig") : null,
       );
     }
-    function sketch(card, context, values, elaboration) {
+    function revision(record, order) {
+      if (
+        !order?.edition ||
+        !order.editionSet ||
+        !["cards", "type", "all"].includes(order.scope.selector.kind)
+      )
+        return null;
+      // Use the immutable edition bound to this order, even after a catalog update.
+      const target = order.scope.targets.find((t) => t.id === record.targetId);
+      const before = JSON.parse(target.seed);
+      if (
+        before.id !== record.targetId ||
+        before.setId !== order.editionSet ||
+        before.digest !== target.sourceHash
+      )
+        throw new Error(
+          "Die Ausgangskarte stimmt nicht mit dem Auftrag überein.",
+        );
+      const { numbers, rules } = helpers.cardDetails(before);
+      const draft = record.current.sketch;
+      return el(
+        "div",
+        "basic-revision",
+        el(
+          "section",
+          "basic-proposed-rules",
+          el("h4", "", "Vorher · " + before.title),
+          el("p", "task-subtitle", numbers),
+          el("p", "basic-effect", rules),
+          before.facts.rulesEn
+            ? el(
+                "details",
+                "basic-history-item",
+                el("summary", "", "Englischer Regeltext"),
+                el("p", "basic-effect", before.facts.rulesEn),
+              )
+            : null,
+        ),
+        el(
+          "section",
+          "basic-proposed-rules",
+          el("h4", "", "Entwurf · " + draft.workingTitle),
+          el("p", "task-subtitle", draft.workingValues),
+          draft.proposedRulesText
+            ? el("p", "basic-effect", draft.proposedRulesText)
+            : [
+                el("p", "task-subtitle", "Grundeffekt · Kartentext noch offen"),
+                el("p", "basic-effect", draft.effect),
+              ],
+        ),
+      );
+    }
+    function sketch(card, context, { elaboration, comparison } = {}) {
+      const values = elaboration?.characteristics;
       const key = context + ":" + card.targetId;
       if (card.originalSource) {
         const { sourcePath, location, characteristics, rarity } =
@@ -823,25 +889,27 @@ window.NetgridBasicDesign = {
           ),
           badge(typeNames[card.cardType] ?? card.cardType),
         ),
-        values ? finalizedValues(values) : workingValues(card.workingValues),
-        el(
-          "section",
-          "basic-proposed-rules",
+        comparison ?? [
+          values ? finalizedValues(values) : workingValues(card.workingValues),
           el(
-            "h4",
-            "basic-effect-heading",
-            elaboration
-              ? "Ausgearbeiteter Kartentext"
-              : "Voraussichtlicher Kartentext",
+            "section",
+            "basic-proposed-rules",
+            el(
+              "h4",
+              "basic-effect-heading",
+              elaboration
+                ? "Ausgearbeiteter Kartentext"
+                : "Voraussichtlicher Kartentext",
+            ),
+            cardText
+              ? el("p", "basic-effect", cardText)
+              : el(
+                  "p",
+                  "task-subtitle",
+                  "Noch kein Kartentextentwurf vorhanden.",
+                ),
           ),
-          cardText
-            ? el("p", "basic-effect", cardText)
-            : el(
-                "p",
-                "task-subtitle",
-                "Noch kein Kartentextentwurf vorhanden.",
-              ),
-        ),
+        ],
         el(
           "section",
           "basic-name-rationale",
@@ -1291,17 +1359,24 @@ window.NetgridBasicDesign = {
       );
     }
     function cardView(record) {
+      const orders = sessions().filter((order) =>
+        record.orderIds.includes(order.id),
+      );
+      const currentOrder = orders.find(
+        (order) => order.id === record.currentOrderId,
+      );
+      const ready =
+        record.current &&
+        record.status === "awaiting_approval" &&
+        currentOrder?.status === "awaiting_approval";
       const node = record.current
-        ? sketch(
-            record.current.sketch,
-            "card:" + record.setId,
-            record.approval && record.elaboration?.kind === "card"
-              ? record.elaboration.characteristics
-              : undefined,
-            record.approval && record.elaboration?.kind === "card"
-              ? record.elaboration
-              : undefined,
-          )
+        ? sketch(record.current.sketch, "card:" + record.setId, {
+            elaboration:
+              record.approval && record.elaboration?.kind === "card"
+                ? record.elaboration
+                : undefined,
+            comparison: ready ? revision(record, currentOrder) : null,
+          })
         : el(
             "details",
             "basic-sketch",
@@ -1348,17 +1423,7 @@ window.NetgridBasicDesign = {
           badge(record.setTitle),
         ),
       );
-      const orders = sessions().filter((order) =>
-        record.orderIds.includes(order.id),
-      );
-      const currentOrder = orders.find(
-        (order) => order.id === record.currentOrderId,
-      );
-      if (
-        record.current &&
-        record.status === "awaiting_approval" &&
-        currentOrder?.status === "awaiting_approval"
-      ) {
+      if (ready) {
         const key =
           record.setId + ":" + record.targetId + ":" + record.current.hash;
         const errorKey = record.setId + ":" + record.targetId;
@@ -2158,8 +2223,14 @@ window.NetgridBasicDesign = {
         };
       },
       openStart,
+      openCard,
       previewSketch: (record) =>
-        sketch(record.current.sketch, "recommendation:" + record.setId),
+        sketch(record.current.sketch, "recommendation:" + record.setId, {
+          comparison: revision(
+            record,
+            sessions().find((order) => order.id === record.currentOrderId),
+          ),
+        }),
       openOriginalImport,
       summary,
     };
