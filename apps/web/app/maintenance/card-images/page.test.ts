@@ -1,16 +1,44 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { describe, expect, it, vi } from "vitest";
 import deMaintenanceMessages from "../../../messages/maintenance/de.json";
+import MaintenanceShell from "../maintenance-shell";
 
 const pageSource = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
-const maintenanceSource = readFileSync(
-  new URL("../maintenance-shell.tsx", import.meta.url),
-  "utf8",
-);
+const session = vi.hoisted(() => ({
+  status: "authenticated",
+  internet: false,
+  accountAdmin: true,
+}));
+vi.mock("next/navigation", () => ({ usePathname: () => "/maintenance" }));
+vi.mock("../../maintenance-auth-ui", async () => ({
+  MaintenanceSessionContext: (await import("react")).createContext(null),
+  MaintenanceSecurityControls: () => null,
+  useMaintenanceAuth: () => session,
+}));
+
+function renderNavigation(internet: boolean) {
+  session.internet = internet;
+  return renderToStaticMarkup(
+    createElement(IntlProvider, {
+      locale: "de",
+      timeZone: "UTC",
+      messages: { Maintenance: deMaintenanceMessages },
+      children: createElement(MaintenanceShell, { children: null }),
+    }),
+  );
+}
 
 describe("IMG08 card image maintenance page contract", () => {
-  it("is linked from maintenance and uses the protected card image endpoints", () => {
-    expect(maintenanceSource).toContain('href: "/maintenance/card-images"');
+  it("links card images only in local maintenance navigation", () => {
+    const link = 'href="/maintenance/card-images"';
+    expect(renderNavigation(false)).toContain(link);
+    expect(renderNavigation(true)).not.toContain(link);
+  });
+
+  it("uses the protected card image endpoints", () => {
     expect(pageSource).toContain(
       "/api/storage/maintenance/card-images/imports/preview",
     );
