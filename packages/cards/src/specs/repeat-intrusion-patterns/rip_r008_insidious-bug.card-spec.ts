@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Heimtückischer Bug",
         rulesText:
-          "Lege jedes Mal, wenn du ein ungerezztes ICE passierst, einen Bugmarker darauf. Die Korp kann kein ICE mit mindestens 2 Bugmarkern rezzen.\n\nDie Korp darf alle Virusmarker entfernen, indem sie auf ihre nächsten drei Aktionen verzichtet.",
+          "Lege jedes Mal, wenn du ein ungerezztes ICE passierst, einen Bugmarker darauf. Die Korp kann kein ICE mit mindestens 2 Bugmarkern rezzen.\n\nDie Korp darf alle Virus-Counter entfernen, indem sie auf ihre nächsten drei Aktionen verzichtet.",
       },
       fr: {
         title: "Bug insidieux",

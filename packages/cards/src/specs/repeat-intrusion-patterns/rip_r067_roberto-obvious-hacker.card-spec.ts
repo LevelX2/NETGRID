@@ -13,13 +13,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [1] at the start of each of your turns. Reduce your base link by 2. You may not break a trace subroutine.\n\nThe Corp may trash Roberto, Obvious Hacker by taking an action to spend [2].",
+      "Gain [1] at the start of each of your turns.\nReduce your base link by 2. You may not break a trace subroutine.\n\nThe Corp may trash Roberto, Obvious Hacker by taking an action to spend [2].",
     capabilityText: [{ capabilityKey: corpTrash, actionLabel: "Trash Roberto" }],
     localizations: {
       de: {
         title: "Roberto, unübersehbarer Hacker",
         rulesText:
-          "Erhalte zu Beginn jedes deiner Züge [1]. Senke deinen Basis-Link um 2. Du darfst keine Trace-Subroutine brechen.\n\nDie Korp darf eine Aktion ausgeben und [2] zahlen, um Roberto zu trashen.",
+          "Erhalte zu Beginn deines Zuges [1].\nSenke deinen Basis-Link um 2. Du darfst keine Trace-Subroutine brechen.\n\nDie Korp darf eine Aktion ausgeben und [2] zahlen, um Roberto zu trashen.",
         capabilityText: [{ capabilityKey: corpTrash, actionLabel: "Roberto trashen" }],
       },
       fr: {

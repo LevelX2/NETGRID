@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ 1 Net damage per RIP counter on Runner icebreakers.\n→ End the run.\nAfter encounter: 1 RIP counter per icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
+      "→ 1 Net damage per RIP counter on Runner icebreakers.\n→ End the run.\nAfter the encounter, put 1 RIP counter on each icebreaker used here.\nRunner, 1 action + [1]: Remove 1 RIP counter.",
     localizations: {
       de: {
         title: "Gladiator 2.0",

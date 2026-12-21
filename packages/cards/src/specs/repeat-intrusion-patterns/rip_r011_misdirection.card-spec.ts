@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put [2] from the bank on Misdirection when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. At the start of each run, place [1] on Misdirection from the bit bank.",
+      "When you install Misdirection, put [2] from the bank on it. Use these credits only during runs to pay for using icebreakers that are not noisy.\nAt the start of each run, put [1] from the bank on Misdirection.",
     localizations: {
       de: {
         title: "Ablenkung",
         rulesText:
-          "Lege bei der Installation von Ablenkung [2] aus der Bank darauf. Verwende diese Credits während eines Runs nur für Icebreaker. Auffällige Icebreaker sind davon ausgenommen. Lege zu Beginn jedes Runs [1] aus der Bank darauf.",
+          "Lege bei der Installation von Ablenkung [2] aus der Bank darauf. Nutze diese Credits nur während eines Runs für den Einsatz von Icebreakern. Auffällige Icebreaker sind davon ausgenommen.\nLege zu Beginn jedes Runs [1] aus der Bank auf Ablenkung.",
       },
       fr: {
         title: "Diversion",
