@@ -7759,7 +7759,10 @@ registriert `runner.secure_terminal_win`. Im Verzeichnis `runner/terminal-win/`
 liegen Signalbildung, Signal-/Zustandstypen und Planmodul zusammen. Die
 Signalbildung erkennt dieselben zwei aktuellen Nachweise: das sichtbar leere
 gegnerische Deck mit möglichem EndTurn und die legale sofortige Konversion
-bis zur Agenda-Siegschwelle. Der Plan besitzt P1, die genaue Route und die
+bis zur Agenda-Siegschwelle. Ein im öffentlichen Korp-Wertungsbereich
+nachgewiesener Ersatz für den Pflichtzug mit verfügbarem Zähler verhindert
+den sicheren Siegbeleg. Das gilt auch bei der Revalidierung eines aktiven
+Plans; die reguläre EndTurn-Aktion bleibt davon unberührt. Der Plan besitzt P1, die genaue Route und die
 EndTurn-Begründung für den erzwungenen Pflichtzug. Ein Karteneffekt-EndTurn
 wird dadurch weiterhin nicht zum normalen EndTurn umgedeutet.
 
