@@ -21,7 +21,7 @@ We want groups to run tournaments on their own server, from pairing players each
 
 ## Choose a release and schedule the update
 
-On a [configured Linux server](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/linux-release-output.md#geplante-updates-mit-laufenden-partien), an administrator can already schedule a prepared release and players see a countdown. The administrator currently has to put the release on the server first.
+On a [manually deployed Linux server with the update service](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/linux-release-output.md#geplante-updates-mit-laufenden-partien), an administrator can already schedule a prepared release and players see a countdown. The administrator currently has to put the release on the server first.
 
 We want the whole process to start in the administration screen. For example, an administrator could see that a release is available in the afternoon and schedule it for **22:00** without having to return that evening.
 
@@ -30,4 +30,4 @@ We want the whole process to start in the administration screen. For example, an
 3. Choose **in 15 minutes**, **in two hours** or a specific date and time. Players see the planned interruption. The administrator can reschedule or cancel the update.
 4. At the scheduled time, protect ongoing games, back up the data and apply the update. After restart, check that the server is ready and report the installed version or any problem that needs attention.
 
-[Installation and hosting](Installation.md) · [Back to the guide](Home.md)
+[Installation and hosting](Installation.md) · [Server administration](Server-administration.md) · [Contents](Home.md)
