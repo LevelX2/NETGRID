@@ -555,6 +555,7 @@ export type {
   ApiAiPacingMode,
   ApiAiTurnPresentationState,
   ApiChronicleDeltaMessage,
+  ApiMatchViewDeltaV1,
   ApiClientGameMode,
   ApiConnectionQuality,
   ApiCreateMatchResponse,
@@ -611,6 +612,10 @@ export {
   matchChronicleCursor,
   type MatchChronicleCursor,
 } from "./match-chronicle";
+export {
+  applyMatchViewDeltaV1,
+  buildMatchViewDeltaV1,
+} from "./match-view-delta";
 export {
   CORE_DEMO_DECK_IDS,
   DEMO_DECK_IDS,

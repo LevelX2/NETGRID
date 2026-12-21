@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl/react";
+import type { OverviewSummary } from "../app-shell/ServerOverview";
 import { accountRequest } from "./account-client";
 
 export type BetaArea =
@@ -24,6 +25,7 @@ export type BetaStatus = {
   warningAt?: number | null;
   expiresAt?: number | null;
   serverTime: number;
+  overviewSummary?: OverviewSummary;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
   maintenance: "off" | "drain" | "closed";

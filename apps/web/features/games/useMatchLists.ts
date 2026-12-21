@@ -16,7 +16,7 @@ import {
   shouldRefreshPublicGames,
   type PublicGamesSettings,
 } from "./public-games-model";
-import { loadAccountActiveMatches } from "../account/account-client";
+import { loadVersionedAccountActiveMatches } from "../account/account-client";
 import { usePersistentPreference } from "../settings/usePersistentPreference";
 
 const defaultSettings: PublicGamesSettings = {
@@ -27,6 +27,7 @@ const defaultSettings: PublicGamesSettings = {
 
 export function useMatchLists({
   disconnected,
+  accessBlocked = false,
   accountId,
   sessionId,
   matchId,
@@ -35,6 +36,7 @@ export function useMatchLists({
   activeMatchWorkspace,
 }: {
   disconnected: boolean;
+  accessBlocked?: boolean;
   accountId: string | undefined;
   sessionId: string | undefined;
   matchId: string | undefined;
@@ -68,6 +70,9 @@ export function useMatchLists({
   const activeGamesError =
     owned?.accountId === accountId ? owned?.error : undefined;
   const requestId = useRef(0);
+  const ownRequestId = useRef(0);
+  const publicVersion = useRef<string>(undefined);
+  const ownVersion = useRef<string>(undefined);
   const [recentGameResults, setRecentGameResults] = useState<
     ApiRecentResultEntry[]
   >([]);
@@ -78,39 +83,29 @@ export function useMatchLists({
     string | null
   >(null);
   const refreshOpenLanMatches = async (silent = false) => {
+    if (accessBlocked) return;
     const id = ++requestId.current;
     if (!silent) setOpenLanLoading(true);
     setOpenLanError("");
     try {
-      const [publicList, personal] = await Promise.allSettled([
-        fetchPublicMatches(),
-        accountId ? loadAccountActiveMatches() : undefined,
-      ]);
+      const response = await fetchPublicMatches(publicVersion.current);
       if (id !== requestId.current) return;
-      if (accountId) {
-        setOwned(
-          personal.status === "fulfilled" && personal.value
-            ? { accountId, matches: personal.value.matches }
-            : {
-                accountId,
-                matches: [],
-                error: noticeT("recentGamesLoadFailed"),
-              },
-        );
-      }
-      if (publicList.status === "rejected") throw publicList.reason;
-      const response = publicList.value;
       setServerUnavailable(false);
       if (response.error) {
+        publicVersion.current = undefined;
         setOpenLanMatches([]);
         setOpenLanError(noticeT("publicGamesLoadFailed"));
         setOpenLanUpdatedAt(new Date().toISOString());
         return;
       }
-      setOpenLanMatches(response.matches ?? []);
+      if (!response.unchanged) {
+        publicVersion.current = response.version;
+        setOpenLanMatches(response.matches ?? []);
+      }
       setOpenLanUpdatedAt(new Date().toISOString());
     } catch (error) {
       if (id !== requestId.current) return;
+      publicVersion.current = undefined;
       setServerUnavailable(error instanceof ServerConnectionError);
       setOpenLanMatches([]);
       setOpenLanError(noticeT("publicGamesLoadFailed"));
@@ -119,6 +114,29 @@ export function useMatchLists({
       if (id === requestId.current) setOpenLanLoading(false);
     }
   };
+  const refreshOwnActiveMatches = async () => {
+    if (!accountId || accessBlocked) return;
+    const id = ++ownRequestId.current;
+    try {
+      const result = await loadVersionedAccountActiveMatches(
+        ownVersion.current,
+      );
+      if (id !== ownRequestId.current) return;
+      if (!result.unchanged) {
+        ownVersion.current = result.version;
+        setOwned({ accountId, matches: result.matches ?? [] });
+      }
+    } catch {
+      if (id !== ownRequestId.current) return;
+      ownVersion.current = undefined;
+      setOwned({
+        accountId,
+        matches: [],
+        error: noticeT("recentGamesLoadFailed"),
+      });
+    }
+  };
+
   const refreshRecentGameResults = async () => {
     if (!accountId) {
       setRecentGameResults([]);
@@ -156,46 +174,69 @@ export function useMatchLists({
     setRecentGameResultsUpdatedAt(null);
     setServerUnavailable(false);
     setOwned(undefined);
+    setOpenLanMatches([]);
+    publicVersion.current = undefined;
+    ownVersion.current = undefined;
     requestId.current++;
-  }, [accountId]);
-  useEffect(() => {
-    const visible = shouldRefreshPublicGames({
-      hasActivePlayerView,
-      entryTab,
-      activeMatchWorkspace,
-    });
-    const tab = hasActivePlayerView ? activeMatchWorkspace : entryTab;
-    const checkConnection = disconnected || serverUnavailable;
-    if (
-      !visible &&
-      !checkConnection &&
-      !(
-        accountId &&
-        (tab === "recent" || (!hasActivePlayerView && tab === "play"))
-      )
-    )
-      return;
-    void refreshOpenLanMatches();
-    if (!visible && !checkConnection && tab === "play") {
-      const refresh = () => void refreshOpenLanMatches(true);
-      window.addEventListener("focus", refresh);
-      return () => window.removeEventListener("focus", refresh);
-    }
-    const timer = window.setInterval(() => {
-      void refreshOpenLanMatches(true);
-    }, 7000);
-    return () => {
-      window.clearInterval(timer);
-    };
-  }, [
-    activeMatchWorkspace,
+    ownRequestId.current++;
+  }, [accountId, sessionId, accessBlocked]);
+  const publicVisible = shouldRefreshPublicGames({
     hasActivePlayerView,
     entryTab,
+    activeMatchWorkspace,
+  });
+  const tab = hasActivePlayerView ? activeMatchWorkspace : entryTab;
+  const ownVisible =
+    publicVisible ||
+    tab === "recent" ||
+    (!hasActivePlayerView && tab === "play");
+  useEffect(() => {
+    if (
+      accessBlocked ||
+      (!publicVisible && !disconnected && !serverUnavailable)
+    )
+      return;
+    const refresh = (silent: boolean) => {
+      if (document.visibilityState === "visible")
+        void refreshOpenLanMatches(silent);
+    };
+    const sync = () => refresh(true);
+    refresh(false);
+    const timer = window.setInterval(sync, 15_000);
+    window.addEventListener("online", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("online", sync);
+      document.removeEventListener("visibilitychange", sync);
+      requestId.current++;
+    };
+  }, [
+    publicVisible,
     matchId,
     accountId,
+    sessionId,
+    accessBlocked,
     disconnected,
     serverUnavailable,
   ]);
+  useEffect(() => {
+    if (!accountId || accessBlocked || !ownVisible) return;
+    const sync = () => {
+      if (document.visibilityState === "visible")
+        void refreshOwnActiveMatches();
+    };
+    sync();
+    const timer = window.setInterval(sync, 30_000);
+    window.addEventListener("online", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("online", sync);
+      document.removeEventListener("visibilitychange", sync);
+      ownRequestId.current++;
+    };
+  }, [ownVisible, matchId, accountId, sessionId, accessBlocked]);
   useEffect(() => {
     if (entryTab !== "recent" || hasActivePlayerView || !accountId) return;
     void refreshRecentGameResults();
@@ -214,14 +255,15 @@ export function useMatchLists({
     publicGamesSettings: selection.value,
     setPublicGamesSettings: selection.setValue,
     publicGamesStorageIssues: selection.storageIssues,
-    openLanMatches,
+    openLanMatches: accessBlocked ? [] : openLanMatches,
     refreshOpenLanMatches,
+    refreshOwnActiveMatches,
     openLanLoading,
     openLanError,
     openLanUpdatedAt,
     serverUnavailable,
     activeGamesError,
-    accountActiveMatches,
+    accountActiveMatches: accessBlocked ? [] : accountActiveMatches,
     recentGameResults,
     recentGameResultsLoading,
     recentGameResultsError,

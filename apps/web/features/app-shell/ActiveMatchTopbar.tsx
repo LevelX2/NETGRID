@@ -22,7 +22,7 @@ import {
   type ConnectionState,
 } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
-import { ServerOverview } from "./ServerOverview";
+import { ServerOverview, type OverviewSummary } from "./ServerOverview";
 import type { ReportOptions } from "./ReportIssue";
 import {
   nextChronicleWidth,
@@ -44,6 +44,7 @@ export function ActiveMatchTopbar({
   appStatusLabel,
   privateInternetBeta,
   seatBlocked,
+  overviewSummary,
   accessPanel,
   appIconSrc,
   appWordmarkSrc,
@@ -88,6 +89,7 @@ export function ActiveMatchTopbar({
   appStatusLabel: string;
   privateInternetBeta?: boolean;
   seatBlocked?: boolean;
+  overviewSummary?: OverviewSummary | undefined;
   accessPanel?: ReactNode;
   appIconSrc: string;
   appWordmarkSrc: string;
@@ -271,6 +273,8 @@ export function ActiveMatchTopbar({
         </div>
       ) : null}
       <ServerOverview
+        beta={privateInternetBeta}
+        betaSummary={overviewSummary}
         csrf={
           reportOptions.publicReporting === false
             ? undefined

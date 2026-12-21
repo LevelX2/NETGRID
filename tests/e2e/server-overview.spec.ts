@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { expect, test } from "@playwright/test";
@@ -38,7 +39,7 @@ return <IntlProvider timeZone="Europe/Berlin" locale={locale} messages={messages
 <UpdateDeadline.Provider value={updates ? deadline : null}>
 {active
   ? <ActiveMatchTopbar topbarRef={elementRef} hidden={hidden} {...status} workspace="game" activeMatchIsGame={false} chronicleWidth="wide" appName="NETGRID" appStatusLabel="1234" reportOptions={{csrf:"test"}}/>
-  : <StartScreen {...status} accountActive entryTab="play" reportCsrf="test" lobbyProps={null} brand={{appName:"NETGRID"}} statusLabel="1234" panels={{}} topbarStickyEnabled topbarRef={elementRef} topbarHeightPx={heightPx} colorScheme="dark"/>}
+  : <StartScreen {...status} accountActive onTab={()=>{}} entryTab="games" reportCsrf="test" lobbyProps={null} brand={{appName:"NETGRID",iconSrc:"/brand/netgrid-icon-cyber-v1.png",wordmarkSrc:"/brand/netgrid-wordmark-cyber-v1.749dbd0d16d6.webp"}} statusLabel="1234" panels={{}} topbarStickyEnabled topbarRef={elementRef} topbarHeightPx={heightPx} colorScheme="dark"/>}
 </UpdateDeadline.Provider></IntlProvider>;
 }
 window.renderMatch=(active,hidden=false,updates=false)=>root.render(<Shell active={active} hidden={hidden} updates={updates}/>);
@@ -77,6 +78,9 @@ for (const [locale, messages, width] of [
             body: '<!doctype html><html data-netgrid-server-origin="https://netgrid.test"><body><div id="root"></div></body></html>',
           });
         }
+        if (url.pathname.startsWith("/brand/")) return route.fulfill({
+          path: fileURLToPath(new URL("public" + url.pathname, web)),
+        });
         if (url.pathname === "/health") return route.fulfill({ json: {} });
         if (url.pathname === "/api/account/web-update")
           return route.fulfill({
@@ -89,13 +93,16 @@ for (const [locale, messages, width] of [
             },
           });
         if (url.pathname !== "/api/server/overview") return route.abort();
-        expect(route.request().method()).toBe("POST");
-        expect(route.request().headers()["x-netgrid-csrf"]).toBe("test");
-        const payload = route.request().postDataJSON();
-        expect(payload).toEqual({
-          connectionId: expect.stringMatching(/^[a-f0-9]{32}$/),
-        });
-        connectionIds.push(payload.connectionId);
+        const detail = url.searchParams.get("view") === "detail";
+        expect(route.request().method()).toBe(detail ? "GET" : "POST");
+        if (!detail) {
+          expect(route.request().headers()["x-netgrid-csrf"]).toBe("test");
+          const payload = route.request().postDataJSON();
+          expect(payload).toEqual({
+            connectionId: expect.stringMatching(/^[a-f0-9]{32}$/),
+          });
+          connectionIds.push(payload.connectionId);
+        }
         if (!permitted)
           return route.fulfill({ status: 403, body: "test access closed" });
         if (offline)
@@ -107,9 +114,11 @@ for (const [locale, messages, width] of [
           json: {
             serverTime: 123000,
             announcementOnly,
+            playerCount: 1,
+            versions: { epoch: "fixture", players: 1, history: 1, announcement: 1 },
             selfIndex: 0,
-            players: [{ displayName: "Rin", guest: true, status: "waiting" }],
-            events: [
+            ...(detail && { players: [{ displayName: "Rin", guest: true, status: "waiting" }],
+            history: { mode: "replace", hasOlder: false, events: [
               {
                 id: 1,
                 kind: "matchEnded",
@@ -119,6 +128,7 @@ for (const [locale, messages, width] of [
                 winnerAi: "runner",
               },
             ],
+            } }),
             announcement: {
               text: announcement,
               deadlineAt: 243000,
@@ -144,10 +154,8 @@ for (const [locale, messages, width] of [
               ? "1 player online"
               : "1 joueur en ligne",
       });
-      const panel = page.getByRole("region", {
-        name: messages.ServerOverview.title,
-      });
-      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      let panel = page.locator(".serverOverviewGamesLayout");
+      await expect(trigger).not.toHaveAttribute("aria-expanded");
       await expect(panel).toBeVisible();
       await expect(panel.locator("ol")).toContainText(
         messages.Board.page.runnerAi,
@@ -182,10 +190,13 @@ for (const [locale, messages, width] of [
       if (width > 650) expect(b!.x).toBeGreaterThan(a!.x);
       else expect(b!.y).toBeGreaterThan(a!.y);
       await expect(page.getByRole("alert")).toContainText("QA only");
-      await trigger.click();
-      await expect(panel).toHaveCount(0);
+      if (process.env.NETGRID_CAPTURE_DIR) {
+        await mkdir(process.env.NETGRID_CAPTURE_DIR, { recursive: true });
+        await page.screenshot({ path: process.env.NETGRID_CAPTURE_DIR + `/Seitenrahmen-${locale}.png`, fullPage: true });
+      }
       await expect(page.getByRole("alert")).toBeVisible();
       await page.evaluate("window.renderMatch(true)");
+      panel = page.getByRole("dialog", { name: messages.ServerOverview.title });
       await expect(trigger).toHaveAttribute("aria-expanded", "false");
       await trigger.click();
       await expect(panel).toBeVisible();

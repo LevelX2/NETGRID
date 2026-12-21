@@ -142,7 +142,11 @@ export function UpdateNotice({
         if (active) setOffline(true);
       } finally {
         progress = false;
-        if (active) timer = window.setTimeout(refresh, 5000);
+        if (active) {
+          const until = (previous?.at ?? Infinity) - (Date.now() + offset);
+          const interval = until <= 15_000 ? 1_000 : until <= 120_000 ? 5_000 : 30_000;
+          timer = window.setTimeout(refresh, interval);
+        }
       }
     }
     const clock = window.setInterval(() => setNow(Date.now() + offset), 1000);
