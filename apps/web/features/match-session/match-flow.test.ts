@@ -35,6 +35,8 @@ const io = vi.hoisted(() => ({
   updateSessionRecovery: vi.fn(),
   readLocalStorage: vi.fn(),
   loadRecentSession: vi.fn(),
+  accountMatches: vi.fn(),
+  accountRejoin: vi.fn(),
 }));
 vi.mock("../../lib/client-api", async (original) => ({
   ...(await original<typeof import("../../lib/client-api")>()),
@@ -45,6 +47,11 @@ vi.mock("../../app/session-recovery", async (original) => ({
   ...(await original<typeof import("../../app/session-recovery")>()),
   ...io,
   loadRecentSession: io.loadRecentSession,
+}));
+vi.mock("../account/account-client", async (original) => ({
+  ...(await original<typeof import("../account/account-client")>()),
+  loadAccountActiveMatches: io.accountMatches,
+  rejoinAccountMatch: io.accountRejoin,
 }));
 vi.mock("../../lib/local-storage", () => ({
   readLocalStorage: io.readLocalStorage,
@@ -112,6 +119,7 @@ function setup(
   initial: SessionInfo | null = session,
   view = active,
   canStartNextSeriesGame = true,
+  authenticated = false,
 ) {
   const sessionState = createMatchSessionState();
   const binding = sessionState.setSession(initial);
@@ -139,6 +147,17 @@ function setup(
     selectStartTab,
     feedback: { noticeT, setNotice, localizedUserError: () => "rejected" },
   };
+  const accountBinding = {
+    current: {
+      accountId: authenticated ? "lui-account" : null,
+      csrfToken: "fixture-csrf",
+    },
+  };
+  const requests = createMatchEntryRequests({
+    sessionState,
+    account: () => accountBinding.current,
+    setPending: vi.fn(),
+  });
   const recovery = matchRecovery({
     ...common,
     reconnectSocket,
@@ -149,6 +168,9 @@ function setup(
     setDisplayName: vi.fn(),
     recentSession: null,
     reconnectInFlightRef: { current: false },
+    ...(authenticated
+      ? { accountRecovery: { requests, displayName: "Lui" } }
+      : {}),
   });
   const lifecycle = matchLifecycle({
     ...common,
@@ -166,6 +188,7 @@ function setup(
   });
   return {
     common,
+    accountBinding,
     transitions,
     sessionState,
     sessionRef,
@@ -180,6 +203,77 @@ function setup(
     presentMatchStartLogo,
   };
 }
+
+describe("account-owned startup recovery", () => {
+  it("does not display or reconnect a saved match belonging to another account", async () => {
+    const ui = setup(null, active, true, true);
+    io.loadStoredSession.mockReturnValue(session);
+    io.accountMatches.mockResolvedValue({ matches: [] });
+    await ui.recovery.restoreOnStart(new URL("https://example.invalid"));
+    expect(ui.sessionRef.current).toBeNull();
+    expect(io.accountRejoin).not.toHaveBeenCalled();
+    expect(io.bootstrap).not.toHaveBeenCalled();
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(io.persistSession).not.toHaveBeenCalled();
+    expect(io.clearStoredSession).not.toHaveBeenCalled();
+  });
+
+  it("restores an owned game using the account's current name and new server credentials", async () => {
+    const ui = setup(null, active, true, true);
+    io.loadStoredSession.mockReturnValue(session);
+    io.accountMatches.mockResolvedValue({
+      matches: [{ matchId: session.matchId }],
+    });
+    io.accountRejoin.mockResolvedValue(joined);
+    await ui.recovery.restoreOnStart(new URL("https://example.invalid"));
+    expect(io.accountRejoin).toHaveBeenCalledWith({
+      matchId: session.matchId,
+      csrfToken: "fixture-csrf",
+    });
+    expect(ui.sessionRef.current).toMatchObject({
+      displayName: "Lui",
+      sessionToken: joined.sessionToken,
+    });
+    expect(io.bootstrap).not.toHaveBeenCalled();
+    expect(io.postJson).not.toHaveBeenCalled();
+    expect(ui.reconnectSocket).toHaveBeenCalledOnce();
+  });
+
+  it("leaves stored credentials untouched when ownership cannot be checked", async () => {
+    const ui = setup(null, active, true, true);
+    io.loadStoredSession.mockReturnValue(session);
+    io.accountMatches.mockRejectedValue(new Error("network"));
+    await ui.recovery.restoreOnStart(new URL("https://example.invalid"));
+    expect(ui.sessionRef.current).toBeNull();
+    expect(io.accountRejoin).not.toHaveBeenCalled();
+    expect(ui.setNotice).toHaveBeenCalledWith(de.Notices.recentGamesLoadFailed);
+    expect(io.clearStoredSession).not.toHaveBeenCalled();
+  });
+
+  it("discards a delayed ownership response after an account switch", async () => {
+    const ui = setup(null, active, true, true);
+    io.loadStoredSession.mockReturnValue(session);
+    let resolve!: (value: unknown) => void;
+    io.accountMatches.mockImplementation(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
+    const restore = ui.recovery.restoreOnStart(
+      new URL("https://example.invalid"),
+    );
+    ui.accountBinding.current = {
+      accountId: "levelx2-account",
+      csrfToken: "other-csrf",
+    };
+    resolve({ matches: [{ matchId: session.matchId }] });
+    await restore;
+    expect(ui.sessionRef.current).toBeNull();
+    expect(io.accountRejoin).not.toHaveBeenCalled();
+    expect(io.persistSession).not.toHaveBeenCalled();
+  });
+});
 
 describe("lobby invitation renewal", () => {
   it("ignores an invitation arriving after a session change", async () => {
@@ -877,25 +971,28 @@ describe("shared HTTP and WebSocket view ordering", () => {
     ["series_abandoned", de.Notices.seriesAbandoned],
     ["series_timeout", de.Notices.seriesWonByTimeout],
     ["series_forfeit", de.Notices.seriesWonByForfeit],
-  ] as const)("explains %s when returning the waiting player to setup", (reason, message) => {
-    const ui = setup();
-    ui.sessionState.acceptView(
-      {
-        ...lobbyView(3),
-        matchStatus: "cancelled",
-        lifecycleResult: {
-          reason,
-          status: "cancelled",
-          actorSide: session.side === "runner" ? "corp" : "runner",
-          occurredAt: "2026-12-01T00:05:00Z",
+  ] as const)(
+    "explains %s when returning the waiting player to setup",
+    (reason, message) => {
+      const ui = setup();
+      ui.sessionState.acceptView(
+        {
+          ...lobbyView(3),
+          matchStatus: "cancelled",
+          lifecycleResult: {
+            reason,
+            status: "cancelled",
+            actorSide: session.side === "runner" ? "corp" : "runner",
+            occurredAt: "2026-12-01T00:05:00Z",
+          },
         },
-      },
-      ui.sessionState.captureSession(),
-    );
-    ui.lifecycle.completeLobbyCancellation();
-    expect(ui.setNotice).toHaveBeenLastCalledWith(message);
-    expect(ui.sessionRef.current).toBeNull();
-  });
+        ui.sessionState.captureSession(),
+      );
+      ui.lifecycle.completeLobbyCancellation();
+      expect(ui.setNotice).toHaveBeenLastCalledWith(message);
+      expect(ui.sessionRef.current).toBeNull();
+    },
+  );
   it("returns to setup when the lobby cancellation arrives only over the socket", async () => {
     const ui = setup();
     ui.sessionState.acceptView(lobbyView(2), ui.sessionState.captureSession());

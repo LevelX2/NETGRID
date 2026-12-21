@@ -576,7 +576,6 @@
   "AppShell": {
     "runtimeStatus": {
       "beta": "Geschlossene Beta",
-      "betaBuild": "Geschlossene Beta · Build {number}",
       "watch": "Watch",
       "watchTitle": "Server-Watch ist aktiv; Backend-Änderungen werden automatisch neu geladen.",
       "localChanges": "lokal geändert",
@@ -1229,7 +1228,7 @@
     },
     "resume": {
       "restoreSession": "Sitzung wiederherstellen",
-      "activeLocalSession": "Aktive lokale Sitzung",
+      "activeLocalSession": "Gespeicherte Partie",
       "match": "Match {id}",
       "side": {
         "runner": "Runner",
@@ -2921,7 +2920,7 @@
         "bCorp": "B Korp"
       },
       "signedIn": "Angemeldet",
-      "interrupted": "Verbindung unterbrochen",
+      "interrupted": "Verbindung zur Partie unterbrochen",
       "serverUnavailable": "Server nicht erreichbar"
     }
   },

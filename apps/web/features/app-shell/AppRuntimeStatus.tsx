@@ -51,12 +51,7 @@ export function AppRuntimeStatus({
     <div className="appRuntimeStatus">
       <span className="topbarVersion">{statusLabel}</span>
       {privateInternetBeta ? (
-        <span className="topbarModeBadge">
-          {t(
-            NETGRID_BUILD_INFO.buildNumber === "local" ? "beta" : "betaBuild",
-            { number: NETGRID_BUILD_INFO.buildNumber },
-          )}
-        </span>
+        <span className="topbarModeBadge">{t("beta")}</span>
       ) : null}
       {runtimeMode === "watch" ? (
         <span className="topbarModeBadge watch" title={t("watchTitle")}>

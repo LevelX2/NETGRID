@@ -16,6 +16,12 @@ it("separates a stored session, a visible board and server reachability", () => 
   expect(menuMusicAllowed(true, true)).toBe(false);
   expect(sessionStatus(true, false, "offline", false)?.label).toBe("signedIn");
   expect(sessionStatus(false, false, "offline", false)).toBeNull();
+  expect(sessionStatus(true, false, "connecting", false)?.label).toBe(
+    "signedIn",
+  );
+  expect(sessionStatus(true, false, "offline", true)?.label).toBe(
+    "serverUnavailable",
+  );
   expect(sessionStatus(true, true, "offline", false)?.label).toBe(
     "interrupted",
   );

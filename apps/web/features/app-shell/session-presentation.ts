@@ -7,15 +7,15 @@ export function menuMusicAllowed(
 
 export function sessionStatus(
   signedIn: boolean,
-  hasSession: boolean,
+  hasActiveSession: boolean,
   connection: "online" | "connecting" | "offline",
   serverUnavailable: boolean,
 ) {
-  if (hasSession && connection === "online")
+  if (hasActiveSession && connection === "online")
     return { label: "connected", state: "online" } as const;
   if (serverUnavailable)
     return { label: "serverUnavailable", state: "offline" } as const;
-  if (!hasSession)
+  if (!hasActiveSession)
     return signedIn ? ({ label: "signedIn", state: "online" } as const) : null;
   if (connection === "connecting")
     return { label: "connecting", state: "connecting" } as const;
