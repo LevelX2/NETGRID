@@ -4,11 +4,11 @@
 
 Als Runner greifst du Datenforts an. Als Korp entscheidest du, welche davon du mit ICE schützt und wo du deine Agenden versteckst. NETGRID bringt das klassische Netrunner-Kartenspiel in den Browser. Spiele gegen einen Menschen oder übernimm eine Seite gegen die lokale KI.
 
-**V1.0 · Private Vorabversion**
+**V1.0 · Private Vorabversion** · Bis zum Release sind nur noch Fehlerkorrekturen geplant.
 
 [Windows und LAN](docs/runbooks/windows-release-output.md) · [Privater Linux-Server](docs/runbooks/linux-release-output.md) · [Lokaler Start aus dem Quellcode](#lokaler-start)
 
-![Runner gegen die Korp-KI mit Handkarten, Datenforts und Spielchronik](docs/screenshots/de-runner.jpg)
+![Run auf F&E in Zug 12. Der Runner setzt den Eisbrecher „Wurm“ gegen das ICE „Verstärkter Wall“ ein. Rechts stehen die Kartenvorschau und die Spielchronik.](docs/screenshots/de-runner.jpg)
 
 Spiele lokal als Gast oder lade andere auf deinen privaten Server ein. Die Daten bleiben unter deiner Kontrolle. Speicher- und Replayformate können sich zwischen Versionen ändern.
 
@@ -22,13 +22,17 @@ Spiele lokal als Gast oder lade andere auf deinen privaten Server ein. Die Daten
 - Privater Mehrspielermodus per Einladungslink über Loopback, LAN oder eine kontrollierte private Bereitstellung.
 - Deckbibliothek, Deckeditor, Kartenkatalog, Standarddecks und Deckanleitungen.
 - Match-Lobbys, Bereitschaftsprüfung, Countdown, Chat, Wiederverbindung und Undo-Anfragen.
-- Einzelpartien und Serien mit Seitenwechsel über 2 bis 6 Spiele.
+- Einzelpartien und Serien von 2 bis 6 Spielen mit festen oder wechselnden Seiten.
 - Optionale Spieleruhren und einstellbares KI-Tempo.
 - Live-Zuschauer, Spielhistorie, Statistiken, Chronik und deterministische Replays.
 - Lokale Verwaltung persönlicher Kartenbilder ohne Abhängigkeit von externen Bilddiensten während des Spiels.
 - Kein externes Sprachmodell und kein Cloud-KI-Dienst erforderlich.
 
 ## Spielbetrieb
+
+Als Korp siehst du, was hinter deinem ICE liegt. In dieser Partie schützt du neben HQ und F&E zwei weitere Forts. In Remote 2 hast du gerade den Datenmaurer installiert.
+
+![Korp in Zug 9 mit vier durch ICE geschützten Forts, vier Handkarten und dem Datenmaurer in der Vorschau](docs/screenshots/de-corp.jpg)
 
 ### Regelgeführte Partien
 
@@ -40,7 +44,9 @@ Damit bleiben Spielregeln von Benutzeroberfläche und KI-Entscheidungslogik getr
 
 ### Spielmodi
 
-NETGRID unterstützt:
+Bei der Spielvorbereitung wählst du die Seiten, die Kartensets und die Decks. Hier trittst du als Runner gegen die Korp-KI an.
+
+![Spielvorbereitung gegen die KI mit Seitenwahl, allen sechs Kartensets und je einem Deck für Runner und Korp](docs/screenshots/de-setup.jpg)
 
 - **Mensch gegen Mensch** über einen privaten Beitrittslink.
 - **Mensch gegen KI**, wobei der Mensch Runner oder Korp spielt.
@@ -51,10 +57,7 @@ Mensch-gegen-Mensch-Partien besitzen eine gemeinsame Startlobby mit Deckbereitsc
 
 ### Matchformate und Steuerung
 
-Verfügbare Matchformate sind:
-
-- ein reguläres Regelmatch bis 7 Agendapunkte;
-- eine Serie aus 2 bis 6 Spielen mit wechselnden Seiten.
+Eine reguläre Partie geht bis 7 Agendapunkte. In einer Serie von 2 bis 6 Spielen könnt ihr nach jeder Partie die Seiten wechseln oder mit denselben Seiten und Decks weiterspielen.
 
 Je nach gewähltem Modus unterstützt NETGRID außerdem:
 
@@ -77,7 +80,9 @@ Verdeckte Gebote werden gemeinsam aufgedeckt. Trace-Zahlungen verwenden die norm
 
 ## Integrierte KI
 
-NETGRID enthält eine eigene lokale Spiel-KI. Sie ist keine Anbindung an ein externes Sprachmodell und benötigt weder eine KI-API noch ein Cloudkonto oder eine Internetverbindung.
+Die KI läuft lokal und braucht weder ein Cloudkonto noch eine Internetverbindung. Im Modus **KI gegen KI** kannst du die Partie pausieren und einzelne Aktionen verfolgen. In Zug 20 hat der Runner zwei Programme, einen Speicherchip und fünf Ressourcen installiert.
+
+![Pausierte KI-Partie mit fünf Forts, ausgebautem Rig und dem Eisbrecher Schneeball in der Vorschau](docs/screenshots/de-ai.jpg)
 
 Die KI arbeitet Plan-first:
 
@@ -115,15 +120,13 @@ Eigene KI-Decks werden gegen das ausgewählte Format validiert und dürfen nur K
 
 Proteus hat die aktuellen KI-Readiness-Prüfungen für kontrollierte Karten-Hints, ausgewählte Playtest-Decks, deterministische Simulationen, Replayintegrität und Hidden-Info-Schutz bestanden.
 
-Die weitere KI-Entwicklung konzentriert sich vor allem auf Spielstärke, zusätzliche wiederverwendbare Planlinien und Regressionsabdeckung, nicht auf ein zweites Entscheidungssystem.
-
 ## Karten und Decks
 
 ### Unterstützte Inhalte
 
 Du kannst eines oder mehrere Sets wählen. Der Katalog umfasst das Originalset, Proteus, Classic, Wartungsfenster, Chrysalid Matrix und Repeat Intrusion Patterns. Die Deckauswahl berücksichtigt die gewählten Sets und das Spielformat.
 
-![Katalog mit Kartenillustration, Regeltext und Werten einer Korp-Agenda](docs/screenshots/de-cards.jpg)
+![Der Katalog zeigt den Arenameister mit seinen drei Subroutinen, seiner Stärke und seinen Rezkosten](docs/screenshots/de-cards.jpg)
 
 Kartenspezifische Implementierungsdaten werden über die zentrale `CardSpec`-Architektur gepflegt. Sie ist die Projektquelle für Kartenmetadaten, strukturierte Effekte, Engine-Projektionen und KI-Hints. Für Legalität und Ausführung bleibt die Regel-Engine verantwortlich.
 
@@ -132,6 +135,10 @@ Für Entwicklung und Diagnose existiert ein internes Testkartenset, das im Norma
 ### Kartenkatalog und Deckbibliothek
 
 Der Kartenkatalog im Browser bietet eine durchsuchbare Ansicht des verfügbaren Kartenpools und seiner Kartendaten.
+
+Im Deckeditor kannst du die Karten eines Standarddecks nach Kosten stapeln. So siehst du auf einen Blick, wie viele teure Karten du einplanen musst. Die Deckliste bleibt dabei unverändert.
+
+![Die 52 Karten der Elfenbeinbastion auf zehn Stapeln, darüber die Formatprüfung und rechts die Kartenbibliothek](docs/screenshots/de-decks.jpg)
 
 NETGRID enthält außerdem:
 
