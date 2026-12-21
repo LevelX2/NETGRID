@@ -1,15 +1,5 @@
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
-import type { PlayerView } from "@netgrid/shared";
-
-// The projected gross draw is paid before any potential scoring action.
-// The second term is conditional on the same public draw obligations.
-export function scoringTurns(
-  view: Pick<PlayerView, "own" | "corpMandatoryGrossDrawCount">,
-) {
-  const count = view.corpMandatoryGrossDrawCount;
-  if (count === undefined || !Number.isSafeInteger(count) || count < 1) return;
-  return Math.floor(view.own.stackOrRdCount / count);
-}
+export { scoringTurns } from "../corp/score/score-funding-windows";
 
 // A forfeit intercepts future income only, never the existing pool.
 export function fundingClicks(gap: number, gainDebt: number) {

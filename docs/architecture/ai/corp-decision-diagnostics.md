@@ -1769,31 +1769,41 @@ Pflichtzug möglich ist. Die Rechnung enthält keine freiwillige Restreserve.
 Sie allein bescheinigt weder den Fortbestand der Agenda noch eine legale
 Wertung. Das prüfen die [nativen Abzweigungen](../../../scripts/lib/corp-linear-rez.test.mts).
 
-Für die nächste Änderung sind drei Fälle zu unterscheiden.
+Die [Engine-Projektion](../../../packages/engine/src/game/view/visible-corp-score-continuation-quote.ts)
+und die [Validierung der KI-Eingabe](../../../packages/ai/src/input-dto/corp-card-quotes.ts)
+rechnen Geldklicks mit derselben Einbehaltung wie die tatsächliche
+Gutschrift ab. Vorhandenes Geld bleibt verfügbar. Bei zwei fehlenden Marken,
+drei Klicks und einer offenen Einbehaltung bringt der einzige freie
+Geldklick null Credits. Für die Siegwertung braucht die Corp dann beide
+Credits bereits vor Zugbeginn.
 
-- Ein Stopp kann den sofortigen Runner-Sieg oder den Verlust genau der
-  Agenda verhindern, deren Wertung das Geld dienen sollte. Diese konkrete
-  Wirkung hat Vorrang. Ein bezahlbarer Break oder ein schon wirksamer
-  innerer Stopp kann den Nutzen der Aktivierung reduzieren.
-- Ein Pass kann die eigene Siegwertung vor den nächsten Runner-Zug
-  verlegen. Bei gewöhnlichem Fortschritt zählen zusätzlich die erwarteten
-  gegnerischen Punkte, die Kosten eines weiteren Angriffs, Folgeaktionen
-  und der Zeitpunkt eigener Erträge. Ein Zugriff bedeutet nicht
-  zwangsläufig einen Diebstahl.
-- Wenn beide Wege im selben Zug zur Wertung führen, darf der Reservewert
-  keinen ganzen zusätzlichen Runner-Zug vortäuschen. In der Probe mit drei
-  fehlenden Marken und einem oder zwei Credits gab die bisherige KI vier
-  HQ-Punkte für einen freien Klick preis. Die Wertung blieb im zweiten
-  Folgezug, der Kassenstand danach identisch.
+Für ein installiertes Projekt mit vollständiger Quote veröffentlicht
+[Score](../../../packages/ai/src/corp/score/score-funding-windows.ts) im Run
+zusätzlich das Mindestguthaben, mit dem die Wertung noch im zweiten Folgezug
+finanzierbar ist. Defense vergleicht den frühesten Termin beim Pass mit dem
+Termin nach Aktivierung und weiteren gebundenen Schutzkosten.
+`admission.scoreTiming` zeigt `next`, `second` oder `outside` je Weg. Ein
+fehlender Vergleich ist kein Gleichstand. Der Pass setzt für diese Prüfung
+den günstigsten Fall ohne weitere Ausgabe an.
 
-Zwei Ursachen sind getrennt zu behandeln. Die
-[Engine-Projektion](../../../packages/engine/src/game/view/visible-corp-score-continuation-quote.ts)
-zählt freie Geldklicks bisher brutto. Auch die
-[Validierung der KI-Eingabe](../../../packages/ai/src/input-dto/corp-card-quotes.ts)
-verlangt diese Gleichheit. Bei einer offenen Einbehaltung kann das den
-verfügbaren Betrag überschätzen. Daneben schützt Defense heute auch eine
-schon vor der Zahlung unerreichbare Reserve. Beides liegt vor der linearen
-Gewichtung. Die Diagnose ändert keine Entscheidung.
+- Der Stopp eines sofortigen Runner-Siegs und der Schutz der angegriffenen
+  Wertungsagenda selbst behalten Vorrang.
+- Erreicht der Pass den nächsten Zug, bleibt die dafür nötige Summe geschützt.
+  Erreicht er erst den zweiten, darf die Corp bei einem nachgewiesenen Stopp
+  mit gefährdeten Punkten die niedrigere Reserve nutzen, wenn sie den
+  zweiten Termin und weitere Schutzansprüche wahrt. Liegen beide Wege
+  außerhalb des Horizonts, gibt der Vergleich kein Geld frei.
+- In der HQ-Probe mit vier gefährdeten Punkten, drei fehlenden Marken und
+  einem oder zwei Credits stoppt die Corp jetzt den Zugriff. Beide Wege
+  erreichen die Wertung im zweiten Folgezug. Bei drei Credits ermöglicht
+  der Pass die frühere Wertung. Bei vier bleibt sie auch nach Aktivierung
+  erreichbar. Die [nativen Prüfungen](../../../packages/ai/src/corp/defense/score-rez-timing.native.test.ts)
+  binden diese Entscheidungen an Plan, Schritt und die aktuelle Aktion.
+
+Offen bleibt die strategische Abwägung zwischen einer früheren gewöhnlichen
+Wertung und abgegebenen Punkten. Die Zeitrechnung allein bestimmt weder
+den Wert eines weiteren Runner-Zugs noch die Wahrscheinlichkeit eines
+späteren Diebstahls.
 
 ```powershell
 node --import tsx --test scripts/lib/corp-linear-rez.test.mts

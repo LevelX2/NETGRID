@@ -156,6 +156,7 @@ export function inspectIceOffer(input: AiDecisionInput) {
     admission: reserve
       ? {
           preserved: reserve.preservesReserve,
+          scoreTiming: reserve.scoreTiming ?? null,
           required: reserve.requiredCreditsAfterRez,
           reason: reserve.opportunity.reason,
           unknown: reserve.opportunity.unknownServerIds,

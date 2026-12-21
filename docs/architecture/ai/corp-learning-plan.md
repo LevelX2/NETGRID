@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Beim [ICE im laufenden Run](corp-decision-diagnostics.md#ice-aktivieren-oder-zugriff-zulassen) zuerst den tatsächlich verfügbaren Ertrag künftiger Geldklicks in Engine und KI-Eingabe abgleichen. Dann in Defense beide Wertungstermine vergleichen, bevor eine Reserve die Aktivierung ausschließt. Siegchancen und gewöhnlichen Fortschritt getrennt prüfen. Der unabhängige Testsatz bleibt geschlossen. |
+| Was steht jetzt an? | Beim [ICE im laufenden Run](corp-decision-diagnostics.md#ice-aktivieren-oder-zugriff-zulassen) sind Nettoertrag und Wertungstermine für einfache Zahlungen geprüft. Als Nächstes bei tatsächlich früherer **gewöhnlicher** Wertung den eigenen Vorsprung gegen erwartete gegnerische Punkte, weitere Angriffe und den früheren Wertungsertrag abwägen. Kontrollfall bleibt die sichere eigene Siegwertung. Der unabhängige Testsatz bleibt geschlossen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
