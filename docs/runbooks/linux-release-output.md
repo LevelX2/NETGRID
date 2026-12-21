@@ -71,7 +71,9 @@ StateHashes bei wiederholter Simulation, HTTP- und WebSocket-Origin, Adminzugrif
 Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
 Der Kontotest verwendet einen Testadministrator und fünf Einmalcodes.
 Er prüft die zweite Einlösung, eine falsche Anmeldung, parallele Verbindungen,
-den Wechsel der Sitzung und die Abmeldung mit anderen aktiven Konten.
+die getrennte Abmeldung zweier Geräte und den Fortbestand fremder Sitzungen.
+Die Simulation verwendet ein angemeldetes Spielerkonto mit Beta-Platz.
+Der Test prüft auch die Ablehnung einer fremden Origin und einer fehlenden Sitzung.
 Er beendet seine Dienste und entfernt seine Testdaten. Nach erfolgreicher
 Prüfung das Archiv und die Prüfsumme getrennt vom Buildordner aufbewahren.
 
@@ -579,9 +581,10 @@ auch bei deaktivierter Automatik. Die [Bereinigung](netgrid-cleanup.md)
 läuft unabhängig von der Anmeldung. Die Anmeldung lädt das
 NETGRID-Logo und die vorhandene Startgrafik über eigene Bildpfade.
 
-Ab Build `11721` ersetzt eine erfolgreiche Passwortanmeldung im Profil
-`private_internet` die bisherigen Sitzungen desselben Spielerkontos.
-Eine falsche Eingabe lässt bestehende Sitzungen unverändert. Tabs im selben
+In Beta 1 erlaubt das Profil `private_internet` mehrere angemeldete Geräte
+pro Konto. Sie teilen sich einen Spielplatz. Die Abmeldung auf einem Gerät
+beendet dessen Sitzung und die zugehörigen WebSockets. Die übrigen Geräte
+bleiben angemeldet. Eine falsche Eingabe lässt bestehende Sitzungen unverändert. Tabs im selben
 Browserprofil teilen sich das Cookie. Die Abmeldung im Profil führt zur
 Anmeldeseite und benachrichtigt andere Tabs. Offene Seiten prüfen die
 Sitzung auch bei Fokus und alle 15 Sekunden. Hintergrundtabs können

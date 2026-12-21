@@ -328,16 +328,24 @@ async function verifyPrivateSessions(server, password) {
     console.log("INVITE_ADMIN_OK");
     assert.equal(a.readyState, WebSocket.OPEN);
     assert.equal(b.readyState, WebSocket.OPEN);
-    const [, , next] = await Promise.all([
+    const next = await session(await login(password));
+    assert.ok(next.cookie !== admin.cookie);
+    const current = await open(next);
+    assert.equal(await status(admin), 200);
+    assert.equal(a.readyState, WebSocket.OPEN);
+    assert.equal(b.readyState, WebSocket.OPEN);
+    assert.equal((await backend("cleanup/policy", next, edit)).status, 403);
+    const [, , firstLogout] = await Promise.all([
       closed(a),
       closed(b),
-      login(password).then(session),
+      post("logout", {}, admin),
     ]);
+    assert.equal(firstLogout.status, 200);
     assert.equal(await status(admin), 401);
     assert.equal(await status(next), 200);
     assert.equal((await backend("summary", admin)).status, 401);
-    assert.equal((await backend("cleanup/policy", next, edit)).status, 403);
-    const current = await open(next);
+    assert.equal((await backend("summary", next)).status, 200);
+    assert.equal(current.readyState, WebSocket.OPEN);
     const [, logout] = await Promise.all([
       closed(current),
       post("logout", {}, next),
@@ -348,7 +356,18 @@ async function verifyPrivateSessions(server, password) {
       assert.equal(await status(auth), 200);
       assert.equal(socket.readyState, WebSocket.OPEN);
     }
-    console.log("PRIVATE_SESSIONS_OK 5 invites, 2 tabs, replacement, logout");
+    console.log(
+      "PRIVATE_SESSIONS_OK 5 invites, 2 tabs, 2 devices, isolated logout",
+    );
+    const player = players[0].auth;
+    const seat = await post(
+      "beta",
+      { action: "join", connectionId: "linux-smoke-player" },
+      player,
+    );
+    assert.equal(seat.status, 200);
+    assert.equal((await seat.json()).state, "seated");
+    return player;
   } finally {
     for (const socket of sockets) socket.terminate();
   }
@@ -471,16 +490,23 @@ try {
   );
   assert.equal(await handshake(server, foreign), 403);
   assert.equal(await handshake(server, origin), 401);
-  await verifyPrivateSessions(server, password);
-  const simulation = (from) =>
+  const player = await verifyPrivateSessions(server, password);
+  const simulation = (from, auth) =>
     fetch(server + "/api/simulations/ai-vs-ai", {
       method: "POST",
-      headers: { "content-type": "application/json", origin: from },
+      headers: {
+        "content-type": "application/json",
+        origin: from,
+        ...(auth
+          ? { cookie: auth.cookie, "x-netgrid-csrf": auth.csrfToken }
+          : {}),
+      },
       body: JSON.stringify({ seed: "release-product-smoke", maxActions: 12 }),
       signal: AbortSignal.timeout(60000),
     });
-  assert.equal((await simulation(foreign)).status, 403);
-  const response = await simulation(origin);
+  assert.equal((await simulation(foreign, player)).status, 403);
+  assert.equal((await simulation(origin)).status, 401);
+  const response = await simulation(origin, player);
   assert.equal(response.status, 200);
   const result = await response.json();
   assert.equal(result.mode, "ai_vs_ai");
@@ -488,7 +514,7 @@ try {
   assert.equal(result.summary.replayOk, true);
   assert.equal(result.summary.runtimeFailures.length, 0);
   assert.match(result.summary.finalStateHash, /^fnv1a:/);
-  const repeat = await simulation(origin);
+  const repeat = await simulation(origin, player);
   assert.equal(repeat.status, 200);
   assert.equal(
     (await repeat.json()).summary.finalStateHash,

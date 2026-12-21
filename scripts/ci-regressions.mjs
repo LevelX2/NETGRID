@@ -38,9 +38,16 @@ export function failures(job, log) {
   return names;
 }
 
+// The reusable packaging workflow runs beside this report, outside the
+// Vitest matrix. GitHub prefixes its child jobs with the caller's name.
+const packageJob = "Verified update packages for protected main";
 function members(jobs) {
   return jobs.filter(
-    ({ name }) => name !== "Test suite" && name !== "CI regression comparison",
+    ({ name }) =>
+      name !== "Test suite" &&
+      name !== "CI regression comparison" &&
+      name !== packageJob &&
+      !name.startsWith(packageJob + " / "),
   );
 }
 
