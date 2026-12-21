@@ -310,7 +310,6 @@ import { AccountPanel } from "../features/account/AccountPanel";
 import {
   actionSlotSideForView,
   opponentSide,
-  sideLabel,
   updateActionSlotCapacity,
   zoneHighlighted,
 } from "../features/game-board/board-view-helpers";
@@ -366,6 +365,7 @@ function GamePage({
   const profileIssues = useProfileIssues();
   const router = useRouter();
   const locale = useLocale();
+  const boardT = useTranslations("Board");
   const gameT = useTranslations("Board.page");
   const errorT = useTranslations("Errors");
   const noticeT = useTranslations("Notices");
@@ -1589,9 +1589,11 @@ function GamePage({
   );
   const canStartNextSeriesGame = Boolean(resultSummary?.series?.nextAvailable);
   const opponentDisplayName =
-    payload?.opponentStatus.displayName ??
-    lobby?.opponentStatus.displayName ??
-    null;
+    payload && (isAiVsAiMatch || humanOpponentIsAi)
+      ? gameT(payload.opponentStatus.side === "corp" ? "corpAi" : "runnerAi")
+      : payload?.opponentStatus.displayName ??
+        lobby?.opponentStatus.displayName ??
+        null;
   const canForfeit = Boolean(
     payload &&
     payload.matchStatus === "active" &&
@@ -3409,9 +3411,7 @@ function GamePage({
         !payload.opponentStatus.connected,
       )}
       portraitId={payload.opponentStatus.portraitId}
-      {...(payload.opponentStatus.displayName
-        ? { displayName: payload.opponentStatus.displayName }
-        : {})}
+      {...(opponentDisplayName ? { displayName: opponentDisplayName } : {})}
     />
   );
   const scoredActions =
@@ -3454,7 +3454,11 @@ function GamePage({
         scopeLabel={
           payload.winner
             ? gameT("gameEnded")
-            : matchTimerScopeLabel(activeView, payload.playerView.legalActions)
+            : matchTimerScopeLabel(
+                activeView,
+                payload.playerView.legalActions,
+                boardT,
+              )
         }
       />
     ) : null;
@@ -3803,7 +3807,7 @@ function GamePage({
                   <dt>{gameT("opponent")}</dt>
                   <dd>
                     {opponentDisplayName ??
-                      sideLabel(payload.opponentStatus.side)}
+                      gameT(`side.${payload.opponentStatus.side}`)}
                   </dd>
                 </div>
                 {activeView.deckMetadata ? (

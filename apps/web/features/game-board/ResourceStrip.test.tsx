@@ -159,6 +159,17 @@ function renderTurn(
   );
 }
 
+it.each([
+  ["de", "3 Aktionen"],
+  ["en", "3 actions"],
+  ["fr", "3 actions"],
+] as const)("localizes the action meter for observers in %s", (locale, label) => {
+  const state = createGameAfterSetup({ seed: "observer-action-count" });
+  const html = renderTurn(state, "runner", false, locale);
+  expect(html).toContain(`class="srOnly">${label}</span>`);
+  if (locale !== "de") expect(html).not.toContain("Aktionen");
+});
+
 it.each(["corp", "runner"] as const)(
   "uses the assigned %s deck name and only names AI opponents",
   (side) => {

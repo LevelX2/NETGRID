@@ -1,4 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { createTranslator } from "use-intl/core";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
 import type {
   LegalAction,
   PlayerView,
@@ -90,10 +94,63 @@ describe("UI-only match timer helpers", () => {
       },
     });
 
-    expect(matchTimerScopeLabel(viewWithPrivateChoice, [])).toBe(
-      "Runner entscheidet",
-    );
+    for (const [locale, messages, expected] of [
+      ["de", de, "Runner entscheidet"],
+      ["en", en, "Runner is deciding"],
+      ["fr", fr, "Runner décide"],
+    ] as const) {
+      const t = createTranslator({ locale, messages, namespace: "Board" });
+      expect(matchTimerScopeLabel(viewWithPrivateChoice, [], t)).toBe(expected);
+    }
   });
+
+  it.each([
+    [
+      "de",
+      de,
+      "Setup",
+      "Korp am Zug",
+      "Korp entscheidet",
+      "Runner im Run",
+      "Spiel beendet",
+    ],
+    [
+      "en",
+      en,
+      "Setup",
+      "Corp to play",
+      "Corp is deciding",
+      "Runner in a run",
+      "Game ended",
+    ],
+    [
+      "fr",
+      fr,
+      "Mise en place",
+      "Corp joue",
+      "Corp décide",
+      "Piratage en cours · Runner",
+      "Jeu terminé",
+    ],
+  ] as const)(
+    "localizes all timer states in %s",
+    (locale, messages, setup, turn, choice, run, end) => {
+      const t = createTranslator({ locale, messages, namespace: "Board" });
+      expect(
+        matchTimerScopeLabel(view("corp", { phase: "setup" }), [], t),
+      ).toBe(setup);
+      expect(matchTimerScopeLabel(view("corp"), [], t)).toBe(turn);
+      expect(
+        matchTimerScopeLabel(view("corp"), [legalAction("corp", "a1")], t),
+      ).toBe(choice);
+      expect(
+        matchTimerScopeLabel(view("runner", { phase: "run" }), [], t),
+      ).toBe(run);
+      expect(
+        matchTimerScopeLabel(view("runner", { winner: "corp" }), [], t),
+      ).toBe(end);
+    },
+  );
 
   it("resets the decision key on state, side, choice and legal action changes", () => {
     const base = view("corp", { stateVersion: 2, activeSide: "corp" });

@@ -4220,7 +4220,7 @@ describe("V1.0.5 action board UI helpers", () => {
 describe("V1.0.6 resource and card-display helpers", () => {
   it("renders action slot states for normal Runner, Corp and spent-action cases", () => {
     const runnerStart = actionSlotDisplay("runner", 4, 4, true);
-    expect(runnerStart.label).toBe("4 Aktionen");
+    expect(runnerStart.available).toBe(4);
     expect(runnerStart.slots).toHaveLength(4);
     expect(runnerStart.slots.every((slot) => slot.state === "available")).toBe(
       true,
@@ -4242,7 +4242,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
 
   it("keeps off-turn and bonus-action displays conservative and local", () => {
     const offTurn = actionSlotDisplay("runner", 0, 4, false);
-    expect(offTurn.label).toBe("0 Aktionen");
+    expect(offTurn.available).toBe(0);
     expect(offTurn.slots).toEqual([]);
 
     const bonus = actionSlotDisplay("runner", 5, 4, true);
