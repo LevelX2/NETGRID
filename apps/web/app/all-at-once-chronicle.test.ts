@@ -68,7 +68,7 @@ describe.each(["de", "en", "fr"] as const)(
         const values = {
           subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
           source: presentations[701]!.title,
-          server: "HQ",
+          server: locale === "fr" ? "QG" : "HQ",
         };
         const pending = getPlayerView(state, side).publicEvents.at(-1)!;
         expect(shouldSuppressChronicleEventItem(pending)).toBe(false);
@@ -111,14 +111,14 @@ describe.each(["de", "en", "fr"] as const)(
         );
         const text = JSON.stringify([item, ...effects]);
         expect(text).toContain(presentations[701]!.title);
-        expect(text).toContain("HQ");
+        expect(text).toContain(locale === "fr" ? "QG" : "HQ");
         expect(item.title).toBe(
           translate("details.overloadedRunStarted", {
             subject: translate(
               side === "runner" ? "actor.you" : "actor.runner",
             ),
             source: presentations[701]!.title,
-            server: "HQ",
+            server: locale === "fr" ? "QG" : "HQ",
           }),
         );
         expect(item.description).toContain(

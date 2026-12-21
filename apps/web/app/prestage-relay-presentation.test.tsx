@@ -186,7 +186,7 @@ it.each(["de", "en", "fr"] as const)(
             cardPresentationsById: presentations,
           }).title;
           expect(title).toContain(source);
-          expect(title).toContain("HQ");
+          expect(title).toContain(locale === "fr" ? "QG" : "HQ");
           if (status === "consumed")
             expect(title).toContain(String(Math.min(6, amount)));
           if (status === "prepared")

@@ -73,7 +73,7 @@ describe("Priority Wreck chronicle", () => {
       expect(shouldSuppressChronicleEventItem(start)).toBe(false);
       const startItem = formatChronicleEvent(start, "corp", { translate });
       expect(startItem.title).toContain("Priority Wreck");
-      expect(startItem.title).toContain("HQ");
+      expect(startItem.title).toContain(locale === "fr" ? "QG" : "HQ");
       expect(
         formatChronicleEffectItems(start, "corp", undefined, translate),
       ).toEqual([]);

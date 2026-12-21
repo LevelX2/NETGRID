@@ -15,7 +15,7 @@ import type {
 export const fortCapacityCleanupSource =
   "card_implementation.fort_capacity_cleanup";
 
-function currentRunnerTrashCleanup(input: AiDecisionInput) {
+function currentFortCapacityCleanup(input: AiDecisionInput) {
   const view = input.playerView;
   const choice = view.pendingChoice;
   if (input.side !== "corp" || choice?.source !== fortCapacityCleanupSource)
@@ -25,26 +25,53 @@ function currentRunnerTrashCleanup(input: AiDecisionInput) {
   const event = input.eventTail.at(-1);
   if (
     !action ||
-    view.timingPoint !== "access.resolve_card" ||
     choice.side !== "corp" ||
     choice.kind !== "select_cards" ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1 ||
     continuation?.family !== "corp_fort_capacity_cleanup" ||
-    continuation.paidActivatedAbility ||
     continuation.createdAtStateVersion !== view.stateVersion ||
     continuation.sourceCardDefinitionId !== choice.sourceCardDefinitionId ||
-    event?.type !== "trash_accessed_card" ||
+    !event ||
     event.stateVersionBefore !== view.stateVersion - 1 ||
     event.stateVersionAfter !== view.stateVersion ||
     event.turnSerial !== view.turnSerial ||
-    event.publicPayload?.actor !== "runner" ||
-    event.publicPayload?.serverId !== continuation.serverId ||
-    event.publicPayload?.cardDefinitionId !==
-      continuation.sourceCardDefinitionId
+    event.publicPayload?.serverId !== continuation.serverId
   )
     return undefined;
   const root = view.servers.find((s) => s.id === continuation.serverId)?.root;
+  const paid = continuation.paidActivatedAbility;
+  const payload = event.publicPayload;
+  if (paid) {
+    if (
+      view.timingPoint !== "corp_action.main" ||
+      event.type !== "activated_card_ability" ||
+      payload.actor !== "corp" ||
+      payload.sourceCardInstanceId !== paid.sourceCardId ||
+      payload.sourceDefinitionId !== paid.sourceDefinitionId ||
+      !root?.some(
+        (card) =>
+          card.known &&
+          card.rezzed &&
+          card.instanceId === paid.sourceCardId &&
+          card.definitionId === paid.sourceDefinitionId,
+      ) ||
+      !payload.resolvedEffects?.some(
+        (effect) =>
+          effect.kind === "trash_card" &&
+          effect.cardDefinitionId === continuation.sourceCardDefinitionId &&
+          effect.serverId === continuation.serverId &&
+          effect.sourceDefinitionId === paid.sourceDefinitionId,
+      )
+    )
+      return undefined;
+  } else if (
+    view.timingPoint !== "access.resolve_card" ||
+    event.type !== "trash_accessed_card" ||
+    payload.actor !== "runner" ||
+    payload.cardDefinitionId !== continuation.sourceCardDefinitionId
+  )
+    return undefined;
   const options = choice.options.flatMap((option) => {
     const card = root?.find((entry) => entry.instanceId === option.value);
     return option.selectable !== false &&
@@ -58,20 +85,25 @@ function currentRunnerTrashCleanup(input: AiDecisionInput) {
   if (
     expected.length < 2 ||
     options.length !== choice.options.length ||
-    options.length !== expected.length ||
+    !options.length ||
     new Set(options.map(({ option }) => option.id)).size !== options.length ||
-    options.some(({ card }, i) => card.instanceId !== expected[i])
+    new Set(options.map(({ card }) => card.instanceId)).size !==
+      options.length ||
+    (paid
+      ? options.some(({ card }) => !expected.includes(card.instanceId))
+      : options.length !== expected.length ||
+        options.some(({ card }, i) => card.instanceId !== expected[i]))
   )
     return undefined;
 
   return { choice, action, options };
 }
 
-export function corpRunnerTrashFortCapacityCleanupSignal(
+export function corpFortCapacityCleanupSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): CorpHandManagementSignal | undefined {
-  const facts = currentRunnerTrashCleanup(input);
+  const facts = currentFortCapacityCleanup(input);
   if (!facts) return;
   if (
     !candidates.some(
@@ -120,12 +152,12 @@ export function corpRunnerTrashFortCapacityCleanupSignal(
   };
 }
 
-export function selectedCorpRunnerTrashFortCapacityCleanup(
+export function selectedCorpFortCapacityCleanup(
   input: AiDecisionInput,
   action: LegalAction,
   portfolio?: ResidentPlanPortfolio,
 ): string[] {
-  const facts = currentRunnerTrashCleanup(input);
+  const facts = currentFortCapacityCleanup(input);
   const executor = portfolio?.instances.find(
     (entry) =>
       entry.instanceId === portfolio.executorInstanceId &&

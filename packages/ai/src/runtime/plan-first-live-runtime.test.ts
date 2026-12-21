@@ -5956,7 +5956,6 @@ describe("authoritative plan-first live runtime", () => {
         payload: {
           breakerId: "pile-driver",
           iceId: "fire-wall",
-          subroutineIndex: 0,
           breakSubroutineCount: 1,
           multiBreakSubroutines: true,
           breakSubroutineBaseCost: 3,
@@ -5983,6 +5982,10 @@ describe("authoritative plan-first live runtime", () => {
         encounterSubroutineIds: ["0"],
       },
     );
+    breakWall.targetRequirements = [
+      { id: "encounteredIce", kind: "card", visibility: "public" },
+      { id: "subroutine", kind: "subroutine", sourceIceRef: "fire-wall" },
+    ];
     const input = aiInput("runner", [breakWall, continueRun]);
     for (const action of input.legalActions) {
       action.timingPoint = "run.encounter_ice";
@@ -6266,16 +6269,19 @@ describe("authoritative plan-first live runtime", () => {
             breakerId: "blink",
             iceId: "vacuum-link",
             subroutineIndex: 0,
-            breakSubroutineCount: 1,
+            subroutineId: "0",
             cardId: "blink",
             cardImplementationCapabilityBindingKind: "card_spec_capability_key",
             cardImplementationAbilityKey:
               "icebreaker_abilities_break_subroutine",
             cardImplementationAbilityId: 286,
           },
-          subroutineIndexes: [0],
         },
       );
+      breakVacuumLink.targetRequirements = [
+        { id: "encounteredIce", kind: "card", visibility: "public" },
+        { id: "subroutine", kind: "subroutine", sourceIceRef: "vacuum-link" },
+      ];
       const continueVacuumLink = legalAction(
         "r5.vacuum-link",
         "runner",

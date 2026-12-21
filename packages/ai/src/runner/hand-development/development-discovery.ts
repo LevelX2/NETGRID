@@ -457,7 +457,12 @@ export function buildRunnerCardDevelopmentSignals({
                 // delegate the plain install to Coverage.
                 (evaluation.legalActionId === undefined ||
                   gap.installActionIds === undefined ||
-                  gap.installActionIds.includes(evaluation.legalActionId)) &&
+                  gap.installActionIds.includes(evaluation.legalActionId) ||
+                  // The exact rejected payment still belongs to Coverage.
+                  // Development must not readmit it as a generic install.
+                  gap.reserveRejectedInstallActionIds?.includes(
+                    evaluation.legalActionId,
+                  )) &&
                 (gap.handAnswerDefinitionId === evaluationDefinitionId ||
                   candidates.some(
                     (boundCandidate) =>

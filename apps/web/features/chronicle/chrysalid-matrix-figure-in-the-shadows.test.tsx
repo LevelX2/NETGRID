@@ -112,7 +112,7 @@ it.each(
     const view = getPlayerView(choose(fMove.moved, "rez"), side);
     const accepted = render(locale, view, side);
     expect(accepted).toContain(
-      { de: "derezzt und von HQ", en: "moved it from HQ", fr: "déplacé de HQ" }[
+      { de: "derezzt und von HQ", en: "moved it from HQ", fr: "déplacé de QG" }[
         locale
       ],
     );

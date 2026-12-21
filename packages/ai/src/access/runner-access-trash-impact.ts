@@ -1,5 +1,5 @@
 import { activeCentralReducers } from "./central-reduction";
-import { visibleInstalledRoot } from "../runtime/visible-server-cards";
+import { visibleInstalledRoot } from "../visible-installed-root";
 import { visibleRunStartRedirects } from "@netgrid/engine";
 import {
   planningCardByDefinitionId,

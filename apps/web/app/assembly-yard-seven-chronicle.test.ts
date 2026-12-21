@@ -91,7 +91,7 @@ it.each(["de", "en", "fr"] as const)(
           translate("details.upgradeBuildComplete", {
             subject,
             source: presentations[707]!.title,
-            server: "HQ",
+            server: locale === "fr" ? "QG" : "HQ",
             count,
             credits: 0,
             amount: 1,
@@ -150,7 +150,7 @@ it.each(["de", "en", "fr"] as const)(
           translate("details." + status, {
             subject: translate(side === "corp" ? "actor.you" : "actor.corp"),
             source: presentations[707].title,
-            server: "HQ",
+            server: locale === "fr" ? "QG" : "HQ",
             count: 1,
             credits: 0,
             amount: status === "upgradeBuildComplete" ? 1 : 0,

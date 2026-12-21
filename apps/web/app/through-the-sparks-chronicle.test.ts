@@ -118,7 +118,7 @@ it.each(["de", "en", "fr"] as const)(
             expect(damageTitles[0]).toContain(presentations[731]!.title);
             if (hand) {
               expect(damageTitles[0]).toContain(
-                server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+                server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
               );
               expect(
                 titles.filter((title) =>
@@ -130,7 +130,7 @@ it.each(["de", "en", "fr"] as const)(
             expect(text).toContain(`1 ${translate("damageType.net")}`);
             if (hand) {
               expect(text).toContain(
-                server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+                server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
               );
               if (detailMode === "full")
                 expect(text).toContain(

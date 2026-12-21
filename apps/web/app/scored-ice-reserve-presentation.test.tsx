@@ -249,7 +249,7 @@ it.each(["de", "en", "fr"] as const)(
                 capacity: 2,
                 source: titles[1243]!.title,
                 target: titles[491]!.title,
-                ...(change.serverId ? { server: "HQ" } : {}),
+                ...(change.serverId ? { server: locale === "fr" ? "QG" : "HQ" } : {}),
                 ...(change.credits === undefined
                   ? {}
                   : { credits: change.credits }),

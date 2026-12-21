@@ -165,7 +165,7 @@ it.each([
           const text = markupText(html);
           expect(text).toContain(presentations[1240]!.title);
           expect(text).toContain(
-            server === "hq" ? "HQ" : locale === "de" ? "F&E" : "R&D",
+            server === "hq" ? locale === "fr" ? "QG" : "HQ" : locale === "de" ? "F&E" : "R&D",
           );
           if (detailMode === "full")
             expect(text).toContain(

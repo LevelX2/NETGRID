@@ -145,7 +145,7 @@ it.each(["de", "en", "fr"] as const)(
           );
           expect(item.title).toContain("3");
           expect(html).toContain("3");
-          expect(html).toContain("HQ");
+          expect(html).toContain(locale === "fr" ? "QG" : "HQ");
           expect(html).not.toContain(repair.ice);
         }
       }
@@ -202,7 +202,7 @@ it.each(["de", "en", "fr"] as const)(
         </IntlProvider>,
       );
       expect(html.match(/role="menuitem"/g)).toHaveLength(2);
-      expect(html).toContain("HQ");
+      expect(html).toContain(locale === "fr" ? "QG" : "HQ");
       expect(html).toContain(presentations[691]!.title);
       expect(actions).toEqual(original);
     }

@@ -86,7 +86,7 @@ it.each(["de", "en", "fr"] as const)(
         ...formatChronicleEffectItems(event, viewer, presentations, translate),
       ].filter((item) => item.title.includes(title));
       expect(prompts).toHaveLength(1);
-      expect(prompts[0]!.title).toContain(`${title} (HQ)`);
+      expect(prompts[0]!.title).toContain(`${title} (${locale === "fr" ? "QG" : "HQ"})`);
       expect(prompts[0]!.title).toContain(`${title} (${translate("server.rd")})`);
       expect(prompts[0]!.title).not.toContain(presentations[1317]!.title);
     }

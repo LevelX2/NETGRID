@@ -113,7 +113,7 @@ it.each(["de", "en", "fr"] as const)(
                 />
               </IntlProvider>,
             ));
-            if (!named) expect(text).toContain("HQ");
+            if (!named) expect(text).toContain(locale === "fr" ? "QG" : "HQ");
             if (named)
               expect(text).toContain(
                 cardLanguage === "de" ? "Gegenlager" : "Backstop",

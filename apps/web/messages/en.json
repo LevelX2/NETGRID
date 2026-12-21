@@ -3068,6 +3068,7 @@
       "hidden": "Hidden"
     },
     "server": {
+      "hq": "HQ",
       "rd": "R&D",
       "runnerDiscard": "Heap",
       "unknown": "a server",

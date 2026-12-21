@@ -13,14 +13,54 @@ import {
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { toSuccess } from "../../../../tests/maintenance-window/identification-please/fixture";
+import {
+  nativeInput,
+  paidCleanupFixture,
+} from "../../../../tests/chrysalid-matrix/berlin-city-grid/fixture";
 import { chooseCorpAction } from "../index";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import {
-  corpRunnerTrashFortCapacityCleanupSignal,
+  corpFortCapacityCleanupSignal,
   fortCapacityCleanupSource,
 } from "../corp/hand-management/fort-capacity-cleanup";
+
+it("binds paid cleanup to the current sacrifice and only the permitted target", () => {
+  const { state, node, target, source } = paidCleanupFixture();
+  const input = nativeInput(state, "corp");
+  const choice = input.playerView.pendingChoice!;
+  expect(choice.options.map((o) => o.value)).toEqual([node]);
+  expect(choice.continuation).toMatchObject({
+    family: "corp_fort_capacity_cleanup",
+    candidateCardInstanceIds: [target, node],
+    paidActivatedAbility: { sourceCardId: source, sourceServerId: "r1" },
+  });
+  const candidates = buildActionSemanticCandidates(input);
+  const signal = corpFortCapacityCleanupSignal(input, candidates);
+  if (signal?.phase !== "fort_capacity_cleanup")
+    throw Error("missing hand plan");
+  expect(signal.fortCapacityCleanupChoice).toEqual({
+    actionId: input.legalActions[0]!.actionId,
+    choiceId: choice.choiceId,
+    stateVersion: state.stateVersion,
+    source: choice.source,
+    selectedOptionIds: [choice.options[0]!.id],
+  });
+  const mismatched = structuredClone(input);
+  mismatched.eventTail.at(-1)!.publicPayload.sourceCardInstanceId = node;
+  expect(corpFortCapacityCleanupSignal(mismatched, candidates)).toBeUndefined();
+  const stale = structuredClone(input);
+  stale.eventTail.at(-1)!.stateVersionAfter--;
+  expect(corpFortCapacityCleanupSignal(stale, candidates)).toBeUndefined();
+  const continuation = state.pendingChoice!.continuation;
+  if (continuation?.family !== "corp_fort_capacity_cleanup")
+    throw Error("missing cleanup");
+  continuation.paidActivatedAbility!.sourceServerId = "r2";
+  expect(
+    nativeInput(state, "corp").playerView.pendingChoice?.continuation,
+  ).toBeUndefined();
+});
 
 const NAMATOKI = 573;
 const ROCKERBOY = 549;
@@ -30,7 +70,9 @@ const deck = {
   cards: [
     ...DEMO_DECKS.demo_corp_001.cards,
     ...[NAMATOKI, ROCKERBOY, AGENDA]
-      .filter((id) => !DEMO_DECKS.demo_corp_001.cards.some((row) => row.id === id))
+      .filter(
+        (id) => !DEMO_DECKS.demo_corp_001.cards.some((row) => row.id === id),
+      )
       .map((id) => ({ id, quantity: 1 })),
   ],
 };
@@ -85,7 +127,7 @@ it("binds Runner-triggered Namatoki cleanup to the Corp Hand plan and preserves 
   )!;
   const withoutTriggerReceipt = { ...input, eventTail: [] };
   expect(
-    corpRunnerTrashFortCapacityCleanupSignal(
+    corpFortCapacityCleanupSignal(
       withoutTriggerReceipt,
       buildActionSemanticCandidates(withoutTriggerReceipt),
     ),

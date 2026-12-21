@@ -21,7 +21,7 @@ it("certifies the Corp Unique asset, bilingual text, and published printing", ()
     "Runner may run only on the marked fort. On a successful run there, remove all Jar counters from the game.",
   );
   expect(cardSpec.text.localizations.de.rulesText).toContain(
-    "Der Runner darf nur das markierte Fort angreifen. Bei einem erfolgreichen Run darauf entferne alle Glasmarker aus dem Spiel.",
+    "Der Runner darf Runs nur auf das markierte Fort durchführen. Entferne bei einem erfolgreichen Run auf dieses Fort alle Glasmarker aus dem Spiel.",
   );
 });
 

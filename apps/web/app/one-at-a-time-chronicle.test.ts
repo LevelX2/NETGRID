@@ -75,7 +75,7 @@ it.each(["de", "en", "fr"] as const)(
             expect(title).toContain(titles[1234]!.title);
             expect(title).toContain(String(maximum));
             expect(title).toContain(
-              server === "hq" ? "HQ" : translate("server.rd"),
+              server === "hq" ? locale === "fr" ? "QG" : "HQ" : translate("server.rd"),
             );
             expect(title).not.toMatch(
               /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,
