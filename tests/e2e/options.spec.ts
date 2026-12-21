@@ -35,6 +35,10 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
     .poll(() => stored(page, MATCH_START_SETTINGS_STORAGE_KEY))
     .toMatchObject({ runnerDifficulty: "hard", corpDifficulty: "hard" });
   await openOptions(page);
+  const wiki = page.getByRole("link", { name: /GitHub-Wiki/ });
+  await expect(wiki).toBeVisible();
+  await expect(wiki).toHaveAttribute("href", "https://github.com/LevelX2/NETGRID/wiki");
+  await expect(wiki).toHaveAttribute("target", "_blank");
   const tabs = page.locator(".optionsTabs").getByRole("tab");
   await expect(tabs).toHaveText([
     "Spielablauf",
