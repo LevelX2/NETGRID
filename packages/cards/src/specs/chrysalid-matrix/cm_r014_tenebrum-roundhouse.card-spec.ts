@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Install decks only here, up to two. All decks cost [2] less to install. Only face-up decks here are in play. If Roundhouse leaves play, trash all decks in it.\nA: Turn the face-up deck face down. Then install a new deck from your hand face up here or turn a face-down deck face up.",
+      "Install decks only here, up to two. All decks cost [2] less to install. Only face-up decks here are in play.\nIf Roundhouse leaves play, trash all decks in it.\nA: Turn the face-up deck face down. Then install a new deck from your hand face up here or turn a face-down deck face up.",
     localizations: {
       fr: {
         title: "TENEBRUM™ Rotonde",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "TENEBRUM™ Ringlokschuppen",
         rulesText:
-          "Installiere Decks nur auf dieser Karte. Sie kann höchstens zwei Decks aufnehmen. Die Installation jedes Decks kostet [2] weniger. Nur offene Decks auf dieser Karte sind im Spiel. Verlässt sie das Spiel, trashe alle Decks darauf.\nA: Verdecke das offene Deck. Installiere dann hier ein neues Deck von deiner Hand offen oder decke ein verdecktes Deck auf.",
+          "Installiere Decks nur hier, höchstens zwei. Die Installation jedes Decks kostet [2] weniger. Nur offene Decks auf dieser Karte sind im Spiel.\nVerlässt der Ringlokschuppen das Spiel, trashe alle Decks darauf.\nA: Verdecke das offene Deck. Installiere dann hier ein neues Deck von deiner Hand offen oder decke ein verdecktes Deck auf.",
       },
     },
   },

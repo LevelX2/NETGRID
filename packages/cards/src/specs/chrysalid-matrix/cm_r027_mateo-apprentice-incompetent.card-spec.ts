@@ -12,7 +12,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [1] at the start of each of your turns. If Mateo, Apprentice Incompetent leaves play, suffer 1 brain and 1 meat damage.\nTrash a piece of hardware: Gain an action to make a run, during which you cannot break any subroutines that do damage as part of their effect, except for tracing subroutines. Use this ability only during your turn, and only once per turn.",
+      "Gain [1] at the start of each of your turns.\nIf Mateo, Apprentice Incompetent leaves play, suffer 1 brain and 1 meat damage.\nTrash a piece of hardware: Gain an action to make a run, during which you cannot break any subroutines that do damage as part of their effect, except for tracing subroutines. Use this ability only during your turn, and only once per turn.",
     capabilityText: [{ capabilityKey: run, actionLabel: "Trash a hardware to gain a run action" }],
     localizations: {
       fr: {
@@ -29,7 +29,7 @@ export const cardSpec = {
       de: {
         title: "Mateo, angehender Versager",
         rulesText:
-          "Erhalte zu Beginn jedes deiner Züge [1]. Verlässt Mateo das Spiel, erleide 1 Hirnschaden und 1 Fleischschaden.\nTrashe eine Hardwarekarte: Erhalte eine Aktion für einen Run. Während dieses Runs kannst du keine Subroutinen brechen, die als Teil ihres Effekts Schaden verursachen. Trace-Subroutinen sind davon ausgenommen. Nutze diese Fähigkeit nur in deinem Zug und nur einmal pro Zug.",
+          "Erhalte zu Beginn jedes deiner Züge [1].\nVerlässt Mateo das Spiel, erleide 1 Hirnschaden und 1 Fleischschaden.\nTrashe eine Hardwarekarte: Erhalte eine Aktion für einen Run. Während dieses Runs kannst du keine Subroutinen brechen, die als Teil ihres Effekts Schaden verursachen. Trace-Subroutinen sind davon ausgenommen. Nutze diese Fähigkeit nur in deinem Zug und nur einmal pro Zug.",
         capabilityText: [{ capabilityKey: run, actionLabel: "Hardware für eine Run-Aktion trashen" }],
       },
     },

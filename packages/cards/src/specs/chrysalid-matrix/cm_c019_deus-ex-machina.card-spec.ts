@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you rez Deus Ex Machina, pay [X] to put X Deus counters on it. X must be greater than 1. Remove a Deus counter after each encounter with Deus Ex Machina. If you cannot, trash Deus Ex Machina; that trashing cannot be prevented. At the start of each encounter with Deus Ex Machina, roll X dice. If you rolled at least a 1 or a 2 in this way, end the run.\n→ Pay [1] to end the run.",
+      "When you rez Deus Ex Machina, pay [X] to put X Deus counters on it. X must be greater than 1. After each encounter, remove a Deus counter from this ice. If you cannot, trash this ice. This cannot be prevented.\nAt the start of each encounter with this ice, roll X dice. If any die shows a 1 or 2, end the run.\n→ Pay [1] to end the run.",
     localizations: {
       fr: {
         title: "Deus Ex Machina",

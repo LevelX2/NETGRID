@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[2]: Break sentry subroutine.\n[1]: +1 strength.\n[1]: Prevent up to 1 brain damage. Use this ability only during a run; if you do so once or more during that run, put a –1 strength counter on Martyr at the end of that run.\nT: Prevent another installed icebreaker from being trashed. Use this ability only during an encounter with a piece of ice.",
+      "[2]: Break sentry subroutine.\n[1]: +1 strength.\n[1]: Prevent up to 1 brain damage. Use this ability only during a run; if you do so once or more during that run, put a −1 strength counter on Martyr at the end of that run.\nT: Prevent another installed icebreaker from being trashed. Use this ability only during an encounter with a piece of ice.",
     localizations: {
       fr: {
         title: "Martyr",

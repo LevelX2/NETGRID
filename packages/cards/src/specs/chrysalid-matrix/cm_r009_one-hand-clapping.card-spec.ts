@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Das Klatschen einer Hand",
         rulesText:
-          "2 Credits: Brich eine ICE-Subroutine.\nLege bei der Installation 3 Credits aus der Bank auf dieses Programm. Nutze sie nur für dessen Einsatz. Ersetze ausgegebene Credits zu Beginn deines nächsten Zuges aus der Bank.\nBezahle den Einsatz nur mit Credits aus Quellen mit Tarnung.",
+          "2 Credits: Brich eine ICE-Subroutine.\nLege bei der Installation 3 Credits aus der Bank auf dieses Programm.\nNutze sie nur für dessen Einsatz. Ersetze ausgegebene Credits zu Beginn deines nächsten Zuges aus der Bank.\nBezahle den Einsatz nur mit Credits aus Quellen mit Tarnung.",
       },
     },
   },

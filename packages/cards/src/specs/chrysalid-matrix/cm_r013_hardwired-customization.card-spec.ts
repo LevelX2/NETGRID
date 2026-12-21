@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Fest verdrahtet",
         rulesText:
-          "Erhalte in jedem deiner Züge eine zusätzliche Aktion. Du musst sie für einen Run nutzen. Du darfst keine Korp-Karte trashen, auf die du während eines Runs zugreifst.\n\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
+          "Erhalte in jedem deiner Züge eine zusätzliche Aktion. Du musst sie für einen Run nutzen. Du darfst keine Korp-Karte trashen, auf die du während eines Runs zugreifst.\n\n(Jede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.)",
       },
     },
   },

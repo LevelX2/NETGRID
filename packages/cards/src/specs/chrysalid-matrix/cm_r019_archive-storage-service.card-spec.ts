@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "A: Run Archives. On success, if Archives is empty, place a Service counter there and take a tag from the Corp.\nWith Service counters, the Corp must trash cards face up. Gain [1] per counter for each card it trashes.\nCorp, A, [1]: Remove a Service counter.\nOnly one unique card per title may be in play. Trash all extra copies.",
+      "A: Run Archives. On success, if Archives is empty, place a Service counter there and take a tag from the Corp.\nWith Service counters, the Corp must trash cards face up. Gain [1] per counter for each card it trashes.\nCorp, one action + [1]: Remove a Service counter.\nOnly one unique card per title may be in play. Trash all extra copies.",
     capabilityText: [{capabilityKey:capabilityKey("run_empty_archives_add_service_counter"),actionLabel:"Run the Archives for a Service counter"}],
     localizations: {
       de: {
         title:"Archivierungsdienst",
-        rulesText:"A: Führe einen Run auf das Archiv durch. Ist es bei Erfolg leer, lege dort einen Dienstmarker ab und erhalte einen Tag von der Korp.\nMit Dienstmarkern muss die Korp Karten offen trashen. Du erhältst [1] je Marker und Karte.\nKorp, A, [1]: Entferne einen Dienstmarker.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
+        rulesText:"A: Führe einen Run auf das Archiv durch. Ist es bei Erfolg leer, lege dort einen Dienstmarker ab und erhalte einen Tag von der Korp.\nMit Dienstmarkern muss die Korp Karten offen trashen. Du erhältst [1] je Marker und Karte.\nKorp, eine Aktion + [1]: Entferne einen Dienstmarker.\nJede einzigartige Karte darf nur einmal im Spiel sein. Trashe alle Kopien bis auf eine.",
         capabilityText:[{capabilityKey:capabilityKey("run_empty_archives_add_service_counter"),actionLabel:"Einen Run auf das Archiv durchführen, um einen Dienstmarker zu platzieren"}],
       },
       fr: {
