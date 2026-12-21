@@ -45,7 +45,9 @@
       "occupiedSeats": "Occupied seats",
       "connectedSeats": "Connected player seats",
       "registered": "Registered accounts",
-      "active": "Active accounts",
+      "active": "Signed-in accounts",
+      "reservedSeats": "Of which held for reconnect",
+      "offeredSeats": "Pending seat offers",
       "playing": "Accounts playing",
       "waiting": "Waiting accounts",
       "aiMatches": "AI matches in progress",
@@ -508,6 +510,7 @@
     "deadline": "{time} · {minutes}:{seconds} left",
     "guest": "{name} (guest)",
     "anonymousGuest": "Guest",
+    "self": "You",
     "onlinePlayers": "Players",
     "noPlayers": "No players online.",
     "activity": "Server activity",
@@ -528,6 +531,9 @@
       "serverStarted": "Server started.",
       "versionChanged": "Server version changed: build {build}.",
       "announcement": "Server announcement: {text}",
+      "updateScheduled": "Server update scheduled for {time}.",
+      "updateCancelled": "Scheduled server update cancelled.",
+      "timedAnnouncement": "{text} · Scheduled for {time}",
       "announcementWithdrawn": "Server announcement withdrawn."
     }
   },

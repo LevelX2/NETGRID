@@ -123,7 +123,7 @@ describe("start screen", () => {
       });
       expect(html).toContain('class="connection online">Online</span><button');
       expect(
-        html.match(/<button[^>]*aria-label="Fehler melden"/g),
+        html.match(/<button[^>]*aria-label="Fehler melden oder Feedback geben"/g),
       ).toHaveLength(1);
       expect(html.match(/<dialog/g)).toHaveLength(1);
     }

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useEffect, useState } from "react";
-import { UpdateNotice } from "./ServerUpdate";
+import { UpdateDeadline, UpdateNotice } from "./ServerUpdate";
 import {
   AccountClientError,
   restoreAccountSession,
@@ -21,6 +21,7 @@ export function returnToLogin() {
 }
 
 export function PrivateAccess({ children }: { children: React.ReactNode }) {
+  const [deadline, setDeadline] = useState<number | null>(null);
   const [updates, setUpdates] = useState(false);
   useEffect(() => {
     let active = true;
@@ -69,8 +70,10 @@ export function PrivateAccess({ children }: { children: React.ReactNode }) {
   }, []);
   return (
     <AccountRequired.Provider value={true}>
-      {updates && <UpdateNotice />}
-      {children}
+      {updates && <UpdateNotice onDeadline={setDeadline} />}
+      <UpdateDeadline.Provider value={deadline}>
+        {children}
+      </UpdateDeadline.Provider>
     </AccountRequired.Provider>
   );
 }

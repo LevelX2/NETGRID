@@ -20,15 +20,23 @@ const client = build({
 import {createRoot} from "react-dom/client";
 import {IntlProvider} from "use-intl/react";
 import {StartScreen} from "./features/app-shell/StartScreen";
+import {useState} from "react";
+import {UpdateNotice,UpdateDeadline} from "./features/account/ServerUpdate";
 import {ActiveMatchTopbar} from "./features/app-shell/ActiveMatchTopbar";
 const {locale,messages}=window.fixture;
 const root=createRoot(document.querySelector("#root"));
 const status={connection:"online",statusText:"Online"};
-window.renderMatch=(active)=>root.render(<IntlProvider timeZone="Europe/Berlin" locale={locale} messages={messages}>
+function Shell({active,hidden,updates}) {
+const [deadline,setDeadline]=useState(null);
+return <IntlProvider timeZone="Europe/Berlin" locale={locale} messages={messages}>
+{updates && <UpdateNotice onDeadline={setDeadline}/>}
+<UpdateDeadline.Provider value={updates ? deadline : null}>
 {active
-  ? <ActiveMatchTopbar {...status} workspace="game" activeMatchIsGame={false} chronicleWidth="wide" appName="NETGRID" appStatusLabel="1234" reportOptions={{csrf:"test"}}/>
+  ? <ActiveMatchTopbar hidden={hidden} {...status} workspace="game" activeMatchIsGame={false} chronicleWidth="wide" appName="NETGRID" appStatusLabel="1234" reportOptions={{csrf:"test"}}/>
   : <StartScreen {...status} accountActive entryTab="play" reportCsrf="test" lobbyProps={null} brand={{appName:"NETGRID"}} statusLabel="1234" panels={{}} topbarStickyEnabled topbarHeightPx={63} colorScheme="dark"/>}
-</IntlProvider>);
+</UpdateDeadline.Provider></IntlProvider>;
+}
+window.renderMatch=(active,hidden=false,updates=false)=>root.render(<Shell active={active} hidden={hidden} updates={updates}/>);
 window.renderMatch(false);
 `,
   },
@@ -65,6 +73,16 @@ for (const [locale, messages, width] of [
           });
         }
         if (url.pathname === "/health") return route.fulfill({ json: {} });
+        if (url.pathname === "/api/account/web-update")
+          return route.fulfill({
+            json: {
+              now: 123000,
+              at: 243001,
+              affected: false,
+              commit: "test",
+              generation: 1,
+            },
+          });
         if (url.pathname !== "/api/server/overview") return route.abort();
         expect(route.request().method()).toBe("POST");
         expect(route.request().headers()["x-netgrid-csrf"]).toBe("test");
@@ -84,6 +102,7 @@ for (const [locale, messages, width] of [
           json: {
             serverTime: 123000,
             announcementOnly,
+            selfIndex: 0,
             players: [{ displayName: "Rin", guest: true, status: "waiting" }],
             events: [
               {
@@ -132,9 +151,15 @@ for (const [locale, messages, width] of [
       await expect(panel).toContainText(
         messages.ServerOverview.guest.replace("{name}", "Rin"),
       );
+      await expect(panel.locator(".serverOverviewSelf")).toHaveText(
+        messages.ServerOverview.self,
+      );
       const headings = panel.locator("strong");
       const a = await headings.nth(0).boundingBox();
       const b = await headings.nth(1).boundingBox();
+      const bounds = await panel.boundingBox();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
       if (width > 650) expect(b!.x).toBeGreaterThan(a!.x);
       else expect(b!.y).toBeGreaterThan(a!.y);
       await expect(page.getByRole("alert")).toContainText("QA only");
@@ -147,6 +172,14 @@ for (const [locale, messages, width] of [
       await expect(panel).toBeVisible();
       expect(new Set(connectionIds).size).toBe(1);
 
+      await page.evaluate("window.renderMatch(true,true,true)");
+      await expect(page.locator(".serverUpdateNotice")).toHaveCount(1);
+      await expect(
+        page.locator(".matchServerNotice [role=alert]"),
+      ).toBeVisible();
+      await expect(page.locator(".serverOverviewNotice small")).toHaveCount(0);
+      await page.evaluate("window.renderMatch(true,false,false)");
+      await expect(page.locator(".serverOverviewNotice small")).toBeVisible();
       offline = true;
       await page.evaluate(() => window.dispatchEvent(new Event("online")));
       await expect(page.getByRole("status")).toContainText(

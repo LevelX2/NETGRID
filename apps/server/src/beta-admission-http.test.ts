@@ -30,7 +30,10 @@ const create = {
   countdownSeconds: 3,
 };
 
-async function fixture(betaPath?: string) {
+async function fixture(
+  betaPath?: string,
+  webUpdates?: import("./web-update").UpdateChannel,
+) {
   let now = Date.now();
   const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
     tokenSalt: "isolated-beta-test",
@@ -67,6 +70,7 @@ async function fixture(betaPath?: string) {
         accountStatistics,
         deploymentConfig,
         betaNow: () => now,
+        ...(webUpdates ? { webUpdates } : {}),
         betaMetrics: () => null,
         ...(betaPath
           ? {
@@ -131,6 +135,69 @@ async function fixture(betaPath?: string) {
 }
 
 describe("private beta with isolated accounts and real HTTP/WS ports", () => {
+  it("shares update events without control data and distinguishes reconnects, reservations and lost access", async () => {
+    let at: number | null = Date.now() + 120000;
+    const f = await fixture(undefined, {
+      held: () => false,
+      ready: () => false,
+      query: async () => ({ at, commit: "private-control", affected: true }),
+    });
+    try {
+      const player = f.profiles[0]!;
+      const snapshot = async () =>
+        (
+          await f.call("/api/server/overview", player, {
+            connectionId: "overview-user-test",
+          })
+        ).json();
+      const totals = async () =>
+        (await (await f.call("/api/account/beta/admin", f.admin)).json())
+          .totals;
+      const poll = () => f.call("/api/account/web-update", player);
+      await f.action(0, { action: "join" });
+      await poll();
+      await poll();
+      const initial = await snapshot();
+      expect(initial.selfIndex).toBe(0);
+      expect(initial.events.map((e: { kind: string }) => e.kind)).toEqual([
+        "updateScheduled",
+        "join",
+        "serverStarted",
+      ]);
+      expect(JSON.stringify(initial)).not.toContain("private-control");
+      await f.action(0, { action: "disconnect" });
+      expect(await totals()).toMatchObject({
+        occupiedSeats: 1,
+        connectedSeats: 0,
+        reservedSeats: 1,
+        offeredSeats: 0,
+        waiting: 0,
+      });
+      f.advance(12000);
+      await f.action(0, { action: "presence" });
+      expect((await snapshot()).events).toEqual(initial.events);
+      at = null;
+      await poll();
+      expect((await snapshot()).events[0].kind).toBe("updateCancelled");
+      await f.action(1, { action: "join" });
+      f.advance(15 * 60000);
+      await f.action(1, { action: "join" });
+      expect(await snapshot()).toMatchObject({
+        announcementOnly: true,
+        players: [],
+        events: [],
+      });
+      const peer = await (
+        await f.call("/api/server/overview", f.profiles[1]!)
+      ).json();
+      expect(peer.players).toEqual([
+        { displayName: "Synthetic 1", guest: false, status: "online" },
+      ]);
+    } finally {
+      await f.handle.close();
+    }
+  });
+
   it("allows login but only 20 players; reserves one exclusive offer at a time", async () => {
     const f = await fixture();
     try {
@@ -229,6 +296,16 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       ).json();
       expect(offered).toMatchObject({ state: "offered" });
       expect(offered.offerExpiresAt - offered.serverTime).toBe(90_000);
+      expect(
+        (await (await f.call("/api/account/beta/admin", f.admin)).json())
+          .totals,
+      ).toMatchObject({
+        occupiedSeats: 19,
+        connectedSeats: 19,
+        reservedSeats: 0,
+        offeredSeats: 1,
+        waiting: 1,
+      });
       expect(
         JSON.stringify(
           await (
@@ -474,6 +551,9 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       expect(response.status).toBe(201);
       const next = await response.json();
       expect(next.hostSide).toBe("runner");
+      expect((await overview()).players).toEqual([
+        { displayName: "Synthetic 0", guest: false, status: "playing" },
+      ]);
       const status = await (await f.action(0, { action: "presence" })).json();
       expect(status).toMatchObject({ matchId: next.matchId, area: "ai" });
       expect(status.expiresAt - status.lastActivityAt).toBe(25 * 60_000);

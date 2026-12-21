@@ -84,6 +84,10 @@ function fixture(): BetaAdminSnapshot {
     totals: {
       registered: 2,
       active: 2,
+      connectedSeats: 0,
+      occupiedSeats: 1,
+      reservedSeats: 1,
+      offeredSeats: 0,
       playing: 0,
       waiting: 1,
       aiMatches: 0,
