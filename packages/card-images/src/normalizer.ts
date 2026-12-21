@@ -57,12 +57,7 @@ export class CardImageNormalizationError extends Error {
   }
 }
 
-export async function normalizeCardImage(
-  source: Uint8Array,
-  label?: string,
-  options: { cropPixels?: CardImageCropPixels } = {},
-): Promise<NormalizedCardImage> {
-  const content = Buffer.from(source);
+async function inspectSource(content: Buffer, label?: string) {
   const sourceMetadata = await safeMetadata(content, label);
   const sourceMediaType = mediaTypeForFormat(sourceMetadata.format, label);
   const { width: sourceWidth, height: sourceHeight } = sourceDimensions(
@@ -75,6 +70,45 @@ export async function normalizeCardImage(
     sourceHeight,
     sourceMetadata.orientation,
   );
+  return { sourceMediaType, sourceWidth, sourceHeight, orientedDimensions };
+}
+
+// Keep the full oriented source. The importer applies the declared crop once.
+export async function encodePackImage(
+  source: Buffer,
+  label: string,
+  cropPixels?: CardImageCropPixels,
+): Promise<Buffer> {
+  const { orientedDimensions } = await inspectSource(source, label);
+  if (cropPixels) cropRegion(orientedDimensions, cropPixels, label);
+  else
+    validateCardDimensions(
+      orientedDimensions.width,
+      orientedDimensions.height,
+      label,
+    );
+  try {
+    return await sharp(source, {
+      failOn: "error",
+      limitInputPixels: MAX_INPUT_PIXELS,
+    })
+      .rotate()
+      .toColorspace("srgb")
+      .webp({ lossless: true, effort: 4 })
+      .toBuffer();
+  } catch {
+    throw invalidImage(label);
+  }
+}
+
+export async function normalizeCardImage(
+  source: Uint8Array,
+  label?: string,
+  options: { cropPixels?: CardImageCropPixels } = {},
+): Promise<NormalizedCardImage> {
+  const content = Buffer.from(source);
+  const { sourceMediaType, sourceWidth, sourceHeight, orientedDimensions } =
+    await inspectSource(content, label);
   const master = await renderMaster(
     content,
     orientedDimensions,

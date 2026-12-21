@@ -160,7 +160,16 @@ Der fachliche Paketinhalt ist ein übertragbares Verzeichnis. Es enthält:
 - `netgrid-card-image-pack.json` mit Schema-, Profil-, Set-, Kartenanzahl-,
   Katalogfingerabdruck- und Mindest-Importer-Version;
 - `mapping.csv` mit allen aktivierten Setzuordnungen und Quellhashes;
-- `images/` mit exakt einer indexierten Quelldatei je `printingId`.
+- `images/` mit exakt einer Bilddatei je `printingId`.
+
+Der Paketgenerator schreibt für Verzeichnis und ZIP verlustfreies WebP.
+Er prüft den optionalen SHA-256 der Eingabetabelle an der unveränderten
+Originaldatei. Er richtet das Bild nach EXIF aus und kodiert es in sRGB
+in voller Auflösung. Der Randzuschnitt bleibt in der Zuordnung und wird
+erst beim Import angewendet. Pfade, Dateigrößen und Prüfsummen im Paket
+beziehen sich auf die erzeugten WebP-Dateien. Die Originale und ihre
+Eingabetabelle bleiben unverändert. Bestehende Pakete mit PNG oder JPEG
+lassen sich weiterhin importieren.
 
 Dieser Inhalt kann unverändert als Verzeichnis oder als einzelne ZIP-Datei
 transportiert werden. Im ZIP liegen Manifest, Mapping und `images/` direkt an
