@@ -112,7 +112,11 @@ import {
 } from "../runner/run-window/run-window-vacuum-link-continuation";
 import { resolvePlanBoundCorpDelayedSuccessChoice } from "../corp/defense/defense-choice-continuation";
 import { runnerContext } from "./plan-first/runner";
-import { corpContext, withStrategicDefense } from "./plan-first/corp";
+import {
+  contestedScoreFrame,
+  corpContext,
+  withStrategicDefense,
+} from "./plan-first/corp";
 import { strategicDefenseInvestments } from "../corp/defense/defense-plan-module";
 import { contestedInstallCandidates } from "../corp/score/score-discovery";
 import {
@@ -381,6 +385,40 @@ export function choosePlanFirstLiveAction(
           const contexts = [
             { base: context, strategy: options.corpAgendaProbe!.strategy! },
           ];
+          const request = options.corpStrategyRequest;
+          if (
+            sites?.gate === "opening" &&
+            request?.earlyFort &&
+            request.compete &&
+            input.legalActions.some(
+              (a) =>
+                a.type === "install_card" && a.payload?.placement === "ice",
+            )
+          ) {
+            // Keep the normal economic/defensive decision as incumbent.
+            // Only the ordinary prebuild owner can propose an unused site.
+            const strategy = {};
+            const alternate = corpContext(
+              input,
+              candidates,
+              previous,
+              dependencies.discardKeepScore,
+              strategy,
+              undefined,
+              undefined,
+              true,
+              { earlyFort: true },
+            );
+            if (
+              (alternate.domain as CorpPlanDomain).remoteProjects.some(
+                (p) =>
+                  !p.scoreLeaseId &&
+                  p.cadence.open &&
+                  p.need?.capability === "improve_remote_protection_path",
+              )
+            )
+              contexts.push({ base: alternate, strategy });
+          }
           if (
             sites?.gate === "open" &&
             sites.cadenceOpen &&
@@ -429,6 +467,7 @@ export function choosePlanFirstLiveAction(
                 : options.corpStrategyRequest?.earlyDefense
                   ? "opening"
                   : undefined,
+              !!options.corpStrategyRequest?.centralDefense,
             ).map(({ defenseId, actionId, layer }) => ({
               variant: withStrategicDefense(base, defenseId, layer),
               actionId,
@@ -439,37 +478,23 @@ export function choosePlanFirstLiveAction(
           );
           // Keep the incumbent portfolio intact. Each extra action has to
           // qualify again with its own owner, scheduler and native binding.
-          const request = options.corpStrategyRequest;
           if (request?.contestedInstall && request.compete) {
-            for (const { actionId, projectId } of contestedInstallCandidates(
+            for (const binding of contestedInstallCandidates(
               input,
               domain.scoreProjects,
             )) {
-              const strategy = {};
-              const variant = corpContext(
+              const frame = contestedScoreFrame(
                 input,
                 candidates,
                 previous,
                 dependencies.discardKeepScore,
-                strategy,
-                undefined,
-                undefined,
-                false,
-                { contestedAction: actionId },
+                binding,
               );
-              if (
-                (variant.domain as CorpPlanDomain).scoreProjects.some(
-                  (p) =>
-                    p.projectId === projectId &&
-                    p.feasible &&
-                    p.routeAssessment === "corp_contested_install_trial" &&
-                    p.actionIds?.includes(actionId),
-                )
-              )
+              if (frame)
                 frames.push({
-                  variant,
-                  actionId,
-                  strategy,
+                  variant: frame.variant,
+                  actionId: binding.actionId,
+                  strategy: frame.strategy,
                   alternativeSite: false,
                   scoreVariant: true,
                 });

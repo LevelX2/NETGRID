@@ -1359,8 +1359,9 @@ Abzug mehr als ausgleichen. `risk.against` nennt den Vergleichsplatz,
 `extra` den Zuwachs an gefährdeten Agendapunkten, `gain` und `cost`
 die beiden bereits eingerechneten Beiträge in Bewertungspunkten.
 
-In `dev01` plant die Corp bei 50 % Abschlag zwei Geldklicks.
-Nach dem ersten vergleicht die Meta-Ebene an Index 5 drei Wege.
+In `dev01` plant die Corp bei 50 % Abschlag an Index 4 einen Geldklick
+und anschließend den Einbau. Nach dem Geldklick vergleicht sie an
+Index 5 die drei neu gebundenen Wege.
 
 | Letzter Klick | Bedingte Punktexposition | Entwicklungswert | Gesamtwert |
 | --- | ---: | ---: | ---: |
@@ -1400,8 +1401,8 @@ je Start dieselben Befehle und Endzustände. Als Seed und Match-ID dienen
 `corp-hq-opening-synthetic-001` und `corp-hq-opening-synthetic-002`,
 als Simulationsseed jeweils die ID mit `-rng`.
 
-- Bei `001` liegen am letzten Klick vier Agenden in HQ. Der vorrangige
-  ICE-Einbau vor F&E lässt keinen freien Vergleich zu. Der Runner stiehlt
+- Bei `001` liegen am letzten Klick vier Agenden in HQ. Ohne den Vergleich
+  der Zentralen gewinnt der vorrangige ICE-Einbau vor F&E. Der Runner stiehlt
   mit einem HQ-Run zweimal vier Punkte und gewinnt nach 18 Aktionen.
 - Bei `002` brauchen die beiden anfänglichen Agenden je vier Marker.
   Eine geht in HQ verloren, die andere bleibt über vier beobachtete
@@ -1410,9 +1411,14 @@ als Simulationsseed jeweils die ID mit `-rng`.
   verliert nach 38 Aktionen mit einem anderen Eröffnungsweg.
 
 Die [native Prüfung](../../../packages/ai/src/simulation/corp-ice-destination.native.test.ts)
-trennt die tatsächlich gebundene neue Aktion von der früheren Vorschau.
-Der zusätzliche Weg entsteht erst bei der erneuten Wahl am letzten
-Klick. Bei zwei verbleibenden Klicks fehlt er noch in der Vorschau.
+vergleicht die Vorschau bei zwei übrigen Klicks mit den echten Befehlen.
+Bei 50 % Abschlag bestätigt die Corp erst den Geldklick, dann den Einbau.
+Bei 77 % sagt sie zwei Geldklicks voraus und führt beide aus. Dafür prüft
+der Wertungsplan nach einem freien Geldklick oder einer ertragreichen
+Operation den konkreten Einbau neu. Die Vorschau verwendet die bereits
+erreichten Zugenden zum Vergleich mit Halten. Eine Ablehnung erscheint
+unter `previewRefusals`. Ein Sieg der Vorschau bindet den zweiten Klick
+noch nicht.
 
 #### Die zweite Schicht an HQ
 
@@ -1428,9 +1434,10 @@ noch gar kein ICE hat. Erst danach vergleicht er den erwarteten
 Agendaverlust. Bei gleicher Gefahrenstufe `material` setzt sich daher
 F&E durch, obwohl die Schätzung vor dem Einbau 5/3 Punkte je Zugriff
 auf HQ und 15/47 auf F&E beträgt. Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
-kennt beide finanzierten Einbauten von Crystal Wall. Nur F&E gelangt als
-Verteidigungsplan mit Priorität P3 in die Suche. Die freie Wahl bleibt
-mit `priority` gesperrt.
+kennt beide finanzierten Einbauten von Crystal Wall. Im regulären Plan
+behält der erste Schutz von F&E den Druck `material` und wird P3. Die
+zweite Schicht an HQ verliert die Kennzeichnung und wäre für sich P5.
+Der gemeinsame Vergleich ist deshalb standardmäßig mit `priority` gesperrt.
 
 | Ziel von Crystal Wall | Einbau und Aktivierung | Maximal erreichbare Punkte im Runner-Zug | Bedingte Punktexposition im Runner-Zug | Zugriffe im nachgespielten HQ-Run |
 | --- | ---: | ---: | ---: | ---: |
@@ -1440,13 +1447,83 @@ mit `priority` gesperrt.
 An HQ stoppt die aktivierte Crystal Wall den vorgegebenen Angriff.
 Lässt die Corp dieselbe Wall passieren und aktiviert Neural Blade,
 fallen wieder acht Punkte. Beide ICE zusammen kosten acht Credits,
-nach dem Einbau bleiben fünf. Der freie Runner könnte gegen die Wall
-ein anderes Ziel wählen. Das offene F&E erhöht die Obergrenze.
-Eine bloße Freigabe der P3-Auswahl würde deshalb noch nicht reichen.
-Auch die heutige Sperre gegen einen höheren maximalen Verlust würde
-den Wechsel verhindern. Für eine Gegenprobe beide Wege innerhalb
-derselben Verteidigungsaufgabe prüfen und das Verhalten des Runners
-nach der Abweichung frei lassen.
+nach dem Einbau bleiben fünf.
+
+```powershell
+corepack pnpm exec tsx scripts/corp-decision-report.mts hq-opening 18 --plan-competition --central-defense
+```
+
+Der [private Vergleich](corp-plan-contracts.md#verteidigung-der-zentralen-und-früher-fortbau)
+stellt beide P3-Wege mit ihrer tatsächlichen Priorität und Finanzierung
+nebeneinander. Der Wert für HQ ergibt sich aus
+`−238 − 13 × 60/47 + 1 ≈ −253,60`. Für F&E sind es
+`−238 − 13 × 8 + 2 = −340`. In beiden Fällen reicht die theoretische
+Obergrenze zum Sieg. `beyondVictory.pointsNeeded` zeigt, weshalb eine
+höhere Obergrenze hier den Wechsel zulässt. Die beiden Höchstwerte bleiben
+sichtbar. Die bedingte Punktexposition ist keine Siegwahrscheinlichkeit.
+
+**Freie Reaktion.** Mit `actionIndex: 5` entscheidet nur bei diesem Einbau
+die neue Auswahl. Beide Läufe beginnen mit demselben Zustand
+`fnv1a:3e8569e2`. Bei der bisherigen Wahl gewinnt der Runner nach 18
+Aktionen mit acht Punkten aus HQ. Mit der Wall an HQ greift er zuerst F&E an
+und zerstört dort eine Karte. Er greift später noch einmal F&E und dann
+HQ an. Erst jetzt aktiviert die Corp Canis Minor und die Wall für zusammen
+vier Credits. Beim Limit von 40 Aktionen steht es 0 zu 0. Das zeigt ein
+Ausweichen des Runners und keine gesicherte Gewinnverbesserung.
+
+#### Früher Fortbau und ICE-Nachschub
+
+Der Bericht zeigt mit `--central-defense` oder `--early-fort` unter `ice`
+die Karten in HQ, bereits verbautes ICE, das Bauprofil des Decks und die
+Freigabe der normalen Fortplanung. `legalCopies` zählt unterschiedliche
+Karten mit legalem Einbau am Ziel. `fundedDefenseCopies` zählt die
+tatsächlich ausgewiesenen, finanzierten und reservetreuen Schutzwege.
+Eine fehlende Route kann schon bei der Planung verloren gegangen sein.
+
+Die [Vorratsrechnung](../../../packages/ai/src/simulation/corp-ice-supply.ts)
+gleicht die eigene Deckliste mit den sichtbaren Karten außerhalb von F&E ab.
+Die Reihenfolge bleibt unbekannt. Für `k` geeignete unter `n` Karten
+beträgt die Chance bei einer Ziehung `k/n`, bei zwei Ziehungen ohne
+Zurücklegen `1 − (n−k)(n−k−1)/(n(n−1))`. Eine fehlende oder widersprüchliche
+Bilanz sowie eine zu kurze Restliste für den jeweiligen Horizont liefern
+`null`. Ein vollständig erfasstes Deck ohne ICE liefert bei ausreichender
+Kartenzahl null Prozent.
+
+| Eröffnung 001, vor Aktion 5 | In F&E | Nächste Karte | Unter den nächsten zwei |
+| --- | ---: | ---: | ---: |
+| Beliebiges ICE | 18 von 47 | 38,3 % | 62,4 % |
+| Senkt bei Aktivierung das Zugriffsrisiko am neuen Agendafort | 8 von 47 | 17,0 % | 31,5 % |
+
+Die [Gegenprobe](../../../packages/ai/src/simulation/corp-draw-ice-stock.native.test.ts)
+hält eine Crystal Wall in HQ und eine weitere vor HQ fest. Zwei Neural Blades
+und zwei Walls in F&E ergeben zwei passende Kopien. Ein sichtbarer,
+finanzierter Pile Driver reduziert diese Zahl auf null. Die Einschätzung
+setzt die Aktivierung voraus. Sie verspricht weder deren Finanzierung
+noch einen sicheren Stopp. Die Vorratszahlen sind zunächst Diagnosewerte.
+
+Die [Fortprobe](../../../packages/ai/src/simulation/corp-draw-fort-use.native.test.ts)
+beginnt mit geschützten Zentralen und einem übrigen Klick. Die nächste
+Agenda ist noch unbekannt. Bei vorgegebenem Passen des Runners spart die
+früh installierte Wall nach der Pflichtziehung genau den Klick, der mit
+dem bereits aktiven Forschungsrabatt die Wertung einen Corp-Zug vorzieht.
+Alternativ bringt Nordkai Leasing nach drei Zahlungen netto sechs Credits.
+Anschließend kann die Agenda dasselbe Fort nutzen. Ersetzt sie Leasing
+vorzeitig, verfallen künftige Zahlungen. Ein früher Aufbau kostet hier die
+Gelegenheit, einen Credit zu nehmen. Aus beiden möglichen Nutzungen darf
+die Rechnung nur eine gleichzeitig ansetzen.
+
+Die [Eröffnungsprobe mit Ivory Bastion](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts)
+hat keine Agenda in HQ. Alle Zentralen tragen bereits aktiviertes ICE.
+Obwohl das Deck `prebuild` vorsieht, sperrt die normale Fortplanung
+bis einschließlich `turnSerial` 4. Mit `--early-fort` erreicht die
+finanzierte Mauer bei zehn Credits als zusätzlicher P6-Weg den Vergleich.
+Geld und Bau erhalten denselben Wert. Die bisherige Wahl, ein Geldklick,
+bleibt bestehen. Mit drei Credits würde eine bloße Öffnung der Sperre
+einen Bau ohne sofort bezahlbare Aktivierung zulassen. Der private
+Vergleich weist ihn als `early_fort_unfunded` zurück. Beim kontrollierten
+Anlauf kostet die Aktivierung vier Credits. Der Versuch misst das Angebot
+und seine Bewertung. Der künftige Nutzen einer noch unbekannten Karte
+hat bisher keinen eigenen Wert.
 
 ### Lineare Auswahl im Simulator prüfen
 

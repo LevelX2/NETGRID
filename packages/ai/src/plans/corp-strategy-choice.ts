@@ -21,6 +21,7 @@ import {
   type CorpStrategicContext,
   describeStrategyLine,
   samePlanObligations,
+  isMaterialCentralInstall,
   type CorpStrategySources,
   type CorpStrategicOffer,
 } from "./corp-strategic-offers";
@@ -122,6 +123,9 @@ export type CorpStrategyRequest = {
   defenseVariants?: true;
   /** Only the private competition may add a separately scheduled score offer. */
   contestedInstall?: true;
+  centralDefense?: true;
+  earlyFort?: typeof import("../simulation/corp-early-fort").earlyFortRefusal;
+  inspectIceSupply?: typeof import("../simulation/corp-ice-supply").inspectIceSupply;
   fundingPurposes?: true;
   fundedInstallations?: true;
   collectEndings?: true;
@@ -269,11 +273,22 @@ export function compareCorpStrategies(
     !request.compete &&
     ((!request.context.position.turnSerial && !request.earlyDefense) ||
       !core(main.role));
+  const allocation = s.domain.centralDefenseAllocation;
+  const central =
+    request.centralDefense &&
+    request.compete &&
+    first.priorityClass === "P3" &&
+    isMaterialCentralInstall(main) &&
+    allocation?.status === "known" &&
+    allocation.hqHold.status === "ineligible" &&
+    !allocation.canonicalNearTieCandidateServerIds.length &&
+    allocation.evidence.hq.threat === "material" &&
+    allocation.evidence.rd.threat === "material";
   const restriction = unavailable
     ? "outside_midgame"
     : locked
       ? "retained"
-      : !["P4", "P5", "P6"].includes(first.priorityClass)
+      : !central && !["P4", "P5", "P6"].includes(first.priorityClass)
         ? "priority"
         : main.role === "completion"
           ? "completion"
@@ -323,7 +338,8 @@ export function compareCorpStrategies(
     const id = line.steps[0]!.candidateId;
     if (seen.has(id)) continue;
     seen.add(id);
-    const source = additionalLines.find((b) => b.line === line)?.source ?? s;
+    const alternate = additionalLines.find((b) => b.line === line);
+    const source = alternate?.source ?? s;
     const item =
       line === first ? reference : describeStrategyLine(source, line);
     selectedLines.set(item, line);
@@ -347,6 +363,9 @@ export function compareCorpStrategies(
       incumbent.binding.invocation === item.binding.invocation;
     const why =
       restriction ??
+      (alternate?.alternativeSite
+        ? request.earlyFort?.(input, item.binding.action, item.option)
+        : null) ??
       (mid &&
       (!core(item.option.role) ||
         (line !== first &&
@@ -354,12 +373,16 @@ export function compareCorpStrategies(
           item.binding.action === reference.binding.action))
         ? "outside_midgame"
         : (
-              mid
-                ? ![line.priorityClass, h.priorityClass].every((p) =>
-                    ["P4", "P5", "P6"].includes(p),
-                  )
-                : line.priorityClass !== first.priorityClass ||
-                  h.priorityClass !== first.priorityClass
+              central
+                ? line.priorityClass !== "P3" ||
+                  h.priorityClass !== "P3" ||
+                  !isMaterialCentralInstall(item.option)
+                : mid
+                  ? ![line.priorityClass, h.priorityClass].every((p) =>
+                      ["P4", "P5", "P6"].includes(p),
+                    )
+                  : line.priorityClass !== first.priorityClass ||
+                    h.priorityClass !== first.priorityClass
             )
           ? "other_priority"
           : !samePlanObligations(first, line, task)
@@ -597,7 +620,15 @@ export function compareCorpStrategies(
       : null;
   const trialPlans =
     free && !block && request.compete
-      ? request.compete(s, entries, facts, referenceIndex, outlooks, sourceFor)
+      ? request.compete(
+          s,
+          entries,
+          facts,
+          referenceIndex,
+          outlooks,
+          sourceFor,
+          !!central,
+        )
       : undefined;
   const competition = trialPlans?.receipt;
   const completed =
@@ -678,6 +709,10 @@ export function compareCorpStrategies(
       index: request.index,
       version: request.version,
       block,
+      ...(central && !block ? { centralDefense: true as const } : {}),
+      ...(request.inspectIceSupply
+        ? { iceSupply: request.inspectIceSupply(input, s.domain.scoreProjects) }
+        : {}),
       ...(request.agendaAfterIce && outlooks
         ? { agendaAfterIce: projectReviews(outlooks) }
         : {}),
@@ -690,6 +725,7 @@ export function compareCorpStrategies(
       ...(paths ? { paths } : {}),
       bindings: entries.map((x) => ({
         ...x.binding,
+        priority: selectedLines.get(x)!.priorityClass,
         ...(purposes?.has(x)
           ? {
               fundedCard: fundedCard(

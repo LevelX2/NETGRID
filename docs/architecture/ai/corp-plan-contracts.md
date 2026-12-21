@@ -441,7 +441,9 @@ und die bisherigen Einzelversuche behalten ihre eigenen Zugänge.
 1. Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
    prüft die Fortsetzung einer laufenden Bindung. Erst nach Freigabe
    konkurrieren ausführbare Anfänge in P4 bis P6 mit gleichen geforderten,
-   erfüllten und zurückgestellten Pflichten. Für den Tausch einer P3-Zentrale
+   erfüllten und zurückgestellten Pflichten. Innerhalb von P3 gibt es
+   den [Vergleich der Zentralen](#verteidigung-der-zentralen-und-früher-fortbau).
+   Für den Tausch einer P3-Zentrale
    gegen das neue Fort gilt allein die [enge ICE-Ausnahme](#ice-ziel-bei-zwei-verbleibenden-klicks).
 2. Der [Portfoliovergleich](../../../packages/ai/src/plans/corp-strategy-choice.ts)
    behält Zweck, Ausführer und die konkrete Bindung je Anfang. Für Wertung,
@@ -465,7 +467,8 @@ und die bisherigen Einzelversuche behalten ihre eigenen Zugänge.
    tragen Einbau, Geld und ICE dieselbe Entwicklungsreserve. Ein Wechsel zum
    Einbau verlangt den bestätigten Schutz des konkreten Forts. Bei mehreren
    verschiedenen Einbauprojekten bleibt dieser Vergleich offen.
-5. Nur ein eindeutiger Vorsprung darf den ersten Schritt ändern. Die maximale
+5. Nur ein eindeutiger Vorsprung darf den ersten Schritt ändern. Im Grundversuch
+   gilt eine Risikogrenze. Die maximale
    und die erwartete Punktexposition dürfen dabei nicht steigen. Ein neu
    möglicher Sieg des Runners durch Zugriff sperrt den Wechsel ebenfalls.
    Der Planer übernimmt die ausführbare Linie. Nach dem Engine-Befehl prüft
@@ -520,8 +523,48 @@ bleibt als `protected: false` sichtbar. Die Wertungsreserve, Sperren
 gegen unmittelbaren Spielverlust und die Obergrenze erreichbarer Punkte
 bleiben bindend. Eine höhere bedingte Punktexposition muss durch den
 bereits berechneten Mehrwert der früheren Wertung gedeckt sein.
-Pflichten und laufende Bindungen bleiben vorrangig. Die zusätzliche
-Prüfung gilt weder im regulären Spiel noch in vorgelagerten Prognosen.
+Pflichten und laufende Bindungen bleiben vorrangig.
+
+Mit zwei verbleibenden Klicks prüft die [Vorschau](../../../packages/ai/src/simulation/corp-projected-plan-check.ts)
+den gleichen Einbau nach einem eigenständigen Geldzug mit positivem
+Ertrag. Der Wertungsplan muss Projekt, Ort und Befehl für den erreichten
+Zustand erneut bestätigen. Eine vorrangige Verteidigung sperrt die
+zusätzliche Variante. Die Suche prüft zuerst die regulären Wege. Im
+verbleibenden Budget vergleicht sie den Einbau mit dem bereits besuchten
+Geldklick und anderen erreichten Haltewegen desselben Anfangs. Ohne
+belegten Vorteil erhält der Geldzug keinen Fortschritt aus dem offenen
+Einbau. Nur die nächste tatsächliche Wahl kann die Agenda einbauen.
+
+#### Verteidigung der Zentralen und früher Fortbau
+
+Zwei getrennte Schalter gelten nur in `plan_competition`.
+
+- `centralDefense: true` vergleicht finanzierte ICE-Einbauten innerhalb
+  der Verteidigungsaufgabe P3. HQ und F&E müssen beide die belegte
+  Gefahrenstufe `material` haben. Die [Verteidigung](../../../packages/ai/src/corp/defense/defense-plan-module.ts)
+  darf sie in einer eigenen Variante auch für die weitere Schicht
+  verwenden. Beide Wege müssen bei vollständiger Kostenermittlung den
+  Zugriff am jeweiligen Ziel verhindern und Reserven erhalten. Ein
+  aktiver HQ-Halteauftrag, eine Engine-Auslosung oder abweichende
+  Verpflichtungen schließen den Wechsel aus.
+- `earlyFort: true` öffnet im Eröffnungszeitraum bis einschließlich
+  `turnSerial` 4 eine getrennte Standortprüfung für Decks mit
+  `buildTiming: prebuild`. Zweck, Investitionsbudget, Belegung und
+  Schutzbedarf bleiben beim Fortmodul. Das [zusätzliche Angebot](../../../packages/ai/src/simulation/corp-early-fort.ts)
+  erfordert eine ausführbare Verteidigungsroute sowie einen festen
+  aktuellen Aktivierungspreis ohne Agendapunktkosten. Das verfügbare
+  Geld muss nach Abzug der Zentralenreserve für Einbau und Aktivierung
+  reichen. Es gibt keinen pauschalen Bonus für ein leeres Fort.
+
+Nur beim Wechsel zwischen zwei verschiedenen, im jeweiligen Runner-Fenster
+geschützten Zentralen darf eine höhere theoretische Obergrenze bestehen
+bleiben, wenn beide Grenzen bereits zum Sieg reichen und die bedingte
+Punktexposition strikt sinkt. Die [Rangfolge](../../../packages/ai/src/simulation/corp-plan-ranking.ts)
+weist diesen Fall unter `beyondVictory` aus. Die ursprünglichen
+Obergrenzen, die Abzüge für mögliche Niederlagen und die Pflicht zum
+eindeutigen linearen Vorsprung bleiben erhalten. Die Ausnahme gilt für
+keinen Agendaeinbau und keinen Fortbau. Die [Nachschubdiagnose](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub)
+beeinflusst die Gewichte noch nicht.
 
 #### Auswahl von ICE und Wertungsfort
 

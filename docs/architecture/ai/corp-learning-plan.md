@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Im Simulator die [beiden finanzierten ICE-Ziele](corp-decision-diagnostics.md#die-zweite-schicht-an-hq) innerhalb derselben Verteidigungsaufgabe vergleichen. Bei steigender Obergrenze die tatsächlichen Zugriffe und das Ausweichen des Runners prüfen. Den [offenen Einbau](corp-decision-diagnostics.md#offener-einbau-am-letzten-klick) außerdem schon mit zwei verbleibenden Klicks in der Vorschau berücksichtigen. Der unabhängige Testsatz bleibt geschlossen. |
+| Was steht jetzt an? | Den [frühen Fortbau](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub) mit dem Wert des ersparten Klicks und dem Preis knappen passenden ICE bewerten. Der unabhängige Testsatz bleibt geschlossen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -36,6 +36,29 @@ und [begrenzte Fortsetzungen](corp-plan-contracts.md#stellungsvergleich-nach-dem
 Sie durchsucht nicht alle möglichen Züge. Gleiche Erstbefehle werden im
 Portfolio gebündelt. Die Vorschau endet spätestens nach vier Schritten pro Weg
 und teilt 24 geprüfte Schritte auf den Vergleich auf.
+
+Im privaten Versuch konkurrieren auch zwei [finanzierte Zentralen](corp-decision-diagnostics.md#die-zweite-schicht-an-hq)
+innerhalb derselben Verteidigungsaufgabe. Der [offene Agendaeinbau](corp-decision-diagnostics.md#offener-einbau-am-letzten-klick)
+kann nach einer Geldaktion bereits in der Vorschau erscheinen. Das
+Fortmodul kann bei dafür ausgelegten Decks eine frühe Investition anbieten.
+Die reguläre Corp arbeitet weiterhin mit ihrer bisherigen Auswahl.
+
+**Wie viel ist das leere Fort wert?** Die erste Vergleichsgröße ist der
+Nutzungszeitpunkt. Für jede jetzt bekannte Anschlusskarte denselben
+Wertungs- oder Ertragsweg einmal mit vorbereitetem Fort und einmal mit
+späterem ICE-Einbau berechnen. Gewinn entsteht, wenn der freie Klick
+die Wertung vorzieht, eine Auszahlung ermöglicht oder ein ungeschütztes
+Runner-Fenster erspart. Geldverzicht, Aktivierungsreserve und eine
+vorzeitig verdrängte Wirtschaftskarte gehören zu den Kosten. Gleichzeitige
+Ansprüche auf denselben Platz dürfen höchstens einmal zählen.
+
+Die Gegenprobe variiert vorhandene Stopper, sichtbare Brecher und den
+passenden Nachschub bei sonst gleichem Wissen. Für eine unbekannte
+Ziehung zählt die Verteilung der verbleibenden Kopien. Die tatsächliche
+Deckreihenfolge bleibt verborgen. Ein ICE-loses Deck hat keinen solchen
+Bauweg. Fehlendes Wissen bleibt offen. Erst wenn ein solcher Vergleich
+die Zielwahl in beide Richtungen nachvollziehbar ändert, lohnt sich eine
+größere Prüfung mit freien Runnern.
 
 Der [lineare Zusatz](../../../scripts/corp-g2-fit.mts) ist bereits implementiert.
 Im Training lernt er aus Merkmalsdifferenzen zweier gespielter Wege und der

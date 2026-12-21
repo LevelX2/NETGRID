@@ -1220,6 +1220,7 @@ export function strategicDefenseInvestments(
   remoteOnly: boolean,
   review?: import("../../plans/corp-installation-review").InstallationReview,
   cover?: "opening" | "expanded",
+  centralDefense = false,
 ): DefenseInvestment[] {
   const d = domain(context);
   const { signals, selectedBand, materializedActionIds } =
@@ -1228,6 +1229,48 @@ export function strategicDefenseInvestments(
       d.defenseNeeds,
       d.centralDefenseAllocation,
     );
+  const allocation = d.centralDefenseAllocation;
+  if (
+    centralDefense &&
+    !remoteOnly &&
+    selectedBand.kind === "generic" &&
+    selectedBand.priorityClass === "P3" &&
+    selectedBand.candidates.length === 1 &&
+    allocation?.status === "known" &&
+    allocation.evidence.hq.threat === "material" &&
+    allocation.evidence.rd.threat === "material"
+  ) {
+    // First coverage normally strips pressure from a second layer on
+    // the other central. Restore the measured threat only in that
+    // branch. Both sides must pass the same funded, exact route gate.
+    const routes = fundedCentralInstallRoutes(
+      context,
+      signals.filter(isGenericDefenseSignal).map((s) =>
+        (s.serverId === "hq" || s.serverId === "rd") &&
+        s.centralPressure === undefined &&
+        s.phase === "install_ice"
+          ? { ...s, centralPressure: "material" as const }
+          : s,
+      ),
+      allocation,
+    );
+    const primary = routes.find((r) =>
+      materializedActionIds.has(r.candidate.actionId),
+    );
+    if (!primary || primary.signal.serverId !== allocation.selectedServerId)
+      return [];
+    return routes.flatMap(({ signal, candidate }) =>
+      signal.serverId !== primary.signal.serverId
+        ? [
+            {
+              actionId: candidate.actionId,
+              defenseId: signal.defenseId,
+              layer: signal,
+            },
+          ]
+        : [],
+    );
+  }
   if (
     ["P1", "P2", "P3"].includes(selectedBand.priorityClass) ||
     engineRandomizedCentralIceInstallNearTie(
