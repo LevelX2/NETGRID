@@ -8,6 +8,7 @@ import * as keys from "../../lib/storage-keys";
 
 const groups: Record<string, ProfileOption> = {
   [keys.COLOR_SCHEME_STORAGE_KEY]: "theme",
+  [keys.ACTION_CARD_PREVIEW_STORAGE_KEY]: "actionCardPreview",
   [keys.CARD_DISPLAY_MODE_STORAGE_KEY]: "cards",
   [keys.AI_PACING_MODE_STORAGE_KEY]: "pacing",
   [keys.CHRONICLE_DETAIL_MODE_STORAGE_KEY]: "chronicle",

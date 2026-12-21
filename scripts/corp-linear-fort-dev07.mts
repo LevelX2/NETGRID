@@ -1,5 +1,6 @@
 // Paired development sample. No observations enter the controller.
 import assert from "node:assert/strict";
+import { inspectIceOffer } from "./lib/corp-linear-rez.mts";
 import {
   simulateAiGame,
   type CorpStrategyBatch,
@@ -30,6 +31,7 @@ function play(
   runner: string,
   arm: Arm,
   trace = false,
+  traceRez = false,
 ) {
   const decks = {
     corp: prepare(corp).snapshot,
@@ -37,6 +39,12 @@ function play(
   };
   const obs = observeFort(id, trace);
   const batches: CorpStrategyBatch[] = [];
+  const iceOffers: {
+    index: number;
+    choice: string;
+    spent: number;
+    facts: NonNullable<ReturnType<typeof inspectIceOffer>>;
+  }[] = [];
   const game = simulateAiGame({
     matchId: id,
     seed: id,
@@ -61,7 +69,21 @@ function play(
             ...(arm === "H" ? { scoreHorizon: true as const } : {}),
           },
         }),
-    diagnosticAppliedActionCapture: obs.capture,
+    diagnosticAppliedActionCapture: traceRez
+      ? (d) => {
+          obs.capture(d);
+          if (d.side !== "corp") return;
+          const facts = inspectIceOffer(d.input);
+          if (!facts) return;
+          const spent = d.stateBefore.corp.credits - d.stateAfter.corp.credits;
+          iceOffers.push({
+            index: d.actionIndex,
+            choice: d.legalAction.type,
+            spent,
+            facts,
+          });
+        }
+      : obs.capture,
   });
   assert(
     game.replayOk &&
@@ -136,6 +158,7 @@ function play(
     main,
     decisions,
     ...(trace ? { agendaHistory: obs.agendaHistory } : {}),
+    ...(traceRez ? { iceOffers } : {}),
   };
   return {
     proofs,
@@ -183,7 +206,8 @@ if (args.length === 1 && args[0] === "--spec") {
 } else {
   const summary = args[0] === "--summary";
   const horizon = args[0] === "--horizon";
-  const ids = summary || horizon ? args.slice(1) : args;
+  const rez = args[0] === "--rez";
+  const ids = summary || horizon || rez ? args.slice(1) : args;
   assert(
     ids.length &&
       new Set(ids).size === ids.length &&
@@ -193,6 +217,37 @@ if (args.length === 1 && args[0] === "--spec") {
   const rows: ReturnType<typeof paired>[] = [];
   for (const id of ids) {
     const t = targets.find((x) => x.id === id)!;
+    if (rez) {
+      const h = play(id, t.corp, t.runner, "H", true, true);
+      const {
+        actions,
+        final,
+        scores,
+        thefts,
+        runs,
+        iceOffers,
+        agendaHistory,
+        termination,
+        points,
+      } = h.result;
+      console.log(
+        JSON.stringify({
+          id,
+          initial: h.proofs[0]!.stateBefore,
+          hashes: h.hashes,
+          final,
+          termination,
+          points,
+          actions,
+          scores,
+          thefts,
+          runs,
+          iceOffers,
+          agendaHistory,
+        }),
+      );
+      continue;
+    }
     if (horizon) {
       const f = play(id, t.corp, t.runner, "F", true);
       const h = play(id, t.corp, t.runner, "H", true);

@@ -8,6 +8,8 @@ import {
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { Readable } from "node:stream";
+import * as github from "./web-update-github";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   AccountAuthService,
@@ -52,7 +54,8 @@ function synthetic(
     | "download"
     | "forbidden"
     | "beta"
-    | "wrongTag",
+    | "wrongTag"
+    | "development",
 ) {
   const packages = [
     {
@@ -78,7 +81,12 @@ function synthetic(
     JSON.stringify({
       schemaVersion: 1,
       repository: "LevelX2/NETGRID",
-      channel: bad === "beta" ? "beta" : "stable",
+      channel:
+        bad === "development"
+          ? "development"
+          : bad === "beta"
+            ? "beta"
+            : "stable",
       version: "1.0.12506",
       build: 12506,
       commit,
@@ -449,56 +457,182 @@ it("does not revive a completed or replaced download after restart", async () =>
     else expect(status).not.toHaveProperty("download");
   }
 });
-it("never loads development artifacts from an unverified run or expired package", async () => {
-  const incoming = await mkdtemp(join(tmpdir(), "netgrid-dev-update-test-"));
-  temp.push(incoming);
-  const baseRun = {
-    id: 7,
-    status: "completed",
-    conclusion: "success",
-    head_branch: "main",
-    head_sha: commit,
-    event: "push",
-    path: ".github/workflows/ci.yml@main",
-    head_repository: { full_name: "LevelX2/NETGRID" },
-  };
-  const get = vi.fn<typeof fetch>(async (input) => {
-    const url = new URL(String(input));
-    if (url.pathname.endsWith("/runs"))
+it.each(["workflow_dispatch", "push"] as const)(
+  "never loads development artifacts from an unverified %s run or expired package",
+  async (event) => {
+    const incoming = await mkdtemp(join(tmpdir(), "netgrid-dev-update-test-"));
+    temp.push(incoming);
+    const baseRun = {
+      id: 7,
+      status: "completed",
+      conclusion: "success",
+      head_branch: "main",
+      head_sha: commit,
+      event,
+      path: ".github/workflows/ci.yml@main",
+      head_repository: { full_name: "LevelX2/NETGRID" },
+    };
+    const get = vi.fn<typeof fetch>(async (input) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/runs"))
+        return Response.json({
+          workflow_runs: [
+            { ...baseRun, id: 8, event: "pull_request" },
+            { ...baseRun, id: 11, event: "schedule" },
+            { ...baseRun, id: 12, path: ".github/workflows/nightly.yml" },
+            { ...baseRun, id: 13, head_branch: "topic" },
+            { ...baseRun, id: 14, conclusion: "failure" },
+            { ...baseRun, id: 15, status: "in_progress" },
+            {
+              ...baseRun,
+              id: 9,
+              head_repository: { full_name: "foreign/NETGRID" },
+            },
+            baseRun,
+          ],
+        });
+      expect(url.pathname).toBe(prefix + "actions/runs/7/artifacts");
       return Response.json({
-        workflow_runs: [
-          { ...baseRun, id: 8, event: "pull_request" },
+        artifacts: [
           {
-            ...baseRun,
-            id: 9,
-            head_repository: { full_name: "foreign/NETGRID" },
+            id: 10,
+            name: "netgrid-update-development",
+            expired: false,
+            expires_at: new Date(time - 1000).toISOString(),
           },
-          baseRun,
         ],
       });
-    expect(url.pathname).toBe(prefix + "actions/runs/7/artifacts");
-    return Response.json({
-      artifacts: [
-        {
-          id: 10,
-          name: "netgrid-update-development",
-          expired: false,
-          expires_at: new Date(time - 1000).toISOString(),
-        },
-      ],
     });
-  });
-  const control = new WebUpdateCatalog({
-    publicKey: async () => publicKey,
-    incoming,
-    glibc: true,
-    get,
-    now: () => time,
-  });
-  expect(await control.refresh("development")).toMatchObject({
-    status: "failed",
-    reason: "update_no_verified_packages",
-    releases: [],
-  });
-  expect(get).toHaveBeenCalledTimes(2);
-});
+    const control = new WebUpdateCatalog({
+      publicKey: async () => publicKey,
+      incoming,
+      glibc: true,
+      get,
+      now: () => time,
+    });
+    expect(await control.refresh("development")).toMatchObject({
+      status: "failed",
+      reason: "update_no_verified_packages",
+      releases: [],
+    });
+    expect(get).toHaveBeenCalledTimes(2);
+  },
+);
+
+it.each(["workflow_dispatch", "push"] as const)(
+  "verifies and downloads a signed development package from a %s run",
+  async (event) => {
+    const incoming = await mkdtemp(join(tmpdir(), "netgrid-dev-update-test-"));
+    temp.push(incoming);
+    const files = synthetic("development");
+    const manifest = Buffer.from(
+      await (
+        await files(
+          new URL("https://api.github.com" + prefix + "releases/assets/5"),
+        )
+      ).arrayBuffer(),
+    );
+    const signature = sign(null, manifest, privateKey);
+    const members: Record<string, Buffer> = {
+      "update-manifest.json": manifest,
+      "update-manifest.sig": signature,
+      "game.tar.gz": pkg,
+    };
+    // This test covers run discovery, trust binding and download integrity.
+    // The existing archive reader keeps its independent extraction checks.
+    const reader = vi
+      .spyOn(github, "artifactEntry")
+      .mockImplementation((_file, name) => ({
+        stream: Readable.from([members[name]!]),
+        disposition: Promise.resolve(),
+        stop: () => false,
+      }));
+    const get = vi.fn<typeof fetch>(async (input) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/ci.yml/runs")) {
+        expect(url.searchParams.get("branch")).toBe("main");
+        expect(url.searchParams.get("status")).toBe("success");
+        expect(url.searchParams.has("event")).toBe(false);
+        return Response.json({
+          workflow_runs: [
+            {
+              id: 7,
+              event,
+              head_branch: "main",
+              head_sha: commit,
+              head_repository: { full_name: "LevelX2/NETGRID" },
+              path: ".github/workflows/ci.yml",
+              status: "completed",
+              conclusion: "success",
+            },
+          ],
+        });
+      }
+      if (url.pathname === prefix + "actions/runs/7/artifacts") {
+        return Response.json({
+          artifacts: [
+            "development",
+            "linux-x64-tar.gz",
+            "windows-x64-exe",
+            "windows-x64-msi",
+          ].map((name, i) => ({
+            id: 20 + i,
+            name: "netgrid-update-" + name,
+            expired: false,
+            expires_at: new Date(time + 86400000).toISOString(),
+          })),
+        });
+      }
+      expect([
+        prefix + "actions/artifacts/20/zip",
+        prefix + "actions/artifacts/21/zip",
+      ]).toContain(url.pathname);
+      return bin(Buffer.from("synthetic archive reader input"));
+    });
+    try {
+      const control = new WebUpdateCatalog({
+        publicKey: async () => publicKey,
+        incoming,
+        glibc: true,
+        get,
+        now: () => time,
+      });
+      const reply = await control.refresh("development");
+      expect(reply).toMatchObject({
+        status: "ready",
+        releases: [{ build: 12506, commit, compatible: true }],
+      });
+      const item = control.resolve("development", reply.releases[0]!.id);
+      await control.prepare(item, () => {});
+      expect(await readFile(join(incoming, sha256, "package.tar.gz"))).toEqual(
+        pkg,
+      );
+
+      for (const bad of ["signature", "commit", "missing"] as const) {
+        if (bad === "signature")
+          members["update-manifest.sig"] = Buffer.alloc(64);
+        else {
+          members["update-manifest.sig"] = signature;
+          const changed = JSON.parse(manifest.toString());
+          if (bad === "commit") changed.commit = "b".repeat(40);
+          else changed.packages.pop();
+          members["update-manifest.json"] = Buffer.from(
+            JSON.stringify(changed),
+          );
+          members["update-manifest.sig"] = sign(
+            null,
+            members["update-manifest.json"],
+            privateKey,
+          );
+        }
+        expect(await control.refresh("development", true)).toMatchObject({
+          status: "failed",
+          reason: "update_no_verified_packages",
+          releases: [],
+        });
+      }
+    } finally {
+      reader.mockRestore();
+    }
+  },
+);

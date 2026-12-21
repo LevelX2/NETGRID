@@ -10,6 +10,9 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { runnerCoverageInstallActionValues } from "./coverage-recovery";
 import { projectRunnerRigForKnownPath } from "./projected-rig-path";
+import { allAtOnceFixture } from "../../../../engine/src/test-fixtures/all-at-once-fixture";
+import { ONR_V1_RUNNER_DECK } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { quoteRunnerRunTarget } from "../../runner-run-target-evaluation";
 
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([0, 1])(
@@ -75,3 +78,45 @@ it.each([0, 1])(
     ).toBe(true);
   },
 );
+
+
+it("drops departed installed Make-Run offers from native coverage comparisons", () => {
+  const { state, source } = allAtOnceFixture();
+  const input = buildAiDecisionInput(state, "runner", {
+    difficulty: "normal",
+    ownDeckSnapshot: {
+      deckSnapshotId: "same-turn-departed-run-source",
+      side: "runner",
+      cards: [...ONR_V1_RUNNER_DECK.cards, { id: 701, quantity: 1 }].map((c) => ({
+        cardId: c.id,
+        quantity: c.quantity,
+      })),
+    },
+  });
+  const original = JSON.stringify(input);
+  const oldOffers = input.legalActions.filter((a) =>
+    a.abilityRef?.sourceCardInstanceId === source &&
+    a.payload?.cardImplementationAbilityKey === "overload_central_run_with_extra_access",
+  );
+  expect(oldOffers.map((a) => a.payload?.serverId).sort()).toEqual(["hq", "rd"]);
+  const basic = input.legalActions.find((a) =>
+    a.type === "start_run" && a.payload?.serverId === "hq",
+  )!;
+  const scratchRig = input.playerView.own.rig!.filter((c) => c.instanceId !== source);
+  const result = projectRunnerRigForKnownPath(input, scratchRig);
+  expect(result.status).toBe("complete");
+  if (result.status !== "complete") throw Error(result.reason);
+  const projected = result.input;
+  const ids = new Set(oldOffers.map((a) => a.actionId));
+  expect(projected.legalActions.some((a) => ids.has(a.actionId))).toBe(false);
+  expect(projected.playerView.legalActions.some((a) => ids.has(a.actionId))).toBe(false);
+  const quote = quoteRunnerRunTarget({
+    input: projected, runActionId: basic.actionId, targetServerId: "hq",
+  });
+  expect(quote?.target.actionId).toBe(basic.actionId);
+  expect(quote?.fundingTargets().some((a) => ids.has(a.actionId))).toBe(false);
+  const retained = projectRunnerRigForKnownPath(input, input.playerView.own.rig!);
+  if (retained.status !== "complete") throw Error(retained.reason);
+  expect(retained.input.legalActions.filter((a) => ids.has(a.actionId))).toEqual(oldOffers);
+  expect(JSON.stringify(input)).toBe(original);
+});

@@ -86,3 +86,39 @@ it.each([0, 1])(
     });
   },
 );
+
+it("retains the rejection evidence but never routes a native swap with an unbound second sacrifice", () => {
+  const f = fixture(226, 257);
+  let s = f.state;
+  for (const id of [143, 226]) s = install(s, moveRunnerCardCopyToGrip(s, id));
+  expect(validateGameState(s).ok).toBe(true);
+  const input = nativeInput(s, "runner");
+  const actual = swaps(s, f.source).find(
+    (a) =>
+      a.payload?.targetCardId === f.returned &&
+      a.payload?.secondTargetCardId === f.target &&
+      a.payload?.runnerProgramTrashBeforeInstall === true,
+  );
+  if (!actual)
+    throw Error("missing native swap requiring additional sacrifice");
+  const signal = runnerProgramSwapDevelopments(input).find(
+    (candidate) =>
+      candidate.developmentId === `program_swap:${actual.actionId}`,
+  );
+  expect(signal).toMatchObject({
+    affordableOrSupportable: false,
+    evidenceCode: "runner_program_swap_outcome_requires_separate_projection",
+    actionIds: [],
+  });
+  const after = apply(s, actual);
+  expect(after.pendingChoice?.continuation).toMatchObject({
+    family: "runner_program_trash_before_install",
+    programSwapOriginActionId: actual.actionId,
+  });
+  expect(
+    replayEvents(s, after.eventLog.slice(s.eventLog.length)),
+  ).toMatchObject({
+    ok: true,
+    actualFinalStateHash: hashState(after),
+  });
+});

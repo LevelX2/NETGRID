@@ -1061,7 +1061,10 @@ function continuedAmbushSignals(params: {
         `Resident ambush plan ${instance.instanceId} has an incomplete sequence commitment.`,
       );
     }
-    if (signal.normalAdvanceChoice) return []; // Rediscover each exact paid-bonus window.
+    // Current access-payment and advancement choices have separate discovery.
+    // Once their exact window closes they cannot become a persistent HQ install.
+    if (signal.normalAdvanceChoice || signal.accessPaymentChoiceBinding)
+      return [];
     if (signal.patternKind === "rd_recycle") return []; // Rediscover the exact current source/zone and legal route.
     const sourceInstanceId = signal.sourceInstanceId;
     const sourceDefinitionId = signal.sourceDefinitionId;

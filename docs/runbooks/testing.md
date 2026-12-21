@@ -22,11 +22,16 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
   Paket-, Web-, Root-, KI-, Workspace- und E2E-Läufe. Das gilt auch im
   Hintergrund. Weder die Anzahl der Änderungen noch Konflikte, ein
   Integrations- oder Release-Termin lösen solche Läufe aus.
-- Die [GitHub-CI](../../.github/workflows/ci.yml) prüft bei Pushes auf
-  `main` und Pull Requests nach `main` die Pakete und Root-Tests. Der
-  [Nachtlauf](../../.github/workflows/nightly.yml) umfasst zusätzlich
-  unter anderem Build und E2E. Ergebnisse gelten für den jeweils geprüften
-  GitHub-Stand. Ein lokaler Abschluss löst keinen Push aus.
+- Ein Push auf `main` startet keinen CI- oder Paketlauf. Die
+  [GitHub-CI](../../.github/workflows/ci.yml) wird gezielt über **Run workflow**
+  gestartet. Auf dem geschützten `main` folgen auf erfolgreiche Prüfungen
+  Linux- und Windows-Pakete und das signierte Entwicklungsmanifest.
+  Pull Requests nach `main` führen weiterhin die Prüfungen aus.
+  Der [Nachtlauf](../../.github/workflows/nightly.yml) behält seinen Zeitplan,
+  dieselben Paket- und Root-Tests sowie Build, E2E und Zusatzprüfungen. Auch
+  ein manueller Nachtlauf erstellt keine signierten Updatepakete.
+  Ergebnisse gelten für den jeweils geprüften GitHub-Stand.
+  Ein lokaler Abschluss löst keinen Push aus.
 - Ein fehlgeschlagener breiter Test wird ursachenbezogen analysiert. Die
   fachliche Intention einer korrekten Änderung wird weder durch einen Fallback
   noch durch vorschnelles Zurücknehmen oder Abschwächen kaschiert. Bereits

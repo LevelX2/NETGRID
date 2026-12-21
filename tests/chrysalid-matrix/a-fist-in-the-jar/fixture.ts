@@ -36,8 +36,12 @@ export const corpDeck = {
 export const runnerDeck = DEMO_DECKS.demo_runner_001;
 export type Fort = Exclude<ServerId, "new_remote">;
 
-export function main() {
-  let state = createGameAfterSetup({ seed: replaySeed, corpDeck, runnerDeck });
+export function main(configuredRunnerDeck = runnerDeck) {
+  let state = createGameAfterSetup({
+    seed: replaySeed,
+    corpDeck,
+    runnerDeck: configuredRunnerDeck,
+  });
   state = apply(
     state,
     offer(state, "corp", (a) => a.type === "mandatory_draw"),
@@ -53,10 +57,11 @@ export function fixture(
     zone?: "installed" | "hq" | "rd" | "archives";
     rezzed?: boolean;
     ice?: "unrezzed" | "rezzed";
+    runnerDeck?: typeof runnerDeck;
   } = {},
 ) {
   const { zone = "installed", rezzed = false, ice } = options;
-  const f = main();
+  const f = main(options.runnerDeck);
   let state = f.state;
   if (zone === "installed") {
     state = apply(

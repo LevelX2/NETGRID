@@ -1,9 +1,11 @@
 "use client";
 
-import { ChevronDown, ChevronUp, Users } from "lucide-react";
+import { Users } from "lucide-react";
+import { isPortraitId, type PortraitId } from "@netgrid/shared";
+import { PlayerIdentity } from "../account/PlayerPortrait";
 import { createPortal } from "react-dom";
 import { ServerNotice, type Notice } from "./ServerNotice";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
@@ -12,6 +14,7 @@ import { configuredServerHttp } from "../../lib/server-endpoint";
 type Player = {
   displayName: string;
   guest: boolean;
+  portraitId?: PortraitId;
   status: "online" | "waiting" | "playing";
 };
 type Event = {
@@ -31,16 +34,68 @@ type Event = {
   | { kind: "updateCancelled" }
   | { kind: "announcementChanged"; text?: string; deadlineAt?: number }
 );
-type Snapshot = {
+type Versions = {
+  epoch: string;
+  players: number;
+  history: number;
+  announcement: number;
+};
+export type OverviewSummary = {
   announcementOnly?: boolean;
   serverTime: number;
+  playerCount?: number;
+  versions?: Versions;
+  announcement: Notice | null;
+};
+type Details = OverviewSummary & {
+  players?: Player[];
+  selfIndex: number | null;
+  history?:
+    | { mode: "replace" | "older"; events: Event[]; hasOlder: boolean }
+    | { mode: "append"; events: Event[]; minimumId: number | null };
+};
+type DetailState = {
+  versions: Versions;
   players: Player[];
   selfIndex: number | null;
   events: Event[];
-  announcement: Notice | null;
+  hasOlder: boolean;
 };
 
-const pollIntervalMs = 8_000;
+function reconcileDetails(
+  previous: DetailState | undefined,
+  incoming: Details,
+): DetailState {
+  const versions = incoming.versions;
+  if (!versions) throw Error("missing_overview_versions");
+  const valid =
+    previous?.versions.epoch === versions.epoch ? previous : undefined;
+  const h = incoming.history;
+  let events = valid?.events ?? [];
+  let hasOlder = valid?.hasOlder ?? false;
+  if (h?.mode === "replace") {
+    events = h.events;
+    hasOlder = h.hasOlder;
+  } else if (h?.mode === "older") {
+    events = [...events, ...h.events].slice(0, 100);
+    hasOlder = h.hasOlder;
+  } else if (h?.mode === "append") {
+    const minimum = h.minimumId;
+    events = [...h.events, ...events]
+      .filter((e) => minimum !== null && e.id >= minimum)
+      .slice(0, 100);
+    hasOlder = events.at(-1)?.id !== minimum;
+  }
+  return {
+    versions,
+    events,
+    hasOlder,
+    players: incoming.players ?? valid?.players ?? [],
+    selfIndex: incoming.selfIndex,
+  };
+}
+
+const leaseIntervalMs = 8_000;
 let connectionId: string | undefined;
 
 function getConnectionId() {
@@ -60,97 +115,213 @@ export function remainingServerNoticeSeconds(
 }
 
 export function ServerOverview({
-  initiallyOpen = false,
   seatBlocked = false,
   noticeTarget,
+  playersTarget,
+  historyTarget,
+  beta = false,
+  betaSummary,
   csrf,
 }: {
-  initiallyOpen?: boolean;
   seatBlocked?: boolean | undefined;
   noticeTarget?: HTMLElement | null;
+  playersTarget?: HTMLElement | null;
+  historyTarget?: HTMLElement | null;
+  beta?: boolean | undefined;
+  betaSummary?: OverviewSummary | undefined;
   csrf?: string | undefined;
 }) {
   const t = useTranslations("ServerOverview");
   const board = useTranslations("Board.page");
   const locale = useLocale() as AppLocale;
   const panelId = useId();
-  const [open, setOpen] = useState(initiallyOpen);
-  const [snapshot, setSnapshot] = useState<Snapshot>();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const [visible, setVisible] = useState(true);
+  const [summary, setSummary] = useState<OverviewSummary>();
+  const [detail, setDetail] = useState<DetailState>();
+  const detailRef = useRef<DetailState>(undefined);
+  const [older, setOlder] = useState<number>();
+  const [detailRetry, setDetailRetry] = useState(0);
   const [interrupted, setInterrupted] = useState(false);
   const [clock, setClock] = useState<{ offset: number; now: number }>();
+  const inline = Boolean(playersTarget && historyTarget);
+  const snapshot = beta && betaSummary ? betaSummary : summary;
+  const mayReadDetails = Boolean(
+    !seatBlocked && !snapshot?.announcementOnly && snapshot?.versions,
+  );
+
+  function updateDetail(value: DetailState | undefined) {
+    detailRef.current = value;
+    setDetail(value);
+  }
 
   useEffect(() => {
-    let running = true;
-    let pending = false;
+    const sync = () => setVisible(document.visibilityState === "visible");
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => document.removeEventListener("visibilitychange", sync);
+  }, []);
+
+  useEffect(() => {
+    const box = dialog.current;
+    if (!box) return;
+    if (open && !inline && mayReadDetails && !box.open) box.showModal();
+    else if (box.open && (!open || inline || !mayReadDetails)) box.close();
+  }, [open, inline, mayReadDetails]);
+
+  useEffect(() => {
+    updateDetail(undefined);
+    setOlder(undefined);
+  }, [csrf, beta, seatBlocked]);
+
+  useEffect(() => {
+    let own = true;
     let timer: number | undefined;
     let controller: AbortController | undefined;
     async function refresh() {
-      if (!running || pending) return;
-      pending = true;
+      if (!own || controller || (beta && (!visible || !seatBlocked))) return;
       window.clearTimeout(timer);
       controller = new AbortController();
-      const requestTimeout = window.setTimeout(
-        () => controller?.abort(),
-        6_000,
-      );
+      const cut = window.setTimeout(() => controller?.abort(), 6_000);
       try {
         const response = await fetch(
-          `${configuredServerHttp()}/api/server/overview`,
+          `${configuredServerHttp()}/api/server/overview?view=summary`,
           {
-            method: "POST",
+            method: beta ? "GET" : "POST",
             credentials: "include",
             cache: "no-store",
-            headers: {
-              "content-type": "application/json",
-              ...(csrf ? { "x-netgrid-csrf": csrf } : {}),
-            },
-            body: JSON.stringify({ connectionId: getConnectionId() }),
+            ...(!beta && {
+              headers: {
+                "content-type": "application/json",
+                ...(csrf ? { "x-netgrid-csrf": csrf } : {}),
+              },
+              body: JSON.stringify({ connectionId: getConnectionId() }),
+            }),
             signal: controller.signal,
           },
         );
-        if (!running) return;
-        // An unavailable or forbidden representation must not keep showing
-        // the previously accessible player list after losing play access.
+        if (!own) return;
         if ([401, 403, 404].includes(response.status)) {
-          setSnapshot(undefined);
-          setClock(undefined);
+          setSummary(undefined);
+          updateDetail(undefined);
           setInterrupted(false);
           return;
         }
-        if (!response.ok) throw new Error("server_overview_unavailable");
-        const incoming = (await response.json()) as Snapshot;
-        if (!running) return;
-        if (
-          !Number.isFinite(incoming.serverTime) ||
-          !Array.isArray(incoming.players) ||
-          !Array.isArray(incoming.events)
-        )
-          throw new Error("server_overview_response_invalid");
-        setSnapshot(incoming);
-        setClock({
-          offset: incoming.serverTime - Date.now(),
-          now: incoming.serverTime,
-        });
+        if (!response.ok) throw Error("server_overview_unavailable");
+        const incoming = (await response.json()) as OverviewSummary;
+        if (!own) return;
+        if (!Number.isFinite(incoming.serverTime))
+          throw Error("server_overview_invalid");
+        setSummary(incoming);
         setInterrupted(false);
       } catch {
-        if (running) setInterrupted(true);
+        if (own) setInterrupted(true);
       } finally {
-        window.clearTimeout(requestTimeout);
-        pending = false;
-        if (running) timer = window.setTimeout(refresh, pollIntervalMs);
+        window.clearTimeout(cut);
+        controller = undefined;
+        if (own && (visible || !beta))
+          timer = window.setTimeout(refresh, beta ? 30_000 : leaseIntervalMs);
       }
     }
     void refresh();
     window.addEventListener("online", refresh);
     window.addEventListener("focus", refresh);
     return () => {
-      running = false;
+      own = false;
       controller?.abort();
       window.clearTimeout(timer);
       window.removeEventListener("online", refresh);
       window.removeEventListener("focus", refresh);
     };
-  }, [csrf, seatBlocked]);
+  }, [csrf, seatBlocked, beta, visible]);
+
+  const epoch = snapshot?.versions?.epoch;
+  const playersVersion = snapshot?.versions?.players;
+  const historyVersion = snapshot?.versions?.history;
+  useEffect(() => {
+    if (!mayReadDetails || !visible || (!inline && !open)) return;
+    const prev = detailRef.current;
+    const alreadyCurrent =
+      prev?.versions.epoch === epoch &&
+      prev?.versions.players === playersVersion &&
+      prev?.versions.history === historyVersion;
+    if (alreadyCurrent && older === undefined) return;
+    const query = new URLSearchParams({ view: "detail" });
+    if (prev) {
+      query.set("epoch", prev.versions.epoch);
+      query.set("players", String(prev.versions.players));
+      query.set("history", String(prev.versions.history));
+      if (prev.events[0]) query.set("after", String(prev.events[0].id));
+      if (alreadyCurrent && older !== undefined)
+        query.set("older", String(older));
+    }
+    let own = true;
+    const controller = new AbortController();
+    let retryTimer: number | undefined;
+    const cut = window.setTimeout(() => controller.abort(), 6_000);
+    void (async () => {
+      try {
+        const response = await fetch(
+          `${configuredServerHttp()}/api/server/overview?${query}`,
+          {
+            credentials: "include",
+            cache: "no-store",
+            signal: controller.signal,
+          },
+        );
+        if (!own) return;
+        if (!response.ok) throw Error("server_overview_detail_unavailable");
+        const incoming = (await response.json()) as Details;
+        if (!own) return;
+        if (incoming.announcementOnly) {
+          updateDetail(undefined);
+          return;
+        }
+        updateDetail(reconcileDetails(prev, incoming));
+        setInterrupted(false);
+      } catch {
+        if (own) {
+          updateDetail(undefined);
+          setInterrupted(true);
+          retryTimer = window.setTimeout(() => setDetailRetry((n) => n + 1), 15_000);
+        }
+      } finally {
+        window.clearTimeout(cut);
+        if (own && older !== undefined) setOlder(undefined);
+      }
+    })();
+    return () => {
+      own = false;
+      controller.abort();
+      window.clearTimeout(cut);
+      window.clearTimeout(retryTimer);
+    };
+  }, [
+    csrf,
+    inline,
+    open,
+    visible,
+    mayReadDetails,
+    epoch,
+    playersVersion,
+    historyVersion,
+    older,
+    detailRetry,
+  ]);
+
+  const serverTime = snapshot?.serverTime;
+  useEffect(() => {
+    setClock(
+      serverTime === undefined
+        ? undefined
+        : {
+            offset: serverTime - Date.now(),
+            now: serverTime,
+          },
+    );
+  }, [serverTime]);
 
   const deadlineAt = snapshot?.announcement?.deadlineAt;
   useEffect(() => {
@@ -175,6 +346,7 @@ export function ServerOverview({
     formatAppDateTime(at, locale, {
       hour: "numeric",
       minute: "2-digit",
+      second: "2-digit",
     });
   function eventText(event: Event) {
     if (event.kind === "updateScheduled")
@@ -209,23 +381,105 @@ export function ServerOverview({
     <ServerNotice notice={notice} seconds={seconds} />
   ) : null;
 
+  const shown = (detail?.players ?? [])
+    .map((player, index) => ({ player, index }))
+    .sort(
+      (a, b) =>
+        Number(b.player.status === "waiting") -
+        Number(a.player.status === "waiting"),
+    );
+  const renderedPlayers = (
+    <section
+      className="serverOverviewInlinePlayers"
+      aria-label={t("onlinePlayers")}
+    >
+      <strong>{t("onlinePlayers")}</strong>
+      {shown.length ? (
+        <ul>
+          {(expanded ? shown : shown.slice(0, 10)).map(({ player, index }) => {
+            const name = player.guest
+              ? player.displayName
+                ? t("guest", { name: player.displayName })
+                : t("anonymousGuest")
+              : player.displayName;
+            return (
+              <li key={index}>
+                <span className="serverOverviewName" title={name} tabIndex={0}>
+                  <PlayerIdentity
+                    name={name}
+                    portraitId={
+                      isPortraitId(player.portraitId)
+                        ? player.portraitId
+                        : undefined
+                    }
+                  />
+                </span>
+                {detail?.selfIndex === index ? (
+                  <b className="serverOverviewSelf">{t("self")}</b>
+                ) : null}
+                <small>{t(`status.${player.status}`)}</small>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p>{t("noPlayers")}</p>
+      )}
+      {shown.length > 10 ? (
+        <button
+          className="button"
+          type="button"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+        >
+          {expanded ? t("less") : t("more", { count: shown.length - 10 })}
+        </button>
+      ) : null}
+    </section>
+  );
+  const renderedHistory = (
+    <section className="serverOverviewInlineHistory" aria-label={t("activity")}>
+      <strong>{t("activity")}</strong>
+      {detail?.events.length ? (
+        <ol>
+          {detail.events.map((event) => (
+            <li key={event.id}>
+              <time dateTime={new Date(event.at).toISOString()}>
+                {eventTime(event.at)}
+              </time>{" "}
+              {eventText(event)}
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p>{t("noEvents")}</p>
+      )}
+      {detail?.hasOlder ? (
+        <button
+          className="button"
+          type="button"
+          disabled={older !== undefined}
+          onClick={() => setOlder(detail.events.at(-1)?.id)}
+        >
+          {t("older")}
+        </button>
+      ) : null}
+    </section>
+  );
+
   return (
     <>
-      {!seatBlocked && !snapshot.announcementOnly ? (
+      {mayReadDetails ? (
         <button
           type="button"
           className="button serverOverviewToggle"
-          aria-expanded={open}
-          aria-controls={panelId}
-          onClick={() => setOpen((value) => !value)}
+          aria-haspopup={inline ? undefined : "dialog"}
+          aria-expanded={inline ? undefined : open}
+          aria-controls={inline ? undefined : panelId}
+          onClick={() => !inline && setOpen(true)}
         >
           <Users size={15} aria-hidden="true" />
-          {t("count", { count: snapshot.players.length })}
-          {open ? (
-            <ChevronUp size={15} aria-hidden="true" />
-          ) : (
-            <ChevronDown size={15} aria-hidden="true" />
-          )}
+          {t("count", { count: snapshot.playerCount ?? 0 })}
         </button>
       ) : null}
       {banner && noticeTarget && notice?.important
@@ -236,58 +490,34 @@ export function ServerOverview({
           {t("interrupted")}
         </p>
       ) : null}
-      {!seatBlocked && !snapshot.announcementOnly ? (
-        <section
-          id={panelId}
-          className="serverOverviewPanel"
-          hidden={!open}
-          aria-label={t("title")}
-        >
-          <div>
-            <strong>{t("onlinePlayers")}</strong>
-            {snapshot.players.length ? (
-              <ul>
-                {snapshot.players.map(
-                  ({ displayName, guest, status }, index) => (
-                    <li key={index}>
-                      <span>
-                        {guest
-                          ? displayName
-                            ? t("guest", { name: displayName })
-                            : t("anonymousGuest")
-                          : displayName}
-                        {snapshot.selfIndex === index && (
-                          <b className="serverOverviewSelf">{t("self")}</b>
-                        )}
-                      </span>
-                      <small>{t(`status.${status}`)}</small>
-                    </li>
-                  ),
-                )}
-              </ul>
-            ) : (
-              <p>{t("noPlayers")}</p>
-            )}
-          </div>
-          <div>
-            <strong>{t("activity")}</strong>
-            {snapshot.events.length ? (
-              <ol>
-                {snapshot.events.map((event) => (
-                  <li key={event.id}>
-                    <time dateTime={new Date(event.at).toISOString()}>
-                      {eventTime(event.at)}
-                    </time>{" "}
-                    {eventText(event)}
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p>{t("noEvents")}</p>
-            )}
-          </div>
-        </section>
+      {mayReadDetails && inline && playersTarget && historyTarget ? (
+        <>
+          {createPortal(renderedPlayers, playersTarget)}
+          {createPortal(renderedHistory, historyTarget)}
+        </>
       ) : null}
+      <dialog
+        ref={dialog}
+        id={panelId}
+        className="serverOverviewDialog"
+        aria-label={t("title")}
+        onClose={() => setOpen(false)}
+      >
+        <button
+          className="button"
+          type="button"
+          autoFocus
+          onClick={() => setOpen(false)}
+        >
+          {t("close")}
+        </button>
+        {mayReadDetails && !inline ? (
+          <div className="serverOverviewDialogContent">
+            {renderedPlayers}
+            {renderedHistory}
+          </div>
+        ) : null}
+      </dialog>
     </>
   );
 }

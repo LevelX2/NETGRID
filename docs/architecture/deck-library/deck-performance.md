@@ -1,12 +1,34 @@
 # Deckleistung messen und beurteilen
 
-Stand 20.12.2026 · Messfassung 3 · Einstieg für die Weiterarbeit
+Stand 21.12.2026 · Messfassung 3 · Einstieg für die Weiterarbeit
 
 **Wie zuverlässig kommt eine konkrete Kartenliste ins Spiel, und was erreicht
 sie mit den verfügbaren Zügen?** Die fünf Werte beschreiben die gespielten
 Partien. Wer das Deck steuert, auf welchen Gegner es trifft und welche Regeln
 gelten, beeinflusst das Ergebnis. Eine Gesamtnote für die Deckqualität oder
 allgemeine Grenzwerte für „gut spielbar“ sind bisher nicht belegt.
+
+## Grundplan
+
+Ziel ist eine nachvollziehbare Antwort auf drei Fragen. **Wie kommt das Deck
+ins Spiel, wo verliert es Fortschritt und was kann man daran ändern?**
+Die fünf Kennzahlen zeigen, wo sich ein Blick auf die Partien lohnt.
+Für die Ursache brauchen wir den konkreten Spielverlauf und eine Gegenprobe.
+
+| Aufgabe | Welche Partien eignen sich? | Was soll daraus entstehen? |
+| --- | --- | --- |
+| Technische Fehler vor dem Online-Spiel finden | Wechselnde Standarddecks, bisher seltene Paarungen und weitere Formate wie Unlimited | Reproduzierbare Fehlstarts, gezielte Korrekturen und einzeln geprüfte Nachspiele |
+| Decks fair vergleichen | Feste Gegner, gleich viele Partien je Paarung, gleiche Bedingungen innerhalb des Vergleichs | Ein Profil je Deck und Gegner mit Fallzahlen, Streuung und Unsicherheit |
+| Deck, KI und Regeln auseinanderhalten | Auffällige Stellungen, passende unauffällige Verläufe und kontrollierte Änderungen | Eine belegte Erklärung für die Entscheidung und eine getrennte Messung ihrer Wirkung |
+| Orientierung für Menschen gewinnen | Dieselbe Liste gegen vergleichbare Gegner, getrennt nach Steuerung | Vergleichswerte nach Seite und Spielweise, sobald genügend Beobachtungen vorliegen |
+
+Die allgemeine Deckwertung darf gültige Partien mehrerer Builds bündeln.
+Die einzelnen Revisionen bleiben erhalten. Für eine konkrete Änderungsfrage
+vergleichen wir die passenden Teilmengen. Der wechselnde Gegneranteil im
+Labor kann einen Gesamtwert bewegen, obwohl sich das Deck selbst nicht
+geändert hat. Ein fester Gegnerkreis dient deshalb als zusätzlicher
+Vergleich außerhalb des Spiels. Auswahl, Editor und Ergebnisdialog bleiben
+kompakt. Das Labor wird über die CLI bedient.
 
 ## Stand und Zuständigkeiten
 
@@ -24,7 +46,7 @@ allgemeine Grenzwerte für „gut spielbar“ sind bisher nicht belegt.
   führt Berechnungsregeln, Speicherorte, Import, Nachmessung und Befehle.
   Der [Linux-Betrieb](../../runbooks/linux-release-output.md) ist separat dokumentiert.
 - Die privaten Berichte und der lokale Bestandsabgleich stehen im
-  Hauptcheckout unter `docs/Berichte/Deckleistung-Uebergabe-2026-12-20.md`.
+  Hauptcheckout unter `docs/Berichte/Deckleistung-Uebergabe-2026-12-21.md`.
   Dieser Ordner gehört weder zum Git-Checkout auf anderen Rechnern noch zur
   Auslieferung. Die folgenden Schlussfolgerungen sind auch ohne ihn lesbar.
 
@@ -312,15 +334,44 @@ Stichprobe der Referenzserie nicht.
 
 ## Offene Arbeit nach Priorität
 
-Vorschlag für einen Folgeauftrag. Es läuft keine Serie aufgrund dieser Seite.
+1. **Labor betreuen und Abbrüche schließen.** Bei jeder Bestandsprüfung
+   laufende und wartende Aufträge, Revision, letzte Speicherung und offene
+   Fehler prüfen. Abgeschlossene Serien mit der Deckwertung abgleichen.
+   Den [Ablauf für Dot und Einzelnachspiele](../../runbooks/deck-lab.md#fehlerkorrektur-durch-dot-und-gezielte-nachspiele)
+   verwenden. Bei Nachschub bisher seltene Gegnerkombinationen und
+   unterschiedliche Kartenmechaniken bevorzugen. Revised Constructed
+   und Unlimited in der Auswertung getrennt ausweisen.
+2. **Die vorhandenen 1.440 Referenzpartien auswerten.** Der lokale
+   Abgleich am 21.12.2026 ergab für die beiden Felder und beide
+   Kreuzserien zusammen zwölf Runnerlisten × zwölf Konzernlisten × zehn
+   Partien auf Normal. Davon stammen 1.429 aus den vier Ausgangsserien
+   und elf aus erfolgreichen Nachspielen. Die Paarungen sind gleich besetzt.
+   Jedes der vier Teilfelder lief auf einem anderen Build, die Nachspiele
+   auf einem fünften. Unterschiede zwischen Teilfeldern können daher
+   zugleich am Gegner und am Programmstand liegen.
 
-1. Beim ersten beauftragten Laborpilot Umfang und Dauer zunächst an einem
-   Block prüfen. Nach zehn vollständigen Blöcken beurteilen, ob die zwölf
-   Referenzdecks ihre vorgesehenen Spielweisen tatsächlich zeigen.
-2. Referenzen gezielt für unterrepräsentierte Standarddecks und mehrere
-   Gegner ergänzen. Technische Abbrüche und auffällige KI-Entscheidungen
-   mit reproduzierbaren Fällen getrennt dokumentieren.
-3. Sobald genug vergleichbare menschliche Partien vorliegen, den Vergleich
-   mit der KI je Liste und Gegner wiederholen. Erst danach bewerten, ob
-   sich für einzelne Decktypen belastbare Orientierungswerte ableiten lassen.
-   Die kompakte Anzeige bleibt dabei unverändert.
+   Als Nächstes je Seite fünf Paarungsmatrizen mit Fallzahlen erstellen.
+   Werte pro Gegner, Schwankung innerhalb der Paarung und den Unterschied
+   zwischen gleich gewichteten Gegnern und tatsächlichem Gegnermix zeigen.
+   Fehlende Starts, unbestimmbare Werte, Sieggründe und Nachspiele ausweisen.
+   Die Befunde gegen die vollständigen Originalblöcke je Teilfeld prüfen.
+   Die historische Auswertung der 216 Partien bleibt separat nachvollziehbar.
+   Erst bei entscheidenden offenen Unterschieden gezielte Paarungen auf
+   gemeinsamem Stand ergänzen. Danach entscheiden, welche Gegner im festen
+   Feld unterschiedliche Spielweisen zuverlässig abdecken.
+3. **Stockende Verläufe erklären.** Aus vorhandenen Zugdaten lange Pausen,
+   fehlende Starts und geringe Wirkung trotz guter Wirtschaft auswählen.
+   Innerhalb derselben Paarung einen vergleichbar langen Verlauf mit
+   Fortschritt heranziehen. Die letzte folgenreiche Entscheidung vor der
+   Pause suchen. Prüfen, ob eine Aktion regelkonform angeboten, bezahlbar,
+   von der KI berücksichtigt und sinnvoll war. Gezielt zwischen Messlücke,
+   gegnerischem Druck, Deckproblem, KI-Fehler und Engine-Fehler unterscheiden.
+   Offene Ursachen benennen. Eine korrigierte Einzelentscheidung belegt
+   noch keine Verbesserung der fünf Kennzahlen.
+4. **Änderungen und Orientierungswerte prüfen.** Bei KI-, Engine- oder
+   Deckänderungen möglichst eine Größe je Vergleich wechseln. Gemeinsame
+   Starts paarweise vergleichen und unabhängige Starts zur Bestätigung
+   verwenden. Menschliche Partien zunächst je Liste und Gegner zählen.
+   Orientierungsbereiche erst ableiten, wenn sie über mehrere Gegner und
+   unabhängige Stichproben stabil bleiben. Bis dahin Fallzahlen und
+   Unsicherheit berichten und auf allgemeine Güteklassen verzichten.

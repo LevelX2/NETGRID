@@ -7,6 +7,7 @@ type ActionReceipt = Extract<
 
 export type MatchNotice = {
   text: string;
+  ephemeralArea?: string;
   actionFailure?: ActionReceipt;
   staleRecovery?: {
     matchId: string;

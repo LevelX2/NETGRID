@@ -1,5 +1,5 @@
 "use client";
-import type { CSSProperties, ReactNode, Ref } from "react";
+import { useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import {
   Play,
   Gamepad2,
@@ -12,7 +12,7 @@ import {
 import { useTranslations } from "use-intl/react";
 import { AppBrand, ConnectionStatus, type ConnectionState } from "./AppShell";
 import { AppRuntimeStatus } from "./AppRuntimeStatus";
-import { ServerOverview } from "./ServerOverview";
+import { ServerOverview, type OverviewSummary } from "./ServerOverview";
 import { LobbyScreen, type LobbyScreenProps } from "../match-start/LobbyScreen";
 import { matchStartLobbyBlocksSetup } from "../../app/match-start";
 import { useProfilePortrait } from "../settings/ProfilePreferences";
@@ -45,6 +45,7 @@ export function StartScreen({
   statusLabel,
   privateInternetBeta,
   seatBlocked,
+  overviewSummary,
   accessPanel,
   badgeState,
   statusText,
@@ -52,6 +53,7 @@ export function StartScreen({
   audioLab,
   lobbyProps,
   notice,
+  onDismissNotice,
   panels,
 }: {
   reportCsrf?: string | undefined;
@@ -71,6 +73,7 @@ export function StartScreen({
   statusLabel: string;
   privateInternetBeta?: boolean;
   seatBlocked?: boolean;
+  overviewSummary?: OverviewSummary | undefined;
   accessPanel?: ReactNode;
   badgeState?: ConnectionState | "interrupted";
   statusText: string;
@@ -78,14 +81,19 @@ export function StartScreen({
   audioLab?: ReactNode;
   lobbyProps: Omit<LobbyScreenProps, "connection"> | null;
   notice: ReactNode;
+  onDismissNotice?: (() => void) | undefined;
   panels: Record<EntryTab, ReactNode>;
 }) {
+  const serverT = useTranslations("ServerOverview");
   const navigationT = useTranslations("AppShell.navigation");
   const portraitId = useProfilePortrait();
   const blocked =
     entryTab === "play" &&
     lobbyProps &&
     matchStartLobbyBlocksSetup(lobbyProps.lobby.matchStatus);
+  const [playersTarget, setPlayersTarget] = useState<HTMLDivElement | null>(null);
+  const [historyTarget, setHistoryTarget] = useState<HTMLDivElement | null>(null);
+
   return (
     <main
       className={`app ${topbarStickyEnabled ? "" : "topbarStickyDisabled"}`}
@@ -116,7 +124,10 @@ export function StartScreen({
         />
         {accessPanel}
         <ServerOverview
-          initiallyOpen
+          beta={privateInternetBeta}
+          betaSummary={overviewSummary}
+          playersTarget={!blocked && entryTab === "games" ? playersTarget : null}
+          historyTarget={!blocked && entryTab === "games" ? historyTarget : null}
           csrf={publicReporting === false ? undefined : reportCsrf}
           seatBlocked={seatBlocked}
         />
@@ -162,8 +173,19 @@ export function StartScreen({
           <div
             className={`entryContent workspaceSurface ${entryTab === "decks" ? "deckEntryContent" : ""}`}
           >
-            {notice ? <p className="notice entryNotice">{notice}</p> : null}
-            {blocked ? null : panels[entryTab]}
+            {notice ? <div className="notice entryNotice" role="status">
+              {notice}
+              {onDismissNotice ? <button className="button" type="button" onClick={onDismissNotice}>
+                {serverT("close")}
+              </button> : null}
+            </div> : null}
+            {blocked ? null : entryTab === "games" ? (
+              <div className="serverOverviewGamesLayout">
+                <div ref={setPlayersTarget} className="serverOverviewPlayersSlot" />
+                <div ref={setHistoryTarget} className="serverOverviewHistorySlot" />
+                <div className="serverOverviewOpenGames">{panels.games}</div>
+              </div>
+            ) : panels[entryTab]}
           </div>
         )}
       </div>

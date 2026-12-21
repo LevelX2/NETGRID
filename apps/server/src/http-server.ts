@@ -1,3 +1,4 @@
+import { MatchListCache } from "./match-list-cache";
 import { configuredPrivateDiagnostics } from "./private-diagnostic-config";
 import type { PrivateDiagnosticConsent } from "./private-diagnostic-consent";
 import { isIssueReference, type IssueContext } from "./issue-reporter";
@@ -74,6 +75,7 @@ import { isAiDeckSnapshotRuntimeError } from "@netgrid/ai";
 import { simulateAiGame } from "@netgrid/ai/product-simulation";
 import type {
   ApiAccountActiveMatches,
+  ApiSidePayload,
   ApiMatchCardPool,
   ApiServerWireMessage,
   ApiMatchChatRequest,
@@ -88,6 +90,7 @@ import type {
 import {
   MATCH_LEAVE_CLOSE_CODE,
   buildMatchChronicleDelta,
+  buildMatchViewDeltaV1,
   isApiUserErrorCode,
   isApiMatchCardPool as isMatchCardPool,
   isMatchOfferId,
@@ -240,7 +243,7 @@ type ClientWsMessage =
   | ApiMatchChatRequest
   | {
       type: "join_match";
-      payload: { matchId: string; sessionToken: string; side: Side };
+      payload: { matchId: string; sessionToken: string; side: Side; stateDeltaVersion?: 1 };
     }
   | {
       type: "submit_action";
@@ -332,6 +335,8 @@ export class NetgridRealtimeServer {
   >();
   private stopWatchingLobbies?: () => void;
   private readonly connections = new Map<string, Map<Side, Connection>>();
+  private readonly viewDeltaSockets = new WeakSet<WebSocket>();
+  private readonly viewDeltaBases = new WeakMap<WebSocket, ApiSidePayload>();
   private readonly chronicleCursors = new WeakMap<
     WebSocket,
     MatchChronicleCursor
@@ -971,7 +976,7 @@ export class NetgridRealtimeServer {
 
   private async joinSocket(
     socket: WebSocket,
-    payload: { matchId: string; sessionToken: string; side: Side },
+    payload: Extract<ClientWsMessage, { type: "join_match" }>["payload"],
   ): Promise<void> {
     const clientKey =
       this.socketClients.get(socket)?.clientKey ?? "unknown-client";
@@ -1072,6 +1077,10 @@ export class NetgridRealtimeServer {
     bySide.set(payload.side, { socket, context: payload });
     this.connections.set(payload.matchId, bySide);
     this.socketContexts.set(socket, payload);
+    this.viewDeltaBases.delete(socket);
+    this.chronicleCursors.delete(socket);
+    if (payload.stateDeltaVersion === 1) this.viewDeltaSockets.add(socket);
+    else this.viewDeltaSockets.delete(socket);
     if (this.beta && betaSession) {
       this.beta.admission.connect(
         betaSession.accountId,
@@ -1425,6 +1434,7 @@ export class NetgridRealtimeServer {
     }
     if (isLobbyPayload(payload)) {
       this.chronicleCursors.delete(socket);
+      this.viewDeltaBases.delete(socket);
       send(socket, { type: "lobby_update", payload: this.liveLobbyPayload(payload) });
       return;
     }
@@ -1445,7 +1455,19 @@ export class NetgridRealtimeServer {
       update === "action" && previous
         ? buildMatchChronicleDelta(previous, sidePayload)
         : undefined;
-    send(socket, delta ?? { type: "state_update", payload: sidePayload });
+    const optedIn = this.viewDeltaSockets.has(socket);
+    const base = optedIn ? this.viewDeltaBases.get(socket) : undefined;
+    const binding = this.socketContexts.get(socket);
+    const candidate = delta && base && binding?.matchId === sidePayload.matchId &&
+      binding.side === sidePayload.side ? buildMatchViewDeltaV1(base, delta) : undefined;
+    if (delta && candidate) {
+      const current = JSON.stringify(delta);
+      const replacement = JSON.stringify(candidate);
+      socket.send(Buffer.byteLength(replacement) < Buffer.byteLength(current) ? replacement : current);
+    } else {
+      send(socket, delta ?? { type: "state_update", payload: sidePayload });
+    }
+    if (optedIn) this.viewDeltaBases.set(socket, structuredClone(sidePayload));
     const cursor = matchChronicleCursor(sidePayload);
     if (cursor) this.chronicleCursors.set(socket, cursor);
     else this.chronicleCursors.delete(socket);
@@ -1635,6 +1657,42 @@ export function createNetgridHttpServer(
   const accountMatchStartPreferences = options.accountMatchStartPreferences;
   const accountUiPreferences = options.accountUiPreferences;
   const accountStatistics = options.accountStatistics;
+  const publicMatchList = new MatchListCache<Awaited<ReturnType<MultiplayerService["listPublicMatches"]>>[number]>();
+  const publicHosts = new Map<string, string>();
+  const loadPublicMatches = async () => {
+    const matches = await activeService.listPublicMatches();
+    return matches.map((row) => {
+      const accountId = publicHosts.get(row.matchId);
+      if (row.status !== "open" || !accountId || !overview.hasPresence(accountId))
+        return row;
+      const { hostPortraitId: _storedPortrait, ...base } = row;
+      const portraitId = overview.portraitForPresence(accountId);
+      return portraitId ? { ...base, hostPortraitId: portraitId } : base;
+    });
+  };
+  const ownMatchLists = new Map<string, MatchListCache<ApiAccountActiveMatches["matches"][number]>>();
+  const matchRevisions = new Map<string, number>();
+  let nextMatchRevision = 0;
+  let matchRevisionEpoch = 0;
+  const invalidateRemovedMatchLists = (ids: readonly string[]) => {
+    if (!ids.length) return;
+    if (ids.some((id) => !publicMatchList.initialized ||
+      publicMatchList.contains((row) => row.matchId === id))) publicMatchList.invalidate();
+    matchRevisionEpoch++;
+    for (const id of ids) {
+      matchRevisions.delete(id);
+      publicHosts.delete(id);
+    }
+    for (const cache of ownMatchLists.values()) cache.invalidate();
+  };
+  const matchLists = {
+    publicMatchList, ownMatchLists, matchRevisions, matchRevisionEpoch: () => matchRevisionEpoch,
+    invalidateRemovedMatchLists,
+    listPublic: loadPublicMatches,
+    publicHostChanged: (accountId: string) => {
+      if ([...publicHosts.values()].includes(accountId)) publicMatchList.invalidate();
+    },
+  };
   const guestMatchIdentities = new Map<string, string>();
   const publishOverviewMatch = async (record: StoredMatch) => {
     const { match } = record;
@@ -1650,6 +1708,7 @@ export function createNetgridHttpServer(
     }
     const published = activeService.betaOverviewMatch(record);
     if (!published) {
+      publicHosts.delete(match.matchId);
       if (match.isPublic) overview.hidePublicMatch(match.matchId);
       else
         overview.recordPublicMatch({
@@ -1661,6 +1720,17 @@ export function createNetgridHttpServer(
       return;
     }
     const accounts = await accountStatistics?.bindingsForMatch(match.matchId);
+    const hostAccount = published.status === "pending"
+      ? accounts?.find(({ participantSlot }) => participantSlot === "player_a")?.accountId
+      : undefined;
+    if (hostAccount) {
+      if (publicHosts.get(match.matchId) !== hostAccount) {
+        publicHosts.set(match.matchId, hostAccount);
+        publicMatchList.invalidate();
+      }
+    } else {
+      publicHosts.delete(match.matchId);
+    }
     for (const participant of published.participants) {
       if (accounts?.some(({ participantSlot }) => participantSlot === participant.slot)) continue;
       const guest = guestMatchIdentities.get(participant.sessionId);
@@ -1719,6 +1789,15 @@ export function createNetgridHttpServer(
   const removeBetaObserver = activeService.addPersistenceObserver(
     async (record) => {
       try {
+        const { match } = record;
+        if (match.isPublic || !publicMatchList.initialized ||
+            publicMatchList.contains((row) => row.matchId === match.matchId))
+          publicMatchList.invalidate();
+        if (matchRevisions.size >= 4096 && !matchRevisions.has(match.matchId)) {
+          matchRevisions.clear();
+          matchRevisionEpoch++;
+        }
+        matchRevisions.set(match.matchId, ++nextMatchRevision);
         await publishOverviewMatch(record);
       } catch (error) {
         console.error(
@@ -1844,6 +1923,7 @@ export function createNetgridHttpServer(
       betaStore,
       options.betaMetrics ?? readBetaVpsMetrics,
       overview,
+      matchLists,
       publishJoinedOverview,
       request,
       response,
@@ -1854,6 +1934,7 @@ export function createNetgridHttpServer(
   const cleanupTimer = startMaintenanceCleanupTimer(
     activeService,
     server,
+    invalidateRemovedMatchLists,
     updates,
   );
   return {
@@ -2030,11 +2111,12 @@ export function createConfiguredAccountUiPreferences(
 function startMaintenanceCleanupTimer(
   service: MultiplayerService,
   server: Server,
+  onRemoved: (ids: readonly string[]) => void,
   updates?: UpdateChannel,
 ): ReturnType<typeof setInterval> | undefined {
   if (!service.runStorageMaintenanceCleanupPolicy) return undefined;
   const run = () => {
-    if (!updates?.held()) runMaintenanceCleanupPolicy(service);
+    if (!updates?.held()) runMaintenanceCleanupPolicy(service, onRemoved);
   };
   server.once("listening", run);
   const timer = setInterval(run, 60 * 60 * 1000);
@@ -2042,8 +2124,12 @@ function startMaintenanceCleanupTimer(
   return timer;
 }
 
-function runMaintenanceCleanupPolicy(service: MultiplayerService): void {
-  void service.runStorageMaintenanceCleanupPolicy().catch((error) => {
+function runMaintenanceCleanupPolicy(
+  service: MultiplayerService,
+  onRemoved: (ids: readonly string[]) => void,
+): void {
+  void service.runStorageMaintenanceCleanupPolicy().then((result) =>
+    onRemoved(result?.applyResult?.deletedMatchIds ?? [])).catch((error) => {
     const code =
       error instanceof Error ? error.message : "cleanup_policy_failed";
     console.warn(
@@ -2073,6 +2159,15 @@ async function routeHttp(
   betaStore: BetaAdministrationStore<BetaAdmissionSnapshot>,
   betaMetrics: typeof readBetaVpsMetrics,
   overview: ServerOverview,
+  matchLists: {
+    publicMatchList: MatchListCache<Awaited<ReturnType<MultiplayerService["listPublicMatches"]>>[number]>;
+    ownMatchLists: Map<string, MatchListCache<ApiAccountActiveMatches["matches"][number]>>;
+    matchRevisions: Map<string, number>;
+    matchRevisionEpoch: () => number;
+    invalidateRemovedMatchLists: (ids: readonly string[]) => void;
+    publicHostChanged: (accountId: string) => void;
+    listPublic: () => ReturnType<MultiplayerService["listPublicMatches"]>;
+  },
   publishJoinedOverview: (
     matchId: string,
     side: Side,
@@ -2138,14 +2233,14 @@ async function routeHttp(
       const account = await optionalAccountIdentity(
         request,
         accountAuth,
-        accountUiPreferences,
+        undefined,
       );
       if (beta && !account)
         return sendJson(response, 401, accountAuthRequiredPayload());
       let viewer = account?.accountId ?? betaGuestIdentity(request);
       if (beta) syncOverviewSeats(overview, beta);
       if (beta && !beta.admission.isOnline(account!.accountId, 10_000)) {
-        const { serverTime, announcement } = overview.snapshot();
+        const { serverTime, announcement } = overview.summary();
         return sendJson(response, 200, {
           serverTime,
           announcement,
@@ -2160,6 +2255,12 @@ async function routeHttp(
         const connectionId = betaConnectionId(
           (await readJson(request)).connectionId,
         );
+        const portraitId = account
+          ? overview.hasPresence(account.accountId)
+            ? overview.portraitForPresence(account.accountId)
+            : (await accountUiPreferences?.load(account.accountId))?.options
+                ?.portrait
+          : undefined;
         if (beta) {
           if (!account || !beta.admission.isOnline(account.accountId, 10_000))
             return sendJson(response, 403, accountRequestRejectedPayload());
@@ -2168,6 +2269,7 @@ async function routeHttp(
               identity: account.accountId,
               displayName: account.displayName,
               guest: false,
+              portraitId,
             },
             connectionId,
           );
@@ -2181,12 +2283,39 @@ async function routeHttp(
             );
           viewer = account?.accountId ?? `guest:${guest}`;
           overview.lanHeartbeat(
-            { identity: viewer, displayName: account?.displayName ?? "", guest: !account },
+            {
+              identity: viewer,
+              displayName: account?.displayName ?? "",
+              guest: !account,
+              portraitId,
+            },
             guest,
           );
         }
       } else if (request.method !== "GET")
         return sendJson(response, 405, { error: { code: "bad_request" } });
+      const view = url.searchParams.get("view");
+      if (view === "summary")
+        return sendJson(response, 200, overview.summary());
+      if (view === "detail") {
+        const version = (key: string) => {
+          const value = url.searchParams.get(key);
+          if (!value || !/^\d+$/.test(value)) return undefined;
+          const n = Number(value);
+          return Number.isSafeInteger(n) ? n : undefined;
+        };
+        return sendJson(
+          response,
+          200,
+          overview.details(viewer, {
+            epoch: url.searchParams.get("epoch") ?? undefined,
+            players: version("players"),
+            history: version("history"),
+            afterEventId: version("after"),
+            olderThan: version("older"),
+          }),
+        );
+      }
       return sendJson(response, 200, overview.snapshot(viewer));
     }
 
@@ -2234,16 +2363,32 @@ async function routeHttp(
                   : undefined,
               ),
             );
-        } else if (write && payload.connectedCount > 0)
+        } else if (write && payload.connectedCount > 0) {
+          const accountId = auth.account.accountId;
+          const portraitId = overview.hasPresence(accountId)
+            ? overview.portraitForPresence(accountId)
+            : (await accountUiPreferences?.load(accountId))?.options?.portrait;
           overview.heartbeat(
             {
-              identity: auth.account.accountId,
+              identity: accountId,
               displayName: auth.account.displayName,
               guest: false,
+              portraitId,
             },
             "admission",
           );
-        return sendJson(response, 200, payload);
+        }
+        const shareOverview =
+          payload.state === "seated" &&
+          payload.maintenance !== "closed" &&
+          beta!.admission.isOnline(auth.account.accountId, 10_000);
+        return sendJson(
+          response,
+          200,
+          shareOverview
+            ? { ...payload, overviewSummary: overview.summary() }
+            : payload,
+        );
       }
       if (
         auth.account.role !== "admin" ||
@@ -3538,6 +3683,31 @@ async function routeHttp(
       const bindings = await accountStatistics.bindingsForAccount(
         auth.account.accountId,
       );
+      if (url.searchParams.get("view") === "versioned") {
+        if (beta && !beta.admission.isOnline(auth.account.accountId, 10_000))
+          return sendJson(response, 403, accountRequestRejectedPayload());
+        let cache = matchLists.ownMatchLists.get(auth.account.accountId);
+        if (!cache) {
+          if (matchLists.ownMatchLists.size >= 512)
+            matchLists.ownMatchLists.delete(matchLists.ownMatchLists.keys().next().value!);
+          cache = new MatchListCache();
+          matchLists.ownMatchLists.set(auth.account.accountId, cache);
+        }
+        // Resolve current bindings on every authorized request; never serve a
+        // cached match from an earlier account or membership.
+        const key = () => JSON.stringify([matchLists.matchRevisionEpoch(), bindings.map((b) =>
+          [b.matchId, b.participantSlot, matchLists.matchRevisions.get(b.matchId) ?? 0])]);
+        let revision: string;
+        let result;
+        do {
+          revision = key();
+          result = await cache.read(revision, () => service.listAccountActiveMatches(bindings));
+        } while (key() !== revision);
+        response.setHeader("cache-control", "no-store");
+        return sendJson(response, 200, result.version === url.searchParams.get("version")
+          ? { version: result.version, unchanged: true }
+          : { version: result.version, matches: result.matches });
+      }
       const payload: ApiAccountActiveMatches = {
         schemaVersion: "netgrid-account-active-matches-v1",
         generatedAt: new Date().toISOString(),
@@ -3745,6 +3915,11 @@ async function routeHttp(
           auth.account.accountId,
           body,
         );
+        overview.updatePortrait(
+          auth.account.accountId,
+          saved.options?.portrait,
+        );
+        matchLists.publicHostChanged(auth.account.accountId);
         response.setHeader("cache-control", "no-store");
         sendJson(response, 200, saved);
       } catch (error) {
@@ -5066,6 +5241,7 @@ async function routeHttp(
           sendJson(response, 503, maintenanceUnavailablePayload());
           return;
         }
+        matchLists.invalidateRemovedMatchLists(result.deletedMatchIds);
         sendJson(response, 200, result);
       } catch (error) {
         const payload = maintenanceCleanupErrorPayload(error);
@@ -5157,6 +5333,7 @@ async function routeHttp(
         sendJson(response, 503, maintenanceUnavailablePayload());
         return;
       }
+      matchLists.invalidateRemovedMatchLists(result.applyResult?.deletedMatchIds ?? []);
       sendJson(response, 200, result);
       return;
     }
@@ -5319,7 +5496,24 @@ async function routeHttp(
         )
       )
         return;
-      sendJson(response, 200, { matches: await service.listPublicMatches() });
+      if (beta) {
+        if (!accountAuth) return sendJson(response, 503, accountUnavailablePayload());
+        const auth = await ensureAccountAuthenticated(response, request, accountAuth);
+        if (!auth) return;
+        const id = auth.account.accountId;
+        if (!beta.admission.isOnline(id, 10_000) ||
+            beta.admission.status(id).state !== "seated" ||
+            beta.admission.status(id).maintenance === "closed")
+          return sendJson(response, 403, accountRequestRejectedPayload());
+      }
+      response.setHeader("cache-control", "no-store");
+      if (url.searchParams.get("view") === "versioned") {
+        const result = await matchLists.publicMatchList.read("", matchLists.listPublic);
+        return sendJson(response, 200, result.version === url.searchParams.get("version")
+          ? { version: result.version, unchanged: true }
+          : { version: result.version, matches: result.matches });
+      }
+      sendJson(response, 200, { matches: await matchLists.listPublic() });
       return;
     }
 
@@ -6026,8 +6220,8 @@ async function routeHttp(
         };
         const recoveryInput: Parameters<MultiplayerService["recoverMatch"]>[1] =
           reconnectInput;
-        if (typeof body.displayName === "string")
-          recoveryInput.displayName = body.displayName;
+        // A recovery token authorizes the same seat, not assigning a new
+        // public identity. Legacy display names remain intact.
         const reconnected =
           body.recovery === true
             ? await service.recoverMatch(matchId, recoveryInput)
@@ -6230,9 +6424,6 @@ async function routeHttp(
           sessionToken:
             bearerToken(request) ??
             (typeof body.sessionToken === "string" ? body.sessionToken : ""),
-          ...(typeof body.displayName === "string"
-            ? { displayName: body.displayName }
-            : {}),
         });
         if (result.ok && result.newMatch && accountStatistics) {
           await accountStatistics.inheritMatchParticipants({
@@ -6344,9 +6535,6 @@ async function routeHttp(
         const next = await service.startNextSeriesGame(matchId, {
           side,
           sessionToken,
-          ...(typeof body.displayName === "string"
-            ? { displayName: body.displayName }
-            : {}),
         });
         if (!("error" in next))
           realtime.detachSession(next.matchId, next.hostSide);
@@ -7507,9 +7695,17 @@ function accountInputErrorPayload(
         message: "Das Passwort erfüllt die Sicherheitsanforderungen nicht.",
       },
     };
-  if (code === "login_name_invalid" || code === "display_name_invalid")
+  if (code === "display_name_invalid")
     return {
-      error: { code, message: "Anmeldename oder Anzeigename ist ungültig." },
+      error: { code, message: "Der Anzeigename braucht 2 bis 12 Buchstaben oder Ziffern und beginnt mit einem Buchstaben." },
+    };
+  if (code === "display_name_unavailable")
+    return {
+      error: { code, message: "Dieser Anzeigename ist bereits vergeben." },
+    };
+  if (code === "login_name_invalid")
+    return {
+      error: { code, message: "Der Anmeldename ist ungültig." },
     };
   if (code === "login_name_unavailable" || code === "account_exists")
     return {

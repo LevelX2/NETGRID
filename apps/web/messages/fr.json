@@ -410,6 +410,7 @@
       "corpDraw": "Piocher la carte obligatoire",
       "autoEndTurn": "Terminer le tour",
       "autoDiscard": "Confirmer la défausse",
+      "followActionCard": "Afficher la carte active dans l’aperçu",
       "stickyTopbar": "Épingler l’en-tête",
       "cyberspaceBackground": "Décor du cyberespace",
       "handPlacement": {
@@ -428,6 +429,7 @@
       "on": "Activé",
       "off": "Désactivé",
       "optionHelp": {
+        "followActionCard": "Pour les deux camps, l’aperçu montre la carte jouée ou la source d’une capacité. Survolez une carte pour l’afficher à la place.",
         "highlightPlayableHandCards": "Un cadre vert indique les cartes que vous pouvez jouer ou installer maintenant.",
         "corpDraw": "La Corp pioche au début du tour dès que c’est la seule action possible.",
         "autoEndTurn": "Votre tour se termine dès que c’est la seule action possible.",
@@ -540,6 +542,10 @@
     }
   },
   "ServerOverview": {
+    "less": "Afficher moins",
+    "more": "+{count} autres",
+    "older": "Plus anciens",
+    "close": "Fermer",
     "title": "Vue d’ensemble du serveur",
     "count": "{count, plural, one {# joueur en ligne} other {# joueurs en ligne}}",
     "announcement": "Annonce du serveur",
@@ -549,7 +555,7 @@
     "guest": "{name} (invité)",
     "anonymousGuest": "Invité",
     "self": "Vous",
-    "onlinePlayers": "Joueurs",
+    "onlinePlayers": "En ligne",
     "noPlayers": "Aucun joueur en ligne.",
     "activity": "Activité du serveur",
     "noEvents": "Aucun événement pour le moment.",
@@ -909,6 +915,8 @@
       "logoutAllFailed": "La déconnexion de tous les appareils a échoué.",
       "passwordChangedSuccess": "Mot de passe modifié. Veuillez vous reconnecter.",
       "passwordChangeFailed": "Le mot de passe n'a pas pu être modifié.",
+      "displayNameRules": "De 2 à 12 lettres ou chiffres, en commençant par une lettre.",
+      "displayNameTaken": "Ce nom d’affichage est déjà utilisé.",
       "loginTaken": "Cet identifiant est déjà pris. Choisissez-en un autre. Votre code reste valide.",
       "resetLinkFailed": "Le lien de réinitialisation n'a pas pu être créé."
     },

@@ -112,6 +112,22 @@ test("uses the last complete main push, even if red, and skips cancellations, pa
   assert.match(report, /Lauf #2/);
   assert.match(report, /Web tests \| 1 \| 1 \| 1 \|/);
 });
+test("compares a manual run with the most recent complete manual main run", () => {
+  const prior = { ...run(2), event: "workflow_dispatch" };
+  const skipped = { ...run(3), event: "schedule" };
+  const noLogs = () => assert.fail("successful groups have no failure logs");
+  const jobs = (id) => [{ ...failed(id), conclusion: "success" }];
+  assert.match(
+    compareRuns(
+      { ...run(4), event: "workflow_dispatch" },
+      [run(1), prior, skipped],
+      jobs,
+      noLogs,
+    ),
+    /Vergleich mit \[Lauf #2\]/,
+  );
+});
+
 test("compares Vitest groups independently of concurrent or completed update jobs", () => {
   const packages = "Verified update packages for protected main";
   const jobs = (id) => [

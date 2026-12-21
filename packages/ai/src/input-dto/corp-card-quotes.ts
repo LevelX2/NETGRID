@@ -3,6 +3,7 @@ import {
   type VisibleCorpCounterBankPreparationQuote,
   type VisibleCorpScoreContinuationQuote,
 } from "@netgrid/shared";
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import { isNonEmptyString, isNonNegativeSafeInteger } from "./values";
 
 export function sanitizeCorpCounterBankPreparationQuote(
@@ -66,6 +67,7 @@ export function sanitizeInstalledCorpScoreContinuationQuote(
       context: "installed_agenda";
     }
   >,
+  creditGainDebt: number,
 ): VisibleCorpScoreContinuationQuote {
   const binding = {
     context: "installed_agenda" as const,
@@ -97,9 +99,19 @@ export function sanitizeInstalledCorpScoreContinuationQuote(
       quote.nextCorpTurnGuaranteedFlexibleClicks -
         quote.remainingAdvancementCounters ||
     !isNonNegativeSafeInteger(quote.certifiedCreditGainFromFreeClicks) ||
+    !isNonNegativeSafeInteger(creditGainDebt) ||
     quote.certifiedCreditGainFromFreeClicks !==
-      quote.freeCreditClicksAfterAdvancement ||
+      settleCorpCreditGainDebt(
+        quote.freeCreditClicksAfterAdvancement,
+        creditGainDebt,
+      ).poolGain ||
     !isNonNegativeSafeInteger(quote.creditsRequiredBeforeNextCorpTurn) ||
+    quote.creditsRequiredBeforeNextCorpTurn !==
+      Math.max(
+        0,
+        quote.remainingAdvancementCounters -
+          quote.certifiedCreditGainFromFreeClicks,
+      ) ||
     typeof quote.terminalScore !== "boolean"
   ) {
     return {

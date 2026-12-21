@@ -1,4 +1,6 @@
 "use client";
+import { isPortraitId } from "@netgrid/shared";
+import { PlayerIdentity } from "../account/PlayerPortrait";
 import { LobbyBadges } from "../match-start/LobbyControls";
 import { PinCheck } from "../match-start/PinCheck";
 import { LockKeyhole } from "lucide-react";
@@ -372,7 +374,11 @@ function PublicGameCard({
             <p className="publicGameJoinInfo">
               <Users size={14} />
               <span className="publicGameJoinDetails">
-                {t("host")}: {entry.hostDisplayName ?? t("participantA")} ·{" "}
+                {t("host")}:{" "}
+                <PlayerIdentity
+                  name={entry.hostDisplayName ?? t("participantA")}
+                  portraitId={isPortraitId(entry.hostPortraitId) ? entry.hostPortraitId : undefined}
+                />{" "}·{" "}
                 {entry.hostSide && (
                   <>{t("occupied")}: {t(`side.${entry.hostSide}`)} ·{" "}</>
                 )}

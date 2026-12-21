@@ -24,6 +24,7 @@ type BoundStartOfTurnOption = {
     | "credit_loss"
     | "credit_gain"
     | "hosted_credit_setup"
+    | "hardware_reserve_roll"
     | "connection_upkeep"
     | "optional_installed_card_conversion"
     | "reserve_install"
@@ -129,6 +130,26 @@ function boundStartOfTurnOption(
         ? { ...binding, orderClass: "credit_gain", amount: 1 }
         : { ...binding, orderClass: "hosted_credit_setup", amount: 0 };
     }
+    const reserveRoll = engine?.runnerUtilityLongtail;
+    const reserveCredits = engine?.restrictedHostedCreditSource;
+    if (
+      source.type === "program" &&
+      reserveRoll?.kind === "optional_start_turn_hardware_credit_roll" &&
+      reserveRoll.visibility === "public" &&
+      reserveRoll.expiry === "end_of_runner_turn" &&
+      reserveRoll.dieFaces === 6 &&
+      reserveRoll.amountByRoll.join(",") === "1,1,1,2,2,3" &&
+      reserveCredits?.counterType === "bit" &&
+      reserveCredits.availability === "runner_installed" &&
+      reserveCredits.onEmpty === "retain" &&
+      reserveCredits.usableFor.length === 1 &&
+      reserveCredits.usableFor[0] === "install_hardware" &&
+      (source.counters?.bit ?? 0) === 0
+    ) {
+      // The order selects the due source, not the optional roll or its
+      // outcome. This reserve does not fund general Runner costs.
+      return { ...binding, orderClass: "hardware_reserve_roll", amount: 0 };
+    }
     if (
       engine?.runnerConnectionRunProgramme?.kind ===
         "connection_upkeep_distinct_fort_runs" &&
@@ -210,6 +231,7 @@ function startOfTurnOrderRank(
   // Apply income first. Offer the reserved card before committing hand
   // resources, so the subsequent hand evaluation sees the actual new rig.
   if (orderClass === "hosted_credit_setup") return 1.75;
+  if (orderClass === "hardware_reserve_roll") return 1.625;
   if (orderClass === "reserve_install") return 1.5;
   if (orderClass === "grip_install") return 1.25;
   if (orderClass === "connection_upkeep") return 1.125;

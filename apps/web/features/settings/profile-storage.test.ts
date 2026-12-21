@@ -8,6 +8,7 @@ import { DEFAULT_SCALE_SETTINGS } from "./settings-model";
 import { parseScaleSettings } from "../cards/usePersistentCardScaleSettings";
 import { parseAudioPreferences } from "./useAudioPreferences";
 import {
+  ACTION_CARD_PREVIEW_STORAGE_KEY,
   AUDIO_STORAGE_KEY,
   BACKGROUND_MUTE_STORAGE_KEY,
 } from "../../lib/storage-keys";
@@ -20,6 +21,14 @@ const config = {
   serialize: JSON.stringify,
 };
 describe("profile preferences", () => {
+  it("accepts only explicit switches for following the active card", () => {
+    expect(profileGroup(ACTION_CARD_PREVIEW_STORAGE_KEY)).toBe(
+      "actionCardPreview",
+    );
+    for (const raw of ["true", "false"])
+      expect(isProfileOptions({ actionCardPreview: raw })).toBe(true);
+    expect(isProfileOptions({ actionCardPreview: "yes" })).toBe(false);
+  });
   it("preserves profile audio levels and keeps background mute device-specific", async () => {
     const initial = {
       enabled: false,
