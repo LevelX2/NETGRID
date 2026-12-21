@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# Generated configuration, data, salt, login accounts and TLS configuration
+# are deliberately outside dpkg removal, even on purge. Never reload nginx.
+if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi
+exit 0
