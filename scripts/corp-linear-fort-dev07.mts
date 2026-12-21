@@ -23,13 +23,19 @@ const runners = [
   "standard_runner_bit_denial_lock",
   "standard_runner_ice_destruction_runner",
 ];
-type Arm = "A" | "M" | "F";
-function play(id: string, corp: string, runner: string, arm: Arm) {
+type Arm = "A" | "M" | "F" | "H";
+function play(
+  id: string,
+  corp: string,
+  runner: string,
+  arm: Arm,
+  trace = false,
+) {
   const decks = {
     corp: prepare(corp).snapshot,
     runner: prepare(runner).snapshot,
   };
-  const obs = observeFort(id);
+  const obs = observeFort(id, trace);
   const batches: CorpStrategyBatch[] = [];
   const game = simulateAiGame({
     matchId: id,
@@ -51,7 +57,8 @@ function play(id: string, corp: string, runner: string, arm: Arm) {
             developmentDiscount: 0.5,
             hqHold: true as const,
             contestedInstall: true as const,
-            ...(arm === "F" ? { earlyFort: true as const } : {}),
+            ...(arm === "F" || arm === "H" ? { earlyFort: true as const } : {}),
+            ...(arm === "H" ? { scoreHorizon: true as const } : {}),
           },
         }),
     diagnosticAppliedActionCapture: obs.capture,
@@ -91,6 +98,22 @@ function play(id: string, corp: string, runner: string, arm: Arm) {
         transfer: !!c.hqTransfer,
         reuse: winner?.reuse ?? null,
         fort: result.rows?.some((r) => !!r.fort) ?? false,
+        ...(trace && result.rows
+          ? {
+              prices: result.rows.map((r) => ({
+                selected: r.index === c.selected,
+                action: c.bindings[r.index]!.action,
+                total: r.total,
+                timing: r.components.timing,
+                potential: r.components.potential,
+                transfer: r.hqTransfer,
+                protected: r.protected,
+                schedule: r.schedule,
+                hold: r.hold?.counted,
+                development: r.development,
+              })),
+            }
+          : {}),
         execution:
           batches[0]!.planExecutions?.find((r) => r.index === w.index)
             ?.status ?? null,
@@ -112,6 +135,7 @@ function play(id: string, corp: string, runner: string, arm: Arm) {
     installs,
     main,
     decisions,
+    ...(trace ? { agendaHistory: obs.agendaHistory } : {}),
   };
   return {
     proofs,
@@ -119,18 +143,18 @@ function play(id: string, corp: string, runner: string, arm: Arm) {
     hashes: [decks.corp.deckHash, decks.runner.deckHash],
   };
 }
+function prefix(left: ReturnType<typeof play>, right: ReturnType<typeof play>) {
+  assert.deepEqual(left.hashes, right.hashes);
+  const p = compareCommonPrefix(left.proofs, right.proofs);
+  if (p.firstCommandDifference)
+    assert.equal(p.firstCommandDifference.side, "corp");
+  else assert.deepEqual(p.unmatchedTail, { reference: 0, linear: 0 });
+  return p.firstCommandDifference?.index ?? null;
+}
 function paired(id: string, corp: string, runner: string) {
   const a = play(id, corp, runner, "A");
   const m = play(id, corp, runner, "M");
   const f = play(id, corp, runner, "F");
-  const prefix = (left: typeof a, right: typeof a) => {
-    assert.deepEqual(left.hashes, right.hashes);
-    const p = compareCommonPrefix(left.proofs, right.proofs);
-    if (p.firstCommandDifference)
-      assert.equal(p.firstCommandDifference.side, "corp");
-    else assert.deepEqual(p.unmatchedTail, { reference: 0, linear: 0 });
-    return p.firstCommandDifference?.index ?? null;
-  };
   return {
     id,
     corp,
@@ -158,7 +182,8 @@ if (args.length === 1 && args[0] === "--spec") {
   );
 } else {
   const summary = args[0] === "--summary";
-  const ids = summary ? args.slice(1) : args;
+  const horizon = args[0] === "--horizon";
+  const ids = summary || horizon ? args.slice(1) : args;
   assert(
     ids.length &&
       new Set(ids).size === ids.length &&
@@ -168,6 +193,20 @@ if (args.length === 1 && args[0] === "--spec") {
   const rows: ReturnType<typeof paired>[] = [];
   for (const id of ids) {
     const t = targets.find((x) => x.id === id)!;
+    if (horizon) {
+      const f = play(id, t.corp, t.runner, "F", true);
+      const h = play(id, t.corp, t.runner, "H", true);
+      console.log(
+        JSON.stringify({
+          id,
+          initial: f.proofs[0]!.stateBefore,
+          hashes: f.hashes,
+          difference: prefix(f, h),
+          arms: [f.result, h.result],
+        }),
+      );
+      continue;
+    }
     const pair = paired(id, t.corp, t.runner);
     if (summary) rows.push(pair);
     else console.log(JSON.stringify(pair));

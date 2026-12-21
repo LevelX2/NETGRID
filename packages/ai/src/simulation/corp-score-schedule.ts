@@ -1,0 +1,105 @@
+import { settleCorpCreditGainDebt } from "@netgrid/engine";
+import type { PlayerView } from "@netgrid/shared";
+
+// The projected gross draw is paid before any potential scoring action.
+// The second term is conditional on the same public draw obligations.
+export function scoringTurns(
+  view: Pick<PlayerView, "own" | "corpMandatoryGrossDrawCount">,
+) {
+  const count = view.corpMandatoryGrossDrawCount;
+  if (count === undefined || !Number.isSafeInteger(count) || count < 1) return;
+  return Math.floor(view.own.stackOrRdCount / count);
+}
+
+// A forfeit intercepts future income only, never the existing pool.
+export function fundingClicks(gap: number, gainDebt: number) {
+  if (
+    ![gap, gainDebt, gap + gainDebt].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    )
+  )
+    throw Error("corp_agenda:invalid_funding");
+  return gap === 0 ? 0 : gap + gainDebt;
+}
+
+export function scoreSchedule(
+  advance: number,
+  floor: number,
+  free: number,
+  clicks: readonly number[],
+  draws: number,
+  gainDebt = 0,
+) {
+  if (
+    clicks.length !== 2 ||
+    ![advance, floor, free, ...clicks, draws].every(
+      (n) => Number.isSafeInteger(n) && n >= 0,
+    )
+  )
+    throw Error("corp_agenda:invalid_schedule");
+  const next = clicks[0]!,
+    second = clicks[1]!;
+  const funding = fundingClicks(Math.max(0, advance + floor - free), gainDebt);
+  const effort = advance + funding;
+  const kind =
+    draws && effort <= next
+      ? ("next" as const)
+      : draws >= 2 && effort <= next + second
+        ? ("second" as const)
+        : ("none" as const);
+  // Basic income first is one feasible allocation, not an instruction.
+  // Never move a payment to before the Runner window that enables it.
+  let cash = free,
+    left = advance,
+    needed = funding,
+    debt = gainDebt;
+  const turns = clicks
+    .slice(0, Math.min(draws, kind === "next" ? 1 : 2))
+    .map((budget) => {
+      const money = Math.min(needed, budget);
+      const { intercepted, poolGain, remainingDebt } = settleCorpCreditGainDebt(
+        money,
+        debt,
+      );
+      debt = remainingDebt;
+      const counters = Math.min(budget - money, left, cash + poolGain);
+      needed -= money;
+      left -= counters;
+      cash += poolGain - counters;
+      return { budget, money, intercepted, counters, cash, remaining: left };
+    });
+  return {
+    kind,
+    advance,
+    floor,
+    free,
+    gainDebt,
+    funding,
+    effort,
+    draws,
+    turns,
+    shortfall: left + needed,
+    reason:
+      kind !== "none"
+        ? ("reachable" as const)
+        : draws < 2 && effort <= next + second
+          ? ("mandatory_draw" as const)
+          : ("outside_horizon" as const),
+  };
+}
+
+export type ScoreSchedule = ReturnType<typeof scoreSchedule> & {
+  points: number;
+  jointRez: number;
+  access: number;
+  afterSaving: { creditsGained: number; clicks: number; access: number } | null;
+};
+
+export function accessBound(plan: ScoreSchedule) {
+  if (plan.kind === "second" && !plan.afterSaving)
+    throw Error("corp_agenda:missing_saving_probe");
+  // Alternative attacks against the same board. No independence assumption.
+  return plan.afterSaving
+    ? Math.max(plan.access, plan.afterSaving.access)
+    : plan.access;
+}

@@ -448,6 +448,7 @@ function developmentTrial(
   actionIndex?: number,
   hqHold = false,
   contestedInstall = false,
+  scoreHorizon = false,
 ) {
   const seed = "corp-linear-full-dev01-synthetic-001";
   const batches: CorpStrategyBatch[] = [];
@@ -469,6 +470,7 @@ function developmentTrial(
       ...(developmentDiscount !== undefined ? { developmentDiscount } : {}),
       ...(hqHold ? { hqHold: true as const } : {}),
       ...(contestedInstall ? { contestedInstall: true as const } : {}),
+      ...(scoreHorizon ? { scoreHorizon: true as const } : {}),
       ...(actionIndex !== undefined ? { actionIndex } : {}),
     },
     corpStrategyCapture: (b) => batches.push(b),
@@ -732,6 +734,9 @@ it("requires an explicit development discount for the private HQ trial", () => {
     "corp_order:config",
   );
   expect(() => developmentTrial(0.5, undefined, false, true)).toThrow(
+    "corp_order:config",
+  );
+  expect(() => developmentTrial(0.5, undefined, false, false, true)).toThrow(
     "corp_order:config",
   );
 });

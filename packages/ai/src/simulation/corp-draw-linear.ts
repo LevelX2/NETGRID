@@ -6,6 +6,7 @@ import {
 import { inspectAgendaDefenseSets } from "../corp/defense/corp-agenda-window-alternatives";
 import type { ExactProbability } from "../runtime/corp-score-protection-assessment";
 import { linearPositionValue } from "./corp-linear-comparison";
+import { scoreSchedule, scoringTurns } from "./corp-score-schedule";
 
 // Only the bound agenda earns timing/potential. All threatened agendas enter
 // the same defense quote, with one budget for the runner and one for the corp.
@@ -17,12 +18,13 @@ export function priceDrawPosition(
   afterScore: number,
   clicks: number,
   inspectHq = false,
+  scoreHorizon = false,
 ) {
   const view = current.playerView;
   const { own, opponent, agendaPointsToWin: target } = view;
   const turns = own.corpFutureFlexibleClicks;
-  const draws = own.stackOrRdCount;
-  if (!turns || draws === 0) return open("missing_horizon");
+  const draws = scoreHorizon ? scoringTurns(view) : own.stackOrRdCount;
+  if (!turns || !draws) return open("missing_horizon");
   if (own.agendaPoints >= target || opponent.agendaPoints >= target)
     return open("terminal");
   const reserve = advances + afterScore;
@@ -32,12 +34,12 @@ export function priceDrawPosition(
     )
   )
     throw Error("corp_draw:linear_terms");
-  // Earmark available project cash, including a partial reserve if short.
-  // Never invent future income. Central protection is already in jointRez.
+  // With the horizon trial, defense must be affordable NOW. Only later
+  // development may use the flexible actions in the projected Corp turns.
   const notes: AgendaRiskNotes = new WeakMap();
   const risk = assessCorpAgendaWindowRisk(
     current,
-    Math.min(reserve, own.credits),
+    scoreHorizon ? 0 : Math.min(reserve, own.credits),
     undefined,
     notes,
   );
@@ -53,9 +55,23 @@ export function priceDrawPosition(
   ) => {
     const free = own.credits - attack.rez;
     const affordable = at === "fort" && free >= reserve;
-    const next = affordable && advances <= turns[0];
-    const second =
-      affordable && !next && advances <= turns[0] + turns[1] && draws >= 2;
+    const schedule =
+      scoreHorizon && at === "fort"
+        ? scoreSchedule(
+            advances,
+            afterScore,
+            free,
+            turns,
+            draws,
+            own.corpCreditGainDebt ?? 0,
+          )
+        : undefined;
+    const next = schedule
+      ? schedule.kind === "next"
+      : affordable && advances <= turns[0];
+    const second = schedule
+      ? schedule.kind === "second"
+      : affordable && !next && advances <= turns[0] + turns[1] && draws >= 2;
     const potential = Math.min(points, target - own.agendaPoints);
     const { kind, components } = linearPositionValue(
       {
@@ -74,7 +90,7 @@ export function priceDrawPosition(
         attack,
       },
       target,
-      reserve,
+      scoreHorizon ? 0 : reserve,
     );
     return {
       status: "known" as const,
