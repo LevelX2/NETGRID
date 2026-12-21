@@ -35,14 +35,15 @@ import {
   publicMatchConclusion,
   publicMatchParticipants,
   publicMatchResultScore,
-  type PublicGamesFilter,
+  PUBLIC_GAMES_FILTERS,
+  PUBLIC_GAMES_VIEW_MODES,
+  type PublicGamesSettings,
   type PublicGamesViewMode,
 } from "./public-games-model";
 
-const FILTERS: PublicGamesFilter[] = ["all", "open", "active", "finished"];
-const VIEW_MODES: PublicGamesViewMode[] = ["detailed", "compact"];
-
 export function PublicGamesPanel({
+  settings,
+  onSettings,
   matches,
   loading,
   error,
@@ -55,6 +56,8 @@ export function PublicGamesPanel({
   onJoinLink,
   onRejoin,
 }: {
+  settings: PublicGamesSettings;
+  onSettings(settings: PublicGamesSettings): void;
   matches: PublicMatchEntry[];
   loading: boolean;
   error: string;
@@ -70,9 +73,7 @@ export function PublicGamesPanel({
   const locale = useLocale();
   const t = useTranslations("Games.public");
   const joinT = useTranslations("MatchStart.join");
-  const [kind, setKind] = useState<GameKind>("human_vs_human");
-  const [filter, setFilter] = useState<PublicGamesFilter>("all");
-  const [viewMode, setViewMode] = useState<PublicGamesViewMode>("detailed");
+  const { kind, filter, viewMode } = settings;
   const [pinMatch, setPinMatch] = useState<string | null>(null);
   const visibleMatches = useMemo(
     () => filterAndSortPublicMatches(matches, filter, kind),
@@ -124,7 +125,9 @@ export function PublicGamesPanel({
           <select
             className="button"
             value={kind}
-            onChange={(event) => setKind(event.target.value as GameKind)}
+            onChange={(event) =>
+              onSettings({ ...settings, kind: event.target.value as GameKind })
+            }
           >
             <option value="human_vs_human">
               {t("matchMode.human_vs_human")}
@@ -137,11 +140,11 @@ export function PublicGamesPanel({
           </select>
         </label>
         <div className="publicGamesFilters" aria-label={t("filterAriaLabel")}>
-          {FILTERS.map((candidate) => (
+          {PUBLIC_GAMES_FILTERS.map((candidate) => (
             <button
               className={`button ${filter === candidate ? "active" : ""}`}
               key={candidate}
-              onClick={() => setFilter(candidate)}
+              onClick={() => onSettings({ ...settings, filter: candidate })}
               type="button"
               aria-pressed={filter === candidate}
             >
@@ -154,11 +157,11 @@ export function PublicGamesPanel({
           role="group"
           aria-label={t("viewAriaLabel")}
         >
-          {VIEW_MODES.map((candidate) => (
+          {PUBLIC_GAMES_VIEW_MODES.map((candidate) => (
             <button
               className={`button ${viewMode === candidate ? "active" : ""}`}
               key={candidate}
-              onClick={() => setViewMode(candidate)}
+              onClick={() => onSettings({ ...settings, viewMode: candidate })}
               type="button"
               aria-pressed={viewMode === candidate}
             >

@@ -244,9 +244,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
   }
 });
 
-test("docked actions and runs grow upward, scroll locally and keep their tooltips in view", async ({
-  page,
-}) => {
+async function showActionPanels(page: Page) {
   const web = new URL("../../apps/web/", import.meta.url);
   const css = new URL("app/globals.css", web);
   const stylesheet = readFileSync(css, "utf8").replace(
@@ -269,7 +267,7 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
         import {GameScreen} from "./features/game-board/GameScreen";
         import {PlayerPanel} from "./features/game-board/SideStatusPanels";
         import {RunTimelineOverlay} from "./features/game-board/RunTimelineOverlay";
-        const noop = () => {};
+        import {parseOverlayPositionPreference, serializeOverlayPositionPreference} from "./lib/overlay-position";
         const view = {
           side: "corp", phase: "run", turnSerial: 2, own: {identity: {}},
           servers: [{id:"hq", ice:[], root:[]}],
@@ -280,6 +278,8 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
           const [collapsed, setCollapsed] = useState(false);
           const [zones, setZones] = useState(false);
           const [mode, setMode] = useState("docked");
+          const [position, setPosition] = useState({kind:"default"});
+          const save = next => setPosition(parseOverlayPositionPreference(serializeOverlayPositionPreference(next)));
           const [rows, setRows] = useState(2);
           const [handWidth, setHandWidth] = useState(0);
           const [notice, setNotice] = useState(true);
@@ -320,7 +320,7 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
                 </DesktopHand>}>
                 <div style={{height:1700}} />
               </GameScreen>
-              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay position={{kind:"default"}} onPosition={noop} onDock={()=>setMode("docked")}>{actions}</FloatingActionPanelOverlay>}
+              {mode==="floating" && rows>0 && <FloatingActionPanelOverlay position={position} onPosition={save} onDock={()=>setMode("docked")}>{actions}</FloatingActionPanelOverlay>}
             </main>
           </IntlProvider>;
         }
@@ -349,6 +349,69 @@ test("docked actions and runs grow upward, scroll locally and keep their tooltip
       await page.addStyleTag({ content: file.text });
     else await page.addScriptTag({ content: file.text });
   }
+}
+
+test("floating actions keep the dropped corner across content and viewport changes", async ({
+  page,
+}) => {
+  await showActionPanels(page);
+  await page.locator(".priorityHoldToggle + .actionPanelModeToggle").click();
+  const panel = page.getByTestId("floating-legal-actions");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const bounds = () =>
+    panel.evaluate((element) => {
+      const { left, right, top, bottom } = element.getBoundingClientRect();
+      return { left, right, top, bottom };
+    });
+  await button("Mehr").click();
+  for (const x of ["left", "right"] as const) {
+    for (const y of ["top", "bottom"] as const) {
+      const start = await bounds();
+      const left =
+        x === "left" ? 64 : desktop.width - (start.right - start.left) - 64;
+      const top =
+        y === "top" ? 92 : desktop.height - (start.bottom - start.top) - 92;
+      await page.mouse.move(start.left + 20, start.top + 16);
+      await page.mouse.down();
+      await page.mouse.move(left + 20, top + 16, { steps: 4 });
+      await page.mouse.up();
+      const dropped = await bounds();
+      expect(Math.abs(dropped.left - left)).toBeLessThan(1);
+      expect(Math.abs(dropped.top - top)).toBeLessThan(1);
+      const checkAnchor = async () => {
+        const now = await bounds();
+        expect(Math.abs(now[x] - dropped[x])).toBeLessThan(1);
+        expect(Math.abs(now[y] - dropped[y])).toBeLessThan(1);
+        await expect(panel).toBeInViewport({ ratio: 1 });
+      };
+      await button("Lang").click();
+      await checkAnchor();
+      expect(
+        await panel
+          .locator(".actionPanelFloatingBody")
+          .evaluate((el) => el.scrollHeight > el.clientHeight),
+      ).toBe(true);
+      // The expanded panel can cover the fixture controls.
+      await button("Run").press("Enter");
+      await expect(panel).toHaveCount(0);
+      await button("Lang").click();
+      await checkAnchor();
+      await page.setViewportSize({ width: 580, height: 390 });
+      await expect(panel).toBeInViewport({ ratio: 1 });
+      await page.setViewportSize(desktop);
+      await button("Mehr").press("Enter");
+      await checkAnchor();
+    }
+  }
+  await panel.getByRole("button", { name: "Aktionsfenster andocken" }).click();
+  await expect(page.locator(".actionDock")).toBeVisible();
+});
+
+test("docked actions and runs grow upward, scroll locally and keep their tooltips in view", async ({
+  page,
+}) => {
+  await showActionPanels(page);
   const dock = page.locator(".actionDock");
   const toggle = page.locator(".priorityHoldToggle + .actionPanelModeToggle");
   const button = (name: string) =>

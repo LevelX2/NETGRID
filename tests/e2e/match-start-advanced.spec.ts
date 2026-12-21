@@ -4,6 +4,48 @@ import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 import { BASE_URL, openApp } from "./helpers/match-flow";
 
+test("Spieleliste behält Spielart, Status und Ansicht beim Aktualisieren und Reiterwechsel", async ({
+  page,
+}) => {
+  await openApp(page);
+  const games = page.getByRole("button", {
+    name: de.AppShell.navigation.games,
+    exact: true,
+  });
+  const panel = page.getByTestId("public-games-panel");
+  const kind = panel.getByRole("combobox");
+  const active = panel.getByRole("button", {
+    name: de.Games.public.filter.active,
+  });
+  const compact = panel.getByRole("button", {
+    name: de.Games.public.view.compact,
+  });
+  await games.click();
+  await expect(kind).toHaveValue("human_vs_human");
+  await kind.selectOption("all");
+  await active.click();
+  await compact.click();
+  const checkSelection = async () => {
+    await expect(kind).toHaveValue("all");
+    await expect(active).toHaveAttribute("aria-pressed", "true");
+    await expect(compact).toHaveAttribute("aria-pressed", "true");
+  };
+  for (let i = 0; i < 2; i++) {
+    const refreshed = page.waitForResponse("**/api/public/matches");
+    await panel.getByTestId("refresh-public-games").click();
+    expect((await refreshed).ok()).toBe(true);
+    await expect(panel.getByTestId("refresh-public-games")).toBeEnabled();
+    await checkSelection();
+    await page.getByRole("button", { name: "Spiel", exact: true }).click();
+    await expect(panel).toHaveCount(0);
+    await games.click();
+    await checkSelection();
+  }
+  await page.reload();
+  await games.click();
+  await checkSelection();
+});
+
 test("PIN before deck choice, matching standard decks and lobby reconnect", async ({
   page: host,
   browser,

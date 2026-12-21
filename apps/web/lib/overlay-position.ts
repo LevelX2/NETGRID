@@ -1,6 +1,11 @@
-export type OverlayPositionPreference =
-  | { kind: "default" }
-  | { kind: "custom"; xPercent: number; yPercent: number };
+type CustomPosition = {
+  kind: "custom";
+  xPercent: number;
+  yPercent: number;
+  anchor?: "top-left" | "top-right" | "bottom-left" | "bottom-right";
+};
+
+export type OverlayPositionPreference = { kind: "default" } | CustomPosition;
 
 export function parseOverlayPositionPreference(
   raw: string | null,
@@ -19,6 +24,7 @@ export function normalizeOverlayPositionPreference(
   if (!value || typeof value !== "object") return { kind: "default" };
   const candidate = value as {
     kind?: unknown;
+    anchor?: unknown;
     xPercent?: unknown;
     yPercent?: unknown;
   };
@@ -29,8 +35,18 @@ export function normalizeOverlayPositionPreference(
   ) {
     return { kind: "default" };
   }
+  const { anchor } = candidate;
+  if (
+    anchor !== undefined &&
+    anchor !== "top-left" &&
+    anchor !== "top-right" &&
+    anchor !== "bottom-left" &&
+    anchor !== "bottom-right"
+  )
+    return { kind: "default" };
   return {
     kind: "custom",
+    ...(anchor ? { anchor } : {}),
     xPercent: candidate.xPercent,
     yPercent: candidate.yPercent,
   };
@@ -49,7 +65,7 @@ export function clampOverlayPosition(
   viewportHeight: number,
   overlayWidth: number,
   overlayHeight: number,
-): OverlayPositionPreference {
+): CustomPosition {
   const margin = 8;
   const safeWidth = Math.max(1, viewportWidth);
   const safeHeight = Math.max(1, viewportHeight);

@@ -612,6 +612,10 @@
   width: clamp(7px, 14%, 14px);
 }
 
+.cardImageFace {
+  display: contents;
+}
+
 .cardTooltipFace {
   position: relative;
   display: block;
@@ -621,7 +625,7 @@
   --set-symbol-width: clamp(min(18%, 10px), 12%, 40px);
 }
 
-:is(.card.withImage, .deckCardThumb, .cardTooltipFace, .chronicleCardImageFrame)
+:is(.cardImageFace, .deckCardThumb, .cardTooltipFace, .chronicleCardImageFrame)
   > .cardSetSymbol {
   position: absolute;
   z-index: 4;
@@ -638,7 +642,7 @@
   --set-symbol-bottom: 60%;
 }
 
-.card.withImage > .cardSetSymbol:not([data-split-ice]) ~ .cardBadgeLayout {
+.cardImageFace:has(> .cardSetSymbol:not([data-split-ice])) ~ .cardBadgeLayout {
   right: calc(10% + var(--set-symbol-width));
 }
 

@@ -460,6 +460,12 @@ bleiben einreihig. Reicht der Platz am Minimum nicht aus, bleiben
 Überlagerung bzw. horizontales Scrollen verfügbar. Im klassischen HQ
 gilt weiterhin die Obergrenze von zwei Handreihen.
 
+`CardView` hält Kartenbild und Setsymbol in derselben Bildfläche.
+In den Fortspalten dreht sich diese Fläche für beide Spielseiten um
+−90 Grad. Die Abstände und die Größe des Symbols beziehen sich auf das
+hochkant gedruckte Bild. Spielzustand und Positionsmarken bleiben lesbar
+zum Bildschirm ausgerichtet.
+
 ## Spielerleisten
 
 Das Decksymbol neben dem Porträt zeigt bei Maus- oder Tastaturfokus den
@@ -498,6 +504,13 @@ Tooltip zeigen die nächste Aktion. Ohne Spielerleisten stehen beide Knöpfe
 neben dem eigenen Spielernamen in der Seitenleiste. Sie bleiben beim Run,
 in der Startphase und während einer Auswahl erreichbar. Über den Aktionen
 entfällt die eigene Werkzeugzeile, im schwebenden Modus auch der Platzhalter.
+
+Beim Loslassen des schwebenden Aktionsfensters bestimmt die nächstgelegene
+Bildschirmecke den Anker. Nur Verschieben ändert die gespeicherten
+prozentualen Randabstände. Die Aktionen wachsen von der gewählten Ecke
+aus nach innen und scrollen bei Platzmangel im Fenster. Größenänderungen
+begrenzen die Darstellung, ohne die gewählte Position zu überschreiben.
+
 Ab 1181 Pixeln Breite nutzt das Spielfeld auch die linke Spalte samt
 Zwischenraum, sobald Aktionsdock und Seitenleiste leer sind. Bei schwebendem
 Aktionsfenster und aktiven Spielerleisten ist das der Regelfall. Spielerwerte
@@ -1613,7 +1626,11 @@ dem fachlichen Präsentationszustand, nicht aus dem Kartentyp. Ein Zugriff auf
 ICE bleibt daher eine Zugriffspräsentation. Serien zeigen abgeschlossene
 Wertungen als `Endergebnis`, laufende als `Zwischenstand`; Detailwerte sind
 sekundär. Öffentliche Spielelisten bieten kompakte und ausführliche Ansichten
-aus denselben autoritativen Matchdaten.
+aus denselben autoritativen Matchdaten. `useMatchLists` hält Spielart,
+Statusfilter und Ansicht für die Startseite und die laufende Partie gemeinsam
+im `sessionStorage` des Browserreiters, getrennt nach Anmeldesitzung und
+Gastzugang. Reiterwechsel, Seitenrückkehr und Listenaktualisierungen behalten
+die Auswahl. Die PIN-Eingabe bleibt lokal im jeweiligen Listenfenster.
 
 Öffnet ein Trace ein Tag-Verhinderungsfenster, zeigt das Trace-Ergebnis zunächst
 die offene Entscheidung. Folgeereignisse mit derselben öffentlichen
