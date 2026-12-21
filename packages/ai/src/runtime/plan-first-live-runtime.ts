@@ -549,6 +549,9 @@ export function choosePlanFirstLiveAction(
         ...(options.corpProjectTrial
           ? { projectTrial: options.corpProjectTrial }
           : {}),
+        ...(options.corpScoreReview
+          ? { scoreReview: options.corpScoreReview }
+          : {}),
         ...(options.corpAgendaProbe
           ? { agendaProbe: options.corpAgendaProbe }
           : {}),

@@ -13,6 +13,7 @@ export function simulationPerformanceSink(config: AiSimulationConfig) {
   if (
     config.corpStrategyExperiment ||
     config.corpProjectTrial ||
+    config.corpScoreTrial ||
     config.corpOrderTrial ||
     config.corpStudyCapture ||
     config.corpStrategyCapture ||
