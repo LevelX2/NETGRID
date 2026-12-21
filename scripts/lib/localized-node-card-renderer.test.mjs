@@ -102,6 +102,7 @@ test("all 56 Nodes bind German rules, original values and actual illustration by
         {
           definitionId: card.cardId,
           title: source.title,
+          localizedTitle: card.localizedTitle,
           englishRulesText: source.text,
         },
         card.localizedRulesText,

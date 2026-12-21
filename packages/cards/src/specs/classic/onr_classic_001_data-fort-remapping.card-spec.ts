@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Put a Remap counter on Data Fort Remapping when you score it.\n\nRemap Counter: End a run.",
+      "Put a Remap counter on Data Fort Remapping when you score it.\n\nRemap counter: End a run.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("spend_remap_counter_end_run"),

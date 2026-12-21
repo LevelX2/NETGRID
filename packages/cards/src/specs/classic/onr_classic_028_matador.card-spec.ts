@@ -10,7 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "[1]: Break sentry subroutine.\n\n[3]: +5 strength",
+    rulesText: "[1]: Break sentry subroutine.\n\n[3]: +5 strength.",
     localizations: {
       fr: {
         title: "Matador",
@@ -19,7 +19,7 @@ export const cardSpec = {
       },
       de: {
         title: "Matador",
-        rulesText: "[1]: Breche eine Sentry-Subroutine.\n\n[3]: +5 Stärke.",
+        rulesText: "[1]: Brich eine Sentry-Subroutine.\n\n[3]: +5 Stärke.",
       },
     },
   },

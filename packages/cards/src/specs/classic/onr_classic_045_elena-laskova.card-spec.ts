@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you play a prep, gain an additional [1] the first time you gain bits from its effect.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
+      "Whenever you play a prep, gain an additional [1] the first time you gain credits from its effect.\n\n(Only one unique card of each name may be in play. Trash all but one.)",
     localizations: {
       fr: {
         title: "Elena Laskova",

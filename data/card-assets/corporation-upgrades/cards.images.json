@@ -1925,7 +1925,7 @@
         "de": "Stadtnetz London",
         "fr": "Réseau urbain de Londres"
       },
-      "printedSpecSHA256": "88edb968ad6d8cb771d8ac9bcf7dacf809eda22d66ea0a11c37f85a1306740d5",
+      "printedSpecSHA256": "6311be71c1889e8b77647a821e46876c938409df4b1f63782027f0f9dc3edf21",
       "rulesTextSHA256": "7a3e20a2b07d5e4b832e3c8ab822b60f2e95a7d4790f416ae703dd3d4a0be502",
       "subtypes": [
         "region"
@@ -1945,7 +1945,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_020_london-city-grid.webp",
-        "sha256": "54488e5c27d827f5bdaf2892eebe6fec4d0fafb5b0f3965ab86b8c380af275f6"
+        "sha256": "0489eba24ab8dbd6c9c7dc26aab52b749ca9e70a331a65c5dcdcab306ec14df5"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-en-24bdc825c23395ff.webp",
@@ -2119,7 +2119,7 @@
         "de": "Straßen-Vollstrecker",
         "fr": "Homme de main des rues"
       },
-      "printedSpecSHA256": "373bdd519729fd3121255562ada80eb01c93ad1731acd6360bd33237326c81db",
+      "printedSpecSHA256": "5b5a58f5271d7200e0275ec2ab2f3aaa7147e9789d1a2e1cb2d9a8976be356ee",
       "rulesTextSHA256": "522cebe82978795e17d0b7344197fd7f47c5559470cd2958f8cc4fb2ffcfc062",
       "subtypes": [
         "sysop"
@@ -2139,7 +2139,7 @@
       },
       "existingGermanFace": {
         "file": "data/card-assets/localized/de/rendered/full/onr_classic_026_street-enforcer.webp",
-        "sha256": "8b9c31de082e8409e4a7379fdfbd9c04dbad3f4f92dae5be719a7d3c27230e70"
+        "sha256": "e028bb3b84763cd1b362249193539727727c103eef45207c05693741a00a7c55"
       },
       "en": {
         "file": "generated-corporation-upgrades/onr_classic_026_street-enforcer-en-7617341bf4f804ac.webp",

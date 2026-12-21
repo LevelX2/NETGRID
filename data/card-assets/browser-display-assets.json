@@ -12435,12 +12435,12 @@
               "fr": "Corruption"
             },
             "en": {
-              "file": "generated-runner-preps/onr_classic_035_corruption-en-6b9f5e263fb1eeed.webp",
-              "sha256": "6b9f5e263fb1eeed4de6bd3e9fb874eb69b4b3aebf01d19445c06d7cf5656c60"
+              "file": "generated-runner-preps/onr_classic_035_corruption-en-c6f019f7ed9226d1.webp",
+              "sha256": "c6f019f7ed9226d1ed6984ddb746d7053b74bc136034e0fbb43c68a818609090"
             },
             "de": {
-              "file": "generated-runner-preps/onr_classic_035_corruption-de-a2fc10b70074d7a9.webp",
-              "sha256": "a2fc10b70074d7a973fd50078da7e068db72effb6e2a0e1b1fc499a38463b63b"
+              "file": "generated-runner-preps/onr_classic_035_corruption-de-9f610ba23abecfee.webp",
+              "sha256": "9f610ba23abecfee087a1d9cc9e517d2acfb9812bffadd608ab73766e89fd718"
             },
             "fr": {
               "file": "generated-runner-preps/onr_classic_035_corruption-fr-555c9aa4a16f7b2b.webp",
@@ -12477,8 +12477,8 @@
               "fr": "Qui trouve, garde"
             },
             "en": {
-              "file": "generated-runner-preps/onr_classic_037_finders-keepers-en-a51cdf0c5fd1e15a.webp",
-              "sha256": "a51cdf0c5fd1e15aea00f00f47cde96019fa5186cd7f3643cb87228f772e3fce"
+              "file": "generated-runner-preps/onr_classic_037_finders-keepers-en-65adb1da49b58653.webp",
+              "sha256": "65adb1da49b58653cd341aca1024d3b8656fd1acaa24ff43c50d2c444d86a83e"
             },
             "de": {
               "file": "generated-runner-preps/onr_classic_037_finders-keepers-de-95d5bb5269b43a6f.webp",
@@ -14692,12 +14692,12 @@
               "fr": "Ver matinal"
             },
             "en": {
-              "file": "generated-runner-programs/onr_classic_027_early-worm-en-bbbbfba667a53e1f.webp",
-              "sha256": "bbbbfba667a53e1f19963bd7f64dbc5d4dcc7f94b8a30f62373da75661ebc3ef"
+              "file": "generated-runner-programs/onr_classic_027_early-worm-en-4e13eb5c5f5788e9.webp",
+              "sha256": "4e13eb5c5f5788e9fef6adf2edad2614770fb1e25e17e99fd3b3f339d7120c07"
             },
             "de": {
-              "file": "generated-runner-programs/onr_classic_027_early-worm-de-7122b8d460f39d64.webp",
-              "sha256": "7122b8d460f39d64ae0382c701de811172108ad3e3c81b58de7203f0756f3af2"
+              "file": "generated-runner-programs/onr_classic_027_early-worm-de-c1b65da0763353a4.webp",
+              "sha256": "c1b65da0763353a4f8d36121c7127fcff617f9ab49296d7873ede2dbc5e6398b"
             },
             "fr": {
               "file": "generated-runner-programs/onr_classic_027_early-worm-fr-9bbc7ac5089feca0.webp",
@@ -14713,12 +14713,12 @@
               "fr": "Matador"
             },
             "en": {
-              "file": "generated-runner-programs/onr_classic_028_matador-en-b88824331432f15b.webp",
-              "sha256": "b88824331432f15bbf41946dbc988f50cc12d66c697735eeda5767d4f2a45abb"
+              "file": "generated-runner-programs/onr_classic_028_matador-en-9cfd3fd8b6e662b8.webp",
+              "sha256": "9cfd3fd8b6e662b8963a0fa16303c9367b957519bfa8ba4031e8029827f5a143"
             },
             "de": {
-              "file": "generated-runner-programs/onr_classic_028_matador-de-40da53d5f4f0016b.webp",
-              "sha256": "40da53d5f4f0016b180720eece03a89b82999b64d0d2fe19e470c7de5831193a"
+              "file": "generated-runner-programs/onr_classic_028_matador-de-151d743ad1a4b70d.webp",
+              "sha256": "151d743ad1a4b70ded7fbab3b7e7a25fca6f65d8e6c295bddc22ee1282185129"
             },
             "fr": {
               "file": "generated-runner-programs/onr_classic_028_matador-fr-e246c0df83ca52f3.webp",
@@ -14734,12 +14734,12 @@
               "fr": "MS-todon"
             },
             "en": {
-              "file": "generated-runner-programs/onr_classic_029_ms-todon-en-f8437e4c8a9b211b.webp",
-              "sha256": "f8437e4c8a9b211b2a6dc840d40e33685b5dd548d60a82255b2d419f516f6bb9"
+              "file": "generated-runner-programs/onr_classic_029_ms-todon-en-160cc85168d2a5e8.webp",
+              "sha256": "160cc85168d2a5e8d30e388cba90e212acd3848bbbacd84e4441b6b8165bbdf4"
             },
             "de": {
-              "file": "generated-runner-programs/onr_classic_029_ms-todon-de-cb31df00837ae7df.webp",
-              "sha256": "cb31df00837ae7df9b67f2761027e735f913b2e8544748d94a0d70e2980d81d6"
+              "file": "generated-runner-programs/onr_classic_029_ms-todon-de-7b3f4c36812735ae.webp",
+              "sha256": "7b3f4c36812735ae61908bb32dffb8feb44f86e93b953e79ec20270aa68033b5"
             },
             "fr": {
               "file": "generated-runner-programs/onr_classic_029_ms-todon-fr-8ee1a13e52554376.webp",
@@ -14755,12 +14755,12 @@
               "fr": "Ami télépathe"
             },
             "en": {
-              "file": "generated-runner-programs/onr_classic_030_psychic-friend-en-8206d5642763a0c2.webp",
-              "sha256": "8206d5642763a0c2c1eb93c1b3387ad714f643b4499d5ffa040f3da6db34ffda"
+              "file": "generated-runner-programs/onr_classic_030_psychic-friend-en-34f2afdc0680494f.webp",
+              "sha256": "34f2afdc0680494faeeefe48769549b7843443343c4c5e94c95634d17d49b0a1"
             },
             "de": {
-              "file": "generated-runner-programs/onr_classic_030_psychic-friend-de-5e1411c25597d1ab.webp",
-              "sha256": "5e1411c25597d1ab937f47649b5bdfe4486a535c8687945f2d1daeac857991ca"
+              "file": "generated-runner-programs/onr_classic_030_psychic-friend-de-8d70c4911192b75d.webp",
+              "sha256": "8d70c4911192b75da8be545b383d2677e4eda35ef42942821f0051e55ea15c50"
             },
             "fr": {
               "file": "generated-runner-programs/onr_classic_030_psychic-friend-fr-5e97e430b7d851d8.webp",
@@ -14776,12 +14776,12 @@
               "fr": "Icône à louer"
             },
             "en": {
-              "file": "generated-runner-programs/onr_classic_031_rent-i-con-en-866e883f53c3561d.webp",
-              "sha256": "866e883f53c3561d7e2ba2d6dd190795f38281348c8122a6f546932ef3d67daa"
+              "file": "generated-runner-programs/onr_classic_031_rent-i-con-en-c7799fc2e177453b.webp",
+              "sha256": "c7799fc2e177453bd6d7c0ea9e9c8c8dc0f07bd8462865196f1e935e17309ecf"
             },
             "de": {
-              "file": "generated-runner-programs/onr_classic_031_rent-i-con-de-06b1a88f0c6b305f.webp",
-              "sha256": "06b1a88f0c6b305f8c84bd487617ee7c092e816c44bff59d84f7c685c22811d8"
+              "file": "generated-runner-programs/onr_classic_031_rent-i-con-de-4fd3aba60d3d8b84.webp",
+              "sha256": "4fd3aba60d3d8b84706236514cf30e1546f6927bc730114b10af76c4d7fb65e1"
             },
             "fr": {
               "file": "generated-runner-programs/onr_classic_031_rent-i-con-fr-e46137587c0f9108.webp",
@@ -15584,8 +15584,8 @@
               "fr": "Petite boîte noire"
             },
             "en": {
-              "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-7c9973de8105fe8e.webp",
-              "sha256": "7c9973de8105fe8ec34b459cb1a141fb3cc275602a6f06501b8d21089a41f108"
+              "file": "generated-runner-hardware/onr_classic_047_little-black-box-en-804fbcd1eb1058fd.webp",
+              "sha256": "804fbcd1eb1058fd7a4078b2329692a024e5818af9b8fd0240e8d6d218559f31"
             },
             "de": {
               "file": "generated-runner-hardware/onr_classic_047_little-black-box-de-92073cfc1ded0804.webp",
@@ -15668,8 +15668,8 @@
               "fr": "Zetatech Portastation"
             },
             "en": {
-              "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-9b31a22bca2a21f7.webp",
-              "sha256": "9b31a22bca2a21f71606abd010113bb358de36466595e54531c19684c697cc02"
+              "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-en-971313d1b0acc573.webp",
+              "sha256": "971313d1b0acc573e18dbe9a2782dc0b6e9e3b3791ea00e68c4ad6d1f76469ae"
             },
             "de": {
               "file": "generated-runner-hardware/onr_classic_052_zetatech-portastation-de-556ca5608b643eaa.webp",
@@ -17001,8 +17001,8 @@
               "fr": "Elena Laskova"
             },
             "en": {
-              "file": "generated-runner-resources/onr_classic_045_elena-laskova-en-e86db3478f50a502.webp",
-              "sha256": "e86db3478f50a5024d685407dc265bcacafc115e6ee78ce1b010cfc5351d2a48"
+              "file": "generated-runner-resources/onr_classic_045_elena-laskova-en-1d0f3d9d1e4b3e26.webp",
+              "sha256": "1d0f3d9d1e4b3e265c8e35d537eae577f2e5af105b64fa3596dbc7b7a4c2718f"
             },
             "de": {
               "file": "generated-runner-resources/onr_classic_045_elena-laskova-de-488e07177a34a6b9.webp",
@@ -17022,8 +17022,8 @@
               "fr": "Archiviste de direction"
             },
             "en": {
-              "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-d7186819aef7d477.webp",
-              "sha256": "d7186819aef7d4771a9c6ae319e5bc8af8d55045e031e0620952b08af59a1788"
+              "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-en-74cc6a171590c346.webp",
+              "sha256": "74cc6a171590c346cb46f3d19201d8ffd3b52ec557b87eef76cf2fe4da6a3087"
             },
             "de": {
               "file": "generated-runner-resources/onr_classic_046_executive-file-clerk-de-38590a5995a19989.webp",
@@ -17064,8 +17064,8 @@
               "fr": "Pirate téléphonique"
             },
             "en": {
-              "file": "generated-runner-resources/onr_classic_054_phone-freak-en-4db85b73629e2d19.webp",
-              "sha256": "4db85b73629e2d19b70c72b7ed4ad743d2c8ca9cb752bf239234c6f1f596d5d6"
+              "file": "generated-runner-resources/onr_classic_054_phone-freak-en-f1233f0d4cd3c31b.webp",
+              "sha256": "f1233f0d4cd3c31b5e84848c0b7fab11342dd03281b552bbf1a273d0cff344ab"
             },
             "de": {
               "file": "generated-runner-resources/onr_classic_054_phone-freak-de-155ae0ab0cc082e7.webp",
@@ -18710,8 +18710,8 @@
               "fr": "Baskerville"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_classic_005_baskerville-en-1f510ab23699c469.webp",
-              "sha256": "1f510ab23699c469a3f3899aa3ddb6c620ec9d8dca00753bec515fa481368bcc"
+              "file": "generated-corporation-ice/onr_classic_005_baskerville-en-dcb5f47a2353ca83.webp",
+              "sha256": "dcb5f47a2353ca83c2c132bf791049e88215d99a944db99e1e586e4245cf34f2"
             },
             "fr": {
               "file": "generated-corporation-ice/onr_classic_005_baskerville-fr-4a59b14072729d4b.webp",
@@ -18778,8 +18778,8 @@
               "fr": "Benne à ordures"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_classic_009_dumpster-en-68039112df84e11e.webp",
-              "sha256": "68039112df84e11e0c4d6aa7bde6a24ce539ac878549b9cc8c84bc111ac2bd6c"
+              "file": "generated-corporation-ice/onr_classic_009_dumpster-en-73531cee3bcae533.webp",
+              "sha256": "73531cee3bcae533a776930fe2cf341de7e92a418016f009b032831946d58ca7"
             },
             "fr": {
               "file": "generated-corporation-ice/onr_classic_009_dumpster-fr-c1abd6ccb5b61efb.webp",
@@ -18812,8 +18812,8 @@
               "fr": "Glacier"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_classic_011_glacier-en-b0195a7a4ff1279b.webp",
-              "sha256": "b0195a7a4ff1279b99d855accfc635ea48cbf748544831dcfaef0d5b3e22d73e"
+              "file": "generated-corporation-ice/onr_classic_011_glacier-en-ee52346e46788708.webp",
+              "sha256": "ee52346e46788708f75b7e953e11fb13dc412f91167bff19658f7bee0848c578"
             },
             "fr": {
               "file": "generated-corporation-ice/onr_classic_011_glacier-fr-6660dc73b01dcafb.webp",
@@ -18863,8 +18863,8 @@
               "fr": "Trappe"
             },
             "en": {
-              "file": "generated-corporation-ice/onr_classic_014_trapdoor-en-1eba54d32c5fef0c.webp",
-              "sha256": "1eba54d32c5fef0cef45d6dc8e5716444b4b6df8ecfd5fa378a82eb8f017fd3e"
+              "file": "generated-corporation-ice/onr_classic_014_trapdoor-en-00a6d44bfd5330f1.webp",
+              "sha256": "00a6d44bfd5330f1030d2c0ca1e4e26023d8c11830412abae3923fd2857767e1"
             },
             "fr": {
               "file": "generated-corporation-ice/onr_classic_014_trapdoor-fr-f931c9ba7e8b2528.webp",
@@ -19842,8 +19842,8 @@
               "fr": "Réserves protégées"
             },
             "en": {
-              "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-7bec50524e5ca2b3.webp",
-              "sha256": "7bec50524e5ca2b3af4a8aae6907e4654326bb628f91d16d4b84e81dc1e94856"
+              "file": "generated-corporation-nodes/onr_classic_053_protected-resources-en-311185f35796a54f.webp",
+              "sha256": "311185f35796a54f76d199c3db1df91ec11666d9c3d49dfdeb026d3b7bd76af7"
             },
             "fr": {
               "file": "generated-corporation-nodes/onr_classic_053_protected-resources-fr-aa036420370e3a80.webp",
@@ -20600,8 +20600,8 @@
               "fr": "Reconfiguration des forts"
             },
             "en": {
-              "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-en-95cffa94d7c3d932.webp",
-              "sha256": "95cffa94d7c3d9326635f454650f5dc062c1872d23d82193c40cf5b796816a22"
+              "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-en-67d029d43e707f62.webp",
+              "sha256": "67d029d43e707f625e59a3a236065cb9b325317ecbf582ac4c2654aef1a42b23"
             },
             "fr": {
               "file": "generated-corporation-agendas/onr_classic_001_data-fort-remapping-fr-d37ed937fceababe.webp",
@@ -22065,8 +22065,8 @@
               "fr": "Projet de récupération"
             },
             "en": {
-              "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-9b5b03784b1c3e63.webp",
-              "sha256": "9b5b03784b1c3e63c6592dc9dddd6a971e3a47552a1eebec235b5a3fffff5f5f"
+              "file": "generated-corporation-operations/onr_classic_018_reclamation-project-en-24a1e4925b1d4e60.webp",
+              "sha256": "24a1e4925b1d4e60cd86308cd37203ec4419a264b66416f21bc8c519ae8139d4"
             },
             "fr": {
               "file": "generated-corporation-operations/onr_classic_018_reclamation-project-fr-b8dd8821c9905f47.webp",
