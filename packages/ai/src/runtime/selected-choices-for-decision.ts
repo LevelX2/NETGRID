@@ -43,6 +43,7 @@ import {
   isCorpIceProtectionOrRecoveryChoice,
 } from "../corp/defense/installed-ice-trash-protection";
 import { boundCorpPaidBreakCountertraceOption } from "../corp/defense/paid-break-countertrace";
+import { boundCorpAardvarkInterceptionOption } from "../corp/defense/aardvark-interception";
 import { selectedTemporaryNamedIceRez } from "../corp/defense/temporary-named-ice-rez";
 import { selectLocalDieAdvance } from "../corp/punish/local-install-die";
 import { isResourceControlDiscardChoice } from "./discard-choice-selection";
@@ -2619,6 +2620,11 @@ export function selectedChoicesForDecision(
     return resolved(
       boundRunnerBadPublicityResponse(input, action, currentPortfolio),
       "corp_runner_bad_publicity_response",
+    );
+  if (input.side === "corp" && choice.source.startsWith("v199.aardvark:"))
+    return resolved(
+      boundCorpAardvarkInterceptionOption(input, action, choice, currentPortfolio),
+      "corp_aardvark_interception",
     );
   if (input.side === "corp" && choice.source === PAID_BREAK_COUNTERTRACE_SOURCE)
     return resolved(

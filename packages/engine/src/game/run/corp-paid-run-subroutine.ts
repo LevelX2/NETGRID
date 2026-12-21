@@ -1,3 +1,4 @@
+import { redirectRunAttack } from "./run-server-identities";
 import { canRunOnFort } from "./run-destination-lock";
 import {
   RandomPurposeCode,
@@ -321,7 +322,7 @@ export function resolveCorpPaidRunSubroutine(
   cleanupEncounterDurationMarkers({ state }, action);
   resetBreakerStrength(state);
   if (run.delayedSuccessfulRun) callbacks.abandonDelayedSuccess();
-  run.attackedServerId = server.id;
+  redirectRunAttack(run, server.id);
   delete run.postPassPayOrEndRun;
   delete run.corpPostPassIceReturnToHq;
   delete run.postPassCancellableFutureIceStrength;

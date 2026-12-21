@@ -3,6 +3,7 @@ import { ACCESSED_ICE_INSTALLATION } from "@netgrid/shared";
 import { sanitizeCounterSabotageOption } from "./counter-sabotage-choice";
 import { sanitizeCorpIceTrashResponseMetadata } from "./installed-ice-trash-protection";
 import { sanitizePaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
+import { sanitizeCorpAardvarkInterceptionQuote } from "./corp-aardvark-interception-choice";
 import {
   isCardDefinitionId,
   type LegalAction,
@@ -888,6 +889,10 @@ export function sanitizeVisibleChoiceRequest(
           : {}),
         ...(subroutineModeQuote ? { subroutineModeQuote } : {}),
         ...(paidBreakCountertraceQuote ? { paidBreakCountertraceQuote } : {}),
+        ...(() => {
+          const q = sanitizeCorpAardvarkInterceptionQuote(context, run, option);
+          return q ? { corpAardvarkInterceptionQuote: q } : {};
+        })(),
         ...(runnerDrawProjection ? { runnerDrawProjection } : {}),
         ...(drawChoiceQuote ? { corpDrawChoiceQuote: drawChoiceQuote } : {}),
         ...(runnerInstallAction ? { runnerInstallAction } : {}),

@@ -32,6 +32,7 @@ import { runnerPreventionOptionQuote } from "./runner-prevention-option-quote";
 import { runnerRunPaymentOptionQuote } from "./runner-run-payment-quote";
 import { corpIceInstallChoiceQuote } from "./corp-ice-install-choice-quote";
 import { corpDrawChoiceQuote } from "./corp-draw-choice-quote";
+import { corpAardvarkInterceptionQuote } from "./corp-aardvark-interception-quote";
 
 export function visibleChoice(
   state: GameState,
@@ -206,6 +207,7 @@ export function visibleChoice(
       kind: choice.kind,
       options: choice.options.map((option) => {
         const drawChoiceQuote = corpDrawChoiceQuote(state, choice, option);
+        const aardvarkQuote = corpAardvarkInterceptionQuote(state, choice, option, actorView);
         const iceInstallQuote = corpIceInstallChoiceQuote(
           state,
           choice,
@@ -316,6 +318,7 @@ export function visibleChoice(
             ? { runnerDrawProjection: { ...option.runnerDrawProjection } }
             : {}),
           ...(drawChoiceQuote ? { corpDrawChoiceQuote: drawChoiceQuote } : {}),
+          ...(aardvarkQuote ? { corpAardvarkInterceptionQuote: aardvarkQuote } : {}),
           ...(option.metadata
             ? {
                 metadata: {

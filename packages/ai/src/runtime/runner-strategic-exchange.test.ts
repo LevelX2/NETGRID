@@ -56,7 +56,14 @@ describe("runner strategic exchange classification", () => {
     [
       "debt financing",
       candidate({
-        risks: [{ kind: "credit_swing", severity: "unknown", evidence: [] }],
+        cardContextFunctionalEffects: [
+          {
+            kind: "delayed_penalty",
+            scope: "runner",
+            timing: "persistent",
+            target: "risk.lose_game_debt",
+          },
+        ],
       }),
       "debt_financing",
     ],
@@ -95,6 +102,24 @@ describe("runner strategic exchange classification", () => {
     ],
   ] as const)("classifies %s", (_label, action, kind) => {
     expect(runnerStrategicExchangeKinds(action)).toContain(kind);
+  });
+
+  it("does not mistake an install credit bonus for deferred debt", () => {
+    const install = candidate({
+      actionType: "install_card",
+      semanticActionType: "install.card",
+      risks: [{ kind: "credit_swing", severity: "unknown", evidence: [] }],
+    });
+    expect(runnerStrategicExchangeKinds(install)).not.toContain(
+      "debt_financing",
+    );
+    expect(runnerStrategicExchangeRequiresBoundParent(install)).toBe(false);
+    expect(
+      runnerStrategicExchangeRequiresBoundParent({
+        ...install,
+        sourceDefinitionId: 380, // Loan from Chiba
+      }),
+    ).toBe(true);
   });
 
   it("rejects a score transfer that gives the Corp the exact terminal amount", () => {

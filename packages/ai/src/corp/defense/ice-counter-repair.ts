@@ -233,7 +233,9 @@ export function assessIceCounterRepair(
     };
   const signal: CorpGenericDefenseSignal = {
     kind: "generic",
-    defenseId: `repair-ice-counters:${q.sourceCardInstanceId}:${ids.join(":")}`,
+    // One operation can quote several repair amounts for the same ICE.
+    // Keep each amount paired with its own single LegalAction and appraisal.
+    defenseId: `repair-ice-counters:${q.sourceCardInstanceId}:${ids.join(":")}${operation ? `:amount:${q.countersRemoved}` : ""}`,
     phase: "repair_ice_counters",
     serverId: q.targetServerId,
     sourceDefinitionIds: [q.sourceDefinitionId],

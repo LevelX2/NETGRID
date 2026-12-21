@@ -111,6 +111,7 @@ import { runnerRunFundingParentHasCurrentNeed } from "../../plans/runner-funding
 import { runnerDelegatedFundingActionIds } from "./runner-dispositions";
 import {
   currentBoundRunnerCoveragePaymentInstall,
+  currentBoundRunnerCoveragePaymentPreparation,
   currentBoundRunnerCentralPaymentInstall,
   reconcileBoundCentralPaymentPressure,
   currentBoundRunnerEconomyPaymentContinuation,
@@ -743,7 +744,16 @@ export function prepareRunnerDomain(
         protectedCreditBanks,
         handDevelopment,
       );
-      const { coverageGaps: fundedCoverageGaps } = coverageBankSupport;
+      const pendingCoveragePreparation =
+        currentBoundRunnerCoveragePaymentPreparation(input, previous);
+      const fundedCoverageGaps = pendingCoveragePreparation
+        ? [
+            ...coverageBankSupport.coverageGaps.filter(
+              (gap) => gap.gapId !== pendingCoveragePreparation.gapId,
+            ),
+            pendingCoveragePreparation,
+          ]
+        : coverageBankSupport.coverageGaps;
       // Only a bound bank executor can displace the last-chance Central route.
       const urgentBankSupport = fundedCoverageGaps.some(
         (gap) =>

@@ -656,16 +656,19 @@ export function applyMultiServerSuccessSequenceRunResult(
 ): { handled: boolean; deferActionDebtConsumption?: boolean } {
   const sequence = run.activeSequence;
   if (!sequence) return { handled: false };
-  const successfulServerIds = successful
-    ? [...sequence.successfulServerIds, run.attackedServerId]
+  // Pirate Broadcast carries one attempt per fort, not a successful access
+  // at whichever fort a redirect leaves. Keep the two identities separate.
+  const attemptedServerId =
+    run.activeSequenceRedirectedFromServerId ?? run.attackedServerId;
+  const attemptedFortSucceeded =
+    successful && attemptedServerId === run.attackedServerId;
+  const successfulServerIds = attemptedFortSucceeded
+    ? [...sequence.successfulServerIds, attemptedServerId]
     : sequence.successfulServerIds;
-  const anyUnsuccessful = sequence.anyUnsuccessful || !successful;
-  const remainingPendingServerIds =
-    sequence.pendingServerIds[0] === run.attackedServerId
-      ? sequence.pendingServerIds.slice(1)
-      : sequence.pendingServerIds.filter(
-          (serverId) => serverId !== run.attackedServerId,
-        );
+  const anyUnsuccessful = sequence.anyUnsuccessful || !attemptedFortSucceeded;
+  const remainingPendingServerIds = sequence.pendingServerIds.filter(
+    (serverId) => serverId !== attemptedServerId,
+  );
   if (remainingPendingServerIds.length > 0) {
     replacePendingSequence(host.runner.ensureTurnFlags(), {
       ...sequence,
@@ -676,7 +679,7 @@ export function applyMultiServerSuccessSequenceRunResult(
     if (legalAction) {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
-        multiServerSuccessSequenceRunSuccessful: successful,
+        multiServerSuccessSequenceRunSuccessful: attemptedFortSucceeded,
         multiServerSuccessSequenceAnyUnsuccessful: anyUnsuccessful,
         multiServerSuccessSequencePendingServerCount:
           remainingPendingServerIds.length,

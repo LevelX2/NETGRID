@@ -3617,6 +3617,8 @@ function planBoundCorpDefenseChoices(
           s.choiceResolution?.kind === "runner_bad_publicity") ||
         (s.phase === "resolve_ice_protection_or_recovery" &&
           s.choiceResolution?.kind === "ice_protection_or_recovery") ||
+        (s.phase === "resolve_aardvark_interception" &&
+          s.choiceResolution?.kind === "aardvark_interception") ||
         (s.phase === "resolve_paid_break_countertrace" &&
           s.choiceResolution?.kind === "paid_break_countertrace") ||
         (s.phase === "resolve_hardware_trash" &&
