@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Den [frühen Fortbau](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub) mit dem Wert des ersparten Klicks und dem Preis knappen passenden ICE bewerten. Der unabhängige Testsatz bleibt geschlossen. |
+| Was steht jetzt an? | Beim [frühen Fortbau](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub) gleich starke ICE-Wege und die zweite Nutzung prüfen. Anschließend bei gleichen Starts den Runner frei entscheiden lassen. Der unabhängige Testsatz bleibt geschlossen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
@@ -43,22 +43,23 @@ kann nach einer Geldaktion bereits in der Vorschau erscheinen. Das
 Fortmodul kann bei dafür ausgelegten Decks eine frühe Investition anbieten.
 Die reguläre Corp arbeitet weiterhin mit ihrer bisherigen Auswahl.
 
-**Wie viel ist das leere Fort wert?** Die erste Vergleichsgröße ist der
-Nutzungszeitpunkt. Für jede jetzt bekannte Anschlusskarte denselben
-Wertungs- oder Ertragsweg einmal mit vorbereitetem Fort und einmal mit
-späterem ICE-Einbau berechnen. Gewinn entsteht, wenn der freie Klick
-die Wertung vorzieht, eine Auszahlung ermöglicht oder ein ungeschütztes
-Runner-Fenster erspart. Geldverzicht, Aktivierungsreserve und eine
-vorzeitig verdrängte Wirtschaftskarte gehören zu den Kosten. Gleichzeitige
-Ansprüche auf denselben Platz dürfen höchstens einmal zählen.
+**Wann ist HQ den ersten Schutzklick wert?** Mit nur einer Agenda
+kann ein finanziertes Außenfort die Gefahr in HQ noch im selben Zug
+beseitigen. Der Simulator vergleicht den Schutz vor Ort mit dem
+geschützten Einbau. Für ein noch leeres Fort schätzt er den Zeitgewinn
+bis zur ersten Wertung oder rentablen Auszahlung. Die Rechnung berücksichtigt
+Deckstrategie, gemeinsam gebundene Credits und die Chance auf passenden
+Ersatz für das verbaute ICE. Die Reihenfolge in F&E bleibt verborgen.
 
-Die Gegenprobe variiert vorhandene Stopper, sichtbare Brecher und den
-passenden Nachschub bei sonst gleichem Wissen. Für eine unbekannte
-Ziehung zählt die Verteilung der verbleibenden Kopien. Die tatsächliche
-Deckreihenfolge bleibt verborgen. Ein ICE-loses Deck hat keinen solchen
-Bauweg. Fehlendes Wissen bleibt offen. Erst wenn ein solcher Vergleich
-die Zielwahl in beide Richtungen nachvollziehbar ändert, lohnt sich eine
-größere Prüfung mit freien Runnern.
+Die [Eröffnungsproben](corp-decision-diagnostics.md#früher-fortbau-und-ice-nachschub)
+zeigen beide Entscheidungen. Ein Gleichstand mehrerer Spitzenwege kann
+aber auch eine schwächere bisherige Wahl festhalten. Zuerst klären,
+wann unterschiedliche ICE tatsächlich austauschbar sind. Für die spätere
+Nutzung desselben Forts sind die Kosten eines zweiten ICE, die Wirkung
+gegen das sichtbare Rig und entfallende Erträge beim Austausch zu prüfen.
+In freien Vergleichspartien zählen die erste und zweite Wertung, gestohlene
+Punkte je Ziel und die tatsächlich aufgewendeten Runner-Klicks. Ein
+vermuteter Leerlauf des Runners auf HQ bekommt vorab keinen Bonus.
 
 Der [lineare Zusatz](../../../scripts/corp-g2-fit.mts) ist bereits implementiert.
 Im Training lernt er aus Merkmalsdifferenzen zweier gespielter Wege und der

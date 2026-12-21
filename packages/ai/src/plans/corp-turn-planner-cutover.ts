@@ -103,7 +103,7 @@ export function resolvePreparedTurnPlannerCutover(
     if (
       continuation?.kind === "executable" &&
       !(
-        params.prepared.reviewIncome?.(continuation.head, false) &&
+        params.prepared.reviewContinuation?.(continuation.head, false) &&
         !continuation.commitment.phases[
           continuation.commitment.cursor.phaseIndex
         ]?.hardPlanCommitmentId
@@ -135,7 +135,7 @@ export function resolvePreparedTurnPlannerCutover(
       { ...context, planner: params.prepared.finish() },
       turnKey,
       params.prepared.afterContinuation,
-      params.prepared.reviewIncome,
+      params.prepared.reviewContinuation,
     ),
     turnKey,
   );
@@ -214,7 +214,7 @@ function resolveSearchedTurnPlannerCutover(
   params: TurnPlannerCutoverContext & { planner: TurnPlannerShadowResult },
   turnKey: string,
   afterContinuation?: PreparedTurnPlanner<TurnPlannerShadowResult>["afterContinuation"],
-  reviewIncome?: PreparedTurnPlanner<TurnPlannerShadowResult>["reviewIncome"],
+  reviewContinuation?: PreparedTurnPlanner<TurnPlannerShadowResult>["reviewContinuation"],
 ): TurnPlannerCutoverResult {
   let continuation = continueResidentCommitment({
     ...params,
@@ -225,7 +225,7 @@ function resolveSearchedTurnPlannerCutover(
     continuation?.kind === "executable" &&
     !continuation.commitment.phases[continuation.commitment.cursor.phaseIndex]
       ?.hardPlanCommitmentId &&
-    reviewIncome?.(continuation.head, true)
+    reviewContinuation?.(continuation.head, true)
   ) {
     continuation = { kind: "replan", reason: "scheduled_information_boundary" };
   }

@@ -1115,6 +1115,7 @@ if (orderTrial) {
         selected,
         reason: block ?? competition?.reason,
         basis: competition?.basis,
+        ...(choice.hqTransfer ? { hqTransfer: true } : {}),
         ...(ice ? { ice } : {}),
         ...(competition && "beyondVictory" in competition
           ? { beyondVictory: competition.beyondVictory }

@@ -20,6 +20,11 @@ import { protectedInTime } from "./corp-agenda-last-click";
 import { rankCorpPlans, type Hold, type Price } from "./corp-plan-ranking";
 import { inspectIceSupply } from "./corp-ice-supply";
 import { earlyFortRefusal } from "./corp-early-fort";
+import { fortOpportunity, securedTransfer } from "./corp-fort-opportunity";
+import {
+  isNewScoreFort,
+  isMaterialCentralInstall,
+} from "../plans/corp-strategic-offers";
 import {
   assessDrawWindow,
   remainingAgendaInHq,
@@ -278,9 +283,14 @@ export function preparePlanCompetition(
     earlyFort,
   } = options;
   const roots = new Map<string, CorpTurnStep>();
-  const windows: HoldWindows | undefined = hqHold ? new WeakMap() : undefined;
-  const forecast: CorpTurnForecast & { windows?: HoldWindows } = {
+  const windows: HoldWindows | undefined =
+    hqHold || earlyFort ? new WeakMap() : undefined;
+  const forecast: CorpTurnForecast & {
+    windows?: HoldWindows;
+    openingFort?: true;
+  } = {
     ...(windows ? { windows } : {}),
+    ...(earlyFort ? { openingFort: true as const } : {}),
     ...engine,
     start(id) {
       const step = engine.start(id);
@@ -365,7 +375,7 @@ export function preparePlanCompetition(
         ...extra.map(({ option, outlook }) => ({ ...first[option]!, outlook })),
       ];
       const holding =
-        windows && discount !== undefined
+        hqHold && windows && discount !== undefined
           ? compareHolding(
               s.input,
               offers.map((_, slot) => {
@@ -396,13 +406,42 @@ export function preparePlanCompetition(
       );
       if (!priced.rows)
         return { receipt: { basis: "turn", hidden, ...open(priced.reason) } };
-      const scores = priced.rows.map((row) => row.total);
+      const forts =
+        earlyFort && windows
+          ? offers.map(({ outlook }, k) =>
+              fortOpportunity(
+                s.input,
+                outlook!.before,
+                outlook!.after,
+                windows,
+                !!priced.rows[k]!.hold?.counted,
+              ),
+            )
+          : undefined;
+      const scores = priced.rows.map(
+        (row, k) => row.total + (forts?.[k]?.total ?? 0),
+      );
+      const incumbent = entries[reference]!;
+      const transfer =
+        earlyFort &&
+        windows &&
+        incumbent.option.site === "hq" &&
+        isMaterialCentralInstall(incumbent.option);
       const selected = bestEndingSlots(first.length, extra, scores);
       const options = [...facts.alternatives];
       const rows = selected.map<Price>((slot, i) => {
         const index = slots[i]!;
         options[index] = offers[slot]!;
-        const { total, components, development, hold } = priced.rows[slot]!;
+        const { components, development, hold } = priced.rows[slot]!;
+        const fort = forts?.[slot];
+        const displaced = transfer && isNewScoreFort(options[index]!);
+        const move = displaced
+          ? s.input.legalActions.find(
+              (a) => a.actionId === entries[index]!.binding.action,
+            )
+          : undefined;
+        if (displaced && !move)
+          throw Error("corp_competition:unbound_transfer");
         const site = options[index]!.site;
         return {
           index,
@@ -414,13 +453,27 @@ export function preparePlanCompetition(
           ].map((k) => ({
             path: offers[k]!.outlook!.steps.map((step) => step.type),
             total: scores[k]!,
+            ...(forts?.[k] ? { fort: forts[k] } : {}),
             ...(priced.rows[k]!.hold ? { hold: priced.rows[k]!.hold } : {}),
             ...(priced.rows[k]!.development
               ? { development: priced.rows[k]!.development }
               : {}),
           })),
-          total,
-          components,
+          total: scores[slot]!,
+          components: fort ? { ...components, fort: fort.total } : components,
+          ...(fort ? { fort } : {}),
+          ...(move
+            ? {
+                hqTransfer: securedTransfer(
+                  s.input,
+                  move,
+                  options[index]!.outlook!.after,
+                  windows!,
+                )
+                  ? ("secured" as const)
+                  : ("unproved" as const),
+              }
+            : {}),
           ...(development ? { development } : {}),
           ...(hold ? { hold } : {}),
           attack: options[index]!.outlook!.after.attack!,

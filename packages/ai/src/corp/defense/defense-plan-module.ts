@@ -1221,6 +1221,7 @@ export function strategicDefenseInvestments(
   review?: import("../../plans/corp-installation-review").InstallationReview,
   cover?: "opening" | "expanded",
   centralDefense = false,
+  openingScore = false,
 ): DefenseInvestment[] {
   const d = domain(context);
   const { signals, selectedBand, materializedActionIds } =
@@ -1230,6 +1231,37 @@ export function strategicDefenseInvestments(
       d.centralDefenseAllocation,
     );
   const allocation = d.centralDefenseAllocation;
+  // A protected score project can move the sole agenda out of HQ. The
+  // simulator must still prove that move on the projected continuation.
+  const projects: DefenseInvestment[] = [];
+  if (
+    openingScore &&
+    !remoteOnly &&
+    selectedBand.kind === "generic" &&
+    selectedBand.priorityClass === "P3" &&
+    selectedBand.candidates.length === 1 &&
+    allocation?.status === "known" &&
+    allocation.selectedServerId === "hq"
+  ) {
+    for (const signal of signals) {
+      if (
+        signal.kind !== "score_protection_install" ||
+        signal.delegatedPriorityClass !== "P4" ||
+        signal.serverId !== "new_remote"
+      )
+        continue;
+      const band = selectedDefensePortfolioBand(context, [signal], allocation);
+      if (
+        band.candidates.some(
+          ({ candidate }) => candidate.actionId === signal.actionId,
+        )
+      )
+        projects.push({
+          defenseId: signal.defenseId,
+          actionId: signal.actionId,
+        });
+    }
+  }
   if (
     centralDefense &&
     !remoteOnly &&
@@ -1245,30 +1277,34 @@ export function strategicDefenseInvestments(
     // branch. Both sides must pass the same funded, exact route gate.
     const routes = fundedCentralInstallRoutes(
       context,
-      signals.filter(isGenericDefenseSignal).map((s) =>
-        (s.serverId === "hq" || s.serverId === "rd") &&
-        s.centralPressure === undefined &&
-        s.phase === "install_ice"
-          ? { ...s, centralPressure: "material" as const }
-          : s,
-      ),
+      signals
+        .filter(isGenericDefenseSignal)
+        .map((s) =>
+          (s.serverId === "hq" || s.serverId === "rd") &&
+          s.centralPressure === undefined &&
+          s.phase === "install_ice"
+            ? { ...s, centralPressure: "material" as const }
+            : s,
+        ),
       allocation,
     );
     const primary = routes.find((r) =>
       materializedActionIds.has(r.candidate.actionId),
     );
     if (!primary || primary.signal.serverId !== allocation.selectedServerId)
-      return [];
-    return routes.flatMap(({ signal, candidate }) =>
-      signal.serverId !== primary.signal.serverId
-        ? [
-            {
-              actionId: candidate.actionId,
-              defenseId: signal.defenseId,
-              layer: signal,
-            },
-          ]
-        : [],
+      return projects;
+    return projects.concat(
+      routes.flatMap(({ signal, candidate }) =>
+        signal.serverId !== primary.signal.serverId
+          ? [
+              {
+                actionId: candidate.actionId,
+                defenseId: signal.defenseId,
+                layer: signal,
+              },
+            ]
+          : [],
+      ),
     );
   }
   if (
@@ -1279,7 +1315,7 @@ export function strategicDefenseInvestments(
       d.centralDefenseAllocation,
     )
   )
-    return [];
+    return projects;
   const offers: DefenseInvestment[] = signals.flatMap((s) => {
     if (remoteOnly && !(s.kind === "generic" && s.parentKind === "remote"))
       return [];

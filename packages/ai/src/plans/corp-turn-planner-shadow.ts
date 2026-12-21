@@ -9,6 +9,7 @@ import {
 import {
   type CorpStrategySources,
   strategicOrigins,
+  singleAgendaOpening,
 } from "./corp-strategic-offers";
 import { compareCorpScoreFollowUp } from "./corp-project-sequence";
 import {
@@ -1191,7 +1192,33 @@ export function prepareCorpTurnPlanner(params: {
     },
     ...(params.strategyRequest
       ? {
-          reviewIncome(head: TurnPlanningHeadCandidate, compared: boolean) {
+          reviewContinuation(
+            head: TurnPlanningHeadCandidate,
+            compared: boolean,
+          ) {
+            if (
+              params.strategyRequest?.earlyFort &&
+              params.strategyRequest.compete &&
+              head.moduleId === "corp.defend_servers" &&
+              head.priorityClass === "P3" &&
+              singleAgendaOpening(input) &&
+              input.legalActions.some(
+                (a) =>
+                  a.actionId === head.currentBinding.actionId &&
+                  a.payload?.placement === "ice" &&
+                  a.payload.serverId === "hq",
+              )
+            ) {
+              const c = strategyProbe?.search?.strategicChoice;
+              return (
+                !compared ||
+                !!(
+                  c?.hqTransfer &&
+                  !c.block &&
+                  c.bindings[c.reference]?.candidate === head.candidateId
+                )
+              );
+            }
             const planned = params.strategyRequest?.plan?.requested(input);
             if (
               !planned ||

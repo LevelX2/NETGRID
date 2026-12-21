@@ -1499,7 +1499,8 @@ hält eine Crystal Wall in HQ und eine weitere vor HQ fest. Zwei Neural Blades
 und zwei Walls in F&E ergeben zwei passende Kopien. Ein sichtbarer,
 finanzierter Pile Driver reduziert diese Zahl auf null. Die Einschätzung
 setzt die Aktivierung voraus. Sie verspricht weder deren Finanzierung
-noch einen sicheren Stopp. Die Vorratszahlen sind zunächst Diagnosewerte.
+noch einen sicheren Stopp. Für den Ersatz eines verbauten ICE gilt
+im folgenden Vergleich ein engerer Maßstab.
 
 Die [Fortprobe](../../../packages/ai/src/simulation/corp-draw-fort-use.native.test.ts)
 beginnt mit geschützten Zentralen und einem übrigen Klick. Die nächste
@@ -1512,18 +1513,75 @@ vorzeitig, verfallen künftige Zahlungen. Ein früher Aufbau kostet hier die
 Gelegenheit, einen Credit zu nehmen. Aus beiden möglichen Nutzungen darf
 die Rechnung nur eine gleichzeitig ansetzen.
 
-Die [Eröffnungsprobe mit Ivory Bastion](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts)
-hat keine Agenda in HQ. Alle Zentralen tragen bereits aktiviertes ICE.
-Obwohl das Deck `prebuild` vorsieht, sperrt die normale Fortplanung
-bis einschließlich `turnSerial` 4. Mit `--early-fort` erreicht die
-finanzierte Mauer bei zehn Credits als zusätzlicher P6-Weg den Vergleich.
-Geld und Bau erhalten denselben Wert. Die bisherige Wahl, ein Geldklick,
-bleibt bestehen. Mit drei Credits würde eine bloße Öffnung der Sperre
-einen Bau ohne sofort bezahlbare Aktivierung zulassen. Der private
-Vergleich weist ihn als `early_fort_unfunded` zurück. Beim kontrollierten
-Anlauf kostet die Aktivierung vier Credits. Der Versuch misst das Angebot
-und seine Bewertung. Der künftige Nutzen einer noch unbekannten Karte
-hat bisher keinen eigenen Wert.
+**Den freien Platz bewerten.** Im privaten Planvergleich mit `--early-fort`
+prüft die [Meta-Ebene](../../../packages/ai/src/simulation/corp-fort-opportunity.ts)
+für die Eröffnung bis einschließlich `turnSerial` 4, ob das zusätzliche ICE
+einen bislang fehlenden, gemeinsam mit den Zentralen finanzierbaren Stopp
+schafft. Der Bericht weist unter `price.fort` den Grund oder die einzelnen
+Beträge aus. Der leere Platz enthält selbst keine stehlbaren Punkte.
+
+Für ein Deck mit Wertungsfort oder gemischter Nutzung vergleicht die
+[Zeitrechnung](../../../packages/ai/src/simulation/corp-fort-value.ts)
+den Bau jetzt mit einem Credit jetzt und dem Einbau später. Sie betrachtet
+die beiden nächsten Corp-Züge. Ein Klick zählt nur, wenn er die Wertung
+oder bei passender Deckstrategie eine erste, bereits netto positive
+Auszahlung vorzieht. Kosten, Wertungssperre und Geldreserve gehören dazu.
+Ein schon bewertetes Projekt oder ein bereits ausreichend geschütztes
+freies Fort bringt keinen weiteren Bonus.
+
+`Fortwert = 3 × früherer Nutzen − 3 × fehlender Ersatz + Änderung des Liquiditätswerts`
+
+- Bei bekannter früherer Nutzung in HQ zählt höchstens eine Gelegenheit.
+  Sonst zählt nur bei `prebuild` der Anteil der nächsten möglichen Karten
+  mit Zeitgewinn. Für unbekannte Karten sind gedruckte Werte eine Schätzung.
+- Ersatz ist ICE, das gegen das sichtbare Rig den Zugriff verhindern könnte
+  und nach den Reserven zum gedruckten Preis bezahlbar wäre. Eine passende
+  Kopie in HQ genügt. Sonst zählt der gemeinsame Fall von Bedarf und
+  fehlendem Ersatz unter den nächsten beiden Karten ohne Zurücklegen.
+  Bei offenem F&E oder mehreren gefährdeten Agenden ist der Bedarf schon
+  da. Bei einer Agenda in offenem HQ entsteht er mit der nächsten,
+  bei leerem HQ mit zwei neuen Agenden. Die erste kann das Fort nutzen.
+- Der Liquiditätswert sinkt nur um die Wirkung der zusätzlichen Reserve.
+  Die Gewichte entsprechen einem Klick je Vorteil oder Engpass und sind
+  eine Arbeitshypothese. Fehlende Bestands- oder Schutzbelege begründen
+  keinen künftigen Vorteil.
+
+**Was schützt die Corp zuerst?** In der
+[Eröffnung mit Ivory Bastion](../../../packages/ai/src/simulation/corp-early-fort.native.test.ts)
+hat sie bei offenen Zentralen zwei verschiedene ICE und eine Agenda.
+Mit `--central-defense --early-fort --development-discount 50 --hq-hold --contested-install`
+wählt sie bei 13 Credits nacheinander F&E, ein neues Fort und den Einbau
+der Agenda. Acht Credits decken beide Aktivierungen, fünf die Entwicklung.
+Bei zehn Credits entfällt der Vorsprung von drei Bewertungspunkten. Nach
+F&E gewinnt HQ den Gleichstand mit dem Fort. Mit nur einem Klick oder
+zwei Agenden bleibt in den entsprechenden Gegenproben der HQ-Schutz.
+Jede Aktion wird neu gewählt. Ein geschätzter Zeitverlust des Runners
+durch erfolglose HQ-Runs fließt nicht ein.
+
+Die Regel für Gleichstände begrenzt die Auswahl. Tauscht man in der
+13-Credit-Probe ICE `451` gegen `449`, führen zwei gleich bewertete Wege
+nach F&E vor der bisherigen HQ-Wahl. Ohne eindeutige Spitze bleibt HQ
+erhalten. Ob die beiden ICE auch für die spätere Nutzung gleichwertig
+sind, ist damit offen.
+
+Sind alle Zentralen geschützt und liegt keine Agenda in HQ, ziehen vier
+von 48 möglichen nächsten Karten die Wertung vor. Die Mauer erhält bei
+zehn Credits zusätzlich `3 × 4/48 = 0,25` und schlägt den Geldklick
+mit −2,75 zu −3. Bei drei Credits fehlt das Geld für die Aktivierung
+(`early_fort_unfunded`). Ist nur HQ noch offen, gewinnt der Vorbau bei
+zehn Credits und HQ bei vier.
+
+| Kontrollierte Gegenprobe | Ergebnis |
+| --- | --- |
+| [Zwei HQ-Zugriffe](../../../packages/ai/src/simulation/corp-draw-hq-after-install.native.test.ts) | Nach dem Einbau der einzigen Agenda gehen null Punkte verloren. Mit einer weiteren Agenda sind es in derselben Linie vier. |
+| [Zweite ICE-Schicht](../../../packages/ai/src/simulation/corp-draw-fort-breaker.native.test.ts) | Der sichtbare Brecher überwindet beide Mauern. Ein anderes, bezahlbares ICE stoppt den Run. Fehlt ein Credit, fällt der Schutz weg. |
+| [Zeitgewinn](../../../packages/ai/src/simulation/corp-draw-fort-tempo.native.test.ts) | Zwei Entwicklungen bei sechs Credits bringen die Wertung einen Zug früher. Bei drei Entwicklungen oder nur drei Credits entfällt der Vorteil. |
+| [Wirtschaft und Wiederverwendung](../../../packages/ai/src/simulation/corp-draw-fort-income.native.test.ts) | Die erste Leasingrate deckt nur die Aktivierung. Eine Agenda kann den Platz sofort übernehmen, dann entfallen sechs weitere Credits. |
+| [Nachschub](../../../packages/ai/src/simulation/corp-draw-fort-restock.native.test.ts) | Von 19 Karten sind vier ICE. Zwei stoppen den sichtbaren Runner. Bei zwei Credits sind je nach ICE-Preis zwei oder keine dieser Kopien bezahlbar. |
+
+Die kontrollierten Abläufe belegen einzelne Wirkungen. Ob ein freier
+Runner tatsächlich HQ anläuft und ob ein ausgebautes Fort eine zweite
+Wertung ermöglicht, muss der Partievergleich zeigen.
 
 ### Lineare Auswahl im Simulator prüfen
 

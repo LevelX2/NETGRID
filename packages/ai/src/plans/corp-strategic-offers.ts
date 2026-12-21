@@ -5,6 +5,7 @@ import type {
 import type { CorpPositionFeatures } from "../simulation/corp-position-features";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
+import { isCorpOpeningTurnSerial } from "../runtime/corp-opening-rush";
 import { actionClickCost, actionCreditCost } from "../runtime/action-cost";
 import type { CorpFundingOrder } from "./corp-funding-orders";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
@@ -474,6 +475,33 @@ export function isMaterialCentralInstall(
     o.defense.phase === "install_ice" &&
     o.defense.pressure === "material" &&
     o.protection?.funded &&
+    o.protection.access.numerator === 0
+  );
+}
+
+export function singleAgendaOpening(input: AiDecisionInput) {
+  const view = input.playerView;
+  return (
+    isCorpOpeningTurnSerial(view.turnSerial) &&
+    view.own.clicks >= 2 &&
+    view.own.gripOrHq.filter((c) => c.known && c.type === "agenda").length === 1
+  );
+}
+
+export function isNewScoreFort(
+  o: Pick<
+    CorpStrategicOffer,
+    "role" | "provider" | "site" | "investment" | "defense" | "protection"
+  >,
+) {
+  return (
+    o.role === "score" &&
+    o.provider === "defense" &&
+    o.site === "new" &&
+    o.investment === "install_card" &&
+    o.defense?.kind === "score_protection_install" &&
+    o.defense.phase === "install_ice" &&
+    o.protection?.funded === true &&
     o.protection.access.numerator === 0
   );
 }
