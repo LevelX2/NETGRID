@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 export function useObservedElementHeight<T extends HTMLElement>(
   resetKey: string,
 ) {
-  const elementRef = useRef<T | null>(null);
+  // Authentication may finish after the first render, and switching shells
+  // can replace the node without changing the current match.
+  const [element, elementRef] = useState<T | null>(null);
   const [heightPx, setHeightPx] = useState(0);
 
-  useEffect(() => {
-    const element = elementRef.current;
+  useLayoutEffect(() => {
     if (!element) {
       setHeightPx(0);
       return;
@@ -28,7 +29,7 @@ export function useObservedElementHeight<T extends HTMLElement>(
       observer.disconnect();
       window.removeEventListener("resize", updateHeight);
     };
-  }, [resetKey]);
+  }, [element, resetKey]);
 
   return { elementRef, heightPx };
 }
