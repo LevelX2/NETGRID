@@ -9,7 +9,7 @@ using Netgrid.Windows;
 if (ReopenTests.TryChild(args)) return;
 
 var scratch = Path.Combine(Path.GetTempPath(), "netgrid-update-data-" + Guid.NewGuid().ToString("N"));
-Directory.CreateDirectory(scratch);
+var parent = Directory.CreateDirectory(scratch);
 var assertions = 0;
 try
 {
@@ -19,6 +19,12 @@ try
     fixtureSecurity.SetOwner(identity.User!);
     fixtureSecurity.AddAccessRule(new FileSystemAccessRule(identity.User!, FileSystemRights.FullControl,
         InheritanceFlags.ContainerInherit | InheritanceFlags.ObjectInherit, PropagationFlags.None, AccessControlType.Allow));
+    // Apply permissions as RuntimeConfig does before creating live files.
+    // Creating with a descriptor alone can omit Windows' auto-inherited flag.
+    var scratchSecurity = new DirectorySecurity();
+    scratchSecurity.SetSecurityDescriptorBinaryForm(fixtureSecurity.GetSecurityDescriptorBinaryForm(), AccessControlSections.Access);
+    parent.SetAccessControl(scratchSecurity);
+    Assert(parent.GetAccessControl().AreAccessRulesProtected, "fixture_inherits_host_acl");
     var productionSecurity = UpdateDataLayout.PrivateArchiveSecurity();
     var rules = productionSecurity.GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>().ToArray();
     Assert(productionSecurity.AreAccessRulesProtected && rules.Length == 2, "private_acl_not_protected");
