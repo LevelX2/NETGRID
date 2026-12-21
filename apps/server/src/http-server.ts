@@ -13,7 +13,20 @@ import type {
   BetaMatchKind,
 } from "./beta-player-admission";
 import { ServerOverview } from "./server-overview";
-import { webUpdateGate, type UpdateChannel } from "./web-update";
+import {
+  updateDirectory,
+  webUpdateGate,
+  type UpdateChannel,
+} from "./web-update";
+import {
+  productionUpdateCatalog,
+  updateCatalogChannel,
+  type WebUpdateCatalog,
+} from "./web-update-catalog";
+import {
+  WebUpdatePreparation,
+  webUpdateReason,
+} from "./web-update-preparation";
 import { containsSeed, isHumanMatch, MatchSeedError } from "./match-seed";
 import { isDeckIconId } from "@netgrid/shared";
 import {
@@ -292,6 +305,7 @@ export type NetgridServerOptions = {
   accountStatistics?: AccountMatchStatisticsService;
   cardImageMaintenance?: CardImageMaintenanceService;
   webUpdates?: UpdateChannel;
+  webUpdateCatalog?: WebUpdateCatalog;
   betaStore?: BetaAdministrationStore<BetaAdmissionSnapshot>;
   betaMetrics?: typeof readBetaVpsMetrics;
   betaNow?: () => number;
@@ -1771,6 +1785,18 @@ export function createNetgridHttpServer(
     deploymentConfig.profile === "private_internet"
       ? (options.webUpdates ?? gate)
       : undefined;
+  const updatePreparation =
+    updates && (options.webUpdateCatalog || gate)
+      ? new WebUpdatePreparation(
+          options.webUpdateCatalog ??
+            productionUpdateCatalog(
+              updateDirectory + "/incoming",
+              SERVER_BUILD_INFO.buildNumber,
+            ),
+          updates,
+        )
+      : undefined;
+  if (gate) updatePreparation?.start();
   const realtime = new NetgridRealtimeServer(
     activeService,
     deploymentConfig,
@@ -1801,6 +1827,7 @@ export function createNetgridHttpServer(
       accountStatistics,
       cardImageMaintenance,
       updates,
+      updatePreparation,
       beta,
       betaStore,
       options.betaMetrics ?? readBetaVpsMetrics,
@@ -1826,6 +1853,7 @@ export function createNetgridHttpServer(
     close: () =>
       new Promise<void>((resolve, reject) => {
         gate?.close();
+        updatePreparation?.close();
         httpDrain.begin();
         connectionAudit.record({
           event: "server_stop",
@@ -2025,6 +2053,7 @@ async function routeHttp(
   accountStatistics: AccountMatchStatisticsService | undefined,
   cardImageMaintenance: CardImageMaintenanceService,
   updates: UpdateChannel | undefined,
+  updatePreparation: WebUpdatePreparation | undefined,
   beta: BetaTransport | undefined,
   betaStore: BetaAdministrationStore<BetaAdmissionSnapshot>,
   betaMetrics: typeof readBetaVpsMetrics,
@@ -2322,9 +2351,16 @@ async function routeHttp(
       });
     }
     const adminUpdate = url.pathname === "/api/account/admin/web-update";
-    if (adminUpdate || url.pathname === "/api/account/web-update") {
+    const adminUpdateCatalog =
+      url.pathname === "/api/account/admin/web-update/catalog";
+    if (
+      adminUpdate ||
+      adminUpdateCatalog ||
+      url.pathname === "/api/account/web-update"
+    ) {
       response.setHeader("cache-control", "no-store");
-      const write = request.method === "POST" && adminUpdate;
+      const write =
+        request.method === "POST" && (adminUpdate || adminUpdateCatalog);
       if (!updates || !accountAuth || (!write && request.method !== "GET"))
         return sendJson(response, 404, accountFlowUnavailablePayload());
       const auth = write
@@ -2338,24 +2374,54 @@ async function routeHttp(
         : await ensureAccountAuthenticated(response, request, accountAuth);
       if (!auth) return;
       if (
-        adminUpdate &&
+        (adminUpdate || adminUpdateCatalog) &&
         (auth.account.role !== "admin" ||
           auth.session.authStrength !== "password")
       )
         return sendJson(response, 403, accountRequestRejectedPayload());
-      const command = write
-        ? await readJson(request)
-        : {
-            action: adminUpdate ? "status" : "notice",
-          };
       try {
-        const result = await updates.query(command);
+        if (adminUpdateCatalog) {
+          if (!updatePreparation)
+            return sendJson(response, 404, accountFlowUnavailablePayload());
+          const body = write ? await readUpdateCommand(request) : undefined;
+          const channel = updateCatalogChannel(
+            write
+              ? (body as { channel?: unknown } | null)?.channel
+              : (url.searchParams.get("channel") ?? "stable"),
+          );
+          return sendJson(
+            response,
+            200,
+            await updatePreparation.catalogStatus(channel, write),
+          );
+        }
+        const command = write
+          ? await readUpdateCommand(request)
+          : { action: adminUpdate ? "status" : "notice" };
+        const action = command?.action;
+        if (
+          adminUpdate &&
+          updatePreparation &&
+          (action === "prepare" || action === "prepareAndSchedule")
+        )
+          return sendJson(
+            response,
+            200,
+            await updatePreparation.begin(command),
+          );
+        const result =
+          adminUpdate && updatePreparation
+            ? await updatePreparation.manual(command)
+            : await updates.query(command);
         overview.observeUpdate(result);
         return sendJson(response, 200, result);
-      } catch {
+      } catch (error) {
         return sendJson(response, 409, {
           error: {
-            code: "web_update_rejected",
+            code:
+              adminUpdate || adminUpdateCatalog
+                ? webUpdateReason(error)
+                : "web_update_rejected",
             message: "Updateauftrag prüfen.",
           },
         });
@@ -6532,6 +6598,17 @@ async function readMatchUpdate(request: IncomingMessage) {
   const body = await readJson(request);
   if (containsSeed(body)) throw new MatchSeedError();
   return body;
+}
+
+async function readUpdateCommand(
+  request: IncomingMessage,
+): Promise<Record<string, unknown>> {
+  const value: unknown = JSON.parse(
+    (await readBinary(request, 16384)).toString("utf8"),
+  );
+  if (!value || typeof value !== "object" || Array.isArray(value))
+    throw Error("update_request_invalid");
+  return value as Record<string, unknown>;
 }
 
 async function readJson(

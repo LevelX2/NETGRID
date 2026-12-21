@@ -76,7 +76,7 @@ function setup(t) {
     plan.command({
       revision: plan.data.revision,
       action,
-      commit: "new",
+      ...(action === "stage" ? {} : { commit: "new" }),
       ...input,
     });
     await new Promise((resolve) => setImmediate(resolve));
@@ -267,4 +267,90 @@ test("data discrepancy keeps the server closed when rollback would be unsafe", a
   assert.equal(plan.data.phase, "manual");
   assert.ok(!calls.includes("release"));
   assert.ok(!calls.includes("switch old"));
+});
+
+const signed = {
+  id: "linux-x64-tar.gz",
+  build: "3",
+  version: "1.0",
+  commit: "a".repeat(40),
+  sha256: "b".repeat(64),
+};
+
+test("a prepared pinned package never schedules or switches by itself", async (t) => {
+  const { host, plan, run, state, calls } = setup(t);
+  let complete;
+  host.stage = async (target) => {
+    await new Promise((resolve) => {
+      complete = resolve;
+    });
+    state.target = {
+      commit: "new",
+      build: target.build,
+      revision: target.commit,
+      pin: target,
+    };
+  };
+  await run("stage", { target: signed });
+  assert.equal(plan.data.phase, "preparing");
+  assert.deepEqual(plan.command({ action: "status" }).preparation, signed);
+  await assert.rejects(run("stage", { target: signed }));
+  await assert.rejects(run("schedule", { target: signed }));
+  complete();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(plan.data.phase, "prepared");
+  assert.deepEqual(plan.command({ action: "status" }).targetPin, signed);
+  assert.equal(plan.command({ action: "notice" }).at, null);
+  assert.deepEqual(calls, []);
+  await assert.rejects(run("schedule"));
+  await assert.rejects(
+    run("schedule", { target: { ...signed, sha256: "c".repeat(64) } }),
+  );
+  await run("schedule", { target: signed });
+  assert.deepEqual(plan.data.job.target.pin, signed);
+  await assert.rejects(run("stage", { target: signed }));
+  const old = plan.data.job;
+  await assert.rejects(run("schedule", { target: signed, at: state.now - 1 }));
+  assert.deepEqual(plan.data.job, old);
+  await run("schedule", { target: signed, minutes: 30 });
+  assert.equal(plan.data.job.id, old.id);
+  assert.equal(plan.data.job.at, state.now + 1800000);
+});
+
+test("interrupted or invalid preparation does not become an update", async (t) => {
+  const { host, plan, open, run, state, calls } = setup(t);
+  host.stage = async () => {
+    throw Error("release_identity_mismatch");
+  };
+  await run("stage", { target: signed });
+  assert.equal(plan.data.phase, "failed");
+  assert.equal(plan.data.failure, "release_identity_mismatch");
+  assert.equal(plan.data.history[0].build, signed.build);
+  assert.equal(plan.data.history[0].commit, signed.commit);
+  assert.equal(state.target.build, "2");
+  assert.deepEqual(calls, []);
+  plan.save({ phase: "preparing", preparation: { target: signed } });
+  assert.equal(open().data.failure, "preparation_interrupted");
+  state.target = {
+    commit: "new",
+    build: signed.build,
+    revision: signed.commit,
+    pin: signed,
+  };
+  plan.save({ phase: "preparing", preparation: { target: signed } });
+  assert.equal(open().data.phase, "prepared");
+  assert.equal(open().command({ action: "notice" }).at, null);
+});
+
+test("fixed dates that expire during preflight fail without a switch", async (t) => {
+  const { host, plan, run, state, calls } = setup(t);
+  const probe = host.probe;
+  host.probe = async (release) => {
+    state.now += 4000;
+    return probe(release);
+  };
+  await run("schedule", { at: state.now + 5000 });
+  assert.equal(plan.data.phase, "failed");
+  assert.equal(plan.data.failure, "schedule_expired");
+  assert.ok(!calls.includes("hold"));
 });

@@ -807,3 +807,14 @@ ersetzt aber keinen nativen Hashvergleich nach Upgrade und Downgrade.
   prüfen; keine Demo-Snapshots als Fallback ausliefern.
 - fehlender externer Datenroot: absoluten `NETGRID_DATA_ROOT` setzen; keinen
   relativen Repositorypfad verwenden.
+
+### Abgrenzung GitHub-Serverupdates
+
+Der NETGRID-Paketworkflow baut die Windows-x64-Installer als Teil eines
+gemeinsam signierten Paketsatzes, ohne einen Server zu aktualisieren. Ein
+separater, geschützter Workflow kann die geprüften Artefakte in einen
+Release-Entwurf übernehmen. Die Veröffentlichung bleibt eine Betreiberfreigabe.
+Die Signatur des Paketsatzes ist **kein** Windows-Authenticode-Nachweis.
+Die Windows-Launcher-Erkennung behält ihre eigene `release-metadata.json`
+und `SHA256SUMS.txt`; diese Marker werden nicht aus dem Entwicklungskanal
+übernommen. Die bestehenden Windows-Freigaben bleiben unverändert.

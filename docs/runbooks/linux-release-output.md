@@ -865,3 +865,67 @@ Der Browsertest lädt die echte Zugangsseite mit der Produktions-CSP und
 verwendet synthetische Kontoantworten. Eine frische Paketinstallation je
 Sprache ergänzt ihn um systemd, nginx/TLS, echte Kontoflüsse und den
 Spielstart. Keine Produktionskonten für diese Prüfungen verwenden.
+
+## GitHub-Pakete in Administration → Serverupdate
+
+Stabil ist voreingestellt und berücksichtigt veröffentlichte reguläre Releases
+mit gültigem Manifest. Beta berücksichtigt zusätzlich veröffentlichte Beta-Releases.
+Entwicklung liest erfolgreiche Push-Läufe von `ci.yml` auf dem geschützten
+Hauptzweig; die signierten CI-Artefakte sind 14 Tage verfügbar. Alle drei Kanäle
+sind an `LevelX2/NETGRID`, Commit, Build, Plattform und Paket gebunden.
+Die serverseitige Prüfung läuft für ausgewählte Kanäle spätestens alle sechs
+Stunden oder mit **Jetzt prüfen**. Ein Abruffehler ist kein aktueller Stand.
+
+### Einmalig vom Betreiber
+
+1. In GitHub Hauptzweig und Release-Tags schützen. Die Umgebung
+   `netgrid-release` mit erforderlichen Reviewern, Verbot der Eigenfreigabe
+   und ausschließlich dem vorgesehenen Branch einrichten. Updates benötigen
+   den genehmigten Signierschlüssel als GitHub-Secret und den passenden
+   öffentlichen Schlüssel über den vorgesehenen Konfigurationsweg; diese
+   Einrichtung und eine Schlüsselrotation sind ausdrücklich Betreiberaufgaben.
+   Der Workflow für Releases erstellt nur einen Entwurf. Nach eigenem Review
+   veröffentlicht der Betreiber diesen absichtlich; Drafts werden nie angeboten.
+2. Den unabhängig bestätigten **öffentlichen** Ed25519-Vertrauensanker
+   in `/etc/netgrid/update-public-key.pem` root-geschützt, für updater und
+   NETGRID lesbar, hinterlegen. Keine privaten Signierschlüssel auf dem VPS.
+   Optional der Serverumgebung `NETGRID_UPDATE_GITHUB_TOKEN` mit ausschließlich
+   lesenden Repository-Rechten geben: Contents read für Releases und Actions
+   read für Entwicklungsartefakte. Keine Schreibrechte. Den Token nicht in
+   Webeinstellungen oder Logs ablegen. Ein Zugriff ohne Token ist nur nutzbar,
+   soweit GitHub die betreffenden Daten öffentlich bereitstellt.
+3. Den ersten VPS-Wechsel wie oben manuell durchführen. Zusätzlich zur bisherigen
+   updater-Installation `updater/update-archive.py` neben den MJS-Dateien in
+   `/opt/netgrid/updater` und `release/update-trust.mjs` im root-geschützten
+   Geschwisterordner `/opt/netgrid/release` installieren. `/usr/bin/python3`
+   mit Standardbibliothek und Linux-procfs sind für automatisches Staging
+   erforderlich. Der Spielserver benötigt weder sudo noch Schreibrechte an
+   current, candidate oder dem Trust-Anchor. Der Betreiber legt die
+   Download-Ablage `/var/lib/netgrid-updater/incoming` mit Eigentümer des
+   NETGRID-Dienstkontos und Modus 0700 an; der privilegierte lokale Dienst
+   überprüft Paket und Besitz nochmals separat. Begrenztes GitHub-CDN,
+   freier Platz für Download, Prüfung und Entpacken sowie der bestehende
+   lokale Unix-Socket müssen verfügbar sein. Keine manuelle Umgehung durch
+   eine frei vorgegebene Download-URL.
+4. Mit Passwort-Adminsitzung das genaue Paket wählen. **Nur vorbereiten**
+   installiert nichts. **Herunterladen und planen** prüft dasselbe Paket,
+   danach beginnt ein relativer Vorlauf; ein verstrichener fester Termin
+   verfällt. Im Spiel bleibt der vorhandene öffentliche Countdown maßgeblich.
+   Unvereinbare Partien werden nicht automatisch abgebrochen. Bei gesperrtem
+   oder manuellem Wiederanlauf die hier beschriebenen Prüf- und
+   Rückkehrschritte verwenden, nicht blind aus einer Sicherung zurückspielen.
+
+Pakettyp: Linux x64 mit glibc und Node 24, Protokoll 1. Windows-Installer
+sind keine Linux-Kandidaten. Prüfgrenzen bestehen auch auf der Staging-Seite:
+4 GiB komprimiert, 12 GiB Entpackdaten, 2 GiB pro Datei, 200 000 Einträge,
+15 Minuten. Der manuelle Betreiberpfad bleibt unabhängig benutzbar.
+
+Der Abruf nutzt die offiziellen GitHub-REST-Schnittstellen für
+[Releases](https://docs.github.com/en/rest/releases/releases),
+[Workflow-Läufe](https://docs.github.com/en/rest/actions/workflow-runs)
+und [Actions-Artefakte](https://docs.github.com/en/rest/actions/artifacts).
+Nur die fest gebundenen GitHub-Endpunkte und Paket-CDNs werden akzeptiert;
+ein API-Token wird nicht an den Download-Host weitergereicht. Ein
+unterbrochener Download wird nach Neustart sichtbar, aber nicht eigenmächtig
+erneut heruntergeladen oder terminiert. Ein bereits privilegiert übernommener
+Auftrag folgt dessen eigenem Wiederanlaufvertrag.

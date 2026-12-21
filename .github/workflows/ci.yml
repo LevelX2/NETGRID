@@ -160,3 +160,11 @@ jobs:
     steps:
       - name: Require every test group to pass
         run: test "${{ needs.package-tests.result }}" = "success"
+
+  update-packages:
+    name: Verified update packages for protected main
+    if: github.repository == 'LevelX2/NETGRID' && github.event_name == 'push' && github.ref == 'refs/heads/main' && github.ref_protected
+    needs: [static-and-contracts, package-tests]
+    uses: ./.github/workflows/netgrid-update-packages.yml
+    secrets:
+      NETGRID_UPDATE_SIGNING_KEY_PEM: ${{ secrets.NETGRID_UPDATE_SIGNING_KEY_PEM }}

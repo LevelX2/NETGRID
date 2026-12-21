@@ -1,0 +1,143 @@
+name: NETGRID update packages
+
+on:
+  workflow_call:
+    secrets:
+      NETGRID_UPDATE_SIGNING_KEY_PEM:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Validate release inputs and exporter
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse --is-shallow-repository)" = false
+          test -z "$(git status --porcelain)"
+          test ! -e data/local/deck-lab/index.sqlite
+          pnpm check:release-boundary
+          pnpm check:release-card-index
+          node --test scripts/linux/runtime.test.mjs scripts/release/update-manifest.test.mjs
+      - name: Build, unpack and start Linux x64 package
+        shell: bash
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NODE_OPTIONS: --max-old-space-size=6200
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/netgrid-linux-update"
+          mkdir -p "$work/src" "$work/probe"
+          node scripts/linux/export.mjs > "$work/source.tar.gz"
+          tar -xzf "$work/source.tar.gz" -C "$work/src"
+          cd "$work/src"
+          pnpm install --frozen-lockfile
+          pnpm build:linux-release-output
+          shopt -s nullglob
+          packages=(output/netgrid-linux-x64-*.tar.gz)
+          test "${#packages[@]}" -eq 1
+          tar -xzf "${packages[0]}" -C "$work/probe" --no-same-owner
+          directs=("$work"/probe/netgrid-linux-x64-*)
+          test "${#directs[@]}" -eq 1
+          test -z "$(find "${directs[0]}" -type l -lname '/*' -print -quit)"
+          node "${directs[0]}/runtime.mjs" check
+          pnpm smoke:linux-release-output "${directs[0]}"
+          cd "$GITHUB_WORKSPACE"
+          node scripts/release/update-build-identity.mjs linux "${directs[0]}" "$GITHUB_SHA"
+          mkdir -p "$RUNNER_TEMP/netgrid-linux-signed-input"
+          cp "$work/src/${packages[0]}" "$RUNNER_TEMP/netgrid-linux-signed-input/"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netgrid-update-linux-x64-tar.gz
+          path: ${{ runner.temp }}/netgrid-linux-signed-input/*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.302"
+      - name: Build and verify Windows x64 setup and standalone MSI
+        shell: pwsh
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA -or (git rev-parse --is-shallow-repository) -ne "false" -or (git status --porcelain)) { throw "update_source_invalid" }
+          pnpm check:release-boundary
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm check:release-card-index
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm check:windows-release-output:selftest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm build:windows-installer
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm smoke:windows-release-output
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node scripts/release/update-build-identity.mjs windows output/windows-installer $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netgrid-update-windows-x64-exe
+          path: output/windows-installer/NETGRID-Setup-*-x64.exe
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netgrid-update-windows-x64-msi
+          path: output/windows-installer/NETGRID-*-x64.msi
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
+
+  signed-manifest:
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          sparse-checkout: scripts/release/update-manifest.mjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: netgrid-update-*
+          path: ${{ runner.temp }}/netgrid-update-packages
+          merge-multiple: true
+      - name: Sign development manifest for the verified package bytes
+        env:
+          NETGRID_UPDATE_SIGNING_KEY_PEM: ${{ secrets.NETGRID_UPDATE_SIGNING_KEY_PEM }}
+        run: node scripts/release/update-manifest.mjs build "$GITHUB_SHA" "$RUNNER_TEMP/netgrid-update-packages" "$RUNNER_TEMP/netgrid-update-signed"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netgrid-update-development
+          path: ${{ runner.temp }}/netgrid-update-signed/
+          if-no-files-found: error
+          retention-days: 14

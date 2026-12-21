@@ -1,0 +1,409 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useLocale, useTranslations } from "use-intl/react";
+import { formatAppDateTime } from "../../i18n/format";
+import type { AppLocale } from "../../i18n/locale";
+import { accountRequest, AccountClientError } from "./account-client";
+import { githubUpdateTime } from "./server-update-time";
+
+const catalogPath = "/api/account/admin/web-update/catalog";
+const channels = ["stable", "beta", "development"] as const;
+type Channel = (typeof channels)[number];
+type Release = {
+  id: string;
+  version: string;
+  build: number;
+  commit: string;
+  publishedAt: number;
+  notes: string;
+  compatible: boolean;
+  reason?: string;
+};
+type Catalog = {
+  channel: Channel;
+  checkedAt: number | null;
+  status: "unchecked" | "ready" | "failed";
+  reason?: string;
+  releases: Release[];
+};
+export type UpdateDownload = {
+  phase: "downloading" | "checking" | "ready" | "failed" | "expired";
+  packageId: string;
+  receivedBytes?: number;
+  totalBytes?: number;
+  reason?: string;
+};
+
+function isAuthorizationError(reason: unknown) {
+  return (
+    reason instanceof AccountClientError &&
+    (reason.status === 401 || reason.status === 403)
+  );
+}
+
+export function githubUpdateReasonKey(code: string | undefined) {
+  switch (code) {
+    case "missing":
+    case "package_missing":
+    case "incomplete":
+    case "update_no_verified_packages":
+      return "missing";
+    case "expired":
+    case "artifact_expired":
+    case "update_package_stale":
+    case "update_schedule_expired":
+      return "expired";
+    case "incompatible":
+    case "platform":
+    case "runtime":
+    case "protocol":
+    case "update_platform_incompatible":
+      return "incompatible";
+    case "integrity":
+    case "signature":
+    case "checksum":
+    case "update_package_integrity":
+      return "integrity";
+    case "space":
+    case "insufficient_space":
+    case "update_no_space":
+      return "space";
+    case "timeout":
+    case "update_download_timeout":
+      return "timeout";
+    case "forbidden":
+      return "forbidden";
+    case "update_source_forbidden":
+      return "sourceForbidden";
+    case "update_not_newer":
+      return "notNewer";
+    case "update_interrupted":
+      return "interrupted";
+    case "update_not_configured":
+      return "notConfigured";
+    case "update_prepare_rejected":
+      return "prepareRejected";
+    case "update_plan_rejected":
+      return "planRejected";
+    case "update_busy":
+      return "busy";
+    default:
+      return "unavailable";
+  }
+}
+
+export function GithubServerUpdate({
+  visible,
+  csrfToken,
+  blocked,
+  download,
+  send,
+}: {
+  visible: boolean;
+  csrfToken: string;
+  blocked: boolean;
+  download: UpdateDownload | undefined;
+  send: (
+    action: "prepare" | "prepareAndSchedule",
+    payload: Record<string, unknown>,
+  ) => Promise<void>;
+}) {
+  const t = useTranslations("Account.panel.update.github");
+  const shared = useTranslations("Account.panel.update");
+  const locale = useLocale() as AppLocale;
+  const [channel, setChannel] = useState<Channel>("stable");
+  const [snapshot, setSnapshot] = useState<Catalog>();
+  const [selection, setSelection] = useState("");
+  const [timing, setTiming] = useState("15");
+  const [date, setDate] = useState("");
+  const [networkFailure, setNetworkFailure] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [locked, setLocked] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const timeZone = new Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const catalog = snapshot?.channel === channel ? snapshot : undefined;
+  const release = catalog?.releases.find((item) => item.id === selection);
+  const newest = catalog?.releases
+    .filter((item) => item.compatible)
+    .reduce<
+      Release | undefined
+    >((best, item) => (!best || item.build > best.build ? item : best), undefined);
+  const time = githubUpdateTime(timing, date);
+  const canAct =
+    visible &&
+    !loading &&
+    !blocked &&
+    !networkFailure &&
+    !locked &&
+    download?.phase !== "downloading" &&
+    download?.phase !== "checking" &&
+    catalog?.status === "ready" &&
+    release?.compatible === true;
+
+  async function load(next: Channel, refresh: boolean) {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    setLoading(true);
+    setLocked(false);
+    setNetworkFailure(false);
+    try {
+      const result = await accountRequest<Catalog>(
+        fetch,
+        refresh ? catalogPath : `${catalogPath}?channel=${next}`,
+        {
+          method: refresh ? "POST" : "GET",
+          cache: "no-store",
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(10000),
+          ]),
+          ...(refresh
+            ? {
+                headers: { "x-netgrid-csrf": csrfToken },
+                body: JSON.stringify({ channel: next }),
+              }
+            : {}),
+        },
+      );
+      if (request.current !== controller || controller.signal.aborted) return;
+      if (result.channel !== next) throw Error("wrong_update_channel");
+      setSnapshot(result);
+      setSelection((selected) =>
+        result.releases.some((item) => item.id === selected) ? selected : "",
+      );
+    } catch (reason) {
+      if (request.current !== controller || controller.signal.aborted) return;
+      setNetworkFailure(true);
+      if (isAuthorizationError(reason)) {
+        setLocked(true);
+        setSnapshot(undefined);
+        setSelection("");
+      }
+    } finally {
+      if (request.current === controller && !controller.signal.aborted)
+        setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!visible) return;
+    void load(channel, false);
+    return () => request.current?.abort();
+  }, [channel, visible]);
+
+  function submit(schedule: boolean) {
+    if (!release || !canAct) return;
+    if (!schedule) {
+      void send("prepare", { packageId: release.id, channel });
+      return;
+    }
+    const selectedTime = githubUpdateTime(timing, date);
+    if (!selectedTime) return;
+    if (
+      !window.confirm(
+        t("confirm", {
+          build: release.build,
+          when:
+            "at" in selectedTime
+              ? `${formatAppDateTime(Date.parse(selectedTime.at), locale, { dateStyle: "medium", timeStyle: "short" })} (${timeZone}, ${selectedTime.at.slice(-6)})`
+              : selectedTime.minutes === 0
+                ? shared("now")
+                : shared("after", { minutes: selectedTime.minutes }),
+        }),
+      )
+    )
+      return;
+    void send("prepareAndSchedule", {
+      packageId: release.id,
+      channel,
+      ...selectedTime,
+    });
+  }
+
+  function displayDate(at: number) {
+    return formatAppDateTime(at, locale, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    });
+  }
+  const bytes = download?.receivedBytes;
+  const total = download?.totalBytes;
+  const hasProgress =
+    typeof bytes === "number" &&
+    typeof total === "number" &&
+    Number.isFinite(bytes) &&
+    Number.isFinite(total) &&
+    bytes >= 0 &&
+    total > 0 &&
+    bytes <= total;
+
+  return (
+    <fieldset className="accountForm">
+      <legend>{t("title")}</legend>
+      <label>
+        {t("channel")}
+        <select
+          value={channel}
+          disabled={blocked}
+          onChange={(event) => {
+            const next = channels.find((item) => item === event.target.value);
+            if (!next) return;
+            setSelection("");
+            setChannel(next);
+          }}
+        >
+          {channels.map((item) => (
+            <option key={item} value={item}>
+              {t(item)}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        type="button"
+        className="button"
+        disabled={loading || blocked}
+        onClick={() => void load(channel, true)}
+      >
+        {t("refresh")}
+      </button>
+      {catalog?.checkedAt != null && (
+        <span>{t("checkedAt", { date: displayDate(catalog.checkedAt) })}</span>
+      )}
+      {loading && <p role="status">{t("loading")}</p>}
+      {networkFailure && (
+        <p role="alert">{t(locked ? "forbidden" : "checkFailed")}</p>
+      )}
+      {catalog?.status === "failed" && (
+        <p role="alert">
+          {t("checkFailed")} {t(githubUpdateReasonKey(catalog.reason))}
+        </p>
+      )}
+      {!loading && !networkFailure && catalog?.status === "unchecked" && (
+        <p role="status">{t("unchecked")}</p>
+      )}
+      {!loading &&
+        !networkFailure &&
+        catalog?.status === "ready" &&
+        !catalog.releases.some((item) => item.compatible) && (
+          <p role="status">{t("noCompatible")}</p>
+        )}
+      {!!catalog?.releases.length && (
+        <>
+          <label>
+            {t("release")}
+            <select
+              value={selection}
+              disabled={
+                blocked ||
+                loading ||
+                catalog.status !== "ready" ||
+                networkFailure
+              }
+              onChange={(event) => setSelection(event.target.value)}
+            >
+              <option value="">{t("choose")}</option>
+              {catalog.releases.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {t("releaseName", {
+                    version: item.version,
+                    build: item.build,
+                    compatibility: t(
+                      item.compatible
+                        ? "compatible"
+                        : githubUpdateReasonKey(item.reason ?? "incompatible"),
+                    ),
+                  })}
+                </option>
+              ))}
+            </select>
+          </label>
+          {release && (
+            <div>
+              <p>
+                {t("releaseDate", { date: displayDate(release.publishedAt) })} ·{" "}
+                <code>{release.commit}</code>
+              </p>
+              {release.notes && (
+                <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+                  {release.notes}
+                </p>
+              )}
+              {!release.compatible && (
+                <p role="status">
+                  {t(githubUpdateReasonKey(release.reason ?? "incompatible"))}
+                </p>
+              )}
+            </div>
+          )}
+        </>
+      )}
+      <button
+        type="button"
+        className="button"
+        disabled={!canAct}
+        onClick={() => submit(false)}
+      >
+        {t("prepare")}
+      </button>
+      <label>
+        {shared("when")}
+        <select
+          value={timing}
+          onChange={(event) => setTiming(event.target.value)}
+        >
+          <option value="0">{shared("now")}</option>
+          {[15, 30, 60].map((minutes) => (
+            <option key={minutes} value={minutes}>
+              {shared("after", { minutes })}
+            </option>
+          ))}
+          <option value="date">{shared("date")}</option>
+        </select>
+      </label>
+      {timing === "date" && (
+        <label>
+          {t("dateWithZone", { zone: timeZone })}
+          <input
+            type="datetime-local"
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+          />
+        </label>
+      )}
+      {timing === "date" && date && !time && (
+        <p role="status">{t("invalidDate")}</p>
+      )}
+      <button
+        type="button"
+        className="button primary"
+        disabled={!canAct || !time}
+        onClick={() => submit(true)}
+      >
+        {t("prepareAndSchedule")}
+      </button>
+      {download && (
+        <div>
+          <p role="status">
+            {t(download.phase)}
+            {download.reason
+              ? ` ${t(githubUpdateReasonKey(download.reason))}`
+              : ""}
+          </p>
+          {download.phase === "downloading" &&
+            (hasProgress ? (
+              <progress
+                aria-label={t("downloadProgress")}
+                value={bytes}
+                max={total}
+              />
+            ) : (
+              <progress aria-label={t("downloadProgress")} />
+            ))}
+        </div>
+      )}
+    </fieldset>
+  );
+}
