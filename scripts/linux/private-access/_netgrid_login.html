@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="de">
+<html lang="de" data-netgrid-page="account-access">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NETGRID · Anmeldung</title>
+    <title data-text="pageTitle">NETGRID · Anmeldung</title>
     <link rel="icon" href="data:," />
     <link
       id="worldImage"
@@ -25,7 +25,14 @@
         alt="NETGRID"
       />
       <section>
-        <p class="label">Privater Spielserver</p>
+        <p class="label" data-text="server">Privater Spielserver</p>
+        <div class="language-choice">
+          <select id="language" aria-label="Sprache der Oberfläche" hidden>
+            <option value="de" lang="de">🇩🇪 Deutsch</option>
+            <option value="en" lang="en">🇬🇧 English</option>
+            <option value="fr" lang="fr">🇫🇷 Français</option>
+          </select>
+        </div>
         <h1 id="title">Anmelden</h1>
         <form method="post">
           <label id="loginField">
@@ -39,12 +46,12 @@
               maxlength="32"
               required
           /></label>
-          <small id="nameHint" hidden
+          <small id="nameHint" data-text="nameHint" hidden
             >Verwende für die Anmeldung 3 bis 32 Buchstaben, Ziffern, Punkte,
             Bindestriche oder Unterstriche.</small
           >
           <label id="displayField" hidden>
-            <span>Anzeigename</span>
+            <span data-text="displayName">Anzeigename</span>
             <input
               id="displayName"
               autocomplete="nickname"
@@ -52,7 +59,9 @@
               required
               disabled
             />
-            <small>Diesen Namen sehen die anderen Spieler.</small>
+            <small data-text="displayHint"
+              >Diesen Namen sehen die anderen Spieler.</small
+            >
           </label>
           <label id="codeField" hidden
             ><span>Einladungscode</span
@@ -86,13 +95,14 @@
               required
           /></label>
           <label id="repeatField" hidden
-            >Passwort wiederholen<input
+            ><span data-text="repeat">Passwort wiederholen</span
+            ><input
               type="password"
               id="repeat"
               autocomplete="new-password"
               disabled
           /></label>
-          <small id="hint" hidden
+          <small id="hint" data-text="passwordHint" hidden
             >Mindestens 15 Zeichen. Verwende ein eigenes Passwort ohne das Wort
             NETGRID.</small
           >
@@ -100,15 +110,29 @@
           <button id="submit" type="submit" disabled>Anmelden</button>
         </form>
         <nav aria-label="Kontozugang">
-          <button data-mode="login" hidden>Zur Anmeldung</button>
-          <button data-mode="verify" hidden>
+          <button data-mode="login" data-text="back" hidden>
+            Zur Anmeldung
+          </button>
+          <button data-mode="verify" data-text="registerEmail" hidden>
             Doch mit E-Mail registrieren
           </button>
-          <button data-mode="invite">Einladung einlösen</button>
-          <button data-mode="forgot" hidden>Passwort vergessen?</button>
-          <button data-mode="reset">Rücksetzcode eingeben</button>
+          <button data-mode="invite" data-text="invite">
+            Einladung einlösen
+          </button>
+          <button data-mode="forgot" data-text="forgot" hidden>
+            Passwort vergessen?
+          </button>
+          <button data-mode="reset" data-text="enterReset">
+            Rücksetzcode eingeben
+          </button>
         </nav>
-        <noscript>Aktiviere JavaScript, um dich anzumelden.</noscript>
+        <noscript
+          ><span lang="de">Aktiviere JavaScript, um dich anzumelden.</span>
+          <span lang="en">Enable JavaScript to sign in.</span>
+          <span lang="fr"
+            >Activez JavaScript pour vous connecter.</span
+          ></noscript
+        >
       </section>
     </main>
   </body>

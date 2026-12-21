@@ -1,5 +1,5 @@
 [Unit]
-Description=NETGRID Webclient (Debian-Paket)
+Description=NETGRID Web (Debian)
 After=network.target
 ConditionPathExists=/etc/netgrid-server/ready
 ConditionPathExists=!/etc/netgrid-server/package-transition

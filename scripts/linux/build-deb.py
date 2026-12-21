@@ -140,6 +140,17 @@ def install(source, target, mode=0o644):
     target.chmod(mode)
 
 
+def install_localized_shell(name, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    source = (DEB / name).read_text(encoding="utf-8")
+    marker = "# NETGRID_PACKAGE_LOCALE"
+    if source.count(marker) != 1:
+        raise ValueError(f"{name}: package locale marker missing or duplicated")
+    locale = (DEB / "package-locale.sh").read_text(encoding="utf-8")
+    destination.write_text(source.replace(marker, locale.rstrip()), encoding="utf-8")
+    destination.chmod(0o755)
+
+
 def build(args):
     with tempfile.TemporaryDirectory(prefix="netgrid-deb-") as directory:
         work = Path(directory)
@@ -176,12 +187,13 @@ def build(args):
         native = prefix / "release/node_modules/@img/sharp-linux-x64/lib"
         if not any(file.is_file() for file in native.glob("sharp-linux-x64*.node")):
             raise ValueError("Native AMD64-Bildbibliothek fehlt")
-        package_version = f"{info['buildNumber']}+git{info['commit']}+node{version}"
-        for name in ("setup.mjs", "proxy-template.conf", "service-control"):
+        # Debian revision 1 distinguishes the localized package from the original release.
+        package_version = f"{info['buildNumber']}+git{info['commit']}+node{version}-1"
+        for name in ("setup.mjs", "setup-locale.mjs", "proxy-template.conf", "service-control"):
             install(DEB / name, prefix / name, 0o755 if name == "service-control" else 0o644)
         for name in ("_netgrid_login.html", "access.css", "access.js"):
             install(HERE / "private-access" / name, prefix / "private-access" / name)
-        install(DEB / "netgrid", root / "usr/bin/netgrid", 0o755)
+        install_localized_shell("netgrid", root / "usr/bin/netgrid")
         for unit in ("netgrid-package-server.service", "netgrid-package-web.service"):
             install(DEB / unit, root / "usr/lib/systemd/system" / unit)
         docs = root / "usr/share/doc" / PRODUCT
@@ -204,7 +216,10 @@ def build(args):
             " Installs offline without activating the services or changing the proxy.\n"
         )
         for name in ("preinst", "postinst", "prerm", "postrm"):
-            install(DEB / name, control / name, 0o755)
+            if name == "postrm":
+                install(DEB / name, control / name, 0o755)
+            else:
+                install_localized_shell(name, control / name)
         # Clear archive owners and unsafe mode bits. Timestamp both the data and
         # control trees; dpkg-deb normalizes archive ownership without root.
         for entry in [root, *root.rglob("*")]:

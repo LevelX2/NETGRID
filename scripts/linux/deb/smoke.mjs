@@ -10,8 +10,14 @@ import { request } from "node:https";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
-import { originFrom, passwordFrom, templateFor } from "./setup.mjs";
+import {
+  isAccountAccessPage,
+  originFrom,
+  passwordFrom,
+  templateFor,
+} from "./setup.mjs";
 
 const [packageFile, nginxFile] = process.argv.slice(2);
 if (!packageFile || process.getuid() === 0)
@@ -81,6 +87,13 @@ try {
   execFileSync("dpkg-deb", ["-x", pkg, filesystem]);
   const base = join(filesystem, "usr/lib/netgrid-server");
   const node = join(base, "node");
+  const locales = await import(pathToFileURL(join(base, "setup-locale.mjs")));
+  for (const [region, locale] of [
+    ["de_AT", "de"],
+    ["en_GB", "en"],
+    ["fr_CA", "fr"],
+  ])
+    assert.equal(locales.terminalLocale({ LANG: region }), locale);
   const runtime = join(base, "release/runtime.mjs");
   const settings = {
     origin,
@@ -270,7 +283,14 @@ http {
       async () => (await transport("/", "GET", {})).status === 200,
       "TLS proxy did not start",
     );
-    assert.match((await transport("/", "GET", {})).body, /NETGRID/i);
+    for (const path of ["/", "/account-access"]) {
+      const accountPage = await transport(path, "GET", {});
+      assert.equal(accountPage.status, 200);
+      assert.equal(isAccountAccessPage(accountPage.body), true);
+    }
+    const script = await transport("/access.js", "GET", {});
+    assert.equal(script.status, 200);
+    assert.match(script.body, /netgrid\.locale/);
     assert.equal((await transport("/health", "GET", {})).status, 401);
   } else {
     console.log(
@@ -342,6 +362,13 @@ http {
       (await transport("/health", "GET", { cookie: admin.cookie })).status,
       200,
     );
+    for (const locale of ["de", "en", "fr"]) {
+      const game = await transport("/", "GET", {
+        cookie: `${player.cookie}; netgrid.locale=${locale}`,
+      });
+      assert.equal(game.status, 200);
+      assert.match(game.body, new RegExp(`<html[^>]+lang="${locale}"`));
+    }
     const ws = (cookie) =>
       transport("/ws", "GET", {
         origin,

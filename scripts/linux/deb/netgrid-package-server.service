@@ -1,5 +1,5 @@
 [Unit]
-Description=NETGRID Spielserver (Debian-Paket)
+Description=NETGRID Server (Debian)
 After=network.target
 ConditionPathExists=/etc/netgrid-server/ready
 ConditionPathExists=!/etc/netgrid-server/package-transition

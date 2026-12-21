@@ -17,6 +17,10 @@ import { dirname, join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
+import { terminalLocale, askSetupLocale, setupText } from "./setup-locale.mjs";
+
+let locale = terminalLocale(process.env);
+const t = (id, ...args) => setupText(locale, id, ...args);
 
 const base = fileURLToPath(new URL(".", import.meta.url));
 const conf = "/etc/netgrid-server";
@@ -40,16 +44,14 @@ export function originFrom(value) {
     !labels.every((part) => label.test(part)) ||
     !/[a-z]/.test(labels.at(-1))
   )
-    throw new SetupError(
-      "Bitte einen DNS-Namen wie spiel.example.org oder seine HTTPS-Adresse ohne Port und Pfad angeben.",
-    );
+    throw new SetupError(t("dns"));
   return "https://" + host;
 }
 
 export function portFrom(value) {
   const text = String(value).trim();
   if (!/^[1-9][0-9]{3,4}$/.test(text) || +text < 1024 || +text > 65535)
-    throw new SetupError("Bitte einen Port von 1024 bis 65535 angeben.");
+    throw new SetupError(t("port"));
   return +text;
 }
 
@@ -65,12 +67,8 @@ export function settingsFrom(
     server: portFrom(server),
     salt,
   };
-  if (result.web === result.server)
-    throw new SetupError("Web und Spielserver brauchen verschiedene Ports.");
-  if (!/^[a-f0-9]{64}$/.test(salt))
-    throw new SetupError(
-      "Der gespeicherte Token-Salt ist ungültig. Er wird nicht automatisch ersetzt.",
-    );
+  if (result.web === result.server) throw new SetupError(t("distinctPorts"));
+  if (!/^[a-f0-9]{64}$/.test(salt)) throw new SetupError(t("salt"));
   return result;
 }
 
@@ -78,11 +76,9 @@ export function nameFrom(raw, login) {
   const value = raw.trim().normalize("NFKC");
   const count = Array.from(value).length;
   if (login && (count < 3 || count > 32 || !/^[\p{L}\p{N}._-]+$/u.test(value)))
-    throw new SetupError(
-      "Anmeldename: 3 bis 32 Buchstaben, Ziffern, Punkte, Unterstriche oder Bindestriche.",
-    );
+    throw new SetupError(t("loginRule"));
   if (!login && (count < 1 || count > 60 || /\p{C}/u.test(value)))
-    throw new SetupError("Anzeigename: 1 bis 60 sichtbare Zeichen.");
+    throw new SetupError(t("displayRule"));
   return value;
 }
 
@@ -93,14 +89,10 @@ export function passwordFrom(first, second, login) {
     Array.from(first.normalize("NFC")).length < 15 ||
     Array.from(first.normalize("NFC")).length > 256
   )
-    throw new SetupError(
-      "Beide Eingaben müssen übereinstimmen und das Passwort muss 15 bis 256 Zeichen haben.",
-    );
+    throw new SetupError(t("passwordMatch"));
   const lower = first.normalize("NFC").toLocaleLowerCase("en-US");
   if (lower === login.toLocaleLowerCase("en-US") || lower.includes("netgrid"))
-    throw new SetupError(
-      "Das Passwort darf nicht dem Anmeldenamen entsprechen oder NETGRID enthalten.",
-    );
+    throw new SetupError(t("passwordName"));
   return first;
 }
 
@@ -114,7 +106,7 @@ export function templateFor(template, settings, cert, key) {
   const domain = new URL(origin).hostname;
   for (const file of [cert, key]) {
     if (!/^\/[A-Za-z0-9/_.-]+$/.test(file) || file.split("/").includes(".."))
-      throw new SetupError("Ungültiger lokaler Zertifikatspfad.");
+      throw new SetupError(t("certPath"));
   }
   const names = {
     DOMAIN: domain,
@@ -142,9 +134,7 @@ async function privateFile(file) {
   try {
     const stat = await handle.stat();
     if (!stat.isFile() || stat.uid !== process.getuid() || stat.mode & 0o077)
-      throw new SetupError(
-        `Datei ${file} muss eine root-eigene private Datei sein.`,
-      );
+      throw new SetupError(t("privateFile", file));
     return await handle.readFile("utf8");
   } finally {
     await handle.close();
@@ -154,16 +144,13 @@ async function privateFile(file) {
 async function safeDirectory(path, { uid, mask = 0o022 }) {
   const stat = await lstat(path);
   if (!stat.isDirectory() || stat.uid !== uid || stat.mode & mask)
-    throw new SetupError(
-      `Verzeichnis ${path} hat unerwarteten Eigentümer oder Schreibrechte.`,
-    );
+    throw new SetupError(t("privateDir", path));
 }
 
 export async function publishOnce(file, contents, mode = 0o600) {
   const saved = await privateFile(file);
   if (saved !== undefined) {
-    if (saved !== contents)
-      throw new SetupError(`Vorhandene Datei ${file} bleibt unverändert.`);
+    if (saved !== contents) throw new SetupError(t("preserveFile", file));
     return false;
   }
   const tmp = await mkdtemp(join(dirname(file), ".netgrid-"));
@@ -239,7 +226,7 @@ function unitStates() {
   const out = command(
     "/usr/bin/systemctl",
     ["show", "--property=ActiveState", ...units],
-    "systemd ist nicht erreichbar. Es wurden keine Dienste gestartet.",
+    t("systemd"),
   );
   const states = out
     .split("\n")
@@ -249,9 +236,7 @@ function unitStates() {
     states.length !== units.length ||
     states.some((s) => !["active", "inactive", "failed"].includes(s))
   )
-    throw new SetupError(
-      "Die NETGRID-Dienste wechseln gerade ihren Zustand. Danach erneut starten.",
-    );
+    throw new SetupError(t("unitChanging"));
   return states;
 }
 
@@ -267,6 +252,13 @@ async function retryHttp(check, hint, signal, waitMs = 30_000) {
     await delay(750, undefined, { signal });
   }
   throw new SetupError(hint);
+}
+
+export function isAccountAccessPage(html) {
+  return (
+    html.includes('data-netgrid-page="account-access"') &&
+    html.includes('src="/access.js"')
+  );
 }
 
 function localTls(origin) {
@@ -291,9 +283,7 @@ function localTls(origin) {
           if (prefix.length < 64_000) prefix += chunk;
         });
         response.on("end", () =>
-          resolve(
-            expected && prefix.includes("<title>NETGRID · Anmeldung</title>"),
-          ),
+          resolve(expected && isAccountAccessPage(prefix)),
         );
         response.on("error", reject);
       },
@@ -309,8 +299,7 @@ function credentialsStatus(path) {
     let fd;
     try {
       fd = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
-      if (!(await fd.stat()).isFile())
-        throw Error("Kein regulärer Kontenbestand");
+      if (!(await fd.stat()).isFile()) throw Error("invalid_account_store");
     } catch (error) {
       if (error.code === "ENOENT") return "empty";
       throw error;
@@ -336,12 +325,10 @@ function credentialsStatus(path) {
 }
 
 const bootstrapHints = {
-  account_password_too_short: "Das Passwort ist zu kurz.",
-  account_password_too_long: "Das Passwort ist zu lang.",
-  account_password_blocked:
-    "Das Passwort steht auf der Sperrliste. Bitte ein anderes wählen.",
-  account_bootstrap_closed:
-    "Es gibt bereits Konten. Kein Passwort wurde überschrieben.",
+  account_password_too_short: "shortPassword",
+  account_password_too_long: "longPassword",
+  account_password_blocked: "blockedPassword",
+  account_bootstrap_closed: "existingAccounts",
 };
 
 export async function privateCommand(
@@ -425,11 +412,7 @@ function accountCommand(settings, mode, args = [], password = "") {
       if (stderr.length < 4096) stderr += b;
     });
     child.stdin.on("error", () => {});
-    child.on("error", () =>
-      reject(
-        new SetupError("NETGRID-Kontenwerkzeug kann nicht gestartet werden."),
-      ),
-    );
+    child.on("error", () => reject(new SetupError(t("accountTool"))));
     child.on("close", (code) => {
       if (code === 0) resolve(mode === "status" ? stdout : undefined);
       else {
@@ -437,11 +420,7 @@ function accountCommand(settings, mode, args = [], password = "") {
           stderr.split(/\s/).includes(key),
         );
         reject(
-          new SetupError(
-            known
-              ? bootstrapHints[known]
-              : "Kontenbestand konnte nicht sicher geprüft oder eingerichtet werden. Daten bleiben erhalten; keine weiteren Konten anlegen.",
-          ),
+          new SetupError(known ? t(bootstrapHints[known]) : t("accountError")),
         );
       }
     });
@@ -455,21 +434,15 @@ const system = (args, text) => command("/usr/bin/systemctl", args, text);
 
 async function preflight(settings, cert, key) {
   if ((await privateFile(join(conf, "package-transition"))) !== undefined)
-    throw new SetupError(
-      "Ein Paketwechsel ist noch nicht abgeschlossen. Zuerst dpkg --configure -a prüfen.",
-    );
+    throw new SetupError(t("transitionCheck"));
   const states = unitStates();
   const daemonReady = (await privateFile(join(conf, "ready"))) !== undefined;
   if (!daemonReady && states.includes("active"))
-    throw new SetupError(
-      "Ein Dienst läuft ohne gültige Einrichtung. Erst geordnet stoppen.",
-    );
+    throw new SetupError(t("unreadyUnit"));
   for (let i = 0; i < units.length; i++) {
     const port = i === 0 ? settings.server : settings.web;
     if (states[i] !== "active" && (await occupied(port)))
-      throw new SetupError(
-        `Loopback-Port ${port} ist belegt. NETGRID wurde nicht gestartet.`,
-      );
+      throw new SetupError(t("occupiedPort", port));
   }
 
   const template = await readFile(join(base, "proxy-template.conf"), "utf8");
@@ -478,10 +451,7 @@ async function preflight(settings, cert, key) {
   await safeDirectory(dirname(proxy), { uid: 0 });
   const existing = await privateFile(proxy);
   const originHost = new URL(settings.origin).hostname;
-  const nginxConfig = nginx(
-    ["-T"],
-    "Vorhandene nginx-Konfiguration ist nicht prüfbar. Bitte zuerst sudo nginx -t ausführen.",
-  );
+  const nginxConfig = nginx(["-T"], t("nginxRead"));
   if (existing === undefined) {
     const declarations = [...nginxConfig.matchAll(/\bserver_name\s+([^;]+);/g)];
     const names = declarations.flatMap((entry) =>
@@ -497,13 +467,9 @@ async function preflight(settings, cert, key) {
           (name.endsWith(".*") && originHost.startsWith(name.slice(0, -1))),
       )
     )
-      throw new SetupError(
-        "Die Domain ist bereits in nginx eingerichtet. Die fremde Konfiguration bleibt unverändert.",
-      );
+      throw new SetupError(t("nginxDomain"));
   } else if (existing !== proposal) {
-    throw new SetupError(
-      "Vorhandener NETGRID-Virtualhost weicht ab und bleibt unverändert.",
-    );
+    throw new SetupError(t("nginxVirtualHost"));
   }
   return { states, proposal };
 }
@@ -511,9 +477,7 @@ async function preflight(settings, cert, key) {
 async function applySetup(settings, account, cert, key, signal) {
   const { states, proposal } = await preflight(settings, cert, key);
   if (states.includes("active") && account)
-    throw new SetupError(
-      "Zur Ersteinrichtung dürfen keine Dienste auf die Kontendatenbank zugreifen.",
-    );
+    throw new SetupError(t("bootstrapLive"));
 
   if (account) {
     signal.throwIfAborted();
@@ -524,9 +488,7 @@ async function applySetup(settings, account, cert, key, signal) {
       account.password,
     );
     if ((await accountCommand(settings, "status")) !== "has_admin")
-      throw new SetupError(
-        "Administrator-Konto hat noch keinen benutzbaren Passwortzugang.",
-      );
+      throw new SetupError(t("bootstrapUnusable"));
   }
   signal.throwIfAborted();
 
@@ -535,23 +497,15 @@ async function applySetup(settings, account, cert, key, signal) {
   let marked = false,
     nginxLoaded = false;
   try {
-    const shown = nginx(
-      ["-T"],
-      "Neue nginx-Datei ist nicht gültig. Bestehende nginx-Konfiguration bleibt aktiv.",
-    );
+    const shown = nginx(["-T"], t("nginxInvalid"));
     if (!shown.includes(`# configuration file ${proxy}:`))
-      throw new SetupError(
-        "nginx bindet /etc/nginx/conf.d/*.conf nicht ein. Bestehende nginx-Konfiguration nicht geändert.",
-      );
+      throw new SetupError(t("nginxMissingInclude"));
     marked = await publishOnce(join(conf, "ready"), "netgrid-server-v1\n");
     for (let i = 0; i < units.length; i++) {
       if (states[i] === "active") continue;
       signal.throwIfAborted();
       activeHere.push(units[i]);
-      system(
-        ["start", units[i]],
-        `Dienst ${units[i]} konnte nicht starten. journalctl -u ${units[i]} prüfen.`,
-      );
+      system(["start", units[i]], t("unitStart", units[i]));
     }
     const build = JSON.parse(
       await readFile(join(base, "release/build.json"), "utf8"),
@@ -570,7 +524,7 @@ async function applySetup(settings, account, cert, key, signal) {
           running.buildNumber === build.buildNumber
         );
       },
-      `Spielserver auf 127.0.0.1:${settings.server} hat den erwarteten Build nicht bestätigt. journalctl -u ${units[0]} prüfen.`,
+      t("serverCheck", settings.server, units[0]),
       signal,
       120_000,
     );
@@ -587,55 +541,32 @@ async function applySetup(settings, account, cert, key, signal) {
           page.includes(`/${build.buildNumber}/${build.commit}"`)
         );
       },
-      `Webclient auf 127.0.0.1:${settings.web} hat Adresse und Build nicht bestätigt. journalctl -u ${units[1]} prüfen.`,
+      t("webCheck", settings.web, units[1]),
       signal,
       120_000,
     );
-    const running = system(
-      ["is-active", "nginx.service"],
-      "nginx muss vor der Einrichtung laufen. sudo systemctl start nginx prüfen.",
-    );
-    if (running.trim() !== "active") throw new SetupError("nginx läuft nicht.");
-    system(
-      ["reload", "nginx.service"],
-      "nginx konnte die neue Konfiguration nicht laden.",
-    );
+    const running = system(["is-active", "nginx.service"], t("nginxStart"));
+    if (running.trim() !== "active") throw new SetupError(t("nginxInactive"));
+    system(["reload", "nginx.service"], t("nginxReload"));
     nginxLoaded = true;
-    await retryHttp(
-      () => localTls(settings.origin),
-      "Lokale HTTPS-Anmeldung nicht bestätigt. Domain, Zertifikatskette und den nginx-Virtualhost prüfen.",
-      signal,
-    );
-    system(
-      ["enable", ...units],
-      "NETGRID läuft, konnte aber nicht für den Systemstart eingerichtet werden.",
-    );
+    await retryHttp(() => localTls(settings.origin), t("tlsCheck"), signal);
+    system(["enable", ...units], t("enable"));
   } catch (error) {
     if (marked) await unlink(join(conf, "ready"));
     if (activeHere.length) {
       try {
-        system(
-          ["stop", ...activeHere.reverse()],
-          "NETGRID-Dienste konnten nicht zurückgesetzt werden.",
-        );
+        system(["stop", ...activeHere.reverse()], t("rollback"));
       } catch {
-        console.error(
-          "Eigene gestartete Paketdienste mit systemctl status prüfen und erforderlichenfalls stoppen.",
-        );
+        console.error(t("rollbackUnits"));
       }
     }
     if (proxyCreated) {
       await unlink(proxy);
       if (nginxLoaded) {
         try {
-          system(
-            ["reload", "nginx.service"],
-            "nginx-Rücknahme noch ausstehend.",
-          );
+          system(["reload", "nginx.service"], t("rollbackNginx"));
         } catch {
-          console.error(
-            "nginx konnte nach Rücknahme des NETGRID-Virtualhosts nicht neu laden. nginx -t und systemctl reload nginx prüfen.",
-          );
+          console.error(t("rollbackReload"));
         }
       }
     }
@@ -645,81 +576,61 @@ async function applySetup(settings, account, cert, key, signal) {
 
 async function wizard() {
   if (process.getuid() !== 0 || !process.stdin.isTTY || !process.stdout.isTTY)
-    throw new SetupError(
-      "sudo netgrid setup benötigt ein interaktives Terminal.",
-    );
-  await safeDirectory(conf, { uid: 0, mask: 0o077 });
-  if ((await privateFile(join(conf, "package-owned"))) === undefined)
-    throw new SetupError(
-      "Installation nicht vollständig. sudo dpkg --configure -a prüfen.",
-    );
-  if ((await privateFile(join(conf, "package-transition"))) !== undefined)
-    throw new SetupError("Ein Paketwechsel ist noch nicht abgeschlossen.");
-  unitStates();
-  const uid = +command(
-    "/usr/bin/id",
-    ["-u", user],
-    "NETGRID-Dienstkonto fehlt.",
-  ).trim();
-  if (!Number.isInteger(uid) || uid < 1)
-    throw new SetupError("Ungültiges NETGRID-Dienstkonto.");
-  await safeDirectory(data, { uid });
-  const stored = await privateFile(join(conf, "settings.json"));
+    throw new SetupError(t("terminal"));
   const rl = createInterface({
     input: process.stdin,
     output: process.stdout,
     terminal: false,
   });
   const controller = new AbortController();
-  const interrupt = () =>
-    controller.abort(
-      new SetupError(
-        "Einrichtung abgebrochen. Konten und gespeicherte Einstellungen bleiben erhalten.",
-      ),
-    );
+  const interrupt = () => controller.abort(new SetupError(t("cancel")));
   const signal = controller.signal;
   process.on("SIGINT", interrupt);
   process.on("SIGTERM", interrupt);
   rl.on("close", interrupt);
   const ask = (label) => rl.question(label, { signal });
   const secret = async (label) => {
-    const state = command(
-      "/usr/bin/stty",
-      ["-g"],
-      "Terminalmodus nicht lesbar.",
-      { stdio: ["inherit", "pipe", "pipe"] },
-    ).trim();
-    command(
-      "/usr/bin/stty",
-      ["-echo"],
-      "Passwort kann nicht verdeckt gelesen werden.",
-      { stdio: ["inherit", "pipe", "pipe"] },
-    );
+    const state = command("/usr/bin/stty", ["-g"], t("sttyRead"), {
+      stdio: ["inherit", "pipe", "pipe"],
+    }).trim();
+    command("/usr/bin/stty", ["-echo"], t("sttyHide"), {
+      stdio: ["inherit", "pipe", "pipe"],
+    });
     try {
       return await ask(label);
     } finally {
-      command(
-        "/usr/bin/stty",
-        [state],
-        "Terminal-Echo wieder mit stty sane aktivieren.",
-        { stdio: ["inherit", "pipe", "pipe"] },
-      );
+      command("/usr/bin/stty", [state], t("sttyRestore"), {
+        stdio: ["inherit", "pipe", "pipe"],
+      });
       process.stdout.write("\n");
     }
   };
   try {
+    locale = await askSetupLocale(ask, locale, console.error);
+    await safeDirectory(conf, { uid: 0, mask: 0o077 });
+    if ((await privateFile(join(conf, "package-owned"))) === undefined)
+      throw new SetupError(t("incompleteInstall"));
+    if ((await privateFile(join(conf, "package-transition"))) !== undefined)
+      throw new SetupError(t("transition"));
+    unitStates();
+    const uid = +command(
+      "/usr/bin/id",
+      ["-u", user],
+      t("missingServiceUser"),
+    ).trim();
+    if (!Number.isInteger(uid) || uid < 1)
+      throw new SetupError(t("serviceUser"));
+    await safeDirectory(data, { uid });
+    const stored = await privateFile(join(conf, "settings.json"));
     const saved = stored === undefined ? undefined : JSON.parse(stored);
     if (stored !== undefined && (!saved || typeof saved.salt !== "string"))
-      throw new SetupError(
-        "Die gespeicherte Konfiguration ist unvollständig. Der Token-Salt wird nicht ersetzt.",
-      );
+      throw new SetupError(t("badSettings"));
     const settings = saved
       ? settingsFrom(saved.origin, saved.web, saved.server, saved.salt)
       : settingsFrom(
-          await ask("Domain oder HTTPS-Adresse: "),
-          (await ask("Web-Port auf 127.0.0.1 [19124]: ")).trim() || 19124,
-          (await ask("Spielserver-Port auf 127.0.0.1 [19125]: ")).trim() ||
-            19125,
+          await ask(t("askDomain")),
+          (await ask(t("askWeb"))).trim() || 19124,
+          (await ask(t("askServer"))).trim() || 19125,
         );
     const domain = new URL(settings.origin).hostname;
     const certDir = `/etc/letsencrypt/live/${domain}`;
@@ -735,18 +646,14 @@ async function wizard() {
         throw Error("invalid certificate");
       await lstat(key);
     } catch {
-      throw new SetupError(
-        `Gültiges Zertifikat samt Schlüssel für ${domain} fehlt unter ${certDir}. DNS A/AAAA auf diesen Server zeigen lassen, TCP 80/443 freigeben, nginx mit auth_request und das Zertifikat bereitstellen. Danach erneut sudo netgrid setup.`,
-      );
+      throw new SetupError(t("certMissing", domain, certDir));
     }
     await preflight(settings, cert, key);
     const status = await accountCommand(settings, "status");
     let account;
     if (status === "empty") {
       if ((await privateFile(join(conf, "ready"))) !== undefined)
-        throw new SetupError(
-          "Die bereits eingerichtete Kontendatenbank ist leer oder fehlt. Datensicherung prüfen; keine automatische Neuerstellung.",
-        );
+        throw new SetupError(t("emptyAccounts"));
       if (
         stored === undefined &&
         (await lstat(join(data, database)).then(
@@ -757,21 +664,17 @@ async function wizard() {
           },
         ))
       )
-        throw new SetupError(
-          "Vorhandene Datenbank ohne gespeicherten Salt. Bestehende Installation zuerst sichern und zuordnen.",
-        );
-      const login = nameFrom(await ask("Administrator-Anmeldename: "), true);
-      const display = nameFrom(await ask("Anzeigename: "), false);
+        throw new SetupError(t("missingSalt"));
+      const login = nameFrom(await ask(t("askAdmin")), true);
+      const display = nameFrom(await ask(t("askDisplay")), false);
       const password = passwordFrom(
-        await secret("Passwort: "),
-        await secret("Passwort wiederholen: "),
+        await secret(t("askPassword")),
+        await secret(t("askRepeat")),
         login,
       );
       account = { login, display, password };
     } else if (status !== "has_admin" || stored === undefined) {
-      throw new SetupError(
-        "Vorhandener Kontenbestand ohne eindeutig zugehörige Einrichtung oder ohne aktives Passwort-Admin-Konto. Keine Änderungen vorgenommen.",
-      );
+      throw new SetupError(t("unknownAccounts"));
     }
     signal.throwIfAborted();
     // Single immutable settings record first; it owns the salt across every retry.
@@ -788,9 +691,7 @@ async function wizard() {
       `NETGRID_TOKEN_SALT=${settings.salt}\n`,
     );
     await applySetup(settings, account, cert, key, signal);
-    console.log(
-      `Anmelden unter ${settings.origin}/\nWartung: Profil → Administration → Backend öffnen.\nPrüfe die öffentliche Adresse zusätzlich von außerhalb des Servers. DNS und Firewall werden vom Paket nicht verändert.`,
-    );
+    console.log(t("success", settings.origin));
   } catch (error) {
     if (signal.aborted) throw signal.reason;
     throw error;
@@ -814,11 +715,7 @@ if (
   } catch (error) {
     process.exitCode = 1;
     if (process.argv[2] !== "--private") {
-      console.error(
-        error instanceof SetupError
-          ? error.message
-          : "Einrichtung nicht abgeschlossen. Konfiguration und Konten bleiben erhalten. Verzeichnisrechte und Paketstatus prüfen, danach sudo netgrid setup erneut aufrufen.",
-      );
+      console.error(error instanceof SetupError ? error.message : t("failed"));
     }
   }
 }

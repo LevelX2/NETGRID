@@ -121,3 +121,101 @@ test("nginx preserves the proxy contract, without fixed domains or unauthenticat
     ),
   );
 });
+
+test("terminal locale precedence, variants and interactive language choice", async () => {
+  const { terminalLocale, chooseLocale, askSetupLocale, setupText } =
+    await import("./setup-locale.mjs");
+  const matrix = [
+    [{ LANG: "en_GB.UTF-8" }, "en"],
+    [{ LANG: "fr_CA.UTF-8" }, "fr"],
+    [{ LANG: "de_AT.UTF-8" }, "de"],
+    [{ LANG: "en_GB", LC_MESSAGES: "fr-FR" }, "fr"],
+    [{ LANG: "de", LC_MESSAGES: "fr-FR", LC_ALL: "en_US" }, "en"],
+    [{ LANG: "fr-CA", LANGUAGE: "es:en_GB:de" }, "en"],
+    [{ LANG: "fr-CA", LC_ALL: "C.UTF-8", LANGUAGE: "en" }, "de"],
+    [{ LANG: "POSIX", LANGUAGE: "fr" }, "de"],
+    [{ LANG: "es_MX.UTF-8" }, "de"],
+    [{}, "de"],
+  ];
+  for (const [env, expected] of matrix)
+    assert.equal(terminalLocale(env), expected);
+  for (const [choice, locale] of [
+    ["1", "de"],
+    ["2", "en"],
+    ["3", "fr"],
+  ])
+    assert.equal(chooseLocale(choice, "de"), locale);
+  assert.equal(chooseLocale("", "fr"), "fr");
+  const answers = ["bad", "3"];
+  const notices = [];
+  assert.equal(
+    await askSetupLocale(
+      async (prompt) => {
+        assert.match(prompt, /Deutsch .* English .* Français \[en\]/u);
+        return answers.shift();
+      },
+      "en",
+      (message) => notices.push(message),
+    ),
+    "fr",
+  );
+  assert.deepEqual(notices, [setupText("en", "languageError")]);
+});
+
+test("setup messages are complete with identical positional arguments", async () => {
+  const { setupMessages, setupText } = await import("./setup-locale.mjs");
+  const source = await readFile(new URL("setup.mjs", import.meta.url), "utf8");
+  for (const [, key] of source.matchAll(/\bt\("([^"]+)"/g))
+    assert.ok(Object.hasOwn(setupMessages, key), key);
+  for (const [key, values] of Object.entries(setupMessages)) {
+    assert.equal(values.length, 3, key);
+    assert.ok(
+      values.every((value) => value.trim()),
+      key,
+    );
+    const slots = (value) =>
+      [...new Set(value.match(/\{[0-9]+\}/g) ?? [])].sort();
+    for (const other of values.slice(1))
+      assert.deepEqual(slots(other), slots(values[0]), key);
+  }
+  assert.match(setupText("fr", "occupiedPort", 19125), /19125/);
+});
+
+test("setup points to the localized administration controls in the game", async () => {
+  const { setupText } = await import("./setup-locale.mjs");
+  for (const locale of ["de", "en", "fr"]) {
+    const catalog = new URL(
+      `../../../apps/web/messages/${locale}.json`,
+      import.meta.url,
+    );
+    const { AppShell, Account } = JSON.parse(await readFile(catalog, "utf8"));
+    const path = [
+      AppShell.navigation.profile,
+      Account.panel.administration,
+      Account.panel.backend,
+    ].join(" → ");
+    assert.ok(
+      setupText(locale, "success", "https://game.example").includes(path),
+      path,
+    );
+  }
+});
+
+test("HTTPS verifies a stable account-access page without depending on its title", async () => {
+  const { isAccountAccessPage } = await import("./setup.mjs");
+  for (const title of ["Anmeldung", "Sign in", "Connexion"])
+    assert.equal(
+      isAccountAccessPage(
+        `<html data-netgrid-page="account-access"><title>${title}</title><script src="/access.js"></script>`,
+      ),
+      true,
+    );
+  assert.equal(
+    isAccountAccessPage("<title>NETGRID · Anmeldung</title>"),
+    false,
+  );
+  assert.equal(
+    isAccountAccessPage('<script src="/access.js"></script>'),
+    false,
+  );
+});

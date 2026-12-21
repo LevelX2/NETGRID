@@ -166,6 +166,15 @@ Quellverzeichnis beschreibt den früheren Tunnelbetrieb. HTML, CSS und JS
 liegen unter `/opt/netgrid/private-access/`. Öffentlich sind die Startseite, `/account-access`,
 die Zugangsrichtlinie sowie die Anmelde-, Einlöse- und Mailanforderungen. Die Spieloberfläche braucht eine Anmeldung.
 
+Die Zugangsseite bietet Deutsch, Englisch und Französisch. Eine vorhandene
+Auswahl im Browser hat Vorrang; beim Erstbesuch wird die erste unterstützte
+Browsersprache verwendet (zum Beispiel `fr-CA` → Französisch), andernfalls
+Deutsch. Das Fahnen-Dropdown schaltet sofort um, ohne Formulareingaben oder
+einen Einladungscode zu verwerfen. Es verwendet das gemeinsame
+`netgrid.locale`-Cookie der Spieloberfläche. Sprache und Kontodaten anderer
+Browser bleiben unberührt. Für manuell verwaltete Server HTML, CSS und JS
+zusammen ersetzen; für die Sprache sind keine neuen nginx-Pfade nötig.
+
 Für Startmotiv und Schriftzug verwenden Anmeldung und Webclient exakt
 dieselben [versionierten Adressen](../../apps/web/lib/shell-images.json).
 Bei Änderungen dieser beiden Dateien die Verweise in `_netgrid_login.html`
@@ -699,8 +708,10 @@ Das Werkzeug prüft beide Archive, Dateigrenzen,
 Buildvertrag, ELF-Architektur und Laufzeitbibliotheken. Es verwendet den
 Quellzeitpunkt aus `build.json`, feste Paketbesitzer und feste
 Kompression. Identische Eingaben und dieselbe dpkg/xz-Version ergeben
-dasselbe Paket. Die Debian-Paketversion bindet Linux-Build, Commit und
-Node-Version; Herkunft, Prüfsummen und Lizenzen liegen unter
+dasselbe Paket. Die Debian-Paketversion bindet Linux-Build, Commit,
+Node-Version und Debian-Revision. Die Revision `-1` unterscheidet das
+dreisprachige Paket vom ersten deutschsprachigen Paket bei gleichem
+Spielstand. Herkunft, Prüfsummen und Lizenzen liegen unter
 `/usr/share/doc/netgrid-server/`.
 
 ### Installieren und einrichten
@@ -793,3 +804,37 @@ verwendet keinen echten Zertifikatsschlüssel. `apt install`,
 unveränderte systemd-Units, Dienst-UID, Start nach Reboot und
 Paketverwaltung zusätzlich in einer isolierten VM mit systemd prüfen,
 je einmal für die unterstützten Zielsysteme.
+
+### Sprache im Debian-Paket prüfen
+
+`sudo netgrid setup` bietet die drei Sprachen bei jedem Aufruf an.
+Enter übernimmt die erkannte Terminalsprache (`LC_ALL`, `LC_MESSAGES`,
+`LANG`; zusätzlich die Liste `LANGUAGE` für übersetzbare Meldungen).
+`C`, `POSIX` und unbekannte Sprachen starten mit Deutsch; die Auswahl ist
+in allen Fällen dreisprachig sichtbar. Die Wahl ist nur für diesen Aufruf
+gültig und verändert weder Konten noch Salt, vorhandene Konfiguration oder
+bereits gesetzte Browserpräferenzen. Systemmeldungen von Linux-Werkzeugen
+werden weiterhin von deren eigener Locale gesteuert.
+
+Der Anmelde-Smokecheck für HTTPS prüft den sprachneutralen Seitenmarker
+`data-netgrid-page="account-access"` und die bekannte Skript-URL. Die
+Zertifikats-, Weiterleitungs- und Zugriffskontrollen bleiben unverändert.
+Die Übersetzungen der Anmeldeseite liegen im bereits erlaubten
+`access.js`; der Terminalkatalog liegt zusammen mit `setup.mjs` im Paket.
+Vorinstallation und Paketwechsel benötigen keine bereits installierten
+NETGRID-Dateien: Der Paketbau bettet ihren gemeinsamen Katalog ein.
+
+Gezielte Prüfungen (Chromium stumm; ohne Parameter die installierte
+Playwright-Version nutzen):
+
+```bash
+node --test scripts/linux/deb/setup.test.mjs
+python3 scripts/linux/deb/package-locale.test.py
+node --test scripts/linux/private-access/access.browser.test.mjs
+# Für ein vorhandenes lokales Chromium optional NETGRID_ACCESS_CHROMIUM setzen.
+```
+
+Der Browsertest lädt die echte Zugangsseite mit der Produktions-CSP und
+verwendet synthetische Kontoantworten. Eine frische Paketinstallation je
+Sprache ergänzt ihn um systemd, nginx/TLS, echte Kontoflüsse und den
+Spielstart. Keine Produktionskonten für diese Prüfungen verwenden.
