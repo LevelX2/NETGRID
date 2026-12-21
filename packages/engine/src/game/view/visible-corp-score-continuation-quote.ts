@@ -5,6 +5,10 @@ import type {
   VisibleCorpScoreContinuationQuote,
 } from "@netgrid/shared";
 import { effectiveAgendaDifficulty } from "../../ability-engine/effective-values";
+import {
+  corpCreditGainDebtRemaining,
+  settleCorpCreditGainDebt,
+} from "../economy/credit-gain";
 import { agendaPoints, agendaPointsForScoredCard } from "../win-conditions";
 import {
   definitionFor,
@@ -67,7 +71,11 @@ export function visibleCorpScoreContinuationQuote(
   }
   const freeCreditClicksAfterAdvancement =
     nextCorpTurnGuaranteedFlexibleClicks - remainingAdvancementCounters;
-  const certifiedCreditGainFromFreeClicks = freeCreditClicksAfterAdvancement;
+  const { poolGain: certifiedCreditGainFromFreeClicks } =
+    settleCorpCreditGainDebt(
+      freeCreditClicksAfterAdvancement,
+      corpCreditGainDebtRemaining(state),
+    );
   const creditsRequiredBeforeNextCorpTurn = Math.max(
     0,
     remainingAdvancementCounters - certifiedCreditGainFromFreeClicks,

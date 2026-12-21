@@ -1450,6 +1450,32 @@ describe("PlayerView projection", () => {
       terminalScore: false,
     });
     expect(JSON.stringify(runnerView)).not.toContain("scoreContinuationQuote");
+
+    for (const [remaining, net, reserve] of [
+      [1, 1, 0],
+      [2, 0, 1],
+      [3, 0, 1],
+    ] as const) {
+      state.actionEconomy = {
+        ...state.actionEconomy,
+        corpCreditForfeitDebt: { remaining },
+      };
+      const view = getPlayerView(state, "corp");
+      expect(view.own.corpCreditGainDebt).toBe(remaining);
+      expect(
+        view.servers
+          .flatMap((server) => server.root)
+          .find((card) => card.instanceId === agendaId)?.scoreContinuationQuote,
+      ).toMatchObject({
+        complete: true,
+        freeCreditClicksAfterAdvancement: 2,
+        certifiedCreditGainFromFreeClicks: net,
+        creditsRequiredBeforeNextCorpTurn: reserve,
+      });
+      expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
+        "scoreContinuationQuote",
+      );
+    }
   });
 
   it("projects a side-safe temporary return marker only while the program remains installed", () => {
