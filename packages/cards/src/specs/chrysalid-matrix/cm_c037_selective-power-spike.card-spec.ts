@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Once per run, not as an action, when Runner pays an icebreaker to break subroutines. Trace X (twice the ice’s strength). On success, prevent the first such break. Retrying costs an extra [4]. After the encounter, if successful, forgo your next action and trash that ice. This trash cannot be prevented.",
+      "Play once per run at no action cost when the Runner pays an icebreaker to break subroutines.\nTrace X (twice the ice’s strength). On success, prevent the first break. Retrying costs an extra [4]. If successful, after the encounter forgo your next action and trash that ice. This trash cannot be prevented.",
     localizations: {
       fr: {
         title: "Surtension ciblée",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Gezielte Spannungsspitze",
         rulesText:
-          "Einmal pro Run ohne Aktion: Zahlt der Runner dafür, mit einem Icebreaker Subroutinen zu brechen, starte einen Trace mit doppelter ICE-Stärke. Bei Erfolg bleibt die erste ungebrochen. Ein neuer Versuch kostet [4] mehr. Bei Trace-Erfolg verzichte nach der Begegnung auf deine nächste Aktion und trashe das ICE unverhinderbar.",
+          "Einmal pro Run ohne Aktion: Zahlt der Runner fürs Brechen mit einem Icebreaker, starte Trace X (doppelte ICE-Stärke). Bei Erfolg bleibt die erste Subroutine ungebrochen. Ein neuer Versuch kostet [4] mehr. Bei Trace-Erfolg verzichte nach der Begegnung auf deine nächste Aktion und trashe das ICE unverhinderbar.",
       },
     },
   },

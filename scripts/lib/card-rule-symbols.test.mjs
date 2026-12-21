@@ -69,6 +69,24 @@ test("Region reminders require both the structured subtype and a separate canoni
   assert.equal(regionRuleNote([], text, "upgrade-fixture"), undefined);
   assert.throws(() => regionRuleNote(["region"], "Move ice.", "invalid-region"), /Missing separate standard Region rules/);
 });
+test("Chrysalid Matrix emphasizes German subtype references only in its German printing", () => {
+  const text =
+    "Kontakt, Kontakte, Icebreakern, Auffällig und Tarnung. Kontaktstelle und Tarnungsfeld.";
+  const bold = (options) =>
+    ruleTextGroups(text, options)
+      .flatMap((group) => group.items)
+      .filter((item) => item.bold)
+      .map((item) => item.text);
+  assert.deepEqual(bold({ germanChrysalidMatrixTerms: true }), [
+    "Kontakt",
+    "Kontakte",
+    "Icebreakern",
+    "Auffällig",
+    "Tarnung",
+  ]);
+  assert.deepEqual(bold({}), []);
+});
+
 test("overload and restoration headings are bold without emphasizing maintenance prose", () => {
   const text =
     "• Überlastung: Trace 4.\n\nWartung: 1 Aktion + 2 Credits.\n\nVersetze Argus in Wartung: Führe den Effekt aus.";

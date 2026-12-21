@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play only if the Corp scored any asset agendas during its last turn. Gain [3] per agenda point scored by the Corp during its last turn. You cannot play more than two Insider Trading during each of your turns.",
+      "Play only if the Corp scored any asset agendas during its last turn. Gain [3] per agenda point scored by the Corp during its last turn. You cannot play more than two copies of Insider Trading during each of your turns.",
     localizations: {
       fr: {
         title: "Délit d’initié",

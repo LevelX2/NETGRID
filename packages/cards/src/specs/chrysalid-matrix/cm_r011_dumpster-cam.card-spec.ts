@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever you make a successful run on the Archives, give the Corp a Cam counter. Three or more Cam counters cause all discards from HQ to be face up. The Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
+      "Whenever you make a successful run on the Archives, give the Corp a Cam counter.\nThree or more Cam counters cause all discards from HQ to be face up.\nThe Corp may remove all Virus counters at any time, but must then forgo its next three actions.",
     localizations: {
       fr: {
         title: "Caméra de benne",
@@ -21,7 +21,7 @@ export const cardSpec = {
       de: {
         title: "Müllcontainerkamera",
         rulesText:
-          "Gib der Korp jedes Mal einen Kameramarker, wenn du einen erfolgreichen Run auf das Archiv durchführst. Bei mindestens drei Kameramarkern werden alle aus dem HQ abgeworfenen Karten offen abgelegt. Die Korp darf jederzeit alle Virus-Counter entfernen, muss dann aber auf ihre nächsten drei Aktionen verzichten.",
+          "Gib der Korp jedes Mal einen Kameramarker, wenn du einen erfolgreichen Run auf das Archiv durchführst.\nBei mindestens drei Kameramarkern werden alle aus dem HQ abgeworfenen Karten offen abgelegt.\nDie Korp darf jederzeit alle Virus-Counter entfernen, muss dann aber auf ihre nächsten drei Aktionen verzichten.",
       },
     },
   },

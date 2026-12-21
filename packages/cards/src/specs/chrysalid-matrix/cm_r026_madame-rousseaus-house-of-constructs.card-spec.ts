@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[0]: Roll a die. Base link X, where X is the result of the die. Use this ability only once per trace attempt. Gain [1] whenever you successfully use Madame Rousseau’s House of Constructs to avoid a trace. Use only one base link card for each trace attempt made against you.",
+      "[0]: Roll a die. Base link X, where X is the result of the die. Use this ability only once per trace attempt.\nGain [1] whenever you successfully use Madame Rousseau’s House of Constructs to avoid a trace.\nUse only one base link card for each trace attempt made against you.",
     capabilityText: [
       { capabilityKey: base, actionLabel: "Roll a die for Base Link" },
     ],
@@ -30,7 +30,7 @@ export const cardSpec = {
       de: {
         title: "Madame Rousseaus Haus der Konstrukte",
         rulesText:
-          "[0]: Wirf einen Würfel. Das Würfelergebnis ist dein Basis-Link. Nutze diese Fähigkeit nur einmal pro Trace-Versuch. Erhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst. Verwende bei jedem Trace-Versuch gegen dich nur eine Basis-Link-Karte.",
+          "[0]: Wirf einen Würfel. Das Würfelergebnis ist dein Basis-Link. Nutze diese Fähigkeit nur einmal pro Trace-Versuch.\nErhalte [1], wenn du mit dieser Karte erfolgreich einem Trace entgehst.\nVerwende bei jedem Trace-Versuch gegen dich nur eine Basis-Link-Karte.",
         capabilityText: [
           { capabilityKey: base, actionLabel: "Für den Basis-Link würfeln" },
         ],
