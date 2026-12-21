@@ -198,6 +198,75 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
     }
   });
 
+  it("updates the waiting room only on a change and tolerates a missed check", async () => {
+    const f = await fixture();
+    try {
+      await Promise.all(
+        Array.from({ length: 20 }, (_, i) => f.action(i, { action: "join" })),
+      );
+      const check = async (knownRevision: string) =>
+        (
+          await f.action(20, {
+            action: "presence",
+            waitingRoom: true,
+            knownRevision,
+          })
+        ).json();
+      const first = await (
+        await f.action(20, { action: "join", waitingRoom: true })
+      ).json();
+      expect(first).toMatchObject({
+        state: "waiting",
+        queuePosition: 1,
+        revision: expect.any(String),
+      });
+      expect(first).not.toHaveProperty("players");
+      expect(first).not.toHaveProperty("events");
+      f.advance(15000);
+      expect(await check(first.revision)).toEqual({
+        unchanged: true,
+        serverTime: first.serverTime + 15000,
+      });
+      f.advance(30000);
+      expect(await check(first.revision)).toEqual({
+        unchanged: true,
+        serverTime: first.serverTime + 45000,
+      });
+      const saved = await f.call("/api/account/beta/admin", f.admin, {
+        action: "setAnnouncement",
+        announcement: "Maintenance soon",
+        important: true,
+      });
+      expect(saved.ok).toBe(true);
+      const changed = await check(first.revision);
+      expect(changed.announcement).toMatchObject({
+        text: "Maintenance soon",
+        important: true,
+      });
+      expect(changed.revision).not.toEqual(first.revision);
+      await f.call("/api/account/beta/admin", f.admin, {
+        action: "release",
+        accountId: f.profiles[0]!.account.accountId,
+      });
+      const offer = await check(changed.revision);
+      expect(offer).toMatchObject({
+        state: "offered",
+        offerId: expect.any(String),
+      });
+      expect(
+        (await f.call("/api/matches", f.profiles[20]!, create)).status,
+      ).toBe(409);
+      const accepted = await f.action(20, {
+        action: "accept",
+        waitingRoom: true,
+        offerId: offer.offerId,
+      });
+      expect(await accepted.json()).toMatchObject({ state: "seated" });
+    } finally {
+      await f.handle.close();
+    }
+  });
+
   it("allows login but only 20 players; reserves one exclusive offer at a time", async () => {
     const f = await fixture();
     try {

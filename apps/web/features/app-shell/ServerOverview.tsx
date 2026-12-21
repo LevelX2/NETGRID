@@ -2,14 +2,13 @@
 
 import { ChevronDown, ChevronUp, Users } from "lucide-react";
 import { createPortal } from "react-dom";
-import { UpdateDeadline } from "../account/ServerUpdate";
-import { useContext, useEffect, useId, useState } from "react";
-import { useFormatter, useLocale, useTranslations } from "use-intl/react";
+import { ServerNotice, type Notice } from "./ServerNotice";
+import { useEffect, useId, useState } from "react";
+import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
 import { configuredServerHttp } from "../../lib/server-endpoint";
 
-type Notice = { text: string; deadlineAt: number | null; important: boolean };
 type Player = {
   displayName: string;
   guest: boolean;
@@ -74,9 +73,7 @@ export function ServerOverview({
   const t = useTranslations("ServerOverview");
   const board = useTranslations("Board.page");
   const locale = useLocale() as AppLocale;
-  const format = useFormatter();
   const panelId = useId();
-  const updateAt = useContext(UpdateDeadline);
   const [open, setOpen] = useState(initiallyOpen);
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [interrupted, setInterrupted] = useState(false);
@@ -174,10 +171,6 @@ export function ServerOverview({
       ? remainingServerNoticeSeconds(deadlineAt, clock.now)
       : undefined;
   const notice = seconds === 0 ? null : snapshot.announcement;
-  const sameUpdateMinute =
-    updateAt != null &&
-    deadlineAt != null &&
-    Math.floor(updateAt / 60000) === Math.floor(deadlineAt / 60000);
   const eventTime = (at: number) =>
     formatAppDateTime(at, locale, {
       hour: "numeric",
@@ -213,24 +206,7 @@ export function ServerOverview({
   }
 
   const banner = notice ? (
-    <aside className="serverOverviewNotice" data-important={notice.important}>
-      <div role={notice.important ? "alert" : "status"}>
-        <strong>{t("announcement")}</strong> {notice.text}
-      </div>
-      {!sameUpdateMinute && seconds !== undefined && deadlineAt != null ? (
-        <small>
-          {t("deadline", {
-            time: eventTime(deadlineAt),
-            minutes: format.number(Math.floor(seconds / 60), {
-              minimumIntegerDigits: 2,
-            }),
-            seconds: format.number(seconds % 60, {
-              minimumIntegerDigits: 2,
-            }),
-          })}
-        </small>
-      ) : null}
-    </aside>
+    <ServerNotice notice={notice} seconds={seconds} />
   ) : null;
 
   return (

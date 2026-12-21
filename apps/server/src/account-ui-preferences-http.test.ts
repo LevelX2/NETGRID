@@ -90,7 +90,10 @@ describe("account UI preferences HTTP API", () => {
         });
         expect(saved.status).toBe(200);
         expect(saved.headers.get("cache-control")).toBe("no-store");
-        expect(await saved.json()).toEqual({ chronicleWidth: width });
+        expect(await saved.json()).toEqual({
+          chronicleWidth: width,
+          options: { portrait: "netgrid" },
+        });
       }
       const put = (body: unknown) =>
         fetch(url, {
@@ -141,7 +144,20 @@ describe("account UI preferences HTTP API", () => {
       });
       expect(
         await (await fetch(url, { headers: { cookie: beta.cookie } })).json(),
-      ).toEqual({ chronicleWidth: "wide" });
+      ).toEqual({ chronicleWidth: "wide", options: { portrait: "netgrid" } });
+      const firstMatch = await fetch(`${baseUrl}/api/matches`, {
+        method: "POST",
+        headers: authHeaders(beta),
+        body: JSON.stringify({
+          hostSide: "corp",
+          playMode: "human_vs_ai",
+          humanSide: "corp",
+        }),
+      });
+      expect(firstMatch.status).toBe(201);
+      expect((await firstMatch.json()).ownPortrait).toMatchObject({
+        portraitId: "netgrid",
+      });
       const second = await fetch(url, {
         method: "PUT",
         headers: authHeaders(beta),
@@ -235,6 +251,7 @@ describe("account UI preferences HTTP API", () => {
       expect(deleted.status).toBe(200);
       expect(await preferences.load(alpha.accountId)).toEqual({
         chronicleWidth: "wide",
+        options: { portrait: "netgrid" },
       });
       expect(
         (await fetch(url, { headers: { cookie: otherDevice.cookie } })).status,

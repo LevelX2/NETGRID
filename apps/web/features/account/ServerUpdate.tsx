@@ -94,12 +94,16 @@ export const UpdateDeadline = createContext<number | null>(null);
 
 export function UpdateNotice({
   onDeadline,
+  waiting = false,
 }: {
   onDeadline: (at: number | null) => void;
+  waiting?: boolean;
 }) {
   const t = useTranslations("Account.panel.update");
   const locale = useLocale() as AppLocale;
   const [notice, setNotice] = useState<Notice>();
+  const inWaitingRoom = useRef(waiting);
+  inWaitingRoom.current = waiting;
   const [now, setNow] = useState(0);
   const [offline, setOffline] = useState(false);
   useEffect(() => {
@@ -108,8 +112,16 @@ export function UpdateNotice({
       offset = 0;
     let timer: number;
     let previous: Notice | undefined;
+    let lastCheck = -Infinity;
     async function refresh() {
-      if (progress) return;
+      if (!active || progress) return;
+      const delay = 15000 - (performance.now() - lastCheck);
+      if (inWaitingRoom.current && delay > 0) {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(refresh, delay);
+        return;
+      }
+      lastCheck = performance.now();
       progress = true;
       window.clearTimeout(timer);
       try {
@@ -142,7 +154,11 @@ export function UpdateNotice({
         if (active) setOffline(true);
       } finally {
         progress = false;
-        if (active) timer = window.setTimeout(refresh, 5000);
+        if (active)
+          timer = window.setTimeout(
+            refresh,
+            inWaitingRoom.current ? 15000 : 5000,
+          );
       }
     }
     const clock = window.setInterval(() => setNow(Date.now() + offset), 1000);

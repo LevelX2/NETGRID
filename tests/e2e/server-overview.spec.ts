@@ -55,6 +55,70 @@ window.renderMatch(false);
   },
 });
 
+test("players see the update countdown, both warnings and reconnect after the switch", async ({
+  page,
+}) => {
+  const origin = "https://netgrid.test";
+  const at = Date.UTC(2026, 11, 21, 20, 15);
+  let seconds = 900;
+  let generation = 1;
+  await page.clock.install();
+  await page.route(origin + "/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/")
+      return route.fulfill({
+        contentType: "text/html",
+        body: '<!doctype html><html data-netgrid-server-origin="https://netgrid.test"><body><div id="root"></div></body></html>',
+      });
+    if (path === "/api/account/web-update")
+      return route.fulfill({
+        json: {
+          now: at - seconds * 1000,
+          at,
+          affected: false,
+          commit: "test",
+          generation,
+        },
+      });
+    if (path === "/api/server/overview")
+      return route.fulfill({
+        json: { serverTime: at - seconds * 1000, players: [], events: [] },
+      });
+    return route.abort();
+  });
+  await page.goto(origin);
+  await page.addScriptTag({
+    content:
+      "window.fixture=" +
+      JSON.stringify({ locale: "de", messages: de }) +
+      ";" +
+      (await client).outputFiles[0]!.text,
+  });
+  await page.evaluate("window.renderMatch(false,false,true)");
+  const banner = page.locator(".serverUpdateNotice");
+  const reminder = banner.getByRole("alert");
+  const t = de.Account.panel.update;
+  await expect(reminder).toContainText(t.planned.split("{time}")[0]!);
+  await expect(banner).toContainText(t.resume);
+  for (const [remaining, message] of [
+    [300, t.five],
+    [60, t.one],
+    [0, t.waiting],
+  ] as const) {
+    seconds = remaining;
+    await page.clock.fastForward(5100);
+    await expect(reminder).toContainText(message.split("{time}")[0]!);
+  }
+  generation++;
+  const reload = page.waitForEvent(
+    "framenavigated",
+    (frame) => frame === page.mainFrame(),
+  );
+  await page.clock.fastForward(5100);
+  await reload;
+  await expect(banner).toHaveCount(0);
+});
+
 for (const [locale, messages, width] of [
   ["de", de, 980],
   ["en", en, 1200],
@@ -199,6 +263,15 @@ for (const [locale, messages, width] of [
       await expect(page.locator(".serverOverviewNotice small")).toHaveCount(0);
       await page.evaluate("window.renderMatch(true,false,false)");
       await expect(page.locator(".serverOverviewNotice small")).toBeVisible();
+      await page
+        .getByRole("button", { name: messages.ServerOverview.collapseNotice })
+        .click();
+      await expect(
+        page.getByRole("button", {
+          name: messages.ServerOverview.expandNotice,
+        }),
+      ).toBeVisible();
+      await expect(page.getByRole("alert")).toHaveCount(0);
       offline = true;
       await page.evaluate(() => window.dispatchEvent(new Event("online")));
       await expect(page.getByRole("status")).toContainText(

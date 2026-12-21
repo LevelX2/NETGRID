@@ -10,6 +10,7 @@ import {
   BetaAccessError,
   BetaTransport,
   betaConnectionId,
+  waitingRoomResponse,
 } from "./beta-transport";
 import type {
   BetaAdmissionSnapshot,
@@ -2211,18 +2212,35 @@ async function routeHttp(
         : await ensureAccountAuthenticated(response, request, accountAuth);
       if (!auth) return;
       if (!admin) {
-        const payload = write
+        const command = write ? await readJson(request) : undefined;
+        const payload = command
           ? beta!.playerCommand(
               auth.account.accountId,
               auth.session.sessionId,
-              await readJson(request),
+              command,
             )
           : beta!.status(auth.account.accountId);
-        if (payload.state !== "seated" || payload.maintenance === "closed")
+        if (payload.state !== "seated" || payload.maintenance === "closed") {
           overview.remove(auth.account.accountId);
-        else if (write && payload.connectedCount > 0)
+          if (command?.waitingRoom === true)
+            return sendJson(
+              response,
+              200,
+              waitingRoomResponse(
+                payload,
+                overview.currentAnnouncement(),
+                command.action === "presence"
+                  ? command.knownRevision
+                  : undefined,
+              ),
+            );
+        } else if (write && payload.connectedCount > 0)
           overview.heartbeat(
-            { identity: auth.account.accountId, displayName: auth.account.displayName, guest: false },
+            {
+              identity: auth.account.accountId,
+              displayName: auth.account.displayName,
+              guest: false,
+            },
             "admission",
           );
         return sendJson(response, 200, payload);

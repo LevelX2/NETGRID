@@ -3,7 +3,11 @@
 Die Übersicht gehört zur gemeinsamen Spieleroberfläche von LAN und privater
 Internet-Beta. Start- und Match-Kopfzeile verwenden dieselbe Komponente.
 Auf dem Startbildschirm ist die Übersicht offen, im Match standardmäßig
-eingeklappt. Meldungen bleiben auch bei geschlossenem Bereich sichtbar.
+eingeklappt. Die Servermeldung ist unabhängig vom Bereich erreichbar.
+Sie lässt sich auf ein Megafonsymbol reduzieren. Änderungen an Text,
+Wichtigkeit oder Zielzeit öffnen sie erneut. Der laufende Countdown
+ändert den Klappzustand nicht. Im Warteraum liefert die Platzabfrage
+die aktuelle Meldung direkt, ohne Abruf der Spielerliste.
 Die zusätzlich vorhandene Update-Anzeige bleibt zuständig für den Countdown
 des Update-Dienstes. Bei derselben Zielminute bleibt der manuelle Text
 sichtbar und nur der Update-Dienst zeigt die Restzeit. Bestätigte Termine,
@@ -11,8 +15,8 @@ Verschiebungen und Absagen werden aus den Antworten des Update-Dienstes
 übernommen. Die Übersicht startet oder stoppt keinen Betriebsvorgang.
 Wichtige Meldungen bleiben auch bei ausgeblendeter Spielkopfzeile erreichbar.
 Bei ausgeschalteter Fixierung bleibt die Kopfzeile für die Dauer einer wichtigen
-Meldung oben. Die Platzsteuerung liegt in derselben Leiste, damit sie weder
-die Meldung noch die Warteliste überdeckt.
+ausgeklappten Meldung oben. Warnungen vor Platzverlust stehen in der
+Kopfzeile. Ohne Platz gilt der [Warteraum](../../runbooks/closed-beta-player-access.md#warteraum).
 
 ## Spielersicht
 

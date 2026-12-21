@@ -1,6 +1,9 @@
 export const PORTRAIT_GROUPS = ["runner", "corp", "neutral"] as const;
 export type PortraitGroup = (typeof PORTRAIT_GROUPS)[number];
-export type PortraitId = `${PortraitGroup}-${number}`;
+export const DEFAULT_PORTRAIT_ID = "netgrid";
+export type PortraitId =
+  | typeof DEFAULT_PORTRAIT_ID
+  | `${PortraitGroup}-${number}`;
 
 export function portraitIds(group: PortraitGroup): PortraitId[] {
   return Array.from({ length: 24 }, (_, i) => `${group}-${i + 1}` as const);
@@ -8,7 +11,10 @@ export function portraitIds(group: PortraitGroup): PortraitId[] {
 
 const portraits = new Set<string>(PORTRAIT_GROUPS.flatMap(portraitIds));
 export function isPortraitId(value: unknown): value is PortraitId {
-  return typeof value === "string" && portraits.has(value);
+  return (
+    value === DEFAULT_PORTRAIT_ID ||
+    (typeof value === "string" && portraits.has(value))
+  );
 }
 
 type Check = (value: unknown) => boolean;
