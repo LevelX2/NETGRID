@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may advance Falsified Debit only after you rez it. You may only rez Falsified Debit if the Runner is tagged. For each advancement counter on Falsified Debit, the Runner must pay [1] at the start of the Runner's turn.",
+      "You may advance Falsified Debit only after you rez it. You may only rez Falsified Debit if the Runner is tagged.\nFor each advancement counter on Falsified Debit, the Runner must pay [1] at the start of the Runner's turn.",
     localizations: {
       de: {
         title: "Gefälschte Abbuchung",
         rulesText:
-          "Du darfst diese Node erst nach dem Rezzen entwickeln. Du darfst sie nur rezzen, wenn der Runner getaggt ist. Für jeden Entwicklungsmarker auf dieser Node muss der Runner zu Beginn seines Zuges [1] zahlen.",
+          "Du darfst diese Node erst nach dem Rezzen entwickeln. Du darfst sie nur rezzen, wenn der Runner getaggt ist.\nFür jeden Entwicklungsmarker auf dieser Node muss der Runner zu Beginn seines Zuges [1] zahlen.",
       },
       fr: {
         title: "Débit frauduleux",

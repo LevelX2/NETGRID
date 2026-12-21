@@ -13,12 +13,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain [6] and make a run. After that run is completed, return [6] to the bank and suffer 1 meat damage; this damage cannot be prevented.",
+      "Gain [6] and make a run.\nAfter that run is completed, return [6] to the bank and suffer 1 meat damage. This damage cannot be prevented.",
     localizations: {
       de: {
         title: "Celeritine™-Booster",
         rulesText:
-          "Erhalte [6] und führe einen Run durch. Gib nach Abschluss dieses Runs [6] an die Bank zurück und erleide 1 Fleischschaden. Dieser Schaden kann nicht verhindert werden.",
+          "Erhalte [6] und führe einen Run durch.\nGib am Ende des Runs [6] an die Bank zurück und erleide 1 Fleischschaden. Dieser Schaden kann nicht verhindert werden.",
       },
       fr: {
         title: "Booster Celeritine™",

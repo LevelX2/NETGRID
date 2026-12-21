@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Gain an action. Offer to expose up to 5 specific cards. If Runner accepts, expose the specified cards, and gain [2] for each card exposed this way.",
+      "Gain an action. Choose up to 5 of your installed cards that are face down and unrezzed. Offer to expose them.\nIf the Runner accepts, expose the chosen cards and gain [2] for each card exposed this way.",
     localizations: {
       de: {
         title: "Allgemein bekannt",
         rulesText:
-          "Erhalte eine Aktion. Biete an, bis zu 5 bestimmte Karten zu exponieren. Nimmt der Runner an, exponiere die genannten Karten und erhalte [2] für jede so exponierte Karte.",
+          "Erhalte eine Aktion. Wähle bis zu 5 deiner installierten Karten, die verdeckt und ungerezzt sind. Biete an, sie zu exponieren.\nNimmt der Runner an, exponiere die gewählten Karten und erhalte [2] für jede so exponierte Karte.",
       },
       fr: {
         title: "De notoriété publique",

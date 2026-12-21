@@ -10,7 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Replace all stealth bits as if it was the start of your turn.",
+    rulesText: "Replenish all credits on stealth cards as if it were the start of your turn.",
     localizations: {
       de: {
         title: "Sanfter Neustart",

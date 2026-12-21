@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Make a run on HQ. Access an additional card for each Cop Cyberpunk Resource you have in play. You may trash 1 accessed card at no cost for each Solo Cyberpunk Resource you have in play, even if that card could not normally be trashed.",
+      "Make a run on HQ. Access 1 additional card for each Cop Cyberpunk Resource you have in play.\nYou may trash 1 accessed card at no cost for each Solo Cyberpunk Resource you have in play, even if that card could not normally be trashed.",
     localizations: {
       de: {
         title: "Schlag gegen das HQ",
         rulesText:
-          "Führe einen Run auf HQ durch. Greife für jede deiner Cyberpunk-Ressourcen mit dem Untertyp Cop im Spiel auf eine zusätzliche Karte zu. Für jede deiner Cyberpunk-Ressourcen mit dem Untertyp Solo im Spiel darfst du 1 Karte, auf die du zugreifst, kostenlos trashen, selbst wenn sie normalerweise nicht getrasht werden kann.",
+          "Führe einen Run auf HQ durch. Greife für jede deiner Cyberpunk-Ressourcen mit dem Untertyp Cop im Spiel auf eine zusätzliche Karte zu.\nFür jede deiner Cyberpunk-Ressourcen mit dem Untertyp Solo im Spiel darfst du 1 Karte, auf die du zugreifst, kostenlos trashen, selbst wenn sie normalerweise nicht getrasht werden kann.",
       },
       fr: {
         title: "Raid sur le HQ",

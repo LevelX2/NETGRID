@@ -159,6 +159,7 @@ export function ruleTextGroups(
     cardTypeReferences = false,
     germanMaintenanceWindowTerms = false,
     germanChrysalidMatrixTerms = false,
+    germanRipTerms = false,
   } = {},
 ) {
   const groups = [];
@@ -296,11 +297,14 @@ export function ruleTextGroups(
   const germanTerms = /\b(?:ICE-Brecher(?:n|s)?|Mauern?|Code-Tor(?:e|en|s)?|Wächter(?:n|s)?|Datenknoten(?:s)?|Vorbereitung(?:en)?)\b|\bAufspüren(?=\s+(?:\d|X\b))/giu;
   const chrysalidTerms =
     /(?<![\p{L}\p{N}_])(?:Tarnung|Auffällig|Kontakt(?:e|en|s)?|Icebreakern)(?![\p{L}\p{N}_])/giu;
+  const ripTerms =
+    /(?<![\p{L}\p{N}_])(?:Tarnung|Auffällig(?:e[nmrs]?)?|Killern)(?![\p{L}\p{N}_])/giu;
   const emphasisMatches = [
     ...text.matchAll(mechanicCounters),
     ...text.matchAll(emphasis),
     ...(germanMaintenanceWindowTerms ? text.matchAll(germanTerms) : []),
     ...(germanChrysalidMatrixTerms ? text.matchAll(chrysalidTerms) : []),
+    ...(germanRipTerms ? text.matchAll(ripTerms) : []),
     ...referencedTypes,
   ]
     .map((match) => ({ index: match.index, raw: match[0], bold: true }))
