@@ -18,10 +18,13 @@ $studioHome = [IO.Path]::GetFullPath($StudioRoot)
 $studioRepository = if ($Development) { $studioProject } else { Join-Path $studioHome 'runtime/active' }
 if ($Development -and $Port -eq 4891) { throw 'Studioentwicklung verwendet einen eigenen Testport, beispielsweise 4893.' }
 if (-not $Development -and -not (Test-Path -LiteralPath (Join-Path $studioRepository 'studio-runtime.json'))) { throw 'Geprüfte Studiofassung fehlt. Zuerst scripts/deploy-set-design-studio.ps1 ausführen.' }
-if ([string]::IsNullOrWhiteSpace($WorkspaceRoot)) { $WorkspaceRoot = if ($Development) { Join-Path $studioHome 'worktrees' } else { Join-Path (Split-Path $studioProject -Parent) 'NETGRID-worktrees' } }
+$defaultWorkspace = [string]::IsNullOrWhiteSpace($WorkspaceRoot)
+if ($defaultWorkspace) {
+  $WorkspaceRoot = if ($Development) { Join-Path $studioHome 'worktrees' } else { Join-Path $HOME '.codex/worktrees' }
+}
 $studioWorkspaces = [IO.Path]::GetFullPath($WorkspaceRoot)
 if ([string]::IsNullOrWhiteSpace($SourceRepository)) {
-  $SourceRepository = if ($Development) { $studioProject } else { Join-Path $studioWorkspaces 'studio-production' }
+  $SourceRepository = if ($Development) { $studioProject } elseif ($defaultWorkspace) { Join-Path $studioWorkspaces 'studio-production/NETGRID' } else { Join-Path $studioWorkspaces 'studio-production' }
 }
 if (-not (Test-Path -LiteralPath $SourceRepository -PathType Container)) {
   throw "Gemeinsamer Produktionsworktree fehlt: $SourceRepository"

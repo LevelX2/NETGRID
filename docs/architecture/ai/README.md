@@ -6,6 +6,8 @@ Diese Karte führt vom aktuellen Entscheidungspfad und Planowner zu Code und
 maßgeblichem Vertrag. Implementierungsprozesse und historische Reviewstände
 werden nicht als zweite Steuerungsschicht gepflegt; Git hält die Historie.
 
+Für Spieler erklärt [How the AI makes decisions](../../wiki/How-the-AI-makes-decisions.md) das Planen mit begrenzten Informationen am Beispiel eines Runs. Für Änderungen am Code gelten die folgenden Verträge.
+
 ## Welche Quelle beantwortet welche Frage?
 
 | Frage / zentrale Regel                                                         | Maßgebliche Definition                                                                                                                                                                 |
