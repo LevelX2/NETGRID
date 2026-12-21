@@ -62,6 +62,7 @@ const validators = {
   theme: choice("black", "white"),
   cards: choice("placeholder", "compact", "text-card"),
   pacing: choice("paced", "manual", "fast"),
+  actionCardPreview: choice("true", "false"),
   chronicle: choice("simple", "medium", "full"),
   images: json(
     shape({

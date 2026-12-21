@@ -410,6 +410,7 @@
       "corpDraw": "Pflichtkarte ziehen",
       "autoEndTurn": "Zug beenden",
       "autoDiscard": "Abwurf bestätigen",
+      "followActionCard": "Aktive Karte in der Vorschau zeigen",
       "stickyTopbar": "Kopfzeile fixieren",
       "cyberspaceBackground": "Cyberspace-Hintergrund",
       "handPlacement": {
@@ -428,6 +429,7 @@
       "on": "Ein",
       "off": "Aus",
       "optionHelp": {
+        "followActionCard": "Die Vorschau folgt den Kartenaktionen beider Seiten. Bei einer Fähigkeit zeigt sie die auslösende Karte. Fahre mit der Maus über eine andere Karte, um sie anzusehen.",
         "highlightPlayableHandCards": "Ein grüner Rahmen zeigt, was Du jetzt spielen oder installieren kannst.",
         "corpDraw": "Die Korp zieht zu Zugbeginn, sobald keine andere Aktion möglich ist.",
         "autoEndTurn": "Dein Zug endet, wenn Dir nur noch diese Aktion bleibt.",

@@ -57,6 +57,7 @@ import { useActionCuePreferences } from "../features/settings/useActionCuePrefer
 import { useMenuMusic } from "../features/settings/useMenuMusic";
 import { useAudioPreferences } from "../features/settings/useAudioPreferences";
 import { useCardPreferences } from "../features/settings/useCardPreferences";
+import { useActionCardPreview } from "../features/actions/useActionCardPreview";
 import { useGameplayPreferences } from "../features/settings/useGameplayPreferences";
 import { useShellPreferences } from "../features/settings/useShellPreferences";
 import { dismissDamageImpact } from "./action-cues";
@@ -175,6 +176,7 @@ import { OptionsDialog } from "../features/app-shell/OptionsDialog";
 import { UndoPanel } from "../features/app-shell/UndoPanel";
 import { useObservedElementHeight } from "../features/app-shell/useObservedElementHeight";
 import {
+  ActionCardPreviewContext,
   CardImagePreferenceContext,
   CardScaleSettingsContext,
   CardTooltipSettingsContext,
@@ -603,6 +605,8 @@ function GamePage({
     useState<DeckSnapshot | null>(null);
   const {
     storageIssues: cardStorageIssues,
+    followActionCard,
+    setFollowActionCard,
     cardLanguage,
     cardImageSourcePreference,
     showSetBadges,
@@ -1452,6 +1456,13 @@ function GamePage({
       ),
     [deckCatalogCards],
   );
+  const { actionCardId, clearActionCard } = useActionCardPreview(
+    payload,
+    followActionCard && !matchEnded,
+    sessionState.getSnapshot().revision,
+  );
+  const actionCardDetail =
+    actionCardId !== undefined ? catalogDetailsById[actionCardId] : undefined;
   const gripPreviewCard =
     activeView?.own.gripOrHq.find((card) => card.known) ?? null;
   const rigPreviewCard =
@@ -1462,6 +1473,9 @@ function GamePage({
       ? focusedCard
       : null;
   const previewSelection =
+    (actionCardDetail
+      ? { card: visibleCardFromCatalogDetail(actionCardDetail) }
+      : null) ??
     currentFocusedCard ??
     (activeView?.run?.approachedIce
       ? { card: activeView.run.approachedIce, hiddenSide: "corp" as const }
@@ -1478,6 +1492,7 @@ function GamePage({
   const enrichedPreviewCard = previewCard ? enrichCard(previewCard) : null;
   const focusCard = (card: DisplayVisibleCard, hiddenSide?: Side) => {
     if (!payload?.matchId) return;
+    clearActionCard();
     setFocusedCard({
       card,
       matchId: payload.matchId,
@@ -2805,7 +2820,11 @@ function GamePage({
                   session: accountSession.session?.sessionId,
                 }}
               >
-                {children}
+                <ActionCardPreviewContext.Provider
+                  value={actionCardId !== undefined}
+                >
+                  {children}
+                </ActionCardPreviewContext.Provider>
               </DeckPerformanceContext.Provider>
             </CardTooltipSettingsContext.Provider>
           </CardImagePreferenceContext.Provider>
@@ -3071,6 +3090,8 @@ function GamePage({
     onCardLanguage: setCardLanguage,
     onCardImageSourcePreference: setCardImageSourcePreference,
     onShowSetBadges: setShowSetBadges,
+    followActionCard,
+    onFollowActionCard: setFollowActionCard,
     onChronicleDetailMode: setChronicleDetailMode,
     onColorScheme: setColorScheme,
     onCuePosition: setCuePosition,
