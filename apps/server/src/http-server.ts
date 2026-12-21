@@ -6345,47 +6345,6 @@ async function routeHttp(
         }
         return;
       }
-      if (request.method === "POST" && action === "ai-preview") {
-        if (
-          !checkRateLimit(
-            response,
-            rateLimiter,
-            "ai_advance",
-            request,
-            deploymentConfig,
-            `ai-preview:${matchId}`,
-          )
-        )
-          return;
-        const body = await readMatchUpdate(request);
-        const requesterSide = body.side === "corp" ? "corp" : "runner";
-        const targetSide =
-          body.targetSide === "corp"
-            ? "corp"
-            : body.targetSide === "runner"
-              ? "runner"
-              : requesterSide;
-        const preview = await service.previewAi({
-          matchId,
-          requesterSide,
-          targetSide,
-          sessionToken:
-            bearerToken(request) ??
-            (typeof body.sessionToken === "string" ? body.sessionToken : ""),
-          ...(typeof body.knownStateVersion === "number"
-            ? { knownStateVersion: body.knownStateVersion }
-            : {}),
-          ...(typeof body.knownMatchVersion === "number"
-            ? { knownMatchVersion: body.knownMatchVersion }
-            : {}),
-        });
-        if (preview.ok) {
-          sendJson(response, 200, { ok: true, preview: preview.preview });
-        } else {
-          sendJson(response, 409, localeNeutralServiceResult(preview));
-        }
-        return;
-      }
       if (request.method === "POST" && action === "ai-decision-debug") {
         if (
           !checkRateLimit(

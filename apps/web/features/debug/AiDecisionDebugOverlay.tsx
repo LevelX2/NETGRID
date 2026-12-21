@@ -169,9 +169,8 @@ export function FloatingAiDecisionDebugOverlay({
         }
       : {};
   const exportTrace = trace ?? turnPlanTrace;
-  const exportMode: "trace" = "trace";
   const statusText = exportTrace
-    ? aiDecisionDebugWindowHeaderStatusLabel(exportTrace, exportMode)
+    ? aiDecisionDebugWindowHeaderStatusLabel(exportTrace)
     : aiDecisionDebugStatusLabel(status, traceCount);
   const windowClassName = `aiDecisionDebugWindow ${collapsed ? "is-collapsed" : ""}`;
   const exportButtonTitle = aiDecisionDebugHeaderExportTitle(
@@ -185,9 +184,8 @@ export function FloatingAiDecisionDebugOverlay({
     }
     try {
       const copied = await copyTextToClipboard(
-        serializeAiDecisionDebugVisibleJsonExport(
+        serializeAiPlanFirstDecisionVisibleJsonExport(
           exportTrace,
-          exportMode,
           new Date().toISOString(),
         ),
       );
@@ -349,7 +347,6 @@ function aiDecisionTraceSelectedActionLabel(
 
 function aiDecisionDebugWindowHeaderStatusLabel(
   trace: AiDecisionDebugTrace,
-  mode: "trace" | "preview",
 ): string {
   const planFirstDecision = parseAiPlanFirstDecisionDebug(
     trace.detail.planFirstDecision,
@@ -373,11 +370,9 @@ function aiDecisionDebugWindowHeaderStatusLabel(
 function AiDecisionDebugTraceView({
   trace,
   turnPlanTrace,
-  mode = "trace",
 }: {
   trace: AiDecisionDebugTrace;
   turnPlanTrace: AiDecisionDebugTrace | null;
-  mode?: "trace" | "preview";
 }) {
   const decision = parseAiPlanFirstDecisionDebug(
     trace.detail.planFirstDecision,
@@ -413,7 +408,6 @@ function AiDecisionDebugTraceView({
     <AiDecisionDebugPlanFirstTraceView
       trace={trace}
       turnPlanTrace={turnPlanTrace}
-      mode={mode}
       decision={decision}
     />
   );
@@ -422,12 +416,10 @@ function AiDecisionDebugTraceView({
 function AiDecisionDebugPlanFirstTraceView({
   trace,
   turnPlanTrace,
-  mode,
   decision,
 }: {
   trace: AiDecisionDebugTrace;
   turnPlanTrace: AiDecisionDebugTrace | null;
-  mode: "trace" | "preview";
   decision: AiPlanFirstDecisionDebug;
 }) {
   const detail = trace.detail;
@@ -532,13 +524,6 @@ function AiDecisionDebugPlanFirstTraceView({
         summary={actionLabel}
         defaultOpen
       >
-        {mode === "preview" ? (
-          <p className="aiDecisionDebugNotice" role="status">
-            <strong>Read-only KI-Vorschlag, keine Regelentscheidung.</strong>{" "}
-            Das residente Planportfolio wird durch die Vorschau nicht
-            fortgeschrieben.
-          </p>
-        ) : null}
         <AiDecisionDebugRows rows={nextActionRows} />
         {decision.priority?.effectiveClass === "P6" ? (
           <p className="aiDecisionDebugNotice">
@@ -1530,21 +1515,14 @@ function aiTurnRematerializationStatusLabel(
   }
 }
 
-function AiDecisionDebugLegacyTraceView({
-  trace,
-  mode = "trace",
-}: {
-  trace: AiDecisionDebugTrace;
-  mode?: "trace" | "preview";
-}) {
+function AiDecisionDebugLegacyTraceView({ trace }: { trace: AiDecisionDebugTrace }) {
   const detail = trace.detail;
-  const metaRows = aiDecisionDebugOverlayMetaRows(trace, mode);
-  const actionRows = aiTraceActionRows(detail, mode === "preview" ? 32 : 8);
-  const planFocusActionRows =
-    mode === "preview" ? actionRows : aiTraceActionRows(detail, 32);
+  const metaRows = aiDecisionDebugOverlayMetaRows(trace);
+  const actionRows = aiTraceActionRows(detail, 8);
+  const planFocusActionRows = aiTraceActionRows(detail, 32);
   const rankedAlternatives = aiDecisionDebugRecordList(
     detail.rankedAlternatives,
-  ).slice(0, mode === "preview" ? 12 : 4);
+  ).slice(0, 4);
   const scoreRows = aiTraceScoreRows(detail, 8);
   const notes = aiTraceDebugGapNotes(detail).slice(0, 3);
   const planLayer = aiDecisionDebugPlanLayer(detail);
@@ -1569,13 +1547,6 @@ function AiDecisionDebugLegacyTraceView({
         summary={overviewSummary}
         defaultOpen
       >
-        {mode === "preview" ? (
-          <p className="aiDecisionDebugNotice" role="status">
-            <strong>Read-only KI-Vorschlag, keine Regelentscheidung.</strong>{" "}
-            Frische Übernahme ohne persistentes KI-Memory · Profil{" "}
-            {String(detail.advisorProfileId ?? "human-advisor")}
-          </p>
-        ) : null}
         <div className="aiDecisionDebugTraceHead">
           <strong>{title}</strong>
           <span>
@@ -1618,10 +1589,8 @@ function AiDecisionDebugLegacyTraceView({
       <AiDecisionDebugDeckStrategy detail={detail} />
       {actionRows.length > 0 ? (
         <AiDecisionDebugCollapsibleSection
-          title={
-            mode === "preview" ? "LegalAction-Ebene" : "Action-Level-Ranking"
-          }
-          summary={aiDecisionDebugActionLevelSummary(actionRows, mode)}
+          title="Action-Level-Ranking"
+          summary={aiDecisionDebugActionLevelSummary(actionRows)}
           defaultOpen
         >
           <div className="aiDecisionDebugActions">
@@ -1637,7 +1606,7 @@ function AiDecisionDebugLegacyTraceView({
                   <span>
                     {action.excluded
                       ? "Ausgeschlossen"
-                      : `${action.selected ? (mode === "preview" ? "geplant" : "ausgeführt") : action.debugSelected ? "Debug-Auswahl" : "Alternative"} · Priorität ${action.priority}`}
+                      : `${action.selected ? "ausgeführt" : action.debugSelected ? "Debug-Auswahl" : "Alternative"} · Priorität ${action.priority}`}
                   </span>
                 </div>
                 <p>{action.reason}</p>
@@ -1692,14 +1661,6 @@ function AiDecisionDebugLegacyTraceView({
       <AiDecisionDebugChips title="Folgepunkte" items={notes} tone="muted" />
     </div>
   );
-}
-
-export function serializeAiDecisionDebugVisibleJsonExport(
-  trace: AiDecisionDebugTrace,
-  mode: "trace" | "preview",
-  exportedAt: string,
-): string {
-  return serializeAiPlanFirstDecisionVisibleJsonExport(trace, mode, exportedAt);
 }
 
 function aiDecisionDebugPlanExport(plan: AiDecisionDebugPlanEntry) {
@@ -1758,12 +1719,9 @@ const AI_DECISION_DEBUG_OVERLAY_META_LABELS = new Set([
 
 function aiDecisionDebugOverlayMetaRows(
   trace: AiDecisionDebugTrace,
-  mode: "trace" | "preview",
 ): Array<[string, string]> {
-  const hiddenPreviewLabels = new Set(["Entscheidung", "Ausgeführt"]);
   return aiTraceMetaRows(trace)
     .filter(([label]) => AI_DECISION_DEBUG_OVERLAY_META_LABELS.has(label))
-    .filter(([label]) => mode !== "preview" || !hiddenPreviewLabels.has(label))
     .map(([label, value]) =>
       label === "Score" ? ["Action-Rohscore", value] : [label, value],
     );
@@ -2364,13 +2322,12 @@ function aiDecisionDebugActionTypeLabel(
 
 function aiDecisionDebugActionLevelSummary(
   actionRows: MaintenanceAiTraceActionRow[],
-  mode: "trace" | "preview",
 ): string {
   const selectedAction = actionRows.find((action) => action.selected);
   return [
     `${actionRows.length} bewertet`,
     selectedAction
-      ? `${mode === "preview" ? "geplant" : "ausgeführt"} #${selectedAction.rank}`
+      ? `ausgeführt #${selectedAction.rank}`
       : undefined,
   ]
     .filter((part): part is string => Boolean(part))

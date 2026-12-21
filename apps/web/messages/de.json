@@ -4770,8 +4770,6 @@
     "matchTerminal": "Dieses Match ist bereits beendet.",
     "notFound": "Dieses Match ist nicht verfügbar.",
     "notJoined": "Die Verbindung ist noch keinem Match beigetreten.",
-    "previewForbidden": "Diese Vorschau ist in diesem Modus nicht verfügbar.",
-    "previewSideNotActive": "Die gewählte Seite ist aktuell nicht am Zug.",
     "rateLimited": "Zu viele Versuche. Bitte warte kurz.",
     "reconnectedElsewhere": "Diese Seite wurde in einem anderen Fenster verbunden.",
     "seriesFinished": "Diese Matchserie ist bereits beendet.",

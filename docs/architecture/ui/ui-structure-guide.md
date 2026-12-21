@@ -134,6 +134,20 @@ Abbruch. Ein expliziter Retry lädt Präsentationsindex, Katalog oder Deckliste
 neu; alte oder abgebrochene Antworten können die aktuelle Anfrage nicht
 ersetzen. Fehler und Wiederholenknöpfe stehen direkt an den betroffenen Daten.
 
+## KI-Entscheidungen im Spiel
+
+Unter **Optionen → System → KI-Diagnose auf diesem Gerät** öffnet der
+Schalter **KI-Entscheidungen im Spiel** ein verschiebbares Fenster in der
+Partie. Es zeigt den Plan zu Zugbeginn, die nächste vorbereitete Aktion
+und verfügbare Alternativen der aktiven KI. Ihre Hand ist nur in dieser
+privaten Diagnose sichtbar. Die Hand des menschlichen Spielers bleibt
+ausgespart.
+
+`POST /api/matches/:id/ai-decision-debug` bereitet die Entscheidung der
+aktiven KI für den nächsten Spielschritt vor. Die Anzeige ist an Partie,
+Matchversion und Zustandsversion gebunden. Die Schaltfläche mit der
+Zwischenablage kopiert den strukturierten Entscheidungsbericht als JSON.
+
 ## Rechte Seitenleiste im laufenden Spiel
 
 Auf dem Desktop stehen Navigation und Spielaktionen rechts in der Kopfzeile.

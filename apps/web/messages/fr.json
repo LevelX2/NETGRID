@@ -4770,8 +4770,6 @@
     "matchTerminal": "Ce match est déjà terminé.",
     "notFound": "Ce match n'est pas disponible.",
     "notJoined": "La connexion n'a pas encore rejoint une match.",
-    "previewForbidden": "Cet aperçu n'est pas disponible dans le mode actuel.",
-    "previewSideNotActive": "Le camp sélectionné n'est pas actif actuellement.",
     "rateLimited": "Trop de tentatives. Veuillez patienter un instant.",
     "reconnectedElsewhere": "Ce côté était connecté dans une autre fenêtre.",
     "seriesFinished": "Cette série de matchs est déjà terminée.",
