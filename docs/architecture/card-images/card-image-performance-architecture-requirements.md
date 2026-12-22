@@ -49,13 +49,21 @@ mit unverändertem Quelldateifingerabdruck. Variante und Vorschauversion
 fließen in die ETags der Ableitungen ein. Vollbilder behalten ihre
 Originalqualität.
 
-Im Releaseprofil liegen fertige Ableitungen zusätzlich unter
-`runtime/card-image-previews/` im Datenverzeichnis. Sie überstehen Neustarts
-und die Grenze des Prozesscaches. Der Dateiname ist ein Hash aus Quellpfad,
-Fingerabdruck und Größe, geänderte Bilder erhalten daher eine neue Datei.
-Der Ordner ist jederzeit löschbar und gehört nicht in die Sicherung.
-Fehlen Schreibrechte, liefert der Server die Bilder weiter aus und meldet
-einmal je Prozess `card_image_preview_cache_unavailable` mit Fehlercode.
+Im Releaseprofil werden neue öffentliche Kartenvorschauen optional im
+löschbaren Ableitungscache `runtime/card-image-previews/` des Datenverzeichnisses
+wiederverwendet. Der Cache hat 512 feste Plätze von maximal 128 KiB (64 MiB
+fertige Dateien, zusätzlich höchstens 64 MiB feste Schreibzwischenstände).
+Ein Platzkonflikt führt zur Neuerzeugung und verdrängt den vorherigen Eintrag,
+nicht zur Auslieferung eines fremden Bilds. Quellpfad, Fingerabdruck samt
+Renderfassung und Variante müssen zum gespeicherten Schlüssel passen;
+beschädigte Einträge werden verworfen. Große Vorschauen bleiben ungespeichert.
+Atomare Umbenennung veröffentlicht nur fertig geschriebene Dateien.
+Verwaiste Zwischenstände über einer Stunde werden beim erneuten Zugriff auf
+den betroffenen Platz entfernt. Der gültige Render wird bei einem Cachefehler
+weiter ausgeliefert; der Fehlercode wird einmal pro Prozess ohne Pfad
+protokolliert. Persönliche Bilder, Vollbilder und bestehende Zugriffskontrollen
+bleiben unverändert. Cache nicht sichern und bei Bedarf komplett löschen.
+Entwicklung verwendet weiter nur den Arbeitsspeicher.
 
 ## Zweck
 

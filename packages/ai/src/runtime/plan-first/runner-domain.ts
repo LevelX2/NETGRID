@@ -111,6 +111,7 @@ import { runnerRunFundingParentHasCurrentNeed } from "../../plans/runner-funding
 import { runnerDelegatedFundingActionIds } from "./runner-dispositions";
 import {
   currentBoundRunnerCoveragePaymentDraw,
+  currentBoundRunnerCoveragePaymentSearch,
   currentBoundRunnerCoveragePaymentInstall,
   currentBoundRunnerCoveragePaymentPreparation,
   currentBoundRunnerCentralPaymentInstall,
@@ -747,7 +748,8 @@ export function prepareRunnerDomain(
       );
       const pendingCoverageAcquisition =
         currentBoundRunnerCoveragePaymentPreparation(input, previous) ??
-        currentBoundRunnerCoveragePaymentDraw(input, previous);
+        currentBoundRunnerCoveragePaymentDraw(input, previous) ??
+        currentBoundRunnerCoveragePaymentSearch(input, previous);
       const fundedCoverageGaps = pendingCoverageAcquisition
         ? [
             ...coverageBankSupport.coverageGaps.filter(

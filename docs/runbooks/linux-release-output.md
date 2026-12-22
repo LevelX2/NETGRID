@@ -231,7 +231,8 @@ Spielverbindung `/ws` weiterhin über HTTP/1.1 auf. Die Schreibweise
 `listen 443 ssl http2` gilt auch für ältere nginx-Versionen; ab 1.25.1 meldet
 `nginx -t` dazu einen Hinweis, aber keinen Fehler. Die Paketvorlage lässt
 HTTP/2 aus, weil sie sich Port 443 mit fremden Virtualhosts teilen kann.
-Beide Vorlagen komprimieren Text und JSON mit gzip. WebP bleibt unverändert.
+Die Contabo-Vorlage begrenzt Kompression auf statische Anmeldedateien und
+ausgewählte Next.js-Builddateien. Dynamische Antworten bleiben dort unkomprimiert.
 
 Für die Zugriffslimits setzt nginx `X-Forwarded-For` und `X-Real-IP` auf
 `$remote_addr` und entfernt den eingehenden `Forwarded`-Header. Das

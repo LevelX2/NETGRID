@@ -3947,6 +3947,13 @@ nutzen für jeden tatsächlich angebotenen Zielserver die bestehende
 Verlustberechnung der zentralen Verteidigung. Ein unbekannter Runpfad
 auf einem anderen Server ohne aktivierbares ICE schließt die Zielfindung
 nicht aus. Für jeden Zielserver bleibt die vollständige Projektion Pflicht.
+Bei genau einer rezzten Schicht und genau einer öffentlich sichtbaren,
+noch nicht ausgewürfelten Runstart-Stärke prüft dieser Vergleich jeden
+Engine-gequoteten Startwert gegen den vollständigen sichtbaren Pfad. Nur
+identische, vollständig bekannte Zugriffschancen ergeben einen exakten Wert.
+Es wird weder ein tatsächlicher Wurf angenommen noch ein Restbudget aus
+einem der Zweige übernommen. Abweichende oder unvollständige Zweige bleiben
+unbekannt; die exakte Zielbindung und das Fail-closed-Verhalten bleiben bestehen.
 Eigene übrige
 Agenden und der öffentliche Runnerpfad liefern den Remote-/Archivesbedarf.
 Die gerade gescorete Agenda zählt nicht mehr als zu schützende Rootkarte.
@@ -6488,6 +6495,17 @@ behauptet keinen Fortschritt für Score, Remote oder Defense und darf keinen
 blockierten Vordergrundplan oder fehlenden Provider verdecken.
 
 ## 7. `corp.punish_campaign`
+
+Ein angebotener Encounter-Tausch von ICE aus R&D darf keinen für dieselbe
+Action-ID, dasselbe Fort und dasselbe Rez-Fenster ausdrücklich
+nichtproduktiven Defense-Befund erneut als Punish-Route anbieten. Das gilt
+auch bei einer unbekannten Ressourcenwirkung, nicht nur bei einer verletzten
+Creditreserve. Ein fehlender Befund gilt nicht als Ablehnung. Ist die
+öffentliche Runstart-Stärke eines Breakers bereits ausgewürfelt und der
+Pfad dadurch exakt bewertbar, bleibt ein produktiver Rez zulässig.
+Die nativen Arena-Gegenfälle trennen bereits vor dem Run installierte
+Breaker von einer echten Installation nach dem Runstart; keine Teststellung
+darf eine von der Engine bereits aufgelöste Stärke als unbekannt behandeln.
 
 Die Implementierung liegt unter `packages/ai/src/corp/punish/`:
 `punish-signals.ts` bewertet aktuelle Engine-Quotes und beobachtete

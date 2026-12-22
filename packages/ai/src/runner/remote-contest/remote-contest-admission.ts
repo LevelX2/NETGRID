@@ -159,6 +159,7 @@ export function runnerTerminalRemoteContestIsDirectlyMandatory(
   );
   return (
     runnerCoverageGapIsTerminalRemoteThreat(input, evaluation) &&
+    (evaluation.fundingNeed?.startActionFundingGap ?? 0) === 0 &&
     !evaluation.runStartRedirects?.length &&
     evaluation.iceDeflection?.prefer !== "allow" &&
     evaluation.prerunReserveQuote?.status !== "blocked" &&

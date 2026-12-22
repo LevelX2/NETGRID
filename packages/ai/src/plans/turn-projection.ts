@@ -69,6 +69,7 @@ import { boundOperationFreeRezQuote } from "../corp/defense/corp-defense-rez-sup
 import { currentCostlessCorpIceRezGain } from "../runtime/corp-exact-ice-rez-route";
 import { currentRunBypassesIce } from "../run-analysis/current-run-bypass";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
+import { currentPayOrEndRunEncounterFacts } from "../actions/current-pay-or-end-run-encounter-facts";
 import type {
   PlanningRulesContext,
   PlanningStateIdentity,
@@ -1113,6 +1114,43 @@ export function boundCurrentStepProjection(
         liquidCreditCost: Math.max(0, quoted.creditCost - runOnlyCredits),
         boundaryKind: "engine_continuation",
       };
+  }
+
+  const encounterIce = input.playerView.run?.encounteredIce;
+  const encounterQuote = encounterIce?.effectiveRunQuote;
+  if (
+    runPayment &&
+    action.timingPoint === "run.encounter_ice" &&
+    input.playerView.timingPoint === action.timingPoint &&
+    input.playerView.run?.phase === "encounter_ice" &&
+    encounterIce?.known === true &&
+    encounterIce.definitionId !== undefined &&
+    encounterQuote?.iceInstanceId === encounterIce.instanceId &&
+    encounterQuote.iceDefinitionId === encounterIce.definitionId &&
+    payload.sourceDefinitionId === encounterIce.definitionId &&
+    payload.payOrEndRunSubroutinePayment === quoted.creditCost &&
+    quoted.clickCost === 0 &&
+    (quoted.agendaPointCost ?? 0) === 0 &&
+    extras.length === 0 &&
+    !action.choiceRequirements?.length
+  ) {
+    const runOnly = visibleRunnerRunOnlyCredits(input.playerView.run);
+    // Keep the full native amount on the action. Only a proven current
+    // encounter payment may project the part paid from ordinary credits.
+    const facts = runOnly > 0 ? currentPayOrEndRunEncounterFacts(input, action) : undefined;
+    const cashCost = Math.max(0, quoted.creditCost - runOnly);
+    if (
+      runOnly > 0 &&
+      facts?.currentCost === quoted.creditCost &&
+      facts.encounterCost === facts.currentCost &&
+      !facts.hasLaterHardEndRun &&
+      cashCost <= input.playerView.own.credits
+    ) {
+      return {
+        liquidCreditCost: cashCost,
+        boundaryKind: "engine_continuation",
+      };
+    }
   }
 
   const damage = quoted.selfDamage?.[0];

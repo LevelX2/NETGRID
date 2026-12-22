@@ -23,6 +23,8 @@ import {
   preserveSelectedRunnerCoverageBindingAcrossPaymentStep,
 } from "../rig-coverage/coverage-bindings";
 
+import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
+import type { DefenseState } from "../defense-recovery/defense-types";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { currentRunnerPrepaidRunQuote } from "../../actions/runner-prepaid-run-facts";
 import { originalPaymentSelectionReachesWindow } from "./run-window-cost-offers";
@@ -613,6 +615,14 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
       pending,
     );
     preserveBoundEconomyFundingChild(result.portfolio, previous, pending);
+    preserveBoundDefenseHandBuffer(
+      input,
+      result.portfolio,
+      previous,
+      pending,
+      continuation,
+      supportWindowId,
+    );
     result.portfolio.pendingRunnerCostPenaltySupportOrigin = {
       ...structuredClone(pending),
       windowId: supportWindowId,
@@ -667,6 +677,69 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
     return;
   }
   delete result.portfolio.pendingRunnerCostPenaltySupportOrigin;
+}
+
+/** A selected Defense draw does not become a fresh Development offer just
+ * because Economy executes an optional support action in its payment window. */
+function preserveBoundDefenseHandBuffer(
+  input: AiDecisionInput,
+  portfolio: ResidentPlanPortfolio,
+  previous: ResidentPlanPortfolio | undefined,
+  pending: NonNullable<
+    ResidentPlanPortfolio["pendingRunnerCostPenaltySupportOrigin"]
+  >,
+  continuation: LegalAction | undefined,
+  windowId: NonNullable<
+    ResidentPlanPortfolio["pendingRunnerCostPenaltySupportOrigin"]
+  >["windowId"],
+): void {
+  if (
+    !previous ||
+    previous.side !== "runner" ||
+    pending.rootPlanInstanceId !== pending.executorInstanceId ||
+    pending.sourceStepId !==
+      `${pending.executorInstanceId}:build_hand_buffer` ||
+    !continuation ||
+    continuation.type !== "play_event" ||
+    continuation.actionId !== pending.originalActionId ||
+    (runnerDrawProjectionFor(continuation)?.projectedGrossDrawCount ?? 0) <=
+      0 ||
+    (pending.windowId === undefined
+      ? !originalPaymentSelectionReachesWindow(input, previous, windowId)
+      : pending.windowId !== windowId) ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.known &&
+        card.type === "event" &&
+        card.instanceId === continuation.source,
+    ) ||
+    portfolio.instances.some((p) => p.instanceId === pending.executorInstanceId)
+  )
+    return;
+  const executor = previous.instances.find(
+    (instance) => instance.instanceId === pending.executorInstanceId,
+  );
+  const state = executor?.moduleState as DefenseState | undefined;
+  if (
+    executor?.side !== "runner" ||
+    executor.moduleId !== "runner.defense_and_recovery" ||
+    executor.parentInstanceId !== undefined ||
+    (executor.executionState !== "executor" &&
+      !(
+        executor.executionState === "preempted" &&
+        pending.windowId !== undefined
+      )) ||
+    state?.kind !== "defense" ||
+    state.phase !== "build_hand_buffer" ||
+    !state.signals?.handBufferActionIds?.includes(continuation.actionId)
+  )
+    return;
+  // Retain the suspended owner for this continuation, not a new executor.
+  portfolio.instances.push({
+    ...structuredClone(executor),
+    executionState: "preempted",
+    portfolioRole: "background",
+  });
 }
 
 /** An optional source may pay while the original Economy child is suspended.

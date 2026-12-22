@@ -1815,6 +1815,7 @@ function runnerRigCardRequiresUnsupportedAccessProjection(
       !finiteStrengthStock) ||
     (hint?.requiredMechanics?.includes("run_start_random_strength_bonus") ===
       true &&
+      card.randomRunStrengthState?.status !== "resolved" &&
       !randomStrengthCannotAffectIcePath(card, activeIce) &&
       // Keep the breaker in the path. On a single layer its roll cannot
       // change the best price if even the minimum breaks the entire packet.

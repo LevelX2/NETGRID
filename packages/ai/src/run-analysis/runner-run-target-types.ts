@@ -364,6 +364,8 @@ export type RunnerPrerunReserveQuote = {
 
 export type RunnerRunTargetFundingNeed = {
   reason: "none" | "route_funding_gap" | "post_run_floor_gap";
+  /** General credits missing before the current run-start action can execute. */
+  startActionFundingGap?: number;
   routeFundingGap: number;
   postRunFloorGap: number;
   protectedLiquidReserve: number;

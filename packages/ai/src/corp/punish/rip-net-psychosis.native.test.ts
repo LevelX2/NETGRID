@@ -14,6 +14,9 @@ import {
 } from "../../../../../tests/cards/net-psychosis/fixture";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { runnerCoveredRunQuotaRemovalActionIds } from "../../runner/defense-recovery/run-quota-removal";
+import { finishRun } from "../../../../../tests/cards/microtech-license/fixture";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 
 function nativeChoice(state: GameState, side: Side) {
@@ -141,4 +144,168 @@ it("trashes a program only as a real surviving last-action conversion; the alter
   }
   verifyReplay(runner, live);
   verifyReplay(runner, wasted);
+});
+
+it.each([
+  [1, 2],
+  [2, 0],
+  [4, 0],
+])(
+  "keeps a program with %i clicks and %i tags when the quota is nonlethal and an ordinary route is legal",
+  (clicks, tags) => {
+    const f = netPsychosisFixture({
+      copies: 1,
+      seed: `net-psychosis-buffered-${clicks}-${tags}`,
+    });
+    const runner = finishQuotaTurn(
+      playNetPsychosis(f.state, f.sources[0]!),
+      "corp",
+    );
+    runner.runner.tags = tags;
+    runner.runner.credits = 0;
+    runner.runner.clicks = clicks;
+    expect(runner.runner.grip.length).toBeGreaterThan(0);
+    const native = nativeChoice(runner, "runner");
+    const removal = native.input.legalActions.find(
+      (a) => a.payload?.runnerAbility === "remove_runner_run_quota",
+    );
+    expect(removal).toBeDefined();
+    if (!removal) throw new Error("expected bound quota-removal offer");
+    expect(native.input.legalActions.some((a) => a.type === "draw_card")).toBe(
+      true,
+    );
+    expect(runnerCoveredRunQuotaRemovalActionIds(native.input)).toContain(
+      removal.actionId,
+    );
+    expect(native.action.actionId).not.toBe(removal.actionId);
+    const continued = execute(runner, native.action);
+    expect(continued.runner.rig.programs).toContain(removal.source);
+    expect(continued.winner).toBeNull();
+    verifyReplay(runner, continued);
+    expect(
+      runnerCoveredRunQuotaRemovalActionIds({
+        ...native.input,
+        legalActions: native.input.legalActions.map((action) =>
+          action.actionId === removal.actionId
+            ? {
+                ...action,
+                expiresAtStateVersion: action.expiresAtStateVersion - 1,
+              }
+            : action,
+        ),
+      }),
+    ).not.toContain(removal.actionId);
+  },
+);
+
+it("keeps programs with an empty Grip after a native run has met the current quota", () => {
+  const f = netPsychosisFixture({ copies: 1, seed: "net-psychosis-quota-met" });
+  let state = finishQuotaTurn(playNetPsychosis(f.state, f.sources[0]!), "corp");
+  state.runner.tags = 0;
+  state = finishRun(state, "hq");
+  expect(state.runnerTurnFlags?.runAttemptsThisTurn).toBe(1);
+  emptyRunnerPile(state, state.runner.grip);
+  expect(state.runner.grip).toHaveLength(0);
+  const native = nativeChoice(state, "runner");
+  expect(native.input.playerView.own.runnerRunQuota).toMatchObject({
+    markers: 1,
+    runsThisTurn: 1,
+  });
+  const removals = native.input.legalActions.filter(
+    (a) => a.payload?.runnerAbility === "remove_runner_run_quota",
+  );
+  expect(removals.length).toBeGreaterThan(0);
+  for (const action of removals) {
+    expect(runnerCoveredRunQuotaRemovalActionIds(native.input)).toContain(
+      action.actionId,
+    );
+    expect(native.action.actionId).not.toBe(action.actionId);
+  }
+  const after = execute(state, native.action);
+  expect(after.runner.rig.programs).toEqual(state.runner.rig.programs);
+  expect(after.winner).toBeNull();
+  verifyReplay(state, after);
+  // The actual Engine deadline confirms zero quota damage despite zero Grip.
+  const ended = finishQuotaTurn(state, "runner");
+  expect(ended.winner).toBeNull();
+  expect(ended.runner.rig.programs).toEqual(state.runner.rig.programs);
+  verifyReplay(state, ended);
+});
+
+it("uses a guaranteed Defense draw instead of sacrificing a program to an unmet last-click quota", () => {
+  const f = netPsychosisFixture({
+    copies: 1,
+    seed: "net-psychosis-quota-draw",
+  });
+  const state = finishQuotaTurn(
+    playNetPsychosis(f.state, f.sources[0]!),
+    "corp",
+  );
+  state.runner.tags = 0;
+  state.runner.clicks = 1;
+  emptyRunnerPile(state, state.runner.grip);
+  expect(state.runner.stack.length).toBeGreaterThan(0);
+  const native = nativeChoice(state, "runner");
+  expect(native.input.playerView.own.runnerRunQuota).toMatchObject({
+    markers: 1,
+    runsThisTurn: 0,
+  });
+  expect(native.action.type).toBe("draw_card");
+  const [draw] = buildActionSemanticCandidates({
+    legalActions: [native.action],
+    observerSide: "runner",
+    stateVersion: state.stateVersion,
+  });
+  const removals = native.input.legalActions.filter(
+    (a) => a.payload?.runnerAbility === "remove_runner_run_quota",
+  );
+  expect(runnerCoveredRunQuotaRemovalActionIds(native.input, [draw!])).toEqual(
+    removals.map((a) => a.actionId),
+  );
+  // Deliberate validation mutations of the native quote: a stale, unknown,
+  // ineffective or currently unaffordable route is no survival certificate.
+  for (const candidate of [
+    { ...draw!, stateVersion: state.stateVersion - 1 },
+    {
+      ...draw!,
+      costProfile: {
+        ...draw!.costProfile,
+        creditCost: state.runner.credits + 1,
+      },
+    },
+    {
+      ...draw!,
+      costProfile: {
+        ...draw!.costProfile,
+        additionalCosts: ["unmodeled_program_sacrifice"],
+      },
+    },
+    {
+      ...draw!,
+      economyProjection: {
+        ...draw!.economyProjection!,
+        reliability: "unknown" as const,
+      },
+    },
+    {
+      ...draw!,
+      economyProjection: { ...draw!.economyProjection!, netHandDelta: 0 },
+    },
+  ])
+    expect(
+      runnerCoveredRunQuotaRemovalActionIds(native.input, [candidate]),
+    ).toEqual([]);
+  expect(
+    native.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.defense_and_recovery");
+  const after = execute(state, native.action);
+  expect(after.runner.grip).toHaveLength(1);
+  expect(after.runner.rig.programs).toEqual(state.runner.rig.programs);
+  const survived = finishQuotaTurn(after, "runner");
+  expect(survived.runner.grip).toHaveLength(0);
+  expect(survived.winner).toBeNull();
+  const wasted = finishQuotaTurn(state, "runner");
+  expect(wasted.winner).toBe("corp");
+  verifyReplay(state, survived);
+  verifyReplay(state, wasted);
 });
