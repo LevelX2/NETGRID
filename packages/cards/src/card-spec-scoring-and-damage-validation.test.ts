@@ -8,37 +8,79 @@ import type { CardSpec } from "./contracts";
 import { minimalCardSpec } from "./test-fixtures";
 import { cardSpec as syntheticIntelligence } from "./specs/repeat-intrusion-patterns/rip_c010_synthetic-intelligence.card-spec";
 
+const SCORE_PATH = "$cardSpec.engine.scoreRestriction";
+const SCORE_REASON = "requires a Corp agenda and a supported score restriction";
+
+function expectContractError(
+  spec: CardSpec,
+  path: string,
+  reason: string,
+  code: CardSpecValidationError["code"] = "invalid_contract_shape",
+) {
+  expect(() => assertCardSpecContract(spec)).toThrow(
+    expect.objectContaining({
+      name: CardSpecValidationError.name,
+      code,
+      path,
+      message: expect.stringContaining(reason),
+    }),
+  );
+}
+
 describe("score restrictions and printed damage contracts", () => {
-  it("accepts the static scoring restriction without creating an activated capability", () => {
+  it("accepts the static scoring restriction on Synthetic Intelligence", () => {
+    expect(syntheticIntelligence.engine.scoreRestriction).toEqual({
+      kind: "not_installed_this_turn",
+    });
     expect(() => assertCardSpecContract(syntheticIntelligence)).not.toThrow();
   });
 
   it.each([
-    { kind: "next_corp_turn" },
-    { kind: "not_installed_this_turn", fallback: true },
-    {},
-    null,
-  ])("rejects an unsupported score restriction: %j", (restriction) => {
-    const spec = JSON.parse(JSON.stringify(syntheticIntelligence)) as CardSpec;
-    Object.assign(spec.engine, { scoreRestriction: restriction });
-    expect(() => assertCardSpecContract(spec)).toThrow(CardSpecValidationError);
+    { restriction: { kind: "next_corp_turn" }, reason: SCORE_REASON },
+    { restriction: {}, reason: SCORE_REASON },
+    { restriction: null, reason: "must be a plain object" },
+  ])(
+    "rejects an unsupported score restriction: $restriction",
+    ({ restriction, reason }) => {
+      const spec = structuredClone(syntheticIntelligence) as CardSpec;
+      Object.assign(spec.engine, { scoreRestriction: restriction });
+      expectContractError(spec, SCORE_PATH, reason);
+    },
+  );
+
+  it.each([
+    { field: "fallback", value: true },
+    { field: "capabilityKey", value: capabilityKey("score_restriction_test") },
+    { field: "addressability", value: ["action"] },
+  ])("rejects $field on the static scoring rule", ({ field, value }) => {
+    const spec = structuredClone(syntheticIntelligence) as CardSpec;
+    Object.assign(spec.engine.scoreRestriction!, { [field]: value });
+    expectContractError(
+      spec,
+      `${SCORE_PATH}.${field}`,
+      "field is outside the closed CardSpec contract",
+      "unknown_contract_field",
+    );
   });
 
   it.each([
     { side: "runner", cardType: "agenda" },
     { side: "corp", cardType: "asset" },
   ])("rejects score restrictions outside Corp agendas: %j", (identity) => {
-    const spec = JSON.parse(JSON.stringify(syntheticIntelligence)) as CardSpec;
+    const spec = structuredClone(syntheticIntelligence) as CardSpec;
     Object.assign(spec.identity, identity);
-    expect(() => assertCardSpecContract(spec)).toThrow(CardSpecValidationError);
+    expectContractError(spec, SCORE_PATH, SCORE_REASON);
   });
 
   it.each([true, false])(
     "accepts an explicit preventable=%s",
     (preventable) => {
-      expect(() =>
-        assertCardSpecContract(damageSpec(preventable, false)),
-      ).not.toThrow();
+      const spec = damageSpec(preventable, false);
+      expect(() => assertCardSpecContract(spec)).not.toThrow();
+      expect(spec.engine.printedSubroutines?.[0]).toMatchObject({
+        kind: "damage",
+        preventable,
+      });
     },
   );
 
@@ -53,8 +95,12 @@ describe("score restrictions and printed damage contracts", () => {
         if (preventable === undefined)
           Reflect.deleteProperty(node.subroutine, "preventable");
         else Object.assign(node.subroutine, { preventable });
-        expect(() => assertCardSpecContract(spec)).toThrow(
-          "preventable: must be an explicit boolean",
+        expectContractError(
+          spec,
+          additional
+            ? "$cardSpec.engine.modifiers[0].subroutine.preventable"
+            : "$cardSpec.engine.printedSubroutines[0].preventable",
+          "must be an explicit boolean",
         );
       }
     },

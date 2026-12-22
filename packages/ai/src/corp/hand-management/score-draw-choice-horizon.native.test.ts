@@ -1,4 +1,5 @@
 import { afterEach, expect, it } from "vitest";
+import type { GameState } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -37,6 +38,43 @@ function decide(input: Parameters<typeof chooseAiAction>[0]) {
   });
   return decision;
 }
+function settleReplacement(
+  state: GameState,
+  source: string | undefined,
+  grossCount: number,
+) {
+  if (!source) {
+    expect(state.pendingCorpDraw).toBeUndefined();
+    return state;
+  }
+  expect(state.winner).toBeNull();
+  expect(state.pendingCorpDraw?.drawnCardIds).toHaveLength(grossCount);
+  const input = nativeInput(state, "corp");
+  const choice = input.playerView.pendingChoice!;
+  expect(choice.sourceCardInstanceId).toBe(source);
+  const decision = decide(input);
+  const option = choice.options.find(
+    (o) =>
+      o.id === (decision.selectedChoices?.selectedOptionIds as string[])[0],
+  )!;
+  expect(decision.selectedChoices).toMatchObject({
+    choiceId: choice.choiceId,
+    selectedOptionIds: [option.id],
+  });
+  const result = apply(
+    state,
+    offered(
+      state,
+      "corp",
+      (a) => a.actionId === decision.actionId && a.type === "resolve_choice",
+    ),
+    decision.selectedChoices,
+  );
+  expect(result.pendingCorpDraw).toBeUndefined();
+  expect(result.corp.rd.at(-1)).toBe(option.value);
+  return result;
+}
+
 it.each([
   { rd: 4, replacement: false, draw: false },
   { rd: 5, replacement: false, draw: true },
@@ -64,8 +102,17 @@ it.each([
         ),
       );
     }
-    if (replacement)
-      addRezzedCorpRootForTest(state, 29, "r20", "draw-replacement");
+    const replacementSource = replacement
+      ? addRezzedCorpRootForTest(state, 29, "r20", "draw-replacement")
+      : undefined;
+    // Printed reward: draw two. The two scored agendas each add one to
+    // the base mandatory draw of one. Operational SPG draws one extra and
+    // puts one back separately during each draw; it changes gross, not net.
+    const reward = 2;
+    const mandatory = 1 + 2;
+    const extra = replacement ? 1 : 0;
+    const rewardGross = reward + extra;
+    const mandatoryGross = mandatory + extra;
     trimRd(state, rd);
     expect(validateGameState(state).ok).toBe(true);
     const before = structuredClone(state),
@@ -81,14 +128,21 @@ it.each([
     );
     const input = nativeInput(state, "corp");
     Object.assign(input, buildAiDecisionInputDto(input));
-    const drawOption = input.playerView.pendingChoice!.options.find(
-      (o) => o.id === "draw",
-    )!;
+    const choice = input.playerView.pendingChoice!;
+    const drawOption = choice.options.find((o) => o.id === "draw")!;
     expect(drawOption.corpDrawChoiceQuote).toMatchObject({
-      baseDrawCount: 2,
-      nextMandatoryBaseDrawCount: 3,
-      nextMandatoryGrossDrawCount: replacement ? 4 : 3,
-      requiredRdCount: replacement ? 6 : 5,
+      choiceId: choice.choiceId,
+      optionId: drawOption.id,
+      stateVersion: state.stateVersion,
+      sourceCardInstanceId: f.agenda,
+      sourceDefinitionId: 697,
+      baseDrawCount: reward,
+      grossDrawCount: rewardGross,
+      rdCardsReturnedAfterDrawCount: extra,
+      netRdConsumption: reward,
+      nextMandatoryBaseDrawCount: mandatory,
+      nextMandatoryGrossDrawCount: mandatoryGross,
+      requiredRdCount: reward + mandatoryGross,
     });
     expect(
       JSON.stringify(buildMatchPlayerOffer(getPlayerView(state, "corp"))),
@@ -96,27 +150,54 @@ it.each([
     expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
       "corpDrawChoiceQuote",
     );
-    const decision = decide(input),
-      ids = decision.selectedChoices?.selectedOptionIds;
-    if (!Array.isArray(ids)) throw Error("Missing bound option ids");
-    const optionId = ids[0];
+    const installCard = f.cards[0]!;
+    const installOptions = choice.options.filter(
+      (o) =>
+        o.value === installCard &&
+        typeof o.metadata?.targetServerId === "string",
+    );
+    expect(installOptions.length).toBeGreaterThan(0);
+    const decision = decide(input);
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
     ).toBe("corp.hand_and_agenda_management");
-    expect(optionId === "draw").toBe(draw);
-    const action = input.legalActions.find(
-      (a) => a.actionId === decision.actionId,
+    const option = (draw ? [drawOption] : installOptions).find(
+      (o) =>
+        o.id === (decision.selectedChoices?.selectedOptionIds as string[])[0],
     )!;
+    expect(option).toBeDefined();
+    expect(decision.selectedChoices).toMatchObject({
+      choiceId: choice.choiceId,
+      selectedOptionIds: [option.id],
+    });
+    const hqBeforeReward = state.corp.hq.length;
+    const previousForts = new Set(state.corp.servers.map((s) => s.id));
+    const action = offered(
+      state,
+      "corp",
+      (a) => a.actionId === decision.actionId && a.type === "resolve_choice",
+    );
     state = apply(state, action, decision.selectedChoices);
-    for (let n = 0; state.pendingChoice && n < 4; n++) {
-      const i = nativeInput(state, "corp"),
-        d = decide(i);
-      state = apply(
-        state,
-        i.legalActions.find((a) => a.actionId === d.actionId)!,
-        d.selectedChoices,
+    if (draw) {
+      state = settleReplacement(state, replacementSource, rewardGross);
+      expect(state.corp.hq).toHaveLength(hqBeforeReward + reward);
+    } else {
+      const installedFort = state.corp.servers.find((s) =>
+        s.root.includes(installCard),
       );
+      expect(installedFort).toBeDefined();
+      const offeredFort = option.metadata?.targetServerId;
+      if (offeredFort === "new_remote") {
+        expect(installedFort?.kind).toBe("remote");
+        expect(previousForts.has(installedFort!.id)).toBe(false);
+      } else {
+        expect(installedFort?.id).toBe(offeredFort);
+      }
+      expect(state.corp.hq).not.toContain(installCard);
     }
+    expect(state.pendingChoice).toBeUndefined();
+    const rdAfterReward = rd - (draw ? reward : 0);
+    expect(state.corp.rd).toHaveLength(rdAfterReward);
     state = apply(
       state,
       offered(state, "corp", (a) => a.type === "end_turn"),
@@ -125,10 +206,15 @@ it.each([
       state,
       offered(state, "runner", (a) => a.type === "end_turn"),
     );
+    const hqBeforeMandatory = state.corp.hq.length;
     state = apply(
       state,
       offered(state, "corp", (a) => a.type === "mandatory_draw"),
     );
+    state = settleReplacement(state, replacementSource, mandatoryGross);
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.corp.rd).toHaveLength(rdAfterReward - mandatory);
+    expect(state.corp.hq).toHaveLength(hqBeforeMandatory + mandatory);
     expect(state.winner).toBeNull();
     const replay = replayEvents(
       before,

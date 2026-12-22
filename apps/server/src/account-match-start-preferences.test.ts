@@ -64,6 +64,13 @@ describe("account match-start preferences", () => {
         })
       ).invalidDeckSlots,
     ).toEqual(["corp"]);
+
+    await service.save("owner", selected);
+    await decks.delete("owner", own.cloudDeckId);
+    expect(await service.load("owner")).toMatchObject({
+      preferences: { aiDecks },
+      invalidDeckSlots: ["corp"],
+    });
   });
 
   it("saves and restores a pool without the Original Set", async () => {
