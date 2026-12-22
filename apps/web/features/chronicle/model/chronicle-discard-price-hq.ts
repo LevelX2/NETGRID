@@ -1,4 +1,4 @@
-import type { PublicGameEvent } from "@netgrid/shared";
+import { isCardDefinitionId, type PublicGameEvent } from "@netgrid/shared";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { publicCardTitle } from "../../cards/public-card-presentation";
 import { numberValue } from "./payload";
@@ -48,8 +48,67 @@ export function discardPriceHqChronicle(
     case "shown":
       return context.translate("details.paidHqReviewShown", { source, count });
     case "done":
-      return context.translate("details.paidHqReviewDone", { source, count });
+      return context.translate("details.paidHqReviewDone", {
+        source,
+        discard,
+        count,
+        price,
+      });
     default:
       throw Error("chronicle_discard_price_hq_invalid_stage");
+  }
+}
+
+/** Fold only the complete, adjacent public receipt chain once the review closes. */
+export function isCompletedDiscardPriceHqReview(
+  chosen: PublicGameEvent,
+  shown: PublicGameEvent,
+  done: PublicGameEvent,
+): boolean {
+  const opening = chosen.publicPayload;
+  const count = numberValue(opening.discardPriceHqCount);
+  const price = numberValue(opening.discardPriceHqValue);
+  if (
+    !isCardDefinitionId(opening.discardPriceHqSource) ||
+    !isCardDefinitionId(opening.discardPriceHqPaidDefinitionId) ||
+    count === undefined ||
+    !Number.isSafeInteger(count) ||
+    count < 1 ||
+    price === undefined ||
+    !Number.isSafeInteger(price) ||
+    price < count
+  )
+    return false;
+
+  return (
+    (opening.actionType ?? chosen.type) === "trigger_ability" &&
+    opening.hiddenZoneBarrier === true &&
+    opening.actor === "runner" &&
+    opening.discardPriceHqStage === "choose" &&
+    matches(shown, chosen, "corp", "shown") &&
+    matches(done, shown, "runner", "done")
+  );
+
+  function matches(
+    event: PublicGameEvent,
+    previous: PublicGameEvent,
+    actor: "corp" | "runner",
+    stage: "shown" | "done",
+  ): boolean {
+    const p = event.publicPayload;
+    return (
+      event.eventId === previous.eventId + 1 &&
+      event.stateVersionBefore === previous.stateVersionAfter &&
+      event.turnSerial === chosen.turnSerial &&
+      (p.actionType ?? event.type) === "resolve_choice" &&
+      p.actor === actor &&
+      p.hiddenZoneBarrier === true &&
+      p.discardPriceHqStage === stage &&
+      p.discardPriceHqSource === opening.discardPriceHqSource &&
+      p.discardPriceHqPaidDefinitionId ===
+        opening.discardPriceHqPaidDefinitionId &&
+      p.discardPriceHqValue === price &&
+      p.discardPriceHqCount === count
+    );
   }
 }

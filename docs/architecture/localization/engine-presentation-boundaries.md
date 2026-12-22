@@ -35,6 +35,19 @@ Präsentationskatalog. Kostenfreie Überlastung zeigt keinen fiktiven Creditprei
 Die native gerenderte Regression in DE/EN/FR und beiden Sichten führt
 `apps/web/app/fragment-catcher-presentation.test.tsx`.
 
+Angel Gibsons abgeschlossene HQ-Einsicht erscheint in DE/EN/FR als eine
+Chronikmeldung mit öffentlich abgeworfener Karte, gedrucktem Preis und
+wirklich gezeigter Kartenanzahl. Nur die vollständige unmittelbar aufeinander
+folgende öffentliche Quittungsfolge `choose` → `shown` → `done` mit gleicher
+Quelle, Zahlung, Anzahl und Zugbindung wird zusammengefasst. Die vorhandene
+Aktionsangabe geht auf die Abschlussmeldung über. Offene, unvollständige
+oder unterbrochene Folgen bleiben sichtbar; ein leeres HQ behält seine eigene
+Nullmeldung. Die privaten HQ-Karten erscheinen weiterhin ausschließlich im
+Lese-Fenster des Runners, nicht in der öffentlichen Chronik beider Seiten.
+Die native Regression `apps/web/app/rip-angel-gibson-chronicle.test.tsx`
+prüft Thane Kent mit Preis 5 gegen 0, 1 und 2 HQ-Karten, beide Sichten,
+Auswahlfenster sowie Replay-/StateHash-Identität.
+
 Stand: 2026-12-06. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.
 

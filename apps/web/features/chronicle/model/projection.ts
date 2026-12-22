@@ -32,6 +32,7 @@ import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import { isDiscardPhaseResolution } from "./grouping";
 import { formatActionUse } from "./action-use";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
+import { isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
 
 const EMPTY_EVENT_ID_SET: ReadonlySet<MatchEventId> = new Set();
 
@@ -121,11 +122,12 @@ export function shouldSuppressChronicleEventItem(
   projectionSuppressedEventIds: ReadonlySet<MatchEventId> = EMPTY_EVENT_ID_SET,
 ): boolean {
   const payload = event.publicPayload ?? {};
+  if (isCardDefinitionId(payload.discardPriceHqSource))
+    return projectionSuppressedEventIds.has(event.eventId);
   // HQ identities stay actor-only, but these dedicated Engine receipts contain
   // only public counts and the printed event source.
   if (
     isCardDefinitionId(payload.hqOperationReviewSource) ||
-    isCardDefinitionId(payload.discardPriceHqSource) ||
     (isCardDefinitionId(payload.rootSupportSourceDefinitionId) &&
       typeof payload.rootSupportStatus === "string")
   )
@@ -587,6 +589,17 @@ export function chronicleEventProjectionPlan(
 
   for (const [index, event] of events.entries()) {
     const previous = events[index - 1];
+    const reviewOpening = events[index - 2];
+    if (
+      reviewOpening &&
+      previous &&
+      isCompletedDiscardPriceHqReview(reviewOpening, previous, event)
+    ) {
+      suppressedEventIds.add(reviewOpening.eventId);
+      suppressedEventIds.add(previous.eventId);
+      const actionUse = actionUseByEventId[reviewOpening.eventId];
+      if (actionUse) actionUseByEventId[event.eventId] = actionUse;
+    }
     if (
       previous &&
       (supersededByEventId[previous.eventId] === event.eventId ||
