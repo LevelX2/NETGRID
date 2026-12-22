@@ -224,6 +224,13 @@ bedienen beide Dienste unterschiedliche Pfade. `/api/decks/validate` geht
 an Next.js, `/api/decks/standards` an den Spielserver. Für `/ws` muss nginx
 das WebSocket-Upgrade an den Spielserver weiterreichen.
 
+Auf Port 443 bietet `contabo.conf` HTTP/2 an. Der Browser baut die
+Spielverbindung `/ws` weiterhin über HTTP/1.1 auf. Die Schreibweise
+`listen 443 ssl http2` gilt auch für ältere nginx-Versionen; ab 1.25.1 meldet
+`nginx -t` dazu einen Hinweis, aber keinen Fehler. Die Paketvorlage lässt
+HTTP/2 aus, weil sie sich Port 443 mit fremden Virtualhosts teilen kann.
+Beide Vorlagen komprimieren Text und JSON mit gzip. WebP bleibt unverändert.
+
 Für die Zugriffslimits setzt nginx `X-Forwarded-For` und `X-Real-IP` auf
 `$remote_addr` und entfernt den eingehenden `Forwarded`-Header. Das
 Zugriffsprotokoll ist deaktiviert. Auch bei der Fehlersuche keine vollständigen
