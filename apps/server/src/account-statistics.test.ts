@@ -380,11 +380,11 @@ describe("AccountMatchStatisticsService participant binding", () => {
     const sessions = new AccountSessionService(accounts);
     const owner = await sessions.createAccount({
       loginName: "query_owner",
-      displayName: "Query Owner",
+      displayName: "QueryOwner",
     });
     const other = await sessions.createAccount({
       loginName: "query_other",
-      displayName: "Query Other",
+      displayName: "QueryOther",
     });
     const sqliteStorage = new SqliteAccountStatisticsStorage({
       dbPath,
@@ -917,7 +917,7 @@ describe("AccountMatchStatisticsService participant binding", () => {
     const sessions = new AccountSessionService(accounts);
     const account = await sessions.createAccount({
       loginName: "backup_stats",
-      displayName: "Backup Stats",
+      displayName: "BackupStats",
     });
     const statisticsStorage = new SqliteAccountStatisticsStorage({
       dbPath,

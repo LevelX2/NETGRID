@@ -115,7 +115,7 @@ describe("private account statistics HTTP API", () => {
           headers: { "content-type": "application/json", origin: ORIGIN },
           body: JSON.stringify({
             loginName: "zweiter-spieler",
-            displayName: "Zweiter Spieler",
+            displayName: "Zweitspieler",
             password: SECOND_PASSWORD,
           }),
         },

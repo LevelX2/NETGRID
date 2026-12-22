@@ -24,7 +24,7 @@ describe("stored account deck card identifiers", () => {
       await sessions.createAccount({
         accountId: "acct_deck_identifiers",
         loginName: "deck-identifiers",
-        displayName: "Deck Identifiers",
+        displayName: "DeckIdUser",
       });
       const standard = service.listStandards()[0]!;
       const record = await service.create("acct_deck_identifiers", {

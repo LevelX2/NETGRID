@@ -272,16 +272,18 @@ it
           if (error.code !== "ERR_SERVER_NOT_RUNNING") throw error;
         });
       });
+      const privateDisplayName = "PrivRunner42";
       const player = await auth.createAccountWithPassword({
         loginName: "fixture-player",
-        displayName: "PRIVATE_PLAYER_DO_NOT_EXPORT",
+        displayName: privateDisplayName,
         password: "Fixture authentication only 2026!",
       });
       const outsider = await auth.createAccountWithPassword({
         loginName: "fixture-outsider",
-        displayName: "Fixture outsider",
+        displayName: "Outsider7",
         password: "Fixture authentication only 2026!",
       });
+      expect(player.account.displayName).toBe(privateDisplayName);
       const created = await service.createMatch({
         mode: "human_runner_vs_corp_ai",
         hostSide: "runner",
@@ -367,6 +369,7 @@ it
       await expect.poll(() => tickets.length).toBe(1);
       expect(tickets[0]!.body).toContain(automatic.reference);
       expect(tickets[0]!.body).not.toMatch(/PRIVATE_|fixture-player/);
+      expect(tickets[0]!.body).not.toContain(privateDisplayName);
       const endpoint = issuePath + "/diagnostics";
       const call = (who: typeof player, input: object, csrf = true) =>
         fetch(endpoint, {
@@ -401,6 +404,7 @@ it
       };
       expect(p.reference).toBe(automatic.reference);
       expect(JSON.stringify(p)).not.toContain("PRIVATE_HIDDEN_SEED");
+      expect(JSON.stringify(p)).not.toContain(privateDisplayName);
       const submit = await call(player, {
         action: "submit",
         reference: p.reference,
@@ -415,6 +419,7 @@ it
         status: receiver ? "stored" : "queued",
       });
       expect(JSON.stringify(reply)).not.toContain("PRIVATE_HIDDEN_SEED");
+      expect(JSON.stringify(reply)).not.toContain(privateDisplayName);
       // Fake publisher exercises the original public path without contacting
       // GitHub. Its independent rate limiter is honored, not bypassed.
       ticketTime += 61_000;
@@ -444,6 +449,7 @@ it
       expect(tickets[1]!.body).not.toMatch(
         /PRIVATE_|fixture-player|https?:\/\//,
       );
+      expect(tickets[1]!.body).not.toContain(privateDisplayName);
       expect(tickets[1]!.body).not.toContain(created.hostSessionToken);
       expect(tickets[1]!.body).not.toContain(created.matchId);
       let content: string;
@@ -468,6 +474,7 @@ it
         expect(JSON.stringify(index)).not.toMatch(
           /PRIVATE_|fixture-analysis|sender/i,
         );
+        expect(JSON.stringify(index)).not.toContain(privateDisplayName);
         const byScope = new Map<string, string>();
         for (const entry of index.deliveries) {
           expect(entry.scopes).toHaveLength(1);
@@ -490,6 +497,7 @@ it
           byScope.set(entry.scopes[0]!, downloaded.content);
         }
         const technicalBytes = byScope.get("technical")!;
+        expect(technicalBytes).not.toContain(privateDisplayName);
         expect(technicalBytes).not.toMatch(
           /PRIVATE_|expectedStateHash|failedAttempt/,
         );
@@ -519,6 +527,7 @@ it
       });
       expect(content).toContain("PRIVATE_HIDDEN_SEED");
       expect(content).not.toMatch(/PRIVATE_(RAW_ERROR|PLAYER|IDEMPOTENCY)/);
+      expect(content).not.toContain(privateDisplayName);
       expect(content).not.toContain(created.hostSessionToken);
       expect(
         validatePrivateDiagnostic(

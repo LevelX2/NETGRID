@@ -233,7 +233,7 @@ describe("AccountDeckService", () => {
     await accounts.createAccount({
       accountId: "acct_sqlite",
       loginName: "sqlite-user",
-      displayName: "SQLite User",
+      displayName: "SqliteUser",
     });
     const deckStorage = new SqliteAccountDeckStorage({
       dbPath,

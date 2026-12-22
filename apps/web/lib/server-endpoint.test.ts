@@ -52,7 +52,7 @@ describe("runtime browser server endpoint", () => {
     expect(configuredServerHttp).toThrow("web_server_origin_missing");
   });
 
-  it("uses the projected port for actual account and game API requests", async () => {
+  it("uses the projected port for account and versioned public match API requests", async () => {
     vi.stubGlobal("window", {});
     vi.stubGlobal("document", {
       documentElement: { getAttribute: () => "http://127.0.0.1:32142" },
@@ -69,9 +69,11 @@ describe("runtime browser server endpoint", () => {
     vi.stubGlobal("fetch", fetcher);
     await loadStandardDecks();
     await fetchPublicMatches();
+    await fetchPublicMatches("1.2.3");
     expect(fetcher.mock.calls.map((call) => (call as unknown[])[0])).toEqual([
       "http://127.0.0.1:32142/api/decks/standards",
-      "http://127.0.0.1:32142/api/public/matches",
+      "http://127.0.0.1:32142/api/public/matches?view=versioned",
+      "http://127.0.0.1:32142/api/public/matches?view=versioned&version=1.2.3",
     ]);
   });
 
