@@ -31,17 +31,27 @@ sie den geprüften `main`-Stand regulär nach `origin/main` und bindet den
 Auftrag an den verifizierten GitHub-Commit. Erfolgreiche Starts bleiben
 erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
 
-Die erste lokale Abnahme des Zufall-12-Patches ist abgeschlossen: gebundene
-Coverage-Ziehfortsetzung, Hardwarekostenprüfung vor Ziehzulassung,
-Startzugquellen und explizit unbekannte Wirkung einer Rez-Sortenwahl.
-Commit `e7dd7a92cf` ist mit 84 gezielten Tests, begrenzter strikter
-Typprüfung und Strukturprüfungen abgenommen und auf GitHub verfügbar.
-Zehn der zwölf Originalfehlstarts sind regulär nachgespielt und gewertet.
-Nur `b6-r3-c6` und `b9-r3-c1` bleiben beim bestehenden
-[Dot-Auftrag](https://chatgpt.com/space/page_8c0577d49ca88191b24fe00f6f6abee7)
-als Nacharbeit auf P2 offen. Erfolgreiche Starts werden nicht wiederholt.
-Der datierte lokale Betreuungsbericht liegt unter
-`docs/Berichte/Decklabor/Betreuung/2026-12-22/Bericht.md`.
+Die sieben Dot-Laborrückgaben vom 22.12.2026 sind lokal geprüft. Vier
+unterschiedliche Patches für fünf Aufträge sind mit 223 gezielten Tests,
+begrenzter strikter Typprüfung und Strukturprüfungen lokal nach `main`
+übernommen: `a2b7c57ca3` (Build 12685). Der gemeinsame Z17-Patch ist
+einmal enthalten. Von sechs gezielten Nachspielen endeten vier regulär
+mit bestätigtem Replay und vollständiger Messung; sie sind einmalig gewertet.
+Damit sind alle zwölf Zufall-12-Originalfehlstarts sowie die Fälle aus
+Zufall 15 und gegen Korp Master abgeschlossen. Erfolgreiche Starts wurden
+nicht wiederholt; laufende Laborserien bleiben gebunden.
+
+Die zwei Z17-Originalstarts bleiben an späteren Fehlerstellen mit
+`missing_plan_module_coverage` offen: `b5-r5-c1` bei Aktion 90 und
+`b6-r1-c1` bei 116. Der Codefix ist lokal geprüft, die Aufträge bleiben
+bis zur weiteren Fehlerbehandlung offen. Eine neue Übergabe dieser
+Fehlerstellen wartet auf eine erreichbare geprüfte GitHub-Codebasis;
+der neue lokale Stand wurde bei dieser Abnahme nicht gepusht.
+Musterlabor ist wegen einer roten nativen Regression und Lockdown v3 wegen
+eines Importzyklus nicht integriert; beide bestehenden P3-Seiten enthalten
+konkrete Nacharbeit. Insgesamt bleiben vier Originalfehlstarts offen.
+Abnahmestand, Nachläufe, Sicherung und Dot-Zuordnung stehen lokal unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-22/Rueckgaben-Abnahme/Bericht.md`.
 
 ## Lernende Corporation
 
