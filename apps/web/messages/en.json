@@ -54,10 +54,12 @@
     "utilization": "Server utilization",
     "serverControls": "Server controls",
     "settingsHelp": "Reducing capacity does not evict existing players. Players can register even when all seats are taken.",
+    "aiMatchLimitHelp": "Maximum number of running matches with an AI, including AI vs AI. Empty means unlimited, 0 allows no new ones. Matches in progress, series already started and returning to a match always remain possible.",
+    "aiMatchLimitUnlimited": "Unlimited",
     "accessControls": "Admission and operations",
     "maintenance": "Maintenance mode",
     "timers": "Time limits in seconds",
-    "invalidSettings": "Capacity cannot be negative. Time limits must be positive, and warnings must precede their deadlines.",
+    "invalidSettings": "Player seats and AI matches must be whole numbers of 0 or more. Time limits must be positive, and warnings must precede their deadlines.",
     "saveSettings": "Save settings",
     "players": "Player accounts",
     "search": "Search",
@@ -76,6 +78,7 @@
       "admissionOpen": "Allow player admission",
       "newMatchesOpen": "Allow new matches",
       "aiVsAiOpen": "Allow AI vs AI",
+      "aiMatchLimit": "Simultaneous AI matches",
       "disconnectGraceMs": "Seat reservation after disconnect",
       "offerMs": "Seat offer",
       "menuWarningMs": "Menu: warn after",
@@ -98,6 +101,7 @@
       "playing": "Accounts playing",
       "waiting": "Waiting accounts",
       "aiMatches": "AI matches in progress",
+      "aiMatchesInUse": "Of which count toward the AI limit",
       "humanMatches": "Human matches in progress"
     },
     "metrics": {
@@ -1475,6 +1479,7 @@
       "joining": "Joining match …"
     },
     "host": {
+      "aiMatchesFull": "All places for AI matches are currently taken. You can start here as soon as one becomes available.",
       "creating": "Preparing match …",
       "observerProfile": "Observer profile",
       "playerProfile": "Player profile",
@@ -4913,6 +4918,7 @@
     "aiInvalidAction": "The AI could not execute its selected action.",
     "aiDeckInvalid": "The AI deck is not valid for this match.",
     "aiForfeitForbidden": "An AI side cannot forfeit through this session.",
+    "aiMatchLimitReached": "The server is already running as many AI matches as it allows. Please try again later.",
     "aiNoAction": "The AI cannot currently perform an action.",
     "aiNotActive": "No AI side is currently active.",
     "aiSessionForbidden": "Only a human session may advance the AI.",

@@ -26,6 +26,7 @@ import {
   changeBetaAdmin,
   loadBetaAdmin,
   timestampMs,
+  validAiMatchLimit,
   validateBetaSettings,
   type BetaAdminAction,
   type BetaAdminSnapshot,
@@ -51,6 +52,7 @@ const totalsKeys = [
   "playing",
   "waiting",
   "aiMatches",
+  "aiMatchesInUse",
   "humanMatches",
 ] as const;
 const settingsModes = ["off", "drain", "closed"] as const;
@@ -233,6 +235,37 @@ function SettingsForm({
             }
           />
         </label>
+        <label className={maintenance ? "maintenanceControlsLimit" : undefined}>
+          {t("settings.aiMatchLimit")}{" "}
+          <input
+            type="number"
+            min={0}
+            step={1}
+            placeholder={t("aiMatchLimitUnlimited")}
+            aria-describedby={`${id}-aiMatchLimit-help`}
+            aria-invalid={
+              maintenance && invalid && !validAiMatchLimit(values.aiMatchLimit)
+                ? true
+                : undefined
+            }
+            value={
+              values.aiMatchLimit === null || Number.isNaN(values.aiMatchLimit)
+                ? ""
+                : values.aiMatchLimit
+            }
+            onChange={(event) => {
+              const { validity, value, valueAsNumber } = event.currentTarget;
+              // Only a really empty field means unlimited, not unreadable input.
+              choose(
+                "aiMatchLimit",
+                value === "" && !validity.badInput ? null : valueAsNumber,
+              );
+            }}
+          />
+        </label>
+        <p id={`${id}-aiMatchLimit-help`} className="muted">
+          {t("aiMatchLimitHelp")}
+        </p>
         {switchKeys.map((key) => {
           const field = (
             <label key={key}>
@@ -416,6 +449,13 @@ function MaintenanceCapacitySummary({
           limit: number.format(settings.limit),
         })
       : count(totals.occupiedSeats);
+  const aiMatchesInUse =
+    finite(totals.aiMatchesInUse) && finite(settings.aiMatchLimit)
+      ? t("capacityView.usedOfLimit", {
+          used: number.format(totals.aiMatchesInUse),
+          limit: number.format(settings.aiMatchLimit),
+        })
+      : count(totals.aiMatchesInUse);
   const primary = [
     ["occupiedSeats", occupied],
     ["waiting", count(totals.waiting)],
@@ -427,7 +467,12 @@ function MaintenanceCapacitySummary({
     "registered",
     "active",
   ] as const;
-  const games = ["humanMatches", "aiMatches", "playing"] as const;
+  const games = [
+    ["humanMatches", count(totals.humanMatches)],
+    ["aiMatches", count(totals.aiMatches)],
+    ["aiMatchesInUse", aiMatchesInUse],
+    ["playing", count(totals.playing)],
+  ] as const;
   const recordedAt = timestampMs(metrics?.measuredAt);
   const measuredDate =
     recordedAt === undefined ? undefined : new Date(recordedAt);
@@ -456,10 +501,10 @@ function MaintenanceCapacitySummary({
       <section aria-labelledby="maintenance-capacity-games">
         <h2 id="maintenance-capacity-games">{t("capacityView.games")}</h2>
         <dl className="maintenanceCapacitySecondary">
-          {games.map((key) => (
+          {games.map(([key, value]) => (
             <div key={key}>
               <dt>{t(`totals.${key}`)}</dt>
-              <dd>{count(totals[key])}</dd>
+              <dd>{value}</dd>
             </div>
           ))}
         </dl>

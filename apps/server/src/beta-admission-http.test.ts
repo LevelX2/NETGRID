@@ -648,6 +648,114 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
     }
   }, 30_000);
 
+  it("limits new AI games but lets running series and returning players continue", async () => {
+    const f = await fixture();
+    try {
+      const users = f.profiles.slice(0, 2);
+      const configure = async (aiMatchLimit: number | null) =>
+        expect(
+          (
+            await f.call("/api/account/beta/admin", f.admin, {
+              action: "configure",
+              settings: { aiMatchLimit },
+            })
+          ).status,
+        ).toBe(200);
+      const againstAi = {
+        ...create,
+        mode: "human_corp_vs_runner_ai",
+        aiPacingMode: "manual",
+        settings: { matchFormat: "two_game_side_swap", seriesGamesPlanned: 2 },
+      };
+      const full = {
+        error: {
+          code: "ai_match_limit_reached",
+          diagnosticCode: "beta_ai_match_limit_reached",
+        },
+      };
+      await configure(1);
+      await f.action(0, { action: "join" });
+      await f.action(1, { action: "join" });
+
+      // Both requests compete for the last place.
+      const starts = await Promise.all(
+        users.map((user) => f.call("/api/matches", user, againstAi)),
+      );
+      expect(starts.map(({ status }) => status).sort()).toEqual([201, 409]);
+      const winner = starts.findIndex(({ status }) => status === 201);
+      const player = users[winner]!;
+      const other = users[1 - winner]!;
+      expect(await starts[1 - winner]!.json()).toEqual(full);
+      expect(
+        await (await f.call("/api/account/beta", other)).json(),
+      ).toMatchObject({ aiMatchLimit: 1, aiMatchesInUse: 1 });
+      expect(
+        await (await f.call("/api/account/beta/admin", f.admin)).json(),
+      ).toMatchObject({
+        settings: { aiMatchLimit: 1 },
+        totals: { aiMatchesInUse: 1 },
+      });
+      const viaPlayMode = await f.call("/api/matches", other, {
+        ...create,
+        mode: undefined,
+        playMode: "human_vs_ai",
+        humanSide: "corp",
+      });
+      expect(await viaPlayMode.json()).toEqual(full);
+      expect((await f.call("/api/matches", other, create)).status).toBe(201);
+
+      // Even without any place for new games, this player may go on.
+      await configure(0);
+      const game = await starts[winner]!.json();
+      expect(
+        (await f.call(`/api/account/matches/${game.matchId}/rejoin`, player, {}))
+          .status,
+      ).toBe(200);
+      const rejoined = await (
+        await f.call(`/api/account/matches/${game.matchId}/rejoin`, player, {})
+      ).json();
+      const access = {
+        side: game.hostSide,
+        sessionToken: rejoined.sessionToken ?? rejoined.hostSessionToken,
+      };
+      const base = `/api/matches/${game.matchId}`;
+      expect(
+        (await f.call(base + "/forfeit", player, { ...access, scope: "game" }))
+          .status,
+      ).toBe(200);
+      const next = await f.call(base + "/series-next", player, access);
+      expect(next.status).toBe(201);
+      const second = await next.json();
+      const secondAccess = {
+        side: second.hostSide,
+        sessionToken: second.hostSessionToken,
+      };
+      const secondBase = `/api/matches/${second.matchId}`;
+      expect(
+        (
+          await f.call(secondBase + "/forfeit", player, {
+            ...secondAccess,
+            scope: "game",
+          })
+        ).status,
+      ).toBe(200);
+
+      // A rematch is a new game. It works again once there is a place.
+      const rematch = () =>
+        f.call(secondBase + "/recreate", player, secondAccess);
+      const rejected = await rematch();
+      expect(rejected.status).toBe(409);
+      expect(await rejected.json()).toEqual(full);
+      await configure(1);
+      expect((await rematch()).status).toBe(201);
+      expect(
+        await (await f.call("/api/account/beta", player)).json(),
+      ).toMatchObject({ aiMatchesInUse: 1 });
+    } finally {
+      await f.handle.close();
+    }
+  }, 30_000);
+
   it("does not offer the synchronous simulation on the internet server", async () => {
     const f = await fixture();
     try {
