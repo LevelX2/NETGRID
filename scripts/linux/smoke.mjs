@@ -491,8 +491,8 @@ try {
   assert.equal(await handshake(server, foreign), 403);
   assert.equal(await handshake(server, origin), 401);
   const player = await verifyPrivateSessions(server, password);
-  const simulation = (from, auth) =>
-    fetch(server + "/api/simulations/ai-vs-ai", {
+  const post = (route, body, from, auth) =>
+    fetch(server + "/api/" + route, {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -501,25 +501,57 @@ try {
           ? { cookie: auth.cookie, "x-netgrid-csrf": auth.csrfToken }
           : {}),
       },
-      body: JSON.stringify({ seed: "release-product-smoke", maxActions: 12 }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(60000),
     });
-  assert.equal((await simulation(foreign, player)).status, 403);
-  assert.equal((await simulation(origin)).status, 401);
-  const response = await simulation(origin, player);
-  assert.equal(response.status, 200);
-  const result = await response.json();
-  assert.equal(result.mode, "ai_vs_ai");
-  assert.ok(result.summary.actions > 0);
-  assert.equal(result.summary.replayOk, true);
-  assert.equal(result.summary.runtimeFailures.length, 0);
-  assert.match(result.summary.finalStateHash, /^fnv1a:/);
-  const repeat = await simulation(origin, player);
-  assert.equal(repeat.status, 200);
   assert.equal(
-    (await repeat.json()).summary.finalStateHash,
-    result.summary.finalStateHash,
+    (await post("simulations/ai-vs-ai", { maxActions: 1 }, origin, player))
+      .status,
+    404,
   );
+  const { catalog: standards } = await (
+    await ready(server + "/api/decks/standards")
+  ).json();
+  const standard = (id) => {
+    const deck = standards.snapshots.find((deck) => deck.sourceDeckId === id);
+    assert.ok(deck, id);
+    return deck.deckSnapshotId;
+  };
+  const decks = {
+    runnerDeckSnapshotId: standard("standard_runner_bit_denial_lock"),
+    corpDeckSnapshotId: standard("standard_corp_cheap_bag_tricks"),
+  };
+  const game = {
+    hostSide: "runner",
+    mode: "ai_vs_ai",
+    isPublic: false,
+    aiPacingMode: "manual",
+    seed: "release-product-smoke",
+    participantADecks: decks,
+    participantBDecks: decks,
+  };
+  assert.equal((await post("matches", game, foreign, player)).status, 403);
+  assert.equal((await post("matches", game, origin)).status, 401);
+  const created = await post("matches", game, origin, player);
+  assert.equal(created.status, 201);
+  const { matchId, hostSessionToken } = await created.json();
+  let matchVersion = 0;
+  let stateVersion = 0;
+  for (let step = 0; step < 6; step++) {
+    const response = await post(
+      "matches/" + matchId + "/ai-advance",
+      { side: "runner", sessionToken: hostSessionToken, mode: "single_step" },
+      origin,
+      player,
+    );
+    assert.equal(response.status, 200);
+    const { ok, requesterPayload } = await response.json();
+    assert.equal(ok, true);
+    assert.ok(requesterPayload.matchVersion > matchVersion);
+    matchVersion = requesterPayload.matchVersion;
+    assert.ok(requesterPayload.playerView.stateVersion > stateVersion);
+    stateVersion = requesterPayload.playerView.stateVersion;
+  }
   assert.ok(
     statSync(path.join(data, "runtime/multiplayer/netgrid.sqlite")).size > 0,
   );
@@ -531,6 +563,11 @@ try {
   assert.equal(storage(restored, "inspect").ok, true);
   assert.equal(info.updateProtocol, 1);
   const probe = storage(restored, "update-probe");
+  const restoredMatch = probe.matches.find((match) => match.id === matchId);
+  assert.ok(restoredMatch);
+  assert.equal(restoredMatch.mode, "ai_vs_ai");
+  assert.equal(restoredMatch.version, stateVersion);
+  assert.equal(restoredMatch.matchVersion, matchVersion);
   assert.ok(probe.matches.every((match) => match.compatible));
   const pause = Date.now();
   assert.equal(
@@ -548,7 +585,7 @@ try {
     serverPort,
     webPort,
     catalog.cards.length,
-    result.summary.finalStateHash,
+    matchVersion,
   );
 } finally {
   for (const child of children.reverse()) {

@@ -59,6 +59,7 @@ export function MatchHostConsole({
   entryPending,
   deckSelectionInvalid,
   playAccessBlocked,
+  aiVsAiOpen = true,
   rulesFormatId,
   playMode,
   matchFormat,
@@ -140,6 +141,7 @@ export function MatchHostConsole({
   entryPending: MatchEntryKind | null;
   deckSelectionInvalid: boolean;
   playAccessBlocked?: boolean;
+  aiVsAiOpen?: boolean;
   rulesFormatId: RulesFormatId;
   playMode: PlayMode;
   matchFormat: MatchFormatSelection;
@@ -284,6 +286,7 @@ export function MatchHostConsole({
       )}
       <MatchStartChoiceSections
         practice={practice}
+        aiVsAiOpen={aiVsAiOpen}
         rulesFormatId={rulesFormatId}
         onRulesFormat={onRulesFormat}
         playMode={playMode}

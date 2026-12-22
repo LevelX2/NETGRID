@@ -9,7 +9,8 @@
       "effects": {
         "registrationOpen": "Erlaubt neue Registrierungen. Bestehende Konten bleiben unverändert.",
         "admissionOpen": "Erlaubt die Vergabe neuer Spielplätze, sofern der Wartungsmodus sie zulässt.",
-        "newMatchesOpen": "Erlaubt den Beginn neuer Partien, sofern der Wartungsmodus ihn zulässt."
+        "newMatchesOpen": "Erlaubt den Beginn neuer Partien, sofern der Wartungsmodus ihn zulässt.",
+        "aiVsAiOpen": "Erlaubt Partien KI gegen KI im Startmenü. Laufende Partien werden nicht beendet."
       },
       "modeEffects": {
         "off": "Kein zusätzlicher Wartungsstopp. Die Zugangsschalter gelten wie eingestellt.",
@@ -72,6 +73,7 @@
       "registrationOpen": "Registrierung zulassen",
       "admissionOpen": "Spielzutritt zulassen",
       "newMatchesOpen": "Neue Partien zulassen",
+      "aiVsAiOpen": "KI gegen KI zulassen",
       "disconnectGraceMs": "Platzreservierung nach Trennung",
       "offerMs": "Platzangebot",
       "menuWarningMs": "Menü: Warnung nach",

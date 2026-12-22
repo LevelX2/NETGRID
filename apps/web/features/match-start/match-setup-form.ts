@@ -4,11 +4,19 @@ import {
   DEFAULT_RUNNER_SNAPSHOT_ID,
 } from "../decks/deck-match-filters";
 import type { MatchStartStorageSettings } from "./match-start-storage";
+import type { PlayMode } from "./match-start";
 
 export const WEB_AI_LEVELS = {
   runnerDifficulty: "hard",
   corpDifficulty: "hard",
 } as const;
+
+export function availablePlayMode(
+  selected: PlayMode,
+  aiVsAiOpen: boolean,
+): PlayMode {
+  return selected === "ai_vs_ai" && !aiVsAiOpen ? "human_vs_ai" : selected;
+}
 
 /** A partial guest record never inherits fields from the previously active account. */
 export function guestMatchSetupSettings(

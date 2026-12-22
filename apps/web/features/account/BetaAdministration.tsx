@@ -38,6 +38,7 @@ const switchKeys = [
   "registrationOpen",
   "admissionOpen",
   "newMatchesOpen",
+  "aiVsAiOpen",
 ] as const;
 const totalsKeys = [
   "registered",

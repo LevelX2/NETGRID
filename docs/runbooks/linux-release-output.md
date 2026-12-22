@@ -66,13 +66,15 @@ Den Testordner außerhalb des Quellbaums halten, damit Node fehlende
 Bibliotheken nicht aus dem Buildverzeichnis laden kann. Der Test verwendet
 freie Loopback-Ports, eine neue temporäre Datenbank und eine synthetische
 Konfiguration. Er prüft unter anderem Buildkennung, Katalog, die Bildvorschau
-mit einer synthetischen WebP-Datei, Worker-Start, Replay und identische
-StateHashes bei wiederholter Simulation, HTTP- und WebSocket-Origin, Adminzugriff auf die Wartung und das
+mit einer synthetischen WebP-Datei, Worker-Start, die ersten Züge einer
+Partie KI gegen KI, HTTP- und WebSocket-Origin, Adminzugriff auf die Wartung und das
 Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
 Der Kontotest verwendet einen Testadministrator und fünf Einmalcodes.
 Er prüft die zweite Einlösung, eine falsche Anmeldung, parallele Verbindungen,
 die getrennte Abmeldung zweier Geräte und den Fortbestand fremder Sitzungen.
-Die Simulation verwendet ein angemeldetes Spielerkonto mit Beta-Platz.
+Die Partie KI gegen KI verwendet ein angemeldetes Spielerkonto mit Beta-Platz.
+Die Diagnosesimulation `/api/simulations/ai-vs-ai` gibt es im Internetprofil
+nicht; der Test erwartet dort den Status 404.
 Der Test prüft auch die Ablehnung einer fremden Origin und einer fehlenden Sitzung.
 Er beendet seine Dienste und entfernt seine Testdaten. Nach erfolgreicher
 Prüfung das Archiv und die Prüfsumme getrennt vom Buildordner aufbewahren.
@@ -223,6 +225,14 @@ die Zuordnung in `map $uri $target` prüfen. Selbst unter `/api/decks/`
 bedienen beide Dienste unterschiedliche Pfade. `/api/decks/validate` geht
 an Next.js, `/api/decks/standards` an den Spielserver. Für `/ws` muss nginx
 das WebSocket-Upgrade an den Spielserver weiterreichen.
+
+Auf Port 443 bietet `contabo.conf` HTTP/2 an. Der Browser baut die
+Spielverbindung `/ws` weiterhin über HTTP/1.1 auf. Die Schreibweise
+`listen 443 ssl http2` gilt auch für ältere nginx-Versionen; ab 1.25.1 meldet
+`nginx -t` dazu einen Hinweis, aber keinen Fehler. Die Paketvorlage lässt
+HTTP/2 aus, weil sie sich Port 443 mit fremden Virtualhosts teilen kann.
+Die Contabo-Vorlage begrenzt Kompression auf statische Anmeldedateien und
+ausgewählte Next.js-Builddateien. Dynamische Antworten bleiben dort unkomprimiert.
 
 Für die Zugriffslimits setzt nginx `X-Forwarded-For` und `X-Real-IP` auf
 `$remote_addr` und entfernt den eingehenden `Forwarded`-Header. Das

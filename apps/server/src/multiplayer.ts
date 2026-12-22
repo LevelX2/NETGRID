@@ -53,6 +53,7 @@ import {
   assertValidAiDeckSnapshotForRuntime,
   beliefStateInvariantSignature,
   buildAiDecisionInput,
+  createAiDecisionInputJob,
   buildCorpStrategicIntentProfile,
   buildPlanningStateIdentity,
   buildRunnerStrategicIntentProfile,
@@ -1297,6 +1298,7 @@ export class MultiplayerService {
   private readonly preparedAiDecisions = new Map<string, PreparedAiDecision>();
   private readonly aiRuntimeMatchIds = new Set<string>();
   private readonly aiChronicle = new AiDecisionChronicle();
+  private readonly aiInputInWorker: boolean;
   private readonly aiDecisionWorkers: AiDecisionWorkerPool | undefined;
 
   constructor(
@@ -1340,6 +1342,9 @@ export class MultiplayerService {
     this.now = options.now ?? (() => new Date().toISOString());
     this.chooseAiAction = options.chooseAiAction ?? chooseAiAction;
     this.aiDecisionWorkers = options.aiDecisionWorkers;
+    this.aiInputInWorker =
+      options.aiDecisionWorkers !== undefined &&
+      options.buildAiDecisionInput === undefined;
     this.buildAiDecisionInput =
       options.buildAiDecisionInput ?? buildAiDecisionInput;
     this.applyEngineAction = options.applyAction ?? applyAction;
@@ -1438,6 +1443,37 @@ export class MultiplayerService {
     this.aiChronicle.release(matchId);
     this.preparedAiDecisions.delete(matchId);
     this.aiRuntimeMatchIds.delete(matchId);
+  }
+
+  /** Corp inputs project many successive states and can take seconds. The
+   * per-match lock is held, so the state cannot change while a worker reads
+   * its copy, and other matches keep running meanwhile. */
+  private async buildMatchAiInput(
+    record: StoredMatch,
+    state: GameState,
+    side: Side,
+  ): Promise<AiDecisionInputWithDeckCapabilities> {
+    const ownDeckSnapshot = assertRecordAiDeckSnapshotForRuntime(record, side);
+    const controller = record.match.aiControllers?.[side];
+    const difficulty = controller?.difficulty ?? "normal";
+    this.aiRuntimeMatchIds.add(record.match.matchId);
+    const options = {
+      difficulty,
+      profileId:
+        controller?.profileId ?? `${side}-server-ai-v0.9-${difficulty}`,
+      decisionId: `${record.match.matchId}:${state.stateVersion}:${side}`,
+      actionNumber: state.stateVersion,
+      ownDeckSnapshot,
+      expectedDeckSnapshot: aiDeckSnapshotExpectationFor(record, side),
+    };
+    return this.aiInputInWorker
+      ? this.aiDecisionWorkers!.buildInput(
+          createAiDecisionInputJob(state, side, options),
+        )
+      : this.buildAiDecisionInput(state, side, {
+          ...options,
+          chronicle: this.aiChronicle,
+        });
   }
 
   private async chooseMatchAiAction(
@@ -4896,25 +4932,11 @@ export class MultiplayerService {
         this.preparedAiDecisions.delete(record.match.matchId);
         let aiInput: AiDecisionInputWithDeckCapabilities;
         try {
-          const ownDeckSnapshot = assertRecordAiDeckSnapshotForRuntime(
+          aiInput = await this.buildMatchAiInput(
             record,
+            record.gameState,
             activeAiSide,
           );
-          const controller = record.match.aiControllers?.[activeAiSide];
-          aiInput = buildAiDecisionInput(record.gameState, activeAiSide, {
-            difficulty: controller?.difficulty ?? "normal",
-            profileId:
-              controller?.profileId ??
-              `${activeAiSide}-server-ai-v0.9-${controller?.difficulty ?? "normal"}`,
-            decisionId: `${record.match.matchId}:${record.gameState.stateVersion}:${activeAiSide}`,
-            actionNumber: record.gameState.stateVersion,
-            ownDeckSnapshot,
-            expectedDeckSnapshot: aiDeckSnapshotExpectationFor(
-              record,
-              activeAiSide,
-            ),
-            chronicle: this.aiChronicle,
-          });
           this.restoreResidentPlanPortfolioFor(record, aiInput);
         } catch (error) {
           if (isAiDeckSnapshotRuntimeError(error))
@@ -7643,25 +7665,9 @@ export class MultiplayerService {
       decisionInput = structuredClone(prepared.input);
     } else {
       this.preparedAiDecisions.delete(record.match.matchId);
-      const controller = record.match.aiControllers?.[side];
       let input: AiDecisionInputWithDeckCapabilities;
       try {
-        const ownDeckSnapshot = assertRecordAiDeckSnapshotForRuntime(
-          record,
-          side,
-        );
-        this.aiRuntimeMatchIds.add(record.match.matchId);
-        input = this.buildAiDecisionInput(state, side, {
-          difficulty: controller?.difficulty ?? "normal",
-          profileId:
-            controller?.profileId ??
-            `${side}-server-ai-v0.9-${controller?.difficulty ?? "normal"}`,
-          decisionId: `${record.match.matchId}:${state.stateVersion}:${side}`,
-          actionNumber: state.stateVersion,
-          ownDeckSnapshot,
-          expectedDeckSnapshot: aiDeckSnapshotExpectationFor(record, side),
-          chronicle: this.aiChronicle,
-        });
+        input = await this.buildMatchAiInput(record, state, side);
         this.restoreResidentPlanPortfolioFor(record, input);
         decisionInput = input;
       } catch (error) {

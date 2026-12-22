@@ -226,6 +226,11 @@ export class BetaTransport {
       throw new BetaAccessError("beta_new_matches_closed");
   }
 
+  assertAiVsAiOpen() {
+    if (!this.admission.settings().aiVsAiOpen)
+      throw new BetaAccessError("beta_ai_vs_ai_closed");
+  }
+
   lock(accountId: string): () => void {
     if (this.operations.has(accountId))
       throw new BetaAccessError("beta_match_operation_pending");
