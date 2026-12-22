@@ -3,7 +3,7 @@
   "setId": "repeat-intrusion-patterns",
   "imageFormat": "full_card",
   "sourceHashes": {
-    "artworkManifest": "277c1d6be7ad2983cb26026f555ca35a4dd9ed89f54aad072a8c96810a4f5958",
+    "artworkManifest": "b6d92b726e89f37cf84f5d1a507aae8a3f90e8fa6babd6ab8609e4168a95c56a",
     "germanStealthLabel": "db8b111246ba739386500f62f67e2bab20840797ff037bd995c0fa3738e5c8c1",
     "germanOpsLabels": "bf5f29ad330f1bbce94758490194918d83b5c913ce6cd17f46d57a93f31ab5a5",
     "renderer": "bd274decb584b40a203adc9c71aa836fa3653d352a1a34b297286d41a5737293",
@@ -112,11 +112,11 @@
     "repeat_intrusion_patterns_rip-r027": "a56abf99ba7c5af8865fbb4f3ca3e048cba42f45c0b0fa1fd738298cee6a6d48",
     "repeat_intrusion_patterns_rip-r028": "107f50856311260b01cd1315d0e7d9abb433cebce3ace3a12576ed6f05be0cb0",
     "repeat_intrusion_patterns_rip-r030": "01d0da41a32057f5a1d67820c659a739bee0d1cc7a3d19805be4be35d329036f",
-    "repeat_intrusion_patterns_rip-r047": "10d330fee4a701d4246586379726fb28bf13c76a9eae2211c2446e89c63f63ba",
+    "repeat_intrusion_patterns_rip-r047": "c541757a898a7b9b600494f7dfb638c507ee213236332df646eff1cd3d7f2a78",
     "repeat_intrusion_patterns_rip-r050": "388094cdb9bfc5019498c1aef71f33104485a2d409511d2173412348a88cbe9b",
     "repeat_intrusion_patterns_rip-r057": "c2510d00fad8a136ebf70dd8c1fbcad3c052307ceb9173b83216203584db00b9",
     "repeat_intrusion_patterns_rip-r066": "6d804b41ba2fd1634ca16865e4d2ca3ab066e3e0b58b9d81118c3d8a044692bd",
-    "repeat_intrusion_patterns_rip-r069": "990c525aaea06409131555180a9add23574f1ecd3c0624f1e930b66ebe21002d",
+    "repeat_intrusion_patterns_rip-r069": "f7d97a12a88f1f73f5e9ace38cb6eb45326a8dabe5f6db201bb165fcadb7a3f5",
     "repeat_intrusion_patterns_rip-r070": "d0812304fa5986dcd17e792af4ecc6d464c00e8dfd03ec94564147b3fa3f1809",
     "repeat_intrusion_patterns_rip-r071": "884ebd6137e10ce1a910a87302f4270924428de5c7e0b636c0b1e78ea601c0d1",
     "repeat_intrusion_patterns_rip-r072": "363ab6c308bce26751c4ae90ad2f81f409a90f9ffcc259c1cc28e5495c93d3ab",
@@ -2464,16 +2464,16 @@
         "fr": "Angel Gibson, chef de la police"
       },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-de-562eb5c7c5dca87c.webp",
-        "sha256": "562eb5c7c5dca87c570883bf3a8d6e5b5892fe72ee2defe451534ec225615cf8"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-de-e2af1a1996ff82b5.webp",
+        "sha256": "e2af1a1996ff82b59b02ea7479b2f34e038f2c23ec85b125d64fb265d2215057"
       },
       "en": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-en-0c13f47d3da25cad.webp",
-        "sha256": "0c13f47d3da25cadf1e5b33ef932426f08f89ddaf08fa03349f777a672216903"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-en-79616930a0e88937.webp",
+        "sha256": "79616930a0e889376f97134cdf83c180440dd6548210db3e163dee64506d3e35"
       },
       "fr": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-fr-f58a612607ea2d94.webp",
-        "sha256": "f58a612607ea2d94d901bcb8951cf839077f341ac46d972d00b947a435a34c44"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r047-fr-14cd2cf27beb5ea7.webp",
+        "sha256": "14cd2cf27beb5ea76bee38c938b2c9f379a8a1f2db122639750da5aa2358101c"
       }
     },
     {
@@ -2552,16 +2552,16 @@
         "fr": "Thane Kent, ingénieur principal"
       },
       "de": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-de-73c4a9e50e3b525c.webp",
-        "sha256": "73c4a9e50e3b525cb264ac1677008fa031b08732e2a0ff31c77a302b37d237b3"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-de-254ae247e69e9ab0.webp",
+        "sha256": "254ae247e69e9ab07bdb85feb222e2698fa52be9698cd8aa59d30121ae280b5c"
       },
       "en": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-en-b7462ce4cc0d5da2.webp",
-        "sha256": "b7462ce4cc0d5da25758cda6c95c56a00cd797f0d508ebdfb2cebdc95f1d7423"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-en-0e96c73219be0b06.webp",
+        "sha256": "0e96c73219be0b06e2e06bb2eff46f8ac804c850f04ab0b3447de7fead40017b"
       },
       "fr": {
-        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-fr-96f2cbcb87c33103.webp",
-        "sha256": "96f2cbcb87c331032f0545fce414224c354cff3e007a6b9b6ca47ba81797861c"
+        "file": "generated-repeat-intrusion-patterns/repeat_intrusion_patterns_rip-r069-fr-eab561ef7fe22f31.webp",
+        "sha256": "eab561ef7fe22f31dce5cba10191e7c6aeac4f1fdcee521f1f8d257a55d9b3cf"
       }
     },
     {

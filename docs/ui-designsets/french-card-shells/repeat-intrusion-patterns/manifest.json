@@ -1613,11 +1613,11 @@
       "collectorNumber": "RIP-R047",
       "title": "Angel Gibson, chef de la police",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r047.png",
-      "artSHA256": "207c40f3b6bb7bac7f861b3c71c523021be5a2134b13864245fd20679f000cce",
+      "artSHA256": "42a955e2e36d5e3b458432f66bbc73c66591ca289f3246679d022f4f66d6b7e8",
       "frenchRulesSHA256": "0a5a517c22318e7d7e306774ba07a7fa0f0d117da00845bb0cfb07bf5c785e17",
       "printedSpecSHA256": "e4e9a6794b6e3abf72b1ec6b6e448e9b2d370313c4f6122e62850f113e9ca27e",
       "file": "repeat_intrusion_patterns_rip-r047-fr-sans-titre.webp",
-      "sha256": "a71d6aa783aa375addbfddcc851e738e8c684abac77c54ac295b2adfcf53ab96",
+      "sha256": "706c94c908278799647f7d29b440b449d55d7befc4e2b9da4223c6502aff3c9c",
       "ruleFont": 36
     },
     {
@@ -1899,11 +1899,11 @@
       "collectorNumber": "RIP-R069",
       "title": "Thane Kent, ingénieur principal",
       "art": "data/card-assets/repeat-intrusion-patterns/art/repeat_intrusion_patterns_rip-r069.png",
-      "artSHA256": "7212f12acbca3d4dc926af660fa7c2ea2cb5d753f1aa80d13b5ff570e641616f",
+      "artSHA256": "557316bdb8dca93e9b007c759150d9688217f13c31ff501a155593a0ae8d3a0a",
       "frenchRulesSHA256": "266b4f2645b96e1ba51b0551bdeb18327dd7b41e0bc871a0a00e4e31d286cb9c",
       "printedSpecSHA256": "63aae8572bc8dc2e9b35e5807903d27e6dbfd1950a174dcb6ab597f858999371",
       "file": "repeat_intrusion_patterns_rip-r069-fr-sans-titre.webp",
-      "sha256": "f344fafb33957664d7a19c464e99d1b26528c1957943152814d0d86f7867ff5c",
+      "sha256": "e8bc05d17267a117d34bf1df00eacc5150aa0579791ec9aa8785ae1c8997f222",
       "ruleFont": 36
     },
     {
