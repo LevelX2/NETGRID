@@ -726,3 +726,34 @@ test("RIP French quoted spending infinitive uses the action glyph without changi
   assert.equal(ruleTextFromGroups(ruleTextGroups(text,options)),text);
   assert.deepEqual(symbols("Sans dépenser d’action.",options), []);
 });
+
+test("Wartungsfenster marks complete FR game terms, not word parts or names", () => {
+  const text = "Pions Reconstruction, pion Avancement, pions Virus Chaos ; muraille, Sentinelle d’or, antiporteur et Brise‑glaces.";
+  const options = {
+    frenchPrintedTerms: true,
+    frenchMaintenanceWindowTerms: true,
+    cardTypeReferences: ["icebreaker"],
+    cardTitle: "Sentinelle d’or",
+  };
+  const groups = ruleTextGroups(text, options);
+  assert.equal(ruleTextFromGroups(groups), text);
+  const bold = groups.flatMap((group) => group.items)
+    .filter((item) => item.bold).map((item) => item.raw).join(" ");
+  assert.equal(bold, "Pions Reconstruction pion Avancement pions Virus Chaos Brise‑glaces");
+  const baseline = ruleTextGroups("Pions Reconstruction.", { frenchPrintedTerms: true });
+  assert.equal(baseline.flatMap((group) => group.items).some((item) => item.bold), false);
+});
+
+test("Wartungsfenster FR preserves the two options, costs and conditional Trace", () => {
+  const options = { frenchPrintedTerms: true, frenchMaintenanceWindowTerms: true };
+  const text = "Placez 1 marqueur de tension et choisissez 1 option :\n• Le Runner perd 2 crédits.\n• Trace 3, qui donne 1 tag au Runner si elle réussit.";
+  const groups = ruleTextGroups(text, options);
+  assert.equal(ruleTextFromGroups(groups), text);
+  assert.equal(groups.filter((group) => group.leadingWhitespace.includes("\n") && group.raw === "•").length, 2);
+  assert.deepEqual(symbols(text, options), [{symbol:"gridmark",amount:2}]);
+  const bold = groups.flatMap((group) => group.items).filter((item) => item.bold).map((item) => item.raw).join(" ");
+  assert.equal(bold, "marqueur de tension Trace");
+  const cost = "Dépensez une action : Piochez 2 cartes.";
+  assert.deepEqual(symbols(cost, options), [{symbol:"action",amount:1}]);
+  assert.equal(ruleTextFromGroups(ruleTextGroups(cost, options)), cost);
+});

@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Kit de secours",
         rulesText:
-          "Lorsque vous installez ce matériel, placez-y 2 crédits de la banque. Ne les dépensez que pour les actions normales de Maintenance de vos cartes installées. Quand vous devriez subir des dégâts physiques, vous pouvez effacer ce matériel pour prévenir 1 point de ces dégâts. Effacez immédiatement ce matériel dès qu’il ne porte plus de crédits.",
+          "Lorsque vous installez ce matériel, placez-y 2 crédits de la banque. Ne les dépensez que pour les actions normales de Maintenance de vos cartes installées.\nQuand vous devriez subir des dégâts physiques, vous pouvez effacer ce matériel pour prévenir 1 point de ces dégâts.\nEffacez immédiatement ce matériel dès qu’il ne porte plus de crédits.",
       },
       de: {
         title: "Koffer für alle Fälle",

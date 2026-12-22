@@ -32,3 +32,27 @@ node --import tsx scripts/render-french-card-shells.mjs maintenance-window --fin
 ```
 
 Contrôlez les titres longs et les retours à la ligne sur les cartes complètes. Après vérification des images et des empreintes, exécutez `corepack pnpm assets:activate` pour actualiser le catalogue du navigateur.
+
+## Révision typographique et Argus
+
+Cette révision s’applique après les correctifs typographiques français
+d’Originalset, Proteus, Classic, Chrysalid Matrix et Repeat Intrusion
+Patterns. Elle conserve les anciens fichiers sans modification visuelle
+requise. Le manifeste relie également ces fichiers à leurs CardSpecs
+actuelles lorsque seul le hachage de la source a changé.
+
+La révision d’Argus reste séparée dans `../maintenance-window-argus/`.
+Les commandes ci-dessous ne touchent ni les 165 autres cartes ni la
+carte Argus active.
+
+```sh
+node --import tsx scripts/render-french-card-shells.mjs maintenance-window --render-argus
+node --import tsx scripts/render-french-card-shells.mjs maintenance-window --check-argus
+```
+
+Pour composer localement le titre d’Argus en Impact et mettre à jour sa
+référence française active, utilisez ensuite la finition séparée.
+
+```sh
+node --import tsx scripts/render-french-card-shells.mjs maintenance-window --finish-argus
+```

@@ -17,7 +17,7 @@ export const cardSpec = {
       fr: {
         title: "Cycles à louer",
         rulesText:
-          "Au début du tour du Runner, placez 2 crédits de la banque sur Cycles à louer. Après chaque piratage réussi de ce fort, retirez tous les crédits de Cycles à louer. Au début de votre tour, prenez tous les crédits qui s’y trouvent et ajoutez-les à votre réserve.",
+          "Au début du tour du Runner, placez 2 crédits de la banque sur Cycles à louer.\nAprès chaque piratage réussi de ce fort, retirez tous les crédits de Cycles à louer.\nAu début de votre tour, prenez tous les crédits qui s’y trouvent et ajoutez-les à votre réserve.",
         flavorText: "Les minutes sans interruption avaient trouvé preneur.",
       },
       de: {

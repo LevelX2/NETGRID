@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Baie de maintenance",
         rulesText:
-          "1 action : sans pièce de rechange ici, placez-y 1 glace des Archives face visible comme pièce. Elle reste non installée et ses capacités sont inactives.\nSi le Runner franchit la dernière glace de ce fort ou y lance un piratage sans glace, vous pouvez alors installer la pièce au plus près de ce fort, sans action, pour 2 crédits de moins (minimum 0). Le Runner approche cette glace.\nSi cette carte cesse d’être installée, mettez sa pièce restante face visible aux Archives.",
+          "1 action : sans pièce de rechange ici, placez-y 1 glace des Archives face visible comme pièce.\nElle reste non installée et ses capacités sont inactives.\nSi le Runner franchit la dernière glace de ce fort ou y lance un piratage sans glace, vous pouvez alors installer la pièce au plus près de ce fort, sans action, pour 2 crédits de moins (minimum 0). Le Runner approche cette glace.\nSi cette carte cesse d’être installée, mettez sa pièce restante face visible aux Archives.",
       },
       de: {
         title: "Servicebucht",

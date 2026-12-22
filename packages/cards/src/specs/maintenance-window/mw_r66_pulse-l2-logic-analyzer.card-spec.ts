@@ -22,7 +22,7 @@ export const cardSpec = {
       fr: {
         title: "Analyseur logique Pulse L-2",
         rulesText:
-          "1 action + 1 crédit : remplacez la mesure précédente de cette carte en ciblant 1 glace installée. Exposez-la si elle n’est pas rezzée.\nLors du prochain piratage que vous lancez, la cible a −2 en force pour votre première rencontre avec elle. La mesure prend alors fin.\nElle prend aussi fin à la fin de ce piratage, même sans rencontre, ou si cette carte ou la cible quitte le jeu.",
+          "1 action + 1 crédit : remplacez la mesure précédente de cette carte en ciblant 1 glace installée. Exposez-la si elle n’est pas rezzée.\n\nLors du prochain piratage que vous lancez, la cible a −2 en force pour votre première rencontre avec elle. La mesure prend alors fin.\n\nElle prend aussi fin à la fin de ce piratage, même sans rencontre, ou si cette carte ou la cible quitte le jeu.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("measure_ice"),

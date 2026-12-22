@@ -161,6 +161,7 @@ export function ruleTextGroups(
     germanChrysalidMatrixTerms = false,
     germanRipTerms = false,
     frenchPrintedTerms = false,
+    frenchMaintenanceWindowTerms = false,
     frenchLiteralExtraAction = false,
     frenchTraceFormula = false,
     frenchInfinitiveCost = false,
@@ -205,9 +206,24 @@ export function ruleTextGroups(
     for (const match of text.matchAll(
       /(?<=(?:gagnez|gagner|renonce à|consacr[ée]|consacrer|consacrant|dépens[ée]|dépensez|dépensant)[ \u00a0\u202f])(?:une[ \u00a0\u202f]action|deux[ \u00a0\u202f]actions)(?![\p{L}\p{N}_])/giu,
     ))
-      if (!frenchLiteralExtraAction ||
-          !/^[ \u00a0\u202f]+supplémentaire(?![\p{L}\p{N}_])/iu.test(text.slice(match.index+match[0].length)))
+      if (
+        !frenchLiteralExtraAction ||
+        !/^[ \u00a0\u202f]+supplémentaire(?![\p{L}\p{N}_])/iu.test(
+          text.slice(match.index + match[0].length),
+        )
+      ) {
+        // The bare heading matcher also sees « action : » inside a
+        // quantified French cost. Keep only the complete cost span.
+        if (frenchMaintenanceWindowTerms) {
+          const bareHeading = matches.findIndex(
+            (entry) =>
+              /^action$/iu.test(entry.raw) &&
+              entry.index === match.index + match[0].length - entry.raw.length,
+          );
+          if (bareHeading >= 0) matches.splice(bareHeading, 1);
+        }
         matches.push({ index: match.index, raw: match[0] });
+      }
   }
   if (frenchPrintedTerms && frenchInfinitiveCost) {
     for (const match of text.matchAll(/(?<=dépenser[ \u00a0\u202f])une[ \u00a0\u202f]action(?![\p{L}\p{N}_])/giu))
@@ -357,8 +373,13 @@ export function ruleTextGroups(
     /(?<![\p{L}\p{N}_])(?:Tarnung|Auffällig|Kontakt(?:e|en|s)?|Icebreakern)(?![\p{L}\p{N}_])/giu;
   const ripTerms =
     /(?<![\p{L}\p{N}_])(?:Tarnung|Auffällig(?:e[nmrs]?)?|Killern)(?![\p{L}\p{N}_])/giu;
+  const frenchMaintenanceWindowCounters =
+    /(?<![\p{L}\p{N}_])pions?\s+(?:Reconstruction|Avancement|Virus\s+Chaos)(?![\p{L}\p{N}_])/giu;
   const emphasisMatches = [
     ...text.matchAll(mechanicCounters),
+    ...(frenchPrintedTerms && frenchMaintenanceWindowTerms
+      ? text.matchAll(frenchMaintenanceWindowCounters)
+      : []),
     ...text.matchAll(emphasis),
     ...(germanMaintenanceWindowTerms ? text.matchAll(germanTerms) : []),
     ...(germanChrysalidMatrixTerms ? text.matchAll(chrysalidTerms) : []),
