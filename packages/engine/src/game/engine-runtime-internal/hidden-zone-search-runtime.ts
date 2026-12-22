@@ -48,13 +48,14 @@ export function createHiddenZoneSearchRuntime(
         trashRunnerInstalledCardToHeap: (cardId) =>
           deps.trashRunnerInstalledCardToHeap(state, cardId),
       },
-      queueFoundGripInstall: (sourceCardId, targetCardIds, filter) =>
+      queueFoundGripInstall: (sourceCardId, targetCardIds, filter, chronicle) =>
         queueFoundGripInstall(
           state,
           legalAction,
           sourceCardId,
           targetCardIds,
           filter,
+          chronicle,
         ),
       shuffleRunnerStack: (purpose) => shuffleRunnerStack(state, purpose),
       trashRunnerInstalledCardWithPrevention: (cardId, sourceDefinitionId) => {

@@ -23,6 +23,8 @@ export type ChronicleVisibility = "public" | "side" | "redacted" | "system";
 export type ChronicleIcon = "discard";
 
 export type ChronicleContext = {
+  sequenceOpeningCredits?: number | undefined;
+  sequencePresentation?: import("./chronicle-sequences").ChronicleSequencePresentation | undefined;
   side: Side;
   translate?: ChronicleTranslate;
   cardPresentationsById?: PublicCardPresentationsById;
@@ -65,6 +67,8 @@ export type ChronicleItem = {
   actionUse?: ChronicleActionUse;
   title: string;
   description?: string;
+  /** Keep a rendered public supplement when the sequence replaces this primary action. */
+  retainSequenceSupplement?: true;
   chips: string[];
   cardDefinitionId?: CardDefinitionId;
   cardTitle?: string;
@@ -85,6 +89,7 @@ export type ChronicleEventProjectionPlan = {
   suppressedEventIds: ReadonlySet<MatchEventId>;
   actionUseByEventId: Record<MatchEventId, ChronicleActionUse>;
   eventOverridesById: Record<MatchEventId, PublicGameEvent>;
+  sequences: ReturnType<typeof import("./chronicle-sequences").projectChronicleSequences>;
 };
 
 export const CHRONICLE_CATEGORY_LABELS: Record<ChronicleCategory, string> = {

@@ -5,6 +5,23 @@ Fehlermeldung feststellen. Der Pflichtcheck `Test suite` ist nur grün,
 wenn alle Pakettestgruppen erfolgreich waren. Sein roter Status ist keine
 zusätzliche Fehlerursache.
 
+## Große Prüfläufe manuell starten
+
+`NETGRID CI` wird über **Actions → NETGRID CI → Run workflow** gestartet.
+Den zu prüfenden Branch auswählen, etwa einen `codex/dot-…`-Arbeitsbranch.
+Pushes und Pull Requests starten diesen vollständigen Lauf nicht automatisch.
+Geprüft wird der beim Start gewählte Commit; spätere Pushes ersetzen diesen
+Stand nicht. Ein weiterer manueller Start desselben Workflows auf derselben
+Ref kann den bisherigen Lauf gemäß seiner Concurrency-Regel abbrechen.
+
+Der nächtliche Zeitplan bleibt erhalten und verwendet dieselben Prüfungen
+über `workflow_call`. Signierte Linux-/Windows-Updatepakete entstehen weiter
+nur nach erfolgreichem manuellen CI-Lauf auf dem geschützten `main`.
+Ein manueller Lauf auf einem Arbeitsbranch prüft den Code und veröffentlicht
+keine Updatepakete. Lokale Rückgaben werden vorher gezielt nach den
+[Testregeln](testing.md) geprüft. Ein PR-Kommentar oder ein Dot-Zwischenstand
+erteilt keine Freigabe zum Start eines großen Prüflaufs.
+
 ## CodeQL und Dependabot prüfen
 
 Bei einer Warnung die gemeldete Commit-ID und den vollständigen Datenfluss

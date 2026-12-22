@@ -1,3 +1,4 @@
+import { writeSearchInstallChronicle } from "./revealed-search-install-chronicle";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
 import type {
@@ -218,6 +219,9 @@ export function startSearchStackToGripActivation(
       };
     }),
   });
+  if (input.installFoundCard && input.revealToCorp)
+    writeSearchInstallChronicle(host.legalAction, input.sourceDefinitionId,
+      { originStateVersion: host.state.pendingChoice.stateVersion, nextStep: 0, revealed: [] }, "searching");
   const payload = buildSearchStackToGripPayload({
     sourceDefinitionId: input.sourceDefinitionId,
     filter: input.filter,

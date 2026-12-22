@@ -79,7 +79,11 @@ it.each([
         { ...c, title: c.localizations?.[locale]?.title ?? c.title },
       ]),
     );
-    function chronicle(events: PublicGameEvent[], side: "corp" | "runner") {
+    function chronicle(
+      events: PublicGameEvent[],
+      side: "corp" | "runner",
+      mode: "simple" | "full" = "full",
+    ) {
       return renderToStaticMarkup(
         <IntlProvider locale={locale} messages={messages} timeZone="UTC">
           <ChroniclePanel
@@ -88,7 +92,7 @@ it.each([
             cardDetailsById={{}}
             cardPresentationsById={cards}
             displayMode="text-card"
-            detailMode="full"
+            detailMode={mode}
             cardLanguage={locale}
             onFocusCard={() => {}}
           />
@@ -119,10 +123,18 @@ it.each([
       const amount = count === 0 ? empty : count === 1 ? singular : plural;
       const opening = getPlayerView(choosing, "runner").publicEvents.at(-1)!;
       expect(opening.publicPayload).toMatchObject({
-        discardPriceHqValue: 5,
-        discardPriceHqCount: count,
+        chronicleSequence: {
+          source: angelGibsonId,
+          family: "paid_hq_review",
+          role: count ? "start" : "single",
+          status: count ? "open" : "completed",
+          data: { printedPrice: 5, count },
+        },
       });
-      expect(chronicle([opening], "runner")).toContain(amount);
+      for (const side of ["corp", "runner"] as const)
+        for (const mode of ["simple", "full"] as const) {
+          expect(chronicle([opening], side, mode)).toContain(amount);
+        }
       expect(getPlayerView(choosing, "runner").pendingChoice).toBeUndefined();
 
       let finished = choosing;
@@ -154,27 +166,35 @@ it.each([
       }
       expect(finished.pendingChoice).toBeUndefined();
       expect(finished.corp.hq).toEqual(f.before.corp.hq);
-      expect(
-        replayEvents(
-          f.before,
-          finished.eventLog.slice(f.before.eventLog.length),
-        ).actualFinalStateHash,
-      ).toBe(hashState(finished));
+      const replay = replayEvents(
+        f.before,
+        finished.eventLog.slice(f.before.eventLog.length),
+      );
+      expect(replay.ok).toBe(true);
+      if (!replay.ok) throw Error("Angel Gibson replay failed");
+      expect(replay.actualFinalStateHash).toBe(hashState(finished));
       for (const side of ["corp", "runner"] as const) {
         const last = getPlayerView(finished, side).publicEvents.slice(
           count ? -3 : -1,
         );
-        const html = chronicle(last, side);
-        expect(html).toContain(cards[angelGibsonId]!.title);
-        expect(html).toContain(cards[thaneKent.definitionId]!.title);
-        expect(html).toContain(price);
-        expect(html.split(amount)).toHaveLength(2);
-        expect(html).not.toContain(shown);
-        for (const id of targetCards)
-          expect(html).not.toContain(cards[id]!.title);
+        expect(
+          getPlayerView(replay.state, side).publicEvents.slice(count ? -3 : -1),
+        ).toEqual(last);
+        for (const mode of ["simple", "full"] as const) {
+          const html = chronicle(last, side, mode);
+          expect(html).toContain(cards[angelGibsonId]!.title);
+          expect(html).toContain(cards[thaneKent.definitionId]!.title);
+          expect(html).toContain(price);
+          expect(html.split(amount)).toHaveLength(2);
+          expect(html).not.toContain(shown);
+          for (const id of targetCards)
+            expect(html).not.toContain(cards[id]!.title);
+        }
         if (count) {
           expect(
-            last.map((event) => event.publicPayload.discardPriceHqStage),
+            last.map(
+              (event) => event.publicPayload.chronicleSequence?.data.phase,
+            ),
           ).toEqual(["choose", "shown", "done"]);
           const plan = chronicleEventProjectionPlan(last);
           expect(plan.suppressedEventIds).toEqual(
@@ -184,22 +204,35 @@ it.each([
           expect(plan.actionUseByEventId[last[2]!.eventId]).toEqual(
             plan.actionUseByEventId[last[0]!.eventId],
           );
-          // Do not infer identity or fold across an unobserved event.
+          // A missing producer step may not appear as a successful review.
           expect(
             chronicleEventProjectionPlan([last[0]!, last[2]!])
               .suppressedEventIds.size,
           ).toBe(0);
+          const receipt = last[2]!.publicPayload.chronicleSequence;
+          if (receipt?.family !== "paid_hq_review")
+            throw Error("missing Angel Gibson receipt");
           const wrongPrice = {
             ...last[2]!,
             publicPayload: {
               ...last[2]!.publicPayload,
-              discardPriceHqValue: 7,
+              chronicleSequence: {
+                ...receipt,
+                data: { ...receipt.data, printedPrice: 7 },
+              },
             },
           };
           expect(
             chronicleEventProjectionPlan([last[0]!, last[1]!, wrongPrice])
-              .suppressedEventIds.size,
-          ).toBe(0);
+              .sequences.diagnostics,
+          ).toContainEqual({
+            eventId: last[2]!.eventId,
+            code: "binding_mismatch",
+          });
+          expect(
+            chronicleEventProjectionPlan(last.slice(-1)).sequences
+              .presentationByEventId[last[2]!.eventId],
+          ).toBe("incomplete");
         }
       }
     }

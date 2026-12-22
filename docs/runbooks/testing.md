@@ -41,7 +41,8 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
   [GitHub-CI](../../.github/workflows/ci.yml) wird gezielt über **Run workflow**
   gestartet. Auf dem geschützten `main` folgen auf erfolgreiche Prüfungen
   Linux- und Windows-Pakete und das signierte Entwicklungsmanifest.
-  Pull Requests nach `main` führen weiterhin die Prüfungen aus.
+  Auch Pull Requests starten keinen automatischen Gesamtlauf. Für einen
+  Arbeitsbranch den gewünschten Stand im manuellen Workflow auswählen.
   Der [Nachtlauf](../../.github/workflows/nightly.yml) behält seinen Zeitplan,
   dieselben Paket- und Root-Tests sowie Build, E2E und Zusatzprüfungen. Auch
   ein manueller Nachtlauf erstellt keine signierten Updatepakete.

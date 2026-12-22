@@ -19,7 +19,11 @@ import type {
   ChronicleIcon,
   ChronicleVisibility,
 } from "./types";
-import type { PublicGameEvent, Side } from "@netgrid/shared";
+import {
+  readPublicChronicleSequence,
+  type PublicGameEvent,
+  type Side,
+} from "@netgrid/shared";
 import {
   stringValue,
   sideValue,
@@ -40,7 +44,7 @@ import {
 } from "./localized-choice";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { formatSemanticChronicleEffect } from "./localized-effect";
-import { discardPriceHqChronicle } from "./chronicle-discard-price-hq";
+import { formatChronicleSequence } from "./chronicle-sequence-format";
 import { hqOperationReviewChronicle } from "./chronicle-hq-operation-review";
 import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
@@ -1114,8 +1118,22 @@ export function formatSemanticChronicleEvent(
   if (hostedOperation.cleanup.length)
     result.title += " " + hostedOperation.cleanup.join(" ");
 
-  const paidHqReview = discardPriceHqChronicle(event, context);
-  if (paidHqReview) result.title = paidHqReview;
+  const sequence = formatChronicleSequence(event, context);
+  if (sequence) {
+    result.title = sequence.replacesAction
+      ? sequence.text
+      : `${result.title} ${sequence.text}`;
+  }
+  const sequenceReceipt = readPublicChronicleSequence(
+    payload.chronicleSequence,
+  );
+  const sequenceNarration =
+    sequenceReceipt?.replacesAction &&
+    context.sequencePresentation === "replaced_step"
+      ? { kind: "replaced" as const, receipt: sequenceReceipt }
+      : sequenceReceipt && sequence?.replacesAction
+        ? { kind: "summary" as const, receipt: sequenceReceipt }
+        : undefined;
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -1124,6 +1142,7 @@ export function formatSemanticChronicleEvent(
     {
       viewerSide: side,
       actorSubject: subject,
+      ...(sequenceNarration ? { sequenceNarration } : {}),
       rezPaymentPresentedInTitle: runRezSurcharge !== undefined,
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
@@ -1133,7 +1152,8 @@ export function formatSemanticChronicleEvent(
                 mergedEffects.every((e) => e.kind === "draw_cards"))))) &&
         !explicitTitle &&
         !publicityTitle &&
-        !detail?.title,
+        !detail?.title &&
+        !sequence?.replacesAction,
     },
   );
   if (payload.corpDrawFromBottom === true)

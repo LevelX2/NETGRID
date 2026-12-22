@@ -32,7 +32,7 @@ import { SOCIAL_ENGINEERING_ID } from "./card-ids";
 import { isDiscardPhaseResolution } from "./grouping";
 import { formatActionUse } from "./action-use";
 import { chronicleChoiceProgressProjection } from "./chronicle-choice-progress";
-import { isCompletedDiscardPriceHqReview } from "./chronicle-discard-price-hq";
+import { projectChronicleSequences } from "./chronicle-sequences";
 
 const EMPTY_EVENT_ID_SET: ReadonlySet<MatchEventId> = new Set();
 
@@ -122,10 +122,10 @@ export function shouldSuppressChronicleEventItem(
   projectionSuppressedEventIds: ReadonlySet<MatchEventId> = EMPTY_EVENT_ID_SET,
 ): boolean {
   const payload = event.publicPayload ?? {};
-  if (isCardDefinitionId(payload.discardPriceHqSource))
-    return projectionSuppressedEventIds.has(event.eventId);
   // HQ identities stay actor-only, but these dedicated Engine receipts contain
   // only public counts and the printed event source.
+  if (payload.chronicleSequence !== undefined)
+    return projectionSuppressedEventIds.has(event.eventId);
   if (
     isCardDefinitionId(payload.hqOperationReviewSource) ||
     (isCardDefinitionId(payload.rootSupportSourceDefinitionId) &&
@@ -581,25 +581,24 @@ export function chronicleEventProjectionPlan(
   events: PublicGameEvent[],
   translate?: ChronicleTranslate,
 ): ChronicleEventProjectionPlan {
-  const actionUseByEventId = chronicleActionUseByEventId(events, translate);
+  const verifiedDeliveries = new Map<MatchEventId, PublicGameEvent>();
+  for (const event of events)
+    if (!verifiedDeliveries.has(event.eventId)) verifiedDeliveries.set(event.eventId, event);
+  const once = [...verifiedDeliveries.values()];
+  const actionUseByEventId = chronicleActionUseByEventId(once, translate);
   const pendingSingleExposeActivations = new Map<string, PublicGameEvent[]>();
   const { eventOverridesById, supersededByEventId } =
-    chronicleChoiceProgressProjection(events);
-  const suppressedEventIds = new Set<MatchEventId>();
+    chronicleChoiceProgressProjection(once);
+  const sequences = projectChronicleSequences(events);
+  const suppressedEventIds = new Set(sequences.replacedActionEventIds);
+  for (const event of events) {
+    const anchor = sequences.anchorByEventId[event.eventId];
+    if (anchor !== undefined && actionUseByEventId[anchor])
+      actionUseByEventId[event.eventId] = actionUseByEventId[anchor];
+  }
 
-  for (const [index, event] of events.entries()) {
-    const previous = events[index - 1];
-    const reviewOpening = events[index - 2];
-    if (
-      reviewOpening &&
-      previous &&
-      isCompletedDiscardPriceHqReview(reviewOpening, previous, event)
-    ) {
-      suppressedEventIds.add(reviewOpening.eventId);
-      suppressedEventIds.add(previous.eventId);
-      const actionUse = actionUseByEventId[reviewOpening.eventId];
-      if (actionUse) actionUseByEventId[event.eventId] = actionUse;
-    }
+  for (const [index, event] of once.entries()) {
+    const previous = once[index - 1];
     if (
       previous &&
       (supersededByEventId[previous.eventId] === event.eventId ||
@@ -639,7 +638,7 @@ export function chronicleEventProjectionPlan(
     actionUseByEventId[event.eventId] = actionUse;
   }
 
-  return { suppressedEventIds, actionUseByEventId, eventOverridesById };
+  return { suppressedEventIds, actionUseByEventId, eventOverridesById, sequences };
 }
 
 function isSupersededDrawInstallProgress(

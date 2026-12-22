@@ -118,8 +118,7 @@ it.each([0, 1, 2])(
       for (const side of ["corp", "runner"] as const)
         for (const e of getPlayerView(disclosed, side).publicEvents.slice(-2)) {
           expect(e.publicPayload).toMatchObject({
-            discardPriceHqSource: angelGibsonId,
-            discardPriceHqCount: 5,
+            chronicleSequence: { source: angelGibsonId, family: "paid_hq_review", data: { count: 5 } },
           });
           for (const id of f.targetIds)
             expect(JSON.stringify(e)).not.toContain(id);
@@ -223,8 +222,9 @@ it("still spends the click and five-cost card when HQ is empty", () => {
   expect(
     getPlayerView(next, "corp").publicEvents.at(-1)?.publicPayload,
   ).toMatchObject({
-    discardPriceHqCount: 0,
-    discardPriceHqValue: 5,
-    discardPriceHqStage: "empty",
+    chronicleSequence: {
+      role: "single", status: "completed", family: "paid_hq_review",
+      data: { count: 0, printedPrice: 5, phase: "empty" },
+    },
   });
 });

@@ -1,6 +1,5 @@
 import { INVESTMENT_FIRM_ID } from "./card-ids";
 import { publicCardTitle } from "../../cards/public-card-presentation";
-import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
 import type { ChronicleDetail } from "./detail-types";
 import type { EventDetailContext } from "./event-detail-context";
 
@@ -53,46 +52,7 @@ export function resolvedChoiceDetail({
       parts.push(t("details.searchPrivate", { count: summary.count }));
     }
     if (summary.shuffled) parts.push(t("details.searchShuffled"));
-    if (p.drawInstallFromSearch) {
-      const count = p.trashedCount;
-      if (typeof count === "number" && count > 0) {
-        const targets = cardDefinitionIdsFromCsv(p.trashedCardDefinitionIds);
-        if (targets.length !== count)
-          throw Error("chronicle_draw_install_memory_result_missing");
-        parts.push(
-          t("details.muTrashed", {
-            cards: targets.map(title).join(", "),
-            count,
-          }),
-        );
-      }
-      switch (p.drawInstallStatus) {
-        case "installed":
-          if (typeof p.drawInstallCredits !== "number")
-            throw Error("chronicle_search_install_price_missing");
-          parts.push(
-            (summary.targets
-              ? title(p.drawInstallTargetDefinitionId) + " "
-              : "") +
-              t("details.searchInstalled", { credits: p.drawInstallCredits }),
-          );
-          break;
-        case "offered":
-          parts.push(t("details.searchOffered"));
-          break;
-        case "declined":
-          parts.push(t("details.searchKept"));
-          break;
-        case "unavailable":
-          parts.push(t("details.searchUnavailable"));
-          break;
-        case "installing":
-          parts.push(t("details.searchInstalling"));
-          break;
-        default:
-          throw Error("chronicle_search_install_status_missing");
-      }
-    }
+
   } else if (summary.kind === "recovery") {
     const cost = p.accessRecoveryCreditsPaid;
     if (typeof cost !== "number")

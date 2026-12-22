@@ -693,36 +693,12 @@ function projectSearch({
   action,
   same,
   source,
-  current,
   replace,
   payment,
 }: ChoicePair) {
-  const prior = current.choiceSummary;
-  if (
-    prior?.kind === "search" &&
-    prior.target !== undefined &&
-    p.drawInstallFromSearch === true &&
-    q.drawInstallFromSearch === true &&
-    (p.drawInstallStatus === "offered" ||
-      p.drawInstallStatus === "installing") &&
-    same("drawInstallSourceDefinitionId") &&
-    prior.source === q.drawInstallSourceDefinitionId &&
-    (q.drawInstallStatus === "declined" ||
-      q.drawInstallStatus === "installing" ||
-      (q.drawInstallStatus === "installed" &&
-        (prior.targets ?? [prior.target]).includes(
-          Number(q.drawInstallTargetDefinitionId),
-        ) &&
-        quantity(q.drawInstallCredits))) &&
-    (q.drawInstallTargetDefinitionId === undefined ||
-      (prior.targets ?? [prior.target]).includes(
-        Number(q.drawInstallTargetDefinitionId),
-      ))
-  )
-    return replace(prior, {
-      publicRevealDefinitionId: prior.target,
-      cardDefinitionId: prior.source,
-    });
+  // Producer-bound public search/install uses the shared sequence projection.
+  if (p.chronicleSequence?.family === "revealed_search_install" ||
+      q.chronicleSequence?.family === "revealed_search_install") return;
 
   if (
     !source ||
@@ -749,11 +725,8 @@ function projectSearch({
     q.searchedZone === (heap ? "runner_heap" : "runner_stack") &&
     quantity(q.selectedCount) &&
     q.selectedCount === q.movedCardCount &&
-    (q.selectedCount <= 1 ||
-      (q.drawInstallFromSearch === true && q.publicRevealKind === "reveal")) &&
-    typeof q.shufflePerformed === "boolean" &&
-    (!q.drawInstallFromSearch ||
-      q.drawInstallSourceDefinitionId === p.sourceDefinitionId)
+    q.selectedCount <= 1 &&
+    typeof q.shufflePerformed === "boolean"
   ) {
     const target = q.publicRevealDefinitionId;
     const targets = cardDefinitionIdsFromCsv(q.publicRevealDefinitionIds);

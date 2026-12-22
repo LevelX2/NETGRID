@@ -1,3 +1,4 @@
+import { writeSearchInstallChronicle, type SearchInstallChronicleCursor } from "./revealed-search-install-chronicle";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import {
@@ -98,6 +99,7 @@ export type HiddenZoneSearchChoiceHandlerHost = {
     sourceCardId: CardInstanceId,
     targetCardIds: CardInstanceId[],
     filter: import("@netgrid/shared").CardToGripSearchFilter,
+    chronicle?: SearchInstallChronicleCursor,
   ) => void;
   shuffleRunnerStack: (purpose: RandomPurpose) => void;
   trashRunnerInstalledCardWithPrevention: (
@@ -886,6 +888,14 @@ function handleCardImplementationSearchToGripChoice(
       ? { searchFilter: selection.filter }
       : {}),
   };
+  const chronicle = choice.cardSearchPresentation?.installFoundCard &&
+    selection.revealToCorp && selection.shuffleNeeded
+    ? { originStateVersion: choice.stateVersion, nextStep: 1,
+        revealed: move.results.map((result) => result.selectedCardDefinitionId) }
+    : undefined;
+  if (chronicle)
+    writeSearchInstallChronicle(host.legalAction, selection.sourceDefinitionId, chronicle,
+      chronicle.revealed.length ? "found" : "empty");
   if (
     choice.cardSearchPresentation?.installFoundCard &&
     selection.selectedCardIds.length
@@ -896,6 +906,7 @@ function handleCardImplementationSearchToGripChoice(
       selection.sourceCardId,
       [...selection.selectedCardIds],
       selection.filter,
+      chronicle,
     );
   }
   return {
