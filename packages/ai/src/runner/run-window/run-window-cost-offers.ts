@@ -3,6 +3,7 @@ import {
   type AiDecisionInput,
   type RunnerPaymentWindowId,
 } from "@netgrid/shared";
+import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type {
@@ -361,6 +362,66 @@ export function currentBoundRunnerCoveragePaymentPreparation(
       ...funding,
       stateVersion: input.playerView.stateVersion,
     },
+  };
+}
+
+/** The payment window hides normal actions but does not choose a new
+ * strategic owner for an already selected, side-safe draw for an answer. */
+export function currentBoundRunnerCoveragePaymentDraw(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+): RunnerCoverageGapSignal | undefined {
+  const action = currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.rig_and_coverage",
+  );
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  const executor = previous?.instances.find(
+    (entry) => entry.instanceId === pending?.executorInstanceId,
+  );
+  const state = executor?.moduleState as
+    | { kind?: string; phase?: string; gap?: RunnerCoverageGapSignal }
+    | undefined;
+  const gap = state?.gap;
+  if (
+    action?.type !== "play_event" ||
+    (runnerDrawProjectionFor(action)?.projectedGrossDrawCount ?? 0) <= 0 ||
+    !pending ||
+    pending.rootPlanInstanceId !== pending.executorInstanceId ||
+    state?.kind !== "coverage" ||
+    state.phase !== "draw_for_answer" ||
+    !gap ||
+    !gap.deckHasAnswer ||
+    gap.answerInHand ||
+    gap.requesterPlanInstanceId !== undefined ||
+    !isRunnerBreakerCoverageRole(gap.requiredRole) ||
+    pending.sourceStepId !==
+      `${pending.executorInstanceId}:find:${gap.requiredRole}` ||
+    !gap.drawForAnswerActionIds.includes(action.actionId) ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.known &&
+        card.type === "event" &&
+        card.instanceId === action.source,
+    )
+  )
+    return;
+  // The resident purpose survives; alternative action IDs and quotes from
+  // the old ordinary action window do not.
+  return {
+    gapId: gap.gapId,
+    requiredRole: gap.requiredRole,
+    ...(gap.needKind ? { needKind: gap.needKind } : {}),
+    ...(gap.targetServerId ? { targetServerId: gap.targetServerId } : {}),
+    priorityClass: gap.priorityClass,
+    evidenceCode: gap.evidenceCode,
+    deckHasAnswer: true,
+    answerInHand: false,
+    fundingActionIds: [],
+    directSearchActionIds: [],
+    searchEngineSetupActionIds: [],
+    drawForAnswerActionIds: [action.actionId],
   };
 }
 

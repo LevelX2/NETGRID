@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-21
+Stand: 2026-12-22
 
 ## Deckleistung
 
@@ -30,6 +30,18 @@ Fehlerpakete als P3 im Netgrid-Space einreihen. Vor neuen Dot-Übergaben pusht
 sie den geprüften `main`-Stand regulär nach `origin/main` und bindet den
 Auftrag an den verifizierten GitHub-Commit. Erfolgreiche Starts bleiben
 erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
+
+Die erste lokale Abnahme des Zufall-12-Patches ist abgeschlossen: gebundene
+Coverage-Ziehfortsetzung, Hardwarekostenprüfung vor Ziehzulassung,
+Startzugquellen und explizit unbekannte Wirkung einer Rez-Sortenwahl.
+Commit `e7dd7a92cf` ist mit 84 gezielten Tests, begrenzter strikter
+Typprüfung und Strukturprüfungen abgenommen und auf GitHub verfügbar.
+Zehn der zwölf Originalfehlstarts sind regulär nachgespielt und gewertet.
+Nur `b6-r3-c6` und `b9-r3-c1` bleiben beim bestehenden
+[Dot-Auftrag](https://chatgpt.com/space/page_8c0577d49ca88191b24fe00f6f6abee7)
+als Nacharbeit auf P2 offen. Erfolgreiche Starts werden nicht wiederholt.
+Der datierte lokale Betreuungsbericht liegt unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-22/Bericht.md`.
 
 ## Lernende Corporation
 

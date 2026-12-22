@@ -110,6 +110,7 @@ import { uniqueBy } from "../collection";
 import { runnerRunFundingParentHasCurrentNeed } from "../../plans/runner-funding-parent";
 import { runnerDelegatedFundingActionIds } from "./runner-dispositions";
 import {
+  currentBoundRunnerCoveragePaymentDraw,
   currentBoundRunnerCoveragePaymentInstall,
   currentBoundRunnerCoveragePaymentPreparation,
   currentBoundRunnerCentralPaymentInstall,
@@ -744,14 +745,15 @@ export function prepareRunnerDomain(
         protectedCreditBanks,
         handDevelopment,
       );
-      const pendingCoveragePreparation =
-        currentBoundRunnerCoveragePaymentPreparation(input, previous);
-      const fundedCoverageGaps = pendingCoveragePreparation
+      const pendingCoverageAcquisition =
+        currentBoundRunnerCoveragePaymentPreparation(input, previous) ??
+        currentBoundRunnerCoveragePaymentDraw(input, previous);
+      const fundedCoverageGaps = pendingCoverageAcquisition
         ? [
             ...coverageBankSupport.coverageGaps.filter(
-              (gap) => gap.gapId !== pendingCoveragePreparation.gapId,
+              (gap) => gap.gapId !== pendingCoverageAcquisition.gapId,
             ),
-            pendingCoveragePreparation,
+            pendingCoverageAcquisition,
           ]
         : coverageBankSupport.coverageGaps;
       // Only a bound bank executor can displace the last-chance Central route.

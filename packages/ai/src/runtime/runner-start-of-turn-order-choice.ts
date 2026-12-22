@@ -26,6 +26,8 @@ type BoundStartOfTurnOption = {
     | "hosted_credit_setup"
     | "hardware_reserve_roll"
     | "connection_upkeep"
+    | "territory_upkeep"
+    | "private_rd_inspection"
     | "optional_installed_card_conversion"
     | "reserve_install"
     | "grip_install"
@@ -121,6 +123,33 @@ function boundStartOfTurnOption(
       optionId: option.id,
       sourceCardInstanceId: source.instanceId,
     };
+    const territory = engine?.runnerTerritory;
+    const upkeepCredits = territory?.upkeepCredits;
+    if (
+      source.type === "resource" &&
+      territory?.kind === "replace_older_territories" &&
+      typeof upkeepCredits === "number" &&
+      Number.isSafeInteger(upkeepCredits) &&
+      upkeepCredits > 0
+    ) {
+      // The order only opens pay-or-trash; it is not a fixed loss.
+      return {
+        ...binding,
+        orderClass: "territory_upkeep",
+        amount: upkeepCredits,
+      };
+    }
+    const inspection = engine?.runnerStartPrivateInspection;
+    if (
+      source.type === "resource" &&
+      inspection?.kind === "look_corp_rd_per_source" &&
+      inspection.visibility === "hidden_info_barrier" &&
+      inspection.cardsPerSource === 1 &&
+      inspection.corpShuffleCreditCost === 1
+    ) {
+      // Neither the private cards nor the Corp's shuffle choice is known yet.
+      return { ...binding, orderClass: "private_rd_inspection", amount: 0 };
+    }
     if (runnerStartOfTurnAlternatingHostedCredit(source.definitionId)) {
       const current = source.counters?.bit ?? 0;
       if (!Number.isSafeInteger(current) || current < 0) return undefined;
@@ -235,6 +264,10 @@ function startOfTurnOrderRank(
   if (orderClass === "reserve_install") return 1.5;
   if (orderClass === "grip_install") return 1.25;
   if (orderClass === "connection_upkeep") return 1.125;
+  // Gain available information before a discretionary upkeep decision, but
+  // preserve the priority of guaranteed credit income over both.
+  if (orderClass === "private_rd_inspection") return 1.875;
+  if (orderClass === "territory_upkeep") return 0.5;
   // Credit losses resolve before gains. The order is neutral while sufficient
   // credits exist and strictly better for the Runner at the zero-credit floor.
   return orderClass === "random_effect"

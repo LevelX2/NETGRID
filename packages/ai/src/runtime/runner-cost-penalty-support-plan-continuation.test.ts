@@ -1,3 +1,4 @@
+import { runnerCoverageOwnedActionIds } from "../runner/rig-coverage/coverage-actions";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import {
   instantiatePlanProposal,
@@ -15,6 +16,7 @@ import {
 } from "../runner/run-window/run-window-cost-continuation";
 
 import {
+  currentBoundRunnerCoveragePaymentDraw,
   currentBoundRunnerCoveragePaymentInstall,
   currentBoundRunnerCoveragePaymentPreparation,
   currentBoundRunnerCentralPaymentInstall,
@@ -318,6 +320,105 @@ describe("Runner cost/penalty support plan continuation", () => {
           leafPlanInstanceId: previousChild.instanceId,
         },
       });
+    },
+  );
+
+  it.each([
+    "current",
+    "wrong_step",
+    "wrong_window",
+    "wrong_role",
+    "source_missing",
+    "stale_offer",
+    "not_draw",
+    "not_bound",
+    "missing_open_event",
+  ] as const)(
+    "reoffers only the exact payable Coverage draw before fresh Development discovery: %s",
+    (variant) => {
+      const action = continuedPaymentAction(91, "runner.play.original");
+      action.payload = {
+        ...action.payload,
+        effectKind: "gain_credits",
+        runnerCostPenaltySupportWindowId: variant === "wrong_window" ? 92 : 91,
+        runnerDrawProjectionSchemaVersion: "runner-draw-projection-v1",
+        projectedGrossDrawCount: variant === "not_draw" ? 0 : 2,
+        projectedPostDrawDispositionCount: 0,
+        projectedNetHandDelta: variant === "not_draw" ? 0 : 2,
+        visibleDrawTaxSourceCount: 0,
+      };
+      if (variant === "stale_offer") action.expiresAtStateVersion = 90;
+      const current = input(91, [action, supportAction(91, action.actionId)]);
+      current.playerView.own.gripOrHq =
+        variant === "source_missing"
+          ? []
+          : ([
+              { instanceId: action.source, known: true, type: "event" },
+            ] as AiDecisionInput["playerView"]["own"]["gripOrHq"]);
+      current.eventTail =
+        variant === "missing_open_event"
+          ? []
+          : ([
+              {
+                eventId: 91,
+                type: "play_event",
+                stateVersionBefore: 90,
+                stateVersionAfter: 91,
+                publicPayload: {
+                  actor: "runner",
+                  runnerCostPenaltySupportWindowOpened: true,
+                  runnerCostPenaltySupportWindowId: 91,
+                  runnerCostPenaltySupportOriginalActionId: action.actionId,
+                },
+              },
+            ] as NonNullable<AiDecisionInput["eventTail"]>);
+      const prior = portfolio(90, "rig-gate");
+      const executor = prior.executorInstanceId!;
+      prior.instances[0]!.moduleState = {
+        kind: "coverage",
+        phase: "draw_for_answer",
+        gap: {
+          gapId: "rig-gate",
+          requiredRole:
+            variant === "wrong_role" ? "breaker_wall" : "breaker_code_gate",
+          priorityClass: "P4",
+          evidenceCode: "witnessed_known_path_to_central",
+          deckHasAnswer: true,
+          answerInHand: false,
+          targetServerId: "rd",
+          targetRunActionId: "stale-run",
+          rejectedSearchActionIds: ["stale-search"],
+          drawForAnswerActionIds:
+            variant === "not_bound"
+              ? ["other-draw"]
+              : ["other-draw", action.actionId],
+        },
+      };
+      prior.pendingRunnerCostPenaltySupportOrigin = {
+        rootPlanInstanceId: executor,
+        executorInstanceId: executor,
+        sourceStepId: `${executor}:${variant === "wrong_step" ? "prepare" : "find"}:breaker_code_gate`,
+        originalActionId: action.actionId,
+        selectedAtStateVersion: 90,
+      };
+      const untouched = structuredClone(prior);
+      const continued = currentBoundRunnerCoveragePaymentDraw(current, prior);
+      expect(prior).toEqual(untouched);
+      if (variant !== "current") {
+        expect(continued).toBeUndefined();
+        return;
+      }
+      expect(continued).toMatchObject({
+        requiredRole: "breaker_code_gate",
+        targetServerId: "rd",
+        drawForAnswerActionIds: [action.actionId],
+      });
+      expect(continued?.rejectedSearchActionIds).toBeUndefined();
+      expect(continued?.targetRunActionId).toBeUndefined();
+      expect(runnerCoverageOwnedActionIds(current, [], [continued!])).toEqual(
+        new Set([action.actionId]),
+      );
+      expect(current.legalActions).toHaveLength(2);
     },
   );
 
