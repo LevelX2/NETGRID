@@ -14,54 +14,37 @@ import {
   Play,
   RotateCcw,
 } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "use-intl/react";
 
-import {
-  CardImagePreferenceContext,
-  CardScaleSettingsContext,
-  CardTooltipSettingsContext,
-} from "../../features/cards/card-display-settings";
 import { useAccountSession } from "../../features/account/useAccountSession";
 import {
   useProfileIssues,
   ProfilePreferences,
-  useProfileStorage,
 } from "../../features/settings/ProfilePreferences";
-import { profileGroup } from "../../features/settings/profile-storage";
 import { usePersistentCardScaleSettings } from "../../features/cards/usePersistentCardScaleSettings";
 import { PreferenceStorageNotice } from "../../features/settings/PreferenceStorageNotice";
-import type { PreferenceStorageFailure } from "../../features/settings/preference-storage";
 import { ActiveMatchResourceStrip } from "../../features/game-board/ResourceStrip";
 import { useShellBackgrounds } from "../../features/app-shell/useShellBackgrounds";
 import { ActiveMatchChrome } from "../../features/app-shell/ActiveMatchChrome";
 import { useObservedElementHeight } from "../../features/app-shell/useObservedElementHeight";
-import {
-  BoardLayoutContext,
-  usePhoneBoard,
-} from "../../features/game-board/BoardLayout";
+import { usePhoneBoard } from "../../features/game-board/BoardLayout";
 import { ReplayBoard } from "../../features/replay/ReplayBoard";
+import { ReplayBoardProviders } from "../../features/replay/ReplayBoardProviders";
+import { useReplayBoardSettings } from "../../features/replay/useReplayBoardSettings";
 import {
-  DEFAULT_REPLAY_BOARD_SETTINGS,
-  loadReplayBoardSettings,
-} from "../../features/replay/replay-board-settings";
-import {
+  boardActionCapacities,
   clampReplayFrame,
   nextReplayFrame,
   playbackDelayMs,
   publicEventsThroughReplayFrame,
 } from "../../features/replay/replay-player-model";
-import { readLocalStorage } from "../../lib/local-storage";
 import { useCatalogDetails } from "../../features/catalog/useCatalogDetails";
 import { useCatalogPresentationIndex } from "../../features/catalog/useCatalogListResource";
 import { publicChronicleCardDefinitionIds } from "../../features/chronicle/chronicle-public-card-ids";
-import {
-  CatalogCardPresentationsProvider,
-  catalogCardPresentationsFor,
-} from "../../features/catalog/catalog-card-presentations";
+import { catalogCardPresentationsFor } from "../../features/catalog/catalog-card-presentations";
 
 import { configuredServerHttp } from "../../lib/server-endpoint";
-import { actionSlotCapacityForTurn } from "../action-board-ui";
 
 type ReplayIndexEntry = {
   replayId: string;
@@ -111,9 +94,7 @@ export default function ReplayPage() {
 }
 function ReplayContent() {
   const profileIssues = useProfileIssues();
-  const profile = useProfileStorage();
   const phone = usePhoneBoard();
-  const runFortRef = useRef<HTMLElement>(null);
   const t = useTranslations("Replay");
   const catalogT = useTranslations("Catalog");
   const [selectedMatchId, setSelectedMatchId] = useState("");
@@ -145,49 +126,12 @@ function ReplayContent() {
     () => ({ failedDetailIds, requestCardDetail }),
     [failedDetailIds, requestCardDetail],
   );
-  const [boardSettings, setBoardSettings] = useState(
-    DEFAULT_REPLAY_BOARD_SETTINGS,
-  );
+  const {
+    settings: boardSettings,
+    loaded: boardSettingsLoaded,
+    issue: boardSettingsIssue,
+  } = useReplayBoardSettings();
   const cardScaleSettings = usePersistentCardScaleSettings();
-  const [boardSettingsLoaded, setBoardSettingsLoaded] = useState(false);
-  const [boardSettingsIssue, setBoardSettingsIssue] =
-    useState<PreferenceStorageFailure | null>(null);
-  const reloadBoardSettings = useCallback(() => {
-    if (profile === null) {
-      setBoardSettingsLoaded(false);
-      return false;
-    }
-    let failedKey = "";
-    try {
-      const settings = loadReplayBoardSettings((key) => {
-        failedKey = key;
-        if (!profile) return readLocalStorage(key);
-        const group = profileGroup(key);
-        if (!group) throw new Error("unknown_replay_preference");
-        return profile.values[group] ?? null;
-      });
-      setBoardSettings(settings);
-      setBoardSettingsLoaded(true);
-      setBoardSettingsIssue(null);
-      return true;
-    } catch (error) {
-      setBoardSettingsLoaded(false);
-      setBoardSettingsIssue({
-        key: failedKey,
-        operation: "read",
-        name: error instanceof Error ? error.name : "StorageError",
-      });
-      return false;
-    }
-  }, [profile]);
-
-  useEffect(() => {
-    reloadBoardSettings();
-  }, [reloadBoardSettings]);
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = boardSettings.colorScheme;
-  }, [boardSettings.colorScheme]);
 
   useEffect(() => {
     const requestedMatchId = new URLSearchParams(window.location.search).get(
@@ -249,25 +193,13 @@ function ReplayContent() {
     [currentFrame?.stateVersion, replay?.publicEvents],
   );
   const replayView = currentFrame?.playerViews[perspective];
-  const replayActionCapacities = useMemo(() => {
-    if (!replayView) return null;
-    return {
-      runner: actionSlotCapacityForTurn(
-        "runner",
-        replayView.side === "runner"
-          ? replayView.own.clicks
-          : replayView.opponent.clicks,
-        currentPublicEvents,
-      ),
-      corp: actionSlotCapacityForTurn(
-        "corp",
-        replayView.side === "corp"
-          ? replayView.own.clicks
-          : replayView.opponent.clicks,
-        currentPublicEvents,
-      ),
-    };
-  }, [replayView, currentPublicEvents]);
+  const replayActionCapacities = useMemo(
+    () =>
+      replayView
+        ? boardActionCapacities(replayView, currentPublicEvents)
+        : null,
+    [replayView, currentPublicEvents],
+  );
 
   useEffect(() => {
     if (!playing || frames.length === 0) return;
@@ -471,9 +403,7 @@ function ReplayContent() {
         issues={[
           ...profileIssues,
           ...cardScaleSettings.storageIssues,
-          ...(boardSettingsIssue
-            ? [{ ...boardSettingsIssue, retry: reloadBoardSettings }]
-            : []),
+          ...(boardSettingsIssue ? [boardSettingsIssue] : []),
         ]}
       />
       {loading && !currentFrame ? (
@@ -481,65 +411,27 @@ function ReplayContent() {
       ) : null}
 
       {boardSettingsLoaded && currentFrame && replayActionCapacities ? (
-        <CardScaleSettingsContext.Provider
-          value={{
-            tooltipPercent: cardScaleSettings.cardTooltipScalePercent,
-            minimums: cardScaleSettings.minimums,
-            handPercent: cardScaleSettings.cardHandScalePercent,
-            archivePercent: cardScaleSettings.cardArchiveScalePercent,
-            zonePercent: cardScaleSettings.cardZoneScalePercent,
-            boardPercent: cardScaleSettings.cardBoardScalePercent,
-            rigPercent: cardScaleSettings.cardRigScalePercent,
-            specialZonePercent: cardScaleSettings.cardSpecialZoneScalePercent,
-          }}
+        <ReplayBoardProviders
+          settings={boardSettings}
+          cardScale={cardScaleSettings}
+          phone={phone}
+          cardPresentationsById={cardPresentationsById}
         >
-          <CardImagePreferenceContext.Provider
-            value={{
-              cardLanguage: boardSettings.cardLanguage,
-              cardImageSourcePreference:
-                boardSettings.cardImageSourcePreference,
-              showSetBadges: boardSettings.showSetBadges,
-            }}
-          >
-            <CardTooltipSettingsContext.Provider
-              value={{
-                hoverOpenDelayMs: boardSettings.cardTooltipHoverDelayMs,
-                mode: boardSettings.cardTooltipMode,
-                language: boardSettings.cardTooltipLanguage,
-              }}
-            >
-              <CatalogCardPresentationsProvider value={cardPresentationsById}>
-                <BoardLayoutContext.Provider
-                  value={{
-                    runFortRef,
-                    phone,
-                    columns: phone || boardSettings.fortColumns,
-                    preferColumns: boardSettings.fortColumns,
-                    iceOverlap: boardSettings.iceOverlap,
-                    handInfo: false,
-                  }}
-                >
-                  <ReplayBoard
-                    frame={currentFrame}
-                    perspective={perspective}
-                    displayNames={replay?.metadata.participantNames ?? {}}
-                    publicEvents={currentPublicEvents}
-                    actionCapacities={replayActionCapacities}
-                    showResourceStats={!resourceStripVisible}
-                    cardPresentationsById={cardPresentationsById}
-                    cardPresentationStatus={
-                      presentationIndex?.status ?? "loading"
-                    }
-                    cardDetailsById={cardDetailsById}
-                    cardDetailRequests={cardDetailRequests}
-                    cardDisplayMode={boardSettings.cardDisplayMode}
-                    chronicleDetailMode={boardSettings.chronicleDetailMode}
-                  />
-                </BoardLayoutContext.Provider>
-              </CatalogCardPresentationsProvider>
-            </CardTooltipSettingsContext.Provider>
-          </CardImagePreferenceContext.Provider>
-        </CardScaleSettingsContext.Provider>
+          <ReplayBoard
+            frame={currentFrame}
+            perspective={perspective}
+            displayNames={replay?.metadata.participantNames ?? {}}
+            publicEvents={currentPublicEvents}
+            actionCapacities={replayActionCapacities}
+            showResourceStats={!resourceStripVisible}
+            cardPresentationsById={cardPresentationsById}
+            cardPresentationStatus={presentationIndex?.status ?? "loading"}
+            cardDetailsById={cardDetailsById}
+            cardDetailRequests={cardDetailRequests}
+            cardDisplayMode={boardSettings.cardDisplayMode}
+            chronicleDetailMode={boardSettings.chronicleDetailMode}
+          />
+        </ReplayBoardProviders>
       ) : null}
     </main>
   );

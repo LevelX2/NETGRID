@@ -581,6 +581,42 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
     }
   });
 
+  it("lets only seated players watch a public game", async () => {
+    const f = await fixture();
+    try {
+      const [player, spectator, outside] = f.profiles;
+      await f.action(0, { action: "join" });
+      await f.action(1, { action: "join" });
+      const started = await f.call("/api/matches", player!, {
+        hostSide: "runner",
+        mode: "human_runner_vs_corp_ai",
+        isPublic: true,
+        aiPacingMode: "manual",
+        participantADecks: deck,
+        participantBDecks: deck,
+      });
+      expect(started.status).toBe(201);
+      const { matchId } = await started.json();
+      const path = `/api/public/matches/${matchId}/spectator`;
+      expect((await fetch(f.base + path)).status).toBe(401);
+      expect((await f.call(path, outside!)).status).toBe(403);
+      const live = await f.call(path, spectator!);
+      expect(live.status).toBe(200);
+      const { version, status, view } = await live.json();
+      expect(status).toBe("active");
+      expect(view.openHands).toBe(false);
+      // Every spectator receives the same shared response.
+      expect(
+        await (await f.call(`${path}?version=${version}`, player!)).json(),
+      ).toEqual({ version, status: "unchanged" });
+      await f.action(1, { action: "disconnect" });
+      f.advance(12_000);
+      expect((await f.call(path, spectator!)).status).toBe(403);
+    } finally {
+      await f.handle.close();
+    }
+  });
+
   it("keeps a private practice game out of the public lobby and resumes it after actual seat expiry", async () => {
     const f = await fixture();
     try {

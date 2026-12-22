@@ -18,8 +18,9 @@ import type {
   ChronicleItem,
   ChronicleIcon,
   ChronicleVisibility,
+  ChronicleViewer,
 } from "./types";
-import type { PublicGameEvent, Side } from "@netgrid/shared";
+import type { PublicGameEvent } from "@netgrid/shared";
 import {
   stringValue,
   sideValue,
@@ -161,7 +162,7 @@ function semanticChronicleTitleKey(actionType: string): string {
 
 export function formatSemanticChronicleEvent(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> & { translate: ChronicleTranslate },
 ): ChronicleItem {
   const translate = context.translate;
