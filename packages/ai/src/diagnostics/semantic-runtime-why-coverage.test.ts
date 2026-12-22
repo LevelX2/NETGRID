@@ -131,41 +131,70 @@ describe("SemanticRuntimeWhyCoverage", () => {
     expect(containsForbiddenSemanticMarker(markdown)).toBe(false);
   });
 
-  it("marks fully explained samples as complete", () => {
-    const report = buildSemanticRuntimeWhyCoverageReport([
-      decisionDebug({
-        whyNot: ["alternative:draw_card:semantic_score_below_selected"],
-        detailSections: [
-          {
-            id: "runtime_why_not",
-            title: "Runtime Why Not",
-            items: ["alternative:draw_card:semantic_score_below_selected"],
-          },
-        ],
-        actionAlternatives: [
-          {
-            rank: 1,
-            actionId: "gain",
-            actionType: "gain_credit",
-            selected: true,
-            whyChosen: ["semantic_runtime_actual"],
-          },
-          {
-            rank: 2,
-            actionId: "draw",
-            actionType: "draw_card",
-            selected: false,
-            whyNot: ["semantic_score_below_selected"],
-          },
-        ],
-      }),
-    ]);
+  it("requires a reason on the rejected offer, not on the selected offer of the same type", () => {
+    const selected = {
+      rank: 1,
+      actionId: "draw-selected",
+      actionType: "draw_card",
+      selected: true,
+      whyChosen: ["semantic_runtime_actual"],
+      whyNot: ["selected_action"],
+    } satisfies NonNullable<AiDecisionDebug["actionAlternatives"]>[number];
+    const rejected = {
+      rank: 2,
+      actionId: "draw-other",
+      actionType: "draw_card",
+      selected: false,
+      whyNot: ["semantic_score_below_selected"],
+    } satisfies NonNullable<AiDecisionDebug["actionAlternatives"]>[number];
+    const explanation = "alternative:draw_card:semantic_score_below_selected";
+    const explained = decisionDebug({
+      whyNot: [explanation],
+      detailSections: [
+        {
+          id: "runtime_why_not",
+          title: "Runtime Why Not",
+          items: [explanation],
+        },
+      ],
+      actionAlternatives: [selected, rejected],
+    });
+    const before = structuredClone(explained);
+    const report = buildSemanticRuntimeWhyCoverageReport([explained]);
 
-    expect(report.auditStatus).toBe("complete");
+    expect(report).toMatchObject({
+      auditStatus: "complete",
+      selectedActionAlternativeCount: 1,
+      nonSelectedActionAlternativeCount: 1,
+      nonSelectedActionAlternativesWithWhyNot: 1,
+      nonSelectedActionAlternativesMissingWhyNot: 0,
+      productiveUseAllowed: false,
+      noRuntimeEffect: true,
+    });
+    expect(explained).toEqual(before);
     expect(report.missingCoverageSignals).toEqual([]);
     expect(renderSemanticRuntimeWhyCoverageMarkdown(report)).toContain(
       "- `none`",
     );
+
+    // The top-level and section evidence stay present. Only the rejected
+    // offer loses its reason; the selected offer still has a WhyNot field.
+    const incomplete = buildSemanticRuntimeWhyCoverageReport([
+      {
+        ...explained,
+        actionAlternatives: [selected, { ...rejected, whyNot: [] }],
+      },
+    ]);
+    expect(incomplete).toMatchObject({
+      auditStatus: "incomplete",
+      selectedActionAlternativeCount: 1,
+      nonSelectedActionAlternativeCount: 1,
+      nonSelectedActionAlternativesWithWhyNot: 0,
+      nonSelectedActionAlternativesMissingWhyNot: 1,
+      missingCoverageSignals: [
+        "non_selected_action_alternatives_missing_why_not:1",
+      ],
+    });
   });
 
   it("reports an empty Runtime Why Not section as missing evidence", () => {

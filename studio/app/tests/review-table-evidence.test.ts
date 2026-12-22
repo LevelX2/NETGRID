@@ -60,8 +60,7 @@ function original(id: string, value: unknown = facts()) {
   input.task.inputHash = hash(input);
   return input;
 }
-function fixture() {
-  const input = original("source");
+function fixture(input = original("source")) {
   const evidence = buildReviewEvidence({}, [
     { taskId: input.task.id, inputHash: input.task.inputHash, input },
   ]);
@@ -89,11 +88,18 @@ function columns(shape: any): any[] {
       : [];
 }
 test("Vollständige Fakten mit Nullwerten, Unicode, Quellenauszügen, Feldreihenfolge und gemischten Typen werden exakt rekonstruiert", () => {
-  const f = fixture();
-  const before = JSON.stringify(f.input);
-  const restored = resolveReviewEvidence({}, f.evidence, "source");
-  assert.equal(JSON.stringify(restored), before);
-  assert.equal(f.table.arrayHash, hash(f.input.referenceCardFacts));
+  const input = original("source");
+  const expected = structuredClone(input);
+  const f = fixture(input);
+  assert.deepEqual(input, expected);
+  const transmitted = JSON.parse(
+    JSON.stringify(f.evidence),
+  ) as typeof f.evidence;
+  const restored = resolveReviewEvidence({}, transmitted, "source");
+  // Check runtime types separately from the ordered JSON representation.
+  assert.deepEqual(restored, expected);
+  assert.equal(JSON.stringify(restored), JSON.stringify(expected));
+  assert.equal(f.table.arrayHash, hash(expected.referenceCardFacts));
   assert.ok(
     Buffer.byteLength(JSON.stringify(f.table)) <
       Buffer.byteLength(JSON.stringify(f.input.referenceCardFacts)),
@@ -102,8 +108,8 @@ test("Vollständige Fakten mit Nullwerten, Unicode, Quellenauszügen, Feldreihen
   assert.ok(Object.hasOwn(output[0]!.literalKeys, "__proto__"));
   output[0]!.source.path = "changed-after-resolution";
   assert.equal(
-    JSON.stringify(resolveReviewEvidence({}, f.evidence, "source")),
-    before,
+    JSON.stringify(resolveReviewEvidence({}, transmitted, "source")),
+    JSON.stringify(expected),
   );
 });
 test("Identische ursprüngliche Tabellen werden einmal gespeichert und beide Originalinputs bleiben hashgebunden", () => {
@@ -156,6 +162,7 @@ test("Vollständig konstante Objektzeilen benötigen keine Spalten und erzeugen 
 });
 test("Bereits aktuelle vollständige Fakten bleiben direkte Quellen und kleine oder heterogene Listen werden nicht vergrößert", () => {
   const input = original("source");
+  const expected = structuredClone(input);
   const current = { referenceCardFacts: input.referenceCardFacts };
   const evidence = buildReviewEvidence(current, [
     { taskId: "source", inputHash: input.task.inputHash, input },
@@ -164,6 +171,10 @@ test("Bereits aktuelle vollständige Fakten bleiben direkte Quellen und kleine o
     kind: "current_input",
     field: "referenceCardFacts",
   });
+  assert.deepEqual(
+    resolveReviewEvidence(current, evidence, "source"),
+    expected,
+  );
   for (const value of [[{ a: 1 }], [{ a: 1 }, null], [{ a: 1 }, { b: 2 }]]) {
     const source = original("small", value);
     const small = buildReviewEvidence({}, [
