@@ -16,6 +16,23 @@ denselben SHA-256-Wert enthalten. Zusätzlich wird die heruntergeladene Datei
 vor dem Start gehasht. Drafts, unvollständige Releases und widersprüchliche
 Integritätsangaben werden nicht installiert.
 
+## Aktualisierung über das Windows-Setup
+
+Das neuere Setup erkennt die vorhandene Installation. Vor dem manuellen
+Start offene Partien und Lobbys beenden und NETGRID über das Symbol im
+Infobereich schließen. Das Schließen des Browsers allein beendet Launcher,
+Webclient und Server nicht. Zeigt Windows noch belegte Dateien an, den
+geordneten Stopp abwarten und erneut versuchen.
+
+Das Update installiert die eigenen NETGRID-Bilder im Programmordner auch
+bei einem Wechsel von einer Version ohne Bilder. Die separate Ablage
+persönlicher Bilder bleibt erhalten. Bei der Abnahme mit einer leeren
+Installation und mit einem Bestand ohne mitgelieferte Kartenbilder die
+deutschen Display-Skins, reguläre Karten in allen drei Sprachen, die
+Identitäten und die Vorschauen aufrufen. Ein vorhandener persönlicher
+Testbestand muss nach dem Wechsel unverändert sein. Siehe
+[Windows-Paketprüfung](windows-release-output.md#pflichtbestand-der-netgrid-bilder).
+
 ## Sicherer Ablauf
 
 1. Der Nutzer stimmt Download und Installation ausdrücklich zu; eine

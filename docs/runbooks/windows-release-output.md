@@ -44,6 +44,17 @@ Ein grüner Audit bestätigt positive Pfade, Manifestvollständigkeit, Hashes,
 Windows-Sharp-Runtime und das Fehlen verbotener Daten. Er ist noch kein
 Codesigning- oder Installer-Nachweis.
 
+### Pflichtbestand der NETGRID-Bilder
+
+`WINDOWS_CARD_IMAGES_OK` meldet die Zahl der mitgelieferten WebP-Dateien.
+Der Build prüft Bildfamilien und Browserindex. Der Audit gleicht die Dateien
+zusätzlich zum Produktmanifest mit den aktuellen Kartenbindungen und
+Prüfsummen ab. Für deutsche Display-Skins und Systemidentitäten ohne
+eigenes Hashfeld führt der Dateistand des Release-Commits. Bei fehlenden
+Quellen im Worktree das Profil `Web` oder bei gleichzeitig benötigten
+KI-Checkpoints `Full` verwenden. Der MSI-Audit vergleicht die extrahierten
+Dateien mit dem geprüften Manifest und prüft das im Setup enthaltene MSI.
+
 ## Installer bauen und prüfen
 
 Bei tiefen Worktree-Pfaden kann der native WiX-Prozess beim Packen der
@@ -55,6 +66,11 @@ node scripts/build-windows-release-output.mjs --output output/w
 if ($LASTEXITCODE -ne 0) { throw "Windows-Export fehlgeschlagen" }
 ./scripts/build-windows-installer.ps1 -ReleaseRoot ./output/w -SkipReleaseBuild
 ```
+
+Wenn selbst `output/w` zu tief liegt, den vollständigen geprüften Output
+in einen neuen kurzen lokalen Release-Arbeitsordner kopieren und diesen
+als `-ReleaseRoot` mit `-SkipReleaseBuild` angeben. Der Installer prüft
+auch diese Kopie vor dem Paketieren.
 
 Die Toolchain ist auf .NET SDK 10.0.302 und WiX Toolset 7.0.0 festgelegt. WiX
 7 wird unter der bestätigten OSMF-EULA verwendet. Auf einem Buildrechner mit
@@ -292,13 +308,24 @@ Hauptinstanz bleiben unangetastet.
 corepack pnpm smoke:windows-release-output
 ```
 
-Der Smoke verwendet automatisch zwei freie Nichtstandardports und einen
-frischen temporären `NETGRID_DATA_ROOT`. Er baut ein separates Artefakt,
-startet ausschließlich dessen Prozesse und prüft:
+Ohne Argument baut der Smoke ein separates Artefakt. Für einen bestehenden
+Installer prüft die Paketpipeline denselben Output, der in das MSI einging.
+Dieser bleibt nach dem Test erhalten.
+
+```powershell
+corepack pnpm smoke:windows-release-output --artifact output/windows-release
+```
+
+Der Smoke verwendet zwei freie Nichtstandardports und einen frischen
+temporären `NETGRID_DATA_ROOT`. Er startet ausschließlich die Prozesse
+des geprüften Artefakts und prüft
 
 - SQLite-Health und Anlage der Datenbank außerhalb des Produktbaums;
 - Start der Weboberfläche;
 - Kartenkatalog ohne `testset`;
+- jede NETGRID-Kartenfassung und beide Systemidentitäten über
+  `/api/card-images/<id>` mit SHA-256-Abgleich sowie eine Miniatur und
+  Vorschau je Bildfamilie und Sprache (`WINDOWS_CARD_IMAGE_HTTP_OK`);
 - Deckendpunkte ohne Demo-Snapshots;
 - nicht verfügbare Tutorial-Testfläche;
 - eine produktive KI-vs-KI-Simulation mit StateHash.
