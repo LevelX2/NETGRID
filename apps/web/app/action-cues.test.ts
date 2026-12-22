@@ -245,6 +245,7 @@ describe("deriveOpponentActionCues", () => {
         event(109, "decline_rez", {
           actor: "corp",
           runApproachRootRezPass: true,
+          ambushDefinitionId: 9119,
           resolvedEffects: [
             {
               effectId: 0,
