@@ -4528,17 +4528,20 @@ Normale Tag-Clear-, Hazard-Counter- und Reaktionsreserve-Finanzierung verlangt
 die gemeinsame garantierte, sofortige, positive allgemeine Liquiditätsprojektion.
 Eine Action-ID im Bedarf allein ersetzt diesen Nachweis nicht.
 
-Beim Run-Quota-Statusmarker klassifiziert Defense im letzten Runner-Klick ein
+Beim Run-Quota-Statusmarker klassifiziert Defense bei jedem aktuellen Angebot ein
 nativ und aktuell an das eigene Programm, die Markerquelle und den
 Klickpreis gebundenes Entfernen auch dann, wenn es nicht zur Auswahl kommt.
 Ist der bekannte Quota-Schaden mit dem sichtbaren Grip überlebbar und ein
 reguläres Ziehen oder ein Run angeboten, bleibt der irreversible
-Programmtrash zurückgestellt. Das gilt auch bei verbliebenen Tags ohne
+Programmtrash unabhängig von der verbleibenden Klickzahl zurückgestellt.
+Das gilt auch bei verbliebenen Tags ohne
 angebotene oder gebunden finanzierbare Tag-Entfernung. Die bestehende
 letale Rettung bei leerem Grip ohne solche Angebote bleibt weiterhin eine
 Defense-Route; ein ungebundenes Entfernungsangebot wird nicht klassifiziert.
-Der native Netzpsychose-Gegenfall und die begrenzte Z17-Entscheidungsprobe
-prüfen diese Grenze ohne Änderung der Engine-Regel.
+Die native Netzpsychose-Prüfung variiert einen, zwei und vier verbleibende
+Klicks und erhält den echten letalen Rettungsfall. Die begrenzten
+Z17-Originalproben sichern die Fälle mit zwei und vier Klicks sowie ihre
+Engine-Fortsetzung und das Replay, ohne die Engine-Regel zu ändern.
 
 Der Defense-Owner bewertet Tag-and-Bag für den nächsten Corp-Zug aus dem
 aktuellen HQ-Gedächtnis und der weiterhin bekannten obersten R&D-Karte für

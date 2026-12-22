@@ -6496,6 +6496,17 @@ blockierten Vordergrundplan oder fehlenden Provider verdecken.
 
 ## 7. `corp.punish_campaign`
 
+Ein angebotener Encounter-Tausch von ICE aus R&D darf keinen für dieselbe
+Action-ID, dasselbe Fort und dasselbe Rez-Fenster ausdrücklich
+nichtproduktiven Defense-Befund erneut als Punish-Route anbieten. Das gilt
+auch bei einer unbekannten Ressourcenwirkung, nicht nur bei einer verletzten
+Creditreserve. Ein fehlender Befund gilt nicht als Ablehnung. Ist die
+öffentliche Runstart-Stärke eines Breakers bereits ausgewürfelt und der
+Pfad dadurch exakt bewertbar, bleibt ein produktiver Rez zulässig.
+Die nativen Arena-Gegenfälle trennen bereits vor dem Run installierte
+Breaker von einer echten Installation nach dem Runstart; keine Teststellung
+darf eine von der Engine bereits aufgelöste Stärke als unbekannt behandeln.
+
 Die Implementierung liegt unter `packages/ai/src/corp/punish/`:
 `punish-signals.ts` bewertet aktuelle Engine-Quotes und beobachtete
 Gelegenheiten; `punish-preparation.ts` bündelt die vorhandene Vorbereitung.

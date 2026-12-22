@@ -86,7 +86,8 @@ export function runnerRunQuotaRemovalValues(
   );
 }
 
-/** A known nonlethal quota and a legal ordinary route do not warrant the last-click program sacrifice. */
+/** A known nonlethal quota and a legal ordinary route do not warrant
+ * sacrificing a program, regardless of the remaining action count. */
 export function runnerCoveredRunQuotaRemovalActionIds(
   input: AiDecisionInput,
 ): string[] {
@@ -94,7 +95,6 @@ export function runnerCoveredRunQuotaRemovalActionIds(
   const own = input.playerView.own;
   if (
     !context ||
-    own.clicks !== 1 ||
     own.gripOrHq.length < context.rule.damageAmount ||
     !hasOrdinaryBufferOrRun(input)
   )
