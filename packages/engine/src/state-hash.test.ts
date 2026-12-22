@@ -9,8 +9,30 @@ import {
   StateHashCardPoolError,
 } from "./state-hash";
 import { createCurrentCardRegistryRulesContext } from "./card-registry-rules-context";
+import { createGame } from "./game/create-game";
 
 describe("mechanical StateHash baseline", () => {
+  it("ignores journal storage and object insertion order but keeps the actual R&D order", () => {
+    const initial = createGame({
+      seed: "state-hash-order-contract",
+      setupMode: "completed",
+    });
+    const first = initial.corp.rd[0]!;
+    const second = initial.corp.rd[1]!;
+    expect(first).not.toBe(second);
+
+    const equivalent = structuredClone(initial);
+    equivalent.eventLog = [];
+    equivalent.cardInstances = Object.fromEntries(
+      Object.entries(equivalent.cardInstances).reverse(),
+    );
+    expect(hashStateSnapshot(equivalent)).toBe(hashStateSnapshot(initial));
+
+    const swapped = structuredClone(equivalent);
+    swapped.corp.rd.splice(0, 2, second, first);
+    expect(hashStateSnapshot(swapped)).not.toBe(hashStateSnapshot(equivalent));
+  });
+
   it("ignores text provenance but retains mechanical schema versions", () => {
     const state = {
       baseline: { ...CURRENT_RULES_BASELINE },
