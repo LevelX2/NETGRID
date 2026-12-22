@@ -105,17 +105,23 @@ KI-Runtime und bestätigt vor dem Öffnen des HTTP-Ports seine Bereitschaft.
 Der zweite Worker startet bei parallelem Bedarf. Im Quellbetrieb lädt der
 Worker direkt den Entscheidungseinstieg.
 
-Der Auftrag enthält das seitensichere KI-DTO und
-den laufenden KI-Speicher. Regelabfragen laufen über typisierte Nachrichten
+Jede Entscheidung besteht aus zwei getrennten Aufträgen. Der Eingabeauftrag
+gehört zum Server. Er erhält eine Kopie des für die Partie gesperrten
+`GameState`, baut daraus mit `buildAiDecisionInput` das seitensichere KI-DTO
+und verwirft den Zustand. Der Planungscode läuft in diesem Schritt nicht.
+Der Hauptthread bleibt dabei für andere Partien frei.
+
+Der anschließende Planungsauftrag enthält ausschließlich das seitensichere
+KI-DTO und den laufenden KI-Speicher. Regelabfragen laufen über typisierte Nachrichten
 gegen den vom Server gehaltenen, für diese Partie gesperrten Zustand.
 Der Server übernimmt den fortgeschriebenen KI-Speicher und wendet das
 Ergebnis in der Engine an. Eine Übergabe zwischen Threads erhält die
 laufende Bindung des Zugplans. Der Workerfehler führt zum bestehenden
 strukturierten Entscheidungsfehler.
 
-Der Live-Pfad hält pro Partie und Seite die bereits in das KI-DTO
-projizierten Ereignisse vor und projiziert nur neue Einträge. Beim
-Wiederöffnen entsteht die Sicht aus der gespeicherten Engine-Historie.
+Der Eingabeauftrag projiziert die Ereignisse je Entscheidung neu aus der
+übergebenen Engine-Historie. Ohne Worker hält der Service pro Partie und Seite
+die bereits projizierten Ereignisse vor und ergänzt nur neue Einträge.
 Manuell und automatisch bestätigtes Undo setzen die Historie auf den
 Zielzustand zurück und verwerfen das persistierte Portfolio. Nach dem
 SQLite-Commit gibt der Server die Projektion, den laufenden KI-Speicher

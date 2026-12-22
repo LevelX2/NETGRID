@@ -629,7 +629,10 @@ zum Laufzeitpatch.
 
 ### Serverantworten und wahrgenommene Zugdauer
 
-Der Server besitzt zwei Entscheidungsworker. `runAiStep` baut den Input
+Diese Messung beschreibt den Stand vom 7. Dezember 2026. Inzwischen entsteht
+die Eingabe ebenfalls im Worker, siehe
+[Controllervertrag](controller-contract.md#server-orchestrierung).
+Der Server besaß zwei Entscheidungsworker. `runAiStep` baute den Input
 jedoch vor der Workerübergabe synchron im Hauptthread auf; auch die
 Trace-Capture läuft dort. Zusätzliche Entscheidungsworker beschleunigen
 diese beiden Abschnitte nicht. Drei Aufrufe eines bereits gestarteten Workers

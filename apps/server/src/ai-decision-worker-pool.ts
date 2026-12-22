@@ -1,4 +1,5 @@
 import type {
+  AiDecisionInputJob,
   AiDecisionInputWithDeckCapabilities,
   AiRuntimeCheckpointV1,
 } from "@netgrid/ai";
@@ -10,16 +11,20 @@ import {
   type AiDecisionWorkerJob,
   type AiDecisionWorkerMessage,
   type AiDecisionWorkerResult,
+  type AiInputWorkerJob,
   type LiveAiQuoteRequest,
   type LiveAiQuotes,
 } from "./ai-decision-worker";
 
-type QueuedDecision = {
-  input: AiDecisionInputWithDeckCapabilities;
-  runtime: AiRuntimeCheckpointV1;
-  quotes: LiveAiQuotes;
-  persistTacticalPlanMemory: boolean;
-  resolve: (result: AiDecisionWorkerResult) => void;
+type WithoutChannel<Job> = Omit<Job, "port" | "signal">;
+type QueuedJob = {
+  message:
+    | WithoutChannel<AiDecisionWorkerJob>
+    | WithoutChannel<AiInputWorkerJob>;
+  quotes?: LiveAiQuotes;
+  resolve: (
+    result: AiDecisionWorkerResult | AiDecisionInputWithDeckCapabilities,
+  ) => void;
   reject: (error: unknown) => void;
 };
 
@@ -29,11 +34,13 @@ type Slot = {
   fail?: (error: unknown) => void;
 };
 
-/** Workers get side-filtered input and live memory. Only the main process
- * holds the authoritative state, produces rule quotes, and commits moves. */
+/** A worker runs one of two separate steps. The input step reads the
+ * authoritative state and returns the side-filtered input. The planner step
+ * gets only that input and live memory. The main thread owns the state,
+ * produces rule quotes, and commits moves. */
 export class AiDecisionWorkerPool {
   readonly #slots = new Set<Slot>();
-  readonly #pending: QueuedDecision[] = [];
+  readonly #pending: QueuedJob[] = [];
   #closed = false;
 
   constructor(private readonly size: number) {
@@ -49,21 +56,35 @@ export class AiDecisionWorkerPool {
     if (!slot.fail) slot.worker.unref();
   }
 
+  buildInput(
+    job: AiDecisionInputJob,
+  ): Promise<AiDecisionInputWithDeckCapabilities> {
+    return this.enqueue({ kind: "input", job });
+  }
+
   choose(
     input: AiDecisionInputWithDeckCapabilities,
     runtime: AiRuntimeCheckpointV1,
     quotes: LiveAiQuotes,
     persistTacticalPlanMemory = true,
   ): Promise<AiDecisionWorkerResult> {
+    return this.enqueue(
+      { kind: "decision", input, runtime, persistTacticalPlanMemory },
+      quotes,
+    );
+  }
+
+  // The worker answers each job kind with exactly one result type.
+  private enqueue<
+    Result extends AiDecisionWorkerResult | AiDecisionInputWithDeckCapabilities,
+  >(message: QueuedJob["message"], quotes?: LiveAiQuotes): Promise<Result> {
     return new Promise((resolve, reject) => {
       if (this.#closed)
         return reject(new Error("ai_decision_worker_pool_closed"));
       this.#pending.push({
-        input,
-        runtime,
-        quotes,
-        persistTacticalPlanMemory,
-        resolve,
+        message,
+        ...(quotes ? { quotes } : {}),
+        resolve: (result) => resolve(result as Result),
         reject,
       });
       this.dispatch();
@@ -138,7 +159,7 @@ runAiDecisionWorker();`;
     return slot;
   }
 
-  private run(slot: Slot, job: QueuedDecision): void {
+  private run(slot: Slot, job: QueuedJob): void {
     const { port1, port2 } = new MessageChannel();
     const signal = new Int32Array(
       new SharedArrayBuffer(Int32Array.BYTES_PER_ELEMENT),
@@ -165,6 +186,7 @@ runAiDecisionWorker();`;
       if (slot.fail !== fail) return;
       if (message.kind !== "quote") return finish(message);
       try {
+        if (!job.quotes) throw new Error("ai_decision_worker_quote_unexpected");
         port1.postMessage({
           kind: "quote-result",
           value: getQuote(job.quotes, message),
@@ -182,13 +204,13 @@ runAiDecisionWorker();`;
     slot.worker.ref();
     try {
       slot.worker.postMessage(
-        {
-          input: job.input,
-          runtime: job.runtime,
-          port: port2,
-          signal: signal.buffer,
-          persistTacticalPlanMemory: job.persistTacticalPlanMemory,
-        } satisfies AiDecisionWorkerJob,
+        (job.message.kind === "input"
+          ? { ...job.message, port: port2 }
+          : {
+              ...job.message,
+              port: port2,
+              signal: signal.buffer,
+            }) satisfies AiDecisionWorkerJob | AiInputWorkerJob,
         [port2],
       );
     } catch (error) {
