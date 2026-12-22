@@ -756,6 +756,32 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
     }
   }, 30_000);
 
+  it("publishes a manual release channel only on an administrator's request", async () => {
+    const f = await fixture();
+    try {
+      const shown = async () =>
+        (await (await fetch(f.base + "/api/account/access-policy")).json())
+          .releaseChannel;
+      const choose = async (channel: unknown, actor = f.admin) =>
+        (
+          await f.call("/api/account/beta/admin", actor, {
+            action: "setReleaseChannel",
+            channel,
+          })
+        ).status;
+      expect(await shown()).toBeNull();
+      expect(await choose("stable", f.profiles[0]!)).toBe(403);
+      expect(await choose("nightly")).toBe(409);
+      expect(await shown()).toBeNull();
+      expect(await choose("stable")).toBe(200);
+      expect(await shown()).toBe("stable");
+      expect(await choose(null)).toBe(200);
+      expect(await shown()).toBeNull();
+    } finally {
+      await f.handle.close();
+    }
+  });
+
   it("does not offer the synchronous simulation on the internet server", async () => {
     const f = await fixture();
     try {

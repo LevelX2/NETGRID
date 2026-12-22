@@ -129,6 +129,12 @@ import {
 } from "./gamebook-localization";
 import { SqliteMatchStorage, StorageError } from "./storage-sqlite";
 import { UpdateAdmissionError } from "./update-admission";
+import {
+  lookupReleaseChannel,
+  ServerReleaseChannel,
+  type ReleaseChannelLookup,
+} from "./release-channel";
+import { NetgridGitHub } from "./web-update-github";
 import type {
   StorageMaintenanceCleanupApplyInput,
   StorageMaintenanceCleanupFilters,
@@ -324,6 +330,7 @@ export type NetgridServerOptions = {
   enableConfiguredPrivateDiagnostics?: boolean;
   betaStore?: BetaAdministrationStore<BetaAdmissionSnapshot>;
   betaMetrics?: typeof readBetaVpsMetrics;
+  releaseChannelLookup?: ReleaseChannelLookup;
   betaNow?: () => number;
 };
 
@@ -1655,6 +1662,12 @@ export function createNetgridHttpServer(
   });
   overview.setAnnouncement(betaStore.readAnnouncement());
   if (build) overview.setBuild(build);
+  const releaseChannel = new ServerReleaseChannel(
+    build,
+    betaStore,
+    beta ? options.releaseChannelLookup : undefined,
+  );
+  releaseChannel.start();
   const presenceTimer = setInterval(() => {
     try {
       overview.sweep();
@@ -1949,6 +1962,7 @@ export function createNetgridHttpServer(
       beta,
       betaStore,
       options.betaMetrics ?? readBetaVpsMetrics,
+      releaseChannel,
       overview,
       matchLists,
       publishJoinedOverview,
@@ -1974,6 +1988,7 @@ export function createNetgridHttpServer(
       new Promise<void>((resolve, reject) => {
         gate?.close();
         updatePreparation?.close();
+        releaseChannel.close();
         privateDiagnostics?.close();
         httpDrain.begin();
         connectionAudit.record({
@@ -2058,6 +2073,11 @@ export async function startNetgridServer(
       options.accountUiPreferences ?? createConfiguredAccountUiPreferences(),
     accountStatistics:
       options.accountStatistics ?? createConfiguredAccountStatistics(),
+    releaseChannelLookup: () =>
+      lookupReleaseChannel(
+        new NetgridGitHub(process.env.NETGRID_UPDATE_GITHUB_TOKEN),
+        SERVER_BUILD_INFO,
+      ),
     betaStore: new BetaAdministrationStore<BetaAdmissionSnapshot>(
       resolveConfiguredAccountSqlitePath(),
       { backupDir: resolveConfiguredStorageBackupDir() },
@@ -2188,6 +2208,7 @@ async function routeHttp(
   beta: BetaTransport | undefined,
   betaStore: BetaAdministrationStore<BetaAdmissionSnapshot>,
   betaMetrics: typeof readBetaVpsMetrics,
+  releaseChannel: ServerReleaseChannel,
   overview: ServerOverview,
   matchLists: {
     publicMatchList: MatchListCache<Awaited<ReturnType<MultiplayerService["listPublicMatches"]>>[number]>;
@@ -2433,7 +2454,10 @@ async function routeHttp(
           updateBetaAnnouncement(betaStore, overview, body);
         else if (!beta)
           return sendJson(response, 404, accountFlowUnavailablePayload());
-        else if (
+        else if (body.action === "setReleaseChannel") {
+          if (!releaseChannel.choose(body.channel))
+            throw new BetaAccessError("beta_release_channel_invalid");
+        } else if (
           body.action === "configure" &&
           body.settings &&
           typeof body.settings === "object" &&
@@ -2520,6 +2544,7 @@ async function routeHttp(
           ...beta.admission.settings(),
           ...betaAnnouncementSettings(betaStore),
         },
+        releaseChannel: releaseChannel.status(),
         totals: {
           registered: accounts.length,
           active: accounts.filter(
@@ -2830,7 +2855,12 @@ async function routeHttp(
             }
           : {}),
         ...(updates ? { webUpdatesEnabled: true } : {}),
-        ...(beta ? { betaAdmissionEnabled: true } : {}),
+        ...(beta
+          ? {
+              betaAdmissionEnabled: true,
+              releaseChannel: releaseChannel.status().current,
+            }
+          : {}),
         publicOverviewEnabled: true,
         ...(issueReporter && deploymentConfig.profile === "private_internet"
           ? { issueReportingEnabled: true }

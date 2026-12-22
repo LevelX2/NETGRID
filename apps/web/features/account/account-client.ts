@@ -4,6 +4,7 @@ import type {
   ApiInvitationAction,
   ApiJoinMatchResponse,
   InvitationEmail,
+  ReleaseChannel,
 } from "@netgrid/shared";
 
 import { configuredServerHttp } from "../../lib/server-endpoint";
@@ -32,6 +33,8 @@ export type AccountAccessMode = "invite_only" | "simple" | "protected";
 
 export type AccountAccessPolicy = {
   betaAdmissionEnabled?: boolean;
+  /** null until GitHub or an administrator has confirmed the channel. */
+  releaseChannel?: ReleaseChannel | null;
   selfRegistrationOpen?: boolean;
   publicOverviewEnabled?: boolean;
   webUpdatesEnabled?: boolean;

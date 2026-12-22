@@ -1,5 +1,15 @@
 {
   "BetaAdministration": {
+    "releaseChannel": {
+      "title": "Kennzeichnung in der Kopfzeile",
+      "label": "Angezeigter Stand",
+      "automatic": "Automatisch über GitHub ({channel})",
+      "unknown": "noch nicht ermittelt",
+      "stable": "Stabil",
+      "beta": "Beta",
+      "development": "Entwicklungsstand",
+      "help": "Der Server prüft regelmäßig, ob genau dieser Build bei GitHub als stabile Version oder Beta veröffentlicht ist. Sonst gilt er als Entwicklungsstand. Eine Auswahl von Hand gilt sofort und nur für den laufenden Build. Nach dem nächsten Update zählt wieder GitHub."
+    },
     "controlView": {
       "confirmed": "Vom Server bestätigte Einstellungen",
       "confirmedHelp": "Die Schalter zeigen die gespeicherte Konfiguration. Der Wartungsmodus kann Spielzugang und Partiestart zusätzlich einschränken.",
@@ -649,7 +659,11 @@
   },
   "AppShell": {
     "runtimeStatus": {
-      "beta": "Geschlossene Beta",
+      "releaseChannel": {
+        "stable": "Stabil",
+        "beta": "Beta",
+        "development": "Entwicklungsstand"
+      },
       "watch": "Watch",
       "watchTitle": "Server-Watch ist aktiv; Backend-Änderungen werden automatisch neu geladen.",
       "localChanges": "lokal geändert",

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReleaseChannel } from "@netgrid/shared";
 import { GitCommitHorizontal, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl/react";
@@ -14,9 +15,11 @@ import { configuredServerHttp } from "../../lib/server-endpoint";
 export function AppRuntimeStatus({
   statusLabel,
   privateInternetBeta,
+  releaseChannel,
 }: {
   statusLabel: string;
   privateInternetBeta?: boolean | undefined;
+  releaseChannel?: ReleaseChannel | null | undefined;
 }) {
   const t = useTranslations("AppShell.runtimeStatus");
   const [runtimeMode, setRuntimeMode] = useState<ServerRuntimeMode>();
@@ -50,8 +53,10 @@ export function AppRuntimeStatus({
   return (
     <div className="appRuntimeStatus">
       <span className="topbarVersion">{statusLabel}</span>
-      {privateInternetBeta ? (
-        <span className="topbarModeBadge">{t("beta")}</span>
+      {releaseChannel ? (
+        <span className="topbarModeBadge">
+          {t(`releaseChannel.${releaseChannel}`)}
+        </span>
       ) : null}
       {runtimeMode === "watch" ? (
         <span className="topbarModeBadge watch" title={t("watchTitle")}>

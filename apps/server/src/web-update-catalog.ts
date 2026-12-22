@@ -214,21 +214,6 @@ export class WebUpdateCatalog {
       source: binding.source.get(binding.artifact ? pkg.id : pkg.filename)!,
     };
   }
-  private async tagCommit(value: unknown) {
-    if (typeof value !== "string" || !/^v1\.0\.[1-9]\d{0,14}$/.test(value))
-      return null;
-    let doc: unknown = await this.api.json("git/ref/tags/" + value);
-    for (let i = 0; i < 3; i++) {
-      const o = (doc as { object?: { sha?: unknown; type?: unknown } } | null)
-        ?.object;
-      if (typeof o?.sha !== "string" || !/^[0-9a-f]{40}$/.test(o.sha))
-        return null;
-      if (o.type === "commit") return o.sha;
-      if (o.type !== "tag") return null;
-      doc = await this.api.json("git/tags/" + o.sha);
-    }
-    return null;
-  }
   private async releases(channel: "stable" | "beta", key: Buffer) {
     const candidates = records(
       await this.api.json("releases?per_page=16"),
@@ -258,7 +243,7 @@ export class WebUpdateCatalog {
       const signatureFile = source.get("update-manifest.sig");
       if (!manifestFile || !signatureFile) continue;
       try {
-        const commit = await this.tagCommit(r.tag_name);
+        const commit = await this.api.tagCommit(r.tag_name);
         if (!commit) continue;
         const [manifest, signature] = await Promise.all([
           this.api

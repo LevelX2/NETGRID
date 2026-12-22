@@ -8,6 +8,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { isReleaseChannel, RELEASE_CHANNELS } from "@netgrid/shared";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
@@ -361,6 +362,57 @@ function SettingsForm({
         saveButton
       )}
     </form>
+  );
+}
+
+function ReleaseChannelControl({
+  value,
+  busy,
+  perform,
+}: {
+  value: NonNullable<BetaAdminSnapshot["releaseChannel"]>;
+  busy: boolean;
+  perform: (change: BetaAdminAction) => Promise<boolean>;
+}) {
+  const t = useTranslations("BetaAdministration.releaseChannel");
+  const id = useId();
+  return (
+    <section className="accountSegmentContent maintenanceControlsForm">
+      <fieldset
+        disabled={busy || value.build === null}
+        className="betaAdminFields"
+      >
+        <legend>{t("title")}</legend>
+        <label>
+          {t("label")}{" "}
+          <select
+            aria-describedby={`${id}-help`}
+            value={value.override ?? "auto"}
+            onChange={(event) => {
+              const channel = event.currentTarget.value;
+              void perform({
+                action: "setReleaseChannel",
+                channel: isReleaseChannel(channel) ? channel : null,
+              });
+            }}
+          >
+            <option value="auto">
+              {t("automatic", {
+                channel: t(value.detected ?? "unknown"),
+              })}
+            </option>
+            {RELEASE_CHANNELS.map((channel) => (
+              <option key={channel} value={channel}>
+                {t(channel)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p id={`${id}-help`} className="muted">
+          {t("help")}
+        </p>
+      </fieldset>
+    </section>
   );
 }
 
@@ -768,6 +820,13 @@ export function BetaAdministration({
           busy={busy || loadError}
           perform={perform}
           onDirtyChange={onDirtyChange}
+        />
+      )}
+      {snapshot?.releaseChannel && !accessDenied && show("controls") && (
+        <ReleaseChannelControl
+          value={snapshot.releaseChannel}
+          busy={busy || loadError}
+          perform={perform}
         />
       )}
       {snapshot && !accessDenied && show("announcements") && (
