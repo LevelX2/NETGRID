@@ -107,6 +107,8 @@ const localizedSurfaces = [
   "features/chronicle/ChronicleCardTrigger.tsx",
   "features/replay/ReplayBoard.tsx",
   "app/replays/page.tsx",
+  "features/spectate/SpectatorMatch.tsx",
+  "features/spectate/SpectatorTable.tsx",
   "features/cards/CardPreviewPanel.tsx",
   "features/cards/CardTextPreview.tsx",
   "features/cards/CardView.tsx",

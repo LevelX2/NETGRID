@@ -25,10 +25,13 @@ import {
   isCardDefinitionId,
   type CardDefinitionId,
   type PublicResolvedGameEffect,
-  type Side,
 } from "@netgrid/shared";
 import { publicCardTitle } from "../../cards/public-card-presentation";
-import { type ChronicleContext, type ChronicleItem } from "./types";
+import {
+  type ChronicleContext,
+  type ChronicleItem,
+  type ChronicleViewer,
+} from "./types";
 import {
   string,
   firstDefinitionId,
@@ -44,7 +47,7 @@ export function chronicleEventSupplement(
   context: Omit<ChronicleContext, "side">,
   mergedEffects: PublicResolvedGameEffect[],
   presentation: {
-    viewerSide: Side;
+    viewerSide: ChronicleViewer;
     actorSubject: string;
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;

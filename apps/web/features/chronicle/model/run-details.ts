@@ -1,3 +1,4 @@
+import type { ChronicleViewer } from "./types";
 import type { Side } from "@netgrid/shared";
 import { creditText, phrase, subjectFor } from "./wording";
 import { lowercaseInitial } from "../../../i18n/format";
@@ -6,7 +7,7 @@ import { cardDefinitionIdValue } from "../../cards/card-definition-id";
 import { PLAYFUL_AI_ID } from "./card-ids";
 
 export function socialEngineeringGuessTitle(
-  side: Side,
+  side: ChronicleViewer,
   corpIsAi: boolean,
   hiddenAmount: number | undefined,
   guessAmount: number | undefined,
@@ -135,7 +136,10 @@ export function vacuumLinkDescription(
   return `Wurf ${dieRoll}: Runner wird um ${backText} zurückgesetzt oder darf den Run abbrechen; wenn nicht so viele ICE vorhanden sind, geht es zum ersten ICE.${targetText}`;
 }
 
-export function traceParticipantLabel(participant: Side, viewer: Side): string {
+export function traceParticipantLabel(
+  participant: Side,
+  viewer: ChronicleViewer,
+): string {
   if (participant === viewer) return "Du";
   return participant === "corp" ? "Korp" : "Runner";
 }
