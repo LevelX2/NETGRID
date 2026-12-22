@@ -26,15 +26,35 @@ const setLabels = {
   "repeat-intrusion-patterns": "REPEAT INTRUSION PATTERNS",
   "maintenance-window": "FENÊTRE DE MAINTENANCE",
 };
-const [setId, mode] = process.argv.slice(2);
+const [setId, requestedMode] = process.argv.slice(2);
+const argusOnly =
+  setId === "maintenance-window" &&
+  ["--render-argus", "--check-argus", "--finish-argus"].includes(requestedMode);
+const mode = argusOnly ? requestedMode.replace("-argus", "") : requestedMode;
 assert.ok(
   Object.hasOwn(setLabels, setId) &&
     ["--render", "--check", "--finish"].includes(mode) &&
     process.argv.length === 4,
-  "Usage: node --import tsx scripts/render-french-card-shells.mjs <set> --render|--check|--finish",
+  "Usage: node --import tsx scripts/render-french-card-shells.mjs <set> --render|--check|--finish (maintenance-window only: --render-argus|--check-argus|--finish-argus)",
 );
-const out = path.join(root, "docs/ui-designsets/french-card-shells", setId);
-const reviewedFrenchTypography = ["originalset-v1", "proteus", "classic", "chrysalid-matrix", "repeat-intrusion-patterns"].includes(setId);
+const out = path.join(
+  root,
+  "docs/ui-designsets/french-card-shells",
+  argusOnly ? "maintenance-window-argus" : setId,
+);
+const maintenanceWindowFrench = setId === "maintenance-window";
+const reviewedFrenchTypography = maintenanceWindowFrench || ["originalset-v1", "proteus", "classic", "chrysalid-matrix", "repeat-intrusion-patterns"].includes(setId);
+const maintenanceWindowReferenceTypes = (collectorNumber, side) => {
+  if (side === "runner") return ["icebreaker"];
+  if (["MW-C04", "MW-C22", "MW-C40", "MW-C65"].includes(collectorNumber)) {
+    return ["node", "upgrade", ...(["MW-C40", "MW-C65"].includes(collectorNumber) ? ["agenda"] : [])];
+  }
+  if (collectorNumber === "MW-C23") return ["ice", "region"];
+  if (["MW-C18", "MW-C21", "MW-C24", "MW-C48", "MW-C62", "MW-C66"].includes(collectorNumber)) {
+    return ["ice"];
+  }
+  return false;
+};
 const manifestFile = path.join(out, "manifest.json");
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJson = async (relative) =>
@@ -56,14 +76,14 @@ const additionalRules = await readJson(
 const webRules = await readJson(
   "apps/web/i18n/card-rule-translations/additional.fr.json",
 );
-const unusedRules = new Set(Object.keys(additionalRules));
+const unusedRules = new Set(argusOnly ? [] : Object.keys(additionalRules));
 const profiles = await readJson(
   `docs/ui-designsets/french-card-shells/${setId}/render-profiles.json`,
 ).catch((e) => {
   if (e.code === "ENOENT") return {};
   throw e;
 });
-const unusedProfiles = new Set(Object.keys(profiles));
+const unusedProfiles = new Set(argusOnly ? [] : Object.keys(profiles));
 const artPaths = execFileSync(
   "git",
   [
@@ -88,7 +108,8 @@ for (const name of (await readdir(workingSpecDir))
   assert.equal(printings.length, 1, `Invalid printing binding: ${name}`);
   const [{ printingId, collectorNumber }] = printings;
   assert.match(printingId, /^[a-z0-9_-]+$/u);
-  if (alreadyPublished.has(printingId)) continue;
+  if (argusOnly ? !alreadyPublished.has(printingId) : alreadyPublished.has(printingId))
+    continue;
   const { cardDefinitionId, cardType, title } = spec.identity;
   const localized = spec.text.localizations?.fr;
   const newText = additionalRules[printingId];
@@ -244,7 +265,9 @@ for (const name of (await readdir(workingSpecDir))
     undefined,
     `Unbound printed strength: ${printingId}`,
   );
-  const candidates = profile?.art
+  const candidates = argusOnly
+    ? artPaths.filter((file) => file.endsWith("/maintenance-window-studio/art/mw-c11-1996.png"))
+    : profile?.art
     ? [profile.art]
     : artPaths.filter((file) => path.basename(file) === `${printingId}.png`);
   assert.equal(
@@ -275,6 +298,26 @@ for (const name of (await readdir(workingSpecDir))
     assert.ok(printedRules.startsWith(selfTrash), printingId);
     printedRules = "T :" + printedRules.slice(selfTrash.length);
   }
+  if (printingId === "maintenance_window_mw-c36") {
+    // The CardSpec preserves the words; only the printed options gain bullets.
+    const options = "\nle Runner perd 2 crédits ;\nou Trace";
+    assert.equal(printedRules.split(options).length, 2, printingId);
+    printedRules = printedRules.replace(
+      options,
+      "\n• Le Runner perd 2 crédits.\n• Trace",
+    );
+  }
+  // The checked DE/EN control printings bind the two glyphs below to
+  // an explicit self-trash cost and a credit-denominated threshold.
+  const maintenanceGlyphs = {
+    "MW-C67": ["1 action + effacer cette carte :", "A + T :"],
+    "MW-R76": ["coût d’installation est de 2 ou moins", "coût d’installation est de [2] ou moins"],
+  };
+  if (maintenanceWindowFrench && Object.hasOwn(maintenanceGlyphs, collectorNumber)) {
+    const [before, after] = maintenanceGlyphs[collectorNumber];
+    assert.equal(printedRules.split(before).length, 2, printingId);
+    printedRules = printedRules.replace(before, after);
+  }
   const paragraphs = printedRules.split(/\n\s*\n/u);
   const reminder =
     family === "upgrade" &&
@@ -300,15 +343,24 @@ for (const name of (await readdir(workingSpecDir))
       cardTitle: printTitle,
       cardType,
       frenchPrintedTerms: reviewedFrenchTypography,
+      frenchMaintenanceWindowTerms: maintenanceWindowFrench,
       ...(setId === "repeat-intrusion-patterns" ? {frenchInfinitiveCost:true} : {}),
       ...(cardDefinitionId === 1050 && setId === "chrysalid-matrix" ? {frenchLiteralExtraAction:true} : {}),
       ...(cardDefinitionId === 1037 && setId === "chrysalid-matrix" ? {frenchTraceFormula:true} : {}),
       cardTypeReferences: !reviewedFrenchTypography ? false
+        : maintenanceWindowFrench
+          ? maintenanceWindowReferenceTypes(collectorNumber, spec.identity.side)
         : setId === "repeat-intrusion-patterns" || (spec.identity.side === "runner" && setId !== "chrysalid-matrix") || family === "upgrade" ? true
         : family === "agenda" ? ["node", "upgrade"]
         : setId === "chrysalid-matrix" && (family === "ice" || [1037,1059].includes(cardDefinitionId)) ? ["icebreaker"] : false,
     }),
   );
+  if (printingId === "maintenance_window_mw-c19") {
+    // Keep the end of the printed reminder clear of the trash badge.
+    const wrap = ruleGroups.at(-1).find((group) => group.raw === "aucune");
+    assert.ok(wrap, printingId);
+    wrap.forceLineBefore = true;
+  }
   if (formatReminder) {
     assert.match(paragraphs.at(-1), /^\(.+\)$/u, printingId);
     ruleGroups.at(-1).push({

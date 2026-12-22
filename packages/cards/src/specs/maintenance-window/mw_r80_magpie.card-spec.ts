@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Pie",
         rulesText:
-          "Une fois par tour, lorsqu’un autre programme installé que vous contrôlez est effacé, vous pouvez le stocker face visible sur cette carte comme pièce de rechange, jusqu’à 3 à la fois. Au début de votre tour, vous pouvez installer 1 de ces programmes sans dépenser d’action, en payant 3 crédits de moins (minimum 0). Si cette carte quitte le jeu, placez ses pièces de rechange dans votre tas.",
+          "Une fois par tour, lorsqu’un autre programme installé que vous contrôlez est effacé, vous pouvez le stocker face visible sur cette carte comme pièce de rechange, jusqu’à 3 à la fois.\nAu début de votre tour, vous pouvez installer 1 de ces programmes sans dépenser d’action, en payant 3 crédits de moins (minimum 0).\nSi cette carte quitte le jeu, placez ses pièces de rechange dans votre tas.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("store_trashed_program_for_start_turn_install"),

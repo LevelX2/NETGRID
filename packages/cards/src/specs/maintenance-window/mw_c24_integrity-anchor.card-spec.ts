@@ -17,7 +17,7 @@ export const cardSpec = {
       fr: {
         title: "Poste d’étalonnage",
         rulesText:
-          "Limite de 1 par fort. Lorsque vous rezzez Poste d’étalonnage, choisissez Mur, Sentinelle ou Porte de code. Rezzer une glace du type choisi sur ce fort vous coûte 2 crédits de moins (minimum 0). Au début de votre tour, vous pouvez retirer 1 marqueur de tension d’une glace du type choisi sur ce fort.",
+          "Limite de 1 par fort.\nLorsque vous rezzez Poste d’étalonnage, choisissez Mur, Sentinelle ou Porte de code. Rezzer une glace du type choisi sur ce fort vous coûte 2 crédits de moins (minimum 0).\nAu début de votre tour, vous pouvez retirer 1 marqueur de tension d’une glace du type choisi sur ce fort.",
         flavorText: "Enfin le même langage.",
       },
       de: {

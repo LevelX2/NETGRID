@@ -17,7 +17,7 @@ export const cardSpec = {
       fr: {
         title: "Centre de défense Némésis",
         rulesText:
-          "Après un piratage réussi, avant le premier accès, vous pouvez placer 1 marqueur de tension sur une glace rezzée de force 1 ou plus qui protège le fort attaqué. Si vous le faites, choisissez 1 option : le Runner perd 2 crédits ; ou Trace 3, qui donne 1 tag au Runner si elle réussit.",
+          "Après un piratage réussi, avant le premier accès, vous pouvez placer 1 marqueur de tension sur une glace rezzée de force 1 ou plus qui protège le fort attaqué. Si vous le faites, choisissez 1 option :\nle Runner perd 2 crédits ;\nou Trace 3, qui donne 1 tag au Runner si elle réussit.",
         flavorText: "Merci de votre visite. Nous savons maintenant où vous trouver.",
       },
       de: {

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "french-titleless-card-shells-v1",
+  "setId": "maintenance-window",
+  "locale": "fr",
+  "width": 756,
+  "height": 1056,
+  "activated": false,
+  "titleRendered": false,
+  "publishedFrenchPrintingsPreserved": [
+    "maintenance_window_mw-c11"
+  ],
+  "cards": [
+    {
+      "cardDefinitionId": 658,
+      "printingId": "maintenance_window_mw-c11",
+      "collectorNumber": "MW-C11",
+      "title": "Argus",
+      "art": "docs/ui-designsets/maintenance-window-studio/art/mw-c11-1996.png",
+      "artSHA256": "705912415e12064779ae5c68028d2cfd74228bf3b9281784676878629d1d6170",
+      "frenchRulesSHA256": "ec22e5bd9bd82c485e0238f144e1001ef9788277f15618438fc6e444430c8b7c",
+      "printedSpecSHA256": "d8893ec5665ca2e6c3128ce0651d564bb3a09752be15dcfee974a75eebd15860",
+      "file": "maintenance_window_mw-c11-fr-sans-titre.webp",
+      "sha256": "c340935b87372b1c4a770855774d887f0f4f761d8cfd848a578d706cceace61e",
+      "ruleFont": 36
+    }
+  ]
+}

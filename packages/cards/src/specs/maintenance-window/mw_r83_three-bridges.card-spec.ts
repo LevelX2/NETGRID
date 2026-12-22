@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Trois Ponts",
         rulesText:
-          "Au début de votre tour, placez 2 crédits de la banque sur chacune des cases HQ, R&D et Archives de « Trois Ponts ». Après un piratage réussi contre l’un de ces forts, prenez tous les crédits de la case correspondante. À la fin de votre tour, retirez tous les crédits restants de « Trois Ponts ».",
+          "Au début de votre tour, placez 2 crédits de la banque sur chacune des cases HQ, R&D et Archives de « Trois Ponts ».\nAprès un piratage réussi contre l’un de ces forts, prenez tous les crédits de la case correspondante.\nÀ la fin de votre tour, retirez tous les crédits restants de « Trois Ponts ».",
       },
       de: {
         title: "Dreibrücken",

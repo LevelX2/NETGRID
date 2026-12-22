@@ -17,7 +17,7 @@ export const cardSpec = {
       fr: {
         title: "Zone de sécurité",
         rulesText:
-          "Pour effacer les autres Nodes et mises à niveau installés dans ce fort de données auxquels il accède, le Runner doit payer 3 crédits supplémentaires. La première fois pendant un piratage qu’il efface une autre carte installée dans ce fort, vous pouvez payer 1 crédit pour infliger 1 dégât réseau. Limite d’une fois par piratage, tous exemplaires confondus.",
+          "Pour effacer les autres Nodes et mises à niveau installés dans ce fort de données auxquels il accède, le Runner doit payer 3 crédits supplémentaires.\nLa première fois pendant un piratage qu’il efface une autre carte installée dans ce fort, vous pouvez payer 1 crédit pour infliger 1 dégât réseau. Limite d’une fois par piratage, tous exemplaires confondus.",
         flavorText: "« L’emporter coûte plus cher. »",
       },
       de: {

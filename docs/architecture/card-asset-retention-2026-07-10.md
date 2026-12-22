@@ -54,7 +54,10 @@ Zwischenstand. Für die aktive Fassung führen die Bildmanifeste unter
 [Quellhash und Koordinaten](../ui-designsets/french-card-shells/maintenance-window/crop-provenance.json)
 belegt. Für alle 976 Karten führen die französischen Titel und Regeln in
 `text.localizations.fr` der jeweiligen CardSpec. Die 975 Rohlinge lassen
-die bereits gesetzte französische Argus-Karte (MW-C11) aus.
+die bereits gesetzte französische Argus-Karte (MW-C11) aus. Für deren separaten
+Neusatz führt `french-card-shells/maintenance-window-argus/` den zusätzlichen
+Rohling. Die Modi `--render-argus`, `--check-argus` und `--finish-argus`
+binden die Illustration und die französische Fassung ausschließlich von Argus.
 Die französischen Webkataloge für Originalset, Classic und Proteus spiegeln
 die 582 Regeltexte dieser Sets. `additional.fr.json` und die ergänzenden
 `rules.fr.json` enthalten keine weiteren Übersetzungen. Der Katalogtest

@@ -17,7 +17,7 @@ export const cardSpec = {
       fr: {
         title: "Lena paie à l’heure",
         rulesText:
-          "Lorsque vous commencez un piratage, s’il n’y a pas de crédit sur Lena paie à l’heure, placez-y 1 crédit de la banque. Au début de votre tour, s’il est présent, prenez ce crédit et ajoutez-le à votre réserve.",
+          "Lorsque vous commencez un piratage, s’il n’y a pas de crédit sur Lena paie à l’heure, placez-y 1 crédit de la banque.\nAu début de votre tour, s’il est présent, prenez ce crédit et ajoutez-le à votre réserve.",
         flavorText: "« Envoyez-moi le rapport quand vous aurez dormi. » — Lena",
       },
       de: {
