@@ -223,6 +223,9 @@ liegt nur sein HMAC-Hash. Ein Reset gilt standardmäßig zwei Stunden.
   denselben Nachweis; Reloads und mehrere Tabs dürfen sich deshalb nicht
   gegenseitig invalidieren. Eine neue Anmeldung beziehungsweise Session
   erzeugt weiterhin einen neuen Nachweis.
+- Jede Sitzungsprüfung liest Widerruf, Ablauf und Kontostatus aktuell aus der
+  Datenbank. `last_seen_at` wird höchstens einmal pro Minute geschrieben und
+  dient nur der Anzeige. nginx prüft die Sitzung auch für Bilder und Skripte.
 - Passwortwechsel und Reset erhöhen die Credential-Version und widerrufen alle
   Account-Sessions.
 - Account-Cookies autorisieren keine Matchaktion. Match-Join-, Session- und
