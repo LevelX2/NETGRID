@@ -4,6 +4,13 @@ import { describe, expect, it } from "vitest";
 
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import type { ActionCardSemanticProfile } from "../action-semantic-candidate-types";
+import { chooseRunnerAction } from "../index";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import {
+  aiInput,
+  legalAction,
+  visibleCard,
+} from "../semantic-ai-runtime-cutover.test-support";
 
 const brokerProfile: ActionCardSemanticProfile = {
   cardId: 366,
@@ -24,29 +31,116 @@ const brokerProfile: ActionCardSemanticProfile = {
 
 describe("capability-bound action plan owners", () => {
   it("keeps Broker build and cash-out on distinct exact LegalAction capabilities", () => {
+    const build = canonicalAction(366, "store_credits", "runner", 0);
+    const cashOut = canonicalAction(366, "withdraw_credits", "runner", 1);
+    // Reverse the offers and give both the same human-facing label.
+    // The association must be by current action and capability, not position.
     const candidates = buildActionSemanticCandidates({
-      legalActions: [
-        canonicalAction(366, "store_credits", "runner", 0),
-        canonicalAction(366, "withdraw_credits", "runner", 1),
-      ],
-      cardSemanticProfilesByDefinitionId: {
-        366: brokerProfile,
-      },
+      legalActions: [cashOut, build],
+      cardSemanticProfilesByDefinitionId: { 366: brokerProfile },
     });
 
-    expect(candidates.map((candidate) => candidate.planOwnerBinding)).toEqual([
-      {
-        capabilityKey: "store_credits",
-        owner: "runner.credit_bank",
-        route: "build",
-      },
-      {
-        capabilityKey: "withdraw_credits",
-        owner: "runner.credit_bank",
-        route: "cash_out",
-      },
-    ]);
+    for (const [offer, capabilityKey, route] of [
+      [build, "store_credits", "build"],
+      [cashOut, "withdraw_credits", "cash_out"],
+    ] as const) {
+      expect(
+        candidates.filter(({ actionId }) => actionId === offer.actionId),
+      ).toEqual([
+        expect.objectContaining({
+          legalActionRef: expect.objectContaining({ actionId: offer.actionId }),
+          sourceCardInstanceId: offer.source,
+          planOwnerBinding: {
+            capabilityKey,
+            owner: "runner.credit_bank",
+            route,
+          },
+        }),
+      ]);
+    }
   });
+
+  it.each([false, true])(
+    "ties the credit-bank root, executor and current build offer together (renamed: %s)",
+    (renamed) => {
+      resetResidentPlanPortfolioMemory();
+      try {
+        const bank = visibleCard(
+          renamed ? "renamed-bank" : "original-bank",
+          "runner",
+          "resource",
+          { definitionId: 366, title: "Broker" },
+        );
+        const capability = capabilityKey("store_credits");
+        const build = legalAction(
+          renamed ? "latest-build-offer" : "original-build-offer",
+          "runner",
+          "activated_card_ability",
+          "Store credits",
+          { credits: 0 },
+          {
+            source: bank.instanceId,
+            payload: {
+              cardId: bank.instanceId,
+              sourceDefinitionId: bank.definitionId,
+              cardImplementationCapabilityBindingKind:
+                "card_spec_capability_key",
+              cardImplementationAbilityId: canonicalCapabilityId(
+                366,
+                capability,
+              ),
+              cardImplementationAbilityKey: capability,
+              cardImplementationAddsHostedCredits: true,
+              hostedCreditAddAmount: 3,
+            },
+          },
+        );
+        const gain = legalAction(
+          "basic-credit",
+          "runner",
+          "gain_credit",
+          "Gain 1",
+          { credits: 0 },
+        );
+        const input = aiInput(
+          "runner",
+          renamed ? [gain, build] : [build, gain],
+        );
+        input.playerView.own.credits = 3;
+        input.playerView.own.rig = [bank];
+
+        const decision = chooseRunnerAction(input);
+        expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+        expect(decision.actionId).toBe(build.actionId);
+        const plan = decision.decisionDebug?.planFirstDecision;
+        const leaf = plan?.portfolio?.find(
+          (p) => p.instanceId === plan.leafExecutorInstanceId,
+        );
+        const root = plan?.portfolio?.find(
+          (p) => p.instanceId === plan.rootPlanInstanceId,
+        );
+        expect(root?.moduleId).toBe("runner.credit_bank");
+        expect(leaf?.moduleId).toBe("runner.credit_bank");
+        expect(plan?.selectedPlan?.instanceId).toBe(leaf?.instanceId);
+        expect(plan?.selectedStep?.stepId).toBeTruthy();
+        expect(plan?.route).toMatchObject({
+          planInstanceId: leaf!.instanceId,
+          stepId: plan!.selectedStep!.stepId,
+          capabilityId: "credit_bank_build",
+          actionId: build.actionId,
+          stateVersion: input.playerView.stateVersion,
+        });
+        expect(plan?.executionOrigin).toMatchObject({
+          rootPlanInstanceId: root!.instanceId,
+          leafPlanInstanceId: leaf!.instanceId,
+          stateVersion: input.playerView.stateVersion,
+          side: "runner",
+        });
+      } finally {
+        resetResidentPlanPortfolioMemory();
+      }
+    },
+  );
 
   it("binds Loan and Data Fort owners from their exact capabilities", () => {
     const profiles: Readonly<Record<string, ActionCardSemanticProfile>> = {

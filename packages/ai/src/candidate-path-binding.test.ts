@@ -62,6 +62,41 @@ describe("candidate path bindings", () => {
     expect(hq.bindingKey).not.toBe(rd.bindingKey);
   });
 
+  it("keeps an equivalent relocated offer bound without reusing its old action identity", () => {
+    const signature = buildSemanticActionSignature({
+      actionType: "gain_credit",
+      semanticActionType: "economy",
+      sourceKind: "basic_action",
+      targetIdentity: "none",
+    });
+    const input = {
+      signature,
+      actionId: "current-credit",
+      stateVersion: 8,
+      side: "runner" as const,
+      intentContractId: "test.economy",
+    };
+    const previous = buildCandidatePathBinding(input);
+    const nextVersion = buildCandidatePathBinding({
+      ...input,
+      stateVersion: 9,
+    });
+    const nextOffer = buildCandidatePathBinding({
+      ...input,
+      stateVersion: 9,
+      actionId: "fresh-credit",
+    });
+    expect(nextOffer).toMatchObject({
+      actionId: "fresh-credit",
+      proofStatus: "bound",
+      side: input.side,
+      stateVersion: 9,
+      signatureKey: previous.signatureKey,
+    });
+    expect(nextVersion.bindingKey).not.toBe(previous.bindingKey);
+    expect(nextOffer.bindingKey).not.toBe(nextVersion.bindingKey);
+  });
+
   it("keeps unresolved target identity as an explicit blocker", () => {
     const binding = buildCandidatePathBinding({
       signature: buildSemanticActionSignature({

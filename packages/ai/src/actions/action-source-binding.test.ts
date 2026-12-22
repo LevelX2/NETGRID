@@ -27,7 +27,10 @@ describe("applyCardActionSourceBinding", () => {
   });
 
   it("binds canonical AbilityRef exactly and rejects a hybrid ref", () => {
-    const abilityId = canonicalCapabilityId(366, capabilityKey("store_credits"));
+    const abilityId = canonicalCapabilityId(
+      366,
+      capabilityKey("store_credits"),
+    );
     const canonical: LegalAction = {
       ...action("activated_card_ability"),
       source: "source",
@@ -49,6 +52,27 @@ describe("applyCardActionSourceBinding", () => {
       abilityId: abilityId,
       abilityBindingMethod: "canonical_capability_id",
     });
+    const sibling: LegalAction = {
+      ...canonical,
+      actionId: "sibling-current-action",
+      source: "sibling-instance",
+      abilityRef: {
+        sourceCardInstanceId: "sibling-instance",
+        sourceAbilityId: abilityId,
+      },
+    };
+    expect(
+      applyCardActionSourceBinding(candidate(), sibling, [], undefined),
+    ).toMatchObject({
+      sourceCardInstanceId: sibling.source,
+      sourceDefinitionId: 366,
+      abilityId,
+    });
+    const wrongInstance = { ...sibling, abilityRef: canonical.abilityRef };
+    expect(() =>
+      applyCardActionSourceBinding(candidate(), wrongInstance, [], undefined),
+    ).toThrow("AI038 canonical capability binding is incomplete or conflicts with its source.");
+
     const hybrid = {
       ...canonical,
       abilityRef: {
