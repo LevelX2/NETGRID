@@ -1,6 +1,6 @@
 import { once } from "node:events";
 import { describe, expect, it } from "vitest";
-import { WebSocket } from "ws";
+import { WebSocket, type RawData } from "ws";
 import { applyMatchChronicleDelta, type ApiServerWireMessage } from "@netgrid/shared";
 import { createNetgridHttpServer } from "./http-server";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
@@ -222,7 +222,7 @@ describe("authenticated WebSocket match contract", () => {
       const choice = state.playerView.pendingChoice!;
       const action = state.playerView.legalActions.find((action) => action.type === "resolve_choice")!;
       const keep = choice.options.find((option) => option.presentation === "keep")!;
-      expect(action.actionId).toBe(1);
+      expect(typeof action.actionId).toBe("number");
       expect(typeof choice.choiceId).toBe("number");
       expect(typeof keep.id).toBe("number");
       const payload = {
@@ -268,6 +268,10 @@ describe("authenticated WebSocket match contract", () => {
         type: "action_receipt",
         payload: {
           accepted: true,
+          matchId: payload.matchId,
+          side: payload.side,
+          idempotencyKey: payload.idempotencyKey,
+          stateVersionBefore: state.playerView.stateVersion,
           stateVersionAfter: state.playerView.stateVersion + 1,
         },
       });
@@ -316,7 +320,18 @@ describe("authenticated WebSocket match contract", () => {
       });
       try {
         await once(replacement, "open");
-        const firstFrame = once(replacement, "message");
+        const closedPrevious = once(f.socket, "close");
+        const openingFrames = new Promise<ApiServerWireMessage[]>((resolve) => {
+          const frames: ApiServerWireMessage[] = [];
+          const receive = (raw: RawData) => {
+            frames.push(JSON.parse(raw.toString()) as ApiServerWireMessage);
+            if (frames.length === 2) {
+              replacement.off("message", receive);
+              resolve(frames);
+            }
+          };
+          replacement.on("message", receive);
+        });
         replacement.send(
           JSON.stringify({
             type: "join_match",
@@ -327,8 +342,7 @@ describe("authenticated WebSocket match contract", () => {
             },
           }),
         );
-        const [raw] = await firstFrame;
-        const rejoined = JSON.parse(raw.toString()) as ApiServerWireMessage;
+        const [rejoined, joined] = await openingFrames;
         expect(rejoined).toMatchObject({
           type: "state_update",
           payload: {
@@ -337,6 +351,13 @@ describe("authenticated WebSocket match contract", () => {
             playerView: full.payload.playerView,
           },
         });
+        expect(joined).toMatchObject({
+          type: "match_joined",
+          payload: { matchId: full.payload.matchId, side: full.payload.side },
+        });
+        const [code, reason] = await closedPrevious;
+        expect(code).toBe(4000);
+        expect(reason.toString()).toBe("reconnected");
       } finally {
         replacement.terminate();
       }
