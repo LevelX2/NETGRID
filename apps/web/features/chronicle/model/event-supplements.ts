@@ -24,6 +24,7 @@ import { chronicleServerLabel } from "./chronicle-public-location";
 import {
   isCardDefinitionId,
   type CardDefinitionId,
+  type PublicChronicleSequence,
   type PublicResolvedGameEffect,
   type Side,
 } from "@netgrid/shared";
@@ -38,7 +39,11 @@ import {
 } from "./detail-payload";
 import { chronicleCounterMutationResult, counterTitle } from "./counter-detail";
 
-/** Return the original item unchanged when no public supplement was rendered. */
+type SequenceNarration =
+  | { kind: "summary"; receipt: PublicChronicleSequence }
+  | { kind: "replaced"; receipt: PublicChronicleSequence };
+
+/** Add public outcomes without bringing back a sequence-replaced action. */
 export function chronicleEventSupplement(
   event: ChoiceEvent,
   item: ChronicleItem,
@@ -49,9 +54,34 @@ export function chronicleEventSupplement(
     actorSubject: string;
     replaceGenericTitle: boolean;
     rezPaymentPresentedInTitle?: boolean;
+    sequenceNarration?: SequenceNarration;
   },
 ): ChronicleItem {
   const t = context.translate!;
+  const sequenceNarration = presentation.sequenceNarration;
+  const replaced = sequenceNarration?.kind === "replaced";
+  const standalone = (
+    title: string,
+    extraDescription?: string,
+  ): ChronicleItem => {
+    const { actionUse, description, ...publicItem } = item;
+    return {
+      ...publicItem,
+      title,
+      ...(extraDescription ? { description: extraDescription } : {}),
+      retainSequenceSupplement: true,
+    };
+  };
+  const renderedOutcome = (title: string, append = false): ChronicleItem =>
+    replaced
+      ? standalone(title)
+      : {
+          ...item,
+          title:
+            append || sequenceNarration?.kind === "summary"
+              ? [item.title, title].join(" ")
+              : title,
+        };
   const p = event.publicPayload;
   const n = (...keys: string[]) => firstNumber(p, keys);
   const s = (...keys: string[]) => firstString(p, keys);
@@ -175,7 +205,7 @@ export function chronicleEventSupplement(
         );
     }
     if (returned.length)
-      return { ...item, title: [item.title, ...returned].join(" ") };
+      return renderedOutcome(returned.join(" "), true);
   }
   if (p.runnerTemporaryConnectionInstallResolved === true) {
     const source = name(
@@ -185,15 +215,11 @@ export function chronicleEventSupplement(
       firstDefinitionId(p, ["runnerTemporaryConnectionDefinitionId"]),
     );
     if (source)
-      return {
-        ...item,
-        title:
-          p.runnerTemporaryConnectionInstalled === true
+      return renderedOutcome(p.runnerTemporaryConnectionInstalled === true
             ? card
               ? t("details.temporaryConnectionInstalled", { source, card })
               : t("details.hiddenTemporaryConnectionInstalled", { source })
-            : t("details.temporaryConnectionNotFound", { source }),
-      };
+            : t("details.temporaryConnectionNotFound", { source }));
   }
   if (p.runnerRecombinedInstallResolved === true) {
     const source = name(
@@ -203,34 +229,31 @@ export function chronicleEventSupplement(
     const used = n("runnerRecombinedReserveSpent");
     const returned = n("runnerRecombinedReserveReturned");
     if (source && p.runnerRecombinedInstalled === false)
-      return {
-        ...item,
-        title: t("details.runnerRecombinedNotInstalled", { source }),
-      };
+      return renderedOutcome(
+        t("details.runnerRecombinedNotInstalled", { source }),
+      );
     if (source && card && used !== undefined && returned !== undefined)
-      return {
-        ...item,
-        title: t("details.runnerRecombinedInstalled", {
+      return renderedOutcome(
+        t("details.runnerRecombinedInstalled", {
           source,
           card,
           used,
           returned,
         }),
-      };
+      );
   }
   if (p.runnerLastCorpScorePayout === true) {
     const source = name(firstDefinitionId(p, ["cardDefinitionId"]));
     const points = n("runnerLastCorpScoredPoints");
     const gained = n("runnerLastCorpScorePayoutCredits");
     if (source && points !== undefined && gained !== undefined)
-      return {
-        ...item,
-        title: t("details.runnerLastCorpScorePayout", {
+      return renderedOutcome(
+        t("details.runnerLastCorpScorePayout", {
           source,
           points,
           gained,
         }),
-      };
+      );
   }
   if (p.badPublicityTradeResolved === true) {
     const source = name(
@@ -245,17 +268,13 @@ export function chronicleEventSupplement(
       paid !== undefined &&
       gained !== undefined
     )
-      return {
-        ...item,
-        title:
-          p.badPublicityTradeMode === "corp_agenda_points"
+      return renderedOutcome(p.badPublicityTradeMode === "corp_agenda_points"
             ? t("details.corpBadPublicityPointSwap", { source, amount, paid })
             : t("details.runnerBadPublicityCreditSwap", {
                 source,
                 amount,
                 gained,
-              }),
-      };
+              }));
   }
   if (typeof p.runnerEndProgramRollReceiptsJson === "string") {
     const rows = JSON.parse(p.runnerEndProgramRollReceiptsJson) as {
@@ -306,15 +325,13 @@ export function chronicleEventSupplement(
     const roll = n("runnerHardwareReserveRollDie"),
       amount = n("runnerHardwareReserveCreditsLoaded");
     if (source && p.runnerHardwareReserveRollDeclined === true)
-      return {
-        ...item,
-        title: t("details.hardwareReserveRollDeclined", { source }),
-      };
+      return renderedOutcome(
+        t("details.hardwareReserveRollDeclined", { source }),
+      );
     if (source && roll !== undefined && amount !== undefined)
-      return {
-        ...item,
-        title: t("details.hardwareReserveRoll", { source, roll, amount }),
-      };
+      return renderedOutcome(
+        t("details.hardwareReserveRoll", { source, roll, amount }),
+      );
   }
   if (p.concealedRunnerResourceExposed === true) {
     const source = name(
@@ -324,10 +341,9 @@ export function chronicleEventSupplement(
     );
     const target = name(firstDefinitionId(p, ["publicRevealDefinitionId"]));
     if (source && target)
-      return {
-        ...item,
-        title: t("details.concealedRunnerResourceExposed", { source, target }),
-      };
+      return renderedOutcome(
+        t("details.concealedRunnerResourceExposed", { source, target }),
+      );
   }
   if (p.scopedFortExposureResolved === true) {
     const source = name(
@@ -1525,6 +1541,10 @@ export function chronicleEventSupplement(
   if (n("memoryFreed") !== undefined)
     add("memoryFreed", { amount: n("memoryFreed")! });
   if (
+    !(
+      sequenceNarration?.receipt.family === "revealed_search_install" &&
+      sequenceNarration.receipt.data.shuffled
+    ) &&
     event.choiceSummary?.kind !== "search" &&
     event.choiceSummary?.kind !== "inspection" &&
     (boolean(p, "shuffled") === true ||
@@ -1618,7 +1638,77 @@ export function chronicleEventSupplement(
       paid: known(n("actionDebtPaid")),
       before: n("corpActionDebtTotalBefore")!,
     });
+  if (sequenceNarration?.kind === "replaced") {
+    const { receipt } = sequenceNarration;
+    const poolAlreadySummarized =
+      receipt.family === "revealed_search_install"
+        ? (receipt.data.payment?.poolCredits ?? 0)
+        : 0;
+    const reportedPayment = n("normalCreditsSpent", "playCost") ?? 0;
+    const knownPoolPayment =
+      Number.isSafeInteger(reportedPayment) && reportedPayment > 0
+        ? Math.max(poolAlreadySummarized, reportedPayment)
+        : poolAlreadySummarized;
+    if (knownPoolPayment > poolAlreadySummarized)
+      outcomes.push(
+        t("details.paymentPool", {
+          amount: knownPoolPayment - poolAlreadySummarized,
+        }),
+      );
+
+    // The remaining balance change is evidence on its own, but transactions
+    // already rendered by the sequence or the resolved-effect owner are not.
+    for (const { side, before, after } of p.creditChanges ?? []) {
+      if (
+        ![before, after].every(
+          (value) => Number.isSafeInteger(value) && value >= 0,
+        )
+      )
+        continue;
+      const renderedEffectDelta = (p.resolvedEffects ?? []).reduce(
+        (delta, effect) => {
+          if (
+            effect.visibility !== "public" ||
+            effect.side !== side ||
+            effect.amount === undefined ||
+            !Number.isSafeInteger(effect.amount) ||
+            effect.amount < 0
+          )
+            return delta;
+          if (effect.kind === "gain_credits") return delta + effect.amount;
+          if (effect.kind === "lose_credits") return delta - effect.amount;
+          return delta;
+        },
+        0,
+      );
+      const remaining =
+        after -
+        before -
+        renderedEffectDelta +
+        (side === item.actor ? knownPoolPayment : 0);
+      if (remaining === 0) continue;
+      outcomes.push(
+        t("details.compactForSide", {
+          subject:
+            side === presentation.viewerSide
+              ? t("actor.you")
+              : t(`side.${side}`),
+          result: t(
+            remaining > 0 ? "details.compactGain" : "details.compactLose",
+            {
+              amount: Math.abs(remaining),
+            },
+          ),
+        }),
+      );
+    }
+  }
   if (!lines.length && !outcomes.length) return item;
+  if (replaced)
+    return standalone(
+      outcomes.length ? outcomes.join(" ") : lines.join(" "),
+      outcomes.length && lines.length ? lines.join(" ") : undefined,
+    );
   return {
     ...item,
     title:

@@ -69,12 +69,38 @@ it("keeps the original search payment single when its opening also carries an in
       amount: 2,
     },
   ];
+  events[0]!.publicPayload.creditChanges!.push({
+    side: "corp",
+    before: 4,
+    after: 6,
+  });
   const after = titles(events);
+  expect(after.join(" ").match(/\b2 Credits\b/g)).toHaveLength(1);
   expect(after.some((title) => title.includes("installiert"))).toBe(true);
   expect(
     after.join(" ").match(/\b1 Credit\b/g)?.length ?? 0,
     JSON.stringify({ before, after }),
   ).toBe(before.join(" ").match(/\b1 Credit\b/g)?.length ?? 0);
+});
+
+it("keeps an independent pool payment and net credit change without narrating the replaced action", () => {
+  const events = structuredClone(finished());
+  const progress = events[1]!.publicPayload;
+  progress.normalCreditsSpent = 2;
+  progress.creditChanges = [
+    { side: "runner", before: 4, after: 2 },
+    { side: "corp", before: 4, after: 7 },
+  ];
+  const grouped = titles(events);
+  expect(grouped).toHaveLength(2);
+  const supplemental = grouped.find((title) => title.includes("Creditpool"))!;
+  expect(supplemental).toMatch(/Creditpool bezahlt: 2 Credits/);
+  expect(supplemental).toMatch(/3 Credits erhalten/);
+  expect(supplemental).not.toMatch(
+    /2 Credits verloren|vorgezeigt|auf die Hand genommen|gemischt/u,
+  );
+  const completed = grouped.find((title) => title.includes("installiert"))!;
+  expect(completed).toMatch(/1 Credit.*4 Credits/u);
 });
 
 it("keeps the completed installation narration when the final step also carries an independent effect", () => {
@@ -147,9 +173,10 @@ it.each([
     const individual = titles([events[1]!], side, mode);
     expect(individual.join(" ")).toMatch(/2 Bugmarker.*HQ/u);
     const grouped = titles(events, side, mode);
-    expect(
-      grouped.filter((title) => /2 Bugmarker.*HQ/u.test(title)),
-    ).toHaveLength(1);
+    const receipts = grouped.filter((title) => /2 Bugmarker.*HQ/u.test(title));
+    expect(receipts).toHaveLength(1);
+    expect(receipts[0]).not.toMatch(/vorgezeigt|auf die Hand genommen/u);
+    expect(grouped).toHaveLength(2);
     expect(
       grouped.filter((title) => title.includes("installiert")),
     ).toHaveLength(1);

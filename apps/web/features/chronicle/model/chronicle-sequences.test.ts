@@ -80,7 +80,7 @@ describe("public chronicle sequences", () => {
     expect(plan.presentationByEventId[independent.eventId]).toBeUndefined();
   });
 
-  it("replaces only the sequence facet, preserving an action carrying an independent visible effect", () => {
+  it("replaces the action facet independently of the visible effects on that event", () => {
     const first = part(2, 2, 0, "choose");
     const progress = part(3, 2, 1, "shown");
     progress.publicPayload.resolvedEffects = [
@@ -95,7 +95,7 @@ describe("public chronicle sequences", () => {
     const terminal = part(4, 2, 2, "done");
     const unchanged = structuredClone(progress);
     const plan = projectChronicleSequences([first, progress, terminal]);
-    expect(plan.replacedActionEventIds).toEqual(new Set([2]));
+    expect(plan.replacedActionEventIds).toEqual(new Set([2, 3]));
     expect(plan.presentationByEventId[3]).toBe("replaced_step");
     expect(progress).toEqual(unchanged);
   });

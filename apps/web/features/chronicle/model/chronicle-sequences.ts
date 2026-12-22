@@ -169,10 +169,9 @@ export function projectChronicleSequences(events: readonly PublicGameEvent[]) {
       anchorByEventId[last.event.eventId] = first.event.eventId;
     for (const entry of group.slice(0, -1)) {
       presentationByEventId[entry.event.eventId] = "replaced_step";
-      if (
-        entry.part.replacesAction &&
-        !hasIndependentActionFacts(entry.event, entry.part)
-      )
+      // The projection replaces the primary narration only. The formatter
+      // still contributes independent outcomes from this same public event.
+      if (entry.part.replacesAction)
         replacedActionEventIds.add(entry.event.eventId);
     }
   }
@@ -214,33 +213,5 @@ function samePublicProgress(
     a.data.shuffled === b.data.shuffled &&
     a.data.revealed.length === b.data.revealed.length &&
     a.data.revealed.every((id, index) => id === b.data.revealed[index])
-  );
-}
-
-function hasIndependentActionFacts(
-  event: PublicGameEvent,
-  receipt: PublicChronicleSequence,
-): boolean {
-  const p = event.publicPayload;
-  const paid =
-    receipt.family === "revealed_search_install" && receipt.role === "start"
-      ? receipt.data.payment
-      : undefined;
-  const independentCreditChange = p.creditChanges?.some(
-    ({ side, before, after }) =>
-      !paid || side !== "runner" || before - after !== paid.poolCredits,
-  );
-  return (
-    (p.resolvedEffects?.length ?? 0) > 0 ||
-    (p.counterMutations?.length ?? 0) > 0 ||
-    independentCreditChange ||
-    [
-      ...(receipt.family === "revealed_search_install" &&
-      receipt.role === "start"
-        ? []
-        : [p.normalCreditsSpent, p.playCost]),
-      p.rezCostPaid,
-      p.trashCostPaid,
-    ].some((value) => typeof value === "number" && value > 0)
   );
 }

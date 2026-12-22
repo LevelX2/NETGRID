@@ -19,7 +19,11 @@ import type {
   ChronicleIcon,
   ChronicleVisibility,
 } from "./types";
-import type { PublicGameEvent, Side } from "@netgrid/shared";
+import {
+  readPublicChronicleSequence,
+  type PublicGameEvent,
+  type Side,
+} from "@netgrid/shared";
 import {
   stringValue,
   sideValue,
@@ -1120,6 +1124,16 @@ export function formatSemanticChronicleEvent(
       ? sequence.text
       : `${result.title} ${sequence.text}`;
   }
+  const sequenceReceipt = readPublicChronicleSequence(
+    payload.chronicleSequence,
+  );
+  const sequenceNarration =
+    sequenceReceipt?.replacesAction &&
+    context.sequencePresentation === "replaced_step"
+      ? { kind: "replaced" as const, receipt: sequenceReceipt }
+      : sequenceReceipt && sequence?.replacesAction
+        ? { kind: "summary" as const, receipt: sequenceReceipt }
+        : undefined;
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -1128,6 +1142,7 @@ export function formatSemanticChronicleEvent(
     {
       viewerSide: side,
       actorSubject: subject,
+      ...(sequenceNarration ? { sequenceNarration } : {}),
       rezPaymentPresentedInTitle: runRezSurcharge !== undefined,
       replaceGenericTitle:
         (titleKey === "event.abilityUsed" ||
@@ -1137,13 +1152,10 @@ export function formatSemanticChronicleEvent(
                 mergedEffects.every((e) => e.kind === "draw_cards"))))) &&
         !explicitTitle &&
         !publicityTitle &&
-        !detail?.title,
+        !detail?.title &&
+        !sequence?.replacesAction,
     },
   );
-  // The supplement owner returns the input unchanged when it contributes no
-  // public narration. Do not duplicate its evolving fact rules in projection.
-  if (context.sequencePresentation === "replaced_step" && supplemented !== result)
-    supplemented.retainSequenceSupplement = true;
   if (payload.corpDrawFromBottom === true)
     supplemented.title = `${supplemented.title} ${translate("details.corpDrawFromBottom")}`;
   if (actionType === "rez_card" || actionType === "rez_ice") {
