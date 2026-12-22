@@ -94,7 +94,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           pnpm build:windows-installer
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          pnpm smoke:windows-release-output
+          pnpm smoke:windows-release-output --artifact output/windows-release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/release/update-build-identity.mjs windows output/windows-installer $env:GITHUB_SHA
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

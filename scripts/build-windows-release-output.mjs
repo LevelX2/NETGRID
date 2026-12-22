@@ -15,6 +15,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { build } from "esbuild";
+import { activateCardImageManifests } from "./activate-card-image-manifests.mjs";
+import { windowsCardImages } from "./lib/windows-card-images.mjs";
 import { generateReleaseCardSpecImportIndex } from "./generate-card-spec-import-index.mjs";
 
 const scriptsRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -228,6 +230,12 @@ try {
     )}\n`,
     "utf8",
   );
+  await activateCardImageManifests({ check: true });
+  const images = await windowsCardImages(
+    JSON.parse(readFileSync(path.join(scriptsRoot, "release-product-boundary.json"), "utf8")),
+    outputRoot,
+  );
+  process.stdout.write(`WINDOWS_CARD_IMAGES_OK files=${images.size}\n`);
   writeProductManifest(outputRoot);
   writeFileSync(
     path.join(temporaryRoot, "server-metafile.json"),
