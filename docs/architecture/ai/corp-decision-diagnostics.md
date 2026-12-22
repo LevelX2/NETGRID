@@ -1865,13 +1865,88 @@ Die Beobachtung reproduziert die Aktionen und den Endhash der Referenz.
 | Der Runner kann in HQ gewinnen | Die Corp aktiviert das ICE. Es entsteht keine Vormerkung. |
 | Nur Hostile Takeover liegt bereit | Es fehlt eine zweite Verwendung für die Auszahlung. Die Wahl bleibt unverändert. |
 
-Der Versuch klärt die Reihenfolge **nach** dem Pass. Er belegt
-keine allgemeine Gewinnquote. Ob sich das Abgeben der vier Punkte
-in HQ bereits vor dem Pass rechtfertigen ließ, bleibt offen. Die Prüfung des zweiten Forts
-verwendet das aktuelle Runner-Fenster der Engine. Änderungen durch die
-erste Wertung, weitere gezogene Karten und die tatsächliche Runner-Antwort
-zeigen sich erst im gespielten Verlauf. Der nächste Vergleich betrifft
-den Wert des ersten F&E-Schutzes gegen den entgangenen Wertungstermin.
+Der Versuch klärt die Reihenfolge **nach** dem Pass. Ob sich das
+Abgeben der vier Punkte in HQ bereits vor dem Pass rechtfertigen ließ,
+bleibt offen. Die Prüfung des zweiten Forts verwendet das aktuelle
+Runner-Fenster der Engine. Änderungen durch die erste Wertung, weitere
+gezogene Karten und die tatsächliche Runner-Antwort zeigen sich erst im
+gespielten Verlauf.
+
+#### Wann der Schutz von Forschung und Entwicklung vorgeht
+
+Die produktive KI vergleicht hier zwei mögliche Niederlagen mit verschiedenen
+Maßstäben. Für die Zentrale zählt, ob schon ein erfolgreicher Zugriff die
+fehlenden Punkte enthalten **kann**. Für eine installierte Agenda zählt, ob
+ihre Wertung in diesem Zug einen für den Runner ausreichenden Diebstahl
+verhindern würde. Bei dieser Einstufung genügt der Punktewert. Die
+Überwindbarkeit des Außenforts ist keine Voraussetzung.
+
+- Die [Zentralenbewertung](../../../packages/ai/src/corp/defense/corp-central-defense-facts-adapter.ts)
+  bestimmt das Maximum aus dem bekannten Restbestand und der möglichen
+  Zugriffszahl. Ein dringender ICE-Einbau kann damit
+  [Priorität P2](../../../packages/ai/src/plans/corp-defense-funding-contract.ts)
+  erhalten.
+- [Score](../../../packages/ai/src/corp/score/score-project-signals.ts)
+  meldet `preventsTerminalSteal` für die rechtzeitige Wertung einer
+  installierten Agenda mit genügend Punkten für den Runner-Sieg.
+  Damit steigt die [Wertung von P3 auf P2](../../../packages/ai/src/corp/score/corp-score-priority.ts).
+  Ein sofortiger eigener Sieg hat P1.
+- Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
+  verlangt bei einem exakt ausführbaren dringenden Wertungsplan dessen
+  Erfüllung über `urgent-exact-score-owner`. Ein gleich dringender reiner
+  ICE-Einbau erfüllt diese Pflicht nicht. Eine Änderung der Gewichte am
+  Ende der Suche würde die Auswahl deshalb nur teilweise erreichen.
+
+**Das Ergebnis hängt vom tatsächlichen Schutz ab.** Hinter Quandary kann
+Marine Arcology eine Runde warten, wenn der Runner diesen Schutz nicht
+überwinden kann. Ein vergleichbarer Zugriff auf die Agenda hinter Data
+Wall mit sichtbarem Dwarf gewinnt die Partie für den Runner. Auch vor F&E
+stoppt die aktivierte Data Wall den vorbereiteten Dwarf nicht. Dass die
+freie Runner-KI F&E nach dem Einbau meidet, ist für sich genommen kein
+Beweis für einen Stopp.
+
+Die [Bestandsrechnung](../../../scripts/lib/corp-linear-rd-window.mts)
+zählt, wie viele Auswahlen ohne Zurücklegen die fehlenden Punkte erreichen.
+Sie nimmt gleich wahrscheinliche Reihenfolgen an und verwendet nur die
+abgeglichene eigene Kartenmenge und den bekannten Zugriffsrahmen. Die
+Quote gilt für einen erfolgreichen Zugriff. Sie enthält weder die
+Zielwahl noch die Überwindung von ICE, zusätzliche Diebstahlkosten,
+Sonderwirkungen oder weitere Runs.
+
+| Punkte des Runners nach HQ | Karten pro Zugriff | Genügend Punkte im Bestand | Freier erster Klick bei geschützter Marine |
+| --- | ---: | ---: | --- |
+| 1 | 1 | 0 von 41 | Entwickeln |
+| 1 | 2 | 30 von 820 | F&E schützen |
+| 4 | 1 | 5 von 40 | F&E schützen |
+| 5 | 1 | 10 von 40 | Entwickeln |
+| 6 | 1 | 11 von 39 | Entwickeln |
+| 6 | 2 | 363 von 741 | Entwickeln |
+
+Bei vier Runnerpunkten lag der F&E-Einbau mit P2 vor der Wertung mit P3.
+Bei fünf und sechs kamen beide Angebote mit P2 in der Zugplanung an.
+Die sofortige Wertung hatte dann Vorrang. In den verschiedenen Stellungen
+bleiben durch die bereits gewerteten Karten unterschiedlich
+viele Karten in F&E. Die Tabelle belegt die Entscheidungsschwelle an einer
+Zwei-Punkte-Agenda. Sie liefert keine allgemeine Schwelle für Risikobereitschaft.
+
+**Gegenprobe mit zwei vorbereiteten Agenden.** Bei vier eigenen Punkten
+und einem Runnerpunkt reichen 20 von 703 möglichen Kartenpaaren für den
+Runner-Sieg. Die Corp baut in beiden verdeckten Reihenfolgen zuerst ICE.
+Wertet sie stattdessen zuerst Hostile Takeover, finanziert sie die
+Siegwertung von Marine Arcology im zweiten Zug. Sie erreicht diese nur,
+wenn der Runner nicht vorher gewinnt. Im kontrollierten Fall mit zwei
+erreichbaren Drei-Punkte-Agenden gewinnt der freie Runner, mit denselben
+Agenden weiter unten die Corp. Die Wahl der Corp vor dem Zugriff muss
+in beiden Fällen dieselbe bleiben.
+
+Im [Vergleich](../../../scripts/lib/corp-linear-score-race.test.mts) sind
+HQ-Pass und Diebstahl vorgegeben. Nach demselben Pflichtziehen werden freie
+Wahl, Wertung zuerst und F&E-Einbau zuerst verglichen. In den letzten
+beiden Varianten ist nur die erste Corp-Hauptphase vorgegeben. Ab dem
+Runner-Zug entscheiden beide Seiten frei. Separate Gegenproben legen
+die Vorbereitung und das Angriffsziel fest und lassen Aktivierung und
+Begegnung frei. Der Horizont endet spätestens nach der zweiten
+Corp-Hauptphase. Eine dann offene Partie zählt als offen.
 
 ```powershell
 node --import tsx --test scripts/lib/corp-linear-rez.test.mts
