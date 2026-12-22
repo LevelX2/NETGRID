@@ -7,6 +7,7 @@ import {
   type ApiAiPacingMode,
 } from "@netgrid/shared";
 import { isAppLocale, type AppLocale } from "../../i18n/locale";
+import { DEFAULT_ACTION_PANEL_MODE } from "../../lib/player-defaults";
 
 export const CARD_TOOLTIP_HOVER_DELAY_OPTIONS = [
   300, 500, 750, 1000, 1250, 1500,
@@ -23,7 +24,6 @@ export {
   TOOLTIP_SCALE_PERCENT_MIN,
 };
 export const CARD_SCALE_DEFAULT_PERCENT = 100;
-export const CARD_TOOLTIP_SCALE_DEFAULT_PERCENT = 135;
 export const CUE_AUTO_DISMISS_MIN_MS = 1000;
 export const CUE_AUTO_DISMISS_MAX_MS = 10000;
 export const CUE_AUTO_DISMISS_STEP_MS = 250;
@@ -70,21 +70,6 @@ export type CardScaleSettings = {
   boardPercent: number;
   rigPercent: number;
   specialZonePercent: number;
-};
-
-export const DEFAULT_ADAPTIVE_MINIMUM = 80;
-export const DEFAULT_SCALE_SETTINGS = {
-  minimums: {
-    boardPercent: DEFAULT_ADAPTIVE_MINIMUM,
-    rigPercent: DEFAULT_ADAPTIVE_MINIMUM,
-  } as ScaleMinimums,
-  tooltipPercent: CARD_TOOLTIP_SCALE_DEFAULT_PERCENT,
-  handPercent: CARD_SCALE_DEFAULT_PERCENT,
-  archivePercent: CARD_SCALE_DEFAULT_PERCENT,
-  zonePercent: CARD_SCALE_DEFAULT_PERCENT,
-  boardPercent: 115,
-  rigPercent: 115,
-  specialZonePercent: CARD_SCALE_DEFAULT_PERCENT,
 };
 
 export function normalizeCueAutoDismissMs(value: unknown): CueAutoDismissMs {
@@ -158,7 +143,9 @@ export function normalizeHandPlacement(value: unknown): HandPlacement {
 }
 
 export function normalizeActionPanelMode(value: unknown): ActionPanelMode {
-  return value === "floating" || value === "docked" ? value : "docked";
+  return value === "floating" || value === "docked"
+    ? value
+    : DEFAULT_ACTION_PANEL_MODE;
 }
 
 export function normalizeCardScalePercent(

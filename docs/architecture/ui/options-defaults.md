@@ -117,15 +117,39 @@ Schnelle Änderungen einer Gruppe werden der Reihe nach bestätigt.
 Laden schreibt keine Vorgaben zurück. Bei einem Fehler bleiben automatische
 Aktionen des betroffenen Bereichs gesperrt, bis der erneute Versuch gelingt.
 
-Für fehlende Einstellungen gelten folgende Vorgaben.
+## Vorgaben für Kartengrößen und Aktionsfenster
+
+Die Werte für neue Spieler stehen in
+[`apps/web/lib/player-defaults.ts`](../../../apps/web/lib/player-defaults.ts).
+In `DEFAULT_SCALE_SETTINGS` enthält `minimums` die Untergrenzen. Die
+gleichnamigen Felder außerhalb von `minimums` legen die Obergrenzen fest.
+Die Vorschau hat einen festen Wert. `DEFAULT_ACTION_PANEL_MODE` legt fest,
+ob das Aktionsfenster schwebt (`floating`) oder angedockt ist (`docked`).
+
+| Bereich | Feld | Vorgabe |
+| --- | --- | ---: |
+| Vorschau | `tooltipPercent` | 170 % |
+| Handkarten | `handPercent` | 40–170 % |
+| Archiv | `archivePercent` | 25–50 % |
+| Stack/Ablage | `zonePercent` | 25–70 % |
+| Forts außer Archiv | `boardPercent` | 40–80 % |
+| Rig | `rigPercent` | 25–70 % |
+| Spezialzonen | `specialZonePercent` | 25–100 % |
+
+Die Vorgaben gelten auch für Gäste und bestehende Profile, solange die
+jeweilige Einstellung fehlt. Gespeicherte Bereiche und feste Einzelwerte
+bleiben erhalten. Die Tabelle `account_ui_preferences` speichert die
+individuelle Auswahl. Eine Änderung der Vorgaben wird mit dem aktualisierten
+Webclient wirksam und erfordert keine Änderung der Datenbank.
+
+## Weitere Spieloptionen
 
 - Ton an, Gesamtlautstärke 45 %, Menümusik 40 %, Spielaktionen, Warnungen
   und Spielsignale je 100 %. Beide Stummschalter sind aus.
 - Aktions- und automatische Effekthinweise an, schwebend, Dauer 2,5 Sekunden.
   Hinweisposition: benutzerdefiniert bei 37,56 % horizontal und 55,45 % vertikal.
 - Automatische Corp-Pflichtziehung, Abwurf und Zugende an.
-- Kartenvorschau als Bild auf Englisch, Verzögerung 1 Sekunde, Größe 135 %.
-  Rig und Forts je 80 bis 115 %, übrige Kartengrößen jeweils 100 bis 100 %.
+- Kartenvorschau als Bild auf Englisch, Verzögerung 1 Sekunde.
   Archiv, Stack/Ablage, Forts, Rig und Spezialzonen lassen sich jeweils
   von 25 bis 170 % einstellen, Handkarten von 40 bis 170 %.
   Für die Vorschau gelten 50 bis 170 %. Alle Regler haben eine Schrittweite
@@ -136,7 +160,7 @@ Für fehlende Einstellungen gelten folgende Vorgaben.
   Spielchronik „Kurz“. Die gewählte Sprache hat bei der Bildauswahl Vorrang;
   fehlende Fassungen verwenden die andere Quelle beziehungsweise Englisch.
 - Dunkles Farbschema, fixierte Kopfleiste und Cyberspace-Hintergrund an.
-- Spielstandsstreifen und ICE-Überdeckung automatisch, Aktionsfenster angedockt,
+- Spielstandsstreifen und ICE-Überdeckung automatisch, Aktionsfenster schwebend,
   Hervorhebung spielbarer Handkarten und aufgedeckter Karten an.
 - Die voreingestellte „Spielmatte“ zeigt die Forts
   nebeneinander und dreht ICE-Bilder um 90° nach links. Die Einstellung
@@ -154,10 +178,9 @@ Für fehlende Einstellungen gelten folgende Vorgaben.
   Wechsel ins Querformat gelten wieder die gespeicherten Einstellungen.
 - KI-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
 
-Initialisierung und lokale Persistenz liegen in `apps/web/app/page.tsx` und
-den Einstellungshooks. Gemeinsame Darstellungsdefaults liegen in
-`apps/web/features/settings/settings-model.ts`; Replay und Kartenkontexte
-verwenden dieselben Vorgaben. Die Browserwerte werden pro Origin gespeichert.
+Die Einstellungshooks und `apps/web/features/settings/settings-model.ts`
+legen die weiteren Vorgaben fest. Spiel, Replay und Zuschaueransicht verwenden
+dieselben Kartengrößen. Die Browserwerte werden pro Origin gespeichert.
 
 Die Kartengröße „Archiv“ steuert den gesamten Archivbereich einschließlich
 abgelegter Karten, ICE-Karten und leerer Root-/ICE-Platzhalter. Das gilt für

@@ -9,6 +9,8 @@ import { mockDiagnosticAccount } from "./helpers/diagnostic-account";
 import {
   AUDIO_STORAGE_KEY,
   BACKGROUND_MUTE_STORAGE_KEY,
+  CARD_SIZE_SETTINGS_STORAGE_KEY,
+  GAMEPLAY_SETTINGS_STORAGE_KEY,
   ACTION_CUE_POSITION_STORAGE_KEY,
   MATCH_START_SETTINGS_STORAGE_KEY,
 } from "../../apps/web/lib/storage-keys";
@@ -20,6 +22,46 @@ async function openOptions(page: Page) {
 }
 const stored = (page: Page, key: string) =>
   page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "null"), key);
+
+test("Neues Profil startet mit flexiblen Kartengrößen und schwebenden Aktionen", async ({
+  page,
+}) => {
+  await mockDiagnosticAccount(page);
+  await page.addInitScript(
+    ([sizes, gameplay]) => {
+      localStorage.setItem(
+        sizes,
+        JSON.stringify({ handPercent: 85, tooltipPercent: 90 }),
+      );
+      localStorage.setItem(
+        gameplay,
+        JSON.stringify({ actionPanelMode: "docked" }),
+      );
+    },
+    [CARD_SIZE_SETTINGS_STORAGE_KEY, GAMEPLAY_SETTINGS_STORAGE_KEY] as const,
+  );
+  const loaded = page.waitForResponse("**/api/account/ui-preferences");
+  await page.goto(BASE_URL);
+  await loaded;
+  await openOptions(page);
+  await page.getByRole("tab", { name: "Darstellung", exact: true }).click();
+  await expect(page.getByTestId("floating-action-panel-toggle")).toBeChecked();
+  await page.getByRole("tab", { name: "Karten", exact: true }).click();
+  const slider = (name: string) =>
+    page.getByRole("slider", { name, exact: true });
+  await expect(slider("Vorschau")).toHaveValue("170");
+  for (const [label, low, high] of [
+    ["Handkarten", 40, 170],
+    ["Archiv", 25, 50],
+    ["Stack/Ablage", 25, 70],
+    ["Forts außer Archiv", 40, 80],
+    ["Rig", 25, 70],
+    ["Spezialzonen", 25, 100],
+  ] as const) {
+    await expect(slider(label + " · Min.")).toHaveValue(String(low));
+    await expect(slider(label + " · Max.")).toHaveValue(String(high));
+  }
+});
 
 test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", async ({
   page,
@@ -70,6 +112,9 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   );
   await tabs.first().press("ArrowRight");
   await expect(tabs.nth(1)).toBeFocused();
+  const floating = area.getByTestId("floating-action-panel-toggle");
+  await expect(floating).toBeChecked();
+  await floating.uncheck();
   await area.getByRole("button", { name: "Helles Farbschema" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "white");
   await area.getByRole("button", { name: "Fest", exact: true }).click();
@@ -94,6 +139,7 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   await waitForMatchStartPreferences(page);
   await openOptions(page);
   await tabs.nth(1).click();
+  await expect(floating).not.toBeChecked();
   await expect(
     area.getByRole("slider", { name: "ICE-Überdeckung" }),
   ).toHaveValue("33");

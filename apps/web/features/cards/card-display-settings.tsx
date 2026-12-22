@@ -5,8 +5,8 @@ import { publicCardTitle } from "../../app/public-card-presentation";
 import { localCardImageUrl } from "./card-image-service";
 import { resolveCardDisplayText } from "./card-display-text";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
+import { DEFAULT_SCALE_SETTINGS } from "../../lib/player-defaults";
 import {
-  DEFAULT_SCALE_SETTINGS,
   normalizeCardTooltipMode,
   CARD_TOOLTIP_HOVER_OPEN_DELAY_MS,
   type CardScaleSettings,

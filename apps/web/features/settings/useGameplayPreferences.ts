@@ -5,6 +5,7 @@ import {
   type IceOverlap,
 } from "../game-board/ice-overlap";
 import { useState } from "react";
+import { DEFAULT_ACTION_PANEL_MODE } from "../../lib/player-defaults";
 import { useCanViewAiDiagnostics } from "./ProfilePreferences";
 import {
   ACTION_PANEL_OVERLAY_POSITION_STORAGE_KEY,
@@ -42,7 +43,7 @@ export const DEFAULT_GAMEPLAY_PREFERENCES = {
   fortColumns: true,
   iceOverlap: "auto" as IceOverlap,
   handInfo: true,
-  actionPanelMode: "docked" as ActionPanelMode,
+  actionPanelMode: DEFAULT_ACTION_PANEL_MODE as ActionPanelMode,
   exposedCardHighlightEnabled: true,
   playableHandHighlightEnabled: true,
 };
