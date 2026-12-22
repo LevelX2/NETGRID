@@ -21,6 +21,17 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
 - Paket-Typechecks und Strukturgates werden ausgeführt, wenn Typoberflächen,
   Paketgrenzen, gemeinsame Verträge oder die betreffende Struktur geändert
   wurden, nicht automatisch nach jedem lokalen Verhaltensfix.
+- Einen erforderlichen vollständigen Web-Typecheck
+  (`corepack pnpm --filter @netgrid/web typecheck`) nach zusammengehörigen
+  Änderungen bündeln. Während der Umsetzung die direkt betroffenen
+  Funktionen, Schnittstellen und Fehlerfälle gezielt prüfen. Den vollständigen
+  Web-Typecheck nicht nach jeder kleinen Teiländerung wiederholen; gültige
+  Ergebnisse für unveränderte Pfade weiterverwenden.
+- Den vorhandenen inkrementellen TypeScript- und Next.js-Cache im jeweiligen
+  Checkout oder Worktree bei weiteren Prüfungen weiterverwenden. Vor einer
+  Prüfung keinen routinemäßigen Cache-Neuaufbau oder Clean-Schritt einplanen.
+  Die Werkzeuge berücksichtigen geänderte Quellen und Konfigurationen;
+  Cachedateien und generierte Laufzeitdaten bleiben unversioniert.
 - Breite Testläufe und Gesamtläufe lokal ausschließlich auf ausdrücklichen
   Nutzerauftrag im genannten Umfang ausführen. Dazu zählen vollständige
   Paket-, Web-, Root-, KI-, Workspace- und E2E-Läufe. Das gilt auch im
@@ -30,7 +41,8 @@ nur für das betroffene Prüfthema gelesen; unveränderten Kontext wiederverwend
   [GitHub-CI](../../.github/workflows/ci.yml) wird gezielt über **Run workflow**
   gestartet. Auf dem geschützten `main` folgen auf erfolgreiche Prüfungen
   Linux- und Windows-Pakete und das signierte Entwicklungsmanifest.
-  Pull Requests nach `main` führen weiterhin die Prüfungen aus.
+  Auch Pull Requests starten keinen automatischen Gesamtlauf. Für einen
+  Arbeitsbranch den gewünschten Stand im manuellen Workflow auswählen.
   Der [Nachtlauf](../../.github/workflows/nightly.yml) behält seinen Zeitplan,
   dieselben Paket- und Root-Tests sowie Build, E2E und Zusatzprüfungen. Auch
   ein manueller Nachtlauf erstellt keine signierten Updatepakete.
