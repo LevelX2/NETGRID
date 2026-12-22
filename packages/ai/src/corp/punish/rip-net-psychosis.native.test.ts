@@ -14,6 +14,7 @@ import {
 } from "../../../../../tests/cards/net-psychosis/fixture";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { runnerCoveredRunQuotaRemovalActionIds } from "../../runner/defense-recovery/run-quota-removal";
 import { finishRun } from "../../../../../tests/cards/microtech-license/fixture";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -229,4 +230,82 @@ it("keeps programs with an empty Grip after a native run has met the current quo
   expect(ended.winner).toBeNull();
   expect(ended.runner.rig.programs).toEqual(state.runner.rig.programs);
   verifyReplay(state, ended);
+});
+
+it("uses a guaranteed Defense draw instead of sacrificing a program to an unmet last-click quota", () => {
+  const f = netPsychosisFixture({
+    copies: 1,
+    seed: "net-psychosis-quota-draw",
+  });
+  const state = finishQuotaTurn(
+    playNetPsychosis(f.state, f.sources[0]!),
+    "corp",
+  );
+  state.runner.tags = 0;
+  state.runner.clicks = 1;
+  emptyRunnerPile(state, state.runner.grip);
+  expect(state.runner.stack.length).toBeGreaterThan(0);
+  const native = nativeChoice(state, "runner");
+  expect(native.input.playerView.own.runnerRunQuota).toMatchObject({
+    markers: 1,
+    runsThisTurn: 0,
+  });
+  expect(native.action.type).toBe("draw_card");
+  const [draw] = buildActionSemanticCandidates({
+    legalActions: [native.action],
+    observerSide: "runner",
+    stateVersion: state.stateVersion,
+  });
+  const removals = native.input.legalActions.filter(
+    (a) => a.payload?.runnerAbility === "remove_runner_run_quota",
+  );
+  expect(runnerCoveredRunQuotaRemovalActionIds(native.input, [draw!])).toEqual(
+    removals.map((a) => a.actionId),
+  );
+  // Deliberate validation mutations of the native quote: a stale, unknown,
+  // ineffective or currently unaffordable route is no survival certificate.
+  for (const candidate of [
+    { ...draw!, stateVersion: state.stateVersion - 1 },
+    {
+      ...draw!,
+      costProfile: {
+        ...draw!.costProfile,
+        creditCost: state.runner.credits + 1,
+      },
+    },
+    {
+      ...draw!,
+      costProfile: {
+        ...draw!.costProfile,
+        additionalCosts: ["unmodeled_program_sacrifice"],
+      },
+    },
+    {
+      ...draw!,
+      economyProjection: {
+        ...draw!.economyProjection!,
+        reliability: "unknown" as const,
+      },
+    },
+    {
+      ...draw!,
+      economyProjection: { ...draw!.economyProjection!, netHandDelta: 0 },
+    },
+  ])
+    expect(
+      runnerCoveredRunQuotaRemovalActionIds(native.input, [candidate]),
+    ).toEqual([]);
+  expect(
+    native.decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
+  ).toBe("runner.defense_and_recovery");
+  const after = execute(state, native.action);
+  expect(after.runner.grip).toHaveLength(1);
+  expect(after.runner.rig.programs).toEqual(state.runner.rig.programs);
+  const survived = finishQuotaTurn(after, "runner");
+  expect(survived.runner.grip).toHaveLength(0);
+  expect(survived.winner).toBeNull();
+  const wasted = finishQuotaTurn(state, "runner");
+  expect(wasted.winner).toBe("corp");
+  verifyReplay(state, survived);
+  verifyReplay(state, wasted);
 });
