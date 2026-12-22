@@ -221,6 +221,7 @@ function selfplaySummary(
   actionSequence: SelfplayDecisionSnapshotMiningSummary["actionSequence"],
 ): SelfplayDecisionSnapshotMiningSummary {
   return {
+    matchId: "snapshot-match",
     seed: "selfplay-snapshot-mining",
     terminationKind: "action_limit",
     winner: "action_limit_reached",

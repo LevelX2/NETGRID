@@ -118,14 +118,15 @@ async function readSource(path: string) {
   ) {
     const { start } = await import("./corp-linear-full-dev01.mts");
     if (path === "hq-opening") {
-      const match = "corp-hq-opening-synthetic-001";
+      const seed = "corp-hq-opening-synthetic-001";
+      const match = "hq-opening-control-match";
       return {
         start: {
           ...start,
           matchId: match,
           id: match,
-          seed: match,
-          simulationRngSeed: match + "-rng",
+          seed,
+          simulationRngSeed: seed + "-rng",
         },
       };
     }

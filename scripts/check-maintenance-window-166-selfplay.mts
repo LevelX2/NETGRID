@@ -232,7 +232,6 @@ if (process.argv.includes("--validate-only")) {
   const g = simulateAiGame({
     seed,
     simulationRngSeed: `${seed}-decision`,
-    matchId: seed,
     maxActions,
     agendaPointsToWin: 7,
     rulesFormatId: "revised_constructed",

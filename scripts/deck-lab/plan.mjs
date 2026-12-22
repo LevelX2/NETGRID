@@ -175,6 +175,7 @@ export function plan(input) {
   };
   return {
     cfg,
+    matchIdVersion: 2,
     size,
     decks,
     profiles,
@@ -188,6 +189,7 @@ export function plan(input) {
   };
 }
 export function slot(p, n) {
+  check([1, 2].includes(p.matchIdVersion), "lab_match_id_version");
   const b = Math.floor(n / p.size) + 1,
     r = Math.floor((n % p.size) / p.decks.corp.length),
     c = n % p.decks.corp.length;
@@ -201,7 +203,10 @@ export function slot(p, n) {
     c,
     seed,
     simulationRngSeed: seed + ":sim-rng",
-    matchId: "lab:" + seed,
+    matchId:
+      p.matchIdVersion === 1
+        ? "lab:" + seed
+        : "lab:" + digest(["deck-lab-match-v2", p.cfg.seedSet, key]),
   };
 }
 export function config(p, x) {

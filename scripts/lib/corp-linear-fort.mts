@@ -92,7 +92,7 @@ function runnerClicks(s: State, t: State, side: Capture["side"]) {
   return Math.min(s.runner.clicks - t.runner.clicks, after - before);
 }
 
-export function observeFort(id: string, traceAgendas = false) {
+export function observeFort(seed: string, matchId: string, traceAgendas = false) {
   // Join an installation to its own later score or loss, even when the
   // next copy has the same definition and the server name is recycled.
   const agendaHistory: {
@@ -164,9 +164,9 @@ export function observeFort(id: string, traceAgendas = false) {
       legalAction: a,
       actionIndex: index,
     } = d;
-    assert.equal(d.seed, id);
-    assert.equal(s.matchId, id);
-    assert.equal(t.matchId, id);
+    assert.equal(d.seed, seed);
+    assert.equal(s.matchId, matchId);
+    assert.equal(t.matchId, matchId);
     assert.equal(index, proofs.length);
     const p = proof(d);
     if (index)
