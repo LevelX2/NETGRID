@@ -162,15 +162,8 @@ it.each(scenarios)(
     expect(hashState(f.agendaNext)).not.toBe(hashState(f.neutralNext));
     const openA = draw(f.agendaNext, f.operation, f.agenda);
     const openB = draw(f.neutralNext, f.operation, f.agenda);
-    // Full-state audit hashes intentionally bind the distinct hidden orders.
-    // The projected Corp information and visible event payloads must agree.
-    const information = (v: typeof openA.snapshot) => ({
-      ...v,
-      publicEvents: v.publicEvents.map(
-        ({ stateHashAfter: _auditHash, ...event }) => event,
-      ),
-    });
-    expect(information(openA.snapshot)).toEqual(information(openB.snapshot));
+    // Different Engine hashes must never reach the projected Corp view.
+    expect(openA.snapshot).toEqual(openB.snapshot);
     expect(openA.offer).toEqual(openB.offer);
     expect(
       openA.offer.costs.reduce((sum, c) => sum + (c.credits ?? 0), 0),

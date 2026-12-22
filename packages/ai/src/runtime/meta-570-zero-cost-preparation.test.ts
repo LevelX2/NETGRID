@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { expectedPlanId } from "../test-fixtures/expected-plan-id.test-support";
 import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
@@ -17,13 +18,15 @@ import { assessKnownRezzedIcePath } from "../visible-run-analysis";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function original() {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "./test-fixtures/meta-570-zero-cost-preparation.json",
-        import.meta.url,
+  return currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          "./test-fixtures/meta-570-zero-cost-preparation.json",
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   );
 }

@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { aiLiveRuntimeDependencies } from "../../ai-runtime-public-entrypoints";
@@ -8,10 +9,12 @@ import { evaluateRunnerHandDevelopment } from "../../runner/hand-development/han
 type Params = Parameters<typeof evaluateRunnerHandDevelopment>[0];
 afterEach(resetResidentPlanPortfolioMemory);
 function fixture(name: string) {
-  const f = JSON.parse(
-    readFileSync(
-      new URL("./fixtures/meta-ten-repairs/" + name, import.meta.url),
-      "utf8",
+  const f = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL("./fixtures/meta-ten-repairs/" + name, import.meta.url),
+        "utf8",
+      ),
     ),
   );
   expect(Object.values(f.validation)).toEqual(Array(9).fill(true));

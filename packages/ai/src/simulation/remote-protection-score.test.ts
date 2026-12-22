@@ -4,8 +4,8 @@ import {
   applyAction,
   createGameAfterSetup,
   getLegalActions,
-  getPlayerView,
 } from "@netgrid/engine";
+import { nativeInput } from "../../../../tests/maintenance-window/final-support/fixture";
 import { DEMO_DECKS } from "@netgrid/shared";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import type { AiDecisionInput, GameState, VisibleCard } from "@netgrid/shared";
@@ -47,7 +47,7 @@ it("distinguishes active, payable and unfundable root protection in a native rem
   const protection = (state: GameState, creditCost = 0) =>
     remoteProtectionScoreForSimulation(
       state,
-      { playerView: getPlayerView(state, "corp") } as AiDecisionInput,
+      nativeInput(state, "corp"),
       "r1",
       creditCost,
     );

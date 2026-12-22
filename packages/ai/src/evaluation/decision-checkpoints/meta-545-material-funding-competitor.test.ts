@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
@@ -10,10 +11,12 @@ import { archivesHasVisibleKnownAgenda } from "../../runtime/visible-server-agen
 import { runnerArchivesHasQualifiedHiddenPayoff } from "../../runtime/runner-archives-score";
 afterEach(resetResidentPlanPortfolioMemory);
 function fixture(name: string) {
-  const f = JSON.parse(
-    readFileSync(
-      new URL("./fixtures/meta-ten-repairs/" + name, import.meta.url),
-      "utf8",
+  const f = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL("./fixtures/meta-ten-repairs/" + name, import.meta.url),
+        "utf8",
+      ),
     ),
   );
   expect(Object.values(f.validation)).toEqual(Array(9).fill(true));

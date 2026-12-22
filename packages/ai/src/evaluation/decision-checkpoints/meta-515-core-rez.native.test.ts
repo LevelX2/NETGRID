@@ -9,6 +9,7 @@ import {
   hashGameState,
   replayEvents,
 } from "@netgrid/engine";
+import { aiVariationKey } from "@netgrid/shared";
 import type { AiDecisionInput, GameState, PlayerAction } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -17,7 +18,7 @@ import { runnerArchivesHasQualifiedHiddenPayoff } from "../../runtime/runner-arc
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
-function native(key: string, runnerCredits?: number) {
+function native(key: string, runnerCredits?: number, variationKey?: string) {
   const cp = JSON.parse(
     readFileSync(
       new URL(
@@ -40,6 +41,7 @@ function native(key: string, runnerCredits?: number) {
   expect(hashGameState(state)).toBe(cp.stateHash);
   if (runnerCredits !== undefined) state.runner.credits = runnerCredits;
   const input = next(state, cp);
+  if (variationKey !== undefined) input.variationKey = variationKey;
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
@@ -128,39 +130,48 @@ it.each([
       },
     });
     const { d } = decide(input);
-    expect(d.actionId).not.toBe(currentOffer(input, "start_run", "rd").actionId);
+    expect(d.actionId).not.toBe(
+      currentOffer(input, "start_run", "rd").actionId,
+    );
   },
 );
-it("keeps the positive Core path and cash floor funded despite a free Archives alternative", () => {
-  const { input, state } = native("g17d139");
-  expect(runnerArchivesHasQualifiedHiddenPayoff(input)).toBe(true);
-  expect(
-    evaluateRunnerRunTargets({ input }).find(
-      (e) => e.actionId === currentOffer(input, "start_run", "rd").actionId,
-    ),
-  ).toMatchObject({
-    creditsAfterRun: 0,
-    fundingNeed: { reason: "post_run_floor_gap" },
-    routeQuote: {
-      reachability: "guaranteed_access",
-      knownCost: 5,
-      fundingGap: 0,
-    },
-  });
-  const { d, pf } = decide(input);
-  expect(
-    input.legalActions.find((a) => a.actionId === d.actionId),
-  ).toMatchObject({
-    type: "play_event",
-    payload: {
-      cardImplementationAbilityId: 404,
-    },
-  });
-  expect(pf.selectedPlan?.moduleId).toBe("runner.economy");
-  expect(
-    apply(state, "runner", d.actionId!, d.selectedChoices).runner.credits,
-  ).toBe(9);
-});
+it.each([true, false])(
+  "funds the positive Core path and cash floor (free Archives alternative: %s)",
+  (probe) => {
+    const { input, state } = native(
+      "g17d139",
+      undefined,
+      probe ? aiVariationKey("core-reserve-with-archives-5") : undefined,
+    );
+    expect(runnerArchivesHasQualifiedHiddenPayoff(input)).toBe(probe);
+    expect(
+      evaluateRunnerRunTargets({ input }).find(
+        (e) => e.actionId === currentOffer(input, "start_run", "rd").actionId,
+      ),
+    ).toMatchObject({
+      creditsAfterRun: 0,
+      fundingNeed: { reason: "post_run_floor_gap" },
+      routeQuote: {
+        reachability: "guaranteed_access",
+        knownCost: 5,
+        fundingGap: 0,
+      },
+    });
+    const { d, pf } = decide(input);
+    expect(
+      input.legalActions.find((a) => a.actionId === d.actionId),
+    ).toMatchObject({
+      type: "play_event",
+      payload: {
+        cardImplementationAbilityId: 404,
+      },
+    });
+    expect(pf.selectedPlan?.moduleId).toBe("runner.economy");
+    expect(
+      apply(state, "runner", d.actionId!, d.selectedChoices).runner.credits,
+    ).toBe(9);
+  },
+);
 it("does not charge for the native outer Mastermind's exact zero Core", () => {
   const { input } = native("g33d175");
   const zero = input.playerView.servers

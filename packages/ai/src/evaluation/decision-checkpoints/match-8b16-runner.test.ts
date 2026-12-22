@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import {
   currentSearchPreparationCompanion,
   currentRunnerMainBoardCompanion,
@@ -43,10 +44,12 @@ type Capture = {
 afterEach(resetResidentPlanPortfolioMemory);
 
 function capture(decision: number, preserveLiveCommitment = true) {
-  const saved = JSON.parse(
-    readFileSync(
-      new URL(`./fixtures/match-8b16-d${decision}.json`, import.meta.url),
-      "utf8",
+  const saved = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(`./fixtures/match-8b16-d${decision}.json`, import.meta.url),
+        "utf8",
+      ),
     ),
   ) as Capture;
   expect(saved.schemaVersion).toBe("netgrid-ai-decision-checkpoint-replay-v1");

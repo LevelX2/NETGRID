@@ -1915,24 +1915,35 @@ describe("same ICE for a central and a scoring remote", () => {
     [
       "standard_corp_trq25_p3r_1",
       "98ac7af3e10d12b92b26d53bfa0c8e50",
-      103,
+      106,
       [9, 7],
     ],
   ] as const)(
     "compares actual score support across projects for %s",
-    (corp, seed, index, gaps) => {
+    (corp, seed, lastSearchIndex, gaps) => {
       const batches: CorpStrategyBatch[] = [];
       const result = simulateAiGame({
         ...config,
-        matchId: "corp-project-" + index,
+        matchId: "corp-project-" + corp,
         seed,
         simulationRngSeed: seed + ":sim-rng",
-        maxActions: index + 3,
+        maxActions: lastSearchIndex + 3,
         deckSnapshots: { ...config.deckSnapshots, corp: deck(corp) },
         corpStrategyCapture: (b) => batches.push(b),
       });
       expect(result.replayOk).toBe(true);
       const { windows, study } = batches[0]!;
+      // A speculative Archives run can shift the Corp turn. Bind the
+      // consecutive funding decisions by their project and shortfall.
+      const first = windows.find((w) => {
+        const support = w.domain?.search.scoreSupport;
+        return (
+          support?.reason === "guaranteed_funding_before_staging" &&
+          support.remaining === gaps[0]
+        );
+      });
+      expect(first).toBeDefined();
+      const index = first!.index;
       for (const [delta, remaining] of gaps.entries()) {
         const w = windows.find((w) => w.index === index + delta)!;
         const search = w.domain!.search;

@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -13,10 +14,12 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 function capture(index: number, preserveLiveCommitment = true) {
-  const checkpoint = JSON.parse(
-    readFileSync(
-      new URL(`./fixtures/match-c0b46/d${index}.json`, import.meta.url),
-      "utf8",
+  const checkpoint = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(`./fixtures/match-c0b46/d${index}.json`, import.meta.url),
+        "utf8",
+      ),
     ),
   ) as {
     schemaVersion: string;

@@ -1,3 +1,4 @@
+import { aiVariationKey } from "@netgrid/shared";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { describe, expect, it } from "vitest";
 import type { ScoreState } from "../../plans/corp-core-plan-contracts";
@@ -234,7 +235,10 @@ describe("match 3bb14 Corp draw near-tie decision checkpoints", () => {
 
     const decisions = Array.from({ length: 32 }, (_, index) =>
       chooseAiAction(
-        { ...structuredClone(input), seed: `controlled-seed-${index}` },
+        {
+          ...structuredClone(input),
+          variationKey: aiVariationKey(`controlled-seed-${index}`),
+        },
         { persistTacticalPlanMemory: false },
       ),
     );

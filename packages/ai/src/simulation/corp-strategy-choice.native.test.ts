@@ -1011,6 +1011,7 @@ describe("Corp strategic offer comparison before commitment", () => {
         seed,
         { corp: deck(corp), runner: deck(runner) },
         index + 1,
+        reason === "opening_scope" ? "openingScope" : undefined,
       );
       const one = choices.find((c) => c.index === index)!;
       expect(

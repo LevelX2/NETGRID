@@ -7,6 +7,8 @@ import type { AiSimulationConfig } from "./ai-simulation-config";
 // These Corp probes require a particular board. Let the current Runner play
 // all reactions, choices and subsequent turns except the named setup clicks.
 const openings = {
+  // Preserve the Runner's setup for the multi-fort last-click comparison.
+  openingScope: [{ server: "archives", actionIndex: 83 }],
   hqFirst: ["hq"],
   firstFort: ["rd", "mantis"],
   hqStop: ["rd", "contacts", "installUplink", "useUplink"],
@@ -21,9 +23,16 @@ const uplink = 274;
 function setupAction(input: AiDecisionInput, step: Click) {
   const { own } = input.playerView;
   const actions = input.legalActions;
-  if (step === "rd" || step === "r1" || step === "hq")
+  if (
+    typeof step === "object" ||
+    step === "rd" ||
+    step === "r1" ||
+    step === "hq"
+  )
     return actions.filter(
-      (a) => a.type === "start_run" && a.payload?.serverId === step,
+      (a) =>
+        a.type === "start_run" &&
+        a.payload?.serverId === (typeof step === "object" ? step.server : step),
     );
   if (step === "useUplink")
     return actions.filter(
@@ -65,6 +74,7 @@ export function simulateCorpProbe(
       if (
         side !== "runner" ||
         !step ||
+        (typeof step === "object" && input.actionNumber !== step.actionIndex) ||
         input.playerView.timingPoint !== "runner_action.main" ||
         input.playerView.own.clicks === 0
       )
@@ -79,7 +89,7 @@ export function simulateCorpProbe(
       return {
         actionId,
         reasonCode: "test.corp_probe.runner_setup",
-        explanation: step,
+        explanation: typeof step === "object" ? step.server : step,
         consideredActionIds: [actionId],
         fallbackUsed: false,
       };

@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
@@ -14,13 +15,15 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 function checkpoint(name: string) {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta578-r2-g6-${name}.json`,
-        import.meta.url,
+  const cp = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta578-r2-g6-${name}.json`,
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;

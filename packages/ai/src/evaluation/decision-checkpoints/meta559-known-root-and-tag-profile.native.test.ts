@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyAction, hashGameState } from "@netgrid/engine";
@@ -11,15 +12,17 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 function original(kind: "known-root-terminal" | "tag-prevention-profile") {
-  const f = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta559-" +
-          kind +
-          "-original.json",
-        import.meta.url,
+  const f = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta559-" +
+            kind +
+            "-original.json",
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   );
   expect(hashGameState(f.state)).toBe(f.native.stateHash);
