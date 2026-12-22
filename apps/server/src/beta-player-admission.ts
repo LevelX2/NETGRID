@@ -5,6 +5,7 @@ export type BetaMaintenance = "off" | "drain" | "closed";
 
 export interface BetaAdmissionSettings {
   limit: number;
+  selfRegistrationOpen: boolean;
   registrationOpen: boolean;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
@@ -23,6 +24,7 @@ export const DEFAULT_BETA_ADMISSION_SETTINGS: Readonly<BetaAdmissionSettings> =
   Object.freeze({
     limit: 20,
     registrationOpen: true,
+    selfRegistrationOpen: false,
     admissionOpen: true,
     newMatchesOpen: true,
     aiVsAiOpen: true,
@@ -105,6 +107,7 @@ export function validateBetaAdmissionSettings(
     !Number.isSafeInteger(settings.limit) ||
     settings.limit < 0 ||
     typeof settings.registrationOpen !== "boolean" ||
+    typeof settings.selfRegistrationOpen !== "boolean" ||
     typeof settings.admissionOpen !== "boolean" ||
     typeof settings.newMatchesOpen !== "boolean" ||
     typeof settings.aiVsAiOpen !== "boolean" ||
@@ -146,9 +149,12 @@ export class BetaPlayerAdmission {
   ) {
     this.now = options.now ?? Date.now;
     const saved = options.snapshot;
-    // Only the AI switch can be absent in an older version 1 snapshot.
+    // Older beta installations must remain invitation-only until explicitly opened.
     this.policy = Object.assign(
-      { aiVsAiOpen: DEFAULT_BETA_ADMISSION_SETTINGS.aiVsAiOpen },
+      {
+        aiVsAiOpen: DEFAULT_BETA_ADMISSION_SETTINGS.aiVsAiOpen,
+        selfRegistrationOpen: false,
+      },
       saved ? saved.settings : DEFAULT_BETA_ADMISSION_SETTINGS,
     );
     validateBetaAdmissionSettings(this.policy);

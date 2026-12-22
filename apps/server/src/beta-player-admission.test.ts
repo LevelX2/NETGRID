@@ -275,6 +275,21 @@ describe("internet beta player admission policy", () => {
     expect(beta.resumeMatch("a", "practice", "ai")).toBe(true);
   });
 
+  it("requires explicit opt-in before opening existing installations to self-registration", () => {
+    const { beta, restore } = fixture();
+    const snapshot = beta.snapshot();
+    const { selfRegistrationOpen: _, ...settings } = snapshot.settings;
+    const existing = new BetaPlayerAdmission({
+      snapshot: { ...snapshot, settings: settings as BetaAdmissionSettings },
+    });
+    expect(existing.settings().selfRegistrationOpen).toBe(false);
+    beta.configure({ selfRegistrationOpen: true });
+    expect(restore().settings().selfRegistrationOpen).toBe(true);
+    expect(() =>
+      beta.configure({ selfRegistrationOpen: "yes" as unknown as boolean }),
+    ).toThrow(RangeError);
+  });
+
   it("keeps AI-vs-AI games allowed for snapshots without that setting", () => {
     const { beta } = fixture({ newMatchesOpen: false });
     const snapshot = beta.snapshot();
