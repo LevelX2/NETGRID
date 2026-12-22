@@ -70,6 +70,30 @@ export function readCorpCentralAgendaExposure(
     : undefined;
 }
 
+/** Order-free point inventory for a private comparison of R&D breaches.
+ * Use the same access count and inventory as central prioritization. */
+export function readCorpRdPointSample(input: AiDecisionInput) {
+  const quote = quotesForCurrentView(input)?.rd;
+  const rd = centralInventory(input)?.rd;
+  if (!quote || !rd || !rd.populationCardCount) return;
+  const count = planningAccessCount(input, "rd", quote.effectiveAccessCount);
+  const needed =
+    input.playerView.agendaPointsToWin - input.playerView.opponent.agendaPoints;
+  if (
+    !Number.isSafeInteger(count) ||
+    count < 1 ||
+    !Number.isSafeInteger(needed) ||
+    needed < 1
+  )
+    return;
+  return {
+    population: rd.populationCardCount,
+    accesses: Math.min(count, rd.populationCardCount),
+    needed,
+    agendaPointCounts: rd.agendaPointCounts,
+  };
+}
+
 /** Complete own inventory, without any R&D order information. */
 export function readCorpCentralAgendaPointTotal(
   input: AiDecisionInput,
