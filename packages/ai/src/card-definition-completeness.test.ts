@@ -1,3 +1,5 @@
+import { createRuntimeCardSnapshot } from "@netgrid/catalog";
+import { cardSpecRuntimeDefinitionIds } from "@netgrid/cards/engine";
 import type {
   CatalogCard,
   CatalogCardType,
@@ -12,6 +14,28 @@ import { describe, expect, it } from "vitest";
 import { AI_HINTS_BY_CARD, RUNTIME_CARDS } from "./ai-hints";
 
 describe("AI card definition completeness", () => {
+  it("binds every active AI catalog row exactly once to the registered definition", () => {
+    const expected = [...cardSpecRuntimeDefinitionIds()].sort((a, b) => a - b);
+    // Inspect the list before createRuntimeCardsById can collapse duplicate IDs.
+    const active = createRuntimeCardSnapshot().cards.filter(
+      (card) => card.statuses.ai_supported,
+    );
+    expect(
+      active.map((card) => card.catalogCardId).sort((a, b) => a - b),
+    ).toEqual(expected);
+    for (const card of active) {
+      expect(card.engineCardId, `catalog row ${card.catalogCardId}`).toBe(
+        card.catalogCardId,
+      );
+      expect(RUNTIME_CARDS[card.catalogCardId]?.catalogCardId).toBe(
+        card.catalogCardId,
+      );
+      expect(RUNTIME_CARDS[card.catalogCardId]?.statuses.ai_supported).toBe(
+        true,
+      );
+    }
+  });
+
   it("requires every playable runtime card to have one matching authoritative physical type", () => {
     const invalid = Object.entries(RUNTIME_CARDS)
       .filter(
@@ -225,8 +249,8 @@ function numericContractErrors(card: CatalogCard): object[] {
     type === "ice" ||
     (type === "program" &&
       (card.subtypes.includes("icebreaker") ||
-        (strengthConsumer?.kind === "strength_bound_stealth_bypass" ||
-          strengthConsumer?.kind === "strength_bound_die_bypass")));
+        strengthConsumer?.kind === "strength_bound_stealth_bypass" ||
+        strengthConsumer?.kind === "strength_bound_die_bypass"));
   if (strengthRelevant) {
     if (
       card.strengthModel.kind === "not_applicable" ||
