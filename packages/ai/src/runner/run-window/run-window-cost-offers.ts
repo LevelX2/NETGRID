@@ -1,8 +1,13 @@
 import {
+  isCardDefinitionId,
   isRunnerPaymentWindowId,
   type AiDecisionInput,
   type RunnerPaymentWindowId,
 } from "@netgrid/shared";
+import {
+  hasCoverageSearchBinding,
+  type CoverageState,
+} from "../rig-coverage/coverage-types";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -422,6 +427,78 @@ export function currentBoundRunnerCoveragePaymentDraw(
     directSearchActionIds: [],
     searchEngineSetupActionIds: [],
     drawForAnswerActionIds: [action.actionId],
+  };
+}
+
+/** Reoffer only the selected, definition-bound Stack search during its
+ * own payment window; neither alternate search targets nor stale run offers
+ * may be rediscovered from this binding. */
+export function currentBoundRunnerCoveragePaymentSearch(
+  input: AiDecisionInput,
+  previous: ResidentPlanPortfolio | undefined,
+): RunnerCoverageGapSignal | undefined {
+  const action = currentBoundRunnerMainPaymentContinuation(
+    input,
+    previous,
+    "runner.rig_and_coverage",
+  );
+  const pending = previous?.pendingRunnerCostPenaltySupportOrigin;
+  const executor = previous?.instances.find(
+    (entry) => entry.instanceId === pending?.executorInstanceId,
+  );
+  const state = executor?.moduleState as CoverageState | undefined;
+  const gap = state?.gap;
+  const targets = gap?.directSearchChoiceBindings?.filter(
+    (binding) => binding.actionId === action?.actionId,
+  );
+  const target = targets?.length === 1 ? targets[0] : undefined;
+  if (
+    action?.type !== "play_event" ||
+    !pending ||
+    pending.rootPlanInstanceId !== pending.executorInstanceId ||
+    state?.kind !== "coverage" ||
+    state.phase !== "search_answer" ||
+    !hasCoverageSearchBinding(state) ||
+    state.selectedSearchActionId !== action.actionId ||
+    state.selectedSearchStateVersion !== pending.selectedAtStateVersion ||
+    !gap ||
+    !gap.deckHasAnswer ||
+    gap.answerInHand ||
+    gap.requesterPlanInstanceId !== undefined ||
+    gap.requesterNeedId !== undefined ||
+    gap.requesterModuleId !== undefined ||
+    !isRunnerBreakerCoverageRole(gap.requiredRole) ||
+    pending.sourceStepId !==
+      `${pending.executorInstanceId}:find:${gap.requiredRole}` ||
+    !gap.directSearchActionIds.includes(action.actionId) ||
+    !target ||
+    !isCardDefinitionId(target.targetDefinitionId) ||
+    target.targetCardInstanceId !== undefined ||
+    target.sourceCardInstanceId !== action.source ||
+    action.abilityRef?.sourceCardInstanceId !== action.source ||
+    !input.playerView.own.gripOrHq.some(
+      (card) =>
+        card.known &&
+        card.type === "event" &&
+        card.instanceId === action.source &&
+        card.definitionId === target.sourceDefinitionId,
+    )
+  )
+    return;
+  return {
+    gapId: gap.gapId,
+    requiredRole: gap.requiredRole,
+    ...(gap.needKind ? { needKind: gap.needKind } : {}),
+    ...(gap.targetServerId ? { targetServerId: gap.targetServerId } : {}),
+    priorityClass: gap.priorityClass,
+    evidenceCode: gap.evidenceCode,
+    deckHasAnswer: true,
+    answerInHand: false,
+    fundingActionIds: [],
+    directSearchActionIds: [action.actionId],
+    directSearchChoiceBindings: [structuredClone(target)],
+    searchEngineSetupActionIds: [],
+    drawForAnswerActionIds: [],
   };
 }
 

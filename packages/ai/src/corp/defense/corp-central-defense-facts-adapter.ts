@@ -1,3 +1,4 @@
+import { visibleBreakerEncounterQuote } from "@netgrid/engine";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import { decisionEventHistory } from "../../decision-event-history";
 import {
@@ -19,7 +20,12 @@ import {
   type CorpCentralDefenseHqHoldCadence,
   type CorpCentralDefenseServerId,
 } from "./corp-central-defense-allocation";
-import { assessCorpScoreProtection } from "../../runtime/corp-score-protection-assessment";
+import {
+  assessCorpScoreProtection,
+  compareExactProbabilities,
+  type CorpScoreProtectionAssessmentInput,
+  type ExactProbability,
+} from "../../runtime/corp-score-protection-assessment";
 import {
   corpPublicDirectCentralMultiaccess,
   corpPublicFixedOffServerRunProfiles,
@@ -251,7 +257,7 @@ export function readCorpCentralDefenseAgendaLoss(
   const quote = quotesForCurrentView(input)?.[id];
   const cards = centralInventory(input)?.[id];
   if (!quote || !cards) return undefined;
-  const facts = factsFor(input, id, quote, cards);
+  const facts = factsFor(input, id, quote, cards, "scored_free_rez");
   return facts && centralDefenseAgendaLoss(facts);
 }
 
@@ -619,19 +625,28 @@ function factsFor(
     AiDecisionInput["playerView"]["corpCentralAccessQuotes"]
   >[number],
   cards: Inventory,
+  purpose?: "scored_free_rez",
 ) {
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === serverId,
   );
   const runnerRig = input.playerView.opponent.rig;
   if (!server || !runnerRig) return undefined;
-  const assessment = assessCorpScoreProtection({
+  const protectionInput = {
     serverIce: server.ice,
     runnerRig,
     runnerCredits: input.playerView.opponent.credits,
     maximumRunnerAccessSuccessProbability: FULL_ACCESS_PROBABILITY,
-  });
-  if (assessment.knowledge !== "known") return undefined;
+  };
+  const assessment = assessCorpScoreProtection(protectionInput);
+  const successfulAccessProbability =
+    assessment.knowledge === "known"
+      ? assessment.runnerAccessSuccessProbability
+      : purpose === "scored_free_rez" &&
+          assessment.unknownReason === "unsupported_runner_access_effect"
+        ? sameCentralAccessProbabilityAcrossRunStartStrengths(protectionInput)
+        : undefined;
+  if (!successfulAccessProbability) return undefined;
   const pressure = structuredRecentPressure(input, serverId);
   if (!pressure) return undefined;
   const matchpoint =
@@ -688,7 +703,7 @@ function factsFor(
     threat,
     installedIceCount: server.ice.length,
     access: {
-      successfulAccessProbability: assessment.runnerAccessSuccessProbability,
+      successfulAccessProbability,
       accessibleCardCount: accessCount,
       isMultiaccess: accessCount > 1,
       recentRunOrAccessEvents: pressure.events,
@@ -697,6 +712,95 @@ function factsFor(
     },
     cards: publicCardFacts,
   } as const;
+}
+
+/** Free-rez allocation needs only the exact access probability, not a
+ * hypothetical remaining credit balance. Prove the same result for every
+ * Engine-quoted strength of one public source on one active layer. */
+function sameCentralAccessProbabilityAcrossRunStartStrengths(
+  input: CorpScoreProtectionAssessmentInput,
+): ExactProbability | undefined {
+  const layers = input.serverIce.filter((ice) => ice.rezzed);
+  const unresolved = input.runnerRig.filter(
+    (card) => card.randomRunStrengthState?.status === "unresolved",
+  );
+  const [ice] = layers;
+  const [source] = unresolved;
+  const quote = ice?.effectiveRunQuote;
+  if (
+    layers.length !== 1 ||
+    unresolved.length !== 1 ||
+    !source?.known ||
+    source.type !== "program" ||
+    source.controller !== "runner" ||
+    !source.rezzed ||
+    source.maintenance ||
+    source.strength !== undefined ||
+    source.definitionId === undefined ||
+    !ice?.known ||
+    ice.definitionId === undefined ||
+    quote?.iceInstanceId !== ice.instanceId ||
+    quote.iceDefinitionId !== ice.definitionId
+  ) {
+    return undefined;
+  }
+  const roll = visibleBreakerEncounterQuote({
+    breakerDefinitionId: source.definitionId,
+    breakerInstanceId: source.instanceId,
+    // Outside the run-start roll the Engine supplies only an unresolved base.
+    breakerStrength: 0,
+    randomRunStrengthState: { status: "unresolved" },
+    ...(source.selectedTargetCardId
+      ? { selectedTargetCardId: source.selectedTargetCardId }
+      : {}),
+    ...(source.selectedSubtype ? { selectedSubtype: source.selectedSubtype } : {}),
+    iceInstanceId: ice.instanceId,
+    iceDefinitionId: ice.definitionId,
+    ...(ice.subtypes ? { iceSubtypes: ice.subtypes } : {}),
+    iceGeometry: quote.iceGeometry,
+    subroutines: quote.subroutines,
+  })?.randomRunStrength;
+  if (
+    roll?.status !== "unresolved" ||
+    !Number.isSafeInteger(roll.minimumStrength) ||
+    !Number.isSafeInteger(roll.maximumStrength) ||
+    roll.minimumStrength < 0 ||
+    roll.maximumStrength < roll.minimumStrength ||
+    roll.maximumStrength - roll.minimumStrength > 5
+  ) {
+    return undefined;
+  }
+  let commonProbability: ExactProbability | undefined;
+  for (let strength = roll.minimumStrength; strength <= roll.maximumStrength; strength++) {
+    const branch = assessCorpScoreProtection({
+      ...input,
+      runnerRig: input.runnerRig.map((card) =>
+        card === source
+          ? {
+              ...card,
+              strength,
+              randomRunStrengthState: {
+                status: "resolved",
+                actualStrength: strength,
+                currentStrengthAdjustment: 0,
+              },
+            }
+          : card,
+      ),
+    });
+    if (
+      branch.knowledge !== "known" ||
+      (commonProbability &&
+        compareExactProbabilities(
+          commonProbability,
+          branch.runnerAccessSuccessProbability,
+        ) !== 0)
+    ) {
+      return undefined;
+    }
+    commonProbability = branch.runnerAccessSuccessProbability;
+  }
+  return commonProbability;
 }
 
 function maximumAgendaPointValueForAccesses(

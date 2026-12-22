@@ -17,6 +17,7 @@ import {
 
 import {
   currentBoundRunnerCoveragePaymentDraw,
+  currentBoundRunnerCoveragePaymentSearch,
   currentBoundRunnerCoveragePaymentInstall,
   currentBoundRunnerCoveragePaymentPreparation,
   currentBoundRunnerCentralPaymentInstall,
@@ -647,6 +648,193 @@ describe("Runner cost/penalty support plan continuation", () => {
       ),
     ).toThrow();
   });
+  it.each(["current", "wrong_step", "source_missing", "not_draw"] as const)(
+    "retains only the suspended Defense hand buffer behind Economy: %s",
+    (variant) => {
+      const currentVersion = 91;
+      const continuation = continuedPaymentAction(
+        currentVersion,
+        "runner.play.original",
+      );
+      continuation.payload = {
+        ...continuation.payload,
+        runnerDrawProjectionSchemaVersion: "runner-draw-projection-v1",
+        projectedGrossDrawCount: variant === "not_draw" ? 0 : 2,
+        projectedPostDrawDispositionCount: 0,
+        projectedNetHandDelta: variant === "not_draw" ? 0 : 2,
+        visibleDrawTaxSourceCount: 0,
+      };
+      const support = supportAction(currentVersion, continuation.actionId);
+      const current = input(currentVersion, [support, continuation]);
+      current.playerView.own.gripOrHq =
+        variant === "source_missing"
+          ? []
+          : ([
+              { known: true, type: "event", instanceId: continuation.source },
+            ] as AiDecisionInput["playerView"]["own"]["gripOrHq"]);
+      const previous = portfolio(90, "defense-root");
+      const ownerId = previous.executorInstanceId!;
+      previous.instances[0]!.moduleId = "runner.defense_and_recovery";
+      previous.instances[0]!.moduleState = {
+        kind: "defense",
+        phase: "build_hand_buffer",
+        signals: { handBufferActionIds: [continuation.actionId] },
+      };
+      previous.pendingRunnerCostPenaltySupportOrigin = {
+        rootPlanInstanceId: ownerId,
+        executorInstanceId: ownerId,
+        sourceStepId:
+          ownerId +
+          ":" +
+          (variant === "wrong_step"
+            ? "build_reaction_reserve"
+            : "build_hand_buffer"),
+        originalActionId: continuation.actionId,
+        selectedAtStateVersion: 90,
+      };
+      const result = planResult(
+        currentVersion,
+        support.actionId,
+        "economy-root",
+      );
+      const supportOwner = result.portfolio.executorInstanceId;
+      reconcileSelectedRunnerCostPenaltySupportOrigin(
+        current,
+        result,
+        previous,
+      );
+      expect(result.portfolio.executorInstanceId).toBe(supportOwner);
+      const restored = result.portfolio.instances.find(
+        (p) => p.instanceId === ownerId,
+      );
+      if (variant !== "current") {
+        expect(restored).toBeUndefined();
+        return;
+      }
+      expect(restored).toMatchObject({
+        moduleId: "runner.defense_and_recovery",
+        executionState: "preempted",
+        portfolioRole: "background",
+      });
+      expect(previous.instances[0]?.executionState).toBe("executor");
+      expect(
+        resolvePlanBoundRunnerCostPenaltyContinuation(
+          {
+            input: input(92, [
+              continuedPaymentAction(92, continuation.actionId),
+            ]),
+            actionCandidates: [],
+            turnKey: "runner:turn:14",
+          },
+          result.portfolio,
+        ),
+      ).toMatchObject({
+        actionId: continuation.actionId,
+        origin: { rootPlanInstanceId: ownerId, leafPlanInstanceId: ownerId },
+      });
+    },
+  );
+
+  it.each([
+    "current",
+    "wrong_step",
+    "wrong_target",
+    "wrong_source",
+    "stale_selection",
+    "missing_open_event",
+  ] as const)(
+    "reoffers only the exact previously selected Coverage search: %s",
+    (variant) => {
+      const action = continuedPaymentAction(91, "runner.play.original");
+      action.abilityRef = {
+        sourceCardInstanceId: action.source,
+        sourceAbilityId: 410,
+      };
+      const current = input(91, [action, supportAction(91, action.actionId)]);
+      current.playerView.own.gripOrHq = [
+        {
+          known: true,
+          type: "event",
+          instanceId: action.source,
+          definitionId: 326,
+        },
+      ] as AiDecisionInput["playerView"]["own"]["gripOrHq"];
+      current.eventTail =
+        variant === "missing_open_event"
+          ? []
+          : ([
+              {
+                eventId: 91,
+                type: "play_event",
+                stateVersionBefore: 90,
+                stateVersionAfter: 91,
+                publicPayload: {
+                  actor: "runner",
+                  runnerCostPenaltySupportWindowOpened: true,
+                  runnerCostPenaltySupportWindowId: 91,
+                  runnerCostPenaltySupportOriginalActionId: action.actionId,
+                },
+              },
+            ] as NonNullable<AiDecisionInput["eventTail"]>);
+      const prior = portfolio(90, "rig-gate");
+      const executor = prior.executorInstanceId!;
+      const binding = {
+        actionId: action.actionId,
+        sourceCardInstanceId:
+          variant === "wrong_source" ? "other-instance" : action.source,
+        sourceDefinitionId: 326,
+        targetDefinitionId: 35,
+        ...(variant === "wrong_target"
+          ? { targetCardInstanceId: "unbound-heap-target" }
+          : {}),
+      };
+      prior.instances[0]!.moduleState = {
+        kind: "coverage",
+        phase: "search_answer",
+        selectedSearchActionId: action.actionId,
+        selectedSearchStateVersion: variant === "stale_selection" ? 89 : 90,
+        gap: {
+          gapId: "rig-gate",
+          requiredRole: "breaker_sentry",
+          priorityClass: "P4",
+          evidenceCode: "witnessed_known_path_to_central",
+          deckHasAnswer: true,
+          answerInHand: false,
+          targetServerId: "rd",
+          targetRunActionId: "stale-run",
+          directSearchActionIds: [action.actionId, "old-other-search"],
+          directSearchChoiceBindings: [
+            binding,
+            { ...binding, actionId: "old-other-search" },
+          ],
+        },
+      };
+      prior.pendingRunnerCostPenaltySupportOrigin = {
+        rootPlanInstanceId: executor,
+        executorInstanceId: executor,
+        sourceStepId:
+          executor +
+          ":" +
+          (variant === "wrong_step" ? "prepare" : "find") +
+          ":breaker_sentry",
+        originalActionId: action.actionId,
+        selectedAtStateVersion: 90,
+      };
+      const reoffered = currentBoundRunnerCoveragePaymentSearch(current, prior);
+      if (variant !== "current") {
+        expect(reoffered).toBeUndefined();
+        return;
+      }
+      expect(reoffered?.directSearchActionIds).toEqual([action.actionId]);
+      expect(reoffered?.directSearchChoiceBindings).toEqual([binding]);
+      expect(reoffered?.targetRunActionId).toBeUndefined();
+      expect(runnerCoverageOwnedActionIds(current, [], [reoffered!])).toEqual(
+        new Set([action.actionId]),
+      );
+      expect(current.legalActions).toHaveLength(2);
+    },
+  );
+
   it("preserves the original plan origin across a payment-support action", () => {
     const originalAction = paymentAction(90);
     const originalResult = planResult(90, originalAction.actionId, "rig-root");

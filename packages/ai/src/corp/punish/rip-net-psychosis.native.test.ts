@@ -14,6 +14,7 @@ import {
 } from "../../../../../tests/cards/net-psychosis/fixture";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { runnerCoveredRunQuotaRemovalActionIds } from "../../runner/defense-recovery/run-quota-removal";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 
 function nativeChoice(state: GameState, side: Side) {
@@ -141,4 +142,46 @@ it("trashes a program only as a real surviving last-action conversion; the alter
   }
   verifyReplay(runner, live);
   verifyReplay(runner, wasted);
+});
+
+it("keeps a program when the last-action quota is nonlethal and an ordinary route is legal", () => {
+  const f = netPsychosisFixture({ copies: 1, seed: "net-psychosis-buffered" });
+  const runner = finishQuotaTurn(
+    playNetPsychosis(f.state, f.sources[0]!),
+    "corp",
+  );
+  runner.runner.tags = 2;
+  runner.runner.credits = 0;
+  runner.runner.clicks = 1;
+  expect(runner.runner.grip.length).toBeGreaterThan(0);
+  const native = nativeChoice(runner, "runner");
+  const removal = native.input.legalActions.find(
+    (a) => a.payload?.runnerAbility === "remove_runner_run_quota",
+  );
+  expect(removal).toBeDefined();
+  if (!removal) throw new Error("expected bound quota-removal offer");
+  expect(native.input.legalActions.some((a) => a.type === "draw_card")).toBe(
+    true,
+  );
+  expect(runnerCoveredRunQuotaRemovalActionIds(native.input)).toContain(
+    removal.actionId,
+  );
+  expect(native.action.actionId).not.toBe(removal.actionId);
+  const continued = execute(runner, native.action);
+  expect(continued.runner.rig.programs).toContain(removal.source);
+  expect(continued.winner).toBeNull();
+  verifyReplay(runner, continued);
+  expect(
+    runnerCoveredRunQuotaRemovalActionIds({
+      ...native.input,
+      legalActions: native.input.legalActions.map((action) =>
+        action.actionId === removal.actionId
+          ? {
+              ...action,
+              expiresAtStateVersion: action.expiresAtStateVersion - 1,
+            }
+          : action,
+      ),
+    }),
+  ).not.toContain(removal.actionId);
 });
