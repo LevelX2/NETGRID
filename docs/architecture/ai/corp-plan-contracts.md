@@ -951,6 +951,43 @@ ICE-Entscheidung von `corp.defend_servers` bleibt unverändert.
 
 [Ergebnisse und Aussagegrenzen](corp-decision-diagnostics.md#den-zeitvorteil-nach-dem-hq-pass-nutzen)
 
+### Forschung und Entwicklung oder Wertung
+
+Mit `corpScoreTrial.scope = "rd"` arbeitet der [Vergleich](../../../packages/ai/src/plans/corp-rd-score-comparison.ts)
+in der freien Corp-Hauptphase. Er braucht keinen vorherigen HQ-Pass.
+`observe` gibt die Rechnung privat zurück. `compare` darf vor der Bindung
+eine andere geprüfte Linie wählen. Ohne `scope` gilt die bisherige
+Planfortsetzung nach einem HQ-Pass.
+
+- Gegenstand sind genau ein dringender ICE-Einbau vor offenem F&E und
+  eine oder zwei direkt angebotene Entwicklungen für die Wertung noch
+  im laufenden Zug. Der Planer prüft die ersten Schritte erneut mit
+  ihren Zahlungsbedingungen. Nur für diese Wahl ersetzt er die generelle
+  P2-Reihenfolge und den Vorrang der P2-Wertung durch den gemeinsamen
+  Vergleich. Ein sofortiger Sieg, andere dringende Aufgaben, gebundene
+  Schritte und zusätzliche Abhängigkeiten schließen den Wechsel aus.
+- Die [Schutzprüfung](../../../packages/ai/src/corp/defense/rd-point-window.ts)
+  nutzt die beiden Runner-Fenster der Engine bei sofortigem Zugende
+  und nach dem Einbau. Für die Aktivierung bleibt das Guthaben nach
+  Einbau und den noch möglichen Entwicklungen. Der Zugriff muss von
+  sicher möglich auf vollständig verhindert sinken. Alle wartenden
+  Agenden müssen in dieser Projektion ohne weitere Zahlung geschützt
+  sein. Die letzte Entwicklung muss im Folgezug noch bezahlbar sein.
+- Die erste Wertung benötigt sämtliche übrigen Klicks. Eine zweite
+  Agenda zählt als Sieg im Folgezug, wenn sie den Rest zum Sieg liefert,
+  geschützt ist und dann sämtliche verfügbaren Klicks braucht. Das
+  Guthaben nach der ersten Wertung muss bereits ausreichen. Passt der
+  ICE-Einbau in denselben Zeitplan, ist dieser Zeitvorteil unbelegt.
+  Sind beide Reihenfolgen jetzt angeboten, muss genau eine den Termin
+  finanzieren. Bei jedem Klick wird der Termin anhand der installierten
+  Karten neu geprüft. Das gilt auch, wenn die Folgeagenda inzwischen
+  erst im nächsten Zug fertig werden kann.
+- Die [Rechnung und ihre Grenzen](corp-decision-diagnostics.md#forschung-und-entwicklung-gegen-einen-sieg-im-folgezug)
+  gelten für ein Zugriffsfenster. Der private Prüfbeleg enthält
+  Zähler, Nenner, Ausgaben, Schutzbedingungen, Siegtermin und
+  Bewertungsdifferenz. Der Ausführer bleibt an den aktuell gewählten
+  Plan und dessen legale Aktion gebunden.
+
 ## Wertungsorte für dieselbe Agenda
 
 Das Fortmodul meldet im laufenden Plan die zulässigen bestehenden
