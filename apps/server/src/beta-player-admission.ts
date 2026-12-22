@@ -8,6 +8,7 @@ export interface BetaAdmissionSettings {
   registrationOpen: boolean;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
+  aiVsAiOpen: boolean;
   maintenance: BetaMaintenance;
   disconnectGraceMs: number;
   offerMs: number;
@@ -24,6 +25,7 @@ export const DEFAULT_BETA_ADMISSION_SETTINGS: Readonly<BetaAdmissionSettings> =
     registrationOpen: true,
     admissionOpen: true,
     newMatchesOpen: true,
+    aiVsAiOpen: true,
     maintenance: "off",
     disconnectGraceMs: 5 * minute,
     offerMs: 90_000,
@@ -68,6 +70,7 @@ export interface BetaCapacity {
   registrationOpen: boolean;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
+  aiVsAiOpen: boolean;
   maintenance: BetaMaintenance;
 }
 
@@ -104,6 +107,7 @@ export function validateBetaAdmissionSettings(
     typeof settings.registrationOpen !== "boolean" ||
     typeof settings.admissionOpen !== "boolean" ||
     typeof settings.newMatchesOpen !== "boolean" ||
+    typeof settings.aiVsAiOpen !== "boolean" ||
     !["off", "drain", "closed"].includes(settings.maintenance)
   )
     throw new RangeError("Invalid beta admission policy");
@@ -142,7 +146,8 @@ export class BetaPlayerAdmission {
   ) {
     this.now = options.now ?? Date.now;
     const saved = options.snapshot;
-    this.policy = { ...(saved?.settings ?? DEFAULT_BETA_ADMISSION_SETTINGS) };
+    // Snapshots written before a setting existed keep its default.
+    this.policy = { ...DEFAULT_BETA_ADMISSION_SETTINGS, ...saved?.settings };
     validateBetaAdmissionSettings(this.policy);
     const now = this.clock();
     if (saved) {
@@ -616,6 +621,7 @@ export class BetaPlayerAdmission {
       registrationOpen: this.policy.registrationOpen,
       admissionOpen: this.canAdmit(),
       newMatchesOpen: this.policy.newMatchesOpen && maintenance === "off",
+      aiVsAiOpen: this.policy.aiVsAiOpen,
     };
   }
 

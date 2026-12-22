@@ -35,6 +35,8 @@ export type BetaStatus = {
   overviewSummary?: OverviewSummary;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
+  /** Absent in the waiting room, where no match can start. */
+  aiVsAiOpen?: boolean;
   maintenance: "off" | "drain" | "closed";
 };
 
@@ -333,6 +335,7 @@ export function useBetaPlayerAccess(
       (status?.state !== "seated" ||
         !status.newMatchesOpen ||
         status.maintenance !== "off"),
+    aiVsAiOpen: !enabled || status?.aiVsAiOpen !== false,
   };
 }
 

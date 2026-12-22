@@ -66,13 +66,15 @@ Den Testordner außerhalb des Quellbaums halten, damit Node fehlende
 Bibliotheken nicht aus dem Buildverzeichnis laden kann. Der Test verwendet
 freie Loopback-Ports, eine neue temporäre Datenbank und eine synthetische
 Konfiguration. Er prüft unter anderem Buildkennung, Katalog, die Bildvorschau
-mit einer synthetischen WebP-Datei, Worker-Start, Replay und identische
-StateHashes bei wiederholter Simulation, HTTP- und WebSocket-Origin, Adminzugriff auf die Wartung und das
+mit einer synthetischen WebP-Datei, Worker-Start, die ersten Züge einer
+Partie KI gegen KI, HTTP- und WebSocket-Origin, Adminzugriff auf die Wartung und das
 Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
 Der Kontotest verwendet einen Testadministrator und fünf Einmalcodes.
 Er prüft die zweite Einlösung, eine falsche Anmeldung, parallele Verbindungen,
 die getrennte Abmeldung zweier Geräte und den Fortbestand fremder Sitzungen.
-Die Simulation verwendet ein angemeldetes Spielerkonto mit Beta-Platz.
+Die Partie KI gegen KI verwendet ein angemeldetes Spielerkonto mit Beta-Platz.
+Die Diagnosesimulation `/api/simulations/ai-vs-ai` gibt es im Internetprofil
+nicht; der Test erwartet dort den Status 404.
 Der Test prüft auch die Ablehnung einer fremden Origin und einer fehlenden Sitzung.
 Er beendet seine Dienste und entfernt seine Testdaten. Nach erfolgreicher
 Prüfung das Archiv und die Prüfsumme getrennt vom Buildordner aufbewahren.

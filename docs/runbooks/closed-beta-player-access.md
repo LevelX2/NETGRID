@@ -72,7 +72,10 @@ enthält weder Wartende noch die Anzahl angemeldeter Konten.
 Kapazität, Annahmefrist,
 Trennungsfrist und Inaktivitätsgrenzen sind änderbar. Eine Kapazitätssenkung
 entzieht keinen vorhandenen Platz und kein gültiges Angebot. Registrierung,
-Spielzutritt und Start neuer Partien sind getrennt steuerbar. Auslaufen
+Spielzutritt und Start neuer Partien sind getrennt steuerbar. Der Schalter
+„KI gegen KI zulassen“ ist zunächst eingeschaltet. Ausgeschaltet verschwindet die
+Spielart aus dem Startmenü, und der Server lehnt neue Partien, Neuauflagen und
+weitere Serienspiele dieser Art ab. Laufende Partien bleiben fortsetzbar. Auslaufen
 bedeutet keine neue Partie, bestehende Partien bleiben fortsetzbar; geschlossen
 sperrt Spielzugang, nicht den Verwaltungszugang. Ankündigungen lösen von sich
 aus weder einen Neustart noch eine Wertung aus.
