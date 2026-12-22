@@ -114,11 +114,13 @@ it("certifies bank plus two basic credits without installed tag prevention and e
       firstStepActionId: bank.actionId,
     },
   });
-  expect(quote!.routeAssessment.totalClickCost + 1).toBe(
+  const run = currentOffer(input, "start_run", "r1");
+  const basic = currentOffer(input, "gain_credit");
+  expect(quote!.routeAssessment.totalClickCost + run.costs[0]!.clicks!).toBe(
     input.playerView.own.clicks,
   );
   expect(quote!.routeAssessment.evidenceCodes).toContain(
-    "funding_route_best_id:run-support:remote:r1:legal_action:rb+legal_action:rb",
+    `funding_route_best_id:${quote!.needId}:legal_action:${basic.actionId}+legal_action:${basic.actionId}`,
   );
 });
 
@@ -179,7 +181,8 @@ it.each([
   });
   if (variant === "insufficient_total_exit") input.playerView.own.credits = 12;
   if (variant === "no_run_click") input.playerView.own.clicks = 2;
-  if (variant === "wrong_run") target.actionId = "rs.hq";
+  if (variant === "wrong_run")
+    target.actionId = currentOffer(input, "start_run", "hq").actionId;
   if (variant === "central_consumer") target.accessTargetKind = "hq";
   if (variant === "stale_bank")
     input.legalActions.find((entry) => entry.actionId === bank.actionId)!

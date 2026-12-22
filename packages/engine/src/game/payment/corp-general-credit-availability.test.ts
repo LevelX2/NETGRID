@@ -1,6 +1,12 @@
 import type { GameState } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { corpGeneralCreditAvailability } from "./corp-general-credit-availability";
+import { createGameAfterSetup, getLegalActions } from "../../index";
+import {
+  apply,
+  putCorpRootInRemote,
+} from "../../test-fixtures/mechanic-smoke-fixtures";
+import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
 
 function state(total: number, reserved?: number): GameState {
   return {
@@ -27,6 +33,62 @@ describe("Corp general credit availability", () => {
     expect(current.corpTemporaryInstallRezCredits?.remaining).toBe(3);
     expect(corpGeneralCreditAvailability(state(3, 3))).toBe(0);
     expect(corpGeneralCreditAvailability(state(4))).toBe(4);
+  });
+
+  it("keeps native Government Contract funding out of advancement", () => {
+    const governmentContract = 117;
+    const initial = apply(
+      createGameAfterSetup({
+        seed: "native-corp-general-credit-reserve",
+        corpDeck: {
+          ...ORIGINALSET_DEFAULT_DECKS.corp,
+          cards: [
+            ...ORIGINALSET_DEFAULT_DECKS.corp.cards,
+            { id: governmentContract, quantity: 1 },
+          ],
+        },
+      }),
+      "corp",
+      (action) => action.type === "mandatory_draw",
+    );
+    const contract = putCorpRootInRemote(initial, governmentContract);
+    const card = initial.cardInstances[contract]!;
+    card.rezzed = true;
+    card.faceup = true;
+    card.advancementCounters = 1;
+    initial.corp.credits = 0;
+
+    const funded = apply(
+      initial,
+      "corp",
+      (action) =>
+        action.type === "activated_card_ability" && action.source === contract,
+    );
+    expect(funded.corp.credits).toBe(3);
+    expect(funded.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    expect(
+      getLegalActions(funded, "corp").some(
+        (action) =>
+          action.type === "advance_card" && action.source === contract,
+      ),
+    ).toBe(false);
+
+    const generalCredit = apply(
+      funded,
+      "corp",
+      (action) => action.type === "gain_credit",
+    );
+    expect(generalCredit.corp.credits).toBe(4);
+    const advanced = apply(
+      generalCredit,
+      "corp",
+      (action) => action.type === "advance_card" && action.source === contract,
+    );
+    expect(advanced.corp.credits).toBe(3);
+    expect(advanced.corpTemporaryInstallRezCredits?.remaining).toBe(3);
+    expect(advanced.cardInstances[contract]?.advancementCounters).toBe(
+      generalCredit.cardInstances[contract]!.advancementCounters + 1,
+    );
   });
 
   it.each([

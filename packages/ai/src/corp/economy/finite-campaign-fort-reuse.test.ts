@@ -51,9 +51,10 @@ function apply(state: GameState, action: LegalAction) {
   return result.state;
 }
 
-function perform(state: GameState, type: LegalAction["type"]) {
+function perform(state: GameState, type: LegalAction["type"], source?: string) {
   const action = getLegalActions(state, state.activeSide).find(
-    (offered) => offered.type === type,
+    (offered) =>
+      offered.type === type && (!source || offered.source === source),
   );
   if (!action) throw new Error("Missing " + type + " in " + state.timingPoint);
   return apply(state, action);
@@ -134,12 +135,7 @@ function fixture(pool?: number) {
       state.cardInstances[id]!.faceup = true;
     }
   }
-  for (const [index, serverId] of [
-    "hq",
-    "rd",
-    "r1",
-    "r1",
-  ].entries()) {
+  for (const [index, serverId] of ["hq", "rd", "r1", "r1"].entries()) {
     move(walls[index]!, {
       side: "corp",
       zone: "serverIce",
@@ -205,25 +201,57 @@ describe("finite campaign fort reuse", () => {
         JSON.stringify(trace?.selectedPlan),
       ).toEqual([type, source]);
       expect(trace?.selectedPlan?.moduleId).toBe(moduleId);
+      expect(action.expiresAtStateVersion).toBe(state.stateVersion);
       state = apply(state, action);
+      return action;
     }
 
     play("install_card", campaignId, "corp.economy");
-    expect(state.corp.servers.at(-1)?.root).toEqual([campaignId]);
-    state = nextCorpMain(state);
-    play("rez_card", campaignId, "corp.economy");
-    for (let count = 0; count < 3; count += 1)
-      play("activated_card_ability", campaignId, "corp.economy");
-    expect(state.corp.credits).toBe(15);
-    expect(state.cardInstances[campaignId]!.counters?.bit).toBe(6);
+    const fort = state.corp.servers.find((server) =>
+      server.root.includes(campaignId),
+    )!;
+    expect(fort.kind).toBe("remote");
+    expect(fort.root).toEqual([campaignId]);
+    const server = () =>
+      state.corp.servers.find((entry) => entry.id === fort.id)!;
 
+    // Printed Rockerboy Promotion: pay 4 to rez, load 15, one click
+    // transfers up to 3, then trash the exhausted source.
     state = nextCorpMain(state);
-    for (let count = 0; count < 2; count += 1)
-      play("activated_card_ability", campaignId, "corp.economy");
-    expect([state.corp.credits, state.corp.clicks]).toEqual([21, 1]);
-    expect(state.corp.servers.at(-1)?.root).toEqual([]);
-    play("install_card", agendaId, "corp.score_agenda");
-    expect(state.corp.servers.at(-1)?.root).toEqual([agendaId]);
+    const beforeRez = state.corp.credits;
+    play("rez_card", campaignId, "corp.economy");
+    expect(state.corp.credits).toBe(beforeRez - 4);
+    expect(state.cardInstances[campaignId]!.counters?.bit).toBe(15);
+    for (let taken = 1; taken <= 5; taken++) {
+      if (taken === 4) state = nextCorpMain(state);
+      const clicks = state.corp.clicks;
+      const cash = state.corp.credits;
+      const payout = play("activated_card_ability", campaignId, "corp.economy");
+      expect(payout.payload?.hostedCreditTakeAmount).toBe(3);
+      expect(state.corp).toMatchObject({
+        credits: cash + 3,
+        clicks: clicks - 1,
+      });
+      expect(state.cardInstances[campaignId]!.counters?.bit ?? 0).toBe(
+        15 - 3 * taken,
+      );
+      expect(server().root).toEqual(taken < 5 ? [campaignId] : []);
+    }
+    expect(state.corp).toMatchObject({
+      credits: beforeRez - 4 + 15,
+      clicks: 1,
+    });
+    expect(state.corp.archives).toContain(campaignId);
+    expect(
+      getLegalActions(state, "corp").some(
+        (action) =>
+          action.type === "activated_card_ability" &&
+          action.source === campaignId,
+      ),
+    ).toBe(false);
+    const installation = play("install_card", agendaId, "corp.score_agenda");
+    expect(installation.payload?.serverId).toBe(fort.id);
+    expect(server().root).toEqual([agendaId]);
 
     const replay = replayEvents(
       start,
@@ -244,7 +272,11 @@ describe("finite campaign fort reuse", () => {
       payload: { hostedCreditTakeAmount: 1 },
     });
     const after = apply(state, payout.action);
-    expect(after.corp.servers.at(-1)?.root).toEqual([]);
+    expect(after.corp).toMatchObject({ credits: 21, clicks: 1 });
+    expect(after.corp.archives).toContain(campaignId);
+    expect(
+      after.corp.servers.find((server) => server.id === "r1")?.root,
+    ).toEqual([]);
     const clearedInput = inputFor(after);
     const laterScore = reservedScoreProject(agendaId);
     expect(corpCampaignSlotJustCleared(clearedInput, "r1")).toBe(true);
@@ -274,7 +306,15 @@ describe("finite campaign fort reuse", () => {
           entry.actionId.includes(agendaId),
         ),
       }),
-    ).toMatchObject({ type: "install_card", source: agendaId });
+    ).toMatchObject({
+      type: "install_card",
+      source: agendaId,
+      payload: { serverId: "r1" },
+    });
+    const continued = apply(after, next.action);
+    expect(
+      continued.corp.servers.find((server) => server.id === "r1")?.root,
+    ).toEqual([agendaId]);
   });
 
   it("installs for a same-turn win instead of clearing a productive pool", () => {
@@ -282,14 +322,23 @@ describe("finite campaign fort reuse", () => {
     state.corp.credits = 20;
     state.corp.clicks = 4;
     state.agendaPointsToWin = 3;
+    // The payout is a live legal competitor; choosing it would consume
+    // the click needed to install and advance the winning agenda.
+    const payout = getLegalActions(state, "corp").find(
+      (offer) =>
+        offer.type === "activated_card_ability" && offer.source === campaignId,
+    );
+    expect(payout?.costs).toEqual([{ clicks: 1 }]);
+    expect(payout?.payload?.hostedCreditTakeAmount).toBe(1);
     const { action, trace } = decide(state);
     expect(action).toMatchObject({ type: "install_card", source: agendaId });
     expect(trace?.priority?.effectiveClass).toBe("P1");
     let after = apply(state, action);
     expect(after.corp.archives).toContain(campaignId);
+    expect(after.corp.credits).toBe(state.corp.credits);
     for (let count = 0; count < 3; count += 1)
-      after = perform(after, "advance_card");
-    after = perform(after, "score_agenda");
+      after = perform(after, "advance_card", agendaId);
+    after = perform(after, "score_agenda", agendaId);
     expect(after.winner).toBe("corp");
   });
 

@@ -1,5 +1,11 @@
 import { expect, it } from "vitest";
-import { getPlayerView } from "@netgrid/engine";
+import {
+  getLegalActions,
+  getPlayerView,
+  hashState,
+  replayEvents,
+  validateGameState,
+} from "@netgrid/engine";
 import { CURRENT_RULES_BASELINE } from "@netgrid/shared";
 import {
   buildPlanningRulesContext,
@@ -13,6 +19,7 @@ import {
 import {
   apply,
   onrV1Game,
+  putCorpRootInRemote,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   candidates,
@@ -20,6 +27,7 @@ import {
 } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { assessCorpEconomyFundingRoute } from "./economy-routes";
+import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 
 function position(clicks: number, debt?: number) {
   const state = apply(
@@ -40,9 +48,7 @@ function position(clicks: number, debt?: number) {
 function funding(state: ReturnType<typeof position>, targetCredits: number) {
   const decision = buildAiDecisionInputDto(input(state, "corp"));
   const options = candidates(decision);
-  const basic = decision.legalActions.find(
-    (action) => action.type === "gain_credit",
-  )!;
+  const basic = currentOffer(decision, "gain_credit");
   const route = assessCorpEconomyFundingRoute(
     { input: decision, actionCandidates: options, turnKey: "corp:1" },
     {
@@ -169,3 +175,55 @@ it("uses five currently available actions for full coverage and reports one acti
     },
   });
 });
+
+it.each([2, 3])(
+  "distinguishes a funded credit from the click needed to advance (%s clicks)",
+  (clicks) => {
+    const initial = position(clicks, 1);
+    // Tycho Extension is in the fixture's Corp deck. It has no additional
+    // ability; ordinary advancement costs one liquid credit and one click.
+    const agenda = putCorpRootInRemote(initial, 432);
+    const advanceOffer = (state: typeof initial) =>
+      getLegalActions(state, "corp").find(
+        (action) => action.type === "advance_card" && action.source === agenda,
+      );
+    expect(advanceOffer(initial)).toBeUndefined();
+    let state = initial;
+    // The first native credit pays debt, the second is available to spend.
+    for (const available of [0, 1]) {
+      const { route, basic } = funding(state, 1);
+      expect(route).toMatchObject({
+        status: "covered_guaranteed",
+        headActionId: basic.actionId,
+      });
+      state = apply(
+        state,
+        "corp",
+        (action) => action.actionId === basic.actionId,
+      );
+      expect(state.corp.credits).toBe(available);
+    }
+    expect(state.corp.clicks).toBe(clicks - 2);
+    expect(state.actionEconomy?.corpCreditForfeitDebt).toBeUndefined();
+    const advance = advanceOffer(state);
+    if (clicks === 3) {
+      expect(advance?.costs).toEqual([{ clicks: 1, credits: 1 }]);
+      state = apply(
+        state,
+        "corp",
+        (action) => action.actionId === advance!.actionId,
+      );
+    } else {
+      expect(advance).toBeUndefined();
+    }
+    expect(state.cardInstances[agenda]!.advancementCounters).toBe(clicks - 2);
+    expect(state.corp).toMatchObject({ credits: 3 - clicks, clicks: 0 });
+    expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
+  },
+);

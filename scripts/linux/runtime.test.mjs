@@ -232,12 +232,15 @@ test("weist ungültige Startparameter vor dem Prozessstart ab", () => {
 });
 
 test("requires every updater component and only relocatable package links", async (t) => {
-  const { mkdir, mkdtemp, rm, symlink, writeFile } =
+  const { mkdir, mkdtemp, rename, rm, symlink, writeFile } =
     await import("node:fs/promises");
   const { tmpdir } = await import("node:os");
   const { checkTree } = await import("./runtime.mjs");
-  const root = await mkdtemp(path.join(tmpdir(), "netgrid-release-tree-"));
-  t.after(() => rm(root, { force: true, recursive: true }));
+  const workspace = await mkdtemp(path.join(tmpdir(), "netgrid-release-tree-"));
+  t.after(() => rm(workspace, { force: true, recursive: true }));
+  const root = path.join(workspace, "initial-location");
+  const relocated = path.join(workspace, "relocated");
+  await mkdir(root);
   for (const rel of [
     "server.mjs",
     "storage-admin.mjs",
@@ -266,10 +269,26 @@ test("requires every updater component and only relocatable package links", asyn
   if (process.platform !== "win32")
     await symlink("server.mjs", path.join(root, "server-alias.mjs"));
   assert.doesNotThrow(() => checkTree(root));
+  await rename(root, relocated);
+  assert.doesNotThrow(() => checkTree(relocated));
+  const buildId = path.join(relocated, "apps/web/.next-linux/BUILD_ID");
+  await rm(buildId);
+  assert.throws(
+    () => checkTree(relocated),
+    /linux_missing:apps\/web\/\.next-linux\/BUILD_ID/,
+  );
+  await writeFile(buildId, "synthetic-build");
+  assert.doesNotThrow(() => checkTree(relocated));
   await symlink(
-    path.join(root, process.platform === "win32" ? "release" : "server.mjs"),
-    path.join(root, "host-path.mjs"),
+    path.join(
+      relocated,
+      process.platform === "win32" ? "release" : "server.mjs",
+    ),
+    path.join(relocated, "host-path.mjs"),
     process.platform === "win32" ? "junction" : "file",
   );
-  assert.throws(() => checkTree(root), /linux_external_link:host-path\.mjs/);
+  assert.throws(
+    () => checkTree(relocated),
+    /linux_external_link:host-path\.mjs/,
+  );
 });

@@ -50,32 +50,72 @@ describe("game replay facade", () => {
     );
   });
 
-  it("replays Engine events with the same end state and StateHash as the public API", () => {
-    const initial = createGame({
+  it("replays the actual draw and credit gain with the same ordered end state", () => {
+    const config = {
       seed: "arch-58-replay-real-action",
-      setupMode: "completed",
-    });
+      setupMode: "completed" as const,
+    };
+    const initial = createGame(config);
     const mandatoryDraw = getLegalActions(initial, "corp").find(
       (action) => action.type === "mandatory_draw",
+    )!;
+    const drawn = applyAction(
+      initial,
+      replayAction(initial, "corp", mandatoryDraw.actionId),
     );
-    expect(mandatoryDraw).toBeDefined();
-    if (!mandatoryDraw) return;
+    if (!drawn.ok) throw new Error(drawn.error.message);
+    const gainCredit = getLegalActions(drawn.state, "corp").find(
+      (action) => action.type === "gain_credit",
+    )!;
+    const gained = applyAction(
+      drawn.state,
+      replayAction(drawn.state, "corp", gainCredit.actionId),
+    );
+    if (!gained.ok) throw new Error(gained.error.message);
 
-    const result = applyAction(initial, {
-      matchId: initial.matchId,
-      side: "corp",
-      actionId: mandatoryDraw.actionId,
-      clientKnownStateVersion: initial.stateVersion,
+    // Independent game-rule expectations, not a second invocation of replay.
+    expect(gained.state.corp.hq).toEqual([
+      ...initial.corp.hq,
+      initial.corp.rd[0],
+    ]);
+    expect(gained.state.corp.rd).toEqual(initial.corp.rd.slice(1));
+    expect(gained.state.corp.credits).toBe(initial.corp.credits + 1);
+    expect(gained.state.corp.clicks).toBe(drawn.state.corp.clicks - 1);
+
+    const events = gained.state.eventLog;
+    const checks: Array<{ eventId: number; ok: boolean }> = [];
+    const replay = replayGameEvents(createGame(config), events, {
+      onEventChecked: ({ eventId, ok }) => checks.push({ eventId, ok }),
     });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-
-    const replay = replayGameEvents(initial, result.state.eventLog);
-
-    expect(replay).toEqual(engineReplayEvents(initial, [result.event]));
+    expect(checks).toEqual(
+      events.map(({ eventId }) => ({ eventId, ok: true })),
+    );
     expect(replay.ok).toBe(true);
-    expect(replay.actualFinalStateHash).toBe(result.stateHash);
-    expect(hashState(replay.state)).toBe(result.stateHash);
+    expect(replay.state.corp).toEqual(gained.state.corp);
+    expect(replay.state.runner).toEqual(gained.state.runner);
+    expect(replay.state.randomDrawRecords).toEqual(
+      gained.state.randomDrawRecords,
+    );
+    expect(replay.state.stateVersion).toBe(gained.state.stateVersion);
+    expect(replay.actualFinalStateHash).toBe(gained.stateHash);
+    expect(hashState(replay.state)).toBe(gained.stateHash);
+    expect(
+      engineReplayEvents(initial, [drawn.event, gained.event])
+        .actualFinalStateHash,
+    ).toBe(gained.stateHash);
+
+    // A real, correctly encoded checkpoint of the previous action is not the
+    // checkpoint of this action. Fail at gain and retain exactly the draw.
+    const mismatched = replayGameEvents(createGame(config), [
+      ...events.slice(0, -1),
+      { ...gained.event, stateHashAfter: drawn.stateHash },
+    ]);
+    expect(mismatched.ok).toBe(false);
+    expect(mismatched.errors).toEqual([
+      `StateHash mismatch at ${gained.event.eventId}.`,
+    ]);
+    expect(mismatched.state.corp).toEqual(drawn.state.corp);
+    expect(mismatched.actualFinalStateHash).toBe(drawn.stateHash);
   });
 
   it("rejects a wrong state hash in the creation event", () => {

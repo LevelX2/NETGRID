@@ -1,5 +1,17 @@
 {
   "storage": {
+    "operationalSummary": "Betriebsübersicht",
+    "summaryAsOf": "Stand: {time}",
+    "summaryStale": "Die letzte Aktualisierung ist fehlgeschlagen. Die angezeigten Werte sind vom oben genannten Stand.",
+    "summaryUnavailable": "Keine Betriebsübersicht verfügbar.",
+    "matchSearch": "Geladene Partien durchsuchen",
+    "matchAction": "Details",
+    "noMatchSearchResults": "Keine geladene Partie entspricht der Suche.",
+    "matchTraceCount": "KI-Trace aktiv · {count}",
+    "openNamedMatch": "Partie {id} öffnen",
+    "openMatch": "Öffnen",
+    "storageDiagnostics": "Speicherdiagnose und Aufschlüsselung",
+    "advancedCleanup": "Erweiterte Verwaltung: erst Vorschau prüfen, dann Ausführung bestätigen oder die automatische Bereinigung konfigurieren.",
     "buildVersions": "Versionsstände",
     "frontendBuild": "Frontend:",
     "backendBuild": "Backend:",
@@ -293,6 +305,21 @@
     }
   },
   "cardImages": {
+    "workflow": {
+      "setCount": "{count} Sets",
+      "emptyInventory": "Im aktiven Bildbestand sind keine Sets verfügbar.",
+      "pathDetails": "Kennung oder vollständigen Pfad anzeigen",
+      "previewExplanation": "Vorschau: prüft die Eingabe, ohne Bildzuordnungen zu ändern.",
+      "applyExplanation": "Anwenden: übernimmt die geprüften Zuordnungen in den aktiven Bestand.",
+      "buildOutput": "Ausgabe: Erstellt ein privates Paket im gewählten Format. Das Paket wird dadurch nicht aktiviert.",
+      "reportRows": "Ergebniszeilen der Bildprüfung",
+      "result": {
+        "bound": "Zugeordnet",
+        "replaced": "Ersetzt",
+        "skipped": "Übersprungen",
+        "unchanged": "Unverändert"
+      }
+    },
     "tasksLabel": "Aufgaben der Bildverwaltung",
     "tabs": {
       "packages": "Bildpakete importieren",

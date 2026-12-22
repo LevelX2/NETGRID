@@ -175,6 +175,8 @@ describe("encounter decision presentation", () => {
             `class="actionButtonLabel">${text.decline}</span>`,
           );
           for (const [index, option] of view.pendingChoice!.options.entries()) {
+            expect(option.selectable).not.toBe(false);
+            expect(buttons[index]![1]).not.toMatch(/\sdisabled(?:=|\s|$)/u);
             const tooltip = choiceOptionPresentationTooltip(
               view.pendingChoice!,
               option,

@@ -1,5 +1,17 @@
 {
   "storage": {
+    "operationalSummary": "Operational summary",
+    "summaryAsOf": "Updated: {time}",
+    "summaryStale": "The most recent refresh failed. These values are from the time shown above.",
+    "summaryUnavailable": "No operational summary is available.",
+    "matchSearch": "Search loaded matches",
+    "matchAction": "Details",
+    "noMatchSearchResults": "No loaded matches match the search.",
+    "matchTraceCount": "AI trace active · {count}",
+    "openNamedMatch": "Open match {id}",
+    "openMatch": "Open",
+    "storageDiagnostics": "Storage diagnostics and breakdown",
+    "advancedCleanup": "Advanced administration: review a preview before confirming cleanup, or configure the automatic policy.",
     "buildVersions": "Build versions",
     "frontendBuild": "Frontend:",
     "backendBuild": "Backend:",
@@ -199,7 +211,7 @@
     "m169": "remains preserved",
     "m170": "Last run",
     "m171": "Last deletion",
-    "m172": "Charging status",
+    "m172": "Loading status",
     "m173": "Ready.",
     "m174": "is running",
     "m175": "finished",
@@ -293,6 +305,21 @@
     }
   },
   "cardImages": {
+    "workflow": {
+      "setCount": "{count} sets",
+      "emptyInventory": "No sets are available in the active image collection.",
+      "pathDetails": "Show identifier or full path",
+      "previewExplanation": "Preview checks the input without changing image assignments.",
+      "applyExplanation": "Apply writes the checked assignments to the active collection.",
+      "buildOutput": "Output: Builds a private package in the chosen format. This does not activate the package.",
+      "reportRows": "Image-check results",
+      "result": {
+        "bound": "Assigned",
+        "replaced": "Replaced",
+        "skipped": "Skipped",
+        "unchanged": "Unchanged"
+      }
+    },
     "tasksLabel": "Image management tasks",
     "tabs": {
       "packages": "Import image packs",

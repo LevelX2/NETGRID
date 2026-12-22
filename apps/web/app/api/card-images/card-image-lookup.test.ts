@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { CardImageStore } from "@netgrid/card-images/runtime";
@@ -451,13 +451,23 @@ describe("card image lookup", () => {
       collectionRevision: 1,
       versioned: true,
     });
+    expect(image?.absolutePath).toBe(
+      writer.absoluteVariantPath(asset.variants.preview!),
+    );
+    await expect(readFile(image!.absolutePath)).resolves.toEqual(
+      imageVariant("preview").content,
+    );
     await expect(
       lookupCardImage(
         "400",
         "http://netgrid.local/api/card-images/400?skin=de&variant=preview&collectionRevision=1&source=personal",
         { personalStore: new CardImageStore({ root }) },
       ),
-    ).resolves.toMatchObject({ kind: "localized_de" });
+    ).resolves.toMatchObject({
+      kind: "localized_de",
+      printingId: "onr_v1_188_ai-chief-financial-officer",
+      relativePath: "rendered/full/onr_v1_188_ai-chief-financial-officer.webp",
+    });
     await expect(
       lookupCardImage(
         String(imageFixtures.englishOnly.cardId),

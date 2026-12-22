@@ -1,6 +1,13 @@
 "use client";
 
-import { createContext, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { FloatingUpdateNotice } from "./FloatingUpdateNotice";
 import { formatAppDateTime } from "../../i18n/format";
@@ -157,8 +164,11 @@ export function UpdateNotice({
         progress = false;
         if (active) {
           const until = (previous?.at ?? Infinity) - (Date.now() + offset);
-          const regularInterval = until <= 15_000 ? 1_000 : until <= 120_000 ? 5_000 : 30_000;
-          const interval = inWaitingRoom.current ? Math.max(15_000, regularInterval) : regularInterval;
+          const regularInterval =
+            until <= 15_000 ? 1_000 : until <= 120_000 ? 5_000 : 30_000;
+          const interval = inWaitingRoom.current
+            ? Math.max(15_000, regularInterval)
+            : regularInterval;
           timer = window.setTimeout(refresh, interval);
         }
       }
@@ -185,6 +195,26 @@ export function UpdateNotice({
       detail={t(notice.affected ? "affected" : "resume")}
       offline={offline}
     />
+  );
+}
+
+function UpdateArea({
+  enabled,
+  title,
+  children,
+}: {
+  enabled: boolean;
+  title: string;
+  children: ReactNode;
+}) {
+  const id = useId();
+  return enabled ? (
+    <section className="maintenanceUpdateArea" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      {children}
+    </section>
+  ) : (
+    <>{children}</>
   );
 }
 
@@ -216,6 +246,12 @@ export function ServerUpdate({
   const operationGeneration = useRef(0);
   const [restricted, setRestricted] = useState(false);
   const [githubDirty, setGithubDirty] = useState(false);
+  const requestAction = pending ?? "";
+  const [scheduleEditor, setScheduleEditor] = useState(false);
+  const [zone, setZone] = useState<string>();
+  useEffect(() => {
+    if (standalone) setZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  }, [standalone]);
   const dirty =
     visible &&
     (minutes !== undefined ||
@@ -342,7 +378,9 @@ export function ServerUpdate({
       });
       accept(data);
       if (action === "default") setMinutes(undefined);
+      if (action === "cancel") setScheduleEditor(false);
       if (action === "schedule") {
+        setScheduleEditor(false);
         setChoice("default");
         setDate("");
       }
@@ -401,8 +439,9 @@ export function ServerUpdate({
       "failed",
       "rolledBack",
     ].includes(plan.phase);
+  const targetReady = Boolean(plan?.target && plan.target !== plan.current);
   const scheduled = plan?.phase === "scheduled";
-  const prepared = plan?.target && plan.target !== plan.current;
+  const prepared = targetReady;
   const transferring =
     plan?.download?.phase === "downloading" ||
     plan?.download?.phase === "checking";
@@ -410,9 +449,11 @@ export function ServerUpdate({
     <GithubServerUpdate
       csrfToken={csrfToken}
       visible={visible}
-      blocked={blocked}
+      blocked={blocked || scheduled}
       download={plan.download}
       pending={pending}
+      maintenance={standalone}
+      prepared={targetReady}
       fetcher={fetcher}
       onDirtyChange={setGithubDirty}
       send={send}
@@ -440,7 +481,7 @@ export function ServerUpdate({
       </label>
       {choice === "date" && (
         <label>
-          {t("date")}
+          {standalone && zone ? t("github.dateWithZone", { zone }) : t("date")}
           <input
             type="datetime-local"
             value={date}
@@ -460,6 +501,42 @@ export function ServerUpdate({
       </button>
     </>
   );
+  const requestLabel =
+    requestAction === "prepare"
+      ? "prepareRequest"
+      : requestAction === "prepareAndSchedule"
+        ? "combinedRequest"
+        : requestAction === "schedule"
+          ? "scheduleRequest"
+          : "requestPending";
+  const defaultSettings = (
+    <>
+      <label>
+        {t("lead")}
+        <input
+          type="number"
+          min={1}
+          max={10080}
+          value={minutes ?? String(plan?.minutes ?? "")}
+          onChange={(event) => setMinutes(event.target.value)}
+        />
+      </label>
+      <button
+        type="button"
+        className="button"
+        disabled={
+          blocked ||
+          !minutes ||
+          !Number.isInteger(Number(minutes)) ||
+          Number(minutes) < 1 ||
+          Number(minutes) > 10080
+        }
+        onClick={() => void send("default", { minutes: Number(minutes) })}
+      >
+        {t("save")}
+      </button>
+    </>
+  );
   const content = (
     <>
       {offline && <p role="status">{t("retry")}</p>}
@@ -476,105 +553,135 @@ export function ServerUpdate({
       )}
       {plan && (
         <div className="accountForm serverUpdate">
-          <strong>
-            {t("build", {
-              current: plan.current,
-              target:
-                plan.target && plan.target !== plan.current ? plan.target : "–",
-            })}
-          </strong>
-          <span role="status">
-            {t(plan.phase)} {plan.at ? localTime(plan.at, locale) : ""}
-          </span>
-          {scheduled ? (
-            <details key={plan.at} className="updatePreferences">
-              <summary>{t("move")}</summary>
-              <div>{scheduleForm}</div>
-            </details>
-          ) : prepared &&
+          {standalone ? (
+            <UpdateArea enabled title={t("workflow.installed")}>
+              <p>{t("workflow.installedBuild", { build: plan.current })}</p>
+            </UpdateArea>
+          ) : (
+            <strong>
+              {t("build", {
+                current: plan.current,
+                target: targetReady ? plan.target! : "–",
+              })}
+            </strong>
+          )}
+          {(!standalone || (!targetReady && !scheduled)) && (
+            <span role="status">
+              {t(plan.phase)} {plan.at ? localTime(plan.at, locale) : ""}
+            </span>
+          )}
+          {standalone && pending && (
+            <p className="maintenanceUpdatePending" role="status">
+              {t(`workflow.${requestLabel}`)}
+            </p>
+          )}
+          {scheduled ? null : prepared &&
             !transferring &&
             plan.phase === "prepared" &&
             plan.download?.phase === "ready" ? (
-            <>
-              <div className="updateFeedback" role="status">
-                {t("github.noDate", { build: plan.target! })}
-              </div>
-              {scheduleForm}
-              <details className="updatePreferences">
-                <summary>{t("otherVersion")}</summary>
-                {github}
-              </details>
-            </>
-          ) : (
-            <>
+            <details className="maintenanceUpdateArea updatePreferences">
+              <summary>{t("otherVersion")}</summary>
               {github}
-              {prepared && !transferring && scheduleForm}
-            </>
+            </details>
+          ) : (
+            github
           )}
-          {plan.phase === "scheduled" && (
-            <button
-              type="button"
-              className="button"
-              disabled={blocked}
-              onClick={() => void send("cancel")}
-            >
-              {t("cancel")}
-            </button>
+          {!standalone && (
+            <details className="updatePreferences">
+              <summary>{t("defaults")}</summary>
+              {defaultSettings}
+            </details>
           )}
-          {plan.matches.length > 0 && (
-            <div>
-              <strong>{t("games", { count: plan.matches.length })}</strong>
-              <ul>
-                {plan.matches.map((m) => (
-                  <li key={m.id}>
-                    {m.id} · {m.version ?? "–"} ·{" "}
-                    {t(m.compatible ? "compatible" : "conflict")}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {plan.confirmable && (
-            <button
-              type="button"
-              className="button"
-              disabled={blocked || (choice === "date" && !date)}
-              onClick={() => schedule(true)}
-            >
-              {t("terminate", { count: conflicts.length })}
-            </button>
-          )}
-          <details className="updatePreferences">
-            <summary>{t("defaults")}</summary>
-            <div>
-              <label>
-                {t("lead")}
-                <input
-                  type="number"
-                  min={1}
-                  max={10080}
-                  value={minutes ?? String(plan.minutes)}
-                  onChange={(event) => setMinutes(event.target.value)}
-                />
-              </label>
+          <UpdateArea
+            enabled={standalone}
+            title={t(
+              scheduled
+                ? "workflow.confirmedSchedule"
+                : "workflow.preparedPackage",
+            )}
+          >
+            {standalone && targetReady && (
+              <p>
+                {plan.phase === "prepared" && plan.download?.phase === "ready"
+                  ? t("github.noDate", { build: plan.target! })
+                  : t("workflow.targetBuild", { build: plan.target! })}
+              </p>
+            )}
+            {standalone && (targetReady || scheduled) && (
+              <p role="status">
+                {t(plan.phase)}{" "}
+                {plan.at ? (
+                  <time dateTime={new Date(plan.at).toISOString()}>
+                    {localTime(plan.at, locale)}
+                    {zone ? ` (${zone})` : ""}
+                  </time>
+                ) : null}
+              </p>
+            )}
+            {scheduled && !scheduleEditor && targetReady && (
+              <button
+                type="button"
+                className="button primary"
+                disabled={blocked}
+                onClick={() => setScheduleEditor(true)}
+              >
+                {t("move")}
+              </button>
+            )}
+            {targetReady ? (
+              !transferring &&
+              (!scheduled || scheduleEditor) && (
+                <>
+                  {standalone && (
+                    <p className="muted">{t("workflow.restartHelp")}</p>
+                  )}
+                  {scheduleForm}
+                </>
+              )
+            ) : (
+              <span>{t("noTarget")}</span>
+            )}
+            {plan.phase === "scheduled" && (
               <button
                 type="button"
                 className="button"
-                disabled={
-                  blocked ||
-                  !minutes ||
-                  !Number.isInteger(Number(minutes)) ||
-                  Number(minutes) < 1 ||
-                  Number(minutes) > 10080
-                }
-                onClick={() =>
-                  void send("default", { minutes: Number(minutes) })
-                }
+                disabled={blocked}
+                onClick={() => void send("cancel")}
               >
-                {t("save")}
+                {t("cancel")}
               </button>
-            </div>
-          </details>
+            )}
+            {plan.matches.length > 0 && (
+              <div>
+                <strong>{t("games", { count: plan.matches.length })}</strong>
+                <ul>
+                  {plan.matches.map((m) => (
+                    <li key={m.id}>
+                      {m.id} · {m.version ?? "–"} ·{" "}
+                      {t(m.compatible ? "compatible" : "conflict")}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {plan.confirmable && (
+              <button
+                type="button"
+                className="button"
+                disabled={blocked || (choice === "date" && !date)}
+                onClick={() => schedule(true)}
+              >
+                {t("terminate", { count: conflicts.length })}
+              </button>
+            )}
+          </UpdateArea>
+          {standalone && (
+            <details className="maintenanceUpdateArea">
+              <summary>{t("workflow.defaults")}</summary>
+              <p className="muted">{t("workflow.defaultsHelp")}</p>
+              {defaultSettings}
+            </details>
+          )}
           <details>
             <summary>{t("history")}</summary>
             <ol>
@@ -595,7 +702,9 @@ export function ServerUpdate({
     </>
   );
   return standalone ? (
-    <section className="accountSegmentContent">{content}</section>
+    <section className="accountSegmentContent maintenanceUpdateFlow">
+      {content}
+    </section>
   ) : (
     <details className="accountSegmentContent">
       <summary>{t("title")}</summary>

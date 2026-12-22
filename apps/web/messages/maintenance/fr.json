@@ -1,5 +1,17 @@
 {
   "storage": {
+    "operationalSummary": "Aperçu de l’exploitation",
+    "summaryAsOf": "Mise à jour : {time}",
+    "summaryStale": "La dernière actualisation a échoué. Les valeurs correspondent à l’heure indiquée ci-dessus.",
+    "summaryUnavailable": "Aucun aperçu de l’exploitation n’est disponible.",
+    "matchSearch": "Rechercher dans les matchs chargés",
+    "matchAction": "Détails",
+    "noMatchSearchResults": "Aucun match chargé ne correspond à la recherche.",
+    "matchTraceCount": "Trace IA active · {count}",
+    "openNamedMatch": "Ouvrir le match {id}",
+    "openMatch": "Ouvrir",
+    "storageDiagnostics": "Diagnostic et ventilation du stockage",
+    "advancedCleanup": "Administration avancée : vérifiez l’aperçu avant de confirmer le nettoyage ou configurez la politique automatique.",
     "buildVersions": "Versions",
     "frontendBuild": "Frontend :",
     "backendBuild": "Backend :",
@@ -67,8 +79,8 @@
     "m037": "Chargement",
     "m038": "Taille de la base de données",
     "m039": "Matchs",
-    "m040": "Borne",
-    "m041": "Non terminal",
+    "m040": "Terminés",
+    "m041": "Non terminés",
     "m042": "Répartition des statuts",
     "m043": "Répartition des modes",
     "m044": "Tables et charges utiles",
@@ -76,11 +88,11 @@
     "m046": "lignes",
     "m047": "taille",
     "m048": "Les plus grands matchs",
-    "m049": "Liste de match",
+    "m049": "Liste des matchs",
     "m050": "Chargement de la liste des matchs...",
     "m051": "· Laissez la limite vide pour charger consciemment toutes les matchs.",
     "m052": "Appliquer des filtres",
-    "m053": "Postuler",
+    "m053": "Appliquer",
     "m054": "statut",
     "m055": "mode",
     "m056": "Plus vieux que quelques jours",
@@ -199,7 +211,7 @@
     "m169": "reste préservé",
     "m170": "Dernière course",
     "m171": "Dernière suppression",
-    "m172": "État de charge",
+    "m172": "État du chargement",
     "m173": "Prêt.",
     "m174": "est en cours d'exécution",
     "m175": "fini",
@@ -293,6 +305,21 @@
     }
   },
   "cardImages": {
+    "workflow": {
+      "setCount": "{count} extensions",
+      "emptyInventory": "Aucune extension n’est disponible dans la collection d’images active.",
+      "pathDetails": "Afficher l’identifiant ou le chemin complet",
+      "previewExplanation": "L’aperçu vérifie les données sans modifier les associations d’images.",
+      "applyExplanation": "L’application inscrit les associations vérifiées dans la collection active.",
+      "buildOutput": "Sortie : crée un paquet privé au format choisi, sans l’activer.",
+      "reportRows": "Résultats de la vérification des images",
+      "result": {
+        "bound": "Associée",
+        "replaced": "Remplacée",
+        "skipped": "Ignorée",
+        "unchanged": "Inchangée"
+      }
+    },
     "tasksLabel": "Tâches de gestion des images",
     "tabs": {
       "packages": "Importer des packs",

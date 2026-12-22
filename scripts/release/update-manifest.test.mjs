@@ -24,12 +24,13 @@ import {
 import { assertBuiltIdentity } from "./update-build-identity.mjs";
 import { verifyUpdateManifest } from "./update-trust.mjs";
 
+const fixtureBuild = 73;
 const exact = {
-  build: 12505,
-  commit: "eb03b08e93b57aa1266bbf8bc580bc9707be635d",
-  version: "1.0.12505",
-  createdAt: "2026-12-21T11:00:00.000Z",
-  changes: "Lokaler Teststand.",
+  build: fixtureBuild,
+  commit: "a1b2c3d4e5".repeat(4),
+  version: `1.0.${fixtureBuild}`,
+  createdAt: "2026-01-03T11:00:00.000Z",
+  changes: "Synthetische Release-Notizen.",
 };
 const keys = generateKeyPairSync("ed25519", {
   privateKeyEncoding: { type: "pkcs8", format: "pem" },
@@ -74,7 +75,21 @@ test("composer and production reader agree on exact signed bytes and channels", 
       allowedChannel: channel,
     });
     assert.equal(read.channel, channel);
+    assert.equal(read.build, exact.build);
+    assert.equal(read.version, exact.version);
+    assert.equal(read.commit, exact.commit);
     assert.deepEqual(read.packages, development.packages);
+    for (const entry of read.packages) {
+      // Check the release reader's identity against the actual independent
+      // fixture bytes, not just the object returned by the composer.
+      const bytes = await readFile(join(packageDir, entry.filename));
+      assert.equal(entry.size, bytes.length, entry.id);
+      assert.equal(
+        entry.sha256,
+        createHash("sha256").update(bytes).digest("hex"),
+        entry.id,
+      );
+    }
   }
   assert.deepEqual(
     await verifyBuiltManifest({
@@ -90,7 +105,13 @@ test("incomplete package sets, unexpected files and symbolic links are rejected"
   const { packageDir, root, specs } = await fixture(t);
   const input = { channel: "development", meta: exact, packageDir };
   const last = join(packageDir, specs.at(-1).filename);
+  const README = join(packageDir, "README-fixture.txt");
+  await writeFile(README, "Synthetic release notes.\n");
+  await assert.rejects(collectUpdateManifest(input), /package_set_invalid/);
   await rm(last);
+  // Matching the file count again is not equivalent to the required set.
+  await assert.rejects(collectUpdateManifest(input), /package_set_invalid/);
+  await rm(README);
   await assert.rejects(collectUpdateManifest(input), /package_set_invalid/);
   const foreign = join(root, "foreign");
   if (process.platform === "win32") {

@@ -1,5 +1,48 @@
 {
   "BetaAdministration": {
+    "controlView": {
+      "confirmed": "Vom Server bestätigte Einstellungen",
+      "confirmedHelp": "Die Schalter zeigen die gespeicherte Konfiguration. Der Wartungsmodus kann Spielzugang und Partiestart zusätzlich einschränken.",
+      "draftTitle": "Entwurf der Serversteuerung",
+      "on": "Ein",
+      "off": "Aus",
+      "effects": {
+        "registrationOpen": "Erlaubt neue Registrierungen. Bestehende Konten bleiben unverändert.",
+        "admissionOpen": "Erlaubt die Vergabe neuer Spielplätze, sofern der Wartungsmodus sie zulässt.",
+        "newMatchesOpen": "Erlaubt den Beginn neuer Partien, sofern der Wartungsmodus ihn zulässt."
+      },
+      "modeEffects": {
+        "off": "Kein zusätzlicher Wartungsstopp. Die Zugangsschalter gelten wie eingestellt.",
+        "drain": "Keine neuen Spielplätze und keine neuen Partien; laufende Partien können fortgesetzt werden.",
+        "closed": "Spielbetrieb gesperrt: Keine neuen Spielplätze oder Partien; auch der Wiedereinstieg in laufende Partien ist gesperrt."
+      },
+      "timerGroups": {
+        "connection": "Verbindung und Platzangebot",
+        "menu": "Inaktivität im Menü",
+        "ai": "Inaktivität in KI-Partien"
+      },
+      "seconds": "Sekunden",
+      "positiveDuration": "Gib eine Dauer größer als null Sekunden ein.",
+      "warningBeforeIdle": "Die Warnung muss vor der Inaktivitätsgrenze liegen.",
+      "unsaved": "Entwurf noch nicht gespeichert.",
+      "noDraft": "Keine ungespeicherten Änderungen.",
+      "saving": "Wird gespeichert …"
+    },
+    "capacityView": {
+      "access": "Spielerzugänge und Plätze",
+      "games": "Laufende Partien",
+      "technical": "Technische Auslastung",
+      "cpu": "CPU-Auslastung",
+      "ramUsed": "RAM belegt",
+      "ramTotal": "RAM gesamt",
+      "mebibytes": "{value} MiB",
+      "usedOfLimit": "{used} von {limit}"
+    },
+    "manageAccount": "{name} verwalten",
+    "copyMatchId": "Match-ID kopieren",
+    "copied": "Match-ID kopiert.",
+    "copyFailed": "Kopieren fehlgeschlagen.",
+    "accountCount": "{count} von {total} Konten",
     "title": "Beta-Verwaltung",
     "loading": "Beta-Verwaltung wird geladen …",
     "loadFailed": "Verwaltungsdaten konnten nicht geladen werden.",
@@ -115,6 +158,21 @@
       "failed": "Die Änderung konnte nicht bestätigt werden. Prüfe den Serverstatus vor einem erneuten Versuch."
     },
     "announcement": {
+      "editor": {
+        "published": "Aktuell veröffentlichte Meldung",
+        "empty": "Derzeit ist keine Servermeldung veröffentlicht.",
+        "unlimited": "Unbefristet",
+        "markedImportant": "Als wichtig markiert",
+        "draft": "Meldungsentwurf",
+        "unsaved": "Änderungen sind noch nicht veröffentlicht.",
+        "noDraft": "Keine unveröffentlichten Änderungen.",
+        "characters": "{count} von höchstens {limit} Zeichen.",
+        "timeZone": "Zeit laut Browser ({zone}). Leer lassen für eine unbefristete Meldung.",
+        "localTime": "Ortszeit des Browsers. Leer lassen für eine unbefristete Meldung.",
+        "update": "Änderung veröffentlichen",
+        "discard": "Entwurf verwerfen",
+        "saving": "Wird gespeichert und vom Server zurückgelesen …"
+      },
       "title": "Servermeldung",
       "help": "Eine Meldung informiert verbundene Spieler. Sie ändert keine Servereinstellungen und löst keine Wartung aus.",
       "fields": "Meldung bearbeiten",
@@ -694,6 +752,13 @@
       "failed": "Speichern fehlgeschlagen. Bitte versuche es erneut."
     },
     "panel": {
+      "inviteMaintenance": {
+        "issuedTitle": "Erstellte Einmal-Einladungen",
+        "issuedHelp": "Link und Code erscheinen nur hier in dieser Sitzung. Kopiere den benötigten Wert, bevor du diese Seite verlässt.",
+        "linkCopied": "Einladungslink kopiert.",
+        "codeCopied": "Einladungscode kopiert.",
+        "rowActions": "Aktionen für {name}"
+      },
       "retry": "Erneut laden",
       "loading": "Account-Sitzung wird geprüft …",
       "signedIn": "Angemeldeter Account",
@@ -727,6 +792,29 @@
       "newPassword": "Neues Passwort",
       "passwordHelp": "Mindestens 15 Zeichen; nach der Änderung werden alle Sitzungen beendet.",
       "update": {
+        "workflow": {
+          "installed": "Installierter Stand",
+          "installedBuild": "Build {build} ist installiert.",
+          "choosePackage": "Verfügbaren Build auswählen",
+          "packageDetails": "Technische Paketdetails",
+          "downloadCheck": "Herunterladen und prüfen",
+          "prepareHelp": "Nur vorbereiten lädt das Paket herunter und prüft es. Es wird dabei nicht installiert.",
+          "waitForCatalog": "Warte auf die laufende Abfrage.",
+          "prepareBlocked": "Solange ein Update läuft oder geplant ist, ist diese Aktion gesperrt.",
+          "requireCatalog": "Prüfe den Katalog erfolgreich, bevor du ein Paket vorbereitest.",
+          "chooseFirst": "Wähle zuerst ein geeignetes Paket.",
+          "unsupported": "Dieses Paket kann auf diesem Server nicht vorbereitet werden.",
+          "restartHelp": "Der Termin ist für die Installation mit Neustart, nicht für den Start des Downloads.",
+          "preparedPackage": "Vorbereitetes Paket und Updatezeitpunkt",
+          "targetBuild": "Ziel: Build {build}",
+          "confirmedSchedule": "Bestätigter geplanter Neustart",
+          "defaults": "Voreinstellung: Standardvorlauf",
+          "defaultsHelp": "Gilt für künftige Planungen, wenn du den Standard wählst. Ändert keinen bestätigten Termin.",
+          "prepareRequest": "Vorbereitung angefragt. Warte auf die Servermeldung …",
+          "combinedRequest": "Vorbereitung und Terminierung angefragt. Warte auf die Servermeldung …",
+          "scheduleRequest": "Termin angefragt. Warte auf die Bestätigung …",
+          "requestPending": "Warte auf die Serverantwort …"
+        },
         "title": "Serverupdate",
         "build": "Installiert {current} · Vorbereitet {target}",
         "idle": "Kein Update geplant",
