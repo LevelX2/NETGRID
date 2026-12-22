@@ -104,6 +104,10 @@ export function githubUpdateReasonKey(code: string | undefined) {
     case "preflight_failed":
     case "preflight_interrupted":
       return "planRejected";
+    case "update_proxy_mismatch":
+      return "proxyMismatch";
+    case "update_access_mismatch":
+      return "accessMismatch";
     case "update_busy":
       return "busy";
     default:

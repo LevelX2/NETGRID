@@ -160,7 +160,7 @@ test("package identity is verified from Linux and Windows build output", async (
       commit: exact.commit.slice(0, 9),
       revision: exact.commit,
       dirty: false,
-      updateProtocol: 1,
+      updateProtocol: 2,
     }),
   );
   await assertBuiltIdentity("linux", packageDir, exact);

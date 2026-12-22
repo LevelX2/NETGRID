@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { generateReleaseCardSpecImportIndex } from "../generate-card-spec-import-index.mjs";
 import { checkPlatform, checkTree } from "./runtime.mjs";
+import { packageAccess } from "./build-access.mjs";
 
 checkPlatform();
 const root = fileURLToPath(new URL("../../", import.meta.url));
@@ -196,8 +197,10 @@ for (const pkg of [
     });
 }
 cpSync("scripts/linux/runtime.mjs", path.join(out, "runtime.mjs"));
+packageAccess(out);
 for (const name of [
   "update-service.mjs",
+  "update-access.mjs",
   "update-plan.mjs",
   "update-stage.mjs",
   "update-pin.mjs",
@@ -219,7 +222,7 @@ writeFileSync(
       ...info,
       revision,
       productVersion: "1.0." + buildNumber,
-      updateProtocol: 1,
+      updateProtocol: 2,
     },
     null,
     2,

@@ -18,7 +18,7 @@ import { sameUpdatePin, updatePin } from "./update-pin.mjs";
 const pinFile = ".netgrid-update-pin.json";
 const { O_RDONLY, O_NOFOLLOW, O_DIRECTORY, O_NONBLOCK } = constants;
 
-function protectedDirectory(path, owner) {
+export function protectedDirectory(path, owner) {
   const stat = lstatSync(path);
   if (
     !stat.isDirectory() ||
@@ -29,7 +29,7 @@ function protectedDirectory(path, owner) {
     throw Error("release_not_protected");
 }
 
-function boundedFile(path, limit, uid) {
+export function boundedFile(path, limit, uid) {
   const fd = openSync(path, O_RDONLY | O_NOFOLLOW | O_NONBLOCK);
   try {
     const stat = fstatSync(fd);
@@ -69,7 +69,7 @@ export function identifyUpdateRelease(root, dir, owner = 0) {
   if (
     !/^[a-f0-9]{40}$/.test(revision) ||
     commit !== revision.slice(0, 9) ||
-    updateProtocol !== 1 ||
+    updateProtocol !== 2 ||
     dirty !== false ||
     !/^[1-9][0-9]*$/.test(buildNumber)
   )

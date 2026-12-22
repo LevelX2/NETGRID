@@ -886,6 +886,8 @@
           "notConfigured": "The update source is not configured on the server.",
           "prepareRejected": "The package could not be accepted for preparation.",
           "planRejected": "The update schedule was rejected.",
+          "proxyMismatch": "The nginx configuration could not be verified. Check the package template and the active configuration.",
+          "accessMismatch": "The public sign-in page could not be verified. Compare the HTML, JavaScript and CSS with the package.",
           "busy": "Another update is already in progress.",
           "title": "GitHub builds",
           "when": "When should the server switch to the selected GitHub version?",
