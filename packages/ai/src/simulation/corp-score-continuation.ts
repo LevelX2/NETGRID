@@ -17,11 +17,13 @@ type Reason =
   | "scored";
 export type CorpScoreTrial = {
   mode: "observe" | "compare";
+  scope?: "rd";
   capture: (receipt: {
     version: number;
     reason: Reason;
     net?: number;
     cash?: number;
+    comparison?: NonNullable<ScoreReview["comparison"]>;
   }) => void;
 };
 
@@ -33,12 +35,14 @@ type Intent = {
 };
 
 // One instance per isolated simulation. No runner input, future draw, commands
-// or planner instances cross the turn boundary. Only an applied decline opens it.
+// or planner instances cross the turn boundary. The separate R&D comparison
+// is stateless and needs no previous decline.
 export class CorpScoreContinuation {
   private plan: Intent | undefined;
   constructor(private readonly trial: CorpScoreTrial) {
     if (
       !["observe", "compare"].includes(trial.mode) ||
+      (trial.scope !== undefined && trial.scope !== "rd") ||
       typeof trial.capture !== "function"
     )
       throw Error("corp_continuation:trial");
@@ -50,10 +54,32 @@ export class CorpScoreContinuation {
   }
 
   prepare(input: AiDecisionInput): ScoreReview | undefined {
-    const plan = this.plan;
-    if (input.side !== "corp" || !plan) return;
+    if (input.side !== "corp") return;
     const v = input.playerView,
       version = v.stateVersion;
+    if (this.trial.scope === "rd") {
+      if (
+        v.timingPoint !== "corp_action.main" ||
+        v.pendingChoice ||
+        !input.legalActions.some((a) => a.type === "advance_card") ||
+        !input.legalActions.some(
+          (a) =>
+            a.type === "install_card" &&
+            a.payload?.placement === "ice" &&
+            a.payload.serverId === "rd",
+        )
+      )
+        return;
+      return {
+        rd: true,
+        decisionId: input.decisionId,
+        version,
+        targets: [],
+        apply: this.trial.mode === "compare",
+      };
+    }
+    const plan = this.plan;
+    if (!plan) return;
     if (
       input.matchId !== plan.match ||
       v.turnSerial === undefined ||
@@ -105,6 +131,24 @@ export class CorpScoreContinuation {
       )
     )
       throw Error("corp_continuation:applied_binding");
+    if (this.trial.scope === "rd") {
+      if (!review) return;
+      if (
+        !review.rd ||
+        review.version !== version ||
+        review.decisionId !== input.decisionId ||
+        (review.expectedActionId &&
+          (!direct || review.expectedActionId !== action.actionId))
+      )
+        throw Error("corp_continuation:rd_binding");
+      if (review.reason)
+        this.trial.capture({
+          version,
+          reason: review.reason,
+          ...(review.comparison ? { comparison: review.comparison } : {}),
+        });
+      return;
+    }
     if (
       !this.plan &&
       direct &&

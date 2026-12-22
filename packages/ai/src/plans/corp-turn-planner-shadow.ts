@@ -6,6 +6,7 @@ import {
   compareScoreContinuation,
   type ScoreReview,
 } from "./corp-score-continuation";
+import { compareRdScore } from "./corp-rd-score-comparison";
 import {
   compareCorpStrategies,
   type CorpStrategyRequest,
@@ -1050,8 +1051,22 @@ export function prepareCorpTurnPlanner(params: {
             )
           : undefined;
       const base = liveHeadLine ?? selectedSearchLine;
+      const rd =
+        params.scoreReview?.rd && domain && base
+          ? compareRdScore({
+              review: params.scoreReview,
+              input,
+              base,
+              offers,
+              entryFrame,
+              projects: domain.scoreProjects,
+              eligible: obligationPreservingHeads,
+              exact: isExactScoreRootHead,
+              retained: !!currentStep || !!liveHeadLine || !!scoreSupport,
+            })
+          : undefined;
       const continuation =
-        params.scoreReview && domain && base
+        params.scoreReview && !params.scoreReview.rd && domain && base
           ? compareScoreContinuation(
               params.scoreReview,
               input,
@@ -1097,6 +1112,7 @@ export function prepareCorpTurnPlanner(params: {
             )
           : undefined;
       const comparison =
+        rd ??
         continuation ??
         strategicChange ??
         destination ??
@@ -1108,10 +1124,17 @@ export function prepareCorpTurnPlanner(params: {
         ? {
             ...ordinary,
             selectedLineId: comparison.lineId,
-            ...(strategicChange &&
-            !ordinary.lines.some((l) => l.lineId === strategicChange.lineId)
-              ? { lines: [...ordinary.lines, strategicChange] }
-              : {}),
+            ...(rd
+              ? {
+                  lines: [
+                    ...ordinary.lines.filter((l) => l.lineId !== rd.lineId),
+                    rd,
+                  ],
+                }
+              : strategicChange &&
+                  !ordinary.lines.some((l) => l.lineId === strategicChange.lineId)
+                ? { lines: [...ordinary.lines, strategicChange] }
+                : {}),
           }
         : ordinary;
       const selectedLine = comparison

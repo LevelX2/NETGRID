@@ -12,11 +12,26 @@ import {
 import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 
 export type ScoreTarget = { id: string; site: string };
+type RdComparison = {
+  selected: "score" | "ice" | "reference";
+  stop: boolean;
+  remote: boolean;
+  finish: boolean;
+  onTime: boolean;
+  margin: string;
+  install: number;
+  rez: number;
+  sufficient: string;
+  combinations: string;
+};
 export type ScoreReview = {
   decisionId: string;
   version: number;
   targets: readonly ScoreTarget[];
   apply: boolean;
+  rd?: true;
+  comparison?: RdComparison;
+  expectedActionId?: string;
   reason?:
     | "priority"
     | "retained"
@@ -25,6 +40,7 @@ export type ScoreReview = {
     | "not_comparable"
     | "unfunded"
     | "protection"
+    | "rd_window"
     | "funded_win";
   order?: { first: string; second: string; net: number; cash: number };
 };
@@ -57,14 +73,23 @@ export function currentTarget(input: AiDecisionInput, target: ScoreTarget) {
 
 // Price only a stop that is already in place. The Engine's end-turn frame
 // is a veto, not a projection of the future board after scoring.
-function heldWithoutPayment(input: AiDecisionInput, target: ScoreTarget) {
+export function heldWithoutPayment(
+  input: AiDecisionInput,
+  target: ScoreTarget,
+) {
   const end = input.legalActions.find(
     (a) => a.type === "end_turn" && a.source === "game_rule",
   );
   if (!end) return false;
   const q = readCorpActionRiskProjection(input, end);
   if (!q.complete || !q.runnerWindow.complete) return false;
-  const view = q.runnerWindow.projectedView;
+  return heldInWindow(input, target, q.runnerWindow.projectedView);
+}
+export function heldInWindow(
+  input: AiDecisionInput,
+  target: ScoreTarget,
+  view: Parameters<typeof assessCorpAgendaProtectionWindow>[1],
+) {
   if (
     !view.servers
       .find((s) => s.id === target.site)
@@ -91,6 +116,71 @@ function heldWithoutPayment(input: AiDecisionInput, target: ScoreTarget) {
 }
 
 type Line = TurnRemainderSearchResult["lines"][number];
+
+// A currently executable closeout consuming the remaining actions. Both
+// simulator comparisons must use the same timing and net income certificate.
+export function fundedCloseout(
+  input: AiDecisionInput,
+  line: Line,
+  h: TurnPlanningHeadCandidate,
+  projects: readonly CorpScoreProjectSignal[],
+) {
+  const v = input.playerView;
+  const a = input.legalActions.find(
+    (x) => x.actionId === h.currentBinding.actionId,
+  );
+  if (
+    !a ||
+    a.type !== "advance_card" ||
+    a.source !== h.invocation.sourceCardInstanceId ||
+    a.side !== "corp" ||
+    a.timingPoint !== v.timingPoint ||
+    a.expiresAtStateVersion !== v.stateVersion ||
+    h.currentBinding.stateVersion !== v.stateVersion
+  )
+    return;
+  const p = projects.find(
+    (x) =>
+      x.projectId === h.rootPlanDedupeKey &&
+      x.phase === "advance_agenda" &&
+      x.agendaInstanceId === a.source &&
+      x.actionIds?.includes(a.actionId),
+  );
+  if (
+    !p?.feasible ||
+    !p.sameTurnCloseout ||
+    p.terminalScore ||
+    !p.agendaDefinitionId
+  )
+    return;
+  if (!p.serverId || !p.agendaInstanceId) return;
+  const target = { id: p.agendaInstanceId, site: p.serverId };
+  const quote = currentTarget(input, target);
+  if (
+    !quote ||
+    quote.terminalScore ||
+    quote.remainingAdvancementCounters !== v.own.clicks ||
+    quote.remainingAdvancementCounters > v.own.credits
+  )
+    return;
+  const gain = currentCorpScoreCreditGain(input, p);
+  if (
+    gain.status === "unknown" ||
+    corpConditionalScoreCreditProfile(p.agendaDefinitionId)
+  )
+    return;
+  // The certificate already projects the change of the liquid pool, after
+  // replacements and forfeits. Do not intercept the same income twice.
+  const net = gain.status === "known" ? gain.amount : 0;
+  return {
+    target,
+    line,
+    points: p.agendaPoints,
+    cost: quote.remainingAdvancementCounters,
+    net,
+    cash: v.own.credits - quote.remainingAdvancementCounters + net,
+  };
+}
 
 // A comparison of existing heads at identical obligation coverage. Never
 // reopen an excluded route, a commitment or an urgent defense.
@@ -151,62 +241,14 @@ export function compareScoreContinuation(
       )
     )
       return;
-    const a = input.legalActions.find(
-      (x) => x.actionId === h.currentBinding.actionId,
-    );
+    const offer = fundedCloseout(input, line, h, projects);
     if (
-      !a ||
-      a.type !== "advance_card" ||
-      a.source !== h.invocation.sourceCardInstanceId ||
-      a.side !== "corp" ||
-      a.timingPoint !== v.timingPoint ||
-      a.expiresAtStateVersion !== v.stateVersion ||
-      h.currentBinding.stateVersion !== v.stateVersion
+      offer &&
+      review.targets.some(
+        (t) => t.id === offer.target.id && t.site === offer.target.site,
+      )
     )
-      return;
-    const p = projects.find(
-      (x) =>
-        x.projectId === h.rootPlanDedupeKey &&
-        x.phase === "advance_agenda" &&
-        x.agendaInstanceId === a.source &&
-        x.actionIds?.includes(a.actionId),
-    );
-    if (
-      !p?.feasible ||
-      !p.sameTurnCloseout ||
-      p.terminalScore ||
-      !p.agendaDefinitionId
-    )
-      return;
-    const target = review.targets.find(
-      (t) => t.id === p.agendaInstanceId && t.site === p.serverId,
-    );
-    const quote = target && currentTarget(input, target);
-    if (
-      !target ||
-      !quote ||
-      quote.terminalScore ||
-      quote.remainingAdvancementCounters !== v.own.clicks ||
-      quote.remainingAdvancementCounters > v.own.credits
-    )
-      return;
-    const gain = currentCorpScoreCreditGain(input, p);
-    if (
-      gain.status === "unknown" ||
-      corpConditionalScoreCreditProfile(p.agendaDefinitionId)
-    )
-      return;
-    // The certificate already projects the change of the liquid pool, after
-    // replacements and forfeits. Do not intercept the same income twice.
-    const net = gain.status === "known" ? gain.amount : 0;
-    return {
-      target,
-      line,
-      points: p.agendaPoints,
-      cost: quote.remainingAdvancementCounters,
-      net,
-      cash: v.own.credits - quote.remainingAdvancementCounters + net,
-    };
+      return offer;
   }
   if (projects.some((p) => p.feasible && p.terminalScore && p.sameTurnCloseout))
     return stop("immediate");
