@@ -260,6 +260,72 @@ am Angebot von einer anderen Auswahl bei gleichem Angebot trennen.
 Wiederholungen derselben Startwerte sind Diagnosen und erhöhen die
 Stichprobe der Referenzserie nicht.
 
+### Auswertung der vollständigen Referenzmatrix
+
+Die lokale Auswertung vom 21.12.2026 bindet **1.440 eindeutige reguläre
+Partien** an die ursprünglichen Match-IDs, Listenhashes und ausgewählten
+Wertungsmitglieder: zwölf Listen je Seite, 144 Paarungen mit jeweils zehn
+Spielen. Enthalten sind 1.429 Erstläufe und elf erfolgreiche Nachspiele.
+Die fünf Kennzahlen stimmen für alle 24 Deckprofile mit der produktiven
+Aggregation überein. Alle Listenhashes und Deckversionen entsprechen noch
+dem aktuellen Katalog; der aktuelle Validator bestätigt die 24 Listen für
+das gespeicherte Regelformat Revised Constructed. Das sind keine Messungen
+unter Unlimited-Regeln.
+
+Die vier Teilfelder liefen auf Builds 12363, 12368, 12375 und 12386, die
+Nachspiele auf 12478. Die Befunde sind deshalb beschreibend. Unterschiede
+über Feldgrenzen isolieren keinen Gegnereffekt. Kontrollen mit beiden
+Gruppen eigener Decks und ausschließlich vollständigen Originalblöcken
+bestätigen insbesondere:
+
+- Gegen Schichtwechsel haben alle zwölf Runnerlisten weniger Spielfluss
+  und Wirksamkeit als gegen Salazar Toll Road. Die Spielflussdifferenz
+  beträgt in beiden Gruppen rund 13 Prozentpunkte. Zoll bremst ebenfalls
+  den Spielfluss, lässt die Runner aber häufiger gewinnen: 86/120 Siege
+  gegenüber 43/120 gegen Schichtwechsel. Beide Profile sind relevant.
+- Gegen TRQ 21 haben alle zwölf Konzerne weniger Durchsatz und Spielfluss
+  als gegen Umweg übers Archiv. Die Spielflussdifferenz beträgt je
+  Konzernfeld rund 17 bzw. 19 Prozentpunkte. Der Wirksamkeitsunterschied
+  von Risk Rig gegenüber Umweg wechselt dagegen zwischen den Feldern
+  das Vorzeichen; niedrigere Aktivität ist nicht automatisch weniger Wirkung.
+- Shadoe gewinnt 66/120 Partien, davon 52 durch Flatline. Express Shutdown
+  gewinnt 82/120, davon 72 durch Flatline; in 75/120 Partien bleibt sein
+  definierter Korp-Start aus. Besondere Siegwege deshalb getrennt ausweisen.
+
+**Vorschlag für einen kompakten festen Gegnerkreis**, noch keine Änderung
+der vorhandenen Referenzfelder oder Laborpläne:
+
+| Zu prüfende Seite | Vergleichskern | Zusätzliche feste Belastungsgegner |
+| --- | --- | --- |
+| Runner | Neon Escrow, Zoll oder Zunder, Schichtwechsel, TRQ 10 | Shadoe Tag & Bag, Express Shutdown |
+| Korp | R&D Express, TRQ 21, Umweg übers Archiv, TRQ 23 | Risk Rig, Big Dig |
+
+Je Gegner gleich viele Spiele vorsehen und Kern sowie Belastungsgruppe
+getrennt zusammenfassen. Die Auswahl deckt beobachtete Unterschiede ab;
+sie ist kein nachgewiesenes Optimum und kein repräsentativer Durchschnitt
+aller Decks. Big Digs bekannte KI-Befunde begrenzen seine Verwendung als
+neutralen Maßstab. Fast Advance, Baby und Ghost Circuit bleiben
+Reservekandidaten aus dem zweiten Feld. Referenzfeld 01 bleibt bis zu
+einem beauftragten Wechsel unverändert; die gesamte historische Matrix
+bleibt als Vergleich erhalten. Diese Auswertung startete keine Partien.
+
+Von 1.440 Runner-Wirtschaftswerten fehlen 89: 56 wegen ungeklärter
+Einnahmenzuordnung und 33 ohne Wirtschaftsklick. Bei der Korp fehlen drei
+ohne Wirtschaftsklick; vier Runner-Spielflusswerte sind unbestimmbar.
+Diese Messlücken sind keine zusätzlichen technischen Fehlstarts und werden
+nicht als null gewertet. Die Wirtschaftlichkeit trägt die Gegnerauswahl
+deshalb nicht allein. Beim Weglassen eines Gegners wechseln im mittleren
+Bereich die Wirksamkeitsränge; Umweg liegt etwa zwischen Rang 2 und 6.
+Einzelne Rangpositionen begründen keine allgemeine Deckqualität.
+
+Der lokale Bericht unter
+`docs/Berichte/Decklabor/Referenzmatrix-1440-2026-12-21/Bericht.html`
+enthält zehn Paarungsmatrizen mit Fallzahlen und Streuung, Gegnerprofile,
+explorative Bootstrap-Intervalle, Originalblockkontrollen und Sensitivitäten
+beim Weglassen eines Gegners. Eingabeexport, Zuordnungen, CSV, Rechenweg und
+numerische Gegenprüfung liegen daneben. Die historischen 216 Partien sind
+separat reproduziert und werden nicht zusätzlich gezählt.
+
 ## Vergleich planen
 
 1. **Fragestellung festlegen.** Für einen Deckvergleich die Liste variieren.
@@ -341,24 +407,15 @@ Stichprobe der Referenzserie nicht.
    verwenden. Bei Nachschub bisher seltene Gegnerkombinationen und
    unterschiedliche Kartenmechaniken bevorzugen. Revised Constructed
    und Unlimited in der Auswertung getrennt ausweisen.
-2. **Die vorhandenen 1.440 Referenzpartien auswerten.** Der lokale
-   Abgleich am 21.12.2026 ergab für die beiden Felder und beide
-   Kreuzserien zusammen zwölf Runnerlisten × zwölf Konzernlisten × zehn
-   Partien auf Normal. Davon stammen 1.429 aus den vier Ausgangsserien
-   und elf aus erfolgreichen Nachspielen. Die Paarungen sind gleich besetzt.
-   Jedes der vier Teilfelder lief auf einem anderen Build, die Nachspiele
-   auf einem fünften. Unterschiede zwischen Teilfeldern können daher
-   zugleich am Gegner und am Programmstand liegen.
-
-   Als Nächstes je Seite fünf Paarungsmatrizen mit Fallzahlen erstellen.
-   Werte pro Gegner, Schwankung innerhalb der Paarung und den Unterschied
-   zwischen gleich gewichteten Gegnern und tatsächlichem Gegnermix zeigen.
-   Fehlende Starts, unbestimmbare Werte, Sieggründe und Nachspiele ausweisen.
-   Die Befunde gegen die vollständigen Originalblöcke je Teilfeld prüfen.
-   Die historische Auswertung der 216 Partien bleibt separat nachvollziehbar.
-   Erst bei entscheidenden offenen Unterschieden gezielte Paarungen auf
-   gemeinsamem Stand ergänzen. Danach entscheiden, welche Gegner im festen
-   Feld unterschiedliche Spielweisen zuverlässig abdecken.
+2. **Referenzgegner festlegen und Messlücken eingrenzen.** Die
+   [Auswertung der 1.440 Referenzpartien](#auswertung-der-vollständigen-referenzmatrix)
+   liegt vor. Den vorgeschlagenen Vergleichskern und die Belastungsgegner
+   fachlich festlegen; bis dahin bestehende Felder erhalten. Die 56
+   ungeklärten Runner-Wirtschaftszuordnungen in dieser Matrix anhand
+   vorhandener Messbelege eingrenzen. Erfolgreiche Partien dafür nicht erneut
+   spielen. Erst eine entscheidende offene Frage rechtfertigt später eine
+   gezielte Gegenprobe auf gemeinsamem Stand. Allgemeine Orientierungswerte
+   sind aus der gemischten Buildstichprobe noch nicht belegt.
 3. **Stockende Verläufe erklären.** Aus vorhandenen Zugdaten lange Pausen,
    fehlende Starts und geringe Wirkung trotz guter Wirtschaft auswählen.
    Innerhalb derselben Paarung einen vergleichbar langen Verlauf mit

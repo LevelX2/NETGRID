@@ -55,9 +55,13 @@ Laufzeitgarantie. Bei Widerruf wird die Automation pausiert.
 
 Die dauerhafte Freigabe umfasst die lokale Integration **geprüfter Fixes aus
 Laboraufträgen** einschließlich zugehöriger Tests und Dokumentation nach
-`main`. Sie gilt nicht für andere Dot-Aufträge. Push, PR, Remote-Integration,
-Deployment und Löschungen sind nicht freigegeben. Fremde Änderungen bleiben
-erhalten. Rückstau wird gemeldet, nicht automatisch höher priorisiert.
+`main`. Sie gilt nicht für andere Dot-Aufträge. Lui hat am 21.12.2026
+ergänzend den **regulären Push des geprüften `main`-Stands nach
+`origin/main` vor neuen Dot-Übergaben** freigegeben, damit Dot die genaue
+Codebasis über GitHub erhält. PR, Force-Push, andere Remoteziele,
+Remote-Merge, Deployment und Löschungen sind nicht freigegeben. Fremde
+Änderungen bleiben erhalten. Rückstau wird gemeldet, nicht automatisch
+höher priorisiert.
 
 Jede Betreuung beginnt mit Gitstand, Laborstatus, Messdatenbank und aktueller
 Dot-Liste samt betroffenen Auftragsseiten. Bei konkurrierender Betreuung
@@ -104,9 +108,22 @@ keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
    Aufträge ergänzen. Gleiche Fehlercodes allein genügen dafür nicht.
    Kleine Pakete im privaten Space Netgrid mit **BEREIT · P3** auf eigener
    Seite und in der Liste speichern und zurücklesen. Bestehende Prioritäten
-   erhalten. Erreichbare Codebasis, Eingaben, Bindungen und Fehlerstelle
-   bereitstellen; lokal vorausliegende Fixes privat als gebundene Patches
-   übergeben, ohne Push. Dot behebt gezielt die Ursache und liefert Patch,
+   erhalten. Vor einer neuen oder mit neuer Codebasis aktualisierten Übergabe
+   die geprüften eigenen Laboränderungen einschließlich betroffener Tests
+   und Dokumentation lokal committen. Hauptcheckout, sauberen Arbeitsbaum,
+   Upstream und ausgehende Commits prüfen; fremde Änderungen nicht pauschal
+   aufnehmen. `main` regulär nach `origin/main` pushen und anschließend die
+   Übereinstimmung des vollständigen lokalen und entfernten Commits prüfen.
+   Den Auftrag an genau diesen GitHub-Commit samt Build binden. Private
+   Berichte, Datenbanken, Spielprotokolle, Seeds, Trainings-/Analysedaten und
+   Zugangsdaten gehören nicht in diesen Code-Push. Benötigte Fehlstartdaten
+   separat im privaten Netgrid-Space bereitstellen. Bei fehlgeschlagenem
+   Push, unklarem Upstream oder abweichendem Commit die Übergabe blockiert
+   melden; keinen neuen Auftrag als BEREIT einreihen und die fehlende
+   GitHub-Codebasis nicht durch einen Patchanhang ersetzen.
+   Aktuelle relevante Fachverträge mitgeben; der
+   [Vorschlag für Referenzgegner](../architecture/deck-library/deck-performance.md#auswertung-der-vollständigen-referenzmatrix)
+   ändert bestehende Pläne noch nicht. Dot behebt gezielt die Ursache und liefert Patch,
    fokussierte Prüfungen und Bericht. Erfolgreiche Partien und Serienläufe
    gehören nicht in diese Pakete. Bei fehlendem Space-Zugriff lokal
    vorbereiten und die blockierte Übergabe melden.
