@@ -36,7 +36,7 @@ function build(path, revision, buildNumber) {
       buildNumber,
       commit: revision.slice(0, 9),
       productVersion: "1.0",
-      updateProtocol: 1,
+      updateProtocol: 2,
       dirty: false,
     }),
   );
@@ -117,6 +117,17 @@ test("promotes a checked isolated release to candidate only", async (t) => {
   assert.deepEqual(
     identifyUpdateRelease(root, prepared.dir, opts.owner),
     prepared,
+  );
+});
+
+test("the supervisor rejects releases built without versioned access", (t) => {
+  const { root, previous, opts } = fixture(t);
+  const file = join(previous, "build.json");
+  const build = JSON.parse(readFileSync(file, "utf8"));
+  writeFileSync(file, JSON.stringify({ ...build, updateProtocol: 1 }));
+  assert.throws(
+    () => identifyUpdateRelease(root, previous, opts.owner),
+    /invalid_release_identity/,
   );
 });
 

@@ -46,8 +46,10 @@ export default function CardImageMaintenancePage() {
     total: number;
   } | null>(null);
   const [uploadingPackArchive, setUploadingPackArchive] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError] = useState<Parameters<typeof t>[0] | "">("");
+  const [notice, setNotice] = useState<"completed" | { path: string } | null>(
+    null,
+  );
   const [job, setJob] = useState<CardImageMaintenanceJob | null>(null);
   const [mapping, setMapping] = useState("");
   const [sourceMode, setSourceMode] = useState<"local" | "https">("local");
@@ -120,8 +122,8 @@ export default function CardImageMaintenancePage() {
           ? current
           : (packInboxEntries(inboxPayload)[0]?.relativePath ?? ""),
       );
-    } catch (loadError) {
-      setError(errorMessage(loadError, t("m001")));
+    } catch {
+      setError("m001");
     } finally {
       setLoading(false);
     }
@@ -150,13 +152,13 @@ export default function CardImageMaintenancePage() {
           if (closed) return;
           setJob(nextJob);
           if (nextJob.status === "succeeded") {
-            setNotice(t("m002"));
+            setNotice("completed");
             void refresh();
           }
-          if (nextJob.status === "failed") setError(t("m003"));
+          if (nextJob.status === "failed") setError("m003");
         })
-        .catch((pollError) => {
-          if (!closed) setError(errorMessage(pollError, t("m004")));
+        .catch(() => {
+          if (!closed) setError("m004");
         });
     }, 750);
     return () => {
@@ -167,7 +169,7 @@ export default function CardImageMaintenancePage() {
 
   const startJob = async (path: string, body: Record<string, unknown>) => {
     setError("");
-    setNotice("");
+    setNotice(null);
     const response = await auth.request(path, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -204,15 +206,15 @@ export default function CardImageMaintenancePage() {
       link.download = `netgrid-card-images-${profile}.csv`;
       link.click();
       URL.revokeObjectURL(href);
-    } catch (downloadError) {
-      setError(errorMessage(downloadError, t("m005")));
+    } catch {
+      setError("m005");
     }
   };
 
   const uploadMapping = async (file: File) => {
     setUploadingMapping(true);
     setError("");
-    setNotice("");
+    setNotice(null);
     try {
       const response = await auth.request(
         "/api/storage/maintenance/card-images/inbox/mappings",
@@ -231,9 +233,9 @@ export default function CardImageMaintenancePage() {
       );
       await refresh();
       setMapping(uploaded.relativePath);
-      setNotice(t("uploadedToInbox", { path: uploaded.relativePath }));
-    } catch (uploadError) {
-      setError(errorMessage(uploadError, t("m006")));
+      setNotice({ path: uploaded.relativePath });
+    } catch {
+      setError("m006");
     } finally {
       setUploadingMapping(false);
     }
@@ -242,7 +244,7 @@ export default function CardImageMaintenancePage() {
   const uploadPackDirectory = async (selectedFiles: FileList) => {
     const files = [...selectedFiles];
     setError("");
-    setNotice("");
+    setNotice(null);
     try {
       if (!files.length)
         throw new Error("Der ausgewählte Paketordner ist leer.");
@@ -318,9 +320,9 @@ export default function CardImageMaintenancePage() {
       }
       await refresh();
       setPack(uploadedPackage);
-      setNotice(t("uploadedToInbox", { path: uploadedPackage }));
-    } catch (uploadError) {
-      setError(errorMessage(uploadError, t("m007")));
+      setNotice({ path: uploadedPackage });
+    } catch {
+      setError("m007");
     } finally {
       setPackUploadProgress(null);
     }
@@ -329,7 +331,7 @@ export default function CardImageMaintenancePage() {
   const uploadPackArchive = async (file: File) => {
     setUploadingPackArchive(true);
     setError("");
-    setNotice("");
+    setNotice(null);
     try {
       if (!file.name.toLowerCase().endsWith(".zip"))
         throw new Error("Bitte wähle ein ZIP-Bildpaket aus.");
@@ -354,9 +356,9 @@ export default function CardImageMaintenancePage() {
       );
       await refresh();
       setPack(uploaded.relativePath);
-      setNotice(t("uploadedToInbox", { path: uploaded.relativePath }));
-    } catch (uploadError) {
-      setError(errorMessage(uploadError, t("m008")));
+      setNotice({ path: uploaded.relativePath });
+    } catch {
+      setError("m008");
     } finally {
       setUploadingPackArchive(false);
     }
@@ -388,10 +390,14 @@ export default function CardImageMaintenancePage() {
 
         {error ? (
           <p role="alert" style={errorBox}>
-            {error}
+            {t(error)}
           </p>
         ) : null}
-        {notice ? <p style={successBox}>{notice}</p> : null}
+        {notice ? (
+          <p style={successBox}>
+            {notice === "completed" ? t("m002") : t("uploadedToInbox", notice)}
+          </p>
+        ) : null}
 
         <details className="maintenanceImageInventory">
           <summary>
@@ -578,9 +584,7 @@ export default function CardImageMaintenancePage() {
                   void startJob(
                     "/api/storage/maintenance/card-images/imports/preview",
                     mappingBody(),
-                  ).catch((jobError) =>
-                    setError(errorMessage(jobError, t("m030"))),
-                  )
+                  ).catch(() => setError("m030"))
                 }
               >
                 <Play size={16} /> {t("m031")}
@@ -600,9 +604,7 @@ export default function CardImageMaintenancePage() {
                   void startJob(
                     "/api/storage/maintenance/card-images/imports/apply",
                     mappingBody(),
-                  ).catch((jobError) =>
-                    setError(errorMessage(jobError, t("m032"))),
-                  )
+                  ).catch(() => setError("m032"))
                 }
               >
                 <ShieldCheck size={16} /> {t("m033")}
@@ -718,9 +720,7 @@ export default function CardImageMaintenancePage() {
                       packTransport: selectedPackTransport,
                       onExisting: packConflictMode,
                     },
-                  ).catch((jobError) =>
-                    setError(errorMessage(jobError, t("m045"))),
-                  )
+                  ).catch(() => setError("m045"))
                 }
               >
                 <Package size={16} /> {t("m046")}
@@ -741,9 +741,7 @@ export default function CardImageMaintenancePage() {
                       packTransport: selectedPackTransport,
                       onExisting: packConflictMode,
                     },
-                  ).catch((jobError) =>
-                    setError(errorMessage(jobError, t("m047"))),
-                  )
+                  ).catch(() => setError("m047"))
                 }
               >
                 <ShieldCheck size={16} /> {t("m048")}
@@ -836,7 +834,7 @@ export default function CardImageMaintenancePage() {
                   replace: replaceBuild,
                   outputFormat: buildFormat,
                 },
-              ).catch((jobError) => setError(errorMessage(jobError, t("m060"))))
+              ).catch(() => setError("m060"))
             }
           >
             <Package size={16} /> {t("m061")}
@@ -1083,10 +1081,6 @@ async function responseError(
   } catch {
     return fallback;
   }
-}
-
-function errorMessage(_error: unknown, fallback: string): string {
-  return fallback;
 }
 
 const pageShell: CSSProperties = { color: "var(--text)" };

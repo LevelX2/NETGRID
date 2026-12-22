@@ -165,16 +165,16 @@ describe("localized app shell, settings, and account surfaces", () => {
     expect(frMaintenanceMessages.storage.m032).toBe("Entretien du stockage");
   });
 
-  it("uses a runtime locale dropdown with one flagged option per locale", () => {
+  it("keeps the game selector and uses SVG flags for the maintenance menu", () => {
     const source = readFileSync(
       new URL("./LocaleSelect.tsx", import.meta.url),
       "utf8",
     );
     expect(source).toContain("<select");
     expect(source).toContain("APP_LOCALES.map");
-    expect(source).toContain("🇩🇪");
-    expect(source).toContain("🇬🇧");
-    expect(source).toContain("🇫🇷");
+    expect(source).toContain('role="menuitemradio"');
+    expect(source).toContain("data-locale-flag={locale}");
+    expect(source).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
     expect(source).toContain("router.refresh()");
   });
 

@@ -283,14 +283,23 @@ http {
       async () => (await transport("/", "GET", {})).status === 200,
       "TLS proxy did not start",
     );
-    for (const path of ["/", "/account-access"]) {
-      const accountPage = await transport(path, "GET", {});
-      assert.equal(accountPage.status, 200);
-      assert.equal(isAccountAccessPage(accountPage.body), true);
+    for (const [path, file] of [
+      ["/", "_netgrid_login.html"],
+      ["/account-access", "_netgrid_login.html"],
+      ["/access.js", "access.js"],
+      ["/access.css", "access.css"],
+    ]) {
+      const response = await transport(path, "GET", {});
+      assert.equal(response.status, 200);
+      const expected = await readFile(
+        join(base, "release/private-access", file),
+        "utf8",
+      );
+      assert.equal(response.body === expected, true, path);
+      if (file.endsWith(".html"))
+        assert.equal(isAccountAccessPage(response.body), true);
+      if (file === "access.js") assert.match(response.body, /netgrid\.locale/);
     }
-    const script = await transport("/access.js", "GET", {});
-    assert.equal(script.status, 200);
-    assert.match(script.body, /netgrid\.locale/);
     assert.equal((await transport("/health", "GET", {})).status, 401);
   } else {
     console.log(

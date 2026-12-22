@@ -537,12 +537,30 @@
   max-width: 100%;
 }
 .maintenanceControlsSwitch {
+  --check-size: 1.125rem;
+  --check-gap: 0.625rem;
+  --label-line: 1.5rem;
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
-.maintenanceControlsSwitch label {
-  min-height: 32px;
+.maintenanceControlsForm .maintenanceControlsSwitch label {
+  display: grid;
+  grid-template-columns: var(--check-size) minmax(0, 1fr);
+  gap: var(--check-gap);
+  align-items: start;
+  line-height: var(--label-line);
   font-weight: 700;
+  cursor: pointer;
+}
+.maintenanceControlsSwitch input[type="checkbox"] {
+  width: var(--check-size);
+  height: var(--check-size);
+  padding: 0;
+  margin: calc((var(--label-line) - var(--check-size)) / 2) 0 0;
+  cursor: inherit;
+}
+.maintenanceControlsSwitch p {
+  padding-inline-start: calc(var(--check-size) + var(--check-gap));
 }
 .maintenanceControlsSwitch p,
 .maintenanceControlsTimerGroup small {

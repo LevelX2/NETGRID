@@ -58,10 +58,58 @@
   padding-block: 0.35rem;
 }
 
-.maintenanceLocaleSelect select {
-  background: #fff;
-  color: #102033;
-  border-color: #9db0c3;
+.localeFlagMenu {
+  position: relative;
+  width: max-content;
+}
+.localeFlagMenu > button,
+.localeFlagMenu [role="menu"] {
+  color: var(--text);
+  background: var(--field-bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.localeFlagMenu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 10rem;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  font: inherit;
+  cursor: pointer;
+}
+.localeFlagMenu > button svg:last-child {
+  margin-inline-start: auto;
+}
+.localeFlagMenu [data-locale-flag] {
+  flex: none;
+  overflow: hidden;
+  border-radius: 2px;
+  outline: 1px solid var(--line);
+}
+.localeFlagMenu [role="menu"] {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 5px) 0 auto;
+  background: var(--panel);
+  box-shadow: 0 8px 20px #0004;
+}
+.localeFlagMenu [role="menuitemradio"] {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 5px;
+  min-width: 0;
+}
+.localeFlagMenu [aria-checked="true"] {
+  font-weight: 700;
+  background: var(--panel-soft);
+}
+.localeFlagMenu button:is(:hover, :focus-visible) {
+  background: var(--button-hover-bg);
+  outline-offset: -2px;
 }
 
 @media (max-width: 520px) {

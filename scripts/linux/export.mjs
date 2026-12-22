@@ -19,7 +19,12 @@ const policy = JSON.parse(
 );
 const inputs = policy.classifications
   .filter(({ id }) => ["product_runtime", "product_optional"].includes(id))
-  .flatMap(({ paths }) => paths);
+  // Linux installs optional card images separately from the program archive.
+  .flatMap(({ id, paths }) =>
+    id === "product_optional"
+      ? paths.filter((p) => !p.endsWith(".webp"))
+      : paths,
+  );
 if (!inputs.length || inputs.some((p) => !/^data\/[\w./-]+\.json$/.test(p)))
   throw new Error("linux_build_invalid_data_inputs");
 
