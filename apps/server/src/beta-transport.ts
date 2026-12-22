@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { ApiUserErrorCode } from "@netgrid/shared";
 import type { ServerOverviewAnnouncement } from "./server-overview";
 import { type BetaAdministrationStore } from "./beta-administration";
 import {
@@ -54,7 +55,10 @@ const connectionPattern = /^[a-zA-Z0-9_-]{12,96}$/;
 const fixedAreas = new Set(["menu", "collection", "decks", "lobby"]);
 
 export class BetaAccessError extends Error {
-  constructor(readonly diagnosticCode: string) {
+  constructor(
+    readonly diagnosticCode: string,
+    readonly code: ApiUserErrorCode = "bad_request",
+  ) {
     super(diagnosticCode);
   }
 }
@@ -229,6 +233,17 @@ export class BetaTransport {
   assertAiVsAiOpen() {
     if (!this.admission.settings().aiVsAiOpen)
       throw new BetaAccessError("beta_ai_vs_ai_closed");
+  }
+
+  /** Returns the release for the claim; call it once the match is created. */
+  reserveAiMatch(accountId: string): () => void {
+    const release = this.admission.reserveAiMatch(accountId);
+    if (!release)
+      throw new BetaAccessError(
+        "beta_ai_match_limit_reached",
+        "ai_match_limit_reached",
+      );
+    return release;
   }
 
   lock(accountId: string): () => void {

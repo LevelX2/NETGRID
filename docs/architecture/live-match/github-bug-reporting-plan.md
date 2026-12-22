@@ -59,11 +59,10 @@ Der eingegebene Text und Zugangsdaten werden dort nicht gespeichert.
 
 ### Betrieb
 
-Der Webclient zeigt die geschlossene Beta mit seiner Buildnummer nur bei positivem
-`privateInternetBeta`-Merkmal aus dem bestehenden `/health`-Abruf an. Fehlt die
-Buildnummer, bleibt nur das Beta-Kennzeichen. Lokale und LAN-Profile behalten
-ihre bisherige Versionsanzeige. Das Beta-Kennzeichen hängt nicht davon ab, ob
-der optionale öffentliche Meldekanal konfiguriert ist.
+Der Webclient zeigt auf dem Internetserver neben der Buildnummer den
+Veröffentlichungsstand aus `/api/account/access-policy`. Lokale und LAN-Profile
+behalten ihre bisherige Versionsanzeige. Die Kennzeichnung hängt nicht davon ab,
+ob der optionale öffentliche Meldekanal konfiguriert ist.
 
 Eine eigene GitHub App nur auf `LevelX2/NETGRID` installieren. Sie benötigt
 die Repository-Berechtigung **Issues – Read and write** und den von GitHub

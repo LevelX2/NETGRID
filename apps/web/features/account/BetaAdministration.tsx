@@ -8,6 +8,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { isReleaseChannel, RELEASE_CHANNELS } from "@netgrid/shared";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
@@ -26,6 +27,7 @@ import {
   changeBetaAdmin,
   loadBetaAdmin,
   timestampMs,
+  validAiMatchLimit,
   validateBetaSettings,
   type BetaAdminAction,
   type BetaAdminSnapshot,
@@ -51,6 +53,7 @@ const totalsKeys = [
   "playing",
   "waiting",
   "aiMatches",
+  "aiMatchesInUse",
   "humanMatches",
 ] as const;
 const settingsModes = ["off", "drain", "closed"] as const;
@@ -233,6 +236,37 @@ function SettingsForm({
             }
           />
         </label>
+        <label className={maintenance ? "maintenanceControlsLimit" : undefined}>
+          {t("settings.aiMatchLimit")}{" "}
+          <input
+            type="number"
+            min={0}
+            step={1}
+            placeholder={t("aiMatchLimitUnlimited")}
+            aria-describedby={`${id}-aiMatchLimit-help`}
+            aria-invalid={
+              maintenance && invalid && !validAiMatchLimit(values.aiMatchLimit)
+                ? true
+                : undefined
+            }
+            value={
+              values.aiMatchLimit === null || Number.isNaN(values.aiMatchLimit)
+                ? ""
+                : values.aiMatchLimit
+            }
+            onChange={(event) => {
+              const { validity, value, valueAsNumber } = event.currentTarget;
+              // Only a really empty field means unlimited, not unreadable input.
+              choose(
+                "aiMatchLimit",
+                value === "" && !validity.badInput ? null : valueAsNumber,
+              );
+            }}
+          />
+        </label>
+        <p id={`${id}-aiMatchLimit-help`} className="muted">
+          {t("aiMatchLimitHelp")}
+        </p>
         {switchKeys.map((key) => {
           const field = (
             <label key={key}>
@@ -331,6 +365,57 @@ function SettingsForm({
   );
 }
 
+function ReleaseChannelControl({
+  value,
+  busy,
+  perform,
+}: {
+  value: NonNullable<BetaAdminSnapshot["releaseChannel"]>;
+  busy: boolean;
+  perform: (change: BetaAdminAction) => Promise<boolean>;
+}) {
+  const t = useTranslations("BetaAdministration.releaseChannel");
+  const id = useId();
+  return (
+    <section className="accountSegmentContent maintenanceControlsForm">
+      <fieldset
+        disabled={busy || value.build === null}
+        className="betaAdminFields"
+      >
+        <legend>{t("title")}</legend>
+        <label>
+          {t("label")}{" "}
+          <select
+            aria-describedby={`${id}-help`}
+            value={value.override ?? "auto"}
+            onChange={(event) => {
+              const channel = event.currentTarget.value;
+              void perform({
+                action: "setReleaseChannel",
+                channel: isReleaseChannel(channel) ? channel : null,
+              });
+            }}
+          >
+            <option value="auto">
+              {t("automatic", {
+                channel: t(value.detected ?? "unknown"),
+              })}
+            </option>
+            {RELEASE_CHANNELS.map((channel) => (
+              <option key={channel} value={channel}>
+                {t(channel)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <p id={`${id}-help`} className="muted">
+          {t("help")}
+        </p>
+      </fieldset>
+    </section>
+  );
+}
+
 function ServerSummary({
   snapshot,
   showHeading,
@@ -416,6 +501,13 @@ function MaintenanceCapacitySummary({
           limit: number.format(settings.limit),
         })
       : count(totals.occupiedSeats);
+  const aiMatchesInUse =
+    finite(totals.aiMatchesInUse) && finite(settings.aiMatchLimit)
+      ? t("capacityView.usedOfLimit", {
+          used: number.format(totals.aiMatchesInUse),
+          limit: number.format(settings.aiMatchLimit),
+        })
+      : count(totals.aiMatchesInUse);
   const primary = [
     ["occupiedSeats", occupied],
     ["waiting", count(totals.waiting)],
@@ -427,7 +519,12 @@ function MaintenanceCapacitySummary({
     "registered",
     "active",
   ] as const;
-  const games = ["humanMatches", "aiMatches", "playing"] as const;
+  const games = [
+    ["humanMatches", count(totals.humanMatches)],
+    ["aiMatches", count(totals.aiMatches)],
+    ["aiMatchesInUse", aiMatchesInUse],
+    ["playing", count(totals.playing)],
+  ] as const;
   const recordedAt = timestampMs(metrics?.measuredAt);
   const measuredDate =
     recordedAt === undefined ? undefined : new Date(recordedAt);
@@ -456,10 +553,10 @@ function MaintenanceCapacitySummary({
       <section aria-labelledby="maintenance-capacity-games">
         <h2 id="maintenance-capacity-games">{t("capacityView.games")}</h2>
         <dl className="maintenanceCapacitySecondary">
-          {games.map((key) => (
+          {games.map(([key, value]) => (
             <div key={key}>
               <dt>{t(`totals.${key}`)}</dt>
-              <dd>{count(totals[key])}</dd>
+              <dd>{value}</dd>
             </div>
           ))}
         </dl>
@@ -723,6 +820,13 @@ export function BetaAdministration({
           busy={busy || loadError}
           perform={perform}
           onDirtyChange={onDirtyChange}
+        />
+      )}
+      {snapshot?.releaseChannel && !accessDenied && show("controls") && (
+        <ReleaseChannelControl
+          value={snapshot.releaseChannel}
+          busy={busy || loadError}
+          perform={perform}
         />
       )}
       {snapshot && !accessDenied && show("announcements") && (
