@@ -12574,7 +12574,18 @@ describe("MVP 0.2 multiplayer service", () => {
       expect(JSON.stringify(hostPayload)).not.toContain("deckHash");
       expect(JSON.stringify(hostPayload)).not.toContain("cardInstances");
 
-      const chatUpdate = waitForMessage(hostSocket, "lobby_update");
+      // Joining sends more than one lobby update to the host. Wait for the
+      // one that carries the message.
+      const chatUpdate = waitForMessage(
+        hostSocket,
+        "lobby_update",
+        (message) =>
+          (
+            messagePayload(message) as {
+              startLobby?: { chatMessages?: unknown[] };
+            }
+          ).startLobby?.chatMessages?.length === 1,
+      );
       joinerSocket.send(
         JSON.stringify({ type: "send_lobby_chat", payload: { text: "Hallo!" } }),
       );
@@ -18015,7 +18026,11 @@ function waitForOpen(socket: WebSocket): Promise<void> {
   });
 }
 
-function waitForMessage(socket: WebSocket, type: string): Promise<unknown> {
+function waitForMessage(
+  socket: WebSocket,
+  type: string,
+  matches: (message: unknown) => boolean = () => true,
+): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(
       () => reject(new Error(`Timed out waiting for ${type}`)),
@@ -18023,7 +18038,7 @@ function waitForMessage(socket: WebSocket, type: string): Promise<unknown> {
     );
     socket.on("message", (raw) => {
       const parsed = JSON.parse(raw.toString()) as { type?: string };
-      if (parsed.type === type) {
+      if (parsed.type === type && matches(parsed)) {
         clearTimeout(timeout);
         resolve(parsed);
       }

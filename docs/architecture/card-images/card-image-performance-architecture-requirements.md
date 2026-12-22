@@ -49,6 +49,14 @@ mit unverändertem Quelldateifingerabdruck. Variante und Vorschauversion
 fließen in die ETags der Ableitungen ein. Vollbilder behalten ihre
 Originalqualität.
 
+Im Releaseprofil liegen fertige Ableitungen zusätzlich unter
+`runtime/card-image-previews/` im Datenverzeichnis. Sie überstehen Neustarts
+und die Grenze des Prozesscaches. Der Dateiname ist ein Hash aus Quellpfad,
+Fingerabdruck und Größe, geänderte Bilder erhalten daher eine neue Datei.
+Der Ordner ist jederzeit löschbar und gehört nicht in die Sicherung.
+Fehlen Schreibrechte, liefert der Server die Bilder weiter aus und meldet
+einmal je Prozess `card_image_preview_cache_unavailable` mit Fehlercode.
+
 ## Zweck
 
 Dieses Artefakt plant die Härtung der lokalen Kartenbildanzeige in zwei Stufen. Ziel ist spürbar schnellere Wiederanzeige bekannter Kartenbilder, ohne das private lokale Asset-Gate, Hidden-Info-Grenzen oder die Trennung von UI und Engine aufzuweichen.
