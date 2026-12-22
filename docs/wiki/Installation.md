@@ -1,10 +1,12 @@
 # Installation and hosting
 
-The host runs NETGRID. Everyone plays in a browser, including the host. You can play on one computer, invite players on a home network or run a private server for a group.
+**Just want to play?** Open the [public beta](https://netgrid-game.de/) in your browser and click **Register**. Choose a username, display name and password. No installation or invitation code is needed. You can go straight to [your first game](Your-first-game.md) when a player slot is available.
+
+Install NETGRID if you want to play offline, host friends on your home network or run your own server. Only the host needs to install it.
 
 ## One Windows PC
 
-Use the Windows installer on a Windows 11 x64 PC. Choose local access to play on that machine. The package includes the runtime and the game AI. Start NETGRID from the launcher and open the game in your browser.
+Download the Windows installer from [GitHub Releases](https://github.com/LevelX2/NETGRID/releases) for a Windows 11 x64 PC. Choose local access to play on that machine. The package includes the runtime and the game AI. Start NETGRID from the launcher and open the game in your browser.
 
 This is the simplest setup for playing against the AI. You can try both sides without running an internet server.
 
@@ -16,7 +18,7 @@ If a second device cannot connect, check that it is on the same private network 
 
 ## A private web server
 
-Choose the Linux server package if your group plays from different locations. The administrator provides a shared HTTPS address, manages accounts and invitations, and looks after backups and updates. Players sign in through their browsers.
+Choose the Linux server package if your group plays from different locations. Share the server’s HTTPS address with your players. You can [open registration or require invitations](Server-administration.md#choose-who-can-register). As the host, you also manage backups and updates.
 
 For a new server, the [Debian package](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/linux-release-output.md#debian-paket-für-eine-neuinstallation) provides guided setup on supported Debian and Ubuntu hosts. The operator supplies a domain, nginx and a valid TLS certificate. Existing manual deployments keep their own setup and [update procedure](Server-administration.md#choose-the-update-procedure). The package does not take over a manual installation.
 
