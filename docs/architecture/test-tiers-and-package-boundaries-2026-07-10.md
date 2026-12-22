@@ -1,6 +1,6 @@
 # Teststufen und Paketgrenzen
 
-Stand: 2026-12-19
+Stand: 2026-12-22
 
 ## Verbindliche Teststufen
 
@@ -42,6 +42,47 @@ Argumente werden vor Bündelung und Prozessstart abgelehnt. Start- und
 Endmeldung nennen die ausgewählte Gruppe. Ein vollständiger Nachweis verlangt
 die erfolgreichen Abschlüsse aller Shards derselben Gruppe auf demselben Quellstand,
 auch wenn sie wegen Speicherdruck getrennt ausgeführt werden.
+
+### Laufzeitgewichtete CI-Shards
+
+Die fünf CI-Shards des gebündelten Runners verwenden
+`scripts/ai-test-sequencer.mjs`. Statt gleich vieler Dateien erhalten die
+Gruppen möglichst gleich viel gemessene Arbeit: Die längsten Dateien werden
+zuerst der aktuell am wenigsten belasteten Gruppe zugeordnet; Dateipfad,
+Dateianzahl und Gruppenindex lösen Gleichstände deterministisch auf.
+Workerzahl, Isolation, Testzeitlimits und Testinhalte bleiben erhalten.
+Die lokale Dreiergruppe und die paketnahen Originalquellen-Shards verwenden
+weiterhin die bisherige Vitest-Auswahl.
+
+`scripts/ai-test-timings.json` bindet die Messwerte an den erfolgreichen
+KI-Teil von CI 364 auf Commit `b801e97ef72cfb68eb468e0d6540977681c5d0b6`.
+Erfasst sind 1.759 Dateien aus allen fünf grünen KI-Jobs. Die Kosten einer
+Datei sind das Intervall zwischen den Zeitstempeln aufeinanderfolgender
+Dateiabschlüsse bei einem Worker, mindestens ihre gemeldete Ausführungszeit
+und eine Millisekunde. Dadurch fließen auch Laden und Importieren ein.
+Für die erste Datei beginnt das Intervall mit der Vitest-Startzeile.
+
+Neue Dateien werden vollständig ausgeführt und mit dem ausdrücklich
+hinterlegten Median der Messbasis geschätzt; jeder Shard meldet die Anzahl
+dieser Schätzungen. Entfernte Dateien werden nicht aus alten Messwerten
+wieder in die Auswahl aufgenommen. Ungültige Messdaten, doppelte Dateien
+und unzulässige Pfade führen zu einem sichtbaren Fehler. Nach größeren
+Änderungen die Messbasis aus den vollständigen Dateiabschlusszeilen eines
+neuen grünen KI-Laufs erneuern, Run-ID und Commit aktualisieren und den
+Median neu berechnen. Die JSON-Datei enthält nur Quellpfade und Laufzeiten,
+keine Spiel-, Konto- oder Geheimdaten.
+
+`node --test scripts/ai-shard-partition.test.mjs` prüft die Gewichtung,
+Wachstum und Entfernung, Eingabefehler, Reproduzierbarkeit und die echte
+Vitest-Discovery. Für die CI-Fünfergruppe muss die disjunkte Vereinigung
+exakt der regulären KI-Auswahl entsprechen; die lokale Dreiergruppe muss
+der unveränderten Vitest-Auswahl entsprechen. Es werden dabei keine
+KI-Testkörper ausgeführt. Diese Prüfung gehört zu `test:ci-tools`.
+
+Mit der gebundenen Messbasis sinkt die geschätzte längste Dateiarbeit von
+21,1 Minuten auf rund 14,6 Minuten pro CI-Shard. Das ist eine rechnerische
+Planung, keine bereits gemessene neue CI-Gesamtdauer; Checkout, Installation,
+Bündelung und abweichende Runnerlast kommen hinzu.
 
 `scripts/ai-test-imports.mjs` verfolgt die relativen TypeScript-Importe
 einschließlich der Hilfen aus der Engine und dem Verzeichnis `tests/`.

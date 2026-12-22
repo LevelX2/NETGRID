@@ -107,7 +107,7 @@
     "typecheck:e2e": "tsc -p tests/e2e/tsconfig.json",
     "test": "node scripts/run-workspace-tests.mjs",
     "test:impact": "node scripts/test-impact.mjs",
-    "test:ci-tools": "node --test scripts/test-impact.test.mjs scripts/ci-regressions.test.mjs",
+    "test:ci-tools": "node --test scripts/test-impact.test.mjs scripts/ci-regressions.test.mjs scripts/ai-shard-partition.test.mjs",
     "test:root": "vitest run --dir tests --maxWorkers=1",
     "test:contracts": "pnpm --filter @netgrid/shared test && pnpm check:test-discovery && vitest run --dir tests/specs",
     "test:ai:plans": "pnpm --filter @netgrid/ai test:plans",

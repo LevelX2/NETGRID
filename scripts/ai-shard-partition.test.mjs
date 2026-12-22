@@ -1,0 +1,246 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { BaseSequencer, createVitest } from "vitest/node";
+import { aiTestImports } from "./ai-test-imports.mjs";
+import {
+  aiTestPath,
+  partitionAiTests,
+  validateAiTimings,
+} from "./lib/ai-shard-partition.mjs";
+
+const baseline = JSON.parse(
+  readFileSync(new URL("./ai-test-timings.json", import.meta.url), "utf8"),
+);
+const fixture = (
+  files = {
+    "src/heavy.test.ts": 100,
+    "src/medium.test.ts": 60,
+    "src/light.test.ts": 40,
+  },
+) => ({
+  schemaVersion: 1,
+  source: { repository: "LevelX2/NETGRID", commit: "a".repeat(40), runId: 1 },
+  newFileDurationMs: 10,
+  files,
+});
+const entries = (names) => names.map((key) => ({ key, value: { key } }));
+
+test("balances measured work and preserves the actual test objects", () => {
+  const data = fixture(),
+    input = entries(Object.keys(data.files));
+  const plan = partitionAiTests(input, 2, data);
+  assert.deepEqual(
+    plan.shards.map((s) => s.durationMs),
+    [100, 100],
+  );
+  assert.deepEqual(
+    plan.shards[0].entries.map((e) => e.key),
+    ["src/heavy.test.ts"],
+  );
+  assert.equal(plan.shards[0].entries[0].value, input[0].value);
+  assert.deepEqual(
+    plan.shards[1].entries.map((e) => e.key),
+    ["src/medium.test.ts", "src/light.test.ts"],
+  );
+});
+
+test("is independent of discovery order and resolves equal loads deterministically", () => {
+  const data = fixture({
+    "src/c.test.ts": 5,
+    "src/b.test.ts": 5,
+    "src/a.test.ts": 5,
+    "src/d.test.ts": 5,
+  });
+  const input = entries(Object.keys(data.files));
+  assert.deepEqual(
+    partitionAiTests(input, 2, data),
+    partitionAiTests([...input].reverse(), 2, data),
+  );
+  assert.deepEqual(
+    partitionAiTests(input, 2, data).shards.map((s) =>
+      s.entries.map((e) => e.key),
+    ),
+    [
+      ["src/a.test.ts", "src/c.test.ts"],
+      ["src/b.test.ts", "src/d.test.ts"],
+    ],
+  );
+});
+
+test("retains new files with the explicit measured-median estimate and ignores retired timings", () => {
+  const data = fixture();
+  const plan = partitionAiTests(
+    entries(["src/new.test.ts", "src/heavy.test.ts"]),
+    2,
+    data,
+  );
+  assert.deepEqual(plan.estimatedFiles, ["src/new.test.ts"]);
+  assert.equal(plan.shards[1].durationMs, data.newFileDurationMs);
+  assert.equal(plan.shards.flatMap((s) => s.entries).length, 2);
+});
+
+test("rejects malformed or duplicate specs and invalid shard requests", () => {
+  const input = entries(Object.keys(fixture().files));
+  for (const count of [0, -1, 1.5, 4])
+    assert.throws(
+      () => partitionAiTests(input, count, fixture()),
+      /count_invalid/,
+    );
+  assert.throws(
+    () => partitionAiTests([input[0], input[0]], 2, fixture()),
+    /duplicate_or_invalid/,
+  );
+  for (const key of [
+    "../escape.test.ts",
+    "src/../escape.test.ts",
+    "src/a.ts",
+    "src\\a.test.ts",
+  ])
+    assert.throws(
+      () => partitionAiTests(entries([key]), 1, fixture()),
+      /duplicate_or_invalid/,
+    );
+  assert.throws(
+    () =>
+      aiTestPath(
+        process.cwd(),
+        path.resolve(process.cwd(), "../escape.test.ts"),
+      ),
+    /path_invalid/,
+  );
+});
+
+test("rejects missing, non-finite, zero, negative and unbound timing data", () => {
+  for (const value of [
+    undefined,
+    {},
+    { ...fixture(), schemaVersion: 2 },
+    { ...fixture(), files: {} },
+    { ...fixture(), newFileDurationMs: 0 },
+    { ...fixture(), source: {} },
+  ])
+    assert.throws(() => validateAiTimings(value), /timings_invalid/);
+  for (const duration of [0, -1, NaN, Infinity, "100"])
+    assert.throws(
+      () => validateAiTimings(fixture({ "src/a.test.ts": duration })),
+      /timing_invalid/,
+    );
+});
+
+test("rejects accumulated timing overflow instead of scheduling with rounded weights", () => {
+  const data = fixture({
+    "src/a.test.ts": Number.MAX_SAFE_INTEGER,
+    "src/b.test.ts": 1,
+  });
+  assert.throws(
+    () => partitionAiTests(entries(Object.keys(data.files)), 1, data),
+    /duration_overflow/,
+  );
+});
+
+test("preserves every measured file and total work in three- and five-way plans", () => {
+  const input = entries(Object.keys(baseline.files));
+  for (const count of [3, 5]) {
+    const plan = partitionAiTests(input, count, baseline);
+    assert.deepEqual(
+      plan.shards
+        .flatMap((s) => s.entries)
+        .map((e) => e.key)
+        .sort(),
+      input.map((e) => e.key).sort(),
+    );
+    assert.equal(
+      plan.shards.reduce((n, s) => n + s.durationMs, 0),
+      Object.values(baseline.files).reduce((a, b) => a + b, 0),
+    );
+    assert.deepEqual(plan.estimatedFiles, []);
+  }
+});
+
+test("real Vitest discovery has the same complete suite in five disjoint runtime shards", async (t) => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+  const aiRoot = path.join(root, "packages/ai");
+  const directory = mkdtempSync(
+    path.join(tmpdir(), "netgrid-ai-shard-discovery-"),
+  );
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const manifest = path.join(directory, "manifest.json");
+  const { bundled } = aiTestImports(aiRoot);
+  writeFileSync(manifest, JSON.stringify({ bundled, aliases: {} }));
+  const prior = process.env.NETGRID_AI_TEST_MANIFEST;
+  process.env.NETGRID_AI_TEST_MANIFEST = manifest;
+  t.after(() => {
+    if (prior === undefined) delete process.env.NETGRID_AI_TEST_MANIFEST;
+    else process.env.NETGRID_AI_TEST_MANIFEST = prior;
+  });
+  const contexts = [];
+  t.after(async () => {
+    for (const ctx of contexts) await ctx.close();
+  });
+  const makeContext = async (config) => {
+    const ctx = await createVitest(
+      "test",
+      { root: aiRoot, config, watch: false },
+      { logLevel: "silent" },
+    );
+    contexts.push(ctx);
+    return ctx;
+  };
+  const normal = await makeContext(path.join(aiRoot, "vitest.config.mjs"));
+  const regular = await normal.globTestSpecifications([]);
+  const ctx = await makeContext(path.join(aiRoot, "vitest.shards.mjs"));
+  const specs = await ctx.globTestSpecifications([]);
+  const keys = (items) =>
+    items.map((s) => aiTestPath(aiRoot, s.moduleId)).sort();
+  assert.deepEqual(keys(specs), keys(regular));
+  assert.ok(specs.length > 0);
+  assert.equal(new Set(keys(specs)).size, specs.length);
+  const measured = specs.filter((s) =>
+    Object.hasOwn(baseline.files, aiTestPath(aiRoot, s.moduleId)),
+  );
+  assert.ok(measured.length > 0);
+  const sequencer = new ctx.config.sequence.sequencer(ctx);
+  const selected = [];
+  const loads = [];
+  for (let index = 1; index <= 5; index++) {
+    ctx.config.shard = { index, count: 5 };
+    const part = await sequencer.shard(specs);
+    const reversed = await sequencer.shard([...specs].reverse());
+    assert.deepEqual(keys(part), keys(reversed));
+    selected.push(...part);
+    loads.push(
+      part.reduce(
+        (sum, s) =>
+          sum +
+          (baseline.files[aiTestPath(aiRoot, s.moduleId)] ??
+            baseline.newFileDurationMs),
+        0,
+      ),
+    );
+  }
+  const largestFile = Math.max(
+    ...specs.map(
+      (s) =>
+        baseline.files[aiTestPath(aiRoot, s.moduleId)] ??
+        baseline.newFileDurationMs,
+    ),
+  );
+  // The actual configured sequencer must balance work, not only file counts.
+  assert.ok(Math.max(...loads) - Math.min(...loads) <= largestFile);
+  assert.deepEqual(keys(selected), keys(regular));
+  assert.equal(new Set(keys(selected)).size, selected.length);
+  for (let index = 1; index <= 3; index++) {
+    ctx.config.shard = { index, count: 3 };
+    assert.deepEqual(
+      keys(await sequencer.shard(specs)),
+      keys(await new BaseSequencer(ctx).shard(specs)),
+    );
+  }
+  t.diagnostic(
+    `Discovery: ${specs.length} files; 5 estimated shard times: ${loads.map((n) => (n / 60000).toFixed(2)).join(", ")} minutes. No test bodies executed.`,
+  );
+});
