@@ -65,6 +65,7 @@ function snapshot(): BetaAdminSnapshot {
     settings: {
       limit: 20,
       registrationOpen: true,
+      selfRegistrationOpen: false,
       admissionOpen: true,
       newMatchesOpen: true,
       aiVsAiOpen: true,

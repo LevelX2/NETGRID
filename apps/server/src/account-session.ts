@@ -17,6 +17,10 @@ export const ACCOUNT_ACCESS_MODE_META_KEY = "account_access_mode";
 
 export type AccountStatus = "active" | "disabled" | "deleted";
 export type AccountRole = "user" | "admin";
+type RegistrationSource =
+  | { kind: "self" }
+  | { kind: "invite"; inviteId: string; usedAt: string; email?: string };
+
 export type AccountAccessMode = "invite_only" | "simple" | "protected";
 export type AccountAuthStrength =
   | "local_profile"
@@ -291,12 +295,10 @@ export type AccountStorage = {
     now: string,
     resetId?: string,
   ): Promise<boolean>;
-  registerInvitedPlayer(
-    inviteId: string,
+  registerPlayer(
+    source: RegistrationSource,
     account: AccountRecord,
     credential: AccountPasswordCredentialRecord,
-    usedAt: string,
-    email?: string,
   ): Promise<"registered" | "unavailable" | "taken" | "display_name_taken">;
   claimInvite(inviteId: string, usedAt: string): Promise<boolean>;
   saveResetToken(reset: AccountResetTokenRecord): Promise<void>;
@@ -671,24 +673,25 @@ export class InMemoryAccountStorage implements AccountStorage {
     return invite ? clone(invite) : undefined;
   }
 
-  async registerInvitedPlayer(
-    inviteId: string,
+  async registerPlayer(
+    source: RegistrationSource,
     account: AccountRecord,
     credential: AccountPasswordCredentialRecord,
-    usedAt: string,
-    email?: string,
   ) {
-    if (email && this.emails.has(email)) return "unavailable" as const;
-    const invite = this.invites.get(inviteId);
-    if (
-      !invite ||
-      invite.targetAccountId ||
-      invite.usedAt ||
-      invite.revokedAt ||
-      (invite.expiresAt !== null &&
-        !(Date.parse(invite.expiresAt) > Date.parse(usedAt)))
-    )
-      return "unavailable" as const;
+    if (source.kind === "invite") {
+      const { inviteId, email, usedAt } = source;
+      const invite = this.invites.get(inviteId);
+      if (
+        (email && this.emails.has(email)) ||
+        !invite ||
+        invite.targetAccountId ||
+        invite.usedAt ||
+        invite.revokedAt ||
+        (invite.expiresAt !== null &&
+          !(Date.parse(invite.expiresAt) > Date.parse(usedAt)))
+      )
+        return "unavailable" as const;
+    }
     if (
       [...this.accounts.values()].some(
         (other) =>
@@ -700,12 +703,14 @@ export class InMemoryAccountStorage implements AccountStorage {
     if (this.nameTaken(account)) return "display_name_taken" as const;
     this.accounts.set(account.accountId, clone(account));
     this.passwordCredentials.set(account.accountId, clone(credential));
-    if (email) this.emails.set(email, account.accountId);
-    this.invites.set(inviteId, {
-      ...invite,
-      usedAt,
-      redeemedByAccountId: account.accountId,
-    });
+    if (source.kind === "invite") {
+      if (source.email) this.emails.set(source.email, account.accountId);
+      this.invites.set(source.inviteId, {
+        ...this.invites.get(source.inviteId)!,
+        usedAt: source.usedAt,
+        redeemedByAccountId: account.accountId,
+      });
+    }
     return "registered" as const;
   }
 
@@ -1417,14 +1422,13 @@ export class SqliteAccountStorage implements AccountStorage {
     return row ? inviteFromRow(row) : undefined;
   }
 
-  async registerInvitedPlayer(
-    inviteId: string,
+  async registerPlayer(
+    source: RegistrationSource,
     account: AccountRecord,
     credential: AccountPasswordCredentialRecord,
-    usedAt: string,
-    email?: string,
   ) {
     return runSqliteTransaction(this.db, () => {
+      const email = source.kind === "invite" ? source.email : undefined;
       if (
         email &&
         this.db
@@ -1441,25 +1445,30 @@ export class SqliteAccountStorage implements AccountStorage {
       )
         return "taken" as const;
       if (this.nameTaken(account)) return "display_name_taken" as const;
-      const used = this.db
-        .prepare(
-          "UPDATE account_registration_invites SET used_at=? WHERE invite_id=? AND used_at IS NULL AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at>?)",
-        )
-        .run(usedAt, inviteId, usedAt);
-      if (!used.changes) return "unavailable" as const;
+      if (source.kind === "invite") {
+        const { usedAt, inviteId } = source;
+        const used = this.db
+          .prepare(
+            "UPDATE account_registration_invites SET used_at=? WHERE invite_id=? AND used_at IS NULL AND revoked_at IS NULL AND (expires_at IS NULL OR expires_at>?)",
+          )
+          .run(usedAt, inviteId, usedAt);
+        if (!used.changes) return "unavailable" as const;
+      }
       this.writeAccount(account);
       this.writePasswordCredential(credential);
-      if (email)
+      if (source.kind === "invite") {
+        if (email)
+          this.db
+            .prepare(
+              "INSERT INTO account_verified_emails(account_id,email,verified_at) VALUES(?,?,?)",
+            )
+            .run(account.accountId, email, source.usedAt);
         this.db
           .prepare(
-            "INSERT INTO account_verified_emails(account_id,email,verified_at) VALUES(?,?,?)",
+            "UPDATE account_registration_invites SET redeemed_by_account_id=? WHERE invite_id=?",
           )
-          .run(account.accountId, email, usedAt);
-      this.db
-        .prepare(
-          "UPDATE account_registration_invites SET redeemed_by_account_id=? WHERE invite_id=?",
-        )
-        .run(account.accountId, inviteId);
+          .run(account.accountId, source.inviteId);
+      }
       return "registered" as const;
     });
   }

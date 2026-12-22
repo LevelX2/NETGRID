@@ -2798,6 +2798,17 @@ async function routeHttp(
       }
     }
 
+    const selfRegistrationOpen = () => {
+      const settings = beta?.admission.settings();
+      return (
+        deploymentConfig.profile === "private_internet" &&
+        deploymentConfig.rateLimitProfile !== "off" &&
+        settings?.registrationOpen === true &&
+        settings.selfRegistrationOpen === true &&
+        accountAuth?.email?.mode !== "required"
+      );
+    };
+
     if (
       url.pathname === "/api/account/access-policy" &&
       request.method === "GET"
@@ -2810,7 +2821,10 @@ async function routeHttp(
         ...policy,
         ...(deploymentConfig.profile === "private_internet" &&
         policy.mode === "invite_only"
-          ? { accountEmailMode: accountAuth.email?.mode ?? "off" }
+          ? {
+              accountEmailMode: accountAuth.email?.mode ?? "off",
+              selfRegistrationOpen: selfRegistrationOpen(),
+            }
           : {}),
         ...(updates ? { webUpdatesEnabled: true } : {}),
         ...(beta ? { betaAdmissionEnabled: true } : {}),
@@ -3091,16 +3105,21 @@ async function routeHttp(
     if (url.pathname === "/api/account/register" && request.method === "POST") {
       if (!accountAuth)
         return sendJson(response, 503, accountUnavailablePayload());
-      if (
-        !ensureLocalAccountSelfService(response, deploymentConfig) ||
-        !ensureAccountOrigin(response, request, deploymentConfig)
-      )
+      if (!ensureAccountOrigin(response, request, deploymentConfig)) return;
+      if (beta) {
+        if ((await accountAuth.accessPolicy()).mode !== "invite_only")
+          return sendJson(response, 403, accountFlowUnavailablePayload());
+        if (!selfRegistrationOpen())
+          return sendJson(response, 409, {
+            error: { code: "beta_registration_closed" },
+          });
+      } else if (!ensureLocalAccountSelfService(response, deploymentConfig))
         return;
       if (
         !checkRateLimit(
           response,
           rateLimiter,
-          "token_probe",
+          beta ? "account_register" : "token_probe",
           request,
           deploymentConfig,
           "account-protected-register",
@@ -3109,7 +3128,7 @@ async function routeHttp(
         return;
       const body = await readJson(request);
       try {
-        const created = await accountAuth.registerProtectedAccount({
+        const input = {
           loginName: typeof body.loginName === "string" ? body.loginName : "",
           displayName:
             typeof body.displayName === "string" ? body.displayName : "",
@@ -3117,7 +3136,10 @@ async function routeHttp(
           ...(typeof body.deviceLabel === "string"
             ? { deviceLabel: body.deviceLabel }
             : {}),
-        });
+        };
+        const created = beta
+          ? await accountAuth.registerBetaPlayer(input, selfRegistrationOpen)
+          : await accountAuth.registerProtectedAccount(input);
         setAccountSessionResponse(
           response,
           request,
@@ -3128,6 +3150,16 @@ async function routeHttp(
       } catch (error) {
         const payload = accountInputErrorPayload(error);
         if (payload) return sendJson(response, 400, payload);
+        if (beta) {
+          if (
+            error instanceof Error &&
+            error.message === "beta_registration_closed"
+          )
+            return sendJson(response, 409, {
+              error: { code: "beta_registration_closed" },
+            });
+          throw error;
+        }
         return sendAccountFlowError(response, error);
       }
       return;

@@ -3,20 +3,17 @@ import type {
   EventModificationWindow,
   GameState,
   ImminentEvent,
-  LegalAction,
-  PlayerAction,
 } from "@netgrid/shared";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { createGame } from "../create-game";
+import { describe, expect, it } from "vitest";
 import {
-  configureDamageCoreHost,
-  resetDamageCoreHostForTests,
-  type DamageCoreHost,
-} from "./damage-runtime-context";
-import {
-  eventModificationChoice,
-  resolveEventModificationChoice,
-} from "./prevention-window";
+  applyAction,
+  createGame,
+  getLegalActions,
+  getPlayerView,
+  hashState,
+  replayEvents,
+} from "../../index";
+import { eventModificationChoice } from "./prevention-window";
 
 function tagCandidate(
   candidateId: string,
@@ -43,6 +40,7 @@ function setupWindow(candidates: EventModificationCandidate[]) {
     seed: "tag-prevention-pass-priorities",
     setupMode: "completed",
   });
+  state.runner.tags = 2;
   const windowId = ++state.stateVersion;
   const event: ImminentEvent = {
     eventId: "tag_event",
@@ -50,7 +48,7 @@ function setupWindow(candidates: EventModificationCandidate[]) {
     source: { kind: "test_harness" },
     controller: "corp",
     affectedSide: "runner",
-    payload: { amount: 1 },
+    payload: { amount: 3 },
     visibility: "public",
     createdAtStateVersion: windowId,
     modificationWindowId: windowId,
@@ -67,90 +65,109 @@ function setupWindow(candidates: EventModificationCandidate[]) {
   };
   state.imminentEvent = event;
   state.eventModificationWindow = window;
-  state.pendingChoice = eventModificationChoice(
-    state,
-    window,
-    event,
-    windowId,
-  );
+  state.pendingChoice = eventModificationChoice(state, window, event, windowId);
   return state;
 }
 
-function passAction(): PlayerAction {
-  return {
+function passAndExpect(state: GameState) {
+  const view = getPlayerView(state, "runner");
+  const choice = view.pendingChoice!;
+  const option = choice.options.find(
+    (candidate) => candidate.metadata?.optionKind === "receive_tag",
+  )!;
+  const action = getLegalActions(state, "runner").find(
+    (candidate) => candidate.type === "resolve_choice",
+  )!;
+  const resolved = applyAction(state, {
+    matchId: state.matchId,
+    actionId: action.actionId,
     side: "runner",
-    selectedChoices: { selectedOptionIds: ["pass"] },
-  } as unknown as PlayerAction;
+    clientKnownStateVersion: state.stateVersion,
+    selectedChoices: {
+      choiceId: choice.choiceId,
+      selectedOptionIds: [option.id],
+    },
+  });
+  if (!resolved.ok) throw Error(resolved.error.message);
+  return resolved.state;
+}
+
+function verifyFinalTagReceipt(initial: GameState, state: GameState) {
+  const eventId = initial.imminentEvent!.eventId;
+  const amount = initial.imminentEvent!.payload.amount;
+  const events = state.eventLog.slice(initial.eventLog.length);
+  const receipts = events
+    .map((event) => event.publicPayload)
+    .filter(
+      (payload) =>
+        payload.imminentEventId === eventId &&
+        payload.eventModificationOutcome === "original_resolved",
+    );
+  expect(receipts).toHaveLength(1);
+  expect(receipts[0]).toMatchObject({
+    eventModificationDecision: "pass",
+    originalAmount: amount,
+  });
+  expect(state.runner.tags).toBe(5);
+  expect(state.imminentEvent).toBeUndefined();
+  expect(state.eventModificationWindow).toBeUndefined();
+  expect(state.pendingChoice).toBeUndefined();
+  const replay = replayEvents(initial, events);
+  expect(replay.ok).toBe(true);
+  expect(replay.actualFinalStateHash).toBe(hashState(state));
 }
 
 describe("event modification tag-prevention pass", () => {
-  beforeEach(() => {
-    configureDamageCoreHost({
-      runner: {
-        ensureRunnerTurnFlags: (state: GameState) => {
-          state.runnerTurnFlags ??= {
-            stoleAgendaThisTurn: false,
-            stoleAgendaLastTurn: false,
-          } as NonNullable<typeof state.runnerTurnFlags>;
-          return state.runnerTurnFlags;
-        },
-      },
-    } as unknown as DamageCoreHost);
-  });
-
-  afterEach(() => {
-    resetDamageCoreHostForTests();
-  });
-
-  it("opens the next lower-priority tag-prevention stage", () => {
-    const state = setupWindow([
+  it("opens only the next lower-priority stage of the same event before adding tags", () => {
+    const initial = setupWindow([
       tagCandidate("first", 10),
       tagCandidate("second", 20),
     ]);
-    const firstAction = { payload: {} } as LegalAction;
-    const openingVersion = state.stateVersion;
+    const firstChoice = getPlayerView(initial, "runner").pendingChoice!;
+    expect(firstChoice.options.map((option) => option.id)).toEqual([
+      "pass",
+      "first",
+    ]);
+    const next = passAndExpect(initial);
 
-    resolveEventModificationChoice(state, firstAction, passAction());
-
-    expect(state.runner.tags).toBe(0);
-    expect(state.eventModificationWindow).toMatchObject({
-      windowId: openingVersion + 1,
-      createdAtStateVersion: openingVersion + 1,
-      candidates: [expect.objectContaining({ candidateId: "second" })],
+    expect(next.runner.tags).toBe(initial.runner.tags);
+    const openingWindow = initial.eventModificationWindow!;
+    const nextWindow = next.eventModificationWindow!;
+    expect(nextWindow.windowId).not.toBe(openingWindow.windowId);
+    expect(nextWindow.eventId).toBe(openingWindow.eventId);
+    expect(nextWindow.createdAtStateVersion).toBe(next.stateVersion);
+    expect(
+      nextWindow.candidates.map((candidate) => candidate.candidateId),
+    ).toEqual(["second"]);
+    expect(next.imminentEvent).toMatchObject({
+      eventId: initial.imminentEvent!.eventId,
+      modificationWindowId: nextWindow.windowId,
     });
-    expect(state.imminentEvent?.modificationWindowId).toBe(openingVersion + 1);
-    expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
+    const nextChoice = getPlayerView(next, "runner").pendingChoice!;
+    expect(nextChoice.choiceId).not.toBe(firstChoice.choiceId);
+    expect(nextChoice.stateVersion).toBe(next.stateVersion);
+    expect(nextChoice.options.map((option) => option.id)).toEqual([
       "pass",
       "second",
     ]);
-    expect(firstAction.payload).toMatchObject({
+    expect(next.eventLog.at(-1)?.publicPayload).toMatchObject({
+      imminentEventId: nextWindow.eventId,
       eventModificationDecision: "pass",
       eventModificationOutcome: "next_window_opened",
     });
-
-    const secondAction = { payload: {} } as LegalAction;
-    resolveEventModificationChoice(state, secondAction, passAction());
-    expect(state.runner.tags).toBe(1);
-    expect(state.eventModificationWindow).toBeUndefined();
-    expect(state.pendingChoice).toBeUndefined();
+    verifyFinalTagReceipt(initial, passAndExpect(next));
   });
 
-  it("treats same-priority sources as one stage when passing", () => {
-    const state = setupWindow([
+  it("offers equal priorities in one stage and adds tags in its single pass", () => {
+    const initial = setupWindow([
       tagCandidate("first", 10),
       tagCandidate("second", 10),
     ]);
-    expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
-      "pass",
-      "first",
-      "second",
-    ]);
-
-    const action = { payload: {} } as LegalAction;
-    resolveEventModificationChoice(state, action, passAction());
-
-    expect(state.runner.tags).toBe(1);
-    expect(state.eventModificationWindow).toBeUndefined();
-    expect(state.pendingChoice).toBeUndefined();
+    expect(
+      getPlayerView(initial, "runner").pendingChoice?.options.map(
+        (option) => option.id,
+      ),
+    ).toEqual(["pass", "first", "second"]);
+    verifyFinalTagReceipt(initial, passAndExpect(initial));
   });
 });

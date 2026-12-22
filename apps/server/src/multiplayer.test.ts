@@ -1560,6 +1560,7 @@ describe("V1.0.9 private internet hardening", () => {
     const wsLimiter = new FixedWindowRateLimiter({
       create_match: undefined,
       account_email: undefined,
+      account_register: undefined,
       token_probe: undefined,
       account_read: undefined,
       lifecycle: undefined,
