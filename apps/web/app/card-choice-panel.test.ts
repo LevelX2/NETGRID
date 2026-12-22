@@ -127,6 +127,7 @@ describe("read-only R&D position labels", () => {
       label: "5 · Unterste",
       ariaLabel: "Position 5: unterste der 5 angesehenen F&E-Karten",
     });
+    expect(cardChoiceReadonlyPositionBadge(choice, "done")).toBeNull();
   });
 
   it("explains the same order and leaves single-card looks unmarked", () => {

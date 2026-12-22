@@ -1,9 +1,12 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
 import {
+  applyAction,
+  applyMatchActionOffer,
   buildMatchPlayerOffer,
   getPlayerView,
   hashState,
 } from "@netgrid/engine";
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +17,11 @@ import {
 import { fixture as hourglassFixture } from "../../../../tests/maintenance-window/hourglass/fixture";
 import { choicePromptPresentationLabel } from "../../app/action-board-ui";
 import type { AppLocale } from "../../i18n/locale";
-import type { PlayerView } from "../../lib/presented-player-view";
+import type {
+  LegalAction,
+  PlayerView,
+  SelectionId,
+} from "../../lib/presented-player-view";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
@@ -29,6 +36,30 @@ vi.mock("react-dom", async (importOriginal) => ({
   createPortal: (children: unknown) => children,
 }));
 
+type ChoiceButtonProps = ComponentProps<
+  typeof import("../actions/ActionControls").OverflowAwareActionButton
+>;
+type ChoiceCallback = (
+  action: LegalAction,
+  choiceId: SelectionId,
+  optionId: SelectionId,
+) => void;
+
+const renderedButtons = vi.hoisted(() =>
+  vi.fn<(props: ChoiceButtonProps) => void>(),
+);
+vi.mock("../actions/ActionControls", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../actions/ActionControls")>();
+  return {
+    ...original,
+    OverflowAwareActionButton: (props: ChoiceButtonProps) => {
+      renderedButtons(props);
+      return <original.OverflowAwareActionButton {...props} />;
+    },
+  };
+});
+
 const messages = { de, en, fr };
 const presentations = Object.fromEntries(
   listPublicCardViews()
@@ -41,6 +72,7 @@ function renderChoice(
   view: PlayerView,
   locale: AppLocale,
   area: "run" | "panel",
+  onChoiceOption: ChoiceCallback = noop,
 ) {
   return renderToStaticMarkup(
     <IntlProvider
@@ -65,7 +97,7 @@ function renderChoice(
               actionDisabled={false}
               corpRunAutoPassActive={false}
               onAction={noop}
-              onChoiceOption={noop}
+              onChoiceOption={onChoiceOption}
               onCorpRunAutoPassEnabled={noop}
             />
           ) : (
@@ -87,7 +119,7 @@ function renderChoice(
               selectedDiscardOptionIds={[]}
               selectedFieldCardChoiceOptionIds={[]}
               onAction={noop}
-              onChoiceOption={noop}
+              onChoiceOption={onChoiceOption}
               onChoiceOptions={noop}
               onDiscardChoiceToggle={noop}
               onFieldCardChoiceClear={noop}
@@ -229,6 +261,106 @@ describe("printed ICE mode choices", () => {
             expect(markup).toContain(`data-tooltip="${presentation.tooltip}"`);
           }
         }
+      }
+    },
+  );
+
+  it.each([
+    ["run", "native"],
+    ["run", "numbered"],
+    ["panel", "native"],
+    ["panel", "numbered"],
+  ] as const)(
+    "applies the selected modal subroutine from the %s surface with a %s offer",
+    (area, offer) => {
+      const fixture = encounter(658, 5, { traceRulesProfile: "modern_open" });
+      const state = openModes(fixture.state);
+      const native = getPlayerView(state, "corp");
+      const view =
+        offer === "numbered" ? buildMatchPlayerOffer(native) : native;
+      const choice = view.pendingChoice!;
+      expect(choice.presentationKey).toBe("printed_subroutine_mode");
+
+      // Both labels are already tested against the localization contract above.
+      // Use the rendered controls here to test what their clicks actually submit.
+      for (const [mode, label] of [
+        ["normal", expected.en.normal],
+        ["maintenance", expected.en.overload],
+      ] as const) {
+        renderedButtons.mockClear();
+        const submit = vi.fn<ChoiceCallback>();
+        renderChoice(view, "en", area, submit);
+        const buttons = renderedButtons.mock.calls
+          .map(([props]) => props)
+          .filter((props) => props.displayLabel === label);
+        expect(buttons).toHaveLength(1);
+        expect(buttons[0]!.disabled).toBe(false);
+        const click = buttons[0]!.onClick!;
+        click({} as Parameters<typeof click>[0]);
+        expect(submit).toHaveBeenCalledTimes(1);
+
+        const [action, choiceId, optionId] = submit.mock.calls[0]!;
+        expect(view.legalActions).toContain(action);
+        expect(action.type).toBe("resolve_choice");
+        expect(choiceId).toBe(choice.choiceId);
+        expect(choice.options.find((item) => item.id === optionId)?.value).toBe(
+          mode,
+        );
+        const input = {
+          matchId: state.matchId,
+          side: "corp" as const,
+          clientKnownStateVersion: state.stateVersion,
+          idempotencyKey: `argus-${area}-${offer}-${mode}`,
+        };
+        const before = hashState(state);
+        let result;
+        if (
+          offer === "numbered" &&
+          typeof action.actionId === "number" &&
+          typeof choiceId === "number" &&
+          typeof optionId === "number"
+        ) {
+          result = applyMatchActionOffer(state, {
+            ...input,
+            actionId: action.actionId,
+            clientKnownMatchVersion: 1,
+            selectedChoices: { choiceId, selectedOptionIds: [optionId] },
+          });
+        } else if (
+          offer === "native" &&
+          typeof action.actionId === "string" &&
+          typeof choiceId === "string" &&
+          typeof optionId === "string"
+        ) {
+          result = applyAction(state, {
+            ...input,
+            actionId: action.actionId,
+            selectedChoices: { choiceId, selectedOptionIds: [optionId] },
+          });
+        } else {
+          throw new Error(
+            "Choice callback did not preserve the offer ID types",
+          );
+        }
+        expect(result.ok).toBe(true);
+        if (!result.ok) throw new Error(result.error.message);
+        const next = result.state;
+        if (mode === "normal") {
+          expect(next.runner.credits).toBe(state.runner.credits - 1);
+          expect(next.trace).toBeUndefined();
+          expect(
+            next.cardInstances[fixture.source]!.maintenance,
+          ).toBeUndefined();
+        } else {
+          expect(next.runner.credits).toBe(state.runner.credits);
+          expect(next.cardInstances[fixture.source]!.maintenance).toBe(true);
+          expect(next.trace).toMatchObject({
+            sourceCardInstanceId: fixture.source,
+            subroutineIndex: 0,
+            traceLimit: 4,
+          });
+        }
+        expect(hashState(state)).toBe(before);
       }
     },
   );
