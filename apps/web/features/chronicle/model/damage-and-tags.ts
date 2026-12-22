@@ -1,4 +1,4 @@
-import type { Side } from "@netgrid/shared";
+import type { ChronicleViewer } from "./types";
 import { numberValue, stringValue } from "./payload";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import { cardDefinitionIdValue } from "../../cards/card-definition-id";
@@ -33,7 +33,10 @@ export function runnerTagsAfterTagGain(
   );
 }
 
-export function runnerTagGainOutcomeText(side: Side, amount: number): string {
+export function runnerTagGainOutcomeText(
+  side: ChronicleViewer,
+  amount: number,
+): string {
   const subject = side === "runner" ? "Du" : "Der Runner";
   return `${subject} ${subject === "Du" ? "hast" : "hat"} ${tagCountText(amount)} erhalten`;
 }

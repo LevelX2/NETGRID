@@ -1,5 +1,10 @@
-import type { ChronicleItem, ChronicleIcon, ChronicleContext } from "./types";
-import type { CardDefinitionId, PublicGameEvent, Side } from "@netgrid/shared";
+import type {
+  ChronicleItem,
+  ChronicleIcon,
+  ChronicleContext,
+  ChronicleViewer,
+} from "./types";
+import type { CardDefinitionId, PublicGameEvent } from "@netgrid/shared";
 
 import {
   stringValue,
@@ -44,7 +49,7 @@ export type EventFacts = Readonly<ReturnType<typeof prepareEvent>["facts"]>;
 
 export function prepareEvent(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   context: Omit<ChronicleContext, "side">,
 ) {
   const titles = eventCardTitles(context.cardPresentationsById);

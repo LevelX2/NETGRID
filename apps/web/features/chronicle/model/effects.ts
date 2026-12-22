@@ -1,9 +1,10 @@
-import type { PublicGameEvent, Side } from "@netgrid/shared";
+import type { PublicGameEvent } from "@netgrid/shared";
 import type { PublicCardPresentationsById } from "../../cards/public-card-presentation";
 import type {
   ChronicleTranslate,
   ChronicleContext,
   ChronicleItem,
+  ChronicleViewer,
 } from "./types";
 import {
   resolvedEffectsFromPayload,
@@ -42,7 +43,7 @@ import { reportedChoiceEffect } from "./resolved-choices";
 
 export function formatChronicleEffectItems(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
   context: Omit<ChronicleContext, "side"> = {},

@@ -75,6 +75,25 @@ export type ApiReplayAnalysisFrame = {
   playerViews: Record<Side, PlayerView>;
 };
 
+export type ApiSpectatorView = {
+  matchId: string;
+  mode: ApiMatchMode;
+  stateVersion: number;
+  /** Both hands are open only when two AIs play against each other. */
+  openHands: boolean;
+  participantNames: Partial<Record<Side, string>>;
+  aiSides: Side[];
+  playerViews: Record<Side, PlayerView>;
+  publicEvents: PublicGameEvent[];
+};
+
+/** The version identifies one response; an unchanged one is not repeated. */
+export type ApiSpectatorResponse = { version: string } & (
+  | { status: "unchanged" }
+  | { status: "ended" }
+  | { status: "active"; view: ApiSpectatorView }
+);
+
 export type ApiClientGameMode = ApiMatchMode;
 export type ApiMatchFormat =
   | "single_game"

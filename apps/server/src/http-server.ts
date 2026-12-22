@@ -1,4 +1,5 @@
 import { MatchListCache } from "./match-list-cache";
+import { SpectatorResponseCache } from "./spectator-response-cache";
 import { configuredPrivateDiagnostics } from "./private-diagnostic-config";
 import type { PrivateDiagnosticConsent } from "./private-diagnostic-consent";
 import { isIssueReference, type IssueContext } from "./issue-reporter";
@@ -75,6 +76,7 @@ import { isAiDeckSnapshotRuntimeError } from "@netgrid/ai";
 import { simulateAiGame } from "@netgrid/ai/product-simulation";
 import type {
   ApiAccountActiveMatches,
+  ApiSpectatorResponse,
   ApiSidePayload,
   ApiMatchCardPool,
   ApiServerWireMessage,
@@ -1708,6 +1710,7 @@ export function createNetgridHttpServer(
   };
   const matchLists = {
     publicMatchList, ownMatchLists, matchRevisions, matchRevisionEpoch: () => matchRevisionEpoch,
+    spectators: new SpectatorResponseCache<SpectatorResult>(),
     invalidateRemovedMatchLists,
     listPublic: loadPublicMatches,
     publicHostChanged: (accountId: string) => {
@@ -2189,6 +2192,7 @@ async function routeHttp(
     ownMatchLists: Map<string, MatchListCache<ApiAccountActiveMatches["matches"][number]>>;
     matchRevisions: Map<string, number>;
     matchRevisionEpoch: () => number;
+    spectators: SpectatorResponseCache<SpectatorResult>;
     invalidateRemovedMatchLists: (ids: readonly string[]) => void;
     publicHostChanged: (accountId: string) => void;
     listPublic: () => ReturnType<MultiplayerService["listPublicMatches"]>;
@@ -5521,16 +5525,8 @@ async function routeHttp(
         )
       )
         return;
-      if (beta) {
-        if (!accountAuth) return sendJson(response, 503, accountUnavailablePayload());
-        const auth = await ensureAccountAuthenticated(response, request, accountAuth);
-        if (!auth) return;
-        const id = auth.account.accountId;
-        if (!beta.admission.isOnline(id, 10_000) ||
-            beta.admission.status(id).state !== "seated" ||
-            beta.admission.status(id).maintenance === "closed")
-          return sendJson(response, 403, accountRequestRejectedPayload());
-      }
+      if (beta && !(await ensureBetaSeat(response, request, accountAuth, beta)))
+        return;
       response.setHeader("cache-control", "no-store");
       if (url.searchParams.get("view") === "versioned") {
         const result = await matchLists.publicMatchList.read("", matchLists.listPublic);
@@ -5546,23 +5542,37 @@ async function routeHttp(
       /^\/api\/public\/matches\/([^/]+)\/spectator$/.exec(url.pathname);
     if (publicSpectatorRoute && request.method === "GET") {
       const matchId = decodeURIComponent(publicSpectatorRoute[1] ?? "");
+      const spectator = beta
+        ? await ensureBetaSeat(response, request, accountAuth, beta)
+        : "local";
+      if (!spectator) return;
+      // Players behind one connection watch the same game independently.
       if (
         !checkRateLimit(
           response,
           rateLimiter,
-          "token_probe",
+          "account_read",
           request,
           deploymentConfig,
-          `public-spectator:${matchId}`,
+          `public-spectator:${matchId}:${spectator}`,
         )
       )
         return;
-      const result = await service.loadPublicSpectatorView(matchId);
-      sendJson(
-        response,
-        result.ok ? 200 : 404,
-        result.ok ? result.spectator : { error: result.error },
+      const { version, response: result } = await matchLists.spectators.read(
+        matchId,
+        `${matchLists.matchRevisionEpoch()}.${matchLists.matchRevisions.get(matchId) ?? 0}`,
+        () => service.loadPublicSpectatorView(matchId),
       );
+      response.setHeader("cache-control", "no-store");
+      if (!result.ok) return sendJson(response, 404, { error: result.error });
+      sendJson(response, 200, {
+        version,
+        ...(url.searchParams.get("version") === version
+          ? { status: "unchanged" }
+          : result.status === "ended"
+            ? { status: "ended" }
+            : { status: "active", view: result.view }),
+      } satisfies ApiSpectatorResponse);
       return;
     }
 
@@ -7310,6 +7320,32 @@ async function ensureAccountAuthenticated(
   return auth;
 }
 
+/** Lists and watches public games only with a current seat in the beta. */
+async function ensureBetaSeat(
+  response: ServerResponse,
+  request: IncomingMessage,
+  accountAuth: AccountAuthService | undefined,
+  beta: BetaTransport,
+): Promise<string | undefined> {
+  if (!accountAuth) {
+    sendJson(response, 503, accountUnavailablePayload());
+    return undefined;
+  }
+  const auth = await ensureAccountAuthenticated(response, request, accountAuth);
+  if (!auth) return undefined;
+  const id = auth.account.accountId;
+  const status = beta.admission.status(id);
+  if (
+    !beta.admission.isOnline(id, 10_000) ||
+    status.state !== "seated" ||
+    status.maintenance === "closed"
+  ) {
+    sendJson(response, 403, accountRequestRejectedPayload());
+    return undefined;
+  }
+  return id;
+}
+
 function betaGuestCookie(request: IncomingMessage) {
   return (request.headers.cookie ?? "").match(
     /(?:^|; *)netgrid_overview_guest=([a-f0-9-]{36})(?:;|$)/,
@@ -7325,6 +7361,10 @@ function betaMatchKind(mode: MatchMode, status: MatchStatus | undefined): BetaMa
   if (mode !== "human_vs_human") return "ai";
   return status === "active" ? "human" : "lobby";
 }
+
+type SpectatorResult = Awaited<
+  ReturnType<MultiplayerService["loadPublicSpectatorView"]>
+>;
 
 function betaLiveMatch(status: MatchStatus): boolean {
   return (

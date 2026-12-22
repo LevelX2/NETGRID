@@ -10,6 +10,7 @@ import {
   RULES_FORMAT_REVISION,
   matchCardPoolFromSelection,
   type ApiJoinMatchResponse,
+  type ApiSpectatorResponse,
   type ApiSidePayload,
   type CardDefinitionId,
 } from "@netgrid/shared";
@@ -6862,19 +6863,47 @@ describe("MVP 0.2 multiplayer service", () => {
       );
       expect(spectatorResponse.status).toBe(200);
       const spectatorText = await spectatorResponse.text();
-      expect(spectatorText).toContain("SpectatorProjectionV1");
-      expect(spectatorText).toContain("public_live_v1");
+      const spectator = JSON.parse(spectatorText) as ApiSpectatorResponse;
+      if (spectator.status !== "active") throw new Error("Missing live view");
+      expect(spectator.view).toMatchObject({
+        matchId: publicMatch.matchId,
+        openHands: false,
+        aiSides: ["corp"],
+      });
+      for (const view of Object.values(spectator.view.playerViews)) {
+        expect(view.legalActions).toEqual([]);
+        expect(view.own.gripOrHq.length).toBeGreaterThan(0);
+        expect(view.own.gripOrHq.every((card) => !card.known)).toBe(true);
+      }
       expect(spectatorText).not.toMatch(
-        /playerView|legalActions|pendingChoice|joinToken|sessionToken|reconnectToken|tokenHash|cardInstances|privateDeck/i,
+        /pendingChoice|joinToken|sessionToken|reconnectToken|tokenHash|cardInstances|privateDeck|aiDecisionDebug|deckMetadata/i,
       );
-      if (hiddenDefinitionId)
-        expect(spectatorText).not.toContain(hiddenDefinitionId);
+      expect(spectatorText).not.toContain(`"definitionId":${hiddenDefinitionId}`);
       if (hiddenTitle) expect(spectatorText).not.toContain(hiddenTitle);
+
+      const repeated = await fetch(
+        `${baseUrl}/api/public/matches/${publicMatch.matchId}/spectator?version=${spectator.version}`,
+      );
+      expect(await repeated.json()).toEqual({
+        version: spectator.version,
+        status: "unchanged",
+      });
 
       const privateResponse = await fetch(
         `${baseUrl}/api/public/matches/${privateMatch.matchId}/spectator`,
       );
       expect(privateResponse.status).toBe(404);
+
+      const forfeited = await service.forfeitMatch({
+        matchId: publicMatch.matchId,
+        side: "runner",
+        sessionToken: publicMatch.hostSessionToken,
+      });
+      expect(forfeited.ok).toBe(true);
+      const ended = await fetch(
+        `${baseUrl}/api/public/matches/${publicMatch.matchId}/spectator?version=${spectator.version}`,
+      );
+      expect(await ended.json()).toMatchObject({ status: "ended" });
     } finally {
       await handle.close();
     }

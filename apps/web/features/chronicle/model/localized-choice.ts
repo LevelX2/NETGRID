@@ -1,5 +1,9 @@
 import type { Side } from "@netgrid/shared";
-import type { ChronicleTranslate, ChronicleItem } from "./types";
+import type {
+  ChronicleTranslate,
+  ChronicleItem,
+  ChronicleViewer,
+} from "./types";
 import { semanticChronicleSubject } from "./wording";
 import {
   numberValue,
@@ -10,7 +14,7 @@ import { tagGainAmountFromPublicPayload } from "./damage-and-tags";
 
 export function semanticTraceChoicePresentation(
   payload: Record<string, unknown>,
-  side: Side,
+  side: ChronicleViewer,
   actor: Side | undefined,
   isAi: boolean,
   translate: ChronicleTranslate,
