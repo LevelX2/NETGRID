@@ -19,6 +19,7 @@ import {
   validOptionalRezModifierDefinitionIds,
 } from "../card-definition-id-input";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import { conditionalBreakerStrengthModifier } from "../actions/conditional-breaker-strength-facts";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { currentRunEncounterPath } from "../run-analysis/current-run-path-context";
 import { readVisiblePrintedModeFamily } from "../run-analysis/visible-modal-subroutine";
@@ -346,42 +347,53 @@ function projectExactCorpIceRezRouteFacts(params: {
     corpEncounterCredits: generalEncounterCredits,
     serverIce: currentRunEncounterPath(input, targetServerId, serverIce),
   });
-  const after = assessCorpScoreProtection({
-    ...assessmentInput,
-    corpEncounterCredits: generalEncounterCredits - regularRezCredits,
-    serverIce: currentRunEncounterPath(
-      input,
-      targetServerId,
-      serverIce.map((ice) =>
-        ice.instanceId === sourceCard.instanceId
-          ? {
-              ...ice,
-              rezzed: true,
-              ...(sourceCard.effectivePostRezRunQuote?.complete === true &&
-              sourceCard.effectivePostRezRunQuote.context ===
-                "installed_post_rez" &&
-              sourceCard.effectivePostRezRunQuote.cardId ===
-                sourceCard.instanceId &&
-              sourceCard.effectivePostRezRunQuote.iceDefinitionId ===
-                sourceCard.definitionId &&
-              sourceCard.effectivePostRezRunQuote.targetServerId ===
-                targetServerId &&
-              sourceCard.effectivePostRezRunQuote.projectedServerId ===
-                targetServerId &&
-              sourceCard.effectivePostRezRunQuote.expiresAtStateVersion ===
-                input.playerView.stateVersion
-                ? {
-                    effectiveRunQuote:
-                      sourceCard.effectivePostRezRunQuote.effectiveRunQuote,
-                  }
-                : {}),
-            }
-          : ice,
-      ),
-    ),
-  });
+  const post = sourceCard.effectivePostRezRunQuote;
+  const postBound =
+    post?.context === "installed_post_rez" &&
+    post.cardId === sourceCard.instanceId &&
+    post.iceDefinitionId === sourceCard.definitionId &&
+    post.targetServerId === targetServerId &&
+    post.projectedServerId === targetServerId &&
+    post.expiresAtStateVersion === input.playerView.stateVersion;
+  // A native, current unavailability is not a rezzed ICE with printed facts.
+  // Keep the before view strict and leave action-bound access/resource quotes
+  // independently usable. A missing or foreign observation is not this case.
+  const unquotedAlternateSubtype =
+    quote.context === "installed" &&
+    quote.costKind === "variable" &&
+    quote.variableParameter.kind === "alternate_subtype" &&
+    action.payload?.variableRezKind === "alternate_subtype" &&
+    postBound &&
+    post.complete === false &&
+    (post.reason === "variable_rez_choice_required" ||
+      post.reason === "active_run_context") &&
+    assessmentInput.runnerRig.some(
+      (card) =>
+        card.known && conditionalBreakerStrengthModifier(card.definitionId),
+    );
+  const after = unquotedAlternateSubtype
+    ? undefined
+    : assessCorpScoreProtection({
+        ...assessmentInput,
+        corpEncounterCredits: generalEncounterCredits - regularRezCredits,
+        serverIce: currentRunEncounterPath(
+          input,
+          targetServerId,
+          serverIce.map((ice) =>
+            ice.instanceId === sourceCard.instanceId
+              ? {
+                  ...ice,
+                  rezzed: true,
+                  ...(postBound && post.complete === true
+                    ? { effectiveRunQuote: post.effectiveRunQuote }
+                    : {}),
+                }
+              : ice,
+          ),
+        ),
+      });
   const knownBefore = before.knowledge === "known" ? before : undefined;
-  const knownAfter = after.knowledge === "known" ? after : undefined;
+  const knownAfter = after?.knowledge === "known" ? after : undefined;
   const assessmentsKnown =
     knownBefore !== undefined && knownAfter !== undefined;
   const probabilityComparison = assessmentsKnown
@@ -390,12 +402,17 @@ function projectExactCorpIceRezRouteFacts(params: {
         knownBefore.runnerAccessSuccessProbability,
       )
     : undefined;
+  // The generic exchange describes the base subtype. Neither precise reader
+  // may borrow it when the current paid branch is explicitly unquoted.
+  const { effectiveRezResourceExchangeQuote: _baseExchange, ...actionOnly } =
+    sourceCard;
+  const exchangeSourceCard = unquotedAlternateSubtype ? actionOnly : sourceCard;
   const resourceExchange = firstEncounterBypassed
     ? undefined
     : readExactCurrentRunResourceExchange({
         input,
         candidate,
-        sourceCard,
+        sourceCard: exchangeSourceCard,
         targetServerId,
         ...(assessmentsKnown ? { before: knownBefore, after: knownAfter } : {}),
         totalRezCredits,
@@ -405,7 +422,7 @@ function projectExactCorpIceRezRouteFacts(params: {
     : readExactCurrentRunAccessBlock({
         input,
         candidate,
-        sourceCard,
+        sourceCard: exchangeSourceCard,
         targetServerId,
       });
   const marginalDefenseThreat = currentRunMarginalDefenseThreat(

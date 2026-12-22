@@ -1,3 +1,4 @@
+import { runnerInstalledCardCostExclusion } from "../economy/installed-card-cost-assessment";
 import { visibleRunnerPathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import { runnerFundingRouteCandidateIsMaterializable } from "../../plans/runner-funding-candidates";
 import {
@@ -533,7 +534,11 @@ export function coverageSupportActionIds(
         (candidate.semanticActionType === "play.runner_event" &&
           (candidate.actionTacticSignals.includes("draw.card") ||
             candidate.actionTacticSignals.includes("setup.draw"))) ||
-        (candidate.economyProjection?.cardsDrawn ?? 0) > 0),
+        (candidate.economyProjection?.cardsDrawn ?? 0) > 0) &&
+      // A useful draw cannot override Economy's exact installed-card cost.
+      // Filter before tax comparison so a prohibited sale cannot create an
+      // unrelated basic-draw substitute.
+      runnerInstalledCardCostExclusion(input, candidate) === undefined,
   );
   const safeCardDrawForAnswerCandidates = cardDrawForAnswerCandidates.filter(
     (candidate) => {

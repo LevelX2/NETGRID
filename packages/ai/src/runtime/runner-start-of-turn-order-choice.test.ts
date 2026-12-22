@@ -23,6 +23,128 @@ import { describe, expect, it } from "vitest";
 import { selectedRunnerStartOfTurnOrderChoiceOptionId } from "./runner-start-of-turn-order-choice";
 
 describe("Runner start-of-turn order choice", () => {
+  it.each([0, 1])(
+    "orders native R&D inspection before a Territory upkeep at %i credits",
+    (credits) => {
+      const theater = 1271,
+        reporter = 1275;
+      const runnerDeck = {
+        ...ONR_V1_9_9_RUNNER_DECK,
+        cards: [
+          ...ONR_V1_9_9_RUNNER_DECK.cards,
+          { id: theater, quantity: 1 },
+          { id: reporter, quantity: 1 },
+        ],
+      };
+      let state = toRunnerTurn(
+        createGameAfterSetup({
+          seed: `z12-start-order-${credits}`,
+          runnerDeck,
+          corpDeck: ONR_V1_9_9_CORP_DECK,
+        }),
+      );
+      state.runner.credits = 15;
+      const install = (definitionId: number) => {
+        const card = moveRunnerCardToGrip(state, definitionId);
+        state = apply(
+          state,
+          "runner",
+          (a) => a.type === "install_card" && a.source === card,
+        );
+        return card;
+      };
+      const theaterId = install(theater);
+      const reporterId = install(reporter);
+      state.runner.credits = credits;
+      state.runner.maxHandSize = 20;
+      const opening = toRunnerTurn(
+        apply(state, "runner", (a) => a.type === "end_turn"),
+      );
+      const inputFor = (s: typeof state, side: "runner" | "corp") => {
+        const deck = side === "runner" ? runnerDeck : ONR_V1_9_9_CORP_DECK;
+        return buildAiDecisionInput(s, side, {
+          difficulty: "normal",
+          ownDeckSnapshot: {
+            deckSnapshotId: deck.id,
+            side,
+            cards: deck.cards.map(({ id, quantity }) => ({
+              cardId: id,
+              quantity,
+            })),
+          },
+        });
+      };
+      const input = inputFor(opening, "runner");
+      expect(
+        input.playerView.pendingChoice?.options.map((o) => o.value).sort(),
+      ).toEqual([reporterId, theaterId].sort());
+      const choice = input.playerView.pendingChoice!;
+      expect(choice.source).toBe(`runner_start.order:${opening.stateVersion}`);
+      const unbound = structuredClone(input);
+      unbound.playerView.own.rig = unbound.playerView.own.rig!.filter(
+        (c) => c.instanceId !== reporterId,
+      );
+      expect(() => chooseAiAction(unbound)).toThrow("window_origin_missing");
+      const applyDecision = (s: typeof state, side: "runner" | "corp") => {
+        const d = chooseAiAction(inputFor(s, side));
+        if (!d.actionId || !d.selectedChoices)
+          throw Error("missing native choice");
+        const r = applyAction(s, {
+          matchId: s.matchId,
+          side,
+          actionId: d.actionId,
+          clientKnownStateVersion: s.stateVersion,
+          selectedChoices: d.selectedChoices,
+        });
+        if (!r.ok) throw Error(r.error.code);
+        return { next: r.state, d };
+      };
+      const order = applyDecision(opening, "runner");
+      expect(order.d.selectedChoices?.selectedOptionIds).toEqual([
+        `source_${reporterId}`,
+      ]);
+      expect(
+        order.d.decisionDebug?.planFirstDecision?.executionOrigin,
+      ).toMatchObject({
+        rootPlanInstanceId: "rules",
+        leafPlanInstanceId: "rules.window_resolution",
+        windowKind: "mandatory_choice",
+        stateVersion: opening.stateVersion,
+      });
+      expect(order.next.runner.credits).toBe(credits);
+      expect(order.next.pendingChoice?.source).toBe(
+        "runner_start.private_inspection_rd_view",
+      );
+      let after = applyDecision(order.next, "runner").next;
+      if (
+        after.pendingChoice?.source ===
+        "runner_start.private_inspection_rd_shuffle"
+      )
+        after = applyDecision(after, "corp").next;
+      expect(after.pendingChoice?.source).toBe("runner_start.territory_upkeep");
+      expect(after.pendingChoice?.options.map((o) => o.id)).toEqual(
+        credits ? ["pay", "trash"] : ["trash"],
+      );
+      const resolved = applyDecision(after, "runner");
+      expect(resolved.d.selectedChoices?.selectedOptionIds).toEqual([
+        credits ? "pay" : "trash",
+      ]);
+      expect(resolved.next.runner.credits).toBe(0);
+      expect(resolved.next.runner.rig.resources.includes(theaterId)).toBe(
+        credits === 1,
+      );
+      expect(
+        replayEvents(
+          opening,
+          resolved.next.eventLog.slice(opening.eventLog.length),
+        ),
+      ).toMatchObject({
+        ok: true,
+        actualFinalStateHash: hashGameState(resolved.next),
+      });
+    },
+  );
+
   it("resolves a due credit gain before an optional installed-card conversion without changing the bound action", () => {
     const smithsPawnshopId = "c2f5";
     const topRunnersConferenceId = "c2g1";
