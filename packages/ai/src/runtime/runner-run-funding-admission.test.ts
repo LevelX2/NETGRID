@@ -12,6 +12,38 @@ import {
 } from "./runner-run-funding-admission";
 
 describe("runner run funding admission", () => {
+  it("adds a missing credit before entry to the still-unpaid path after entry", () => {
+    const target = runTarget("paid-run", "r1", {
+      pathPassability: "blocked_unpayable",
+      creditsAfterRun: 0,
+      score: 500,
+      scoreThreat: true,
+      accessPayoff: "score_threat",
+      recommendation: "gain_credits_first",
+      routeQuote: routeQuote(2),
+      fundingNeed: {
+        reason: "route_funding_gap",
+        startActionFundingGap: 1,
+        routeFundingGap: 2,
+        postRunFloorGap: 0,
+        protectedLiquidReserve: 0,
+      },
+    });
+    expect(
+      assessRunnerRunFundingAdmission({
+        input: admissionInput(),
+        target,
+        runTargets: [target],
+        economy: { minimumCreditFloor: 3 },
+      }),
+    ).toMatchObject({
+      admitted: true,
+      concreteFundingGap: 3,
+      routeFundingGap: 2,
+      targetDirectlyConvertible: false,
+    });
+  });
+
   it("preserves explicitly bound and unknown-ICE reserves during an urgent contest", () => {
     const target = runTarget("run-remote", "r1", {
       pathPassability: "reachable",

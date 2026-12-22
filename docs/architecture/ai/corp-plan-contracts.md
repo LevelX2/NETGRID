@@ -3947,6 +3947,13 @@ nutzen für jeden tatsächlich angebotenen Zielserver die bestehende
 Verlustberechnung der zentralen Verteidigung. Ein unbekannter Runpfad
 auf einem anderen Server ohne aktivierbares ICE schließt die Zielfindung
 nicht aus. Für jeden Zielserver bleibt die vollständige Projektion Pflicht.
+Bei genau einer rezzten Schicht und genau einer öffentlich sichtbaren,
+noch nicht ausgewürfelten Runstart-Stärke prüft dieser Vergleich jeden
+Engine-gequoteten Startwert gegen den vollständigen sichtbaren Pfad. Nur
+identische, vollständig bekannte Zugriffschancen ergeben einen exakten Wert.
+Es wird weder ein tatsächlicher Wurf angenommen noch ein Restbudget aus
+einem der Zweige übernommen. Abweichende oder unvollständige Zweige bleiben
+unbekannt; die exakte Zielbindung und das Fail-closed-Verhalten bleiben bestehen.
 Eigene übrige
 Agenden und der öffentliche Runnerpfad liefern den Remote-/Archivesbedarf.
 Die gerade gescorete Agenda zählt nicht mehr als zu schützende Rootkarte.

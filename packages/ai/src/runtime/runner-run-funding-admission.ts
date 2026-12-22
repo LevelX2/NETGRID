@@ -79,12 +79,14 @@ export function assessRunnerRunFundingAdmission(
     0,
     requiredPostRunReserve - finiteNumber(params.target.creditsAfterRun),
   );
-  const concreteFundingGap = Math.max(
-    routeFundingGap,
-    postRunFloorGap,
-    requiredPostRunReserveGap,
-    nonNegative(params.target.prerunReserveQuote?.creditGap ?? 0),
-  );
+  const concreteFundingGap =
+    nonNegative(params.target.fundingNeed?.startActionFundingGap ?? 0) +
+    Math.max(
+      routeFundingGap,
+      postRunFloorGap,
+      requiredPostRunReserveGap,
+      nonNegative(params.target.prerunReserveQuote?.creditGap ?? 0),
+    );
   const sameServerDirectlyConvertibleActionIds = directAlternativeActionIds({
     input: params.input,
     target: params.target,

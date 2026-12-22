@@ -608,6 +608,11 @@ function evaluateRunnerRunPath(
     params.input,
     projection.action,
   );
+  // The quoted route is evaluated after entry. Neither the zero clamp nor
+  // money opened by the run can pay an unfunded current action.
+  const startActionFundingGap = prepaidRun
+    ? 0
+    : Math.max(0, actionCreditCost - params.input.playerView.own.credits);
   const prefixCost = params.iceDeflectionPrefixCost ?? 0;
   const creditsAfterAction =
     (prepaidRun?.guaranteedNormalCreditsAfterStart ??
@@ -1538,6 +1543,9 @@ function evaluateRunnerRunPath(
       projection.runRepayment.meatDamage
   )
     pathPassability = "blocked_by_visible_damage_hand_buffer";
+  if (startActionFundingGap > 0 && pathPassability === "reachable") {
+    pathPassability = "blocked_unpayable";
+  }
   const unrezzedIceRiskUnderfunded = prerunReserveQuote.creditGap > 0;
   const outerIce = visibleServerIce.at(-1);
   const remoteBypassHasGuaranteedPath =
@@ -1655,6 +1663,7 @@ function evaluateRunnerRunPath(
       ? 0
       : (lastClickBypassReserve ?? params.centralPostRunReserve);
   const targetFundingNeed = runnerRunTargetFundingNeed({
+    startActionFundingGap,
     routeQuote,
     prerunReserveQuote,
     creditsAfterRun: creditsAfterRepayment,
@@ -1988,6 +1997,9 @@ function evaluateRunnerRunPath(
       `visible_trace_tag_hazard_unavoidable:${visibleTraceTagHazardUnavoidable}`,
       `runner_matchpoint_central_access:${runnerMatchpointCentralAccess}`,
       `run_target_funding_need:${targetFundingNeed.reason}`,
+      ...(startActionFundingGap > 0
+        ? [`run_target_start_action_funding_gap:${startActionFundingGap}`]
+        : []),
       `run_target_route_funding_gap:${targetFundingNeed.routeFundingGap}`,
       `run_target_post_run_floor_gap:${targetFundingNeed.postRunFloorGap}`,
       `run_target_protected_liquid_reserve:${targetFundingNeed.protectedLiquidReserve}`,

@@ -186,6 +186,7 @@ export function bindRunnerRemoteRunActionAssessments(
       evaluation,
     );
     const executable =
+      (evaluation.fundingNeed?.startActionFundingGap ?? 0) === 0 &&
       evaluation.pathPassability !== "blocked_by_run_start_redirect" &&
       repeatedFreeStopEvidence === undefined &&
       signal.runActionDeferralEvidenceCode === undefined &&
