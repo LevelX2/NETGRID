@@ -104,9 +104,10 @@ jobs:
             command: pnpm -r --filter '!@netgrid/ai' --filter '!@netgrid/server' --filter '!@netgrid/web' --filter '!netgrid-app' --no-bail --if-present test
 
     steps:
-      # AI jobs consume metadata and scenarios, not artwork or rendered images.
+      # AI and server jobs consume metadata and scenarios, not artwork or
+      # rendered images.
       - uses: actions/checkout@v4
-        if: matrix.suite == 'ai'
+        if: matrix.suite == 'ai' || matrix.suite == 'server'
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -117,7 +118,7 @@ jobs:
             !/data/card-assets/**/*.webp
             !/docs/ui-designsets/
       - uses: actions/checkout@v4
-        if: matrix.suite != 'ai'
+        if: matrix.suite != 'ai' && matrix.suite != 'server'
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
