@@ -176,7 +176,12 @@ test("Frühe Überschneidungswarnung liest nur den Produktionscommit und veränd
 });
 
 test("Layoutcheckout bewahrt abgelehnte Arbeit, übernimmt nur geprüfte Dateien und wird erst nach Übernahme freigegeben", async (t) => {
-  const { root, main, source, git, base } = gitFixture(t);
+  const { root, main, source, git } = gitFixture(t);
+  const neighbor = "unrelated.txt";
+  writeFileSync(path.join(source, neighbor), "existing unrelated work\n");
+  git(source, "add", neighbor);
+  git(source, "commit", "-m", "Unrelated work already accepted");
+  const base = git(source, "rev-parse", "HEAD");
   const workspace = path.join(root, "studio-layout-case", "NETGRID");
   const jobDirectory = path.join(root, "case", "layout");
   mkdirSync(jobDirectory, { recursive: true });
@@ -217,7 +222,7 @@ test("Layoutcheckout bewahrt abgelehnte Arbeit, übernimmt nur geprüfte Dateien
     path.join(dir, "manifest.json"),
     JSON.stringify({ records: [] }),
   );
-  writeFileSync(path.join(main, ".git", "info", "exclude"), "data/local/\\n");
+  writeFileSync(path.join(main, ".git", "info", "exclude"), "data/local/\n");
   const out = {
     productionEvidence: {
       approvalHash: "user",
@@ -226,20 +231,81 @@ test("Layoutcheckout bewahrt abgelehnte Arbeit, übernimmt nur geprüfte Dateien
       files: ["base.txt"],
     },
   } as WorkerOutput;
-  assert.throws(() => publishWorker(p, out, "not-the-tree"), {
+  const checkedTree = workerTree(p);
+  assert.deepEqual(
+    git(workspace, "diff", "--cached", "--name-only").split("\n"),
+    ["base.txt"],
+  );
+  const assertSourceUnchanged = () => {
+    assert.equal(git(source, "rev-parse", "HEAD"), base);
+    assert.equal(git(source, "status", "--porcelain"), "");
+    assert.equal(readFileSync(path.join(source, "base.txt"), "utf8"), "base\n");
+    assert.equal(
+      readFileSync(path.join(source, neighbor), "utf8"),
+      "existing unrelated work\n",
+    );
+    assert.equal(existsSync(path.join(source, "unverified.txt")), false);
+  };
+
+  const unverified = path.join(workspace, "unverified.txt");
+  writeFileSync(unverified, "work added after verification\n");
+  assert.notEqual(workerTree(p), checkedTree);
+  assert.throws(() => publishWorker(p, out, checkedTree), {
     code: "PRODUCTION_WORKER_DRIFT",
   });
-  assert.equal(git(source, "status", "--porcelain"), "");
+  assertSourceUnchanged();
+  assert.equal(recoverWorker(p, "user"), null);
+  await assert.rejects(() => cleanupLayout(p));
   assert.equal(
     readFileSync(path.join(workspace, "base.txt"), "utf8"),
     "layout\n",
   );
-  publishWorker(p, out, workerTree(p));
+  assert.equal(
+    readFileSync(unverified, "utf8"),
+    "work added after verification\n",
+  );
+
+  // Only the test's extra file is withdrawn. The checked layout remains.
+  rmSync(unverified);
+  publishWorker(p, out, checkedTree);
+  const accepted = git(source, "rev-parse", "HEAD");
+  assert.equal(git(source, "rev-parse", "HEAD^"), base);
+  assert.equal(git(source, "rev-parse", "HEAD^{tree}"), checkedTree);
+  assert.equal(git(source, "diff", "--name-only", base, accepted), "base.txt");
   assert.equal(readFileSync(path.join(source, "base.txt"), "utf8"), "layout\n");
+  assert.equal(
+    readFileSync(path.join(source, neighbor), "utf8"),
+    "existing unrelated work\n",
+  );
+  assert.equal(existsSync(path.join(source, "unverified.txt")), false);
+  assert.throws(() => recoverWorker(p, "wrong-approval"), {
+    code: "PRODUCTION_WORKER_BINDING",
+  });
   assert.deepEqual(recoverWorker(p, "user"), out);
+  assert.equal(git(source, "rev-parse", "HEAD"), accepted);
+
+  const localExtra = path.join(
+    workspace,
+    "data",
+    "local",
+    "unbound-layout-note.txt",
+  );
+  mkdirSync(path.dirname(localExtra), { recursive: true });
+  writeFileSync(localExtra, "preserve this unbound local note\n");
+  await assert.rejects(() => cleanupLayout(p), {
+    code: "PRODUCTION_LAYOUT_EXTRA",
+  });
+  assert.equal(
+    readFileSync(localExtra, "utf8"),
+    "preserve this unbound local note\n",
+  );
+  rmSync(localExtra);
+
   await cleanupLayout(p);
   assert.equal(existsSync(path.dirname(workspace)), false);
   assert.ok(!git(main, "worktree", "list").includes("studio-layout-case"));
+  assert.equal(git(source, "rev-parse", "HEAD"), accepted);
+  assert.equal(git(source, "status", "--porcelain"), "");
 });
 test("Regelverzeichnis verbindet nur getrennte neue Verweise mit echten Dokumenten", async (t) => {
   const { root, main, source, git } = gitFixture(t);

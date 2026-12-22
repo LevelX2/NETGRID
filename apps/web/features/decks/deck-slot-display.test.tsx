@@ -1,3 +1,8 @@
+import {
+  parseFragment,
+  serializeOuter,
+  type DefaultTreeAdapterMap,
+} from "parse5";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
@@ -9,6 +14,28 @@ import { DeckSlotSelect } from "./DeckSelectionControls";
 
 const messages = { de, en, fr };
 const noop = () => {};
+function pickerControl(markup: string) {
+  function find(node: DefaultTreeAdapterMap["node"]): string | undefined {
+    if (
+      "attrs" in node &&
+      node.tagName === "button" &&
+      node.attrs.some(
+        (attr) => attr.name === "aria-label" && attr.value === "Runner",
+      ) &&
+      node.attrs.some(
+        (attr) => attr.name === "aria-haspopup" && attr.value === "dialog",
+      )
+    )
+      return serializeOuter(node);
+    if ("childNodes" in node) {
+      for (const child of node.childNodes) {
+        const match = find(child);
+        if (match) return match;
+      }
+    }
+  }
+  return find(parseFragment(markup));
+}
 
 describe("personal deck slot display", () => {
   it.each(["de", "en", "fr"] as const)(
@@ -62,11 +89,45 @@ describe("personal deck slot display", () => {
       expect(render(true)).toContain('data-deck-icon="Flame"');
       const missing = render(false);
       expect(missing).toContain(messages[locale].Decks.selection.chooseDeck);
-      const trigger = missing.match(
-        /<button\b[^>]*class="deckSlotTrigger[^>]*>[\s\S]*?<\/button>/,
-      )?.[0];
+      const trigger = pickerControl(missing);
       expect(trigger).toContain(messages[locale].Decks.selection.chooseDeck);
-      expect(trigger).not.toContain("Unselected standard");
+      expect(trigger).not.toContain(
+        standardDeckName("standard_runner_umweg_uebers_archiv", locale),
+      );
     },
   );
+  it("binds two personal decks with the same visible name to their own selected slot", () => {
+    const name = "Gleicher Deckname";
+    const localDecks = [
+      { deckId: "first", name, iconId: "Flame" as const },
+      { deckId: "second", name, iconId: "Vault" as const },
+    ];
+    const render = (selectedLocalDeckId: string) =>
+      pickerControl(
+        renderToStaticMarkup(
+          <IntlProvider locale="de" messages={de} timeZone="Europe/Berlin">
+            <DeckSlotSelect
+              rulesFormatId="unlimited"
+              label="Runner"
+              side="runner"
+              source="local"
+              selectedLocalDeckId={selectedLocalDeckId}
+              selectedSnapshotId=""
+              snapshots={[]}
+              localDecks={localDecks}
+              onSource={noop}
+              onSnapshot={noop}
+              onLocalDeck={noop}
+            />
+          </IntlProvider>,
+        ),
+      );
+    const first = render("first");
+    const second = render("second");
+    expect(first).toContain(name);
+    expect(second).toContain(name);
+    expect(first).toContain('data-deck-icon="Flame"');
+    expect(second).toContain('data-deck-icon="Vault"');
+    expect(second).not.toContain('data-deck-icon="Flame"');
+  });
 });

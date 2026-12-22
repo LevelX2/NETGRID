@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { semanticRuntimeDecisionDebugTopLevelWhyNot } from "./semantic-runtime-decision-debug";
 
 describe("SemanticRuntimeDecisionDebug", () => {
-  it("summarizes alternative why-not facts at top level", () => {
+  it("keeps distinct reasons with their action types without exposing selected or private facts", () => {
     expect(
       semanticRuntimeDecisionDebugTopLevelWhyNot([
         {
@@ -24,6 +24,7 @@ describe("SemanticRuntimeDecisionDebug", () => {
             "semantic_score_below_selected",
             "rawSemanticScore:45",
             "privatePayload should redact",
+            "deckOrder should redact",
           ],
         },
         {
@@ -32,12 +33,21 @@ describe("SemanticRuntimeDecisionDebug", () => {
           actionType: "draw_card",
           selected: false,
           priority: 44,
-          whyNot: ["semantic_score_below_selected"],
+          whyNot: ["semantic_score_below_selected", "draw_horizon_exhausted"],
         },
-      ]),
+        {
+          rank: 4,
+          actionId: "run",
+          actionType: "start_run",
+          selected: false,
+          whyNot: ["run_cost_exceeds_budget"],
+        },
+      ]).sort(),
     ).toEqual([
-      "alternative:draw_card:semantic_score_below_selected",
+      "alternative:draw_card:draw_horizon_exhausted",
       "alternative:draw_card:rawSemanticScore:45",
+      "alternative:draw_card:semantic_score_below_selected",
+      "alternative:start_run:run_cost_exceeds_budget",
     ]);
   });
 });

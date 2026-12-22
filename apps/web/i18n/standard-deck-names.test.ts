@@ -30,7 +30,26 @@ describe("standard deck names", () => {
   it("resolves the assigned standard deck independently of the stored title", () => {
     const own = "standard_runner_umweg_uebers_archiv";
     const opponent = "standard_corp_noch_eine_tuer";
+    const legacyRunnerTitle = "Old Runner recording";
+    const legacyCorpTitle = "Old Corp recording";
+    const legacyMetadata = {
+      identityCardId: 1,
+      cardPoolSnapshotId: "historical-pool",
+      formatProfileId: "historical-format",
+      deckHash: "fixture",
+    };
+    const historicalView = {
+      deckMetadata: {
+        own: { ...legacyMetadata, side: "runner", deckName: legacyRunnerTitle },
+        opponent: {
+          ...legacyMetadata,
+          side: "corp",
+          deckName: legacyCorpTitle,
+        },
+      },
+    } as const;
     const view = {
+      ...historicalView,
       ownDeckGuideRef: { standardDeckId: own },
       aiOpponentStandardDeckId: opponent,
     };
@@ -39,10 +58,16 @@ describe("standard deck names", () => {
       expect(matchDeckName(view, "opponent", locale)).toBe(
         names[opponent][locale],
       );
-      expect(displayDeckName(names[own].de, undefined, locale)).toBe(
-        names[own].de,
+      expect(matchDeckName(historicalView, "own", locale)).toBe(
+        legacyRunnerTitle,
       );
-      expect(displayDeckName(names[own].de, own, locale)).toBe(
+      expect(matchDeckName(historicalView, "opponent", locale)).toBe(
+        legacyCorpTitle,
+      );
+      expect(displayDeckName(legacyRunnerTitle, undefined, locale)).toBe(
+        legacyRunnerTitle,
+      );
+      expect(displayDeckName(legacyRunnerTitle, own, locale)).toBe(
         names[own][locale],
       );
     }

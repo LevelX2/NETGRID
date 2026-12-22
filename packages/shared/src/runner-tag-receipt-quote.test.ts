@@ -42,7 +42,7 @@ it("keeps source identity, shutdown and tap changes in the binding", () => {
       original,
     );
 });
-it("invalidates rig quotes when a conditional run pool changes while the current counter stays empty", () => {
+it("keeps the current restricted balance separate from the bound next-run pool", () => {
   const pool: CounterCreditPool = {
     kind: "restricted_credit",
     capacity: 1,
@@ -56,7 +56,7 @@ it("invalidates rig quotes when a conditional run pool changes while the current
       amount: 1,
     },
   };
-  const bind = (creditPool: CounterCreditPool) =>
+  const bind = (creditPool: CounterCreditPool, currentAmount = 0) =>
     runnerTagReceiptRigBinding([
       {
         instanceId: "deck",
@@ -64,7 +64,7 @@ it("invalidates rig quotes when a conditional run pool changes while the current
         counterDisplays: [
           {
             id: "reserve",
-            amount: 0,
+            amount: currentAmount,
             displayKind: "restricted_pool",
             label: "",
             ariaLabel: "",
@@ -74,6 +74,14 @@ it("invalidates rig quotes when a conditional run pool changes while the current
       },
     ]);
   const original = bind(pool);
+  const noRunStartQuote = { ...pool };
+  delete noRunStartQuote.runStartQuote;
+
+  expect(bind(pool, 1)).not.toBe(original);
+  expect(bind(noRunStartQuote)).not.toBe(original);
+  // One available now is not the same as zero now with one conditional credit.
+  expect(bind(noRunStartQuote, 1)).not.toBe(original);
+
   const withoutExpiry = { ...pool };
   delete withoutExpiry.expires;
   expect(bind(withoutExpiry)).not.toBe(original);
@@ -100,7 +108,7 @@ it("invalidates rig quotes when a conditional run pool changes while the current
   ).toBe(original);
 });
 
-it("binds a displayed pool mechanically after positive DTO reconstruction", () => {
+it("accepts equivalent recurring pool data with reordered fields", () => {
   const card = { instanceId: "rig-source", definitionId: 273 };
   const pool: NonNullable<CounterDisplay["creditPool"]> = {
     capacity: 2,

@@ -16,7 +16,9 @@ describe("gamebook localization contract", () => {
   it.each([undefined, null, "", "es", "EN"])(
     "falls back to English for unsupported locale %s",
     (locale) => {
-      expect(normalizeGamebookLocale(locale)).toBe("en");
+      const fallback = normalizeGamebookLocale(locale);
+      expect(fallback).toBe("en");
+      expect(gamebookMessages(fallback).title).toBe("Gamebook");
     },
   );
 
@@ -32,24 +34,33 @@ describe("gamebook localization contract", () => {
       title: "Spielprotokoll",
       setup: "Spielvorbereitung",
       draw: "zieht eine Karte",
+      drawVerb: "zieht",
       advance: "1 Fortschrittsmarker",
-      effect: "erhält 2 Credits",
+      multipleAdvance: "2 Fortschrittsmarker",
+      runnerEffect: "Runner erhält 2 Credits",
+      corpEffect: "Korp erhält 3 Credits",
     },
     {
       locale: "en" as const,
       title: "Gamebook",
       setup: "Game setup",
       draw: "draws a card",
+      drawVerb: "draws",
       advance: "1 advancement counter",
-      effect: "gains 2 credits",
+      multipleAdvance: "2 advancement counters",
+      runnerEffect: "Runner gains 2 credits",
+      corpEffect: "Corp gains 3 credits",
     },
     {
       locale: "fr" as const,
       title: "Livre de jeu",
       setup: "Préparation de la partie",
       draw: "pioche une carte",
+      drawVerb: "pioche",
       advance: "1 pion d'avancement",
-      effect: "gagne 2 crédits",
+      multipleAdvance: "2 pions d'avancement",
+      runnerEffect: "Le Runner gagne 2 crédits",
+      corpEffect: "La Corp gagne 3 crédits",
     },
   ])("provides complete dynamic copy for $locale", (expected) => {
     const messages = gamebookMessages(expected.locale);
@@ -57,10 +68,18 @@ describe("gamebook localization contract", () => {
     expect(messages.title).toBe(expected.title);
     expect(messages.setupHeading).toBe(expected.setup);
     expect(messages.draws("", [])).toContain(expected.draw);
+    const draw = messages.draws("", ["Prism Gate", "Relay"]);
+    expect(draw).toContain(expected.drawVerb);
+    expect(draw).toContain("Prism Gate");
+    expect(draw).toContain("Relay");
     expect(messages.advances("", 1, messages.unknownCard)).toContain(
       expected.advance,
     );
-    expect(messages.gainsCredits("runner", 2)).toContain(expected.effect);
+    const advance = messages.advances("", 2, "Prism Gate");
+    expect(advance).toContain(expected.multipleAdvance);
+    expect(advance).toContain("Prism Gate");
+    expect(messages.gainsCredits("runner", 2)).toContain(expected.runnerEffect);
+    expect(messages.gainsCredits("corp", 3)).toContain(expected.corpEffect);
     expect(messages.resultReason("agenda_points")).not.toBe("");
     expect(messages.unknownEvent("", "custom_event")).toContain("custom_event");
   });
