@@ -7,6 +7,7 @@ import {
 } from "./deferred-workspaces";
 import type { ComponentProps } from "react";
 
+import { AccountPanel } from "../account/AccountPanel";
 import { PublicGamesPanel } from "../games/PublicGamesPanel";
 import { RecentGamesPanel } from "../recent/RecentGamesPanel";
 
@@ -19,6 +20,7 @@ export function ActiveMatchWorkspaceArea({
   publicGamesPanelProps,
   recentGamesPanelProps,
   optionsPanelProps,
+  accountPanelProps,
 }: {
   workspace: ActiveMatchWorkspace;
   catalogPanelProps: ComponentProps<typeof CatalogPanel>;
@@ -26,6 +28,7 @@ export function ActiveMatchWorkspaceArea({
   publicGamesPanelProps: ComponentProps<typeof PublicGamesPanel>;
   recentGamesPanelProps: ComponentProps<typeof RecentGamesPanel>;
   optionsPanelProps: ComponentProps<typeof OptionsPanel>;
+  accountPanelProps: ComponentProps<typeof AccountPanel>;
 }) {
   return (
     <div
@@ -43,6 +46,9 @@ export function ActiveMatchWorkspaceArea({
         <RecentGamesPanel {...recentGamesPanelProps} />
       ) : null}
       {workspace === "options" ? <OptionsPanel {...optionsPanelProps} /> : null}
+      {workspace === "account" && accountPanelProps.accountSession.account ? (
+        <AccountPanel {...accountPanelProps} />
+      ) : null}
     </div>
   );
 }

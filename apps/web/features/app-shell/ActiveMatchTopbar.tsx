@@ -52,6 +52,7 @@ export function ActiveMatchTopbar({
   statusText,
   connection,
   workspace,
+  accountActive,
   activeMatchIsGame,
   undoPanelOpen,
   pendingUndo,
@@ -97,6 +98,7 @@ export function ActiveMatchTopbar({
   statusText: string;
   connection: ConnectionState;
   workspace: ActiveMatchWorkspace;
+  accountActive: boolean;
   activeMatchIsGame: boolean;
   undoPanelOpen: boolean;
   pendingUndo: PendingUndoState;
@@ -170,6 +172,7 @@ export function ActiveMatchTopbar({
       {practiceStatus}
       <ActiveMatchWorkspaceNav
         workspace={workspace}
+        accountActive={accountActive}
         onWorkspace={onWorkspace}
       />
       {activeMatchIsGame ? (

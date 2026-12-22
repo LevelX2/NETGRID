@@ -10,6 +10,7 @@ import {
   resetTokenFromLocation,
 } from "./account-client";
 import type { ReturnTypeOfUseAccountSession } from "./account-types";
+import type { ConfirmationDialogRequest } from "../app-shell/ConfirmationDialog";
 import { AccountEmailForm } from "./AccountEmailForm";
 import { AccountStatisticsPanel } from "./AccountStatisticsPanel";
 import { PortraitPicker } from "./PortraitPicker";
@@ -20,8 +21,10 @@ import { useProfileSections } from "./useProfileSections";
 
 export function AccountPanel({
   accountSession,
+  confirmSessionEnd,
 }: {
   accountSession: ReturnTypeOfUseAccountSession;
+  confirmSessionEnd?: (request: ConfirmationDialogRequest) => void;
 }) {
   const locale = useLocale();
   const t = useTranslations("Account.panel");
@@ -87,8 +90,25 @@ export function AccountPanel({
 
   if (accountSession.account) {
     const administration = section("administration");
-    const submitPassword = async (event: FormEvent) => {
-      event.preventDefault();
+    const requestSessionEnd = (
+      label: string,
+      perform: () => Promise<unknown>,
+    ) => {
+      if (!confirmSessionEnd) {
+        void perform();
+        return;
+      }
+      confirmSessionEnd({
+        title: label,
+        message: t("matchDisconnect"),
+        confirmLabel: label,
+        tone: "danger",
+        onConfirm: async () => {
+          await perform();
+        },
+      });
+    };
+    const submitPassword = async () => {
       if (await accountSession.changePassword(currentPassword, newPassword)) {
         setCurrentPassword("");
         setNewPassword("");
@@ -116,7 +136,9 @@ export function AccountPanel({
             <button
               className="button"
               disabled={accountSession.busy}
-              onClick={() => void accountSession.logout()}
+              onClick={() =>
+                requestSessionEnd(t("logout"), accountSession.logout)
+              }
               type="button"
             >
               {t("logout")}
@@ -184,7 +206,9 @@ export function AccountPanel({
                 <button
                   className="button"
                   disabled={accountSession.busy}
-                  onClick={() => void accountSession.revokeAll()}
+                  onClick={() =>
+                    requestSessionEnd(t("logoutAll"), accountSession.revokeAll)
+                  }
                   type="button"
                 >
                   {t("logoutAll")}
@@ -192,7 +216,10 @@ export function AccountPanel({
               </div>
               <form
                 className="accountForm"
-                onSubmit={(event) => void submitPassword(event)}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  requestSessionEnd(t("changePassword"), submitPassword);
+                }}
               >
                 <h3>{t("changePassword")}</h3>
                 <label>

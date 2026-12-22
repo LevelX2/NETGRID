@@ -99,6 +99,13 @@ niemals selbst ein Neuladen aus.
 
 ## Einstellungen, Dialoge und erneutes Laden
 
+Angemeldete Spieler öffnen ihr Profil während einer Partie über ihr Porträt
+neben „Optionen“. Der Reiter verwendet dasselbe `AccountPanel` wie die
+Startseite. „Aktives Spiel“ führt zur bestehenden Partie zurück. Gäste
+behalten die Spielnavigation ohne Profil. Bei laufender Partie verlangen
+Abmeldung, Abmeldung aller Geräte und Passwortänderung eine Bestätigung,
+weil sie die Kontositzung und damit die Spielverbindung beenden.
+
 Nach jeder Anmeldung sind alle verfügbaren Profilbereiche eingeklappt.
 `useProfileSections` merkt sich im Browser, welche Bereiche der Spieler
 geöffnet hat. Beim Wechsel der Ansicht und nach dem Neuladen gilt die Auswahl
