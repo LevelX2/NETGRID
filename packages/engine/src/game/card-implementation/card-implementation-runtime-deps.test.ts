@@ -2,6 +2,14 @@ import {
   juniperSetup,
   enterJuniper,
 } from "../../test-fixtures/juniper-samurai-fixture";
+import { createGameAfterSetup } from "../../index";
+import {
+  ONR_V1_9_19_AGENDA_OVERADVANCE_CORP_DECK,
+  ONR_V1_9_19_AGENDA_OVERADVANCE_RUNNER_DECK,
+  putCorpRootInRemote,
+  toRunnerTurn,
+} from "../../test-fixtures/mechanic-smoke-fixtures";
+import { markFortActivitySinceCorpTurnStart } from "../run/server-run-start-restrictions";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
   CardDefinition,
@@ -381,6 +389,7 @@ describe("game card implementation runtime deps root", () => {
         "cloneStateForQuote",
         "definitionFor",
         "canStartCorpHandArchiveAbility",
+        "canStartRunOnServer",
         "startCorpHandArchiveAbility",
         "corpGeneralCreditAvailability",
         "corpArchivesRootInstallOptions",
@@ -502,6 +511,43 @@ describe("game card implementation runtime deps root", () => {
         "abilityLimits",
       ].sort(),
     );
+  });
+
+  it("honors a global run-start lock without changing the state", () => {
+    const deps = createGameCardImplementationRuntimeDeps(host());
+    const gameState = createGameAfterSetup({
+      seed: "card-runtime-deps-global-run-lock",
+    });
+    expect(deps.canStartRunOnServer(gameState, "rd")).toBe(true);
+
+    gameState.runnerTurnFlags!.runLockActionsPending = 2;
+    const lockedState = structuredClone(gameState);
+    expect(deps.canStartRunOnServer(gameState, "rd")).toBe(false);
+    expect(gameState).toEqual(lockedState);
+
+    gameState.runnerTurnFlags!.runLockActionsPending = 0;
+    expect(deps.canStartRunOnServer(gameState, "rd")).toBe(true);
+  });
+
+  it("honors the selected fort restriction and permits an unrestricted fort", () => {
+    const deps = createGameCardImplementationRuntimeDeps(host());
+    const gameState = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "card-runtime-deps-run-destination",
+        runnerDeck: ONR_V1_9_19_AGENDA_OVERADVANCE_RUNNER_DECK,
+        corpDeck: ONR_V1_9_19_AGENDA_OVERADVANCE_CORP_DECK,
+      }),
+    );
+    const sourceCardId = putCorpRootInRemote(gameState, 580);
+    const source = gameState.cardInstances[sourceCardId]!;
+    source.rezzed = true;
+    source.faceup = true;
+
+    expect(deps.canStartRunOnServer(gameState, "r1")).toBe(false);
+    expect(deps.canStartRunOnServer(gameState, "hq")).toBe(true);
+
+    markFortActivitySinceCorpTurnStart(gameState, "r1");
+    expect(deps.canStartRunOnServer(gameState, "r1")).toBe(true);
   });
 
   it("keeps the CardImplementation start-run adapter semantics", () => {
