@@ -1,4 +1,4 @@
-import type { AiDecisionInput, Side } from "@netgrid/shared";
+import type { AiDecisionInput, PlayerView, Side } from "@netgrid/shared";
 import { MatchRuntimeMemory } from "./runtime/match-runtime-memory";
 import {
   STRATEGIC_INTENT_STATE_SCHEMA_VERSION,
@@ -25,6 +25,13 @@ export type StrategicIntentMemorySnapshot = {
   evidence: string[];
 };
 
+/** The part of a decision that identifies its memory. It is known before the
+ * full decision input exists. */
+export type StrategicIntentMemoryScope = Pick<
+  AiDecisionInput,
+  "side" | "profileId" | "decisionId" | "seed"
+> & { playerView: Pick<PlayerView, "winner" | "stateVersion"> };
+
 type StrategicIntentInputMetadata = {
   ownDeckStrategyProfile?: {
     deckId?: string;
@@ -35,7 +42,7 @@ const strategicIntentMemoryByKey =
   new MatchRuntimeMemory<StrategicIntentMemorySnapshot>();
 
 export function getStrategicIntentMemorySnapshot(
-  input: AiDecisionInput,
+  input: StrategicIntentMemoryScope,
   deckSnapshotId?: string,
 ): StrategicIntentMemorySnapshot | undefined {
   const key = strategicIntentMemoryKey(input, deckSnapshotId);
@@ -99,7 +106,7 @@ export function resetStrategicIntentMemory(): void {
 }
 
 export function restoreStrategicIntentMemorySnapshot(
-  input: AiDecisionInput,
+  input: StrategicIntentMemoryScope,
   snapshot: StrategicIntentMemorySnapshot | undefined,
   deckSnapshotId?: string,
 ): void {
@@ -191,7 +198,7 @@ function nextTtl(
 }
 
 function strategicIntentMemoryKey(
-  input: AiDecisionInput,
+  input: StrategicIntentMemoryScope,
   deckSnapshotId?: string,
 ): string {
   return [
@@ -202,13 +209,18 @@ function strategicIntentMemoryKey(
   ].join(":");
 }
 
-function strategicIntentMemoryContextId(input: AiDecisionInput): string {
+function strategicIntentMemoryContextId(
+  input: StrategicIntentMemoryScope,
+): string {
   const [decisionScope] = input.decisionId.split(":");
   if (decisionScope && decisionScope.length > 0) return decisionScope;
   return input.seed;
 }
 
-function deckId(input: AiDecisionInput, deckSnapshotId?: string): string {
+function deckId(
+  input: StrategicIntentMemoryScope,
+  deckSnapshotId?: string,
+): string {
   if (deckSnapshotId) return deckSnapshotId;
   return (
     (input as StrategicIntentInputMetadata).ownDeckStrategyProfile?.deckId ??

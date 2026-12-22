@@ -62,6 +62,12 @@ export {
   buildAiDecisionInput,
   selectAiDecisionSideForState,
 } from "./runtime/ai-decision-input";
+export {
+  createAiDecisionInputJob,
+  runAiDecisionInputJob,
+  type AiDecisionInputJob,
+  type AiDecisionInputJobOptions,
+} from "./runtime/ai-decision-input-job";
 export { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 export { withDecisionLocalCorpPunishRouteQuotes } from "./corp/punish/punish-route-quote-input";
 export {
