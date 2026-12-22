@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { generatedCardImagePreview } from "@netgrid/card-images/generated-preview";
 import { ManagedCardImageRuntimeError } from "@netgrid/card-images/runtime";
 import { NextResponse } from "next/server";
+import { GENERATED_PREVIEW_CACHE_DIR } from "../../../../server/card-image-runtime";
 import { GENERATED_CARD_IMAGE_PREVIEW_VERSION } from "../../../card-image-manifest";
 import {
   lookupCardImage,
@@ -71,6 +72,7 @@ export async function GET(
           image.absolutePath,
           validators.etag,
           previewVariant,
+          GENERATED_PREVIEW_CACHE_DIR,
         )
       : await readFile(image.absolutePath);
     headers.set("Content-Length", String(body.byteLength));
