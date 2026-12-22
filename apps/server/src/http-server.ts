@@ -210,7 +210,7 @@ import {
 } from "@netgrid/card-images";
 import { resolveServerRuntimePaths } from "./runtime-paths";
 
-export const WEBSOCKET_COMPRESSION_THRESHOLD_BYTES = 1024;
+const WEBSOCKET_COMPRESSION_THRESHOLD_BYTES = 1024;
 
 const MAINTENANCE_ANALYSIS_BUNDLE_ROUTE =
   /^\/api\/storage\/maintenance\/analysis\/matches\/([^/]+)\/bundle$/;
@@ -300,6 +300,7 @@ export type NetgridServerHandle = {
 };
 
 export type NetgridServerOptions = {
+  websocketViewCompression?: boolean;
   issueReporter?: IssueReporter | undefined;
   invitationMailer?: InvitationMailer | undefined;
   accountMailer?: AccountMailConfig | undefined;
@@ -379,6 +380,7 @@ export class NetgridRealtimeServer {
     private readonly updates?: UpdateChannel,
     private readonly beta?: BetaTransport,
     private readonly betaStatistics?: AccountMatchStatisticsService,
+    private readonly websocketViewCompression = false,
   ) {}
 
   private scheduleLobbyTimeout(
@@ -464,14 +466,15 @@ export class NetgridRealtimeServer {
     this.wss = new WebSocketServer({
       server,
       path: "/ws",
-      // Game views are repetitive JSON. Compress each larger message on its
-      // own, so idle sockets keep no compression window in memory.
-      perMessageDeflate: {
-        threshold: WEBSOCKET_COMPRESSION_THRESHOLD_BYTES,
-        serverNoContextTakeover: true,
-        clientNoContextTakeover: true,
-        zlibDeflateOptions: { level: 4 },
-      },
+      perMessageDeflate: this.websocketViewCompression
+        ? {
+            threshold: WEBSOCKET_COMPRESSION_THRESHOLD_BYTES,
+            serverNoContextTakeover: true,
+            clientNoContextTakeover: true,
+            concurrencyLimit: 4,
+            zlibDeflateOptions: { level: 4 },
+          }
+        : false,
       verifyClient: (info, done) => {
         if (this.updates?.held()) return done(false, 503, "update_preparing");
         const origin = info.origin || info.req.headers.origin;
@@ -1473,9 +1476,17 @@ export class NetgridRealtimeServer {
     if (delta && candidate) {
       const current = JSON.stringify(delta);
       const replacement = JSON.stringify(candidate);
-      socket.send(Buffer.byteLength(replacement) < Buffer.byteLength(current) ? replacement : current);
+      sendViewJson(
+        socket,
+        Buffer.byteLength(replacement) < Buffer.byteLength(current)
+          ? replacement
+          : current,
+      );
     } else {
-      send(socket, delta ?? { type: "state_update", payload: sidePayload });
+      sendViewJson(
+        socket,
+        JSON.stringify(delta ?? { type: "state_update", payload: sidePayload }),
+      );
     }
     if (optedIn) this.viewDeltaBases.set(socket, structuredClone(sidePayload));
     const cursor = matchChronicleCursor(sidePayload);
@@ -1907,6 +1918,7 @@ export function createNetgridHttpServer(
     updates,
     beta,
     accountStatistics,
+    options.websocketViewCompression,
   );
   const server = createServer((request, response) => {
     if (!httpDrain.accept(request, response)) return;
@@ -2029,6 +2041,9 @@ export async function startNetgridServer(
     accountMailer,
     issueReporter,
     enableConfiguredPrivateDiagnostics:true,
+    websocketViewCompression:
+      deploymentConfig.profile === "private_internet" &&
+      process.env.NETGRID_WS_VIEW_COMPRESSION === "1",
     accountAuth: options.accountAuth ?? createConfiguredAccountAuth(),
     accountDecks,
     accountMatchStartPreferences:
@@ -7063,7 +7078,15 @@ function isLobbyPayload(payload: ServicePayload): payload is LobbyPayload {
 
 function send(socket: WebSocket | undefined, message: ServerWsMessage): void {
   if (!socket || socket.readyState !== WebSocket.OPEN) return;
-  socket.send(JSON.stringify(message));
+  socket.send(JSON.stringify(message), { compress: false });
+}
+
+function sendViewJson(socket: WebSocket, json: string): void {
+  socket.send(json, {
+    compress:
+      socket.extensions === "permessage-deflate" &&
+      Buffer.byteLength(json) >= WEBSOCKET_COMPRESSION_THRESHOLD_BYTES,
+  });
 }
 
 function sendUserError(

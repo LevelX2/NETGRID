@@ -512,6 +512,7 @@ export function recommendationForRunTarget(params: {
 }
 
 export function runnerRunTargetFundingNeed(params: {
+  startActionFundingGap?: number;
   routeQuote: NonNullable<RunnerRunTargetEvaluation["routeQuote"]>;
   prerunReserveQuote: NonNullable<
     RunnerRunTargetEvaluation["prerunReserveQuote"]
@@ -521,6 +522,7 @@ export function runnerRunTargetFundingNeed(params: {
   consumeCurrentGoalReserve: boolean;
   boundPostRunReserve?: number;
 }): RunnerRunTargetFundingNeed {
+  const startActionFundingGap = params.startActionFundingGap ?? 0;
   const routeFundingGap = Math.max(0, params.routeQuote.fundingGap ?? 0);
   const liquidCreditsSpent =
     params.creditsAfterRun <
@@ -553,11 +555,12 @@ export function runnerRunTargetFundingNeed(params: {
   );
   return {
     reason:
-      routeFundingGap > 0
+      startActionFundingGap > 0 || routeFundingGap > 0
         ? "route_funding_gap"
         : postRunFloorGap > 0
           ? "post_run_floor_gap"
           : "none",
+    ...(startActionFundingGap > 0 ? { startActionFundingGap } : {}),
     routeFundingGap,
     postRunFloorGap,
     protectedLiquidReserve,

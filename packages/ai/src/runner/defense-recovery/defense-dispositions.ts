@@ -17,6 +17,7 @@ import { runnerDrawTaxLiabilityProjection } from "../../runtime/runner-draw-tax-
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
 import { runnerNextCorpTurnThreat } from "./next-corp-turn-punish";
 import { sanitizeRunnerTagActionQuote } from "../../actions/runner-tag-receipt-quote";
+import { runnerCoveredRunQuotaRemovalActionIds } from "./run-quota-removal";
 
 export function runnerDefenseSupportDispositions(
   defense: RunnerDefenseSignals,
@@ -274,13 +275,13 @@ export function runnerDefenseSafetyDispositions(params: {
     add(candidate.actionId, "runner.defense_and_recovery",
       "runner_cyber_psychosis_removal_would_sacrifice_necessary_hardware");
   }
-  if (
+  const prioritizeTagClear =
     signals.activeTags > 0 &&
     (signals.tagClearFundingNeed !== undefined ||
       candidates.some(
         (candidate) => candidate.semanticActionType === "tag.remove",
-      ))
-  ) {
+      ));
+  if (prioritizeTagClear) {
     for (const candidate of candidates) {
       if (
         candidate.semanticActionType !== "counter.remove_trace_tag" &&
@@ -292,6 +293,18 @@ export function runnerDefenseSafetyDispositions(params: {
         candidate.actionId,
         "runner.defense_and_recovery",
         "runner_persistent_hazard_counter_deferred_until_active_tag_removed",
+      );
+    }
+  }
+  if (!prioritizeTagClear) {
+    const handBufferCandidates = candidates.filter(candidate =>
+      signals.handBufferActionIds?.includes(candidate.actionId));
+    for (const actionId of runnerCoveredRunQuotaRemovalActionIds(input, handBufferCandidates)) {
+      if (alreadyClassifiedActionIds.has(actionId)) continue;
+      add(
+        actionId,
+        "runner.defense_and_recovery",
+        "runner_run_quota_removal_deferred_with_nonlethal_quota_and_ordinary_route",
       );
     }
   }

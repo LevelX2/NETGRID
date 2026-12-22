@@ -15,8 +15,7 @@ export const LOCALIZED_DE_IMAGE_DIR = path.join(
   "de",
 );
 
-// Only packaged servers keep rendered variants on disk. Development renders
-// them from the working tree and keeps the bounded in-memory cache.
+// The release keeps only bounded, reproducible non-personal derivatives.
 export const GENERATED_PREVIEW_CACHE_DIR =
   process.env.NETGRID_RUNTIME_PROFILE === "release"
     ? path.join(resolveNetgridDataRoot(), "runtime", "card-image-previews")

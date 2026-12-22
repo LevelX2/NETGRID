@@ -824,6 +824,15 @@ normale Zugriff erhalten. Ein unbedingter Entzug ersetzt ihn auch dann. Beide
 Fälle teilen dieselbe Central-Projektion; fehlende oder widersprüchliche
 Effektmengen scheitern sichtbar, statt einen Zugriffswert zu erfinden.
 
+Die Kosten der konkreten Run-Startaktion fallen vor dem Runpfad an. Ein
+fehlender liquider Startcredit bleibt als eigener Bedarf erhalten, auch wenn
+der Pfad nach bezahltem Start garantiert und kostenlos wäre. Erst während eines Runs verfügbare
+Runmittel oder der auf null begrenzte Zahlungsmittelrest finanzieren den
+Start nicht. Eine gültige gebundene Engine-Vorauszahlungsquote behält ihren
+eigenen Vertrag. Der Remote-Owner bietet den unterfinanzierten Kopf nicht
+direkt an; Economy kann den konkreten Bedarf für denselben Remote-Parent
+decken. Vor dem Run werden aktuelle Aktion, Preis und Zahlung neu gebunden.
+
 Die terminale Finanzierung eines vollständig bekannten Remote-Pfads zertifiziert
 die gesamte gebundene Route erneut mit deren garantiertem liquiden Budget und
 verbleibendem Run-Klick. Eine am ersten unbezahlbaren ICE oder an dessen erster
@@ -1921,6 +1930,17 @@ LegalAction wird neu materialisiert; alte Suchoptionen werden nicht
 übernommen. Coverage prüft installierte Hardware als Aktionspreis bereits
 bei der Aufnahme einer Ziehroute über die gemeinsame Economy-Bewertung.
 Eine nützliche Ziehwirkung überstimmt keinen dort abgelehnten Verkauf.
+
+Eine bereits gewählte Coverage-Direktsuche aus dem Stack behält auch dann
+ihren ursprünglichen Root und Executor, wenn das Zahlungsfenster neben
+der zahlbaren Fortsetzung noch optionalen Bank-Support enthält. Nur die
+aktuelle Fortsetzungsaktion mit der exakt gebundenen Quelle und
+Zieldefinition wird erneut angeboten; anschließend bindet die reguläre
+Engine-Suchwahl den legitimen Treffer. Bei einer für den Defense-Handpuffer
+gebundenen Ziehaktion darf Economy den optionalen Bank-Support ausführen.
+Die Defense-Instanz bleibt dabei als suspendierter Besitzer erhalten, bis
+die exakte Engine-Fortsetzung wieder unter ihr ausgeführt wird.
+
 Die Startzugreihenfolge erkennt Territoriumsunterhalt und private
 F&E-Einsicht an ihren kanonischen Effekten. Garantiertes Einkommen bleibt
 vorrangig; die Einsicht darf vor der optionalen Unterhaltswahl liegen,
@@ -4507,6 +4527,33 @@ aktueller Zustandsversion gesperrt.
 Normale Tag-Clear-, Hazard-Counter- und Reaktionsreserve-Finanzierung verlangt
 die gemeinsame garantierte, sofortige, positive allgemeine Liquiditätsprojektion.
 Eine Action-ID im Bedarf allein ersetzt diesen Nachweis nicht.
+
+Beim Run-Quota-Statusmarker klassifiziert Defense bei jedem aktuellen Angebot ein
+nativ und aktuell an das eigene Programm, die Markerquelle und den
+Klickpreis gebundenes Entfernen auch dann, wenn es nicht zur Auswahl kommt.
+Ist der bekannte Quota-Schaden mit dem sichtbaren Grip überlebbar und ein
+reguläres Ziehen oder ein Run angeboten, bleibt der irreversible
+Programmtrash unabhängig von der verbleibenden Klickzahl zurückgestellt.
+Eine durch einen tatsächlichen Run bereits erfüllte aktuelle Quote erzeugt
+am Zugende keinen Schadensbedarf, auch bei leerem Grip. Die native Prüfung
+verfolgt diesen Fall vom Runversuch bis zum schadensfreien Engine-Zugende.
+Bei noch offener Quote kann auch eine bereits von Defense bewertete aktuelle
+Basisziehroute den Schaden abdecken. Dafür müssen ihre unmittelbar
+garantierte Nettohandänderung und ihre vollständig bezahlbaren aktuellen
+Klick- und Creditkosten ohne weitere Zusatzkosten das Überleben bis zum
+Zugende belegen. Ein bloß legales Ziehangebot
+genügt nicht. Die native Gegenprobe bei leerem Grip erhält mit einem echten
+Draw das Programm und überlebt die Quotenauflösung; der direkte Verzicht
+endet dagegen tödlich. Ohne solchen Nachweis bleibt die bisherige letale
+Programmaufgabe erhalten.
+Das gilt auch bei verbliebenen Tags ohne
+angebotene oder gebunden finanzierbare Tag-Entfernung. Die bestehende
+letale Rettung bei leerem Grip ohne solche Angebote bleibt weiterhin eine
+Defense-Route; ein ungebundenes Entfernungsangebot wird nicht klassifiziert.
+Die native Netzpsychose-Prüfung variiert einen, zwei und vier verbleibende
+Klicks und erhält den echten letalen Rettungsfall. Die begrenzten
+Z17-Originalproben sichern die Fälle mit zwei und vier Klicks sowie ihre
+Engine-Fortsetzung und das Replay, ohne die Engine-Regel zu ändern.
 
 Der Defense-Owner bewertet Tag-and-Bag für den nächsten Corp-Zug aus dem
 aktuellen HQ-Gedächtnis und der weiterhin bekannten obersten R&D-Karte für

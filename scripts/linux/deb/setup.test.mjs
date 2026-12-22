@@ -108,8 +108,7 @@ test("nginx preserves the proxy contract, without fixed domains or unauthenticat
   assert.match(config, /proxy_set_header Upgrade \$netgrid_pkg_ws_upgrade/);
   assert.match(config, /location \/ \{\s+auth_request \/_netgrid_session;/);
   assert.match(config, /proxy_set_header X-Forwarded-For \$remote_addr/);
-  assert.match(config, /^    gzip on;$/m);
-  assert.match(config, /gzip_types [^;]*application\/json/);
+  assert.doesNotMatch(config, /gzip_types [^;]*application\/json/);
   // The package shares port 443 with foreign virtual hosts. On older nginx
   // versions an http2 listener would switch the protocol for them as well.
   assert.doesNotMatch(config, /http2/);

@@ -1,3 +1,4 @@
+import { currentPayOrEndRunEncounterFacts } from "../../actions/current-pay-or-end-run-encounter-facts";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import {
   runnerGeneralCreditsAfterCompletedPath,
@@ -16,7 +17,6 @@ import { actionMatchesCurrentDecision } from "../../actions/current-legal-action
 import { delayedInstallAbilityForAction } from "../../actions/delayed-install-action";
 import {
   breakSubroutineIndexesForAction,
-  parseSubroutineIndexes,
 } from "../../runtime/subroutine-indexes";
 import { pumpStrengthAmountForAction } from "../../runtime/encounter-action";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
@@ -24,7 +24,6 @@ import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import {
   currentEncounteredIceCard,
   currentEncounterRequiresFullBreak,
-  currentEncounterUnbrokenSubroutineIndexes,
   currentEncounterCompleteSubroutineIndexes,
   currentRunRemainingIce,
 } from "../../runtime/current-encounter";
@@ -77,56 +76,12 @@ export function pureEndRunEncounterPayment(
     Number(continuation.payload?.encounterFullBreakDamage ?? 0) > 0
   )
     return undefined;
-  const ice = currentEncounteredIceCard(input);
-  if (!ice?.effectiveRunQuote) return undefined;
-  const unbroken = currentEncounterCompleteSubroutineIndexes(input);
-  if (!unbroken) return undefined;
-  const subroutines = ice.effectiveRunQuote.subroutines.filter((_, i) =>
-    unbroken.has(i),
-  );
-  if (
-    subroutines.length === 0 ||
-    subroutines.some(
-      (s) =>
-        !isVisibleHardEndRunSubroutine(s) && !isVisiblePayEndRunSubroutine(s),
-    )
-  )
-    return undefined;
   if (action.type === "continue_run") {
-    const next = currentEncounterUnbrokenSubroutineIndexes(input);
-    const nextSubroutines = ice.effectiveRunQuote.subroutines.filter((_, i) =>
-      next.has(i),
-    );
-    const indexes = parseSubroutineIndexes(action.payOrEndRunSubroutineIndexes);
-    const cost = subroutines.reduce((sum, s) => sum + (s.amount ?? 0), 0);
-    const immediateCost = nextSubroutines.reduce(
-      (sum, s) => sum + (s.amount ?? 0),
-      0,
-    );
-    if (
-      currentEncounterRequiresFullBreak(input) ||
-      action.choiceRequirements?.length ||
-      action.payload?.encounterContinue !== true ||
-      action.payload?.encounterWillEndRun !== false ||
-      nextSubroutines.some((s) => !isVisiblePayEndRunSubroutine(s)) ||
-      indexes.size !== next.size ||
-      [...next].some((index) => !indexes.has(index)) ||
-      [...next]
-        .sort((a, b) => a - b)
-        .some(
-          (index, position) =>
-            action.payOrEndRunSubroutineIndexes?.[position] !== index,
-        ) ||
-      action.payload?.unbrokenSubroutineCount !== next.size ||
-      !Number.isSafeInteger(cost) ||
-      cost <= 0 ||
-      action.payload?.payOrEndRunSubroutinePayment !== immediateCost ||
-      Number(action.payload?.payOrTrashProgramSubroutinePayment ?? 0) !== 0 ||
-      nonNegativeActionCreditCost(action) !== immediateCost
-    )
-      return undefined;
-    if (subroutines.some(isVisibleHardEndRunSubroutine))
-      return completeEncounterAfterFixedPayment(input, action, next);
+    const facts = currentPayOrEndRunEncounterFacts(input, action);
+    if (!facts) return undefined;
+    if (facts.hasLaterHardEndRun)
+      return completeEncounterAfterFixedPayment(input, action, facts.currentSubroutineIndexes);
+    const cost = facts.encounterCost;
     const payment = spendRunnerEncounterActionCost({
       input,
       action,
@@ -144,6 +99,21 @@ export function pureEndRunEncounterPayment(
       budget: runnerRunPathCreditBudgetAfterEncounter(payment.budget),
     };
   }
+  const ice = currentEncounteredIceCard(input);
+  if (!ice?.effectiveRunQuote) return undefined;
+  const unbroken = currentEncounterCompleteSubroutineIndexes(input);
+  if (!unbroken) return undefined;
+  const subroutines = ice.effectiveRunQuote.subroutines.filter((_, i) =>
+    unbroken.has(i),
+  );
+  if (
+    subroutines.length === 0 ||
+    subroutines.some(
+      (s) =>
+        !isVisibleHardEndRunSubroutine(s) && !isVisiblePayEndRunSubroutine(s),
+    )
+  )
+    return undefined;
   const normalMixedPayment =
     subroutines.some(isVisiblePayEndRunSubroutine) &&
     (action.type === "pump_breaker" || action.type === "break_subroutine") &&

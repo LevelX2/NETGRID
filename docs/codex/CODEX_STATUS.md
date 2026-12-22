@@ -31,17 +31,54 @@ sie den geprüften `main`-Stand regulär nach `origin/main` und bindet den
 Auftrag an den verifizierten GitHub-Commit. Erfolgreiche Starts bleiben
 erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
 
-Die erste lokale Abnahme des Zufall-12-Patches ist abgeschlossen: gebundene
-Coverage-Ziehfortsetzung, Hardwarekostenprüfung vor Ziehzulassung,
-Startzugquellen und explizit unbekannte Wirkung einer Rez-Sortenwahl.
-Commit `e7dd7a92cf` ist mit 84 gezielten Tests, begrenzter strikter
-Typprüfung und Strukturprüfungen abgenommen und auf GitHub verfügbar.
-Zehn der zwölf Originalfehlstarts sind regulär nachgespielt und gewertet.
-Nur `b6-r3-c6` und `b9-r3-c1` bleiben beim bestehenden
-[Dot-Auftrag](https://chatgpt.com/space/page_8c0577d49ca88191b24fe00f6f6abee7)
-als Nacharbeit auf P2 offen. Erfolgreiche Starts werden nicht wiederholt.
-Der datierte lokale Betreuungsbericht liegt unter
-`docs/Berichte/Decklabor/Betreuung/2026-12-22/Bericht.md`.
+Die sieben Dot-Laborrückgaben vom 22.12.2026 sind lokal geprüft. Vier
+unterschiedliche Patches für fünf Aufträge sind mit 223 gezielten Tests,
+begrenzter strikter Typprüfung und Strukturprüfungen lokal nach `main`
+übernommen: `a2b7c57ca3` (Build 12685). Der gemeinsame Z17-Patch ist
+einmal enthalten. Von sechs gezielten Nachspielen endeten vier regulär
+mit bestätigtem Replay und vollständiger Messung; sie sind einmalig gewertet.
+Damit sind alle zwölf Zufall-12-Originalfehlstarts sowie die Fälle aus
+Zufall 15 und gegen Korp Master abgeschlossen. Erfolgreiche Starts wurden
+nicht wiederholt; laufende Laborserien bleiben gebunden.
+
+Musterlabor und beide Z17-Originalstarts sind anschließend ursächlich
+geklärt und abgeschlossen. Die Musterlabor-Regression hatte einen bereits
+öffentlich aufgelösten Zufallsbrecher fälschlich als unaufgelöst vorausgesetzt.
+Der korrigierte native Gegenfall und eine kontrollierte A/B-Probe an der
+Originalstellung sichern die Wechselwirkung mit dem Korp-Master-Fix.
+Im Runner-Quotenpfad berücksichtigen die Coverage-Entscheidungen nun alle
+Restklickzahlen, eine tatsächlich schon erfüllte Quote und nachgewiesenen
+rechtzeitigen Handschutz durch einen bezahlbaren garantierten Basisdraw.
+Die letale Programmaufgabe ohne gewöhnliche Rettungsroute bleibt erhalten.
+
+Die geprüften Fixes sind lokal in `main`: `ea5fed7f6d`, `4e37d663c6` und
+`1e387f0337`. 19 gezielte Tests in vier Dateien, strikte begrenzte Typprüfung
+(fünf Wurzeln, 3.747 Quellen, null Fehler), Strukturprüfungen und native
+Originalstellungsproben bestanden. Redline endete nach 133, Musterlabor nach
+293 und Skivviss nach 189 Aktionen regulär mit bestätigtem Replay. Alle drei
+Ergebnisse sind revisionsübergreifend jeweils genau einmal gewertet und
+enthalten Messzüge beider Seiten; SQLite-Integrität ist geprüft. Zwischen-
+abbrüche bei Skivviss 139 und 174 wurden nicht gewertet. Erfolgreiche Partien
+und laufende Laborserien blieben unverändert. Kein Push oder Deployment.
+Die drei bestehenden Dot-Seiten und Listeneinträge sind lokal abgenommen.
+
+Auch Lockdown ist abgeschlossen. Dot-V4 ersetzt die zyklische Abhängigkeit
+der Zugprojektion auf die Run-Window-Planökonomie durch gemeinsame aktuelle
+Actions-Zahlungsfakten. Der lokal geprüfte Fix `85b88ef44b` ist in `main`.
+19 gezielte Tests in drei Dateien, begrenzte strikte Typprüfung (vier Wurzeln,
+3.738 Quellen, null Fehler) und alle drei Strukturgates bestanden; keine
+Runtime- oder Typezyklen. An der exakten Originalstellung 138 zahlt die KI
+einen Credit aus dem Run-Pool (8 auf 7), ohne allgemeine Credits zu verbrauchen;
+Engine-Fortsetzung und Replay sind bestätigt. Nur die noch offene Fehlpartie
+wurde anschließend nachgespielt: reguläres Ende nach 148 Aktionen,
+`fnv1a:4d7ad5c1`, Replay gültig, 20 Messzüge, genau einmal gewertet.
+Erfolgreiche Partien blieben unverändert. Kein Push oder Deployment.
+Damit sind alle sieben Dot-Laboraufträge vom 22.12.2026 lokal abgenommen;
+Lockdown-Seite und Listeneintrag sind abgeschlossen. Abnahme und Nachweise stehen lokal unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-22/Rueckgaben-Abnahme/Bericht.md`
+und den Abschlussberichten `Ursachen/Bericht.md` sowie `Lockdown/Bericht.md`
+im selben Ordner. Alte Laboraufträge können weiterhin `review` melden;
+maßgeblich für offene Starts ist der revisionsübergreifende Erfolgsabgleich.
 
 ## Lernende Corporation
 
