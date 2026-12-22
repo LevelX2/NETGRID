@@ -295,6 +295,17 @@ describe("internet beta player admission policy", () => {
     ).toThrow(RangeError);
   });
 
+  it("rejects incomplete access rules even in snapshots predating the AI switch", () => {
+    const snapshot = fixture().beta.snapshot();
+    const { aiVsAiOpen: _, newMatchesOpen: __, ...settings } = snapshot.settings;
+    expect(
+      () =>
+        new BetaPlayerAdmission({
+          snapshot: { ...snapshot, settings: settings as BetaAdmissionSettings },
+        }),
+    ).toThrow(RangeError);
+  });
+
   it("claims both human players atomically and exempts their ongoing match from inactivity", () => {
     const { beta, advance } = fixture();
     enter(beta, "player-one");

@@ -536,6 +536,7 @@ try {
   assert.equal(created.status, 201);
   const { matchId, hostSessionToken } = await created.json();
   let matchVersion = 0;
+  let stateVersion = 0;
   for (let step = 0; step < 6; step++) {
     const response = await post(
       "matches/" + matchId + "/ai-advance",
@@ -548,6 +549,8 @@ try {
     assert.equal(ok, true);
     assert.ok(requesterPayload.matchVersion > matchVersion);
     matchVersion = requesterPayload.matchVersion;
+    assert.ok(requesterPayload.playerView.stateVersion > stateVersion);
+    stateVersion = requesterPayload.playerView.stateVersion;
   }
   assert.ok(
     statSync(path.join(data, "runtime/multiplayer/netgrid.sqlite")).size > 0,
@@ -560,7 +563,11 @@ try {
   assert.equal(storage(restored, "inspect").ok, true);
   assert.equal(info.updateProtocol, 1);
   const probe = storage(restored, "update-probe");
-  assert.ok(probe.matches.some((match) => match.id === matchId));
+  const restoredMatch = probe.matches.find((match) => match.id === matchId);
+  assert.ok(restoredMatch);
+  assert.equal(restoredMatch.mode, "ai_vs_ai");
+  assert.equal(restoredMatch.version, stateVersion);
+  assert.equal(restoredMatch.matchVersion, matchVersion);
   assert.ok(probe.matches.every((match) => match.compatible));
   const pause = Date.now();
   assert.equal(

@@ -146,8 +146,11 @@ export class BetaPlayerAdmission {
   ) {
     this.now = options.now ?? Date.now;
     const saved = options.snapshot;
-    // Snapshots written before a setting existed keep its default.
-    this.policy = { ...DEFAULT_BETA_ADMISSION_SETTINGS, ...saved?.settings };
+    // Only the AI switch can be absent in an older version 1 snapshot.
+    this.policy = Object.assign(
+      { aiVsAiOpen: DEFAULT_BETA_ADMISSION_SETTINGS.aiVsAiOpen },
+      saved ? saved.settings : DEFAULT_BETA_ADMISSION_SETTINGS,
+    );
     validateBetaAdmissionSettings(this.policy);
     const now = this.clock();
     if (saved) {
