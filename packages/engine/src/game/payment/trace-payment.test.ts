@@ -1,3 +1,7 @@
+import {
+  chooseTraceAmount,
+  manhuntTraceChoice,
+} from "../../../../../tests/fixtures/trace-choice";
 import { describe, expect, it, vi } from "vitest";
 import type {
   CardDefinitionId,
@@ -23,6 +27,28 @@ import {
 } from "./runner-trace-payment";
 
 describe("trace payment pools", () => {
+  it.each(["modern_open", "classic_blind", "classic_blind_corp_ties"] as const)(
+    "consumes actual pool credits when resolving a native %s trace",
+    (profile) => {
+      const start = manhuntTraceChoice(profile);
+      const corpCredits = start.corp.credits;
+      const runnerCredits = start.runner.credits;
+      const corpBid = 2;
+      const runnerBid = profile === "modern_open" ? 1 : 0;
+
+      const afterCorp = chooseTraceAmount(start, corpBid);
+      expect(afterCorp.pendingChoice?.side).toBe("runner");
+      expect(afterCorp.corp.credits).toBe(
+        corpCredits - (profile === "modern_open" ? corpBid : 0),
+      );
+      expect(afterCorp.runner.credits).toBe(runnerCredits);
+
+      const resolved = chooseTraceAmount(afterCorp, runnerBid);
+      expect(resolved.corp.credits).toBe(corpCredits - corpBid);
+      expect(resolved.runner.credits).toBe(runnerCredits - runnerBid);
+    },
+  );
+
   it.each([0, 1, 3])(
     "bounds Modern Open Link payments by the remaining run budget after %s spent",
     (spent) => {
