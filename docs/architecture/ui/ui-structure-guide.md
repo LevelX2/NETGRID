@@ -1217,6 +1217,12 @@ den Spielflächen an. Passt er unter dem Link nicht vollständig ins Fenster,
 öffnet er sich darüber oder seitlich. Die Chronik misst nach dem Laden des
 Bildes und bei Größenänderungen erneut. Zu hohe Kartenbilder verkleinert
 sie proportional, lange Textinhalte lassen sich im Tooltip scrollen.
+Die isolierte Firefox-Regression `tests/e2e/chronicle-tooltip-interactions.spec.ts`
+prüft die echten Chronik- und Replay-Komponenten mit Hover, Wechsel in den
+Tooltip, Tastaturfokus und Blur, Lade-/Fehlerzuständen sowie einem separaten
+Auslöserdokument. Redigierte Identitäten öffnen auch mit vorhandenen
+Katalogdetails keine Vorschau. Die Bildgrößen- und Randfälle prüft ergänzend
+`tests/e2e/card-tooltip-scale.spec.ts`.
 
 Der Deckeditor rendert Karten-Tooltips über ein Portal auf `document.body`,
 damit Stapel und scrollende Listen sie nicht verdecken. Doppelklick oder
