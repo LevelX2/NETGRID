@@ -4,7 +4,7 @@ import {
   type RulesFormatId,
   type LobbyOptions,
 } from "@netgrid/shared";
-import { guestMatchSetupSettings } from "./match-setup-form";
+import { availablePlayMode, guestMatchSetupSettings } from "./match-setup-form";
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl/react";
@@ -77,11 +77,9 @@ export function useMatchSetup({
   const mode = practice ? "host" : selectedMode;
   const [recoveryTabSelected, setRecoveryTabSelected] = useState(false);
   const [selectedPlayMode, setPlayMode] = useState<PlayMode>("human_vs_human");
-  // A stored AI-vs-AI choice must not survive the server switching it off.
-  const playMode =
-    practice || (selectedPlayMode === "ai_vs_ai" && !aiVsAiOpen)
-      ? "human_vs_ai"
-      : selectedPlayMode;
+  const playMode = practice
+    ? "human_vs_ai"
+    : availablePlayMode(selectedPlayMode, aiVsAiOpen);
   const [humanSideSelection, setHumanSideSelection] =
     useState<HumanSideSelection>("random");
   const [humanAiSideSelection, setHumanAiSideSelection] =

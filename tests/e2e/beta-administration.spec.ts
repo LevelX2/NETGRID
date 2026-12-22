@@ -191,12 +191,16 @@ for (const [locale, messages, width] of [
       await expect(row).toContainText(t.filters.outside);
       expect(writes.at(-1)).toEqual({ action: "release", accountId: "a" });
       await page.getByLabel(t.settings.limit).fill("21");
+      const aiSwitch = page.getByLabel(t.settings.aiVsAiOpen, { exact: true });
+      await expect(aiSwitch).toBeChecked();
+      await aiSwitch.uncheck();
       await page.getByRole("button", { name: t.saveSettings }).click();
       await expect(page.getByText(t.messages.saved)).toBeVisible();
       expect(writes.at(-1)).toEqual({
         action: "configure",
-        settings: { limit: 21 },
+        settings: { limit: 21, aiVsAiOpen: false },
       });
+      await expect(aiSwitch).not.toBeChecked();
       await page.getByLabel(t.announcement.text).fill("Private fixture notice");
       await page.getByLabel(t.announcement.important).check();
       await page.getByRole("button", { name: t.announcement.save }).click();
