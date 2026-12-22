@@ -59,7 +59,7 @@ function decisionInput(params: {
     eventTail: [],
     legalActions: [],
     difficulty: "normal",
-    seed: "runner-search-coverage-need-test",
+    variationKey: "runner-search-coverage-need-test",
     decisionId: "runner-search-coverage-need-test",
     actionNumber: 1,
     profileId: "test-profile",

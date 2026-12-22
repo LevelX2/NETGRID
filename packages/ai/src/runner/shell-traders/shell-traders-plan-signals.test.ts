@@ -492,7 +492,7 @@ function runnerInput(
     eventTail: [],
     legalActions,
     difficulty: "normal",
-    seed: "shell-traders-plan-signals",
+    variationKey: "shell-traders-plan-signals",
     decisionId: "decision-shell-traders",
     actionNumber: 1,
     profileId: "runner-ai-v0.9-normal",

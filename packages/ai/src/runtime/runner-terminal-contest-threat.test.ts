@@ -124,7 +124,6 @@ describe("runnerTerminalContestThreat", () => {
         stateVersionBefore: 4,
         stateVersionAfter: 5,
         turnSerial: 2,
-        stateHashAfter: "fnv1a:corp-score-remote-1",
         publicPayload: {
           actor: "corp",
           actionType: "score_agenda",

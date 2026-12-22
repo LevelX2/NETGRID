@@ -1172,7 +1172,7 @@ function corpInput(params: {
     eventTail: [],
     legalActions: params.actions,
     difficulty: "normal",
-    seed: "score-conversion-test",
+    variationKey: "score-conversion-test",
     decisionId: "score-conversion-test",
     actionNumber: 1,
     profileId: "score-conversion-test",

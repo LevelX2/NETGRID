@@ -1,5 +1,6 @@
 import { afterEach, expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-485-r4-g19-d57.json";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   residentPlanPortfolioSnapshot,
@@ -14,14 +15,14 @@ import {
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("keeps the real cheaper-answer recovery in acquisition instead of installing another current breaker", () => {
-  const input = structuredClone(
+  const input = currentStoredAiInputs(
     checkpoint.input,
   ) as unknown as AiDecisionInputWithDeckCapabilities;
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,
-    structuredClone(checkpoint.runtime) as unknown as AiRuntimeCheckpointV1,
+    currentStoredAiInputs(checkpoint.runtime) as unknown as AiRuntimeCheckpointV1,
   );
   const decision = chooseAiAction(input);
   const portfolio = residentPlanPortfolioSnapshot(input)!;

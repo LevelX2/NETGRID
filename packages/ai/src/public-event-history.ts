@@ -1,7 +1,6 @@
-import type { MatchEventId } from "@netgrid/shared";
+import type { AiPublicEvent, MatchEventId } from "@netgrid/shared";
 import type {
   AiDecisionInput,
-  PublicGameEvent,
   ServerId,
 } from "@netgrid/shared";
 import { decisionDerivedValue } from "./decision-derived-cache";
@@ -20,7 +19,7 @@ export function findLastHistoryIndex<T>(
   return -1;
 }
 
-export function mergedPublicHistory(input: AiDecisionInput): PublicGameEvent[] {
+export function mergedPublicHistory(input: AiDecisionInput): AiPublicEvent[] {
   return decisionDerivedValue(
     input,
     MERGED_PUBLIC_HISTORY_DECISION_CACHE_KEY,
@@ -28,8 +27,8 @@ export function mergedPublicHistory(input: AiDecisionInput): PublicGameEvent[] {
   );
 }
 
-function buildMergedPublicHistory(input: AiDecisionInput): PublicGameEvent[] {
-  const byId = new Map<MatchEventId, PublicGameEvent>();
+function buildMergedPublicHistory(input: AiDecisionInput): AiPublicEvent[] {
+  const byId = new Map<MatchEventId, AiPublicEvent>();
   const publicEvents = input.playerView.publicEvents ?? [];
   const eventTail = input.eventTail ?? [];
   for (const event of publicEvents) {
@@ -45,14 +44,14 @@ function buildMergedPublicHistory(input: AiDecisionInput): PublicGameEvent[] {
   );
 }
 
-export function isArchivesAccessEvent(event: PublicGameEvent): boolean {
+export function isArchivesAccessEvent(event: AiPublicEvent): boolean {
   return (
     event.publicPayload.actionType === "access_card" &&
     serverIdFromEvent(event) === "archives"
   );
 }
 
-export function eventMayChangeArchives(event: PublicGameEvent): boolean {
+export function eventMayChangeArchives(event: AiPublicEvent): boolean {
   const payload = event.publicPayload;
   if (
     payload.discardZone === "archives" ||
@@ -68,7 +67,7 @@ export function eventMayChangeArchives(event: PublicGameEvent): boolean {
   );
 }
 
-export function eventMayChangeHqPressure(event: PublicGameEvent): boolean {
+export function eventMayChangeHqPressure(event: AiPublicEvent): boolean {
   const actionType =
     typeof event.publicPayload.actionType === "string"
       ? event.publicPayload.actionType
@@ -84,7 +83,7 @@ export function eventMayChangeHqPressure(event: PublicGameEvent): boolean {
 }
 
 export function eventRefreshesCentralTarget(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   target: Exclude<ServerId, `r${number}` | "new_remote">,
 ): boolean {
   const actionType =
@@ -113,7 +112,7 @@ export function eventRefreshesCentralTarget(
   return actionType === "trash_card";
 }
 
-export function serverIdFromEvent(event: PublicGameEvent): string | undefined {
+export function serverIdFromEvent(event: AiPublicEvent): string | undefined {
   const payload = event.publicPayload;
   if (typeof payload.serverId === "string") return payload.serverId;
   if (typeof payload.server === "string") return payload.server;
@@ -125,7 +124,7 @@ export function serverIdFromEvent(event: PublicGameEvent): string | undefined {
 
 /** The Engine tags a nonbasic run start with a structured effect. */
 export function runStartServerIdFromEvent(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): string | undefined {
   const starts = event.publicPayload.resolvedEffects?.filter(
     (effect) =>
@@ -143,7 +142,7 @@ export function runStartServerIdFromEvent(
     : undefined;
 }
 
-export function eventVersion(event: PublicGameEvent): number {
+export function eventVersion(event: AiPublicEvent): number {
   return typeof event.stateVersionAfter === "number"
     ? event.stateVersionAfter
     : 0;

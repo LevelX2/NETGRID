@@ -230,7 +230,7 @@ function inputFor(
     eventTail: [],
     legalActions,
     difficulty: "normal",
-    seed: "seed",
+    variationKey: "seed",
     decisionId: `${side}:decision`,
     actionNumber: 12,
     profileId: `${side}:profile`,

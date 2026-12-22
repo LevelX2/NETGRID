@@ -1,9 +1,9 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { bindSyntheticAgendaStealQuotes } from "../../agenda-steal-quotes.test-support";
 import { describe, expect, it } from "vitest";
-import replacementJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-410-replaced-root-d351.json";
-import trashJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-410-trash-payoff-d400.json";
-import agendaJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-410-agenda-decline-d463.json";
+import storedReplacementJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-410-replaced-root-d351.json";
+import storedTrashJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-410-trash-payoff-d400.json";
+import storedAgendaJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-410-agenda-decline-d463.json";
 import { reconstructBeliefState } from "../../belief-state";
 import { evaluateKnownRemoteAccessPayoff } from "../../known-remote-access-payoff";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
@@ -14,6 +14,11 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+
+const replacementJson = currentStoredAiInputs(storedReplacementJson);
+const trashJson = currentStoredAiInputs(storedTrashJson);
+const agendaJson = currentStoredAiInputs(storedAgendaJson);
 
 function capture(json: unknown) {
   return structuredClone(json) as {

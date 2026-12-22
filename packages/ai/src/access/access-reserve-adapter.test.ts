@@ -55,7 +55,7 @@ function aiInput(): AiDecisionInput {
     legalActions: [],
     eventTail: [],
     difficulty: "normal",
-    seed: "access-reserve-adapter-test",
+    variationKey: "access-reserve-adapter-test",
     decisionId: "access-reserve-adapter-test:1:runner",
     actionNumber: 1,
     profileId: "runner-ai-test",

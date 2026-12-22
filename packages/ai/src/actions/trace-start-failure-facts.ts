@@ -1,9 +1,9 @@
 import {
+  type AiPlayerView,
   isCardDefinitionId,
   isRunId,
   isTraceId,
   type LegalAction,
-  type PlayerView,
   type VisibleTraceStartReactionQuote,
 } from "@netgrid/shared";
 
@@ -29,7 +29,7 @@ function integer(value: unknown): value is number {
 
 /** Validate current Engine facts and their complete offer binding; never infer rules or value. */
 export function currentTraceStartFailureQuote(
-  view: PlayerView,
+  view: AiPlayerView,
   legalActions: readonly LegalAction[],
 ): VisibleTraceStartReactionQuote | undefined {
   const trace = view.trace,

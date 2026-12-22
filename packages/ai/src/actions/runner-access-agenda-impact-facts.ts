@@ -1,5 +1,5 @@
 import type {
-  PlayerView,
+  AiPlayerView,
   RunnerAccessAgendaImpactQuote,
 } from "@netgrid/shared";
 
@@ -7,7 +7,7 @@ const nonnegative = (value: unknown) =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 
 export function sanitizeRunnerAccessAgendaImpactQuote(
-  view: PlayerView,
+  view: AiPlayerView,
 ): RunnerAccessAgendaImpactQuote | undefined {
   const run = view.run;
   const quote = run?.agendaImpactQuote;

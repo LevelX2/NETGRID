@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import before from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-405-prepared-run-continuity-d151.json";
-import after from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-405-prepared-run-continuity-d152.json";
+import storedBefore from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-405-prepared-run-continuity-d151.json";
+import storedAfter from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-405-prepared-run-continuity-d152.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
@@ -8,6 +8,10 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+
+const before = currentStoredAiInputs(storedBefore);
+const after = currentStoredAiInputs(storedAfter);
 
 it.each([
   ["rd", before, "code_gate"],

@@ -1,4 +1,5 @@
 import { getPlayerView, validateGameState } from "@netgrid/engine";
+import { currentStoredAiInputs } from "../../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import {
   removeFromAllZones,
   ensureSpecialZones,
@@ -21,7 +22,7 @@ import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts"
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 afterEach(resetResidentPlanPortfolioMemory);
 function decideFixture(name: string, ordinaryProbe = false) {
-  const fixture = JSON.parse(
+  const fixture = currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/" + name,
@@ -29,7 +30,7 @@ function decideFixture(name: string, ordinaryProbe = false) {
       ),
       "utf8",
     ),
-  ) as {
+  )) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
@@ -143,7 +144,7 @@ it.each([
 it.each([2, 3, 4])(
   "does not spend stored value on an unconvertible central probe; independent saving remains valid (G%i)",
   (game) => {
-    const f = JSON.parse(
+    const f = currentStoredAiInputs(JSON.parse(
       readFileSync(
         new URL(
           "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta571-g" +
@@ -153,7 +154,7 @@ it.each([2, 3, 4])(
         ),
         "utf8",
       ),
-    ) as {
+    )) as {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
       validation: Record<string, boolean>;

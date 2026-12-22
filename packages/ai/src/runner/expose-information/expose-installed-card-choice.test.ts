@@ -46,7 +46,6 @@ describe("runner installed-card expose choice", () => {
       type: "resolve_choice",
       stateVersionBefore: 3,
       stateVersionAfter: 4,
-      stateHashAfter: "swap",
       publicPayload: {
         actor: "corp",
         actionType: "resolve_choice",
@@ -157,7 +156,6 @@ describe("runner installed-card expose choice", () => {
       type: "score_agenda",
       stateVersionBefore: 2,
       stateVersionAfter: 3,
-      stateHashAfter: "hash-scored-exposed-agenda",
       publicPayload: {
         actor: "corp",
         actionType: "score_agenda",

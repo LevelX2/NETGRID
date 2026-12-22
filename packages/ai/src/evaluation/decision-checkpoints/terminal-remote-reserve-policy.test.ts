@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { readCompactReplay } from "../../test-fixtures/compact-input.test-support";
 import { readFileSync } from "node:fs";
 import { applyAction, hashState, replayEvents } from "@netgrid/engine";
@@ -351,7 +352,7 @@ describe("terminal Remote reserve belongs to the current contest", () => {
   });
 
   it("does not erase a real known-path payment gap in the saved Salazar decision", () => {
-    const replay = JSON.parse(
+    const replay = currentStoredAiInputs(JSON.parse(
       readFileSync(
         new URL(
           "../../../../../data/scenarios/ai-decision-checkpoints/cp-941dab6aa9a05dd1-d187-replay.json",
@@ -359,7 +360,7 @@ describe("terminal Remote reserve belongs to the current contest", () => {
         ),
         "utf8",
       ),
-    ) as {
+    )) as {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
       validation: Record<string, boolean>;

@@ -104,7 +104,7 @@ function runnerInput(params: {
     eventTail: params.events,
     legalActions: params.legalActions,
     difficulty: "normal",
-    seed: "runner-rnd-repeat-run-plan-test",
+    variationKey: "runner-rnd-repeat-run-plan-test",
     decisionId: "runner-rnd-repeat-run-plan-test:runner",
     actionNumber: 1,
     profileId: "runner-ai-test",

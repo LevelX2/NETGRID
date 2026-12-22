@@ -1,10 +1,10 @@
-import type { PublicGameEvent, Side } from "@netgrid/shared";
+import type { AiPublicEvent, Side } from "@netgrid/shared";
 
 import type { StrategicIntentRevalidation } from "../strategic-intent-state";
 
 export function strategicIntentRevalidationPublicEventFacts(
-  eventTail: readonly PublicGameEvent[],
-): PublicGameEvent[] {
+  eventTail: readonly AiPublicEvent[],
+): AiPublicEvent[] {
   return eventTail.map((event) => {
     const payload = event.publicPayload;
     return {
@@ -15,7 +15,6 @@ export function strategicIntentRevalidationPublicEventFacts(
       ...(event.turnSerial === undefined
         ? {}
         : { turnSerial: event.turnSerial }),
-      stateHashAfter: event.stateHashAfter,
       ...(event.visibilityClass === undefined
         ? {}
         : { visibilityClass: event.visibilityClass }),
@@ -40,7 +39,7 @@ export function strategicIntentRevalidationPublicEventFacts(
 export function strategicIntentRevalidationFromCurrentPublicEvents(params: {
   side: Side;
   stateVersion: number;
-  eventTail: readonly PublicGameEvent[];
+  eventTail: readonly AiPublicEvent[];
 }): StrategicIntentRevalidation | undefined {
   for (let index = params.eventTail.length - 1; index >= 0; index -= 1) {
     const event = params.eventTail[index];

@@ -29,7 +29,7 @@ export type StrategicIntentMemorySnapshot = {
  * full decision input exists. */
 export type StrategicIntentMemoryScope = Pick<
   AiDecisionInput,
-  "side" | "profileId" | "decisionId" | "seed"
+  "side" | "profileId" | "decisionId" | "variationKey"
 > & { playerView: Pick<PlayerView, "winner" | "stateVersion"> };
 
 type StrategicIntentInputMetadata = {
@@ -214,7 +214,7 @@ function strategicIntentMemoryContextId(
 ): string {
   const [decisionScope] = input.decisionId.split(":");
   if (decisionScope && decisionScope.length > 0) return decisionScope;
-  return input.seed;
+  return input.variationKey;
 }
 
 function deckId(

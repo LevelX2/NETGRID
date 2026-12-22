@@ -961,7 +961,6 @@ describe("selectedChoicesForDecision", () => {
         type: "action_applied",
         stateVersionBefore: 11,
         stateVersionAfter: 12,
-        stateHashAfter: "sha256:test",
         publicPayload: {
           actionType: "access_card",
           ambushPaymentChoiceOpened: true,
@@ -1012,7 +1011,6 @@ describe("selectedChoicesForDecision", () => {
         type: "action_applied",
         stateVersionBefore: 11,
         stateVersionAfter: 12,
-        stateHashAfter: "sha256:test",
         publicPayload: {
           actionType: "access_card",
           ambushPaymentChoiceOpened: true,

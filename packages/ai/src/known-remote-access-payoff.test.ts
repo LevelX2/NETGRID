@@ -128,7 +128,6 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
         type: "access_card",
         stateVersionBefore: 10,
         stateVersionAfter: 11,
-        stateHashAfter: "fnv1a:access",
         publicPayload: {
           actor: "runner",
           actionType: "access_card",
@@ -145,7 +144,6 @@ describe("evaluateKnownRemoteAccessPayoff", () => {
         type: "decline_trash",
         stateVersionBefore: 11,
         stateVersionAfter: 12,
-        stateHashAfter: "fnv1a:decline",
         publicPayload: {
           actor: "runner",
           actionType: "decline_trash",
@@ -371,7 +369,7 @@ function inputWithDepletedFreeTrashTarget(): AiDecisionInput {
     eventTail: [],
     legalActions: [],
     difficulty: "normal",
-    seed: "known-remote-declined-free-trash",
+    variationKey: "known-remote-declined-free-trash",
     decisionId: "known-remote-declined-free-trash:runner:1",
     actionNumber: 1,
     profileId: "runner-ai-test",

@@ -69,7 +69,6 @@ export function publicEvent(
     type: actionType,
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${eventId}`,
     visibilityClass: "public",
     publicPayload: {
       actor: "runner",
@@ -90,7 +89,6 @@ export function publicLabelEvent(
     type: actionType,
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${eventId}`,
     visibilityClass: "public",
     publicPayload: {
       actor: "runner",
@@ -111,7 +109,6 @@ export function remoteEvent(
     type: actionType,
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${eventId}`,
     visibilityClass: "public",
     publicPayload: {
       actionType,

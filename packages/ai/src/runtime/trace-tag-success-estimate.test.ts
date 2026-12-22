@@ -89,7 +89,7 @@ function input(
     eventTail: [],
     legalActions: [],
     difficulty: "hard",
-    seed: "trace-estimate",
+    variationKey: "trace-estimate",
     decisionId: "trace-estimate:1:corp",
     actionNumber: 1,
     profileId: "current_candidate",

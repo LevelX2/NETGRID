@@ -147,7 +147,7 @@ it.each([0, 1, 2])(
       legalActions,
       playerView: getPlayerView(state, "corp"),
       eventTail: [],
-      seed: state.seed,
+      variationKey: state.seed,
       decisionId: "native-purge-binding",
       actionNumber: state.stateVersion,
       difficulty: "normal",
@@ -270,7 +270,7 @@ it("binds the standard purge's full counter scope and Proteus Purge's narrower s
     legalActions,
     playerView: getPlayerView(state, "corp"),
     eventTail: [],
-    seed: state.seed,
+    variationKey: state.seed,
     decisionId: "separate-purge-pools",
     actionNumber: state.stateVersion,
     difficulty: "normal",
@@ -544,7 +544,7 @@ it.each([
     const input: AiDecisionInput = {
       ...inputWithVirusCounters(0),
       matchId: state.matchId,
-      seed: state.seed,
+      variationKey: state.seed,
       legalActions,
       playerView: getPlayerView(state, "corp"),
     };
@@ -733,7 +733,6 @@ function inputWithRunnerVirusCounters(
       type: "action_resolved",
       stateVersionBefore: 1,
       stateVersionAfter: 2,
-      stateHashAfter: "rd-run-state",
       publicPayload: {
         actor: "runner",
         actionType: "start_run",
@@ -817,7 +816,7 @@ it("saves the next matchpoint score turn when the only virus pressure needs a cl
     buildCorpVirusPressureSignals({
       ...inputWithVirusCounters(0),
       matchId: state.matchId,
-      seed: state.seed,
+      variationKey: state.seed,
       playerView: getPlayerView(state, "corp"),
       legalActions: getLegalActions(state, "corp"),
     });
@@ -927,7 +926,7 @@ it.each([
     const input: AiDecisionInput = {
       ...inputWithVirusCounters(0),
       matchId: state.matchId,
-      seed: state.seed,
+      variationKey: state.seed,
       legalActions: getLegalActions(state, "corp"),
       playerView: getPlayerView(state, "corp"),
     };

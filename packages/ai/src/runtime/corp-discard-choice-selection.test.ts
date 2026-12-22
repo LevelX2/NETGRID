@@ -473,7 +473,7 @@ function engineArchivesDiscardInput(options: {
     legalActions: getLegalActions(resolved.state, "corp"),
     eventTail: playerView.publicEvents,
     difficulty: "hard",
-    seed: state.seed,
+    variationKey: state.seed,
     decisionId: "sp-798-archives-discard",
     actionNumber: resolved.state.stateVersion,
     profileId: "corp-ai-v0.9-hard",

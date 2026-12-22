@@ -1,9 +1,9 @@
 import { visibleBugPreventsRez } from "../../runtime/visible-bug-rez-lock";
 import {
+  type AiPlayerView,
   CARD_VIRUS_COUNTER_TYPES,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
   type CounterDisplay,
-  type PlayerView,
   type PurgeableRunnerVirusCounterType,
   type VisibleCard,
   type VisibleEffectiveSubroutine,
@@ -70,7 +70,7 @@ function summarize(groups: readonly PurgeCounterGroup[]) {
 export const EMPTY_PURGE_COUNTERS = summarize([]);
 
 /** Scope facts for the same visible board, before any hypothetical purge. */
-export function buildCorpPurgeBoardFacts(view: PlayerView) {
+export function buildCorpPurgeBoardFacts(view: AiPlayerView) {
   const ordinaryFort: PurgeCounterGroup[] = [];
   const corp = visiblePoolCounters(
     view,
@@ -136,7 +136,7 @@ export function buildCorpPurgeBoardFacts(view: PlayerView) {
 }
 
 function visiblePoolCounters(
-  view: PlayerView,
+  view: AiPlayerView,
   displays: readonly CounterDisplay[] | undefined,
   serverId: string | undefined,
 ): PurgeCounterGroup[] {

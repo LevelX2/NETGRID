@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
@@ -9,7 +10,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 
 function input() {
-  return JSON.parse(
+  return currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r16-paid-damage-breaks.json",
@@ -17,7 +18,7 @@ function input() {
       ),
       "utf8",
     ),
-  ).input as AiDecisionInputWithDeckCapabilities;
+  )).input as AiDecisionInputWithDeckCapabilities;
 }
 
 it("does not count damage whose breaks the visible path has already paid", () => {
@@ -112,7 +113,7 @@ it("preserves the ordinary hand buffer after the same remaining damage", () => {
 });
 
 it("keeps the funded legal run bound to the existing contest owner and step", () => {
-  const capture = JSON.parse(
+  const capture = currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r16-paid-damage-breaks.json",
@@ -120,7 +121,7 @@ it("keeps the funded legal run bound to the existing contest owner and step", ()
       ),
       "utf8",
     ),
-  );
+  ));
   const current = capture.input as AiDecisionInputWithDeckCapabilities;
   current.playerView.own.credits = 40;
   resetResidentPlanPortfolioMemory();

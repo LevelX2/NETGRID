@@ -1,6 +1,7 @@
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import type { TraceRulesProfile } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import { applyAction } from "@netgrid/engine";
 import { CARD_DEFINITIONS_BY_ID } from "../../../../engine/src/card-definitions";
@@ -35,7 +36,9 @@ type PersistedDecisionCapture = {
 // The recorded position predates the profiles and used a different bid
 // flow. Exercise its defense decision under the current explicit profiles.
 function captureForProfile(traceRulesProfile: TraceRulesProfile) {
-  const capture = structuredClone(d52CaptureJson) as PersistedDecisionCapture;
+  const capture = currentStoredAiInputs(
+    d52CaptureJson,
+  ) as unknown as PersistedDecisionCapture;
   capture.input.playerView.traceRulesProfile = traceRulesProfile;
   // Current profile control with the observed public rig and no Heap recovery.
   // Quote the whole position under this profile instead of relabelling an old

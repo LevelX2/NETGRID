@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { readFileSync } from "node:fs";
 import { beforeEach, expect, it } from "vitest";
@@ -16,7 +17,7 @@ type Capture = {
   runtime: AiRuntimeCheckpointV1;
   validation: Record<string, boolean>;
 };
-const fixture = JSON.parse(
+const fixture = currentStoredAiInputs(JSON.parse(
   readFileSync(
     new URL(
       "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta562-independent-engine-development.json",
@@ -24,7 +25,7 @@ const fixture = JSON.parse(
     ),
     "utf8",
   ),
-) as { states: { game: number; decision: number; capture: Capture }[] };
+)) as { states: { game: number; decision: number; capture: Capture }[] };
 
 beforeEach(resetResidentPlanPortfolioMemory);
 

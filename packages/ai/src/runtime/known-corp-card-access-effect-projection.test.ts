@@ -132,7 +132,7 @@ function input(
               tags: 0,
             },
     } as unknown as PlayerView,
-  } as AiDecisionInput;
+  } as unknown as AiDecisionInput;
 }
 
 function card(

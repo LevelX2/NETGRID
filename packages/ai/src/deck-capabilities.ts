@@ -1,9 +1,8 @@
 import { visibleInstalledRoot } from "./runtime/visible-server-cards";
-import type { CardDefinitionId } from "@netgrid/shared";
+import type { AiPlayerView, CardDefinitionId } from "@netgrid/shared";
 import type {
   AiDecisionInput,
   LegalAction,
-  PlayerView,
   Side,
   VisibleCard,
 } from "@netgrid/shared";
@@ -191,7 +190,7 @@ export type DeckCapabilityProfile = {
 
 export type BuildDeckCapabilityProfileParams = {
   side: Side;
-  playerView?: PlayerView;
+  playerView?: AiPlayerView;
   legalActions?: readonly LegalAction[];
   deckSnapshot?: AiDeckStrategyDeckSnapshot;
 };
@@ -495,7 +494,7 @@ function recordFromVisibleCard(
 }
 
 function visibleCardRecords(
-  playerView: PlayerView | undefined,
+  playerView: AiPlayerView | undefined,
   side: Side,
 ): Array<{ card: VisibleCard; location: CapabilityCardStatus }> {
   if (!playerView || playerView.side !== side) return [];
@@ -1137,7 +1136,7 @@ function recordHasRunOnlyEconomyPool(record: CardCapabilityRecord): boolean {
 }
 
 function buildMemoryCapabilityProfile(
-  playerView: PlayerView | undefined,
+  playerView: AiPlayerView | undefined,
   records: readonly CardCapabilityRecord[],
 ): MemoryCapabilityProfile {
   const memoryUsed = playerView?.own.memoryUsed;

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -19,7 +20,7 @@ type CapturedPayment = {
   };
   followingInputs: AiDecisionInputWithDeckCapabilities[];
 };
-const captureJson = JSON.parse(
+const captureJson = currentStoredAiInputs(JSON.parse(
   readFileSync(
     new URL(
       "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-remote-search-payment-d166.json",
@@ -27,7 +28,7 @@ const captureJson = JSON.parse(
     ),
     "utf8",
   ),
-) as CapturedPayment;
+)) as CapturedPayment;
 
 it("does not open an unfunded historical temporary search or accept its off-branch payment window", () => {
   const capture = structuredClone(captureJson) as unknown as {

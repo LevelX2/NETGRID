@@ -1,7 +1,7 @@
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
-import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-433-g1-d208.json";
-import boundChoice from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-433-g1-d209.json";
+import storedCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-433-g1-d208.json";
+import storedBoundChoice from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-433-g1-d209.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -10,6 +10,10 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+
+const checkpoint = currentStoredAiInputs(storedCheckpoint);
+const boundChoice = currentStoredAiInputs(storedBoundChoice);
 
 function fixture(capture: unknown) {
   const { input, runtime } = structuredClone(capture) as {

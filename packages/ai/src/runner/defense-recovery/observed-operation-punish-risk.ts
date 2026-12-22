@@ -1,7 +1,7 @@
 import {
+  type AiPublicEvent,
   isCardDefinitionId,
   type AiDecisionInput,
-  type PublicGameEvent,
 } from "@netgrid/shared";
 import { RUNTIME_CARDS } from "../../ai-hints";
 import { classifyTagPunishPayoffFromOntology } from "../../tag-punish-ontology-consumer";
@@ -9,7 +9,7 @@ import { classifyTagPunishPayoffFromOntology } from "../../tag-punish-ontology-c
 /** Belief-supported preparation for the next Corp turn, never a claim about HQ contents. */
 export function observedAffordableOperationPunishRisk(
   input: AiDecisionInput,
-  history: readonly PublicGameEvent[],
+  history: readonly AiPublicEvent[],
 ): boolean {
   if (
     input.side !== "runner" ||

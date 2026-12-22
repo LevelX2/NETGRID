@@ -6,7 +6,7 @@ import type {
 import type { CorpRestrictedCreditRouteQuote } from "./corp-restricted-credit-route";
 import type { Side } from "./game-types";
 import type { PlayerView } from "./player-view";
-import type { PublicGameEvent } from "./events";
+import type { AiPublicEvent } from "./events";
 import type { LegalAction } from "./legal-actions";
 import type { AiDifficulty } from "./game-setup";
 import type { AiDecisionDebug } from "./ai-decision-debug";
@@ -17,6 +17,11 @@ import type {
   EngineRandomizedTraceBidSelectionCommand,
 } from "./randomized-selection";
 
+/** The actor's view with the events the planner may read. */
+export type AiPlayerView = Omit<PlayerView, "publicEvents"> & {
+  publicEvents: AiPublicEvent[];
+};
+
 export type AiDecisionInput = {
   runnerReserveRunQuotes?: RunnerReserveRunQuote[];
   runnerDelayedInstallHardwareQuotes?: RunnerDelayedInstallHardwareQuote[];
@@ -26,11 +31,13 @@ export type AiDecisionInput = {
   /** Actor-private match binding used only for Engine-certified commands. */
   matchId?: string;
   side: Side;
-  playerView: PlayerView;
-  eventTail: PublicGameEvent[];
+  playerView: AiPlayerView;
+  eventTail: AiPublicEvent[];
   legalActions: LegalAction[];
   difficulty: AiDifficulty;
-  seed: string;
+  /** Stable key for memory and pseudo-random variation. It is derived one-way
+   * from the match seed; the seed itself would reveal every shuffle. */
+  variationKey: string;
   decisionId: string;
   actionNumber: number;
   profileId: string;

@@ -42,7 +42,7 @@ import {
   moveCorpCardToHq,
 } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { createRemote } from "../../../../engine/src/game/state/zone-mutation";
-import type { GameState } from "@netgrid/shared";
+import type { GameState, PlayerView } from "@netgrid/shared";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function decide(state: GameState) {
@@ -172,7 +172,7 @@ it("installs, rezzes and earns the surviving bank payout through the native Econ
     stateVersion: state.stateVersion,
   });
   expect(
-    buildMatchPlayerOffer(r.i.playerView).legalActions.every(
+    buildMatchPlayerOffer(r.i.playerView as PlayerView).legalActions.every(
       (action) =>
         action.payload?.corpEconomyRootInstallationPriceJson === undefined,
     ),

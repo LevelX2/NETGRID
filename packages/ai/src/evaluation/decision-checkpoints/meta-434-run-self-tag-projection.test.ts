@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -10,7 +11,7 @@ import {
 } from "./runtime-checkpoint";
 
 function fixture() {
-  return JSON.parse(
+  return currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r22-g19-d192.json",
@@ -18,7 +19,7 @@ function fixture() {
       ),
       "utf8",
     ),
-  ) as {
+  )) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };

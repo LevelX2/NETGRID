@@ -1,5 +1,6 @@
 import fixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-manual-20261108-runner-hand-buffer.json";
 import { expect, it } from "vitest";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -9,7 +10,7 @@ import {
 } from "./runtime-checkpoint";
 
 it("preserves a fourth hand card before the Corp response at D37", () => {
-  const capture = structuredClone(fixture) as unknown as {
+  const capture = currentStoredAiInputs(fixture) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;

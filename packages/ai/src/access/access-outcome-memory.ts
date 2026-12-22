@@ -1,7 +1,7 @@
-import { isRemoteServerId } from "@netgrid/shared";
+import { type AiPublicEvent, isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { cardDefinitionIdValue } from "../card-definition-id-input";
-import type { AiDecisionInput, PublicGameEvent } from "@netgrid/shared";
+import type { AiDecisionInput } from "@netgrid/shared";
 import { reconstructBeliefState } from "../belief-state";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
@@ -165,7 +165,7 @@ function currentKnownRemoteRoots(
 function remoteChangedAfterAccess(
   input: AiDecisionInput,
   serverId: string,
-  accessEvent: PublicGameEvent,
+  accessEvent: AiPublicEvent,
 ): boolean {
   return mergedPublicHistory(input).some(
     (event) =>
@@ -177,8 +177,8 @@ function remoteChangedAfterAccess(
 }
 
 function removesIdentifiedSibling(
-  event: PublicGameEvent,
-  accessEvent: PublicGameEvent,
+  event: AiPublicEvent,
+  accessEvent: AiPublicEvent,
 ): boolean {
   if (
     !["trash_accessed_card", "steal_agenda", "score_agenda"].includes(
@@ -202,15 +202,15 @@ const remoteChangeActionTypes = new Set([
   "advance_card",
 ]);
 
-function publicActionType(event: PublicGameEvent): string {
+function publicActionType(event: AiPublicEvent): string {
   return stringPayloadValue(event, "actionType") ?? event.type;
 }
 
-function publicActor(event: PublicGameEvent): string | undefined {
+function publicActor(event: AiPublicEvent): string | undefined {
   return stringPayloadValue(event, "actor");
 }
 
-function eventServerId(event: PublicGameEvent): string | undefined {
+function eventServerId(event: AiPublicEvent): string | undefined {
   const raw =
     stringPayloadValue(event, "serverId") ??
     stringPayloadValue(event, "attackedServerId") ??
@@ -257,7 +257,7 @@ function visibleServerLabelId(label: string | undefined): string | undefined {
 }
 
 function stringPayloadValue(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   key: string,
 ): string | undefined {
   const value = event.publicPayload[key];
@@ -265,7 +265,7 @@ function stringPayloadValue(
 }
 
 function nestedStringPayloadValue(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   parentKey: string,
   childKey: string,
 ): string | undefined {

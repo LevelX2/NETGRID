@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
@@ -15,7 +16,7 @@ import {
 it.each([5, 7])(
   "admits recovery only when the sequential cleanup retains it at hand limit %i",
   (maxHandSize) => {
-    const { input, runtime } = JSON.parse(
+    const { input, runtime } = currentStoredAiInputs(JSON.parse(
       readFileSync(
         new URL(
           "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r19-g18-d162.json",
@@ -23,7 +24,7 @@ it.each([5, 7])(
         ),
         "utf8",
       ),
-    ) as {
+    )) as {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
     };

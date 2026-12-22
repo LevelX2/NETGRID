@@ -1,5 +1,5 @@
 import { allVisibleServerCards } from "./visible-server-cards";
-import type { PlayerView, VisibleCard } from "@netgrid/shared";
+import type { AiPlayerView, VisibleCard } from "@netgrid/shared";
 
 import { rolesMatch } from "../role-match";
 
@@ -209,7 +209,7 @@ export function visibleMemoryCost(card: VisibleCard | undefined): number {
 }
 
 export function visibleCardsByInstanceId(
-  view: PlayerView,
+  view: AiPlayerView,
 ): Map<string, VisibleCard> {
   const cards = [
     view.own.identity,

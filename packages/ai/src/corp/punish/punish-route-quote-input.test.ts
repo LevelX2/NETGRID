@@ -742,7 +742,7 @@ function punishInput(params: {
     eventTail: [],
     legalActions: actions,
     difficulty: "normal",
-    seed: "punish-callback-seed",
+    variationKey: "punish-callback-seed",
     decisionId: "punish-callback-decision",
     actionNumber: 7,
     profileId: "corp-punish-callback-test",

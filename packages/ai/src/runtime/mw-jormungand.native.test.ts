@@ -13,6 +13,7 @@ import {
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { LEASING } from "../../../engine/src/test-fixtures/north-quay-leasing-fixture";
 import { jormungandFixture } from "../../../engine/src/test-fixtures/mw-jormungand-fixture";
+import { aiVariationKey } from "@netgrid/shared";
 import { selectedCorpStartIceConvoy } from "./corp-start-ice-convoy-choice";
 
 it("leaves the rezzed ICE in place unless a distinct fort has a strategic priority advantage", () => {
@@ -24,7 +25,7 @@ it("leaves the rezzed ICE in place unless a distinct fort has a strategic priori
     matchId: state.matchId,
     eventTail: [],
     difficulty: "hard" as const,
-    seed: state.seed,
+    variationKey: aiVariationKey(state.seed),
     actionNumber: state.stateVersion,
     profileId: "maintenance-window-native",
     decisionId: `jormungand:${state.stateVersion}`,

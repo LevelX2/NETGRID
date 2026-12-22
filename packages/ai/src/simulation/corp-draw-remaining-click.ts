@@ -1,5 +1,5 @@
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
-import type { LegalAction, PlayerView } from "@netgrid/shared";
+import type { AiPlayerView, LegalAction } from "@netgrid/shared";
 import { exactCostDimension } from "../runtime/action-cost";
 import type { DrawQuote } from "./corp-draw-linear";
 import {
@@ -13,7 +13,7 @@ import type { Redraw } from "./corp-draw-income";
 export type CreditOrigin =
   | Extract<CorpTurnStep, { known: true }>
   | {
-      view: PlayerView;
+      view: AiPlayerView;
       forecast: CorpTurnForecast;
       discard?: Redraw["discard"];
     };

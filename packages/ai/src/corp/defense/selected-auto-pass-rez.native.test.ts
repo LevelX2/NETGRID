@@ -290,7 +290,7 @@ describe("public selected auto-pass and Corp rez", () => {
         stateVersion: state.stateVersion,
         stateHash: before,
         testOnlyGameState: state,
-        eventPrefix: actor.eventTail,
+        eventPrefix: getPlayerView(state, "corp").publicEvents,
       },
       runtime: { schemaVersion: "ai-runtime-checkpoint-v1" },
       expectation: { acceptableActions: [{ type: "resolve_choice" }] },

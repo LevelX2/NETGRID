@@ -1,7 +1,7 @@
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { describe, expect, it } from "vitest";
-import lateJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-declined-access-g8-d222.json";
-import earlyJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-declined-access-g33-d43.json";
+import storedLateJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-declined-access-g8-d222.json";
+import storedEarlyJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-declined-access-g33-d43.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -9,6 +9,10 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+
+const lateJson = currentStoredAiInputs(storedLateJson);
+const earlyJson = currentStoredAiInputs(storedEarlyJson);
 
 describe("meta 420 declined access run ownership", () => {
   it.each([

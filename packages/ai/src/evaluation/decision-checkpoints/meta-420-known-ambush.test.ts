@@ -1,8 +1,8 @@
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
-import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-known-ambush-start-d84.json";
-import windowJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-known-ambush-window-d88.json";
+import storedCheckpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-known-ambush-start-d84.json";
+import storedWindowJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-420-known-ambush-window-d88.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
@@ -15,6 +15,10 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
+
+const checkpointJson = currentStoredAiInputs(storedCheckpointJson);
+const windowJson = currentStoredAiInputs(storedWindowJson);
 
 function capture(json: unknown) {
   return structuredClone(json) as {

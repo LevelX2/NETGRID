@@ -609,7 +609,6 @@ describe("Corp defensive draw context", () => {
         type: "mandatory_draw",
         stateVersionBefore: 1,
         stateVersionAfter: 2,
-        stateHashAfter: "hash",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "corp",
@@ -622,7 +621,6 @@ describe("Corp defensive draw context", () => {
         type: "draw_card",
         stateVersionBefore: 2,
         stateVersionAfter: 3,
-        stateHashAfter: "hash-2",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "corp",

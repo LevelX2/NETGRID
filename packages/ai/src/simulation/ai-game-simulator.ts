@@ -17,6 +17,7 @@ import {
   CURRENT_RULES_BASELINE,
   DEMO_DECKS,
   ORIGINALSET_DEFAULT_DECKS,
+  aiVariationKey,
   type AiDecision,
   type AiDecisionInput,
   type DeckDefinition,
@@ -254,20 +255,31 @@ export function createAiGameSimulator(
       (config.corpDeckId
         ? DEMO_DECKS[config.corpDeckId]
         : ORIGINALSET_DEFAULT_DECKS.corp);
-    const simulationScopeId = simulationDecisionScopeId({
+    const simulationIdentity = simulationIdentityFor({
       seed,
       ...(config.matchId ? { matchId: config.matchId } : {}),
       runnerDeckId: runnerDeckDefinition.id,
       corpDeckId: corpDeckDefinition.id,
     });
-    // The decision scope owns simulation memory, even with a supplied replay matchId.
-    releaseAiMatchRuntime(simulationScopeId);
+    // Without a supplied id the match id still names the seed. It is part of
+    // every StateHash, so recorded simulations depend on its spelling.
+    const matchId = config.matchId ?? simulationIdentity;
+    // The planner reads the decision scope, which therefore hides the seed.
+    const simulationScopeId = `ai-sim_${aiVariationKey(simulationIdentity)}`;
+    const releaseRuntime = () => {
+      // The decision scope owns simulation memory, even with a supplied replay
+      // matchId. Memory of a generated match id belongs to this run as well.
+      releaseAiMatchRuntime(simulationScopeId);
+      if (!config.matchId) releaseAiMatchRuntime(matchId);
+    };
+    releaseRuntime();
     try {
       return runSimulation(
         config,
         {
           seed,
           simulationRng,
+          matchId,
           simulationScopeId,
           runnerDeckDefinition,
           corpDeckDefinition,
@@ -275,7 +287,7 @@ export function createAiGameSimulator(
         trace,
       );
     } finally {
-      releaseAiMatchRuntime(simulationScopeId);
+      releaseRuntime();
     }
   }
 
@@ -284,12 +296,14 @@ export function createAiGameSimulator(
     {
       seed,
       simulationRng,
+      matchId,
       simulationScopeId,
       runnerDeckDefinition,
       corpDeckDefinition,
     }: {
       seed: string;
       simulationRng: SimulationRng;
+      matchId: string;
       simulationScopeId: string;
       runnerDeckDefinition: DeckDefinition;
       corpDeckDefinition: DeckDefinition;
@@ -531,7 +545,7 @@ export function createAiGameSimulator(
           )
         : undefined;
     let state = createGame({
-      matchId: config.matchId ?? simulationScopeId,
+      matchId,
       ...(config.rulesFormatId !== undefined
         ? { rulesFormatId: config.rulesFormatId }
         : {}),
@@ -1382,7 +1396,7 @@ function runnerArchivesVisibilityDiagnosticsForSimulationAction(
   };
 }
 
-function simulationDecisionScopeId(params: {
+function simulationIdentityFor(params: {
   seed: string;
   matchId?: string | undefined;
   runnerDeckId: string;

@@ -2497,7 +2497,6 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
         type: "automatic_effects_resolved",
         stateVersionBefore: 1,
         stateVersionAfter: 2,
-        stateHashAfter: "fnv1a:conference",
         visibilityClass: "public",
         publicPayload: {
           resolvedEffects: [
@@ -2559,7 +2558,6 @@ describe("Semantic AI runtime cutover — Runner plan and memory contracts", () 
         type: "automatic_effects_resolved",
         stateVersionBefore: 1,
         stateVersionAfter: 2,
-        stateHashAfter: "fnv1a:conference",
         visibilityClass: "public",
         publicPayload: {
           resolvedEffects: [

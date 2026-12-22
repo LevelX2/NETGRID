@@ -613,7 +613,7 @@ function decisionInput(params: {
   return {
     side: "corp",
     difficulty: "hard",
-    seed: "campaign-continuity-test",
+    variationKey: "campaign-continuity-test",
     decisionId: "campaign-continuity-test:decision",
     actionNumber: params.stateVersion,
     profileId: "campaign-continuity-test",

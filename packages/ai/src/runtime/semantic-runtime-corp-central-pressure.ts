@@ -1,7 +1,7 @@
 import { visibleRunnerRunCreditPool } from "./visible-run-credit-facts";
 import type {
+  AiPublicEvent,
   AiDecisionInput,
-  PublicGameEvent,
   VisibleCard,
 } from "@netgrid/shared";
 
@@ -183,7 +183,7 @@ function buildSemanticRuntimeCorpCentralPressureAssessment(
 
 function centralSuccessfulAccessRunnerTurns(
   input: AiDecisionInput,
-  centralEvents: readonly PublicGameEvent[],
+  centralEvents: readonly AiPublicEvent[],
 ): number {
   const successfulEventIds = new Set(
     centralEvents
@@ -260,7 +260,7 @@ export function semanticRuntimeCorpCentralServerIdFromPayload(
 function semanticRuntimeCorpCentralEvents(
   input: AiDecisionInput,
   serverId: CorpCentralServerId,
-): PublicGameEvent[] {
+): AiPublicEvent[] {
   return decisionDerivedValue(
     input,
     CENTRAL_PRESSURE_EVENTS_DECISION_CACHE_KEYS[serverId],
@@ -271,7 +271,7 @@ function semanticRuntimeCorpCentralEvents(
 function buildSemanticRuntimeCorpCentralEvents(
   input: AiDecisionInput,
   serverId: CorpCentralServerId,
-): PublicGameEvent[] {
+): AiPublicEvent[] {
   return mergedPublicHistory(input).filter((event) => {
     const payload = event.publicPayload;
     return (
@@ -283,12 +283,12 @@ function buildSemanticRuntimeCorpCentralEvents(
   });
 }
 
-function centralRunOrAccessActionType(event: PublicGameEvent): boolean {
+function centralRunOrAccessActionType(event: AiPublicEvent): boolean {
   const actionType = eventActionType(event);
   return actionType === "start_run" || actionType === "access_card";
 }
 
-function centralSuccessfulAccessActionType(event: PublicGameEvent): boolean {
+function centralSuccessfulAccessActionType(event: AiPublicEvent): boolean {
   const actionType = eventActionType(event);
   return (
     actionType === "access_card" ||
@@ -297,7 +297,7 @@ function centralSuccessfulAccessActionType(event: PublicGameEvent): boolean {
   );
 }
 
-function centralEventHasMultiaccess(event: PublicGameEvent): boolean {
+function centralEventHasMultiaccess(event: AiPublicEvent): boolean {
   const payload = event.publicPayload;
   const effectiveAccessCount = numberPayload(payload, "effectiveAccessCount");
   if (effectiveAccessCount !== undefined && effectiveAccessCount > 1) {
@@ -441,7 +441,7 @@ function hintEffectsWithTarget(
     : [];
 }
 
-function eventActionType(event: PublicGameEvent): string {
+function eventActionType(event: AiPublicEvent): string {
   return stringPayload(event.publicPayload, "actionType") ?? event.type;
 }
 

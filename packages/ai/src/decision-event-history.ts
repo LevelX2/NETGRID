@@ -1,12 +1,12 @@
-import type { AiDecisionInput, MatchEventId, PublicGameEvent } from "@netgrid/shared";
+import type { AiDecisionInput, MatchEventId, AiPublicEvent } from "@netgrid/shared";
 import { decisionDerivedValue } from "./decision-derived-cache";
 
 const EVENT_HISTORY_CACHE_KEY = Symbol("decision-event-history");
 
 /** One actor-safe chronology shared by belief and history consumers in a decision. */
-export function decisionEventHistory(input: AiDecisionInput): PublicGameEvent[] {
+export function decisionEventHistory(input: AiDecisionInput): AiPublicEvent[] {
   return decisionDerivedValue(input, EVENT_HISTORY_CACHE_KEY, () => {
-    const events = new Map<MatchEventId, PublicGameEvent>();
+    const events = new Map<MatchEventId, AiPublicEvent>();
     for (const source of [input.playerView.publicEvents, input.eventTail]) {
       for (const event of source) {
         const previous = events.get(event.eventId);

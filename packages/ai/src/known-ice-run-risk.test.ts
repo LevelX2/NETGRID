@@ -414,7 +414,7 @@ function aiInput(params: {
     eventTail: [],
     legalActions: params.legalActions,
     difficulty: "normal",
-    seed: "known-visible-ice-run-risk",
+    variationKey: "known-visible-ice-run-risk",
     decisionId: "known-visible-ice-run-risk:1:runner",
     actionNumber: 1,
     profileId: "known-visible-ice-run-risk-test",

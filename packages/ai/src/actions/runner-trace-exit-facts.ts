@@ -1,6 +1,6 @@
-import type { PlayerView } from "@netgrid/shared";
+import type { AiPlayerView } from "@netgrid/shared";
 
-export function sanitizeRunnerTraceExitQuote(view: PlayerView) {
+export function sanitizeRunnerTraceExitQuote(view: AiPlayerView) {
   const quote = view.trace?.runnerExitBidQuote;
   if (!quote) return;
   const {

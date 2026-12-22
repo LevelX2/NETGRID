@@ -1,4 +1,4 @@
-import type { GameState, Side } from "@netgrid/shared";
+import { aiVariationKey, type GameState, type Side } from "@netgrid/shared";
 import { AiDecisionChronicle } from "../input-dto";
 import {
   getStrategicIntentMemorySnapshot,
@@ -69,7 +69,7 @@ function memoryScope(
     side,
     profileId: options.profileId,
     decisionId: options.decisionId,
-    seed: state.seed,
+    variationKey: aiVariationKey(state.seed),
     playerView: { winner: state.winner, stateVersion: state.stateVersion },
   };
 }

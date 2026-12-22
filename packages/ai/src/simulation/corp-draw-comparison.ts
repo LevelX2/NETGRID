@@ -1,5 +1,5 @@
 import type { CorpTurnForecast, CorpTurnStep } from "@netgrid/engine";
-import type { PlayerView } from "@netgrid/shared";
+import type { AiPlayerView } from "@netgrid/shared";
 import { compareBeforePayment } from "./corp-draw-before-payment";
 import { compareFundingRoutes } from "./corp-funding-comparison";
 import {
@@ -126,7 +126,7 @@ function afterCash(
   );
 }
 
-function installs(view: PlayerView, source: string, site: string) {
+function installs(view: AiPlayerView, source: string, site: string) {
   return view.legalActions.filter(
     (a) =>
       a.type === "install_card" &&
@@ -138,7 +138,7 @@ function installs(view: PlayerView, source: string, site: string) {
 
 function keep(
   project: DrawProject,
-  view: PlayerView,
+  view: AiPlayerView,
   forecast: CorpTurnForecast,
   id: string | undefined,
   inHand: boolean,

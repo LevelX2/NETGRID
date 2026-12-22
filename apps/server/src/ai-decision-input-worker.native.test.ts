@@ -2,10 +2,12 @@ import * as ai from "@netgrid/ai";
 import { assertAiInputIsSideSafe } from "@netgrid/ai/product-simulation";
 import { hashState } from "@netgrid/engine";
 import { describe, expect, it, vi } from "vitest";
+import { hiddenStateVariants } from "../../../packages/ai/src/test-fixtures/hidden-state-variants.test-support";
 import { AiDecisionWorkerPool } from "./ai-decision-worker-pool";
 import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 
 const STEPS = 12;
+const SEED = "ai-input-worker-sentinel-seed";
 
 class RecordingPool extends AiDecisionWorkerPool {
   readonly built: {
@@ -39,7 +41,7 @@ async function play(workers?: AiDecisionWorkerPool) {
       mode: "ai_vs_ai",
       aiPacingMode: "manual",
       aiTraceMode: "detailed",
-      seed: "ai-input-worker",
+      seed: SEED,
     });
     const steps = [];
     for (let step = 0; step < STEPS; step += 1) {
@@ -93,9 +95,40 @@ describe("AI input in the decision worker", () => {
     }
     for (const input of workers.planned) {
       expect(assertAiInputIsSideSafe(input)).toBe(true);
-      expect(JSON.stringify(input)).not.toContain('"cardInstances"');
+      const serialized = JSON.stringify(input);
+      expect(serialized).not.toContain('"cardInstances"');
+      expect(serialized).not.toContain('"stateHashAfter"');
+      expect(serialized).not.toContain(SEED);
     }
   }, 120_000);
+
+  it("builds the same worker input for positions the acting side cannot tell apart", async () => {
+    const source = new RecordingPool(1);
+    const workers = new AiDecisionWorkerPool(1);
+    const sides = new Set<string>();
+    try {
+      await play(source);
+      for (const { job, input } of source.built)
+        for (const variant of hiddenStateVariants(job.state, job.side)) {
+          const seen = await workers.buildInput({
+            ...job,
+            state: variant.state,
+          });
+          const context = `${job.options.decisionId}, ${variant.name}`;
+          if (variant.changesSeed)
+            expect(seen.variationKey, context).not.toBe(input.variationKey);
+          expect(
+            { ...seen, variationKey: input.variationKey },
+            context,
+          ).toEqual(input);
+          sides.add(job.side);
+        }
+    } finally {
+      workers.close();
+      source.close();
+    }
+    expect(sides).toEqual(new Set(["runner", "corp"]));
+  }, 180_000);
 
   it("reports a failed build and serves the next job", async () => {
     const source = new RecordingPool(1);

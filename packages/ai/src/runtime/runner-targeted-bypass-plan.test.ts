@@ -691,7 +691,6 @@ function paymentSupportEventTail(): AiDecisionInput["eventTail"] {
       type: "play_event",
       stateVersionBefore: 10,
       stateVersionAfter: 11,
-      stateHashAfter: "fnv1a:test-11",
       publicPayload: {
         actor: "runner",
         actionType: "play_event",
@@ -705,7 +704,6 @@ function paymentSupportEventTail(): AiDecisionInput["eventTail"] {
       type: "activated_card_ability",
       stateVersionBefore: 11,
       stateVersionAfter: 12,
-      stateHashAfter: "fnv1a:test-12",
       publicPayload: {
         actor: "runner",
         actionType: "activated_card_ability",
@@ -717,7 +715,6 @@ function paymentSupportEventTail(): AiDecisionInput["eventTail"] {
       type: "play_event",
       stateVersionBefore: 12,
       stateVersionAfter: 13,
-      stateHashAfter: "fnv1a:test-13",
       publicPayload: {
         actor: "runner",
         actionType: "play_event",

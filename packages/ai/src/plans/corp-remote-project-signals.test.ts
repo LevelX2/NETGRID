@@ -6,6 +6,7 @@ import {
   type AiDecisionInput,
   type GameState,
   type LegalAction,
+  type PlayerView,
   type Side,
 } from "@netgrid/shared";
 import {
@@ -154,7 +155,7 @@ describe("resident Corp scoring remote project", () => {
       }).servers.find((server) => server.id === "r1")?.corpAgendaRootPlacement,
     ).toBeUndefined();
     expect(
-      buildMatchPlayerOffer(after.nativeInput.playerView).servers.find(
+      buildMatchPlayerOffer(after.nativeInput.playerView as PlayerView).servers.find(
         (server) => server.id === "r1",
       ),
     ).not.toHaveProperty("corpAgendaRootPlacement");
@@ -901,7 +902,6 @@ function executedRemoteInstall() {
       type: "install_card",
       stateVersionBefore: 9,
       stateVersionAfter: 10,
-      stateHashAfter: "fnv1a:remote-installed",
       publicPayload: {
         actor: "corp",
         actionType: "install_card",

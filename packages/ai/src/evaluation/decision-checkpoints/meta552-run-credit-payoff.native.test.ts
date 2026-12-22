@@ -1,6 +1,7 @@
 import type { ShellTradersPipelineState } from "../../runner/shell-traders/shell-traders-types";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { createHash } from "node:crypto";
+import { runnerArchivesSpeculativeProbeDisposition } from "../../runtime/runner-archives-score";
 import { withCurrentPrintedLockCompanion } from "./current-printed-lock.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -100,8 +101,16 @@ describe("current-rule companions for captured run-credit differential payoff", 
   it.each(["g13", "g25", "g33"])(
     "keeps a legal current owner without the needless event in %s",
     (key) => {
-      const f = capture(key),
-        before = hash(f.input);
+      const f = capture(key);
+      if (key === "g13") {
+        // Declared variation: no speculative Archives probe is due here. With
+        // one due, the same position runs on Archives instead of drawing.
+        f.input.variationKey = "without-archives-probe";
+        expect(
+          runnerArchivesSpeculativeProbeDisposition(f.input).admitted,
+        ).toBe(false);
+      }
+      const before = hash(f.input);
       restoreAiRuntimeCheckpoint(
         f.input,
         f.input.ownDeckSnapshot!.deckSnapshotId,

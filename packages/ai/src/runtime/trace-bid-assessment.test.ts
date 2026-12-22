@@ -586,7 +586,7 @@ function decisionInput(input: {
     eventTail: [],
     legalActions: getLegalActions(state, input.side),
     difficulty: "hard",
-    seed: "trace-assessment",
+    variationKey: "trace-assessment",
     decisionId: `trace-assessment:${input.profile}:${input.side}`,
     actionNumber: state.stateVersion,
     profileId: "default",

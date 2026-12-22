@@ -14,7 +14,6 @@ describe("latestTraceContext", () => {
         type: "play_operation",
         stateVersionBefore: 1,
         stateVersionAfter: 2,
-        stateHashAfter: "hash",
         publicPayload: {
           traceLimit: 5,
           effectiveTraceLimit: 3,
@@ -89,7 +88,6 @@ describe("latestTraceContext", () => {
         type: "resolve_choice",
         stateVersionBefore: 2,
         stateVersionAfter: 3,
-        stateHashAfter: "hash",
         publicPayload: {
           sourceDefinitionId: 461,
           traceId: 2,
@@ -103,7 +101,6 @@ describe("latestTraceContext", () => {
         type: "resolve_choice",
         stateVersionBefore: 3,
         stateVersionAfter: 4,
-        stateHashAfter: "hash-other",
         publicPayload: {
           traceId: 3,
           sourceDefinitionId: 461,
@@ -127,7 +124,7 @@ function traceInput(): AiDecisionInput {
     side: "corp",
     difficulty: "hard",
     profileId: "trace-context-test",
-    seed: "trace-context-test",
+    variationKey: "trace-context-test",
     decisionId: "trace-context-test",
     actionNumber: 1,
     legalActions: [],

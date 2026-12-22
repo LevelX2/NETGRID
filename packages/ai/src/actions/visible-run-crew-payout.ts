@@ -1,9 +1,9 @@
-import type { PlayerView } from "@netgrid/shared";
+import type { AiPlayerView } from "@netgrid/shared";
 import type { RunActionProjection } from "../run-analysis/runner-run-target-types";
 
 /** Value an observed trigger opportunity, not credits available to fund this run. */
 export function visibleRunCrewPayoutEstimate(
-  view: PlayerView,
+  view: AiPlayerView,
   projection: Pick<
     RunActionProjection,
     "targetServerId" | "crewOccurrenceCredits" | "bypassFirstIce"

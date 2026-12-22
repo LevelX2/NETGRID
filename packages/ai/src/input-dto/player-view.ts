@@ -6,7 +6,8 @@ import {
   type CorpPunishRouteQuoteSet,
   type LegalAction,
   type PlayerView,
-  type PublicGameEvent,
+  type AiPlayerView,
+  type AiPublicEvent,
 } from "@netgrid/shared";
 import { sanitizeCurrentCorpPunishQuoteSet } from "../corp/punish/punish-route-quote-sanitizer";
 import { sanitizeVisibleCard } from "./visible-card";
@@ -29,11 +30,11 @@ import {
 } from "./run-view";
 import { validateTurnForecasts, projectTurnForecasts } from "./turn-forecasts";
 export function sanitizePlayerView(
-  view: PlayerView,
-  publicEvents: PublicGameEvent[],
+  view: AiPlayerView,
+  publicEvents: AiPublicEvent[],
   startReactionQuote?: VisibleTraceStartReactionQuote,
   startBoostQuote?: import("@netgrid/shared").VisibleTraceState["startBoostQuote"],
-): PlayerView {
+): AiPlayerView {
   validateRunStartCreditPools(view);
   const traceExitBidQuote = sanitizeRunnerTraceExitQuote(view);
   const traceWithoutBoost = view.trace
@@ -218,7 +219,7 @@ export function sanitizePlayerView(
 }
 
 export function sanitizeCorpPunishRouteQuoteSet(
-  view: PlayerView,
+  view: AiPlayerView,
 ): CorpPunishRouteQuoteSet | undefined {
   return sanitizeCurrentCorpPunishQuoteSet(view, sanitizeLegalAction);
 }

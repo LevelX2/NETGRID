@@ -3,7 +3,7 @@ import {
   getLegalActions,
   getPlayerView,
 } from "@netgrid/engine";
-import { sanitizeAiDecisionDebug } from "@netgrid/shared";
+import { sanitizeAiDecisionDebug, type PlayerView } from "@netgrid/shared";
 import { afterEach, expect, it } from "vitest";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { agendaRiskFixture } from "./agenda-risk.native.test-support";
@@ -95,7 +95,7 @@ it("keeps one score campaign through ICE preparation, real remote binding, insta
       ?.turnPlanning?.selectedLine.scoreDevelopment,
   ).toEqual(development);
   expect(
-    buildMatchPlayerOffer(installed.input.playerView).legalActions.every(
+    buildMatchPlayerOffer(installed.input.playerView as PlayerView).legalActions.every(
       (action) => !("corpScoreDevelopmentQuote" in action),
     ),
   ).toBe(true);

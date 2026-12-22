@@ -159,6 +159,6 @@ function memoryContextId(input: AiDecisionInput): string {
     decisionScope ||
     input.matchId ||
     input.decisionId.split(":")[0] ||
-    input.seed
+    input.variationKey
   );
 }

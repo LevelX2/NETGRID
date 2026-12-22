@@ -1,6 +1,6 @@
 import {
+  type AiPlayerView,
   runnerTagReceiptRigBinding,
-  type PlayerView,
   type RunnerTagReceiptDamageQuote,
   type RunnerTagActionQuote,
   type LegalAction,
@@ -62,7 +62,7 @@ export function sanitizeRunnerTagActionQuote(
   };
 }
 export function sanitizeRunnerTagReceiptDamageQuote(
-  view: PlayerView,
+  view: AiPlayerView,
 ): RunnerTagReceiptDamageQuote | undefined {
   const q = view.runnerTagReceiptDamageQuote;
   if (q === undefined) return;

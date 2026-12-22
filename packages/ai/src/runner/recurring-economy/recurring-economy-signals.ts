@@ -1,5 +1,5 @@
 import { uniqueBy } from "../../runtime/collection";
-import type { AiDecisionInput, PublicGameEvent } from "@netgrid/shared";
+import type { AiPublicEvent, AiDecisionInput } from "@netgrid/shared";
 import { mergedPublicHistory } from "../../public-event-history";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -426,7 +426,7 @@ function hasNoRunRecurringEconomyCommitment(
 function runnerRecurringEconomyInstalledInCurrentTurn(
   input: AiDecisionInput,
   definitionId: number,
-  events: readonly PublicGameEvent[],
+  events: readonly AiPublicEvent[],
 ): boolean {
   const turnSerial = input.playerView.turnSerial;
   if (turnSerial === undefined) return false;
@@ -443,7 +443,7 @@ function recurringEconomyRealization(
   input: AiDecisionInput,
   cardInstanceId: string,
   definitionId: number,
-  events: readonly PublicGameEvent[],
+  events: readonly AiPublicEvent[],
 ): { payoutCount: number; value: number } {
   let payoutCount = 0;
   let value = 0;

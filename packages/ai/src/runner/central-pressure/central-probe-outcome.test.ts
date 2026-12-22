@@ -1,7 +1,8 @@
+import { currentStoredAiInputs } from "../../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import type { AiDecisionInput } from "@netgrid/shared";
+import { aiVariationKey, type AiDecisionInput } from "@netgrid/shared";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
@@ -13,7 +14,7 @@ import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { runnerRepeatedFreeStopProbeEvidence } from "./central-probe-outcome";
 
 function fixture(game = 3) {
-  return JSON.parse(
+  return currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r7-free-probe-g${game}.json`,
@@ -21,14 +22,14 @@ function fixture(game = 3) {
       ),
       "utf8",
     ),
-  );
+  ));
 }
 afterEach(resetResidentPlanPortfolioMemory);
 describe("central information admission after an observed free stop", () => {
   it.each(["score", "livewire", "decline", "hosted"])(
     "retains the observed stop across the original %s transition",
     (transition) => {
-      const cp = JSON.parse(
+      const cp = currentStoredAiInputs(JSON.parse(
         readFileSync(
           new URL(
             `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r10-free-probe-${transition}.json`,
@@ -36,7 +37,7 @@ describe("central information admission after an observed free stop", () => {
           ),
           "utf8",
         ),
-      );
+      ));
       const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
       const serverId =
         transition === "decline" || transition === "hosted" ? "hq" : "rd";
@@ -136,7 +137,7 @@ describe("central information admission after an observed free stop", () => {
   });
 
   it("does not treat a power-counter change as credit banking", () => {
-    const cp = JSON.parse(
+    const cp = currentStoredAiInputs(JSON.parse(
       readFileSync(
         new URL(
           "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r10-free-probe-hosted.json",
@@ -144,7 +145,7 @@ describe("central information admission after an observed free stop", () => {
         ),
         "utf8",
       ),
-    );
+    ));
     for (const list of [cp.input.eventTail, cp.input.playerView.publicEvents]) {
       const p = list.find(
         (e: { eventId: number }) => e.eventId === 118,
@@ -160,7 +161,7 @@ describe("central information admission after an observed free stop", () => {
   it.each(["mixed_effect", "unquoted_event"])(
     "requires a pure quoted financing event: %s",
     (condition) => {
-      const cp = JSON.parse(
+      const cp = currentStoredAiInputs(JSON.parse(
         readFileSync(
           new URL(
             "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r10-free-probe-score.json",
@@ -168,7 +169,7 @@ describe("central information admission after an observed free stop", () => {
           ),
           "utf8",
         ),
-      );
+      ));
       for (const list of [
         cp.input.eventTail,
         cp.input.playerView.publicEvents,
@@ -269,7 +270,7 @@ describe("central information admission after an observed free stop", () => {
 
 describe("free-stop observation across neutral movement in P926", () => {
   function stoppedRunWithMovement() {
-    const capture = JSON.parse(
+    const capture = currentStoredAiInputs(JSON.parse(
       readFileSync(
         new URL(
           "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g18-free-stop-movement.json",
@@ -277,11 +278,15 @@ describe("free-stop observation across neutral movement in P926", () => {
         ),
         "utf8",
       ),
-    );
+    ));
     expect(capture.stateHash).toBe("fnv1a:66eaf9ce");
     const input: AiDecisionInput = {
       ...capture.input,
-      ...buildAiDecisionInputDto(capture.input),
+      // This recording was stored without its match seed.
+      ...buildAiDecisionInputDto({
+        ...capture.input,
+        variationKey: aiVariationKey(capture.input.matchId),
+      }),
     };
     const target = evaluateRunnerRunTargets({ input }).find(
       (route) => route.actionId === currentOffer(input, "start_run", "rd").actionId,

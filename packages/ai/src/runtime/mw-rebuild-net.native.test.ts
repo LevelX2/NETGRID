@@ -23,7 +23,7 @@ it("binds two real repairs, each legal placement, and the optional discounted re
     return selectedCorpIceRedistribution(
       {
         matchId: state.matchId,
-        eventTail: [], difficulty: "hard", seed: state.seed,
+        eventTail: [], difficulty: "hard", variationKey: state.seed,
         actionNumber: state.stateVersion, profileId: "maintenance-window-native",
         decisionId: `rebuild:${state.stateVersion}`,
         side: "corp",
@@ -57,7 +57,7 @@ it("advertises the expensive operation to Defense only when existing wear makes 
     return iceRedistributionOperationSignal(
       {
         matchId: f.state.matchId,
-        eventTail: [], difficulty: "hard", seed: f.state.seed,
+        eventTail: [], difficulty: "hard", variationKey: f.state.seed,
         actionNumber: f.state.stateVersion, profileId: "maintenance-window-native",
         decisionId: `rebuild-read:${f.state.stateVersion}`,
         side: "corp",

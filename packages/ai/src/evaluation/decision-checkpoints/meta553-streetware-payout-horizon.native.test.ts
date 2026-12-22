@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
 import { readFileSync } from "node:fs";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -20,7 +21,7 @@ type Capture = {
   input: AiDecisionInputWithDeckCapabilities;
   runtime: AiRuntimeCheckpointV1;
 };
-const fixture = JSON.parse(
+const fixture = currentStoredAiInputs(JSON.parse(
   readFileSync(
     new URL(
       "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta553-streetware-payout-horizon.json",
@@ -28,7 +29,7 @@ const fixture = JSON.parse(
     ),
     "utf8",
   ),
-) as { sourceCommit: string; captures: Capture[] };
+)) as { sourceCommit: string; captures: Capture[] };
 
 beforeEach(resetResidentPlanPortfolioMemory);
 

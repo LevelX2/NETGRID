@@ -39,7 +39,7 @@ function corpInput(): AiDecisionInput {
     side: "corp",
     difficulty: "hard",
     profileId: "visible-payoff-test",
-    seed: "visible-payoff-test",
+    variationKey: "visible-payoff-test",
     decisionId: "visible-payoff-test",
     actionNumber: 1,
     legalActions: [],

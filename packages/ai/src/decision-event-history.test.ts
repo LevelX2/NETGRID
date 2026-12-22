@@ -9,7 +9,7 @@ describe("actor-safe decision chronology", () => {
     const updated = { ...earlier[99]!, publicPayload: { actor: "corp", marker: "latest" } };
     const input = {
       playerView: { publicEvents: earlier }, eventTail: [updated, event(101)],
-    } as AiDecisionInput;
+    } as unknown as AiDecisionInput;
     const history = decisionEventHistory(input);
     expect(history).toHaveLength(101);
     expect(history[0]).toBe(earlier[0]);

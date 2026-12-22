@@ -451,7 +451,6 @@ describe("allocateCorpCentralDefenseFromAiFacts", () => {
         stateVersionBefore: 8,
         stateVersionAfter: 9,
         turnSerial: 3,
-        stateHashAfter: "future-state-hash" as StateHash,
         type: "access_card",
         publicPayload: { actor: "runner", serverId: "hq" },
       },
@@ -500,7 +499,6 @@ describe("allocateCorpCentralDefenseFromAiFacts", () => {
           stateVersionBefore: 6,
           stateVersionAfter: 7,
           turnSerial: 2,
-          stateHashAfter: "hq-access-state-hash" as StateHash,
           type: "access_card",
           publicPayload: { actor: "runner", serverId: "hq" },
         },
@@ -533,7 +531,6 @@ describe("allocateCorpCentralDefenseFromAiFacts", () => {
         stateVersionBefore: 6,
         stateVersionAfter: 7,
         turnSerial: 2,
-        stateHashAfter: "rd-access-state-hash" as StateHash,
         type: "access_card",
         publicPayload: {
           actor: "runner",

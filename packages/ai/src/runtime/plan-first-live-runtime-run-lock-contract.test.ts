@@ -118,7 +118,6 @@ function runLockInput(
       stateVersionBefore: Math.max(0, credits - 1),
       stateVersionAfter: credits,
       turnSerial: 7,
-      stateHashAfter: "fnv1a:test-run-lock",
       publicPayload: {
         runnerRunEnded: true,
         runnerRunLockCreditCost: creditCost,

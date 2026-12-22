@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import {
   isRemoteServerId,
@@ -92,7 +93,7 @@ function expectTerminalContest(
 
 describe("selfplay cycle 184 decision checkpoints", () => {
   it("jacks out before unknown central access with an empty grip under critical damage pressure", () => {
-    const capture = structuredClone<unknown>(
+    const capture = currentStoredAiInputs<unknown>(
       emptyGripRdJackOutJson,
     ) as ReconstructedDecisionCapture;
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
@@ -144,7 +145,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
   });
 
   it("does not treat a guaranteed draw-tax tag as defensive hand buffering under confirmed damage pressure", () => {
-    const capture = structuredClone<unknown>(
+    const capture = currentStoredAiInputs<unknown>(
       confirmedDamageTaxedDrawJson,
     ) as ReconstructedDecisionCapture;
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
@@ -186,7 +187,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
   });
 
   it("builds hand buffer before a nonterminal risky remote contest under critical damage pressure", () => {
-    const capture = structuredClone<unknown>(
+    const capture = currentStoredAiInputs<unknown>(
       criticalDamageRemoteContestJson,
     ) as ReconstructedDecisionCapture;
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
@@ -209,7 +210,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
   });
 
   it("builds hand buffer before a nonterminal risky central run with unrezzed ice under confirmed damage pressure", () => {
-    const capture = structuredClone<unknown>(
+    const capture = currentStoredAiInputs<unknown>(
       confirmedDamageUnrezzedRdJson,
     ) as ReconstructedDecisionCapture;
     const deckSnapshotId = capture.input.ownDeckSnapshot?.deckSnapshotId;
@@ -233,7 +234,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
   });
 
   it("keeps the terminal contest owner for survivable known access damage below the normal hand floor", () => {
-    const capture = structuredClone<unknown>(
+    const capture = currentStoredAiInputs<unknown>(
       terminalRemoteNonlethalDamageJson,
     ) as ReconstructedDecisionCapture;
     const input = capture.input;
@@ -311,7 +312,7 @@ describe("selfplay cycle 184 decision checkpoints", () => {
   });
 
   it("contests a terminal remote when the visible damage only violates the normal hand floor", () => {
-    const capture = structuredClone<unknown>(
+    const capture = currentStoredAiInputs<unknown>(
       terminalRemoteNonlethalDamageJson,
     ) as ReconstructedDecisionCapture;
     // The historical Nerve Labyrinth also had an unbreakable ETR. Use a
@@ -473,7 +474,6 @@ describe("selfplay cycle 184 decision checkpoints", () => {
         stateVersionBefore: capture.input.playerView.stateVersion,
         stateVersionAfter: capture.input.playerView.stateVersion + 1,
         turnSerial: turnSerial!,
-        stateHashAfter: "fnv1a:terminal-run-started",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",
@@ -487,7 +487,6 @@ describe("selfplay cycle 184 decision checkpoints", () => {
         stateVersionBefore: capture.input.playerView.stateVersion + 1,
         stateVersionAfter: capture.input.playerView.stateVersion + 2,
         turnSerial: turnSerial!,
-        stateHashAfter: "fnv1a:terminal-run-ended",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",

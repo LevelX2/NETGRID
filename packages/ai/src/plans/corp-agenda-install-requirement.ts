@@ -1,14 +1,14 @@
 import {
+  type AiPlayerView,
   CORP_AGENDA_INSTALL_SCORE_HORIZON_QUOTE_SCHEMA_VERSION,
   type LegalAction,
-  type PlayerView,
 } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 
 /** Destination-bound Engine difficulty; HQ difficulty does not include a region. */
 export function corpAgendaInstallRequirement(
-  view: PlayerView,
+  view: AiPlayerView,
   action: LegalAction,
   agendaCardId: string,
   serverId: string,
