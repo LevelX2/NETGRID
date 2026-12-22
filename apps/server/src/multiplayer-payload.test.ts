@@ -383,6 +383,25 @@ describe("multiplayer side payload projection", () => {
     if (!draw || !visibleChoice)
       throw new Error("Missing Corporation draw choice");
     const candidates = draw.drawnCardIds;
+    const candidateDefinitions = candidates.map(
+      (id) => state.cardInstances[id]!.definitionId,
+    );
+    const expectHiddenCandidates = (payload: unknown) => {
+      for (const candidate of candidates)
+        expect(JSON.stringify(payload).includes(candidate)).toBe(false);
+      // Private definition IDs must stay hidden even if their instance IDs
+      // were removed. Inspect identity fields rather than arbitrary numbers
+      // such as public counts or state versions in the serialized payload.
+      const visit = (value: unknown) => {
+        if (value === null || typeof value !== "object") return;
+        for (const [key, child] of Object.entries(value)) {
+          if (/definitionId$/iu.test(key))
+            expect(candidateDefinitions).not.toContain(child);
+          visit(child);
+        }
+      };
+      visit(payload);
+    };
     expect(candidates).toHaveLength(2);
     expect(
       visibleChoice.options.map((option) => option.card?.instanceId),
@@ -399,9 +418,7 @@ describe("multiplayer side payload projection", () => {
       expect(card.definitionId).toBeUndefined();
       expect(card.title).toBeUndefined();
     }
-    for (const candidate of candidates) {
-      expect(JSON.stringify(runnerPayload).includes(candidate)).toBe(false);
-    }
+    expectHiddenCandidates(runnerPayload);
 
     // Select the real offer for putting one of these cards under R&D. Only
     // the other card reaches HQ, and no identity becomes Runner-visible.
@@ -430,9 +447,7 @@ describe("multiplayer side payload projection", () => {
     const owned = resolvedCorp.own.gripOrHq.map((card) => card.instanceId);
     expect(owned).not.toContain(bottomed);
     expect(owned).toContain(candidates[1]);
-    for (const candidate of candidates) {
-      expect(JSON.stringify(resolvedRunner).includes(candidate)).toBe(false);
-    }
+    expectHiddenCandidates(resolvedRunner);
   });
 });
 
