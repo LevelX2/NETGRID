@@ -11,6 +11,8 @@ import {
 
 export const ACCOUNT_SESSION_COOKIE_NAME = "ng_account_session";
 export const ACCOUNT_SESSION_MAX_AGE_DAYS = 14;
+// lastSeenAt is display data. Expiry and revocation never depend on it.
+export const ACCOUNT_SESSION_LAST_SEEN_INTERVAL_MS = 60_000;
 export const ACCOUNT_ACCESS_MODE_META_KEY = "account_access_mode";
 
 export type AccountStatus = "active" | "disabled" | "deleted";
@@ -1788,12 +1790,17 @@ export class AccountSessionService {
     ) {
       return { ok: false, errorCode: "account_unavailable" };
     }
-    const nextSession: AccountSessionRecord = { ...session, lastSeenAt: now };
-    await this.storage.saveSession(nextSession);
+    // nginx authenticates every proxied request, including images. Persist
+    // activity at most once per interval so these checks stay read-only.
+    const currentSession = lastSeenIsCurrent(session.lastSeenAt, now)
+      ? session
+      : { ...session, lastSeenAt: now };
+    if (currentSession !== session)
+      await this.storage.saveSession(currentSession);
     return {
       ok: true,
       account: accountSelfView(account),
-      session: accountSessionSelfView(nextSession),
+      session: accountSessionSelfView(currentSession),
     };
   }
 
@@ -1818,11 +1825,10 @@ export class AccountSessionService {
     );
     if (!session || session.revokedAt) return undefined;
     const csrfToken = this.csrfTokenForSession(sessionToken);
-    await this.storage.saveSession({
-      ...session,
-      csrfTokenHash: this.hashCsrfToken(csrfToken),
-      lastSeenAt: this.now(),
-    });
+    const csrfTokenHash = this.hashCsrfToken(csrfToken);
+    // The token is derived from the session, so only a differing hash is new.
+    if (session.csrfTokenHash !== csrfTokenHash)
+      await this.storage.saveSession({ ...session, csrfTokenHash });
     return csrfToken;
   }
 
@@ -2088,6 +2094,11 @@ function accountSelfView(account: AccountRecord): AccountSelfView {
     createdAt: account.createdAt,
     updatedAt: account.updatedAt,
   };
+}
+
+function lastSeenIsCurrent(lastSeenAt: string, now: string): boolean {
+  const elapsedMs = Date.parse(now) - Date.parse(lastSeenAt);
+  return elapsedMs >= 0 && elapsedMs < ACCOUNT_SESSION_LAST_SEEN_INTERVAL_MS;
 }
 
 function accountSessionSelfView(

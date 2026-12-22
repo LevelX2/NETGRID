@@ -2,8 +2,9 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  ACCOUNT_SESSION_LAST_SEEN_INTERVAL_MS,
   AccountSessionService,
   InMemoryAccountStorage,
   SqliteAccountStorage,
@@ -138,6 +139,79 @@ describe("AccountSessionService", () => {
           expect(await service.isSessionActive(valid.session.sessionId)).toBe(
             true,
           );
+      }
+    } finally {
+      sqlite.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps repeated session checks read-only and still enforces expiry and revocation", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "netgrid-account-last-seen-"));
+    const sqlite = new SqliteAccountStorage({
+      dbPath: join(dir, "accounts.sqlite"),
+    });
+    try {
+      for (const storage of [sqlite, new InMemoryAccountStorage()]) {
+        const start = Date.parse("2026-05-17T10:00:00.000Z");
+        let now = start;
+        const service = new AccountSessionService(storage, {
+          tokenSalt: "account-session-test-salt",
+          now: () => new Date(now).toISOString(),
+        });
+        await service.createAccount({
+          accountId: "acct_seen",
+          loginName: "Seen",
+          displayName: "Seen",
+        });
+        const { sessionToken, session } = await service.createSession({
+          accountId: "acct_seen",
+          expiresAt: new Date(start + 600_000).toISOString(),
+        });
+        const lastSeenAt = async () =>
+          (await storage.loadSession(session.sessionId))?.lastSeenAt;
+        const save = vi.spyOn(storage, "saveSession");
+
+        // Same sequence as GET /api/account/session behind auth_request.
+        now = start + ACCOUNT_SESSION_LAST_SEEN_INTERVAL_MS - 1;
+        for (let request = 0; request < 3; request += 1) {
+          expect(
+            (await service.authenticateSessionToken(sessionToken)).ok,
+          ).toBe(true);
+          const csrfToken = await service.restoreCsrfToken(sessionToken);
+          await expect(
+            service.verifyCsrfToken(sessionToken, csrfToken ?? ""),
+          ).resolves.toBe(true);
+        }
+        expect(save).not.toHaveBeenCalled();
+        expect(await lastSeenAt()).toBe(new Date(start).toISOString());
+
+        now = start + ACCOUNT_SESSION_LAST_SEEN_INTERVAL_MS;
+        await service.authenticateSessionToken(sessionToken);
+        await service.restoreCsrfToken(sessionToken);
+        expect(save).toHaveBeenCalledTimes(1);
+        expect(await lastSeenAt()).toBe(new Date(now).toISOString());
+
+        // A corrected system clock must not freeze the activity time.
+        now -= 1;
+        await service.authenticateSessionToken(sessionToken);
+        expect(save).toHaveBeenCalledTimes(2);
+        expect(await lastSeenAt()).toBe(new Date(now).toISOString());
+
+        await service.revokeSession(session.sessionId);
+        expect(await service.authenticateSessionToken(sessionToken)).toEqual({
+          ok: false,
+          errorCode: "session_revoked",
+        });
+        const expiring = await service.createSession({
+          accountId: "acct_seen",
+          expiresAt: new Date(now + 1).toISOString(),
+        });
+        now += 1;
+        expect(
+          await service.authenticateSessionToken(expiring.sessionToken),
+        ).toEqual({ ok: false, errorCode: "session_expired" });
+        save.mockRestore();
       }
     } finally {
       sqlite.close();
