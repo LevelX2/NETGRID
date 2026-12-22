@@ -14,7 +14,9 @@ const log = (tests) =>
     .join("\n") +
   "\nTests  " +
   tests.length +
-  " failed | 3 passed (8)\n";
+  " failed | 3 passed (" +
+  (tests.length + 3) +
+  ")\n";
 const old = "app/a.test.tsx > language > failing (de)";
 const next = "app/a.test.tsx > language > failing (fr)";
 const same = "app/b.test.tsx > language > failing (de)";
@@ -38,7 +40,25 @@ test("preserves package identity and ignores changes in AI shard number", () => 
         " test:  Tests  1 failed (1)",
     )
     .join("\n");
-  assert.equal(failures("Remaining workspace tests", output).size, 2);
+  assert.deepEqual(
+    failures("Remaining workspace tests", output),
+    new Set([
+      "packages/cards / src/a.test.ts > same",
+      "packages/engine / src/a.test.ts > same",
+    ]),
+  );
+  // Even a balanced aggregate total cannot compensate for a missing
+  // error in one package and an extra one in the other.
+  const unbalanced = output
+    .replace(
+      "packages/cards test:  Tests  1 failed (1)",
+      "packages/cards test:  Tests  2 failed (2)",
+    )
+    .replace(
+      "packages/engine test:  Tests  1 failed (1)",
+      "packages/engine test:  Tests  0 failed (1)",
+    );
+  assert.equal(failures("Remaining workspace tests", unbalanced), null);
   assert.deepEqual(
     failures("AI tests (shard 2/5)", log([old])),
     failures("AI tests (shard 5/5)", log([old])),
@@ -111,6 +131,22 @@ test("uses the last complete main push, even if red, and skips cancellations, pa
   );
   assert.match(report, /Lauf #2/);
   assert.match(report, /Web tests \| 1 \| 1 \| 1 \|/);
+  const expectedRows = [
+    ["Neu", next],
+    ["Nicht mehr gemeldet", old],
+    ["Weiterhin gemeldet", same],
+  ];
+  for (const [label, failure] of expectedRows) {
+    const section = report
+      .split(`<details><summary>${label} (1)</summary>`)[1]
+      ?.split("</details>")[0];
+    assert.ok(section?.includes(failure.replaceAll(">", "&gt;")));
+    for (const [, other] of expectedRows.filter(
+      ([, item]) => item !== failure,
+    )) {
+      assert.ok(!section.includes(other.replaceAll(">", "&gt;")));
+    }
+  }
 });
 test("compares a manual run with the most recent complete manual main run", () => {
   const prior = { ...run(2), event: "workflow_dispatch" };

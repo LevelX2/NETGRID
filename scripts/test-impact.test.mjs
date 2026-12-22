@@ -43,8 +43,8 @@ test("a single definition selects untouched tests by identity, capability and cy
     ],
   );
   assert.deepEqual(
-    plan.flatMap((group) => group.files),
-    [web, engine, "tests/cards/binding.test.ts"],
+    plan.flatMap((group) => group.files).sort(),
+    [web, engine, "tests/cards/binding.test.ts"].sort(),
   );
   assert.ok(plan.every((group) => !group.all));
 });
@@ -69,10 +69,15 @@ test("keeps titles with apostrophes intact and includes shared effects without c
             : "Workers' Club",
     }).plan;
   const direct = plan(effect + `const title = { title: "Workers' Fund" };`);
-  assert.deepEqual(direct[0].files, [web, other]);
-  assert.equal(direct[0].all, false);
-  assert.equal(direct[1].all, true);
-  assert.equal(plan(effect)[0].all, true);
+  const group = (groups, suite) =>
+    groups.find((entry) => entry.suite === suite);
+  assert.deepEqual(
+    [...group(direct, "apps/web").files].sort(),
+    [web, other].sort(),
+  );
+  assert.equal(group(direct, "apps/web").all, false);
+  assert.equal(group(direct, "packages/engine").all, true);
+  assert.equal(group(plan(effect), "apps/web").all, true);
 });
 test("multi-card changes, unknown cards and shared language or set data cover the whole web suite", () => {
   for (const changed of [
@@ -102,8 +107,16 @@ test("a full-card manifest selects the runtime data tests via the generated impo
   ]);
 });
 test("editing an unrelated web test cannot hide a missing card assignment", () => {
-  const [webGroup] = select([other, card], [[card, "cardDefinitionId: 8080"]]);
+  const result = selectTests({
+    files: Object.keys(sources).reverse(),
+    read: (file) => sources[file],
+    changed: [other, card],
+    cards: [[card, "cardDefinitionId: 8080"]],
+  });
+  const webGroup = result.plan.find((group) => group.suite === "apps/web");
   assert.equal(webGroup.all, true);
+  assert.deepEqual([...webGroup.files].sort(), [web, other].sort());
+  assert.ok(result.reasons.includes("keine Webzuordnung zur Karte"));
 });
 test("also covers dynamic capability inventories without treating them as card-specific coverage", () => {
   const inventory = "apps/web/i18n/all.test.ts";
