@@ -10,7 +10,7 @@ As the Runner, break into data forts. As the Corp, decide which forts to protect
 
 ![On turn 12 the Runner uses Worm against Reinforced Wall during a run on R&D. The card preview and game log are on the right.](docs/screenshots/en-runner.jpg)
 
-Play locally as a guest or invite others to your private server. You control the data. Storage and replay formats may change between versions.
+Try the beta in your browser, play locally as a guest or host your own server. Storage and replay formats may change between versions.
 
 ## Which version should I use?
 
@@ -18,9 +18,10 @@ All versions use the same game rules and run in a browser. If someone has alread
 
 | I want to… | Choose | How it works |
 | --- | --- | --- |
+| Try NETGRID without installing anything | [Online beta](https://netgrid-game.de/) | When registration is open, click **Register**. No invitation code is needed. |
 | Play on my PC, for example against the AI | [Windows 11 x64 · Local](docs/runbooks/windows-release-output.md#geführtes-setup) | The installer includes the runtime. By default, only this PC can connect. |
 | Play with others on my home network | [Windows 11 x64 · LAN](docs/runbooks/windows-release-output.md#geführtes-setup) | Enable LAN access in the same installer. Other players connect to the host PC from their browsers while it is running. |
-| Host games for a group across different networks | [Private Linux server](docs/runbooks/linux-release-output.md) | An administrator manages access and can send invitations by email. Players use the server’s HTTPS address. |
+| Host games for a group across different networks | [Private Linux server](docs/runbooks/linux-release-output.md) | You can open registration or invite players individually. Players connect using your server’s HTTPS address. |
 
 For a new Linux installation, see the [server package for Debian and Ubuntu](docs/runbooks/linux-release-output.md#debian-paket-für-eine-neuinstallation). Existing manual deployments have a separate [update procedure](https://github.com/LevelX2/NETGRID/wiki/Server-administration#choose-the-update-procedure).
 
@@ -185,6 +186,10 @@ Live spectators can follow supported active matches through side-safe spectator 
 
 ### Accounts and guests
 
+On the beta server, choose a username, display name and password. You’re signed in automatically. You can verify an email address later under **Security** to reset your password yourself.
+
+The beta server limits how many people can play at once. You can still register when all slots are taken. You’ll see your position on the waiting list. When a slot opens up for you, click **Accept slot** before the timer runs out.
+
 NETGRID can be used without an account in local guest mode.
 
 Pair your player name with one of 72 portraits. Your portrait stays the same when you switch between Runner and Corp.
@@ -202,9 +207,9 @@ An account also gives you the following features.
 
 Accounts are deliberately separate from match capabilities. An account cookie does not authorise game actions, joining a match, or reconnecting to a match.
 
-On both local/LAN and web installations, administrators can create an invitation with a private note and copy either the link or the code. Each invitation allows one registration. Players choose their login name, display name and password.
+Server administrators can [enable direct registration](docs/runbooks/closed-beta-player-access.md#konten-plätze-und-partien) or keep registration by invitation only. Each invitation link or code can be used once.
 
-Web servers also support [email invitations](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) and configurable [email verification and password recovery](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen). Players can verify their address later under **Security**.
+Web servers also support [email invitations](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) and configurable [email verification and password recovery](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen).
 
 ### Replays and analysis
 
@@ -364,7 +369,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\set-maintenance-password.ps1
 
 See the [Maintenance Control Plane runbook](docs/runbooks/maintenance-control-plane.md) for the complete operating contract.
 
-Optional invite-only accounts are described in the [Account Alpha runbook](docs/runbooks/account-alpha-operations.md).
+See the [account guide](docs/runbooks/account-alpha-operations.md) for local profiles, registration and invitations.
 
 ## Configuration and local data
 
@@ -455,7 +460,6 @@ NETGRID currently does not provide:
 - rankings or leaderboards;
 - tournament administration;
 - public moderation tooling;
-- public self-registration;
 - passkeys or two-factor authentication
 - bundled official card artwork;
 - a compatibility guarantee for pre-release runtime data.

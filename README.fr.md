@@ -10,7 +10,7 @@ En tant que Runner, infiltrez les forts de données. À la tête de la Corp, cho
 
 ![Au tour 12, le Runner utilise Ver contre Mur renforcé lors d’un piratage de R&D. L’aperçu de la carte et le journal de partie figurent à droite.](docs/screenshots/fr-runner.jpg)
 
-Jouez en local en tant qu’invité ou invitez d’autres joueurs sur votre serveur privé. Vous gardez le contrôle de vos données. Les formats de stockage et de replay peuvent évoluer d’une version à l’autre.
+Essayez la bêta dans votre navigateur, jouez en local en tant qu’invité ou hébergez votre propre serveur. Les formats de stockage et de replay peuvent évoluer d’une version à l’autre.
 
 ## Choisir sa version
 
@@ -18,9 +18,10 @@ Toutes les versions utilisent les mêmes règles et se jouent dans un navigateur
 
 | Je souhaite… | Version conseillée | Fonctionnement |
 | --- | --- | --- |
+| essayer NETGRID sans rien installer | [Bêta en ligne](https://netgrid-game.de/) | Lorsque les inscriptions sont ouvertes, cliquez sur **S’inscrire**. Aucun code d’invitation n’est nécessaire. |
 | jouer sur mon PC, par exemple contre l’IA | [Windows 11 x64 · Mode local](docs/runbooks/windows-release-output.md#geführtes-setup) | Le programme d’installation inclut l’environnement d’exécution. Par défaut, seul ce PC peut accéder au jeu. |
 | jouer à plusieurs sur mon réseau domestique | [Windows 11 x64 · Réseau local](docs/runbooks/windows-release-output.md#geführtes-setup) | Activez l’accès réseau dans le même programme d’installation. Les autres joueurs ouvrent l’adresse de votre PC dans leur navigateur tant que NETGRID y fonctionne. |
-| réunir un groupe sur plusieurs réseaux | [Serveur Linux privé](docs/runbooks/linux-release-output.md) | Un administrateur gère les accès et peut envoyer des invitations par e-mail. Les joueurs se connectent à l’adresse HTTPS du serveur. |
+| réunir un groupe sur plusieurs réseaux | [Serveur Linux privé](docs/runbooks/linux-release-output.md) | Vous pouvez ouvrir les inscriptions ou inviter les joueurs individuellement. Les joueurs se connectent à l’adresse HTTPS de votre serveur. |
 
 Pour une nouvelle installation Linux, consultez le [paquet pour Debian et Ubuntu](docs/runbooks/linux-release-output.md#debian-paket-für-eine-neuinstallation). Les installations manuelles existantes suivent une [procédure de mise à jour distincte](https://github.com/LevelX2/NETGRID/wiki/Server-administration#choose-the-update-procedure).
 
@@ -185,6 +186,10 @@ Des spectateurs en direct peuvent suivre les matchs actifs pris en charge au moy
 
 ### Comptes et invités
 
+Sur le serveur bêta, choisissez un nom d’utilisateur, un nom affiché et un mot de passe. La connexion est automatique. Vous pourrez ensuite confirmer une adresse e-mail dans **Sécurité** pour réinitialiser vous-même votre mot de passe.
+
+Le serveur bêta limite le nombre de joueurs pouvant jouer en même temps. Vous pouvez vous inscrire même si toutes les places sont prises. La salle d’attente indique votre position sur la liste. Dès qu’une place vous est proposée, cliquez sur **Accepter la place** avant la fin du compte à rebours.
+
 NETGRID peut être utilisé sans compte, en mode invité local.
 
 Associez votre nom de joueur à l’un des 72 portraits. Votre portrait reste le même quand vous passez du Runner à la Corp.
@@ -202,9 +207,9 @@ Un compte donne aussi accès aux fonctions suivantes.
 
 Les comptes sont volontairement séparés des capacités de match. Un cookie de compte n’autorise ni une action de jeu, ni l’entrée dans un match, ni la reconnexion à un match.
 
-En local, sur le réseau local et sur le serveur web, les administrateurs peuvent créer une invitation avec une note privée et copier le lien ou le code. Chaque invitation permet une seule inscription. Le joueur choisit son identifiant, son nom affiché et son mot de passe.
+Les administrateurs peuvent [ouvrir les inscriptions](docs/runbooks/closed-beta-player-access.md#konten-plätze-und-partien) ou les réserver aux personnes invitées. Chaque lien ou code d’invitation permet une seule inscription.
 
-Le serveur web permet aussi [l’envoi des invitations par e-mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) et la configuration de [la confirmation de l’adresse et de la récupération du mot de passe](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen). Les joueurs peuvent confirmer leur adresse ultérieurement dans **Sécurité**.
+Le serveur web permet aussi [l’envoi des invitations par e-mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail) et la configuration de [la confirmation de l’adresse et de la récupération du mot de passe](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen).
 
 ### Replays et analyse
 
@@ -364,7 +369,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\set-maintenance-password.ps1
 
 Le contrat d’exploitation complet est décrit dans le [runbook Maintenance Control Plane](docs/runbooks/maintenance-control-plane.md).
 
-Les comptes facultatifs sur invitation sont décrits dans le [runbook Account Alpha](docs/runbooks/account-alpha-operations.md).
+Le [guide de gestion des comptes](docs/runbooks/account-alpha-operations.md) décrit les profils locaux, les inscriptions et les invitations.
 
 ## Configuration et données locales
 
@@ -450,7 +455,6 @@ NETGRID ne fournit actuellement pas :
 - de classement ou tableau des meilleurs joueurs ;
 - d’administration de tournois ;
 - d’outils publics de modération ;
-- d’inscription publique autonome ;
 - de clés d’accès ou d’authentification à deux facteurs
 - d’illustrations officielles de cartes incluses ;
 - de garantie de compatibilité pour les données d’exécution de la préversion.
