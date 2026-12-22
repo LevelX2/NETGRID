@@ -100,15 +100,16 @@ function renderReplay(
     },
   };
   const inContext = (children: ReactNode) =>
-    createElement(
-      IntlProvider,
-      { locale: "en", messages: en, timeZone: "UTC" },
-      createElement(
+    createElement(IntlProvider, {
+      locale: "en",
+      messages: en,
+      timeZone: "UTC",
+      children: createElement(
         CardTooltipSettingsContext.Provider,
         { value: { language: "en", mode: "simple", hoverOpenDelayMs: 300 } },
         children,
       ),
-    );
+    });
   portals.length = 0;
   const board = renderToStaticMarkup(
     inContext(
