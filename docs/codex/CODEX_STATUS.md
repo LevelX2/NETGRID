@@ -80,6 +80,18 @@ und den Abschlussberichten `Ursachen/Bericht.md` sowie `Lockdown/Bericht.md`
 im selben Ordner. Alte Laboraufträge können weiterhin `review` melden;
 maßgeblich für offene Starts ist der revisionsübergreifende Erfolgsabgleich.
 
+Die abendliche Sichtung vom 22.12.2026 um 22:00 MEZ erfasst danach
+28 noch offene Fehlstarts auf dem eingefrorenen Build 12676: je einen aus
+Zufall 19 und 20 sowie 21 aus Unlimited 01 und fünf aus dem noch laufenden
+Unlimited 02. Einer aus Zufall 19 war morgens bereits notiert. Alle 28
+haben beim zentralen revisionsübergreifenden Abgleich keine erfolgreiche
+Wertung. Nach Originalserie und Deckpaarung sind 17 P3-Entwürfe mit
+SHA-gebundenen Originaleingaben lokal vorbereitet; noch keine neuen
+Dot-Seiten oder Freigaben. Gleiche Fehlercodes belegen keine gemeinsame
+Ursache; Fortexistenz auf aktuellem main ist ungeprüft. Keine Partie
+gestartet, kein Wertungsimport und kein Push. Belege und Paketübersicht:
+`docs/Berichte/Decklabor/Betreuung/2026-12-22/Abendpruefung/Bericht.md`.
+
 ## Lernende Corporation
 
 Im Fortwahl-Piloten DOT-001 wechselte bei sieben von 80 Starts der Sieger.
