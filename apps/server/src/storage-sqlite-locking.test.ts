@@ -2,6 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { hashState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 import { SqliteAccountDeckStorage } from "./account-decks";
 import { SqliteAccountStorage } from "./account-session";
@@ -56,9 +57,58 @@ describe("SQLite locking resilience", () => {
       reader = new DatabaseSync(dbPath, { readOnly: true });
       reader.exec("BEGIN");
       reader.prepare("SELECT COUNT(*) FROM storage_meta").get();
-      await expect(
-        service.createMatch({ hostSide: "runner" }),
-      ).resolves.toMatchObject({ matchId: expect.any(String) });
+      const first = await service.createMatch({
+        hostSide: "runner",
+        mode: "human_runner_vs_corp_ai",
+        aiPacingMode: "manual",
+        seed: "sqlite-reader-overlap",
+      });
+      const view = await service.bootstrap(
+        first.matchId,
+        "runner",
+        first.hostSessionToken,
+      );
+      if ("error" in view) throw new Error("Missing test opening view");
+      const action = view.playerView.legalActions.find(
+        (offered) => offered.type === "resolve_choice",
+      );
+      const choice = view.playerView.pendingChoice;
+      const keep = choice?.options.find((option) => option.id === "keep");
+      if (!action || !choice || !keep)
+        throw new Error("Missing test opening choice");
+      const played = await service.submitAction({
+        matchId: first.matchId,
+        side: "runner",
+        sessionToken: first.hostSessionToken,
+        actionId: action.actionId,
+        clientKnownMatchVersion: view.matchVersion,
+        clientKnownStateVersion: view.playerView.stateVersion,
+        idempotencyKey: "reader-overlap-opening",
+        selectedChoices: {
+          choiceId: choice.choiceId,
+          selectedOptionIds: [keep.id],
+        },
+      });
+      expect(played.ok).toBe(true);
+      expect(played.receipt?.accepted).toBe(true);
+      const committed = await storage.load(first.matchId);
+      if (!committed) throw new Error("Missing committed test match");
+      expect(committed.gameState.stateVersion).toBeGreaterThan(
+        view.playerView.stateVersion,
+      );
+
+      const expectCommittedMatch = async (
+        readerStorage: SqliteMatchStorage,
+      ) => {
+        const loaded = await readerStorage.load(first.matchId);
+        if (!loaded) throw new Error("Missing committed test match");
+        expect(loaded.match.matchVersion).toBe(committed.match.matchVersion);
+        expect(hashState(loaded.gameState)).toBe(
+          hashState(committed.gameState),
+        );
+        expect(loaded.eventLog).toEqual(committed.eventLog);
+        expect(loaded.actionReceipts).toEqual(committed.actionReceipts);
+      };
       reader.exec("ROLLBACK");
       reader.close();
       reader = undefined;
@@ -72,6 +122,7 @@ describe("SQLite locking resilience", () => {
         code: "storage_temporarily_unavailable",
       } satisfies Partial<StorageError>);
       expect(await storage.list()).toHaveLength(1);
+      await expectCommittedMatch(storage);
 
       writer.exec("ROLLBACK");
       writer.close();
@@ -95,6 +146,13 @@ describe("SQLite locking resilience", () => {
         expect(pragmaValue(backupDb, "integrity_check")).toBe("ok");
       } finally {
         backupDb.close();
+      }
+      const reopened = new SqliteMatchStorage({ dbPath, backupDir });
+      try {
+        await expectCommittedMatch(reopened);
+        expect(await reopened.list()).toHaveLength(2);
+      } finally {
+        reopened.close();
       }
     } finally {
       reader?.close();
