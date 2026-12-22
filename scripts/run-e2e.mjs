@@ -107,7 +107,7 @@ try {
       "--",
       "bootstrap",
       "stats_alpha",
-      "Statistik Alpha",
+      "StatsAlpha",
     ],
     {
       ...runtimeEnvironment,

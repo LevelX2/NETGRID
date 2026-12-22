@@ -512,7 +512,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
           const mine = chat.locator(".mine strong");
           const theirs = chat.locator(".theirs strong");
           await expect(player === page ? mine : theirs).toContainText("(Gast)");
-          await expect(player === page ? theirs : mine).toHaveText("Statistik Alpha");
+          await expect(player === page ? theirs : mine).toHaveText("StatsAlpha");
           const colors = await chat.locator("strong").evaluateAll((names) =>
             names.map((name) => getComputedStyle(name).color),
           );
@@ -543,7 +543,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       const entry = fresh.page
         .getByTestId("recent-games-panel")
         .locator(".continueGame")
-        .filter({ hasText: "Statistik Alpha" });
+        .filter({ hasText: "StatsAlpha" });
       await expect(entry).toContainText("Privat");
       await entry.getByRole("button", { name: "Spiel fortsetzen" }).click();
       await expectActiveBoardBasics(fresh.page);
@@ -609,7 +609,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .click();
       await expect(
         alphaSecondTab.getByRole("heading", {
-          name: "Statistik Alpha",
+          name: "StatsAlpha",
           exact: true,
         }),
       ).toBeVisible();
@@ -619,7 +619,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         .click();
       await expect(
         alpha.page.getByRole("heading", {
-          name: "Statistik Alpha",
+          name: "StatsAlpha",
           exact: true,
         }),
       ).toBeVisible();
@@ -632,7 +632,7 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
         betaInvite,
         "stats_beta",
         passwordB,
-        "Statistik Beta",
+        "StatsBeta",
       );
       await expect(beta.page.locator("details.accountSegment")).toHaveCount(4);
       await expect(
@@ -1296,7 +1296,7 @@ async function loginStatisticsAdmin(
   await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele");
   await page.getByRole("button", { name: "Profil", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Statistik Alpha", exact: true }),
+    page.getByRole("heading", { name: "StatsAlpha", exact: true }),
   ).toBeVisible();
 }
 
