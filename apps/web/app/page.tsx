@@ -3748,6 +3748,7 @@ function GamePage({
               connection={connection}
               badgeState={badge?.state ?? connection}
               workspace={activeMatchWorkspace}
+              accountActive={Boolean(accountSession.account)}
               activeMatchIsGame={activeMatchIsGame}
               undoPanelOpen={undoPanelOpen}
               pendingUndo={payload.pendingUndo}
@@ -4225,6 +4226,12 @@ function GamePage({
               }}
               recentGamesPanelProps={recentGamesPanelProps}
               optionsPanelProps={matchOptionsPanelProps}
+              accountPanelProps={{
+                accountSession,
+                ...(!matchEnded && {
+                  confirmSessionEnd: setConfirmationDialog,
+                }),
+              }}
             />
           )}
           {activeMatchIsGame && showResultModal && resultSummary ? (

@@ -559,11 +559,11 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
   }) => {
     const summaries = page.locator("details.accountSegment > summary");
     const open = page.locator("details.accountSegment[open] > summary");
-    const profile = page.getByRole("button", { name: "Profil", exact: true });
+    const profile = page.getByRole("button", { name: /StatsAlpha.*Profil/ });
 
     await loginStatisticsAdmin(page);
     await expect(summaries).toHaveText([
-      "Porträt auswählen",
+      "Porträt ändern",
       "Account",
       "Spielstatistik",
       "Sicherheit",
@@ -694,6 +694,52 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
       await beta.context.close();
       await guest.context.close();
     }
+  });
+
+  test("Profil im laufenden Spiel öffnet die Statistik und führt zur selben Partie zurück", async ({
+    page,
+  }) => {
+    await loginStatisticsAdmin(page);
+    await createHumanVsAiGame(page, "active-match-profile");
+    const status = page.locator(".matchDetailsToggle");
+    await status.click();
+    const id = page.locator("#match-details-strip dd").nth(1);
+    await expect(id).toHaveText(/\S+/);
+    const matchId = await id.innerText();
+    await status.click();
+
+    const nav = page.locator(".activeWorkspaceNav");
+    const profile = nav.getByRole("button", { name: "Profil öffnen" });
+    await expect(profile.locator(".playerPortrait")).toBeVisible();
+    await profile.press("Enter");
+    await expect(profile).toHaveAttribute("aria-current", "page");
+    const panel = page.getByTestId("active-match-account");
+    await expect(
+      panel.getByRole("heading", { name: "StatsAlpha" }),
+    ).toBeVisible();
+    await panel.getByText("Spielstatistik", { exact: true }).click();
+    await expect(panel.locator(".accountStatisticsPanel")).toBeVisible();
+    await panel.getByRole("button", { name: "Abmelden", exact: true }).click();
+    const dialog = page.getByRole("alertdialog", { name: "Abmelden" });
+    await expect(dialog).toContainText("Verbindung zur laufenden Partie");
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(dialog).toHaveCount(0);
+
+    for (const width of [820, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await expect(nav.getByRole("button")).toHaveCount(7);
+      for (const button of await nav.getByRole("button").all())
+        await expect(button).toBeInViewport({ ratio: 1 });
+    }
+    await nav.getByRole("button", { name: "Optionen öffnen" }).click();
+    await profile.click();
+    await expect(panel.locator(".accountStatisticsPanel")).toBeVisible();
+    await nav.getByRole("button", { name: "Zurück zum aktiven Spiel" }).click();
+    await page.setViewportSize(VIEWPORTS.desktop);
+    await expect(page.getByTestId("active-board")).toBeVisible();
+    await status.click();
+    await expect(id).toHaveText(matchId);
+    await expect(page.getByTestId("server-run-action").first()).toBeEnabled();
   });
 
   test("Lobbyabbruch erhält die Auswahl nach Warten, Verlassen und Beitritt", async ({
@@ -1294,7 +1340,7 @@ async function loginStatisticsAdmin(
     .fill("Statistik Browser Alpha 2026!");
   await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await expect(page.locator('.entryTabs [aria-current="page"]')).toHaveText("Spiele");
-  await page.getByRole("button", { name: "Profil", exact: true }).click();
+  await page.getByRole("button", { name: /StatsAlpha.*Profil/ }).click();
   await expect(
     page.getByRole("heading", { name: "StatsAlpha", exact: true }),
   ).toBeVisible();

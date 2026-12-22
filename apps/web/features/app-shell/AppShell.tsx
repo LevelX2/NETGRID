@@ -7,10 +7,13 @@ import {
   ListFilter,
   Play,
   SlidersHorizontal,
+  User,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl/react";
 import { ReportIssue, type ReportOptions } from "./ReportIssue";
+import { PlayerPortrait } from "../account/PlayerPortrait";
+import { useProfilePortrait } from "../settings/ProfilePreferences";
 
 export type ActiveMatchWorkspace =
   | "game"
@@ -18,7 +21,8 @@ export type ActiveMatchWorkspace =
   | "catalog"
   | "decks"
   | "recent"
-  | "options";
+  | "options"
+  | "account";
 export type ConnectionState = "offline" | "connecting" | "online";
 
 export function AppBrand({
@@ -70,101 +74,80 @@ export function ConnectionStatus({
 
 export function ActiveMatchWorkspaceNav({
   workspace,
+  accountActive,
   onWorkspace,
 }: {
   workspace: ActiveMatchWorkspace;
+  accountActive: boolean;
   onWorkspace(workspace: ActiveMatchWorkspace): void;
 }) {
   const t = useTranslations("AppShell.navigation");
+  const portraitId = useProfilePortrait();
   const items: Array<{
     id: ActiveMatchWorkspace;
     label: string;
     title: string;
     description: string;
     icon: ReactNode;
-  }> =
-    workspace === "game"
-      ? [
-          {
-            id: "catalog",
-            label: t("catalog"),
-            title: t("openCatalog"),
-            description: t("catalogHelp"),
-            icon: <ListFilter size={16} />,
-          },
-          {
-            id: "decks",
-            label: t("decks"),
-            title: t("openDecks"),
-            description: t("decksHelp"),
-            icon: <Layers3 size={16} />,
-          },
-          {
-            id: "games",
-            label: t("games"),
-            title: t("openPublicGames"),
-            description: t("gamesHelp"),
-            icon: <Gamepad2 size={16} />,
-          },
-          {
-            id: "recent",
-            label: t("recent"),
-            title: t("openRecent"),
-            description: t("recentHelp"),
-            icon: <Award size={16} />,
-          },
-          {
-            id: "options",
-            label: t("options"),
-            title: t("openOptions"),
-            description: t("optionsHelp"),
-            icon: <SlidersHorizontal size={16} />,
-          },
-        ]
-      : [
-          {
-            id: "game",
-            label: t("activeGame"),
-            title: t("backToActiveGame"),
-            description: t("activeGameHelp"),
-            icon: <Play size={16} />,
-          },
-          {
-            id: "catalog",
-            label: t("catalog"),
-            title: t("openCatalog"),
-            description: t("catalogHelp"),
-            icon: <ListFilter size={16} />,
-          },
-          {
-            id: "decks",
-            label: t("decks"),
-            title: t("openDecks"),
-            description: t("decksHelp"),
-            icon: <Layers3 size={16} />,
-          },
-          {
-            id: "games",
-            label: t("games"),
-            title: t("openPublicGames"),
-            description: t("gamesHelp"),
-            icon: <Gamepad2 size={16} />,
-          },
-          {
-            id: "recent",
-            label: t("recent"),
-            title: t("openRecent"),
-            description: t("recentHelp"),
-            icon: <Award size={16} />,
-          },
-          {
-            id: "options",
-            label: t("options"),
-            title: t("openOptions"),
-            description: t("optionsHelp"),
-            icon: <SlidersHorizontal size={16} />,
-          },
-        ];
+  }> = [
+    {
+      id: "catalog",
+      label: t("catalog"),
+      title: t("openCatalog"),
+      description: t("catalogHelp"),
+      icon: <ListFilter size={16} />,
+    },
+    {
+      id: "decks",
+      label: t("decks"),
+      title: t("openDecks"),
+      description: t("decksHelp"),
+      icon: <Layers3 size={16} />,
+    },
+    {
+      id: "games",
+      label: t("games"),
+      title: t("openPublicGames"),
+      description: t("gamesHelp"),
+      icon: <Gamepad2 size={16} />,
+    },
+    {
+      id: "recent",
+      label: t("recent"),
+      title: t("openRecent"),
+      description: t("recentHelp"),
+      icon: <Award size={16} />,
+    },
+    {
+      id: "options",
+      label: t("options"),
+      title: t("openOptions"),
+      description: t("optionsHelp"),
+      icon: <SlidersHorizontal size={16} />,
+    },
+  ];
+  if (workspace !== "game") {
+    items.unshift({
+      id: "game",
+      label: t("activeGame"),
+      title: t("backToActiveGame"),
+      description: t("activeGameHelp"),
+      icon: <Play size={16} />,
+    });
+  }
+  if (accountActive) {
+    items.push({
+      id: "account",
+      label: t("profile"),
+      title: t("openProfile"),
+      description: t("profileHelp"),
+      icon: portraitId ? (
+        <PlayerPortrait id={portraitId} />
+      ) : (
+        <User size={16} />
+      ),
+    });
+  }
 
   return (
     <nav

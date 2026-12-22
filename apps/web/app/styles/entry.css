@@ -68,6 +68,9 @@
   border-color: #48717a;
   box-shadow: 0 6px 24px #04172140;
 }
+.activeWorkspaceNav .playerPortrait {
+  --portrait-size: 20px;
+}
 .activeWorkspaceNav:not(.compact) {
   min-width: 0;
   max-width: 100%;
@@ -171,7 +174,8 @@
 @media (max-width: 1080px) {
   .activeWorkspaceNav:not(.compact) {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     width: 100%;
   }
   .activeWorkspaceNav:not(.compact) .activeWorkspaceButton {
@@ -219,22 +223,25 @@
 }
 @media (max-width: 720px) {
   .activeWorkspaceNav:not(.compact) {
+    grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .activeMatchWorkspace.workspaceSurface {
     padding: 12px;
     background-position: 64% center;
   }
-  .setup.v07Entry > .entryTabs {
+  .setup.v07Entry > .entryTabs,
+  .activeWorkspaceNav:not(.compact):has(> :nth-child(7)) {
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
-  .entryTabs .entryTab:nth-child(5) {
-    grid-column-start: 2;
-    grid-column-end: span 2;
-  }
+  .activeWorkspaceNav:not(.compact):has(> :nth-child(7)) > button,
   .entryTabs .entryTab {
     grid-column: span 2;
     font-size: 11px;
+  }
+  .activeWorkspaceNav:not(.compact):has(> :nth-child(7)) > button:nth-child(5),
+  .entryTabs .entryTab:nth-child(5) {
+    grid-column: 2 / span 2;
   }
   .workspaceSurface .setupPanel > .tabs .tab {
     font-size: 13px;
