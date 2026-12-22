@@ -374,7 +374,7 @@
       "printingId": "onr_v1_155_code-viral-cache",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "155",
-      "printedSpecSHA256": "e4da326adc89be8b27c1ffb81ca65603575a34ca5b3e937a7b6ae10df0eae506",
+      "printedSpecSHA256": "6affdb49e25d666b770559e885e4f24fb36f2dd5680bd741a99d5283530fcac3",
       "title": {
         "de": "Viruscode-Cache",
         "en": "Code Viral Cache",
@@ -414,8 +414,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_155_code-viral-cache-fr-af1cb7d38817e477.webp",
-        "sha256": "af1cb7d38817e477c73c580199cdda72e7a064255bfb7baa6d08336cf7a58393"
+        "file": "generated-runner-resources/onr_v1_155_code-viral-cache-fr-76a0741d34512eb9.webp",
+        "sha256": "76a0741d34512eb9cf74149e81419f9a5cc75a3c2f702abc72457226c3462d03"
       }
     },
     {
@@ -423,7 +423,7 @@
       "printingId": "onr_v1_156_corporate-ally",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "156",
-      "printedSpecSHA256": "676214eb4899dc2fb12f456c15d5c058d8b3b96d02b90d49562bd8f4a232c63e",
+      "printedSpecSHA256": "4f65c2d7aa285278940b6317527c64c229d0030475c19d702e49c0f19c001f3d",
       "title": {
         "de": "Konzernverbündeter",
         "en": "Corporate Ally",
@@ -466,8 +466,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_156_corporate-ally-fr-ff56f549f90dfb46.webp",
-        "sha256": "ff56f549f90dfb46baa554c5278b0646847f72fab41c282d7bf9461b60b24827"
+        "file": "generated-runner-resources/onr_v1_156_corporate-ally-fr-e65a626f28494dec.webp",
+        "sha256": "e65a626f28494dec4aab492189e8642f7150520afa0351ac610a625ae2f291a4"
       }
     },
     {
@@ -475,7 +475,7 @@
       "printingId": "onr_v1_157_crash-everett-inventive-fixer",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "157",
-      "printedSpecSHA256": "8bf3f0828d47d03646bd1cb8bf9c9a3719e082cc2f435fcb8a739f33b478a4b2",
+      "printedSpecSHA256": "bf38371e3ce4c7878921a91a81feb30c1ffa458fa42760267242267ca4e4e55c",
       "title": {
         "de": "Crash Everett, Tüftler",
         "en": "Crash Everett, Inventive Fixer",
@@ -518,8 +518,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-fr-caf6ae0db926a060.webp",
-        "sha256": "caf6ae0db926a060c0793edf9b95bf9c0d991e99f50d3029c921cf915429a292"
+        "file": "generated-runner-resources/onr_v1_157_crash-everett-inventive-fixer-fr-e684d5f9ca7a421f.webp",
+        "sha256": "e684d5f9ca7a421fb0949364a6bef0722f6af311be59966d6155171e5fc89f03"
       }
     },
     {
@@ -618,8 +618,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_159_databroker-fr-a48d0a13d34853d8.webp",
-        "sha256": "a48d0a13d34853d87a7c893fd4036f4270f173c83fda1bb73f81837cdd8cb0d3"
+        "file": "generated-runner-resources/onr_v1_159_databroker-fr-cbaee92f4bc4f94d.webp",
+        "sha256": "cbaee92f4bc4f94d2b6f601ec05c094e3941dbfde37b10f737eec380f282fbe8"
       }
     },
     {
@@ -669,8 +669,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_160_diplomatic-immunity-fr-722360fd590d40a4.webp",
-        "sha256": "722360fd590d40a47e06af06583c75b10db2462d42ca87593409285824d684c1"
+        "file": "generated-runner-resources/onr_v1_160_diplomatic-immunity-fr-0c87a6c00a93acda.webp",
+        "sha256": "0c87a6c00a93acdac8ca4713032b3d3fa8b11c1140f2b75220b85fdb54875d76"
       }
     },
     {
@@ -769,8 +769,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-fr-8d4702c444125a9a.webp",
-        "sha256": "8d4702c444125a9a2109f0aca43c8e05d2a41720fcd63df3ff4d1175b948abf2"
+        "file": "generated-runner-resources/onr_v1_162_field-reporter-for-ice-and-data-fr-29e367f2f32260eb.webp",
+        "sha256": "29e367f2f32260eb75b5fcdacbc4cd8794b349951f190dd5a4b860530063118f"
       }
     },
     {
@@ -1031,7 +1031,7 @@
       "printingId": "onr_v1_168_loan-from-chiba",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "168",
-      "printedSpecSHA256": "401188cdc858f3bb7da682f6962cf82c525bb12fdfcb3098c55c4395830153e9",
+      "printedSpecSHA256": "a0ab4f2bc878ad75e6fdffa7b25d25952f3b2f0b6842a5431e80feb44671f3ee",
       "title": {
         "de": "Kredit aus Chiba",
         "en": "Loan from Chiba",
@@ -1071,8 +1071,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-fr-d25c869ba397627a.webp",
-        "sha256": "d25c869ba397627acda3ccd9f37b3ad06f7d4a4cef6af661def7eb3c26643098"
+        "file": "generated-runner-resources/onr_v1_168_loan-from-chiba-fr-df0f8b72482ef313.webp",
+        "sha256": "df0f8b72482ef313c8ddccc0bdc042f0a9bb7fdccf204ca29a943fb64c297fcb"
       }
     },
     {
@@ -1224,8 +1224,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_171_preying-mantis-fr-7a1000b3355fd620.webp",
-        "sha256": "7a1000b3355fd62068b178aae857f56caa457fe3f9a115fa918fa647a5e5f504"
+        "file": "generated-runner-resources/onr_v1_171_preying-mantis-fr-2008b15819291968.webp",
+        "sha256": "2008b15819291968ec320a97da04d4ecffcc23797fb7b82bc50eef1785d4c20f"
       }
     },
     {
@@ -1233,7 +1233,7 @@
       "printingId": "onr_v1_172_quest-for-cattekin",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "172",
-      "printedSpecSHA256": "4e161218a7d4a38550384f0a21846c2e958a31b7fec25aa5a95aa738041a349b",
+      "printedSpecSHA256": "da51768c333bb7eef7f047d46a090ebd21db2a86db829981baf9c4c73823c7b2",
       "title": {
         "de": "Die Suche nach Cattekin",
         "en": "Quest for Cattekin",
@@ -1275,8 +1275,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-fr-deeb2f9cc4f23c9d.webp",
-        "sha256": "deeb2f9cc4f23c9daa80ada0b939eda869a33a996a8e6c7b1efdedc9a8f69dfb"
+        "file": "generated-runner-resources/onr_v1_172_quest-for-cattekin-fr-8695df5099d5cdbf.webp",
+        "sha256": "8695df5099d5cdbf1457ba248c28328150d2f7330f57cb006fe4d391f77c641d"
       }
     },
     {
@@ -1324,8 +1324,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-fr-68db5e4670114867.webp",
-        "sha256": "68db5e467011486770cc24224a6e152dd063dbe713d3e4471285c10beba0fee1"
+        "file": "generated-runner-resources/onr_v1_173_restrictive-net-zoning-fr-d2fedb336b432ec6.webp",
+        "sha256": "d2fedb336b432ec670f763bd963ba685ad89c7ffd44e4d2bee3f293c56956e0c"
       }
     },
     {
@@ -1738,7 +1738,7 @@
       "printingId": "onr_v1_182_submarine-uplink",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "182",
-      "printedSpecSHA256": "963b27d2d7460e790fc7c9376ccd5c9bcb12f1e83360ef2d87b6075ffa960b7d",
+      "printedSpecSHA256": "08f82e0f153e4196480fd988c47330a728204956164797d0912e5cae25df7701",
       "title": {
         "de": "U-Boot-Uplink",
         "en": "Submarine Uplink",
@@ -1780,8 +1780,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_182_submarine-uplink-fr-6c3a1bbe64ce2eca.webp",
-        "sha256": "6c3a1bbe64ce2eca27b68a7d2c964ede5ad409033c1ce2241d41fddebfd22b59"
+        "file": "generated-runner-resources/onr_v1_182_submarine-uplink-fr-3ef427f9cf156463.webp",
+        "sha256": "3ef427f9cf1564630597d0e5f5906dcb9a6eef897615463b1f17fed6a3ce6093"
       }
     },
     {
@@ -2025,8 +2025,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-fr-c120db430fc47fbb.webp",
-        "sha256": "c120db430fc47fbbe464d37707b3aa79a6697cbf446c7c2d76d982e9903977e9"
+        "file": "generated-runner-resources/onr_v1_187_wilson-weeflerunner-apprentice-fr-04d65bce7bdd5352.webp",
+        "sha256": "04d65bce7bdd53529d97fa9b96a8a198fab6cd82b2eb0ca8c9d164fffc96efb9"
       }
     },
     {
@@ -2076,8 +2076,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_128_airport-locker-fr-eb3aff02f57dcb51.webp",
-        "sha256": "eb3aff02f57dcb511dbfa504b3b96b95106d487613144388ae604dc957408e05"
+        "file": "generated-runner-resources/onr_proteus_128_airport-locker-fr-83434cbe9e20c68c.webp",
+        "sha256": "83434cbe9e20c68c6925b3c8c719f530777f0a95c2cf1bae5ec5954401c50774"
       }
     },
     {
@@ -2137,7 +2137,7 @@
       "printingId": "onr_proteus_130_back-door-to-rivals",
       "sourceSetId": "proteus",
       "collectorNumber": "P130",
-      "printedSpecSHA256": "99903084ca7493961ccb3b63e8213e77d0bc5b0305dc5f3734f506bd367a4c28",
+      "printedSpecSHA256": "6fdfddaea9f19d93e21fcf70c5ef7d8d98126dafd4cf3a632b134d26bfda8204",
       "title": {
         "de": "Hintertür zur Konkurrenz",
         "en": "Back Door to Rivals",
@@ -2179,8 +2179,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-3ecabcb168ef4c6e.webp",
-        "sha256": "3ecabcb168ef4c6e8428dd9fbfebcdd81469701748708431c3a10b0188289dd9"
+        "file": "generated-runner-resources/onr_proteus_130_back-door-to-rivals-fr-1779d15e0a75a12a.webp",
+        "sha256": "1779d15e0a75a12ab1c21166e303e45b10be2237b1860950648cfc710f3364e0"
       }
     },
     {
@@ -2188,7 +2188,7 @@
       "printingId": "onr_proteus_131_bargain-with-viacox",
       "sourceSetId": "proteus",
       "collectorNumber": "P131",
-      "printedSpecSHA256": "04f2469ffb38ee730f79cdaa60b43ab260432433e29a3415e0805ebd37205326",
+      "printedSpecSHA256": "9f6025304f1e2ae4b65f6397fbb03f4656623ae5e9c1cd8e98a2b6f5b8565416",
       "title": {
         "de": "Pakt mit Viacox",
         "en": "Bargain with Viacox",
@@ -2230,8 +2230,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-fr-1f3d2bd3526c0861.webp",
-        "sha256": "1f3d2bd3526c086127439b7f4c72de613b2f0beb9cce567699b4789b6ca5347d"
+        "file": "generated-runner-resources/onr_proteus_131_bargain-with-viacox-fr-997472d36c03fe21.webp",
+        "sha256": "997472d36c03fe216f57b72668c362e8f7b0bb46b8f85541b3cbff99509d4b09"
       }
     },
     {
@@ -2744,8 +2744,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_146_precision-bribery-fr-df8f1896b6685ccc.webp",
-        "sha256": "df8f1896b6685ccc2a5a01c542bb9e9651be78eaf24946992fbda44b736f0346"
+        "file": "generated-runner-resources/onr_proteus_146_precision-bribery-fr-e777c1a0da0fe861.webp",
+        "sha256": "e777c1a0da0fe861b27ed615f1ffdf6b3fe815e86cdd014ac7d293afc4d6499f"
       }
     },
     {
@@ -2804,7 +2804,7 @@
       "printingId": "onr_proteus_148_runner-sensei",
       "sourceSetId": "proteus",
       "collectorNumber": "P148",
-      "printedSpecSHA256": "cf58917ef0b91e1d636c9daa3446312e1b2cc88f264bc0fb5381dda6a980bd7e",
+      "printedSpecSHA256": "ab03d901300d4bbf0929191f6e8763f6ba0440fd7d48f8dc7f3841a0da9f3a14",
       "title": {
         "de": "Runner-Sensei",
         "en": "Runner Sensei",
@@ -2847,8 +2847,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-fr-0d2565df6bd7eaf9.webp",
-        "sha256": "0d2565df6bd7eaf91965b0fc8512f30a98c11ef7538ecd93f694dc8e33a95896"
+        "file": "generated-runner-resources/onr_proteus_148_runner-sensei-fr-c62b0dbf17aabcc8.webp",
+        "sha256": "c62b0dbf17aabcc804ad9db9a23d76ddf78b35b86db40cb8f705edb6cf69858c"
       }
     },
     {
@@ -2899,8 +2899,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-resources/onr_proteus_149_simulacrum-fr-da2d8b6f4cb5c4c9.webp",
-        "sha256": "da2d8b6f4cb5c4c95b36fd070420bb16ab4514f9fbc357953bb4731249d5971d"
+        "file": "generated-runner-resources/onr_proteus_149_simulacrum-fr-c4156052f3bfd9b5.webp",
+        "sha256": "c4156052f3bfd9b5e67897a020fceab311b28e26451325bbd20d29b5e54d580d"
       }
     },
     {

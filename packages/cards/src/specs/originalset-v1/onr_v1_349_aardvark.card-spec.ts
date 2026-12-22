@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Oryctérope",
         rulesText:
-          "Le Runner ne peut pas utiliser de vers pendant les piratages de ce fort. S’il utilise un ver pendant un piratage de ce fort avant qu’Oryctérope soit rezzé, vous pouvez rezzer Oryctérope pour effacer ce ver. Les crédits dépensés pour utiliser le ver sur la glace actuelle sont perdus sans effet. Le Runner peut ensuite utiliser d’autres brise-glaces pour neutraliser les routines de cette glace.",
+          "Le Runner ne peut pas utiliser de vers pendant les piratages de ce fort.\n\nS’il utilise un ver pendant un piratage de ce fort avant qu’Oryctérope soit rezzé, vous pouvez rezzer Oryctérope pour effacer ce ver. Les crédits dépensés pour utiliser le ver sur la glace actuelle sont perdus sans effet. Le Runner peut ensuite utiliser d’autres brise-glaces pour neutraliser les routines de cette glace.",
       },
       de: {
         title: "Erdferkel",

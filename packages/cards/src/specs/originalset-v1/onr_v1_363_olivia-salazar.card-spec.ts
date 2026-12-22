@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Olivia Salazar",
         rulesText:
-          "Rezzez une glace qui protège ce fort en payant la moitié de son coût de rez, arrondie à l’inférieur. Dérezzez cette glace à la fin du piratage. N’utilisez cette capacité qu’une fois pendant chaque piratage de ce fort.",
+          "Rezzez une glace qui protège ce fort en payant la moitié de son coût de rez, arrondie à l’inférieur. Dérezzez cette glace à la fin du piratage.\n\nN’utilisez cette capacité qu’une fois pendant chaque piratage de ce fort.",
       },
       de: {
         title: "Olivia Salazar",

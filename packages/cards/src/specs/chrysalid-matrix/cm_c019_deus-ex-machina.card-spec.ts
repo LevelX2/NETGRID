@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Deus Ex Machina",
         rulesText:
-          "Lorsque vous rezzez Deus Ex Machina, payez [X] pour y placer X pions Deus. X doit être supérieur à 1. Retirez un pion Deus après chaque rencontre avec Deus Ex Machina. Si vous ne le pouvez pas, effacez Deus Ex Machina ; cet effacement ne peut pas être prévenu. Au début de chaque rencontre avec Deus Ex Machina, lancez X dés. Si vous obtenez au moins un 1 ou un 2, mettez fin au piratage.\n→ Payez [1] pour mettre fin au piratage.",
+          "Lorsque vous rezzez Deus Ex Machina, payez [X] pour y placer X pions Deus. X doit être supérieur à 1. Retirez un pion Deus après chaque rencontre avec Deus Ex Machina. Si vous ne le pouvez pas, effacez Deus Ex Machina ; cet effacement ne peut pas être prévenu.\nAu début de chaque rencontre avec Deus Ex Machina, lancez X dés. Si vous obtenez au moins un 1 ou un 2, mettez fin au piratage.\n→ Payez [1] pour mettre fin au piratage.",
       },
       de: {
         title: "Deus ex Machina",

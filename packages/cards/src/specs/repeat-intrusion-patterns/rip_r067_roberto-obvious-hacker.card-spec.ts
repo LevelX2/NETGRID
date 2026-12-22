@@ -25,7 +25,7 @@ export const cardSpec = {
       fr: {
         title: "Roberto, pirate peu discret",
         rulesText:
-          "Gagnez [1] au début de chacun de vos tours. Réduisez votre Lien de base de 2. Vous ne pouvez neutraliser aucune routine de Trace.\n\nLa Corpo peut effacer Roberto, pirate peu discret en dépensant une action et [2].",
+          "Gagnez [1] au début de chacun de vos tours.\nRéduisez votre Lien de base de 2. Vous ne pouvez neutraliser aucune routine de Trace.\n\nLa Corpo peut effacer Roberto, pirate peu discret en dépensant une action et [2].",
         capabilityText: [
           { capabilityKey: corpTrash, actionLabel: "Effacer cette ressource" },
         ],

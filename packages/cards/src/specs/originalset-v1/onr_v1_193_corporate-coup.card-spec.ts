@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Coup de force de la Corpo",
         rulesText:
-          "Lorsque vous marquez Coup de force de la Corpo, placez-y [15] de la banque.\nA: Prenez [3] de Coup de force de la Corpo s’il y reste des crédits.",
+          "Lorsque vous marquez Coup de force de la Corpo, placez-y [15] de la banque.\n\nA: Prenez [3] de Coup de force de la Corpo s’il y reste des crédits.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

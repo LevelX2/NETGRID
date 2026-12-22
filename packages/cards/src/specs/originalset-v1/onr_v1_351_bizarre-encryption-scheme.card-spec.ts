@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Chiffrement biscornu",
         rulesText:
-          "Chiffrement biscornu ne peut être installé que dans un fort de données secondaire. Le Runner ne marque aucun Agenda auquel il accède dans ce fort ; remettez les Agendas concernés dans le fort. Au début de son prochain tour, le Runner marque chacun de ces Agendas encore présent dans le fort.",
+          "Chiffrement biscornu ne peut être installé que dans un fort de données secondaire.\n\nLe Runner ne marque aucun Agenda auquel il accède dans ce fort ; remettez les Agendas concernés dans le fort. Au début de son prochain tour, le Runner marque chacun de ces Agendas encore présent dans le fort.",
       },
       de: {
         title: "Bizarre Verschlüsselung",

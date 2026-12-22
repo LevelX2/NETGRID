@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Armageddon",
         rulesText:
-          "Après chaque piratage réussi de la R&D, vous pouvez donner à la Corpo un pion Doom au lieu d’accéder aux cartes de la R&D. Chaque pion Doom oblige la Corpo à lancer un dé chaque fois qu’elle installe une carte. Sur un 6, la carte est effacée après son installation, et la Corpo retire un pion Doom.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais elle doit alors renoncer à ses trois prochaines actions.)",
+          "Après chaque piratage réussi de la R&D, vous pouvez donner à la Corpo un pion Doom au lieu d’accéder aux cartes de la R&D.\n\nChaque pion Doom oblige la Corpo à lancer un dé chaque fois qu’elle installe une carte. Sur un 6, la carte est effacée après son installation, et la Corpo retire un pion Doom.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais elle doit alors renoncer à ses trois prochaines actions.)",
       },
       de: {
         title: "Armageddon",

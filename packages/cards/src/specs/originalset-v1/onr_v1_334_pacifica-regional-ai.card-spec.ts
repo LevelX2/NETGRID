@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "IA régionale de Pacifica",
         rulesText:
-          "Vous pouvez avancer IA régionale de Pacifica avant ou après l’avoir rezzée.\nPion Avancement de l’IA régionale : Gagnez une action. N’utilisez cette capacité que pendant votre tour.",
+          "Vous pouvez avancer IA régionale de Pacifica avant ou après l’avoir rezzée.\n\nPion Avancement de l’IA régionale : Gagnez une action. N’utilisez cette capacité que pendant votre tour.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

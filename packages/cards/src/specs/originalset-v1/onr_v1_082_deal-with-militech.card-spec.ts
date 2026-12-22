@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Accord avec Militech",
         rulesText:
-          "Ne jouez cette carte que si vous avez libéré au moins un Agenda de Recherche ce tour-ci. Placez un pion Militech sur chacun de vos brise-glaces. Un pion Militech donne +1 en force au brise-glace qui le porte.",
+          "Ne jouez cette carte que si vous avez libéré au moins un Agenda de Recherche ce tour-ci.\nPlacez un pion Militech\nsur chacun de vos brise-glaces.\nUn pion Militech donne +1 en force au brise-glace qui le porte.",
       },
       de: {
         title: "Abmachung mit Militech",

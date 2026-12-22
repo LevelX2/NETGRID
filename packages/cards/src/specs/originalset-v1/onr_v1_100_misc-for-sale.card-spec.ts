@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "divers.à-vendre",
         rulesText:
-          "Effacez autant de vos cartes installées que vous le souhaitez. Gagnez [3] pour chaque carte ainsi effacée.",
+          "Effacez autant de vos cartes installées que vous le souhaitez.\nGagnez [3] pour chaque carte ainsi effacée.",
       },
       de: {
         title: "Diverses zu verkaufen",

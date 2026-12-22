@@ -31,7 +31,7 @@ export const cardSpec = {
       fr: {
         title: "La ceinture de rouille",
         rulesText:
-          "A : Cherchez un matériel dans votre pile. Montrez-le à la Corpo, prenez-le en main, puis mélangez votre pile. N’utilisez cette capacité qu’une fois par tour.\nAu début de votre tour, payez [1] ou effacez ce Territoire.\nUn seul Territoire peut être en jeu. Si vous en installez un, effacez les précédents. La Corpo ne peut pas effacer de Territoires.",
+          "A : Cherchez un matériel dans votre pile. Montrez-le à la Corpo, prenez-le en main, puis mélangez votre pile. N’utilisez cette capacité qu’une fois par tour.\nAu début de votre tour, payez [1]\nou effacez ce Territoire.\nUn seul Territoire peut être en jeu. Si vous en installez un, effacez les précédents. La Corpo ne peut pas effacer de Territoires.",
         capabilityText: [
           {
             capabilityKey: search,

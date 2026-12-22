@@ -29,7 +29,7 @@ export const cardSpec = {
       fr: {
         title: "Éditeur de logiciels sans scrupules",
         rulesText:
-          "Lorsque le Runner installe un programme, vous pouvez payer [2] pour y placer un pion Logiciel. Si le Runner est tagué, vous pouvez dépenser une action et payer [2] pour effacer un programme portant un pion Logiciel.",
+          "Lorsque le Runner installe un programme, vous pouvez payer [2] pour y placer un pion Logiciel.\nSi le Runner est tagué, vous pouvez dépenser une action et payer [2] pour effacer un programme portant un pion Logiciel.",
         capabilityText: [
           {
             capabilityKey: markAndTrash,

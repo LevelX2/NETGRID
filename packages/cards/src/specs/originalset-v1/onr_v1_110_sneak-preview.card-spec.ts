@@ -18,7 +18,7 @@ export const cardSpec = {
       fr: {
         title: "Avant-première",
         rulesText:
-          "Choisissez un programme dans votre tas ou cherchez-en un dans votre pile. Installez ce programme sans frais. Mélangez ensuite votre pile. À la fin du tour, reprenez ce programme en main.",
+          "Choisissez un programme dans votre tas\nou cherchez-en un dans votre pile.\nInstallez ce programme sans frais.\nMélangez ensuite votre pile.\nÀ la fin du tour, reprenez ce programme en main.",
       },
       de: {
         title: "Vorabzugang",

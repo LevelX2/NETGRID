@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Négociations entre initiés",
         rulesText:
-          "Gagnez une action. Offrez à la Corpo un nombre quelconque de points d’Agenda que vous avez marqués. Si elle accepte, réduisez vos points d’Agenda et augmentez les siens en conséquence, puis effacez face cachée 6 cartes du sommet de la R&D.",
+          "Gagnez une action. Offrez à la Corpo un nombre quelconque de points d’Agenda que vous avez marqués.\nSi elle accepte, réduisez vos points d’Agenda et augmentez les siens en conséquence, puis effacez face cachée 6 cartes du sommet de la R&D.",
       },
     },
   },

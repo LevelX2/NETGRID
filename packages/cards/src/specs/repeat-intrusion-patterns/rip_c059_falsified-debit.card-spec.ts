@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Débit frauduleux",
         rulesText:
-          "Vous ne pouvez avancer Débit frauduleux qu’après l’avoir rezzé. Vous ne pouvez le rezzer que si le Runner est tagué. Au début de son tour, le Runner doit payer [1] par pion Avancement sur Débit frauduleux.",
+          "Vous ne pouvez avancer Débit frauduleux qu’après l’avoir rezzé. Vous ne pouvez le rezzer que si le Runner est tagué.\nAu début de son tour, le Runner doit payer [1] par pion Avancement sur Débit frauduleux.",
       },
     },
   },

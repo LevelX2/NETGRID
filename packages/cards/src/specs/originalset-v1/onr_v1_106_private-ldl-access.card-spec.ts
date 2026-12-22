@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Accès LDL privé",
         rulesText:
-          "Effectuez un piratage sur le HQ. S’il réussit, n’accédez à aucune carte du HQ. Traitez plutôt ce piratage comme un piratage réussi sur la R&D.",
+          "Effectuez un piratage sur le HQ.\nS’il réussit, n’accédez à aucune carte du HQ. Traitez plutôt ce piratage comme un piratage réussi sur la R&D.",
       },
       de: {
         title: "Privater LDL-Zugang",

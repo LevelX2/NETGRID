@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Glacier",
         rulesText:
-          "Rezzer Glacier coûte 1 point d’Agenda en plus du coût normal.\n*Mettez fin au piratage.\n*Mettez fin au piratage.\n\n[1]: Déplacez Glacier à la position de glace la plus extérieure d’un autre fort de données. N’utilisez cette capacité qu’au début d’un piratage. Vous pouvez l’utiliser même si Glacier n’est pas rezzé ; révélez-le alors.",
+          "Rezzer Glacier coûte 1 point d’Agenda en plus du coût normal.\n\n*Mettez fin au piratage.\n*Mettez fin au piratage.\n\n[1]: Déplacez Glacier à la position de glace la plus extérieure d’un autre fort de données. N’utilisez cette capacité qu’au début d’un piratage. Vous pouvez l’utiliser même si Glacier n’est pas rezzé ; révélez-le alors.",
       },
       de: {
         title: "Gletscher",

@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Messagerie vocale",
         rulesText:
-          "→ Si vous payez [1], au lieu de franchir Messagerie vocale, le Runner doit se déconnecter ou approcher la glace la plus extérieure d’un autre fort aléatoire. Le piratage cible ce fort. Si ce fort n’a pas de glace, le Runner est considéré comme ayant franchi sa dernière glace.\n→ Si vous payez [1], mettez fin au piratage.\n→ Mettez fin au piratage.\nAu rez, gagnez 1 point de Mauvaise publicité.",
+          "→ Si vous payez [1], au lieu de franchir Messagerie vocale, le Runner doit se déconnecter\nou approcher la glace la plus extérieure d’un autre fort aléatoire. Le piratage cible ce fort. Si ce fort n’a pas de glace, le Runner est considéré comme ayant franchi sa dernière glace.\n→ Si vous payez [1], mettez fin au piratage.\n→ Mettez fin au piratage.\nAu rez, gagnez 1 point de Mauvaise publicité.",
       },
       de: {
         title: "Sprachbox",

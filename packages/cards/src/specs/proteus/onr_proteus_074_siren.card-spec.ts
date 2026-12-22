@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Sirène",
         rulesText:
-          "Rezzez Sirène lorsque vous l’installez. N’installez Sirène que si vous pouvez payer son coût de rez. [1] : si possible, le Runner doit effectuer un piratage du fort où Sirène est installée à la place du fort qu’il visait à l’origine. N’utilisez cette capacité qu’au début d’un piratage.",
+          "Rezzez Sirène lorsque vous l’installez. N’installez Sirène que si vous pouvez payer son coût de rez.\n\n[1] : si possible, le Runner doit effectuer un piratage du fort où Sirène est installée à la place du fort qu’il visait à l’origine. N’utilisez cette capacité qu’au début d’un piratage.",
       },
       de: {
         title: "Sirene",

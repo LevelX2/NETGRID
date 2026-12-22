@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "De notoriété publique",
         rulesText:
-          "Gagnez une action. Proposez d’exposer jusqu’à 5 cartes précises. Si le Runner accepte, exposez les cartes indiquées et gagnez [2] par carte ainsi exposée.",
+          "Gagnez une action. Proposez d’exposer jusqu’à 5 cartes précises.\nSi le Runner accepte, exposez les cartes indiquées et gagnez [2] par carte ainsi exposée.",
       },
     },
   },

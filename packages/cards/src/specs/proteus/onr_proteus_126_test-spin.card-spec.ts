@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Tour d’essai",
         rulesText:
-          "Cherchez un programme dans votre pile et installez-le gratuitement. Mélangez votre pile. Si vous avez installé le programme, effectuez un piratage, puis remettez ce programme dans votre pile et mélangez-la. S’il n’est plus en jeu, perdez à la place [4] plus son coût d’installation. Subissez en dégâts physiques la différence que vous n’avez pas pu payer.",
+          "Cherchez un programme dans votre pile et installez-le gratuitement. Mélangez votre pile.\n\nSi vous avez installé le programme, effectuez un piratage, puis remettez ce programme dans votre pile et mélangez-la.\nS’il n’est plus en jeu, perdez à la place [4] plus son coût d’installation. Subissez en dégâts physiques la différence que vous n’avez pas pu payer.",
       },
       de: {
         title: "Probelauf",

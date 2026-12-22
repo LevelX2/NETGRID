@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Microgestion d’en haut",
         rulesText:
-          "Choisissez deux glaces installées et échangez leurs positions. Après les avoir déplacées, vous pouvez rezzer l’une d’elles ou les deux.",
+          "Choisissez deux glaces installées et échangez leurs positions.\n\nAprès les avoir déplacées, vous pouvez rezzer l’une d’elles ou les deux.",
       },
       de: {
         title: "Mikromanagement von oben",

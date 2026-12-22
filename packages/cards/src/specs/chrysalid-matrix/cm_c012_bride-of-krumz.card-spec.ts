@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "La fiancée de Krumz",
         rulesText:
-          "Lorsque vous rezzez « La fiancée de Krumz », placez-y [1] de la banque. N’utilisez ce crédit que pour payer des Traces. Si vous le dépensez, remplacez-le depuis la banque au début de votre prochain tour. Toute glace dont toutes les routines lancent des Traces gagne +1 en force.",
+          "Lorsque vous rezzez « La fiancée de Krumz », placez-y [1] de la banque. N’utilisez ce crédit que pour payer des Traces. Si vous le dépensez, remplacez-le depuis la banque au début de votre prochain tour.\nToute glace dont toutes les routines lancent des Traces gagne +1 en force.",
       },
       de: {
         title: "Krumz’ Braut",

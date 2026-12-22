@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Cerbère",
         rulesText:
-          "[Subroutine] Infligez 3 dégâts réseau.\n[Subroutine] Trace 5 - Si la Trace réussit, donnez un pion Cerberus au Runner. Chaque pion inflige 2 dégâts réseau au début de chaque piratage. Le Runner peut retirer un pion Cerberus en consacrant une action à dépenser [4].\n[Subroutine] Mettez fin au piratage.",
+          "[Subroutine] Infligez 3 dégâts réseau.\n[Subroutine] Trace 5 - Si la Trace réussit, donnez un pion Cerberus au Runner. Chaque pion inflige 2 dégâts réseau au début de chaque piratage. Le Runner peut retirer un pion Cerberus\nen consacrant une action à dépenser [4].\n[Subroutine] Mettez fin au piratage.",
       },
       de: {
         title: "Cerberus",

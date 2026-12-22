@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Auto-injecteur Celeritine™",
         rulesText:
-          "Gagnez [3] au début de chaque piratage. À la fin de chacun, payez [3]. À la fin de chaque piratage après le premier du tour, subissez 1 dégât physique qui ne peut pas être prévenu.",
+          "Gagnez [3] au début de chaque piratage.\nÀ la fin de chacun, payez [3].\nÀ la fin de chaque piratage après le premier du tour, subissez 1 dégât physique qui ne peut pas être prévenu.",
       },
     },
   },

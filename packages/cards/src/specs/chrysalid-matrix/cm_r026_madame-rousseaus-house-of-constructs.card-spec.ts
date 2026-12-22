@@ -19,7 +19,7 @@ export const cardSpec = {
       fr: {
         title: "Maison des constructions de Madame Rousseau",
         rulesText:
-          "[0] : Lancez un dé. Le résultat du dé fixe votre Lien de base. N’utilisez cette capacité qu’une fois par tentative de Trace. Gagnez [1] chaque fois que vous utilisez avec succès la Maison des constructions de Madame Rousseau pour éviter une Trace. N’utilisez qu’une seule carte de Lien de base par tentative de Trace vous visant.",
+          "[0] : Lancez un dé. Le résultat du dé fixe votre Lien de base. N’utilisez cette capacité qu’une fois par tentative de Trace.\nGagnez [1] chaque fois que vous utilisez avec succès la Maison des constructions de Madame Rousseau pour éviter une Trace.\nN’utilisez qu’une seule carte de Lien de base par tentative de Trace vous visant.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("roll_base_link_per_trace"),

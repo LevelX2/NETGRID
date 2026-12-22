@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Cyberpsychose",
         rulesText:
-          "Ne jouez cette carte que si le Runner est tagué et a installé du matériel Cybernétique. Donnez-lui un pion Cyberpsychose. Tant qu’il en a au moins un, lancez un dé au début de chacun de ses piratages : sur 1, redirigez-le vers le HQ ; sur 2, vers la R&D ; sur 3, le Runner se déconnecte avant toute rencontre ou tout accès. Le Runner peut dépenser une action et effacer un matériel Cybernétique pour retirer un pion.",
+          "Ne jouez cette carte que si le Runner est tagué et a installé du matériel Cybernétique. Donnez-lui un pion Cyberpsychose.\nTant qu’il en a au moins un, lancez un dé au début de chacun de ses piratages : sur 1, redirigez-le vers le HQ ; sur 2, vers la R&D ; sur 3, le Runner se déconnecte avant toute rencontre ou tout accès.\nLe Runner peut dépenser une action et effacer un matériel Cybernétique pour retirer un pion.",
       },
     },
   },

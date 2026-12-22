@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "IA joueuse",
         rulesText:
-          "Lancez un dé. Sur un 1, 2 ou 3, gagnez autant de crédits, mettez autant de dés de côté pour les relancer, ou répartissez ce nombre entre les deux. Répétez jusqu’à avoir lancé tous les dés mis de côté.",
+          "Lancez un dé.\nSur un 1, 2 ou 3,\ngagnez autant de crédits,\nmettez autant de dés de côté pour les relancer,\nou répartissez ce nombre entre les deux.\nRépétez jusqu’à avoir lancé\ntous les dés mis de côté.",
       },
       de: {
         title: "Verspielte KI",

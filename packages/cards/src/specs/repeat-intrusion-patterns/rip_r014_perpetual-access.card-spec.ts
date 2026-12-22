@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Accès permanent",
         rulesText:
-          "Lorsqu’un programme devrait recevoir un pion RIP, placez-le sur Accès permanent à la place. Si Accès permanent a au moins cinq pions RIP à la fin d’un piratage, effacez Accès permanent.",
+          "Lorsqu’un programme devrait recevoir un pion RIP, placez-le sur Accès permanent à la place.\nSi Accès permanent a au moins cinq pions RIP à la fin d’un piratage, effacez Accès permanent.",
       },
     },
   },

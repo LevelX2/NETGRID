@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Fausse accusation",
         rulesText:
-          "Ne jouez cette carte que si vous avez effectué un piratage réussi du HQ et un piratage réussi de la R&D ce tour-ci. Donnez 1 point de mauvaise publicité à la Corpo. Donnez-lui 1 point de mauvaise publicité supplémentaire si vous avez volé ou effacé au moins une carte Opération secrète pendant ces piratages.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi du HQ et un piratage réussi de la R&D ce tour-ci.\n\nDonnez 1 point de mauvaise publicité à la Corpo. Donnez-lui 1 point de mauvaise publicité supplémentaire si vous avez volé ou effacé au moins une carte Opération secrète pendant ces piratages.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
       },
       de: {
         title: "Untergeschoben",

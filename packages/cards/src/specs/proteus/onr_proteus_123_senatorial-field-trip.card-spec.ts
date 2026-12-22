@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Visite de terrain du Sénat",
         rulesText:
-          "Ne jouez cette carte que si la Corpo a rezzé une glace noire ce tour-ci. La Corpo dérezze cette glace ou reçoit 2 points de mauvaise publicité.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
+          "Ne jouez cette carte que si la Corpo a rezzé une glace noire ce tour-ci.\n\nLa Corpo dérezze cette glace\nou reçoit 2 points de mauvaise publicité.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
       },
       de: {
         title: "Senatoren auf Ortstermin",

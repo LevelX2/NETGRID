@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Aveu de culpabilité",
         rulesText:
-          "Vous devez exposer Aveu de culpabilité lorsque vous l’installez. Si le Runner y accède, retirez tous les pions de Mauvaise publicité. Si vous marquez Aveu de culpabilité, gagnez 1 pion de Mauvaise publicité.\nSi la Corpo a 7 points de Mauvaise publicité ou plus, elle perd la partie, même si elle remplit en même temps les conditions de victoire.",
+          "Vous devez exposer Aveu de culpabilité lorsque vous l’installez.\nSi le Runner y accède, retirez tous les pions de Mauvaise publicité.\nSi vous marquez Aveu de culpabilité, gagnez 1 pion de Mauvaise publicité.\nSi la Corpo a 7 points de Mauvaise publicité ou plus, elle perd la partie, même si elle remplit en même temps les conditions de victoire.",
       },
     },
   },

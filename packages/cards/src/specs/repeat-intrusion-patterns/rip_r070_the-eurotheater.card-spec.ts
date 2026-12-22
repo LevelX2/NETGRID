@@ -31,7 +31,7 @@ export const cardSpec = {
       fr: {
         title: "Le théâtre européen",
         rulesText:
-          "A : Cherchez une ressource dans votre pile. Montrez-la à la Corpo, prenez-la en main, puis mélangez votre pile. N’utilisez cette capacité qu’une fois par tour.\nAu début de votre tour, payez [1] ou effacez ce Territoire.\nUn seul Territoire peut être en jeu. Si vous en installez un, effacez les précédents. La Corpo ne peut pas effacer de Territoires.",
+          "A : Cherchez une ressource dans votre pile. Montrez-la à la Corpo, prenez-la en main, puis mélangez votre pile. N’utilisez cette capacité qu’une fois par tour.\nAu début de votre tour, payez [1]\nou effacez ce Territoire.\nUn seul Territoire peut être en jeu. Si vous en installez un, effacez les précédents. La Corpo ne peut pas effacer de Territoires.",
         capabilityText: [
           {
             capabilityKey: search,

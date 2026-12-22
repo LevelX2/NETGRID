@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Cuve privée de varech",
         rulesText:
-          "Au début de chacun de vos tours, si Cuve privée de varech porte un crédit, ajoutez-le à votre réserve. Sinon, placez-y un crédit de la banque. Si l’une de vos autres ressources installées quitte le jeu, effacez Cuve privée de varech.",
+          "Au début de chacun de vos tours, si Cuve privée de varech porte un crédit, ajoutez-le à votre réserve. Sinon, placez-y un crédit de la banque.\nSi l’une de vos autres ressources installées quitte le jeu, effacez Cuve privée de varech.",
       },
       de: {
         title: "Privater Algentank",

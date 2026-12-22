@@ -26,7 +26,7 @@ export const cardSpec = {
       fr: {
         title: "Porte dérobée des rivaux",
         rulesText:
-          "[0] : Link de base 2.\n\n[3] : +1 Link. Gagnez [1] chaque fois que vous utilisez avec succès « Porte dérobée des rivaux » pour éviter une Trace.\n\n(N’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.)",
+          "[0] : Link de base 2.\n\n[3] : +1 Link.\n\nGagnez [1] chaque fois que vous utilisez avec succès « Porte dérobée des rivaux » pour éviter une Trace.\n\n(N’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("trace_base_link_two"),

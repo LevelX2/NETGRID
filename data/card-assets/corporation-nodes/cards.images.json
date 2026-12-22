@@ -26,7 +26,7 @@
         "de": "ACME Spar- und Kreditbank",
         "fr": "Caisse d’épargne et de crédit ACME"
       },
-      "printedSpecSHA256": "9aa16f58f114b401580c7ff50e61589864c0c397c99f95c3857093b26a5396e0",
+      "printedSpecSHA256": "a0ba1f32a1732d06d4cd9632b7eadf2c45cf4d2011868eaf93adca2d00374ba5",
       "rulesTextSHA256": "4f1d33ddbaebc22e6576c52a61de03b9e95cb9bb948db008684fbf9ee2b1e93e",
       "subtypes": [
         "transactions"
@@ -61,8 +61,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-fr-b176599729fae672.webp",
-        "sha256": "b176599729fae6721ae894200f9520f59340e61ce7a5ac5fa31a43ccf171ef2f"
+        "file": "generated-corporation-nodes/onr_v1_308_acme-savings-and-loan-fr-f4b9a8d13f46361f.webp",
+        "sha256": "f4b9a8d13f46361f76a7797a7b63697e22b249e6f80816846f9d2d3f3cfdabf2"
       }
     },
     {
@@ -75,7 +75,7 @@
         "de": "BBS-Flüsterkampagne",
         "fr": "Campagne de chuchotements BBS"
       },
-      "printedSpecSHA256": "8dcda3656bd0a42ff6a8e29a5bfd64a258444f4e56d0fac3cd48b09a212d6596",
+      "printedSpecSHA256": "a3d3ec1ccb99e6129d97608c9d2e19bec24926af313644e01e2c137bc5a03e5f",
       "rulesTextSHA256": "999f0c7aa7866c99881185055a96543e43ccaf82c1a8c6d69aa2497e21d19b03",
       "subtypes": [
         "advertisement"
@@ -110,8 +110,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_309_bbs-whispering-campaign-fr-ca80e78d7a380cfd.webp",
-        "sha256": "ca80e78d7a380cfd79343836bcd9aa8143407129f242081a6b49319365b594b5"
+        "file": "generated-corporation-nodes/onr_v1_309_bbs-whispering-campaign-fr-d8abb6e2e04f3d5c.webp",
+        "sha256": "d8abb6e2e04f3d5ccc095ef941113745974df25bd279aae9eb08a9c09a3d2ed9"
       }
     },
     {
@@ -272,7 +272,7 @@
         "de": "Stadtüberwachung",
         "fr": "Surveillance urbaine"
       },
-      "printedSpecSHA256": "05be3d6ad9c8b37560b90d27666e595ea6c3f05ec992c244c12ce5fc0a661e90",
+      "printedSpecSHA256": "ba34b59153bfa76d42cc39dfa5748470326ad5cc75d4d874b988d2b01af3fb48",
       "rulesTextSHA256": "e2426568fc844fdd22750086307038e0fb045b70b1b5cc0c3245c04a21d4c6a0",
       "subtypes": [
         "gray ops"
@@ -307,8 +307,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-fr-ab046d1b289a0716.webp",
-        "sha256": "ab046d1b289a0716d965ba79817e43274a5d9dfd47a58d0704ed8e236c9684c2"
+        "file": "generated-corporation-nodes/onr_v1_313_city-surveillance-fr-53199af0739a2767.webp",
+        "sha256": "53199af0739a2767c599d699bca01cb236a077a1d2cdeb014c41a0ac223ed388"
       }
     },
     {
@@ -370,7 +370,7 @@
         "de": "Corprunner-Überreste",
         "fr": "Restes éparpillés du Corprunner"
       },
-      "printedSpecSHA256": "a7a642f40b7d8684d0b8472c8b34c025e90bc7b3a8f8342ad36abe89fb67bfe4",
+      "printedSpecSHA256": "36bc613cf050097c281d9c738973096a6a4130dde7f34ed2de75802c64978810",
       "rulesTextSHA256": "6b4a4913481bbae5b5a59a5137a3c2e0b15efa201c38d0fc699c25e2d204500e",
       "subtypes": [
         "ambush"
@@ -405,8 +405,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-fr-f51ec94952a49435.webp",
-        "sha256": "f51ec94952a494353628862c8c1d09a14b96142dee42e02c7348893ca45c1900"
+        "file": "generated-corporation-nodes/onr_v1_315_corprunners-shattered-remains-fr-becdad32d229564e.webp",
+        "sha256": "becdad32d229564e83566f8cd1dc4e930d6b69313db9b5ecf7706793980fe836"
       }
     },
     {
@@ -499,8 +499,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_317_data-masons-fr-9f48394e4d24cc12.webp",
-        "sha256": "9f48394e4d24cc12b8d0d8a5032876baff5865670d01f954519d4ed95672ba0b"
+        "file": "generated-corporation-nodes/onr_v1_317_data-masons-fr-572e1be1a48f2a44.webp",
+        "sha256": "572e1be1a48f2a44aea31b6d288c18edfb57a0443a4b4222fb8ec1fc2b5646e8"
       }
     },
     {
@@ -513,7 +513,7 @@
         "de": "Wahrheitsoptimierung",
         "fr": "Service d’amélioration de la vérité"
       },
-      "printedSpecSHA256": "72d0f50b688b027f4c8152c064d9c07d7eef6ba6fd58cff4c83b22e7c53e5bdd",
+      "printedSpecSHA256": "118193b264824304133b9cf1ac74dd7d0e77aa207fd622a41fc4625a4bfae048",
       "rulesTextSHA256": "989a74878187d54280443d96182d1861fd8d7417929a2ddb40efc76c0034250c",
       "subtypes": [
         "gray ops"
@@ -548,8 +548,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-fr-5cbb8a5f7fed889a.webp",
-        "sha256": "5cbb8a5f7fed889a7406e3bb36363b7521bc3977451e69ffcfb632ec214d5a67"
+        "file": "generated-corporation-nodes/onr_v1_318_department-of-truth-enhancement-fr-2dab9d7f5f0390ab.webp",
+        "sha256": "2dab9d7f5f0390abd420648602630d6f57b706a4c636bcde8727971836c1fb18"
       }
     },
     {
@@ -642,8 +642,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_320_encoder-inc-fr-7c5c3460ce53a612.webp",
-        "sha256": "7c5c3460ce53a6126f315e73314c57d4bbed5d362332af3a08f70777b7baae56"
+        "file": "generated-corporation-nodes/onr_v1_320_encoder-inc-fr-65c57021a269ef56.webp",
+        "sha256": "65c57021a269ef56a2d4520f130c312789b17d5fd08aad8d6960fc375d6ebb6f"
       }
     },
     {
@@ -703,7 +703,7 @@
         "de": "Euromarkt-Konsortium",
         "fr": "Consortium Euromarché"
       },
-      "printedSpecSHA256": "adc4fd72af9b0e38db0e2b60142afb16ec1b3e51dd3bd3acfb34f1103af6a2e4",
+      "printedSpecSHA256": "511dc89b30ea08502fd07d081b713c6ad13c029ffc086ee0a7a53ef098c8e771",
       "rulesTextSHA256": "2e7cf3a0a178e94c93cfa86e23ed72b11bb10b5f0ef19e07e6355c2ff122e511",
       "subtypes": [],
       "frame": {
@@ -736,8 +736,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-fr-d3ff03a90302a08c.webp",
-        "sha256": "d3ff03a90302a08c7ecf9695bfc945386da3224607f3b16e210f125bd035d5d0"
+        "file": "generated-corporation-nodes/onr_v1_322_euromarket-consortium-fr-4a94b404f89f281b.webp",
+        "sha256": "4a94b404f89f281b5a2bafdce74e26fbec56580ef52e0e1b3cdce907b518bb83"
       }
     },
     {
@@ -833,8 +833,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_324_fortress-architects-fr-bb2d3eae71f88d3a.webp",
-        "sha256": "bb2d3eae71f88d3a3ab66c286406748859c7122f47d95714922eff9edb9872a6"
+        "file": "generated-corporation-nodes/onr_v1_324_fortress-architects-fr-277407992caf8dfa.webp",
+        "sha256": "277407992caf8dfa376a2e17efcce82fed0e146883a1294283dd46cc0d99d14b"
       }
     },
     {
@@ -994,7 +994,7 @@
         "de": "Informationswäsche",
         "fr": "Blanchiment d’informations"
       },
-      "printedSpecSHA256": "1396eb0881b8fafcb1ceb2266b0db771b80f10c7be495a0f9c18299fceed2235",
+      "printedSpecSHA256": "c3206905ce6cb8e45fd74fcf7ef45affbb1bcbff3b4c1ceb0a0f44c8f8bd409e",
       "rulesTextSHA256": "9aec9d57f409078f6838ec90daab3d1fb26523c52e511b34049129b58c2cbcef",
       "subtypes": [
         "transactions"
@@ -1029,8 +1029,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_328_information-laundering-fr-2ab93e047c91a828.webp",
-        "sha256": "2ab93e047c91a82807e2d61bfc1456a37e61883f69b9e61905badac9651c9733"
+        "file": "generated-corporation-nodes/onr_v1_328_information-laundering-fr-d00a01c99b7e3f26.webp",
+        "sha256": "d00a01c99b7e3f26a30a1d3840ae12e4cc12601968d7fc8a0f4e6a97d13c1b7a"
       }
     },
     {
@@ -1177,8 +1177,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_331_nevinyrral-fr-00e5901ae48381f9.webp",
-        "sha256": "00e5901ae48381f906ba7d7d9115a0ed27d4bab30b590760ed01e51106f52610"
+        "file": "generated-corporation-nodes/onr_v1_331_nevinyrral-fr-606adef96605f7f4.webp",
+        "sha256": "606adef96605f7f4f62ef9070ee2217b3d5cf8d254d707647c91220fc070bcac"
       }
     },
     {
@@ -1287,7 +1287,7 @@
         "de": "Pacifica-Regional-KI",
         "fr": "IA régionale de Pacifica"
       },
-      "printedSpecSHA256": "84712eeb8fe21a2b4919739d97500ceaf5d49077aefde536bd5048f9fab57e94",
+      "printedSpecSHA256": "6e5006461c3370e85a6fa53d6de31d3dec6ef32f39d3d48b7a2d0d271c8fc445",
       "rulesTextSHA256": "5bf275c4c8f6e633f8b8857508ab4ab14cbb53c4460cdb2ed33d49b96286d0f1",
       "subtypes": [
         "ai"
@@ -1322,8 +1322,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_334_pacifica-regional-ai-fr-b3909b769a02988c.webp",
-        "sha256": "b3909b769a02988c24b2dfde9e15514473cbc82dfc598f2906f664a389f6ad61"
+        "file": "generated-corporation-nodes/onr_v1_334_pacifica-regional-ai-fr-02779d03da5aee1c.webp",
+        "sha256": "02779d03da5aee1cebf9ace9eea90fe122d620c42835d736b8b36bc15d599540"
       }
     },
     {
@@ -1371,8 +1371,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_335_remote-facility-fr-0c40df60b57918eb.webp",
-        "sha256": "0c40df60b57918eb0a4fc1effbfd0a7d8cd8561bdae4ce29c582fa54b8396ca5"
+        "file": "generated-corporation-nodes/onr_v1_335_remote-facility-fr-d1ef59f93685badc.webp",
+        "sha256": "d1ef59f93685badc432647a7116f675672e36f176c2e52294bc1333a083743c2"
       }
     },
     {
@@ -1434,7 +1434,7 @@
         "de": "Rockerboy-Promotion",
         "fr": "Promotion de rockerboy"
       },
-      "printedSpecSHA256": "d5789a13fa70c0ace5919595a7c4cdada23bae982ff26f15c370079e85c2341e",
+      "printedSpecSHA256": "c7b7e3fe74eb056fd411780a386748dcf2104888fd2f2dc83aa53ee5d3cb4ac4",
       "rulesTextSHA256": "62612dd9803366b54630a813395da8856fd7960fffcd9b51220e6852ee9db41e",
       "subtypes": [
         "advertisement"
@@ -1469,8 +1469,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_337_rockerboy-promotion-fr-b6d997b6db4010be.webp",
-        "sha256": "b6d997b6db4010bed87e30f1cac3282c1eb0d447e89af12104560ca34a3208bf"
+        "file": "generated-corporation-nodes/onr_v1_337_rockerboy-promotion-fr-84934171020616d6.webp",
+        "sha256": "84934171020616d685699842f59190794ee8d649b1c27dd5d319ec88d415421a"
       }
     },
     {
@@ -1774,7 +1774,7 @@
         "de": "Spinn®-PR-Agentur",
         "fr": "Relations publiques Spinn®"
       },
-      "printedSpecSHA256": "bee164879516257a02cc96145cbaa1b632bdf7c7c2683feee1a1c5696e041d8a",
+      "printedSpecSHA256": "62442484b03113d453ac26fde223788f0f121f67662180f5a5f5d89286f2f8ea",
       "rulesTextSHA256": "c0057deeb73c612457a2ecf8ed64ce356f61ad37ea37b956d73b266bcb798acf",
       "subtypes": [
         "transactions"
@@ -1809,8 +1809,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-fr-fc34b7a25e7dc3ff.webp",
-        "sha256": "fc34b7a25e7dc3ff17e318a03e5712163dccffda7aef42b21a0ea23d943f8b08"
+        "file": "generated-corporation-nodes/onr_v1_344_spinn-public-relations-fr-a87121c827d8b1b5.webp",
+        "sha256": "a87121c827d8b1b5a50713db55b4de3f42ffa97b5a3793d156dc3b54854dc37b"
       }
     },
     {
@@ -1858,8 +1858,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_345_trap-fr-2d67b025cf34c8c4.webp",
-        "sha256": "2d67b025cf34c8c448ce49730823db1bb3ea549a162acbaa845e5c443694fed7"
+        "file": "generated-corporation-nodes/onr_v1_345_trap-fr-d6deb139ebbd789e.webp",
+        "sha256": "d6deb139ebbd789efc75d67f200b596b578bea853f87c5a5a92280d4c3498be6"
       }
     },
     {
@@ -1921,7 +1921,7 @@
         "de": "Scheinoperationen",
         "fr": "Opérations Vapeur"
       },
-      "printedSpecSHA256": "55784390db1cda395c8dbe59fc5797ffb10758daddec3661e356377ff285e8a1",
+      "printedSpecSHA256": "ffdc89977cca45a38b80a53d4f51697b686a5a19cb12aa2570370d32ff53e40f",
       "rulesTextSHA256": "04c54ad89adb52a176748743e07716e9c259f2c447972a065cfae68ba48162da",
       "subtypes": [],
       "frame": {
@@ -1954,8 +1954,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-fr-15d843ea07067261.webp",
-        "sha256": "15d843ea07067261a1fe899ede1cb21f7d72799780c5bb99cde04371a84a76c1"
+        "file": "generated-corporation-nodes/onr_v1_347_vapor-ops-fr-52b377eed303dfc7.webp",
+        "sha256": "52b377eed303dfc776581b42e6967294ebe5f9e99eee8878953e33d9bf0b8f1a"
       }
     },
     {
@@ -2068,7 +2068,7 @@
         "de": "Cybertech-Denkfabrik",
         "fr": "Groupe de réflexion Cybertech"
       },
-      "printedSpecSHA256": "bae5c0bef7c603cbcd3afb94eb98d2920a179ebf744e620472f007ba682986bf",
+      "printedSpecSHA256": "b78fd777e813cc320e496305c1edcb8b4ea2ac090e49ee034d701d1f531cf8d4",
       "rulesTextSHA256": "6a33c45b5ef91060eed512343f9634329328c46ceda802e05da64b851e4918da",
       "subtypes": [
         "asset",
@@ -2104,8 +2104,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-fr-ecfae83a60c38ece.webp",
-        "sha256": "ecfae83a60c38ece895c8f85d5c24fe2008e848d208c6b3c7c6461c4d6416c39"
+        "file": "generated-corporation-nodes/onr_proteus_055_cybertech-think-tank-fr-c1f46471a7f6c6e1.webp",
+        "sha256": "c1f46471a7f6c6e1fe273c885a410aa5501cfbee7effdbbf260ae9165eace44a"
       }
     },
     {
@@ -2118,7 +2118,7 @@
         "de": "Desinformationsabteilung",
         "fr": "Service de désinformation"
       },
-      "printedSpecSHA256": "f006f9e2c165d54d353be0e1df00cf3ea9828ff4c7a4d10af74881fdf30396b2",
+      "printedSpecSHA256": "5e5237b39e5c2c9c8502e661c3745f6bf4d8f1067b4725b76b7dfe64a721a98f",
       "rulesTextSHA256": "cddf99c043c30ee297a2e01a257276161e865ccb7500db63621082d31d2c1843",
       "subtypes": [
         "asset",
@@ -2154,8 +2154,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-fr-46f9540992783017.webp",
-        "sha256": "46f95409927830170f2b73aa11d571be5ab26df4b5783702b90c9d21c1bea39c"
+        "file": "generated-corporation-nodes/onr_proteus_056_department-of-misinformation-fr-3e6ba6d77b72a3fd.webp",
+        "sha256": "3e6ba6d77b72a3fd624ba2f01fe38bd4daaedbfa6036ee26c0b03ddcad01dca7"
       }
     },
     {
@@ -2268,7 +2268,7 @@
         "de": "Staatsauftrag",
         "fr": "Contrat gouvernemental"
       },
-      "printedSpecSHA256": "27e039f57210705c30f6caafd2704398e3d62d45f0e584c6cc7473cb6a19481c",
+      "printedSpecSHA256": "c8508ad27ca2f40d93f64d0f3c1a5749c19e634ece2d36d4376ce39eee966006",
       "rulesTextSHA256": "182cdb4adaa730b6de9be5c7ae738c1d404b20853f0c9268fdae60b884a062b0",
       "subtypes": [
         "asset",
@@ -2304,8 +2304,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-fr-485f2a02ffa62681.webp",
-        "sha256": "485f2a02ffa6268138398314f84f427295cf4f25c28cb862981f720ee4216419"
+        "file": "generated-corporation-nodes/onr_proteus_059_government-contract-fr-92bf34f5996fbfaa.webp",
+        "sha256": "92bf34f5996fbfaaf040e9f1ea22f95e78aa959a975c33e0737d7bf07c4061af"
       }
     },
     {
@@ -2318,7 +2318,7 @@
         "de": "LDL-Verkehrsanalyse",
         "fr": "Analyseurs de trafic LDL"
       },
-      "printedSpecSHA256": "93711cda00e350c76f6da1d41f7ee014723a352203c3ad6883d3bc1273c95bed",
+      "printedSpecSHA256": "fda48fa545563557870b9c475cfb4d37a9569bdf17813eae11026982e1997341",
       "rulesTextSHA256": "dbd4d8df595990260dceb025c228618ab6654cc2a738334251d54a0b8576bbdf",
       "subtypes": [
         "asset",
@@ -2354,8 +2354,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-fr-589886139dcc9c09.webp",
-        "sha256": "589886139dcc9c0924ad2b8bd2e67ef7eb0e55538a1d9532b01f6ac57cbf2014"
+        "file": "generated-corporation-nodes/onr_proteus_061_ldl-traffic-analyzers-fr-5efebd6090ad7747.webp",
+        "sha256": "5efebd6090ad7747a9f1bdd94d6b5f20dce803d8c415bc5e8ba7be5d2e32c9d6"
       }
     },
     {
@@ -2419,7 +2419,7 @@
         "de": "Sirene",
         "fr": "Sirène"
       },
-      "printedSpecSHA256": "d25234c850b2e5ab9de59512cdb368894a1c0e6a9ffbfb767154433224988223",
+      "printedSpecSHA256": "a59b025695368d994657853d8bb913f3b0008375555ef79bba93b7e7b1285cae",
       "rulesTextSHA256": "3109780b65afe60a5f11b67345b8548d7e88ca3fd087b80d688620dc31f16b4e",
       "subtypes": [
         "node"
@@ -2454,8 +2454,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_proteus_074_siren-fr-e9d678597803f6c0.webp",
-        "sha256": "e9d678597803f6c0141a5860ad2e9d9e9c59cf1095d41e9fa5ab887d6d5c8be6"
+        "file": "generated-corporation-nodes/onr_proteus_074_siren-fr-a0ea5a698a3315c4.webp",
+        "sha256": "a0ea5a698a3315c4fdcbe935578fda8a25709674d86af5fb46500cfa2902d401"
       }
     },
     {
@@ -2718,7 +2718,7 @@
         "de": "Geschützte Reserven",
         "fr": "Réserves protégées"
       },
-      "printedSpecSHA256": "bec8baaa79fc1bb2349bba25d4c2dd8a159df01b58ec160d050b2f34d428448a",
+      "printedSpecSHA256": "ba05f718275bed10338229baf1b26a3176e1518d705037270442943868fa46c0",
       "rulesTextSHA256": "5ddf23b6bb98ffd8700f647778db05678838b795de3b2d2aa5c45729e779d485",
       "subtypes": [
         "transactions"
@@ -2753,8 +2753,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-fr-aa036420370e3a80.webp",
-        "sha256": "aa036420370e3a80984e23bdab1d0b8cd643b4eb0164d86442a8426e4c6f81d4"
+        "file": "generated-corporation-nodes/onr_classic_053_protected-resources-fr-a0eb2547cee1f198.webp",
+        "sha256": "a0eb2547cee1f198e98775aadbb1b7ff75bbac4a79e00a585260bace39bf0a09"
       }
     }
   ]

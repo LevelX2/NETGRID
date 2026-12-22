@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Pack logiciel Valu-Pak",
         rulesText:
-          "Gagnez jusqu’à cinq actions consécutives, que vous ne pouvez utiliser que pour installer des programmes, et gagnez [1]. Si vous ne dépensez pas ce crédit pendant ces actions, rendez-le ensuite à la banque.",
+          "Gagnez jusqu’à cinq actions consécutives, que vous ne pouvez utiliser que pour installer des programmes, et gagnez [1].\nSi vous ne dépensez pas ce crédit pendant ces actions, rendez-le ensuite à la banque.",
       },
       de: {
         title: "Valu-Pak-Softwarepaket",

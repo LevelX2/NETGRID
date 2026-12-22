@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Détonateur à distance",
         rulesText:
-          "Ne jouez cette carte que si vous avez effectué un piratage réussi d’un fort de données ce tour-ci. Effacez toutes les glaces rezzées de ce fort, et la Corpo vous donne trois tags.",
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi d’un fort de données ce tour-ci.\n\nEffacez toutes les glaces rezzées de ce fort, et la Corpo vous donne trois tags.",
       },
       de: {
         title: "Fernzünder",

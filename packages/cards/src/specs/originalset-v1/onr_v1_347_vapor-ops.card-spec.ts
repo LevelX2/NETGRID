@@ -32,7 +32,7 @@ export const cardSpec = {
       fr: {
         title: "Opérations Vapeur",
         rulesText:
-          "Vous pouvez avancer Opérations Vapeur avant ou après les avoir rezzées.\nPion Avancement d’Opérations Vapeur : Gagnez [1].\nA: Déplacez autant de pions Avancement que vous le souhaitez depuis Opérations Vapeur vers une autre carte installée qui peut être avancée.",
+          "Vous pouvez avancer Opérations Vapeur avant ou après les avoir rezzées.\n\nPion Avancement d’Opérations Vapeur : Gagnez [1].\n\nA: Déplacez autant de pions Avancement que vous le souhaitez depuis Opérations Vapeur vers une autre carte installée qui peut être avancée.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

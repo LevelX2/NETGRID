@@ -23,7 +23,7 @@ export const cardSpec = {
       fr: {
         title: "Consortium Euromarché",
         rulesText:
-          "Taille maximale de la main : +2.\nA, [1]: Piochez deux cartes.",
+          "Taille maximale de la main : +2.\n\nA, [1]: Piochez deux cartes.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

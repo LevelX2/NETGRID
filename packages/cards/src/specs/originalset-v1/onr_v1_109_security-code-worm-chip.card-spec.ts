@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Puce WORM pour codes de sécurité",
         rulesText:
-          "Ne jouez cette carte que si vous avez effectué un piratage réussi sur le HQ ce tour-ci. Effacez une glace non rezzée.",
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi sur le HQ ce tour-ci.\nEffacez une glace non rezzée.",
       },
       de: {
         title: "Sicherheitscode auf WORM",

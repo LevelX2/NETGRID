@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Pleurnichard",
         rulesText:
-          "Lorsque le Runner accède à Pleurnichard, donnez-lui un pion Pleurs. Chaque pion Pleurs réduit de 2 le Link du Runner pendant chaque tentative de Trace. Le Runner peut retirer un pion Pleurs en dépensant 1 action et [2].",
+          "Lorsque le Runner accède à Pleurnichard, donnez-lui un pion Pleurs. Chaque pion Pleurs réduit de 2 le Link du Runner pendant chaque tentative de Trace.\n\nLe Runner peut retirer un pion Pleurs en dépensant 1 action et [2].",
       },
       de: {
         title: "Heulsuse",

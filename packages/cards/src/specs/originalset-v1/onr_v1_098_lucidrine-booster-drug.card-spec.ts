@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Stimulant Lucidrine™",
         rulesText:
-          "Effectuez un piratage et gagnez [9] que vous ne pouvez utiliser que pendant ce piratage. À son terme, subissez 1 dégât cérébral qui ne peut pas être prévenu. Rendez ensuite à la banque ce qu’il reste de ces [9].",
+          "Effectuez un piratage et gagnez [9] que vous ne pouvez utiliser que pendant ce piratage.\nÀ son terme, subissez 1 dégât cérébral qui ne peut pas être prévenu.\nRendez ensuite à la banque\nce qu’il reste de ces [9].",
       },
       de: {
         title: "Lucidrine-Aufputschmittel",

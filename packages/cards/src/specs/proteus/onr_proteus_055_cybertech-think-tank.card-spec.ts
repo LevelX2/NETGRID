@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Groupe de réflexion Cybertech",
         rulesText:
-          "Vous pouvez avancer Groupe de réflexion Cybertech avant et après l’avoir rezzé.\nPion d’avancement de Groupe de réflexion Cybertech : augmentez de 1 les dégâts physiques infligés par une autre source.",
+          "Vous pouvez avancer Groupe de réflexion Cybertech avant et après l’avoir rezzé.\n\nPion d’avancement de Groupe de réflexion Cybertech : augmentez de 1 les dégâts physiques infligés par une autre source.",
       },
       de: {
         title: "Cybertech-Denkfabrik",

@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Manifestes d’expédition falsifiés",
         rulesText:
-          "Effectuez un piratage sur le HQ. S’il réussit et que la Corpo a des crédits au moment où vous devriez accéder au HQ, n’accédez à aucune carte de cette zone. À la place, la Corpo perd [1] et vous donne un tag, et vous gagnez [10].",
+          "Effectuez un piratage sur le HQ.\nS’il réussit et que la Corpo a des crédits au moment où vous devriez accéder au HQ, n’accédez à aucune carte de cette zone. À la place, la Corpo perd [1] et vous donne un tag, et vous gagnez [10].",
       },
       de: {
         title: "Gefälschte Frachtlisten",

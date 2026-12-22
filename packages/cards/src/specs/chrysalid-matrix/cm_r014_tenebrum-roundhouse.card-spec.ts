@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "TENEBRUM™ Rotonde",
         rulesText:
-          "N’installez vos decks qu’ici, jusqu’à deux. Tous les decks coûtent [2] de moins à installer. Seuls les decks face visible ici sont en jeu. Si TENEBRUM™ Rotonde quitte le jeu, effacez tous les decks qu’elle contient.\nA : Retournez face cachée le deck face visible. Puis installez ici face visible un nouveau deck de votre main, ou retournez face visible un deck face cachée.",
+          "N’installez vos decks qu’ici, jusqu’à deux. Tous les decks coûtent [2] de moins à installer. Seuls les decks face visible ici sont en jeu.\nSi TENEBRUM™ Rotonde quitte le jeu, effacez tous les decks qu’elle contient.\nA : Retournez face cachée le deck face visible. Puis installez ici face visible un nouveau deck de votre main,\nou retournez face visible un deck face cachée.",
       },
       de: {
         title: "TENEBRUM™ Ringlokschuppen",

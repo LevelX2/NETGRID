@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Par dépit ou par malice ?",
         rulesText:
-          "Effectuez un piratage. S’il réussit, n’accédez à aucune carte. À la place, vous pouvez payer [X] pour retirer X pions d’une glace rezzée de ce fort, ou déplacer autant de pions Avancement que vous le souhaitez d’une carte installée dans ce fort vers une autre carte installée que la Corpo choisit et qui peut être avancée. Si aucune autre carte ne convient, vous pouvez payer deux fois [X] pour retirer X pions Avancement de la carte d’origine.",
+          "Effectuez un piratage. S’il réussit, n’accédez à aucune carte.\n\nÀ la place, vous pouvez payer [X] pour retirer X pions d’une glace rezzée de ce fort,\nou déplacer autant de pions Avancement que vous le souhaitez d’une carte installée dans ce fort vers une autre carte installée que la Corpo choisit et qui peut être avancée. Si aucune autre carte ne convient, vous pouvez payer deux fois [X] pour retirer X pions Avancement de la carte d’origine.",
       },
       de: {
         title: "Trotz oder Tücke?",

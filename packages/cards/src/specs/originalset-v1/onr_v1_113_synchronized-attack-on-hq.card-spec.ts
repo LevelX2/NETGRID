@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Attaque synchronisée sur le HQ",
         rulesText:
-          "Ne jouez cette carte que si vous avez effectué un piratage réussi sur le HQ ce tour-ci. Pour chaque carte stockée dans le HQ, la Corpo doit payer [2] ou défausser cette carte.",
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi sur le HQ ce tour-ci.\nPour chaque carte stockée dans le HQ, la Corpo doit payer [2]\nou défausser cette carte.",
       },
       de: {
         title: "Koordinierter HQ-Angriff",

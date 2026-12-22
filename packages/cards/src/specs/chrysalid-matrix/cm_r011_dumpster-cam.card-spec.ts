@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Caméra de benne",
         rulesText:
-          "Chaque fois que vous réussissez un piratage des Archives, donnez à la Corpo un pion Caméra. À partir de trois pions Caméra, toutes les cartes défaussées depuis le HQ le sont face visible. La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.",
+          "Chaque fois que vous réussissez un piratage des Archives, donnez à la Corpo un pion Caméra.\nÀ partir de trois pions Caméra, toutes les cartes défaussées depuis le HQ le sont face visible.\nLa Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.",
       },
       de: {
         title: "Müllcontainerkamera",

@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Dr Dreff",
         rulesText:
-          "Une fois par piratage de ce fort, lorsque le Runner franchit sa dernière glace ou commence à le pirater alors qu’aucune glace ne le protège, vous pouvez choisir une glace du HQ. Payez la moitié de son coût de rez, arrondie à l’inférieur, pour que le Runner rencontre cette glace. Il doit la franchir pour que le piratage réussisse. Effacez-la après la rencontre.",
+          "Une fois par piratage de ce fort, lorsque le Runner franchit sa dernière glace ou commence à le pirater alors qu’aucune glace ne le protège, vous pouvez choisir une glace du HQ.\n\nPayez la moitié de son coût de rez, arrondie à l’inférieur, pour que le Runner rencontre cette glace. Il doit la franchir pour que le piratage réussisse. Effacez-la après la rencontre.",
       },
       de: {
         title: "Dr. Dreff",

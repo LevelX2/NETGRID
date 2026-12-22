@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Service de désinformation",
         rulesText:
-          "Vous pouvez rezzer Service de désinformation lorsque le Runner tente d’exposer une carte.\n[1] : empêchez qu’une carte soit exposée.",
+          "Vous pouvez rezzer Service de désinformation lorsque le Runner tente d’exposer une carte.\n\n[1] : empêchez qu’une carte soit exposée.",
       },
       de: {
         title: "Desinformationsabteilung",

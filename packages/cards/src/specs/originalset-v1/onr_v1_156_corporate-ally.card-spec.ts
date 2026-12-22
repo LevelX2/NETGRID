@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Allié de la Corpo",
         rulesText:
-          "Installer Allié de la Corpo coûte 1 point d’Agenda en plus du coût normal. La difficulté de tous les Agendas augmente de 1.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+          "Installer Allié de la Corpo coûte 1 point d’Agenda en plus du coût normal.\n\nLa difficulté de tous les Agendas augmente de 1.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
       },
       de: {
         title: "Konzernverbündeter",

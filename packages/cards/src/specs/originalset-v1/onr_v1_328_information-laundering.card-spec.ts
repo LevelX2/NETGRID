@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Blanchiment d’informations",
         rulesText:
-          "Vous pouvez avancer Blanchiment d’informations avant ou après l’avoir rezzé.\nA, T: Gagnez [4] pour chaque pion Avancement sur Blanchiment d’informations.",
+          "Vous pouvez avancer Blanchiment d’informations avant ou après l’avoir rezzé.\n\nA, T: Gagnez [4] pour chaque pion Avancement sur Blanchiment d’informations.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

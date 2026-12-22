@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Benne à ordures",
         rulesText:
-          "« Benne à ordures » ne peut pas être installée sur les Archives.\n*Au lieu de franchir « Benne à ordures », le Runner rencontre la glace rezzée la plus extérieure des Archives. Le piratage cible désormais les Archives. Si aucune glace n’y est rezzée, le Runner est considéré comme ayant franchi la dernière glace des Archives.",
+          "« Benne à ordures » ne peut pas être installée sur les Archives.\n\n*Au lieu de franchir « Benne à ordures », le Runner rencontre la glace rezzée la plus extérieure des Archives. Le piratage cible désormais les Archives. Si aucune glace n’y est rezzée, le Runner est considéré comme ayant franchi la dernière glace des Archives.",
       },
       de: {
         title: "Müllcontainer",

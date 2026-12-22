@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Donneur d’identité",
         rulesText:
-          "Ne jouez pas « Donneur d’identité » comme une action. Jouez-le plutôt pendant le tour de la Corpo, alors que vous devriez subir des dégâts physiques. Prévenez ces dégâts physiques et donnez 2 points de mauvaise publicité à la Corpo.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
+          "Ne jouez pas « Donneur d’identité » comme une action. Jouez-le plutôt pendant le tour de la Corpo, alors que vous devriez subir des dégâts physiques.\n\nPrévenez ces dégâts physiques et donnez 2 points de mauvaise publicité à la Corpo.\n\n(À 7 points de mauvaise publicité, la Corpo perd, même si elle remplit en même temps ses conditions de victoire.)",
       },
       de: {
         title: "Identitätsspender",

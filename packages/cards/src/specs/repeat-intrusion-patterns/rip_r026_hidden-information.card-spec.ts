@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Informations dissimulées",
         rulesText:
-          "Gagnez une action. Proposez de retirer à la Corpo jusqu’à 3 pions Virus précis contre un nombre déterminé de crédits de sa réserve. Si la Corpo accepte, ajustez ses crédits et les vôtres en conséquence, puis retirez-lui les pions Virus indiqués.",
+          "Gagnez une action. Proposez de retirer à la Corpo jusqu’à 3 pions Virus précis contre un nombre déterminé de crédits de sa réserve.\nSi la Corpo accepte, ajustez ses crédits et les vôtres en conséquence, puis retirez-lui les pions Virus indiqués.",
       },
     },
   },

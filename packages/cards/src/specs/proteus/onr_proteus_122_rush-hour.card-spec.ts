@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Heure de pointe",
         rulesText:
-          "Effectuez un piratage de la R&D. S’il réussit, accédez à trois cartes supplémentaires de la R&D. Vous ne pouvez pas utiliser de brise-glace Bruyant pendant ce piratage.",
+          "Effectuez un piratage de la R&D. S’il réussit, accédez à trois cartes supplémentaires de la R&D.\n\nVous ne pouvez pas utiliser de brise-glace Bruyant pendant ce piratage.",
       },
       de: {
         title: "Rushhour",

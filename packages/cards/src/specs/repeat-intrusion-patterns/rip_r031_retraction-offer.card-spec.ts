@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Offre de rétractation",
         rulesText:
-          "Gagnez une action. Proposez de retirer à la Corpo un point de Mauvaise publicité contre un nombre déterminé de crédits de sa réserve. Si elle accepte, ajustez ses crédits et les vôtres en conséquence, puis retirez-lui un point de Mauvaise publicité.",
+          "Gagnez une action. Proposez de retirer à la Corpo un point de Mauvaise publicité contre un nombre déterminé de crédits de sa réserve.\nSi elle accepte, ajustez ses crédits et les vôtres en conséquence, puis retirez-lui un point de Mauvaise publicité.",
       },
     },
   },

@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Station de développement à distance",
         rulesText:
-          "Vous pouvez avancer Station de développement à distance avant et après son rez. Vous pouvez la rezzer à tout moment.\n\nSi vous la remplacez, piochez 3 cartes par pion Avancement qu’elle porte. Si le Runner l’efface, défaussez 1 carte par pion Avancement qu’elle porte.",
+          "Vous pouvez avancer Station de développement à distance avant et après son rez. Vous pouvez la rezzer à tout moment.\n\nSi vous la remplacez, piochez 3 cartes par pion Avancement qu’elle porte.\nSi le Runner l’efface, défaussez 1 carte par pion Avancement qu’elle porte.",
       },
     },
   },

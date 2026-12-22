@@ -2,11 +2,11 @@
 export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) {
   return page.evaluate(({ cards, titlesOnly }) => {
     const ctx = document.createElement("canvas").getContext("2d");
-    const width = (text, font, size, bold = false, italic = false) => {
+    const width = (text, font, size, bold = false, italic = false, inkBounds = false) => {
       ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size}px ${font}`;
       const metrics = ctx.measureText(text);
       // On the French overlay the final glyph may extend past its advance.
-      return titlesOnly ? Math.max(metrics.width, metrics.actualBoundingBoxRight) : metrics.width;
+      return (titlesOnly || inkBounds ? Math.max(metrics.width, metrics.actualBoundingBoxRight) : metrics.width) + (inkBounds ? Math.max(0, metrics.actualBoundingBoxLeft) : 0);
     };
     return Object.fromEntries(
       cards.map((card) => {
@@ -119,7 +119,7 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
           const size = font * (g.rules.symbolScale ?? 0.92);
           const itemWidth = (item) =>
             item.kind === "text"
-              ? width(item.text, g.rules.fontFamily, font, item.bold)
+              ? width(item.text, g.rules.fontFamily, font, item.bold, false, card.locale === "fr" && card.frenchTypography === true)
               : item.symbol === "action"
                 ? ((item.amount * 78) / 64) * size
                 : ["trash", "subroutine", "gridmark"].includes(item.symbol)
@@ -145,7 +145,8 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
                 if (index) x += space;
                 for (const item of group.items) {
                   const advance = itemWidth(item);
-                  items.push({ ...item, x, y, size, width: advance });
+                  const inkOffset = item.kind === "text" && card.locale === "fr" && card.frenchTypography === true ? (() => { ctx.font = (item.bold ? "bold " : "") + font + "px " + g.rules.fontFamily; return Math.max(0, ctx.measureText(item.text).actualBoundingBoxLeft); })() : 0;
+                  items.push({ ...item, x: x + inkOffset, y, size, width: advance });
                   x += advance;
                 }
               }
@@ -179,15 +180,25 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
                 hanging = itemWidth(marker) + space;
               }
               const advance = groupWidth(group);
-              // Keep a French title's final punctuation and closing quote with
-              // its last word. Leave the measured items and symbols intact.
+              // French punctuation and guillemets keep their neighbour. Explicit
+              // source line breaks still take precedence over a wrapping hint.
               let required = advance;
               if (card.locale === "fr") {
-                for (let i = index + 1; i < ruleGroups[p].length; i++) {
+                const words = ruleGroups[p];
+                const compoundEnd = card.frenchTypography
+                  && (/^portes?$/iu.test(group.raw) && /^de$/iu.test(words[index+1]?.raw ?? "") && /^code[.,;:]?$/iu.test(words[index+2]?.raw ?? "")
+                    || /^mises?$/iu.test(group.raw) && /^à$/iu.test(words[index+1]?.raw ?? "") && /^niveau[.,;:]?$/iu.test(words[index+2]?.raw ?? ""))
+                  ? index + 2 : index;
+                for (let i = index + 1; i < words.length; i++) {
                   const next = ruleGroups[p][i];
                   if (
                     next.leadingWhitespace.includes("\n") ||
-                    !/^[!?»][.,]?$/u.test(next.raw)
+                    (i > compoundEnd && !(card.frenchTypography ? /^[!?»;:][.,]?$/u : /^[!?»][.,]?$/u).test(next.raw)
+                      && !(card.frenchTypography && i === index + 1 && (
+                        /«$/u.test(group.raw)
+                        || (/^(?:\d+|X)$/u.test(group.raw) && /^(?:dégâts?|tags?|pions?|cartes?|actions?)[.!?,]?$/iu.test(next.raw))
+                        || (/^(?:payez|payer|coûte|de|à)$/iu.test(group.raw) && next.items[0]?.symbol === "gridmark")
+                      )))
                   ) break;
                   required += space + groupWidth(next);
                 }
@@ -241,6 +252,7 @@ export async function layoutCardFaces(page, cards, { titlesOnly = false } = {}) 
               const items = [];
               while (words.length) {
                 const word = words[0];
+                if (text && word.forceLineBefore) break;
                 const advance = word.items.reduce((sum, item) => sum + itemWidth(item), 0);
                 const gap = text ? space : 0;
                 if (used + gap + advance > right - left) break;

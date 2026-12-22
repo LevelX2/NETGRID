@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Licence WNS",
         rulesText:
-          "Lorsque vous volez un Agenda, donnez à la Corpo 1 point de Mauvaise publicité. Tant que Licence WNS est en jeu, vous ne pouvez pas gagner aux points d’Agenda.\n\nSi la Corpo efface Licence WNS, retirez-lui 3 points de Mauvaise publicité.\n\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
+          "Lorsque vous volez un Agenda, donnez à la Corpo 1 point de Mauvaise publicité.\nTant que Licence WNS est en jeu, vous ne pouvez pas gagner aux points d’Agenda.\n\nSi la Corpo efface Licence WNS, retirez-lui 3 points de Mauvaise publicité.\n\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
       },
     },
   },

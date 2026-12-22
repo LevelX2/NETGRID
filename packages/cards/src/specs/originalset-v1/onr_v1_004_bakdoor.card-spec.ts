@@ -30,7 +30,7 @@ export const cardSpec = {
       fr: {
         title: "Bakdoor™",
         rulesText:
-          "[0]: Link de base 3.\n\n[2]: +1 Link. N’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.",
+          "[0]: Link de base 3.\n\n[2]: +1 Link.\nN’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

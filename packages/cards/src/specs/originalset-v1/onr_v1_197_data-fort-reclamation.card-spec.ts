@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Récupération d’un fort de données",
         rulesText:
-          "Lorsque vous marquez Récupération d’un fort de données, gagnez [10] et choisissez jusqu’à quatre cartes du HQ. Créez un nouveau fort de données avec les cartes choisies. Installez-les une par une ; vous pouvez les rezzer au moment de les installer. Remettez ensuite à la banque ce qui reste des [10] non dépensés.",
+          "Lorsque vous marquez Récupération d’un fort de données, gagnez [10] et choisissez jusqu’à quatre cartes du HQ.\n\nCréez un nouveau fort de données avec les cartes choisies. Installez-les une par une ; vous pouvez les rezzer au moment de les installer. Remettez ensuite à la banque ce qui reste des [10] non dépensés.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("hq_to_new_remote_install_rez"),

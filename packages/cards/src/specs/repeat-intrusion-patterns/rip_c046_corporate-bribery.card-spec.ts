@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Corruption d’entreprise",
         rulesText:
-          "Gagnez une action. Offrez au Runner un de vos points d’Agenda. S’il accepte, réduisez vos points d’Agenda et augmentez les siens en conséquence. Vous pouvez alors retirer de la partie jusqu’à 2 cartes qui ne sont pas des Agendas. Exposez toutes les cartes ainsi retirées de la partie.",
+          "Gagnez une action. Offrez au Runner un de vos points d’Agenda.\nS’il accepte, réduisez vos points d’Agenda et augmentez les siens en conséquence. Vous pouvez alors retirer de la partie jusqu’à 2 cartes qui ne sont pas des Agendas. Exposez toutes les cartes ainsi retirées de la partie.",
       },
     },
   },

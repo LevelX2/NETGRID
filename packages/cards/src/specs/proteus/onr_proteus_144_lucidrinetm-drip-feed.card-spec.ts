@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Perfusion de Lucidrine™",
         rulesText:
-          "Au début de chacun de vos tours, si Perfusion de Lucidrine™ porte deux pions Drip, retirez-les tous et subissez 1 point de dégâts cérébraux qui ne peut pas être prévenu. Sinon, placez un pion Drip sur cette carte et gagnez une action.",
+          "Au début de chacun de vos tours, si Perfusion de Lucidrine™ porte deux pions Drip, retirez-les tous et subissez 1 point de dégâts cérébraux qui ne peut pas être prévenu.\nSinon, placez un pion Drip sur cette carte et gagnez une action.",
       },
       de: {
         title: "Lucidrine-Tropfinfusion",

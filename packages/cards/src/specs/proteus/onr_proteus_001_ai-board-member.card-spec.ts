@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Une IA au conseil",
         rulesText:
-          "Vous pouvez obtenir une action supplémentaire pendant chacun de vos tours. Au début de chacun de vos tours, lancez un dé pour déterminer à quoi servira cette action, puis décidez si vous la prenez. Sur un 1, elle ne peut servir qu’à installer une carte ; sur un 2 ou un 3, qu’à gagner 1 crédit ; sur un 4, un 5 ou un 6, qu’à piocher une carte.",
+          "Vous pouvez obtenir une action supplémentaire pendant chacun de vos tours. Au début de chacun de vos tours, lancez un dé pour déterminer à quoi servira cette action, puis décidez si vous la prenez.\nSur un 1, elle ne peut servir qu’à installer une carte ;\nsur un 2 ou un 3, qu’à gagner 1 crédit ;\nsur un 4, un 5 ou un 6, qu’à piocher une carte.",
       },
       de: {
         title: "KI-Vorstandsmitglied",

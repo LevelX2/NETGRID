@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Psychose réseau",
         rulesText:
-          "Ne jouez cette carte que si le Runner est tagué et a effectué au moins 2 piratages à son dernier tour. Donnez-lui 1 pion Psychose réseau. À la fin du tour du Runner, s’il a effectué moins de piratages qu’il n’a de pions Psychose réseau, infligez-lui 1 dégât physique qui ne peut pas être prévenu. Le Runner peut dépenser une action pour effacer un programme et retirer 1 pion Psychose réseau.",
+          "Ne jouez cette carte que si le Runner est tagué et a effectué au moins 2 piratages à son dernier tour. Donnez-lui 1 pion Psychose réseau.\nÀ la fin du tour du Runner, s’il a effectué moins de piratages qu’il n’a de pions Psychose réseau, infligez-lui 1 dégât physique qui ne peut pas être prévenu.\nLe Runner peut dépenser une action pour effacer un programme et retirer 1 pion Psychose réseau.",
       },
     },
   },

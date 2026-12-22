@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Tout le monde sur le pont",
         rulesText:
-          "Effectuez un piratage du HQ. S’il réussit, accédez à trois cartes supplémentaires du HQ. Vous ne pouvez pas utiliser de brise-glaces Bruyants pendant ce piratage.",
+          "Effectuez un piratage du HQ. S’il réussit, accédez à trois cartes supplémentaires du HQ.\n\nVous ne pouvez pas utiliser de brise-glaces Bruyants pendant ce piratage.",
       },
       de: {
         title: "Alle an Deck",

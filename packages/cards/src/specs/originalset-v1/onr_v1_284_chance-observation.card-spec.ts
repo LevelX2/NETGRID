@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Observation fortuite",
         rulesText:
-          "Ne jouez cette carte que si le Runner a tenté un piratage lors de son dernier tour. Trace 5 — Si la Trace réussit, donnez 1 tag au Runner.",
+          "Ne jouez cette carte que si le Runner a tenté un piratage lors de son dernier tour.\n\nTrace 5 — Si la Trace réussit, donnez 1 tag au Runner.",
       },
       de: {
         title: "Zufallsbeobachtung",

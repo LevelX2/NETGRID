@@ -30,7 +30,7 @@ export const cardSpec = {
       fr: {
         title: "Carte du réseau de Baedeker",
         rulesText:
-          "[0]: Link de base 1.\n\n[1]: +1 Link. N’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.",
+          "[0]: Link de base 1.\n\n[1]: +1 Link.\nN’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

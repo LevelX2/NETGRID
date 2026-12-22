@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Reconfiguration du fort",
         rulesText:
-          "Ne jouez cette carte que si vous avez effectué un piratage réussi ce tour-ci. Réorganisez les glaces installées sur le dernier fort que vous avez piraté avec succès. Cela n’expose aucune glace dissimulée.",
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi ce tour-ci.\nRéorganisez les glaces installées sur le dernier fort que vous avez piraté avec succès.\nCela n’expose aucune glace dissimulée.",
       },
       de: {
         title: "Fort neu verdrahten",

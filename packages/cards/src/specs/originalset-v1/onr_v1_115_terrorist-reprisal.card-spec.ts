@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Représailles terroristes",
         rulesText:
-          "Ne jouez cette carte que si la Corpo a marqué au moins un Agenda Opération secrète lors de son dernier tour. La Corpo défausse cinq cartes au hasard.",
+          "Ne jouez cette carte que si la Corpo a marqué au moins un Agenda Opération secrète lors de son dernier tour.\nLa Corpo défausse cinq cartes au hasard.",
       },
       de: {
         title: "Die Quittung kommt",

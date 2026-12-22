@@ -61,8 +61,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_001_afreet-fr-a93afaae7c4e27ea.webp",
-        "sha256": "a93afaae7c4e27eaa21a752ab36e747e067d3901024eece6cc1c30e07ad3b7e6"
+        "file": "generated-runner-programs/onr_v1_001_afreet-fr-fd27e675d0bc0c36.webp",
+        "sha256": "fd27e675d0bc0c36741e1c3999718bbe85d44fae7e6d02c6a675ee631f156788"
       }
     },
     {
@@ -115,8 +115,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_002_ai-boon-fr-58b60b035d3857ee.webp",
-        "sha256": "58b60b035d3857ee16f368ff5168d7b9055b9371c72f249aebd6603e019221e0"
+        "file": "generated-runner-programs/onr_v1_002_ai-boon-fr-0e2e475d22d3962d.webp",
+        "sha256": "0e2e475d22d3962d53de89dae34d1a328f9832e6712cd9bd8ecfc6c1098480ea"
       }
     },
     {
@@ -124,7 +124,7 @@
       "printingId": "onr_v1_003_baedekers-net-map",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "003",
-      "printedSpecSHA256": "ba46224835146c3348cf0031a9ec78099b126f93ea1ab7491c69fa71909bcc71",
+      "printedSpecSHA256": "3cbb0dd86db76cfc9d778557ed14d342aa8377b0a23d6e1ab69fc8934388c913",
       "title": {
         "de": "Baedekers Netzkarte",
         "en": "Baedeker’s Net Map",
@@ -168,8 +168,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_003_baedekers-net-map-fr-b8152baa1337e739.webp",
-        "sha256": "b8152baa1337e7390fada31de39f2ef2297af44a32d3ea2d4e86f4c3547125e6"
+        "file": "generated-runner-programs/onr_v1_003_baedekers-net-map-fr-4ea623fd47997149.webp",
+        "sha256": "4ea623fd479971494637bb9fc433162228aefb2196b0e38aae952fb5134d554e"
       }
     },
     {
@@ -177,7 +177,7 @@
       "printingId": "onr_v1_004_bakdoor",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "004",
-      "printedSpecSHA256": "498c0eb8006efb7b9eb67ec7d436e5fd6ecbb10c4f65fa61c89c98c88c7ab41f",
+      "printedSpecSHA256": "f99182cb29feb7d68ff039a34fa6d1ce1d7bfe88fd15b174d8f1c16e24006ed5",
       "title": {
         "de": "Hintertür",
         "en": "Bakdoor™",
@@ -221,8 +221,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_004_bakdoor-fr-4a6c79e2b563b0c8.webp",
-        "sha256": "4a6c79e2b563b0c8a5977d9e906db53f3d04739d78ecfe118210eb8e203fbbf6"
+        "file": "generated-runner-programs/onr_v1_004_bakdoor-fr-7ec53b7604f43c4b.webp",
+        "sha256": "7ec53b7604f43c4bffdc37e5822de6e30ea4abf9e8dd83433c607375ee5dfa46"
       }
     },
     {
@@ -275,8 +275,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_005_bartmoss-memorial-icebreaker-fr-fd668bc863d263eb.webp",
-        "sha256": "fd668bc863d263eb990ef16aede01b9a5d595e9362c5f224e3e98e29619090c8"
+        "file": "generated-runner-programs/onr_v1_005_bartmoss-memorial-icebreaker-fr-3220dbf582272624.webp",
+        "sha256": "3220dbf582272624d3f4f4780bd619ce52d426e62df19af70049b19adfc5a7a8"
       }
     },
     {
@@ -329,8 +329,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_006_black-dahlia-fr-01883b7c48898e68.webp",
-        "sha256": "01883b7c48898e6896d64e5eaf872c962f09986ef94a26c45fcb90d830fd4ebc"
+        "file": "generated-runner-programs/onr_v1_006_black-dahlia-fr-07894dcc65297de0.webp",
+        "sha256": "07894dcc65297de04792e38c2c7a9ebbed1051a380ef8acc238801ed0e2be597"
       }
     },
     {
@@ -383,8 +383,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_007_blink-fr-cdaf8e199395d1ed.webp",
-        "sha256": "cdaf8e199395d1ed3c063b49e6695495b423d0a3aa77bb4c1576691c09c7091f"
+        "file": "generated-runner-programs/onr_v1_007_blink-fr-0ea690185a22f16b.webp",
+        "sha256": "0ea690185a22f16b14aaf2dd0d365206fd2ad8d3eb46d69e0168c24cc4299c14"
       }
     },
     {
@@ -595,8 +595,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_011_cloak-fr-1d423b79324d5678.webp",
-        "sha256": "1d423b79324d56783e8ac668de92987890e12b0fbae3d289f62bf314436b793e"
+        "file": "generated-runner-programs/onr_v1_011_cloak-fr-8da195490ea329e5.webp",
+        "sha256": "8da195490ea329e528ea82d813e8b71b1c0eeeb7ee37a8330813682a379bfdd6"
       }
     },
     {
@@ -648,8 +648,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_012_clown-fr-8fff5a61e421a80e.webp",
-        "sha256": "8fff5a61e421a80e121b8574ef79755eb72224a10d95bc3cc71b770aca846643"
+        "file": "generated-runner-programs/onr_v1_012_clown-fr-229aeab72c9ce75d.webp",
+        "sha256": "229aeab72c9ce75d6e6e1460b47bbc951bd8db8a6f96a0bbbdbb9671e6a00964"
       }
     },
     {
@@ -755,8 +755,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_014_codecracker-fr-23b7e8b1c7c5cab2.webp",
-        "sha256": "23b7e8b1c7c5cab204a55eb2bf2b04a961358195ee749491184837dbb679f6b4"
+        "file": "generated-runner-programs/onr_v1_014_codecracker-fr-29e1ad47cee1bb8a.webp",
+        "sha256": "29e1ad47cee1bb8a8b160e2ae4ef3353903b2a5e51a46961d449fac72619fe1e"
       }
     },
     {
@@ -809,8 +809,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_015_codeslinger-fr-a2a958d64b2ced78.webp",
-        "sha256": "a2a958d64b2ced782887dd730913155ae7246a3aa7bb85cdcf84a07aceb1067b"
+        "file": "generated-runner-programs/onr_v1_015_codeslinger-fr-4b00c61ecbd8afb4.webp",
+        "sha256": "4b00c61ecbd8afb4e4e459c9646ea99937da871d16f0af1e226c830985c52c2e"
       }
     },
     {
@@ -863,8 +863,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_016_cyfermaster-fr-31ad21017b292de5.webp",
-        "sha256": "31ad21017b292de5003e876d3b190057112ae4d16cec5c1e2439f914d4d19070"
+        "file": "generated-runner-programs/onr_v1_016_cyfermaster-fr-464f798733b6abf0.webp",
+        "sha256": "464f798733b6abf0acb33e5ad7d3ee9f74ed6265f01429ea2046f3c687dbc61f"
       }
     },
     {
@@ -1024,8 +1024,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_019_dropp-fr-e0cfef863eb33747.webp",
-        "sha256": "e0cfef863eb337479f7b660dac35308eaa925b0a1b2f3f703b1e57894a367b55"
+        "file": "generated-runner-programs/onr_v1_019_dropp-fr-e6eb278de2a0a088.webp",
+        "sha256": "e6eb278de2a0a0884734177948696f8e341a10538c83ee7433c69d36fe97a4cf"
       }
     },
     {
@@ -1078,8 +1078,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_020_dupre-fr-7f858f0b8c42fe11.webp",
-        "sha256": "7f858f0b8c42fe11659446c922471847a4cbbc6584c1a3359c9d9a4739afb3c3"
+        "file": "generated-runner-programs/onr_v1_020_dupre-fr-78a016ffa2b9bbdd.webp",
+        "sha256": "78a016ffa2b9bbdd7846a091276960e237b73df488d8462de7c1389d5176a2ff"
       }
     },
     {
@@ -1132,8 +1132,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_021_dwarf-fr-b420094e36a2dfb5.webp",
-        "sha256": "b420094e36a2dfb58d46cbf63492933f7a0e483810fc965bcdcab84c5d0d9d77"
+        "file": "generated-runner-programs/onr_v1_021_dwarf-fr-5bc69370fba3b582.webp",
+        "sha256": "5bc69370fba3b582a76d184d19ce524a998c91c4628dbe76995ee42480394c6a"
       }
     },
     {
@@ -1239,8 +1239,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_023_evil-twin-fr-0da3729e249f49fc.webp",
-        "sha256": "0da3729e249f49fc8e374dee07e314aceff5eb09e0107ee5623738aa84af8d38"
+        "file": "generated-runner-programs/onr_v1_023_evil-twin-fr-bbbd280a88d49fcf.webp",
+        "sha256": "bbbd280a88d49fcfef25e7be1e104a785f5ef9fd91d58ceee44b3e98c8f5221c"
       }
     },
     {
@@ -1345,8 +1345,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_025_fait-accompli-fr-d5477cda89cc09cd.webp",
-        "sha256": "d5477cda89cc09cd516529d79b266963d837a2e287a5f1f22761785884883702"
+        "file": "generated-runner-programs/onr_v1_025_fait-accompli-fr-91e8c50750f8aa10.webp",
+        "sha256": "91e8c50750f8aa10389c97907cb913e2e17f4ae55dfe514849a3cd0353f37257"
       }
     },
     {
@@ -1398,8 +1398,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_026_false-echo-fr-1bdb53b7e4fc09db.webp",
-        "sha256": "1bdb53b7e4fc09db671b80ce2e3233b96451012158c43b99ecdc857a70771cfa"
+        "file": "generated-runner-programs/onr_v1_026_false-echo-fr-2bfa5a22dedfed3c.webp",
+        "sha256": "2bfa5a22dedfed3c134c78789e663bbfb48f39a53c13971ead5cf97a5f4cc0dc"
       }
     },
     {
@@ -1612,8 +1612,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_030_grubb-fr-6fcac50639981e7f.webp",
-        "sha256": "6fcac50639981e7f48cf285d79c7bbd0a4f7d89c2e61fcc1d948fe92b19b1f63"
+        "file": "generated-runner-programs/onr_v1_030_grubb-fr-a5052ba7cec47c44.webp",
+        "sha256": "a5052ba7cec47c444f29d438849f7dde96b33640cb61410cc5c6274ec50ea2fb"
       }
     },
     {
@@ -1666,8 +1666,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_031_hammer-fr-b21d104fa8db4a8d.webp",
-        "sha256": "b21d104fa8db4a8d52002b6849daca451b87e672a040fc82e77d3820a44dad8f"
+        "file": "generated-runner-programs/onr_v1_031_hammer-fr-bf9f1d723247088a.webp",
+        "sha256": "bf9f1d723247088ae7b29ede3200231fb87a5de101cba7f515989c1682751f5e"
       }
     },
     {
@@ -1719,8 +1719,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_032_i-spy-fr-9916176cbd574e1b.webp",
-        "sha256": "9916176cbd574e1bf80534517eec13a7f977216f056691109cc1ca75beafb9a4"
+        "file": "generated-runner-programs/onr_v1_032_i-spy-fr-f0051ebc8993db7d.webp",
+        "sha256": "f0051ebc8993db7de429727997a833c9a64bb96f5ea7c7c46b22797d4e895fcc"
       }
     },
     {
@@ -1772,8 +1772,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_033_imp-fr-053d5cf1895921c1.webp",
-        "sha256": "053d5cf1895921c1aea9760b7c37cfb04ec671a3e9c0ffb954945a461b4584fb"
+        "file": "generated-runner-programs/onr_v1_033_imp-fr-554ed3354744a165.webp",
+        "sha256": "554ed3354744a1655272a964ad27ca4e34a46d7575463984343e3ae16f0bc6ec"
       }
     },
     {
@@ -1878,8 +1878,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_035_invisibility-fr-c0c7c099044dd589.webp",
-        "sha256": "c0c7c099044dd5890b27cbbaeafd633a519418f07335b4c0bf7fdf18de6a335d"
+        "file": "generated-runner-programs/onr_v1_035_invisibility-fr-996c9884aee040e3.webp",
+        "sha256": "996c9884aee040e328a21af4c34f6b80bf4ed1fa3d2b5e32013c69dd04bb2184"
       }
     },
     {
@@ -1932,8 +1932,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_036_jackhammer-fr-5f677e23bc107ee1.webp",
-        "sha256": "5f677e23bc107ee13173f168df91b940863ae1683bfc378a4312511159252173"
+        "file": "generated-runner-programs/onr_v1_036_jackhammer-fr-b37f81911b8a33c6.webp",
+        "sha256": "b37f81911b8a33c6715c03aacb7783bef3e286928aa2b9dee74cc112f6933edb"
       }
     },
     {
@@ -1986,8 +1986,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_037_japanese-water-torture-fr-d96cbbf5c0bcb2c7.webp",
-        "sha256": "d96cbbf5c0bcb2c7be7a51b6c42e0f5e362d8354df9374202848c1177fdaf782"
+        "file": "generated-runner-programs/onr_v1_037_japanese-water-torture-fr-8eada647a3ec6c09.webp",
+        "sha256": "8eada647a3ec6c098e1caecf771e4ca8449af033ad8e0ad211a65880173139e6"
       }
     },
     {
@@ -2039,8 +2039,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_038_joan-of-arc-fr-41372f020a6c3b75.webp",
-        "sha256": "41372f020a6c3b751e05b110d6b3e8d982dafceb6172b3b0d84d43f87f0ec16a"
+        "file": "generated-runner-programs/onr_v1_038_joan-of-arc-fr-845815775ce4fdf9.webp",
+        "sha256": "845815775ce4fdf9238eb58694a5b4376b647d614b90bb6face07659ea82c021"
       }
     },
     {
@@ -2093,8 +2093,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_039_krash-fr-8e44ac4fefb3e0d9.webp",
-        "sha256": "8e44ac4fefb3e0d90f9002ebfefc587771d5bc64d3e4a2147133bfbdae5a318d"
+        "file": "generated-runner-programs/onr_v1_039_krash-fr-3087cd294654fe81.webp",
+        "sha256": "3087cd294654fe810588d9e3c1f6baf5e4e43805c2437e35f573309f14e6b870"
       }
     },
     {
@@ -2147,8 +2147,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_040_loony-goon-fr-4240c9ad0b921c86.webp",
-        "sha256": "4240c9ad0b921c86582702a2a4d1bda8a53a3d7147782a9b97f573620c5ea7b4"
+        "file": "generated-runner-programs/onr_v1_040_loony-goon-fr-e0652e9644dba726.webp",
+        "sha256": "e0652e9644dba72696bc46d336bf76c20cee6289ea21fe52c384f8be2bf63a3e"
       }
     },
     {
@@ -2359,8 +2359,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_044_netspace-inverter-fr-d403078fcad8dc37.webp",
-        "sha256": "d403078fcad8dc379d2849cceb023a0c279fa04248c6bdd1fd4fbde35ce3f034"
+        "file": "generated-runner-programs/onr_v1_044_netspace-inverter-fr-95b472eb764777da.webp",
+        "sha256": "95b472eb764777dab71df6daab8098629823b5984db5eec3f733a0fbc5fb4ddd"
       }
     },
     {
@@ -2465,8 +2465,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_046_pattels-virus-fr-04b9459336416624.webp",
-        "sha256": "04b9459336416624cd376e96816914edfc82a47495d3ce83cd646937c226e894"
+        "file": "generated-runner-programs/onr_v1_046_pattels-virus-fr-42646ff11e928e01.webp",
+        "sha256": "42646ff11e928e01f672fbfdff08db7e3226a926af01a614466a4ecc1957bdbf"
       }
     },
     {
@@ -2519,8 +2519,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_047_pile-driver-fr-cc6a06057fccdba2.webp",
-        "sha256": "cc6a06057fccdba20e9d18f13a3e5081ecc767c699c58baee9ca4af2e98f98d3"
+        "file": "generated-runner-programs/onr_v1_047_pile-driver-fr-74367314521ddf86.webp",
+        "sha256": "74367314521ddf86c45626a264aa0dff096ae614c8ed8b12c10b1928fb3977ef"
       }
     },
     {
@@ -2572,8 +2572,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_048_poltergeist-fr-fde820d5a80940ee.webp",
-        "sha256": "fde820d5a80940ee067bb4b8db3ca5e3de74e95e6d7742a5bb8dba39242a8f78"
+        "file": "generated-runner-programs/onr_v1_048_poltergeist-fr-17212add79585fc4.webp",
+        "sha256": "17212add79585fc4040c8998c6d031d218e9693d906e0455a5430567855c9d9f"
       }
     },
     {
@@ -2731,8 +2731,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_051_rabbit-fr-e892e9fc867ba14a.webp",
-        "sha256": "e892e9fc867ba14ac910a285715882df42d6c8bba664a8a523cef14ed04666f4"
+        "file": "generated-runner-programs/onr_v1_051_rabbit-fr-aaef344a90cc14f5.webp",
+        "sha256": "aaef344a90cc14f5aa647f8ab2ef9859cd7e712485552ba9baec918c2f72e7f4"
       }
     },
     {
@@ -2785,8 +2785,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_052_raffles-fr-a063f713913ca4ae.webp",
-        "sha256": "a063f713913ca4ae0c70e83fa7e1f5ddafd21d79fdb04e6ebd010084615dd571"
+        "file": "generated-runner-programs/onr_v1_052_raffles-fr-4e6d5019ed83f745.webp",
+        "sha256": "4e6d5019ed83f74576c999a9ce8470528135e61acf78195276a6da1ba2299d90"
       }
     },
     {
@@ -2839,8 +2839,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_053_ramming-piston-fr-302ba7e23675717a.webp",
-        "sha256": "302ba7e23675717a6cd85a5f1b8604e1026fd4448ccdf1da7ade991b088e967f"
+        "file": "generated-runner-programs/onr_v1_053_ramming-piston-fr-2dda3675b3545e73.webp",
+        "sha256": "2dda3675b3545e734564e5af50f2ac8d6b514a875a44c8ed1ec6f62e38790204"
       }
     },
     {
@@ -2893,8 +2893,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_054_raptor-fr-db071f2821395461.webp",
-        "sha256": "db071f2821395461bf44fce1b71b683d38788da146c76edd8dd1a40ab7f4d91d"
+        "file": "generated-runner-programs/onr_v1_054_raptor-fr-34baa84e9de499aa.webp",
+        "sha256": "34baa84e9de499aaf89c1246d64c046760088ba07cf3151fd193c7fc5c1098e3"
       }
     },
     {
@@ -3001,8 +3001,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_056_replicator-fr-4d60e55a1c754e95.webp",
-        "sha256": "4d60e55a1c754e95b024330cc8a8534f062673c413460874a7030bfd15237dcc"
+        "file": "generated-runner-programs/onr_v1_056_replicator-fr-0f5035bb36a0e1dc.webp",
+        "sha256": "0f5035bb36a0e1dc0d4d67c62e56de18fe558ec22b41e5a5ddd7857183a0f2da"
       }
     },
     {
@@ -3054,8 +3054,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_057_scatter-shot-fr-afecc14ba7ac08ff.webp",
-        "sha256": "afecc14ba7ac08ff6d0c6e5fa61f5188a49cdfcc483bad5e113ab5e3fbdadb28"
+        "file": "generated-runner-programs/onr_v1_057_scatter-shot-fr-5f404305a6c68446.webp",
+        "sha256": "5f404305a6c68446ab630bad1ddac694ae15c13ce41c9a5a320f6cab268b8417"
       }
     },
     {
@@ -3116,7 +3116,7 @@
       "printingId": "onr_v1_059_self-modifying-code",
       "sourceSetId": "originalset-v1",
       "collectorNumber": "059",
-      "printedSpecSHA256": "0f80e3587a91ffca716325cdd8246602fe7e44db6535c74ce3f270587fb567d5",
+      "printedSpecSHA256": "f64db8314a3b3dc72254d5b8139302621a564511524d71fdbc6cf239e8d793f3",
       "title": {
         "de": "Selbständernder Code",
         "en": "Self-Modifying Code",
@@ -3160,8 +3160,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-fr-f705b2572eec697f.webp",
-        "sha256": "f705b2572eec697fb5f701e72af8916aff38f47ff06abdcb6b5c662bec263518"
+        "file": "generated-runner-programs/onr_v1_059_self-modifying-code-fr-e01897728cf99f47.webp",
+        "sha256": "e01897728cf99f4760b090e8f147bcf355df86ec322ce9697a40a04dfcb0b7df"
       }
     },
     {
@@ -3214,8 +3214,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_060_shaka-fr-6d63c7ff1eed5e3b.webp",
-        "sha256": "6d63c7ff1eed5e3bedce06f68c937b5a0f5d36b538ab412f83ebf1b1d4f81a65"
+        "file": "generated-runner-programs/onr_v1_060_shaka-fr-d92675676a097646.webp",
+        "sha256": "d92675676a0976461680cc204b71de3f64a3a1f59294596c732f724e1a3434d4"
       }
     },
     {
@@ -3479,8 +3479,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_065_smarteye-fr-57e5c7ee68e5e6d5.webp",
-        "sha256": "57e5c7ee68e5e6d56b9f6ca591fa95acd8fa8fe17ab89122647eca2a9bbab2e3"
+        "file": "generated-runner-programs/onr_v1_065_smarteye-fr-99d24696ca2dfc6d.webp",
+        "sha256": "99d24696ca2dfc6da0add4201a2843dce9a7e5554aa67f1210dbafd4283e9520"
       }
     },
     {
@@ -3533,8 +3533,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_066_snowball-fr-b211099765ccb3b4.webp",
-        "sha256": "b211099765ccb3b4f2468486d50948dd20cf411a373890b905d46f81f29c9451"
+        "file": "generated-runner-programs/onr_v1_066_snowball-fr-1b35858e8ccb7bf3.webp",
+        "sha256": "1b35858e8ccb7bf3a934526154778d9002a83fda6a1ba725b96d55a7b66f2364"
       }
     },
     {
@@ -3586,8 +3586,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_067_speed-trap-fr-c4bc2a02081c940e.webp",
-        "sha256": "c4bc2a02081c940e4816d9925656e8da3e670891697846428e872c4793382c64"
+        "file": "generated-runner-programs/onr_v1_067_speed-trap-fr-633046813eddf068.webp",
+        "sha256": "633046813eddf068678ad7cea0ef26e80164cf8ae852dae99273ce01cc950592"
       }
     },
     {
@@ -3639,8 +3639,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_068_startup-immolator-fr-0e2a2543f19a82fc.webp",
-        "sha256": "0e2a2543f19a82fc6347729c262641be4e8b6fa82551671a007baf1c932a16a2"
+        "file": "generated-runner-programs/onr_v1_068_startup-immolator-fr-ae73974a04f99f98.webp",
+        "sha256": "ae73974a04f99f98087b298dddcc9fbb04c0cb3bf16d36d59fb42b25ce2b8727"
       }
     },
     {
@@ -3746,8 +3746,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_070_tinweasel-fr-d6ce611de228aed9.webp",
-        "sha256": "d6ce611de228aed9dcdcff9f17b9974beca7b90dc0154ec054fd20b4e7af5217"
+        "file": "generated-runner-programs/onr_v1_070_tinweasel-fr-d3add442f68ffc92.webp",
+        "sha256": "d3add442f68ffc9263e397b4a150355de1caaeab4a0e8ff5fc0a1052cf68a493"
       }
     },
     {
@@ -3799,8 +3799,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-fr-05dc8f1268c6b40b.webp",
-        "sha256": "05dc8f1268c6b40bf063edca19465d759f074c831394bb9c6496fbc278870a44"
+        "file": "generated-runner-programs/onr_v1_071_vewy-vewy-quiet-fr-0d30e75b4c987b05.webp",
+        "sha256": "0d30e75b4c987b051634165dc343e997e26f68adc2fd6335efb988b4ebf171e0"
       }
     },
     {
@@ -3853,8 +3853,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_072_wild-card-fr-6e141ad46dfa3814.webp",
-        "sha256": "6e141ad46dfa381409eaadf06e9b27fa7ee202ae8a32f5415a427ed28a309805"
+        "file": "generated-runner-programs/onr_v1_072_wild-card-fr-7fb4c98fc3127e2c.webp",
+        "sha256": "7fb4c98fc3127e2c7ff1bd8f84829860aef005c459c4ddbe7b89adac016aac1b"
       }
     },
     {
@@ -3907,8 +3907,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_073_wizards-book-fr-18b23a475f21b35a.webp",
-        "sha256": "18b23a475f21b35ae8e25578a5763b70ed54f4e535064dbc861715fead11ee5d"
+        "file": "generated-runner-programs/onr_v1_073_wizards-book-fr-72ae18f6f993c9cd.webp",
+        "sha256": "72ae18f6f993c9cd0f4185373cb5fc121de088e65c7506b22a4488b81c9ecb10"
       }
     },
     {
@@ -3961,8 +3961,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_v1_074_worm-fr-fba74e597317ab13.webp",
-        "sha256": "fba74e597317ab1347b722498cb03bc6307f3a7ec2b446babcccfde3fce3c244"
+        "file": "generated-runner-programs/onr_v1_074_worm-fr-1da3b5201cd63a59.webp",
+        "sha256": "1da3b5201cd63a595e813389fcae9b94b13c59232bbee807f97ce6b554b59c7f"
       }
     },
     {
@@ -4023,7 +4023,7 @@
       "printingId": "onr_proteus_078_armageddon",
       "sourceSetId": "proteus",
       "collectorNumber": "P078",
-      "printedSpecSHA256": "d80dcb85a2b742e705e0f81619dc911d3d3f2a64f77ebc97e376fc900a021d25",
+      "printedSpecSHA256": "36edab0bafb3fd04bc5d0ba10cf8f80e89adb347a7188db87ffd284946bc03dc",
       "title": {
         "de": "Armageddon",
         "en": "Armageddon",
@@ -4067,8 +4067,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_078_armageddon-fr-95bc686e8da4075d.webp",
-        "sha256": "95bc686e8da4075d71556f772ae79bd9002354a5195407e9041c5d9073782d32"
+        "file": "generated-runner-programs/onr_proteus_078_armageddon-fr-f1a93ccf477ebe53.webp",
+        "sha256": "f1a93ccf477ebe536adddc45e766e5bf4c83236593d1e0ccf082779cfdbd4fc6"
       }
     },
     {
@@ -4121,8 +4121,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-fr-c8d0d697a7dfca08.webp",
-        "sha256": "c8d0d697a7dfca08ca294237615e3c4b18958831c7cdfaab2028832e90f54305"
+        "file": "generated-runner-programs/onr_proteus_079_big-frackin-gun-fr-6b02236358a187d4.webp",
+        "sha256": "6b02236358a187d4c79f3789ccece79cd7b0d354394fbfe1af4bc2e5d5c9c16b"
       }
     },
     {
@@ -4175,8 +4175,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_080_black-widow-fr-e9884976a60177e8.webp",
-        "sha256": "e9884976a60177e879b6666edffbd356b3f69947800776b095fe6d7e1e54d7bb"
+        "file": "generated-runner-programs/onr_proteus_080_black-widow-fr-20ddf91506c7e7cd.webp",
+        "sha256": "20ddf91506c7e7cdfdb2ff62c802fffc78d429c8f5f2221f5931eb4d1baf99c8"
       }
     },
     {
@@ -4229,8 +4229,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_081_boring-bit-fr-e78a5217c56dc315.webp",
-        "sha256": "e78a5217c56dc315878303446f102c9c82ed362245c2209a6f40f4458234bc52"
+        "file": "generated-runner-programs/onr_proteus_081_boring-bit-fr-d030e253ad25cfca.webp",
+        "sha256": "d030e253ad25cfca277f5db9a13840f64f99bfbcbb8cdc8431fc7cef6c2988f9"
       }
     },
     {
@@ -4283,8 +4283,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_082_bulldozer-fr-0f95a9811cdf5242.webp",
-        "sha256": "0f95a9811cdf52422410e8121ee9fdf3634a742857631e3276bc231e113fd8e4"
+        "file": "generated-runner-programs/onr_proteus_082_bulldozer-fr-55344dee94d8bde0.webp",
+        "sha256": "55344dee94d8bde0ef073ef31db1d18ca61819e42f059ebb9719a2ac09c224ac"
       }
     },
     {
@@ -4337,8 +4337,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_083_corrosion-fr-ce970bb12c107a7f.webp",
-        "sha256": "ce970bb12c107a7fc5a96c29d697afcb297db865eff9d9f8b0ba8a2202733128"
+        "file": "generated-runner-programs/onr_proteus_083_corrosion-fr-a01eb63844078108.webp",
+        "sha256": "a01eb6384407810877e79b8f1c04a166f66ea3d8bde9e31121022ab8aa22279a"
       }
     },
     {
@@ -4443,8 +4443,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_085_disintegrator-fr-acba634b833bb6a6.webp",
-        "sha256": "acba634b833bb6a684fc68940dabe06891d751dc6745c58fe5985808c1bda136"
+        "file": "generated-runner-programs/onr_proteus_085_disintegrator-fr-dc4546a3a510ca22.webp",
+        "sha256": "dc4546a3a510ca22223cf3679a2e9d8792205aa414cd9f81077ac7f6b9ae38d1"
       }
     },
     {
@@ -4550,8 +4550,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-fr-8a9e9e678e22d63a.webp",
-        "sha256": "8a9e9e678e22d63a3fdbbfb69c26b29b54cc4bfba01ea8f0ffdfa919289219fc"
+        "file": "generated-runner-programs/onr_proteus_087_forwards-legacy-fr-aaab8c152d7f5cf8.webp",
+        "sha256": "aaab8c152d7f5cf8586cb8547c34f15c8f717e9df063e64f464bb0e1d9dc1189"
       }
     },
     {
@@ -4559,7 +4559,7 @@
       "printingId": "onr_proteus_088_fubar",
       "sourceSetId": "proteus",
       "collectorNumber": "P088",
-      "printedSpecSHA256": "3de33a467b0e8dfd4d27264143b310f6a408905ad28b766a74ec9188da4ce288",
+      "printedSpecSHA256": "5264a6be5ce22d72f2277e66c83644ed10f2c7b9ef7c57faf78cac1fdcd40257",
       "title": {
         "de": "Totalschaden",
         "en": "Fubar",
@@ -4604,8 +4604,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_088_fubar-fr-ea01c5c9f30d5f49.webp",
-        "sha256": "ea01c5c9f30d5f49ac877bdb71b52a0ca4750969e01a951678b8a99b6e6aebb0"
+        "file": "generated-runner-programs/onr_proteus_088_fubar-fr-5806d73a62f2d5f8.webp",
+        "sha256": "5806d73a62f2d5f8760f53055c9f627ca5bf45371e4f8439372490d5cf09dfef"
       }
     },
     {
@@ -4763,8 +4763,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_091_lockjaw-fr-002af3a836af6f5c.webp",
-        "sha256": "002af3a836af6f5cf9f24d6cca0196a45d583fd77468cacb4779e4ff214b564d"
+        "file": "generated-runner-programs/onr_proteus_091_lockjaw-fr-819372fa33e444a6.webp",
+        "sha256": "819372fa33e444a6b3055e6227a9b0526e443944c1c502658b8973d9424427d0"
       }
     },
     {
@@ -4772,7 +4772,7 @@
       "printingId": "onr_proteus_092_morphing-tool",
       "sourceSetId": "proteus",
       "collectorNumber": "P092",
-      "printedSpecSHA256": "58ca6a1ba91afa75f6490a7db8ebbc064ebf0ca40433e5939b722f624412d21b",
+      "printedSpecSHA256": "6d787f024621d43ec53073bd73a98548e8d8d3646c36f25fc62fbfdb985108fa",
       "title": {
         "de": "Wandelwerkzeug",
         "en": "Morphing Tool",
@@ -4817,8 +4817,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_092_morphing-tool-fr-2a4514b5520c4234.webp",
-        "sha256": "2a4514b5520c4234001b24a6153acf2c748fcb4bbf5095dfbcf788a039c1d0cd"
+        "file": "generated-runner-programs/onr_proteus_092_morphing-tool-fr-e4781e2b28b313f4.webp",
+        "sha256": "e4781e2b28b313f46c0f75086481352198201cab4c7f1884245f731b1d9aaafb"
       }
     },
     {
@@ -4871,8 +4871,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_093_redecorator-fr-b855d23e77ec1b9d.webp",
-        "sha256": "b855d23e77ec1b9de022ffe285a0dc1c4d506db5e5f12bb66947a8181a6d6ced"
+        "file": "generated-runner-programs/onr_proteus_093_redecorator-fr-5bdb4b205c75e50e.webp",
+        "sha256": "5bdb4b205c75e50e8e328a8c30289880ca39d9559471967610a5857df8530a1c"
       }
     },
     {
@@ -4924,8 +4924,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_094_scaldan-fr-76e9f4eab3f1438f.webp",
-        "sha256": "76e9f4eab3f1438f4260c1e106a61f679c63d8c409e6befd68f3a3377abf7920"
+        "file": "generated-runner-programs/onr_proteus_094_scaldan-fr-6b5aa3001d909ba7.webp",
+        "sha256": "6b5aa3001d909ba72c9f860a022518ea6ec7c861e31df6be79e134082c099908"
       }
     },
     {
@@ -4978,8 +4978,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-fr-e0ae103c15bdd81d.webp",
-        "sha256": "e0ae103c15bdd81d950ac291d6a8783770c5c2f0af395d0682f14cff4fc665b3"
+        "file": "generated-runner-programs/onr_proteus_095_skeleton-passkeys-fr-8cb497d160813d82.webp",
+        "sha256": "8cb497d160813d82e68ef44a523889bfecf08391e8cd9a8d56a3f7d872d5984a"
       }
     },
     {
@@ -5146,7 +5146,7 @@
       "printingId": "onr_proteus_099_viral-pipeline",
       "sourceSetId": "proteus",
       "collectorNumber": "P099",
-      "printedSpecSHA256": "162517a34f02d37208bd53bdd0d7d8bfd1924958017232d410bb887e6017b50b",
+      "printedSpecSHA256": "74612ec300e6822867d3cc7fdfcc3a8c36f7bac9aeef1301bfa67db6d3c8d785",
       "title": {
         "de": "Virenpipeline",
         "en": "Viral Pipeline",
@@ -5190,8 +5190,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-fr-fc2e31429f64c156.webp",
-        "sha256": "fc2e31429f64c156e0b1cbc7722bcaf83f5ba873340457624cd06090d623fb66"
+        "file": "generated-runner-programs/onr_proteus_099_viral-pipeline-fr-4e3c2502c32da6a8.webp",
+        "sha256": "4e3c2502c32da6a8f00a6b3d1dafbd43e5bb42777ce8163dc7adf3efa95ff9c6"
       }
     },
     {
@@ -5244,8 +5244,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-fr-2fbde796dda373f8.webp",
-        "sha256": "2fbde796dda373f8afa8b1f9961d5efc6de89dd38a2c0ece2cb30a50a6fdbad3"
+        "file": "generated-runner-programs/onr_proteus_100_wrecking-ball-fr-e620f7534833ce6d.webp",
+        "sha256": "e620f7534833ce6d7c9fa78e0750bdace0604dafca7c5712db5416888c211b1d"
       }
     },
     {
@@ -5298,8 +5298,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_027_early-worm-fr-9bbc7ac5089feca0.webp",
-        "sha256": "9bbc7ac5089feca087c8f5a5f1120ca240ab4801332c0702dc2bdadf1451b327"
+        "file": "generated-runner-programs/onr_classic_027_early-worm-fr-24ef40f31e77fe7c.webp",
+        "sha256": "24ef40f31e77fe7c6c2238353e5bde50fe153c9373407419a333fd668432eb9e"
       }
     },
     {
@@ -5352,8 +5352,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_028_matador-fr-e246c0df83ca52f3.webp",
-        "sha256": "e246c0df83ca52f3dbefa0d86d89c241d3364a1ea5750aa793d588d883cb048a"
+        "file": "generated-runner-programs/onr_classic_028_matador-fr-16aec9ace2913ba9.webp",
+        "sha256": "16aec9ace2913ba98cbcc051f3e80dff92c214c06b65596973bf40b3f3f9dc36"
       }
     },
     {
@@ -5406,8 +5406,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_029_ms-todon-fr-8ee1a13e52554376.webp",
-        "sha256": "8ee1a13e525543768a1c76dea54aedbdb3a338b6662eb12bced238d8afccb1bf"
+        "file": "generated-runner-programs/onr_classic_029_ms-todon-fr-8d931b6a50eb877d.webp",
+        "sha256": "8d931b6a50eb877d86a84fb56e1450ddb82a0fef1ba5d51b8be6695ed9eef291"
       }
     },
     {
@@ -5460,8 +5460,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_030_psychic-friend-fr-5e97e430b7d851d8.webp",
-        "sha256": "5e97e430b7d851d83d616b304b02caf7666ee94954668dc3abefbcff76a8bd48"
+        "file": "generated-runner-programs/onr_classic_030_psychic-friend-fr-09796f41e3f2ac16.webp",
+        "sha256": "09796f41e3f2ac160a0961b0f6cd061cb52ed11794ef82e0c11eba48247f2ba8"
       }
     },
     {
@@ -5514,8 +5514,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_031_rent-i-con-fr-e46137587c0f9108.webp",
-        "sha256": "e46137587c0f9108b8cb58ed622b09d6ba23b32d074b81fc4eaa0b8c2a39142e"
+        "file": "generated-runner-programs/onr_classic_031_rent-i-con-fr-f71dfedd1a9490aa.webp",
+        "sha256": "f71dfedd1a9490aaebc2d7bcbf00df5a70f8d7dab56c426c5cb63e6f2c6ea498"
       }
     },
     {
@@ -5620,8 +5620,8 @@
         }
       },
       "fr": {
-        "file": "generated-runner-programs/onr_classic_033_superglue-fr-a743587c12554d10.webp",
-        "sha256": "a743587c12554d103b77a410a431f0ec3482424a43486cdd81cb9dcac6c94f63"
+        "file": "generated-runner-programs/onr_classic_033_superglue-fr-fa38235a2f8294ce.webp",
+        "sha256": "fa38235a2f8294ce43d63db5a9c9effc958c3933d6a9b28fc07838a3c9698416"
       }
     }
   ]
