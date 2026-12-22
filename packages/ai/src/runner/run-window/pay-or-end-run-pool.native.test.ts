@@ -151,6 +151,12 @@ it.each([
           payOrEndRunSubroutineIndexes: [1],
         }),
       ).toBeUndefined();
+      expect(() =>
+        currentPayOrEndRunEncounterFacts(input, {
+          ...payment,
+          payOrEndRunSubroutineIndexes: [0, 0],
+        }),
+      ).toThrow("Invalid Engine subroutine indexes.");
     }
     const decision = chooseAiAction(input);
     const selected = payment ?? decline;

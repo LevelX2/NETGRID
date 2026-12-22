@@ -7,6 +7,7 @@ import {
   currentEncounterUnbrokenSubroutineIndexes,
 } from "../runtime/current-encounter";
 import { nonNegativeActionCreditCost } from "../runtime/action-cost";
+import { parseSubroutineIndexes } from "../runtime/subroutine-indexes";
 import {
   isVisibleHardEndRunSubroutine,
   isVisiblePayEndRunSubroutine,
@@ -37,6 +38,7 @@ export function currentPayOrEndRunEncounterFacts(
   const full = currentEncounterCompleteSubroutineIndexes(input);
   if (!full?.size) return undefined;
   const next = currentEncounterUnbrokenSubroutineIndexes(input);
+  const indexes = parseSubroutineIndexes(action.payOrEndRunSubroutineIndexes);
   const remaining = quote.subroutines.filter((_, index) => full.has(index));
   const immediate = quote.subroutines.filter((_, index) => next.has(index));
   if (
@@ -45,7 +47,7 @@ export function currentPayOrEndRunEncounterFacts(
         !isVisibleHardEndRunSubroutine(s) && !isVisiblePayEndRunSubroutine(s),
     ) ||
     immediate.some((s) => !isVisiblePayEndRunSubroutine(s)) ||
-    (action.payOrEndRunSubroutineIndexes?.length ?? 0) !== next.size ||
+    indexes.size !== next.size ||
     [...next]
       .sort((a, b) => a - b)
       .some(
