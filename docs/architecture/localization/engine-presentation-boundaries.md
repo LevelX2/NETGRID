@@ -1,5 +1,16 @@
 # Präsentation an Engine- und Servergrenzen
 
+Die lokalisierte Detailchronik hebt einen verborgenen Zugriffseffekt nur dann
+als öffentlich hervor, wenn sein vorgelagerter Eintrag die Quelle bereits
+öffentlich bindet oder die Effektquelle mit der expliziten öffentlichen
+Ambush-/Zugriffsquelle übereinstimmt. Die Kennzeichnung `access_effect` allein
+legt keine fremde oder ungebundene Identität offen. Die native Regression
+`apps/web/app/chronicle-access-source-visibility.test.ts` verfolgt echten
+Fetal-AI-Zugriffsschaden durch Engine, beide Spielersichten und DE/EN/FR.
+Gezielt fremde und fehlende Quellenbindungen bei Schaden, Trash und
+Markereffekten bleiben redigiert; Ausführung und Replay werden unabhängig
+von diesen widersprüchlichen Darstellungsgegenfällen geprüft.
+
 Einfache aktivierte Creditfähigkeiten verwenden die gemeinsame Präsentation:
 `activatedAbilityPayload` kennzeichnet einen einzelnen öffentlichen Gewinn
 für den Controller bei ausschließlich Aktions-/Creditkosten mit

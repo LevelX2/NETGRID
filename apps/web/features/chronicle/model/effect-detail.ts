@@ -230,8 +230,17 @@ export function chronicleEffectDetail(
     "ambushDefinitionId",
     "accessEffectSourceDefinitionId",
   ]);
+  const sourceDefinitionId = firstDefinitionId(
+    effect as Record<string, unknown>,
+    ["sourceDefinitionId"],
+  );
+  // The detail formatter may retain an already public source, or expose an
+  // access consequence bound to the explicit public ambush receipt. Its
+  // reason alone does not authorize another hidden source.
   const publicAccess =
     effect.visibility === "hidden_info_barrier" &&
+    (base.visibility === "public" ||
+      (sourceDefinitionId !== undefined && sourceDefinitionId === ambush)) &&
     ((access &&
       ["damage", "trash_card", "counter_change"].includes(effect.kind)) ||
       (effect.kind === "counter_change" && ambush !== undefined));
