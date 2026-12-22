@@ -31,6 +31,15 @@ sie den geprüften `main`-Stand regulär nach `origin/main` und bindet den
 Auftrag an den verifizierten GitHub-Commit. Erfolgreiche Starts bleiben
 erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
 
+Die [Main-Prüfung vor dem Serienstart](../runbooks/deck-lab.md#main-prüfung-vor-dem-serienstart)
+aktualisiert reguläre Serien ohne bisherigen Versuch unmittelbar vor ihrer
+Ausführung auf den aktuellen sauberen lokalen `main`-Stand. Decks, Seeds,
+Profile, Regeln und Limits müssen übereinstimmen. Bereits begonnene Serien
+und erfolgreiche Partien bleiben gebunden. Der Dispatcher verwendet je
+Serie einen frischen Prozess. Nach Übernahme der neuen Steuerung benötigt
+eine bereits laufende alte Dispatcherfassung den im Runbook beschriebenen
+kontrollierten Versionswechsel; ein Commit allein aktiviert sie nicht.
+
 Die erste lokale Abnahme des Zufall-12-Patches ist abgeschlossen: gebundene
 Coverage-Ziehfortsetzung, Hardwarekostenprüfung vor Ziehzulassung,
 Startzugquellen und explizit unbekannte Wirkung einer Rez-Sortenwahl.

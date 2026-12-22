@@ -63,34 +63,39 @@ export function enqueue(q, p, bytes) {
       check(prior.hash === hash && prior.package === pkg, "lab_id_conflict");
       return prior;
     }
-    const dir = testDir
-      ? mkdtempSync(join(home, "job-"))
-      : createJobDirectory("Selfplay");
-    writeFileSync(join(dir, "game.mjs"), bytes, { flag: "wx" });
-    writeFileSync(join(dir, "plan.json"), JSON.stringify(p, null, 2), {
-      flag: "wx",
-    });
-    const db = open(join(dir, "lab.sqlite"));
-    try {
-      tx(db, () => {
-        ensurePerformanceSchema(db);
-        db.exec(`CREATE TABLE run(stage INTEGER,state TEXT,heartbeat TEXT,lastResult TEXT,error TEXT,report TEXT,sequence INTEGER,peakRss INTEGER);
+    const dir = createJobFiles(p, bytes);
+    q.prepare("insert into jobs values(?,?,?,?)").run(id, dir, hash, pkg);
+    return { id, dir, hash, package: pkg };
+  });
+}
+// Complete immutable files before exposing their directory in the queue.
+export function createJobFiles(p, bytes) {
+  const dir = testDir
+    ? mkdtempSync(join(home, "job-"))
+    : createJobDirectory("Selfplay");
+  writeFileSync(join(dir, "game.mjs"), bytes, { flag: "wx" });
+  writeFileSync(join(dir, "plan.json"), JSON.stringify(p, null, 2), {
+    flag: "wx",
+  });
+  const db = open(join(dir, "lab.sqlite"));
+  try {
+    tx(db, () => {
+      ensurePerformanceSchema(db);
+      db.exec(`CREATE TABLE run(stage INTEGER,state TEXT,heartbeat TEXT,lastResult TEXT,error TEXT,report TEXT,sequence INTEGER,peakRss INTEGER);
  INSERT INTO run VALUES(0,'queued',NULL,NULL,NULL,NULL,0,0);
  CREATE TABLE cases(n INTEGER PRIMARY KEY, name TEXT UNIQUE,block INTEGER, state TEXT DEFAULT 'open',game TEXT UNIQUE,checksum TEXT);
  CREATE TABLE attempts(id INTEGER PRIMARY KEY,n INTEGER,started TEXT,ended TEXT,error TEXT,details TEXT,checked TEXT);
  CREATE INDEX attempts_case ON attempts(n);`);
-        const put = db.prepare("insert into cases(n,name,block) values(?,?,?)");
-        for (let n = 0; n < p.size * p.cfg.stages.at(-1); n++) {
-          const x = slot(p, n);
-          put.run(n, x.key, x.b);
-        }
-      });
-    } finally {
-      db.close();
-    }
-    q.prepare("insert into jobs values(?,?,?,?)").run(id, dir, hash, pkg);
-    return { id, dir, hash, package: pkg };
-  });
+      const put = db.prepare("insert into cases(n,name,block) values(?,?,?)");
+      for (let n = 0; n < p.size * p.cfg.stages.at(-1); n++) {
+        const x = slot(p, n);
+        put.run(n, x.key, x.b);
+      }
+    });
+  } finally {
+    db.close();
+  }
+  return dir;
 }
 export function job(q, id, readOnly = false) {
   check(validId(id), "lab_invalid_id");
@@ -103,6 +108,7 @@ export function job(q, id, readOnly = false) {
   check(existsSync(file), "lab_database_missing");
   return {
     ...row,
+    queueDb: q,
     p,
     db: readOnly
       ? new DatabaseSync(file, { readOnly: true, timeout: 10000 })
@@ -191,6 +197,14 @@ export function status(j) {
 export function control(j, cmd, args = {}) {
   const { db, p } = j;
   return tx(db, () => {
+    check(
+      j.queueDb
+        .prepare(
+          "select 1 from jobs where id=? and dir=? and hash=? and package=?",
+        )
+        .get(j.id, j.dir, j.hash, j.package),
+      "lab_job_changed",
+    );
     const { state, stage: i } = run(j);
     const set = (s) => db.prepare("update run set state=?,error=null").run(s);
     if (cmd === "pause" && ["running", "queued"].includes(state))
