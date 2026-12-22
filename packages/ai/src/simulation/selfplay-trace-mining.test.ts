@@ -83,7 +83,7 @@ describe("SelfplayTraceMining", () => {
     const [point] = extractAiSelfplayDecisionPoints([summary]);
 
     expect(point).toMatchObject({
-      matchId: "selfplay:selfplay-trace-mining",
+      matchId: "trace-match",
       seed: "selfplay-trace-mining",
       summaryIndex: 0,
       actionIndex: 0,
@@ -1433,6 +1433,7 @@ function selfplaySummary(
   actionSequence: AiSimulationSummary["actionSequence"],
 ): AiSimulationSummary {
   return {
+    matchId: "trace-match",
     seed: "selfplay-trace-mining",
     terminationKind: "action_limit",
     winner: "action_limit_reached",

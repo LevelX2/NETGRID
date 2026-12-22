@@ -44,7 +44,6 @@ let captured: AiSimulationDecisionCheckpointCapture | undefined;
 let capturedRuntime: AiRuntimeCheckpointV1 | undefined;
 const summary = simulateAiGame({
   seed: args.seed,
-  matchId: `selfplay:${args.seed}`,
   maxActions: args.actionIndex + 1,
   runnerDeck: deckDefinition(snapshots.runner),
   corpDeck: deckDefinition(snapshots.corp),

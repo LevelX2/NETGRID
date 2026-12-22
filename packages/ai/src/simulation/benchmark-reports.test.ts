@@ -306,6 +306,7 @@ describe("benchmark report formatting", () => {
 
   it("detects suspicious selfplay decisions from redaction-safe synthetic traces", () => {
     const summary: AiSimulationSummary = {
+      matchId: "benchmark-match-1",
       seed: "selfplay-detector-synthetic",
       terminationKind: "action_limit",
       winner: "action_limit_reached",
@@ -371,6 +372,7 @@ describe("benchmark report formatting", () => {
 
   it("categorizes recovery loop findings without suppressing the detector", () => {
     const summary: AiSimulationSummary = {
+      matchId: "benchmark-match-2",
       seed: "selfplay-recovery-loop-categories",
       terminationKind: "action_limit",
       winner: "action_limit_reached",
@@ -439,6 +441,7 @@ describe("benchmark report formatting", () => {
 
   it("keeps explained semantic overrides out of suspicious selfplay findings", () => {
     const summary: AiSimulationSummary = {
+      matchId: "benchmark-match-3",
       seed: "selfplay-detector-explained-overrides",
       terminationKind: "action_limit",
       winner: "action_limit_reached",

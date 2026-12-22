@@ -6,6 +6,7 @@ import { buildRealEngineDecisionCorpusScenarios } from "../evaluation/real-engin
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
 import { simulateAiGame, summarizeDoctrineQualityMetrics } from "../simulation";
+import { extractAiSelfplayDecisionPoints } from "./selfplay-trace-mining";
 import { getStrategicIntentMemorySnapshot } from "../strategic-intent-memory";
 
 describe("AI simulation harness", () => {
@@ -81,6 +82,54 @@ describe("AI simulation harness", () => {
       }
     },
   );
+
+  it("keeps the seed out of the full actor input and binds the real match in traces", () => {
+    const seed = "private-simulation-seed/with spaces:777";
+    function record(value: string, matchId?: string) {
+      const ids = new Set<string>();
+      const summary = simulateAiGame({
+        seed: value,
+        ...(matchId === undefined ? {} : { matchId }),
+        maxActions: 3,
+        testOnlyDecisionCheckpointCapture: {
+          actionIndices: [0, 1, 2],
+          capture({ input, state }) {
+            expect(state.seed).toBe(value);
+            expect(input.matchId).toBe(state.matchId);
+            expect(JSON.stringify(input)).not.toContain(value);
+            expect(input.matchId).not.toContain("private-simulation-seed");
+            ids.add(state.matchId);
+          },
+        },
+      });
+      expect(summary.errors).toEqual([]);
+      expect(summary.replayOk).toBe(true);
+      expect(ids.size).toBe(1);
+      const [id] = ids;
+      const points = extractAiSelfplayDecisionPoints([summary]);
+      expect(points).toHaveLength(3);
+      expect(points.every((point) => point.matchId === id)).toBe(true);
+      return { id, hash: summary.finalStateHash };
+    }
+
+    const generated = record(seed);
+    expect(record(seed)).toEqual(generated);
+    expect(record(seed, generated.id)).toEqual(generated);
+    expect(record(seed.replace("/", "?")).id).not.toBe(generated.id);
+    expect(record(seed, "selfplay:" + seed)).toEqual(generated);
+    expect(record(seed, seed)).toEqual(generated);
+    expect(record(seed, "independent-match").id).toBe("independent-match");
+  });
+
+  it("can resubmit a generated ID even when it contains a short seed by chance", () => {
+    const config = { seed: "ai", maxActions: 1 };
+    const first = simulateAiGame(config);
+    if (!first.matchId) throw Error("missing generated ID");
+    const repeated = simulateAiGame({ ...config, matchId: first.matchId });
+    expect(repeated.matchId).toBe(first.matchId);
+    expect(repeated.finalStateHash).toBe(first.finalStateHash);
+    expect(repeated.replayOk).toBe(true);
+  });
 
   it("captures defensive exact-state copies before requested selfplay decisions", () => {
     const captures: Array<{ actionIndex: number; stateVersion: number }> = [];
