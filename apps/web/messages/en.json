@@ -9,7 +9,8 @@
       "effects": {
         "registrationOpen": "Allows new registrations without changing existing accounts.",
         "admissionOpen": "Allows new play seats if the maintenance mode permits it.",
-        "newMatchesOpen": "Allows new matches if the maintenance mode permits it."
+        "newMatchesOpen": "Allows new matches if the maintenance mode permits it.",
+        "aiVsAiOpen": "Allows AI vs AI matches in the start menu. Matches in progress continue."
       },
       "modeEffects": {
         "off": "No additional maintenance restriction. The switches apply as configured.",
@@ -72,6 +73,7 @@
       "registrationOpen": "Allow registration",
       "admissionOpen": "Allow player admission",
       "newMatchesOpen": "Allow new matches",
+      "aiVsAiOpen": "Allow AI vs AI",
       "disconnectGraceMs": "Seat reservation after disconnect",
       "offerMs": "Seat offer",
       "menuWarningMs": "Menu: warn after",

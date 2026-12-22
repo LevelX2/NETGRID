@@ -9,7 +9,8 @@
       "effects": {
         "registrationOpen": "Autorise les nouvelles inscriptions sans modifier les comptes existants.",
         "admissionOpen": "Autorise l’attribution de nouvelles places si le mode de maintenance le permet.",
-        "newMatchesOpen": "Autorise les nouveaux matchs si le mode de maintenance le permet."
+        "newMatchesOpen": "Autorise les nouveaux matchs si le mode de maintenance le permet.",
+        "aiVsAiOpen": "Autorise les parties IA contre IA dans le menu de lancement. Les parties en cours continuent."
       },
       "modeEffects": {
         "off": "Aucune restriction supplémentaire de maintenance. Les réglages d’accès s’appliquent.",
@@ -72,6 +73,7 @@
       "registrationOpen": "Autoriser les inscriptions",
       "admissionOpen": "Autoriser l’accès au jeu",
       "newMatchesOpen": "Autoriser les nouvelles parties",
+      "aiVsAiOpen": "Autoriser IA contre IA",
       "disconnectGraceMs": "Réservation après déconnexion",
       "offerMs": "Offre de place",
       "menuWarningMs": "Menu : avertir après",
