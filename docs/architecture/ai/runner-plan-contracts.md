@@ -4537,6 +4537,15 @@ Programmtrash unabhängig von der verbleibenden Klickzahl zurückgestellt.
 Eine durch einen tatsächlichen Run bereits erfüllte aktuelle Quote erzeugt
 am Zugende keinen Schadensbedarf, auch bei leerem Grip. Die native Prüfung
 verfolgt diesen Fall vom Runversuch bis zum schadensfreien Engine-Zugende.
+Bei noch offener Quote kann auch eine bereits von Defense bewertete aktuelle
+Basisziehroute den Schaden abdecken. Dafür müssen ihre unmittelbar
+garantierte Nettohandänderung und ihre vollständig bezahlbaren aktuellen
+Klick- und Creditkosten ohne weitere Zusatzkosten das Überleben bis zum
+Zugende belegen. Ein bloß legales Ziehangebot
+genügt nicht. Die native Gegenprobe bei leerem Grip erhält mit einem echten
+Draw das Programm und überlebt die Quotenauflösung; der direkte Verzicht
+endet dagegen tödlich. Ohne solchen Nachweis bleibt die bisherige letale
+Programmaufgabe erhalten.
 Das gilt auch bei verbliebenen Tags ohne
 angebotene oder gebunden finanzierbare Tag-Entfernung. Die bestehende
 letale Rettung bei leerem Grip ohne solche Angebote bleibt weiterhin eine

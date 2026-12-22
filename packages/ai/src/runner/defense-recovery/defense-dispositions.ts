@@ -297,7 +297,9 @@ export function runnerDefenseSafetyDispositions(params: {
     }
   }
   if (!prioritizeTagClear) {
-    for (const actionId of runnerCoveredRunQuotaRemovalActionIds(input)) {
+    const handBufferCandidates = candidates.filter(candidate =>
+      signals.handBufferActionIds?.includes(candidate.actionId));
+    for (const actionId of runnerCoveredRunQuotaRemovalActionIds(input, handBufferCandidates)) {
       if (alreadyClassifiedActionIds.has(actionId)) continue;
       add(
         actionId,

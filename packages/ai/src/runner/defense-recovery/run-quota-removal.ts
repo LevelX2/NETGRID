@@ -1,5 +1,6 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 
 function currentRunQuotaRemovalContext(input: AiDecisionInput) {
@@ -90,14 +91,49 @@ export function runnerRunQuotaRemovalValues(
  * sacrificing a program, regardless of the remaining action count. */
 export function runnerCoveredRunQuotaRemovalActionIds(
   input: AiDecisionInput,
+  handBufferCandidates: readonly ActionSemanticCandidate[] = [],
 ): string[] {
   const context = currentRunQuotaRemovalContext(input);
   const own = input.playerView.own;
+  // These are current routes already assessed by Defense, not merely legal
+  // draws. Require a fully payable, guaranteed hand gain that survives this
+  // deadline before preferring it to an irreversible program sacrifice.
+  const bufferCoversQuota =
+    context &&
+    handBufferCandidates.some((candidate) => {
+      const action = input.legalActions.find(
+        (a) => a.actionId === candidate.actionId,
+      );
+      const economy = candidate.economyProjection;
+      const cost = candidate.costProfile;
+      return (
+        candidate.actorSide === "runner" &&
+        candidate.stateVersion === input.playerView.stateVersion &&
+        actionMatchesCurrentDecision(input, action) &&
+        action.type === "draw_card" &&
+        cost.costKnownStatus === "known" &&
+        cost.additionalCosts.length === 0 &&
+        typeof cost.clickCost === "number" &&
+        Number.isSafeInteger(cost.clickCost) &&
+        cost.clickCost >= 0 &&
+        cost.clickCost <= own.clicks &&
+        typeof cost.creditCost === "number" &&
+        Number.isSafeInteger(cost.creditCost) &&
+        cost.creditCost >= 0 &&
+        cost.creditCost <= own.credits &&
+        economy?.timing === "immediate" &&
+        economy.reliability === "guaranteed" &&
+        Number.isSafeInteger(economy.netHandDelta) &&
+        economy.netHandDelta > 0 &&
+        own.gripOrHq.length + economy.netHandDelta >= context.rule.damageAmount
+      );
+    });
   if (
     !context ||
     !(
       context.quota.runsThisTurn >= context.quota.markers ||
-      own.gripOrHq.length >= context.rule.damageAmount
+      own.gripOrHq.length >= context.rule.damageAmount ||
+      bufferCoversQuota
     ) ||
     !hasOrdinaryBufferOrRun(input)
   )
