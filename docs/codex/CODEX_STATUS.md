@@ -62,11 +62,23 @@ abbrüche bei Skivviss 139 und 174 wurden nicht gewertet. Erfolgreiche Partien
 und laufende Laborserien blieben unverändert. Kein Push oder Deployment.
 Die drei bestehenden Dot-Seiten und Listeneinträge sind lokal abgenommen.
 
-Von den sieben Rückgaben bleibt ausschließlich Lockdown v3 wegen des
-Importzyklus zur Nacharbeit offen; dieser Fall gehört nicht zum anschließenden
-Ursachenauftrag. Abnahme und Nachweise stehen lokal unter
+Auch Lockdown ist abgeschlossen. Dot-V4 ersetzt die zyklische Abhängigkeit
+der Zugprojektion auf die Run-Window-Planökonomie durch gemeinsame aktuelle
+Actions-Zahlungsfakten. Der lokal geprüfte Fix `85b88ef44b` ist in `main`.
+19 gezielte Tests in drei Dateien, begrenzte strikte Typprüfung (vier Wurzeln,
+3.738 Quellen, null Fehler) und alle drei Strukturgates bestanden; keine
+Runtime- oder Typezyklen. An der exakten Originalstellung 138 zahlt die KI
+einen Credit aus dem Run-Pool (8 auf 7), ohne allgemeine Credits zu verbrauchen;
+Engine-Fortsetzung und Replay sind bestätigt. Nur die noch offene Fehlpartie
+wurde anschließend nachgespielt: reguläres Ende nach 148 Aktionen,
+`fnv1a:4d7ad5c1`, Replay gültig, 20 Messzüge, genau einmal gewertet.
+Erfolgreiche Partien blieben unverändert. Kein Push oder Deployment.
+Damit sind alle sieben Dot-Laboraufträge vom 22.12.2026 lokal abgenommen;
+Lockdown-Seite und Listeneintrag sind abgeschlossen. Abnahme und Nachweise stehen lokal unter
 `docs/Berichte/Decklabor/Betreuung/2026-12-22/Rueckgaben-Abnahme/Bericht.md`
-und dem abschließenden Bericht `Ursachen/Bericht.md` im selben Ordner.
+und den Abschlussberichten `Ursachen/Bericht.md` sowie `Lockdown/Bericht.md`
+im selben Ordner. Alte Laboraufträge können weiterhin `review` melden;
+maßgeblich für offene Starts ist der revisionsübergreifende Erfolgsabgleich.
 
 ## Lernende Corporation
 
