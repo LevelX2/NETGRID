@@ -588,6 +588,8 @@ export type {
   ApiPublicMatchListEntry,
   ApiPublicMatchStatus,
   ApiReplayAnalysisFrame,
+  ApiSpectatorResponse,
+  ApiSpectatorView,
   ApiRecentGameResult,
   ApiRecentResultEntry,
   ApiRecentSeriesGameResult,
@@ -607,6 +609,7 @@ export type {
 } from "./api-contracts";
 export {
   SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+  spectatorEventCursor,
   applyMatchChronicleDelta,
   buildMatchChronicleDelta,
   matchChronicleCursor,

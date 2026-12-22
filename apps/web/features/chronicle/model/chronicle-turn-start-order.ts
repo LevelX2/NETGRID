@@ -1,10 +1,10 @@
-import {
-  isRemoteServerId,
-  type PublicGameEvent,
-  type Side,
-} from "@netgrid/shared";
+import { isRemoteServerId, type PublicGameEvent } from "@netgrid/shared";
 import { cardDefinitionIdsFromCsv } from "../../cards/card-definition-id";
-import type { ChronicleItem, ChronicleTranslate } from "./types";
+import type {
+  ChronicleItem,
+  ChronicleTranslate,
+  ChronicleViewer,
+} from "./types";
 import { chronicleServerLabel } from "./chronicle-public-location";
 import {
   publicCardTitle,
@@ -14,7 +14,7 @@ import {
 /** A new turn's choice can open within the previous turn's end or discard event. */
 export function turnStartOrderChronicleItem(
   event: PublicGameEvent,
-  viewer: Side,
+  viewer: ChronicleViewer,
   translate: ChronicleTranslate,
   presentations?: PublicCardPresentationsById,
 ): ChronicleItem | undefined {

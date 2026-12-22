@@ -7,7 +7,11 @@ import {
   type PublicCardPresentationsById,
   publicCardTitle,
 } from "../../cards/public-card-presentation";
-import type { ChronicleTranslate, ChronicleItem } from "./types";
+import type {
+  ChronicleTranslate,
+  ChronicleItem,
+  ChronicleViewer,
+} from "./types";
 import {
   stringValue,
   positiveIntegerValue,
@@ -87,7 +91,7 @@ export function endTurnTrashChronicleItems(
 
 export function successfulRunCreditGainChronicleItem(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
 ): ChronicleItem | undefined {
@@ -181,11 +185,16 @@ export function recurringCreditPayoutCounterEffects(
 
 export function terminalFlatlineChronicleItem(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   translate?: ChronicleTranslate,
 ): ChronicleItem | undefined {
   if (event.publicPayload.gameEndReason !== "flatline") return undefined;
-  const viewerLost = side === "runner";
+  const outcome =
+    side === "observer"
+      ? "flatlineObserved"
+      : side === "runner"
+        ? "flatlineLost"
+        : "flatlineWon";
   return {
     id: `${event.eventId}:game-end:flatline`,
     category: "danger",
@@ -193,10 +202,12 @@ export function terminalFlatlineChronicleItem(
     visibility: "public",
     actor: "runner",
     title: translate
-      ? translate(viewerLost ? "outcome.flatlineLost" : "outcome.flatlineWon")
-      : viewerLost
-        ? "Du hast das Spiel durch Flatline verloren."
-        : "Du hast das Spiel durch Flatline des Runners gewonnen.",
+      ? translate(`outcome.${outcome}`)
+      : {
+          flatlineObserved: "Die Korp gewinnt durch Flatline des Runners.",
+          flatlineLost: "Du hast das Spiel durch Flatline verloren.",
+          flatlineWon: "Du hast das Spiel durch Flatline des Runners gewonnen.",
+        }[outcome],
     chips: ["Spielende", "Flatline"],
     cardDetailLines: [],
     groupLabel: translate ? translate("group.danger") : "Spielende",
@@ -265,7 +276,7 @@ export function shouldSuppressPaymentSupportCreditEffect(
 
 export function encounterTaxChronicleItem(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
 ): ChronicleItem | undefined {
@@ -352,7 +363,7 @@ export function encounterTaxChronicleItem(
 
 export function insideJobAutoPassChronicleItem(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
 ): ChronicleItem | undefined {
@@ -442,7 +453,7 @@ export function aiBoonRunStrengthChronicleItem(
 
 export function tagGainChronicleItem(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   effects: PublicResolvedGameEffect[],
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
@@ -590,7 +601,7 @@ export function tagGainChronicleItem(
 
 export function traceHardwareWreckerChronicleItem(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
 ): ChronicleItem | undefined {

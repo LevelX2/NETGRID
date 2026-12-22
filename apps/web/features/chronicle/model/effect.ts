@@ -1,7 +1,6 @@
 import type {
   PublicGameEvent,
   PublicResolvedGameEffect,
-  Side,
 } from "@netgrid/shared";
 import {
   type PublicCardPresentationsById,
@@ -12,6 +11,7 @@ import type {
   ChronicleCategory,
   ChronicleImportance,
   ChronicleVisibility,
+  ChronicleViewer,
 } from "./types";
 import { sideValue, stringValue, numberValue } from "./payload";
 import {
@@ -54,7 +54,7 @@ import { subroutineDamagePreventionSummary } from "./damage-and-tags";
 export function formatChronicleEffect(
   event: PublicGameEvent,
   effect: PublicResolvedGameEffect,
-  side: Side,
+  side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
 ): ChronicleItem {
   let actor = sideValue(effect.side);

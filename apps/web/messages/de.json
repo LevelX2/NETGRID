@@ -3377,6 +3377,19 @@
       "hashMismatch": "abweichend"
     }
   },
+  "Spectate": {
+    "live": "Live",
+    "subtitle": "Zuschauen",
+    "noMatch": "Kein Spiel ausgewählt.",
+    "loading": "Spiel wird geladen …",
+    "unavailable": "Dieses Spiel läuft nicht mehr oder ist nicht öffentlich.",
+    "connectionLost": "Verbindung unterbrochen. Die Ansicht wird automatisch erneut geladen …",
+    "ended": "Das Spiel ist beendet.",
+    "handCount": "Hand: {count} von {limit}",
+    "openReplay": "Replay ansehen",
+    "closedHands": "Du siehst, was beide Spieler sehen. Handkarten und verdeckte Karten bleiben geheim.",
+    "openHands": "KI gegen KI: Du siehst die Handkarten der gewählten Seite."
+  },
   "Chronicle": {
     "panel": {
       "title": "Spielchronik",
@@ -3686,6 +3699,7 @@
       "unknown": "Schaden"
     },
     "outcome": {
+      "flatlineObserved": "Die Korp gewinnt durch Flatline des Runners.",
       "flatlineLost": "Du hast das Spiel durch Flatline verloren.",
       "flatlineWon": "Du hast das Spiel durch Flatline des Runners gewonnen."
     },

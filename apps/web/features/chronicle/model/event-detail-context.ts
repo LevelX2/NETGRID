@@ -1,6 +1,6 @@
-import type { CardDefinitionId, Side } from "@netgrid/shared";
+import type { CardDefinitionId } from "@netgrid/shared";
 import type { ChoiceEvent } from "./resolved-choices";
-import type { ChronicleContext, ChronicleItem } from "./types";
+import type { ChronicleContext, ChronicleItem, ChronicleViewer } from "./types";
 import type { ChronicleDetail } from "./detail-types";
 import {
   payloadAbilityId,
@@ -18,7 +18,7 @@ import {
 
 export function createEventDetailContext(
   event: ChoiceEvent,
-  side: Side,
+  side: ChronicleViewer,
   context: Omit<ChronicleContext, "side">,
   subject: string,
   server: string,

@@ -9,7 +9,9 @@ import {
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   RULES_FORMAT_REVISION,
   matchCardPoolFromSelection,
+  spectatorEventCursor,
   type ApiJoinMatchResponse,
+  type ApiSpectatorResponse,
   type ApiSidePayload,
   type CardDefinitionId,
 } from "@netgrid/shared";
@@ -6822,6 +6824,86 @@ describe("MVP 0.2 multiplayer service", () => {
     );
   });
 
+  it("replaces a spectator's chronicle after an accepted undo even if play has resumed", async () => {
+    const { service, matchId, corp, runner } =
+      await joinedMatch("spectator-undo");
+    const handle = createNetgridHttpServer(service);
+    const base = await listen(handle);
+    const watch = async (version = "", after = "") => {
+      const query = new URLSearchParams({ version, after });
+      const result = await fetch(
+        `${base}/api/public/matches/${matchId}/spectator?${query}`,
+      );
+      expect(result.status).toBe(200);
+      const response = (await result.json()) as ApiSpectatorResponse;
+      if (response.status !== "active") throw new Error(response.status);
+      return response;
+    };
+    const play = (type: LegalAction["type"], key: string) =>
+      submit(service, matchId, corp, (action) => action.type === type, key);
+    try {
+      await play("mandatory_draw", "mandatory");
+      const initial = await watch();
+      const credit = await play("gain_credit", "credit");
+      const draw = await play("draw_card", "draw");
+      const delta = await watch(
+        initial.version,
+        spectatorEventCursor(
+          initial.view.historyRevision,
+          initial.view.publicEvents.at(-1),
+        ),
+      );
+      expect(delta.onlyNewEvents).toBe(true);
+      expect(delta.view.publicEvents.map((e) => e.type)).toEqual([
+        "gain_credit",
+        "draw_card",
+      ]);
+      const cursor = spectatorEventCursor(
+        delta.view.historyRevision,
+        delta.view.publicEvents.at(-1),
+      );
+      const undo = await service.requestUndo({
+        matchId,
+        side: "corp",
+        sessionToken: corp.sessionToken,
+        clientKnownMatchVersion: draw.actorPayload.matchVersion,
+        targetEventId: credit.publicEvent!.eventId,
+      });
+      if (!undo.ok || !undo.undoRequest)
+        throw new Error("Missing undo request");
+      const accepted = await service.acceptUndo({
+        matchId,
+        side: "runner",
+        sessionToken: runner.sessionToken,
+        undoRequestId: undo.undoRequest.undoRequestId,
+      });
+      expect(accepted.ok).toBe(true);
+      const restored = await watch(delta.version, cursor);
+      expect(restored.onlyNewEvents).toBe(false);
+      expect(restored.view.publicEvents).toEqual(initial.view.publicEvents);
+
+      // A second viewer missed the rewind. Reversing the actions can lead
+      // to the very same position and event number via a different history.
+      await play("draw_card", "replayed-draw");
+      const replayed = await play("gain_credit", "replayed-credit");
+      expect(replayed.publicEvent!.eventId).toBe(draw.publicEvent!.eventId);
+      expect(replayed.publicEvent!.stateHashAfter).toBe(
+        draw.publicEvent!.stateHashAfter,
+      );
+      const resumed = await watch(delta.version, cursor);
+      expect(resumed.onlyNewEvents).toBe(false);
+      expect(resumed.view.publicEvents).toEqual(
+        (await watch()).view.publicEvents,
+      );
+      expect(resumed.view.publicEvents.slice(-2).map((e) => e.type)).toEqual([
+        "draw_card",
+        "gain_credit",
+      ]);
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("exposes only the safe public projection for active public spectators", async () => {
     const storage = new InMemoryMatchStorage();
     const service = new MultiplayerService(storage, {
@@ -6863,19 +6945,58 @@ describe("MVP 0.2 multiplayer service", () => {
       );
       expect(spectatorResponse.status).toBe(200);
       const spectatorText = await spectatorResponse.text();
-      expect(spectatorText).toContain("SpectatorProjectionV1");
-      expect(spectatorText).toContain("public_live_v1");
+      const spectator = JSON.parse(spectatorText) as ApiSpectatorResponse;
+      if (spectator.status !== "active") throw new Error("Missing live view");
+      expect(spectator.view).toMatchObject({
+        matchId: publicMatch.matchId,
+        openHands: false,
+        aiSides: ["corp"],
+      });
+      for (const view of Object.values(spectator.view.playerViews)) {
+        expect(view.legalActions).toEqual([]);
+        expect(view.own.gripOrHq.length).toBeGreaterThan(0);
+        expect(view.own.gripOrHq.every((card) => !card.known)).toBe(true);
+      }
       expect(spectatorText).not.toMatch(
-        /playerView|legalActions|pendingChoice|joinToken|sessionToken|reconnectToken|tokenHash|cardInstances|privateDeck/i,
+        /pendingChoice|joinToken|sessionToken|reconnectToken|tokenHash|cardInstances|privateDeck|aiDecisionDebug|deckMetadata/i,
       );
-      if (hiddenDefinitionId)
-        expect(spectatorText).not.toContain(hiddenDefinitionId);
+      expect(spectatorText).not.toContain(`"definitionId":${hiddenDefinitionId}`);
       if (hiddenTitle) expect(spectatorText).not.toContain(hiddenTitle);
+
+      const repeated = await fetch(
+        `${baseUrl}/api/public/matches/${publicMatch.matchId}/spectator?version=${spectator.version}`,
+      );
+      expect(await repeated.json()).toEqual({
+        version: spectator.version,
+        status: "unchanged",
+      });
+      const last = spectator.view.publicEvents.at(-1);
+      expect(last).toBeDefined();
+      const after = spectatorEventCursor(spectator.view.historyRevision, last);
+      const following = await fetch(
+        `${baseUrl}/api/public/matches/${publicMatch.matchId}/spectator?${new URLSearchParams({ after })}`,
+      );
+      expect(await following.json()).toMatchObject({
+        status: "active",
+        onlyNewEvents: true,
+        view: { publicEvents: [] },
+      });
 
       const privateResponse = await fetch(
         `${baseUrl}/api/public/matches/${privateMatch.matchId}/spectator`,
       );
       expect(privateResponse.status).toBe(404);
+
+      const forfeited = await service.forfeitMatch({
+        matchId: publicMatch.matchId,
+        side: "runner",
+        sessionToken: publicMatch.hostSessionToken,
+      });
+      expect(forfeited.ok).toBe(true);
+      const ended = await fetch(
+        `${baseUrl}/api/public/matches/${publicMatch.matchId}/spectator?version=${spectator.version}`,
+      );
+      expect(await ended.json()).toMatchObject({ status: "ended" });
     } finally {
       await handle.close();
     }
@@ -14249,6 +14370,7 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
+      isPublic: true,
     });
     if (!created.joinUrl) throw new Error("Missing join URL");
     const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
@@ -14323,6 +14445,21 @@ describe("MVP 0.2 multiplayer service", () => {
         (action) => action.type,
       ),
     ).toEqual(expect.arrayContaining(["trash_accessed_card", "decline_trash"]));
+
+    const watched = await service.loadPublicSpectatorView(created.matchId);
+    if (!watched.ok || watched.status !== "active")
+      throw new Error("Missing spectator during R&D access");
+    for (const view of Object.values(watched.view.playerViews))
+      expect(view.run?.accessedCard).toMatchObject({ known: false });
+    expect(watched.view.publicEvents.at(-1)?.publicPayload).toMatchObject({
+      actionType: "access_card",
+      redactedKind: "accessed_card",
+    });
+    const serialized = JSON.stringify(watched.view);
+    expect(serialized).not.toContain(JSON.stringify(accessedId));
+    expect(serialized).not.toMatch(
+      /Simple Upgrade|simple_upgrade|trash_accessed_card|decline_trash|definitionId":606\b/i,
+    );
 
     const corpLivePayload = accessed.opponentPayload;
     expect(corpLivePayload.playerView.run?.accessedCard).toMatchObject({
