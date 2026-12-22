@@ -560,8 +560,10 @@ export function resolveEventModificationChoice(
     resolveAddTagImminentEvent(state, remaining, legalAction);
     return;
   }
-  const selected = selectedChoiceIds(playerAction.selectedChoices)[0];
-  if (!selected)
+  // A target choice with minimum zero, such as storing none of the trashed
+  // programs, is a complete decision without any selected option.
+  const selected = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
+  if (!selected && state.pendingChoice?.minSelections !== 0)
     throw new Error("Es wurde keine Event-Modification-Option gewählt.");
   const basePayload = {
     ...(legalAction.payload ?? {}),

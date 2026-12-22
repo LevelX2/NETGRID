@@ -1,0 +1,187 @@
+import { readFileSync } from "node:fs";
+import type {
+  DeckDefinition,
+  GameState,
+  LegalAction,
+  PlayerAction,
+  Side,
+} from "@netgrid/shared";
+import { expect, it } from "vitest";
+import {
+  applyAction,
+  createGame,
+  getLegalActions,
+  getPlayerView,
+  hashState,
+  replayEvents,
+} from "../../../packages/engine/src";
+
+/**
+ * Plays random but reproducible games with the standard decks. The engine must
+ * always let a side act and must execute what it offers. For a wider search set
+ * NETGRID_RANDOM_PLAY_GAMES and, for other games, NETGRID_RANDOM_PLAY_FIRST.
+ */
+const GAMES = Number(process.env.NETGRID_RANDOM_PLAY_GAMES ?? 20);
+const FIRST_GAME = Number(process.env.NETGRID_RANDOM_PLAY_FIRST ?? 0);
+const MAX_ACTIONS = 300;
+const CHOICE_ATTEMPTS = 25;
+
+type CatalogDeck = {
+  standardDeckId: string;
+  name: string;
+  side: Side;
+  identityCardId: number;
+  cards: { cardId: number; quantity: number }[];
+};
+
+const catalog = JSON.parse(
+  readFileSync(
+    new URL(
+      "../../../data/decks/standard-deck-catalog-1.0.0.json",
+      import.meta.url,
+    ),
+    "utf8",
+  ),
+) as { decks: CatalogDeck[] };
+
+const decksFor = (side: Side): DeckDefinition[] =>
+  catalog.decks
+    .filter((deck) => deck.side === side)
+    .map((deck) => ({
+      id: deck.standardDeckId,
+      name: deck.name,
+      side,
+      identity: deck.identityCardId,
+      cards: deck.cards.map(({ cardId, quantity }) => ({
+        id: cardId,
+        quantity,
+      })),
+    }));
+const corpDecks = decksFor("corp");
+const runnerDecks = decksFor("runner");
+
+type Random = (limit: number) => number;
+
+function seededRandom(seed: number): Random {
+  let value = (seed * 2654435761 + 1) >>> 0;
+  return (limit) => {
+    value = (Math.imul(value, 1664525) + 1013904223) >>> 0;
+    return Math.floor((value / 2 ** 32) * limit);
+  };
+}
+
+/** Prefers board development, so games reach more than credits and passes. */
+function pickOffer(offers: LegalAction[], random: Random): LegalAction {
+  const weighted = offers.flatMap((offer) =>
+    Array.from(
+      {
+        length:
+          offer.type === "end_turn"
+            ? 1
+            : /^(gain_credit|draw_card|start_run)$/.test(offer.type)
+              ? 3
+              : 6,
+      },
+      () => offer,
+    ),
+  );
+  return weighted[random(weighted.length)]!;
+}
+
+function selectionFor(
+  state: GameState,
+  random: Random,
+): NonNullable<PlayerAction["selectedChoices"]> {
+  const choice = state.pendingChoice!;
+  const open = choice.options.filter((option) => option.selectable !== false);
+  const maximum = Math.min(choice.maxSelections, open.length);
+  const count =
+    choice.minSelections +
+    random(Math.max(0, maximum - choice.minSelections) + 1);
+  const selected = Array.from(
+    { length: Math.min(count, open.length) },
+    () => open.splice(random(open.length), 1)[0]!,
+  );
+  return {
+    choiceId: choice.choiceId,
+    selectedOptionIds: selected.map((option) => option.id),
+    ...(choice.corpIceRezPayment || choice.traceCorpPayment
+      ? {
+          selectedOptionAmounts: selected.map(({ metadata }) => {
+            const available =
+              metadata?.corpIceRezPaymentSource?.available ??
+              metadata?.traceCorpPaymentSource?.maxAmount;
+            if (!available) throw Error("payment_option_without_amount");
+            return 1 + random(available);
+          }),
+        }
+      : {}),
+  };
+}
+
+/** A set of picks or amounts can break a rule that no single option shows. */
+const hasCombinedSelection = (state: GameState) =>
+  state.pendingChoice!.maxSelections > 1 ||
+  state.pendingChoice!.corpIceRezPayment !== undefined ||
+  state.pendingChoice!.traceCorpPayment !== undefined;
+
+function act(state: GameState, random: Random, where: string): GameState {
+  const offers = (["corp", "runner"] as const).flatMap((side) =>
+    getLegalActions(state, side),
+  );
+  if (!offers.length)
+    throw Error(`${where}: no side can act at ${state.timingPoint}`);
+  const offer = pickOffer(offers, random);
+  const isChoice = offer.type === "resolve_choice";
+  const attempts =
+    isChoice && hasCombinedSelection(state) ? CHOICE_ATTEMPTS : 1;
+  let failure = "";
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    const result = applyAction(
+      state,
+      {
+        matchId: state.matchId,
+        side: offer.side,
+        actionId: offer.actionId,
+        clientKnownStateVersion: state.stateVersion,
+        ...(isChoice ? { selectedChoices: selectionFor(state, random) } : {}),
+      },
+      { publicEventsMode: "latest" },
+    );
+    if (result.ok) return result.state;
+    failure = result.error.message;
+  }
+  throw Error(
+    `${where}: offered ${offer.type} "${offer.label}" failed at ${state.timingPoint}` +
+      `${isChoice ? ` (${state.pendingChoice!.source})` : ""}: ${failure}`,
+  );
+}
+
+it.each(Array.from({ length: GAMES }, (_, index) => FIRST_GAME + index))(
+  "plays random game %i without a dead end or a failing offer",
+  (game) => {
+    const random = seededRandom(game + 1);
+    const corpDeck = corpDecks[random(corpDecks.length)]!;
+    const runnerDeck = runnerDecks[random(runnerDecks.length)]!;
+    const initial = createGame({
+      seed: `random-play-${game}`,
+      setupMode: "completed",
+      corpDeck,
+      runnerDeck,
+    });
+    let state = initial;
+    for (let step = 0; step < MAX_ACTIONS && !state.winner; step += 1) {
+      state = act(
+        state,
+        random,
+        `game ${game}, ${corpDeck.id} vs ${runnerDeck.id}, version ${state.stateVersion}`,
+      );
+      if (step % 25 === 0)
+        for (const side of ["corp", "runner"] as const)
+          getPlayerView(state, side);
+    }
+    const replay = replayEvents(initial, state.eventLog);
+    expect(replay.ok && replay.actualFinalStateHash).toBe(hashState(state));
+  },
+  60_000,
+);

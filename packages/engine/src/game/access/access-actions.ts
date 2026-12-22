@@ -944,11 +944,14 @@ function isCurrentAccessFromArchives(
 ): boolean {
   const cardId = run.accessedCardId;
   if (!cardId) return false;
-  const currentEntry = run.breach?.queue[run.breach.currentIndex];
-  if (currentEntry?.cardInstanceId === cardId)
-    return currentEntry.zone === "archives";
+  // An access effect can move its own source to Archives while the queue entry
+  // still names the zone it was accessed from.
   const zone = host.cards.cardInstanceFor(cardId).zone;
-  return zone.side === "corp" && zone.zone === "archives";
+  if (zone.side === "corp" && zone.zone === "archives") return true;
+  const currentEntry = run.breach?.queue[run.breach.currentIndex];
+  return (
+    currentEntry?.cardInstanceId === cardId && currentEntry.zone === "archives"
+  );
 }
 
 function accessQueueZone(

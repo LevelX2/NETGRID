@@ -1826,6 +1826,7 @@ export function applyChoices(
   state: GameState,
   side: Side,
   selectedOptionIds: string[],
+  selectedOptionAmounts?: number[],
 ): GameState {
   const selected = mustAction(
     state,
@@ -1840,6 +1841,7 @@ export function applyChoices(
     selectedChoices: {
       choiceId: state.pendingChoice?.choiceId,
       selectedOptionIds,
+      ...(selectedOptionAmounts ? { selectedOptionAmounts } : {}),
     },
     idempotencyKey: `${side}-${state.stateVersion}-${selected.actionId}-${selectedOptionIds.join(".")}`,
   });

@@ -9,6 +9,7 @@ import {
   type RunnerEncounterActionHost,
 } from "../run/encounter-actions";
 import { resolveStrengthBoundBypass } from "../run/strength-bound-bypass";
+import { holdMovementRootRezWindowForPass } from "../run/run-rez-window";
 import { resolvePaidOrderedProgramRotation } from "../turn/runner-ordered-program-host";
 import { executeRunnerReserveTrade } from "../turn/runner-reserve-trade-actions";
 import { executeRunnerSparePartMemory } from "../turn/runner-spare-part-memory-actions";
@@ -214,6 +215,7 @@ export function createPerformActionExecutor(
 ) => void {
   return (state, legalAction, playerAction) => {
     if (executeMaintenanceAction(state, legalAction)) return;
+    holdMovementRootRezWindowForPass(state, legalAction);
     performAction(hostForState(state), legalAction, playerAction);
   };
 }

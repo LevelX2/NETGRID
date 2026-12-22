@@ -182,6 +182,25 @@ function rezOptions(frame: Frame, rez: RezHost) {
   );
 }
 
+/** Binds a deferred rez payment to the redistribution step that offered it. */
+export function iceRedistributionRezOriginMatches(
+  state: GameState,
+  origin: LegalAction,
+  rezAction: LegalAction,
+  targetId: CardInstanceId,
+): boolean {
+  const frame = state.pendingCorpIceRedistribution;
+  return (
+    frame?.stage === "rez" &&
+    frame.selected.includes(targetId) &&
+    origin.type === "resolve_choice" &&
+    typeof origin.payload?.choiceId === "string" &&
+    origin.payload.choiceId.startsWith(`${CORP_ICE_REDISTRIBUTION}:rez:`) &&
+    rezAction.payload?.operationRezSourceCardId === frame.sourceId &&
+    rezAction.payload.cardId === targetId
+  );
+}
+
 function commitPlacements(
   state: GameState,
   frame: Frame,

@@ -3,7 +3,7 @@ import { createGameAfterSetup } from "../index";
 import { addInstalledIceCounters } from "../ability-engine/installed-ice-counters";
 import { apply, moveCorpCardCopyToHq } from "./mechanic-smoke-fixtures";
 
-export function rebuildNetFixture() {
+export function rebuildNetFixture(additionalCorpCards: number[] = []) {
   let state = createGameAfterSetup({
     seed: "native-wartungsfenster-rebuild-net",
     corpDeck: {
@@ -13,6 +13,7 @@ export function rebuildNetFixture() {
         { id: 1320, quantity: 1 },
         { id: 1318, quantity: 1 },
         { id: 1317, quantity: 1 },
+        ...additionalCorpCards.map((id) => ({ id, quantity: 1 })),
       ],
     },
     runnerDeck: DEMO_DECKS.demo_runner_001,
