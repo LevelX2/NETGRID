@@ -14370,6 +14370,7 @@ describe("MVP 0.2 multiplayer service", () => {
     });
     const created = await service.createMatch({
       hostSide: "corp",
+      isPublic: true,
     });
     if (!created.joinUrl) throw new Error("Missing join URL");
     const joinToken = new URL(created.joinUrl).searchParams.get("joinToken");
@@ -14444,6 +14445,21 @@ describe("MVP 0.2 multiplayer service", () => {
         (action) => action.type,
       ),
     ).toEqual(expect.arrayContaining(["trash_accessed_card", "decline_trash"]));
+
+    const watched = await service.loadPublicSpectatorView(created.matchId);
+    if (!watched.ok || watched.status !== "active")
+      throw new Error("Missing spectator during R&D access");
+    for (const view of Object.values(watched.view.playerViews))
+      expect(view.run?.accessedCard).toMatchObject({ known: false });
+    expect(watched.view.publicEvents.at(-1)?.publicPayload).toMatchObject({
+      actionType: "access_card",
+      redactedKind: "accessed_card",
+    });
+    const serialized = JSON.stringify(watched.view);
+    expect(serialized).not.toContain(JSON.stringify(accessedId));
+    expect(serialized).not.toMatch(
+      /Simple Upgrade|simple_upgrade|trash_accessed_card|decline_trash|definitionId":606\b/i,
+    );
 
     const corpLivePayload = accessed.opponentPayload;
     expect(corpLivePayload.playerView.run?.accessedCard).toMatchObject({

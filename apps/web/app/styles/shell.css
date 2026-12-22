@@ -40,6 +40,10 @@
   flex-wrap: wrap;
 }
 
+.topbar.spectatorTopbar {
+  background: var(--topbar-bg);
+}
+
 .replayTopbarIdentity,
 .replayTopbarControls,
 .replayPerspectiveSwitch {
