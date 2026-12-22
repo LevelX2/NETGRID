@@ -6,7 +6,7 @@ import {
 } from "./card-action-menu-ui";
 
 describe("card action menu UI helpers", () => {
-  it("detects clicks inside the card action surface", () => {
+  it("recognizes targets inside the card action surface", () => {
     const target = {
       closest: (selector: string) =>
         selector === "[data-card-action-surface='true']" ? {} : null,
@@ -15,10 +15,11 @@ describe("card action menu UI helpers", () => {
     expect(isCardActionSurfaceTarget(target)).toBe(true);
   });
 
-  it("treats clicks outside the card action surface as outside clicks", () => {
+  it("rejects outside and non-element targets", () => {
     const target = { closest: () => null } as unknown as EventTarget;
 
     expect(isCardActionSurfaceTarget(target)).toBe(false);
+    expect(isCardActionSurfaceTarget(new EventTarget())).toBe(false);
     expect(isCardActionSurfaceTarget(null)).toBe(false);
   });
 
@@ -42,7 +43,9 @@ describe("card action menu UI helpers", () => {
       34,
     );
     expect(position.above).toBe(true);
-    expect(position.top + 74).toBe(566);
+    const visibleHeight = Math.min(74, position.maxHeight);
+    expect(visibleHeight).toBe(74);
+    expect(position.top + visibleHeight).toBe(566);
   });
 
   it("places a desktop hand menu above its trigger even when it fits below", () => {
@@ -56,6 +59,19 @@ describe("card action menu UI helpers", () => {
       true,
     );
     expect(position).toEqual({ above: true, top: 518, maxHeight: 38 });
+  });
+
+  it("falls below when the desktop preference cannot fit one row above", () => {
+    const position = cardActionMenuVerticalPosition(
+      { top: 32, bottom: 72 },
+      0,
+      400,
+      38,
+      38,
+      38,
+      true,
+    );
+    expect(position).toEqual({ above: false, top: 76, maxHeight: 38 });
   });
 
   it("uses room below a card in a zoomed, offset visual viewport", () => {
@@ -80,7 +96,7 @@ describe("card action menu UI helpers", () => {
     expect(position).toEqual({ above: true, top: 8, maxHeight: 308 });
   });
 
-  it("caps a thirty-target menu to its measured visible rows instead of filling the viewport", () => {
+  it("caps a long menu to its measured visible rows instead of filling the viewport", () => {
     const position = cardActionMenuVerticalPosition(
       { top: 200, bottom: 320 },
       0,
