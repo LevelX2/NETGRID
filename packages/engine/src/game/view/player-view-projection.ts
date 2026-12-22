@@ -1,3 +1,4 @@
+import { visibleMismatchedPumpBreakerIds } from "./visible-pump-mismatch";
 import { visibleDeferredRunnerDamage } from "./visible-deferred-runner-damage";
 import { runnerAgendaWinBlocked } from "../install/runner-agenda-score-license";
 import { quoteInstalledRunnerCreditAdvances } from "../run/run-start-credit-advance";
@@ -465,6 +466,15 @@ export function buildPlayerViewProjection(
   const { ice: encounteredIce, quote: encounteredIceRunQuote } = encounter;
   const followupRunOpportunity = publicRunFollowupOpportunity(state);
   const runnerRig = visibleRunnerRig(state, side, encounter);
+  const mismatchedPumpBreakerIds =
+    side === "runner" && state.run?.phase === "encounter_ice"
+      ? visibleMismatchedPumpBreakerIds(
+          state,
+          encounteredIce,
+          runnerRig,
+          legalActions,
+        )
+      : [];
   const breakSources = state.run?.breakerState?.brokenSubroutineBreakerByIndex;
   const visibleBreaks =
     state.run?.phase === "encounter_ice" && breakSources
@@ -574,6 +584,7 @@ export function buildPlayerViewProjection(
             }
           : {}),
         phase: state.run.phase,
+        ...(mismatchedPumpBreakerIds.length ? { mismatchedPumpBreakerIds } : {}),
         position: { ...state.run.position },
         ...(approachedIce
           ? {

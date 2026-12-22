@@ -65,6 +65,7 @@ import {
   useCardDisplayPresentations,
   useCardDisplayTextResolver,
 } from "../cards/card-display-settings";
+import { breakerIdFromAction } from "../../app/action-board/breakers";
 import { OverflowAwareActionButton } from "../actions/ActionControls";
 import {
   groupAmountActions,
@@ -468,6 +469,20 @@ export function RunTimelineOverlay({
               const fullLabel = tooltipDetail
                 ? `${baseFullLabel}. ${tooltipDetail}`
                 : baseFullLabel;
+              const tone = actionButtonTone(view, action);
+              const pumpAmount =
+                action.payload?.pumpAmount ?? action.payload?.pumpStrengthAmount;
+              const pumpBreakerId =
+                action.type === "pump_breaker" &&
+                typeof pumpAmount === "number" &&
+                pumpAmount > 0 &&
+                view.side === "runner" &&
+                action.payload?.iceId === run.encounteredIce?.instanceId
+                  ? breakerIdFromAction(action)
+                  : null;
+              const mistypedPump =
+                pumpBreakerId &&
+                run.mismatchedPumpBreakerIds?.includes(pumpBreakerId);
               return (
                 <OverflowAwareActionButton
                   action={action}
@@ -476,7 +491,7 @@ export function RunTimelineOverlay({
                   label={fullLabel}
                   displayLabel={compactLabel}
                   {...(tooltipDetail ? { tooltipLabel: tooltipDetail } : {})}
-                  tone={actionButtonTone(view, action)}
+                  tone={tone === "default" && mistypedPump ? "warning" : tone}
                   onClick={() => onAction(action)}
                   disabled={actionDisabled}
                   type="button"

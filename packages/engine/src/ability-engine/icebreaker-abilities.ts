@@ -12,6 +12,7 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
+import { normalizeSubtypeLabel } from "./card-implementation-modifiers";
 import {
   assertAbilityRefIdentity,
   capabilityKey,
@@ -89,6 +90,32 @@ export type RuntimeIcebreakerAbility = Omit<AbilityDefinition, "id"> & {
   specialEffects?: readonly RuntimeIcebreakerSpecialEffect[];
   source: "card_spec_capability";
 };
+
+export function breakAbilityMatchesIce(
+  ability: RuntimeIcebreakerAbility,
+  iceSubtypes: readonly string[],
+  iceDefinitionId?: number,
+): boolean {
+  if (ability.type !== "break_subroutine") return false;
+  if (
+    ability.iceDefinitionIds?.length &&
+    (!iceDefinitionId || !ability.iceDefinitionIds.includes(iceDefinitionId))
+  )
+    return false;
+  if (
+    ability.iceSubtype &&
+    !iceSubtypes.includes(normalizeSubtypeLabel(ability.iceSubtype))
+  )
+    return false;
+  if (
+    ability.iceSubtypes?.length &&
+    !ability.iceSubtypes.some((subtype) =>
+      iceSubtypes.includes(normalizeSubtypeLabel(subtype)),
+    )
+  )
+    return false;
+  return true;
+}
 
 export class IcebreakerAbilityBindingError extends Error {
   constructor(message: string) {
