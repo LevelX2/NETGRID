@@ -85,12 +85,21 @@ Die abendliche Sichtung vom 22.12.2026 um 22:00 MEZ erfasst danach
 Zufall 19 und 20 sowie 21 aus Unlimited 01 und fünf aus dem noch laufenden
 Unlimited 02. Einer aus Zufall 19 war morgens bereits notiert. Alle 28
 haben beim zentralen revisionsübergreifenden Abgleich keine erfolgreiche
-Wertung. Nach Originalserie und Deckpaarung sind 17 P3-Entwürfe mit
-SHA-gebundenen Originaleingaben lokal vorbereitet; noch keine neuen
-Dot-Seiten oder Freigaben. Gleiche Fehlercodes belegen keine gemeinsame
-Ursache; Fortexistenz auf aktuellem main ist ungeprüft. Keine Partie
-gestartet, kein Wertungsimport und kein Push. Belege und Paketübersicht:
+Wertung. Nach Originalserie und Deckpaarung sind die 17 Pakete auf
+ausdrücklichen Nutzerauftrag als BEREIT · P3 im privaten Netgrid-Space
+eingereiht und zurückgelesen. Zuvor wurde der saubere geprüfte main-Stand
+`af28972e425dbcf097ae27d97b609312714defc2` (Build 12745) regulär gepusht
+und gegen den vollständigen GitHub-Commit verifiziert; genau diese Basis
+führt jeden Auftrag. Alle 28 Originaleingaben sind SHA-gebunden bestätigt:
+18 private Anhänge und zehn vollständig zurückgelesene JSON-Textfassungen.
+Zwei unklare Dateiübertragungen wurden nicht wiederholt. Gleiche Fehlercodes
+belegen keine gemeinsame Ursache; Fortexistenz auf der neuen Basis ist
+ungeprüft. Keine eigene Partie gestartet und kein Wertungsimport; erfolgreiche
+Partien und bestehende Serien bleiben unverändert. Kein Deployment und
+kein separater Dot-Start. Belege und Paketübersicht:
 `docs/Berichte/Decklabor/Betreuung/2026-12-22/Abendpruefung/Bericht.md`.
+Der bestätigte Übergabestand mit Seitenzuordnung steht dort unter
+`Uebergabe/Seiten.json` und `Uebergabe/Bericht.md`.
 
 ## Lernende Corporation
 
