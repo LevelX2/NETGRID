@@ -1,5 +1,15 @@
 {
   "BetaAdministration": {
+    "releaseChannel": {
+      "title": "Header label",
+      "label": "Displayed version status",
+      "automatic": "Automatic via GitHub ({channel})",
+      "unknown": "not determined yet",
+      "stable": "Stable",
+      "beta": "Beta",
+      "development": "Development build",
+      "help": "The server regularly checks whether this exact build is published on GitHub as a stable version or beta. Otherwise it counts as a development build. A manual choice applies immediately and only to the running build. After the next update, GitHub decides again."
+    },
     "controlView": {
       "confirmed": "Settings confirmed by the server",
       "confirmedHelp": "These are the saved switches. Maintenance mode can further restrict admission and match starts.",
@@ -649,7 +659,11 @@
   },
   "AppShell": {
     "runtimeStatus": {
-      "beta": "Closed beta",
+      "releaseChannel": {
+        "stable": "Stable",
+        "beta": "Beta",
+        "development": "Development build"
+      },
       "watch": "Watch",
       "watchTitle": "Server watch is active; backend changes reload automatically.",
       "localChanges": "locally changed",

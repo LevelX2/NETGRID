@@ -1,5 +1,15 @@
 {
   "BetaAdministration": {
+    "releaseChannel": {
+      "title": "Mention dans l’en-tête",
+      "label": "Statut affiché",
+      "automatic": "Automatique via GitHub ({channel})",
+      "unknown": "pas encore déterminé",
+      "stable": "Stable",
+      "beta": "Bêta",
+      "development": "Version de développement",
+      "help": "Le serveur vérifie régulièrement si ce build précis est publié sur GitHub comme version stable ou bêta. Sinon, il s’agit d’une version de développement. Un choix manuel s’applique immédiatement et uniquement au build en cours. Après la prochaine mise à jour, GitHub décide de nouveau."
+    },
     "controlView": {
       "confirmed": "Réglages confirmés par le serveur",
       "confirmedHelp": "Ces réglages sont enregistrés. Le mode de maintenance peut restreindre davantage l’accès au jeu et le lancement des matchs.",
@@ -649,7 +659,11 @@
   },
   "AppShell": {
     "runtimeStatus": {
-      "beta": "Bêta fermée",
+      "releaseChannel": {
+        "stable": "Stable",
+        "beta": "Bêta",
+        "development": "Version de développement"
+      },
       "watch": "Watch",
       "watchTitle": "La surveillance du serveur est active ; les modifications du backend sont rechargées automatiquement.",
       "localChanges": "modifié localement",

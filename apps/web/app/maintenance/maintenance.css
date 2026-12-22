@@ -532,6 +532,9 @@
   padding: 6px 8px;
   font-variant-numeric: tabular-nums;
 }
+.maintenanceControlsForm .maintenanceControlsLimit input[type="number"] {
+  width: 9rem;
+}
 .maintenanceControlsForm select {
   min-height: 40px;
   max-width: 100%;

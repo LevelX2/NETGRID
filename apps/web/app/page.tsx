@@ -3199,6 +3199,7 @@ function GamePage({
         seatBlocked={betaAccess.seatBlocked}
         overviewSummary={betaAccess.status?.overviewSummary}
         privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
+        releaseChannel={accountSession.accessPolicy?.releaseChannel}
         statusText={statusText}
         connection={connection}
         badgeState={badge?.state ?? connection}
@@ -3743,6 +3744,7 @@ function GamePage({
               seatBlocked={betaAccess.seatBlocked}
               overviewSummary={betaAccess.status?.overviewSummary}
               privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
+              releaseChannel={accountSession.accessPolicy?.releaseChannel}
               appIconSrc={APP_ICON_SRC}
               appWordmarkSrc={APP_WORDMARK_SRC}
               statusText={statusText}
