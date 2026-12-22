@@ -4,7 +4,7 @@ import {
   type RulesFormatId,
   type LobbyOptions,
 } from "@netgrid/shared";
-import { guestMatchSetupSettings } from "./match-setup-form";
+import { availablePlayMode, guestMatchSetupSettings } from "./match-setup-form";
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl/react";
@@ -63,19 +63,23 @@ type AiTraceStartMode = "off" | "detailed";
 /** Owns setup form values and restores the correct guest form after sign-out. */
 export function useMatchSetup({
   practice = false,
+  aiVsAiOpen = true,
   accountSession,
   hasActiveSession,
 }: {
   accountSession: ReturnType<typeof useAccountSession>;
   hasActiveSession: boolean;
   practice?: boolean;
+  aiVsAiOpen?: boolean;
 }) {
   const noticeT = useTranslations("Notices");
   const [selectedMode, setMode] = useState<"host" | "join">("host");
   const mode = practice ? "host" : selectedMode;
   const [recoveryTabSelected, setRecoveryTabSelected] = useState(false);
   const [selectedPlayMode, setPlayMode] = useState<PlayMode>("human_vs_human");
-  const playMode = practice ? "human_vs_ai" : selectedPlayMode;
+  const playMode = practice
+    ? "human_vs_ai"
+    : availablePlayMode(selectedPlayMode, aiVsAiOpen);
   const [humanSideSelection, setHumanSideSelection] =
     useState<HumanSideSelection>("random");
   const [humanAiSideSelection, setHumanAiSideSelection] =

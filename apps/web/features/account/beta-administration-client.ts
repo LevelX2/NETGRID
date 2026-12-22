@@ -11,6 +11,7 @@ export type BetaCapacitySettings = {
   registrationOpen: boolean;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
+  aiVsAiOpen: boolean;
   maintenance: "off" | "drain" | "closed";
   disconnectGraceMs: number;
   offerMs: number;

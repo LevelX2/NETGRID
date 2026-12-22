@@ -5589,14 +5589,13 @@ async function routeHttp(
     }
 
     let betaAccountId: string | undefined;
+    let betaMatchMode: MatchMode | undefined;
     const betaGameRoute = /^\/api\/matches\/([^/]+)\/([^/]+)$/.exec(
       url.pathname,
     );
     if (
       beta &&
       ((url.pathname === "/api/matches" && request.method === "POST") ||
-        (url.pathname === "/api/simulations/ai-vs-ai" &&
-          request.method === "POST") ||
         (betaGameRoute && betaGameRoute[2] !== "join-info"))
     ) {
       if (!accountAuth)
@@ -5626,7 +5625,7 @@ async function routeHttp(
       if (starts || action === "reconnect")
         releaseBetaOperation = beta.lock(betaAccountId);
       if (matchId && !isJoin && action !== "join-pin") {
-        await authenticateBetaMatch(
+        betaMatchMode = await authenticateBetaMatch(
           service,
           accountStatistics,
           beta,
@@ -5804,6 +5803,7 @@ async function routeHttp(
              createInput.mode === "human_corp_vs_runner_ai" ||
              createInput.mode === "human_runner_vs_corp_ai");
           beta.assertSeat(betaAccountId, undefined, true, practice);
+          if (createInput.mode === "ai_vs_ai") beta.assertAiVsAiOpen();
         }
         const created = await service.createMatch(createInput);
         if (beta && betaAccountId) {
@@ -5851,7 +5851,10 @@ async function routeHttp(
       return;
     }
 
+    // The simulation computes a whole game on the main thread. It is a local
+    // diagnostic tool and does not exist on the internet server.
     if (
+      deploymentConfig.profile !== "private_internet" &&
       request.method === "POST" &&
       url.pathname === "/api/simulations/ai-vs-ai"
     ) {
@@ -6444,6 +6447,7 @@ async function routeHttp(
           return;
         const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
+        if (beta && betaMatchMode === "ai_vs_ai") beta.assertAiVsAiOpen();
         const result = await service.recreateMatch(matchId, {
           side,
           sessionToken:
@@ -6557,6 +6561,7 @@ async function routeHttp(
         const sessionToken =
           bearerToken(request) ??
           (typeof body.sessionToken === "string" ? body.sessionToken : "");
+        if (beta && betaMatchMode === "ai_vs_ai") beta.assertAiVsAiOpen();
         const next = await service.startNextSeriesGame(matchId, {
           side,
           sessionToken,
@@ -7356,6 +7361,7 @@ async function authenticateBetaMatch(
       throw new BetaAccessError("beta_play_access_required");
   }
   beta.flush();
+  return match.mode;
 }
 
 function betaAnnouncementSettings(
