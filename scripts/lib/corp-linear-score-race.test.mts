@@ -32,16 +32,12 @@ import {
   simulationEngineRuntimeOptions,
 } from "../../packages/ai/src/simulation/engine-selection";
 import { inspectIceOffer } from "./corp-linear-rez.mts";
-import { priceRdPointWindow } from "./corp-linear-rd-window.mts";
+import { checkRdWindow } from "./corp-linear-rd-window.mts";
+import { priceRdInstall } from "../../packages/ai/src/corp/defense/rd-point-window";
 import {
   CorpScoreContinuation,
   type CorpScoreTrial,
 } from "../../packages/ai/src/simulation/corp-score-continuation";
-
-import {
-  readCorpCentralAgendaExposure,
-  readKnownCorpCentralAgendaThreat,
-} from "../../packages/ai/src/corp/defense/corp-central-defense-facts-adapter";
 
 const takeover = 415,
   marine = 418,
@@ -85,7 +81,7 @@ type Scenario = {
   debt?: 2 | 3;
 };
 
-function start(x: Scenario) {
+function start(x: Scenario, rezProbe?: { cash: 3 | 4; draw: typeof quandary }) {
   let s = createGameAfterSetup({
     seed: "hq-score-race-01",
     corpDeck,
@@ -96,7 +92,7 @@ function start(x: Scenario) {
     .withCorpHqSize(0)
     .withCorpRemoteRoot("r1", x.project, 0)
     .withRezzedCorpIceOnServer("r1", x.openToBreaker ? wall : quandary)
-    .withCorpCredits(3)
+    .withCorpCredits(rezProbe?.cash ?? 3)
     .withRunnerGripSize(0)
     .withRunnerCredits(0);
   if (!x.noBreaker) {
@@ -182,7 +178,13 @@ function start(x: Scenario) {
   }
   // Hold unrelated draws fixed. Neither decision input includes this order.
   const draws = Array.from({ length: 6 }, (_, i) =>
-    take(x.rd && (i === 5 || (x.rd.pair && i === 4)) ? war : wall),
+    take(
+      i === 0 && rezProbe
+        ? rezProbe.draw
+        : x.rd && (i === 5 || (x.rd.pair && i === 4))
+          ? war
+          : wall,
+    ),
   );
   if (x.rd) {
     // Slot zero is the mandatory draw. Move the same physical card without
@@ -804,8 +806,9 @@ test("continuation: a lone score provides no second use for an early payout", ()
 // Private development experiment. The HQ pass and theft are common to all
 // arms. Only the Corp's first main phase is prescribed in the two controls.
 // Both sides decide freely from the Runner window, including whether to rez.
-function rdPair(x: Scenario & { rd: NonNullable<Scenario["rd"]> }) {
-  const { s: opening, projects, hq } = start(x);
+type RdScenario = Scenario & { rd: NonNullable<Scenario["rd"]> };
+function rdOrigin(x: RdScenario, rezProbe?: Parameters<typeof start>[1]) {
+  const { s: opening, projects, hq } = start(x, rezProbe);
   const breach = resolveRun(step(opening, "corp", "decline_rez"));
   assert(breach.runner.scoreArea.includes(hq) && !breach.winner);
   const origin = step(
@@ -814,28 +817,19 @@ function rdPair(x: Scenario & { rd: NonNullable<Scenario["rd"]> }) {
     "mandatory_draw",
   );
   checkReplay(opening, origin);
+  return { origin, projects };
+}
+function rdPair(x: RdScenario) {
+  const { origin, projects } = rdOrigin(x);
   const key = hashState(origin),
     view = input(origin, "corp");
-  const loss = readCorpCentralAgendaExposure(view, "rd");
-  const threat = readKnownCorpCentralAgendaThreat({
-    input: view,
-    serverId: "rd",
-  });
-  assert(loss && threat);
   const goal = projects[0]!;
-  const window = priceRdPointWindow(view);
-  assert(window);
-  assert.equal(window.population, view.playerView.own.stackOrRdCount);
-  assert.equal(window.needed, threat.matchpoint);
-  assert.equal(
-    priceRdPointWindow({
-      ...view,
-      playerView: { ...view.playerView, corpCentralAccessQuotes: [] },
-    }),
-    undefined,
-  );
-  assert.equal(priceRdPointWindow({ ...view, side: "runner" }), undefined);
-  function arm(mode: "free" | "score" | "ice", target?: "rd" | "r1") {
+  const { loss, threat, window } = checkRdWindow(view);
+  function arm(
+    mode: "free" | "score" | "ice",
+    target?: "rd" | "r1",
+    trial?: CorpScoreContinuation,
+  ) {
     const runs: string[] = [],
       actions: string[] = [];
     const trace: RdTrace = {
@@ -847,7 +841,7 @@ function rdPair(x: Scenario & { rd: NonNullable<Scenario["rd"]> }) {
     try {
       let s = origin;
       if (mode === "free")
-        s = freeUntil(s, runs, actions, "runner_action.main", undefined, trace);
+        s = freeUntil(s, runs, actions, "runner_action.main", trial, trace);
       else {
         if (mode === "ice")
           s = step(s, "corp", "install_card", undefined, "rd");
@@ -867,19 +861,14 @@ function rdPair(x: Scenario & { rd: NonNullable<Scenario["rd"]> }) {
         s = step(s, "runner", "start_run", undefined, target);
         runs.push(target);
       }
-      s = freeUntil(
-        s,
-        runs,
-        actions,
-        "corp_draw.mandatory_draw",
-        undefined,
-        trace,
-      );
+      s = freeUntil(s, runs, actions, "corp_draw.mandatory_draw", trial, trace);
       const runner = snapshot(s, projects);
-      s = freeUntil(s, runs, actions, "runner_action.main", undefined, trace);
+      s = freeUntil(s, runs, actions, "runner_action.main", trial, trace);
       checkReplay(origin, s);
       assert.equal(hashState(origin), key);
       return {
+        actions,
+        hash: hashState(s),
         first,
         runner,
         end: snapshot(s, projects),
@@ -891,18 +880,47 @@ function rdPair(x: Scenario & { rd: NonNullable<Scenario["rd"]> }) {
       releaseAiMatchRuntime(origin.matchId);
     }
   }
+  const examined = (mode: CorpScoreTrial["mode"], target?: "rd") => {
+    const events: Parameters<CorpScoreTrial["capture"]>[0][] = [];
+    const play = arm(
+      "free",
+      target,
+      new CorpScoreContinuation({
+        mode,
+        scope: "rd",
+        capture: (receipt) => events.push(receipt),
+      }),
+    );
+    return {
+      play,
+      event: events.find((e) => e.version === origin.stateVersion),
+      events,
+    };
+  };
+  const evaluated = examined("compare");
+  const observed = examined("observe");
   const free = arm("free"),
     score = arm("score"),
     ice = arm("ice");
+  assert.deepEqual(observed.play, free);
+  assert.deepEqual(observed.event, evaluated.event);
+  const assessment = evaluated.event?.comparison;
+  if (assessment) {
+    assert.equal(assessment.sufficient, String(window.sufficient));
+    assert.equal(assessment.combinations, String(window.combinations));
+  }
   const attack =
     x.rd.slot === 1 && !x.rd.multi && !score.first.winner
       ? {
+          ...(assessment?.selected === "ice"
+            ? { evaluated: examined("compare", "rd").play }
+            : {}),
           ice: arm("ice", "rd"),
           score: arm("score", "rd"),
           remote: arm("ice", "r1"),
         }
       : undefined;
-  return { key, loss, threat, free, score, ice, window, attack };
+  return { key, loss, threat, free, score, ice, window, attack, evaluated };
 }
 const close = {
   hq: takeover,
@@ -921,6 +939,8 @@ function compareRdWindow(x: Scenario, multi = false, pair = false) {
   assert.equal(early.free.action, late.free.action);
   assert.equal(early.free.trace.priority, late.free.trace.priority);
   assert.deepEqual(early.free.trace.offers, late.free.trace.offers);
+  assert.deepEqual(early.evaluated.event, late.evaluated.event);
+  assert.equal(early.evaluated.play.action, late.evaluated.play.action);
   assert.equal(early.window.accesses, multi ? 2 : 1);
   assert.equal(
     early.threat.threat === "terminal",
@@ -947,6 +967,9 @@ test("RD window: the second access changes the maximum from material to terminal
   assert(one.free.action?.startsWith("advance_card/r1/"));
   assert.equal(two.free.trace.priority, "P2");
   assert(two.free.action?.startsWith("install_card/rd/"));
+  assert.deepEqual(one.evaluated.play, one.free);
+  assert.equal(two.evaluated.event?.comparison?.selected, "ice");
+  assert.deepEqual(two.evaluated.play, two.free);
   assert.equal(two.score.end.runner, 4);
   assert.equal(two.ice.end.runner, 1);
 });
@@ -987,11 +1010,36 @@ for (const [points, multi, sufficient, total] of [
       assert.equal(late.score.end.winner, null);
       assert.equal(late.free.end.winner, null);
       for (const z of [early, late]) {
+        assert.deepEqual(z.evaluated.event?.comparison, {
+          selected: "ice",
+          stop: true,
+          remote: true,
+          finish: false,
+          onTime: true,
+          install: 0,
+          rez: 1,
+          sufficient: String(sufficient),
+          combinations: String(total),
+          margin: String(-sufficient),
+        });
+        assert(z.evaluated.play.action?.startsWith("install_card/rd/"));
+        assert.equal(z.evaluated.play.first.cash, points === 4 ? 3 : 1);
+        assert.equal(
+          z.evaluated.play.actions[1]?.startsWith("gain_credit/"),
+          points === 4,
+        );
+        assert.equal(z.evaluated.play.first.sites[0], "installed");
+        assert.equal(z.evaluated.play.end.winner, null);
+        assert.equal(z.evaluated.play.end.corp, 2);
+        assert.equal(z.evaluated.play.end.runner, points);
         assert.equal(z.ice.end.runner, points);
         assert.equal(z.ice.end.corp, 2);
       }
       if (!multi) {
         assert(early.attack);
+        assert.equal(early.attack.evaluated?.trace.paid, 1);
+        assert.equal(early.attack.evaluated?.trace.accesses, 0);
+        assert.equal(early.attack.evaluated?.end.corp, 2);
         assert.equal(early.attack.score.end.winner, "runner");
         assert.equal(early.attack.ice.trace.offered, 1);
         assert.equal(early.attack.ice.trace.paid, 1);
@@ -1010,6 +1058,13 @@ test("RD window: a visible breaker makes the waiting remote decisive", () => {
   assert.equal(held.early.free.action, exposed.early.free.action);
   assert.equal(held.early.free.trace.priority, "P2");
   assert.equal(exposed.early.free.trace.priority, "P2");
+  for (const z of [held.early, held.late, exposed.early, exposed.late]) {
+    assert.deepEqual(z.evaluated.play, z.free);
+    assert.equal(z.evaluated.event?.comparison?.stop, false);
+    assert.equal(z.evaluated.event?.comparison?.selected, "reference");
+  }
+  assert.equal(held.early.evaluated.event?.comparison?.remote, true);
+  assert.equal(exposed.early.evaluated.event?.comparison?.remote, false);
   assert.equal(held.late.ice.end.corp, 2);
   assert(exposed.late.ice.runs.includes("r1"));
   assert.equal(exposed.late.ice.runner.winner, "runner");
@@ -1041,6 +1096,21 @@ for (const [label, x, multi, pair, sufficient, total] of [
     assert.equal(early.free.trace.priority, "P2");
     assert(early.free.action?.startsWith("install_card/rd/"));
     for (const z of [early, late]) {
+      const offer = z.evaluated.event?.comparison;
+      assert(offer?.finish && offer.remote);
+      assert.equal(offer.stop, label !== "breaker");
+      assert.equal(
+        offer.margin,
+        String(total - sufficient - (offer.stop ? sufficient : 0n)),
+      );
+      assert.equal(
+        z.evaluated.events.filter((e) => e.comparison?.selected === "score")
+          .length,
+        3,
+      );
+      assert(z.evaluated.play.action?.startsWith("advance_card/r1/"));
+      assert.deepEqual(z.evaluated.play.first, z.score.first);
+      assert.deepEqual(z.evaluated.play.end, z.score.end);
       assert.equal(z.free.end.winner, null);
       assert.equal(z.ice.end.winner, null);
       assert.equal(z.score.first.cash, 5);
@@ -1058,8 +1128,70 @@ for (const [label, x, multi, pair, sufficient, total] of [
     }
   });
 
+test("RD window: paid ICE needs its own credits after two advances", () => {
+  for (const cash of [3, 4] as const) {
+    const { origin } = rdOrigin(
+      { ...close, rd: { multi: false, pair: false, slot: 1 } },
+      { cash, draw: quandary },
+    );
+    const view = input(origin, "corp");
+    const install = view.legalActions.find(
+      (a) =>
+        a.type === "install_card" &&
+        a.payload?.placement === "ice" &&
+        a.payload.serverId === "rd",
+    );
+    assert(install);
+    const price = priceRdInstall(view, install);
+    assert(price);
+    assert.equal(price.stop, cash === 4);
+    if (price.stop) {
+      assert.equal(price.rez, 2);
+      assert.equal(price.cash, 0);
+    }
+  }
+});
+
+test("RD window: intercepted income can cancel the winning schedule", () => {
+  for (const debt of [2, 3] as const) {
+    const { origin } = rdOrigin({
+      ...race,
+      noBreaker: true,
+      debt,
+      rd: { multi: false, pair: false, slot: 1 },
+    });
+    const events: Parameters<CorpScoreTrial["capture"]>[0][] = [];
+    const trial = new CorpScoreContinuation({
+      scope: "rd",
+      mode: "compare",
+      capture: (r) => events.push(r),
+    });
+    const actions: string[] = [];
+    try {
+      checkReplay(
+        origin,
+        freeStep(origin, [], actions, trial, {
+          accesses: 0,
+          paid: 0,
+          offered: 0,
+        }),
+      );
+      assert.equal(events[0]?.reason, debt === 2 ? "rd_window" : "unfunded");
+      assert(
+        actions[0]?.startsWith(
+          debt === 2 ? "advance_card/r1/" : "install_card/rd/",
+        ),
+      );
+    } finally {
+      releaseAiMatchRuntime(origin.matchId);
+    }
+  }
+});
+
 test("RD window: a win before the Runner window stays first", () => {
   const { early } = compareRdWindow({ ...close, corp: 5 }, true);
+  assert.deepEqual(early.evaluated.play, early.free);
+  assert.equal(early.evaluated.event?.reason, "immediate");
   assert.equal(early.free.trace.priority, "P1");
   assert.equal(early.free.first.winner, "corp");
   assert.deepEqual(early.free.runs, []);

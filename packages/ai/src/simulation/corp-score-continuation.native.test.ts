@@ -1,6 +1,7 @@
 import { getLegalActions } from "@netgrid/engine";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { compareRdOutcomes } from "../plans/corp-rd-score-comparison";
 import {
   apply,
   checkReplay,
@@ -112,6 +113,23 @@ it.each([
     ]);
   },
 );
+it("prices only a protected delay and a funded finish at exact break-even", () => {
+  const half = 2n ** 57n;
+  const price = (hits: bigint, finish = true, stop = true) =>
+    compareRdOutcomes(
+      { sufficient: hits, combinations: half * 2n },
+      finish,
+      stop,
+    );
+  expect(price(half - 1n)).toEqual({ selected: "score", margin: 2n });
+  expect(price(half)).toEqual({ selected: "reference", margin: 0n });
+  expect(price(half + 1n)).toEqual({ selected: "ice", margin: -2n });
+  expect(price(1n, false, true).selected).toBe("ice");
+  expect(price(1n, false, false).selected).toBe("reference");
+  expect(price(half + 1n, true, false).selected).toBe("score");
+  expect(() => price(-1n)).toThrow("corp_continuation:rd_counts");
+});
+
 it("isolates the opt-in controller and leaves ordinary simulation output intact", () => {
   const base = {
     seed: "score-continuation-smoke",
@@ -132,6 +150,13 @@ it("isolates the opt-in controller and leaves ordinary simulation output intact"
   expect(control.actionSequence).toHaveLength(5);
   expect(observed.actionSequence).toEqual(control.actionSequence);
   expect(observed.finalStateHash).toBe(control.finalStateHash);
+  const rd = simulateAiGame({
+    ...base,
+    corpScoreTrial: { ...trial, scope: "rd" },
+  });
+  expect(rd.errors).toEqual([]);
+  expect(rd.actionSequence).toEqual(control.actionSequence);
+  expect(rd.finalStateHash).toBe(control.finalStateHash);
   expect(() =>
     simulateAiGame({
       ...base,
