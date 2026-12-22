@@ -157,7 +157,7 @@ describe("account match-start preferences", () => {
     const sessions = new AccountSessionService(accounts);
     const account = await sessions.createAccount({
       loginName: "preferences_backup",
-      displayName: "Preferences Backup",
+      displayName: "PrefsBackup",
     });
     const accountDecks = new AccountDeckService(
       new SqliteAccountDeckStorage({ dbPath, backupDir }),

@@ -20,9 +20,9 @@ const client = build({
  import {IntlProvider} from "use-intl/react";
  import {StartScreen} from "./features/app-shell/StartScreen";
  import {ActiveMatchTopbar} from "./features/app-shell/ActiveMatchTopbar";
- const {locale,messages,enabled,area,diagnostics,privateOnly}=window.fixture;
+ const {locale,messages,enabled,area,diagnostics,privateOnly,internetBeta=enabled}=window.fixture;
  const csrf=enabled?"test":undefined;
- const status={connection:"online",statusText:"Online",privateInternetBeta:enabled};
+ const status={connection:"online",statusText:"Online",privateInternetBeta:internetBeta};
  const lobbyProps={
    lobby:{matchId:"example",matchStatus:"waiting_for_runner",matchVersion:1,
      isPublic:false,side:"corp",eventTail:[],opponentStatus:{side:"runner",connected:false}},
@@ -165,14 +165,12 @@ for (const [locale, messages, width, answer, area] of [
           (await client).outputFiles[0]!.text,
       });
       await expect(page.getByTestId("report-ready")).toBeAttached();
-      const betaBuild = messages.AppShell.runtimeStatus.betaBuild.replace(
-        "{number}",
-        "1234",
-      );
-      if (enabled)
-        await expect(page.getByText(betaBuild, { exact: true })).toBeVisible();
-      else
-        await expect(page.getByText(betaBuild, { exact: true })).toHaveCount(0);
+      await expect(page.getByText("1234", { exact: true })).toBeVisible();
+      const betaBadge = page.getByText(messages.AppShell.runtimeStatus.beta, {
+        exact: true,
+      });
+      if (enabled) await expect(betaBadge).toBeVisible();
+      else await expect(betaBadge).toHaveCount(0);
       const trigger = page.getByRole("button", { name: t.title });
       if (!enabled) {
         await expect(trigger).toHaveCount(0);
@@ -478,7 +476,7 @@ test("private-only reporting works with public issue publishing disabled", async
   page,
 }) => {
   const d = en.IssueReport.diagnostics;
-  const overviewHeaders: Record<string, string>[] = [];
+  const overviewRequests: { url: URL; headers: Record<string, string> }[] = [];
   let privateCalls = 0;
   let publicCalls = 0;
   const diagnosticOffer = (technical = "not_requested") => ({
@@ -502,8 +500,13 @@ test("private-only reporting works with public issue publishing disabled", async
         contentType: "text/html",
         body: '<!doctype html><html data-netgrid-server-origin="https://netgrid.test"><body><main class="app"></main></body></html>',
       });
-    if (req.url() === "https://netgrid.test/api/server/overview") {
-      overviewHeaders.push(req.headers());
+    const requestUrl = new URL(req.url());
+    if (
+      requestUrl.origin === "https://netgrid.test" &&
+      requestUrl.pathname === "/api/server/overview" &&
+      req.method() === "POST"
+    ) {
+      overviewRequests.push({ url: requestUrl, headers: req.headers() });
       return route.fulfill({ status: 404 });
     }
     if (req.url() === "https://netgrid.test/api/account/issues") publicCalls++;
@@ -528,6 +531,7 @@ test("private-only reporting works with public issue publishing disabled", async
         area: "game",
         diagnostics: true,
         privateOnly: true,
+        internetBeta: false, // LAN: the overview sends its own summary heartbeat.
       }) +
       ";" +
       (await client).outputFiles[0]!.text,
@@ -560,8 +564,14 @@ test("private-only reporting works with public issue publishing disabled", async
   await expect(
     dialog.getByText(d.scopeQueued.replace("{scope}", d.technicalScope)),
   ).toBeVisible();
-  await expect.poll(() => overviewHeaders.length).toBeGreaterThan(0);
-  for (const headers of overviewHeaders) {
+  await expect
+    .poll(() =>
+      overviewRequests.some(
+        ({ url }) => url.searchParams.get("view") === "summary",
+      ),
+    )
+    .toBe(true);
+  for (const { headers } of overviewRequests) {
     expect(headers["x-netgrid-csrf"]).toBeUndefined();
     expect(headers["x-netgrid-diagnostic-seat"]).toBeUndefined();
   }
