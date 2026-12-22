@@ -125,6 +125,7 @@ describe("spectator table", () => {
         matchId: "watched",
         mode: "human_vs_human",
         stateVersion: state.stateVersion,
+        historyRevision: 0,
         openHands: options.openHands,
         participantNames: { runner: "Nova", corp: "Kestrel" },
         aiSides: [],

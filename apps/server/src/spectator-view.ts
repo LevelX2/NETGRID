@@ -100,6 +100,11 @@ export function spectatorEvent(event: PublicGameEvent): PublicGameEvent {
   );
   const {
     aiDecisionDebug: _aiDecisionDebug,
+    aiExplanation: _aiExplanation,
+    aiReasonCode: _aiReasonCode,
+    aiConfidence: _aiConfidence,
+    aiFallbackUsed: _aiFallbackUsed,
+    aiTimeoutUsed: _aiTimeoutUsed,
     resolvedEffects,
     ...publicPayload
   } = common.publicPayload;
@@ -128,7 +133,7 @@ export function spectatorViewAfter(
 ): { view: ApiSpectatorView; onlyNewEvents: boolean } {
   const known = cursor
     ? view.publicEvents.findIndex(
-        (event) => spectatorEventCursor(event) === cursor,
+        (event) => spectatorEventCursor(view.historyRevision, event) === cursor,
       )
     : -1;
   if (known < 0) return { view, onlyNewEvents: false };

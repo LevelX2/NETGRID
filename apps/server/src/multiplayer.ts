@@ -529,6 +529,8 @@ export type StoredMatch = {
   eventLog: EventRecord[];
   actionReceipts: ActionReceipt[];
   undoSnapshots: UndoSnapshot[];
+  /** Identifies the current branch even when an undo is followed by identical state. */
+  spectatorHistoryRevision?: number;
   stateSnapshots: StateSnapshot[];
   aiDecisionTraces?: AiDecisionTraceRecord[];
   /**
@@ -5589,6 +5591,7 @@ export class MultiplayerService {
         mode: record.match.mode,
         stateVersion: record.gameState.stateVersion,
         openHands,
+        historyRevision: record.spectatorHistoryRevision ?? 0,
         participantNames,
         aiSides: (["runner", "corp"] as const).filter((side) =>
           this.isAiSide(record, side),
@@ -6700,6 +6703,7 @@ export class MultiplayerService {
     );
     advanceCardOrders(record, snapshot.gameState);
     this.diagnosticCaptures.clearMatch(record.match.matchId);
+    record.spectatorHistoryRevision = (record.spectatorHistoryRevision ?? 0) + 1;
     record.gameState = { ...clone(snapshot.gameState), eventLog };
     // A rewind deliberately invalidates the state-bound plan authority. A
     // later decision may rebuild it, but must never reuse a future portfolio.

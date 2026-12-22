@@ -64,7 +64,12 @@ export function useSpectatorMatch(matchId: string | null): SpectatorMatchState {
       try {
         const query = new URLSearchParams({
           version,
-          after: spectatorEventCursor(current.view?.publicEvents.at(-1)),
+          after: current.view
+            ? spectatorEventCursor(
+                current.view.historyRevision,
+                current.view.publicEvents.at(-1),
+              )
+            : "",
         });
         const response = await fetch(
           `${configuredServerHttp()}/api/public/matches/${encodeURIComponent(matchId)}/spectator?${query}`,
