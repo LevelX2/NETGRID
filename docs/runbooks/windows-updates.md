@@ -12,8 +12,10 @@ ausdrücklich aktiviert und im veränderbaren Datenbereich gespeichert.
 
 Ein verwendbares Release enthält den x64-Setuphost, `SHA256SUMS.txt` und
 `release-metadata.json`. Prüfsummendatei und Metadaten müssen für den Setupnamen
-denselben SHA-256-Wert enthalten. Zusätzlich wird die heruntergeladene Datei
-vor dem Start gehasht. Drafts, unvollständige Releases und widersprüchliche
+denselben SHA-256-Wert enthalten. Launcher und Updater prüfen die
+heruntergeladene Datei vor dem Start als Datenstrom. Auch mit allen
+Kartenbildern muss das Setup dabei nie vollständig in den Arbeitsspeicher
+geladen werden. Drafts, unvollständige Releases und widersprüchliche
 Integritätsangaben werden nicht installiert.
 
 ## Aktualisierung über das Windows-Setup
