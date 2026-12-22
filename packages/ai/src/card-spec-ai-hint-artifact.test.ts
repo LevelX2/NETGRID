@@ -17,6 +17,15 @@ import {
   serializeCardSpecAiHintArtifact,
 } from "../../../scripts/lib/card-spec-ai-hint-artifact-builder";
 import { validateGeneratedArtifact } from "./generated-ai-hint-artifact-validation";
+import {
+  catalogAiHintReadModelForCardId,
+  catalogAiHintSummaryForCardId,
+} from "./catalog-ai-hint-public";
+
+const registeredIds = [...cardSpecRuntimeDefinitionIds()];
+const storedRows = new Map(
+  generatedArtifact.cards.map((row) => [row.cardId, row]),
+);
 
 describe("CardSpec generated AI hint artifact", () => {
   it.each([
@@ -181,6 +190,82 @@ describe("CardSpec generated AI hint artifact", () => {
     expect(
       buildCardSpecAiHintArtifact({ entries: [...entries].reverse() }),
     ).toEqual(generatedArtifact);
+  });
+
+  it("keeps the published support inventory exact, including raw multiplicity", () => {
+    const support = scenarioPack.scenarios.filter(
+      (scenario) => scenario.id === "active_card_support_ai_supported",
+    );
+    expect(support).toHaveLength(1);
+    // Do not turn coversCards into a Set: a duplicate is itself invalid.
+    expect([...support[0]!.coversCards].sort((a, b) => a - b)).toEqual(
+      [...registeredIds].sort((a, b) => a - b),
+    );
+  });
+
+  it.each(registeredIds)(
+    "serves the matching detail, provenance and summary for registered card %i",
+    (cardId) => {
+      const expected = storedRows.get(cardId);
+      expect(expected).toBeDefined();
+      const detail = catalogAiHintReadModelForCardId(cardId);
+      expect(detail).toStrictEqual({
+        hint: expected!.hint,
+        provenance: {
+          schemaVersion: "ai-hint-provenance-v1",
+          authority: "card_spec_compiler",
+          artifactSchemaVersion: generatedArtifact.schemaVersion,
+          compilerVersion: generatedArtifact.compilerVersion,
+          cardRulesFingerprint: expected!.cardRulesFingerprint,
+          planningAnnotationsFingerprint:
+            expected!.planningAnnotationsFingerprint,
+          evidenceFingerprint: generatedArtifact.evidence.fingerprint,
+          sourceRefs: [
+            "data/ai/card-spec-ai-hints-generated.json",
+            "packages/ai/src/card-spec-ai-hint-compiler.ts#deriveCardSpecAiHint",
+            "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported",
+          ],
+        },
+      });
+      const summary = catalogAiHintSummaryForCardId(cardId);
+      expect(summary).toStrictEqual({
+        cardId,
+        aiSupportStatus: expected!.hint.aiSupportStatus,
+        mechanicalFactsFound: expect.any(Boolean),
+        hasClassifications: expect.any(Boolean),
+        hasWarnings: expect.any(Boolean),
+      });
+    },
+  );
+
+  it.each([
+    { cardId: 3, name: "neutral identity", hasFacts: false },
+    { cardId: 4, name: "Efficient Fracter fixture", hasFacts: true },
+  ])("summarizes the actual registered $name", ({ cardId, hasFacts }) => {
+    // Neutral identity has no active mechanics or strategy annotation. The
+    // fixed fracter fixture has a break capability and a barrier function.
+    expect(catalogAiHintSummaryForCardId(cardId)).toStrictEqual({
+      cardId,
+      aiSupportStatus: "ai_supported",
+      mechanicalFactsFound: hasFacts,
+      hasClassifications: hasFacts,
+      hasWarnings: false,
+    });
+  });
+
+  it("does not return another card's hint for an unregistered ID", () => {
+    const unregistered = Math.max(...registeredIds) + 1;
+    expect(catalogAiHintReadModelForCardId(unregistered)).toBeUndefined();
+    expect(catalogAiHintSummaryForCardId(unregistered)).toBeUndefined();
+  });
+
+  it("rejects a matching but duplicated ID and row without a cardinality change", () => {
+    const duplicate = structuredClone(generatedArtifact);
+    duplicate.cardIds[0] = duplicate.cardIds[1]!;
+    duplicate.cards[0] = duplicate.cards[1]!;
+    expect(() => validateGeneratedArtifact(duplicate)).toThrow(
+      "invalid_card_spec_ai_hint_artifact_rows",
+    );
   });
 
   it("fails closed for missing scenario evidence and fingerprints evidence drift", () => {

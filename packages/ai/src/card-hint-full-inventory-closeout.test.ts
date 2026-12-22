@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { CardDefinitionId } from "@netgrid/shared";
+import { cardSpecRuntimeDefinitionIds } from "@netgrid/cards/engine";
 
 import { AI_HINTS_BY_CARD } from "./ai-hints";
 
@@ -21,14 +22,25 @@ function hintById() {
 
 describe("AI card hint full-inventory closeout", () => {
   it("closes every active quality review marker", () => {
-    const hints = [...hintById().values()];
-
-    expect(hints.length).toBeGreaterThanOrEqual(618);
-    expect(hints.filter((hint) => hint.quality?.hintReviewed !== true)).toEqual(
-      [],
+    const hints = [...hintById()];
+    const registered = [...cardSpecRuntimeDefinitionIds()].sort(
+      (a, b) => a - b,
     );
+
+    expect(registered.length).toBeGreaterThanOrEqual(618);
+    expect(hints.map(([id]) => id).sort((a, b) => a - b)).toEqual(registered);
     expect(
-      hints.filter((hint) => hint.quality?.needsHumanReview === true),
+      hints.filter(([id, hint]) => hint.cardId !== id).map(([id]) => id),
+    ).toEqual([]);
+    expect(
+      hints
+        .filter(([, hint]) => hint.quality?.hintReviewed !== true)
+        .map(([id]) => id),
+    ).toEqual([]);
+    expect(
+      hints
+        .filter(([, hint]) => hint.quality?.needsHumanReview === true)
+        .map(([id]) => id),
     ).toEqual([]);
   });
 
@@ -42,17 +54,9 @@ describe("AI card hint full-inventory closeout", () => {
     expect(plans(615)).toEqual(["recover_economy"]);
     expect(plans(602)).toEqual([]);
     expect(plans(614)).toEqual([]);
-    expect(plans(593)).toEqual([
-      "draw_for_answers",
-      "setup",
-    ]);
-    expect(plans(608)).toEqual([
-      "draw_for_answers",
-      "setup",
-    ]);
-    expect(plans(604)).toEqual([
-      "punish_tagged_runner",
-    ]);
+    expect(plans(593)).toEqual(["draw_for_answers", "setup"]);
+    expect(plans(608)).toEqual(["draw_for_answers", "setup"]);
+    expect(plans(604)).toEqual(["punish_tagged_runner"]);
     expect(plans(606)).toEqual([]);
   });
 
