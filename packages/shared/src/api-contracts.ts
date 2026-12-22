@@ -91,7 +91,12 @@ export type ApiSpectatorView = {
 export type ApiSpectatorResponse = { version: string } & (
   | { status: "unchanged" }
   | { status: "ended" }
-  | { status: "active"; view: ApiSpectatorView }
+  | {
+      status: "active";
+      view: ApiSpectatorView;
+      /** The view then holds only the events after the requested cursor. */
+      onlyNewEvents: boolean;
+    }
 );
 
 export type ApiClientGameMode = ApiMatchMode;

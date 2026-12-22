@@ -1,5 +1,6 @@
 import { MatchListCache } from "./match-list-cache";
 import { SpectatorResponseCache } from "./spectator-response-cache";
+import { spectatorViewAfter } from "./spectator-view";
 import { configuredPrivateDiagnostics } from "./private-diagnostic-config";
 import type { PrivateDiagnosticConsent } from "./private-diagnostic-consent";
 import { isIssueReference, type IssueContext } from "./issue-reporter";
@@ -5571,7 +5572,13 @@ async function routeHttp(
           ? { status: "unchanged" }
           : result.status === "ended"
             ? { status: "ended" }
-            : { status: "active", view: result.view }),
+            : {
+                status: "active",
+                ...spectatorViewAfter(
+                  result.view,
+                  url.searchParams.get("after"),
+                ),
+              }),
       } satisfies ApiSpectatorResponse);
       return;
     }

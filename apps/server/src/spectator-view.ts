@@ -1,11 +1,13 @@
 import { getPlayerView, redactPublicEventForSide } from "@netgrid/engine";
-import type {
-  CardInstanceId,
-  GameState,
-  PlayerView,
-  PublicGameEvent,
-  Side,
-  VisibleCard,
+import {
+  spectatorEventCursor,
+  type ApiSpectatorView,
+  type CardInstanceId,
+  type GameState,
+  type PlayerView,
+  type PublicGameEvent,
+  type Side,
+  type VisibleCard,
 } from "@netgrid/shared";
 
 /**
@@ -113,6 +115,26 @@ export function spectatorEvent(event: PublicGameEvent): PublicGameEvent {
           }
         : {}),
     },
+  };
+}
+
+/**
+ * Leaves out the events a spectator already holds. An unknown cursor, for
+ * example after an undo or a long pause, yields the whole visible chronicle.
+ */
+export function spectatorViewAfter(
+  view: ApiSpectatorView,
+  cursor: string | null,
+): { view: ApiSpectatorView; onlyNewEvents: boolean } {
+  const known = cursor
+    ? view.publicEvents.findIndex(
+        (event) => spectatorEventCursor(event) === cursor,
+      )
+    : -1;
+  if (known < 0) return { view, onlyNewEvents: false };
+  return {
+    view: { ...view, publicEvents: view.publicEvents.slice(known + 1) },
+    onlyNewEvents: true,
   };
 }
 

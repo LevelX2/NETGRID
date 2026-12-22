@@ -1,6 +1,11 @@
 "use client";
 
-import type { ApiSpectatorResponse, ApiSpectatorView } from "@netgrid/shared";
+import {
+  SIDE_PAYLOAD_EVENT_TAIL_LIMIT,
+  spectatorEventCursor,
+  type ApiSpectatorResponse,
+  type ApiSpectatorView,
+} from "@netgrid/shared";
 import { useEffect, useState } from "react";
 
 import { configuredServerHttp } from "../../lib/server-endpoint";
@@ -18,8 +23,14 @@ export function nextSpectatorState(
   current: SpectatorMatchState,
   response: ApiSpectatorResponse,
 ): SpectatorMatchState {
-  if (response.status === "active")
-    return { status: "live", view: response.view };
+  if (response.status === "active") {
+    if (!response.onlyNewEvents) return { status: "live", view: response.view };
+    const publicEvents = [
+      ...(current.view?.publicEvents ?? []),
+      ...response.view.publicEvents,
+    ].slice(-SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
+    return { status: "live", view: { ...response.view, publicEvents } };
+  }
   const status = response.status === "ended" ? "ended" : "live";
   return current.status === status ? current : { ...current, status };
 }
@@ -31,7 +42,13 @@ export function useSpectatorMatch(matchId: string | null): SpectatorMatchState {
   });
 
   useEffect(() => {
-    setState({ status: "loading" });
+    // The cursor of the next request must match the view it is added to.
+    let current: SpectatorMatchState = { status: "loading" };
+    const update = (next: SpectatorMatchState) => {
+      current = next;
+      setState(next);
+    };
+    update(current);
     if (!matchId) return;
     const abort = new AbortController();
     let timer: number | undefined;
@@ -45,25 +62,29 @@ export function useSpectatorMatch(matchId: string | null): SpectatorMatchState {
       running = true;
       let delay = SPECTATOR_POLL_MS;
       try {
+        const query = new URLSearchParams({
+          version,
+          after: spectatorEventCursor(current.view?.publicEvents.at(-1)),
+        });
         const response = await fetch(
-          `${configuredServerHttp()}/api/public/matches/${encodeURIComponent(matchId)}/spectator?version=${encodeURIComponent(version)}`,
+          `${configuredServerHttp()}/api/public/matches/${encodeURIComponent(matchId)}/spectator?${query}`,
           { cache: "no-store", credentials: "include", signal: abort.signal },
         );
         if (response.status === 404) {
           finished = true;
-          setState((current) => ({ ...current, status: "unavailable" }));
+          update({ ...current, status: "unavailable" });
         } else if (!response.ok) {
           throw new Error("spectator_load_failed");
         } else {
           const next = (await response.json()) as ApiSpectatorResponse;
           version = next.version;
           finished = next.status === "ended";
-          setState((current) => nextSpectatorState(current, next));
+          update(nextSpectatorState(current, next));
         }
       } catch {
         if (abort.signal.aborted) return;
         delay = SPECTATOR_RETRY_MS;
-        setState((current) => ({ ...current, status: "interrupted" }));
+        update({ ...current, status: "interrupted" });
       } finally {
         running = false;
       }

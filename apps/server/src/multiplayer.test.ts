@@ -9,6 +9,7 @@ import {
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   RULES_FORMAT_REVISION,
   matchCardPoolFromSelection,
+  spectatorEventCursor,
   type ApiJoinMatchResponse,
   type ApiSpectatorResponse,
   type ApiSidePayload,
@@ -6887,6 +6888,16 @@ describe("MVP 0.2 multiplayer service", () => {
       expect(await repeated.json()).toEqual({
         version: spectator.version,
         status: "unchanged",
+      });
+      const last = spectator.view.publicEvents.at(-1);
+      expect(last).toBeDefined();
+      const following = await fetch(
+        `${baseUrl}/api/public/matches/${publicMatch.matchId}/spectator?${new URLSearchParams({ after: spectatorEventCursor(last) })}`,
+      );
+      expect(await following.json()).toMatchObject({
+        status: "active",
+        onlyNewEvents: true,
+        view: { publicEvents: [] },
       });
 
       const privateResponse = await fetch(
