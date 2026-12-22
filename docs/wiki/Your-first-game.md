@@ -2,6 +2,8 @@
 
 The Runner steals agendas from the Corp. The Corp installs agendas in remote forts, advances them and scores them. In a standard game, the first side to reach seven agenda points wins. Keep an eye on the cards in your hand as well. If the Runner takes more damage than they have cards to discard, the Corp wins.
 
+**Playing online?** Open the [public beta](https://netgrid-game.de/) and click **Register** to create your account without an invitation code. If you already have an account, choose **Sign in**. If the server is full, [wait for a player slot](FAQ-and-troubleshooting.md#what-if-the-beta-server-is-full).
+
 ## Set up a practice game
 
 1. Choose **Human vs AI** and pick **Runner**. The Corp goes first, so you can see what it protects before you act.
@@ -48,6 +50,8 @@ On your next game, switch sides. Try protecting a central fort and saving enough
 
 ## Invite a friend
 
-Choose **Human vs human**, create the game and use **Copy link** to share the private match link with the other player. Check the sides and decks in the lobby. Once both players are ready, the game starts after the countdown. For LAN play, use the [host’s network address](Installation.md#a-home-network).
+Choose **Human vs human**, create the game and use **Copy link** to share the private match link with the other player. On the public beta, your friend can register directly on the same server. Both of you need a player slot to join the game.
+
+Check the sides and decks in the lobby. Once both players are ready, the game starts after the countdown. For LAN play, use the [host’s network address](Installation.md#a-home-network).
 
 [Build a deck](Deck-building.md) · [Watch a game](AI-and-replays.md) · [Contents](Home.md)
