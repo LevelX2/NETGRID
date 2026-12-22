@@ -370,6 +370,8 @@ describe("slot references carried into the real match-start deck payload", () =>
       },
     };
     const chosen = await resolveMatchDeckPair(aiInput);
+    if (!("corpDeckSnapshotId" in chosen))
+      throw new Error("Expected a standard Corp deck reference");
     expect(eligible).toContain(chosen.corpDeckSnapshotId);
     const reordered = await resolveMatchDeckPair({
       ...aiInput,
