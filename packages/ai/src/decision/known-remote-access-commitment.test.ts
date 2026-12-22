@@ -368,7 +368,7 @@ function aiInput(params: {
     eventTail: [],
     legalActions: [],
     difficulty: "normal",
-    seed: "known-remote-access-commitment-test",
+    variationKey: "known-remote-access-commitment-test",
     decisionId: "known-remote-access-commitment-test:1:runner",
     actionNumber: 1,
     profileId: "runner-ai-test",

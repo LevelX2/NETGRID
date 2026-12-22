@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "../../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { describe, expect, it, afterEach } from "vitest";
 import {
@@ -121,7 +122,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
   it.each(["source_removed", "target_changed", "unaffordable", "cost_changed"])(
     "revalidates a paused installed commitment against current facts: %s",
     (condition) => {
-      const checkpoints = JSON.parse(
+      const checkpoints = currentStoredAiInputs(JSON.parse(
         readFileSync(
           new URL(
             "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r7-sp350-g30-preparation.json",
@@ -129,7 +130,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
           ),
           "utf8",
         ),
-      );
+      ));
       const first = checkpoints[0];
       restoreAiRuntimeCheckpoint(
         first.input,
@@ -189,7 +190,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
     },
   );
   it("retains the installed removal goal across the real G30 hand-buffer interruption", () => {
-    const checkpoints = JSON.parse(
+    const checkpoints = currentStoredAiInputs(JSON.parse(
       readFileSync(
         new URL(
           "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r7-sp350-g30-preparation.json",
@@ -197,7 +198,7 @@ describe("SP-350 current Engine post-break trash preparation", () => {
         ),
         "utf8",
       ),
-    );
+    ));
     const first = checkpoints[0];
     restoreAiRuntimeCheckpoint(
       first.input,

@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { withCurrentPrintedLockCompanion } from "./current-printed-lock.test-support";
@@ -14,7 +15,7 @@ import {
 } from "./runtime-checkpoint";
 
 function checkpoint() {
-  const historical = JSON.parse(
+  const historical = currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r17-debt-last-ice.json",
@@ -22,7 +23,7 @@ function checkpoint() {
       ),
       "utf8",
     ),
-  ) as {
+  )) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };

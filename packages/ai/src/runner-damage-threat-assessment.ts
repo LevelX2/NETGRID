@@ -11,7 +11,7 @@ import type {
   AiDecisionInput,
   AiDecisionScoreComponent,
   LegalAction,
-  PublicGameEvent,
+  AiPublicEvent,
   VisibleCard,
 } from "@netgrid/shared";
 import { createAiHintsByCard } from "./ai-hints";
@@ -1212,8 +1212,8 @@ function runnerDamageThreatHandFloor(level: RunnerFlatlineRiskLevel): number {
   }
 }
 
-function mergedHistory(input: AiDecisionInput): PublicGameEvent[] {
-  const byId = new Map<MatchEventId, PublicGameEvent>();
+function mergedHistory(input: AiDecisionInput): AiPublicEvent[] {
+  const byId = new Map<MatchEventId, AiPublicEvent>();
   for (const event of [
     ...(input.playerView.publicEvents ?? []),
     ...(input.eventTail ?? []),
@@ -1226,9 +1226,9 @@ function mergedHistory(input: AiDecisionInput): PublicGameEvent[] {
 }
 
 function findPreviousEventIndex(
-  history: readonly PublicGameEvent[],
+  history: readonly AiPublicEvent[],
   beforeExclusive: number,
-  predicate: (event: PublicGameEvent) => boolean,
+  predicate: (event: AiPublicEvent) => boolean,
 ): number {
   for (
     let index = Math.min(beforeExclusive, history.length) - 1;
@@ -1242,10 +1242,10 @@ function findPreviousEventIndex(
 }
 
 function futureEncounterDamageTrigger(
-  history: readonly PublicGameEvent[],
+  history: readonly AiPublicEvent[],
   afterExclusive: number,
   beforeExclusive: number,
-): PublicGameEvent | undefined {
+): AiPublicEvent | undefined {
   let seenCompletedEncounter = false;
   for (
     let index = Math.min(beforeExclusive, history.length) - 1;
@@ -1288,7 +1288,7 @@ function futureEncounterDamageTrigger(
   return undefined;
 }
 
-function publicEventDamageAmount(event: PublicGameEvent): number {
+function publicEventDamageAmount(event: AiPublicEvent): number {
   const amount = event.publicPayload?.damageAmount;
   return typeof amount === "number" && Number.isFinite(amount)
     ? Math.max(0, amount)
@@ -1296,15 +1296,15 @@ function publicEventDamageAmount(event: PublicGameEvent): number {
 }
 
 type CorpDamageEventEvidence = {
-  resolved: PublicGameEvent[];
-  attempted: PublicGameEvent[];
+  resolved: AiPublicEvent[];
+  attempted: AiPublicEvent[];
 };
 
 function corpDamageEventEvidence(
-  history: readonly PublicGameEvent[],
+  history: readonly AiPublicEvent[],
 ): CorpDamageEventEvidence {
-  const resolved: PublicGameEvent[] = [];
-  const attempted: PublicGameEvent[] = [];
+  const resolved: AiPublicEvent[] = [];
+  const attempted: AiPublicEvent[] = [];
   for (const event of history) {
     if (!publicEventCanBeCorpDamage(event)) continue;
     if (
@@ -1319,7 +1319,7 @@ function corpDamageEventEvidence(
   return { resolved, attempted };
 }
 
-function publicEventCanBeCorpDamage(event: PublicGameEvent): boolean {
+function publicEventCanBeCorpDamage(event: AiPublicEvent): boolean {
   const payload = event.publicPayload ?? {};
   const sourceDefinitionId =
     typeof payload.sourceDefinitionId === "number"
@@ -1381,7 +1381,7 @@ function recentResolvedCorpDamageEvidence(
   input: AiDecisionInput,
   damageEvents: CorpDamageEventEvidence,
 ): {
-  events: PublicGameEvent[];
+  events: AiPublicEvent[];
   turnsSinceLatest?: number;
   legacyStateDistanceSinceLatest?: number;
 } {
@@ -1437,7 +1437,7 @@ type VisibleOpponentDamageSignals = {
 
 function visibleOpponentDamageSignals(
   input: AiDecisionInput,
-  history: readonly PublicGameEvent[],
+  history: readonly AiPublicEvent[],
   damageTypes?: readonly RunnerPreventableDamageType[],
 ): VisibleOpponentDamageSignals {
   const visibleCards = visibleOpponentCards(input);
@@ -1582,7 +1582,7 @@ function activeOpponentCards(input: AiDecisionInput): VisibleCard[] {
   ].filter((card) => card.known !== false);
 }
 
-function publicEventDefinitionIds(event: PublicGameEvent): number[] {
+function publicEventDefinitionIds(event: AiPublicEvent): number[] {
   const payload = event.publicPayload ?? {};
   return [
     payload.sourceDefinitionId,
@@ -1617,7 +1617,7 @@ function actionServerId(action: LegalAction): string | undefined {
   return undefined;
 }
 
-function eventVersion(event: PublicGameEvent): number {
+function eventVersion(event: AiPublicEvent): number {
   return typeof event.stateVersionAfter === "number"
     ? event.stateVersionAfter
     : typeof event.stateVersionBefore === "number"

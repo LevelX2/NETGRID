@@ -4,11 +4,12 @@ import { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
 import { currentCorpTraceStartBoostQuote } from "./actions/corp-trace-start-boost-quote";
 import {
+  type AiPlayerView,
+  type AiPublicEvent,
+  aiVariationKey,
   type AiDecisionInput,
   type AiDifficulty,
   type LegalAction,
-  type PlayerView,
-  type PublicGameEvent,
   type Side,
 } from "@netgrid/shared";
 import { sanitizeCorpRestrictedCreditRouteQuotes } from "./runtime/corp-restricted-credit-quote-input";
@@ -30,15 +31,20 @@ export type BuildAiDecisionInputDtoParams = {
   corpRestrictedCreditRouteQuotes?: AiDecisionInput["corpRestrictedCreditRouteQuotes"];
   matchId?: string;
   side: Side;
-  playerView: PlayerView;
-  eventTail: PublicGameEvent[];
+  playerView: AiPlayerView;
+  eventTail: AiPublicEvent[];
   legalActions: LegalAction[];
   difficulty: AiDifficulty;
-  seed: string;
   decisionId: string;
   actionNumber: number;
   profileId: string;
-};
+} & AiVariationSource;
+
+/** The Engine boundary passes the match seed and only its one-way key enters
+ * the input. A follow-up position reuses the key of its original input. */
+export type AiVariationSource =
+  | { seed: string; variationKey?: never }
+  | { seed?: never; variationKey: string };
 
 export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
   "matchId",
@@ -51,7 +57,7 @@ export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
   "eventTail",
   "legalActions",
   "difficulty",
-  "seed",
+  "variationKey",
   "decisionId",
   "actionNumber",
   "profileId",
@@ -135,7 +141,7 @@ export function buildAiDecisionInputDto(
             sanitizeLegalAction,
           ),
     difficulty: params.difficulty,
-    seed: params.seed,
+    variationKey: params.variationKey ?? aiVariationKey(params.seed),
     decisionId: params.decisionId,
     actionNumber: params.actionNumber,
     profileId: params.profileId,

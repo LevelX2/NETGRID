@@ -95,7 +95,7 @@ function inputWithRemoteRoot(root: VisibleCard[]): AiDecisionInput {
     eventTail: [],
     legalActions: [],
     difficulty: "normal",
-    seed: "ai-feature-server-test",
+    variationKey: "ai-feature-server-test",
     decisionId: "ai-feature-server-test",
     actionNumber: 1,
     profileId: "ai-feature-server-test",

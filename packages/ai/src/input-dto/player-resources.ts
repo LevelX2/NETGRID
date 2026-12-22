@@ -1,5 +1,6 @@
 import { sanitizeRunnerTraceSupportQuote } from "../actions/runner-trace-support-quote";
 import {
+  type AiPlayerView,
   isCardDefinitionId,
   type PlayerView,
   type VisibleRunnerRunQuota,
@@ -36,7 +37,7 @@ function publicCyberPsychosis(status: PlayerView["own"]["runnerCyberPsychosis"])
     : {};
 }
 
-export function validateRunStartCreditPools(view: PlayerView): void {
+export function validateRunStartCreditPools(view: AiPlayerView): void {
   for (const card of [...(view.own.rig ?? []), ...(view.opponent.rig ?? [])]) {
     for (const display of card.counterDisplays ?? []) {
       const pool = display.creditPool;
@@ -60,7 +61,7 @@ export function validateRunStartCreditPools(view: PlayerView): void {
   }
 }
 
-export function validateInstallRezCredits(view: PlayerView): void {
+export function validateInstallRezCredits(view: AiPlayerView): void {
   if (
     view.own.installRezOnlyCredits !== undefined &&
     (view.side !== "corp" ||
@@ -81,7 +82,7 @@ export function validateInstallRezCredits(view: PlayerView): void {
     );
 }
 
-export function validateCorpResources(view: PlayerView) {
+export function validateCorpResources(view: AiPlayerView) {
   const futureCorpClicks = view.own.corpFutureFlexibleClicks;
   if (
     futureCorpClicks !== undefined &&
@@ -117,7 +118,7 @@ export function validateCorpResources(view: PlayerView) {
 }
 
 export function projectPlayers(
-  view: PlayerView,
+  view: AiPlayerView,
   {
     futureCorpClicks,
     creditGainDebt,

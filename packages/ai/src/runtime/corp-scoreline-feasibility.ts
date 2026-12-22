@@ -1,7 +1,7 @@
 import type {
+  AiPlayerView,
   AiDecisionInput,
   LegalAction,
-  PlayerView,
   Side,
   VisibleCard,
 } from "@netgrid/shared";
@@ -36,7 +36,7 @@ export type CorpScorelineFeasibility = {
 
 type CorpScorelineFeasibilityInput = {
   side: Side;
-  playerView: PlayerView;
+  playerView: AiPlayerView;
   legalActions: readonly LegalAction[];
   deckSnapshot?: AiDeckStrategyDeckSnapshot;
 };
@@ -171,7 +171,7 @@ export function corpScorelineActionCanCloseThisTurn(
 }
 
 function actionAdvancesConcreteScoreline(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   action: LegalAction,
 ): boolean {
   if (action.type === "score_agenda" || action.type === "advance_card") {
@@ -185,7 +185,7 @@ function actionAdvancesConcreteScoreline(
 }
 
 function actionCanCloseScorelineThisTurn(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   action: LegalAction,
 ): boolean {
   if (action.type === "score_agenda") return true;
@@ -223,7 +223,7 @@ function actionCanCloseScorelineThisTurn(
 }
 
 function actionIsCurrentlyAffordable(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   action: LegalAction,
 ): boolean {
   return (
@@ -233,7 +233,7 @@ function actionIsCurrentlyAffordable(
 }
 
 function visibleCardForAction(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   action: LegalAction,
 ): VisibleCard | undefined {
   const sourceId = String(action.source);

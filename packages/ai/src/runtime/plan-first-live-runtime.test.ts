@@ -6374,7 +6374,6 @@ describe("authoritative plan-first live runtime", () => {
           type: "start_run",
           stateVersionBefore: 1,
           stateVersionAfter: 2,
-          stateHashAfter: "fnv1a:start-vacuum-run",
           visibilityClass: "private_to_side",
           publicPayload: {
             actor: "runner",
@@ -6486,7 +6485,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "break_subroutine",
         stateVersionBefore: 2,
         stateVersionAfter: 3,
-        stateHashAfter: "fnv1a:blink-break-attempt",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",
@@ -6568,7 +6566,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "continue_run",
         stateVersionBefore: 3,
         stateVersionAfter: 4,
-        stateHashAfter: "fnv1a:vacuum-link-choice",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",
@@ -6617,7 +6614,6 @@ describe("authoritative plan-first live runtime", () => {
             type: actionType,
             stateVersionBefore: index,
             stateVersionAfter: index + 1,
-            stateHashAfter: `fnv1a:delayed-${index}`,
             visibilityClass: "public",
             publicPayload: {
               actor,
@@ -6835,7 +6831,7 @@ describe("authoritative plan-first live runtime", () => {
       eventTail: input.eventTail,
       legalActions: input.legalActions,
       difficulty: input.difficulty,
-      seed: input.seed,
+      variationKey: input.variationKey,
       decisionId: input.decisionId,
       actionNumber: input.actionNumber,
       profileId: input.profileId,
@@ -8042,7 +8038,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 1,
         stateVersionAfter: 2,
         turnSerial: 1,
-        stateHashAfter: "fnv1a:broker-1-loaded",
         publicPayload: {
           actor: "runner",
           actionType: "activated_card_ability",
@@ -11626,7 +11621,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "mandatory_draw",
         stateVersionBefore: 8,
         stateVersionAfter: 9,
-        stateHashAfter: "hash",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "corp",
@@ -14182,7 +14176,6 @@ describe("authoritative plan-first live runtime", () => {
       type: "mandatory_draw",
       stateVersionBefore: 0,
       stateVersionAfter: 1,
-      stateHashAfter: "fnv1a:terminal-extra-draw",
       publicPayload: {
         actor: "corp",
         actionType: "mandatory_draw",
@@ -14332,7 +14325,7 @@ describe("authoritative plan-first live runtime", () => {
     );
     const openingInput = (seed: string) => {
       const input = aiInput("corp", [installAgenda, accounts]);
-      input.seed = seed;
+      input.variationKey = seed;
       input.playerView.turnSerial = 2;
       input.playerView.own.credits = 5;
       input.playerView.own.clicks = 3;
@@ -14504,7 +14497,7 @@ describe("authoritative plan-first live runtime", () => {
       },
     );
     const input = aiInput("corp", [installAgenda, accounts]);
-    input.seed = "opening-seed-0";
+    input.variationKey = "opening-seed-0";
     input.playerView.turnSerial = 2;
     input.playerView.own.credits = 5;
     input.playerView.own.clicks = 3;
@@ -16147,7 +16140,6 @@ describe("authoritative plan-first live runtime", () => {
       stateVersionBefore: input.playerView.stateVersion - 1,
       stateVersionAfter: input.playerView.stateVersion,
       turnSerial: 12,
-      stateHashAfter: "fnv1a:current-turn-option-draw",
       visibilityClass: "private_to_side",
       publicPayload: { actor: "runner", actionType: "draw_card" },
     });
@@ -16169,7 +16161,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: input.playerView.stateVersion + index,
         stateVersionAfter: input.playerView.stateVersion + index + 1,
         turnSerial: 12,
-        stateHashAfter: `fnv1a:current-turn-liquidity-${index}`,
         visibilityClass: "private_to_side",
         publicPayload: { actor: "runner", actionType: "gain_credit" },
       });
@@ -16244,7 +16235,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 3,
         stateVersionAfter: 4,
         turnSerial: 10,
-        stateHashAfter: "fnv1a:mixed-liquidity-install",
         visibilityClass: "public" as const,
         publicPayload: {
           actor: "runner" as const,
@@ -16930,7 +16920,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "automatic_effects_resolved",
         stateVersionBefore: 1,
         stateVersionAfter: 2,
-        stateHashAfter: "fnv1a:conference-first-payout",
         visibilityClass: "public",
         publicPayload: {
           resolvedEffects: [
@@ -17028,7 +17017,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "automatic_effects_resolved",
         stateVersionBefore: 1,
         stateVersionAfter: 2,
-        stateHashAfter: "fnv1a:conference-amortized",
         visibilityClass: "public",
         publicPayload: {
           resolvedEffects: [0, 1].map((effectId) => ({
@@ -17284,7 +17272,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 8,
         stateVersionAfter: 9,
         turnSerial: 11,
-        stateHashAfter: "fnv1a:ordinary-rd-run",
         publicPayload: {
           actor: "runner",
           actionType: "start_run",
@@ -17297,7 +17284,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 9,
         stateVersionAfter: 10,
         turnSerial: 11,
-        stateHashAfter: "fnv1a:ordinary-rd-access",
         publicPayload: {
           actor: "runner",
           actionType: "access_card",
@@ -19408,7 +19394,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 8,
         stateVersionAfter: 9,
         turnSerial: 3,
-        stateHashAfter: "fnv1a:corp-score-repeated-remote",
         publicPayload: {
           actor: "corp",
           actionType: "score_agenda",
@@ -19514,7 +19499,6 @@ describe("authoritative plan-first live runtime", () => {
           stateVersionBefore: 8,
           stateVersionAfter: 9,
           turnSerial: 3,
-          stateHashAfter: "fnv1a:corp-score-affordable-matchpoint-remote",
           publicPayload: {
             actor: "corp",
             actionType: "score_agenda",
@@ -21864,7 +21848,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 20,
         stateVersionAfter: 21,
         turnSerial: 9,
-        stateHashAfter: "fnv1a:hq-run-start-no-access",
         visibilityClass: "public",
         publicPayload: {
           actor: "runner",
@@ -21878,7 +21861,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 21,
         stateVersionAfter: 22,
         turnSerial: 9,
-        stateHashAfter: "fnv1a:hq-run-jack-out",
         visibilityClass: "public",
         publicPayload: { actor: "runner", actionType: "jack_out" },
       },
@@ -21905,7 +21887,6 @@ describe("authoritative plan-first live runtime", () => {
       stateVersionBefore: 22,
       stateVersionAfter: 23,
       turnSerial: 9,
-      stateHashAfter: "fnv1a:hq-run-development-credit",
       visibilityClass: "public",
       publicPayload: { actor: "runner", actionType: "gain_credit" },
     });
@@ -21941,7 +21922,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 18,
         stateVersionAfter: 19,
         turnSerial: 9,
-        stateHashAfter: "fnv1a:hq-run-start",
         visibilityClass: "public",
         publicPayload: {
           actor: "runner",
@@ -21955,7 +21935,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 19,
         stateVersionAfter: 21,
         turnSerial: 9,
-        stateHashAfter: "fnv1a:hq-access",
         visibilityClass: "hidden_info_barrier",
         publicPayload: {
           actor: "runner",
@@ -21969,7 +21948,7 @@ describe("authoritative plan-first live runtime", () => {
       eventTail: accessed.eventTail,
       legalActions: accessed.legalActions,
       difficulty: accessed.difficulty,
-      seed: accessed.seed,
+      variationKey: accessed.variationKey,
       decisionId: accessed.decisionId,
       actionNumber: accessed.actionNumber,
       profileId: accessed.profileId,
@@ -22054,7 +22033,6 @@ describe("authoritative plan-first live runtime", () => {
       stateVersionBefore: 22,
       stateVersionAfter: 23,
       turnSerial: 9,
-      stateHashAfter: "fnv1a:corp-draw",
       visibilityClass: "private_to_side",
       publicPayload: {
         actor: "corp",
@@ -22123,7 +22101,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 28,
         stateVersionAfter: 29,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:hq-run-start",
         visibilityClass: "public",
         publicPayload: {
           actor: "runner",
@@ -22137,7 +22114,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 30,
         stateVersionAfter: 31,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:hq-access",
         visibilityClass: "hidden_info_barrier",
         publicPayload: {
           actor: "runner",
@@ -22180,7 +22156,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 31,
         stateVersionAfter: 32,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-run-start",
         visibilityClass: "public",
         publicPayload: {
           actor: "runner",
@@ -22194,7 +22169,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 32,
         stateVersionAfter: 33,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-access-1",
         visibilityClass: "hidden_info_barrier",
         publicPayload: {
           actor: "runner",
@@ -22207,7 +22181,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 33,
         stateVersionAfter: 34,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-access-2",
         visibilityClass: "hidden_info_barrier",
         publicPayload: {
           actor: "runner",
@@ -22220,7 +22193,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 34,
         stateVersionAfter: 35,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-decline-trash",
         visibilityClass: "public",
         publicPayload: {
           actor: "runner",
@@ -22247,7 +22219,6 @@ describe("authoritative plan-first live runtime", () => {
       stateVersionBefore: 36,
       stateVersionAfter: 37,
       turnSerial: 12,
-      stateHashAfter: "fnv1a:rd-trash",
       visibilityClass: "hidden_info_barrier",
       publicPayload: {
         actor: "runner",
@@ -22274,7 +22245,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 31,
         stateVersionAfter: 32,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-multiaccess-run-start",
         visibilityClass: "public",
         publicPayload: {
           actor: "runner",
@@ -22288,7 +22258,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 32,
         stateVersionAfter: 33,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-multiaccess-access-1",
         visibilityClass: "hidden_info_barrier",
         publicPayload: {
           actor: "runner",
@@ -22301,7 +22270,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 33,
         stateVersionAfter: 34,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-multiaccess-steal",
         visibilityClass: "hidden_info_barrier",
         publicPayload: {
           actor: "runner",
@@ -22314,7 +22282,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 34,
         stateVersionAfter: 35,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-multiaccess-access-2",
         visibilityClass: "hidden_info_barrier",
         publicPayload: {
           actor: "runner",
@@ -22342,7 +22309,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 36,
         stateVersionAfter: 37,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-later-run-start",
         visibilityClass: "public",
         publicPayload: {
           actor: "runner",
@@ -22356,7 +22322,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 37,
         stateVersionAfter: 38,
         turnSerial: 12,
-        stateHashAfter: "fnv1a:rd-later-access",
         visibilityClass: "hidden_info_barrier",
         publicPayload: {
           actor: "runner",
@@ -22923,7 +22888,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "start_run",
         stateVersionBefore: 17,
         stateVersionAfter: 18,
-        stateHashAfter: "fnv1a:run-start",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",
@@ -22935,7 +22899,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "continue_run",
         stateVersionBefore: 18,
         stateVersionAfter: 19,
-        stateHashAfter: "fnv1a:fatal-attractor-fired",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",
@@ -23162,7 +23125,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "end_turn",
         stateVersionBefore: 16,
         stateVersionAfter: 17,
-        stateHashAfter: "fnv1a:corp-turn-ended",
         visibilityClass: "private_to_side",
         publicPayload: { actor: "corp", actionType: "end_turn" },
       },
@@ -23171,7 +23133,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "start_run",
         stateVersionBefore: 17,
         stateVersionAfter: 18,
-        stateHashAfter: "fnv1a:run-start",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",
@@ -23184,7 +23145,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "continue_run",
         stateVersionBefore: 18,
         stateVersionAfter: 19,
-        stateHashAfter: "fnv1a:fatal-attractor-fired",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",
@@ -23209,7 +23169,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "jack_out",
         stateVersionBefore: 19,
         stateVersionAfter: 20,
-        stateHashAfter: "fnv1a:safety-abort",
         visibilityClass: "private_to_side",
         publicPayload: { actor: "runner", actionType: "jack_out" },
       },
@@ -23265,7 +23224,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 20,
         stateVersionAfter: 21,
         turnSerial: 9,
-        stateHashAfter: "fnv1a:remote-run-start-no-access",
         visibilityClass: "public",
         publicPayload: {
           actor: "runner",
@@ -23279,7 +23237,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 21,
         stateVersionAfter: 22,
         turnSerial: 9,
-        stateHashAfter: "fnv1a:remote-run-jack-out",
         visibilityClass: "public",
         publicPayload: { actor: "runner", actionType: "jack_out" },
       },
@@ -23378,7 +23335,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "start_run",
         stateVersionBefore: 17,
         stateVersionAfter: 18,
-        stateHashAfter: "fnv1a:run-start",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",
@@ -23391,7 +23347,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "continue_run",
         stateVersionBefore: 18,
         stateVersionAfter: 19,
-        stateHashAfter: "fnv1a:fatal-attractor-fired",
         visibilityClass: "private_to_side",
         publicPayload: {
           actor: "runner",
@@ -23404,7 +23359,6 @@ describe("authoritative plan-first live runtime", () => {
         type: "jack_out",
         stateVersionBefore: 19,
         stateVersionAfter: 20,
-        stateHashAfter: "fnv1a:safety-abort",
         visibilityClass: "private_to_side",
         publicPayload: { actor: "runner", actionType: "jack_out" },
       },
@@ -24964,7 +24918,7 @@ describe("authoritative plan-first live runtime", () => {
       eventTail: input.eventTail,
       legalActions: input.legalActions,
       difficulty: input.difficulty,
-      seed: input.seed,
+      variationKey: input.variationKey,
       decisionId: input.decisionId,
       actionNumber: input.actionNumber,
       profileId: input.profileId,
@@ -26368,7 +26322,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: afterDraw.playerView.stateVersion - 1,
         stateVersionAfter: afterDraw.playerView.stateVersion,
         turnSerial: currentTurnSerial,
-        stateHashAfter: "fnv1a:runner-concrete-coverage-draw-turn-7",
         publicPayload: {
           actor: "runner",
           actionType: "draw_card",
@@ -27329,7 +27282,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: 8,
         stateVersionAfter: 9,
         turnSerial: 3,
-        stateHashAfter: "fnv1a:corp-score-remote-1",
         publicPayload: {
           actor: "corp",
           actionType: "score_agenda",
@@ -27680,7 +27632,6 @@ describe("authoritative plan-first live runtime", () => {
         stateVersionBefore: afterDraw.playerView.stateVersion - 1,
         stateVersionAfter: afterDraw.playerView.stateVersion,
         turnSerial: 7,
-        stateHashAfter: "fnv1a:runner-basic-draw-turn-7",
         publicPayload: {
           actor: "runner",
           actionType: "draw_card",
@@ -28714,7 +28665,7 @@ describe("plan-bound approach-ICE information continuation", () => {
         eventTail: input.eventTail,
         legalActions: input.legalActions,
         difficulty: input.difficulty,
-        seed: input.seed,
+        variationKey: input.variationKey,
         decisionId: input.decisionId,
         actionNumber: input.actionNumber,
         profileId: input.profileId,
@@ -28733,7 +28684,6 @@ describe("plan-bound approach-ICE information continuation", () => {
                 type: "play_event",
                 stateVersionBefore: 78,
                 stateVersionAfter: 79,
-                stateHashAfter: "fnv1a:inside-job-run",
                 visibilityClass: "hidden_info_barrier",
                 publicPayload: {
                   actor: "runner",
@@ -28748,7 +28698,6 @@ describe("plan-bound approach-ICE information continuation", () => {
                   type: "continue_run",
                   stateVersionBefore: 77,
                   stateVersionAfter: 78,
-                  stateHashAfter: "fnv1a:continue-run",
                   visibilityClass: "hidden_info_barrier",
                   publicPayload: {
                     actor: "runner",
@@ -28760,7 +28709,6 @@ describe("plan-bound approach-ICE information continuation", () => {
                   type: "decline_rez",
                   stateVersionBefore: 78,
                   stateVersionAfter: 79,
-                  stateHashAfter: "fnv1a:decline-rez",
                   visibilityClass: "hidden_info_barrier",
                   publicPayload: {
                     actor: "corp",

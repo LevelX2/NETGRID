@@ -5,7 +5,7 @@ import {
   getPlayerView,
 } from "@netgrid/engine";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
-import type { AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
+import type { PlayerView, AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
 import { incomeOutcomes } from "./corp-draw-income-outcomes";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { assertAiInputIsSideSafe } from "./side-safe-input";
@@ -173,7 +173,7 @@ export function ordinaryDrawSamples(
   }
   function position(
     next: GameState,
-    playerView: AiDecisionInput["playerView"],
+    playerView: PlayerView,
     offset: 1 | 2,
   ) {
     const fresh = buildAiDecisionInputDto({
@@ -183,7 +183,7 @@ export function ordinaryDrawSamples(
       eventTail: playerView.publicEvents,
       matchId: next.matchId,
       difficulty: input.difficulty,
-      seed: input.seed,
+      variationKey: input.variationKey,
       decisionId:
         input.decisionId + (offset === 1 ? ":draw-case" : ":draw-credit"),
       actionNumber: input.actionNumber + offset,

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import setAsideProgramTrashChoiceJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-selfplay-128-01-set-aside-program-trash-choice-d121.json";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { programTrashPosition } from "./program-trash-position.test-support";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { programTrashCoverageLosses } from "../../corp/defense/program-trash-coverage";
@@ -15,9 +16,9 @@ afterEach(resetResidentPlanPortfolioMemory);
 describe("selfplay cycle 128 decision checkpoints", () => {
   function quotedChoice() {
     const position = programTrashPosition(
-      structuredClone(
+      currentStoredAiInputs(
         setAsideProgramTrashChoiceJson.input,
-      ) as AiDecisionInputWithDeckCapabilities,
+      ) as unknown as AiDecisionInputWithDeckCapabilities,
     );
     const choice = position.input.playerView.pendingChoice!;
     const targets = choice.options

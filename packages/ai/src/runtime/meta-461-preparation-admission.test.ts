@@ -101,7 +101,6 @@ describe("real preparation admission in meta 461", () => {
         type: "access_card",
         stateVersionBefore: funded.playerView.stateVersion - 1,
         stateVersionAfter: funded.playerView.stateVersion,
-        stateHashAfter: "synthetic-known-hq-access",
         publicPayload: {
           actor: "runner",
           actionType: "access_card",

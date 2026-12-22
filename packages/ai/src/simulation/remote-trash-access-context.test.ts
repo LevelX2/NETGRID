@@ -174,7 +174,7 @@ function runnerAccessInput(params: {
     eventTail: [],
     legalActions: params.legalActions,
     difficulty: "normal",
-    seed: "remote-trash-access-context-test",
+    variationKey: "remote-trash-access-context-test",
     decisionId: "remote-trash-access-context-test:runner",
     actionNumber: 1,
     profileId: "runner-ai-test",

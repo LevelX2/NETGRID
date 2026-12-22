@@ -130,7 +130,7 @@ function aiInput(legalActions: LegalAction[]): AiDecisionInput {
     eventTail: [],
     legalActions,
     difficulty: "normal",
-    seed: "ai-replay-portable-fixture",
+    variationKey: "ai-replay-portable-fixture",
     decisionId: "ai-replay-portable-fixture",
     actionNumber: 13,
     profileId: "runner-ai-replay-portable-fixture",

@@ -1,8 +1,8 @@
 import { allVisibleServerCards } from "../runtime/visible-server-cards";
-import type { PlayerView, VisibleCard } from "@netgrid/shared";
+import type { AiPlayerView, VisibleCard } from "@netgrid/shared";
 
 export function visibleCardByInstanceId(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   instanceId: string,
 ): VisibleCard | undefined {
   const ownCards = [

@@ -46,7 +46,7 @@ function setup(signals: RunnerResourceLifecycleSignal[]) {
       playerView: { ...playerView("runner", []), stateVersion: 10 },
       eventTail: [],
       difficulty: "normal",
-      seed: "resource-lifecycle-funding-test",
+      variationKey: "resource-lifecycle-funding-test",
       decisionId: "resource-lifecycle-funding-test",
       actionNumber: 1,
       profileId: "resource-lifecycle-funding-test",

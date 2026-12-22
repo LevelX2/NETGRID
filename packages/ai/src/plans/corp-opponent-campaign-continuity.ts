@@ -1,7 +1,7 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
-import type { AiDecisionInput, PublicGameEvent } from "@netgrid/shared";
+import type { AiDecisionInput, AiPublicEvent } from "@netgrid/shared";
 import { PlanResolutionFailure } from "./plan-resolution-failure";
 import {
   agendaCampaignIdentity,
@@ -230,7 +230,7 @@ export function recentlyCompromisedCorpRemoteIds(
 
 function reconcileCampaign(
   input: AiDecisionInput,
-  publicEvents: readonly PublicGameEvent[],
+  publicEvents: readonly AiPublicEvent[],
   descriptor: CorpCampaignDescriptor | undefined,
   previous: ResidentCorpCampaign | undefined,
   currentDescriptors: readonly CorpCampaignDescriptor[],
@@ -523,7 +523,7 @@ function reactionTransitionForOutcome(
 }
 
 function publicOutcomesForCampaign(
-  publicEvents: readonly PublicGameEvent[],
+  publicEvents: readonly AiPublicEvent[],
   campaign: ResidentCorpCampaign,
   afterStateVersion: number,
   stateVersion: number,
@@ -537,7 +537,7 @@ function publicOutcomesForCampaign(
 }
 
 function outcomesForEvent(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   campaign: ResidentCorpCampaign,
 ): ResidentCorpCampaignPublicOutcome[] {
   const payload = event.publicPayload;
@@ -733,7 +733,7 @@ function outcomesForEvent(
   return outcomes;
 }
 
-function publicRemoteAccessTarget(event: PublicGameEvent): string | undefined {
+function publicRemoteAccessTarget(event: AiPublicEvent): string | undefined {
   const payload = event.publicPayload;
   if (!isPublicAccessEvent(event)) return undefined;
   const serverId = firstString(
@@ -746,7 +746,7 @@ function publicRemoteAccessTarget(event: PublicGameEvent): string | undefined {
   return isRemoteServerId(serverId) ? serverId : undefined;
 }
 
-function isPublicAccessEvent(event: PublicGameEvent): boolean {
+function isPublicAccessEvent(event: AiPublicEvent): boolean {
   const payload = event.publicPayload;
   const actionType =
     typeof payload.actionType === "string" ? payload.actionType : event.type;
@@ -905,8 +905,8 @@ function uniqueOutcomes(
   );
 }
 
-function uniquePublicEvents(input: AiDecisionInput): PublicGameEvent[] {
-  const byId = new Map<MatchEventId, PublicGameEvent>();
+function uniquePublicEvents(input: AiDecisionInput): AiPublicEvent[] {
+  const byId = new Map<MatchEventId, AiPublicEvent>();
   for (const event of [...input.playerView.publicEvents, ...input.eventTail]) {
     byId.set(event.eventId, event);
   }
@@ -914,8 +914,8 @@ function uniquePublicEvents(input: AiDecisionInput): PublicGameEvent[] {
 }
 
 function comparePublicEvents(
-  left: PublicGameEvent,
-  right: PublicGameEvent,
+  left: AiPublicEvent,
+  right: AiPublicEvent,
 ): number {
   return (
     left.stateVersionAfter - right.stateVersionAfter ||

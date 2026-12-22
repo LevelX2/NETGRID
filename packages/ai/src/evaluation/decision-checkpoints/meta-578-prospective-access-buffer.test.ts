@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -16,7 +17,7 @@ import {
 
 afterEach(resetResidentPlanPortfolioMemory);
 function checkpoint() {
-  const cp = JSON.parse(
+  const cp = currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta578-r2-g35-prospective-access.json",
@@ -24,7 +25,7 @@ function checkpoint() {
       ),
       "utf8",
     ),
-  ) as {
+  )) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;

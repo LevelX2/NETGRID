@@ -467,7 +467,7 @@ function goldenInput(params: {
     eventTail: params.eventTail ?? [],
     legalActions,
     difficulty: "normal",
-    seed: "runner-golden-deck-debug-test",
+    variationKey: "runner-golden-deck-debug-test",
     decisionId: `runner-golden-deck-debug-test:${view.stateVersion}:runner`,
     actionNumber: view.stateVersion,
     profileId: "runner-golden-deck-debug-test",

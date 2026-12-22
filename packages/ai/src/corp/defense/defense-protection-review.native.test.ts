@@ -7,7 +7,7 @@ import {
   hashState,
   replayEvents,
 } from "@netgrid/engine";
-import type { GameState, LegalAction } from "@netgrid/shared";
+import type { GameState, LegalAction, PlayerView } from "@netgrid/shared";
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { expect, it } from "vitest";
 import {
@@ -157,7 +157,7 @@ it.each([
     expect(
       getPlayerView(running, "runner", { includeCorpRemotePlanning: true }).run,
     ).not.toHaveProperty("corpKnownAgendaStealCreditCeiling");
-    expect(buildMatchPlayerOffer(nativeInput.playerView).run).not.toHaveProperty(
+    expect(buildMatchPlayerOffer(nativeInput.playerView as PlayerView).run).not.toHaveProperty(
       "corpKnownAgendaStealCreditCeiling",
     );
     const rez = input.legalActions.find((action) => action.type === "rez_ice");

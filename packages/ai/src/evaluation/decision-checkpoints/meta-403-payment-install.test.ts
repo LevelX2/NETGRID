@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { bindCurrentFortIceTrashQuotes } from "../../test-fixtures/current-fort-ice-trash-quote.test-support";
@@ -21,7 +22,7 @@ import {
 } from "./runtime-checkpoint";
 
 function fixture(index = 0) {
-  const fixture = structuredClone(sequence[index]) as unknown as {
+  const fixture = currentStoredAiInputs(sequence[index]) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };

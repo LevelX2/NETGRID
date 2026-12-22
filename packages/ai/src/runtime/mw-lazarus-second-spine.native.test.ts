@@ -5,7 +5,7 @@ import {
   hashState,
   validateGameState,
 } from "@netgrid/engine";
-import type { GameState } from "@netgrid/shared";
+import type { GameState, PlayerView } from "@netgrid/shared";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
@@ -76,7 +76,7 @@ it("Lazarus IX spends a native counter on the chosen installed program and accou
   expect(
     buildAiDecisionInputDto(view).playerView.pendingChoice?.options,
   ).toEqual(options);
-  expect(JSON.stringify(buildMatchPlayerOffer(view.playerView))).not.toContain(
+  expect(JSON.stringify(buildMatchPlayerOffer(view.playerView as PlayerView))).not.toContain(
     "runnerTrashPreventionQuote",
   );
   const targetChoice = apply(pending, action, result.selectedChoices);

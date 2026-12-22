@@ -1,4 +1,4 @@
-import type { LegalAction, PlayerView, VisibleCard } from "@netgrid/shared";
+import type { AiPlayerView, LegalAction, PlayerView, VisibleCard } from "@netgrid/shared";
 import { assessVisibleRunnerServerPath } from "../run-analysis/visible-run-server-path";
 import { cardProvidesBreakerCoverage } from "./tactical-plan-breaker-cards";
 import { coverageKindForAssessment } from "./tactical-plan-coverage-kinds";
@@ -6,7 +6,7 @@ import type { RequiredCapabilityKind } from "./tactical-plan-contract-types";
 import { visibleCardByInstanceId } from "./tactical-plan-visible-cards";
 
 export function missingBreakerCoverageKind(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   serverId: string,
 ): RequiredCapabilityKind {
   const server = playerView.servers.find(
@@ -98,7 +98,7 @@ export function isBreakerInstallAction(
 }
 
 export function runnerHandBreakerForCoverage(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   requiredCoverage: RequiredCapabilityKind,
 ): VisibleCard | undefined {
   return playerView.own.gripOrHq.find(

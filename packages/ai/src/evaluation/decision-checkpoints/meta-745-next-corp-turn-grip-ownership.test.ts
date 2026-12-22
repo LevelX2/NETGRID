@@ -1,13 +1,14 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
-import p926ExposeGrip from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g31-expose-grip.json";
+import storedP926ExposeGrip from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g31-expose-grip.json";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { cardInstanceIdForCopy } from "../../../../engine/src/game/state/card-instance-id";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
-import jettison from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p745-g18-d72.json";
-import bypass from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p745-g31-d61.json";
-import search from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p745-g39-d69.json";
-import boundSearch from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p746-g31-d20.json";
+import storedJettison from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p745-g18-d72.json";
+import storedBypass from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p745-g31-d61.json";
+import storedSearch from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p745-g39-d69.json";
+import storedBoundSearch from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p746-g31-d20.json";
 import { afterEach, expect, it } from "vitest";
 import type { LegalAction } from "@netgrid/shared";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
@@ -21,6 +22,12 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const p926ExposeGrip = currentStoredAiInputs(storedP926ExposeGrip);
+const jettison = currentStoredAiInputs(storedJettison);
+const bypass = currentStoredAiInputs(storedBypass);
+const search = currentStoredAiInputs(storedSearch);
+const boundSearch = currentStoredAiInputs(storedBoundSearch);
 
 afterEach(resetResidentPlanPortfolioMemory);
 

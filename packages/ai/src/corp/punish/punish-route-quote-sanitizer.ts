@@ -1,5 +1,6 @@
 import { parseCanonicalCapabilityId } from "@netgrid/cards/planning";
 import {
+  type AiPlayerView,
   CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
   isCanonicalCapabilityId,
   isCardDefinitionId,
@@ -8,11 +9,10 @@ import {
   type CorpPunishRouteQuote,
   type CorpPunishRouteQuoteSet,
   type LegalAction,
-  type PlayerView,
 } from "@netgrid/shared";
 
 export function sanitizeCurrentCorpPunishQuoteSet(
-  view: PlayerView,
+  view: AiPlayerView,
   sanitizeLegalAction: (action: LegalAction) => LegalAction,
 ): CorpPunishRouteQuoteSet | undefined {
   const quoteSet = view.corpPunishRouteQuoteSet;
@@ -270,7 +270,7 @@ function projectHardwareTrash(
 function validCorpPunishRouteQuote(
   route: CorpPunishRouteQuote,
   quoteSet: CorpPunishRouteQuoteSet,
-  view: PlayerView,
+  view: AiPlayerView,
 ): boolean {
   if (
     route.schemaVersion !== CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION ||
@@ -471,7 +471,7 @@ function validCompleteState(
 function validOrderedPunishSteps(
   route: CorpPunishRouteQuote,
   quoteSet: CorpPunishRouteQuoteSet,
-  view: PlayerView,
+  view: AiPlayerView,
 ): boolean {
   if (
     !uniqueNonblankStrings(route.steps.map((step) => step.stepId)) ||
@@ -541,7 +541,7 @@ function validOrderedPunishSteps(
 
 function validHardwareTrashProjection(
   step: CorpPunishRouteQuote["steps"][number],
-  view: PlayerView,
+  view: AiPlayerView,
 ): boolean {
   const projection = step.hardwareTrashProjection;
   if (step.kind !== "hardware_trash") return projection === undefined;
@@ -676,7 +676,7 @@ function validTagTrigger(
 function validResponsePaymentEnvelope(
   route: CorpPunishRouteQuote,
   quoteSet: CorpPunishRouteQuoteSet,
-  view: PlayerView,
+  view: AiPlayerView,
 ): boolean {
   const envelope = route.responsePaymentEnvelope;
   return (

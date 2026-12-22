@@ -236,6 +236,7 @@ export {
   type PublicIceMeasurementChange,
   type PublicCreditGainWindow,
   type PublicEventPayload,
+  type AiPublicEvent,
   type PublicGameEvent,
   type GameEvent,
   type GameJournalEvent,
@@ -497,6 +498,7 @@ export {
 export type { InstalledBreakerCounterSource } from "./installed-breaker-counter-source";
 export * from "./random-purpose";
 export * from "./random-algorithm";
+export { aiVariationKey } from "./ai-variation-key";
 export {
   CORP_RESTRICTED_CREDIT_ROUTE_QUOTE_VERSION,
   type CorpRestrictedCreditConsumer,
@@ -737,7 +739,11 @@ export type {
 
 export type { RunnerTrashPreventionQuote } from "./runner-trash-prevention-quote";
 
-export type { AiDecisionInput, AiDecision } from "./ai-decision";
+export type {
+  AiDecisionInput,
+  AiDecision,
+  AiPlayerView,
+} from "./ai-decision";
 export {
   AI_DECISION_DEBUG_SCHEMA_VERSION,
   AI_DECISION_DEBUG_REPLAY_FIELDS,

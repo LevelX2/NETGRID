@@ -7,7 +7,7 @@ import {
   replayEvents,
   validateGameState,
 } from "@netgrid/engine";
-import { DEMO_DECKS, type GameState, type LegalAction } from "@netgrid/shared";
+import { DEMO_DECKS, type AiPlayerView, type GameState, type LegalAction } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { cardSpec as venice } from "../../../cards/src/specs/proteus/onr_proteus_007_project-venice.card-spec";
 import { cardSpec as dataWall } from "../../../cards/src/specs/originalset-v1/onr_v1_238_data-wall-2-0.card-spec";
@@ -74,7 +74,7 @@ function fixture(credits: number, rezzed: boolean) {
   return state;
 }
 
-function location(view: ReturnType<typeof getPlayerView>, agenda: string) {
+function location(view: AiPlayerView, agenda: string) {
   return {
     hq: view.own.gripOrHq.some((card) => card.instanceId === agenda),
     fort: view.servers

@@ -957,7 +957,7 @@ function aiInput(params: {
     eventTail: params.publicEvents ?? [],
     legalActions,
     difficulty: "normal",
-    seed: "known-central-hq-knownness-test",
+    variationKey: "known-central-hq-knownness-test",
     decisionId: "known-central-hq-knownness-test:runner",
     actionNumber: 1,
     profileId: "runner-ai-test",

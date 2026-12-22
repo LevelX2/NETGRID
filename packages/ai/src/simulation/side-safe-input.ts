@@ -1,5 +1,8 @@
 import type { AiDecisionInput } from "@netgrid/shared";
-import { FORBIDDEN_AI_INPUT_FIELDS } from "../runtime/ai-decision-input";
+import {
+  FORBIDDEN_AI_INPUT_FIELDS,
+  FORBIDDEN_AI_INPUT_KEYS,
+} from "../runtime/ai-decision-input";
 
 const SIDE_SAFE_AI_INPUT_MARKERS = new Set(
   FORBIDDEN_AI_INPUT_FIELDS.map((field) => field.toLowerCase()),
@@ -63,6 +66,7 @@ function sideSafeInputContainsForbiddenMarker(
     }
 
     for (const key of Object.keys(value)) {
+      if (FORBIDDEN_AI_INPUT_KEYS.includes(key)) return true;
       if (stringContainsForbiddenMarker(key)) return true;
       const entry = (value as Record<string, unknown>)[key];
       if (

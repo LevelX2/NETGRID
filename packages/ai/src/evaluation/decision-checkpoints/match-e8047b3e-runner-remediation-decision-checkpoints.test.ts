@@ -1,12 +1,13 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
-import shellDuplicateJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d40-replay.json";
-import shellAccelerationJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d63-replay.json";
-import conferenceHoldJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d72-replay.json";
-import encounterBudgetJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d78-replay.json";
-import lethalTraceJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d95-replay.json";
+import storedShellDuplicateJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d40-replay.json";
+import storedShellAccelerationJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d63-replay.json";
+import storedConferenceHoldJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d72-replay.json";
+import storedEncounterBudgetJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d78-replay.json";
+import storedLethalTraceJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e8047b3e-d95-replay.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -16,6 +17,12 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const shellDuplicateJson = currentStoredAiInputs(storedShellDuplicateJson);
+const shellAccelerationJson = currentStoredAiInputs(storedShellAccelerationJson);
+const conferenceHoldJson = currentStoredAiInputs(storedConferenceHoldJson);
+const encounterBudgetJson = currentStoredAiInputs(storedEncounterBudgetJson);
+const lethalTraceJson = currentStoredAiInputs(storedLethalTraceJson);
 
 type ReconstructedRunnerDecisionCapture = {
   schemaVersion: "netgrid-ai-decision-checkpoint-replay-v1";
@@ -139,7 +146,7 @@ describe("match e8047b3e Runner remediation checkpoints", () => {
   });
 
   it("rejects the old Neon Guillotine capture without Classic Link deltas", () => {
-    const capture = structuredClone<unknown>(
+    const capture = currentStoredAiInputs<unknown>(
       lethalTraceJson,
     ) as ReconstructedRunnerDecisionCapture;
     const choice = capture.input.playerView.pendingChoice;

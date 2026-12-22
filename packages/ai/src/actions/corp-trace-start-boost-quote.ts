@@ -1,6 +1,6 @@
 import type {
+  AiPlayerView,
   LegalAction,
-  PlayerView,
   TraceSuccessEffect,
   VisibleTraceState,
 } from "@netgrid/shared";
@@ -60,7 +60,7 @@ function copyEffect(e: TraceSuccessEffect): TraceSuccessEffect | undefined {
 }
 /** One positive reader for the DTO and the current Defense choice. */
 export function currentCorpTraceStartBoostQuote(
-  view: PlayerView,
+  view: AiPlayerView,
   actions: readonly LegalAction[],
 ): Quote | undefined {
   const trace = view.trace,

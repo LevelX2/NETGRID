@@ -1,7 +1,6 @@
-import { isRemoteServerId } from "@netgrid/shared";
+import { type AiPublicEvent, isRemoteServerId } from "@netgrid/shared";
 import type {
   AiDecisionInput,
-  PublicGameEvent,
   VisibleCard,
 } from "@netgrid/shared";
 
@@ -234,7 +233,7 @@ const accessProtectionEffectKinds = new Set<AiHintStructuredEffect["kind"]>([
   "tag_source",
 ]);
 
-function remotePathChangeEvent(event: PublicGameEvent): boolean {
+function remotePathChangeEvent(event: AiPublicEvent): boolean {
   const actionType = publicActionType(event);
   if (actionType === "rez_ice") return true;
   if (actionType === "install_card") {
@@ -257,15 +256,15 @@ const remotePathChangeActionTypes = new Set([
   "derez_ice",
 ]);
 
-function publicActionType(event: PublicGameEvent): string {
+function publicActionType(event: AiPublicEvent): string {
   return stringPayload(event.publicPayload, "actionType") ?? event.type;
 }
 
-function publicActor(event: PublicGameEvent): string | undefined {
+function publicActor(event: AiPublicEvent): string | undefined {
   return stringPayload(event.publicPayload, "actor");
 }
 
-function eventServerId(event: PublicGameEvent): string | undefined {
+function eventServerId(event: AiPublicEvent): string | undefined {
   const payload = event.publicPayload;
   const raw =
     stringPayload(payload, "serverId") ??

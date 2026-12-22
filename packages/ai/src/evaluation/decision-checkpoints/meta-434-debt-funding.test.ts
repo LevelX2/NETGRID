@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
@@ -13,7 +14,7 @@ import {
 import { bindExplicitZeroPublicStealQuotes } from "./synthetic-public-steal-quotes.test-support";
 
 function checkpoint() {
-  const capture = JSON.parse(
+  const capture = currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r15-debt-funding.json",
@@ -21,7 +22,7 @@ function checkpoint() {
       ),
       "utf8",
     ),
-  ) as {
+  )) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };

@@ -35,7 +35,7 @@ function corpInput(): AiDecisionInputWithDeckCapabilities {
     side: "corp",
     difficulty: "hard",
     profileId: "agenda-inventory-test",
-    seed: "agenda-inventory-test",
+    variationKey: "agenda-inventory-test",
     decisionId: "agenda-inventory-test",
     actionNumber: 1,
     legalActions: [],

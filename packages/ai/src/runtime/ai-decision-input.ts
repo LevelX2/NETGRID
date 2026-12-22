@@ -24,6 +24,7 @@ import { deferredNormalAdvanceActions } from "../actions/normal-advance-actions"
 import { collectCorpAgendaInstallRiskQuotes } from "./corp-agenda-risk-quote-input";
 import { collectCorpRestrictedCreditInstalledQuotes } from "./corp-restricted-credit-quote-input";
 import {
+  type AiPublicEvent,
   type AiDifficulty,
   type PlayerView,
   type GameState,
@@ -91,6 +92,13 @@ export const FORBIDDEN_AI_INPUT_FIELDS = [
   "fullGameState",
 ];
 
+/** Field names that carry the match seed or a hash over the hidden state.
+ * They are matched as object keys only, since both words occur in texts. */
+export const FORBIDDEN_AI_INPUT_KEYS: readonly string[] = [
+  "seed",
+  "stateHashAfter",
+];
+
 export const AI_DECISION_EVENT_TAIL_LIMIT = 80;
 
 export function aiDecisionEventTail(
@@ -106,7 +114,7 @@ export type AiDecisionInputOptions = {
   decisionId?: string;
   actionNumber?: number;
   profileId?: string;
-  eventTail?: PublicGameEvent[];
+  eventTail?: AiPublicEvent[];
   chronicle?: AiDecisionChronicle;
   ownDeckSnapshot: AiDeckStrategyDeckSnapshot;
   expectedDeckSnapshot?: Omit<AiDeckSnapshotRuntimeExpectation, "side">;

@@ -24,7 +24,10 @@ import {
   computeDeckHash,
   type DeckSnapshot,
 } from "../../packages/decks/src/index.ts";
-import type { GameState } from "../../packages/shared/src/index.ts";
+import {
+  aiVariationKey,
+  type GameState,
+} from "../../packages/shared/src/index.ts";
 import { requireFact } from "./set-design-playtest-contract.ts";
 
 export type CaptureBinding = {
@@ -158,7 +161,7 @@ export function validateCapturedAction(
   requireFact(
     row.input.side === row.side &&
       row.input.matchId === state.matchId &&
-      row.input.seed === state.seed &&
+      row.input.variationKey === aiVariationKey(state.seed) &&
       row.input.actionNumber === index &&
       row.input.playerView.stateVersion === state.stateVersion &&
       assertAiInputIsSideSafe(row.input),

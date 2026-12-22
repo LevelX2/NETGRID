@@ -11,6 +11,22 @@ describe("assertAiInputIsSideSafe", () => {
     ).toBe(false);
   });
 
+  it("rejects the match seed and state hashes as fields but not as words", () => {
+    for (const input of [
+      { seed: "match-seed" },
+      { eventTail: [{ stateHashAfter: "fnv1a:00000000" }] },
+    ])
+      expect(
+        assertAiInputIsSideSafe(input as unknown as AiDecisionInput),
+      ).toBe(false);
+    expect(
+      assertAiInputIsSideSafe({
+        variationKey: "derived",
+        profileId: "seed-corn",
+      } as unknown as AiDecisionInput),
+    ).toBe(true);
+  });
+
   it("bounds forbidden field detection to exact tokens", () => {
     expect(
       assertAiInputIsSideSafe({

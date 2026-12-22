@@ -50,7 +50,7 @@ it("recognizes Hourglass's actual install quote as credit pressure or a conditio
     {
       decisionId: "native-hourglass-modal-install",
       matchId: state.matchId,
-      eventTail: [], difficulty: "hard", seed: state.seed,
+      eventTail: [], difficulty: "hard", variationKey: state.seed,
       actionNumber: state.stateVersion, profileId: "maintenance-window-native",
       playerView,
       legalActions,

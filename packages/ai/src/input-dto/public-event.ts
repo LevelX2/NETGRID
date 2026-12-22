@@ -2,7 +2,7 @@ import {
   isCardDefinitionId,
   isMatchEventId,
   isPublicResolvedGameEffectId,
-  type PublicGameEvent,
+  type AiPublicEvent,
   type PublicResolvedGameEffect,
   type Side,
 } from "@netgrid/shared";
@@ -287,9 +287,9 @@ const PUBLIC_DECK_METADATA_KEYS = new Set([
 ]);
 
 export function sanitizePublicGameEvent(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   side: Side,
-): PublicGameEvent {
+): AiPublicEvent {
   if (!isMatchEventId(event.eventId)) {
     throw new Error("invalid_public_game_event_id");
   }
@@ -301,7 +301,6 @@ export function sanitizePublicGameEvent(
     ...(Number.isSafeInteger(event.turnSerial) && (event.turnSerial ?? -1) >= 0
       ? { turnSerial: event.turnSerial }
       : {}),
-    stateHashAfter: event.stateHashAfter,
     ...(event.visibilityClass
       ? { visibilityClass: event.visibilityClass }
       : {}),

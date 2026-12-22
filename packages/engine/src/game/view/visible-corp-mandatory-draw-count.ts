@@ -5,7 +5,7 @@ import { corpStartVirusDrawCount } from "../turn/corp-mandatory-virus-draw-count
 /** Mandatory cards on the next Corp turn if the public sources stay as
  * observed. Draw replacement and optional draws are separate effects. */
 export function visibleCorpMandatoryDrawCount(
-  view: PlayerView,
+  view: Omit<PlayerView, "publicEvents">,
 ): number | undefined {
   if (
     view.side !== "corp" ||

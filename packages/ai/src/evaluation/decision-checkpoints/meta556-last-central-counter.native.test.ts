@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -6,7 +7,7 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 import { runnerLastCentralCounterConversion } from "../../runner/central-pressure/last-central-counter-conversion";
-const recorded = JSON.parse(
+const recorded = currentStoredAiInputs(JSON.parse(
   readFileSync(
     new URL(
       "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta556-last-central-counter.json",
@@ -14,7 +15,7 @@ const recorded = JSON.parse(
     ),
     "utf8",
   ),
-);
+));
 beforeEach(resetResidentPlanPortfolioMemory);
 describe("pairing 556 last central counter", () => {
   it.each([
@@ -26,7 +27,7 @@ describe("pairing 556 last central counter", () => {
     "binds the free Archives run with DTO=%s and known-empty=%s",
     (dto, knownEmpty) => {
       const cp = knownEmpty
-        ? JSON.parse(
+        ? currentStoredAiInputs(JSON.parse(
             readFileSync(
               new URL(
                 "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta556-known-empty-last-counter.json",
@@ -34,7 +35,7 @@ describe("pairing 556 last central counter", () => {
               ),
               "utf8",
             ),
-          )
+          ))
         : structuredClone(recorded);
       expect(Object.keys(cp.validation)).toHaveLength(9);
       expect(Object.values(cp.validation).every(Boolean)).toBe(true);
@@ -77,7 +78,7 @@ describe("pairing 556 last central counter", () => {
     // Engine-derived synthetic companion to D32: Corp has six public points
     // and an unprotected facedown root with three public advances. The
     // fixture contains only the Runner view and actual Engine LegalActions.
-    const cp = JSON.parse(
+    const cp = currentStoredAiInputs(JSON.parse(
       readFileSync(
         new URL(
           "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta556-terminal-counter-companion.json",
@@ -85,7 +86,7 @@ describe("pairing 556 last central counter", () => {
         ),
         "utf8",
       ),
-    );
+    ));
     expect(cp.provenance).toBe("synthetic_engine_derived_terminal_companion");
     expect(
       cp.input.playerView.servers.find((s: any) => s.id === "r1").root[0],

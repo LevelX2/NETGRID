@@ -77,7 +77,7 @@ export function runnerInput(params: {
     eventTail: [],
     legalActions: params.legalActions,
     difficulty: "normal",
-    seed: "runner-hand-development-test",
+    variationKey: "runner-hand-development-test",
     decisionId: "runner-hand-development-test:1:runner",
     actionNumber: 1,
     profileId: "runner-ai-test",

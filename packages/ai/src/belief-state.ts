@@ -1,6 +1,6 @@
 import { visibleBugPreventsRez } from "./runtime/visible-bug-rez-lock";
 import { visibleInstalledRoot, allVisibleServerCards } from "./runtime/visible-server-cards";
-import { isRemoteServerId } from "@netgrid/shared";
+import { type AiPublicEvent, type AiPlayerView, isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { sortedUnique } from "./runtime/collection";
 import { cardDefinitionIdValue } from "./card-definition-id-input";
@@ -9,8 +9,6 @@ import { parseCardDefinitionIdCsv } from "./card-definition-id-input";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
   type AiDecisionInput,
-  type PlayerView,
-  type PublicGameEvent,
   type Side,
   type VisibleCard,
 } from "@netgrid/shared";
@@ -476,7 +474,7 @@ function activeBeliefUncertaintyCount(uncertainty: readonly string[]): number {
 }
 
 function classifyBeliefEvent(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): BeliefEventClassification {
   const actionType = stringValue(event.publicPayload.actionType) ?? event.type;
   const serverId = publicServerId(event, actionType);
@@ -568,7 +566,7 @@ function publicBoardEntries(input: AiDecisionInput): BeliefEntry[] {
 
 function revealedOpponentEntries(
   input: AiDecisionInput,
-  history: readonly PublicGameEvent[],
+  history: readonly AiPublicEvent[],
   classifications: BeliefEventClassification[],
 ): BeliefEntry[] {
   const entries: BeliefEntry[] = [];
@@ -723,7 +721,7 @@ function remoteRootTypeDeductionEntries(
 
 function deriveRemoteRootTypeDeductions(
   input: AiDecisionInput,
-  history: PublicGameEvent[],
+  history: AiPublicEvent[],
 ): RemoteRootTypeDeduction[] {
   const deductions: RemoteRootTypeDeduction[] = [];
   for (const server of input.playerView.servers.filter((candidate) =>
@@ -800,7 +798,7 @@ function deriveRemoteRootTypeDeductions(
 }
 
 function remoteRootMutationInvalidatesDeduction(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   actionType: string,
 ): boolean {
   if (actionType === "install_card") {
@@ -816,7 +814,7 @@ function remoteRootMutationInvalidatesDeduction(
 }
 
 function remoteRootEventServerId(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   actionType: string,
 ): string | undefined {
   const targets = objectValue(event.publicPayload.targets);
@@ -838,8 +836,8 @@ function remoteRootEventServerId(
 }
 
 function deriveKnownPositionMemory(
-  playerView: PlayerView,
-  history: PublicGameEvent[],
+  playerView: AiPlayerView,
+  history: AiPublicEvent[],
   classifications: BeliefEventClassification[],
   rndTopFreshness: RndTopFreshnessMemory | undefined,
 ): KnownPositionMemory[] {
@@ -952,7 +950,7 @@ function deriveKnownPositionMemory(
 }
 
 function positionCurrentlyKnownInView(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   entry: KnownPositionMemory,
 ): boolean {
   const server = playerView.servers.find(
@@ -1009,7 +1007,7 @@ function knownPositionSourceKind(
 
 function deriveHqKnowledge(
   input: AiDecisionInput,
-  history: PublicGameEvent[],
+  history: AiPublicEvent[],
   classifications: BeliefEventClassification[],
   rndTimeline: RndKnowledgeTimeline | undefined,
 ): { hand: KnownHqHandMemory; remotes: HiddenRemoteCandidateMemory[] } {
@@ -1323,7 +1321,7 @@ function hqInventoryCounts(hands: readonly (readonly number[])[]): {
   };
 }
 
-function returnedToHqDefinition(event: PublicGameEvent): number | undefined {
+function returnedToHqDefinition(event: AiPublicEvent): number | undefined {
   const payload = event.publicPayload;
   if (payload.corpRootToHqReturned === true) {
     return cardDefinitionIdValue(payload.corpRootToHqTargetDefinitionId);
@@ -1339,7 +1337,7 @@ function returnedToHqDefinition(event: PublicGameEvent): number | undefined {
 
 function installedRevealDefinition(
   classification: BeliefEventClassification,
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   definitionId: number | undefined,
 ): number | undefined {
   return classification.family === "expose" ||
@@ -1411,7 +1409,7 @@ function projectHqRemoteCandidates(
     .sort((left, right) => left.sourceEventId - right.sourceEventId);
 }
 function gypsyStoredAgendaInHqDefinitionId(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   classification: BeliefEventClassification,
 ): number | undefined {
   if (
@@ -1451,7 +1449,7 @@ function hqCandidateReconciliationEvent(
 
 /** An activated source can leave its installed position in the same event. */
 function publicInstalledSourceWasTrashed(
-  event: PublicGameEvent | undefined,
+  event: AiPublicEvent | undefined,
 ): boolean {
   const payload = event?.publicPayload;
   return (
@@ -1505,7 +1503,7 @@ function positionInvalidatesKey(
 function invalidateDisplacedIcePositions(
   memory: Map<string, KnownPositionMemory>,
   event: BeliefEventClassification,
-  { publicPayload: payload }: PublicGameEvent,
+  { publicPayload: payload }: AiPublicEvent,
 ): void {
   const swappedWithHq = payload.hiddenZoneAction === "hq_ice_swap_swap";
   // A standard ICE install appends. A placement or move inside the row can
@@ -1547,7 +1545,7 @@ function invalidateDisplacedIcePositions(
 function reconcileObservedRootReplacement(
   memory: Map<string, KnownPositionMemory>,
   event: BeliefEventClassification,
-  eventsById: Map<MatchEventId, PublicGameEvent>,
+  eventsById: Map<MatchEventId, AiPublicEvent>,
 ): void {
   const indices = eventsById.get(event.eventId)?.publicPayload
     .replacedRootIndices;
@@ -1578,7 +1576,7 @@ function reconcileObservedRootReplacement(
 function reconcileObservedRootRemoval(
   memory: Map<string, KnownPositionMemory>,
   event: BeliefEventClassification,
-  eventsById: Map<MatchEventId, PublicGameEvent>,
+  eventsById: Map<MatchEventId, AiPublicEvent>,
 ): void {
   if (
     !event.serverId ||
@@ -1647,7 +1645,7 @@ function corpDrawsFromRd(event: BeliefEventClassification): boolean {
 }
 
 function observedCorpDrawnToHqCount(
-  event: PublicGameEvent | undefined,
+  event: AiPublicEvent | undefined,
 ): number | undefined {
   const payload = event?.publicPayload;
   if (!payload || payload.corpRdDrawOrderUnresolved === true) return undefined;
@@ -1717,14 +1715,14 @@ function isInstalledRootEvent(event: BeliefEventClassification): boolean {
 }
 
 function observedHqHandCountBefore(
-  event: PublicGameEvent | undefined,
+  event: AiPublicEvent | undefined,
 ): number | undefined {
   const count = event?.publicPayload.corpHqCountBefore;
   return Number.isSafeInteger(count) && count! >= 0 ? count : undefined;
 }
 
 function observedHqHandCountAfter(
-  event: PublicGameEvent | undefined,
+  event: AiPublicEvent | undefined,
   input: AiDecisionInput,
 ): number | undefined {
   const observed = event?.publicPayload.corpHqCountAfter;
@@ -1746,7 +1744,7 @@ function countKnownDefinitionEntries(
     .map(([definitionId, count]) => ({ definitionId, count }));
 }
 
-function hqPrivateLookDefinitions(event: PublicGameEvent): number[] {
+function hqPrivateLookDefinitions(event: AiPublicEvent): number[] {
   if (
     event.publicPayload.actor !== "runner" ||
     event.publicPayload.hiddenZoneAction !== "p3_33_private_look" ||
@@ -1764,7 +1762,7 @@ function hqPrivateLookDefinitions(event: PublicGameEvent): number[] {
   return [];
 }
 
-function rndPrivateLookDefinitions(event: PublicGameEvent): number[] {
+function rndPrivateLookDefinitions(event: AiPublicEvent): number[] {
   if (
     event.publicPayload.actor !== "runner" ||
     event.publicPayload.hiddenZoneAction !== "p3_33_private_look" ||
@@ -1787,7 +1785,7 @@ function rndPrivateLookDefinitions(event: PublicGameEvent): number[] {
 }
 
 function rndTopDefinitionFromEvent(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   classification: BeliefEventClassification,
   definitionId: number | undefined,
 ): number | undefined {
@@ -1806,7 +1804,7 @@ function rndTopDefinitionFromEvent(
 }
 
 function publicKnownCardDefinitionId(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   classification: BeliefEventClassification,
 ): number | undefined {
   const cardDefinitionId = cardDefinitionIdValue(
@@ -1833,7 +1831,7 @@ function publicKnownCardDefinitionId(
 }
 
 function publicCardOrSourceDefinitionId(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): number | undefined {
   return (
     cardDefinitionIdValue(event.publicPayload.cardDefinitionId) ??
@@ -1842,7 +1840,7 @@ function publicCardOrSourceDefinitionId(
 }
 
 function installPlacementFromEvent(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): HqInstallPlacementMemory | undefined {
   const placement =
     stringValue(event.publicPayload.installPlacement) ??
@@ -1855,7 +1853,7 @@ function installPlacementFromEvent(
 }
 
 function knownDefinitionsFromEvent(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   classification: BeliefEventClassification,
   definitionId: number | undefined,
 ): Array<{ definitionId: number; positionKey: string }> {
@@ -2167,7 +2165,7 @@ function deriveRunnerOpponentModel(
 
 function deriveCorpOpponentModel(
   input: AiDecisionInput,
-  history: PublicGameEvent[],
+  history: AiPublicEvent[],
   classifications: BeliefEventClassification[],
 ): CorpOpponentModel {
   const runnerRuns = classifications.filter(
@@ -2238,8 +2236,8 @@ type ActivePersistentCorpCardExposure = {
 };
 
 function deriveRunnerKnownCorpCardMemory(
-  playerView: PlayerView,
-  history: PublicGameEvent[],
+  playerView: AiPlayerView,
+  history: AiPublicEvent[],
   classifications: BeliefEventClassification[],
 ): RunnerKnownCorpCardMemory[] {
   const eventsById = new Map(history.map((event) => [event.eventId, event]));
@@ -2316,7 +2314,7 @@ function deriveRunnerKnownCorpCardMemory(
 function advancePersistentCorpCardExposure(
   active: Map<string, ActivePersistentCorpCardExposure>,
   memory: Map<string, RunnerKnownCorpCardEvidence>,
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): void {
   const started = persistentCorpCardExposureStartedBy(event);
   if (started)
@@ -2353,7 +2351,7 @@ function advancePersistentCorpCardExposure(
 }
 
 function persistentCorpCardExposureStartedBy(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): ActivePersistentCorpCardExposure | undefined {
   const serverId = stringValue(event.publicPayload.exposedServerId);
   const activeAtOrAbove = numberValue(event.publicPayload.exposureThreshold);
@@ -2391,7 +2389,7 @@ type ParsedPublicCounterMutation = {
 };
 
 function publicCounterMutationsFromEvent(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): ParsedPublicCounterMutation[] {
   const raw = event.publicPayload.counterMutations;
   if (!Array.isArray(raw)) return [];
@@ -2429,7 +2427,7 @@ type ParsedPublicVisibilityTransition = {
 };
 
 function publicVisibilityTransitionsFromEvent(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): ParsedPublicVisibilityTransition[] {
   const raw = event.publicPayload.publicVisibilityTransitions;
   if (!Array.isArray(raw)) return [];
@@ -2478,8 +2476,8 @@ function persistentExposureKey(serverId: string, counterType: string): string {
 }
 
 function runnerKnownCorpCardEvidence(
-  playerView: PlayerView,
-  event: PublicGameEvent,
+  playerView: AiPlayerView,
+  event: AiPublicEvent,
   classification: BeliefEventClassification,
 ): RunnerKnownCorpCardEvidence | undefined {
   if (event.publicPayload.exposePreventionDecision === "use") return undefined;
@@ -2527,7 +2525,7 @@ function runnerKnownCorpCardEvidence(
 }
 
 function exactBoardPositionKey(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   classification: BeliefEventClassification,
 ): string | undefined {
   const direct =
@@ -2557,7 +2555,7 @@ function parseExactBoardPositionKey(
 }
 
 function uniqueCurrentCorpCardPosition(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   serverId: string,
   definitionId: number,
 ): string | undefined {
@@ -2574,7 +2572,7 @@ function uniqueCurrentCorpCardPosition(
 }
 
 function corpCardAtExactPosition(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   entry: RunnerKnownCorpCardEvidence,
 ): VisibleCard | undefined {
   const parsed = parseExactBoardPositionKey(entry.positionKey);
@@ -2585,10 +2583,10 @@ function corpCardAtExactPosition(
 }
 
 function runnerKnownCorpCardPositionInvalidated(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
   entry: RunnerKnownCorpCardEvidence,
   classification: BeliefEventClassification,
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): boolean {
   const sameServer = classification.serverId === entry.serverId;
   const hiddenZoneAction = stringValue(event.publicPayload.hiddenZoneAction);
@@ -2636,7 +2634,7 @@ function runPressureServerId(
 }
 
 function deriveRndKnowledgeTimeline(
-  history: PublicGameEvent[],
+  history: AiPublicEvent[],
   classifications: BeliefEventClassification[],
 ): RndKnowledgeTimeline {
   const eventsById = new Map(history.map((event) => [event.eventId, event]));
@@ -3010,7 +3008,7 @@ function invalidationReasonForEvent(
   actionType: string,
   actor: Side | "system",
   serverId: string | undefined,
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): string | undefined {
   if (
     actor === "corp" &&
@@ -3034,7 +3032,7 @@ function invalidationReasonForEvent(
 
 function eventFamily(
   actionType: string,
-  event: PublicGameEvent,
+  event: AiPublicEvent,
 ): BeliefEventFamily {
   const hiddenZoneFamily = hiddenZoneMutationEventFamily(
     publicHiddenZoneMutation(event.publicPayload),
@@ -3085,7 +3083,7 @@ export function hiddenZoneMutationEventFamily(
   return mutation.kind;
 }
 
-function structuredPrivateLookEvent(event: PublicGameEvent): boolean {
+function structuredPrivateLookEvent(event: AiPublicEvent): boolean {
   return (
     (event.publicPayload.privateLookZone === "hq" ||
       event.publicPayload.privateLookZone === "rd") &&
@@ -3126,7 +3124,7 @@ function publicHiddenZoneMutation(
 }
 
 function publicServerId(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   actionType?: string,
 ): string | undefined {
   const raw =
@@ -3160,7 +3158,7 @@ function actionCanUsePublicServerLabelAsOrigin(
 }
 
 function publicRunTargetServerId(
-  event: PublicGameEvent,
+  event: AiPublicEvent,
   actionType: string,
 ): string | undefined {
   if (actionType !== "start_run" && actionType !== "access_card")
@@ -3168,7 +3166,7 @@ function publicRunTargetServerId(
   return publicServerId(event, actionType) ?? publicServerLabelId(event);
 }
 
-function publicServerLabelId(event: PublicGameEvent): string | undefined {
+function publicServerLabelId(event: AiPublicEvent): string | undefined {
   const targets = objectValue(event.publicPayload.targets);
   return (
     visibleServerLabelId(stringValue(event.publicPayload.serverLabel)) ??
@@ -3200,7 +3198,7 @@ function canonicalStructuredServerId(serverId: string): string {
   return serverId;
 }
 
-function revealKind(event: PublicGameEvent): "reveal" | "expose" | undefined {
+function revealKind(event: AiPublicEvent): "reveal" | "expose" | undefined {
   const revealKindValue =
     stringValue(event.publicPayload.publicRevealKind) ??
     stringValue(event.publicPayload.revealKind);

@@ -270,7 +270,6 @@ function publicCentralEvent(
     type: actionType,
     stateVersionBefore: Math.max(0, stateVersionAfter - 1),
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${eventId}`,
     visibilityClass: "public",
     publicPayload: {
       actor: "runner",
@@ -289,7 +288,6 @@ function publicRunnerEndTurn(
     type: "end_turn",
     stateVersionBefore: stateVersionAfter - 1,
     stateVersionAfter,
-    stateHashAfter: `fnv1a:${eventId}`,
     visibilityClass: "public",
     publicPayload: {
       actor: "runner",

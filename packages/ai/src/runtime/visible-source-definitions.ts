@@ -1,13 +1,13 @@
 import { allVisibleServerCards } from "./visible-server-cards";
 import type {
+  AiPlayerView,
   CardDefinitionId,
   CardInstanceId,
-  PlayerView,
   VisibleCard,
 } from "@netgrid/shared";
 
 export function visibleSourceDefinitionsByInstanceId(
-  playerView: PlayerView,
+  playerView: AiPlayerView,
 ): Readonly<Record<CardInstanceId, CardDefinitionId>> {
   const ownCards: VisibleCard[] = [
     playerView.own.identity,

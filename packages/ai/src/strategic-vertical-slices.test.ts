@@ -556,7 +556,7 @@ function strategicInput(params: {
     eventTail: params.publicEvents ?? [],
     legalActions: params.actions,
     difficulty: "normal",
-    seed: "dsr08-strategic-vertical-slices",
+    variationKey: "dsr08-strategic-vertical-slices",
     decisionId: `dsr08-${params.snapshot.deckSnapshotId}:1`,
     actionNumber: 1,
     profileId: `dsr08-${params.snapshot.deckSnapshotId}`,

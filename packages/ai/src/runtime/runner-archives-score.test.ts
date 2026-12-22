@@ -23,7 +23,7 @@ describe("runnerArchivesHasQualifiedHiddenPayoff", () => {
   it("admits an ordinary probe in exactly one replay-stable bucket out of eight", () => {
     const inputs = Array.from({ length: 64 }, (_value, index) => {
       const input = aiInput({ hiddenArchives: 1, corpDeckCount: 14 });
-      input.seed = `archives-probe-seed-${index}`;
+      input.variationKey = `archives-probe-seed-${index}`;
       return input;
     });
     const admitted = inputs.find(
@@ -190,7 +190,7 @@ function aiInput(params: {
     eventTail: params.publicEvents ?? [],
     legalActions,
     difficulty: "normal",
-    seed: "runner-archives-score-test",
+    variationKey: "runner-archives-score-test",
     decisionId: "runner-archives-score-test",
     actionNumber: 5,
     profileId: "runner-archives-score-test",

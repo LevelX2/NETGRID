@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import purgeCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r3-g4-d199.json";
 import searchCheckpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-455-r3-g23-d60.json";
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { createCorpPurgeImpactEvaluator } from "../../corp/virus-pressure/corp-purge-impact";
 import { buildCorpVirusPressureSignals } from "../../corp/virus-pressure/virus-pressure-signals";
 import { createCorpVirusPressureModule } from "../../corp/virus-pressure/virus-pressure-plan-module";
@@ -19,9 +20,9 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 it.each([0, 1, 2])(
   "counts only effective Crumble pressure beside Vienna: %i",
   (crumble) => {
-    const input = structuredClone(
+    const input = currentStoredAiInputs(
       purgeCheckpoint.input,
-    ) as AiDecisionInputWithDeckCapabilities;
+    ) as unknown as AiDecisionInputWithDeckCapabilities;
     // One is the historical state; zero and two isolate the activation boundary.
     input.playerView.own.identity.counterDisplays =
       input.playerView.own.identity.counterDisplays!.map((display) =>

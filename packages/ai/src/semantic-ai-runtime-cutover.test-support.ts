@@ -37,7 +37,7 @@ export function aiInput(
     eventTail: [],
     legalActions,
     difficulty: "normal" satisfies AiDifficulty,
-    seed: "semantic-runtime-cutover-test",
+    variationKey: "semantic-runtime-cutover-test",
     decisionId: `semantic-runtime-cutover:${side}`,
     actionNumber: 1,
     profileId: `${side}-semantic-runtime-cutover-test`,

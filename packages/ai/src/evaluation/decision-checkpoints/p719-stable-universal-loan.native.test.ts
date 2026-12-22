@@ -1,8 +1,9 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { byCurrentRun } from "../../test-fixtures/current-offer.test-support";
 import { expectBoundTerminalCashPreparation } from "../../test-fixtures/terminal-remote-liquidity.test-support";
 import { afterEach, expect, it } from "vitest";
-import game16 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r04-g16-d309-stable-loan.json";
-import game37 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r04-g37-d298-stable-loan.json";
+import storedGame16 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r04-g16-d309-stable-loan.json";
+import storedGame37 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r04-g37-d298-stable-loan.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -14,6 +15,9 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const game16 = currentStoredAiInputs(storedGame16);
+const game37 = currentStoredAiInputs(storedGame37);
 
 afterEach(resetResidentPlanPortfolioMemory);
 

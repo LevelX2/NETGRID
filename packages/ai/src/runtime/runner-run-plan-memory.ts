@@ -55,5 +55,5 @@ function runnerRunPlanMemoryKey(input: AiDecisionInput): string {
 function runnerRunPlanMemoryContextId(input: AiDecisionInput): string {
   const [decisionScope] = input.decisionId.split(":");
   if (decisionScope && decisionScope.length > 0) return decisionScope;
-  return input.seed;
+  return input.variationKey;
 }

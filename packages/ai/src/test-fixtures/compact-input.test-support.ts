@@ -1,4 +1,5 @@
 import type { AiRuntimeCheckpointV1 } from "../evaluation/decision-checkpoints/runtime-checkpoint";
+import { currentStoredAiInputs } from "../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import type { AiDecisionInputWithDeckCapabilities } from "../runtime/ai-decision-input";
 import type { LegalAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
@@ -19,7 +20,10 @@ function copyActions(input: FixtureInput): LegalAction[] {
 
 // A cached position must not share mutable data with another test or its view.
 export function restoreFixtureInput<T extends FixtureInput>(stored: T) {
-  return { ...structuredClone(stored), legalActions: copyActions(stored) };
+  return {
+    ...currentStoredAiInputs(stored),
+    legalActions: copyActions(stored),
+  };
 }
 
 type DecisionReplay = {
@@ -42,7 +46,7 @@ export function readCompactReplay<T = DecisionReplay>(url: URL): T {
   assertReplayFacts(replay.validation);
   const actions = copyActions(replay.input);
   replay.input.legalActions = actions;
-  return replay;
+  return currentStoredAiInputs(replay);
 }
 
 // These facts describe the recorded position. Runtime behavior is checked separately.

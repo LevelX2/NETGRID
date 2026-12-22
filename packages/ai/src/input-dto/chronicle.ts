@@ -1,5 +1,6 @@
 import { toPublicEventForSide } from "@netgrid/engine";
 import {
+  type AiPublicEvent,
   type GameState,
   type PublicGameEvent,
   type Side,
@@ -7,15 +8,15 @@ import {
 import { sanitizePublicGameEvent } from "./public-event";
 
 const projectedAiHistories = new WeakMap<
-  PublicGameEvent[],
-  { side: Side; events: PublicGameEvent[] }
+  AiPublicEvent[],
+  { side: Side; events: AiPublicEvent[] }
 >();
 
 type Chronicle = {
   lastEventId: PublicGameEvent["eventId"] | undefined;
   lastStateHash: string | undefined;
   projected: PublicGameEvent[];
-  sanitized: PublicGameEvent[];
+  sanitized: AiPublicEvent[];
 };
 
 /** The caller releases a match on undo, replacement, or close. A new
@@ -75,11 +76,11 @@ function freezeEventValue<T>(value: T): T {
 }
 
 export function sanitizeEventTail(
-  publicEvents: readonly PublicGameEvent[],
-  sanitizedPublicEvents: PublicGameEvent[],
-  eventTail: readonly PublicGameEvent[],
+  publicEvents: readonly AiPublicEvent[],
+  sanitizedPublicEvents: AiPublicEvent[],
+  eventTail: readonly AiPublicEvent[],
   side: Side,
-): PublicGameEvent[] {
+): AiPublicEvent[] {
   if (eventTail === publicEvents) return sanitizedPublicEvents;
   if (eventTail.length === 0) return [];
   const suffixStart = publicEvents.length - eventTail.length;
@@ -95,9 +96,9 @@ export function sanitizeEventTail(
 }
 
 export function sanitizeHistory(
-  events: PublicGameEvent[],
+  events: AiPublicEvent[],
   side: Side,
-): PublicGameEvent[] {
+): AiPublicEvent[] {
   const cached = projectedAiHistories.get(events);
   if (cached && cached.side !== side)
     throw new Error("AI input chronicle actor side mismatch.");

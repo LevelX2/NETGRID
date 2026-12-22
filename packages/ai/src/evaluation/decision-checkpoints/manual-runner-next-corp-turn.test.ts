@@ -1,5 +1,6 @@
-import creditBankFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p743-g37-d132.json";
+import storedCreditBankFixture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p743-g37-d132.json";
 
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import {
   assertReplayFacts,
   readCompactReplay,
@@ -18,7 +19,7 @@ import {
   ORIGINALSET_DEFAULT_DECKS,
   type GameState,
   type LegalAction,
-  type PublicGameEvent,
+  type AiPublicEvent,
 } from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -34,6 +35,8 @@ import {
   exportAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
+
+const creditBankFixture = currentStoredAiInputs(storedCreditBankFixture);
 
 const fixture = new URL(
   "../../../../../data/scenarios/ai-decision-checkpoints/cp-manual-20261113-runner-next-corp-turn.json",
@@ -358,7 +361,7 @@ it("prepares the fifth Grip card at manual D61 when the payoff is known but the 
   view.stateVersion += 1;
   afterDraw.actionNumber += 1;
   afterDraw.decisionId = `${input.matchId}:${view.stateVersion}:runner`;
-  const drawEvent: PublicGameEvent = {
+  const drawEvent: AiPublicEvent = {
     ...afterDraw.eventTail.at(-1)!,
     eventId: view.stateVersion + 1,
     type: "draw_card",
@@ -1190,7 +1193,7 @@ function visibleRetaliationEvents(
   input: AiDecisionInputWithDeckCapabilities,
   definitions: readonly number[],
   stoleAgenda = false,
-): PublicGameEvent[] {
+): AiPublicEvent[] {
   const view = input.playerView;
   const turnSerial = view.turnSerial;
   if (turnSerial === undefined)
@@ -1216,7 +1219,7 @@ function visibleRetaliationEvents(
       stateVersionBefore: before,
       stateVersionAfter: view.stateVersion,
     })),
-    ...definitions.map<PublicGameEvent>((id, index) => ({
+    ...definitions.map<AiPublicEvent>((id, index) => ({
       ...observation,
       type: "access_card",
       eventId: view.stateVersion + index + 101,
@@ -1238,7 +1241,7 @@ function visibleRetaliationEvents(
               actor: "runner",
               serverId: "rd",
             },
-          } satisfies PublicGameEvent,
+          } satisfies AiPublicEvent,
         ]
       : []),
   ];

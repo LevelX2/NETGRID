@@ -122,6 +122,7 @@ function runnerHiddenArchivesCount(input: AiDecisionInput): number {
 export function runnerArchivesSpeculativeProbeDisposition(
   input: AiDecisionInput,
 ): { admitted: boolean; bucket: number; opportunityKey: string } {
+  if (!input.variationKey) throw new Error("ai_variation_key_missing");
   const history = mergedPublicHistory(input);
   const lastArchivesAccessIndex = findLastHistoryIndex(history, (event) =>
     isArchivesAccessEvent(event),
@@ -132,7 +133,7 @@ export function runnerArchivesSpeculativeProbeDisposition(
     .at(-1);
   const opportunityKey = [
     "archives-speculative-probe",
-    input.seed,
+    input.variationKey,
     runnerHiddenArchivesCount(input),
     input.playerView.opponent.discardCount,
     lastMutation?.eventId ?? "initial-visible-state",

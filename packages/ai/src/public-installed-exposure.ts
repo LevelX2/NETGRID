@@ -1,4 +1,4 @@
-import type { PlayerView, PublicGameEvent } from "@netgrid/shared";
+import type { AiPublicEvent, AiPlayerView } from "@netgrid/shared";
 import { PlanResolutionFailure } from "./plans/plan-resolution-failure";
 import { parseCardDefinitionIdCsv } from "./card-definition-id-input";
 
@@ -10,8 +10,8 @@ export type PublicInstalledExposure = Readonly<{
 
 /** Projects only the Engine's aligned public multi-expose observation facts. */
 export function publicInstalledExposures(
-  playerView: PlayerView,
-  event: PublicGameEvent,
+  playerView: AiPlayerView,
+  event: AiPublicEvent,
 ): readonly PublicInstalledExposure[] {
   const payload = event.publicPayload;
   const multiExposeFamilies = [

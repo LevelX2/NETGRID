@@ -39,7 +39,6 @@ function withObservedHqAgenda(input: AiDecisionInputWithDeckCapabilities) {
     type: "access_card",
     stateVersionBefore: input.playerView.stateVersion - 1,
     stateVersionAfter: input.playerView.stateVersion,
-    stateHashAfter: "companion-current-hq-access",
     publicPayload: {
       actor: "runner",
       actionType: "access_card",

@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
@@ -17,7 +18,7 @@ type Capture = {
 };
 
 function capture(name: string): Capture {
-  return JSON.parse(
+  return currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         `../../../../../data/scenarios/ai-decision-checkpoints/${name}.json`,
@@ -25,7 +26,7 @@ function capture(name: string): Capture {
       ),
       "utf8",
     ),
-  ) as Capture;
+  )) as Capture;
 }
 
 function replay(captured: Capture) {

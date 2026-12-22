@@ -9,7 +9,7 @@ export function corpIceInstallBaseCost(server: { ice: readonly unknown[] }) {
  * Give even conditional reductions their full value and omit taxes. This
  * can rule out a placement, never certify the price of an unseen card. */
 export function minimumCorpIceInstallCredits(
-  view: PlayerView,
+  view: Omit<PlayerView, "publicEvents">,
   serverId: Exclude<ServerId, "new_remote">,
 ): number | undefined {
   const target = view.servers.find((server) => server.id === serverId);

@@ -1,5 +1,6 @@
 import { settleCorpCreditGainDebt } from "@netgrid/engine";
 import type {
+  AiPlayerView,
   PlayerView,
   VisibleCorpScoreContinuationQuote,
 } from "@netgrid/shared";
@@ -20,7 +21,7 @@ export function scoringTurns(
  * Count intercepted income once across both turns.
  */
 export function secondTurnScoreReserve(
-  view: PlayerView,
+  view: AiPlayerView,
   quote: Extract<VisibleCorpScoreContinuationQuote, { complete: true }>,
 ) {
   const turns = view.own.corpFutureFlexibleClicks;

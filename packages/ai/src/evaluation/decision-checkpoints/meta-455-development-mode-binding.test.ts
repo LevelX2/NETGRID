@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { runnerInstallDefinitionCoversCoverageGap } from "../../runner/rig-coverage/coverage-plan-module";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
@@ -18,10 +19,10 @@ import {
 it.each([false, true])(
   "keeps all subtype offers distinct while taking the currently funded R&D route (resume=%s)",
   (resume) => {
-    const input = structuredClone(
+    const input = currentStoredAiInputs(
       checkpoint.input,
     ) as unknown as AiDecisionInputWithDeckCapabilities;
-    const runtime = structuredClone(
+    const runtime = currentStoredAiInputs(
       checkpoint.runtime,
     ) as unknown as AiRuntimeCheckpointV1;
     resetResidentPlanPortfolioMemory();

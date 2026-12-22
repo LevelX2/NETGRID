@@ -780,7 +780,7 @@ export function corpSearchOrderFixture(kind: FixtureKind | "funded_payout") {
     legalActions,
     eventTail: [],
     difficulty: "normal",
-    seed: "corp24-fixture",
+    variationKey: "corp24-fixture",
     decisionId: "corp24:" + kind,
     actionNumber: version,
     profileId: "corp-ai-v0.9-normal",

@@ -23,7 +23,7 @@ export type VisibleRunStartRedirect = {
  * upper bound until publicly restricted install/rez money is excluded. The live
  * window rechecks eligibility and payment after the start action. */
 export function visibleRunStartRedirects(
-  view: PlayerView,
+  view: Omit<PlayerView, "publicEvents">,
   originalServerId: string,
 ): VisibleRunStartRedirect[] {
   if (view.side !== "runner") return [];

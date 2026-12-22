@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import type { PublicGameEvent } from "@netgrid/shared";
+import type { AiPublicEvent, PublicGameEvent } from "@netgrid/shared";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { reconstructBeliefState } from "../belief-state";
 import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
@@ -26,7 +26,7 @@ function project(change?: "not_stored" | "no_identity" | "private_sentinels") {
     event.publicPayload.privateHqOrder = ["private_sentinel_card"];
     event.publicPayload.privateHumanHand = "private_sentinel_hand";
   }
-  const replace = (e: PublicGameEvent) =>
+  const replace = (e: AiPublicEvent): AiPublicEvent =>
     e.eventId === event.eventId ? event : e;
   const params = {
     ...input,

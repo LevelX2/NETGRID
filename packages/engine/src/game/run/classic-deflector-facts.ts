@@ -35,7 +35,7 @@ export function classicDeflectorCreditCost(
 /** Conditional pre-run destinations from public information. Entry is at the
  * outermost ICE already rezzed, so unrezzed outer cards are skipped. */
 export function visibleClassicDeflectorOptions(
-  view: PlayerView,
+  view: Omit<PlayerView, "publicEvents">,
   subroutine: Pick<
     SubroutineDefinition,
     "type" | "deflectorTarget" | "deflectorCost"

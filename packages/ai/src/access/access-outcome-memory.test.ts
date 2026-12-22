@@ -303,7 +303,7 @@ function aiInput(params: {
     eventTail: params.eventTail,
     legalActions,
     difficulty: "normal",
-    seed: "access-outcome-memory-test",
+    variationKey: "access-outcome-memory-test",
     decisionId: "access-outcome-memory-test:1:runner",
     actionNumber: 1,
     profileId: "runner-ai-test",

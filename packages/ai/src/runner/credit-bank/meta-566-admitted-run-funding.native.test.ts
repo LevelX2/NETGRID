@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "../../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
@@ -14,7 +15,7 @@ import {
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 function fixture() {
-  return JSON.parse(
+  return currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta566-broker-admitted-run-funding.json",
@@ -22,7 +23,7 @@ function fixture() {
       ),
       "utf8",
     ),
-  ) as {
+  )) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;

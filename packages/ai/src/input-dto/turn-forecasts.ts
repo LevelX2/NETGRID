@@ -1,11 +1,11 @@
 import { validPostPassCounterPreparation } from "../actions/post-pass-counter-preparation";
-import { type PlayerView } from "@netgrid/shared";
+import { type AiPlayerView, type PlayerView } from "@netgrid/shared";
 import { validCorpInstalledDrawQuote } from "../actions/corp-installed-draw-quote";
 import { validCorpScoreCreditGainQuote } from "../actions/corp-score-credit-gain";
 import { isNonNegativeSafeInteger } from "./values";
 import { sanitizeVisibleCardWithOptions } from "./visible-card";
 
-export function validateTurnForecasts(view: PlayerView) {
+export function validateTurnForecasts(view: AiPlayerView) {
   if (
     view.runnerNextTurnBasicClicks !== undefined &&
     !isNonNegativeSafeInteger(view.runnerNextTurnBasicClicks)
@@ -119,7 +119,7 @@ export function validateTurnForecasts(view: PlayerView) {
 }
 
 export function projectTurnForecasts(
-  view: PlayerView,
+  view: AiPlayerView,
   {
     mandatoryDraw,
     mandatoryGrossDraw,

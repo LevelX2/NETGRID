@@ -89,5 +89,5 @@ function planPortfolioMemoryContextId(input: AiDecisionInput): string {
   if (matchId) return matchId;
   const [decisionScope] = input.decisionId.split(":");
   if (decisionScope && decisionScope.length > 0) return decisionScope;
-  return input.seed;
+  return input.variationKey;
 }

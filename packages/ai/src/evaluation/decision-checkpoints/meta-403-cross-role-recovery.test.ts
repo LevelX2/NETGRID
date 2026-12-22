@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-cross-role-recovery.json";
@@ -18,7 +19,7 @@ function visibleCodeGateAnswer(input: AiDecisionInputWithDeckCapabilities) {
 }
 
 it("SP-288 installs the visible Code Gate answer that funds the whole mixed ICE path", () => {
-  const { input, runtime } = structuredClone(checkpoint) as unknown as {
+  const { input, runtime } = currentStoredAiInputs(checkpoint) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
@@ -48,7 +49,7 @@ it("SP-288 installs the visible Code Gate answer that funds the whole mixed ICE 
 });
 
 it("searches cheaper Wall coverage without inventing the absent Code Gate installation", () => {
-  const { input, runtime } = structuredClone(checkpoint) as unknown as {
+  const { input, runtime } = currentStoredAiInputs(checkpoint) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
@@ -97,7 +98,7 @@ it("searches cheaper Wall coverage without inventing the absent Code Gate instal
 });
 
 it("does not invent a contest budget for the unmodified capture", () => {
-  const input = structuredClone(
+  const input = currentStoredAiInputs(
     checkpoint.input,
   ) as unknown as AiDecisionInputWithDeckCapabilities;
   expect(

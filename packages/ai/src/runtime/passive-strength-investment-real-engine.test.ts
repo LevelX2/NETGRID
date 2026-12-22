@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../test-fixtures/current-plan-binding.test-support";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -255,7 +256,7 @@ describe("canonical passive strength investment", () => {
 
   function continuationCheckpoints() {
     return (
-      structuredClone(capturedContinuation) as unknown as {
+      currentStoredAiInputs(capturedContinuation) as unknown as {
         checkpoints: Array<{
           decisionIndex: number;
           input: AiDecisionInputWithDeckCapabilities;
@@ -327,7 +328,7 @@ describe("canonical passive strength investment", () => {
     ).toBe(false);
   });
   it("selects the real G9 D324 investment that funds the cheaper HQ path", () => {
-    const capture = structuredClone(capturedInvestment) as unknown as {
+    const capture = currentStoredAiInputs(capturedInvestment) as unknown as {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
     };

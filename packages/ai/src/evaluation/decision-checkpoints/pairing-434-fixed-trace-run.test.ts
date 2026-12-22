@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { byCurrentRun, currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r12-fixed-trace-run-g25.json";
@@ -11,7 +12,7 @@ import {
 } from "./runtime-checkpoint";
 
 function checkpoint() {
-  return structuredClone(checkpointJson) as unknown as {
+  return currentStoredAiInputs(checkpointJson) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };

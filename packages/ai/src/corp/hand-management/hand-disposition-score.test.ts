@@ -124,7 +124,7 @@ function corpInput(
   return {
     side: "corp",
     difficulty: "normal",
-    seed: "corp-hand-disposition-score-test",
+    variationKey: "corp-hand-disposition-score-test",
     decisionId: "corp-hand-disposition-score-decision",
     actionNumber: 1,
     profileId: "standard",

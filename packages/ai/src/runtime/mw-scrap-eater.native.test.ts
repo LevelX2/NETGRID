@@ -17,7 +17,7 @@ it("loads exact Archives offers, then pays a genuinely hosted card to trash the 
     return selectedCorpArchivesIceHost(
       {
         matchId: state.matchId,
-        eventTail: [], difficulty: "hard", seed: state.seed,
+        eventTail: [], difficulty: "hard", variationKey: state.seed,
         actionNumber: state.stateVersion, profileId: "maintenance-window-native",
         decisionId: `scrap-eater:${state.stateVersion}`,
         side: "corp",

@@ -296,7 +296,7 @@ function runnerInput(params: {
     eventTail: [],
     legalActions: params.legalActions,
     difficulty: "normal",
-    seed: "runner-wilson-run-action-test",
+    variationKey: "runner-wilson-run-action-test",
     decisionId: "runner-wilson-run-action-test:runner",
     actionNumber: 1,
     profileId: "runner-ai-v1.4.2-normal",

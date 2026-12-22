@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "../../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { expectedRunnerDefenseId } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -18,7 +19,7 @@ import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-sour
 import { quoteRunnerTagClearBankFunding } from "../defense-recovery/tag-clear-bank-funding";
 
 function fixture() {
-  return JSON.parse(
+  return currentStoredAiInputs(JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta568-broker-tag-clear-funding.json",
@@ -26,7 +27,7 @@ function fixture() {
       ),
       "utf8",
     ),
-  ) as {
+  )) as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;

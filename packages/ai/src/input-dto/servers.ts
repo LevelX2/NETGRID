@@ -1,4 +1,4 @@
-import { isRemoteServerId, type PlayerView } from "@netgrid/shared";
+import { type AiPlayerView, isRemoteServerId, type PlayerView } from "@netgrid/shared";
 import { sanitizeVisibleCardWithOptions } from "./visible-card";
 import { sanitizeArchivesInstalledRootCard } from "./archives-installed-root";
 import {
@@ -9,7 +9,7 @@ import {
 import { sanitizeCounterDisplay } from "./counter-display";
 import { sanitizeCorpRemoteRezPlanningFields } from "./install-quotes";
 
-export function sanitizeServers(view: PlayerView): PlayerView["servers"] {
+export function sanitizeServers(view: AiPlayerView): PlayerView["servers"] {
   return view.servers.map((server) => ({
     id: server.id,
     label: server.label,

@@ -108,7 +108,7 @@ function inputWithProjectedConsultants(
     eventTail: [],
     legalActions: [install],
     difficulty: "normal",
-    seed: "score-conversion-play-cost",
+    variationKey: "score-conversion-play-cost",
     decisionId: "score-conversion-play-cost",
     actionNumber: 1,
     profileId: "score-conversion-play-cost",

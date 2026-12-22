@@ -101,7 +101,7 @@ function target(state: GameState) {
     legalActions: getLegalActions(state, "runner"),
     eventTail: playerView.publicEvents,
     difficulty: "hard",
-    seed: "native-damage-path-evaluation",
+    variationKey: "native-damage-path-evaluation",
     decisionId: "native-damage-path",
     actionNumber: state.stateVersion,
     profileId: "native-damage-path",

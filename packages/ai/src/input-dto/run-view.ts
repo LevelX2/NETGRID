@@ -2,6 +2,7 @@ import { sanitizeRunnerAccessAgendaImpactQuote } from "../actions/runner-access-
 import { isCorpRunRezSurchargeDefinition } from "@netgrid/cards/planning";
 import { conditionalBreakerStrengthsForIce } from "../actions/conditional-icebreaker-strength-quote";
 import {
+  type AiPlayerView,
   isRunId,
   isCardDefinitionId,
   RUNNER_FORT_ICE_TRASH_QUOTE_SCHEMA_VERSION,
@@ -30,7 +31,7 @@ function publicCorpRunRezSurcharge(
   return { kind: "matching_printed_rez_cost", sourceDefinitionId };
 }
 
-export function validateRunContext(view: PlayerView) {
+export function validateRunContext(view: AiPlayerView) {
   const conditionalRig =
     view.side === "runner" ? view.own.rig : view.opponent.rig;
   for (const ice of [
@@ -149,7 +150,7 @@ export function validateRunContext(view: PlayerView) {
   };
 }
 
-export function validateDeflection(view: PlayerView) {
+export function validateDeflection(view: AiPlayerView) {
   const classicDeflection = view.run?.classicDeflectionQuote;
   if (classicDeflection) {
     const continuation = view.legalActions.find(
@@ -206,7 +207,7 @@ export function validateDeflection(view: PlayerView) {
   return classicDeflection;
 }
 
-export function validateEncounter(view: PlayerView): void {
+export function validateEncounter(view: AiPlayerView): void {
   if (
     view.run?.nextApproachBypassIceIds !== undefined &&
     (!Array.isArray(view.run.nextApproachBypassIceIds) ||
@@ -246,7 +247,7 @@ export function validateEncounter(view: PlayerView): void {
 }
 
 export function projectRun(
-  view: PlayerView,
+  view: AiPlayerView,
   {
     agendaImpactQuote,
     fortTrash,

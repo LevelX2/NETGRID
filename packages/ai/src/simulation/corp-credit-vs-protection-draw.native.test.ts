@@ -354,7 +354,7 @@ it("refuses a real but different copy, another fort and an old versions' price",
   );
   expect(offer).toBeDefined();
   const sideInput = (s: GameState) =>
-    ({ playerView: getPlayerView(s, "corp") }) as AiDecisionInput;
+    ({ playerView: getPlayerView(s, "corp") }) as unknown as AiDecisionInput;
   const available = corpIceInstallHasCurrentCompleteRezQuote;
   expect(available(sideInput(after), offer!, iceId, fort)).toBe(true);
   expect(available(sideInput(after), offer!, otherIceId, fort)).toBe(false);
@@ -429,7 +429,7 @@ function boundInput(s: GameState, frame: Frame) {
     legalActions: view.legalActions,
     actionNumber: frame.index,
     ownDeckSnapshot: snapshot,
-  } as AiDecisionInput & { ownDeckSnapshot: AiDeckStrategyDeckSnapshot };
+  } as unknown as AiDecisionInput & { ownDeckSnapshot: AiDeckStrategyDeckSnapshot };
   const density = corpScoreDefenseEffectSuitableIceDensity(input, desired);
   expect(density.confidence).toBe("deck_snapshot");
   const suitable = density.remainingSuitableIceCount!;

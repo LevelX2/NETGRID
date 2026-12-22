@@ -29,7 +29,8 @@ Erlaubt sind insbesondere:
 - side-sichere `playerView`;
 - aktuelle `legalActions`;
 - side-gefilterte öffentliche Event-Taildaten;
-- Difficulty-, Seed-, Decision-, Action- und Profilidentität;
+- Difficulty-, Decision-, Action- und Profilidentität;
+- `variationKey`, ein aus dem Partie-Seed abgeleiteter Einwegschlüssel;
 - die eigene, serverseitig gebundene DeckDoctrine und daraus erlaubte
   eigene Deckinformationen;
 - actor-private Matchbindung ausschließlich für Engine-zertifizierte
@@ -50,7 +51,39 @@ Verboten sind insbesondere:
 - gegnerische Hand- oder Deckreihenfolge;
 - für die Seite unbekannte Kartenidentitäten;
 - private Events und Choices der Gegenseite;
+- der Partie-Seed und Hashes über den vollständigen Zustand;
 - Session-, Token-, Storage- oder WebSocket-Interna als Strategieinput.
+
+### Seed und Zustandshashes
+
+Der Partie-Seed bestimmt jede Mischung und jede Kartenziehung. Wer ihn kennt,
+kann verdeckte Karten berechnen. `buildAiDecisionInputDto` übernimmt deshalb nur
+`aiVariationKey(seed)`, einen zweckgebundenen HMAC-SHA-256. Er ist je Partie
+stabil und nicht umkehrbar. Der Planer verwendet ihn als Speicherschlüssel und
+für reproduzierbare Streuung, etwa bei spekulativen Archives-Runs. Zufall der
+Engine wird daraus nicht abgeleitet.
+
+Ereignisse der KI-Eingabe haben den Typ `AiPublicEvent` ohne `stateHashAfter`.
+Der Hash umfasst Seed und verdeckte Karten. Er bleibt bei Engine, Replay und der
+serverseitigen Chronik, die damit nach einem Undo den passenden Anfang erkennt.
+
+`assertAiInputIsSideSafe` lehnt `seed` und `stateHashAfter` als Feldnamen ab.
+`ai-decision-input-hidden-state.native.test.ts` und der Worker-Test des Servers
+vergleichen für beide Seiten vollständige Eingaben. Dabei ändern sich
+gegnerische Hand, beide Stapelreihenfolgen, Ereignis-Hashes und Seed. Der
+direkte Test vergleicht zusätzlich die Entscheidungen.
+
+**Offene Nacharbeit außerhalb des Live-Betriebs:** Die `matchId` des Simulators
+enthält ohne vorgegebene ID weiterhin den Seed, ebenso die des Decklabors
+(`lab:<seed>`). Sie steht als Matchbindung in der KI-Eingabe und geht in den
+StateHash ein. Eine Umstellung ändert deshalb Hashes und Replay-Referenzen und
+braucht einen eigenen Auftrag. Die `decisionId` des Simulators ist bereits
+unabhängig vom lesbaren Seed. Im Server ist die `matchId` zufällig.
+
+Gespeicherte ältere Eingaben behalten `seed` und `stateHashAfter`. Tests lesen
+sie bei Bedarf mit `currentStoredAiInputs` in den aktuellen Vertrag ein. Fehlt der
+Schlüssel in einer Eingabe, scheitert die Archives-Streuung mit
+`ai_variation_key_missing`.
 
 ## AI-Decision
 

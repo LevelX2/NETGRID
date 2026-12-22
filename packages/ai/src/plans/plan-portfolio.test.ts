@@ -976,7 +976,7 @@ function decisionInput(
     eventTail: [],
     legalActions: [],
     difficulty: "normal",
-    seed: "seed",
+    variationKey: "seed",
     decisionId,
     actionNumber: stateVersion,
     profileId,

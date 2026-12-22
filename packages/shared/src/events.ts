@@ -500,6 +500,10 @@ export type PublicGameEvent = {
   publicPayload: PublicEventPayload;
 };
 
+/** Public event as the AI planner sees it. The state hash covers the seed and
+ * every hidden card, so it stays with the Engine, replay and the chronicle. */
+export type AiPublicEvent = Omit<PublicGameEvent, "stateHashAfter">;
+
 export type GameEvent = PublicGameEvent & {
   // Persisted/local replay input is validated structurally at the replay edge;
   // malformed stored data must remain representable so it can be rejected.

@@ -1,4 +1,5 @@
 import {
+  type AiPlayerView,
   CORP_PUNISH_ROUTE_QUOTE_SCHEMA_VERSION,
   type AiDecisionInput,
   type CorpPunishRouteIncompleteReason,
@@ -7,7 +8,6 @@ import {
   type CorpPunishRouteQuoteResult,
   type CorpPunishRouteQuoteSet,
   type LegalAction,
-  type PlayerView,
   type VisibleCard,
 } from "@netgrid/shared";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
@@ -398,7 +398,7 @@ function visiblePunishComponent(
 }
 
 function boundedDamageCombinations(
-  view: PlayerView,
+  view: AiPlayerView,
   damage: readonly VisiblePunishComponent[],
   maximumSteps: number,
   tag: VisiblePunishComponent | undefined,
@@ -430,7 +430,7 @@ function boundedDamageCombinations(
 }
 
 function selectBoundedRoutes(
-  view: PlayerView,
+  view: AiPlayerView,
   routes: readonly VisiblePunishComponent[][],
   protectedGroups: readonly VisiblePunishComponent[][][],
 ): VisiblePunishComponent[][] {
@@ -446,7 +446,7 @@ function selectBoundedRoutes(
 }
 
 function bestRouteProbes(
-  view: PlayerView,
+  view: AiPlayerView,
   routes: readonly VisiblePunishComponent[][],
 ): VisiblePunishComponent[][] {
   return uniqueRouteProbes(routes)
@@ -467,7 +467,7 @@ function bestRouteProbes(
     .map(({ route }) => route);
 }
 
-function scoredTagReceiptDamage(view: PlayerView): number {
+function scoredTagReceiptDamage(view: AiPlayerView): number {
   return view.own.scoreArea.reduce((sum, card) => {
     if (!card.known || card.definitionId === undefined) return sum;
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
@@ -486,7 +486,7 @@ function printedRouteDamage(route: readonly VisiblePunishComponent[]): number {
   );
 }
 
-function routeProbeOrder(view: PlayerView, route: VisiblePunishComponent[]) {
+function routeProbeOrder(view: AiPlayerView, route: VisiblePunishComponent[]) {
   const head = route[0]!;
   const damage =
     printedRouteDamage(route) + (head.potentialTagReceiptDamage ?? 0);
@@ -632,7 +632,7 @@ function quoteMatchesRequest(
 }
 
 function sanitizeSingleQuote(
-  view: PlayerView,
+  view: AiPlayerView,
   quote: CorpPunishRouteQuote,
 ): CorpPunishRouteQuote | undefined {
   const quoteSet = quoteSetForRoutes(view, true, [], [quote]);
@@ -640,7 +640,7 @@ function sanitizeSingleQuote(
 }
 
 function sanitizedDecisionQuoteSet(
-  view: PlayerView,
+  view: AiPlayerView,
   quotes: readonly CorpPunishRouteQuote[],
 ): CorpPunishRouteQuoteSet | undefined {
   const completeRoutes = quotes.filter((quote) => quote.complete);
@@ -661,7 +661,7 @@ function sanitizedDecisionQuoteSet(
 }
 
 function quoteSetForRoutes(
-  view: PlayerView,
+  view: AiPlayerView,
   complete: boolean,
   incompleteReasons: CorpPunishRouteIncompleteReason[],
   routes: CorpPunishRouteQuote[],
@@ -682,7 +682,7 @@ function quoteSetForRoutes(
 }
 
 function sanitizeQuoteSet(
-  view: PlayerView,
+  view: AiPlayerView,
   quoteSet: CorpPunishRouteQuoteSet,
 ): CorpPunishRouteQuoteSet | undefined {
   return sanitizeCorpPunishRouteQuoteSet({
