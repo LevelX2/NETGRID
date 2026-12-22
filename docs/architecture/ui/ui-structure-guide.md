@@ -1167,6 +1167,17 @@ Diagnose. `features/cards/breaker-encounter-strength-display.test.tsx` prüft
 äußere und innere Positionen, Pump und Ablauf, Code Gate, beide Sichten,
 DE/EN/FR und die tatsächlich gerenderte Rigansicht.
 
+Im Run-Fenster erhalten angebotene Stärke-Erhöhungen dieselbe braune
+Warnfarbe, wenn die Stärke bereits ausreicht oder der Breaker eindeutig
+nicht zum angetroffenen ICE passt. Nur die Runner-Sicht erhält dafür
+`VisibleRun.mismatchedPumpBreakerIds`. Die Engine prüft die sichtbaren
+ICE-Typen mit demselben Vergleich wie beim Erzeugen der Brech-Aktionen.
+Eine fehlende Brech-Aktion allein löst keine Typwarnung aus. Bei unklarer
+Zuordnung bleibt die bisherige Darstellung erhalten. Die Warnung ändert
+weder die Kosten noch die Bedienung per Maus oder Tastatur.
+`tests/e2e/runbar-pump-mismatch.spec.ts` prüft beide Farbschemata und
+die Übergabe der nummerierten Angebote.
+
 Vollständige Rig-Vorschauen der Engine verwenden dieselbe Projektion für den
 erwarteten Folgezustand. Beim Löschen eines Programms prüft der native Test
 die Vorschau gegen das tatsächlich verbleibende Rig, jeweils für PlayerView
