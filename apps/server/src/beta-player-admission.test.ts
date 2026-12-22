@@ -337,6 +337,26 @@ describe("internet beta player admission policy", () => {
     expect(beta.capacity().aiMatchesInUse).toBe(1);
   });
 
+  it("keeps the AI observer's follow-up separate from seats and live games", () => {
+    const { beta, restore } = fixture({ aiMatchLimit: 1 });
+    enter(beta, "observer");
+    enter(beta, "other");
+    expect(beta.beginMatch("observer", "game-1", "ai")).toBe(true);
+    beta.endMatch("observer", "game-1", true);
+    const resumed = restore();
+    expect(resumed.status("observer")).toMatchObject({
+      matchId: null,
+      aiMatchesInUse: 0,
+    });
+    expect(resumed.observedCompletedMatch("observer", "game-1")).toBe(true);
+    expect(resumed.observedCompletedMatch("other", "game-1")).toBe(false);
+    expect(resumed.observedCompletedMatch("observer", "game-2")).toBe(false);
+    resumed.configure({ aiMatchLimit: 0 });
+    expect(resumed.reserveAiMatch("observer")).toBeUndefined();
+    expect(resumed.beginMatch("observer", "game-2", "ai")).toBe(true);
+    expect(resumed.capacity().aiMatchesInUse).toBe(1);
+  });
+
   it("holds the last AI place while a match is being created", () => {
     const { beta } = fixture({ aiMatchLimit: 1 });
     enter(beta, "one");

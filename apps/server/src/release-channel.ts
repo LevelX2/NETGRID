@@ -4,7 +4,11 @@ import type { NetgridGitHub } from "./web-update-github";
 
 type Build = Pick<ServerBuildInfo, "buildNumber" | "commit" | "dirty">;
 export type ReleaseChannelLookup = () => Promise<ReleaseChannel>;
-export type ReleaseChannelOverride = { build: string; channel: ReleaseChannel };
+export type ReleaseChannelOverride = {
+  build: string;
+  commit: string;
+  channel: ReleaseChannel;
+};
 type OverrideStore = {
   readReleaseChannel(): ReleaseChannelOverride | null;
   saveReleaseChannel(value: ReleaseChannelOverride | null): void;
@@ -38,7 +42,7 @@ export async function lookupReleaseChannel(
   if (
     release?.draft !== false ||
     typeof release.prerelease !== "boolean" ||
-    !(await github.tagCommit(tag))?.startsWith(build.commit)
+    (await github.tagCommit(tag)) !== build.commit
   )
     return "development";
   return release.prerelease ? "beta" : "stable";
@@ -52,7 +56,7 @@ export class ServerReleaseChannel {
   private timer: NodeJS.Timeout | undefined;
 
   constructor(
-    private readonly build: string | null,
+    private readonly build: Pick<Build, "buildNumber" | "commit">,
     private readonly store: OverrideStore,
     private readonly lookup: ReleaseChannelLookup | undefined,
   ) {
@@ -60,7 +64,7 @@ export class ServerReleaseChannel {
   }
 
   start() {
-    if (!this.lookup || !this.build) return;
+    if (!this.lookup || !this.build.buildNumber || !this.build.commit) return;
     this.timer = setInterval(() => {
       if (Date.now() - this.checkedAt >= refreshMs) void this.refresh();
     }, retryMs);
@@ -89,11 +93,13 @@ export class ServerReleaseChannel {
   status() {
     // A manual choice belongs to one build and ends with the next update.
     const override =
-      this.build && this.override?.build === this.build
+      this.override &&
+      this.override.build === this.build.buildNumber &&
+      this.override.commit === this.build.commit
         ? this.override.channel
         : null;
     return {
-      build: this.build,
+      build: this.build.buildNumber,
       detected: this.detected,
       override,
       current: override ?? this.detected,
@@ -102,9 +108,15 @@ export class ServerReleaseChannel {
 
   /** null returns to automatic detection. False means the choice is invalid. */
   choose(channel: unknown): boolean {
-    if (!this.build || (channel !== null && !isReleaseChannel(channel)))
+    const { buildNumber, commit } = this.build;
+    if (
+      !buildNumber ||
+      !commit ||
+      (channel !== null && !isReleaseChannel(channel))
+    )
       return false;
-    const next = channel === null ? null : { build: this.build, channel };
+    const next =
+      channel === null ? null : { build: buildNumber, commit, channel };
     this.store.saveReleaseChannel(next);
     this.override = next;
     return true;

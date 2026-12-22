@@ -96,7 +96,7 @@ const server = await build({
       ),
     ),
     "process.env.NETGRID_SERVER_BUILD_INFO": JSON.stringify(
-      JSON.stringify(info),
+      JSON.stringify({ ...info, commit: revision }),
     ),
   },
   banner: {
