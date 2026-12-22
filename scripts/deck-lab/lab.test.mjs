@@ -100,10 +100,20 @@ function success(p, c) {
 test("reference plan and fixed seeds, invalid input and duplicate indexes", () => {
   const p = plan(ref);
   assert.equal(p.size, 36);
-  assert.equal(
-    new Set(Array.from({ length: 1440 }, (_, i) => slot(p, i).seed)).size,
-    1440,
-  );
+  const slots = Array.from({ length: 1440 }, (_, i) => slot(p, i));
+  assert.equal(new Set(slots.map((x) => x.seed)).size, slots.length);
+  assert.equal(new Set(slots.map((x) => x.matchId)).size, slots.length);
+  for (const x of slots) {
+    const seedDigest = digest([p.cfg.seedSet, x.key]);
+    assert.equal(x.seed, "deck-lab-1-" + seedDigest);
+    assert.equal(x.simulationRngSeed, x.seed + ":sim-rng");
+    assert.ok(!x.matchId.includes(seedDigest));
+  }
+  const first = slots[0];
+  const repeat = plan({ ...ref, id: "repeat-reference" });
+  assert.deepEqual(slot(repeat, 0), first);
+  const other = plan({ ...ref, seedSet: "other-seed-group" });
+  assert.notEqual(slot(other, 0).matchId, first.matchId);
   assert.equal(digest(p), digest(plan(ref)));
   for (const bad of [
     { field: "missing" },
@@ -124,6 +134,31 @@ test("reference plan and fixed seeds, invalid input and duplicate indexes", () =
   assert.throws(() => open("repeat", { seedSet: "other" }), /conflict/);
   control(j, "pause");
   j.db.close();
+});
+
+test("only registered frozen plans retain the original binding for resume and audit", async () => {
+  const p = plan({ ...base, id: "frozen-binding", stages: [1] });
+  const { matchIdVersion, ...frozen } = p;
+  assert.equal(matchIdVersion, 2);
+  assert.throws(() => slot(frozen, 0), /lab_match_id_version/);
+  assert.throws(() => slot({ ...p, matchIdVersion: 3 }, 0), /lab_match_id_version/);
+  assert.throws(() => enqueue(q, frozen, Buffer.from("fixture")), /lab_new_match_id_version/);
+
+  const { dir, id } = enqueue(q, p, Buffer.from("fixture"));
+  writeFileSync(join(dir, "plan.json"), JSON.stringify(frozen));
+  assert.throws(() => job(q, id), /lab_plan_changed/);
+  q.prepare("update jobs set hash=? where id=?").run(digest(frozen), id);
+  const j = job(q, id);
+  try {
+    const original = slot(j.p, 0);
+    assert.equal(original.seed, slot(p, 0).seed);
+    assert.equal(original.matchId, "lab:" + original.seed);
+    assert.notEqual(original.matchId, slot(p, 0).matchId);
+    await execute(j, async (_, c) => success(j.p, c));
+    assert.equal(audit(j)[0].x.matchId, original.matchId);
+  } finally {
+    j.db.close();
+  }
 });
 
 test("retain failures across blocks, collect, retry precisely, balanced report and idempotent transfer", async () => {
@@ -263,7 +298,22 @@ test("frozen worker and native simulator agree on result, replay, hash and turn 
   const c = config(j.p, slot(j.p, 0));
   const result = await simulate(join(j.dir, "game.mjs"), c, 1800);
   const rows = [];
-  const direct = simulateAiGame({ ...c, deckPerformance: (g) => rows.push(g) });
+  const actors = new Set();
+  const direct = simulateAiGame({
+    ...c,
+    deckPerformance: (g) => rows.push(g),
+    testOnlyDecisionCheckpointCapture: {
+      actionIndices: Array.from({ length: 20 }, (_, i) => i),
+      capture({ state, input }) {
+        assert.equal(state.seed, c.seed);
+        assert.equal(state.matchId, c.matchId);
+        assert.equal(input.matchId, c.matchId);
+        assert.ok(!JSON.stringify(input).includes(c.seed));
+        actors.add(input.side);
+      },
+    },
+  });
+  assert.deepEqual(actors, new Set(["runner", "corp"]));
   assert.equal(direct.terminationKind, "game_result");
   assert.equal(direct.replayOk, true);
   assert.equal(result.finalStateHash, direct.finalStateHash);

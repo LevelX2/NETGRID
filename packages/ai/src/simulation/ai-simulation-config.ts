@@ -107,6 +107,7 @@ export type AiSimulationConfig = {
   /** Complete private sources for curated simulation runs. */
   deckSnapshots?: Partial<Record<Side, DeckSnapshot>>;
   seed?: string;
+  /** Independent replay ID. Seed-bearing labels denote the default match. */
   matchId?: string;
   maxActions?: number;
   agendaPointsToWin?: number;

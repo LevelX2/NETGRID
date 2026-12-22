@@ -276,6 +276,11 @@ export function detectAiSelfplaySuspiciousDecisions(
   return sortSelfplayFindings(groupSelfplayFindings(findings));
 }
 
+function selfplayMatchId(summary: AiSimulationSummary): string {
+  if (!summary.matchId) throw Error("selfplay_match_id_missing");
+  return summary.matchId;
+}
+
 export function extractAiSelfplayDecisionPoints(
   summaries: readonly AiSimulationSummary[],
 ): AiSelfplayDecisionPoint[] {
@@ -285,7 +290,7 @@ export function extractAiSelfplayDecisionPoints(
         entry.selectedActionId ??
         `${entry.actionType}:${entry.stateVersionBefore}`;
       const point: AiSelfplayDecisionPoint = {
-        matchId: `selfplay:${summary.seed}`,
+        matchId: selfplayMatchId(summary),
         seed: sanitizeSelfplayText(summary.seed) ?? "[redacted]",
         summaryIndex,
         actionIndex,
@@ -1770,7 +1775,7 @@ function selfplayEntryFinding(
   const selectedActionId =
     entry?.selectedActionId ?? `${selectedActionType}:${stateVersion}`;
   return {
-    matchId: `selfplay:${summary.seed}`,
+    matchId: selfplayMatchId(summary),
     seed: summary.seed,
     summaryIndex,
     actionIndex,
