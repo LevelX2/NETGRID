@@ -166,7 +166,7 @@ async function verifyPrivateSessions(server, password) {
       const { inviteToken } = await invite.json();
       const accept = () =>
         post("invites/" + inviteToken + "/accept", {
-          loginName: "tester-" + i,
+          loginName: "tester" + i,
           password: randomBytes(24).toString("hex"),
         });
       const player = await session(await accept());
@@ -419,7 +419,7 @@ try {
   const password = randomBytes(24).toString("hex");
   execFileSync(
     process.execPath,
-    ["runtime.mjs", "account-auth", "bootstrap", "testadmin", "Test Admin"],
+    ["runtime.mjs", "account-auth", "bootstrap", "testadmin", "TestAdmin"],
     {
       cwd: root,
       env: {
