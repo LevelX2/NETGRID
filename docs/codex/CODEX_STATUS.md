@@ -41,17 +41,32 @@ Damit sind alle zwölf Zufall-12-Originalfehlstarts sowie die Fälle aus
 Zufall 15 und gegen Korp Master abgeschlossen. Erfolgreiche Starts wurden
 nicht wiederholt; laufende Laborserien bleiben gebunden.
 
-Die zwei Z17-Originalstarts bleiben an späteren Fehlerstellen mit
-`missing_plan_module_coverage` offen: `b5-r5-c1` bei Aktion 90 und
-`b6-r1-c1` bei 116. Der Codefix ist lokal geprüft, die Aufträge bleiben
-bis zur weiteren Fehlerbehandlung offen. Eine neue Übergabe dieser
-Fehlerstellen wartet auf eine erreichbare geprüfte GitHub-Codebasis;
-der neue lokale Stand wurde bei dieser Abnahme nicht gepusht.
-Musterlabor ist wegen einer roten nativen Regression und Lockdown v3 wegen
-eines Importzyklus nicht integriert; beide bestehenden P3-Seiten enthalten
-konkrete Nacharbeit. Insgesamt bleiben vier Originalfehlstarts offen.
-Abnahmestand, Nachläufe, Sicherung und Dot-Zuordnung stehen lokal unter
-`docs/Berichte/Decklabor/Betreuung/2026-12-22/Rueckgaben-Abnahme/Bericht.md`.
+Musterlabor und beide Z17-Originalstarts sind anschließend ursächlich
+geklärt und abgeschlossen. Die Musterlabor-Regression hatte einen bereits
+öffentlich aufgelösten Zufallsbrecher fälschlich als unaufgelöst vorausgesetzt.
+Der korrigierte native Gegenfall und eine kontrollierte A/B-Probe an der
+Originalstellung sichern die Wechselwirkung mit dem Korp-Master-Fix.
+Im Runner-Quotenpfad berücksichtigen die Coverage-Entscheidungen nun alle
+Restklickzahlen, eine tatsächlich schon erfüllte Quote und nachgewiesenen
+rechtzeitigen Handschutz durch einen bezahlbaren garantierten Basisdraw.
+Die letale Programmaufgabe ohne gewöhnliche Rettungsroute bleibt erhalten.
+
+Die geprüften Fixes sind lokal in `main`: `ea5fed7f6d`, `4e37d663c6` und
+`1e387f0337`. 19 gezielte Tests in vier Dateien, strikte begrenzte Typprüfung
+(fünf Wurzeln, 3.747 Quellen, null Fehler), Strukturprüfungen und native
+Originalstellungsproben bestanden. Redline endete nach 133, Musterlabor nach
+293 und Skivviss nach 189 Aktionen regulär mit bestätigtem Replay. Alle drei
+Ergebnisse sind revisionsübergreifend jeweils genau einmal gewertet und
+enthalten Messzüge beider Seiten; SQLite-Integrität ist geprüft. Zwischen-
+abbrüche bei Skivviss 139 und 174 wurden nicht gewertet. Erfolgreiche Partien
+und laufende Laborserien blieben unverändert. Kein Push oder Deployment.
+Die drei bestehenden Dot-Seiten und Listeneinträge sind lokal abgenommen.
+
+Von den sieben Rückgaben bleibt ausschließlich Lockdown v3 wegen des
+Importzyklus zur Nacharbeit offen; dieser Fall gehört nicht zum anschließenden
+Ursachenauftrag. Abnahme und Nachweise stehen lokal unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-22/Rueckgaben-Abnahme/Bericht.md`
+und dem abschließenden Bericht `Ursachen/Bericht.md` im selben Ordner.
 
 ## Lernende Corporation
 
