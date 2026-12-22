@@ -104,23 +104,25 @@ bleiben immer möglich. Dadurch oder nach dem Senken der Grenze können vorüber
 mehr KI-Partien laufen. Angerechnet werden nur Partien von Konten mit Spielerplatz.
 Verlassene Partien geben ihren Anteil deshalb mit dem Platz frei. Der Server
 reserviert den Anteil schon während des Erstellens, damit gleichzeitige Starts
-die Grenze nicht überschreiten.
+die Grenze nicht überschreiten. Bei KI gegen KI bleibt die Zuordnung des
+letzten beendeten Spiels zum beobachtenden Konto für Serienspiel und Neuauflage
+erhalten. Dafür wird kein KI-Platz belegt.
 
-Auslaufen
-bedeutet keine neue Partie, bestehende Partien bleiben fortsetzbar; geschlossen
-sperrt Spielzugang, nicht den Verwaltungszugang. Ankündigungen lösen von sich
-aus weder einen Neustart noch eine Wertung aus.
+„Auslaufen“ verhindert neue Partien. Bestehende Partien bleiben fortsetzbar.
+„Geschlossen“ sperrt den Spielzugang. Die Verwaltung bleibt erreichbar.
+Ankündigungen lösen von sich aus weder einen Neustart noch eine Wertung aus.
 
 Unter „Kennzeichnung in der Kopfzeile“ steht der Veröffentlichungsstand des
 laufenden Servers. Automatisch sucht der Server beim Start und danach alle sechs
 Stunden das veröffentlichte GitHub-Release `v1.0.<Build>`. Zeigt dessen Tag auf
-den laufenden Commit, gilt die Vorabversionsmarkierung als „Beta“, sonst
-„Stabil“. Ohne passendes Release ist es ein „Entwicklungsstand“. Wird ein Build
-nachträglich zum stabilen Release, übernimmt die nächste Prüfung das ohne
-Neustart. Ist GitHub nicht erreichbar, bleibt das letzte Ergebnis stehen, und
-der Server versucht es alle zehn Minuten erneut. Eine Auswahl von Hand gilt
-sofort und nur für den laufenden Build. Nach einem Update entscheidet wieder
-GitHub. Offene Seiten zeigen eine Änderung nach dem Neuladen.
+den vollständigen laufenden Commit, erscheint bei einer Vorabversion „Beta“
+und bei einer regulären Veröffentlichung „Stabil“. Ohne passendes Release
+erscheint „Entwicklungsstand“. Wird ein Build nachträglich zum stabilen Release,
+übernimmt die nächste Prüfung das ohne Neustart. Ist GitHub nicht erreichbar,
+bleibt das letzte Ergebnis stehen. Der Server versucht es alle zehn Minuten
+erneut. Eine Auswahl von Hand gilt
+sofort und ist an Buildnummer und Commit gebunden. Nach einem Update entscheidet
+wieder GitHub. Offene Seiten zeigen eine Änderung nach dem Neuladen.
 
 Kontonotizen und Priorität sind private Verwaltungsdaten. Platzfreigabe,
 Sitzungswiderruf und Kontosperre sind getrennte Aktionen. Die vorhandenen

@@ -55,6 +55,9 @@ interface Row {
   };
   match?: { id: string; kind: BetaMatchKind };
   lobbyId?: string;
+  // Observers have no player binding in match statistics. Keep the completed
+  // game for the host's next series/recreate request, outside live capacity.
+  completedObservation?: string;
 }
 interface LiveRow extends Row {
   connections: Set<string>;
@@ -495,13 +498,22 @@ export class BetaPlayerAdmission {
     return true;
   }
 
-  endMatch(accountId: string, matchId: string): BetaAdmissionStatus {
+  observedCompletedMatch(accountId: string, matchId: string): boolean {
+    return this.rows.get(accountId)?.completedObservation === matchId;
+  }
+
+  endMatch(
+    accountId: string,
+    matchId: string,
+    observed = false,
+  ): BetaAdmissionStatus {
     return this.transition(accountId, (row, now) => {
       if (row.lobbyId === matchId) {
         delete row.lobbyId;
         return;
       }
       if (row.match?.id !== matchId) return;
+      if (observed && row.match.kind === "ai") row.completedObservation = matchId;
       delete row.match;
       if (row.seat) row.lastActivityAt = now;
     });

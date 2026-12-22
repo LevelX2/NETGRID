@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { once } from "node:events";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { WebSocket } from "ws";
 import {
   AccountAuthService,
@@ -11,6 +11,7 @@ import {
 import { InMemoryAccountStorage } from "./account-session";
 import { AccountMatchStatisticsService } from "./account-statistics";
 import { createNetgridHttpServer } from "./http-server";
+import { StorageError } from "./storage-sqlite";
 import { BetaAdministrationStore } from "./beta-administration";
 import type { BetaAdmissionSnapshot } from "./beta-player-admission";
 import { loadDeploymentConfig } from "./internet-hardening";
@@ -115,6 +116,7 @@ async function fixture(
   return {
     admin,
     profiles,
+    accountStatistics,
     get base() {
       return server.base;
     },
@@ -643,6 +645,35 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
           })
         ).status,
       ).toBe(201);
+    } finally {
+      await f.handle.close();
+    }
+  }, 30_000);
+
+  it("frees the AI place and account lock when participant binding fails", async () => {
+    const f = await fixture();
+    try {
+      const player = f.profiles[0]!;
+      const game = {
+        ...create,
+        mode: "human_corp_vs_runner_ai",
+        aiPacingMode: "manual",
+      };
+      const configured = await f.call("/api/account/beta/admin", f.admin, {
+        action: "configure",
+        settings: { aiMatchLimit: 1 },
+      });
+      expect(configured.status).toBe(200);
+      await f.action(0, { action: "join" });
+      vi.spyOn(f.accountStatistics, "bindAuthenticatedParticipant")
+        .mockRejectedValueOnce(
+          new StorageError("storage_temporarily_unavailable", "binding failed"),
+        );
+      expect((await f.call("/api/matches", player, game)).status).toBe(503);
+      expect(
+        await (await f.call("/api/account/beta", player)).json(),
+      ).toMatchObject({ aiMatchesInUse: 0, matchId: null });
+      expect((await f.call("/api/matches", player, game)).status).toBe(201);
     } finally {
       await f.handle.close();
     }

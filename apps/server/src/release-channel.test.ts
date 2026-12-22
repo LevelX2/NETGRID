@@ -4,7 +4,7 @@ import { lookupReleaseChannel, ServerReleaseChannel } from "./release-channel";
 import { NetgridGitHub } from "./web-update-github";
 
 const commit = "a".repeat(40);
-const build = { buildNumber: "12506", commit: "a".repeat(9), dirty: false };
+const build = { buildNumber: "12506", commit, dirty: false };
 const prefix = "/repos/LevelX2/NETGRID/";
 
 function github(release: object | number, tagged = commit) {
@@ -27,7 +27,7 @@ it("derives the channel from the published release of exactly this build", async
   expect(await lookupReleaseChannel(github(beta), build)).toBe("beta");
   expect(await lookupReleaseChannel(github(404), build)).toBe("development");
   expect(
-    await lookupReleaseChannel(github(stable, "b".repeat(40)), build),
+    await lookupReleaseChannel(github(stable, "a".repeat(39) + "b"), build),
   ).toBe("development");
   expect(
     await lookupReleaseChannel(github(stable), { ...build, dirty: true }),
@@ -35,6 +35,14 @@ it("derives the channel from the published release of exactly this build", async
   await expect(lookupReleaseChannel(github(403), build)).rejects.toThrow(
     "update_source_forbidden",
   );
+});
+
+it("only accepts numeric release tags without extra path or query", async () => {
+  const api = github(404);
+  for (const tag of ["v1.0.0", "v1.0.12506/extra", "v1.0.12506?ref=main", "latest"])
+    await expect(api.json("releases/tags/" + tag)).rejects.toThrow(
+      "unsafe_update_source",
+    );
 });
 
 it("prefers a manual choice for this build and drops it after an update", async () => {
@@ -45,23 +53,34 @@ it("prefers a manual choice for this build and drops it after an update", async 
     return answer;
   };
   try {
-    const channel = new ServerReleaseChannel("100", store, lookup);
+    const channel = new ServerReleaseChannel(build, store, lookup);
     expect(channel.status().current).toBeNull();
     await channel.refresh();
     expect(channel.status().current).toBe("development");
     expect(channel.choose("nightly")).toBe(false);
     expect(channel.choose("stable")).toBe(true);
     expect(channel.status()).toEqual({
-      build: "100",
+      build: build.buildNumber,
       detected: "development",
       override: "stable",
       current: "stable",
     });
     expect(
-      new ServerReleaseChannel("100", store, undefined).status().current,
+      new ServerReleaseChannel(build, store, undefined).status().current,
     ).toBe("stable");
     expect(
-      new ServerReleaseChannel("101", store, undefined).status().override,
+      new ServerReleaseChannel(
+        { ...build, buildNumber: "12507" },
+        store,
+        undefined,
+      ).status().override,
+    ).toBeNull();
+    expect(
+      new ServerReleaseChannel(
+        { ...build, commit: "b".repeat(40) },
+        store,
+        undefined,
+      ).status().override,
     ).toBeNull();
     expect(channel.choose(null)).toBe(true);
     // A failed check keeps the last confirmed channel.
@@ -72,7 +91,11 @@ it("prefers a manual choice for this build and drops it after an update", async 
     await channel.refresh();
     expect(channel.status().current).toBe("stable");
     expect(
-      new ServerReleaseChannel(null, store, undefined).choose("beta"),
+      new ServerReleaseChannel(
+        { buildNumber: null, commit: null },
+        store,
+        undefined,
+      ).choose("beta"),
     ).toBe(false);
   } finally {
     store.close();
