@@ -41,7 +41,7 @@ internal static class Program
             }
             if (args.Length == 3 && args[0] == "--verify-artifact")
             {
-                var actual = Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.GetFullPath(args[1])))).ToLowerInvariant();
+                var actual = UpdateTransaction.HashSetup(Path.GetFullPath(args[1]));
                 return actual.Equals(args[2], StringComparison.OrdinalIgnoreCase) ? 0 : 2;
             }
             if (args.Length > 0 && args[0] == "--repair-update")
@@ -114,7 +114,7 @@ internal static class UpdateTransaction
     {
         using var previousSetup = OpenRegisteredSetup(options.ProgramRoot, dataRoot);
         var previousHash = previousSetup.Sha256;
-        if (!Hash(options.SetupPath).Equals(options.SetupSha256, StringComparison.Ordinal)) throw new InvalidOperationException("updater_setup_hash_mismatch");
+        if (!HashSetup(options.SetupPath).Equals(options.SetupSha256, StringComparison.Ordinal)) throw new InvalidOperationException("updater_setup_hash_mismatch");
 
         WriteLog(logPath, "backup_started");
         RequireProductAbsent(options.ProgramRoot);
@@ -259,7 +259,11 @@ internal static class UpdateTransaction
             throw new InvalidOperationException("setup_cache_installed_hash_mismatch");
     }
 
-    private static string Hash(string path) => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path))).ToLowerInvariant();
+    internal static string HashSetup(string path)
+    {
+        using var stream = File.OpenRead(path);
+        return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant();
+    }
 
     private static string Required(IReadOnlyDictionary<string, string> values, string name) => values.TryGetValue(name, out var value) && !string.IsNullOrWhiteSpace(value) ? Path.GetFullPath(value) : throw new InvalidOperationException($"updater_environment_missing:{name}");
     private static string SafeError(string value) => value.Length <= 300 ? value.Replace('\r', ' ').Replace('\n', ' ') : value[..300].Replace('\r', ' ').Replace('\n', ' ');

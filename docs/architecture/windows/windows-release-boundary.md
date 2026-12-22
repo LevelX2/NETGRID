@@ -1,6 +1,6 @@
 # Windows-Releasegrenze
 
-Stand: 2026-09-04
+Stand: 2026-12-22
 
 ## Zweck
 
@@ -46,12 +46,31 @@ Insbesondere nicht Bestandteil des Hauptreleases sind:
 Standarddeck-Katalog, Deck-Guides, freigegebene Karten- und KI-Metadaten sowie
 die normalen Spieler-Lokalisierungen sind dagegen Produktbestandteile.
 
+## NETGRID-Kartenbilder unter Windows
+
+Für Windows sind die eigenen Vollkarten und die Systemidentitäten aus der
+Klasse `product_optional` verbindlicher Produktbestandteil. Der Paketbau
+ermittelt die erwarteten Dateien aus dem Laufzeitkatalog ohne `testset`
+und den aktiven Bildbindungen. Jede reguläre Karte braucht DE, EN und FR.
+Die beiden Systemidentitäten haben je ein sprachunabhängiges Bild. Die
+deutschen Korp-Karten mit separatem Display-Skin gehören zur deutschen
+Abdeckung. Persönliche Bilder, Quelldateien und ungenutzte Renderstände
+bleiben ausgeschlossen.
+
+Das MSI verwaltet `app/netgrid-images/` einschließlich `de/rendered/full/`.
+Das eigenständige Webprogramm läuft in `app/apps/web` und liest unter
+Windows im Releaseprofil die NETGRID-Bilder aus diesem Programmbaum.
+Damit verwendet ein Upgrade sofort die zum Webclient passenden Dateien.
+Persönliche Importe und der Cache für Vorschauen bleiben unter
+`NETGRID_DATA_ROOT`. Das Update braucht keine neue Konfigurationsvariable.
+Für Linux gilt weiter der separate Bildbestand im Datenverzeichnis.
+
 ## Laufzeitmodell
 
 Der Releaseoutput ist unveränderlich; alle veränderlichen Daten liegen unter
 einem absoluten externen `NETGRID_DATA_ROOT`. Der vorgesehene Windows-Default
 ist `C:\ProgramData\NETGRID`. Serverpfade für Match- und Account-SQLite,
-Backups, Auditlog, Maintenance-Authentifizierung und Kartenbilder werden aus
+Backups, Auditlog, Maintenance-Authentifizierung und persönliche Bilder werden aus
 diesem Root abgeleitet. Relative Einzelpfad-Overrides sind im Releaseprofil
 unzulässig.
 

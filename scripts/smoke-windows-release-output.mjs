@@ -1,17 +1,32 @@
 import { spawn } from "node:child_process";
 import { createServer } from "node:net";
-import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { parseArgs } from "node:util";
 import { tmpdir } from "node:os";
+import { windowsCardImages } from "./lib/windows-card-images.mjs";
+import { verifyWindowsCardImages } from "./lib/verify-windows-card-images.mjs";
 import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const scriptsRoot = path.dirname(fileURLToPath(import.meta.url));
 const repositoryRoot = path.resolve(scriptsRoot, "..");
-const smokeOutput = path.join(
+const {
+  values: { artifact },
+} = parseArgs({
+  options: { artifact: { type: "string" } },
+});
+if (artifact !== undefined && !artifact.trim())
+  throw new Error("release_artifact_path_empty");
+const smokeOutput = path.resolve(
   repositoryRoot,
-  "output",
-  "windows-release-smoke",
+  artifact ?? "output/windows-release-smoke",
 );
 const smokeRoot = mkdtempSync(
   path.join(jobParent("Releases") ?? tmpdir(), "netgrid-release-smoke-"),
@@ -25,18 +40,19 @@ const webUrl = `http://127.0.0.1:${webPort}`;
 const children = [];
 
 try {
-  await runNode(
-    path.join(scriptsRoot, "build-windows-release-output.mjs"),
-    ["--output", "output/windows-release-smoke"],
-    {
-      ...process.env,
-      // Intentionally different from installation-time ports: no frozen URL.
-      NEXT_PUBLIC_NETGRID_SERVER_URL: "http://127.0.0.1:18787",
-    },
-  );
+  if (artifact === undefined)
+    await runNode(
+      path.join(scriptsRoot, "build-windows-release-output.mjs"),
+      ["--output", "output/windows-release-smoke"],
+      {
+        ...process.env,
+        // Intentionally different from installation-time ports: no frozen URL.
+        NEXT_PUBLIC_NETGRID_SERVER_URL: "http://127.0.0.1:18787",
+      },
+    );
   await runNode(
     path.join(scriptsRoot, "check-windows-release-output.mjs"),
-    ["--artifact", "output/windows-release-smoke"],
+    ["--artifact", smokeOutput],
     process.env,
   );
 
@@ -45,6 +61,20 @@ try {
     NODE_ENV: "production",
     NETGRID_RUNTIME_PROFILE: "release",
     NETGRID_DATA_ROOT: dataRoot,
+    NETGRID_SQLITE_STORAGE_PATH: path.join(
+      dataRoot,
+      "runtime",
+      "multiplayer",
+      "netgrid.sqlite",
+    ),
+    NETGRID_ACCOUNT_SQLITE_PATH: path.join(
+      dataRoot,
+      "runtime",
+      "multiplayer",
+      "accounts.sqlite",
+    ),
+    NETGRID_PUBLIC_HOST: "127.0.0.1",
+    NEXT_PUBLIC_NETGRID_SERVER_URL: serverUrl,
     NETGRID_DEPLOYMENT_PROFILE: "local",
     NETGRID_WEB_BASE_URL: webUrl,
     NETGRID_SERVER_BASE_URL: serverUrl,
@@ -98,6 +128,18 @@ try {
     catalog.cards.some((card) => card?.setId === "testset")
   )
     throw new Error("release_catalog_contains_testset");
+  const images = await windowsCardImages(
+    JSON.parse(
+      readFileSync(
+        path.join(scriptsRoot, "release-product-boundary.json"),
+        "utf8",
+      ),
+    ),
+  );
+  const imageCheck = await verifyWindowsCardImages(webUrl, images);
+  process.stdout.write(
+    `WINDOWS_CARD_IMAGE_HTTP_OK ${JSON.stringify(imageCheck)}\n`,
+  );
   const snapshots = await fetchJson(`${webUrl}/api/decks/snapshots`);
   if (
     !Array.isArray(snapshots.snapshots) ||
@@ -144,7 +186,8 @@ try {
     if (!child.killed) child.kill();
     await waitForExit(child);
   }
-  rmSync(smokeOutput, { recursive: true, force: true });
+  if (artifact === undefined)
+    rmSync(smokeOutput, { recursive: true, force: true });
   rmSync(smokeRoot, { recursive: true, force: true });
 }
 

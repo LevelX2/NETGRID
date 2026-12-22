@@ -22,6 +22,8 @@
       "id": "product_optional",
       "description": "Eigene redistribuierbare Anzeigeassets, die nur über einen ausdrücklichen Produktentscheid ausgeliefert werden.",
       "paths": [
+        "data/local-assets/card-images/generated-identities/corp_identity_001.webp",
+        "data/local-assets/card-images/generated-identities/runner_identity_001.webp",
         "data/card-assets/browser-display-assets.json",
         "data/card-assets/maintenance-window/cards.images.json",
         "data/card-assets/repeat-intrusion-patterns/cards.images.json",
@@ -111,6 +113,7 @@
   "artifactAllowedPatterns": [
     "app/apps/web/**",
     "app/data/**",
+    "app/netgrid-images/**",
     "app/node_modules/**",
     "app/package.json",
     "app/server.mjs",

@@ -13,6 +13,7 @@ import { jobParent } from "./netgrid-work.mjs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { imagePrefix, windowsCardImages } from "./lib/windows-card-images.mjs";
 import { matchesPattern } from "./check-release-product-boundary.mjs";
 
 const scriptsRoot = path.dirname(fileURLToPath(import.meta.url));
@@ -27,7 +28,11 @@ else {
     repositoryRoot,
     optionValue("--artifact") ?? "output/windows-release",
   );
-  const findings = auditArtifact(artifactRoot, policy);
+  const findings = auditArtifact(
+    artifactRoot,
+    policy,
+    await windowsCardImages(policy),
+  );
   if (findings.length > 0) {
     process.stderr.write(
       `WINDOWS_RELEASE_OUTPUT_FAIL\n${findings.map((entry) => `- ${entry}`).join("\n")}\n`,
@@ -36,7 +41,7 @@ else {
   } else process.stdout.write("WINDOWS_RELEASE_OUTPUT_CHECK_OK\n");
 }
 
-export function auditArtifact(root, releasePolicy) {
+export function auditArtifact(root, releasePolicy, images) {
   const findings = [];
   const entries = collectEntries(root);
   const files = entries.filter((entry) => !entry.directory);
@@ -63,22 +68,15 @@ export function auditArtifact(root, releasePolicy) {
         ["product_runtime", "product_optional"].includes(entry.id),
       )
       .flatMap((entry) => entry.paths ?? [])
+      .filter((entry) => !entry.endsWith(".webp"))
       .map((entry) => `app/${entry}`),
   );
-  const optionalDataPatterns = releasePolicy.classifications
-    .filter((entry) => entry.id === "product_optional")
-    .flatMap((entry) => entry.patterns ?? [])
-    .map((entry) => `app/${entry}`);
-  for (const file of files.filter((entry) =>
-    entry.path.startsWith("app/data/"),
-  ))
-    if (
-      !allowedData.has(file.path) &&
-      !optionalDataPatterns.some((pattern) =>
-        matchesPattern(file.path, pattern),
-      )
-    )
-      findings.push(`${file.path}: Datendatei ist nicht positiv freigegeben`);
+  for (const { path: file } of files) {
+    if (file.startsWith("app/data/") && !allowedData.has(file))
+      findings.push(`${file}: Datendatei ist nicht positiv freigegeben`);
+    if (file.startsWith(imagePrefix) && !images.has(file))
+      findings.push(`${file}: nicht registriertes Kartenbild`);
+  }
 
   const requiredFiles = [
     "app/apps/web/server.js",
@@ -104,6 +102,13 @@ export function auditArtifact(root, releasePolicy) {
     const expectedByPath = new Map(
       manifest.files.map((entry) => [entry.path, entry]),
     );
+    for (const [file, image] of images) {
+      if (
+        !filePaths.has(file) ||
+        expectedByPath.get(file)?.sha256 !== image.sha256
+      )
+        findings.push(`${file}: Pflichtbild fehlt oder Prüfsumme falsch`);
+    }
     const actual = files.filter(
       (entry) => entry.path !== "product-manifest.json",
     );
@@ -179,10 +184,12 @@ function sha256(file) {
 
 function runSelfTest() {
   const root = mkdtempSync(
-  path.join(jobParent("Releases") ?? tmpdir(), "netgrid-release-audit-"),
-);
+    path.join(jobParent("Releases") ?? tmpdir(), "netgrid-release-audit-"),
+  );
   try {
+    const image = "app/netgrid-images/generated-sample/test-en.webp";
     const minimalFiles = {
+      [image]: "synthetic image content",
       "app/apps/web/server.js": "web\n",
       "app/server.mjs": "server\n",
       "app/maintenance-auth.mjs": "maintenance auth\n",
@@ -229,12 +236,34 @@ function runSelfTest() {
       }),
       "utf8",
     );
-    if (auditArtifact(root, policy).length !== 0)
+    const images = new Map([
+      [image, { sha256: sha256(path.join(root, image)) }],
+    ]);
+    if (auditArtifact(root, policy, images).length !== 0)
       throw new Error("release_output_selftest_positive_failed");
+    // Even a self-consistent product manifest cannot omit, swap or add images.
+    const missing = imagePrefix + "de/rendered/full/missing.webp";
+    for (const [expected, diagnostic] of [
+      [
+        new Map([...images, [missing, { sha256: "0".repeat(64) }]]),
+        missing + ": Pflichtbild",
+      ],
+      [new Map([[image, { sha256: "0".repeat(64) }]]), image + ": Pflichtbild"],
+      [new Map(), image + ": nicht registriertes Kartenbild"],
+    ]) {
+      if (
+        !auditArtifact(root, policy, expected).some((message) =>
+          message.startsWith(diagnostic),
+        )
+      )
+        throw new Error(
+          "release_output_selftest_card_images_failed:" + diagnostic,
+        );
+    }
     const forbidden = path.join(root, "app", "data", "runtime", "test.sqlite");
     mkdirSync(path.dirname(forbidden), { recursive: true });
     writeFileSync(forbidden, "sqlite", "utf8");
-    if (auditArtifact(root, policy).length === 0)
+    if (auditArtifact(root, policy, images).length === 0)
       throw new Error("release_output_selftest_negative_failed");
     rmSync(path.join(root, "app", "data", "runtime"), {
       recursive: true,
@@ -252,7 +281,7 @@ function runSelfTest() {
     );
     mkdirSync(path.dirname(developmentArtifact), { recursive: true });
     writeFileSync(developmentArtifact, "development documentation", "utf8");
-    const developmentFindings = auditArtifact(root, policy);
+    const developmentFindings = auditArtifact(root, policy, images);
     if (
       !developmentFindings.some((finding) =>
         finding.includes("verletzt Artefaktverbot"),
