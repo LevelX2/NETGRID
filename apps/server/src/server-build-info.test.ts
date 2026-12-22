@@ -120,11 +120,15 @@ describe("backend process build identity", () => {
     }
   }, 20000);
 
-  it("runs the release-bundled build identity without a Git executable or checkout", async () => {
+  it("reports the loaded release bundle rather than conflicting process metadata", async () => {
     const result = await build({
-      entryPoints: [
-        fileURLToPath(new URL("./server-build-info.ts", import.meta.url)),
-      ],
+      stdin: {
+        contents:
+          'import { SERVER_BUILD_INFO } from "./server-build-info.ts";' +
+          "\nconsole.log(JSON.stringify(SERVER_BUILD_INFO));",
+        loader: "ts",
+        resolveDir: fileURLToPath(new URL(".", import.meta.url)),
+      },
       bundle: true,
       write: false,
       platform: "node",
@@ -139,15 +143,21 @@ describe("backend process build identity", () => {
     const dir = mkdtempSync(join(tmpdir(), "netgrid-build-identity-"));
     const file = join(dir, "build.mjs");
     try {
-      writeFileSync(
-        file,
-        result.outputFiles[0]!.text +
-          "\nconsole.log(JSON.stringify(SERVER_BUILD_INFO));\n",
-      );
+      writeFileSync(file, result.outputFiles[0]!.text);
+      const conflictingMetadata = {
+        ...metadata,
+        buildNumber: "9999",
+        commit: "fedcba987",
+        dirty: false,
+      };
       const output = execFileSync(process.execPath, [file], {
         cwd: dir,
         encoding: "utf8",
-        env: { ...process.env, PATH: "" },
+        env: {
+          ...process.env,
+          PATH: "",
+          NETGRID_SERVER_BUILD_INFO: JSON.stringify(conflictingMetadata),
+        },
       });
       expect(JSON.parse(output)).toMatchObject({
         ...metadata,
