@@ -88,9 +88,16 @@ describe("V2.7 observability redaction baseline", () => {
 
     expect(findObservabilityRedactionViolations(health)).toEqual([]);
 
+    const approvedContext = [
+      "eventFamily=match_lifecycle",
+      "errorCode=replay_unavailable",
+      "latencyBucket=100-250ms",
+    ];
     const sanitized = redactSensitiveText(
-      `ng_account_session=account-cookie-secret sessionToken=runner-session-secret deckHash=fnv1a:deadbeef AIInput DecisionDebug privatePayload FullState C:\\Users\\Lui\\deck.json`,
+      `${approvedContext[0]} ng_account_session=account-cookie-secret sessionToken=runner-session-secret deckHash=fnv1a:deadbeef AIInput DecisionDebug privatePayload FullState C:\\Users\\Lui\\deck.json ${approvedContext[1]} ${approvedContext[2]}`,
     );
+    for (const label of approvedContext)
+      expect(sanitized.includes(label)).toBe(true);
     expect(sanitized).not.toMatch(
       /account-cookie-secret|runner-session-secret|fnv1a:deadbeef|AIInput|DecisionDebug|privatePayload|FullState|C:\\Users\\Lui/i,
     );

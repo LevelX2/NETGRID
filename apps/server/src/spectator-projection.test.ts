@@ -3,7 +3,12 @@ import {
   isCardDefinitionId,
   type CardDefinitionId,
 } from "@netgrid/shared";
-import { createGameAfterSetup, hashState } from "@netgrid/engine";
+import {
+  applyAction,
+  createGameAfterSetup,
+  getLegalActions,
+  hashState,
+} from "@netgrid/engine";
 import type {
   CardInstanceId,
   GameState,
@@ -58,6 +63,86 @@ describe("SpectatorProjectionV1 leakscan harness", () => {
     ).toBe(true);
     expect(leakFindings(delayed, secrets)).toEqual([]);
     expect(leakFindings(current, secrets)).toEqual([]);
+  });
+
+  it("shows a real mandatory draw at its public cursor without identifying the card", () => {
+    const { record, secrets } = spectatorFixture();
+    const before = createGameAfterSetup({
+      matchId: record.match.matchId,
+      seed: "spectator-native-mandatory-draw",
+      runnerDeck: DEMO_DECKS.demo_runner_008,
+      corpDeck: DEMO_DECKS.demo_corp_008,
+    });
+    const draw = getLegalActions(before, "corp").find(
+      (action) => action.type === "mandatory_draw",
+    );
+    if (!draw) throw new Error("Missing mandatory-draw fixture offer");
+    const result = applyAction(
+      before,
+      {
+        matchId: before.matchId,
+        side: "corp",
+        actionId: draw.actionId,
+        clientKnownStateVersion: before.stateVersion,
+      },
+      { publicEventsMode: "latest" },
+    );
+    if (!result.ok) throw new Error("Mandatory-draw fixture failed");
+    expect(result.publicEvents).toHaveLength(1);
+    const drawnCard = result.state.corp.hq.find(
+      (id) => !before.corp.hq.includes(id),
+    );
+    if (!drawnCard) throw new Error("Missing drawn fixture card");
+    const event = result.publicEvents[0]!;
+    const afterDraw: StoredMatch = {
+      ...record,
+      gameState: result.state,
+      eventLog: [eventRecord(before.matchId, event, true)],
+      stateSnapshots: [
+        snapshot(before.matchId, before, 1, INITIAL_STATE_SNAPSHOT_ID),
+        snapshot(
+          before.matchId,
+          result.state,
+          2,
+          preActionStateSnapshotId(result.state.stateVersion + 1),
+        ),
+      ],
+    };
+    const delayed = buildSpectatorProjectionV1(afterDraw, {
+      kind: "delayed_public_spectator_v1",
+      eventCursor: before.stateVersion,
+    });
+    const published = buildSpectatorProjectionV1(afterDraw, {
+      kind: "delayed_public_spectator_v1",
+      eventCursor: result.state.stateVersion,
+    });
+
+    expect(delayed.cursor.stateVersion).toBe(before.stateVersion);
+    expect(delayed.events).toEqual([]);
+    expect(delayed.board.corp.hiddenGripOrHqCount).toBe(before.corp.hq.length);
+    expect(delayed.board.corp.hiddenDrawPileCount).toBe(before.corp.rd.length);
+    expect(published.cursor.stateVersion).toBe(before.stateVersion + 1);
+    expect(published.board.corp.hiddenGripOrHqCount).toBe(
+      before.corp.hq.length + 1,
+    );
+    expect(published.board.corp.hiddenDrawPileCount).toBe(
+      before.corp.rd.length - 1,
+    );
+    expect(published.events).toMatchObject([
+      {
+        eventId: event.eventId,
+        eventFamily: "mandatory_draw",
+        stateVersionBefore: before.stateVersion,
+        stateVersionAfter: before.stateVersion + 1,
+        stateHashAfter: event.stateHashAfter,
+      },
+    ]);
+    expect(
+      leakFindings(delayed, [...secrets, JSON.stringify(drawnCard)]),
+    ).toEqual([]);
+    expect(
+      leakFindings(published, [...secrets, JSON.stringify(drawnCard)]),
+    ).toEqual([]);
   });
 
   it("rejects delayed cursor projections when no safe historical snapshot exists", () => {
