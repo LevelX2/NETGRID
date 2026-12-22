@@ -239,6 +239,33 @@ describe("closed account HTTP API", () => {
         expect((await activate()).status).toBe(409);
         expect(messages).toHaveLength(1);
         await toggleRegistration(true);
+        const enabled = await post(
+          "beta/admin",
+          { action: "configure", settings: { selfRegistrationOpen: true } },
+          {
+            cookie: `ng_account_session=${admin.session.sessionToken}`,
+            "x-netgrid-csrf": admin.session.csrfToken,
+          },
+        );
+        expect(enabled.status).toBe(200);
+        expect(
+          await (await fetch(base + "/api/account/access-policy")).json(),
+        ).toMatchObject({ selfRegistrationOpen: mode === "optional" });
+        const direct = await post("register", {
+          loginName: "Direct",
+          displayName: "Direct",
+          password: user.password,
+          email: "unconfirmed@example.org",
+        });
+        expect(direct.status).toBe(mode === "required" ? 409 : 201);
+        if (direct.ok) {
+          expect(
+            await accountAuth.verifiedEmail(
+              (await direct.json()).account.accountId,
+            ),
+          ).toBeUndefined();
+        }
+        expect(messages).toHaveLength(1);
         const taken = await post("email/activate", {
           token: proof.token,
           ...user,

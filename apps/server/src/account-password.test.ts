@@ -14,6 +14,44 @@ import {
 } from "./account-session";
 
 describe("AccountAuthService", () => {
+  it("creates beta players atomically in SQLite and rechecks the switch before commit", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "netgrid-self-registration-"));
+    const store = new SqliteAccountStorage({
+      dbPath: join(dir, "accounts.sqlite"),
+    });
+    const auth = new AccountAuthService(store, {
+      tokenSalt: "isolated-self-registration",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    const input = {
+      loginName: "Visitor",
+      displayName: "Visitor",
+      password: "A private test password 2026",
+    };
+    try {
+      let checks = 0;
+      await expect(
+        auth.registerBetaPlayer(input, () => ++checks === 1),
+      ).rejects.toThrow("beta_registration_closed");
+      expect(await store.listAccounts()).toHaveLength(0);
+      const attempts = await Promise.allSettled([
+        auth.registerBetaPlayer(input, () => true),
+        auth.registerBetaPlayer(input, () => true),
+      ]);
+      expect(attempts.filter((a) => a.status === "fulfilled")).toHaveLength(1);
+      await expect(
+        auth.registerBetaPlayer({ ...input, loginName: "Second" }, () => true),
+      ).rejects.toThrow("display_name_unavailable");
+      expect(await store.listAccounts()).toHaveLength(1);
+      expect(await auth.login(input)).toMatchObject({
+        account: { role: "user" },
+      });
+    } finally {
+      auth.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("persists only confirmed mail, enforces uniqueness and invalidates competing resets in SQLite", async () => {
     const dir = await mkdtemp(join(tmpdir(), "netgrid-confirmed-email-"));
     const dbPath = join(dir, "test.sqlite");

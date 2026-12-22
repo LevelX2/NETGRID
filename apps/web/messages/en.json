@@ -7,6 +7,7 @@
       "on": "On",
       "off": "Off",
       "effects": {
+        "selfRegistrationOpen": "Players can register on the sign-in page when registration is open and email verification is not mandatory.",
         "registrationOpen": "Allows new registrations without changing existing accounts.",
         "admissionOpen": "Allows new play seats if the maintenance mode permits it.",
         "newMatchesOpen": "Allows new matches if the maintenance mode permits it.",
@@ -52,7 +53,7 @@
     "missing": "Not available",
     "utilization": "Server utilization",
     "serverControls": "Server controls",
-    "settingsHelp": "Reducing capacity does not evict existing players. Registration remains invite-only.",
+    "settingsHelp": "Reducing capacity does not evict existing players. Players can register even when all seats are taken.",
     "accessControls": "Admission and operations",
     "maintenance": "Maintenance mode",
     "timers": "Time limits in seconds",
@@ -70,6 +71,7 @@
     "waitingMinutes": "{minutes, plural, one {# minute} other {# minutes}}",
     "settings": {
       "limit": "Player seats",
+      "selfRegistrationOpen": "Allow registration without an invitation",
       "registrationOpen": "Allow registration",
       "admissionOpen": "Allow player admission",
       "newMatchesOpen": "Allow new matches",
@@ -3375,6 +3377,19 @@
       "hashMismatch": "mismatch"
     }
   },
+  "Spectate": {
+    "live": "Live",
+    "subtitle": "Watching",
+    "noMatch": "No game selected.",
+    "loading": "Loading game …",
+    "unavailable": "This game is no longer running or is not public.",
+    "connectionLost": "Connection interrupted. The view reloads automatically …",
+    "ended": "The game has ended.",
+    "handCount": "Hand: {count} of {limit}",
+    "openReplay": "Watch replay",
+    "closedHands": "You see what both players see. Hands and face-down cards stay secret.",
+    "openHands": "AI vs AI: you see the hand of the selected side."
+  },
   "Chronicle": {
     "panel": {
       "title": "Game chronicle",
@@ -3684,6 +3699,7 @@
       "unknown": "damage"
     },
     "outcome": {
+      "flatlineObserved": "The Corp wins by flatlining the Runner.",
       "flatlineLost": "You lost the game by flatline.",
       "flatlineWon": "You won the game by flatlining the Runner."
     },

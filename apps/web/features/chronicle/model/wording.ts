@@ -3,12 +3,13 @@ import type {
   ChronicleTranslate,
   ChronicleCategory,
   EffectSummary,
+  ChronicleViewer,
 } from "./types";
 import { stringValue } from "./payload";
 
 export function semanticChronicleSubject(
   actor: Side | undefined,
-  viewerSide: Side,
+  viewerSide: ChronicleViewer,
   isAi: boolean,
   translate: ChronicleTranslate,
 ): string {
@@ -43,7 +44,7 @@ export function categoryFor(actionType: string): ChronicleCategory {
 
 export function subjectFor(
   actor: Side | undefined,
-  side: Side,
+  side: ChronicleViewer,
   isAi: boolean,
 ): string {
   if (!actor) return "Das Spiel";

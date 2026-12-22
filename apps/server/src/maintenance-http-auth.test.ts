@@ -169,6 +169,7 @@ describe("ARC-001 maintenance HTTP security", () => {
     const rateLimiter = new FixedWindowRateLimiter({
       create_match: undefined,
       account_email: undefined,
+      account_register: undefined,
       token_probe: { limit: 1, windowMs: 60_000 },
       account_read: undefined,
       lifecycle: undefined,

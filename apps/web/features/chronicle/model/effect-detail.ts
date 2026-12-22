@@ -14,13 +14,16 @@ import { chronicleServerLabel } from "./chronicle-public-location";
 import {
   type PublicGameEvent,
   type PublicResolvedGameEffect,
-  type Side,
 } from "@netgrid/shared";
 import {
   type PublicCardPresentationsById,
   publicCardTitle,
 } from "../../cards/public-card-presentation";
-import { type ChronicleItem, type ChronicleTranslate } from "./types";
+import {
+  type ChronicleItem,
+  type ChronicleTranslate,
+  type ChronicleViewer,
+} from "./types";
 import {
   firstDefinitionId,
   firstString,
@@ -33,7 +36,7 @@ export function chronicleEffectDetail(
   event: PublicGameEvent,
   effect: PublicResolvedGameEffect,
   base: ChronicleItem,
-  side: Side,
+  side: ChronicleViewer,
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {
@@ -230,8 +233,17 @@ export function chronicleEffectDetail(
     "ambushDefinitionId",
     "accessEffectSourceDefinitionId",
   ]);
+  const sourceDefinitionId = firstDefinitionId(
+    effect as Record<string, unknown>,
+    ["sourceDefinitionId"],
+  );
+  // The detail formatter may retain an already public source, or expose an
+  // access consequence bound to the explicit public ambush receipt. Its
+  // reason alone does not authorize another hidden source.
   const publicAccess =
     effect.visibility === "hidden_info_barrier" &&
+    (base.visibility === "public" ||
+      (sourceDefinitionId !== undefined && sourceDefinitionId === ambush)) &&
     ((access &&
       ["damage", "trash_card", "counter_change"].includes(effect.kind)) ||
       (effect.kind === "counter_change" && ambush !== undefined));

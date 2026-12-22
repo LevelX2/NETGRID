@@ -34,6 +34,7 @@ describe("app locale foundation", () => {
   });
 
   it("persists the locale in a root-scoped same-site cookie", () => {
+    expect(APP_LOCALE_COOKIE_NAME).toBe("netgrid.locale");
     expect(appLocaleCookie("en")).toBe(
       `${APP_LOCALE_COOKIE_NAME}=en; Path=/; Max-Age=${APP_LOCALE_COOKIE_MAX_AGE_SECONDS}; SameSite=Lax`,
     );

@@ -32,6 +32,7 @@ export type AccountAccessMode = "invite_only" | "simple" | "protected";
 
 export type AccountAccessPolicy = {
   betaAdmissionEnabled?: boolean;
+  selfRegistrationOpen?: boolean;
   publicOverviewEnabled?: boolean;
   webUpdatesEnabled?: boolean;
   issueReportingEnabled?: boolean;

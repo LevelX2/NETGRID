@@ -75,6 +75,32 @@ export type ApiReplayAnalysisFrame = {
   playerViews: Record<Side, PlayerView>;
 };
 
+export type ApiSpectatorView = {
+  matchId: string;
+  mode: ApiMatchMode;
+  stateVersion: number;
+  /** Both hands are open only when two AIs play against each other. */
+  openHands: boolean;
+  /** Increases on every accepted undo, independently of the game state. */
+  historyRevision: number;
+  participantNames: Partial<Record<Side, string>>;
+  aiSides: Side[];
+  playerViews: Record<Side, PlayerView>;
+  publicEvents: PublicGameEvent[];
+};
+
+/** The version identifies one response; an unchanged one is not repeated. */
+export type ApiSpectatorResponse = { version: string } & (
+  | { status: "unchanged" }
+  | { status: "ended" }
+  | {
+      status: "active";
+      view: ApiSpectatorView;
+      /** The view then holds only the events after the requested cursor. */
+      onlyNewEvents: boolean;
+    }
+);
+
 export type ApiClientGameMode = ApiMatchMode;
 export type ApiMatchFormat =
   | "single_game"

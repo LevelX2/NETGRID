@@ -1,6 +1,6 @@
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { createGameAfterSetup, validateGameState } from "@netgrid/engine";
-import { matchCardPoolFromSelection } from "@netgrid/shared";
+import { matchCardPoolFromSelection, type GameState } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
   AccountDeckService,
@@ -10,6 +10,49 @@ import { resolveParticipantDeckPair } from "./deck-setup";
 
 const service = new AccountDeckService(new InMemoryAccountDeckStorage());
 const cards = createRuntimeCardsById();
+const rulesFormatId = "revised_constructed" as const;
+
+function offeredPair(runnerId: string, corpId: string) {
+  const runner = service.getStandard(runnerId);
+  const corp = service.getStandard(corpId);
+  const enabledSets = Object.fromEntries(
+    [...runner.cards, ...corp.cards].map(({ cardId }) => [
+      cards[cardId]!.setId,
+      true,
+    ]),
+  );
+  return {
+    runner,
+    corp,
+    enabledSets,
+    selection: {
+      runnerDeckSnapshotId: service.standardSnapshot(runnerId).deckSnapshotId,
+      corpDeckSnapshotId: service.standardSnapshot(corpId).deckSnapshotId,
+    },
+  };
+}
+
+function openingDeckCounts(
+  state: GameState,
+  instances: readonly (keyof GameState["cardInstances"])[],
+) {
+  const counts = new Map<number, number>();
+  for (const id of instances) {
+    const cardId = state.cardInstances[id]!.definitionId;
+    counts.set(cardId, (counts.get(cardId) ?? 0) + 1);
+  }
+  return counts;
+}
+
+function standardDeckCounts(
+  list: ReadonlyArray<{ cardId: number; quantity: number }>,
+) {
+  const counts = new Map<number, number>();
+  for (const { cardId, quantity } of list) {
+    counts.set(cardId, (counts.get(cardId) ?? 0) + quantity);
+  }
+  return counts;
+}
 const groups = [
   [
     "chrysalid-matrix",
@@ -85,34 +128,61 @@ describe("Chrysalid Matrix and Repeat Intrusion Patterns standard decks", () => 
         }
       });
     }
+    it(`rejects the ${setId} pair when only the required set is removed`, () => {
+      const { selection, enabledSets } = offeredPair(runners[0], corps[0]);
+      const allowedPool = matchCardPoolFromSelection({
+        ...enabledSets,
+        "originalset-v1": true,
+      });
+      const restrictedPool = matchCardPoolFromSelection({
+        ...enabledSets,
+        "originalset-v1": true,
+        [setId]: false,
+      });
+
+      expect(() =>
+        resolveParticipantDeckPair(selection, {
+          cardPool: allowedPool,
+          rulesFormatId,
+        }),
+      ).not.toThrow();
+      expect(() =>
+        resolveParticipantDeckPair(selection, {
+          cardPool: restrictedPool,
+          rulesFormatId,
+        }),
+      ).toThrow("deck_snapshot_card_pool_mismatch");
+    });
+
     for (const runnerId of runners) {
       for (const corpId of corps) {
-        it(`starts ${runnerId} against ${corpId}`, () => {
-          const runner = service.getStandard(runnerId);
-          const corp = service.getStandard(corpId);
-          const cardPool = matchCardPoolFromSelection(
-            Object.fromEntries(
-              [...runner.cards, ...corp.cards].map((c) => [
-                cards[c.cardId]!.setId,
-                true,
-              ]),
-            ),
+        it(`starts ${runnerId} against ${corpId} with the selected lists in Revised Constructed`, () => {
+          const { runner, corp, enabledSets, selection } = offeredPair(
+            runnerId,
+            corpId,
           );
-          const resolved = resolveParticipantDeckPair(
-            {
-              runnerDeckSnapshotId:
-                service.standardSnapshot(runnerId).deckSnapshotId,
-              corpDeckSnapshotId:
-                service.standardSnapshot(corpId).deckSnapshotId,
-            },
-            { cardPool },
-          );
+          const resolved = resolveParticipantDeckPair(selection, {
+            cardPool: matchCardPoolFromSelection(enabledSets),
+            rulesFormatId,
+          });
+
           const state = createGameAfterSetup({
             seed: `expansion-standard:${runnerId}:${corpId}`,
             runnerDeck: resolved.runnerDeck,
             corpDeck: resolved.corpDeck,
+            rulesFormatId,
           });
           expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+          expect(state.rulesFormatId).toBe(rulesFormatId);
+          expect(
+            openingDeckCounts(state, [
+              ...state.runner.grip,
+              ...state.runner.stack,
+            ]),
+          ).toEqual(standardDeckCounts(runner.cards));
+          expect(
+            openingDeckCounts(state, [...state.corp.hq, ...state.corp.rd]),
+          ).toEqual(standardDeckCounts(corp.cards));
         });
       }
     }

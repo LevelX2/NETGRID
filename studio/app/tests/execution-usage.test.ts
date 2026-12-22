@@ -453,6 +453,10 @@ test("Fehler nach SDK-Finalusage erhalten bestätigten Verbrauch und den ursprü
   const f = fixture(t);
   homeForAdapter(t, f.home);
   const id = randomUUID();
+  const invalidJson = "PRIVATE_INVALID_JSON";
+  const inputTokens = 47;
+  const cachedInputTokens = 11;
+  const outputTokens = 19;
   t.mock.method(Codex.prototype, "startThread", () =>
     stubThread(async function* () {
       yield { type: "thread.started", thread_id: id };
@@ -461,21 +465,39 @@ test("Fehler nach SDK-Finalusage erhalten bestätigten Verbrauch und den ursprü
         item: {
           id: "answer",
           type: "agent_message",
-          text: "PRIVATE_INVALID_JSON",
+          text: invalidJson,
         },
       };
-      yield { type: "turn.completed", usage: sdkUsage };
+      yield {
+        type: "turn.completed",
+        usage: {
+          input_tokens: inputTokens,
+          cached_input_tokens: cachedInputTokens,
+          output_tokens: outputTokens,
+          cache_write_input_tokens: 0,
+          reasoning_output_tokens: 3,
+        },
+      };
     }),
   );
   const error = await failed(new CodexAdapter(f.repository));
   assert.equal(error.code, "INVALID_AGENT_JSON");
   assert.equal(error.status, 502);
   assert.deepEqual(error.observedUsage, {
-    usage: { input: 20, cached: 5, output: 8 },
+    usage: {
+      input: inputTokens,
+      cached: cachedInputTokens,
+      output: outputTokens,
+    },
     source: "sdk_turn",
     complete: true,
   });
   assert.equal(error.usageDiagnostic, null);
+  // Missing execution evidence is secondary; keep the exact private response
+  // for the failure handoff, without leaking it in the serialized error.
+  assert.equal(error.submission?.response, invalidJson);
+  assert.equal(error.submission?.execution, null);
+  assert.equal(error.submission?.executionDiagnostic?.code, "SESSION_NOT_FOUND");
   assert.ok(!JSON.stringify(error).includes("PRIVATE"));
 });
 

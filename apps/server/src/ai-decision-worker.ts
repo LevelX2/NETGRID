@@ -9,6 +9,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "@netgrid/ai";
 import type { AiDecision } from "@netgrid/shared";
+import { getPriority, setPriority } from "node:os";
 import {
   parentPort,
   receiveMessageOnPort,
@@ -70,6 +71,10 @@ export type AiDecisionWorkerMessage =
 
 export function runAiDecisionWorker(): void {
   if (!parentPort) throw new Error("ai_decision_worker_parent_missing");
+  // Linux PRIO_PROCESS with id 0 targets the calling thread. process.pid
+  // would change the server's main thread instead.
+  if (process.platform === "linux")
+    setPriority(0, Math.min(19, getPriority(0) + 5));
   parentPort.on("message", (job: AiDecisionWorkerJob | AiInputWorkerJob) =>
     job.kind === "input" ? runInputJob(job) : runJob(job),
   );

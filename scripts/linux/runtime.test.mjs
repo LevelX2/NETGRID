@@ -89,6 +89,14 @@ test("isoliert Programm, Datenbank und private Origin vom Entwicklungsprofil", (
   assert.equal(server.NETGRID_ACCOUNT_BOOTSTRAP_PASSWORD, undefined);
   assert.equal(server.NODE_OPTIONS, undefined);
 });
+test("reicht die KI-Workerzahl nur an den Spielserver weiter", () => {
+  const options = { ...env, NETGRID_AI_WORKERS: "3" };
+  assert.equal(configuration("server", env).NETGRID_AI_WORKERS, undefined);
+  assert.equal(configuration("server", options).NETGRID_AI_WORKERS, "3");
+  for (const role of ["web", "storage-admin", "account-auth"]) {
+    assert.equal(configuration(role, options).NETGRID_AI_WORKERS, undefined);
+  }
+});
 test("aktiviert die Terminplanung nur für die vorgesehene Linux-Datenbank", () => {
   const config = { ...env, NETGRID_WEB_UPDATES: "enabled" };
   assert.throws(

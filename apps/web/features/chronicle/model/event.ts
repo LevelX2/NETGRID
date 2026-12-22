@@ -1,6 +1,6 @@
 import { visibleCardFields } from "./card-details";
-import type { PublicGameEvent, Side } from "@netgrid/shared";
-import type { ChronicleContext, ChronicleItem } from "./types";
+import type { PublicGameEvent } from "@netgrid/shared";
+import type { ChronicleContext, ChronicleItem, ChronicleViewer } from "./types";
 import { formatSemanticChronicleEvent } from "./localized-event";
 import { prepareEvent, type EventFacts, type EventDraft } from "./event-facts";
 import { successfulRunCreditLossChronicleSummary } from "./access";
@@ -13,7 +13,7 @@ import { citySurveillanceChronicleDetails } from "./card-summary";
 
 export function formatChronicleEvent(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem {
   if (context.translate)

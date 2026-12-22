@@ -1,18 +1,33 @@
-# Geschlossene Internet-Beta: Spielzugang und Serverübersicht
+# Internet-Beta – Spielzugang und Serverübersicht
 
-Stand 21.12.2026. Im Profil `private_internet` signalisiert
-`/api/account/access-policy` über `betaAdmissionEnabled` die geschlossene
-Beta. Die Kopfzeile verwendet diese Angabe auch für Spieler ohne Zugriff
+Im Profil `private_internet` signalisiert `/api/account/access-policy` über
+`betaAdmissionEnabled` die Platzvergabe der Beta. Die Kopfzeile verwendet diese Angabe auch für Spieler ohne Zugriff
 auf den administrativen Endpunkt `/health`. Im LAN gelten die lokalen
 Zugangsregeln. Die [Serverübersicht](../architecture/live-match/server-overview.md)
 ist in beiden Betriebsarten verfügbar.
 
 ## Konten, Plätze und Partien
 
-Die Kontoanmeldung bleibt beim Verlust des Spielerplatzes erhalten. Die
-Registrierung der Internet-Beta erfolgt weiterhin nur mit Einladung.
-Die Registrierungssperre umfasst das direkte Einlösen des Codes, die
-Anforderung der Bestätigungsmail und die Aktivierung per E-Mail.
+Die Kontoanmeldung bleibt beim Verlust des Spielerplatzes erhalten.
+In der **Serversteuerung** legt der Admin zwei Einstellungen fest.
+
+- **Registrierung zulassen** steuert die Kontoanlage insgesamt. Bei einer
+  Sperre sind direkte Kontoanlage, Einlösen von Einladungen,
+  Anfordern von Bestätigungslinks und Aktivierung per Link gesperrt.
+- **Registrierung ohne Einladung erlauben** ist bei Neuinstallation und
+  Übernahme eines älteren Serverstands aus. Zum Öffnen beide Schalter
+  einschalten und speichern. Nur den zweiten Schalter ausschalten, um
+  wieder ausschließlich Einladungen anzunehmen. Bestehende Konten und
+  die Passwortwiederherstellung bleiben davon unabhängig.
+
+Bei aktivierter Selbstregistrierung öffnet **Registrieren** das Formular
+für Anmeldename, Anzeigename und Passwort. Der Server legt ein gewöhnliches
+Spielerkonto an und meldet es an. Bei optionaler E-Mail kann der Spieler
+später unter **Sicherheit** eine Adresse für die Wiederherstellung bestätigen.
+Bei verpflichtender Bestätigung bleibt die Registrierung an eine Einladung
+gebunden. Siehe [Kontozugang](account-alpha-operations.md#sicherheitsverhalten).
+
+Die Anzahl registrierter Konten ist unabhängig vom Platzlimit.
 Ein eingeloggtes Konto kann einen Platz anfordern. Bei Vollbelegung wird
 genau ein privater Warteeintrag je Konto erzeugt. Eine priorisierte
 Gruppe hat Vorrang. Innerhalb jeder Gruppe zählt die Ankunftszeit.

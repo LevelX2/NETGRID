@@ -11,6 +11,7 @@ import {
   accessOutcomeMemoryPlanEvidence,
   deriveObservedRemoteNoProgressAccessMemory,
 } from "./access-outcome-memory";
+import { createProjectedAccessOutcome } from "./access-outcome-projection";
 
 describe("access outcome memory", () => {
   it("only reports a suppressed plan bonus when the observed memory applies", () => {
@@ -25,17 +26,16 @@ describe("access outcome memory", () => {
   });
 
   it("derives no-progress remote access memory from side-safe public events", () => {
+    const access = publicEvent(9, "access_card", {
+      actor: "runner",
+      actionType: "access_card",
+      serverId: "r1",
+      cardDefinitionId: 529,
+      accessedCardPositionKey: "root:0",
+      accessedArea: "root",
+    });
     const input = aiInput({
-      eventTail: [
-        publicEvent(9, "access_card", {
-          actor: "runner",
-          actionType: "access_card",
-          serverId: "r1",
-          cardDefinitionId: 529,
-          accessedCardPositionKey: "root:0",
-          accessedArea: "root",
-        }),
-      ],
+      eventTail: [access],
       servers: [
         server("r1", [
           visibleCard("remote-root", {
@@ -61,7 +61,7 @@ describe("access outcome memory", () => {
         "remote_access_outcome_no_progress:true",
         "known_remote_no_current_payoff",
         "repeated_remote_no_progress_suppressed",
-        "remote_access_outcome_source_event:10",
+        `remote_access_outcome_source_event:${access.eventId}`,
         "access_outcome_memory_match:access-outcome-memory-match",
       ]),
     );
@@ -70,22 +70,86 @@ describe("access outcome memory", () => {
     );
   });
 
-  it("does not derive Runner memory without the actor-private match binding", () => {
-    const input = aiInput({
-      eventTail: [],
-      servers: [],
-    });
-    const { matchId: _matchId, ...inputWithoutMatchId } = input;
-
+  it("only derives memory for a Runner input bound to its own match", () => {
+    const eventTail = [
+      publicEvent(9, "access_card", {
+        actor: "runner",
+        actionType: "access_card",
+        serverId: "r1",
+        cardDefinitionId: 529,
+      }),
+    ];
+    const servers = [
+      server("r1", [
+        visibleCard("remote-root", {
+          definitionId: 529,
+          type: "asset",
+          trashCost: 1,
+        }),
+      ]),
+    ];
+    const input = aiInput({ eventTail, servers });
     expect(
-      deriveObservedRemoteNoProgressAccessMemory(inputWithoutMatchId, "r1"),
+      deriveObservedRemoteNoProgressAccessMemory(input, "r1")?.evidence,
+    ).toContain(`access_outcome_memory_match:${input.matchId}`);
+
+    const { matchId: _matchId, ...withoutMatchId } = input;
+    expect(
+      deriveObservedRemoteNoProgressAccessMemory(withoutMatchId, "r1"),
     ).toBeUndefined();
     expect(
       deriveObservedRemoteNoProgressAccessMemory(
-        { ...input, side: "corp" },
+        {
+          ...input,
+          side: "corp",
+          playerView: { ...input.playerView, side: "corp" },
+        },
         "r1",
       ),
     ).toBeUndefined();
+
+    // A separate match with the same visible board but no observed access
+    // must not inherit the original match's memory.
+    const otherMatch = {
+      ...aiInput({ eventTail: [], servers }),
+      matchId: "other-access-outcome-match",
+    };
+    expect(
+      deriveObservedRemoteNoProgressAccessMemory(otherMatch, "r1"),
+    ).toBeUndefined();
+  });
+
+  it("does not convert a projected decline or a failed probe into access memory", () => {
+    const input = aiInput({
+      eventTail: [
+        publicEvent(8, "start_run", { actor: "runner", serverId: "r1" }),
+        publicEvent(9, "end_run", { actor: "runner", serverId: "r1" }),
+      ],
+      servers: [
+        server("r1", [
+          visibleCard("remote-root", {
+            definitionId: 529,
+            type: "asset",
+            trashCost: 1,
+          }),
+        ]),
+      ],
+    });
+    const projection = createProjectedAccessOutcome({
+      serverId: "r1",
+      knownRootDefinitionId: 529,
+      projectedIntent: "decline",
+      reason: "reserve_would_break",
+      stateVersion: input.playerView.stateVersion,
+    });
+    expect(projection).toMatchObject({
+      kind: "projected_access_outcome",
+      projectedIntent: "decline",
+    });
+    expect(
+      deriveObservedRemoteNoProgressAccessMemory(input, projection.serverId),
+    ).toBeUndefined();
+    expect(accessOutcomeMemoryPlanEvidence(undefined)).toEqual([]);
   });
 
   it("derives no-progress memory from visible remote labels", () => {
@@ -123,6 +187,12 @@ describe("access outcome memory", () => {
   });
 
   it("retains the latest observed no-progress access across later failed runs on the unchanged remote", () => {
+    const observed = publicEvent(9, "access_card", {
+      actor: "runner",
+      actionType: "access_card",
+      serverId: "r1",
+      cardDefinitionId: 529,
+    });
     const input = aiInput({
       eventTail: [
         publicEvent(8, "start_run", {
@@ -130,12 +200,7 @@ describe("access outcome memory", () => {
           actionType: "start_run",
           serverId: "r1",
         }),
-        publicEvent(9, "access_card", {
-          actor: "runner",
-          actionType: "access_card",
-          serverId: "r1",
-          cardDefinitionId: 529,
-        }),
+        observed,
         publicEvent(10, "start_run", {
           actor: "runner",
           actionType: "start_run",
@@ -171,6 +236,11 @@ describe("access outcome memory", () => {
   });
 
   it("remembers a declined trash without attributing an unobserved reason", () => {
+    const decline = publicEvent(10, "decline_trash", {
+      actor: "runner",
+      actionType: "decline_trash",
+      serverId: "r1",
+    });
     const input = aiInput({
       eventTail: [
         publicEvent(8, "start_run", {
@@ -184,11 +254,7 @@ describe("access outcome memory", () => {
           serverId: "r1",
           cardDefinitionId: 529,
         }),
-        publicEvent(10, "decline_trash", {
-          actor: "runner",
-          actionType: "decline_trash",
-          serverId: "r1",
-        }),
+        decline,
       ],
       servers: [
         server("r1", [
@@ -201,54 +267,69 @@ describe("access outcome memory", () => {
       ],
     });
 
-    expect(
-      deriveObservedRemoteNoProgressAccessMemory(input, "r1"),
-    ).toMatchObject({
+    const memory = deriveObservedRemoteNoProgressAccessMemory(input, "r1");
+    expect(memory).toMatchObject({
       applies: true,
       suppressesPlanBonus: true,
       suppressUntilInvalidated: true,
       evidence: expect.arrayContaining([
         "remote_access_outcome_decision:decline",
         "remote_access_outcome_reason:unknown",
-        "remote_access_outcome_decline_event:11",
+        `remote_access_outcome_decline_event:${decline.eventId}`,
       ]),
     });
+    expect(
+      memory?.evidence
+        .filter((line) =>
+          /^(remote|observed)_access_outcome_reason:/.test(line),
+        )
+        .sort(),
+    ).toEqual([
+      "observed_access_outcome_reason:unknown",
+      "remote_access_outcome_reason:unknown",
+    ]);
   });
 
-  it("does not derive no-progress memory after a visible remote change", () => {
-    const input = aiInput({
-      eventTail: [
-        publicEvent(8, "start_run", {
-          actor: "runner",
-          actionType: "start_run",
-          serverId: "r1",
-        }),
-        publicEvent(9, "access_card", {
-          actor: "runner",
-          actionType: "access_card",
-          serverId: "r1",
-          cardDefinitionId: 529,
-        }),
-        publicEvent(10, "install_card", {
-          actor: "corp",
-          actionType: "install_card",
-          serverId: "r1",
-        }),
-      ],
-      servers: [
-        server("r1", [
-          visibleCard("remote-root", {
-            definitionId: 529,
-            type: "asset",
-            trashCost: 1,
-          }),
-        ]),
-      ],
+  it("compares the same observation on unchanged and visibly changed remote boards", () => {
+    const access = publicEvent(9, "access_card", {
+      actor: "runner",
+      serverId: "r1",
+      cardDefinitionId: 529,
     });
+    const root = visibleCard("remote-root", {
+      definitionId: 529,
+      type: "asset",
+      trashCost: 1,
+    });
+    const ownRemote = server("r1", [root]);
+    const unrelated = publicEvent(10, "install_card", {
+      actor: "corp",
+      serverId: "r2",
+    });
+    const otherRemote = server("r2", [
+      { instanceId: "unknown-other-root", known: false },
+    ]);
+    const unchanged = aiInput({
+      eventTail: [access, unrelated],
+      servers: [ownRemote, otherRemote],
+    });
+    const memory = deriveObservedRemoteNoProgressAccessMemory(unchanged, "r1");
+    expect(memory).toMatchObject({ applies: true, suppressesPlanBonus: true });
+    expect(accessOutcomeMemoryPlanEvidence(memory)).toContain(
+      "access_outcome_memory_no_plan_bonus:true",
+    );
 
-    expect(
-      deriveObservedRemoteNoProgressAccessMemory(input, "r1"),
-    ).toBeUndefined();
+    const newIce = { instanceId: "unknown-new-ice", known: false };
+    const changed = aiInput({
+      eventTail: [
+        access,
+        publicEvent(10, "install_card", { actor: "corp", serverId: "r1" }),
+      ],
+      servers: [{ ...ownRemote, ice: [newIce] }],
+    });
+    const stale = deriveObservedRemoteNoProgressAccessMemory(changed, "r1");
+    expect(stale).toBeUndefined();
+    expect(accessOutcomeMemoryPlanEvidence(stale)).toEqual([]);
   });
 });
 
@@ -256,11 +337,12 @@ function aiInput(params: {
   eventTail: PublicGameEvent[];
   servers: PlayerView["servers"];
 }): AiDecisionInput {
-  const legalActions = [runAction("run-remote-1", "r1")];
+  const stateVersion = params.eventTail.at(-1)?.stateVersionAfter ?? 11;
+  const legalActions = [runAction("run-remote-1", "r1", stateVersion)];
   const playerView: PlayerView = {
     rulesFormatId: "unlimited",
     rulesFormatRevision: "classic-2026-12-06",
-    stateVersion: 11,
+    stateVersion,
     side: "runner",
     activeSide: "runner",
     phase: "runner_action_phase",
@@ -333,7 +415,11 @@ function server(
   return { id, label: id, ice: [], root };
 }
 
-function runAction(actionId: string, serverId: string): LegalAction {
+function runAction(
+  actionId: string,
+  serverId: string,
+  stateVersion: number,
+): LegalAction {
   return {
     actionId,
     side: "runner",
@@ -344,7 +430,7 @@ function runAction(actionId: string, serverId: string): LegalAction {
     costs: [{ clicks: 1 }],
     targetRequirements: [],
     visibility: "public",
-    expiresAtStateVersion: 12,
+    expiresAtStateVersion: stateVersion,
     payload: { serverId },
   };
 }

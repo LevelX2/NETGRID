@@ -112,7 +112,7 @@ test.describe("Zwei-Browser-Multiplayer", () => {
       await expectOwnSide(pair.host, "runner");
       await expectOwnSide(pair.joiner, "corp");
 
-      await forfeit(pair.host);
+      await forfeit(pair.host, 1);
       await expect(
         pair.host
           .getByRole("dialog")
@@ -133,26 +133,27 @@ test.describe("Zwei-Browser-Multiplayer", () => {
       await expect(
         pair.host.getByRole("button", { name: "Matchserie fortsetzen" }),
       ).toBeVisible();
-      await pair.host
-        .getByRole("dialog")
-        .getByRole("button", { name: "Nächstes Serienspiel", exact: true })
-        .click();
+      const nextGame = (page: Page) =>
+        page
+          .getByRole("dialog")
+          .getByRole("button", { name: "Nächstes Serienspiel", exact: true });
+      const created = pair.host.waitForResponse((response) =>
+        response.url().endsWith("/series-next"),
+      );
+      await nextGame(pair.host).click();
       await expect(pair.host.getByTestId("start-lobby")).toBeVisible({
         timeout: 20_000,
       });
-      const secondJoinUrl = await pair.host
-        .getByTestId("join-link")
-        .inputValue();
-      expect(matchIdFrom(secondJoinUrl)).not.toBe(matchIdFrom(firstJoinUrl));
+      const { matchId } = await (await created).json();
+      expect(matchId).toBeTruthy();
+      expect(matchId).not.toBe(new URL(firstJoinUrl).searchParams.get("matchId"));
 
-      await joinHumanVsHumanLobby(pair.joiner, secondJoinUrl, {
-        expectedDestination: "active",
-      });
+      await nextGame(pair.joiner).click();
       await waitForActiveAndResolveSetup(pair.host, pair.joiner);
       await expectOwnSide(pair.host, "corp");
       await expectOwnSide(pair.joiner, "runner");
 
-      await forfeit(pair.joiner);
+      await forfeit(pair.joiner, 2);
       const finalResult = pair.host.getByRole("dialog");
       await expect(
         finalResult.getByRole("region", {
@@ -224,7 +225,7 @@ test.describe("Zwei-Browser-Multiplayer", () => {
         "originalset_classic_proteus",
       );
       await joinHumanVsHumanLobby(pair.joiner, joinUrl, {
-        expectedRunnerDeckOption: /Proteus Runner/,
+        expectedRunnerDeckOption: /Proteus-Runner/,
       });
     } finally {
       await pair.close();
@@ -269,19 +270,15 @@ async function expectOwnSide(
   ).toContainText(`Du · ${side === "corp" ? "Korp" : "Runner"}`);
 }
 
-async function forfeit(page: Page): Promise<void> {
+async function forfeit(page: Page, game: 1 | 2): Promise<void> {
   await page.getByRole("button", { name: "Aufgeben", exact: true }).click();
   await page
-    .getByRole("alertdialog", { name: "Spiel aufgeben?" })
-    .getByRole("button", { name: "Aufgeben", exact: true })
+    .getByRole("alertdialog", { name: `Spiel ${game} von 2 aufgeben?` })
+    .getByRole("button", { name: "Aktuelles Spiel aufgeben", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText(
     "Das Spiel wurde durch Aufgabe beendet.",
   );
-}
-
-function matchIdFrom(joinUrl: string): string | null {
-  return new URL(joinUrl).searchParams.get("matchId");
 }
 
 function captureBrowserErrors(pair: MultiplayerBrowserPair): string[] {
