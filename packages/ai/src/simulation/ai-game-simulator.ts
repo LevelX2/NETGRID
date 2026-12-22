@@ -1,4 +1,5 @@
 import { CorpPositionPlan } from "../plans/corp-position-plan";
+import { CorpScoreContinuation } from "./corp-score-continuation";
 import { comparisonForecast } from "./corp-first-click";
 import { drawFundingReview } from "./corp-draw-funding";
 import { createPerformanceObserver, type PerformancePlayer } from "../deck-performance";
@@ -303,6 +304,7 @@ export function createAiGameSimulator(
       corpStrategyCapture,
       corpOrderTrial,
       corpProjectTrial,
+      corpScoreTrial,
       corpStrategyExperiment,
       ...config
     } = settings;
@@ -478,6 +480,20 @@ export function createAiGameSimulator(
     if (corpStrategyCapture && (agendaCapture || corpDeckPreparationCapture))
       throw Error("corp_strategy:duplicate_capture");
     const withStudy = !!(agendaCapture || corpStrategyCapture);
+    if (
+      corpScoreTrial &&
+      (corpOrderTrial ||
+        corpStrategyExperiment ||
+        corpProjectTrial ||
+        withStudy ||
+        config.aiDecisionRuntimeOptions ||
+        config.corpControllerMode === "random_legal_bot" ||
+        config.runnerControllerMode === "random_legal_bot")
+    )
+      throw Error("corp_continuation:incompatible_controller");
+    const continuation = corpScoreTrial
+      ? new CorpScoreContinuation(corpScoreTrial)
+      : undefined;
     if (
       withStudy &&
       (corpPositionCapture ||
@@ -752,6 +768,7 @@ export function createAiGameSimulator(
           deckSnapshot: structuredClone(deckSnapshots[side]),
         });
       }
+      const scoreReview = continuation?.prepare(input);
       let decision: AiDecision;
       try {
         decision = chooseDecisionForSimulation(
@@ -832,6 +849,7 @@ export function createAiGameSimulator(
                         : strategyRequest,
                   }
                 : {}),
+              ...(scoreReview ? { corpScoreReview: scoreReview } : {}),
               ...(projectTrial ? { corpProjectTrial: projectTrial } : {}),
               ...(corpProtectionOrder ? { corpProtectionOrder } : {}),
             },
@@ -839,7 +857,8 @@ export function createAiGameSimulator(
           simulationRng,
         );
       } catch (error) {
-        if (projectTrial || strategyRequest || chooseIce) throw error;
+        if (projectTrial || strategyRequest || chooseIce || continuation)
+          throw error;
         const failure = classifySimulationRuntimeFailure(error, {
           side,
           stateVersion: state.stateVersion,
@@ -959,6 +978,12 @@ export function createAiGameSimulator(
         action,
         (decision.selectionKind ?? "direct") === "direct",
         measurement?.probe.strategy?.search?.strategicChoice,
+      );
+      continuation?.applied(
+        input,
+        action,
+        (decision.selectionKind ?? "direct") === "direct",
+        scoreReview,
       );
       positionPlan?.applied(
         input,

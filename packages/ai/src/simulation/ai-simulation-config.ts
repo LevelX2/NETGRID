@@ -49,6 +49,8 @@ export type AiSimulationAppliedActionCapture = {
 };
 
 export type AiSimulationConfig = {
+  /** Private post-HQ decision trial, scoped to this match. */
+  corpScoreTrial?: import("./corp-score-continuation").CorpScoreTrial;
   /** Private local sink. Never copied into the public simulation summary. */
   deckPerformance?: false | ((game: import("../deck-performance").PerformanceGame) => void);
   /** Opt-in Corp trial with a shared defense budget for the next Runner turn. */
