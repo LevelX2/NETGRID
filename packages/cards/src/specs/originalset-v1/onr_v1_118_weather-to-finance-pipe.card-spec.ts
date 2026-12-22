@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Passerelle météo-finance",
         rulesText:
-          "Effectuez un piratage sur le HQ. S’il réussit, n’accédez à aucune carte du HQ. À la place, la Corpo perd [4].",
+          "Effectuez un piratage sur le HQ.\nS’il réussit, n’accédez à aucune carte du HQ. À la place, la Corpo perd [4].",
       },
       de: {
         title: "Wetterdaten im Finanzkanal",

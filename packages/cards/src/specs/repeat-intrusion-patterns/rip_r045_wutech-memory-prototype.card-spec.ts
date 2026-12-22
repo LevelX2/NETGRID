@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Prototype de mémoire WuTech",
         rulesText:
-          "Vous gagnez 2 MU.\nGagnez [1] lorsque vous installez Prototype de mémoire WuTech. Si un de vos programmes ou matériels quitte le jeu, effacez Prototype de mémoire WuTech.",
+          "Vous gagnez 2 MU.\nGagnez [1] lorsque vous installez Prototype de mémoire WuTech.\nSi un de vos programmes ou matériels quitte le jeu, effacez Prototype de mémoire WuTech.",
       },
     },
   },

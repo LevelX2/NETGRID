@@ -26,7 +26,7 @@
         "de": "Erdferkel",
         "fr": "Oryctérope"
       },
-      "printedSpecSHA256": "af6f55322d63801701524b4e18707987ea44a695fef72b37790e9b879bb242ec",
+      "printedSpecSHA256": "12887fa57baa771ee2076123d947bbafbba20c97d5957c505bd2c3cf5263c209",
       "rulesTextSHA256": "9935493ebd55859b5f4c324e62ec8747e7bf8afe08da517bf1efa95dac4953ad",
       "subtypes": [],
       "frame": {
@@ -59,8 +59,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_349_aardvark-fr-269e15b4964a913c.webp",
-        "sha256": "269e15b4964a913c48b20af40c8fc823ed8c2e1a1688aab4d1f3b9ab2f5acde8"
+        "file": "generated-corporation-upgrades/onr_v1_349_aardvark-fr-d72a4f278dba08a9.webp",
+        "sha256": "d72a4f278dba08a9bd8b6e8c95e728f4fb37635510880b9470a9ce8367529a88"
       }
     },
     {
@@ -106,8 +106,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-41c90bf34c69ef90.webp",
-        "sha256": "41c90bf34c69ef90a0e8b4b6ccee78b9b2353d07b022abfd1124ef7300add468"
+        "file": "generated-corporation-upgrades/onr_v1_350_antiquated-interface-routines-fr-3d8a1c09e03df5bb.webp",
+        "sha256": "3d8a1c09e03df5bbd4f3c1fcd2d0dd13fa70773cf5a1b0417334a47a640b50a1"
       }
     },
     {
@@ -120,7 +120,7 @@
         "de": "Bizarre Verschlüsselung",
         "fr": "Chiffrement biscornu"
       },
-      "printedSpecSHA256": "84e3503e419e13769c670d6519ba042dee84f4b224309aea65cf45aad781e266",
+      "printedSpecSHA256": "5c68e35beccea51691499ab392038cbfe9626baf468b952d67be1b7e752d8048",
       "rulesTextSHA256": "812bdc3ac4195adadce9b41001109815a29119c5f3edce8e2b73d1c7db061a79",
       "subtypes": [],
       "frame": {
@@ -153,8 +153,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_351_bizarre-encryption-scheme-fr-5bbedd32e89a160f.webp",
-        "sha256": "5bbedd32e89a160f971ed0273b0d07c6ebc51c44486ff5b070d723f23b5689b1"
+        "file": "generated-corporation-upgrades/onr_v1_351_bizarre-encryption-scheme-fr-20e4e893ea3fc6f4.webp",
+        "sha256": "20e4e893ea3fc6f44e38d0814863cb4c22e7f1611a5da0018065c3ee859bcf6c"
       }
     },
     {
@@ -202,8 +202,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_352_chester-mix-fr-2eaa61ee21bf4fa5.webp",
-        "sha256": "2eaa61ee21bf4fa5107b572f59cbeebeec20a189658d797089ab90f786484cb5"
+        "file": "generated-corporation-upgrades/onr_v1_352_chester-mix-fr-189061f4031c02dc.webp",
+        "sha256": "189061f4031c02dc110bccee158cf60d400a08d7a75b438bc623fde746ad85b4"
       }
     },
     {
@@ -251,8 +251,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_353_chimera-fr-7bb51b21dfadeed5.webp",
-        "sha256": "7bb51b21dfadeed5e8a94827777476b4e6071f573861a9c565476f190cb5dcb6"
+        "file": "generated-corporation-upgrades/onr_v1_353_chimera-fr-7aa74f5c7909ff6b.webp",
+        "sha256": "7aa74f5c7909ff6b6041f98b8e728f774c5ae8c0a8b7faa4d7fc70814766aa9b"
       }
     },
     {
@@ -265,7 +265,7 @@
         "de": "Heulsuse",
         "fr": "Pleurnichard"
       },
-      "printedSpecSHA256": "d08a1f0b3744f846294014a2425c1c1ce9e6477cd1bb4d71a2de30d666458146",
+      "printedSpecSHA256": "2e10f5c03af59a4c45a42bf2880032601687f77571c354580210efc9a4555702",
       "rulesTextSHA256": "1b9278f47a64ad8ca174a66a41aa81466d3206a8a447ecb36da6c635fab8766f",
       "subtypes": [
         "ambush"
@@ -300,8 +300,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_354_crybaby-fr-cefd1f9c85174fc6.webp",
-        "sha256": "cefd1f9c85174fc6a65f0f90c8fc45d17217d38cb68bcaa29f8c6a3a62425d89"
+        "file": "generated-corporation-upgrades/onr_v1_354_crybaby-fr-0b8913f229a25ced.webp",
+        "sha256": "0b8913f229a25cedb195c0a51fbb71b752d2309ff1c3c57e3751ad8e70e08428"
       }
     },
     {
@@ -349,8 +349,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_355_crystal-palace-station-grid-fr-7418f24319b15c24.webp",
-        "sha256": "7418f24319b15c24487d5b0bc9be137facbcae6a41213923b9b4e234db07721d"
+        "file": "generated-corporation-upgrades/onr_v1_355_crystal-palace-station-grid-fr-ea92232824f8fce3.webp",
+        "sha256": "ea92232824f8fce3c21f777554724638b41e408e1b51e1aed344c048f1442759"
       }
     },
     {
@@ -462,7 +462,7 @@
         "de": "Dr. Dreff",
         "fr": "Dr Dreff"
       },
-      "printedSpecSHA256": "e90563abb69c626b41f566da12e03aa11265ca3788b786a09095fc9a38482794",
+      "printedSpecSHA256": "983fe0cf262c661977fa6dc72d095b7af4d7784aedfaa58780da5142509bbc7f",
       "rulesTextSHA256": "125323c75b68812bb9236006b7c5ffc3b24c537cb2f2e640f6a67d03c4a285ca",
       "subtypes": [
         "sysop"
@@ -497,8 +497,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_358_dr-dreff-fr-9478ec4c1e75d80c.webp",
-        "sha256": "9478ec4c1e75d80cdcc131fb7ed00ced823b54c3ff153d31cd3488e1ba7010e3"
+        "file": "generated-corporation-upgrades/onr_v1_358_dr-dreff-fr-000de44bc399a61e.webp",
+        "sha256": "000de44bc399a61e6e7db01f032cad44fee77b1d05558434fdca5b11a43b93be"
       }
     },
     {
@@ -546,8 +546,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_359_jenny-jett-fr-4ba67366b9ddb41d.webp",
-        "sha256": "4ba67366b9ddb41d5c12acdece840ffa7c28821c9eaf2b27f05be6589151c756"
+        "file": "generated-corporation-upgrades/onr_v1_359_jenny-jett-fr-7fed1b5ae751b6d9.webp",
+        "sha256": "7fed1b5ae751b6d96d076dc11a52e87abe5292c4083730e69aac403527531ea6"
       }
     },
     {
@@ -595,8 +595,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_360_jerusalem-city-grid-fr-e01927cd3a4ddfff.webp",
-        "sha256": "e01927cd3a4ddfff27b2fca2c038d83635d72f62e6a94303c584ad81520e48a0"
+        "file": "generated-corporation-upgrades/onr_v1_360_jerusalem-city-grid-fr-0f16f803320261b0.webp",
+        "sha256": "0f16f803320261b0cadce4cc2c196e1c5fb4fc9bd3a411615f561f2870b52f71"
       }
     },
     {
@@ -609,7 +609,7 @@
         "de": "Namatoki Plaza",
         "fr": "Place Namatoki"
       },
-      "printedSpecSHA256": "1b7c33cd5fbeaaf8a7f30fd5ea3994df65ad8dc845ec41500725ce102566c236",
+      "printedSpecSHA256": "b0c54a0a932ce4df6c4534f59445b3b5cc6226a1d219d53b1f573316d3e6d8b5",
       "rulesTextSHA256": "0bb09cab1198005b46c9a8b8e5eb88c90bdc031bff14195fe7e41d78c7a2b7b4",
       "subtypes": [],
       "frame": {
@@ -642,8 +642,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_361_namatoki-plaza-fr-f1d66773a9062f98.webp",
-        "sha256": "f1d66773a9062f988d20a1edd71103b45ddf0a17eb90b2ef6ac686a43e2d8cd0"
+        "file": "generated-corporation-upgrades/onr_v1_361_namatoki-plaza-fr-b42c46e9751cc760.webp",
+        "sha256": "b42c46e9751cc760e8cbf0d97a9eb78f3217cfbfd326afc62710f72aa09ce987"
       }
     },
     {
@@ -691,8 +691,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_362_new-galveston-city-grid-fr-5c274dfc0274199b.webp",
-        "sha256": "5c274dfc0274199b7b31fd4d93f72462c54806408ef8d4bd2bb06d5f582d1f15"
+        "file": "generated-corporation-upgrades/onr_v1_362_new-galveston-city-grid-fr-5e87db6643d38ac5.webp",
+        "sha256": "5e87db6643d38ac5e495a6513f541563eac7e77c041aee668c2787156eb9a6d0"
       }
     },
     {
@@ -705,7 +705,7 @@
         "de": "Olivia Salazar",
         "fr": "Olivia Salazar"
       },
-      "printedSpecSHA256": "0969169ab279ff9108e27258d1d40a96ff555e3eff337fa31eab59ffb32a98d8",
+      "printedSpecSHA256": "d7b8e365c638c5e6fd6e62a669ebfec1f8ae98e6cacd3ec7fe83780110b0fbc4",
       "rulesTextSHA256": "8667fe12466ce570ba732fe7d50bdc5601b3842eef2c34af113bda86bc0ae027",
       "subtypes": [
         "sysop"
@@ -740,8 +740,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_363_olivia-salazar-fr-40aeff2aab1eb914.webp",
-        "sha256": "40aeff2aab1eb91407e59115ad600b8f213d2991073e26f7dd9c24ab3606ccba"
+        "file": "generated-corporation-upgrades/onr_v1_363_olivia-salazar-fr-6eb09ed717895e5b.webp",
+        "sha256": "6eb09ed717895e5bcd085673adc9fffb53bee450311b47ed851dd721726bca23"
       }
     },
     {
@@ -789,8 +789,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_364_omni-kismet-ph-d-fr-43417997a6c93005.webp",
-        "sha256": "43417997a6c9300571a9769bd9e02e8175f76ff003f0ff51d4b467433f99d03c"
+        "file": "generated-corporation-upgrades/onr_v1_364_omni-kismet-ph-d-fr-b6c8dabf9e20cfb7.webp",
+        "sha256": "b6c8dabf9e20cfb754d089dd2564fbe0ca7be581f80c6d83292b3d8a6b82bd29"
       }
     },
     {
@@ -838,8 +838,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_365_paris-city-grid-fr-9292673c6f0f40ae.webp",
-        "sha256": "9292673c6f0f40aea711df78faf7ad25429b9e1609f6947e096d8479cdf24c87"
+        "file": "generated-corporation-upgrades/onr_v1_365_paris-city-grid-fr-cd49a98fa36a15af.webp",
+        "sha256": "cd49a98fa36a15af690ac0f4d2873acf3f5dab3b41dd4fc7caeb3bbdb71ef26d"
       }
     },
     {
@@ -885,8 +885,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_366_red-herrings-fr-375ef512ee9cd488.webp",
-        "sha256": "375ef512ee9cd488c527784ff948c46d31858c8992c2eb18f0276b9b915c81f8"
+        "file": "generated-corporation-upgrades/onr_v1_366_red-herrings-fr-df762466b479d8ee.webp",
+        "sha256": "df762466b479d8eed913e23a72564deae504608ebc21038a98bf9f9de245687a"
       }
     },
     {
@@ -935,8 +935,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_367_rio-de-janeiro-city-grid-fr-40c90303617c31d5.webp",
-        "sha256": "40c90303617c31d578b0aa03247b82311ab6445a3a759200dff71e78a673ddcd"
+        "file": "generated-corporation-upgrades/onr_v1_367_rio-de-janeiro-city-grid-fr-5b4bd2757902fed7.webp",
+        "sha256": "5b4bd2757902fed7fb2d73df77447c684c06aaa183fd9f458fc1d08c27f61864"
       }
     },
     {
@@ -984,8 +984,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_368_roving-submarine-fr-631758d8b0ec47da.webp",
-        "sha256": "631758d8b0ec47daed2cc3d7d5ccdd9832e05064dcb660c45c1297d173bbc1bf"
+        "file": "generated-corporation-upgrades/onr_v1_368_roving-submarine-fr-5afa099ef0d93daf.webp",
+        "sha256": "5afa099ef0d93dafe02d46386cd519859f56f26ba4c35d446a17cadd92004c0f"
       }
     },
     {
@@ -1033,8 +1033,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_369_singapore-city-grid-fr-fa7b9543d208ca8b.webp",
-        "sha256": "fa7b9543d208ca8bac914d0698d1c95ea5402384af55f9b1d1ed569485d83e4f"
+        "file": "generated-corporation-upgrades/onr_v1_369_singapore-city-grid-fr-47429cd7c63414b4.webp",
+        "sha256": "47429cd7c63414b45e3c7971fb7bcbd7f9b92159e205ab96aa6de033e30648ba"
       }
     },
     {
@@ -1080,8 +1080,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_370_tesseract-fort-construction-fr-9f4454b07d00fd11.webp",
-        "sha256": "9f4454b07d00fd11345981ccc6c11f2dc646e63f2637e3daea5e9aca4400d2c2"
+        "file": "generated-corporation-upgrades/onr_v1_370_tesseract-fort-construction-fr-657fc40a97da7442.webp",
+        "sha256": "657fc40a97da7442eddff64d7b40f7005186f0afc3fa6f311aa8019bd599135e"
       }
     },
     {
@@ -1129,8 +1129,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_371_tokyo-chiba-infighting-fr-6a4098f6e46ca46c.webp",
-        "sha256": "6a4098f6e46ca46c617faf55d06784683df64ad2afd60437c5c0f90db248b684"
+        "file": "generated-corporation-upgrades/onr_v1_371_tokyo-chiba-infighting-fr-fbbaa5dd41200026.webp",
+        "sha256": "fbbaa5dd4120002631f92d83ea747fe2356be08a1f3a775d12521da6404a81b0"
       }
     },
     {
@@ -1143,7 +1143,7 @@
         "de": "Turbeau Delacroix",
         "fr": "Turbeau Delacroix"
       },
-      "printedSpecSHA256": "66b7331213267578054c07bfd39a4d1b955ffb548c11543b24526e3d876aafee",
+      "printedSpecSHA256": "6a5ec7d67ef970add3e54cd3afafe79f0044fe361c1e5cf806b2630a2bf8244d",
       "rulesTextSHA256": "8521a8a7b5afc99a8c8fb721198be9e3b33da8e5b7eebe0fb29a7b8f30a8005e",
       "subtypes": [
         "ambush",
@@ -1179,8 +1179,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-fr-f42f8726e6505391.webp",
-        "sha256": "f42f8726e65053913b8f4d321574d099e2f75786cb27211a92483dac1a76c3d4"
+        "file": "generated-corporation-upgrades/onr_v1_372_turbeau-delacroix-fr-c9f4a9f23ee2b040.webp",
+        "sha256": "c9f4a9f23ee2b040991325fa51614b34852c3fed84382cdf2acf68fc8ad4ea4f"
       }
     },
     {
@@ -1226,8 +1226,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-fr-054ee4aaf2fac114.webp",
-        "sha256": "054ee4aaf2fac114d373a2c3b4347b771833a7a472742dd380d86e1d1ccb5c1f"
+        "file": "generated-corporation-upgrades/onr_v1_373_twenty-four-hour-surveillance-fr-99a7929b6aae21ff.webp",
+        "sha256": "99a7929b6aae21ff22ca47e42a584cddbf7e2c65fbca3aba9e532c0eab309481"
       }
     },
     {
@@ -1275,8 +1275,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_v1_374_washington-d-c-city-grid-fr-42b4461d11522dfb.webp",
-        "sha256": "42b4461d11522dfb692ae9be6df56e0ebeea3298fccaac889f440a7fbdc11bd7"
+        "file": "generated-corporation-upgrades/onr_v1_374_washington-d-c-city-grid-fr-ab0e62e357171729.webp",
+        "sha256": "ab0e62e357171729dbd66883b7dc538e1643aa8d859e94162594e68f851df746"
       }
     },
     {
@@ -1324,8 +1324,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_060_herman-revista-fr-4f27404626ff416d.webp",
-        "sha256": "4f27404626ff416d75a8c670938f69d7fe1bfb3e418b2dad8e190880910fe7e6"
+        "file": "generated-corporation-upgrades/onr_proteus_060_herman-revista-fr-73bb2f3d9f630407.webp",
+        "sha256": "73bb2f3d9f630407d36d4d6a7ee07dcebe63206544a73ecc0ca18d6d7d50481c"
       }
     },
     {
@@ -1373,8 +1373,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-fr-c91f32b3c0a10f9b.webp",
-        "sha256": "c91f32b3c0a10f9bacb8b9a8bcebea1c7d89fe2d011cbaebff5af38654f8809c"
+        "file": "generated-corporation-upgrades/onr_proteus_062_lesley-major-fr-0102a4749406c035.webp",
+        "sha256": "0102a4749406c035ddd13cb332d01d0e9fc4f7295fb7328575e0276d50d89b19"
       }
     },
     {
@@ -1422,8 +1422,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_063_lisa-blight-fr-0af82642fb993f7f.webp",
-        "sha256": "0af82642fb993f7f796115cc1f51b4db7ac0ff5135330b404bf5c9c12a0a3972"
+        "file": "generated-corporation-upgrades/onr_proteus_063_lisa-blight-fr-276ea867bc7f6492.webp",
+        "sha256": "276ea867bc7f64926e7b92f0ea9181c298527c573ba12b68ab6513b57a68a644"
       }
     },
     {
@@ -1471,8 +1471,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-fr-0df15beedf9f3ff2.webp",
-        "sha256": "0df15beedf9f3ff26ce67651bfdf15c20fdb6ee908ebf2c8926c59012db2bbdb"
+        "file": "generated-corporation-upgrades/onr_proteus_064_marcel-desoleil-fr-399fcccd4fbb1555.webp",
+        "sha256": "399fcccd4fbb155500e391aabe957c468a7c84b7523239fb25cb528755944165"
       }
     },
     {
@@ -1521,8 +1521,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-fr-4fb0e813b3f68527.webp",
-        "sha256": "4fb0e813b3f68527e6deb773c85e5c47d843eef1e20d359040b1fee81290c199"
+        "file": "generated-corporation-upgrades/onr_proteus_065_networked-center-fr-1d0ebc534e44693b.webp",
+        "sha256": "1d0ebc534e44693b50dc938e69ccfbd29921a79fff70f9d10a1114da6496d97c"
       }
     },
     {
@@ -1535,7 +1535,7 @@
         "de": "Verschleierte Festung",
         "fr": "Forteresse masquée"
       },
-      "printedSpecSHA256": "af92c42dc17afbb1fc105a46c6a9b1c548de8652a6f1297e42dbaf8b1b64cd04",
+      "printedSpecSHA256": "15704d7e336b9df27ca074dbb165b243c664bc4e7709bae014fc270fe3da063c",
       "rulesTextSHA256": "e915ca8b2ac378212b0e19d2d338d188740278083571871a4abf67b611d72f82",
       "subtypes": [],
       "frame": {
@@ -1568,8 +1568,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-fr-5375c4e20f6f7334.webp",
-        "sha256": "5375c4e20f6f7334d222b6f19fd08a0404f5d52c7d998385acd378851d5b260a"
+        "file": "generated-corporation-upgrades/onr_proteus_066_obfuscated-fortress-fr-a84d5eacb6a571a9.webp",
+        "sha256": "a84d5eacb6a571a933bef6de363118b0bfb8a6e6289b26861374fa38f73a4ad8"
       }
     },
     {
@@ -1629,7 +1629,7 @@
         "de": "Pavit Bharat",
         "fr": "Pavit Bharat"
       },
-      "printedSpecSHA256": "900a0050b3bad9e4c6e50e37b57baee66c777b5cd326b983ce1274b0eb822233",
+      "printedSpecSHA256": "34c60f44cf42b337f19595eef1d42d388e5c969cae7fc61ec03f15de535b07cb",
       "rulesTextSHA256": "e552c7d2b39e181d16bc3fd39d1144909bfbe6052c68b5196fd1de9f291aefb9",
       "subtypes": [
         "sysop"
@@ -1664,8 +1664,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-c991c30030365c35.webp",
-        "sha256": "c991c30030365c350410e3b9ead7515bba92bba9a4c8db0bce46e7d0432526c5"
+        "file": "generated-corporation-upgrades/onr_proteus_069_pavit-bharat-fr-393214d72c3729dc.webp",
+        "sha256": "393214d72c3729dcf40003d96c4fda2b7eb09d87585d72207cf2713f8164ad68"
       }
     },
     {
@@ -1678,7 +1678,7 @@
         "de": "Rasmin Bridger",
         "fr": "Rasmin Bridger"
       },
-      "printedSpecSHA256": "e0ce3506d58ca6ab35e15f011edb5c9d20faf1ae554a9c07aacacb54b859ae55",
+      "printedSpecSHA256": "e98fadf1f5c0a98852675ed7896d5eca8e2dc9f109b5142569ba9ce578f746e5",
       "rulesTextSHA256": "6fa592ba40fbc61bcdfdea134a04be0a8bdf17fae49ccc7ad7360b6ee8de0449",
       "subtypes": [
         "sysop"
@@ -1713,8 +1713,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-fr-f54089e6a90141b2.webp",
-        "sha256": "f54089e6a90141b26e32d3f2e66294b5e5177947efe7f37618ee1b815bea22b1"
+        "file": "generated-corporation-upgrades/onr_proteus_070_rasmin-bridger-fr-4b9feefabbebf233.webp",
+        "sha256": "4b9feefabbebf2336eb299b62737e132c4a72c7d858e419b789a19b40671bbd1"
       }
     },
     {
@@ -1812,8 +1812,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-fr-df40d3812057ce13.webp",
-        "sha256": "df40d3812057ce13bbb8840e5921ee71c69b57c2390dd45e33408867389f3b42"
+        "file": "generated-corporation-upgrades/onr_proteus_072_research-bunker-fr-c775cde803d2b64d.webp",
+        "sha256": "c775cde803d2b64dec3a94733e546906bc5e8f9a6403c14fc6c9fd5557b62195"
       }
     },
     {
@@ -1911,8 +1911,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-fr-ed9292a0b5f44e72.webp",
-        "sha256": "ed9292a0b5f44e72bae0b8bf7f3cec7833efe1e7708d5984be14c57fffecc6bb"
+        "file": "generated-corporation-upgrades/onr_proteus_077_weapons-depot-fr-69f1fc1c20ff89f8.webp",
+        "sha256": "69f1fc1c20ff89f8a35f0f8625d11b4b69755dc70d7322f4453944505e6f1489"
       }
     },
     {
@@ -1960,8 +1960,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-fr-0aa8e303afe16d27.webp",
-        "sha256": "0aa8e303afe16d2784cce1d56f1ca12d5284e13def99ef2567897dd972128e41"
+        "file": "generated-corporation-upgrades/onr_classic_020_london-city-grid-fr-a704559e1f594f18.webp",
+        "sha256": "a704559e1f594f188a53701e2d0473f19df68d7114ea00340b8a80b18a410a84"
       }
     },
     {
@@ -2105,8 +2105,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-fr-087f22b566dac49f.webp",
-        "sha256": "087f22b566dac49fb2bcb45b50778d167ec6e1cfe30511cc0e1772d4858fa06d"
+        "file": "generated-corporation-upgrades/onr_classic_024_sterdroid-fr-6cad9632a7748cd0.webp",
+        "sha256": "6cad9632a7748cd08a60c882d8888569d52480e4aadd852d4edf1f5c3ada8642"
       }
     },
     {

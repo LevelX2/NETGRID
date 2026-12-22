@@ -120,7 +120,7 @@
         "de": "Verbindungsdatenprüfung",
         "fr": "Audit des appels"
       },
-      "printedSpecSHA256": "e1860cc3fde27ca6c265e28b7d107a422717c0068e9d05f32e56140f0b3283bd",
+      "printedSpecSHA256": "54f808a05444e8653b868f3267784db9a4ea9486b7a8ef35822e86226b06d389",
       "rulesTextSHA256": "b41d0edd20a30158f21e1e85527937899238bc17ac4550f0f42c8042fbe2ecb5",
       "subtypes": [],
       "frame": {
@@ -151,8 +151,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_v1_283_audit-of-call-records-fr-7a6be3239a9d58ad.webp",
-        "sha256": "7a6be3239a9d58adafb803bb8bff40edc3a5e3b5194eb8d3dfefc6c1065c9bae"
+        "file": "generated-corporation-operations/onr_v1_283_audit-of-call-records-fr-8694ef84d8c03045.webp",
+        "sha256": "8694ef84d8c03045ffcc78a9cb62b2afd687498840362342f9ef65a652d77635"
       }
     },
     {
@@ -165,7 +165,7 @@
         "de": "Zufallsbeobachtung",
         "fr": "Observation fortuite"
       },
-      "printedSpecSHA256": "f49662c6392b178f5d51469e190dbacb470761656f30515e006d238438a3c364",
+      "printedSpecSHA256": "4e1a8a3a98d2ec3428304dc44730d886d13bd43b06df1717e401c5e64ffcff95",
       "rulesTextSHA256": "b3294f20ce6bec0a005af4821e0ee665409317f6c5aa8cd43e40cb3100718af9",
       "subtypes": [],
       "frame": {
@@ -196,8 +196,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_v1_284_chance-observation-fr-110e7de1f0d45a70.webp",
-        "sha256": "110e7de1f0d45a70e0fb0e9ced901814c79c6ca220a2c7c74fdb7f6c37f53c50"
+        "file": "generated-corporation-operations/onr_v1_284_chance-observation-fr-ce74c9d688022364.webp",
+        "sha256": "ce74c9d6880223644af645c45a4040494049d58b5f46f401074aea9279f32f56"
       }
     },
     {
@@ -789,8 +789,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_v1_297_overtime-incentives-fr-06fef40b8f2812ae.webp",
-        "sha256": "06fef40b8f2812ae17ae04e45154fad2c5806e211ddda024c7f89bb22a8d5474"
+        "file": "generated-corporation-operations/onr_v1_297_overtime-incentives-fr-f0fe1b953970540e.webp",
+        "sha256": "f0fe1b953970540e93f32dbb3a42996e0fb8bf1c0fd244d025cd1370f3d86e50"
       }
     },
     {
@@ -1294,8 +1294,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-fr-b414fb61090c18b2.webp",
-        "sha256": "b414fb61090c18b2cf8eedc3bcf91e753af04887e6998225d70bffcc42233256"
+        "file": "generated-corporation-operations/onr_proteus_046_corporate-guard-r-temps-fr-f77205ad43f8b401.webp",
+        "sha256": "f77205ad43f8b401605c4a47c3021f847dfcb08653dfe40c3dfd60741ac013d3"
       }
     },
     {
@@ -1586,7 +1586,7 @@
         "de": "Unterweltspitzel",
         "fr": "Taupe de la pègre"
       },
-      "printedSpecSHA256": "a31d61ef310de50761a70f6e1b88a2e89de103decbe70f2d84791e89f88d6355",
+      "printedSpecSHA256": "96a3edd58e5012bb35a49d210ba52181b6df9459901e04589b8bcb85fbe14842",
       "rulesTextSHA256": "546f0cf4d13bf9d1284bb22d58a92c2d012dd1d35b01dfd0baa42572ef947ea9",
       "subtypes": [
         "gray_ops"
@@ -1619,8 +1619,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-0915a27bd0cac2ca.webp",
-        "sha256": "0915a27bd0cac2caac26d3fd3d77af6040a493f45460ac8917cec18a3b3e277f"
+        "file": "generated-corporation-operations/onr_proteus_053_underworld-mole-fr-6a40bd902d24ed1a.webp",
+        "sha256": "6a40bd902d24ed1a848333c1b3dc54f25620833ac9b727a967b871836bf6e7a3"
       }
     },
     {

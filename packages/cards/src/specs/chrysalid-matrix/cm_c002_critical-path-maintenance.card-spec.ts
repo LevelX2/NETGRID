@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Maintenance du chemin critique",
         rulesText:
-          "Dépensez une action ou payez [4]. Payez également [2] et 1 point d’Agenda, défaussez au hasard une carte du HQ et réduisez définitivement de 1 la taille maximale de votre main. Cherchez une carte dans la R&D, placez-la dans le HQ, puis mélangez la R&D. N’utilisez cette capacité que si la taille maximale de votre main est d’au moins 1.",
+          "Dépensez une action\nou payez [4].\n\nPayez également [2] et 1 point d’Agenda, défaussez au hasard une carte du HQ et réduisez définitivement de 1 la taille maximale de votre main. Cherchez une carte dans la R&D, placez-la dans le HQ, puis mélangez la R&D. N’utilisez cette capacité que si la taille maximale de votre main est d’au moins 1.",
       },
       de: {
         title: "Wartung am kritischen Pfad",

@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Raid sur le HQ",
         rulesText:
-          "Effectuez un piratage contre le HQ. Accédez à une carte supplémentaire par ressource Cyberpunk Policier que vous avez en jeu. Vous pouvez effacer gratuitement 1 carte à laquelle vous accédez par ressource Cyberpunk Solo que vous avez en jeu, même si cette carte ne peut normalement pas être effacée.",
+          "Effectuez un piratage contre le HQ. Accédez à une carte supplémentaire par ressource Cyberpunk Policier que vous avez en jeu.\nVous pouvez effacer gratuitement 1 carte à laquelle vous accédez par ressource Cyberpunk Solo que vous avez en jeu, même si cette carte ne peut normalement pas être effacée.",
       },
     },
   },

@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Audit des appels",
         rulesText:
-          "Ne jouez cette carte que si le Runner a tenté au moins deux piratages lors de son dernier tour. Trace 5 — Si la Trace réussit, donnez 1 tag au Runner.",
+          "Ne jouez cette carte que si le Runner a tenté au moins deux piratages lors de son dernier tour.\n\nTrace 5 — Si la Trace réussit, donnez 1 tag au Runner.",
       },
       de: {
         title: "Verbindungsdatenprüfung",

@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Dirigeants sur écoute",
         rulesText:
-          "Effectuez un piratage sur le HQ. S’il réussit, accédez à deux cartes supplémentaires du HQ.",
+          "Effectuez un piratage sur le HQ.\nS’il réussit, accédez à deux cartes supplémentaires du HQ.",
       },
       de: {
         title: "Wanzen in der Chefetage",

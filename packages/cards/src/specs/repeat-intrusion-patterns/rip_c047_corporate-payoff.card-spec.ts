@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Pot-de-vin",
         rulesText:
-          "Gagnez une action. Choisissez un nombre de crédits de votre réserve, puis une carte installée qui n’est pas un Agenda. Offrez ces crédits au Runner. S’il accepte, versez-les-lui, retirez la carte choisie de la partie et exposez-la.",
+          "Gagnez une action. Choisissez un nombre de crédits de votre réserve, puis une carte installée qui n’est pas un Agenda. Offrez ces crédits au Runner.\nS’il accepte, versez-les-lui, retirez la carte choisie de la partie et exposez-la.",
       },
     },
   },

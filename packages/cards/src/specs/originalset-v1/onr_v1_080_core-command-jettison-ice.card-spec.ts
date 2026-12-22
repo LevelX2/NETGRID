@@ -20,7 +20,7 @@ export const cardSpec = {
       fr: {
         title: "Commande centrale : largage de glace",
         rulesText:
-          "Ne jouez cette carte que si vous avez effectué un piratage réussi sur le HQ ce tour-ci. Payez le coût de rez d’une glace rezzée pour l’effacer.",
+          "Ne jouez cette carte que si vous avez effectué un piratage réussi sur le HQ ce tour-ci.\nPayez le coût de rez d’une glace rezzée\npour l’effacer.",
       },
       de: {
         title: "Kernbefehl: ICE abwerfen",

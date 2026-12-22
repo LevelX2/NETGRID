@@ -26,7 +26,7 @@ export const cardSpec = {
       fr: {
         title: "Réserves protégées",
         rulesText:
-          "[1] : Transférez autant de crédits que vous le souhaitez de votre réserve vers Réserves protégées.\nA: Transférez autant de crédits que vous le souhaitez de Réserves protégées vers votre réserve.",
+          "[1] : Transférez autant de crédits que vous le souhaitez de votre réserve vers Réserves protégées.\n\nA: Transférez autant de crédits que vous le souhaitez de Réserves protégées vers votre réserve.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("deposit_hosted_credits"),

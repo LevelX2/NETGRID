@@ -30,7 +30,7 @@ export const cardSpec = {
       fr: {
         title: "Service d’amélioration de la vérité",
         rulesText:
-          "A: Placez [3] de la banque sur Service d’amélioration de la vérité.\nA: Prenez tous les crédits sur Service d’amélioration de la vérité.",
+          "A: Placez [3] de la banque sur Service d’amélioration de la vérité.\n\nA: Prenez tous les crédits sur Service d’amélioration de la vérité.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Promotion de rockerboy",
         rulesText:
-          "Lorsque vous rezzez Promotion de rockerboy, placez-y [15] de la banque. Une fois tous les crédits retirés, effacez cette carte.\nA: Prenez [3] sur Promotion de rockerboy.",
+          "Lorsque vous rezzez Promotion de rockerboy, placez-y [15] de la banque. Une fois tous les crédits retirés, effacez cette carte.\n\nA: Prenez [3] sur Promotion de rockerboy.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

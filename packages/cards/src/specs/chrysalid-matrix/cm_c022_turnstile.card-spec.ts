@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Tourniquet",
         rulesText:
-          "Ignorez tout effet ou pion qui augmente la force de Tourniquet. Pour les autres effets ou pions, considérez que Tourniquet a aussi les mots-clés Mur et Sentinelle. Si le Runner neutralise toutes les routines de Tourniquet et franchit cette glace avec succès, gagnez [1].\n→ Mettez fin au piratage.",
+          "Ignorez tout effet ou pion qui augmente la force de Tourniquet. Pour les autres effets ou pions, considérez que Tourniquet a aussi les mots-clés Mur et Sentinelle.\nSi le Runner neutralise toutes les routines de Tourniquet et franchit cette glace avec succès, gagnez [1].\n→ Mettez fin au piratage.",
       },
       de: {
         title: "Drehkreuz",

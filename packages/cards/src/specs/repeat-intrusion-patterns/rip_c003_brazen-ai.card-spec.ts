@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "IA effrontée",
         rulesText:
-          "Vous devez exposer IA effrontée lorsque vous l’installez. Si le Runner accède à cet Agenda sans le voler, il gagne [5]. Le Runner peut accéder à IA effrontée et choisir de ne pas le voler. S’il y accède depuis la R&D, il doit vous montrer cette carte.",
+          "Vous devez exposer IA effrontée lorsque vous l’installez.\nSi le Runner accède à cet Agenda sans le voler, il gagne [5]. Le Runner peut accéder à IA effrontée et choisir de ne pas le voler.\nS’il y accède depuis la R&D, il doit vous montrer cette carte.",
       },
     },
   },

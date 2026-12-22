@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Faux ordres d’activation",
         rulesText:
-          "Choisissez une glace non rezzée. La Corpo doit la rezzer ou l’effacer.",
+          "Choisissez une glace non rezzée.\nLa Corpo doit la rezzer\nou l’effacer.",
       },
       de: {
         title: "Gefälschte Startbefehle",

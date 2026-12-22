@@ -23,7 +23,7 @@ export const cardSpec = {
       fr: {
         title: "Les terres dévastées",
         rulesText:
-          "La taille maximale de votre main est réduite de 1. Prévenez les 2 premiers dégâts physiques de chaque tour.\nUn seul Territoire peut être en jeu. Si vous en installez un, effacez les précédents. La Corpo ne peut pas effacer de Territoires.",
+          "La taille maximale de votre main est réduite de 1.\nPrévenez les 2 premiers dégâts physiques de chaque tour.\n\nUn seul Territoire peut être en jeu. Si vous en installez un, effacez les précédents. La Corpo ne peut pas effacer de Territoires.",
       },
     },
   },

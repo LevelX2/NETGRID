@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Crash Everett, arrangeur inventif",
         rulesText:
-          "Chaque fois que vous piochez au moins une carte de votre pile, piochez une carte supplémentaire. Choisissez ensuite une des cartes piochées : effacez-la ou remettez-la au-dessus de votre pile.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
+          "Chaque fois que vous piochez au moins une carte de votre pile, piochez une carte supplémentaire. Choisissez ensuite une des cartes piochées :\neffacez-la\nou remettez-la au-dessus de votre pile.\n\n(Une seule carte unique de chaque nom peut être en jeu. Effacez tous les exemplaires sauf un.)",
       },
       de: {
         title: "Crash Everett, Tüftler",

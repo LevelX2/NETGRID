@@ -160,6 +160,10 @@ export function ruleTextGroups(
     germanMaintenanceWindowTerms = false,
     germanChrysalidMatrixTerms = false,
     germanRipTerms = false,
+    frenchPrintedTerms = false,
+    frenchLiteralExtraAction = false,
+    frenchTraceFormula = false,
+    frenchInfinitiveCost = false,
   } = {},
 ) {
   const groups = [];
@@ -197,10 +201,27 @@ export function ruleTextGroups(
     )
     .map((match) => ({ index: match.index, raw: match[0] }));
   matches.push(...trash);
-  const symbolicCostPrefix =
-    /(?:^|\n)[ \t]*(?:(?:A|T|\[T\]|\[(?:0|[1-9]\d*|X)\])[ \t]*[,+][ \t]*)*$/u;
+  if (frenchPrintedTerms) {
+    for (const match of text.matchAll(
+      /(?<=(?:gagnez|gagner|renonce à|consacr[ée]|consacrer|consacrant|dépens[ée]|dépensez|dépensant)[ \u00a0\u202f])(?:une[ \u00a0\u202f]action|deux[ \u00a0\u202f]actions)(?![\p{L}\p{N}_])/giu,
+    ))
+      if (!frenchLiteralExtraAction ||
+          !/^[ \u00a0\u202f]+supplémentaire(?![\p{L}\p{N}_])/iu.test(text.slice(match.index+match[0].length)))
+        matches.push({ index: match.index, raw: match[0] });
+  }
+  if (frenchPrintedTerms && frenchInfinitiveCost) {
+    for (const match of text.matchAll(/(?<=dépenser[ \u00a0\u202f])une[ \u00a0\u202f]action(?![\p{L}\p{N}_])/giu))
+      matches.push({ index: match.index, raw: match[0] });
+  }
+  const symbolicCostPrefix = frenchPrintedTerms
+    ? /(?:^|\n)[ \t]*(?:Corpo[ \u00a0\u202f]*,[ \u00a0\u202f]*)?(?:(?:A|T|\[T\]|\[(?:0|[1-9]\d*|X)\])[ \t]*[,+][ \t]*)*$/u
+    : /(?:^|\n)[ \t]*(?:(?:A|T|\[T\]|\[(?:0|[1-9]\d*|X)\])[ \t]*[,+][ \t]*)*$/u;
   matches.push(
-    ...[...text.matchAll(/\b(?:0|[1-9]\d*|X)(?=\s+(?:allgemein\s+verfügbaren?|unrestricted|weitere[nmrs]?|additional)\s+credits?\b)/giu)].map(match => ({
+    ...[
+      ...text.matchAll(
+        /\b(?:0|[1-9]\d*|X)(?=\s+(?:allgemein\s+verfügbaren?|unrestricted|weitere[nmrs]?|additional)\s+credits?\b)/giu,
+      ),
+    ].map((match) => ({
       index: match.index,
       raw: match[0],
       symbol: "gridmark",
@@ -208,16 +229,12 @@ export function ruleTextGroups(
   );
   matches.push(
     ...[...text.matchAll(/\bA(?=\s*[:+,])/gu)]
-      .filter((match) =>
-        symbolicCostPrefix.test(text.slice(0, match.index)),
-      )
+      .filter((match) => symbolicCostPrefix.test(text.slice(0, match.index)))
       .map((match) => ({ index: match.index, raw: match[0] })),
   );
   matches.push(
     ...[...text.matchAll(/\bT(?=\s*[:+,])|\[T\](?=\s*[:+,])/gu)]
-      .filter((match) =>
-        symbolicCostPrefix.test(text.slice(0, match.index)),
-      )
+      .filter((match) => symbolicCostPrefix.test(text.slice(0, match.index)))
       .map((match) => ({ index: match.index, raw: match[0], symbol: "trash" })),
   );
   matches.push(
@@ -246,6 +263,18 @@ export function ruleTextGroups(
       }),
     ),
   );
+  if (frenchPrintedTerms) {
+    for (const match of text.matchAll(
+      /(?<=«[ \u00a0\u202f]+)(?:\*|\[Subroutine\]|→|->)/gu,
+    )) {
+      matches.push({
+        index: match.index,
+        raw: match[0],
+        symbol: "subroutine",
+        reference: true,
+      });
+    }
+  }
   // Emphasize declared mechanic counters, subtype references and numeric Trace.
   // Ordinary prose, generic counters, amounts and card self-names stay plain.
   const ownNames =
@@ -273,6 +302,34 @@ export function ruleTextGroups(
     daemon: "daemons?",
     region: "region(?:s|en)?",
   };
+  const frenchTypes = {
+    ice: "glaces?",
+    icebreaker: "brise[ ‑-]glaces?",
+    agenda: "agendas?",
+    node: "nodes?|n[œo]uds?|noeuds?",
+    upgrade: "mises?\\s+à\\s+niveau|améliorations?|extensions?",
+    daemon: "démons?",
+    region: "régions?",
+  };
+  const fullWords = (alternatives) =>
+    new RegExp(
+      `(?<![\\p{L}\\p{N}_])(?:${alternatives.join("|")})(?![\\p{L}\\p{N}_])`,
+      "giu",
+    );
+  const frenchSubtypes = fullWords([
+    "portes?\\s+de\\s+code",
+    "murs?",
+    "barrières?",
+    "sentinelles?",
+    "furtivité",
+    "brise[ ‑-]glaces?\\s+bruyant(?:e?s?)?",
+    "bruyant(?:e?s?)?",
+    "tueurs?",
+    "fracteurs?",
+    "décodeurs?",
+    "détection",
+    "contacts?",
+  ]); // « vers » ordinarily means “towards”; do not guess in prose.
   const selectedTypes =
     cardTypeReferences === true
       ? Object.keys(typePatterns)
@@ -294,7 +351,8 @@ export function ruleTextGroups(
         ),
       ]
     : [];
-  const germanTerms = /\b(?:ICE-Brecher(?:n|s)?|Mauern?|Code-Tor(?:e|en|s)?|Wächter(?:n|s)?|Datenknoten(?:s)?|Vorbereitung(?:en)?)\b|\bAufspüren(?=\s+(?:\d|X\b))/giu;
+  const germanTerms =
+    /\b(?:ICE-Brecher(?:n|s)?|Mauern?|Code-Tor(?:e|en|s)?|Wächter(?:n|s)?|Datenknoten(?:s)?|Vorbereitung(?:en)?)\b|\bAufspüren(?=\s+(?:\d|X\b))/giu;
   const chrysalidTerms =
     /(?<![\p{L}\p{N}_])(?:Tarnung|Auffällig|Kontakt(?:e|en|s)?|Icebreakern)(?![\p{L}\p{N}_])/giu;
   const ripTerms =
@@ -306,6 +364,18 @@ export function ruleTextGroups(
     ...(germanChrysalidMatrixTerms ? text.matchAll(chrysalidTerms) : []),
     ...(germanRipTerms ? text.matchAll(ripTerms) : []),
     ...referencedTypes,
+    ...(frenchPrintedTerms
+      ? [
+          ...text.matchAll(frenchSubtypes),
+          ...(frenchTraceFormula ? text.matchAll(/(?<=lancez une )Trace(?=\s+de force)/giu) : []),
+          ...text.matchAll(/(?<=(?:utiliser de |utilise un |effacer ce |utiliser le ))vers?(?![\p{L}\p{N}_])/giu),
+          ...(selectedTypes.length
+            ? text.matchAll(
+                fullWords(selectedTypes.map((type) => frenchTypes[type])),
+              )
+            : []),
+        ]
+      : []),
   ]
     .map((match) => ({ index: match.index, raw: match[0], bold: true }))
     .sort((a, b) => b.raw.length - a.raw.length || a.index - b.index);
@@ -319,7 +389,8 @@ export function ruleTextGroups(
       !ownNames.some((other) =>
         overlaps(match, { index: other.index, raw: other[0] }),
       )
-    ) matches.push(match);
+    )
+      matches.push(match);
   }
   matches.sort((a, b) => a.index - b.index);
   let cursor = 0;
@@ -353,7 +424,8 @@ export function ruleTextGroups(
         ? "X"
         : count
           ? Number(count)
-          : /\b(two|zwei)\b/iu.test(raw)
+          : /\b(two|zwei)\b/iu.test(raw) ||
+              (frenchPrintedTerms && /^deux[ \u00a0\u202f]/iu.test(raw))
             ? 2
             : 1;
     if (
@@ -399,7 +471,10 @@ export function regionRuleNote(subtypes, rulesText, id) {
   if (!subtypes.includes("region")) return undefined;
   const paragraphs = rulesText.split(/\n\s*\n/u);
   const text = paragraphs.at(-1);
-  if (paragraphs.length < 2 || !/^(?:Installiere Regionen|Rezze eine Region|Rez a region)\b/u.test(text))
+  if (
+    paragraphs.length < 2 ||
+    !/^(?:Installiere Regionen|Rezze eine Region|Rez a region)\b/u.test(text)
+  )
     throw Error(`Missing separate standard Region rules: ${id}`);
   return { kind: "region", text };
 }

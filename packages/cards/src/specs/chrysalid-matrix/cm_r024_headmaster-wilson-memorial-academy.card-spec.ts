@@ -22,7 +22,7 @@ export const cardSpec={
       fr: {
         title: "Directeur de l’académie Wilson Memorial",
         rulesText:
-          "Au début de chacun de vos tours, effacez un Contact installé ou recevez un tag de la Corpo. Gagnez ensuite [1] par paire de Contacts installés.\nA, A, [1] : Gagnez trois actions. Vous devez les utiliser pour effectuer des piratages sur trois forts distincts. N’utilisez cette capacité qu’une fois par tour.\nT : Prévenez autant de dégâts physiques que vous le souhaitez.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
+          "Au début de chacun de vos tours, effacez un Contact installé\nou recevez un tag de la Corpo.\nGagnez ensuite [1] par paire de Contacts installés.\nA, A, [1] : Gagnez trois actions. Vous devez les utiliser pour effectuer des piratages sur trois forts distincts. N’utilisez cette capacité qu’une fois par tour.\nT : Prévenez autant de dégâts physiques que vous le souhaitez.\nUn seul exemplaire de chaque carte unique peut être en jeu. Effacez les exemplaires en trop.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("connection_upkeep_distinct_fort_runs"),

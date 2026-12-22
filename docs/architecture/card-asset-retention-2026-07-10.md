@@ -65,6 +65,13 @@ der unveränderten DE- und EN-Fassungen mit der neuen Quelle aktualisieren.
 Nach Änderungen an diesen Texten die Rohlinge mit `--render` neu setzen,
 dann die Quellen prüfen und die Titel setzen.
 
+Für den französischen Regelsatz muss Barlow Condensed bei der Textmessung und
+bei der Bildausgabe verfügbar sein. Der mit `frenchTypography` gebundene
+Messpfad berücksichtigt den linken und rechten Überhang der Glyphen, damit
+fette Begriffe vor Satzzeichen und nach Apostrophen freistehen. Diese
+Messung ist auf die französische Fassung begrenzt.
+
+
 Für **Reservehalle Delta (MW-C69)** führt die CardSpec alle drei Sprachfassungen.
 Der französische Rohling verwendet den belegten Ausschnitt der ursprünglichen
 englischen Vollkarte. Diese Quelldatei bleibt für die Herkunftsprüfung erhalten.

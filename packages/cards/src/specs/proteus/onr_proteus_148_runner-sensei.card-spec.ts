@@ -26,7 +26,7 @@ export const cardSpec = {
       fr: {
         title: "Sensei des Runners",
         rulesText:
-          "[2]: Link de base 4.\n\n[2]: +1 Link. Gagnez [1] chaque fois que vous échappez à une Trace grâce à Sensei des Runners.\n\n(N’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.)",
+          "[2]: Link de base 4.\n\n[2]: +1 Link.\n\nGagnez [1] chaque fois que vous échappez à une Trace grâce à Sensei des Runners.\n\n(N’utilisez qu’une seule carte de Link de base par tentative de Trace contre vous.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("trace_base_link_four"),

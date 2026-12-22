@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Surtension ciblée",
         rulesText:
-          "Une fois par piratage, sans dépenser d’action, quand le Runner paie pour neutraliser des routines avec un brise-glace, lancez une Trace de force égale au double de celle de la glace. En cas de réussite, la première routine visée reste active. Retenter de la neutraliser coûte [4] de plus. Après la rencontre, si la Trace a réussi, renoncez à votre prochaine action et effacez cette glace. Cet effacement ne peut pas être prévenu.",
+          "Une fois par piratage, sans dépenser d’action, quand le Runner paie pour neutraliser des routines avec un brise-glace,\nlancez une Trace de force égale au double de celle de la glace. En cas de réussite, la première routine visée reste active. Retenter de la neutraliser coûte [4] de plus. Après la rencontre, si la Trace a réussi, renoncez à votre prochaine action et effacez cette glace. Cet effacement ne peut pas être prévenu.",
       },
       de: {
         title: "Gezielte Spannungsspitze",

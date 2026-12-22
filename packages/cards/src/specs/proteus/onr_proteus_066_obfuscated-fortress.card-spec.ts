@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Forteresse masquée",
         rulesText:
-          "Au début d’un piratage de ce fort, le Runner annonce combien de crédits il dépensera pendant ce piratage. Il ne peut pas dépenser davantage. À la fin du piratage, il perd la part non dépensée de ce montant. Vous pouvez rezzer Forteresse masquée au début d’un piratage de ce fort.",
+          "Au début d’un piratage de ce fort, le Runner annonce combien de crédits il dépensera pendant ce piratage. Il ne peut pas dépenser davantage. À la fin du piratage, il perd la part non dépensée de ce montant.\n\nVous pouvez rezzer Forteresse masquée au début d’un piratage de ce fort.",
       },
       de: {
         title: "Verschleierte Festung",

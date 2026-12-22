@@ -41,7 +41,7 @@ export const cardSpec = {
           },
         ],
         rulesText:
-          "A : Gagnez [5] si vous avez accédé à un Agenda ce tour-ci sans le voler. Tant que ce matériel est installé, vous pouvez accéder à un Agenda sans le voler.",
+          "A : Gagnez [5] si vous avez accédé à un Agenda ce tour-ci sans le voler.\nTant que ce matériel est installé, vous pouvez accéder à un Agenda sans le voler.",
       },
     },
   },

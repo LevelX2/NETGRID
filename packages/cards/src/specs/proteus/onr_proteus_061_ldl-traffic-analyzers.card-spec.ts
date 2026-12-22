@@ -28,7 +28,7 @@ export const cardSpec = {
       fr: {
         title: "Analyseurs de trafic LDL",
         rulesText:
-          "Vous pouvez avancer les Analyseurs de trafic LDL avant et après les avoir rezzés.\nVous pouvez rezzer les Analyseurs de trafic LDL pendant une tentative de Trace.\nPion d’avancement des Analyseurs de trafic LDL : gagnez [5]. N’utilisez cette capacité que pendant une tentative de Trace. À la fin de la tentative, rendez à la banque la part de ces [5] que vous n’avez pas dépensée.",
+          "Vous pouvez avancer les Analyseurs de trafic LDL avant et après les avoir rezzés. Vous pouvez rezzer les Analyseurs de trafic LDL pendant une tentative de Trace.\n\nPion d’avancement des Analyseurs de trafic LDL : gagnez [5]. N’utilisez cette capacité que pendant une tentative de Trace. À la fin de la tentative, rendez à la banque la part de ces [5] que vous n’avez pas dépensée.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("self_rez_during_trace_attempt"),

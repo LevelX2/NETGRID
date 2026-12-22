@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Trappe",
         rulesText:
-          "Installez « Trappe » uniquement sur la R&D ou le HQ.\n*Au lieu de franchir « Trappe », le Runner rencontre la glace rezzée la plus extérieure d’un fort de données secondaire de votre choix. Le piratage cible désormais ce fort. Si aucune glace n’y est rezzée, le Runner est considéré comme ayant franchi la dernière glace de ce fort. S’il n’y a aucun fort de données secondaire, le Runner neutralise automatiquement cette routine.",
+          "Installez « Trappe » uniquement sur la R&D ou le HQ.\n\n*Au lieu de franchir « Trappe », le Runner rencontre la glace rezzée la plus extérieure d’un fort de données secondaire de votre choix. Le piratage cible désormais ce fort. Si aucune glace n’y est rezzée, le Runner est considéré comme ayant franchi la dernière glace de ce fort. S’il n’y a aucun fort de données secondaire, le Runner neutralise automatiquement cette routine.",
       },
       de: {
         title: "Falltür",

@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Prêt de Chiba",
         rulesText:
-          "Gagnez [12] à l’installation de Prêt de Chiba.\n\nAu début de chacun de vos tours, perdez [1].\n\nSi Prêt de Chiba quitte le jeu, payez [10] ou perdez la partie. Vous pouvez effacer Prêt de Chiba à la fin de n’importe lequel de vos tours.",
+          "Gagnez [12] à l’installation de Prêt de Chiba.\n\nAu début de chacun de vos tours, perdez [1].\n\nSi Prêt de Chiba quitte le jeu, payez [10] ou perdez la partie.\n\nVous pouvez effacer Prêt de Chiba à la fin de n’importe lequel de vos tours.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("trash_at_end_of_turn"),

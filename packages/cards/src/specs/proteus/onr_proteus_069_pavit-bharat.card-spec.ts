@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Pavit Bharat",
         rulesText:
-          "N’installez Pavit Bharat que dans un fort de données secondaire. Lorsque vous rezzez Pavit Bharat, désinstallez toutes les cartes installées dans ce fort et placez-les dans le HQ. Installez dans ce fort un nombre égal de cartes du HQ. Ne rezzez Pavit Bharat que lorsque le Runner a passé la dernière glace de ce fort.",
+          "N’installez Pavit Bharat que dans un fort de données secondaire.\n\nLorsque vous rezzez Pavit Bharat, désinstallez toutes les cartes installées dans ce fort et placez-les dans le HQ. Installez dans ce fort un nombre égal de cartes du HQ.\n\nNe rezzez Pavit Bharat que lorsque le Runner a passé la dernière glace de ce fort.",
       },
       de: {
         title: "Pavit Bharat",

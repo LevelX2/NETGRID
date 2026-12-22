@@ -30,7 +30,7 @@ export const cardSpec = {
       fr: {
         title: "Liaison sous-marine",
         rulesText:
-          "[0] : Link de base 4.\n\n[1] : +1 Link. Vous ne pouvez utiliser Liaison sous-marine que pendant un piratage. Son utilisation met fin au piratage à l’issue de la rencontre en cours.\n\n(N’utilisez qu’une carte de Link de base par tentative de Trace à votre encontre.)",
+          "[0] : Link de base 4.\n\n[1] : +1 Link.\n\nVous ne pouvez utiliser Liaison sous-marine que pendant un piratage. Son utilisation met fin au piratage à l’issue de la rencontre en cours.\n\n(N’utilisez qu’une carte de Link de base par tentative de Trace à votre encontre.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

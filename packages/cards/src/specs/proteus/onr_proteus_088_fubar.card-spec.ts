@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Fubar",
         rulesText:
-          "[1]: Neutralisez une routine du type de glace choisi pour Fubar.\n\n[2]: +1 en force.\n\n[0]: Choisissez si Fubar neutralise les routines des Portes de code, des Sentinelles ou des Murs. N’utilisez cette capacité qu’une fois.\n\nChaque fois que vous neutralisez une routine de glace avec Fubar, perdez [1] depuis une carte avec Furtivité.",
+          "[1]: Neutralisez une routine du type de glace choisi pour Fubar.\n\n[2]: +1 en force.\n\n[0]: Choisissez si Fubar neutralise les routines\ndes Portes de code,\ndes Sentinelles\nou des Murs. N’utilisez cette capacité qu’une fois.\n\nChaque fois que vous neutralisez une routine de glace avec Fubar, perdez [1] depuis une carte avec Furtivité.",
       },
       de: {
         title: "Totalschaden",

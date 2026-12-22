@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Campagne de chuchotements BBS",
         rulesText:
-          "Lorsque vous rezzez « Campagne de chuchotements BBS », placez [16] de la banque sur cette carte. Lorsqu’il n’y reste plus de crédits, effacez-la.\nA: Prenez [2] sur cette carte.",
+          "Lorsque vous rezzez « Campagne de chuchotements BBS », placez [16] de la banque sur cette carte. Lorsqu’il n’y reste plus de crédits, effacez-la.\n\nA: Prenez [2] sur cette carte.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

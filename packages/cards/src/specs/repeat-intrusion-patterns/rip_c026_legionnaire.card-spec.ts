@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Légionnaire",
         rulesText:
-          "→ Trace 3 : En cas de réussite, infligez 1 dégât réseau.\n→ Trace 4 : En cas de réussite, infligez 1 dégât réseau.\n→ Trace 5 : En cas de réussite, infligez 1 dégât réseau.\n→ Mettez fin au piratage.",
+          "→ Trace 3 : En cas de réussite, infligez 1 dégât réseau.\n\n→ Trace 4 : En cas de réussite, infligez 1 dégât réseau.\n\n→ Trace 5 : En cas de réussite, infligez 1 dégât réseau.\n\n→ Mettez fin au piratage.",
       },
     },
   },

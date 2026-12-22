@@ -22,7 +22,7 @@ export const cardSpec = {
       fr: {
         title: "Pipeline viral",
         rulesText:
-          "Après chaque piratage réussi des Archives, du HQ ou de la R&D, placez un pion Socket dans ce fort de données. Pion Socket des Archives, pion Socket du HQ et pion Socket de la R&D : donnez à la Corpo un pion Pipe. Au début de chacun de ses tours, la Corpo renonce à une action par pion Pipe.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.)",
+          "Après chaque piratage réussi des Archives, du HQ ou de la R&D, placez un pion Socket dans ce fort de données.\n\nPion Socket des Archives, pion Socket du HQ et pion Socket de la R&D : donnez à la Corpo un pion Pipe. Au début de chacun de ses tours, la Corpo renonce à une action par pion Pipe.\n\n(La Corpo peut retirer tous les pions Virus à tout moment, mais doit alors renoncer à ses trois prochaines actions.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("convert_socket_set_to_pipe_counter"),

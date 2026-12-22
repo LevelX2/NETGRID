@@ -44,7 +44,7 @@ export const cardSpec = {
       fr: {
         title: "Licence Arasaka",
         rulesText:
-          "A, [2] : Effectuez un piratage. Chaque glace rencontrée pendant ce piratage a −1 en force.\nA, A, [2] : Choisissez Porte de code ou Mur et effectuez un piratage. Les glaces de ce type ont une force de base de 0 pendant ce piratage.\nSi la Corpo efface Licence Arasaka, elle peut effacer gratuitement 2 brise-glaces.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
+          "A, [2] : Effectuez un piratage. Chaque glace rencontrée pendant ce piratage a −1 en force.\nA, A, [2] : Choisissez\nPorte de code\nou Mur et effectuez un piratage. Les glaces de ce type ont une force de base de 0 pendant ce piratage.\nSi la Corpo efface Licence Arasaka, elle peut effacer gratuitement 2 brise-glaces.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
         capabilityText: [
           {
             capabilityKey: reduced,

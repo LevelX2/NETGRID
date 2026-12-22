@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Code auto-modifiable",
         rulesText:
-          "[T]: Cherchez un programme dans votre pile et installez-le si vous le pouvez. Mélangez ensuite votre pile. N’utilisez cette capacité que pendant un piratage.",
+          "[T]: Cherchez un programme dans votre pile et installez-le si vous le pouvez.\nMélangez ensuite votre pile.\nN’utilisez cette capacité que pendant un piratage.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

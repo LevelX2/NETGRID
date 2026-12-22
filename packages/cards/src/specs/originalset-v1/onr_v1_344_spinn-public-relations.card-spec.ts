@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Relations publiques Spinn®",
         rulesText:
-          "Au début de chacun de vos tours, prenez [1] sur Relations publiques Spinn® s’il reste des crédits sur cette carte.\nA: Placez [3] de la banque sur Relations publiques Spinn®.",
+          "Au début de chacun de vos tours, prenez [1] sur Relations publiques Spinn® s’il reste des crédits sur cette carte.\n\nA: Placez [3] de la banque sur Relations publiques Spinn®.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

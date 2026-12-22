@@ -25,7 +25,7 @@ export const cardSpec = {
       fr: {
         title: "Contrat gouvernemental",
         rulesText:
-          "Vous pouvez avancer Contrat gouvernemental avant et après l’avoir rezzé.\nPion d’avancement de Contrat gouvernemental : gagnez [3]. N’utilisez ces crédits que pour installer ou rezzer des cartes. À la fin du tour, rendez à la banque la part de ces [3] que vous n’avez pas dépensée.",
+          "Vous pouvez avancer Contrat gouvernemental avant et après l’avoir rezzé.\n\nPion d’avancement de Contrat gouvernemental : gagnez [3]. N’utilisez ces crédits que pour installer ou rezzer des cartes. À la fin du tour, rendez à la banque la part de ces [3] que vous n’avez pas dépensée.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

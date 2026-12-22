@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Donneur d’organes",
         rulesText:
-          "Effacez jusqu’à cinq cartes de votre main. Gagnez [2] pour chaque carte ainsi effacée.",
+          "Effacez jusqu’à cinq cartes de votre main.\nGagnez [2] pour chaque carte ainsi effacée.",
       },
       de: {
         title: "Organspender",

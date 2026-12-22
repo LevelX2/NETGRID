@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Poste de concierge",
         rulesText:
-          "Effectuez un piratage sur la R&D. S’il réussit, accédez à deux cartes supplémentaires de la R&D.",
+          "Effectuez un piratage sur la R&D.\nS’il réussit, accédez à deux cartes supplémentaires de la R&D.",
       },
       de: {
         title: "Hausmeisterstelle",

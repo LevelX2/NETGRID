@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Réseau de Shanghai",
         rulesText:
-          "Lancez un dé lorsque le Runner franchit la dernière glace de ce fort. Sur 1, il revient à la première glace et doit payer [4] de plus pour se déconnecter.\nN’installez une Région que si vous pouvez payer son coût de rez. Rezzez-la à l’installation et effacez les anciennes Régions de ce fort.",
+          "Lancez un dé lorsque le Runner franchit la dernière glace de ce fort. Sur 1, il revient à la première glace et doit payer [4] de plus pour se déconnecter.\n\nN’installez une Région que si vous pouvez payer son coût de rez. Rezzez-la à l’installation et effacez les anciennes Régions de ce fort.",
       },
     },
   },

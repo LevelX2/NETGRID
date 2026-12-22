@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Cache de code viral",
         rulesText:
-          "Ne jouez cette carte que si vous avez réussi un piratage du HQ ce tour-ci. Si la Corpo renonce à des actions pour retirer des pions Virus, deux pions de votre choix ne sont pas retirés.\n\nLa Corpo peut effacer Cache de code viral en dépensant 1 action et en payant [5]. Cet effacement ne peut pas être prévenu.",
+          "Ne jouez cette carte que si vous avez réussi un piratage du HQ ce tour-ci.\n\nSi la Corpo renonce à des actions pour retirer des pions Virus, deux pions de votre choix ne sont pas retirés.\n\nLa Corpo peut effacer Cache de code viral en dépensant 1 action et en payant [5]. Cet effacement ne peut pas être prévenu.",
       },
       de: {
         title: "Viruscode-Cache",

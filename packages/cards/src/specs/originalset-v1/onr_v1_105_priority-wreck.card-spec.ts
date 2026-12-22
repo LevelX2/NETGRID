@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Sabotage des priorités",
         rulesText:
-          "Effectuez un piratage sur le HQ. S’il réussit, n’accédez à aucune carte du HQ. À la place, payez autant de crédits que vous le souhaitez pour faire perdre autant de crédits à la Corpo.",
+          "Effectuez un piratage sur le HQ.\nS’il réussit, n’accédez à aucune carte du HQ.\nÀ la place, payez autant de crédits que vous le souhaitez\npour faire perdre autant de crédits à la Corpo.",
       },
       de: {
         title: "Priorität: Totalschaden",

@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Rasmin Bridger",
         rulesText:
-          "Chaque fois que le Runner passe une glace de ce fort, il doit payer [1] après l’avoir passée ou mettre fin au piratage.",
+          "Chaque fois que le Runner passe une glace de ce fort, il doit payer [1] après l’avoir passée\nou mettre fin au piratage.",
       },
       de: {
         title: "Rasmin Bridger",

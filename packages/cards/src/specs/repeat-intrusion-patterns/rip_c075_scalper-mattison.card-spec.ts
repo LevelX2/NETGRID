@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Scalper Mattison",
         rulesText:
-          "N’installez cette carte que dans un fort secondaire.\nTant que Scalper Mattison est rezzé, le Runner ne peut effacer aucune autre carte dans ou sur ce fort, même pendant le piratage où il efface Scalper Mattison. S’il l’efface, renvoyez dans le HQ toutes les cartes de ce fort portant des pions Avancement.",
+          "N’installez cette carte que dans un fort secondaire.\nTant que Scalper Mattison est rezzé, le Runner ne peut effacer aucune autre carte dans ou sur ce fort, même pendant le piratage où il efface Scalper Mattison.\nS’il l’efface, renvoyez dans le HQ toutes les cartes de ce fort portant des pions Avancement.",
       },
     },
   },

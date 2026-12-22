@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Contrat avec la police de Detroit",
         rulesText:
-          "Lorsque vous marquez Contrat avec la police de Detroit, placez-y [12] de la banque. Au début de chacun de vos tours, prenez [2] de Contrat avec la police de Detroit s’il y reste des crédits.",
+          "Lorsque vous marquez Contrat avec la police de Detroit, placez-y [12] de la banque.\n\nAu début de chacun de vos tours, prenez [2] de Contrat avec la police de Detroit s’il y reste des crédits.",
       },
       de: {
         title: "Polizeivertrag Detroit",

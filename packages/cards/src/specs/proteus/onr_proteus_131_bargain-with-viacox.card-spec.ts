@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Pacte avec Viacox",
         rulesText:
-          "À partir de votre prochain tour, gagnez une action supplémentaire par tour. Vous devez l’utiliser si possible. Au début de votre tour, lancez un dé pour déterminer cette action :\n1 : Piochez une carte. 2 : Gagnez [1].\n3 : Piratez la R&D. 4 : Piratez le HQ.\n5 : Piratez un fort de données secondaire.\n6 : Révélez à la Corpo une carte choisie au hasard dans votre main, puis jouez-la ou installez-la.",
+          "À partir de votre prochain tour, gagnez une action supplémentaire par tour. Vous devez l’utiliser si possible. Au début de votre tour, lancez un dé pour déterminer cette action :\n1 : Piochez une carte.\n2 : Gagnez [1].\n3 : Piratez la R&D.\n4 : Piratez le HQ.\n5 : Piratez un fort de données secondaire.\n6 : Révélez à la Corpo une carte choisie au hasard dans votre main, puis jouez-la ou installez-la.",
       },
       de: {
         title: "Pakt mit Viacox",

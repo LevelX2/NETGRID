@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Diversion",
         rulesText:
-          "À l’installation de Diversion, placez-y [2] de la banque. N’utilisez ces crédits que pour payer l’utilisation de brise-glaces pendant des piratages, et jamais pour les brise-glaces bruyants. Au début de chaque piratage, placez [1] de la banque sur Diversion.",
+          "À l’installation de Diversion, placez-y [2] de la banque. N’utilisez ces crédits que pour payer l’utilisation de brise-glaces pendant des piratages, et jamais pour les brise-glaces bruyants.\nAu début de chaque piratage, placez [1] de la banque sur Diversion.",
       },
     },
   },

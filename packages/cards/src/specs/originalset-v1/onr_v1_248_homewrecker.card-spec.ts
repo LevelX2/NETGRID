@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Homewrecker™",
         rulesText:
-          "[Subroutine] Trace 5 - Si la Trace réussit, mettez fin au piratage, effacez une carte Matériel et infligez 2 dégâts physiques. Ces dégâts ne peuvent pas être prévenus.",
+          "[Subroutine] Trace 5 - Si la Trace réussit, mettez fin au piratage, effacez une carte Matériel et infligez 2 dégâts physiques.\nCes dégâts ne peuvent pas être prévenus.",
       },
       de: {
         title: "Heimzerstörer™",

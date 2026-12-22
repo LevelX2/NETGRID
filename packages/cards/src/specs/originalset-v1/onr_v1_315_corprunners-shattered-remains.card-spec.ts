@@ -20,7 +20,7 @@ export const cardSpec = {
       fr: {
         title: "Restes éparpillés du Corprunner",
         rulesText:
-          "Vous pouvez avancer Restes éparpillés du Corprunner avant ou après l’avoir rezzé. Lorsque le Runner accède à cette carte, effacez une carte de matériel pour chaque pion Avancement qui s’y trouve.",
+          "Vous pouvez avancer Restes éparpillés du Corprunner avant ou après l’avoir rezzé.\n\nLorsque le Runner accède à cette carte, effacez une carte de matériel pour chaque pion Avancement qui s’y trouve.",
       },
       de: {
         title: "Corprunner-Überreste",

@@ -23,7 +23,7 @@ export const cardSpec = {
       fr: {
         title: "Réseau de Roanoke",
         rulesText:
-          "N’installez cette carte que dans un fort secondaire.\nA, [1] : Installez une carte ici au coût normal, puis lancez un dé. Sur 1 ou 2, vous pouvez y placer 1 pion Avancement si elle peut être avancée. Sur 6, effacez Réseau de Roanoke.\nN’installez une Région que si vous pouvez payer son coût de rez. Rezzez-la à l’installation et effacez les anciennes Régions de ce fort.",
+          "N’installez cette carte que dans un fort secondaire.\nA, [1] : Installez une carte ici au coût normal, puis lancez un dé. Sur 1 ou 2, vous pouvez y placer 1 pion Avancement si elle peut être avancée. Sur 6, effacez Réseau de Roanoke.\n\nN’installez une Région que si vous pouvez payer son coût de rez. Rezzez-la à l’installation et effacez les anciennes Régions de ce fort.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("roanoke_install_and_roll"),

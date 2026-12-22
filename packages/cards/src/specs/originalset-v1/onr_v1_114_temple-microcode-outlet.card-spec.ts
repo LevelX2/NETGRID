@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Magasin de microcode Temple",
         rulesText:
-          "Cherchez un programme dans votre pile. Montrez-le à la Corpo, puis ajoutez-le à votre main. Mélangez ensuite votre pile.",
+          "Cherchez un programme dans votre pile.\nMontrez-le à la Corpo,\npuis ajoutez-le à votre main.\nMélangez ensuite votre pile.",
       },
       de: {
         title: "Temple-Microcode-Verkauf",

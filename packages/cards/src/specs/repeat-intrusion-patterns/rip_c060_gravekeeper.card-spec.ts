@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Gardien des tombes",
         rulesText:
-          "Vous pouvez avancer cette carte avant et après son rez. Lorsque le Runner y accède, choisissez un brise-glace installé. Placez-y 1 pion RIP par pion Avancement sur cette carte.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
+          "Vous pouvez avancer cette carte avant et après son rez.\nLorsque le Runner y accède, choisissez un brise-glace installé. Placez-y 1 pion RIP par pion Avancement sur cette carte.\nRunner, 1 action + [1] : Retirez 1 pion RIP.",
       },
     },
   },

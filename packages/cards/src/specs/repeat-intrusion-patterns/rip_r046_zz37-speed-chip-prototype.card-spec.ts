@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Prototype de puce accélératrice ZZ37",
         rulesText:
-          "Gagnez [1] lorsque vous installez Prototype de puce accélératrice ZZ37. À son installation, placez-y [1] de la banque. N’utilisez ce crédit que pour payer l’utilisation de Tueurs pendant les piratages. Si vous le dépensez, remplacez-le depuis la banque au début de votre prochain tour. Si un de vos programmes ou matériels quitte le jeu, effacez Prototype de puce accélératrice ZZ37.",
+          "Gagnez [1] lorsque vous installez Prototype de puce accélératrice ZZ37. À son installation, placez-y [1] de la banque.\nN’utilisez ce crédit que pour payer l’utilisation de Tueurs pendant les piratages. Si vous le dépensez, remplacez-le depuis la banque au début de votre prochain tour.\nSi un de vos programmes ou matériels quitte le jeu, effacez Prototype de puce accélératrice ZZ37.",
       },
     },
   },

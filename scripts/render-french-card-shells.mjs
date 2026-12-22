@@ -34,6 +34,7 @@ assert.ok(
   "Usage: node --import tsx scripts/render-french-card-shells.mjs <set> --render|--check|--finish",
 );
 const out = path.join(root, "docs/ui-designsets/french-card-shells", setId);
+const reviewedFrenchTypography = ["originalset-v1", "proteus", "classic", "chrysalid-matrix", "repeat-intrusion-patterns"].includes(setId);
 const manifestFile = path.join(out, "manifest.json");
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const readJson = async (relative) =>
@@ -166,11 +167,19 @@ for (const name of (await readdir(workingSpecDir))
         .map((v) => v.replace(/[ -]/gu, "_"))
         .find((v) => ["wall", "code_gate", "sentry"].includes(v));
   if (family === "ice") assert.ok(iceKind, `Unbound ICE type: ${printingId}`);
+  const uniqueFormats = spec.engine.unique?.onlyInFormats;
+  const formatReminder =
+    setId === "proteus" && uniqueFormats
+      ? "(Unique seulement en Revised Constructed.)"
+      : null;
+  if (formatReminder)
+    assert.deepEqual(uniqueFormats, ["revised_constructed"], printingId);
   const unique =
+    !formatReminder && (
     spec.engine.unique?.kind === "unique_by_title" ||
     subtypes.includes("unique") ||
     numeric.unique === true ||
-    spec.engine.characteristics.unique === true;
+    spec.engine.characteristics.unique === true);
   const subtypeNames = subtypes
     .filter(
       (s) =>
@@ -247,18 +256,34 @@ for (const name of (await readdir(workingSpecDir))
   const artSHA256 = hash(await readFile(path.join(root, artPath)));
   // Older published French catalogues use inline asterisks for ICE routines.
   // Break before each marker for the shared symbol renderer, without editing the catalogue.
-  const printedRules =
+  let printedRules =
     family === "ice" && !localized
       ? french.replace(/(?:^|[ \t]+)\*(?=\S)/gu, (marker, offset) =>
           offset ? "\n*" : "*",
         )
       : french;
+  if (printingId === "chrysalid_matrix_cm-c026") {
+    // The EN/DE printing shows a referenced routine icon here; keep the
+    // canonical FR phrase untouched and supply only the printed marker.
+    const quote = "« Mettez fin au piratage. »";
+    assert.equal(printedRules.split(quote).length, 2, printingId);
+    printedRules = printedRules.replace(quote, "« → Mettez fin au piratage. »");
+  }
+  if (printingId === "repeat_intrusion_patterns_rip-r010") {
+    // Match the native self-trash symbol in the DE/EN printing.
+    const selfTrash = "Effacez Kamikaze :";
+    assert.ok(printedRules.startsWith(selfTrash), printingId);
+    printedRules = "T :" + printedRules.slice(selfTrash.length);
+  }
   const paragraphs = printedRules.split(/\n\s*\n/u);
   const reminder =
     family === "upgrade" &&
     subtypes.includes("region") &&
     paragraphs.length > 1 &&
-    /^Rezzez une Région\b/iu.test(paragraphs.at(-1))
+    (reviewedFrenchTypography
+      ? /^\(?(?:Rezzez une région|N[’']installez une région)(?=[\s.,;:!)])/iu
+      : /^Rezzez une Région\b/iu
+    ).test(paragraphs.at(-1))
       ? { kind: "region", text: paragraphs.at(-1) }
       : undefined;
   const frame = normalCardGeometry(cardDefinitionId, family, iceKind, "fr");
@@ -270,6 +295,29 @@ for (const name of (await readdir(workingSpecDir))
   frame.rules.fontFamily = '"Barlow Condensed","Arial Narrow",Arial,sans-serif';
   frame.rules.lineHeight = Math.min(frame.rules.lineHeight, 1.04);
   if (profile?.lineHeight) frame.rules.lineHeight = profile.lineHeight;
+  const ruleGroups = paragraphs.map((p) =>
+    ruleTextGroups(p, {
+      cardTitle: printTitle,
+      cardType,
+      frenchPrintedTerms: reviewedFrenchTypography,
+      ...(setId === "repeat-intrusion-patterns" ? {frenchInfinitiveCost:true} : {}),
+      ...(cardDefinitionId === 1050 && setId === "chrysalid-matrix" ? {frenchLiteralExtraAction:true} : {}),
+      ...(cardDefinitionId === 1037 && setId === "chrysalid-matrix" ? {frenchTraceFormula:true} : {}),
+      cardTypeReferences: !reviewedFrenchTypography ? false
+        : setId === "repeat-intrusion-patterns" || (spec.identity.side === "runner" && setId !== "chrysalid-matrix") || family === "upgrade" ? true
+        : family === "agenda" ? ["node", "upgrade"]
+        : setId === "chrysalid-matrix" && (family === "ice" || [1037,1059].includes(cardDefinitionId)) ? ["icebreaker"] : false,
+    }),
+  );
+  if (formatReminder) {
+    assert.match(paragraphs.at(-1), /^\(.+\)$/u, printingId);
+    ruleGroups.at(-1).push({
+      raw: formatReminder,
+      forceLineBefore: true,
+      // Derived print note, not a change to the canonical French rule text.
+      items: [{ kind: "text", raw: formatReminder, text: formatReminder, bold: true }],
+    });
+  }
   const record = {
     cardDefinitionId,
     printingId,
@@ -286,8 +334,9 @@ for (const name of (await readdir(workingSpecDir))
     card: {
       id: printingId,
       title: "",
-      rulesText: printedRules,
+      rulesText: formatReminder ? `${printedRules}\n${formatReminder}` : printedRules,
       locale: "fr",
+      ...(reviewedFrenchTypography ? { frenchTypography: true } : {}),
       family,
       side: spec.identity.side,
       iceKind,
@@ -309,9 +358,7 @@ for (const name of (await readdir(workingSpecDir))
       footer: `${setLabels[setId]} / ${collectorNumber}`,
       paragraphs: paragraphs.map((p) => p.replace(/\n/gu, " ")),
       ...(reminder ? { ruleNote: reminder } : {}),
-      ruleGroups: paragraphs.map((p) =>
-        ruleTextGroups(p, { cardTitle: printTitle, cardType }),
-      ),
+      ruleGroups,
       geometry: frame,
       ...((localized?.flavorText ?? newText?.flavorText)
         ? {

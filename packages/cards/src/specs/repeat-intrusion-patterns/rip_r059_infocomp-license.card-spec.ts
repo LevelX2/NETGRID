@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Licence Infocomp",
         rulesText:
-          "À l’installation, choisissez un type d’Agenda parmi Opération secrète, Opération grise et Recherche.\nA, A, [5] : Choisissez à nouveau un de ces types d’Agenda.\nSi vous volez un Agenda du type choisi, gagnez 1 point d’Agenda supplémentaire.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
+          "À l’installation, choisissez un type d’Agenda parmi\nOpération secrète,\nOpération grise\net Recherche.\nA, A, [5] : Choisissez à nouveau un de ces types d’Agenda.\nSi vous volez un Agenda du type choisi, gagnez 1 point d’Agenda supplémentaire.\nTant qu’une Licence est en jeu, vous ne pouvez pas en installer une autre.",
       },
     },
   },

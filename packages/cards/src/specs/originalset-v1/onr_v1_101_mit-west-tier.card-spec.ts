@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Pavillon ouest du MIT",
         rulesText:
-          "Mélangez votre main, votre tas et votre pile, puis piochez cinq cartes. Lorsque vous jouez Pavillon ouest du MIT, retirez-le de la partie au lieu de l’effacer.",
+          "Mélangez votre main, votre tas et votre pile, puis piochez cinq cartes.\nLorsque vous jouez Pavillon ouest du MIT, retirez-le de la partie au lieu de l’effacer.",
       },
       de: {
         title: "MIT Westflügel",

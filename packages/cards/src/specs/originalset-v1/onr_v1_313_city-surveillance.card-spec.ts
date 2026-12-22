@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Surveillance urbaine",
         rulesText:
-          "Pour chaque carte que le Runner pioche, donnez-lui un tag, sauf s’il paie [1] en plus de tout autre coût pour éviter de recevoir ce tag. Vous pouvez rezzer Surveillance urbaine juste avant la pioche de la carte.",
+          "Pour chaque carte que le Runner pioche, donnez-lui un tag, sauf s’il paie [1] en plus de tout autre coût pour éviter de recevoir ce tag.\n\nVous pouvez rezzer Surveillance urbaine juste avant la pioche de la carte.",
       },
       de: {
         title: "Stadtüberwachung",

@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Place Namatoki",
         rulesText:
-          "Rezzez Place Namatoki à l’installation. N’installez cette carte que si vous pouvez payer son coût de rez et uniquement dans un fort de données secondaire. Ce fort peut accueillir un Agenda ou un nœud supplémentaire. Si Place Namatoki quitte le jeu et que le fort contient alors trop d’Agendas et de nœuds, effacez-en un.",
+          "Rezzez Place Namatoki à l’installation. N’installez cette carte que si vous pouvez payer son coût de rez et uniquement dans un fort de données secondaire.\n\nCe fort peut accueillir un Agenda ou un nœud supplémentaire. Si Place Namatoki quitte le jeu et que le fort contient alors trop d’Agendas et de nœuds, effacez-en un.",
       },
       de: {
         title: "Namatoki Plaza",

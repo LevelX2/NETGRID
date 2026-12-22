@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Foyer viral",
         rulesText:
-          "Lorsque vous marquez « Foyer viral », effacez toutes les cartes installées dans ou sur le fort où cet Agenda était installé. Lorsque le Runner accède à cet Agenda, choisissez jusqu’à deux programmes pour chaque pion d’avancement sur cet Agenda ; le Runner prend ces programmes dans sa main.",
+          "Lorsque vous marquez « Foyer viral », effacez toutes les cartes installées dans ou sur le fort où cet Agenda était installé.\n\nLorsque le Runner accède à cet Agenda, choisissez jusqu’à deux programmes pour chaque pion d’avancement sur cet Agenda ; le Runner prend ces programmes dans sa main.",
       },
       de: {
         title: "Virus-Brutstätte",

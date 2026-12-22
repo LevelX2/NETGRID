@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Concurrent désespéré",
         rulesText:
-          "Ne jouez cette carte que si vous avez libéré au moins un Agenda Opération grise ce tour-ci. Marquez 1 point d’Agenda.",
+          "Ne jouez cette carte que si vous avez libéré au moins un Agenda Opération grise ce tour-ci.\nMarquez 1 point d’Agenda.",
       },
       de: {
         title: "Verzweifelter Konkurrent",

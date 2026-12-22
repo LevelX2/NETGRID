@@ -20,7 +20,7 @@ export const cardSpec = {
       fr: {
         title: "Mantis, intermédiaire indépendant",
         rulesText:
-          "Cherchez une carte dans votre pile et ajoutez-la à votre main. Mélangez ensuite votre pile.",
+          "Cherchez une carte dans votre pile et ajoutez-la à votre main.\nMélangez ensuite votre pile.",
       },
       de: {
         title: "Mantis, freie Vermittlerin",

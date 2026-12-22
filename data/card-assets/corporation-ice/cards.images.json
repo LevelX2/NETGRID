@@ -66,8 +66,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_221_asp-fr-e505bd387651ba13.webp",
-        "sha256": "e505bd387651ba13f4b5c2d2857941cdbf3ca903aa8143f72c491d6b050ad25e"
+        "file": "generated-corporation-ice/onr_v1_221_asp-fr-1354516ac069be52.webp",
+        "sha256": "1354516ac069be528d6879650e1b95e7ffdbd95632af483253d170202deadb6d"
       }
     },
     {
@@ -119,8 +119,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_222_ball-and-chain-fr-5088930bad434204.webp",
-        "sha256": "5088930bad434204b42fd9c4563fe0fe7462ebdba5836d7d7ac32e162f8c75af"
+        "file": "generated-corporation-ice/onr_v1_222_ball-and-chain-fr-c0d3c5b976e1d24c.webp",
+        "sha256": "c0d3c5b976e1d24c860cf6f3a21a03a5e89b38720c3e1a004c72ef687e88965d"
       }
     },
     {
@@ -350,7 +350,7 @@
         "de": "Cerberus",
         "fr": "Cerbère"
       },
-      "printedSpecSHA256": "bdd545452a65da05d9d5039609405eaa4c08c552a288feb4e075e930f611386d",
+      "printedSpecSHA256": "ab9ec224b0ee297d87f800a4d539497d2c1078b947ad0eab367493dcd7c5faea",
       "rulesTextSHA256": "abae1c45cb17e54f1c504e2488589e6ab4ce7a02aac76e4bae224cd0e62dc367",
       "subtypes": [
         "ap",
@@ -392,8 +392,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_227_cerberus-fr-696ff0e3dda477d2.webp",
-        "sha256": "696ff0e3dda477d270aabdc3281daab21b605db68c406670a00972159628c0c2"
+        "file": "generated-corporation-ice/onr_v1_227_cerberus-fr-ef880606af3a4a71.webp",
+        "sha256": "ef880606af3a4a71cd078e306197a4de0846f5c271ae7cd3b2548fc6c7a75cfd"
       }
     },
     {
@@ -882,8 +882,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_236_data-raven-fr-2b48c9e70a8598ed.webp",
-        "sha256": "2b48c9e70a8598ed06b29f6ec66ee4f9712f135998978e1d9942034395f4f999"
+        "file": "generated-corporation-ice/onr_v1_236_data-raven-fr-1cdc3a14dd9578d0.webp",
+        "sha256": "1cdc3a14dd9578d0daf2de926055f5abf05d7aa7fba38bd854ad7e7370d723e1"
       }
     },
     {
@@ -1095,8 +1095,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_240_fang-fr-62a1d0d0ff3e7776.webp",
-        "sha256": "62a1d0d0ff3e77763ffe05d48d2a126f1e88b323708d099fb6f507f46b978166"
+        "file": "generated-corporation-ice/onr_v1_240_fang-fr-edb8b4341e270069.webp",
+        "sha256": "edb8b4341e2700691d6786b2d4acfd6990b33ef29f02494d04d83119e0265989"
       }
     },
     {
@@ -1149,8 +1149,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_241_fang-2-0-fr-00f8b1033acbb513.webp",
-        "sha256": "00f8b1033acbb5135f9405fe1541484c53bd61315bd418c4ce2ba04e18592e27"
+        "file": "generated-corporation-ice/onr_v1_241_fang-2-0-fr-ae643b9a0236ebd6.webp",
+        "sha256": "ae643b9a0236ebd6e00533b34d5f86e35723b4f6899911ea7759e83bd0430c05"
       }
     },
     {
@@ -1204,8 +1204,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_242_fatal-attractor-fr-a162a4c7bbb3b401.webp",
-        "sha256": "a162a4c7bbb3b401f30620dc3a99354898dc9fc7cf2efa99c32bbbbb23d94178"
+        "file": "generated-corporation-ice/onr_v1_242_fatal-attractor-fr-b6e4e0acc9a0472f.webp",
+        "sha256": "b6e4e0acc9a0472ff2cd61c4c994825a2b5604b58d8ed4e9faa3fe681bcbbc3a"
       }
     },
     {
@@ -1418,8 +1418,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_246_fragmentation-storm-fr-7e9366cd4fdabd7f.webp",
-        "sha256": "7e9366cd4fdabd7f5b33c19fa32b6e389782f0acdfbb89263adab07c9c3faa75"
+        "file": "generated-corporation-ice/onr_v1_246_fragmentation-storm-fr-19c779046c465bae.webp",
+        "sha256": "19c779046c465bae23c68b027eeb82de15e049eef571f07e1a7894c759ad879b"
       }
     },
     {
@@ -1485,7 +1485,7 @@
         "de": "Heimzerstörer™",
         "fr": "Homewrecker™"
       },
-      "printedSpecSHA256": "cb7d585c2839587f57bcfdc6a6826519ff39a1a83dc3b9b1f5eb66f890a67c69",
+      "printedSpecSHA256": "7c9a4dc958fbe410d5356141d5aa3ee66e6901ac4ef3b9d3bb2e56d2b9a89598",
       "rulesTextSHA256": "8560873407e210f6c2082a9f319d62fc6cd02d34df0ce9cf01c450c7315cfbb9",
       "subtypes": [
         "ap",
@@ -1527,8 +1527,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_248_homewrecker-fr-0c80dc3993edc9ef.webp",
-        "sha256": "0c80dc3993edc9efff5c784d6938016833481efe191f5636df9f165561e7531b"
+        "file": "generated-corporation-ice/onr_v1_248_homewrecker-fr-e8e903079165fb1b.webp",
+        "sha256": "e8e903079165fb1b1a76980fe1e6055a3797ed6ed3c017ba7ac8edcb4a6579a4"
       }
     },
     {
@@ -1907,8 +1907,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_255_mastiff-fr-b1a1caa49b2a6c78.webp",
-        "sha256": "b1a1caa49b2a6c786d5848ed6df3ab5388b5280667abc154272f00ee710e548b"
+        "file": "generated-corporation-ice/onr_v1_255_mastiff-fr-6e78a3d218569053.webp",
+        "sha256": "6e78a3d218569053fe8d00f6d890798f5bf4cbb5f2a4c71e45bf3b7e1e329d19"
       }
     },
     {
@@ -2388,8 +2388,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_264_rex-fr-3562edd3109eea8e.webp",
-        "sha256": "3562edd3109eea8e0b378af00481ddbd3a57c21ed88a1f97b307514f180d9a3b"
+        "file": "generated-corporation-ice/onr_v1_264_rex-fr-ca472b177287460d.webp",
+        "sha256": "ca472b177287460d53e8bee0f51ba2262c9cad4f0fd8805648a9f6d32bfb59f4"
       }
     },
     {
@@ -2924,8 +2924,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_v1_274_tutor-fr-5dc484be8f80a346.webp",
-        "sha256": "5dc484be8f80a346bae5442ef9fcff561c8554c956b4a19c18ed28080aab48fa"
+        "file": "generated-corporation-ice/onr_v1_274_tutor-fr-584509dea289dd6e.webp",
+        "sha256": "584509dea289dd6eb3539c93e69e0ae7dc96fc2b94c0afa20a88d7e7ea23a624"
       }
     },
     {
@@ -3355,8 +3355,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_012_bug-zapper-fr-ab2e9c98ad1dca2d.webp",
-        "sha256": "ab2e9c98ad1dca2d30680969aa87a06ffb3ca89f1cfe1ee489c2eaba53f96295"
+        "file": "generated-corporation-ice/onr_proteus_012_bug-zapper-fr-b46694c9b2314067.webp",
+        "sha256": "b46694c9b2314067645246eaa109f36bc7344a71a9965d0e365ff9f587ac9459"
       }
     },
     {
@@ -3408,8 +3408,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_013_caryatid-fr-d60fdb1d94476e63.webp",
-        "sha256": "d60fdb1d94476e63a173a04680af59f1ff456765a3597e8f4b1316e89938afb6"
+        "file": "generated-corporation-ice/onr_proteus_013_caryatid-fr-659d0a2c2b5f96fa.webp",
+        "sha256": "659d0a2c2b5f96fa89b89e42f48de143fc640cbd4ace396956482ec77d68d8e3"
       }
     },
     {
@@ -3624,8 +3624,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_017_credit-blocks-fr-0df5fd8d0a1d3fc5.webp",
-        "sha256": "0df5fd8d0a1d3fc5ceb574ed6a7a49648d76b18f0eba4126c921dec5bcfd68ac"
+        "file": "generated-corporation-ice/onr_proteus_017_credit-blocks-fr-dd856dad9ed42bda.webp",
+        "sha256": "dd856dad9ed42bdacb666bc2e6d53c7c21bfc60c27a46980f7796240204b8401"
       }
     },
     {
@@ -3677,8 +3677,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_018_datacomb-fr-5dca63baae5f453c.webp",
-        "sha256": "5dca63baae5f453ca2f2c34b8264c0d81c857a8e243dfd487dc8d889991549cb"
+        "file": "generated-corporation-ice/onr_proteus_018_datacomb-fr-d81bba9f2a4ea394.webp",
+        "sha256": "d81bba9f2a4ea39416a6efdb3729a8fd587baf18147fd1f1be44ef4efdedc5a3"
       }
     },
     {
@@ -3897,8 +3897,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_022_food-fight-fr-d112e6924584d6b9.webp",
-        "sha256": "d112e6924584d6b90009d8e0d62cc2abf7687b7ce4ba141894fea6892e631e62"
+        "file": "generated-corporation-ice/onr_proteus_022_food-fight-fr-b9f627b0f23a0e00.webp",
+        "sha256": "b9f627b0f23a0e007c6b00bd631c759fba67f1b71da40688336095d2fe12d8a2"
       }
     },
     {
@@ -3950,8 +3950,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_023_galatea-fr-77b5259a562a77ef.webp",
-        "sha256": "77b5259a562a77ef90141e2fcffcf32fcc0af2ddde19121e5601763cd096c8b6"
+        "file": "generated-corporation-ice/onr_proteus_023_galatea-fr-4b704adfeb48b233.webp",
+        "sha256": "4b704adfeb48b23357967716e02cd0eeb7a6072fb0aabc3fe00a602017babfb0"
       }
     },
     {
@@ -4003,8 +4003,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-d212b9ab86676651.webp",
-        "sha256": "d212b9ab866766512e9bcd47194dae61a2b1d9dccad1e9805578f44bf8301b2c"
+        "file": "generated-corporation-ice/onr_proteus_024_gatekeeper-fr-692a92c65e6507ac.webp",
+        "sha256": "692a92c65e6507ac958229797d6d2bce627e8abd232cc7ef57374b2ccf36c62c"
       }
     },
     {
@@ -4057,8 +4057,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-061bd189255a9a76.webp",
-        "sha256": "061bd189255a9a76ce4bf2de78f3dbae6d59b44a6e2de604c308bec15612d51c"
+        "file": "generated-corporation-ice/onr_proteus_025_homing-missile-fr-0e0f7fc05ee65f02.webp",
+        "sha256": "0e0f7fc05ee65f02c171d51ac6ea9988bd23d313d0dd2d7d90a821019b67f0ac"
       }
     },
     {
@@ -4111,8 +4111,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-fr-beebc117e21110e3.webp",
-        "sha256": "beebc117e21110e3c4632fe57781b90629d7fb9b8a0879f6a611efd9ad0d1579"
+        "file": "generated-corporation-ice/onr_proteus_026_hunting-pack-fr-eb81646512aec6c0.webp",
+        "sha256": "eb81646512aec6c009a4223545d1d75ef66da1c8fb6f204058e867a40bc1543f"
       }
     },
     {
@@ -4164,8 +4164,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_027_iceberg-fr-55a73b984efdfd6d.webp",
-        "sha256": "55a73b984efdfd6d9db51a790143424dafbc4cff79a01c866f66281a0331df4a"
+        "file": "generated-corporation-ice/onr_proteus_027_iceberg-fr-87f9c719cd9b81f4.webp",
+        "sha256": "87f9c719cd9b81f4c6e6617ebef6bc6dc375dc2fa6cf7edf5dae3438e09be3b7"
       }
     },
     {
@@ -4217,8 +4217,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-fr-4e05a57ff43133c2.webp",
-        "sha256": "4e05a57ff43133c267c2c30af5b6917539b0f28d9c127ccdb7db7c5f7326f815"
+        "file": "generated-corporation-ice/onr_proteus_028_lesser-arcana-fr-76e3bf2bbdef5fc8.webp",
+        "sha256": "76e3bf2bbdef5fc8294ace8dba2afee79de0f2a47b64ccac4949f6cc5ff6d30c"
       }
     },
     {
@@ -4380,8 +4380,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_031_minotaur-fr-658924a1f2a13986.webp",
-        "sha256": "658924a1f2a1398690ed431c9b0923ad1ca6acc09716230315e3fb4bf6121f89"
+        "file": "generated-corporation-ice/onr_proteus_031_minotaur-fr-1d99522190fa2c6a.webp",
+        "sha256": "1d99522190fa2c6a4458499a3d2d669ce590a4469640814db3163fe9795c071e"
       }
     },
     {
@@ -4539,8 +4539,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_034_riddler-fr-b573ce90c698567e.webp",
-        "sha256": "b573ce90c698567e5dc9a7a296ced1875854e5921bfd4ec69107c12e7832316a"
+        "file": "generated-corporation-ice/onr_proteus_034_riddler-fr-e44f083fb263f806.webp",
+        "sha256": "e44f083fb263f80663fbc4160adfe3daeb053669545f7e250935aea7bd44ee31"
       }
     },
     {
@@ -4646,8 +4646,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_036_sandstorm-fr-e7e19cc0a769878d.webp",
-        "sha256": "e7e19cc0a769878d8323eb8701c3c50c55f6d8a16ef12e26300682f879c4b9b0"
+        "file": "generated-corporation-ice/onr_proteus_036_sandstorm-fr-31d3de7c4b69b662.webp",
+        "sha256": "31d3de7c4b69b6623047cf0b973d7ee6f5821006f0c0db0462edb364a80be73c"
       }
     },
     {
@@ -4805,8 +4805,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_039_sphinx-2006-fr-adaba39a12d5f912.webp",
-        "sha256": "adaba39a12d5f912285dc482e1ebeeb2cd0185737834dbeb2e29db4b47e0b2bb"
+        "file": "generated-corporation-ice/onr_proteus_039_sphinx-2006-fr-2b9d654d915369f1.webp",
+        "sha256": "2b9d654d915369f1aa6491104b76b5a6696c4e8c45e742e1a2e883a45dc2b338"
       }
     },
     {
@@ -4858,8 +4858,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_proteus_040_sumo-2008-fr-9c1acbe8547e32b5.webp",
-        "sha256": "9c1acbe8547e32b54f1744c33e7013df934bcc8d8bf081d795efd1f1820d090f"
+        "file": "generated-corporation-ice/onr_proteus_040_sumo-2008-fr-ba764793df307b52.webp",
+        "sha256": "ba764793df307b5266896ba0bdba5d379b83f218ab4a4d134747e67c375efa70"
       }
     },
     {
@@ -5180,8 +5180,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_005_baskerville-fr-4a59b14072729d4b.webp",
-        "sha256": "4a59b14072729d4b83ac2cc181f1725316a92548ae2232924de45845eabb08c9"
+        "file": "generated-corporation-ice/onr_classic_005_baskerville-fr-813653e5fc036cd0.webp",
+        "sha256": "813653e5fc036cd0809eb6d8da532dcd140660be48087a6b0ac097cfbeff8dc8"
       }
     },
     {
@@ -5236,8 +5236,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-fr-c8e1a1c271d992e5.webp",
-        "sha256": "c8e1a1c271d992e5fe254a689f60d1433ba9fdf1cc99cef9fbeadaaa061dae7a"
+        "file": "generated-corporation-ice/onr_classic_006_bolter-swarm-fr-81ae57e4c080fb7e.webp",
+        "sha256": "81ae57e4c080fb7e738f6b3ef2ed1ad6949d87987d325d3b66a620ff32ecd1be"
       }
     },
     {
@@ -5346,8 +5346,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_008_deadeye-fr-5818ffb1c0a89e48.webp",
-        "sha256": "5818ffb1c0a89e485f9b162181f36a0aa74989e1038a439217ae0b4c6ef183cc"
+        "file": "generated-corporation-ice/onr_classic_008_deadeye-fr-33aedbc7abbd18da.webp",
+        "sha256": "33aedbc7abbd18da3c2c6c6fc850d6c4d5f293caadcd3c8107855b0c8a276fd0"
       }
     },
     {
@@ -5360,7 +5360,7 @@
         "de": "Müllcontainer",
         "fr": "Benne à ordures"
       },
-      "printedSpecSHA256": "4ebbcfbde6da60bbc64aacbbcdd2b47db3999cbf000eb151db1b1c089072053c",
+      "printedSpecSHA256": "8a259a28f8a9951a95abbc52043689d0199cfa1d2cc4798dec0fcf3191fe132a",
       "rulesTextSHA256": "7f6f3cbbe190270cf2ed04dc45f058cada69aad59517e9989ad228e3ec6d6b20",
       "subtypes": [
         "code_gate",
@@ -5400,8 +5400,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_009_dumpster-fr-c1abd6ccb5b61efb.webp",
-        "sha256": "c1abd6ccb5b61efb868b9a33904abcba9d8f5741bc76921fa891cb2edac004b9"
+        "file": "generated-corporation-ice/onr_classic_009_dumpster-fr-a0a598a250b61f0a.webp",
+        "sha256": "a0a598a250b61f0ac17e5c0fbd7e880c686fff682139fc854be8e1d373445961"
       }
     },
     {
@@ -5454,8 +5454,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_010_entrapment-fr-9e7b76ddeefc56a7.webp",
-        "sha256": "9e7b76ddeefc56a79e96b48865e09e3fe3ca13095d204e03aa57c7352a1ac075"
+        "file": "generated-corporation-ice/onr_classic_010_entrapment-fr-fe89f542e8b836be.webp",
+        "sha256": "fe89f542e8b836be6c9834c044fd4cc05116568214f70a2cb7be094d6ec68ba3"
       }
     },
     {
@@ -5468,7 +5468,7 @@
         "de": "Gletscher",
         "fr": "Glacier"
       },
-      "printedSpecSHA256": "1e0407f291ef76c7429dcbc42619f774d4cf15f3e87758a7c8e230c27fe0b3dc",
+      "printedSpecSHA256": "88d330bf77c49fc83fdc127f5a2c12d2da9733bb8f382c53ead5dd3f1dfe8d97",
       "rulesTextSHA256": "4b15de17aa55aedf81e668b68b324cd30bae34601c9f6dd71bd6be7cd7ebc088",
       "subtypes": [
         "wall"
@@ -5507,8 +5507,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_011_glacier-fr-6660dc73b01dcafb.webp",
-        "sha256": "6660dc73b01dcafb7a1c8eb4935dd0495b74fce4ef4f937db817a5649743d7b6"
+        "file": "generated-corporation-ice/onr_classic_011_glacier-fr-b9ec8e2f697f6238.webp",
+        "sha256": "b9ec8e2f697f62387d3445d5666795aedab51e6289a4be43991e831fdd6a1ee5"
       }
     },
     {
@@ -5562,8 +5562,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_012_imperial-guard-fr-ecb261342b6a7635.webp",
-        "sha256": "ecb261342b6a763519d1520e8479a2e41cda7a102ffb026f54243c17a83eac19"
+        "file": "generated-corporation-ice/onr_classic_012_imperial-guard-fr-de23639e9f98902f.webp",
+        "sha256": "de23639e9f98902fda5bdd3039b2fefff609574538bac5738fc8cd9161c782d5"
       }
     },
     {
@@ -5629,7 +5629,7 @@
         "de": "Falltür",
         "fr": "Trappe"
       },
-      "printedSpecSHA256": "ae99b874cfba1bcf1fff98a81133b4680cb1de8de1943e3819a6a5f2e8385b68",
+      "printedSpecSHA256": "27d64a96263535b569195b8bec5ca0615f6037466c80d7cd95ec5f15dd510971",
       "rulesTextSHA256": "e73fd225ef6f11554d2635be74e8d89810b2ba9b8e8acaa0e61d72a32a0dc9c5",
       "subtypes": [
         "code_gate",
@@ -5669,8 +5669,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-ice/onr_classic_014_trapdoor-fr-f931c9ba7e8b2528.webp",
-        "sha256": "f931c9ba7e8b25282df989a777715ddcc5c4f4961f46805e943b191c19dad05e"
+        "file": "generated-corporation-ice/onr_classic_014_trapdoor-fr-1107375f1c71b02d.webp",
+        "sha256": "1107375f1c71b02d4306ed95c02f0aa089450eebca47d939a476dfab17c682c4"
       }
     },
     {

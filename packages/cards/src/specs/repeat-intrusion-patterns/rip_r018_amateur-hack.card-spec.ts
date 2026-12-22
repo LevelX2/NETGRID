@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Piratage amateur",
         rulesText:
-          "Placez 3 pions Piratage sur un brise-glace qui n’en a pas. Chacun lui donne +1 en force. Après chaque piratage, retirez 1 pion Piratage d’un programme de votre choix.",
+          "Placez 3 pions Piratage sur un brise-glace qui n’en a pas. Chacun lui donne +1 en force.\nAprès chaque piratage, retirez 1 pion Piratage d’un programme de votre choix.",
       },
     },
   },

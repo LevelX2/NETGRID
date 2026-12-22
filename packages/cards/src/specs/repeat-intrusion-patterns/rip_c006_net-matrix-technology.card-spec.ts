@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Technologie de la matrice du réseau",
         rulesText:
-          "Au début de chaque piratage, le Runner doit payer [1] par tag en plus de tous les autres coûts, ou mettre fin au piratage.",
+          "Au début de chaque piratage, le Runner doit payer [1] par tag en plus de tous les autres coûts,\nou mettre fin au piratage.",
       },
     },
   },

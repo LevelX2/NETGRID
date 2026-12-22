@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Percée en cryptographie",
         rulesText:
-          "Toutes les Portes de code ont +1 en force. Lorsque vous marquez Percée en cryptographie, révélez autant de Portes de code que vous le souhaitez. Gagnez ensuite [1] par Porte de code révélée ou rezzée.",
+          "Toutes les Portes de code ont +1 en force.\n\nLorsque vous marquez Percée en cryptographie, révélez autant de Portes de code que vous le souhaitez. Gagnez ensuite [1] par Porte de code révélée ou rezzée.",
       },
       de: {
         title: "Verschlüsselungsdurchbruch",

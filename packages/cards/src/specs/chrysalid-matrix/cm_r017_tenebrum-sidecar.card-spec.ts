@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "TENEBRUM™ Side-car",
         rulesText:
-          "+1 MU. Tous les tags sont automatiquement évités. Pour chaque [1] que la Corpo paie lorsqu’elle est sur le point de donner des tags au Runner, un tag n’est pas évité par cette carte. Effacez un Contact, T : Prévenez n’importe quelle quantité de dégâts réseau.\nUn seul deck peut être en jeu à la fois. Effacez les decks plus anciens.",
+          "+1 MU.\nTous les tags sont automatiquement évités. Pour chaque [1] que la Corpo paie lorsqu’elle est sur le point de donner des tags au Runner, un tag n’est pas évité par cette carte.\nEffacez un Contact, T : Prévenez n’importe quelle quantité de dégâts réseau.\nUn seul deck peut être en jeu à la fois. Effacez les decks plus anciens.",
       },
       de: {
         title: "TENEBRUM™ Beiwagen",

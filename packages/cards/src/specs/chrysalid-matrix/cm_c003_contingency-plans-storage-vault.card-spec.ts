@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Coffre des plans d’urgence",
         rulesText:
-          "Lorsque vous marquez cet Agenda, pour chaque pion Avancement excédentaire, vous pouvez chercher une opération dans les Archives ou en choisir une dans le HQ. Montrez-la au Runner, puis placez-la face cachée sur cet Agenda. Vous pouvez jouer toute opération ainsi hébergée comme si elle était stockée dans le HQ.",
+          "Lorsque vous marquez cet Agenda, pour chaque pion Avancement excédentaire, vous pouvez chercher une opération dans les Archives\nou en choisir une dans le HQ.\nMontrez-la au Runner, puis placez-la face cachée sur cet Agenda.\nVous pouvez jouer toute opération ainsi hébergée comme si elle était stockée dans le HQ.",
       },
     },
   },

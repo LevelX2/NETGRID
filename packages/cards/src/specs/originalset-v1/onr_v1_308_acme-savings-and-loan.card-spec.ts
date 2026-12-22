@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "Caisse d’épargne et de crédit ACME",
         rulesText:
-          "Rezzer la « Caisse d’épargne et de crédit ACME » coûte 1 point d’Agenda en plus du coût normal.\nLorsque vous rezzez cette carte, gagnez [12] et effacez-la.\nJusqu’à la fin de la partie, payez [1] à la fin de chacun de vos tours ou vous perdez la partie.\nA, [12] : mettez fin à cet effet et marquez 1 point d’Agenda.",
+          "Rezzer la « Caisse d’épargne et de crédit ACME » coûte 1 point d’Agenda en plus du coût normal.\n\nLorsque vous rezzez cette carte, gagnez [12] et effacez-la.\nJusqu’à la fin de la partie, payez [1] à la fin de chacun de vos tours ou vous perdez la partie.\n\nA, [12] : mettez fin à cet effet et marquez 1 point d’Agenda.",
       },
       de: {
         title: "ACME Spar- und Kreditbank",

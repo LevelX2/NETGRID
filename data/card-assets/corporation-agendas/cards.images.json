@@ -219,7 +219,7 @@
         "de": "Konzernbonus",
         "fr": "Aubaine pour la Corpo"
       },
-      "printedSpecSHA256": "0b966e7ec647fdd74c0062e704ad627079d0509ec73e65e3f65b3641b0222d78",
+      "printedSpecSHA256": "7c75658e4ecf87cb693e0851e60fbbbb1b6e4e6c929a3c56de80d2cf44c3247a",
       "rulesTextSHA256": "02d2b6a45bef11162b3be4e99d0d68e23eccd233264f6cc731fe75b4c976a71b",
       "subtypes": [
         "asset"
@@ -253,8 +253,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_192_corporate-boon-fr-5c8ddc5289abf1ed.webp",
-        "sha256": "5c8ddc5289abf1edc5c7b0a9e39ddb1865101cde85eb5af620b9d303f9f5d804"
+        "file": "generated-corporation-agendas/onr_v1_192_corporate-boon-fr-037c59c54d6fc404.webp",
+        "sha256": "037c59c54d6fc404eda3e6ade8ec2de2a14f784aef88f6b0669b8ca423ad2e59"
       }
     },
     {
@@ -267,7 +267,7 @@
         "de": "Konzernputsch",
         "fr": "Coup de force de la Corpo"
       },
-      "printedSpecSHA256": "7485fa9d6a9cfcfc528e750f7cc37c41fd02ce53f459482b05c59eef7d315297",
+      "printedSpecSHA256": "f61bb469c3541b2a1da6473b67e8016a332e499e00bdff1d7e107f1eb272f44e",
       "rulesTextSHA256": "5dad3c00f47299b9a621652cfd1a90f36f2bba15e2f9a0f254622bb989334685",
       "subtypes": [
         "black-ops"
@@ -301,8 +301,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_193_corporate-coup-fr-9d17c0c49a75afe8.webp",
-        "sha256": "9d17c0c49a75afe84e4b84db9f020bd2e903a03c1253853b631dc9248577d000"
+        "file": "generated-corporation-agendas/onr_v1_193_corporate-coup-fr-a4d0a9c0d1a84842.webp",
+        "sha256": "a4d0a9c0d1a848422f2fe3b8e4f443e522c7cdc7f167e0c976489530a2090135"
       }
     },
     {
@@ -459,7 +459,7 @@
         "de": "Datenfort-Rückgewinnung",
         "fr": "Récupération d’un fort de données"
       },
-      "printedSpecSHA256": "e71d6a4e8eb83a043bd9503b5beac8241c006d86899bf747b67510fae3f8b39b",
+      "printedSpecSHA256": "c06939a5a12cb404869812c657a1dd2aab2baaf2ab340319303546fdb486a98f",
       "rulesTextSHA256": "c07cefb4dda1578e950b9ca587fce7b257067e2256e9c7a3f84cdf1fb07ebc8e",
       "subtypes": [
         "gray-ops"
@@ -493,8 +493,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_197_data-fort-reclamation-fr-e6a42b39a855c982.webp",
-        "sha256": "e6a42b39a855c982522d3dac42899644f635bf8f3c1e1dc46b76c96442073099"
+        "file": "generated-corporation-agendas/onr_v1_197_data-fort-reclamation-fr-18e43e9a35c89f68.webp",
+        "sha256": "18e43e9a35c89f68fecfd4aa83504e4c380fccb7e8bfa93187bcaffe07ee7bb0"
       }
     },
     {
@@ -507,7 +507,7 @@
         "de": "Polizeivertrag Detroit",
         "fr": "Contrat avec la police de Detroit"
       },
-      "printedSpecSHA256": "19a72b04f02ef5bbd95b8fa583c562e5982512e4554a29ab2ba6fad3c7fde9b1",
+      "printedSpecSHA256": "2a62a25bb7055194cd665824bcbdb56fc68c4cc1558921e6d951cbecede2b131",
       "rulesTextSHA256": "73620ecd9888140b752d0c72a866f7b8e5c6d25e68d2133b4bf927beaed7005b",
       "subtypes": [
         "black-ops"
@@ -541,8 +541,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_198_detroit-police-contract-fr-c4b6f83030f39d4a.webp",
-        "sha256": "c4b6f83030f39d4a3784dd0e3f776bac51f3f6e0e42674eccb8b7131c3e06e72"
+        "file": "generated-corporation-agendas/onr_v1_198_detroit-police-contract-fr-c0dcdb9857147b17.webp",
+        "sha256": "c0dcdb9857147b1778ecf4b9f5ace4a04cdc6c016081bfc146f8b1ad87924f72"
       }
     },
     {
@@ -603,7 +603,7 @@
         "de": "Verschlüsselungsdurchbruch",
         "fr": "Percée en cryptographie"
       },
-      "printedSpecSHA256": "eb3c740f9aeb24b8932c63da92f04015a4d1d1ede59eb74ee5134eaa976ae823",
+      "printedSpecSHA256": "5504b5c75d5738afed2fcbb2c016e76ff6065a1202c989969b170d2e467b3663",
       "rulesTextSHA256": "1022e52c62d3f0ed5c550e01f372d70de67515fd1961e2fa43c5288f9682fca6",
       "subtypes": [
         "research"
@@ -637,8 +637,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-fr-2b04cdfb409c8dbc.webp",
-        "sha256": "2b04cdfb409c8dbc63724d721db0c4084a3945b4c7b618ff80bde7c3283923ee"
+        "file": "generated-corporation-agendas/onr_v1_200_encryption-breakthrough-fr-5e94b44c02fea305.webp",
+        "sha256": "5e94b44c02fea305c2ea314290f12052b08c6ee986df472f36bc21c9cbeca3c5"
       }
     },
     {
@@ -1035,7 +1035,7 @@
         "de": "Politischer Putsch",
         "fr": "Coup d’État"
       },
-      "printedSpecSHA256": "71c3293d144900881a1c56f225fd1162040628e4b200ac689416aa6a35262ba6",
+      "printedSpecSHA256": "8c21c8ef05d337430a24bccd2f55a8b319e94a319ce9e519e64a64f3d7871480",
       "rulesTextSHA256": "76cf59b088c195fd9661cf117180585d5c4b5564a6f34da9de85f676242af992",
       "subtypes": [
         "black-ops"
@@ -1069,8 +1069,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_209_political-coup-fr-f30c9c36532064db.webp",
-        "sha256": "f30c9c36532064db0dfb382ff1b26aea8b7d548584a07c73ce391894062a7098"
+        "file": "generated-corporation-agendas/onr_v1_209_political-coup-fr-ffb705d10ef37c1a.webp",
+        "sha256": "ffb705d10ef37c1a7b5a80ace65ca1674a800b92be47f54723ecb87faa12b0ea"
       }
     },
     {
@@ -1501,8 +1501,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-6548240e01a451e1.webp",
-        "sha256": "6548240e01a451e18d802729c2be6e73c900d0a2d4b30f13cda6b34bba400781"
+        "file": "generated-corporation-agendas/onr_v1_218_subsidiary-branch-fr-8f828225e70fefe1.webp",
+        "sha256": "8f828225e70fefe1a076c9a13c74d71730b1fe67eb3c4c618d9232632e3256e1"
       }
     },
     {
@@ -1515,7 +1515,7 @@
         "de": "Überlegene Netzbarrieren",
         "fr": "Barrières réseau renforcées"
       },
-      "printedSpecSHA256": "3494b1a7af56940e6252e511b7eda08843219fc14e4bedcdd35a01c3be7c2e3f",
+      "printedSpecSHA256": "4fd8679455e42098608ef22e18d7f3da684b7fedd92d30ab7c7c6321eae8232d",
       "rulesTextSHA256": "89ea288b5e75a2db7d8babdc209ccf99762a876e6e5819884c7b32d459fa9fa2",
       "subtypes": [
         "research"
@@ -1549,8 +1549,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_v1_219_superior-net-barriers-fr-3e91f6b8464f7b13.webp",
-        "sha256": "3e91f6b8464f7b131df1f2b68dc653a462dcc1795deba97bd98ac3899ae4ae16"
+        "file": "generated-corporation-agendas/onr_v1_219_superior-net-barriers-fr-80275b3f58a49791.webp",
+        "sha256": "80275b3f58a497916c9c2da7b97b8f5331f532f0fb8802a6b77216d3e6e562b3"
       }
     },
     {
@@ -1611,7 +1611,7 @@
         "de": "KI-Vorstandsmitglied",
         "fr": "Une IA au conseil"
       },
-      "printedSpecSHA256": "806960748d05d8fe89b6ba0f32603b77ffeb587bf5a9567df6398dea741ee8bc",
+      "printedSpecSHA256": "c541a2559b0d9fe0ef8f18d7d72335c68b0b595769471da29cffbeafdde410a5",
       "rulesTextSHA256": "76ab83b8025595a7588b34454bb95d790710e209f1e756eb11407b3fd1dc0117",
       "subtypes": [
         "ai",
@@ -1647,8 +1647,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_001_ai-board-member-fr-f7f652cf960e3827.webp",
-        "sha256": "f7f652cf960e38276127be4acd854fd3615896d79a32137241438e2e3761f47a"
+        "file": "generated-corporation-agendas/onr_proteus_001_ai-board-member-fr-736badadd8487533.webp",
+        "sha256": "736badadd848753348e10513846ea5eec50758ae588a4d1a3168d853fedaded6"
       }
     },
     {
@@ -1794,8 +1794,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-fr-918a484692dfbf0c.webp",
-        "sha256": "918a484692dfbf0cdc5ce352b8680ee8be101acc71e35ef34457c966f59c430e"
+        "file": "generated-corporation-agendas/onr_proteus_004_fetal-ai-fr-b001792651b3847a.webp",
+        "sha256": "b001792651b3847a2ba107bade1cb9f72d2da15888c6c003bd1bdf5118769f42"
       }
     },
     {
@@ -1891,8 +1891,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_006_please-dont-choke-anyone-fr-99f4794b151c769f.webp",
-        "sha256": "99f4794b151c769f24a97989023a7e6ccbf90b92ac528793e8a40061dad3b355"
+        "file": "generated-corporation-agendas/onr_proteus_006_please-dont-choke-anyone-fr-1ac92aefc1194a19.webp",
+        "sha256": "1ac92aefc1194a198c7bceddddda3e6a39ca374544378c42a6b671c47a7d40ad"
       }
     },
     {
@@ -1939,8 +1939,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_007_project-venice-fr-d4928a78feefa23c.webp",
-        "sha256": "d4928a78feefa23c9e36965d970a7a12bf93e92781a6ae3fffb3b95b060d1e86"
+        "file": "generated-corporation-agendas/onr_proteus_007_project-venice-fr-f7e45932cca28a0b.webp",
+        "sha256": "f7e45932cca28a0baa23f4792890846cf7220b31f40975c6a3e1e6ac4083ce75"
       }
     },
     {
@@ -2001,7 +2001,7 @@
         "de": "Virus-Brutstätte",
         "fr": "Foyer viral"
       },
-      "printedSpecSHA256": "b704c30eca8e6020e0a26982c5e43fb32409f9d1cab7bc940cf48d9d234f1d17",
+      "printedSpecSHA256": "b056926c84747f6e65f0159d061e276a76dc0d08d37e8df9e93c1edef10074b5",
       "rulesTextSHA256": "cb3cffa65af92fb9af730760cc61e682544a00958a4102ead65609a63469f3ed",
       "subtypes": [
         "ambush",
@@ -2037,8 +2037,8 @@
         }
       },
       "fr": {
-        "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-fr-60ca7aa2f50963d5.webp",
-        "sha256": "60ca7aa2f50963d5ebf53fbd7a635734104820e8f855e27ccc85aec85cbb766c"
+        "file": "generated-corporation-agendas/onr_proteus_009_viral-breeding-ground-fr-c5f4853159043ad5.webp",
+        "sha256": "c5f4853159043ad54628a9a752b4a9ada9c161c976c1f6491bcd0986f71704a8"
       }
     },
     {

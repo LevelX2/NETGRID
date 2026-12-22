@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Coup d’État",
         rulesText:
-          "Lorsque vous marquez Coup d’État, placez-y [12] de la banque.\nA: Prenez [3] de Coup d’État s’il y reste des crédits.",
+          "Lorsque vous marquez Coup d’État, placez-y [12] de la banque.\n\nA: Prenez [3] de Coup d’État s’il y reste des crédits.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

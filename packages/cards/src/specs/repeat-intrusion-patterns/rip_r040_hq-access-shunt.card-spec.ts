@@ -19,7 +19,7 @@ export const cardSpec = {
       fr: {
         title: "Dérivation d’accès vers le HQ",
         rulesText:
-          "Après un piratage réussi contre la R&D, accédez aux cartes du HQ à la place de celles de la R&D. N’installez cette carte qu’après un piratage réussi contre le HQ ce tour-ci.",
+          "Après un piratage réussi contre la R&D, accédez aux cartes du HQ à la place de celles de la R&D.\nN’installez cette carte qu’après un piratage réussi contre le HQ ce tour-ci.",
       },
     },
   },

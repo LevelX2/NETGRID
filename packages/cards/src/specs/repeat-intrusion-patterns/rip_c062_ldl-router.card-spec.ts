@@ -37,7 +37,7 @@ export const cardSpec = {
       fr: {
         title: "Routeur LDL",
         rulesText:
-          "Lorsque le Runner commence un piratage, placez 1 pion LDL sur Routeur LDL. Vous pouvez rezzer Routeur LDL au début d’un piratage.\n\nDépensez 1 pion LDL : Gagnez [1].",
+          "Lorsque le Runner commence un piratage, placez 1 pion LDL sur Routeur LDL.\nVous pouvez rezzer Routeur LDL au début d’un piratage.\n\nDépensez 1 pion LDL : Gagnez [1].",
         capabilityText: [
           {
             capabilityKey: ldlCounterCredit,

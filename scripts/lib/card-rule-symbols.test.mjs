@@ -621,3 +621,108 @@ test("raw reconstruction preserves whitespace as well as Unicode, numbers and pu
     assertRawRoundTrip(text, ruleTextGroups(text, { cardTitle: "Bruchlinie" }));
   }
 });
+
+test("French printed terminology is explicit, Unicode-bounded and scoped to selected types", () => {
+  const options = {
+    frenchPrintedTerms: true,
+    cardTypeReferences: ["node", "upgrade"],
+    cardTitle: "Mur de l’Aube",
+  };
+  const input =
+    "Mur de l’Aube : portes de code, murs, nœuds, mises à niveau et pions Virus. démurs, anciens nœudsliés, tags et pions.";
+  const bold = ruleTextGroups(input, options)
+    .flatMap((g) => g.items)
+    .filter((i) => i.bold)
+    .map((i) => i.raw);
+  assert.deepEqual(bold, [
+    "portes",
+    "de",
+    "code",
+    "murs",
+    "nœuds",
+    "mises",
+    "à",
+    "niveau",
+    "Virus",
+  ]);
+  assert.equal(ruleTextFromGroups(ruleTextGroups(input, options)), input);
+  assert.deepEqual(
+    ruleTextGroups("portes de code, mises à niveau")
+      .flatMap((g) => g.items)
+      .filter((i) => i.bold),
+    [],
+  );
+  for (const text of [
+    "Lose 2 credits to trash a Node.",
+    "Brich eine ICE-Subroutine.",
+  ]) {
+    assert.deepEqual(
+      ruleTextGroups(text, { frenchPrintedTerms: false }),
+      ruleTextGroups(text),
+    );
+  }
+});
+
+test("French action quantifiers and spaced inline routine keep their exact source", () => {
+  for (const [text, expected] of [
+    ["Gagnez deux actions. Puis piochez.", [{ symbol: "action", amount: 2 }]],
+    ["Gagnez\u202fune\u202faction.", [{ symbol: "action", amount: 1 }]],
+    ["Terminez l’action, puis choisissez une action.", []],
+    [
+      "Avant de consacrer une action à payer [2].",
+      [{ symbol: "action", amount: 1 }, { symbol: "gridmark", amount: 2 }],
+    ],
+    [
+      "Traitez « [Subroutine] Terminez le piratage. »",
+      [{ symbol: "subroutine", amount: 1 }],
+    ],
+    [
+      "Traitez «\u202f[Subroutine] Terminez le piratage. »",
+      [{ symbol: "subroutine", amount: 1 }],
+    ],
+  ]) {
+    const groups = ruleTextGroups(text, { frenchPrintedTerms: true });
+    assert.equal(ruleTextFromGroups(groups), text);
+    assert.deepEqual(symbols(text, { frenchPrintedTerms: true }), expected);
+    if (text.includes("[Subroutine]")) {
+      assert.equal(
+        groups.flatMap((g) => g.items).find((i) => i.kind === "symbol")
+          .reference,
+        true,
+      );
+      assert.deepEqual(symbols(text), []);
+    }
+  }
+});
+
+test("French ICE prints the complete qualified noisy icebreaker, but not a generic mention", () => {
+  const groups = ruleTextGroups("Un brise-glace et un brise-glace bruyant.", {frenchPrintedTerms:true});
+  assert.deepEqual(groups.flatMap(g=>g.items).filter(i=>i.bold).map(i=>i.raw), ["brise-glace", "bruyant"]);
+});
+
+test("French side-prefixed costs and card-scoped extra-action wording", () => {
+  const role = "Corpo, A, [1] : Retirez un pion Service.";
+  const opts = { frenchPrintedTerms: true };
+  assert.deepEqual(symbols(role, opts), [{symbol:"action",amount:1},{symbol:"gridmark",amount:1}]);
+  assert.deepEqual(symbols(role), [{symbol:"gridmark",amount:1}]);
+  assert.deepEqual(symbols("Effacez un Contact, T : Prévenez le dégât.", opts), []);
+  const extra = "À chacun de vos tours, gagnez une action supplémentaire.";
+  assert.deepEqual(symbols(extra, {...opts, frenchLiteralExtraAction:true}), []);
+  assert.equal(ruleTextFromGroups(ruleTextGroups(extra, {...opts, frenchLiteralExtraAction:true})),extra);
+});
+
+test("Only a bound French printed formula emphasizes the nonnumeric Trace heading", () => {
+  const text = "Lancez une Trace de force double. Si la Trace réussit, gagnez 1 crédit.";
+  const bold = options => ruleTextGroups(text,options).flatMap(g=>g.items).filter(i=>i.bold).map(i=>i.raw);
+  assert.deepEqual(bold({frenchPrintedTerms:true}), []);
+  assert.deepEqual(bold({frenchPrintedTerms:true,frenchTraceFormula:true}), ["Trace"]);
+});
+
+test("RIP French quoted spending infinitive uses the action glyph without changing other sets", () => {
+  const text = "La Corpo peut dépenser une action et payer [6].";
+  assert.deepEqual(symbols(text, {frenchPrintedTerms:true}), [{symbol:"gridmark",amount:6}]);
+  const options = {frenchPrintedTerms:true,frenchInfinitiveCost:true};
+  assert.deepEqual(symbols(text, options), [{symbol:"action",amount:1},{symbol:"gridmark",amount:6}]);
+  assert.equal(ruleTextFromGroups(ruleTextGroups(text,options)),text);
+  assert.deepEqual(symbols("Sans dépenser d’action.",options), []);
+});

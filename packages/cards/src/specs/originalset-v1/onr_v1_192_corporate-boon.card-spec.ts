@@ -24,7 +24,7 @@ export const cardSpec = {
       fr: {
         title: "Aubaine pour la Corpo",
         rulesText:
-          "Lorsque vous marquez Aubaine pour la Corpo, placez-y quatre pions Aubaine.\nPion Aubaine : gagnez une action. N’utilisez cette capacité qu’une fois par tour et uniquement pendant votre tour.",
+          "Lorsque vous marquez Aubaine pour la Corpo, placez-y quatre pions Aubaine.\n\nPion Aubaine : gagnez une action. N’utilisez cette capacité qu’une fois par tour et uniquement pendant votre tour.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

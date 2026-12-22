@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "À la recherche de Cattekin",
         rulesText:
-          "Au début de chacun de vos tours, lancez un dé. Sur un 6, effacez À la recherche de Cattekin et gagnez une action à chacun de vos tours jusqu’à la fin de la partie. Sur un 1, subissez 1 point de dégâts cérébraux. Sur un 2, subissez 1 point de dégâts réseau. Les dégâts infligés par À la recherche de Cattekin ne peuvent pas être prévenus.",
+          "Au début de chacun de vos tours, lancez un dé.\nSur un 6, effacez À la recherche de Cattekin et gagnez une action à chacun de vos tours jusqu’à la fin de la partie.\nSur un 1, subissez 1 point de dégâts cérébraux.\nSur un 2, subissez 1 point de dégâts réseau.\nLes dégâts infligés par À la recherche de Cattekin ne peuvent pas être prévenus.",
       },
       de: {
         title: "Die Suche nach Cattekin",

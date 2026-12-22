@@ -16,7 +16,7 @@ export const cardSpec = {
       fr: {
         title: "On n’est jamais mieux servi…",
         rulesText:
-          "Consultez les cinq premières cartes de votre pile. Ajoutez-en une à votre main et replacez les autres dans l’ordre de votre choix.",
+          "Consultez les cinq premières cartes de votre pile.\nAjoutez-en une à votre main et replacez les autres dans l’ordre de votre choix.",
       },
       de: {
         title: "Wenn es richtig werden soll …",

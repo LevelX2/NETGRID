@@ -21,7 +21,7 @@ export const cardSpec = {
       fr: {
         title: "Contacts de la pègre",
         rulesText:
-          "Effacez gratuitement une ressource unique non cachée ou retirez de la partie une carte du tas du Runner. Gagnez 2 points de Mauvaise publicité.",
+          "Effacez gratuitement une ressource unique non cachée\nou retirez de la partie une carte du tas du Runner.\n\nGagnez 2 points de Mauvaise publicité.",
       },
     },
   },
