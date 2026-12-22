@@ -14,3 +14,9 @@ export const LOCALIZED_DE_IMAGE_DIR = path.join(
   "localized",
   "de",
 );
+
+// The release keeps only bounded, reproducible non-personal derivatives.
+export const GENERATED_PREVIEW_CACHE_DIR =
+  process.env.NETGRID_RUNTIME_PROFILE === "release"
+    ? path.join(resolveNetgridDataRoot(), "runtime", "card-image-previews")
+    : undefined;

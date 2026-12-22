@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { ManagedCardImageRuntimeError } from "@netgrid/card-images";
@@ -205,6 +205,61 @@ describe("card image route cache contract", () => {
     expect(revalidated.headers.get("etag")).toBe(etag);
     expect(revalidated.headers.get("content-length")).toBeNull();
     expect(await revalidated.text()).toBe("");
+  });
+
+  it("caches only generated derivatives in the release data root and never replaces lookup or source validation", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "netgrid-release-preview-"));
+    const source = path.join(root, "source.png");
+    const cache = path.join(root, "runtime", "card-image-previews");
+    const bytes = Buffer.from(
+      "iVBORw0KGgoAAAANSUhEUgAAABAAAAAWCAIAAABGyIsrAAAACXBIWXMAAAPoAAAD6AG1e1JrAAAAHElEQVQ4jWNQckkjCTGManAZDSWl0aSRNoLzAwBeyBiQDhkU4wAAAABJRU5ErkJggg==",
+      "base64",
+    );
+    await writeFile(source, bytes);
+    vi.stubEnv("NETGRID_RUNTIME_PROFILE", "release");
+    vi.stubEnv("NETGRID_DATA_ROOT", root);
+    vi.resetModules();
+    try {
+      const { GET: releaseGet } = await import("./route");
+      const request = new Request(
+        "http://netgrid.local/api/card-images/test_card?variant=thumb",
+      );
+      const context = { params: Promise.resolve({ cardId: "test_card" }) };
+      const resolved = {
+        cardId: "test_card",
+        printingId: "test_card_printing",
+        relativePath: "source.png",
+        absolutePath: source,
+        mediaType: "image/png",
+        versioned: false,
+        variant: "thumb",
+      };
+      lookupCardImage.mockResolvedValueOnce({ ...resolved, kind: "personal" });
+      const personal = await releaseGet(request, context);
+      expect(Buffer.from(await personal.arrayBuffer()).equals(bytes)).toBe(
+        true,
+      );
+      await expect(readdir(cache)).rejects.toMatchObject({ code: "ENOENT" });
+      lookupCardImage.mockResolvedValue({
+        ...resolved,
+        kind: "generated",
+        mediaType: "image/webp",
+      });
+      const generated = await releaseGet(request, context);
+      expect(generated.status).toBe(200);
+      expect(
+        Buffer.from(await generated.arrayBuffer()).toString("ascii", 8, 12),
+      ).toBe("WEBP");
+      expect(await readdir(cache)).toHaveLength(1);
+      lookupCardImage.mockResolvedValueOnce(null);
+      expect((await releaseGet(request, context)).status).toBe(404);
+      await rm(source);
+      expect((await releaseGet(request, context)).status).toBe(404);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+      await rm(root, { recursive: true, force: true });
+    }
   });
 
   it("returns path-free diagnostics for invalid variants and personal assets", async () => {

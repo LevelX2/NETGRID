@@ -13,11 +13,12 @@ import { hashState } from "@netgrid/engine";
 import { createNetgridHttpServer } from "./src/http-server.ts";
 import { InMemoryMatchStorage, MultiplayerService } from "./src/multiplayer.ts";
 
-// Opt in via --view-delta. No networking beyond loopback. Logs sizes only.
+// Opt in via --view-delta and/or --compression. No networking beyond loopback. Logs aggregates only.
 const delta = process.argv.includes("--view-delta");
+const compression = process.argv.includes("--compression");
 const sides = ["corp", "runner"];
-function seat(url) {
-  const ws = new WebSocket(url, { perMessageDeflate: false });
+function seat(url, negotiate = compression) {
+  const ws = new WebSocket(url, { perMessageDeflate: negotiate });
   const messages = [];
   let view, fail;
   const opened = once(ws, "open");
@@ -106,7 +107,14 @@ async function match(service, url, allocated) {
       }),
     );
     await client.wait(0, (d) => d.type === "match_joined");
+    await client.wait(0, (d) => d.type === "state_update");
   }
+  await corp.wait(
+    0,
+    (d) =>
+      d.type === "state_update" &&
+      d.payload.matchVersion === runner.view.matchVersion,
+  );
   assert(
     corp.view &&
       runner.view &&
@@ -198,9 +206,11 @@ async function move(service, m, side, type, measured) {
   assert.equal(rec.data.payload.stateHashAfter, hashState(state.gameState));
   const outboundJson = rec.bytes + corp.bytes + runner.bytes,
     requestJson = Buffer.byteLength(req);
-  assert(
-    tcp.in >= outboundJson + Object.values(otherWs).reduce((a, b) => a + b, 0),
-  );
+  if (!compression)
+    assert(
+      tcp.in >=
+        outboundJson + Object.values(otherWs).reduce((a, b) => a + b, 0),
+    );
   assert(tcp.out >= requestJson);
   // Compare reconstructed view to a fresh full *wire* projection for the
   // same authorized socket, after recording the measured action window.
@@ -229,7 +239,9 @@ for (const count of [1, 10]) {
   const service = new MultiplayerService(new InMemoryMatchStorage(), {
       now: () => "2026-12-21T12:00:00.000Z",
     }),
-    h = createNetgridHttpServer(service),
+    h = createNetgridHttpServer(service, {
+      websocketViewCompression: compression,
+    }),
     allocated = [];
   try {
     await new Promise((resolve) => h.server.listen(0, "127.0.0.1", resolve));
@@ -237,6 +249,27 @@ for (const count of [1, 10]) {
       matches = [];
     for (let i = 0; i < count; i++)
       matches.push(await match(service, url, allocated));
+    assert(
+      matches.every((m) =>
+        sides.every(
+          (side) =>
+            m[side].ws.extensions === (compression ? "permessage-deflate" : ""),
+        ),
+      ),
+    );
+    const snapshots = matches.flatMap((m) =>
+      sides.map((side) => ({
+        json: m[side].messages.find((x) => x.data.type === "state_update")
+          .bytes,
+        tcp: m[side].mark().in,
+      })),
+    );
+    let peakRss = process.memoryUsage().rss;
+    const sampleRss = () => {
+      peakRss = Math.max(peakRss, process.memoryUsage().rss);
+    };
+    const started = process.cpuUsage();
+    const startedAt = performance.now();
     await Promise.all(
       matches.map(async (m) => {
         await move(service, m, "runner", "resolve_choice", false);
@@ -264,14 +297,82 @@ for (const count of [1, 10]) {
           );
         }),
       );
+      sampleRss();
       console.log(
         JSON.stringify({
+          compression,
           protocol: delta ? "view_v1" : "chronicle_v0",
           count,
           type,
           results,
         }),
       );
+    }
+    console.log(
+      JSON.stringify({
+        compression,
+        count,
+        snapshots,
+        cpu: process.cpuUsage(started),
+        elapsedMs: performance.now() - startedAt,
+        sampledPeakRssBytes: peakRss,
+      }),
+    );
+    if (compression && count === 1) {
+      async function snapshot(client) {
+        const before = client.mark();
+        client.ws.send(
+          JSON.stringify({ type: "request_state_update", payload: {} }),
+        );
+        const entry = await client.wait(
+          before.n,
+          (d) => d.type === "state_update",
+        );
+        return {
+          payload: entry.data.payload,
+          jsonBytes: entry.bytes,
+          wireBytes: client.mark().in - before.in,
+        };
+      }
+      const m = matches[0];
+      for (const side of sides) {
+        const compressed = await snapshot(m[side]);
+        const replacement = seat(url, false);
+        allocated.push(replacement.ws);
+        await replacement.opened;
+        replacement.ws.send(
+          JSON.stringify({
+            type: "join_match",
+            payload: { matchId: m.matchId, side, sessionToken: m.tokens[side] },
+          }),
+        );
+        await replacement.wait(0, (d) => d.type === "match_joined");
+        await replacement.wait(0, (d) => d.type === "state_update");
+        assert.equal(replacement.ws.extensions, "");
+        const { matchVersion: priorVersion, ...priorView } = compressed.payload;
+        const { matchVersion: nextVersion, ...nextView } = replacement.view;
+        assert(nextVersion > priorVersion);
+        assert.deepEqual(nextView, priorView);
+        const plain = await snapshot(replacement);
+        assert.deepEqual(plain.payload, replacement.view);
+        assert.equal(plain.jsonBytes, compressed.jsonBytes);
+        console.log(
+          JSON.stringify({
+            pairedSnapshot: side,
+            jsonBytes: plain.jsonBytes,
+            plainWireBytes: plain.wireBytes,
+            compressedWireBytes: compressed.wireBytes,
+          }),
+        );
+        m[side] = replacement;
+        const other = m[side === "corp" ? "runner" : "corp"];
+        await other.wait(
+          0,
+          (d) =>
+            /^state_update(?:_delta|_view_delta_v1)?$/.test(d.type) &&
+            d.payload.matchVersion === nextVersion,
+        );
+      }
     }
     if (count === 1 && process.argv.includes("--ai-sample")) {
       const fixture = await service.createMatch({

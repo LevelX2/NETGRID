@@ -106,6 +106,18 @@ sie wieder senken. Auch eine über HTTP erhaltene aktuelle Sicht erfüllt
 diesen Nachweis. Bestätigungscallbacks bleiben an die absendende Verbindung
 und deren Sitzungsrevision gebunden.
 
+Standardmäßig bleibt WebSocket-Kompression aus. Betreiber können sie für
+das Profil `private_internet` mit `NETGRID_WS_VIEW_COMPRESSION=1` erproben;
+der Serverprozess muss dafür neu gestartet werden. Ein Client ohne
+`permessage-deflate` erhält weiterhin unkomprimierte Daten. Nur bereits
+seitengefilterte Spielansichten und deren Deltas ab 1 KiB werden ausgehend
+komprimiert. Lobby, Chat und Quittungen bleiben unkomprimiert. Das
+Kompressionswörterbuch wird nicht zwischen Nachrichten weiterverwendet.
+Die Bibliothek kann bei aktivierter Erweiterung auch eingehende komprimierte
+Frames annehmen. Die bestehenden Prüfungen für Nachrichten und Aktionen
+gelten unabhängig davon. Bei Problemen die Variable entfernen und neu
+starten. Kein automatischer Rollout.
+
 ## Verbindung in Lobby und Partie
 
 Bei jedem `lobby_update` ermittelt der Server den Verbindungsstatus beider
