@@ -7,8 +7,15 @@ Stand: 2026-12-21
 Der [Grundplan zur Deckleistung](../architecture/deck-library/deck-performance.md#grundplan)
 verbindet die fünf Kennzahlen mit Gegnervergleichen und der Fehlersuche
 im [Decklabor](../runbooks/deck-lab.md). Die Balkenanzeige ist in Auswahl,
-Editor und Ergebnisdialog umgesetzt. Nächste fachliche Aufgabe ist die
-[Auswertung der 1.440 Referenzpartien](../architecture/deck-library/deck-performance.md#offene-arbeit-nach-priorität).
+Editor und Ergebnisdialog umgesetzt. Die
+[Auswertung der 1.440 Referenzpartien](../architecture/deck-library/deck-performance.md#auswertung-der-vollständigen-referenzmatrix)
+liegt vor: 144 Paarungen mit je zehn Spielen, zehn Kennzahlenmatrizen sowie
+Originalblock- und Gegnersensitivitäten. Ein Vergleichskern mit vier Gegnern
+je Seite und zwei zusätzlichen Belastungsgegnern ist vorgeschlagen;
+Laborpläne bleiben unverändert. Nächste fachliche Schritte sind die
+Festlegung des Gegnerkreises und die Eingrenzung von 56 ungeklärten
+Runner-Wirtschaftszuordnungen innerhalb dieser Matrix. Unterschiedliche
+Builds begrenzen kausale Aussagen; neue Partien wurden dafür nicht gestartet.
 Die lokale Übergabe mit Datenstand, Dot-Auftrag und Startprompt steht im
 Hauptcheckout unter `docs/Berichte/Deckleistung-Uebergabe-2026-12-21.md`.
 Bei Fortsetzung zuerst Warteschlange, Deckwertung und Auftragsseite neu
@@ -19,8 +26,10 @@ Die am 21.12.2026 freigegebene
 [tägliche Laborbetreuung](../runbooks/deck-lab.md#tägliche-laborbetreuung)
 läuft lokal um 08:00 Uhr Europe/Berlin und ergänzt auf geschätzte 48 Stunden
 Vorrat. Sie darf geprüfte Laborfixes lokal nach `main` übernehmen und neue
-Fehlerpakete als P3 im Netgrid-Space einreihen. Erfolgreiche Starts bleiben
-erhalten; Rückstau wird nur gemeldet. Kein Push oder Deployment.
+Fehlerpakete als P3 im Netgrid-Space einreihen. Vor neuen Dot-Übergaben pusht
+sie den geprüften `main`-Stand regulär nach `origin/main` und bindet den
+Auftrag an den verifizierten GitHub-Commit. Erfolgreiche Starts bleiben
+erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
 
 ## Lernende Corporation
 
