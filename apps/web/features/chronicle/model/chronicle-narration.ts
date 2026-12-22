@@ -1,14 +1,13 @@
-import type { Side } from "@netgrid/shared";
-
 import type {
   ChronicleContext,
   ChronicleItem,
   ChronicleTranslate,
+  ChronicleViewer,
 } from "./types";
 
 export function chronicleTurnNarration(
   item: ChronicleItem,
-  viewerSide: Side,
+  viewerSide: ChronicleViewer,
   context: Omit<ChronicleContext, "side">,
   translate: ChronicleTranslate,
 ): ChronicleItem {

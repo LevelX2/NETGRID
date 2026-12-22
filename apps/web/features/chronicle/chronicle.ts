@@ -4,6 +4,7 @@ export {
   type ChronicleVisibility,
   type ChronicleIcon,
   type ChronicleContext,
+  type ChronicleViewer,
   type ChronicleAccessContext,
   type ChronicleAccessOutcomePlan,
   type ChronicleTranslate,

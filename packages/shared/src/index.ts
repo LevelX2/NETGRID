@@ -588,6 +588,8 @@ export type {
   ApiPublicMatchListEntry,
   ApiPublicMatchStatus,
   ApiReplayAnalysisFrame,
+  ApiSpectatorResponse,
+  ApiSpectatorView,
   ApiRecentGameResult,
   ApiRecentResultEntry,
   ApiRecentSeriesGameResult,

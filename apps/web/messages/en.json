@@ -3375,6 +3375,19 @@
       "hashMismatch": "mismatch"
     }
   },
+  "Spectate": {
+    "live": "Live",
+    "subtitle": "Watching",
+    "noMatch": "No game selected.",
+    "loading": "Loading game …",
+    "unavailable": "This game is no longer running or is not public.",
+    "connectionLost": "Connection interrupted. The view reloads automatically …",
+    "ended": "The game has ended.",
+    "handCount": "Hand: {count} of {limit}",
+    "openReplay": "Watch replay",
+    "closedHands": "You see what both players see. Hands and face-down cards stay secret.",
+    "openHands": "AI vs AI: you see the hand of the selected side."
+  },
   "Chronicle": {
     "panel": {
       "title": "Game chronicle",
@@ -3684,6 +3697,7 @@
       "unknown": "damage"
     },
     "outcome": {
+      "flatlineObserved": "The Corp wins by flatlining the Runner.",
       "flatlineLost": "You lost the game by flatline.",
       "flatlineWon": "You won the game by flatlining the Runner."
     },

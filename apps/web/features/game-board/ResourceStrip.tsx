@@ -30,6 +30,7 @@ export function ActiveMatchResourceStrip({
   actionCapacities,
   ariaHidden,
   observerMode = false,
+  sideLabels,
   ref,
 }: {
   view: PlayerView;
@@ -37,6 +38,8 @@ export function ActiveMatchResourceStrip({
   actionCapacities: Record<Side, number>;
   ariaHidden: boolean;
   observerMode?: boolean;
+  /** Names both sides for a viewer who plays neither of them. */
+  sideLabels?: Record<Side, string>;
   ref?: Ref<HTMLElement>;
 }) {
   const t = useTranslations("Board.resources");
@@ -60,9 +63,10 @@ export function ActiveMatchResourceStrip({
     >
       <CompactResourceSide
         label={
-          observerMode
+          sideLabels?.[opponent] ??
+          (observerMode
             ? t("ai", { side: t(`side.${opponent}`) })
-            : t("opponent")
+            : t("opponent"))
         }
         side={opponent}
         credits={view.opponent.credits}
@@ -99,7 +103,8 @@ export function ActiveMatchResourceStrip({
       </div>
       <CompactResourceSide
         label={
-          observerMode ? t("ai", { side: t(`side.${view.side}`) }) : t("you")
+          sideLabels?.[view.side] ??
+          (observerMode ? t("ai", { side: t(`side.${view.side}`) }) : t("you"))
         }
         side={view.side}
         credits={view.own.credits}

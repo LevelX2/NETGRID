@@ -29,6 +29,7 @@ import type {
   ChronicleVisibility,
   ChronicleCategory,
   ChronicleImportance,
+  ChronicleViewer,
 } from "./types";
 import { titleForDefinitionId, titlesForDefinitionIds } from "./card-titles";
 import { groupLabelFor } from "./grouping";
@@ -317,7 +318,7 @@ export function pattelAccessCounterChronicleText(
 
 export function endTurnCreditPayoutChronicleItem(
   event: PublicGameEvent,
-  side: Side,
+  side: ChronicleViewer,
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
 ): ChronicleItem | undefined {
@@ -379,7 +380,7 @@ export function endTurnCreditPayoutChronicleItem(
 
 export function chronicleEffectVisibility(
   effect: PublicResolvedGameEffect,
-  viewerSide: Side,
+  viewerSide: ChronicleViewer,
 ): ChronicleVisibility {
   if (effect.visibility === "public") return "public";
   if (effect.visibility === "private_to_side" && effect.side === viewerSide)

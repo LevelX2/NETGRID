@@ -1,4 +1,4 @@
-import type { EffectSummary } from "./types";
+import type { EffectSummary, ChronicleViewer } from "./types";
 import {
   numberValue,
   resolvedEffectsFromPayload,
@@ -17,7 +17,6 @@ import type {
   PublicGameEvent,
   PublicEventPayload,
   PublicResolvedGameEffect,
-  Side,
 } from "@netgrid/shared";
 import { chronicleCounterMutationResult } from "./counter-detail";
 import { tagCountText } from "./damage-and-tags";
@@ -262,7 +261,7 @@ function cardResolverPlayEffectPart(
 
 export function citySurveillanceChronicleDetails(
   payload: Record<string, unknown>,
-  side: Side,
+  side: ChronicleViewer,
 ):
   | {
       sentence: string;

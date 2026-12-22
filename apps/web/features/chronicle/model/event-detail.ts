@@ -1,10 +1,9 @@
 import { deckHostDetail } from "./chronicle-deck-host";
 import { tagShieldAndConnectionPreventionDetail } from "./chronicle-tag-shield";
 import { temporaryNamedIceRezDetail } from "./chronicle-temporary-named-ice-rez";
-import type { Side } from "@netgrid/shared";
 import type { ChoiceEvent } from "./resolved-choices";
 import { resolvedChoiceDetail } from "./resolved-choice-detail";
-import type { ChronicleContext } from "./types";
+import type { ChronicleContext, ChronicleViewer } from "./types";
 import type { ChronicleDetail } from "./detail-types";
 import {
   createEventDetailContext,
@@ -414,7 +413,7 @@ function runnerRunQuotaDetail(
 
 export function chronicleEventDetail(
   event: ChoiceEvent,
-  side: Side,
+  side: ChronicleViewer,
   context: Omit<ChronicleContext, "side">,
   subject: string,
   server: string,

@@ -566,6 +566,14 @@ Bestätigung. Der Rig-Knopf springt zu den installierten Runnerkarten.
 Die Chronik enthält die Kartenvorschau. Replay und KI gegen KI erhalten
 keine private Leiste.
 
+Beim Zuschauen (`features/spectate/`) gilt der eigene Spieltisch. Die Ansicht
+liest dieselben Einstellungen wie das Spiel, darunter Spielerleisten,
+Handposition, Aktionsfenster, Fortanordnung, Kartengrößen, Chronikbreite und
+abgetrennte Fenster. Sie setzt den Tisch aus denselben Bausteinen zusammen
+(`GameScreen`, `BoardField`, `MatchPanels`). Verdeckte Hände erscheinen nur
+als Anzahl. Die Chronik kennt dafür den Betrachter `observer` und schreibt
+durchgehend in der dritten Person.
+
 ## Spielbare Handkarten
 
 Unter Optionen → Darstellung steuert „Spielbare Handkarten hervorheben“ einen
