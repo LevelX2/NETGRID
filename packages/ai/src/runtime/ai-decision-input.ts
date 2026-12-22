@@ -100,7 +100,7 @@ export function aiDecisionEventTail(
   return publicEvents.slice(-AI_DECISION_EVENT_TAIL_LIMIT);
 }
 
-type AiDecisionInputOptions = {
+export type AiDecisionInputOptions = {
   corpRankingProbe?: CorpRankingProbe;
   difficulty?: AiDifficulty;
   decisionId?: string;
