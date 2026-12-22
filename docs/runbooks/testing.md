@@ -83,6 +83,16 @@ ausweisen. Die GitHub-Zusammenfassung **CI regression comparison** enthält
 die Vergleichsbasis und die geänderten Fehlerlisten. Auch bereits rote
 Tests im betroffenen Bereich auf eine geänderte Ursache prüfen.
 
+## Zufallspartien der Engine
+
+`tests/cards/random-play/random-play.test.ts` spielt reproduzierbare
+Zufallspartien mit den Standarddecks. Jede angebotene Aktion muss ausführbar
+sein, eine Seite muss immer handeln können, und das Replay muss denselben
+StateHash liefern. Die Meldung nennt Partienummer, Decks und StateVersion.
+Eine einzelne Partie wiederholt `NETGRID_RANDOM_PLAY_FIRST=<Nummer>` mit
+`NETGRID_RANDOM_PLAY_GAMES=1`. Eine größere Zahl erweitert die Suche und ist
+ein breiter Lauf im Sinne der [Prüftiefe](#prüftiefe-wählen).
+
 ## Fachverträge nach Prüfthema
 
 - Vor neuen oder geänderten Assertions die einschlägigen Regeln im

@@ -64,6 +64,7 @@ import type {
   CardVariableRezImplementation,
 } from "../../ability-engine/definition-types";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { successfulRunServerId } from "../run/run-server-identities";
 import {
   corpRootRezCreditOutcomeQuotePayload,
   quoteCorpRootRezCreditOutcome,
@@ -2266,8 +2267,8 @@ export function assertCorpRezCostQuoteValid(
     legalAction.payload?.successfulRunForceRezQuote === true &&
     run?.successful === true &&
     run.phase === "access" &&
-    legalAction.payload?.serverId === run.attackedServerId &&
-    corpServerIdForInstalledCard(state, iceId) === run.attackedServerId;
+    legalAction.payload?.serverId === successfulRunServerId(run) &&
+    corpServerIdForInstalledCard(state, iceId) === successfulRunServerId(run);
   if (
     !forcedRezOrTrashEffect &&
     !operationRezEffect &&
