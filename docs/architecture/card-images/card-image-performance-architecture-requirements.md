@@ -49,6 +49,22 @@ mit unverändertem Quelldateifingerabdruck. Variante und Vorschauversion
 fließen in die ETags der Ableitungen ein. Vollbilder behalten ihre
 Originalqualität.
 
+Im Releaseprofil werden neue öffentliche Kartenvorschauen optional im
+löschbaren Ableitungscache `runtime/card-image-previews/` des Datenverzeichnisses
+wiederverwendet. Der Cache hat 512 feste Plätze von maximal 128 KiB (64 MiB
+fertige Dateien, zusätzlich höchstens 64 MiB feste Schreibzwischenstände).
+Ein Platzkonflikt führt zur Neuerzeugung und verdrängt den vorherigen Eintrag,
+nicht zur Auslieferung eines fremden Bilds. Quellpfad, Fingerabdruck samt
+Renderfassung und Variante müssen zum gespeicherten Schlüssel passen;
+beschädigte Einträge werden verworfen. Große Vorschauen bleiben ungespeichert.
+Atomare Umbenennung veröffentlicht nur fertig geschriebene Dateien.
+Verwaiste Zwischenstände über einer Stunde werden beim erneuten Zugriff auf
+den betroffenen Platz entfernt. Der gültige Render wird bei einem Cachefehler
+weiter ausgeliefert; der Fehlercode wird einmal pro Prozess ohne Pfad
+protokolliert. Persönliche Bilder, Vollbilder und bestehende Zugriffskontrollen
+bleiben unverändert. Cache nicht sichern und bei Bedarf komplett löschen.
+Entwicklung verwendet weiter nur den Arbeitsspeicher.
+
 ## Zweck
 
 Dieses Artefakt plant die Härtung der lokalen Kartenbildanzeige in zwei Stufen. Ziel ist spürbar schnellere Wiederanzeige bekannter Kartenbilder, ohne das private lokale Asset-Gate, Hidden-Info-Grenzen oder die Trennung von UI und Engine aufzuweichen.
