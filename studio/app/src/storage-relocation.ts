@@ -13,6 +13,7 @@ export function relocateStudioStorage(
     runtimeRepository: string;
     dataDirectory: string;
     workspaceRoot: string;
+    sharedRepository?: string;
   },
   payload: Record<string, unknown>,
   at: string,
@@ -71,10 +72,20 @@ export function relocateStudioStorage(
       "Der zu verschiebende Auftragsstand wurde verändert.",
       409,
     );
-    const workspace = path.join(
-      path.resolve(configured.workspaceRoot),
-      `studio-production-${id}`,
+    ensure(
+      !session.production.sharedWorkspace ||
+        (configured.sharedRepository &&
+          path.isAbsolute(configured.sharedRepository)),
+      "STUDIO_STORAGE_BINDING",
+      "Gemeinsamer Produktionsworktree fehlt.",
+      409,
     );
+    const workspace = session.production.sharedWorkspace
+      ? path.resolve(configured.sharedRepository!)
+      : path.join(
+          path.resolve(configured.workspaceRoot),
+          `studio-production-${id}`,
+        );
     const jobDirectory = path.join(
       path.resolve(configured.dataDirectory),
       "jobs",

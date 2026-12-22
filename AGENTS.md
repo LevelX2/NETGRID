@@ -44,6 +44,15 @@ Bei Konflikten führen aktuelle Verträge, Code und ausführbare Gates.
   Nach separater Produktion `corepack pnpm assets:activate` verwenden.
   Keine manuellen Bildmanifest-Importe ergänzen.
 
+### Wiki und technische Dokumentation
+
+Allgemeine Erklärungen für Spielende und Betreiber, etwa die
+[Grundprinzipien der KI](docs/wiki/How-the-AI-makes-decisions.md), in der
+englischen Wiki-Quelle unter `docs/wiki/` pflegen. Technische Verträge,
+Prüfvorgaben und lokale Betriebsabläufe bleiben in Architektur und Runbooks.
+Zwischen beiden Bereichen verlinken, statt Erklärungen doppelt zu pflegen.
+Die Veröffentlichung im GitHub-Wiki benötigt einen ausdrücklichen Auftrag.
+
 ## Direkt ausführen oder über den Netgrid-Space an Dot übergeben
 
 - Um Abo-Kontingent zu schonen, schätze vor größeren Aufträgen kurz ab,

@@ -224,3 +224,31 @@ test("a frozen set uses the renderer package declared by its own source catalog"
     rmSync(repository, { recursive: true });
   }
 });
+
+test("shared production stays in the configured checkout after a move", () => {
+  const f = fixture();
+  f.session.production!.sharedWorkspace = true;
+  f.session.status = "implemented";
+  const binding = f.payload.orders[0]!;
+  binding.expectedOrderHash = basicDesignControlHash(f.session);
+  const target = path.join(
+    f.configured.workspaceRoot,
+    "studio-production",
+    "NETGRID",
+  );
+  const config = { ...f.configured, sharedRepository: target };
+  assert.throws(
+    () => relocateStudioStorage(f.data, [], config, f.payload, "now"),
+    /Zielpfade/,
+  );
+  binding.workspace = target;
+  assert.throws(
+    () => relocateStudioStorage(f.data, [], f.configured, f.payload, "now"),
+    /Produktionsworktree/,
+  );
+  const before = structuredClone(f.session.production!);
+  relocateStudioStorage(f.data, [], config, f.payload, "now");
+  assert.equal(f.session.production!.workspace, target);
+  assert.equal(f.session.production!.sourceRepository, before.sourceRepository);
+  assert.deepEqual(f.session.production!.results, before.results);
+});

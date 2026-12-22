@@ -187,7 +187,11 @@ export function applyStudioCommand(
     const result = relocateStudioStorage(
       data,
       state.tasks,
-      { ...store.production, dataDirectory: store.dataDirectory },
+      {
+        ...store.production,
+        dataDirectory: store.dataDirectory,
+        sharedRepository: store.bundle.repository,
+      },
       p,
       store.iso(),
     );
