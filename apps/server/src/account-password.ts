@@ -250,6 +250,56 @@ export class AccountAuthService {
     return { account: accountSelfView(account), session };
   }
 
+  private async preparePlayer(
+    input: { loginName?: string; displayName?: string; password: string },
+    changedAt: string,
+  ) {
+    const name = normalizeLoginName(input.loginName ?? "");
+    validateLoginName(name);
+    validateNewAccountPassword(input.password, name.display);
+    const account = await this.sessions.prepareAccount({
+      loginName: name.display,
+      displayName:
+        input.displayName === undefined ? name.display : input.displayName,
+      role: "user",
+    });
+    const credential = await createPasswordCredential({
+      accountId: account.accountId,
+      password: input.password,
+      changedAt,
+      parameters: this.passwordKdf,
+    });
+    return { account, credential };
+  }
+
+  async registerBetaPlayer(
+    input: { loginName: string; displayName: string; password: string },
+    registrationAllowed: () => boolean,
+  ) {
+    if (
+      (await this.accessPolicy()).mode !== "invite_only" ||
+      this.email?.mode === "required" ||
+      !registrationAllowed()
+    )
+      throw Error("beta_registration_closed");
+    const { account, credential } = await this.preparePlayer(input, this.now());
+    // The operator may have closed registration while hashing the password.
+    if (!registrationAllowed()) throw Error("beta_registration_closed");
+    const result = await this.storage.registerPlayer(
+      { kind: "self" },
+      account,
+      credential,
+    );
+    if (result === "taken") throw Error("login_name_unavailable");
+    if (result === "display_name_taken")
+      throw Error("display_name_unavailable");
+    if (result !== "registered") throw Error("beta_registration_failed");
+    const session = await this.sessions.createSession({
+      accountId: account.accountId,
+    });
+    return { account: accountSelfView(account), session };
+  }
+
   async registerProtectedAccount(input: {
     loginName: string;
     displayName: string;
@@ -467,32 +517,21 @@ export class AccountAuthService {
     const now = this.now();
     if (!invite || !isOneTimeTokenUsable(invite, now)) return undefined;
     if (!invite.targetAccountId) {
-      const name = normalizeLoginName(input.loginName ?? "");
-      validateLoginName(name);
-      validateNewAccountPassword(input.password, name.display);
-      const account = await this.sessions.prepareAccount({
-        loginName: name.display,
-        displayName:
-          input.displayName === undefined ? name.display : input.displayName,
-        role: "user",
-      });
-      const credential = await createPasswordCredential({
-        accountId: account.accountId,
-        password: input.password,
-        changedAt: now,
-        parameters: this.passwordKdf,
-      });
+      const { account, credential } = await this.preparePlayer(input, now);
       if (
         proof &&
         this.email?.registrationProof(input.verificationToken ?? "") !== proof
       )
         return undefined;
-      const result = await this.storage.registerInvitedPlayer(
-        invite.inviteId,
+      const result = await this.storage.registerPlayer(
+        {
+          kind: "invite",
+          inviteId: invite.inviteId,
+          usedAt: this.now(),
+          ...(proof ? { email: proof.email } : {}),
+        },
         account,
         credential,
-        this.now(),
-        proof?.email,
       );
       if (result === "unavailable") return undefined;
       if (result === "taken") throw Error("login_name_unavailable");

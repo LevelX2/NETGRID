@@ -570,6 +570,16 @@ sudo systemctl enable --now netgrid-metrics
 
 ### Anmeldung und Einladungen
 
+Für die [Selbstregistrierung](closed-beta-player-access.md#konten-plätze-und-partien)
+Backend, Webclient, Zugangsseite und nginx-Vorlage gemeinsam aktualisieren.
+Bei manueller Installation die öffentliche POST-Route `/api/account/register`
+wie `/api/account/login` freigeben. Standortabhängige Includes, etwa für
+den Beta-Maildienst, erhalten. nginx-Konfiguration vor dem Neuladen mit
+`nginx -t` prüfen. Der Proxy muss die Clientadresse selbst setzen.
+Nach dem Öffnen in der Serversteuerung in einem abgemeldeten Browser
+**Registrieren** prüfen. Die Anmeldung und bereits verteilte
+Einladungscodes bleiben unabhängig vom neuen Schalter benutzbar.
+
 Ohne Sitzung zeigt die Startseite die Anmeldung und erlaubt das Einlösen
 eines Einladungs- oder Rücksetzcodes. Der reduzierte Healthcheck bleibt
 auf dem VPS lokal erreichbar. nginx prüft die Sitzung über

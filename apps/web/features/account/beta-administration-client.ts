@@ -9,6 +9,7 @@ export type BetaAnnouncement = {
 export type BetaCapacitySettings = {
   limit: number;
   registrationOpen: boolean;
+  selfRegistrationOpen: boolean;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
   aiVsAiOpen: boolean;
