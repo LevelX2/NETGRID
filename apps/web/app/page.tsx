@@ -453,6 +453,7 @@ function GamePage({
   const practice = Boolean(practiceId);
   const setup = useMatchSetup({
     practice,
+    aiVsAiOpen: betaAccess.aiVsAiOpen,
     accountSession,
     hasActiveSession: Boolean(session),
   });
@@ -3267,6 +3268,7 @@ function GamePage({
                   preferencesLoadFailed={preferencesLoadFailed}
                   deckSelectionInvalid={deckSelectionInvalid}
                   playAccessBlocked={betaAccess.newMatchBlocked}
+                  aiVsAiOpen={betaAccess.aiVsAiOpen}
                   rulesFormatId={rulesFormatId}
                   onRulesFormat={setRulesFormatId}
                   playMode={playMode}

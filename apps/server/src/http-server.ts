@@ -5570,8 +5570,6 @@ async function routeHttp(
     if (
       beta &&
       ((url.pathname === "/api/matches" && request.method === "POST") ||
-        (url.pathname === "/api/simulations/ai-vs-ai" &&
-          request.method === "POST") ||
         (betaGameRoute && betaGameRoute[2] !== "join-info"))
     ) {
       if (!accountAuth)
@@ -5608,6 +5606,11 @@ async function routeHttp(
           betaAccountId,
           matchId,
         );
+        if (
+          (action === "recreate" || action === "series-next") &&
+          (await service.betaMatchMetadata(matchId))?.mode === "ai_vs_ai"
+        )
+          beta.assertAiVsAiOpen();
       }
     }
     if (request.method === "POST" && url.pathname === "/api/matches") {
@@ -5779,6 +5782,7 @@ async function routeHttp(
              createInput.mode === "human_corp_vs_runner_ai" ||
              createInput.mode === "human_runner_vs_corp_ai");
           beta.assertSeat(betaAccountId, undefined, true, practice);
+          if (createInput.mode === "ai_vs_ai") beta.assertAiVsAiOpen();
         }
         const created = await service.createMatch(createInput);
         if (beta && betaAccountId) {
@@ -5826,7 +5830,10 @@ async function routeHttp(
       return;
     }
 
+    // The simulation computes a whole game on the main thread. It is a local
+    // diagnostic tool and does not exist on the internet server.
     if (
+      deploymentConfig.profile !== "private_internet" &&
       request.method === "POST" &&
       url.pathname === "/api/simulations/ai-vs-ai"
     ) {

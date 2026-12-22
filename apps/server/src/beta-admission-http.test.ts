@@ -495,6 +495,92 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       await f.handle.close();
     }
   });
+  it("switches new AI-vs-AI games off without touching running ones or games against the AI", async () => {
+    const f = await fixture();
+    try {
+      const [observer, player] = [f.profiles[0]!, f.profiles[1]!];
+      const aiVsAi = {
+        hostSide: "runner",
+        mode: "ai_vs_ai",
+        isPublic: false,
+        aiPacingMode: "manual",
+        participantADecks: deck,
+        participantBDecks: deck,
+      };
+      const closed = {
+        error: {
+          code: "bad_request",
+          diagnosticCode: "beta_ai_vs_ai_closed",
+        },
+      };
+      await f.action(0, { action: "join" });
+      await f.action(1, { action: "join" });
+      const started = await f.call("/api/matches", observer, aiVsAi);
+      expect(started.status).toBe(201);
+      const { matchId, hostSessionToken } = await started.json();
+      expect(
+        (
+          await f.call("/api/account/beta/admin", f.admin, {
+            action: "configure",
+            settings: { aiVsAiOpen: false },
+          })
+        ).status,
+      ).toBe(200);
+      expect(
+        await (await f.call("/api/account/beta", player)).json(),
+      ).toMatchObject({ newMatchesOpen: true, aiVsAiOpen: false });
+
+      const rejected = await f.call("/api/matches", player, aiVsAi);
+      expect(rejected.status).toBe(409);
+      expect(await rejected.json()).toEqual(closed);
+      const running = { side: "runner", sessionToken: hostSessionToken };
+      expect(
+        (
+          await f.call(`/api/matches/${matchId}/ai-advance`, observer, {
+            ...running,
+            mode: "single_step",
+          })
+        ).status,
+      ).toBe(200);
+      for (const action of ["recreate", "series-next"]) {
+        const again = await f.call(
+          `/api/matches/${matchId}/${action}`,
+          observer,
+          running,
+        );
+        expect(again.status).toBe(409);
+        expect(await again.json()).toEqual(closed);
+      }
+      expect(
+        (
+          await f.call("/api/matches", player, {
+            ...aiVsAi,
+            mode: "human_runner_vs_corp_ai",
+          })
+        ).status,
+      ).toBe(201);
+    } finally {
+      await f.handle.close();
+    }
+  }, 30_000);
+
+  it("does not offer the synchronous simulation on the internet server", async () => {
+    const f = await fixture();
+    try {
+      await f.action(0, { action: "join" });
+      for (const account of [f.profiles[0]!, f.admin])
+        expect(
+          (
+            await f.call("/api/simulations/ai-vs-ai", account, {
+              maxActions: 1,
+            })
+          ).status,
+        ).toBe(404);
+    } finally {
+      await f.handle.close();
+    }
+  });
+
   it("keeps a private practice game out of the public lobby and resumes it after actual seat expiry", async () => {
     const f = await fixture();
     try {
