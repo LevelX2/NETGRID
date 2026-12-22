@@ -106,6 +106,10 @@ sie wieder senken. Auch eine über HTTP erhaltene aktuelle Sicht erfüllt
 diesen Nachweis. Bestätigungscallbacks bleiben an die absendende Verbindung
 und deren Sitzungsrevision gebunden.
 
+Der Server komprimiert Nachrichten ab 1 KiB mit `permessage-deflate`, wenn
+der Client die Erweiterung anbietet. Jede Nachricht wird für sich komprimiert.
+Inhalt, Reihenfolge und Delta-Verträge bleiben unverändert.
+
 ## Verbindung in Lobby und Partie
 
 Bei jedem `lobby_update` ermittelt der Server den Verbindungsstatus beider

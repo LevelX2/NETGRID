@@ -249,6 +249,9 @@ describe("authenticated WebSocket match contract", () => {
       });
       expect((await f.service.loadForTest(f.created.matchId))?.actionReceipts).toEqual([]);
       const unexpectedAmounts = f.next("action_receipt");
+      // A rejection also resends the unchanged view. Larger messages may
+      // arrive in a later tick than the receipt.
+      const unchangedState = f.next("state_update");
       f.socket.send(JSON.stringify({
         type: "submit_action",
         payload: {
@@ -260,6 +263,11 @@ describe("authenticated WebSocket match contract", () => {
       expect(await unexpectedAmounts).toMatchObject({
         type: "action_receipt",
         payload: { accepted: false, errorCode: "ERR_INVALID_CHOICE" },
+      });
+      expect(await unchangedState).toMatchObject({
+        payload: {
+          playerView: { stateVersion: state.playerView.stateVersion },
+        },
       });
       const accepted = f.next("action_receipt");
       const afterSetup = f.next("state_update");
