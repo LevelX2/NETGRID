@@ -65,11 +65,12 @@ describe("capability-bound action plan owners", () => {
     (renamed) => {
       resetResidentPlanPortfolioMemory();
       try {
+        const brokerId = 366;
         const bank = visibleCard(
           renamed ? "renamed-bank" : "original-bank",
           "runner",
           "resource",
-          { definitionId: 366, title: "Broker" },
+          { definitionId: brokerId, title: "Broker" },
         );
         const capability = capabilityKey("store_credits");
         const build = legalAction(
@@ -82,11 +83,11 @@ describe("capability-bound action plan owners", () => {
             source: bank.instanceId,
             payload: {
               cardId: bank.instanceId,
-              sourceDefinitionId: bank.definitionId,
+              sourceDefinitionId: brokerId,
               cardImplementationCapabilityBindingKind:
                 "card_spec_capability_key",
               cardImplementationAbilityId: canonicalCapabilityId(
-                366,
+                brokerId,
                 capability,
               ),
               cardImplementationAbilityKey: capability,
