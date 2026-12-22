@@ -628,6 +628,65 @@ describe("exact Corp ICE rez route", () => {
     });
   });
 
+  it("keeps an explicitly unquoted alternate subtype unknown with a conditional breaker modifier", () => {
+    const fixture = engineIceRezWindow(86, 0, {
+      corpCredits: 14,
+      runnerCredits: 5,
+      runnerPrograms: [710, 711, 712, 713],
+      futureIceDefinitionId: 79,
+      futureIceRezzed: true,
+      includeAllRezVariants: true,
+      includeDecline: true,
+    });
+    const post = fixture.sourceCard.effectivePostRezRunQuote;
+    expect(post).toMatchObject({
+      complete: false,
+      reason: "variable_rez_choice_required",
+      cardId: fixture.sourceCard.instanceId,
+      expiresAtStateVersion: fixture.input.playerView.stateVersion,
+    });
+    expect(fixture.sourceCard.effectivePostRezActionRunQuotes).toBeUndefined();
+    const actions = fixture.input.legalActions.filter(
+      (a) => a.type === "rez_ice",
+    );
+    expect(actions).toHaveLength(2);
+    const candidates = buildActionSemanticCandidates({
+      legalActions: actions,
+      observerSide: "corp",
+      stateVersion: fixture.input.playerView.stateVersion,
+      visibleSourceDefinitionsByInstanceId: {
+        [fixture.sourceCard.instanceId]: 86,
+      },
+    });
+    for (const candidate of candidates) {
+      const result = projectExactCorpIceRezRoute({
+        ...fixture,
+        candidate,
+        targetServerId: "rd",
+      });
+      expect(result?.before).toBeUndefined();
+      expect(result?.after).toBeUndefined();
+      if (result?.resourceExchange || result?.accessBlock) {
+        expect(
+          fixture.sourceCard.effectiveRezActionResourceExchangeQuotes,
+        ).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ actionId: candidate.actionId }),
+          ]),
+        );
+      }
+    }
+    const withoutNativeUnavailability = { ...fixture.sourceCard };
+    delete withoutNativeUnavailability.effectivePostRezRunQuote;
+    expect(() =>
+      projectExactCorpIceRezRoute({
+        ...fixture,
+        sourceCard: withoutNativeUnavailability,
+        targetServerId: "rd",
+      }),
+    ).toThrow("conditional_icebreaker_strength_quote_missing");
+  });
+
   it("accepts an Engine-certified Olivia Salazar rez receipt without using printed rezCost", () => {
     const fixture = engineOliviaIceRezWindow();
     const ordinaryProjection = projectExactCorpIceRezRoute({
