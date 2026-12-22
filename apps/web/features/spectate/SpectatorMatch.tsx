@@ -121,7 +121,7 @@ export function SpectatorMatch({
             : null;
 
   const topbar = (
-    <header className="topbar replayTopbar" ref={topbarRef}>
+    <header className="topbar replayTopbar spectatorTopbar" ref={topbarRef}>
       <div className="replayTopbarIdentity">
         <button
           type="button"

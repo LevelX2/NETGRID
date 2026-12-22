@@ -224,6 +224,7 @@ export function SpectatorTable({
   const runWindow = view.run ? (
     <RunTimelineOverlay
       inline={inlineRun}
+      portal={false}
       view={view}
       legalActions={NO_ACTIONS}
       runActions={NO_ACTIONS}
