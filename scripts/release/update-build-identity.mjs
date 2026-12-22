@@ -34,7 +34,7 @@ export async function assertBuiltIdentity(
         meta.buildNumber === String(source.build) &&
         meta.productVersion === source.version &&
         meta.dirty === false &&
-        meta.updateProtocol === 1,
+        meta.updateProtocol === 2,
       "update_build_linux_identity_invalid",
     );
     return;

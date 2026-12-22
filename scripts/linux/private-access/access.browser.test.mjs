@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { test } from "node:test";
-import { chromium } from "@playwright/test";
+import { chromium, firefox } from "@playwright/test";
 
 const directory = new URL("./", import.meta.url);
 const html = await readFile(new URL("_netgrid_login.html", directory), "utf8");
@@ -35,7 +35,19 @@ test("all login-page text keys exist and all messages have three translations", 
     assert.ok(keys.has(key), key);
 });
 
-test("muted Chromium: locale, persistence, real form and synthetic account responses", async (t) => {
+async function chooseLanguage(page, locale) {
+  await page.locator("#language").click();
+  await page.locator(`#languages [lang="${locale}"]`).click();
+  assert.equal(await page.locator("html").getAttribute("lang"), locale);
+  assert.equal(await page.locator("#languages").isVisible(), false);
+}
+
+for (const browserType of [firefox, chromium]) {
+  test(`muted ${browserType.name()}: locale, persistence, real form and synthetic account responses`, (t) =>
+    exerciseAccess(t, browserType));
+}
+
+async function exerciseAccess(t, browserType) {
   let policy = "optional";
   let selfRegistrationOpen = false;
   let status = 200;
@@ -99,12 +111,16 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   const origin = `http://127.0.0.1:${server.address().port}`;
   t.after(() => new Promise((resolve) => server.close(resolve)));
-  const browser = await chromium.launch({
-    ...(process.env.NETGRID_ACCESS_CHROMIUM
-      ? { executablePath: process.env.NETGRID_ACCESS_CHROMIUM }
-      : {}),
-    args: ["--mute-audio"],
-  });
+  const browser = await browserType.launch(
+    browserType === firefox
+      ? { firefoxUserPrefs: { "media.volume_scale": "0.0" } }
+      : {
+          ...(process.env.NETGRID_ACCESS_CHROMIUM
+            ? { executablePath: process.env.NETGRID_ACCESS_CHROMIUM }
+            : {}),
+          args: ["--mute-audio"],
+        },
+  );
   t.after(() => browser.close());
   const pin = "A".repeat(43);
   const fill = (page, id, value) => page.locator("#" + id).fill(value);
@@ -122,6 +138,18 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
     await page.locator("#submit:enabled").waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     assert.equal(await heading(page), title);
+    await page.locator("#language svg").waitFor();
+    assert.equal(
+      await page.locator("#language").innerText(),
+      { de: "Deutsch", en: "English", fr: "Français" }[locale],
+    );
+    await page.locator("#language").press("Enter");
+    assert.equal(await page.locator("#languages svg:visible").count(), 3);
+    await page
+      .locator(`#languages [lang="${locale}"][aria-checked="true"]`)
+      .waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("#languages").isVisible(), false);
     assert.equal(
       (await ctx.cookies()).find((c) => c.name === "netgrid.locale")?.value,
       locale,
@@ -137,8 +165,11 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
   await fill(page, "login", "local-test");
   await fill(page, "password", "synthetic browser passphrase");
   await page
-    .getByRole("combobox", { name: "Langue de l’interface" })
-    .selectOption("en");
+    .getByRole("button", { name: "Langue de l’interface – Français" })
+    .press("ArrowDown");
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("html").getAttribute("lang"), "en");
   assert.equal(await page.locator("#login").inputValue(), "local-test");
   assert.equal(
     await page.locator("#password").inputValue(),
@@ -149,7 +180,7 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
   await page
     .getByText("Incorrect username or password.", { exact: true })
     .waitFor();
-  await page.locator("#language").selectOption("de");
+  await chooseLanguage(page, "de");
   await page
     .getByText("Anmeldename oder Passwort stimmt nicht.", { exact: true })
     .waitFor();
@@ -165,7 +196,7 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
   await page.locator("#submit:enabled").waitFor();
   assert.equal(await page.locator("#code").inputValue(), pin);
   assert.equal(new URL(page.url()).hash, "");
-  await page.locator("#language").selectOption("fr");
+  await chooseLanguage(page, "fr");
   assert.equal(await heading(page), "Accepter l’invitation");
   await fill(page, "email", "not-an-email");
   await page.locator("#submit").click();
@@ -173,7 +204,7 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
     await page.locator("#email").evaluate((el) => el.validationMessage),
     "Saisissez une adresse e-mail valide.",
   );
-  await page.locator("#language").selectOption("en");
+  await chooseLanguage(page, "en");
   assert.equal(await page.locator("#email").inputValue(), "not-an-email");
   assert.equal(
     await page.locator("#email").evaluate((el) => el.validationMessage),
@@ -198,7 +229,7 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
       { exact: true },
     )
     .waitFor();
-  await page.locator("#language").selectOption("fr");
+  await chooseLanguage(page, "fr");
   assert.equal(await page.locator("#code").inputValue(), pin);
   assert.equal(await page.locator("#login").inputValue(), "new-local-user");
   assert.equal(
@@ -213,7 +244,7 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
   await fill(page, "email", "synthetic@example.test");
   await page.locator("#submit").click();
   await page.getByRole("button", { name: "Renvoyer le lien" }).waitFor();
-  await page.locator("#language").selectOption("de");
+  await chooseLanguage(page, "de");
   assert.equal(
     await page.locator("#submit").textContent(),
     "Link erneut senden",
@@ -234,7 +265,7 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
     })
     .waitFor();
   assert.equal(calls.at(-1).target, "/api/account/resets/accept");
-  await page.locator("#language").selectOption("en");
+  await chooseLanguage(page, "en");
   assert.equal(
     await page.locator("#status").textContent(),
     "Password changed. You can now sign in.",
@@ -242,7 +273,23 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
   const register = page.locator('[data-mode="register"]');
   assert.equal(await register.isVisible(), false);
   selfRegistrationOpen = true;
-  await page.goto(origin + "/account-access");
+  for (const [path, width] of [
+    ["/", 390],
+    ["/account-access", 1280],
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(origin + path);
+    await page.locator("#submit:enabled").waitFor();
+    assert.equal(await register.isVisible(), true);
+    assert.equal(await register.innerText(), "Register");
+    assert.equal(await page.locator('[data-mode="invite"]').isVisible(), true);
+    assert.equal(await page.locator('[data-mode="forgot"]').isVisible(), true);
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    );
+  }
   await register.click();
   assert.equal(await heading(page), "Register");
   assert.equal(await page.locator("#code").isVisible(), false);
@@ -262,13 +309,13 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
     displayName: "Nova",
     password: "synthetic player passphrase",
   });
-  await page.locator("#language").selectOption("fr");
+  await chooseLanguage(page, "fr");
   assert.equal(await heading(page), "S’inscrire");
   status = 409;
   errorCode = "beta_registration_closed";
   await page.locator("#submit").click();
   await page.getByText("Les inscriptions sont actuellement fermées.").waitFor();
-  await page.locator("#language").selectOption("de");
+  await chooseLanguage(page, "de");
   assert.equal(await heading(page), "Registrieren");
   status = 201;
   errorCode = undefined;
@@ -280,7 +327,7 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
   await page.reload();
   await page.locator("#submit:enabled").waitFor();
   assert.equal(await register.isVisible(), false);
-  await page.locator("#language").selectOption("en");
+  await chooseLanguage(page, "en");
   policy = "broken";
   await page.reload();
   await page
@@ -289,11 +336,12 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
       { exact: true },
     )
     .waitFor();
-  await page.locator("#language").selectOption("fr");
+  await chooseLanguage(page, "fr");
   assert.match(
     await page.locator("#status").textContent(),
     /Impossible de charger/,
   );
+  assert.equal(await register.isVisible(), false);
   assert.deepEqual(runtimeErrors, []);
   await ctx.close();
-});
+}

@@ -55,8 +55,10 @@ export default function AiTraceMaintenancePage() {
   const [liveFollow, setLiveFollow] = useState(true);
   const [followPaused, setFollowPaused] = useState(false);
   const [clientHydrated, setClientHydrated] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
+  const [notice, setNotice] = useState<"loaded" | { matchId: string } | null>(
+    null,
+  );
+  const [error, setError] = useState<Parameters<typeof t>[0] | "">("");
 
   const matchesById = useMemo(
     () => new Map(matches.map((match) => [match.matchId, match])),
@@ -227,9 +229,9 @@ export default function AiTraceMaintenancePage() {
           loadMatchDetail(matchId),
           loadTraceIndex(matchId),
         ]);
-      setNotice(t("m001"));
+      setNotice("loaded");
     } catch (refreshError) {
-      setError(t("m002"));
+      setError("m002");
     } finally {
       setLoading(false);
     }
@@ -239,7 +241,7 @@ export default function AiTraceMaintenancePage() {
     if (!selectedMatchId) return;
     setActivationLoading(true);
     setError("");
-    setNotice("");
+    setNotice(null);
     try {
       const response = await auth.request(
         buildMaintenanceAiTraceEnablePath(selectedMatchId),
@@ -269,14 +271,14 @@ export default function AiTraceMaintenancePage() {
       setMatches((current) =>
         mergeMaintenanceAiTraceMatches(current, [payload.match!]),
       );
-      setNotice(t("tracingEnabled", { matchId: selectedMatchId }));
+      setNotice({ matchId: selectedMatchId });
       await Promise.allSettled([
         loadTraceMatches(payload.match),
         loadTraceIndex(selectedMatchId),
         loadMatchDetail(selectedMatchId),
       ]);
     } catch (activationError) {
-      setError(t("m003"));
+      setError("m003");
     } finally {
       setActivationLoading(false);
     }
@@ -315,16 +317,8 @@ export default function AiTraceMaintenancePage() {
       loadMatchDetail(selectedMatchId),
       loadTraceIndex(selectedMatchId),
     ]).then((results) => {
-      const rejected = results.find(
-        (result): result is PromiseRejectedResult =>
-          result.status === "rejected",
-      );
-      if (rejected)
-        setError(
-          rejected.reason instanceof Error
-            ? rejected.reason.message
-            : t("m004"),
-        );
+      if (results.some((result) => result.status === "rejected"))
+        setError("m004");
     });
   }, [selectedMatchId, auth.status]);
 
@@ -344,7 +338,7 @@ export default function AiTraceMaintenancePage() {
       activeDecisionIndex,
       controller.signal,
     ).catch(() => {
-      if (!controller.signal.aborted) setError(t("m005"));
+      if (!controller.signal.aborted) setError("m005");
     });
     return () => controller.abort();
   }, [activeDecisionIndex, selectedMatchId, auth.status]);
@@ -360,7 +354,7 @@ export default function AiTraceMaintenancePage() {
     let closed = false;
     const timer = window.setInterval(() => {
       pollTraceUpdates(selectedMatchId).catch((pollError) => {
-        if (!closed) setError(t("m006"));
+        if (!closed) setError("m006");
       });
     }, 1500);
     return () => {
@@ -400,12 +394,12 @@ export default function AiTraceMaintenancePage() {
         {notice ? (
           <p style={successBox} role="status">
             <CheckCircle2 size={16} aria-hidden="true" />
-            {notice}
+            {notice === "loaded" ? t("m001") : t("tracingEnabled", notice)}
           </p>
         ) : null}
         {error ? (
           <p style={errorBox} role="alert">
-            {error}
+            {t(error)}
           </p>
         ) : null}
 
@@ -424,13 +418,7 @@ export default function AiTraceMaintenancePage() {
                 type="button"
                 style={button}
                 onClick={() =>
-                  void loadTraceMatches().catch((loadError) =>
-                    setError(
-                      loadError instanceof Error
-                        ? loadError.message
-                        : t("m015"),
-                    ),
-                  )
+                  void loadTraceMatches().catch(() => setError("m015"))
                 }
               >
                 <RefreshCcw size={16} aria-hidden="true" />
@@ -616,7 +604,7 @@ function AiTraceDetailView({ trace }: { trace: MaintenanceAiTraceDetail }) {
   const locale = normalizeAppLocale(useLocale());
   const detail = trace.detail;
   const alternatives = recordList(detail.rankedAlternatives).slice(0, 5);
-  const actionRows = aiTraceActionRows(detail);
+  const actionRows = aiTraceActionRows(detail, 8, locale);
   const scoreBreakdown = recordList(detail.scoreBreakdown).slice(0, 16);
   const detailSections = recordList(detail.detailSections).slice(0, 8);
   return (

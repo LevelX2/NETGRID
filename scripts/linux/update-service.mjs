@@ -17,6 +17,7 @@ import {
 import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 import { UpdatePlan } from "./update-plan.mjs";
+import { readAccess, verifyAccess } from "./update-access.mjs";
 import { sameUpdatePin } from "./update-pin.mjs";
 import { identifyUpdateRelease, stageVerifiedUpdate } from "./update-stage.mjs";
 import { extractUpdateArchive } from "./update-archive.mjs";
@@ -83,6 +84,11 @@ const host = {
       keyFile: process.env.NETGRID_UPDATE_PUBLIC_KEY_FILE,
     });
   },
+  checkAccess(release) {
+    verify(release);
+    readAccess(release.dir);
+  },
+  verifyAccess: (release) => verifyAccess(release.dir),
   checkCapacity() {
     const file = "/var/lib/netgrid/runtime/multiplayer/netgrid.sqlite";
     const db = statSync(file);
@@ -136,15 +142,6 @@ const host = {
     verify(release);
     await systemctl("start");
     await ready(release);
-    await execute("/usr/sbin/nginx", ["-t", "-c", "/etc/netgrid/nginx.conf"], {
-      timeout: 15000,
-    });
-    const publicPage = await fetch("https://netgrid-game.de/", {
-      redirect: "error",
-      signal: AbortSignal.timeout(10000),
-    });
-    if (!publicPage.ok || !(await publicPage.text()).includes("/access.js"))
-      throw Error("login_unavailable");
   },
 };
 async function storage(release, command, ...args) {

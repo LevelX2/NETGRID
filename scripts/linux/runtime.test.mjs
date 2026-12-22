@@ -274,6 +274,22 @@ test("requires every updater component and only relocatable package links", asyn
   assert.throws(() => checkTree(root), /release\/update-trust\.mjs/);
   await mkdir(path.join(root, "release"));
   await writeFile(path.join(root, "release", "update-trust.mjs"), "");
+  assert.throws(
+    () => checkTree(root),
+    /linux_missing:updater\/update-access.mjs/,
+  );
+  await writeFile(path.join(root, "updater", "update-access.mjs"), "");
+  const { packageAccess } = await import("./build-access.mjs");
+  assert.throws(() => checkTree(root), /linux_missing:release\/contabo.conf/);
+  packageAccess(root);
+  for (const name of ["_netgrid_login.html", "access.js", "access.css"]) {
+    const file = path.join(root, "private-access", name);
+    await rename(file, file + ".missing");
+    assert.throws(() => checkTree(root), {
+      message: "linux_missing:private-access/" + name,
+    });
+    await rename(file + ".missing", file);
+  }
   if (process.platform !== "win32")
     await symlink("server.mjs", path.join(root, "server-alias.mjs"));
   assert.doesNotThrow(() => checkTree(root));

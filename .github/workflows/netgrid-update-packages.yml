@@ -30,7 +30,7 @@ jobs:
           test ! -e data/local/deck-lab/index.sqlite
           pnpm check:release-boundary
           pnpm check:release-card-index
-          node --test scripts/linux/{runtime,update-plan,update-stage,update-archive}.test.mjs scripts/release/update-manifest.test.mjs
+          node --test scripts/linux/{runtime,update-access,update-plan,update-stage,update-archive}.test.mjs scripts/release/update-manifest.test.mjs
       - name: Build, unpack and start Linux x64 package
         shell: bash
         env:

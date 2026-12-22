@@ -37,6 +37,8 @@ Linux-Build prüft die Datei und importiert beide Referenzbestände zur
 Kontrolle gemeinsam in eine leere Datenbank. Bei der Initialisierung
 ergänzt der Spielserver die bestehende Messdatei transaktional. Bereits
 bekannte Partien zählen auch nach mehreren Updates nur einmal.
+Aus der gemeinsamen Produktliste übernimmt der Linux-Export die JSON-Dateien.
+Optionale WebP-Kartenbilder bleiben im separat verwalteten Bildbestand.
 Git-Historie, Datenbanken, Spielprotokolle, persönliche Bilder und
 Zugangsdaten bleiben auf dem Entwicklungsrechner. Der Export lässt die lokale Tutorialseite aus.
 Der Release-Kartenindex und die Release-Deckdaten ersetzen die
@@ -69,6 +71,8 @@ Konfiguration. Er prüft unter anderem Buildkennung, Katalog, die Bildvorschau
 mit einer synthetischen WebP-Datei, Worker-Start, die ersten Züge einer
 Partie KI gegen KI, HTTP- und WebSocket-Origin, Adminzugriff auf die Wartung und das
 Rücksichern einer SQLite-Sicherung in ein separates Verzeichnis.
+Der Pakettest vergleicht HTML, JavaScript, CSS und die erzeugte
+nginx-Konfiguration im entpackten Release mit den Eingaben des Builds.
 Der Kontotest verwendet einen Testadministrator und fünf Einmalcodes.
 Er prüft die zweite Einlösung, eine falsche Anmeldung, parallele Verbindungen,
 die getrennte Abmeldung zweier Geräte und den Fortbestand fremder Sitzungen.
@@ -208,20 +212,22 @@ Instanz daher keine Aktionen für dieselbe Partie gleichzeitig annehmen.
 Die [Aktionspersistenz](../architecture/maintenance/action-persistence-contract.md)
 beschreibt die atomare Speicherung von Zustand und Historie.
 
-Für den öffentlichen Zugang `scripts/linux/private-access/contabo.conf`
-als `/etc/netgrid/nginx.conf` installieren. Die Datei `nginx.conf` im
-Quellverzeichnis beschreibt den früheren Tunnelbetrieb. HTML, CSS und JS
-liegen unter `/opt/netgrid/private-access/`. Öffentlich sind die Startseite, `/account-access`,
+Für den öffentlichen Zugang die **erzeugte** Datei `release/contabo.conf`
+aus dem geprüften Linux-Paket als `/etc/netgrid/nginx.conf` installieren.
+Der Build ergänzt die [Vorlage](../../scripts/linux/private-access/contabo.conf)
+um die Kennung `X-Netgrid-Proxy`. Die Datei `nginx.conf` im Quellverzeichnis
+beschreibt den früheren Tunnelbetrieb. nginx liest HTML, CSS und JS aus
+`/opt/netgrid/current/private-access/`. Öffentlich sind die Startseite, `/account-access`,
 die Zugangsrichtlinie sowie die Anmelde-, Einlöse- und Mailanforderungen. Die Spieloberfläche braucht eine Anmeldung.
 
 Die Zugangsseite bietet Deutsch, Englisch und Französisch. Eine vorhandene
 Auswahl im Browser hat Vorrang; beim Erstbesuch wird die erste unterstützte
 Browsersprache verwendet (zum Beispiel `fr-CA` → Französisch), andernfalls
-Deutsch. Das Fahnen-Dropdown schaltet sofort um, ohne Formulareingaben oder
-einen Einladungscode zu verwerfen. Es verwendet das gemeinsame
+Deutsch. Das Sprachmenü zeigt die drei Fahnen als eingebettete SVGs und
+schaltet sofort um, ohne Formulareingaben oder einen Einladungscode zu
+verwerfen. Es verwendet das gemeinsame
 `netgrid.locale`-Cookie der Spieloberfläche. Sprache und Kontodaten anderer
-Browser bleiben unberührt. Für manuell verwaltete Server HTML, CSS und JS
-zusammen ersetzen; für die Sprache sind keine neuen nginx-Pfade nötig.
+Browser bleiben unberührt. HTML, CSS und JS wechseln zusammen mit `current`.
 
 Für Startmotiv und Schriftzug verwenden Anmeldung und Webclient exakt
 dieselben [versionierten Adressen](../../apps/web/lib/shell-images.json).
@@ -279,31 +285,34 @@ Die automatische externe Sicherung umfasst ausschließlich Spielerdaten.
 
 Der NETGRID-Webserver kann ein vorbereitetes Linux-Paket zum gewählten
 Zeitpunkt aktivieren. Lokal/LAN und der Windows-Launcher behalten ihre
-bisherigen Regeln. Der erste Wechsel von einer Version ohne Updateprotokoll
-erfolgt noch nach dem [manuellen Verfahren](#manueller-versionswechsel).
+bisherigen Regeln. Der erste Wechsel zur versionierten Anmeldung erfolgt nach
+dem [manuellen Verfahren](#manueller-versionswechsel).
 
 #### Einmalige Einrichtung auf dem VPS
 
-Beide Pakete benötigen `updateProtocol: 1` in `build.json`. Vor dem ersten
-Betrieb den Pakettest oben ausführen. Die Freigabe eines Pakets bleibt
+Beide Linux-Pakete benötigen `updateProtocol: 2` in `build.json`.
+So kann eine ältere Steuerung den Wechsel ohne Anmeldeprüfung nicht ausführen.
+Das plattformübergreifende signierte Manifest behält sein eigenes Protokoll 1.
+Vor dem ersten Betrieb den Pakettest oben ausführen. Die Freigabe bleibt
 eine Betreiberentscheidung. Beide entpackten Releases unter `/opt/netgrid`
 einschließlich der Dateien müssen root gehören und für den Dienst lesbar,
 aber nicht schreibbar sein. Prüfen, dass der Node-24-Pfad der Unit,
 `/opt/netgrid/current`, Spielserver-Port 19125, Web-Port 19124, Datenwurzel
 `/var/lib/netgrid` und die öffentliche Origin zum Zielsystem passen.
-Der Planer benötigt für beide Versionen dieselbe Zugangsschicht,
-Bildinstallation und Laufzeit. Bei Änderungen daran die benötigten
-Betriebsmittel zuerst separat prüfen und bereitstellen. Unvereinbare
-Änderungen benötigen einen manuellen Wechsel.
+Die Anmeldedateien dürfen sich unterscheiden. Beide Versionen müssen
+dieselbe installierte nginx-Konfiguration, Bildinstallation und Laufzeit
+verwenden können. Änderungen der nginx-Vorlage erfordern einen manuellen
+Wechsel. Der Planer installiert keine Konfiguration aus einem Kandidaten.
 
 Aus dem geprüften, bereits installierten Paket die Steuerung einmalig
 außerhalb von `current` einrichten. Die Unit benötigt keinen Zugriff auf
 `server.env`. Nur der Spielserver erhält zusätzlich über ein systemd-Drop-in
 im Abschnitt `[Service]` die Zeile `Environment=NETGRID_WEB_UPDATES=enabled`.
-Die nginx-Location `/_netgrid_update/` aus `scripts/linux/private-access/contabo.conf`
-übernehmen. Den Betrieb vor Freigabe der Administration prüfen.
+Die erzeugte Konfiguration enthält die nginx-Location `/_netgrid_update/`.
+Den Betrieb vor Freigabe der Administration prüfen.
 
 ```bash
+set -euo pipefail
 cd /opt/netgrid/current
 sudo install -d -o root -g root -m 755 /opt/netgrid/updater /opt/netgrid/release
 sudo install -o root -g root -m 644 updater/update-*.mjs /opt/netgrid/updater/
@@ -315,8 +324,9 @@ sudo install -o root -g root -m 644 updater/netgrid-updater.service /etc/systemd
 sudo systemd-analyze verify /etc/systemd/system/netgrid-updater.service
 sudo nginx -t -c /etc/netgrid/nginx.conf
 sudo systemctl daemon-reload
-sudo systemctl enable --now netgrid-updater.service
 sudo systemctl reload nginx
+sudo /opt/netgrid/node/bin/node /opt/netgrid/updater/update-access.mjs
+sudo systemctl enable --now netgrid-updater.service
 ```
 
 Bei einer bereits laufenden Steuerung zuerst den Auftragsstatus prüfen.
@@ -337,7 +347,9 @@ Er erhält keine sudo-Rechte. Die Speicherbefehle laufen als Benutzer
 1. Genau das freigegebene, geprüfte Release mit seinen relativen Links
    bereitstellen. Vor der Ankündigung und vor dem Anhalten prüft der
    Dienst den freien Platz für die Sicherung und eine Prüfkopie anhand
-   von Datenbank- und WAL-Größe.
+   von Datenbank- und WAL-Größe. Er prüft für beide Pakete die Anmeldedateien
+   und vergleicht `release/contabo.conf` bytegenau mit `/etc/netgrid/nginx.conf`.
+   Vor der Ankündigung prüft er zusätzlich die laufende öffentliche Anmeldung.
    Beim manuellen Weg `/opt/netgrid/candidate` auf dessen unveränderliches
    Verzeichnis zeigen lassen. Der Webclient kann weder Pfade vorgeben noch
    Pakete herunterladen. Bei einem neuen Ziel den bisherigen Termin absagen.
@@ -384,7 +396,10 @@ gesperrt. Die Unterbrechung wird bei Spieleruhren und Lobbycountdown
 einmalig ausgeglichen. Der Browser lädt bei geänderter Servergeneration
 automatisch neu und verwendet die normale Sitzungswiederaufnahme.
 Bei Fehlern wird die vorherige Version nur nach erneuter Verträglichkeitsprüfung
-mit dem aktuellen Bestand gestartet. Keine automatische Rücksicherung.
+mit dem aktuellen Bestand gestartet. Auch die Rückkehr und die manuelle
+Bestätigung erfordern eine erfolgreiche [Anmeldeprüfung](#anmeldung-und-einladungen).
+Kann die Rückkehr nicht bestätigt werden, bleibt die Sperre bestehen.
+Keine automatische Rücksicherung.
 
 Scheitert die Prüfung vor dem Dienststopp, prüft der Planer die Sperre
 des bisherigen Spielservers erneut über `/health`. Bei bestätigter Sperre
@@ -407,10 +422,39 @@ Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
 
 ### Manueller Versionswechsel
 
-Die Anmeldeseite liegt unter `/opt/netgrid/private-access/`.
-nginx verwendet `/etc/netgrid/nginx.conf`.
-Der öffentliche Stand ist Build `12071` aus `b6176b3ea`. Das vorherige
-Paket `12011` aus `fb59cf313` liegt als Rückkehrversion bereit. Beide
+**Erster Wechsel auf Protokoll 2 und spätere nginx-Änderungen**
+
+1. Vor dem Wechsel freie Dienste und den Leerlauf des Planers bestätigen.
+   Einen vorhandenen Planer stoppen. Bisheriges Release, nginx-Konfiguration,
+   lokale Includes, bisherige Anmeldung und die externe Steuerung für die
+   Rückkehr erhalten. Kein alter `candidate` mit Protokoll 1 darf beim Start
+   der neuen Steuerung aktiv sein. Den Link bei Bedarf vorab auf den
+   bereits geprüften Protokoll-2-Stand umstellen.
+2. Im entpackten Zielpaket `node runtime.mjs check` ausführen. nginx benötigt
+   Leserechte an den drei Dateien in `private-access/` und Suchrechte an
+   den übergeordneten Verzeichnissen. Beide Dienste brauchen weiter Zugriff
+   auf das root-geschützte Release. Die bisherige nginx-Konfiguration mit
+   `release/contabo.conf` vergleichen. Lokale HTTP-Includes, etwa für den
+   Beta-Maildienst, in root-verwalteten Dateien unter
+   `/etc/netgrid/nginx-http.d/*.conf` erhalten und separat prüfen.
+   Das Verzeichnis auch ohne lokale Includes root-geschützt anlegen. Bei
+   anderen lokalen Abweichungen vor dem Wechsel die Verträglichkeit klären.
+3. Die geprüfte `release/contabo.conf` als reguläre, root-geschützte
+   `/etc/netgrid/nginx.conf` installieren und `sudo nginx -t -c /etc/netgrid/nginx.conf`
+   ausführen. Im Wartungsfenster `current` atomar auf das neue Release
+   umstellen, beide Dienste neu starten und nginx neu laden. Die
+   [externe Steuerung](#einmalige-einrichtung-auf-dem-vps) einschließlich
+   `update-access.mjs` beim ersten Wechsel vollständig aktualisieren.
+4. [Betrieb prüfen](#betrieb-prüfen). Bei einem Fehler Datenverträglichkeit
+   prüfen und beim ersten Rückwechsel auch die vorherige nginx-Konfiguration,
+   die dazugehörige Anmeldung und den bisherigen Planer wiederherstellen.
+   Zwischen kompatiblen Protokoll-2-Releases wechselt die Anmeldung in
+   beide Richtungen allein mit `current`.
+
+**Frühere Rückkehrstände**
+
+Für Build `12071` aus `b6176b3ea` ist das vorherige Paket `12011`
+aus `fb59cf313` als Rückkehrversion dokumentiert. Beide
 Pakete verwenden SQLite-Schema 13 und dieselbe Zugangsschicht.
 Bei einer Rückkehr zusammen mit `current` auch den Link
 `/var/lib/netgrid/card-images/generated-chrysalid-matrix` auf
@@ -453,13 +497,11 @@ Die zugehörigen Archive mit SHA-256-Prüfsummen liegen unter
 `/home/ubuntu/netgrid-packages/`.
 
 Vor einem manuellen Wechsel den Abschluss aller offenen Partien und das Ende
-aktiver Spielverbindungen abwarten. Bei freien Diensten die Zugangsschicht
-der Zielversion installieren, die nginx-Konfiguration prüfen und
-`current` atomar auf das zugehörige Release umstellen. Beide NETGRID-Dienste
-neu starten und nginx neu laden. Anschließend die Buildkennung beider
-Dienste, HTTPS und die Zugriffssperren prüfen. Bei einem Fehler vor der Rückkehr
-die Datenverträglichkeit der älteren Version prüfen und Anwendung und
-Zugangsschicht immer gemeinsam wechseln.
+aktiver Spielverbindungen abwarten. Bei gleicher nginx-Konfiguration
+`current` atomar umstellen, beide NETGRID-Dienste neu starten und die
+Buildkennung beider Dienste, die öffentliche Anmeldung und die Zugriffssperren
+prüfen. Bei einem Fehler vor der Rückkehr die Datenverträglichkeit der
+älteren Version prüfen.
 Die Datenbank und die Konfiguration der Dienstkonten bleiben erhalten.
 
 ### Spielerdaten beim Versionswechsel
@@ -490,7 +532,7 @@ systemctl is-enabled nginx netgrid-web netgrid-server
 systemctl is-active nginx netgrid-web netgrid-server
 sudo nginx -t -c /etc/netgrid/nginx.conf
 sudo curl -fsS --cacert /etc/netgrid/loopback.crt https://127.0.0.1:18443/health
-curl -fsS https://netgrid-game.de/ -o /dev/null
+sudo /opt/netgrid/node/bin/node /opt/netgrid/updater/update-access.mjs
 sudo certbot certificates
 ss -ltn
 ```
@@ -596,6 +638,30 @@ den Beta-Maildienst, erhalten. nginx-Konfiguration vor dem Neuladen mit
 Nach dem Öffnen in der Serversteuerung in einem abgemeldeten Browser
 **Registrieren** prüfen. Die Anmeldung und bereits verteilte
 Einladungscodes bleiben unabhängig vom neuen Schalter benutzbar.
+
+Fehlt **Registrieren** trotz Freigabe, zuerst die öffentliche Antwort von
+`/api/account/access-policy` prüfen. Bei `selfRegistrationOpen: true` und
+`accountEmailMode: "optional"` oder `"off"` muss der Link auf `/` und
+`/account-access` unter **Anmelden** stehen. Er öffnet das Formular auf
+derselben Seite. nginx liefert die Spielanmeldung aus dem aktiven Release.
+Die Wartungsanmeldung ist Teil des Webclients und hat eine eigene Sprachwahl.
+
+Nach jedem manuellen Wechsel und jeder Rückkehr auf dem VPS den gleichen
+Test wie in der Update-Steuerung ausführen. Nur Exitcode 0 mit
+`NETGRID_ACCESS_OK` bestätigt den Wechsel.
+
+```bash
+sudo /opt/netgrid/node/bin/node /opt/netgrid/updater/update-access.mjs
+```
+
+Bei `update_proxy_mismatch` die erzeugte Konfiguration mit der installierten
+Datei vergleichen, `nginx -t` mit dem NETGRID-Pfad ausführen und die geladene
+Fassung prüfen. Beide HTML-Antworten müssen die beim Paketbau erzeugte
+Kennung `X-Netgrid-Proxy` tragen. Lokale Includes prüft der Betreiber separat.
+Bei `update_access_mismatch` den genannten Pfad und die Leserechte prüfen.
+Die Prüfung ruft ohne Sitzung und ohne Weiterleitung `/`, `/account-access`,
+`/access.js` und `/access.css` ab. HTTP 200, Medientyp und alle Bytes müssen
+zum aktiven Paket passen.
 
 Ohne Sitzung zeigt die Startseite die Anmeldung und erlaubt das Einlösen
 eines Einladungs- oder Rücksetzcodes. Der reduzierte Healthcheck bleibt
@@ -892,15 +958,16 @@ gültig und verändert weder Konten noch Salt, vorhandene Konfiguration oder
 bereits gesetzte Browserpräferenzen. Systemmeldungen von Linux-Werkzeugen
 werden weiterhin von deren eigener Locale gesteuert.
 
-Der Anmelde-Smokecheck für HTTPS prüft den sprachneutralen Seitenmarker
-`data-netgrid-page="account-access"` und die bekannte Skript-URL. Die
+Der Debian-Pakettest mit Test-nginx prüft den sprachneutralen Seitenmarker
+`data-netgrid-page="account-access"` und vergleicht beide HTML-Antworten,
+JavaScript und CSS mit den Anmeldedateien aus dem Linux-Archiv. Die
 Zertifikats-, Weiterleitungs- und Zugriffskontrollen bleiben unverändert.
 Die Übersetzungen der Anmeldeseite liegen im bereits erlaubten
 `access.js`; der Terminalkatalog liegt zusammen mit `setup.mjs` im Paket.
 Vorinstallation und Paketwechsel benötigen keine bereits installierten
 NETGRID-Dateien: Der Paketbau bettet ihren gemeinsamen Katalog ein.
 
-Gezielte Prüfungen (Chromium stumm; ohne Parameter die installierte
+Gezielte Prüfungen (Firefox und Chromium stumm, ohne Parameter die installierte
 Playwright-Version nutzen):
 
 ```bash
@@ -991,8 +1058,9 @@ Entwicklungsbuilds. Ein reiner GitHub-Push aktualisiert den VPS nicht.
    anderem auf Release-Assets und den Artefaktspeicher. Wenn systemd oder
    nftables diese Verbindungen sperren, die Freigabe für die benötigten
    Ziele auf TCP 443 gesondert abstimmen. Die Netzsperre bleibt bestehen.
-3. Den ersten VPS-Wechsel wie oben manuell durchführen. Zusätzlich zur bisherigen
-   updater-Installation `updater/update-archive.py` neben den MJS-Dateien in
+3. Den ersten VPS-Wechsel [manuell durchführen](#manueller-versionswechsel).
+   Alle Updater-Module einschließlich `updater/update-access.mjs` und
+   `updater/update-archive.py` in
    `/opt/netgrid/updater` und `release/update-trust.mjs` im root-geschützten
    Geschwisterordner `/opt/netgrid/release` installieren. `/usr/bin/python3`
    mit Standardbibliothek und Linux-procfs sind für automatisches Staging

@@ -60,35 +60,49 @@ export function useMaintenanceSession(): MaintenanceAuthController {
   return session;
 }
 
+type AuthErrorKey = Extract<
+  Parameters<ReturnType<typeof useTranslations<"Maintenance.auth">>>[0],
+  `errors.${string}`
+>;
+
+class MaintenanceAuthError extends Error {
+  constructor(readonly key: AuthErrorKey) {
+    super(key);
+  }
+}
+
 export function useMaintenanceAuth(
   serverHttp: string,
 ): MaintenanceAuthController {
   const t = useTranslations("Maintenance.auth");
-  const localizedAuthError = (code: string | undefined, fallback: string) => {
+  const authErrorKey = (
+    code: string | undefined,
+    fallback: AuthErrorKey,
+  ): AuthErrorKey => {
     switch (code) {
       case "maintenance_auth_uninitialized":
-        return t("errors.uninitialized");
+        return "errors.uninitialized";
       case "maintenance_auth_required":
-        return t("errors.authRequired");
+        return "errors.authRequired";
       case "maintenance_auth_invalid":
-        return t("errors.authInvalid");
+        return "errors.authInvalid";
       case "maintenance_password_too_short":
-        return t("errors.passwordTooShort");
+        return "errors.passwordTooShort";
       case "maintenance_password_too_long":
-        return t("errors.passwordTooLong");
+        return "errors.passwordTooLong";
       case "maintenance_reauthentication_required":
-        return t("errors.reauthRequired");
+        return "errors.reauthRequired";
       case "maintenance_request_rejected":
-        return t("errors.requestRejected");
+        return "errors.requestRejected";
       case "maintenance_unavailable":
       case "maintenance_local_only":
-        return t("errors.unavailable");
+        return "errors.unavailable";
       default:
         return fallback;
     }
   };
   const [status, setStatus] = useState<MaintenanceAuthStatus>("checking");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<AuthErrorKey | "">("");
   const [csrfToken, setCsrfToken] = useState("");
   const [identity, setIdentity] = useState<AuthPayload>({});
   const [checkVersion, setCheckVersion] = useState(0);
@@ -123,7 +137,7 @@ export function useMaintenanceAuth(
           payload.error?.code === "maintenance_auth_uninitialized"
         ) {
           setStatus("uninitialized");
-          setMessage(t("errors.uninitialized"));
+          setMessage("errors.uninitialized");
           return;
         }
         if (response.status === 401) {
@@ -131,14 +145,12 @@ export function useMaintenanceAuth(
           return;
         }
         setStatus("error");
-        setMessage(
-          localizedAuthError(payload.error?.code, t("errors.checkFailed")),
-        );
+        setMessage(authErrorKey(payload.error?.code, "errors.checkFailed"));
       })
       .catch(() => {
         if (closed) return;
         setStatus("error");
-        setMessage(t("errors.backendUnavailable"));
+        setMessage("errors.backendUnavailable");
       });
     return () => {
       closed = true;
@@ -149,7 +161,7 @@ export function useMaintenanceAuth(
     const headers = new Headers(init.headers);
     const method = (init.method ?? "GET").toUpperCase();
     if (method !== "GET" && method !== "HEAD") {
-      if (!csrfToken) throw new Error(t("errors.csrfMissing"));
+      if (!csrfToken) throw new MaintenanceAuthError("errors.csrfMissing");
       headers.set("x-netgrid-csrf", csrfToken);
     }
     const response = await fetch(`${serverHttp}${path}`, {
@@ -182,8 +194,8 @@ export function useMaintenanceAuth(
     );
     const payload = (await response.json()) as AuthPayload;
     if (!response.ok || !payload.csrfToken)
-      throw new Error(
-        localizedAuthError(payload.error?.code, t("errors.signInFailed")),
+      throw new MaintenanceAuthError(
+        authErrorKey(payload.error?.code, "errors.signInFailed"),
       );
     setCsrfToken(payload.csrfToken);
     setMessage("");
@@ -201,8 +213,8 @@ export function useMaintenanceAuth(
     );
     if (!response.ok) {
       const payload = (await response.json()) as AuthPayload;
-      throw new Error(
-        localizedAuthError(payload.error?.code, t("errors.signOutFailed")),
+      throw new MaintenanceAuthError(
+        authErrorKey(payload.error?.code, "errors.signOutFailed"),
       );
     }
     if (identity.accountAdmin) window.location.replace("/");
@@ -226,8 +238,8 @@ export function useMaintenanceAuth(
     );
     const payload = (await response.json()) as AuthPayload;
     if (!response.ok)
-      throw new Error(
-        localizedAuthError(payload.error?.code, t("errors.changeFailed")),
+      throw new MaintenanceAuthError(
+        authErrorKey(payload.error?.code, "errors.changeFailed"),
       );
     if (identity.accountAdmin) window.location.replace("/");
     setCsrfToken("");
@@ -245,8 +257,8 @@ export function useMaintenanceAuth(
     );
     const payload = (await response.json()) as AuthPayload;
     if (!response.ok)
-      throw new Error(
-        localizedAuthError(payload.error?.code, t("errors.confirmFailed")),
+      throw new MaintenanceAuthError(
+        authErrorKey(payload.error?.code, "errors.confirmFailed"),
       );
   };
 
@@ -254,7 +266,7 @@ export function useMaintenanceAuth(
     ...identity,
     csrfToken,
     status,
-    message,
+    message: message ? t(message) : "",
     request,
     login,
     logout,
@@ -315,7 +327,7 @@ export function MaintenanceAuthBoundary({
   const t = useTranslations("Maintenance.auth");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<AuthErrorKey | "">("");
 
   if (auth.status === "checking")
     return (
@@ -333,9 +345,9 @@ export function MaintenanceAuthBoundary({
       setPassword("");
     } catch (loginError) {
       setError(
-        loginError instanceof Error
-          ? loginError.message
-          : t("errors.signInFailed"),
+        loginError instanceof MaintenanceAuthError
+          ? loginError.key
+          : "errors.signInFailed",
       );
     } finally {
       setBusy(false);
@@ -396,7 +408,7 @@ export function MaintenanceAuthBoundary({
                 style={authInput}
               />
             </div>
-            {error ? <p style={authError}>{error}</p> : null}
+            {error ? <p style={authError}>{t(error)}</p> : null}
             <button
               type="submit"
               style={authPrimaryButton}
@@ -422,7 +434,7 @@ export function MaintenanceSecurityControls({
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<AuthErrorKey | "">("");
 
   const changePassword = async (event: FormEvent) => {
     event.preventDefault();
@@ -434,7 +446,9 @@ export function MaintenanceSecurityControls({
       setNewPassword("");
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : t("errors.changeFailed"),
+        error instanceof MaintenanceAuthError
+          ? error.key
+          : "errors.changeFailed",
       );
     } finally {
       setBusy(false);
@@ -483,7 +497,9 @@ export function MaintenanceSecurityControls({
               onChange={(event) => setNewPassword(event.target.value)}
               style={securityInput}
             />
-            {message ? <small style={securityMessage}>{message}</small> : null}
+            {message ? (
+              <small style={securityMessage}>{t(message)}</small>
+            ) : null}
             <button
               type="submit"
               style={authButton}
@@ -518,7 +534,7 @@ export function MaintenanceReauthenticationDialog({
   const t = useTranslations("Maintenance.auth");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<AuthErrorKey | "">("");
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setBusy(true);
@@ -528,9 +544,9 @@ export function MaintenanceReauthenticationDialog({
       setPassword("");
     } catch (confirmError) {
       setError(
-        confirmError instanceof Error
-          ? confirmError.message
-          : t("errors.confirmFailed"),
+        confirmError instanceof MaintenanceAuthError
+          ? confirmError.key
+          : "errors.confirmFailed",
       );
     } finally {
       setBusy(false);
@@ -583,7 +599,7 @@ export function MaintenanceReauthenticationDialog({
             onChange={(event) => setPassword(event.target.value)}
             style={authInput}
           />
-          {error ? <p style={authError}>{error}</p> : null}
+          {error ? <p style={authError}>{t(error)}</p> : null}
           <div style={dialogActions}>
             <button
               type="button"

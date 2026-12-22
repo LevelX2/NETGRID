@@ -42,7 +42,7 @@ export type MaintenanceMatchEntry = {
 };
 
 export type MaintenanceTableSize = {
-  key: string;
+  key: keyof typeof import("../messages/maintenance/de.json").storage.tables;
   label: string;
   rowCount: number;
   approximatePayloadBytes: number;
@@ -457,46 +457,161 @@ export function aiTraceTitle(
     localeText(locale, "KI-Entscheidung", "AI decision", "Décision de l’IA");
   const plan =
     trace.planKind && trace.planKind !== action
-      ? ` · ${aiTracePlanLabel(trace.planKind)}`
+      ? ` · ${aiTracePlanLabel(trace.planKind, locale)}`
       : "";
   return `#${trace.decisionIndex} ${side} · ${action}${plan}`;
 }
 
-export function aiTracePlanLabel(value: string): string {
-  const labels: Record<string, string> = {
-    access_trash_steal: "Zugriff / Trash / Steal",
-    basic_economy_draw: "Credits / Karten ziehen",
-    basic_install: "Installieren / Aufbau",
-    board_safety: "Board-Sicherheit",
-    choice_resolution: "Auswahl auflösen",
-    coverage_search: "Coverage-Suche",
-    encounter_survival: "ICE-Begegnung überstehen",
-    end_turn: "Zug beenden",
-    mandatory_draw: "Pflichtkarte ziehen",
-    remote_contest: "Remote angreifen",
-    "runner.obtain_breaker_coverage": "Breaker-Abdeckung vorbereiten",
-    "runner.contest_remote": "Remote-Run prüfen",
-    "runner.opportunistic_central_run": "Zentralserver-Run prüfen",
-    "runner.clear_tags_or_survive": "Tags entfernen / überleben",
-    "runner.convert_success_window": "Run-Erfolg nutzen",
-    "runner.develop_hand_card": "Handkarte entwickeln",
-    "runner.play_best_hand_card": "Beste Handkarte spielen",
-    "runner.build_credit_base": "Credit-Basis aufbauen",
-    "runner.build_credit_bank": "Credit-Bank aufbauen",
-    "runner.cash_out_credit_bank": "Credit-Bank auszahlen",
-    "runner.shell_traders_pipeline": "The Shell Traders vorbereiten",
-    "corp.create_score_window": "Score-Fenster schaffen",
-    "corp.build_credit_bank": "Credit-Bank aufbauen",
-    "corp.hand_and_agenda_management": "Hand und Agenden verwalten",
-    "corp.rez_defense": "Verteidigung rezzen",
-    simple_hq_or_rnd_pressure: "HQ/F&E-Druck",
-    simple_rez: "ICE rezzen",
-    simple_run_choice: "Run fortsetzen",
-    simple_score_advance: "Agenda punkten/advancen",
-    setup_card_search: "Suchkarte vorbereiten",
-    tag_removal: "Tags entfernen",
-  };
-  return labels[value] ?? value;
+const tracePlans: Record<string, [string, string, string]> = {
+  access_trash_steal: [
+    "Zugriff / Trash / Steal",
+    "Access / trash / steal",
+    "Accès / destruction / vol",
+  ],
+  basic_economy_draw: [
+    "Credits / Karten ziehen",
+    "Gain credits / draw cards",
+    "Gagner des crédits / piocher",
+  ],
+  basic_install: [
+    "Installieren / Aufbau",
+    "Install / develop",
+    "Installer / développer",
+  ],
+  board_safety: ["Board-Sicherheit", "Board safety", "Sécuriser le plateau"],
+  choice_resolution: [
+    "Auswahl auflösen",
+    "Resolve a choice",
+    "Résoudre un choix",
+  ],
+  coverage_search: [
+    "Coverage-Suche",
+    "Find coverage",
+    "Chercher une couverture",
+  ],
+  encounter_survival: [
+    "ICE-Begegnung überstehen",
+    "Survive an ICE encounter",
+    "Survivre à une rencontre avec une glace",
+  ],
+  end_turn: ["Zug beenden", "End turn", "Terminer le tour"],
+  mandatory_draw: [
+    "Pflichtkarte ziehen",
+    "Mandatory draw",
+    "Pioche obligatoire",
+  ],
+  remote_contest: [
+    "Remote angreifen",
+    "Attack a remote server",
+    "Attaquer un serveur distant",
+  ],
+  "runner.obtain_breaker_coverage": [
+    "Breaker-Abdeckung vorbereiten",
+    "Prepare breaker coverage",
+    "Préparer les brise-glaces",
+  ],
+  "runner.contest_remote": [
+    "Remote-Run prüfen",
+    "Consider a remote run",
+    "Évaluer un piratage de serveur distant",
+  ],
+  "runner.opportunistic_central_run": [
+    "Zentralserver-Run prüfen",
+    "Consider a central server run",
+    "Évaluer un piratage de serveur central",
+  ],
+  "runner.clear_tags_or_survive": [
+    "Tags entfernen / überleben",
+    "Remove tags / survive",
+    "Retirer des tags / survivre",
+  ],
+  "runner.convert_success_window": [
+    "Run-Erfolg nutzen",
+    "Capitalize on a successful run",
+    "Exploiter un piratage réussi",
+  ],
+  "runner.develop_hand_card": [
+    "Handkarte entwickeln",
+    "Develop a card from hand",
+    "Développer une carte de la main",
+  ],
+  "runner.play_best_hand_card": [
+    "Beste Handkarte spielen",
+    "Play the best card in hand",
+    "Jouer la meilleure carte en main",
+  ],
+  "runner.build_credit_base": [
+    "Credit-Basis aufbauen",
+    "Build a credit base",
+    "Constituer une base de crédits",
+  ],
+  "runner.build_credit_bank": [
+    "Credit-Bank aufbauen",
+    "Build a credit reserve",
+    "Constituer une réserve de crédits",
+  ],
+  "runner.cash_out_credit_bank": [
+    "Credit-Bank auszahlen",
+    "Collect stored credits",
+    "Récupérer les crédits en réserve",
+  ],
+  "runner.shell_traders_pipeline": [
+    "The Shell Traders vorbereiten",
+    "Prepare The Shell Traders",
+    "Préparer The Shell Traders",
+  ],
+  "corp.create_score_window": [
+    "Score-Fenster schaffen",
+    "Create a scoring opportunity",
+    "Créer une occasion de marquer",
+  ],
+  "corp.build_credit_bank": [
+    "Credit-Bank aufbauen",
+    "Build a credit reserve",
+    "Constituer une réserve de crédits",
+  ],
+  "corp.hand_and_agenda_management": [
+    "Hand und Agenden verwalten",
+    "Manage hand and agendas",
+    "Gérer la main et les projets",
+  ],
+  "corp.rez_defense": [
+    "Verteidigung rezzen",
+    "Rez defenses",
+    "Activer les défenses",
+  ],
+  simple_hq_or_rnd_pressure: [
+    "HQ/F&E-Druck",
+    "Pressure HQ / R&D",
+    "Faire pression sur le QG ou la R&D",
+  ],
+  simple_rez: ["ICE rezzen", "Rez ICE", "Activer une glace"],
+  simple_run_choice: [
+    "Run fortsetzen",
+    "Continue the run",
+    "Poursuivre le piratage",
+  ],
+  simple_score_advance: [
+    "Agenda punkten/advancen",
+    "Score or advance an agenda",
+    "Marquer ou avancer un projet",
+  ],
+  setup_card_search: [
+    "Suchkarte vorbereiten",
+    "Prepare a search card",
+    "Préparer une carte de recherche",
+  ],
+  tag_removal: ["Tags entfernen", "Remove tags", "Retirer des tags"],
+};
+
+export function aiTracePlanLabel(
+  value: string,
+  locale: AppLocale = "de",
+): string {
+  const labels = Object.hasOwn(tracePlans, value)
+    ? tracePlans[value]
+    : undefined;
+  return labels ? localeText(locale, ...labels) : value;
 }
 
 export function aiTraceMetaRows(
@@ -560,7 +675,7 @@ export function aiTraceMetaRows(
       : []),
     [
       localeText(locale, "Plan", "Plan", "Plan"),
-      trace.planKind ? aiTracePlanLabel(trace.planKind) : "-",
+      trace.planKind ? aiTracePlanLabel(trace.planKind, locale) : "-",
     ],
     ["Score", typeof trace.score === "number" ? trace.score.toFixed(2) : "-"],
     [
@@ -575,6 +690,7 @@ export function aiTraceMetaRows(
 export function aiTraceActionRows(
   detail: Record<string, unknown>,
   limit = 8,
+  locale: AppLocale = "de",
 ): MaintenanceAiTraceActionRow[] {
   const alternatives = Array.isArray(detail.actionAlternatives)
     ? detail.actionAlternatives
@@ -622,7 +738,13 @@ export function aiTraceActionRows(
         actionId,
         actionType,
         rank,
-        label: aiTraceActionLabel(rawLabel, actionType, sourceTitle, economy),
+        label: aiTraceActionLabel(
+          rawLabel,
+          actionType,
+          sourceTitle,
+          economy,
+          locale,
+        ),
         selected,
         debugSelected,
         excluded,
@@ -638,12 +760,17 @@ export function aiTraceActionRows(
               Number.isFinite(action.priority)
             ? action.priority.toFixed(0)
             : "-",
-        metrics: aiTraceActionMetrics(economy),
+        metrics: aiTraceActionMetrics(economy, locale),
         scoreRows: aiTraceScoreRows(action, 12),
         reason: excluded
-          ? aiTraceExcludedActionReason(action.whyNot)
+          ? aiTraceExcludedActionReason(action.whyNot, locale)
           : debugOnlySelection
-            ? "Debug-Auswahl, nicht ausgeführt"
+            ? localeText(
+                locale,
+                "Debug-Auswahl, nicht ausgeführt",
+                "Debug selection, not executed",
+                "Sélection de débogage non exécutée",
+              )
             : aiTraceActionReason(selected ? action.whyChosen : action.whyNot),
       };
     })
@@ -708,19 +835,37 @@ function aiTraceActionLabel(
   actionType: string,
   sourceTitle: string,
   economy: Record<string, unknown> | undefined,
+  locale: AppLocale,
 ): string {
   const economyKind =
     typeof economy?.economyKind === "string" ? economy.economyKind : "";
-  if (economyKind === "basic_credit") return "Credit nehmen";
+  if (economyKind === "basic_credit")
+    return localeText(
+      locale,
+      "Credit nehmen",
+      "Gain a credit",
+      "Gagner un crédit",
+    );
   if (sourceTitle && economyKind === "pool_build")
-    return `${sourceTitle} laden`;
+    return localeText(
+      locale,
+      `${sourceTitle} laden`,
+      `Load ${sourceTitle}`,
+      `Charger ${sourceTitle}`,
+    );
   if (sourceTitle && economyKind === "pool_payout")
-    return `${sourceTitle} auszahlen`;
+    return localeText(
+      locale,
+      `${sourceTitle} auszahlen`,
+      `Collect credits from ${sourceTitle}`,
+      `Récupérer les crédits de ${sourceTitle}`,
+    );
   return rawLabel || actionType;
 }
 
 function aiTraceActionMetrics(
   economy: Record<string, unknown> | undefined,
+  locale: AppLocale,
 ): string[] {
   if (!economy) return [];
   const metrics: string[] = [];
@@ -729,15 +874,25 @@ function aiTraceActionMetrics(
   const storedCredits = numberField(economy, "storedCredits");
   const futurePoolAfter = numberField(economy, "futurePoolAfter");
   if (immediateGain !== undefined)
-    metrics.push(`jetzt ${formatSignedCredits(immediateGain)}`);
+    metrics.push(
+      `${localeText(locale, "jetzt", "now", "maintenant")} ${formatSignedCredits(immediateGain)}`,
+    );
   if (netCredits !== undefined && netCredits !== immediateGain)
-    metrics.push(`netto ${formatSignedCredits(netCredits)}`);
+    metrics.push(
+      `${localeText(locale, "netto", "net", "net")} ${formatSignedCredits(netCredits)}`,
+    );
   if (storedCredits !== undefined && storedCredits > 0)
-    metrics.push(`gespeichert ${storedCredits}`);
+    metrics.push(
+      `${localeText(locale, "gespeichert", "stored", "en réserve")} ${storedCredits}`,
+    );
   if (futurePoolAfter !== undefined)
-    metrics.push(`Pool nachher ${futurePoolAfter}`);
+    metrics.push(
+      `${localeText(locale, "Pool nachher", "pool afterwards", "réserve après")} ${futurePoolAfter}`,
+    );
   if (typeof economy.economyNeed === "string")
-    metrics.push(`Bedarf ${economy.economyNeed}`);
+    metrics.push(
+      `${localeText(locale, "Bedarf", "need", "besoin")} ${economy.economyNeed}`,
+    );
   return metrics;
 }
 
@@ -748,8 +903,12 @@ function aiTraceActionReason(value: unknown): string {
   );
 }
 
-function aiTraceExcludedActionReason(value: unknown): string {
-  if (!Array.isArray(value)) return "Ausgeschlossen";
+function aiTraceExcludedActionReason(
+  value: unknown,
+  locale: AppLocale,
+): string {
+  const excluded = localeText(locale, "Ausgeschlossen", "Excluded", "Exclue");
+  if (!Array.isArray(value)) return excluded;
   const readable = value.find(
     (entry): entry is string =>
       typeof entry === "string" && !entry.startsWith("semantic_excluded:"),
@@ -758,10 +917,10 @@ function aiTraceExcludedActionReason(value: unknown): string {
     (entry): entry is string =>
       typeof entry === "string" && entry.startsWith("semantic_excluded:"),
   );
-  if (readable) return `Ausgeschlossen · ${readable}`;
+  if (readable) return `${excluded} · ${readable}`;
   if (marker)
-    return `Ausgeschlossen · ${marker.slice("semantic_excluded:".length)}`;
-  return "Ausgeschlossen";
+    return `${excluded} · ${marker.slice("semantic_excluded:".length)}`;
+  return excluded;
 }
 
 function numberField(
