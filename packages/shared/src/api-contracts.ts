@@ -81,6 +81,8 @@ export type ApiSpectatorView = {
   stateVersion: number;
   /** Both hands are open only when two AIs play against each other. */
   openHands: boolean;
+  /** Increases on every accepted undo, independently of the game state. */
+  historyRevision: number;
   participantNames: Partial<Record<Side, string>>;
   aiSides: Side[];
   playerViews: Record<Side, PlayerView>;

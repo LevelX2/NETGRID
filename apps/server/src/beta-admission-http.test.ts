@@ -650,6 +650,9 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       });
       expect(practice.status).toBe(201);
       const { matchId } = await practice.json();
+      expect(
+        (await f.call(`/api/public/matches/${matchId}/spectator`, user)).status,
+      ).toBe(404);
       const visible = await heartbeat();
       expect(visible.players).toMatchObject([{ status: "waiting" }]);
       expect(

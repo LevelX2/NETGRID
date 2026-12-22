@@ -171,11 +171,13 @@ nicht nötig, weil die Sicht keinem Spieler etwas Neues verrät. Bei KI gegen KI
 zeigt die Sicht je Seite deren offene Hand, wie im Replay.
 
 Der Webclient fragt alle 1,5 Sekunden mit der zuletzt erhaltenen `version` nach
-und erhält ohne Änderung nur `unchanged`. Mit `after` nennt er ID und
-Zustandshash seines letzten Chronikereignisses (`spectatorEventCursor`) und
-erhält dann nur die folgenden Ereignisse (`onlyNewEvents`). Kennt der Server
-dieses Ereignis nicht mehr, etwa nach einer Zurücknahme, sendet er wieder den
-ganzen Ausschnitt. In einem verborgenen Tab ruht die
+und erhält ohne Änderung nur `unchanged`. Mit `after` nennt er die Revision
+der Chronik, ID und Zustandshash seines letzten Ereignisses
+(`spectatorEventCursor`). Bei Übereinstimmung erhält er nur die folgenden
+Ereignisse (`onlyNewEvents`), sonst den ganzen Ausschnitt. Jede bestätigte
+Rücknahme erhöht die gespeicherte `historyRevision`, weil eine andere Folge
+von Aktionen dieselbe Ereignisnummer und denselben Spielstand erreichen kann.
+In einem verborgenen Tab ruht die
 Abfrage. Der Server baut die Antwort je Revision einer Partie einmal für alle
 Zuschauer und lädt dafür keine früheren Spielstände. Nach dem Ende liefert er
 `ended`; die Ansicht behält die letzte Stellung und verweist auf das Replay.

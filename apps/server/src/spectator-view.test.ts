@@ -156,13 +156,14 @@ describe("spectator updates", () => {
   const event = (eventId: number, stateHashAfter: string) =>
     ({ eventId, stateHashAfter }) as PublicGameEvent;
   const view = {
+    historyRevision: 0,
     publicEvents: [event(1, "a"), event(2, "b"), event(3, "c")],
   } as ApiSpectatorView;
 
   it("sends only the events after the one a spectator holds", () => {
     const update = spectatorViewAfter(
       view,
-      spectatorEventCursor(event(2, "b")),
+      spectatorEventCursor(0, event(2, "b")),
     );
     expect(update.onlyNewEvents).toBe(true);
     expect(update.view.publicEvents).toEqual([event(3, "c")]);
@@ -170,9 +171,9 @@ describe("spectator updates", () => {
 
   it("sends everything after an undo, a long pause or to a new spectator", () => {
     for (const cursor of [
-      spectatorEventCursor(event(2, "undone")),
-      spectatorEventCursor(event(99, "z")),
-      spectatorEventCursor(undefined),
+      spectatorEventCursor(0, event(2, "undone")),
+      spectatorEventCursor(0, event(99, "z")),
+      spectatorEventCursor(0, undefined),
       null,
     ])
       expect(spectatorViewAfter(view, cursor)).toEqual({
@@ -208,6 +209,11 @@ describe("spectator events", () => {
       cardDefinitionId: 521,
       title: "Accessed card",
       aiDecisionDebug: { plan: "private" },
+      aiExplanation: "private reasoning",
+      aiReasonCode: "private strategy",
+      aiConfidence: 0.9,
+      aiFallbackUsed: true,
+      aiTimeoutUsed: true,
     },
   });
 

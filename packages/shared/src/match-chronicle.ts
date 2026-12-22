@@ -4,12 +4,12 @@ import type { MatchEventId, StateHash } from "./identifiers";
 
 export const SIDE_PAYLOAD_EVENT_TAIL_LIMIT = 80;
 
-/** Names the last event a spectator holds. After an undo an id can return, but
- * not together with the state hash it had before. */
+/** Different histories can reach the same state and event id after an undo. */
 export function spectatorEventCursor(
+  historyRevision: number,
   event: Pick<PublicGameEvent, "eventId" | "stateHashAfter"> | undefined,
 ): string {
-  return event ? `${event.eventId}.${event.stateHashAfter}` : "";
+  return event ? `${historyRevision}.${event.eventId}.${event.stateHashAfter}` : "";
 }
 
 export type MatchChronicleCursor = Pick<

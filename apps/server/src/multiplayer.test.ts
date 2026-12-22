@@ -6823,6 +6823,86 @@ describe("MVP 0.2 multiplayer service", () => {
     );
   });
 
+  it("replaces a spectator's chronicle after an accepted undo even if play has resumed", async () => {
+    const { service, matchId, corp, runner } =
+      await joinedMatch("spectator-undo");
+    const handle = createNetgridHttpServer(service);
+    const base = await listen(handle);
+    const watch = async (version = "", after = "") => {
+      const query = new URLSearchParams({ version, after });
+      const result = await fetch(
+        `${base}/api/public/matches/${matchId}/spectator?${query}`,
+      );
+      expect(result.status).toBe(200);
+      const response = (await result.json()) as ApiSpectatorResponse;
+      if (response.status !== "active") throw new Error(response.status);
+      return response;
+    };
+    const play = (type: LegalAction["type"], key: string) =>
+      submit(service, matchId, corp, (action) => action.type === type, key);
+    try {
+      await play("mandatory_draw", "mandatory");
+      const initial = await watch();
+      const credit = await play("gain_credit", "credit");
+      const draw = await play("draw_card", "draw");
+      const delta = await watch(
+        initial.version,
+        spectatorEventCursor(
+          initial.view.historyRevision,
+          initial.view.publicEvents.at(-1),
+        ),
+      );
+      expect(delta.onlyNewEvents).toBe(true);
+      expect(delta.view.publicEvents.map((e) => e.type)).toEqual([
+        "gain_credit",
+        "draw_card",
+      ]);
+      const cursor = spectatorEventCursor(
+        delta.view.historyRevision,
+        delta.view.publicEvents.at(-1),
+      );
+      const undo = await service.requestUndo({
+        matchId,
+        side: "corp",
+        sessionToken: corp.sessionToken,
+        clientKnownMatchVersion: draw.actorPayload.matchVersion,
+        targetEventId: credit.publicEvent!.eventId,
+      });
+      if (!undo.ok || !undo.undoRequest)
+        throw new Error("Missing undo request");
+      const accepted = await service.acceptUndo({
+        matchId,
+        side: "runner",
+        sessionToken: runner.sessionToken,
+        undoRequestId: undo.undoRequest.undoRequestId,
+      });
+      expect(accepted.ok).toBe(true);
+      const restored = await watch(delta.version, cursor);
+      expect(restored.onlyNewEvents).toBe(false);
+      expect(restored.view.publicEvents).toEqual(initial.view.publicEvents);
+
+      // A second viewer missed the rewind. Reversing the actions can lead
+      // to the very same position and event number via a different history.
+      await play("draw_card", "replayed-draw");
+      const replayed = await play("gain_credit", "replayed-credit");
+      expect(replayed.publicEvent!.eventId).toBe(draw.publicEvent!.eventId);
+      expect(replayed.publicEvent!.stateHashAfter).toBe(
+        draw.publicEvent!.stateHashAfter,
+      );
+      const resumed = await watch(delta.version, cursor);
+      expect(resumed.onlyNewEvents).toBe(false);
+      expect(resumed.view.publicEvents).toEqual(
+        (await watch()).view.publicEvents,
+      );
+      expect(resumed.view.publicEvents.slice(-2).map((e) => e.type)).toEqual([
+        "draw_card",
+        "gain_credit",
+      ]);
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("exposes only the safe public projection for active public spectators", async () => {
     const storage = new InMemoryMatchStorage();
     const service = new MultiplayerService(storage, {
@@ -6891,8 +6971,9 @@ describe("MVP 0.2 multiplayer service", () => {
       });
       const last = spectator.view.publicEvents.at(-1);
       expect(last).toBeDefined();
+      const after = spectatorEventCursor(spectator.view.historyRevision, last);
       const following = await fetch(
-        `${baseUrl}/api/public/matches/${publicMatch.matchId}/spectator?${new URLSearchParams({ after: spectatorEventCursor(last) })}`,
+        `${baseUrl}/api/public/matches/${publicMatch.matchId}/spectator?${new URLSearchParams({ after })}`,
       );
       expect(await following.json()).toMatchObject({
         status: "active",
