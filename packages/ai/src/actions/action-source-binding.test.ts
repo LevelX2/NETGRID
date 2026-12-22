@@ -31,7 +31,7 @@ describe("applyCardActionSourceBinding", () => {
       366,
       capabilityKey("store_credits"),
     );
-    const canonical: LegalAction = {
+    const canonical = {
       ...action("activated_card_ability"),
       source: "source",
       payload: {
@@ -43,7 +43,7 @@ describe("applyCardActionSourceBinding", () => {
         sourceCardInstanceId: "source",
         sourceAbilityId: abilityId,
       },
-    };
+    } satisfies LegalAction;
     expect(
       applyCardActionSourceBinding(candidate(), canonical, [], undefined),
     ).toMatchObject({
