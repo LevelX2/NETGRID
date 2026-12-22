@@ -1905,7 +1905,7 @@ stoppt die aktivierte Data Wall den vorbereiteten Dwarf nicht. Dass die
 freie Runner-KI F&E nach dem Einbau meidet, ist für sich genommen kein
 Beweis für einen Stopp.
 
-Die [Bestandsrechnung](../../../scripts/lib/corp-linear-rd-window.mts)
+Die [Bestandsrechnung](../../../packages/ai/src/corp/defense/rd-point-window.ts)
 zählt, wie viele Auswahlen ohne Zurücklegen die fehlenden Punkte erreichen.
 Sie nimmt gleich wahrscheinliche Reihenfolgen an und verwendet nur die
 abgeglichene eigene Kartenmenge und den bekannten Zugriffsrahmen. Die
@@ -1939,14 +1939,58 @@ erreichbaren Drei-Punkte-Agenden gewinnt der freie Runner, mit denselben
 Agenden weiter unten die Corp. Die Wahl der Corp vor dem Zugriff muss
 in beiden Fällen dieselbe bleiben.
 
-Im [Vergleich](../../../scripts/lib/corp-linear-score-race.test.mts) sind
-HQ-Pass und Diebstahl vorgegeben. Nach demselben Pflichtziehen werden freie
-Wahl, Wertung zuerst und F&E-Einbau zuerst verglichen. In den letzten
-beiden Varianten ist nur die erste Corp-Hauptphase vorgegeben. Ab dem
-Runner-Zug entscheiden beide Seiten frei. Separate Gegenproben legen
-die Vorbereitung und das Angriffsziel fest und lassen Aktivierung und
-Begegnung frei. Der Horizont endet spätestens nach der zweiten
-Corp-Hauptphase. Eine dann offene Partie zählt als offen.
+### Forschung und Entwicklung gegen einen Sieg im Folgezug
+
+Der [Simulatorvergleich](corp-plan-contracts.md#forschung-und-entwicklung-oder-wertung)
+stellt zwei Fragen. Kann die Corp durch einen bezahlbaren Stopp einen
+entscheidenden Zugriff verhindern und trotzdem bis zum nächsten Zug
+werten? Verliert sie durch den Einbau den eigenen Sieg im nächsten Zug?
+
+Für einen erfolgreichen Zugriff enthalten `H` von `N` gleich wahrscheinlichen
+Kartenauswahlen genug gedruckte Punkte. Ein eigener Sieg bis zum zweiten
+Corp-Zug zählt im Versuch +1, eine Niederlage −1, eine offene Partie 0.
+Die Differenz zugunsten der sofortigen Wertung wird ohne Rundung berechnet.
+
+```text
+Vorsprung Wertung = Siegtermin × (N − H) − wirksamer Schutz × H
+```
+
+Beide Faktoren sind 0 oder 1. Der Siegtermin zählt nur, wenn der ICE-Klick
+diesen Termin kostet. Der Schutz zählt nur für einen bezahlbaren Stopp
+bei geschütztem Außenfort und rechtzeitig nachholbarer Wertung. Ein
+positives Ergebnis spricht für die Wertung, ein negatives für den Einbau.
+Bei null bleibt die bisherige Wahl. Bei zwei nachgewiesenen Vorteilen
+liegt der Gleichstand bei der Hälfte der Auswahlen. Diese Gewichtung ist
+eine Versuchshypothese. Sie schätzt weder die Häufigkeit eines Runs noch
+die Gewinnchance einer offenen Stellung.
+
+| Freie Entscheidung | Ergebnis bis zum zweiten Corp-Zug |
+| --- | --- |
+| Geschützte Marine, fünf oder sechs Runnerpunkte, kein passender Brecher | Der Vergleich zieht den Einbau vor. In drei Paaren verhindert er die drei frühen Niederlagen bei vorne liegender Agenda. Marine wird in allen sechs Stellungen gewertet. |
+| Sichtbarer Dwarf gegen Data Wall | Der vorbereitete Runner kann das ICE passieren. Der Einbau erhält keinen sicheren Schutzwert. Die reguläre Wahl bleibt bestehen. |
+| Hostile Takeover finanziert die Siegwertung | In vier Paaren wählt die Corp die frühe Auszahlung. Viermal gewinnt sie im zweiten Zug, viermal gewinnt der Runner vorher. Mit Einbau zuerst blieben alle acht Stellungen offen. |
+
+Im Beispiel mit 20 von 703 Paaren beträgt der Vorsprung der Wertung
+`683 − 20 = 663`. Die absichtlich gewählten vorderen und hinteren
+Kartenlagen sind Gegenproben. Sie bilden diese Häufigkeit nicht ab.
+
+Im [Versuch](../../../scripts/lib/corp-linear-score-race.test.mts) sind
+HQ-Pass und Diebstahl vorgegeben. Nach demselben Pflichtziehen entscheiden
+reguläre KI, Beobachtung und Vergleich frei. Zwei weitere Wege schreiben
+nur den ersten Corp-Zug vor. Separate Gegenproben geben dem Runner
+Vorbereitung und Angriffsziel vor und lassen Aktivierung und Begegnung
+frei. In den 13 Paaren blieben erste Auswahl und Rechnung beim Tausch
+der verdeckten Reihenfolge gleich. Die Beobachtung reproduzierte in allen
+26 Stellungen den regulären Endhash. Der Horizont endet spätestens nach
+der zweiten Corp-Hauptphase.
+
+**Wiederholte Zugriffe.** Ohne Änderung der Kartenreihenfolge zeigte
+der zweite Run in der Gegenprobe wieder dieselben Karten. Nach dem
+Diebstahl der obersten Agenda erreichte der Runner mit R&D Interface
+eine schon gesehene und eine neue Karte. Die neue Agenda brachte den
+siebten Punkt. Die nächste Rechnung muss Entnahmen, verbleibende Klicks
+und tatsächlich neue Karten berücksichtigen. Sie darf die Chance des
+ersten Runs nicht einfach zweimal ansetzen.
 
 ```powershell
 node --import tsx --test scripts/lib/corp-linear-rez.test.mts

@@ -1,6 +1,6 @@
 # Lernende Corporation – Entscheidungen und nächste Schritte
 
-Stand 21.12.2026 · Phase 1 ausgewertet · Schritt 2 im Simulator erprobt
+Stand 22.12.2026 · Phase 1 ausgewertet · Schritt 2 im Simulator erprobt
 
 **Ziel ist eine gemeinsame Wahl zwischen ausführbaren Plänen.** Die
 [zehn Planmodule](corp-linear-evaluation.md) liefern dafür unterschiedliche
@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Die [F&E-Gegenprobe](corp-decision-diagnostics.md#wann-der-schutz-von-forschung-und-entwicklung-vorgeht) zeigt, wo die Prioritäten die Wahl festlegen. Im Simulator vor der Bindung prüfen, ob der Runner die wartende Agenda tatsächlich erreichen kann und ob das bezahlbare ICE den Zugriff auf F&E verhindert. Dann beide Folgen bis zum nächsten eigenen Siegtermin vergleichen. Eine sofortige Siegwertung bleibt vorrangig. Der unabhängige Testsatz bleibt geschlossen. |
+| Was steht jetzt an? | Der [Vergleich von F&E-Schutz und Wertung](corp-decision-diagnostics.md#forschung-und-entwicklung-gegen-einen-sieg-im-folgezug) berücksichtigt finanzierbares ICE, das wartende Fort und einen möglichen eigenen Sieg im Folgezug. Als Nächstes an frischen Entwicklungsstellungen prüfen, wann der Runner sein Ziel wechselt oder durch einen zweiten Run neue Karten sieht. Bei teurem ICE den Geldklick vor der Aktivierung mit der weiteren Entwicklung vergleichen. Der unabhängige Testsatz bleibt geschlossen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
