@@ -95,7 +95,10 @@ export function runnerCoveredRunQuotaRemovalActionIds(
   const own = input.playerView.own;
   if (
     !context ||
-    own.gripOrHq.length < context.rule.damageAmount ||
+    !(
+      context.quota.runsThisTurn >= context.quota.markers ||
+      own.gripOrHq.length >= context.rule.damageAmount
+    ) ||
     !hasOrdinaryBufferOrRun(input)
   )
     return [];

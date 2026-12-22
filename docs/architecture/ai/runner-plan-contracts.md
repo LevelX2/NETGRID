@@ -4534,6 +4534,9 @@ Klickpreis gebundenes Entfernen auch dann, wenn es nicht zur Auswahl kommt.
 Ist der bekannte Quota-Schaden mit dem sichtbaren Grip überlebbar und ein
 reguläres Ziehen oder ein Run angeboten, bleibt der irreversible
 Programmtrash unabhängig von der verbleibenden Klickzahl zurückgestellt.
+Eine durch einen tatsächlichen Run bereits erfüllte aktuelle Quote erzeugt
+am Zugende keinen Schadensbedarf, auch bei leerem Grip. Die native Prüfung
+verfolgt diesen Fall vom Runversuch bis zum schadensfreien Engine-Zugende.
 Das gilt auch bei verbliebenen Tags ohne
 angebotene oder gebunden finanzierbare Tag-Entfernung. Die bestehende
 letale Rettung bei leerem Grip ohne solche Angebote bleibt weiterhin eine

@@ -15,6 +15,7 @@ import {
 import { removeFromAllZones } from "../../../../engine/src/game/state/zone-mutation";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { runnerCoveredRunQuotaRemovalActionIds } from "../../runner/defense-recovery/run-quota-removal";
+import { finishRun } from "../../../../../tests/cards/microtech-license/fixture";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 
 function nativeChoice(state: GameState, side: Side) {
@@ -195,3 +196,37 @@ it.each([
     ).not.toContain(removal.actionId);
   },
 );
+
+it("keeps programs with an empty Grip after a native run has met the current quota", () => {
+  const f = netPsychosisFixture({ copies: 1, seed: "net-psychosis-quota-met" });
+  let state = finishQuotaTurn(playNetPsychosis(f.state, f.sources[0]!), "corp");
+  state.runner.tags = 0;
+  state = finishRun(state, "hq");
+  expect(state.runnerTurnFlags?.runAttemptsThisTurn).toBe(1);
+  emptyRunnerPile(state, state.runner.grip);
+  expect(state.runner.grip).toHaveLength(0);
+  const native = nativeChoice(state, "runner");
+  expect(native.input.playerView.own.runnerRunQuota).toMatchObject({
+    markers: 1,
+    runsThisTurn: 1,
+  });
+  const removals = native.input.legalActions.filter(
+    (a) => a.payload?.runnerAbility === "remove_runner_run_quota",
+  );
+  expect(removals.length).toBeGreaterThan(0);
+  for (const action of removals) {
+    expect(runnerCoveredRunQuotaRemovalActionIds(native.input)).toContain(
+      action.actionId,
+    );
+    expect(native.action.actionId).not.toBe(action.actionId);
+  }
+  const after = execute(state, native.action);
+  expect(after.runner.rig.programs).toEqual(state.runner.rig.programs);
+  expect(after.winner).toBeNull();
+  verifyReplay(state, after);
+  // The actual Engine deadline confirms zero quota damage despite zero Grip.
+  const ended = finishQuotaTurn(state, "runner");
+  expect(ended.winner).toBeNull();
+  expect(ended.runner.rig.programs).toEqual(state.runner.rig.programs);
+  verifyReplay(state, ended);
+});
