@@ -1,3 +1,4 @@
+import { coverageSupportActionIds } from "../rig-coverage/coverage-support";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   applyAction,
@@ -96,6 +97,7 @@ function decide(state: GameState) {
     action,
     after: result.state,
     exclusions,
+    candidates,
     candidate: candidates.find((c) => c.actionId === d.actionId)!,
   };
 }
@@ -112,67 +114,103 @@ function secondHardware(state: GameState) {
   return card.instanceId;
 }
 describe("Economy owns an installed-hardware play cost", () => {
-  it("chooses the depleted spare hardware as a real funded plan head and executes it", () => {
-    const f = stillWorthSomethingFixture();
-    f.state.cardInstances[f.target]!.counters = { bit: 0 };
-    const retained = secondHardware(f.state);
-    // Closed centrals and a full hand give immediate liquidity a concrete purpose.
-    for (const server of f.state.corp.servers) {
-      const ice = Object.values(f.state.cardInstances).find(
-        (c) => c.definitionId === 491 && c.zone.zone !== "serverIce",
-      )!;
-      removeEverywhere(f.state, ice.instanceId);
-      server.ice.push(ice.instanceId);
-      ice.zone = { side: "corp", zone: "serverIce", serverId: server.id };
-      ice.faceup = ice.rezzed = true;
-    }
-    while (f.state.runner.grip.length < 5) {
-      const id = f.state.runner.stack.find(
-        (id) => f.state.cardInstances[id]!.definitionId === 731,
-      )!;
-      removeEverywhere(f.state, id);
-      f.state.runner.grip.push(id);
-      f.state.cardInstances[id]!.zone = { side: "runner", zone: "grip" };
-    }
-    const d = decide(f.state);
-    expect(d.action, JSON.stringify(d.exclusions)).toMatchObject({
-      type: "play_event",
-      source: f.source,
-      payload: { onPlayTrashCardId: f.target },
-    });
-    expect(d.candidate.costProfile.additionalCosts).toContain(
-      "trashInstalledCardId",
-    );
-    expect(d.candidate.functionalEffects).toContainEqual(
-      expect.objectContaining({
-        kind: "hardware_trash",
-        scope: "hardware",
-        target: "installed_card_trash_cost",
-        amount: 1,
-      }),
-    );
-    const plan = d.decision.decisionDebug?.planFirstDecision;
-    expect(plan?.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
-    expect(
-      d.exclusions.find((e) => e.id === d.action.actionId)?.exclusion,
-    ).toBeUndefined();
-    expect(
-      plan?.turnPlanning?.heads.some(
-        (h) =>
-          h.actionId === d.action.actionId &&
-          h.witnessValid &&
-          h.selectedInLine,
-      ),
-    ).toBe(true);
-    expect(plan?.route?.actionId).toBe(d.action.actionId);
-    expect(plan?.route?.stateVersion).toBe(f.state.stateVersion);
-    expect(d.after.runner.credits).toBe(4);
-    expect(d.after.runner.clicks).toBe(3);
-    expect(d.after.runner.rig.hardware).toEqual([retained]);
-    expect(d.after.runner.heap).toEqual(
-      expect.arrayContaining([f.source, f.target]),
-    );
-  });
+  it.each([0, 3])(
+    "checks installed hardware stock before a real Coverage draw: %i",
+    (stock) => {
+      const f = stillWorthSomethingFixture();
+      f.state.cardInstances[f.target]!.counters = { bit: stock };
+      const retained = secondHardware(f.state);
+      // Closed centrals and a full hand give immediate liquidity a concrete purpose.
+      for (const server of f.state.corp.servers) {
+        const ice = Object.values(f.state.cardInstances).find(
+          (c) => c.definitionId === 491 && c.zone.zone !== "serverIce",
+        )!;
+        removeEverywhere(f.state, ice.instanceId);
+        server.ice.push(ice.instanceId);
+        ice.zone = { side: "corp", zone: "serverIce", serverId: server.id };
+        ice.faceup = ice.rezzed = true;
+      }
+      while (f.state.runner.grip.length < 5) {
+        const id = f.state.runner.stack.find(
+          (id) => f.state.cardInstances[id]!.definitionId === 731,
+        )!;
+        removeEverywhere(f.state, id);
+        f.state.runner.grip.push(id);
+        f.state.cardInstances[id]!.zone = { side: "runner", zone: "grip" };
+      }
+      const d = decide(f.state);
+      const sales = new Set(
+        d.input.legalActions
+          .filter((a) => a.type === "play_event" && a.source === f.source)
+          .map((a) => a.actionId),
+      );
+      expect(sales.size).toBe(2);
+      const coverage = coverageSupportActionIds(
+        d.input,
+        d.candidates,
+        d.input.ownDeckCapabilities!,
+        "breaker_code_gate",
+        { deckHasStackAnswerOverride: true },
+      );
+      const offeredSales = coverage.drawForAnswerActionIds.filter((id) =>
+        sales.has(id),
+      );
+      if (stock > 0) {
+        expect(offeredSales).toEqual([]);
+        expect(
+          d.exclusions
+            .filter((e) => sales.has(e.id))
+            .every(
+              (e) =>
+                e.exclusion === "runner_liquidation_retains_useful_hardware",
+            ),
+        ).toBe(true);
+        expect(d.action.source).not.toBe(f.source);
+        expect(d.after.runner.rig.hardware).toEqual(
+          expect.arrayContaining([retained, f.target]),
+        );
+        return;
+      }
+      expect(offeredSales).toEqual([d.action.actionId]);
+      expect(d.action, JSON.stringify(d.exclusions)).toMatchObject({
+        type: "play_event",
+        source: f.source,
+        payload: { onPlayTrashCardId: f.target },
+      });
+      expect(d.candidate.costProfile.additionalCosts).toContain(
+        "trashInstalledCardId",
+      );
+      expect(d.candidate.functionalEffects).toContainEqual(
+        expect.objectContaining({
+          kind: "hardware_trash",
+          scope: "hardware",
+          target: "installed_card_trash_cost",
+          amount: 1,
+        }),
+      );
+      const plan = d.decision.decisionDebug?.planFirstDecision;
+      expect(plan?.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
+      expect(
+        d.exclusions.find((e) => e.id === d.action.actionId)?.exclusion,
+      ).toBeUndefined();
+      expect(
+        plan?.turnPlanning?.heads.some(
+          (h) =>
+            h.actionId === d.action.actionId &&
+            h.witnessValid &&
+            h.selectedInLine,
+        ),
+      ).toBe(true);
+      expect(plan?.route?.actionId).toBe(d.action.actionId);
+      expect(plan?.route?.stateVersion).toBe(f.state.stateVersion);
+      expect(d.after.runner.credits).toBe(4);
+      expect(d.after.runner.clicks).toBe(3);
+      expect(d.after.runner.rig.hardware).toEqual([retained]);
+      expect(d.after.runner.heap).toEqual(
+        expect.arrayContaining([f.source, f.target]),
+      );
+    },
+  );
   it.each(["credit-stock", "needed-memory"] as const)(
     "declines the legal sale when hardware retains %s value",
     (kind) => {

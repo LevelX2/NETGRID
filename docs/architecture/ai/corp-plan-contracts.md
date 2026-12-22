@@ -2962,6 +2962,18 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+### Explizit unbekannte Wirkung einer Rez-Sortenwahl
+
+Eine aktuell gebundene, ausdrücklich unvollständige Post-Rez-Quote für
+eine alternative ICE-Sorte ist kein gerezztes ICE mit gedruckten
+Ersatzfakten. Bei einem Rig mit bedingter Brecherstärke bleibt dieser
+Nachhervergleich unbekannt. Exakt an die aktuelle Rez-Aktion gebundene
+Zugriffs- und Ressourcennachweise bleiben unabhängig nutzbar; eine andere
+Sorte darf den allgemeinen Basisnachweis nicht übernehmen. Fehlende,
+fremde oder veraltete Bindungen bleiben strenge Fehler. Die nativen
+Rez-Varianten und ihre Known-/Unknown-Gegenfälle liegen in
+`runtime/corp-exact-ice-rez-route.test.ts`.
+
 ### Gemeinsames Budget für zwei Zentralen
 
 Bei freier P3-Deckung der noch leeren Zentrale ohne eigenen Druck kann

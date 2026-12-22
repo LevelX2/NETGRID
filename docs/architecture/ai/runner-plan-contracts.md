@@ -1914,6 +1914,18 @@ entscheidet der zuständige Angriffsplan anhand der aktuellen Angebote.
 `installed-role-path.native.test.ts` prüft diese Grenze einschließlich
 knapper Mittel und einer bereits ausreichenden Einmalantwort.
 
+Eine bereits gewählte Ziehaktion für eine konkrete Coverage-Antwort behält
+ihren Coverage-Root und Executor im nachfolgenden Zahlungsfenster. Nur der
+exakt gebundene Ziehschritt mit aktueller Quelle, Rolle, Phase und
+LegalAction wird neu materialisiert; alte Suchoptionen werden nicht
+übernommen. Coverage prüft installierte Hardware als Aktionspreis bereits
+bei der Aufnahme einer Ziehroute über die gemeinsame Economy-Bewertung.
+Eine nützliche Ziehwirkung überstimmt keinen dort abgelehnten Verkauf.
+Die Startzugreihenfolge erkennt Territoriumsunterhalt und private
+F&E-Einsicht an ihren kanonischen Effekten. Garantiertes Einkommen bleibt
+vorrangig; die Einsicht darf vor der optionalen Unterhaltswahl liegen,
+ohne verdeckte Karten oder eine spätere Mischreaktion vorwegzunehmen.
+
 Coverage-Finanzierung verlangt denselben garantierten, sofortigen und
 allgemein verwendbaren Nettoertrag wie die gemeinsame Funding-Zulassung.
 Bedingte Erträge, Bankentnahmen und zweckgebundene Vorräte erzeugen keinen
