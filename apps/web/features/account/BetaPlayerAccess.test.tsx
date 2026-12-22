@@ -45,6 +45,7 @@ function present(
           initiallyLost: options.lost ?? false,
           seatBlocked: true,
           newMatchBlocked: true,
+          aiVsAiOpen: true,
           send: vi.fn(),
         }}
       />

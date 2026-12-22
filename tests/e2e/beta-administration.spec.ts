@@ -53,6 +53,7 @@ function fixture(): BetaAdminSnapshot {
       registrationOpen: true,
       admissionOpen: true,
       newMatchesOpen: true,
+      aiVsAiOpen: true,
       maintenance: "off",
       announcement: null,
       disconnectGraceMs: 300000,

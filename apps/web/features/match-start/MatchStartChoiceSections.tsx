@@ -87,8 +87,15 @@ function MatchStartChoice({
   );
 }
 
+const PLAY_MODES: readonly PlayMode[] = [
+  "human_vs_human",
+  "human_vs_ai",
+  "ai_vs_ai",
+];
+
 export function MatchStartChoiceSections({
   practice = false,
+  aiVsAiOpen = true,
   rulesFormatId,
   onRulesFormat,
   playMode,
@@ -105,6 +112,7 @@ export function MatchStartChoiceSections({
   onRulesFormat(format: RulesFormatId): void;
   playMode: PlayMode;
   practice?: boolean;
+  aiVsAiOpen?: boolean;
   matchFormat: MatchFormatSelection;
   seriesGamesPlanned: MatchStartSeriesGames;
   matchCardPool: MatchCardPoolSelection;
@@ -143,7 +151,7 @@ export function MatchStartChoiceSections({
         <section className="matchStartSection" aria-label={t("playModeTitle")}>
           <p className="eyebrow">{t("playModeTitle")}</p>
           <div className="matchStartChoices">
-            {(["human_vs_human", "human_vs_ai", "ai_vs_ai"] as PlayMode[]).map(
+            {PLAY_MODES.filter((mode) => aiVsAiOpen || mode !== "ai_vs_ai").map(
               (option) => {
                 const Icon =
                   option === "human_vs_human"

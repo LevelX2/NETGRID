@@ -275,6 +275,26 @@ describe("internet beta player admission policy", () => {
     expect(beta.resumeMatch("a", "practice", "ai")).toBe(true);
   });
 
+  it("keeps AI-vs-AI games allowed for snapshots without that setting", () => {
+    const { beta } = fixture({ newMatchesOpen: false });
+    const snapshot = beta.snapshot();
+    const { aiVsAiOpen: _, ...settings } = snapshot.settings;
+    const restored = new BetaPlayerAdmission({
+      snapshot: { ...snapshot, settings: settings as BetaAdmissionSettings },
+    });
+    expect(restored.settings()).toMatchObject({
+      newMatchesOpen: false,
+      aiVsAiOpen: true,
+    });
+    restored.configure({ aiVsAiOpen: false });
+    expect(
+      new BetaPlayerAdmission({ snapshot: restored.snapshot() }).capacity(),
+    ).toMatchObject({ newMatchesOpen: false, aiVsAiOpen: false });
+    expect(() =>
+      restored.configure({ aiVsAiOpen: "false" as unknown as boolean }),
+    ).toThrow(RangeError);
+  });
+
   it("claims both human players atomically and exempts their ongoing match from inactivity", () => {
     const { beta, advance } = fixture();
     enter(beta, "player-one");
