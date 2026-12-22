@@ -10,6 +10,8 @@ export interface BetaAdmissionSettings {
   admissionOpen: boolean;
   newMatchesOpen: boolean;
   aiVsAiOpen: boolean;
+  /** Running games with an AI opponent across all seats; null means unlimited. */
+  aiMatchLimit: number | null;
   maintenance: BetaMaintenance;
   disconnectGraceMs: number;
   offerMs: number;
@@ -28,6 +30,7 @@ export const DEFAULT_BETA_ADMISSION_SETTINGS: Readonly<BetaAdmissionSettings> =
     admissionOpen: true,
     newMatchesOpen: true,
     aiVsAiOpen: true,
+    aiMatchLimit: null,
     maintenance: "off",
     disconnectGraceMs: 5 * minute,
     offerMs: 90_000,
@@ -73,6 +76,8 @@ export interface BetaCapacity {
   admissionOpen: boolean;
   newMatchesOpen: boolean;
   aiVsAiOpen: boolean;
+  aiMatchLimit: number | null;
+  aiMatchesInUse: number;
   maintenance: BetaMaintenance;
 }
 
@@ -106,6 +111,9 @@ export function validateBetaAdmissionSettings(
   if (
     !Number.isSafeInteger(settings.limit) ||
     settings.limit < 0 ||
+    (settings.aiMatchLimit !== null &&
+      (!Number.isSafeInteger(settings.aiMatchLimit) ||
+        settings.aiMatchLimit < 0)) ||
     typeof settings.registrationOpen !== "boolean" ||
     typeof settings.selfRegistrationOpen !== "boolean" ||
     typeof settings.admissionOpen !== "boolean" ||
@@ -141,6 +149,7 @@ export class BetaPlayerAdmission {
   private policy: BetaAdmissionSettings;
   private sequence = 0;
   private readonly rows = new Map<string, LiveRow>();
+  private readonly startingAiMatches = new Set<string>();
   private readonly now: () => number;
   private lastNow = 0;
 
@@ -153,6 +162,7 @@ export class BetaPlayerAdmission {
     this.policy = Object.assign(
       {
         aiVsAiOpen: DEFAULT_BETA_ADMISSION_SETTINGS.aiVsAiOpen,
+        aiMatchLimit: DEFAULT_BETA_ADMISSION_SETTINGS.aiMatchLimit,
         selfRegistrationOpen: false,
       },
       saved ? saved.settings : DEFAULT_BETA_ADMISSION_SETTINGS,
@@ -399,6 +409,23 @@ export class BetaPlayerAdmission {
     }
   }
 
+  /**
+   * Claims one place under the AI match limit while a new match is created.
+   * Creation is asynchronous, so checking alone would let two accounts share
+   * the last place. The caller holds the account operation lock and must
+   * release the claim afterwards; beginMatch then keeps the place. Resumed
+   * games and running series do not need a claim.
+   */
+  reserveAiMatch(accountId: string): (() => void) | undefined {
+    this.tick();
+    const { aiMatchLimit } = this.policy;
+    const inUse = this.accountsUsingAi();
+    inUse.delete(accountId);
+    if (aiMatchLimit !== null && inUse.size >= aiMatchLimit) return undefined;
+    this.startingAiMatches.add(accountId);
+    return () => this.startingAiMatches.delete(accountId);
+  }
+
   beginMatch(accountId: string, matchId: string, kind: BetaMatchKind): boolean {
     return this.beginMatches([accountId], matchId, kind);
   }
@@ -611,6 +638,15 @@ export class BetaPlayerAdmission {
     return limit - occupied - offered;
   }
 
+  // An abandoned game stays active in storage. It only counts while its player
+  // still holds a seat, otherwise such games would block the limit for good.
+  private accountsUsingAi(): Set<string> {
+    const accounts = new Set(this.startingAiMatches);
+    for (const row of this.rows.values())
+      if (row.seat && row.match?.kind === "ai") accounts.add(row.accountId);
+    return accounts;
+  }
+
   private capacityWithoutTick(): BetaCapacity {
     let occupied = 0,
       offered = 0,
@@ -631,6 +667,8 @@ export class BetaPlayerAdmission {
       admissionOpen: this.canAdmit(),
       newMatchesOpen: this.policy.newMatchesOpen && maintenance === "off",
       aiVsAiOpen: this.policy.aiVsAiOpen,
+      aiMatchLimit: this.policy.aiMatchLimit,
+      aiMatchesInUse: this.accountsUsingAi().size,
     };
   }
 

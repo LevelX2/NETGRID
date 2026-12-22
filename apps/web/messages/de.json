@@ -1,5 +1,15 @@
 {
   "BetaAdministration": {
+    "releaseChannel": {
+      "title": "Kennzeichnung in der Kopfzeile",
+      "label": "Angezeigter Stand",
+      "automatic": "Automatisch über GitHub ({channel})",
+      "unknown": "noch nicht ermittelt",
+      "stable": "Stabil",
+      "beta": "Beta",
+      "development": "Entwicklungsstand",
+      "help": "Der Server prüft regelmäßig, ob genau dieser Build bei GitHub als stabile Version oder Beta veröffentlicht ist. Sonst gilt er als Entwicklungsstand. Eine Auswahl von Hand gilt sofort und nur für den laufenden Build. Nach dem nächsten Update zählt wieder GitHub."
+    },
     "controlView": {
       "confirmed": "Vom Server bestätigte Einstellungen",
       "confirmedHelp": "Die Schalter zeigen die gespeicherte Konfiguration. Der Wartungsmodus kann Spielzugang und Partiestart zusätzlich einschränken.",
@@ -54,10 +64,12 @@
     "utilization": "Serverauslastung",
     "serverControls": "Serversteuerung",
     "settingsHelp": "Eine niedrigere Kapazität entzieht bereits vergebenen Plätzen nicht ihren Zugang. Die Registrierung ist unabhängig von der Anzahl freier Plätze.",
+    "aiMatchLimitHelp": "Höchstzahl laufender Partien mit KI, einschließlich KI gegen KI. Leer bedeutet unbegrenzt, 0 erlaubt keine neuen. Laufende Partien, begonnene Serien und die Rückkehr in eine Partie bleiben immer möglich.",
+    "aiMatchLimitUnlimited": "Unbegrenzt",
     "accessControls": "Zutritt und Betrieb",
     "maintenance": "Wartungsmodus",
     "timers": "Fristen in Sekunden",
-    "invalidSettings": "Die Kapazität darf nicht negativ sein. Die Fristen müssen positiv sein und die Warnung muss vor dem jeweiligen Ablauf liegen.",
+    "invalidSettings": "Spielerplätze und KI-Partien müssen ganze Zahlen ab 0 sein. Die Fristen müssen positiv sein und die Warnung muss vor dem jeweiligen Ablauf liegen.",
     "saveSettings": "Einstellungen speichern",
     "players": "Spielerkonten",
     "search": "Suchen",
@@ -76,6 +88,7 @@
       "admissionOpen": "Spielzutritt zulassen",
       "newMatchesOpen": "Neue Partien zulassen",
       "aiVsAiOpen": "KI gegen KI zulassen",
+      "aiMatchLimit": "Gleichzeitige KI-Partien",
       "disconnectGraceMs": "Platzreservierung nach Trennung",
       "offerMs": "Platzangebot",
       "menuWarningMs": "Menü: Warnung nach",
@@ -98,6 +111,7 @@
       "playing": "Spielende Konten",
       "waiting": "Wartende Konten",
       "aiMatches": "Laufende KI-Partien",
+      "aiMatchesInUse": "Davon auf die KI-Grenze angerechnet",
       "humanMatches": "Laufende Partien zwischen Menschen"
     },
     "metrics": {
@@ -645,7 +659,11 @@
   },
   "AppShell": {
     "runtimeStatus": {
-      "beta": "Geschlossene Beta",
+      "releaseChannel": {
+        "stable": "Stabil",
+        "beta": "Beta",
+        "development": "Entwicklungsstand"
+      },
       "watch": "Watch",
       "watchTitle": "Server-Watch ist aktiv; Backend-Änderungen werden automatisch neu geladen.",
       "localChanges": "lokal geändert",
@@ -1475,6 +1493,7 @@
       "joining": "Beitritt läuft …"
     },
     "host": {
+      "aiMatchesFull": "Alle Plätze für KI-Partien sind gerade belegt. Sobald einer frei wird, kannst du hier starten.",
       "creating": "Partie wird vorbereitet …",
       "observerProfile": "Beobachterprofil",
       "playerProfile": "Spielerprofil",
@@ -4913,6 +4932,7 @@
     "aiInvalidAction": "Die KI konnte ihre gewählte Aktion nicht ausführen.",
     "aiDeckInvalid": "Das KI-Deck ist für dieses Match nicht gültig.",
     "aiForfeitForbidden": "Eine KI-Seite kann über diese Session nicht aufgeben.",
+    "aiMatchLimitReached": "Gerade laufen so viele KI-Partien, wie der Server zulässt. Bitte versuche es später noch einmal.",
     "aiNoAction": "Die KI konnte aktuell keine Aktion ausführen.",
     "aiNotActive": "Aktuell ist keine KI am Zug.",
     "aiSessionForbidden": "Nur eine menschliche Session darf die KI fortsetzen.",

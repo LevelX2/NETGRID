@@ -6,6 +6,7 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import {
   BetaPlayerAccess,
+  betaAiMatchesFull,
   betaSecondsRemaining,
   recordsMenuActivity,
   type BetaArea,
@@ -46,6 +47,7 @@ function present(
           seatBlocked: true,
           newMatchBlocked: true,
           aiVsAiOpen: true,
+          aiMatchesFull: false,
           send: vi.fn(),
         }}
       />
@@ -54,6 +56,23 @@ function present(
 }
 
 describe("beta access presentation", () => {
+  it("reports full AI matches only for a set and reached limit", () => {
+    expect(betaAiMatchesFull(undefined)).toBe(false);
+    expect(betaAiMatchesFull({})).toBe(false);
+    expect(betaAiMatchesFull({ aiMatchLimit: null, aiMatchesInUse: 9 })).toBe(
+      false,
+    );
+    expect(betaAiMatchesFull({ aiMatchLimit: 10, aiMatchesInUse: 9 })).toBe(
+      false,
+    );
+    expect(betaAiMatchesFull({ aiMatchLimit: 10, aiMatchesInUse: 10 })).toBe(
+      true,
+    );
+    expect(betaAiMatchesFull({ aiMatchLimit: 0, aiMatchesInUse: 0 })).toBe(
+      true,
+    );
+  });
+
   it("does not render a beta access block on LAN", () => {
     expect(present({}, { enabled: false })).toBe("");
   });

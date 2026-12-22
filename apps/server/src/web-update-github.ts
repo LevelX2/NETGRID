@@ -163,9 +163,25 @@ export class NetgridGitHub {
     const response = await this.request(tail, true);
     return bodyStream(response.body!);
   }
+  /** Resolves a version tag, including annotated tags, to its commit. */
+  async tagCommit(value: unknown) {
+    if (typeof value !== "string" || !/^v1\.0\.[1-9]\d{0,14}$/.test(value))
+      return null;
+    let doc: unknown = await this.json("git/ref/tags/" + value);
+    for (let i = 0; i < 3; i++) {
+      const o = (doc as { object?: { sha?: unknown; type?: unknown } } | null)
+        ?.object;
+      if (typeof o?.sha !== "string" || !/^[0-9a-f]{40}$/.test(o.sha))
+        return null;
+      if (o.type === "commit") return o.sha;
+      if (o.type !== "tag") return null;
+      doc = await this.json("git/tags/" + o.sha);
+    }
+    return null;
+  }
   private async request(tail: string, binary: boolean) {
     if (
-      !/^(releases(?:\?per_page=\d+|\/assets\/\d+)|git\/(?:ref\/tags\/v1\.0\.[1-9]\d{0,14}(?:-beta(?:\.\d{1,5})?)?|tags\/[0-9a-f]{40})|actions\/(?:workflows\/ci\.yml\/runs\?branch=main&status=success&per_page=\d+|runs\/\d+\/artifacts\?per_page=\d+|artifacts\/\d+\/zip))$/.test(
+      !/^(releases(?:\?per_page=\d+|\/assets\/\d+|\/tags\/v1\.0\.[1-9]\d{0,14})|git\/(?:ref\/tags\/v1\.0\.[1-9]\d{0,14}(?:-beta(?:\.\d{1,5})?)?|tags\/[0-9a-f]{40})|actions\/(?:workflows\/ci\.yml\/runs\?branch=main&status=success&per_page=\d+|runs\/\d+\/artifacts\?per_page=\d+|artifacts\/\d+\/zip))$/.test(
         tail,
       )
     )
