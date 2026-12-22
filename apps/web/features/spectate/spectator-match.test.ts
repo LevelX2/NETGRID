@@ -27,7 +27,7 @@ describe("spectator polling", () => {
   it("keeps the last position when nothing changed or the game ended", () => {
     const live = nextSpectatorState(
       { status: "loading" },
-      { version: "a", status: "active", view },
+      { version: "a", status: "active", view, onlyNewEvents: false },
     );
     expect(live).toEqual({ status: "live", view });
     expect(
@@ -36,6 +36,25 @@ describe("spectator polling", () => {
     expect(nextSpectatorState(live, { version: "b", status: "ended" })).toEqual(
       { status: "ended", view },
     );
+  });
+
+  it("adds new events to the ones it holds and keeps the visible limit", () => {
+    const events = (from: number, to: number) =>
+      Array.from({ length: to - from + 1 }, (_, index) => ({
+        eventId: from + index,
+      })) as PublicGameEvent[];
+    const next = (publicEvents: PublicGameEvent[], onlyNewEvents: boolean) =>
+      nextSpectatorState(
+        { status: "live", view: { ...view, publicEvents: events(1, 79) } },
+        {
+          version: "b",
+          status: "active",
+          view: { ...view, publicEvents },
+          onlyNewEvents,
+        },
+      ).view?.publicEvents;
+    expect(next(events(80, 82), true)).toEqual(events(3, 82));
+    expect(next(events(40, 60), false)).toEqual(events(40, 60));
   });
 
   it("returns to live after an interruption without a new position", () => {

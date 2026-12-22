@@ -6,6 +6,8 @@ import {
 } from "@netgrid/engine";
 import {
   DEMO_DECKS,
+  spectatorEventCursor,
+  type ApiSpectatorView,
   type GameState,
   type PublicGameEvent,
   type Side,
@@ -16,6 +18,7 @@ import {
   buildOpenHandPlayerViews,
   buildSpectatorPlayerViews,
   spectatorEvent,
+  spectatorViewAfter,
 } from "./spectator-view";
 
 function newGame(): GameState {
@@ -146,6 +149,36 @@ describe("spectator view of a game with a human player", () => {
       expect(view).not.toHaveProperty("deckMetadata");
       expect(view).not.toHaveProperty("corpCentralAccessQuotes");
     }
+  });
+});
+
+describe("spectator updates", () => {
+  const event = (eventId: number, stateHashAfter: string) =>
+    ({ eventId, stateHashAfter }) as PublicGameEvent;
+  const view = {
+    publicEvents: [event(1, "a"), event(2, "b"), event(3, "c")],
+  } as ApiSpectatorView;
+
+  it("sends only the events after the one a spectator holds", () => {
+    const update = spectatorViewAfter(
+      view,
+      spectatorEventCursor(event(2, "b")),
+    );
+    expect(update.onlyNewEvents).toBe(true);
+    expect(update.view.publicEvents).toEqual([event(3, "c")]);
+  });
+
+  it("sends everything after an undo, a long pause or to a new spectator", () => {
+    for (const cursor of [
+      spectatorEventCursor(event(2, "undone")),
+      spectatorEventCursor(event(99, "z")),
+      spectatorEventCursor(undefined),
+      null,
+    ])
+      expect(spectatorViewAfter(view, cursor)).toEqual({
+        view,
+        onlyNewEvents: false,
+      });
   });
 });
 
