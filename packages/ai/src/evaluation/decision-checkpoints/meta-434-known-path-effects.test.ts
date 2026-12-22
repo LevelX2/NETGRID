@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
@@ -12,13 +13,15 @@ import {
 import { bindExplicitZeroPublicStealQuotes } from "./synthetic-public-steal-quotes.test-support";
 
 function checkpoint(game: number) {
-  const capture = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r14-known-path-g${game}.json`,
-        import.meta.url,
+  const capture = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r14-known-path-g${game}.json`,
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;

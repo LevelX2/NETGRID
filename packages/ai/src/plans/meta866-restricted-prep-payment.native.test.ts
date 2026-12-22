@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
@@ -15,13 +16,15 @@ import {
 import { boundCurrentStepProjection } from "./turn-projection";
 
 function historicalPayment() {
-  const cp = JSON.parse(
-    readFileSync(
-      new URL(
-        "../evaluation/decision-checkpoints/fixtures/meta866-prep-credit-payment.json",
-        import.meta.url,
+  const cp = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          "../evaluation/decision-checkpoints/fixtures/meta866-prep-credit-payment.json",
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;

@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import type { LegalAction } from "@netgrid/shared";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
@@ -15,15 +16,17 @@ import { preserveSelectedRunnerCoverageBindingAcrossPaymentStep } from "../../ru
 import { corpDefenseSignalReservesActionWindow } from "../../corp/defense/corp-funded-continuation-window";
 
 function original(kind: string) {
-  const f = JSON.parse(
-    readFileSync(
-      new URL(
-        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta563-" +
-          kind +
-          "-original.json",
-        import.meta.url,
+  const f = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta563-" +
+            kind +
+            "-original.json",
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   );
   expect(Object.values(f.validation).every((v) => v === true)).toBe(true);

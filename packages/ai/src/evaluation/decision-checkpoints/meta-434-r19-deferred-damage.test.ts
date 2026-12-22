@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { expectCurrentPlanBinding } from "../../test-fixtures/current-plan-binding.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
@@ -15,13 +16,15 @@ import {
 import { bindExplicitZeroPublicStealQuotes } from "./synthetic-public-steal-quotes.test-support";
 
 function load(game: number, decision: number, credits?: number) {
-  const { input, runtime } = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r19-g${game}-d${decision}.json`,
-        import.meta.url,
+  const { input, runtime } = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r19-g${game}-d${decision}.json`,
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;

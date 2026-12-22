@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { readFileSync } from "node:fs";
@@ -9,13 +10,15 @@ import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 import type { RunnerRunTargetEvaluation } from "../../runner-run-target-evaluation";
 afterEach(resetResidentPlanPortfolioMemory);
 function fixture(d: number) {
-  const f = JSON.parse(
-    readFileSync(
-      new URL(
-        "./fixtures/meta-ten-repairs/545-r3-g32-d" + d + ".json",
-        import.meta.url,
+  const f = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          "./fixtures/meta-ten-repairs/545-r3-g32-d" + d + ".json",
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   );
   expect(Object.values(f.validation)).toEqual(Array(9).fill(true));

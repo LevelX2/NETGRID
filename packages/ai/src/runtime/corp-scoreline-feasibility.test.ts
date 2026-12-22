@@ -51,7 +51,6 @@ describe("corpScorelineFeasibilityForDecisionInput", () => {
       type: "mandatory_draw",
       stateVersionBefore: 0,
       stateVersionAfter: 1,
-      stateHashAfter: "fnv1a:extra-draw-test",
       publicPayload: {
         actor: "corp",
         actionType: "mandatory_draw",

@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
 import { readFileSync } from "node:fs";
 import { withCurrentPrintedLockCompanion } from "./current-printed-lock.test-support";
@@ -12,13 +13,15 @@ import {
 } from "./runtime-checkpoint";
 
 function checkpoint(name = "debt-full-path") {
-  const historical = JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r17-${name}.json`,
-        import.meta.url,
+  const historical = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          `../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r17-${name}.json`,
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;

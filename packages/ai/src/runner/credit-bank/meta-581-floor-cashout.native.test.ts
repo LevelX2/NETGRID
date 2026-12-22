@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "../../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
@@ -30,13 +31,15 @@ type Checkpoint = {
   validation: Record<string, boolean>;
 };
 function fixture() {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        "../../runtime/test-fixtures/meta581-r3-g6-d128-broker.json",
-        import.meta.url,
+  return currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          "../../runtime/test-fixtures/meta581-r3-g6-d128-broker.json",
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   ) as {
     state: GameState;

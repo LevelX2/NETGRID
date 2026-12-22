@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "../../evaluation/decision-checkpoints/stored-ai-input.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction, releaseAiMatchRuntime } from "../../index";
@@ -19,13 +20,15 @@ const matchId = "match_ecf106d324087122";
 afterEach(() => releaseAiMatchRuntime(matchId));
 
 function checkpoint(index: 118 | 119) {
-  const capture = JSON.parse(
-    readFileSync(
-      new URL(
-        `./test-fixtures/mobile-werkstatt-d${index}.json`,
-        import.meta.url,
+  const capture = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          `./test-fixtures/mobile-werkstatt-d${index}.json`,
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   ) as {
     input: AiDecisionInputWithDeckCapabilities;

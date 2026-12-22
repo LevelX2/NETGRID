@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { expectedPlanId } from "../../test-fixtures/expected-plan-id.test-support";
 import { describe, expect, it } from "vitest";
@@ -21,13 +22,15 @@ type Capture = {
 };
 
 function readCapture(index: number): Capture {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../../data/scenarios/ai-decision-checkpoints/cp-e553-d${index}-replay.json`,
-        import.meta.url,
+  return currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL(
+          `../../../../../data/scenarios/ai-decision-checkpoints/cp-e553-d${index}-replay.json`,
+          import.meta.url,
+        ),
+        "utf8",
       ),
-      "utf8",
     ),
   );
 }

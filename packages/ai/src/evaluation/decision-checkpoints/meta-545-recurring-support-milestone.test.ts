@@ -1,3 +1,4 @@
+import { currentStoredAiInputs } from "./stored-ai-input.test-support";
 import { currentOffer } from "../../test-fixtures/current-offer.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -22,10 +23,12 @@ type Decision = ReturnType<
 >;
 const supportId = "c1qy";
 function fixture(name: string) {
-  const f = JSON.parse(
-    readFileSync(
-      new URL("./fixtures/meta-ten-repairs/" + name, import.meta.url),
-      "utf8",
+  const f = currentStoredAiInputs(
+    JSON.parse(
+      readFileSync(
+        new URL("./fixtures/meta-ten-repairs/" + name, import.meta.url),
+        "utf8",
+      ),
     ),
   );
   expect(Object.values(f.validation)).toEqual(Array(9).fill(true));
