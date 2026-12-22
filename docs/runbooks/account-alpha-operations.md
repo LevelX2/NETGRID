@@ -96,9 +96,10 @@ solange noch keine persistierte Auswahl existiert:
 - `protected` erlaubt ebenfalls die direkte Profilanlage, verlangt aber
   Anmeldename und mindestens 15 Zeichen langes Passwort.
 
-Selbstregistrierung und Profilwahl sind in den installierten Produktprofilen
-`local` und `private_lan` verfügbar. `private_internet` bleibt unabhängig vom
-konfigurierten Zugangsmodus geschlossen. Ein Wechsel zwischen `simple` und
+Die lokale Profilwahl und Kontoanlage stehen nur in `local` und `private_lan`
+zur Verfügung. Im Profil `private_internet` entscheidet die
+[Serversteuerung](closed-beta-player-access.md#konten-plätze-und-partien)
+über die Selbstregistrierung mit Passwort. Ein Wechsel zwischen `simple` und
 `protected` erfolgt nur über eine direkte Loopback-Verbindung unter
 `/maintenance/accounts`, verlangt eine frische
 Maintenance-Passwortbestätigung und beendet alle Spielersitzungen. Beim
@@ -213,8 +214,18 @@ liegt nur sein HMAC-Hash. Ein Reset gilt standardmäßig zwei Stunden.
 
 ## Sicherheitsverhalten
 
-- Im Deploymentprofil `private_internet` ist die Registrierung nur mit
-  gültiger Einladung möglich. Bei `NETGRID_ACCOUNT_EMAIL=required` muss der Spieler zusätzlich seine E-Mail-Adresse bestätigen.
+- Für `private_internet` mit dem Kontomodus `invite_only` gibt
+  `GET /api/account/access-policy` in `selfRegistrationOpen` die wirksame
+  Freigabe zurück. Sie erfordert beide Registrierungsschalter und eine
+  aktive Anfragenbegrenzung. Bei `NETGRID_ACCOUNT_EMAIL=required` sind
+  weiterhin eine Einladung und die bestätigte Adresse nötig.
+- `POST /api/account/register` verlangt eine erlaubte Origin. Im
+  Internetbetrieb sind fünf Versuche pro Clientadresse in zehn Minuten
+  möglich. Bei HTTP 429 die Wartezeit in `Retry-After` beachten.
+  Der Server prüft die Freigabe vor dem Speichern erneut und legt Konto
+  und Passwortnachweis gemeinsam an. Weder Rolle noch bestätigte E-Mail
+  werden aus dem Formular übernommen. Nach Erfolg folgt HTTP 201 mit
+  Sitzung. Ein Spielerplatz wird gesondert angefordert.
 - Browser erhalten den Session-Rohwert ausschließlich als `HttpOnly`-Cookie.
 - Login-, Invite- und Resetmutationen verlangen eine erlaubte Origin;
   eingeloggte Mutationen zusätzlich `X-NETGRID-CSRF`.
