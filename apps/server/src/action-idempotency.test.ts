@@ -34,19 +34,25 @@ describe.each(["memory", "sqlite"] as const)(
         "runner",
         created.hostSessionToken,
       );
-      if ("error" in payload || !payload.playerView.legalActions[0])
-        throw new Error("Missing setup fixture");
+      if ("error" in payload) throw new Error("Missing setup fixture");
+      const choice = payload.playerView.pendingChoice;
+      const action = payload.playerView.legalActions.find(
+        (offered) => offered.type === "resolve_choice",
+      );
+      const keep = choice?.options.find((option) => option.id === "keep");
+      if (!action || !choice || !keep)
+        throw new Error("Missing opening keep offer");
       const request = {
         matchId: created.matchId,
         side: "runner" as const,
         sessionToken: created.hostSessionToken,
-        actionId: payload.playerView.legalActions[0].actionId,
+        actionId: action.actionId,
         clientKnownMatchVersion: payload.matchVersion,
         clientKnownStateVersion: payload.playerView.stateVersion,
         idempotencyKey: "same-action-result",
         selectedChoices: {
-          choiceId: payload.playerView.pendingChoice!.choiceId,
-          selectedOptionIds: ["keep"],
+          choiceId: choice.choiceId,
+          selectedOptionIds: [keep.id],
         },
       };
       return {
@@ -101,15 +107,43 @@ describe.each(["memory", "sqlite"] as const)(
     it("preserves an accepted receipt without executing the action twice", async () => {
       const f = await fixture();
       try {
+        const before = (await f.storage.load(f.request.matchId))?.gameState;
+        if (!before) throw new Error("Missing opening state");
         const first = await f.service.submitAction(f.request);
         expect(first.ok).toBe(true);
-        const beforeRetry = await f.storage.load(f.request.matchId);
+        const firstCommit = await f.storage.load(f.request.matchId);
+        const afterFirst = firstCommit?.gameState;
+        if (!afterFirst) throw new Error("Missing committed action state");
+
+        // A follow-up AI action may already exist in the returned state.
+        // Match the receipt to the event of the submitted human command.
+        const firstEvents = afterFirst.eventLog.slice(before.eventLog.length);
+        const accepted = firstEvents.filter(
+          (event) =>
+            event.publicPayload.actor === f.request.side &&
+            event.publicPayload.actionType === "resolve_choice",
+        );
+        expect(accepted).toHaveLength(1);
+        const event = accepted[0]!;
+        expect(event.stateVersionBefore).toBe(before.stateVersion);
+        expect(event.stateVersionAfter).toBe(before.stateVersion + 1);
+        expect(first.receipt).toMatchObject({
+          idempotencyKey: f.request.idempotencyKey,
+          matchId: f.request.matchId,
+          side: f.request.side,
+          accepted: true,
+          stateVersionBefore: event.stateVersionBefore,
+          stateVersionAfter: event.stateVersionAfter,
+          stateHashAfter: event.stateHashAfter,
+        });
+        expect(afterFirst.runner.grip).toEqual(before.runner.grip);
+
         const retry = await f.service.submitAction(f.request);
         expect(retry.ok).toBe(true);
         expect(retry.receipt).toEqual(first.receipt);
         const afterRetry = await f.storage.load(f.request.matchId);
         expect(afterRetry?.actionReceipts).toHaveLength(1);
-        expect(afterRetry?.gameState).toEqual(beforeRetry?.gameState);
+        expect(afterRetry?.gameState).toEqual(afterFirst);
       } finally {
         await f.close();
       }
