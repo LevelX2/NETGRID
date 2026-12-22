@@ -10,7 +10,7 @@ Als Runner greifst du Datenforts an. Als Korp entscheidest du, welche davon du m
 
 ![Run auf F&E in Zug 12. Der Runner setzt den Eisbrecher „Wurm“ gegen das ICE „Verstärkter Wall“ ein. Rechts stehen die Kartenvorschau und die Spielchronik.](docs/screenshots/de-runner.jpg)
 
-Spiele lokal als Gast oder lade andere auf deinen privaten Server ein. Die Daten bleiben unter deiner Kontrolle. Speicher- und Replayformate können sich zwischen Versionen ändern.
+Probiere die Beta im Browser aus, spiele lokal als Gast oder betreibe deinen eigenen Server. Speicher- und Replayformate können sich zwischen Versionen ändern.
 
 ## Welche Version passt zu mir?
 
@@ -18,9 +18,10 @@ Alle Varianten verwenden dieselben Spielregeln und laufen im Browser. Wenn dich 
 
 | Ich möchte … | Passende Variante | So funktioniert es |
 | --- | --- | --- |
+| NETGRID ohne Installation ausprobieren | [Online-Beta](https://netgrid-game.de/) | Wenn die Registrierung geöffnet ist, klicke auf **Registrieren**. Du brauchst keinen Einladungscode. |
 | auf meinem PC spielen, etwa gegen die KI | [Windows 11 x64 · Lokal](docs/runbooks/windows-release-output.md#geführtes-setup) | Das Setup bringt die Laufzeitumgebung mit. Standardmäßig ist das Spiel nur auf diesem PC erreichbar. |
 | mit anderen im Heimnetz spielen | [Windows 11 x64 · LAN](docs/runbooks/windows-release-output.md#geführtes-setup) | Aktiviere im selben Setup den LAN-Zugriff. Die anderen öffnen die Adresse deines PCs im Browser, solange NETGRID dort läuft. |
-| eine Spielrunde über mehrere Netzwerke hinweg organisieren | [Privater Linux-Webserver](docs/runbooks/linux-release-output.md) | Der Administrator verwaltet die Zugänge und kann per E-Mail einladen. Alle spielen über die HTTPS-Adresse des Servers. |
+| eine Spielrunde über mehrere Netzwerke hinweg organisieren | [Privater Linux-Webserver](docs/runbooks/linux-release-output.md) | Du kannst die Registrierung öffnen oder einzelne Spieler einladen. Alle spielen über die HTTPS-Adresse deines Servers. |
 
 Für neue Linux-Installationen gibt es ein [Serverpaket für Debian und Ubuntu](docs/runbooks/linux-release-output.md#debian-paket-für-eine-neuinstallation). Für bestehende manuelle Installationen gilt ein [eigener Updateablauf](https://github.com/LevelX2/NETGRID/wiki/Server-administration#choose-the-update-procedure).
 
@@ -185,6 +186,10 @@ Live-Zuschauer können unterstützte laufende Matches über side-sichere Zuschau
 
 ### Accounts und Gäste
 
+Auf dem Betaserver legst du deinen Anmeldenamen, deinen Anzeigenamen und dein Passwort fest. Danach bist du automatisch angemeldet. Unter **Sicherheit** kannst du später eine E-Mail-Adresse bestätigen, um dein Passwort selbst zurückzusetzen.
+
+Der Betaserver begrenzt die Zahl der gleichzeitig aktiven Spieler. Auch wenn alle Plätze belegt sind, kannst du dich registrieren. Im Warteraum siehst du deine Position auf der Warteliste. Sobald dir ein Platz angeboten wird, klicke vor Ablauf der angezeigten Zeit auf **Platz annehmen**.
+
 NETGRID kann ohne Account im lokalen Gastmodus verwendet werden.
 
 Dein Spielername und eines von 72 Porträts bilden dein Profil. Das Porträt bleibt gleich, wenn du zwischen Runner und Korp wechselst.
@@ -202,9 +207,9 @@ Mit einem Konto stehen dir weitere Funktionen zur Verfügung.
 
 Accounts sind bewusst von Matchberechtigungen getrennt. Ein Account-Cookie berechtigt weder zu Spielaktionen noch zum Beitritt oder zur Wiederverbindung mit einem Match.
 
-Bei NETGRID Lokal/LAN und auf dem NETGRID-Webserver können Administratoren Einladungen mit einer privaten Notiz erstellen und Link oder Code kopieren. Der Spieler wählt Anmeldename, Anzeigename und Passwort selbst. Die Einladung gilt für eine Registrierung.
+Wer einen Server betreibt, kann die [direkte Registrierung freischalten](docs/runbooks/closed-beta-player-access.md#konten-plätze-und-partien) oder die Kontoerstellung auf eingeladene Spieler beschränken. Jeder Einladungslink oder Code gilt für eine Registrierung.
 
-Der NETGRID-Webserver unterstützt außerdem den [Einladungsversand per E-Mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail). Die [E-Mail-Bestätigung und Passwort-Wiederherstellung](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen) sind konfigurierbar. Spieler können ihre Adresse auch später unter **Sicherheit** bestätigen.
+Der NETGRID-Webserver unterstützt außerdem den [Einladungsversand per E-Mail](docs/runbooks/account-alpha-operations.md#einladungen-per-e-mail). Die [E-Mail-Bestätigung und Passwort-Wiederherstellung](docs/runbooks/account-alpha-operations.md#e-mail-bestätigung-und-passwort-vergessen) sind konfigurierbar.
 
 ### Replays und Analyse
 
@@ -364,7 +369,7 @@ powershell -ExecutionPolicy Bypass -File .\scripts\set-maintenance-password.ps1
 
 Der vollständige Betriebsvertrag steht im [Maintenance-Control-Plane-Runbook](docs/runbooks/maintenance-control-plane.md).
 
-Optionale einladungsbasierte Accounts sind im [Account-Alpha-Runbook](docs/runbooks/account-alpha-operations.md) beschrieben.
+Das [Handbuch zur Kontoverwaltung](docs/runbooks/account-alpha-operations.md) beschreibt lokale Profile, Registrierung und Einladungen.
 
 ## Konfiguration und lokale Daten
 
@@ -450,7 +455,6 @@ NETGRID bietet derzeit nicht:
 - Rankings oder Bestenlisten;
 - Turnierverwaltung;
 - öffentliche Moderationswerkzeuge;
-- öffentliche Selbstregistrierung;
 - Passkeys oder Zwei-Faktor-Authentifizierung
 - mitgelieferte offizielle Kartenillustrationen;
 - eine Kompatibilitätsgarantie für Laufzeitdaten der Vorabversion.
