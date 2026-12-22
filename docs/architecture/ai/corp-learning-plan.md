@@ -21,7 +21,7 @@ Das Haupttraining bleibt zurückgestellt.
 
 | Entscheidung | Nächster Nachweis |
 | --- | --- |
-| Was steht jetzt an? | Den [Wertungstermin nach einem Pass](corp-decision-diagnostics.md#punkte-für-eine-frühere-wertung-abgeben) mit der tatsächlichen Fortsetzung verbinden. Im Simulator prüfen, ob der gewählte Wertungsplan nach Pflichtziehen und jedem Klick noch rechtzeitig abschließt. Einen Wechsel zu F&E oder einer anderen Agenda mit den konkreten Folgen beider Wege begründen. Unmittelbare Siegchancen bleiben vorrangig. Der unabhängige Testsatz bleibt geschlossen. |
+| Was steht jetzt an? | Die [F&E-Gegenprobe](corp-decision-diagnostics.md#wann-der-schutz-von-forschung-und-entwicklung-vorgeht) zeigt, wo die Prioritäten die Wahl festlegen. Im Simulator vor der Bindung prüfen, ob der Runner die wartende Agenda tatsächlich erreichen kann und ob das bezahlbare ICE den Zugriff auf F&E verhindert. Dann beide Folgen bis zum nächsten eigenen Siegtermin vergleichen. Eine sofortige Siegwertung bleibt vorrangig. Der unabhängige Testsatz bleibt geschlossen. |
 | Wann lohnt sich Training? | Wenn ein [neuer Pilotversuch](#3-einen-neuen-pilotversuch-vorbereiten) genügend tatsächlich bewertbare Vergleiche mit Gewinnen und Verlusten liefert. |
 | Wann lohnt sich der Einsatz? | Wenn der Zusatz in [freien Partien](#5-spielstärke-unabhängig-prüfen) sowohl die deterministische Versuchsreferenz als auch die reguläre Corp auf neuen Deckfamilien überzeugend schlägt. |
 
