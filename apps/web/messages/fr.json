@@ -54,10 +54,12 @@
     "utilization": "Utilisation du serveur",
     "serverControls": "Gestion du serveur",
     "settingsHelp": "Réduire la capacité ne retire aucune place occupée. Les inscriptions sont indépendantes du nombre de places disponibles.",
+    "aiMatchLimitHelp": "Nombre maximal de parties avec une IA en cours, y compris IA contre IA. Vide signifie illimité, 0 n’en autorise aucune nouvelle. Les parties en cours, les séries commencées et le retour dans une partie restent toujours possibles.",
+    "aiMatchLimitUnlimited": "Illimité",
     "accessControls": "Accès et fonctionnement",
     "maintenance": "Mode maintenance",
     "timers": "Délais en secondes",
-    "invalidSettings": "La capacité ne peut pas être négative. Les délais doivent être positifs et les avertissements doivent précéder l’échéance.",
+    "invalidSettings": "Les places de jeu et les parties IA doivent être des nombres entiers à partir de 0. Les délais doivent être positifs et les avertissements doivent précéder l’échéance.",
     "saveSettings": "Enregistrer les paramètres",
     "players": "Comptes joueurs",
     "search": "Rechercher",
@@ -76,6 +78,7 @@
       "admissionOpen": "Autoriser l’accès au jeu",
       "newMatchesOpen": "Autoriser les nouvelles parties",
       "aiVsAiOpen": "Autoriser IA contre IA",
+      "aiMatchLimit": "Parties IA simultanées",
       "disconnectGraceMs": "Réservation après déconnexion",
       "offerMs": "Offre de place",
       "menuWarningMs": "Menu : avertir après",
@@ -98,6 +101,7 @@
       "playing": "Comptes en jeu",
       "waiting": "Comptes en attente",
       "aiMatches": "Parties IA en cours",
+      "aiMatchesInUse": "Dont comptées dans la limite IA",
       "humanMatches": "Parties entre joueurs en cours"
     },
     "metrics": {
@@ -1475,6 +1479,7 @@
       "joining": "Connexion à la partie…"
     },
     "host": {
+      "aiMatchesFull": "Toutes les places pour les parties IA sont occupées. Vous pourrez commencer ici dès qu’une place se libère.",
       "creating": "Préparation de la partie…",
       "observerProfile": "Profil d'observateur",
       "playerProfile": "Profil du joueur",
@@ -4913,6 +4918,7 @@
     "aiInvalidAction": "L'IA n'a pas pu exécuter l'action sélectionnée.",
     "aiDeckInvalid": "Le deck IA n'est pas valable pour ce match.",
     "aiForfeitForbidden": "Une équipe IA ne peut pas déclarer forfait lors de cette session.",
+    "aiMatchLimitReached": "Le serveur a atteint le nombre maximal de parties IA. Veuillez réessayer plus tard.",
     "aiNoAction": "L'IA ne peut actuellement pas effectuer d'action.",
     "aiNotActive": "Aucun côté IA n’est actuellement actif.",
     "aiSessionForbidden": "Seule une session humaine peut faire progresser l'IA.",

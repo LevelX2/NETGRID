@@ -59,6 +59,7 @@ export function MatchHostConsole({
   entryPending,
   deckSelectionInvalid,
   playAccessBlocked,
+  aiMatchesFull = false,
   aiVsAiOpen = true,
   rulesFormatId,
   playMode,
@@ -141,6 +142,7 @@ export function MatchHostConsole({
   entryPending: MatchEntryKind | null;
   deckSelectionInvalid: boolean;
   playAccessBlocked?: boolean;
+  aiMatchesFull?: boolean;
   aiVsAiOpen?: boolean;
   rulesFormatId: RulesFormatId;
   playMode: PlayMode;
@@ -416,6 +418,11 @@ export function MatchHostConsole({
           {isAiVsAiSeries && <> · {t("aiSeriesSeats")}</>}
         </p>
       ) : null}
+      {aiMatchesFull && !isHumanVsHuman && (
+        <p className="matchStartNote" role="status">
+          {t("aiMatchesFull")}
+        </p>
+      )}
       <button
         className="button primary wide"
         onClick={onCreateMatch}
@@ -424,6 +431,7 @@ export function MatchHostConsole({
         aria-busy={entryPending === "create"}
         disabled={
           playAccessBlocked === true ||
+          (aiMatchesFull && !isHumanVsHuman) ||
           entryPending !== null ||
           (isHumanVsHuman &&
             lobbySetup.options.access === "pin" &&

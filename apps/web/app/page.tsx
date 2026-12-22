@@ -3268,6 +3268,7 @@ function GamePage({
                   preferencesLoadFailed={preferencesLoadFailed}
                   deckSelectionInvalid={deckSelectionInvalid}
                   playAccessBlocked={betaAccess.newMatchBlocked}
+                  aiMatchesFull={betaAccess.aiMatchesFull}
                   aiVsAiOpen={betaAccess.aiVsAiOpen}
                   rulesFormatId={rulesFormatId}
                   onRulesFormat={setRulesFormatId}

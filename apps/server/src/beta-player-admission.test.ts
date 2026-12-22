@@ -310,6 +310,63 @@ describe("internet beta player admission policy", () => {
     ).toThrow(RangeError);
   });
 
+  it("counts AI games only while their players hold seats", () => {
+    const { beta, advance } = fixture({ aiMatchLimit: 2 });
+    for (const id of ["one", "two", "three"]) enter(beta, id);
+    beta.beginMatch("one", "ai-1", "ai");
+    beta.beginMatch("two", "ai-2", "ai");
+    expect(beta.capacity().aiMatchesInUse).toBe(2);
+    expect(beta.reserveAiMatch("three")).toBeUndefined();
+    // The account's own game never blocks its replacement.
+    beta.reserveAiMatch("one")!();
+
+    // Leaving for good frees the place; coming back is always possible.
+    beta.disconnect("one", "one:primary");
+    advance(DEFAULT_BETA_ADMISSION_SETTINGS.disconnectGraceMs);
+    expect(beta.capacity().aiMatchesInUse).toBe(1);
+    const release = beta.reserveAiMatch("three")!;
+    expect(beta.beginMatch("three", "ai-3", "ai")).toBe(true);
+    release();
+    expect(beta.capacity().aiMatchesInUse).toBe(2);
+    enter(beta, "one");
+    expect(beta.resumeMatch("one", "ai-1", "ai")).toBe(true);
+    expect(beta.capacity().aiMatchesInUse).toBe(3);
+
+    beta.endMatch("one", "ai-1");
+    beta.endMatch("two", "ai-2");
+    expect(beta.capacity().aiMatchesInUse).toBe(1);
+  });
+
+  it("holds the last AI place while a match is being created", () => {
+    const { beta } = fixture({ aiMatchLimit: 1 });
+    enter(beta, "one");
+    enter(beta, "two");
+    const release = beta.reserveAiMatch("one")!;
+    expect(beta.reserveAiMatch("two")).toBeUndefined();
+    release();
+    expect(beta.reserveAiMatch("two")).toBeDefined();
+  });
+
+  it("keeps AI games unlimited by default and validates the limit", () => {
+    const { beta } = fixture();
+    const snapshot = beta.snapshot();
+    const { aiMatchLimit: _, ...settings } = snapshot.settings;
+    const restored = new BetaPlayerAdmission({
+      snapshot: { ...snapshot, settings: settings as BetaAdmissionSettings },
+    });
+    expect(restored.settings().aiMatchLimit).toBeNull();
+    restored.configure({ aiMatchLimit: 0 });
+    enter(restored, "one");
+    expect(restored.reserveAiMatch("one")).toBeUndefined();
+    expect(
+      new BetaPlayerAdmission({ snapshot: restored.snapshot() }).settings()
+        .aiMatchLimit,
+    ).toBe(0);
+    for (const aiMatchLimit of [-1, 1.5, "10" as unknown as number])
+      expect(() => restored.configure({ aiMatchLimit })).toThrow(RangeError);
+    expect(restored.configure({ aiMatchLimit: null }).aiMatchLimit).toBeNull();
+  });
+
   it("rejects incomplete access rules even in snapshots predating the AI switch", () => {
     const snapshot = fixture().beta.snapshot();
     const { aiVsAiOpen: _, newMatchesOpen: __, ...settings } = snapshot.settings;

@@ -2228,6 +2228,7 @@ async function routeHttp(
   }
 
   let releaseBetaOperation: (() => void) | undefined;
+  let releaseAiMatch: (() => void) | undefined;
   try {
     if (
       /^\/api\/(?:(?:account|storage\/maintenance)\/)?matches(?:\/|$)/.test(
@@ -2539,6 +2540,7 @@ async function routeHttp(
           ).length,
           offeredSeats: capacity.offered,
           waiting: capacity.waiting,
+          aiMatchesInUse: capacity.aiMatchesInUse,
           ...runningMatches,
         },
         accounts: accounts.map((account) => {
@@ -5854,6 +5856,11 @@ async function routeHttp(
              createInput.mode === "human_runner_vs_corp_ai");
           beta.assertSeat(betaAccountId, undefined, true, practice);
           if (createInput.mode === "ai_vs_ai") beta.assertAiVsAiOpen();
+          if (
+            createInput.playMode === "human_vs_ai" ||
+            (createInput.mode ?? "human_vs_human") !== "human_vs_human"
+          )
+            releaseAiMatch = beta.reserveAiMatch(betaAccountId);
         }
         const created = await service.createMatch(createInput);
         if (beta && betaAccountId) {
@@ -6498,6 +6505,9 @@ async function routeHttp(
         const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         if (beta && betaMatchMode === "ai_vs_ai") beta.assertAiVsAiOpen();
+        // A finished game has given up its place, so a new one needs a claim.
+        if (beta && betaAccountId && betaMatchMode !== "human_vs_human")
+          releaseAiMatch = beta.reserveAiMatch(betaAccountId);
         const result = await service.recreateMatch(matchId, {
           side,
           sessionToken:
@@ -6611,6 +6621,7 @@ async function routeHttp(
         const sessionToken =
           bearerToken(request) ??
           (typeof body.sessionToken === "string" ? body.sessionToken : "");
+        // The AI match limit never interrupts a running series.
         if (beta && betaMatchMode === "ai_vs_ai") beta.assertAiVsAiOpen();
         const next = await service.startNextSeriesGame(matchId, {
           side,
@@ -6751,7 +6762,7 @@ async function routeHttp(
   } catch (error) {
     if (error instanceof BetaAccessError)
       return sendJson(response, 409, {
-        error: { code: "bad_request", diagnosticCode: error.diagnosticCode },
+        error: { code: error.code, diagnosticCode: error.diagnosticCode },
       });
     if (error instanceof MatchSeedError) {
       sendJson(response, 400, { error: apiUserErrorPayload(error) });
@@ -6817,6 +6828,7 @@ async function routeHttp(
       error: { code: "server_error", message: "Serverfehler." },
     });
   } finally {
+    releaseAiMatch?.();
     releaseBetaOperation?.();
   }
 }
