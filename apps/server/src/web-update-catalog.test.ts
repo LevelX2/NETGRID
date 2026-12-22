@@ -392,12 +392,12 @@ it("enforces password-admin and CSRF at the real isolated HTTP boundary", async 
   });
   const admin = await auth.bootstrapAdmin({
     loginName: "updater",
-    displayName: "Fixture admin",
+    displayName: "UpdateAdmin",
     password: "Fixture admin password 2026!",
   });
   const player = await auth.createAccountWithPassword({
     loginName: "beta-player",
-    displayName: "Fixture player",
+    displayName: "UpdatePlayer",
     password: "Fixture player password 2026!",
   });
   const notice = {

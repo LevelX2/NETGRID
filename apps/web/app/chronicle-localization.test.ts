@@ -1881,7 +1881,7 @@ describe("semantic chronicle localization", () => {
   });
 
   it.each(["de", "en", "fr"] as const)(
-    "attributes public access damage only to its matching revealed card in %s",
+    "names revealed access damage and hides an unrelated damage effect in %s",
     (locale) => {
       const t = translate(locale);
       const originalSource = 11020;
