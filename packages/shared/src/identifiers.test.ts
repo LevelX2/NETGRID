@@ -6,6 +6,7 @@ import {
   isEventWindowId,
   isRunnerPaymentWindowId,
   isMatchEventId,
+  isMatchOfferId,
   isCanonicalCapabilityId,
   parseRunIdToken,
   parseTraceIdToken,
@@ -19,6 +20,7 @@ describe("numeric game identifiers", () => {
     isEventWindowId,
     isRunnerPaymentWindowId,
     isMatchEventId,
+    isMatchOfferId,
     isCanonicalCapabilityId,
   ])("%s accepts only positive safe integers", (check) => {
     expect(check(1)).toBe(true);
@@ -56,6 +58,9 @@ describe("numeric game identifiers", () => {
         "1e0",
         "0x1",
         " 1",
+        "١",
+        "１",
+        "1\n",
         "1 ",
         String(Number.MAX_SAFE_INTEGER + 1),
       ]) {
