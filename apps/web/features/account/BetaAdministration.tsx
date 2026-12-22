@@ -1,6 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
@@ -45,6 +52,11 @@ const totalsKeys = [
   "humanMatches",
 ] as const;
 const settingsModes = ["off", "drain", "closed"] as const;
+const controlTimerGroups = [
+  ["connection", ["disconnectGraceMs", "offerMs"]],
+  ["menu", ["menuWarningMs", "menuIdleMs"]],
+  ["ai", ["aiWarningMs", "aiIdleMs"]],
+] as const;
 function useDate() {
   const locale = useLocale() as AppLocale;
   const t = useTranslations("BetaAdministration");
@@ -65,8 +77,14 @@ function SettingsForm({
   perform,
   onDirtyChange,
   showHeading,
+  maintenance = false,
+  saving = false,
+  feedback,
 }: {
   settings: BetaSettings;
+  maintenance?: boolean;
+  saving?: boolean;
+  feedback?: ReactNode;
   showHeading: boolean;
   busy: boolean;
   perform: (change: BetaAdminAction) => Promise<boolean>;
@@ -76,6 +94,7 @@ function SettingsForm({
   const [draft, setDraft] = useState<Partial<BetaCapacitySettings>>({});
   const [invalid, setInvalid] = useState(false);
   const values = { ...settings, ...draft };
+  const id = useId();
   const dirty = Object.keys(draft).length !== 0;
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   function choose<K extends keyof BetaCapacitySettings>(
@@ -93,41 +112,152 @@ function SettingsForm({
     }
     if (await perform({ action: "configure", settings: draft })) setDraft({});
   }
+  const timerOrderInvalid = (key: (typeof betaTimerKeys)[number]) =>
+    key === "menuIdleMs" || key === "menuWarningMs"
+      ? values.menuWarningMs >= values.menuIdleMs
+      : key === "aiIdleMs" || key === "aiWarningMs"
+        ? values.aiWarningMs >= values.aiIdleMs
+        : false;
+  function timer(key: (typeof betaTimerKeys)[number]) {
+    const badValue = !Number.isSafeInteger(values[key]) || values[key] <= 0;
+    const problem =
+      invalid &&
+      (badValue
+        ? "positiveDuration"
+        : timerOrderInvalid(key)
+          ? "warningBeforeIdle"
+          : undefined);
+    const describedBy = `${id}-${key}-unit`;
+    const field = (
+      <label key={key}>
+        <span>{t(`settings.${key}`)}</span>{" "}
+        <input
+          type="number"
+          min={0.001}
+          step={0.001}
+          required
+          value={Number.isNaN(values[key]) ? "" : values[key] / 1000}
+          aria-invalid={maintenance && problem ? true : undefined}
+          aria-describedby={
+            maintenance
+              ? describedBy + (problem ? ` ${id}-${key}-error` : "")
+              : undefined
+          }
+          onChange={(event) =>
+            choose(key, Math.round(event.currentTarget.valueAsNumber * 1000))
+          }
+        />
+      </label>
+    );
+    return maintenance ? (
+      <div className="maintenanceControlTimer" key={key}>
+        {field}
+        <span id={describedBy} className="muted">
+          {t("controlView.seconds")}
+        </span>
+        {problem && (
+          <small id={`${id}-${key}-error`}>{t(`controlView.${problem}`)}</small>
+        )}
+      </div>
+    ) : (
+      field
+    );
+  }
+  const saveButton = (
+    <button
+      className={maintenance ? "button primary" : "button"}
+      disabled={busy || !dirty}
+      type="submit"
+    >
+      {maintenance && saving ? t("controlView.saving") : t("saveSettings")}
+    </button>
+  );
   return (
     <form
-      className="accountSegmentContent"
+      className={
+        maintenance
+          ? "accountSegmentContent maintenanceControlsForm"
+          : "accountSegmentContent"
+      }
+      noValidate={maintenance}
+      aria-label={maintenance ? t("controlView.draftTitle") : undefined}
       onSubmit={(event) => void submit(event)}
     >
       {showHeading && <h3>{t("serverControls")}</h3>}
+      {maintenance && (
+        <section
+          className="maintenanceControlsConfirmed"
+          aria-labelledby={`${id}-confirmed`}
+        >
+          <h2 id={`${id}-confirmed`}>{t("controlView.confirmed")}</h2>
+          <dl>
+            {switchKeys.map((key) => (
+              <div key={key}>
+                <dt>{t(`settings.${key}`)}</dt>
+                <dd>
+                  {t(settings[key] ? "controlView.on" : "controlView.off")}
+                </dd>
+              </div>
+            ))}
+            <div>
+              <dt>{t("maintenance")}</dt>
+              <dd>{t(`modes.${settings.maintenance}`)}</dd>
+            </div>
+          </dl>
+          <p className="muted">{t("controlView.confirmedHelp")}</p>
+        </section>
+      )}
+      {maintenance && <h2>{t("controlView.draftTitle")}</h2>}
       <p className="muted">{t("settingsHelp")}</p>
       <fieldset disabled={busy} className="betaAdminFields">
         <legend>{t("accessControls")}</legend>
-        <label>
+        <label className={maintenance ? "maintenanceControlsLimit" : undefined}>
           {t("settings.limit")}{" "}
           <input
             type="number"
             min={0}
             step={1}
             required
+            aria-invalid={
+              maintenance &&
+              invalid &&
+              (!Number.isSafeInteger(values.limit) || values.limit < 0)
+                ? true
+                : undefined
+            }
             value={Number.isNaN(values.limit) ? "" : values.limit}
             onChange={(event) =>
               choose("limit", event.currentTarget.valueAsNumber)
             }
           />
         </label>
-        {switchKeys.map((key) => (
-          <label key={key}>
-            <input
-              type="checkbox"
-              checked={values[key]}
-              onChange={(event) => choose(key, event.currentTarget.checked)}
-            />{" "}
-            {t(`settings.${key}`)}
-          </label>
-        ))}
+        {switchKeys.map((key) => {
+          const field = (
+            <label key={key}>
+              <input
+                type="checkbox"
+                checked={values[key]}
+                aria-describedby={maintenance ? `${id}-${key}-help` : undefined}
+                onChange={(event) => choose(key, event.currentTarget.checked)}
+              />{" "}
+              {t(`settings.${key}`)}
+            </label>
+          );
+          return maintenance ? (
+            <div key={key} className="maintenanceControlsSwitch">
+              {field}
+              <p id={`${id}-${key}-help`} className="muted">
+                {t(`controlView.effects.${key}`)}
+              </p>
+            </div>
+          ) : (
+            field
+          );
+        })}
         <label>
           {t("maintenance")}{" "}
           <select
+            aria-describedby={maintenance ? `${id}-mode-help` : undefined}
             value={values.maintenance}
             onChange={(event) =>
               choose(
@@ -143,40 +273,58 @@ function SettingsForm({
             ))}
           </select>
         </label>
+        {maintenance && (
+          <p
+            id={`${id}-mode-help`}
+            className={
+              values.maintenance === "closed"
+                ? "notice maintenanceControlsCaution"
+                : "muted"
+            }
+          >
+            {t(`controlView.modeEffects.${values.maintenance}`)}
+          </p>
+        )}
       </fieldset>
       <fieldset disabled={busy} className="betaAdminFields">
         <legend>{t("timers")}</legend>
-        {betaTimerKeys.map((key) => (
-          <label key={key}>
-            {t(`settings.${key}`)}{" "}
-            <input
-              type="number"
-              min={0.001}
-              step={0.001}
-              required
-              value={Number.isNaN(values[key]) ? "" : values[key] / 1000}
-              onChange={(event) =>
-                choose(
-                  key,
-                  Math.round(event.currentTarget.valueAsNumber * 1000),
-                )
-              }
-            />
-          </label>
-        ))}
+        {maintenance
+          ? controlTimerGroups.map(([group, keys]) => (
+              <section
+                className="maintenanceControlsTimerGroup"
+                key={group}
+                aria-labelledby={`${id}-${group}`}
+              >
+                <h3 id={`${id}-${group}`}>
+                  {t(`controlView.timerGroups.${group}`)}
+                </h3>
+                <div>{keys.map(timer)}</div>
+              </section>
+            ))
+          : betaTimerKeys.map(timer)}
       </fieldset>
       {invalid && (
         <p role="alert" className="notice">
           {t("invalidSettings")}
         </p>
       )}
-      <button
-        className="button"
-        disabled={busy || Object.keys(draft).length === 0}
-        type="submit"
-      >
-        {t("saveSettings")}
-      </button>
+      {maintenance ? (
+        <div className="maintenanceControlsSave">
+          {saveButton}
+          <p role="status" className="muted">
+            {t(
+              saving
+                ? "controlView.saving"
+                : dirty
+                  ? "controlView.unsaved"
+                  : "controlView.noDraft",
+            )}
+          </p>
+          {feedback}
+        </div>
+      ) : (
+        saveButton
+      )}
     </form>
   );
 }
@@ -236,9 +384,137 @@ function ServerSummary({
   );
 }
 
+function MaintenanceCapacitySummary({
+  snapshot,
+}: {
+  snapshot: BetaAdminSnapshot;
+}) {
+  const locale = useLocale();
+  const t = useTranslations("BetaAdministration");
+  const date = useDate();
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const percent = new Intl.NumberFormat(locale, {
+    style: "percent",
+    maximumFractionDigits: 1,
+  });
+  const finite = (value: unknown): value is number =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0;
+  const count = (value: number | undefined) =>
+    finite(value) ? number.format(value) : t("missing");
+  // The backend reports binary mebibytes. Do not relabel them as SI megabytes.
+  const memory = (value: number | null | undefined) =>
+    finite(value)
+      ? t("capacityView.mebibytes", { value: number.format(value) })
+      : t("missing");
+  const { totals, settings, metrics } = snapshot;
+  const occupied =
+    finite(totals.occupiedSeats) && finite(settings.limit) && settings.limit > 0
+      ? t("capacityView.usedOfLimit", {
+          used: number.format(totals.occupiedSeats),
+          limit: number.format(settings.limit),
+        })
+      : count(totals.occupiedSeats);
+  const primary = [
+    ["occupiedSeats", occupied],
+    ["waiting", count(totals.waiting)],
+  ] as const;
+  const supplementary = [
+    "connectedSeats",
+    "reservedSeats",
+    "offeredSeats",
+    "registered",
+    "active",
+  ] as const;
+  const games = ["humanMatches", "aiMatches", "playing"] as const;
+  const recordedAt = timestampMs(metrics?.measuredAt);
+  const measuredDate =
+    recordedAt === undefined ? undefined : new Date(recordedAt);
+
+  return (
+    <div className="maintenanceCapacity">
+      <section aria-labelledby="maintenance-capacity-access">
+        <h2 id="maintenance-capacity-access">{t("capacityView.access")}</h2>
+        <dl className="maintenanceCapacityPrimary">
+          {primary.map(([key, value]) => (
+            <div key={key}>
+              <dt>{t(`totals.${key}`)}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <dl className="maintenanceCapacitySecondary">
+          {supplementary.map((key) => (
+            <div key={key}>
+              <dt>{t(`totals.${key}`)}</dt>
+              <dd>{count(totals[key])}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section aria-labelledby="maintenance-capacity-games">
+        <h2 id="maintenance-capacity-games">{t("capacityView.games")}</h2>
+        <dl className="maintenanceCapacitySecondary">
+          {games.map((key) => (
+            <div key={key}>
+              <dt>{t(`totals.${key}`)}</dt>
+              <dd>{count(totals[key])}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <section aria-labelledby="maintenance-capacity-technical">
+        <h2 id="maintenance-capacity-technical">
+          {t("capacityView.technical")}
+        </h2>
+        {metrics ? (
+          <>
+            {metrics.stale && (
+              <p className="notice" role="status">
+                {t("metrics.stale")}
+              </p>
+            )}
+            <dl className="maintenanceCapacityPrimary">
+              <div>
+                <dt>{t("capacityView.cpu")}</dt>
+                <dd>
+                  {finite(metrics.cpuPercent)
+                    ? percent.format(metrics.cpuPercent / 100)
+                    : t("missing")}
+                </dd>
+              </div>
+              <div>
+                <dt>{t("capacityView.ramUsed")}</dt>
+                <dd>{memory(metrics.ramUsedMiB)}</dd>
+              </div>
+              <div>
+                <dt>{t("capacityView.ramTotal")}</dt>
+                <dd>{memory(metrics.ramTotalMiB)}</dd>
+              </div>
+            </dl>
+            <p className="muted">
+              {t("metrics.measuredAt")}
+              {": "}
+              {!measuredDate || Number.isNaN(measuredDate.getTime()) ? (
+                t("missing")
+              ) : (
+                <time dateTime={measuredDate.toISOString()}>
+                  {date(recordedAt)}
+                </time>
+              )}
+            </p>
+          </>
+        ) : (
+          <p className="muted">{t("metrics.unavailable")}</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
 export function BetaAdministration({
   csrfToken,
   section,
+  accountPresentation,
   baseAccounts,
   betaEnabled = true,
   request,
@@ -246,6 +522,7 @@ export function BetaAdministration({
 }: {
   csrfToken: string;
   section?: "capacity" | "controls" | "announcements" | "accounts";
+  accountPresentation?: "maintenance";
   baseAccounts?: readonly BasicBetaAdminAccount[] | undefined;
   betaEnabled?: boolean;
   request?: MaintenanceAccountRequest | undefined;
@@ -388,6 +665,12 @@ export function BetaAdministration({
     }
   }
 
+  const feedback =
+    notice && !accessDenied ? (
+      <p className="notice" role={notice.error ? "alert" : "status"}>
+        {t(`messages.${notice.key}`)}
+      </p>
+    ) : null;
   const show = (name: NonNullable<typeof section>) =>
     section === undefined || section === name;
   return (
@@ -419,20 +702,21 @@ export function BetaAdministration({
             {t("loading")}
           </p>
         )}
-      {notice && !accessDenied && (
-        <p className="notice" role={notice.error ? "alert" : "status"}>
-          {t(`messages.${notice.key}`)}
-        </p>
-      )}
-      {snapshot && !accessDenied && show("capacity") && (
-        <ServerSummary
-          snapshot={snapshot}
-          showHeading={section === undefined}
-        />
-      )}
+      {section !== "controls" && feedback}
+      {snapshot &&
+        !accessDenied &&
+        show("capacity") &&
+        (section === "capacity" ? (
+          <MaintenanceCapacitySummary snapshot={snapshot} />
+        ) : (
+          <ServerSummary snapshot={snapshot} showHeading />
+        ))}
       {snapshot && !accessDenied && show("controls") && (
         <SettingsForm
           settings={snapshot.settings}
+          maintenance={section === "controls"}
+          saving={busy}
+          feedback={section === "controls" ? feedback : undefined}
           showHeading={section === undefined}
           busy={busy || loadError}
           perform={perform}
@@ -443,6 +727,8 @@ export function BetaAdministration({
         <BetaAnnouncementForm
           value={snapshot.settings}
           showHeading={section === undefined}
+          maintenance={section === "announcements"}
+          saving={busy}
           busy={busy || loadError}
           perform={perform}
           onDirtyChange={onDirtyChange}
@@ -450,6 +736,7 @@ export function BetaAdministration({
       )}
       {show("accounts") && !accessDenied && (snapshot || baseAccounts) && (
         <BetaPlayerAccounts
+          presentation={accountPresentation}
           accounts={snapshot?.accounts}
           baseAccounts={baseAccounts}
           now={snapshot?.now ?? receivedAt}

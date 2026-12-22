@@ -1,5 +1,48 @@
 {
   "BetaAdministration": {
+    "controlView": {
+      "confirmed": "Réglages confirmés par le serveur",
+      "confirmedHelp": "Ces réglages sont enregistrés. Le mode de maintenance peut restreindre davantage l’accès au jeu et le lancement des matchs.",
+      "draftTitle": "Brouillon des commandes du serveur",
+      "on": "Activé",
+      "off": "Désactivé",
+      "effects": {
+        "registrationOpen": "Autorise les nouvelles inscriptions sans modifier les comptes existants.",
+        "admissionOpen": "Autorise l’attribution de nouvelles places si le mode de maintenance le permet.",
+        "newMatchesOpen": "Autorise les nouveaux matchs si le mode de maintenance le permet."
+      },
+      "modeEffects": {
+        "off": "Aucune restriction supplémentaire de maintenance. Les réglages d’accès s’appliquent.",
+        "drain": "Aucune nouvelle place ni aucun nouveau match. Les matchs en cours peuvent se poursuivre.",
+        "closed": "Jeu fermé : pas de nouvelle place ni de nouveau match, et aucun retour dans les matchs en cours."
+      },
+      "timerGroups": {
+        "connection": "Connexion et offre de place",
+        "menu": "Inactivité dans le menu",
+        "ai": "Inactivité dans les matchs contre l’IA"
+      },
+      "seconds": "Secondes",
+      "positiveDuration": "Saisissez une durée supérieure à zéro seconde.",
+      "warningBeforeIdle": "L’avertissement doit précéder la limite d’inactivité.",
+      "unsaved": "Brouillon non enregistré.",
+      "noDraft": "Aucune modification non enregistrée.",
+      "saving": "Enregistrement en cours…"
+    },
+    "capacityView": {
+      "access": "Accès des joueurs et places",
+      "games": "Matchs en cours",
+      "technical": "Utilisation des ressources",
+      "cpu": "Utilisation du processeur",
+      "ramUsed": "Mémoire vive utilisée",
+      "ramTotal": "Mémoire vive totale",
+      "mebibytes": "{value} Mio",
+      "usedOfLimit": "{used} sur {limit}"
+    },
+    "manageAccount": "Gérer le compte de {name}",
+    "copyMatchId": "Copier l’identifiant du match",
+    "copied": "Identifiant du match copié.",
+    "copyFailed": "Impossible de copier l’identifiant du match.",
+    "accountCount": "{count} comptes sur {total}",
     "title": "Administration de la bêta",
     "loading": "Chargement de l’administration de la bêta…",
     "loadFailed": "Impossible de charger les données d’administration.",
@@ -115,6 +158,21 @@
       "failed": "La modification n’a pas pu être confirmée. Vérifiez l’état du serveur avant de réessayer."
     },
     "announcement": {
+      "editor": {
+        "published": "Annonce actuellement publiée",
+        "empty": "Aucune annonce serveur n’est publiée.",
+        "unlimited": "Sans date d’expiration",
+        "markedImportant": "Marquée comme importante",
+        "draft": "Brouillon de l’annonce",
+        "unsaved": "Les modifications ne sont pas encore publiées.",
+        "noDraft": "Aucune modification non publiée.",
+        "characters": "{count} caractères sur un maximum de {limit}.",
+        "timeZone": "Heure du navigateur ({zone}). Laissez vide pour une annonce sans date d’expiration.",
+        "localTime": "Heure locale du navigateur. Laissez vide pour une annonce sans date d’expiration.",
+        "update": "Publier les modifications",
+        "discard": "Abandonner le brouillon",
+        "saving": "Enregistrement et vérification de la réponse du serveur…"
+      },
       "title": "Annonce du serveur",
       "help": "Une annonce informe les joueurs connectés. Elle ne modifie aucun paramètre et ne déclenche pas la maintenance.",
       "fields": "Modifier l’annonce",
@@ -694,6 +752,13 @@
       "failed": "Impossible d’enregistrer le portrait. Réessaie."
     },
     "panel": {
+      "inviteMaintenance": {
+        "issuedTitle": "Nouvelles invitations à usage unique",
+        "issuedHelp": "Les liens et codes ne sont affichés qu’ici, pendant cette session. Copiez la valeur nécessaire avant de quitter cette page.",
+        "linkCopied": "Lien d’invitation copié.",
+        "codeCopied": "Code d’invitation copié.",
+        "rowActions": "Actions pour {name}"
+      },
       "retry": "Recharger",
       "loading": "Session de compte courant…",
       "signedIn": "Compte connecté",
@@ -727,6 +792,29 @@
       "newPassword": "Nouveau mot de passe",
       "passwordHelp": "Au moins 15 caractères ; toutes les sessions se termineront après le changement.",
       "update": {
+        "workflow": {
+          "installed": "Version installée",
+          "installedBuild": "Le build {build} est installé.",
+          "choosePackage": "Sélectionner un build disponible",
+          "packageDetails": "Détails techniques du paquet",
+          "downloadCheck": "Télécharger et vérifier",
+          "prepareHelp": "La préparation télécharge et vérifie le paquet sans l’installer.",
+          "waitForCatalog": "Attendez la fin de la vérification du catalogue.",
+          "prepareBlocked": "Cette action est indisponible pendant une mise à jour en cours ou planifiée.",
+          "requireCatalog": "Vérifiez le catalogue avec succès avant de préparer un paquet.",
+          "chooseFirst": "Sélectionnez d’abord un paquet compatible.",
+          "unsupported": "Ce paquet ne peut pas être préparé sur ce serveur.",
+          "restartHelp": "Le créneau concerne l’installation et le redémarrage, pas le début du téléchargement.",
+          "preparedPackage": "Paquet préparé et heure de mise à jour",
+          "targetBuild": "Cible : build {build}",
+          "confirmedSchedule": "Redémarrage planifié et confirmé",
+          "defaults": "Préférence : délai par défaut",
+          "defaultsHelp": "S’applique aux futures mises à jour lorsque vous choisissez la valeur par défaut. Ne modifie pas un créneau confirmé.",
+          "prepareRequest": "Préparation demandée. En attente de l’état du serveur…",
+          "combinedRequest": "Préparation et planification demandées. En attente de l’état du serveur…",
+          "scheduleRequest": "Créneau demandé. En attente de confirmation…",
+          "requestPending": "En attente de la réponse du serveur…"
+        },
         "title": "Mise à jour du serveur",
         "build": "Version installée {current} · Préparée {target}",
         "idle": "Aucune mise à jour prévue",

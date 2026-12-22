@@ -1,8 +1,93 @@
 .maintenanceShell {
+  --maintenance-frame-width: 1600px;
   min-height: 100vh;
   background: var(--bg-gradient);
   color: var(--text);
 }
+.maintenanceCardImages .maintenanceImageInventory {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  background: var(--panel);
+}
+.maintenanceImageInventory summary,
+.maintenanceImagePath summary {
+  cursor: pointer;
+}
+.maintenanceImageInventory > div {
+  margin-top: 10px;
+}
+.maintenanceCardImages .maintenanceImageTabs {
+  align-items: stretch;
+}
+.maintenanceImageTabs button {
+  min-height: 44px;
+}
+.maintenanceCardImages
+  :is(
+    .maintenanceImageTask,
+    .maintenanceImageResults,
+    .maintenanceImageTask select
+  ) {
+  min-width: 0;
+  max-width: 100%;
+}
+.maintenanceImageTask button,
+.maintenanceImageTask select {
+  min-height: 40px;
+}
+.maintenanceImageActions,
+.maintenanceImageResults {
+  display: grid;
+  gap: 12px;
+}
+.maintenanceImageActions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  align-items: start;
+}
+.maintenanceImageActions > div {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft);
+  min-width: 0;
+}
+.maintenanceImageActions button {
+  margin-top: 8px;
+  max-width: 100%;
+}
+.maintenanceImagePath {
+  min-width: 0;
+  max-width: 100%;
+}
+.maintenanceImagePath code,
+.maintenanceImageReportTable code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.maintenanceImageFile {
+  position: relative;
+  min-height: 40px;
+}
+.maintenanceImageFileInput {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+}
+.maintenanceImageFile:has(input:focus-visible) {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+.maintenanceImageFile:has(input:disabled) {
+  opacity: 0.55;
+  cursor: default !important;
+}
+.maintenanceImageReportTable {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .maintenanceTopbar {
   position: sticky;
   top: 0;
@@ -11,10 +96,71 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 14px 24px;
-  padding: 16px max(20px, calc((100vw - 1400px) / 2));
+  padding: 16px
+    max(20px, calc((100% - var(--maintenance-frame-width)) / 2 + 20px));
   border-bottom: 1px solid var(--line);
   background: var(--topbar-bg);
 }
+.maintenanceUpdateFlow,
+.maintenanceUpdateFlow .serverUpdate {
+  min-width: 0;
+  padding: 0;
+  display: grid;
+  gap: 16px;
+}
+.maintenanceUpdateFlow .maintenanceUpdateArea {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(12px, 2vw, 22px);
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.maintenanceUpdateFlow
+  details.maintenanceUpdateArea:not([open])
+  > :not(summary) {
+  display: none;
+}
+.maintenanceUpdateArea :is(h2, h3, legend) {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.maintenanceUpdateArea p {
+  margin: 0;
+}
+.maintenanceUpdateArea :is(input, select, button) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 40px;
+}
+.maintenanceUpdateArea button {
+  justify-self: start;
+}
+.maintenanceUpdateArea label {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  justify-items: start;
+}
+.maintenanceUpdateArea code {
+  overflow-wrap: anywhere;
+}
+.maintenanceUpdateArea progress {
+  width: min(100%, 34rem);
+}
+.maintenanceUpdateArea summary {
+  cursor: pointer;
+}
+.maintenanceUpdatePending {
+  margin: 0;
+  padding: 10px 12px;
+  border-inline-start: 3px solid var(--cue);
+  background: var(--panel-soft);
+}
+
 .maintenanceBrand {
   display: inline-flex;
   align-items: center;
@@ -44,6 +190,106 @@
   background: var(--button-hover-bg);
   color: var(--text);
 }
+.maintenanceInvitationsPage.accountPanel {
+  width: 100%;
+  min-width: 0;
+}
+.maintenanceInvitationsPage > h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.55rem;
+}
+.maintenanceInvitationsPage .invitationManager {
+  padding: 0;
+  gap: 16px;
+}
+.maintenanceInvitationsPage
+  :is(
+    .maintenanceInviteComposer,
+    .maintenanceInviteIssued,
+    .maintenanceInviteHistory
+  ) {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.maintenanceInvitationsPage :is(h2, p) {
+  margin: 0;
+}
+.maintenanceInvitationsPage h2 {
+  font-size: 1.15rem;
+}
+.maintenanceInviteComposer .invitationComposer {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: end;
+}
+.maintenanceInviteComposer
+  .invitationComposer
+  > :is(h2, small, .invitationTools) {
+  grid-column: 1 / -1;
+}
+.maintenanceInviteComposer .invitationComposer label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.maintenanceInvitationsPage :is(input, button) {
+  min-height: 40px;
+  max-width: 100%;
+}
+.maintenanceInviteComposer input {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 8px;
+}
+.maintenanceInviteIssued {
+  display: grid;
+  gap: 12px;
+}
+.maintenanceInviteIssued .accountIssuedLink {
+  background: var(--panel-soft);
+}
+.maintenanceInviteIssued .accountIssuedLink input {
+  font-family: monospace;
+}
+.maintenanceInviteIssued .invitationLine small {
+  flex: 1 0 100%;
+}
+.maintenanceInviteHistory {
+  display: grid;
+  gap: 10px;
+}
+.maintenanceInviteHistory .invitationHistory {
+  max-height: none;
+  overflow: visible;
+}
+.maintenanceInviteHistory .invitationHistory li {
+  gap: 8px 18px;
+}
+.maintenanceInviteHistory .invitationState {
+  margin-inline-start: 8px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.maintenanceInviteHistory time {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .maintenanceInviteHistory .invitationInfo {
+    flex-basis: 100%;
+  }
+  .maintenanceInviteHistory .invitationState {
+    margin-inline-start: 0;
+    margin-top: 6px;
+    display: table;
+  }
+}
+
 .maintenanceTabs a[aria-current="page"] {
   background: var(--primary-bg);
   color: var(--primary-text);
@@ -51,7 +297,7 @@
 }
 .maintenanceContent {
   overflow-wrap: anywhere;
-  max-width: 1440px;
+  max-width: var(--maintenance-frame-width);
   margin: auto;
   padding: 24px 20px;
 }
@@ -93,12 +339,83 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px 24px;
-  padding: 10px max(20px, calc((100vw - 1400px) / 2));
+  padding: 10px
+    max(20px, calc((100% - var(--maintenance-frame-width)) / 2 + 20px));
   color: var(--muted);
   background: var(--panel);
   border-bottom: 1px solid var(--line);
   font-size: 0.78rem;
 }
+.maintenanceAnnouncementForm {
+  min-width: 0;
+  padding-inline: 0;
+}
+.maintenanceAnnouncementForm .betaAdminFields,
+.maintenanceAnnouncementPublished {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.maintenanceAnnouncementForm :is(h2, legend) {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.maintenanceAnnouncementForm :is(h2, p, dl) {
+  margin: 0;
+}
+.maintenanceAnnouncementPublished :is(p, dl) {
+  margin-top: 10px;
+}
+.maintenanceAnnouncementPublished dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.maintenanceAnnouncementPublished dd {
+  margin: 3px 0 0;
+  font-weight: 700;
+}
+.maintenanceAnnouncementPublished dt {
+  color: var(--muted);
+}
+.maintenanceAnnouncementText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.maintenanceAnnouncementForm .betaAdminFields {
+  gap: 12px;
+}
+.maintenanceAnnouncementForm label.maintenanceAnnouncementInput {
+  display: grid;
+  gap: 6px;
+}
+.maintenanceAnnouncementInput textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 9rem;
+  padding: 8px 10px;
+  resize: vertical;
+  font: inherit;
+}
+.maintenanceAnnouncementDeadline input {
+  min-height: 40px;
+  max-width: 100%;
+  padding: 5px 8px;
+}
+.maintenanceAnnouncementForm .maintenanceAnnouncementActions {
+  justify-content: flex-start;
+}
+.maintenanceAnnouncementActions button {
+  min-height: 44px;
+}
+.maintenanceAnnouncementActions .dangerButton {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
 .maintenanceBuildDifference {
   color: var(--cue);
 }
@@ -114,4 +431,353 @@
 
 .maintenanceTabs a svg {
   flex-shrink: 0;
+}
+
+.maintenanceCapacityView .betaAdminPanel {
+  padding: 0;
+}
+.maintenanceCapacity {
+  display: grid;
+  gap: 16px;
+}
+.maintenanceCapacity section {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(12px, 2vw, 22px);
+  background: var(--panel);
+}
+.maintenanceCapacity h2 {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+}
+.maintenanceCapacity dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 8px;
+}
+.maintenanceCapacity dl + dl {
+  margin-top: 12px;
+}
+.maintenanceCapacity dl > div {
+  padding: 10px 12px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft);
+}
+.maintenanceCapacity dt {
+  color: var(--muted);
+}
+.maintenanceCapacity dd {
+  margin: 4px 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.maintenanceCapacityPrimary dd {
+  font-size: 1.4rem;
+}
+.maintenanceCapacityView p:last-child {
+  margin-bottom: 0;
+}
+
+.maintenanceServerView .betaAdminPanel:has(> .maintenanceControlsForm),
+.maintenanceControlsForm {
+  padding: 0;
+}
+.maintenanceControlsConfirmed,
+.maintenanceControlsForm fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.maintenanceControlsForm legend,
+.maintenanceControlsForm h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+.maintenanceControlsForm h2,
+.maintenanceControlsForm h3,
+.maintenanceControlsForm p {
+  margin: 0;
+}
+.maintenanceControlsConfirmed dl {
+  margin: 12px 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 8px;
+}
+.maintenanceControlsConfirmed dl > div {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft);
+}
+.maintenanceControlsConfirmed dd {
+  margin: 4px 0 0;
+  font-weight: 700;
+}
+.maintenanceControlsForm .betaAdminFields {
+  gap: 12px;
+}
+.maintenanceControlsForm input[type="number"] {
+  width: 7rem;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 6px 8px;
+  font-variant-numeric: tabular-nums;
+}
+.maintenanceControlsForm select {
+  min-height: 40px;
+  max-width: 100%;
+}
+.maintenanceControlsSwitch {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.maintenanceControlsSwitch label {
+  min-height: 32px;
+  font-weight: 700;
+}
+.maintenanceControlsSwitch p,
+.maintenanceControlsTimerGroup small {
+  font-size: 0.9rem;
+}
+.maintenanceControlsForm .maintenanceControlsCaution {
+  border-inline-start: 3px solid var(--danger);
+  padding-inline-start: 10px;
+}
+.maintenanceControlsTimerGroup {
+  min-width: 0;
+}
+.maintenanceControlsTimerGroup > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 8px 16px;
+  margin-top: 6px;
+}
+.maintenanceControlsTimer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.maintenanceControlsTimer label {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.maintenanceControlsTimer small {
+  width: 100%;
+  color: var(--danger);
+}
+.maintenanceControlsSave {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.maintenanceControlsSave button {
+  min-height: 44px;
+}
+
+.maintenanceAccountsPage .accountPanel {
+  width: 100%;
+  min-width: 0;
+}
+.maintenanceAccountFilters {
+  display: grid;
+  grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(8rem, 1fr));
+  align-items: end;
+  gap: 12px;
+}
+.maintenanceAccountFilters label,
+.maintenanceAccountActions form label:first-child {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.maintenanceAccountFilters :is(input, select),
+.maintenanceAccountTable :is(button, input:not([type="checkbox"])) {
+  min-height: 40px;
+  max-width: 100%;
+}
+.maintenanceAccountFilters :is(input, select),
+.maintenanceAccountActions textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+}
+.maintenanceAccountCount {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+}
+.maintenanceAccountTable {
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.maintenanceAccountTable th {
+  white-space: normal;
+}
+.maintenanceAccountTable th:first-child {
+  width: 23%;
+}
+.maintenanceAccountTable small {
+  color: var(--muted);
+}
+.maintenanceCellLabel {
+  display: none;
+}
+.maintenanceAccountTable .maintenanceAccountDetail {
+  padding: 16px;
+  background: var(--panel-soft);
+}
+.maintenanceAccountFacts {
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+}
+.maintenanceAccountFacts dt {
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.maintenanceAccountFacts dd {
+  margin: 0;
+}
+.maintenanceAccountMatch {
+  grid-column: 1 / -1;
+}
+.maintenanceMatchIdentifier {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.maintenanceMatchIdentifier code {
+  overflow-wrap: anywhere;
+}
+.maintenanceAccountActions .accountSegmentContent {
+  padding: 0;
+}
+.maintenanceAccountActions textarea {
+  min-height: 82px;
+  resize: vertical;
+}
+.maintenanceAccountActions :is(form button, .accountHeaderActions) {
+  justify-self: start;
+}
+.maintenanceAccountActions .accountHeaderActions {
+  justify-content: flex-start;
+  margin-top: 16px;
+}
+@media (max-width: 760px) {
+  .maintenanceAccountFilters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .maintenanceAccountTable
+    :is(tbody, tbody tr:not([hidden]), tbody th, tbody td) {
+    display: block;
+  }
+  .maintenanceAccountTable thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .maintenanceAccountTable tbody .maintenanceAccountSummary:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+  .maintenanceAccountTable tbody tr {
+    margin: 0 0 8px;
+  }
+  .maintenanceAccountTable tbody :is(th, td) {
+    border-bottom: 0;
+  }
+  .maintenanceAccountTable tbody th:first-child {
+    width: auto;
+    grid-column: 1 / -1;
+  }
+  .maintenanceCellLabel {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+}
+
+.maintenanceStatusPage .maintenanceStatusOverview p {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.maintenanceStatusPage .maintenanceStatusDiagnostics {
+  display: grid;
+  gap: 12px;
+}
+.maintenanceStatusPage :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.maintenanceStatusPage .maintenanceStatusMatches {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.maintenanceStatusMatches :is(th, td) {
+  padding: 8px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: start;
+  vertical-align: top;
+}
+.maintenanceStatusMatches :is(th, small) {
+  color: var(--muted);
+}
+.maintenanceStatusMatches th:first-child {
+  width: 25%;
+}
+.maintenanceStatusMatches small {
+  display: block;
+}
+.maintenanceStatusMatches button {
+  min-height: 40px;
+}
+.maintenanceStatusCellLabel {
+  display: none;
+}
+@media (max-width: 760px) {
+  .maintenanceStatusMatches :where(tbody, tbody tr, tbody td) {
+    display: block;
+  }
+  .maintenanceStatusMatches thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .maintenanceStatusMatches .maintenanceStatusMatch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+  }
+  .maintenanceStatusMatches td {
+    border: 0;
+  }
+  .maintenanceStatusMatch td:first-child {
+    grid-column: 1 / -1;
+  }
+  .maintenanceStatusCellLabel {
+    display: block;
+    color: var(--muted);
+  }
 }

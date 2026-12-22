@@ -82,6 +82,24 @@ KI-Trace-Ansicht aktiv. Die Farben aller Bereiche und Passwortfenster
 verwenden dieselben CSS-Tokens wie die Spieleroberfläche und übernehmen
 deren Browserpräferenz `netgrid-color-scheme` (`black`/`white`).
 
+Die Backend-Masken nutzen einen gemeinsamen, bis 1600 Pixel breiten
+Inhaltsbereich. Spielerkonten zeigen die wichtigsten Werte in sechs
+Spalten; Kontodetails und Aktionen werden pro Konto aufgeklappt. Auf
+schmalen Ansichten werden Tabellenzeilen als beschriftete Karten angeordnet.
+Suche und Darstellung dürfen ungespeicherte Kontonotizen nicht verwerfen.
+
+Serversteuerung und Servermeldung trennen bestätigte Serverwerte vom
+Formularentwurf. Die Auslastungsansicht unterscheidet belegte, verbundene,
+reservierte und angebotene Plätze sowie wartende Konten. Fehlende oder
+veraltete Messwerte werden ausdrücklich gekennzeichnet.
+
+Serverupdates gliedern sich in installierten Stand, Paketauswahl,
+Vorbereitung, bestätigten Installationstermin und Verlauf. Der Fortschritt
+beginnt bereits während der laufenden Anfrage. Ein vorbereitetes Paket ist
+noch nicht terminiert; eine Terminänderung öffnet zunächst den Editor und
+wird erst nach der Serverbestätigung als neuer Termin angezeigt.
+Standardvorlauf und technische Paketdetails bleiben separat aufklappbar.
+
 Alle Maintenance-Passwortfelder bieten ein Augensymbol zum einzelnen Ein-
 und Ausblenden: Anmeldung, Bestätigung, aktuelles und neues Maintenance-
 Passwort sowie die Spielerpasswörter beim Moduswechsel und Zurücksetzen.

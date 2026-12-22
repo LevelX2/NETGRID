@@ -363,7 +363,7 @@ export default function CardImageMaintenancePage() {
   };
 
   return (
-    <main style={pageShell}>
+    <main style={pageShell} className="maintenanceCardImages">
       <div style={page}>
         <header style={header}>
           <div style={headerTitle}>
@@ -386,27 +386,45 @@ export default function CardImageMaintenancePage() {
           </div>
         </header>
 
-        {error ? <p style={errorBox}>{error}</p> : null}
+        {error ? (
+          <p role="alert" style={errorBox}>
+            {error}
+          </p>
+        ) : null}
         {notice ? <p style={successBox}>{notice}</p> : null}
 
-        <section style={metricGrid} aria-label={t("m015")}>
-          {(inventory?.sets ?? []).map((set) => (
-            <article key={set.profileId} style={metric}>
-              <span style={metricLabel}>{set.displayName}</span>
-              <strong style={metricValue}>
-                {set.bound} / {set.total}
-              </strong>
-              <span style={subtle}>
-                {set.missing} {t("m016")}
-              </span>
-            </article>
-          ))}
-          {!inventory && loading ? (
-            <article style={metric}>{t("m017")}</article>
-          ) : null}
-        </section>
+        <details className="maintenanceImageInventory">
+          <summary>
+            {t("m015")}
+            {inventory
+              ? ` · ${t("workflow.setCount", { count: inventory.sets.length })}`
+              : ""}
+          </summary>
+          <div style={metricGrid}>
+            {(inventory?.sets ?? []).map((set) => (
+              <article key={set.profileId} style={metric}>
+                <span style={metricLabel}>{set.displayName}</span>
+                <strong style={metricValue}>
+                  {set.bound} / {set.total}
+                </strong>
+                <span style={subtle}>
+                  {set.missing} {t("m016")}
+                </span>
+              </article>
+            ))}
+            {!inventory && loading ? <p>{t("m017")}</p> : null}
+            {inventory?.sets.length === 0 && (
+              <p style={subtle}>{t("workflow.emptyInventory")}</p>
+            )}
+          </div>
+        </details>
 
-        <div role="tablist" aria-label={t("tasksLabel")} style={buttonRow}>
+        <div
+          role="tablist"
+          aria-label={t("tasksLabel")}
+          className="maintenanceImageTabs"
+          style={buttonRow}
+        >
           {tabs.map((tab, index) => (
             <button
               key={tab}
@@ -454,6 +472,7 @@ export default function CardImageMaintenancePage() {
         <section
           role="tabpanel"
           id="images-panel-mapping"
+          className="maintenanceImageTask"
           aria-labelledby="images-tab-mapping"
           hidden={activeTab !== "mapping"}
           style={{
@@ -461,20 +480,20 @@ export default function CardImageMaintenancePage() {
             display: activeTab === "mapping" ? "grid" : "none",
           }}
         >
-          <p style={subtle}>{t("mappingHelp")}</p>
           <div style={panelHeader}>
             <div>
               <h2 style={h2}>{t("m018")}</h2>
+              <p style={subtle}>{t("mappingHelp")}</p>
               <p style={subtle}>{t("m019")}</p>
             </div>
             <div style={buttonRow}>
-              <label style={button}>
+              <label style={button} className="maintenanceImageFile">
                 <FileUp size={15} />
                 {uploadingMapping ? t("m020") : t("m021")}
                 <input
                   type="file"
                   accept=".csv,text/csv"
-                  hidden
+                  className="maintenanceImageFileInput"
                   disabled={uploadingMapping || activeJob}
                   onChange={(event) => {
                     const file = event.target.files?.[0];
@@ -533,6 +552,7 @@ export default function CardImageMaintenancePage() {
             </Field>
             <ConflictField value={conflictMode} onChange={setConflictMode} />
           </div>
+          {mapping && <ImagePath value={mapping} />}
           {sourceMode === "https" ? (
             <label style={checkField}>
               <input
@@ -543,51 +563,58 @@ export default function CardImageMaintenancePage() {
               {t("m029")}
             </label>
           ) : null}
-          <div style={buttonRow}>
-            <button
-              type="button"
-              style={button}
-              disabled={
-                !mapping ||
-                activeJob ||
-                (sourceMode === "https" && !rightsConfirmed)
-              }
-              onClick={() =>
-                void startJob(
-                  "/api/storage/maintenance/card-images/imports/preview",
-                  mappingBody(),
-                ).catch((jobError) =>
-                  setError(errorMessage(jobError, t("m030"))),
-                )
-              }
-            >
-              <Play size={16} /> {t("m031")}
-            </button>
-            <button
-              type="button"
-              style={primaryButton}
-              disabled={
-                !mapping ||
-                activeJob ||
-                (sourceMode === "https" && !rightsConfirmed)
-              }
-              onClick={() =>
-                void startJob(
-                  "/api/storage/maintenance/card-images/imports/apply",
-                  mappingBody(),
-                ).catch((jobError) =>
-                  setError(errorMessage(jobError, t("m032"))),
-                )
-              }
-            >
-              <ShieldCheck size={16} /> {t("m033")}
-            </button>
+          <div className="maintenanceImageActions">
+            <div>
+              <p style={subtle}>{t("workflow.previewExplanation")}</p>
+              <button
+                type="button"
+                style={primaryButton}
+                disabled={
+                  !mapping ||
+                  activeJob ||
+                  (sourceMode === "https" && !rightsConfirmed)
+                }
+                onClick={() =>
+                  void startJob(
+                    "/api/storage/maintenance/card-images/imports/preview",
+                    mappingBody(),
+                  ).catch((jobError) =>
+                    setError(errorMessage(jobError, t("m030"))),
+                  )
+                }
+              >
+                <Play size={16} /> {t("m031")}
+              </button>
+            </div>
+            <div>
+              <p style={subtle}>{t("workflow.applyExplanation")}</p>
+              <button
+                type="button"
+                style={button}
+                disabled={
+                  !mapping ||
+                  activeJob ||
+                  (sourceMode === "https" && !rightsConfirmed)
+                }
+                onClick={() =>
+                  void startJob(
+                    "/api/storage/maintenance/card-images/imports/apply",
+                    mappingBody(),
+                  ).catch((jobError) =>
+                    setError(errorMessage(jobError, t("m032"))),
+                  )
+                }
+              >
+                <ShieldCheck size={16} /> {t("m033")}
+              </button>
+            </div>
           </div>
         </section>
 
         <section
           role="tabpanel"
           id="images-panel-packages"
+          className="maintenanceImageTask"
           aria-labelledby="images-tab-packages"
           hidden={activeTab !== "packages"}
           style={{
@@ -595,14 +622,14 @@ export default function CardImageMaintenancePage() {
             display: activeTab === "packages" ? "grid" : "none",
           }}
         >
-          <p style={subtle}>{t("packageHelp")}</p>
           <div style={panelHeader}>
             <div>
               <h2 style={h2}>{t("m034")}</h2>
+              <p style={subtle}>{t("packageHelp")}</p>
               <p style={subtle}>{t("m035")}</p>
             </div>
             <div style={buttonRow}>
-              <label style={button}>
+              <label style={button} className="maintenanceImageFile">
                 <FileUp size={15} />
                 {packUploadProgress
                   ? t("folderProgress", {
@@ -613,7 +640,7 @@ export default function CardImageMaintenancePage() {
                 <input
                   type="file"
                   multiple
-                  hidden
+                  className="maintenanceImageFileInput"
                   disabled={
                     Boolean(packUploadProgress) ||
                     uploadingPackArchive ||
@@ -630,13 +657,13 @@ export default function CardImageMaintenancePage() {
                   }}
                 />
               </label>
-              <label style={button}>
+              <label style={button} className="maintenanceImageFile">
                 <FileUp size={15} />
                 {uploadingPackArchive ? t("m037") : t("m038")}
                 <input
                   type="file"
                   accept=".zip,application/zip"
-                  hidden
+                  className="maintenanceImageFileInput"
                   disabled={
                     Boolean(packUploadProgress) ||
                     uploadingPackArchive ||
@@ -670,57 +697,65 @@ export default function CardImageMaintenancePage() {
             </select>
             {!packs.length ? <span style={subtle}>{t("m043")}</span> : null}
           </Field>
+          {pack && <ImagePath value={pack} />}
           <ConflictField
             value={packConflictMode}
             onChange={setPackConflictMode}
           />
-          <div style={buttonRow}>
-            <button
-              type="button"
-              style={button}
-              disabled={!pack || activeJob}
-              title={!pack ? t("m044") : undefined}
-              onClick={() =>
-                void startJob(
-                  "/api/storage/maintenance/card-images/packs/preview",
-                  {
-                    pack,
-                    packTransport: selectedPackTransport,
-                    onExisting: packConflictMode,
-                  },
-                ).catch((jobError) =>
-                  setError(errorMessage(jobError, t("m045"))),
-                )
-              }
-            >
-              <Package size={16} /> {t("m046")}
-            </button>
-            <button
-              type="button"
-              style={primaryButton}
-              disabled={!pack || activeJob}
-              title={!pack ? t("m044") : undefined}
-              onClick={() =>
-                void startJob(
-                  "/api/storage/maintenance/card-images/packs/import",
-                  {
-                    pack,
-                    packTransport: selectedPackTransport,
-                    onExisting: packConflictMode,
-                  },
-                ).catch((jobError) =>
-                  setError(errorMessage(jobError, t("m047"))),
-                )
-              }
-            >
-              <ShieldCheck size={16} /> {t("m048")}
-            </button>
+          <div className="maintenanceImageActions">
+            <div>
+              <p style={subtle}>{t("workflow.previewExplanation")}</p>
+              <button
+                type="button"
+                style={primaryButton}
+                disabled={!pack || activeJob}
+                title={!pack ? t("m044") : undefined}
+                onClick={() =>
+                  void startJob(
+                    "/api/storage/maintenance/card-images/packs/preview",
+                    {
+                      pack,
+                      packTransport: selectedPackTransport,
+                      onExisting: packConflictMode,
+                    },
+                  ).catch((jobError) =>
+                    setError(errorMessage(jobError, t("m045"))),
+                  )
+                }
+              >
+                <Package size={16} /> {t("m046")}
+              </button>
+            </div>
+            <div>
+              <p style={subtle}>{t("workflow.applyExplanation")}</p>
+              <button
+                type="button"
+                style={button}
+                disabled={!pack || activeJob}
+                title={!pack ? t("m044") : undefined}
+                onClick={() =>
+                  void startJob(
+                    "/api/storage/maintenance/card-images/packs/import",
+                    {
+                      pack,
+                      packTransport: selectedPackTransport,
+                      onExisting: packConflictMode,
+                    },
+                  ).catch((jobError) =>
+                    setError(errorMessage(jobError, t("m047"))),
+                  )
+                }
+              >
+                <ShieldCheck size={16} /> {t("m048")}
+              </button>
+            </div>
           </div>
         </section>
 
         <section
           role="tabpanel"
           id="images-panel-build"
+          className="maintenanceImageTask"
           aria-labelledby="images-tab-build"
           hidden={activeTab !== "build"}
           style={{ ...panel, display: activeTab === "build" ? "grid" : "none" }}
@@ -729,49 +764,57 @@ export default function CardImageMaintenancePage() {
             <h2 style={h2}>{t("m049")}</h2>
             <p style={subtle}>{t("buildHelp")}</p>
           </div>
-          <Field label={t("m051")}>
-            <select
-              style={input}
-              value={buildProfile}
-              onChange={(event) =>
-                setBuildProfile(event.target.value as CardImageProfileId)
-              }
-            >
-              {inventory?.sets.map(({ profileId, displayName }) => (
-                <option key={profileId} value={profileId}>
-                  {displayName}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t("m055")}>
-            <select
-              style={input}
-              value={mapping}
-              onChange={(event) => setMapping(event.target.value)}
-            >
-              <option value="">{t("m024")}</option>
-              {mappings.map((entry) => (
-                <option key={entry.relativePath} value={entry.relativePath}>
-                  {entry.relativePath}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label={t("m056")}>
-            <select
-              style={input}
-              value={buildFormat}
-              onChange={(event) =>
-                setBuildFormat(
-                  event.target.value === "zip" ? "zip" : "directory",
-                )
-              }
-            >
-              <option value="directory">{t("m057")}</option>
-              <option value="zip">{t("m058")}</option>
-            </select>
-          </Field>
+          {!inventory?.sets.length && !loading && (
+            <p style={subtle}>{t("workflow.emptyInventory")}</p>
+          )}
+          {!mappings.length && !loading && <p style={subtle}>{t("m025")}</p>}
+          <div style={formGrid}>
+            <Field label={t("m051")}>
+              <select
+                style={input}
+                value={buildProfile}
+                onChange={(event) =>
+                  setBuildProfile(event.target.value as CardImageProfileId)
+                }
+              >
+                {inventory?.sets.map(({ profileId, displayName }) => (
+                  <option key={profileId} value={profileId}>
+                    {displayName}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t("m055")}>
+              <select
+                style={input}
+                value={mapping}
+                onChange={(event) => setMapping(event.target.value)}
+              >
+                <option value="">{t("m024")}</option>
+                {mappings.map((entry) => (
+                  <option key={entry.relativePath} value={entry.relativePath}>
+                    {entry.relativePath}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label={t("m056")}>
+              <select
+                style={input}
+                value={buildFormat}
+                onChange={(event) =>
+                  setBuildFormat(
+                    event.target.value === "zip" ? "zip" : "directory",
+                  )
+                }
+              >
+                <option value="directory">{t("m057")}</option>
+                <option value="zip">{t("m058")}</option>
+              </select>
+            </Field>
+          </div>
+          {mapping && <ImagePath value={mapping} />}
+          <p style={subtle}>{t("workflow.buildOutput")}</p>
           <label style={checkField}>
             <input
               type="checkbox"
@@ -800,10 +843,24 @@ export default function CardImageMaintenancePage() {
           </button>
         </section>
 
-        {job ? <JobPanel job={job} /> : null}
-        {importReport ? <ImportReportPanel report={importReport} /> : null}
+        {job || importReport ? (
+          <div className="maintenanceImageResults">
+            {job ? <JobPanel job={job} /> : null}
+            {importReport ? <ImportReportPanel report={importReport} /> : null}
+          </div>
+        ) : null}
       </div>
     </main>
+  );
+}
+
+function ImagePath({ value }: { value: string }) {
+  const t = useTranslations("Maintenance.cardImages");
+  return (
+    <details className="maintenanceImagePath">
+      <summary>{t("workflow.pathDetails")}</summary>
+      <code>{value}</code>
+    </details>
   );
 }
 
@@ -901,7 +958,7 @@ function JobPanel({ job }: { job: CardImageMaintenanceJob }) {
             </p>
           </div>
         </div>
-        <code>{job.jobId}</code>
+        <ImagePath value={job.jobId} />
       </div>
       <div style={progressTrack}>
         <div style={{ ...progressFill, width: `${percent}%` }} />
@@ -910,8 +967,10 @@ function JobPanel({ job }: { job: CardImageMaintenanceJob }) {
         {phaseLabels[job.progress.phase]} · {job.progress.completed} /{" "}
         {job.progress.total || "?"}
         {job.progress.printingId ? ` · ${job.progress.printingId}` : ""}
-        {job.progress.relativePath ? ` · ${job.progress.relativePath}` : ""}
       </p>
+      {job.progress.relativePath && (
+        <ImagePath value={job.progress.relativePath} />
+      )}
       {job.error ? <p style={errorBox}>{t("m003")}</p> : null}
       {terminal &&
       job.report?.schemaVersion ===
@@ -951,7 +1010,13 @@ function ImportReportPanel({
           {report.summary.unchanged} {t("m076")}
         </p>
       </div>
-      <div style={tableWrap}>
+      <div
+        style={tableWrap}
+        className="maintenanceImageReportTable"
+        role="region"
+        aria-label={t("workflow.reportRows")}
+        tabIndex={0}
+      >
         <table style={table}>
           <thead>
             <tr>
@@ -967,8 +1032,10 @@ function ImportReportPanel({
                 <td style={td}>
                   <code>{result.printingId}</code>
                 </td>
-                <td style={td}>{result.sourceFileName}</td>
-                <td style={td}>{result.status}</td>
+                <td style={td}>
+                  <code>{result.sourceFileName}</code>
+                </td>
+                <td style={td}>{t(`workflow.result.${result.status}`)}</td>
                 <td style={td}>
                   {imageFormatLabel(result.sourceMediaType)}{" "}
                   {result.sourceWidth}
@@ -1083,7 +1150,7 @@ const panelHeader: CSSProperties = {
 };
 const metricGrid: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))",
   gap: "0.75rem",
 };
 const metric: CSSProperties = {
@@ -1101,7 +1168,7 @@ const metricValue: CSSProperties = {
 };
 const formGrid: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 210px), 1fr))",
   gap: "0.65rem",
 };
 const field: CSSProperties = {
@@ -1164,7 +1231,8 @@ const tableWrap: CSSProperties = { overflow: "auto", maxHeight: 460 };
 const table: CSSProperties = {
   width: "100%",
   borderCollapse: "collapse",
-  minWidth: 720,
+  minWidth: 480,
+  tableLayout: "fixed",
 };
 const th: CSSProperties = {
   textAlign: "left",
