@@ -147,22 +147,46 @@ describe("session recovery storage", () => {
     );
   });
 
-  it("keeps a tab-local session when it belongs to another match or side", () => {
-    const otherTabSession = {
-      ...session,
-      matchId: "match_other",
-      side: "corp" as const,
-    };
-    const sessionStorage = memoryStorage({
-      "netgrid-mvp-0-3-session": JSON.stringify(otherTabSession),
-    });
-    const localStorage = memoryStorage({
-      "netgrid.recovery.v1": serializeRecoverableSessionForStorage(session),
-    });
-    stubWindow(localStorage, sessionStorage);
+  it.each(["match", "side"] as const)(
+    "restores the original tab session when browser recovery belongs to a different %s",
+    (scope) => {
+      const browser = memoryStorage();
+      const originalTab = memoryStorage();
+      const otherTab = memoryStorage();
+      const tabSession: SessionInfo = {
+        ...session,
+        ...(scope === "match"
+          ? { matchId: "other-test-match" }
+          : { side: "corp" }),
+        sessionToken: "original-tab-fixture-session",
+        reconnectToken: "original-tab-fixture-reconnect",
+        displayName: "Original tab",
+      };
+      stubWindow(browser, originalTab);
+      expect(persistSession(tabSession).ok).toBe(true);
+      stubWindow(browser, otherTab);
+      expect(persistSession(session).ok).toBe(true);
 
-    expect(loadStoredSession()).toEqual(otherTabSession);
-  });
+      function expectSession(
+        actual: SessionInfo | null,
+        expected: SessionInfo,
+      ) {
+        expect(actual?.matchId).toBe(expected.matchId);
+        expect(actual?.side).toBe(expected.side);
+        expect(actual?.displayName).toBe(expected.displayName);
+        // Booleans make a storage regression report safe to display.
+        expect(actual?.sessionToken === expected.sessionToken).toBe(true);
+        expect(actual?.reconnectToken === expected.reconnectToken).toBe(true);
+      }
+
+      stubWindow(browser, originalTab);
+      expectSession(loadCurrentTabSession(), tabSession);
+      expectSession(loadStoredSession(), tabSession);
+      stubWindow(browser, memoryStorage());
+      expect(loadCurrentTabSession()).toBeNull();
+      expectSession(loadStoredSession(), session);
+    },
+  );
 
   it.each(["finished", "forfeited"] as const)(
     "recovers a %s game with a pending series continuation after reopening",

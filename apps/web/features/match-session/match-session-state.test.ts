@@ -147,6 +147,62 @@ describe("one active session and view", () => {
     expect(state.getSnapshot().view?.matchVersion).toBe(1);
   });
 
+  it.each(["match", "side"] as const)(
+    "starts the new %s scope without accepting late responses from the previous opening",
+    (scope) => {
+      const state = createMatchSessionState();
+      const previous = state.setSession(session);
+      state.acceptView(board(40), previous);
+
+      const nextSession: SessionInfo = {
+        ...session,
+        ...(scope === "match"
+          ? { matchId: "next-test-match" }
+          : { side: "corp" }),
+        sessionToken: "next-fixture-session",
+        reconnectToken: "next-fixture-reconnect",
+      };
+      const next = state.setSession(nextSession);
+      expect(state.getSnapshot().view).toBeNull();
+
+      // Match versions are local to the active match and side. The previous
+      // scope being far ahead must not suppress a valid first lobby here.
+      const current: ApiLobbyPayload = {
+        ...lobby,
+        matchId: nextSession.matchId,
+        side: nextSession.side,
+        matchVersion: 1,
+        opponentStatus: {
+          side: nextSession.side === "corp" ? "runner" : "corp",
+          connected: false,
+        },
+      };
+      expect(state.acceptView(current, next)).toBe(true);
+
+      const changed = vi.fn();
+      const stop = state.subscribe(changed);
+      try {
+        expect(state.acceptView(board(41), previous)).toBe(false);
+        expect(state.acceptView(null, previous)).toBe(false);
+        expect(changed).not.toHaveBeenCalled();
+        const active = state.getSnapshot();
+        expect(active.view).toBe(current);
+        expect(active.session?.matchId).toBe(current.matchId);
+        expect(active.session?.side).toBe(current.side);
+        // Keep credential material out of failed matcher output.
+        expect(active.session?.sessionToken === nextSession.sessionToken).toBe(
+          true,
+        );
+        expect(
+          active.session?.reconnectToken === nextSession.reconnectToken,
+        ).toBe(true);
+        expect(state.isCurrent(next)).toBe(true);
+      } finally {
+        stop();
+      }
+    },
+  );
+
   it("keeps the accepted version across credential renewal and an explicit error view", () => {
     const state = createMatchSessionState();
     const old = state.setSession(session);
