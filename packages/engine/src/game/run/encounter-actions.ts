@@ -21,6 +21,7 @@ import { icebreakerStrengthMeetsRequirement } from "../../ability-engine/icebrea
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
 import { normalizeSubtypeLabel } from "../../ability-engine/card-implementation-modifiers";
 import {
+  breakAbilityMatchesIce,
   icebreakerAbilityBindingPayload,
   icebreakerAbilityHasSpecialEffect,
   icebreakerAbilitiesForDefinition,
@@ -49,6 +50,8 @@ import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
 } from "./trode-set";
+
+export { breakAbilityMatchesIce };
 
 type ActiveRun = NonNullable<GameState["run"]>;
 type Subroutine = NonNullable<CardDefinition["subroutines"]>[number];
@@ -1118,32 +1121,6 @@ function multiBreakSubroutineActions(
 function subroutineBreakEffectSignature(subroutine: Subroutine): string {
   const { id: _id, ...effect } = subroutine;
   return JSON.stringify(effect);
-}
-
-export function breakAbilityMatchesIce(
-  ability: RuntimeIcebreakerAbility,
-  iceSubtypes: readonly string[],
-  iceDefinitionId?: number,
-): boolean {
-  if (ability.type !== "break_subroutine") return false;
-  if (
-    ability.iceDefinitionIds?.length &&
-    (!iceDefinitionId || !ability.iceDefinitionIds.includes(iceDefinitionId))
-  )
-    return false;
-  if (
-    ability.iceSubtype &&
-    !iceSubtypes.includes(normalizeSubtypeLabel(ability.iceSubtype))
-  )
-    return false;
-  if (
-    ability.iceSubtypes?.length &&
-    !ability.iceSubtypes.some((subtype) =>
-      iceSubtypes.includes(normalizeSubtypeLabel(subtype)),
-    )
-  )
-    return false;
-  return true;
 }
 
 function selectedSubtypeAbilityMatchesBreaker(

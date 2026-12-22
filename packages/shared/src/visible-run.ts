@@ -38,6 +38,8 @@ export type VisibleRun = {
   position?: RunState["position"];
   approachedIce?: VisibleCard;
   encounteredIce?: VisibleCard;
+  /** Runner-only presentation fact for offered pumps; absence is inconclusive. */
+  mismatchedPumpBreakerIds?: CardInstanceId[];
   accessedCard?: VisibleCard;
   /** Publicly chosen, Engine-certified ICE that will be passed on approach. */
   pendingAutoPassIceId?: CardInstanceId;
