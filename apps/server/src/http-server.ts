@@ -210,6 +210,8 @@ import {
 } from "@netgrid/card-images";
 import { resolveServerRuntimePaths } from "./runtime-paths";
 
+export const WEBSOCKET_COMPRESSION_THRESHOLD_BYTES = 1024;
+
 const MAINTENANCE_ANALYSIS_BUNDLE_ROUTE =
   /^\/api\/storage\/maintenance\/analysis\/matches\/([^/]+)\/bundle$/;
 const MAINTENANCE_DECISION_ANALYSIS_ROUTE =
@@ -462,6 +464,14 @@ export class NetgridRealtimeServer {
     this.wss = new WebSocketServer({
       server,
       path: "/ws",
+      // Game views are repetitive JSON. Compress each larger message on its
+      // own, so idle sockets keep no compression window in memory.
+      perMessageDeflate: {
+        threshold: WEBSOCKET_COMPRESSION_THRESHOLD_BYTES,
+        serverNoContextTakeover: true,
+        clientNoContextTakeover: true,
+        zlibDeflateOptions: { level: 4 },
+      },
       verifyClient: (info, done) => {
         if (this.updates?.held()) return done(false, 503, "update_preparing");
         const origin = info.origin || info.req.headers.origin;
