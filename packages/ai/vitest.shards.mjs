@@ -1,4 +1,5 @@
 import path from "node:path";
+import AiTestSequencer from "../../scripts/ai-test-sequencer.mjs";
 import { readFileSync } from "node:fs";
 import { configDefaults, defineConfig } from "vitest/config";
 
@@ -7,6 +8,7 @@ const { bundled, aliases } = JSON.parse(
 );
 export default defineConfig({
   test: {
+    sequence: { sequencer: AiTestSequencer },
     projects: [
       {
         test: {
