@@ -4,9 +4,23 @@
 
 ## Connecting
 
+### How do I join the public beta?
+
+Open [netgrid-game.de](https://netgrid-game.de/) in your browser. Choose **Register**, enter a username, display name and password, and confirm the password. Use a unique password with at least 15 characters and leave out the word NETGRID. You’re signed in automatically. You don’t need an invitation code or an email address to register.
+
+### What if the beta server is full?
+
+The limit applies to people playing at the same time. You can still create an account. When you first sign in, NETGRID requests a slot for you. If all slots are taken, the waiting room shows your position and updates it automatically.
+
+Keep the tab open. When a slot is offered to you, click **Accept slot** before the timer runs out. If you’ve left the queue, click **Join waiting list** to return when the server is full.
+
+### How can I reset my password?
+
+While signed in, add and verify an email address under **Security**. If you forget your password later, select **Forgot password?** on the sign-in page. If you haven’t verified an address and can’t sign in, ask the server administrator for help.
+
 ### Do I need to install NETGRID to accept an invitation?
 
-Only the host needs an installation. Open the link in your browser. If you see a sign-in page, use an account for that server. A new player may need a separate [account invitation](Server-administration.md#invite-players) before opening the match link.
+Open the game link in your browser. Only the host needs to install NETGRID. Use your account for that server or choose **Register** if available. On an invitation-only server, ask the host for a separate [account invitation](Server-administration.md#invite-players).
 
 ### Why does the game work on the host but not on my laptop?
 
@@ -46,8 +60,14 @@ Statistics can outlive the recorded steps. Look for **View replay** on the compl
 
 Check the [update procedure for your installation](Server-administration.md#choose-the-update-procedure). The Linux scheduler works with an already staged release. The Debian package uses the system package manager.
 
+## Feedback and bug reports
+
+On the beta server, look for the bug icon in the top bar after signing in. Open **Report a bug or give feedback** and choose **Bug** or **Feedback**. For a bug, describe what you did, what you expected and what happened. Include the turn and the last visible action if relevant.
+
+Review your message before confirming. It will be **public on GitHub**. Leave out personal details, private game links and hidden cards.
+
 ## Still stuck?
 
-Tell the host which installation and browser you used, which side you played, what you clicked and the exact message you saw. For a game issue, include the turn and the last visible action. Keep private links, account details and hidden cards out of screenshots you share.
+If the bug icon is missing, contact the host. Include the browser you used and the exact error message. Check any screenshots for private information before sharing them.
 
 [Contents](Home.md)
