@@ -70,7 +70,7 @@ Superstores und Sterdroid; Lisa Blight und Marcel DeSoleil ergänzen zusätzlich
 die gebundene Subroutinennummer. Die Darstellung verändert keine LegalAction
 und benötigt keine verdeckten Kartentitel.
 
-- Die Sprachauswahl ist ein Dropdown mit Locale-Fahne, gilt pro Browser und wird ohne URL-Präfix persistent
+- Die Sprachauswahl gilt pro Browser und wird ohne URL-Präfix persistent
   gespeichert. Eine ausdrückliche Auswahl gewinnt gegenüber der Browsersprache.
 - Der nicht angemeldete und der angemeldete Browser verwenden zunächst dieselbe
   lokale Präferenz; accountübergreifende Synchronisation ist kein Muss-Gate.
@@ -613,9 +613,14 @@ als complete.
 
 ### Maintenance-Erweiterung
 
-- Die Sprachwahl ist als gemeinsames Fahnen-Dropdown in den normalen Optionen,
-  der Maintenance-Anmeldung und den Maintenance-Sicherheitskontrollen verfügbar
-  und wirkt nach der Auswahl ohne Neustart.
+- Die Spieloptionen zeigen einen Globus und die Eigennamen der Sprachen.
+  Die Maintenance-Anmeldung und die angemeldete Oberfläche verwenden dasselbe
+  Menü mit SVG-Fahnen für die aktuelle Sprache und alle drei Einträge.
+  Pfeiltasten bewegen den Fokus, Eingabe wählt aus und Escape schließt das Menü.
+- Der Sprachwechsel erhält Formularentwürfe, Filter und geladene Daten.
+  Die Oberfläche übersetzt Ladeschritte und Meldungen beim Rendern anhand
+  von Schlüsseln und Parametern. Tabellenbezeichnungen stammen aus dem
+  Sprachkatalog zum Tabellenschlüssel. Technische Diagnosecodes bleiben erhalten.
 - Storage-Wartung, Kartenbildverwaltung und KI-Trace-Maintenance verwenden
   eigene, nur für die gewählte Locale geladene Katalogsegmente für `de`, `en`
   und `fr`. Datumswerte und Statusbezeichnungen folgen ebenfalls der Locale.

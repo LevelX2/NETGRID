@@ -18,6 +18,18 @@ import { useMaintenanceDraftGuard } from "../maintenance-draft-guard";
 
 type AccountMode = "invite_only" | "simple" | "protected";
 type ManagedAccount = BasicBetaAdminAccount;
+type AccountKey = Parameters<
+  ReturnType<typeof useTranslations<"Maintenance.accounts">>
+>[0];
+
+class AccountRequestError extends Error {
+  constructor(
+    readonly key: AccountKey,
+    readonly code?: string,
+  ) {
+    super(key);
+  }
+}
 type AccessPayload = {
   policy: { mode: AccountMode; source: "configured_default" | "persisted" };
   accounts: ManagedAccount[];
@@ -31,11 +43,15 @@ export default function MaintenanceAccountsPage() {
   const [resetPasswords, setResetPasswords] = useState<Record<string, string>>(
     {},
   );
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
+  const [error, setError] = useState<
+    AccountRequestError | { name: string; login: string } | null
+  >(null);
+  const [notice, setNotice] = useState<"modeChanged" | { name: string } | null>(
+    null,
+  );
   const [busy, setBusy] = useState(false);
   const [sensitiveAction, setSensitiveAction] = useState<{
-    label: string;
+    label: "enableSimple" | "enableProtected" | { name: string };
     run: () => Promise<void>;
   } | null>(null);
 
@@ -47,16 +63,16 @@ export default function MaintenanceAccountsPage() {
   );
 
   const load = async (signal?: AbortSignal) => {
-    setError("");
+    setError(null);
     const response = await auth.request(
       "/api/storage/maintenance/accounts/access-policy",
       { cache: "no-store", ...(signal ? { signal } : {}) },
     );
     const payload = (await response.json()) as AccessPayload & {
-      error?: { message?: string };
+      error?: { code?: string };
     };
     if (!response.ok)
-      throw new Error(payload.error?.message ?? t("loadFailed"));
+      throw new AccountRequestError("loadFailed", payload.error?.code);
     if (!signal?.aborted) setData(payload);
     return payload;
   };
@@ -67,7 +83,9 @@ export default function MaintenanceAccountsPage() {
     void load(request.signal).catch((loadError: unknown) => {
       if (!request.signal.aborted)
         setError(
-          loadError instanceof Error ? loadError.message : t("loadFailed"),
+          loadError instanceof AccountRequestError
+            ? loadError
+            : new AccountRequestError("loadFailed"),
         );
     });
     return () => request.abort();
@@ -77,8 +95,8 @@ export default function MaintenanceAccountsPage() {
 
   const applyMode = async (mode: "simple" | "protected") => {
     setBusy(true);
-    setError("");
-    setNotice("");
+    setError(null);
+    setNotice(null);
     try {
       const credentials =
         mode === "protected"
@@ -98,15 +116,17 @@ export default function MaintenanceAccountsPage() {
       const payload = (await response.json()) as {
         error?: { code?: string; message?: string };
       };
-      if (!response.ok)
-        throw new Error(describeError(payload.error, t("changeFailed")));
+      if (!response.ok) throw describeError(payload.error, "changeFailed");
       setPasswords({});
       const refreshed = await load();
-      if (refreshed.policy.mode !== mode) throw new Error(t("modeNotSaved"));
-      setNotice(t("modeChanged"));
+      if (refreshed.policy.mode !== mode)
+        throw new AccountRequestError("modeNotSaved");
+      setNotice("modeChanged");
     } catch (changeError) {
       setError(
-        changeError instanceof Error ? changeError.message : t("changeFailed"),
+        changeError instanceof AccountRequestError
+          ? changeError
+          : new AccountRequestError("changeFailed"),
       );
     } finally {
       setBusy(false);
@@ -115,8 +135,8 @@ export default function MaintenanceAccountsPage() {
 
   const resetPassword = async (account: ManagedAccount) => {
     setBusy(true);
-    setError("");
-    setNotice("");
+    setError(null);
+    setNotice(null);
     try {
       const response = await auth.request(
         `/api/storage/maintenance/accounts/${encodeURIComponent(account.accountId)}/password`,
@@ -131,13 +151,14 @@ export default function MaintenanceAccountsPage() {
       const payload = (await response.json()) as {
         error?: { code?: string; message?: string };
       };
-      if (!response.ok)
-        throw new Error(describeError(payload.error, t("resetFailed")));
+      if (!response.ok) throw describeError(payload.error, "resetFailed");
       setResetPasswords((current) => ({ ...current, [account.accountId]: "" }));
-      setNotice(t("passwordReset", { name: account.displayName }));
+      setNotice({ name: account.displayName });
     } catch (resetError) {
       setError(
-        resetError instanceof Error ? resetError.message : t("resetFailed"),
+        resetError instanceof AccountRequestError
+          ? resetError
+          : new AccountRequestError("resetFailed"),
       );
     } finally {
       setBusy(false);
@@ -147,8 +168,8 @@ export default function MaintenanceAccountsPage() {
   const activeAccounts =
     data?.accounts.filter((account) => account.status === "active") ?? [];
   const describeError = (
-    failure: { code?: string; message?: string } | undefined,
-    message: string,
+    failure: { code?: string } | undefined,
+    message: AccountKey,
   ) => {
     const key = (
       [
@@ -161,8 +182,8 @@ export default function MaintenanceAccountsPage() {
       ] as const
     ).find((code) => code === failure?.code);
     return key
-      ? t(`errors.${key}`)
-      : `${failure?.message ?? message}${failure?.code ? ` (${failure.code})` : ""}`;
+      ? new AccountRequestError(`errors.${key}`)
+      : new AccountRequestError(message, failure?.code);
   };
   const validatePasswords = (
     accounts: ManagedAccount[],
@@ -174,17 +195,18 @@ export default function MaintenanceAccountsPage() {
       ).length;
       return length < 15 || length > 256;
     });
-    setNotice("");
+    setNotice(null);
     setError(
-      invalid
-        ? t("invalidPasswordFor", {
-            name: invalid.displayName,
-            login: invalid.loginName,
-          })
-        : "",
+      invalid ? { name: invalid.displayName, login: invalid.loginName } : null,
     );
     return !invalid;
   };
+  const errorText =
+    error instanceof AccountRequestError
+      ? t(error.key) + (error.code ? ` (${error.code})` : "")
+      : error
+        ? t("invalidPasswordFor", error)
+        : "";
   if (auth.internet)
     return (
       <main className="maintenanceAccountsPage" style={pageShell}>
@@ -194,7 +216,7 @@ export default function MaintenanceAccountsPage() {
           </h1>
           {error && (
             <p role="alert" style={errorBox}>
-              {error}
+              {errorText}
             </p>
           )}
           {auth.csrfToken && (
@@ -226,7 +248,11 @@ export default function MaintenanceAccountsPage() {
 
         {sensitiveAction ? (
           <MaintenanceReauthenticationDialog
-            label={sensitiveAction.label}
+            label={
+              typeof sensitiveAction.label === "string"
+                ? t(sensitiveAction.label)
+                : t("resetFor", sensitiveAction.label)
+            }
             onCancel={() => setSensitiveAction(null)}
             onConfirm={async (password) => {
               await auth.reauthenticate(password);
@@ -238,12 +264,14 @@ export default function MaintenanceAccountsPage() {
         ) : null}
         {error ? (
           <p role="alert" style={errorBox}>
-            {error}
+            {errorText}
           </p>
         ) : null}
         {notice ? (
           <p role="status" style={noticeBox}>
-            {notice}
+            {notice === "modeChanged"
+              ? t("modeChanged")
+              : t("passwordReset", notice)}
           </p>
         ) : null}
         {busy ? <p role="status">{t("saving")}</p> : null}
@@ -318,7 +346,7 @@ export default function MaintenanceAccountsPage() {
                           if (!validatePasswords([account], resetPasswords))
                             return;
                           setSensitiveAction({
-                            label: t("resetFor", { name: account.displayName }),
+                            label: { name: account.displayName },
                             run: () => resetPassword(account),
                           });
                         }}
@@ -340,7 +368,7 @@ export default function MaintenanceAccountsPage() {
                 onClick={() => {
                   if (!validatePasswords(activeAccounts, passwords)) return;
                   setSensitiveAction({
-                    label: t("enableProtected"),
+                    label: "enableProtected",
                     run: () => applyMode("protected"),
                   });
                 }}
@@ -358,7 +386,7 @@ export default function MaintenanceAccountsPage() {
                 disabled={busy}
                 onClick={() =>
                   setSensitiveAction({
-                    label: t("enableSimple"),
+                    label: "enableSimple",
                     run: () => applyMode("simple"),
                   })
                 }

@@ -66,18 +66,44 @@ import { formatAppDateTime } from "../../i18n/format";
 import { normalizeAppLocale } from "../../i18n/locale";
 import { buildMaintenanceFilterOptions } from "./maintenance-filter-options";
 
+type StorageKey = Parameters<
+  ReturnType<typeof useTranslations<"Maintenance.storage">>
+>[0];
+
+class LoadStepError extends Error {
+  constructor(
+    readonly key: StorageKey,
+    readonly code?: string,
+  ) {
+    super(key);
+  }
+}
+
+function checkLoadResponse(response: Response, payload: unknown) {
+  if (!response.ok) {
+    const code = (payload as { error?: { code?: unknown } } | null)?.error
+      ?.code;
+    if (typeof code === "string" && /^[a-zA-Z0-9_-]+$/.test(code))
+      throw new LoadStepError("loadDiagnosis", code);
+    throw new LoadStepError("loadRequestFailed", String(response.status));
+  }
+  if (findForbiddenMaintenanceMarkers(payload).length > 0)
+    throw new LoadStepError("loadBlocked");
+}
+
 type MaintenanceLoadStepId = "summary" | "matches" | "aiTraces" | "policy";
 
 type MaintenanceLoadStep = {
   id: MaintenanceLoadStepId;
-  label: string;
+  label: StorageKey;
   status: "pending" | "loading" | "done" | "error";
-  error?: string | undefined;
+  error?: LoadStepError | undefined;
 };
 
 type OperationNotice = {
   tone: "working" | "success" | "error";
-  message: string;
+  message: StorageKey;
+  values?: { count: number } | { matchId: string };
 };
 
 type CleanupPolicyDraft = {
@@ -100,10 +126,10 @@ export default function MaintenancePage() {
       terminalOption: t("terminalOption"),
     });
   const initialLoadSteps = (): MaintenanceLoadStep[] => [
-    { id: "summary", label: t("loadStepSummary"), status: "pending" },
-    { id: "matches", label: t("loadStepMatches"), status: "pending" },
-    { id: "aiTraces", label: t("loadStepAiTraces"), status: "pending" },
-    { id: "policy", label: t("loadStepPolicy"), status: "pending" },
+    { id: "summary", label: "loadStepSummary", status: "pending" },
+    { id: "matches", label: "loadStepMatches", status: "pending" },
+    { id: "aiTraces", label: "loadStepAiTraces", status: "pending" },
+    { id: "policy", label: "loadStepPolicy", status: "pending" },
   ];
   const auth = useMaintenanceSession();
   const [summary, setSummary] = useState<MaintenanceSummary | null>(null);
@@ -148,14 +174,14 @@ export default function MaintenancePage() {
     useState<MaintenanceAiTraceDetail | null>(null);
   const [aiTraceLoading, setAiTraceLoading] = useState(false);
   const [aiTraceEnableLoading, setAiTraceEnableLoading] = useState(false);
-  const [aiTraceActivationMessage, setAiTraceActivationMessage] = useState("");
-  const [aiTraceActivationError, setAiTraceActivationError] = useState("");
+  const [activatedMatchId, setActivatedMatchId] = useState("");
+  const [aiTraceActivationError, setAiTraceActivationError] = useState(false);
   const [aiTraceLiveFollow, setAiTraceLiveFollow] = useState(true);
   const [aiTraceFollowPaused, setAiTraceFollowPaused] = useState(false);
   const [clientHydrated, setClientHydrated] = useState(false);
   const [operationNotice, setOperationNotice] =
     useState<OperationNotice | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<StorageKey | "">("");
   const [cleanupFilters, setCleanupFilters] =
     useState<MaintenanceCleanupFilters>(DEFAULT_MAINTENANCE_CLEANUP_FILTERS);
   const [cleanupPreview, setCleanupPreview] =
@@ -181,7 +207,7 @@ export default function MaintenancePage() {
   });
   const [policyLoading, setPolicyLoading] = useState(false);
   const [sensitiveAction, setSensitiveAction] = useState<{
-    label: string;
+    label: (translate: typeof t) => string;
     run: () => Promise<void>;
   } | null>(null);
 
@@ -195,20 +221,10 @@ export default function MaintenancePage() {
       const payload = (await response.json()) as
         | MaintenanceSummary
         | { error?: { message?: string } };
-      if (!response.ok)
-        throw new Error(
-          "error" in payload
-            ? (payload.error?.message ?? t("m027"))
-            : t("m027"),
-        );
-      const markers = findForbiddenMaintenanceMarkers(payload);
-      if (markers.length > 0)
-        throw new Error(
-          "Wartungsdaten wurden wegen Redaktionsprüfung blockiert.",
-        );
+      checkLoadResponse(response, payload);
       setSummary(payload as MaintenanceSummary);
     } catch (loadError) {
-      if (controller.signal.aborted) throw new Error(t("summaryTimeout"));
+      if (controller.signal.aborted) throw new LoadStepError("summaryTimeout");
       throw loadError;
     } finally {
       window.clearTimeout(timeout);
@@ -223,13 +239,7 @@ export default function MaintenancePage() {
       matches?: MaintenanceMatchEntry[];
       error?: { message?: string };
     };
-    if (!response.ok)
-      throw new Error(
-        payload.error?.message ?? "Matchliste konnte nicht geladen werden.",
-      );
-    const markers = findForbiddenMaintenanceMarkers(payload);
-    if (markers.length > 0)
-      throw new Error("Matchliste wurde wegen Redaktionsprüfung blockiert.");
+    checkLoadResponse(response, payload);
     const nextMatches = payload.matches ?? [];
     setMatches(nextMatches);
     setSelectedMatchId((current) =>
@@ -250,16 +260,7 @@ export default function MaintenancePage() {
       matches?: MaintenanceAiTraceMatchEntry[];
       error?: { message?: string };
     };
-    if (!response.ok)
-      throw new Error(
-        payload.error?.message ??
-          "KI-Trace-Matches konnten nicht geladen werden.",
-      );
-    const markers = findForbiddenMaintenanceMarkers(payload);
-    if (markers.length > 0)
-      throw new Error(
-        "KI-Trace-Matches wurden wegen Redaktionsprüfung blockiert.",
-      );
+    checkLoadResponse(response, payload);
     const nextMatches = preserveMatch
       ? mergeMaintenanceAiTraceMatches(payload.matches ?? [], [preserveMatch])
       : (payload.matches ?? []);
@@ -275,9 +276,9 @@ export default function MaintenancePage() {
     if (!selectedMatchId) return;
     const matchId = selectedMatchId;
     setAiTraceEnableLoading(true);
-    setAiTraceActivationMessage("");
-    setAiTraceActivationError("");
-    setOperationNotice({ tone: "working", message: t("m001") });
+    setActivatedMatchId("");
+    setAiTraceActivationError(false);
+    setOperationNotice({ tone: "working", message: "m001" });
     setError("");
     try {
       const response = await auth.request(
@@ -310,9 +311,12 @@ export default function MaintenancePage() {
         mergeMaintenanceAiTraceMatches(current, [activatedMatch]),
       );
       setSelectedAiTraceMatchId(activatedMatch.matchId);
-      const message = t("tracingEnabled", { matchId: matchId });
-      setAiTraceActivationMessage(message);
-      setOperationNotice({ tone: "success", message });
+      setActivatedMatchId(matchId);
+      setOperationNotice({
+        tone: "success",
+        message: "tracingEnabled",
+        values: { matchId },
+      });
       await Promise.allSettled([
         loadAiTraceMatches(activatedMatch),
         loadAiTraceIndex(activatedMatch.matchId),
@@ -321,9 +325,8 @@ export default function MaintenancePage() {
       ]);
       setSelectedAiTraceMatchId(activatedMatch.matchId);
     } catch (traceError) {
-      const message = t("tracingActivationFailed");
-      setAiTraceActivationError(message);
-      setError(message);
+      setAiTraceActivationError(true);
+      setError("tracingActivationFailed");
       setOperationNotice(null);
     } finally {
       setAiTraceEnableLoading(false);
@@ -466,18 +469,7 @@ export default function MaintenancePage() {
     const payload = (await response.json()) as
       | MaintenanceCleanupPolicy
       | { error?: { message?: string } };
-    if (!response.ok)
-      throw new Error(
-        "error" in payload
-          ? (payload.error?.message ??
-              "Cleanup-Policy konnte nicht geladen werden.")
-          : "Cleanup-Policy konnte nicht geladen werden.",
-      );
-    const markers = findForbiddenMaintenanceMarkers(payload);
-    if (markers.length > 0)
-      throw new Error(
-        "Cleanup-Policy wurde wegen Redaktionsprüfung blockiert.",
-      );
+    checkLoadResponse(response, payload);
     showCleanupPolicy(payload as MaintenanceCleanupPolicy);
   };
 
@@ -496,7 +488,7 @@ export default function MaintenancePage() {
 
   const loadCleanupPreview = async () => {
     setCleanupLoading(true);
-    setOperationNotice({ tone: "working", message: t("m002") });
+    setOperationNotice({ tone: "working", message: "m002" });
     setCleanupResult(null);
     setCleanupConfirmed(false);
     setError("");
@@ -528,10 +520,11 @@ export default function MaintenancePage() {
       setCleanupPreview(preview);
       setOperationNotice({
         tone: "success",
-        message: t("previewLoaded", { count: preview.matchCount }),
+        message: "previewLoaded",
+        values: { count: preview.matchCount },
       });
     } catch (previewError) {
-      setError(t("m003"));
+      setError("m003");
       setOperationNotice(null);
     } finally {
       setCleanupLoading(false);
@@ -543,7 +536,8 @@ export default function MaintenancePage() {
     setCleanupLoading(true);
     setOperationNotice({
       tone: "working",
-      message: t("deletionRunning", { count: cleanupPreview.matchCount }),
+      message: "deletionRunning",
+      values: { count: cleanupPreview.matchCount },
     });
     setError("");
     try {
@@ -587,11 +581,12 @@ export default function MaintenancePage() {
         setSelectedMatchId("");
       setOperationNotice({
         tone: "success",
-        message: t("deletionComplete", { count: result.deletedCount }),
+        message: "deletionComplete",
+        values: { count: result.deletedCount },
       });
       await refresh(undefined, "cleanup");
     } catch (applyError) {
-      setError(t("m004"));
+      setError("m004");
       setOperationNotice(null);
     } finally {
       setCleanupLoading(false);
@@ -623,7 +618,7 @@ export default function MaintenancePage() {
     if (!detail) return;
     setOperationNotice({
       tone: "working",
-      message: protectedValue ? t("m005") : t("m006"),
+      message: protectedValue ? "m005" : "m006",
     });
     setError("");
     try {
@@ -652,10 +647,10 @@ export default function MaintenancePage() {
       await loadMatches(filters);
       setOperationNotice({
         tone: "success",
-        message: protectedValue ? t("m007") : t("m008"),
+        message: protectedValue ? "m007" : "m008",
       });
     } catch (protectionError) {
-      setError(t("m009"));
+      setError("m009");
       setOperationNotice(null);
     }
   };
@@ -663,7 +658,7 @@ export default function MaintenancePage() {
   const issueRecoveryAccess = async () => {
     if (!detail) return;
     setRecoveryLoading(true);
-    setOperationNotice({ tone: "working", message: t("m010") });
+    setOperationNotice({ tone: "working", message: "m010" });
     setRecoveryAccess(null);
     setError("");
     try {
@@ -693,9 +688,9 @@ export default function MaintenancePage() {
       await loadDetail(detail.matchId);
       await loadMatches(filters);
       setRecoveryAccess(payload as MaintenanceRecoveryAccess);
-      setOperationNotice({ tone: "success", message: t("m011") });
+      setOperationNotice({ tone: "success", message: "m011" });
     } catch (recoveryError) {
-      setError(t("m012"));
+      setError("m012");
       setOperationNotice(null);
     } finally {
       setRecoveryLoading(false);
@@ -719,9 +714,9 @@ export default function MaintenancePage() {
     if (!detail) return;
     const copied = await copyTextToClipboard(detail.matchId);
     if (copied) {
-      setOperationNotice({ tone: "success", message: t("m013") });
+      setOperationNotice({ tone: "success", message: "m013" });
     } else {
-      setError(t("m014"));
+      setError("m014");
     }
   };
 
@@ -743,7 +738,7 @@ export default function MaintenancePage() {
 
   const saveCleanupPolicy = async () => {
     setPolicyLoading(true);
-    setOperationNotice({ tone: "working", message: t("m015") });
+    setOperationNotice({ tone: "working", message: "m015" });
     setError("");
     try {
       const response = await auth.request(
@@ -778,9 +773,9 @@ export default function MaintenancePage() {
           "Cleanup-Policy wurde wegen Redaktionsprüfung blockiert.",
         );
       showCleanupPolicy(payload as MaintenanceCleanupPolicy);
-      setOperationNotice({ tone: "success", message: t("m016") });
+      setOperationNotice({ tone: "success", message: "m016" });
     } catch (policyError) {
-      setError(t("m017"));
+      setError("m017");
       setOperationNotice(null);
     } finally {
       setPolicyLoading(false);
@@ -789,7 +784,7 @@ export default function MaintenancePage() {
 
   const runCleanupPolicy = async () => {
     setPolicyLoading(true);
-    setOperationNotice({ tone: "working", message: t("m018") });
+    setOperationNotice({ tone: "working", message: "m018" });
     setError("");
     try {
       const response = await auth.request(
@@ -811,10 +806,10 @@ export default function MaintenancePage() {
           "Auto-Cleanup-Ergebnis wurde wegen Redaktionsprüfung blockiert.",
         );
       if (payload.policy) setCleanupPolicy(payload.policy);
-      setOperationNotice({ tone: "success", message: t("m019") });
+      setOperationNotice({ tone: "success", message: "m019" });
       await refresh(undefined, "cleanup");
     } catch (policyError) {
-      setError(t("m020"));
+      setError("m020");
       setOperationNotice(null);
     } finally {
       setPolicyLoading(false);
@@ -824,7 +819,7 @@ export default function MaintenancePage() {
   const markLoadStep = (
     id: MaintenanceLoadStepId,
     status: MaintenanceLoadStep["status"],
-    error?: string,
+    error?: LoadStepError,
   ) => {
     setLoadSteps((current) =>
       current.map((step) =>
@@ -849,7 +844,7 @@ export default function MaintenancePage() {
     );
     setOperationNotice({
       tone: "working",
-      message: reason === "filters" ? t("m021") : t("m022"),
+      message: reason === "filters" ? "m021" : "m022",
     });
     setError("");
     try {
@@ -885,16 +880,16 @@ export default function MaintenancePage() {
         );
       }
       if (firstLoadError) {
-        setError(t("m023"));
-        setOperationNotice({ tone: "error", message: t("loadFailedHint") });
+        setError("m023");
+        setOperationNotice({ tone: "error", message: "loadFailedHint" });
         return;
       }
       setOperationNotice({
         tone: "success",
-        message: reason === "filters" ? t("m025") : t("m026"),
+        message: reason === "filters" ? "m025" : "m026",
       });
     } catch (loadError) {
-      setError(t("m027"));
+      setError("m027");
       setOperationNotice(null);
     } finally {
       setLoading(false);
@@ -914,7 +909,9 @@ export default function MaintenancePage() {
       markLoadStep(
         id,
         "error",
-        loadError instanceof Error ? loadError.message : t("m027"),
+        loadError instanceof LoadStepError
+          ? loadError
+          : new LoadStepError("m027"),
       );
       onError?.(loadError);
     }
@@ -939,7 +936,7 @@ export default function MaintenancePage() {
     setError("");
     loadDetail(selectedMatchId, () => !closed)
       .catch((detailError) => {
-        if (!closed) setError(t("m028"));
+        if (!closed) setError("m028");
       })
       .finally(() => {
         if (!closed) setDetailLoading(false);
@@ -957,7 +954,7 @@ export default function MaintenancePage() {
     setError("");
     loadAiTraceIndex(selectedAiTraceMatchId)
       .catch((traceError) => {
-        if (!closed) setError(t("m029"));
+        if (!closed) setError("m029");
       })
       .finally(() => {
         if (!closed) setAiTraceLoading(false);
@@ -978,7 +975,7 @@ export default function MaintenancePage() {
     let closed = false;
     const poll = () => {
       pollAiTraceUpdates(selectedAiTraceMatchId).catch((traceError) => {
-        if (!closed) setError(t("m030"));
+        if (!closed) setError("m030");
       });
     };
     const timer = window.setInterval(poll, 1500);
@@ -1013,7 +1010,7 @@ export default function MaintenancePage() {
       controller.signal,
     )
       .catch(() => {
-        if (!controller.signal.aborted) setError(t("m031"));
+        if (!controller.signal.aborted) setError("m031");
       })
       .finally(() => {
         if (!controller.signal.aborted) setAiTraceLoading(false);
@@ -1063,10 +1060,13 @@ export default function MaintenancePage() {
         : t("traceHintUnavailable")
     : t("traceHintSelect");
 
+  const policyError = loadSteps.find((step) => step.id === "policy")?.error;
   const applyFilters = () => void refresh(filters, "filters");
 
-  const queueSensitiveAction = (label: string, run: () => Promise<void>) =>
-    setSensitiveAction({ label, run });
+  const queueSensitiveAction = (
+    label: (translate: typeof t) => string,
+    run: () => Promise<void>,
+  ) => setSensitiveAction({ label, run });
 
   return (
     <main style={pageShell} className="maintenanceStatusPage">
@@ -1091,7 +1091,7 @@ export default function MaintenancePage() {
 
         {sensitiveAction ? (
           <MaintenanceReauthenticationDialog
-            label={sensitiveAction.label}
+            label={sensitiveAction.label(t)}
             onCancel={() => setSensitiveAction(null)}
             onConfirm={async (password) => {
               await auth.reauthenticate(password);
@@ -1108,7 +1108,7 @@ export default function MaintenancePage() {
           notice={operationNotice}
         />
 
-        {error ? <p style={errorBox}>{error}</p> : null}
+        {error ? <p style={errorBox}>{t(error)}</p> : null}
 
         {summary ? (
           <>
@@ -1497,7 +1497,10 @@ export default function MaintenancePage() {
                       type="button"
                       style={button}
                       onClick={() =>
-                        queueSensitiveAction(t("m095"), issueRecoveryAccess)
+                        queueSensitiveAction(
+                          (t) => t("m095"),
+                          issueRecoveryAccess,
+                        )
                       }
                       disabled={
                         recoveryLoading ||
@@ -1582,7 +1585,7 @@ export default function MaintenancePage() {
                       <tbody>
                         {summary.tableSizes.map((row) => (
                           <tr key={row.key}>
-                            <td style={td}>{row.label}</td>
+                            <td style={td}>{t(`tables.${row.key}`)}</td>
                             <td style={td}>{row.rowCount}</td>
                             <td style={td}>
                               {formatBytes(row.approximatePayloadBytes)}
@@ -1705,15 +1708,15 @@ export default function MaintenancePage() {
               </button>
             </div>
           </div>
-          {aiTraceActivationMessage ? (
+          {activatedMatchId ? (
             <p style={successBox} role="status" aria-live="polite">
               <CheckCircle2 size={16} aria-hidden="true" />
-              {aiTraceActivationMessage}
+              {t("tracingEnabled", { matchId: activatedMatchId })}
             </p>
           ) : null}
           {aiTraceActivationError ? (
             <p style={errorBox} role="alert">
-              {aiTraceActivationError}
+              {t("tracingActivationFailed")}
             </p>
           ) : null}
           {aiTraceMatches.length === 0 ? (
@@ -1825,14 +1828,15 @@ export default function MaintenancePage() {
                 style={buttonDanger}
                 onClick={() =>
                   queueSensitiveAction(
-                    cleanupPreview?.statusCounts.active
-                      ? t("cleanupConfirmActive", {
-                          count: cleanupPreview.matchCount,
-                          activeCount: cleanupPreview.statusCounts.active,
-                        })
-                      : t("cleanupConfirm", {
-                          count: cleanupPreview?.matchCount ?? 0,
-                        }),
+                    (t) =>
+                      cleanupPreview?.statusCounts.active
+                        ? t("cleanupConfirmActive", {
+                            count: cleanupPreview.matchCount,
+                            activeCount: cleanupPreview.statusCounts.active,
+                          })
+                        : t("cleanupConfirm", {
+                            count: cleanupPreview?.matchCount ?? 0,
+                          }),
                     applyCleanup,
                   )
                 }
@@ -2053,7 +2057,7 @@ export default function MaintenancePage() {
                     type="button"
                     style={button}
                     onClick={() =>
-                      queueSensitiveAction(t("m155"), saveCleanupPolicy)
+                      queueSensitiveAction((t) => t("m155"), saveCleanupPolicy)
                     }
                     disabled={policyLoading}
                   >
@@ -2063,7 +2067,7 @@ export default function MaintenancePage() {
                     type="button"
                     style={button}
                     onClick={() =>
-                      queueSensitiveAction(t("m158"), runCleanupPolicy)
+                      queueSensitiveAction((t) => t("m158"), runCleanupPolicy)
                     }
                     disabled={policyLoading}
                   >
@@ -2189,8 +2193,9 @@ export default function MaintenancePage() {
           ) : (
             <p role="status">
               {t("m154")} ·{" "}
-              {loadSteps.find((step) => step.id === "policy")?.error ??
-                t("m022")}
+              {policyError
+                ? t(policyError.key, { code: policyError.code ?? "" })
+                : t("m022")}
             </p>
           )}
         </CollapsiblePanel>
@@ -2230,7 +2235,9 @@ function LoadStatus({
       <div style={panelHeader}>
         <div>
           <h2 style={h2}>{t("m172")}</h2>
-          <p style={subtle}>{notice?.message ?? t("m173")}</p>
+          <p style={subtle}>
+            {notice ? t(notice.message, notice.values) : t("m173")}
+          </p>
         </div>
         <strong style={noticeStyle}>
           {active
@@ -2265,8 +2272,12 @@ function LoadStatus({
             {step.status === "pending" ? (
               <span style={pendingDot} aria-hidden="true" />
             ) : null}
-            {step.label}
-            {step.error ? <span role="alert">: {step.error}</span> : null}
+            {t(step.label)}
+            {step.error ? (
+              <span role="alert">
+                : {t(step.error.key, { code: step.error.code ?? "" })}
+              </span>
+            ) : null}
           </span>
         ))}
       </div>
@@ -2341,7 +2352,7 @@ function AiTraceDetailView({ trace }: { trace: MaintenanceAiTraceDetail }) {
   const locale = normalizeAppLocale(useLocale());
   const detail = trace.detail;
   const alternatives = recordList(detail.rankedAlternatives).slice(0, 5);
-  const actionRows = aiTraceActionRows(detail);
+  const actionRows = aiTraceActionRows(detail, 8, locale);
   const scoreBreakdown = recordList(detail.scoreBreakdown).slice(0, 16);
   const detailSections = recordList(detail.detailSections).slice(0, 8);
   return (
