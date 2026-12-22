@@ -246,35 +246,101 @@ it("retains the public reveal, shuffle and the exact installation decision", () 
   ).toBe(false);
 });
 
-it("keeps overload, actual placement and the hidden target position together", () => {
-  const f = works.fixture();
-  const result = works.place(works.openNextCorpTurn(f.state), f.agenda);
-  // The actual public result is one primary row. The full view can also
-  // explain the separate Engine effects (advance counters and lost action).
-  for (const side of ["corp", "runner"] as const) {
-    const event = getPlayerView(result, side).publicEvents.at(-1)!;
-    expect(event.publicPayload).toMatchObject({
-      actionType: "resolve_choice",
-      corpStartOverloadAdvancePaid: true,
-      sourceDefinitionId: 721,
-    });
-    for (const lang of languages) {
-      for (const mode of ["simple", "full"] as const) {
-        const { titles } = panel([event], side, lang, mode);
-        const overloads = titles.filter(
-          (title) =>
-            /überlastet|overloaded|surchargée/i.test(title) &&
-            /erste Aktion|first action|première action/.test(title),
+it.each([
+  { target: "agenda", other: "bank", fort: "r2", slot: 2 },
+  { target: "bank", other: "agenda", fort: "r3", slot: 3 },
+] as const)(
+  "reports the paid advancement on $fort without naming the unrezzed card",
+  ({ target, other, fort, slot }) => {
+    const f = works.fixture();
+    const open = works.openNextCorpTurn(f.state);
+    const result = works.place(open, f[target]);
+    // The card's paid branch spends 2 credits and the first action; only
+    // the chosen unrezzed card gets 2 advancement counters.
+    expect(result.corp.credits).toBe(open.corp.credits - 2);
+    expect(result.corp.clicks).toBe(open.corp.clicks - 1);
+    expect(result.cardInstances[f.source]!.maintenance).toBe(true);
+    expect(result.cardInstances[f[target]]!.advancementCounters).toBe(
+      open.cardInstances[f[target]]!.advancementCounters + 2,
+    );
+    expect(result.cardInstances[f[other]]!.advancementCounters).toBe(
+      open.cardInstances[f[other]]!.advancementCounters,
+    );
+
+    for (const side of ["corp", "runner"] as const) {
+      const events = getPlayerView(result, side).publicEvents.filter(
+        (event) => event.stateVersionBefore >= open.stateVersion,
+      );
+      const payment = events.filter(
+        (event) =>
+          event.publicPayload.actionType === "resolve_choice" &&
+          event.publicPayload.corpStartOverloadAdvancePaid === true,
+      );
+      expect(payment).toHaveLength(1);
+      const event = payment[0]!;
+      expect(event.publicPayload).toMatchObject({
+        sourceDefinitionId: 721,
+        paidCredits: 2,
+      });
+      const effects = event.publicPayload.resolvedEffects ?? [];
+      expect(
+        effects.filter((effect) => effect.kind === "lose_actions"),
+      ).toEqual([
+        expect.objectContaining({
+          sourceDefinitionId: 721,
+          side: "corp",
+          amount: 1,
+        }),
+      ]);
+      expect(
+        effects.filter((effect) => effect.kind === "counter_change"),
+      ).toEqual([
+        expect.objectContaining({
+          sourceDefinitionId: 721,
+          counterMutation: expect.objectContaining({
+            counterType: "advancement",
+            amount: 2,
+            scope: expect.objectContaining({ serverId: fort, area: "root" }),
+          }),
+        }),
+      ]);
+      if (side === "runner") {
+        const publicResult = JSON.stringify(event.publicPayload);
+        expect(publicResult).not.toContain(f.agenda);
+        expect(publicResult).not.toContain(f.bank);
+      }
+
+      for (const lang of languages) {
+        const namedFort = new RegExp(
+          `(?:Remote|À distance|Außenfort) ${slot}\\b`,
+          "u",
         );
-        expect(overloads).toHaveLength(1);
-        expect(overloads[0]).toContain(lang.cards[721]!.title);
-        expect(overloads[0]).toMatch(/Remote 2|À distance 2|Außenfort 2/);
-        expect(overloads[0]).not.toContain(lang.cards[432]!.title);
-        expect(panel([event], side, lang, mode, true).titles).toEqual(titles);
+        const counterWords = /\b2 (?:auf|on|sur)\b/u;
+        const paymentWords = {
+          de: /2 Credits/u,
+          en: /2 credits/u,
+          fr: /2 crédits/u,
+        }[lang.locale];
+        for (const mode of ["simple", "full"] as const) {
+          const { titles } = panel([event], side, lang, mode);
+          const overloads = titles.filter(
+            (title) =>
+              /überlastet|overloaded|surchargée/i.test(title) &&
+              /erste Aktion|first action|première action/.test(title),
+          );
+          expect(overloads).toHaveLength(1);
+          expect(overloads[0]).toContain(lang.cards[721]!.title);
+          expect(overloads[0]).toMatch(namedFort);
+          expect(overloads[0]).toMatch(counterWords);
+          expect(overloads[0]).toMatch(paymentWords);
+          expect(overloads[0]).not.toContain(lang.cards[432]!.title);
+          expect(overloads[0]).not.toContain(lang.cards[546]!.title);
+          expect(panel([event], side, lang, mode, true).titles).toEqual(titles);
+        }
       }
     }
-  }
-});
+  },
+);
 
 it.each([0, 2])(
   "reports the withdrawal of %i only once across the turn boundary",
