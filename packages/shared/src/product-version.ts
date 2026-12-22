@@ -1,5 +1,12 @@
 export const NETGRID_PRODUCT_VERSION = "1.0";
 
+export const RELEASE_CHANNELS = ["stable", "beta", "development"] as const;
+export type ReleaseChannel = (typeof RELEASE_CHANNELS)[number];
+
+export function isReleaseChannel(value: unknown): value is ReleaseChannel {
+  return RELEASE_CHANNELS.some((channel) => channel === value);
+}
+
 export type ServerBuildInfo = {
   productVersion: string;
   buildNumber: string | null;

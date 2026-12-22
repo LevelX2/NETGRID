@@ -55,6 +55,7 @@ function fixture(): BetaAdminSnapshot {
       admissionOpen: true,
       newMatchesOpen: true,
       aiVsAiOpen: true,
+      aiMatchLimit: null,
       maintenance: "off",
       announcement: null,
       disconnectGraceMs: 300000,
@@ -64,6 +65,7 @@ function fixture(): BetaAdminSnapshot {
       aiWarningMs: 1200000,
       aiIdleMs: 1500000,
     },
+    releaseChannel: { build: "12614", detected: "development", override: null },
     accounts: [
       {
         accountId: "a",
@@ -97,6 +99,7 @@ function fixture(): BetaAdminSnapshot {
       playing: 0,
       waiting: 1,
       aiMatches: 0,
+      aiMatchesInUse: 0,
       humanMatches: 0,
     },
     metrics: null,
@@ -139,6 +142,8 @@ for (const [locale, messages, width] of [
           writes.push(body);
           if (body.action === "configure")
             Object.assign(data.settings, body.settings);
+          if (body.action === "setReleaseChannel")
+            data.releaseChannel!.override = body.channel;
           if (body.action === "updateAccount")
             Object.assign(data.accounts[0]!, {
               note: body.note,
@@ -208,6 +213,37 @@ for (const [locale, messages, width] of [
       });
       await expect(aiSwitch).not.toBeChecked();
       await expect(signup).toBeChecked();
+      const aiLimit = page.getByLabel(t.settings.aiMatchLimit);
+      await expect(aiLimit).toHaveValue("");
+      for (const [text, aiMatchLimit] of [
+        ["10", 10],
+        ["", null],
+      ] as const) {
+        await aiLimit.fill(text);
+        await page.getByRole("button", { name: t.saveSettings }).click();
+        await expect
+          .poll(() => writes.at(-1))
+          .toEqual({ action: "configure", settings: { aiMatchLimit } });
+        await expect(
+          page.getByRole("button", { name: t.saveSettings }),
+        ).toBeDisabled();
+        await expect(aiLimit).toBeEnabled();
+        await expect(aiLimit).toHaveValue(text);
+      }
+      const channel = page.getByLabel(t.releaseChannel.label);
+      await expect(channel).toHaveValue("auto");
+      await expect(channel).toContainText(t.releaseChannel.development);
+      for (const [value, choice] of [
+        ["stable", "stable"],
+        ["auto", null],
+      ] as const) {
+        await channel.selectOption(value);
+        await expect
+          .poll(() => writes.at(-1))
+          .toEqual({ action: "setReleaseChannel", channel: choice });
+        await expect(channel).toBeEnabled();
+        await expect(channel).toHaveValue(value);
+      }
       await page.getByLabel(t.announcement.text).fill("Private fixture notice");
       await page.getByLabel(t.announcement.important).check();
       await page.getByRole("button", { name: t.announcement.save }).click();
