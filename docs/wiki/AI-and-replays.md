@@ -13,6 +13,8 @@ Use a live simulation to see how a turn develops. Open a replay when you want to
 
 The simulation lets you inspect both sides. Each AI still makes decisions from its own view. When judging a run, consider which ICE the Runner had actually seen at the time.
 
+For a worked example, see [How the AI makes decisions](How-the-AI-makes-decisions.md).
+
 ## Review a finished game
 
 Open a completed game with **View replay** in the result or match history. Choose a **Perspective** and use **Go to start**, **Play** and **Pause** to reach the turn you want. **Previous** and **Next step** let you inspect the change one step at a time.

@@ -11,6 +11,7 @@
 - [Deck building](Deck-building.md)
 - [Personal card images](Personal-card-images.md)
 - [AI and replays](AI-and-replays.md)
+- [How the AI makes decisions](How-the-AI-makes-decisions.md)
 
 **Hosting and help**
 
