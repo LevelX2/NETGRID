@@ -6,6 +6,7 @@ import {
   DISCARD_PRICE_HQ_SELECT,
   DISCARD_PRICE_HQ_VIEW,
   type CardInstanceId,
+  type PublicChronicleSequence,
   type GameState,
   type LegalAction,
   type PlayerAction,
@@ -117,15 +118,20 @@ export function openDiscardPriceHqInspection(
   spendClick(state, "runner");
   discardHandCard(state, "runner", price.id);
   const count = Math.min(price.price, state.corp.hq.length);
-  legal.payload = {
-    ...p,
-    hiddenZoneBarrier: true,
-    discardPriceHqSource: bound.definition.id,
-    discardPriceHqPaidDefinitionId: price.definitionId,
-    discardPriceHqValue: price.price,
-    discardPriceHqCount: count,
-    discardPriceHqStage: count ? "choose" : "empty",
-  };
+  const chronicleOriginStateVersion = state.stateVersion + 1;
+  const chronicleSequence = {
+    family: "paid_hq_review",
+    originStateVersion: chronicleOriginStateVersion,
+    step: 0,
+    role: count ? "start" : "single",
+    status: count ? "open" : "completed",
+    source: bound.definition.id,
+    owner: "runner",
+    replacesAction: true,
+    data: { phase: count ? "choose" : "empty", paidCard: price.definitionId, printedPrice: price.price, count },
+  } satisfies PublicChronicleSequence;
+  legal.payload = { ...p, hiddenZoneBarrier: true };
+  legal.chronicleSequence = chronicleSequence;
   if (!count) return;
   state.pendingChoice = {
     choiceId: `discard_price_hq_select.${state.stateVersion + 1}`,
@@ -147,6 +153,7 @@ export function openDiscardPriceHqInspection(
     })),
     discardPriceHqInspection: {
       originActionId: legal.actionId,
+      chronicleOriginStateVersion,
       turnSerial,
       discardedId: price.id,
       price: price.price,
@@ -236,11 +243,21 @@ export function resolveDiscardPriceHqInspection(
     ...action.payload,
     hiddenZoneBarrier: true,
     sourceDefinitionId: current.definition.id,
-    discardPriceHqSource: current.definition.id,
-    discardPriceHqPaidDefinitionId: definitionFor(state, receipt.discardedId)
-      .id,
-    discardPriceHqValue: receipt.price,
-    discardPriceHqCount: receipt.count,
-    discardPriceHqStage: first ? "shown" : "done",
   };
+  action.chronicleSequence = {
+      family: "paid_hq_review",
+      originStateVersion: receipt.chronicleOriginStateVersion,
+      step: first ? 1 : 2,
+      role: first ? "progress" : "finish",
+      status: first ? "open" : "completed",
+      source: current.definition.id,
+      owner: "runner",
+      replacesAction: true,
+      data: {
+        phase: first ? "shown" : "done",
+        paidCard: definitionFor(state, receipt.discardedId).id,
+        printedPrice: receipt.price,
+        count: receipt.count,
+      },
+  } satisfies PublicChronicleSequence;
 }

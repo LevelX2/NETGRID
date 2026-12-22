@@ -404,7 +404,7 @@ export function drawAndInstallDetail(
       cardDefinitionId: targetId,
     };
   }
-  if (s("drawInstallStatus")) {
+  if (s("drawInstallStatus") && !b("drawInstallFromSearch")) {
     const status = s("drawInstallStatus")!;
     const sourceId = d("drawInstallSourceDefinitionId");
     const source = name(sourceId);
@@ -427,20 +427,6 @@ export function drawAndInstallDetail(
     )
       throw Error("chronicle_runner_draw_install_binding_missing");
     const parts: string[] = [];
-    if (
-      b("drawInstallFromSearch") &&
-      d("publicRevealDefinitionId") !== undefined
-    ) {
-      parts.push(
-        t("details.searchInstall_found", {
-          source,
-          target:
-            n("movedCardCount")! > 1
-              ? titles("publicRevealDefinitionIds").join(", ")
-              : name(d("publicRevealDefinitionId"))!,
-        }),
-      );
-    }
     if (s("drawTaxDecision")) {
       const taxSource = name(d("sourceDefinitionId", "cardDefinitionId"));
       if (!taxSource) throw Error("chronicle_draw_install_tax_source_missing");
@@ -493,7 +479,7 @@ export function drawAndInstallDetail(
     }
     parts.push(
       t(
-        `details.${b("drawInstallThenRun") ? "installThenRun" : b("drawInstallFromSearch") ? "searchInstall" : "drawInstall"}_${status}`,
+        `details.${b("drawInstallThenRun") ? "installThenRun" : "drawInstall"}_${status}`,
         {
           source,
           amount,

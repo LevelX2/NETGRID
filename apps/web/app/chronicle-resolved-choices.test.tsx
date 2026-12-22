@@ -1,6 +1,6 @@
 import { accessibleCreditText, markupText } from "../test-utils/markup";
 import { listPublicCardViews } from "@netgrid/cards/server";
-import { getPlayerView } from "@netgrid/engine";
+import { getPlayerView, hashState, replayEvents } from "@netgrid/engine";
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
@@ -88,7 +88,7 @@ function singleResult(
     for (const lang of languages)
       for (const mode of ["simple", "full"] as const) {
         const { html, titles } = panel(events, side, lang, mode);
-        expect(titles).toHaveLength(1);
+        expect(titles, JSON.stringify({ source, locale: lang.locale, side, mode, titles })).toHaveLength(1);
         expect(titles[0]!.split(lang.cards[source]!.title)).toHaveLength(2);
         expect(titles[0]).not.toMatch(
           /unbekannt|unknown|inconnu|undefined|Auswahl aufgelöst|Choice resolved|Choix résolu/i,
@@ -192,58 +192,118 @@ it.each([
 );
 
 it("retains the public reveal, shuffle and the exact installation decision", () => {
-  const start = catalogue.play(catalogue.fixture(5)),
-    offered = catalogue.choose(start, ["card_found"]);
+  const basis = catalogue.fixture(5);
+  const start = catalogue.play(basis);
+  const offered = catalogue.choose(start, ["card_found"]);
   const installed = catalogue.choose(offered, [
     catalogue.installOption(offered, "found"),
   ]);
-  for (const [state, length, pattern] of [
-    [offered, 2, /möglich|may install|possible/],
-    [installed, 3, /4 (Credits|credits|crédits)/],
-    [catalogue.choose(offered, []), 3, /behalten|kept|gardée/],
+  const kept = catalogue.choose(offered, []);
+  const poor = catalogue.fixture(1);
+  const unavailable = catalogue.choose(catalogue.play(poor), ["card_found"]);
+  const empty = catalogue.choose(start, []);
+  for (const [state, replayBase, length, phase, pattern] of [
+    [offered, basis, 2, "offered", /möglich|may install|possible/],
+    [installed, basis, 3, "installed", /4 (Credits|credits|crédits)/],
+    [kept, basis, 3, "kept", /behalten|kept|gardée/],
     [
-      catalogue.choose(catalogue.play(catalogue.fixture(1)), ["card_found"]),
+      unavailable,
+      poor,
       2,
+      "unavailable",
       /nicht möglich|cannot install|impossible/,
     ],
-  ] as const)
+    [empty, basis, 2, "empty", /keine Karte|no cards|aucune carte/i],
+  ] as const) {
+    const replay = replayEvents(
+      replayBase,
+      state.eventLog.slice(replayBase.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    if (!replay.ok) throw Error("Spare Parts replay failed");
+    expect(hashState(replay.state)).toBe(hashState(state));
+    for (const side of ["runner", "corp"] as const) {
+      const events = getPlayerView(state, side).publicEvents.slice(-length);
+      expect(
+        getPlayerView(replay.state, side).publicEvents.slice(-length),
+      ).toEqual(events);
+      const sequence = events.map(
+        (event) => event.publicPayload.chronicleSequence,
+      );
+      expect(sequence.map((p) => p?.step)).toEqual(
+        length === 3 ? [0, 1, 2] : [0, 1],
+      );
+      expect(new Set(sequence.map((p) => p?.originStateVersion))).toEqual(
+        new Set([events[0]!.stateVersionAfter]),
+      );
+      expect(sequence[0]).toMatchObject({
+        family: "revealed_search_install",
+        status: "open",
+        data: { phase: "searching", revealed: [], shuffled: false },
+      });
+      expect(sequence.at(-1)).toMatchObject({
+        source: 1247,
+        data: {
+          phase,
+          revealed: phase === "empty" ? [] : [351],
+          shuffled: true,
+        },
+      });
+      expect(JSON.stringify(sequence)).not.toContain("card_found");
+      expect(
+        chronicleEventProjectionPlan(events).sequences.diagnostics,
+      ).toEqual([]);
+    }
     singleResult(state, length, 1247, (title, lang) => {
-      expect(title).toContain(lang.cards[351]!.title);
+      if (phase === "empty")
+        expect(title).not.toContain(lang.cards[351]!.title);
+      else expect(title).toContain(lang.cards[351]!.title);
       expect(title).toMatch(/1 (Credit|credit|crédit)\b/);
       expect(title).toMatch(pattern);
       expect(title).toMatch(/gemischt|shuffled|mélangée/);
     });
+  }
+  expect(basis.runner.credits - start.runner.credits).toBe(1);
+  expect(offered.runner.credits - installed.runner.credits).toBe(4);
+  expect(kept.runner.credits).toBe(offered.runner.credits);
+  expect(unavailable.runner.credits).toBe(0);
+  expect(unavailable.runner.grip).toContain("found");
+  expect(
+    getPlayerView(installed, "corp").publicEvents.at(-1)?.publicPayload
+      .chronicleSequence,
+  ).toMatchObject({
+    status: "completed",
+    data: { installed: { target: 351, credits: 4 } },
+  });
+
   const events = getPlayerView(installed, "runner").publicEvents.slice(-3);
   const [first, second, last] = [events[0]!, events[1]!, events[2]!];
-  for (const invalid of [
-    { ...second, turnSerial: first.turnSerial! + 1 },
-    { ...second, stateVersionBefore: first.stateVersionBefore },
-    {
-      ...second,
-      publicPayload: { ...second.publicPayload, sourceDefinitionId: 311 },
-    },
-    {
-      ...second,
-      publicPayload: { ...second.publicPayload, actor: "corp" as const },
-    },
-  ])
-    expect(
-      chronicleEventProjectionPlan([first, invalid]).suppressedEventIds.size,
-    ).toBe(0);
-  const mismatch = {
-    ...last,
-    publicPayload: {
-      ...last.publicPayload,
-      drawInstallTargetDefinitionId: 668,
-    },
-  };
   expect(
-    chronicleEventProjectionPlan([
-      first,
-      second,
-      mismatch,
-    ]).suppressedEventIds.has(second.eventId),
-  ).toBe(false);
+    chronicleEventProjectionPlan([first, second, second, last]).sequences,
+  ).toEqual(chronicleEventProjectionPlan(events).sequences);
+  expect(
+    chronicleEventProjectionPlan([second, last]).sequences
+      .presentationByEventId[last.eventId],
+  ).toBe("incomplete");
+  expect(
+    chronicleEventProjectionPlan([first, last]).sequences.diagnostics,
+  ).toContainEqual({ eventId: last.eventId, code: "step_gap" });
+  const mismatch = structuredClone(last);
+  const bad = mismatch.publicPayload.chronicleSequence!;
+  if (bad.family !== "revealed_search_install")
+    throw Error("wrong test family");
+  bad.data.revealed = [668];
+  bad.data.installed!.target = 668;
+  const rejected = chronicleEventProjectionPlan([
+    first,
+    second,
+    mismatch,
+  ]).sequences;
+  expect(rejected.diagnostics).toContainEqual({
+    eventId: last.eventId,
+    code: "binding_mismatch",
+  });
+  expect(rejected.replacedActionEventIds.size).toBe(0);
 });
 
 it.each([
@@ -383,22 +443,27 @@ it("preserves separate tag decisions without duplicate gains", () => {
 });
 
 it("reports the settled Toll receipt and R22 removal once and under their own public card titles", () => {
-  const pending = toll.choose(toll.run(toll.fixture(5, 1, "new_remote", true)), "take_tag");
+  const pending = toll.choose(
+    toll.run(toll.fixture(5, 1, "new_remote", true)),
+    "take_tag",
+  );
   expect(pending.runner.tags).toBe(1);
   const state = toll.choose(pending, "remove_1");
   expect(state.runner.tags).toBe(0);
   for (const side of ["runner", "corp"] as const) {
     const events = getPlayerView(state, side).publicEvents.slice(-3);
-    expect([...chronicleEventProjectionPlan(events).suppressedEventIds]).toEqual(
-      events.slice(0, -1).map((event) => event.eventId),
-    );
+    expect([
+      ...chronicleEventProjectionPlan(events).suppressedEventIds,
+    ]).toEqual(events.slice(0, -1).map((event) => event.eventId));
     for (const lang of languages)
       for (const mode of ["simple", "full"] as const) {
         const { html } = panel(events, side, lang, mode);
         const text = accessibleCreditText(html);
-        const removal = lang.messages.Chronicle.details.runTagReceiptRemovalPaid.replace(
-          "{source}", lang.cards[678]!.title,
-        );
+        const removal =
+          lang.messages.Chronicle.details.runTagReceiptRemovalPaid.replace(
+            "{source}",
+            lang.cards[678]!.title,
+          );
         expect(text).toContain(lang.cards[toll.IDENTIFICATION]!.title);
         expect(text).toContain(removal);
         expect(html).not.toContain('data-credit-amount="0"');
@@ -437,9 +502,7 @@ it("attributes tag avoidance to the trashed reaction and preserves the next copy
               lang.cards[id]!.title,
             );
           expect(titles.join(" ")).toContain(trash(guard));
-          expect(
-            markupText(html),
-          ).not.toContain(trash(source));
+          expect(markupText(html)).not.toContain(trash(source));
           expect(html).not.toContain('data-credit-amount="0"');
           if (source === 734)
             expect(titles.join(" ")).toMatch(/4 (Credits|credits|crédits)/);

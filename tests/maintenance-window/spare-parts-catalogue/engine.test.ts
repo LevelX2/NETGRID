@@ -168,6 +168,23 @@ it.each(["found", "second", "decline"])(
       maxSelections: 2,
     });
     expect(getPlayerView(search, "corp").pendingChoice).toBeUndefined();
+    const open = getPlayerView(search, "corp").publicEvents.at(-1)!;
+    expect(open.publicPayload.chronicleSequence).toMatchObject({
+      family: "revealed_search_install",
+      status: "open",
+      step: 0,
+      originStateVersion: open.stateVersionAfter,
+      data: {
+        phase: "searching",
+        revealed: [],
+        shuffled: false,
+        payment: { poolCredits: 1, hostedCredits: 0 },
+      },
+    });
+    expect(
+      offer(search, "runner", (a) => a.type === "resolve_choice"),
+    ).not.toHaveProperty("chronicleSequence");
+
     for (const ids of [
       ["card_second", "card_copy"],
       ["card_found", "card_second", "card_copy"],
@@ -202,6 +219,13 @@ it.each(["found", "second", "decline"])(
     for (const side of ["runner", "corp"] as const) {
       const p = getPlayerView(result, side).publicEvents.at(-1)!.publicPayload;
       expect(p).toMatchObject({
+        chronicleSequence: {
+          family: "revealed_search_install",
+          status: "open",
+          step: 1,
+          originStateVersion: open.stateVersionAfter,
+          data: { phase: "offered", revealed: [351, 668], shuffled: true },
+        },
         publicRevealDefinitionIds: "351,668",
         movedCardCount: 2,
         shufflePerformed: true,

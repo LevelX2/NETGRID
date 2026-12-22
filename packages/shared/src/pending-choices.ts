@@ -615,6 +615,7 @@ export type ChoiceRequest = {
   source: string;
   discardPriceHqInspection?: {
     originActionId: string;
+    chronicleOriginStateVersion: number;
     turnSerial: number;
     discardedId: CardInstanceId;
     price: number;

@@ -325,6 +325,8 @@ export function chronicleContextByEventId(
             turnSideByEventId[event.eventId] ??
             null,
           actionUse: projectionPlan.actionUseByEventId[event.eventId] ?? null,
+          sequenceOpeningCredits: projectionPlan.sequences.openingCreditsByEventId[event.eventId],
+          sequencePresentation: projectionPlan.sequences.presentationByEventId[event.eventId],
         },
       ];
     }),
@@ -675,7 +677,10 @@ function chronicleEntriesWithRunGroups(
   let activeRunServerLabel: string | null = null;
   let runEndPending = false;
 
+  const deliveredEvents = new Set<MatchEventId>();
   for (const [eventIndex, event] of events.entries()) {
+    if (deliveredEvents.has(event.eventId)) continue;
+    deliveredEvents.add(event.eventId);
     const actionType =
       payloadString(event.publicPayload, "actionType") ?? event.type;
     const actor = payloadSide(event.publicPayload, "actor");
@@ -730,7 +735,8 @@ function chronicleEntriesWithRunGroups(
       },
     );
     const items =
-      shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds) ||
+      (!eventItem.retainSequenceSupplement &&
+        shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds)) ||
       accessOutcomePlan.suppressedAccessEventIds.has(event.eventId)
         ? effectItems
         : [eventItem, ...effectItems];

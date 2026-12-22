@@ -1,3 +1,4 @@
+import { writeSearchInstallChronicle, type SearchInstallChronicleCursor } from "../hidden-zone/revealed-search-install-chronicle";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activeRunnerStartGripInstallRule } from "./runner-start-grip-install";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
@@ -139,6 +140,7 @@ export function queueFoundGripInstall(
   sourceCardId: import("@netgrid/shared").CardInstanceId,
   targetCardIds: import("@netgrid/shared").CardInstanceId[],
   filter: import("@netgrid/shared").CardToGripSearchFilter,
+  chronicle?: SearchInstallChronicleCursor,
 ): void {
   if (
     state.pendingRunnerDrawInstall ||
@@ -153,7 +155,7 @@ export function queueFoundGripInstall(
     turnSerial: state.turnSerial,
     stage: "drawing",
     drawnCount: 0,
-    searchResult: { targetCardIds, filter },
+    searchResult: { targetCardIds, filter, ...(chronicle ? { chronicle } : {}) },
   };
   runnerDrawInstallBinding(state);
 }
@@ -208,6 +210,12 @@ export function reportRunnerDrawInstall(
         pending.hardwareBundle.discountAvailable,
     };
     return;
+  }
+  const chronicle = pending.searchResult?.chronicle;
+  if (chronicle) {
+    const phase = status === "declined" ? "kept" : status;
+    if (phase === "offered" || phase === "installing" || phase === "unavailable" || phase === "kept")
+      writeSearchInstallChronicle(action, pending.sourceDefinitionId, chronicle, phase);
   }
   action.payload = {
     ...action.payload,
@@ -264,6 +272,9 @@ export function finishGrantedGripInstall(
     return;
   }
   const start = state.pendingRunnerStartGripInstall;
+  if (pending.searchResult?.chronicle)
+    writeSearchInstallChronicle(action, pending.sourceDefinitionId, pending.searchResult.chronicle,
+      "installed", { target: targetDefinitionId, credits });
   reportRunnerDrawInstall(state, action, "installed");
   action.targetRequirements = structuredClone(
     pending.installAction.targetRequirements,

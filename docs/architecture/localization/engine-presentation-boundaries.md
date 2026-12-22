@@ -35,18 +35,61 @@ Präsentationskatalog. Kostenfreie Überlastung zeigt keinen fiktiven Creditprei
 Die native gerenderte Regression in DE/EN/FR und beiden Sichten führt
 `apps/web/app/fragment-catcher-presentation.test.tsx`.
 
-Angel Gibsons abgeschlossene HQ-Einsicht erscheint in DE/EN/FR als eine
-Chronikmeldung mit öffentlich abgeworfener Karte, gedrucktem Preis und
-wirklich gezeigter Kartenanzahl. Nur die vollständige unmittelbar aufeinander
-folgende öffentliche Quittungsfolge `choose` → `shown` → `done` mit gleicher
-Quelle, Zahlung, Anzahl und Zugbindung wird zusammengefasst. Die vorhandene
-Aktionsangabe geht auf die Abschlussmeldung über. Offene, unvollständige
-oder unterbrochene Folgen bleiben sichtbar; ein leeres HQ behält seine eigene
-Nullmeldung. Die privaten HQ-Karten erscheinen weiterhin ausschließlich im
-Lese-Fenster des Runners, nicht in der öffentlichen Chronik beider Seiten.
-Die native Regression `apps/web/app/rip-angel-gibson-chronicle.test.tsx`
-prüft Thane Kent mit Preis 5 gegen 0, 1 und 2 HQ-Karten, beide Sichten,
-Auswahlfenster sowie Replay-/StateHash-Identität.
+## Öffentliche mehrstufige Chronikfolgen
+
+Der Engine-Owner veröffentlicht eine typisierte Quittung nach erfolgreicher
+Ausführung. Sie enthält eine öffentliche Quellendefinition und Spielseite,
+die match-lokale Versionsnummer des Ursprungs, Schritt, Rolle, Status und eine
+Positivliste der Fakten für die jeweilige Familie. Kein UI-Text, keine
+Choice-/Action-ID und keine verdeckte Karteninstanz werden als Bindung
+verwendet. Angebote bleiben unverändert. Transport und öffentliche
+Seitensicht prüfen den strukturierten Vertrag.
+
+Die Chronik gruppiert anhand der expliziten Bindung, nicht nach Nachbarschaft
+oder Kartentitel. Sie erfindet bei fehlenden, widersprüchlichen oder
+unvollständigen Ereignissen keinen Abschluss. Ein Zusammenfassen ersetzt nur
+die zugehörige Haupterzählung; eigenständige Effekte bleiben erhalten.
+Strukturierte öffentliche Markermutationen gelten bereits in der Projektion
+als eigenständige Folge. Darüber hinaus kann der vorhandene öffentliche
+Supplement-Formatter einen tatsächlich ergänzten Eintrag vor
+Unterdrückung schützen. Es gibt dafür keine zweite Liste seiner Fachfelder.
+Die
+Lokalisierung erhält nur öffentliche Fakten und übersetzt nach Familie. Die
+Ereignisliste wird dafür weder umgeschrieben noch neu sortiert. Replay,
+Spielregeln und öffentliche Kartenzuordnung bleiben getrennte Aufgaben.
+
+Erster Pilot: Angel Gibson veröffentlicht die abgeworfene öffentliche Karte,
+ihren gedruckten Preis und die wirklich gezeigte Anzahl. Ein leeres HQ hat
+einen eigenen Abschluss. Die privaten HQ-Karten verbleiben im Lesefenster
+des Runners. Der öffentliche Ursprungsanker wird beim Öffnen der Fortsetzung
+im Zustand gespeichert; laufende Quittungsfolgen besitzen damit einen neuen
+Zwischenzustand. Neue native Läufe und ihre Replays verwenden denselben
+StateHash; dies ist keine Migration historischer Zwischenzustände.
+Die native Regression in `apps/web/app/rip-angel-gibson-chronicle.test.tsx`
+prüft Preis 5 gegen 0, 1 und 2 HQ-Karten, beide Spielersichten und
+Chronikmodi in DE/EN/FR sowie Replay und StateHash.
+
+Zweiter Pilot: Die öffentliche Stack-Suche mit optionaler Installation
+(Ersatzteilkatalog) nutzt denselben Kern. Der Such-Owner bindet den Start an
+die schon existierende Choice-Version. Nach tatsächlicher Aufdeckung und
+Mischung übernimmt die fachliche Installationsfortsetzung die öffentliche
+Definitionenliste und Schrittposition. Sie kennzeichnet offenes Angebot,
+laufende Installation, Behalten, nicht mögliche Installation und erfolgreiche
+Installation mit konkret belasteten Credits; eine leere Suche schließt
+unmittelbar nach der Mischung ab. Nur die Hauptmeldung der Suche wird
+zusammengefasst. Bezahlung der Suche stammt aus der öffentlichen Zahlungsquittung des Starts;
+zusätzliche Reaktionen und Wirkungen bleiben eigenständig. Die vor
+Aufdeckung im Stack liegenden Karten gehören weder zur Kennung noch zu den
+Quittungsdaten. Neue Replays bauen die private Fortschrittsbindung genauso
+wie der native Lauf auf.
+
+Anschlussbeispiel: Eine künftige öffentliche Auswahl mit Bestätigung
+liefert beim Öffnen `start/open`, bei mehreren Zwischenentscheidungen
+`progress/open` und bei tatsächlicher Bestätigung `finish/completed`
+(oder `finish/declined` beim Verzicht). Sie definiert nur ihre öffentliche
+Faktenliste und Sprachvorlage. Dieselbe Projektionsschicht prüft den
+Ursprungsanker und die Reihenfolge, trennt fremde Ereignisse und setzt
+einen fehlenden Anfang nicht mit einem Abschluss gleich.
 
 Stand: 2026-12-06. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.

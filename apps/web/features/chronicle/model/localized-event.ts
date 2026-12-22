@@ -40,7 +40,7 @@ import {
 } from "./localized-choice";
 import { maintenancePaymentChronicle } from "./maintenance-payment-chronicle";
 import { formatSemanticChronicleEffect } from "./localized-effect";
-import { discardPriceHqChronicle } from "./chronicle-discard-price-hq";
+import { formatChronicleSequence } from "./chronicle-sequence-format";
 import { hqOperationReviewChronicle } from "./chronicle-hq-operation-review";
 import { cyberpunkBreachChronicle } from "./chronicle-cyberpunk-breach";
 import { runRezSurchargeChronicle } from "./chronicle-run-rez-surcharge";
@@ -1114,8 +1114,12 @@ export function formatSemanticChronicleEvent(
   if (hostedOperation.cleanup.length)
     result.title += " " + hostedOperation.cleanup.join(" ");
 
-  const paidHqReview = discardPriceHqChronicle(event, context);
-  if (paidHqReview) result.title = paidHqReview;
+  const sequence = formatChronicleSequence(event, context);
+  if (sequence) {
+    result.title = sequence.replacesAction
+      ? sequence.text
+      : `${result.title} ${sequence.text}`;
+  }
   const supplemented = chronicleEventSupplement(
     event,
     result,
@@ -1136,6 +1140,10 @@ export function formatSemanticChronicleEvent(
         !detail?.title,
     },
   );
+  // The supplement owner returns the input unchanged when it contributes no
+  // public narration. Do not duplicate its evolving fact rules in projection.
+  if (context.sequencePresentation === "replaced_step" && supplemented !== result)
+    supplemented.retainSequenceSupplement = true;
   if (payload.corpDrawFromBottom === true)
     supplemented.title = `${supplemented.title} ${translate("details.corpDrawFromBottom")}`;
   if (actionType === "rez_card" || actionType === "rez_ice") {

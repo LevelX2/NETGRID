@@ -1,4 +1,4 @@
-import type { PlayerView } from "@netgrid/shared";
+import { readPublicChronicleSequence, type PlayerView } from "@netgrid/shared";
 
 export type SurfaceKind =
   | "actor_private"
@@ -115,6 +115,10 @@ function assertSafeEventRecord(
     return;
   }
   const record = payload as Record<string, unknown>;
+  if (record.chronicleSequence !== undefined &&
+      !readPublicChronicleSequence(record.chronicleSequence)) {
+    throw new UnsafeEventPayloadError("Public chronicle sequence has invalid fields.");
+  }
   for (const key of Object.keys(record)) {
     if (HIDDEN_CARD_LIST_FIELD.test(key))
       throw new UnsafeEventPayloadError(

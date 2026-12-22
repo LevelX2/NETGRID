@@ -1,3 +1,4 @@
+import { readPublicChronicleSequence } from "@netgrid/shared";
 import { publicResourceSacrificeRemoteRunResult } from "../run/resource-sacrifice-remote-run";
 import { storedAccessTrashPublicContext } from "./public-stored-access-trash-context";
 import { runnerConnectionProgrammePublicContext } from "./public-runner-connection-programme";
@@ -325,7 +326,20 @@ export function buildEventWithHost(
           }),
         }
       : undefined;
+  const rawSequence = legalAction.chronicleSequence;
+  if (rawSequence?.family === "revealed_search_install" && rawSequence.data.phase === "searching"
+      && legalAction.type === "play_event") {
+    const poolCredits = legalAction.payload?.normalCreditsSpent;
+    const hostedCredits = legalAction.payload?.hostedCreditsSpent ?? 0;
+    if (typeof poolCredits !== "number" || typeof hostedCredits !== "number")
+      throw Error("public_search_install_payment_missing");
+    rawSequence.data.payment = {poolCredits, hostedCredits};
+  }
+  const chronicleSequence = readPublicChronicleSequence(rawSequence);
+  if (rawSequence !== undefined && !chronicleSequence)
+    throw Error("public_chronicle_sequence_invalid");
   const publicPayload: PublicEventPayload = {
+    ...(chronicleSequence ? { chronicleSequence } : {}),
     actor,
     actionType: publicEventType,
     label: publicLabel(legalAction),

@@ -121,6 +121,8 @@ export function actionAmountParameterKey(
 }
 
 export type LegalAction = EncounterActionTargets & {
+  /** Engine receipt attached only after executing the action; never an offer field. */
+  chronicleSequence?: import("./chronicle-sequence").PublicChronicleSequence;
   /** Engine-declared scalar execution selectors, bound to equal current payload
    * values. Quotes and presentation/provenance metadata do not belong here. */
   executionParameters?: Record<string, string | number | boolean>;

@@ -38,6 +38,7 @@ import {
 } from "./detail-payload";
 import { chronicleCounterMutationResult, counterTitle } from "./counter-detail";
 
+/** Return the original item unchanged when no public supplement was rendered. */
 export function chronicleEventSupplement(
   event: ChoiceEvent,
   item: ChronicleItem,

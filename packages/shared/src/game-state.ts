@@ -344,6 +344,12 @@ export type GameState = {
     searchResult?: {
       targetCardIds: CardInstanceId[];
       filter: CardToGripSearchFilter;
+      /** Internal cursor for the public reveal/install sequence only. */
+      chronicle?: {
+        originStateVersion: number;
+        nextStep: number;
+        revealed: CardDefinitionId[];
+      };
     };
     drawSequenceId?: number;
     normalInstallActionId?: string;

@@ -1,3 +1,4 @@
+import { writeSearchInstallChronicle } from "../hidden-zone/revealed-search-install-chronicle";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
   CardInstanceId,
@@ -79,6 +80,9 @@ export function resumeRunnerDrawInstall(
 ): void {
   if (!state.pendingRunnerDrawInstall) return;
   if (state.winner) {
+    const pending = state.pendingRunnerDrawInstall;
+    if (pending.searchResult?.chronicle)
+      writeSearchInstallChronicle(action, pending.sourceDefinitionId, pending.searchResult.chronicle, "aborted");
     delete state.pendingRunnerDrawInstall;
     return;
   }
@@ -212,6 +216,8 @@ export function resolveRunnerDrawInstall(
     ...install.payload,
     hiddenZoneBarrier: true,
   };
+  if (install.chronicleSequence)
+    action.chronicleSequence = install.chronicleSequence;
   action.resolvedEffects = [
     ...(action.resolvedEffects ?? []),
     ...(install.resolvedEffects ?? []),

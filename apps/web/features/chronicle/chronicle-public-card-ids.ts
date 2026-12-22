@@ -6,6 +6,7 @@ import {
 } from "./model/card-ids";
 import {
   isCardDefinitionId,
+  readPublicChronicleSequence,
   type CardDefinitionId,
   type PublicGameEvent,
 } from "@netgrid/shared";
@@ -16,7 +17,14 @@ export function publicChronicleCardDefinitionIds(
   event: PublicGameEvent,
 ): CardDefinitionId[] {
   const ids = new Set<CardDefinitionId>();
-  collectPublicCardDefinitionIds(event.publicPayload, ids);
+  const { chronicleSequence, ...otherPayload } = event.publicPayload;
+  collectPublicCardDefinitionIds(otherPayload, ids);
+  const sequence = readPublicChronicleSequence(chronicleSequence);
+  if (sequence) {
+    ids.add(sequence.source);
+    if (sequence.family === "paid_hq_review") ids.add(sequence.data.paidCard);
+    else for (const id of sequence.data.revealed) ids.add(id);
+  }
   if (payloadAbilityId(event.publicPayload) === "force_rez_or_trash_ice")
     ids.add(FORGED_ACTIVATION_ORDERS_ID);
   if (event.publicPayload.creditGainReplacement?.opened)

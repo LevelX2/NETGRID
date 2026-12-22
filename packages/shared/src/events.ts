@@ -1,3 +1,4 @@
+import type { PublicChronicleSequence } from "./chronicle-sequence";
 import type { EventVisibilityClass } from "./event-windows";
 import type { Side, CounterType, DamageType, Winner } from "./game-types";
 import type {
@@ -300,6 +301,7 @@ export type PublicCreditGainWindow = {
  */
 export type PublicEventPayload = Partial<AccessProgress> & {
   [field: string]: unknown;
+  chronicleSequence?: PublicChronicleSequence;
   /** Only on the transition that first establishes success for this run. */
   runBecameSuccessful?: true;
   actor?: Side;
