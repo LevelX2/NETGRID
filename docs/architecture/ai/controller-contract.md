@@ -73,12 +73,17 @@ vergleichen für beide Seiten vollständige Eingaben. Dabei ändern sich
 gegnerische Hand, beide Stapelreihenfolgen, Ereignis-Hashes und Seed. Der
 direkte Test vergleicht zusätzlich die Entscheidungen.
 
-**Offene Nacharbeit außerhalb des Live-Betriebs:** Die `matchId` des Simulators
-enthält ohne vorgegebene ID weiterhin den Seed, ebenso die des Decklabors
-(`lab:<seed>`). Sie steht als Matchbindung in der KI-Eingabe und geht in den
-StateHash ein. Eine Umstellung ändert deshalb Hashes und Replay-Referenzen und
-braucht einen eigenen Auftrag. Die `decisionId` des Simulators ist bereits
-unabhängig vom lesbaren Seed. Im Server ist die `matchId` zufällig.
+Der Simulator erzeugt vor dem Spielstart eine reproduzierbare `matchId` aus
+Seed und Deckkennungen. Enthält eine mitgegebene Kennung den Seed, verwendet
+er dieselbe abgeleitete ID. Unabhängige Match-IDs bleiben erhalten.
+Engine, KI-Eingabe, Replay und Selbstspiel-Auswertung verwenden die tatsächliche
+Match-ID. Die `decisionId` verwendet eine getrennt abgeleitete Kennung für den
+Speicher des Simulators. Im Server ist die `matchId` zufällig.
+
+[Neue Decklabor-Pläne](../../runbooks/deck-lab.md) leiten Match-ID und Seed
+getrennt aus Seedgruppe und Platz ab. Geänderte Match-IDs ändern den StateHash.
+Für eine exakte Wiederholung bleiben die gespeicherte Kennung und der gebundene
+Simulator der jeweiligen Reihe maßgeblich.
 
 Gespeicherte ältere Eingaben behalten `seed` und `stateHashAfter`. Tests lesen
 sie bei Bedarf mit `currentStoredAiInputs` in den aktuellen Vertrag ein. Fehlt der

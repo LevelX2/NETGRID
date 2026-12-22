@@ -460,7 +460,7 @@ const binding: CaptureBinding = {
   pairingId: "test",
   variant: "control",
   seed: "set-playtest-capture-invariance",
-  matchId: "set-playtest-capture-invariance",
+  matchId: "playtest-capture-match",
 };
 let first: AiSimulationAppliedActionCapture | undefined;
 let summary: ReturnType<typeof simulateAiGame>;

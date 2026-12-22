@@ -1,5 +1,6 @@
 // Paired development sample. No observations enter the controller.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { inspectIceOffer } from "./lib/corp-linear-rez.mts";
 import {
   simulateAiGame,
@@ -37,7 +38,8 @@ function play(
     corp: prepare(corp).snapshot,
     runner: prepare(runner).snapshot,
   };
-  const obs = observeFort(id, trace);
+  const matchId = "fort:" + createHash("sha256").update(id).digest("hex");
+  const obs = observeFort(id, matchId, trace);
   const batches: CorpStrategyBatch[] = [];
   const iceOffers: {
     index: number;
@@ -46,7 +48,7 @@ function play(
     facts: NonNullable<ReturnType<typeof inspectIceOffer>>;
   }[] = [];
   const game = simulateAiGame({
-    matchId: id,
+    matchId,
     seed: id,
     simulationRngSeed: id + "-rng",
     rulesFormatId: "unlimited",

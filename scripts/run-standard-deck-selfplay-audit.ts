@@ -51,7 +51,6 @@ const captures = new Map<number, PrivilegedDecisionCapture>();
 
 const summary = simulateAiGame({
   seed: args.seed,
-  matchId: `selfplay:${args.seed}`,
   maxActions: args.maxActions,
   runnerDeck: deckDefinition(runner),
   corpDeck: deckDefinition(corp),

@@ -10,6 +10,8 @@ export type AiSimulationTerminationKind =
   | "runtime_failure";
 
 export type AiSimulationSummary = {
+  /** Absent on a validation failure before an Engine match was created. */
+  matchId?: string;
   seed: string;
   terminationKind: AiSimulationTerminationKind;
   winner:

@@ -28,7 +28,7 @@ import { classifyFullExit } from "./lib/corp-linear-full-exit.mts";
 
 const schema = "corp-linear-full-dev01" as const;
 export const start = Object.freeze({
-  matchId: "corp-linear-full-dev01-synthetic-001",
+  matchId: "dev01-control-match",
   seed: "corp-linear-full-dev01-synthetic-001",
   simulationRngSeed: "corp-linear-full-dev01-synthetic-001-rng",
   corp: "standard_corp_original_speed_v10",

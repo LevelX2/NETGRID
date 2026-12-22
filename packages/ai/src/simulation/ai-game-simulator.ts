@@ -255,23 +255,19 @@ export function createAiGameSimulator(
       (config.corpDeckId
         ? DEMO_DECKS[config.corpDeckId]
         : ORIGINALSET_DEFAULT_DECKS.corp);
-    const simulationIdentity = simulationIdentityFor({
-      seed,
-      ...(config.matchId ? { matchId: config.matchId } : {}),
-      runnerDeckId: runnerDeckDefinition.id,
-      corpDeckId: corpDeckDefinition.id,
-    });
-    // Without a supplied id the match id still names the seed. It is part of
-    // every StateHash, so recorded simulations depend on its spelling.
-    const matchId = config.matchId ?? simulationIdentity;
-    // The planner reads the decision scope, which therefore hides the seed.
-    const simulationScopeId = `ai-sim_${aiVariationKey(simulationIdentity)}`;
-    const releaseRuntime = () => {
-      // The decision scope owns simulation memory, even with a supplied replay
-      // matchId. Memory of a generated match id belongs to this run as well.
-      releaseAiMatchRuntime(simulationScopeId);
-      if (!config.matchId) releaseAiMatchRuntime(matchId);
-    };
+    const deckIds = [runnerDeckDefinition.id, corpDeckDefinition.id];
+    // A seed-bearing label is private. Use the same ID as for an unnamed
+    // match, even when a short seed occurs inside the generated ID itself.
+    const matchId =
+      config.matchId !== undefined && !config.matchId.includes(seed)
+        ? config.matchId
+        : `ai-sim_${aiVariationKey(
+            JSON.stringify(["simulation.match.v1", seed, ...deckIds]),
+          )}`;
+    const simulationScopeId = `ai-sim_${aiVariationKey(
+      JSON.stringify(["simulation.scope.v1", matchId, ...deckIds]),
+    )}`;
+    const releaseRuntime = () => releaseAiMatchRuntime(simulationScopeId);
     releaseRuntime();
     try {
       return runSimulation(
@@ -1239,6 +1235,7 @@ export function createAiGameSimulator(
         ? "runtime_failure"
         : "action_limit";
     const summary: AiSimulationSummary = {
+      matchId,
       seed,
       terminationKind,
       winner:
@@ -1394,22 +1391,4 @@ function runnerArchivesVisibilityDiagnosticsForSimulationAction(
     ),
     runnerArchivesVisibleFingerprint: `fnv1a:${visibleFingerprint}`,
   };
-}
-
-function simulationIdentityFor(params: {
-  seed: string;
-  matchId?: string | undefined;
-  runnerDeckId: string;
-  corpDeckId: string;
-}): string {
-  return [
-    "ai-sim",
-    params.matchId ?? params.seed,
-    params.runnerDeckId,
-    params.corpDeckId,
-  ]
-    .map((part) => part.replace(/[^A-Za-z0-9_.-]+/g, "_"))
-    .filter((part) => part.length > 0)
-    .join("_")
-    .slice(0, 180);
 }

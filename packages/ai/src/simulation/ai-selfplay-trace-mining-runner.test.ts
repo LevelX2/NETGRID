@@ -120,6 +120,7 @@ function simulationSummary({
   maxActions: number;
 }): AiSimulationSummary {
   return {
+    matchId: "trace-runner-match",
     seed,
     terminationKind: "action_limit",
     winner: "action_limit_reached",

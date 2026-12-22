@@ -55,7 +55,7 @@ let simulationFailure: unknown;
 try {
   simulateAiGame({
     seed: args.seed,
-    matchId: args.matchId ?? `selfplay:${args.seed}`,
+    ...(args.matchId !== undefined ? { matchId: args.matchId } : {}),
     maxActions: args.actionIndex + 1,
     runnerDeck: deckDefinition(runner),
     corpDeck: deckDefinition(corp),

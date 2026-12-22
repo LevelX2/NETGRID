@@ -158,6 +158,10 @@ Anstelle von `field` sind die beiden Arrays `runner` und `corp` mit aktiven Stan
 
 Änderungen an einem Referenzdeck werden gegen die gebundene Version und den Listenhash geprüft. Ein Vergleich verwendet dieselbe `seedSet`-Kennung, dieselbe Platzreihenfolge und eine neue Lauf-ID. Für unabhängige Gegenproben auch die Seedgruppe ändern. Jeder Fall hat die Form `b1-r1-c1`. Seed, Simulationsseed und Match-ID hängen von Seedgruppe und Platz ab. Neue Revisionen oder geänderte Listen begründen eigene Reihen. Für die spätere Interpretation alle abweichenden Einstellungen im Vergleich beachten.
 
+Neue Pläne binden `matchIdVersion: 2` im Plan-Hash. Die Match-ID wird separat aus Seedgruppe und Platz abgeleitet. Der Partie-Seed und der Simulationsseed bleiben bei gleicher Belegung unverändert. Die geänderte Match-ID beeinflusst den StateHash.
+
+Bereits registrierte Pläne ohne Versionsfeld behalten nach Prüfung des Plan-Hashs ihr bisheriges Verfahren für Fortsetzung, Wiederholung und Auswertung. In diesen eingefrorenen Reihen enthält die Match-ID weiterhin den Seed. Für eine Reihe mit getrennten Kennungen einen neuen Plan und eine neue Lauf-ID verwenden.
+
 ## Abholen und Fehler bearbeiten
 
 ```powershell

@@ -54,6 +54,7 @@ export function queue() {
   return q;
 }
 export function enqueue(q, p, bytes) {
+  check(p.matchIdVersion === 2, "lab_new_match_id_version");
   const { id } = p.cfg;
   return tx(q, () => {
     const prior = q.prepare("select * from jobs where id=?").get(id);
@@ -99,6 +100,10 @@ export function job(q, id, readOnly = false) {
   const dir = row.dir,
     p = JSON.parse(readFileSync(join(dir, "plan.json"), "utf8"));
   check(p.cfg.id === id && digest(p) === row.hash, "lab_plan_changed");
+  // Only an already registered, hash-verified plan can bind a frozen v1 run.
+  if (p.cfg.schemaVersion === 1 && !Object.hasOwn(p, "matchIdVersion"))
+    p.matchIdVersion = 1;
+  else check(p.matchIdVersion === 2, "lab_match_id_version");
   const file = join(dir, "lab.sqlite");
   check(existsSync(file), "lab_database_missing");
   return {

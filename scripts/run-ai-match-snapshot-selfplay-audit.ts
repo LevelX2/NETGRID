@@ -74,7 +74,6 @@ const corpDeck = deckDefinition(corpSnapshot);
 const summaries = args.seeds.map((seed) =>
   simulateAiGame({
     seed,
-    matchId: `selfplay:${seed}`,
     maxActions: args.maxActions,
     agendaPointsToWin: 7,
     runnerDifficulty: "hard",
