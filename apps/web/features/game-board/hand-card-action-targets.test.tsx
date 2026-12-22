@@ -6,6 +6,8 @@ import {
 import { stillWorthSomethingFixture } from "../../../../packages/engine/src/test-fixtures/still-worth-something";
 import { removeEverywhere } from "../../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
+  applyAction,
+  applyMatchActionOffer,
   getPlayerView,
   buildMatchPlayerOffer,
   createGameAfterSetup,
@@ -20,9 +22,10 @@ import {
   fixture as repairOperationFixture,
   operations as repairOperations,
 } from "../../../../tests/maintenance-window/while-were-at-it/fixture";
+import type { ComponentProps } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   definitionId,
   initial,
@@ -53,6 +56,26 @@ import { ActiveRunnerZoneBoard } from "./ActiveRunnerZoneBoard";
 import { boardTrashActionProps } from "../../app/action-board/trash-targets";
 import { underworldFixture } from "../../../../tests/cards/underworld-resources/fixture";
 
+// Keep the real rendered button and capture its activation callback for the
+// Node/SSR test, so the submitted action comes from the control, not its label.
+type ActionButtonProps = ComponentProps<
+  typeof import("../actions/ActionControls").OverflowAwareActionButton
+>;
+const renderedButtons = vi.hoisted(() =>
+  vi.fn<(props: ActionButtonProps) => void>(),
+);
+vi.mock("../actions/ActionControls", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("../actions/ActionControls")>();
+  return {
+    ...original,
+    OverflowAwareActionButton: (props: ActionButtonProps) => {
+      renderedButtons(props);
+      return <original.OverflowAwareActionButton {...props} />;
+    },
+  };
+});
+
 const messages = { de, en, fr };
 const rezVerbs = { de: "Rezzen", en: "Rez", fr: "Activer" };
 const hqNames = { de: "HQ", en: "HQ", fr: "QG" };
@@ -69,7 +92,12 @@ const presentations: PublicCardPresentationsById = {
 };
 const noop = () => {};
 
-function renderHand(view: PlayerView, locale: AppLocale, source: string) {
+function renderHand(
+  view: PlayerView,
+  locale: AppLocale,
+  source: string,
+  onAction: (action: LegalAction) => void = noop,
+) {
   const shared = {
     view,
     actionDisabled: false,
@@ -92,7 +120,7 @@ function renderHand(view: PlayerView, locale: AppLocale, source: string) {
     toggleDiscardOption: noop,
     fieldChoiceCardProps: (card: { instanceId: string }) =>
       boardTrashActionProps(view, { kind: "card", id: source, label: "Source" }, card.instanceId),
-    onAction: noop,
+    onAction,
     onFocus: noop,
     onActionContextSelect: noop,
   };
@@ -441,6 +469,99 @@ describe("shared installed ICE targets in hand-card menus", () => {
               '"',
           );
         }
+      }
+    },
+  );
+
+  it.each(["native", "numbered"] as const)(
+    "applies the paid ICE variant selected in the %s hand menu",
+    (mode) => {
+      const state = installCorp(
+        rezFixture("Digiconda", 9),
+        definitionId("Wall of Static"),
+        "hq",
+      );
+      const native = getPlayerView(state, "corp");
+      const source = native.own.gripOrHq.find(
+        (card) => card.definitionId === definitionId("Switch It On, Please"),
+      )!.instanceId;
+      const digiconda = native.servers.find((server) => server.id === "rd")!
+        .ice[0]!.instanceId;
+      const wall = native.servers.find((server) => server.id === "hq")!.ice[0]!
+        .instanceId;
+      const view = mode === "numbered" ? buildMatchPlayerOffer(native) : native;
+
+      // Choose two rendered buttons from the same starting position. Both target
+      // R&D, but selecting the other X must change cost and ICE strength.
+      for (const x of [2, 4]) {
+        renderedButtons.mockClear();
+        const submit = vi.fn<(action: LegalAction) => void>();
+        renderHand(view, "en", source, submit);
+        const buttons = renderedButtons.mock.calls
+          .map(([props]) => props)
+          .filter(
+            (props) =>
+              props.role === "menuitem" &&
+              props.displayLabel === String(x) &&
+              props.action.source === source,
+          );
+        expect(buttons).toHaveLength(1);
+        const button = buttons[0]!;
+        expect(button.disabled).toBe(false);
+        expect(button.label).toContain("R&D ICE 1 · Digiconda");
+
+        // Printed costs: Digiconda 6 + X; the 0-credit operation reduces
+        // the rez by 3. No production quote is used as the expected price.
+        const cost = 6 + x - 3;
+        expect(button.displayCostChips).toContainEqual(
+          expect.objectContaining({ kind: "credit", amount: cost }),
+        );
+        const click = button.onClick!;
+        click({} as Parameters<typeof click>[0]);
+        expect(submit).toHaveBeenCalledTimes(1);
+        const action = submit.mock.calls[0]![0];
+        expect(view.legalActions).toContain(action);
+        expect(action).toMatchObject({
+          type: "play_operation",
+          source,
+          payload: { targetCardId: digiconda, variableRezValue: x },
+        });
+        expect(typeof action.actionId).toBe(
+          mode === "numbered" ? "number" : "string",
+        );
+        const input = {
+          matchId: state.matchId,
+          side: "corp" as const,
+          clientKnownStateVersion: state.stateVersion,
+          idempotencyKey: `switch-it-on-${mode}-${x}`,
+        };
+        const before = structuredClone(state);
+        const result =
+          typeof action.actionId === "number"
+            ? applyMatchActionOffer(state, {
+                ...input,
+                actionId: action.actionId,
+                clientKnownMatchVersion: 1,
+              })
+            : applyAction(state, { ...input, actionId: action.actionId });
+        expect(result.ok).toBe(true);
+        if (!result.ok) throw new Error(result.error.message);
+        expect(result.state.corp.credits).toBe(before.corp.credits - cost);
+        expect(result.state.corp.clicks).toBe(before.corp.clicks - 1);
+        expect(result.state.corp.archives).toContain(source);
+        expect(result.state.cardInstances[digiconda]).toMatchObject({
+          rezzed: true,
+          variableIceState: { value: x, strength: x },
+        });
+        expect(result.state.cardInstances[wall]).toEqual(
+          before.cardInstances[wall],
+        );
+        expect(
+          getPlayerView(result.state, "runner").servers.find(
+            (server) => server.id === "rd",
+          )!.ice[0],
+        ).toMatchObject({ instanceId: digiconda, known: true });
+        expect(state).toEqual(before);
       }
     },
   );

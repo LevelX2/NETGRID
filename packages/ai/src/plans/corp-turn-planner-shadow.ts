@@ -3,6 +3,11 @@ import {
   type CorpProjectTrial,
 } from "./corp-project-comparison";
 import {
+  compareScoreContinuation,
+  type ScoreReview,
+} from "./corp-score-continuation";
+import { compareRdScore } from "./corp-rd-score-comparison";
+import {
   compareCorpStrategies,
   type CorpStrategyRequest,
 } from "./corp-strategy-choice";
@@ -268,6 +273,7 @@ export function prepareCorpTurnPlanner(params: {
   capture?: (s: StrategicSearch) => void;
   strategyRequest?: CorpStrategyRequest;
   projectTrial?: CorpProjectTrial;
+  scoreReview?: ScoreReview;
   agendaProbe?: CorpAgendaProbe;
   input: AiDecisionInput;
   actionSet?: PlanningActionSet;
@@ -324,6 +330,14 @@ export function prepareCorpTurnPlanner(params: {
       }))
     : [];
   const strategyProbe = params.agendaProbe?.strategy;
+  if (
+    params.scoreReview &&
+    (params.authorityMode !== "cutover" ||
+      !domain ||
+      params.projectTrial ||
+      params.strategyRequest)
+  )
+    throw Error("corp_continuation:incompatible_comparison");
   if (
     params.strategyRequest &&
     (!strategyProbe ||
@@ -1037,6 +1051,32 @@ export function prepareCorpTurnPlanner(params: {
             )
           : undefined;
       const base = liveHeadLine ?? selectedSearchLine;
+      const rd =
+        params.scoreReview?.rd && domain && base
+          ? compareRdScore({
+              review: params.scoreReview,
+              input,
+              base,
+              offers,
+              entryFrame,
+              projects: domain.scoreProjects,
+              eligible: obligationPreservingHeads,
+              exact: isExactScoreRootHead,
+              retained: !!currentStep || !!liveHeadLine || !!scoreSupport,
+            })
+          : undefined;
+      const continuation =
+        params.scoreReview && !params.scoreReview.rd && domain && base
+          ? compareScoreContinuation(
+              params.scoreReview,
+              input,
+              ordinary,
+              base,
+              heads,
+              domain.scoreProjects,
+              !!currentStep || !!liveHeadLine,
+            )
+          : undefined;
       const strategic =
         params.strategyRequest && domain && base
           ? compareCorpStrategies(
@@ -1072,6 +1112,8 @@ export function prepareCorpTurnPlanner(params: {
             )
           : undefined;
       const comparison =
+        rd ??
+        continuation ??
         strategicChange ??
         destination ??
         project ??
@@ -1082,10 +1124,17 @@ export function prepareCorpTurnPlanner(params: {
         ? {
             ...ordinary,
             selectedLineId: comparison.lineId,
-            ...(strategicChange &&
-            !ordinary.lines.some((l) => l.lineId === strategicChange.lineId)
-              ? { lines: [...ordinary.lines, strategicChange] }
-              : {}),
+            ...(rd
+              ? {
+                  lines: [
+                    ...ordinary.lines.filter((l) => l.lineId !== rd.lineId),
+                    rd,
+                  ],
+                }
+              : strategicChange &&
+                  !ordinary.lines.some((l) => l.lineId === strategicChange.lineId)
+                ? { lines: [...ordinary.lines, strategicChange] }
+                : {}),
           }
         : ordinary;
       const selectedLine = comparison

@@ -528,7 +528,7 @@ describe("closed account HTTP API", () => {
       tokenSalt: "account-http-test-salt",
       passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
     });
-    await accountAuth.bootstrapAdmin({
+    const fixtureAdmin = await accountAuth.bootstrapAdmin({
       loginName: "admin",
       displayName: "Admin",
       password: ADMIN_PASSWORD,
@@ -574,20 +574,31 @@ describe("closed account HTTP API", () => {
 
       const signedIn = await login(baseUrl, "admin", ADMIN_PASSWORD);
       const signedInText = await signedIn.text();
-      const signedInPayload = JSON.parse(signedInText) as {
-        csrfToken: string;
-        account: { accountId: string; role: string };
+      const expectedAdmin = {
+        accountId: fixtureAdmin.account.accountId,
+        loginName: "admin",
+        displayName: "Admin",
+        role: "admin",
       };
+      type LoginResponse = { csrfToken: string; account: typeof expectedAdmin };
+      const signedInPayload = JSON.parse(signedInText) as LoginResponse;
       const setCookie = signedIn.headers.get("set-cookie") ?? "";
       const cookie = setCookie.split(";", 1)[0] ?? "";
       expect(signedIn.status).toBe(200);
-      expect(setCookie).toMatch(
-        /^ng_account_session=[^;]+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=1209600$/,
-      );
-      expect(signedInPayload.account.role).toBe("admin");
-      expect(signedInText).not.toContain(ADMIN_PASSWORD);
-      expect(signedInText).not.toContain("sessionToken");
-      expect(signedInText).not.toContain("TokenHash");
+      expect(
+        /^ng_account_session=[^;]+; HttpOnly; SameSite=Lax; Path=\/; Max-Age=1209600$/.test(
+          setCookie,
+        ),
+      ).toBe(true);
+      expect(signedInPayload.account).toMatchObject(expectedAdmin);
+      expect(
+        typeof signedInPayload.csrfToken === "string" &&
+          signedInPayload.csrfToken.length > 0,
+      ).toBe(true);
+      // Do not dump a cookie or credential in a failing test's output.
+      for (const secret of [ADMIN_PASSWORD, "sessionToken", "TokenHash"]) {
+        expect(signedInText.includes(secret)).toBe(false);
+      }
 
       const firstRestoredSession = await fetch(
         `${baseUrl}/api/account/session`,
@@ -597,17 +608,15 @@ describe("closed account HTTP API", () => {
         `${baseUrl}/api/account/session`,
         { headers: { cookie } },
       );
-      const firstRestoredPayload = (await firstRestoredSession.json()) as {
-        csrfToken: string;
-        account: { loginName: string; role: string };
+      const restoredAccount = async (restored: Response) => {
+        expect(restored.status).toBe(200);
+        const payload = (await restored.json()) as LoginResponse;
+        expect(payload.account).toMatchObject(expectedAdmin);
+        expect(payload.csrfToken === signedInPayload.csrfToken).toBe(true);
+        return payload;
       };
-      const secondRestoredPayload = (await secondRestoredSession.json()) as {
-        csrfToken: string;
-      };
-      expect(firstRestoredSession.status).toBe(200);
-      expect(secondRestoredSession.status).toBe(200);
-      expect(firstRestoredPayload.csrfToken).toBe(signedInPayload.csrfToken);
-      expect(secondRestoredPayload.csrfToken).toBe(signedInPayload.csrfToken);
+      const firstRestoredPayload = await restoredAccount(firstRestoredSession);
+      await restoredAccount(secondRestoredSession);
 
       const noCsrf = await fetch(`${baseUrl}/api/account/admin/invites`, {
         method: "POST",
@@ -711,10 +720,6 @@ describe("closed account HTTP API", () => {
           )
         ).status,
       ).toBe(404);
-
-      expect(firstRestoredPayload).toMatchObject({
-        account: { loginName: "admin", role: "admin" },
-      });
 
       const userCookie = accepted.headers.get("set-cookie")!.split(";")[0]!;
       const userCsrf = JSON.parse(acceptedText).csrfToken;

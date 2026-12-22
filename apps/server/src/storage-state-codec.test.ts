@@ -192,7 +192,9 @@ describe("SQLite game state codec", () => {
         publicEventJson: string;
         engineEventJson: string;
       }>;
-      expect(events.map((event) => event.eventId)).toEqual([1]);
+      expect(events.map((event) => event.eventId)).toEqual(
+        record.eventLog.map((event) => event.eventId),
+      );
       for (const event of events) {
         const publicEvent = JSON.parse(event.publicEventJson);
         expect(publicEvent).not.toHaveProperty("eventId");
@@ -207,7 +209,10 @@ describe("SQLite game state codec", () => {
       expect(reopened?.gameState).toEqual(state);
       expect(reopened?.eventLog).toEqual(record.eventLog);
       expect(hashState(reopened!.gameState)).toBe(hashState(state));
-      const [candidate] = await storage.listPublicMatchCandidates();
+      const candidates = await storage.listPublicMatchCandidates();
+      const candidate = candidates.find(
+        (entry) => entry.match.matchId === created.matchId,
+      );
       expect(candidate?.gameState.randomDrawRecords).toEqual(
         state.randomDrawRecords,
       );
@@ -240,15 +245,26 @@ describe("SQLite game state codec", () => {
         expect(afterRejectedSave?.gameState).toEqual(state);
       }
 
+      // A deliberately invalid fixture is refused. Reinstalling the original
+      // row between cases must make the very same match readable again.
+      const restoreValidRow = async () => {
+        db!.prepare(
+          "UPDATE game_states SET game_state_json = ? WHERE match_id = ?",
+        ).run(row.gameStateJson, created.matchId);
+        const repaired = await storage!.load(created.matchId);
+        if (!repaired) throw new Error("Missing match after restoring valid row");
+        expect(repaired.match.matchVersion).toBe(record.match.matchVersion);
+        expect(repaired.eventLog).toEqual(record.eventLog);
+        expect(hashState(repaired.gameState)).toBe(hashState(state));
+      };
+
       db.prepare(
         "UPDATE game_states SET game_state_json = json_set(game_state_json, '$.cardInstances[0][1]', ?) WHERE match_id = ?",
       ).run("old_definition", created.matchId);
       await expect(storage.load(created.matchId)).rejects.toMatchObject({
         code: "stored_match_invalid",
       });
-      db.prepare(
-        "UPDATE game_states SET game_state_json = ? WHERE match_id = ?",
-      ).run(row.gameStateJson, created.matchId);
+      await restoreValidRow();
 
       db.prepare(
         "UPDATE game_states SET game_state_json = json_set(game_state_json, '$.cardInstances[0][2]', -1) WHERE match_id = ?",
@@ -256,9 +272,7 @@ describe("SQLite game state codec", () => {
       await expect(storage.load(created.matchId)).rejects.toMatchObject({
         code: "stored_match_invalid",
       });
-      db.prepare(
-        "UPDATE game_states SET game_state_json = ? WHERE match_id = ?",
-      ).run(row.gameStateJson, created.matchId);
+      await restoreValidRow();
 
       db.prepare(
         "UPDATE game_states SET game_state_json = json_set(game_state_json, '$.corp.identity', 0) WHERE match_id = ?",
@@ -266,9 +280,7 @@ describe("SQLite game state codec", () => {
       await expect(storage.load(created.matchId)).rejects.toMatchObject({
         code: "stored_match_invalid",
       });
-      db.prepare(
-        "UPDATE game_states SET game_state_json = ? WHERE match_id = ?",
-      ).run(row.gameStateJson, created.matchId);
+      await restoreValidRow();
 
       db.prepare(
         "UPDATE game_states SET game_state_json = json_set(game_state_json, '$.run.runId', ?) WHERE match_id = ?",
@@ -276,9 +288,7 @@ describe("SQLite game state codec", () => {
       await expect(storage.load(created.matchId)).rejects.toMatchObject({
         code: "stored_match_invalid",
       });
-      db.prepare(
-        "UPDATE game_states SET game_state_json = ? WHERE match_id = ?",
-      ).run(row.gameStateJson, created.matchId);
+      await restoreValidRow();
 
       db.prepare(
         "UPDATE game_states SET game_state_json = json_set(game_state_json, '$.randomDrawRecords[0][1]', -1) WHERE match_id = ?",

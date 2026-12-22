@@ -18,13 +18,8 @@ const catalogs = corpus.catalogs as unknown as PublicCardPresentationsById[];
 const locales = { de, en, fr };
 type Locale = keyof typeof locales;
 
-function render(
-  id: number,
-  locale: Locale,
-  override?: Record<string, unknown>,
-) {
-  const row = corpus.cases.find((row) => row.id === id)!;
-  const translate = createTranslator({
+function translator(locale: Locale): ChronicleTranslate {
+  return createTranslator({
     locale,
     messages: locales[locale],
     namespace: "Chronicle",
@@ -32,6 +27,15 @@ function render(
       throw error;
     },
   }) as unknown as ChronicleTranslate;
+}
+
+function render(
+  id: number,
+  locale: Locale,
+  override?: Record<string, unknown>,
+) {
+  const row = corpus.cases.find((row) => row.id === id)!;
+  const translate = translator(locale);
   const event: PublicGameEvent = {
     eventId: id,
     type: row.payload.actionType,
@@ -134,10 +138,26 @@ describe.each(Object.keys(locales) as Locale[])(
       expect(item.description).toContain("2");
     });
 
-    it("preserves original, prevented and final subroutine damage", () => {
-      const text = JSON.stringify(render(168, locale));
-      for (const fact of ["3", "2", "1", "Bug Zapper"])
-        expect(text).toContain(fact);
+    it("assigns original, prevented and final damage to the correct roles", () => {
+      const t = translator(locale);
+      const [item] = render(168, locale);
+      // The fixture is Bug Zapper's first routine: Shield prevents two of
+      // three net damage, so the Runner actually suffers one.
+      expect(item).toMatchObject({
+        visibility: "public",
+        category: "danger",
+        cardDefinitionId: 70,
+        cardTitle: "Bug Zapper",
+        title: t("details.subroutinePrevented", {
+          source: "Bug Zapper",
+          number: 1,
+          original: 3,
+          prevention: "Shield",
+          prevented: 2,
+          amount: 1,
+          damage: t("damageType.net"),
+        }),
+      });
     });
 
     it("distinguishes a redirect, an open choice and a declined redirect", () => {

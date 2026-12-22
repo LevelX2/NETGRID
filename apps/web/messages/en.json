@@ -1,5 +1,48 @@
 {
   "BetaAdministration": {
+    "controlView": {
+      "confirmed": "Settings confirmed by the server",
+      "confirmedHelp": "These are the saved switches. Maintenance mode can further restrict admission and match starts.",
+      "draftTitle": "Server controls draft",
+      "on": "On",
+      "off": "Off",
+      "effects": {
+        "registrationOpen": "Allows new registrations without changing existing accounts.",
+        "admissionOpen": "Allows new play seats if the maintenance mode permits it.",
+        "newMatchesOpen": "Allows new matches if the maintenance mode permits it."
+      },
+      "modeEffects": {
+        "off": "No additional maintenance restriction. The switches apply as configured.",
+        "drain": "No new play seats or matches. Matches already in progress can continue.",
+        "closed": "Play is closed: no new seats or matches, and players cannot rejoin ongoing matches."
+      },
+      "timerGroups": {
+        "connection": "Connection and seat offer",
+        "menu": "Inactivity in the menu",
+        "ai": "Inactivity in AI matches"
+      },
+      "seconds": "Seconds",
+      "positiveDuration": "Enter a duration greater than zero seconds.",
+      "warningBeforeIdle": "The warning must come before the inactivity limit.",
+      "unsaved": "Draft not yet saved.",
+      "noDraft": "No unsaved changes.",
+      "saving": "Saving …"
+    },
+    "capacityView": {
+      "access": "Player access and seats",
+      "games": "Matches in progress",
+      "technical": "Technical usage",
+      "cpu": "CPU usage",
+      "ramUsed": "RAM used",
+      "ramTotal": "Total RAM",
+      "mebibytes": "{value} MiB",
+      "usedOfLimit": "{used} of {limit}"
+    },
+    "manageAccount": "Manage {name}",
+    "copyMatchId": "Copy match ID",
+    "copied": "Match ID copied.",
+    "copyFailed": "Could not copy the match ID.",
+    "accountCount": "{count} of {total} accounts",
     "title": "Beta administration",
     "loading": "Loading beta administration…",
     "loadFailed": "Could not load administration data.",
@@ -115,6 +158,21 @@
       "failed": "The change could not be confirmed. Check server status before retrying."
     },
     "announcement": {
+      "editor": {
+        "published": "Currently published notice",
+        "empty": "No server notice is published.",
+        "unlimited": "No expiry",
+        "markedImportant": "Marked as important",
+        "draft": "Notice draft",
+        "unsaved": "Changes are not published yet.",
+        "noDraft": "No unpublished changes.",
+        "characters": "{count} of up to {limit} characters.",
+        "timeZone": "Browser time ({zone}). Leave blank for a notice with no expiry.",
+        "localTime": "Browser local time. Leave blank for a notice with no expiry.",
+        "update": "Publish changes",
+        "discard": "Discard draft",
+        "saving": "Saving and checking the server response …"
+      },
       "title": "Server announcement",
       "help": "An announcement informs connected players. It does not change settings or trigger maintenance.",
       "fields": "Edit announcement",
@@ -694,6 +752,13 @@
       "failed": "Could not save your portrait. Please try again."
     },
     "panel": {
+      "inviteMaintenance": {
+        "issuedTitle": "New one-time invitations",
+        "issuedHelp": "Links and codes only appear here in this session. Copy the value you need before leaving this page.",
+        "linkCopied": "Invitation link copied.",
+        "codeCopied": "Invitation code copied.",
+        "rowActions": "Actions for {name}"
+      },
       "retry": "Reload",
       "loading": "Checking account session …",
       "signedIn": "Signed-in account",
@@ -727,6 +792,29 @@
       "newPassword": "New password",
       "passwordHelp": "At least 15 characters; all sessions will end after the change.",
       "update": {
+        "workflow": {
+          "installed": "Installed version",
+          "installedBuild": "Build {build} is installed.",
+          "choosePackage": "Select an available build",
+          "packageDetails": "Technical package details",
+          "downloadCheck": "Download and verify",
+          "prepareHelp": "Prepare only downloads and verifies the package. It does not install it.",
+          "waitForCatalog": "Wait for the catalogue check to finish.",
+          "prepareBlocked": "This action is unavailable during an ongoing or scheduled update.",
+          "requireCatalog": "Complete a successful catalogue check before preparing a package.",
+          "chooseFirst": "Select a suitable package first.",
+          "unsupported": "This package cannot be prepared on this server.",
+          "restartHelp": "The scheduled time is for installation and restart, not the start of the download.",
+          "preparedPackage": "Prepared package and update time",
+          "targetBuild": "Target: build {build}",
+          "confirmedSchedule": "Confirmed scheduled restart",
+          "defaults": "Preference: default lead time",
+          "defaultsHelp": "Applies to future updates when you choose the default. Does not change a confirmed time.",
+          "prepareRequest": "Preparation requested. Waiting for the server status …",
+          "combinedRequest": "Preparation and scheduling requested. Waiting for the server status …",
+          "scheduleRequest": "Time requested. Waiting for confirmation …",
+          "requestPending": "Waiting for the server response …"
+        },
         "title": "Server update",
         "build": "Installed {current} · Staged {target}",
         "idle": "No update scheduled",

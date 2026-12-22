@@ -1880,62 +1880,105 @@ describe("semantic chronicle localization", () => {
     expect(trashedItem.visibility).toBe("public");
   });
 
-  it("names damage from a publicly identified installed access card", () => {
-    const access = event("access_card", {
-      serverLabel: "Remote 1",
-      cardDefinitionId: 11020,
-      title: "Fetal AI",
-      damageResolved: true,
-      damageType: "net",
-      damageAmount: 2,
-      flatline: false,
-      resolvedEffects: [
-        {
-          effectId: 0,
-          kind: "damage",
-          visibility: "hidden_info_barrier",
-          side: "runner",
-          amount: 2,
-          damageType: "net",
-          reason: "access_effect",
-          sourceDefinitionId: 11020,
-          sourceTitle: "Fetal AI",
+  it.each(["de", "en", "fr"] as const)(
+    "names revealed access damage and hides an unrelated damage effect in %s",
+    (locale) => {
+      const t = translate(locale);
+      const originalSource = 11020;
+      const hiddenSource = 11029;
+      const hiddenTitle = "Unrevealed damage source";
+      const effect = {
+        effectId: 0,
+        kind: "damage",
+        visibility: "hidden_info_barrier",
+        side: "runner",
+        amount: 2,
+        damageType: "net",
+        reason: "access_effect",
+        sourceDefinitionId: originalSource,
+        sourceTitle: "Fetal AI",
+      };
+      const access = event("access_card", {
+        serverLabel: "Remote 1",
+        cardDefinitionId: originalSource,
+        title: "Fetal AI",
+        damageResolved: true,
+        damageType: "net",
+        damageAmount: 2,
+        flatline: false,
+        resolvedEffects: [effect],
+        redactedKind: "hidden_zone",
+        hiddenZoneBarrier: true,
+      });
+      const mismatchedAccess = {
+        ...access,
+        publicPayload: {
+          ...access.publicPayload,
+          resolvedEffects: [
+            {
+              ...effect,
+              sourceDefinitionId: hiddenSource,
+              sourceTitle: hiddenTitle,
+              reason: "unrelated_effect",
+            },
+          ],
         },
-      ],
-      redactedKind: "hidden_zone",
-      hiddenZoneBarrier: true,
-    });
-    const context = {
-      translate: translate("en"),
-      cardPresentationsById: {
-        11020: { title: "Fetal AI", type: "agenda" },
-      },
-    };
-    const accessItem = formatChronicleEvent(access, "runner", context);
+      } as PublicGameEvent;
+      const context = {
+        translate: t,
+        cardPresentationsById: {
+          [originalSource]: { title: "Fetal AI", type: "agenda" },
+          [hiddenSource]: { title: hiddenTitle, type: "upgrade" },
+        },
+      };
+      for (const viewer of ["runner", "corp"] as const) {
+        const expectedCard = {
+          visibility: "public",
+          cardDefinitionId: originalSource,
+          cardTitle: "Fetal AI",
+        };
+        expect(formatChronicleEvent(access, viewer, context)).toMatchObject(
+          expectedCard,
+        );
+        const effects = formatChronicleEffectItems(
+          access,
+          viewer,
+          context.cardPresentationsById,
+          t,
+        );
+        expect(effects).toHaveLength(1);
+        const damage = effects[0]!;
+        expect(damage).toMatchObject({
+          ...expectedCard,
+          category: "danger",
+          importance: "important",
+          actor: "runner",
+        });
+        expect(damage.title).toContain(
+          t(viewer === "runner" ? "actor.you" : "actor.runner"),
+        );
+        expect(damage.title).toContain(`2 ${t("damageType.net")}`);
+        expect(damage.title).toContain("Fetal AI");
 
-    const [damageItem] = formatChronicleEffectItems(
-      access,
-      "runner",
-      context.cardPresentationsById,
-      translate("en"),
-    );
-
-    expect(accessItem).toMatchObject({
-      title: "You: accessed Fetal AI in Remote 1.",
-      visibility: "public",
-      cardDefinitionId: 11020,
-      cardTitle: "Fetal AI",
-    });
-    expect(damageItem).toMatchObject({
-      title: "You: suffered 2 net damage from Fetal AI.",
-      category: "danger",
-      importance: "important",
-      visibility: "public",
-      cardDefinitionId: 11020,
-      cardTitle: "Fetal AI",
-    });
-    expect(damageItem?.title).not.toBe("A hidden effect resolved.");
-  });
+        // A public access must not make a different damage source public,
+        // even if its identity exists in the catalogue.
+        expect(
+          formatChronicleEvent(mismatchedAccess, viewer, context),
+        ).toMatchObject(expectedCard);
+        const hidden = formatChronicleEffectItems(
+          mismatchedAccess,
+          viewer,
+          context.cardPresentationsById,
+          t,
+        );
+        expect(hidden).toHaveLength(1);
+        expect(hidden[0]!.visibility).toBe("redacted");
+        expect(hidden[0]!.cardDefinitionId).toBeUndefined();
+        expect(hidden[0]!.cardTitle).toBeUndefined();
+        expect(JSON.stringify(hidden[0])).not.toContain(hiddenTitle);
+      }
+    },
+  );
 
   it("keeps hidden effect identities redacted in every locale", () => {
     const hidden = event("resolve_choice", {

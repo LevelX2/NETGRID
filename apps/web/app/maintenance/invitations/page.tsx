@@ -11,7 +11,7 @@ export default function MaintenanceInvitationsPage() {
   const t = useTranslations("Maintenance.storage");
   const errors = useTranslations("Maintenance.auth.errors");
   return (
-    <main className="accountPanel">
+    <main className="accountPanel maintenanceInvitationsPage">
       <h1>
         <Mail size={24} aria-hidden="true" /> {t("invitationsTab")}
       </h1>
@@ -19,6 +19,7 @@ export default function MaintenanceInvitationsPage() {
       (auth.internet || auth.capabilities?.mode === "invite_only") &&
       auth.csrfToken ? (
         <RegistrationManager
+          maintenance
           visible
           fetcher={maintenanceAccountFetch(auth.request)}
           csrfToken={auth.csrfToken}

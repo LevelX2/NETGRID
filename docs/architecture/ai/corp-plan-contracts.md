@@ -910,6 +910,84 @@ Zugprofil erhalten. Keine Auswahl erzwingt später einen Rez, ein Gebot
 oder eine Wertung. [Versuch und Grenzen](learned-evaluation.md#schutzbedarf-im-runner-zug)
 halten die spätere Gegenprobe getrennt von den Entscheidungsdaten.
 
+### Planfortsetzung nach einem HQ-Pass
+
+Der private Simulatorversuch `corpScoreTrial` hat zwei Betriebsarten.
+`observe` protokolliert die mögliche Wahl im privaten Empfänger.
+`compare` darf die Reihenfolge unter den folgenden Bedingungen ändern.
+Ohne Versuch wird kein Zustand dafür angelegt. Die produktive
+ICE-Entscheidung von `corp.defend_servers` bleibt unverändert.
+
+1. Der [Vergleich des ICE-Angebots](../../../packages/ai/src/simulation/corp-rez-comparison.ts)
+   liest aus der Corp-Sicht den genauen Preis, den Zugriff und die
+   veröffentlichten Wertungsreserven. Erst ein tatsächlich angewendetes
+   Ablehnen vor HQ eröffnet die [Vormerkung](../../../packages/ai/src/simulation/corp-score-continuation.ts).
+   Das Angebot muss eindeutig sein. Das ICE würde einen punkteträchtigen
+   Zugriff stoppen und den nächsten Wertungstermin kosten. Ein möglicher
+   sofortiger Runner-Sieg, weitere Runner-Klicks und offene Folgeruns
+   schließen den Versuch aus.
+2. Die Vormerkung bindet eine oder zwei installierte Agenden an Partie,
+   Karteninstanz, Fort und nächsten Corp-Zug. Nach dem Pflichtziehen und
+   vor jedem weiteren Hauptphasenentscheid prüft sie die aktuelle
+   Engine-Auskunft zu Kosten, Marken, Klicks und Credits. Fehlende Ziele,
+   andere Zahlungsverpflichtungen oder ein Planwechsel beenden die Folge.
+   Erst nach der ausgeführten ersten Wertung wird die Folgeagenda für den
+   nächsten Corp-Zug vorgemerkt.
+3. Der [Zugplaner](../../../packages/ai/src/plans/corp-score-continuation.ts)
+   vergleicht nur bereits ausführbare Entwicklungen von `corp.score_agenda`
+   derselben Priorität mit gleicher Pflichtabdeckung. Beide müssen noch
+   genau die verbleibenden Klicks des laufenden Zugs benötigen. Eine
+   gebundene Fortsetzung, ein vorrangiger Schutz und ein sofortiger Sieg
+   behalten Vorrang.
+4. Eine neue Reihenfolge braucht eine vollständige Siegfolge mit
+   ausreichendem Pflichtziehen. Die erste Agenda muss aus dem aktuellen
+   Guthaben finanzierbar sein. Der Wertungsertrag der Engine ist bereits
+   netto. Selbst unter günstiger Annahme für weitere Geldklicks muss die
+   andere Reihenfolge den Termin verfehlen. Die Schutzprüfung für das
+   wartende Fort verlangt im aktuellen projizierten Runner-Fenster
+   vollständigen Zugriffsschutz ohne weitere Zahlung. Sie ist eine
+   notwendige Bedingung für den Versuch. Die tatsächlich folgenden
+   Schritte wählen beide Seiten im normalen Planer.
+
+[Ergebnisse und Aussagegrenzen](corp-decision-diagnostics.md#den-zeitvorteil-nach-dem-hq-pass-nutzen)
+
+### Forschung und Entwicklung oder Wertung
+
+Mit `corpScoreTrial.scope = "rd"` arbeitet der [Vergleich](../../../packages/ai/src/plans/corp-rd-score-comparison.ts)
+in der freien Corp-Hauptphase. Er braucht keinen vorherigen HQ-Pass.
+`observe` gibt die Rechnung privat zurück. `compare` darf vor der Bindung
+eine andere geprüfte Linie wählen. Ohne `scope` gilt die bisherige
+Planfortsetzung nach einem HQ-Pass.
+
+- Gegenstand sind genau ein dringender ICE-Einbau vor offenem F&E und
+  eine oder zwei direkt angebotene Entwicklungen für die Wertung noch
+  im laufenden Zug. Der Planer prüft die ersten Schritte erneut mit
+  ihren Zahlungsbedingungen. Nur für diese Wahl ersetzt er die generelle
+  P2-Reihenfolge und den Vorrang der P2-Wertung durch den gemeinsamen
+  Vergleich. Ein sofortiger Sieg, andere dringende Aufgaben, gebundene
+  Schritte und zusätzliche Abhängigkeiten schließen den Wechsel aus.
+- Die [Schutzprüfung](../../../packages/ai/src/corp/defense/rd-point-window.ts)
+  nutzt die beiden Runner-Fenster der Engine bei sofortigem Zugende
+  und nach dem Einbau. Für die Aktivierung bleibt das Guthaben nach
+  Einbau und den noch möglichen Entwicklungen. Der Zugriff muss von
+  sicher möglich auf vollständig verhindert sinken. Alle wartenden
+  Agenden müssen in dieser Projektion ohne weitere Zahlung geschützt
+  sein. Die letzte Entwicklung muss im Folgezug noch bezahlbar sein.
+- Die erste Wertung benötigt sämtliche übrigen Klicks. Eine zweite
+  Agenda zählt als Sieg im Folgezug, wenn sie den Rest zum Sieg liefert,
+  geschützt ist und dann sämtliche verfügbaren Klicks braucht. Das
+  Guthaben nach der ersten Wertung muss bereits ausreichen. Passt der
+  ICE-Einbau in denselben Zeitplan, ist dieser Zeitvorteil unbelegt.
+  Sind beide Reihenfolgen jetzt angeboten, muss genau eine den Termin
+  finanzieren. Bei jedem Klick wird der Termin anhand der installierten
+  Karten neu geprüft. Das gilt auch, wenn die Folgeagenda inzwischen
+  erst im nächsten Zug fertig werden kann.
+- Die [Rechnung und ihre Grenzen](corp-decision-diagnostics.md#forschung-und-entwicklung-gegen-einen-sieg-im-folgezug)
+  gelten für ein Zugriffsfenster. Der private Prüfbeleg enthält
+  Zähler, Nenner, Ausgaben, Schutzbedingungen, Siegtermin und
+  Bewertungsdifferenz. Der Ausführer bleibt an den aktuell gewählten
+  Plan und dessen legale Aktion gebunden.
+
 ## Wertungsorte für dieselbe Agenda
 
 Das Fortmodul meldet im laufenden Plan die zulässigen bestehenden

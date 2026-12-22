@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { expect, test } from "@playwright/test";
@@ -366,4 +368,234 @@ for (const [locale, messages] of [
       await expect(prepare).toHaveCount(0);
     },
   );
+}
+
+const updateStyles = [
+  "styles/tokens.css",
+  "styles/base.css",
+  "styles/shell.css",
+  "styles/theme.css",
+  "styles/account.css",
+  "maintenance/maintenance.css",
+]
+  .map((file) =>
+    readFileSync(
+      new URL("../../apps/web/app/" + file, import.meta.url),
+      "utf8",
+    ),
+  )
+  .join("\n");
+
+for (const [locale, width, messages] of [
+  ["de", 1440, de],
+  ["fr", 390, fr],
+] as const) {
+  test(`BE-07 update layout ${locale} ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.clock.install();
+    const ui = messages.Account.panel.update;
+    const t = ui.github;
+    let plan: Record<string, unknown> = { ...base };
+    const orders: Record<string, unknown>[] = [];
+    const fakeRestart = Date.parse("2027-01-03T11:30:00Z");
+    let catalog: "loading" | "ready" | "failed" | "empty" = "ready";
+    let resolveCatalog!: () => void;
+    const catalogGate = new Promise<void>((resolve) => {
+      resolveCatalog = resolve;
+    });
+    let resolvePrepare!: () => void;
+    const prepareGate = new Promise<void>((resolve) => {
+      resolvePrepare = resolve;
+    });
+    await page.route("**/*", async (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (url.origin !== "https://netgrid.test") return route.abort();
+      if (url.pathname === "/maintenance/updates")
+        return route.fulfill({
+          contentType: "text/html",
+          body: '<!doctype html><html data-theme="black" data-netgrid-server-origin="https://netgrid.test"><meta name="viewport" content="width=device-width, initial-scale=1"><body><div class="maintenanceShell"><div id="root" class="maintenanceContent"></div></div></body></html>',
+        });
+      if (url.pathname === admin + "/catalog") {
+        if (catalog === "loading") await catalogGate;
+        return route.fulfill({
+          json: {
+            channel: "stable",
+            status: catalog === "failed" ? "failed" : "ready",
+            checkedAt: publishedAt,
+            releases:
+              catalog === "empty"
+                ? []
+                : [release("pkg-old", 12506), release("windows", 12509, false)],
+          },
+        });
+      }
+      if (url.pathname !== admin) return route.abort();
+      if (req.method() === "GET") return route.fulfill({ json: plan });
+      const order = req.postDataJSON() as Record<string, unknown>;
+      orders.push(order);
+      expect(req.headers()["x-netgrid-csrf"]).toBe("synthetic-csrf");
+      if (order.action === "prepare") {
+        await prepareGate;
+        plan = {
+          ...base,
+          revision: 2,
+          download: { phase: "downloading", packageId: "pkg-old" },
+        };
+      }
+      if (order.action === "schedule")
+        plan = {
+          ...plan,
+          revision: Number(plan.revision) + 1,
+          phase: "scheduled",
+          at: fakeRestart,
+        };
+      if (order.action === "cancel")
+        plan = {
+          ...plan,
+          revision: Number(plan.revision) + 1,
+          phase: "cancelled",
+          at: null,
+        };
+      return route.fulfill({ json: plan });
+    });
+    await page.goto("https://netgrid.test/maintenance/updates");
+    await page.addStyleTag({ content: updateStyles });
+    await page.addScriptTag({
+      content:
+        "window.fixture=" +
+        JSON.stringify({ messages, locale }) +
+        ";" +
+        (await client).outputFiles[0]!.text,
+    });
+    await expect(
+      page.getByRole("heading", { name: ui.title, exact: true }),
+    ).toBeVisible();
+    const picker = page.getByRole("combobox", { name: t.release, exact: true });
+    await picker.selectOption("pkg-old");
+    const dir = process.env.NETGRID_BE_CAPTURE,
+      phase = process.env.NETGRID_BE_STAGE ?? "after";
+    if (dir) {
+      await mkdir(dir, { recursive: true });
+      await page.screenshot({
+        path: `${dir}/${phase}-${width}.png`,
+        animations: "disabled",
+      });
+    }
+    if (phase === "before") return;
+    const installed = page.getByRole("region", {
+      name: ui.workflow.installed,
+      exact: true,
+    });
+    await expect(installed).toContainText(
+      ui.workflow.installedBuild.replace("{build}", "12505"),
+    );
+    const prepare = page.getByRole("button", { name: t.prepare, exact: true });
+    const refresh = page.getByRole("button", { name: t.refresh, exact: true });
+    const progress = page.getByRole("progressbar", {
+      name: t.downloadProgress,
+    });
+    await picker.selectOption("windows");
+    await expect(prepare).toBeDisabled();
+    await expect(
+      page.getByText(ui.workflow.unsupported, { exact: true }),
+    ).toBeVisible();
+
+    catalog = "loading";
+    await refresh.click();
+    await expect(page.getByText(t.loading, { exact: true })).toBeVisible();
+    await expect(prepare).toBeDisabled();
+    catalog = "empty";
+    resolveCatalog();
+    await expect(page.getByText(t.noCompatible, { exact: true })).toBeVisible();
+    await expect(picker).toHaveCount(0);
+    catalog = "failed";
+    await refresh.click();
+    await expect(page.getByRole("alert")).toContainText(t.checkFailed);
+    catalog = "ready";
+    await refresh.click();
+    await picker.selectOption("pkg-old");
+
+    await prepare.click();
+    await expect(
+      page.getByText(ui.workflow.prepareRequest, { exact: true }),
+    ).toBeVisible();
+    await expect(progress).toHaveCount(0);
+    resolvePrepare();
+    await expect(progress).toBeVisible();
+    expect(await progress.getAttribute("value")).toBeNull();
+    await expect(page.getByText(t.downloading, { exact: true })).toBeVisible();
+    plan = {
+      ...plan,
+      revision: 3,
+      download: { phase: "checking", packageId: "pkg-old" },
+    };
+    await page.clock.fastForward(3100);
+    await expect(page.getByText(t.checking, { exact: true })).toBeVisible();
+    await expect(progress).toHaveCount(0);
+    plan = {
+      ...base,
+      revision: 4,
+      phase: "prepared",
+      target: "12506",
+      commit: "synthetic-commit",
+      download: { phase: "ready", packageId: "pkg-old" },
+    };
+    await page.clock.fastForward(3100);
+    const prepared = page.getByRole("region", {
+      name: ui.workflow.preparedPackage,
+    });
+    await expect(prepared).toContainText(
+      t.noDate.replace("{build}", "12506"),
+    );
+    await expect(installed).toContainText("12505");
+    await expect(
+      page.getByRole("spinbutton", { name: ui.lead, exact: true }),
+    ).not.toBeVisible();
+    await page.getByText(ui.workflow.defaults, { exact: true }).click();
+    await expect(
+      page.getByRole("spinbutton", { name: ui.lead, exact: true }),
+    ).toHaveValue("15");
+    await page.getByRole("button", { name: ui.schedule, exact: true }).click();
+    const planned = page.getByRole("region", {
+      name: ui.workflow.confirmedSchedule,
+    });
+    await expect(planned.locator("time")).toHaveAttribute(
+      "datetime",
+      "2027-01-03T11:30:00.000Z",
+    );
+    await expect(planned.getByText(/Europe\/Berlin/)).toBeVisible();
+    await expect(
+      planned.getByRole("button", { name: ui.applyTime, exact: true }),
+    ).toHaveCount(0);
+    for (const w of [390, 768, 1280, 1440, 1920, 720]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+    }
+    await planned
+      .getByRole("button", { name: ui.move, exact: true })
+      .click();
+    await expect(
+      planned.getByRole("button", { name: ui.applyTime, exact: true }),
+    ).toBeVisible();
+    expect(orders.map((order) => order.action)).toEqual([
+      "prepare",
+      "schedule",
+    ]);
+    expect(orders[0]).toMatchObject({
+      packageId: "pkg-old",
+      channel: "stable",
+    });
+    expect(orders[1]).toMatchObject({
+      commit: "synthetic-commit",
+      revision: 4,
+    });
+    await planned.getByRole("button", { name: ui.cancel, exact: true }).click();
+    await expect(planned).toHaveCount(0);
+    await expect(installed).toContainText("12505");
+  });
 }

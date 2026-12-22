@@ -378,24 +378,76 @@ describe("multiplayer side payload projection", () => {
 
     const corpPayload = buildSidePayload(record, "corp", deps);
     const runnerPayload = buildSidePayload(record, "runner", deps);
-    expect(corpPayload.playerView.pendingChoice?.options).toHaveLength(2);
+    const draw = state.pendingCorpDraw;
+    const visibleChoice = corpPayload.playerView.pendingChoice;
+    if (!draw || !visibleChoice)
+      throw new Error("Missing Corporation draw choice");
+    const candidates = draw.drawnCardIds;
+    const candidateDefinitions = candidates.map(
+      (id) => state.cardInstances[id]!.definitionId,
+    );
+    const expectHiddenCandidates = (payload: unknown) => {
+      for (const candidate of candidates)
+        expect(JSON.stringify(payload).includes(candidate)).toBe(false);
+      // Private definition IDs must stay hidden even if their instance IDs
+      // were removed. Inspect identity fields rather than arbitrary numbers
+      // such as public counts or state versions in the serialized payload.
+      const visit = (value: unknown) => {
+        if (value === null || typeof value !== "object") return;
+        for (const [key, child] of Object.entries(value)) {
+          if (/definitionId$/iu.test(key))
+            expect(candidateDefinitions).not.toContain(child);
+          visit(child);
+        }
+      };
+      visit(payload);
+    };
+    expect(candidates).toHaveLength(2);
     expect(
-      corpPayload.playerView.pendingChoice?.options.every(
-        (option) => option.card?.known === true,
-      ),
+      visibleChoice.options.map((option) => option.card?.instanceId),
+    ).toEqual(expect.arrayContaining(candidates));
+    expect(visibleChoice.options).toHaveLength(candidates.length);
+    expect(
+      visibleChoice.options.every((option) => option.card?.known === true),
     ).toBe(true);
     expect(runnerPayload.playerView.pendingChoice).toBeUndefined();
-    expect(
-      runnerPayload.playerView.specialZones?.setAside.every(
-        (card) => card.known === false,
-      ),
-    ).toBe(true);
-    for (const option of corpPayload.playerView.pendingChoice?.options ?? []) {
-      if (option.card?.definitionId)
-        expect(JSON.stringify(runnerPayload)).not.toContain(
-          option.card.definitionId,
-        );
+    const hiddenCards = runnerPayload.playerView.specialZones?.setAside ?? [];
+    expect(hiddenCards).toHaveLength(candidates.length);
+    for (const card of hiddenCards) {
+      expect(card.known).toBe(false);
+      expect(card.definitionId).toBeUndefined();
+      expect(card.title).toBeUndefined();
     }
+    expectHiddenCandidates(runnerPayload);
+
+    // Select the real offer for putting one of these cards under R&D. Only
+    // the other card reaches HQ, and no identity becomes Runner-visible.
+    const bottomed = candidates[0]!;
+    const option = visibleChoice.options.find(
+      (item) => item.card?.instanceId === bottomed,
+    );
+    if (!option) throw new Error("Missing bound draw option");
+    const beforeHq = state.corp.hq.length;
+    state = applyFixtureAction(
+      state,
+      "corp",
+      (action) => action.type === "resolve_choice",
+      { choiceId: visibleChoice.choiceId, selectedOptionIds: [option.id] },
+    );
+    record.gameState = state;
+    record.match.matchVersion++;
+
+    const resolvedCorp = buildSidePayload(record, "corp", deps).playerView;
+    const resolvedRunner = buildSidePayload(record, "runner", deps).playerView;
+    expect(state.corp.hq).toHaveLength(beforeHq + 1);
+    expect(state.corp.rd.at(-1)).toBe(bottomed);
+    expect(resolvedCorp.pendingChoice).toBeUndefined();
+    expect(resolvedRunner.pendingChoice).toBeUndefined();
+    expect(resolvedRunner.specialZones?.setAside ?? []).toEqual([]);
+    const owned = resolvedCorp.own.gripOrHq.map((card) => card.instanceId);
+    expect(owned).not.toContain(bottomed);
+    expect(owned).toContain(candidates[1]);
+    expectHiddenCandidates(resolvedRunner);
   });
 });
 
@@ -403,6 +455,7 @@ function applyFixtureAction(
   state: StoredMatch["gameState"],
   side: Side,
   predicate: (action: ReturnType<typeof getLegalActions>[number]) => boolean,
+  selectedChoices?: Parameters<typeof applyAction>[1]["selectedChoices"],
 ): StoredMatch["gameState"] {
   const action = getLegalActions(state, side).find(predicate);
   if (!action) throw new Error(`Missing ${side} fixture action`);
@@ -412,6 +465,7 @@ function applyFixtureAction(
     actionId: action.actionId,
     clientKnownStateVersion: state.stateVersion,
     idempotencyKey: `payload:${side}:${state.stateVersion}:${action.actionId}`,
+    ...(selectedChoices ? { selectedChoices } : {}),
   });
   if (!result.ok) throw new Error(result.error.message);
   return result.state;

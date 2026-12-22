@@ -14,9 +14,23 @@ describe("locale-neutral presentation contracts", () => {
     expect(isApiUserErrorCode("interne deutsche Diagnose")).toBe(false);
   });
 
-  it("keeps localized prose outside the shared error catalog", () => {
-    expect(JSON.stringify(API_USER_ERROR_CODES)).not.toMatch(
-      /[äöüß]|bitte|match ist/i,
-    );
-  });
+  it.each(API_USER_ERROR_CODES)(
+    "recognizes the locale-neutral wire code %s",
+    (code) => {
+      // Both the existing Engine ERR_* and app lower_snake_case forms
+      // are public. The order of the catalog is not part of that contract.
+      expect(code.trim()).toBe(code);
+      expect(code).toMatch(/^(?:ERR_[A-Z]+(?:_[A-Z]+)*|[a-z]+(?:_[a-z]+)*)$/);
+      expect(isApiUserErrorCode(code)).toBe(true);
+    },
+  );
+
+  it.each([
+    "stale_state ",
+    "STALE_STATE",
+    "ERR_STALE_STATES",
+    "Bitte neu laden",
+  ])("does not accept an alias or localized description: %s", (value) =>
+    expect(isApiUserErrorCode(value)).toBe(false),
+  );
 });

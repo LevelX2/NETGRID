@@ -55,6 +55,7 @@ function synthetic(
     | "forbidden"
     | "beta"
     | "wrongTag"
+    | "wrongCommit"
     | "development",
 ) {
   const packages = [
@@ -134,7 +135,12 @@ function synthetic(
       url.pathname === prefix + "git/ref/tags/v1.0.12506" ||
       url.pathname === prefix + "git/ref/tags/v1.0.12507"
     )
-      return Response.json({ object: { sha: commit, type: "commit" } });
+      return Response.json({
+        object: {
+          sha: bad === "wrongCommit" ? "b".repeat(40) : commit,
+          type: "commit",
+        },
+      });
     if (url.pathname === prefix + "releases/assets/5") return bin(manifest);
     if (url.pathname === prefix + "releases/assets/6")
       return bin(bad === "signature" ? Buffer.alloc(64) : signature);
@@ -144,7 +150,10 @@ function synthetic(
   });
   return get;
 }
-async function fixture(bad?: Parameters<typeof synthetic>[0]) {
+async function fixture(
+  bad?: Parameters<typeof synthetic>[0],
+  { glibc = true, installedBuild = 12505 } = {},
+) {
   const incoming = await mkdtemp(join(tmpdir(), "netgrid-update-test-"));
   temp.push(incoming);
   const get = synthetic(bad);
@@ -152,7 +161,8 @@ async function fixture(bad?: Parameters<typeof synthetic>[0]) {
   const catalog = new WebUpdateCatalog({
     publicKey: async () => publicKey,
     incoming,
-    glibc: true,
+    glibc,
+    installedBuild,
     get,
     now: () => now,
   });
@@ -163,7 +173,14 @@ it("binds the published tag to a signed complete package and writes only the res
   const t = await catalog.refresh("stable");
   expect(t).toMatchObject({
     status: "ready",
-    releases: [{ build: 12506, commit, compatible: true }],
+    releases: [
+      {
+        id: `stable:${commit}:${sha256}`,
+        build: 12506,
+        commit,
+        compatible: true,
+      },
+    ],
   });
   expect(get.mock.calls.map((x) => String(x[0]))).not.toContain(
     expect.stringContaining("12508"),
@@ -179,25 +196,55 @@ it("binds the published tag to a signed complete package and writes only the res
 it("offers numeric prerelease tags only to opted-in users", async () => {
   const { catalog } = await fixture("beta");
   expect((await catalog.refresh("stable")).releases).toHaveLength(0);
-  expect((await catalog.refresh("beta")).releases).toMatchObject([
-    { build: 12506, compatible: true },
+  const beta = await catalog.refresh("beta");
+  expect(beta.releases).toMatchObject([
+    { id: `beta:${commit}:${sha256}`, build: 12506, compatible: true },
   ]);
+  const id = beta.releases[0]!.id;
+  expect(() => catalog.resolve("stable", id)).toThrow("update_package_stale");
+  expect(catalog.resolve("beta", id).row.id).toBe(id);
 });
-it.each(["missing", "signature", "forbidden", "wrongTag"] as const)(
-  "fails closed for %s",
-  async (bad) => {
-    const { catalog } = await fixture(bad);
-    const r = await catalog.refresh("stable");
-    expect(r).toMatchObject({
-      status: "failed",
-      releases: [],
-      reason:
-        bad === "forbidden"
-          ? "update_source_forbidden"
-          : "update_no_verified_packages",
+it.each([
+  {
+    glibc: false,
+    installedBuild: 12505,
+    reason: "update_platform_incompatible",
+  },
+  { glibc: true, installedBuild: 12506, reason: "update_not_newer" },
+])(
+  "cannot select a verified package when $reason",
+  async ({ reason, ...options }) => {
+    const { catalog, get } = await fixture(undefined, options);
+    const listing = await catalog.refresh("stable");
+    const id = `stable:${commit}:${sha256}`;
+    expect(listing).toMatchObject({
+      status: "ready",
+      releases: [{ id, compatible: false, reason }],
     });
+    expect(() => catalog.resolve("stable", id)).toThrow("update_package_stale");
+    expect(
+      get.mock.calls.map(([url]) => new URL(String(url)).pathname),
+    ).not.toContain(prefix + "releases/assets/7");
   },
 );
+it.each([
+  "missing",
+  "signature",
+  "forbidden",
+  "wrongTag",
+  "wrongCommit",
+] as const)("fails closed for %s", async (bad) => {
+  const { catalog } = await fixture(bad);
+  const r = await catalog.refresh("stable");
+  expect(r).toMatchObject({
+    status: "failed",
+    releases: [],
+    reason:
+      bad === "forbidden"
+        ? "update_source_forbidden"
+        : "update_no_verified_packages",
+  });
+});
 it("does not leave a usable candidate for a wrong downloaded digest", async () => {
   const { catalog, incoming } = await fixture("download");
   const t = await catalog.refresh("stable");
@@ -345,12 +392,12 @@ it("enforces password-admin and CSRF at the real isolated HTTP boundary", async 
   });
   const admin = await auth.bootstrapAdmin({
     loginName: "updater",
-    displayName: "Fixture admin",
+    displayName: "UpdateAdmin",
     password: "Fixture admin password 2026!",
   });
   const player = await auth.createAccountWithPassword({
     loginName: "beta-player",
-    displayName: "Fixture player",
+    displayName: "UpdatePlayer",
     password: "Fixture player password 2026!",
   });
   const notice = {
@@ -440,21 +487,23 @@ it("does not revive a completed or replaced download after restart", async () =>
   const { catalog } = await fixture();
   const packageId = ["stable", commit, sha256].join(":");
   await catalog.storePreparationStatus({ phase: "ready", packageId });
-  for (const [current, hash, ready] of [
-    ["12506", sha256, false],
-    ["12505", "0".repeat(64), false],
-    ["12505", sha256, true],
+  for (const [current, pinnedCommit, hash, ready] of [
+    ["12506", commit, sha256, false],
+    ["12505", "b".repeat(40), sha256, false],
+    ["12505", commit, "0".repeat(64), false],
+    ["12505", commit, sha256, true],
   ] as const) {
-    const query = async () => ({
+    const query = vi.fn(async (_command: Record<string, unknown>) => ({
       current,
       target: "12506",
-      targetPin: { commit, sha256: hash },
-    });
+      targetPin: { commit: pinnedCommit, sha256: hash },
+    }));
     const recovered = new WebUpdatePreparation(catalog, { query }, () => time);
     const status = await recovered.manual({ action: "status" });
     if (ready)
       expect(status).toMatchObject({ download: { phase: "ready", packageId } });
     else expect(status).not.toHaveProperty("download");
+    expect(query.mock.calls).toEqual([[{ action: "status" }]]);
   }
 });
 it.each(["workflow_dispatch", "push"] as const)(

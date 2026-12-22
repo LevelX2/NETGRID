@@ -1,3 +1,4 @@
+import type { ApiSidePayload } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -16,6 +17,13 @@ import { InMemoryMatchStorage, MultiplayerService } from "./multiplayer";
 const ORIGIN = "http://127.0.0.1:3100";
 const PASSWORD = "Eine starke Rejoin-Passphrase 2026";
 const SECOND_PASSWORD = "Eine starke zweite Rejoin-Passphrase 2026";
+
+const REJOIN_CASES = [
+  { isPublic: true, hostSide: "runner" },
+  { isPublic: false, hostSide: "runner" },
+  { isPublic: true, hostSide: "corp" },
+  { isPublic: false, hostSide: "corp" },
+] as const;
 
 describe("account-bound active-match rejoin HTTP API", () => {
   it("releases only the departing lobby seat and lets its new owner resume", async () => {
@@ -262,7 +270,8 @@ describe("account-bound active-match rejoin HTTP API", () => {
     }
   });
 
-  it.each([true, false])("resumes own seat (public=%s)", async (isPublic) => {
+  it.each(REJOIN_CASES)("rejoins $hostSide ($isPublic)", async (fixture) => {
+    const { isPublic, hostSide } = fixture;
     const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
       tokenSalt: "account-rejoin-http",
       passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
@@ -292,9 +301,12 @@ describe("account-bound active-match rejoin HTTP API", () => {
         headers: { "content-type": "application/json", origin: ORIGIN },
         body: JSON.stringify({ loginName: "admin", password: PASSWORD }),
       });
+      expect(signedIn.status).toBe(200);
       const auth = (await signedIn.json()) as {
         csrfToken: string;
+        account: { loginName: string };
       };
+      expect(auth.account.loginName).toBe("admin");
       const cookie =
         (signedIn.headers.get("set-cookie") ?? "").split(";", 1)[0] ?? "";
       const createdResponse = await fetch(`${baseUrl}/api/matches`, {
@@ -305,9 +317,9 @@ describe("account-bound active-match rejoin HTTP API", () => {
           cookie,
         },
         body: JSON.stringify({
-          hostSide: "runner",
+          hostSide,
           playMode: "human_vs_ai",
-          humanSide: "runner",
+          humanSide: hostSide,
           seed: "account-rejoin-http",
           isPublic,
         }),
@@ -319,6 +331,7 @@ describe("account-bound active-match rejoin HTTP API", () => {
         hostReconnectToken: string;
       };
       expect(createdResponse.status).toBe(201);
+      expect(created.hostSide).toBe(hostSide);
 
       const unauthenticatedActiveMatches = await fetch(
         `${baseUrl}/api/account/active-matches`,
@@ -414,17 +427,35 @@ describe("account-bound active-match rejoin HTTP API", () => {
           },
         },
       );
-      const rejoined = (await rejoinResponse.json()) as {
-        side: "runner" | "corp";
+      const rejoined = (await rejoinResponse.json()) as ApiSidePayload & {
         sessionToken: string;
         reconnectToken: string;
-        playerView: { side: "runner" | "corp" };
       };
       expect(rejoinResponse.status).toBe(200);
-      expect(rejoined.side).toBe(created.hostSide);
-      expect(rejoined.playerView.side).toBe(created.hostSide);
-      expect(rejoined.sessionToken).not.toBe(created.hostSessionToken);
-      expect(rejoined.reconnectToken).not.toBe(created.hostReconnectToken);
+      expect(rejoined.matchId).toBe(created.matchId);
+      expect(rejoined.matchStatus).toBe("active");
+      expect(rejoined.isPublic).toBe(isPublic);
+      expect(rejoined.side).toBe(hostSide);
+      expect(rejoined.playerView.side).toBe(hostSide);
+      expect(rejoined.opponentStatus.side).toBe(
+        hostSide === "corp" ? "runner" : "corp",
+      );
+      expect(rejoined.playerView.own.gripOrHq.length).toBeGreaterThan(0);
+      expect(rejoined.playerView.own.gripOrHq.every((card) => card.known)).toBe(
+        true,
+      );
+      expect(Object.hasOwn(rejoined.playerView.opponent, "gripOrHq")).toBe(
+        false,
+      );
+      // Do not include either credential in assertion failures.
+      expect(
+        Boolean(rejoined.sessionToken) &&
+          rejoined.sessionToken !== created.hostSessionToken,
+      ).toBe(true);
+      expect(
+        Boolean(rejoined.reconnectToken) &&
+          rejoined.reconnectToken !== created.hostReconnectToken,
+      ).toBe(true);
 
       const staleReconnect = await fetch(
         `${baseUrl}/api/matches/${encodeURIComponent(created.matchId)}/reconnect`,

@@ -56,13 +56,17 @@ function initial(id = 671, protectedFort = true, credits = 12) {
   expect(validateGameState(state).ok).toBe(true);
   return state;
 }
-function choose(state: GameState) {
+function inputFor(state: GameState) {
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
     ownDeckSnapshot: fixture.snapshots.corp as AiDeckStrategyDeckSnapshot,
   });
   Object.assign(input, buildAiDecisionInputDto(input));
   expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
+  return input;
+}
+function choose(state: GameState) {
+  const input = inputFor(state);
   const decision = chooseAiAction(input),
     action = input.legalActions.find((a) => a.actionId === decision.actionId)!;
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
@@ -177,27 +181,43 @@ it("uses the real credit ability after the preparatory rez", () => {
   expect(replay.actualFinalStateHash).toBe(hashState(state));
 });
 
-it("projects action income over quoted capacity without inventing a finite pool or immediate cash", () => {
-  const s = choose(initial()),
-    payback = assessCorpEconomyAssetPayback({
-      input: s.input,
+it.each([
+  { currentClicks: 3, reservedNext: 0, expectedPayouts: [3, 3, 3] },
+  { currentClicks: 2, reservedNext: 1, expectedPayouts: [2, 2, 3] },
+])(
+  "quotes only the flexible actions in each turn (current: $currentClicks, next reserved: $reservedNext)",
+  ({ currentClicks, reservedNext, expectedPayouts }) => {
+    const state = initial();
+    state.corp.clicks = currentClicks;
+    const input = inputFor(state);
+    // Fixture has no future action modifiers. The one reserved next-turn
+    // action cannot also buy income. Helix R-4 pays 3 per action and costs 6
+    // to rez. Each income action forgoes one ordinary credit.
+    expect(input.playerView.own.corpFutureFlexibleClicks).toEqual([3, 3]);
+    const executions = expectedPayouts.reduce((sum, n) => sum + n, 0);
+    const payback = assessCorpEconomyAssetPayback({
+      input,
       serverId: "r1",
       cadence: "repeatable_action_income",
       baselineHorizonTurns: 3,
       finitePoolCredits: 0,
-      payoutCreditsPerExecution: 2,
+      payoutCreditsPerExecution: 3,
       payoutActionCost: 1,
-      setupCreditCost: 3,
+      setupCreditCost: 6,
       setupActionCost: 0,
-    })!;
-  expect(payback).toMatchObject({
-    projectedPayoutExecutions: 9,
-    projectedCredits: 18,
-    projectedOpportunityCostCredits: 9,
-    projectedNetCredits: 6,
-  });
-  expect(payback.projectedExhaustion).toBeUndefined();
-});
+      reservedNextTurnClicks: reservedNext,
+    });
+    expect(payback).toMatchObject({
+      projectedPayoutsByTurn: expectedPayouts,
+      projectedPayoutExecutions: executions,
+      projectedCredits: 3 * executions,
+      projectedOpportunityCostCredits: executions,
+      projectedNetCredits: 2 * executions - 6,
+    });
+    expect(payback?.projectedExhaustion).toBeUndefined();
+    expect(state.corp.credits).toBe(12);
+  },
+);
 
 it("retains the actual automatic income fact while declining an unprofitable short payback", () => {
   const hint = AI_HINTS_BY_CARD.get(637)!;
@@ -228,4 +248,45 @@ it("retains the actual automatic income fact while declining an unprofitable sho
     setupActionCost: 0,
   });
   expect(payback?.projectedNetCredits).toBe(-1);
+});
+
+it("pays automatic income only at each Corp turn start after the chosen rez", () => {
+  const before = initial(637, true, 12);
+  const card = before.corp.servers.find((server) => server.id === "r1")!
+    .root[0]!;
+  // Controlled execution is separate from the free-strategy rejection above.
+  // Printed South Ring Exchange costs 4 to rez and pays 1 each Corp turn.
+  const offer = (
+    state: GameState,
+    type: LegalAction["type"],
+    source?: string,
+  ) => {
+    const action = getLegalActions(state, state.activeSide).find(
+      (candidate) =>
+        candidate.type === type && (!source || candidate.source === source),
+    );
+    expect(action, state.timingPoint).toBeDefined();
+    return action!;
+  };
+  let state = apply(before, offer(before, "rez_card", card));
+  expect(state.corp).toMatchObject({ credits: 8, clicks: before.corp.clicks });
+  for (const credits of [9, 10]) {
+    const prior = state.corp.credits;
+    state = apply(state, offer(state, "end_turn"));
+    expect(state.activeSide).toBe("runner");
+    expect(state.corp.credits).toBe(prior);
+    state = apply(state, offer(state, "end_turn"));
+    expect(state.activeSide).toBe("corp");
+    expect(state.corp.credits).toBe(credits);
+    state = apply(state, offer(state, "mandatory_draw"));
+    expect(state.corp.credits).toBe(credits);
+  }
+  expect(state.cardInstances[card]!.rezzed).toBe(true);
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const replay = replayEvents(
+    before,
+    state.eventLog.slice(before.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(state));
 });

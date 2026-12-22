@@ -2,12 +2,14 @@ import { mkdtemp, readFile, rm, writeFile, access } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { hashState } from "@netgrid/engine";
 import { afterEach, expect, it } from "vitest";
 import {
   SqliteMatchStorage,
   restoreSqliteStorageBackup,
 } from "./storage-sqlite";
 import { preserveStoppedSqliteTarget } from "./storage-restore-snapshot";
+import { MultiplayerService } from "./multiplayer";
 
 const directories: string[] = [];
 afterEach(async () => {
@@ -21,12 +23,58 @@ it("restores a verified update backup even when the stopped target database is c
   directories.push(directory);
   const targetPath = join(directory, "netgrid.sqlite");
   const backupRootDir = join(directory, "backups");
-  const storage = new SqliteMatchStorage({
-    dbPath: targetPath,
-    backupDir: backupRootDir,
-  });
-  const backup = await storage.backup("pre_update");
-  storage.close();
+  const { expected, backup } = await (async () => {
+    const storage = new SqliteMatchStorage({
+      dbPath: targetPath,
+      backupDir: backupRootDir,
+    });
+    try {
+      const service = new MultiplayerService(storage, {
+        tokenSalt: "synthetic-restore-fixture",
+      });
+      const created = await service.createMatch({
+        mode: "human_runner_vs_corp_ai",
+        hostSide: "runner",
+        seed: "offline-restore-fixture",
+        aiPacingMode: "manual",
+      });
+      const view = await service.bootstrap(
+        created.matchId,
+        "runner",
+        created.hostSessionToken,
+      );
+      if ("error" in view) throw new Error("Missing test opening view");
+      const choice = view.playerView.pendingChoice;
+      const offered = view.playerView.legalActions.find(
+        (action) => action.type === "resolve_choice",
+      );
+      const keep = choice?.options.find((option) => option.id === "keep");
+      if (!offered || !choice || !keep)
+        throw new Error("Missing test opening choice");
+      const played = await service.submitAction({
+        matchId: created.matchId,
+        side: "runner",
+        sessionToken: created.hostSessionToken,
+        actionId: offered.actionId,
+        clientKnownMatchVersion: view.matchVersion,
+        clientKnownStateVersion: view.playerView.stateVersion,
+        idempotencyKey: "restore-opening-selection",
+        selectedChoices: {
+          choiceId: choice.choiceId,
+          selectedOptionIds: [keep.id],
+        },
+      });
+      expect(played.ok).toBe(true);
+      const expected = await storage.load(created.matchId);
+      if (!expected) throw new Error("Missing persisted synthetic match");
+      expect(expected.gameState.stateVersion).toBeGreaterThan(
+        view.playerView.stateVersion,
+      );
+      return { expected, backup: await storage.backup("pre_update") };
+    } finally {
+      storage.close();
+    }
+  })();
   await writeFile(targetPath, "deliberately corrupt disposable test database");
   await writeFile(`${targetPath}-wal`, "stale WAL from failed test version");
   await writeFile(
@@ -76,6 +124,21 @@ it("restores a verified update backup even when the stopped target database is c
     ).toBe("ok");
   } finally {
     restored.close();
+  }
+  const reopened = new SqliteMatchStorage({
+    dbPath: targetPath,
+    backupDir: backupRootDir,
+  });
+  try {
+    const actual = await reopened.load(expected.match.matchId);
+    if (!actual) throw new Error("Restored file has no synthetic match");
+    expect(actual.match.status).toBe(expected.match.status);
+    expect(actual.match.matchVersion).toBe(expected.match.matchVersion);
+    expect(actual.gameState.stateVersion).toBe(expected.gameState.stateVersion);
+    expect(hashState(actual.gameState)).toBe(hashState(expected.gameState));
+    expect(actual.eventLog).toEqual(expected.eventLog);
+  } finally {
+    reopened.close();
   }
 });
 
