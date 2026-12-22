@@ -57,13 +57,9 @@ test("Vitest entdeckt die angeforderten Projekttests ohne lokale Produktionskopi
     ],
     { cwd: root, encoding: "utf8", windowsHide: true, timeout: 180_000 },
   );
-  const files = [
-    ...new Set(
-      JSON.parse(output).map((entry) =>
-        path.relative(root, entry.file).replaceAll("\\", "/"),
-      ),
-    ),
-  ];
+  const files = JSON.parse(output).map((entry) =>
+    path.relative(root, entry.file).replaceAll("\\", "/"),
+  );
   assert.deepEqual(files, ["tests/maintenance-window/card.test.ts"]);
 });
 
@@ -136,6 +132,7 @@ test("Die Dateierkennung erfasst Importtests und deren native Suite läuft regul
       "run",
       "imported.test.ts",
       "--maxWorkers=1",
+      "--reporter=json",
     ],
     {
       cwd: packageDirectory,
@@ -144,7 +141,14 @@ test("Die Dateierkennung erfasst Importtests und deren native Suite läuft regul
       timeout: 180_000,
     },
   );
-  assert.match(executed, /1 passed/);
+  const report = JSON.parse(executed);
+  assert.equal(report.success, true);
+  assert.deepEqual(
+    report.testResults.flatMap((suite) =>
+      suite.assertionResults.map(({ title, status }) => ({ title, status })),
+    ),
+    [{ title: "imported native case", status: "passed" }],
+  );
   writeFileSync(
     path.join(packageDirectory, "duplicate.test.ts"),
     'import "../../tests/specs/root.test";',
