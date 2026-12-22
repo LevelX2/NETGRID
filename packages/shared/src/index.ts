@@ -692,7 +692,10 @@ export type { RunnerMaintenancePayment } from "./runner-maintenance-payment";
 export type { RunnerAccessAgendaImpactQuote } from "./runner-access-agenda-impact-quote";
 export {
   NETGRID_PRODUCT_VERSION,
+  RELEASE_CHANNELS,
+  isReleaseChannel,
   isServerBuildInfo,
+  type ReleaseChannel,
   type ServerBuildInfo,
 } from "./product-version";
 export type { CorpScoreRecoveryQuote } from "./corp-score-recovery-quote";

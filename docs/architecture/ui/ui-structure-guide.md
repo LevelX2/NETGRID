@@ -21,9 +21,11 @@ Die Kopfzeile zeigt die Kontoanmeldung unabhängig von lokal gespeicherten
 Partien. Erst eine bestätigte Lobby- oder Spieleransicht trägt einen
 Spielverbindungsstatus. Eine unterbrochene Partie wird ausdrücklich als
 solche und gelb-orange angezeigt; die vorhandene Wiederverbindung bleibt
-erreichbar. Die Buildnummer erscheint einmal. „Geschlossene Beta“ bezeichnet
-den eingeschränkten Serverzugang und ist kein automatisch ermittelter
-Veröffentlichungskanal.
+erreichbar. Die Buildnummer erscheint einmal. Auf dem Internetserver
+steht daneben „Stabil“, „Beta“ oder „Entwicklungsstand“. Maßgeblich ist das
+veröffentlichte GitHub-Release zum laufenden Build. Administratoren können die
+Anzeige für diesen Build übersteuern. Solange der Stand nicht ermittelt ist,
+entfällt die Kennzeichnung.
 
 Beim Kontowechsel wird die Spieloberfläche für das neue Konto aufgebaut.
 Eine gespeicherte Partie wird bei angemeldeten Konten erst gegen die

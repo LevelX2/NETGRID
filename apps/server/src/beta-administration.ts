@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import type { ReleaseChannelOverride } from "./release-channel";
 import {
   openSqliteAccountDatabase,
   runSqliteStorageOperation,
@@ -120,6 +121,14 @@ export class BetaAdministrationStore<Snapshot extends object = object> {
     )
       throw new Error("beta_server_announcement_invalid");
     this.save("announcement_v1", value);
+  }
+
+  readReleaseChannel(): ReleaseChannelOverride | null {
+    return this.load<ReleaseChannelOverride>("release_channel_v1") ?? null;
+  }
+
+  saveReleaseChannel(value: ReleaseChannelOverride | null): void {
+    this.save("release_channel_v1", value);
   }
 
   /** Atomically records a known release build, returning the last known one. */
