@@ -194,8 +194,8 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     await corp.keyboard.press("Escape");
 
     const runnerHand = runner.locator(".desktopHandPanel");
-    const initialHeight = (await runnerHand.boundingBox())!.height;
     await openHandOptions(runner);
+    await runner.getByRole("tab", { name: "Karten", exact: true }).click();
     const low = runner.getByRole("slider", { name: "Handkarten · Min." });
     const high = runner.getByRole("slider", { name: "Handkarten · Max." });
     await low.fill("70");
@@ -210,7 +210,9 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
         ),
       )
       .toMatchObject({ handPercent: 120, minimums: { handPercent: 70 } });
+    const smallerHeight = (await runnerHand.boundingBox())!.height;
     await openHandOptions(runner);
+    await runner.getByRole("tab", { name: "Karten", exact: true }).click();
     await expect(low).toHaveValue("70");
     await expect(high).toHaveValue("120");
     await low.fill("170");
@@ -218,7 +220,7 @@ test("Corp and Runner can pin their own hand and scroll every board card clear",
     await returnToGame(runner);
     await expect
       .poll(async () => (await runnerHand.boundingBox())?.height ?? 0)
-      .toBeGreaterThan(initialHeight);
+      .toBeGreaterThan(smallerHeight);
     await expectBoardClearsHand(runner);
     await runner.setViewportSize({ width: 1440, height: 640 });
     await expectBoardClearsHand(runner);
@@ -696,6 +698,8 @@ test("portrait phone uses a temporary playmat, hand and decisions without changi
         .getByRole("button", { name: "Spielmatte", exact: true })
         .click();
       await page.getByRole("checkbox", { name: /Spielerleisten/ }).check();
+      // The pinned-rails check needs an occupied action column.
+      await page.getByTestId("floating-action-panel-toggle").uncheck();
       await page
         .getByRole("button", { name: "Am unteren Fensterrand" })
         .click();

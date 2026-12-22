@@ -4,13 +4,14 @@ import {
   DEFAULT_GAMEPLAY_PREFERENCES,
   parseGameplayPreferences,
 } from "./useGameplayPreferences";
-import { DEFAULT_SCALE_SETTINGS } from "./settings-model";
+import { DEFAULT_SCALE_SETTINGS } from "../../lib/player-defaults";
 import { parseScaleSettings } from "../cards/usePersistentCardScaleSettings";
 import { parseAudioPreferences } from "./useAudioPreferences";
 import {
   ACTION_CARD_PREVIEW_STORAGE_KEY,
   AUDIO_STORAGE_KEY,
   BACKGROUND_MUTE_STORAGE_KEY,
+  CARD_SIZE_SETTINGS_STORAGE_KEY,
 } from "../../lib/storage-keys";
 import { profileGroup, createProfilePreference } from "./profile-storage";
 
@@ -62,41 +63,60 @@ describe("profile preferences", () => {
       volume: 0.19,
     });
   });
-  it("uses the playmat, floating hand, player bars and flexible forts and rig only for missing values", () => {
+  it("starts with floating actions and preserves an explicitly docked panel", () => {
     expect(parseGameplayPreferences("{}")).toMatchObject({
       handPlacement: "desktop",
       fortColumns: true,
       handInfo: true,
+      actionPanelMode: "floating",
     });
     expect(
       parseGameplayPreferences(
-        '{"handPlacement":"board","fortColumns":false,"handInfo":false}',
+        '{"handPlacement":"board","fortColumns":false,"handInfo":false,"actionPanelMode":"docked"}',
       ),
     ).toMatchObject({
       handPlacement: "board",
       fortColumns: false,
       handInfo: false,
+      actionPanelMode: "docked",
     });
+  });
+  it("loads the same adaptive ranges for an empty profile and missing zones without saving them", () => {
+    const save = vi.fn();
+    const store = createProfilePreference(
+      {
+        key: CARD_SIZE_SETTINGS_STORAGE_KEY,
+        defaultValue: DEFAULT_SCALE_SETTINGS,
+        parse: parseScaleSettings,
+        serialize: JSON.stringify,
+      },
+      { values: {}, save },
+      "sizes",
+    );
+    expect(store.getSnapshot().value).toEqual(DEFAULT_SCALE_SETTINGS);
+    expect(save).not.toHaveBeenCalled();
     expect(parseScaleSettings("{}")).toEqual(DEFAULT_SCALE_SETTINGS);
-    expect(DEFAULT_SCALE_SETTINGS).toEqual({
-      minimums: { boardPercent: 80, rigPercent: 80 },
-      tooltipPercent: 135,
-      boardPercent: 115,
-      rigPercent: 115,
-      handPercent: 100,
-      archivePercent: 100,
-      zonePercent: 100,
-      specialZonePercent: 100,
-    });
-    expect(
-      parseScaleSettings('{"rigPercent":95,"boardPercent":100}'),
-    ).toMatchObject({ minimums: {}, rigPercent: 95, boardPercent: 100 });
+    expect(parseScaleSettings(JSON.stringify(DEFAULT_SCALE_SETTINGS))).toEqual(
+      DEFAULT_SCALE_SETTINGS,
+    );
     expect(
       isProfileOptions({
         gameplay: JSON.stringify(DEFAULT_GAMEPLAY_PREFERENCES),
         sizes: JSON.stringify(DEFAULT_SCALE_SETTINGS),
       }),
     ).toBe(true);
+  });
+  it("keeps saved single sizes fixed and fills only absent zones", () => {
+    const partial = parseScaleSettings('{"rigPercent":95,"boardPercent":100}');
+    expect(partial).toMatchObject({ rigPercent: 95, boardPercent: 100 });
+    expect(partial.minimums).toEqual({
+      handPercent: 40,
+      archivePercent: 25,
+      zonePercent: 25,
+      specialZonePercent: 25,
+    });
+    const fixed = { ...DEFAULT_SCALE_SETTINGS, minimums: {}, handPercent: 100 };
+    expect(parseScaleSettings(JSON.stringify(fixed))).toEqual(fixed);
   });
   it("keeps small board and hand sizes separate from the preview", () => {
     const sizes = {
