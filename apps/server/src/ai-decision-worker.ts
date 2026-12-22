@@ -3,6 +3,8 @@ import {
   exportAiRuntimeCheckpoint,
   releaseAiMatchRuntime,
   restoreAiRuntimeCheckpoint,
+  runAiDecisionInputJob,
+  type AiDecisionInputJob,
   type AiDecisionInputWithDeckCapabilities,
   type AiRuntimeCheckpointV1,
 } from "@netgrid/ai";
@@ -35,7 +37,17 @@ export type LiveAiQuoteRequest = {
   };
 }[keyof LiveAiQuotes];
 
+/** Builds the side-filtered input from the authoritative state. This step
+ * belongs to the server. It ends before any planner code runs. */
+export type AiInputWorkerJob = {
+  kind: "input";
+  job: AiDecisionInputJob;
+  port: MessagePort;
+};
+
+/** The planner job carries only the side-filtered input. */
 export type AiDecisionWorkerJob = {
+  kind: "decision";
   input: AiDecisionInputWithDeckCapabilities;
   runtime: AiRuntimeCheckpointV1;
   port: MessagePort;
@@ -50,12 +62,17 @@ export type AiDecisionWorkerResult = {
 
 export type AiDecisionWorkerMessage =
   | LiveAiQuoteRequest
-  | { kind: "result"; value: AiDecisionWorkerResult }
+  | {
+      kind: "result";
+      value: AiDecisionWorkerResult | AiDecisionInputWithDeckCapabilities;
+    }
   | { kind: "error"; error: unknown };
 
 export function runAiDecisionWorker(): void {
   if (!parentPort) throw new Error("ai_decision_worker_parent_missing");
-  parentPort.on("message", (job: AiDecisionWorkerJob) => runJob(job));
+  parentPort.on("message", (job: AiDecisionWorkerJob | AiInputWorkerJob) =>
+    job.kind === "input" ? runInputJob(job) : runJob(job),
+  );
   parentPort.postMessage(AI_DECISION_WORKER_READY);
 }
 
@@ -73,6 +90,24 @@ export function transferableAiDecisionError(error: unknown): unknown {
       name: "AiDecisionWorkerProtocolError",
       message: "ai_decision_error_not_serializable",
     };
+  }
+}
+
+function runInputJob({ job, port }: AiInputWorkerJob): void {
+  try {
+    port.postMessage({
+      kind: "result",
+      value: runAiDecisionInputJob(job),
+    } satisfies AiDecisionWorkerMessage);
+  } catch (error) {
+    port.postMessage({
+      kind: "error",
+      error: transferableAiDecisionError(error),
+    } satisfies AiDecisionWorkerMessage);
+  } finally {
+    // Neither the state nor its derived memory outlives this step.
+    releaseAiMatchRuntime(job.state.matchId);
+    port.close();
   }
 }
 
