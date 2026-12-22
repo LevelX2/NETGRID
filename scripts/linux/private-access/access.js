@@ -291,6 +291,8 @@ let mode;
 let emailMode;
 let selfRegistrationOpen = false;
 const language = byId("language");
+const languages = byId("languages");
+const languageOptions = [...languages.querySelectorAll("button")];
 const accessLocales = ["de", "en", "fr"];
 let locale = "de";
 let statusKeys = [];
@@ -307,8 +309,13 @@ function setStatus(...keys) {
 }
 function renderLabels() {
   document.documentElement.lang = locale;
-  language.value = locale;
-  language.setAttribute("aria-label", t("language"));
+  const selected = languageOptions.find((option) => option.lang === locale);
+  const name = selected.textContent.trim();
+  language.replaceChildren(selected.querySelector("svg").cloneNode(true), name);
+  language.setAttribute("aria-label", `${t("language")} – ${name}`);
+  languages.setAttribute("aria-label", t("language"));
+  for (const option of languageOptions)
+    option.setAttribute("aria-checked", String(option === selected));
   document.querySelector("nav").setAttribute("aria-label", t("nav"));
   for (const element of document.querySelectorAll("[data-text]"))
     element.textContent = t(element.dataset.text);
@@ -359,12 +366,46 @@ function saveLocale() {
   document.cookie = `netgrid.locale=${locale}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}`;
 }
 if (!storedLocale) saveLocale();
-language.hidden = false;
-language.addEventListener("change", () => {
-  if (!accessLocales.includes(language.value)) return;
-  locale = language.value;
-  saveLocale();
-  renderLabels();
+const languageChoice = language.parentElement;
+languageChoice.hidden = false;
+function showLanguages(open) {
+  languages.hidden = !open;
+  language.setAttribute("aria-expanded", String(open));
+  if (open) languages.querySelector('[aria-checked="true"]').focus();
+}
+language.addEventListener("click", () => showLanguages(languages.hidden));
+for (const option of languageOptions) {
+  option.addEventListener("click", () => {
+    locale = option.lang;
+    saveLocale();
+    renderLabels();
+    showLanguages(false);
+    language.focus();
+  });
+}
+languageChoice.addEventListener("focusout", (event) => {
+  if (!languageChoice.contains(event.relatedTarget)) showLanguages(false);
+});
+languageChoice.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !languages.hidden) {
+    event.preventDefault();
+    showLanguages(false);
+    language.focus();
+    return;
+  }
+  if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+  event.preventDefault();
+  if (languages.hidden) return showLanguages(true);
+  const current = languageOptions.indexOf(document.activeElement);
+  const count = languageOptions.length;
+  const offset = event.key === "ArrowDown" ? 1 : -1;
+  const next =
+    event.key === "Home"
+      ? 0
+      : event.key === "End"
+        ? count - 1
+        : (current + offset + count) % count;
+  languageOptions[next].focus();
 });
 function translateValidation(field) {
   field.setCustomValidity("");

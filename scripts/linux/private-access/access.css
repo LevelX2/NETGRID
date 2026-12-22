@@ -157,15 +157,69 @@ nav {
   gap: 8px;
   margin-top: 20px;
 }
-.language-choice {
-  display: flex;
-  justify-content: flex-end;
+nav [data-mode="register"] {
+  flex-basis: 100%;
+  font-size: 16px;
+  font-weight: 650;
 }
-#language {
-  color: inherit;
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.language-choice {
+  position: relative;
+  margin-inline-start: auto;
+}
+#language,
+#languages {
   background: #050f1b;
   border: 1px solid #548194;
   border-radius: 6px;
-  padding: 5px 8px;
-  font: inherit;
+}
+.language-choice button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  width: 100%;
+  padding: 6px 10px;
+  color: inherit;
+  font-size: 15px;
+  border-radius: 5px;
+}
+#language {
+  min-width: 9rem;
+}
+#language::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 2px 3px auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.language-choice svg {
+  width: 24px;
+  height: 16px;
+  border-radius: 2px;
+  outline: 1px solid #39536b;
+}
+#languages {
+  position: absolute;
+  z-index: 1;
+  inset: calc(100% + 5px) 0 auto;
+  box-shadow: 0 8px 20px #0006;
+}
+#languages [aria-checked="true"] {
+  color: #79e7dc;
+  font-weight: 700;
+}
+#languages button:is(:hover, :focus-visible) {
+  text-decoration: none;
+  background: #19374e;
+  outline-offset: -2px;
 }

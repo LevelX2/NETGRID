@@ -217,8 +217,9 @@ die Zugangsrichtlinie sowie die Anmelde-, Einlöse- und Mailanforderungen. Die S
 Die Zugangsseite bietet Deutsch, Englisch und Französisch. Eine vorhandene
 Auswahl im Browser hat Vorrang; beim Erstbesuch wird die erste unterstützte
 Browsersprache verwendet (zum Beispiel `fr-CA` → Französisch), andernfalls
-Deutsch. Das Fahnen-Dropdown schaltet sofort um, ohne Formulareingaben oder
-einen Einladungscode zu verwerfen. Es verwendet das gemeinsame
+Deutsch. Das Sprachmenü zeigt die drei Fahnen als eingebettete SVGs und
+schaltet sofort um, ohne Formulareingaben oder einen Einladungscode zu
+verwerfen. Es verwendet das gemeinsame
 `netgrid.locale`-Cookie der Spieloberfläche. Sprache und Kontodaten anderer
 Browser bleiben unberührt. Für manuell verwaltete Server HTML, CSS und JS
 zusammen ersetzen; für die Sprache sind keine neuen nginx-Pfade nötig.
@@ -597,6 +598,33 @@ Nach dem Öffnen in der Serversteuerung in einem abgemeldeten Browser
 **Registrieren** prüfen. Die Anmeldung und bereits verteilte
 Einladungscodes bleiben unabhängig vom neuen Schalter benutzbar.
 
+Fehlt **Registrieren** trotz Freigabe, zuerst die öffentliche Antwort von
+`/api/account/access-policy` prüfen. Bei `selfRegistrationOpen: true` und
+`accountEmailMode: "optional"` oder `"off"` muss der Link auf `/` und
+`/account-access` unter **Anmelden** stehen. Er öffnet das Formular auf
+derselben Seite. Die Spielanmeldung wird von nginx separat ausgeliefert.
+Ein Wechsel von `/opt/netgrid/current` aktualisiert sie nicht. Die
+Wartungsanmeldung ist Teil des Webclients und hat eine eigene Sprachwahl.
+
+Auf dem VPS nach dem Versionswechsel die öffentlich ausgelieferten Dateien
+ohne Sitzung mit dem Quellstand der Zielversion vergleichen. Im entpackten
+Quellverzeichnis prüft der folgende Aufruf auch die zweite Adresse der
+Anmeldung. Ein Unterschied erfordert die Prüfung von Installationspfad,
+Dateistand und aktiver nginx-Konfiguration.
+
+```bash
+(
+  set -euo pipefail
+  cd scripts/linux/private-access
+  for path in / /account-access; do
+    curl -fsS "https://netgrid-game.de$path" | cmp _netgrid_login.html -
+  done
+  for file in access.js access.css; do
+    curl -fsS "https://netgrid-game.de/$file" | cmp "$file" -
+  done
+)
+```
+
 Ohne Sitzung zeigt die Startseite die Anmeldung und erlaubt das Einlösen
 eines Einladungs- oder Rücksetzcodes. Der reduzierte Healthcheck bleibt
 auf dem VPS lokal erreichbar. nginx prüft die Sitzung über
@@ -900,7 +928,7 @@ Die Übersetzungen der Anmeldeseite liegen im bereits erlaubten
 Vorinstallation und Paketwechsel benötigen keine bereits installierten
 NETGRID-Dateien: Der Paketbau bettet ihren gemeinsamen Katalog ein.
 
-Gezielte Prüfungen (Chromium stumm; ohne Parameter die installierte
+Gezielte Prüfungen (Firefox und Chromium stumm, ohne Parameter die installierte
 Playwright-Version nutzen):
 
 ```bash
