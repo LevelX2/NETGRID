@@ -441,6 +441,16 @@ die mögliche Ausgabe bis zum sichtbaren Eintrittspreis abzüglich der zuerst
 einzusetzenden Run-Credits, höchstens bis zum eigenen Barbestand.
 Ein bereits gebundener Bypass oder der laufende Encounter löst diese
 Projektion nicht aus. Die wirkliche Zahlung liefert der nächste Engine-Stand.
+
+Die gemeinsame, zustands- und subroutinengenau gebundene Zahlungsquote
+kommt aus Actions-Fakten; der Zugplaner importiert keine Run-Window-
+Planökonomie. Ein im aktuellen Encounter exakt gebundenes und quotiertes
+Pay-or-End-the-Run-Angebot bleibt dagegen ein aktueller Schritt mit seinem
+vollen Engine-Preis. Für den liquiden Restbedarf berücksichtigt der
+Zugplaner die aktuell tatsächlich einsetzbaren Bad-Publicity- und temporären
+Run-Credits genau einmal. Es werden keine allgemeinen Credits erzeugt; am
+Fortsetzungsfenster muss die Engine den tatsächlichen Zahlungsschritt und
+den neuen Zustand bestätigen.
 Abbruch und Fortsetzung im Ausstiegsfenster verfolgen unterschiedliche
 Meilensteine. Das beim Abbruch gesparte Geld darf die Fortsetzung nicht aus
 der Paretofront verdrängen. Die Bewertung des gesamten Wegs bleibt beim
