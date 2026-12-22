@@ -157,7 +157,14 @@ test("maintenance loads on demand and reports status timeout without losing usab
           nonTerminalCount: 0,
           matchCountsByStatus: {},
           matchCountsByMode: {},
-          tableSizes: [],
+          tableSizes: [
+            {
+              key: "game_states",
+              label: "Aktuelle GameStates",
+              rowCount: 1,
+              approximatePayloadBytes: 1024,
+            },
+          ],
           largestMatches: [],
         },
       });
@@ -212,11 +219,31 @@ test("maintenance loads on demand and reports status timeout without losing usab
     page.getByRole("link", { name: "Spielerkonten", exact: true }),
   ).toHaveAttribute("aria-current", "page");
   await expect(page.locator(".maintenanceLocaleSelect")).toHaveCount(1);
-  await page.locator(".maintenanceLocaleSelect select").selectOption("en");
+  const chooser = page.locator(".maintenanceLocaleSelect");
+  const trigger = chooser.getByRole("button");
+  const choose = async (target: "de" | "en" | "fr") => {
+    await trigger.click();
+    await chooser
+      .getByRole("menuitemradio")
+      .filter({
+        has: page.locator(`svg[data-locale-flag="${target}"]`),
+      })
+      .click();
+    await expect(
+      trigger.locator(`svg[data-locale-flag="${target}"]`),
+    ).toBeVisible();
+  };
+  await expect(trigger.locator('svg[data-locale-flag="de"]')).toBeVisible();
+  await trigger.press("ArrowDown");
+  await expect(
+    chooser.getByRole("menuitemradio", { checked: true }),
+  ).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
   await expect(
     page.getByRole("link", { name: "Player accounts", exact: true }),
   ).toBeVisible();
-  await page.locator(".maintenanceLocaleSelect select").selectOption("de");
+  await choose("de");
   await expect(
     page.getByRole("link", { name: "Spielerkonten", exact: true }),
   ).toBeVisible();
@@ -292,6 +319,14 @@ test("maintenance loads on demand and reports status timeout without losing usab
     "nach 10 Sekunden",
   );
   await expect(page.getByText("fertig", { exact: true })).toHaveCount(0);
+  const loadStatus = page.locator('main section[aria-live="polite"]');
+  await choose("en");
+  await expect(loadStatus).toContainText("within 10 seconds");
+  await expect(loadStatus).toContainText(
+    "At least one section could not be loaded",
+  );
+  await choose("de");
+  await expect(loadStatus).toContainText("nach 10 Sekunden");
 
   await expect(
     page.getByRole("heading", { name: "Matchliste", exact: true }),
@@ -322,6 +357,49 @@ test("maintenance loads on demand and reports status timeout without losing usab
   ).toBeVisible();
   await expect(page.getByText("fertig", { exact: true })).toBeVisible();
   await expect(page.getByRole("main").getByRole("alert")).toHaveCount(0);
+  const loadedRequests = requests.length;
+  await choose("en");
+  for (const text of [
+    "Maintenance data is loaded.",
+    "Backend and database status",
+    "Match list from the database",
+    "AI trace status",
+    "Cleanup policy",
+  ])
+    await expect(loadStatus).toContainText(text);
+  await expect(loadStatus).not.toContainText(
+    /Wartungsdaten|Datenbank|KI-Trace|Cleanup-Policy/,
+  );
+  await expect(
+    page.getByRole("columnheader", { name: "Age", exact: true }),
+  ).toBeVisible();
+  await page
+    .locator("summary")
+    .filter({ hasText: "Storage diagnostics and breakdown" })
+    .click();
+  await page
+    .locator("summary")
+    .filter({ hasText: "Tables and payloads" })
+    .click();
+  await expect(
+    page.getByRole("cell", { name: "Current game states" }),
+  ).toBeVisible();
+  await trigger.click();
+  await expect(chooser.getByRole("menuitemradio")).toHaveCount(3);
+  await page.screenshot({ path: testInfo.outputPath("status-flags.png") });
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await choose("fr");
+  await expect(loadStatus).toContainText(
+    "Les données de maintenance sont chargées.",
+  );
+  await expect(loadStatus).toContainText("État des traces IA");
+  await expect(
+    page.getByRole("cell", { name: "États de jeu actuels" }),
+  ).toBeVisible();
+  await choose("de");
+  await expect(loadStatus).toContainText("Wartungsdaten sind geladen.");
+  expect(requests.slice(loadedRequests)).toEqual([]);
 
   summaryMode = "error";
   await page
@@ -331,6 +409,11 @@ test("maintenance loads on demand and reports status timeout without losing usab
   await expect(page.getByRole("main").getByRole("alert")).toContainText(
     "Statusdiagnose: storage_read_failed",
   );
+  await choose("en");
+  await expect(loadStatus).toContainText(
+    "Status diagnostic: storage_read_failed",
+  );
+  await choose("de");
   summaryMode = "unauthorized";
   await page
     .getByRole("button", { name: "Aktualisieren", exact: true })
@@ -344,5 +427,22 @@ test("maintenance loads on demand and reports status timeout without losing usab
   await expect(
     page.getByText("Statusdiagnose: storage_read_failed"),
   ).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(trigger.locator('svg[data-locale-flag="de"]')).toBeVisible();
+  const input = page.locator("#maintenance-login-password");
+  await input.fill("draft");
+  await trigger.click();
+  for (const locale of ["de", "en", "fr"]) {
+    await expect(
+      chooser.getByRole("menu").locator(`svg[data-locale-flag="${locale}"]`),
+    ).toBeInViewport({ ratio: 1 });
+  }
+  await page.screenshot({ path: testInfo.outputPath("login-flags.png") });
+  await chooser.getByRole("menuitemradio", { name: "Englisch" }).click();
+  await expect(
+    page.getByRole("button", { name: "Sign in", exact: true }),
+  ).toBeVisible();
+  await expect(trigger.locator('svg[data-locale-flag="en"]')).toBeVisible();
+  await expect(input).toHaveValue("draft");
   expect(pageErrors).toEqual([]);
 });
