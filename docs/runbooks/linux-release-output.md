@@ -37,6 +37,8 @@ Linux-Build prüft die Datei und importiert beide Referenzbestände zur
 Kontrolle gemeinsam in eine leere Datenbank. Bei der Initialisierung
 ergänzt der Spielserver die bestehende Messdatei transaktional. Bereits
 bekannte Partien zählen auch nach mehreren Updates nur einmal.
+Aus der gemeinsamen Produktliste übernimmt der Linux-Export die JSON-Dateien.
+Optionale WebP-Kartenbilder bleiben im separat verwalteten Bildbestand.
 Git-Historie, Datenbanken, Spielprotokolle, persönliche Bilder und
 Zugangsdaten bleiben auf dem Entwicklungsrechner. Der Export lässt die lokale Tutorialseite aus.
 Der Release-Kartenindex und die Release-Deckdaten ersetzen die
