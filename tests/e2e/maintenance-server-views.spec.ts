@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
+import { mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { expect, test } from "@playwright/test";
 import de from "../../apps/web/messages/de.json" with { type: "json" };
+import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 import type {
   BetaAdminAction,
   BetaAdminSnapshot,
@@ -16,14 +19,14 @@ const bundle = build({
       import {IntlProvider} from "use-intl/react";
       import {MaintenanceSessionContext} from "./app/maintenance-auth-ui";
       import {MaintenanceServerView} from "./app/maintenance/server-view";
-      const { messages, area, internet } = window.fixture;
+      const { messages, area, internet, locale = "de" } = window.fixture;
       const request = (path, init = {}) => {
         const headers = new Headers(init.headers);
         if (init.method === "POST") headers.set("x-netgrid-csrf", "fixture-maintenance");
         return fetch(path, { ...init, headers });
       };
       createRoot(document.querySelector("#root")).render(
-        <IntlProvider locale="de" timeZone="Europe/Berlin" messages={messages}>
+        <IntlProvider locale={locale} timeZone="Europe/Berlin" messages={messages}>
           <MaintenanceSessionContext.Provider value={{status:"authenticated", accountAdmin: internet, internet, csrfToken:"fixture-maintenance", request}}>
             <MaintenanceServerView area={area} />
           </MaintenanceSessionContext.Provider>
@@ -254,3 +257,327 @@ test("VPS capacity and controls load separately, and dirty settings survive canc
   await page.goBack();
   await expect(limit).toHaveValue("18");
 });
+
+const capacityCss = [
+  "styles/tokens.css",
+  "styles/base.css",
+  "styles/shell.css",
+  "styles/theme.css",
+  "styles/account.css",
+  "maintenance/maintenance.css",
+]
+  .map((file) =>
+    readFileSync(
+      new URL("../../apps/web/app/" + file, import.meta.url),
+      "utf8",
+    ),
+  )
+  .join("\n");
+
+for (const [locale, width] of [
+  ["de", 1440],
+  ["fr", 390],
+] as const) {
+  test(`BE-03 server capacity ${locale} ${width}px`, async ({ page }) => {
+    await page.clock.install();
+    await page.setViewportSize({ width, height: 900 });
+    const messages = locale === "fr" ? fr : de;
+    const t = messages.BetaAdministration;
+    const data = snapshot();
+    if (locale === "fr") {
+      Object.assign(data.totals, {
+        occupiedSeats: 20,
+        connectedSeats: 17,
+        reservedSeats: 3,
+        offeredSeats: 2,
+        waiting: 6,
+      });
+      data.metrics = {
+        measuredAt: "2026-12-21T18:44:00Z",
+        cpuPercent: null,
+        ramUsedMiB: null,
+        ramTotalMiB: 8192,
+        stale: true,
+      };
+    } else {
+      data.metrics = {
+        measuredAt: "2026-12-21T18:44:00Z",
+        cpuPercent: 53.5,
+        ramUsedMiB: 2450,
+        ramTotalMiB: 8192,
+        stale: false,
+      };
+    }
+    await page.route("**/*", (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (url.origin !== "https://netgrid.test") return route.abort();
+      if (url.pathname === "/maintenance/capacity")
+        return route.fulfill({
+          contentType: "text/html",
+          body: '<!doctype html><html data-theme="black" data-netgrid-server-origin="https://netgrid.test"><meta name="viewport" content="width=device-width, initial-scale=1"><body><div class="maintenanceShell"><div id="root" class="maintenanceContent"></div></div></body></html>',
+        });
+      if (url.pathname === "/api/account/beta/admin" && req.method() === "GET")
+        return route.fulfill({ json: data });
+      return route.abort();
+    });
+    await page.goto("https://netgrid.test/maintenance/capacity");
+    await page.addStyleTag({ content: capacityCss });
+    await page.addScriptTag({
+      content:
+        "window.fixture=" +
+        JSON.stringify({ messages, area: "capacity", internet: true, locale }) +
+        ";" +
+        (await bundle).outputFiles[0]!.text,
+    });
+    await expect(
+      page.getByRole("heading", { name: t.utilization, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByText(t.totals.waiting, { exact: true }),
+    ).toBeVisible();
+    const dir = process.env.NETGRID_BE_CAPTURE,
+      phase = process.env.NETGRID_BE_STAGE ?? "after";
+    if (dir) {
+      await mkdir(dir, { recursive: true });
+      await page.screenshot({
+        path: `${dir}/${phase}-${width}.png`,
+        animations: "disabled",
+      });
+    }
+    if (phase === "before") return;
+    const renderedValue = (label: string) =>
+      page
+        .getByText(label, { exact: true })
+        .locator("..")
+        .getByRole("definition");
+    const number = new Intl.NumberFormat(locale);
+    const usage = (used: number) =>
+      t.capacityView.usedOfLimit
+        .replace("{used}", number.format(used))
+        .replace("{limit}", number.format(20));
+    const memory = (value: number) =>
+      t.capacityView.mebibytes.replace("{value}", number.format(value));
+    await expect(renderedValue(t.totals.occupiedSeats)).toHaveText(
+      usage(locale === "fr" ? 20 : 2),
+    );
+    await expect(renderedValue(t.totals.connectedSeats)).toHaveText(
+      locale === "fr" ? "17" : "1",
+    );
+    await expect(renderedValue(t.totals.reservedSeats)).toHaveText(
+      locale === "fr" ? "3" : "1",
+    );
+    await expect(renderedValue(t.totals.offeredSeats)).toHaveText(
+      locale === "fr" ? "2" : "0",
+    );
+    await expect(renderedValue(t.totals.waiting)).toHaveText(
+      locale === "fr" ? "6" : "3",
+    );
+    await expect(renderedValue(t.totals.aiMatches)).toHaveText("1");
+    await expect(renderedValue(t.capacityView.ramTotal)).toHaveText(
+      memory(8192),
+    );
+    await expect(page.locator("time")).toHaveAttribute(
+      "datetime",
+      "2026-12-21T18:44:00.000Z",
+    );
+    if (locale === "fr") {
+      await expect(page.getByRole("status")).toContainText(t.metrics.stale);
+      await expect(renderedValue(t.capacityView.cpu)).toHaveText(t.missing);
+      await expect(renderedValue(t.capacityView.ramUsed)).toHaveText(t.missing);
+      data.metrics = null;
+      await page.clock.fastForward(5_100);
+      await expect(page.getByText(t.metrics.unavailable)).toBeVisible();
+      await expect(renderedValue(t.capacityView.cpu)).toHaveCount(0);
+    } else {
+      await expect(renderedValue(t.capacityView.cpu)).toHaveText(
+        new Intl.NumberFormat(locale, {
+          style: "percent",
+          maximumFractionDigits: 1,
+        }).format(0.535),
+      );
+      await expect(renderedValue(t.capacityView.ramUsed)).toHaveText(
+        memory(2450),
+      );
+      await expect(page.getByText(t.metrics.stale)).toHaveCount(0);
+    }
+    for (const w of [390, 768, 1280, 1440, 1920, 720]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+    }
+  });
+}
+
+const controlsCss = [
+  "styles/tokens.css",
+  "styles/base.css",
+  "styles/shell.css",
+  "styles/theme.css",
+  "styles/account.css",
+  "maintenance/maintenance.css",
+]
+  .map((file) =>
+    readFileSync(
+      new URL("../../apps/web/app/" + file, import.meta.url),
+      "utf8",
+    ),
+  )
+  .join("\n");
+
+for (const [locale, width] of [
+  ["de", 1440],
+  ["fr", 390],
+] as const) {
+  test(`BE-04 controls ${locale} ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const messages = locale === "fr" ? fr : de;
+    const t = messages.BetaAdministration;
+    const data = snapshot();
+    let pending = false;
+    let reject = false;
+    const writes: BetaAdminAction[] = [];
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/*", async (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (url.origin !== "https://netgrid.test") return route.abort();
+      if (url.pathname === "/maintenance/controls")
+        return route.fulfill({
+          contentType: "text/html",
+          body: '<!doctype html><html data-theme="black" data-netgrid-server-origin="https://netgrid.test"><meta name="viewport" content="width=device-width, initial-scale=1"><body><div class="maintenanceShell"><div id="root" class="maintenanceContent"></div></div></body></html>',
+        });
+      if (url.pathname !== "/api/account/beta/admin") return route.abort();
+      if (req.method() === "GET") return route.fulfill({ json: data });
+      const write = req.postDataJSON() as BetaAdminAction;
+      writes.push(write);
+      expect(req.headers()["x-netgrid-csrf"]).toBe("fixture-maintenance");
+      if (pending) await released;
+      if (reject)
+        return route.fulfill({
+          status: 409,
+          json: { error: { code: "synthetic_reject" } },
+        });
+      if (write.action !== "configure") return route.abort();
+      Object.assign(data.settings, write.settings);
+      return route.fulfill({ json: { ok: true } });
+    });
+    await page.goto("https://netgrid.test/maintenance/controls");
+    await page.addStyleTag({ content: controlsCss });
+    await page.addScriptTag({
+      content:
+        "window.fixture=" +
+        JSON.stringify({ messages, area: "controls", internet: true, locale }) +
+        ";" +
+        (await bundle).outputFiles[0]!.text,
+    });
+    await expect(
+      page.getByRole("heading", { name: t.serverControls, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", {
+        name: t.settings.registrationOpen,
+        exact: true,
+      }),
+    ).toBeChecked();
+    const dir = process.env.NETGRID_BE_CAPTURE,
+      phase = process.env.NETGRID_BE_STAGE ?? "after";
+    if (dir) {
+      await mkdir(dir, { recursive: true });
+      await page.screenshot({
+        path: `${dir}/${phase}-${width}.png`,
+        animations: "disabled",
+      });
+    }
+    if (phase === "before") return;
+    const confirmed = page.getByRole("region", {
+      name: t.controlView.confirmed,
+    });
+    const config = page.getByRole("form", { name: t.controlView.draftTitle });
+    const currentRegistration = confirmed
+      .getByText(t.settings.registrationOpen, { exact: true })
+      .locator("..")
+      .getByRole("definition");
+    const registration = config.getByRole("checkbox", {
+      name: t.settings.registrationOpen,
+      exact: true,
+    });
+    const mode = config.getByRole("combobox", {
+      name: t.maintenance,
+      exact: true,
+    });
+    const warning = config.getByRole("spinbutton", {
+      name: t.settings.menuWarningMs,
+      exact: true,
+    });
+    const save = config.getByRole("button", {
+      name: t.saveSettings,
+      exact: true,
+    });
+    await expect(currentRegistration).toHaveText(t.controlView.on);
+    await expect(save).toBeDisabled();
+    await mode.selectOption("drain");
+    await expect(mode).toHaveAccessibleDescription(
+      t.controlView.modeEffects.drain,
+    );
+    await mode.selectOption("closed");
+    await expect(mode).toHaveAccessibleDescription(
+      t.controlView.modeEffects.closed,
+    );
+    await mode.selectOption("off");
+    await registration.uncheck();
+    await expect(currentRegistration).toHaveText(t.controlView.on);
+    await expect(
+      config.getByText(t.controlView.unsaved, { exact: true }),
+    ).toBeVisible();
+    await expect(warning).toHaveAccessibleDescription(t.controlView.seconds);
+    await warning.fill("950");
+    await save.click();
+    await expect(warning).toHaveAttribute("aria-invalid", "true");
+    await expect(warning).toHaveAccessibleDescription(
+      t.controlView.seconds + " " + t.controlView.warningBeforeIdle,
+    );
+    await expect(config.getByRole("alert")).toContainText(t.invalidSettings);
+    expect(writes).toHaveLength(0);
+    await warning.fill("780");
+    pending = true;
+    await save.click();
+    await expect(
+      config.getByRole("button", { name: t.controlView.saving, exact: true }),
+    ).toBeDisabled();
+    await expect(registration).toBeDisabled();
+    await expect(currentRegistration).toHaveText(t.controlView.on);
+    release();
+    await expect(
+      config.getByText(t.messages.saved, { exact: true }),
+    ).toBeVisible();
+    await expect(currentRegistration).toHaveText(t.controlView.off);
+    await expect(save).toBeDisabled();
+    expect(writes[0]).toMatchObject({
+      action: "configure",
+      settings: { registrationOpen: false },
+    });
+    pending = false;
+    reject = true;
+    await registration.check();
+    await save.click();
+    await expect(config.getByRole("alert")).toContainText(t.messages.rejected);
+    await expect(registration).toBeChecked();
+    await expect(currentRegistration).toHaveText(t.controlView.off);
+    await expect(save).toBeEnabled();
+    for (const w of [390, 768, 1280, 1440, 1920, 720]) {
+      await page.setViewportSize({ width: w, height: 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+    }
+  });
+}

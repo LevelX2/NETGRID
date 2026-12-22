@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import { InvitationForm } from "./InvitationForm";
 import { useMaintenanceDraftGuard } from "../../app/maintenance/maintenance-draft-guard";
 import { Check, Copy, RefreshCw, Trash2 } from "lucide-react";
@@ -21,14 +21,17 @@ export function RegistrationManager({
   csrfToken,
   mailEnabled,
   fetcher,
+  maintenance = false,
 }: {
   visible: boolean;
   csrfToken: string;
   mailEnabled: boolean;
   fetcher?: AccountFetch;
+  maintenance?: boolean;
 }) {
   const t = useTranslations("Account.panel");
   const locale = useLocale() as AppLocale;
+  const id = useId();
   const [note, setNote] = useState("");
   const [rows, setRows] = useState<ApiAdminInvitation[]>();
   const [links, setLinks] = useState<Link[]>([]);
@@ -39,6 +42,8 @@ export function RegistrationManager({
   const [copyError, setCopyError] = useState("");
   const [error, setError] = useState("");
   const [loadError, setLoadError] = useState(false);
+  const [errorScope, setErrorScope] = useState<"create" | "history">("history");
+  const [manualRefresh, setManualRefresh] = useState(false);
   const [busy, setBusy] = useState(false);
   const [revision, setRevision] = useState(0);
   const submitting = useRef(false);
@@ -78,6 +83,7 @@ export function RegistrationManager({
         if (!controller.signal.aborted) setLoadError(true);
       } finally {
         pending = false;
+        if (!controller.signal.aborted) setManualRefresh(false);
       }
     };
     void update();
@@ -117,6 +123,7 @@ export function RegistrationManager({
       refresh();
       return created.inviteToken;
     } catch {
+      setErrorScope("create");
       setError(t("inviteCreateFailed"));
       return null;
     } finally {
@@ -144,6 +151,7 @@ export function RegistrationManager({
       if (action === "delete")
         setLinks((old) => old.filter((link) => link.id !== item.inviteId));
     } catch {
+      setErrorScope("history");
       setError(t("inviteChangeFailed"));
     } finally {
       refresh();
@@ -172,96 +180,130 @@ export function RegistrationManager({
   }
   const date = (v: string) =>
     formatAppDateTime(v, locale, { dateStyle: "medium", timeStyle: "medium" });
-  return (
-    <section className="accountSegmentContent invitationManager">
-      <InvitationForm
-        enabled={mailEnabled}
-        fetcher={fetcher}
-        csrfToken={csrfToken}
-        create={create}
-        busy={busy}
-        onSending={setBusy}
-      >
-        {(locked) => (
-          <>
+  const composer = (
+    <InvitationForm
+      enabled={mailEnabled}
+      fetcher={fetcher}
+      csrfToken={csrfToken}
+      create={create}
+      busy={busy}
+      onSending={setBusy}
+    >
+      {(locked) => (
+        <>
+          {maintenance ? (
+            <h2 id={`${id}-create`}>{t("inviteTitle")}</h2>
+          ) : (
             <h3>{t("inviteTitle")}</h3>
-            <small>
-              {t(mailEnabled ? "inviteEmailHelp" : "inviteSelfHelp")}
-            </small>
-            <div className="invitationLine">
+          )}
+          <small>{t(mailEnabled ? "inviteEmailHelp" : "inviteSelfHelp")}</small>
+          <div className="invitationLine">
+            <label>
+              {t("inviteNote")}
+              <input
+                type="text"
+                maxLength={160}
+                value={note}
+                autoComplete="off"
+                disabled={locked}
+                onChange={(event) => setNote(event.target.value)}
+              />
+            </label>
+          </div>
+        </>
+      )}
+    </InvitationForm>
+  );
+  const issued = links.map((link) => {
+    if (
+      rows?.some(
+        (item) => item.inviteId === link.id && item.status === "blocked",
+      )
+    )
+      return null;
+    return (
+      <div
+        key={link.id}
+        className="accountIssuedLink"
+        role={maintenance ? "group" : undefined}
+        aria-label={maintenance ? link.note || t("inviteNoNote") : undefined}
+      >
+        {link.note && <strong>{link.note}</strong>}
+        {(["url", "code"] as const).map((field) => {
+          const id = link.id + field;
+          return (
+            <div key={id} className="invitationLine">
               <label>
-                {t("inviteNote")}
+                {t(field === "url" ? "oneTimeLink" : "inviteCode")}
                 <input
-                  type="text"
-                  maxLength={160}
-                  value={note}
-                  autoComplete="off"
-                  disabled={locked}
-                  onChange={(event) => setNote(event.target.value)}
+                  readOnly
+                  autoComplete={maintenance ? "off" : undefined}
+                  spellCheck={maintenance ? false : undefined}
+                  value={link[field]}
+                  onFocus={(event) => event.currentTarget.select()}
                 />
               </label>
-            </div>
-          </>
-        )}
-      </InvitationForm>
-      {links.map((link) => {
-        if (
-          rows?.some(
-            (item) => item.inviteId === link.id && item.status === "blocked",
-          )
-        )
-          return null;
-        return (
-          <div key={link.id} className="accountIssuedLink">
-            {link.note && <strong>{link.note}</strong>}
-            {(["url", "code"] as const).map((field) => {
-              const id = link.id + field;
-              return (
-                <div key={id} className="invitationLine">
-                  <label>
-                    {t(field === "url" ? "oneTimeLink" : "inviteCode")}
-                    <input
-                      readOnly
-                      value={link[field]}
-                      onFocus={(event) => event.currentTarget.select()}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    className="button"
-                    onClick={(event) =>
-                      void copy(id, link.id, event.currentTarget)
-                    }
-                  >
-                    {copied === id ? <Check size={16} /> : <Copy size={16} />}
-                    {copied === id
-                      ? t("inviteCopied")
-                      : t(
-                          field === "url" ? "copyInvitation" : "copyInviteCode",
-                        )}
-                  </button>
-                  {copyError === id && (
-                    <small role="alert">{t("inviteCopyError")}</small>
+              <button
+                type="button"
+                className="button"
+                onClick={(event) => void copy(id, link.id, event.currentTarget)}
+              >
+                {copied === id ? (
+                  <Check size={16} aria-hidden="true" />
+                ) : (
+                  <Copy size={16} aria-hidden="true" />
+                )}
+                {copied === id
+                  ? t("inviteCopied")
+                  : t(field === "url" ? "copyInvitation" : "copyInviteCode")}
+              </button>
+              {maintenance && copied === id && (
+                <small role="status">
+                  {t(
+                    field === "url"
+                      ? "inviteMaintenance.linkCopied"
+                      : "inviteMaintenance.codeCopied",
                   )}
-                </div>
-              );
-            })}
-          </div>
-        );
-      })}
+                </small>
+              )}
+              {copyError === id && (
+                <small role="alert">{t("inviteCopyError")}</small>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    );
+  });
+  const history = (
+    <>
       <div className="accountActions">
-        <strong>{t("inviteHistory")}</strong>
+        {maintenance ? (
+          <h2 id={`${id}-history`}>{t("inviteHistory")}</h2>
+        ) : (
+          <strong>{t("inviteHistory")}</strong>
+        )}
         <button
           className="button"
           type="button"
-          disabled={busy}
-          onClick={refresh}
+          disabled={busy || (maintenance && manualRefresh)}
+          onClick={() => {
+            if (maintenance) setManualRefresh(true);
+            refresh();
+          }}
         >
-          <RefreshCw size={15} />
+          <RefreshCw size={15} aria-hidden="true" />
           {t("inviteRefresh")}
         </button>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && (!maintenance || errorScope === "history") && (
+        <p role="alert">{error}</p>
+      )}
+      {maintenance && manualRefresh && rows && (
+        <p role="status" className="muted">
+          {t("loading")}
+        </p>
+      )}
       {loadError ? (
         <p role="alert">{t("inviteLoadFailed")}</p>
       ) : !rows ? (
@@ -297,7 +339,18 @@ export function RegistrationManager({
                     </small>
                   )}
                 </div>
-                <div className="invitationTools">
+                <div
+                  className="invitationTools"
+                  role={maintenance ? "group" : undefined}
+                  aria-label={
+                    maintenance
+                      ? t("inviteMaintenance.rowActions", {
+                          name:
+                            item.note || item.loginName || date(item.createdAt),
+                        })
+                      : undefined
+                  }
+                >
                   {item.status !== "expired" &&
                     item.status !== "historical" && (
                       <button
@@ -321,7 +374,7 @@ export function RegistrationManager({
                     disabled={busy}
                     onClick={() => void change(item, "delete")}
                   >
-                    <Trash2 size={15} />
+                    <Trash2 size={15} aria-hidden="true" />
                     {label}
                   </button>
                 </div>
@@ -329,6 +382,43 @@ export function RegistrationManager({
             );
           })}
         </ul>
+      )}
+    </>
+  );
+  return (
+    <section className="accountSegmentContent invitationManager">
+      {maintenance ? (
+        <>
+          <section
+            className="maintenanceInviteComposer"
+            aria-labelledby={`${id}-create`}
+          >
+            {composer}
+            {error && errorScope === "create" && <p role="alert">{error}</p>}
+          </section>
+          {issued.some(Boolean) && (
+            <section
+              className="maintenanceInviteIssued"
+              aria-labelledby={`${id}-issued`}
+            >
+              <h2 id={`${id}-issued`}>{t("inviteMaintenance.issuedTitle")}</h2>
+              <p className="muted">{t("inviteMaintenance.issuedHelp")}</p>
+              {issued}
+            </section>
+          )}
+          <section
+            className="maintenanceInviteHistory"
+            aria-labelledby={`${id}-history`}
+          >
+            {history}
+          </section>
+        </>
+      ) : (
+        <>
+          {composer}
+          {issued}
+          {history}
+        </>
       )}
     </section>
   );

@@ -1,10 +1,17 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import {
+  Fragment,
+  useId,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { useMaintenanceDraftGuard } from "../../app/maintenance/maintenance-draft-guard";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
+import { copyTextToClipboard } from "../../lib/clipboard";
 import {
   betaPlayerStates,
   timestampMs,
@@ -60,12 +67,14 @@ function AccountActions({
   perform,
   draft,
   onDraft,
+  inline = false,
 }: {
   row: BetaAdminRow;
   busy: boolean;
   perform: (change: BetaAdminAction) => Promise<boolean>;
   draft: AccountDraft;
   onDraft: (draft: AccountDraft) => void;
+  inline?: boolean;
 }) {
   const t = useTranslations("BetaAdministration");
   const disabled = row.status === "deleted" || busy;
@@ -89,9 +98,8 @@ function AccountActions({
       return;
     void perform({ action, accountId: row.accountId });
   }
-  return (
-    <details>
-      <summary>{t("manage")}</summary>
+  const contents = (
+    <>
       <form
         className="accountSegmentContent"
         onSubmit={(event) => void save(event)}
@@ -152,7 +160,41 @@ function AccountActions({
             </button>
           ))}
       </div>
+    </>
+  );
+  return inline ? (
+    <div className="maintenanceAccountActions">{contents}</div>
+  ) : (
+    <details>
+      <summary>{t("manage")}</summary>
+      {contents}
     </details>
+  );
+}
+
+function MatchIdentifier({ value }: { value: string }) {
+  const t = useTranslations("BetaAdministration");
+  const [result, setResult] = useState<"copied" | "copyFailed">();
+  return (
+    <div className="maintenanceMatchIdentifier">
+      <code>{value}</code>
+      <button
+        className="button"
+        type="button"
+        onClick={async () => {
+          let copied = false;
+          try {
+            copied = await copyTextToClipboard(value);
+          } catch {
+            /* report failure below */
+          }
+          setResult(copied ? "copied" : "copyFailed");
+        }}
+      >
+        {t("copyMatchId")}
+      </button>
+      {result && <small role="status">{t(result)}</small>}
+    </div>
   );
 }
 
@@ -163,6 +205,7 @@ export function BetaPlayerAccounts({
   busy,
   perform,
   renderLocalAction,
+  presentation,
 }: {
   accounts?: readonly BetaAdminRow[] | undefined;
   baseAccounts?: readonly BasicBetaAdminAccount[] | undefined;
@@ -170,12 +213,17 @@ export function BetaPlayerAccounts({
   busy: boolean;
   perform?: (change: BetaAdminAction) => Promise<boolean>;
   renderLocalAction?: (accountId: string) => ReactNode;
+  presentation?: "maintenance" | undefined;
 }) {
   const locale = useLocale();
   const t = useTranslations("BetaAdministration");
   const accountText = useTranslations("Account.panel");
   const activeText = useTranslations("Maintenance.accounts")("active");
   const date = useDate();
+  const maintenance = presentation === "maintenance";
+  const compact = maintenance && accounts !== undefined;
+  const detailsId = useId();
+  const [openAccount, setOpenAccount] = useState<string>();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<BetaRowFilter>("all");
   const [sort, setSort] = useState<BetaRowSort>("name");
@@ -211,39 +259,63 @@ export function BetaPlayerAccounts({
   const columns =
     accounts === undefined
       ? (["account", "status", "created", "edit"] as const)
-      : ([
-          "account",
-          "status",
-          "area",
-          "lastLogin",
-          "session",
-          "seated",
-          "activity",
-          "match",
-          "queue",
-          "created",
-          "edit",
-        ] as const);
+      : compact
+        ? (["account", "status", "area", "activity", "queue", "edit"] as const)
+        : ([
+            "account",
+            "status",
+            "area",
+            "lastLogin",
+            "session",
+            "seated",
+            "activity",
+            "match",
+            "queue",
+            "created",
+            "edit",
+          ] as const);
   const filters =
     accounts === undefined ? (["all", "blocked"] as const) : rowFilters;
   const sorts =
     accounts === undefined ? (["name", "registered"] as const) : rowSorts;
+  const visibleRows = visibleBetaAccounts(rows, {
+    query,
+    filter,
+    sort,
+    locale,
+  });
+  const label = (key: (typeof columns)[number]) =>
+    maintenance ? (
+      <span className="maintenanceCellLabel" aria-hidden="true">
+        {t(`columns.${key}`)}
+      </span>
+    ) : null;
   return (
     <>
-      <div className="accountHeaderActions">
+      <div
+        className={
+          maintenance ? "maintenanceAccountFilters" : "accountHeaderActions"
+        }
+      >
         <label>
           {t("search")}{" "}
           <input
             type="search"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setOpenAccount(undefined);
+              setQuery(event.target.value);
+            }}
           />
         </label>
         <label>
           {t("filter")}{" "}
           <select
             value={filter}
-            onChange={(event) => setFilter(event.target.value as BetaRowFilter)}
+            onChange={(event) => {
+              setOpenAccount(undefined);
+              setFilter(event.target.value as BetaRowFilter);
+            }}
           >
             {filters.map((value) => (
               <option key={value} value={value}>
@@ -265,6 +337,14 @@ export function BetaPlayerAccounts({
             ))}
           </select>
         </label>
+        {maintenance && (
+          <p className="maintenanceAccountCount">
+            {t("accountCount", {
+              count: visibleRows.length,
+              total: rows.length,
+            })}
+          </p>
+        )}
       </div>
       <div
         className="betaAdminTableScroll"
@@ -272,106 +352,217 @@ export function BetaPlayerAccounts({
         role="region"
         aria-label={t("players")}
       >
-        <table className="betaAdminTable">
-          <thead>
-            <tr>
+        <table
+          role={maintenance ? "table" : undefined}
+          className={
+            maintenance
+              ? "betaAdminTable maintenanceAccountTable"
+              : "betaAdminTable"
+          }
+        >
+          <thead role={maintenance ? "rowgroup" : undefined}>
+            <tr role={maintenance ? "row" : undefined}>
               {columns.map((key) => (
-                <th key={key} scope="col">
+                <th
+                  key={key}
+                  scope="col"
+                  role={maintenance ? "columnheader" : undefined}
+                >
                   {t(`columns.${key}`)}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
-            {visibleBetaAccounts(rows, {
-              query,
-              filter,
-              sort,
-              locale,
-            }).map((row) => {
+          <tbody role={maintenance ? "rowgroup" : undefined}>
+            {visibleRows.map((row) => {
               const when = timestampMs(row.queuedAt);
               const minutes =
                 when === undefined
                   ? null
                   : Math.floor(Math.max(0, now - when) / 60000);
+              const open = openAccount === row.accountId;
+              const panelId = `${detailsId}-${row.accountId}`;
+              const canManage = richRows.has(row.accountId) && perform;
+              const region = row.area;
+              const cellRole = maintenance ? "cell" : undefined;
               return (
-                <tr key={row.accountId}>
-                  <th scope="row">
-                    {row.displayName}
-                    <br />
-                    <small>{row.loginName}</small>
-                    {roles.get(row.accountId) === "admin" && (
+                <Fragment key={row.accountId}>
+                  <tr
+                    role={maintenance ? "row" : undefined}
+                    className={
+                      maintenance ? "maintenanceAccountSummary" : undefined
+                    }
+                  >
+                    <th
+                      scope="row"
+                      role={maintenance ? "rowheader" : undefined}
+                    >
+                      <bdi>{row.displayName}</bdi>
+                      <br />
+                      <small>{row.loginName}</small>
+                      {roles.get(row.accountId) === "admin" && (
+                        <>
+                          <br />
+                          <small>{accountText("admin")}</small>
+                        </>
+                      )}
+                    </th>
+                    <td role={cellRole}>
+                      {label("status")}
+                      {!compact && richRows.has(row.accountId)
+                        ? t(`filters.${row.state}`)
+                        : row.status === "active"
+                          ? activeText
+                          : null}
+                      {row.status === "disabled" && (
+                        <>
+                          <br />
+                          {t("filters.blocked")}
+                        </>
+                      )}
+                      {row.status === "deleted" && (
+                        <>
+                          <br />
+                          {t("deleted")}
+                        </>
+                      )}
+                      {row.priority && (
+                        <>
+                          <br />
+                          {t("priority")}
+                        </>
+                      )}
+                    </td>
+                    {accounts !== undefined && (
                       <>
-                        <br />
-                        <small>{accountText("admin")}</small>
-                      </>
-                    )}
-                  </th>
-                  <td>
-                    {richRows.has(row.accountId)
-                      ? t(`filters.${row.state}`)
-                      : row.status === "active"
-                        ? activeText
-                        : null}
-                    {row.status === "disabled" && (
-                      <>
-                        <br />
-                        {t("filters.blocked")}
-                      </>
-                    )}
-                    {row.status === "deleted" && (
-                      <>
-                        <br />
-                        {t("deleted")}
-                      </>
-                    )}
-                    {row.priority && (
-                      <>
-                        <br />
-                        {t("priority")}
-                      </>
-                    )}
-                  </td>
-                  {accounts !== undefined && (
-                    <>
-                      <td>
-                        {isArea(row.area)
-                          ? t(`areas.${row.area}`)
-                          : t("missing")}
-                      </td>
-                      <td>{date(row.lastLoginAt)}</td>
-                      <td>{date(row.sessionStartedAt)}</td>
-                      <td>{date(row.seatedAt)}</td>
-                      <td>{date(row.lastActivityAt)}</td>
-                      <td>{row.matchId ?? t("missing")}</td>
-                      <td>
-                        {row.queuePosition ?? t("missing")}
-                        {minutes !== null && (
+                        <td role={cellRole}>
+                          {label("area")}
+                          {compact && richRows.has(row.accountId) && (
+                            <>
+                              {t(`filters.${row.state}`)}
+                              <br />
+                            </>
+                          )}
+                          {isArea(region) ? t(`areas.${region}`) : t("missing")}
+                        </td>
+                        {!compact && (
                           <>
-                            <br />
-                            {t("waitingMinutes", { minutes })}
+                            <td>{date(row.lastLoginAt)}</td>
+                            <td>{date(row.sessionStartedAt)}</td>
+                            <td>{date(row.seatedAt)}</td>
+                          </>
+                        )}
+                        <td role={cellRole}>
+                          {label("activity")}
+                          {date(row.lastActivityAt)}
+                        </td>
+                        {!compact && <td>{row.matchId ?? t("missing")}</td>}
+                        <td role={cellRole}>
+                          {label("queue")}
+                          {row.queuePosition ?? t("missing")}
+                          {minutes !== null && (
+                            <>
+                              <br />
+                              {t("waitingMinutes", { minutes })}
+                            </>
+                          )}
+                        </td>
+                      </>
+                    )}
+                    {!compact && (
+                      <td role={cellRole}>
+                        {label("created")}
+                        {date(row.createdAt)}
+                      </td>
+                    )}
+                    <td role={cellRole}>
+                      {canManage && compact ? (
+                        <button
+                          className="button"
+                          type="button"
+                          aria-label={t("manageAccount", {
+                            name: row.displayName,
+                          })}
+                          aria-expanded={open}
+                          aria-controls={panelId}
+                          onClick={() =>
+                            setOpenAccount(open ? undefined : row.accountId)
+                          }
+                        >
+                          {t("manage")}
+                        </button>
+                      ) : canManage ? (
+                        <AccountActions
+                          row={row}
+                          busy={busy}
+                          perform={perform}
+                          draft={drafts[row.accountId] ?? {}}
+                          onDraft={(draft) => updateDraft(row.accountId, draft)}
+                        />
+                      ) : renderLocalAction ? (
+                        (renderLocalAction(row.accountId) ?? t("missing"))
+                      ) : (
+                        t("missing")
+                      )}
+                    </td>
+                  </tr>
+                  {compact && canManage && (
+                    <tr role="row" hidden={!open}>
+                      <td
+                        role="cell"
+                        colSpan={columns.length}
+                        id={panelId}
+                        className="maintenanceAccountDetail"
+                      >
+                        {open && (
+                          <>
+                            <dl className="maintenanceAccountFacts">
+                              <div>
+                                <dt>{t("columns.created")}</dt>
+                                <dd>{date(row.createdAt)}</dd>
+                              </div>
+                              <div>
+                                <dt>{t("columns.lastLogin")}</dt>
+                                <dd>{date(row.lastLoginAt)}</dd>
+                              </div>
+                              <div>
+                                <dt>{t("columns.session")}</dt>
+                                <dd>{date(row.sessionStartedAt)}</dd>
+                              </div>
+                              <div>
+                                <dt>{t("columns.seated")}</dt>
+                                <dd>{date(row.seatedAt)}</dd>
+                              </div>
+                              <div className="maintenanceAccountMatch">
+                                <dt>{t("columns.match")}</dt>
+                                <dd>
+                                  {row.matchId ? (
+                                    <MatchIdentifier
+                                      key={row.matchId}
+                                      value={row.matchId}
+                                    />
+                                  ) : (
+                                    t("missing")
+                                  )}
+                                </dd>
+                              </div>
+                            </dl>
+                            <AccountActions
+                              inline
+                              row={row}
+                              busy={busy}
+                              perform={perform}
+                              draft={drafts[row.accountId] ?? {}}
+                              onDraft={(draft) =>
+                                updateDraft(row.accountId, draft)
+                              }
+                            />
                           </>
                         )}
                       </td>
-                    </>
+                    </tr>
                   )}
-                  <td>{date(row.createdAt)}</td>
-                  <td>
-                    {richRows.has(row.accountId) && perform ? (
-                      <AccountActions
-                        row={row}
-                        busy={busy}
-                        perform={perform}
-                        draft={drafts[row.accountId] ?? {}}
-                        onDraft={(draft) => updateDraft(row.accountId, draft)}
-                      />
-                    ) : renderLocalAction ? (
-                      (renderLocalAction(row.accountId) ?? t("missing"))
-                    ) : (
-                      t("missing")
-                    )}
-                  </td>
-                </tr>
+                </Fragment>
               );
             })}
           </tbody>

@@ -293,10 +293,9 @@ test("maintenance loads on demand and reports status timeout without losing usab
   );
   await expect(page.getByText("fertig", { exact: true })).toHaveCount(0);
 
-  await page
-    .locator("summary")
-    .filter({ hasText: /^Matchliste$/ })
-    .click();
+  await expect(
+    page.getByRole("heading", { name: "Matchliste", exact: true }),
+  ).toBeVisible();
   const beforeFilter = requests.length;
   await expect(
     page.locator("td code").filter({ hasText: fullMatchId }),

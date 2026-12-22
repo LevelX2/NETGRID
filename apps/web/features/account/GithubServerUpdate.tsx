@@ -117,6 +117,8 @@ export function GithubServerUpdate({
   blocked,
   download,
   pending,
+  maintenance = false,
+  prepared = false,
   send,
   fetcher = fetch,
   onDirtyChange,
@@ -126,6 +128,8 @@ export function GithubServerUpdate({
   blocked: boolean;
   download: UpdateDownload | undefined;
   pending: string | undefined;
+  maintenance?: boolean;
+  prepared?: boolean;
   fetcher?: AccountFetch;
   onDirtyChange?: (dirty: boolean) => void;
   send: (
@@ -308,8 +312,16 @@ export function GithubServerUpdate({
   );
 
   return (
-    <fieldset className="accountForm">
-      <legend>{t("title")}</legend>
+    <fieldset
+      className={
+        maintenance
+          ? "accountForm maintenanceUpdateArea maintenanceUpdateCatalog"
+          : "accountForm"
+      }
+    >
+      <legend>
+        {maintenance ? shared("workflow.choosePackage") : t("title")}
+      </legend>
       <label>
         {t("channel")}
         <select
@@ -406,9 +418,20 @@ export function GithubServerUpdate({
           {release && (
             <div>
               <p>
-                {t("releaseDate", { date: displayDate(release.publishedAt) })} ·{" "}
-                <code>{release.commit}</code>
+                {t("releaseDate", { date: displayDate(release.publishedAt) })}
+                {!maintenance && (
+                  <>
+                    {" · "}
+                    <code>{release.commit}</code>
+                  </>
+                )}
               </p>
+              {maintenance && (
+                <details>
+                  <summary>{shared("workflow.packageDetails")}</summary>
+                  <code>{release.commit}</code>
+                </details>
+              )}
               {release.notes && (
                 <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
                   {channel === "development" && (
@@ -426,16 +449,38 @@ export function GithubServerUpdate({
           )}
         </>
       )}
+      {maintenance && (
+        <>
+          <h3>{shared("workflow.downloadCheck")}</h3>
+          <p className="muted">{shared("workflow.prepareHelp")}</p>
+          {!canAct && (
+            <p className="muted">
+              {shared(
+                loading
+                  ? "workflow.waitForCatalog"
+                  : blocked
+                    ? "workflow.prepareBlocked"
+                    : networkFailure || catalog?.status !== "ready"
+                      ? "workflow.requireCatalog"
+                      : !release
+                        ? "workflow.chooseFirst"
+                        : "workflow.unsupported",
+              )}
+            </p>
+          )}
+        </>
+      )}
       <button
         type="button"
-        className="button"
+        className={maintenance && !prepared ? "button primary" : "button"}
         disabled={!canAct}
         onClick={() => submit(false)}
       >
         {t("prepare")}
       </button>
       {!combined && progress}
-      <small>{t("prepareHelp")}</small>
+      {!maintenance && <small>{t("prepareHelp")}</small>}
+      {maintenance && <p className="muted">{shared("workflow.restartHelp")}</p>}
       <label>
         {t("when")}
         <select
@@ -472,7 +517,7 @@ export function GithubServerUpdate({
       )}
       <button
         type="button"
-        className="button primary"
+        className={maintenance ? "button" : "button primary"}
         disabled={!canAct || !time}
         onClick={() => submit(true)}
       >

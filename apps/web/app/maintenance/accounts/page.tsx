@@ -187,7 +187,7 @@ export default function MaintenanceAccountsPage() {
   };
   if (auth.internet)
     return (
-      <main style={pageShell}>
+      <main className="maintenanceAccountsPage" style={pageShell}>
         <div style={page}>
           <h1 style={heading}>
             <Users size={24} aria-hidden="true" /> {t("title")}
@@ -201,6 +201,7 @@ export default function MaintenanceAccountsPage() {
             <section style={panel} className="accountPanel">
               <BetaAdministration
                 section="accounts"
+                accountPresentation="maintenance"
                 csrfToken={auth.csrfToken}
                 betaEnabled={auth.capabilities?.betaAdmissionEnabled === true}
                 baseAccounts={data?.accounts}
@@ -212,7 +213,7 @@ export default function MaintenanceAccountsPage() {
       </main>
     );
   return (
-    <main style={pageShell}>
+    <main className="maintenanceAccountsPage" style={pageShell}>
       <div style={page}>
         <header style={header}>
           <div>
@@ -269,6 +270,7 @@ export default function MaintenanceAccountsPage() {
               )}
               <p style={muted}>{t("passwordRequirements")}</p>
               <BetaPlayerAccounts
+                presentation="maintenance"
                 baseAccounts={data.accounts}
                 busy={busy}
                 renderLocalAction={(accountId) => {

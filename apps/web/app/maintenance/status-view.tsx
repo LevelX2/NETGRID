@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { CSSProperties } from "react";
@@ -110,6 +110,23 @@ export default function MaintenancePage() {
   const [matches, setMatches] = useState<MaintenanceMatchEntry[]>([]);
   const [detail, setDetail] = useState<MaintenanceMatchDetail | null>(null);
   const [selectedMatchId, setSelectedMatchId] = useState("");
+  const [matchSearch, setMatchSearch] = useState("");
+  const detailAnchor = useRef<HTMLElement>(null);
+  const visibleMatches = useMemo(() => {
+    const query = matchSearch.trim().toLocaleLowerCase(locale);
+    if (!query) return matches;
+    return matches.filter((match) =>
+      [
+        match.matchId,
+        ...match.participants.map((player) => player.displayName),
+      ].some((value) => value.toLocaleLowerCase(locale).includes(query)),
+    );
+  }, [matches, matchSearch, locale]);
+
+  function openMatch(matchId: string) {
+    setSelectedMatchId(matchId);
+    window.requestAnimationFrame(() => detailAnchor.current?.focus());
+  }
   const [filters, setFilters] = useState<MaintenanceFilters>(
     EMPTY_MAINTENANCE_FILTERS,
   );
@@ -402,7 +419,7 @@ export default function MaintenancePage() {
     if (!signal.aborted) setAiTraceDetail(payload as MaintenanceAiTraceDetail);
   };
 
-  const loadDetail = async (matchId: string) => {
+  const loadDetail = async (matchId: string, isCurrent = () => true) => {
     if (!matchId) {
       setDetail(null);
       return;
@@ -423,6 +440,7 @@ export default function MaintenancePage() {
     const markers = findForbiddenMaintenanceMarkers(payload);
     if (markers.length > 0)
       throw new Error("Matchdetail wurde wegen Redaktionsprüfung blockiert.");
+    if (!isCurrent()) return;
     const nextDetail = payload as MaintenanceMatchDetail;
     setDetail(nextDetail);
     setRecoveryAccess(null);
@@ -919,7 +937,7 @@ export default function MaintenancePage() {
     }
     setDetailLoading(true);
     setError("");
-    loadDetail(selectedMatchId)
+    loadDetail(selectedMatchId, () => !closed)
       .catch((detailError) => {
         if (!closed) setError(t("m028"));
       })
@@ -1051,7 +1069,7 @@ export default function MaintenancePage() {
     setSensitiveAction({ label, run });
 
   return (
-    <main style={pageShell}>
+    <main style={pageShell} className="maintenanceStatusPage">
       <div style={page}>
         <div style={panelHeader}>
           <h1 style={h1}>{t("statusTab")}</h1>
@@ -1094,83 +1112,49 @@ export default function MaintenancePage() {
 
         {summary ? (
           <>
-            <section style={grid4}>
-              <Metric
-                label={t("m038")}
-                value={formatBytes(summary.database.fileSizeBytes)}
-              />
-              <Metric label={t("m039")} value={String(summary.matchCount)} />
-              <Metric label={t("m040")} value={String(summary.terminalCount)} />
-              <Metric
-                label={t("m041")}
-                value={String(summary.nonTerminalCount)}
-              />
-            </section>
-
-            <section style={twoCols}>
-              <CollapsiblePanel title={t("m042")}>
-                <MiniRows
-                  rows={statusRows.map(([key, value]) => [
-                    statusLabel(key, locale),
-                    String(value),
-                  ])}
+            <section
+              className="maintenanceStatusOverview"
+              aria-label={t("operationalSummary")}
+            >
+              <p>
+                {t("summaryAsOf", {
+                  time: formatAppDateTime(summary.generatedAt, locale, {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  }),
+                })}{" "}
+                · {summary.backendOpsVersion}
+              </p>
+              {loadSteps.find((step) => step.id === "summary")?.status ===
+                "error" && <p role="status">{t("summaryStale")}</p>}
+              <div style={grid4}>
+                <Metric
+                  label={t("m038")}
+                  value={formatBytes(summary.database.fileSizeBytes)}
                 />
-              </CollapsiblePanel>
-              <CollapsiblePanel title={t("m043")}>
-                <MiniRows
-                  rows={modeRows.map(([key, value]) => [
-                    modeLabel(key, locale),
-                    String(value),
-                  ])}
+                <Metric label={t("m039")} value={String(summary.matchCount)} />
+                <Metric
+                  label={t("m040")}
+                  value={String(summary.terminalCount)}
                 />
-              </CollapsiblePanel>
-            </section>
-
-            <section style={twoCols}>
-              <CollapsiblePanel title={t("m044")}>
-                <div style={tableWrap}>
-                  <table style={table}>
-                    <thead>
-                      <tr>
-                        <th style={th}>{t("m045")}</th>
-                        <th style={th}>{t("m046")}</th>
-                        <th style={th}>{t("m047")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {summary.tableSizes.map((row) => (
-                        <tr key={row.key}>
-                          <td style={td}>{row.label}</td>
-                          <td style={td}>{row.rowCount}</td>
-                          <td style={td}>
-                            {formatBytes(row.approximatePayloadBytes)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </CollapsiblePanel>
-              <CollapsiblePanel title={t("m048")}>
-                <MiniRows
-                  rows={summary.largestMatches
-                    .slice(0, 6)
-                    .map((match) => [
-                      match.matchId,
-                      formatBytes(match.sizes.approximateTotalBytes),
-                    ])}
+                <Metric
+                  label={t("m041")}
+                  value={String(summary.nonTerminalCount)}
                 />
-              </CollapsiblePanel>
+              </div>
             </section>
           </>
         ) : loading ? (
           <SkeletonDashboard />
-        ) : null}
+        ) : (
+          <p style={infoBox}>{t("summaryUnavailable")}</p>
+        )}
 
-        <CollapsiblePanel
-          title={t("m049")}
-          icon={<ListFilter size={18} aria-hidden="true" />}
-        >
+        <section style={panel} aria-labelledby="maintenance-status-matches">
+          <h2 style={h2} id="maintenance-status-matches">
+            <ListFilter size={18} aria-hidden="true" />
+            {t("m049")}
+          </h2>
           <div style={panelHeader}>
             <p style={subtle}>
               {loading
@@ -1194,6 +1178,15 @@ export default function MaintenancePage() {
             </button>
           </div>
           <div style={filtersGrid}>
+            <label style={field}>
+              <span>{t("matchSearch")}</span>
+              <input
+                type="search"
+                value={matchSearch}
+                onChange={(event) => setMatchSearch(event.target.value)}
+                style={input}
+              />
+            </label>
             <Select
               label={t("m054")}
               value={filters.status}
@@ -1243,77 +1236,108 @@ export default function MaintenancePage() {
               }
             />
           </div>
-          <div style={tableWrap}>
-            <table style={table}>
-              <thead>
-                <tr>
-                  <th style={th}>{t("m059")}</th>
-                  <th style={th}>{t("m054")}</th>
-                  <th style={th}>{t("m055")}</th>
-                  <th style={th}>{t("m060")}</th>
-                  <th style={th}>{t("m061")}</th>
-                  <th style={th}>{t("m062")}</th>
-                  <th style={th}>{t("m063")}</th>
-                  <th style={th}>{t("m064")}</th>
-                  <th style={th}>{t("m065")}</th>
-                  <th style={th}>{t("m047")}</th>
-                  <th style={th}>{t("m066")}</th>
+          <div className="maintenanceStatusMatchList">
+            <table role="table" className="maintenanceStatusMatches">
+              <thead role="rowgroup">
+                <tr role="row">
+                  {(
+                    [
+                      "m059",
+                      "m054",
+                      "m055",
+                      "m060",
+                      "m061",
+                      "matchAction",
+                    ] as const
+                  ).map((key) => (
+                    <th role="columnheader" scope="col" key={key}>
+                      {t(key)}
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody>
-                {loading && matches.length === 0 ? (
-                  <tr>
-                    <td style={loadingCell} colSpan={11}>
-                      <LoaderCircle
-                        size={16}
-                        aria-hidden="true"
-                        style={spinIcon}
-                      />
-                      {t("m067")}
+              <tbody role="rowgroup">
+                {visibleMatches.length === 0 && (
+                  <tr role="row">
+                    <td role="cell" style={loadingCell} colSpan={6}>
+                      {loading && matches.length === 0
+                        ? t("m067")
+                        : matchSearch.trim()
+                          ? t("noMatchSearchResults")
+                          : t("m068")}
                     </td>
                   </tr>
-                ) : null}
-                {!loading && matches.length === 0 ? (
-                  <tr>
-                    <td style={loadingCell} colSpan={11}>
-                      {t("m068")}
-                    </td>
-                  </tr>
-                ) : null}
-                {matches.map((match) => {
-                  const traceEntry = aiTraceMatchesById.get(match.matchId);
+                )}
+                {visibleMatches.map((match) => {
+                  const trace = aiTraceMatchesById.get(match.matchId);
                   return (
                     <tr
+                      role="row"
+                      className="maintenanceStatusMatch"
                       key={match.matchId}
                       style={
                         selectedMatchId === match.matchId
                           ? selectedRow
                           : undefined
                       }
-                      onClick={() => setSelectedMatchId(match.matchId)}
                     >
-                      <td style={td}>
+                      <td role="cell">
                         <code>{match.matchId}</code>
                       </td>
-                      <td style={td}>{statusLabel(match.status, locale)}</td>
-                      <td style={td}>{modeLabel(match.mode, locale)}</td>
-                      <td style={td}>
+                      <td role="cell">
+                        <span
+                          className="maintenanceStatusCellLabel"
+                          aria-hidden="true"
+                        >
+                          {t("m054")}
+                        </span>
+                        {statusLabel(match.status, locale)}
+                        {match.retentionProtected && <small>{t("m069")}</small>}
+                        {trace && (
+                          <small>
+                            {t("matchTraceCount", { count: trace.traceCount })}
+                          </small>
+                        )}
+                      </td>
+                      <td role="cell">
+                        <span
+                          className="maintenanceStatusCellLabel"
+                          aria-hidden="true"
+                        >
+                          {t("m055")}
+                        </span>
+                        {modeLabel(match.mode, locale)}
+                      </td>
+                      <td role="cell">
+                        <span
+                          className="maintenanceStatusCellLabel"
+                          aria-hidden="true"
+                        >
+                          {t("m060")}
+                        </span>
                         {participantsLabel(match.participants, locale)}
                       </td>
-                      <td style={td}>{formatAge(match.ageSeconds, locale)}</td>
-                      <td style={td}>
-                        {match.stateVersion ?? "-"} / {match.matchVersion}
+                      <td role="cell">
+                        <span
+                          className="maintenanceStatusCellLabel"
+                          aria-hidden="true"
+                        >
+                          {t("m061")}
+                        </span>
+                        {formatAge(match.ageSeconds, locale)}
                       </td>
-                      <td style={td}>{match.eventCount}</td>
-                      <td style={td}>{match.snapshotCount}</td>
-                      <td style={td}>
-                        {traceEntry ? `aktiv · ${traceEntry.traceCount}` : "-"}
-                      </td>
-                      <td style={td}>
-                        {formatBytes(match.sizes.approximateTotalBytes)}
-                      </td>
-                      <td style={td}>
-                        {match.retentionProtected ? t("m069") : "-"}
+                      <td role="cell">
+                        <button
+                          style={button}
+                          type="button"
+                          onClick={() => openMatch(match.matchId)}
+                          aria-label={t("openNamedMatch", {
+                            id: match.matchId,
+                          })}
+                          aria-controls="maintenance-status-match-detail"
+                        >
+                          {t("openMatch")}
+                        </button>
                       </td>
                     </tr>
                   );
@@ -1321,192 +1345,268 @@ export default function MaintenancePage() {
               </tbody>
             </table>
           </div>
-        </CollapsiblePanel>
+        </section>
 
-        {detailLoading && selectedMatchId ? (
-          <p style={infoBox}>
-            {t("m070")}
-            <code>{selectedMatchId}</code>
-          </p>
-        ) : null}
+        <section
+          id="maintenance-status-match-detail"
+          ref={detailAnchor}
+          tabIndex={-1}
+          aria-label={t("m071")}
+          hidden={!selectedMatchId}
+        >
+          {detailLoading && selectedMatchId ? (
+            <p style={infoBox}>
+              {t("m070")}
+              <code>{selectedMatchId}</code>
+            </p>
+          ) : null}
 
-        {detail ? (
-          <CollapsiblePanel
-            title={t("m071")}
-            icon={<ShieldCheck size={18} aria-hidden="true" />}
-          >
-            <div style={panelHeader}>
-              <p style={subtle}>
-                {detail.retentionProtected ? t("m072") : t("m073")}
-              </p>
-              <div style={buttonRow}>
-                <button
-                  type="button"
-                  style={button}
-                  onClick={() =>
-                    void setDetailRetentionProtection(
-                      !detail.retentionProtected,
-                    )
-                  }
-                  disabled={detailLoading || loading}
-                >
-                  {detail.retentionProtected ? t("m074") : t("m075")}
-                </button>
-                <button
-                  type="button"
-                  style={button}
-                  onClick={() => void copyMatchId()}
-                  title={t("m076")}
-                >
-                  <Copy size={16} aria-hidden="true" />
-                  {t("m077")}
-                </button>
-                <code>{detail.matchId}</code>
-              </div>
-            </div>
-            <div style={detailGrid}>
-              <Metric
-                label={t("m054")}
-                value={statusLabel(detail.status, locale)}
-              />
-              <Metric
-                label={t("m055")}
-                value={modeLabel(detail.mode, locale)}
-              />
-              <Metric
-                label={t("m078")}
-                value={`${detail.stateVersion ?? "-"} / ${detail.matchVersion}`}
-              />
-              <Metric
-                label={t("m047")}
-                value={formatBytes(detail.sizes.approximateTotalBytes)}
-              />
-              <Metric label={t("m063")} value={String(detail.eventCount)} />
-              <Metric label={t("m064")} value={String(detail.snapshotCount)} />
-            </div>
-            <MiniRows
-              rows={[
-                [
-                  t("m079"),
-                  formatAppDateTime(detail.createdAt, locale, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }),
-                ],
-                [
-                  t("m080"),
-                  formatAppDateTime(detail.updatedAt, locale, {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  }),
-                ],
-                [t("m060"), participantsLabel(detail.participants, locale)],
-                [t("m081"), formatBytes(detail.sizes.matchRecordBytes)],
-                [t("m082"), formatBytes(detail.sizes.gameStateBytes)],
-                [t("m063"), formatBytes(detail.sizes.eventPayloadBytes)],
-                [t("m083"), formatBytes(detail.sizes.engineEventBytes)],
-                [t("m064"), formatBytes(detail.sizes.stateSnapshotBytes)],
-                [t("m084"), formatBytes(detail.sizes.deckSnapshotBytes)],
-                [t("m085"), formatBytes(detail.sizes.aiDecisionTraceBytes)],
-                [t("m086"), formatBytes(detail.sizes.pendingUndoBytes)],
-                [t("m087"), formatBytes(detail.sizes.startLobbyBytes)],
-                [
-                  t("m088"),
-                  detail.retentionProtected
-                    ? t("retentionActive", {
-                        date: detail.retentionProtectedAt
-                          ? formatAppDateTime(
-                              detail.retentionProtectedAt,
-                              locale,
-                              { dateStyle: "medium", timeStyle: "short" },
-                            )
-                          : "",
-                      })
-                    : t("m089"),
-                ],
-                [t("m090"), detail.cleanupAssessment.reason],
-              ]}
-            />
-            <div style={recoveryBox}>
+          {detail && detail.matchId === selectedMatchId ? (
+            <CollapsiblePanel
+              initiallyOpen
+              title={t("m071")}
+              icon={<ShieldCheck size={18} aria-hidden="true" />}
+            >
               <div style={panelHeader}>
-                <div style={headerTitle}>
-                  <KeyRound size={18} aria-hidden="true" />
-                  <div>
-                    <h3 style={h3}>{t("m091")}</h3>
-                    <p style={subtle}>{t("m092")}</p>
-                  </div>
-                </div>
+                <p style={subtle}>
+                  {detail.retentionProtected ? t("m072") : t("m073")}
+                </p>
                 <div style={buttonRow}>
-                  <select
-                    value={recoverySide}
-                    onChange={(event) =>
-                      setRecoverySide(
-                        event.target.value === "corp" ? "corp" : "runner",
-                      )
-                    }
-                    style={input}
-                    disabled={
-                      recoveryLoading || detail.participants.length === 0
-                    }
-                  >
-                    {detail.participants.map((participant) => (
-                      <option key={participant.side} value={participant.side}>
-                        {participant.side === "runner" ? t("m093") : t("m094")}{" "}
-                        · {participant.displayName}
-                      </option>
-                    ))}
-                  </select>
                   <button
                     type="button"
                     style={button}
                     onClick={() =>
-                      queueSensitiveAction(t("m095"), issueRecoveryAccess)
+                      void setDetailRetentionProtection(
+                        !detail.retentionProtected,
+                      )
                     }
-                    disabled={
-                      recoveryLoading ||
-                      detail.terminal ||
-                      detail.participants.length === 0
-                    }
+                    disabled={detailLoading || loading}
                   >
-                    {recoveryLoading ? (
-                      <LoaderCircle
-                        size={16}
-                        aria-hidden="true"
-                        style={spinIcon}
-                      />
-                    ) : (
-                      <KeyRound size={16} aria-hidden="true" />
-                    )}
-                    {recoveryLoading ? t("m079") : t("m096")}
+                    {detail.retentionProtected ? t("m074") : t("m075")}
                   </button>
-                </div>
-              </div>
-              {recoveryAccess ? (
-                <div style={recoveryLinkRow}>
-                  <input
-                    value={recoveryLink}
-                    readOnly
-                    style={wideInput}
-                    aria-label={t("m097")}
-                  />
                   <button
                     type="button"
                     style={button}
-                    onClick={() => void copyRecoveryLink()}
-                    title={t("m098")}
+                    onClick={() => void copyMatchId()}
+                    title={t("m076")}
                   >
                     <Copy size={16} aria-hidden="true" />
-                    {t("m099")}
+                    {t("m077")}
                   </button>
-                  <a href={recoveryLink} style={linkButton} title={t("m100")}>
-                    <ExternalLink size={16} aria-hidden="true" />
-                    {t("m101")}
-                  </a>
+                  <code>{detail.matchId}</code>
                 </div>
-              ) : null}
+              </div>
+              <div style={detailGrid}>
+                <Metric
+                  label={t("m054")}
+                  value={statusLabel(detail.status, locale)}
+                />
+                <Metric
+                  label={t("m055")}
+                  value={modeLabel(detail.mode, locale)}
+                />
+                <Metric
+                  label={t("m078")}
+                  value={`${detail.stateVersion ?? "-"} / ${detail.matchVersion}`}
+                />
+                <Metric
+                  label={t("m047")}
+                  value={formatBytes(detail.sizes.approximateTotalBytes)}
+                />
+                <Metric label={t("m063")} value={String(detail.eventCount)} />
+                <Metric
+                  label={t("m064")}
+                  value={String(detail.snapshotCount)}
+                />
+              </div>
+              <MiniRows
+                rows={[
+                  [
+                    t("m079"),
+                    formatAppDateTime(detail.createdAt, locale, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  ],
+                  [
+                    t("m080"),
+                    formatAppDateTime(detail.updatedAt, locale, {
+                      dateStyle: "medium",
+                      timeStyle: "short",
+                    }),
+                  ],
+                  [t("m060"), participantsLabel(detail.participants, locale)],
+                  [t("m081"), formatBytes(detail.sizes.matchRecordBytes)],
+                  [t("m082"), formatBytes(detail.sizes.gameStateBytes)],
+                  [t("m063"), formatBytes(detail.sizes.eventPayloadBytes)],
+                  [t("m083"), formatBytes(detail.sizes.engineEventBytes)],
+                  [t("m064"), formatBytes(detail.sizes.stateSnapshotBytes)],
+                  [t("m084"), formatBytes(detail.sizes.deckSnapshotBytes)],
+                  [t("m085"), formatBytes(detail.sizes.aiDecisionTraceBytes)],
+                  [t("m086"), formatBytes(detail.sizes.pendingUndoBytes)],
+                  [t("m087"), formatBytes(detail.sizes.startLobbyBytes)],
+                  [
+                    t("m088"),
+                    detail.retentionProtected
+                      ? t("retentionActive", {
+                          date: detail.retentionProtectedAt
+                            ? formatAppDateTime(
+                                detail.retentionProtectedAt,
+                                locale,
+                                { dateStyle: "medium", timeStyle: "short" },
+                              )
+                            : "",
+                        })
+                      : t("m089"),
+                  ],
+                  [t("m090"), detail.cleanupAssessment.reason],
+                ]}
+              />
+              <div style={recoveryBox}>
+                <div style={panelHeader}>
+                  <div style={headerTitle}>
+                    <KeyRound size={18} aria-hidden="true" />
+                    <div>
+                      <h3 style={h3}>{t("m091")}</h3>
+                      <p style={subtle}>{t("m092")}</p>
+                    </div>
+                  </div>
+                  <div style={buttonRow}>
+                    <select
+                      value={recoverySide}
+                      onChange={(event) =>
+                        setRecoverySide(
+                          event.target.value === "corp" ? "corp" : "runner",
+                        )
+                      }
+                      style={input}
+                      disabled={
+                        recoveryLoading || detail.participants.length === 0
+                      }
+                    >
+                      {detail.participants.map((participant) => (
+                        <option key={participant.side} value={participant.side}>
+                          {participant.side === "runner"
+                            ? t("m093")
+                            : t("m094")}{" "}
+                          · {participant.displayName}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      style={button}
+                      onClick={() =>
+                        queueSensitiveAction(t("m095"), issueRecoveryAccess)
+                      }
+                      disabled={
+                        recoveryLoading ||
+                        detail.terminal ||
+                        detail.participants.length === 0
+                      }
+                    >
+                      {recoveryLoading ? (
+                        <LoaderCircle
+                          size={16}
+                          aria-hidden="true"
+                          style={spinIcon}
+                        />
+                      ) : (
+                        <KeyRound size={16} aria-hidden="true" />
+                      )}
+                      {recoveryLoading ? t("m079") : t("m096")}
+                    </button>
+                  </div>
+                </div>
+                {recoveryAccess ? (
+                  <div style={recoveryLinkRow}>
+                    <input
+                      value={recoveryLink}
+                      readOnly
+                      style={wideInput}
+                      aria-label={t("m097")}
+                    />
+                    <button
+                      type="button"
+                      style={button}
+                      onClick={() => void copyRecoveryLink()}
+                      title={t("m098")}
+                    >
+                      <Copy size={16} aria-hidden="true" />
+                      {t("m099")}
+                    </button>
+                    <a href={recoveryLink} style={linkButton} title={t("m100")}>
+                      <ExternalLink size={16} aria-hidden="true" />
+                      {t("m101")}
+                    </a>
+                  </div>
+                ) : null}
+              </div>
+            </CollapsiblePanel>
+          ) : null}
+        </section>
+
+        {summary && (
+          <CollapsiblePanel title={t("storageDiagnostics")}>
+            <div className="maintenanceStatusDiagnostics">
+              <section style={twoCols}>
+                <CollapsiblePanel title={t("m042")}>
+                  <MiniRows
+                    rows={statusRows.map(([key, value]) => [
+                      statusLabel(key, locale),
+                      String(value),
+                    ])}
+                  />
+                </CollapsiblePanel>
+                <CollapsiblePanel title={t("m043")}>
+                  <MiniRows
+                    rows={modeRows.map(([key, value]) => [
+                      modeLabel(key, locale),
+                      String(value),
+                    ])}
+                  />
+                </CollapsiblePanel>
+              </section>
+
+              <section style={twoCols}>
+                <CollapsiblePanel title={t("m044")}>
+                  <div style={tableWrap}>
+                    <table style={table}>
+                      <thead>
+                        <tr>
+                          <th style={th}>{t("m045")}</th>
+                          <th style={th}>{t("m046")}</th>
+                          <th style={th}>{t("m047")}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {summary.tableSizes.map((row) => (
+                          <tr key={row.key}>
+                            <td style={td}>{row.label}</td>
+                            <td style={td}>{row.rowCount}</td>
+                            <td style={td}>
+                              {formatBytes(row.approximatePayloadBytes)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </CollapsiblePanel>
+                <CollapsiblePanel title={t("m048")}>
+                  <MiniRows
+                    rows={summary.largestMatches
+                      .slice(0, 6)
+                      .map((match) => [
+                        match.matchId,
+                        formatBytes(match.sizes.approximateTotalBytes),
+                      ])}
+                  />
+                </CollapsiblePanel>
+              </section>
             </div>
           </CollapsiblePanel>
-        ) : null}
+        )}
 
         <CollapsiblePanel
           title={t("m102")}
@@ -1702,6 +1802,7 @@ export default function MaintenancePage() {
           title={t("m090")}
           icon={<Trash2 size={18} aria-hidden="true" />}
         >
+          <p style={subtle}>{t("advancedCleanup")}</p>
           <div style={panelHeader}>
             <p style={subtle}>{t("m128")}</p>
             <div style={buttonRow}>
@@ -2199,13 +2300,15 @@ function CollapsiblePanel({
   title,
   icon,
   children,
+  initiallyOpen,
 }: {
   title: string;
+  initiallyOpen?: boolean;
   icon?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <details style={collapsiblePanel}>
+    <details style={collapsiblePanel} open={initiallyOpen}>
       <summary style={summaryHeader}>
         <h2 style={h2}>
           {icon}
@@ -2544,12 +2647,12 @@ const buttonRow: CSSProperties = {
 };
 const grid4: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 142px), 1fr))",
   gap: "0.75rem",
 };
 const twoCols: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 320px), 1fr))",
   gap: "0.75rem",
 };
 const panel: CSSProperties = {
@@ -2634,13 +2737,10 @@ const td: CSSProperties = {
   verticalAlign: "top",
   fontSize: "0.86rem",
 };
-const selectedRow: CSSProperties = {
-  background: "var(--primary-bg)",
-  cursor: "pointer",
-};
+const selectedRow: CSSProperties = { background: "var(--primary-bg)" };
 const filtersGrid: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 150px), 1fr))",
   gap: "0.6rem",
 };
 const field: CSSProperties = {
@@ -2659,7 +2759,7 @@ const checkField: CSSProperties = {
 };
 const checkboxGrid: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))",
   gap: "0.35rem 0.65rem",
 };
 const input: CSSProperties = {
@@ -2670,10 +2770,10 @@ const input: CSSProperties = {
   background: "var(--panel)",
   color: "var(--text)",
 };
-const wideInput: CSSProperties = { ...input, width: "100%", minWidth: 280 };
+const wideInput: CSSProperties = { ...input, width: "100%", minWidth: 0 };
 const detailGrid: CSSProperties = {
   display: "grid",
-  gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
+  gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 160px), 1fr))",
   gap: "0.6rem",
 };
 const errorBox: CSSProperties = {

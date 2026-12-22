@@ -29,7 +29,11 @@ export function MaintenanceServerView({ area }: { area: Area }) {
   if (auth.status !== "authenticated" || !csrfToken) return null;
   return (
     <main
-      className="maintenanceServerView"
+      className={
+        area === "capacity"
+          ? "maintenanceServerView maintenanceCapacityView"
+          : "maintenanceServerView"
+      }
       aria-labelledby="maintenance-server-view-title"
     >
       <h1 id="maintenance-server-view-title">{title}</h1>
@@ -46,6 +50,7 @@ export function MaintenanceServerView({ area }: { area: Area }) {
           request={auth.request}
           onDirtyChange={setDirty}
           showHeading={false}
+          maintenance
         />
       ) : (
         <BetaAdministration
