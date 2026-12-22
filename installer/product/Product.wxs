@@ -9,7 +9,7 @@
     Language="1033">
     <SummaryInformation Description="NETGRID private alpha" />
     <MajorUpgrade AllowDowngrades="yes" Schedule="afterInstallExecute" />
-    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" MaximumUncompressedMediaSize="512" />
 
     <!-- The lifecycle owner performs graceful shutdown before file changes.
          Restart Manager must not independently terminate/restart Node. -->

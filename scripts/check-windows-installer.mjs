@@ -2,7 +2,10 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { createServer } from "node:net";
 import {
+  closeSync,
   existsSync,
+  openSync,
+  readSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
@@ -330,7 +333,19 @@ function findFiles(root, name) {
 }
 
 function sha256(file) {
-  return createHash("sha256").update(readFileSync(file)).digest("hex");
+  // The MSI now includes all languages. Hash large bundles in bounded chunks.
+  if (statSync(file).size < 16 * 1024 * 1024)
+    return createHash("sha256").update(readFileSync(file)).digest("hex");
+  const hash = createHash("sha256");
+  const chunk = Buffer.allocUnsafe(1024 * 1024);
+  const fd = openSync(file, "r");
+  try {
+    let count;
+    while ((count = readSync(fd, chunk)) > 0) hash.update(chunk.subarray(0, count));
+    return hash.digest("hex");
+  } finally {
+    closeSync(fd);
+  }
 }
 
 function slash(value) {
