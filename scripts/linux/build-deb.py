@@ -87,7 +87,7 @@ def metadata(release):
     if (not isinstance(number, str) or not re.fullmatch(r"[1-9][0-9]*", number)
         or not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision)
         or info["commit"] != revision[:9] or info.get("dirty") is not False
-        or info.get("updateProtocol") != 1
+        or info.get("updateProtocol") != 2
         or release.name != f"netgrid-linux-x64-{number}-{revision[:9]}"):
         raise ValueError("build.json und Release-Wurzel passen nicht zum Linux-Buildvertrag")
     date = datetime.datetime.fromisoformat(info["sourceDate"])
@@ -158,11 +158,12 @@ def build(args):
         info, epoch = metadata(release)
         expected_entries = {
             "account-auth.mjs", "apps", "build.json", "deck-export.mjs", "node_modules",
-            "package.json", "runtime.mjs", "server.mjs", "storage-admin.mjs", "updater",
+            "package.json", "private-access", "release", "runtime.mjs", "server.mjs",
+            "storage-admin.mjs", "updater",
         }
         if {entry.name for entry in release.iterdir()} != expected_entries:
             raise ValueError("Unerwartete Dateien in der Release-Wurzel")
-        login = (HERE / "private-access/_netgrid_login.html").read_text()
+        login = (release / "private-access/_netgrid_login.html").read_text()
         proxy = (DEB / "proxy-template.conf").read_text()
         assets = set(re.findall(r'(?:src|href)="(/(?:brand|backgrounds)/[^"]+)"', login))
         if (len(assets) != 2 or any(
@@ -192,7 +193,7 @@ def build(args):
         for name in ("setup.mjs", "setup-locale.mjs", "proxy-template.conf", "service-control"):
             install(DEB / name, prefix / name, 0o755 if name == "service-control" else 0o644)
         for name in ("_netgrid_login.html", "access.css", "access.js"):
-            install(HERE / "private-access" / name, prefix / "private-access" / name)
+            install(prefix / "release/private-access" / name, prefix / "private-access" / name)
         install_localized_shell("netgrid", root / "usr/bin/netgrid")
         for unit in ("netgrid-package-server.service", "netgrid-package-web.service"):
             install(DEB / unit, root / "usr/lib/systemd/system" / unit)

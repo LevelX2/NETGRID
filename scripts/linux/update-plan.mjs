@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { AccessError } from "./update-access.mjs";
 import { sameUpdatePin, updatePin } from "./update-pin.mjs";
 
 const preparationFailures = new Set([
@@ -24,6 +25,12 @@ const preparationFailures = new Set([
 function preparationFailure(error) {
   const code = error?.code ?? error?.message;
   return preparationFailures.has(code) ? code : "preparation_failed";
+}
+
+function stepFailure(error, reason) {
+  if (!(error instanceof AccessError)) return reason;
+  console.error("web_update_access_failed", error.message);
+  return error.code;
 }
 
 function requireValid(value) {
@@ -155,6 +162,7 @@ export class UpdatePlan {
   async acknowledgeRecovery(held) {
     requireValid(this.data.phase === "manual");
     const release = this.host.release("current");
+    await this.host.verifyAccess(release);
     if (held) {
       await this.host.drain(release);
       requireValid(!conflicts(await this.host.probe(release)).length);
@@ -310,6 +318,8 @@ export class UpdatePlan {
   async check(job, delay) {
     try {
       this.host.checkCapacity();
+      this.host.checkAccess(job.target);
+      await this.host.verifyAccess(job.current);
       const current = await this.host.probe(job.current);
       requireValid(!conflicts(current).length);
       const report = await this.host.probe(job.target);
@@ -323,17 +333,21 @@ export class UpdatePlan {
         job: scheduled,
         matches: report.matches,
       });
-    } catch {
+    } catch (error) {
       console.error("web_update_preflight_failed");
       this.finish(
         "failed",
         delay === null && job.at <= this.now()
           ? "schedule_expired"
-          : "preflight_failed",
+          : stepFailure(error, "preflight_failed"),
       );
       return;
     }
     await this.tick();
+  }
+  async start(release) {
+    await this.host.start(release);
+    await this.host.verifyAccess(release);
   }
   async tick() {
     const { job, phase } = this.data;
@@ -350,6 +364,8 @@ export class UpdatePlan {
           same(host.release("candidate"), job.target),
       );
       host.checkCapacity();
+      host.checkAccess(job.current);
+      host.checkAccess(job.target);
       from = this.now();
       this.save({ phase: "freezing", pauseFrom: from });
       host.hold();
@@ -367,7 +383,7 @@ export class UpdatePlan {
       let target = await host.probe(job.target);
       verified(before, target);
       if (!same(conflicts(target), job.approved)) {
-        await host.start(job.current);
+        await this.start(job.current);
         await host.resume(job.current, from);
         host.releaseHold();
         paused = false;
@@ -384,7 +400,7 @@ export class UpdatePlan {
       this.save({ phase: "switching", matches: target.matches });
       host.switchTo(job.target);
       switched = true;
-      await host.start(job.target);
+      await this.start(job.target);
       this.save({ phase: "verifying" });
       const result = await host.probe(job.target);
       verified(before, result);
@@ -393,10 +409,11 @@ export class UpdatePlan {
       host.releaseHold();
       paused = false;
       this.finish("done");
-    } catch {
+    } catch (error) {
       console.error("web_update_step_failed", this.data.phase);
+      const failure = stepFailure(error, "switch_failed");
       if (!paused && stopped) {
-        this.finish("manual", "switch_failed");
+        this.finish("manual", failure);
         return;
       }
       try {
@@ -407,16 +424,19 @@ export class UpdatePlan {
           requireValid(!conflicts(restored).length);
           if (before) verified(before, restored);
           if (switched) host.switchTo(job.current);
-          await host.start(job.current);
+          await this.start(job.current);
           await host.resume(job.current, from);
         } else if (paused) {
           // A failed web check can leave the game server frozen with live sockets.
           await host.resumeLive(job.current, from);
         }
         if (paused) host.releaseHold();
-        this.finish(switched ? "rolledBack" : "failed", "switch_failed");
-      } catch {
-        this.finish("manual", "rollback_unconfirmed");
+        this.finish(switched ? "rolledBack" : "failed", failure);
+      } catch (rollbackError) {
+        this.finish(
+          "manual",
+          stepFailure(rollbackError, "rollback_unconfirmed"),
+        );
       }
     }
   }

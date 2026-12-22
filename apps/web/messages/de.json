@@ -886,6 +886,8 @@
           "notConfigured": "Die Updatequelle ist auf dem Server nicht eingerichtet.",
           "prepareRejected": "Das Paket konnte nicht zur Vorbereitung angenommen werden.",
           "planRejected": "Die Updateplanung wurde abgelehnt.",
+          "proxyMismatch": "Die nginx-Konfiguration konnte nicht bestätigt werden. Vorlage des Pakets und aktive Konfiguration prüfen.",
+          "accessMismatch": "Die öffentliche Anmeldung konnte nicht bestätigt werden. HTML, JavaScript und CSS mit dem Paket vergleichen.",
           "busy": "Ein anderer Updateauftrag läuft bereits.",
           "title": "GitHub-Builds",
           "when": "Wann soll der Server zur ausgewählten GitHub-Version wechseln?",

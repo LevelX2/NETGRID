@@ -886,6 +886,8 @@
           "notConfigured": "La source de mises à jour n’est pas configurée sur le serveur.",
           "prepareRejected": "Le paquet n’a pas pu être accepté pour la préparation.",
           "planRejected": "La planification de la mise à jour a été refusée.",
+          "proxyMismatch": "Impossible de vérifier la configuration de nginx. Vérifiez le modèle du paquet et la configuration active.",
+          "accessMismatch": "Impossible de vérifier la page de connexion publique. Comparez les fichiers HTML, JavaScript et CSS avec ceux du paquet.",
           "busy": "Une autre mise à jour est déjà en cours.",
           "title": "Builds GitHub",
           "when": "Quand le serveur doit-il passer à la version GitHub choisie ?",

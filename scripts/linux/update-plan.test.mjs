@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { UpdatePlan } from "./update-plan.mjs";
+import { AccessError } from "./update-access.mjs";
 
 function setup(t) {
   const db = new DatabaseSync(":memory:");
@@ -20,6 +21,8 @@ function setup(t) {
   const host = {
     release: (name) => (name === "candidate" ? state.target : state.current),
     checkCapacity() {},
+    checkAccess() {},
+    async verifyAccess() {},
     hold() {
       calls.push("hold");
     },
@@ -179,6 +182,81 @@ test("capacity loss before activation leaves the current service open", async (t
   assert.equal(plan.data.phase, "failed");
   assert.ok(!calls.includes("hold"));
 });
+test("a proxy change blocks planning and is rechecked before a scheduled freeze", async (t) => {
+  const { host, plan, run, state, calls } = setup(t);
+  let mismatch = true;
+  host.checkAccess = (release) => {
+    if (mismatch && release.commit === "new")
+      throw new AccessError("update_proxy_mismatch", "nginx.conf");
+  };
+  await run("schedule");
+  assert.equal(plan.data.phase, "failed");
+  assert.equal(plan.data.failure, "update_proxy_mismatch");
+  assert.deepEqual(calls, []);
+  mismatch = false;
+  await run("schedule");
+  assert.equal(plan.data.phase, "scheduled");
+  mismatch = true;
+  state.now += 900000;
+  await plan.tick();
+  assert.equal(plan.data.phase, "failed");
+  assert.equal(plan.data.history[0].failure, "update_proxy_mismatch");
+  assert.ok(!calls.includes("hold"));
+});
+
+test("the public login of the running release must pass before any announcement", async (t) => {
+  const { host, plan, run, calls } = setup(t);
+  host.verifyAccess = async (release) => {
+    assert.equal(release.commit, "old");
+    throw new AccessError("update_access_mismatch", "/account-access");
+  };
+  await run("schedule");
+  assert.equal(plan.data.phase, "failed");
+  assert.equal(plan.data.failure, "update_access_mismatch");
+  assert.equal(plan.command({ action: "notice" }).at, null);
+  assert.deepEqual(calls, []);
+});
+
+test("a stale login rolls back and only a verified login reopens admission", async (t) => {
+  const { host, plan, run, calls, state } = setup(t);
+  host.verifyAccess = async (release) => {
+    calls.push("access " + release.commit);
+    if (release.commit === "new")
+      throw new AccessError("update_access_mismatch", "/access.js");
+  };
+  await run("schedule", { minutes: 0 });
+  assert.equal(plan.data.phase, "rolledBack");
+  assert.equal(plan.data.failure, "update_access_mismatch");
+  assert.equal(state.current.commit, "old");
+  assert.deepEqual(calls.slice(-8), [
+    "access new",
+    "stop",
+    "probe old",
+    "switch old",
+    "start old",
+    "access old",
+    "resume old",
+    "release",
+  ]);
+});
+
+test("a failed login during rollback also prevents manual acknowledgement", async (t) => {
+  const { host, plan, run, calls } = setup(t);
+  host.verifyAccess = async () => {
+    if (calls.includes("start new"))
+      throw new AccessError("update_access_mismatch", "/");
+  };
+  await run("schedule", { minutes: 0 });
+  assert.equal(plan.data.phase, "manual");
+  assert.ok(calls.includes("start old"));
+  await assert.rejects(
+    plan.acknowledgeRecovery(true),
+    /update_access_mismatch/,
+  );
+  assert.ok(!calls.includes("release"));
+  assert.ok(!calls.includes("resume old"));
+});
+
 test("a failed web check compensates the live pause before reopening admission", async (t) => {
   const { host, plan, run, calls, state } = setup(t);
   const from = state.now;
