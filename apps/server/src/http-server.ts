@@ -4,7 +4,7 @@ import { spectatorViewAfter } from "./spectator-view";
 import { configuredPrivateDiagnostics } from "./private-diagnostic-config";
 import type { PrivateDiagnosticConsent } from "./private-diagnostic-consent";
 import { isIssueReference, type IssueContext } from "./issue-reporter";
-import { SERVER_BUILD_INFO } from "./server-build-info";
+import { SERVER_BUILD_INFO, SERVER_RELEASE_BUILD } from "./server-build-info";
 import {
   BetaAdministrationStore,
   readBetaVpsMetrics,
@@ -129,6 +129,12 @@ import {
 } from "./gamebook-localization";
 import { SqliteMatchStorage, StorageError } from "./storage-sqlite";
 import { UpdateAdmissionError } from "./update-admission";
+import {
+  lookupReleaseChannel,
+  ServerReleaseChannel,
+  type ReleaseChannelLookup,
+} from "./release-channel";
+import { NetgridGitHub } from "./web-update-github";
 import type {
   StorageMaintenanceCleanupApplyInput,
   StorageMaintenanceCleanupFilters,
@@ -324,6 +330,7 @@ export type NetgridServerOptions = {
   enableConfiguredPrivateDiagnostics?: boolean;
   betaStore?: BetaAdministrationStore<BetaAdmissionSnapshot>;
   betaMetrics?: typeof readBetaVpsMetrics;
+  releaseChannelLookup?: ReleaseChannelLookup;
   betaNow?: () => number;
 };
 
@@ -1655,6 +1662,12 @@ export function createNetgridHttpServer(
   });
   overview.setAnnouncement(betaStore.readAnnouncement());
   if (build) overview.setBuild(build);
+  const releaseChannel = new ServerReleaseChannel(
+    SERVER_RELEASE_BUILD,
+    betaStore,
+    beta ? options.releaseChannelLookup : undefined,
+  );
+  releaseChannel.start();
   const presenceTimer = setInterval(() => {
     try {
       overview.sweep();
@@ -1729,7 +1742,11 @@ export function createNetgridHttpServer(
     if (beta && !betaLiveMatch(match.status)) {
       for (const row of beta.admission.list())
         if (beta.admission.hasBinding(row.accountId, match.matchId))
-          beta.admission.endMatch(row.accountId, match.matchId);
+          beta.admission.endMatch(
+            row.accountId,
+            match.matchId,
+            match.mode === "ai_vs_ai",
+          );
       beta.flush();
     }
     const published = activeService.betaOverviewMatch(record);
@@ -1949,6 +1966,7 @@ export function createNetgridHttpServer(
       beta,
       betaStore,
       options.betaMetrics ?? readBetaVpsMetrics,
+      releaseChannel,
       overview,
       matchLists,
       publishJoinedOverview,
@@ -1974,6 +1992,7 @@ export function createNetgridHttpServer(
       new Promise<void>((resolve, reject) => {
         gate?.close();
         updatePreparation?.close();
+        releaseChannel.close();
         privateDiagnostics?.close();
         httpDrain.begin();
         connectionAudit.record({
@@ -2058,6 +2077,11 @@ export async function startNetgridServer(
       options.accountUiPreferences ?? createConfiguredAccountUiPreferences(),
     accountStatistics:
       options.accountStatistics ?? createConfiguredAccountStatistics(),
+    releaseChannelLookup: () =>
+      lookupReleaseChannel(
+        new NetgridGitHub(process.env.NETGRID_UPDATE_GITHUB_TOKEN),
+        SERVER_RELEASE_BUILD,
+      ),
     betaStore: new BetaAdministrationStore<BetaAdmissionSnapshot>(
       resolveConfiguredAccountSqlitePath(),
       { backupDir: resolveConfiguredStorageBackupDir() },
@@ -2188,6 +2212,7 @@ async function routeHttp(
   beta: BetaTransport | undefined,
   betaStore: BetaAdministrationStore<BetaAdmissionSnapshot>,
   betaMetrics: typeof readBetaVpsMetrics,
+  releaseChannel: ServerReleaseChannel,
   overview: ServerOverview,
   matchLists: {
     publicMatchList: MatchListCache<Awaited<ReturnType<MultiplayerService["listPublicMatches"]>>[number]>;
@@ -2228,6 +2253,7 @@ async function routeHttp(
   }
 
   let releaseBetaOperation: (() => void) | undefined;
+  let releaseAiMatch: (() => void) | undefined;
   try {
     if (
       /^\/api\/(?:(?:account|storage\/maintenance)\/)?matches(?:\/|$)/.test(
@@ -2432,7 +2458,10 @@ async function routeHttp(
           updateBetaAnnouncement(betaStore, overview, body);
         else if (!beta)
           return sendJson(response, 404, accountFlowUnavailablePayload());
-        else if (
+        else if (body.action === "setReleaseChannel") {
+          if (!releaseChannel.choose(body.channel))
+            throw new BetaAccessError("beta_release_channel_invalid");
+        } else if (
           body.action === "configure" &&
           body.settings &&
           typeof body.settings === "object" &&
@@ -2519,6 +2548,7 @@ async function routeHttp(
           ...beta.admission.settings(),
           ...betaAnnouncementSettings(betaStore),
         },
+        releaseChannel: releaseChannel.status(),
         totals: {
           registered: accounts.length,
           active: accounts.filter(
@@ -2539,6 +2569,7 @@ async function routeHttp(
           ).length,
           offeredSeats: capacity.offered,
           waiting: capacity.waiting,
+          aiMatchesInUse: capacity.aiMatchesInUse,
           ...runningMatches,
         },
         accounts: accounts.map((account) => {
@@ -2828,7 +2859,12 @@ async function routeHttp(
             }
           : {}),
         ...(updates ? { webUpdatesEnabled: true } : {}),
-        ...(beta ? { betaAdmissionEnabled: true } : {}),
+        ...(beta
+          ? {
+              betaAdmissionEnabled: true,
+              releaseChannel: releaseChannel.status().current,
+            }
+          : {}),
         publicOverviewEnabled: true,
         ...(issueReporter && deploymentConfig.profile === "private_internet"
           ? { issueReportingEnabled: true }
@@ -5681,6 +5717,8 @@ async function routeHttp(
           beta,
           betaAccountId,
           matchId,
+          request.method === "POST" &&
+            (action === "series-next" || action === "recreate"),
         );
       }
     }
@@ -5854,16 +5892,13 @@ async function routeHttp(
              createInput.mode === "human_runner_vs_corp_ai");
           beta.assertSeat(betaAccountId, undefined, true, practice);
           if (createInput.mode === "ai_vs_ai") beta.assertAiVsAiOpen();
+          if (
+            createInput.playMode === "human_vs_ai" ||
+            (createInput.mode ?? "human_vs_human") !== "human_vs_human"
+          )
+            releaseAiMatch = beta.reserveAiMatch(betaAccountId);
         }
         const created = await service.createMatch(createInput);
-        if (beta && betaAccountId) {
-          beta.admission.beginMatch(
-            betaAccountId,
-            created.matchId,
-            betaMatchKind(created.mode, created.matchStatus),
-          );
-          beta.flush();
-        }
         if (
           accountIdentity &&
           accountStatistics &&
@@ -5876,6 +5911,8 @@ async function routeHttp(
             bindingSource: "authenticated_create",
           });
         }
+        if (beta && betaAccountId)
+          admitCreatedMatch(beta, betaAccountId, created);
         await publishJoinedOverview(
           created.matchId,
           created.hostSide,
@@ -5886,6 +5923,7 @@ async function routeHttp(
         if (
           error instanceof UpdateAdmissionError ||
           error instanceof MatchSeedError ||
+          error instanceof StorageError ||
           error instanceof BetaAccessError
         )
           throw error;
@@ -6498,6 +6536,9 @@ async function routeHttp(
         const body = await readMatchUpdate(request);
         const side = body.side === "corp" ? "corp" : "runner";
         if (beta && betaMatchMode === "ai_vs_ai") beta.assertAiVsAiOpen();
+        // A finished game has given up its place, so a new one needs a claim.
+        if (beta && betaAccountId && betaMatchMode !== "human_vs_human")
+          releaseAiMatch = beta.reserveAiMatch(betaAccountId);
         const result = await service.recreateMatch(matchId, {
           side,
           sessionToken:
@@ -6518,12 +6559,7 @@ async function routeHttp(
           );
         if (result.ok && result.newMatch && beta && betaAccountId) {
           beta.admission.endMatch(betaAccountId, matchId);
-          beta.admission.beginMatch(
-            betaAccountId,
-            result.newMatch.matchId,
-            betaMatchKind(result.newMatch.mode, result.newMatch.matchStatus),
-          );
-          beta.flush();
+          admitCreatedMatch(beta, betaAccountId, result.newMatch);
         }
         realtime.broadcastLifecycle(result);
         sendJson(
@@ -6611,6 +6647,7 @@ async function routeHttp(
         const sessionToken =
           bearerToken(request) ??
           (typeof body.sessionToken === "string" ? body.sessionToken : "");
+        // The AI match limit never interrupts a running series.
         if (beta && betaMatchMode === "ai_vs_ai") beta.assertAiVsAiOpen();
         const next = await service.startNextSeriesGame(matchId, {
           side,
@@ -6634,8 +6671,7 @@ async function routeHttp(
           next.matchId !== matchId
         ) {
           beta.admission.endMatch(betaAccountId, matchId);
-          beta.admission.beginMatch(betaAccountId, next.matchId, betaMatchKind(next.mode, next.matchStatus));
-          beta.flush();
+          admitCreatedMatch(beta, betaAccountId, next);
         }
         if (!("error" in next))
           await publishJoinedOverview(
@@ -6751,7 +6787,7 @@ async function routeHttp(
   } catch (error) {
     if (error instanceof BetaAccessError)
       return sendJson(response, 409, {
-        error: { code: "bad_request", diagnosticCode: error.diagnosticCode },
+        error: { code: error.code, diagnosticCode: error.diagnosticCode },
       });
     if (error instanceof MatchSeedError) {
       sendJson(response, 400, { error: apiUserErrorPayload(error) });
@@ -6817,6 +6853,7 @@ async function routeHttp(
       error: { code: "server_error", message: "Serverfehler." },
     });
   } finally {
+    releaseAiMatch?.();
     releaseBetaOperation?.();
   }
 }
@@ -7399,6 +7436,32 @@ function betaGuestIdentity(request: IncomingMessage) {
   return guest ? `guest:${guest}` : undefined;
 }
 
+function admitCreatedMatch(
+  beta: BetaTransport,
+  accountId: string,
+  match: { matchId: string; mode: MatchMode; matchStatus: MatchStatus },
+) {
+  if (!betaLiveMatch(match.matchStatus)) {
+    beta.flush();
+    return;
+  }
+  const alreadyBound = beta.admission.hasBinding(accountId, match.matchId);
+  if (
+    !beta.admission.beginMatch(
+      accountId,
+      match.matchId,
+      betaMatchKind(match.mode, match.matchStatus),
+    )
+  )
+    throw new BetaAccessError("beta_play_access_required");
+  try {
+    beta.flush();
+  } catch (error) {
+    if (!alreadyBound) beta.admission.endMatch(accountId, match.matchId);
+    throw error;
+  }
+}
+
 function betaMatchKind(mode: MatchMode, status: MatchStatus | undefined): BetaMatchKind {
   if (mode !== "human_vs_human") return "ai";
   return status === "active" ? "human" : "lobby";
@@ -7423,11 +7486,15 @@ async function authenticateBetaMatch(
   beta: BetaTransport,
   accountId: string,
   matchId: string,
+  followUp = false,
 ) {
   const match = await service.betaMatchMetadata(matchId);
   const durablyAdmittedAiOnly =
     match?.mode === "ai_vs_ai" &&
-    beta.admission.status(accountId).matchId === matchId;
+    (beta.admission.status(accountId).matchId === matchId ||
+      (followUp &&
+        !betaLiveMatch(match.status) &&
+        beta.admission.observedCompletedMatch(accountId, matchId)));
   if (
     !match ||
     (!durablyAdmittedAiOnly &&

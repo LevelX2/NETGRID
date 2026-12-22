@@ -6,7 +6,7 @@ import {
   type ServerBuildInfo,
 } from "@netgrid/shared";
 
-export function readServerBuildInfo({
+function readBuildIdentity({
   embedded = process.env.NETGRID_SERVER_BUILD_INFO,
   startedAt = new Date().toISOString(),
   readGit = (args: string[]) =>
@@ -28,7 +28,7 @@ export function readServerBuildInfo({
     try {
       metadata = {
         buildNumber: readGit(["rev-list", "--count", "HEAD"]),
-        commit: readGit(["rev-parse", "--short=9", "HEAD"]),
+        commit: readGit(["rev-parse", "HEAD"]),
         sourceDate: readGit(["log", "-1", "--format=%cI", "HEAD"]),
         dirty: readGit(["status", "--porcelain"]).length > 0,
       };
@@ -64,5 +64,17 @@ export function readServerBuildInfo({
   };
 }
 
-// Capture once in the loaded process; /health must not describe later disk edits.
-export const SERVER_BUILD_INFO = readServerBuildInfo();
+function displayBuild(build: ServerBuildInfo): ServerBuildInfo {
+  return { ...build, commit: build.commit?.slice(0, 9) ?? null };
+}
+
+export function readServerBuildInfo(
+  options?: Parameters<typeof readBuildIdentity>[0],
+) {
+  return displayBuild(readBuildIdentity(options));
+}
+
+// Both identities describe the same loaded process. Only the release check
+// needs the full revision. Health and diagnostics retain the short commit.
+export const SERVER_RELEASE_BUILD = readBuildIdentity();
+export const SERVER_BUILD_INFO = displayBuild(SERVER_RELEASE_BUILD);

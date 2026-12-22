@@ -27,7 +27,7 @@ const client = build({
     window.showConnection=(active,connection,unavailable=false)=>{
       const badge=sessionStatus(true,active,connection,unavailable);
       root.render(<IntlProvider timeZone="UTC" locale={locale} messages={messages}>
-        <AppRuntimeStatus statusLabel="V1.0 · Build 12614" privateInternetBeta/>
+        <AppRuntimeStatus statusLabel="V1.0 · Build 12614" privateInternetBeta releaseChannel="development"/>
         <ConnectionStatus text={messages.Board.page[badge.label]} state={badge.state} reportOptions={{}}/>
       </IntlProvider>);
     };
@@ -73,7 +73,7 @@ for (const [locale, messages] of [
         "V1.0 · Build 12614",
       );
       await expect(page.locator(".topbarModeBadge")).toHaveText(
-        messages.AppShell.runtimeStatus.beta,
+        messages.AppShell.runtimeStatus.releaseChannel.development,
       );
       await page.evaluate(() =>
         (window as any).showConnection(true, "offline"),

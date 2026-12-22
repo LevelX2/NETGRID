@@ -138,7 +138,7 @@ try {
       "process.env.NETGRID_SERVER_BUILD_INFO": JSON.stringify(
         JSON.stringify({
           buildNumber: releaseGitValue(["rev-list", "--count", "HEAD"]),
-          commit: releaseGitValue(["rev-parse", "--short=9", "HEAD"]),
+          commit: releaseGitValue(["rev-parse", "HEAD"]),
           sourceDate: releaseGitValue(["log", "-1", "--format=%cI", "HEAD"]),
           dirty: releaseGitValue(["status", "--porcelain"]).length > 0,
         }),
