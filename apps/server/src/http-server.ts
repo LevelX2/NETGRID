@@ -69,6 +69,7 @@ import {
 import { networkInterfaces } from "node:os";
 import { HttpConnectionDrain } from "./http-connection-drain";
 import { AiDecisionWorkerPool } from "./ai-decision-worker-pool";
+import { aiWorkerConfig } from "./ai-worker-config";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { WebSocket, WebSocketServer } from "ws";
 import { isAiDeckSnapshotRuntimeError } from "@netgrid/ai";
@@ -6826,6 +6827,8 @@ function ensureLauncherControl(
 function defaultService(
   deploymentConfig: DeploymentConfig,
 ): MultiplayerService {
+  const config = aiWorkerConfig(process.env.NETGRID_AI_WORKERS);
+  console.info(JSON.stringify({ event: "ai_worker_pool", ...config }));
   return new MultiplayerService(createConfiguredStorage(), {
     ...(deploymentConfig.tokenSalt
       ? { tokenSalt: deploymentConfig.tokenSalt }
@@ -6833,7 +6836,7 @@ function defaultService(
     publicWebBaseUrl: deploymentConfig.webBaseUrl,
     publicServerBaseUrl: deploymentConfig.serverBaseUrl,
     allowHiddenInfoUndo: deploymentConfig.profile === "local",
-    aiDecisionWorkers: new AiDecisionWorkerPool(2),
+    aiDecisionWorkers: new AiDecisionWorkerPool(config.workers),
   });
 }
 

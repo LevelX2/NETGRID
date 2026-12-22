@@ -102,6 +102,23 @@ Proxy `127.0.0.1`. Einen eigenen zufälligen, dauerhaften Token-Salt mit mindest
 32 Zeichen nur für die benötigten Prozesse bereitstellen. Geheimnisse
 gehören weder in Befehlsargumente noch ins Archiv oder Git.
 
+Der Spielserver meldet beim Start im JSON-Ereignis `ai_worker_pool` die
+Obergrenze `workers` und den Grund `reason`. Automatisch gelten für 1–2, 3–5
+und ab 6 verfügbare CPUs höchstens 1, 2 und 4 KI-Worker. Zusätzlich zu
+`os.availableParallelism()` berücksichtigt der Server die CPU-Quoten der
+sichtbaren cgroups unter `/sys/fs/cgroup` einschließlich übergeordneter
+Gruppen. Er rundet Bruchteile ab und rechnet mit mindestens einer CPU.
+Vom verfügbaren RAM veranschlagt er 512 MiB für Server und ersten Worker
+zusammen, danach 350 MiB je weiterem Worker. Ein Worker startet immer,
+weitere erst bei Bedarf. Das Log enthält im Automatikbetrieb auch `cpus`
+und `availableMiB`.
+
+Optional legt etwa `NETGRID_AI_WORKERS=2` in der Umgebung des Spielservers
+die Obergrenze direkt fest. Eine positive ganze Zahl ersetzt beide
+automatischen Grenzen, auch oberhalb von vier. Ungültige Werte verhindern
+den Start. Für die Automatik die Variable entfernen. Änderungen gelten
+ab dem nächsten Serverstart.
+
 Die gemeinsame SQLite-Datei für Konten und Spiele liegt unter
 `runtime/multiplayer/netgrid.sqlite` im Datenverzeichnis. Für ein Backup
 `node runtime.mjs storage-admin backup` verwenden. Eine Wiederherstellung
