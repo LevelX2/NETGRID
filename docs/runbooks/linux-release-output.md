@@ -434,11 +434,28 @@ Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
    Leserechte an den drei Dateien in `private-access/` und Suchrechte an
    den übergeordneten Verzeichnissen. Beide Dienste brauchen weiter Zugriff
    auf das root-geschützte Release. Die bisherige nginx-Konfiguration mit
-   `release/contabo.conf` vergleichen. Lokale HTTP-Includes, etwa für den
-   Beta-Maildienst, in root-verwalteten Dateien unter
-   `/etc/netgrid/nginx-http.d/*.conf` erhalten und separat prüfen.
-   Das Verzeichnis auch ohne lokale Includes root-geschützt anlegen. Bei
-   anderen lokalen Abweichungen vor dem Wechsel die Verträglichkeit klären.
+   `release/contabo.conf` vergleichen. Beide lokalen Include-Verzeichnisse
+   und ihre Dateien root-geschützt halten. Vollständige virtuelle Hosts
+   gehören in `/etc/netgrid/nginx-http.d/*.conf` im `http`-Block.
+   Zusätzliche `location`-Blöcke für `https://netgrid-game.de` gehören in
+   `/etc/netgrid/nginx-server.d/*.conf` im HTTPS-Serverblock.
+
+   Für den bereits installierten Beta-Maildienst das vorhandene Fragment
+   `/opt/netgrid/beta-mail/beta.nginx` unverändert lassen. Vor dem ersten
+   Wechsel die Einbindung als eigene Datei anlegen. Vorhandene lokale Regeln
+   zuerst abgleichen und Doppelungen vermeiden.
+
+   ```bash
+   sudo install -d -o root -g root -m 755 /etc/netgrid/nginx-{http,server}.d
+   sudo test -f /opt/netgrid/beta-mail/beta.nginx
+   sudo sh -ec 'set -C; umask 022; echo "include /opt/netgrid/beta-mail/beta.nginx;" > /etc/netgrid/nginx-server.d/beta-mail.conf'
+   ```
+
+   Die Paketvorlage behält den ACME-Pfad für `mail.netgrid-game.de` auf Port
+   80 bei. Nach dem Wechsel für `/_netgrid_beta/v1/requests` ohne Anmeldung
+   HTTP 401 mit dem JSON-Fehler `unauthorized` des Maildienstes prüfen.
+   Die installierte `nginx.conf` muss [bytegenau zum Paket passen](#anmeldung-und-einladungen).
+   Weitere lokale Abweichungen vor dem Wechsel klären.
 3. Die geprüfte `release/contabo.conf` als reguläre, root-geschützte
    `/etc/netgrid/nginx.conf` installieren und `sudo nginx -t -c /etc/netgrid/nginx.conf`
    ausführen. Im Wartungsfenster `current` atomar auf das neue Release

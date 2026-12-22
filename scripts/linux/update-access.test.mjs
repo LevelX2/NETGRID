@@ -69,6 +69,25 @@ test("the Linux package contains exactly the public access files and a separate 
   }
 });
 
+test("the public HTTPS host accepts local locations and HTTP keeps mail ACME", () => {
+  const text = config.toString("utf8");
+  const servers = text.match(/^  server \{\n[\s\S]*?^  \}$/gm);
+  const local = "include /etc/netgrid/nginx-server.d/*.conf;";
+  assert.equal(text.split(local).length, 2);
+  const hosts = servers.filter((block) => block.includes(local));
+  assert.equal(hosts.length, 1);
+  assert.match(hosts[0], /^    server_name netgrid-game\.de;$/m);
+  assert.match(hosts[0], /^    listen 443 ssl\b/m);
+  assert.match(hosts[0], /^    include \/etc\/netgrid\/nginx-server\.d\/\*\.conf;$/m);
+  const virtualHosts = "include /etc/netgrid/nginx-http.d/*.conf;";
+  assert.ok(text.includes(virtualHosts));
+  assert.ok(servers.every((block) => !block.includes(virtualHosts)));
+  const mail = servers.find((block) => block.includes(" mail.netgrid-game.de;"));
+  assert.match(mail, /^    listen 80;$/m);
+  assert.ok(mail.includes("location ^~ /.well-known/acme-challenge/"));
+  assert.ok(mail.includes("root /var/www/netgrid-acme;"));
+});
+
 test("a stale registration route or unversioned proxy fails the on-disk check", () => {
   const stale = Buffer.from(
     config.toString().replace("login|register|", "login|"),
