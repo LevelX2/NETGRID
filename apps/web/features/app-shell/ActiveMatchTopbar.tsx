@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReleaseChannel } from "@netgrid/shared";
 import {
   Cable,
   BookOpen,
@@ -43,6 +44,7 @@ export function ActiveMatchTopbar({
   appName,
   appStatusLabel,
   privateInternetBeta,
+  releaseChannel,
   seatBlocked,
   overviewSummary,
   accessPanel,
@@ -89,6 +91,7 @@ export function ActiveMatchTopbar({
   appName: string;
   appStatusLabel: string;
   privateInternetBeta?: boolean;
+  releaseChannel?: ReleaseChannel | null | undefined;
   seatBlocked?: boolean;
   overviewSummary?: OverviewSummary | undefined;
   accessPanel?: ReactNode;
@@ -166,6 +169,7 @@ export function ActiveMatchTopbar({
           <AppRuntimeStatus
             statusLabel={appStatusLabel}
             privateInternetBeta={privateInternetBeta}
+            releaseChannel={releaseChannel}
           />
         </div>
       </div>

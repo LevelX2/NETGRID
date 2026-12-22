@@ -20,6 +20,7 @@ export const USER_ERROR_MESSAGE_KEYS = {
   ai_deck_snapshot_unknown_card: "aiDeckInvalid",
   ai_engine_action_rejected: "aiInvalidAction",
   ai_forfeit_forbidden: "aiForfeitForbidden",
+  ai_match_limit_reached: "aiMatchLimitReached",
   ai_no_action: "aiNoAction",
   ai_not_active: "aiNotActive",
   ai_randomized_selection_requires_execution: "aiInvalidAction",

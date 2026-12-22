@@ -92,10 +92,35 @@ Spielzutritt und Start neuer Partien sind getrennt steuerbar. Der Schalter
 Spielart aus dem Startmenü, und der Server lehnt neue Partien, Neuauflagen und
 weitere Serienspiele dieser Art ab. Bei gespeicherter Auswahl „KI gegen KI“
 zeigt das Startmenü dann „Mensch gegen KI“ als ausgewählte Spielart.
-Laufende Partien bleiben fortsetzbar. Auslaufen
+Laufende Partien bleiben fortsetzbar.
+
+„Gleichzeitige KI-Partien“ begrenzt neue Partien mit KI, Mensch gegen KI und
+KI gegen KI zusammen. Ein leeres Feld bedeutet unbegrenzt und ist die
+Voreinstellung, 0 lässt keine neuen zu. Änderungen gelten sofort. Bei erreichter
+Grenze sperrt das Startmenü den Start mit einem Hinweis, und der Server lehnt neue
+Partien und Neuauflagen ab. Partien zwischen Menschen sind nicht betroffen.
+Weitere Spiele einer begonnenen Serie und die Rückkehr in eine laufende Partie
+bleiben immer möglich. Dadurch oder nach dem Senken der Grenze können vorübergehend
+mehr KI-Partien laufen. Angerechnet werden nur Partien von Konten mit Spielerplatz.
+Verlassene Partien geben ihren Anteil deshalb mit dem Platz frei. Der Server
+reserviert den Anteil schon während des Erstellens, damit gleichzeitige Starts
+die Grenze nicht überschreiten.
+
+Auslaufen
 bedeutet keine neue Partie, bestehende Partien bleiben fortsetzbar; geschlossen
 sperrt Spielzugang, nicht den Verwaltungszugang. Ankündigungen lösen von sich
 aus weder einen Neustart noch eine Wertung aus.
+
+Unter „Kennzeichnung in der Kopfzeile“ steht der Veröffentlichungsstand des
+laufenden Servers. Automatisch sucht der Server beim Start und danach alle sechs
+Stunden das veröffentlichte GitHub-Release `v1.0.<Build>`. Zeigt dessen Tag auf
+den laufenden Commit, gilt die Vorabversionsmarkierung als „Beta“, sonst
+„Stabil“. Ohne passendes Release ist es ein „Entwicklungsstand“. Wird ein Build
+nachträglich zum stabilen Release, übernimmt die nächste Prüfung das ohne
+Neustart. Ist GitHub nicht erreichbar, bleibt das letzte Ergebnis stehen, und
+der Server versucht es alle zehn Minuten erneut. Eine Auswahl von Hand gilt
+sofort und nur für den laufenden Build. Nach einem Update entscheidet wieder
+GitHub. Offene Seiten zeigen eine Änderung nach dem Neuladen.
 
 Kontonotizen und Priorität sind private Verwaltungsdaten. Platzfreigabe,
 Sitzungswiderruf und Kontosperre sind getrennte Aktionen. Die vorhandenen

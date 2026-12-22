@@ -1,4 +1,5 @@
 "use client";
+import type { ReleaseChannel } from "@netgrid/shared";
 import { useState, type CSSProperties, type ReactNode, type Ref } from "react";
 import {
   Play,
@@ -44,6 +45,7 @@ export function StartScreen({
   brand,
   statusLabel,
   privateInternetBeta,
+  releaseChannel,
   seatBlocked,
   overviewSummary,
   accessPanel,
@@ -72,6 +74,7 @@ export function StartScreen({
   brand: React.ComponentProps<typeof AppBrand>;
   statusLabel: string;
   privateInternetBeta?: boolean;
+  releaseChannel?: ReleaseChannel | null | undefined;
   seatBlocked?: boolean;
   overviewSummary?: OverviewSummary | undefined;
   accessPanel?: ReactNode;
@@ -108,6 +111,7 @@ export function StartScreen({
             <AppRuntimeStatus
               statusLabel={statusLabel}
               privateInternetBeta={privateInternetBeta}
+              releaseChannel={releaseChannel}
             />
           </div>
         </div>

@@ -22,7 +22,7 @@ const client = build({
  import {ActiveMatchTopbar} from "./features/app-shell/ActiveMatchTopbar";
  const {locale,messages,enabled,area,diagnostics,privateOnly,internetBeta=enabled}=window.fixture;
  const csrf=enabled?"test":undefined;
- const status={connection:"online",statusText:"Online",privateInternetBeta:internetBeta};
+ const status={connection:"online",statusText:"Online",privateInternetBeta:internetBeta,releaseChannel:internetBeta?"beta":undefined};
  const lobbyProps={
    lobby:{matchId:"example",matchStatus:"waiting_for_runner",matchVersion:1,
      isPublic:false,side:"corp",eventTail:[],opponentStatus:{side:"runner",connected:false}},
@@ -166,7 +166,7 @@ for (const [locale, messages, width, answer, area] of [
       });
       await expect(page.getByTestId("report-ready")).toBeAttached();
       await expect(page.getByText("1234", { exact: true })).toBeVisible();
-      const betaBadge = page.getByText(messages.AppShell.runtimeStatus.beta, {
+      const betaBadge = page.getByText(messages.AppShell.runtimeStatus.releaseChannel.beta, {
         exact: true,
       });
       if (enabled) await expect(betaBadge).toBeVisible();

@@ -37,6 +37,9 @@ export type BetaStatus = {
   newMatchesOpen: boolean;
   /** Absent in the waiting room, where no match can start. */
   aiVsAiOpen?: boolean;
+  /** Absent in the waiting room; null means unlimited. */
+  aiMatchLimit?: number | null;
+  aiMatchesInUse?: number;
   maintenance: "off" | "drain" | "closed";
 };
 
@@ -71,6 +74,16 @@ export function recordsMenuActivity(
     ["pointerdown", "keydown", "input", "wheel", "touchmove"].includes(
       event.type,
     )
+  );
+}
+
+export function betaAiMatchesFull(
+  status: Pick<BetaStatus, "aiMatchLimit" | "aiMatchesInUse"> | undefined,
+) {
+  return (
+    typeof status?.aiMatchLimit === "number" &&
+    typeof status.aiMatchesInUse === "number" &&
+    status.aiMatchesInUse >= status.aiMatchLimit
   );
 }
 
@@ -336,6 +349,7 @@ export function useBetaPlayerAccess(
         !status.newMatchesOpen ||
         status.maintenance !== "off"),
     aiVsAiOpen: !enabled || status?.aiVsAiOpen !== false,
+    aiMatchesFull: enabled && betaAiMatchesFull(status),
   };
 }
 

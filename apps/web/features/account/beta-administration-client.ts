@@ -1,3 +1,4 @@
+import type { ReleaseChannel } from "@netgrid/shared";
 import { accountRequest, type AccountFetch } from "./account-client";
 
 export type BetaAnnouncement = {
@@ -13,6 +14,8 @@ export type BetaCapacitySettings = {
   admissionOpen: boolean;
   newMatchesOpen: boolean;
   aiVsAiOpen: boolean;
+  /** null means unlimited. */
+  aiMatchLimit: number | null;
   maintenance: "off" | "drain" | "closed";
   disconnectGraceMs: number;
   offerMs: number;
@@ -58,6 +61,11 @@ export type BetaAdminRow = {
 export type BetaAdminSnapshot = {
   now?: number;
   settings: BetaSettings;
+  releaseChannel?: {
+    build: string | null;
+    detected: ReleaseChannel | null;
+    override: ReleaseChannel | null;
+  };
   accounts: BetaAdminRow[];
   totals: {
     registered: number;
@@ -69,6 +77,7 @@ export type BetaAdminSnapshot = {
     playing: number;
     waiting: number;
     aiMatches: number;
+    aiMatchesInUse: number;
     humanMatches: number;
   };
   metrics: null | {
@@ -89,6 +98,7 @@ export type BetaAnnouncementChange = {
 
 export type BetaAdminAction =
   | BetaAnnouncementChange
+  | { action: "setReleaseChannel"; channel: ReleaseChannel | null }
   | { action: "configure"; settings: Partial<BetaCapacitySettings> }
   | {
       action: "updateAccount";
@@ -164,10 +174,15 @@ export function visibleBetaAccounts(
     });
 }
 
+export function validAiMatchLimit(limit: number | null): boolean {
+  return limit === null || (Number.isSafeInteger(limit) && limit >= 0);
+}
+
 export function validateBetaSettings(settings: BetaCapacitySettings): boolean {
   return (
     Number.isSafeInteger(settings.limit) &&
     settings.limit >= 0 &&
+    validAiMatchLimit(settings.aiMatchLimit) &&
     betaTimerKeys.every(
       (key) => Number.isSafeInteger(settings[key]) && settings[key] > 0,
     ) &&
