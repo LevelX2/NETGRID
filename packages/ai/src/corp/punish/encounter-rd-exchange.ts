@@ -30,7 +30,7 @@ export function encounterRdExchangeSignal(
   )
     return;
   // This card-specific payoff cannot reopen an exact rez rejected by Defense
-  // on reserve grounds. Missing exact evidence is not itself a rejection.
+  // at this window. A missing Defense verdict is not itself a rejection.
   if (
     defenseNeeds.some(
       (need) =>
@@ -38,8 +38,7 @@ export function encounterRdExchangeSignal(
         need.phase === "rez_response" &&
         need.serverId === server.id &&
         need.actionIds?.includes(action.actionId) &&
-        need.rezWindowVerdict === "nonproductive" &&
-        need.rezReserveAssessment?.preservesReserve === false,
+        need.rezWindowVerdict === "nonproductive",
     )
   )
     return;
