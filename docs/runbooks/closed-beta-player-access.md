@@ -75,7 +75,9 @@ entzieht keinen vorhandenen Platz und kein gültiges Angebot. Registrierung,
 Spielzutritt und Start neuer Partien sind getrennt steuerbar. Der Schalter
 „KI gegen KI zulassen“ ist zunächst eingeschaltet. Ausgeschaltet verschwindet die
 Spielart aus dem Startmenü, und der Server lehnt neue Partien, Neuauflagen und
-weitere Serienspiele dieser Art ab. Laufende Partien bleiben fortsetzbar. Auslaufen
+weitere Serienspiele dieser Art ab. Bei gespeicherter Auswahl „KI gegen KI“
+zeigt das Startmenü dann „Mensch gegen KI“ als ausgewählte Spielart.
+Laufende Partien bleiben fortsetzbar. Auslaufen
 bedeutet keine neue Partie, bestehende Partien bleiben fortsetzbar; geschlossen
 sperrt Spielzugang, nicht den Verwaltungszugang. Ankündigungen lösen von sich
 aus weder einen Neustart noch eine Wertung aus.

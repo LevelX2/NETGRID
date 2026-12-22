@@ -4,8 +4,32 @@ import { IntlProvider } from "use-intl/react";
 import { describe, expect, it, vi } from "vitest";
 import de from "../../messages/de.json";
 import { MatchStartChoiceSections } from "./MatchStartChoiceSections";
+import { availablePlayMode, guestMatchSetupSettings } from "./match-setup-form";
+import { deriveMatchStart } from "./match-start";
+import { parseMatchStartSettingsFromStorage } from "./match-start-storage";
 
 describe("match start play modes", () => {
+  it("uses the human side for a saved AI-vs-AI start when the server closes that mode", () => {
+    const stored = guestMatchSetupSettings(
+      parseMatchStartSettingsFromStorage(
+        JSON.stringify({
+          v: 1,
+          playMode: "ai_vs_ai",
+          humanAiSideSelection: "corp",
+        }),
+      ),
+    );
+    expect(availablePlayMode(stored.playMode, true)).toBe("ai_vs_ai");
+    const playMode = availablePlayMode(stored.playMode, false);
+    expect(playMode).toBe("human_vs_ai");
+    expect(deriveMatchStart({ ...stored, playMode }).createRequest).toEqual({
+      playMode: "human_vs_ai",
+      hostSide: "corp",
+      humanSide: "corp",
+    });
+    expect(availablePlayMode("human_vs_human", false)).toBe("human_vs_human");
+  });
+
   it.each([true, false])(
     "offers AI vs AI only while the server allows it (%s)",
     (aiVsAiOpen) => {
