@@ -133,7 +133,6 @@ for (const [locale, width, count] of [
       section,.serverOverviewOpenGames{border:1px solid #536c82;padding:10px;border-radius:8px}
       .playerIdentity{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
       .playerPortrait{display:inline-block;background-size:600% 400%;border-radius:50%}
-      dialog{color:inherit;background:#192934;border:1px solid #536c82;border-radius:6px}
     `,
     });
     await page.addScriptTag({
@@ -181,11 +180,25 @@ for (const [locale, width, count] of [
     }
     await page.locator("#catalog").click();
     const before = await nav.boundingBox();
-    await page.locator(".serverOverviewToggle").click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    const toggle = page.locator(".serverOverviewToggle");
+    const panel = page.getByRole("dialog");
+    await toggle.click();
+    await expect(panel).toBeVisible();
+    // Unlike the row under "Spiele", the panel lists everyone at once.
+    await expect(panel.locator("ul > li")).toHaveCount(count);
+    if (count > 0) {
+      await expect(panel.locator("ul > li").first()).toContainText(
+        `Demo${count}`,
+      );
+      await expect(panel.locator(".serverOverviewSelf")).toHaveCount(1);
+    }
     expect(await nav.boundingBox()).toEqual(before);
+    await toggle.click();
+    await expect(panel).not.toBeVisible();
+    await toggle.click();
+    await expect(panel).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).not.toBeVisible();
+    await expect(panel).not.toBeVisible();
     expect(calls.filter((x) => x === "detail")).toHaveLength(2);
   });
 }
