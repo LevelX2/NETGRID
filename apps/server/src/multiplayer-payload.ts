@@ -93,14 +93,10 @@ export function portraitForSide(
   return { portraitId };
 }
 
-export function buildSidePayload(
+export function visibleEventTail(
   record: StoredMatch,
-  side: Side,
-  deps: SidePayloadBuilderDeps,
-): SidePayload {
-  if (!record.gameState) throw new Error("match_not_active");
-  const opponentSide = opposite(side);
-  const opponentIsAi = deps.isAiSide(opponentSide);
+  project: (event: PublicGameEvent) => PublicGameEvent,
+): PublicGameEvent[] {
   const tail = record.eventLog.slice(-SIDE_PAYLOAD_EVENT_TAIL_LIMIT);
   let prefix = tail[0]?.history?.before;
   if (!prefix) {
@@ -114,13 +110,25 @@ export function buildSidePayload(
     : chronicleTurnContextByEventId(
         tail.map((event) => event.publicPayload), prefix.chronicle,
       );
-  const eventTail = tail
-    .map((event) =>
-      withChronicleTurnContext(
-        redactPublicEventForSide(event.publicPayload, side),
-        chronicleTurnContext[event.eventId],
-      ),
-    );
+  return tail.map((event) =>
+    withChronicleTurnContext(
+      project(event.publicPayload),
+      chronicleTurnContext[event.eventId],
+    ),
+  );
+}
+
+export function buildSidePayload(
+  record: StoredMatch,
+  side: Side,
+  deps: SidePayloadBuilderDeps,
+): SidePayload {
+  if (!record.gameState) throw new Error("match_not_active");
+  const opponentSide = opposite(side);
+  const opponentIsAi = deps.isAiSide(opponentSide);
+  const eventTail = visibleEventTail(record, (event) =>
+    redactPublicEventForSide(event, side),
+  );
   const engineView = getPlayerView(record.gameState, side, { publicEventLimit: 0 });
   const playerView = {
     ...engineView,

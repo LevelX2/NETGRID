@@ -7,6 +7,7 @@
       "on": "Activé",
       "off": "Désactivé",
       "effects": {
+        "selfRegistrationOpen": "Les joueurs peuvent créer un compte depuis la page de connexion si les inscriptions sont ouvertes et que la vérification par e-mail est facultative ou désactivée.",
         "registrationOpen": "Autorise les nouvelles inscriptions sans modifier les comptes existants.",
         "admissionOpen": "Autorise l’attribution de nouvelles places si le mode de maintenance le permet.",
         "newMatchesOpen": "Autorise les nouveaux matchs si le mode de maintenance le permet.",
@@ -52,7 +53,7 @@
     "missing": "Indisponible",
     "utilization": "Utilisation du serveur",
     "serverControls": "Gestion du serveur",
-    "settingsHelp": "Réduire la capacité ne retire aucune place occupée. L’inscription reste sur invitation.",
+    "settingsHelp": "Réduire la capacité ne retire aucune place occupée. Les inscriptions sont indépendantes du nombre de places disponibles.",
     "accessControls": "Accès et fonctionnement",
     "maintenance": "Mode maintenance",
     "timers": "Délais en secondes",
@@ -70,6 +71,7 @@
     "waitingMinutes": "{minutes, plural, one {# minute} other {# minutes}}",
     "settings": {
       "limit": "Places de jeu",
+      "selfRegistrationOpen": "Autoriser les inscriptions sans invitation",
       "registrationOpen": "Autoriser les inscriptions",
       "admissionOpen": "Autoriser l’accès au jeu",
       "newMatchesOpen": "Autoriser les nouvelles parties",
@@ -3375,6 +3377,19 @@
       "hashMismatch": "inadéquation"
     }
   },
+  "Spectate": {
+    "live": "En direct",
+    "subtitle": "Spectateur",
+    "noMatch": "Aucune partie sélectionnée.",
+    "loading": "Chargement de la partie …",
+    "unavailable": "Cette partie n’est plus en cours ou n’est pas publique.",
+    "connectionLost": "Connexion interrompue. La vue se recharge automatiquement …",
+    "ended": "La partie est terminée.",
+    "handCount": "Main : {count} sur {limit}",
+    "openReplay": "Voir le replay",
+    "closedHands": "Vous voyez ce que voient les deux joueurs. Les mains et les cartes face cachée restent secrètes.",
+    "openHands": "IA contre IA : vous voyez la main du camp sélectionné."
+  },
   "Chronicle": {
     "panel": {
       "title": "Chronique de la partie",
@@ -3684,6 +3699,7 @@
       "unknown": "dégâts"
     },
     "outcome": {
+      "flatlineObserved": "La Corpo gagne en flatlinant le Runner.",
       "flatlineLost": "Vous avez perdu la partie par flatline.",
       "flatlineWon": "Vous avez gagné la partie en flatlinant le Runner."
     },

@@ -7,6 +7,7 @@
       "on": "Ein",
       "off": "Aus",
       "effects": {
+        "selfRegistrationOpen": "Spieler können sich direkt auf der Anmeldeseite registrieren. Dafür muss die Registrierung erlaubt sein und die E-Mail-Bestätigung darf keine Pflicht sein.",
         "registrationOpen": "Erlaubt neue Registrierungen. Bestehende Konten bleiben unverändert.",
         "admissionOpen": "Erlaubt die Vergabe neuer Spielplätze, sofern der Wartungsmodus sie zulässt.",
         "newMatchesOpen": "Erlaubt den Beginn neuer Partien, sofern der Wartungsmodus ihn zulässt.",
@@ -52,7 +53,7 @@
     "missing": "Nicht verfügbar",
     "utilization": "Serverauslastung",
     "serverControls": "Serversteuerung",
-    "settingsHelp": "Eine niedrigere Kapazität entzieht bereits vergebenen Plätzen nicht ihren Zugang. Die Registrierung bleibt einladungsgebunden.",
+    "settingsHelp": "Eine niedrigere Kapazität entzieht bereits vergebenen Plätzen nicht ihren Zugang. Die Registrierung ist unabhängig von der Anzahl freier Plätze.",
     "accessControls": "Zutritt und Betrieb",
     "maintenance": "Wartungsmodus",
     "timers": "Fristen in Sekunden",
@@ -70,6 +71,7 @@
     "waitingMinutes": "{minutes, plural, one {# Minute} other {# Minuten}}",
     "settings": {
       "limit": "Spielerplätze",
+      "selfRegistrationOpen": "Registrierung ohne Einladung erlauben",
       "registrationOpen": "Registrierung zulassen",
       "admissionOpen": "Spielzutritt zulassen",
       "newMatchesOpen": "Neue Partien zulassen",
@@ -3375,6 +3377,19 @@
       "hashMismatch": "abweichend"
     }
   },
+  "Spectate": {
+    "live": "Live",
+    "subtitle": "Zuschauen",
+    "noMatch": "Kein Spiel ausgewählt.",
+    "loading": "Spiel wird geladen …",
+    "unavailable": "Dieses Spiel läuft nicht mehr oder ist nicht öffentlich.",
+    "connectionLost": "Verbindung unterbrochen. Die Ansicht wird automatisch erneut geladen …",
+    "ended": "Das Spiel ist beendet.",
+    "handCount": "Hand: {count} von {limit}",
+    "openReplay": "Replay ansehen",
+    "closedHands": "Du siehst, was beide Spieler sehen. Handkarten und verdeckte Karten bleiben geheim.",
+    "openHands": "KI gegen KI: Du siehst die Handkarten der gewählten Seite."
+  },
   "Chronicle": {
     "panel": {
       "title": "Spielchronik",
@@ -3684,6 +3699,7 @@
       "unknown": "Schaden"
     },
     "outcome": {
+      "flatlineObserved": "Die Korp gewinnt durch Flatline des Runners.",
       "flatlineLost": "Du hast das Spiel durch Flatline verloren.",
       "flatlineWon": "Du hast das Spiel durch Flatline des Runners gewonnen."
     },

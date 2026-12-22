@@ -23,6 +23,10 @@
   pointer-events: none;
 }
 
+.app > .runTimelineOverlay:not(.custom) {
+  top: calc(var(--match-chrome-bottom) + 10px);
+}
+
 .runTimeline.overlay {
   width: 100%;
   max-width: 100%;

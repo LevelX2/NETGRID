@@ -350,6 +350,7 @@ export type RateLimitCategory =
   | "create_match"
   | "token_probe"
   | "account_email"
+  | "account_register"
   | "account_read"
   | "lifecycle"
   | "ai_advance"
@@ -417,6 +418,7 @@ export function createRateLimiter(
       {
         create_match: { limit: 2, windowMs: 60_000 },
         token_probe: { limit: 2, windowMs: 60_000 },
+        account_register: { limit: 2, windowMs: 60_000 },
         account_email: { limit: 2, windowMs: 60_000 },
         account_read: { limit: 2, windowMs: 60_000 },
         lifecycle: { limit: 2, windowMs: 60_000 },
@@ -432,6 +434,7 @@ export function createRateLimiter(
       limit: profile === "private_internet" ? 20 : 200,
       windowMs: 60_000,
     },
+    account_register: { limit: 5, windowMs: 10 * 60_000 },
     account_email: { limit: 10, windowMs: 60_000 },
     token_probe: {
       limit: profile === "private_internet" ? 60 : 300,
@@ -644,6 +647,7 @@ function emptyRules(): Record<RateLimitCategory, undefined> {
     create_match: undefined,
     token_probe: undefined,
     account_email: undefined,
+    account_register: undefined,
     account_read: undefined,
     lifecycle: undefined,
     ai_advance: undefined,

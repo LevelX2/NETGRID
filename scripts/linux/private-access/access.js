@@ -22,6 +22,27 @@ const messages = {
     "Activez JavaScript pour vous connecter.",
   ],
   login: ["Anmelden", "Sign in", "Se connecter"],
+  register: ["Registrieren", "Register", "S’inscrire"],
+  recoveryHint: [
+    "Unter „Sicherheit“ kannst du später eine E-Mail-Adresse bestätigen, um dein Passwort selbst zurückzusetzen.",
+    "You can verify an email address later under Security to reset your own password.",
+    "Vous pourrez confirmer une adresse e-mail dans Sécurité pour réinitialiser votre mot de passe.",
+  ],
+  closed: [
+    "Die Registrierung ist derzeit geschlossen.",
+    "Registration is currently closed.",
+    "Les inscriptions sont actuellement fermées.",
+  ],
+  nameTaken: [
+    "Dieser Anmeldename ist schon vergeben.",
+    "That username is taken.",
+    "Ce nom d’utilisateur est déjà pris.",
+  ],
+  displayTaken: [
+    "Dieser Anzeigename ist schon vergeben.",
+    "That display name is taken.",
+    "Ce nom affiché est déjà pris.",
+  ],
   invite: ["Einladung einlösen", "Accept invitation", "Accepter l’invitation"],
   verify: [
     "E-Mail-Adresse bestätigen",
@@ -68,9 +89,9 @@ const messages = {
   ],
   displayName: ["Anzeigename", "Display name", "Nom affiché"],
   displayHint: [
-    "Diesen Namen sehen die anderen Spieler.",
-    "Other players see this name.",
-    "Les autres joueurs verront ce nom.",
+    "Andere Spieler sehen diesen Namen. Wähle 2 bis 12 Buchstaben oder Ziffern und beginne mit einem Buchstaben.",
+    "Other players see this name. Use 2 to 12 letters or digits, starting with a letter.",
+    "Les autres joueurs verront ce nom. Utilisez 2 à 12 lettres ou chiffres en commençant par une lettre.",
   ],
   inviteCode: ["Einladungscode", "Invitation code", "Code d’invitation"],
   verifyCode: ["Bestätigungscode", "Verification code", "Code de vérification"],
@@ -268,6 +289,7 @@ const buttons = document.querySelectorAll("nav button");
 const validToken = /^[A-Za-z0-9_-]{43}$/;
 let mode;
 let emailMode;
+let selfRegistrationOpen = false;
 const language = byId("language");
 const accessLocales = ["de", "en", "fr"];
 let locale = "de";
@@ -291,7 +313,8 @@ function renderLabels() {
   for (const element of document.querySelectorAll("[data-text]"))
     element.textContent = t(element.dataset.text);
   const optional = mode === "verify" && emailMode === "optional";
-  const signup = mode === "invite" || mode === "activate";
+  const signup =
+    mode === "invite" || mode === "activate" || mode === "register";
   const request = mode === "forgot" || mode === "verify";
   byId("title").textContent = t(optional ? "invite" : mode || "login");
   submit.textContent = t(
@@ -300,7 +323,7 @@ function renderLabels() {
         ? email.value.trim()
           ? "sendVerification"
           : "skipEmail"
-        : signup
+        : signup && mode !== "register"
           ? "activateAccount"
           : request
             ? "send"
@@ -387,8 +410,10 @@ function select(next, token = "", skipEmail = false) {
   setStatus();
   const loggingIn = mode === "login";
   const request = mode === "verify" || mode === "forgot";
-  const signup = mode === "invite" || mode === "activate";
-  const needsCode = mode !== "forgot" && !loggingIn;
+  const signup =
+    mode === "invite" || mode === "activate" || mode === "register";
+  const needsCode = mode !== "forgot" && mode !== "register" && !loggingIn;
+  byId("recoveryHint").hidden = mode !== "register" || emailMode !== "optional";
   byId("loginField").hidden = login.disabled = !loggingIn && !signup;
   byId("nameHint").hidden = !signup;
   byId("displayField").hidden = displayName.disabled = !signup;
@@ -409,6 +434,7 @@ function select(next, token = "", skipEmail = false) {
     const target = button.dataset.mode;
     button.hidden =
       target === mode ||
+      (target === "register" && (!selfRegistrationOpen || !loggingIn)) ||
       (target === "verify" &&
         !(mode === "invite" && emailMode === "optional")) ||
       (target === "forgot" && !enabled) ||
@@ -427,6 +453,7 @@ for (const button of buttons)
     );
 async function start() {
   busy(true);
+  selfRegistrationOpen = false;
   const query = new URLSearchParams(location.hash.slice(1) || location.search);
   const key = ["verify", "recover", "invite", "reset"].find((k) =>
     query.has(k),
@@ -439,11 +466,14 @@ async function start() {
       signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) throw Error("policy_unavailable");
-    emailMode = (await response.json()).accountEmailMode;
+    const policy = await response.json();
+    emailMode = policy.accountEmailMode;
     if (!["off", "optional", "required"].includes(emailMode))
       throw Error("invalid_email_mode");
     if ((key === "verify" || key === "recover") && emailMode === "off")
       throw Error("email_unavailable");
+    selfRegistrationOpen =
+      policy.selfRegistrationOpen === true && emailMode !== "required";
     select(
       key === "verify" ? "activate" : key || "login",
       key ? query.get(key) : "",
@@ -496,6 +526,7 @@ form.onsubmit = async (event) => {
   };
   const [route, data] = {
     login: ["login", credentials],
+    register: ["register", credentials],
     invite: ["invites/" + token + "/accept", credentials],
     reset: ["resets/" + token + "/accept", { newPassword: password.value }],
     verify: ["email/verify", { token, email: email.value.trim() }],
@@ -533,11 +564,24 @@ form.onsubmit = async (event) => {
       location.replace("/");
       return;
     }
-    if (response.status === 400 && (mode === "invite" || mode === "activate")) {
+    if (response.status === 409 && mode === "register") {
       const { error } = await response.json();
       setStatus(
+        error?.code === "beta_registration_closed" ? "closed" : "unavailable",
+      );
+      return;
+    }
+    if (response.status === 400 && !displayName.disabled) {
+      const { error } = await response.json();
+      if (error?.code === "display_name_unavailable") {
+        setStatus("displayTaken");
+        return;
+      }
+      setStatus(
         error?.code === "login_name_unavailable"
-          ? "taken"
+          ? mode === "register"
+            ? "nameTaken"
+            : "taken"
           : error?.code === "login_name_invalid"
             ? "invalidLogin"
             : error?.code === "display_name_invalid"

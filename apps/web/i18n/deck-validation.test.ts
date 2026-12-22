@@ -31,11 +31,7 @@ describe("localized structured deck validation", () => {
         const params = Object.fromEntries(
           parameters.map((name) => [
             name,
-            name === "cardId"
-              ? 123
-              : name === "status"
-                ? "deck_legal"
-                : 7,
+            name === "cardId" ? 123 : name === "status" ? "deck_legal" : 7,
           ]),
         );
         const validation: DeckValidationResult = {
@@ -53,15 +49,13 @@ describe("localized structured deck validation", () => {
           ],
         };
         const before = JSON.stringify(validation);
-        const [message] = localizedDeckValidationIssues(
-          JSON.parse(before),
-          translate,
-        );
+        const input = JSON.parse(before) as DeckValidationResult;
+        const [message] = localizedDeckValidationIssues(input, translate);
         expect(message).not.toContain("RAW_DIAGNOSTIC");
         expect(message).not.toContain("{");
         for (const value of Object.values(params))
           expect(message).toContain(String(value));
-        expect(JSON.stringify(validation)).toBe(before);
+        expect(JSON.stringify(input)).toBe(before);
       }
     },
   );
@@ -130,10 +124,21 @@ describe("localized structured deck validation", () => {
       "Zu viele Agenda-Punkte: 22. Bei 45 Karten sind 20–21 erlaubt.",
       "Das Runner-Deck enthält Agenda-Punkte.",
     ]);
-    validation.issues[0]!.code = "agenda_points_too_low";
-    expect(localizedDeckValidationIssues(validation, translate)[0]).toContain(
-      "Zu wenige Agenda-Punkte",
-    );
+    const belowMinimum: DeckValidationResult = {
+      ...validation,
+      agendaPoints: 19,
+      warnings: [],
+      issues: [
+        {
+          code: "agenda_points_too_low",
+          severity: "error",
+          params: { actual: 19, cards: 45, minimum: 20, maximum: 21 },
+        },
+      ],
+    };
+    expect(localizedDeckValidationIssues(belowMinimum, translate)).toEqual([
+      "Zu wenige Agenda-Punkte: 19. Bei 45 Karten sind 20–21 erforderlich.",
+    ]);
   });
   it.each([
     "missing_issues",

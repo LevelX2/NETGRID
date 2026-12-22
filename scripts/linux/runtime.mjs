@@ -135,6 +135,7 @@ export function configuration(role, env) {
       }
     }
     for (const key of [
+      "NETGRID_AI_WORKERS",
       "NETGRID_ACCOUNT_EMAIL",
       "NETGRID_SMTP_HOST",
       "NETGRID_SMTP_PORT",

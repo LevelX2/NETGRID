@@ -90,6 +90,7 @@ type CardDetailsById = Parameters<typeof enrichVisibleCard>[1];
 
 export function RunTimelineOverlay({
   inline = false,
+  portal = true,
   view,
   legalActions,
   runActions,
@@ -102,6 +103,7 @@ export function RunTimelineOverlay({
   onCorpRunAutoPassEnabled,
 }: {
   inline?: boolean;
+  portal?: boolean;
   view: PlayerView;
   legalActions: LegalAction[];
   runActions: LegalAction[];
@@ -646,7 +648,7 @@ export function RunTimelineOverlay({
   );
 
   if (typeof document === "undefined") return null;
-  return inline ? overlay : createPortal(overlay, document.body);
+  return inline || !portal ? overlay : createPortal(overlay, document.body);
 }
 
 const RUN_PHASE_OPPORTUNITY_META: Record<

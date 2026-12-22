@@ -39,6 +39,7 @@ import {
   type ChronicleEventProjectionPlan,
   type ChronicleItem,
   type ChronicleTranslate,
+  type ChronicleViewer,
 } from "./chronicle";
 import { coalesceAiPumpPresentationEvents } from "./model/ai-pump-presentation";
 import { coalesceForcedRezTargetPresentationEvents } from "./model/forced-rez-presentation";
@@ -347,7 +348,7 @@ export function ChroniclePanel({
 }: {
   events: PublicGameEvent[];
   turnContextEvents?: PublicGameEvent[];
-  side: Side;
+  side: ChronicleViewer;
   cardDetailsById: Record<string, CatalogCardDetail>;
   cardDetailRequests?: ChronicleCardDetailRequests;
   cardPresentationsById?: PublicCardPresentationsById;
@@ -637,7 +638,7 @@ function chronicleRunServerId(event: PublicGameEvent): string | null {
 
 function chronicleEntriesWithRunGroups(
   events: PublicGameEvent[],
-  side: Side,
+  side: ChronicleViewer,
   contextByEventId: Record<MatchEventId, Omit<ChronicleContext, "side">>,
   cardDetailsById: Record<string, CatalogCardDetail>,
   projectionSuppressedEventIds: ReadonlySet<MatchEventId>,

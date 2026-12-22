@@ -132,11 +132,13 @@ AI konfiguriert ist. Dabei gilt:
   wiederhergestellten residenten Portfolio neu.
 - Standardpayloads bleiben side-gefiltert.
 
-Der HTTP-Server lässt produktive KI-Entscheidungen in einem Pool mit bis zu
-zwei Worker-Threads berechnen. Beim Serverstart lädt der erste Worker die
-KI-Runtime und bestätigt vor dem Öffnen des HTTP-Ports seine Bereitschaft.
-Der zweite Worker startet bei parallelem Bedarf. Im Quellbetrieb lädt der
-Worker direkt den Entscheidungseinstieg.
+Der HTTP-Server bestimmt die [Größe des KI-Pools](../../../apps/server/src/ai-worker-config.ts)
+einmal beim Start aus CPU- und Speicherbudget oder `NETGRID_AI_WORKERS`.
+Der erste Worker lädt die KI-Runtime und bestätigt vor dem Öffnen des
+HTTP-Ports seine Bereitschaft. Weitere Worker starten nur bei parallelem
+Bedarf. Unter Linux erhöht jeder KI-Thread seinen eigenen Nice-Wert um fünf
+(bis höchstens 19). Der Hauptthread behält seine Priorität.
+Im Quellbetrieb lädt der Worker direkt den Entscheidungseinstieg.
 
 Jede Entscheidung besteht aus zwei getrennten Aufträgen. Der Eingabeauftrag
 gehört zum Server. Er erhält eine Kopie des für die Partie gesperrten

@@ -19,10 +19,25 @@ const standardDeck: StandardDeck = {
 };
 
 describe("standard deck table preview", () => {
-  it("creates a deterministic, detached editable draft without making it personal", () => {
-    const preview = editableStandardDeckPreview(standardDeck);
+  it("reopens the selected standard deck without keeping changes from the discarded draft", () => {
+    const selected = structuredClone(standardDeck);
+    const sameNameOtherDeck: StandardDeck = {
+      ...selected,
+      standardDeckId: "standard_runner_other",
+      cards: [{ cardId: 9142, quantity: 1 }],
+    };
+    const draft = editableStandardDeckPreview(selected);
 
-    expect(preview).toMatchObject({
+    // Probe accidental data aliasing, not a permission to edit cards in the UI.
+    draft.cards[0]!.quantity = 1;
+    draft.cards.push({ cardId: 9142, quantity: 1 });
+
+    expect(selected.cards).toEqual([{ cardId: 9141, quantity: 3 }]);
+    expect(editableStandardDeckPreview(sameNameOtherDeck)).toMatchObject({
+      deckId: "standard-preview:standard_runner_other",
+      cards: [{ cardId: 9142, quantity: 1 }],
+    });
+    expect(editableStandardDeckPreview(selected)).toMatchObject({
       deckId: "standard-preview:standard_runner_preview",
       deckVersion: "1.0.0",
       name: "Ghost Circuit",
@@ -30,8 +45,5 @@ describe("standard deck table preview", () => {
       validationStatus: "valid",
       cards: [{ cardId: 9141, quantity: 3 }],
     });
-    expect(preview.createdAt).toBe("1970-01-01T00:00:00.000Z");
-    expect(preview.cards).not.toBe(standardDeck.cards);
-    expect(preview.cards[0]).not.toBe(standardDeck.cards[0]);
   });
 });

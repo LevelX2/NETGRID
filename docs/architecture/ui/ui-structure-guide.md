@@ -566,6 +566,14 @@ Bestätigung. Der Rig-Knopf springt zu den installierten Runnerkarten.
 Die Chronik enthält die Kartenvorschau. Replay und KI gegen KI erhalten
 keine private Leiste.
 
+Beim Zuschauen (`features/spectate/`) gilt der eigene Spieltisch. Die Ansicht
+liest dieselben Einstellungen wie das Spiel, darunter Spielerleisten,
+Handposition, Aktionsfenster, Fortanordnung, Kartengrößen, Chronikbreite und
+abgetrennte Fenster. Sie setzt den Tisch aus denselben Bausteinen zusammen
+(`GameScreen`, `BoardField`, `MatchPanels`). Verdeckte Hände erscheinen nur
+als Anzahl. Die Chronik kennt dafür den Betrachter `observer` und schreibt
+durchgehend in der dritten Person.
+
 ## Spielbare Handkarten
 
 Unter Optionen → Darstellung steuert „Spielbare Handkarten hervorheben“ einen
@@ -1217,6 +1225,12 @@ den Spielflächen an. Passt er unter dem Link nicht vollständig ins Fenster,
 öffnet er sich darüber oder seitlich. Die Chronik misst nach dem Laden des
 Bildes und bei Größenänderungen erneut. Zu hohe Kartenbilder verkleinert
 sie proportional, lange Textinhalte lassen sich im Tooltip scrollen.
+Die isolierte Firefox-Regression `tests/e2e/chronicle-tooltip-interactions.spec.ts`
+prüft die echten Chronik- und Replay-Komponenten mit Hover, Wechsel in den
+Tooltip, Tastaturfokus und Blur, Lade-/Fehlerzuständen sowie einem separaten
+Auslöserdokument. Redigierte Identitäten öffnen auch mit vorhandenen
+Katalogdetails keine Vorschau. Die Bildgrößen- und Randfälle prüft ergänzend
+`tests/e2e/card-tooltip-scale.spec.ts`.
 
 Der Deckeditor rendert Karten-Tooltips über ein Portal auf `document.body`,
 damit Stapel und scrollende Listen sie nicht verdecken. Doppelklick oder
