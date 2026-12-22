@@ -3377,6 +3377,19 @@
       "hashMismatch": "inadéquation"
     }
   },
+  "Spectate": {
+    "live": "En direct",
+    "subtitle": "Spectateur",
+    "noMatch": "Aucune partie sélectionnée.",
+    "loading": "Chargement de la partie …",
+    "unavailable": "Cette partie n’est plus en cours ou n’est pas publique.",
+    "connectionLost": "Connexion interrompue. La vue se recharge automatiquement …",
+    "ended": "La partie est terminée.",
+    "handCount": "Main : {count} sur {limit}",
+    "openReplay": "Voir le replay",
+    "closedHands": "Vous voyez ce que voient les deux joueurs. Les mains et les cartes face cachée restent secrètes.",
+    "openHands": "IA contre IA : vous voyez la main du camp sélectionné."
+  },
   "Chronicle": {
     "panel": {
       "title": "Chronique de la partie",
@@ -3686,6 +3699,7 @@
       "unknown": "dégâts"
     },
     "outcome": {
+      "flatlineObserved": "La Corpo gagne en flatlinant le Runner.",
       "flatlineLost": "Vous avez perdu la partie par flatline.",
       "flatlineWon": "Vous avez gagné la partie en flatlinant le Runner."
     },

@@ -1,12 +1,12 @@
 import type {
   PublicGameEvent,
   PublicResolvedGameEffect,
-  Side,
 } from "@netgrid/shared";
 import type {
   ChronicleTranslate,
   ChronicleItem,
   ChronicleCategory,
+  ChronicleViewer,
 } from "./types";
 import {
   type PublicCardPresentationsById,
@@ -30,7 +30,7 @@ import { chronicleServerLabel as semanticServerLabel } from "./chronicle-public-
 export function formatSemanticChronicleEffect(
   event: PublicGameEvent,
   effect: PublicResolvedGameEffect,
-  side: Side,
+  side: ChronicleViewer,
   translate: ChronicleTranslate,
   cardPresentationsById?: PublicCardPresentationsById,
 ): ChronicleItem {

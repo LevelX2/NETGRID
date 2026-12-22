@@ -1,7 +1,16 @@
 import type { ApiChronicleDeltaMessage, ApiSidePayload } from "./api-contracts";
+import type { PublicGameEvent } from "./events";
 import type { MatchEventId, StateHash } from "./identifiers";
 
 export const SIDE_PAYLOAD_EVENT_TAIL_LIMIT = 80;
+
+/** Different histories can reach the same state and event id after an undo. */
+export function spectatorEventCursor(
+  historyRevision: number,
+  event: Pick<PublicGameEvent, "eventId" | "stateHashAfter"> | undefined,
+): string {
+  return event ? `${historyRevision}.${event.eventId}.${event.stateHashAfter}` : "";
+}
 
 export type MatchChronicleCursor = Pick<
   ApiSidePayload,

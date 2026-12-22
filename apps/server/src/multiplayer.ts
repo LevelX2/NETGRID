@@ -140,6 +140,7 @@ import {
   type ApiPublicMatchListEntry,
   type ApiAccountActiveMatch,
   type ApiReplayAnalysisFrame,
+  type ApiSpectatorView,
   type AiDecision,
   type AiDifficulty,
   type AiDecisionDebug,
@@ -191,14 +192,16 @@ import {
 } from "./internet-hardening";
 import {
   buildSidePayload,
+  visibleEventTail,
   allowsMatchChat,
   playerSlotForSession,
   portraitForSide,
 } from "./multiplayer-payload";
 import {
-  buildSpectatorProjectionV1,
-  type SpectatorProjectionV1,
-} from "./spectator-projection";
+  buildOpenHandPlayerViews,
+  buildSpectatorPlayerViews,
+  spectatorEvent,
+} from "./spectator-view";
 import { chronicleTurnNumberForEvent } from "./chronicle-turn-context";
 import {
   publicEventHistorySummary,
@@ -526,6 +529,8 @@ export type StoredMatch = {
   eventLog: EventRecord[];
   actionReceipts: ActionReceipt[];
   undoSnapshots: UndoSnapshot[];
+  /** Identifies the current branch even when an undo is followed by identical state. */
+  spectatorHistoryRevision?: number;
   stateSnapshots: StateSnapshot[];
   aiDecisionTraces?: AiDecisionTraceRecord[];
   /**
@@ -5548,10 +5553,16 @@ export class MultiplayerService {
   async loadPublicSpectatorView(
     matchId: string,
   ): Promise<
-    | { ok: true; spectator: SpectatorProjectionV1 }
+    | { ok: true; status: "active"; view: ApiSpectatorView }
+    | { ok: true; status: "ended" }
     | { ok: false; error: SafeErrorPayload }
   > {
-    const record = await this.mustLoad(matchId);
+    // A spectator needs the current state and the visible event tail only.
+    const record = this.storage.loadForConnection
+      ? await this.storage.loadForConnection(matchId)
+      : await this.mustLoad(matchId, { includeStateSnapshots: false });
+    if (record?.match.isPublic && isTerminalStatus(record.match.status))
+      return { ok: true, status: "ended" };
     if (
       !record ||
       !record.match.isPublic ||
@@ -5566,13 +5577,30 @@ export class MultiplayerService {
         ),
       };
     }
+    const openHands = record.match.mode === "ai_vs_ai";
+    const participantNames: ApiSpectatorView["participantNames"] = {};
+    for (const side of ["runner", "corp"] as const) {
+      const name = this.safeDisplayNameFor(record, side);
+      if (name) participantNames[side] = name;
+    }
     return {
       ok: true,
-      spectator: buildSpectatorProjectionV1(record, {
-        kind: "public_live_v1",
-        eventCursor: record.gameState.stateVersion,
-        maxEvents: 40,
-      }),
+      status: "active",
+      view: {
+        matchId,
+        mode: record.match.mode,
+        stateVersion: record.gameState.stateVersion,
+        openHands,
+        historyRevision: record.spectatorHistoryRevision ?? 0,
+        participantNames,
+        aiSides: (["runner", "corp"] as const).filter((side) =>
+          this.isAiSide(record, side),
+        ),
+        playerViews: openHands
+          ? buildOpenHandPlayerViews(record.gameState)
+          : buildSpectatorPlayerViews(record.gameState),
+        publicEvents: visibleEventTail(record, spectatorEvent),
+      },
     };
   }
 
@@ -6675,6 +6703,7 @@ export class MultiplayerService {
     );
     advanceCardOrders(record, snapshot.gameState);
     this.diagnosticCaptures.clearMatch(record.match.matchId);
+    record.spectatorHistoryRevision = (record.spectatorHistoryRevision ?? 0) + 1;
     record.gameState = { ...clone(snapshot.gameState), eventLog };
     // A rewind deliberately invalidates the state-bound plan authority. A
     // later decision may rebuild it, but must never reuse a future portfolio.

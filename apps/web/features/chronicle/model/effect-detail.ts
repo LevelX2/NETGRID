@@ -14,13 +14,16 @@ import { chronicleServerLabel } from "./chronicle-public-location";
 import {
   type PublicGameEvent,
   type PublicResolvedGameEffect,
-  type Side,
 } from "@netgrid/shared";
 import {
   type PublicCardPresentationsById,
   publicCardTitle,
 } from "../../cards/public-card-presentation";
-import { type ChronicleItem, type ChronicleTranslate } from "./types";
+import {
+  type ChronicleItem,
+  type ChronicleTranslate,
+  type ChronicleViewer,
+} from "./types";
 import {
   firstDefinitionId,
   firstString,
@@ -33,7 +36,7 @@ export function chronicleEffectDetail(
   event: PublicGameEvent,
   effect: PublicResolvedGameEffect,
   base: ChronicleItem,
-  side: Side,
+  side: ChronicleViewer,
   t: ChronicleTranslate,
   catalog?: PublicCardPresentationsById,
 ): Partial<ChronicleItem> | undefined {

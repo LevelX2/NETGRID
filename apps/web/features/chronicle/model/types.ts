@@ -22,8 +22,11 @@ export type ChronicleVisibility = "public" | "side" | "redacted" | "system";
 
 export type ChronicleIcon = "discard";
 
+/** An observer belongs to neither side and is never addressed as "you". */
+export type ChronicleViewer = Side | "observer";
+
 export type ChronicleContext = {
-  side: Side;
+  side: ChronicleViewer;
   translate?: ChronicleTranslate;
   cardPresentationsById?: PublicCardPresentationsById;
   cardTitle?: string | null;

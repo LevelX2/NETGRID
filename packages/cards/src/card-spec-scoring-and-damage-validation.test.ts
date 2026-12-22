@@ -11,6 +11,10 @@ import { cardSpec as syntheticIntelligence } from "./specs/repeat-intrusion-patt
 const SCORE_PATH = "$cardSpec.engine.scoreRestriction";
 const SCORE_REASON = "requires a Corp agenda and a supported score restriction";
 
+function cloneSyntheticIntelligence(): CardSpec {
+  return JSON.parse(JSON.stringify(syntheticIntelligence)) as CardSpec;
+}
+
 function expectContractError(
   spec: CardSpec,
   path: string,
@@ -42,7 +46,7 @@ describe("score restrictions and printed damage contracts", () => {
   ])(
     "rejects an unsupported score restriction: $restriction",
     ({ restriction, reason }) => {
-      const spec = structuredClone(syntheticIntelligence) as CardSpec;
+      const spec = cloneSyntheticIntelligence();
       Object.assign(spec.engine, { scoreRestriction: restriction });
       expectContractError(spec, SCORE_PATH, reason);
     },
@@ -53,7 +57,7 @@ describe("score restrictions and printed damage contracts", () => {
     { field: "capabilityKey", value: capabilityKey("score_restriction_test") },
     { field: "addressability", value: ["action"] },
   ])("rejects $field on the static scoring rule", ({ field, value }) => {
-    const spec = structuredClone(syntheticIntelligence) as CardSpec;
+    const spec = cloneSyntheticIntelligence();
     Object.assign(spec.engine.scoreRestriction!, { [field]: value });
     expectContractError(
       spec,
@@ -67,7 +71,7 @@ describe("score restrictions and printed damage contracts", () => {
     { side: "runner", cardType: "agenda" },
     { side: "corp", cardType: "asset" },
   ])("rejects score restrictions outside Corp agendas: %j", (identity) => {
-    const spec = structuredClone(syntheticIntelligence) as CardSpec;
+    const spec = cloneSyntheticIntelligence();
     Object.assign(spec.identity, identity);
     expectContractError(spec, SCORE_PATH, SCORE_REASON);
   });
