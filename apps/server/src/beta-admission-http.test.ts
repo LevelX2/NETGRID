@@ -267,6 +267,90 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
     }
   });
 
+  it("opens beta registration only for players and queues them at capacity", async () => {
+    const f = await fixture();
+    const policy = async () =>
+      (await fetch(f.base + "/api/account/access-policy")).json();
+    const configure = (settings: object, actor = f.admin) =>
+      f.call("/api/account/beta/admin", actor, {
+        action: "configure",
+        settings,
+      });
+    const register = (name = "Newcomer", source = origin) =>
+      fetch(f.base + "/api/account/register", {
+        method: "POST",
+        headers: { origin: source, "content-type": "application/json" },
+        body: JSON.stringify({
+          loginName: name,
+          displayName: name,
+          password,
+          role: "admin",
+          priority: true,
+          email: "unverified@example.org",
+        }),
+      });
+    try {
+      expect(await policy()).toMatchObject({ selfRegistrationOpen: false });
+      expect((await register()).status).toBe(409);
+      expect(
+        (await configure({ selfRegistrationOpen: true }, f.profiles[0]!))
+          .status,
+      ).toBe(403);
+      expect(
+        (await configure({ selfRegistrationOpen: true, limit: 1 })).ok,
+      ).toBe(true);
+      expect(await policy()).toMatchObject({ selfRegistrationOpen: true });
+      expect(
+        (await register("Newcomer", "https://foreign.example")).status,
+      ).toBe(403);
+      await f.action(0, { action: "join" });
+      const response = await register();
+      expect(response.status).toBe(201);
+      const { account, csrfToken } = await response.json();
+      expect(account).toMatchObject({ loginName: "Newcomer", role: "user" });
+      const headers = {
+        origin,
+        "content-type": "application/json",
+        cookie: response.headers.get("set-cookie")!.split(";")[0]!,
+        "x-netgrid-csrf": csrfToken,
+      };
+      const join = await fetch(f.base + "/api/account/beta", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          action: "join",
+          connectionId: "new-player-connection",
+        }),
+      });
+      expect(await join.json()).toMatchObject({
+        state: "waiting",
+        position: 1,
+      });
+      expect((await register()).status).toBe(400);
+      for (let n = 0; n < 3; n++) expect((await register()).status).toBe(400);
+      const blocked = await register("Another");
+      expect(blocked.status).toBe(429);
+      expect(Number(blocked.headers.get("retry-after"))).toBeGreaterThan(0);
+      expect((await configure({ registrationOpen: false })).ok).toBe(true);
+      expect(await policy()).toMatchObject({ selfRegistrationOpen: false });
+      expect((await register("Another")).status).toBe(409);
+      expect(
+        (
+          await configure({
+            registrationOpen: true,
+            selfRegistrationOpen: false,
+          })
+        ).ok,
+      ).toBe(true);
+      expect((await register("Another")).status).toBe(409);
+      expect(
+        (await fetch(f.base + "/api/account/session", { headers })).ok,
+      ).toBe(true);
+    } finally {
+      await f.handle.close();
+    }
+  });
+
   it("allows login but only 20 players; reserves one exclusive offer at a time", async () => {
     const f = await fixture();
     try {

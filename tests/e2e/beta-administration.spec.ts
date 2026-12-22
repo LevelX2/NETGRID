@@ -51,6 +51,7 @@ function fixture(): BetaAdminSnapshot {
     settings: {
       limit: 20,
       registrationOpen: true,
+      selfRegistrationOpen: false,
       admissionOpen: true,
       newMatchesOpen: true,
       aiVsAiOpen: true,
@@ -194,13 +195,19 @@ for (const [locale, messages, width] of [
       const aiSwitch = page.getByLabel(t.settings.aiVsAiOpen, { exact: true });
       await expect(aiSwitch).toBeChecked();
       await aiSwitch.uncheck();
+      const signup = page.getByLabel(t.settings.selfRegistrationOpen, {
+        exact: true,
+      });
+      await expect(signup).not.toBeChecked();
+      await signup.check();
       await page.getByRole("button", { name: t.saveSettings }).click();
       await expect(page.getByText(t.messages.saved)).toBeVisible();
       expect(writes.at(-1)).toEqual({
         action: "configure",
-        settings: { limit: 21, aiVsAiOpen: false },
+        settings: { limit: 21, aiVsAiOpen: false, selfRegistrationOpen: true },
       });
       await expect(aiSwitch).not.toBeChecked();
+      await expect(signup).toBeChecked();
       await page.getByLabel(t.announcement.text).fill("Private fixture notice");
       await page.getByLabel(t.announcement.important).check();
       await page.getByRole("button", { name: t.announcement.save }).click();

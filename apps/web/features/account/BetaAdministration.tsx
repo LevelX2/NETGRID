@@ -36,6 +36,7 @@ import {
 
 const switchKeys = [
   "registrationOpen",
+  "selfRegistrationOpen",
   "admissionOpen",
   "newMatchesOpen",
   "aiVsAiOpen",

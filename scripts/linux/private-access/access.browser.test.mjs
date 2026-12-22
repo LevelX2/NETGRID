@@ -37,6 +37,7 @@ test("all login-page text keys exist and all messages have three translations", 
 
 test("muted Chromium: locale, persistence, real form and synthetic account responses", async (t) => {
   let policy = "optional";
+  let selfRegistrationOpen = false;
   let status = 200;
   let errorCode;
   const calls = [];
@@ -77,7 +78,9 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
         .writeHead(policy === "broken" ? 503 : 200, {
           "content-type": "application/json",
         })
-        .end(JSON.stringify({ accountEmailMode: policy }));
+        .end(
+          JSON.stringify({ accountEmailMode: policy, selfRegistrationOpen }),
+        );
     } else if (req.method === "POST" && target.startsWith("/api/account/")) {
       let body = "";
       for await (const chunk of req) body += chunk;
@@ -236,6 +239,48 @@ test("muted Chromium: locale, persistence, real form and synthetic account respo
     await page.locator("#status").textContent(),
     "Password changed. You can now sign in.",
   );
+  const register = page.locator('[data-mode="register"]');
+  assert.equal(await register.isVisible(), false);
+  selfRegistrationOpen = true;
+  await page.goto(origin + "/account-access");
+  await register.click();
+  assert.equal(await heading(page), "Register");
+  assert.equal(await page.locator("#code").isVisible(), false);
+  assert.equal(await page.locator("#email").isVisible(), false);
+  assert.match(await page.locator("#recoveryHint").innerText(), /Security/);
+  await fill(page, "login", "Nova");
+  assert.equal(await page.locator("#displayName").inputValue(), "Nova");
+  await fill(page, "password", "synthetic player passphrase");
+  await fill(page, "repeat", "synthetic player passphrase");
+  status = 400;
+  errorCode = "login_name_unavailable";
+  await page.locator("#submit").click();
+  await page.getByText("That username is taken.", { exact: true }).waitFor();
+  assert.equal(calls.at(-1).target, "/api/account/register");
+  assert.deepEqual(calls.at(-1).data, {
+    loginName: "Nova",
+    displayName: "Nova",
+    password: "synthetic player passphrase",
+  });
+  await page.locator("#language").selectOption("fr");
+  assert.equal(await heading(page), "S’inscrire");
+  status = 409;
+  errorCode = "beta_registration_closed";
+  await page.locator("#submit").click();
+  await page.getByText("Les inscriptions sont actuellement fermées.").waitFor();
+  await page.locator("#language").selectOption("de");
+  assert.equal(await heading(page), "Registrieren");
+  status = 201;
+  errorCode = undefined;
+  await page.locator("#submit").click();
+  await page.waitForURL(origin + "/");
+  await page.locator("#submit:enabled").waitFor();
+  assert.equal(await heading(page), "Anmelden");
+  policy = "required";
+  await page.reload();
+  await page.locator("#submit:enabled").waitFor();
+  assert.equal(await register.isVisible(), false);
+  await page.locator("#language").selectOption("en");
   policy = "broken";
   await page.reload();
   await page
