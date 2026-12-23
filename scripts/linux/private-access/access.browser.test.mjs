@@ -334,6 +334,32 @@ async function exerciseAccess(t, browserType) {
   policy = "required";
   await page.reload();
   await page.locator("#submit:enabled").waitFor();
+  await register.click();
+  assert.equal(await heading(page), "Registrieren");
+  assert.equal(await page.locator("#login").isVisible(), false);
+  assert.equal(await page.locator("#password").isVisible(), false);
+  assert.equal(await page.locator("#code").isVisible(), false);
+  assert.match(
+    await page.locator("#emailHint").innerText(),
+    /Passwort zurücksetzen/,
+  );
+  const before = calls.length;
+  await page.locator("#submit").click();
+  assert.equal(calls.length, before, "an address is mandatory");
+  await fill(page, "email", "nova@example.test");
+  status = 409;
+  errorCode = "beta_registration_closed";
+  await page.locator("#submit").click();
+  await page.getByText("Die Registrierung ist derzeit geschlossen.").waitFor();
+  status = 202;
+  errorCode = undefined;
+  await page.locator("#submit").click();
+  await page.getByRole("button", { name: "Link erneut senden" }).waitFor();
+  assert.equal(calls.at(-1).target, "/api/account/email/verify");
+  assert.deepEqual(calls.at(-1).data, { email: "nova@example.test" });
+  selfRegistrationOpen = false;
+  await page.reload();
+  await page.locator("#submit:enabled").waitFor();
   assert.equal(await register.isVisible(), false);
   await chooseLanguage(page, "en");
   policy = "broken";

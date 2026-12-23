@@ -205,6 +205,53 @@ describe("AccountAuthService", () => {
     }
   });
 
+  it("stores the verified address of a registration without an invitation", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "netgrid-self-registration-"));
+    const service = new AccountAuthService(
+      new SqliteAccountStorage({ dbPath: join(dir, "test.sqlite") }),
+      {
+        tokenSalt: "synthetic-self-registration",
+        passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+      },
+    );
+    try {
+      const tokens: string[] = [];
+      service.enableEmail(async (m) => {
+        if (m.kind === "verify") tokens.push(m.token);
+      });
+      const email = "nova@example.org";
+      await service.email!.registration(undefined, email);
+      const register = (loginName: string, verificationToken?: string) =>
+        service.registerBetaPlayer(
+          {
+            loginName,
+            password: "Eine sichere neue Passphrase",
+            ...(verificationToken ? { verificationToken } : {}),
+          },
+          () => true,
+        );
+      await expect(register("Nova")).rejects.toThrow(
+        "beta_registration_closed",
+      );
+      expect(
+        await service.acceptInvite({
+          inviteToken: "",
+          verificationToken: tokens[0]!,
+          loginName: "Nova",
+          password: "Eine sichere neue Passphrase",
+        }),
+      ).toBeUndefined();
+      const player = await register("Nova", tokens[0]);
+      expect(await service.verifiedEmail(player!.account.accountId)).toBe(
+        email,
+      );
+      expect(await register("Nova2", tokens[0])).toBeUndefined();
+    } finally {
+      service.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
   it("invalidates undelivered proofs and limits retries without spending an invite", async () => {
     let time = Date.now();
     const service = new AccountAuthService(new InMemoryAccountStorage(), {

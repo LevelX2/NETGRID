@@ -17,8 +17,8 @@
       "on": "On",
       "off": "Off",
       "effects": {
-        "selfRegistrationOpen": "Players can register on the sign-in page when registration is open and email verification is not mandatory.",
-        "registrationWithoutEmailOpen": "When off, new players must confirm their email address through a link sent to them. This requires an invitation, so registration without an invitation is not possible. Existing accounts stay unchanged.",
+        "selfRegistrationOpen": "Players can register on the sign-in page. Registration as a whole must be allowed.",
+        "registrationWithoutEmailOpen": "When off, new players must confirm their email address through a link sent to them, with or without an invitation. Each address works for one account and can be used to reset the password. Existing accounts stay unchanged.",
         "registrationOpen": "Allows new registrations without changing existing accounts.",
         "admissionOpen": "Allows new play seats if the maintenance mode permits it.",
         "newMatchesOpen": "Allows new matches if the maintenance mode permits it.",

@@ -17,8 +17,8 @@
       "on": "Activé",
       "off": "Désactivé",
       "effects": {
-        "selfRegistrationOpen": "Les joueurs peuvent créer un compte depuis la page de connexion si les inscriptions sont ouvertes et que la vérification par e-mail est facultative ou désactivée.",
-        "registrationWithoutEmailOpen": "Si ce réglage est désactivé, les nouveaux joueurs doivent confirmer leur adresse e-mail grâce à un lien reçu par e-mail. Une invitation est alors nécessaire et l’inscription sans invitation est impossible. Les comptes existants restent inchangés.",
+        "selfRegistrationOpen": "Les joueurs peuvent créer un compte depuis la page de connexion, à condition que les inscriptions soient autorisées.",
+        "registrationWithoutEmailOpen": "Si ce réglage est désactivé, les nouveaux joueurs doivent confirmer leur adresse e-mail grâce à un lien reçu par e-mail, avec ou sans invitation. Chaque adresse vaut pour un seul compte et permet de réinitialiser le mot de passe. Les comptes existants restent inchangés.",
         "registrationOpen": "Autorise les nouvelles inscriptions sans modifier les comptes existants.",
         "admissionOpen": "Autorise l’attribution de nouvelles places si le mode de maintenance le permet.",
         "newMatchesOpen": "Autorise les nouveaux matchs si le mode de maintenance le permet.",

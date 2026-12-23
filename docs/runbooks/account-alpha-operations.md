@@ -217,8 +217,12 @@ liegt nur sein HMAC-Hash. Ein Reset gilt standardmäßig zwei Stunden.
 - Für `private_internet` mit dem Kontomodus `invite_only` gibt
   `GET /api/account/access-policy` in `selfRegistrationOpen` die wirksame
   Freigabe zurück. Sie erfordert beide Registrierungsschalter und eine
-  aktive Anfragenbegrenzung. Bei `NETGRID_ACCOUNT_EMAIL=required` oder
-  ausgeschalteter Registrierung ohne E-Mail-Adresse sind weiterhin eine Einladung und die bestätigte Adresse nötig.
+  aktive Anfragenbegrenzung. Verlangt `accountEmailMode`
+  den Wert `required`, lehnt `/api/account/register` ab. Stattdessen fordert
+  `POST /api/account/email/verify` ohne `token` einen Bestätigungslink an.
+  Dafür gelten die Versuchsgrenze der Registrierung und höchstens 60 Mails
+  pro Stunde und Serverprozess, danach folgt HTTP 429. Bekannte Adressen
+  erhalten dieselbe Antwort, aber keine Mail.
 - `POST /api/account/register` verlangt eine erlaubte Origin. Im
   Internetbetrieb sind fünf Versuche pro Clientadresse in zehn Minuten
   möglich. Bei HTTP 429 die Wartezeit in `Retry-After` beachten.
@@ -420,10 +424,10 @@ verwenden den lokalen Postfix ohne SMTP-Passwort.
 Im Profil `private_internet` mit `invite_only` wählt der Betreiber mit
 `NETGRID_ACCOUNT_EMAIL` einen der folgenden Modi.
 
-| Wert | Registrierung mit Einladung | Passwort zurücksetzen |
+| Wert | Registrierung | Passwort zurücksetzen |
 | --- | --- | --- |
 | `off` (Standard) | Nur Spielername und Passwort | Über die Administration |
-| `optional` (NETGRID-VPS) | Adresse frei wählbar oder **Ohne E-Mail weiter** | Mit bestätigter Adresse selbst, sonst über die Administration |
+| `optional` (NETGRID-VPS) | Mit Einladung Adresse frei wählbar oder **Ohne E-Mail weiter**, ohne Einladung nur Spielername und Passwort. Per Serversteuerung verpflichtend | Mit bestätigter Adresse selbst, sonst über die Administration |
 | `required` | Bestätigung vor dem Anlegen des Kontos erforderlich | Mit bestätigter Adresse selbst oder über die Administration |
 
 Bei `optional` kann die [Serversteuerung](closed-beta-player-access.md#konten-plätze-und-partien)

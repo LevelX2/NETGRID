@@ -293,6 +293,57 @@ export const setupMessages = {
     "Game server port on 127.0.0.1 [19125]: ",
     "Port du serveur de jeu sur 127.0.0.1 [19125] : ",
   ],
+  askMailHost: [
+    "Mailserver (SMTP) für Bestätigungen und Passwort-Rücksetzung, leer = ohne E-Mail: ",
+    "Mail server (SMTP) for confirmations and password resets, blank = no email: ",
+    "Serveur de messagerie (SMTP) pour les confirmations et les mots de passe oubliés, vide = sans e-mail : ",
+  ],
+  askMailPort: ["SMTP-Port [587]: ", "SMTP port [587]: ", "Port SMTP [587] : "],
+  askMailFrom: [
+    "Absenderadresse: ",
+    "Sender address: ",
+    "Adresse de l’expéditeur : ",
+  ],
+  askMailLogin: [
+    "SMTP-Benutzername, leer = ohne Anmeldung: ",
+    "SMTP username, blank = no authentication: ",
+    "Nom d’utilisateur SMTP, vide = sans authentification : ",
+  ],
+  askMailPassword: [
+    "SMTP-Passwort: ",
+    "SMTP password: ",
+    "Mot de passe SMTP : ",
+  ],
+  mailHost: [
+    "Bitte einen Mailserver wie mail.example.org ohne Port angeben.",
+    "Enter a mail server such as mail.example.org without a port.",
+    "Saisissez un serveur de messagerie comme mail.example.org, sans port.",
+  ],
+  mailPort: [
+    "Bitte einen SMTP-Port von 1 bis 65535 angeben.",
+    "Enter an SMTP port between 1 and 65535.",
+    "Saisissez un port SMTP compris entre 1 et 65535.",
+  ],
+  mailAddress: [
+    "Bitte eine einzelne gültige Absenderadresse angeben.",
+    "Enter a single valid sender address.",
+    "Saisissez une seule adresse d’expéditeur valide.",
+  ],
+  mailLogin: [
+    "SMTP-Benutzername und Passwort nur gemeinsam und ohne Steuerzeichen angeben.",
+    "Enter the SMTP username and password together and without control characters.",
+    "Saisissez ensemble le nom d’utilisateur et le mot de passe SMTP, sans caractères de contrôle.",
+  ],
+  mailOn: [
+    "E-Mail-Versand ist eingerichtet. Einstellungen: {1}. Nach Änderungen sudo systemctl restart {2} ausführen.",
+    "Email delivery is set up. Settings: {1}. After changes, run sudo systemctl restart {2}.",
+    "L’envoi d’e-mails est configuré. Réglages : {1}. Après une modification, exécutez sudo systemctl restart {2}.",
+  ],
+  mailOff: [
+    "E-Mail-Versand ist nicht eingerichtet: Konten laufen ohne E-Mail, Passwörter setzt die Administration zurück. Zum Nachholen {2} stoppen und sudo netgrid setup erneut aufrufen.",
+    "Email delivery is not set up: accounts work without email and administrators reset passwords. To add it later, stop {2} and run sudo netgrid setup again.",
+    "L’envoi d’e-mails n’est pas configuré : les comptes fonctionnent sans e-mail et l’administration réinitialise les mots de passe. Pour l’ajouter, arrêtez {2} et relancez sudo netgrid setup.",
+  ],
   certMissing: [
     "Gültiges Zertifikat samt Schlüssel für {1} fehlt unter {2}. DNS A/AAAA auf diesen Server zeigen lassen, TCP 80/443 freigeben, nginx mit auth_request und das Zertifikat bereitstellen. Danach erneut sudo netgrid setup.",
     "A valid certificate and key for {1} are missing under {2}. Point DNS A/AAAA records to this server, allow TCP 80/443, and provide nginx with auth_request and the certificate. Run sudo netgrid setup again.",
