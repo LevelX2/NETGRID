@@ -38,8 +38,12 @@ Spielerkonto an und meldet es an. Bei optionaler E-Mail kann der Spieler
 später unter **Sicherheit** eine Adresse für die Wiederherstellung bestätigen.
 Siehe [Kontozugang](account-alpha-operations.md#sicherheitsverhalten).
 
-Unter **Rechtliches** veröffentlicht der Admin ein Impressum und
-die Datenschutzerklärung auf Deutsch, Englisch und Französisch als Klartext.
+Unter **Rechtliches** veröffentlicht der Admin ein Impressum sowie
+Datenschutzerklärung und Nutzungsbedingungen auf Deutsch, Englisch und
+Französisch als Klartext. Sind Nutzungsbedingungen hinterlegt, nennt und
+verlinkt sie die Anmeldeseite überall dort, wo ein Konto entsteht. Der Server
+speichert keine Zustimmung je Konto. Bestehende Konten müssen die Betreiber
+selbst informieren.
 Spieler sehen ihre Sprache, ersatzweise eine vorhandene andere Fassung.
 Sie stehen ohne Anmeldung auf der Anmeldeseite, außerdem auf der Warteseite und
 in den Optionen. Zeilen mit `## ` am Anfang werden Überschriften, HTML wird
@@ -49,6 +53,10 @@ Kopie außerhalb des Servers aufbewahren, denn die Spielersicherung enthält sie
 nicht. Siehe [Vorlagen](datenschutz-vorlage.md). **Über NETGRID** steht in jeder
 Betriebsart in den Optionen. Seine Texte liegen in den Sprachdateien und in
 `access.js`. Ein Test hält beide gleich.
+
+Die Liste der **Spielerkonten** zeigt Administratoren die bestätigte
+E-Mail-Adresse und findet Konten auch darüber. Unbestätigte Adressen werden
+nicht gespeichert.
 
 Die Anzahl registrierter Konten ist unabhängig vom Platzlimit.
 Ein eingeloggtes Konto kann einen Platz anfordern. Bei Vollbelegung wird

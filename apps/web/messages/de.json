@@ -3,6 +3,7 @@
     "link": "Über NETGRID",
     "imprint": "Impressum",
     "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
     "close": "Schließen",
     "intro": "NETGRID ist ein inoffizielles, nicht kommerzielles Fanprojekt.",
     "basis": "Es basiert auf Netrunner von Richard Garfield, 1996 bei Wizards of the Coast erschienen und in der Welt von Cyberpunk 2020 (R. Talsorian Games) angesiedelt.",
@@ -19,12 +20,15 @@
   },
   "BetaAdministration": {
     "legalPages": {
-      "title": "Impressum und Datenschutz",
-      "help": "Diese Texte stehen für alle sichtbar auf der Anmeldeseite, der Warteseite und in den Optionen. Spieler sehen die Datenschutzerklärung in ihrer Sprache. Fehlt sie dort, erscheint eine andere vorhandene Fassung. Ohne Text gibt es keinen Link. Eine Zeile, die mit ## beginnt, wird zur Überschrift.",
+      "title": "Rechtliches",
+      "help": "Diese Texte stehen für alle sichtbar auf der Anmeldeseite, der Warteseite und in den Optionen. Spieler sehen Datenschutzerklärung und Nutzungsbedingungen in ihrer Sprache. Fehlt sie dort, erscheint eine andere vorhandene Fassung. Ohne Text gibt es keinen Link. Eine Zeile, die mit ## beginnt, wird zur Überschrift. Sind Nutzungsbedingungen hinterlegt, akzeptieren neue Spieler sie mit dem Anlegen ihres Kontos.",
       "imprint": "Impressum",
       "privacyDe": "Datenschutzerklärung (Deutsch)",
       "privacyEn": "Datenschutzerklärung (Englisch)",
       "privacyFr": "Datenschutzerklärung (Französisch)",
+      "termsDe": "Nutzungsbedingungen (Deutsch)",
+      "termsEn": "Nutzungsbedingungen (Englisch)",
+      "termsFr": "Nutzungsbedingungen (Französisch)",
       "save": "Texte veröffentlichen",
       "saving": "Wird veröffentlicht …",
       "draft": "Es gibt nicht veröffentlichte Änderungen."
@@ -95,6 +99,7 @@
     "retry": "Erneut versuchen",
     "stale": "Die Anzeige ist nicht aktuell. Vor Änderungen bitte neu laden.",
     "missing": "Nicht verfügbar",
+    "noEmail": "Keine hinterlegt",
     "utilization": "Serverauslastung",
     "serverControls": "Serversteuerung",
     "settingsHelp": "Eine niedrigere Kapazität entzieht bereits vergebenen Plätzen nicht ihren Zugang. Die Registrierung ist unabhängig von der Anzahl freier Plätze.",
@@ -173,6 +178,7 @@
     },
     "columns": {
       "account": "Konto",
+      "email": "E-Mail",
       "status": "Status",
       "area": "Bereich",
       "created": "Registriert",

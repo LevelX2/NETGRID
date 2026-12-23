@@ -549,7 +549,7 @@
   align-content: start;
   gap: 6px;
 }
-/* Legal notice across the full row, the three languages side by side. */
+/* Legal notice across the full row, then three languages side by side. */
 .maintenanceLegalText:first-child {
   grid-column: 1 / -1;
 }
@@ -677,7 +677,11 @@
   white-space: normal;
 }
 .maintenanceAccountTable th:first-child {
+  width: 17%;
+}
+.maintenanceAccountTable .betaAdminEmail {
   width: 23%;
+  overflow-wrap: anywhere;
 }
 .maintenanceAccountTable small {
   color: var(--muted);
@@ -754,7 +758,7 @@
   .maintenanceAccountTable tbody :is(th, td) {
     border-bottom: 0;
   }
-  .maintenanceAccountTable tbody th:first-child {
+  .maintenanceAccountTable tbody :is(th:first-child, .betaAdminEmail) {
     width: auto;
     grid-column: 1 / -1;
   }
