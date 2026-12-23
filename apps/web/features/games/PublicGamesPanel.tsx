@@ -31,6 +31,7 @@ import {
   publicMatchTarget,
 } from "../match-start/public-match-navigation";
 import {
+  aiParticipantNames,
   canRejoinPublicMatch,
   type GameKind,
   filterAndSortPublicMatches,
@@ -248,7 +249,16 @@ function PublicGameCard({
   const gamebookTarget = publicGamebookTarget(entry, locale);
   const resultScore = publicMatchResultScore(entry);
   const conclusion = publicMatchConclusion(entry);
-  const participants = publicMatchParticipants(entry);
+  const boardT = useTranslations("Board.page");
+  const aiNames = aiParticipantNames(entry.matchMode, {
+    runner: boardT("runnerAi"),
+    corp: boardT("corpAi"),
+  });
+  const participants = publicMatchParticipants(entry).map((player) => ({
+    ...player,
+    displayName: aiNames[player.side] ?? player.displayName,
+  }));
+  const names = { ...entry.participantNames, ...aiNames };
   const accessT = useTranslations("MatchStart.access");
   const lobbyT = useTranslations("MatchStart.lobby");
   const joinT = useTranslations("MatchStart.join");
@@ -349,7 +359,7 @@ function PublicGameCard({
               </strong>
             ) : (
               <strong>
-                {[entry.participantNames.runner, entry.participantNames.corp]
+                {[names.runner, names.corp]
                   .filter(Boolean)
                   .join(" vs ") || t("participantsPreparing")}
               </strong>

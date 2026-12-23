@@ -19,6 +19,9 @@ const LEGAL_PAGE_LIMITS = {
   privacyDe: 30_000,
   privacyEn: 30_000,
   privacyFr: 30_000,
+  termsDe: 15_000,
+  termsEn: 15_000,
+  termsFr: 15_000,
 } as const;
 export type LegalPages = Record<keyof typeof LEGAL_PAGE_LIMITS, string>;
 
@@ -141,14 +144,17 @@ export class BetaAdministrationStore<Snapshot extends object = object> {
   }
 
   readLegalPages(): LegalPages {
-    return (
-      this.load<LegalPages>("legal_pages_v1") ?? {
-        imprint: "",
-        privacyDe: "",
-        privacyEn: "",
-        privacyFr: "",
-      }
-    );
+    // Texts saved before the terms of use existed lack those entries.
+    return {
+      imprint: "",
+      privacyDe: "",
+      privacyEn: "",
+      privacyFr: "",
+      termsDe: "",
+      termsEn: "",
+      termsFr: "",
+      ...this.load<Partial<LegalPages>>("legal_pages_v1"),
+    };
   }
 
   saveLegalPages(input: Partial<Record<keyof LegalPages, unknown>>): void {
@@ -165,6 +171,9 @@ export class BetaAdministrationStore<Snapshot extends object = object> {
       privacyDe: text("privacyDe"),
       privacyEn: text("privacyEn"),
       privacyFr: text("privacyFr"),
+      termsDe: text("termsDe"),
+      termsEn: text("termsEn"),
+      termsFr: text("termsFr"),
     } satisfies LegalPages);
   }
 

@@ -3750,6 +3750,7 @@ function GamePage({
               accessPanel={<BetaPlayerAccess access={betaAccess} area={betaArea} />}
               seatBlocked={betaAccess.seatBlocked}
               overviewSummary={betaAccess.status?.overviewSummary}
+              matchId={payload?.matchId}
               privateInternetBeta={accountSession.accessPolicy?.betaAdmissionEnabled === true}
               releaseChannel={accountSession.accessPolicy?.releaseChannel}
               appIconSrc={APP_ICON_SRC}

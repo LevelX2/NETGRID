@@ -39,6 +39,7 @@ const areas = [
   "lobby",
   "ai",
   "human",
+  "watching",
 ] as const;
 type Area = (typeof areas)[number];
 function isArea(area: unknown): area is Area {
@@ -260,9 +261,18 @@ export function BetaPlayerAccounts({
     accounts === undefined
       ? (["account", "status", "created", "edit"] as const)
       : compact
-        ? (["account", "status", "area", "activity", "queue", "edit"] as const)
+        ? ([
+            "account",
+            "email",
+            "status",
+            "area",
+            "activity",
+            "queue",
+            "edit",
+          ] as const)
         : ([
             "account",
+            "email",
             "status",
             "area",
             "lastLogin",
@@ -366,6 +376,7 @@ export function BetaPlayerAccounts({
                 <th
                   key={key}
                   scope="col"
+                  className={key === "email" ? "betaAdminEmail" : undefined}
                   role={maintenance ? "columnheader" : undefined}
                 >
                   {t(`columns.${key}`)}
@@ -407,6 +418,12 @@ export function BetaPlayerAccounts({
                         </>
                       )}
                     </th>
+                    {accounts !== undefined && (
+                      <td role={cellRole} className="betaAdminEmail">
+                        {label("email")}
+                        {row.email ?? t("noEmail")}
+                      </td>
+                    )}
                     <td role={cellRole}>
                       {label("status")}
                       {!compact && richRows.has(row.accountId)

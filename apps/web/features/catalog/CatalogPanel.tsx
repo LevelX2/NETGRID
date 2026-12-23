@@ -33,7 +33,7 @@ import {
   CATALOG_RARITY_FILTERS,
   CATALOG_TYPE_FILTER_GROUPS,
   allCatalogProductSets,
-  catalogRarityLabel,
+  isCatalogRarityCode,
   type CatalogProductSetKey,
   type CatalogRarityFilterKey,
   type CatalogProductSetSelection,
@@ -232,10 +232,9 @@ export function CatalogPanel({
         detail ? { [detail.catalogCardId]: detail } : {},
       )
     : null;
-  const detailRarityLabel = detail
-    ? ((locale === "en"
-        ? detail.rarity?.labelEn || detail.rarity?.labelDe
-        : detail.rarity?.labelDe) ?? catalogRarityLabel(detail))
+  const rarityCode = detail?.rarity?.code;
+  const detailRarityLabel = isCatalogRarityCode(rarityCode)
+    ? t(`rarityFilter.${rarityCode}`)
     : null;
   const selectedRarityLabel = t(`rarityFilter.${rarityFilter}`);
   const hasTypeFilter = Object.values(typeFilters).some(

@@ -5,6 +5,7 @@ import type {
   ApiPublicMatchListEntry,
 } from "@netgrid/shared";
 import {
+  aiParticipantNames,
   canRejoinPublicMatch,
   filterAndSortPublicMatches,
   parsePublicGamesSettings,
@@ -17,6 +18,18 @@ import {
   type PublicGamesFilter,
   type PublicGamesViewMode,
 } from "./public-games-model";
+
+describe("AI names in public games and replays", () => {
+  const labels = { runner: "Runner IA", corp: "Corp IA" };
+  it.each([
+    ["human_vs_human", {}],
+    ["human_runner_vs_corp_ai", { corp: "Corp IA" }],
+    ["human_corp_vs_runner_ai", { runner: "Runner IA" }],
+    ["ai_vs_ai", labels],
+  ] as const)("only labels AI seats in %s", (mode, expected) => {
+    expect(aiParticipantNames(mode, labels)).toEqual(expected);
+  });
+});
 
 function entry(
   matchId: string,

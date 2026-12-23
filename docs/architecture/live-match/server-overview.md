@@ -9,7 +9,8 @@ Weitere Einträge lassen sich dort aufklappen. In anderen Ansichten klappt
 die Spielerzahl ein Feld direkt unter dem Knopf auf. Ein zweiter Druck auf
 den Knopf, ein Klick daneben oder Escape schließt es. Es liegt über dem Inhalt
 und verschiebt weder Hauptmenü noch Spielfeld. Das Feld zeigt alle Spieler,
-gruppiert nach Wartenden, Spielenden und übrigen Anwesenden. Liste und Verlauf
+gruppiert nach Wartenden, Spielenden, Zuschauenden und übrigen Anwesenden.
+Liste und Verlauf
 scrollen am Rechner getrennt, auf schmalen Bildschirmen gemeinsam.
 Der Verlauf zeigt zunächst zehn Ereignisse mit Uhrzeit einschließlich Sekunden.
 Ältere Ereignisse werden seitenweise bis zur Grenze von 100 nachgeladen.
@@ -41,7 +42,8 @@ Kopfzeile. Ohne Platz gilt der [Warteraum](../../runbooks/closed-beta-player-acc
   Ereignisse (neueste zuerst) und eine gegebenenfalls aktive Meldung.
   `selfIndex` bezeichnet nur die eigene Zeile dieser Antwort. Bei fehlender
   Zuordnung ist der Wert `null`. Der Name ist kein Identitätsnachweis. Keine
-  Konto-, Sitzungs-, Match- oder Verbindungskennung wird ausgegeben.
+  Konto-, Sitzungs- oder Verbindungskennung wird ausgegeben, Matchkennungen nur
+  für eigene laufende Partien mit [Zuschauern](#zuschauer).
 - Eine Person zählt einmal. Im LAN sind unterschiedliche Gastsitzungen auch
   bei gleichen Namen getrennt; angemeldete Konten und lokale Profile werden
   unabhängig von Tabs und Geräten zusammengefasst. Identität, Name und
@@ -66,6 +68,22 @@ Kopfzeile. Ohne Platz gilt der [Warteraum](../../runbooks/closed-beta-player-acc
   die Übersetzung der Ereignisse und gegebenenfalls des Siegers. Die
   Spielerliste zählt Menschen. Private Übungspartien ändern weder den
   sichtbaren Wartestatus noch den Serververlauf.
+
+## Zuschauer
+
+- Jede Abfrage der Zuschaueransicht hält den Zuschauer 12 Sekunden lang als
+  solchen fest. Eine geschlossene oder verdeckte Ansicht läuft von selbst ab.
+  Der Status „Schaut zu“ steht hinter „Im Spiel“ und „Wartet auf Gegner“ zurück
+  und nennt das angesehene Spiel nicht.
+- Nur Teilnehmende einer Partie erfahren, wer ihr zuschaut. Die Zusammenfassung
+  enthält dafür `spectatorCounts` und die Details `spectators`, jeweils nach
+  Kennung der eigenen laufenden Partien. Die Zeilen selbst sind für alle gleich.
+- Der Client zeigt im Spielerknopf ein Auge mit der Zahl für die Partie auf dem
+  Bildschirm. Im Aufklappfeld stehen diese Zuschauer zuerst unter „Schaut bei
+  dir zu“ und tragen dasselbe Auge. Ohne Zuschauer erscheint nichts.
+- Zuschauer erzeugen keine Ereignisse im Serververlauf. Die Zuschaueransicht
+  weist darauf hin, dass die Spieler sie sehen. Im Backend lautet der Bereich
+  des Kontos „Schaut zu“.
 
 ## Lebenszeichen und Abmeldung
 

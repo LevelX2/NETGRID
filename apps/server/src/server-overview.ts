@@ -5,7 +5,7 @@ export type ServerOverviewPlayer = {
   displayName: string;
   guest: boolean;
   portraitId?: PortraitId;
-  status: "online" | "waiting" | "playing";
+  status: "online" | "waiting" | "playing" | "watching";
 };
 
 export type ServerOverviewAnnouncement = {
@@ -56,6 +56,9 @@ type Match = PublicAi & {
   participants: readonly Pick<Person, "identity" | "displayName">[];
   winner?: string;
 };
+/** Spectators ask every 1.5 seconds, after an error every 5 seconds. */
+const spectatorLeaseMs = 12_000;
+
 type SeenPerson = {
   displayName: string;
   guest: boolean;
@@ -72,6 +75,9 @@ export class ServerOverview {
   private readonly publicMatches = new Map<string, Match>();
   private readonly hiddenMatches = new Set<string>();
   private readonly completed = new Set<string>();
+  /** Spectators of a public match by identity, with the end of their lease. */
+  private readonly spectators = new Map<string, Map<string, number>>();
+  private spectatorKey = "";
   private readonly events: Array<{
     value: ServerOverviewSnapshot["events"][number];
     matchId?: string;
@@ -139,6 +145,23 @@ export class ServerOverview {
   lanHeartbeat(person: Person, browser: string): void {
     this.leaveBrowser(browser, person.identity);
     this.heartbeat(person, browser);
+  }
+
+  /** Called for every spectator request; a closed view expires by itself. */
+  watch(identity: string, matchId: string): void {
+    const seen = this.people.get(identity);
+    if (!seen) return;
+    // Watching is presence too: this view sends no other sign of life in a LAN.
+    seen.connections.set("spectator", this.now() + this.graceMs);
+    let watching = this.spectators.get(matchId);
+    if (!watching) this.spectators.set(matchId, (watching = new Map()));
+    if (!watching.has(identity)) this.playersDirty = true;
+    watching.set(identity, this.now() + spectatorLeaseMs);
+  }
+
+  isWatching(identity: string): boolean {
+    this.sweep();
+    return [...this.spectators.values()].some((row) => row.has(identity));
   }
 
   portraitForPresence(identity: string): PortraitId | undefined {
@@ -352,15 +375,45 @@ export class ServerOverview {
   }
 
   /** Compact status used by presence. Never includes identities or detail rows. */
-  summary() {
+  summary(viewer?: string) {
     this.sweep();
     this.preparePlayers();
+    const watched = this.watchedMatches(viewer);
     return {
       serverTime: this.now(),
       playerCount: this.playerRows.length,
       versions: this.versions(),
       announcement: this.announcement ? { ...this.announcement } : null,
+      // Only for the viewer's own matches; other spectators stay unassigned.
+      ...(watched.length
+        ? {
+            spectatorCounts: Object.fromEntries(
+              watched.map(([matchId, rows]) => [matchId, rows.length]),
+            ),
+          }
+        : {}),
     };
+  }
+
+  /** The viewer's own running matches with the player rows watching each. */
+  private watchedMatches(viewer: string | undefined): [string, number[]][] {
+    if (viewer === undefined) return [];
+    return [...this.spectators].flatMap(([matchId, watching]) => {
+      const match = this.publicMatches.get(matchId);
+      if (!match?.participants.some(({ identity }) => identity === viewer))
+        return [];
+      const rows = [...watching.keys()].flatMap((identity) => {
+        const row = this.viewerIndex.get(identity);
+        return row === undefined || this.participates(match, identity)
+          ? []
+          : [row];
+      });
+      return rows.length ? [[matchId, rows] as [string, number[]]] : [];
+    });
+  }
+
+  private participates(match: Match, identity: string): boolean {
+    return match.participants.some((person) => person.identity === identity);
   }
 
   details(
@@ -373,7 +426,7 @@ export class ServerOverview {
       olderThan?: number | undefined;
     } = {},
   ) {
-    const summary = this.summary();
+    const summary = this.summary(viewer);
     const sameEpoch = previous.epoch === this.epoch;
     const players =
       !sameEpoch || previous.players !== this.playersVersion
@@ -433,6 +486,7 @@ export class ServerOverview {
       ...summary,
       ...players,
       selfIndex: this.viewerIndex.get(viewer ?? "") ?? null,
+      spectators: Object.fromEntries(this.watchedMatches(viewer)),
       ...(history ? { history: structuredClone(history) } : {}),
     };
   }
@@ -474,12 +528,16 @@ export class ServerOverview {
     if (!this.playersDirty) return;
     this.playersDirty = false;
     this.computations.players++;
-    const statuses = new Map<string, "waiting" | "playing">();
+    const statuses = new Map<string, "waiting" | "playing" | "watching">();
+    for (const watching of this.spectators.values())
+      for (const identity of watching.keys())
+        statuses.set(identity, "watching");
     for (const match of this.publicMatches.values()) {
       if (this.hiddenMatches.has(match.matchId)) continue;
       for (const { identity } of match.participants) {
         if (match.status === "active") statuses.set(identity, "playing");
-        else if (!statuses.has(identity)) statuses.set(identity, "waiting");
+        else if (statuses.get(identity) !== "playing")
+          statuses.set(identity, "waiting");
       }
     }
     const index = new Map<string, number>();
@@ -495,8 +553,19 @@ export class ServerOverview {
         };
       },
     );
-    if (JSON.stringify(this.playerRows) !== JSON.stringify(rows))
+    // Moving from one match to another changes no row, but who watches whom.
+    const spectatorKey = JSON.stringify(
+      [...this.spectators].map(([matchId, watching]) => [
+        matchId,
+        [...watching.keys()],
+      ]),
+    );
+    if (
+      this.spectatorKey !== spectatorKey ||
+      JSON.stringify(this.playerRows) !== JSON.stringify(rows)
+    )
       this.playersVersion++;
+    this.spectatorKey = spectatorKey;
     this.viewerIndex = index;
     this.playerRows = rows;
   }
@@ -508,6 +577,14 @@ export class ServerOverview {
         if (expires <= now) seen.connections.delete(connectionId);
       }
       if (seen.connections.size === 0) this.remove(id);
+    }
+    for (const [matchId, watching] of this.spectators) {
+      for (const [identity, expires] of watching)
+        if (expires <= now || !this.people.has(identity)) {
+          watching.delete(identity);
+          this.playersDirty = true;
+        }
+      if (watching.size === 0) this.spectators.delete(matchId);
     }
     if (
       this.announcement?.deadlineAt != null &&

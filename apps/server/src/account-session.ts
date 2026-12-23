@@ -214,6 +214,8 @@ export type BetaAdministrationAccount = Pick<
   AccountRecord,
   "accountId" | "loginName" | "displayName" | "status" | "role" | "createdAt"
 > & {
+  /** The verified address, the only kind that is stored. */
+  email: string | null;
   lastLoginAt: string | null;
   sessionStartedAt: string | null;
 };
@@ -407,6 +409,9 @@ export class InMemoryAccountStorage implements AccountStorage {
           status,
           role,
           createdAt,
+          email:
+            [...this.emails].find(([, owner]) => owner === accountId)?.[0] ??
+            null,
           lastLoginAt: last(() => true),
           sessionStartedAt:
             status === "active"
@@ -1214,7 +1219,10 @@ export class SqliteAccountStorage implements AccountStorage {
         .prepare(
           `
         SELECT a.account_id, a.login_name, a.display_name, a.status, a.role,
-          a.created_at, MAX(s.created_at) AS last_login_at,
+          a.created_at,
+          (SELECT e.email FROM account_verified_emails e
+            WHERE e.account_id=a.account_id) AS email,
+          MAX(s.created_at) AS last_login_at,
           MAX(CASE WHEN a.status='active' AND s.revoked_at IS NULL
             AND s.expires_at > ? AND s.credential_version=a.credential_version
             THEN s.created_at ELSE NULL END) AS session_started_at
@@ -1232,6 +1240,7 @@ export class SqliteAccountStorage implements AccountStorage {
         | "role"
         | "created_at"
       > & {
+        email: string | null;
         last_login_at: string | null;
         session_started_at: string | null;
       })[];
@@ -1242,6 +1251,7 @@ export class SqliteAccountStorage implements AccountStorage {
         status: row.status,
         role: row.role,
         createdAt: row.created_at,
+        email: row.email,
         lastLoginAt: row.last_login_at,
         sessionStartedAt: row.session_started_at,
       }));
