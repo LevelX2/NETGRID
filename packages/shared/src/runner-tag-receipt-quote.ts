@@ -46,6 +46,13 @@ export function runnerTagReceiptRigBinding(
                           stateVersion: d.creditPool.runStartQuote.stateVersion,
                           assumption: d.creditPool.runStartQuote.assumption,
                           amount: d.creditPool.runStartQuote.amount,
+                          ...(d.creditPool.runStartQuote.assumption ===
+                          "next_run_starts_with_accumulating_source_active"
+                            ? {
+                                creditGain:
+                                  d.creditPool.runStartQuote.creditGain,
+                              }
+                            : {}),
                         },
                       }
                     : {}),

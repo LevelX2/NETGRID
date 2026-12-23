@@ -776,12 +776,12 @@ function restrictedPoolCounterDisplays(
   // An exhausted installed renewable pool still has public capacity and usage
   // restrictions. Losing that metadata would make next-turn quotes treat the
   // source as absent. Uninstalled cards and consumable pools stay unchanged.
+  const runStartQuote = quoteRunStartHostedCredits(state, id);
   if (
     amount <= 0 &&
-    !(instance.zone.zone === "rig" && restrictedSource?.refresh)
+    !(instance.zone.zone === "rig" && (restrictedSource?.refresh || runStartQuote))
   )
     return undefined;
-  const runStartQuote = quoteRunStartHostedCredits(state, id);
   const traceCounterAsset =
     implementation?.remainingReplacementLongtail?.kind ===
     "trace_bit_counter_pool_asset";

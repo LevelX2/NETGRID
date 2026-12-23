@@ -233,7 +233,8 @@ export type RunnerHandDevelopmentEvaluation = {
       | "normal_maintenance_discount"
       | "program_install_discount"
       | "access_trash_discount"
-      | "runner_installation_reward";
+      | "runner_installation_reward"
+      | "run_access";
     actionId: string;
     receiverCardIds: string[];
     priorityClass: "P4" | "P5";
@@ -249,6 +250,29 @@ export type RunnerHandDevelopmentEvaluation = {
   evidence: string[];
 };
 
+/** Run-owner assessments of one current invocation on a paid native board. */
+export type RunnerDevelopmentRunAccessServices = {
+  routes: readonly {
+    actionId: string;
+    targetServerId: "hq" | "rd";
+    crew: boolean;
+  }[];
+  assess: (
+    input: AiDecisionInput,
+    route: { actionId: string; targetServerId: "hq" | "rd" },
+  ) =>
+    | {
+        actionId: string;
+        stateVersion: number;
+        targetServerId: "hq" | "rd";
+        reachable: boolean;
+        admitted: boolean;
+        score: number;
+        crew?: { extraAccess: number; soloTrashes: number };
+      }
+    | undefined;
+};
+
 export type EvaluateRunnerHandDevelopmentParams = {
   input: AiDecisionInput;
   /** Re-evaluate one actual Engine installation variant in the current choice. */
@@ -257,5 +281,6 @@ export type EvaluateRunnerHandDevelopmentParams = {
   strategicIntent?: RunnerStrategicIntentProfile;
   deckCapabilities?: DeckCapabilityProfile;
   actionCandidates?: readonly ActionSemanticCandidate[];
+  runAccessInstallations?: RunnerDevelopmentRunAccessServices;
   rigDemandProjection?: RunnerRigDemandProjection;
 };

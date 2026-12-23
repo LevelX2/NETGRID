@@ -50,9 +50,14 @@ export type RunStartCreditPoolQuote = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   stateVersion: number;
-  assumption: "next_run_starts_with_source_active";
   amount: number;
-};
+} & (
+  | { assumption: "next_run_starts_with_source_active" }
+  | {
+      assumption: "next_run_starts_with_accumulating_source_active";
+      creditGain: number;
+    }
+);
 
 export type CounterCreditPool = {
   kind: CounterCreditPoolKind;

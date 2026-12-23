@@ -356,13 +356,23 @@ LegalAction an den bestehenden Leave-Lifecycle- und Schadensowner weiter.
 `CounterCreditPool.runStartQuote` ist eine bedingte Nachherquote für eine
 bereits installierte Quelle außerhalb eines laufenden Runs. Sie verwendet
 denselben Ladungsowner auf einer isolierten Counterkopie und bindet Instanz,
-Definition, StateVersion und die ausdrückliche Annahme
-`next_run_starts_with_source_active`. Sie ist kein aktueller Vorrat und
-keine Nachherquote einer noch ausstehenden Installation. Im aktiven Run
-gelten ausschließlich die tatsächlich verbleibenden Counter; die Quelle
-lädt innerhalb dieses Runs nicht erneut. Unbekannte oder inaktive Quellen
-liefern keine solche Quote. Der KI-DTO prüft Quellen-, Versions- und
-Kapazitätsbindung; der gemeinsame Runbudgetowner übernimmt diese Fakten.
+Definition und StateVersion. Der Auffüllmodus bindet zusätzlich die Kapazität
+und die ausdrückliche Annahme `next_run_starts_with_source_active`.
+Für eine Quelle ohne Kapazität, Auffüllung und Runendverfall erfasst
+`next_run_starts_with_accumulating_source_active` stattdessen den separaten
+`creditGain`: Nachherbetrag gleich aktuelle Counter plus tatsächlicher
+Runstart-Zuwachs. Der Owner unterstützt dafür ausschließlich unbedingte
+quellenlokale `add_hosted_credits`-Effekte und führt dasselbe native
+Additionsprimitiv auf der isolierten Counterkopie aus. Eine erschöpfte
+installierte Quelle bleibt mit dieser Quote sichtbar.
+
+Die Quote ist kein aktueller Vorrat und keine Nachherquote einer noch
+ausstehenden Installation. Im aktiven Run gelten ausschließlich die
+tatsächlich verbleibenden Counter; die Quelle lädt innerhalb dieses Runs
+nicht erneut. Unbekannte oder inaktive Quellen
+liefern keine solche Quote. Der KI-DTO prüft Quellen-, Versions- sowie je nach
+Variante Kapazitäts- oder Zuwachsbindung; der gemeinsame Runbudgetowner
+übernimmt diese Fakten ohne doppelte Ladung.
 Die gemeinsame Tag-/Rigbindung erhält Verfall und vollständige Runstart-Quote.
 Die eng begrenzte statische Wartungseintrittsquote unterstützt diese
 Runstart-Ladung noch nicht und meldet dafür ausdrücklich

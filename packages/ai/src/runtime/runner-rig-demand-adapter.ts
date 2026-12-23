@@ -12,6 +12,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "./ai-decision-input";
 import type { RunnerStrategicIntentProfile } from "../runner-strategic-intent";
 import {
   runnerRestrictedRunCreditProfile,
+  runnerRestrictedRunCreditRegenerationAmount,
   type RunnerRestrictedRunCreditUse,
 } from "./runner-canonical-card-facts";
 import {
@@ -334,7 +335,7 @@ function restrictedRunCreditSupportDemands(
                   memoryMode: card.type === "program" ? "general" : "none",
                   memoryUnits,
                   evidenceCodes: [
-                    `runner_rig_restricted_run_credit_capacity:${profile.capacity}`,
+                    `runner_rig_restricted_run_credit_regeneration:${runnerRestrictedRunCreditRegenerationAmount(profile)}`,
                     `runner_rig_restricted_run_credit_use:${use}`,
                   ],
                 },
@@ -342,7 +343,7 @@ function restrictedRunCreditSupportDemands(
               binding,
               evidenceCodes: [
                 `runner_rig_restricted_run_credit_parent:${parentDemand.demandId}`,
-                `runner_rig_restricted_run_credit_capacity:${profile.capacity}`,
+                `runner_rig_restricted_run_credit_regeneration:${runnerRestrictedRunCreditRegenerationAmount(profile)}`,
                 `runner_rig_restricted_run_credit_use:${use}`,
               ],
             },

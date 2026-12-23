@@ -2942,6 +2942,35 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+`hand-development/run-access-installation.ts` bewertet eingeschränkte
+Brechercreditquellen und Cyberpunk-Crew als Vorbereitung eines aktuell
+angebotenen Zugriffs. Voraussetzung ist die vollständige, versionsgebundene
+native Installationsquote mit tatsächlich bezahltem Nachherbrett. Handkarte,
+Credits, MU und verbleibende Aktionen werden gemeinsam berücksichtigt. Eine
+Quelle muss den konkreten Pfad öffnen oder dessen bezahlten Zugriffswert
+verbessern; liquide Credits ersetzen keine erforderlichen Tarnungscredits.
+Eine Crewinstallation muss den tatsächlichen Mehrfachzugriff oder Solo-Trash
+des angebotenen Hits gegenüber dem bisherigen Brett verbessern. Ein Unique-
+Ersatz erhält keinen Bonus für ein zusätzliches Mitglied.
+
+Die Runtime injiziert dafür
+`run-analysis/runner-development-run-access.ts` über die kleine Schnittstelle
+`RunnerDevelopmentRunAccessServices`. Der Adapter verwendet die bereits
+vorliegenden Runprojektionen und den bestehenden Runbewerter einschließlich
+Reserve, Finanzierung und Central-Zugriffstakt. Development importiert weder
+den Runbewerter noch Central-Signale direkt. Nur ein zugelassener Nachherpfad
+mit genügend Restaktionen, verbleibender Mindestreserve und positivem
+Grenzwert nach Installationskosten begründet einen gebundenen P4-Aufbaukopf.
+Nach dessen nativer Ausführung entscheidet Central anhand frischer Angebote
+über den Run; die Vorbereitung verspricht weder eine zukünftige Aktion noch
+einen Zugriff.
+
+`hand-development/stealth-breach.native.test.ts` prüft freie KI-Auswahl,
+bezahlte Installation, Umleiter-Pump und -Bruch mit Ablenkung, F&E-Hit und
+Mehrfachzugriff sowie Cop-Aufbau vor einem HQ-Hit einschließlich Ownership
+und Replay. Gegenfälle erhalten den Verzicht bei unzureichender Reserve,
+verrauschendem Empfänger und Crew ohne passenden Hit-Zuwachs.
+
 Die Vorbereitung einer wiederholbaren Einkommensquelle darf den aktuellen
 Handpuffer nur vorübergehend beanspruchen, wenn eine freie Ziehaktion und
 der Wiederaufbau der Creditreserve in den Restzug passen. Eine akute

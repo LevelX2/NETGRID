@@ -32,15 +32,19 @@ function sanitizeRunStartCreditPoolQuote(
     !isCardDefinitionId(quote.sourceDefinitionId) ||
     !isNonNegativeSafeInteger(quote.stateVersion) ||
     !isNonNegativeSafeInteger(quote.amount) ||
-    quote.assumption !== "next_run_starts_with_source_active"
+    (quote.assumption !== "next_run_starts_with_source_active" &&
+      (quote.assumption !== "next_run_starts_with_accumulating_source_active" ||
+        !isNonNegativeSafeInteger(quote.creditGain)))
   )
     throw new Error("runner_run_start_credit_quote_invalid");
   return {
     sourceCardInstanceId: quote.sourceCardInstanceId,
     sourceDefinitionId: quote.sourceDefinitionId,
     stateVersion: quote.stateVersion,
-    assumption: quote.assumption,
     amount: quote.amount,
+    ...(quote.assumption === "next_run_starts_with_accumulating_source_active"
+      ? { assumption: quote.assumption, creditGain: quote.creditGain }
+      : { assumption: quote.assumption }),
   };
 }
 
