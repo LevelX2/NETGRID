@@ -362,8 +362,11 @@ async function exerciseAccess(t, browserType) {
     privacyDe: "",
     privacyEn: "",
     privacyFr: "",
+    termsDe: "",
+    termsEn: "",
+    termsFr: "",
   };
-  const infoButton = (name) => page.locator(`[data-info="${name}"]`);
+  const infoButton = (name) => page.locator(`footer [data-info="${name}"]`);
   assert.equal(await infoButton("imprint").isVisible(), false);
   await page.reload();
   await page.locator("#submit:enabled").waitFor();
@@ -392,6 +395,36 @@ async function exerciseAccess(t, browserType) {
     assert.equal(await page.locator("#infoBody").getAttribute("lang"), lang);
     await page.locator("#infoClose").click();
   }
+  // Terms are linked in the footer and named wherever an account is created.
+  assert.equal(await infoButton("terms").isVisible(), false);
+  const acceptTerms = page.locator("#acceptTerms");
+  legalPages = { ...legalPages, termsDe: "## Haftung\nBeispieltext" };
+  for (const [language, text] of [
+    ["en", "By creating your account, you accept the Terms of use."],
+    [
+      "fr",
+      "En créant votre compte, vous acceptez les Conditions d’utilisation.",
+    ],
+    [
+      "de",
+      "Mit dem Anlegen des Kontos akzeptierst du die Nutzungsbedingungen.",
+    ],
+  ]) {
+    await page.goto(origin + "/account-access");
+    await page.locator("#submit:enabled").waitFor();
+    assert.equal(await acceptTerms.isVisible(), false);
+    assert.equal(await infoButton("terms").isVisible(), true);
+    await page.goto(origin + "/#verify=" + "v".repeat(43));
+    await page.locator("#submit:enabled").waitFor();
+    await chooseLanguage(page, language);
+    assert.equal(await acceptTerms.innerText(), text);
+    await acceptTerms.locator("button").click();
+    assert.equal(await page.locator("#infoBody h3").textContent(), "Haftung");
+    assert.equal(await page.locator("#infoBody").getAttribute("lang"), "de");
+    await page.locator("#infoClose").click();
+  }
+  await page.goto(origin + "/account-access");
+  await page.locator("#submit:enabled").waitFor();
   await infoButton("about").click();
   assert.match(
     await page.locator("#aboutText").innerText(),

@@ -17,6 +17,7 @@ export function enabledMaintenanceSections(
     status: true,
     capacity: beta,
     controls: beta,
+    legal: beta,
     announcements: local ? capabilities?.publicOverviewEnabled === true : beta,
     accounts: true,
     invitations:
@@ -42,6 +43,7 @@ export function maintenanceSectionForPath(
       return "status";
     case "capacity":
     case "controls":
+    case "legal":
     case "announcements":
     case "accounts":
     case "invitations":

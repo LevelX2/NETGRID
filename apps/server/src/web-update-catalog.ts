@@ -425,19 +425,17 @@ export class WebUpdateCatalog {
         );
       else {
         const zip = join(folder, "artifact.zip");
-        await writeUpdateFile(response, zip, bound);
+        // The network transfer is the slow part, so it carries the progress.
+        // The archive is slightly larger than the package inside it.
+        await writeUpdateFile(response, zip, bound, undefined, (size) =>
+          progress(Math.min(size, item.pkg.size)),
+        );
         const entry = artifactEntry(zip, item.pkg.filename, {
           [item.pkg.filename]: item.pkg.size,
         });
         try {
           await Promise.all([
-            writeUpdateFile(
-              entry.stream,
-              file,
-              item.pkg.size,
-              item.pkg,
-              progress,
-            ),
+            writeUpdateFile(entry.stream, file, item.pkg.size, item.pkg),
             entry.disposition,
           ]);
         } finally {
