@@ -37,6 +37,10 @@ das Advisory prüfen und die Installation mit `--frozen-lockfile` bestätigen.
 gleichzeitig funktionieren nicht: Solange das Default Setup aktiv ist, weist
 GitHub die Ergebnisse des Workflows zurück.
 
+Der Scan läuft bei Pull Requests und einmal pro Nacht auf `main`, nicht bei
+jedem Push. NETGRID CI enthält ihn nicht. Vor einem Release den Workflow
+`CodeQL` bei Bedarf von Hand auf `main` starten.
+
 Der Checkout lässt Bilder, `data/`, `docs/` und die KI-Fixtures weg.
 `.github/codeql/codeql-config.yml` nimmt außerdem Testcode von der Analyse
 aus. Neue Ausschlüsse nur für Code ergänzen, der weder ausgeliefert noch auf
@@ -60,6 +64,11 @@ bleiben unverändert. Bei einem neuen Timeout zuerst zwischen dem einzelnen
 Vitest-Test und dem gesamten GitHub-Job unterscheiden. Bleibt ein Test auch
 isoliert langsam, seinen Aufbau und seine Laufzeit messen, bevor Zeitlimits
 geändert werden. Anweisungen zur gezielten Ausführung stehen weiter unten.
+
+Kartenbilder lädt der CI-Checkout nur dort, wo Prüfungen sie lesen: die
+Web-Tests und die Manifestprüfung im Job `Static checks and contracts`. Liest
+ein Test eines anderen Jobs künftig ein Bild, die Ausschlüsse in `ci.yml`
+anpassen.
 
 ## Browser-Testaufbau
 
