@@ -57,11 +57,28 @@ export type RunnerRestrictedRunCreditUse =
   | "using_icebreaker_during_run_non_noisy"
   | "using_killer_during_run";
 
-export type RunnerRestrictedRunCreditProfile = Readonly<{
-  capacity: number;
-  uses: readonly RunnerRestrictedRunCreditUse[];
-  refreshTiming: "start_of_runner_turn" | "run_start";
-}>;
+export type RunnerRestrictedRunCreditProfile =
+  | Readonly<{
+      kind: "refill";
+      capacity: number;
+      uses: readonly RunnerRestrictedRunCreditUse[];
+      refreshTiming: "start_of_runner_turn" | "run_start";
+    }>
+  | Readonly<{
+      kind: "accumulating";
+      initialCredits: number;
+      runStartCreditGain: number;
+      uses: readonly RunnerRestrictedRunCreditUse[];
+    }>;
+
+/** A bounded renewal benefit, never general cash or a future payment quote. */
+export function runnerRestrictedRunCreditRegenerationAmount(
+  profile: RunnerRestrictedRunCreditProfile,
+): number {
+  return profile.kind === "refill"
+    ? profile.capacity
+    : profile.runStartCreditGain;
+}
 
 export type RunnerNoRunRecurringEconomyProfile = Readonly<{
   installCost: number;
@@ -159,31 +176,80 @@ export function runnerRestrictedRunCreditProfile(
 export function runnerRestrictedRunCreditProfileFromPlanningCard(
   card: RunnerPlanningCard | undefined,
 ): RunnerRestrictedRunCreditProfile | undefined {
-  const planning = card;
-  if (planning?.side !== "runner") return undefined;
-  const source = planning.engine.restrictedHostedCreditSource;
+  if (card?.side !== "runner") return undefined;
+  const source = card.engine.restrictedHostedCreditSource;
   if (
     !source ||
-    !positiveSafeInteger(source.capacity) ||
-    !source.refresh ||
     source.requireHostedBreakerForIcebreakerUse === true ||
     source.requireSelfBreakerForIcebreakerUse === true
-  ) {
+  )
     return undefined;
+  const uses = [...new Set(source.usableFor)]
+    .filter(
+      (use): use is RunnerRestrictedRunCreditUse =>
+        use === "using_icebreaker_during_run" ||
+        use === "using_icebreaker_during_run_non_noisy" ||
+        use === "using_killer_during_run",
+    )
+    .sort();
+  if (uses.length === 0) return undefined;
+  if (source.refresh && positiveSafeInteger(source.capacity)) {
+    return {
+      kind: "refill",
+      capacity: source.capacity,
+      uses,
+      refreshTiming: source.refresh.timing,
+    };
   }
-  const uses = [...new Set(source.usableFor)].filter(
-    (use): use is RunnerRestrictedRunCreditUse =>
-      use === "using_icebreaker_during_run" ||
-      use === "using_icebreaker_during_run_non_noisy" ||
-      use === "using_killer_during_run",
+  if (
+    source.refresh ||
+    source.capacity !== undefined ||
+    source.availability !== "runner_installed" ||
+    source.onEmpty !== "retain"
+  )
+    return undefined;
+  const install = card.engine.lifecycle?.on_install ?? [];
+  const runStart = card.engine.lifecycle?.on_runner_run_start ?? [];
+  // Conditional or mixed triggers are not an unconditional regeneration source.
+  if (
+    !runStart.length ||
+    runStart.some(
+      (ability) =>
+        Object.keys(ability).some((key) => key !== "effects") ||
+        !ability.effects.length ||
+        ability.effects.some(
+          (effect) =>
+            effect.kind !== "add_hosted_credits" ||
+            effect.target !== "source" ||
+            !positiveSafeInteger(effect.amount),
+        ),
+    ) ||
+    install.some(
+      (effect) =>
+        effect.kind !== "add_hosted_credits" ||
+        effect.target !== "source" ||
+        !positiveSafeInteger(effect.amount),
+    )
+  )
+    return undefined;
+  const initialCredits = install.reduce(
+    (sum, effect) =>
+      sum + (effect.kind === "add_hosted_credits" ? effect.amount : 0),
+    0,
   );
-  return uses.length > 0
-    ? {
-        capacity: source.capacity,
-        uses: uses.sort(),
-        refreshTiming: source.refresh.timing,
-      }
-    : undefined;
+  const runStartCreditGain = runStart
+    .flatMap((ability) => ability.effects)
+    .reduce(
+      (sum, effect) =>
+        sum + (effect.kind === "add_hosted_credits" ? effect.amount : 0),
+      0,
+    );
+  if (
+    !Number.isSafeInteger(initialCredits) ||
+    !positiveSafeInteger(runStartCreditGain)
+  )
+    return undefined;
+  return { kind: "accumulating", initialCredits, runStartCreditGain, uses };
 }
 
 export type RunnerDebtFinancingProfile = Readonly<{

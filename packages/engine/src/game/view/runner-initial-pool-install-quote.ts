@@ -1,10 +1,12 @@
 import type { GameState, LegalAction } from "@netgrid/shared";
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { visibleRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 
 /** Shared paid installation quote for initial pools and installation-dependent
- * strength. The callback executes placement, history and the native checkpoint;
- * all receivers are rederived, never patched from the previous board. */
+ * strength, plus Cyberpunk crew used by breach events. The callback executes
+ * placement, history and the native checkpoint; all receivers are rederived,
+ * never patched from the previous board. */
 export function visibleRunnerInitialPoolInstallQuote(
   state: GameState,
   action: LegalAction,
@@ -36,7 +38,8 @@ export function visibleRunnerInitialPoolInstallQuote(
   if (
     !cardImplementationForDefinitionId(target.definitionId)
       ?.restrictedHostedCreditSource &&
-    !installationStrength
+    !installationStrength &&
+    !CARD_DEFINITIONS_BY_ID[target.definitionId]?.subtypes.includes("cyberpunk")
   )
     return;
   if (action.expiresAtStateVersion !== state.stateVersion)

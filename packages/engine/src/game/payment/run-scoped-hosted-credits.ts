@@ -140,24 +140,103 @@ export function returnRunScopedHostedCredits(
   }
 }
 
+/** Only unconditional source-local additions can be quoted independently of
+ * run-start ordering and without an invented run or opponent response. */
+function accumulatingRunEffects(state: GameState, id: CardInstanceId) {
+  const instance = state.cardInstances[id];
+  if (
+    !instance ||
+    instance.controller !== "runner" ||
+    !instance.faceup ||
+    !runnerInstalledCardIds(state).includes(id)
+  )
+    return;
+  const implementation = cardImplementationForDefinitionId(
+    instance.definitionId,
+  );
+  const source = implementation?.restrictedHostedCreditSource;
+  const abilities = implementation?.lifecycle?.on_runner_run_start;
+  if (
+    !source ||
+    source.refresh ||
+    source.capacity !== undefined ||
+    source.availability !== "runner_installed" ||
+    source.onEmpty !== "retain" ||
+    !abilities?.length ||
+    abilities.some(
+      (a) =>
+        Object.keys(a).some((key) => key !== "effects") ||
+        !a.effects.length ||
+        a.effects.some(
+          (e) =>
+            e.kind !== "add_hosted_credits" ||
+            e.target !== "source" ||
+            !Number.isSafeInteger(e.amount) ||
+            e.amount < 0,
+        ),
+    )
+  )
+    return;
+  return abilities
+    .flatMap((a) => a.effects)
+    .filter((e) => e.kind === "add_hosted_credits");
+}
+
 export function quoteRunStartHostedCredits(
   state: GameState,
   id: CardInstanceId,
 ): RunStartCreditPoolQuote | undefined {
+  const instance = state.cardInstances[id];
   if (
     state.run ||
-    !runReserve(state, id) ||
-    state.cardInstances[id]!.maintenance ||
-    state.cardInstances[id]!.hostedCreditsReserved
+    !instance ||
+    instance.maintenance ||
+    instance.hostedCreditsReserved
   )
     return undefined;
-  // This owner changes only the source counter record. Other state is read-only.
+  const accumulating = accumulatingRunEffects(state, id);
+  if (!runReserve(state, id) && !accumulating) return undefined;
+  // The execution primitive replaces the source counter record on the clone.
   const projected = { ...state, cardInstances: { ...state.cardInstances } };
+  const frame = {
+    sourceCardInstanceId: id,
+    sourceDefinitionId: instance.definitionId,
+    stateVersion: state.stateVersion,
+  };
+  if (accumulating) {
+    const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId]!;
+    for (const [index, effect] of accumulating.entries()) {
+      executeHostedCreditAddition(
+        projected,
+        {
+          sourceCardId: id,
+          sourceDefinitionId: definition.id,
+          sourceTitle: definition.title,
+          controller: "runner",
+          reason: "run_start",
+          addHostedCredits: (cardId, amount) =>
+            addHostedCreditsForEffect(
+              { addCardCounter, cardCounter },
+              projected,
+              cardId,
+              amount,
+            ),
+        },
+        effect,
+        index,
+      );
+    }
+    const amount = cardCounter(projected, id, "bit");
+    return {
+      ...frame,
+      assumption: "next_run_starts_with_accumulating_source_active",
+      amount,
+      creditGain: amount - cardCounter(state, id, "bit"),
+    };
+  }
   loadReserve(projected, id);
   return {
-    sourceCardInstanceId: id,
-    sourceDefinitionId: state.cardInstances[id]!.definitionId,
-    stateVersion: state.stateVersion,
+    ...frame,
     assumption: "next_run_starts_with_source_active",
     amount: cardCounter(projected, id, "bit"),
   };

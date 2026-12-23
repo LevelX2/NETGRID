@@ -157,6 +157,18 @@ neu ab, einschließlich anderer Programme, relativer ICE, Subroutinen,
 Handkapazität und verbleibender Mittel. Zufall, neue verdeckte Information
 oder offene Auswahl liefern `complete: false` ohne Nachherzahlen.
 Die nummerierte Spielerpräsentation entfernt diese private Planungsvorschau.
+Die gleiche Quote umfasst Cyberpunk-Ressourcen, deren tatsächlich bezahlte
+Installation die Crew eines angebotenen Hits verändert. Auch dabei wird das
+gesamte Nachherbrett nativ neu abgeleitet; eine bloße Untertypübereinstimmung
+begründet keinen zusätzlichen Zugriff.
+
+Die Handentwicklung verwendet diese Fakten für unmittelbar nutzbare
+Runvorbereitung. Ein injizierter Runanalyse-Dienst prüft den bisherigen und
+den bezahlten Nachherpfad über den bestehenden Runbewerter. Der
+[Aufbauowner](../ai/runner-plan-contracts.md#5-runnerdevelop_board_and_hand)
+besitzt die Installation; Central besitzt weiterhin die frisch geprüfte
+spätere Runentscheidung. Credits und MU bleiben bezahlt, der Handbestand und
+die verbleibenden Aktionen werden für die Vorschau angepasst.
 
 `runner.rig_and_coverage` übernimmt diese gebundenen Fakten über
 `projectRunnerRigForKnownPath` für Vorbereitung, dringliche Remote-Deckung

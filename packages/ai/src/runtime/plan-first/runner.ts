@@ -1,3 +1,4 @@
+import { runnerDevelopmentRunAccessServices } from "../../run-analysis/runner-development-run-access";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { PlanFirstLiveDependencies } from "./contracts";
@@ -57,6 +58,11 @@ export function runnerContext(
   );
   const factsInput = { input, strategicIntent, deckCapabilities };
   const runInput = { ...factsInput, actionCandidates: candidates };
+  const projections = projectInternalRunnerRunActions(runInput);
+  const runAccessInstallations = runnerDevelopmentRunAccessServices(
+    runInput,
+    projections,
+  );
   const handCards = prepareRunnerHandCards(runInput);
   const evaluateHandDevelopment = (
     rigDemandProjection?: RunnerRigDemandProjection,
@@ -65,6 +71,7 @@ export function runnerContext(
       .evaluateRunnerHandDevelopment(
         {
           ...runInput,
+          runAccessInstallations,
           ...(rigDemandProjection ? { rigDemandProjection } : {}),
         },
         handCards,
@@ -122,7 +129,6 @@ export function runnerContext(
   });
   const assessProgramInstallTarget =
     dependencies.runnerProgramInstallTrashAssessmentForCard;
-  const projections = projectInternalRunnerRunActions(runInput);
   function factsForHand(
     handDevelopment: RunnerHandDevelopmentEvaluation[],
     previousFacts?: RunnerDecisionFacts,
@@ -148,6 +154,7 @@ export function runnerContext(
     evaluateInstallOption: (installChoiceOptionId, installMemoryAssessment) => {
       const params = {
         ...runInput,
+        runAccessInstallations,
         installChoiceOptionId,
         ...(installMemoryAssessment ? { installMemoryAssessment } : {}),
         ...(rigDemandProjection ? { rigDemandProjection } : {}),

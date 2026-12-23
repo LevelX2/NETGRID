@@ -17,6 +17,7 @@ import { nonNegativeActionCreditCost as legalActionCreditCost } from "../../runt
 import {
   runnerNoRunRecurringEconomyProfile,
   runnerRestrictedRunCreditProfile,
+  runnerRestrictedRunCreditRegenerationAmount,
   type RunnerRestrictedRunCreditUse,
 } from "../../runtime/runner-canonical-card-facts";
 import {
@@ -295,7 +296,7 @@ export function runnerRecurringEconomySignals(
         ),
         installedCompatibleBreakerCount,
         installCost: legalActionCreditCost(action),
-        recurringCredits: profile.capacity,
+        recurringCredits: runnerRestrictedRunCreditRegenerationAmount(profile),
         clicksRemaining: input.playerView.own.clicks,
         runnerDeckCount: input.playerView.own.stackOrRdCount,
         urgentRunAvailable,
@@ -328,7 +329,8 @@ export function runnerRecurringEconomySignals(
             invalidatingActionType: "none" as const,
             realizedPayoutCount: 0,
             realizedValue: 0,
-            futureValueAtRisk: profile.capacity,
+            futureValueAtRisk:
+              runnerRestrictedRunCreditRegenerationAmount(profile),
             bestVisibleRunPayoff: Math.max(
               0,
               ...runTargets.map((evaluation) => evaluation.score),

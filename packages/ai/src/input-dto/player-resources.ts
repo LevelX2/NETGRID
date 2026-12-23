@@ -51,10 +51,16 @@ export function validateRunStartCreditPools(view: AiPlayerView): void {
         quote.stateVersion !== view.stateVersion ||
         quote.sourceCardInstanceId !== card.instanceId ||
         quote.sourceDefinitionId !== card.definitionId ||
-        pool.refresh?.timing !== "run_start" ||
-        pool.refresh.behavior !== "reset_to_capacity" ||
-        pool.expires !== "run_end" ||
-        quote.amount !== pool.capacity
+        (quote.assumption === "next_run_starts_with_accumulating_source_active"
+          ? pool.refresh !== undefined ||
+            pool.expires !== undefined ||
+            pool.capacity !== undefined ||
+            !isNonNegativeSafeInteger(quote.creditGain) ||
+            quote.amount !== display.amount + quote.creditGain
+          : pool.refresh?.timing !== "run_start" ||
+            pool.refresh.behavior !== "reset_to_capacity" ||
+            pool.expires !== "run_end" ||
+            quote.amount !== pool.capacity)
       )
         throw new Error("runner_run_start_credit_quote_binding_invalid");
     }

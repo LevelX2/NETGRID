@@ -88,9 +88,11 @@ Tags bedrohen die Crew; die Danshi-Lizenz konkurriert mit der EBM-Lizenz um
 den einzigen Lizenzplatz.
 
 Die Anleitung bleibt auf `observe`: Der native Einsatz des Tarnungsrigs und
-Icepicks Rückkehr mit anschließendem WuTech-Ausfall sind geprüft. Die
-Tarnungs- und Hit-Kombination wird von der aktuellen KI in den vorliegenden
-Kontrollpartien noch nicht aufgebaut; eine höhere Siegquote ist nicht belegt.
+Icepicks Rückkehr mit anschließendem WuTech-Ausfall sind geprüft. Native
+KI-Regressionen prüfen Ablenkung mit Umleiter bis zum F&E-Hit und Cop-Aufbau
+vor einem HQ-Hit. In zwei Kontrollpartien baut die KI nun das Tarnungsrig auf
+beziehungsweise spielt nach dem Crewaufbau einen HQ-Hit. Eine höhere
+allgemeine Siegquote ist durch diese kleine Stichprobe nicht belegt.
 
 - **Schlüsselkarten:** Umleiter, Ablenkung, Amateurhack, Gerüchte von der Straße, Teamarbeit, Schlag gegen F&E, Schlag gegen das HQ.
 - **Fremdkarten:** keine.

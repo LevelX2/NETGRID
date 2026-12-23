@@ -132,3 +132,35 @@ it("accepts equivalent recurring pool data with reordered fields", () => {
     runnerTagReceiptRigBinding([{ ...card, counterDisplays: [reconstructed] }]),
   );
 });
+
+it("binds accumulation separately from current stock and the renewal amount", () => {
+  const quote = {
+    sourceCardInstanceId: "accumulator",
+    sourceDefinitionId: 1188,
+    stateVersion: 8,
+    assumption: "next_run_starts_with_accumulating_source_active" as const,
+    amount: 3,
+    creditGain: 1,
+  };
+  const bind = (creditGain: number) =>
+    runnerTagReceiptRigBinding([
+      {
+        instanceId: "accumulator",
+        definitionId: 1188,
+        counterDisplays: [
+          {
+            id: "restricted",
+            amount: 2,
+            displayKind: "restricted_pool",
+            label: "",
+            ariaLabel: "",
+            creditPool: {
+              kind: "restricted_credit",
+              runStartQuote: { ...quote, creditGain },
+            },
+          },
+        ],
+      },
+    ]);
+  expect(bind(1)).not.toBe(bind(2));
+});

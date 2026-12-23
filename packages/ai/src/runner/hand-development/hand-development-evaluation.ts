@@ -1,3 +1,4 @@
+import { applyRunAccessInstallationEvaluations } from "./run-access-installation";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { finiteHardwareEvaluation } from "./hardware-demand";
 import { shouldDeferGenericRecycling } from "./recycle-coverage";
@@ -337,13 +338,16 @@ export function evaluateRunnerHandDevelopment(
     });
   return applyRunnerHandRetentionCounterfactuals(
     params,
-    applyInstallDiscountEvaluations(
-      params.input,
-      applyMaintenanceDiscountEvaluations(
+    applyRunAccessInstallationEvaluations(
+      params,
+      applyInstallDiscountEvaluations(
         params.input,
-        applyMaintenanceFundingEvaluations(
+        applyMaintenanceDiscountEvaluations(
           params.input,
-          applyTrashCostReductionEvaluations(params.input, evaluations),
+          applyMaintenanceFundingEvaluations(
+            params.input,
+            applyTrashCostReductionEvaluations(params.input, evaluations),
+          ),
         ),
       ),
     ),
@@ -1020,7 +1024,11 @@ function roleForCard(
   params: EvaluateRunnerHandDevelopmentParams,
 ): RunnerHandDevelopmentRole {
   const text = context.signals.text;
-  if (context.card.definitionId !== undefined && planningCardByDefinitionId(context.card.definitionId)?.engine.runnerCentralPileShunt)
+  if (
+    context.card.definitionId !== undefined &&
+    planningCardByDefinitionId(context.card.definitionId)?.engine
+      .runnerCentralPileShunt
+  )
     return "access_payoff";
   if (hasRunnerTrashCostReduction(context.card.definitionId))
     return "access_payoff";

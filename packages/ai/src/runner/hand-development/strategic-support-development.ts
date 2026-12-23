@@ -11,7 +11,10 @@ import {
 } from "../../breaker-ontology-consumer";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
 import type { RunnerRigRoleDemandInput } from "../rig-demand/runner-rig-demand-projection";
-import { runnerRestrictedRunCreditProfile } from "../../runtime/runner-canonical-card-facts";
+import {
+  runnerRestrictedRunCreditProfile,
+  runnerRestrictedRunCreditRegenerationAmount,
+} from "../../runtime/runner-canonical-card-facts";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
 import { postPassCounterProfile } from "../../run-analysis/post-pass-counter-profile";
@@ -122,12 +125,12 @@ export function strategicSupportPrograms(
   const nonNoisyConsumer = consumers.find(
     (card) => !card.subtypes?.includes("noisy"),
   );
-  const installedRestrictedCreditCapacity = rig.reduce(
-    (sum, card) =>
-      sum +
-      (runnerRestrictedRunCreditProfile(card.definitionId)?.capacity ?? 0),
-    0,
-  );
+  const installedRestrictedCreditRenewal = rig.reduce((sum, card) => {
+    const profile = runnerRestrictedRunCreditProfile(card.definitionId);
+    return (
+      sum + (profile ? runnerRestrictedRunCreditRegenerationAmount(profile) : 0)
+    );
+  }, 0);
   const ice = input.playerView.servers.flatMap((s) => s.ice);
   // Fully known zero-strength boards provide no prospective pumping benefit.
   // Unrevealed ICE gives bounded option value, not a fabricated strength quote.
@@ -243,7 +246,7 @@ export function strategicSupportPrograms(
         const profile = runnerRestrictedRunCreditProfile(card.definitionId)!;
         if (
           !profile.uses.includes("using_icebreaker_during_run_non_noisy") ||
-          installedRestrictedCreditCapacity >= 6
+          installedRestrictedCreditRenewal >= 6
         )
           return [];
       }

@@ -296,11 +296,22 @@ function visibleRunCreditPoolAmount(
   // Active-run views carry actual counters, including an exhausted zero.
   if (pool?.runStartQuote) {
     const quote = pool.runStartQuote;
+    const validAccumulation =
+      quote.assumption === "next_run_starts_with_accumulating_source_active" &&
+      pool.refresh === undefined &&
+      pool.expires === undefined &&
+      pool.capacity === undefined &&
+      Number.isSafeInteger(quote.creditGain) &&
+      quote.creditGain >= 0 &&
+      quote.amount === display.amount + quote.creditGain;
+    const validReset =
+      quote.assumption === "next_run_starts_with_source_active" &&
+      pool.expires === "run_end" &&
+      pool.refresh?.timing === "run_start" &&
+      pool.refresh.behavior === "reset_to_capacity" &&
+      quote.amount === pool.capacity;
     if (
-      pool.expires !== "run_end" ||
-      pool.refresh?.timing !== "run_start" ||
-      pool.refresh.behavior !== "reset_to_capacity" ||
-      quote.assumption !== "next_run_starts_with_source_active" ||
+      (!validAccumulation && !validReset) ||
       !Number.isSafeInteger(quote.amount) ||
       quote.amount < 0
     )
