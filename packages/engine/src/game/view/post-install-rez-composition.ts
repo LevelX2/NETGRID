@@ -358,6 +358,7 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
   "set_next_encounter_no_break_subroutines",
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
+  textSource: true,
   runnerIcebreakerCounterConditionMet: false,
   firstOutermostRewindAvailable: false,
   publicHostedIceForProgramTrash: false,

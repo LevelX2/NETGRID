@@ -1,6 +1,11 @@
 import type { LegalAction } from "../../lib/presented-player-view";
 import { normalizeVisibleTerms } from "./terminology";
 import type { VisibleCard } from "@netgrid/shared";
+import type { PublicCardPresentationsById } from "../public-card-presentation";
+import { cardRulesText } from "../../i18n/card-rule-translations";
+import type { AppLocale } from "../../i18n/locale";
+import { primitiveSubroutineTooltip } from "../../i18n/subroutine-tooltips";
+import { printedSubroutineTexts } from "./subroutine-text";
 
 export function signedPumpStrengthAmount(action: LegalAction): string {
   const amount = pumpBreakerStrengthAmount(action);
@@ -62,6 +67,8 @@ export function selectedSubroutineIndexes(action: LegalAction): number[] {
 export function breakSubroutineActionTooltip(
   action: LegalAction,
   encounteredIce: VisibleCard | null,
+  locale: AppLocale = "de",
+  presentations: PublicCardPresentationsById = {},
 ): string | null {
   if (
     action.type !== "break_subroutine" ||
@@ -73,18 +80,20 @@ export function breakSubroutineActionTooltip(
   }
 
   const indexes = selectedSubroutineIndexes(action);
-  if (indexes.length === 0 || new Set(indexes).size !== indexes.length) {
+  if (
+    indexes.length === 0 ||
+    new Set(indexes).size !== indexes.length ||
+    indexes.some((index) => !Number.isSafeInteger(index) || index < 0)
+  ) {
     return null;
   }
 
   const effectiveSubroutines = encounteredIce.effectiveRunQuote?.subroutines;
-  const visibleTexts = visibleIceSubroutineTexts(encounteredIce);
   if (
     !effectiveSubroutines ||
-    visibleTexts.length !== effectiveSubroutines.length
-  ) {
+    indexes.some((index) => !effectiveSubroutines[index])
+  )
     return null;
-  }
 
   const boundSubroutineId = action.payload?.subroutineId;
   if (
@@ -95,32 +104,35 @@ export function breakSubroutineActionTooltip(
     return null;
   }
 
-  const selectedTexts = indexes.map((index) => visibleTexts[index]);
-  if (selectedTexts.some((text) => !text)) return null;
+  const selectedTexts = indexes.map((index) => {
+    const routine = effectiveSubroutines[index]!;
+    const primitive = primitiveSubroutineTooltip(routine, locale);
+    if (primitive !== undefined) return primitive;
+    const source = routine.textSource;
+    if (!source) throw new Error("subroutine_tooltip_text_source_missing");
+    const card = presentations[source.definitionId];
+    const english =
+      source.definitionId === encounteredIce.definitionId
+        ? encounteredIce.rulesText
+        : card?.localizations?.en?.rulesText;
+    if (!english) throw new Error("subroutine_tooltip_source_text_missing");
+    const rulesText = cardRulesText({
+      definitionId: source.definitionId,
+      englishRulesText: english,
+      localizations: card?.localizations,
+      locale,
+    });
+    const text = printedSubroutineTexts(rulesText)[source.printedIndex];
+    if (!text) throw new Error("subroutine_tooltip_printed_index_missing");
+    return text.replaceAll("[Subroutine]", "→");
+  });
   if (selectedTexts.length === 1) return selectedTexts[0] ?? null;
   return selectedTexts
-    .map((text, index) => `Subroutine ${indexes[index]! + 1}: ${text}`)
+    .map(
+      (text, index) =>
+        `${locale === "fr" ? "Sous-routine" : "Subroutine"} ${indexes[index]! + 1}: ${text}`,
+    )
     .join(" · ");
-}
-
-function visibleIceSubroutineTexts(ice: VisibleCard): string[] {
-  const rulesText = ice.rulesText?.trim();
-  const expectedCount = ice.effectiveRunQuote?.subroutines.length ?? 0;
-  if (!rulesText || expectedCount === 0) return [];
-
-  let candidates: string[];
-  if (rulesText.includes("[Subroutine]")) {
-    candidates = rulesText.split("[Subroutine]").slice(1);
-  } else if (rulesText.trimStart().startsWith("*")) {
-    candidates = rulesText.split(/\s*\*(?=\S)/).filter(Boolean);
-  } else {
-    candidates = rulesText.split(/\r?\n/);
-  }
-
-  const texts = candidates
-    .map((text) => text.replace(/\s+/g, " ").trim())
-    .filter(Boolean);
-  return texts.length === expectedCount ? texts : [];
 }
 
 function formatSubroutineNumbers(indexes: number[]): string {
