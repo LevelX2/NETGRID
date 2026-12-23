@@ -4,6 +4,7 @@ import {
   getLegalActions,
   getPlayerView,
 } from "../../../packages/engine/src/index";
+import { addRezzedCorpIceForTest } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
 import {
   assertReplay,
   choose,
@@ -84,4 +85,23 @@ it("permits same-Fort slot exchange but never duplicates or a one-ICE play", () 
     ),
   ).toBe(false);
   assertReplay(f.s, finished);
+});
+it("rezzes a swapped ICE with a variable price for exactly its offered cost", () => {
+  const f = topDown({ credits: 3 });
+  const variable = addRezzedCorpIceForTest(f.s, 1019, "archives", "deus");
+  Object.assign(f.s.cardInstances[variable]!, { rezzed: false, faceup: false });
+  const offered = choose(play(f.s, f.operation), [f.a, variable]);
+  const options = offered.pendingChoice!.options.filter(
+    (o) => o.metadata?.targetCardInstanceId === variable,
+  );
+  expect(options.map((o) => o.metadata?.creditCost)).toEqual([2, 3]);
+  for (const [index, cost] of [2, 3].entries()) {
+    const done = choose(offered, [options[index]!.id]);
+    expect(done.corp.credits).toBe(3 - cost);
+    expect(done.cardInstances[variable]).toMatchObject({
+      rezzed: true,
+      counters: { deus: cost },
+    });
+    assertReplay(f.s, done);
+  }
 });
