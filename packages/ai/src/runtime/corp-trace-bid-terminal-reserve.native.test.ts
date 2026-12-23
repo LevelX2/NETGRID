@@ -61,7 +61,7 @@ function setup() {
   state.runner.clicks = 1;
   state.runner.credits = 5;
   const runId = 1;
-  const traceId = state.stateVersion;
+  const traceId = state.stateVersion + 1;
   state.run = {
     runId,
     attackedServerId: "hq",
