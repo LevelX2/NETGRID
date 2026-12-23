@@ -2307,6 +2307,37 @@ function selectedExactGenericDefenseRoutes(
         stepValue,
       }));
   }
+  // Compare a funded restoration on the same fort before discarding every
+  // support route. Preserve concrete denial, urgent routes and central ties.
+  if (
+    selected &&
+    !selected.signal.urgent &&
+    !selected.signal.immediateInstallSupport
+  ) {
+    const access =
+      selected.projection.after.protection.runnerAccessSuccessProbability;
+    if (access.numerator === access.denominator) {
+      const repair = supportRoutes
+        .filter(
+          (route) =>
+            route.stepValue > selected.stepValue &&
+            signals.some(
+              (s) =>
+                s.phase === "repair_ice_maintenance" &&
+                s.serverId === selected.projection.targetServerId &&
+                genericDefenseRouteUrgencyRank(s) >=
+                  genericDefenseRouteUrgencyRank(selected.signal) &&
+                s.actionIds?.includes(route.candidate.actionId),
+            ),
+        )
+        .sort(
+          (a, b) =>
+            b.stepValue - a.stepValue ||
+            technicalCompare(a.candidate.actionId, b.candidate.actionId),
+        )[0];
+      if (repair) return [repair];
+    }
+  }
   return selected
     ? [{ candidate: selected.candidate, stepValue: selected.stepValue }]
     : supportRoutes;
