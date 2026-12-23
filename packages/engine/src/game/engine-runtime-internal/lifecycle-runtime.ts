@@ -52,7 +52,7 @@ import type {
   ServerId,
 } from "./runtime-shared";
 import type { CardLeavePlayCleanupImplementation } from "../../ability-engine/definition-types";
-import { clearDepartedBreakerStrength } from "../state/temporary-breaker-strength";
+import { moveCard } from "../state/move-card";
 import {
   microtechHostedProgramIds,
   trashMicrotechBackedProgram,
@@ -82,12 +82,6 @@ export function createLifecycleRuntime(
       discarded.push(cardId);
     }
     return discarded;
-  }
-
-  function removedFromGameZone(state: GameState): CardInstanceId[] {
-    state.specialZones ??= { setAside: [], removedFromGame: [] };
-    state.specialZones.removedFromGame ??= [];
-    return state.specialZones.removedFromGame;
   }
 
   function trashRunnerInstalledCardToHeap(
@@ -141,15 +135,12 @@ export function createLifecycleRuntime(
       else if (hostedDefinition.type === "program")
         trashRunnerInstalledProgram(state, hostedId);
     }
-    deps.removeFromAllZones(state, cardId);
-    // Copy only after the canonical departure clears installation-bound receipts.
-    const {
-      hostedOn: _hostedOn,
-      orderedHostedProgramIds: _ordered,
-      ...withoutHost
-    } = deps.mustInstance(state.cardInstances, cardId);
-    void _ordered;
-    void _hostedOn;
+    const trashed = moveCard(
+      state,
+      cardId,
+      { side: "runner", zone: replacement ? "grip" : "heap" },
+      { faceup: true, rezzed: true },
+    );
     if (
       definition.type === "hardware" &&
       !deps.hasCardImplementationMemoryUnitModifier(definition) &&
@@ -159,18 +150,7 @@ export function createLifecycleRuntime(
         0,
         state.runner.memoryLimit - (definition.memoryLimitBonus ?? 0),
       );
-    const destination = replacement ? "grip" : "heap";
-    state.runner[destination].push(cardId);
-    state.cardInstances[cardId] = {
-      ...withoutHost,
-      faceup: true,
-      rezzed: true,
-      zone: { side: "runner", zone: destination },
-    };
-    deps.clearCardCounters(state, cardId);
-    clearDepartedBreakerStrength(state, cardId);
-    if (!replacement)
-      settleArchiveServiceForTrash(state,state.cardInstances[cardId],actor);
+    if (!replacement) settleArchiveServiceForTrash(state, trashed, actor);
     if (replacement)
       recordRunnerHardwareTrashReplacement(
         state,
@@ -271,27 +251,17 @@ export function createLifecycleRuntime(
       const siblingPrograms = snapshot.instance.orderedHostedProgramIds?.length
         ? state.runner.rig.programs.slice()
         : undefined;
-      deps.removeFromAllZones(state, snapshot.cardId);
-      // Copy only after the canonical departure clears installation-bound receipts.
-      const {
-        hostedOn: _hostedOn,
-        orderedHostedProgramIds: _ordered,
-        ...withoutHost
-      } = deps.mustInstance(state.cardInstances, snapshot.cardId);
-      void _ordered;
-      void _hostedOn;
+      const trashed = moveCard(
+        state,
+        snapshot.cardId,
+        { side: "runner", zone: snapshot.replacement ? "grip" : "heap" },
+        { faceup: true, rezzed: true },
+      );
       for (const id of siblingPrograms ?? [])
-        if (state.runner.heap.includes(id)) orderedHostCollateral.add(id);
-      const destination = snapshot.replacement ? "grip" : "heap";
-      state.runner[destination].push(snapshot.cardId);
-      state.cardInstances[snapshot.cardId] = {
-        ...withoutHost,
-        faceup: true,
-        rezzed: true,
-        zone: { side: "runner", zone: destination },
-      };
+        if (id !== snapshot.cardId && state.runner.heap.includes(id))
+          orderedHostCollateral.add(id);
       if (!snapshot.replacement)
-        settleArchiveServiceForTrash(state,deps.mustInstance(state.cardInstances,snapshot.cardId),actor);
+        settleArchiveServiceForTrash(state, trashed, actor);
       if (snapshot.replacement)
         recordRunnerHardwareTrashReplacement(
           state,
@@ -300,8 +270,6 @@ export function createLifecycleRuntime(
           snapshot.cardId,
           snapshot.instance.faceup === true,
         );
-      deps.clearCardCounters(state, snapshot.cardId);
-      clearDepartedBreakerStrength(state, snapshot.cardId);
     }
 
     for (const snapshot of snapshots) {
@@ -413,50 +381,20 @@ export function createLifecycleRuntime(
       (state.runner.rig.programs.includes(cardId) &&
         sourceInstance.installedAsRunnerProgram?.removeFromGameOnLeavePlay)
     ) {
-      deps.removeFromAllZones(state, cardId);
-      // Copy only after the canonical departure clears installation-bound receipts.
-      const {
-        hostedOn: _hostedOn,
-        orderedHostedProgramIds: _ordered,
-        installedAsRunnerProgram: _installedAsRunnerProgram,
-        ...withoutHost
-      } = deps.mustInstance(state.cardInstances, cardId);
-      void _hostedOn;
-      void _ordered;
-      void _installedAsRunnerProgram;
-      removedFromGameZone(state).push(cardId);
-      state.cardInstances[cardId] = {
-        ...withoutHost,
-        faceup: true,
-        rezzed: true,
-        zone: {
-          side: "special",
-          zone: "removed_from_game",
-          visibility: "public",
-        },
-      };
-      deps.clearCardCounters(state, cardId);
-      clearDepartedBreakerStrength(state, cardId);
+      moveCard(
+        state,
+        cardId,
+        { side: "special", zone: "removed_from_game", visibility: "public" },
+        { faceup: true, rezzed: true },
+      );
       return;
     }
-    deps.removeFromAllZones(state, cardId);
-    // Copy only after the canonical departure clears installation-bound receipts.
-    const {
-      hostedOn: _hostedOn,
-      orderedHostedProgramIds: _ordered,
-      ...withoutHost
-    } = deps.mustInstance(state.cardInstances, cardId);
-    void _hostedOn;
-    void _ordered;
-    state.runner.grip.push(cardId);
-    state.cardInstances[cardId] = {
-      ...withoutHost,
-      faceup: true,
-      rezzed: true,
-      zone: { side: "runner", zone: "grip" },
-    };
-    deps.clearCardCounters(state, cardId);
-    clearDepartedBreakerStrength(state, cardId);
+    moveCard(
+      state,
+      cardId,
+      { side: "runner", zone: "grip" },
+      { faceup: true, rezzed: true },
+    );
   }
 
   function returnRunnerInstalledProgramsToGripForAccess(
@@ -555,24 +493,14 @@ export function createLifecycleRuntime(
       );
     }
     const faceup = visibility ? instance.faceup : true;
-    deps.removeFromAllZones(state, cardId);
-    // Copy only after the canonical departure clears installation-bound receipts.
-    const { hostedOn: _hostedOn, ...withoutHost } = deps.mustInstance(
-      state.cardInstances,
+    const trashed = moveCard(
+      state,
       cardId,
+      { side: "corp", zone: "archives" },
+      { faceup, rezzed: faceup },
     );
-    void _hostedOn;
-    delete withoutHost.publiclyKnownInstallation;
-    state.corp.archives.push(cardId);
-    state.cardInstances[cardId] = {
-      ...deps.withoutVariableIceState(withoutHost),
-      faceup,
-      rezzed: faceup,
-      zone: { side: "corp", zone: "archives" },
-    };
-    deps.clearCardCounters(state, cardId);
     if (!wasInArchives)
-      settleArchiveServiceForTrash(state,state.cardInstances[cardId],archiveServiceActor);
+      settleArchiveServiceForTrash(state, trashed, archiveServiceActor);
     if (actualRunnerTrash && legalAction) {
       if (trashFort) noteFortTrashDamage(state, cardId, trashFort);
       if (fortProtection)
