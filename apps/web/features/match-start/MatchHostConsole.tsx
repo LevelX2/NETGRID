@@ -320,9 +320,6 @@ export function MatchHostConsole({
             }}
           />
         ) : null}
-        {canPlayAgainstCorpAi(playMode, humanAiSideSelection, matchFormat) && (
-          <CorpAiChoice value={corpAiVariant} onChange={onCorpAiVariant} />
-        )}
       </MatchStartChoiceSections>
       {isHumanVsHuman && <LobbyControls {...lobbySetup} />}
       {gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots ? (
@@ -484,6 +481,11 @@ export function MatchHostConsole({
         isAiVsAi={gameMode === "ai_vs_ai"}
         isAiVsAiSeries={isAiVsAiSeries}
         hasAiOpponent={hasAiOpponent}
+        corpAiChoice={
+          canPlayAgainstCorpAi(playMode, humanAiSideSelection, matchFormat) && (
+            <CorpAiChoice value={corpAiVariant} onChange={onCorpAiVariant} />
+          )
+        }
         matchCardPool={matchCardPool}
         traceRulesProfile={traceRulesProfile}
         countdownSeconds={countdownSeconds}
@@ -554,8 +556,8 @@ export function CorpAiChoice({
 }) {
   const t = useTranslations("MatchStart.host");
   return (
-    <label className="matchStartCorpAi">
-      <span>{t("corpAiPlanner")}</span>
+    <label>
+      {t("corpAiPlanner")}
       <select
         aria-label={t("corpAiPlanner")}
         data-testid="corp-ai-variant"

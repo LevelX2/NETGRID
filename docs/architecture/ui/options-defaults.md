@@ -69,9 +69,10 @@ Ein Tabwechsel oder eine Wiederverbindung in derselben Phase bleibt stumm.
 
 ### KI bei Spielstart
 
-Wenn die KI die Corporation spielen kann, bietet der Spielstart **OldBoy 0.9**
-(Vorauswahl) und **Maestro 0.1** (experimentell) an. Das gilt auch bei
-Seitenlosung, Seitenwechsel und KI gegen KI. Die Wahl bleibt für die Serie
+Wenn die KI die Corporation spielen kann, erscheint beim Spielstart unter
+„Erweiterte Optionen“ neben „KI-Decks“ die Auswahl „Corporation-KI“.
+Zur Wahl stehen **OldBoy 0.9** (Vorauswahl) und **Maestro 0.1** (experimentell).
+Das gilt auch bei Seitenlosung, Seitenwechsel und KI gegen KI. Die Wahl bleibt für die Serie
 und bei einer Revanche erhalten. Ein neu geladenes Startformular beginnt
 mit OldBoy. [Die Planer](../ai/controller-contract.md#corporation-ki) ändern
 die Runner-KI nicht.
