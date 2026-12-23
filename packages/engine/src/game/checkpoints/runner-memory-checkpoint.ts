@@ -115,6 +115,7 @@ export function validateRunnerMemoryCheckpointChoiceState(
 export function startRunnerMemoryCheckpointChoice(
   host: RunnerMemoryCheckpointHost,
 ): boolean {
+  if (host.state.winner) return false;
   const deficit = runnerMemoryCheckpointDeficit(
     host.state,
     host.runnerMemoryLimit(),

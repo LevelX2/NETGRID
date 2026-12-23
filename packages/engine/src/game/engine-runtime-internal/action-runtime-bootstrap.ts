@@ -13,6 +13,7 @@ import { cloneGameStateForAction } from "../apply-action-state";
 import { trashEmptyCorpCreditSources } from "../../ability-engine/hosted-credit-checkpoint";
 import { trashEmptyStrengthCounterSources } from "../counters/empty-strength-counter-sources";
 import { enterAccessFromSuccessfulRun } from "../run/run-access-transition";
+import { resumeAccessAfterRunnerDraw } from "../run/successful-run-followups";
 import { resumeAfterHardwareSearch } from "../run/successful-run-hardware";
 import { movePastCurrentIce } from "../run/run-movement";
 import { rezCard } from "../rez/rez-card";
@@ -718,6 +719,12 @@ export function configureActionRuntimeBootstrap({
             runtimePorts.installCardHost(state),
             legalAction,
           );
+        resumeAccessAfterRunnerDraw(state, () =>
+          enterAccessFromSuccessfulRun(
+            runtimePorts.runAccessTransitionHost(state),
+            legalAction,
+          ),
+        );
         resumeRunEndAfterPrevention(state, legalAction, (successful) =>
           finishRun(state, successful, legalAction),
         );

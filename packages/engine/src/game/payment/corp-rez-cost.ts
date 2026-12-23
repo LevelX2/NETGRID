@@ -1882,6 +1882,9 @@ export function quoteCorpRezCost(
     targetCardId: iceId,
     baseCredits,
     finalCredits,
+    ...(options.additionalCreditCost !== undefined
+      ? { includedAdditionalCredits: additionalCreditCost }
+      : {}),
     costs: [
       { credits: finalCredits },
       ...(derezDiscount
