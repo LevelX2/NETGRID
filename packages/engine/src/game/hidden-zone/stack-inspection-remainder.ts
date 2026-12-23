@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, bindChoiceSource } from "@netgrid/shared";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -17,7 +18,7 @@ type StackInspectionRemainderHost = {
 };
 
 export const STACK_INSPECTION_REMAINDER =
-  "p3_37.look_top_stack_order_remainder:";
+  "p3_37.look_top_stack_order_remainder";
 
 /** Keep the inspected instances in the stack until the exact private permutation
  * is committed. No random draw, temporary public zone or replacement draw. */
@@ -32,7 +33,10 @@ export function finishStackInspectionRemainder(
   }
   host.state.pendingChoice = {
     choiceId: `stack_inspection_remainder_${host.state.stateVersion + 1}`,
-    source: `${STACK_INSPECTION_REMAINDER}${source.sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(STACK_INSPECTION_REMAINDER, {
+      sourceCardId: source.sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     sourceCardInstanceId: source.sourceCardId,
     sourceCardDefinitionId: source.sourceDefinitionId,
     side: "runner",
@@ -79,7 +83,7 @@ export function resolveStackInspectionRemainder(
   host: StackInspectionRemainderHost,
 ) {
   const { choice } = host;
-  if (!choice.source.startsWith(STACK_INSPECTION_REMAINDER))
+  if (!isChoiceSourceOf(choice.source, "p3_37.look_top_stack_order_remainder"))
     return { handled: false };
   if (
     choice.side !== "runner" ||

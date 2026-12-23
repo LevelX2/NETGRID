@@ -1,9 +1,13 @@
 import {
+  bindChoiceSource,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
+import {
   choiceResolverFor,
   type ChoiceResolverTable,
 } from "../choices/choice-resolver-table";
 import type { RandomPurpose } from "@netgrid/shared";
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -118,7 +122,10 @@ export function startCorpHqAgendaRevealChoice(
   host.state.pendingChoice = {
     choiceId: `v1917_corp_hq_agenda_reveal_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `v1917.corp_hq_agenda_reveal:${sourceIds.join(",")}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("v1917.corp_hq_agenda_reveal", {
+      sourceCardIds: sourceIds,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "HQ-Agenden zeigen",
     kind: "select_cards",
     options: agendaChoiceOptions(host, agendaIds),
@@ -148,7 +155,12 @@ export function startShowHqAgendasForCreditsChoice(
   host.state.pendingChoice = {
     choiceId: `p3_36_show_hq_agendas_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `p3_36.show_hq_agendas_for_credits:${input.sourceCardId}:${input.sourceDefinitionId}:${input.creditPerAgenda}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("p3_36.show_hq_agendas_for_credits", {
+      sourceCardId: input.sourceCardId,
+      sourceDefinitionId: input.sourceDefinitionId,
+      creditPerAgenda: input.creditPerAgenda,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
     continuation: {
@@ -217,7 +229,11 @@ export function startScoredAgendaHqShuffleCreditsChoice(
   host.state.pendingChoice = {
     choiceId: `scored_agenda_hq_agenda_shuffle_credits_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `scored_agenda.hq_agenda_shuffle_credits:${input.sourceCardId}:${input.creditPerAgendaPoint}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("scored_agenda.hq_agenda_shuffle_credits", {
+      sourceCardId: input.sourceCardId,
+      creditPerAgendaPoint: input.creditPerAgendaPoint,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: host.cards.definitionFor(input.sourceCardId).id,
     continuation: {
@@ -342,8 +358,9 @@ function resolveCorpHqAgendaRevealChoice(
     host,
     "Es ist keine HQ-Agenda-Reveal-Choice offen.",
   );
-  const sourceText = choice.source.split(":")[1] ?? "";
-  const sourceIds = sourceText.split(",").filter(Boolean) as CardInstanceId[];
+  const sourceIds =
+    readChoiceBindings(choice.source, "v1917.corp_hq_agenda_reveal")
+      ?.sourceCardIds ?? [];
   if (
     sourceIds.length === 0 ||
     sourceIds.some(
@@ -391,30 +408,19 @@ function resolveShowHqAgendasForCreditsChoice(
     host,
     "Es ist keine HQ-Agenda-Show-Choice offen.",
   );
-  const [
-    ,
-    sourceCardId = "",
-    sourceDefinitionIdToken = "",
-    creditPerAgendaRaw = "",
-  ] = choice.source.split(":");
-  const sourceDefinitionId = parseCardDefinitionIdToken(
-    sourceDefinitionIdToken,
+  const bindings = readCompleteChoiceBindings(
+    choice.source,
+    "p3_36.show_hq_agendas_for_credits",
   );
-  const creditPerAgenda = Number(creditPerAgendaRaw);
+  if (!bindings)
+    throw new Error("Die HQ-Agenda-Reveal-Quelle ist nicht mehr aktiv.");
+  const { sourceCardId, sourceDefinitionId, creditPerAgenda } = bindings;
   const continuation = choice.continuation;
-  const expectedCreditPerAgenda = sourceCardId
-    ? host.cards.lifecycleCreditPerRevealedAgenda(
-        sourceCardId as CardInstanceId,
-      )
-    : undefined;
+  const expectedCreditPerAgenda =
+    host.cards.lifecycleCreditPerRevealedAgenda(sourceCardId);
   if (
-    choice.source.split(":").length !== 5 ||
-    !sourceCardId ||
-    !host.zones
-      .rezzedCorpRootCardIds()
-      .includes(sourceCardId as CardInstanceId) ||
-    host.cards.definitionFor(sourceCardId as CardInstanceId).id !==
-      sourceDefinitionId ||
+    !host.zones.rezzedCorpRootCardIds().includes(sourceCardId) ||
+    host.cards.definitionFor(sourceCardId).id !== sourceDefinitionId ||
     continuation?.family !== "corp_hq_agenda_reveal_credits" ||
     continuation.sourceCardInstanceId !== sourceCardId ||
     continuation.sourceCardDefinitionId !== sourceDefinitionId ||
@@ -432,9 +438,7 @@ function resolveShowHqAgendasForCreditsChoice(
     selectedIds,
     "Die HQ-Agenda-Reveal-Choice darf nur HQ-Agenden zeigen.",
   );
-  const sourceDefinition = host.cards.definitionFor(
-    sourceCardId as CardInstanceId,
-  );
+  const sourceDefinition = host.cards.definitionFor(sourceCardId);
   const revealedDefinitions = selectedIds.map((cardId) =>
     host.cards.definitionFor(cardId),
   );
@@ -468,20 +472,19 @@ function resolveScoredAgendaHqShuffleCreditsChoice(
     host,
     "Es ist keine Scored-Agenda-HQ-Choice offen.",
   );
-  const [, sourceCardId = "", creditPerAgendaPointRaw = ""] =
-    choice.source.split(":");
-  const creditPerAgendaPoint = Number(creditPerAgendaPointRaw);
+  const bindings = readCompleteChoiceBindings(
+    choice.source,
+    "scored_agenda.hq_agenda_shuffle_credits",
+  );
+  if (!bindings)
+    throw new Error("Die Scored-Agenda-HQ-Choice ist nicht mehr aktiv.");
+  const { sourceCardId, creditPerAgendaPoint } = bindings;
   const continuation = choice.continuation;
-  const expectedCreditPerAgendaPoint = sourceCardId
-    ? host.cards.scoredAgendaCreditPerAgendaPoint(
-        sourceCardId as CardInstanceId,
-      )
-    : undefined;
+  const expectedCreditPerAgendaPoint =
+    host.cards.scoredAgendaCreditPerAgendaPoint(sourceCardId);
   if (
-    choice.source.split(":").length !== 4 ||
-    !sourceCardId ||
-    !host.state.corp.scoreArea.includes(sourceCardId as CardInstanceId) ||
-    host.cards.scoredAgendaKind(sourceCardId as CardInstanceId) !==
+    !host.state.corp.scoreArea.includes(sourceCardId) ||
+    host.cards.scoredAgendaKind(sourceCardId) !==
       "shuffle_selected_hq_agendas_into_rd_gain_credits" ||
     continuation?.family !== "corp_scored_agenda_hq_shuffle" ||
     continuation.agendaInstanceId !== sourceCardId ||
@@ -500,9 +503,7 @@ function resolveScoredAgendaHqShuffleCreditsChoice(
     "Diese Scored Agenda darf nur HQ-Agenden zeigen.",
   );
   const selectedSet = new Set(selectedIds);
-  const sourceDefinition = host.cards.definitionFor(
-    sourceCardId as CardInstanceId,
-  );
+  const sourceDefinition = host.cards.definitionFor(sourceCardId);
   const revealedDefinitions = selectedIds.map((cardId) =>
     host.cards.definitionFor(cardId),
   );
