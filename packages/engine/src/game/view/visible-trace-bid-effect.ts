@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type {
   GameState,
   LegalAction,
@@ -31,7 +32,7 @@ export function visibleCurrentRunLockBidQuote(
     run.encounteredIceId !== trace.sourceCardInstanceId ||
     choice?.side !== "corp" ||
     choice.kind !== "bid_amount" ||
-    choice.source !== `trace:${trace.traceId}` ||
+    choice.source !== bindChoiceSource("trace", { traceId: trace.traceId }) ||
     choice.stateVersion !== state.stateVersion
   )
     return undefined;

@@ -15,7 +15,6 @@ import {
   canStartHqUpgradeInstall,
   startHqUpgradeInstall,
 } from "../install/hq-upgrade-install-sequence";
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import * as runtimePorts from "./runtime-port-bindings";
 import { temporaryIceStrengthPulseBonus } from "../../ability-engine/temporary-ice-strength-pulse";
 import { grantSourceBoundActions } from "./turn-action-economy-runtime";
@@ -27,6 +26,9 @@ import {
   type LegalAction,
   type PlayerAction,
   type Side,
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readCompleteChoiceBindings,
 } from "@netgrid/shared";
 import { rezCostForCard } from "../payment";
 import { operationIceRezCreditReduction } from "../payment/corp-rez-cost";
@@ -531,7 +533,17 @@ export function configureCardRuntimeBootstrap() {
     state.pendingChoice = {
       choiceId: `derez_last_rezzed_black_ice_or_bad_publicity_${state.stateVersion + 1}`,
       side: "corp",
-      source: `card_implementation.derez_last_rezzed_black_ice_or_bad_publicity:${sourceCardId}:${sourceDefinition.id}:${target.cardId}:${target.definitionId}:${target.serverId}:${state.stateVersion + 1}`,
+      source: bindChoiceSource(
+        "card_implementation.derez_last_rezzed_black_ice_or_bad_publicity",
+        {
+          sourceCardId,
+          sourceDefinitionId: sourceDefinition.id,
+          targetCardId: target.cardId,
+          targetDefinitionId: target.definitionId,
+          targetServerId: target.serverId,
+          stateVersion: state.stateVersion + 1,
+        },
+      ),
       prompt: "Black ICE derezzen oder Bad Publicity erhalten",
       presentationKey: "black_ice_or_bad_publicity",
       kind: "select_option",
@@ -576,25 +588,24 @@ export function configureCardRuntimeBootstrap() {
   ): void {
     const choice = state.pendingChoice;
     if (
-      !choice?.source.startsWith(
-        "card_implementation.derez_last_rezzed_black_ice_or_bad_publicity:",
+      !isChoiceSourceOf(
+        choice?.source,
+        "card_implementation.derez_last_rezzed_black_ice_or_bad_publicity",
       )
     )
       throw new Error("Es ist keine Black-ICE-Choice offen.");
-    const [
-      ,
-      sourceCardId = "",
-      sourceDefinitionIdToken = "",
-      targetCardId = "",
-      targetDefinitionIdToken = "",
-      targetServerId = "",
-    ] = choice.source.split(":");
-    const sourceDefinitionId = parseCardDefinitionIdToken(
-      sourceDefinitionIdToken,
+    const bindings = readCompleteChoiceBindings(
+      choice.source,
+      "card_implementation.derez_last_rezzed_black_ice_or_bad_publicity",
     );
-    const targetDefinitionId = parseCardDefinitionIdToken(
-      targetDefinitionIdToken,
-    );
+    if (!bindings) throw new Error("Die Choice passt nicht mehr zur Quelle.");
+    const {
+      sourceCardId,
+      sourceDefinitionId,
+      targetCardId,
+      targetDefinitionId,
+      targetServerId,
+    } = bindings;
     if (!state.runner.heap.includes(sourceCardId as CardInstanceId))
       throw new Error("Die Quelle liegt nicht mehr im Heap.");
     if (

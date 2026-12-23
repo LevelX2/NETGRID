@@ -22,6 +22,8 @@ import {
   type LegalAction,
   type PurgeableRunnerVirusCounterType,
   type ResolvedGameEffect,
+  bindChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
 import { drawCorpCards, rollDeterministicDie } from "../state/draw-random";
@@ -499,7 +501,9 @@ export function createTurnCorpStartRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `corp_start_rez_${nextStateVersion}`,
       side: "corp",
-      source: `corp_start.rez:${nextStateVersion}`,
+      source: bindChoiceSource("corp_start.rez", {
+        stateVersion: nextStateVersion,
+      }),
       prompt: "Karte am Beginn des Zuges rezzen?",
       presentationKey: "corp_start_rez",
       kind: "select_option",
@@ -529,7 +533,7 @@ export function createTurnCorpStartRuntimeResolvers(
     playerAction: import("@netgrid/shared").PlayerAction,
   ): void {
     const choice = state.pendingChoice;
-    if (!choice?.source.startsWith("corp_start.rez:"))
+    if (!isChoiceSourceOf(choice?.source, "corp_start.rez"))
       throw new Error("Es ist kein Rezfenster am Korp-Zugbeginn offen.");
     if (legalAction.side !== "corp" || playerAction.side !== "corp")
       throw new Error("Nur die Korp darf am eigenen Zugbeginn rezzen.");
@@ -868,7 +872,9 @@ export function createTurnCorpStartRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `corp_start_order_${nextStateVersion}`,
       side: "corp",
-      source: `corp_start.order:${nextStateVersion}`,
+      source: bindChoiceSource("corp_start.order", {
+        stateVersion: nextStateVersion,
+      }),
       presentationKey: "turn_start_order",
       prompt: "Wähle den nächsten Effekt am Beginn deines Zuges.",
       kind: "select_cards",
@@ -972,7 +978,10 @@ export function createTurnCorpStartRuntimeResolvers(
       if (
         !choice ||
         choice.source !==
-          `scored_agenda.start_draw_choice:${sourceId}:${state.stateVersion + 1}`
+          bindChoiceSource("scored_agenda.start_draw_choice", {
+            sourceCardId: sourceId,
+            stateVersion: state.stateVersion + 1,
+          })
       )
         throw new Error(
           "Die optionale Start-Draw-Vorschau benötigt ihre exakte Agenda-Choice.",
@@ -1054,7 +1063,7 @@ export function createTurnCorpStartRuntimeResolvers(
     playerAction: import("@netgrid/shared").PlayerAction,
   ): void {
     const choice = state.pendingChoice;
-    if (!choice?.source.startsWith("corp_start.order:"))
+    if (!isChoiceSourceOf(choice?.source, "corp_start.order"))
       throw new Error("Es ist keine Korp-Startzugreihenfolge offen.");
     if (legalAction.side !== "corp" || playerAction.side !== "corp")
       throw new Error("Nur die Korp bestimmt ihre Startzugreihenfolge.");

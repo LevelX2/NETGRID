@@ -1,5 +1,9 @@
-import { choiceSource } from "@netgrid/shared";
-import type { ChoiceSource } from "@netgrid/shared";
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readCompleteChoiceBindings,
+  type ChoiceBindings,
+} from "@netgrid/shared";
 import { redirectRunAttack } from "./run-server-identities";
 import { openRunnerSelectedTrashChoice } from "./runner-selected-trash-subroutine";
 import { canRunOnFort } from "./run-destination-lock";
@@ -14,19 +18,14 @@ import { mustServer } from "../state/card-server-lookup";
 import { openInstalledBreakerCounterChoice } from "./installed-breaker-strength-counters";
 import { resetBreakerStrength } from "./run-end-cleanup";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
 import {
-  parseRunIdToken,
-  parseTraceIdToken,
   type CardDefinition,
   type CardInstanceId,
   type CorpServer,
   type GameState,
   type LegalAction,
   type PlayerAction,
-  type RunId,
-  type TraceId,
   type ServerId,
   type SubroutineDefinition,
 } from "@netgrid/shared";
@@ -56,28 +55,12 @@ type SourceMetadata = {
   iceId?: CardInstanceId;
   subroutineId: string;
 };
-type ClassicDeflectorChoiceContext = {
-  runId: RunId;
-  sourceIceId: CardInstanceId;
-  subroutineIndex: number;
-  sourceDefinitionId: number;
-  subroutineId: string;
-  target: DeflectorTarget;
-  cost: number;
-  autoBreakIfNoTarget: boolean;
-};
-type TrashProgramChoiceContext = {
-  continuationId: RunId | TraceId;
-  sourceIceId: CardInstanceId;
-  subroutineIndex: number;
-  sourceDefinitionId: number;
-  subroutineId: string;
-  subroutineType:
-    | "initiate_trace"
-    | "trash_installed_program"
-    | "trash_installed_program_unless_runner_pays";
-  continuation: "encounter" | "trace_success";
-};
+type ClassicDeflectorChoiceContext = ChoiceBindings<
+  typeof CLASSIC_DEFLECTOR_CHOICE_SOURCE_PREFIX
+>;
+type TrashProgramChoiceContext = ChoiceBindings<
+  typeof TRASH_PROGRAM_CHOICE_SOURCE_PREFIX
+>;
 
 export const CLASSIC_DEFLECTOR_CHOICE_SOURCE_PREFIX =
   "card_implementation.classic_deflector";
@@ -618,9 +601,13 @@ export function resolveClassicDeflectorChoice(
   playerAction: PlayerAction,
 ): void {
   const choice = host.state.pendingChoice;
-  if (!choice?.source.startsWith(CLASSIC_DEFLECTOR_CHOICE_SOURCE_PREFIX))
+  if (!isChoiceSourceOf(choice?.source, CLASSIC_DEFLECTOR_CHOICE_SOURCE_PREFIX))
     throw new Error("Es ist keine Classic-Deflector-Choice offen.");
-  const context = parseClassicDeflectorChoiceSource(choice.source);
+  const context = readCompleteChoiceBindings(
+    choice.source,
+    CLASSIC_DEFLECTOR_CHOICE_SOURCE_PREFIX,
+  );
+  if (!context) throw new Error("Deflector-Choice-Quelle ist ungueltig.");
   const run = mustRun(host.state);
   if (run.runId !== context.runId)
     throw new Error("Die Deflector-Choice passt nicht mehr zum Run.");
@@ -716,7 +703,7 @@ function startClassicDeflectorChoice(
   host.state.pendingChoice = {
     choiceId,
     side: "corp",
-    source: classicDeflectorChoiceSource({
+    source: bindChoiceSource(CLASSIC_DEFLECTOR_CHOICE_SOURCE_PREFIX, {
       runId: input.run.runId,
       sourceIceId: input.sourceIceId,
       subroutineIndex: input.subroutineIndex,
@@ -892,82 +879,6 @@ function markSubroutineResolved(run: ActiveRun, subroutineIndex: number): void {
     run.resolvedSubroutineIndexes.push(subroutineIndex);
 }
 
-function classicDeflectorChoiceSource(
-  context: ClassicDeflectorChoiceContext,
-): ChoiceSource {
-  return choiceSource(
-    CLASSIC_DEFLECTOR_CHOICE_SOURCE_PREFIX,
-    encodeURIComponent(context.runId),
-    encodeURIComponent(context.sourceIceId),
-    String(context.subroutineIndex),
-    encodeURIComponent(context.sourceDefinitionId),
-    encodeURIComponent(context.subroutineId),
-    context.target,
-    String(context.cost),
-    context.autoBreakIfNoTarget ? "1" : "0",
-  );
-}
-
-function parseClassicDeflectorChoiceSource(
-  source: string,
-): ClassicDeflectorChoiceContext {
-  const [
-    prefix,
-    encodedRunId,
-    encodedSourceIceId,
-    indexRaw,
-    encodedSourceDefinitionId,
-    encodedSubroutineId,
-    targetRaw,
-    costRaw,
-    autoBreakRaw,
-  ] = source.split(":");
-  if (
-    prefix !== CLASSIC_DEFLECTOR_CHOICE_SOURCE_PREFIX ||
-    !encodedRunId ||
-    !encodedSourceIceId ||
-    indexRaw === undefined ||
-    !encodedSourceDefinitionId ||
-    !encodedSubroutineId ||
-    !isDeflectorTarget(targetRaw)
-  )
-    throw new Error("Deflector-Choice-Quelle ist ungueltig.");
-  const subroutineIndex = Number(indexRaw);
-  const cost = Number(costRaw ?? "0");
-  const runId = parseRunIdToken(decodeURIComponent(encodedRunId));
-  if (runId === undefined)
-    throw new Error("Deflector-Runbindung ist ungültig.");
-  const sourceDefinitionId = parseCardDefinitionIdToken(
-    decodeURIComponent(encodedSourceDefinitionId),
-  );
-  if (sourceDefinitionId === undefined)
-    throw new Error("Deflector-Quelldefinition ist ungültig.");
-  if (!Number.isInteger(subroutineIndex) || subroutineIndex < 0)
-    throw new Error("Deflector-Subroutine-Index ist ungueltig.");
-  if (!Number.isInteger(cost) || cost < 0)
-    throw new Error("Deflector-Kosten sind ungueltig.");
-  return {
-    runId,
-    sourceIceId: decodeURIComponent(encodedSourceIceId) as CardInstanceId,
-    subroutineIndex,
-    sourceDefinitionId,
-    subroutineId: decodeURIComponent(encodedSubroutineId),
-    target: targetRaw,
-    cost,
-    autoBreakIfNoTarget: autoBreakRaw === "1",
-  };
-}
-
-function isDeflectorTarget(
-  value: string | undefined,
-): value is DeflectorTarget {
-  return (
-    value === "archives" ||
-    value === "any_data_fort" ||
-    value === "subsidiary_data_fort"
-  );
-}
-
 function trashProgramTargets(
   state: GameState,
   subroutine?: SubroutineDefinition,
@@ -1096,7 +1007,7 @@ export function resolveTrashProgramChoice(
   playerAction: PlayerAction,
 ): TrashProgramChoiceResolution {
   const choice = host.state.pendingChoice;
-  if (!choice?.source.startsWith(TRASH_PROGRAM_CHOICE_SOURCE_PREFIX))
+  if (!isChoiceSourceOf(choice?.source, TRASH_PROGRAM_CHOICE_SOURCE_PREFIX))
     throw new Error("Programmtrash-Choice ist nicht offen.");
   const context = parseTrashProgramChoiceSource(choice.source);
   if (context.continuation === "encounter") {
@@ -1109,7 +1020,8 @@ export function resolveTrashProgramChoice(
         "Die Programmtrash-Choice passt nicht mehr zum Encounter.",
       );
   } else if (
-    host.state.trace?.traceId !== context.continuationId ||
+    !host.state.trace ||
+    host.state.trace.traceId !== context.continuationId ||
     host.state.trace.sourceCardInstanceId !== context.sourceIceId
   ) {
     throw new Error("Die Programmtrash-Choice passt nicht mehr zum Trace.");
@@ -1341,7 +1253,7 @@ function startTrashProgramChoice(
   host.state.pendingChoice = {
     choiceId,
     side: "corp",
-    source: trashProgramChoiceSource({
+    source: bindChoiceSource(TRASH_PROGRAM_CHOICE_SOURCE_PREFIX, {
       continuationId,
       sourceIceId,
       subroutineIndex: input.subroutineIndex,
@@ -1380,75 +1292,20 @@ function startTrashProgramChoice(
   });
 }
 
-function trashProgramChoiceSource(context: TrashProgramChoiceContext): ChoiceSource {
-  return choiceSource(
-    TRASH_PROGRAM_CHOICE_SOURCE_PREFIX,
-    encodeURIComponent(context.continuationId),
-    encodeURIComponent(context.sourceIceId),
-    context.subroutineIndex,
-    encodeURIComponent(context.sourceDefinitionId),
-    encodeURIComponent(context.subroutineId),
-    context.subroutineType,
-    context.continuation,
-  );
-}
-
 function parseTrashProgramChoiceSource(
   source: string,
 ): TrashProgramChoiceContext {
-  const [
-    prefix,
-    continuationIdToken,
-    sourceIceId,
-    index,
-    sourceDefinitionIdToken,
-    subroutineId,
-    subroutineType,
-    continuation,
-  ] = source.split(":");
-  const sourceDefinitionId = parseCardDefinitionIdToken(
-    decodeURIComponent(sourceDefinitionIdToken ?? ""),
+  const context = readCompleteChoiceBindings(
+    source,
+    TRASH_PROGRAM_CHOICE_SOURCE_PREFIX,
   );
-  if (sourceDefinitionId === undefined)
-    throw new Error("Programmtrash-Quelldefinition ist ungültig.");
-  if (prefix !== TRASH_PROGRAM_CHOICE_SOURCE_PREFIX)
-    throw new Error("Programmtrash-Choice-Quelle ist ungültig.");
-  const subroutineIndex = Number(index);
-  if (!Number.isInteger(subroutineIndex) || subroutineIndex < 0)
-    throw new Error("Programmtrash-Subroutine-Index ist ungültig.");
+  if (!context) throw new Error("Programmtrash-Choice-Quelle ist ungültig.");
   if (
-    subroutineType !== "initiate_trace" &&
-    subroutineType !== "trash_installed_program" &&
-    subroutineType !== "trash_installed_program_unless_runner_pays"
-  )
-    throw new Error("Programmtrash-Subroutinen-Typ ist ungültig.");
-  if (continuation !== "encounter" && continuation !== "trace_success")
-    throw new Error("Programmtrash-Fortsetzung ist ungültig.");
-  if (
-    (continuation === "encounter" && subroutineType === "initiate_trace") ||
-    (continuation === "trace_success" && subroutineType !== "initiate_trace")
+    (context.continuation === "trace_success") !==
+    (context.subroutineType === "initiate_trace")
   )
     throw new Error("Programmtrash-Fortsetzung passt nicht zur Subroutine.");
-  const parsedSubroutineType = subroutineType as
-    | "initiate_trace"
-    | "trash_installed_program"
-    | "trash_installed_program_unless_runner_pays";
-  const decoded = decodeURIComponent(continuationIdToken ?? "");
-  const continuationId =
-    continuation === "encounter"
-      ? parseRunIdToken(decoded)
-      : parseTraceIdToken(decoded);
-  if (continuationId === undefined)
-    throw new Error("Programmtrash-Fortsetzungsbindung ist ungültig.");
-  return {
-    continuationId,
-    sourceIceId: decodeURIComponent(sourceIceId ?? "") as CardInstanceId,
-    subroutineIndex,
-    sourceDefinitionId,
-    subroutineId: decodeURIComponent(subroutineId ?? ""),
-    subroutineType: parsedSubroutineType,
-    continuation,
-  };
+  return context;
 }
 
 function resolveDirectRunLockSubroutine(

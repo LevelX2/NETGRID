@@ -25,7 +25,6 @@ export interface ChoiceHiddenZoneRuntimeLinks {
   hiddenZoneNonSearchChoiceHandlerHost: ChoiceHiddenZoneRuntimePort["hiddenZoneNonSearchChoiceHandlerHost"];
   iceChoiceLabelForSide: ChoiceHiddenZoneRuntimePort["iceChoiceLabelForSide"];
   installedRunnerConnectionIds: ChoiceHiddenZoneRuntimePort["installedRunnerConnectionIds"];
-  parseRunnerInstalledConnectionTrashBadPublicityChoiceSource: ChoiceHiddenZoneRuntimePort["parseRunnerInstalledConnectionTrashBadPublicityChoiceSource"];
   publicIcePositionLabelForCard: ChoiceHiddenZoneRuntimePort["publicIcePositionLabelForCard"];
   publicIceSelectionLabelForCard: ChoiceHiddenZoneRuntimePort["publicIceSelectionLabelForCard"];
   resolveDerezRezzedBlackIceChoice: ChoiceHiddenZoneRuntimePort["resolveDerezRezzedBlackIceChoice"];
@@ -52,7 +51,6 @@ export interface ChoiceHiddenZoneRuntimeLinks {
   continueRandomDiceLoop: ChoiceHiddenZoneRuntimePort["continueRandomDiceLoop"];
   creditTextForPrompt: ChoiceHiddenZoneRuntimePort["creditTextForPrompt"];
   diePromptText: ChoiceHiddenZoneRuntimePort["diePromptText"];
-  parseRandomDiceSplitChoiceSource: ChoiceHiddenZoneRuntimePort["parseRandomDiceSplitChoiceSource"];
   parseRandomDiceSplit: ChoiceHiddenZoneRuntimePort["parseRandomDiceSplit"];
   randomDiceSplitOptions: ChoiceHiddenZoneRuntimePort["randomDiceSplitOptions"];
   resolveRandomDiceLoopEvent: ChoiceHiddenZoneRuntimePort["resolveRandomDiceLoopEvent"];

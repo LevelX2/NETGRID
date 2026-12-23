@@ -10,6 +10,9 @@ import {
   type GameState,
   type LegalAction,
   type PlayerAction,
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { trashCorpRdTopFacedown } from "../hidden-zone/corp-rd-trash";
@@ -70,7 +73,7 @@ export function resolveLicensedRdTrash(
 }
 
 export function isLicenseArchivesShuffleChoice(source: string): boolean {
-  return source.startsWith(`${RECYCLE}:`);
+  return isChoiceSourceOf(source, RECYCLE);
 }
 
 export function offerLicenseArchivesShuffle(
@@ -82,7 +85,7 @@ export function offerLicenseArchivesShuffle(
   if (!state.corp.archives.length) return;
   state.pendingChoice = {
     choiceId: `license_archives_${state.stateVersion + 1}_${sourceCardInstanceId}`,
-    source: `${RECYCLE}:${state.activeSide}`,
+    source: bindChoiceSource(RECYCLE, { resumeSide: state.activeSide }),
     sourceCardInstanceId,
     sourceCardDefinitionId,
     side: "corp",
@@ -125,15 +128,15 @@ export function resolveLicenseArchivesShuffle(
   )
     throw Error("license_archives_shuffle_unbound");
   const selection = selectedChoiceIds(player.selectedChoices);
-  const source = c.source.slice(RECYCLE.length + 1);
+  const resume = readChoiceBindings(c.source, RECYCLE)?.resumeSide;
   if (
     selection.length !== 1 ||
     !["shuffle", "decline"].includes(selection[0]!) ||
-    (source !== "corp" && source !== "runner")
+    !resume
   )
     throw Error("license_archives_shuffle_option_invalid");
   delete state.pendingChoice;
-  state.activeSide = source;
+  state.activeSide = resume;
   action.payload = {
     ...action.payload,
     choiceVisibility:

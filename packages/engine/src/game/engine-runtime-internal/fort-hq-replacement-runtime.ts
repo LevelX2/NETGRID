@@ -1,4 +1,8 @@
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
+import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -305,7 +309,13 @@ function openFortHqReplacementChoice(
   state.pendingChoice = {
     choiceId: `fort_hq_replacement_${state.stateVersion + 1}`,
     side: "corp",
-    source: `card_implementation.fort_hq_replacement:${sourceCardId}:${sourceDefinitionId}:${server.id}:${replacementCount}:${state.stateVersion + 1}`,
+    source: bindChoiceSource("card_implementation.fort_hq_replacement", {
+      sourceCardId,
+      sourceDefinitionId,
+      serverId: server.id,
+      count: replacementCount,
+      stateVersion: state.stateVersion + 1,
+    }),
     prompt: "HQ-Ersatzkarten waehlen",
     kind: "select_cards",
     options: legalCandidates.map((cardId) => ({
@@ -328,15 +338,18 @@ export function resolveFortHqReplacementChoice(
   playerAction: PlayerAction,
 ): void {
   const choice = state.pendingChoice;
-  if (!choice?.source.startsWith("card_implementation.fort_hq_replacement"))
+  if (
+    !isChoiceSourceOf(choice?.source, "card_implementation.fort_hq_replacement")
+  )
     throw new Error("Es ist keine Fort-Ersatz-Choice offen.");
-  const [, sourceCardId = "", sourceDefinitionIdToken = "", , count = ""] =
-    choice.source.split(":");
-  const sourceDefinitionId = parseCardDefinitionIdToken(
-    sourceDefinitionIdToken,
+  const bindings = readCompleteChoiceBindings(
+    choice.source,
+    "card_implementation.fort_hq_replacement",
   );
+  if (!bindings) throw new Error("Es ist keine Fort-Ersatz-Choice offen.");
+  const { sourceCardId, sourceDefinitionId, count } = bindings;
   const selectedIds = selectedChoiceCardIds(choice, playerAction);
-  if (selectedIds.length !== Number(count))
+  if (selectedIds.length !== count)
     throw new Error(
       "Fort-Ersatz braucht exakt die geforderte Ersatzkartenzahl.",
     );
@@ -344,8 +357,8 @@ export function resolveFortHqReplacementChoice(
   replaceFortCardsFromHq(
     state,
     legalAction,
-    sourceCardId as CardInstanceId,
-    sourceDefinitionId as CardDefinitionId,
+    sourceCardId,
+    sourceDefinitionId,
     selectedIds,
   );
 }

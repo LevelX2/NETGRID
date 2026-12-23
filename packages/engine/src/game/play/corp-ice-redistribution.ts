@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type {
   ChoiceSource,
   CardInstanceId,
@@ -74,7 +75,9 @@ function putChoice(
 ): void {
   if (state.pendingChoice)
     throw Error("corp_ice_redistribution_pending_choice_exists");
-  const source: ChoiceSource = `${CORP_ICE_REDISTRIBUTION}:${frame.stage}`;
+  const source: ChoiceSource = bindChoiceSource(CORP_ICE_REDISTRIBUTION, {
+    stage: frame.stage,
+  });
   state.pendingChoice = {
     choiceId: `${source}:${state.stateVersion + 1}`,
     source,
@@ -284,7 +287,8 @@ export function resolveCorpIceRedistribution(
   if (
     !frame ||
     !choice ||
-    choice.source !== `${CORP_ICE_REDISTRIBUTION}:${frame.stage}` ||
+    choice.source !==
+      bindChoiceSource(CORP_ICE_REDISTRIBUTION, { stage: frame.stage }) ||
     choice.sourceCardInstanceId !== frame.sourceId ||
     choice.sourceCardDefinitionId !== definitionFor(state, frame.sourceId).id ||
     choice.stateVersion !== state.stateVersion ||

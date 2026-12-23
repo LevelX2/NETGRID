@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type {
   GameState,
   LegalAction,
@@ -134,7 +135,7 @@ export function openTraceStartBoost(
   const title = definitionFor(state, binding.sourceCardInstanceId).title;
   state.pendingChoice = {
     choiceId: `${trace.traceId}.boost.${binding.sourceCardInstanceId}.${state.stateVersion + 1}`,
-    source: `trace_start_boost:${trace.traceId}`,
+    source: bindChoiceSource("trace_start_boost", { traceId: trace.traceId }),
     side: "corp",
     kind: "select_option",
     presentationKey: "trace_start_boost",
@@ -188,7 +189,8 @@ export function resolveTraceStartBoost(
     trace.corpBidPaymentSelection ||
     trace.runnerBidPaymentSelection ||
     trace.bidsRevealed ||
-    choice?.source !== `trace_start_boost:${trace.traceId}` ||
+    choice?.source !==
+      bindChoiceSource("trace_start_boost", { traceId: trace.traceId }) ||
     choice.side !== "corp" ||
     choice.stateVersion !== state.stateVersion ||
     action.side !== "corp" ||

@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type { CardEffectFamilyInput } from "./family-runtime";
 
 export function executeHiddenZoneResourceEffect(
@@ -293,7 +294,10 @@ export function executeHiddenZoneResourceEffect(
         usableFor: "unrestricted_during_current_trace",
         returnUnusedAtTraceEnd: true,
       };
-      if (state.pendingChoice?.source === `trace:${state.trace.traceId}`)
+      if (
+        state.pendingChoice?.source ===
+        bindChoiceSource("trace", { traceId: state.trace.traceId })
+      )
         state.pendingChoice = {
           ...state.pendingChoice,
           stateVersion: state.stateVersion + 1,

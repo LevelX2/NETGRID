@@ -6,7 +6,12 @@ import {
   NEGOTIATED_EXCHANGE_TARGETS,
   negotiatedTargetKnownTo,
 } from "../state/negotiated-target-visibility";
-import { DISCARD_PRICE_HQ_VIEW } from "@netgrid/shared";
+import {
+  DISCARD_PRICE_HQ_VIEW,
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import { SUCCESSFUL_RUN_HQ_OPERATION_REVIEW } from "@netgrid/shared";
 import { runnerTrashPreventionOptionQuote } from "./runner-trash-prevention-quote";
 import { corpRunStartOptionQuote } from "./corp-run-start-option-quote";
@@ -52,15 +57,21 @@ export function visibleChoice(
     choice.side === "runner" &&
     choice.kind === "bid_amount" &&
     state.trace?.status === "runner_bid" &&
-    choice.source === `trace:${state.trace.traceId}` &&
+    choice.source ===
+      bindChoiceSource("trace", { traceId: state.trace.traceId }) &&
     isBlindTraceProfile(state.trace.traceRulesProfile) &&
     state.trace.baseLinkSourceId === undefined &&
     choice.options.length === 1 &&
     choice.options[0]?.value === 0;
   const traceSource =
     state.trace &&
-    (choice.source === `trace:${state.trace.traceId}` ||
-      choice.source === `trace:${state.trace.traceId}:corp_payment`)
+    (choice.source ===
+      bindChoiceSource("trace", { traceId: state.trace.traceId }) ||
+      choice.source ===
+        bindChoiceSource("trace", {
+          traceId: state.trace.traceId,
+          corpPayment: true,
+        }))
       ? state.trace
       : undefined;
   if (
@@ -444,8 +455,9 @@ function visibleChoiceOptionValue(
       return undefined;
   }
   if (
-    choice.source.startsWith(
-      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target:",
+    isChoiceSourceOf(
+      choice.source,
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target",
     )
   )
     return undefined;
@@ -470,9 +482,15 @@ function choiceOptionValueIsHiddenInstalledCorpExposeTarget(
   if (
     choice.source !== RUNNER_RUN_START_EXPOSURE_SOURCE &&
     choice.runnerRunStartExposure === undefined &&
-    !choice.source.startsWith("p3_36.expose_installed_card:") &&
-    !choice.source.startsWith("p3_36.expose_installed_cards") &&
-    !choice.source.startsWith(
+    !isChoiceSourceOf(choice.source, "p3_36.expose_installed_card") &&
+    !isChoiceSourceOf(
+      choice.source,
+      "p3_36.expose_installed_cards",
+      "p3_36.expose_installed_cards_fort_select",
+      "p3_36.expose_installed_cards_review",
+    ) &&
+    !isChoiceSourceOf(
+      choice.source,
       "card_implementation.multi_expose_installed_corp_cards",
     )
   )
@@ -492,31 +510,42 @@ function choiceOptionValueIsHiddenInstalledCorpExposeTarget(
 function isRunnerStackSearchChoice(choice: ChoiceRequest): boolean {
   return (
     choice.kind === "select_cards" &&
-    (choice.source.startsWith("v098.search_stack") ||
-      choice.source.startsWith("v1911.hidden_stack_program_install") ||
-      choice.source.startsWith("v1911.search_stack_card") ||
-      choice.source.startsWith("v1911.search_stack") ||
-      choice.source.startsWith("v1911.aujourdoui_top5") ||
-      choice.source.startsWith("v1912.search_stack") ||
-      choice.source.startsWith("runner.stack_search_to_grip") ||
-      choice.source.startsWith(
+    (isChoiceSourceOf(choice.source, "v098.search_stack") ||
+      isChoiceSourceOf(choice.source, "v1911.hidden_stack_program_install") ||
+      isChoiceSourceOf(choice.source, "v1911.search_stack_card") ||
+      isChoiceSourceOf(
+        choice.source,
+        "v1911.search_stack",
+        "v1911.search_stack_card",
+      ) ||
+      isChoiceSourceOf(choice.source, "v1911.aujourdoui_top5") ||
+      isChoiceSourceOf(choice.source, "v1912.search_stack") ||
+      isChoiceSourceOf(choice.source, "runner.stack_search_to_grip") ||
+      isChoiceSourceOf(
+        choice.source,
         "v1911.temporary_program_install_stack_install",
       ) ||
-      choice.source.startsWith("p3_38.search_stack_install") ||
-      choice.source.startsWith("p3_38.stack_or_trash_program_install"))
+      isChoiceSourceOf(choice.source, "p3_38.search_stack_install") ||
+      isChoiceSourceOf(
+        choice.source,
+        "p3_38.stack_or_trash_program_install",
+        "p3_38.stack_or_trash_program_install_source",
+      ))
   );
 }
 
 function isRunnerStackArrangeChoice(choice: ChoiceRequest): boolean {
   return (
     choice.kind === "select_cards" &&
-    (choice.source.startsWith("p3_37.look_top_stack_order_remainder:") ||
-      choice.source.startsWith("v098.arrange_stack_top2") ||
-      choice.source.startsWith("v1911.arrange_stack_top2") ||
-      choice.source.startsWith(
+    (isChoiceSourceOf(choice.source, "p3_37.look_top_stack_order_remainder") ||
+      isChoiceSourceOf(choice.source, "v098.arrange_stack_top2") ||
+      isChoiceSourceOf(choice.source, "v1911.arrange_stack_top2") ||
+      isChoiceSourceOf(
+        choice.source,
         "v1922.runner_stack_top5_choose_one_arrange_rest",
       ) ||
-      choice.source.startsWith(
+      isChoiceSourceOf(
+        choice.source,
         "p3_37.runner_stack_top5_choose_one_arrange_rest",
       ))
   );
@@ -525,17 +554,18 @@ function isRunnerStackArrangeChoice(choice: ChoiceRequest): boolean {
 function isCorpRdArrangeChoice(choice: ChoiceRequest): boolean {
   return (
     choice.kind === "select_cards" &&
-    (choice.source.startsWith("v1911.corp_rd_arrange_top2") ||
-      choice.source.startsWith("v1922.corp_rd_arrange_top5") ||
-      choice.source.startsWith("corp_hand_archive.rd_reorder_draw:"))
+    (isChoiceSourceOf(choice.source, "v1911.corp_rd_arrange_top2") ||
+      isChoiceSourceOf(choice.source, "v1922.corp_rd_arrange_top5") ||
+      isChoiceSourceOf(choice.source, "corp_hand_archive.rd_reorder_draw"))
   );
 }
 
 function isStrategicPlanningGroupDrawChoice(choice: ChoiceRequest): boolean {
   return (
     choice.kind === "select_cards" &&
-    choice.source.startsWith(
-      "card_implementation.strategic_planning_group_draw:",
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.strategic_planning_group_draw",
     )
   );
 }
@@ -546,31 +576,43 @@ function stackSearchResolutionForChoice(
   if (!isRunnerStackSearchChoice(choice)) return undefined;
   return {
     reveal:
-      choice.source.startsWith("runner.stack_search_to_grip") ||
-      choice.source.startsWith("v1911.aujourdoui_top5") ||
-      choice.source.startsWith("v1911.hidden_stack_program_install") ||
-      choice.source.startsWith(
+      isChoiceSourceOf(choice.source, "runner.stack_search_to_grip") ||
+      isChoiceSourceOf(choice.source, "v1911.aujourdoui_top5") ||
+      isChoiceSourceOf(choice.source, "v1911.hidden_stack_program_install") ||
+      isChoiceSourceOf(
+        choice.source,
         "v1911.temporary_program_install_stack_install",
       ) ||
-      choice.source.startsWith("p3_38.search_stack_install") ||
-      (choice.source.startsWith("p3_38.stack_or_trash_program_install") &&
-        choice.source.includes(":stack:"))
+      isChoiceSourceOf(choice.source, "p3_38.search_stack_install") ||
+      temporaryProgramInstallZone(choice) === "stack"
         ? "public"
         : "hidden",
     destination:
-      choice.source.startsWith("v1911.hidden_stack_program_install") ||
-      choice.source.startsWith(
+      isChoiceSourceOf(choice.source, "v1911.hidden_stack_program_install") ||
+      isChoiceSourceOf(
+        choice.source,
         "v1911.temporary_program_install_stack_install",
       ) ||
-      choice.source.startsWith("p3_38.search_stack_install") ||
-      choice.source.startsWith("p3_38.stack_or_trash_program_install")
+      isChoiceSourceOf(choice.source, "p3_38.search_stack_install") ||
+      isChoiceSourceOf(
+        choice.source,
+        "p3_38.stack_or_trash_program_install",
+        "p3_38.stack_or_trash_program_install_source",
+      )
         ? "install_program"
         : "grip",
     shuffleAfter: true,
-    ...(choice.source.startsWith("v1911.hidden_stack_program_install") ||
-    choice.source.startsWith("v1911.temporary_program_install_stack_install") ||
-    choice.source.startsWith("p3_38.search_stack_install") ||
-    choice.source.startsWith("p3_38.stack_or_trash_program_install")
+    ...(isChoiceSourceOf(choice.source, "v1911.hidden_stack_program_install") ||
+    isChoiceSourceOf(
+      choice.source,
+      "v1911.temporary_program_install_stack_install",
+    ) ||
+    isChoiceSourceOf(choice.source, "p3_38.search_stack_install") ||
+    isChoiceSourceOf(
+      choice.source,
+      "p3_38.stack_or_trash_program_install",
+      "p3_38.stack_or_trash_program_install_source",
+    )
       ? { publicRevealKind: "reveal" }
       : {}),
   };
@@ -588,29 +630,39 @@ function cardSearchPresentationForChoice(
       selectableFilter: stackSearchSelectableFilter(choice),
       showNonMatchingCards: true,
       ...(isTemporaryProgramInstallChoiceSource(choice.source) ||
-      choice.source.startsWith("p3_38.stack_or_trash_program_install")
+      isChoiceSourceOf(
+        choice.source,
+        "p3_38.stack_or_trash_program_install",
+        "p3_38.stack_or_trash_program_install_source",
+      )
         ? { temporaryReturnAtEndOfTurn: true }
         : {}),
     };
   }
   if (
-    choice.source.startsWith("p3_37.search_trash_to_grip") ||
-    choice.source.startsWith("v1911.temporary_program_install_heap_install") ||
-    (choice.source.startsWith("p3_38.stack_or_trash_program_install") &&
-      choice.source.includes(":heap:"))
+    isChoiceSourceOf(choice.source, "p3_37.search_trash_to_grip") ||
+    isChoiceSourceOf(
+      choice.source,
+      "v1911.temporary_program_install_heap_install",
+    ) ||
+    temporaryProgramInstallZone(choice) === "heap"
   ) {
     const temporaryInstall =
       isTemporaryProgramInstallChoiceSource(choice.source) ||
-      choice.source.startsWith("p3_38.stack_or_trash_program_install");
+      isChoiceSourceOf(
+        choice.source,
+        "p3_38.stack_or_trash_program_install",
+        "p3_38.stack_or_trash_program_install_source",
+      );
     return {
       sourceZone: "heap",
-      selectableFilter: choice.source.includes(":any_card:")
-        ? "any_card"
-        : "program",
+      selectableFilter: searchesAnyCard(choice) ? "any_card" : "program",
       reveal: "hidden",
       destination: temporaryInstall ? "install_program" : "grip",
-      shuffleAfter: choice.source.startsWith(
+      shuffleAfter: isChoiceSourceOf(
+        choice.source,
         "p3_38.stack_or_trash_program_install",
+        "p3_38.stack_or_trash_program_install_source",
       ),
       showNonMatchingCards: true,
       ...(temporaryInstall ? { temporaryReturnAtEndOfTurn: true } : {}),
@@ -622,14 +674,37 @@ function cardSearchPresentationForChoice(
 function stackSearchSelectableFilter(
   choice: ChoiceRequest,
 ): CardSearchPresentation["selectableFilter"] {
-  if (choice.source.includes(":any_card:")) return "any_card";
-  if (choice.source.startsWith("p3_37.look_top_stack_take_matching"))
+  if (searchesAnyCard(choice)) return "any_card";
+  if (isChoiceSourceOf(choice.source, "p3_37.look_top_stack_take_matching"))
     return "matching_cards";
   return "program";
 }
 
+function temporaryProgramInstallZone(
+  choice: ChoiceRequest,
+): "heap" | "stack" | undefined {
+  return readChoiceBindings(
+    choice.source,
+    "p3_38.stack_or_trash_program_install",
+  )?.sourceZone;
+}
+
+function searchesAnyCard(choice: ChoiceRequest): boolean {
+  return (
+    readChoiceBindings(
+      choice.source,
+      "p3_37.search_stack_to_grip",
+      "p3_37.search_trash_to_grip",
+    )?.filter === "any_card"
+  );
+}
+
 function isTemporaryProgramInstallChoiceSource(source: string): boolean {
-  return source.startsWith("v1911.temporary_program_install_");
+  return isChoiceSourceOf(
+    source,
+    "v1911.temporary_program_install_heap_install",
+    "v1911.temporary_program_install_stack_install",
+  );
 }
 
 export function visibleChoiceCardForOption(
@@ -686,7 +761,9 @@ export function visibleChoiceCardForOption(
         sequence.kind !== "hq_before_access") ||
       sequence.stage !== "choose" ||
       choice.source !==
-        `corp_hand_archive.${sequence.kind}:${sequence.sourceId}` ||
+        bindChoiceSource(`corp_hand_archive.${sequence.kind}`, {
+          sourceCardId: sequence.sourceId,
+        }) ||
       choice.sourceCardInstanceId !== sequence.sourceId ||
       choice.sourceCardDefinitionId !== sequence.sourceDefinitionId
     )
@@ -794,7 +871,7 @@ export function visibleChoiceCardForOption(
       throw Error("unique_choice_target_owner_invalid");
     return visibleOwnCard(state, cardId);
   }
-  if (choice.source.startsWith("pre_access.top_rd_reorder_prefix:")) {
+  if (isChoiceSourceOf(choice.source, "pre_access.top_rd_reorder_prefix")) {
     const run = state.run;
     if (
       choice.side !== "runner" ||
@@ -803,7 +880,10 @@ export function visibleChoiceCardForOption(
       run.phase !== "access" ||
       run.attackedServerId !== "rd" ||
       choice.source !==
-        `pre_access.top_rd_reorder_prefix:${run.runId}:${state.stateVersion}` ||
+        bindChoiceSource("pre_access.top_rd_reorder_prefix", {
+          runId: run.runId,
+          stateVersion: state.stateVersion,
+        }) ||
       choice.sourceCardInstanceId !== run.successfulRunSourceCardId ||
       choice.sourceCardDefinitionId !== run.successfulRunSourceDefinitionId ||
       !choice.options.some(
@@ -827,15 +907,22 @@ export function visibleChoiceCardForOption(
     choice.continuation?.family ===
     "runner_hidden_draw_keep_or_top_replacement";
   const isTemporaryHeapInstallChoice =
-    choice.source.startsWith("v1911.temporary_program_install_heap_install") ||
-    (choice.source.startsWith("p3_38.stack_or_trash_program_install") &&
-      choice.source.includes(":heap:"));
-  const isScoredAgendaFreeRezChoice = choice.source.startsWith(
+    isChoiceSourceOf(
+      choice.source,
+      "v1911.temporary_program_install_heap_install",
+    ) || temporaryProgramInstallZone(choice) === "heap";
+  const isScoredAgendaFreeRezChoice = isChoiceSourceOf(
+    choice.source,
     "card_implementation.scored_agenda_free_rez",
   );
-  const isCorpStartRezChoice = choice.source.startsWith("corp_start.rez:");
-  const isP333PrivateLookChoice =
-    choice.source.startsWith("p3_33.private_look");
+  const isCorpStartRezChoice = isChoiceSourceOf(
+    choice.source,
+    "corp_start.rez",
+  );
+  const isP333PrivateLookChoice = isChoiceSourceOf(
+    choice.source,
+    "p3_33.private_look",
+  );
   if (
     !cardSearchPresentation &&
     !isStackChoice &&
@@ -852,7 +939,10 @@ export function visibleChoiceCardForOption(
   if (isP333PrivateLookChoice) {
     const instance = state.cardInstances[cardId];
     if (!instance) return undefined;
-    if (choice.source.includes(":runner_stack:")) {
+    if (
+      readChoiceBindings(choice.source, "p3_33.private_look")?.zone ===
+      "runner_stack"
+    ) {
       if (instance.owner !== "runner" || state.runner.stack[0] !== cardId)
         return undefined;
     } else if (instance.owner !== "corp") return undefined;
@@ -948,23 +1038,25 @@ function agendaPurgeChoiceCardIdForOption(
   option: ChoiceRequest["options"][number],
 ): CardInstanceId | undefined {
   if (
-    !choice.source.startsWith(
-      "card_implementation.agenda_purge_install_targets:",
+    !isChoiceSourceOf(
+      choice.source,
+      "card_implementation.agenda_purge_install_targets",
     ) &&
-    !choice.source.startsWith("card_implementation.agenda_purge_runner_review:")
+    !isChoiceSourceOf(
+      choice.source,
+      "card_implementation.agenda_purge_runner_review",
+    )
   )
     return undefined;
   if (typeof option.value !== "string") return undefined;
   const candidateId = option.value.split("|")[0] as CardInstanceId | undefined;
   if (!candidateId) return undefined;
-  const [, , revealedText] = choice.source.split(":");
-  const revealedIds = new Set(
-    (revealedText ?? "")
-      .split(",")
-      .filter(Boolean)
-      .map((id) => id as CardInstanceId),
-  );
-  if (!revealedIds.has(candidateId)) return undefined;
+  const revealedCardIds = readChoiceBindings(
+    choice.source,
+    "card_implementation.agenda_purge_install_targets",
+    "card_implementation.agenda_purge_runner_review",
+  )?.revealedCardIds;
+  if (!revealedCardIds?.includes(candidateId)) return undefined;
   const instance = state.cardInstances[candidateId];
   if (!instance || instance.owner !== "corp") return undefined;
   if (!state.corp.rd.slice(0, 3).includes(candidateId)) return undefined;

@@ -1,10 +1,11 @@
-import type {
-  ChoiceOption,
-  ChoiceRequest,
-  CorpIceInstallChoiceQuote,
-  GameState,
-  LegalAction,
-  ServerId,
+import {
+  bindChoiceSource,
+  type ChoiceOption,
+  type ChoiceRequest,
+  type CorpIceInstallChoiceQuote,
+  type GameState,
+  type LegalAction,
+  type ServerId,
 } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import {
@@ -30,13 +31,18 @@ export function corpIceInstallChoiceQuote(
   const source = state.cardInstances[choice.sourceCardInstanceId];
   const spec = engineCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
     .scoredAgenda;
-  const prefix =
+  const kind =
     spec?.kind === "score_install_hq_ice_on_distinct_forts"
-      ? "card_implementation.score_install_hq_ice_on_distinct_forts:"
+      ? "card_implementation.score_install_hq_ice_on_distinct_forts"
       : spec?.kind === "score_draw_or_install_hq_non_agenda"
-        ? "scored_agenda.draw_or_install:"
+        ? "scored_agenda.draw_or_install"
         : undefined;
-  if (!prefix || choice.source !== prefix + choice.sourceCardInstanceId) return;
+  if (
+    !kind ||
+    choice.source !==
+      bindChoiceSource(kind, { sourceCardId: choice.sourceCardInstanceId })
+  )
+    return;
   if (
     !source ||
     source.definitionId !== choice.sourceCardDefinitionId ||

@@ -4,7 +4,12 @@ import {
   resolveRunStartSelfMove,
 } from "./run-start-self-ice-move";
 import { relocateRezzedCorpIce } from "./rezzed-ice-relocation";
-import type { ChoiceOption, GameState, LegalAction } from "@netgrid/shared";
+import {
+  bindChoiceSource,
+  type ChoiceOption,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
 import { capabilityKey, canonicalCapabilityId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
@@ -236,7 +241,12 @@ export function resolveRunStartOtherFortIceMove(
     !choice ||
     choice.side !== "corp" ||
     choice.source !==
-      `corp.${selectedOptionId.startsWith("ice_self_move_") ? "start_of_run_self_ice_move" : "start_of_run_redirect"}:${run.runId}:${event.serverId}` ||
+      bindChoiceSource(
+        selectedOptionId.startsWith("ice_self_move_")
+          ? "corp.start_of_run_self_ice_move"
+          : "corp.start_of_run_redirect",
+        { runId: run.runId, serverId: event.serverId },
+      ) ||
     choice.stateVersion !== state.stateVersion ||
     action.side !== "corp" ||
     action.type !== "resolve_choice" ||
