@@ -1,7 +1,7 @@
 # Vorlagen für Impressum und Datenschutzerklärung
 
 Betreiber eines Internet-Servers tragen die Texte unter
-**Serversteuerung → Impressum und Datenschutz** ein. Name und Anschrift
+**Administration → Rechtliches** ein. Name und Anschrift
 gehören nur dorthin, nicht in dieses öffentliche Repository.
 
 Die Vorlage folgt dem, was NETGRID im Linux-Betrieb speichert. Angaben in
