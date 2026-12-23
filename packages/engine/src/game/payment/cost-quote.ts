@@ -26,6 +26,8 @@ export type CostQuote = {
   targetCardId: CardInstanceId;
   baseCredits: number;
   finalCredits: number;
+  /** Set when finalCredits already contains this variable cost. */
+  includedAdditionalCredits?: number;
   costs: Cost[];
   modifiers: CostModifierQuote[];
   canPay: boolean;

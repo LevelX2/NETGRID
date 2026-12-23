@@ -746,6 +746,8 @@ export type RunState = {
   };
   breach?: BreachState;
   successfulRunAbilityUsedSourceIds?: CardInstanceId[];
+  /** A successful-run effect draws cards; access waits for its decisions. */
+  accessAwaitsRunnerDraw?: true;
   /** Captured open-reserve reactions; each copy resolves at most once per success. */
   programReservePendingSourceIds?: CardInstanceId[];
   fortPassWindowPassedKeys?: string[];

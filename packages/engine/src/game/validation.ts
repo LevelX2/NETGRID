@@ -94,7 +94,9 @@ export function validateGameState(state: GameState): ValidationResult {
     errors.push("Runner memory limit must be a non-negative integer.");
   if (!Number.isInteger(state.runner.memoryUsed) || state.runner.memoryUsed < 0)
     errors.push("Runner memory used must be a non-negative integer.");
+  // A finished game has no further checkpoint that could clean up MU.
   if (
+    !state.winner &&
     state.runner.memoryUsed > runnerMemoryLimit(state) &&
     !state.uniqueCleanup &&
     !runnerMemoryCheckpointChoiceStateIsValid(state) &&

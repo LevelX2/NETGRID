@@ -225,7 +225,11 @@ export function rezCard(
         throw Error("ice_rez_derez_variable_base_missing");
       quotedVariableCreditCost = quote.finalCredits;
       creditCost = base;
-    } else creditCost = quote.finalCredits;
+    } else {
+      if (quote.includedAdditionalCredits !== undefined)
+        quotedVariableCreditCost = quote.finalCredits;
+      creditCost = quote.finalCredits;
+    }
     if (derezDiscount)
       operationCreditReduction += derezDiscount.discountCredits;
   }
