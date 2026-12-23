@@ -1,4 +1,9 @@
-import { isRunId, isTraceId, type GameState } from "@netgrid/shared";
+import {
+  isRunId,
+  isTraceId,
+  type GameState,
+  bindChoiceSource,
+} from "@netgrid/shared";
 import {
   normalizeTraceRulesProfile,
   traceRulesDefinitionForTrace,
@@ -42,7 +47,10 @@ export function validateTraceState(errors: string[], state: GameState): void {
     if (
       state.trace.status === "corp_start_reaction" &&
       (!state.trace.startBoostSources?.length ||
-        startChoice?.source !== `trace_start_boost:${state.trace.traceId}` ||
+        startChoice?.source !==
+          bindChoiceSource("trace_start_boost", {
+            traceId: state.trace.traceId,
+          }) ||
         startChoice.side !== "corp" ||
         startSide !== "corp" ||
         state.trace.corpBid !== undefined ||
@@ -65,7 +73,10 @@ export function validateTraceState(errors: string[], state: GameState): void {
       state.trace.status === "start_reaction" &&
       (state.trace.startReactionRunId !== state.run?.runId ||
         startChoice?.side !== "runner" ||
-        startChoice.source !== `trace_start_reaction:${state.trace.traceId}` ||
+        startChoice.source !==
+          bindChoiceSource("trace_start_reaction", {
+            traceId: state.trace.traceId,
+          }) ||
         startSide !== "runner" ||
         (!state.pendingMaintenanceEntryCreditRewards &&
           startChoice.stateVersion !== state.stateVersion) ||

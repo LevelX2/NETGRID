@@ -90,9 +90,6 @@ function createChoiceHiddenZoneRuntimeLinks(
     ),
     iceChoiceLabelForSide: link("iceChoiceLabelForSide"),
     installedRunnerConnectionIds: link("installedRunnerConnectionIds"),
-    parseRunnerInstalledConnectionTrashBadPublicityChoiceSource: link(
-      "parseRunnerInstalledConnectionTrashBadPublicityChoiceSource",
-    ),
     publicIcePositionLabelForCard: link("publicIcePositionLabelForCard"),
     publicIceSelectionLabelForCard: link("publicIceSelectionLabelForCard"),
     resolveDerezRezzedBlackIceChoice: link("resolveDerezRezzedBlackIceChoice"),
@@ -145,7 +142,6 @@ function createChoiceHiddenZoneRuntimeLinks(
     continueRandomDiceLoop: link("continueRandomDiceLoop"),
     creditTextForPrompt: link("creditTextForPrompt"),
     diePromptText: link("diePromptText"),
-    parseRandomDiceSplitChoiceSource: link("parseRandomDiceSplitChoiceSource"),
     parseRandomDiceSplit: link("parseRandomDiceSplit"),
     randomDiceSplitOptions: link("randomDiceSplitOptions"),
     resolveRandomDiceLoopEvent: link("resolveRandomDiceLoopEvent"),

@@ -1,4 +1,9 @@
-import { choiceSource, type ChoiceSource } from "./choice-source";
+import {
+  bindChoiceSource,
+  readCompleteChoiceBindings,
+  type ChoiceBindings,
+} from "./choice-bindings";
+import type { ChoiceSource } from "./choice-source";
 import type {
   CardInstanceId,
   RunId,
@@ -24,52 +29,23 @@ export type CorpSuccessfulRunInterventionKind =
 
 const CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE = "p3_54.delayed_success";
 
-type CorpSuccessfulRunInterventionSource = {
-  sourceCardInstanceId: CardInstanceId;
-  kind: CorpSuccessfulRunInterventionKind;
-  serverId: Exclude<ServerId, "new_remote">;
-  stateVersion: number;
-};
+type CorpSuccessfulRunInterventionSource = ChoiceBindings<
+  typeof CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE
+>;
 
 export function corpSuccessfulRunInterventionSource(
   binding: CorpSuccessfulRunInterventionSource,
 ): ChoiceSource {
-  return choiceSource(
-    CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE,
-    binding.sourceCardInstanceId,
-    binding.kind,
-    binding.serverId,
-    binding.stateVersion,
-  );
+  return bindChoiceSource(CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE, binding);
 }
 
 export function readCorpSuccessfulRunInterventionSource(
   source: string,
 ): CorpSuccessfulRunInterventionSource | undefined {
-  const [family, sourceCardInstanceId, kind, serverId, version, ...extra] =
-    source.split(":");
-  if (
-    family !== CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE ||
-    !sourceCardInstanceId ||
-    (kind !== CORP_FORT_RUN_REZ_SUPPORT_KIND &&
-      kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND &&
-      kind !== CORP_FORT_RUN_ICE_RESERVE_KIND) ||
-    (serverId !== "hq" &&
-      serverId !== "rd" &&
-      serverId !== "archives" &&
-      !isRemoteServerId(serverId)) ||
-    version === undefined ||
-    extra.length > 0
-  )
-    return undefined;
-  const stateVersion = Number(version);
-  if (
-    !Number.isSafeInteger(stateVersion) ||
-    stateVersion < 0 ||
-    String(stateVersion) !== version
-  )
-    return undefined;
-  return { sourceCardInstanceId, kind, serverId, stateVersion };
+  return readCompleteChoiceBindings(
+    source,
+    CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE,
+  );
 }
 
 /**

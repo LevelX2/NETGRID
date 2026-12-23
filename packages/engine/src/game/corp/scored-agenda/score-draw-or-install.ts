@@ -1,11 +1,12 @@
 import { quoteCorpRootInstallRezCredits } from "../../payment/corp-rez-cost";
-import type {
-  CardInstanceId,
-  ChoiceOption,
-  CorpServer,
-  LegalAction,
-  PlayerAction,
-  ServerId,
+import {
+  bindChoiceSource,
+  type CardInstanceId,
+  type ChoiceOption,
+  type CorpServer,
+  type LegalAction,
+  type PlayerAction,
+  type ServerId,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../../card-implementations/registry";
 import { selectedChoiceIds } from "../../choices/choice-validation";
@@ -33,7 +34,7 @@ type InstallOffer = {
   replacedRootCardId?: CardInstanceId;
 };
 
-const prefix = "scored_agenda.draw_or_install:";
+const CHOICE_KIND = "scored_agenda.draw_or_install";
 
 function profile(host: ScoreDrawOrInstallHost, source: CardInstanceId) {
   const { state, cards } = host.install;
@@ -159,7 +160,7 @@ export function startScoreDrawOrInstall(
   if (state.pendingChoice) throw Error("score_draw_or_install_window_occupied");
   state.pendingChoice = {
     choiceId: `score_build_${source}_${state.stateVersion + 1}`,
-    source: `${prefix}${source}`,
+    source: bindChoiceSource(CHOICE_KIND, { sourceCardId: source }),
     sourceCardInstanceId: source,
     sourceCardDefinitionId: definition.id,
     side: "corp",
@@ -192,7 +193,7 @@ export function resolveScoreDrawOrInstall(host: ScoreDrawOrInstallHost): void {
   if (
     !choice ||
     !source ||
-    choice.source !== prefix + source ||
+    choice.source !== bindChoiceSource(CHOICE_KIND, { sourceCardId: source }) ||
     choice.side !== "corp" ||
     host.action.side !== "corp" ||
     choice.stateVersion !== state.stateVersion

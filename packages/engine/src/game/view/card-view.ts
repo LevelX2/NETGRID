@@ -26,7 +26,7 @@ import {
 } from "../../ability-engine/encounter-ice-strength";
 import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
-import { isRemoteServerId } from "@netgrid/shared";
+import { isRemoteServerId, readChoiceBindings } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { resolvedDefinitionFor as effectiveDefinitionFor } from "../state/card-server-lookup";
 import {
@@ -1676,25 +1676,16 @@ export function visibleCorpCard(
 function pendingInstalledCorpExposeReviewCardIds(
   state: GameState,
 ): Set<CardInstanceId> {
-  const source = state.pendingChoice?.source ?? "";
-  if (source.startsWith("p3_36.expose_installed_card_review:")) {
-    const targetCardId = source.split(":")[1];
-    return new Set(
-      targetCardId && state.cardInstances[targetCardId]
-        ? [targetCardId as CardInstanceId]
-        : [],
-    );
-  }
-  if (source.startsWith("p3_36.expose_installed_cards_review:")) {
-    const targetCardIds = source.split(":")[1] ?? "";
-    return new Set(
-      targetCardIds
-        .split("|")
-        .filter((cardId) => state.cardInstances[cardId])
-        .map((cardId) => cardId as CardInstanceId),
-    );
-  }
-  return new Set();
+  const source = state.pendingChoice?.source;
+  const targetCardId = readChoiceBindings(
+    source,
+    "p3_36.expose_installed_card_review",
+  )?.targetCardId;
+  const targetCardIds = targetCardId
+    ? [targetCardId]
+    : (readChoiceBindings(source, "p3_36.expose_installed_cards_review")
+        ?.targetCardIds ?? []);
+  return new Set(targetCardIds.filter((cardId) => state.cardInstances[cardId]));
 }
 
 export function visibleCorpArchives(

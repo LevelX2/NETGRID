@@ -20,6 +20,8 @@ import {
   type PurgeableRunnerVirusCounterType,
   type ResolvedGameEffect,
   type ServerId,
+  bindChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import {
   definitionFor,
@@ -484,7 +486,9 @@ export function createTurnRunnerStartRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `runner_start_order_${nextStateVersion}`,
       side: "runner",
-      source: `runner_start.order:${nextStateVersion}`,
+      source: bindChoiceSource("runner_start.order", {
+        stateVersion: nextStateVersion,
+      }),
       presentationKey: "turn_start_order",
       prompt: "Wähle den nächsten Effekt am Beginn deines Zuges.",
       kind: "select_cards",
@@ -516,7 +520,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     playerAction: import("@netgrid/shared").PlayerAction,
   ): void {
     const choice = state.pendingChoice;
-    if (!choice?.source.startsWith("runner_start.order:"))
+    if (!isChoiceSourceOf(choice?.source, "runner_start.order"))
       throw new Error("Es ist keine Runner-Startzugreihenfolge offen.");
     if (legalAction.side !== "runner" || playerAction.side !== "runner")
       throw new Error("Nur der Runner bestimmt seine Startzugreihenfolge.");
@@ -1073,7 +1077,12 @@ export function createTurnRunnerStartRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `p3_49_virus_private_look_${zone}_${state.stateVersion + 1}`,
       side: "runner",
-      source: `p3_33.private_look:ability:${sourceDefinitionId}:${zone}:${state.stateVersion + 1}`,
+      source: bindChoiceSource("p3_33.private_look", {
+        reason: "ability",
+        originId: String(sourceDefinitionId),
+        zone,
+        stateVersion: state.stateVersion + 1,
+      }),
       prompt,
       kind: "select_cards",
       options: [
@@ -1253,7 +1262,9 @@ export function createTurnRunnerStartRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `v191_incubator_transform_${state.stateVersion + 1}_${pending}`,
       side: "runner",
-      source: `v191.incubator_transform:${state.stateVersion + 1}`,
+      source: bindChoiceSource("v191.incubator_transform", {
+        stateVersion: state.stateVersion + 1,
+      }),
       prompt: "Incubator: Wähle einen Virus-Counter für die Verdopplung.",
       presentationKey: "incubator_transform",
       kind: "select_option",

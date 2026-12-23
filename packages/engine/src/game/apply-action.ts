@@ -1,3 +1,4 @@
+import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import {
   beginTrashedProgramReserveJournal,
   endTrashedProgramReserveJournal,
@@ -496,11 +497,10 @@ function choiceContinuation(
               legalAction.payload?.corpDecision !== "rez_ice" ||
               typeof legalAction.payload.corpIceRezOriginChoiceSource !==
                 "string" ||
-              !legalAction.payload.corpIceRezOriginChoiceSource.startsWith(
-                "card_implementation.corp_choice_rez_or_trash_ice_decision:" +
-                  quote.targetCardInstanceId +
-                  ":",
-              ) ||
+              readChoiceBindings(
+                legalAction.payload.corpIceRezOriginChoiceSource,
+                "card_implementation.corp_choice_rez_or_trash_ice_decision",
+              )?.targetIceId !== quote.targetCardInstanceId ||
               legalAction.payload.cardId !== quote.targetCardInstanceId)) ||
       quote.targetDefinitionId !== choice.sourceCardDefinitionId ||
       quote.targetCardInstanceId !== choice.sourceCardInstanceId
@@ -684,7 +684,12 @@ function choiceContinuation(
       (continuation.sourceMode === "single_stealth_card" ||
         continuation.sourceMode === "any_stealth_cards") &&
       choice.source ===
-        `v1922.post_break_stealth_loss:${continuation.sourceMode}:${continuation.requiredLoss}:${continuation.breakerInstanceId}:${choice.stateVersion}` &&
+        bindChoiceSource("v1922.post_break_stealth_loss", {
+          sourceMode: continuation.sourceMode,
+          requiredLoss: continuation.requiredLoss,
+          breakerId: continuation.breakerInstanceId,
+          stateVersion: choice.stateVersion,
+        }) &&
       choice.kind === "select_cards" &&
       choice.visibility === "hidden_info_barrier" &&
       choice.minSelections ===

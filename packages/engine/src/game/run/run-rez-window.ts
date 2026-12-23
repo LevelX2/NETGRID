@@ -1,3 +1,8 @@
+import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import { isTurnDerezLocked } from "../../mechanics/turn-ice-derez-state";
 import { iceIsBugRezLocked } from "../counters/ice-bug-counters";
 import { currentNextApproachRezDiscounts } from "../../mechanics/next-approach-rez-discount";
@@ -801,7 +806,11 @@ export function startRezInterruptJackOutChoice(
   host.state.pendingChoice = {
     choiceId: `rez_interrupt_jack_out_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `rez_interrupt.jack_out:${rezInterruptSourceId}:${rezzedCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("rez_interrupt.jack_out", {
+      sourceCardId: rezInterruptSourceId,
+      rezzedCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Run nach dem Rez abbrechen?",
     presentationKey: "jack_out_after_rez",
     kind: "select_option",
@@ -856,17 +865,16 @@ export function resolveRezInterruptJackOutChoice(
   playerAction: PlayerAction,
 ): RezInterruptJackOutWindowResult {
   const choice = host.state.pendingChoice;
-  if (!choice || !choice.source.startsWith("rez_interrupt.jack_out"))
+  if (!choice || !isChoiceSourceOf(choice.source, "rez_interrupt.jack_out"))
     throw new Error("Rez-Interrupt-Choice ist nicht offen.");
-  const [, rezInterruptSourceId, rezzedCardId] = choice.source.split(":");
+  const { sourceCardId: rezInterruptSourceId, rezzedCardId } =
+    readChoiceBindings(choice.source, "rez_interrupt.jack_out") ?? {};
   if (
     !rezInterruptSourceId ||
-    !host.cards
-      .runnerInstalledProgramIds()
-      .includes(rezInterruptSourceId as CardInstanceId)
+    !host.cards.runnerInstalledProgramIds().includes(rezInterruptSourceId)
   )
     throw new Error("Die Rez-Interrupt-Quelle ist nicht mehr installiert.");
-  const rezInterruptSourceCardId = rezInterruptSourceId as CardInstanceId;
+  const rezInterruptSourceCardId = rezInterruptSourceId;
   const rezInterruptSourceDefinitionId = host.cards.definitionFor(
     rezInterruptSourceCardId,
   ).id;

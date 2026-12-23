@@ -1,3 +1,9 @@
+import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -209,11 +215,18 @@ export function startAardvarkInterceptionChoice(
   const subroutineIndex =
     legalAction.payload?.subroutineIndex === undefined
       ? "none"
-      : String(legalAction.payload.subroutineIndex);
+      : Number(legalAction.payload.subroutineIndex);
   host.state.pendingChoice = {
     choiceId: `v199_aardvark_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `v199.aardvark:${aardvarkId}:${breakerId}:${run.encounteredIceId}:${actionType}:${subroutineIndex}:${cost}`,
+    source: bindChoiceSource("v199.aardvark", {
+      sourceCardId: aardvarkId,
+      breakerId,
+      iceId: run.encounteredIceId,
+      actionType,
+      subroutineIndex,
+      cost,
+    }),
     prompt: "Aardvark rezzen und Worm trashen?",
     presentationKey: "aardvark_rez",
     kind: "select_option",
@@ -267,20 +280,19 @@ export function resolveAardvarkInterceptionChoice(
   playerAction: PlayerAction,
 ): AardvarkRunReactionResult {
   const choice = host.state.pendingChoice;
-  if (!choice || !choice.source.startsWith("v199.aardvark"))
+  if (!choice || !isChoiceSourceOf(choice.source, "v199.aardvark"))
     throw new Error("Es ist keine Aardvark-Choice offen.");
   const continuation = host.state.pendingAardvarkBreakerContinuation;
   if (!continuation) throw new Error("Die Aardvark-Fortsetzung fehlt.");
-  const [, aardvarkId, breakerId, iceId, actionType, subroutineIndexRaw] =
-    choice.source.split(":");
-  if (
-    !aardvarkId ||
-    !breakerId ||
-    !iceId ||
-    (actionType !== "pump_breaker" && actionType !== "break_subroutine")
-  ) {
-    throw new Error("Die Aardvark-Choice ist ungueltig.");
-  }
+  const bindings = readCompleteChoiceBindings(choice.source, "v199.aardvark");
+  if (!bindings) throw new Error("Die Aardvark-Choice ist ungueltig.");
+  const {
+    sourceCardId: aardvarkId,
+    breakerId,
+    iceId,
+    actionType,
+    subroutineIndex,
+  } = bindings;
   const selected = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
   if (selected !== "rez_trash_worm" && selected !== "decline")
     throw new Error("Die Aardvark-Auswahl ist ungueltig.");
@@ -293,27 +305,22 @@ export function resolveAardvarkInterceptionChoice(
     continuation.encounteredIceId !== iceId
   )
     throw new Error("Die Aardvark-Fortsetzung passt nicht zur Choice.");
-  if (!isWormBreaker(host, breakerId as CardInstanceId))
+  if (!isWormBreaker(host, breakerId))
     throw new Error("Aardvark kann nur einen Worm abfangen.");
 
   if (selected === "rez_trash_worm") {
-    const aardvark = host.cards.cardInstanceFor(aardvarkId as CardInstanceId);
-    if (!isAardvarkSource(host, aardvarkId as CardInstanceId))
+    const aardvark = host.cards.cardInstanceFor(aardvarkId);
+    if (!isAardvarkSource(host, aardvarkId))
       throw new Error("Aardvark-Ziel ist ungueltig.");
     if (aardvark.rezzed) throw new Error("Aardvark ist bereits gerezzt.");
-    host.rez.rezRootCardAtReactionWindow(
-      aardvarkId as CardInstanceId,
-      legalAction,
-    );
+    host.rez.rezRootCardAtReactionWindow(aardvarkId, legalAction);
     if (host.state.pendingChoice !== choice)
       throw new Error(
         "Der Aardvark-Rez-Lifecycle hat eine unerwartete Choice geoeffnet.",
       );
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
-      publicRevealDefinitionId: host.cards.definitionFor(
-        aardvarkId as CardInstanceId,
-      ).id,
+      publicRevealDefinitionId: host.cards.definitionFor(aardvarkId).id,
       hiddenZoneBarrier: true,
       hiddenZoneAction: "aardvark_rez_trash_worm",
       aardvarkRezzed: true,
@@ -321,7 +328,7 @@ export function resolveAardvarkInterceptionChoice(
     delete host.state.pendingChoice;
     delete host.state.pendingAardvarkBreakerContinuation;
     const trashResult = host.trash.resolveRunnerInstalledProgramTrash(
-      breakerId as CardInstanceId,
+      breakerId,
       `aardvark:${aardvarkId}`,
       legalAction,
     );
@@ -333,30 +340,24 @@ export function resolveAardvarkInterceptionChoice(
     };
     return {
       handled: true,
-      sourceCardId: aardvarkId as CardInstanceId,
-      sourceDefinitionId: host.cards.definitionFor(aardvarkId as CardInstanceId)
-        .id,
+      sourceCardId: aardvarkId,
+      sourceDefinitionId: host.cards.definitionFor(aardvarkId).id,
       serverId: run.attackedServerId,
       serverLabel: host.servers.publicServerLabel(run.attackedServerId),
-      targetProgramId: breakerId as CardInstanceId,
-      rezzedCardId: aardvarkId as CardInstanceId,
-      ...(trashResult.suspended
-        ? {}
-        : { trashedCardIds: [breakerId as CardInstanceId] }),
+      targetProgramId: breakerId,
+      rezzedCardId: aardvarkId,
+      ...(trashResult.suspended ? {} : { trashedCardIds: [breakerId] }),
       choiceResolved: true,
       stateChanged: true,
     };
   }
 
-  if (actionType === "break_subroutine" && subroutineIndexRaw !== "none") {
+  if (actionType === "break_subroutine" && subroutineIndex !== "none") {
     const subroutineIndexes = continuation.originalLegalAction
-      .subroutineIndexes ?? [Number(subroutineIndexRaw)];
+      .subroutineIndexes ?? [subroutineIndex];
     if (
       subroutineIndexes.length < 1 ||
-      subroutineIndexes.some(
-        (subroutineIndex) =>
-          !Number.isInteger(subroutineIndex) || subroutineIndex < 0,
-      )
+      subroutineIndexes.some((index) => !Number.isInteger(index) || index < 0)
     )
       throw new Error("Die Aardvark-Subroutine ist ungueltig.");
   }
@@ -371,12 +372,11 @@ export function resolveAardvarkInterceptionChoice(
   host.breaker.resumePaidBreakerAction(continuation.originalLegalAction);
   return {
     handled: true,
-    sourceCardId: aardvarkId as CardInstanceId,
-    sourceDefinitionId: host.cards.definitionFor(aardvarkId as CardInstanceId)
-      .id,
+    sourceCardId: aardvarkId,
+    sourceDefinitionId: host.cards.definitionFor(aardvarkId).id,
     serverId: run.attackedServerId,
     serverLabel: host.servers.publicServerLabel(run.attackedServerId),
-    targetProgramId: breakerId as CardInstanceId,
+    targetProgramId: breakerId,
     choiceResolved: true,
     stateChanged: true,
   };
@@ -755,16 +755,14 @@ export function resolveHammerStealthLossChoice(
   playerAction: PlayerAction,
 ): FortRunStealthLossResult {
   const choice = host.state.pendingChoice;
-  if (!choice || !choice.source.startsWith("v1922.post_break_stealth_loss:"))
-    throw new Error("Post-Break-Stealth-Choice ist nicht offen.");
-  const [, sourceMode = "", requiredLossRaw = ""] = choice.source.split(":");
-  const requiredLoss = Number(requiredLossRaw);
   if (
-    (sourceMode !== "single_stealth_card" &&
-      sourceMode !== "any_stealth_cards") ||
-    !Number.isInteger(requiredLoss) ||
-    requiredLoss <= 0
+    !choice ||
+    !isChoiceSourceOf(choice.source, "v1922.post_break_stealth_loss")
   )
+    throw new Error("Post-Break-Stealth-Choice ist nicht offen.");
+  const { sourceMode, requiredLoss } =
+    readChoiceBindings(choice.source, "v1922.post_break_stealth_loss") ?? {};
+  if (!sourceMode || !requiredLoss)
     throw new Error("Post-Break-Stealth-Choice ist ungueltig gebunden.");
   const binding = choice.continuation;
   if (binding?.family !== "runner_post_break_stealth_loss")
@@ -857,7 +855,12 @@ function startPostBreakStealthLossChoice(
   host.state.pendingChoice = {
     choiceId: `choice_v1922_post_break_stealth_loss_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `v1922.post_break_stealth_loss:${sourceMode}:${requiredLoss}:${breakerId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("v1922.post_break_stealth_loss", {
+      sourceMode,
+      requiredLoss,
+      breakerId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt:
       sourceMode === "single_stealth_card"
         ? "Stealth-Quelle für den Verlust wählen."

@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { createGameAfterSetup, getLegalActions } from "../index";
 import {
@@ -120,7 +121,8 @@ export function preventBoxTrash(
     );
   let next = applyChoice(current, "runner", source.id);
   if (
-    next.pendingChoice?.source.startsWith(
+    isChoiceSourceOf(
+      next.pendingChoice?.source,
       "v120.event_modification.trash_targets",
     )
   ) {

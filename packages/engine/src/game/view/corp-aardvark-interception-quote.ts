@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type {
   ChoiceOption,
   ChoiceRequest,
@@ -24,7 +25,7 @@ export function corpAardvarkInterceptionQuote(
   if (
     view.side !== "corp" ||
     choice.side !== "corp" ||
-    !choice.source.startsWith("v199.aardvark:") ||
+    !isChoiceSourceOf(choice.source, "v199.aardvark") ||
     option.id !== "rez_trash_worm"
   )
     return undefined;

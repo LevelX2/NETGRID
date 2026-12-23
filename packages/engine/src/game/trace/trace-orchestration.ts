@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type {
   ActivatedCardAbilityImplementation,
   IncreaseTraceLinkEffectImplementation,
@@ -94,7 +95,8 @@ function normalizeClassicTraceChoice(host: core.TraceOrchestrationHost): void {
 
   if (
     trace.status === "base_link" &&
-    choice.source === `trace_base_link:${trace.traceId}`
+    choice.source ===
+      bindChoiceSource("trace_base_link", { traceId: trace.traceId })
   ) {
     // Original 1996 protocol: the Runner states the Base Link card before the
     // simultaneous spend reveal. The Corp has already committed its hidden bid.
@@ -104,7 +106,7 @@ function normalizeClassicTraceChoice(host: core.TraceOrchestrationHost): void {
 
   if (
     trace.status !== "runner_bid" ||
-    choice.source !== `trace:${trace.traceId}` ||
+    choice.source !== bindChoiceSource("trace", { traceId: trace.traceId }) ||
     choice.kind !== "bid_amount"
   ) {
     return;
@@ -154,7 +156,7 @@ function bindClassicRunnerLinkStrength(
     trace.status !== "runner_bid" ||
     trace.runnerStrength !== undefined ||
     !choice ||
-    choice.source !== `trace:${trace.traceId}` ||
+    choice.source !== bindChoiceSource("trace", { traceId: trace.traceId }) ||
     choice.kind !== "bid_amount"
   ) {
     return;

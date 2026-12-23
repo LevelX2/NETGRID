@@ -2,6 +2,7 @@ import {
   type CardInstanceId,
   type ChoiceOption,
   type ChoiceRequest,
+  bindChoiceSource,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../../choices/choice-validation";
 import type {
@@ -118,7 +119,7 @@ function openChoice(
   host.state.pendingChoice = {
     choiceId: `score_ice_install_${host.state.stateVersion + 1}_${receipt.remaining}`,
     side: "corp",
-    source: `${source}:${agendaId}`,
+    source: bindChoiceSource(source, { sourceCardId: agendaId }),
     sourceCardInstanceId: agendaId,
     sourceCardDefinitionId: host.cards.definitionFor(agendaId).id,
     presentationKey: "corp_scored_ice_install",
@@ -166,7 +167,7 @@ export function resolveDistinctFortIceInstall(
     !choice ||
     !receipt ||
     !agendaId ||
-    choice.source !== source + ":" + agendaId ||
+    choice.source !== bindChoiceSource(source, { sourceCardId: agendaId }) ||
     choice.side !== "corp" ||
     host.legalAction.side !== "corp" ||
     choice.stateVersion !== host.state.stateVersion ||

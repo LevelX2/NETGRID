@@ -19,6 +19,7 @@ import {
   type GameState,
   type LegalAction,
   type ServerId,
+  bindChoiceSource,
 } from "@netgrid/shared";
 import {
   costQuotePublicPayload,
@@ -417,7 +418,10 @@ export function configureFlowRuntimeBootstrap() {
     if (selfMoves.length) {
       state.pendingChoice = {
         choiceId: `corp_start_of_run_self_ice_move_${state.stateVersion + 1}`,
-        source: `corp.start_of_run_self_ice_move:${run.runId}:${originalServerId}`,
+        source: bindChoiceSource("corp.start_of_run_self_ice_move", {
+          runId: run.runId,
+          serverId: originalServerId,
+        }),
         side: "corp",
         kind: "select_option",
         presentationKey: "corp_run_start_self_move",
@@ -500,7 +504,10 @@ export function configureFlowRuntimeBootstrap() {
     state.pendingChoice = {
       choiceId: `corp_start_of_run_redirect_${state.stateVersion + 1}`,
       side: "corp",
-      source: `corp.start_of_run_redirect:${run.runId}:${originalServerId}`,
+      source: bindChoiceSource("corp.start_of_run_redirect", {
+        runId: run.runId,
+        serverId: originalServerId,
+      }),
       prompt: "Start-of-run Utility",
       presentationKey: "start_run_redirect",
       kind: "select_option",
@@ -606,7 +613,11 @@ export function configureFlowRuntimeBootstrap() {
     state.pendingChoice = {
       choiceId: `runner_run_spend_cap_${state.stateVersion + 1}`,
       side: "runner",
-      source: `corp.start_of_run_redirect.runner_spend_cap:${run.runId}:${sourceCardId}:${serverId}`,
+      source: bindChoiceSource("corp.start_of_run_redirect.runner_spend_cap", {
+        runId: run.runId,
+        sourceCardId,
+        serverId,
+      }),
       prompt: "Run-Bit-Ausgabe ansagen",
       sourceCardInstanceId: sourceCardId,
       sourceCardDefinitionId: source.definitionId,
