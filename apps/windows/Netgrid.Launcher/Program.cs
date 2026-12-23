@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Win32;
 using Netgrid.Windows;
 
 namespace Netgrid.Launcher;
@@ -85,7 +86,8 @@ internal static class Program
         using var mutex = new Mutex(initiallyOwned: true, MutexName, out var ownsMutex);
         if (!ownsMutex)
         {
-            OpenUrl(options.OpenMaintenance ? options.ResolveMaintenanceUrl() : options.ResolveWebUrl());
+            if (options.OpenMaintenance) OpenMaintenance(options.ResolveProgramRoot(), options.ResolveMaintenanceUrl());
+            else OpenUrl(options.ResolveWebUrl());
             return 0;
         }
 
@@ -94,6 +96,46 @@ internal static class Program
         Application.Run(context);
         mutex.ReleaseMutex();
         return context.ExitCode;
+    }
+
+    internal static void OpenMaintenance(string programRoot, string url)
+    {
+        try
+        {
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var address) || !address.IsLoopback || address.Scheme is not ("http" or "https"))
+                throw new InvalidOperationException("maintenance_loopback_required");
+            using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var key = machine.OpenSubKey(@"SOFTWARE\LevelX2\NETGRID", writable: false);
+            var registered = key?.GetValue("InstallDirectory") as string;
+            if (string.IsNullOrWhiteSpace(registered) || !Path.IsPathFullyQualified(registered) ||
+                !string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(programRoot)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(registered)), StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("first_run_registration_mismatch");
+            var executable = Path.Combine(programRoot, "NETGRID.FirstRun.exe");
+            if (!File.Exists(executable)) throw new FileNotFoundException();
+            Process Start(string argument) => InstallationLaunchFence.Execute(programRoot, () =>
+            {
+                if (InstallationGate.IsCurrentProcessBlocked(programRoot)) throw new InvalidOperationException("installation_busy");
+                var start = new ProcessStartInfo(executable) { UseShellExecute = false, CreateNoWindow = true };
+                start.ArgumentList.Add(argument);
+                return Process.Start(start) ?? throw new InvalidOperationException("first_run_start_failed");
+            });
+            using var status = Start("--check-registered-status");
+            if (!status.WaitForExit(20_000))
+            {
+                status.Kill(entireProcessTree: true);
+                throw new InvalidOperationException("first_run_status_timeout");
+            }
+            if (status.ExitCode == 0) OpenUrl(url);
+            else if (status.ExitCode == 1)
+            {
+                using var firstRun = Start("--post-install");
+            }
+            else throw new InvalidOperationException("first_run_status_failed");
+        }
+        catch
+        {
+            MessageBox.Show(UiText.Get("launcher.maintenance.setup_error"), "NETGRID", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     internal static void OpenUrl(string url)
