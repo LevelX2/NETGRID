@@ -69,6 +69,7 @@ import {
   iceStrengthBadgeValue,
   signedStrengthModifier,
   strengthModifierBadgeValue,
+  strengthModifierTooltipText,
   type DisplayVisibleCard,
 } from "./card-view-model";
 import { actionPresentationText } from "../../i18n/action-presentation";
@@ -665,9 +666,7 @@ export function CardView({
           amount: signedStrengthModifier(encounterStrengthModifier),
         })
       : strengthModifier !== null
-        ? t("strengthModifier", {
-            value: signedStrengthModifier(strengthModifier),
-          })
+        ? strengthModifierTooltipText(card, strengthModifier, locale)
         : "";
   const concealedRunnerResourceAriaSuffix = knownConcealedRunnerResource
     ? t("concealedRunnerResource")
@@ -1260,7 +1259,15 @@ export function CardView({
           ) : null}
           {strengthModifier !== null &&
           encounterStrengthModifier === undefined ? (
-            <StrengthModifierBadge amount={strengthModifier} />
+            <StrengthModifierBadge
+              amount={strengthModifier}
+              tooltip={strengthModifierTooltipText(
+                card,
+                strengthModifier,
+                locale,
+              )}
+              onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
+            />
           ) : null}
           {renderedCounterDisplays.map((display) => (
             <CounterDisplayBadge
