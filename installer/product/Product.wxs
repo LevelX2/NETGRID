@@ -216,6 +216,13 @@
       Impersonate="no"
       Return="check"
       HideTarget="yes" />
+    <!-- Client UI only, after the execute transaction returns successfully.
+         FirstRun itself rejects elevated/system or noninteractive launches and
+         rechecks the completed installation lease before touching auth. -->
+    <CustomAction Id="OpenNetgridFirstRun" FileRef="NetgridFirstRun" ExeCommand="--post-install" Execute="immediate" Return="asyncNoWait" Impersonate="yes" />
+    <InstallUISequence>
+      <Custom Action="OpenNetgridFirstRun" After="ExecuteAction" Condition='UILevel &gt;= 4 AND NOT Installed AND NOT WIX_UPGRADE_DETECTED AND NOT REMOVE~="ALL" AND NETGRID_SETUP_SOURCE = "" AND NETGRID_UPDATE_LEASE = ""' />
+    </InstallUISequence>
     <InstallExecuteSequence>
       <Custom Action="PrepareNetgridLifecycle" After="CostFinalize" />
       <Custom Action="RollbackNetgridLifecycle" After="InstallInitialize" />

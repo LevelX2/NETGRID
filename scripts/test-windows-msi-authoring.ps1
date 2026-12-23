@@ -18,7 +18,7 @@ $legal = Join-Path $probe 'legal'
 $executables = Join-Path $probe 'inert'
 foreach ($folder in @($release, $legal, $executables)) { New-Item -ItemType Directory -Path $folder | Out-Null }
 Copy-Item -LiteralPath $icon -Destination (Join-Path $release 'probe.ico')
-foreach ($name in @('node.exe', 'NETGRID.RuntimeConfig.exe', 'NETGRID.exe', 'NETGRID.FirstRun.exe', 'NETGRID.Updater.exe')) {
+foreach ($name in @('node.exe', 'NETGRID.RuntimeConfig.exe', 'NETGRID.exe', 'NETGRID.FirstRun.exe', 'NETGRID.Updater.exe', 'NETGRID.Setup.exe')) {
   Copy-Item -LiteralPath $inert -Destination (Join-Path $executables $name)
 }
 foreach ($name in @('NETGRID-LICENSE.txt', 'THIRD-PARTY-NOTICES.txt', 'NODE-LICENSE.txt', 'DOTNET-LICENSE.txt', 'DOTNET-THIRD-PARTY-NOTICES.txt', 'WIX-DTF-NOTICES.txt')) {
@@ -31,7 +31,7 @@ try {
   & $dotnet tool run wix -- build -acceptEula wix7 -arch x64 `
     -d 'ProductVersion=1.0.1' -d "ReleaseRoot=$release" -d "LegalRoot=$legal" `
     -d "NodeRoot=$executables" -d "RuntimeConfigRoot=$executables" -d "LauncherRoot=$executables" `
-    -d "FirstRunRoot=$executables" -d "UpdaterRoot=$executables" -d "LifecycleActionsPath=$actionDll" `
+    -d "FirstRunRoot=$executables" -d "UpdaterRoot=$executables" -d "SetupStubRoot=$executables" -d "LifecycleActionsPath=$actionDll" `
     -d "NetgridIcon=$icon" -d "NetgridMaintenanceIcon=$maintenanceIcon" `
     -d "FirstRunTitleDe=$($catalog.de.'first.title')" `
     -d "FirstRunTitleEn=$($catalog.en.'first.title')" -d "FirstRunTitleFr=$($catalog.fr.'first.title')" `

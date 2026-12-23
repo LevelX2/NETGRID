@@ -44,6 +44,19 @@ try {
     $checked++
   }
   if ($checked -ne 5) { throw 'installer_lifecycle_custom_actions_missing' }
+  # FirstRun is a successful client-UI continuation, never an execute action.
+  if ($sequence.ContainsKey('OpenNetgridFirstRun')) { throw 'installer_first_run_in_execute_sequence' }
+  $uiSequence = @{}
+  foreach ($row in (Read-InstallerRows 'SELECT `Action`, `Condition`, `Sequence` FROM `InstallUISequence`' 3)) {
+    $uiSequence[$row[0]] = @{ Condition = $row[1]; Number = [int]$row[2] }
+  }
+  if (-not $uiSequence.ContainsKey('ExecuteAction') -or -not $uiSequence.ContainsKey('OpenNetgridFirstRun') -or
+      $uiSequence['OpenNetgridFirstRun'].Number -le $uiSequence['ExecuteAction'].Number) { throw 'installer_first_run_ui_sequence_invalid' }
+  $firstRunCondition = 'UILevel >= 4 AND NOT Installed AND NOT WIX_UPGRADE_DETECTED AND NOT REMOVE~="ALL" AND NETGRID_SETUP_SOURCE = "" AND NETGRID_UPDATE_LEASE = ""'
+  if ($uiSequence['OpenNetgridFirstRun'].Condition -ne $firstRunCondition) { throw 'installer_first_run_ui_condition_invalid' }
+  $firstRunActions = @(Read-InstallerRows "SELECT ``Type``, ``Source``, ``Target`` FROM ``CustomAction`` WHERE ``Action`` = 'OpenNetgridFirstRun'" 3)
+  if ($firstRunActions.Count -ne 1 -or [int]$firstRunActions[0][0] -ne 210 -or $firstRunActions[0][1] -ne 'NetgridFirstRun' -or
+      $firstRunActions[0][2] -ne '--post-install') { throw 'installer_first_run_custom_action_invalid' }
   $launcherComponent = @(Read-InstallerRows "SELECT ``Component_`` FROM ``File`` WHERE ``File`` = 'NetgridLauncher'" 1)
   $cacheSelector = @(Read-InstallerRows "SELECT ``Root``, ``Key``, ``Value``, ``Component_`` FROM ``Registry`` WHERE ``Name`` = 'CurrentProductCode'" 4)
   if ($launcherComponent.Count -ne 1 -or $cacheSelector.Count -ne 1 -or $cacheSelector[0][0] -ne '2' -or

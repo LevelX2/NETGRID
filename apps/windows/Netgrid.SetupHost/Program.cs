@@ -558,6 +558,8 @@ internal sealed class SetupForm : Form
             if (result.Code is not (0 or 3010)) throw new SetupException("msi_failed", result.Code, result.LogPath);
             SetInstallationPhase(InstallationPhase.FirstRun);
             var firstRunResult = await Task.Run(() => Installer.RunFirstRun(settings));
+            if (firstRunResult == 1)
+                MessageBox.Show(UiText.Get("setup.first_run.deferred"), "NETGRID Setup", MessageBoxButtons.OK, MessageBoxIcon.Information);
             if (firstRunResult > 1)
             {
                 MessageBox.Show(
@@ -1011,7 +1013,9 @@ internal static class Installer
     {
         var executable = Path.Combine(settings.ProgramRoot, "NETGRID.FirstRun.exe");
         if (!File.Exists(executable)) return 2;
-        using var process = Process.Start(new ProcessStartInfo(executable) { UseShellExecute = true })
+        var start = new ProcessStartInfo(executable) { UseShellExecute = true };
+        start.ArgumentList.Add("--post-install");
+        using var process = Process.Start(start)
             ?? throw new SetupException("first_run_start_failed");
         process.WaitForExit();
         return process.ExitCode;
