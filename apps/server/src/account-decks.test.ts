@@ -3,7 +3,7 @@ import { computeDeckHash, importDeck, exportDeck } from "@netgrid/decks";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { standardDeckCatalogData } from "@netgrid/runtime-data/standard-decks";
 import { AccountSessionService, SqliteAccountStorage } from "./account-session";
 import {
@@ -85,6 +85,28 @@ describe("AccountDeckService", () => {
       );
     },
   );
+
+  it("builds the public standard catalog once and reuses it", () => {
+    const service = new AccountDeckService(new InMemoryAccountDeckStorage());
+    const buildSnapshot = vi.spyOn(service, "standardSnapshot");
+    const first = service.standardCatalogJson();
+    expect(buildSnapshot).toHaveBeenCalledTimes(activeStandards.length);
+    expect(service.standardCatalogJson()).toBe(first);
+    expect(buildSnapshot).toHaveBeenCalledTimes(activeStandards.length);
+
+    const standards = standardService.listStandards();
+    expect(first).toBe(
+      JSON.stringify({
+        catalog: {
+          schemaVersion: "netgrid-standard-deck-catalog-v1",
+          decks: standards,
+          snapshots: standards.map((deck) =>
+            standardService.standardSnapshot(deck.standardDeckId),
+          ),
+        },
+      }),
+    );
+  });
 
   it("keeps standards and snapshots available when guides are missing or damaged", () => {
     const storage = new InMemoryAccountDeckStorage();

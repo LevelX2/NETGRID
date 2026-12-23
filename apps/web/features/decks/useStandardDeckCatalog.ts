@@ -7,7 +7,7 @@ import {
   beginStandardDeckCatalogLoad,
   completeStandardDeckCatalogLoad,
   failStandardDeckCatalogLoad,
-  requestStandardDeckCatalog,
+  requestStandardDeckCatalogWithRetry,
   standardDeckCatalogDiagnostic,
 } from "../account/standard-deck-catalog-state";
 
@@ -28,7 +28,9 @@ export function useStandardDeckCatalog() {
     setStandardDeckCatalogState((current) =>
       beginStandardDeckCatalogLoad(current, attempt),
     );
-    void requestStandardDeckCatalog()
+    void requestStandardDeckCatalogWithRetry({
+      isCurrent: () => standardDeckCatalogRequestIdRef.current === requestId,
+    })
       .then((data) => {
         if (standardDeckCatalogRequestIdRef.current !== requestId) return;
         setStandardDecks(data.catalog.decks);
