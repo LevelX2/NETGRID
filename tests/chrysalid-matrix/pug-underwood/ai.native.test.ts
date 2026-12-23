@@ -54,6 +54,8 @@ it("native AI sees the specific hardware capacity and can choose a real zero-cli
   expect(action?.type).toBe("install_card");
   expect(action?.source).toBe(f.hardware);
   expect(action?.payload?.runnerHardwareInstallGrant).toBe(true);
+  expect(action?.payload?.runnerHardwareInstallGrantSourceId).toBe(f.mechanic);
+  expect(action?.runnerInitialPoolInstallQuote?.options).toEqual(action?.payload);
   const installed = apply(
     bought,
     offer(bought, "runner", (a) => a.actionId === ai.actionId),

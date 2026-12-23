@@ -573,6 +573,7 @@ export const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "actionCapacityAllowedActionType",
   "actionCapacityAllowedCardType",
   "runnerHardwareInstallGrant",
+  "runnerHardwareInstallGrantSourceId",
   "runnerHardwareInstallGrantSourceDefinitionId",
   "actionCapacityTemporaryCredits",
   "actionCapacityReliability",
