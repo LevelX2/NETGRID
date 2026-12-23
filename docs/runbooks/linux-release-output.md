@@ -818,6 +818,109 @@ prüfen. Postfix ordnet lokal erzeugte Rückläufer dem Dienstkonto
 rein lokalen SMTP-Port nicht eingehen. Keine öffentlichen SMTP-Ports für
 den Einladungsversand öffnen.
 
+### Aufbewahrung technischer Mailprotokolle auf dem VPS
+
+Die technischen Protokolle mit Maildaten haben im laufenden Betrieb eine
+Aufbewahrung von weniger als 30 Tagen. Das systemweite Journal wird auf
+28 Tage begrenzt und spätestens nach einem Tag rotiert. Die Datei
+`/etc/systemd/journald.conf.d/90-mail-retention.conf` enthält:
+
+```ini
+[Journal]
+MaxRetentionSec=28day
+MaxFileSec=1day
+```
+
+Beide Werte gehören zusammen: journald entfernt ganze archivierte Dateien;
+auch die aktive Datei muss deshalb regelmäßig abgeschlossen werden. Diese
+Einstellung betrifft das gesamte Systemjournal, einschließlich Postfix,
+OpenDKIM und der NETGRID-Maildienste. Nach einer freigegebenen Änderung
+`systemd-journald` neu starten und die wirksame Konfiguration prüfen.
+
+`/etc/logrotate.d/netgrid-mail` übernimmt die vier folgenden Dateien.
+`auth.log` ist eingeschlossen, weil frühere sudo-Kommandos Mailadressen
+enthalten. Keine dieser Dateien darf zusätzlich in der bisherigen
+rsyslog-Regel oder einer anderen Rotationsregel stehen.
+
+```text
+/var/log/mail.log
+/var/log/mail.err
+/var/log/syslog
+/var/log/auth.log
+{
+    su root adm
+    daily
+    rotate 28
+    maxage 28
+    ifempty
+    missingok
+    create
+    compress
+    delaycompress
+    sharedscripts
+    postrotate
+        /usr/lib/rsyslog/rsyslog-rotate
+    endscript
+}
+```
+
+Die verbleibende Regel `/etc/logrotate.d/rsyslog` behält ihre bisherigen
+Einstellungen für `kern.log`, `user.log` und `cron.log`. Der vorhandene
+Wiederöffnungshook bleibt auch in der neuen Mailregel erhalten.
+
+Rspamd schreibt ebenfalls Mailmetadaten, unter anderem Absender und
+Empfänger. `/etc/logrotate.d/rspamd` behält dafür `daily`, `rotate 4`,
+Komprimierung und seinen bisherigen Wiederöffnungshook bei. Zusätzlich
+gelten `maxage 28` und `ifempty`; `notifempty` ist entfernt. Die kürzere
+Aufbewahrung von vier Archiven wird nicht auf 28 Archive verlängert.
+
+`logrotate.timer` läuft täglich. `ifempty` sorgt dafür, dass die Altersprüfung
+auch bei ausbleibenden neuen Mailmeldungen stattfindet. `maxage` begrenzt
+das Dateialter, nicht das Alter einzelner Zeilen: Zusammen mit Tagesarchiven
+und der täglichen Rotation bleibt die Aufbewahrung im normalen Betrieb
+unter 30 Tagen. Beim Umstellen vorhandene mehrtägige Archive deshalb
+einmalig in Tagesarchive aufteilen. Dabei müssen die Logdienste ihre alten
+Dateideskriptoren geschlossen haben. Zeitstempel vollständig auswerten,
+Einträge anhand der freigegebenen 28-Tage-Grenze auswählen und die erhaltenen
+Zeilen einschließlich Duplikaten vor und nach der Aufteilung vergleichen.
+Besitzer und Dateirechte erhalten; bei unbekannten Zeitstempeln abbrechen.
+Auch die aktive `mail.err` in die Prüfung einbeziehen.
+
+Eine Journalbereinigung benötigt eine ausdrückliche Löschfreigabe. Danach
+schließt `sudo journalctl --rotate --vacuum-time=28d` aktive Journaldateien
+ab und bereinigt alte Archive. Konfigurationssicherungen unter
+`/var/backups/netgrid-mail-retention-*` enthalten keine Logkopien. Temporäre
+Originalarchive der Aufteilung nach erfolgreichem Inhaltsvergleich entfernen,
+damit keine unverwalteten Kopien die Frist umgehen.
+
+Nach Änderungen mindestens diese Prüfungen ausführen:
+
+```bash
+sudo systemd-analyze cat-config systemd/journald.conf
+sudo logrotate -d /etc/logrotate.conf
+sudo journalctl --list-boots --no-pager
+systemctl is-active systemd-journald rsyslog rspamd logrotate.timer
+```
+
+Zusätzlich alle fünf aktiven Logdateien und ihre komprimierten Archive
+anhand der Eintragszeitstempel prüfen. `--list-boots` zeigt den ältesten
+Journalbestand, aber nicht speziell den ältesten Maildiensteintrag. Für
+diesen Nachweis die Journalzeitstempel und die Herkunft der Maildienste
+auswerten, ohne Nachrichten oder Adressen in den Prüfbericht zu übernehmen.
+Eindeutige Rotationszuordnung, unveränderte Wiederöffnungshooks und laufende
+NETGRID-Dienste gehören zur Abnahme.
+
+Die Frist gilt für technische Protokolle. Postfächer unter
+`/var/lib/netgrid-inbox/Maildir` und `/var/mail`, Verarbeitungsdaten,
+Versandtickets und Kontendaten haben davon unabhängige Aufbewahrungsregeln.
+Der Empfängerwert im Versandledger ist ein Hash zur Vermeidung doppelter
+Einladungen; ihn nicht als gewöhnliches Log löschen. Die geprüften lokalen
+SQLite-Sicherungen enthalten keine Kopien der genannten Logdateien, wohl
+aber bei neueren Ständen Konten-E-Mail-Adressen. Auch der externe
+Spielerdatenexport sichert diese Adressen. Externe VPS-Snapshots müssen
+gesondert beim Betreiber geprüft werden; ihre Abwesenheit lässt sich aus
+dem Gastbetriebssystem nicht belegen.
+
 ### Spielerdaten sichern und zurückspielen
 
 Die Windows-Aufgabe **NETGRID - Spielerdaten in privates OneDrive** läuft um
