@@ -36,6 +36,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/local-assets/
+            !/data/card-assets/**/*.png
+            !/data/card-assets/**/*.webp
+            !/docs/ui-designsets/
       - uses: ./.github/actions/setup
         id: install
       - name: Lint
@@ -59,6 +66,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/data/local-assets/
+            !/data/card-assets/**/*.png
+            !/data/card-assets/**/*.webp
+            !/docs/ui-designsets/
       - uses: ./.github/actions/setup
         id: install
       - run: pnpm build
