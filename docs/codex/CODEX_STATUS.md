@@ -142,17 +142,23 @@ fünf auf dem tatsächlich neuen Build 12799 und zwei in der geparkten Reihe
 auf Build 12676. Fünf melden `window_origin_missing` beim Runner/continuation,
 einer `unclassified_runtime_failure` bei Corp/Aktion 392 und einer die
 Grenze von 2.000 Aktionen. Gemeinsame Ursachen sind noch ungeprüft.
-Sieben nach Originalserie und Deckpaarung geschnittene **P2-Pakete sind lokal
-VORBEREITET**, mit vollständigen unveränderten Eingaben, Originalplänen,
-Datei-/Eingabehashes, fokussiertem Auftrag und prüfbarer Rückgabe.
+Sieben nach Originalserie und Deckpaarung geschnittene **P2-Pakete sind nach
+ausdrücklichem Folgeauftrag als BEREIT · P2 an Dot übergeben**, mit
+vollständigen unveränderten Eingaben, Originalplänen, Datei-/Eingabehashes,
+fokussiertem Auftrag und prüfbarer Rückgabe.
 Bestehende Dot-Liste und relevante Auftragsseiten sind abgeglichen; keine
 bereits beauftragten Starts erneut eingereiht. Die beiden v1-Fälle behalten
-die gesonderte Legacy-Nachspielsperre. Für die spätere Übergabe ist der
-lesend bestätigte GitHub-Stand `43939e4768` / Build 12802 angegeben; seit
+die gesonderte Legacy-Nachspielsperre auf Seite und Listeneintrag. Basis ist
+der vor der Übergabe regulär gepushte und vollständig mit GitHub abgeglichene
+Commit `d825dbc6e1e888e3162a9d901cc6430244a5fb78` / Build 12804. Seit
 dem tatsächlich laufenden Laborbuild betreffen Änderungen nur CSS/Dokumentation.
-Keine Simulation, kein Push und keine neue Dot-Übergabe in diesem
-Vorbereitungsauftrag. Nachweise und sieben Aufträge unter
-`docs/Berichte/Decklabor/Betreuung/2026-12-23/Fehlerpakete-P2/`.
+Alle sieben Seiten, sieben offenen P2-Listeneinträge und 14 private Anhänge
+sind geprüft; Quellpläne und Spieleingaben bleiben identisch. Keine Simulation
+oder Wiederholung erfolgreicher Partien für Sichtung und Übergabe gestartet.
+Die [Dot-Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+enthält die sieben Pakete P2-01 bis P2-07; die lokale Abnahme bleibt offen.
+Nachweise, Seitenlinks, Anhangreferenzen und Hashes stehen unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-23/Fehlerpakete-P2/Uebergabe/Abgeschlossen.json`.
 
 ## Lernende Corporation
 
