@@ -1452,7 +1452,7 @@
       "playMode": {
         "human_vs_human": {
           "title": "Mensch gegen Mensch",
-          "description": "Private Lobby für zwei Personen"
+          "description": "Lobby für zwei Personen"
         },
         "human_vs_ai": {
           "title": "Mensch gegen KI",
@@ -1587,7 +1587,7 @@
           "fixed": "KI-Decks: Standard",
           "selected": "KI-Decks: ausgewählt",
           "seeded_random": "KI-Decks: deterministisch zufällig",
-          "same_as_participant_a": "KI-Decks: wie du"
+          "same_as_participant_a": "Die KI nutzt dieselben Decks wie du."
         },
         "simulationPolicy": {
           "fixed": "Simulationsdecks: Standard",
@@ -2124,7 +2124,7 @@
       "importDeck": "Deck importieren",
       "import": "Importieren",
       "copyStandardDescription": "Die Kopie wird als persönliches Deck gespeichert und kann danach bearbeitet werden.",
-      "standardPreviewTitle": "Standard-Deck im Decktisch",
+      "standardPreviewTitle": "Standard-Deck auf dem Decktisch",
       "standardPreviewDescription": "Die Deckzusammensetzung ist geschützt. Du kannst die Karten anordnen und diese Tischansicht anschließend als eigenes Deck kopieren.",
       "standardPreviewAccountRequired": "Die Deckzusammensetzung ist geschützt. Du kannst die Karten anordnen; für eine persönliche Kopie musst du angemeldet sein.",
       "side": "Seite",
@@ -3023,6 +3023,10 @@
       "ambushRunner": "{side} entscheidet jetzt, ob er {amount} für den Access-Ambush zahlt."
     },
     "servers": {
+      "lane": {
+        "ice": "ICE",
+        "root": "Root"
+      },
       "cardCount": "{count, plural, one {# Karte} other {# Karten}}",
       "handCount": "{count} von {limit} Karten",
       "laneEmpty": "{lane} leer",

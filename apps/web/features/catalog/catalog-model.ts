@@ -517,7 +517,7 @@ export function summarizeCatalogBlockStatusFilters(
   return counts;
 }
 
-function isCatalogRarityCode(
+export function isCatalogRarityCode(
   value: string | undefined,
 ): value is Exclude<CatalogRarityFilterKey, "all"> {
   return (

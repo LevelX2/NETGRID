@@ -1,5 +1,6 @@
 import type {
   ApiGameResultReason,
+  ApiMatchMode,
   ApiPublicMatchListEntry,
   Side,
 } from "@netgrid/shared";
@@ -191,6 +192,22 @@ export function publicMatchConclusion(
     },
   };
   return conclusions[result.reason];
+}
+
+export function aiParticipantNames(
+  mode: ApiMatchMode,
+  labels: Record<Side, string>,
+): Partial<Record<Side, string>> {
+  switch (mode) {
+    case "human_vs_human":
+      return {};
+    case "human_runner_vs_corp_ai":
+      return { corp: labels.corp };
+    case "human_corp_vs_runner_ai":
+      return { runner: labels.runner };
+    case "ai_vs_ai":
+      return labels;
+  }
 }
 
 export function publicMatchParticipants(
