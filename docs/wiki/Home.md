@@ -6,11 +6,11 @@ NETGRID lets you play the classic Netrunner card game in a browser. As the Runne
 
 Play on a **phone, tablet or desktop**. Use touch controls to arrange your cards, or move the game log and card preview to a second monitor. [See how the board adapts to your screen](Your-first-game.md#phones-tablets-and-desktops).
 
-**New to the beta?** Click **Play online** above and choose **Register**. Pick a username, display name and password. You’re signed in automatically. You don’t need an invitation code or a download. If all slots are taken, you can still register and [wait for a slot](FAQ-and-troubleshooting.md#what-if-the-beta-server-is-full).
+**New to the beta?** Click **Play online** above and choose **Register**. If prompted, follow the link in your email. Then pick a username, display name and password. You’re signed in automatically. You don’t need an invitation code or a download. If all slots are taken, you can still register and [wait for a slot](FAQ-and-troubleshooting.md#what-if-the-beta-server-is-full).
 
-**Playing solo?** Try **Human vs AI** as the Runner or the Corp. You can [review your game afterwards](AI-and-replays.md#review-a-finished-game). A [local Windows installation](Installation.md#one-windows-pc) also lets you [watch two AIs play](AI-and-replays.md#watch-a-game).
+**Playing solo?** Open **Play → Human vs AI** as the Runner or the Corp. You can [review your game afterwards](AI-and-replays.md#review-a-finished-game). A [local Windows installation](Installation.md#one-windows-pc) also lets you [watch two AIs play](AI-and-replays.md#watch-a-game).
 
-**Playing with a friend?** [Create a game and share its link](Your-first-game.md#invite-a-friend). If you’ve received a link, open it in your browser and sign in on the same server.
+**Playing with a friend?** [Create a private lobby and share its link](Your-first-game.md#invite-a-friend). If you’ve received a link, open it in your browser and sign in on the same server.
 
 ## Contents
 

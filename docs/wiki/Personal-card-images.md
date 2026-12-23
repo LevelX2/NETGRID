@@ -16,6 +16,8 @@ If you already have a prepared pack, keep the folder or ZIP file as a private ba
 4. Check the set and card count, select **Import** and wait for **Pack saved**. Keep the page open during the import.
 5. Set **Preferred image source** to **Personal imports and originals**. Open a familiar card from that set in the catalogue to check the result.
 
+![Options on the Cards tab with Personal imports and originals selected and the Choose ZIP and Choose folder buttons visible](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-image-packs.jpg)
+
 To switch back, choose **NETGRID** as the preferred source. You can leave the pack installed. An imported scan keeps its printed language even when you change the interface or card language. The game still uses the same rules.
 
 ## Where the images stay

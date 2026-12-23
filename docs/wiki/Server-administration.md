@@ -46,11 +46,17 @@ The sender’s domain should permit your mail server through SPF or DKIM. Otherw
 
 Use **Player seats** to set how many people can play at once. When the server is full, new players can still register if registration is open. They [wait for a slot](FAQ-and-troubleshooting.md#what-if-the-beta-server-is-full) before playing. **Allow player admission** and **Allow new matches** control entry and game starts separately.
 
+### Limit AI games
+
+In **Server controls**, turn off **Allow AI vs AI** if you want to keep AI opponents available for human players without running simulations. Games already in progress can finish.
+
+**Simultaneous AI matches** sets a shared limit for **Human vs AI** and **AI vs AI**. Leave it blank for no limit or enter **0** to block new starts. This limit still lets players reconnect and finish a series they have already started. Games between two people do not count towards it.
+
 ## Invite players
 
 In **Administration**, open **Invite a player** and choose **Create invitation**. Share the link or code privately with one person. They choose their sign-in name, display name and password. A successful registration uses up that invitation. Web servers with email configured can also send invitations by email.
 
-To play with someone who already has an account, create a **Human vs human** game and send its private match link. This takes the other player to your lobby. Each new player on an invitation-only server needs their own account invitation first.
+To play with someone who already has an account, [create a private lobby](Your-first-game.md#invite-a-friend) and share its link. Each new player on an invitation-only server needs their own account invitation first.
 
 ## Choose the update procedure
 

@@ -4,7 +4,7 @@ Suppose the Runner can afford to start a run but might run out of credits at the
 
 ## Choosing a Corporation opponent
 
-Choose **OldBoy** for the standard Corp AI or **Maestro** to try an experimental planner. Maestro compares competing plans, such as protecting HQ or using the same ICE to build a new fort. The choice carries over when you switch sides in a series. Both options use the same Runner AI.
+When playing Runner against the AI, open **Advanced options → Corporation AI** in **Play**. Choose **OldBoy** for the standard Corp AI or **Maestro** to try an experimental planner. Maestro compares competing plans, such as protecting HQ or using the same ICE to build a new fort. The choice carries over when you switch sides in a series. Both options use the same Runner AI.
 
 ## A plan can span several clicks
 
