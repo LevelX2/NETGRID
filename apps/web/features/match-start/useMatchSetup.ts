@@ -3,6 +3,7 @@ import {
   DEFAULT_RULES_FORMAT,
   type RulesFormatId,
   type LobbyOptions,
+  type CorpAiVariant,
 } from "@netgrid/shared";
 import { availablePlayMode, guestMatchSetupSettings } from "./match-setup-form";
 
@@ -102,6 +103,7 @@ export function useMatchSetup({
   const [storedAiPolicy, setAiDeckPolicy] = useState<AiDeckPolicy>("selected");
   const [aiDecks, setAiDecks] = useState<AiDeckPair>();
   const aiDeckPolicy = matchAiDeckPolicy(playMode, storedAiPolicy, aiDecks);
+  const [corpAiVariant, setCorpAiVariant] = useState<CorpAiVariant>("oldboy");
   const [aiTraceStartMode, setAiTraceStartMode] =
     useState<AiTraceStartMode>("off");
   useEffect(() => {
@@ -399,6 +401,8 @@ export function useMatchSetup({
     setAiDeckPolicy,
     aiDecks,
     setAiDecks,
+    corpAiVariant,
+    setCorpAiVariant,
     aiTraceStartMode,
     setAiTraceStartMode,
     testSetupMode,

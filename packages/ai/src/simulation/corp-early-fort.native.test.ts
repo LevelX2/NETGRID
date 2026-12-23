@@ -8,6 +8,8 @@ import { buildEngineDeck } from "@netgrid/decks";
 import type { GameState } from "@netgrid/shared";
 import { expect, it } from "vitest";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { createMaestroQuote } from "../runtime/maestro-forecast";
+import { maestroDecisionOptions } from "../runtime/maestro";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import type { CorpAgendaProbe } from "../plans/corp-agenda-probe";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
@@ -497,6 +499,148 @@ it.each([13, 10])(
     verifyReplay(opening.s, third!.end);
   },
 );
+it.each([
+  { credits: 10, destination: "new_remote" },
+  { credits: 4, destination: "hq" },
+])(
+  "Maestro agrees with the H comparison on the same legal ICE choices at $credits credits",
+  ({ credits, destination }) => {
+    const fixture = position(credits, [], false);
+    const reference = observe(fixture, true, 1, true);
+    const { s, snapshot } = fixture;
+    const options = simulationEngineRuntimeOptions(s);
+    try {
+      const input = buildAiDecisionInput(s, "corp", {
+        difficulty: "hard",
+        ownDeckSnapshot: snapshot,
+        actionNumber: 1,
+        decisionId: "opening-prebuild:1",
+      });
+      const preview = (corpAgendaProbe: CorpAgendaProbe) =>
+        chooseAiAction(input, {
+          ...options,
+          persistTacticalPlanMemory: false,
+          corpAgendaProbe,
+        });
+      const old = preview({ strategy: {} });
+      expect(
+        input.legalActions.find((a) => a.actionId === old.actionId)?.payload
+          ?.serverId,
+      ).toBe("hq");
+      const quote = createMaestroQuote(s, input, snapshot);
+      const maestro = maestroDecisionOptions(
+        input,
+        (query) => structuredClone(quote(structuredClone(query))),
+        preview,
+      );
+      const decision = chooseAiAction(input, { ...options, ...maestro });
+      expect(decision.actionId).toBe(reference.action.actionId);
+      expect(reference.action.payload).toMatchObject({
+        serverId: destination,
+        placement: "ice",
+      });
+      const resolution = maestro.corpAgendaProbe?.resolution;
+      expect(resolution).toMatchObject({
+        kind: "plan",
+        actionId: reference.action.actionId,
+        stateVersion: s.stateVersion,
+        stepId: expect.any(String),
+        routeKey: expect.any(String),
+      });
+      const domain = requireCorpDomain(maestro.corpAgendaProbe!.strategy!);
+      expect(
+        domain.search.heads.find(
+          (head) =>
+            resolution?.kind === "plan" &&
+            head.candidate === resolution.candidateId,
+        )?.module,
+      ).toBe("corp.defend_servers");
+      const end = play(s, reference.action);
+      verifyReplay(s, end);
+    } finally {
+      releaseAiMatchRuntime(s.matchId);
+    }
+  },
+);
+
+it("never opens projected plan inputs for a draw or an unvisited continuation", () => {
+  const { s, snapshot } = position(10, [], false, 3);
+  try {
+    const input = buildAiDecisionInput(s, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: snapshot,
+      actionNumber: 1,
+      decisionId: "forecast-binding",
+    });
+    const quote = createMaestroQuote(s, input, snapshot);
+    const preview = () => {
+      throw Error("unexpected_preview");
+    };
+    expect(() =>
+      maestroDecisionOptions(
+        {
+          ...input,
+          decisionId: "other",
+          playerView: {
+            ...input.playerView,
+            own: { ...input.playerView.own, clicks: 2 },
+          },
+        },
+        quote,
+        preview,
+      ),
+    ).toThrow("maestro:context_binding");
+    const draw = input.legalActions.find(
+      (a) => a.type === "draw_card",
+    )!.actionId;
+    expect(quote({ kind: "start", head: draw })).toMatchObject({
+      kind: "step",
+      value: { known: false },
+    });
+    expect(() => quote({ kind: "position", head: draw, path: [] })).toThrow(
+      "maestro:uncertified_prefix",
+    );
+    const head = input.legalActions.find(
+      (a) => a.type === "gain_credit",
+    )!.actionId;
+    const step = quote({ kind: "start", head });
+    if (step.kind !== "step" || !step.value.known)
+      throw Error("missing_credit_forecast");
+    const handle = step.value.continuations.find(
+      (a) => a.type === "gain_credit",
+    )!.handle;
+    expect(() => quote({ kind: "position", head, path: [handle] })).toThrow(
+      "maestro:uncertified_prefix",
+    );
+    expect(quote({ kind: "next", handle })).toMatchObject({
+      kind: "step",
+      value: { known: true },
+    });
+    const projection = quote({ kind: "position", head, path: [handle] });
+    if (projection.kind !== "position") throw Error("missing_projection");
+    expect(assertAiInputIsSideSafe(projection.value)).toBe(true);
+    expect(projection.value.playerView.own).toMatchObject({
+      credits: 12,
+      clicks: 1,
+    });
+    expect(() =>
+      quote({ kind: "position", head: draw, path: [handle] }),
+    ).toThrow("maestro:uncertified_prefix");
+    expect(() =>
+      createMaestroQuote(s, input, snapshot)({ kind: "next", handle }),
+    ).toThrow("maestro:unknown_option");
+    expect(() =>
+      createMaestroQuote(
+        { ...s, stateVersion: s.stateVersion + 1 },
+        input,
+        snapshot,
+      ),
+    ).toThrow("maestro:input_binding");
+  } finally {
+    releaseAiMatchRuntime(s.matchId);
+  }
+});
+
 it("invests ahead of the first agenda while HQ holds nothing to steal", () => {
   const ready = position(10, [], false);
   const choice = observe(ready, true);

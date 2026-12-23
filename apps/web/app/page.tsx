@@ -485,6 +485,8 @@ function GamePage({
     setAiDeckPolicy,
     aiDecks,
     setAiDecks,
+    corpAiVariant,
+    setCorpAiVariant,
     aiTraceStartMode,
     setAiTraceStartMode,
     testSetupMode,
@@ -1292,6 +1294,8 @@ function GamePage({
   });
   const matchStart = deriveMatchStart({
     playMode,
+    matchFormat,
+    corpAiVariant,
     humanSideSelection,
     humanAiSideSelection,
   });
@@ -3306,6 +3310,8 @@ function GamePage({
                   playerClockGraceSeconds={playerClockGraceSeconds}
                   seed={seed}
                   canStartAiTrace={accountSession.account?.role === "admin"}
+                  corpAiVariant={corpAiVariant}
+                  onCorpAiVariant={setCorpAiVariant}
                   aiTraceStartMode={aiTraceStartMode}
                   aiDeckPolicy={aiDeckPolicy}
                   aiSlotDisabled={aiSlotDisabled}

@@ -3,12 +3,69 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it, vi } from "vitest";
 import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { CorpAiChoice } from "./MatchHostConsole";
 import { MatchStartChoiceSections } from "./MatchStartChoiceSections";
 import { availablePlayMode, guestMatchSetupSettings } from "./match-setup-form";
 import { deriveMatchStart } from "./match-start";
 import { parseMatchStartSettingsFromStorage } from "./match-start-storage";
 
 describe("match start play modes", () => {
+  it.each([
+    ["de", de, "Corporation-KI", "experimentell"],
+    ["en", en, "Corporation AI", "experimental"],
+    ["fr", fr, "IA de la Corporation", "expérimental"],
+  ] as const)(
+    "offers precisely the two playable Corp planners in %s",
+    (locale, messages, label, badge) => {
+      const html = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <CorpAiChoice value="maestro" onChange={vi.fn()} />
+        </IntlProvider>,
+      );
+      expect(html).toContain(label);
+      expect(html.match(/<option /g)).toHaveLength(2);
+      expect(html).toContain('value="oldboy">OldBoy 0.9');
+      expect(html).toContain(
+        `value="maestro" selected="">Maestro 0.1 · ${badge}`,
+      );
+    },
+  );
+  it("only sends the selected planner when the Corporation can be AI-controlled", () => {
+    const start = {
+      humanSideSelection: "runner",
+      humanAiSideSelection: "runner",
+      playMode: "human_vs_ai",
+    } as const;
+    expect(deriveMatchStart(start).createRequest).toHaveProperty(
+      "corpAiVariant",
+      "oldboy",
+    );
+    const chosen = { ...start, corpAiVariant: "maestro" } as const;
+    const humanCorp = { ...chosen, humanAiSideSelection: "corp" } as const;
+    for (const input of [
+      chosen,
+      { ...chosen, humanAiSideSelection: "random" },
+      { ...chosen, playMode: "ai_vs_ai" },
+      { ...humanCorp, matchFormat: "two_game_side_swap" },
+    ] as const) {
+      expect(deriveMatchStart(input).createRequest).toHaveProperty(
+        "corpAiVariant",
+        "maestro",
+      );
+    }
+    for (const input of [
+      humanCorp,
+      { ...humanCorp, matchFormat: "fixed_pairing_repeat" },
+      { ...chosen, playMode: "human_vs_human" },
+    ] as const) {
+      expect(deriveMatchStart(input).createRequest).not.toHaveProperty(
+        "corpAiVariant",
+      );
+    }
+  });
+
   it("uses the human side for a saved AI-vs-AI start when the server closes that mode", () => {
     const stored = guestMatchSetupSettings(
       parseMatchStartSettingsFromStorage(
@@ -34,7 +91,7 @@ describe("match start play modes", () => {
     "offers AI vs AI only while the server allows it (%s)",
     (aiVsAiOpen) => {
       const html = renderToStaticMarkup(
-        <IntlProvider locale="de" messages={de}>
+        <IntlProvider locale="de" messages={de} timeZone="UTC">
           <MatchStartChoiceSections
             aiVsAiOpen={aiVsAiOpen}
             rulesFormatId={DEFAULT_RULES_FORMAT}

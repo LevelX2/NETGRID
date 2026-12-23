@@ -190,6 +190,51 @@ describe("server-owned human match randomness", () => {
     );
   }
 
+  it("binds the chosen Corporation planner at HTTP creation and on a rematch", async () => {
+    const storage = new InMemoryMatchStorage();
+    const service = new MultiplayerService(storage);
+    const handle = createNetgridHttpServer(service);
+    const url = (await listen(handle)) + "/api/matches";
+    const post = (corpAiVariant?: unknown) =>
+      fetch(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          playMode: "human_vs_ai", humanSide: "runner", hostSide: "runner",
+          aiPacingMode: "manual", corpDifficulty: "hard", corpAiVariant,
+        }),
+      });
+    try {
+      const unavailable = await post("neurokit");
+      expect(unavailable.status).toBe(400);
+      expect(await unavailable.json()).toMatchObject({ error: { code: "invalid_corp_ai_variant" } });
+      expect(await storage.list()).toHaveLength(0);
+      for (const variant of [undefined, "oldboy", "maestro"] as const) {
+        const response = await post(variant);
+        expect(response.status).toBe(201);
+        const match = await response.json() as ApiCreateMatchResponse;
+        const controller = variant === "maestro"
+          ? { profileId: "corp-maestro-v0.1-hard", displayName: "Maestro 0.1" }
+          : { profileId: "corp-ai-v0.9-hard", displayName: "OldBoy 0.9" };
+        const saved = (await storage.load(match.matchId))!.match;
+        expect(saved.corpAiVariant).toBe(variant ?? "oldboy");
+        expect(saved.aiControllers?.corp).toMatchObject(controller);
+        expect(saved.aiControllers?.runner).toBeUndefined();
+        if (variant === "maestro") {
+          const host = { side: "runner" as const, sessionToken: match.hostSessionToken };
+          expect((await service.forfeitMatch({ matchId: match.matchId, ...host })).ok).toBe(true);
+          const rematch = await service.recreateMatch(match.matchId, host);
+          if (!rematch.ok || !rematch.newMatch) throw Error("missing_maestro_rematch");
+          const next = (await storage.load(rematch.newMatch.matchId))!.match;
+          expect(next.corpAiVariant).toBe("maestro");
+          expect(next.aiControllers?.corp).toMatchObject(controller);
+        }
+      }
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("rejects client seeds before parsing or changing any match", async () => {
     const storage = new InMemoryMatchStorage();
     const service = new MultiplayerService(storage);
@@ -11393,6 +11438,7 @@ describe("MVP 0.2 multiplayer service", () => {
         playMode: "human_vs_ai",
         humanSide: "corp",
         seed: `series-ai-trace-${requested}`,
+        corpAiVariant: "maestro",
         runnerDifficulty: "hard",
         aiTraceMode: requested,
         settings: { agendaPointsToWin: 7, matchFormat: "two_game_side_swap" },
@@ -11416,6 +11462,8 @@ describe("MVP 0.2 multiplayer service", () => {
       const nextRecord = await service.loadForTest(next.matchId);
       expect(next.mode).toBe("human_runner_vs_corp_ai");
       expect(nextRecord?.match.aiControllers?.corp?.difficulty).toBe("hard");
+      expect(nextRecord?.match.corpAiVariant).toBe("maestro");
+      expect(nextRecord?.match.aiControllers?.corp?.profileId).toBe("corp-maestro-v0.1-hard");
       expect(nextRecord?.match.aiTraceMode).toBe(stored);
     },
   );

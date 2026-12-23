@@ -69,6 +69,13 @@ Ein Tabwechsel oder eine Wiederverbindung in derselben Phase bleibt stumm.
 
 ### KI bei Spielstart
 
+Wenn die KI die Corporation spielen kann, bietet der Spielstart **OldBoy 0.9**
+(Vorauswahl) und **Maestro 0.1** (experimentell) an. Das gilt auch bei
+Seitenlosung, Seitenwechsel und KI gegen KI. Die Wahl bleibt für die Serie
+und bei einer Revanche erhalten. Ein neu geladenes Startformular beginnt
+mit OldBoy. [Die Planer](../ai/controller-contract.md#corporation-ki) ändern
+die Runner-KI nicht.
+
 Für neue Partien über die Weboberfläche setzt `WEB_AI_LEVELS` die KI
 für Runner und Korp auf `hard`, auch bei älteren gespeicherten Startwerten.
 Die Stufen beeinflussen die Starthand und bei `easy` einzelne Gebote und
