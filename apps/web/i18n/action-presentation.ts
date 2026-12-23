@@ -733,6 +733,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   turnStartOrderReset: "Reset saved order",
   choicePromptDistinctHardware:
     "Choose up to {amount} pieces of hardware with different names.",
+  choicePromptFreeMemoryForInstall:
+    "Free MU: the selected programs are trashed, then the installation continues.",
   choicePromptOrderedCards: "Select the cards one by one in the desired order.",
   choicePromptCorpDrawBottomOne:
     "After drawing extra cards, choose one of the cards shown. The selected card goes on the bottom of R&D (Research and Development); all other cards shown go to HQ (your hand).",
@@ -1991,6 +1993,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   turnStartOrderReset: "Gespeicherte Reihenfolge zurücksetzen",
   choicePromptDistinctHardware:
     "Wähle bis zu {amount} Hardwarekarten mit unterschiedlichen Namen.",
+  choicePromptFreeMemoryForInstall:
+    "MU freimachen: Die gewählten Programme werden getrasht, danach geht die Installation weiter.",
   choicePromptOrderedCards:
     "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
@@ -3271,6 +3275,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   turnStartOrderReset: "Réinitialiser l’ordre enregistré",
   choicePromptDistinctHardware:
     "Choisissez jusqu’à {amount} cartes de matériel de noms différents.",
+  choicePromptFreeMemoryForInstall:
+    "Libérer de la MU : les programmes sélectionnés sont effacés, puis l’installation continue.",
   choicePromptOrderedCards:
     "Sélectionnez les cartes une par une dans l’ordre souhaité.",
   choicePromptCorpDrawBottomOne:

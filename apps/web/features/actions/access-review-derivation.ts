@@ -5,12 +5,13 @@ import {
   cardDefinitionIdValue,
   cardDefinitionIdsFromCsv,
 } from "../../app/card-definition-id";
-import type {
-  AccessProgress,
-  CardDefinitionId,
-  MatchEventId,
-  PublicGameEvent,
-  Side,
+import {
+  isChoiceSourceOf,
+  type AccessProgress,
+  type CardDefinitionId,
+  type MatchEventId,
+  type PublicGameEvent,
+  type Side,
 } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 
@@ -375,7 +376,8 @@ export function gypsyScheduleAnalyzerRevealFromPendingChoice(
   events: PublicGameEvent[],
 ): AccessReveal | null {
   const choice = view.pendingChoice;
-  if (!choice?.source.startsWith("successful_run.gypsy_rd_reveal")) return null;
+  if (!isChoiceSourceOf(choice?.source, "successful_run.gypsy_rd_reveal"))
+    return null;
   const choiceAction = legalActions.find(
     (action) =>
       action.type === "resolve_choice" &&
@@ -905,7 +907,8 @@ function accessAmbushPendingStatus(
   const eventAmount = eventChoiceOpened
     ? payloadPositiveInteger(accessEvent.publicPayload, "ambushPaymentAmount")
     : null;
-  const choiceAmount = view?.pendingChoice?.source.startsWith(
+  const choiceAmount = isChoiceSourceOf(
+    view?.pendingChoice?.source,
     "p3_35.access_payment",
   )
     ? accessAmbushChoiceAmount(view.pendingChoice)
@@ -914,7 +917,7 @@ function accessAmbushPendingStatus(
   const pending = Boolean(
     amount ||
     eventChoiceOpened ||
-    view?.pendingChoice?.source.startsWith("p3_35.access_payment"),
+    isChoiceSourceOf(view?.pendingChoice?.source, "p3_35.access_payment"),
   );
   if (!pending) return undefined;
   return {
@@ -922,7 +925,7 @@ function accessAmbushPendingStatus(
     amount,
     own:
       viewerSide === "corp" &&
-      !!view?.pendingChoice?.source.startsWith("p3_35.access_payment"),
+      !!isChoiceSourceOf(view?.pendingChoice?.source, "p3_35.access_payment"),
   };
 }
 
