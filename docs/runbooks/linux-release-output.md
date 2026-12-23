@@ -647,6 +647,28 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now netgrid-metrics
 ```
 
+### Langsame Anfragen
+
+Der Spielserver meldet HTTP-Anfragen und Spielnachrichten ab 200 ms ohne
+weitere Einrichtung im Dienstprotokoll.
+
+```bash
+sudo journalctl -u netgrid-server --since "24 hours ago" --no-pager | grep slow_request
+```
+
+- `durationMs` ist die Dauer im Spielserver, ohne nginx, Netzwerk und Browser.
+- `busyMs` ist die Zeit, in der der Serverthread dabei gerechnet hat, auch für
+  andere Anfragen. Liegt der Wert nahe an `durationMs`, war der Server
+  blockiert. Ein niedriger Wert bedeutet Warten, etwa auf die KI oder den
+  Mailversand.
+- Je Route erscheint höchstens eine Zeile pro Minute. `skipped` und
+  `skippedMaxMs` nennen in der nächsten Zeile Anzahl und Höchstdauer der
+  ausgelassenen Meldungen.
+
+Die Meldung enthält keine Namen, Tokens, Partiekennungen oder Inhalte.
+Variable Teile der Adresse erscheinen als `:id`. Der Webdienst
+`netgrid-web` ist nicht erfasst.
+
 ### Anmeldung und Einladungen
 
 Für die [Selbstregistrierung](closed-beta-player-access.md#konten-plätze-und-partien)
