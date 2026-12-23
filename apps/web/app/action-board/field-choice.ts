@@ -8,12 +8,15 @@ import {
   cardSearchZone,
   isDataFortReclamationRezChoice,
   isHandDiscardChoice,
+  isFortIceReorderChoice,
   isHqBottomCardChoice,
+  isNewBloodReorderChoice,
 } from "./card-choice";
 import {
   type VisibleCard,
   RULES_FORMAT_PRESENTATION,
   programInstallMemoryForSelection,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import type { AppLocale } from "../../i18n/locale";
 import {
@@ -40,11 +43,12 @@ export function shouldUseFieldCardChoice(
   if (isDataFortReclamationRezChoice(choice)) return false;
   if (isHandDiscardChoice(choice)) return false;
   if (
-    choice.source.startsWith("v1922.corp_archives_to_hq") ||
-    choice.source.startsWith("corp.installed_archives_recovery:")
+    isChoiceSourceOf(choice.source, "v1922.corp_archives_to_hq") ||
+    isChoiceSourceOf(choice.source, "corp.installed_archives_recovery")
   )
     return false;
-  if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
+  // The order matters here, and only the card window shows it.
+  if (isFortIceReorderChoice(choice) || isNewBloodReorderChoice(choice))
     return false;
   if (cardSearchZone(choice)) return false;
   const selectableOptions = choice.options.filter(
@@ -80,7 +84,12 @@ export function fieldCardChoiceAuxiliaryOptions(
         option.selectable !== false &&
         option.metadata?.optionKind === "overload_without_targets",
     );
-  if (!choice.source.startsWith("card_implementation.scored_agenda_free_rez:"))
+  if (
+    !isChoiceSourceOf(
+      choice.source,
+      "card_implementation.scored_agenda_free_rez",
+    )
+  )
     return [];
   return choice.options.filter(
     (option) =>
@@ -115,7 +124,9 @@ function fieldCardChoiceOptionTargetsCard(
   choice: NonNullable<PlayerView["pendingChoice"]>,
   view: PlayerView,
 ): boolean {
-  if (choice.source.startsWith("card_implementation.trash_unrezzed_ice:")) {
+  if (
+    isChoiceSourceOf(choice.source, "card_implementation.trash_unrezzed_ice")
+  ) {
     const position = option.metadata?.targetIcePosition;
     const server = view.servers.find(
       (s) => s.id === option.metadata?.targetServerId,
@@ -240,7 +251,7 @@ export function runnerProgramInstallTrashChoiceInfo(
   locale: string = "de",
   presentations?: PublicCardPresentationsById,
 ): RunnerProgramInstallTrashChoiceInfo | null {
-  if (!choice.source.startsWith("runner_program_trash_before_install:"))
+  if (!isChoiceSourceOf(choice.source, "runner_program_trash_before_install"))
     return null;
   if (!choice.programInstallMemory)
     throw Error("program_install_memory_missing");

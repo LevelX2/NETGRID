@@ -2439,7 +2439,6 @@
         "herman": "{card}: ICE vor dem Server neu ordnen",
         "newBlood": "{card}: ICE neu anordnen",
         "arrangeRd": "F&E-Spitze anordnen",
-        "freeMu": "MU freimachen",
         "chooseSource": "Quelle wählen",
         "arrangeCards": "Karten anordnen",
         "chooseCards": "Karten wählen"
@@ -2498,20 +2497,17 @@
         "mysteryBox": "Nach der Bestätigung wählt der Runner ein gezeigtes installierbares Programm; wenn keines installierbar ist, wird der Stack gemischt.",
         "securityPurge": "Erst nach deiner Bestätigung wählt die Korp für jedes aufgedeckte ICE einen Zielserver. Alle übrigen Karten werden offen getrasht.",
         "stackTopOrder": "Die Nummern zeigen die Auswahlreihenfolge: 1 geht auf die Hand; 2 ist danach die neue Stack-Spitze, 3 die zweite Stack-Karte usw.",
-        "freeMu": "Die gewählten installierten Programme werden getrasht; danach wird das vorgezeigte Programm installiert.",
         "chooseSource": "Die Quelle wird vor der Suche festgelegt.",
-        "sneakInstall": "Das gewählte Programm wird kostenlos installiert und am Ende des Zuges auf die Hand genommen, falls es noch installiert ist.",
-        "sneakFreeMu": "Die gewählten installierten Programme werden getrasht; danach wird das mit {card} gewählte Programm kostenlos installiert.",
         "installTemporaryConnection": "Der gewählte Kontakt wird kostenlos installiert und der Stack gemischt. Er kehrt am Zugende nur aus derselben Installation auf die Hand zurück.",
         "installProgram": "{position}Die gewählte Programmkarte wird {reveal}direkt installiert{shuffle}{return}.",
         "toGrip": "{position}Die gewählte Karte wird {reveal}auf die Hand genommen{shuffle}.",
         "revealed": "vorgezeigt und ",
         "shuffle": "; danach wird der Stack gemischt",
         "returnToGrip": "; am Zugende kehrt sie auf die Hand zurück, falls sie noch installiert ist",
+        "newBlood": "Wähle die ICE nacheinander für diese Plätze: {targets}.",
         "herman": "Wähle die ICE im Fenster nacheinander in der neuen Reihenfolge vor diesem Server.",
         "arrangeRd": "Die gewählte Reihenfolge wird für die F&E-Spitze übernommen.",
-        "arrangeStack": "Die gewählte Reihenfolge wird für den Stack übernommen.",
-        "heapToGrip": "Die gewählte Karte wird aus der Ablage auf die Hand genommen."
+        "arrangeStack": "Die gewählte Reihenfolge wird für den Stack übernommen."
       },
       "selection": {
         "order": "{count, plural, one {# Karte anordnen} other {# Karten anordnen}}",

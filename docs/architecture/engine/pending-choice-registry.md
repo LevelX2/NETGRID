@@ -57,4 +57,4 @@ nicht umbenannt und vorhandene Layouts nicht umgestellt werden. Der Test
 Sie bleiben für gespeicherte Partien eingetragen.
 
 PlayerViews geben `source` als einfachen Text weiter. KI und Oberfläche lesen
-ihn nur und lösen keine Auswahl auf.
+ihn nur, mit denselben Funktionen, und lösen keine Auswahl auf.
