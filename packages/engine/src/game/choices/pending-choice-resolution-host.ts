@@ -78,8 +78,6 @@ export type PendingChoiceResolutionHost = {
     handleHiddenZoneArrangeChoice: ResolveChoice<{ handled: boolean }>;
     handleHiddenZoneNonSearchChoice: ResolveChoice<{ handled: boolean }>;
     handleCorpZoneChoice: ResolveChoice<{ handled: boolean }>;
-    isHiddenZoneChoiceSource: (source: string) => boolean;
-    resolveP358HiddenReplacementChoice: ResolveChoice;
     handleHiddenZoneSearchChoice: ResolveChoice<{
       handled: boolean;
       deletePendingChoice?: boolean;
@@ -123,6 +121,7 @@ export type PendingChoiceResolutionHost = {
     resolveRezSubtypeChoice?: ResolveChoice;
     resolveCorpArchivesIceHostRez?: ResolveChoice;
     resolveCorpIceRedistribution?: ResolveChoice;
+    resolveArchivesRootRez?: ResolveChoice<boolean>;
     resolveIceRezPaymentChoice: ResolveChoice;
     handleCorpInstallRezSequenceChoice: ResolveChoice<{ handled: boolean }>;
     handleScoredAgendaFlowChoice: ResolveChoice<{ handled: boolean }>;
@@ -204,8 +203,5 @@ export type PendingChoiceResolutionHost = {
     resumeRunnerStartOfTurnOrdering: ResumeChoice;
     resumeRunnerEndTurnAfterDamage?: ResumeChoice;
     resumeTurnEndDeferredDamage?: ResumeChoice;
-  };
-  constants: {
-    RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE: string;
   };
 };

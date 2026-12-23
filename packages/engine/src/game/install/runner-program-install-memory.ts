@@ -1,4 +1,6 @@
+import { choiceSource, isChoiceSource } from "@netgrid/shared";
 import type {
+  ChoiceSource,
   CardDefinition,
   CardInstance,
   CardInstanceId,
@@ -8,8 +10,7 @@ import type {
 /** Current installed form, shared by admission and mandatory MU replacement. */
 export function runnerInstalledProgramMemoryCost(
   instance:
-    | Pick<CardInstance, "definitionId" | "installedAsRunnerProgram">
-    | undefined,
+    Pick<CardInstance, "definitionId" | "installedAsRunnerProgram"> | undefined,
   definition: Pick<CardDefinition, "id" | "memoryCost">,
 ): number {
   if (!instance || instance.definitionId !== definition.id)
@@ -27,14 +28,13 @@ export const RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX =
   "runner.program_install_memory";
 
 export type RunnerProgramInstallMemoryContinuationKind =
-  | "hidden_search"
-  | "nonsearch"
-  | "access";
+  "hidden_search" | "nonsearch" | "access";
 
 export type RunnerProgramInstallMemoryContinuation = {
   kind: RunnerProgramInstallMemoryContinuationKind;
   targetCardId: CardInstanceId;
   originalChoiceId: string;
+  /** The interrupted choice, or for `access` its route, which is no choice. */
   originalChoiceSource: string;
   automaticFreedMemory: number;
 };
@@ -90,14 +90,14 @@ export function buildRunnerProgramInstallMemoryChoice(input: {
   return {
     choiceId: `runner_program_install_memory_${input.stateVersion + 1}`,
     side: "runner",
-    source: [
+    source: choiceSource(
       RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX,
       input.kind,
       input.targetCardId,
       automaticFreedMemory,
       encodeURIComponent(input.originalChoiceId),
       encodeURIComponent(input.originalChoiceSource),
-    ].join(":"),
+    ),
     prompt: "Programme vor Installation trashen",
     kind: "select_cards",
     options: input.options,
@@ -145,6 +145,15 @@ export function parseRunnerProgramInstallMemoryContinuation(
     if (error instanceof URIError) return undefined;
     throw error;
   }
+}
+
+/** Only a registered choice may be reopened after making room in memory. */
+export function interruptedProgramInstallChoiceSource(
+  continuation: RunnerProgramInstallMemoryContinuation,
+): ChoiceSource {
+  if (!isChoiceSource(continuation.originalChoiceSource))
+    throw new Error("Die unterbrochene Installationschoice ist unbekannt.");
+  return continuation.originalChoiceSource;
 }
 
 export function resolveRunnerProgramInstallMemoryTrashSelection(input: {

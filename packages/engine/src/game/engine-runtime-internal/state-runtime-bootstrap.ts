@@ -109,7 +109,6 @@ import {
   publicServerLabelForCard,
 } from "../view/server-view";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { isHiddenZoneChoiceSource } from "../hidden-zone/choice-sources";
 import { executeCardImplementationEffects } from "../../ability-engine/effect-interpreter";
 import { executeCardImplementationLifecycleEffects } from "../../ability-engine/card-implementation-runtime";
 
@@ -217,7 +216,6 @@ export function initializeStateRuntimeBootstrap(
     hasCardImplementationMemoryUnitModifier,
     hasSuccessfulHqRunThisTurn,
     hostedCardsOn,
-    isHiddenZoneChoiceSource,
     lookTopStackShowToCorpThenInstallMatchingTargets,
     maxHandSize,
     mustArrayValue,

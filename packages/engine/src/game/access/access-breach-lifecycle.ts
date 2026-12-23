@@ -1,3 +1,4 @@
+import { choiceSource } from "@netgrid/shared";
 import { startAccessedIceInstallation } from "./accessed-ice-installation";
 import { grantRunCrewOccurrencePayout } from "../run/crew-occurrence-payout";
 import type {
@@ -334,9 +335,13 @@ export function applyHqAccessExposeInstalledCorpCards(
     host.state.pendingChoice = {
       choiceId: `p3_36_schematics_expose_installed_cards_review_${host.state.stateVersion + 1}`,
       side: "runner",
-      source:
-        `p3_36.expose_installed_cards_review:${exposedCardIds.join("|")}` +
-        `:${sourceCardId}:${sourceDefinition.id}:${host.state.stateVersion + 1}`,
+      source: choiceSource(
+        "p3_36.expose_installed_cards_review",
+        exposedCardIds.join("|"),
+        sourceCardId,
+        sourceDefinition.id,
+        host.state.stateVersion + 1,
+      ),
       prompt: "Installierte Korp-Karten ansehen",
       presentationKey: "review_installed_corp_cards",
       kind: "select_option",

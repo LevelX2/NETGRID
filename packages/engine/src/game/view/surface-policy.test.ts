@@ -211,7 +211,7 @@ describe("surface policy", () => {
     const choice = {
       choiceId: "choice_1",
       side: "corp",
-      source: "test",
+      source: "setup.mulligan",
       prompt: "Test",
       kind: "select_option",
       options: [{ id: "secret", label: "Secret HQ card" }],

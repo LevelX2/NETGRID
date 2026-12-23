@@ -78,10 +78,17 @@ export type HiddenZoneSearchActivationHandlerResult = {
   shufflePerformed?: boolean;
 };
 
+type RunnerStackSearchSourceKind =
+  | "v098.search_stack"
+  | "v1911.search_stack"
+  | "v1911.search_stack_card"
+  | "v1912.search_stack"
+  | "runner.stack_search_to_grip";
+
 export function startRunnerStackSearchChoiceActivation(
   host: HiddenZoneSearchActivationHost,
   input: {
-    sourcePrefix?: string;
+    sourcePrefix?: RunnerStackSearchSourceKind;
     choiceIdPrefix?: string;
     filter?: { cardType?: CardDefinition["type"] | "any" };
   } = {},
@@ -594,7 +601,7 @@ export function temporaryProgramInstallSourceOptions(
 export function startTemporaryProgramInstallSourceActivation(
   host: HiddenZoneSearchActivationHost,
   input: {
-    sourcePrefix?: string;
+    sourcePrefix: "p3_38.stack_or_trash_program_install";
     sourceCardId?: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
   },
@@ -608,7 +615,7 @@ export function startTemporaryProgramInstallSourceActivation(
     );
   host.state.pendingChoice = buildTemporaryProgramInstallSourceChoice({
     stateVersion: host.state.stateVersion,
-    sourcePrefix: input.sourcePrefix ?? "v1911.temporary_program_install",
+    sourcePrefix: input.sourcePrefix,
     sourceCardId: input.sourceCardId,
     sourceDefinitionId: input.sourceDefinitionId,
     options,

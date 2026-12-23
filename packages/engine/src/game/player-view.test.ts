@@ -65,7 +65,7 @@ describe("game player-view facade", () => {
     state.pendingChoice = {
       choiceId: "arch_57_choice",
       side: "runner",
-      source: "arch_57.choice",
+      source: "setup.mulligan",
       kind: "select_option",
       prompt: "ARCH-57 Test Choice",
       options: [{ id: "ok", label: "OK" }],

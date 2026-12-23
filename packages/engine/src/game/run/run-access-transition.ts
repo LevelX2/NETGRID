@@ -29,7 +29,7 @@ import {
 } from "./successful-run-tag-credits";
 import { recordSuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 import { creditGainPublicPayload } from "../economy/credit-gain";
-import type { RandomPurpose } from "@netgrid/shared";
+import type { ChoiceSource, RandomPurpose } from "@netgrid/shared";
 import {
   corpSuccessfulRunInterventionSource,
   parseRunIdToken,
@@ -1452,7 +1452,7 @@ function gypsyRdRevealChoiceSource(
   runId: RunId,
   revealedIds: CardInstanceId[],
   stateVersion: number,
-): string {
+): ChoiceSource {
   return `${GYPSY_RD_REVEAL_CHOICE_SOURCE}:${runId}:${revealedIds.join(",")}:${stateVersion}`;
 }
 

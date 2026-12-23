@@ -28,6 +28,9 @@ Dieser Ordner enthält nur die aktuell relevanten Architektur- und Strukturvertr
 
 - ausführbar geschützte Source-, Layer- und Kompositionsgrenzen
 
+11. `pending-choice-registry.md`
+    - Kennungen, Owner und Kompatibilität offener Auswahlen
+
 `packages/engine/AGENTS.md` enthält die übergeordneten Engine-Invarianten. Der Code und die ausführbaren Struktur-/Typ-/Regressionstests bleiben die letzte Wahrheit über den tatsächlich produktiven Stand.
 
 ## Verbindliche Grundsätze
