@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
-import { formatAppDateTime } from "../../i18n/format";
+import { appLocaleTag, formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
 import {
   accountRequest,
@@ -121,7 +121,6 @@ export function GithubServerUpdate({
   blocked,
   download,
   pending,
-  maintenance = false,
   prepared = false,
   send,
   fetcher = fetch,
@@ -132,7 +131,6 @@ export function GithubServerUpdate({
   blocked: boolean;
   download: UpdateDownload | undefined;
   pending: string | undefined;
-  maintenance?: boolean;
   prepared?: boolean;
   fetcher?: AccountFetch;
   onDirtyChange?: (dirty: boolean) => void;
@@ -147,7 +145,6 @@ export function GithubServerUpdate({
   const [channel, setChannel] = useState<Channel>("stable");
   const [snapshot, setSnapshot] = useState<Catalog>();
   const [selection, setSelection] = useState("");
-  const [combined, setCombined] = useState(false);
   const [timing, setTiming] = useState("15");
   const [date, setDate] = useState("");
   const [networkFailure, setNetworkFailure] = useState(false);
@@ -164,9 +161,10 @@ export function GithubServerUpdate({
   const release = catalog?.releases.find((item) => item.id === selection);
   const newest = catalog?.releases
     .filter((item) => item.compatible)
-    .reduce<
-      Release | undefined
-    >((best, item) => (!best || item.build > best.build ? item : best), undefined);
+    .reduce<Release | undefined>(
+      (best, item) => (!best || item.build > best.build ? item : best),
+      undefined,
+    );
   const time = githubUpdateTime(timing, date);
   const canAct =
     visible &&
@@ -235,7 +233,6 @@ export function GithubServerUpdate({
   async function submit(schedule: boolean) {
     if (!release || !canAct) return;
     if (!schedule) {
-      setCombined(false);
       if (await send("prepare", { packageId: release.id, channel }))
         setEdited(false);
       return;
@@ -256,7 +253,6 @@ export function GithubServerUpdate({
       )
     )
       return;
-    setCombined(true);
     if (
       await send("prepareAndSchedule", {
         packageId: release.id,
@@ -290,106 +286,42 @@ export function GithubServerUpdate({
       : t("versionBuild", { version: item.version, build: item.build });
   }
   const submitting = pending === "prepare" || pending === "prepareAndSchedule";
-  const progress = (
-    <div role="status" aria-atomic="true" className="updateFeedback">
-      {submitting ? (
-        <span>{t("sending")}</span>
-      ) : download && download.phase !== "ready" ? (
-        <>
-          <span>{t(download.phase)}</span>
-          {download.reason && (
-            <span>{t(githubUpdateReasonKey(download.reason))}</span>
-          )}
-          {download.phase === "downloading" &&
-            (hasProgress ? (
-              <progress
-                aria-label={t("downloadProgress")}
-                value={bytes}
-                max={total}
-              />
-            ) : (
-              <progress aria-label={t("downloadProgress")} />
-            ))}
-        </>
-      ) : null}
-    </div>
-  );
+  const transferring =
+    download?.phase === "downloading" || download?.phase === "checking";
+  const megabytes = new Intl.NumberFormat(appLocaleTag(locale), {
+    maximumFractionDigits: 0,
+  });
+  const status = submitting
+    ? t("sending")
+    : download && download.phase !== "ready"
+      ? t(download.phase)
+      : null;
 
   return (
-    <fieldset
-      className={
-        maintenance
-          ? "accountForm maintenanceUpdateArea maintenanceUpdateCatalog"
-          : "accountForm"
-      }
-    >
-      <legend>
-        {maintenance ? shared("workflow.choosePackage") : t("title")}
-      </legend>
-      <label>
-        {t("channel")}
-        <select
-          value={channel}
-          disabled={blocked}
-          onChange={(event) => {
-            const next = channels.find((item) => item === event.target.value);
-            if (!next) return;
-            setSelection("");
-            setChannel(next);
-          }}
-        >
-          {channels.map((item) => (
-            <option key={item} value={item}>
-              {t(item)}
-            </option>
-          ))}
-        </select>
-      </label>
-      <button
-        type="button"
-        className="button"
-        disabled={loading || blocked}
-        onClick={() => void load(channel, true)}
-      >
-        {t("refresh")}
-      </button>
-      {catalog?.checkedAt != null && (
-        <span>{t("checkedAt", { date: displayDate(catalog.checkedAt) })}</span>
-      )}
-      {loading && <p role="status">{t("loading")}</p>}
-      {networkFailure && (
-        <p role="alert">{t(locked ? "forbidden" : "checkFailed")}</p>
-      )}
-      {catalog?.status === "failed" && (
-        <p role="alert">
-          {t("checkFailed")} {t(githubUpdateReasonKey(catalog.reason))}
-        </p>
-      )}
-      {!loading && !networkFailure && catalog?.status === "unchecked" && (
-        <p role="status">{t("unchecked")}</p>
-      )}
-      {!loading &&
-        !networkFailure &&
-        catalog?.status === "ready" &&
-        !catalog.releases.some((item) => item.compatible) && (
-          <p role="status">{t("noCompatible")}</p>
-        )}
-      {!!catalog?.releases.length && (
-        <>
-          {newest && !networkFailure && catalog.status === "ready" && (
-            <button
-              type="button"
-              className="button"
-              disabled={loading || blocked}
-              onClick={() => {
-                setSelection(newest.id);
-                setEdited(true);
-              }}
-            >
-              {t("latest", { version: releaseLabel(newest) })}
-            </button>
-          )}
-          <label>
+    <fieldset className="accountForm maintenanceUpdateArea maintenanceUpdateCatalog">
+      <legend>{shared("workflow.choosePackage")}</legend>
+      <div className="updateFields">
+        <label>
+          {t("channel")}
+          <select
+            value={channel}
+            disabled={blocked}
+            onChange={(event) => {
+              const next = channels.find((item) => item === event.target.value);
+              if (!next) return;
+              setSelection("");
+              setChannel(next);
+            }}
+          >
+            {channels.map((item) => (
+              <option key={item} value={item}>
+                {t(item)}
+              </option>
+            ))}
+          </select>
+        </label>
+        {!!catalog?.releases.length && (
+          <label className="updateFieldWide">
             {t("release")}
             <select
               value={selection}
@@ -419,116 +351,184 @@ export function GithubServerUpdate({
               ))}
             </select>
           </label>
-          {release && (
-            <div>
-              <p>
-                {t("releaseDate", { date: displayDate(release.publishedAt) })}
-                {!maintenance && (
-                  <>
-                    {" · "}
-                    <code>{release.commit}</code>
-                  </>
-                )}
-              </p>
-              {maintenance && (
-                <details>
-                  <summary>{shared("workflow.packageDetails")}</summary>
-                  <code>{release.commit}</code>
-                </details>
-              )}
-              {release.notes && (
-                <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
-                  {channel === "development" && (
-                    <strong>{t("commitNote")} </strong>
-                  )}
-                  {release.notes}
-                </p>
-              )}
-              {!release.compatible && (
-                <p role="status">
-                  {t(githubUpdateReasonKey(release.reason ?? "incompatible"))}
-                </p>
-              )}
-            </div>
-          )}
-        </>
-      )}
-      {maintenance && (
-        <>
-          <h3>{shared("workflow.downloadCheck")}</h3>
-          <p className="muted">{shared("workflow.prepareHelp")}</p>
-          {!canAct && (
-            <p className="muted">
-              {shared(
-                loading
-                  ? "workflow.waitForCatalog"
-                  : blocked
-                    ? "workflow.prepareBlocked"
-                    : networkFailure || catalog?.status !== "ready"
-                      ? "workflow.requireCatalog"
-                      : !release
-                        ? "workflow.chooseFirst"
-                        : "workflow.unsupported",
-              )}
-            </p>
-          )}
-        </>
-      )}
-      <button
-        type="button"
-        className={maintenance && !prepared ? "button primary" : "button"}
-        disabled={!canAct}
-        onClick={() => submit(false)}
-      >
-        {t("prepare")}
-      </button>
-      {!combined && progress}
-      {!maintenance && <small>{t("prepareHelp")}</small>}
-      {maintenance && <p className="muted">{shared("workflow.restartHelp")}</p>}
-      <label>
-        {t("when")}
-        <select
-          value={timing}
-          onChange={(event) => {
-            setTiming(event.target.value);
-            setEdited(true);
-          }}
+        )}
+        <button
+          type="button"
+          className="button"
+          disabled={loading || blocked}
+          onClick={() => void load(channel, true)}
         >
-          <option value="0">{shared("now")}</option>
-          {[15, 30, 60].map((minutes) => (
-            <option key={minutes} value={minutes}>
-              {shared("after", { minutes })}
-            </option>
-          ))}
-          <option value="date">{shared("date")}</option>
-        </select>
-      </label>
-      {timing === "date" && (
-        <label>
-          {t("dateWithZone", { zone: timeZone })}
-          <input
-            type="datetime-local"
-            value={date}
-            onChange={(event) => {
-              setDate(event.target.value);
+          {t("refresh")}
+        </button>
+      </div>
+      {loading && <p role="status">{t("loading")}</p>}
+      {networkFailure && (
+        <p role="alert">{t(locked ? "forbidden" : "checkFailed")}</p>
+      )}
+      {catalog?.status === "failed" && (
+        <p role="alert">
+          {t("checkFailed")} {t(githubUpdateReasonKey(catalog.reason))}
+        </p>
+      )}
+      {!loading && !networkFailure && catalog?.status === "unchecked" && (
+        <p role="status">{t("unchecked")}</p>
+      )}
+      {!loading &&
+        !networkFailure &&
+        catalog?.status === "ready" &&
+        !catalog.releases.some((item) => item.compatible) && (
+          <p role="status">{t("noCompatible")}</p>
+        )}
+      {catalog?.checkedAt != null && (
+        <p className="updateMeta">
+          {t("checkedAt", { date: displayDate(catalog.checkedAt) })}
+        </p>
+      )}
+      {newest &&
+        newest.id !== selection &&
+        !networkFailure &&
+        catalog?.status === "ready" && (
+          <button
+            type="button"
+            className="button"
+            disabled={loading || blocked}
+            onClick={() => {
+              setSelection(newest.id);
               setEdited(true);
             }}
-          />
-        </label>
+          >
+            {t("latest", { version: releaseLabel(newest) })}
+          </button>
+        )}
+      {release && (
+        <div className="updateRelease">
+          <p>{t("releaseDate", { date: displayDate(release.publishedAt) })}</p>
+          {release.notes && (
+            <p className="updateNotes">
+              {channel === "development" && <strong>{t("commitNote")} </strong>}
+              {release.notes}
+            </p>
+          )}
+          {!release.compatible && (
+            <p role="status">
+              {t(githubUpdateReasonKey(release.reason ?? "incompatible"))}
+            </p>
+          )}
+          <details>
+            <summary>{shared("workflow.packageDetails")}</summary>
+            <code>{release.commit}</code>
+          </details>
+        </div>
       )}
-      {timing === "date" && date && !time && (
-        <p role="status">{t("invalidDate")}</p>
+      <div className="updateFeedback" data-active={Boolean(status)}>
+        <div
+          role="status"
+          aria-atomic="true"
+          data-busy={submitting || download?.phase === "checking"}
+        >
+          {status && <strong>{status}</strong>}
+          {!submitting && download?.phase !== "ready" && download?.reason && (
+            <span>{t(githubUpdateReasonKey(download.reason))}</span>
+          )}
+        </div>
+        {!submitting && download?.phase === "downloading" && (
+          <>
+            {hasProgress ? (
+              <progress
+                aria-label={t("downloadProgress")}
+                value={bytes}
+                max={total}
+              />
+            ) : (
+              <progress aria-label={t("downloadProgress")} />
+            )}
+            {hasProgress && (
+              <span className="updateMeta">
+                {t("downloadAmount", {
+                  percent: Math.floor((bytes / total) * 100),
+                  received: megabytes.format(bytes / 1_000_000),
+                  total: megabytes.format(total / 1_000_000),
+                })}
+              </span>
+            )}
+          </>
+        )}
+      </div>
+      {!canAct && !transferring && !submitting && (
+        <p className="muted">
+          {shared(
+            loading
+              ? "workflow.waitForCatalog"
+              : blocked
+                ? "workflow.prepareBlocked"
+                : networkFailure || catalog?.status !== "ready"
+                  ? "workflow.requireCatalog"
+                  : !release
+                    ? "workflow.chooseFirst"
+                    : "workflow.unsupported",
+          )}
+        </p>
       )}
-      <button
-        type="button"
-        className={maintenance ? "button" : "button primary"}
-        disabled={!canAct || !time}
-        onClick={() => submit(true)}
-      >
-        {t("prepareAndSchedule")}
-      </button>
-      {combined && progress}
-      <small>{t("combinedHelp")}</small>
+      <div className="updateActions">
+        <section>
+          <h3>{shared("workflow.downloadCheck")}</h3>
+          <p className="muted">{shared("workflow.prepareHelp")}</p>
+          <button
+            type="button"
+            className={prepared ? "button" : "button primary"}
+            disabled={!canAct}
+            onClick={() => submit(false)}
+          >
+            {t("prepare")}
+          </button>
+        </section>
+        <section>
+          <h3>{shared("workflow.downloadSchedule")}</h3>
+          <p className="muted">{t("combinedHelp")}</p>
+          <label>
+            {t("when")}
+            <select
+              value={timing}
+              onChange={(event) => {
+                setTiming(event.target.value);
+                setEdited(true);
+              }}
+            >
+              <option value="0">{shared("now")}</option>
+              {[15, 30, 60].map((minutes) => (
+                <option key={minutes} value={minutes}>
+                  {shared("after", { minutes })}
+                </option>
+              ))}
+              <option value="date">{shared("date")}</option>
+            </select>
+          </label>
+          {timing === "date" && (
+            <label>
+              {t("dateWithZone", { zone: timeZone })}
+              <input
+                type="datetime-local"
+                value={date}
+                onChange={(event) => {
+                  setDate(event.target.value);
+                  setEdited(true);
+                }}
+              />
+            </label>
+          )}
+          {timing === "date" && date && !time && (
+            <p role="status">{t("invalidDate")}</p>
+          )}
+          <button
+            type="button"
+            className="button"
+            disabled={!canAct || !time}
+            onClick={() => submit(true)}
+          >
+            {t("prepareAndSchedule")}
+          </button>
+        </section>
+      </div>
     </fieldset>
   );
 }

@@ -95,7 +95,8 @@ veraltete Messwerte werden ausdrücklich gekennzeichnet.
 
 Serverupdates gliedern sich in installierten Stand, Paketauswahl,
 Vorbereitung, bestätigten Installationstermin und Verlauf. Der Fortschritt
-beginnt bereits während der laufenden Anfrage. Ein vorbereitetes Paket ist
+beginnt bereits während der laufenden Anfrage und nennt beim Download in
+allen Kanälen Prozent und Datenmenge. Ein vorbereitetes Paket ist
 noch nicht terminiert; eine Terminänderung öffnet zunächst den Editor und
 wird erst nach der Serverbestätigung als neuer Termin angezeigt.
 Standardvorlauf und technische Paketdetails bleiben separat aufklappbar.
