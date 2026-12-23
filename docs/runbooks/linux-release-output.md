@@ -678,6 +678,68 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now netgrid-metrics
 ```
 
+### Lasttest mit KI-Partien
+
+[`load-test.mjs`](../../scripts/linux/load-test.mjs) startet den Spielserver
+eines entpackten Linux-Pakets ein zweites Mal, mit freiem Loopback-Port,
+eigenem Token-Salt und leerer Datenbank in einem temporären Verzeichnis.
+Der laufende Spielserver und `/var/lib/netgrid` werden nicht geöffnet. Beide
+teilen sich aber CPU und RAM. Den Test deshalb nur ohne laufende Partien und
+nicht während eines Updates starten. `build.json` nennt den geprüften Build.
+
+Simulierte Konten spielen über `/ws` gegen die KI auf Stufe „schwer“, mit
+zufälligen Standarddecks aller Sets, abwechselnd als Runner und Corporation.
+Die KI-Züge folgen im Takt des Webclients, Menschen denken 1,5 bis 6 Sekunden
+nach. Das ist schneller als im echten Spiel und damit eher zu streng. Nicht
+enthalten sind Internetstrecke, nginx, TLS und Webdienst.
+
+Die Datei auf den VPS kopieren und dort ohne Root-Rechte ausführen. Für
+längere Läufe `tmux` verwenden, damit ein Verbindungsabbruch sie nicht beendet.
+
+```bash
+/opt/netgrid/node/bin/node load-test.mjs
+/opt/netgrid/node/bin/node load-test.mjs --endurance 10 --hours 3
+```
+
+Ohne Pfadangabe gilt `/opt/netgrid/current`, sonst das genannte Verzeichnis.
+Fehlt das Leserecht, mit `sudo -u netgrid` aus einem lesbaren Verzeichnis
+starten. Strg+C beendet den Testserver und entfernt seine Daten.
+
+| Option | Vorgabe | Bedeutung |
+| --- | --- | --- |
+| `--stages` | `1,5,10,15,20,30` | Gleichzeitige KI-Partien, aufsteigend |
+| `--minutes` | `5` | Messdauer je Stufe |
+| `--warmup` | `45` | Sekunden zwischen Start neuer Partien und Messung |
+| `--think` | `1.5,6` | Denkzeit in Sekunden, von und bis |
+| `--workers` | automatisch | wie `NETGRID_AI_WORKERS` |
+| `--card-pool` | alle Sets | Kartensets der zufälligen Decks |
+| `--out` | im Temp-Verzeichnis | JSON-Bericht |
+
+Eine Stufe ist bestanden, wenn 95 % der Spieleraktionen nach 300 ms und
+95 % der KI-Züge nach 2 s beantwortet sind, keine Fehler auftreten und
+mindestens 2 GiB RAM verfügbar bleiben. Nach der ersten verfehlten Stufe endet
+der Test, unter 1 GiB RAM sofort. Der Vorschlag für die Begrenzung der
+KI-Partien sind zwei Drittel der höchsten bestandenen Stufe. Der Hauptthread
+trägt alle Partien, 100 % sind ein voller Kern. Die KI-Worker stecken in
+„übrige Threads“.
+
+Späte Spielstände kosten mehr als Eröffnungen, und die zuletzt gestarteten
+Partien sind in ihrer Stufe noch jung. Den Vorschlag deshalb mit einem
+Dauertest bei dieser Partienzahl bestätigen. Er nennt verfehlte Grenzwerte
+ebenfalls.
+
+Der Dauertest hält eine Last und prüft auf ein **Speicherleck**. An 24
+Punkten erzwingt er im Hauptthread eine vollständige Speicherbereinigung
+(über Nodes Inspector auf Loopback, nur im Testserver) und notiert, was
+belegt bleibt. Er vergleicht das letzte Drittel mit dem mittleren. Ein
+Anstieg über 10 % und 20 MiB gilt als Verdacht. „Prozess gesamt“ enthält auch
+die KI-Worker und schwankt stark. Dort liegt die Schwelle bei 10 % und
+100 MiB. Bei einem Verdacht den Lauf mit längerer Dauer wiederholen: Ein Leck
+wächst weiter, ein gefüllter Zwischenspeicher nicht.
+
+Der Bericht enthält Summen und Zeiten, aber keine Namen, Karten, Spielzüge
+oder Zugangsdaten. Auswertung prüfen: `node --test scripts/linux/load-test.test.mjs`.
+
 ### Anmeldung und Einladungen
 
 Für die [Selbstregistrierung](closed-beta-player-access.md#konten-plätze-und-partien)
