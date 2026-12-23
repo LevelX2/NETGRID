@@ -321,6 +321,135 @@ describe("closed account HTTP API", () => {
     },
   );
 
+  it.each(["off", "optional", "required"] as const)(
+    "lets server control demand an address for new accounts (%s)",
+    async (mode) => {
+      const origin = "https://play.netgrid.example";
+      const deploymentConfig = loadDeploymentConfig({
+        NETGRID_DEPLOYMENT_PROFILE: "private_internet",
+        NETGRID_WEB_BASE_URL: origin,
+        NETGRID_SERVER_BASE_URL: "https://api.netgrid.example",
+        NETGRID_ALLOWED_ORIGINS: origin,
+        NETGRID_TOKEN_SALT: "email-switch-test-salt",
+      } as NodeJS.ProcessEnv);
+      const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+        tokenSalt: "email-switch-test-salt",
+        passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+      });
+      const admin = await accountAuth.bootstrapAdmin({
+        loginName: "admin",
+        displayName: "Admin",
+        password: ADMIN_PASSWORD,
+      });
+      const messages: Parameters<AccountMailer>[0][] = [];
+      const handle = createNetgridHttpServer(
+        new MultiplayerService(new InMemoryMatchStorage()),
+        {
+          accountAuth,
+          deploymentConfig,
+          ...(mode === "off"
+            ? {}
+            : {
+                accountMailer: {
+                  mode,
+                  send: async (message) => {
+                    messages.push(message);
+                  },
+                },
+              }),
+        },
+      );
+      const base = await listen(handle);
+      const adminHeaders = {
+        cookie: `ng_account_session=${admin.session.sessionToken}`,
+        "x-netgrid-csrf": admin.session.csrfToken,
+      };
+      const post = (
+        route: string,
+        data: unknown,
+        extra: Record<string, string> = {},
+      ) =>
+        fetch(base + "/api/account/" + route, {
+          method: "POST",
+          body: JSON.stringify(data),
+          headers: { origin, "content-type": "application/json", ...extra },
+        });
+      const configure = (settings: Record<string, boolean>) =>
+        post("beta/admin", { action: "configure", settings }, adminHeaders);
+      const policy = async () =>
+        (await fetch(base + "/api/account/access-policy")).json();
+      const invite = async () =>
+        (
+          await accountAuth.createInvite({
+            createdByAccountId: admin.account.accountId,
+          })
+        ).inviteToken;
+      const user = (name: string) => ({
+        loginName: name,
+        displayName: name,
+        password: "Eine ausreichend lange Passphrase",
+      });
+      try {
+        expect((await configure({ selfRegistrationOpen: true })).status).toBe(
+          200,
+        );
+        const closed = await configure({ registrationWithoutEmailOpen: false });
+        if (mode === "off") {
+          expect(closed.status).toBe(409);
+          expect(await policy()).toMatchObject({
+            accountEmailMode: "off",
+            selfRegistrationOpen: true,
+          });
+          return;
+        }
+        expect(closed.status).toBe(200);
+        // The administration still sees what the server configuration allows.
+        expect(await closed.json()).toMatchObject({
+          accountEmailMode: mode,
+          settings: { registrationWithoutEmailOpen: false },
+        });
+        expect(await policy()).toMatchObject({
+          accountEmailMode: "required",
+          selfRegistrationOpen: false,
+        });
+        expect((await post("register", user("Direct"))).status).toBe(409);
+        const token = await invite();
+        expect(
+          (await post(`invites/${token}/accept`, user("Robin"))).status,
+        ).toBe(404);
+        expect(
+          (await post("email/verify", { token, email: "robin@example.org" }))
+            .status,
+        ).toBe(202);
+        await vi.waitFor(() => expect(messages).toHaveLength(1));
+        const proof = messages[0]!;
+        if (proof.kind !== "verify") throw Error("missing proof");
+        expect(
+          (
+            await post("email/activate", {
+              token: proof.token,
+              ...user("Robin"),
+            })
+          ).status,
+        ).toBe(200);
+
+        expect(
+          (await configure({ registrationWithoutEmailOpen: true })).status,
+        ).toBe(200);
+        // A required address stays required whatever the switch says.
+        expect(await policy()).toMatchObject({
+          accountEmailMode: mode,
+          selfRegistrationOpen: mode === "optional",
+        });
+        expect(
+          (await post(`invites/${await invite()}/accept`, user("Sam"))).status,
+        ).toBe(mode === "optional" ? 200 : 404);
+      } finally {
+        await handle.close();
+      }
+    },
+  );
+
   it("requires session, CSRF, password and mailbox for an existing account", async () => {
     const origin = "https://play.netgrid.example";
     const deploymentConfig = loadDeploymentConfig({

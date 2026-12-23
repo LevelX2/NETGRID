@@ -1690,6 +1690,9 @@ export function createNetgridHttpServer(
       options.accountMailer.send,
       options.accountMailer.mode,
     );
+    if (beta && accountAuth.email)
+      accountAuth.email.registrationWithoutEmailOpen = () =>
+        beta.admission.settings().registrationWithoutEmailOpen;
   }
   const accountDecks = options.accountDecks;
   const accountMatchStartPreferences = options.accountMatchStartPreferences;
@@ -2466,9 +2469,16 @@ async function routeHttp(
           body.settings &&
           typeof body.settings === "object" &&
           !Array.isArray(body.settings)
-        )
-          beta.configure(body.settings as Record<string, unknown>);
-        else {
+        ) {
+          const settings = body.settings as Record<string, unknown>;
+          // Without a mail service nobody could register any more.
+          if (
+            settings.registrationWithoutEmailOpen === false &&
+            !accountAuth.email
+          )
+            throw new BetaAccessError("beta_registration_email_unavailable");
+          beta.configure(settings);
+        } else {
           const accountId =
             typeof body.accountId === "string" ? body.accountId : "";
           const target = (
@@ -2548,6 +2558,7 @@ async function routeHttp(
           ...beta.admission.settings(),
           ...betaAnnouncementSettings(betaStore),
         },
+        accountEmailMode: accountAuth.email?.configuredMode ?? "off",
         releaseChannel: releaseChannel.status(),
         totals: {
           registered: accounts.length,

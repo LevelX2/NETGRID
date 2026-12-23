@@ -145,6 +145,13 @@ for (const role of ["user", "admin"] as const) {
     await expect(page.getByText("Noch 3 Spieler vor dir")).toBeVisible();
     await expect(page.getByText(de.BetaPlayerAccess.explanation)).toBeVisible();
     await expect(page.getByRole("textbox")).toHaveCount(0);
+    const project = page.getByRole("link", { name: de.Account.panel.project });
+    await expect(project).toBeVisible();
+    await expect(project).toHaveAttribute(
+      "href",
+      "https://github.com/LevelX2/NETGRID",
+    );
+    await expect(project).toHaveAttribute("target", "_blank");
     await expect(page.getByRole("img", { name: "NETGRID" })).toBeVisible();
     const profile = page.getByRole("button", { name: /Rin.*Profil/ });
     await expect(

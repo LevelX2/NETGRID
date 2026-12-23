@@ -16,6 +16,11 @@ const messages = {
     "Langue de l’interface",
   ],
   nav: ["Kontozugang", "Account access", "Accès au compte"],
+  project: [
+    "NETGRID-Projekt auf GitHub",
+    "NETGRID project on GitHub",
+    "Projet NETGRID sur GitHub",
+  ],
   noScript: [
     "Aktiviere JavaScript, um dich anzumelden.",
     "Enable JavaScript to sign in.",

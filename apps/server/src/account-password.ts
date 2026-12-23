@@ -518,9 +518,12 @@ export class AccountAuthService {
     if (!invite || !isOneTimeTokenUsable(invite, now)) return undefined;
     if (!invite.targetAccountId) {
       const { account, credential } = await this.preparePlayer(input, now);
+      // The operator may have changed the policy while hashing the password.
       if (
-        proof &&
-        this.email?.registrationProof(input.verificationToken ?? "") !== proof
+        proof
+          ? this.email?.registrationProof(input.verificationToken ?? "") !==
+            proof
+          : this.email?.mode === "required"
       )
         return undefined;
       const result = await this.storage.registerPlayer(

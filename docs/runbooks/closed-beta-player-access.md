@@ -9,7 +9,7 @@ ist in beiden Betriebsarten verfügbar.
 ## Konten, Plätze und Partien
 
 Die Kontoanmeldung bleibt beim Verlust des Spielerplatzes erhalten.
-In der **Serversteuerung** legt der Admin zwei Einstellungen fest.
+In der **Serversteuerung** legt der Admin drei Einstellungen fest.
 
 - **Registrierung zulassen** steuert die Kontoanlage insgesamt. Bei einer
   Sperre sind direkte Kontoanlage, Einlösen von Einladungen,
@@ -19,6 +19,13 @@ In der **Serversteuerung** legt der Admin zwei Einstellungen fest.
   einschalten und speichern. Nur den zweiten Schalter ausschalten, um
   wieder ausschließlich Einladungen anzunehmen. Bestehende Konten und
   die Passwortwiederherstellung bleiben davon unabhängig.
+- **Registrierung ohne E-Mail-Adresse erlauben** ist standardmäßig an.
+  Ausgeschaltet gilt für neue Konten dieselbe Pflicht wie bei
+  `NETGRID_ACCOUNT_EMAIL=required`: Einladung und bestätigte Adresse.
+  Eine Registrierung ohne Einladung ist dann nicht möglich. Der Schalter
+  wirkt sofort und ist nur bei `NETGRID_ACCOUNT_EMAIL=optional` bedienbar.
+  Ohne Kontomails (`off`) lehnt der Server das Ausschalten ab, und
+  `required` lässt sich in der Oberfläche nicht lockern.
 
 Bei aktivierter Selbstregistrierung öffnet **Registrieren** das Formular
 für Anmeldename, Anzeigename und Passwort. Der Server legt ein gewöhnliches

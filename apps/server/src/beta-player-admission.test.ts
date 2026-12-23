@@ -290,6 +290,23 @@ describe("internet beta player admission policy", () => {
     ).toThrow(RangeError);
   });
 
+  it("keeps registration without an address allowed for older snapshots", () => {
+    const { beta, restore } = fixture();
+    const snapshot = beta.snapshot();
+    const { registrationWithoutEmailOpen: _, ...settings } = snapshot.settings;
+    const existing = new BetaPlayerAdmission({
+      snapshot: { ...snapshot, settings: settings as BetaAdmissionSettings },
+    });
+    expect(existing.settings().registrationWithoutEmailOpen).toBe(true);
+    beta.configure({ registrationWithoutEmailOpen: false });
+    expect(restore().settings().registrationWithoutEmailOpen).toBe(false);
+    expect(() =>
+      beta.configure({
+        registrationWithoutEmailOpen: "no" as unknown as boolean,
+      }),
+    ).toThrow(RangeError);
+  });
+
   it("keeps AI-vs-AI games allowed for snapshots without that setting", () => {
     const { beta } = fixture({ newMatchesOpen: false });
     const snapshot = beta.snapshot();

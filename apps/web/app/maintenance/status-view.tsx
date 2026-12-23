@@ -219,8 +219,7 @@ export default function MaintenancePage() {
         signal: controller.signal,
       });
       const payload = (await response.json()) as
-        | MaintenanceSummary
-        | { error?: { message?: string } };
+        MaintenanceSummary | { error?: { message?: string } };
       checkLoadResponse(response, payload);
       setSummary(payload as MaintenanceSummary);
     } catch (loadError) {
@@ -405,8 +404,7 @@ export default function MaintenancePage() {
       { cache: "no-store", signal },
     );
     const payload = (await response.json()) as
-      | MaintenanceAiTraceDetail
-      | { error?: { message?: string } };
+      MaintenanceAiTraceDetail | { error?: { message?: string } };
     if (!response.ok)
       throw new Error(
         "error" in payload
@@ -431,8 +429,7 @@ export default function MaintenancePage() {
       `/api/storage/maintenance/matches/${encodeURIComponent(matchId)}`,
     );
     const payload = (await response.json()) as
-      | MaintenanceMatchDetail
-      | { error?: { message?: string } };
+      MaintenanceMatchDetail | { error?: { message?: string } };
     if (!response.ok)
       throw new Error(
         "error" in payload
@@ -467,8 +464,7 @@ export default function MaintenancePage() {
       "/api/storage/maintenance/cleanup/policy",
     );
     const payload = (await response.json()) as
-      | MaintenanceCleanupPolicy
-      | { error?: { message?: string } };
+      MaintenanceCleanupPolicy | { error?: { message?: string } };
     checkLoadResponse(response, payload);
     showCleanupPolicy(payload as MaintenanceCleanupPolicy);
   };
@@ -502,8 +498,7 @@ export default function MaintenancePage() {
         },
       );
       const payload = (await response.json()) as
-        | MaintenanceCleanupPreview
-        | { error?: { message?: string } };
+        MaintenanceCleanupPreview | { error?: { message?: string } };
       if (!response.ok)
         throw new Error(
           "error" in payload
@@ -555,8 +550,7 @@ export default function MaintenancePage() {
         },
       );
       const payload = (await response.json()) as
-        | MaintenanceCleanupApplyResult
-        | { error?: { message?: string } };
+        MaintenanceCleanupApplyResult | { error?: { message?: string } };
       if (!response.ok)
         throw new Error(
           "error" in payload
@@ -631,8 +625,7 @@ export default function MaintenancePage() {
         },
       );
       const payload = (await response.json()) as
-        | MaintenanceMatchDetail
-        | { error?: { message?: string } };
+        MaintenanceMatchDetail | { error?: { message?: string } };
       if (!response.ok)
         throw new Error(
           "error" in payload
@@ -671,8 +664,7 @@ export default function MaintenancePage() {
         },
       );
       const payload = (await response.json()) as
-        | MaintenanceRecoveryAccess
-        | { error?: { message?: string } };
+        MaintenanceRecoveryAccess | { error?: { message?: string } };
       if (!response.ok)
         throw new Error(
           "error" in payload
@@ -758,8 +750,7 @@ export default function MaintenancePage() {
         },
       );
       const payload = (await response.json()) as
-        | MaintenanceCleanupPolicy
-        | { error?: { message?: string } };
+        MaintenanceCleanupPolicy | { error?: { message?: string } };
       if (!response.ok)
         throw new Error(
           "error" in payload
@@ -1150,202 +1141,208 @@ export default function MaintenancePage() {
           <p style={infoBox}>{t("summaryUnavailable")}</p>
         )}
 
-        <section style={panel} aria-labelledby="maintenance-status-matches">
-          <h2 style={h2} id="maintenance-status-matches">
-            <ListFilter size={18} aria-hidden="true" />
-            {t("m049")}
-          </h2>
-          <div style={panelHeader}>
-            <p style={subtle}>
-              {loading
-                ? t("m050")
-                : t("loadedCount", { count: matches.length })}{" "}
-              {t("m051")}
-            </p>
-            <button
-              type="button"
-              style={button}
-              onClick={applyFilters}
-              disabled={loading}
-              title={t("m052")}
-            >
-              {loading ? (
-                <LoaderCircle size={16} aria-hidden="true" style={spinIcon} />
-              ) : (
-                <Eye size={16} aria-hidden="true" />
-              )}
-              {loading ? t("m037") : t("m053")}
-            </button>
-          </div>
-          <div style={filtersGrid}>
-            <label style={field}>
-              <span>{t("matchSearch")}</span>
-              <input
-                type="search"
-                value={matchSearch}
-                onChange={(event) => setMatchSearch(event.target.value)}
-                style={input}
-              />
-            </label>
-            <Select
-              label={t("m054")}
-              value={filters.status}
-              onChange={(status) =>
-                setFilters((current) => ({ ...current, status }))
-              }
-              options={statusOptions}
-            />
-            <Select
-              label={t("m040")}
-              value={filters.terminal}
-              onChange={(terminal) =>
-                setFilters((current) => ({
-                  ...current,
-                  terminal: terminal as MaintenanceFilters["terminal"],
-                }))
-              }
-              options={terminalOptions}
-            />
-            <Select
-              label={t("m055")}
-              value={filters.mode}
-              onChange={(mode) =>
-                setFilters((current) => ({ ...current, mode }))
-              }
-              options={modeOptions}
-            />
-            <Input
-              label={t("m056")}
-              value={filters.olderThanDays}
-              onChange={(olderThanDays) =>
-                setFilters((current) => ({ ...current, olderThanDays }))
-              }
-            />
-            <Input
-              label={t("m057")}
-              value={filters.largerThanMiB}
-              onChange={(largerThanMiB) =>
-                setFilters((current) => ({ ...current, largerThanMiB }))
-              }
-            />
-            <Input
-              label={t("m058")}
-              value={filters.limit}
-              onChange={(limit) =>
-                setFilters((current) => ({ ...current, limit }))
-              }
-            />
-          </div>
-          <div className="maintenanceStatusMatchList">
-            <table role="table" className="maintenanceStatusMatches">
-              <thead role="rowgroup">
-                <tr role="row">
-                  {(
-                    [
-                      "m059",
-                      "m054",
-                      "m055",
-                      "m060",
-                      "m061",
-                      "matchAction",
-                    ] as const
-                  ).map((key) => (
-                    <th role="columnheader" scope="col" key={key}>
-                      {t(key)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody role="rowgroup">
-                {visibleMatches.length === 0 && (
-                  <tr role="row">
-                    <td role="cell" style={loadingCell} colSpan={6}>
-                      {loading && matches.length === 0
-                        ? t("m067")
-                        : matchSearch.trim()
-                          ? t("noMatchSearchResults")
-                          : t("m068")}
-                    </td>
-                  </tr>
+        <CollapsiblePanel
+          initiallyOpen
+          title={t("m049")}
+          icon={<ListFilter size={18} aria-hidden="true" />}
+        >
+          <div style={matchListBody}>
+            <div style={panelHeader}>
+              <p style={subtle}>
+                {loading
+                  ? t("m050")
+                  : t("loadedCount", { count: matches.length })}{" "}
+                {t("m051")}
+              </p>
+              <button
+                type="button"
+                style={button}
+                onClick={applyFilters}
+                disabled={loading}
+                title={t("m052")}
+              >
+                {loading ? (
+                  <LoaderCircle size={16} aria-hidden="true" style={spinIcon} />
+                ) : (
+                  <Eye size={16} aria-hidden="true" />
                 )}
-                {visibleMatches.map((match) => {
-                  const trace = aiTraceMatchesById.get(match.matchId);
-                  return (
-                    <tr
-                      role="row"
-                      className="maintenanceStatusMatch"
-                      key={match.matchId}
-                      style={
-                        selectedMatchId === match.matchId
-                          ? selectedRow
-                          : undefined
-                      }
-                    >
-                      <td role="cell">
-                        <code>{match.matchId}</code>
-                      </td>
-                      <td role="cell">
-                        <span
-                          className="maintenanceStatusCellLabel"
-                          aria-hidden="true"
-                        >
-                          {t("m054")}
-                        </span>
-                        {statusLabel(match.status, locale)}
-                        {match.retentionProtected && <small>{t("m069")}</small>}
-                        {trace && (
-                          <small>
-                            {t("matchTraceCount", { count: trace.traceCount })}
-                          </small>
-                        )}
-                      </td>
-                      <td role="cell">
-                        <span
-                          className="maintenanceStatusCellLabel"
-                          aria-hidden="true"
-                        >
-                          {t("m055")}
-                        </span>
-                        {modeLabel(match.mode, locale)}
-                      </td>
-                      <td role="cell">
-                        <span
-                          className="maintenanceStatusCellLabel"
-                          aria-hidden="true"
-                        >
-                          {t("m060")}
-                        </span>
-                        {participantsLabel(match.participants, locale)}
-                      </td>
-                      <td role="cell">
-                        <span
-                          className="maintenanceStatusCellLabel"
-                          aria-hidden="true"
-                        >
-                          {t("m061")}
-                        </span>
-                        {formatAge(match.ageSeconds, locale)}
-                      </td>
-                      <td role="cell">
-                        <button
-                          style={button}
-                          type="button"
-                          onClick={() => openMatch(match.matchId)}
-                          aria-label={t("openNamedMatch", {
-                            id: match.matchId,
-                          })}
-                          aria-controls="maintenance-status-match-detail"
-                        >
-                          {t("openMatch")}
-                        </button>
+                {loading ? t("m037") : t("m053")}
+              </button>
+            </div>
+            <div style={filtersGrid}>
+              <label style={field}>
+                <span>{t("matchSearch")}</span>
+                <input
+                  type="search"
+                  value={matchSearch}
+                  onChange={(event) => setMatchSearch(event.target.value)}
+                  style={input}
+                />
+              </label>
+              <Select
+                label={t("m054")}
+                value={filters.status}
+                onChange={(status) =>
+                  setFilters((current) => ({ ...current, status }))
+                }
+                options={statusOptions}
+              />
+              <Select
+                label={t("m040")}
+                value={filters.terminal}
+                onChange={(terminal) =>
+                  setFilters((current) => ({
+                    ...current,
+                    terminal: terminal as MaintenanceFilters["terminal"],
+                  }))
+                }
+                options={terminalOptions}
+              />
+              <Select
+                label={t("m055")}
+                value={filters.mode}
+                onChange={(mode) =>
+                  setFilters((current) => ({ ...current, mode }))
+                }
+                options={modeOptions}
+              />
+              <Input
+                label={t("m056")}
+                value={filters.olderThanDays}
+                onChange={(olderThanDays) =>
+                  setFilters((current) => ({ ...current, olderThanDays }))
+                }
+              />
+              <Input
+                label={t("m057")}
+                value={filters.largerThanMiB}
+                onChange={(largerThanMiB) =>
+                  setFilters((current) => ({ ...current, largerThanMiB }))
+                }
+              />
+              <Input
+                label={t("m058")}
+                value={filters.limit}
+                onChange={(limit) =>
+                  setFilters((current) => ({ ...current, limit }))
+                }
+              />
+            </div>
+            <div className="maintenanceStatusMatchList">
+              <table role="table" className="maintenanceStatusMatches">
+                <thead role="rowgroup">
+                  <tr role="row">
+                    {(
+                      [
+                        "m059",
+                        "m054",
+                        "m055",
+                        "m060",
+                        "m061",
+                        "matchAction",
+                      ] as const
+                    ).map((key) => (
+                      <th role="columnheader" scope="col" key={key}>
+                        {t(key)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody role="rowgroup">
+                  {visibleMatches.length === 0 && (
+                    <tr role="row">
+                      <td role="cell" style={loadingCell} colSpan={6}>
+                        {loading && matches.length === 0
+                          ? t("m067")
+                          : matchSearch.trim()
+                            ? t("noMatchSearchResults")
+                            : t("m068")}
                       </td>
                     </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                  )}
+                  {visibleMatches.map((match) => {
+                    const trace = aiTraceMatchesById.get(match.matchId);
+                    return (
+                      <tr
+                        role="row"
+                        className="maintenanceStatusMatch"
+                        key={match.matchId}
+                        style={
+                          selectedMatchId === match.matchId
+                            ? selectedRow
+                            : undefined
+                        }
+                      >
+                        <td role="cell">
+                          <code>{match.matchId}</code>
+                        </td>
+                        <td role="cell">
+                          <span
+                            className="maintenanceStatusCellLabel"
+                            aria-hidden="true"
+                          >
+                            {t("m054")}
+                          </span>
+                          {statusLabel(match.status, locale)}
+                          {match.retentionProtected && (
+                            <small>{t("m069")}</small>
+                          )}
+                          {trace && (
+                            <small>
+                              {t("matchTraceCount", {
+                                count: trace.traceCount,
+                              })}
+                            </small>
+                          )}
+                        </td>
+                        <td role="cell">
+                          <span
+                            className="maintenanceStatusCellLabel"
+                            aria-hidden="true"
+                          >
+                            {t("m055")}
+                          </span>
+                          {modeLabel(match.mode, locale)}
+                        </td>
+                        <td role="cell">
+                          <span
+                            className="maintenanceStatusCellLabel"
+                            aria-hidden="true"
+                          >
+                            {t("m060")}
+                          </span>
+                          {participantsLabel(match.participants, locale)}
+                        </td>
+                        <td role="cell">
+                          <span
+                            className="maintenanceStatusCellLabel"
+                            aria-hidden="true"
+                          >
+                            {t("m061")}
+                          </span>
+                          {formatAge(match.ageSeconds, locale)}
+                        </td>
+                        <td role="cell">
+                          <button
+                            style={button}
+                            type="button"
+                            onClick={() => openMatch(match.matchId)}
+                            aria-label={t("openNamedMatch", {
+                              id: match.matchId,
+                            })}
+                            aria-controls="maintenance-status-match-detail"
+                          >
+                            {t("openMatch")}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </section>
+        </CollapsiblePanel>
 
         <section
           id="maintenance-status-match-detail"
@@ -2694,6 +2691,12 @@ const summaryHeader: CSSProperties = {
   color: "var(--text)",
 };
 const panelBody: CSSProperties = { padding: "0 0.85rem 0.85rem" };
+const matchListBody: CSSProperties = {
+  display: "grid",
+  gridTemplateColumns: "minmax(0, 1fr)",
+  gap: "0.75rem",
+  paddingTop: "0.85rem",
+};
 const panelHeader: CSSProperties = {
   display: "flex",
   justifyContent: "space-between",
