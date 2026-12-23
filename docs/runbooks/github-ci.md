@@ -66,9 +66,9 @@ isoliert langsam, seinen Aufbau und seine Laufzeit messen, bevor Zeitlimits
 geändert werden. Anweisungen zur gezielten Ausführung stehen weiter unten.
 
 Kartenbilder lädt der CI-Checkout nur dort, wo Prüfungen sie lesen: die
-Web-Tests und die Manifestprüfung im Job `Static checks and contracts`. Liest
-ein Test eines anderen Jobs künftig ein Bild, die Ausschlüsse in `ci.yml`
-anpassen.
+Web-Tests und die Manifestprüfung im Job `Static checks and contracts`, die
+auch die Quellbilder der Kartensets prüft. Liest ein Test künftig weitere
+Bilder, die Ausschlüsse in `ci.yml` anpassen.
 
 ## Browser-Testaufbau
 
