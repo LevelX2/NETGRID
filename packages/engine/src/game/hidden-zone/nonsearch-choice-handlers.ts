@@ -1,4 +1,10 @@
 import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
+import {
   choiceResolverFor,
   type ChoiceResolverTable,
 } from "../choices/choice-resolver-table";
@@ -23,7 +29,6 @@ import type {
 } from "@netgrid/shared";
 import type { CardCorpUtilityImplementation } from "../../ability-engine/definition-types";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
-import { isSecretSpendGuessTargetedBypassRunChoiceSource } from "./choice-sources";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
 const INVALID_RUNNER_GRIP_TRASH_CHOICE_SOURCE =
@@ -200,7 +205,12 @@ export function startCorpArchivesToHqChoice(
   host.state.pendingChoice = {
     choiceId: `v1922_corp_archives_to_hq_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `${utility?.activatedRecovery ? "corp.installed_archives_recovery" : "v1922.corp_archives_to_hq"}:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(
+      utility?.activatedRecovery
+        ? "corp.installed_archives_recovery"
+        : "v1922.corp_archives_to_hq",
+      { sourceCardId, stateVersion: host.state.stateVersion + 1 },
+    ),
     prompt:
       utility?.filter?.cardType === "ice"
         ? "ICE-Karten aus Archives nach HQ nehmen"
@@ -246,7 +256,10 @@ export function startCorpHqCardToRdChoice(
   host.state.pendingChoice = {
     choiceId: `classic_corporate_shuffle_hq_to_rd_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `classic.corporate_shuffle_hq_to_rd:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("classic.corporate_shuffle_hq_to_rd", {
+      sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "HQ-Karte in R&D mischen",
     kind: "select_cards",
     options: host.state.corp.hq.map((cardId) => {
@@ -299,7 +312,10 @@ function startCorpHqRetainPaymentChoice(
   host.state.pendingChoice = {
     choiceId: `runner_successful_hq_run_corp_pay_to_retain_hq_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `runner.successful_hq_run_corp_pay_to_retain_hq:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("runner.successful_hq_run_corp_pay_to_retain_hq", {
+      sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: host.cards.definitionFor(sourceCardId).id,
     prompt: `HQ-Karten für je ${retainCostPerCard} Credits behalten`,
@@ -377,7 +393,10 @@ export function startRunnerGripTrashForCreditsChoice(
   host.state.pendingChoice = {
     choiceId: `v1922_runner_grip_trash_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `v1922.runner_grip_trash_gain_credits:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("v1922.runner_grip_trash_gain_credits", {
+      sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Handkarten trashen",
     kind: "select_cards",
     options,
@@ -411,7 +430,13 @@ export function startCardImplementationTrashCardsFromGripForCreditsChoice(
   host.state.pendingChoice = {
     choiceId: `p3_47_runner_grip_trash_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `p3_47.runner_grip_trash_for_credits:${input.sourceCardId}:${input.sourceDefinitionId}:${input.max}:${input.gainPerTrashed}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("p3_47.runner_grip_trash_for_credits", {
+      sourceCardId: input.sourceCardId,
+      sourceDefinitionId: input.sourceDefinitionId,
+      max: input.max,
+      gainPerTrashed: input.gainPerTrashed,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Handkarten trashen",
     kind: "select_cards",
     options,
@@ -446,7 +471,10 @@ export function startRunnerInstalledTrashForCreditsChoice(
   host.state.pendingChoice = {
     choiceId: `v1922_runner_installed_trash_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `v1922.runner_installed_trash_gain_credits:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("v1922.runner_installed_trash_gain_credits", {
+      sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Installierte Karten trashen",
     kind: "select_cards",
     options: installed.map((cardId) => {
@@ -484,7 +512,13 @@ export function startCardImplementationTrashOwnInstalledCardsForCreditsChoice(
   host.state.pendingChoice = {
     choiceId: `p3_47_runner_installed_trash_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `p3_47.runner_installed_trash_for_credits:${input.sourceCardId}:${input.sourceDefinitionId}:${input.min}:${input.gainPerTrashed}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("p3_47.runner_installed_trash_for_credits", {
+      sourceCardId: input.sourceCardId,
+      sourceDefinitionId: input.sourceDefinitionId,
+      min: input.min,
+      gainPerTrashed: input.gainPerTrashed,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Installierte Karten trashen",
     kind: "select_cards",
     options: installed.map((cardId) => {
@@ -524,7 +558,11 @@ export function startInstalledCardTrashForCreditsChoice(
   host.state.pendingChoice = {
     choiceId: `runner_installed_resource_trash_for_credits_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `runner.installed_resource_trash_for_credits:${sourceResourceId}:2:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("runner.installed_resource_trash_for_credits", {
+      sourceCardId: sourceResourceId,
+      creditGain: 2,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Eine andere installierte Karte trashen und 2 Credits nehmen?",
     presentationKey: "resource_trash_for_credits",
     kind: "select_option",
@@ -557,7 +595,10 @@ export function startSecretSpendGuessThenTargetedBypassRunHideChoice(
   host.state.pendingChoice = {
     choiceId: `secret_spend_guess_then_targeted_bypass_run_hide_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `hidden_zone.secret_spend_guess_then_targeted_bypass_run.hide:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.hide",
+      { sourceCardId, stateVersion: host.state.stateVersion + 1 },
+    ),
     prompt: "Credits geheim verstecken.",
     kind: "bid_amount",
     options: Array.from({ length: maxAmount - 1 }, (_, index) => index + 2).map(
@@ -580,13 +621,14 @@ function resolveCorpArchivesToHqChoice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
 ): HiddenZoneNonSearchChoiceHandlerResult {
   const choice = host.state.pendingChoice;
-  if (
-    !choice ||
-    (!choice.source.startsWith("v1922.corp_archives_to_hq:") &&
-      !choice.source.startsWith("corp.installed_archives_recovery:"))
-  )
+  const bindings = readChoiceBindings(
+    choice?.source,
+    "v1922.corp_archives_to_hq",
+    "corp.installed_archives_recovery",
+  );
+  if (!choice || !bindings)
     throw new Error("Es ist keine V1.9.22-Archives-Choice offen.");
-  const [, sourceCardId] = choice.source.split(":");
+  const { sourceCardId } = bindings;
   if (!sourceCardId || !isCorpArchivesToHqSource(host, sourceCardId))
     throw new Error(
       "Die V1.9.22-Archives-Choice gehoert nicht zu Off-Site Backups.",
@@ -667,12 +709,13 @@ function resolveCorpHqCardToRdChoice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
 ): HiddenZoneNonSearchChoiceHandlerResult {
   const choice = host.state.pendingChoice;
-  if (
-    !choice ||
-    !choice.source.startsWith("classic.corporate_shuffle_hq_to_rd")
-  )
+  const bindings = readChoiceBindings(
+    choice?.source,
+    "classic.corporate_shuffle_hq_to_rd",
+  );
+  if (!choice || !bindings)
     throw new Error("Es ist keine Corporate-Shuffle-HQ-Choice offen.");
-  const [, sourceCardId] = choice.source.split(":");
+  const { sourceCardId } = bindings;
   if (
     !sourceCardId ||
     !host.cards.hasCorpUtilityKind(
@@ -726,7 +769,10 @@ function resolveCorpHqRetainPaymentChoice(
   const choice = host.state.pendingChoice;
   if (
     !choice ||
-    !choice.source.startsWith("runner.successful_hq_run_corp_pay_to_retain_hq")
+    !isChoiceSourceOf(
+      choice.source,
+      "runner.successful_hq_run_corp_pay_to_retain_hq",
+    )
   )
     throw new Error("Es ist keine HQ-Retain-Zahlungs-Choice offen.");
   if (!host.callbacks.hasSuccessfulHqRunThisTurn())
@@ -744,7 +790,10 @@ function resolveCorpHqRetainPaymentChoice(
   if (
     !sourceCardId ||
     choice.source !==
-      `runner.successful_hq_run_corp_pay_to_retain_hq:${sourceCardId}:${choice.stateVersion}` ||
+      bindChoiceSource("runner.successful_hq_run_corp_pay_to_retain_hq", {
+        sourceCardId,
+        stateVersion: choice.stateVersion,
+      }) ||
     host.cards.definitionFor(sourceCardId).id !== choice.sourceCardDefinitionId
   ) {
     throw new Error("corp_hq_retention_source_unbound");
@@ -874,13 +923,13 @@ function resolveInstalledResourceTrashForCreditsChoice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
 ): HiddenZoneNonSearchChoiceHandlerResult {
   const choice = host.state.pendingChoice;
-  if (
-    !choice ||
-    !choice.source.startsWith("runner.installed_resource_trash_for_credits")
-  )
+  const bindings = readChoiceBindings(
+    choice?.source,
+    "runner.installed_resource_trash_for_credits",
+  );
+  if (!choice || !bindings)
     throw new Error("Es ist keine Ressourcen-Trash-fuer-Credits-Choice offen.");
-  const sourceParts = choice.source.split(":");
-  const sourceResourceId = sourceParts[1];
+  const sourceResourceId = bindings.sourceCardId;
   if (
     !sourceResourceId ||
     !host.state.runner.rig.resources.includes(sourceResourceId)
@@ -939,17 +988,20 @@ function resolveSecretSpendGuessThenTargetedBypassRunChoice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
 ): HiddenZoneNonSearchChoiceHandlerResult {
   const choice = host.state.pendingChoice;
-  if (
-    !choice ||
-    !isSecretSpendGuessTargetedBypassRunChoiceSource(choice.source)
-  )
+  const sourceCardId = readChoiceBindings(
+    choice?.source,
+    "hidden_zone.secret_spend_guess_then_targeted_bypass_run.hide",
+    "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess",
+    "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target",
+  )?.sourceCardId;
+  if (!choice || !sourceCardId)
     throw new Error("Es ist keine Secret-Spend-Guess-Choice offen.");
-  const [, sourceCardId = ""] = choice.source.split(":");
   const sourceDefinitionId = host.cards.definitionFor(sourceCardId).id;
   const playerAction = requirePlayerAction(host);
   if (
-    choice.source.startsWith(
-      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.hide:",
+    isChoiceSourceOf(
+      choice.source,
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.hide",
     )
   ) {
     const hiddenAmount = selectedBidAmount(choice, playerAction);
@@ -973,8 +1025,9 @@ function resolveSecretSpendGuessThenTargetedBypassRunChoice(
     return { handled: true, stateChanged: true, resolvedPayload: payload };
   }
   if (
-    choice.source.startsWith(
-      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess:",
+    isChoiceSourceOf(
+      choice.source,
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess",
     )
   ) {
     const secret = host.state.secretSpendGuessRunSecret;
@@ -1022,8 +1075,9 @@ function resolveSecretSpendGuessThenTargetedBypassRunChoice(
     return { handled: true, stateChanged: true };
   }
   if (
-    choice.source.startsWith(
-      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target:",
+    isChoiceSourceOf(
+      choice.source,
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target",
     )
   ) {
     const selectedId = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
@@ -1094,7 +1148,10 @@ function startSecretSpendGuessTargetedBypassRunTargetChoice(
   host.state.pendingChoice = {
     choiceId: `secret_spend_guess_then_targeted_bypass_run_target_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `hidden_zone.secret_spend_guess_then_targeted_bypass_run.target:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target",
+      { sourceCardId, stateVersion: host.state.stateVersion + 1 },
+    ),
     prompt: "Fort und ICE fuer Auto-Pass waehlen.",
     kind: "select_cards",
     options: slots.map((slot) => {
@@ -1134,7 +1191,10 @@ function secretSpendGuessChoice(
   return {
     choiceId: `secret_spend_guess_then_targeted_bypass_run_guess_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess",
+      { sourceCardId, stateVersion: host.state.stateVersion + 1 },
+    ),
     prompt: "Versteckte Credits raten.",
     kind: "bid_amount",
     options: Array.from({ length: maxAmount - 1 }, (_, index) => {
@@ -1158,31 +1218,15 @@ function runnerGripTrashChoiceParameters(choice: ChoiceRequest): {
   gainPerTrashed: number;
   hiddenZoneAction: string;
 } {
-  const choiceSource = choice.source;
-  if (choiceSource.startsWith("p3_47.runner_grip_trash_for_credits")) {
-    const parts = choiceSource.split(":");
-    const [
-      prefix,
-      sourceCardId,
-      sourceDefinitionId,
-      rawMax,
-      rawGain,
-      rawVersion,
-    ] = parts;
-    const max = parseCanonicalSafeInteger(rawMax);
-    const gainPerTrashed = parseCanonicalSafeInteger(rawGain);
-    const sourceStateVersion = parseCanonicalSafeInteger(rawVersion);
-    if (
-      parts.length !== 6 ||
-      prefix !== "p3_47.runner_grip_trash_for_credits" ||
-      !sourceCardId ||
-      !sourceDefinitionId ||
-      max === undefined ||
-      max <= 0 ||
-      gainPerTrashed === undefined ||
-      gainPerTrashed <= 0 ||
-      sourceStateVersion !== choice.stateVersion
-    )
+  if (isChoiceSourceOf(choice.source, "p3_47.runner_grip_trash_for_credits")) {
+    const bindings = readCompleteChoiceBindings(
+      choice.source,
+      "p3_47.runner_grip_trash_for_credits",
+    );
+    if (bindings?.stateVersion !== choice.stateVersion)
+      throw new Error(INVALID_RUNNER_GRIP_TRASH_CHOICE_SOURCE);
+    const { max, gainPerTrashed } = bindings;
+    if (max <= 0 || gainPerTrashed <= 0)
       throw new Error(INVALID_RUNNER_GRIP_TRASH_CHOICE_SOURCE);
     return {
       max,
@@ -1202,30 +1246,17 @@ function runnerInstalledTrashChoiceParameters(choice: ChoiceRequest): {
   gainPerTrashed: number;
   hiddenZoneAction: string;
 } {
-  const choiceSource = choice.source;
-  if (choiceSource.startsWith("p3_47.runner_installed_trash_for_credits")) {
-    const parts = choiceSource.split(":");
-    const [
-      prefix,
-      sourceCardId,
-      sourceDefinitionId,
-      rawMin,
-      rawGain,
-      rawVersion,
-    ] = parts;
-    const min = parseCanonicalSafeInteger(rawMin);
-    const gainPerTrashed = parseCanonicalSafeInteger(rawGain);
-    const sourceStateVersion = parseCanonicalSafeInteger(rawVersion);
-    if (
-      parts.length !== 6 ||
-      prefix !== "p3_47.runner_installed_trash_for_credits" ||
-      !sourceCardId ||
-      !sourceDefinitionId ||
-      (min !== 0 && min !== 1) ||
-      gainPerTrashed === undefined ||
-      gainPerTrashed <= 0 ||
-      sourceStateVersion !== choice.stateVersion
-    )
+  if (
+    isChoiceSourceOf(choice.source, "p3_47.runner_installed_trash_for_credits")
+  ) {
+    const bindings = readCompleteChoiceBindings(
+      choice.source,
+      "p3_47.runner_installed_trash_for_credits",
+    );
+    if (bindings?.stateVersion !== choice.stateVersion)
+      throw new Error(INVALID_RUNNER_INSTALLED_TRASH_CHOICE_SOURCE);
+    const { min, gainPerTrashed } = bindings;
+    if ((min !== 0 && min !== 1) || gainPerTrashed <= 0)
       throw new Error(INVALID_RUNNER_INSTALLED_TRASH_CHOICE_SOURCE);
     return {
       min,
@@ -1242,16 +1273,6 @@ function runnerInstalledTrashChoiceParameters(choice: ChoiceRequest): {
 
 function assertPositiveSafeInteger(value: number, errorCode: string): void {
   if (!Number.isSafeInteger(value) || value <= 0) throw new Error(errorCode);
-}
-
-function parseCanonicalSafeInteger(
-  value: string | undefined,
-): number | undefined {
-  if (value === undefined || value.length === 0) return undefined;
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) && String(parsed) === value
-    ? parsed
-    : undefined;
 }
 
 function moveRunnerGripCardToHeap(

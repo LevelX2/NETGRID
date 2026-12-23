@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type { CorpHandArchiveEffectImplementation } from "@netgrid/cards/engine";
 import type {
   CardCreditGainContinuation,
@@ -179,7 +180,9 @@ function choiceForCards(
   state.pendingChoice = {
     choiceId: `${PREFIX}:${sequence.kind}:${sequence.sourceId}:${state.stateVersion + 1}`,
     side: "corp",
-    source: `${PREFIX}.${sequence.kind}:${sequence.sourceId}`,
+    source: bindChoiceSource(`${PREFIX}.${sequence.kind}`, {
+      sourceCardId: sequence.sourceId,
+    }),
     sourceCardInstanceId: sequence.sourceId,
     sourceCardDefinitionId: sequence.sourceDefinitionId,
     kind: "select_cards",
@@ -555,7 +558,9 @@ function nextRecoveryChoice(state: GameState): boolean {
       .credits;
     state.pendingChoice = {
       choiceId: `${PREFIX}:access_recovery:${sourceId}:${state.stateVersion + 1}`,
-      source: `${PREFIX}.access_recovery:${sourceId}`,
+      source: bindChoiceSource("corp_hand_archive.access_recovery", {
+        sourceCardId: sourceId,
+      }),
       sourceCardInstanceId: sourceId,
       sourceCardDefinitionId: seq.sourceDefinitionId,
       side: "corp",
@@ -628,7 +633,10 @@ export function resolveCorpHandArchiveChoice(
     !choice ||
     choice.side !== "corp" ||
     action.side !== "corp" ||
-    choice.source !== `${PREFIX}.${seq.kind}:${seq.sourceId}` ||
+    choice.source !==
+      bindChoiceSource(`${PREFIX}.${seq.kind}`, {
+        sourceCardId: seq.sourceId,
+      }) ||
     state.cardInstances[seq.sourceId]?.definitionId !== seq.sourceDefinitionId
   )
     throw Error("corp_hand_archive_choice_binding_invalid");

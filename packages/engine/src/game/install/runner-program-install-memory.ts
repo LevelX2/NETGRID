@@ -1,4 +1,9 @@
-import { choiceSource, isChoiceSource } from "@netgrid/shared";
+import {
+  isChoiceSource,
+  type ChoiceBindings,
+  bindChoiceSource,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type {
   ChoiceSource,
   CardDefinition,
@@ -27,17 +32,12 @@ export function runnerInstalledProgramMemoryCost(
 export const RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX =
   "runner.program_install_memory";
 
-export type RunnerProgramInstallMemoryContinuationKind =
-  "hidden_search" | "nonsearch" | "access";
+export type RunnerProgramInstallMemoryContinuation = ChoiceBindings<
+  typeof RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX
+>;
 
-export type RunnerProgramInstallMemoryContinuation = {
-  kind: RunnerProgramInstallMemoryContinuationKind;
-  targetCardId: CardInstanceId;
-  originalChoiceId: string;
-  /** The interrupted choice, or for `access` its route, which is no choice. */
-  originalChoiceSource: string;
-  automaticFreedMemory: number;
-};
+export type RunnerProgramInstallMemoryContinuationKind =
+  RunnerProgramInstallMemoryContinuation["kind"];
 
 export function runnerProgramInstallMemoryDeficit(input: {
   memoryUsed: number;
@@ -90,14 +90,13 @@ export function buildRunnerProgramInstallMemoryChoice(input: {
   return {
     choiceId: `runner_program_install_memory_${input.stateVersion + 1}`,
     side: "runner",
-    source: choiceSource(
-      RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX,
-      input.kind,
-      input.targetCardId,
+    source: bindChoiceSource(RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX, {
+      kind: input.kind,
+      targetCardId: input.targetCardId,
       automaticFreedMemory,
-      encodeURIComponent(input.originalChoiceId),
-      encodeURIComponent(input.originalChoiceSource),
-    ),
+      originalChoiceId: input.originalChoiceId,
+      originalChoiceSource: input.originalChoiceSource,
+    }),
     prompt: "Programme vor Installation trashen",
     kind: "select_cards",
     options: input.options,
@@ -111,40 +110,10 @@ export function buildRunnerProgramInstallMemoryChoice(input: {
 export function parseRunnerProgramInstallMemoryContinuation(
   source: string,
 ): RunnerProgramInstallMemoryContinuation | undefined {
-  const parts = source.split(":");
-  const [
-    prefix,
-    kind,
-    targetCardId,
-    automaticFreedMemoryRaw,
-    originalChoiceIdRaw,
-    originalChoiceSourceRaw,
-  ] = parts;
-  if (
-    parts.length !== 6 ||
-    prefix !== RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX ||
-    (kind !== "hidden_search" && kind !== "nonsearch" && kind !== "access") ||
-    !targetCardId ||
-    !automaticFreedMemoryRaw ||
-    !/^(0|[1-9]\d*)$/.test(automaticFreedMemoryRaw) ||
-    !originalChoiceIdRaw ||
-    !originalChoiceSourceRaw
-  )
-    return undefined;
-  const automaticFreedMemory = Number(automaticFreedMemoryRaw);
-  if (!Number.isSafeInteger(automaticFreedMemory)) return undefined;
-  try {
-    return {
-      kind,
-      targetCardId: targetCardId as CardInstanceId,
-      automaticFreedMemory,
-      originalChoiceId: decodeURIComponent(originalChoiceIdRaw),
-      originalChoiceSource: decodeURIComponent(originalChoiceSourceRaw),
-    };
-  } catch (error) {
-    if (error instanceof URIError) return undefined;
-    throw error;
-  }
+  return readCompleteChoiceBindings(
+    source,
+    RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX,
+  );
 }
 
 /** Only a registered choice may be reopened after making room in memory. */

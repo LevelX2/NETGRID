@@ -306,6 +306,16 @@ export function choiceSourceKind(source: string): ChoiceSourceKind | undefined {
   return isSourceKind(kind) ? kind : undefined;
 }
 
+/** Whether a source is exactly one of the named kinds. */
+export function isChoiceSourceOf(
+  source: string | undefined,
+  ...kinds: readonly ChoiceSourceKind[]
+): boolean {
+  if (source === undefined) return false;
+  const kind = choiceSourceKind(source);
+  return kind !== undefined && kinds.includes(kind);
+}
+
 export function isChoiceSource(source: string): source is ChoiceSource {
   return choiceSourceKind(source) !== undefined;
 }

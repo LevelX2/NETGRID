@@ -1,12 +1,14 @@
-import type {
-  CardDefinitionId,
-  CardInstanceId,
-  ChoiceRequest,
+import {
+  readChoiceBindings,
+  type CardDefinitionId,
+  type CardInstanceId,
+  type ChoiceRequest,
 } from "@netgrid/shared";
 import {
   resolveRevealedStackProgramInstallSelection,
   resolvePaidStackProgramInstallSelection,
   resolveTemporaryProgramSearchInstallSelection,
+  temporaryProgramInstallSourceZone,
 } from "./search-choice-resolvers";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
@@ -54,20 +56,6 @@ export type RevealedStackProgramInstallExecutionPlan = {
   selfTrashed: boolean;
 };
 
-function temporaryProgramInstallSourceZone(
-  choice: ChoiceRequest | undefined,
-): SearchInstallSourceZone | undefined {
-  return choice?.source.startsWith(
-    "v1911.temporary_program_install_heap_install",
-  )
-    ? "heap"
-    : choice?.source.startsWith("v1911.temporary_program_install_stack_install")
-      ? "stack"
-      : choice?.source.startsWith("p3_38.stack_or_trash_program_install")
-        ? (choice.source.split(":")[3] as SearchInstallSourceZone | undefined)
-        : undefined;
-}
-
 export function resolvePaidStackProgramInstallIntent(input: {
   choice: ChoiceRequest | undefined;
   selectedCardId: CardInstanceId | undefined;
@@ -94,9 +82,10 @@ export function resolvePaidStackProgramInstallIntent(input: {
   const selectedDefinition = input.selectedCardDefinition;
   if (!selectedDefinition)
     throw new Error("Self-Modifying Code kann nur Programme installieren.");
-  const sourceCardId = input.choice?.source.split(":")[1] as
-    | CardInstanceId
-    | undefined;
+  const sourceCardId = readChoiceBindings(
+    input.choice?.source,
+    "v1911.hidden_stack_program_install",
+  )?.sourceCardId;
   const installCost = selectedDefinition.installCost ?? 0;
   const memoryCost = selectedDefinition.memoryCost ?? 0;
   const canPay = input.availableInstallCredits >= installCost;
@@ -148,9 +137,10 @@ export function resolveTemporaryProgramSearchInstallIntent(input: {
     throw new Error(
       "Die temporaere Programminstallation darf nur Programme installieren.",
     );
-  const sourceCardId = selection.isCardImplementationChoice
-    ? (input.choice?.source.split(":")[1] as CardInstanceId | undefined)
-    : undefined;
+  const sourceCardId = readChoiceBindings(
+    input.choice?.source,
+    "p3_38.stack_or_trash_program_install",
+  )?.sourceCardId;
   return {
     selectedCardId: selection.selectedCardId,
     selectedCardDefinitionId: selectedDefinition.id,

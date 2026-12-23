@@ -4,9 +4,18 @@ export {
   choiceSource,
   choiceSourceKind,
   isChoiceSource,
+  isChoiceSourceOf,
   type ChoiceSource,
   type ChoiceSourceKind,
 } from "./choice-source";
+export {
+  bindChoiceSource,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
+  type ChoiceBindingKey,
+  type ChoiceBindings,
+  type ReadChoiceBindings,
+} from "./choice-bindings";
 export type {
   DeckPerformanceProfile,
   DeckPerformanceResponse,

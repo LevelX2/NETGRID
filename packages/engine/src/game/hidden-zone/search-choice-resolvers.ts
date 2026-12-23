@@ -1,4 +1,8 @@
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
+import {
+  isChoiceSourceOf,
+  readChoiceBindings,
+  choiceSourceKind,
+} from "@netgrid/shared";
 import type {
   CardToGripSearchFilter,
   CardDefinitionId,
@@ -40,7 +44,7 @@ export type LookTopStackTakeMatchingSelectionResult = {
   sourceCardId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
   count: number;
-  allowedTypes: SearchCardType[];
+  allowedTypes: readonly SearchCardType[];
   costPerTaken: number;
   selectedCardIds: CardInstanceId[];
   paidCredits: number;
@@ -103,26 +107,21 @@ export function resolveSearchToGripSelections(input: {
   const choice = input.choice;
   if (!choice)
     throw new Error("Es ist keine CardImplementation-Search-Choice offen.");
-  const sourceParts = choice.source.split(":");
-  const kind = sourceParts[0];
-  const sourceCardId = sourceParts[1] as CardInstanceId | undefined;
-  const sourceDefinitionId = parseCardDefinitionIdToken(sourceParts[2]);
-  const filter = sourceParts[3] as CardToGripSearchFilter | undefined;
+  const stackSearch = readChoiceBindings(
+    choice.source,
+    "p3_37.search_stack_to_grip",
+  );
+  const bindings =
+    stackSearch ??
+    readChoiceBindings(choice.source, "p3_37.search_trash_to_grip");
   if (
-    (kind !== "p3_37.search_trash_to_grip" &&
-      kind !== "p3_37.search_stack_to_grip") ||
-    !sourceCardId ||
-    !sourceDefinitionId ||
-    (filter !== "hardware" &&
-      filter !== "program" &&
-      filter !== "any_card" &&
-      filter !== "non_icebreaker_program" &&
-      filter !== "cyberpunk_resource" &&
-      filter !== "resource" &&
-      filter !== "faceup_program")
+    !bindings?.sourceCardId ||
+    !bindings.sourceDefinitionId ||
+    !bindings.filter
   )
     throw new Error("Die CardImplementation-Search-Choice ist ungueltig.");
-  const sourceZone = kind === "p3_37.search_trash_to_grip" ? "heap" : "stack";
+  const { sourceCardId, sourceDefinitionId, filter } = bindings;
+  const sourceZone = stackSearch ? "stack" : "heap";
   const legalTargetIds = input.legalTargetIdsFor({ sourceZone, filter });
   const selectedCardIds = [...input.selectedCardIds];
   if (
@@ -136,15 +135,14 @@ export function resolveSearchToGripSelections(input: {
     throw new Error("Die gewaehlte Karte ist fuer diese Suche nicht legal.");
   if (selectedCardIds.some((cardId) => !legalTargetIds.includes(cardId)))
     throw new Error("Die gewaehlte Karte ist fuer diese Suche nicht legal.");
-  const shuffleNeeded = sourceZone === "stack" && sourceParts[5] === "shuffle";
   return {
     sourceCardId,
     sourceDefinitionId,
     filter,
     sourceZone,
     selectedCardIds,
-    revealToCorp: sourceParts[4] === "reveal",
-    shuffleNeeded,
+    revealToCorp: stackSearch?.reveal === "reveal",
+    shuffleNeeded: stackSearch?.shuffle === "shuffle",
   };
 }
 
@@ -157,40 +155,33 @@ export function resolveSearchStackInstallSelection(input: {
   }) => readonly CardInstanceId[];
 }): SearchStackInstallSelectionResult {
   const choice = input.choice;
-  if (!choice || !choice.source.startsWith("p3_38.search_stack_install"))
-    throw new Error("Es ist keine CardImplementation-Install-Choice offen.");
-  const [
-    ,
-    sourceCardId = "",
-    sourceDefinitionIdToken = "",
-    filter = "",
-    installCostRaw = "",
-    shuffleRaw = "",
-  ] = choice.source.split(":");
-  const sourceDefinitionId = parseCardDefinitionIdToken(
-    sourceDefinitionIdToken,
+  const bindings = readChoiceBindings(
+    choice?.source,
+    "p3_38.search_stack_install",
   );
+  if (!bindings)
+    throw new Error("Es ist keine CardImplementation-Install-Choice offen.");
+  const { sourceCardId, sourceDefinitionId, filter, installCost, shuffle } =
+    bindings;
   if (
     !sourceCardId ||
     !sourceDefinitionId ||
-    filter !== "program" ||
-    (installCostRaw !== "normal" &&
-      installCostRaw !== "free" &&
-      installCostRaw !== "two_reserved_credits") ||
-    shuffleRaw !== "shuffle"
+    !filter ||
+    !installCost ||
+    shuffle !== "shuffle"
   )
     throw new Error("Die CardImplementation-Install-Choice ist ungueltig.");
   const legalTargetIds = input.legalTargetIdsFor({
     filter,
-    installCost: installCostRaw,
+    installCost,
   });
   if (!input.selectedCardId || !legalTargetIds.includes(input.selectedCardId))
     throw new Error("Das gewaehlte Programm ist nicht legal installierbar.");
   return {
-    sourceCardId: sourceCardId as CardInstanceId,
-    sourceDefinitionId: sourceDefinitionId as CardDefinitionId,
+    sourceCardId,
+    sourceDefinitionId,
     filter,
-    installCost: installCostRaw,
+    installCost,
     selectedCardId: input.selectedCardId,
     shuffleNeeded: true,
   };
@@ -207,44 +198,29 @@ export function resolveLookTopStackTakeMatchingSelection(input: {
   runnerCredits: number;
 }): LookTopStackTakeMatchingSelectionResult {
   const choice = input.choice;
-  if (
-    !choice ||
-    !choice.source.startsWith("p3_37.look_top_stack_take_matching")
-  )
-    throw new Error("Es ist keine Stack-Look-Choice offen.");
-  const [
-    ,
-    sourceCardId = "",
-    sourceDefinitionIdToken = "",
-    countRaw = "0",
-    allowedTypesRaw = "",
-    costPerTakenRaw = "0",
-    revealRaw = "",
-    shuffleRaw = "",
-  ] = choice.source.split(":");
-  const sourceDefinitionId = parseCardDefinitionIdToken(
-    sourceDefinitionIdToken,
+  const bindings = readChoiceBindings(
+    choice?.source,
+    "p3_37.look_top_stack_take_matching",
   );
-  const count = Number(countRaw);
-  const costPerTaken = Number(costPerTakenRaw);
-  const allowedTypes = allowedTypesRaw
-    .split(",")
-    .filter(
-      (type): type is SearchCardType =>
-        type === "program" ||
-        type === "event" ||
-        type === "hardware" ||
-        type === "resource",
-    );
+  if (!choice || !bindings)
+    throw new Error("Es ist keine Stack-Look-Choice offen.");
+  const {
+    sourceCardId,
+    sourceDefinitionId,
+    count,
+    allowedTypes,
+    costPerTaken,
+    reveal,
+    remainder,
+  } = bindings;
   if (
     !sourceCardId ||
     !sourceDefinitionId ||
-    !Number.isInteger(count) ||
-    count <= 0 ||
-    !Number.isInteger(costPerTaken) ||
-    costPerTaken < 0 ||
-    revealRaw !== "reveal" ||
-    (shuffleRaw !== "shuffle" && shuffleRaw !== "bottom")
+    !count ||
+    !allowedTypes ||
+    costPerTaken === undefined ||
+    reveal !== "reveal" ||
+    !remainder
   )
     throw new Error("Die Stack-Look-Choice ist ungueltig.");
   const topCardIds = input.topCardIdsForCount(count);
@@ -271,14 +247,14 @@ export function resolveLookTopStackTakeMatchingSelection(input: {
       "Der Runner kann die gewaehlten Stack-Karten nicht bezahlen.",
     );
   return {
-    sourceCardId: sourceCardId as CardInstanceId,
-    sourceDefinitionId: sourceDefinitionId as CardDefinitionId,
+    sourceCardId,
+    sourceDefinitionId,
     count,
     allowedTypes,
     costPerTaken,
     selectedCardIds,
     paidCredits,
-    shuffleNeeded: shuffleRaw === "shuffle",
+    shuffleNeeded: remainder === "shuffle",
   };
 }
 
@@ -291,7 +267,7 @@ export function resolvePaidStackProgramInstallSelection(input: {
   const choice = input.choice;
   if (
     !choice ||
-    !choice.source.startsWith("v1911.hidden_stack_program_install")
+    !isChoiceSourceOf(choice.source, "v1911.hidden_stack_program_install")
   )
     throw new Error("Es ist keine Self-Modifying-Code-Choice offen.");
   if (
@@ -307,6 +283,23 @@ export function resolvePaidStackProgramInstallSelection(input: {
   };
 }
 
+/** Zone the program comes from, `undefined` when the choice names none. */
+export function temporaryProgramInstallSourceZone(
+  choice: ChoiceRequest | undefined,
+): SearchSourceZone | undefined {
+  switch (choice && choiceSourceKind(choice.source)) {
+    case "v1911.temporary_program_install_heap_install":
+      return "heap";
+    case "v1911.temporary_program_install_stack_install":
+      return "stack";
+    default:
+      return readChoiceBindings(
+        choice?.source,
+        "p3_38.stack_or_trash_program_install",
+      )?.sourceZone;
+  }
+}
+
 export function resolveTemporaryProgramSearchInstallSelection(input: {
   choice: ChoiceRequest | undefined;
   selectedCardId: CardInstanceId | undefined;
@@ -316,22 +309,15 @@ export function resolveTemporaryProgramSearchInstallSelection(input: {
   const choice = input.choice;
   if (!choice)
     throw new Error("Es ist keine Sneak-Preview-Programmauswahl offen.");
-  const sourceZone = choice.source.startsWith(
-    "v1911.temporary_program_install_heap_install",
-  )
-    ? "heap"
-    : choice.source.startsWith("v1911.temporary_program_install_stack_install")
-      ? "stack"
-      : choice.source.startsWith("p3_38.stack_or_trash_program_install")
-        ? (choice.source.split(":")[3] as SearchSourceZone | undefined)
-        : undefined;
-  if (sourceZone !== "heap" && sourceZone !== "stack")
-    throw new Error("Die Sneak-Preview-Choice ist ungueltig.");
-  const isCardImplementationChoice = choice.source.startsWith(
+  const sourceZone = temporaryProgramInstallSourceZone(choice);
+  if (!sourceZone) throw new Error("Die Sneak-Preview-Choice ist ungueltig.");
+  const bindings = readChoiceBindings(
+    choice.source,
     "p3_38.stack_or_trash_program_install",
   );
-  const sourceDefinitionId = isCardImplementationChoice
-    ? parseCardDefinitionIdToken(choice.source.split(":")[2])
+  const isCardImplementationChoice = bindings !== undefined;
+  const sourceDefinitionId = bindings
+    ? bindings.sourceDefinitionId
     : input.defaultSourceDefinitionId;
   if (!sourceDefinitionId)
     throw new Error("Die Sneak-Preview-Choice ist ungueltig.");
@@ -355,16 +341,15 @@ export function resolveRevealedStackProgramInstallSelection(input: {
   isSelectedProgram: boolean;
 }): RevealedStackProgramInstallSelectionResult {
   const choice = input.choice;
-  if (
-    !choice ||
-    !choice.source.startsWith("v1915.revealed_stack_program_install")
-  )
+  const bindings = readChoiceBindings(
+    choice?.source,
+    "v1915.revealed_stack_program_install",
+  );
+  if (!bindings)
     throw new Error(
       "Es ist keine Revealed-Stack-Program-Install-Choice offen.",
     );
-  const sourceCardId = choice.source.split(":")[1] as
-    | CardInstanceId
-    | undefined;
+  const { sourceCardId } = bindings;
   if (!sourceCardId)
     throw new Error(
       "Die offengelegte Stack-Quelle ist nicht mehr installiert.",
