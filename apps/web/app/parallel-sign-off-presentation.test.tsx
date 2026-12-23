@@ -147,10 +147,10 @@ it.each(["de", "en", "fr"] as const)(
               expect(text).toMatch(/Verteilung|distribute|répartition/);
             } else {
               expect(text).toContain(
-                locale === "fr" ? "À distance 1" : "Remote 1",
+                locale === "fr" ? "Serveur distant 1" : "Remote 1",
               );
               expect(text).toContain(
-                locale === "fr" ? "À distance 2" : "Remote 2",
+                locale === "fr" ? "Serveur distant 2" : "Remote 2",
               );
               expect(text).toMatch(new RegExp(firstAmount + " (auf|on|sur)"));
               expect(text).toMatch(
