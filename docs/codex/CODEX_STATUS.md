@@ -26,7 +26,10 @@ Die am 21.12.2026 freigegebene
 [tägliche Laborbetreuung](../runbooks/deck-lab.md#tägliche-laborbetreuung)
 läuft lokal um 08:00 Uhr Europe/Berlin und ergänzt auf geschätzte 48 Stunden
 Vorrat. Sie darf geprüfte Laborfixes lokal nach `main` übernehmen und neue
-Fehlerpakete als P3 im Netgrid-Space einreihen. Vor neuen Dot-Übergaben pusht
+Fehlerpakete im Netgrid-Space einreihen. Nach der Ergänzung vom 23.12. gilt
+für neue Fehlerbeseitigungen P2, solange die Testüberarbeitung noch als P3
+wartet; bestehende Prioritäten werden nicht pauschal geändert.
+Vor neuen Dot-Übergaben pusht
 sie den geprüften `main`-Stand regulär nach `origin/main` und bindet den
 Auftrag an den verifizierten GitHub-Commit. Erfolgreiche Starts bleiben
 erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
@@ -132,6 +135,24 @@ Prüf- und Wechselnachweise stehen lokal unter
 `Abschlusspruefung.json` bindet alte Erfolge, neue Messungen, Warteschlange
 und Vorratsrechnung. Die zwei Fehler des alten eingefrorenen Builds sind
 dort separat gesichert, nicht nachgespielt und nicht gewertet.
+
+**Neue Fehlersichtung am 23.12., Stichtag 11:38 MEZ:** Seit dem vorherigen
+formalen Abgleich um 08:16 MEZ sind sieben weitere Fehlstarts vorhanden:
+fünf auf dem tatsächlich neuen Build 12799 und zwei in der geparkten Reihe
+auf Build 12676. Fünf melden `window_origin_missing` beim Runner/continuation,
+einer `unclassified_runtime_failure` bei Corp/Aktion 392 und einer die
+Grenze von 2.000 Aktionen. Gemeinsame Ursachen sind noch ungeprüft.
+Sieben nach Originalserie und Deckpaarung geschnittene **P2-Pakete sind lokal
+VORBEREITET**, mit vollständigen unveränderten Eingaben, Originalplänen,
+Datei-/Eingabehashes, fokussiertem Auftrag und prüfbarer Rückgabe.
+Bestehende Dot-Liste und relevante Auftragsseiten sind abgeglichen; keine
+bereits beauftragten Starts erneut eingereiht. Die beiden v1-Fälle behalten
+die gesonderte Legacy-Nachspielsperre. Für die spätere Übergabe ist der
+lesend bestätigte GitHub-Stand `43939e4768` / Build 12802 angegeben; seit
+dem tatsächlich laufenden Laborbuild betreffen Änderungen nur CSS/Dokumentation.
+Keine Simulation, kein Push und keine neue Dot-Übergabe in diesem
+Vorbereitungsauftrag. Nachweise und sieben Aufträge unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-23/Fehlerpakete-P2/`.
 
 ## Lernende Corporation
 
