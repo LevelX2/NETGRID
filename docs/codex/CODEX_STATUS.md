@@ -94,9 +94,18 @@ Build 12676 mit 240 regulären Spielen, zwei Fehlstarts und 118 offenen
 Starts. Alle 240 vollständigen lokalen Messungen sind auditiert; keine
 Erfolgswiederholung und keine Änderung der bisherigen Bindung. Sie sind
 von den 55 historischen Fällen ohne vollständige Belege zu unterscheiden.
-Der normale sync berücksichtigt die bewusst pausierte Teilserie nicht;
-deren noch ausstehende Wertungsübernahme bleibt gesondert sichtbar.
-Die Parkpause nicht automatisch aufheben.
+Der normale sync berücksichtigt die bewusst pausierte Teilserie nicht.
+Auf ausdrücklichen Folgeauftrag wurden am 23.12. um 11:07 MEZ alle 240
+vorhandenen Erfolge nach erneuter vollständiger Prüfung genau einmal zentral
+übernommen: 240 neue Messungen, 480 Wertungsbeiträge beider Seiten und
+aktualisierte, aus den Mitgliedszeilen gegengeprüfte Profile für zwölf Decks.
+Quelle, Build 12676, Messwerte, Plan, Simulator und Originaldatenbank sind
+unverändert; kein Nachspiel. Die Registry enthält danach 10.058 Spiele,
+`quick_check=ok`, keine Fremdschlüsselfehler und keine ausstehende
+Profilaktualisierung. Vor dem Schreiben wurde eine SQLite-Sicherung erstellt.
+`Startpruefung/Teilimport-240-Ergebnis.json` bindet Auswahl, Prüfsummen,
+Sicherung und Kontrollen. Zwei Fehlstarts und 118 offene Starts bleiben
+ungewertet. Die Parkpause nicht automatisch aufheben.
 
 Nur die 43 protokollierten Wechselpausen unbegonnener Reihen wurden
 aufgehoben. Neuer Dispatcher und erster tatsächlicher Serienstart sind
