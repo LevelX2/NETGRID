@@ -79,33 +79,50 @@ importiert. Die vollständige 1.440er-Referenzmatrix bleibt erhalten; die
 vollständigen Messbelege und werden nicht erneut gespielt. Der gestoppte
 Langfall bleibt ausgeschlossen.
 
-Die Integration der technischen [Main-Startprüfung](../runbooks/deck-lab.md#main-prüfung-vor-dem-serienstart)
-und der kontrollierte Dispatcherwechsel sind am 23.12. ausdrücklich
-freigegeben. Die vorbereitete Fassung fc6b4b12 ist gegen den aktuellen
-Main-Stand zusammengeführt. 21 gezielte Serienstart-/Laborregressionen
-bestanden, einschließlich der aktuellen Legacy-/v2-Grenze. Vollständig
-unbegonnene ältere Reihen bekommen aktuelle seedfreie Match-IDs, während
-Seeds, Decks, Profile, Regeln, Etappen und Limits identisch bleiben.
-Begonnene Reihen und deren noch offene Originalnachspiele behalten ihre
-gebundene Identität; ihre gesonderte Legacy-Messsperre bleibt bestehen.
+Die technische [Main-Startprüfung](../runbooks/deck-lab.md#main-prüfung-vor-dem-serienstart)
+ist integriert und seit dem 23.12.2026 tatsächlich aktiv. Commit
+`85d45bc05369aaa0c1c629013fa4f2c2db12c2b6` enthält die vorbereitete
+Fassung fc6b4b12 und die aktuelle Legacy-/v2-Grenze. 21 gezielte
+Serienstart-/Laborregressionen bestanden. Vollständig unbegonnene ältere
+Reihen bekommen aktuelle seedfreie Match-IDs; Seeds, Decks, Profile,
+Regeln, Etappen und Limits bleiben identisch. Begonnene Legacy-Originale
+und deren gesonderte Nachlaufsperre werden dadurch nicht migriert.
 
-**Kontrollierter Wechsel läuft:** Die 43 nachweislich unbegonnenen eigenen
-Vorratsreihen 02–44 wurden mit Journal vorübergehend pausiert. Vorrat01
-rechnet auf Build12676 unverändert weiter und muss seine aktive Etappe
-vollenden. Erst wenn der alte Dispatcher seine Sperre freigibt, werden nur
-diese eigenen Wechselpausen aufgehoben und die neue Fassung gestartet.
-Ein Commit allein gilt noch nicht als Aktivierung. Erfolgreiche Fälle
-bleiben unverändert; der Wechselnachweis prüft die gespeicherten Bindungen.
+**Kontrollierter Wechsel abgeschlossen:** Auf ausdrückliche Nutzerwahl
+wurde die alte Serie01 nach der laufenden Partie geparkt. Sie bleibt auf
+Build 12676 mit 240 regulären Spielen, zwei Fehlstarts und 118 offenen
+Starts. Alle 240 vollständigen lokalen Messungen sind auditiert; keine
+Erfolgswiederholung und keine Änderung der bisherigen Bindung. Sie sind
+von den 55 historischen Fällen ohne vollständige Belege zu unterscheiden.
+Der normale sync berücksichtigt die bewusst pausierte Teilserie nicht;
+deren noch ausstehende Wertungsübernahme bleibt gesondert sichtbar.
+Die Parkpause nicht automatisch aufheben.
 
-Der zuletzt vollständige Vorrat vor den Wechselpausen lag bei 15.723 Starts
-und konservativ 46,22 Stunden (schnellste vergleichbare volle Reihe im
-48h-Fenster: 360 Versuche mit 10,582s je Versuch). Pausen zählen bis zur
-Wiederfreigabe nicht als ausführbarer Vorrat. Nach Aktivierung werden
-Reichweite und Ressourcen neu geprüft und kleine, abwechslungsreiche
-Normal/Normal-Reihen mit frischen Seeds bis mindestens geschätzte48h
-ergänzt. Keine Garantie bei ausgeschaltetem Rechner. Prüf- und
-Wechselnachweise stehen lokal unter
-`docs/Berichte/Decklabor/Betreuung/2026-12-23/Startpruefung/`.
+Nur die 43 protokollierten Wechselpausen unbegonnener Reihen wurden
+aufgehoben. Neuer Dispatcher und erster tatsächlicher Serienstart sind
+bestätigt: Vorrat 02 ist vor seinem ersten Versuch an `805fdbc0ed`
+(Build 12799) neu gebunden, einschließlich der inzwischen integrierten
+PR77–81. Die ersten acht Partien sind regulär, vollständig auditiert und
+fehlerfrei. Der neue Worker hat Match-ID-Fassung 2; alle Seeds und sonstigen
+Spieleingaben der ursprünglichen unbegonnenen Reihe sind geprüft erhalten.
+
+Danach wurden drei neue vollständige Normal/Normal-Reihen mit je 360 Starts,
+frischen Seedgruppen und aktiven Standarddecks eingereiht. 95 von 108
+Paarungen waren in der berücksichtigten bisherigen bzw. wartenden
+RC-Planabdeckung noch nicht vertreten. Vor jedem Einreihen Fingerprint,
+Main-Stand und Ressourcen geprüft. Um 10:43 MEZ bestehen 46 ausführbare
+Reihen (eine laufend, 45 wartend) mit 16.552 offenen Starts einschließlich
+der laufenden Partie. Schnellste vergleichbare vollständige Reihe der
+letzten 48h: 360 Versuche mit 10,581914 s je Versuch. Das ergibt konservativ
+**48,65 Stunden**. Geparkte Starts sind ausgeschlossen; keine Garantie
+bei ausgeschaltetem Rechner. Vor jeder weiteren unbegonnenen Serie prüft
+die neue Steuerung erneut den dann aktuellen sauberen lokalen main.
+
+Prüf- und Wechselnachweise stehen lokal unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-23/Startpruefung/`;
+`Abschlusspruefung.json` bindet alte Erfolge, neue Messungen, Warteschlange
+und Vorratsrechnung. Die zwei Fehler des alten eingefrorenen Builds sind
+dort separat gesichert, nicht nachgespielt und nicht gewertet.
 
 ## Lernende Corporation
 
