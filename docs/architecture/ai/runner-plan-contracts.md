@@ -2965,7 +2965,25 @@ Nach dessen nativer Ausführung entscheidet Central anhand frischer Angebote
 über den Run; die Vorbereitung verspricht weder eine zukünftige Aktion noch
 einen Zugriff.
 
-`hand-development/stealth-breach.native.test.ts` prüft freie KI-Auswahl,
+Fehlt einem installierten Brecher bereits das Mindestguthaben für einen
+Bruch, prüft `runtime/runner-breaker-supply.ts` die sichtbaren Vorräte mit
+den Empfängerbindungen der Runbewertung. Das gilt auch für eine zwingend
+mit Tarnung zu bezahlende Umgehung. Ein optionaler Stärkezuwachs allein
+begründet keinen Pflichtbedarf. Die letzte passende Quelle auf der Hand
+erhält bei der Abwurfentscheidung `support_for_need`. Jede weitere
+Abwurfwahl berücksichtigt die verbliebene Hand.
+
+Solange ein geschütztes Ziel keinen bezahlbaren Zugang hat, darf
+`runner.develop_board_and_hand` bei zulässigem Nachzug gezielt auf eine
+fehlende Quelle hinziehen. Die eigene Deckliste abzüglich bekannter
+Instanzen außerhalb des Stapels muss eine passende Kopie zulassen.
+Eine Quelle auf der Hand beendet diesen Suchbedarf. Bei der Programmsuche
+und Hardwaresuche gilt dieselbe Zuordnung von Quelle und Empfänger.
+Die übliche Prüfung von Handplatz, Rotation und legalem Angebot bleibt aktiv.
+
+`hand-development/stealth-breach.native.test.ts` prüft Nachzug, Aufbau vor
+einem späteren Run, Pflichtabwurf und ausgeschöpfte Quellen. Der Nachweis
+für einen sofortigen Zugriff umfasst die freie KI-Auswahl,
 bezahlte Installation, Umleiter-Pump und -Bruch mit Ablenkung, F&E-Hit und
 Mehrfachzugriff sowie Cop-Aufbau vor einem HQ-Hit einschließlich Ownership
 und Replay. Gegenfälle erhalten den Verzicht bei unzureichender Reserve,
@@ -7558,6 +7576,21 @@ Breaker-Credits an Deckdoktrin und installierte Breaker. Die bereits vorhandene
 Investitions- und Runhorizontbewertung liegt daneben in
 `recurring-economy-investment.ts`; Zustand und Signale in
 `recurring-economy-types.ts`.
+
+Bei gebundenen Brechercredits unterscheidet der Hint-Compiler zwischen
+einmaligem Startguthaben, Auffüllen bis zur Kapazität und einem Zuwachs
+bei jedem Run. Nur der belegte Zuwachs ist wiederkehrender Ertrag.
+Die Deckanalyse prüft, ob mindestens ein Brecher die externe Quelle
+verwenden kann. Eigen- und Hostguthaben stehen anderen Brechern nicht
+frei zur Verfügung.
+
+Für die Amortisation einer ansammelnden Quelle wird das Startguthaben
+einmal berücksichtigt. Fehlt bei einem noch unzugänglichen Ziel schon die
+erste notwendige Zahlung, darf die passende Quelle auch bei längerer
+Amortisationszeit zum Aufbau dienen. Akute Runs, Kosten, Mindestreserve
+und die aktuelle Installationsprüfung bleiben maßgeblich. Den Nachweis
+eines sofortigen bezahlbaren Zugriffs führt weiterhin die Handentwicklung
+mit der nativen Installationsquote.
 
 Der Installationskopf bindet dieselbe aktuelle Karteninstanz, Definition und
 Engine-StateVersion. Installations- und Auszahlungshistorie teilen den

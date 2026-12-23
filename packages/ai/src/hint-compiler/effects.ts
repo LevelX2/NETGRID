@@ -11,6 +11,7 @@ import { requiredFiniteNumber } from "./values";
 import type { PlanningEntry } from "./types";
 import { creditGainHintAmount } from "./credit-gain";
 import { runRezSurchargeHint } from "./run-rez-surcharge";
+import { runnerRestrictedRunCreditProfileFromPlanningCard } from "../runtime/runner-canonical-card-facts";
 
 type PrintedSubroutine = NonNullable<
   PlanningEntry["planning"]["engine"]["printedSubroutines"]
@@ -1394,7 +1395,7 @@ function deriveClosedExtendedHintEffects(
   appendClosedAccessEffects(effects, engine.accessEffects);
   appendClosedBreakerEffects(effects, engine);
   appendClosedRunnerLongtailEffects(effects, engine);
-  appendClosedHardwareEffects(effects, engine);
+  appendClosedHardwareEffects(effects, entry.planning);
   const seen = new Set<string>();
   return effects.filter((effect) => {
     const fingerprint = JSON.stringify(effect);
@@ -2097,10 +2098,9 @@ function appendClosedRunnerLongtailEffects(
 
 function appendClosedHardwareEffects(
   effects: NonNullable<AiCardHint["effects"]>,
-  engine: ReturnType<
-    typeof listPlanningCardsWithFacts
-  >[number]["planning"]["engine"],
+  card: PlanningEntry["planning"],
 ): void {
+  const engine = card.engine;
   if (engine.hardwareDeck === true)
     effects.push({
       kind: "hardware_trait",
@@ -2147,10 +2147,28 @@ function appendClosedHardwareEffects(
         repeatable: true,
       });
   }
-  for (const source of engine.restrictedHostedCreditSource === undefined
-    ? []
-    : [engine.restrictedHostedCreditSource])
-    for (const use of source.usableFor)
+  const supply = runnerRestrictedRunCreditProfileFromPlanningCard(card);
+  const source = engine.restrictedHostedCreditSource;
+  if (source)
+    for (const use of source.usableFor) {
+      // Only the unconditional run-start gain recurs. The install balance
+      // is a separate, finite pool and has no refresh capacity.
+      if (
+        supply?.kind === "accumulating" &&
+        supply.uses.some((eligible) => eligible === use)
+      ) {
+        effects.push({
+          kind: "recurring_economy",
+          scope: "runner",
+          timing: "start_of_run",
+          resource: "credits",
+          target: restrictedHostedCreditTarget(use),
+          amount: supply.runStartCreditGain,
+          economyMode: "restricted_credit",
+          repeatable: true,
+        });
+        continue;
+      }
       effects.push({
         kind: source.refresh ? "recurring_economy" : "economy",
         scope:
@@ -2167,6 +2185,7 @@ function appendClosedHardwareEffects(
         economyMode: "restricted_credit",
         repeatable: source.refresh !== undefined,
       });
+    }
   for (const source of engine.tagPreventionSources ?? [])
     if (source.cost.kind === "credit_and_forgo_next_action")
       effects.push({

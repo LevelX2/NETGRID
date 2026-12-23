@@ -374,6 +374,18 @@
 .cardImageSourceControl {
   grid-column: 1/-1;
 }
+.cardImageImportHelp {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.cardImageImportHelp .optionsWikiLink {
+  white-space: normal;
+}
+.cardImageImportHelp .optionsWikiLink svg {
+  flex-shrink: 0;
+}
 .localImagePackages {
   grid-column: 1 / -1;
   min-width: 0;

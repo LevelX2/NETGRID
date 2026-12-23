@@ -5,7 +5,10 @@ import { AudioSettings } from "./AudioSettings";
 import { DEFAULT_CUE_POSITION } from "../actions/cue-position";
 import { type AudioMix } from "../../lib/audio-mix";
 import { BoardLayoutSettings } from "../game-board/BoardLayout";
-import { useCanViewAiDiagnostics, useProfileStorage } from "./ProfilePreferences";
+import {
+  useCanViewAiDiagnostics,
+  useProfileStorage,
+} from "./ProfilePreferences";
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import {
   ExternalLink,
@@ -858,6 +861,19 @@ export function CardImageSkinSettings({
               : t("netgridHelp")}
           </span>
         </label>
+        <div className="cardImageImportHelp">
+          <span className="meta">{t("packLanguageHint")}</span>
+          <a
+            className="optionsWikiLink"
+            href="https://github.com/LevelX2/NETGRID/wiki/Personal-card-images"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span>{t("packGuide")}</span>
+            <ExternalLink size={14} aria-hidden="true" />
+            <span className="srOnly">{t("packGuideNewTab")}</span>
+          </a>
+        </div>
         <PackageControls />
       </div>
     </div>

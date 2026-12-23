@@ -305,10 +305,21 @@ der Engine und erscheinen als einzelne orange Marker neben den Stärkebadges.
 Bis fünf Marker sind einzeln sichtbar; größere Mengen zeigen die genaue Zahl
 mit einem Markersymbol. Der lokalisierte Tooltip erklärt −1 Stärke je Marker,
 die Stärkeuntergrenze und Reparatur gemäß Kartentext. Markerzahl und effektiver
-Stärkeabzug bleiben getrennt, da die Stärke bei null begrenzt ist. Reparatur
-aktualisiert die Anzeige über die normale Spieleransicht. Die Regression
+Stärkeabzug bleiben getrennt, da die Stärke bei null begrenzt ist. Der
+Verschleiß-Tooltip erklärt für ICE und ICE-Brecher, dass alle Marker bei
+späteren Stärkeerhöhungen weiterhin zählen, auch über die Untergrenze hinaus.
+Das bestehende relative Stärke-Badge hat einen bedienbaren Tooltip mit
+aktueller Stärke, Änderung gegenüber dem gedruckten Wert und, soweit
+vorhanden, gedruckter Stärke, dem von der Engine ausgewiesenen überschüssigen
+Verschleiß und der Stärke nach der Begegnung. Negative Gesamtstärken durch
+andere Abzüge bleiben unverändert sichtbar. Dafür entstehen keine neuen
+Badges; der Tooltip unterdrückt während seiner Anzeige den Karten-Tooltip.
+Reparatur aktualisiert die Anzeige über die normale Spieleransicht. Die Regression
 `features/cards/ice-strain-display.test.tsx` prüft die native Spundwand-Folge,
 Reparatur, verdeckte Karten und DE/EN/FR aus beiden Spielersichten.
+`features/cards/strength-modifier-tooltip.test.tsx` prüft die tatsächlichen
+Pumpfolgen bei überschüssigem Prometheus-Verschleiß, relative ICE-Abzüge und
+echte negative Brecherstärke in denselben Sprachen und Ansichten.
 
 Der getrennte Wert `VisibleCard.encounterStrengthModifier` projiziert den
 aktuellen, vom Engineowner gebundenen ICE-Begegnungsbonus. `CardView` zeigt
@@ -1878,6 +1889,14 @@ erscheint ein Hinweis. Ein leeres Deck hat keine Hüllenreihe.
 Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
 bis zu 1640 Pixel Breite. In beiden Ansichten bleibt das gesamte Panel
 horizontal zentriert; das gilt für Listen- und Tischansicht gleichermaßen.
+
+Ohne ausgewähltes Deck bleibt das jeweilige Spaltenraster erhalten.
+Die Listenansicht zeigt die Deckverwaltung links, Deckdetails und Deckliste
+in der Mitte sowie die Kartenbibliothek rechts. Ruhige, als Dekoration
+ausgezeichnete Platzhalter halten die Vorschau- und Listenflächen sichtbar;
+Hinweise erklären die fehlende Auswahl. Deckfelder, Suche und Kartenaktionen
+bleiben inaktiv. Die Tischansicht behält ihre zwei Spalten. Die Deckverwaltung
+bleibt zur Auswahl, Erstellung und zum Import erreichbar.
 
 Kartenbibliothek und Deckliste verwenden dieselbe Tastaturnavigation wie
 die Katalogliste: Pfeil hoch/runter wechseln den fokussierten Karteneintrag,

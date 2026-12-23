@@ -1,7 +1,7 @@
-# Vorlagen für Impressum und Datenschutzerklärung
+# Vorlagen für Impressum, Datenschutzerklärung und Nutzungsbedingungen
 
 Betreiber eines Internet-Servers tragen die Texte unter
-**Serversteuerung → Impressum und Datenschutz** ein. Name und Anschrift
+**Administration → Rechtliches** ein. Name und Anschrift
 gehören nur dorthin, nicht in dieses öffentliche Repository.
 
 Die Vorlage folgt dem, was NETGRID im Linux-Betrieb speichert. Angaben in
@@ -10,7 +10,8 @@ und Aufbewahrungsfristen an den eigenen Server anpassen und nicht genutzte
 Teile streichen. Die Vorlage ist keine Rechtsberatung.
 
 Die Oberfläche richtet sich an deutsch-, englisch- und französischsprachige
-Spieler. Deshalb die Datenschutzerklärung in allen drei Sprachen eintragen.
+Spieler. Deshalb Datenschutzerklärung und Nutzungsbedingungen in allen drei
+Sprachen eintragen.
 
 Bei Änderungen an gespeicherten Daten, Cookies oder angebundenen Diensten die
 drei Fassungen mitprüfen und Betreiber im Änderungshinweis darauf hinweisen.
@@ -60,7 +61,7 @@ Für die Auswertung der Spielbalance bleiben Ergebnisse, Decklisten und Deckname
 Rechtsgrundlagen sind Art. 6 Abs. 1 Buchst. b DSGVO und für die Auswertung mein berechtigtes Interesse an der Verbesserung des Spiels (Buchst. f).
 
 ## Was andere Spieler sehen
-Andere angemeldete Spieler sehen deinen Anzeigenamen, dein Profilbild, ob du online bist und deine öffentlichen Partien. Öffentlichen Partien können sie zuschauen. Dein Anmeldename und deine E-Mail-Adresse sind nur für die Verwaltung des Servers sichtbar.
+Andere angemeldete Spieler sehen deinen Anzeigenamen, dein Profilbild, ob du online bist und deine öffentlichen Partien. Öffentlichen Partien können sie zuschauen. Schaust du selbst zu, ist das für andere Spieler sichtbar, und die Spieler dieser Partie sehen deinen Namen. Dein Anmeldename und deine E-Mail-Adresse sind nur für die Verwaltung des Servers sichtbar.
 
 ## Cookies und Speicher im Browser
 NETGRID verwendet nur technisch notwendige Cookies: „ng_account_session“ hält dich bis zu 14 Tage angemeldet, „netgrid.locale“ merkt sich deine Sprache für ein Jahr. Einstellungen und Ansichten können zusätzlich im lokalen Speicher deines Browsers liegen. Du kannst sie dort jederzeit löschen.
@@ -122,7 +123,7 @@ To evaluate game balance, results, deck lists and deck names are kept permanentl
 The legal bases are Art. 6(1)(b) GDPR and, for the evaluation, my legitimate interest in improving the game (point (f)).
 
 ## What other players can see
-Other signed-in players can see your display name, your profile picture, whether you are online and your public games. They can watch public games. Only the server’s administrators can see your username and email address.
+Other signed-in players can see your display name, your profile picture, whether you are online and your public games. They can watch public games. If you watch a game yourself, other players can see that you are watching, and the players of that game see your name. Only the server’s administrators can see your username and email address.
 
 ## Cookies and browser storage
 NETGRID uses only technically necessary cookies: “ng_account_session” keeps you signed in for up to 14 days, and “netgrid.locale” remembers your language for one year. Settings and views may also be kept in your browser’s local storage. You can delete them there at any time.
@@ -184,7 +185,7 @@ Pour évaluer l’équilibre du jeu, les résultats, les listes de cartes et les
 Les bases juridiques sont l’art. 6, par. 1, point b) du RGPD et, pour l’évaluation, mon intérêt légitime à améliorer le jeu (point f)).
 
 ## Ce que voient les autres joueurs
-Les autres joueurs connectés voient ton nom affiché, ton image de profil, si tu es en ligne et tes parties publiques. Ils peuvent regarder les parties publiques. Seuls les administrateurs du serveur voient ton nom de connexion et ton adresse e-mail.
+Les autres joueurs connectés voient ton nom affiché, ton image de profil, si tu es en ligne et tes parties publiques. Ils peuvent regarder les parties publiques. Si tu regardes toi-même une partie, les autres joueurs le voient, et les joueurs de cette partie voient ton nom. Seuls les administrateurs du serveur voient ton nom de connexion et ton adresse e-mail.
 
 ## Cookies et stockage dans le navigateur
 NETGRID n’utilise que des cookies techniquement nécessaires : « ng_account_session » te garde connecté pendant 14 jours au maximum et « netgrid.locale » retient ta langue pendant un an. Des réglages et des préférences d’affichage peuvent aussi être conservés dans le stockage local de ton navigateur. Tu peux les y supprimer à tout moment.
@@ -209,4 +210,66 @@ Tu peux aussi introduire une réclamation auprès d’une autorité de protectio
 
 ## Informations obligatoires
 Aucun compte ne peut être créé sans nom de connexion, nom affiché et mot de passe ni, selon les réglages du serveur, sans adresse e-mail. Il n’y a pas de décision automatisée au sens de l’art. 22 du RGPD.
+```
+
+## Nutzungsbedingungen
+
+Sie halten fest, dass es keinen Anspruch auf den Erhalt von Spieldaten gibt.
+Ein vollständiger Haftungsausschluss ist gegenüber Verbrauchern unwirksam
+([§ 309 Nr. 7 BGB](https://www.gesetze-im-internet.de/bgb/__309.html)). Die
+Vorlage begrenzt die Haftung deshalb nur. Vor dem öffentlichen Betrieb
+rechtlich prüfen lassen.
+
+### Deutsch
+
+```text
+Stand: [Datum]
+
+## Das Angebot
+NETGRID ist ein kostenloses, privates und nicht kommerzielles Projekt in der Beta-Phase. Betreiber ist die im Impressum genannte Person. Ich kann Funktionen und Regeln ändern oder den Dienst einstellen.
+
+## Kein Anspruch auf Verfügbarkeit und Erhalt von Daten
+Es gibt keinen Anspruch darauf, dass NETGRID ständig erreichbar ist oder dass Partien, Spielverläufe, Statistiken, Decks oder Konten dauerhaft erhalten bleiben. Sie können durch Fehler, Updates, Löschfristen oder die Einstellung des Dienstes verloren gehen. Sichere wichtige Decks bitte selbst.
+
+## Faires Verhalten
+Störe den Betrieb und andere Spieler nicht, verschaffe dir keine unerlaubten Vorteile und wähle keine beleidigenden oder rechtswidrigen Namen und Nachrichten. Bei Verstößen kann ich ein Konto sperren oder löschen.
+
+## Haftung
+Ich hafte unbeschränkt bei Vorsatz und grober Fahrlässigkeit sowie bei Verletzung von Leben, Körper oder Gesundheit. Bei einfacher Fahrlässigkeit hafte ich nur, wenn eine wesentliche Pflicht verletzt wird, und nur für den typischen, vorhersehbaren Schaden. Zwingende gesetzliche Rechte bleiben unberührt, auch deine Rechte aus der DSGVO.
+```
+
+### Englisch
+
+```text
+Last updated: [date]
+
+## The service
+NETGRID is a free, private and non-commercial project in its beta phase. It is operated by the person named in the legal notice. I may change features and rules or shut the service down.
+
+## No entitlement to availability or preservation of data
+You are not entitled to NETGRID being available at all times, or to games, game histories, statistics, decks or accounts being kept permanently. They may be lost through errors, updates, deletion periods or the end of the service. Please keep your own copy of important decks.
+
+## Fair conduct
+Do not disrupt the service or other players, do not gain unfair advantages, and do not choose offensive or unlawful names or messages. If you break these rules, I may block or delete your account.
+
+## Liability
+My liability is unlimited for intent and gross negligence and for injury to life, body or health. For simple negligence, I am liable only if an essential obligation is breached, and only for typical, foreseeable damage. Mandatory statutory rights remain unaffected, including your rights under the GDPR.
+```
+
+### Französisch
+
+```text
+Dernière mise à jour : [date]
+
+## Le service
+NETGRID est un projet gratuit, privé et non commercial, en phase bêta. Il est exploité par la personne indiquée dans les mentions légales. Je peux modifier les fonctions et les règles ou arrêter le service.
+
+## Aucun droit à la disponibilité ni à la conservation des données
+Tu ne peux pas exiger que NETGRID soit accessible en permanence, ni que les parties, leur déroulement, les statistiques, les decks ou les comptes soient conservés durablement. Ils peuvent être perdus en raison d’erreurs, de mises à jour, de délais de suppression ou de l’arrêt du service. Garde toi-même une copie des decks importants.
+
+## Comportement loyal
+Ne perturbe ni le service ni les autres joueurs, ne cherche pas d’avantage déloyal et ne choisis pas de noms ou de messages injurieux ou illicites. En cas d’infraction, je peux bloquer ou supprimer un compte.
+
+## Responsabilité
+Ma responsabilité est illimitée en cas de faute intentionnelle ou de négligence grave, ainsi qu’en cas d’atteinte à la vie, à l’intégrité physique ou à la santé. En cas de négligence simple, je ne suis responsable que si une obligation essentielle est violée, et uniquement du dommage typique et prévisible. Les droits légaux impératifs restent inchangés, y compris tes droits issus du RGPD.
 ```

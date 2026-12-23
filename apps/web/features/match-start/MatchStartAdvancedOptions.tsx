@@ -2,7 +2,7 @@
 import type { RulesFormatId } from "@netgrid/shared";
 
 import { ChevronDown, SlidersHorizontal } from "lucide-react";
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import type { TraceRulesProfile } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 
@@ -43,6 +43,7 @@ export function MatchStartAdvancedOptions({
   isAiVsAi,
   isAiVsAiSeries,
   hasAiOpponent,
+  corpAiChoice,
   matchCardPool,
   traceRulesProfile,
   countdownSeconds,
@@ -92,6 +93,7 @@ export function MatchStartAdvancedOptions({
   isAiVsAi: boolean;
   isAiVsAiSeries: boolean;
   hasAiOpponent: boolean;
+  corpAiChoice: ReactNode;
   matchCardPool: MatchCardPoolSelection;
   traceRulesProfile: TraceRulesProfile;
   countdownSeconds: 3 | 5 | 10;
@@ -344,6 +346,7 @@ export function MatchStartAdvancedOptions({
               <small>{t("aiDeckPairHelp")}</small>
             ) : null}
           </label>
+          {corpAiChoice}
         </div>
       ) : null}
       {useSecondaryDeckSlots ? (

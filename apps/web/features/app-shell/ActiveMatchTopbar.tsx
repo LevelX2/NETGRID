@@ -47,6 +47,7 @@ export function ActiveMatchTopbar({
   releaseChannel,
   seatBlocked,
   overviewSummary,
+  matchId,
   accessPanel,
   appIconSrc,
   appWordmarkSrc,
@@ -94,6 +95,7 @@ export function ActiveMatchTopbar({
   releaseChannel?: ReleaseChannel | null | undefined;
   seatBlocked?: boolean;
   overviewSummary?: OverviewSummary | undefined;
+  matchId?: string | undefined;
   accessPanel?: ReactNode;
   appIconSrc: string;
   appWordmarkSrc: string;
@@ -282,6 +284,7 @@ export function ActiveMatchTopbar({
       <ServerOverview
         beta={privateInternetBeta}
         betaSummary={overviewSummary}
+        matchId={activeMatchIsGame ? matchId : undefined}
         csrf={
           reportOptions.publicReporting === false
             ? undefined

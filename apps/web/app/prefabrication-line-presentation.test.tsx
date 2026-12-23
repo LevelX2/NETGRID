@@ -140,7 +140,9 @@ it.each(["de", "en", "fr"] as const)(
           );
           const text = accessibleCreditText(html);
           expect(text).toContain(cards[CARD]!.title);
-          expect(text).toContain(locale === "fr" ? "À distance 1" : "Remote 1");
+          expect(text).toContain(
+            locale === "fr" ? "Serveur distant 1" : "Remote 1",
+          );
           expect(text.includes(cards[BANK]!.title)).toBe(publicTarget);
           expect(text).not.toMatch(
             /Aktion ausgeführt|Auswahl aufgelöst|Action executed|Choice resolved/,

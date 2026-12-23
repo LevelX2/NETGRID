@@ -665,10 +665,12 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       });
       expect(configured.status).toBe(200);
       await f.action(0, { action: "join" });
-      vi.spyOn(f.accountStatistics, "bindAuthenticatedParticipant")
-        .mockRejectedValueOnce(
-          new StorageError("storage_temporarily_unavailable", "binding failed"),
-        );
+      vi.spyOn(
+        f.accountStatistics,
+        "bindAuthenticatedParticipant",
+      ).mockRejectedValueOnce(
+        new StorageError("storage_temporarily_unavailable", "binding failed"),
+      );
       expect((await f.call("/api/matches", player, game)).status).toBe(503);
       expect(
         await (await f.call("/api/account/beta", player)).json(),
@@ -739,8 +741,13 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       await configure(0);
       const game = await starts[winner]!.json();
       expect(
-        (await f.call(`/api/account/matches/${game.matchId}/rejoin`, player, {}))
-          .status,
+        (
+          await f.call(
+            `/api/account/matches/${game.matchId}/rejoin`,
+            player,
+            {},
+          )
+        ).status,
       ).toBe(200);
       const rejoined = await (
         await f.call(`/api/account/matches/${game.matchId}/rejoin`, player, {})
@@ -831,18 +838,23 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
         privacyDe: "",
         privacyEn: "",
         privacyFr: "",
+        termsDe: "",
+        termsEn: "",
+        termsFr: "",
       };
       const texts = {
         ...empty,
         imprint: "Rin Beispiel",
         privacyDe: "## Zweck\nSpielen",
         privacyFr: "## But\nJouer",
+        termsDe: "Fair spielen",
       };
-      const { privacyEn: _, ...incomplete } = texts;
+      const { termsEn: _, ...incomplete } = texts;
       expect(await shown()).toEqual(empty);
       expect(await save(texts, f.profiles[0]!)).toBe(403);
       expect(await save(incomplete)).toBe(409);
       expect(await save({ ...texts, imprint: "x".repeat(4_001) })).toBe(409);
+      expect(await save({ ...texts, termsDe: "x".repeat(15_001) })).toBe(409);
       expect(await shown()).toEqual(empty);
       expect(
         await save({
@@ -904,6 +916,20 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       expect(
         await (await f.call(`${path}?version=${version}`, player!)).json(),
       ).toEqual({ version, status: "unchanged" });
+      // Only the players of the match learn who is watching it.
+      const summary = async (index: number) =>
+        (await (await f.action(index, { action: "presence" })).json())
+          .overviewSummary;
+      expect((await summary(0)).spectatorCounts).toEqual({ [matchId]: 1 });
+      expect(await summary(1)).not.toHaveProperty("spectatorCounts");
+      const administration = await (
+        await f.call("/api/account/beta/admin", f.admin)
+      ).json();
+      expect(
+        administration.accounts
+          .filter((row: { area: string }) => row.area === "watching")
+          .map((row: { accountId: string }) => row.accountId),
+      ).toEqual([spectator!.account.accountId]);
       await f.action(1, { action: "disconnect" });
       f.advance(12_000);
       expect((await f.call(path, spectator!)).status).toBe(403);

@@ -29,19 +29,23 @@ function LegalText({ text }: { text: string }) {
     );
 }
 
-const privacyKeys = {
-  en: "privacyEn",
-  de: "privacyDe",
-  fr: "privacyFr",
+const languages = ["en", "de", "fr"] as const;
+const localizedKeys = {
+  privacy: { en: "privacyEn", de: "privacyDe", fr: "privacyFr" },
+  terms: { en: "termsEn", de: "termsDe", fr: "termsFr" },
 } as const;
 
-/** The privacy policy in the player's language, else in one that exists. */
-function privacyText(pages: LegalPages | undefined, locale: string) {
-  const languages = ["en", "de", "fr"] as const;
+/** The text in the player's language, else in one that exists. */
+function localizedText(
+  pages: LegalPages | undefined,
+  page: keyof typeof localizedKeys,
+  locale: string,
+) {
+  const keys = localizedKeys[page];
   const lang =
-    languages.find((lang) => lang === locale && pages?.[privacyKeys[lang]]) ??
-    languages.find((lang) => pages?.[privacyKeys[lang]]);
-  return { lang, text: (lang && pages?.[privacyKeys[lang]]) ?? "" };
+    languages.find((lang) => lang === locale && pages?.[keys[lang]]) ??
+    languages.find((lang) => pages?.[keys[lang]]);
+  return { lang, text: (lang && pages?.[keys[lang]]) ?? "" };
 }
 
 export function AboutLinks({
@@ -51,10 +55,14 @@ export function AboutLinks({
 }) {
   const t = useTranslations("About");
   const dialog = useRef<HTMLDialogElement>(null);
-  const [page, setPage] = useState<"about" | "imprint" | "privacy">("about");
+  const locale = useLocale();
+  const [page, setPage] = useState<"about" | "imprint" | "privacy" | "terms">(
+    "about",
+  );
   const texts = {
     imprint: { lang: undefined, text: legalPages?.imprint ?? "" },
-    privacy: privacyText(legalPages, useLocale()),
+    privacy: localizedText(legalPages, "privacy", locale),
+    terms: localizedText(legalPages, "terms", locale),
   };
   const title = page === "about" ? t("link") : t(page);
   function show(next: typeof page) {
@@ -67,7 +75,7 @@ export function AboutLinks({
       <button type="button" onClick={() => show("about")}>
         {t("link")}
       </button>
-      {(["imprint", "privacy"] as const).map((key) =>
+      {(["imprint", "privacy", "terms"] as const).map((key) =>
         texts[key].text ? (
           <button type="button" key={key} onClick={() => show(key)}>
             {t(key)}

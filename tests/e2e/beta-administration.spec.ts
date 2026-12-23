@@ -49,7 +49,15 @@ function fixture(): BetaAdminSnapshot {
   return {
     now: 1_798_000_000_000,
     accountEmailMode: "optional",
-    legalPages: { imprint: "", privacyDe: "", privacyEn: "", privacyFr: "" },
+    legalPages: {
+      imprint: "",
+      privacyDe: "",
+      privacyEn: "",
+      privacyFr: "",
+      termsDe: "",
+      termsEn: "",
+      termsFr: "",
+    },
     settings: {
       limit: 20,
       registrationOpen: true,
@@ -74,6 +82,7 @@ function fixture(): BetaAdminSnapshot {
         accountId: "a",
         loginName: "guest-a",
         displayName: "Ada",
+        email: "ada@example.test",
         status: "active",
         state: "seated",
         createdAt: 1_790_000_000_000,
@@ -178,9 +187,15 @@ for (const [locale, messages, width] of [
       await page.getByLabel(t.filter).selectOption("waiting");
       await expect(page.getByRole("row")).toHaveCount(2);
       await page.getByLabel(t.filter).selectOption("all");
-      await page.getByLabel(t.search).fill("guest-a");
+      await expect(
+        page.getByRole("row").filter({ hasText: "Zoé" }),
+      ).toContainText(t.noEmail);
       const row = page.getByRole("row").filter({ hasText: "Ada" });
-      await expect(page.getByRole("row")).toHaveCount(2);
+      for (const query of ["ADA@example", "guest-a"]) {
+        await page.getByLabel(t.search).fill(query);
+        await expect(page.getByRole("row")).toHaveCount(2);
+        await expect(row).toContainText("ada@example.test");
+      }
       await row.getByText(t.manage, { exact: true }).click();
       await expect(row.getByLabel(t.accountNote)).toHaveValue("PRIVATE-NOTE");
       await row.getByLabel(t.accountNote).fill("new private note");

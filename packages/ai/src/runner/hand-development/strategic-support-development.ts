@@ -15,6 +15,10 @@ import {
   runnerRestrictedRunCreditProfile,
   runnerRestrictedRunCreditRegenerationAmount,
 } from "../../runtime/runner-canonical-card-facts";
+import {
+  runnerSourceSupportsBreaker,
+  runnerUnfundedStealthConsumers,
+} from "../../runtime/runner-breaker-supply";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { conditionalBreakerStrengthModifier } from "../../actions/conditional-breaker-strength-facts";
 import { postPassCounterProfile } from "../../run-analysis/post-pass-counter-profile";
@@ -115,34 +119,25 @@ export function strategicSupportPrograms(
     const p = getStructuredBreakerProfileForCard(c.definitionId);
     return (
       c.known &&
+      !c.maintenance &&
       c.type === "program" &&
       !breakerCardBlocksAccessReachability(c.definitionId) &&
       (p?.coverage?.length ?? 0) > 0 &&
       (p?.pumpCost ?? 0) > 0
     );
   });
-  if (!consumers.length) return [];
-  const nonNoisyConsumer = consumers.find(
-    (card) => !card.subtypes?.includes("noisy"),
-  );
-  const installedRestrictedCreditRenewal = rig.reduce((sum, card) => {
-    const profile = runnerRestrictedRunCreditProfile(card.definitionId);
-    return (
-      sum + (profile ? runnerRestrictedRunCreditRegenerationAmount(profile) : 0)
-    );
-  }, 0);
+  const unfunded = runnerUnfundedStealthConsumers(input);
+  if (!consumers.length && !unfunded.length) return [];
   const ice = input.playerView.servers.flatMap((s) => s.ice);
   // Fully known zero-strength boards provide no prospective pumping benefit.
   // Unrevealed ICE gives bounded option value, not a fabricated strength quote.
-  if (
-    !ice.some(
-      (c) =>
-        !c.known ||
-        !c.rezzed ||
-        (c.effectiveRunQuote?.encounterStrength ?? c.strength ?? 0) > 0,
-    )
-  )
-    return [];
+  if (!ice.length) return [];
+  const pumpingUseful = ice.some(
+    (c) =>
+      !c.known ||
+      !c.rezzed ||
+      (c.effectiveRunQuote?.encounterStrength ?? c.strength ?? 0) > 0,
+  );
   const strategyBonus = strategicIntent?.setupEngine.some(
     (s) =>
       s === "runner.rig_first" || s === "runner.economy_setup_before_pressure",
@@ -187,16 +182,27 @@ export function strategicSupportPrograms(
         (c) => c.definitionId === card.definitionId,
       ).length;
       // One conditional virus investment at a time; passive copies have a bounded
-      // diminishing value. Recurring credits require a compatible non-noisy user.
+      // diminishing value. Restricted credits require a compatible recipient.
       if (
         (kind === "successful_run_strength_counter" && copies > 0) ||
         (kind === "conditional_breaker_strength" && copies > 0) ||
         (kind === "passive_strength" && copies >= 3)
       )
         return [];
+      const opensPayment =
+        kind === "recurring_breaker_credits"
+          ? unfunded.find((c) =>
+              runnerSourceSupportsBreaker(card.definitionId, c),
+            )
+          : undefined;
       const consumer =
-        kind === "recurring_breaker_credits" ? nonNoisyConsumer : consumers[0];
-      if (!consumer) return [];
+        kind === "recurring_breaker_credits"
+          ? (opensPayment ??
+            consumers.find((c) =>
+              runnerSourceSupportsBreaker(card.definitionId, c),
+            ))
+          : consumers[0];
+      if (!consumer || (!opensPayment && !pumpingUseful)) return [];
       const postPass =
         kind === "post_pass_strength_counter"
           ? postPassCounterOpportunity(
@@ -242,13 +248,21 @@ export function strategicSupportPrograms(
         );
         if (!need) return [];
       }
-      if (kind === "recurring_breaker_credits") {
-        const profile = runnerRestrictedRunCreditProfile(card.definitionId)!;
-        if (
-          !profile.uses.includes("using_icebreaker_during_run_non_noisy") ||
-          installedRestrictedCreditRenewal >= 6
-        )
-          return [];
+      if (kind === "recurring_breaker_credits" && !opensPayment) {
+        const renewal = rig.reduce((sum, installed) => {
+          if (
+            installed.maintenance ||
+            !runnerSourceSupportsBreaker(installed.definitionId, consumer)
+          )
+            return sum;
+          return (
+            sum +
+            runnerRestrictedRunCreditRegenerationAmount(
+              runnerRestrictedRunCreditProfile(installed.definitionId)!,
+            )
+          );
+        }, 0);
+        if (renewal >= 6) return [];
       }
       const value = Math.round(
         (90 +

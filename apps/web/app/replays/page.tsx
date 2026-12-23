@@ -2,6 +2,7 @@
 
 import {
   isCardDefinitionId,
+  type ApiMatchMode,
   type ApiReplayAnalysisFrame,
   type MatchEventId,
   type PublicGameEvent,
@@ -15,7 +16,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useTranslations } from "use-intl/react";
+import { useFormatter, useTranslations } from "use-intl/react";
 
 import { useAccountSession } from "../../features/account/useAccountSession";
 import {
@@ -29,6 +30,7 @@ import { useShellBackgrounds } from "../../features/app-shell/useShellBackground
 import { ActiveMatchChrome } from "../../features/app-shell/ActiveMatchChrome";
 import { useObservedElementHeight } from "../../features/app-shell/useObservedElementHeight";
 import { usePhoneBoard } from "../../features/game-board/BoardLayout";
+import { aiParticipantNames } from "../../features/games/public-games-model";
 import { ReplayBoard } from "../../features/replay/ReplayBoard";
 import { ReplayBoardProviders } from "../../features/replay/ReplayBoardProviders";
 import { useReplayBoardSettings } from "../../features/replay/useReplayBoardSettings";
@@ -50,7 +52,7 @@ type ReplayIndexEntry = {
   replayId: string;
   matchId: string;
   status: string;
-  matchMode: string;
+  matchMode: ApiMatchMode;
   matchFormat: string;
   createdAt: string;
   updatedAt: string;
@@ -96,6 +98,8 @@ function ReplayContent() {
   const profileIssues = useProfileIssues();
   const phone = usePhoneBoard();
   const t = useTranslations("Replay");
+  const boardT = useTranslations("Board.page");
+  const format = useFormatter();
   const catalogT = useTranslations("Catalog");
   const [selectedMatchId, setSelectedMatchId] = useState("");
   const { elementRef: topbarRef, heightPx: topbarHeightPx } =
@@ -182,6 +186,15 @@ function ReplayContent() {
     };
   }, [selectedMatchId, t]);
 
+  const displayNames = replay
+    ? {
+        ...replay.metadata.participantNames,
+        ...aiParticipantNames(replay.metadata.matchMode, {
+          runner: boardT("runnerAi"),
+          corp: boardT("corpAi"),
+        }),
+      }
+    : {};
   const frames = replay?.frames ?? [];
   const currentFrame = frames[clampReplayFrame(frameIndex, frames.length)];
   const currentPublicEvents = useMemo(
@@ -266,7 +279,7 @@ function ReplayContent() {
             {replay ? (
               <strong>
                 {participantLabel(
-                  replay.metadata,
+                  displayNames,
                   t("side.runner"),
                   t("side.corp"),
                 )}
@@ -374,7 +387,7 @@ function ReplayContent() {
               value={speed}
               onChange={(event) => setSpeed(Number(event.target.value))}
             >
-              <option value={0.5}>0,5×</option>
+              <option value={0.5}>{format.number(0.5)}×</option>
               <option value={1}>1×</option>
               <option value={2}>2×</option>
             </select>
@@ -420,7 +433,7 @@ function ReplayContent() {
           <ReplayBoard
             frame={currentFrame}
             perspective={perspective}
-            displayNames={replay?.metadata.participantNames ?? {}}
+            displayNames={displayNames}
             publicEvents={currentPublicEvents}
             actionCapacities={replayActionCapacities}
             showResourceStats={!resourceStripVisible}
@@ -438,9 +451,9 @@ function ReplayContent() {
 }
 
 function participantLabel(
-  entry: ReplayIndexEntry,
+  names: ReplayIndexEntry["participantNames"],
   runnerFallback: string,
   corpFallback: string,
 ): string {
-  return `${entry.participantNames.runner ?? runnerFallback} vs ${entry.participantNames.corp ?? corpFallback}`;
+  return `${names.runner ?? runnerFallback} vs ${names.corp ?? corpFallback}`;
 }

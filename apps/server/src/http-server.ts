@@ -2368,7 +2368,7 @@ async function routeHttp(
         return sendJson(response, 405, { error: { code: "bad_request" } });
       const view = url.searchParams.get("view");
       if (view === "summary")
-        return sendJson(response, 200, overview.summary());
+        return sendJson(response, 200, overview.summary(viewer));
       if (view === "detail") {
         const version = (key: string) => {
           const value = url.searchParams.get(key);
@@ -2458,7 +2458,10 @@ async function routeHttp(
           response,
           200,
           shareOverview
-            ? { ...payload, overviewSummary: overview.summary() }
+            ? {
+                ...payload,
+                overviewSummary: overview.summary(auth.account.accountId),
+              }
             : payload,
         );
       }
@@ -2613,7 +2616,10 @@ async function routeHttp(
             ...account,
             ...betaStore.readAccount(account.accountId),
             state: slot?.state ?? "outside",
-            area: slot?.area ?? null,
+            area:
+              slot?.area === "menu" && overview.isWatching(account.accountId)
+                ? "watching"
+                : (slot?.area ?? null),
             seatedAt: slot?.seatSince ?? null,
             lastActivityAt: slot?.lastActivityAt ?? null,
             matchId: slot?.matchId ?? null,
@@ -5699,6 +5705,13 @@ async function routeHttp(
       );
       response.setHeader("cache-control", "no-store");
       if (!result.ok) return sendJson(response, 404, { error: result.error });
+      if (result.status === "active") {
+        const identity = beta
+          ? spectator
+          : ((await optionalAccountIdentity(request, accountAuth, undefined))
+              ?.accountId ?? betaGuestIdentity(request));
+        if (identity) overview.watch(identity, matchId);
+      }
       sendJson(response, 200, {
         version,
         ...(url.searchParams.get("version") === version

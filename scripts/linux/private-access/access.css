@@ -97,6 +97,12 @@ input {
 small {
   color: #b4cad8;
 }
+#acceptTerms button {
+  padding: 0;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 #status {
   color: #ffcb90;
   margin: 0;

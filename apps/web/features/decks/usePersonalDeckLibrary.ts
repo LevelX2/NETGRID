@@ -10,6 +10,7 @@ import { useTranslations } from "use-intl/react";
 import type { ApiMatchCardPool, Side } from "@netgrid/shared";
 
 import { runtimeRandomId } from "../../lib/runtime-id";
+import { DECK_EDITOR_SELECTION_STORAGE_KEY } from "../../lib/storage-keys";
 
 import {
   AccountDeckWriteError,
@@ -121,6 +122,12 @@ export function usePersonalDeckLibrary({
   const [selectedLocalDeckId, setSelectedLocalDeckId] = useState<string | null>(
     null,
   );
+  const selectionLoadedContext = useRef<typeof deckLibraryContext | null>(null);
+  const selectionStorageKey = `${DECK_EDITOR_SELECTION_STORAGE_KEY}:${
+    deckLibraryContext.accountId
+      ? `account:${deckLibraryContext.accountId}`
+      : "guest"
+  }`;
   const [deckImportText, setDeckImportText] = useState("");
   const [deckExportText, setDeckExportText] = useState("");
   const selectedLocalDeck =
@@ -133,6 +140,7 @@ export function usePersonalDeckLibrary({
   useEffect(() => {
     if (accountSession.status === "loading") return;
     let cancelled = false;
+    selectionLoadedContext.current = null;
     setLocalDecksLoaded(false);
     setLocalDecksLoadError(false);
     async function loadDeckLibrary() {
@@ -186,6 +194,25 @@ export function usePersonalDeckLibrary({
       cancelled = true;
     };
   }, [accountSession.status, accountDeckWrites]);
+
+  useEffect(() => {
+    if (
+      accountSession.status === "loading" ||
+      selectionLoadedContext.current !== deckLibraryContext ||
+      !localDecksLoaded ||
+      localDecksLoadError
+    )
+      return;
+    // An empty value is an explicit choice, distinct from a first visit.
+    window.localStorage.setItem(selectionStorageKey, selectedLocalDeckId ?? "");
+  }, [
+    accountSession.status,
+    deckLibraryContext,
+    localDecksLoaded,
+    localDecksLoadError,
+    selectedLocalDeckId,
+    selectionStorageKey,
+  ]);
 
   const copyStandardToAccount = async (
     standard: StandardDeck,
@@ -517,7 +544,14 @@ export function usePersonalDeckLibrary({
 
   function applyLoadedDecks(decks: EditableDeck[]) {
     setLocalDecks(decks);
-    setSelectedLocalDeckId(decks[0]?.deckId ?? null);
+    const savedSelection = window.localStorage.getItem(selectionStorageKey);
+    setSelectedLocalDeckId(
+      savedSelection === null
+        ? (decks[0]?.deckId ?? null)
+        : (decks.find((deck) => deck.deckId === savedSelection)?.deckId ??
+            null),
+    );
+    selectionLoadedContext.current = deckLibraryContext;
     setSavedDeckFingerprints(
       Object.fromEntries(
         decks.map((deck) => [deck.deckId, deckFingerprint(deck)]),

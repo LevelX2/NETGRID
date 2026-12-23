@@ -22,7 +22,7 @@ import {useEffect} from "react";
 import {ProfilePreferences} from "./features/settings/ProfilePreferences";
 const accountSession = {
   status: "authenticated", account: { accountId:"test", displayName: "Rin", role: window.role }, session: { sessionId: "test-session", authStrength: "password" },
-  accessPolicy: { betaAdmissionEnabled: true, legalPages: { imprint: "## Betreiber\\nRin Beispiel\\nMusterweg 1\\n\\nKontakt: <b>rin</b>", privacyDe: "", privacyEn: "English text", privacyFr: "Texte français" } }, csrfToken: "test-csrf", required: true,
+  accessPolicy: { betaAdmissionEnabled: true, legalPages: { imprint: "## Betreiber\\nRin Beispiel\\nMusterweg 1\\n\\nKontakt: <b>rin</b>", privacyDe: "", privacyEn: "English text", privacyFr: "Texte français", termsDe: "Fair spielen", termsEn: "", termsFr: "" } }, csrfToken: "test-csrf", required: true,
 };
 function Game() {
   useEffect(() => {
@@ -161,6 +161,9 @@ for (const role of ["user", "admin"] as const) {
     // Without a German version an available one is shown.
     await page.getByRole("button", { name: de.About.privacy }).click();
     await expect(info.locator('[lang="en"]')).toHaveText("English text");
+    await page.keyboard.press("Escape");
+    await page.getByRole("button", { name: de.About.terms }).click();
+    await expect(info.locator('[lang="de"]')).toHaveText("Fair spielen");
     await page.keyboard.press("Escape");
     // Operator text is never read as markup.
     await page.getByRole("button", { name: de.About.imprint }).click();

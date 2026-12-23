@@ -9,7 +9,7 @@ es gegen verschiedene Gegner gewinnt.
 
 ## Was bereits umgesetzt ist
 
-Stand 23.12.2026 · `e37e8c0431`
+Stand 23.12.2026
 
 | Frage | Wo steht die Antwort? |
 | --- | --- |
@@ -17,9 +17,19 @@ Stand 23.12.2026 · `e37e8c0431`
 | Wie soll sie das Ziel erreichen? | Die Spielanleitung erklärt den Plan. Der [Deckbau-Skill](../../../.agents/skills/netgrid-deckbau/SKILL.md) prüft Kartenanteile, Ziehchancen, Kosten und Engpässe. Die [zwölf Pilotanalysen](deckbuilding-twelve-analyses.md) zeigen das Vorgehen. |
 | Was ist in Partien passiert? | Die [fünf Kennzahlen](deck-performance.md#die-fünf-werte-zusammen-lesen) beschreiben Wirtschaftlichkeit, Durchsatz, Tempo, Spielfluss und Wirksamkeit. Für die Ursache einer Auffälligkeit braucht es den Spielverlauf. |
 
-Die Webanwendung zeigt Spielanleitungen und Deckleistung. Die Deckklassen
-stehen bisher in der internen Übersicht und im optionalen JSON-Detailbericht
-von `scripts/score-standard-decks.ts`. Die [maschinenlesbare Zuordnung](deck-purpose-classification.json)
+Über „Alle Klassen“ lässt sich die Liste der Standarddecks filtern.
+Die Formatprüfung, das gewählte Deck, eigene Decks und die Zufallsauswahl
+bleiben dabei unverändert. „Vorschlag“ kennzeichnet eine abgeleitete Klasse.
+„Nicht eingestuft“ fasst offene Zwecke für den Filter zusammen und bildet
+keine siebte Klasse.
+
+Das geschlossene Feld bleibt unverändert. Der Filter teilt sich die vorhandene
+Zeile mit der Formatoption. Die Klasse steht in der Liste vor den Formatzeichen
+und entfällt bei Platzmangel. Die Deckanleitung enthält die Details auch
+bei schmaler Anzeige. Bei Änderungen Breite, Höhe, Zeilenabstände und
+vollständig sichtbare Deckzeilen bei gleichem Inhalt vergleichen.
+
+Die [maschinenlesbare Zuordnung](deck-purpose-classification.json)
 ist an die konkrete Liste und Anleitung gebunden. Bei einem Umbau müssen
 Version, Kartenbestand, Schlüsselkarten und Zweck erneut geprüft werden.
 
@@ -73,7 +83,7 @@ ersten zehn Karten zu ziehen, ohne Suche bei 73,43 %. Wie häufig der Runner
 auch die 12 Credits und 3 MU für die Installation aufbringt, ist eine
 eigene Frage an die Spielverläufe.
 
-## Offene Fragen und Vorschlag für die Oberfläche
+## Offene Fragen
 
 - **Offene Zwecke klären.** Bei den 42 offenen Fällen zuerst den
   ursprünglichen Auftrag, die genaue Variante und die Anleitung prüfen.
@@ -82,9 +92,3 @@ eigene Frage an die Spielverläufe.
   „Stealth Interface Starter“ ist ein Kandidat. Beobachten, ob Lernende
   die Brecherwahl und die Finanzierung des ersten Runs verstehen und sich
   von einem Fehlkauf erholen können.
-- **Anzeige und Filter sind vorgeschlagen.** In Deckauswahl und Editor
-  könnte die Hauptklasse beim Decknamen stehen. Ein Filter in der Auswahl
-  würde etwa die Suche nach Fundecks erlauben. Abgeleitete Klassen als
-  „Vorschlag“ kennzeichnen. „Nicht eingestuft“ wäre die Anzeige für einen
-  offenen Zweck und keine siebte Klasse. Strategie und gemessene Leistung
-  bleiben getrennt sichtbar. Die Darstellung ist noch nicht entschieden.

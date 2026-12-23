@@ -12,6 +12,7 @@ import {
 import { breakerCoverageForSubtype } from "./breakers";
 import { allPlanningAnnotations } from "./conditions";
 import { closedPlanningValue } from "./values";
+import { runnerRestrictedRunCreditProfileFromPlanningCard } from "../runtime/runner-canonical-card-facts";
 
 export function derivedFunctionSignals(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
@@ -733,7 +734,11 @@ export function derivedFunctionSignals(
     )
       signals.add("setup.hand_size");
     if (engine.restrictedHostedCreditSource !== undefined) {
-      if (engine.restrictedHostedCreditSource.refresh)
+      if (
+        engine.restrictedHostedCreditSource.refresh ||
+        runnerRestrictedRunCreditProfileFromPlanningCard(entry.planning)
+          ?.kind === "accumulating"
+      )
         signals.add("economy.recurring");
       for (const use of engine.restrictedHostedCreditSource.usableFor) {
         if (use === "increase_link") {

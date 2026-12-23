@@ -139,6 +139,11 @@ const messages = {
     "Use a unique password with at least 15 characters and without the word NETGRID.",
     "Choisissez un mot de passe unique d’au moins 15 caractères, sans le mot NETGRID.",
   ],
+  acceptTerms: [
+    "Mit dem Anlegen des Kontos akzeptierst du die",
+    "By creating your account, you accept the",
+    "En créant votre compte, vous acceptez les",
+  ],
   activateAccount: [
     "Konto aktivieren",
     "Activate account",
@@ -265,6 +270,11 @@ const messages = {
   aboutLink: ["Über NETGRID", "About NETGRID", "À propos de NETGRID"],
   aboutImprint: ["Impressum", "Legal notice", "Mentions légales"],
   aboutPrivacy: ["Datenschutz", "Privacy", "Confidentialité"],
+  aboutTerms: [
+    "Nutzungsbedingungen",
+    "Terms of use",
+    "Conditions d’utilisation",
+  ],
   aboutClose: ["Schließen", "Close", "Fermer"],
   aboutIntro: [
     "NETGRID ist ein inoffizielles, nicht kommerzielles Fanprojekt.",
@@ -372,6 +382,7 @@ const infoTitles = {
   about: "aboutLink",
   imprint: "aboutImprint",
   privacy: "aboutPrivacy",
+  terms: "aboutTerms",
 };
 let legalPages = {};
 let infoPage;
@@ -388,13 +399,13 @@ function legalText(text) {
       return element;
     });
 }
-// The privacy policy in the chosen language, else in one that exists.
+// The text in the chosen language, else in one that exists.
 function legalPage(page) {
   if (page === "imprint") return { text: legalPages.imprint };
   const pages = {
-    en: legalPages.privacyEn,
-    de: legalPages.privacyDe,
-    fr: legalPages.privacyFr,
+    en: legalPages[page + "En"],
+    de: legalPages[page + "De"],
+    fr: legalPages[page + "Fr"],
   };
   const lang = [locale, "en", "de", "fr"].find((key) => pages[key]);
   return { lang, text: pages[lang] };
@@ -603,6 +614,8 @@ function select(next, token = "", skipEmail = false) {
   byId("passwordField").hidden = password.disabled = request;
   byId("repeatField").hidden = repeat.disabled = loggingIn || request;
   byId("hint").hidden = loggingIn || request;
+  // Wherever an account is created, its terms are named next to the button.
+  byId("acceptTerms").hidden = !signup || !legalPage("terms").text;
   repeat.required = !repeat.disabled;
   code.required = needsCode;
   password.autocomplete = loggingIn ? "current-password" : "new-password";

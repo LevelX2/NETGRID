@@ -1,3 +1,9 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  breakerAcceptsCreditSource,
+  breakerCreditUsesAllow,
+} from "./run-analysis/stealth-credit-payment";
+import { runnerRestrictedRunCreditProfile } from "./runtime/runner-canonical-card-facts";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type { AiDeckStrategyDeckSnapshot } from "./deck-strategy-snapshot";
 import { AI_HINTS_BY_CARD } from "./ai-hints";
@@ -206,7 +212,21 @@ export function buildRunnerDeckEngineDoctrine(
       lineId: "runner.engine.compatible_recurring_economy",
       providers: [...recurringProviders, ...coverageProviders],
       dependencyIds: ["runner.dependency.breaker_coverage"],
-      coherent: recurringProviders.length > 0 && coverageProviders.length > 0,
+      coherent: recurringProviders.some((source) => {
+        const profile = runnerRestrictedRunCreditProfile(source.cardId);
+        return (
+          profile !== undefined &&
+          coverageProviders.some((breaker) => {
+            const traits = planningCardByDefinitionId(breaker.cardId)?.engine
+              .characteristics.subtypes;
+            return (
+              traits !== undefined &&
+              breakerAcceptsCreditSource(source.cardId, breaker.cardId) &&
+              breakerCreditUsesAllow(profile.uses, traits)
+            );
+          })
+        );
+      }),
       entryConditionIds: ["compatible_breaker_credit_demand_present"],
       exitConditionIds: ["compatible_recurring_supply_meets_useful_demand"],
     }),
@@ -319,7 +339,13 @@ function providerFor(
   ) {
     capabilities.add("runner.staging.delayed_install");
   }
-  if (runnerEffectsProvideBreakerCredits(hint.effects)) {
+  const pool =
+    planningCardByDefinitionId(cardId)?.engine.restrictedHostedCreditSource;
+  if (
+    runnerEffectsProvideBreakerCredits(hint.effects) &&
+    !pool?.requireSelfBreakerForIcebreakerUse &&
+    !pool?.requireHostedBreakerForIcebreakerUse
+  ) {
     capabilities.add("runner.economy.recurring_breaker");
   }
   if (signals.has("setup.draw")) capabilities.add("runner.throughput.draw");

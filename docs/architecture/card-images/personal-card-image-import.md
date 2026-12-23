@@ -1,6 +1,6 @@
 # Persönlicher Kartenbildimport
 
-Stand: 2026-12-20
+Stand: 2026-12-23
 
 ## Laufzeitvertrag
 
@@ -9,6 +9,22 @@ privates IMG07-Paket als ZIP oder Paketordner auswählen und bestätigen.
 Unterstützt werden Originalset, Proteus, Classic und Chrysalid Matrix.
 Die anderen Sets behalten ihre NETGRID-Bilder. Nur Bilder importieren,
 die man verwenden darf.
+
+Die englische [Anleitung für Spielende](../../wiki/Personal-card-images.md)
+führt Ordnerstruktur, konkrete Dateinamen, vollständige Zuordnungsvorlagen
+und Paketbau. Die Kartenoptionen verlinken diese Seite im GitHub-Wiki.
+Im Browser wird je Set genau ein Paket gespeichert, ohne separate
+Sprachauswahl oder Sprachmetadaten. Die aufgedruckte Sprache bleibt Teil
+der Bilddatei; ein weiterer Import desselben Sets ersetzt das bisherige
+Paket. Die Karten- und Tooltip-Sprachwahl wählt keine Importfassung aus.
+
+Der Browserimport ist nicht an Desktop-Geräte gebunden. Auf Tablet und
+Handy kann ein heruntergeladenes vollständiges ZIP über die Dateiauswahl
+importiert werden. Ordnerauswahl und lokale Verarbeitung hängen von den
+Browserfähigkeiten ab; der Worker benötigt insbesondere `createImageBitmap`,
+`OffscreenCanvas` mit WebP-Ausgabe sowie IndexedDB. Ein Link allein bindet
+weder einzelne Bilder noch entfernte Ordner ein. Eine geräteübergreifende
+Funktionsgarantie folgt daraus nicht.
 
 Der [Web Worker](../../../apps/web/features/local-images/import.worker.ts)
 prüft Profil, Manifest, vollständige Druckkennungen und Katalogfingerabdruck.
