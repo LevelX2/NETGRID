@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type {
   CardToGripSearchFilter,
   CardDefinitionId,
@@ -21,7 +22,12 @@ export function buildSearchTrashToGripChoice(input: {
   return {
     choiceId: `p3_37_search_trash_to_grip_${nextStateVersion}`,
     side: "runner",
-    source: `p3_37.search_trash_to_grip:${input.sourceCardId}:${input.sourceDefinitionId}:${input.filter}:${nextStateVersion}`,
+    source: bindChoiceSource("p3_37.search_trash_to_grip", {
+      sourceCardId: input.sourceCardId,
+      sourceDefinitionId: input.sourceDefinitionId,
+      filter: input.filter,
+      stateVersion: nextStateVersion,
+    }),
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
     prompt: "Heap durchsuchen",
@@ -87,7 +93,14 @@ export function buildSearchStackToGripChoice(input: {
   return {
     choiceId: `p3_37_search_stack_to_grip_${nextStateVersion}`,
     side: "runner",
-    source: `p3_37.search_stack_to_grip:${input.sourceCardId}:${input.sourceDefinitionId}:${input.filter}:${input.revealToCorp ? "reveal" : "private"}:${input.shuffleAfterwards ? "shuffle" : "no_shuffle"}:${nextStateVersion}`,
+    source: bindChoiceSource("p3_37.search_stack_to_grip", {
+      sourceCardId: input.sourceCardId,
+      sourceDefinitionId: input.sourceDefinitionId,
+      filter: input.filter,
+      reveal: input.revealToCorp ? "reveal" : "private",
+      shuffle: input.shuffleAfterwards ? "shuffle" : "no_shuffle",
+      stateVersion: nextStateVersion,
+    }),
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
     prompt: "Stack durchsuchen",
@@ -145,7 +158,16 @@ export function buildLookTopStackTakeMatchingChoice(input: {
     side: "runner",
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
-    source: `p3_37.look_top_stack_take_matching:${input.sourceCardId}:${input.sourceDefinitionId}:${input.count}:${input.allowedTypes.join(",")}:${input.costPerTaken}:${input.revealTakenToCorp ? "reveal" : "private"}:${input.shuffleRemainder ? "shuffle" : "bottom"}:${nextStateVersion}`,
+    source: bindChoiceSource("p3_37.look_top_stack_take_matching", {
+      sourceCardId: input.sourceCardId,
+      sourceDefinitionId: input.sourceDefinitionId,
+      count: input.count,
+      allowedTypes: input.allowedTypes,
+      costPerTaken: input.costPerTaken,
+      reveal: input.revealTakenToCorp ? "reveal" : "private",
+      remainder: input.shuffleRemainder ? "shuffle" : "bottom",
+      stateVersion: nextStateVersion,
+    }),
     prompt: "Stack-Spitze ansehen und Karten nehmen",
     kind: "select_cards",
     options: input.options,
@@ -204,7 +226,14 @@ export function buildSearchStackInstallChoice(input: {
   return {
     choiceId: `p3_38_search_stack_install_${nextStateVersion}`,
     side: "runner",
-    source: `p3_38.search_stack_install:${input.sourceCardId}:${input.sourceDefinitionId}:${input.filter}:${input.installCost}:${input.shuffleAfterwards ? "shuffle" : "no_shuffle"}:${nextStateVersion}`,
+    source: bindChoiceSource("p3_38.search_stack_install", {
+      sourceCardId: input.sourceCardId,
+      sourceDefinitionId: input.sourceDefinitionId,
+      filter: input.filter,
+      installCost: input.installCost,
+      shuffle: input.shuffleAfterwards ? "shuffle" : "no_shuffle",
+      stateVersion: nextStateVersion,
+    }),
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
     prompt: "Stack durchsuchen und Programm installieren",
@@ -259,7 +288,10 @@ export function buildPaidStackProgramInstallChoice(input: {
   return {
     choiceId: `v1911_hidden_stack_program_install_${nextStateVersion}`,
     side: "runner",
-    source: `v1911.hidden_stack_program_install:${input.sourceCardId}:${nextStateVersion}`,
+    source: bindChoiceSource("v1911.hidden_stack_program_install", {
+      sourceCardId: input.sourceCardId,
+      stateVersion: nextStateVersion,
+    }),
     prompt: "Stack durchsuchen",
     kind: "select_cards",
     options: input.options,
@@ -300,7 +332,11 @@ export function buildTemporaryProgramInstallSourceChoice(input: {
   return {
     choiceId: `v1911_temporary_program_install_source_${nextStateVersion}`,
     side: "runner",
-    source: `${input.sourcePrefix}_source:${input.sourceCardId ?? ""}:${input.sourceDefinitionId}:${nextStateVersion}`,
+    source: bindChoiceSource(`${input.sourcePrefix}_source`, {
+      sourceCardId: input.sourceCardId,
+      sourceDefinitionId: input.sourceDefinitionId,
+      stateVersion: nextStateVersion,
+    }),
     prompt: "Sneak-Preview-Quelle wählen",
     kind: "select_cards",
     options: input.options,
@@ -339,8 +375,16 @@ export function buildTemporaryProgramInstallChoice(input: {
     side: "runner",
     source:
       input.sourcePrefix === "v1911.temporary_program_install"
-        ? `v1911.temporary_program_install_${input.sourceZone}_install:${nextStateVersion}`
-        : `${input.sourcePrefix}:${input.sourceCardId ?? ""}:${input.sourceDefinitionId}:${input.sourceZone}:${nextStateVersion}`,
+        ? bindChoiceSource(
+            `v1911.temporary_program_install_${input.sourceZone}_install`,
+            { stateVersion: nextStateVersion },
+          )
+        : bindChoiceSource(input.sourcePrefix, {
+            sourceCardId: input.sourceCardId,
+            sourceDefinitionId: input.sourceDefinitionId,
+            sourceZone: input.sourceZone,
+            stateVersion: nextStateVersion,
+          }),
     prompt:
       input.sourceZone === "heap"
         ? "Programm aus dem Heap installieren"
@@ -381,7 +425,11 @@ export function buildRevealedStackProgramInstallChoice(input: {
   return {
     choiceId: `v1915_revealed_stack_program_install_${nextStateVersion}`,
     side: "runner",
-    source: `v1915.revealed_stack_program_install:${input.sourceCardId}:${input.topCards.join(",")}:${nextStateVersion}`,
+    source: bindChoiceSource("v1915.revealed_stack_program_install", {
+      sourceCardId: input.sourceCardId,
+      topCardIds: input.topCards,
+      stateVersion: nextStateVersion,
+    }),
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
     prompt: "Programm aus offengelegtem Stack installieren",
@@ -415,7 +463,15 @@ export function buildRevealedStackProgramInstallCorpReviewChoice(input: {
   return {
     choiceId: `p3_38_revealed_stack_program_install_corp_review_${nextStateVersion}`,
     side: "corp",
-    source: `p3_38.revealed_stack_program_install_corp_review:${input.sourceCardId}:${input.sourceDefinitionId}:${input.topCards.join(",")}:${nextStateVersion}`,
+    source: bindChoiceSource(
+      "p3_38.revealed_stack_program_install_corp_review",
+      {
+        sourceCardId: input.sourceCardId,
+        sourceDefinitionId: input.sourceDefinitionId,
+        topCardIds: input.topCards,
+        stateVersion: nextStateVersion,
+      },
+    ),
     prompt: input.programFound
       ? "Stack-Spitze ansehen"
       : "Keine Programmkarte im offengelegten Stack",
@@ -451,7 +507,15 @@ export function buildLookTopStackShowToCorpThenInstallMatchingChoice(input: {
   return {
     choiceId: `p3_38_stack_show_install_${nextStateVersion}`,
     side: "runner",
-    source: `p3_38.look_top_stack_show_to_corp_then_install_matching:${input.sourceCardId}:${input.sourceDefinitionId}:${input.topCards.join(",")}:${nextStateVersion}`,
+    source: bindChoiceSource(
+      "p3_38.look_top_stack_show_to_corp_then_install_matching",
+      {
+        sourceCardId: input.sourceCardId,
+        sourceDefinitionId: input.sourceDefinitionId,
+        topCardIds: input.topCards,
+        stateVersion: nextStateVersion,
+      },
+    ),
     sourceCardInstanceId: input.sourceCardId,
     sourceCardDefinitionId: input.sourceDefinitionId,
     prompt: "Gezeigtes Programm installieren",
