@@ -129,7 +129,6 @@ export function CardActionsPopover({
     const list = listRef.current;
     const anchor = anchorRef.current;
     if (!menu || !list || !anchor) return;
-    menu.showPopover();
     const viewport = window.visualViewport;
     let rect = anchor.getBoundingClientRect();
     const update = () => {
@@ -394,6 +393,9 @@ function positionCardActionMenu(
   );
   menu.style.width = `${width}px`;
   menu.style.left = `${left}px`;
+  // WebKit can retain tall grid rows from an initial narrow opening layout.
+  // Give the popover its final width before exposing or measuring its content.
+  if (!menu.matches(":popover-open")) menu.showPopover();
   const firstAction = list.firstElementChild as HTMLButtonElement;
   const lastVisibleAction = list.children[
     Math.min(list.children.length, CARD_ACTION_MENU_MAX_VISIBLE_ACTIONS) - 1
