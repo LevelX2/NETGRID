@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { DefenseState } from "../../plans/corp-core-plan-contracts";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -49,7 +50,7 @@ export function resolveCorpSubroutineModeTraceWindow(
   if (
     input.side !== "corp" ||
     trace?.phase !== "corp_bid" ||
-    choice?.source !== `trace:${trace.traceId}` ||
+    !isBoundChoiceSource(choice?.source, "trace", { traceId: trace.traceId }) ||
     !intent ||
     trace.traceId !== intent.resolution.sourceStateVersion + 1
   )
@@ -103,7 +104,7 @@ export function boundCorpSubroutineModeTraceChoices(
   if (
     input.side !== "corp" ||
     trace?.phase !== "corp_bid" ||
-    choice?.source !== `trace:${trace.traceId}` ||
+    !isBoundChoiceSource(choice?.source, "trace", { traceId: trace.traceId }) ||
     !intent ||
     trace.traceId !== intent.resolution.sourceStateVersion + 1
   )
@@ -143,7 +144,7 @@ export function boundCorpSubroutineModeTraceChoices(
     origin.timingPoint !== input.playerView.timingPoint ||
     origin.rootPlanInstanceId !== expectedRoot.instanceId ||
     choice?.kind !== "bid_amount" ||
-    choice.source !== `trace:${trace.traceId}` ||
+    !isBoundChoiceSource(choice.source, "trace", { traceId: trace.traceId }) ||
     exactCurrentChoiceAction(input, choice) !== action ||
     options.length !== 1 ||
     !Number.isSafeInteger(r.traceBidCredits) ||

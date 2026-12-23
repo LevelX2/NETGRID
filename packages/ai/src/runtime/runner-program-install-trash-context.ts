@@ -1,3 +1,9 @@
+import { parseAccessProgramInstallRoute } from "../access/access-program-install-route";
+import {
+  isChoiceSourceOf,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -93,8 +99,8 @@ export function createRunnerProgramInstallTrashContext(
     if (!assessment.memoryRequired) return [];
     if (assessment.requiredMemoryToFree <= 0) return [];
     const forcedMinimalSacrifice =
-      choice.source.startsWith("runner.program_install_memory:") ||
-      choice.source.startsWith("v1912.delayed_install_memory:");
+      isChoiceSourceOf(choice.source, "runner.program_install_memory") ||
+      isChoiceSourceOf(choice.source, "v1912.delayed_install_memory");
     if (!assessment.canFreeRequiredMemory && !forcedMinimalSacrifice) {
       throw new PlanResolutionFailure("commitment_invalidated", {
         side: input.side,
@@ -168,24 +174,21 @@ export function createRunnerProgramInstallTrashContext(
     choice: PendingChoice,
     selectableOptions: PendingChoiceOptions,
   ): RunnerProgramInstallTrashAssessment {
-    const sourceParts = choice.source.split(":");
-    const engineMemoryContinuation =
-      choice.source.startsWith("runner.program_install_memory:") &&
-      sourceParts.length === 6
-        ? {
-            kind: sourceParts[1],
-            targetCardId: sourceParts[2] ?? "",
-            automaticFreedMemory: Number(sourceParts[3]),
-            originalChoiceSource: decodeURIComponent(sourceParts[5] ?? ""),
-          }
-        : undefined;
-    const sourceCardId = choice.source.startsWith(
-      "v1912.delayed_install_memory:",
-    )
-      ? (sourceParts[2] ?? "")
-      : (engineMemoryContinuation?.targetCardId ?? sourceParts[1] ?? "");
+    const engineMemoryContinuation = readCompleteChoiceBindings(
+      choice.source,
+      "runner.program_install_memory",
+    );
+    const delayedInstall = readChoiceBindings(
+      choice.source,
+      "v1912.delayed_install_memory",
+    );
+    const sourceCardId =
+      delayedInstall?.targetCardId ??
+      engineMemoryContinuation?.targetCardId ??
+      readChoiceBindings(choice.source, "runner_program_trash_before_install")
+        ?.sourceCardId;
     const source =
-      choice.source.startsWith("v1912.delayed_install_memory:") ||
+      delayedInstall ||
       (choice.continuation?.family === "runner_program_trash_before_install" &&
         choice.continuation.programReserve !== undefined)
         ? input.playerView.specialZones?.setAside.find(
@@ -206,20 +209,17 @@ export function createRunnerProgramInstallTrashContext(
       )
         throw Error("program_reserve_memory_target_binding_invalid");
     }
-    const accessMemoryMatch =
+    const accessRoute =
       engineMemoryContinuation?.kind === "access"
-        ? /^access\.agenda_install_as_runner_program:([^:]+):([0-9]+)$/.exec(
+        ? parseAccessProgramInstallRoute(
             engineMemoryContinuation.originalChoiceSource,
           )
         : undefined;
     const automaticFreedMemory =
-      typeof engineMemoryContinuation?.automaticFreedMemory === "number" &&
-      Number.isInteger(engineMemoryContinuation.automaticFreedMemory)
-        ? engineMemoryContinuation.automaticFreedMemory
-        : 0;
+      engineMemoryContinuation?.automaticFreedMemory ?? 0;
     const sourceMemoryCostOverride =
-      accessMemoryMatch?.[1] === sourceCardId
-        ? Math.max(0, Number(accessMemoryMatch[2]) - automaticFreedMemory)
+      accessRoute && accessRoute.cardId === sourceCardId
+        ? Math.max(0, accessRoute.memoryCost - automaticFreedMemory)
         : undefined;
     return runnerProgramInstallTrashAssessmentFromCards(
       input,

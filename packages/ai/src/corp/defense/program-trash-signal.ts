@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -17,7 +18,10 @@ export function corpProgramTrashDefenseSignals(
   if (
     input.side !== "corp" ||
     choice?.side !== "corp" ||
-    !choice.source.startsWith("card_implementation.trash_installed_program:")
+    !isChoiceSourceOf(
+      choice.source,
+      "card_implementation.trash_installed_program",
+    )
   )
     return [];
   const action = input.legalActions.find(

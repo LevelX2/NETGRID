@@ -3,6 +3,8 @@ import {
   isRunId,
   type AiDecisionInput,
   type LegalAction,
+  isChoiceSourceOf,
+  isBoundChoiceSource,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -12,14 +14,12 @@ import {
   unresolvedChoiceFailure,
 } from "../../runtime/plan-bound-choice-contract";
 
-export const corpGripShufflePrefix = "classic.indiscriminate_response_team:";
-
 function facts(input: AiDecisionInput) {
   const view = input.playerView;
   const choice = view.pendingChoice;
   if (
     input.side !== "corp" ||
-    !choice?.source.startsWith(corpGripShufflePrefix)
+    !isChoiceSourceOf(choice?.source, "classic.indiscriminate_response_team")
   )
     return;
   const action = exactCurrentChoiceAction(input, choice);
@@ -53,8 +53,11 @@ function facts(input: AiDecisionInput) {
     choice.maxSelections !== 1 ||
     choice.choiceId !==
       `classic_indiscriminate_response_team_${view.stateVersion}` ||
-    choice.source !==
-      `${corpGripShufflePrefix}${card.instanceId}:${runId}:${view.stateVersion}` ||
+    !isBoundChoiceSource(
+      choice.source,
+      "classic.indiscriminate_response_team",
+      { sourceCardId: card.instanceId, runId, stateVersion: view.stateVersion },
+    ) ||
     choice.options.length !== 2 ||
     !["decline", "shuffle_grip"].every((id) =>
       choice.options.some(

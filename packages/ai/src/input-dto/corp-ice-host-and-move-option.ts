@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type { VisibleChoiceRequest } from "@netgrid/shared";
 import type { ChoiceContext } from "./choice-context";
 import { isNonNegativeSafeInteger } from "./values";
@@ -51,7 +52,7 @@ export function sanitizeCorpIceHostAndMoveOption(
       ...(co !== undefined ? { targetCardInstanceId: co } : {}),
     };
   }
-  if (source.startsWith("subroutine.corp_burn_hosted_ice:")) {
+  if (isChoiceSourceOf(source, "subroutine.corp_burn_hosted_ice")) {
     const pay = context.publicSetAside?.find(
       (c) =>
         c.known &&

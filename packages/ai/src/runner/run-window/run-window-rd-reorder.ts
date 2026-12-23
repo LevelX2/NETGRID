@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
@@ -46,8 +47,10 @@ export function runnerRdReorderOptions(
     !run.successful ||
     run.phase !== "access" ||
     run.attackedServerId !== "rd" ||
-    choice.source !==
-      `pre_access.top_rd_reorder_prefix:${run.runId}:${input.playerView.stateVersion}` ||
+    !isBoundChoiceSource(choice.source, "pre_access.top_rd_reorder_prefix", {
+      runId: run.runId,
+      stateVersion: input.playerView.stateVersion,
+    }) ||
     choice.stateVersion !== input.playerView.stateVersion ||
     choice.kind !== "select_cards" ||
     choice.selectionOrdering !== "ordered" ||

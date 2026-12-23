@@ -1,8 +1,9 @@
-import type {
-  CorpRunStartOptionQuote,
-  VisibleCard,
-  VisibleChoiceOption,
-  VisibleChoiceRequest,
+import {
+  isBoundChoiceSource,
+  type CorpRunStartOptionQuote,
+  type VisibleCard,
+  type VisibleChoiceOption,
+  type VisibleChoiceRequest,
 } from "@netgrid/shared";
 import { sanitizeCorpBoardRunProjection } from "./corp-board-run-projection";
 import {
@@ -73,8 +74,10 @@ export function sanitizeCorpRunStartOptionQuote(
     !q.sourceCardInstanceId ||
     !integer(q.sourceDefinitionId) ||
     q.sourceDefinitionId <= 0 ||
-    choice.source !==
-      "corp.start_of_run_redirect:" + q.runId + ":" + q.targetServerId ||
+    !isBoundChoiceSource(choice.source, "corp.start_of_run_redirect", {
+      runId: q.runId,
+      serverId: q.targetServerId,
+    }) ||
     q.sourceCardInstanceId !== m?.sourceCardInstanceId ||
     q.targetServerId !== m?.targetServerId
   )

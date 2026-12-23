@@ -5,6 +5,7 @@ import {
   type LegalAction,
   type PaidBreakCountertraceChoiceQuote,
   type ServerId,
+  isBoundChoiceSource,
 } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -169,9 +170,13 @@ function matchingBid(input: AiDecisionInput, resolution: ReactionChoiceResolutio
     trace.sourceRunId !== resolution.runId ||
     trace.profile !== played.traceProfile ||
     input.playerView.run?.runId !== resolution.runId ||
-    choice?.kind !== "bid_amount" || choice.source !== `trace:${trace.traceId}`
-  ) return undefined;
-  const option = choice.options.find((item) => item.selectable !== false && item.value === played.bidCredits);
+    choice?.kind !== "bid_amount" ||
+    !isBoundChoiceSource(choice.source, "trace", { traceId: trace.traceId })
+  )
+    return undefined;
+  const option = choice.options.find(
+    (item) => item.selectable !== false && item.value === played.bidCredits,
+  );
   return option ? { trace, choice, option } : undefined;
 }
 

@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  isBoundChoiceSource,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -19,8 +24,11 @@ export function shellTradersStartTurnBinding(
   input: AiDecisionInput,
 ): ShellTradersStartTurnState | undefined {
   const choice = input.playerView.pendingChoice;
-  if (!choice?.source.startsWith("runner_start.delayed_install:")) return;
-  const [, source, version, ...extra] = choice.source.split(":");
+  if (!isChoiceSourceOf(choice?.source, "runner_start.delayed_install")) return;
+  const binding = readCompleteChoiceBindings(
+    choice.source,
+    "runner_start.delayed_install",
+  );
   const action = exactCurrentChoiceAction(input, choice);
   const selected = selectedShellTradersStartTurnChoiceOptionId(choice, {
     input,
@@ -30,13 +38,12 @@ export function shellTradersStartTurnBinding(
   if (
     input.side !== "runner" ||
     choice.kind !== "select_cards" ||
-    version !== String(input.playerView.stateVersion) ||
-    extra.length ||
+    binding?.stateVersion !== input.playerView.stateVersion ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1 ||
     !action ||
     !input.playerView.own.rig?.some(
-      (c) => c.known && c.instanceId === source,
+      (c) => c.known && c.instanceId === binding.sourceCardId,
     ) ||
     typeof option?.value !== "string" ||
     !input.playerView.specialZones?.setAside.some(
@@ -56,7 +63,7 @@ export function shellTradersStartTurnBinding(
   return {
     kind: "shell_traders_start_turn",
     phase: "resolve_start_turn",
-    sourceCardInstanceId: source!,
+    sourceCardInstanceId: binding.sourceCardId,
     targetCardInstanceId: option.value,
     actionId: action.actionId,
     choiceId: choice.choiceId,
@@ -74,8 +81,10 @@ export function exactShellTradersStartTurnAction(
     !choice ||
     choice.choiceId !== binding.choiceId ||
     input.playerView.stateVersion !== binding.stateVersion ||
-    choice.source !==
-      `runner_start.delayed_install:${binding.sourceCardInstanceId}:${binding.stateVersion}` ||
+    !isBoundChoiceSource(choice.source, "runner_start.delayed_install", {
+      sourceCardId: binding.sourceCardInstanceId,
+      stateVersion: binding.stateVersion,
+    }) ||
     !choice.options.some(
       (o) =>
         o.id === binding.selectedOptionId &&

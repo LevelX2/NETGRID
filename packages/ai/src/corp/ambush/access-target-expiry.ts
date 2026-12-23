@@ -1,7 +1,11 @@
 import { currentCorpAccessDamagePaymentQuote } from "../../actions/corp-access-damage-payment-facts";
 import type { RunId, LegalAction } from "@netgrid/shared";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
-import { isRunId } from "@netgrid/shared";
+import {
+  isRunId,
+  isChoiceSourceOf,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "@netgrid/engine";
 import type { AiDecisionInput } from "@netgrid/shared";
 
@@ -16,30 +20,31 @@ export function currentPaidAccessEffect(
   choice: AccessChoice,
   creditCost: number,
 ) {
-  const parts = choice.source.split(":");
-  const [family, instanceId, index, zone, version] = parts;
+  const binding = readCompleteChoiceBindings(
+    choice.source,
+    "p3_35.access_payment",
+  );
   if (
-    parts.length !== 5 ||
-    family !== "p3_35.access_payment" ||
-    !instanceId ||
-    instanceId !== choice.sourceCardInstanceId ||
+    !binding ||
+    binding.sourceCardId !== choice.sourceCardInstanceId ||
     !choice.sourceCardDefinitionId ||
-    !index ||
-    !/^(0|[1-9]\d*)$/.test(index) ||
-    !Number.isSafeInteger(Number(index)) ||
-    version !== String(choice.stateVersion)
+    binding.stateVersion !== choice.stateVersion
   )
     return undefined;
+  const { accessZone } = binding;
   const effect = cardImplementationForDefinitionId(
     choice.sourceCardDefinitionId,
-  )?.accessEffects?.[Number(index)];
+  )?.accessEffects?.[binding.effectIndex];
   if (
     !effect ||
     !(effect.cost?.kind === "corp_may_pay_credits"
       ? effect.cost.amount === creditCost
-      : effect?.cost?.kind === "remove_all_source_advancement" && creditCost === 0) ||
-    !effect.sourceZones.some((sourceZone) => sourceZone === zone) ||
-    effect.ignoreIfAccessedFrom?.some((ignoredZone) => ignoredZone === zone)
+      : effect?.cost?.kind === "remove_all_source_advancement" &&
+        creditCost === 0) ||
+    !effect.sourceZones.some((sourceZone) => sourceZone === accessZone) ||
+    effect.ignoreIfAccessedFrom?.some(
+      (ignoredZone) => ignoredZone === accessZone,
+    )
   )
     return undefined;
   return effect;
@@ -55,7 +60,7 @@ export function currentAccessPaymentChoicePrice(
   if (
     !selectedOptionIds ||
     input.side !== "corp" ||
-    !choice?.source.startsWith("p3_35.access_payment:")
+    !isChoiceSourceOf(choice?.source, "p3_35.access_payment")
   )
     return;
   if (action.corpAccessDamagePaymentOptionQuotes?.length) {

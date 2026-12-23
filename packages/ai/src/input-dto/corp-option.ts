@@ -1,9 +1,12 @@
+import { isCorpHandArchiveChoiceSource } from "../actions/corp-hand-archive-facts";
 import { visibleInstalledRoot } from "../runtime/visible-server-cards";
 import {
   isCardDefinitionId,
   RUNNER_BAD_PUBLICITY_RESPONSE,
   CORP_FORT_RUN_ICE_RESERVE_KIND,
   readCorpSuccessfulRunInterventionSource,
+  isChoiceSourceOf,
+  isBoundChoiceSource,
 } from "@netgrid/shared";
 import { isExistingRunServerId, isNonNegativeSafeInteger, isNonEmptyString } from "./values";
 
@@ -105,7 +108,7 @@ export function sanitizeCorpMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
-    choice.source.startsWith("corp_hand_archive.hq_before_access:") &&
+    isChoiceSourceOf(choice.source, "corp_hand_archive.hq_before_access") &&
     option.id === "overload_zero"
   ) {
     const m = option.metadata;
@@ -136,7 +139,7 @@ export function sanitizeCorpMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
-    choice.source.startsWith("corp_hand_archive.") &&
+    isCorpHandArchiveChoiceSource(choice.source) &&
     option.metadata?.targetCardInstanceId !== undefined
   ) {
     const m = option.metadata;
@@ -151,7 +154,7 @@ export function sanitizeCorpMetadata(
       targetCardInstanceId: m.targetCardInstanceId,
       targetDefinitionId: m.targetDefinitionId,
     };
-    if (choice.source.startsWith("corp_hand_archive.access_recovery:")) {
+    if (isChoiceSourceOf(choice.source, "corp_hand_archive.access_recovery")) {
       if (
         m.sourceCardInstanceId !== choice.sourceCardInstanceId ||
         m.maintenanceSourceCardId !== choice.sourceCardInstanceId ||
@@ -179,8 +182,9 @@ export function sanitizeCorpMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
-    choice.source ===
-      `scored_agenda.draw_or_install:${choice.sourceCardInstanceId}`
+    isBoundChoiceSource(choice.source, "scored_agenda.draw_or_install", {
+      sourceCardId: choice.sourceCardInstanceId,
+    })
   ) {
     const m = option.metadata;
     if (option.id === "draw") {
@@ -307,10 +311,14 @@ export function sanitizeCorpMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
-    (choice.source ===
-      `card_implementation.score_install_hq_ice_on_distinct_forts:${choice.sourceCardInstanceId}` ||
-      choice.source ===
-        `scored_agenda.draw_or_install:${choice.sourceCardInstanceId}`) &&
+    (isBoundChoiceSource(
+      choice.source,
+      "card_implementation.score_install_hq_ice_on_distinct_forts",
+      { sourceCardId: choice.sourceCardInstanceId },
+    ) ||
+      isBoundChoiceSource(choice.source, "scored_agenda.draw_or_install", {
+        sourceCardId: choice.sourceCardInstanceId,
+      })) &&
     typeof scoredInstallServerId === "string" &&
     (scoredInstallServerId === "new_remote" ||
       servers.some((server) => server.id === scoredInstallServerId))

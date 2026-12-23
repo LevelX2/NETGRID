@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, isBoundChoiceSource } from "@netgrid/shared";
 import { visibleInstalledServerCards } from "./visible-server-cards";
 import type { RunnerRunPlan } from "./runner-run-plan-snapshot";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -30,7 +31,9 @@ export function selectedBidChoiceOptionId(
   choice: PendingChoice,
   traceContext: LatestTraceContext,
 ): string | undefined {
-  if (choice.source.startsWith("card_implementation.secret_spend_compare:")) {
+  if (
+    isChoiceSourceOf(choice.source, "card_implementation.secret_spend_compare")
+  ) {
     // The Run ends only if the Runner spends more than the Corp. Zero
     // preserves access for the Runner and maximizes the Corp's chance to stop it.
     return choice.options.find(
@@ -65,7 +68,7 @@ export function selectedBidChoiceOptionId(
       trace?.bidEffect === "automatic_success_bounded_credit_loss" ||
       (input.side === "corp" &&
         trace?.bidEffect === "zero_corp_bid_guaranteed_fixed_effect")) &&
-    choice.source === `trace:${trace.traceId}`
+    isBoundChoiceSource(choice.source, "trace", { traceId: trace.traceId })
   ) {
     return bidOptions[0]!.id;
   }
@@ -323,8 +326,9 @@ function corpDesiredBidAmount(
   maxBid: number,
 ): number {
   if (
-    choice.source.startsWith(
-      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess:",
+    isChoiceSourceOf(
+      choice.source,
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess",
     )
   ) {
     if (input.difficulty !== "easy" && maxBid > 2) {

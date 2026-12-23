@@ -1,4 +1,8 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  readCompleteChoiceBindings,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 
 import {
   runnerRunStartHostedCreditAddSourceProfile,
@@ -42,7 +46,8 @@ export function selectedRunnerRunStartOrderChoiceOptionId(
     choice.kind === "select_cards" &&
     choice.choiceId ===
       `runner_run_start_order_${input.playerView.stateVersion}` &&
-    runnerRunStartOrderSourceRunId(choice.source) !== undefined &&
+    readCompleteChoiceBindings(choice.source, "runner_run_start.order") !==
+      undefined &&
     choice.stateVersion === input.playerView.stateVersion &&
     choice.visibility === "hidden_info_barrier" &&
     choice.minSelections === 1 &&
@@ -175,9 +180,4 @@ function boundRunStartOption(
         definitionId: source.definitionId,
       }
     : undefined;
-}
-
-function runnerRunStartOrderSourceRunId(source: string): string | undefined {
-  const match = /^runner_run_start\.order:([^:\s]+)$/.exec(source);
-  return match?.[1];
 }

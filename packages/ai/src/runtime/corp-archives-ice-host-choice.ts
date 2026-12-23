@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
@@ -36,7 +37,7 @@ export function selectedCorpArchivesIceHost(
   const hosted = (view.specialZones?.setAside ?? []).filter(
     (c) => c.known && c.type === "ice" && c.hostedOn === source.instanceId,
   );
-  if (choice.source.startsWith("corp.archives_ice_host_rez")) {
+  if (isChoiceSourceOf(choice.source, "corp.archives_ice_host_rez")) {
     const pool = view.own.heapOrArchives.filter(
       (c) => c.known && c.type === "ice" && c.owner === "corp",
     );
@@ -66,7 +67,7 @@ export function selectedCorpArchivesIceHost(
       .map((c) => `card_${c.instanceId}`);
   }
   if (
-    !choice.source.startsWith("subroutine.corp_burn_hosted_ice:") ||
+    !isChoiceSourceOf(choice.source, "subroutine.corp_burn_hosted_ice") ||
     view.run?.phase !== "encounter_ice" ||
     view.run.encounteredIce?.instanceId !== source.instanceId ||
     choice.kind !== "select_option" ||

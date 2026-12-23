@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, isBoundChoiceSource } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -14,7 +15,7 @@ export function corpRdReorderChoiceSignal(
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    !choice?.source.startsWith("v1922.corp_rd_arrange_top5:")
+    !isChoiceSourceOf(choice?.source, "v1922.corp_rd_arrange_top5")
   )
     return;
   const action = input.legalActions.find((a) => a.type === "resolve_choice"),
@@ -42,8 +43,10 @@ export function corpRdReorderChoiceSignal(
     choice.kind !== "select_cards" ||
     choice.selectionOrdering !== "ordered" ||
     choice.stateVersion !== input.playerView.stateVersion ||
-    choice.source !==
-      `v1922.corp_rd_arrange_top5:${source.instanceId}:${choice.stateVersion}` ||
+    !isBoundChoiceSource(choice.source, "v1922.corp_rd_arrange_top5", {
+      sourceCardId: source.instanceId,
+      stateVersion: choice.stateVersion,
+    }) ||
     choice.minSelections !== options.length ||
     choice.maxSelections !== options.length ||
     options.length < 2 ||

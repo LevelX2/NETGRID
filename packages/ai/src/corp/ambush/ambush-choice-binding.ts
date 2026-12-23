@@ -5,7 +5,11 @@ import {
   accessTargetExpiryMatchesCurrentInput,
   currentPaidAccessEffect,
 } from "./access-target-expiry";
-import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
+import {
+  type AiDecisionInput,
+  type LegalAction,
+  isChoiceSourceOf,
+} from "@netgrid/shared";
 import { currentCorpAccessDamagePaymentQuote } from "../../actions/corp-access-damage-payment-facts";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -135,7 +139,7 @@ export function selectedCorpAccessProgramTargetOptionIdsFromResidentAmbushPlan(
     const option = selectableOptions.find((entry) => entry.id === optionId);
     return typeof option?.value === "string" ? [option.value] : [];
   });
-  const marking = choice.source.startsWith("rip.access_mark:");
+  const marking = isChoiceSourceOf(choice.source, "rip.access_mark");
   const exactBinding =
     input.side === "corp" &&
     portfolio?.side === "corp" &&

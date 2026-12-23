@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, readCompleteChoiceBindings } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { installedCardMaterialValue } from "../../run-analysis/installed-card-material-value";
@@ -11,7 +12,7 @@ export function runnerInstalledTrashSelection(
 ): string[] {
   const choice = input.playerView.pendingChoice;
   const sourceId = choice?.sourceCardDefinitionId;
-  if (choice?.source.startsWith("subroutine.runner_selected_trash:"))
+  if (isChoiceSourceOf(choice?.source, "subroutine.runner_selected_trash"))
     return runnerEncounterInstalledTrashSelection(input, action);
   const effects =
     typeof sourceId === "number"
@@ -67,13 +68,13 @@ function runnerEncounterInstalledTrashSelection(
     choice = view.pendingChoice,
     run = view.run;
   const ice = run?.encounteredIce;
-  const entries = choice?.source.split(":");
-  const index = Number(entries?.[3]);
+  const binding = readCompleteChoiceBindings(
+    choice?.source,
+    "subroutine.runner_selected_trash",
+  );
   const sub =
-    Number.isSafeInteger(index) && index >= 0
-      ? ice?.effectiveRunQuote?.subroutines[index]
-      : undefined;
-  const type = entries?.[4];
+    binding && ice?.effectiveRunQuote?.subroutines[binding.subroutineIndex];
+  const type = binding?.targetType;
   if (
     input.side !== "runner" ||
     choice?.side !== "runner" ||
@@ -89,8 +90,9 @@ function runnerEncounterInstalledTrashSelection(
     choice.maxSelections !== 1 ||
     sub?.type !== "runner_select_installed_trash" ||
     sub.runnerSelectedTrashTargetType !== type ||
-    choice.source !==
-      `subroutine.runner_selected_trash:${run.runId}:${ice.instanceId}:${index}:${type}`
+    !binding ||
+    binding.runId !== run.runId ||
+    binding.sourceIceId !== ice.instanceId
   )
     throw Error("runner_encounter_trash_binding_invalid");
   const rig = (view.own.rig ?? []).filter(

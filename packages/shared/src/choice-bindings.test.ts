@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CHOICE_BINDING_KEYS,
   bindChoiceSource,
+  isBoundChoiceSource,
   readChoiceBindings,
   readCompleteChoiceBindings,
   type ChoiceBindingKey,
@@ -899,6 +900,35 @@ describe("choice bindings", () => {
     }
     expect(readChoiceBindings(key, key)?.sourceCardId).toBeUndefined();
     expect(readCompleteChoiceBindings(`${key}:card_1`, key)).toBeUndefined();
+  });
+
+  it("compares a source with exactly one kind and its bindings", () => {
+    const key = "corp.start_of_run_redirect";
+    const source = `${key}:4:rd`;
+    expect(isBoundChoiceSource(source, key, { runId: 4, serverId: "rd" })).toBe(
+      true,
+    );
+    expect(isBoundChoiceSource(source, key, { runId: 4, serverId: "hq" })).toBe(
+      false,
+    );
+    expect(
+      isBoundChoiceSource(source, key, { runId: undefined, serverId: "rd" }),
+    ).toBe(false);
+    // The engine never writes this, so it is no error either.
+    expect(
+      isBoundChoiceSource(`${key}:0:rd`, key, { runId: 0, serverId: "rd" }),
+    ).toBe(false);
+    expect(isBoundChoiceSource(undefined, "trace", { traceId: 3 })).toBe(false);
+    expect(isBoundChoiceSource("trace:3", "trace", { traceId: 3 })).toBe(true);
+    expect(
+      isBoundChoiceSource("trace:3:corp_payment", "trace", { traceId: 3 }),
+    ).toBe(false);
+    expect(
+      isBoundChoiceSource("trace:3:corp_payment", "trace", {
+        traceId: 3,
+        corpPayment: true,
+      }),
+    ).toBe(true);
   });
 
   it("refuses to write bindings that could not be read back", () => {

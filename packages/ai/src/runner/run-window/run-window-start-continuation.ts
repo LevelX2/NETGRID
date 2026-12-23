@@ -1,4 +1,4 @@
-import { parseRunIdToken } from "@netgrid/shared";
+import { isChoiceSourceOf, readCompleteChoiceBindings } from "@netgrid/shared";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
@@ -46,7 +46,7 @@ export function resolvePlanBoundRunnerRunStartOrderChoice(
   if (
     context.input.side !== "runner" ||
     choice?.kind !== "select_cards" ||
-    !choice.source.startsWith("runner_run_start.order:")
+    !isChoiceSourceOf(choice.source, "runner_run_start.order")
   ) {
     return undefined;
   }
@@ -65,9 +65,10 @@ export function resolvePlanBoundRunnerRunStartOrderChoice(
   const action = choiceActions.length === 1 ? choiceActions[0] : undefined;
   const [requirement] = action?.choiceRequirements ?? [];
   const optionIds = choice.options.map((option) => option.id);
-  const sourceRunId = parseRunIdToken(
-    /^runner_run_start\.order:([^:\s]+)$/.exec(choice.source)?.[1],
-  );
+  const sourceRunId = readCompleteChoiceBindings(
+    choice.source,
+    "runner_run_start.order",
+  )?.runId;
   const originIsRunStartOrder =
     origin?.immediateChoicePolicy === "resolve_runner_run_start_order";
   const continuationEvents = (context.input.eventTail ?? []).filter(

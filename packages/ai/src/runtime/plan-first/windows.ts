@@ -1,10 +1,14 @@
+import { isCorpHandArchiveChoiceSource } from "../../actions/corp-hand-archive-facts";
 import { fortCapacityCleanupSource } from "../../corp/hand-management/fort-capacity-cleanup";
 import { mandatoryRunOnlyAction } from "../../runner/run-window/mandatory-run-only-action";
 import { aubreyRunPairWindow } from "../../runner/run-window/aubrey-run-pair";
 import { failedMultiServerSequenceWindow } from "../../runner/run-window/multi-server-sequence-failure";
 import { selectiveVirusStartAction } from "../../corp/defense/selective-virus-removal";
 import { isCorpIceProtectionOrRecoveryChoice } from "../../corp/defense/installed-ice-trash-protection";
-import { PAID_BREAK_COUNTERTRACE_SOURCE } from "@netgrid/shared";
+import {
+  PAID_BREAK_COUNTERTRACE_SOURCE,
+  isChoiceSourceOf,
+} from "@netgrid/shared";
 import { isResourceControlDiscardChoice } from "../discard-choice-selection";
 import {
   matchedCorpDiscardSource,
@@ -28,7 +32,6 @@ import { hqUpgradeSource } from "../../corp/hand-management/hq-upgrade-install";
 import { isMaintenancePreventionChoice } from "../../runner/run-window/maintenance-prevention-choice";
 import { isRunnerRunStartExposureChoice } from "../../actions/runner-run-start-exposure-facts";
 import { isRunnerRunSpendDeclaration } from "../../runner/run-window/run-window-spend-declaration";
-import { scoreBuildPrefix } from "../../corp/hand-management/score-draw-or-install";
 import { isRunnerDamageReplacementWindow } from "../../runner/defense-recovery/grip-damage-replacement";
 import { isRunnerProgramTrashBackupWindow } from "../../runner/defense-recovery/program-trash-backup";
 import { handDiscardChoiceSource } from "../../runner/hand-development/hand-discard-choice";
@@ -91,7 +94,7 @@ export function resolveEngineWindow(
   if (
     protectionChoice?.source === PAID_BREAK_COUNTERTRACE_SOURCE ||
     (context.input.side === "corp" &&
-      protectionChoice?.source.startsWith("v199.aardvark:"))
+      isChoiceSourceOf(protectionChoice?.source, "v199.aardvark"))
   )
     return undefined;
   if (
@@ -119,15 +122,16 @@ export function resolveEngineWindow(
     return undefined;
   if (isPaidLocalAdvancementChoice(context.input)) return undefined;
   if (
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "pre_access.top_rd_reorder_prefix:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "pre_access.top_rd_reorder_prefix",
     )
   )
     return undefined;
   if (
     context.input.side === "corp" &&
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "corp_hand_archive.",
+    isCorpHandArchiveChoiceSource(
+      context.input.playerView.pendingChoice?.source,
     )
   )
     return undefined;
@@ -153,18 +157,21 @@ export function resolveEngineWindow(
     return undefined;
 
   if (
-    context.input.playerView.pendingChoice?.source.startsWith(
-      scoreBuildPrefix,
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "scored_agenda.draw_or_install",
     ) ||
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "printed_subroutine.optional_draw:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "printed_subroutine.optional_draw",
     )
   )
     return undefined;
   if (
     context.input.side === "corp" &&
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "card_implementation.score_install_hq_ice_on_distinct_forts:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "card_implementation.score_install_hq_ice_on_distinct_forts",
     )
   )
     return undefined;
@@ -188,8 +195,9 @@ export function resolveEngineWindow(
   )
     return undefined;
   if (
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "v1922.corp_rd_arrange_top5:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "v1922.corp_rd_arrange_top5",
     )
   )
     return undefined;
@@ -203,8 +211,9 @@ export function resolveEngineWindow(
   }
   if (
     context.input.side === "corp" &&
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "p3_35.access_payment:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "p3_35.access_payment",
     )
   ) {
     return undefined;
@@ -212,7 +221,10 @@ export function resolveEngineWindow(
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.kind === "select_option" &&
-    context.input.playerView.pendingChoice.source.startsWith("corp_start.rez:")
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice.source,
+      "corp_start.rez",
+    )
   ) {
     return undefined;
   }
@@ -229,11 +241,13 @@ export function resolveEngineWindow(
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    (context.input.playerView.pendingChoice.source.startsWith(
-      "proteus.return_runner_programs:",
+    (isChoiceSourceOf(
+      context.input.playerView.pendingChoice.source,
+      "proteus.return_runner_programs",
     ) ||
-      context.input.playerView.pendingChoice.source.startsWith(
-        "rip.access_mark:",
+      isChoiceSourceOf(
+        context.input.playerView.pendingChoice.source,
+        "rip.access_mark",
       ))
   ) {
     return undefined;
@@ -252,8 +266,9 @@ export function resolveEngineWindow(
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source.startsWith(
-      "classic.corporate_shuffle_hq_to_rd:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice.source,
+      "classic.corporate_shuffle_hq_to_rd",
     )
   ) {
     return undefined;
@@ -261,45 +276,54 @@ export function resolveEngineWindow(
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.kind === "select_cards" &&
-    context.input.playerView.pendingChoice.source.startsWith(
-      "card_implementation.strategic_planning_group_draw:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice.source,
+      "card_implementation.strategic_planning_group_draw",
     )
   ) {
     return undefined;
   }
   if (
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "card_implementation.agenda_purge_install_targets:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "card_implementation.agenda_purge_install_targets",
     )
   ) {
     return undefined;
   }
   if (
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "card_implementation.classic_deflector:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "card_implementation.classic_deflector",
     ) ||
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "corp.start_of_run_redirect:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "corp.start_of_run_redirect",
     ) ||
     context.input.playerView.pendingChoice?.source ===
       "runner_end.rez_temporarily_derezzed_ice" ||
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "card_implementation.corp_choice_rez_or_trash_ice_decision:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "card_implementation.corp_choice_rez_or_trash_ice_decision",
     ) ||
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "card_implementation.trash_installed_program:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "card_implementation.trash_installed_program",
     ) ||
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "subroutine.installed_breaker_strength_counter:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "subroutine.installed_breaker_strength_counter",
     ) ||
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "trace_success.hardware_wrecker:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "trace_success.hardware_wrecker",
     ) ||
     context.input.playerView.pendingChoice?.source ===
       "corp.archives_root_install_rez" ||
     context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "trace_start_boost:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "trace_start_boost",
     ) ||
     context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype" ||
     context.input.playerView.pendingChoice?.source ===
@@ -322,8 +346,9 @@ export function resolveEngineWindow(
       "successful_run.corp_root_to_hq" ||
     context.input.playerView.pendingChoice?.source ===
       "successful_run.corp_ice_strain" ||
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "classic.indiscriminate_response_team:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "classic.indiscriminate_response_team",
     ) ||
     context.input.playerView.pendingChoice?.source ===
       "corp_start.subtype_strain_repair" ||
@@ -366,26 +391,30 @@ export function resolveEngineWindow(
     return undefined;
   }
   if (
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "runner.installed_resource_trash_for_credits:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "runner.installed_resource_trash_for_credits",
     )
   ) {
     return undefined;
   }
   if (
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "runner.delayed_install_destination:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "runner.delayed_install_destination",
     ) ||
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "runner_start.delayed_install:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "runner_start.delayed_install",
     )
   ) {
     return undefined;
   }
   if (
     context.input.side === "corp" &&
-    context.input.playerView.pendingChoice?.source.startsWith(
-      "scored_agenda.start_draw_choice:",
+    isChoiceSourceOf(
+      context.input.playerView.pendingChoice?.source,
+      "scored_agenda.start_draw_choice",
     )
   )
     return undefined;

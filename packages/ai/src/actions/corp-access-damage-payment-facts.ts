@@ -3,6 +3,7 @@ import {
   type AiDecisionInput,
   type CorpAccessDamagePaymentQuote,
   type LegalAction,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 
 const count = (value: unknown): value is number =>
@@ -31,7 +32,7 @@ export function validateCorpAccessDamagePaymentQuote(
         !requirement.optionIds.includes("pay")) ||
     !requirement.optionIds.includes("decline") ||
     typeof quote.choiceSource !== "string" ||
-    !quote.choiceSource.startsWith("p3_35.access_payment:") ||
+    !isChoiceSourceOf(quote.choiceSource, "p3_35.access_payment") ||
     typeof quote.sourceCardInstanceId !== "string" ||
     !quote.sourceCardInstanceId ||
     !count(quote.sourceDefinitionId) ||

@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { exactCurrentChoiceAction } from "./plan-bound-choice-contract";
 import type {
@@ -13,7 +14,9 @@ export function traceBaseLinkDieSelection(
     input.side !== "runner" ||
     choice?.side !== "runner" ||
     trace?.phase !== "base_link" ||
-    choice.source !== `trace_base_link:${trace.traceId}` ||
+    !isBoundChoiceSource(choice.source, "trace_base_link", {
+      traceId: trace.traceId,
+    }) ||
     !exactCurrentChoiceAction(input, choice)
   )
     return undefined;
