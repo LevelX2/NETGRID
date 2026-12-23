@@ -7,6 +7,7 @@ export type DeckSlotSnapshot = {
   formatReports?: import("@netgrid/decks").DeckFormatReport[];
   deckSnapshotId: string;
   sourceDeckId: string;
+  standardDeckVersion?: string;
   name: string;
   guideStatus?: StandardDeckGuideStatus;
   guide?: StandardDeckGuideEntry;
@@ -58,6 +59,7 @@ export function attachStandardDeckGuides<
   },
   TStandard extends {
     standardDeckId: string;
+    version: string;
     guideStatus?: StandardDeckGuideStatus;
     guide?: StandardDeckGuideEntry;
   },
@@ -69,6 +71,13 @@ export function attachStandardDeckGuides<
     const standard = standardsById.get(snapshot.sourceDeckId);
     return {
       ...snapshot,
+      // The snapshot's deckVersion is an editable-deck revision. The catalog
+      // version belongs to the standard list that produced this snapshot.
+      ...(standard &&
+      snapshot.deckSnapshotId ===
+        `standard_${standard.standardDeckId}_${standard.version}`
+        ? { standardDeckVersion: standard.version }
+        : {}),
       deckSnapshotId: snapshot.deckSnapshotId,
       sourceDeckId: snapshot.sourceDeckId,
       name: snapshot.name,

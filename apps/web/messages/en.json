@@ -1745,6 +1745,73 @@
     }
   },
   "Decks": {
+    "purpose": {
+      "filter": "Filter by deck class",
+      "all": "All classes",
+      "empty": "No matching standard decks. Choose All classes to reset.",
+      "proposal": "{name} (proposal)",
+      "purpose": "Deck purpose",
+      "notStrength": "Not a rating of playing strength.",
+      "strategy": "Strategy",
+      "difficulty": "Difficulty",
+      "tempo": "Tempo",
+      "unknown": "Unknown",
+      "classes": {
+        "tournament": "Tournament",
+        "allround": "All-round",
+        "beginner": "Beginner",
+        "fun": "Fun",
+        "experimental": "Experiment",
+        "card_test": "Card test",
+        "open": "Unclassified"
+      },
+      "shortClasses": {
+        "tournament": "Tournament",
+        "allround": "All-round",
+        "beginner": "Beginner",
+        "fun": "Fun",
+        "experimental": "Experiment",
+        "card_test": "Card test",
+        "open": "Unclassified"
+      },
+      "difficulties": {
+        "easy": "Easy",
+        "medium": "Medium",
+        "hard": "Hard",
+        "unknown": "Unknown"
+      },
+      "tempos": {
+        "fast": "Fast",
+        "medium": "Medium",
+        "slow": "Slow",
+        "unknown": "Unknown"
+      },
+      "strategies": {
+        "corp_action_tempo": "Action tempo",
+        "corp_ambush_bluff": "Ambush and bluff",
+        "corp_asset_economy": "Asset economy",
+        "corp_central_stabilize": "Central stabilization",
+        "corp_damage_kill": "Damage and flatline",
+        "corp_deck_recycle_engine": "Deck recycling",
+        "corp_draw_engine": "Card draw",
+        "corp_economy_rez_reserve": "Economy and rez reserve",
+        "corp_fast_advance": "Fast advancement",
+        "corp_ice_tax_glacier": "ICE tax and glacier",
+        "corp_overadvance_value": "Overadvancement",
+        "corp_remote_scoring": "Remote scoring",
+        "corp_rush_score": "Rush scoring",
+        "corp_tag_trace_punish": "Tag and trace punishment",
+        "runner_hq_pressure": "HQ pressure",
+        "runner_interface_closeout": "Interface closeout",
+        "runner_remote_contest": "Remote contest",
+        "runner_remote_trash": "Remote trashing",
+        "runner_rig_first": "Rig first",
+        "runner_rnd_pressure": "R&D pressure",
+        "runner_run_event_tempo": "Run-event tempo",
+        "runner_search_breaker": "Breaker search",
+        "runner_survival_defense": "Survival and defense"
+      }
+    },
     "performance": {
       "title": "Deck performance",
       "smallSample": "Small sample size",
@@ -2000,6 +2067,7 @@
         "missing": "Guide not available yet"
       },
       "showNonMatching": "Show non-matching decks",
+      "showNonMatchingShort": "Non-matching",
       "checkingFormats": "Format validation is pending or unavailable",
       "notAiSupported": "This deck is not fully supported by the AI."
     },
