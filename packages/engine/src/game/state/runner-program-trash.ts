@@ -10,13 +10,8 @@ export {
   runnerProgramUsesMemory,
 } from "../../mechanics/runner-program-memory-state";
 import { definitionFor, mustInstance } from "./card-server-lookup";
-import {
-  ensureSpecialZones,
-  hostedCardsOn,
-  removeFromAllZones,
-} from "./zone-mutation";
-import { clearCardCounters } from "./turn-flags-counters";
-import { clearDepartedBreakerStrength } from "./temporary-breaker-strength";
+import { moveCard } from "./move-card";
+import { hostedCardsOn } from "./zone-mutation";
 
 /** The actual program leave-play mutation, also used by conditional board projections. */
 export function trashRunnerInstalledProgram(
@@ -38,40 +33,21 @@ export function trashRunnerInstalledProgram(
   }
   const removeFromGame =
     instance.installedAsRunnerProgram?.removeFromGameOnLeavePlay;
-  removeFromAllZones(state, cardId);
-  // Copy only after the canonical departure clears installation-bound receipts.
-  const {
-    hostedOn: _hostedOn,
-    installedAsRunnerProgram: _installedAsRunnerProgram,
-    ...withoutHost
-  } = mustInstance(state.cardInstances, cardId);
-  void _hostedOn;
-  void _installedAsRunnerProgram;
   if (removeFromGame) {
-    ensureSpecialZones(state).removedFromGame.push(cardId);
-    state.cardInstances[cardId] = {
-      ...withoutHost,
-      faceup: true,
-      rezzed: true,
-      zone: {
-        side: "special",
-        zone: "removed_from_game",
-        visibility: "public",
-      },
-    };
-    clearCardCounters(state, cardId);
-    clearDepartedBreakerStrength(state, cardId);
+    moveCard(
+      state,
+      cardId,
+      { side: "special", zone: "removed_from_game", visibility: "public" },
+      { faceup: true, rezzed: true },
+    );
     return;
   }
-  state.runner.heap.push(cardId);
-  state.cardInstances[cardId] = {
-    ...withoutHost,
-    faceup: true,
-    rezzed: true,
-    zone: { side: "runner", zone: "heap" },
-  };
-  settleArchiveServiceForTrash(state,state.cardInstances[cardId],actor);
-  clearCardCounters(state, cardId);
-  clearDepartedBreakerStrength(state, cardId);
+  const trashed = moveCard(
+    state,
+    cardId,
+    { side: "runner", zone: "heap" },
+    { faceup: true, rezzed: true },
+  );
+  settleArchiveServiceForTrash(state, trashed, actor);
   noteTrashedProgramForReserve(state, cardId);
 }
