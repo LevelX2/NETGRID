@@ -1745,6 +1745,73 @@
     }
   },
   "Decks": {
+    "purpose": {
+      "filter": "Filtrer par classe de deck",
+      "all": "Toutes les classes",
+      "empty": "Aucun deck standard correspondant. Choisissez Toutes les classes pour réinitialiser.",
+      "proposal": "{name} (proposition)",
+      "purpose": "Objectif du deck",
+      "notStrength": "Ne mesure pas la force de jeu.",
+      "strategy": "Stratégie",
+      "difficulty": "Difficulté",
+      "tempo": "Rythme",
+      "unknown": "Inconnu",
+      "classes": {
+        "tournament": "Tournoi",
+        "allround": "Polyvalent",
+        "beginner": "Débutant",
+        "fun": "Ludique",
+        "experimental": "Expérience",
+        "card_test": "Test de cartes",
+        "open": "Non classé"
+      },
+      "shortClasses": {
+        "tournament": "Tournoi",
+        "allround": "Polyvalent",
+        "beginner": "Débutant",
+        "fun": "Ludique",
+        "experimental": "Expérience",
+        "card_test": "Test de cartes",
+        "open": "Non classé"
+      },
+      "difficulties": {
+        "easy": "Facile",
+        "medium": "Moyen",
+        "hard": "Difficile",
+        "unknown": "Inconnu"
+      },
+      "tempos": {
+        "fast": "Rapide",
+        "medium": "Moyen",
+        "slow": "Lent",
+        "unknown": "Inconnu"
+      },
+      "strategies": {
+        "corp_action_tempo": "Rythme des actions",
+        "corp_ambush_bluff": "Embuscade et bluff",
+        "corp_asset_economy": "Économie des assets",
+        "corp_central_stabilize": "Stabilisation des centraux",
+        "corp_damage_kill": "Dégâts et flatline",
+        "corp_deck_recycle_engine": "Recyclage du deck",
+        "corp_draw_engine": "Pioche",
+        "corp_economy_rez_reserve": "Économie et réserve d’activation",
+        "corp_fast_advance": "Avancement rapide",
+        "corp_ice_tax_glacier": "Taxation des glaces et glacier",
+        "corp_overadvance_value": "Suravancement",
+        "corp_remote_scoring": "Score sur serveur distant",
+        "corp_rush_score": "Score précipité",
+        "corp_tag_trace_punish": "Exploitation des tags et traques",
+        "runner_hq_pressure": "Pression sur le QG",
+        "runner_interface_closeout": "Conclusion par interfaces",
+        "runner_remote_contest": "Contestation des distants",
+        "runner_remote_trash": "Effacement des cartes distantes",
+        "runner_rig_first": "Rig en priorité",
+        "runner_rnd_pressure": "Pression sur R&D",
+        "runner_run_event_tempo": "Rythme des événements de piratage",
+        "runner_search_breaker": "Recherche de brise-glaces",
+        "runner_survival_defense": "Survie et défense"
+      }
+    },
     "performance": {
       "title": "Performance du deck",
       "smallSample": "Encore peu de parties",
@@ -2000,6 +2067,7 @@
         "missing": "Guide pas encore disponible"
       },
       "showNonMatching": "Afficher les decks non conformes",
+      "showNonMatchingShort": "Non conformes",
       "checkingFormats": "Vérification en cours ou indisponible",
       "notAiSupported": "Ce deck n’est pas entièrement pris en charge par l’IA."
     },

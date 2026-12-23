@@ -287,7 +287,9 @@
 }
 .deckSlotFilter {
   flex: 0 0 auto;
-  display: flex;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  container: deck-filters / inline-size;
   align-items: center;
   gap: 7px;
   padding: 6px 8px 10px;
@@ -407,11 +409,17 @@
   color: var(--muted);
 }
 
+/* Both stacking contexts must put the modal above the sticky header and tabs. */
+.setup.v07Entry:has(.standardDeckGuideOverlay),
+.setup.v07Entry > .entryContent:has(.standardDeckGuideOverlay),
+.standardDeckGuideOverlay {
+  z-index: 280;
+}
+
 .standardDeckGuideOverlay {
   --deck-guide-accent: var(--runner);
   position: fixed;
   inset: 0;
-  z-index: 280;
   display: grid;
   place-items: center;
   padding: 18px;
@@ -580,4 +588,89 @@
   margin: 0 14px 14px;
   color: var(--agenda);
   font-size: 13px;
+}
+
+/* These additions stay inside the existing deck-name and filter row boxes. */
+.deckPurposeSpace {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.deckPurposeInline {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  white-space: nowrap;
+  width: max-content;
+  color: var(--muted);
+  font-weight: normal;
+  font-size: 0.9em;
+  visibility: hidden;
+  pointer-events: none;
+}
+.deckPurposeInline[data-fits="true"] {
+  visibility: visible;
+}
+.deckSlotCompatibilityShort {
+  display: none;
+}
+@container deck-filters (max-width: 325px) {
+  .deckSlotCompatibilityFull {
+    display: none;
+  }
+  .deckSlotCompatibilityShort {
+    display: inline;
+  }
+}
+.deckSlotCompatibility {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.deckSlotPurposeFilterBox {
+  position: relative;
+  align-self: stretch;
+  min-width: 0;
+}
+.deckSlotPurposeFilterBox .deckSlotPurposeFilter {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 0;
+  width: min(100%, 9rem);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  font: inherit;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-overflow: ellipsis;
+  color: var(--text);
+  background: var(--panel);
+}
+.deckSlotPurposeFilter[data-active="true"] {
+  font-weight: 700;
+  border-style: double;
+}
+.standardDeckGuidePanel:has(.standardDeckGuidePurpose) {
+  box-sizing: border-box;
+}
+.standardDeckGuidePurpose {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 3px 10px;
+  margin: 0;
+  font-size: 0.9em;
+}
+.standardDeckGuidePurpose dt {
+  color: var(--muted);
+}
+.standardDeckGuidePurpose dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.standardDeckGuidePurpose[hidden] {
+  display: none;
 }
