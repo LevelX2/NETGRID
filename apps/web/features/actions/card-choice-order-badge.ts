@@ -1,3 +1,4 @@
+import { readChoiceBindings, isChoiceSourceOf } from "@netgrid/shared";
 import {
   optionPresentation,
   type SelectionId,
@@ -12,6 +13,7 @@ export function cardChoiceOrderBadge(
   choice: VisibleChoice,
   selectionIndex: number,
   t: (key: any, values?: any) => string,
+  locale?: string,
 ): { label: string; ariaLabel: string } {
   if (
     isRunnerStackTopChooseOneArrangeRestChoice(choice) &&
@@ -19,7 +21,11 @@ export function cardChoiceOrderBadge(
   ) {
     return { label: "1", ariaLabel: t("order.takeToGrip") };
   }
-  const newBloodTarget = newBloodReorderTargetLabel(choice, selectionIndex);
+  const newBloodTarget = newBloodReorderTargetLabel(
+    choice,
+    selectionIndex,
+    locale,
+  );
   if (newBloodTarget) {
     return {
       label: newBloodTarget,
@@ -135,10 +141,14 @@ export function isRunnerStackTopChooseOneArrangeRestChoice(
   choice: VisibleChoice,
 ): boolean {
   return (
-    choice.source.startsWith(
+    isChoiceSourceOf(
+      choice.source,
       "v1922.runner_stack_top5_choose_one_arrange_rest",
     ) ||
-    choice.source.startsWith("p3_37.runner_stack_top5_choose_one_arrange_rest")
+    isChoiceSourceOf(
+      choice.source,
+      "p3_37.runner_stack_top5_choose_one_arrange_rest",
+    )
   );
 }
 
@@ -147,8 +157,7 @@ function readonlyRdCardOptions(
 ): VisibleChoice["options"] {
   if (
     choice.kind !== "select_cards" ||
-    !choice.source.startsWith("p3_33.private_look:") ||
-    choice.source.split(":")[3] !== "rd"
+    readChoiceBindings(choice.source, "p3_33.private_look")?.zone !== "rd"
   ) {
     return [];
   }

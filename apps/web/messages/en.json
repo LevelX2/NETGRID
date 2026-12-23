@@ -2439,7 +2439,6 @@
         "herman": "{card}: reorder ICE protecting the server",
         "newBlood": "{card}: reorder ICE",
         "arrangeRd": "Arrange the top of R&D",
-        "freeMu": "Free MU",
         "chooseSource": "Choose source",
         "arrangeCards": "Arrange cards",
         "chooseCards": "Choose cards"
@@ -2498,20 +2497,17 @@
         "mysteryBox": "After confirmation, the Runner chooses one shown installable program; if none can be installed, the stack is shuffled.",
         "securityPurge": "Only after you confirm does the Corp choose a target server for each revealed ICE. All remaining cards are trashed faceup.",
         "stackTopOrder": "The numbers show the selection order: 1 goes into the grip; 2 then becomes the new top of the stack, 3 the second stack card, and so on.",
-        "freeMu": "The selected installed programs are trashed; the revealed program is then installed.",
         "chooseSource": "The source is chosen before the search.",
-        "sneakInstall": "The selected program is installed at no cost and returned to the grip at the end of the turn if it is still installed.",
-        "sneakFreeMu": "The selected installed programs are trashed; the program chosen with {card} is then installed at no cost.",
         "installTemporaryConnection": "The selected Connection is installed at no cost and the stack is shuffled. It returns to the grip at turn end only if still in that same installation.",
         "installProgram": "{position}The selected program card is {reveal}installed directly{shuffle}{return}.",
         "toGrip": "{position}The selected card is {reveal}added to the grip{shuffle}.",
         "revealed": "revealed and ",
         "shuffle": "; the stack is then shuffled",
         "returnToGrip": "; at the end of the turn it returns to the grip if it is still installed",
+        "newBlood": "Select the ICE one by one for these slots: {targets}.",
         "herman": "Choose the ICE in the window one by one in the new order protecting this server.",
         "arrangeRd": "The selected order is applied to the top of R&D.",
-        "arrangeStack": "The selected order is applied to the stack.",
-        "heapToGrip": "The selected card is added from the heap to the grip."
+        "arrangeStack": "The selected order is applied to the stack."
       },
       "selection": {
         "order": "Arrange {count, plural, one {# card} other {# cards}}",

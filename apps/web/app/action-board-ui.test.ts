@@ -90,7 +90,7 @@ import {
   latestRetainableAccessRevealEvent,
   isConcealedRunnerResourceCard,
   newBloodReorderTargetLabel,
-  newBloodReorderTargetSequenceHint,
+  newBloodReorderTargets,
   opponentRunnerRigCardActions,
   orderedCardContextActions,
   parseCuePositionPreference,
@@ -3784,9 +3784,9 @@ describe("V1.0.5 action board UI helpers", () => {
 
   it("derives explicit target slots for New Blood ordered ICE choices", () => {
     const newBloodChoice: NonNullable<PlayerView["pendingChoice"]> = {
-      choiceId: "p3_58_new_blood_reorder_7",
+      choiceId: "conceal_and_reorder_installed_ice_7",
       side: "corp",
-      source: "p3_58.new_blood_reorder:new_blood_1:7",
+      source: "hidden_zone.conceal_and_reorder_installed_ice:new_blood_1:7",
       prompt: "Installierte ICE neu anordnen.",
       kind: "select_cards",
       options: [
@@ -3822,8 +3822,11 @@ describe("V1.0.5 action board UI helpers", () => {
     expect(newBloodReorderTargetLabel(newBloodChoice, 2)).toBe(
       "Remote 1 ICE 1",
     );
-    expect(newBloodReorderTargetSequenceHint(newBloodChoice)).toBe(
-      "Wähle die ICE in Zielslot-Reihenfolge: HQ ICE 1 -> F&E ICE 1 -> Remote 1 ICE 1.",
+    expect(newBloodReorderTargets(newBloodChoice)).toBe(
+      "HQ ICE 1 → F&E ICE 1 → Remote 1 ICE 1",
+    );
+    expect(newBloodReorderTargets(newBloodChoice, "en")).toBe(
+      "HQ ICE 1 → R&D ICE 1 → Remote 1 ICE 1",
     );
   });
 
@@ -4015,6 +4018,15 @@ describe("V1.0.5 action board UI helpers", () => {
       ],
     });
 
+    for (const source of [
+      "corp.start_of_run_redirect.herman_reorder:1:herman_1:r1",
+      "hidden_zone.successful_run_fort_ice_reorder:event_1:r1:7",
+      "hidden_zone.conceal_and_reorder_installed_ice:operation_1:7",
+    ]) {
+      const reorder = { ...hermanChoice, source };
+      expect(shouldUseFieldCardChoice(reorder, board)).toBe(false);
+      expect(shouldUseCardChoicePanel(reorder)).toBe(true);
+    }
     expect(shouldUseFieldCardChoice(fieldChoice, board)).toBe(true);
     expect(shouldUseFieldCardChoice(runnerRigChoice, board)).toBe(true);
     expect(shouldUseFieldCardChoice(singleExposeChoice, board)).toBe(true);

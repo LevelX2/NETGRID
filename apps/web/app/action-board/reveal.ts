@@ -2,6 +2,8 @@ import {
   type PublicGameEvent,
   isCardDefinitionId,
   type MatchEventId,
+  readChoiceBindings,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import type { AccessPresentationId } from "../access-reveal-ui";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
@@ -118,7 +120,7 @@ export function isSingleInstalledCorpExposeChoice(
   return Boolean(
     choice &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("p3_36.expose_installed_card:") &&
+    isChoiceSourceOf(choice.source, "p3_36.expose_installed_card") &&
     choice.minSelections === 1 &&
     choice.maxSelections === 1,
   );
@@ -130,7 +132,7 @@ export function isInstalledCorpExposeReviewChoice(
   return Boolean(
     choice &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("p3_36.expose_installed_card_review:"),
+    isChoiceSourceOf(choice.source, "p3_36.expose_installed_card_review"),
   );
 }
 
@@ -138,7 +140,10 @@ export function installedCorpExposeReviewCardId(
   choice: NonNullable<PlayerView["pendingChoice"]> | null | undefined,
 ): string | null {
   if (!isInstalledCorpExposeReviewChoice(choice)) return null;
-  return choice?.source.split(":")[1] ?? null;
+  return (
+    readChoiceBindings(choice?.source, "p3_36.expose_installed_card_review")
+      ?.targetCardId ?? null
+  );
 }
 
 function accessRevealCanBeRetainedPast(
