@@ -904,6 +904,20 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
       expect(
         await (await f.call(`${path}?version=${version}`, player!)).json(),
       ).toEqual({ version, status: "unchanged" });
+      // Only the players of the match learn who is watching it.
+      const summary = async (index: number) =>
+        (await (await f.action(index, { action: "presence" })).json())
+          .overviewSummary;
+      expect((await summary(0)).spectatorCounts).toEqual({ [matchId]: 1 });
+      expect(await summary(1)).not.toHaveProperty("spectatorCounts");
+      const administration = await (
+        await f.call("/api/account/beta/admin", f.admin)
+      ).json();
+      expect(
+        administration.accounts
+          .filter((row: { area: string }) => row.area === "watching")
+          .map((row: { accountId: string }) => row.accountId),
+      ).toEqual([spectator!.accountId]);
       await f.action(1, { action: "disconnect" });
       f.advance(12_000);
       expect((await f.call(path, spectator!)).status).toBe(403);

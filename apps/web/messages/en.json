@@ -190,7 +190,8 @@
       "deck_editor": "Deck editor",
       "lobby": "Lobby",
       "ai": "AI match",
-      "human": "Human match"
+      "human": "Human match",
+      "watching": "Watching"
     },
     "actions": {
       "release": "Release seat",
@@ -667,6 +668,8 @@
     "anonymousGuest": "Guest",
     "self": "You",
     "onlinePlayers": "Online now",
+    "watchingYou": "Watching your match",
+    "spectators": "{count, plural, one {# spectator in your match} other {# spectators in your match}}",
     "noPlayers": "No players online.",
     "activity": "Server activity",
     "noEvents": "No server events yet.",
@@ -674,7 +677,8 @@
     "status": {
       "online": "Online",
       "waiting": "Waiting for an opponent",
-      "playing": "In a match"
+      "playing": "In a match",
+      "watching": "Watching"
     },
     "events": {
       "join": "{names} came online.",
@@ -3445,7 +3449,7 @@
     "ended": "The game has ended.",
     "handCount": "Hand: {count} of {limit}",
     "openReplay": "Watch replay",
-    "closedHands": "You see what both players see. Hands and face-down cards stay secret.",
+    "closedHands": "You see what both players see. Hands and face-down cards stay secret. The players can see that you are watching.",
     "openHands": "AI vs AI: you see the hand of the selected side."
   },
   "Chronicle": {
