@@ -164,6 +164,13 @@ Zeitabschnitt. Der Server leitet beides aus den einmal ermittelten Angeboten
 beider Seiten ab. Das gilt auch für die Zeitmessung ohne Zeitlimit. Nach
 einem Zustandswechsel ermittelt er die Angebote der neuen Stellung.
 
+`current-side-offers.ts` hält diese Angebote je `GameState`-Objekt. Spieleruhr,
+KI-Anzeige und KI-Schritt lesen dieselbe Ermittlung. Das setzt voraus, dass
+der Server einen angenommenen Zustand ersetzt und nie an Ort und Stelle
+ändert. Leser verändern die Angebote nicht und kopieren sie vor der
+Weitergabe. `applyAction`, die KI-Eingabe und die Spielersichten ermitteln
+ihre Angebote weiterhin selbst.
+
 Für den Vergleich mit `bec267774` am 7. Dezember 2026 wurden fünf
 gespeicherte Brettstellungen mit zwei menschlichen Testsitzungen in eigenen
 SQLite-Dateien eingerichtet. Die Messung beginnt bei `submit_action` und
