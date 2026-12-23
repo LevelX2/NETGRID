@@ -313,9 +313,11 @@ export type {
   StandardDeckGuideRef,
   PlayerController,
   AiDifficulty,
+  CorpAiVariant,
   CreateGameConfig,
   SetupState,
 } from "./game-setup";
+export { CORP_AI_VARIANTS, isCorpAiVariant } from "./game-setup";
 export type {
   AccessStealCostModifierSnapshot,
   RunTrashCostModifierSnapshot,

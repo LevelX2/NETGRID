@@ -1,0 +1,122 @@
+import type {
+  CorpTurnForecast,
+  CorpTurnOption,
+  CorpTurnStep,
+} from "@netgrid/engine";
+import type { AiDecisionInputWithDeckCapabilities as Input } from "./ai-decision-input-types";
+import type { AiDecisionRuntimeOptions } from "./choose-ai-action";
+import type { MaestroQuote } from "./maestro-forecast";
+import {
+  prepareIceDestinationTrial,
+  type IcePreview,
+} from "../simulation/corp-ice-destination";
+import { preparePlanCompetition } from "../simulation/corp-plan-competition";
+import { projectedPlanReview } from "../simulation/corp-projected-plan-check";
+
+// The H comparison from corp-linear-fort-dev07. Reactions, choices and
+// committed lines keep their existing owners in the common TurnPlanner.
+const maestro = {
+  mode: "plan_competition",
+  centralDefense: true,
+  developmentDiscount: 0.5,
+  hqHold: true,
+  contestedInstall: true,
+  earlyFort: true,
+  scoreHorizon: true,
+} as const;
+
+export function isMaestroWindow(input: Input) {
+  const view = input.playerView;
+  return (
+    input.side === "corp" &&
+    view.side === "corp" &&
+    view.activeSide === "corp" &&
+    view.phase === "corp_action_phase" &&
+    view.timingPoint === "corp_action.main" &&
+    !view.pendingChoice
+  );
+}
+
+// Reattach lazy engine queries on the planner side of the worker boundary.
+// There is no speculative action id in a continuation and no live state.
+export function maestroDecisionOptions(
+  input: Input,
+  quote: MaestroQuote,
+  preview: IcePreview,
+): AiDecisionRuntimeOptions {
+  if (!isMaestroWindow(input)) throw Error("maestro:wrong_window");
+  const handles = new WeakMap<CorpTurnOption["matches"], number>();
+  function step(reply: ReturnType<MaestroQuote>): CorpTurnStep {
+    if (reply.kind !== "step") throw Error("maestro:step_quote");
+    const result = reply.value;
+    if (!result.known) return result;
+    return {
+      ...result,
+      continuations: result.continuations.map(({ handle, ...facts }) => {
+        const matches: CorpTurnOption["matches"] = (action) => {
+          if (action.type !== facts.type || action.source !== facts.source)
+            return false;
+          const check = quote({ kind: "matches", handle, action });
+          if (check.kind !== "matches") throw Error("maestro:match_quote");
+          return check.value;
+        };
+        handles.set(matches, handle);
+        return {
+          ...facts,
+          matches,
+          project: () => step(quote({ kind: "next", handle })),
+        };
+      }),
+    };
+  }
+  const forecast: CorpTurnForecast = {
+    version: input.playerView.stateVersion,
+    wait() {
+      const reply = quote({ kind: "wait" });
+      if (reply.kind !== "wait") throw Error("maestro:wait_quote");
+      return reply.value;
+    },
+    start: (head) => step(quote({ kind: "start", head })),
+  };
+  const context = quote({ kind: "context" });
+  if (
+    context.kind !== "context" ||
+    context.value.version !== forecast.version ||
+    context.value.decisionId !== input.decisionId
+  )
+    throw Error("maestro:context_binding");
+  const corpAgendaProbe = { strategy: {} };
+  if (input.playerView.own.clicks === 2) {
+    const corpProtectionOrder = prepareIceDestinationTrial(
+      input,
+      forecast,
+      preview,
+    );
+    if (corpProtectionOrder) return { corpAgendaProbe, corpProtectionOrder };
+  }
+  const review = projectedPlanReview(
+    input,
+    (head, path) => {
+      const reply = quote({
+        kind: "position",
+        head,
+        path: path.map(({ matches }) => {
+          const handle = handles.get(matches);
+          if (handle === undefined) throw Error("maestro:foreign_path");
+          return handle;
+        }),
+      });
+      if (reply.kind !== "position") throw Error("maestro:position_quote");
+      return reply.value;
+    },
+    false,
+    maestro.developmentDiscount,
+  );
+  return {
+    corpAgendaProbe,
+    corpStrategyRequest: {
+      ...context.value,
+      ...preparePlanCompetition(forecast, review, maestro),
+    },
+  };
+}

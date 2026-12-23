@@ -1,4 +1,4 @@
-import { isPortraitId } from "@netgrid/shared";
+import { CORP_AI_VARIANTS, isCorpAiVariant, type CorpAiVariant, isPortraitId } from "@netgrid/shared";
 import { performanceListHash } from "@netgrid/ai/deck-performance";
 import type { MatchDeckPerformanceBinding } from "./deck-performance-reader";
 import type { captureDeckVersions } from "./deck-performance";
@@ -46,7 +46,7 @@ import { isDeepStrictEqual } from "node:util";
 import { setTimeout as yieldToEventLoop } from "node:timers/promises";
 import { UpdateAdmission } from "./update-admission";
 import type { AiDecisionWorkerPool } from "./ai-decision-worker-pool";
-import type { LiveAiQuotes } from "./ai-decision-worker";
+import { chooseLiveAiAction, type LiveAiQuotes } from "./ai-decision-worker";
 import { probeHistoricalEngineState } from "./maintenance-engine-probe";
 import {
   AiDecisionChronicle,
@@ -54,6 +54,8 @@ import {
   beliefStateInvariantSignature,
   buildAiDecisionInput,
   createAiDecisionInputJob,
+  createMaestroQuote,
+  isMaestroWindow,
   buildCorpStrategicIntentProfile,
   buildPlanningStateIdentity,
   buildRunnerStrategicIntentProfile,
@@ -375,6 +377,7 @@ export type MatchRecord = {
     aiDeckPolicy?: AiDeckPolicy;
   };
   aiControllers?: Partial<Record<Side, PlayerController>>;
+  corpAiVariant?: CorpAiVariant;
   aiPacingMode?: AiPacingMode;
   aiTraceMode?: AiDecisionTraceMode;
   participantIdentities?: Partial<
@@ -1488,6 +1491,9 @@ export class MultiplayerService {
   ): Promise<AiDecision> {
     this.aiRuntimeMatchIds.add(record.match.matchId);
     const quotes: LiveAiQuotes = {
+      ...(record.match.corpAiVariant === "maestro" && isMaestroWindow(input)
+        ? { quoteMaestro: createMaestroQuote(state, input, assertRecordAiDeckSnapshotForRuntime(record, "corp")) }
+        : {}),
       quoteCorpPunishRoute: (request) => quoteCorpPunishRoute(state, request),
       quoteRandomizedIceInstallSelection: (request) =>
         quoteRandomizedIceInstallSelection(state, request),
@@ -1497,10 +1503,7 @@ export class MultiplayerService {
         quoteRandomizedTraceBidSelection(state, request),
     };
     if (!this.aiDecisionWorkers)
-      return this.chooseAiAction(input, {
-        ...quotes,
-        persistTacticalPlanMemory: true,
-      });
+      return chooseLiveAiAction(input, quotes, true, this.chooseAiAction);
 
     const deckSnapshotId = requiredCheckpointDeckSnapshotId(input);
     const result = await this.aiDecisionWorkers.choose(
@@ -1618,6 +1621,7 @@ export class MultiplayerService {
       mode?: MatchMode;
       runnerDifficulty?: AiDifficulty;
       corpDifficulty?: AiDifficulty;
+      corpAiVariant?: CorpAiVariant;
       aiPacingMode?: AiPacingMode;
       aiTraceMode?: AiDecisionTraceMode;
       lobbyOptions?: LobbyOptions;
@@ -1634,6 +1638,8 @@ export class MultiplayerService {
   ): Promise<CreateMatchResult> {
     const seed = newMatchSeed(input);
     const matchId = randomId("match");
+    const corpAiVariant = input.corpAiVariant === undefined ? "oldboy" : input.corpAiVariant;
+    if (!isCorpAiVariant(corpAiVariant)) throw Error("invalid_corp_ai_variant");
     const requestedHumanSide = input.humanSide ?? input.hostSide;
     const resolvedHumanSide =
       input.playMode === "human_vs_ai" && requestedHumanSide === "random"
@@ -1929,6 +1935,7 @@ export class MultiplayerService {
     const controllers = controllersForMode(mode, hostSide, {
       runnerDifficulty: input.runnerDifficulty ?? "normal",
       corpDifficulty: input.corpDifficulty ?? "normal",
+      corpAiVariant,
     });
     assertValidAiDeckSnapshotsForControllers(deckSetup, controllers);
     const gameState = createGame({
@@ -1997,7 +2004,7 @@ export class MultiplayerService {
         },
         ...(mode === "human_vs_human"
           ? {}
-          : { aiControllers: aiControllersFor(controllers) }),
+          : { aiControllers: aiControllersFor(controllers), corpAiVariant }),
         ...(aiPacingMode ? { aiPacingMode } : {}),
         ...(aiTraceMode !== "off" ? { aiTraceMode } : {}),
         ...(mode !== "ai_vs_ai"
@@ -2265,6 +2272,7 @@ export class MultiplayerService {
                 seed: `${record.gameState.seed}:series-game-${nextGameNumber}`,
               }),
           mode: nextMode,
+          ...(record.match.corpAiVariant ? { corpAiVariant: record.match.corpAiVariant } : {}),
           ...(nextMode === "human_runner_vs_corp_ai"
             ? { corpDifficulty: aiDifficulty }
             : {}),
@@ -6886,6 +6894,7 @@ export class MultiplayerService {
       isPublic: record.match.isPublic,
       ...(runnerDifficulty ? { runnerDifficulty } : {}),
       ...(corpDifficulty ? { corpDifficulty } : {}),
+      ...(record.match.corpAiVariant ? { corpAiVariant: record.match.corpAiVariant } : {}),
     };
   }
 
@@ -11521,8 +11530,19 @@ function controllersForMode(
   difficulties: {
     runnerDifficulty: AiDifficulty;
     corpDifficulty: AiDifficulty;
+    corpAiVariant?: CorpAiVariant;
   },
 ): { runner: PlayerController; corp: PlayerController } {
+  const variant = difficulties.corpAiVariant ?? "oldboy";
+  const { name, version } = CORP_AI_VARIANTS[variant];
+  const corp: PlayerController = {
+    controllerId: "corp-ai",
+    side: "corp",
+    type: "ai",
+    displayName: `${name} ${version}`,
+    difficulty: difficulties.corpDifficulty,
+    profileId: `corp-${variant === "oldboy" ? "ai" : variant}-v${version}-${difficulties.corpDifficulty}`,
+  };
   if (mode === "ai_vs_ai") {
     return {
       runner: {
@@ -11533,14 +11553,7 @@ function controllersForMode(
         difficulty: difficulties.runnerDifficulty,
         profileId: `runner-ai-v0.9-${difficulties.runnerDifficulty}`,
       },
-      corp: {
-        controllerId: "corp-ai",
-        side: "corp",
-        type: "ai",
-        displayName: "Korp KI",
-        difficulty: difficulties.corpDifficulty,
-        profileId: `corp-ai-v0.9-${difficulties.corpDifficulty}`,
-      },
+      corp,
     };
   }
   if (mode === "human_runner_vs_corp_ai") {
@@ -11551,14 +11564,7 @@ function controllersForMode(
         type: "human_remote",
         displayName: "Runner",
       },
-      corp: {
-        controllerId: "corp-ai",
-        side: "corp",
-        type: "ai",
-        displayName: "Korp KI",
-        difficulty: difficulties.corpDifficulty,
-        profileId: `corp-ai-v0.9-${difficulties.corpDifficulty}`,
-      },
+      corp,
     };
   }
   if (mode === "human_corp_vs_runner_ai") {

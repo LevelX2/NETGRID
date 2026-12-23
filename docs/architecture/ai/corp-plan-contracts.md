@@ -435,8 +435,9 @@ geschützt. Die Wahl verlangt gleiche Verpflichtungen und Rückstellungen.
 Im Simulator aktiviert `corpOrderTrial: { mode: "plan_competition" }` mit
 `corpStrategyCapture` die [gemeinsame Auswahl](../../../packages/ai/src/simulation/corp-plan-competition.ts).
 Ohne `actionIndex` gilt sie ab der Eröffnung bei jeder neuen freien
-Entscheidung. Mit Index prüft sie allein diesen Klick. Die reguläre Corp
-und die bisherigen Einzelversuche behalten ihre eigenen Zugänge.
+Entscheidung. Mit Index prüft sie allein diesen Klick. Im Spiel verwendet
+[Maestro](controller-contract.md#corporation-ki) diesen Vergleich mit den
+festen Einstellungen der Variante H. OldBoy bleibt die Vorauswahl.
 
 1. Der [Zugplaner](../../../packages/ai/src/plans/corp-turn-planner-shadow.ts)
    prüft die Fortsetzung einer laufenden Bindung. Erst nach Freigabe

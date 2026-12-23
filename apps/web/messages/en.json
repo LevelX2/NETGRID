@@ -1511,6 +1511,8 @@
       "name": "Name",
       "observerNameHelp": "Identifies your local observer session.",
       "guestNameHelp": "The guest name you choose appears in the lobby, game, and result.",
+      "corpAiPlanner": "Corporation AI",
+      "experimental": "experimental",
       "startingSide": "Your starting side",
       "yourSide": "Your side",
       "runnerAi": "Runner AI",

@@ -29,7 +29,7 @@ class RecordingPool extends AiDecisionWorkerPool {
   }
 }
 
-async function play(workers?: AiDecisionWorkerPool) {
+async function play(workers?: AiDecisionWorkerPool, maestro = false) {
   const service = new MultiplayerService(new InMemoryMatchStorage(), {
     tokenSalt: "ai-input-worker",
     now: () => "2026-12-22T12:00:00.000Z",
@@ -40,6 +40,7 @@ async function play(workers?: AiDecisionWorkerPool) {
       hostSide: "runner",
       mode: "ai_vs_ai",
       aiPacingMode: "manual",
+      ...(maestro ? { corpAiVariant: "maestro" as const } : {}),
       aiTraceMode: "detailed",
       seed: SEED,
     });
@@ -72,6 +73,29 @@ async function play(workers?: AiDecisionWorkerPool) {
 }
 
 describe("AI input in the decision worker", () => {
+  it("uses Maestro for the Corporation alone and makes identical moves on the worker", async () => {
+    const direct = await play(undefined, true);
+    const workers = new RecordingPool(1);
+    const choose = vi.spyOn(workers, "choose");
+    try {
+      expect(await play(workers, true)).toEqual(direct);
+      let windows = 0;
+      for (const [input, , quotes] of choose.mock.calls) {
+        expect(input.profileId).toBe(
+          input.side === "corp"
+            ? "corp-maestro-v0.1-normal"
+            : "runner-ai-v0.9-normal",
+        );
+        expect(Boolean(quotes.quoteMaestro)).toBe(ai.isMaestroWindow(input));
+        if (quotes.quoteMaestro) windows++;
+      }
+      expect(windows).toBeGreaterThan(1);
+    } finally {
+      choose.mockRestore();
+      workers.close();
+    }
+  }, 120_000);
+
   it("plays the same game as the in-process build and keeps the state out of the planner job", async () => {
     const direct = await play();
     const buildOnMainThread = vi.spyOn(ai, "buildAiDecisionInput");

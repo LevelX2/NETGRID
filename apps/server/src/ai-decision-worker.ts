@@ -1,5 +1,7 @@
 import {
   chooseAiAction,
+  maestroDecisionOptions,
+  type MaestroQuote,
   exportAiRuntimeCheckpoint,
   releaseAiMatchRuntime,
   restoreAiRuntimeCheckpoint,
@@ -28,15 +30,33 @@ export type LiveAiQuotes = Required<
     | "quoteRandomizedTurnPlanSelection"
     | "quoteRandomizedTraceBidSelection"
   >
->;
+> & { quoteMaestro?: MaestroQuote };
 
 export type LiveAiQuoteRequest = {
-  [Name in keyof LiveAiQuotes]: {
+  [Name in keyof LiveAiQuotes]-?: {
     kind: "quote";
     name: Name;
-    input: Parameters<LiveAiQuotes[Name]>[0];
+    input: Parameters<NonNullable<LiveAiQuotes[Name]>>[0];
   };
 }[keyof LiveAiQuotes];
+
+export function chooseLiveAiAction(
+  input: AiDecisionInputWithDeckCapabilities,
+  { quoteMaestro, ...quotes }: LiveAiQuotes,
+  persistTacticalPlanMemory: boolean,
+  choose = chooseAiAction,
+): AiDecision {
+  const options = quoteMaestro
+    ? maestroDecisionOptions(input, quoteMaestro, (corpAgendaProbe) =>
+        choose(input, {
+          ...quotes,
+          persistTacticalPlanMemory: false,
+          corpAgendaProbe,
+        }),
+      )
+    : {};
+  return choose(input, { ...quotes, ...options, persistTacticalPlanMemory });
+}
 
 /** Builds the side-filtered input from the authoritative state. This step
  * belongs to the server. It ends before any planner code runs. */
@@ -54,6 +74,7 @@ export type AiDecisionWorkerJob = {
   port: MessagePort;
   signal: SharedArrayBuffer;
   persistTacticalPlanMemory: boolean;
+  maestro?: true;
 };
 
 export type AiDecisionWorkerResult = {
@@ -121,15 +142,18 @@ function runJob(job: AiDecisionWorkerJob): void {
   const signal = new Int32Array(job.signal);
   const request = <Name extends keyof LiveAiQuotes>(
     name: Name,
-    input: Parameters<LiveAiQuotes[Name]>[0],
-  ): ReturnType<LiveAiQuotes[Name]> => {
+    input: Parameters<NonNullable<LiveAiQuotes[Name]>>[0],
+  ): ReturnType<NonNullable<LiveAiQuotes[Name]>> => {
     // Quotes run against the admitted state held by the server. The live
     // planner uses synchronous quotes, so only this worker waits here.
     Atomics.store(signal, 0, 0);
     port.postMessage({ kind: "quote", name, input });
     Atomics.wait(signal, 0, 0);
     const reply = receiveMessageOnPort(port)?.message as
-      | { kind: "quote-result"; value: ReturnType<LiveAiQuotes[Name]> }
+      | {
+          kind: "quote-result";
+          value: ReturnType<NonNullable<LiveAiQuotes[Name]>>;
+        }
       | { kind: "quote-error"; error: unknown }
       | undefined;
     if (!reply) throw new Error("ai_decision_worker_quote_missing");
@@ -143,16 +167,22 @@ function runJob(job: AiDecisionWorkerJob): void {
     restoreAiRuntimeCheckpoint(input, deckSnapshotId, runtime, {
       preserveLiveCommitment: true,
     });
-    const decision = chooseAiAction(input, {
-      persistTacticalPlanMemory: job.persistTacticalPlanMemory,
-      quoteCorpPunishRoute: (input) => request("quoteCorpPunishRoute", input),
-      quoteRandomizedIceInstallSelection: (input) =>
-        request("quoteRandomizedIceInstallSelection", input),
-      quoteRandomizedTurnPlanSelection: (input) =>
-        request("quoteRandomizedTurnPlanSelection", input),
-      quoteRandomizedTraceBidSelection: (input) =>
-        request("quoteRandomizedTraceBidSelection", input),
-    });
+    const decision = chooseLiveAiAction(
+      input,
+      {
+        ...(job.maestro
+          ? { quoteMaestro: (query) => request("quoteMaestro", query) }
+          : {}),
+        quoteCorpPunishRoute: (input) => request("quoteCorpPunishRoute", input),
+        quoteRandomizedIceInstallSelection: (input) =>
+          request("quoteRandomizedIceInstallSelection", input),
+        quoteRandomizedTurnPlanSelection: (input) =>
+          request("quoteRandomizedTurnPlanSelection", input),
+        quoteRandomizedTraceBidSelection: (input) =>
+          request("quoteRandomizedTraceBidSelection", input),
+      },
+      job.persistTacticalPlanMemory,
+    );
     const value: AiDecisionWorkerResult = {
       decision,
       runtime: exportAiRuntimeCheckpoint(input, deckSnapshotId),

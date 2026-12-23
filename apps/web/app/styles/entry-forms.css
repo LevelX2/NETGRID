@@ -526,6 +526,10 @@
   min-width: 0;
 }
 
+.matchStartSettings > .matchStartCorpAi {
+  flex-basis: min(100%, 16rem);
+}
+
 .matchStartSettings > .matchStartRulesFormat {
   flex-basis: min(100%, 12.5rem);
 }
