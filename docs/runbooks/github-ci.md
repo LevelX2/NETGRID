@@ -31,6 +31,18 @@ nachverfolgen. Insbesondere kann `tsx` eine eigene Version von
 `esbuild` einbinden. Nach einem Update die aufgelösten Versionen gegen
 das Advisory prüfen und die Installation mit `--frozen-lockfile` bestätigen.
 
+## CodeQL-Umfang
+
+`.github/workflows/codeql.yml` ersetzt das Default Setup von GitHub. Beide
+gleichzeitig funktionieren nicht: Solange das Default Setup aktiv ist, weist
+GitHub die Ergebnisse des Workflows zurück.
+
+Der Checkout lässt Bilder, `data/`, `docs/` und die KI-Fixtures weg.
+`.github/codeql/codeql-config.yml` nimmt außerdem Testcode von der Analyse
+aus. Neue Ausschlüsse nur für Code ergänzen, der weder ausgeliefert noch auf
+dem Server ausgeführt wird. Testhilfen deshalb als `*.test-support.ts` oder
+`*.test-helper.ts` benennen, damit sie automatisch erfasst sind.
+
 ## Aufteilung der GitHub-Pakettests
 
 Die fünf KI-Shards, Server, Web und der restliche Workspace laufen in
