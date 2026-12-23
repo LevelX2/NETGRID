@@ -5,6 +5,7 @@ import {
   type PlayerView,
 } from "../../lib/presented-player-view";
 
+import { actionPresentationText } from "../../i18n/action-presentation";
 import { catalogSetDetailLabel } from "../catalog/catalog-model";
 import { localCardImageUrl } from "./card-image-service";
 import { visibleKnownCardRulesText } from "../../app/card-text-source";
@@ -296,6 +297,48 @@ export function strengthModifierBadgeValue(
   }
   const modifier = Math.trunc(card.strengthModifier);
   return modifier === 0 ? null : modifier;
+}
+
+/** Uses the displayed engine strength, including the current encounter quote. */
+export function strengthModifierTooltipText(
+  card: DisplayVisibleCard,
+  amount: number,
+  locale: unknown,
+): string {
+  if (typeof card.strength !== "number" || !Number.isFinite(card.strength)) {
+    throw new Error("strength_modifier_tooltip_strength_missing");
+  }
+  const parts = [
+    actionPresentationText(locale, "tooltipStrengthModifier", {
+      strength: card.strength,
+      amount: signedStrengthModifier(amount),
+    }),
+  ];
+  if (typeof card.printedStrength === "number") {
+    parts.push(
+      actionPresentationText(locale, "tooltipPrintedStrength", {
+        strength: card.printedStrength,
+      }),
+    );
+  }
+  if ((card.strengthDebt ?? 0) > 0) {
+    parts.push(
+      actionPresentationText(locale, "tooltipStrengthDebt", {
+        amount: card.strengthDebt!,
+      }),
+    );
+  }
+  if (
+    card.strengthAfterEncounter !== undefined &&
+    card.strengthAfterEncounter !== card.strength
+  ) {
+    parts.push(
+      actionPresentationText(locale, "tooltipStrengthAfterEncounter", {
+        strength: card.strengthAfterEncounter,
+      }),
+    );
+  }
+  return parts.join(" ");
 }
 
 export function signedStrengthModifier(amount: number): string {

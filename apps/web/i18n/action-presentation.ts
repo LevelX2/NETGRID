@@ -460,7 +460,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipTraceCredits:
     "Trace credits: {amount}. Hacker Tracker Central gains one after each trace attempt. Each credit spent from here adds 1 to both the trace value and the trace limit.",
   tooltipStrain:
-    "Wear counters: {amount}. Each counter reduces this card's strength by 1, to a minimum of 0. Repair removes wear counters as specified on the card.",
+    "Wear counters: {amount}. Each counter reduces this card's strength by 1. Wear alone cannot reduce strength below 0. All wear counters still apply to later strength increases, including counters beyond that minimum. Repair removes wear counters as specified on the card.",
+  tooltipStrengthModifier:
+    "Current strength: {strength}. Change from the printed value: {amount} (already included).",
+  tooltipPrintedStrength: "Printed strength: {strength}.",
+  tooltipStrengthDebt:
+    "Excess wear still to offset: {amount} strength points. This penalty still applies to strength increases.",
+  tooltipStrengthAfterEncounter: "After this encounter: strength {strength}.",
   badgeEncounterStrength: "{amount} this encounter",
   tooltipEncounterStrength:
     "Temporary strength modifier: {amount} for this encounter. Already included in the current strength; ends when this encounter ends.",
@@ -1707,7 +1713,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipTraceCredits:
     "Trace-Credits auf der Hacker-Ortungszentrale: {amount}. Nach jedem Trace-Versuch kommt ein Credit hinzu. Jeder hier ausgegebene Credit erhöht den Trace-Wert und das Trace-Limit um je 1.",
   tooltipStrain:
-    "{amount} Verschleißmarker. Jeder Marker senkt die Stärke dieser Karte um 1. Durch Verschleiß sinkt sie nie unter 0. Eine Reparatur entfernt Marker gemäß Kartentext.",
+    "{amount} Verschleißmarker. Jeder Marker senkt die Stärke dieser Karte um 1. Durch Verschleiß allein sinkt sie nie unter 0. Bei Stärkeerhöhungen werden weiterhin alle Verschleißmarker angerechnet, auch die über diese Untergrenze hinaus. Eine Reparatur entfernt Marker gemäß Kartentext.",
+  tooltipStrengthModifier:
+    "Aktuelle Stärke: {strength}. Änderung gegenüber dem gedruckten Wert: {amount} (bereits eingerechnet).",
+  tooltipPrintedStrength: "Gedruckte Stärke: {strength}.",
+  tooltipStrengthDebt:
+    "Noch auszugleichender Verschleiß: {amount} Stärkepunkte. Dieser Abzug wird bei Stärkeerhöhungen weiterhin angerechnet.",
+  tooltipStrengthAfterEncounter: "Nach dieser Begegnung: Stärke {strength}.",
   badgeEncounterStrength: "{amount} diese Begegnung",
   tooltipEncounterStrength:
     "Temporärer Stärkemodifikator: {amount} für diese Begegnung. In der aktuellen Stärke bereits enthalten; endet mit dieser Begegnung.",
@@ -2986,7 +2998,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   tooltipTraceCredits:
     "Crédits de traque : {amount}. Centrale de traque des pirates gagne un crédit après chaque tentative de traque. Chaque crédit dépensé ici augmente de 1 la valeur et la limite de traque.",
   tooltipStrain:
-    "Pions Tension : {amount}. Chaque pion réduit de 1 la force de cette carte, jusqu’à un minimum de 0. La réparation retire les pions Tension selon le texte de la carte.",
+    "Pions Tension : {amount}. Chaque pion réduit de 1 la force de cette carte. La tension seule ne peut pas réduire la force en dessous de 0. Tous les pions Tension restent pris en compte lors des augmentations de force, même ceux au-delà de cette limite. La réparation retire les pions Tension selon le texte de la carte.",
+  tooltipStrengthModifier:
+    "Force actuelle : {strength}. Variation par rapport à la valeur imprimée : {amount} (déjà incluse).",
+  tooltipPrintedStrength: "Force imprimée : {strength}.",
+  tooltipStrengthDebt:
+    "Tension excédentaire restant à compenser : {amount} points de force. Cette pénalité reste prise en compte lors des augmentations de force.",
+  tooltipStrengthAfterEncounter: "Après cette rencontre : force {strength}.",
   badgeEncounterStrength: "{amount} cette rencontre",
   tooltipEncounterStrength:
     "Modificateur temporaire de force : {amount} pour cette rencontre. Déjà inclus dans la force actuelle ; prend fin avec cette rencontre.",
