@@ -243,19 +243,29 @@ export function EncounterStrengthBadge({
   );
 }
 
-export function StrengthModifierBadge({ amount }: { amount: number }) {
+export function StrengthModifierBadge({
+  amount,
+  tooltip,
+  onHelpTooltipVisibilityChange,
+}: {
+  amount: number;
+  tooltip: string;
+  onHelpTooltipVisibilityChange(visible: boolean): void;
+}) {
   const t = useTranslations("Cards");
   const label = t("strengthModifier", {
     value: signedStrengthModifier(amount),
   });
   return (
-    <span
+    <CounterHelpTooltipTrigger
       className="strengthBoostBadge"
-      aria-hidden="true"
+      ariaLabel={tooltip}
       data-testid="strength-modifier-badge"
+      tooltip={tooltip}
+      onVisibilityChange={onHelpTooltipVisibilityChange}
     >
       {label}
-    </span>
+    </CounterHelpTooltipTrigger>
   );
 }
 

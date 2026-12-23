@@ -305,10 +305,21 @@ der Engine und erscheinen als einzelne orange Marker neben den Stärkebadges.
 Bis fünf Marker sind einzeln sichtbar; größere Mengen zeigen die genaue Zahl
 mit einem Markersymbol. Der lokalisierte Tooltip erklärt −1 Stärke je Marker,
 die Stärkeuntergrenze und Reparatur gemäß Kartentext. Markerzahl und effektiver
-Stärkeabzug bleiben getrennt, da die Stärke bei null begrenzt ist. Reparatur
-aktualisiert die Anzeige über die normale Spieleransicht. Die Regression
+Stärkeabzug bleiben getrennt, da die Stärke bei null begrenzt ist. Der
+Verschleiß-Tooltip erklärt für ICE und ICE-Brecher, dass alle Marker bei
+späteren Stärkeerhöhungen weiterhin zählen, auch über die Untergrenze hinaus.
+Das bestehende relative Stärke-Badge hat einen bedienbaren Tooltip mit
+aktueller Stärke, Änderung gegenüber dem gedruckten Wert und, soweit
+vorhanden, gedruckter Stärke, dem von der Engine ausgewiesenen überschüssigen
+Verschleiß und der Stärke nach der Begegnung. Negative Gesamtstärken durch
+andere Abzüge bleiben unverändert sichtbar. Dafür entstehen keine neuen
+Badges; der Tooltip unterdrückt während seiner Anzeige den Karten-Tooltip.
+Reparatur aktualisiert die Anzeige über die normale Spieleransicht. Die Regression
 `features/cards/ice-strain-display.test.tsx` prüft die native Spundwand-Folge,
 Reparatur, verdeckte Karten und DE/EN/FR aus beiden Spielersichten.
+`features/cards/strength-modifier-tooltip.test.tsx` prüft die tatsächlichen
+Pumpfolgen bei überschüssigem Prometheus-Verschleiß, relative ICE-Abzüge und
+echte negative Brecherstärke in denselben Sprachen und Ansichten.
 
 Der getrennte Wert `VisibleCard.encounterStrengthModifier` projiziert den
 aktuellen, vom Engineowner gebundenen ICE-Begegnungsbonus. `CardView` zeigt
