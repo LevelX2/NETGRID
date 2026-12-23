@@ -38,6 +38,11 @@ import {
 
 export const DEFAULT_ACCOUNT_DECK_LIMIT = 50;
 
+// The card pool is fixed for the lifetime of the process. Building it is
+// expensive, so every deck validation shares this one index.
+const runtimeCardsById =
+  createRuntimeCardsById() as DeckValidationContext["cardsById"];
+
 export type AccountDeckDraftInput = {
   name: string;
   side: DeckSide;
@@ -363,6 +368,7 @@ export class AccountDeckService {
   private readonly limit: number;
   private readonly now: () => string;
   private readonly standards: StandardDeckCatalogEntry[];
+  private standardCatalogBody?: string;
 
   constructor(
     private readonly storage: AccountDeckStorage,
@@ -418,6 +424,21 @@ export class AccountDeckService {
       ),
       `standard_${standard.standardDeckId}_${standard.version}`,
     );
+  }
+
+  // Standards never change while the server runs. The serialized public
+  // response is therefore built once and reused for every request.
+  standardCatalogJson(): string {
+    this.standardCatalogBody ??= JSON.stringify({
+      catalog: {
+        schemaVersion: "netgrid-standard-deck-catalog-v1",
+        decks: this.standards,
+        snapshots: this.standards.map((standard) =>
+          this.standardSnapshot(standard.standardDeckId),
+        ),
+      },
+    });
+    return this.standardCatalogBody;
   }
 
   async list(ownerAccountId: string): Promise<AccountDeckList> {
@@ -646,7 +667,7 @@ function validationContext(
     );
   if (!profile) throw new AccountDeckError("account_deck_input_invalid");
   return {
-    cardsById: createRuntimeCardsById() as DeckValidationContext["cardsById"],
+    cardsById: runtimeCardsById,
     profile,
   };
 }
