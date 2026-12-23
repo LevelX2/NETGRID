@@ -14152,101 +14152,125 @@
     },
     {
       "standardDeckId": "standard_runner_schlagzeilenjaeger",
-      "sourceDeckVersion": "1.0.0",
-      "sourceDeckHash": "standard-deck:a3508fcf",
-      "sourceAnalysisHash": "deck-analysis:c1b5d897",
-      "sourceAnalysisInputHash": "deck-analysis-input:a2647818",
-      "reviewedAt": "2026-12-17",
+      "sourceDeckVersion": "1.1.0",
+      "sourceDeckHash": "standard-deck:54ca6206",
+      "sourceAnalysisHash": "deck-analysis:bf2e29ca",
+      "sourceAnalysisInputHash": "deck-analysis-input:e1293b4b",
+      "reviewedAt": "2026-12-23",
       "analysis": {
-        "primaryStrategyIds": [
-          "runner.rig_first"
-        ],
+        "primaryStrategyIds": ["runner.rig_first"],
         "secondaryStrategyIds": [],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
         "de": {
-          "summary": "Rekrutiere passend zum nächsten Zugriff.",
-          "deckIdea": "Rekrutiere passend zum nächsten Zugriff. Hole Techs für F&E oder Cops für HQ, installiere sie und spiele Teamwork als Geldquelle. Wähle anschließend den zu den installierten Crewrollen passenden Hit.",
+          "summary": "Baue eine leise Brecherbasis und rekrutiere die Crew für deinen nächsten Hit.",
+          "deckIdea": "Umleiter und Ablenkung machen deine Runs mit Tarnungscredits bezahlbar. Amateurhack spart vor dem entscheidenden Hit Stärkezahlungen. Suche mit Gerüchte von der Straße Techs für F&E, Cops für HQ und einen Solo für kostenlose Trashes. Installiere die Crew, nutze Teamarbeit und greife die günstigere Zentrale mit dem passenden Hit an.",
           "gamePlan": {
-            "opening": "Öffne mit günstigen Brechern, Charity Work und idealerweise Word on the Street. Suche nicht blind die teuersten Crewmitglieder.",
-            "midgame": "Hole Techs für F&E oder Cops für HQ, installiere sie und spiele Teamwork als Geldquelle. Wähle anschließend den zu den installierten Crewrollen passenden Hit.",
-            "endgame": "Greife dort an, wo der nächste zusätzliche Zugriff bezahlbar ist. Mit Solo-Druck können lästige Nodes und Upgrades aus dem Weg."
+            "opening": "Beginne mit Wohltätigkeitsarbeit, einer Ablenkung und einem passenden Brecher. AutoCyph und AutoPing überbrücken den Aufbau mit normalen Credits; ihr Installationsrun ist Pflicht. Icepick überwindet eine einzelne Subroutine bis ICE-Stärke 5 und kehrt danach auf die Hand zurück. Umleiter braucht Tarnungscredits. Suche zuerst bezahlbare Crew: Lylewood, Chuck Lie, Derek oder Poppy.",
+            "midgame": "Das Kernrig aus einem Umleiter und drei Ablenkungen benötigt 4 MU. Jede Ablenkung startet mit 2 Credits und erhält zu jedem Runbeginn einen weiteren; ungenutzte Credits bleiben liegen. Lade sie an günstigen Runzielen auf. Spiele Amateurhack möglichst direkt vor dem wichtigen Hit und nutze Teamarbeit nach der Crewinstallation.",
+            "endgame": "Wähle HQ mit installierten Cops oder F&E mit installierten Techs. Ein Solo erlaubt zusätzlich einen kostenlosen Trash im Zugriff. Poppy belohnt getrashte Nodes und Upgrades; Derek verbilligt gewöhnliche Trashes. Sev Lotrim kann einen verbrauchten Hit oder Amateurhack erneut spielen, wenn die betreffende Karte oben in der Ablage liegt. Spare Tarnungscredits für alle ICE-Schichten und wechsle bei zu hohen Kosten die Zentrale."
           },
           "keyCards": [
             {
-              "cardId": 1213,
-              "title": "Word on the Street",
-              "role": "Sucht die für das nächste Ziel passende Cyberpunk-Crew."
+              "cardId": 1192,
+              "title": "Redirector",
+              "role": "Universeller Brecher für Code Gates, Walls und Sentries; sowohl Stärke als auch Brechen benötigen Tarnungscredits."
             },
             {
-              "cardId": 1211,
-              "title": "Teamwork",
-              "role": "Macht mehrere installierte Cyberpunks zu sofortiger Wirtschaft."
+              "cardId": 1188,
+              "title": "Misdirection",
+              "role": "Drei Exemplare versorgen Umleiter und die unauffälligen Spezialbrecher. Pro installiertem Exemplar wächst der Vorrat bei jedem Run um einen Credit."
+            },
+            {
+              "cardId": 1195,
+              "title": "Amateur Hack",
+              "role": "Gibt einem Brecher für 4 Credits zunächst +3 Stärke ohne MU-Verbrauch. Nach jedem Run verfällt genau ein Hackmarker."
+            },
+            {
+              "cardId": 1213,
+              "title": "Word on the Street",
+              "role": "Sucht bis zu drei Cyberpunk-Ressourcen passend zu Geldbeutel und nächstem Zugriff."
             },
             {
               "cardId": 1205,
               "title": "Hit on R&D",
-              "role": "Tech erweitert den Zugriff; Solo kann einen Trash bezahlen."
+              "role": "Jeder installierte Tech erweitert den Zugriff auf F&E; Solos erlauben kostenlose Trashes."
             },
             {
               "cardId": 1204,
               "title": "Hit on HQ",
-              "role": "Cops erweitern den HQ-Zugriff."
-            },
-            {
-              "cardId": 1296,
-              "title": "Lylewood, Private Operator",
-              "role": "Ein echter Cyberpunk-Tech für den zusätzlichen Zugriff auf F&E."
+              "role": "Jeder installierte Cop erweitert den HQ-Zugriff; Solos erlauben kostenlose Trashes."
             }
           ],
           "pilotingTips": [
-            "Teamwork zählt installierte Ressourcen, nicht die Karten auf der Hand. Beginne keinen teuren Hit nur wegen vieler Crewmitglieder."
+            "Eine Ablenkung bietet bei deinem ersten Run mit ihr 3 Credits. Gegen ein ICE mit Stärke 4 und einer Wall-Subroutine braucht Umleiter ohne Bonus 5. Mit frischem Amateurhack sind es nur 2. Normale Credits ersetzen keine fehlenden Tarnungscredits.",
+            "Zwei Ablenkungen und Umleiter belegen erst 3 MU. Ergänze einen Spezialbrecher nach Bedarf. AutoCyph und AutoPing können normale Credits und Ablenkung nutzen; ein zweiter Umleiter erweitert deine Typabdeckung nicht.",
+            "Adaptek 2100 gibt dauerhaft +1 MU. Ein WuTech-Speicherprototyp gibt +2 MU und einen Installationscredit; verlässt ein Programm oder eine Hardwarekarte das Spiel, fallen alle installierten WuTech-Prototypen aus. Plane das Rig dann auf 4 MU beziehungsweise 5 mit Adaptek.",
+            "Amateurhack zählt nach jedem Run herunter, auch nach einem abgebrochenen. Sammle Tarnungscredits vor dem Hack und verwende die stärkste Phase für einen vorbereiteten Hit.",
+            "Verschlüsselungsalgorithmus bleibt ein Stärke-2-Code-Gate-Brecher mit Linkhilfe. Nutze ihn als gezielte Alternative, statt alle Brecher gleichzeitig zu installieren.",
+            "Icepick kostet bei der Installation nichts und gibt dir einen Credit; sein Bruch kostet einen Credit. Er ist eine günstige Reserve gegen eine einzelne Subroutine, kein dauerhafter Brecher. Seine Rückkehr lässt WuTech ausfallen. Mit Umleiter, drei Ablenkungen und Adaptek sinkt der Speicherbedarf dabei wieder auf 4 von 5 MU; ein zusätzlicher Verschlüsselungsalgorithmus passt ebenfalls noch.",
+            "Tokio-Chiba liefert drei Karten für eine Aktion. Es ersetzt beim Installieren den europäischen Schauplatz und umgekehrt. Danshi- und EBM-Lizenz schließen einander ebenfalls aus; wähle Tagschutz oder Hardwarerückholung nach Bedarf."
           ],
           "weaknesses": [
-            "Tags machen die Crew angreifbar; weiche gegen ein sehr teures Zentralfort auf das andere aus."
+            "Ohne gezogene Ablenkung bleibt Umleiter unbenutzbar. AutoCyph, AutoPing und Verschlüsselungsalgorithmus überbrücken Code Gates und Sentries; Icepick beantwortet nur eine Subroutine pro Installation bei höchstens ICE-Stärke 5. Für mehrere starke ICE-Schichten brauchst du weiterhin ein finanziertes Tarnungsrig.",
+            "Die Crew braucht Aktionen und Credits zum Aufbau und ist durch Tags angreifbar. Nicht zuerst alle teuren Crewmitglieder installieren; halte Geld für den Hit und das Entfernen von Tags bereit.",
+            "WuTech-Speicher ist verletzlich und Amateurhack verliert nach jedem Run Stärke. Das Deck muss Runziele, Speicherausbau und den Zeitpunkt seines großen Zugriffs bewusst wählen."
           ]
         },
         "en": {
-          "summary": "Recruit for your next access target.",
-          "deckIdea": "Recruit for your next access target. Find Techs for R&D or Cops for HQ, install them and play Teamwork for money. Then choose the Hit that matches the installed roles.",
+          "summary": "Build a quiet breaker rig and recruit the crew for your next Hit.",
+          "deckIdea": "Redirector and Misdirection fund your runs with Stealth credits. Amateur Hack saves strength payments before a decisive Hit. Use Word on the Street to find Techs for R&D, Cops for HQ and a Solo for free trashes. Install the crew, play Teamwork and attack the cheaper central with the matching Hit.",
           "gamePlan": {
-            "opening": "Open with cheap breakers, Charity Work and ideally Word on the Street. Do not automatically fetch the most expensive crew.",
-            "midgame": "Find Techs for R&D or Cops for HQ, install them and play Teamwork for money. Then choose the Hit that matches the installed roles.",
-            "endgame": "Attack where the next access is affordable. Solo pressure can clear troublesome nodes and upgrades."
+            "opening": "Start with Charity Work, a Misdirection and a suitable breaker. AutoCyph and AutoPing bridge the setup with regular credits; their installation run is mandatory. Icepick handles one subroutine on ICE up to strength 5, then returns to your hand. Redirector needs Stealth credits. Recruit affordable crew first: Lylewood, Chuck Lie, Derek or Poppy.",
+            "midgame": "One Redirector and three Misdirections use 4 MU. Each Misdirection starts with 2 credits and gains another at the start of every run; unspent credits remain. Build reserves at inexpensive run targets. Play Amateur Hack just before the important Hit and use Teamwork after installing your crew.",
+            "endgame": "Choose HQ with installed Cops or R&D with installed Techs. Each Solo also permits a free trash during access. Poppy rewards trashed nodes and upgrades; Derek discounts ordinary trashes. Sev Lotrim can reuse a spent Hit or Amateur Hack when it is the top card of your trash. Budget Stealth credits for every ICE layer and switch centrals when the price is too high."
           },
           "keyCards": [
             {
-              "cardId": 1213,
-              "title": "Word on the Street",
-              "role": "Finds the Cyberpunk crew for your next target."
+              "cardId": 1192,
+              "title": "Redirector",
+              "role": "Covers code gates, walls and sentries; both strength increases and breaking require Stealth credits."
             },
             {
-              "cardId": 1211,
-              "title": "Teamwork",
-              "role": "Turns installed Cyberpunks into immediate economy."
+              "cardId": 1188,
+              "title": "Misdirection",
+              "role": "Three copies fund Redirector and the quiet specialist breakers. Every installed copy adds a credit to its reserve at each run start."
+            },
+            {
+              "cardId": 1195,
+              "title": "Amateur Hack",
+              "role": "For 4 credits, initially gives a breaker +3 strength without using MU. Exactly one hack counter decays after each run."
+            },
+            {
+              "cardId": 1213,
+              "title": "Word on the Street",
+              "role": "Finds up to three Cyberpunk resources that fit your budget and next access target."
             },
             {
               "cardId": 1205,
               "title": "Hit on R&D",
-              "role": "Tech expands access; Solo can fund a trash."
+              "role": "Every installed Tech expands R&D access; Solos permit free trashes."
             },
             {
               "cardId": 1204,
               "title": "Hit on HQ",
-              "role": "Cops increase HQ access."
-            },
-            {
-              "cardId": 1296,
-              "title": "Lylewood, Private Operator",
-              "role": "An actual Cyberpunk Tech for the extra R&D access."
+              "role": "Every installed Cop expands HQ access; Solos permit free trashes."
             }
           ],
           "pilotingTips": [
-            "Teamwork counts installed resources, not cards in hand. Do not launch an expensive Hit merely because the crew is large."
+            "A Misdirection provides 3 credits on your first run with it. Redirector needs 5 to pass strength-4 ICE with one wall subroutine without a bonus. A fresh Amateur Hack cuts that to 2. Regular credits cannot replace missing Stealth credits.",
+            "Two Misdirections and Redirector use only 3 MU. Add a specialist as needed. AutoCyph and AutoPing can use regular credits and Misdirection; a second Redirector does not expand type coverage.",
+            "Adaptek 2100 provides a lasting +1 MU. A WuTech Memory Prototype provides +2 MU and a credit on installation; whenever any program or hardware leaves play, all installed WuTech prototypes are trashed. Plan the remaining rig around 4 MU, or 5 with Adaptek.",
+            "Amateur Hack decays after every run, including an aborted one. Build your Stealth reserve before playing it and use the strongest phase for a prepared Hit.",
+            "Encryption Algorithm remains a strength-2 code gate breaker with link support. Treat it as a specific alternative rather than installing every breaker together.",
+            "Icepick installs for free and grants a credit; its break costs a credit. It is an inexpensive reserve against a single subroutine, not a lasting breaker. Its return trashes WuTech. With Redirector, three Misdirections and Adaptek, memory use falls back to 4 of 5 MU; an additional Encryption Algorithm still fits.",
+            "Tokyo-Chiba draws three cards for one action. Installing it replaces The EuroTheater, and vice versa. Danshi and EBM Licenses also exclude each other; choose tag removal or hardware recovery as needed."
           ],
           "weaknesses": [
-            "Tags leave your crew exposed; pivot from a heavily taxed central to the other."
+            "Redirector is unusable until you draw Misdirection. AutoCyph, AutoPing and Encryption Algorithm bridge code gates and sentries; Icepick handles only one subroutine per installation on ICE of strength 5 or less. Several strong ICE layers still require a funded Stealth rig.",
+            "The crew takes actions and credits to establish and is vulnerable to tags. Do not start by installing every expensive crew member; reserve money for the Hit and tag removal.",
+            "WuTech memory is fragile and Amateur Hack loses strength after each run. You must choose run targets, memory expansion and the timing of your big access carefully."
           ]
         }
       }

@@ -9,7 +9,7 @@ Alle Decks haben 45 Karten und nutzen Revised Constructed. Die Identität zählt
 | CM | Tresor unter Spannung | Korp | 25 | 3 | 7 | 84,4 % | 20 |
 | CM | Signal unter Beobachtung | Korp | 26 | 2 | 7 | 84,4 % | 18 |
 | RIP | Prototyp im Dauerlauf | Runner | 27 | 3 | 0 | 100,0 % | – |
-| RIP | Schlagzeilenjäger | Runner | 26 | 3 | 0 | 100,0 % | – |
+| RIP | Schlagzeilenjäger | Runner | 29 | 3 | 0 | 100,0 % | – |
 | RIP | Musterlabor | Korp | 28 | 3 | 0 | 100,0 % | 23 |
 | RIP | Netzpolizei Nachtschicht | Korp | 28 | 3 | 2 | 95,6 % | 21 |
 
@@ -52,9 +52,47 @@ Mach ungerezztes ICE zum Zeitfenster. Installiere Insidious Bug. Passiere ein un
 
 ### Schlagzeilenjäger
 
-Rekrutiere passend zum nächsten Zugriff. Hole Techs für F&E oder Cops für HQ, installiere sie und spiele Teamwork als Geldquelle. Wähle anschließend den zu den installierten Crewrollen passenden Hit. Tags machen die Crew angreifbar; weiche gegen ein sehr teures Zentralfort auf das andere aus.
+Version `1.1.0` verbindet die Cyberpunk-Crew mit einem finanzierten Tarnungsrig.
+Drei Ablenkungen versorgen zwei Umleiter; zwei Amateurhacks geben einem Brecher
+zunächst +3 Stärke ohne zusätzlichen MU-Verbrauch. Jede Ablenkung beginnt mit
+zwei Credits und sammelt zu jedem Runbeginn einen weiteren. Amateurhack erst
+vor dem entscheidenden Hit spielen, weil nach jedem Run ein Hackmarker verfällt.
+Eine Ablenkung allein reicht gegen mehrere starke ICE-Schichten oft nicht.
+AutoCyph und AutoPing bleiben je einmal als Spezialbrecher für normale Credits,
+Verschlüsselungsalgorithmus als Stärke-2-Code-Gate-Brecher mit Linkhilfe.
+Ein Icepick-Prototyp beantwortet auch ohne Tarnungscredits eine einzelne
+Subroutine eines ICE bis Stärke 5 und kehrt danach auf die Hand zurück. Er
+kostet bei der Installation nichts, gibt einen Credit und zahlt einen für den
+Bruch. Mehrere Subroutinen oder stärkere ICE verlangen den eigentlichen Rigplan.
+AutoGrynd gehört wegen seines Tarnungscredit-Verlusts nicht zu diesem Rig; er
+bleibt im anderen RIP-Runnerdeck vertreten. Alle übrigen bisherigen Kartentitel
+haben weiterhin einen Platz in Schlagzeilenjäger.
 
-- **Schlüsselkarten:** Word on the Street, Teamwork, Hit on R&D, Hit on HQ.
+Ein Umleiter und drei Ablenkungen belegen die normalen **4 MU**. Adaptek 2100
+stellt dauerhaft einen weiteren MU bereit. Ein WuTech-Speicherprototyp
+bietet +2 MU und einen Credit bei der Installation, ist aber verletzlich:
+Sobald ein Programm oder eine Hardwarekarte das Spiel verlässt, fällt WuTech aus.
+Das gilt auch bei der Rückkehr von Icepick. Das Kernrig plus Icepick braucht
+5 MU; nach dessen Rückkehr bleiben 4 MU übrig, die Adaptek allein trägt.
+Spezialbrecher gezielt ergänzen und das Rig für den
+möglichen Rückfall auf 4 beziehungsweise 5 MU mit Adaptek planen. Zweite
+Brecherkopien dienen als Zieh- und Ersatzreserve, nicht als Pflichtinstallation.
+
+Der Crew-/Hit-Schwerpunkt bleibt mit drei Gerüchten von der Straße, drei
+Teamarbeiten, drei Schlägen gegen F&E, zwei Schlägen gegen das HQ und
+13 Cyberpunk-Ressourcen erhalten. Suche zunächst bezahlbare Techs, Cops und
+Solos für den nächsten Zugriff statt die teuersten Crewmitglieder. Poppy und
+Derek unterstützen den Trashplan; Sev Lotrim kann den obersten Hit oder
+Amateurhack aus der Ablage erneut spielen. Tokio-Chiba sorgt für Nachschub.
+Tags bedrohen die Crew; die Danshi-Lizenz konkurriert mit der EBM-Lizenz um
+den einzigen Lizenzplatz.
+
+Die Anleitung bleibt auf `observe`: Der native Einsatz des Tarnungsrigs und
+Icepicks Rückkehr mit anschließendem WuTech-Ausfall sind geprüft. Die
+Tarnungs- und Hit-Kombination wird von der aktuellen KI in den vorliegenden
+Kontrollpartien noch nicht aufgebaut; eine höhere Siegquote ist nicht belegt.
+
+- **Schlüsselkarten:** Umleiter, Ablenkung, Amateurhack, Gerüchte von der Straße, Teamarbeit, Schlag gegen F&E, Schlag gegen das HQ.
 - **Fremdkarten:** keine.
 
 ### Musterlabor
@@ -76,7 +114,7 @@ Nutze Tags als Druck, nicht als einzige Siegschiene. Werte Net Matrix Technology
 Die Quoten zählen unterschiedliche Originalkarten pro Set, nicht Kopien oder Format-Identitäten.
 
 - **Chrysalid Matrix:** 68/74 (91,9 %); Runner 35/37 (94,6 %), Korp 33/37 (89,2 %). Überschneidung in Setkarten: Runner 9, Korp 11.
-- **Repeat Intrusion Patterns:** 100/154 (64,9 %); Runner 47/77 (61,0 %), Korp 53/77 (68,8 %). Überschneidung in Setkarten: Runner 6, Korp 2.
+- **Repeat Intrusion Patterns:** 100/154 (64,9 %); Runner 47/77 (61,0 %), Korp 53/77 (68,8 %). Überschneidung in Setkarten: Runner 9, Korp 2.
 
 Nicht eingeplant sind unter anderem die CM-Agenda-suchende Notfalllinie mit zusätzlichem Handlimitabbau als eigener Schwerpunkt und RIPs WNS License: Eine auf schlechte Publicity zugeschnittene alternative Siegbedingung würde man als eigenes Konzept bauen; die normalen Agenda-Zugriffe dieser Runner wären mit der Lizenz allein nicht mehr der Siegweg. CM-Critical Path Maintenance bleibt als Agenda im Pool, ist aber keine Grundlage der Öffnung. Gemeinsame Brecher, billiges ICE und Startwirtschaft bleiben dort doppelt vertreten, wo sie den Grundplan tragen.
 
