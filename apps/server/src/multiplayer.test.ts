@@ -18107,7 +18107,7 @@ function choiceRequest(state: GameState, side: Side): ChoiceRequest {
   return {
     choiceId: `choice_v093_${side}`,
     side,
-    source: "server_v093_choice",
+    source: "setup.mulligan",
     prompt: "Runner private prompt",
     kind: "select_option",
     options: [{ id: "keep", label: "Runner private option" }],
