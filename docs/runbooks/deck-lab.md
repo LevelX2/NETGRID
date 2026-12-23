@@ -59,12 +59,24 @@ der Steuerbefehl bezog sich auf eine inzwischen ersetzte Ablage.
 Ein schon laufender Dispatcher lädt neuen Steuerungscode nicht nach.
 Bei einem Versionswechsel deshalb zuerst IDs und Zustände der wartenden
 Serien sichern und ausschließlich die ausführbaren, unbegonnenen Serien
-pausieren. Die laufende Etappe unverändert zu Ende laufen lassen. Sobald
-der alte Dispatcher beendet ist (`dispatcherActive: false`), nur die für
-diesen Wechsel pausierten Serien wieder freigeben. `resume` beziehungsweise
-`wake` startet dann die neue Fassung. Bewusste ältere Pausen und Sperren
-erhalten; keine laufende Partie für den Wechsel abbrechen.
+pausieren. Ohne andere Freigabe die laufende Etappe zu Ende laufen lassen.
+Für den am 23.12.2026 ausdrücklich priorisierten Wechsel auf möglichst neue
+Patches hat Lui stattdessen freigegeben: die aktuelle Partie unverändert
+beenden, danach die begonnene alte Serie über `pause` bewusst parken und
+frische Serien bevorzugen. Eingaben, Simulator, erfolgreiche Ergebnisse und
+offene Reststarts der alten Serie bleiben erhalten. Diese Parkpause gehört
+nicht zu den anschließend aufzuhebenden Wechselpausen; keine automatische
+Wiederaufnahme oder Wiederholung alter Erfolge.
 
+Sobald der alte Dispatcher beendet ist (`dispatcherActive: false`), nur die
+für diesen Wechsel pausierten unbegonnenen Serien wieder freigeben.
+`resume` beziehungsweise `wake` startet dann die neue Fassung. Bewusste
+andere Pausen und Sperren erhalten; keine laufende Partie abbrechen.
+Die Aktivierung an der ersten frischen Plan-/Simulatorbindung und einer
+regulären Messung prüfen, erst danach den ausführbaren Vorrat neu berechnen
+und ergänzen. Eine bewusst geparkte Teilserie zählt nicht zum Vorrat;
+ihre vollständigen vorhandenen Messungen und noch ausstehende Wertung im
+Betreuungsbericht getrennt von fehlenden Messbelegen festhalten.
 
 Vollständig unbegonnene ältere Pläne erhalten beim Neuaufbau die aktuelle
 seedfreie Match-ID-Fassung 2. Die alten IDs wurden noch für keinen Versuch
