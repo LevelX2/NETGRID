@@ -182,7 +182,8 @@ export function resolveCorpShuffleRunnerGripAfterSuccessfulRunChoice(
       hiddenZoneBarrier: true,
     };
   }
-  host.access.startAccessFromSuccessfulRun(legalAction);
+  if (runnerDrawIsUnresolved(host.state)) run.accessAwaitsRunnerDraw = true;
+  else host.access.startAccessFromSuccessfulRun(legalAction);
   return {
     handled: true,
     sourceCardId: sourceId,
@@ -190,6 +191,34 @@ export function resolveCorpShuffleRunnerGripAfterSuccessfulRunChoice(
     stateChanged: true,
     ...resolvedPayloadFor(legalAction),
   };
+}
+
+function runnerDrawIsUnresolved(state: GameState): boolean {
+  return Boolean(
+    state.pendingChoice ||
+    state.runnerDrawSequence ||
+    state.pendingAddTagContinuation ||
+    state.imminentEvent ||
+    state.eventModificationWindow ||
+    state.replacementWindow ||
+    state.tagAvoidanceDrawFrames?.length,
+  );
+}
+
+/** Starts the access that a successful-run effect held back for its draw. */
+export function resumeAccessAfterRunnerDraw(
+  state: GameState,
+  startAccess: () => void,
+): void {
+  const run = state.run;
+  if (
+    !run?.accessAwaitsRunnerDraw ||
+    state.winner ||
+    runnerDrawIsUnresolved(state)
+  )
+    return;
+  delete run.accessAwaitsRunnerDraw;
+  startAccess();
 }
 
 export function applySuccessfulRunExtraRunFollowup(

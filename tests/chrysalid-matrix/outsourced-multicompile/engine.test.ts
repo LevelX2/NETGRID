@@ -269,3 +269,23 @@ it("commits neither a fictitious rez nor future guessed Doom rolls and re-quotes
   });
   assertReplay(f.state, result);
 });
+
+it("rezzes copies with a variable price for exactly the planned cost", () => {
+  const f = setupMulticompile(10, "variable", 2, 1019);
+  let state = playMulticompile(f.state, f.source);
+  const paid = state.corp.credits;
+  const option = state.pendingChoice!.options.find(
+    (o) =>
+      o.value === f.copies[0] &&
+      o.metadata?.targetServerId === "hq" &&
+      o.metadata.creditCost === 3,
+  );
+  state = choose(state, option!.id);
+  const done = choose(state, "commit");
+  expect(done.corp.credits).toBe(paid - 3);
+  expect(done.cardInstances[f.copies[0]!]).toMatchObject({
+    rezzed: true,
+    counters: { deus: 3 },
+  });
+  assertReplay(f.state, done);
+});
