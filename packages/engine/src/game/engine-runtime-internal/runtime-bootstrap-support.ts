@@ -21,6 +21,7 @@ import { spendCredits } from "../state/economy-mutation";
 import {
   cardCounter,
   ensureCorpTurnFlags,
+  setCardCounter,
   spendCardCounter,
 } from "../state/turn-flags-counters";
 import { moveCard } from "../state/move-card";
@@ -282,12 +283,16 @@ export function scoreInstalledRunnerProgramAsAgenda(
       "Die Quelle ist kein als Runner-Programm installiertes Agenda-Programm.",
     );
   const memoryCost = Math.max(0, Math.floor(installedProgram.memoryCost ?? 0));
+  // Bonus points belong to the agenda's score value, not to its installation.
+  const bonusAgendaPoints = instance.counters?.agenda ?? 0;
   moveCard(
     state,
     sourceCardId,
     { side: "runner", zone: "scoreArea" },
     { faceup: true, rezzed: true, controller: "runner" },
   );
+  if (bonusAgendaPoints > 0)
+    setCardCounter(state, sourceCardId, "agenda", bonusAgendaPoints);
   state.runner.memoryUsed = Math.max(0, state.runner.memoryUsed - memoryCost);
   applyRunnerScoreLicense(state, sourceCardId, legalAction);
   legalAction.payload = {
