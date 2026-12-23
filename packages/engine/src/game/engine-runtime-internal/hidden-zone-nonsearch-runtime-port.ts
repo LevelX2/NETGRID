@@ -39,13 +39,6 @@ export type HiddenZoneNonSearchRuntimePort = {
     publicLabel: string;
   };
   installedRunnerConnectionIds: (state: GameState) => CardInstanceId[];
-  parseRunnerInstalledConnectionTrashBadPublicityChoiceSource: (
-    source: string,
-  ) => {
-    sourceCardId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    count: number;
-  };
   publicIcePositionLabelForCard: (
     state: GameState,
     cardId: string | undefined,

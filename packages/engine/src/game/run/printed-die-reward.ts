@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import { printedDieRewardParameters } from "@netgrid/cards/engine";
 import { iceEncounterGeometry } from "./ice-encounter-geometry";
 import type {
@@ -116,7 +117,9 @@ function openPrintedDrawChoice(
   const definition = definitionFor(state, source);
   state.pendingChoice = {
     choiceId: `printed_draw_${run.runId}_${index}_${state.stateVersion + 1}`,
-    source: `${PRINTED_DRAW_SOURCE}:${subroutine.id}`,
+    source: bindChoiceSource(PRINTED_DRAW_SOURCE, {
+      subroutineId: subroutine.id,
+    }),
     sourceCardInstanceId: source,
     sourceCardDefinitionId: definition.id,
     printedSubroutineDraw: {
@@ -162,7 +165,9 @@ export function boundPrintedDrawAmount(state: GameState): number {
     !run ||
     !sourceId ||
     choice.source !==
-      `${PRINTED_DRAW_SOURCE}:${receipt.originalSubroutine.id}` ||
+      bindChoiceSource(PRINTED_DRAW_SOURCE, {
+        subroutineId: receipt.originalSubroutine.id,
+      }) ||
     choice.side !== "corp" ||
     run.runId !== receipt.runId ||
     run.encounteredIceId !== sourceId ||

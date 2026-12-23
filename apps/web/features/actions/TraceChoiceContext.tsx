@@ -1,5 +1,6 @@
 "use client";
 
+import { readChoiceBindings } from "@netgrid/shared";
 import { useTranslations } from "use-intl/react";
 import type { PlayerView } from "../../lib/presented-player-view";
 
@@ -8,8 +9,7 @@ export function traceForChoice(view: PlayerView): PlayerView["trace"] {
   if (
     !trace ||
     !choice ||
-    (choice.source !== `trace:${trace.traceId}` &&
-      choice.source !== `trace:${trace.traceId}:corp_payment`)
+    readChoiceBindings(choice.source, "trace")?.traceId !== trace.traceId
   )
     return undefined;
   if (choice.sourceCardDefinitionId !== trace.sourceDefinitionId)

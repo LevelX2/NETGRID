@@ -285,6 +285,17 @@ for (const [locale, width] of [
       ).toBe(true);
     }
     const search = page.getByRole("searchbox", { name: t.matchSearch });
+    const listTitle = page.getByRole("heading", { name: t.m049, exact: true });
+    await listTitle.click();
+    await expect(table).not.toBeVisible();
+    await expect(search).not.toBeVisible();
+    // Reloading keeps the list closed and still updates it.
+    await page.getByRole("button", { name: t.m036, exact: true }).click();
+    await expect(page.getByText(t.m038, { exact: true })).toBeVisible();
+    await expect(search).not.toBeVisible();
+    if (dir) await page.screenshot({ path: `${dir}/closed-${locale}.png` });
+    await listTitle.click();
+    await expect(table.getByRole("row")).toHaveCount(41);
     await search.fill("not-a-match");
     await expect(page.getByText(t.noMatchSearchResults)).toBeVisible();
     await search.fill(matches[0]!.matchId);

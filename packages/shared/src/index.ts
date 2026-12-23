@@ -1,7 +1,6 @@
 export * from "./deck-icons";
 export {
   CHOICE_SOURCE_KINDS,
-  choiceSource,
   choiceSourceKind,
   isChoiceSource,
   isChoiceSourceOf,

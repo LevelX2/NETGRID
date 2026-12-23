@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import { startSelectiveVirusRemovalActions } from "./play/corp-selective-virus-removal";
 import { visibleRunnerLicenseEncounterBreakQuote } from "./view/runner-license-encounter-break-quote";
 import { visibleRunnerLicenseRdDeckPressureQuote } from "./view/runner-license-rd-deck-pressure-quote";
@@ -631,7 +632,7 @@ export function buildLegalActions(
     if (
       action.side === "corp" &&
       action.type === "resolve_choice" &&
-      choice?.source.startsWith("p3_35.access_payment:") &&
+      isChoiceSourceOf(choice?.source, "p3_35.access_payment") &&
       choice.options.some((entry) => /^pay_[1-9]\d*$/.test(entry.id))
     ) {
       action.corpAccessDamagePaymentOptionQuotes = choice.options.flatMap(

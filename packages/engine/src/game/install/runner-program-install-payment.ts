@@ -5,6 +5,8 @@ import {
   type CardInstanceId,
   type GameState,
   type LegalAction,
+  readChoiceBindings,
+  type ChoiceBindings,
 } from "@netgrid/shared";
 import {
   hostedPaymentCredits,
@@ -209,28 +211,25 @@ export function runnerInstallPaymentSourcePaymentsFromPayload(
 export function runnerInstallPaymentPayloadForChoiceSource(
   source: string,
 ): NonNullable<LegalAction["payload"]> {
-  const parts = source.split(":");
-  const encoded = parts[3] ?? "";
-  if (!encoded.startsWith("payment=")) return {};
-  const paymentParts = encoded.slice("payment=".length).split(";");
-  const ids = paymentParts.find((part) => part.startsWith("ids="))?.slice(4);
-  const amounts = paymentParts
-    .find((part) => part.startsWith("amounts="))
-    ?.slice(8);
-  if (ids === undefined || amounts === undefined) return {};
-  return {
-    runnerInstallPaymentSourceIds: ids,
-    runnerInstallPaymentSourceAmounts: amounts,
-  };
+  const payment = readChoiceBindings(
+    source,
+    "runner_program_trash_before_install",
+  )?.payment;
+  return payment
+    ? {
+        runnerInstallPaymentSourceIds: payment.sourceIds,
+        runnerInstallPaymentSourceAmounts: payment.sourceAmounts,
+      }
+    : {};
 }
 
-export function runnerInstallPaymentChoiceSourceSuffix(
+export function runnerInstallPaymentBinding(
   payload: LegalAction["payload"] | undefined,
-): string {
+): ChoiceBindings<"runner_program_trash_before_install">["payment"] {
   const ids = payload?.runnerInstallPaymentSourceIds;
   const amounts = payload?.runnerInstallPaymentSourceAmounts;
-  if (typeof ids !== "string" || typeof amounts !== "string") return "";
-  return `:payment=ids=${ids};amounts=${amounts}`;
+  if (typeof ids !== "string" || typeof amounts !== "string") return undefined;
+  return { sourceIds: ids, sourceAmounts: amounts };
 }
 
 export function runnerInstallPaymentPublicPayload(

@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type { ChoiceOption, GameState, LegalAction } from "@netgrid/shared";
 import { capabilityKey, canonicalCapabilityId } from "@netgrid/cards/engine";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -151,7 +152,10 @@ export function resolveRunStartIceStrength(
     !choice ||
     choice.side !== "corp" ||
     choice.source !==
-      `corp.start_of_run_redirect:${run.runId}:${event.serverId}` ||
+      bindChoiceSource("corp.start_of_run_redirect", {
+        runId: run.runId,
+        serverId: event.serverId,
+      }) ||
     choice.stateVersion !== state.stateVersion ||
     action.side !== "corp" ||
     action.type !== "resolve_choice" ||

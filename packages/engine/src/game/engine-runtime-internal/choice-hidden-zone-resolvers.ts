@@ -6,6 +6,9 @@ import {
   type GameState,
   type LegalAction,
   type ServerId,
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
@@ -73,7 +76,12 @@ export function createChoiceHiddenZoneResolvers(
     state.pendingChoice = {
       choiceId: `p3_33_private_look_${zone}_${state.stateVersion + 1}`,
       side: "runner",
-      source: `p3_33.private_look:${insteadOfAccess ? "access_replacement" : reason}:${sourceCardId}:${zone}:${state.stateVersion + 1}`,
+      source: bindChoiceSource("p3_33.private_look", {
+        reason: insteadOfAccess ? "access_replacement" : reason,
+        originId: sourceCardId,
+        zone,
+        stateVersion: state.stateVersion + 1,
+      }),
       ...(insteadOfAccess
         ? {
             sourceCardInstanceId: sourceCardId,
@@ -124,13 +132,18 @@ export function createChoiceHiddenZoneResolvers(
     legalAction: LegalAction,
   ): void {
     const choice = state.pendingChoice;
-    if (!choice || !choice.source.startsWith("p3_33.private_look"))
+    if (!choice || !isChoiceSourceOf(choice.source, "p3_33.private_look"))
       throw new Error("Es ist keine private Look-Choice offen.");
-    const [, reason, sourceCardId, zone] = choice.source.split(":");
+    const { reason, originId, zone } =
+      readChoiceBindings(choice.source, "p3_33.private_look") ?? {};
     if (zone === "runner_grip") {
-      const currentSource = sourceCardId && state.cardInstances[sourceCardId];
-      if (reason !== "corp_operation" || choice.side !== "corp" || legalAction.side !== "corp" ||
-        !currentSource || !state.corp.archives.includes(currentSource.instanceId) ||
+      const currentSource = originId && state.cardInstances[originId];
+      if (
+        reason !== "corp_operation" ||
+        choice.side !== "corp" ||
+        legalAction.side !== "corp" ||
+        !currentSource ||
+        !state.corp.archives.includes(currentSource.instanceId) ||
         choice.sourceCardInstanceId !== currentSource.instanceId ||
         choice.sourceCardDefinitionId !== currentSource.definitionId ||
         choice.options.filter((option) => option.selectable === false).some((option) =>
@@ -164,11 +177,11 @@ export function createChoiceHiddenZoneResolvers(
               knownPrivateLookDefinitionIds.join("|"),
           }
         : {}),
-      ...(sourceCardId ? { cardId: sourceCardId } : {}),
-      ...(sourceCardId && state.cardInstances[sourceCardId]
+      ...(originId ? { cardId: originId } : {}),
+      ...(originId && state.cardInstances[originId]
         ? {
-            sourceDefinitionId: definitionFor(state, sourceCardId).id,
-            sourceTitle: definitionFor(state, sourceCardId).title,
+            sourceDefinitionId: definitionFor(state, originId).id,
+            sourceTitle: definitionFor(state, originId).title,
           }
         : {}),
     };

@@ -18,7 +18,7 @@ import {
 } from "./run-end-cleanup-contracts";
 import { successfulRunServerId } from "./run-server-identities";
 import { successfulRunVirusTriggerMatches } from "@netgrid/cards/engine";
-import { isRemoteServerId } from "@netgrid/shared";
+import { isRemoteServerId, bindChoiceSource } from "@netgrid/shared";
 import { recordUnsuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 
 export type RunnerVirusCounterPreventionSummary = {
@@ -560,7 +560,9 @@ export function startBrokenIceVirusCounterChoice(
   host.state.pendingChoice = {
     choiceId: `broken_ice_virus_counter_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `broken_ice.virus_counter:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("broken_ice.virus_counter", {
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Für jede Pattel's-Virus-Quelle ein gebrochenes ICE wählen.",
     presentationKey: "generic_select_option",
     kind: "select_option",

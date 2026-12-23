@@ -1,12 +1,12 @@
-import { choiceSource } from "@netgrid/shared";
 import { startAccessedIceInstallation } from "./accessed-ice-installation";
 import { grantRunCrewOccurrencePayout } from "../run/crew-occurrence-payout";
-import type {
-  CardDefinition,
-  CardInstanceId,
-  GameState,
-  LegalAction,
-  ServerId,
+import {
+  bindChoiceSource,
+  type CardDefinition,
+  type CardInstanceId,
+  type GameState,
+  type LegalAction,
+  type ServerId,
 } from "@netgrid/shared";
 import { canFreeTrashCurrentAccessCard } from "./access-actions";
 import { accessCountPayloadForBreach } from "./breach-state";
@@ -335,13 +335,12 @@ export function applyHqAccessExposeInstalledCorpCards(
     host.state.pendingChoice = {
       choiceId: `p3_36_schematics_expose_installed_cards_review_${host.state.stateVersion + 1}`,
       side: "runner",
-      source: choiceSource(
-        "p3_36.expose_installed_cards_review",
-        exposedCardIds.join("|"),
+      source: bindChoiceSource("p3_36.expose_installed_cards_review", {
+        targetCardIds: exposedCardIds,
         sourceCardId,
-        sourceDefinition.id,
-        host.state.stateVersion + 1,
-      ),
+        sourceDefinitionId: sourceDefinition.id,
+        stateVersion: host.state.stateVersion + 1,
+      }),
       prompt: "Installierte Korp-Karten ansehen",
       presentationKey: "review_installed_corp_cards",
       kind: "select_option",

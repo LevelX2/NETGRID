@@ -16,6 +16,8 @@ import {
   type PlayerAction,
   RUNNER_AGENDA_POINT_TRANSFER_QUOTE_SCHEMA_VERSION,
   type ServerId,
+  bindChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { definitionFor, mustInstance } from "../state/card-server-lookup";
@@ -79,7 +81,9 @@ export function createCardRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `hidden_resource_post_meat_damage_${state.stateVersion + 1}`,
       side: "runner",
-      source: `hidden_resource.post_meat_damage:${summary.cardsTrashed}`,
+      source: bindChoiceSource("hidden_resource.post_meat_damage", {
+        cardsTrashed: summary.cardsTrashed,
+      }),
       prompt: "Hidden Resource nach Meat Damage nutzen",
       presentationKey: "hidden_resource_after_meat_damage",
       kind: "select_option",
@@ -146,7 +150,7 @@ export function createCardRuntimeResolvers(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith("hidden_resource.post_meat_damage")
+      !isChoiceSourceOf(choice.source, "hidden_resource.post_meat_damage")
     )
       throw new Error("Es ist kein Hidden-Resource-Meat-Damage-Fenster offen.");
     const selected = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
@@ -336,7 +340,15 @@ export function createCardRuntimeResolvers(
       choiceId: `pro018_grip_install_temporary_credits_${state.stateVersion + 1}`,
       stateVersion: state.stateVersion + 1,
       side: "runner",
-      source: `card_implementation.pro018_grip_install_temporary_credits:${sourceCardId}:${definition.id}:${longtail.temporaryCredits}:${state.stateVersion + 1}`,
+      source: bindChoiceSource(
+        "card_implementation.pro018_grip_install_temporary_credits",
+        {
+          sourceCardId,
+          sourceDefinitionId: definition.id,
+          temporaryCredits: longtail.temporaryCredits,
+          stateVersion: state.stateVersion + 1,
+        },
+      ),
       prompt: "Programm oder Hardware installieren",
       kind: "select_cards",
       minSelections: 1,
@@ -427,7 +439,18 @@ export function createCardRuntimeResolvers(
       choiceId: `pro018_stack_install_run_cleanup_${state.stateVersion + 1}`,
       stateVersion: state.stateVersion + 1,
       side: "runner",
-      source: `card_implementation.pro018_stack_install_run_cleanup:${sourceCardId}:${definition.id}:${String(legalAction.payload?.serverId ?? "hq")}:${state.stateVersion + 1}`,
+      source: bindChoiceSource(
+        "card_implementation.pro018_stack_install_run_cleanup",
+        {
+          sourceCardId,
+          sourceDefinitionId: definition.id,
+          serverId: (legalAction.payload?.serverId ?? "hq") as Exclude<
+            ServerId,
+            "new_remote"
+          >,
+          stateVersion: state.stateVersion + 1,
+        },
+      ),
       sourceCardInstanceId: sourceCardId,
       sourceCardDefinitionId: definition.id,
       prompt: "Programm aus dem Stack installieren",

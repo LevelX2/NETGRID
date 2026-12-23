@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import {
   captureTraceStartBoostSources,
   openTraceStartBoost,
@@ -194,7 +195,9 @@ export function openRunnerTraceStartReaction(state: GameState): boolean {
   state.pendingChoice = {
     choiceId: `${trace.traceId}.start_reaction.${state.stateVersion + 1}`,
     side: "runner",
-    source: `trace_start_reaction:${trace.traceId}`,
+    source: bindChoiceSource("trace_start_reaction", {
+      traceId: trace.traceId,
+    }),
     prompt: "Beim Tracebeginn reagieren",
     presentationKey: "trace_start_reaction",
     kind: "select_option",
@@ -248,7 +251,8 @@ export function resolveTraceStartReaction(
     trace.status !== "start_reaction" ||
     trace.startReactionRunId !== state.run?.runId ||
     choice?.side !== "runner" ||
-    choice.source !== `trace_start_reaction:${trace.traceId}` ||
+    choice.source !==
+      bindChoiceSource("trace_start_reaction", { traceId: trace.traceId }) ||
     choice.stateVersion !== state.stateVersion ||
     action.side !== "runner"
   )

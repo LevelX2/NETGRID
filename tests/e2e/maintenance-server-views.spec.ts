@@ -62,10 +62,12 @@ const bundle = build({
 
 function snapshot(): BetaAdminSnapshot {
   return {
+    accountEmailMode: "optional",
     settings: {
       limit: 20,
       registrationOpen: true,
       selfRegistrationOpen: false,
+      registrationWithoutEmailOpen: true,
       admissionOpen: true,
       newMatchesOpen: true,
       aiVsAiOpen: true,
@@ -441,6 +443,7 @@ for (const [locale, width] of [
     const messages = locale === "fr" ? fr : de;
     const t = messages.BetaAdministration;
     const data = snapshot();
+    data.accountEmailMode = locale === "fr" ? "off" : "optional";
     let pending = false;
     let reject = false;
     const writes: BetaAdminAction[] = [];
@@ -524,6 +527,19 @@ for (const [locale, width] of [
       name: t.saveSettings,
       exact: true,
     });
+    const withoutEmail = config.getByRole("checkbox", {
+      name: t.settings.registrationWithoutEmailOpen,
+      exact: true,
+    });
+    await expect(withoutEmail).toBeChecked();
+    await expect(withoutEmail).toBeEnabled({
+      enabled: data.accountEmailMode === "optional",
+    });
+    await expect(withoutEmail).toHaveAccessibleDescription(
+      data.accountEmailMode === "optional"
+        ? t.controlView.effects.registrationWithoutEmailOpen
+        : t.controlView.emailFixed.off,
+    );
     await expect(currentRegistration).toHaveText(t.controlView.on);
     await expect(save).toBeDisabled();
     await mode.selectOption("drain");

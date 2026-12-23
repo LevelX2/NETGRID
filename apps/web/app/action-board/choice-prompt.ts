@@ -11,6 +11,7 @@ import {
   type CardDefinitionId,
   AUTOMATIC_TAG_AVOIDANCE_CHOICE,
   readInstalledBreakerCounterSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import {
   normalizeActionPresentationLocale,
@@ -111,7 +112,7 @@ export function choicePromptPresentationLabel(
   if (
     search?.selectableFilter === "hardware" &&
     search.sourceZone === "stack" &&
-    choice.source.startsWith("p3_37.search_stack_to_grip:")
+    isChoiceSourceOf(choice.source, "p3_37.search_stack_to_grip")
   )
     return actionPresentationText(locale, "choiceTerritoryHardwareSearch");
   if (choice.source === "runner_start.private_inspection_hq_select")
@@ -124,6 +125,14 @@ export function choicePromptPresentationLabel(
     return actionPresentationText(locale, "choiceRunnerInspectionShuffleRd");
   if (choice.source === "runner_start.private_inspection_view")
     return actionPresentationText(locale, "choiceRunnerInspectionViewHq");
+  if (
+    isChoiceSourceOf(
+      choice.source,
+      "runner.program_free_memory",
+      "runner.program_install_memory",
+    )
+  )
+    return actionPresentationText(locale, "choicePromptFreeMemoryForInstall");
   if (choice.source === "run_end.hack_counter_decay")
     return actionPresentationText(locale, "choicePromptRemoveHackCounter");
   const titleOf = (definitionId: CardDefinitionId | undefined) =>

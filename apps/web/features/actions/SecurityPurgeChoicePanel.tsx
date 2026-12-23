@@ -4,7 +4,7 @@ import { type SelectionId } from "../../lib/presented-player-view";
 import { Check, Search, Shield, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
-import type { VisibleCard } from "@netgrid/shared";
+import { isChoiceSourceOf, type VisibleCard } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
 
@@ -37,16 +37,16 @@ type SecurityPurgeChoiceCard = {
   targetOptions: VisibleChoiceOption[];
 };
 
-const SECURITY_PURGE_CHOICE_SOURCE =
-  "card_implementation.agenda_purge_install_targets:";
-
 export function isSecurityPurgeInstallTargetChoice(
   choice: VisibleChoice | null | undefined,
 ): boolean {
   if (!choice) return false;
   return (
     choice.kind === "select_option" &&
-    choice.source.startsWith(SECURITY_PURGE_CHOICE_SOURCE)
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.agenda_purge_install_targets",
+    )
   );
 }
 

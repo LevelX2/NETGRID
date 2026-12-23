@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type {
   GameState,
   LegalAction,
@@ -40,7 +41,10 @@ export function quoteTraceStartLinkPayments(
       const choice = paid.pendingChoice;
       if (
         !current ||
-        choice?.source !== `trace_start_reaction:${state.trace!.traceId}` ||
+        choice?.source !==
+          bindChoiceSource("trace_start_reaction", {
+            traceId: state.trace!.traceId,
+          }) ||
         !choice.options.some((o) => o.id === source.optionId)
       )
         return { complete: false, reason: "source_response_required" };
@@ -53,7 +57,9 @@ export function quoteTraceStartLinkPayments(
         installationQuotePrivateBoundaryCrossed(state, paid, source.cardId) ||
         (paid.pendingChoice &&
           paid.pendingChoice.source !==
-            `trace_start_reaction:${state.trace!.traceId}` &&
+            bindChoiceSource("trace_start_reaction", {
+              traceId: state.trace!.traceId,
+            }) &&
           paid.trace?.status !== "corp_bid")
       )
         return { complete: false, reason: "source_response_required" };

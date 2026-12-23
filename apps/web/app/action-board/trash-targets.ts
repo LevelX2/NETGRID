@@ -1,3 +1,8 @@
+import {
+  choiceSourceKind,
+  type ChoiceSourceKind,
+  isChoiceSourceOf,
+} from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import type { ActionContext } from "./board-types";
 
@@ -20,14 +25,14 @@ export function resourceTrashOption(choice: Choice, id: string) {
 export function isGripTrashChoice(choice: Choice) {
   return (
     choice.presentationKey === "card_effect_discard_from_grip" ||
-    choice.source.startsWith("v1922.runner_grip_trash_gain_credits:") ||
-    choice.source.startsWith("p3_47.runner_grip_trash_for_credits:")
+    isChoiceSourceOf(choice.source, "v1922.runner_grip_trash_gain_credits") ||
+    isChoiceSourceOf(choice.source, "p3_47.runner_grip_trash_for_credits")
   );
 }
 
 // Only choices that select the cards to lose. Protection, replacement,
 // recovery and rez-or-trash decisions have different targets.
-const trashSources = new Set([
+const trashSources = new Set<ChoiceSourceKind>([
   "runner_program_trash_before_install",
   "runner.program_install_memory",
   "runner.checkpoint_memory_cleanup",
@@ -45,6 +50,11 @@ const trashSources = new Set([
   "card_implementation.current_access_free_trash",
 ]);
 
+function isTrashSource(source: string): boolean {
+  const kind = choiceSourceKind(source);
+  return kind !== undefined && trashSources.has(kind);
+}
+
 export function isTrashChoice(choice: Choice) {
   return (
     isGripTrashChoice(choice) ||
@@ -54,7 +64,7 @@ export function isTrashChoice(choice: Choice) {
     choice.presentationKey === "trash_rip_marked_programs" ||
     choice.presentationKey === "resource_trash_for_credits" ||
     !!choice.programInstallMemory ||
-    trashSources.has(choice.source.split(":", 1)[0]!)
+    isTrashSource(choice.source)
   );
 }
 

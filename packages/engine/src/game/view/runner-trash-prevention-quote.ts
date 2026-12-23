@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type {
   ChoiceOption,
   ChoiceRequest,
@@ -31,7 +32,7 @@ export function runnerTrashPreventionOptionQuote(
     state.imminentEvent?.eventType !== "runner_installed_trash" ||
     !(
       choice.source === "v120.event_modification.prevent" ||
-      choice.source.startsWith("v120.event_modification.trash_targets:")
+      isChoiceSourceOf(choice.source, "v120.event_modification.trash_targets")
     ) ||
     option.selectable === false
   )
@@ -116,7 +117,10 @@ export function runnerTrashPreventionOptionQuote(
       return;
     }
     if (
-      pending?.source.startsWith("v120.event_modification.trash_targets:") &&
+      isChoiceSourceOf(
+        pending?.source,
+        "v120.event_modification.trash_targets",
+      ) &&
       target === null &&
       option.id !== "pass" &&
       after.imminentEvent?.eventId === originalEventId
@@ -177,7 +181,7 @@ export function runnerTrashPreventionOptionQuote(
   }
   collect(
     projectChoice(state, option.id),
-    choice.source.startsWith("v120.event_modification.trash_targets:")
+    isChoiceSourceOf(choice.source, "v120.event_modification.trash_targets")
       ? option.id
       : null,
     0,

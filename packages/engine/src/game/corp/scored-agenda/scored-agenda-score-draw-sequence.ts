@@ -1,8 +1,13 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import type { CardInstanceId } from "@netgrid/shared";
 import { selectedChoiceIds } from "../../choices/choice-validation";
 import type { ScoredAgendaFlowHost } from "./scored-agenda-flow-host";
 
-export const SCORE_DRAW_CHOICE_PREFIX = "scored_agenda.score_draw:";
+export const SCORE_DRAW_CHOICE_PREFIX = "scored_agenda.score_draw";
 
 /** The player chooses the printed amount before any cards are revealed. */
 export function startScoredAgendaScoreDrawChoice(
@@ -16,7 +21,10 @@ export function startScoredAgendaScoreDrawChoice(
   host.state.pendingChoice = {
     choiceId: `score_draw_${source}_${version}`,
     side: "corp",
-    source: `${SCORE_DRAW_CHOICE_PREFIX}${source}:${version}`,
+    source: bindChoiceSource(SCORE_DRAW_CHOICE_PREFIX, {
+      sourceCardId: source,
+      stateVersion: version,
+    }),
     sourceCardInstanceId: source,
     sourceCardDefinitionId: host.cards.definitionFor(source).id,
     prompt: "Wie viele Karten möchtest du nach der Wertung ziehen?",
@@ -46,17 +54,17 @@ export function resolveScoredAgendaScoreDrawChoice(
     !choice ||
     !action ||
     !player ||
-    !choice.source.startsWith(SCORE_DRAW_CHOICE_PREFIX) ||
+    !isChoiceSourceOf(choice.source, SCORE_DRAW_CHOICE_PREFIX) ||
     action.side !== "corp" ||
     choice.side !== "corp" ||
     choice.stateVersion !== host.state.stateVersion
   )
     throw new Error("SCORE_DRAW_CHOICE_BINDING_INVALID");
-  const [prefix, id, versionText] = choice.source.split(":");
+  const { sourceCardId: id, stateVersion } =
+    readChoiceBindings(choice.source, SCORE_DRAW_CHOICE_PREFIX) ?? {};
   if (
-    prefix !== "scored_agenda.score_draw" ||
     !id ||
-    Number(versionText) !== host.state.stateVersion ||
+    stateVersion !== host.state.stateVersion ||
     !host.state.corp.scoreArea.includes(id)
   )
     throw new Error("SCORE_DRAW_CHOICE_SOURCE_INVALID");

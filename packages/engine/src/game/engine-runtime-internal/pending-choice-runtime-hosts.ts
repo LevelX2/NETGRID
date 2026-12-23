@@ -67,7 +67,11 @@ import { resolveInstallThenCentralRunChoice } from "../play/install-then-central
 import { resolveRunnerDrawInstall } from "../install/runner-draw-install";
 import { resolveUpgradeExchange } from "../install/corp-upgrade-exchange";
 import { resolveHqUpgradeInstall } from "../install/hq-upgrade-install-sequence";
-import { parseRunIdToken } from "@netgrid/shared";
+import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import { resolveCorpRootToHq } from "../run/corp-root-to-hq";
 import { resolveCorpSuccessfulRunIceStrain, resumeCorpSuccessfulRunIceStrainAfterTrace } from "../run/corp-successful-run-ice-strain";
 import {
@@ -277,7 +281,11 @@ export function createPendingChoiceRuntimeHosts(
     state.pendingChoice = {
       choiceId: `runner_run_spend_cap_${state.stateVersion + 1}`,
       side: "runner",
-      source: `corp.start_of_run_redirect.runner_spend_cap:${run.runId}:${sourceCardId}:${serverId}`,
+      source: bindChoiceSource("corp.start_of_run_redirect.runner_spend_cap", {
+        runId: run.runId,
+        sourceCardId,
+        serverId,
+      }),
       prompt: "Run-Bit-Ausgabe ansagen",
       sourceCardInstanceId: sourceCardId,
       sourceCardDefinitionId: source.definitionId,
@@ -313,14 +321,21 @@ export function createPendingChoiceRuntimeHosts(
     const choice = state.pendingChoice;
     const run = state.run;
     if (
-      choice?.source.startsWith("corp.start_of_run_redirect.runner_spend_cap")
+      isChoiceSourceOf(
+        choice?.source,
+        "corp.start_of_run_redirect.runner_spend_cap",
+      )
     ) {
       if (!run)
         throw new Error("Es laeuft kein Run fuer die Spend-Cap-Ansage.");
-      const [, runId = "", sourceCardId = "", serverId = ""] =
-        choice.source.split(":");
+      const { runId, sourceCardId, serverId } =
+        readChoiceBindings(
+          choice.source,
+          "corp.start_of_run_redirect.runner_spend_cap",
+        ) ?? {};
       if (
-        run.runId !== parseRunIdToken(runId) ||
+        !sourceCardId ||
+        run.runId !== runId ||
         run.attackedServerId !== serverId
       )
         throw new Error("Die Spend-Cap-Choice passt nicht mehr zum Run.");
@@ -352,7 +367,10 @@ export function createPendingChoiceRuntimeHosts(
       continueRunAfterStartOfRunFortUtility(state, legalAction);
       return;
     }
-    if (choice?.source.startsWith("corp.start_of_run_self_ice_move:") && run) {
+    if (
+      isChoiceSourceOf(choice?.source, "corp.start_of_run_self_ice_move") &&
+      run
+    ) {
       const selected =
         deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
       if (selected === "pass") {
@@ -376,8 +394,16 @@ export function createPendingChoiceRuntimeHosts(
       return;
     }
     if (
-      choice?.source.startsWith("corp.start_of_run_redirect") &&
-      !choice.source.startsWith("corp.start_of_run_redirect.herman_reorder") &&
+      isChoiceSourceOf(
+        choice?.source,
+        "corp.start_of_run_redirect",
+        "corp.start_of_run_redirect.herman_reorder",
+        "corp.start_of_run_redirect.runner_spend_cap",
+      ) &&
+      !isChoiceSourceOf(
+        choice.source,
+        "corp.start_of_run_redirect.herman_reorder",
+      ) &&
       run
     ) {
       const selected =
@@ -461,7 +487,10 @@ export function createPendingChoiceRuntimeHosts(
         state.pendingChoice = {
           choiceId: `fort_ice_reorder_${state.stateVersion + 1}`,
           side: "corp",
-          source: `corp.start_of_run_redirect.herman_reorder:${run.runId}:${sourceCardId}:${server.id}`,
+          source: bindChoiceSource(
+            "corp.start_of_run_redirect.herman_reorder",
+            { runId: run.runId, sourceCardId, serverId: server.id },
+          ),
           prompt: "Wähle die ICE in der neuen Reihenfolge vor diesem Server.",
           kind: "select_cards",
           options: server.ice.map((cardId, index) => ({
@@ -568,13 +597,20 @@ export function createPendingChoiceRuntimeHosts(
       return;
     }
     if (
-      choice?.source.startsWith("corp.start_of_run_redirect.herman_reorder")
+      isChoiceSourceOf(
+        choice?.source,
+        "corp.start_of_run_redirect.herman_reorder",
+      )
     ) {
       if (!run) throw new Error("Es laeuft kein Run fuer Fort-Reorder.");
-      const [, runId = "", sourceCardId = "", serverId = ""] =
-        choice.source.split(":");
+      const { runId, sourceCardId, serverId } =
+        readChoiceBindings(
+          choice.source,
+          "corp.start_of_run_redirect.herman_reorder",
+        ) ?? {};
       if (
-        run.runId !== parseRunIdToken(runId) ||
+        !sourceCardId ||
+        run.runId !== runId ||
         run.attackedServerId !== serverId
       )
         throw new Error("Die Reorder-Choice passt nicht mehr zum Run.");
@@ -1455,7 +1491,10 @@ export function createPendingChoiceRuntimeHosts(
           playerAction,
         ) => {
           const resumesStartOfTurn =
-            state.pendingChoice?.source.split(":")[3] === "start_turn";
+            readChoiceBindings(
+              state.pendingChoice?.source,
+              "runner.delayed_install_destination",
+            )?.reason === "start_turn";
           const effects: ResolvedGameEffect[] = [];
           deps.resolveDelayedInstallPlacementChoice(
             deps.runnerSpecialTriggerExecutionHost(state),

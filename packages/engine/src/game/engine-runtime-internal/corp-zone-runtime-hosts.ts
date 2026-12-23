@@ -1,4 +1,8 @@
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
+import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -218,7 +222,13 @@ export function createCorpZoneRuntimeHosts(
     state.pendingChoice = {
       choiceId: `p3_36_expose_installed_card_review_${state.stateVersion + 1}`,
       side: "runner",
-      source: `p3_36.expose_installed_card_review:${targetCardId}:${sourceCardId}:${sourceDefinitionId}:${scope}:${state.stateVersion + 1}`,
+      source: bindChoiceSource("p3_36.expose_installed_card_review", {
+        targetCardId,
+        sourceCardId,
+        sourceDefinitionId,
+        scope,
+        stateVersion: state.stateVersion + 1,
+      }),
       prompt: "Karte ansehen",
       presentationKey: "review_card",
       kind: "select_option",
@@ -292,7 +302,12 @@ export function createCorpZoneRuntimeHosts(
       state.pendingChoice = {
         choiceId: `corp_expose_prevention_${state.stateVersion + 1}`,
         side: "corp",
-        source: `corp.expose_prevention:${targetCardId}:${sourceCardId}:${sourceDefinitionId}:${scope}`,
+        source: bindChoiceSource("corp.expose_prevention", {
+          targetCardId,
+          sourceCardId,
+          sourceDefinitionId,
+          scope,
+        }),
         prompt: "Expose verhindern",
         presentationKey: "expose_prevention",
         kind: "select_option",
@@ -571,7 +586,10 @@ export function createCorpZoneRuntimeHosts(
     state.pendingChoice = {
       choiceId: `card_implementation_multi_expose_installed_corp_cards_${state.stateVersion + 1}`,
       side: "runner",
-      source: `card_implementation.multi_expose_installed_corp_cards:${state.stateVersion + 1}`,
+      source: bindChoiceSource(
+        "card_implementation.multi_expose_installed_corp_cards",
+        { stateVersion: state.stateVersion + 1 },
+      ),
       prompt: "Bis zu drei installierte Korp-Karten exposen",
       kind: "select_cards",
       options,
@@ -631,7 +649,12 @@ export function createCorpZoneRuntimeHosts(
       state.pendingChoice = {
         choiceId: `scoped_exposure_review_${state.stateVersion + 1}`,
         side: "runner",
-        source: `p3_36.expose_installed_cards_review:${revealed.join("|")}:${sourceCardId}:${sourceDefinitionId}:${state.stateVersion + 1}`,
+        source: bindChoiceSource("p3_36.expose_installed_cards_review", {
+          targetCardIds: revealed,
+          sourceCardId,
+          sourceDefinitionId,
+          stateVersion: state.stateVersion + 1,
+        }),
         prompt: "Exponierte ICE ansehen",
         presentationKey: "review_card",
         kind: "select_option",
@@ -781,7 +804,13 @@ export function createCorpZoneRuntimeHosts(
       state.pendingChoice = {
         choiceId: `p3_36_expose_installed_cards_fort_select_${state.stateVersion + 1}`,
         side: "runner",
-        source: `p3_36.expose_installed_cards_fort_select:${sourceCardId}:${sourceDefinitionId}:${min}:${max}:${state.stateVersion + 1}`,
+        source: bindChoiceSource("p3_36.expose_installed_cards_fort_select", {
+          sourceCardId,
+          sourceDefinitionId,
+          min,
+          max,
+          stateVersion: state.stateVersion + 1,
+        }),
         prompt: "Ein Data Fort zum Exposen wählen",
         presentationKey: "expose_fort",
         kind: "select_option",
@@ -812,7 +841,12 @@ export function createCorpZoneRuntimeHosts(
       state.pendingChoice = {
         choiceId: `p3_36_expose_installed_card_${state.stateVersion + 1}`,
         side: "runner",
-        source: `p3_36.expose_installed_card:${sourceCardId}:${sourceDefinitionId}:${targetScope}:${state.stateVersion + 1}`,
+        source: bindChoiceSource("p3_36.expose_installed_card", {
+          sourceCardId,
+          sourceDefinitionId,
+          scope: targetScope,
+          stateVersion: state.stateVersion + 1,
+        }),
         prompt: "Installierte Korp-Karte exposen",
         kind: "select_cards",
         options,
@@ -836,7 +870,11 @@ export function createCorpZoneRuntimeHosts(
     state.pendingChoice = {
       choiceId: `p3_36_expose_installed_cards_${state.stateVersion + 1}`,
       side: "runner",
-      source: `p3_36.expose_installed_cards:${sourceCardId}:${sourceDefinitionId}:${state.stateVersion + 1}`,
+      source: bindChoiceSource("p3_36.expose_installed_cards", {
+        sourceCardId,
+        sourceDefinitionId,
+        stateVersion: state.stateVersion + 1,
+      }),
       prompt: "Bis zu drei installierte Korp-Karten exposen",
       kind: "select_cards",
       options,
@@ -866,7 +904,8 @@ export function createCorpZoneRuntimeHosts(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith(
+      !isChoiceSourceOf(
+        choice.source,
         "card_implementation.multi_expose_installed_corp_cards",
       )
     )
@@ -1005,19 +1044,17 @@ export function createCorpZoneRuntimeHosts(
       advanceScopedExposure(state, legalAction);
       return;
     }
-    if (choice?.source.startsWith("p3_36.expose_installed_cards_review:")) {
-      const [
-        ,
-        targetCardIdsText = "",
-        sourceCardId = "",
-        sourceDefinitionIdToken = "",
-      ] = choice.source.split(":");
-      const sourceDefinitionId = parseCardDefinitionIdToken(
-        sourceDefinitionIdToken,
-      );
-      const targetCardIds = targetCardIdsText
-        .split("|")
-        .filter((cardId) => cardId.length > 0);
+    if (
+      isChoiceSourceOf(choice?.source, "p3_36.expose_installed_cards_review")
+    ) {
+      const {
+        targetCardIds = [],
+        sourceCardId,
+        sourceDefinitionId,
+      } = readChoiceBindings(
+        choice.source,
+        "p3_36.expose_installed_cards_review",
+      ) ?? {};
       if (targetCardIds.length === 0)
         throw new Error("Es sind keine angezeigten Korp-Karten vorhanden.");
       for (const targetCardId of targetCardIds) {
@@ -1053,16 +1090,14 @@ export function createCorpZoneRuntimeHosts(
       };
       return;
     }
-    if (choice?.source.startsWith("p3_36.expose_installed_card_review:")) {
-      const [
-        ,
-        targetCardId = "",
-        sourceCardId = "",
-        sourceDefinitionIdToken = "",
-      ] = choice.source.split(":");
-      const sourceDefinitionId = parseCardDefinitionIdToken(
-        sourceDefinitionIdToken,
-      );
+    if (
+      isChoiceSourceOf(choice?.source, "p3_36.expose_installed_card_review")
+    ) {
+      const { targetCardId, sourceCardId, sourceDefinitionId } =
+        readChoiceBindings(
+          choice.source,
+          "p3_36.expose_installed_card_review",
+        ) ?? {};
       if (!targetCardId || !state.cardInstances[targetCardId])
         throw new Error("Die angezeigte Korp-Karte ist nicht mehr vorhanden.");
       if (!sourceCardId || !state.cardInstances[sourceCardId])
@@ -1092,20 +1127,18 @@ export function createCorpZoneRuntimeHosts(
     }
     if (
       !choice ||
-      (!choice.source.startsWith("p3_36.expose_installed_card:") &&
-        !choice.source.startsWith("p3_36.expose_installed_cards"))
+      (!isChoiceSourceOf(choice.source, "p3_36.expose_installed_card") &&
+        !isChoiceSourceOf(
+          choice.source,
+          "p3_36.expose_installed_cards",
+          "p3_36.expose_installed_cards_fort_select",
+          "p3_36.expose_installed_cards_review",
+        ))
     )
       throw new Error("Es ist keine Expose-Choice offen.");
-    if (choice.source.startsWith("p3_36.expose_installed_card:")) {
-      const [
-        ,
-        sourceCardId = "",
-        sourceDefinitionIdToken = "",
-        scopeText = "any_installed",
-      ] = choice.source.split(":");
-      const sourceDefinitionId = parseCardDefinitionIdToken(
-        sourceDefinitionIdToken,
-      );
+    if (isChoiceSourceOf(choice.source, "p3_36.expose_installed_card")) {
+      const { sourceCardId, sourceDefinitionId, scope } =
+        readChoiceBindings(choice.source, "p3_36.expose_installed_card") ?? {};
       if (!sourceCardId || !state.cardInstances[sourceCardId])
         throw new Error("Die Expose-Quelle ist nicht mehr installiert.");
       if (deps.definitionFor(state, sourceCardId).id !== sourceDefinitionId)
@@ -1115,8 +1148,8 @@ export function createCorpZoneRuntimeHosts(
         throw new Error(
           "Es muss genau eine installierte Korp-Karte gewählt werden.",
         );
-      const scope =
-        scopeText === "inside_data_fort" ? "inside_data_fort" : "any_installed";
+      if (!scope)
+        throw new Error("Die Expose-Quelle passt nicht mehr zur Choice.");
       const targetCardId = selectedIds[0];
       const legalTargets = new Set(
         exposeInstalledCorpCardTargets(state, scope),
@@ -1136,17 +1169,17 @@ export function createCorpZoneRuntimeHosts(
       );
       return;
     }
-    if (choice.source.startsWith("p3_36.expose_installed_cards_fort_select")) {
-      const [
-        ,
-        sourceCardId = "",
-        sourceDefinitionIdToken = "",
-        minText = "0",
-        maxText = "0",
-      ] = choice.source.split(":");
-      const sourceDefinitionId = parseCardDefinitionIdToken(
-        sourceDefinitionIdToken,
-      );
+    if (
+      isChoiceSourceOf(
+        choice.source,
+        "p3_36.expose_installed_cards_fort_select",
+      )
+    ) {
+      const { sourceCardId, sourceDefinitionId, min, max } =
+        readChoiceBindings(
+          choice.source,
+          "p3_36.expose_installed_cards_fort_select",
+        ) ?? {};
       if (!sourceCardId || !state.cardInstances[sourceCardId])
         throw new Error("Die Expose-Quelle ist nicht mehr installiert.");
       if (deps.definitionFor(state, sourceCardId).id !== sourceDefinitionId)
@@ -1165,18 +1198,28 @@ export function createCorpZoneRuntimeHosts(
         };
         return;
       }
-      const serverId = selected.replace(/^fort_/, "");
-      if (!state.corp.servers.some((server) => server.id === serverId))
+      const serverId = state.corp.servers.find(
+        (server) => selected.replace(/^fort_/, "") === server.id,
+      )?.id;
+      if (!serverId)
         throw new Error("Dieses Data Fort kann nicht gewählt werden.");
       const options = dataFortExposeChoiceOptions(state, serverId);
       if (options.length === 0)
         throw new Error("Dieses Data Fort enthält keine legalen Expose-Ziele.");
-      const max = Math.max(0, Math.floor(Number(maxText)));
-      const min = Math.max(0, Math.floor(Number(minText)));
+      if (!sourceDefinitionId || min === undefined || max === undefined)
+        throw new Error("Die Expose-Quelle passt nicht mehr zur Choice.");
       state.pendingChoice = {
         choiceId: `p3_36_expose_installed_cards_single_fort_${state.stateVersion + 1}`,
         side: "runner",
-        source: `p3_36.expose_installed_cards:single_data_fort:${serverId}:${sourceCardId}:${sourceDefinitionId}:${state.stateVersion + 1}`,
+        source: bindChoiceSource(
+          "p3_36.expose_installed_cards:single_data_fort",
+          {
+            serverId,
+            sourceCardId,
+            sourceDefinitionId,
+            stateVersion: state.stateVersion + 1,
+          },
+        ),
         prompt: "Installierte Korp-Karten in diesem Fort exposen",
         kind: "select_cards",
         options,
@@ -1195,19 +1238,13 @@ export function createCorpZoneRuntimeHosts(
       };
       return;
     }
-    if (
-      choice.source.startsWith("p3_36.expose_installed_cards:single_data_fort")
-    ) {
-      const [
-        ,
-        ,
-        serverId = "",
-        sourceCardId = "",
-        sourceDefinitionIdToken = "",
-      ] = choice.source.split(":");
-      const sourceDefinitionId = parseCardDefinitionIdToken(
-        sourceDefinitionIdToken,
-      );
+    const singleFort = readChoiceBindings(
+      choice.source,
+      "p3_36.expose_installed_cards:single_data_fort",
+    );
+    if (singleFort) {
+      const { serverId, sourceCardId, sourceDefinitionId } = singleFort;
+      if (!serverId) throw new Error("Das Data Fort der Expose-Choice fehlt.");
       if (!sourceCardId || !state.cardInstances[sourceCardId])
         throw new Error("Die Expose-Quelle ist nicht mehr installiert.");
       const sourceDefinition = deps.definitionFor(state, sourceCardId);
@@ -1249,11 +1286,8 @@ export function createCorpZoneRuntimeHosts(
       };
       return;
     }
-    const [, sourceCardId = "", sourceDefinitionIdToken = ""] =
-      choice.source.split(":");
-    const sourceDefinitionId = parseCardDefinitionIdToken(
-      sourceDefinitionIdToken,
-    );
+    const { sourceCardId, sourceDefinitionId } =
+      readChoiceBindings(choice.source, "p3_36.expose_installed_cards") ?? {};
     if (!sourceCardId || !state.cardInstances[sourceCardId])
       throw new Error("Die Expose-Quelle ist nicht mehr installiert.");
     const sourceDefinition = deps.definitionFor(state, sourceCardId);
@@ -1302,18 +1336,18 @@ export function createCorpZoneRuntimeHosts(
     playerAction: PlayerAction,
   ): void {
     const choice = state.pendingChoice;
-    if (!choice || !choice.source.startsWith("corp.expose_prevention"))
+    if (!choice || !isChoiceSourceOf(choice.source, "corp.expose_prevention"))
       throw new Error("Es ist keine Expose-Prevention-Choice offen.");
-    const [
-      targetCardId = "",
-      exposeSourceCardId = "",
-      exposeSourceDefinitionIdToken = "",
-      scopeText = "any_installed",
-    ] = choice.source.slice("corp.expose_prevention:".length).split(":");
-    const exposeSourceDefinitionId = parseCardDefinitionIdToken(
-      exposeSourceDefinitionIdToken,
-    );
+    const {
+      targetCardId,
+      sourceCardId: exposeSourceCardId,
+      sourceDefinitionId: exposeSourceDefinitionId,
+      scope,
+    } = readChoiceBindings(choice.source, "corp.expose_prevention") ?? {};
     if (
+      !targetCardId ||
+      !exposeSourceCardId ||
+      !scope ||
       exposeSourceDefinitionId === undefined ||
       state.cardInstances[exposeSourceCardId]?.definitionId !==
         exposeSourceDefinitionId
@@ -1325,8 +1359,6 @@ export function createCorpZoneRuntimeHosts(
       deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
     if (selected === "pass") {
       delete state.pendingChoice;
-      const scope =
-        scopeText === "inside_data_fort" ? "inside_data_fort" : "any_installed";
       const previousPayload = legalAction.payload ?? {};
       startExposeInstalledCorpCardReviewChoice(
         state,
@@ -1398,7 +1430,7 @@ export function createCorpZoneRuntimeHosts(
         exposeSourceCardId,
         exposeSourceDefinitionId,
         targetCardId,
-        scopeText === "inside_data_fort" ? "inside_data_fort" : "any_installed",
+        scope,
       );
       return;
     }

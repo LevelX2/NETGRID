@@ -16,7 +16,12 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { isCardDefinitionId, type VisibleCard } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  type VisibleCard,
+  readChoiceBindings,
+  isChoiceSourceOf,
+} from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
 import { actionPresentationText } from "../../i18n/action-presentation";
@@ -34,7 +39,10 @@ import {
   isDataFortReclamationHqChoice,
   isDataFortReclamationRezChoice,
   isRevealedStackProgramReview,
-  newBloodReorderTargetSequenceHint,
+  isFortIceReorderChoice,
+  isNewBloodReorderChoice,
+  isProgramInstallSourceChoice,
+  newBloodReorderTargets,
   runnerProgramInstallTrashChoiceInfo,
   SECURITY_PURGE_CARD_DEFINITION_ID,
 } from "../../app/action-board-ui";
@@ -216,7 +224,7 @@ export function CardChoicePanel({
   const effectHint =
     programInstallTrashInfo?.effectHint ??
     (readonlyPrivateLook ? cardChoiceReadonlyPositionHint(choice) : null) ??
-    cardChoiceEffectHint(choice, t);
+    cardChoiceEffectHint(choice, t, locale);
   const orderedSelection = cardChoiceUsesOrderedSelection(choice);
   const ambience = choiceInteractionAmbience(choice, action);
   const ambienceClass = interactionAmbienceClassName(ambience);
@@ -451,7 +459,7 @@ export function CardChoicePanel({
                     : undefined;
                 const orderBadge =
                   orderedSelection && selectionIndex >= 0
-                    ? cardChoiceOrderBadge(choice, selectionIndex, t)
+                    ? cardChoiceOrderBadge(choice, selectionIndex, t, locale)
                     : null;
                 const readonlyPositionBadge = readonlyPrivateLook
                   ? cardChoiceReadonlyPositionBadge(choice, option.id)
@@ -658,7 +666,6 @@ const CARD_CHOICE_MESSAGE_CARD_IDS: Readonly<Record<string, number>> = {
   "readonly.mysteryBoxQuestion": 255,
   "question.useSource": 322,
   "effect.dataFortRez": 409,
-  "effect.sneakFreeMu": 322,
 };
 
 export function cardChoiceTranslator(
@@ -697,19 +704,14 @@ export function cardChoiceTitle(
   if (zone === "rd") return t("title.searchRd");
   if (isRunnerStackTopChooseOneArrangeRestChoice(choice))
     return t("title.chooseStackTop");
-  if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
+  if (
+    isChoiceSourceOf(choice.source, "corp.start_of_run_redirect.herman_reorder")
+  )
     return t("title.herman");
-  if (choice.source.startsWith("p3_58.new_blood_reorder"))
-    return t("title.newBlood");
-  if (choice.source.includes("corp_rd_arrange")) return t("title.arrangeRd");
-  if (choice.source.includes("self_modifying_code_free_mu"))
-    return t("title.freeMu");
-  if (choice.source.includes("sneak_preview_source"))
-    return t("title.chooseSource");
-  if (choice.source.includes("sneak_preview_heap_install"))
-    return t("title.searchHeap");
-  if (choice.source.includes("sneak_preview_free_mu")) return t("title.freeMu");
-  if (choice.source.includes("arrange_stack")) return t("title.arrangeCards");
+  if (isNewBloodReorderChoice(choice)) return t("title.newBlood");
+  if (isCorpRdArrangeChoice(choice)) return t("title.arrangeRd");
+  if (isProgramInstallSourceChoice(choice)) return t("title.chooseSource");
+  if (isStackArrangeChoice(choice)) return t("title.arrangeCards");
   if (cardChoiceUsesOrderedSelection(choice)) return t("title.arrangeCards");
   return t("title.chooseCards");
 }
@@ -776,7 +778,10 @@ function cardChoiceReadonlyPrivateLookTitle(
 ): string | null {
   if (!cardChoiceIsReadonlyPrivateLook(choice)) return null;
   if (
-    choice.source.startsWith("card_implementation.agenda_purge_runner_review:")
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.agenda_purge_runner_review",
+    )
   ) {
     const shownCards = choice.options.filter(
       (option) => optionPresentation(option) !== "done",
@@ -789,7 +794,8 @@ function cardChoiceReadonlyPrivateLookTitle(
     ).length;
     return t("readonly.mysteryBoxTitle", { count: shownCards });
   }
-  const [, , sourceCardId, zone] = choice.source.split(":");
+  const { originId: sourceCardId, zone } =
+    readChoiceBindings(choice.source, "p3_33.private_look") ?? {};
   const sourceTitle = sourceCardId
     ? cardTitle(visibleCardsByInstanceId(view).get(sourceCardId))
     : null;
@@ -812,7 +818,10 @@ function cardChoiceReadonlyQuestion(
   t: CardChoiceTranslator,
 ): string {
   if (
-    choice.source.startsWith("card_implementation.agenda_purge_runner_review:")
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.agenda_purge_runner_review",
+    )
   ) {
     return t("readonly.securityPurgeQuestion");
   }
@@ -826,8 +835,9 @@ function cardChoiceReadonlySubmitLabel(
   choice: VisibleChoice,
   t: CardChoiceTranslator,
 ): string {
-  return choice.source.startsWith(
-    "card_implementation.agenda_purge_runner_review:",
+  return isChoiceSourceOf(
+    choice.source,
+    "card_implementation.agenda_purge_runner_review",
   )
     ? t("readonly.finishViewing")
     : t("done");
@@ -852,20 +862,19 @@ export function cardChoiceQuestion(
     return t("question.rezNow", { title });
   }
   if (selectedOptions.length === 0)
-    return choice.source.includes("sneak_preview_source")
+    return isProgramInstallSourceChoice(choice)
       ? t("question.noSource")
       : t("question.noCard");
-  if (choice.source.includes("sneak_preview_source"))
-    return t("question.useSource");
+  if (isProgramInstallSourceChoice(choice)) return t("question.useSource");
   if (isRunnerStackTopChooseOneArrangeRestChoice(choice)) {
     const firstTitle = optionTitle(selectedOptions[0]!);
     if (selectedOptions.length < choice.maxSelections)
       return t("question.toGrip", { title: firstTitle });
     return t("question.toGripArrange", { title: firstTitle });
   }
-  if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
+  if (isFortIceReorderChoice(choice))
     return t("question.iceOrder", { count: selectedOptions.length });
-  if (choice.source.startsWith("p3_58.new_blood_reorder"))
+  if (isNewBloodReorderChoice(choice))
     return t("question.iceTargetOrder", { count: selectedOptions.length });
   if (cardChoiceUsesOrderedSelection(choice))
     return t("question.cardOrder", { count: selectedOptions.length });
@@ -896,9 +905,26 @@ export function cardChoiceSubmitLabel(
   return t("submit.acceptCards", { count: selectedCount });
 }
 
+function isCorpRdArrangeChoice(choice: VisibleChoice): boolean {
+  return isChoiceSourceOf(
+    choice.source,
+    "v1911.corp_rd_arrange_top2",
+    "v1922.corp_rd_arrange_top5",
+  );
+}
+
+function isStackArrangeChoice(choice: VisibleChoice): boolean {
+  return isChoiceSourceOf(
+    choice.source,
+    "v098.arrange_stack_top2",
+    "v1911.arrange_stack_top2",
+  );
+}
+
 function cardChoiceEffectHint(
   choice: VisibleChoice,
   t: CardChoiceTranslator,
+  locale: string,
 ): string | null {
   const deckOrder = choice.deckTopOrderPresentation;
   if (deckOrder) {
@@ -917,31 +943,27 @@ function cardChoiceEffectHint(
   }
   if (isDataFortReclamationHqChoice(choice)) return t("effect.dataFortOrder");
   if (isDataFortReclamationRezChoice(choice)) return t("effect.dataFortRez");
-  const newBloodHint = newBloodReorderTargetSequenceHint(choice);
-  if (newBloodHint) return newBloodHint;
+  if (isNewBloodReorderChoice(choice))
+    return t("effect.newBlood", {
+      targets: newBloodReorderTargets(choice, locale),
+    });
   const presentation = choice.cardSearchPresentation;
   const resolution = presentation ?? choice.stackSearchResolution;
   if (isRevealedStackProgramReview(choice)) {
     return t("effect.mysteryBox");
   }
   if (
-    choice.source.startsWith("card_implementation.agenda_purge_runner_review:")
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.agenda_purge_runner_review",
+    )
   ) {
     return t("effect.securityPurge");
   }
   if (isRunnerStackTopChooseOneArrangeRestChoice(choice)) {
     return t("effect.stackTopOrder");
   }
-  if (choice.source.includes("self_modifying_code_free_mu")) {
-    return t("effect.freeMu");
-  }
-  if (choice.source.includes("sneak_preview_source"))
-    return t("effect.chooseSource");
-  if (choice.source.includes("sneak_preview_heap_install"))
-    return t("effect.sneakInstall");
-  if (choice.source.includes("sneak_preview_free_mu")) {
-    return t("effect.sneakFreeMu");
-  }
+  if (isProgramInstallSourceChoice(choice)) return t("effect.chooseSource");
   const heapPositionHint = cardChoiceHeapPositionHint(choice);
   if (presentation?.destination === "install_resource")
     return t("effect.installTemporaryConnection");
@@ -950,11 +972,9 @@ function cardChoiceEffectHint(
       position: heapPositionHint ? `${heapPositionHint} ` : "",
       reveal: resolution.reveal === "public" ? t("effect.revealed") : "",
       shuffle: resolution.shuffleAfter ? t("effect.shuffle") : "",
-      return:
-        presentation?.temporaryReturnAtEndOfTurn ||
-        choice.source.includes("sneak_preview")
-          ? t("effect.returnToGrip")
-          : "",
+      return: presentation?.temporaryReturnAtEndOfTurn
+        ? t("effect.returnToGrip")
+        : "",
     });
   }
   if (presentation?.selectableFilter === "cyberpunk_resource")
@@ -969,11 +989,9 @@ function cardChoiceEffectHint(
       ? movement
       : `${movement} ${t("effect.acquisitionPrice", { cost: presentation.costPerTaken })}`;
   }
-  if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
-    return t("effect.herman");
-  if (choice.source.includes("corp_rd_arrange")) return t("effect.arrangeRd");
-  if (choice.source.includes("arrange_stack")) return t("effect.arrangeStack");
-  if (choice.source.includes("search_trash")) return t("effect.heapToGrip");
+  if (isFortIceReorderChoice(choice)) return t("effect.herman");
+  if (isCorpRdArrangeChoice(choice)) return t("effect.arrangeRd");
+  if (isStackArrangeChoice(choice)) return t("effect.arrangeStack");
   return null;
 }
 

@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import type {
   CorpAccessDamagePaymentOutcome,
   CorpAccessDamagePaymentQuote,
@@ -20,27 +21,30 @@ export function visibleCorpAccessDamagePaymentQuote(
   if (
     action.side !== "corp" ||
     action.type !== "resolve_choice" ||
-    !choice?.source.startsWith("p3_35.access_payment:")
+    !isChoiceSourceOf(choice?.source, "p3_35.access_payment")
   )
     return undefined;
   const sourceCardInstanceId = choice.sourceCardInstanceId;
   const sourceDefinitionId = choice.sourceCardDefinitionId;
   const run = state.run;
   const requirement = action.choiceRequirements?.[0];
-  const [, source, index, , version] = choice.source.split(":");
+  const {
+    sourceCardId: source,
+    effectIndex,
+    stateVersion: version,
+  } = readChoiceBindings(choice.source, "p3_35.access_payment") ?? {};
   if (
     !sourceCardInstanceId ||
     source !== sourceCardInstanceId ||
     !sourceDefinitionId ||
     state.cardInstances[sourceCardInstanceId]?.definitionId !==
       sourceDefinitionId ||
-    !index ||
-    !/^(0|[1-9]\d*)$/.test(index) ||
+    effectIndex === undefined ||
     !run ||
     run.accessedCardId !== sourceCardInstanceId ||
     choice.side !== "corp" ||
     choice.stateVersion !== state.stateVersion ||
-    version !== String(state.stateVersion) ||
+    version !== state.stateVersion ||
     action.timingPoint !== "access.resolve_card" ||
     action.expiresAtStateVersion !== state.stateVersion ||
     requirement?.choiceId !== choice.choiceId ||
@@ -51,7 +55,7 @@ export function visibleCorpAccessDamagePaymentQuote(
     throw Error("corp_access_damage_payment_quote_binding_invalid");
   const effect =
     cardImplementationForDefinitionId(sourceDefinitionId)?.accessEffects?.[
-      Number(index)
+      effectIndex
     ];
   if (effect?.cost?.kind === "remove_all_source_advancement") return undefined;
   if (effect?.cost?.kind !== "corp_may_pay_credits")

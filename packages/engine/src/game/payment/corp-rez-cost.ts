@@ -42,6 +42,8 @@ import {
   CORP_FORT_RUN_REZ_SUPPORT_KIND,
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
   CORP_FORT_RUN_REZ_SUPPORT_QUOTE_SCHEMA_VERSION,
+  bindChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import {
   activeCardImplementationModifiersForCorpRoot,
@@ -2411,9 +2413,13 @@ export function assertCorpRootRezCostQuoteValid(
     traceWindow &&
     state.trace !== undefined &&
     state.pendingChoice?.side === "corp" &&
-    (state.pendingChoice.source === `trace:${state.trace.traceId}` ||
+    (state.pendingChoice.source ===
+      bindChoiceSource("trace", { traceId: state.trace.traceId }) ||
       state.pendingChoice.source ===
-        `trace:${state.trace.traceId}:corp_payment`) &&
+        bindChoiceSource("trace", {
+          traceId: state.trace.traceId,
+          corpPayment: true,
+        })) &&
     cardImplementationForDefinitionId(
       instance.definitionId,
     )?.selfRezWindows?.some((window) => window.kind === "trace_attempt") ===
@@ -2424,14 +2430,14 @@ export function assertCorpRootRezCostQuoteValid(
   const exposeWindowIsValid =
     exposeWindow &&
     state.pendingChoice?.side === "corp" &&
-    state.pendingChoice.source.startsWith("corp.expose_prevention:") &&
+    isChoiceSourceOf(state.pendingChoice.source, "corp.expose_prevention") &&
     state.pendingChoice.options.some((option) => option.value === cardId) &&
     exposeUtility?.kind === "expose_prevention" &&
     exposeUtility.mayRezAtWindow === true;
   const aardvarkWindowIsValid =
     aardvarkWindow &&
     state.pendingChoice?.side === "corp" &&
-    state.pendingChoice.source.startsWith("v199.aardvark:") &&
+    isChoiceSourceOf(state.pendingChoice.source, "v199.aardvark") &&
     state.pendingAardvarkBreakerContinuation?.aardvarkId === cardId &&
     cardImplementationForDefinitionId(
       instance.definitionId,

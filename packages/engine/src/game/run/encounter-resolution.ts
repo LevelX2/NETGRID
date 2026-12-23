@@ -11,6 +11,9 @@ import {
   type PlayerAction,
   type ResolvedGameEffect,
   type SubroutineDefinition,
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
 import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
@@ -772,7 +775,11 @@ export function startActiveIceProgramTrashChoice(
   state.pendingChoice = {
     choiceId: `active_ice_program_trash_${state.stateVersion + 1}`,
     side: "runner",
-    source: `card_implementation.active_ice_program_trash:${sourceIceId}:${passedIceId}:${state.stateVersion + 1}`,
+    source: bindChoiceSource("card_implementation.active_ice_program_trash", {
+      sourceIceId,
+      passedIceId,
+      stateVersion: state.stateVersion + 1,
+    }),
     prompt: "Active ICE Program Trash: installiertes Programm trashen.",
     kind: "select_cards",
     options: programOptions,
@@ -831,7 +838,11 @@ export function startPassRezzedIceProgramTrashChoice(
     side: "runner",
     sourceCardInstanceId: sourceIceId,
     sourceCardDefinitionId: sourceDefinition.id,
-    source: `p3_56.pass_ice_program_trash:${sourceIceId}:${passedIceId}:${state.stateVersion + 1}`,
+    source: bindChoiceSource("p3_56.pass_ice_program_trash", {
+      sourceIceId,
+      passedIceId,
+      stateVersion: state.stateVersion + 1,
+    }),
     prompt: `${sourceDefinition.title}: installiertes Programm trashen.`,
     kind: "select_cards",
     options: programOptions,
@@ -863,10 +874,17 @@ export function resolveActiveIceProgramTrashChoice(
   const choice = state.pendingChoice;
   if (
     !choice ||
-    !choice.source.startsWith("card_implementation.active_ice_program_trash")
+    !isChoiceSourceOf(
+      choice.source,
+      "card_implementation.active_ice_program_trash",
+    )
   )
     throw new Error("Active-ICE-Program-Trash-Choice ist nicht offen.");
-  const [, sourceIceId, passedIceId] = choice.source.split(":");
+  const { sourceIceId, passedIceId } =
+    readChoiceBindings(
+      choice.source,
+      "card_implementation.active_ice_program_trash",
+    ) ?? {};
   if (
     !sourceIceId ||
     !state.cardInstances[sourceIceId] ||
@@ -915,7 +933,10 @@ export function resolvePassRezzedIceProgramTrashChoice(
 ): PassIceFollowupResult {
   const state = host.state;
   const choice = state.pendingChoice;
-  if (!choice || !choice.source.startsWith("p3_56.pass_ice_program_trash"))
+  if (
+    !choice ||
+    !isChoiceSourceOf(choice.source, "p3_56.pass_ice_program_trash")
+  )
     throw new Error("Pass-ICE-Programmtrash-Choice ist nicht offen.");
   const sourceIceId = choice.sourceCardInstanceId;
   const passedIceId = state.run?.passRezzedIceProgramTrashPending?.passedIceId;

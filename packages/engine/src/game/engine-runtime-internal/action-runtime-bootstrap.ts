@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import { resumeRunnerStartGripInstall } from "../install/runner-start-grip-install";
 import { advanceFortTrashDamage } from "../run/fort-trash-damage";
 import { resumeRunEndAfterPrevention } from "../run/run-end-after-prevention";
@@ -616,7 +617,8 @@ export function configureActionRuntimeBootstrap({
           state.trace?.status === "corp_bid" &&
           state.pendingChoice?.kind === "bid_amount" &&
           state.pendingChoice.side === "corp" &&
-          state.pendingChoice.source === `trace:${state.trace.traceId}`
+          state.pendingChoice.source ===
+            bindChoiceSource("trace", { traceId: state.trace.traceId })
         )
           refreshCorpTraceBidChoice(runtimePorts.traceOrchestrationHost(state));
         if (runtimePorts.clickCostForAction(legalAction) > 0)
