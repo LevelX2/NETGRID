@@ -20,12 +20,13 @@ import { assertAiInputIsSideSafe } from "./side-safe-input";
 
 function opening(centralDefense = false) {
   const batches: CorpStrategyBatch[] = [];
-  const match = "corp-hq-opening-synthetic-001";
+  const seed = "corp-hq-opening-synthetic-001";
   const captured: AiSimulationAppliedActionCapture[] = [];
   const result = simulateAiGame({
-    matchId: match,
-    seed: match,
-    simulationRngSeed: match + "-rng",
+    // Same identity as `corp-decision-report.mts hq-opening`.
+    matchId: "hq-opening-control-match",
+    seed,
+    simulationRngSeed: seed + "-rng",
     deckSnapshots: {
       corp: standardSnapshot("standard_corp_original_speed_v10"),
       runner: standardSnapshot("standard_runner_rd_express"),
@@ -212,7 +213,7 @@ it("reproduces the free opening and checks each native alternative from its last
     ]?.definitionId;
   expect(original).toMatchObject({ actionIndex: 5, side: "corp" });
   expect(before.stateVersion).toBe(5);
-  expect(hashState(before)).toBe("fnv1a:3e8569e2");
+  expect(hashState(before)).toBe("fnv1a:c882c6eb");
   expect(before.corp).toMatchObject({ clicks: 1, credits: 6 });
   expect(
     before.corp.hq
@@ -414,7 +415,7 @@ it("lets Defense protect HQ in the same P3 band and leaves the Runner free to di
     finalAgendaPoints: { runner: 0, corp: 0 },
   });
   const step = captured[5]!;
-  expect(hashState(step.stateBefore)).toBe("fnv1a:3e8569e2");
+  expect(hashState(step.stateBefore)).toBe("fnv1a:c882c6eb");
   expect(
     step.stateBefore.cardInstances[step.legalAction.source]?.definitionId,
   ).toBe(444);
