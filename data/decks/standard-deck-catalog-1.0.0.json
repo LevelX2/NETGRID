@@ -12959,7 +12959,7 @@
     },
     {
       "standardDeckId": "standard_runner_schlagzeilenjaeger",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "active",
       "name": "Schlagzeilenjäger",
       "side": "runner",
@@ -12971,22 +12971,30 @@
       "cards": [
         {
           "cardId": 1178,
-          "quantity": 2
-        },
-        {
-          "cardId": 1179,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1180,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1183,
-          "quantity": 2
+          "quantity": 1
+        },
+        {
+          "cardId": 1184,
+          "quantity": 1
+        },
+        {
+          "cardId": 1188,
+          "quantity": 3
         },
         {
           "cardId": 1192,
+          "quantity": 2
+        },
+        {
+          "cardId": 1195,
           "quantity": 2
         },
         {
@@ -13010,6 +13018,10 @@
           "quantity": 3
         },
         {
+          "cardId": 1214,
+          "quantity": 1
+        },
+        {
           "cardId": 1258,
           "quantity": 2
         },
@@ -13031,11 +13043,11 @@
         },
         {
           "cardId": 1266,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1267,
-          "quantity": 2
+          "quantity": 1
         },
         {
           "cardId": 1269,
