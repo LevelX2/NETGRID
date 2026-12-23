@@ -5,6 +5,7 @@ Wiederholbare lokale Betriebs-, Diagnose-, Wartungs- und Arbeitsabläufe.
 - [Tests auswählen und ausführen](testing.md)
 - [Maintenance-Control-Plane betreiben](maintenance-control-plane.md)
 - [Account-Alpha betreiben](account-alpha-operations.md)
+- [Vorlagen für Impressum und Datenschutzerklärung](datenschutz-vorlage.md)
 - [Lokale NETGRID-Daten übertragen](netgrid-local-transfer.md)
 - [KI-Selbstspiel-Evidenzregistrierung](ai-selfplay-evidence-registry.md)
 - [KI-Paarungsmatrix aus vorhandener Evidence](ai-pairing-matrix.md)

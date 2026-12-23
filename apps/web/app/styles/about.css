@@ -1,0 +1,76 @@
+.aboutLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.optionsPanel > .aboutLinks {
+  flex: none;
+  padding: 8px 20px 12px;
+  border-top: 1px solid var(--line);
+}
+.aboutLinks > button {
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--runner);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.betaGateFooter > .aboutLinks > button {
+  color: #a5e4ea;
+}
+.aboutDialog {
+  box-sizing: border-box;
+  width: min(38rem, 94vw);
+  max-height: 88dvh;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 16px 70px #0009;
+  font:
+    normal 15px/1.5 system-ui,
+    sans-serif;
+  text-align: start;
+  white-space: normal;
+}
+.aboutDialog::backdrop {
+  background: #010a12c9;
+}
+.aboutDialog > div {
+  padding: clamp(16px, 4vw, 28px);
+  overflow-wrap: anywhere;
+}
+.aboutDialog :is(h2, h3) {
+  margin: 0 0 10px;
+  color: inherit;
+  line-height: 1.3;
+}
+.aboutDialog h2 {
+  font-size: 1.4rem;
+}
+.aboutDialog h3 {
+  margin-top: 20px;
+  font-size: 1.1rem;
+}
+.aboutDialog :is(p, ul) {
+  margin: 0 0 12px;
+  color: inherit;
+}
+.aboutDialog ul {
+  padding-inline-start: 20px;
+}
+.aboutDialog a {
+  color: var(--runner);
+}
+.aboutDialog .aboutLegalText {
+  white-space: pre-line;
+}

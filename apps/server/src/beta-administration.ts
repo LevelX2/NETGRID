@@ -13,6 +13,15 @@ export type BetaServerAnnouncement = {
   important: boolean;
 };
 
+/** The operator's own texts, shown to everyone including signed-out visitors. */
+const LEGAL_PAGE_LIMITS = {
+  imprint: 4_000,
+  privacyDe: 30_000,
+  privacyEn: 30_000,
+  privacyFr: 30_000,
+} as const;
+export type LegalPages = Record<keyof typeof LEGAL_PAGE_LIMITS, string>;
+
 const SCHEMA = `
   CREATE TABLE IF NOT EXISTS beta_account_administration (
     account_id TEXT PRIMARY KEY NOT NULL,
@@ -129,6 +138,34 @@ export class BetaAdministrationStore<Snapshot extends object = object> {
 
   saveReleaseChannel(value: ReleaseChannelOverride | null): void {
     this.save("release_channel_v1", value);
+  }
+
+  readLegalPages(): LegalPages {
+    return (
+      this.load<LegalPages>("legal_pages_v1") ?? {
+        imprint: "",
+        privacyDe: "",
+        privacyEn: "",
+        privacyFr: "",
+      }
+    );
+  }
+
+  saveLegalPages(input: Partial<Record<keyof LegalPages, unknown>>): void {
+    const text = (key: keyof LegalPages) => {
+      const value = input[key];
+      if (typeof value !== "string") throw new Error("legal_pages_invalid");
+      const clean = value.replace(/\r\n?/g, "\n").trim();
+      if (clean.length > LEGAL_PAGE_LIMITS[key])
+        throw new Error("legal_pages_invalid");
+      return clean;
+    };
+    this.save("legal_pages_v1", {
+      imprint: text("imprint"),
+      privacyDe: text("privacyDe"),
+      privacyEn: text("privacyEn"),
+      privacyFr: text("privacyFr"),
+    } satisfies LegalPages);
   }
 
   /** Atomically records a known release build, returning the last known one. */
