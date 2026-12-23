@@ -79,26 +79,33 @@ importiert. Die vollständige 1.440er-Referenzmatrix bleibt erhalten; die
 vollständigen Messbelege und werden nicht erneut gespielt. Der gestoppte
 Langfall bleibt ausgeschlossen.
 
-Um 08:29 MEZ laufen noch Build 12676 / Vorrat 01 mit 262 offenen Starts
-(einschließlich laufender Partie), daneben 43 wartende 360er-Serien:
-15.742 ausführbare Starts. Dispatcher aktiv, keine neuen Fehler in dieser
-Serie. Mit der schnellsten vergleichbaren vollständigen Serie der letzten
-48 Stunden (360 Versuche, 10,582 Sekunden je Versuch) sind das vorsichtig
-46,27 Stunden; die engere 24-Stunden-Sicht wäre deutlich langsamer und
-wird nicht zur Vorratsplanung bevorzugt. Mindestens zwei weitere kleine
-360er-Serien fehlen zum 48-Stunden-Ziel. Ihre Einreihung bleibt bis zur
-Aktivierung der technischen Main-Startprüfung offen. Keine Garantie bei
-ausgeschaltetem Rechner.
+Die Integration der technischen [Main-Startprüfung](../runbooks/deck-lab.md#main-prüfung-vor-dem-serienstart)
+und der kontrollierte Dispatcherwechsel sind am 23.12. ausdrücklich
+freigegeben. Die vorbereitete Fassung fc6b4b12 ist gegen den aktuellen
+Main-Stand zusammengeführt. 21 gezielte Serienstart-/Laborregressionen
+bestanden, einschließlich der aktuellen Legacy-/v2-Grenze. Vollständig
+unbegonnene ältere Reihen bekommen aktuelle seedfreie Match-IDs, während
+Seeds, Decks, Profile, Regeln, Etappen und Limits identisch bleiben.
+Begonnene Reihen und deren noch offene Originalnachspiele behalten ihre
+gebundene Identität; ihre gesonderte Legacy-Messsperre bleibt bestehen.
 
-**Main-Startprüfung weiterhin nicht aktiv:** Der vorbereitete Commit
-`fc6b4b12d822c1a8e6b5b623d72745d00851a17f` liegt nicht auf main.
-Die Projektregel verlangt für diese Dispatchererweiterung eine eigene
-Integrationsfreigabe; die tägliche Freigabe für gelieferte Laborfixes deckt
-sie nicht ab. Keine laufenden oder erfolgreichen Serien verändert,
-keinen Dispatcher ersetzt und keine neue Serie gestartet. Die unbegonnenen
-alten Warteschlangenaufträge aktualisieren sich deshalb weiterhin nicht
-selbst auf main. Betreuungsbericht:
-`docs/Berichte/Decklabor/Betreuung/2026-12-23/Abnahme/Bericht.md`.
+**Kontrollierter Wechsel läuft:** Die 43 nachweislich unbegonnenen eigenen
+Vorratsreihen 02–44 wurden mit Journal vorübergehend pausiert. Vorrat01
+rechnet auf Build12676 unverändert weiter und muss seine aktive Etappe
+vollenden. Erst wenn der alte Dispatcher seine Sperre freigibt, werden nur
+diese eigenen Wechselpausen aufgehoben und die neue Fassung gestartet.
+Ein Commit allein gilt noch nicht als Aktivierung. Erfolgreiche Fälle
+bleiben unverändert; der Wechselnachweis prüft die gespeicherten Bindungen.
+
+Der zuletzt vollständige Vorrat vor den Wechselpausen lag bei 15.723 Starts
+und konservativ 46,22 Stunden (schnellste vergleichbare volle Reihe im
+48h-Fenster: 360 Versuche mit 10,582s je Versuch). Pausen zählen bis zur
+Wiederfreigabe nicht als ausführbarer Vorrat. Nach Aktivierung werden
+Reichweite und Ressourcen neu geprüft und kleine, abwechslungsreiche
+Normal/Normal-Reihen mit frischen Seeds bis mindestens geschätzte48h
+ergänzt. Keine Garantie bei ausgeschaltetem Rechner. Prüf- und
+Wechselnachweise stehen lokal unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-23/Startpruefung/`.
 
 ## Lernende Corporation
 
