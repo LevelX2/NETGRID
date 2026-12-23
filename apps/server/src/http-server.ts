@@ -128,6 +128,11 @@ import {
   normalizeGamebookLocale,
 } from "./gamebook-localization";
 import { SqliteMatchStorage, StorageError } from "./storage-sqlite";
+import {
+  SlowRequestLog,
+  httpRouteLabel,
+  wsRouteLabel,
+} from "./slow-request-log";
 import { UpdateAdmissionError } from "./update-admission";
 import {
   lookupReleaseChannel,
@@ -221,6 +226,7 @@ import {
 import { resolveServerRuntimePaths } from "./runtime-paths";
 
 const WEBSOCKET_COMPRESSION_THRESHOLD_BYTES = 1024;
+const slowRequests = new SlowRequestLog();
 
 const MAINTENANCE_ANALYSIS_BUNDLE_ROUTE =
   /^\/api\/storage\/maintenance\/analysis\/matches\/([^/]+)\/bundle$/;
@@ -565,13 +571,15 @@ export class NetgridRealtimeServer {
         origin,
       });
       this.recordConnectionAudit({ event: "ws_open", origin, clientKey });
-      socket.on(
-        "message",
-        (raw) =>
-          void this.handleMessage(socket, raw.toString()).catch((error) =>
-            this.handleMessageFailure(socket, error),
-          ),
-      );
+      socket.on("message", (data) => {
+        const raw = data.toString();
+        void slowRequests
+          .measure(
+            () => wsRouteLabel(raw),
+            () => this.handleMessage(socket, raw),
+          )
+          .catch((error) => this.handleMessageFailure(socket, error));
+      });
       socket.on(
         "close",
         (code, reason) =>
@@ -1947,34 +1955,38 @@ export function createNetgridHttpServer(
   );
   const server = createServer((request, response) => {
     if (!httpDrain.accept(request, response)) return;
-    void routeHttp(
-      activeService,
-      realtime,
-      deploymentConfig,
-      rateLimiter,
-      maintenanceAuth,
-      accountAuth,
-      deploymentConfig.profile === "private_internet"
-        ? options.invitationMailer
-        : undefined,
-      options.issueReporter,
-      accountDecks,
-      accountMatchStartPreferences,
-      accountUiPreferences,
-      accountStatistics,
-      cardImageMaintenance,
-      updates,
-      updatePreparation,
-      privateDiagnostics,
-      beta,
-      betaStore,
-      options.betaMetrics ?? readBetaVpsMetrics,
-      releaseChannel,
-      overview,
-      matchLists,
-      publishJoinedOverview,
-      request,
-      response,
+    void slowRequests.measure(
+      () => httpRouteLabel(request.method, request.url),
+      () =>
+        routeHttp(
+          activeService,
+          realtime,
+          deploymentConfig,
+          rateLimiter,
+          maintenanceAuth,
+          accountAuth,
+          deploymentConfig.profile === "private_internet"
+            ? options.invitationMailer
+            : undefined,
+          options.issueReporter,
+          accountDecks,
+          accountMatchStartPreferences,
+          accountUiPreferences,
+          accountStatistics,
+          cardImageMaintenance,
+          updates,
+          updatePreparation,
+          privateDiagnostics,
+          beta,
+          betaStore,
+          options.betaMetrics ?? readBetaVpsMetrics,
+          releaseChannel,
+          overview,
+          matchLists,
+          publishJoinedOverview,
+          request,
+          response,
+        ),
     );
   });
   const httpDrain = new HttpConnectionDrain(server);
