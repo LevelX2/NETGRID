@@ -2,6 +2,8 @@ import {
   type AiDecision,
   type AiDecisionInput,
   type VisibleCard,
+  isChoiceSourceOf,
+  isBoundChoiceSource,
 } from "@netgrid/shared";
 import { type RunnerCoverageGapSignal } from "../../plans/runner-coverage-contracts";
 import {
@@ -31,7 +33,10 @@ export function runnerCoverageSearchSourceChoiceBinding(
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "runner" ||
-    !choice?.source.startsWith("p3_38.stack_or_trash_program_install_source:")
+    !isChoiceSourceOf(
+      choice?.source,
+      "p3_38.stack_or_trash_program_install_source",
+    )
   )
     return;
   const executor = portfolio?.instances.find(
@@ -95,8 +100,15 @@ export function runnerCoverageSearchSourceChoiceBinding(
           card.known !== false &&
           card.type === "program",
       )) &&
-    choice.source ===
-      `p3_38.stack_or_trash_program_install_source:${binding.sourceCardInstanceId}:${binding.sourceDefinitionId}:${choice.stateVersion}` &&
+    isBoundChoiceSource(
+      choice.source,
+      "p3_38.stack_or_trash_program_install_source",
+      {
+        sourceCardId: binding.sourceCardInstanceId,
+        sourceDefinitionId: binding.sourceDefinitionId,
+        stateVersion: choice.stateVersion,
+      },
+    ) &&
     choice.stateVersion === input.playerView.stateVersion &&
     choice.side === "runner" &&
     choice.kind === "select_cards" &&
@@ -448,11 +460,15 @@ export function bindSelectedRunnerCoverageSearchChoiceContinuation(
     input.side !== "runner" ||
     !choice ||
     choice.kind !== "select_cards" ||
-    (!choice.source.startsWith("p3_38.search_stack_install:") &&
-      (!choice.source.startsWith("p3_38.stack_or_trash_program_install:") ||
+    (!isChoiceSourceOf(choice.source, "p3_38.search_stack_install") &&
+      (!isChoiceSourceOf(
+        choice.source,
+        "p3_38.stack_or_trash_program_install",
+      ) ||
         choice.cardSearchPresentation?.sourceZone !== "stack") &&
-      !choice.source.startsWith(
-        "card_implementation.pro018_stack_install_run_cleanup:",
+      !isChoiceSourceOf(
+        choice.source,
+        "card_implementation.pro018_stack_install_run_cleanup",
       )) ||
     !portfolio
   ) {

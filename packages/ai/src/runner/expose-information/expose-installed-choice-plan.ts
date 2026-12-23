@@ -1,4 +1,9 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  readChoiceBindings,
+  isChoiceSourceOf,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
@@ -14,16 +19,15 @@ import type {
 export function isRunnerInstalledExposureChoice(
   input: AiDecisionInput,
 ): boolean {
-  const source = input.playerView.pendingChoice?.source;
   return (
     input.side === "runner" &&
-    source !== undefined &&
-    [
-      "p3_36.expose_installed_cards_fort_select:",
-      "p3_36.expose_installed_cards:",
-      "p3_36.expose_installed_card:",
-      "card_implementation.multi_expose_installed_corp_cards:",
-    ].some((prefix) => source.startsWith(prefix))
+    isChoiceSourceOf(
+      input.playerView.pendingChoice?.source,
+      "p3_36.expose_installed_cards_fort_select",
+      "p3_36.expose_installed_cards",
+      "p3_36.expose_installed_card",
+      "card_implementation.multi_expose_installed_corp_cards",
+    )
   );
 }
 function choiceFailure(input: AiDecisionInput): never {
@@ -73,16 +77,24 @@ export function runnerInstalledExposureChoiceSignal(
     )
   )
     return choiceFailure(input);
-  const tokens = choice.source.split(":");
-  const singleFort = tokens[1] === "single_data_fort";
-  const generic =
-    tokens[0] === "card_implementation.multi_expose_installed_corp_cards";
+  const generic = readChoiceBindings(
+    choice.source,
+    "card_implementation.multi_expose_installed_corp_cards",
+  );
+  const named = readChoiceBindings(
+    choice.source,
+    "p3_36.expose_installed_cards_fort_select",
+    "p3_36.expose_installed_cards",
+    "p3_36.expose_installed_cards:single_data_fort",
+    "p3_36.expose_installed_card",
+  );
+  // The generic exposure names no source of its own.
   const sourceId = generic
     ? prior.signal.sourceCardInstanceId
-    : tokens[singleFort ? 3 : 1];
+    : named?.sourceCardId;
   const definitionId = generic
     ? prior.signal.sourceDefinitionId
-    : Number(tokens[singleFort ? 4 : 2]);
+    : named?.sourceDefinitionId;
   const source = [
     ...input.playerView.own.gripOrHq,
     ...input.playerView.own.heapOrArchives,
@@ -97,7 +109,7 @@ export function runnerInstalledExposureChoiceSignal(
     sourceId !== prior.signal.sourceCardInstanceId ||
     (prior.signal.sourceDefinitionId !== undefined &&
       definitionId !== prior.signal.sourceDefinitionId) ||
-    Number(tokens.at(-1)) !== input.playerView.stateVersion ||
+    (generic ?? named)?.stateVersion !== input.playerView.stateVersion ||
     !node ||
     (prior.signal.choiceBinding
       ? prior.signal.choiceBinding.actionId !== lease.currentBinding.actionId ||

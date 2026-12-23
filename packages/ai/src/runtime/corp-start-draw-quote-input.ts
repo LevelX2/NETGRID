@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import type { Side, VisibleChoiceRequest } from "@netgrid/shared";
 
 export function sanitizeCorpStartDrawQuote(
@@ -14,8 +15,10 @@ export function sanitizeCorpStartDrawQuote(
     quote.observedAtStateVersion !== stateVersion ||
     typeof quote.sourceCardInstanceId !== "string" ||
     quote.sourceCardInstanceId.length === 0 ||
-    choice.source !==
-      `scored_agenda.start_draw_choice:${quote.sourceCardInstanceId}:${stateVersion}` ||
+    !isBoundChoiceSource(choice.source, "scored_agenda.start_draw_choice", {
+      sourceCardId: quote.sourceCardInstanceId,
+      stateVersion,
+    }) ||
     !Number.isSafeInteger(quote.additionalDrawCount) ||
     quote.additionalDrawCount <= 0 ||
     ![quote.committedDrawCount, quote.mandatoryDrawCount].every(

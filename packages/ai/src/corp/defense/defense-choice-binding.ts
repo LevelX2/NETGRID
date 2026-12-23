@@ -1,6 +1,8 @@
-import { parseRunIdToken, type RunId } from "@netgrid/shared";
-import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
-import { parseCardDefinitionId } from "../../card-definition-id-input";
+import {
+  type AiDecisionInput,
+  type LegalAction,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -73,56 +75,14 @@ export function selectedCorpClassicDeflectorOptionId(
   selectableOptions: PendingChoiceOptions,
   currentPortfolio?: ResidentPlanPortfolio,
 ): string[] {
-  const sourceParts = choice.source.split(":");
-  const subroutineIndex = Number(sourceParts[3]);
-  const creditCost = Number(sourceParts[7]);
-  let decoded:
-    | {
-        runId: RunId;
-        sourceIceInstanceId: string;
-        sourceDefinitionId: number;
-        subroutineId: string;
-      }
-    | undefined;
-  if (
-    sourceParts.length === 9 &&
-    sourceParts[0] === "card_implementation.classic_deflector" &&
-    sourceParts[1] &&
-    sourceParts[2] &&
-    sourceParts[4] &&
-    sourceParts[5]
-  ) {
-    try {
-      const sourceDefinitionId = parseCardDefinitionId(
-        decodeURIComponent(sourceParts[4]),
-      );
-      const runId = parseRunIdToken(decodeURIComponent(sourceParts[1]));
-      if (sourceDefinitionId !== undefined && runId !== undefined) {
-        decoded = {
-          runId,
-          sourceIceInstanceId: decodeURIComponent(sourceParts[2]),
-          sourceDefinitionId,
-          subroutineId: decodeURIComponent(sourceParts[5]),
-        };
-      }
-    } catch {
-      decoded = undefined;
-    }
-  }
-  const targetProfile = sourceParts[6];
-  const autoBreakIfNoTarget = sourceParts[8] === "1";
+  const deflector = readCompleteChoiceBindings(
+    choice.source,
+    "card_implementation.classic_deflector",
+  );
   const requirement = action.choiceRequirements?.[0];
   const choiceOptionIds = choice.options.map((option) => option.id);
   const exactChoiceAndAction =
-    decoded !== undefined &&
-    Number.isSafeInteger(subroutineIndex) &&
-    subroutineIndex >= 0 &&
-    Number.isSafeInteger(creditCost) &&
-    creditCost >= 0 &&
-    (targetProfile === "archives" ||
-      targetProfile === "any_data_fort" ||
-      targetProfile === "subsidiary_data_fort") &&
-    (sourceParts[8] === "0" || sourceParts[8] === "1") &&
+    deflector !== undefined &&
     choice.side === "corp" &&
     choice.kind === "select_option" &&
     choice.visibility === "public" &&
@@ -182,7 +142,8 @@ export function selectedCorpClassicDeflectorOptionId(
       selectedServerId === undefined &&
       selectedOptionId === "decline" &&
       selectedOption?.value === "decline" &&
-      creditCost > 0) ||
+      deflector !== undefined &&
+      deflector.cost > 0) ||
     (disposition === "redirect" &&
       typeof selectedServerId === "string" &&
       selectedOptionId === `server_${selectedServerId}` &&
@@ -195,14 +156,14 @@ export function selectedCorpClassicDeflectorOptionId(
     moduleState?.kind === "defense" &&
     resolution !== undefined &&
     resolution.sourceStateVersion === input.playerView.stateVersion &&
-    resolution.runId === decoded?.runId &&
-    resolution.sourceIceInstanceId === decoded?.sourceIceInstanceId &&
-    resolution.sourceDefinitionId === decoded?.sourceDefinitionId &&
-    resolution.subroutineIndex === subroutineIndex &&
-    resolution.subroutineId === decoded?.subroutineId &&
-    resolution.targetProfile === targetProfile &&
-    resolution.creditCost === creditCost &&
-    resolution.autoBreakIfNoTarget === autoBreakIfNoTarget &&
+    resolution.runId === deflector?.runId &&
+    resolution.sourceIceInstanceId === deflector?.sourceIceId &&
+    resolution.sourceDefinitionId === deflector?.sourceDefinitionId &&
+    resolution.subroutineIndex === deflector?.subroutineIndex &&
+    resolution.subroutineId === deflector?.subroutineId &&
+    resolution.targetProfile === deflector?.target &&
+    resolution.creditCost === deflector?.cost &&
+    resolution.autoBreakIfNoTarget === deflector?.autoBreakIfNoTarget &&
     exactSelection;
   if (!exactPlanBinding || typeof selectedOptionId !== "string") {
     throw unresolvedChoiceFailure(
@@ -221,13 +182,13 @@ export function selectedCorpAgendaPurgeInstallTargetOptionIds(
   selectableOptions: PendingChoiceOptions,
   portfolio = residentPlanPortfolioSnapshot(input),
 ): string[] {
-  const sourceMatch =
-    /^card_implementation\.agenda_purge_install_targets:([^:]+):([^:]+):([0-9]+)$/.exec(
-      choice.source,
-    );
-  const sourceAgendaId = sourceMatch?.[1];
-  const revealedIds = sourceMatch?.[2]?.split(",").filter(Boolean) ?? [];
-  const sourceStateVersion = Number(sourceMatch?.[3]);
+  const binding = readCompleteChoiceBindings(
+    choice.source,
+    "card_implementation.agenda_purge_install_targets",
+  );
+  const sourceAgendaId = binding?.sourceCardId;
+  const revealedIds = binding?.revealedCardIds ?? [];
+  const sourceStateVersion = binding?.stateVersion;
   const sourceAgenda = sourceAgendaId
     ? input.playerView.own.scoreArea.find(
         (card) =>

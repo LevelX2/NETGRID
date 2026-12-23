@@ -3,7 +3,11 @@ import {
   planningCardByDefinitionId,
   type PlanningCardView,
 } from "@netgrid/cards/planning";
-import { isRemoteServerId } from "@netgrid/shared";
+import {
+  isRemoteServerId,
+  isChoiceSourceOf,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import {
   hasFreeAccessRunProhibition,
   accessRunProhibitionInstallValue,
@@ -167,12 +171,12 @@ function accessProgramTargetChoiceSignal(
   candidates: readonly ActionSemanticCandidate[],
 ): CorpAmbushSignal | undefined {
   const choice = input.playerView.pendingChoice;
-  const marking = choice?.source.startsWith("rip.access_mark:") === true;
+  const marking = isChoiceSourceOf(choice?.source, "rip.access_mark") === true;
   if (
     input.side !== "corp" ||
     choice?.kind !== "select_cards" ||
     (!marking &&
-      !choice.source.startsWith("proteus.return_runner_programs:")) ||
+      !isChoiceSourceOf(choice.source, "proteus.return_runner_programs")) ||
     choice.side !== "corp" ||
     choice.stateVersion !== input.playerView.stateVersion ||
     choice.visibility !== (marking ? "public" : "hidden_info_barrier") ||
@@ -182,21 +186,14 @@ function accessProgramTargetChoiceSignal(
   ) {
     return undefined;
   }
-  const sourceParts = choice.source.split(":");
-  const sourceInstanceId = sourceParts[1];
-  const effectIndex = Number(sourceParts[2]);
-  const accessZone = sourceParts[3];
-  const sourceStateVersion = Number(sourceParts[4]);
-  if (
-    (sourceParts.length !== 5 && (!marking || sourceParts.length !== 6)) ||
-    !sourceInstanceId ||
-    !Number.isSafeInteger(effectIndex) ||
-    effectIndex < 0 ||
-    (!marking && !accessZone) ||
-    sourceStateVersion !== input.playerView.stateVersion
-  ) {
+  const mark = readCompleteChoiceBindings(choice.source, "rip.access_mark");
+  const binding =
+    mark ??
+    readCompleteChoiceBindings(choice.source, "proteus.return_runner_programs");
+  if (!binding || binding.stateVersion !== input.playerView.stateVersion) {
     return undefined;
   }
+  const { sourceCardId: sourceInstanceId, effectIndex } = binding;
   const location = installedCardLocation(input, sourceInstanceId);
   const sourceDefinitionId = location?.card.definitionId;
   if (
@@ -207,12 +204,12 @@ function accessProgramTargetChoiceSignal(
   ) {
     return undefined;
   }
-  if (marking) {
+  if (mark) {
     const source =
       planningCardByDefinitionId(sourceDefinitionId)?.engine.accessEffects?.[
         effectIndex
       ];
-    const step = source?.effects[Number(accessZone)];
+    const step = source?.effects[mark.stepIndex];
     const activation = source?.installedSourceActivation ?? "requires_rezzed";
     if (
       !source?.sourceZones.includes("installed") ||
@@ -227,9 +224,8 @@ function accessProgramTargetChoiceSignal(
     );
     if (
       step.scaleBy
-        ? advancement <= 0 ||
-          sourceParts[5] !== String(advancement * step.amount)
-        : sourceParts.length !== 5
+        ? advancement <= 0 || mark.amount !== advancement * step.amount
+        : mark.amount !== undefined
     )
       return undefined;
   }

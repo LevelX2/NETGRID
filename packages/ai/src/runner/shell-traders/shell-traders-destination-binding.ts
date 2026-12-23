@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, readCompleteChoiceBindings } from "@netgrid/shared";
 import {
   preferredShellSubtype,
   shellInitialSubtypes,
@@ -24,10 +25,14 @@ export function shellTradersDestinationBinding(
   input: AiDecisionInput,
 ): ShellTradersDestinationState | undefined {
   const choice = input.playerView.pendingChoice;
-  if (!choice?.source.startsWith("runner.delayed_install_destination:"))
+  if (!isChoiceSourceOf(choice?.source, "runner.delayed_install_destination"))
     return undefined;
-  const [, sourceId, targetId, reason, version, ...extra] =
-    choice.source.split(":");
+  const binding = readCompleteChoiceBindings(
+    choice.source,
+    "runner.delayed_install_destination",
+  );
+  const sourceId = binding?.sourceCardId;
+  const targetId = binding?.targetCardId;
   const action = exactCurrentChoiceAction(input, choice);
   const options = selectableChoiceOptions(choice.options);
   const rig = input.playerView.own.rig ?? [];
@@ -38,9 +43,7 @@ export function shellTradersDestinationBinding(
   const exact =
     input.side === "runner" &&
     choice.kind === "select_option" &&
-    version === String(choice.stateVersion) &&
-    extra.length === 0 &&
-    (reason === "paid" || reason === "start_turn") &&
+    binding?.stateVersion === choice.stateVersion &&
     choice.sourceCardInstanceId === sourceId &&
     rig.some((card) => card.instanceId === sourceId && card.known) &&
     target !== undefined &&

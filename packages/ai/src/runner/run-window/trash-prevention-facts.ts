@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import { sanitizeRunnerTrashPreventionQuote } from "../../actions/runner-trash-prevention-quote";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput } from "@netgrid/shared";
@@ -15,7 +16,7 @@ export function isPaidTrashPreventionChoice(input: AiDecisionInput): boolean {
     input.playerView.activeSide === "runner" &&
     !!c &&
     (c.source === "v120.event_modification.prevent" ||
-      c.source.startsWith("v120.event_modification.trash_targets:")) &&
+      isChoiceSourceOf(c.source, "v120.event_modification.trash_targets")) &&
     c.options.some(
       (o) =>
         ["select_protected_cards", "protect_installed_card"].includes(
@@ -68,8 +69,9 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
       "Bind the exact paid trash-prevention source, current target set, canonical costs and Engine action before selecting its Run route.",
     );
   };
-  const targets = choice.source.startsWith(
-    "v120.event_modification.trash_targets:",
+  const targets = isChoiceSourceOf(
+    choice.source,
+    "v120.event_modification.trash_targets",
   );
   if (
     choice.side !== "runner" ||

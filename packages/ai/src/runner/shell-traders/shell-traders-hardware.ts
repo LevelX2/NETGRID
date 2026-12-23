@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import type {
   AiDecisionInput,
   RunnerDelayedInstallHardwareQuote,
@@ -23,8 +24,10 @@ export function sanitizeShellHardwareQuotes(
           choice?.side === "runner" &&
           choice.kind === "select_cards" &&
           choice.stateVersion === q.stateVersion &&
-          choice.source ===
-            `runner_start.delayed_install:${q.sourceCardInstanceId}:${q.stateVersion}` &&
+          isBoundChoiceSource(choice.source, "runner_start.delayed_install", {
+            sourceCardId: q.sourceCardInstanceId,
+            stateVersion: q.stateVersion,
+          }) &&
           action.choiceRequirements?.[0]?.choiceId === choice.choiceId &&
           choice.options.some(
             (o) =>

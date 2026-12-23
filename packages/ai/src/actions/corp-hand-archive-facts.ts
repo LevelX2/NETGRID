@@ -3,14 +3,40 @@ import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
-import type {
-  AiDecisionInput,
-  LegalAction,
-  VisibleCard,
+import {
+  isChoiceSourceOf,
+  type AiDecisionInput,
+  type LegalAction,
+  type VisibleCard,
 } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "./current-legal-action";
 import { currentMaintenanceRepairEffectFacts } from "./maintenance-repair-effect-facts";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+
+const CORP_HAND_ARCHIVE_MODES = [
+  "draw_discard",
+  "discard_gain_draw",
+  "draw_bottom",
+  "rd_reorder_draw",
+  "archives_bottom",
+  "hq_before_access",
+  "access_recovery",
+] as const;
+export type CorpHandArchiveMode = (typeof CORP_HAND_ARCHIVE_MODES)[number];
+
+export function corpHandArchiveChoiceMode(
+  source: string | undefined,
+): CorpHandArchiveMode | undefined {
+  return CORP_HAND_ARCHIVE_MODES.find((mode) =>
+    isChoiceSourceOf(source, `corp_hand_archive.${mode}`),
+  );
+}
+
+export function isCorpHandArchiveChoiceSource(
+  source: string | undefined,
+): source is string {
+  return corpHandArchiveChoiceMode(source) !== undefined;
+}
 
 export function corpHandArchiveFunction(definitionId: number) {
   const abilities = planningCardByDefinitionId(

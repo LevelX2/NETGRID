@@ -2,6 +2,8 @@ import {
   type AiDecisionInput,
   type LegalAction,
   type VisibleCard,
+  isChoiceSourceOf,
+  isBoundChoiceSource,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
@@ -439,11 +441,14 @@ function corpHandChoiceSelection(
         choice?.source === "corp.root_departure_discard" ||
         choice?.source === "card_effect.matched_corp_hand_discard"
       : kind === "strategic_planning_group"
-        ? choice?.source.startsWith(
-            "card_implementation.strategic_planning_group_draw:",
+        ? isChoiceSourceOf(
+            choice?.source,
+            "card_implementation.strategic_planning_group_draw",
           ) === true
-        : choice?.source.startsWith("classic.corporate_shuffle_hq_to_rd:") ===
-          true;
+        : isChoiceSourceOf(
+            choice?.source,
+            "classic.corporate_shuffle_hq_to_rd",
+          ) === true;
   if (
     input.side !== "corp" ||
     choice?.kind !== "select_cards" ||
@@ -657,7 +662,7 @@ export function resolvePlanBoundCorpArchivesToHqChoice(
   const choice = context.input.playerView.pendingChoice;
   if (
     context.input.side !== "corp" ||
-    !choice?.source.startsWith("v1922.corp_archives_to_hq:")
+    !isChoiceSourceOf(choice?.source, "v1922.corp_archives_to_hq")
   ) {
     return undefined;
   }
@@ -676,9 +681,6 @@ export function resolvePlanBoundCorpArchivesToHqChoice(
   const action = exactCurrentChoiceAction(context.input, choice);
   const originIsArchivesToHq =
     origin?.immediateChoicePolicy === "select_bound_corp_archives_cards_to_hq";
-  const expectedChoiceSource = originIsArchivesToHq
-    ? `v1922.corp_archives_to_hq:${origin.sourceCardInstanceId}:${context.input.playerView.stateVersion}`
-    : undefined;
   const expectedChoiceId = originIsArchivesToHq
     ? `v1922_corp_archives_to_hq_${context.input.playerView.stateVersion}`
     : undefined;
@@ -709,7 +711,10 @@ export function resolvePlanBoundCorpArchivesToHqChoice(
     choice.side === "corp" &&
     choice.kind === "select_cards" &&
     choice.choiceId === expectedChoiceId &&
-    choice.source === expectedChoiceSource &&
+    isBoundChoiceSource(choice.source, "v1922.corp_archives_to_hq", {
+      sourceCardId: origin.sourceCardInstanceId,
+      stateVersion: context.input.playerView.stateVersion,
+    }) &&
     choice.visibility === "hidden_info_barrier" &&
     choice.stateVersion === context.input.playerView.stateVersion &&
     choice.minSelections === expectedMinimum &&

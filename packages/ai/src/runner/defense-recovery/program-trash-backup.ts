@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { cardLooksLikeBreaker } from "../../plans/tactical-plan-breaker-cards";
@@ -9,7 +10,6 @@ import type {
 } from "./defense-types";
 
 const INTERRUPT_SOURCE = "v120.event_modification.interrupt";
-const TARGET_SOURCE_PREFIX = "v120.event_modification.trash_targets:";
 const BACKUP_OPTION = "backup_trashed_programs";
 const BACKUP_TARGET = "backup_program_target";
 
@@ -24,7 +24,7 @@ function backupChoiceStage(input: AiDecisionInput) {
   )
     return "offer" as const;
   if (
-    choice.source.startsWith(TARGET_SOURCE_PREFIX) &&
+    isChoiceSourceOf(choice.source, "v120.event_modification.trash_targets") &&
     choice.options.some(
       (option) => option.metadata?.optionKind === BACKUP_TARGET,
     )

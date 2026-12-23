@@ -5,6 +5,7 @@ import {
   isTraceId,
   type LegalAction,
   type VisibleTraceStartReactionQuote,
+  isBoundChoiceSource,
 } from "@netgrid/shared";
 
 function closed(
@@ -94,7 +95,9 @@ export function currentTraceStartFailureQuote(
     typeof q.automaticSuccess !== "boolean" ||
     !choice ||
     choice.choiceId !== q.choiceId ||
-    choice.source !== `trace_start_reaction:${q.traceId}` ||
+    !isBoundChoiceSource(choice.source, "trace_start_reaction", {
+      traceId: q.traceId,
+    }) ||
     choice.kind !== "select_option" ||
     choice.side !== "runner" ||
     choice.stateVersion !== view.stateVersion ||

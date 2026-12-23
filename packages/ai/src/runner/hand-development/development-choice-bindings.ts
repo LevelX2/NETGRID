@@ -3,6 +3,9 @@ import {
   isCardDefinitionId,
   type AiDecision,
   type LegalAction,
+  isChoiceSourceOf,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
 } from "@netgrid/shared";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { unresolvedChoiceFailure } from "../../runtime/plan-bound-choice-contract";
@@ -50,8 +53,9 @@ export function resolvePlanBoundRunnerDelayedProgramSearchChoice(
   const choice = context.input.playerView.pendingChoice;
   if (
     context.input.side !== "runner" ||
-    !choice?.source.startsWith(
-      "card_implementation.pro018_stack_install_run_cleanup:",
+    !isChoiceSourceOf(
+      choice?.source,
+      "card_implementation.pro018_stack_install_run_cleanup",
     )
   ) {
     return undefined;
@@ -187,8 +191,9 @@ export function bindSelectedRunnerDelayedProgramSearchChoice(
       (diagnostic) =>
         diagnostic.code === "plan_bound_runner_delayed_program_search_choice",
     ) ||
-    !choice?.source.startsWith(
-      "card_implementation.pro018_stack_install_run_cleanup:",
+    !isChoiceSourceOf(
+      choice?.source,
+      "card_implementation.pro018_stack_install_run_cleanup",
     ) ||
     !result.portfolio
   ) {
@@ -421,7 +426,9 @@ export function resolvePlanBoundRunnerEventInstallMemoryChoice(
   const choice = context.input.playerView.pendingChoice;
   if (
     context.input.side !== "runner" ||
-    !choice?.source.startsWith("runner.program_install_memory:nonsearch:")
+    !choice ||
+    readChoiceBindings(choice.source, "runner.program_install_memory")?.kind !==
+      "nonsearch"
   ) {
     return undefined;
   }
@@ -1150,9 +1157,15 @@ export function runnerDevelopmentSearchChoiceBinding(
           programCommitment.sourceDefinitionId,
         )
       : undefined;
+  const sourceBinding = readCompleteChoiceBindings(
+    choice.source,
+    "p3_38.stack_or_trash_program_install_source",
+  );
   const sourceChoice =
-    choice.source ===
-    `p3_38.stack_or_trash_program_install_source:${commitment?.sourceCardInstanceId}:${commitment?.sourceDefinitionId}:${choice.stateVersion}`;
+    sourceBinding !== undefined &&
+    sourceBinding.sourceCardId === commitment?.sourceCardInstanceId &&
+    sourceBinding.sourceDefinitionId === commitment?.sourceDefinitionId &&
+    sourceBinding.stateVersion === choice.stateVersion;
   const stackOption = sourceChoice
     ? choice.options.find(
         (option) =>
@@ -1227,7 +1240,7 @@ export function runnerDevelopmentSearchChoiceBinding(
         choice.cardSearchPresentation.selectableFilter ===
           recoveryCommitment.searchFilter)) &&
     (partialProfile
-      ? choice.source.startsWith("p3_37.look_top_stack_take_matching:") &&
+      ? isChoiceSourceOf(choice.source, "p3_37.look_top_stack_take_matching") &&
         choice.cardSearchPresentation?.sourceZone === "stack" &&
         choice.cardSearchPresentation.destination === "grip" &&
         choice.cardSearchPresentation.costPerTaken ===
@@ -1265,10 +1278,11 @@ export function advanceRunnerDevelopmentSearchChoice(
   const choice = input.playerView.pendingChoice;
   if (
     !choice ||
-    (!choice.source.startsWith(
-      "p3_38.stack_or_trash_program_install_source:",
+    (!isChoiceSourceOf(
+      choice.source,
+      "p3_38.stack_or_trash_program_install_source",
     ) &&
-      !choice.source.startsWith("p3_38.stack_or_trash_program_install:"))
+      !isChoiceSourceOf(choice.source, "p3_38.stack_or_trash_program_install"))
   )
     return;
   const action = input.legalActions.find(
@@ -1327,10 +1341,11 @@ export function resolvePlanBoundRunnerDevelopmentSearchChoice(
   if (
     context.input.side !== "runner" ||
     !choice ||
-    (!choice.source.startsWith(
-      "p3_38.stack_or_trash_program_install_source:",
+    (!isChoiceSourceOf(
+      choice.source,
+      "p3_38.stack_or_trash_program_install_source",
     ) &&
-      !choice.source.startsWith("p3_38.stack_or_trash_program_install:"))
+      !isChoiceSourceOf(choice.source, "p3_38.stack_or_trash_program_install"))
   )
     return;
   const action = context.input.legalActions.find(

@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { visibleNegotiationReplacementCost } from "../../actions/negotiated-choice-facts";
@@ -28,8 +29,9 @@ export function selectedRunnerRecallProtection(
       action,
       "Recall prevention requires the current Engine action.",
     );
-  const targetStage = choice.source.startsWith(
-    "v120.event_modification.trash_targets:",
+  const targetStage = isChoiceSourceOf(
+    choice.source,
+    "v120.event_modification.trash_targets",
   );
   const rig = (view.own.rig ?? []).filter(
     (c) => c.known && c.controller === "runner",
