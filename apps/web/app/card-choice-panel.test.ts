@@ -13,7 +13,9 @@ import {
   cardChoiceCounterLabel,
   cardChoiceQuestion,
   cardChoiceSubmitLabel,
+  cardChoiceTitle,
 } from "../features/actions/CardChoicePanel";
+import { choicePromptPresentationLabel } from "./action-board-ui";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
 import fr from "../messages/fr.json";
@@ -246,4 +248,40 @@ describe("draw replacement confirmation", () => {
       expect(cardChoiceSubmitLabel(choice, 1, translate)).toBe(submit);
     },
   );
+
+  it("asks for the source before a Sneak Preview search, not for a card", () => {
+    const choice: VisibleChoice = {
+      ...orderedChoice(
+        "p3_38.stack_or_trash_program_install_source:source:322:7",
+      ),
+      // The Engine already describes the search that follows.
+      stackSearchResolution: {
+        reveal: "hidden",
+        destination: "install_program",
+        shuffleAfter: true,
+      },
+      options: [
+        { id: "stack", label: "Stack", value: "stack" },
+        { id: "heap", label: "Heap", value: "heap" },
+      ],
+      minSelections: 1,
+      maxSelections: 1,
+    };
+    expect(cardChoiceTitle(choice, orderT)).toBe(
+      de.Actions.cardChoice.title.chooseSource,
+    );
+    expect(cardChoiceQuestion(choice, [], orderT)).toBe(
+      de.Actions.cardChoice.question.noSource,
+    );
+  });
+
+  it("names the MU decision before an interrupted installation", () => {
+    for (const source of [
+      "runner.program_free_memory:target:source:7",
+      "runner.program_install_memory:nonsearch:target:0:choice:trace%3A3",
+    ])
+      expect(
+        choicePromptPresentationLabel(orderedChoice(source), "de"),
+      ).toContain("MU freimachen");
+  });
 });

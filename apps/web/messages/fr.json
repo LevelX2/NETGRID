@@ -2439,7 +2439,6 @@
         "herman": "{card} : réorganiser les glaces protégeant le serveur",
         "newBlood": "{card} : réorganiser les glaces",
         "arrangeRd": "Disposer le haut de R&D",
-        "freeMu": "Gratuit MU",
         "chooseSource": "Choisir la source",
         "arrangeCards": "Disposer les cartes",
         "chooseCards": "Choisissez des cartes"
@@ -2498,20 +2497,17 @@
         "mysteryBox": "Après confirmation, le Runner choisit un programme installable affiché ; si aucun ne peut être installé, la pile est mélangée.",
         "securityPurge": "Ce n'est qu'après confirmation que le Corp choisit un serveur cible pour chaque ICE révélé. Toutes les cartes restantes sont effacées face visible.",
         "stackTopOrder": "Les chiffres indiquent l'ordre de sélection : 1 entre dans la poignée ; 2 devient alors le nouveau dessus de la pile, 3 la deuxième carte de la pile, et ainsi de suite.",
-        "freeMu": "Les programmes installés sélectionnés sont effacés ; le programme révélé est ensuite installé.",
         "chooseSource": "La source est choisie avant la recherche.",
-        "sneakInstall": "Le programme sélectionné est installé gratuitement et remis dans la poignée en fin de tour s'il est toujours installé.",
-        "sneakFreeMu": "Les programmes installés sélectionnés sont effacés ; le programme choisi avec {card} est ensuite installé gratuitement.",
         "installTemporaryConnection": "Le Contact choisi est installé gratuitement et le Stack mélangé. Il ne revient dans la poignée en fin de tour que s’il s’agit toujours de la même installation.",
         "installProgram": "{position}La carte programme sélectionnée est {reveal}installée directement{shuffle}{return}.",
         "toGrip": "{position}La carte sélectionnée est {reveal}ajoutée au grip{shuffle}.",
         "revealed": "révélé et",
         "shuffle": "; la pile est ensuite mélangée",
         "returnToGrip": "; en fin de tour il revient à la poignée s'il est toujours installé",
+        "newBlood": "Choisissez les ICE un par un pour ces emplacements : {targets}.",
         "herman": "Choisissez les ICE dans la fenêtre un par un dans le nouvel ordre protégeant ce serveur.",
         "arrangeRd": "L'ordre sélectionné est appliqué en haut de R&D.",
-        "arrangeStack": "L'ordre sélectionné est appliqué à la pile.",
-        "heapToGrip": "La carte sélectionnée est ajoutée du tas à la poignée."
+        "arrangeStack": "L'ordre sélectionné est appliqué à la pile."
       },
       "selection": {
         "order": "Ordonnez {count, plural, one {# carte} other {# cartes}}",

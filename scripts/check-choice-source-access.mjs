@@ -18,7 +18,7 @@ const REMAINING = {
   "packages/engine/src": 0,
   "packages/ai/src": 309,
   "apps/server": 0,
-  "apps/web": 69,
+  "apps/web": 0,
 };
 
 const OWNERS = new Set([
