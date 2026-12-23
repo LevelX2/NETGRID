@@ -920,6 +920,74 @@ describe("PRO011 hidden resource timing hardening", () => {
     expect(state.runner.rig.programs).toContain(expensiveProgramId);
   });
 
+  it("offers only the bound bid while bank support is open for a trace", () => {
+    let state = runnerState("trace-bid-bank-support");
+    const iceId = "trace_bid_support_ice" as CardInstanceId;
+    const rd = state.corp.servers.find((server) => server.id === "rd")!;
+    rd.ice = [iceId];
+    state.cardInstances[iceId] = {
+      instanceId: iceId,
+      definitionId: 433,
+      owner: "corp",
+      controller: "corp",
+      zone: { side: "corp", zone: "serverIce", serverId: "rd" },
+      faceup: false,
+      rezzed: false,
+      advancementCounters: 0,
+      strengthModifier: 0,
+    };
+    const chibaId = installHiddenResource(state, 191, "trace_bid_chiba");
+    state.runner.credits = 1;
+    state = apply(
+      state,
+      "runner",
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "rd",
+    );
+    state = apply(state, "corp", (action) => action.type === "rez_ice");
+    state = apply(state, "runner", (action) => action.type === "continue_run");
+    state = resolveChoice(state, "corp", "bid_1").state;
+    expect(state.trace?.status).toBe("runner_bid");
+    const before = structuredClone(state);
+    expect(state.pendingChoice!.options.length).toBeGreaterThan(3);
+
+    const opened = resolveChoice(state, "runner", "bid_3");
+    expect(opened.ok, JSON.stringify(opened)).toBe(true);
+    state = opened.state;
+    expect(state.runnerCostPenaltySupportWindow).toMatchObject({
+      amountDue: 3,
+      paymentContext: "runner_trace_bid",
+    });
+    expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
+    const support = supportActionFor(state, chibaId);
+    expect(support).toBeDefined();
+    state = applyLegal(state, "runner", support!).state;
+
+    const continuation = getLegalActions(state, "runner").find(
+      (action) => action.type === "resolve_choice",
+    );
+    expect(continuation?.choiceRequirements?.[0]?.optionIds).toEqual(["bid_3"]);
+    expect(
+      getPlayerView(state, "runner").pendingChoice?.options.map(
+        (option) => option.id,
+      ),
+    ).toEqual(["bid_3"]);
+    expect(resolveChoice(state, "runner", "bid_2")).toMatchObject({
+      ok: false,
+      error: { code: "ERR_INVALID_CHOICE" },
+    });
+
+    const paid = resolveChoice(state, "runner", "bid_3");
+    expect(paid.ok).toBe(true);
+    expect(paid.state.runnerCostPenaltySupportWindow).toBeUndefined();
+    expect(paid.state.runner.credits).toBe(1);
+    expect(paid.state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      traceStep: "runner_bid",
+      runnerBid: 3,
+    });
+    expectReplayStable(before, paid.state);
+  });
+
   it("opens cost support for runner events that exceed the normal credit pool", () => {
     let state = runnerState("pro011-1-event-support");
     state.runner.credits = 2;

@@ -499,6 +499,9 @@ describe("trace orchestration", () => {
       side: "runner",
       source: "trace:1",
     });
+    expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
+      "bid_5",
+    ]);
     expect(action.payload).toMatchObject({
       runnerCostPenaltySupportWindowOpened: true,
     });
@@ -731,6 +734,80 @@ describe("trace orchestration", () => {
       runnerCreditTarget: 2,
       paymentContext: "runner_trace_bid",
     });
+  });
+
+  it("keeps only the selected link allocation while cost support is open", () => {
+    const sourceId = "source_support" as CardInstanceId;
+    const sourceDefinition = definition(2680416230, "operation");
+    const linkAId = "link_support_a" as CardInstanceId;
+    const linkBId = "link_support_b" as CardInstanceId;
+    const swissId = "trace_support_swiss" as CardInstanceId;
+    const linkADefinition = definition(3614149531, "hardware");
+    const linkBDefinition = definition(3776927360, "resource");
+    const swissDefinition = definition(210, "resource");
+    const state = minimalState({
+      cardInstances: {
+        [sourceId]: instance(sourceId, sourceDefinition.id, "corp"),
+        [linkAId]: instance(linkAId, linkADefinition.id, "runner"),
+        [linkBId]: instance(linkBId, linkBDefinition.id, "runner"),
+        [swissId]: instance(swissId, swissDefinition.id, "runner"),
+      },
+      runnerHardware: [linkAId],
+      runnerResources: [linkBId, swissId],
+    });
+    state.runner.credits = 0;
+    state.trace = activeTrace(sourceId, sourceDefinition.id, "runner_bid", {
+      corpBid: 0,
+      traceValue: 4,
+      runnerLink: 0,
+    });
+    state.pendingChoice = bidChoice(state, "runner", state.trace.traceId, 4);
+    const hostedCredits = new Map<CardInstanceId, number>([
+      [linkAId, 1],
+      [linkBId, 2],
+    ]);
+    const host = testHost(
+      state,
+      {
+        [sourceDefinition.id]: sourceDefinition,
+        [linkADefinition.id]: linkADefinition,
+        [linkBDefinition.id]: linkBDefinition,
+        [swissDefinition.id]: swissDefinition,
+      },
+      testCalls(),
+      {
+        runnerTraceLinkCreditSourceIds: [linkAId, linkBId],
+        hostedCredits,
+      },
+    );
+
+    resolveTraceChoice(
+      host,
+      actionFor("runner", "resolve_choice"),
+      playerChoice("bid_4"),
+    );
+    resolveTraceChoice(
+      host,
+      actionFor("runner", "resolve_choice"),
+      playerChoice("bid_1"),
+    );
+    expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
+      "bid_1",
+      "bid_2",
+    ]);
+    resolveTraceChoice(
+      host,
+      actionFor("runner", "resolve_choice"),
+      playerChoice("bid_2"),
+    );
+
+    expect(state.runnerCostPenaltySupportWindow).toMatchObject({
+      amountDue: 1,
+      paymentContext: "runner_trace_bid",
+    });
+    expect(state.pendingChoice?.options.map((option) => option.id)).toEqual([
+      "bid_2",
+    ]);
   });
 
   it("opens a trace success cancel window from a real successful trace result", () => {
