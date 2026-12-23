@@ -15,8 +15,8 @@ const repoRoot = path.resolve(
 /** Findings still allowed per area. Only lower these numbers. */
 const REMAINING = {
   "packages/shared/src": 0,
-  "packages/engine/src": 372,
-  "packages/ai/src": 312,
+  "packages/engine/src": 0,
+  "packages/ai/src": 309,
   "apps/server": 0,
   "apps/web": 69,
 };
@@ -75,6 +75,44 @@ function namesKind(text) {
   );
 }
 
+function isConcatenation(node) {
+  return (
+    ts.isBinaryExpression(node) &&
+    node.operatorToken.kind === ts.SyntaxKind.PlusToken
+  );
+}
+
+/**
+ * A template with bindings is a source when it is assigned to or compared with
+ * one. Option ids, choice ids and damage sources may start with the same word.
+ */
+function writesChoiceSource(node) {
+  const { parent } = node;
+  if (
+    ts.isTemplateExpression(node) &&
+    ![node.head, ...node.templateSpans.map(({ literal }) => literal)].some(
+      ({ text }) => text.includes(":"),
+    )
+  )
+    return false;
+  if (
+    ts.isPropertyAssignment(parent) &&
+    parent.name.getText() === "source" &&
+    ts.isObjectLiteralExpression(parent.parent)
+  )
+    return parent.parent.properties.some(
+      (property) => property.name?.getText() === "choiceId",
+    );
+  if (ts.isBinaryExpression(parent))
+    return isChoiceSourceExpression(
+      parent.left === node ? parent.right : parent.left,
+    );
+  return (
+    ts.isVariableDeclaration(parent) &&
+    /ChoiceSource/.test(parent.type?.getText() ?? "")
+  );
+}
+
 function findingsIn(fileName, text) {
   const source = ts.createSourceFile(
     fileName,
@@ -103,6 +141,8 @@ function findingsIn(fileName, text) {
         isChoiceSourceExpression(node.expression.expression) ||
         (node.expression.name.text === "startsWith" &&
           literal !== undefined &&
+          // Damage sources also start with "trace:".
+          literal !== "trace:" &&
           namesKind(literal))
       )
         report(
@@ -111,8 +151,8 @@ function findingsIn(fileName, text) {
         );
     }
     if (
-      ts.isTemplateExpression(node) &&
-      kinds.some((kind) => node.head.text.startsWith(`${kind}:`))
+      (ts.isTemplateExpression(node) || isConcatenation(node)) &&
+      writesChoiceSource(node)
     )
       report(node, "joins a choice source by hand");
     if (
@@ -121,6 +161,7 @@ function findingsIn(fileName, text) {
         ts.SyntaxKind.EqualsEqualsEqualsToken,
         ts.SyntaxKind.ExclamationEqualsEqualsToken,
       ].includes(node.operatorToken.kind) &&
+      !ts.isTypeOfExpression(node.left) &&
       isChoiceSourceExpression(node.left) &&
       ts.isStringLiteralLike(node.right) &&
       !kinds.includes(node.right.text.split(":")[0])
@@ -183,7 +224,11 @@ function selfTest() {
     ['state.pendingChoice?.source.startsWith("discard_phase")', 1],
     ["choiceSource.slice(3)", 1],
     ['text.startsWith("p3_38.")', 1],
-    ["`trace:${id}`", 1],
+    ["({ choiceId, source: `trace:${id}:corp_payment` })", 1],
+    ["({ choiceId, source: `v120.event_modification.${kind}` })", 0],
+    ["choice.source === `${PREFIX}:${id}:${version}`", 1],
+    ["choice.source !== PREFIX + id", 1],
+    ["({ damageId, source: `trace:${id}` })", 0],
     ['choice.source === "p3_38.no_such_kind"', 1],
     ['choice.source === "discard_phase"', 0],
     ['modifier.source.slice("strength_support:".length)', 0],

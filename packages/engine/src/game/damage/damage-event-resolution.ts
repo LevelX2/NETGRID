@@ -39,6 +39,9 @@ import {
   isCardDefinitionId,
   isDamageRandomSource,
   RandomPurposeCode,
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { recordRunnerReceivedTags } from "./tag-receipt";
@@ -291,7 +294,10 @@ export function openPdcaDamageReplacementChoice(
   state.pendingChoice = {
     choiceId: `damage_replacement_${state.stateVersion + 1}_${sourceCardId}`,
     side: "corp",
-    source: `damage_replacement:${sourceCardId}:${event.eventId}`,
+    source: bindChoiceSource("damage_replacement", {
+      sourceCardId,
+      eventId: event.eventId,
+    }),
     prompt: "Please Don't Choke Anyone nutzen",
     presentationKey: "pdca_damage_replacement",
     kind: "select_option",
@@ -618,7 +624,11 @@ export function resolvePdcaDamageReplacementChoice(
 ): void {
   const choice = state.pendingChoice;
   const event = state.imminentEvent;
-  if (!choice || !choice.source.startsWith("damage_replacement:") || !event)
+  if (
+    !choice ||
+    !isChoiceSourceOf(choice.source, "damage_replacement") ||
+    !event
+  )
     throw new Error("Es ist kein PDCA-Damage-Replacement-Fenster offen.");
   if (choice.side !== "corp" || legalAction.side !== "corp")
     throw new Error("Nur die Korp darf PDCA-Damage ersetzen.");
@@ -628,7 +638,10 @@ export function resolvePdcaDamageReplacementChoice(
   if (amount <= 0 || !isCorpDamageSource(stringPayload(event, "source")))
     throw new Error("PDCA passt nicht zu diesem Damage-Event.");
   const selected = selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
-  const sourceId = choice.source.split(":")[1] as CardInstanceId | undefined;
+  const sourceId = readChoiceBindings(
+    choice.source,
+    "damage_replacement",
+  )?.sourceCardId;
   if (!sourceId || !scoredPdcaAgendaIds(state).includes(sourceId))
     throw new Error("Die PDCA-Quelle ist nicht mehr gescored.");
   const source = mustInstance(state.cardInstances, sourceId);

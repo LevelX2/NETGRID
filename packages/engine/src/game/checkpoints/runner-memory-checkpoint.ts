@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -43,8 +48,9 @@ export function isRunnerMemoryCheckpointChoice(
   return Boolean(
     choice?.side === "runner" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith(
-      `${RUNNER_MEMORY_CHECKPOINT_CHOICE_SOURCE_PREFIX}:`,
+    isChoiceSourceOf(
+      choice.source,
+      RUNNER_MEMORY_CHECKPOINT_CHOICE_SOURCE_PREFIX,
     ),
   );
 }
@@ -71,21 +77,17 @@ export function validateRunnerMemoryCheckpointChoiceState(
   const { state } = host;
   const choice = state.pendingChoice;
   if (!isRunnerMemoryCheckpointChoice(choice) || !choice) return false;
-  const sourceParts = choice.source.split(":");
-  const encodedDeficit = Number(sourceParts[1]);
-  const encodedStateVersion = Number(sourceParts[2]);
+  const bindings = readCompleteChoiceBindings(
+    choice.source,
+    RUNNER_MEMORY_CHECKPOINT_CHOICE_SOURCE_PREFIX,
+  );
   const currentDeficit = runnerMemoryCheckpointDeficit(
     state,
     host.runnerMemoryLimit(),
   );
   if (
-    sourceParts.length !== 3 ||
-    sourceParts[0] !== RUNNER_MEMORY_CHECKPOINT_CHOICE_SOURCE_PREFIX ||
-    !Number.isSafeInteger(encodedDeficit) ||
-    encodedDeficit <= 0 ||
-    encodedDeficit !== currentDeficit ||
-    !Number.isSafeInteger(encodedStateVersion) ||
-    encodedStateVersion !== state.stateVersion ||
+    bindings?.deficit !== currentDeficit ||
+    bindings.stateVersion !== state.stateVersion ||
     choice.stateVersion !== state.stateVersion
   )
     return false;
@@ -135,7 +137,10 @@ export function startRunnerMemoryCheckpointChoice(
   host.state.pendingChoice = {
     choiceId: `runner_memory_checkpoint_${nextStateVersion}`,
     side: "runner",
-    source: `${RUNNER_MEMORY_CHECKPOINT_CHOICE_SOURCE_PREFIX}:${deficit}:${nextStateVersion}`,
+    source: bindChoiceSource(RUNNER_MEMORY_CHECKPOINT_CHOICE_SOURCE_PREFIX, {
+      deficit,
+      stateVersion: nextStateVersion,
+    }),
     prompt: "Programme für das MU-Limit trashen",
     kind: "select_cards",
     options: candidates.map((cardId) => ({

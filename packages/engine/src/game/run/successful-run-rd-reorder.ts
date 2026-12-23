@@ -1,7 +1,8 @@
+import { isChoiceSourceOf, bindChoiceSource } from "@netgrid/shared";
 import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
 
-const PREFIX = "pre_access.top_rd_reorder_prefix:";
+const PREFIX = "pre_access.top_rd_reorder_prefix";
 
 function barrier(action: LegalAction | undefined, count: number) {
   if (action)
@@ -42,7 +43,10 @@ export function startSuccessfulRunRdReorder(
   state.run = { ...run, phase: "access", successful: true };
   state.pendingChoice = {
     choiceId: `successful_run_rd_reorder:${run.runId}:${state.stateVersion + 1}`,
-    source: `${PREFIX}${run.runId}:${state.stateVersion + 1}`,
+    source: bindChoiceSource(PREFIX, {
+      runId: run.runId,
+      stateVersion: state.stateVersion + 1,
+    }),
     sourceCardInstanceId: run.successfulRunSourceCardId,
     sourceCardDefinitionId: run.successfulRunSourceDefinitionId,
     side: "runner",
@@ -78,7 +82,7 @@ export function resolveSuccessfulRunRdReorder(
   selectedIds: string[],
 ): boolean {
   const choice = state.pendingChoice;
-  if (!choice?.source.startsWith(PREFIX)) return false;
+  if (!isChoiceSourceOf(choice?.source, PREFIX)) return false;
   const run = state.run;
   const ids = choice.options.map((o) => o.id);
   if (
@@ -88,7 +92,11 @@ export function resolveSuccessfulRunRdReorder(
     run.phase !== "access" ||
     run.breach ||
     run.accessedCardId ||
-    choice.source !== `${PREFIX}${run.runId}:${state.stateVersion}` ||
+    choice.source !==
+      bindChoiceSource(PREFIX, {
+        runId: run.runId,
+        stateVersion: state.stateVersion,
+      }) ||
     choice.stateVersion !== state.stateVersion ||
     choice.sourceCardInstanceId !== run.successfulRunSourceCardId ||
     choice.sourceCardDefinitionId !== run.successfulRunSourceDefinitionId ||

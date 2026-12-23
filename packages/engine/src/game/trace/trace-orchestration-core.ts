@@ -1,5 +1,9 @@
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
-import { RandomPurposeCode } from "@netgrid/shared";
+import {
+  RandomPurposeCode,
+  bindChoiceSource,
+  isChoiceSourceOf,
+} from "@netgrid/shared";
 import { runnerBaseLinkAfterResourceRestrictions } from "../run/runner-trace-subroutine-restriction";
 import { rollDeterministicDie } from "../state/draw-random";
 import {
@@ -383,7 +387,7 @@ export function traceBidChoice(
   return {
     choiceId: `${traceId}.${side}.bid.${state.stateVersion + 1}`,
     side,
-    source: `trace:${traceId}`,
+    source: bindChoiceSource("trace", { traceId }),
     prompt,
     kind: "bid_amount",
     options: Array.from({ length: boundedMax + 1 }, (_, amount) => ({
@@ -412,7 +416,8 @@ export function refreshCorpTraceBidChoice(host: TraceOrchestrationHost): void {
     trace.status !== "corp_bid" ||
     pendingChoice?.kind !== "bid_amount" ||
     pendingChoice.side !== "corp" ||
-    pendingChoice.source !== `trace:${trace.traceId}`
+    pendingChoice.source !==
+      bindChoiceSource("trace", { traceId: trace.traceId })
   )
     throw new Error("trace_corp_bid_refresh_binding_invalid");
   const counterPool = host.counters.corpTraceCounterPoolTotal();
@@ -651,7 +656,10 @@ function corpBidPaymentChoice(
       existingChoiceId ??
       `${trace.traceId}.corp.payment.${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `trace:${trace.traceId}:corp_payment`,
+    source: bindChoiceSource("trace", {
+      traceId: trace.traceId,
+      corpPayment: true,
+    }),
     prompt: `Zahlungsquellen für das Trace-Gebot von ${bid} wählen`,
     presentationKey: "trace_corp_payment",
     kind: "select_option",
@@ -701,7 +709,11 @@ function selectedCorpTracePaymentAllocation(
   const amounts = playerAction.selectedChoices?.selectedOptionAmounts;
   const ids = selectedChoiceIds(playerAction.selectedChoices);
   if (
-    choice?.source !== `trace:${trace.traceId}:corp_payment` ||
+    choice?.source !==
+      bindChoiceSource("trace", {
+        traceId: trace.traceId,
+        corpPayment: true,
+      }) ||
     choice.traceCorpPayment?.bid !== bid ||
     !Array.isArray(amounts) ||
     amounts.length !== ids.length
@@ -743,7 +755,7 @@ function startTraceBaseLinkChoice(
   state.pendingChoice = {
     choiceId: `${trace.traceId}.base_link.${state.stateVersion + 1}`,
     side: "runner",
-    source: `trace_base_link:${trace.traceId}`,
+    source: bindChoiceSource("trace_base_link", { traceId: trace.traceId }),
     prompt: "Base-Link-Karte fuer Trace nutzen",
     presentationKey: "trace_base_link",
     kind: "select_option",
@@ -1431,7 +1443,7 @@ function startTracePostBidLinkChoice(
   state.pendingChoice = {
     choiceId: `${trace.traceId}.post_bid_link.${state.stateVersion + 1}`,
     side: "runner",
-    source: `trace_post_bid_link:${trace.traceId}`,
+    source: bindChoiceSource("trace_post_bid_link", { traceId: trace.traceId }),
     prompt: "Post-bid Link-Faehigkeit nutzen",
     presentationKey: "trace_post_bid_link",
     kind: "select_option",
@@ -1828,7 +1840,9 @@ function startTraceSuccessCancelChoice(
   host.state.pendingChoice = {
     choiceId: `${trace.traceId}.success_cancel.${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `trace_success_cancel:${trace.traceId}`,
+    source: bindChoiceSource("trace_success_cancel", {
+      traceId: trace.traceId,
+    }),
     prompt: "Trace-Erfolgseffekt canceln",
     presentationKey: "trace_success_cancel",
     kind: "select_option",
@@ -2006,7 +2020,7 @@ function runnerTraceLinkPaymentSourceIds(
 }
 
 function isRunnerBidPaymentChoice(choice: ChoiceRequest | undefined): boolean {
-  return choice?.source.startsWith("trace_runner_bid_payment:") === true;
+  return isChoiceSourceOf(choice?.source, "trace_runner_bid_payment") === true;
 }
 
 function openRunnerBidPaymentChoice(host: TraceOrchestrationHost): void {
@@ -2064,7 +2078,10 @@ function openRunnerBidPaymentChoice(host: TraceOrchestrationHost): void {
   state.pendingChoice = {
     choiceId: `${trace.traceId}.runner.bid_payment.${sourceCardInstanceId}.${state.stateVersion + 1}`,
     side: "runner",
-    source: `trace_runner_bid_payment:${trace.traceId}:${sourceCardInstanceId}`,
+    source: bindChoiceSource("trace_runner_bid_payment", {
+      traceId: trace.traceId,
+      sourceCardId: sourceCardInstanceId,
+    }),
     prompt: `${sourceDefinition.title} für Linkzahlung nutzen (bisher ${selectedSoFar}/${selection.bid} Credits)`,
     presentationKey: "trace_link_payment",
     sourceCardInstanceId,

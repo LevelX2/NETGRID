@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type {
   GameState,
   LegalAction,
@@ -34,7 +35,7 @@ export function traceStartReactionQuote(
     return;
   if (
     state.pendingMaintenanceEntryCreditRewards?.suspendedChoice?.source ===
-    `trace_start_reaction:${trace.traceId}`
+    bindChoiceSource("trace_start_reaction", { traceId: trace.traceId })
   )
     return;
   const action = actions.find(

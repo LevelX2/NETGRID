@@ -5,7 +5,11 @@ import { accessDamagePackageOptions } from "./access-damage-package-options";
 import { isRunnerAccessTrashCounterTarget } from "./access-trash-counter-target";
 import { mutatePublicIcebreakerCounter } from "../../mechanics/encounter-icebreaker-counter";
 import { visibleRunnerIcebreaker } from "../../ability-engine/public-runner-icebreaker-counters";
-import { isRemoteServerId } from "@netgrid/shared";
+import {
+  isRemoteServerId,
+  isChoiceSourceOf,
+  bindChoiceSource,
+} from "@netgrid/shared";
 import { placeAccessedFortRunDestinationLock } from "../run/run-destination-lock";
 import { prohibitServerRunsUntilTurnEnd } from "../run/server-run-start-restrictions";
 import type {
@@ -440,7 +444,15 @@ export function startCardImplementationAccessPaymentChoice(
   host.state.pendingChoice = {
     choiceId: `p3_35_${paymentChoice ? "access_payment" : "access_activation"}_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `p3_35.${paymentChoice ? "access_payment" : "access_activation"}:${cardId}:${effectIndex}:${accessZone}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(
+      paymentChoice ? "p3_35.access_payment" : "p3_35.access_activation",
+      {
+        sourceCardId: cardId,
+        effectIndex,
+        accessZone,
+        stateVersion: host.state.stateVersion + 1,
+      },
+    ),
     ...(paymentChoice
       ? { sourceCardInstanceId: cardId, sourceCardDefinitionId: definition.id }
       : {}),
@@ -589,8 +601,11 @@ export function executeCardImplementationAccessEffectSteps(
     );
     if (
       host.state.winner ||
-      host.state.pendingChoice?.source.startsWith("rip.access_mark:") ||
-      host.state.pendingChoice?.source.startsWith("murphy.access_mark:") ||
+      isChoiceSourceOf(host.state.pendingChoice?.source, "rip.access_mark") ||
+      isChoiceSourceOf(
+        host.state.pendingChoice?.source,
+        "murphy.access_mark",
+      ) ||
       host.state.pendingAddTagContinuation ||
       host.state.pendingAccessEffectDamageContinuation
     ) {
@@ -974,7 +989,12 @@ export function executeCardImplementationAccessEffectStep(
       host.state.pendingChoice = {
         choiceId: `murphy_access_mark_${version}`,
         side: "corp",
-        source: `murphy.access_mark:${cardId}:${effectIndex}:${index}:${version}`,
+        source: bindChoiceSource("murphy.access_mark", {
+          sourceCardId: cardId,
+          effectIndex,
+          stepIndex: index,
+          stateVersion: version,
+        }),
         sourceCardInstanceId: cardId,
         sourceCardDefinitionId: definition.id,
         presentationKey: "murphy_program_counter_target",
@@ -1015,7 +1035,13 @@ export function executeCardImplementationAccessEffectStep(
         host.state.pendingChoice = {
           choiceId: `rip_access_mark_${version}`,
           side: "corp",
-          source: `rip.access_mark:${cardId}:${effectIndex}:${index}:${version}${step.scaleBy ? `:${amount}` : ""}`,
+          source: bindChoiceSource("rip.access_mark", {
+            sourceCardId: cardId,
+            effectIndex,
+            stepIndex: index,
+            stateVersion: version,
+            amount: step.scaleBy ? amount : undefined,
+          }),
           sourceCardInstanceId: cardId,
           sourceCardDefinitionId: definition.id,
           prompt: `${definition.title}: Icebreaker für ${amount} RIP-Marker wählen`,
@@ -1318,7 +1344,12 @@ export function startInstalledRunnerProgramReturnChoice(
   host.state.pendingChoice = {
     choiceId: `proteus_return_runner_programs_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `proteus.return_runner_programs:${cardId}:${effectIndex}:${accessZone}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("proteus.return_runner_programs", {
+      sourceCardId: cardId,
+      effectIndex,
+      accessZone,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: `${definition.title}: Runner-Programme zurueckgeben`,
     kind: "select_cards",
     minSelections: 0,
@@ -1407,7 +1438,12 @@ export function startInstalledRunnerHardwareAndProgramTrashChoice(
   host.state.pendingChoice = {
     choiceId: `classic_shock_treatment_programs_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `classic.shock_treatment_programs:${cardId}:${effectIndex}:${accessZone}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("classic.shock_treatment_programs", {
+      sourceCardId: cardId,
+      effectIndex,
+      accessZone,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     runnerProgramTrashProjection: true,
     prompt: `${definition.title}: Zwei Runner-Programme zum Trashen wählen`,
     kind: "select_cards",

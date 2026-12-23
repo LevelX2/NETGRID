@@ -1,10 +1,11 @@
-import type {
-  CardDefinition,
-  CardInstanceId,
-  ChoiceRequest,
-  GameState,
-  LegalAction,
-  PlayerAction,
+import {
+  isChoiceSourceOf,
+  type CardDefinition,
+  type CardInstanceId,
+  type ChoiceRequest,
+  type GameState,
+  type LegalAction,
+  type PlayerAction,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import {
@@ -14,7 +15,7 @@ import {
   runnerProgramInstallMemoryDeficit,
   runnerProgramInstallMemoryReachable,
   interruptedProgramInstallChoiceSource,
-  RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX,
+  parseRunnerProgramInstallMemoryContinuation,
 } from "./runner-program-install-memory";
 
 export type NonSearchProgramInstallMemoryHost = {
@@ -103,17 +104,10 @@ export function resolveNonSearchProgramInstallMemoryChoice(
   playerAction: PlayerAction,
 ): void {
   const choice = state.pendingChoice;
-  if (
-    !choice ||
-    !choice.source.startsWith(
-      `${RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX}:nonsearch:`,
-    )
-  )
+  const memory = parseRunnerProgramInstallMemoryContinuation(choice?.source);
+  if (!choice || memory?.kind !== "nonsearch")
     throw new Error("Es ist keine MU-Installationschoice offen.");
-  const targetDefinition = host.definitionFor(
-    state,
-    choice.source.split(":")[2] as CardInstanceId,
-  );
+  const targetDefinition = host.definitionFor(state, memory.targetCardId);
   const selection = resolveRunnerProgramInstallMemoryTrashSelection({
     choice,
     selectedOptionIds: selectedChoiceIds(playerAction.selectedChoices),
@@ -162,14 +156,16 @@ export function resolveNonSearchProgramInstallMemoryChoice(
     },
   } as PlayerAction;
   if (
-    selection.continuation.originalChoiceSource.startsWith(
-      "card_implementation.pro018_grip_install_temporary_credits:",
+    isChoiceSourceOf(
+      originalChoiceSource,
+      "card_implementation.pro018_grip_install_temporary_credits",
     )
   )
     host.continueGripInstall(state, legalAction, continuationAction);
   else if (
-    selection.continuation.originalChoiceSource.startsWith(
-      "card_implementation.pro018_stack_install_run_cleanup:",
+    isChoiceSourceOf(
+      originalChoiceSource,
+      "card_implementation.pro018_stack_install_run_cleanup",
     )
   )
     host.continueStackInstall(state, legalAction, continuationAction);

@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -13,9 +18,10 @@ const SCORED_ICE_MARK_CHOICE_SOURCE =
   "card_implementation_primitive.select_rezzed_ice_mark_modifier";
 
 export function isScoredIceMarkModifierChoiceSource(source: string): boolean {
-  return (
-    source.startsWith(`${SCORED_ICE_MARK_CHOICE_SOURCE}:`) ||
-    source.startsWith("scored_agenda.rezzed_ice_mark_modifier")
+  return isChoiceSourceOf(
+    source,
+    SCORED_ICE_MARK_CHOICE_SOURCE,
+    "scored_agenda.rezzed_ice_mark_modifier",
   );
 }
 
@@ -63,7 +69,10 @@ export function startScoredRezzedIceMarkModifierChoice(
   host.state.pendingChoice = {
     choiceId: `choice_card_implementation_select_rezzed_ice_mark_modifier_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `${SCORED_ICE_MARK_CHOICE_SOURCE}:${agendaId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(SCORED_ICE_MARK_CHOICE_SOURCE, {
+      sourceCardId: agendaId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     sourceCardInstanceId: agendaId,
     sourceCardDefinitionId: agendaDefinition.id,
     prompt:
@@ -105,7 +114,11 @@ export function resolveScoredRezzedIceMarkModifierChoice(
   const choice = host.state.pendingChoice;
   if (!choice || !isScoredIceMarkModifierChoiceSource(choice.source))
     throw new Error("Es ist keine Scored-ICE-Mark-Modifier-Choice offen.");
-  const [, agendaId] = choice.source.split(":");
+  const agendaId = readChoiceBindings(
+    choice.source,
+    SCORED_ICE_MARK_CHOICE_SOURCE,
+    "scored_agenda.rezzed_ice_mark_modifier",
+  )?.sourceCardId;
   if (
     !agendaId ||
     !host.state.corp.scoreArea.includes(agendaId as CardInstanceId) ||

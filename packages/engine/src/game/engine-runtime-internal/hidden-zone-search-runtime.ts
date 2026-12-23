@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import { queueFoundGripInstall } from "../install/runner-draw-install-state";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
@@ -346,7 +347,11 @@ export function createHiddenZoneSearchRuntime(
     state.pendingChoice = {
       choiceId: `runner_program_free_memory_${state.stateVersion + 1}`,
       side: "runner",
-      source: `runner.program_free_memory:${selectedProgramId}:${sourceCardId}:${state.stateVersion + 1}`,
+      source: bindChoiceSource("runner.program_free_memory", {
+        targetCardId: selectedProgramId,
+        sourceCardId,
+        stateVersion: state.stateVersion + 1,
+      }),
       prompt: "MU freimachen",
       kind: "select_cards",
       options,

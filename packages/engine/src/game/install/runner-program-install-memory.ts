@@ -108,7 +108,7 @@ export function buildRunnerProgramInstallMemoryChoice(input: {
 }
 
 export function parseRunnerProgramInstallMemoryContinuation(
-  source: string,
+  source: string | undefined,
 ): RunnerProgramInstallMemoryContinuation | undefined {
   return readCompleteChoiceBindings(
     source,

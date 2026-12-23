@@ -5,6 +5,8 @@ import {
   type GameState,
   type LegalAction,
   type PlayerAction,
+  bindChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { mustInstance } from "../state/card-server-lookup";
@@ -33,7 +35,10 @@ export function applyCorpDrawReplacementAfterDraw(
   state.pendingChoice = {
     choiceId: `classic_spg_draw_${state.stateVersion + 1}`,
     side: "corp",
-    source: `card_implementation.strategic_planning_group_draw:${sourceId}:${transaction.transactionId}`,
+    source: bindChoiceSource(
+      "card_implementation.strategic_planning_group_draw",
+      { sourceCardId: sourceId, transactionId: transaction.transactionId },
+    ),
     sourceCardInstanceId: sourceId,
     sourceCardDefinitionId: sourceDefinitionId,
     prompt:
@@ -118,8 +123,9 @@ export function resolveStrategicPlanningGroupDrawChoice(
   const choice = state.pendingChoice;
   if (
     !choice ||
-    !choice.source.startsWith(
-      "card_implementation.strategic_planning_group_draw:",
+    !isChoiceSourceOf(
+      choice.source,
+      "card_implementation.strategic_planning_group_draw",
     )
   )
     throw new Error("Es ist keine Strategic-Planning-Group-Choice offen.");
@@ -132,7 +138,10 @@ export function resolveStrategicPlanningGroupDrawChoice(
     sourceId === undefined ||
     transaction.replacementSourceCardInstanceId !== sourceId ||
     choice.source !==
-      `card_implementation.strategic_planning_group_draw:${sourceId}:${transaction.transactionId}` ||
+      bindChoiceSource("card_implementation.strategic_planning_group_draw", {
+        sourceCardId: sourceId,
+        transactionId: transaction.transactionId,
+      }) ||
     !isActiveStrategicPlanningGroup(state, sourceId) ||
     !state.corp.servers.some((server) => server.root.includes(sourceId))
   )

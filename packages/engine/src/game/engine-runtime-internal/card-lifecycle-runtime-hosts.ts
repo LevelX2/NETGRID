@@ -26,6 +26,9 @@ import {
   type GameState,
   type LegalAction,
   type PlayerAction,
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import {
   assertCorpRootRezCostQuoteValid,
@@ -59,7 +62,7 @@ import {
   type InstallCardHost,
 } from "../install/install-card";
 import {
-  runnerInstallPaymentChoiceSourceSuffix,
+  runnerInstallPaymentBinding,
   runnerInstallPaymentPayloadForChoiceSource,
   runnerInstallPaymentPublicPayload,
 } from "../install/runner-program-install-payment";
@@ -732,7 +735,15 @@ export function createCardLifecycleRuntimeHosts(
     state.pendingChoice = {
       choiceId: `runner_program_trash_before_install_${state.stateVersion + 1}`,
       side: "runner",
-      source: `runner_program_trash_before_install:${sourceCardId}:${state.stateVersion + 1}${runnerInstallPaymentChoiceSourceSuffix(legalAction.payload)}${legalAction.payload?.v1922ValuPakInstallAction === true ? ":valu_pak" : ""}`,
+      source: bindChoiceSource("runner_program_trash_before_install", {
+        sourceCardId,
+        stateVersion: state.stateVersion + 1,
+        payment: runnerInstallPaymentBinding(legalAction.payload),
+        valuPak:
+          legalAction.payload?.v1922ValuPakInstallAction === true
+            ? true
+            : undefined,
+      }),
       sourceCardInstanceId: sourceCardId,
       sourceCardDefinitionId: definition.id,
       continuation: {
@@ -787,7 +798,7 @@ export function createCardLifecycleRuntimeHosts(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith("runner_program_trash_before_install")
+      !isChoiceSourceOf(choice.source, "runner_program_trash_before_install")
     )
       throw new Error("Es ist keine Programmtrash-Installationschoice offen.");
     const continuation = choice.continuation;
@@ -959,7 +970,10 @@ export function createCardLifecycleRuntimeHosts(
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ...runnerInstallPaymentPayloadForChoiceSource(choice.source),
-      ...(choice.source.split(":").includes("valu_pak")
+      ...(readChoiceBindings(
+        choice.source,
+        "runner_program_trash_before_install",
+      )?.valuPak
         ? { v1922ValuPakInstallAction: true }
         : {}),
       cardId: sourceCardId,

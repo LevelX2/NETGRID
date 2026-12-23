@@ -22,6 +22,9 @@ import {
   type ServerId,
   type Side,
   type TraceId,
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import {
   closeRunnerCostPenaltySupportWindowForPayment as closeRunnerCostPenaltySupportWindowForPaymentHelper,
@@ -142,7 +145,7 @@ export function createStateRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `trace_hardware_wrecker_${traceId}_${state.stateVersion + 1}`,
       side: "corp",
-      source: `trace_success.hardware_wrecker:${traceId}`,
+      source: bindChoiceSource("trace_success.hardware_wrecker", { traceId }),
       prompt: "Wähle die Hardware, die getrasht wird.",
       kind: "select_cards",
       options: hardwareIds.map((cardId) => ({
@@ -174,7 +177,9 @@ export function createStateRuntimeResolvers(
       !continuation ||
       continuation.stage !== "select_hardware" ||
       choice?.source !==
-        `trace_success.hardware_wrecker:${continuation.traceId}` ||
+        bindChoiceSource("trace_success.hardware_wrecker", {
+          traceId: continuation.traceId,
+        }) ||
       choice.choiceId !==
         `trace_hardware_wrecker_${continuation.traceId}_${choice.stateVersion}`
     )
@@ -977,7 +982,11 @@ export function createStateRuntimeResolvers(
         returnActiveSide: state.activeSide,
       },
       side: "runner",
-      source: `runner_virus_counter_purge_replacement:${sourceIds.join(",")}:${state.stateVersion + 1}${poolOnly ? ":pool_only" : ""}`,
+      source: bindChoiceSource("runner_virus_counter_purge_replacement", {
+        sourceCardIds: sourceIds,
+        stateVersion: state.stateVersion + 1,
+        poolOnly: poolOnly ? true : undefined,
+      }),
       prompt: `Bis zu ${maxPreserveCounters} Virus-Counter behalten.`,
       kind: "select_cards",
       options: targets.map((target) => ({
@@ -1137,7 +1146,12 @@ export function createStateRuntimeResolvers(
       }
     }
 
-    if (state.pendingChoice?.source.endsWith(":pool_only"))
+    if (
+      readChoiceBindings(
+        state.pendingChoice?.source,
+        "runner_virus_counter_purge_replacement",
+      )?.poolOnly
+    )
       purgePurgeableRunnerVirusCounters(state);
     else purgeVirusCounters(state);
 
@@ -1198,16 +1212,23 @@ export function createStateRuntimeResolvers(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith("runner_virus_counter_purge_replacement") ||
+      !isChoiceSourceOf(
+        choice.source,
+        "runner_virus_counter_purge_replacement",
+      ) ||
       !choice.virusPurgePreservation ||
       choice.virusPurgePreservation.createdAtStateVersion !==
         choice.stateVersion
     )
       throw new Error("Es ist keine Virus-Counter-Erhaltungs-Choice offen.");
-    const [, encodedSourceCardIds] = choice.source.split(":");
-    const sourceCardIds = [...new Set(encodedSourceCardIds?.split(",") ?? [])]
-      .filter(Boolean)
-      .sort() as CardInstanceId[];
+    const sourceCardIds = [
+      ...new Set(
+        readChoiceBindings(
+          choice.source,
+          "runner_virus_counter_purge_replacement",
+        )?.sourceCardIds,
+      ),
+    ].sort();
     const installedSourceIds = new Set(
       installedVirusCounterPurgePreserveSourceIds(state),
     );

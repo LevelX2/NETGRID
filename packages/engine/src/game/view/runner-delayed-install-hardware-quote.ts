@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import type {
   GameState,
   PlayerView,
@@ -17,8 +22,9 @@ export function quoteRunnerDelayedInstallHardware(
   view: PlayerView,
 ): RunnerDelayedInstallHardwareQuote[] {
   if (view.side !== "runner") return [];
-  const choice = view.pendingChoice?.source.startsWith(
-    "runner_start.delayed_install:",
+  const choice = isChoiceSourceOf(
+    view.pendingChoice?.source,
+    "runner_start.delayed_install",
   )
     ? view.pendingChoice
     : undefined;
@@ -36,7 +42,11 @@ export function quoteRunnerDelayedInstallHardware(
             optionId: undefined as string | undefined,
           },
         ];
-      if (choice && action.type === "resolve_choice")
+      const sourceCardId = readChoiceBindings(
+        choice?.source,
+        "runner_start.delayed_install",
+      )?.sourceCardId;
+      if (choice && sourceCardId && action.type === "resolve_choice")
         return choice.options
           .filter(
             (o) =>
@@ -46,7 +56,7 @@ export function quoteRunnerDelayedInstallHardware(
           .map((o) => ({
             action,
             target: String(o.value),
-            source: choice.source.split(":")[1]!,
+            source: sourceCardId,
             optionId: o.id,
           }));
       return [];
@@ -69,7 +79,10 @@ export function quoteRunnerDelayedInstallHardware(
         ? action?.type === "resolve_choice" &&
           choice?.choiceId === state.pendingChoice?.choiceId &&
           state.pendingChoice?.source ===
-            `runner_start.delayed_install:${r.source}:${state.stateVersion}` &&
+            bindChoiceSource("runner_start.delayed_install", {
+              sourceCardId: r.source,
+              stateVersion: state.stateVersion,
+            }) &&
           action.choiceRequirements?.[0]?.choiceId === choice?.choiceId &&
           state.pendingChoice?.options.some(
             (o) =>

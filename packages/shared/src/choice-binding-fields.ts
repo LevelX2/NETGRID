@@ -53,6 +53,13 @@ export const integer: BindingField<number> = {
   },
 };
 
+/** Ids that count from one: runs, traces, windows. */
+export const positiveInteger: BindingField<number> = {
+  presence: "required",
+  encode: String,
+  decode: (token) => integer.decode(token) || undefined,
+};
+
 export const card: BindingField<CardInstanceId> = text<CardInstanceId>();
 
 export const definition: BindingField<CardDefinitionId> = {
@@ -113,6 +120,56 @@ export function list<T>(
     },
   };
 }
+
+/** A value that may be replaced by one fixed word. */
+export function orWord<T, const W extends string>(
+  field: BindingField<T>,
+  word: W,
+): BindingField<T | W> {
+  return {
+    presence: "required",
+    encode: (value) => (value === word ? word : field.encode(value as T)),
+    decode: (token) => (token === word ? word : field.decode(token)),
+  };
+}
+
+/** `1` or `0`. */
+export const bit: BindingField<boolean> = {
+  presence: "required",
+  encode: (value) => (value ? "1" : "0"),
+  decode: (token) => (token === "1" ? true : token === "0" ? false : undefined),
+};
+
+export function marker<T>(field: BindingField<T>): BindingField<T, "marker"> {
+  return { ...field, presence: "marker" };
+}
+
+/** Written only when it applies. */
+export function flag(name: string): BindingField<true, "marker"> {
+  return {
+    presence: "marker",
+    encode: () => name,
+    decode: (token) => (token === name ? true : undefined),
+  };
+}
+
+export type InstallPaymentBinding = {
+  /** Comma-separated, as in the payload of the install action. */
+  readonly sourceIds: string;
+  readonly sourceAmounts: string;
+};
+
+export const installPayment: BindingField<InstallPaymentBinding, "marker"> = {
+  presence: "marker",
+  encode: ({ sourceIds, sourceAmounts }) =>
+    `payment=ids=${sourceIds};amounts=${sourceAmounts}`,
+  decode: (token) => {
+    const match = /^payment=ids=([^;]*);amounts=([^;]*)$/.exec(token);
+    return match
+      ? { sourceIds: match[1]!, sourceAmounts: match[2]! }
+      : undefined;
+  },
+};
 
 export function optional<T>(
   field: BindingField<T>,

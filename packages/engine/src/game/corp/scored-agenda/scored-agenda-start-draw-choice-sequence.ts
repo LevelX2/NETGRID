@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import type {
   CardInstanceId,
   LegalAction,
@@ -10,7 +15,7 @@ import type {
 import { applySequencePayloadPatch } from "./scored-agenda-sequence-types";
 
 export function isScoredAgendaStartDrawChoiceSource(source: string): boolean {
-  return source.startsWith("scored_agenda.start_draw_choice");
+  return isChoiceSourceOf(source, "scored_agenda.start_draw_choice");
 }
 
 export function startScoredAgendaStartDrawChoice(
@@ -29,7 +34,10 @@ export function startScoredAgendaStartDrawChoice(
   host.state.pendingChoice = {
     choiceId: `scored_agenda_start_draw_choice_${sourceCardId}_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `scored_agenda.start_draw_choice:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("scored_agenda.start_draw_choice", {
+      sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: skipBase
       ? "Franchisemarker einsetzen, um das Pflichtziehen auszulassen?"
       : "Scored Agenda: zusätzliche Karte ziehen?",
@@ -90,7 +98,10 @@ export function resolveScoredAgendaStartDrawChoice(
     throw new Error(
       "Die scored Agenda-Start-Draw-Choice ist nur am Start des Korp-Zugs nutzbar.",
     );
-  const [, sourceCardId] = choice.source.split(":");
+  const sourceCardId = readChoiceBindings(
+    choice.source,
+    "scored_agenda.start_draw_choice",
+  )?.sourceCardId;
   const sourceDefinition = sourceCardId
     ? host.cards.definitionFor(sourceCardId as CardInstanceId)
     : undefined;

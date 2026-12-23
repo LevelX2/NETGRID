@@ -11,6 +11,7 @@ import {
 import {
   CORP_FORT_RUN_ICE_RESERVE_KIND,
   readCorpSuccessfulRunInterventionSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import type {
   CardDefinitionId,
@@ -703,7 +704,7 @@ export function resolveSuccessfulRunInterventionChoice(
   playerAction: PlayerAction,
 ): SuccessfulRunInterventionExecutionResult {
   const choice = host.state.pendingChoice;
-  if (choice?.source.startsWith("classic.indiscriminate_response_team:"))
+  if (isChoiceSourceOf(choice?.source, "classic.indiscriminate_response_team"))
     return resolveCorpShuffleRunnerGripAfterSuccessfulRunChoice(
       host,
       legalAction,

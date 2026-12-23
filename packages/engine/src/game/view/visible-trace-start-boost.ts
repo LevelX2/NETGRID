@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type {
   GameState,
   LegalAction,
@@ -25,7 +26,8 @@ export function visibleTraceStartBoostQuote(
   if (
     side !== "corp" ||
     trace?.status !== "corp_start_reaction" ||
-    choice?.source !== `trace_start_boost:${trace.traceId}`
+    choice?.source !==
+      bindChoiceSource("trace_start_boost", { traceId: trace.traceId })
   )
     return undefined;
   const action = actions.find(

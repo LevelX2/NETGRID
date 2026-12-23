@@ -1,3 +1,4 @@
+import { bindChoiceSource, isChoiceSourceOf } from "@netgrid/shared";
 import type {
   CardInstanceId,
   GameState,
@@ -64,7 +65,7 @@ export function startCorpArchivesIceHostRez(
   if (max <= 0) return false;
   if (state.pendingChoice) throw Error("archives_ice_host_existing_choice");
   const sourceId = resumeApproached
-    ? `${CORP_ARCHIVES_ICE_HOST_REZ}:approach`
+    ? bindChoiceSource(CORP_ARCHIVES_ICE_HOST_REZ, { atApproach: true })
     : CORP_ARCHIVES_ICE_HOST_REZ;
   state.pendingChoice = {
     choiceId: `${sourceId}:${hostId}:${state.stateVersion + 1}`,
@@ -105,7 +106,7 @@ export function resolveCorpArchivesIceHostRez(
     !choice ||
     !hostId ||
     !binding ||
-    !choice.source.startsWith(CORP_ARCHIVES_ICE_HOST_REZ) ||
+    !isChoiceSourceOf(choice.source, CORP_ARCHIVES_ICE_HOST_REZ) ||
     choice.kind !== "select_cards" ||
     choice.side !== "corp" ||
     player.side !== "corp" ||
@@ -150,6 +151,7 @@ export function resolveCorpArchivesIceHostRez(
   return {
     hostId,
     resumeApproached:
-      choice.source === `${CORP_ARCHIVES_ICE_HOST_REZ}:approach`,
+      choice.source ===
+      bindChoiceSource(CORP_ARCHIVES_ICE_HOST_REZ, { atApproach: true }),
   };
 }

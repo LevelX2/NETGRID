@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
 
@@ -10,7 +11,10 @@ export function applyPublicHandArchiveChoiceContext(
   if (
     sequence?.kind === "draw_discard" &&
     sequence.stage === "choose" &&
-    choice?.source === `corp_hand_archive.draw_discard:${sequence.sourceId}` &&
+    choice?.source ===
+      bindChoiceSource("corp_hand_archive.draw_discard", {
+        sourceCardId: sequence.sourceId,
+      }) &&
     choice.stateVersion === state.stateVersion
   ) {
     const drawn = state.corp.hq.length - sequence.hqCountBeforeDraw;
@@ -24,7 +28,9 @@ export function applyPublicHandArchiveChoiceContext(
   if (
     sequence?.kind === "discard_gain_draw" &&
     choice?.source ===
-      `corp_hand_archive.discard_gain_draw:${sequence.sourceId}` &&
+      bindChoiceSource("corp_hand_archive.discard_gain_draw", {
+        sourceCardId: sequence.sourceId,
+      }) &&
     choice.stateVersion === state.stateVersion
   ) {
     context.corpDiscardSelectionStarted = true;
@@ -35,7 +41,9 @@ export function applyPublicHandArchiveChoiceContext(
   if (
     sequence?.kind === "access_recovery" &&
     choice?.source ===
-      `corp_hand_archive.access_recovery:${sequence.sourceId}` &&
+      bindChoiceSource("corp_hand_archive.access_recovery", {
+        sourceCardId: sequence.sourceId,
+      }) &&
     choice.stateVersion === state.stateVersion
   ) {
     const option = choice.options.find((o) => o.id === "recover"),
@@ -63,7 +71,9 @@ export function applyPublicHandArchiveChoiceContext(
     sequence?.kind === "hq_before_access" &&
     sequence.stage === "choose" &&
     choice?.source ===
-      `corp_hand_archive.hq_before_access:${sequence.sourceId}` &&
+      bindChoiceSource("corp_hand_archive.hq_before_access", {
+        sourceCardId: sequence.sourceId,
+      }) &&
     choice.stateVersion === state.stateVersion
   ) {
     const source = state.cardInstances[sequence.sourceId];
