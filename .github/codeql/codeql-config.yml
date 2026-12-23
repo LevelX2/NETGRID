@@ -1,0 +1,11 @@
+name: NETGRID CodeQL
+
+# Nur Code ausschließen, der weder ausgeliefert noch auf dem Server ausgeführt wird.
+paths-ignore:
+  - data
+  - docs
+  - tests
+  - studio/app/tests
+  - apps/web/test-utils
+  - "**/*.test.*"
+  - "**/*.test-*"
