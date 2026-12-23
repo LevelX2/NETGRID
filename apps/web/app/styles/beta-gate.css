@@ -148,6 +148,18 @@
 .betaGate .betaPlayerAccess .button:first-of-type:hover:not(:disabled) {
   background: #a1ffed;
 }
+.betaGateProject {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 34px;
+  color: #a5e4ea;
+  text-underline-offset: 3px;
+}
+.betaGateProject:hover {
+  color: white;
+}
 .betaGateProfile {
   max-width: 76rem;
   width: 100%;

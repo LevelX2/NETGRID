@@ -21,13 +21,22 @@ export class AccountEmail {
 
   constructor(
     private readonly storage: AccountStorage,
-    readonly mode: AccountMailConfig["mode"],
+    readonly configuredMode: AccountMailConfig["mode"],
     private readonly send: AccountMailer,
     private readonly hash: (token: string) => string,
     private readonly now: () => number,
   ) {
     this.timer = setInterval(() => this.expire(), 60_000);
     this.timer.unref();
+  }
+
+  /** Server control may demand an address, but never waive a required one. */
+  registrationWithoutEmailOpen: () => boolean = () => true;
+
+  get mode(): AccountMailConfig["mode"] {
+    return this.registrationWithoutEmailOpen()
+      ? this.configuredMode
+      : "required";
   }
 
   close() {

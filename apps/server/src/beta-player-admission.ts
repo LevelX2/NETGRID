@@ -6,6 +6,8 @@ export type BetaMaintenance = "off" | "drain" | "closed";
 export interface BetaAdmissionSettings {
   limit: number;
   selfRegistrationOpen: boolean;
+  /** Off demands a verified address; it needs a configured mail service. */
+  registrationWithoutEmailOpen: boolean;
   registrationOpen: boolean;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
@@ -27,6 +29,7 @@ export const DEFAULT_BETA_ADMISSION_SETTINGS: Readonly<BetaAdmissionSettings> =
     limit: 20,
     registrationOpen: true,
     selfRegistrationOpen: false,
+    registrationWithoutEmailOpen: true,
     admissionOpen: true,
     newMatchesOpen: true,
     aiVsAiOpen: true,
@@ -119,6 +122,7 @@ export function validateBetaAdmissionSettings(
         settings.aiMatchLimit < 0)) ||
     typeof settings.registrationOpen !== "boolean" ||
     typeof settings.selfRegistrationOpen !== "boolean" ||
+    typeof settings.registrationWithoutEmailOpen !== "boolean" ||
     typeof settings.admissionOpen !== "boolean" ||
     typeof settings.newMatchesOpen !== "boolean" ||
     typeof settings.aiVsAiOpen !== "boolean" ||
@@ -167,6 +171,8 @@ export class BetaPlayerAdmission {
         aiVsAiOpen: DEFAULT_BETA_ADMISSION_SETTINGS.aiVsAiOpen,
         aiMatchLimit: DEFAULT_BETA_ADMISSION_SETTINGS.aiMatchLimit,
         selfRegistrationOpen: false,
+        registrationWithoutEmailOpen:
+          DEFAULT_BETA_ADMISSION_SETTINGS.registrationWithoutEmailOpen,
       },
       saved ? saved.settings : DEFAULT_BETA_ADMISSION_SETTINGS,
     );

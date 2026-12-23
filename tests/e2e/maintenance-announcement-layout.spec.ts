@@ -62,10 +62,12 @@ const bundle = build({
 
 function snapshot(): BetaAdminSnapshot {
   return {
+    accountEmailMode: "optional",
     settings: {
       limit: 20,
       registrationOpen: true,
       selfRegistrationOpen: false,
+      registrationWithoutEmailOpen: true,
       admissionOpen: true,
       newMatchesOpen: true,
       aiVsAiOpen: true,
@@ -194,6 +196,22 @@ for (const [locale, width, internet] of [
       });
     }
     if (phase === "before") return;
+    const offset = await page
+      .getByRole("checkbox", { name: t.announcement.important, exact: true })
+      .evaluate((box) => {
+        const label = box.closest("label")!;
+        const text = document.createRange();
+        text.setStartAfter(box);
+        text.setEnd(label, label.childNodes.length);
+        const line = Array.from(text.getClientRects()).find(
+          (rect) => rect.width > 0,
+        )!;
+        const check = box.getBoundingClientRect();
+        return Math.abs(
+          check.top + check.height / 2 - (line.top + line.height / 2),
+        );
+      });
+    expect(offset).toBeLessThanOrEqual(2);
     const published = page.getByRole("region", {
       name: t.announcement.editor.published,
     });

@@ -217,8 +217,8 @@ liegt nur sein HMAC-Hash. Ein Reset gilt standardmäßig zwei Stunden.
 - Für `private_internet` mit dem Kontomodus `invite_only` gibt
   `GET /api/account/access-policy` in `selfRegistrationOpen` die wirksame
   Freigabe zurück. Sie erfordert beide Registrierungsschalter und eine
-  aktive Anfragenbegrenzung. Bei `NETGRID_ACCOUNT_EMAIL=required` sind
-  weiterhin eine Einladung und die bestätigte Adresse nötig.
+  aktive Anfragenbegrenzung. Bei `NETGRID_ACCOUNT_EMAIL=required` oder
+  ausgeschalteter Registrierung ohne E-Mail-Adresse sind weiterhin eine Einladung und die bestätigte Adresse nötig.
 - `POST /api/account/register` verlangt eine erlaubte Origin. Im
   Internetbetrieb sind fünf Versuche pro Clientadresse in zehn Minuten
   möglich. Bei HTTP 429 die Wartezeit in `Retry-After` beachten.
@@ -426,6 +426,9 @@ Im Profil `private_internet` mit `invite_only` wählt der Betreiber mit
 | `optional` (NETGRID-VPS) | Adresse frei wählbar oder **Ohne E-Mail weiter** | Mit bestätigter Adresse selbst, sonst über die Administration |
 | `required` | Bestätigung vor dem Anlegen des Kontos erforderlich | Mit bestätigter Adresse selbst oder über die Administration |
 
+Bei `optional` kann die [Serversteuerung](closed-beta-player-access.md#konten-plätze-und-partien)
+die bestätigte Adresse im laufenden Betrieb zur Pflicht machen.
+`accountEmailMode` in der Zugangsrichtlinie nennt den wirksamen Wert.
 Ein Moduswechsel löscht keine Adressen. Bestehende Konten behalten Zugang.
 In beiden aktiven Modi können sie nachträglich eine Adresse bestätigen.
 Die Einladungsmail ist unabhängig von dieser Auswahl konfigurierbar.

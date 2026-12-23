@@ -546,14 +546,19 @@
   padding: 8px 0;
   border-bottom: 1px solid var(--line);
 }
-.maintenanceControlsForm .maintenanceControlsSwitch label {
+.maintenanceControlsSwitch:last-child {
+  border-bottom: 0;
+}
+.betaAdminFields .maintenanceControlsSwitch label {
   display: grid;
   grid-template-columns: var(--check-size) minmax(0, 1fr);
   gap: var(--check-gap);
   align-items: start;
   line-height: var(--label-line);
-  font-weight: 700;
   cursor: pointer;
+}
+.maintenanceControlsForm .maintenanceControlsSwitch label {
+  font-weight: 700;
 }
 .maintenanceControlsSwitch input[type="checkbox"] {
   width: var(--check-size);
