@@ -1,11 +1,17 @@
 "use client";
 
-import { Users } from "lucide-react";
+import { ChevronDown, ChevronUp, User, Users } from "lucide-react";
 import { isPortraitId, type PortraitId } from "@netgrid/shared";
 import { PlayerIdentity } from "../account/PlayerPortrait";
 import { createPortal } from "react-dom";
 import { ServerNotice, type Notice } from "./ServerNotice";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ToggleEvent,
+} from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import { formatAppDateTime } from "../../i18n/format";
 import type { AppLocale } from "../../i18n/locale";
@@ -95,6 +101,9 @@ function reconcileDetails(
   };
 }
 
+/** Waiting players come first: they are the ones a reader can join. */
+const playerGroups = ["waiting", "playing", "online"] as const;
+
 const leaseIntervalMs = 8_000;
 let connectionId: string | undefined;
 
@@ -135,7 +144,8 @@ export function ServerOverview({
   const board = useTranslations("Board.page");
   const locale = useLocale() as AppLocale;
   const panelId = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [visible, setVisible] = useState(true);
@@ -164,12 +174,31 @@ export function ServerOverview({
     return () => document.removeEventListener("visibilitychange", sync);
   }, []);
 
+  const panelAvailable = mayReadDetails && !inline;
   useEffect(() => {
-    const box = dialog.current;
-    if (!box) return;
-    if (open && !inline && mayReadDetails && !box.open) box.showModal();
-    else if (box.open && (!open || inline || !mayReadDetails)) box.close();
-  }, [open, inline, mayReadDetails]);
+    // An unmounted popover reports no close event of its own.
+    if (!panelAvailable) setOpen(false);
+  }, [panelAvailable]);
+
+  function placePanel() {
+    if (!toggle.current || !panel.current) return;
+    const { bottom, right } = toggle.current.getBoundingClientRect();
+    const { style } = panel.current;
+    style.setProperty("--overview-top", `${Math.round(bottom)}px`);
+    style.setProperty("--overview-right", `${Math.round(right)}px`);
+  }
+
+  function onPanelToggle(event: ToggleEvent<HTMLDivElement>) {
+    const opening = event.newState === "open";
+    if (opening) placePanel();
+    setOpen(opening);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("resize", placePanel);
+    return () => window.removeEventListener("resize", placePanel);
+  }, [open]);
 
   useEffect(() => {
     updateDetail(undefined);
@@ -381,6 +410,13 @@ export function ServerOverview({
     <ServerNotice notice={notice} seconds={seconds} />
   ) : null;
 
+  function playerName(player: Player) {
+    if (!player.guest) return player.displayName;
+    return player.displayName
+      ? t("guest", { name: player.displayName })
+      : t("anonymousGuest");
+  }
+
   const shown = (detail?.players ?? [])
     .map((player, index) => ({ player, index }))
     .sort(
@@ -397,11 +433,7 @@ export function ServerOverview({
       {shown.length ? (
         <ul>
           {(expanded ? shown : shown.slice(0, 10)).map(({ player, index }) => {
-            const name = player.guest
-              ? player.displayName
-                ? t("guest", { name: player.displayName })
-                : t("anonymousGuest")
-              : player.displayName;
+            const name = playerName(player);
             return (
               <li key={index}>
                 <span className="serverOverviewName" title={name} tabIndex={0}>
@@ -422,9 +454,9 @@ export function ServerOverview({
             );
           })}
         </ul>
-      ) : (
+      ) : detail ? (
         <p>{t("noPlayers")}</p>
-      )}
+      ) : null}
       {shown.length > 10 ? (
         <button
           className="button"
@@ -435,6 +467,60 @@ export function ServerOverview({
           {expanded ? t("less") : t("more", { count: shown.length - 10 })}
         </button>
       ) : null}
+    </section>
+  );
+  const groupedPlayers = (
+    <section
+      className="serverOverviewPanelPlayers"
+      aria-label={t("onlinePlayers")}
+    >
+      <strong>
+        {t("onlinePlayers")}
+        <span className="serverOverviewCount">{snapshot.playerCount ?? 0}</span>
+      </strong>
+      {playerGroups.map((status) => {
+        const members = shown.filter(({ player }) => player.status === status);
+        if (!members.length) return null;
+        return (
+          <div key={status} className="serverOverviewGroup" data-status={status}>
+            <h3>
+              {t(`status.${status}`)}
+              <span>{members.length}</span>
+            </h3>
+            <ul>
+              {members.map(({ player, index }) => {
+                const name = playerName(player);
+                const portraitId = isPortraitId(player.portraitId)
+                  ? player.portraitId
+                  : undefined;
+                return (
+                  <li
+                    key={index}
+                    title={name}
+                    data-self={detail?.selfIndex === index || undefined}
+                  >
+                    {portraitId ? null : (
+                      <span
+                        className="serverOverviewNoPortrait"
+                        aria-hidden="true"
+                      >
+                        <User size={15} />
+                      </span>
+                    )}
+                    <span className="serverOverviewPanelName">
+                      <PlayerIdentity name={name} portraitId={portraitId} />
+                    </span>
+                    {detail?.selfIndex === index ? (
+                      <b className="serverOverviewSelf">{t("self")}</b>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
+      {detail && !shown.length ? <p>{t("noPlayers")}</p> : null}
     </section>
   );
   const renderedHistory = (
@@ -451,9 +537,9 @@ export function ServerOverview({
             </li>
           ))}
         </ol>
-      ) : (
+      ) : detail ? (
         <p>{t("noEvents")}</p>
-      )}
+      ) : null}
       {detail?.hasOlder ? (
         <button
           className="button"
@@ -467,20 +553,50 @@ export function ServerOverview({
     </section>
   );
 
+  const count = t("count", { count: snapshot.playerCount ?? 0 });
+  const Chevron = open ? ChevronUp : ChevronDown;
+
   return (
     <>
-      {mayReadDetails ? (
-        <button
-          type="button"
-          className="button serverOverviewToggle"
-          aria-haspopup={inline ? undefined : "dialog"}
-          aria-expanded={inline ? undefined : open}
-          aria-controls={inline ? undefined : panelId}
-          onClick={() => !inline && setOpen(true)}
-        >
+      {mayReadDetails && inline ? (
+        <button type="button" className="button serverOverviewToggle">
           <Users size={15} aria-hidden="true" />
-          {t("count", { count: snapshot.playerCount ?? 0 })}
+          {count}
         </button>
+      ) : null}
+      {panelAvailable ? (
+        <>
+          <button
+            ref={toggle}
+            type="button"
+            className="button serverOverviewToggle"
+            popoverTarget={panelId}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={panelId}
+          >
+            <Users size={15} aria-hidden="true" />
+            {count}
+            <Chevron size={14} aria-hidden="true" />
+          </button>
+          {/* The browser closes it on a second press, outside press or Escape. */}
+          <div
+            ref={panel}
+            id={panelId}
+            popover="auto"
+            role="dialog"
+            aria-label={t("title")}
+            className="serverOverviewPanel"
+            onBeforeToggle={onPanelToggle}
+          >
+            {open ? (
+              <>
+                {groupedPlayers}
+                {renderedHistory}
+              </>
+            ) : null}
+          </div>
+        </>
       ) : null}
       {banner && noticeTarget && notice?.important
         ? createPortal(banner, noticeTarget)
@@ -496,28 +612,6 @@ export function ServerOverview({
           {createPortal(renderedHistory, historyTarget)}
         </>
       ) : null}
-      <dialog
-        ref={dialog}
-        id={panelId}
-        className="serverOverviewDialog"
-        aria-label={t("title")}
-        onClose={() => setOpen(false)}
-      >
-        <button
-          className="button"
-          type="button"
-          autoFocus
-          onClick={() => setOpen(false)}
-        >
-          {t("close")}
-        </button>
-        {mayReadDetails && !inline ? (
-          <div className="serverOverviewDialogContent">
-            {renderedPlayers}
-            {renderedHistory}
-          </div>
-        ) : null}
-      </dialog>
     </>
   );
 }

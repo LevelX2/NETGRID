@@ -367,6 +367,8 @@ ihnen aber nicht zurückimportiert.
   gerezztes ICE darf dieses Fenster nicht durch direkten Encounter-Eintritt
   überspringen. Der gebundene Corp-Pass schließt die Aktivierungsangebote
   für dieselbe Runposition, bevor die Runner-Fortsetzung wieder legal wird.
+  Verbraucht eine Aktivierung im Movement-Fenster das letzte Angebot, bleibt
+  das Fenster wie nach einem Rez bis zum Corp-Pass offen.
   Ein leeres Fort mit scored Run-Abbruchfähigkeit erhält denselben Vertrag.
   Regression: Paarung 475, Kontrollrunde 2, G15 nach D285/D288.
 - Gleichzeitig offene Aktivierungstimings werden gemeinsam an die
