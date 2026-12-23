@@ -56,8 +56,33 @@ function project(state: GameState, actionId: string) {
   return result.state;
 }
 
-// The simulator holds the state. Only replay a prefix already certified by
-// the native forecast. No scheduler, selection, choice or memory commit here.
+// Only a known prefix certified by the native forecast may be projected.
+// The authoritative state stays with the simulator or the server.
+export function projectedCorpInput(
+  state: GameState,
+  current: AiDecisionInput,
+  deck: AiDeckStrategyDeckSnapshot,
+  head: string,
+  path: Parameters<PlanCheck>[1],
+) {
+  let after = project(state, head);
+  for (const step of path)
+    after = project(
+      after,
+      exact(getLegalActions(after, "corp"), step).actionId,
+    );
+  const input = buildAiDecisionInput(after, "corp", {
+    actionNumber: current.actionNumber + path.length + 1,
+    decisionId: current.decisionId + ":projected:" + after.stateVersion,
+    profileId: current.profileId,
+    difficulty: current.difficulty,
+    ownDeckSnapshot: deck,
+  });
+  if (!assertAiInputIsSideSafe(input))
+    throw Error("corp_projection:unsafe_input");
+  return input;
+}
+
 export function projectedPlanCheck(
   state: GameState,
   current: AiDecisionInput,
@@ -65,23 +90,27 @@ export function projectedPlanCheck(
   defenseVariants: boolean,
   contestedDiscount?: number,
 ): PlanCheck {
+  return projectedPlanReview(
+    current,
+    (head, path) => projectedCorpInput(state, current, deck, head, path),
+    defenseVariants,
+    contestedDiscount,
+  );
+}
+
+export function projectedPlanReview(
+  current: AiDecisionInput,
+  position: (
+    head: string,
+    path: Parameters<PlanCheck>[1],
+  ) => ReturnType<typeof projectedCorpInput>,
+  defenseVariants: boolean,
+  contestedDiscount?: number,
+): PlanCheck {
   const previous = residentPlanPortfolioSnapshot(current);
   return (head, path, view) => {
-    let after = project(state, head);
-    for (const step of path)
-      after = project(
-        after,
-        exact(getLegalActions(after, "corp"), step).actionId,
-      );
-    const input = buildAiDecisionInput(after, "corp", {
-      actionNumber: current.actionNumber + path.length + 1,
-      decisionId: current.decisionId + ":projected:" + after.stateVersion,
-      profileId: current.profileId,
-      difficulty: current.difficulty,
-      ownDeckSnapshot: deck,
-    });
+    const input = position(head, path);
     if (
-      !assertAiInputIsSideSafe(input) ||
       view.stateVersion !== input.playerView.stateVersion ||
       view.own.credits !== input.playerView.own.credits ||
       view.own.clicks !== input.playerView.own.clicks

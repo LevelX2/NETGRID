@@ -1540,6 +1540,8 @@
       "name": "Name",
       "observerNameHelp": "Kennzeichnet deine lokale Beobachtersitzung.",
       "guestNameHelp": "Der frei gewählte Gastname erscheint in Lobby, Spiel und Ergebnis.",
+      "corpAiPlanner": "Corporation-KI",
+      "experimental": "experimentell",
       "startingSide": "Deine Startseite",
       "yourSide": "Deine Seite",
       "runnerAi": "Runner-KI",

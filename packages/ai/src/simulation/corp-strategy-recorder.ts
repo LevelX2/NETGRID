@@ -32,60 +32,12 @@ import {
 type Input = AiDecisionInputWithDeckCapabilities;
 type Ranking = NonNullable<CorpRankingProbe["before"]>;
 
-export function readCorpIntent(input: Input, before: Ranking) {
-  const intent = input.ownStrategicIntentState;
-  if (
-    !intent ||
-    input.side !== "corp" ||
-    input.playerView.side !== "corp" ||
-    intent.side !== "corp" ||
-    intent.stateVersion !== input.playerView.stateVersion ||
-    before.stateVersion !== intent.stateVersion ||
-    (intent.transition.previousStrategyId ?? null) !==
-      (before.previous?.strategy ?? null) ||
-    intent.commitment.strategyId !== intent.primaryStrategy.strategyId ||
-    intent.strategyPortfolio?.activeStrategyId !==
-      intent.primaryStrategy.strategyId
-  )
-    throw Error("corp_strategy:intent_binding");
-  return {
-    active: intent.primaryStrategy.strategyId,
-    phase: intent.phase,
-    transition: intent.transition.status,
-    reason: intent.transition.reason,
-    decisions: intent.commitment.decisionsCommitted,
-    reserve: {
-      kind: intent.reserve.kind,
-      required: intent.reserve.required,
-      available: intent.reserve.available ?? null,
-      satisfied: intent.reserve.satisfied,
-    },
-    blockers: intent.blockers.map((b) => ({
-      severity: b.severity,
-      reason: b.reason,
-    })),
-  };
-}
-
-function handSupply(input: Input, preparation: CorpDeckPreparation) {
-  const inventory = preparation.automatic.inventory.cards;
-  const hand = input.playerView.own.gripOrHq.map((c) => {
-    if (!c.known || !c.definitionId)
-      throw Error("corp_strategy:unknown_own_card");
-    const card = inventory.find((row) => row.cardId === c.definitionId);
-    if (!card || card.type !== c.type)
-      throw Error("corp_strategy:hand_binding");
-    return card;
-  });
-  return preparation.automatic.opportunities.map((way) => ({
-    goal: way.goal,
-    groups: Object.entries(way.needs).map(([name, group]) => ({
-      name,
-      inDeck: group.copies,
-      inHand: hand.filter((c) => group.sources.includes(c.cardId)).length,
-    })),
-  }));
-}
+import {
+  readCorpIntent,
+  handSupply,
+  corpStrategyContext,
+} from "../plans/corp-strategy-context";
+export { readCorpIntent };
 
 type Frame = {
   index: number;
@@ -488,19 +440,15 @@ export function createCorpStrategyRecorder(
         ...(observation ? { observation } : {}),
       });
       if (experiment || competition) {
-        const { active, phase, decisions, reserve } = intent;
         return {
-          context: {
-            deck: offerDeck,
-            position: measurement.features,
-            pointsToWin: input.playerView.agendaPointsToWin,
-            tools: hand,
-            intent: { active, phase, decisions, reserve },
-          },
-          index,
-          version: before.stateVersion,
-          decisionId: input.decisionId,
-          combinations: preparation.automatic.combinations,
+          ...corpStrategyContext(
+            input,
+            preparation,
+            offerDeck,
+            measurement.features,
+            hand,
+            intent,
+          ),
           ...(observation ? { observation } : {}),
           ...competition,
           ...(experiment?.scope ? { scope: experiment.scope } : {}),
