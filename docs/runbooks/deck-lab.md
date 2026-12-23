@@ -34,6 +34,45 @@ Ein Start bedeutet, dass der Auftrag dauerhaft eingetragen und die Verarbeitung 
 | `stopping`, `stopped` | Nach der aktuellen Partie mit Teilbericht beenden. Daten erhalten. |
 | `completed` | Letzte Etappe vollständig und geprüft. |
 
+### Main-Prüfung vor dem Serienstart
+
+Vor jedem tatsächlichen Serienstart im Hauptcheckout prüft der Dispatcher
+den aktuellen lokalen `main`-Stand in einem frischen Serienprozess. Eine
+reguläre Serie wird bei Bedarf darauf aktualisiert, solange sie in `queued`
+in Etappe 0 steht und weder Spielversuche noch bearbeitete Fälle oder
+gespeicherte Messungen enthält. Decks und Reihenfolge, Regeln, Format,
+Profile, Seeds, Etappen und Limits bleiben gleich. Bereits begonnene Serien,
+laufende Partien und alle erfolgreichen Spiele behalten ihren gebundenen
+Stand. Diagnosen und isolierte Worktree-Läufe bleiben ausdrücklich gebunden.
+
+Bei einer Aktualisierung bleiben ID und Warteschlangenposition erhalten.
+Das neue Arbeitsverzeichnis enthält Plan, Simulator und Datenbank sowie
+`refresh.json` mit der bisherigen Bindung. Die alte Ablage wird erhalten.
+Die Startprüfung führt keinen Pull und keinen Remote-Abgleich aus.
+Schmutzige Laufzeitquellen (`lab_refresh_source_dirty`), ein Standwechsel
+während der Vorbereitung (`lab_refresh_main_changed`) oder abweichende
+Eingaben (`lab_refresh_inputs_changed`) sperren den betroffenen Auftrag
+sichtbar vor seinem ersten Versuch. Ursache prüfen und erst danach
+gezielt `resume` verwenden. Bei `lab_job_changed` den Auftrag neu lesen;
+der Steuerbefehl bezog sich auf eine inzwischen ersetzte Ablage.
+
+Ein schon laufender Dispatcher lädt neuen Steuerungscode nicht nach.
+Bei einem Versionswechsel deshalb zuerst IDs und Zustände der wartenden
+Serien sichern und ausschließlich die ausführbaren, unbegonnenen Serien
+pausieren. Die laufende Etappe unverändert zu Ende laufen lassen. Sobald
+der alte Dispatcher beendet ist (`dispatcherActive: false`), nur die für
+diesen Wechsel pausierten Serien wieder freigeben. `resume` beziehungsweise
+`wake` startet dann die neue Fassung. Bewusste ältere Pausen und Sperren
+erhalten; keine laufende Partie für den Wechsel abbrechen.
+
+
+Vollständig unbegonnene ältere Pläne erhalten beim Neuaufbau die aktuelle
+seedfreie Match-ID-Fassung 2. Die alten IDs wurden noch für keinen Versuch
+verwendet; Seeds, Zufallsfolgekonfiguration und alle übrigen Spieleingaben
+bleiben erhalten. Beide ID-Fassungen stehen im refresh-Nachweis. Begonnene
+Legacy-Pläne und ihre Originalnachspiele werden dadurch nicht migriert;
+ihre gesonderte Messsperre bleibt bestehen.
+
 ### Windows und Wiederanlauf
 
 Beim ersten echten Start im primären Windows-Checkout sorgt `resumeAtLogon` standardmäßig für die Benutzeraufgabe **NETGRID - Decklabor**. Die Aufgabe ruft nach der Windows-Anmeldung `drain` aus diesem Checkout auf. Sie läuft unter dem angemeldeten Benutzer ohne gespeichertes Passwort und endet bei leerer Warteschlange. Eine fremde oder abweichende Aufgabe wird nicht überschrieben. Vorab lässt sich die Einrichtung mit [install-logon.ps1](../../scripts/deck-lab/install-logon.ps1) und `-Ensure -WhatIf` prüfen. Bei blockierter Registrierung den konkreten Fehler mit dem Skript prüfen. In einem temporären Worktree oder mit explizitem `"resumeAtLogon": false` bleibt die Einrichtung aus. Eine vorhandene Aufgabe bleibt bestehen.
@@ -102,8 +141,11 @@ keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
    verwenden; seltene Paarungen und verschiedene Mechaniken bevorzugen und
    bereits gespielte sowie wartende Paarungen berücksichtigen. Neue Reihen
    an den geprüften aktuellen `main`-Commit binden. Laufende Reihen behalten
-   ihren Simulator; unbegonnene Reihen nur nach vollständigem Eingabeabgleich
-   ersetzen. Einen unerwartet inaktiven Dispatcher bei ausführbarem Vorrat
+   ihren Simulator. Die technische Main-Prüfung muss vor jedem tatsächlichen
+   Serienstart greifen, auch zwischen den täglichen Betreuungen; sie
+   aktualisiert nur vollständig unbegonnene Reihen nach Eingabeabgleich.
+   Nach einer Änderung des Dispatchers dessen kontrollierten Versionswechsel
+   gemäß „Main-Prüfung vor dem Serienstart“ berücksichtigen. Einen unerwartet inaktiven Dispatcher bei ausführbarem Vorrat
    über `wake` wieder aufnehmen; bewusste Pausen und Sperren respektieren.
 5. **Neue Fehler als P3 an Dot geben.** Nur noch ungelöste und nicht bereits
    beauftragte Originalstarts einreihen. Zunächst nach Originalserie und
@@ -229,11 +271,10 @@ dokumentieren, bevor diese Sperre aufgehoben wird.
 
 Der Dispatcher arbeitet die eingereihten Aufträge ab. Bei Nachschub die
 vorhandenen und wartenden Paarungen berücksichtigen und frische Seedgruppen
-verwenden. Vor einem Standwechsel einen laufenden Auftrag zu Ende spielen
-lassen. Nur wartende Aufträge ohne bisherigen Versuch ersetzen und dabei
-Decks, Positionen, Format, Profile, Limits und Startwerte abgleichen.
-Eine neue Revision im Hauptcheckout aktualisiert keine gespeicherten
-Simulatoren. Die Warteschlange erzeugt selbst keine neuen Serien.
+verwenden. Die Main-Prüfung aktualisiert nur vollständig unbegonnene Serien
+unmittelbar vor ihrer Ausführung. Ein bereits begonnener Auftrag behält
+seinen Simulator auch nach einem Main-Wechsel. Die Warteschlange erzeugt
+selbst keine zusätzlichen Serien.
 
 ## Ablage und Übernahme
 

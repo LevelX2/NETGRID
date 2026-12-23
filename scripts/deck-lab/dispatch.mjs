@@ -17,6 +17,7 @@ import {
   verify,
 } from "./store.mjs";
 import { report } from "./report.mjs";
+import { freshSeries } from "./fresh-series.mjs";
 
 const reason = (e) =>
   /^lab_[a-z0-9_]+$/.test(e?.message)
@@ -144,7 +145,7 @@ export function save(j, { x, id }, m) {
   });
   if (fatal) throw Error(issue.error);
 }
-function block(j, error) {
+export function block(j, error) {
   tx(j.db, () => {
     j.db
       .prepare("update attempts set error=?,ended=? where ended is null")
@@ -241,7 +242,13 @@ function pending(q) {
   }
 }
 // SQLite releases this separate writer lock if the controller dies.
-export async function drain(q, ready = () => {}) {
+export async function drain(
+  q,
+  ready = () => {},
+  series = root === primary && !process.env.NETGRID_LAB_TEST_DIR
+    ? freshSeries
+    : null,
+) {
   setPriority(0, constants.priority.PRIORITY_BELOW_NORMAL);
   const lock = new DatabaseSync(join(home, "dispatch.sqlite"));
   try {
@@ -256,26 +263,26 @@ export async function drain(q, ready = () => {}) {
       ready("started");
       let id;
       while ((id = pending(q))) {
+        if (series) {
+          // A long-lived dispatcher must not reuse cached planner/engine modules.
+          try {
+            await series(id);
+          } catch (e) {
+            const failed = job(q, id);
+            try {
+              if (
+                !["paused", "stopping", "stopped"].includes(run(failed).state)
+              )
+                block(failed, reason(e));
+            } finally {
+              failed.db.close();
+            }
+          }
+          continue;
+        }
         const j = job(q, id);
         try {
           await execute(j);
-          // Keep the result of the series independent of a registry failure.
-          // A visible pending error is retried by sync and by the VPS export.
-          if (
-            root === primary &&
-            !process.env.NETGRID_LAB_TEST_DIR &&
-            ["completed", "review", "stage"].includes(run(j).state) &&
-            j.p.cfg.purpose !== "diagnostic"
-          ) {
-            try {
-              const { synchronize } = await import("./sync.mjs");
-              await synchronize(q, [id]);
-            } catch (error) {
-              j.db
-                .prepare("UPDATE run SET error=?")
-                .run("lab_sync:" + String(error.code ?? error.message));
-            }
-          }
         } finally {
           j.db.close();
         }

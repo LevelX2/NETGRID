@@ -7,12 +7,47 @@ stehen im Runbook. Für die Interpretation der Ergebnisse gilt
 
 ## Was während eines Laufs gleich bleibt
 
-Der [Planer](../../../scripts/deck-lab/plan.mjs) löst beim Start die Revision,
+Der [Planer](../../../scripts/deck-lab/plan.mjs) löst beim Einreihen die Revision,
 die beiden KI-Profile und die Decklisten auf. Das Labor prüft den Fingerabdruck
 aus Plan und gebündeltem Simulator gegen die Vorschau. Die lokale Auftragsablage
 enthält den aufgelösten Plan, den ausführbaren Simulator und eine eigene
 SQLite-Datei. Damit kann sich der Hauptcheckout während eines Laufs ändern.
-Die Übernahme einer neueren KI oder Engine erfordert einen neuen Auftrag.
+Sobald ein erster Spielversuch vorliegt, bleibt dieser Stand auch bei Pause,
+Wiederaufnahme, weiteren Etappen und gezielten Wiederholungen gebunden.
+Die Übernahme einer neueren KI oder Engine in einen bereits begonnenen Lauf
+erfordert einen getrennten Auftrag.
+
+## Main-Prüfung vor dem Serienstart
+
+Vor jeder Vergabe einer Serie im Hauptcheckout startet der Dispatcher einen
+[frischen Serienprozess](../../../scripts/deck-lab/series.mjs). Dieser liest
+den lokalen `main`-Commit vor dem Laden von Planer, Kartenkatalog und Regeln.
+Dadurch verwenden auch spätere Serien eines langlebigen Dispatchers frische
+Module. Ein Remote-Abgleich oder Pull gehört nicht zu dieser Prüfung.
+
+Die [Startprüfung](../../../scripts/deck-lab/start-current.mjs) aktualisiert
+ausschließlich reguläre Serien in `queued`, Etappe 0, ohne bisherigen
+Versuch, gespeicherte Messung oder bereits bearbeiteten Fall. Sie bindet
+Plan und neu gebündelten Simulator an den aktuellen sauberen `main`-Stand.
+Decksnapshots und ihre Reihenfolge, Profile, Regeln, Format, Seeds,
+Etappen und Limits müssen vollständig übereinstimmen. Änderungen dieser
+Eingaben sperren den Start. Reine Diagnosen und Ausführung in einem
+isolierten Worktree behalten ihre ausdrücklich gebundene Fassung.
+
+Bei einer Aktualisierung entsteht zunächst eine vollständige neue
+Auftragsablage. Erst danach wird der Index unter derselben ID und an
+derselben Warteschlangenposition atomar umgebunden. `refresh.json` hält
+alten Pfad, Revision und Fingerprints sowie den neuen Stand fest.
+Die alte Ablage bleibt erhalten. Zeitgleiche Pause- oder Stop-Befehle
+werden vor der Veröffentlichung erneut geprüft. Ein Steuerbefehl auf
+einen inzwischen ersetzten Indexstand scheitert mit `lab_job_changed`.
+
+Schmutzige Laufzeitquellen, ein Main-Wechsel während der Vorbereitung,
+abweichende Eingaben oder eine fehlgeschlagene Veröffentlichung erlauben
+keinen Start mit dem alten Paket. Der betroffene Auftrag wird mit einer
+Diagnose gesperrt; andere ausführbare Aufträge bleiben unabhängig.
+Laufende und bereits begonnene Serien sowie alle erfolgreichen Partien
+werden durch die Startprüfung unverändert erhalten.
 
 ## Referenzfeld 01
 
