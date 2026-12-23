@@ -31,6 +31,8 @@ export type AccountSessionSelf = {
 
 export type AccountAccessMode = "invite_only" | "simple" | "protected";
 
+export type LegalPages = { imprint: string; privacy: string };
+
 export type AccountAccessPolicy = {
   betaAdmissionEnabled?: boolean;
   /** null until GitHub or an administrator has confirmed the channel. */
@@ -42,6 +44,8 @@ export type AccountAccessPolicy = {
   privateDiagnosticReportingEnabled?: boolean;
   invitationMailEnabled?: boolean;
   accountEmailMode?: "off" | "optional" | "required";
+  /** Texts of the server operator. Empty means not provided. */
+  legalPages?: LegalPages;
   mode: AccountAccessMode;
   source: "configured_default" | "persisted";
   selfServiceEnabled: boolean;
