@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, isBoundChoiceSource } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -15,9 +16,6 @@ import { scoredIceInstallProtection } from "./scored-ice-install-protection";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import type { ScoredIceInstallSelection } from "./scored-ice-install-types";
 export type { ScoredIceInstallSelection } from "./scored-ice-install-types";
-
-export const scoredIceInstallSource =
-  "card_implementation.score_install_hq_ice_on_distinct_forts:";
 
 /** Exact current private Engine offers; no hypothetical install action is made. */
 export function scoredIceInstallFacts(
@@ -45,7 +43,11 @@ export function scoredIceInstallFacts(
     source.type !== "agenda" ||
     source.definitionId !== choice.sourceCardDefinitionId ||
     spec?.kind !== "score_install_hq_ice_on_distinct_forts" ||
-    choice.source !== scoredIceInstallSource + source.instanceId ||
+    !isBoundChoiceSource(
+      choice.source,
+      "card_implementation.score_install_hq_ice_on_distinct_forts",
+      { sourceCardId: source.instanceId },
+    ) ||
     choice.kind !== "select_option" ||
     choice.minSelections !== 0 ||
     choice.maxSelections !== 1 ||
@@ -94,7 +96,10 @@ export function currentScoredIceInstallSelection(
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    !choice?.source.startsWith(scoredIceInstallSource)
+    !isChoiceSourceOf(
+      choice?.source,
+      "card_implementation.score_install_hq_ice_on_distinct_forts",
+    )
   )
     return undefined;
   const action = exactCurrentChoiceAction(input, choice);

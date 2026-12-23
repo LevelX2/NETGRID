@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, readCompleteChoiceBindings } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -17,15 +18,16 @@ function currentInterception(
 ) {
   const view = input.playerView;
   const run = view.run;
-  const sourceParts = choice.source.split(":");
-  const [, sourceId, breakerId, iceId, trigger] = sourceParts;
+  const binding = readCompleteChoiceBindings(choice.source, "v199.aardvark");
   const source = view.servers
     .find((s) => s.id === run?.attackedServerId)
-    ?.root.find((c) => c.known && c.instanceId === sourceId && !c.rezzed);
+    ?.root.find(
+      (c) => c.known && c.instanceId === binding?.sourceCardId && !c.rezzed,
+    );
   const breaker = view.opponent.rig?.find(
     (c) =>
       c.known &&
-      c.instanceId === breakerId &&
+      c.instanceId === binding?.breakerId &&
       c.type === "program" &&
       c.subtypes?.some((value) => value.toLowerCase() === "worm"),
   );
@@ -44,14 +46,12 @@ function currentInterception(
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1 ||
     exactCurrentChoiceAction(input, choice) !== action ||
-    sourceParts.length !== 7 ||
-    sourceParts[0] !== "v199.aardvark" ||
-    (trigger !== "pump_breaker" && trigger !== "break_subroutine") ||
+    !binding ||
     offered.length !== 2 ||
     !decline ||
     !q ||
     run?.phase !== "encounter_ice" ||
-    run.encounteredIce?.instanceId !== iceId ||
+    run.encounteredIce?.instanceId !== binding.iceId ||
     !source?.definitionId ||
     (source.type !== "upgrade" && source.type !== "asset") ||
     !planningCardByDefinitionId(
@@ -67,7 +67,7 @@ function currentInterception(
     q.serverId !== run.attackedServerId ||
     q.sourceId !== source.instanceId ||
     q.sourceDefinitionId !== source.definitionId ||
-    q.iceId !== iceId ||
+    q.iceId !== binding.iceId ||
     q.breakerId !== breaker.instanceId ||
     q.breakerDefinitionId !== breaker.definitionId ||
     !Number.isSafeInteger(q.rezCredits) ||
@@ -87,7 +87,10 @@ export function corpAardvarkInterceptionSignals(
   candidates: readonly ActionSemanticCandidate[],
 ): CorpGenericDefenseSignal[] {
   const choice = input.playerView.pendingChoice;
-  if (input.side !== "corp" || !choice?.source.startsWith("v199.aardvark:"))
+  if (
+    input.side !== "corp" ||
+    !isChoiceSourceOf(choice?.source, "v199.aardvark")
+  )
     return [];
   const action = exactCurrentChoiceAction(input, choice);
   if (!action) return [];

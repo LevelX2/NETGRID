@@ -1,4 +1,10 @@
-import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
+import { parseAccessProgramInstallRoute } from "../../access/access-program-install-route";
+import {
+  type AiDecisionInput,
+  type LegalAction,
+  isBoundChoiceSource,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { selectedDiscardChoiceOptionIds } from "../../runtime/discard-choice-selection";
@@ -153,8 +159,12 @@ export function selectedRunnerPostBreakStealthLossOptionIds(
     choice.kind === "select_cards" &&
     choice.visibility === "hidden_info_barrier" &&
     choice.stateVersion === input.playerView.stateVersion &&
-    choice.source ===
-      `v1922.post_break_stealth_loss:${continuation.sourceMode}:${continuation.requiredLoss}:${continuation.breakerInstanceId}:${input.playerView.stateVersion}` &&
+    isBoundChoiceSource(choice.source, "v1922.post_break_stealth_loss", {
+      sourceMode: continuation.sourceMode,
+      requiredLoss: continuation.requiredLoss,
+      breakerId: continuation.breakerInstanceId,
+      stateVersion: input.playerView.stateVersion,
+    }) &&
     continuation.createdAtStateVersion === input.playerView.stateVersion &&
     expectedSelections !== undefined &&
     choice.minSelections === expectedSelections &&
@@ -198,26 +208,19 @@ export function selectedRunnerAccessProgramInstallMemoryOptionIds(
   selectableOptions: PendingChoiceOptions,
   selectProgramIds: RunWindowProgramInstallTrashSelection,
 ): string[] {
-  const sourceParts = choice.source.split(":");
-  const targetCardId = sourceParts[2];
-  const automaticFreedMemory = Number(sourceParts[3]);
-  let originalChoiceId: string;
-  let originalChoiceSource: string;
-  try {
-    originalChoiceId = decodeURIComponent(sourceParts[4] ?? "");
-    originalChoiceSource = decodeURIComponent(sourceParts[5] ?? "");
-  } catch (error) {
-    if (!(error instanceof URIError)) throw error;
+  const continuation = readCompleteChoiceBindings(
+    choice.source,
+    "runner.program_install_memory",
+  );
+  if (!continuation) {
     throw unresolvedChoiceFailure(
       input,
       action,
       "The accessed-agenda memory continuation requires the exact encoded Engine choice identity and source.",
     );
   }
-  const originalSourceMatch =
-    /^access\.agenda_install_as_runner_program:([^:]+):([0-9]+)$/.exec(
-      originalChoiceSource,
-    );
+  const { targetCardId, originalChoiceId, originalChoiceSource } = continuation;
+  const accessRoute = parseAccessProgramInstallRoute(originalChoiceSource);
   const installedRigCardIds = new Set(
     (input.playerView.own.rig ?? []).map((card) => card.instanceId),
   );
@@ -245,15 +248,10 @@ export function selectedRunnerAccessProgramInstallMemoryOptionIds(
       (optionId, index) => optionId === selectableOptions[index]?.id,
     );
   const exactWindow =
-    sourceParts.length === 6 &&
-    sourceParts[0] === "runner.program_install_memory" &&
-    sourceParts[1] === "access" &&
-    targetCardId !== undefined &&
-    Number.isInteger(automaticFreedMemory) &&
-    automaticFreedMemory >= 0 &&
+    continuation.kind === "access" &&
     originalChoiceId.startsWith(`rt.${targetCardId}.`) &&
-    originalSourceMatch?.[1] === targetCardId &&
-    Number(originalSourceMatch[2]) > 0 &&
+    accessRoute?.cardId === targetCardId &&
+    accessRoute.memoryCost > 0 &&
     choice.side === "runner" &&
     choice.stateVersion === input.playerView.stateVersion &&
     choice.visibility === "hidden_info_barrier" &&
@@ -332,8 +330,9 @@ export function selectedRunnerBrokenIceVirusCounterOptionIds(
     binding.observedAtStateVersion === input.playerView.stateVersion &&
     selectedOptionIds.length === choice.minSelections &&
     sourceIds.size === choice.minSelections &&
-    choice.source ===
-      `broken_ice.virus_counter:${input.playerView.stateVersion}` &&
+    isBoundChoiceSource(choice.source, "broken_ice.virus_counter", {
+      stateVersion: input.playerView.stateVersion,
+    }) &&
     choice.choiceId ===
       `broken_ice_virus_counter_${input.playerView.stateVersion}` &&
     choice.side === "runner" &&
@@ -499,7 +498,9 @@ export function selectedRunnerTraceBaseLinkOptionId(
     binding.sourceCardInstanceId === selectedSourceId &&
     binding.observedAtStateVersion === input.playerView.stateVersion &&
     trace?.phase === "base_link" &&
-    choice.source === `trace_base_link:${trace.traceId}` &&
+    isBoundChoiceSource(choice.source, "trace_base_link", {
+      traceId: trace.traceId,
+    }) &&
     choice.side === "runner" &&
     choice.stateVersion === input.playerView.stateVersion &&
     choice.minSelections === 1 &&
@@ -580,7 +581,9 @@ export function selectedRunnerTraceSuccessCancelOptionId(
     binding.sourceCardInstanceId === selectedSourceId &&
     binding.observedAtStateVersion === input.playerView.stateVersion &&
     trace?.phase === "trace_success_cancel" &&
-    choice.source === `trace_success_cancel:${trace.traceId}` &&
+    isBoundChoiceSource(choice.source, "trace_success_cancel", {
+      traceId: trace.traceId,
+    }) &&
     choice.side === "runner" &&
     choice.visibility === "hidden_info_barrier" &&
     choice.stateVersion === input.playerView.stateVersion &&

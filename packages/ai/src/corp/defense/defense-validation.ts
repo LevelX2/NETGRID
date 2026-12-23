@@ -1,4 +1,9 @@
-import { isRemoteServerId, isRunId, isTraceId } from "@netgrid/shared";
+import {
+  isRemoteServerId,
+  isRunId,
+  isTraceId,
+  isBoundChoiceSource,
+} from "@netgrid/shared";
 import { isCardDefinitionId } from "@netgrid/shared";
 import { parseOptionalCardDefinitionIdCsv } from "../../card-definition-id-input";
 import type { AiDecisionInput, VisibleCorpRezCostQuote } from "@netgrid/shared";
@@ -1835,13 +1840,23 @@ function validDefenseChoiceResolution(
         !!r &&
         hasOnlyKeys(r, new Set(["kind", "choiceId", "choiceSource", "sourceStateVersion", "sourceCardId", "runId", "selectedOptionId"])) &&
         r.kind === "successful_run_grip_shuffle" &&
-        typeof r.choiceSource === "string" &&
-        r.choiceSource === `classic.indiscriminate_response_team:${r.sourceCardId}:${r.runId}:${r.sourceStateVersion}` &&
-        [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
+        nonEmptyString(r.choiceId) &&
+        nonEmptyString(r.sourceCardId) &&
         ["decline", "shuffle_grip"].includes(String(r.selectedOptionId)) &&
         isRunId(r.runId) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
-        Array.isArray(signal.actionIds) && signal.actionIds.length === 1
+        typeof r.choiceSource === "string" &&
+        isBoundChoiceSource(
+          r.choiceSource,
+          "classic.indiscriminate_response_team",
+          {
+            sourceCardId: r.sourceCardId,
+            runId: r.runId,
+            stateVersion: r.sourceStateVersion,
+          },
+        ) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
       );
     }
     case "resolve_global_ice_strain": {
@@ -1938,7 +1953,10 @@ function validDefenseChoiceResolution(
         ) &&
         r.kind === "trace_boost" &&
         isTraceId(r.traceId) &&
-        r.choiceSource === `trace_start_boost:${r.traceId}` &&
+        typeof r.choiceSource === "string" &&
+        isBoundChoiceSource(r.choiceSource, "trace_start_boost", {
+          traceId: r.traceId,
+        }) &&
         [r.choiceId, r.sourceCardId].every(nonEmptyString) &&
         knownNonNegativeInteger(r.sourceStateVersion) &&
         (r.selectedOptionId === "boost" || r.selectedOptionId === "pass") &&
@@ -2331,12 +2349,14 @@ function validTraceHardwareTrashResolution(value: unknown): boolean {
     isCardDefinitionId(r.sourceDefinitionId) &&
     [
       r.choiceId,
-      r.choiceSource,
       r.sourceIceInstanceId,
       r.selectedOptionId,
       r.targetCardInstanceId,
     ].every(nonEmptyString) &&
-    r.choiceSource === `trace_success.hardware_wrecker:${r.traceId}` &&
+    typeof r.choiceSource === "string" &&
+    isBoundChoiceSource(r.choiceSource, "trace_success.hardware_wrecker", {
+      traceId: r.traceId,
+    }) &&
     r.choiceId ===
       `trace_hardware_wrecker_${r.traceId}_${r.sourceStateVersion}` &&
     r.selectedOptionId === `hardware_${r.targetCardInstanceId}`

@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type {
@@ -24,7 +25,7 @@ export function resolvePlanBoundRunnerRunProgramSearchChoice(
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "runner" ||
-    !choice?.source.startsWith("p3_38.search_stack_install:")
+    !isChoiceSourceOf(choice?.source, "p3_38.search_stack_install")
   )
     return undefined;
   const action = input.legalActions.find(
@@ -110,7 +111,7 @@ export function selectedRunnerRunProgramSearchOptionIds(
 ): string[] | undefined {
   if (
     input.side !== "runner" ||
-    !choice.source.startsWith("p3_38.search_stack_install:")
+    !isChoiceSourceOf(choice.source, "p3_38.search_stack_install")
   )
     return undefined;
   return resolveRunnerRunProgramSearchBinding(

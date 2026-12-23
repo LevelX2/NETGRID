@@ -1,4 +1,4 @@
-import { isRunId, parseRunIdToken, parseTraceIdToken } from "@netgrid/shared";
+import { isRunId, readCompleteChoiceBindings } from "@netgrid/shared";
 import { programTrashCoverageLosses } from "./program-trash-coverage";
 import type {
   AiDecisionInput,
@@ -6,30 +6,11 @@ import type {
   LegalAction,
   VisibleCard,
 } from "@netgrid/shared";
-import { parseCardDefinitionId } from "../../card-definition-id-input";
 
 type PendingChoice = NonNullable<
   AiDecisionInput["playerView"]["pendingChoice"]
 >;
 type PendingChoiceOption = PendingChoice["options"][number];
-
-const PROGRAM_TRASH_CHOICE_SOURCE_PREFIX =
-  "card_implementation.trash_installed_program";
-const PROGRAM_TRASH_SUBROUTINE_TYPES = new Set([
-  "initiate_trace",
-  "trash_installed_program",
-  "trash_installed_program_unless_runner_pays",
-]);
-
-type ProgramTrashChoiceContext = {
-  contextId: string;
-  sourceIceId: string;
-  subroutineIndex: number;
-  sourceDefinitionId: CardDefinitionId;
-  subroutineId: string;
-  subroutineType: string;
-  continuation: "encounter" | "trace_success";
-};
 
 /** The Engine encodes a run id for encounter choices and a trace id for
  * trace-success choices. The latter remains authoritative after finishRun. */
@@ -37,17 +18,18 @@ export function corpProgramTrashChoiceContext(
   input: AiDecisionInput,
   choice: PendingChoice,
 ) {
-  const context = parseProgramTrashChoiceSource(choice.source);
+  const context = readCompleteChoiceBindings(
+    choice.source,
+    "card_implementation.trash_installed_program",
+  );
   if (!context) return undefined;
   const run = input.playerView.run;
   if (context.continuation === "encounter") {
-    const runId = parseRunIdToken(context.contextId);
     const ice = run?.encounteredIce;
     const quote = ice?.effectiveRunQuote;
     const subroutine = quote?.subroutines[context.subroutineIndex];
     if (
-      runId === undefined ||
-      run?.runId !== runId ||
+      run?.runId !== context.continuationId ||
       ice?.instanceId !== context.sourceIceId ||
       ice.definitionId !== context.sourceDefinitionId ||
       quote?.iceInstanceId !== context.sourceIceId ||
@@ -66,11 +48,10 @@ export function corpProgramTrashChoiceContext(
         subroutine.amount !== undefined
           ? Math.min(subroutine.amount, choice.options.length)
           : 1,
-      origin: { kind: "encounter" as const, runId },
+      origin: { kind: "encounter" as const, runId: run.runId },
     };
   }
   const trace = input.playerView.trace;
-  const traceId = parseTraceIdToken(context.contextId);
   const sources = input.playerView.servers.flatMap((server) =>
     server.ice
       .filter((ice) => ice.instanceId === context.sourceIceId)
@@ -83,7 +64,7 @@ export function corpProgramTrashChoiceContext(
   if (
     run !== undefined ||
     trace?.phase !== "trace_success_program_trash" ||
-    trace.traceId !== traceId ||
+    trace.traceId !== context.continuationId ||
     trace.sourceCardInstanceId !== context.sourceIceId ||
     trace.sourceDefinitionId !== context.sourceDefinitionId ||
     !isRunId(trace.sourceRunId) ||
@@ -240,44 +221,6 @@ export function rankCorpProgramTrashChoiceOptionIds(
       .slice(0, context.requiredSelections)
       .map((binding) => binding.optionId),
   };
-}
-
-function parseProgramTrashChoiceSource(
-  source: string,
-): ProgramTrashChoiceContext | undefined {
-  const parts = source.split(":");
-  if (parts.length !== 8 || parts[0] !== PROGRAM_TRASH_CHOICE_SOURCE_PREFIX)
-    return undefined;
-  const subroutineIndex = Number(parts[3]);
-  if (!Number.isSafeInteger(subroutineIndex) || subroutineIndex < 0)
-    return undefined;
-  const decoded = parts.slice(1, 3).concat(parts.slice(4, 6)).map(decodePart);
-  if (decoded.some((part) => part === undefined || part.length === 0))
-    return undefined;
-  const sourceDefinitionId = parseCardDefinitionId(decoded[2]!);
-  if (sourceDefinitionId === undefined) return undefined;
-  const subroutineType = parts[6]!;
-  if (!PROGRAM_TRASH_SUBROUTINE_TYPES.has(subroutineType)) return undefined;
-  const continuation = parts[7];
-  if (continuation !== "encounter" && continuation !== "trace_success")
-    return undefined;
-  return {
-    contextId: decoded[0]!,
-    sourceIceId: decoded[1]!,
-    subroutineIndex,
-    sourceDefinitionId,
-    subroutineId: decoded[3]!,
-    subroutineType,
-    continuation,
-  };
-}
-
-function decodePart(value: string): string | undefined {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return undefined;
-  }
 }
 
 function isKnownInstalledRunnerProgram(card: VisibleCard): boolean {

@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type {
   AiDecisionInput,
@@ -143,16 +144,31 @@ export function selectMurphyMarkerTarget(
   action: LegalAction,
 ): string[] | undefined {
   const choice = input.playerView.pendingChoice;
-  if (!choice?.source.startsWith("murphy.access_mark:")) return;
-  if (input.side !== "corp" || exactCurrentChoiceAction(input, choice)?.actionId !== action.actionId)
-    throw unresolvedChoiceFailure(input, action, "Murphy needs one exact program choice.");
-  const ranked = choice.options.flatMap((option) => {
-    const target = publicProgram(input, option.value);
-    return !target || option.selectable === false ? [] : [{
-      id: option.id,
-      value: programDenialValue(target) / (1 + (target.counters?.murphy ?? 0)),
-    }];
-  }).sort((a, b) => b.value - a.value || a.id.localeCompare(b.id));
+  if (!isChoiceSourceOf(choice?.source, "murphy.access_mark")) return;
+  if (
+    input.side !== "corp" ||
+    exactCurrentChoiceAction(input, choice)?.actionId !== action.actionId
+  )
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Murphy needs one exact program choice.",
+    );
+  const ranked = choice.options
+    .flatMap((option) => {
+      const target = publicProgram(input, option.value);
+      return !target || option.selectable === false
+        ? []
+        : [
+            {
+              id: option.id,
+              value:
+                programDenialValue(target) /
+                (1 + (target.counters?.murphy ?? 0)),
+            },
+          ];
+    })
+    .sort((a, b) => b.value - a.value || a.id.localeCompare(b.id));
   if (!ranked[0])
     throw unresolvedChoiceFailure(input, action, "Murphy has no live visible program option.");
   return [ranked[0].id];

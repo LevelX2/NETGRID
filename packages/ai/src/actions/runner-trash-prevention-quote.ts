@@ -5,6 +5,7 @@ import {
   type VisibleChoiceRequest,
   type VisibleCard,
   type PlayerView,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { validRunnerRunContinuationBoard } from "./runner-run-continuation-board";
 /** A temporary HQ encounter is effective without a rez. Admit only the
@@ -74,7 +75,10 @@ export function sanitizeRunnerTrashPreventionQuote(
     q.runId !== binding.run?.runId ||
     !(
       binding.choice.source === "v120.event_modification.prevent" ||
-      binding.choice.source.startsWith("v120.event_modification.trash_targets:")
+      isChoiceSourceOf(
+        binding.choice.source,
+        "v120.event_modification.trash_targets",
+      )
     )
   )
     return fail();
@@ -107,8 +111,9 @@ export function sanitizeRunnerTrashPreventionQuote(
         o.protectedTargetId === null || typeof o.protectedTargetId === "string"
       ) ||
       (q.optionId === "pass" && o.protectedTargetId !== null) ||
-      (binding.choice.source.startsWith(
-        "v120.event_modification.trash_targets:",
+      (isChoiceSourceOf(
+        binding.choice.source,
+        "v120.event_modification.trash_targets",
       ) &&
         o.protectedTargetId !== q.optionId) ||
       !Array.isArray(o.lostProgramInstanceIds) ||

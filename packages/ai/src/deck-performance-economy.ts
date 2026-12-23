@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { GameEvent, GameState, LegalAction, Side } from "@netgrid/shared";
 
@@ -148,7 +149,7 @@ function agendaIncome(before: GameState, action: LegalAction) {
     if (
       action.type !== "resolve_choice" ||
       c?.side !== "corp" ||
-      !c.source.startsWith("scored_agenda.subtype_reveal:") ||
+      !isChoiceSourceOf(c.source, "scored_agenda.subtype_reveal") ||
       !c.sourceCardInstanceId ||
       !c.sourceCardDefinitionId ||
       !before.corp.scoreArea.includes(c.sourceCardInstanceId) ||

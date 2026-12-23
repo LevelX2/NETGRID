@@ -1,12 +1,10 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import { technicalIdCompare } from "../../runtime/runtime-identifiers";
 import { unresolvedChoiceFailure } from "../../runtime/plan-bound-choice-contract";
-import {
-  corpTraceHardwareTrashChoiceFacts,
-  TRACE_HARDWARE_TRASH_SOURCE,
-} from "./trace-hardware-trash-choice-facts";
+import { corpTraceHardwareTrashChoiceFacts } from "./trace-hardware-trash-choice-facts";
 
 export function corpTraceHardwareTrashDefenseSignals(
   input: AiDecisionInput,
@@ -15,7 +13,7 @@ export function corpTraceHardwareTrashDefenseSignals(
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    !choice?.source.startsWith(TRACE_HARDWARE_TRASH_SOURCE)
+    !isChoiceSourceOf(choice?.source, "trace_success.hardware_wrecker")
   )
     return [];
   const action = input.legalActions.find(

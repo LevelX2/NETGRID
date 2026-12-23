@@ -1,8 +1,14 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { canonicalCapabilityId } from "@netgrid/cards/planning";
 import { validateCorpAccessRecoveryQuote } from "../../actions/corp-access-recovery-facts";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
+  readChoiceBindings,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
+import {
+  isCorpHandArchiveChoiceSource,
+  corpHandArchiveChoiceMode,
   corpFaceupNonAgendaArchives,
   corpHandArchiveFunction,
 } from "../../actions/corp-hand-archive-facts";
@@ -23,14 +29,14 @@ export function currentCorpHandArchiveChoiceFacts(
       "Bind the current private hand/archive choice to its exact installed source and complete known own-card options.",
     );
   };
+  const mode = corpHandArchiveChoiceMode(c?.source);
   if (
     input.side !== "corp" ||
     !c ||
-    !c.source.startsWith("corp_hand_archive.") ||
+    !mode ||
     exactCurrentChoiceAction(input, c)?.actionId !== action.actionId
   )
     return fail();
-  const mode = c.source.slice("corp_hand_archive.".length).split(":")[0];
   const source = (
     mode === "draw_bottom"
       ? input.playerView.own.heapOrArchives
@@ -42,22 +48,11 @@ export function currentCorpHandArchiveChoiceFacts(
     source.definitionId !== c.sourceCardDefinitionId ||
     source.controller !== "corp" ||
     source.owner !== "corp" ||
-    c.source.split(":")[1] !== source.instanceId
+    readChoiceBindings(c.source, `corp_hand_archive.${mode}`)?.sourceCardId !==
+      source.instanceId
   )
     return fail();
   const engine = planningCardByDefinitionId(source.definitionId)!.engine;
-  if (
-    ![
-      "draw_discard",
-      "discard_gain_draw",
-      "draw_bottom",
-      "rd_reorder_draw",
-      "archives_bottom",
-      "hq_before_access",
-      "access_recovery",
-    ].includes(mode!)
-  )
-    return fail();
   if (mode === "access_recovery") {
     const hooks = engine.accessHooks?.filter(
       (h) =>
@@ -264,7 +259,7 @@ export function currentCorpHandArchiveChoicePrice(
 ) {
   if (
     input.side !== "corp" ||
-    !input.playerView.pendingChoice?.source.startsWith("corp_hand_archive.")
+    !isCorpHandArchiveChoiceSource(input.playerView.pendingChoice?.source)
   )
     return;
   const q = currentCorpHandArchiveChoiceFacts(input, action);

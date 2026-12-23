@@ -3,6 +3,7 @@ import {
   readInstalledBreakerCounterSource,
   type AiDecisionInput,
   type LegalAction,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
@@ -76,7 +77,7 @@ export function corpInstalledBreakerCounterSignals(
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    !choice?.source.startsWith(INSTALLED_BREAKER_COUNTER_SOURCE + ":")
+    !isChoiceSourceOf(choice?.source, INSTALLED_BREAKER_COUNTER_SOURCE)
   )
     return [];
   const action = exactCurrentChoiceAction(input, choice);

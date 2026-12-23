@@ -9,6 +9,7 @@ import type {
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
+  isCorpHandArchiveChoiceSource,
   corpFaceupNonAgendaArchives,
   corpHandArchiveFunction,
   corpHqBeforeAccessFunction,
@@ -378,7 +379,7 @@ export function corpHandArchiveChoiceSignal(
   inventory?: CorpHandInventoryFacts,
 ): CorpHandManagementSignal | undefined {
   const c = input.playerView.pendingChoice;
-  if (input.side !== "corp" || !c?.source.startsWith("corp_hand_archive."))
+  if (input.side !== "corp" || !isCorpHandArchiveChoiceSource(c?.source))
     return;
   const action = exactCurrentChoiceAction(input, c);
   if (

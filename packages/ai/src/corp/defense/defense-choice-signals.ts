@@ -1,8 +1,8 @@
 import { corpRedirectServerExposure } from "./server-exposure";
-import { isRemoteServerId } from "@netgrid/shared";
-import { parseRunIdToken, type RunId } from "@netgrid/shared";
+import { isRemoteServerId, readCompleteChoiceBindings } from "@netgrid/shared";
+import { type RunId } from "@netgrid/shared";
 import { isCardDefinitionId } from "@netgrid/shared";
-import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
+import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
@@ -13,11 +13,9 @@ import {
   corpVisibleSingleSubroutineIsUnbreakable,
 } from "../../runtime/corp-score-protection-assessment";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
-import { parseCardDefinitionId } from "../../card-definition-id-input";
 import { preferredAgendaPurgeArchivesOptions } from "./agenda-purge-archives-defense";
 import {
   knownNonNegativeInteger,
-  nonEmptyString,
   technicalCompare,
 } from "./defense-validation";
 
@@ -36,14 +34,13 @@ export function corpAgendaPurgeDefenseChoiceSignal(
   ) {
     return undefined;
   }
-  const sourceMatch =
-    /^card_implementation\.agenda_purge_install_targets:([^:]+):([^:]+):([0-9]+)$/.exec(
-      choice.source,
-    );
-  const sourceAgendaId = sourceMatch?.[1];
-  const revealedCardIds =
-    sourceMatch?.[2]?.split(",").filter((cardId) => cardId.length > 0) ?? [];
-  const sourceStateVersion = Number(sourceMatch?.[3]);
+  const binding = readCompleteChoiceBindings(
+    choice.source,
+    "card_implementation.agenda_purge_install_targets",
+  );
+  const sourceAgendaId = binding?.sourceCardId;
+  const revealedCardIds = [...(binding?.revealedCardIds ?? [])];
+  const sourceStateVersion = binding?.stateVersion;
   const sourceAgenda = sourceAgendaId
     ? input.playerView.own.scoreArea.find(
         (card) =>
@@ -534,49 +531,22 @@ function classicDeflectorEntryEffect(
 function parseClassicDeflectorChoiceContext(
   source: string,
 ): ClassicDeflectorChoiceContext | undefined {
-  const parts = source.split(":");
-  if (
-    parts.length !== 9 ||
-    parts[0] !== "card_implementation.classic_deflector" ||
-    !parts[1] ||
-    !parts[2] ||
-    !parts[4] ||
-    !parts[5] ||
-    (parts[6] !== "archives" &&
-      parts[6] !== "any_data_fort" &&
-      parts[6] !== "subsidiary_data_fort")
-  ) {
-    return undefined;
-  }
-  const subroutineIndex = Number(parts[3]);
-  const creditCost = Number(parts[7]);
-  if (
-    !knownNonNegativeInteger(subroutineIndex) ||
-    !knownNonNegativeInteger(creditCost) ||
-    (parts[8] !== "0" && parts[8] !== "1")
-  ) {
-    return undefined;
-  }
-  try {
-    const sourceDefinitionId = parseCardDefinitionId(
-      decodeURIComponent(parts[4]),
-    );
-    const runId = parseRunIdToken(decodeURIComponent(parts[1]));
-    if (sourceDefinitionId === undefined || runId === undefined)
-      return undefined;
-    return {
-      runId,
-      sourceIceInstanceId: decodeURIComponent(parts[2]),
-      subroutineIndex,
-      sourceDefinitionId,
-      subroutineId: decodeURIComponent(parts[5]),
-      targetProfile: parts[6],
-      creditCost,
-      autoBreakIfNoTarget: parts[8] === "1",
-    };
-  } catch {
-    return undefined;
-  }
+  const binding = readCompleteChoiceBindings(
+    source,
+    "card_implementation.classic_deflector",
+  );
+  return (
+    binding && {
+      runId: binding.runId,
+      sourceIceInstanceId: binding.sourceIceId,
+      subroutineIndex: binding.subroutineIndex,
+      sourceDefinitionId: binding.sourceDefinitionId,
+      subroutineId: binding.subroutineId,
+      targetProfile: binding.target,
+      creditCost: binding.cost,
+      autoBreakIfNoTarget: binding.autoBreakIfNoTarget,
+    }
+  );
 }
 
 function corpAgendaPurgeDefenseTargetValue(

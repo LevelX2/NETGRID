@@ -1,10 +1,11 @@
-import type {
-  CorpForcedIceRezChoiceQuote,
-  CorpForcedIceRezPaymentOption,
-  VisibleCard,
-  VisibleChoiceRequest,
-  VisibleChoiceOption,
-  VisibleEffectiveIceRunQuote,
+import {
+  readCompleteChoiceBindings,
+  type CorpForcedIceRezChoiceQuote,
+  type CorpForcedIceRezPaymentOption,
+  type VisibleCard,
+  type VisibleChoiceRequest,
+  type VisibleChoiceOption,
+  type VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
 
 import { validateCorpIceRezPaymentFacts } from "../actions/corp-ice-rez-payment-facts";
@@ -13,11 +14,13 @@ export function forcedIceRezChoiceIceId(
   source: string,
   stateVersion: number,
 ): string | undefined {
-  const match =
-    /^card_implementation\.corp_choice_rez_or_trash_ice_decision:([^:]+):([0-9]+)$/.exec(
-      source,
-    );
-  return match?.[2] === String(stateVersion) ? match[1] : undefined;
+  const binding = readCompleteChoiceBindings(
+    source,
+    "card_implementation.corp_choice_rez_or_trash_ice_decision",
+  );
+  return binding?.stateVersion === stateVersion
+    ? binding.targetIceId
+    : undefined;
 }
 
 export function sanitizeForcedIceRezPaymentOption(
