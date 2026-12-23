@@ -91,8 +91,11 @@ keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
    jüngsten abgeschlossenen Versuchen und vollständigen Serien schätzen;
    Zeitfenster, Fallzahl und Rechenweg berichten. Bei plausibel verschiedenen
    Geschwindigkeiten die schnellere beobachtete Rate verwenden, die Formate
-   nach Möglichkeit getrennt schätzen. Unter 48 Stunden kleine vollständige
-   Serien ergänzen, bis der Zielvorrat erreicht ist. Vorher Ressourcen,
+   nach Möglichkeit getrennt schätzen. Einen jüngsten vergleichbaren,
+   schnelleren Serienlauf nicht allein wegen einer während der Betreuung
+   verschobenen 24-Stunden-Grenze aus der Planung verlieren; bei Bedarf das
+   dokumentierte Vergleichsfenster auf 48 Stunden erweitern. Unter 48 Stunden
+   kleine vollständige Serien ergänzen, bis der Zielvorrat erreicht ist. Vorher Ressourcen,
    Plan und Fingerprint prüfen. Ohne belastbare Messbasis oder ausreichende
    Ressourcen die konkrete Lücke melden, nicht unbegrenzt auffüllen.
    Aktive Standarddecks auf Normal gegen Normal mit frischen Seedgruppen
@@ -199,6 +202,9 @@ Die Befehle sind Einzelbeispiele. Nur gemeldete Fehlfälle wiederholen. Für rei
    Für einen neuen Build einen separat gebundenen Nachlauf verwenden.
    Vorher und nachher Eingabe, Simulator, Revision, Ergebnis und gegebenenfalls
    Fehlerstelle dokumentieren. Eine neue Fehlerstelle getrennt beurteilen.
+   Das unveränderte Worker-Rohresultat vor der Validierung dauerhaft sichern,
+   damit auch ein Bindungsfehler als Diagnose erhalten bleibt. Ein solches
+   Resultat wird erst nach bestandener Validierung gewertet.
 4. **Einmalig werten.** Ein reguläres Ende mit passender Einzelmessung,
    Zügen beider Seiten, gültigem Replay und übereinstimmendem Endzustand
    kann die fehlende Beobachtung ersetzen. Vor einer Übernahme über
@@ -207,6 +213,19 @@ Die Befehle sind Einzelbeispiele. Nur gemeldete Fehlfälle wiederholen. Für rei
    Die allgemeine Wertung darf mehrere Builds enthalten. Für gezielte
    Änderungsvergleiche die Stände getrennt ausweisen. Reine Diagnose- und
    Kontrollpartien, Fehler und manuell gestoppte Spiele bleiben ungewertet.
+
+**Aktuelle Nachlaufsperre für Legacy-Pläne:** Der aktuelle Simulator ersetzt
+explizite seedhaltige Match-IDs, während die registrierten v1-Pläne ihre
+ursprüngliche Match-ID weiterhin verbindlich erwarten. Das führt beim
+neuen Nachlauf zu `lab_match_binding`. Vor weiteren Originalnachspielen
+diese Grenze ursächlich klären; weder IDs noch Seeds oder Messwerte
+umschreiben und die Validierung nicht lockern. Neue v2-Pläne und bereits
+erfolgreiche Beobachtungen bleiben unverändert. Der private P3-Auftrag
+[Legacy-Messbindung](https://chatgpt.com/space/page_b73f8da90624819185f3286446252b53)
+führt die Klärung. Ein bereits ausgeführter Versuch ohne erhaltenes,
+vollständiges Rohresultat bleibt ungewertet und wird nicht automatisch
+wiederholt. Abnahme und Wiederfreigabe der Nachläufe ausdrücklich
+dokumentieren, bevor diese Sperre aufgehoben wird.
 
 Der Dispatcher arbeitet die eingereihten Aufträge ab. Bei Nachschub die
 vorhandenen und wartenden Paarungen berücksichtigen und frische Seedgruppen
