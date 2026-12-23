@@ -5,8 +5,12 @@ Internet-Beta. Start- und Match-Kopfzeile verwenden dieselbe Komponente.
 Unter „Spiele“ stehen die Spielerreihe und der Serververlauf unterhalb des
 Hauptmenüs. Wartende stehen zuerst, danach bleibt die Reihenfolge stabil.
 Zunächst sind bis zu zehn Spieler mit vorhandenem Profilporträt sichtbar.
-Weitere Einträge lassen sich dort aufklappen. In anderen Ansichten öffnet
-die Spielerzahl einen modalen Dialog. Das Hauptmenü wird dabei nicht verschoben.
+Weitere Einträge lassen sich dort aufklappen. In anderen Ansichten klappt
+die Spielerzahl ein Feld direkt unter dem Knopf auf. Ein zweiter Druck auf
+den Knopf, ein Klick daneben oder Escape schließt es. Es liegt über dem Inhalt
+und verschiebt weder Hauptmenü noch Spielfeld. Das Feld zeigt alle Spieler,
+gruppiert nach Wartenden, Spielenden und übrigen Anwesenden. Liste und Verlauf
+scrollen am Rechner getrennt, auf schmalen Bildschirmen gemeinsam.
 Der Verlauf zeigt zunächst zehn Ereignisse mit Uhrzeit einschließlich Sekunden.
 Ältere Ereignisse werden seitenweise bis zur Grenze von 100 nachgeladen.
 Meldungen bleiben auch bei geschlossenem Bereich sichtbar.
@@ -140,7 +144,7 @@ Profilwechsel überträgt nur die geprüfte Porträtkennung, keine Bildbytes.
 Die gezielten Browserprüfungen in `server-overview-component.spec.ts` decken
 Erweitern, ältere Ereignisse und Fehlererholung ab. `server-overview.spec.ts`
 rendert zusätzlich den vollständigen Start-/Match-Kopf und prüft Menüposition,
-Dialog, Meldung und Rechteverlust in DE/EN/FR. Beide verwenden synthetische
+Aufklappfeld, Meldung und Rechteverlust in DE/EN/FR. Beide verwenden synthetische
 Antworten und vorhandene Styles. Dies ist kein Lastnachweis für den VPS.
 
 ## Namen und kompakter Spieltransport
