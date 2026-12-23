@@ -34,7 +34,7 @@ import {
   ensureRunnerTurnFlags,
   setCardCounter,
 } from "../state/turn-flags-counters";
-import { removeFromAllZones } from "../state/zone-mutation";
+import { moveCard } from "../state/move-card";
 import { applyDelayedInstallStartOfTurn } from "../abilities/runner-special-trigger-execution";
 import {
   addRunnerTagsWithPrevention,
@@ -457,14 +457,12 @@ export function createTurnRunnerStartRuntimeResolvers(
     );
     if (state.delayedAccessEffects.length === 0)
       delete state.delayedAccessEffects;
-    removeFromAllZones(state, agendaId);
-    state.runner.scoreArea.push(agendaId);
-    state.cardInstances[agendaId] = {
-      ...instance,
-      faceup: true,
-      rezzed: true,
-      zone: { side: "runner", zone: "scoreArea" },
-    };
+    moveCard(
+      state,
+      agendaId,
+      { side: "runner", zone: "scoreArea" },
+      { faceup: true, rezzed: true },
+    );
     const publicity = runnerScoreLicenseEffects(state, agendaId);
     for (const effect of publicity) effects?.push(effect);
     effects?.push(
