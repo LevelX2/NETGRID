@@ -1625,6 +1625,12 @@ Zugriff erhält kein zweites konkurrierendes Fenster für sein Stehl-Ergebnis.
 Bestätigungspflichtige Stufen halten lokales KI-Pacing an. Bereits eintreffende
 Serverereignisse werden geordnet gepuffert; der Serverzustand bleibt autoritativ.
 
+Auf schmalen Bildschirmen bleibt der Schließen-Knopf neben der Überschrift.
+Kartenbreite, Ereignissymbol und Abstände sind kompakter; die Kartenbreite
+berücksichtigt die dynamische Viewporthöhe. Der Dialog wahrt die Safe Areas,
+Texte und Aktionen bleiben vollständig, Touch-Schaltflächen mindestens 44px hoch.
+Bei umfangreichen Inhalten bleibt der Dialog scrollbar.
+
 Im eigenständigen Schadensfenster stehen Schadenshöhe und -art in der
 Überschrift, die Quelle darunter und das Motiv rechts im Kopfbereich. Die
 Änderung der Handkartenzahl steht direkt über den verlorenen und verbliebenen
