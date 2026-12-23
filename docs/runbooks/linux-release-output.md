@@ -471,6 +471,37 @@ Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
    Zwischen kompatiblen Protokoll-2-Releases wechselt die Anmeldung in
    beide Richtungen allein mit `current`.
 
+**Datenvergleich bei offenen Partien**
+
+Solange der Server Anfragen annimmt, kann sich `account_sessions.last_seen_at`
+auch ohne Spielzug ändern. Bei der Vorprüfung Spielstand und
+Partieverknüpfungen beider Versionen auf Kopien vergleichen. Ändert sich
+der Spielstand, die Verträglichkeit erneut prüfen. Für den vollständigen
+Vergleich einschließlich aller Sitzungsdaten die Bestätigung der
+Updatesperre (`updateHeld`) abwarten. Nach dem Dienststopp die Sicherung
+und den [Vergleich auf getrennten Kopien](#sicherung-prüfung-und-wiederanlauf)
+wiederholen. Auch nach dem Neustart den Bestand vor dem Ausgleich der
+Spieluhren und der Freigabe prüfen.
+
+**Status nach manuellem Wechsel**
+
+Ein alter Planer kann ein heruntergeladenes Paket beim Protokollwechsel
+mit `invalid_release_identity` ablehnen. Die Ablehnung allein belegt
+keinen Protokollwechsel. Vor der manuellen Installation Signatur, Commit,
+Build, Prüfsumme und Protokoll des Pakets prüfen.
+
+Nach erfolgreicher Installation kann die Serversteuerung noch den letzten
+Vorbereitungsfehler anzeigen. Den laufenden Build, `current`, `candidate`,
+den Planerstatus und die Datei
+`/var/lib/netgrid-updater/incoming/download-status.json` mit dem betroffenen
+Paket abgleichen. Nur wenn die Betriebsprüfung bestanden ist, der Zustand
+`failed` eindeutig zum alten Versuch gehört und weder Auftrag noch Sperre bestehen,
+den Planer anhalten, seinen Stand sichern und die alte Downloadmeldung
+archivieren. Den Leerlauf über `UpdatePlan.save` mit unverändertem Verlauf
+speichern. Nach dem Start `idle`, die richtige Buildnummer und das Fehlen
+eines aktuellen Fehlers prüfen. Für den Zustand `manual` gilt das
+[Wiederherstellungsverfahren](#sicherung-prüfung-und-wiederanlauf).
+
 **Frühere Rückkehrstände**
 
 Für Build `12071` aus `b6176b3ea` ist das vorherige Paket `12011`
