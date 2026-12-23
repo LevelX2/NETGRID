@@ -643,8 +643,15 @@ nutzbar; Maintenance bleibt bis zur Initialisierung gesperrt.
   Account-Policies `simple` und `protected`; der empfohlene Weg verwendet
   `simple`. Dieser nicht geheime Wert initialisiert die bestehende
   Accountautorität und überschreibt keine später persistierte Policy.
-- `NETGRID.FirstRun.exe` wird nach der Installation gestartet und bleibt als
-  Startmenüpunkt wiederaufrufbar. Es liest ausschließlich die geschützte
+- `NETGRID.FirstRun.exe` wird nach einer normalen interaktiven Neuinstallation
+  aus der MSI-Client-UI nach erfolgreicher ExecuteAction gestartet; der
+  Setup-Host startet den Assistenten selbst nach seinem unbeaufsichtigten MSI
+  und verhindert so einen Doppelstart. Update, Reparatur und unbeaufsichtigte
+  Installation öffnen keinen eigenen Dialog. Automatische Starts mit erhöhten
+  Rechten oder als System werden abgewiesen. Der Startmenüpunkt bleibt
+  wiederaufrufbar. Bei fehlendem Zugang führt „Maintenance öffnen“ zur lokalen
+  Einrichtung, bei vorhandenem Zugang zur Loopback-Maintenance.
+  First Run liest ausschließlich die geschützte
   installierte Runtimekonfiguration und verwendet die mitgelieferte Node-
   Laufzeit sowie `app/maintenance-auth.mjs`.
 - Bei noch nicht eingerichtetem Zugang entscheidet der Nutzer zuerst zwischen
@@ -659,8 +666,14 @@ nutzbar; Maintenance bleibt bis zur Initialisierung gesperrt.
   Setuphosts oder Protokollen.
 - Ein bereits vorhandener Credentialstore wird vorab erkannt; auch ein
   konkurrierender zweiter Bootstrap wird von der Authentifizierungsautorität
-  abgewiesen. First Run besitzt absichtlich keinen Reset- oder
-  Überschreibepfad.
+  abgewiesen. Der Bestandsdialog bietet unveränderte Nutzung oder den
+  ausdrücklich bestätigten lokalen Reset über den vorhandenen Auth-CLI
+  `reset --password-stdin`. Der bisherige Zugang und Maintenance-Sitzungen
+  werden ungültig; Spiele, Decks, Profile und Einstellungen bleiben erhalten.
+  Der registrierte Programm- und Datenordner muss zur Runtimekonfiguration
+  passen; fehlt die Bindung oder ist eine Installation aktiv, wird nicht
+  zurückgesetzt. Zurück, Schließen und abgelehnte Bestätigung verwerfen die
+  Eingaben, ohne Credentials zu verändern.
 - Im privaten LAN sind Selbstanlage und Anmeldung im gewählten Profilmodus
   erlaubt. Account-Policy-Verwaltung, Maintenance und lokaler Reset bleiben
   weiterhin an eine direkte Loopback-Verbindung auf dem Serverrechner

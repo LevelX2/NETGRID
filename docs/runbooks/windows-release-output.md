@@ -352,8 +352,15 @@ Maintenance und Launcher-Health bleiben Loopback-only. Der Standard ist lokal,
 und LAN wird nie still aktiviert. Die vollständige erhöhte Firewall- und
 Installationsmatrix folgt im WIN-I08-Releasegate.
 
-Nach erfolgreicher MSI-Installation startet `NETGRID.FirstRun.exe`. Zuerst
-fragt der Dialog, ob die NETGRID-Verwaltung jetzt eingerichtet werden soll.
+Die normale interaktive direkte MSI-Installation öffnet nach erfolgreicher
+ExecuteAction `NETGRID.FirstRun.exe --post-install` aus der Client-UI.
+Der Setup-Host öffnet den Assistenten selbst nach seinem stillen MSI. Updates,
+Reparaturen und unbeaufsichtigte MSI-Aufrufe öffnen keinen Dialog. Der
+automatische Einstieg verweigert System-/erhöhte Starts und prüft die
+Installationssperren; im Fehlerfall darf kein Passwort gesetzt werden.
+Bei fehlendem Zugang öffnet „Maintenance öffnen“ die lokale Ersteinrichtung,
+bei vorhandenem Zugang die Loopback-Maintenance. Zuerst fragt der Dialog,
+ob die NETGRID-Verwaltung jetzt eingerichtet werden soll.
 Nur „Jetzt einrichten“ öffnet die Passwortfelder. Dort stehen „Zurück“ und
 „Einrichtung abschließen“, nicht mehr „Später“. „Zurück“ leert und verdeckt
 beide Eingaben und führt zur ersten Entscheidung zurück. Das
@@ -361,7 +368,17 @@ Maintenance-Passwort wird im zweiten Schritt zweimal verdeckt eingegeben und aus
 über eine lokale stdin-Pipe an `app/maintenance-auth.mjs` übergeben. „Später“
 lässt die Spieloberfläche nutzbar, während Maintenance gesperrt bleibt; die
 Ersteinrichtung kann über den gleichnamigen Startmenüeintrag erneut geöffnet
-werden. Ein vorhandenes Credential wird weder zurückgesetzt noch ersetzt.
+werden. Ein vorhandenes Credential wird standardmäßig nicht verändert;
+die ausdrücklich bestätigte lokale Wiederherstellung verwendet ausschließlich
+die vorhandene Auth-CLI über stdin und widerruft Maintenance-Sitzungen.
+Die nativen Dialogprüfungen in DE/EN/FR sind bei echten 100/125/150 Prozent
+(DeviceDpi 96/120/144) mit jeweils 734 Prüfungen bestanden, einschließlich
+wiederholter Bestands-/Reset-/Zurück-Wechsel. Der Reset-Integrationslauf mit
+synthetischen Credentials bestätigt neues Login, Ablehnung des alten Passworts,
+Sitzungswiderruf und unveränderte Nutzdaten. Der echte interaktive MSI-/EXE-Lauf
+mit Rechtekontext, Custom-Root-Wiederinstallation und stillen Wartungspfaden
+in einer isolierten Windows-Testmaschine bleibt offen; die erfolgreiche
+MSI-Tabellenprüfung ersetzt diesen Lauf nicht.
 Beide Passwortfelder besitzen getrennte Augen-Schaltflächen mit lokalisierten
 „Anzeigen“-/„Verbergen“-Aktionen. Standardmäßig, beim Verlassen des Dialogs
 und vor dem Abschicken sind beide Eingaben verdeckt. Die Umschaltung verändert

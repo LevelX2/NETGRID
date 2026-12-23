@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Principal;
 using System.Text.Json;
 using Microsoft.Win32;
 using Netgrid.Windows;
@@ -15,13 +16,32 @@ internal static class Program
             File.WriteAllText(Path.GetFullPath(args[1]), JsonSerializer.Serialize(UiText.Audit));
             return 0;
         }
-        if (args.Length > 0) return RunHeadless(args);
+        if (args.SequenceEqual(new[] { "--check-registered-status" }))
+        {
+            try { return FirstRunRuntime.Load().IsMaintenanceInitialized() ? 0 : 1; }
+            catch { return 2; }
+        }
+        var automatic = args.SequenceEqual(new[] { "--post-install" });
+        if (args.Length > 0 && !automatic) return RunHeadless(args);
         ApplicationConfiguration.Initialize();
+        if (automatic)
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            // Never open a password form from an elevated automatic launch.
+            if (!IsAutomaticLaunchAllowed(Environment.UserInteractive, identity.IsSystem, new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator)))
+            {
+                if (Environment.UserInteractive)
+                    MessageBox.Show(UiText.Get("first.launch.non_elevated"), UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return 2;
+            }
+        }
         using var form = new FirstRunForm();
         form.Shown += async (_, _) => await form.InitializeAsync();
         Application.Run(form);
         return form.ResultCode;
     }
+
+    internal static bool IsAutomaticLaunchAllowed(bool interactive, bool system, bool elevated) => interactive && !system && !elevated;
 
     private static int RunHeadless(string[] args)
     {
@@ -58,27 +78,42 @@ internal sealed class FirstRunForm : Form
     private readonly Button _complete = new() { Text = UiText.Get("first.complete"), AutoSize = true, Padding = new Padding(16, 6, 16, 6) };
     private readonly Button _later = new() { Text = UiText.Get("first.later"), AutoSize = true, Padding = new Padding(12, 6, 12, 6) };
     private readonly Button _begin = new() { Text = UiText.Get("first.begin"), AutoSize = true, Padding = new Padding(16, 6, 16, 6) };
+    private readonly Button _reset = new() { Text = UiText.Get("first.reset.choose"), AutoSize = true, Padding = new Padding(12, 6, 12, 6) };
     private readonly Button _back = new() { Text = UiText.Get("first.back"), AutoSize = true, Padding = new Padding(12, 6, 12, 6) };
     private readonly FlowLayoutPanel _actions = new() { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, Dock = DockStyle.Top };
+    private readonly TableLayoutPanel _root = new() { Dock = DockStyle.Top, ColumnCount = 1, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink };
+    private readonly Panel _viewport = new() { Dock = DockStyle.Fill };
+    private readonly Func<FirstRunRuntime> _loadRuntime;
+    private readonly Func<string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, DialogResult> _prompt;
+    private bool _fitting;
     private FirstRunRuntime? _runtime;
     private bool _alreadyInitialized;
     private bool _enteringPassword;
+    private bool _submitting;
 
     public int ResultCode { get; private set; } = 1;
 
-    public FirstRunForm()
+    public FirstRunForm() : this(FirstRunRuntime.Load, MessageBox.Show) { }
+
+    internal FirstRunForm(
+        Func<FirstRunRuntime> loadRuntime,
+        Func<string, string, MessageBoxButtons, MessageBoxIcon, MessageBoxDefaultButton, DialogResult> prompt)
     {
+        _loadRuntime = loadRuntime;
+        _prompt = prompt;
         Text = UiText.Get("first.title");
         Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
         StartPosition = FormStartPosition.CenterScreen;
+        AutoScaleDimensions = new SizeF(96, 96);
         AutoScaleMode = AutoScaleMode.Dpi;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MaximizeBox = false;
         MinimizeBox = false;
-        ClientSize = new Size(650, 580);
         Padding = new Padding(28);
 
-        var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, AutoSize = true };
+        // The form itself must never acquire a scrollbar: its ClientSize is our sizing input.
+        AutoScroll = false;
+        var root = _root;
         root.Controls.Add(_heading);
         root.Controls.Add(_intro);
         root.Controls.Add(_accountMode);
@@ -91,31 +126,45 @@ internal sealed class FirstRunForm : Form
         root.Controls.Add(_laterHelp);
         _actions.Controls.Add(_complete);
         _actions.Controls.Add(_back);
+        _actions.Controls.Add(_reset);
         _actions.Controls.Add(_begin);
         _actions.Controls.Add(_later);
         root.Controls.Add(_actions);
-        Controls.Add(root);
+        _viewport.Controls.Add(root);
+        Controls.Add(_viewport);
 
         Deactivate += (_, _) => HidePasswords();
-        FormClosed += (_, _) => { _password.Clear(); _confirmation.Clear(); };
+        FormClosing += (_, e) => { if (_submitting) e.Cancel = true; else ClearPasswords(); };
+        FormClosed += (_, _) => ClearPasswords();
+        Shown += (_, _) => FitDialog();
+        DpiChanged += (_, _) => BeginInvoke(new Action(FitDialog));
         _complete.Click += async (_, _) => await CompleteAsync();
-        _later.Click += (_, _) => Close();
+        _later.Click += (_, _) => { ClearPasswords(); Close(); };
+        _reset.Click += (_, _) =>
+        {
+            if (!_reset.Enabled || !_alreadyInitialized || _enteringPassword) return;
+            ClearPasswords();
+            _enteringPassword = true;
+            UpdateStep();
+            ToggleInputs(true);
+            _password.Focus();
+        };
         _begin.Click += (_, _) =>
         {
             if (!_begin.Enabled || _alreadyInitialized) return;
             _enteringPassword = true;
             UpdateStep();
+            ToggleInputs(true);
             _password.Focus();
         };
         _back.Click += (_, _) =>
         {
             if (!_back.Enabled) return;
-            _password.Clear();
-            _confirmation.Clear();
-            HidePasswords();
+            ClearPasswords();
             _enteringPassword = false;
             UpdateStep();
-            _begin.Focus();
+            ToggleInputs(true);
+            if (_alreadyInitialized) _reset.Focus(); else _begin.Focus();
         };
         UpdateStep();
         ToggleInputs(false);
@@ -127,7 +176,7 @@ internal sealed class FirstRunForm : Form
         {
             ToggleInputs(false);
             _status.Text = UiText.Get("first.checking");
-            _runtime = FirstRunRuntime.Load();
+            _runtime = _loadRuntime();
             _accountMode.Text = _runtime.AccountMode == "protected"
                 ? UiText.Get("first.account.protected")
                 : UiText.Get("first.account.simple");
@@ -137,7 +186,8 @@ internal sealed class FirstRunForm : Form
         {
             _status.Text = error is FirstRunInstallationException installation
                 ? UiText.Get(installation.MessageKey) : UiText.Get("first.runtime.error");
-            MessageBox.Show(_status.Text, UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+            FitDialog();
+            _prompt(_status.Text, UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
             _later.Enabled = true;
         }
     }
@@ -147,38 +197,85 @@ internal sealed class FirstRunForm : Form
         _alreadyInitialized = initialized;
         _enteringPassword = false;
         UpdateStep();
-        ToggleInputs(!initialized);
-        if (initialized) _complete.Enabled = true;
+        ClearPasswords();
+        ToggleInputs(true);
+        if (initialized) _complete.Focus();
         else _begin.Focus();
     }
 
     private void UpdateStep()
     {
         _actions.SuspendLayout();
-        var choice = !_alreadyInitialized && !_enteringPassword;
-        _heading.Text = UiText.Get(choice ? "first.choice.header" : "first.header");
-        _intro.Text = UiText.Get(choice ? "first.choice.body" : "first.body");
-        _intro.Visible = !_alreadyInitialized;
-        _passwordFields.Visible = _enteringPassword && !_alreadyInitialized;
-        _laterHelp.Visible = choice;
-        _later.Visible = choice;
-        _begin.Visible = choice;
-        _back.Visible = _enteringPassword && !_alreadyInitialized;
-        _complete.Visible = !choice;
-        _complete.Text = UiText.Get(_alreadyInitialized ? "common.close" : "first.complete");
-        _status.Text = _alreadyInitialized ? UiText.Get("first.exists") : _enteringPassword ? UiText.Get("first.pipe") : string.Empty;
-        AcceptButton = choice ? _begin : _complete;
-        // Restoring a previously hidden default button can change the child
-        // order. Keep the primary action at the right edge on either step.
-        _actions.Controls.SetChildIndex(choice ? _begin : _complete, 0);
+        var freshChoice = !_alreadyInitialized && !_enteringPassword;
+        var existingChoice = _alreadyInitialized && !_enteringPassword;
+        _heading.Text = UiText.Get(existingChoice ? "first.existing.header" : _alreadyInitialized ? "first.reset.header" : freshChoice ? "first.choice.header" : "first.header");
+        _intro.Text = UiText.Get(existingChoice ? "first.existing.body" : _alreadyInitialized ? "first.reset.body" : freshChoice ? "first.choice.body" : "first.body");
+        _intro.Visible = true;
+        _passwordFields.Visible = _enteringPassword;
+        _laterHelp.Visible = freshChoice;
+        _later.Visible = freshChoice;
+        _begin.Visible = freshChoice;
+        _reset.Visible = existingChoice;
+        _back.Visible = _enteringPassword;
+        _complete.Visible = !freshChoice;
+        _complete.Text = UiText.Get(existingChoice ? "first.existing.use" : _alreadyInitialized ? "first.reset.complete" : "first.complete");
+        _status.Text = existingChoice ? UiText.Get("first.exists") : _enteringPassword ? UiText.Get("first.pipe") : string.Empty;
+        AcceptButton = freshChoice ? _begin : _complete;
+        _actions.Controls.SetChildIndex(freshChoice ? _begin : _complete, 0);
         _actions.ResumeLayout(performLayout: true);
+        FitDialog();
+    }
+
+    private void FitDialog()
+    {
+        if (_fitting || IsDisposed) return;
+        _fitting = true;
+        try
+        {
+            // Derive width from a stable logical extent and current DPI, never
+            // from the previous viewport or its scrollbar-reduced ClientSize.
+            var screen = Screen.FromControl(this).WorkingArea;
+            var margin = LogicalToDeviceUnits(24);
+            var width = Math.Min(LogicalToDeviceUnits(650),
+                Math.Max(1, screen.Width - (Width - ClientSize.Width) - margin));
+            _viewport.AutoScroll = false;
+            ClientSize = new Size(width, ClientSize.Height);
+            PerformLayout();
+            _root.PerformLayout();
+            var contentWidth = Math.Max(1, _viewport.ClientSize.Width);
+            foreach (var label in new[] { _heading, _intro, _accountMode, _status, _laterHelp })
+                label.MaximumSize = new Size(Math.Max(1, contentWidth - label.Margin.Horizontal), 0);
+            _root.PerformLayout();
+            var preferredHeight = _root.GetPreferredSize(new Size(contentWidth, 0)).Height + Padding.Vertical;
+            var maxHeight = Math.Max(1, screen.Height - (Height - ClientSize.Height) - margin);
+            var needsScroll = preferredHeight > maxHeight;
+            if (needsScroll)
+            {
+                // Leave room for the vertical scrollbar in the wrapped labels.
+                foreach (var label in new[] { _heading, _intro, _accountMode, _status, _laterHelp })
+                    label.MaximumSize = new Size(Math.Max(1, contentWidth - SystemInformation.VerticalScrollBarWidth - label.Margin.Horizontal), 0);
+            }
+            ClientSize = new Size(width, Math.Min(preferredHeight, maxHeight));
+            _viewport.AutoScroll = needsScroll;
+            _viewport.AutoScrollPosition = Point.Empty;
+            PerformLayout();
+        }
+        finally { _fitting = false; }
+    }
+
+    private void ClearPasswords()
+    {
+        _password.Clear();
+        _confirmation.Clear();
+        HidePasswords();
     }
 
     private async Task CompleteAsync()
     {
         if (_runtime is null || !_complete.Enabled) return;
-        if (_alreadyInitialized)
+        if (_alreadyInitialized && !_enteringPassword)
         {
+            ClearPasswords();
             ResultCode = 0;
             Close();
             return;
@@ -188,36 +285,57 @@ internal sealed class FirstRunForm : Form
         var confirmation = _confirmation.Text;
         if (password.Length is < 12 or > 1024)
         {
-            MessageBox.Show(UiText.Get("first.password.length"), UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _prompt(UiText.Get("first.password.length"), UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1);
             return;
         }
         if (!string.Equals(password, confirmation, StringComparison.Ordinal))
         {
-            MessageBox.Show(UiText.Get("first.password.mismatch"), UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _prompt(UiText.Get("first.password.mismatch"), UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button1);
             return;
         }
 
+        var reset = _alreadyInitialized;
+        if (reset && _prompt(UiText.Get("first.reset.body"), UiText.Get("first.reset.header"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+        {
+            ClearPasswords();
+            _password.Focus();
+            return;
+        }
         try
         {
+            _submitting = true;
             ToggleInputs(false);
-            _status.Text = UiText.Get("first.setting");
+            _status.Text = UiText.Get(reset ? "first.reset.setting" : "first.setting");
+            FitDialog();
             _password.Clear();
             _confirmation.Clear();
-            await Task.Run(() => _runtime.BootstrapMaintenance(password, confirmation));
+            await Task.Run(() =>
+            {
+                if (reset)
+                {
+                    var current = _loadRuntime();
+                    if (!_runtime.IsSameInstallation(current)) throw new FirstRunException("Die registrierte Installation hat sich geändert.");
+                    current.ResetMaintenance(password, confirmation);
+                }
+                else _runtime.BootstrapMaintenance(password, confirmation);
+            });
             password = string.Empty;
             confirmation = string.Empty;
             ResultCode = 0;
-            _status.Text = UiText.Get("first.done");
-            MessageBox.Show(UiText.Get("first.done.help"), UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Information);
+            _status.Text = UiText.Get(reset ? "first.reset.done" : "first.done");
+            _prompt(UiText.Get(reset ? "first.reset.done" : "first.done.help"), UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Information, MessageBoxDefaultButton.Button1);
+            _submitting = false;
             Close();
         }
         catch (Exception error)
         {
+            _submitting = false;
             password = string.Empty;
             confirmation = string.Empty;
             _status.Text = error is FirstRunInstallationException installation
-                ? UiText.Get(installation.MessageKey) : UiText.Get("first.runtime.error");
-            MessageBox.Show(_status.Text, UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ? UiText.Get(installation.MessageKey) : UiText.Get(reset ? "first.reset.error" : "first.runtime.error");
+            FitDialog();
+            _prompt(_status.Text, UiText.Get("first.title"), MessageBoxButtons.OK, MessageBoxIcon.Error, MessageBoxDefaultButton.Button1);
             ToggleInputs(true);
         }
     }
@@ -225,13 +343,14 @@ internal sealed class FirstRunForm : Form
     private void ToggleInputs(bool enabled)
     {
         if (!enabled) HidePasswords();
-        _password.Enabled = enabled;
-        _confirmation.Enabled = enabled;
-        _passwordVisibility.Enabled = enabled;
-        _confirmationVisibility.Enabled = enabled;
+        _password.Enabled = enabled && _enteringPassword;
+        _confirmation.Enabled = enabled && _enteringPassword;
+        _passwordVisibility.Enabled = enabled && _enteringPassword;
+        _confirmationVisibility.Enabled = enabled && _enteringPassword;
         _complete.Enabled = enabled;
         _later.Enabled = enabled;
-        _begin.Enabled = enabled;
+        _begin.Enabled = enabled && !_alreadyInitialized;
+        _reset.Enabled = enabled && _alreadyInitialized;
         _back.Enabled = enabled;
     }
 
@@ -281,12 +400,23 @@ internal sealed class FirstRunRuntime
     {
         var programRoot = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
         EnsureInstallationIdle(() => InstallationGate.IsCurrentProcessBlocked(programRoot));
-        using var key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\LevelX2\NETGRID", writable: false);
+        using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+        using var key = machine.OpenSubKey(@"SOFTWARE\LevelX2\NETGRID", writable: false);
+        var registeredProgramRoot = key?.GetValue("InstallDirectory") as string;
         var dataRoot = key?.GetValue("RuntimeDataRoot") as string;
+        if (!SameRegisteredPath(programRoot, registeredProgramRoot))
+            throw new FirstRunException("Der installierte NETGRID-Programmordner ist nicht konsistent registriert.");
         if (string.IsNullOrWhiteSpace(dataRoot) || !Path.IsPathFullyQualified(dataRoot))
             throw new FirstRunException("Der installierte NETGRID-Datenordner ist nicht registriert.");
-        return Load(programRoot, Path.Combine(dataRoot, "config", "runtime.env"));
+        var runtime = Load(programRoot, Path.Combine(dataRoot, "config", "runtime.env"));
+        if (!SameRegisteredPath(dataRoot, runtime._environment.GetValueOrDefault("NETGRID_DATA_ROOT")))
+            throw new FirstRunException("Der NETGRID-Datenordner stimmt nicht mit der Runtimekonfiguration überein.");
+        return runtime;
     }
+
+    internal static bool SameRegisteredPath(string expected, string? actual) =>
+        !string.IsNullOrWhiteSpace(actual) && Path.IsPathFullyQualified(actual) &&
+        string.Equals(Path.TrimEndingDirectorySeparator(Path.GetFullPath(expected)), Path.TrimEndingDirectorySeparator(Path.GetFullPath(actual)), StringComparison.OrdinalIgnoreCase);
 
     public static FirstRunRuntime Load(string programRoot, string environmentPath)
     {
@@ -299,6 +429,10 @@ internal sealed class FirstRunRuntime
             throw new FirstRunException("Die installierte Maintenance-Laufzeit ist unvollständig.");
         return new FirstRunRuntime(programRoot, nodePath, cliPath, environment, installationBlocked);
     }
+
+    internal bool IsSameInstallation(FirstRunRuntime other) =>
+        SameRegisteredPath(_programRoot, other._programRoot) &&
+        SameRegisteredPath(_environment["NETGRID_DATA_ROOT"], other._environment.GetValueOrDefault("NETGRID_DATA_ROOT"));
 
     public bool IsMaintenanceInitialized()
     {
@@ -324,6 +458,23 @@ internal sealed class FirstRunRuntime
         if (result.Error.Contains("maintenance_password_too_short", StringComparison.Ordinal))
             throw new FirstRunException("Das Maintenance-Passwort ist zu kurz.");
         throw new FirstRunException("Der Maintenance-Zugang konnte nicht eingerichtet werden.");
+    }
+
+    public void ResetMaintenance(string password, string confirmation)
+    {
+        if (!string.Equals(password, confirmation, StringComparison.Ordinal) || password.Contains('\n') || password.Contains('\r'))
+            throw new FirstRunException("Die Passworteingaben sind ungültig.");
+        if (!IsMaintenanceInitialized())
+            throw new FirstRunException("Es gibt keinen vorhandenen Maintenance-Zugang zum Zurücksetzen.");
+        var result = RunCli(["reset", "--password-stdin"], $"{password}\n{confirmation}\n");
+        if (result.ExitCode != 0) throw new FirstRunException("Der Maintenance-Zugang konnte nicht zurückgesetzt werden.");
+        try
+        {
+            using var json = JsonDocument.Parse(result.Output);
+            if (json.RootElement.GetProperty("ok").GetBoolean() && json.RootElement.GetProperty("initialized").GetBoolean() && json.RootElement.GetProperty("sessionsRevoked").GetBoolean()) return;
+        }
+        catch (Exception error) when (error is JsonException or KeyNotFoundException or InvalidOperationException) { }
+        throw new FirstRunException("Das Zurücksetzen konnte nicht bestätigt werden.");
     }
 
     private CliResult RunCli(string[] arguments, string? standardInput)
