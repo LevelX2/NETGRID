@@ -1,3 +1,7 @@
+import {
+  choiceResolverFor,
+  type ChoiceResolverTable,
+} from "../choices/choice-resolver-table";
 import type { RandomPurpose } from "@netgrid/shared";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import type {
@@ -74,17 +78,26 @@ export type CorpZoneChoiceHandlerResult = {
   resolvedPayload?: HiddenZonePayload;
 };
 
+type CorpZoneChoiceResolver = (
+  host: CorpZoneChoiceHandlerHost,
+) => CorpZoneChoiceHandlerResult;
+
+/** Owners by choice kind; also the entries of the central choice registry. */
+export const CORP_ZONE_CHOICES = {
+  "v1917.corp_hq_agenda_reveal": resolveCorpHqAgendaRevealChoice,
+  "p3_36.show_hq_agendas_for_credits": resolveShowHqAgendasForCreditsChoice,
+  "scored_agenda.hq_agenda_shuffle_credits":
+    resolveScoredAgendaHqShuffleCreditsChoice,
+} satisfies ChoiceResolverTable<CorpZoneChoiceResolver>;
+
 export function handleCorpZoneChoice(
   host: CorpZoneChoiceHandlerHost,
 ): CorpZoneChoiceHandlerResult {
-  const source = host.state.pendingChoice?.source ?? "";
-  if (source.startsWith("v1917.corp_hq_agenda_reveal"))
-    return resolveCorpHqAgendaRevealChoice(host);
-  if (source.startsWith("p3_36.show_hq_agendas_for_credits"))
-    return resolveShowHqAgendasForCreditsChoice(host);
-  if (source.startsWith("scored_agenda.hq_agenda_shuffle_credits"))
-    return resolveScoredAgendaHqShuffleCreditsChoice(host);
-  return { handled: false };
+  const resolve = choiceResolverFor(
+    CORP_ZONE_CHOICES,
+    host.state.pendingChoice?.source,
+  );
+  return resolve?.(host) ?? { handled: false };
 }
 
 export function startCorpHqAgendaRevealChoice(

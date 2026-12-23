@@ -1,3 +1,7 @@
+import {
+  choiceResolverFor,
+  type ChoiceResolverTable,
+} from "../choices/choice-resolver-table";
 import { runnerHardwareTrashReplacement } from "../install/runner-hardware-trash-replacement";
 import { trashRunnerGripCardToHeap } from "../state/zone-mutation";
 import {
@@ -103,48 +107,60 @@ export type HiddenZoneNonSearchChoiceHandlerResult = {
   resolvedPayload?: HiddenZonePayload;
 };
 
+type NonSearchChoiceResolver = (
+  host: HiddenZoneNonSearchChoiceHandlerHost,
+) => HiddenZoneNonSearchChoiceHandlerResult;
+
+/** Owners by choice kind; also the entries of the central choice registry. */
+export const HIDDEN_ZONE_NON_SEARCH_CHOICES = {
+  [CORP_ORDERED_HQ_ON_RD]: resolveCorpOrderedHqOnRdChoice,
+  "v1922.corp_archives_to_hq": resolveCorpArchivesToHqChoice,
+  "corp.installed_archives_recovery": resolveCorpArchivesToHqChoice,
+  "classic.corporate_shuffle_hq_to_rd": resolveCorpHqCardToRdChoice,
+  "runner.successful_hq_run_corp_pay_to_retain_hq":
+    resolveCorpHqRetainPaymentChoice,
+  "v1922.runner_grip_trash_gain_credits":
+    resolveRunnerGripTrashForCreditsChoice,
+  "p3_47.runner_grip_trash_for_credits": resolveRunnerGripTrashForCreditsChoice,
+  "v1922.runner_installed_trash_gain_credits":
+    resolveRunnerInstalledTrashForCreditsChoice,
+  "p3_47.runner_installed_trash_for_credits":
+    resolveRunnerInstalledTrashForCreditsChoice,
+  "runner.installed_resource_trash_for_credits":
+    resolveInstalledResourceTrashForCreditsChoice,
+  "hidden_zone.secret_spend_guess_then_targeted_bypass_run.hide":
+    resolveSecretSpendGuessThenTargetedBypassRunChoice,
+  "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess":
+    resolveSecretSpendGuessThenTargetedBypassRunChoice,
+  "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target":
+    resolveSecretSpendGuessThenTargetedBypassRunChoice,
+} satisfies ChoiceResolverTable<NonSearchChoiceResolver>;
+
 export function handleHiddenZoneNonSearchChoice(
   host: HiddenZoneNonSearchChoiceHandlerHost,
 ): HiddenZoneNonSearchChoiceHandlerResult {
-  const source = host.state.pendingChoice?.source ?? "";
-  if (source === CORP_ORDERED_HQ_ON_RD) {
-    const movedCardIds = resolveCorpOrderedHqOnRd(
-      host.state,
-      host.legalAction,
-      requirePlayerAction(host),
-      host.zones.removeFromAllZones,
-    );
-    return {
-      handled: true,
-      stateChanged: true,
-      deletePendingChoice: true,
-      movedCardIds,
-    };
-  }
-  if (
-    source.startsWith("v1922.corp_archives_to_hq:") ||
-    source.startsWith("corp.installed_archives_recovery:")
-  )
-    return resolveCorpArchivesToHqChoice(host);
-  if (source.startsWith("classic.corporate_shuffle_hq_to_rd"))
-    return resolveCorpHqCardToRdChoice(host);
-  if (source.startsWith("runner.successful_hq_run_corp_pay_to_retain_hq"))
-    return resolveCorpHqRetainPaymentChoice(host);
-  if (
-    source.startsWith("v1922.runner_grip_trash_gain_credits") ||
-    source.startsWith("p3_47.runner_grip_trash_for_credits")
-  )
-    return resolveRunnerGripTrashForCreditsChoice(host);
-  if (
-    source.startsWith("v1922.runner_installed_trash_gain_credits") ||
-    source.startsWith("p3_47.runner_installed_trash_for_credits")
-  )
-    return resolveRunnerInstalledTrashForCreditsChoice(host);
-  if (source.startsWith("runner.installed_resource_trash_for_credits"))
-    return resolveInstalledResourceTrashForCreditsChoice(host);
-  if (isSecretSpendGuessTargetedBypassRunChoiceSource(source))
-    return resolveSecretSpendGuessThenTargetedBypassRunChoice(host);
-  return { handled: false };
+  const resolve = choiceResolverFor(
+    HIDDEN_ZONE_NON_SEARCH_CHOICES,
+    host.state.pendingChoice?.source,
+  );
+  return resolve?.(host) ?? { handled: false };
+}
+
+function resolveCorpOrderedHqOnRdChoice(
+  host: HiddenZoneNonSearchChoiceHandlerHost,
+): HiddenZoneNonSearchChoiceHandlerResult {
+  const movedCardIds = resolveCorpOrderedHqOnRd(
+    host.state,
+    host.legalAction,
+    requirePlayerAction(host),
+    host.zones.removeFromAllZones,
+  );
+  return {
+    handled: true,
+    stateChanged: true,
+    deletePendingChoice: true,
+    movedCardIds,
+  };
 }
 
 export function startCorpArchivesToHqChoice(

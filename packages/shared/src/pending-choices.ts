@@ -1,3 +1,4 @@
+import type { ChoiceSource } from "./choice-source";
 import type { InstalledIceTrashAttempt } from "./installed-ice-trash-attempt";
 import type { PaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
 import type {
@@ -614,7 +615,7 @@ export type ChoiceRequest = {
     turnSerial: number;
     eligibleConnectionIds: CardInstanceId[];
   };
-  source: string;
+  source: ChoiceSource;
   discardPriceHqInspection?: {
     originActionId: string;
     turnSerial: number;

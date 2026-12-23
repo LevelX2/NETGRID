@@ -89,7 +89,7 @@ function setup() {
   state.pendingChoice = {
     choiceId: "terminal-fang-choice",
     side: "corp",
-    source: "trace:" + traceId,
+    source: `trace:${traceId}`,
     prompt: "Corp bid",
     kind: "bid_amount",
     options: [0, 1, 2].map((value) => ({

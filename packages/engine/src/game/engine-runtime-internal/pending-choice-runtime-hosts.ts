@@ -184,8 +184,6 @@ export function createPendingChoiceRuntimeHosts(
   links: ChoiceHiddenZoneRuntimeLinks,
 ): import("./pending-choice-runtime-port").PendingChoiceRuntimePort {
   const {
-    RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE:
-      runnerInstalledConnectionTrashBadPublicityChoiceSource,
     corpZoneChoiceHandlerHost,
     exposeInstalledCorpCardLabel,
     hiddenZoneArrangeChoiceHandlerHost,
@@ -203,7 +201,6 @@ export function createPendingChoiceRuntimeHosts(
     resolveMultiExposeInstalledCorpCardsChoice,
     resolveIncubatorTransformChoice,
     resolvePaidSourceReturnToGripChoice,
-    resolveP358HiddenReplacementChoice,
     resolveRunnerProgramReturnChoice,
     resolveRunnerInstalledConnectionTrashBadPublicityChoice,
     resolveTrashUnrezzedIceChoice,
@@ -212,9 +209,6 @@ export function createPendingChoiceRuntimeHosts(
     selectedChoiceCardIds,
   } = links;
 
-  const RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE =
-    runnerInstalledConnectionTrashBadPublicityChoiceSource ??
-    "card_implementation.runner_installed_connection_trash_bad_publicity";
 
   function continueRunAfterStartOfRunFortUtility(
     state: GameState,
@@ -1189,8 +1183,6 @@ export function createPendingChoiceRuntimeHosts(
           deps.handleCorpZoneChoice(
             corpZoneChoiceHandlerHost(state, legalAction, playerAction),
           ),
-        isHiddenZoneChoiceSource: deps.isHiddenZoneChoiceSource,
-        resolveP358HiddenReplacementChoice,
         handleHiddenZoneSearchChoice: (state, legalAction, playerAction) =>
           deps.handleHiddenZoneSearchChoice(
             hiddenZoneSearchChoiceHandlerHost(state, legalAction, playerAction),
@@ -1375,28 +1367,26 @@ export function createPendingChoiceRuntimeHosts(
             },
           );
         },
+        resolveArchivesRootRez: (state, legalAction, playerAction) =>
+          resolveCorpArchivesRootRezChoice(
+            {
+              state,
+              rez: deps.rezCardHost(state),
+              resolveRootRez: (cardId, action) =>
+                resolveCorpRootRezEffect(
+                  deps.runRezWindowHostForState(state),
+                  cardId,
+                  action,
+                ),
+            },
+            legalAction,
+            playerAction,
+          ),
         handleCorpInstallRezSequenceChoice: (
           state,
           legalAction,
           playerAction,
         ) => {
-          if (
-            resolveCorpArchivesRootRezChoice(
-              {
-                state,
-                rez: deps.rezCardHost(state),
-                resolveRootRez: (cardId, action) =>
-                  resolveCorpRootRezEffect(
-                    deps.runRezWindowHostForState(state),
-                    cardId,
-                    action,
-                  ),
-              },
-              legalAction,
-              playerAction,
-            )
-          )
-            return { handled: true };
           return deps.handleCorpInstallRezSequenceChoice(
             deps.corpInstallRezSequenceHandlerHost(
               state,
@@ -1921,9 +1911,6 @@ export function createPendingChoiceRuntimeHosts(
           deps.appendResolvedEffectsToPayload(legalAction, effects);
         },
         resolveSatelliteMonitorsStartChoice,
-      },
-      constants: {
-        RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE,
       },
     };
   }

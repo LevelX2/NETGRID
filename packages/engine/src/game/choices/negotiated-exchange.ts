@@ -42,7 +42,8 @@ import { negotiatedTargetKnownTo } from "../state/negotiated-target-visibility";
 type Receipt = NonNullable<PendingChoice["negotiatedExchange"]>;
 type Stage = Receipt["stage"];
 const family = "negotiated_exchange";
-const sourceFor = (stage: Stage) => `card_effect.${family}.${stage}`;
+const sourceFor = (stage: Stage) =>
+  `card_effect.${family}.${stage}` as const;
 export function isNegotiatedExchangeSource(source: string): boolean {
   return (
     source === sourceFor("amount") ||

@@ -206,7 +206,7 @@ function makeHost(
         state.pendingChoice = {
           choiceId: "trash_prevention",
           side: "runner",
-          source: "test.trash_prevention",
+          source: "v120.event_modification.prevent",
           prompt: "Trash verhindern",
           kind: "select_option",
           options: [{ id: "pass", label: "Nicht verhindern" }],
@@ -245,7 +245,7 @@ function makeHost(
           state.pendingChoice = {
             choiceId: "arrange_choice",
             side: "corp",
-            source: `arrange:${input.sourceIceId}:${input.subroutineIndex}`,
+            source: `v1911.corp_rd_arrange_top2:${input.sourceIceId}:${input.subroutineIndex}`,
             prompt: "Arrange",
             kind: "select_cards",
             options: [],
@@ -739,7 +739,7 @@ describe("encounter printed non-trace effects boundary", () => {
 
     expect(result).toMatchObject({ handled: true, suspended: true });
     expect(state.pendingChoice).toMatchObject({
-      source: "arrange:ice_1:2",
+      source: "v1911.corp_rd_arrange_top2:ice_1:2",
       visibility: "hidden_info_barrier",
     });
     expect(state.run?.resolvedSubroutineIndexes).toEqual([2]);

@@ -1,5 +1,6 @@
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
+  ChoiceSource,
   CardDefinition,
   CardDefinitionId,
   CardInstance,
@@ -163,7 +164,7 @@ function makeHost(
   };
 }
 
-function choice(source: string, ids: CardInstanceId[]): ChoiceRequest {
+function choice(source: ChoiceSource, ids: CardInstanceId[]): ChoiceRequest {
   return {
     choiceId: "choice_1",
     side: "runner",

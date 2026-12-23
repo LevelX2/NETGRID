@@ -43,7 +43,7 @@ describe("game legal-actions facade", () => {
     state.pendingChoice = {
       choiceId: "arch_56_choice",
       side: "runner",
-      source: "arch_56.choice",
+      source: "setup.mulligan",
       kind: "select_option",
       prompt: "ARCH-56 Test Choice",
       options: [{ id: "ok", label: "OK" }],
@@ -110,7 +110,7 @@ describe("game legal-actions facade", () => {
       pendingChoice: {
         choiceId: "remaining_architecture_hidden_choice",
         side: "corp" as const,
-        source: "remaining_architecture.hidden_choice",
+        source: "setup.mulligan" as const,
         prompt: "Secret HQ card choice",
         kind: "select_cards" as const,
         options: [

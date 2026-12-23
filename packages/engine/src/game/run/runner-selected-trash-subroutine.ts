@@ -1,4 +1,5 @@
 import type {
+  ChoiceSource,
   CardDefinition,
   CardInstanceId,
   GameState,
@@ -33,7 +34,7 @@ function sourceName(
   iceId: string,
   index: number,
   type: "program" | "hardware",
-) {
+): ChoiceSource {
   return `${RUNNER_SELECTED_TRASH_SOURCE}:${runId}:${iceId}:${index}:${type}`;
 }
 

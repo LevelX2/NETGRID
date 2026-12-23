@@ -208,7 +208,7 @@ describe("ChoiceView projection", () => {
         getPlayerView(state, "runner").pendingChoice?.presentationKey,
       ).toBe("generic_bid_amount");
       state.trace.traceRulesProfile = traceRulesProfile;
-      state.pendingChoice.source = "another_amount_choice";
+      state.pendingChoice.source = "printed_subroutine.payment";
       expect(
         getPlayerView(state, "runner").pendingChoice?.presentationKey,
       ).toBe("generic_bid_amount");

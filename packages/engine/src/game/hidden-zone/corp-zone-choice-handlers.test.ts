@@ -1,6 +1,7 @@
 import { RandomPurposeCode, type RandomPurpose } from "@netgrid/shared";
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
+  ChoiceSource,
   CardDefinition,
   CardDefinitionId,
   CardInstance,
@@ -60,7 +61,7 @@ function playerAction(optionIds: string[]): PlayerAction {
 }
 
 function selectCardsChoice(
-  source: string,
+  source: ChoiceSource,
   ids: CardInstanceId[],
 ): ChoiceRequest {
   return {

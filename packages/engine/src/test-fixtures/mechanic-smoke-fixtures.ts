@@ -1955,7 +1955,7 @@ export function choiceRequest(state: GameState, side: Side): ChoiceRequest {
   return {
     choiceId: `choice_v093_${side}`,
     side,
-    source: "v093_test_choice",
+    source: "setup.mulligan",
     prompt: "private prompt",
     kind: "select_option",
     options: [

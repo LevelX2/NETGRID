@@ -135,7 +135,7 @@ describe("legal-action-hosts", () => {
         choiceId: "choice_1",
         side: "runner",
         kind: "select_cards",
-        source: "test",
+        source: "setup.mulligan",
         prompt: "Choose",
         options: [],
         minSelections: 0,

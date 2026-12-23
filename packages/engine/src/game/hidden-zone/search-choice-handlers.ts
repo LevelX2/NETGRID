@@ -1,9 +1,13 @@
+import { choiceSourceKind } from "@netgrid/shared";
+import {
+  choiceResolverFor,
+  type ChoiceResolverTable,
+} from "../choices/choice-resolver-table";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import {
   finishStackInspectionRemainder,
   resolveStackInspectionRemainder,
-  STACK_INSPECTION_REMAINDER,
 } from "./stack-inspection-remainder";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
@@ -19,6 +23,7 @@ import type {
 import {
   buildLookTopStackShowToCorpThenInstallMatchingChoice,
   buildTemporaryProgramInstallChoice,
+  type TemporaryProgramInstallSourcePrefix,
 } from "./search-choice-builders";
 import {
   buildPaidStackProgramInstallMemoryDeferredPayload,
@@ -61,7 +66,8 @@ import {
   resolveRunnerProgramInstallMemoryTrashSelection,
   runnerProgramInstallMemoryDeficit,
   runnerProgramInstallMemoryReachable,
-  RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX,
+  interruptedProgramInstallChoiceSource,
+  parseRunnerProgramInstallMemoryContinuation,
 } from "../install/runner-program-install-memory";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
@@ -164,66 +170,54 @@ export type HiddenZoneChoiceHandlerResult = {
   sourceTrashCardIds?: CardInstanceId[];
 };
 
+type SearchChoiceResolver = (
+  host: HiddenZoneSearchChoiceHandlerHost,
+) => HiddenZoneChoiceHandlerResult;
+
+/** Owners by choice kind; also the entries of the central choice registry. */
+export const HIDDEN_ZONE_SEARCH_CHOICES = {
+  "v1911.hidden_stack_program_install":
+    handlePaidStackProgramInstallStackChoice,
+  "runner.program_free_memory": handlePaidStackProgramInstallFreeMemoryChoice,
+  "p3_38.stack_or_trash_program_install_source":
+    handleTemporaryProgramInstallSourceChoice,
+  "v1911.temporary_program_install_heap_install":
+    handleTemporaryProgramInstallChoice,
+  "v1911.temporary_program_install_stack_install":
+    handleTemporaryProgramInstallChoice,
+  "p3_38.stack_or_trash_program_install": handleTemporaryProgramInstallChoice,
+  "v1915.revealed_stack_program_install": handleRevealedStackProgramInstallChoice,
+  "p3_38.revealed_stack_program_install_corp_review":
+    handleRevealedStackProgramInstallCorpReviewChoice,
+  "p3_38.search_stack_install": handleSearchStackInstallChoice,
+  "p3_38.look_top_stack_show_to_corp_then_install_matching":
+    handleLookTopStackShowInstallChoice,
+  "p3_37.look_top_stack_order_remainder": resolveStackInspectionRemainder,
+  "v1911.aujourdoui_top5": handleAujourdOuiTop5Choice,
+  "p3_37.look_top_stack_take_matching":
+    handleCardImplementationLookTopStackTakeMatchingChoice,
+  "v098.search_stack": handleRunnerStackSearchChoice,
+  "v1911.search_stack": handleRunnerStackSearchChoice,
+  "v1911.search_stack_card": handleRunnerStackSearchChoice,
+  "v1912.search_stack": handleRunnerStackSearchChoice,
+  "runner.stack_search_to_grip": handleRunnerStackSearchChoice,
+  "p3_37.search_trash_to_grip": handleCardImplementationSearchToGripChoice,
+  "p3_37.search_stack_to_grip": handleCardImplementationSearchToGripChoice,
+} satisfies ChoiceResolverTable<SearchChoiceResolver>;
+
 export function handleHiddenZoneSearchChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
-  const source = host.choice.source;
   if (
-    source.startsWith(
-      `${RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX}:hidden_search:`,
-    )
+    parseRunnerProgramInstallMemoryContinuation(host.choice.source)?.kind ===
+    "hidden_search"
   )
     return handleHiddenSearchProgramInstallMemoryChoice(host);
-  if (isPaidStackProgramInstallChoiceSource(source))
-    return handlePaidStackProgramInstallChoice(host);
-  if (isTemporaryProgramInstallChoiceSource(source))
-    return handleTemporaryProgramInstallFlowChoice(host);
-  if (isRevealedStackProgramInstallChoiceSource(source))
-    return handleRevealedStackProgramInstallChoice(host);
-  if (isP338RevealedStackProgramInstallCorpReviewChoiceSource(source))
-    return handleRevealedStackProgramInstallCorpReviewChoice(host);
-  if (isP338SearchInstallChoiceSource(source))
-    return handleSearchStackInstallChoice(host);
-  if (isP338LookTopStackShowInstallChoiceSource(source))
-    return handleLookTopStackShowInstallChoice(host);
-  if (isTopNTakeMatchingChoiceSource(source))
-    return handleTopNTakeMatchingChoice(host);
-  if (isSearchToGripChoiceSource(source)) return handleSearchToGripChoice(host);
-  return { handled: false };
-}
-
-export function handleSearchToGripChoice(
-  host: HiddenZoneSearchChoiceHandlerHost,
-): HiddenZoneChoiceHandlerResult {
-  if (isCardImplementationSearchToGripChoiceSource(host.choice.source))
-    return handleCardImplementationSearchToGripChoice(host);
-  return handleRunnerStackSearchChoice(host);
-}
-
-export function handleTopNTakeMatchingChoice(
-  host: HiddenZoneSearchChoiceHandlerHost,
-): HiddenZoneChoiceHandlerResult {
-  if (host.choice.source.startsWith(STACK_INSPECTION_REMAINDER))
-    return resolveStackInspectionRemainder(host);
-  if (host.choice.source.startsWith("v1911.aujourdoui_top5"))
-    return handleAujourdOuiTop5Choice(host);
-  return handleCardImplementationLookTopStackTakeMatchingChoice(host);
-}
-
-export function handlePaidStackProgramInstallChoice(
-  host: HiddenZoneSearchChoiceHandlerHost,
-): HiddenZoneChoiceHandlerResult {
-  if (host.choice.source.startsWith("runner.program_free_memory"))
-    return handlePaidStackProgramInstallFreeMemoryChoice(host);
-  return handlePaidStackProgramInstallStackChoice(host);
-}
-
-export function handleTemporaryProgramInstallFlowChoice(
-  host: HiddenZoneSearchChoiceHandlerHost,
-): HiddenZoneChoiceHandlerResult {
-  if (isTemporaryProgramInstallSourceChoiceSource(host.choice.source))
-    return handleTemporaryProgramInstallSourceChoice(host);
-  return handleTemporaryProgramInstallChoice(host);
+  const resolve = choiceResolverFor<SearchChoiceResolver>(
+    HIDDEN_ZONE_SEARCH_CHOICES,
+    host.choice.source,
+  );
+  return resolve?.(host) ?? { handled: false };
 }
 
 export function handleRevealedStackProgramInstallChoice(
@@ -387,7 +381,10 @@ export function handleRevealedStackProgramInstallCorpReviewChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice, state } = host;
-  if (!isP338RevealedStackProgramInstallCorpReviewChoiceSource(choice.source))
+  if (
+    choiceSourceKind(choice.source) !==
+    "p3_38.revealed_stack_program_install_corp_review"
+  )
     throw new Error("Es ist keine Revealed-Stack-Korp-Review-Choice offen.");
   if (!selectedChoiceIds(host.playerAction.selectedChoices).includes("done"))
     throw new Error("Die Revealed-Stack-Korp-Review wurde nicht bestaetigt.");
@@ -580,7 +577,10 @@ function handleTemporaryProgramInstallSourceChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice } = host;
-  if (!isTemporaryProgramInstallSourceChoiceSource(choice.source))
+  if (
+    choiceSourceKind(choice.source) !==
+    "p3_38.stack_or_trash_program_install_source"
+  )
     throw new Error("Es ist keine Sneak-Preview-Quellenwahl offen.");
   const parts = choice.source.split(":");
   const sourceCardId = parts[1] as CardInstanceId | undefined;
@@ -682,7 +682,7 @@ function startTemporaryProgramInstallChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
   input: {
     sourceZone: SearchInstallSourceZone;
-    sourcePrefix: string;
+    sourcePrefix: TemporaryProgramInstallSourcePrefix;
     sourceCardId?: CardInstanceId | undefined;
     sourceDefinitionId: CardDefinitionId;
   },
@@ -1278,6 +1278,9 @@ function handleHiddenSearchProgramInstallMemoryChoice(
     throw new Error(
       "Die MU-Choice gehört nicht zu einer Hidden-Search-Installation.",
     );
+  const originalChoiceSource = interruptedProgramInstallChoiceSource(
+    selection.continuation,
+  );
   const trashedDefinitionIds = selection.trashCardIds.map(
     (cardId) => host.cards.definitionFor(cardId).id,
   );
@@ -1286,7 +1289,7 @@ function handleHiddenSearchProgramInstallMemoryChoice(
   const originalChoice: ChoiceRequest = {
     ...host.choice,
     choiceId: selection.continuation.originalChoiceId,
-    source: selection.continuation.originalChoiceSource,
+    source: originalChoiceSource,
     options: [
       {
         id: `card_${targetCardId}`,
@@ -1398,71 +1401,6 @@ function lookTopStackTakeMatchingTargets(
     .filter((cardId) =>
       allowedTypes.includes(host.cards.definitionFor(cardId).type),
     );
-}
-
-function isPaidStackProgramInstallChoiceSource(source: string): boolean {
-  return (
-    source.startsWith("v1911.hidden_stack_program_install") ||
-    source.startsWith("runner.program_free_memory")
-  );
-}
-
-function isTemporaryProgramInstallChoiceSource(source: string): boolean {
-  return (
-    isTemporaryProgramInstallSourceChoiceSource(source) ||
-    source.startsWith("v1911.temporary_program_install_heap_install") ||
-    source.startsWith("v1911.temporary_program_install_stack_install") ||
-    source.startsWith("p3_38.stack_or_trash_program_install")
-  );
-}
-
-function isTemporaryProgramInstallSourceChoiceSource(source: string): boolean {
-  return source.startsWith("p3_38.stack_or_trash_program_install_source");
-}
-
-function isRevealedStackProgramInstallChoiceSource(source: string): boolean {
-  return source.startsWith("v1915.revealed_stack_program_install");
-}
-
-function isP338SearchInstallChoiceSource(source: string): boolean {
-  return source.startsWith("p3_38.search_stack_install");
-}
-
-function isP338RevealedStackProgramInstallCorpReviewChoiceSource(
-  source: string,
-): boolean {
-  return source.startsWith("p3_38.revealed_stack_program_install_corp_review");
-}
-
-function isP338LookTopStackShowInstallChoiceSource(source: string): boolean {
-  return source.startsWith(
-    "p3_38.look_top_stack_show_to_corp_then_install_matching",
-  );
-}
-
-function isTopNTakeMatchingChoiceSource(source: string): boolean {
-  return (
-    source.startsWith(STACK_INSPECTION_REMAINDER) ||
-    source.startsWith("v1911.aujourdoui_top5") ||
-    source.startsWith("p3_37.look_top_stack_take_matching")
-  );
-}
-
-function isSearchToGripChoiceSource(source: string): boolean {
-  return (
-    source.startsWith("v098.search_stack") ||
-    source.startsWith("v1911.search_stack") ||
-    source.startsWith("v1912.search_stack") ||
-    source.startsWith("runner.stack_search_to_grip") ||
-    isCardImplementationSearchToGripChoiceSource(source)
-  );
-}
-
-function isCardImplementationSearchToGripChoiceSource(source: string): boolean {
-  return (
-    source.startsWith("p3_37.search_trash_to_grip") ||
-    source.startsWith("p3_37.search_stack_to_grip")
-  );
 }
 
 function requireRun(

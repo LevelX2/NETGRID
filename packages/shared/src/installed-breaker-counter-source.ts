@@ -1,3 +1,4 @@
+import { choiceSource, type ChoiceSource } from "./choice-source";
 import type { CardInstanceId, RunId } from "./identifiers";
 
 export const INSTALLED_BREAKER_COUNTER_SOURCE =
@@ -15,8 +16,8 @@ export type InstalledBreakerCounterSource = {
 
 export function installedBreakerCounterSource(
   context: InstalledBreakerCounterSource,
-): string {
-  const source = [
+): ChoiceSource {
+  const source = choiceSource(
     INSTALLED_BREAKER_COUNTER_SOURCE,
     context.runId,
     encodeURIComponent(context.sourceIceId),
@@ -25,7 +26,7 @@ export function installedBreakerCounterSource(
     encodeURIComponent(context.subroutineId),
     context.amount,
     ...(context.counterType ? [context.counterType] : []),
-  ].join(":");
+  );
   if (!readInstalledBreakerCounterSource(source))
     throw Error("installed_breaker_counter_source_invalid");
   return source;

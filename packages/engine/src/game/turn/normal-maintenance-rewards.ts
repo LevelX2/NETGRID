@@ -14,7 +14,7 @@ import type { TurnBasicExecutionHost } from "./turn-basic-execution";
 import { captureNormalMaintenanceFollowup, resumeNormalMaintenanceFollowup } from "./normal-maintenance-followup";
 
 export const NORMAL_MAINTENANCE_DRAW_SOURCE =
-  "maintenance.normal_completion_draw";
+  "maintenance.normal_completion_draw" as const;
 type Reward = NonNullable<
   GameState["pendingNormalMaintenanceRewards"]
 >["remaining"][number];
@@ -103,7 +103,7 @@ function contract(kind: CompletionKind) {
       }
     : {
         key: "pendingRunnerInstallationRewards" as const,
-        source: "installation.first_reinstallation_draw",
+        source: "installation.first_reinstallation_draw" as const,
         presentation: "runner_installation_draw" as const,
         prefix: "runnerInstallation",
         prompt: "Nach Wiederinstallation Karten ziehen?",

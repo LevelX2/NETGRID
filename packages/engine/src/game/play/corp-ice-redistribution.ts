@@ -1,4 +1,5 @@
 import type {
+  ChoiceSource,
   CardInstanceId,
   ChoiceOption,
   GameState,
@@ -73,7 +74,7 @@ function putChoice(
 ): void {
   if (state.pendingChoice)
     throw Error("corp_ice_redistribution_pending_choice_exists");
-  const source = `${CORP_ICE_REDISTRIBUTION}:${frame.stage}`;
+  const source: ChoiceSource = `${CORP_ICE_REDISTRIBUTION}:${frame.stage}`;
   state.pendingChoice = {
     choiceId: `${source}:${state.stateVersion + 1}`,
     source,

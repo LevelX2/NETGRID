@@ -9,7 +9,6 @@ type ChoiceResolver = (
 
 export interface ChoiceHiddenZoneRuntimeLinks {
   RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_ACTION: string;
-  RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE: string;
   canInstallRunnerProgramFromZone: ChoiceHiddenZoneRuntimePort["canInstallRunnerProgramFromZone"];
   hiddenZoneSearchActivationHandlerHost: ChoiceHiddenZoneRuntimePort["hiddenZoneSearchActivationHandlerHost"];
   hiddenZoneSearchActivationTargetHost: ChoiceHiddenZoneRuntimePort["hiddenZoneSearchActivationTargetHost"];
@@ -22,7 +21,6 @@ export interface ChoiceHiddenZoneRuntimeLinks {
   shuffleRunnerStack: ChoiceHiddenZoneRuntimePort["shuffleRunnerStack"];
   startRunnerProgramFreeMemoryChoice: ChoiceHiddenZoneRuntimePort["startRunnerProgramFreeMemoryChoice"];
   hiddenZoneArrangeChoiceHandlerHost: ChoiceHiddenZoneRuntimePort["hiddenZoneArrangeChoiceHandlerHost"];
-  resolveP358HiddenReplacementChoice: ChoiceHiddenZoneRuntimePort["resolveP358HiddenReplacementChoice"];
   canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity: ChoiceHiddenZoneRuntimePort["canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity"];
   hiddenZoneNonSearchChoiceHandlerHost: ChoiceHiddenZoneRuntimePort["hiddenZoneNonSearchChoiceHandlerHost"];
   iceChoiceLabelForSide: ChoiceHiddenZoneRuntimePort["iceChoiceLabelForSide"];

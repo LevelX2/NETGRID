@@ -56,22 +56,7 @@ export function createHiddenZoneArrangeRuntime(
     };
   }
 
-  function resolveP358HiddenReplacementChoice(
-    state: GameState,
-    legalAction: LegalAction,
-    playerAction: PlayerAction,
-  ): void {
-    const hiddenZoneArrangeChoice = deps.handleHiddenZoneArrangeChoice(
-      hiddenZoneArrangeChoiceHandlerHost(state, legalAction, playerAction),
-    );
-    if (hiddenZoneArrangeChoice.handled) return;
-    void legalAction;
-    void playerAction;
-    throw new Error("Unbekannte P3.58-Choice.");
-  }
-
   return {
     hiddenZoneArrangeChoiceHandlerHost,
-    resolveP358HiddenReplacementChoice,
   };
 }

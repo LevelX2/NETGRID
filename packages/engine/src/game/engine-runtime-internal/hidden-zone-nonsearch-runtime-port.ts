@@ -12,7 +12,6 @@ import type {
 
 export type HiddenZoneNonSearchRuntimePort = {
   RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_ACTION: string;
-  RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE: string;
   canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity: (
     state: GameState,
     implementation: {

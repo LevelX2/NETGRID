@@ -1,3 +1,4 @@
+import { choiceSource } from "@netgrid/shared";
 import { discardHandCard } from "../state/zone-mutation";
 import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
@@ -386,11 +387,15 @@ export function createHiddenZoneNonSearchRuntime(
     const choiceTargetLabel = icePositionLabel || "ICE";
     const rezActions = forcedRezActions(state, selectedId);
     const choiceId = `card_implementation_corp_choice_rez_or_trash_ice_decision_${state.stateVersion + 1}`;
-    const choiceSource = `card_implementation.corp_choice_rez_or_trash_ice_decision:${selectedId}:${state.stateVersion + 1}`;
+    const decisionSource = choiceSource(
+      "card_implementation.corp_choice_rez_or_trash_ice_decision",
+      selectedId,
+      state.stateVersion + 1,
+    );
     state.pendingChoice = {
       choiceId,
       side: "corp",
-      source: choiceSource,
+      source: decisionSource,
       prompt: `Rez-oder-Trash-Entscheidung für ${choiceTargetLabel}`,
       presentationKey: "rez_or_trash_ice",
       kind: "select_option",
@@ -418,7 +423,7 @@ export function createHiddenZoneNonSearchRuntime(
               ? {
                   forcedIceRezPayment: {
                     choiceId,
-                    choiceSource,
+                    choiceSource: decisionSource,
                     optionId: "rez_ice" as const,
                     payment: {
                       ...fixedPayment,
@@ -433,7 +438,7 @@ export function createHiddenZoneNonSearchRuntime(
                     state,
                     selectedId,
                     action,
-                    { choiceId, choiceSource, optionId },
+                    { choiceId, choiceSource: decisionSource, optionId },
                     deps.rezCardHost,
                   ),
                 }
@@ -980,13 +985,13 @@ export function createHiddenZoneNonSearchRuntime(
     state.pendingChoice = {
       choiceId: `card_impl_runner_connection_trash_${choiceStateVersion}`,
       side: "runner",
-      source: [
+      source: choiceSource(
         RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE,
         sourceCardId,
         sourceDefinitionId,
         String(implementation.count),
         String(choiceStateVersion),
-      ].join(":"),
+      ),
       prompt: "Zwei installierte Connections trashen",
       kind: "select_cards",
       options: eligible.map((cardId) => ({
@@ -1349,7 +1354,6 @@ export function createHiddenZoneNonSearchRuntime(
 
   return {
     RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_ACTION,
-    RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE,
     canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity,
     hiddenZoneNonSearchChoiceHandlerHost,
     iceChoiceLabelForSide,

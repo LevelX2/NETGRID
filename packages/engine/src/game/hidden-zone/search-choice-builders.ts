@@ -285,9 +285,13 @@ export function buildPaidStackProgramInstallChoice(input: {
   };
 }
 
+export type TemporaryProgramInstallSourcePrefix =
+  | "v1911.temporary_program_install"
+  | "p3_38.stack_or_trash_program_install";
+
 export function buildTemporaryProgramInstallSourceChoice(input: {
   stateVersion: number;
-  sourcePrefix: string;
+  sourcePrefix: "p3_38.stack_or_trash_program_install";
   sourceCardId?: CardInstanceId | undefined;
   sourceDefinitionId: CardDefinitionId;
   options: ChoiceOptions;
@@ -296,10 +300,7 @@ export function buildTemporaryProgramInstallSourceChoice(input: {
   return {
     choiceId: `v1911_temporary_program_install_source_${nextStateVersion}`,
     side: "runner",
-    source:
-      input.sourcePrefix === "v1911.temporary_program_install"
-        ? `v1911.temporary_program_install_source:${nextStateVersion}`
-        : `${input.sourcePrefix}_source:${input.sourceCardId ?? ""}:${input.sourceDefinitionId}:${nextStateVersion}`,
+    source: `${input.sourcePrefix}_source:${input.sourceCardId ?? ""}:${input.sourceDefinitionId}:${nextStateVersion}`,
     prompt: "Sneak-Preview-Quelle wählen",
     kind: "select_cards",
     options: input.options,
@@ -327,7 +328,7 @@ export function buildTemporaryProgramInstallSourceChoicePayload(): HiddenZonePay
 export function buildTemporaryProgramInstallChoice(input: {
   stateVersion: number;
   sourceZone: InstallSourceZone;
-  sourcePrefix: string;
+  sourcePrefix: TemporaryProgramInstallSourcePrefix;
   sourceCardId?: CardInstanceId | undefined;
   sourceDefinitionId: CardDefinitionId;
   options: ChoiceOptions;
