@@ -604,6 +604,12 @@ erhalten diese Handkartenmarkierung nicht.
 
 ## Kartenaktionsmenüs
 
+Das Kartenmenü erhält seine berechnete Breite vor `showPopover()` und vor
+der ersten Höhenmessung. Sonst kann WebKit am rechten Bildschirmrand die
+Grid-Zeilenhöhe einer vorläufig sehr schmalen Darstellung behalten, obwohl
+der Text nach der Positionierung wieder in eine Zeile passt. Die
+Touch-Mindesthöhe bleibt erhalten; längere Texte bestimmen ihre Höhe selbst.
+
 Bei einer Mengenwahl stehen Quelle, Effekt und gemeinsame Kosten einmal
 über den Zahlen. Jede Zahl löst die zugehörige unveränderte Aktion aus.
 Die Auswahl übernimmt nur angebotene Werte, auch bei Lücken und bei einem
