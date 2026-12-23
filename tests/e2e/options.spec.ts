@@ -83,6 +83,9 @@ test("Die Optionen trennen Spielablauf, Spielfeld, Karten, Audio und Diagnose", 
   await expect(wiki).toBeVisible();
   await expect(wiki).toHaveAttribute("href", "https://github.com/LevelX2/NETGRID/wiki");
   await expect(wiki).toHaveAttribute("target", "_blank");
+  await page.getByRole("button", { name: "Über NETGRID" }).click();
+  await expect(page.getByRole("dialog", { name: "Über NETGRID" })).toBeVisible();
+  await page.keyboard.press("Escape");
   const tabs = page.locator(".optionsTabs").getByRole("tab");
   await expect(tabs).toHaveText([
     "Spielablauf",
