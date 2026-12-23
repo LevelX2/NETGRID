@@ -63,7 +63,15 @@ const bundle = build({
 function snapshot(): BetaAdminSnapshot {
   return {
     accountEmailMode: "optional",
-    legalPages: { imprint: "", privacyDe: "", privacyEn: "", privacyFr: "" },
+    legalPages: {
+      imprint: "",
+      privacyDe: "",
+      privacyEn: "",
+      privacyFr: "",
+      termsDe: "",
+      termsEn: "",
+      termsFr: "",
+    },
     settings: {
       limit: 20,
       registrationOpen: true,
@@ -700,6 +708,9 @@ for (const [locale, width] of [
     await page
       .getByLabel(t.legalPages.privacyFr, { exact: true })
       .fill("Texte français");
+    await page
+      .getByLabel(t.legalPages.termsDe, { exact: true })
+      .fill("Fair spielen");
     await expect(page.getByText(t.legalPages.draft)).toBeVisible();
     expect(await guarded()).toBe(true);
     await publish.click();
@@ -714,6 +725,9 @@ for (const [locale, width] of [
         privacyDe: "",
         privacyEn: "",
         privacyFr: "Texte français",
+        termsDe: "Fair spielen",
+        termsEn: "",
+        termsFr: "",
       },
     ]);
     for (const w of [390, 768, 1280, 1920]) {

@@ -391,6 +391,9 @@ const legalFields = [
   ["privacyDe", 20, 30_000],
   ["privacyEn", 20, 30_000],
   ["privacyFr", 20, 30_000],
+  ["termsDe", 14, 15_000],
+  ["termsEn", 14, 15_000],
+  ["termsFr", 14, 15_000],
 ] as const;
 
 function LegalPagesForm({
