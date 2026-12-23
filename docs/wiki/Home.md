@@ -8,7 +8,7 @@ Play on a **phone, tablet or desktop**. Use touch controls to arrange your cards
 
 **New to the beta?** Click **Play online** above and choose **Register**. Pick a username, display name and password. You’re signed in automatically. You don’t need an invitation code or a download. If all slots are taken, you can still register and [wait for a slot](FAQ-and-troubleshooting.md#what-if-the-beta-server-is-full).
 
-**Playing solo?** Try **Human vs AI** as the Runner or the Corp. You can also [play offline on Windows](Installation.md#one-windows-pc) or [watch two AIs play](AI-and-replays.md#watch-a-game).
+**Playing solo?** Try **Human vs AI** as the Runner or the Corp. You can [review your game afterwards](AI-and-replays.md#review-a-finished-game). A [local Windows installation](Installation.md#one-windows-pc) also lets you [watch two AIs play](AI-and-replays.md#watch-a-game).
 
 **Playing with a friend?** [Create a game and share its link](Your-first-game.md#invite-a-friend). If you’ve received a link, open it in your browser and sign in on the same server.
 
@@ -28,7 +28,7 @@ Play on a **phone, tablet or desktop**. Use touch controls to arrange your cards
 | [Card sets and formats](Card-sets-and-formats.md) | Choose your card pool and compare Unlimited, Revised Constructed and 1/15. |
 | [Deck building](Deck-building.md) | Adapt a standard deck and check why a saved deck may be unavailable. |
 | [Personal card images](Personal-card-images.md) | Use your own scans, switch artwork and keep a backup. |
-| [AI and replays](AI-and-replays.md) | Pause a simulation or revisit a turning point in a finished game. |
+| [AI and replays](AI-and-replays.md) | Review a decision from either side and see where AI vs AI is available. |
 
 ### Hosting and help
 
