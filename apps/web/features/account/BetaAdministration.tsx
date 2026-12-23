@@ -386,6 +386,81 @@ function SettingsForm({
   );
 }
 
+const legalFields = [
+  ["imprint", 6, 4_000],
+  ["privacyDe", 12, 30_000],
+  ["privacyEn", 12, 30_000],
+  ["privacyFr", 12, 30_000],
+] as const;
+
+function LegalPagesForm({
+  value,
+  busy,
+  saving,
+  perform,
+  onDirtyChange,
+}: {
+  value: BetaAdminSnapshot["legalPages"];
+  busy: boolean;
+  saving: boolean;
+  perform: (change: BetaAdminAction) => Promise<boolean>;
+  onDirtyChange: (dirty: boolean) => void;
+}) {
+  const t = useTranslations("BetaAdministration.legalPages");
+  const id = useId();
+  const [draft, setDraft] = useState<Partial<typeof value>>({});
+  const values = { ...value, ...draft };
+  const dirty = legalFields.some(([key]) => values[key] !== value[key]);
+  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (await perform({ action: "setLegalPages", ...values })) setDraft({});
+  }
+  return (
+    <form
+      className="accountSegmentContent maintenanceControlsForm"
+      onSubmit={(event) => void submit(event)}
+    >
+      <fieldset disabled={busy} className="betaAdminFields">
+        <legend>{t("title")}</legend>
+        <p id={`${id}-help`} className="muted">
+          {t("help")}
+        </p>
+        {legalFields.map(([key, rows, maxLength]) => (
+          <div key={key} className="maintenanceLegalText">
+            <label htmlFor={`${id}-${key}`}>{t(key)}</label>
+            <textarea
+              id={`${id}-${key}`}
+              rows={rows}
+              maxLength={maxLength}
+              value={values[key]}
+              aria-describedby={`${id}-help`}
+              onChange={(event) => {
+                const text = event.currentTarget.value;
+                setDraft((old) => ({ ...old, [key]: text }));
+              }}
+            />
+          </div>
+        ))}
+      </fieldset>
+      <div className="maintenanceControlsSave">
+        <button
+          className="button primary"
+          type="submit"
+          disabled={busy || !dirty}
+        >
+          {t(saving ? "saving" : "save")}
+        </button>
+        {dirty && (
+          <p role="status" className="muted">
+            {t("draft")}
+          </p>
+        )}
+      </div>
+    </form>
+  );
+}
+
 function ReleaseChannelControl({
   value,
   busy,
@@ -670,6 +745,13 @@ export function BetaAdministration({
   const writeInFlight = useRef(false);
   const readInFlight = useRef<AbortController | null>(null);
   const active = useRef(false);
+  // Two independent forms share one page and one guard against leaving it.
+  const [settingsDirty, setSettingsDirty] = useState(false);
+  const [legalDirty, setLegalDirty] = useState(false);
+  useEffect(() => {
+    if (section === undefined || section === "controls")
+      onDirtyChange?.(settingsDirty || legalDirty);
+  }, [section, settingsDirty, legalDirty, onDirtyChange]);
   function denied(error: unknown) {
     return (
       error instanceof AccountClientError &&
@@ -841,7 +923,7 @@ export function BetaAdministration({
           showHeading={section === undefined}
           busy={busy || loadError}
           perform={perform}
-          onDirtyChange={onDirtyChange}
+          onDirtyChange={setSettingsDirty}
         />
       )}
       {snapshot?.releaseChannel && !accessDenied && show("controls") && (
@@ -849,6 +931,15 @@ export function BetaAdministration({
           value={snapshot.releaseChannel}
           busy={busy || loadError}
           perform={perform}
+        />
+      )}
+      {snapshot && !accessDenied && section === "controls" && (
+        <LegalPagesForm
+          value={snapshot.legalPages}
+          busy={busy || loadError}
+          saving={busy}
+          perform={perform}
+          onDirtyChange={setLegalDirty}
         />
       )}
       {snapshot && !accessDenied && show("announcements") && (

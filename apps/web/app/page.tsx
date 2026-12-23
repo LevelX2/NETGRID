@@ -3146,6 +3146,7 @@ function GamePage({
     onColorScheme: setColorScheme,
     onCuePosition: setCuePosition,
     onAiPacingMode: updateLocalAiPacingMode,
+    legalPages: accountSession.accessPolicy?.legalPages,
   } satisfies ComponentProps<typeof OptionsPanel>;
   if (!session || !payload || !activeView) {
     const participantProps = {

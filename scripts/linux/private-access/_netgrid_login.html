@@ -26,7 +26,7 @@
       />
       <section>
         <header>
-          <p class="label" data-text="server">Privater Spielserver</p>
+          <p class="label" data-text="server">Kartenspiel im Browser</p>
           <div class="language-choice" hidden>
             <button
               type="button"
@@ -212,7 +212,60 @@
           ><span data-text="project">NETGRID-Projekt auf GitHub</span>
           <span aria-hidden="true">↗</span></a
         >
+        <div>
+          <button type="button" data-info="about" data-text="aboutLink">
+            Über NETGRID
+          </button>
+          <button
+            type="button"
+            data-info="imprint"
+            data-text="aboutImprint"
+            hidden
+          >
+            Impressum
+          </button>
+          <button
+            type="button"
+            data-info="privacy"
+            data-text="aboutPrivacy"
+            hidden
+          >
+            Datenschutz
+          </button>
+        </div>
       </footer>
     </main>
+    <dialog id="info" aria-labelledby="infoTitle">
+      <article>
+        <h2 id="infoTitle"></h2>
+        <div id="infoBody"></div>
+        <div id="aboutText">
+          <p>
+            <span data-text="aboutIntro"></span>
+            <span data-text="aboutBasis"></span>
+          </p>
+          <p data-text="aboutRights"></p>
+          <h3 data-text="aboutSets"></h3>
+          <ul>
+            <li data-text="aboutSetOriginal"></li>
+            <li data-text="aboutSetSilent"></li>
+            <li data-text="aboutSetChrysalid"></li>
+            <li data-text="aboutSetPatterns"></li>
+            <li data-text="aboutSetMaintenance"></li>
+          </ul>
+          <h3 data-text="aboutProject"></h3>
+          <p>
+            <span data-text="aboutInitiator"></span>
+            <a
+              href="https://github.com/LevelX2/NETGRID"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-text="aboutSource"
+            ></a>
+          </p>
+        </div>
+        <button type="button" id="infoClose" data-text="aboutClose"></button>
+      </article>
+    </dialog>
   </body>
 </html>

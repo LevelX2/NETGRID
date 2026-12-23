@@ -535,6 +535,18 @@
 .maintenanceControlsForm .maintenanceControlsLimit input[type="number"] {
   width: 9rem;
 }
+.maintenanceControlsForm .maintenanceLegalText {
+  display: grid;
+  gap: 6px;
+}
+.maintenanceLegalText textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.5;
+}
 .maintenanceControlsForm select {
   min-height: 40px;
   max-width: 100%;
