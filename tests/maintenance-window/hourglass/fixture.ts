@@ -29,19 +29,25 @@ export const corpDeck = {
 export function fixture(
   clicks = 3,
   options: {
-    breaker?: boolean;
+    breaker?: boolean | 1184 | 1220;
+    server?: "hq" | "rd";
     runnerCredits?: number;
     innerIce?: boolean;
     reward?: boolean;
     investment?: boolean;
   } = {},
 ) {
+  const server = options.server ?? "hq";
+  const breakerId = typeof options.breaker === "number" ? options.breaker : 629;
   let state = createGameAfterSetup({
     seed: "hourglass-native",
     corpDeck,
     runnerDeck: {
       ...DEMO_DECKS.demo_runner_001,
-      cards: [...DEMO_DECKS.demo_runner_001.cards, { id: 629, quantity: 1 }],
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards,
+        { id: breakerId, quantity: 1 },
+      ],
     },
   });
   state = apply(state, offer(state, "corp", "mandatory_draw"));
@@ -64,7 +70,7 @@ export function fixture(
     );
   }
   if (options.innerIce) {
-    const inner = putCorpIceOnServer(state, "hq", 450);
+    const inner = putCorpIceOnServer(state, server, 450);
     Object.assign(state.cardInstances[inner]!, { rezzed: true, faceup: true });
   }
   const source = moveCorpCardToHq(state, HOURGLASS);
@@ -75,14 +81,14 @@ export function fixture(
       state,
       "corp",
       "install_card",
-      (a) => a.source === source && a.payload?.serverId === "hq",
+      (a) => a.source === source && a.payload?.serverId === server,
     ),
   );
   const installed = structuredClone(state);
   state = toRunnerTurnFromCorpMain(state);
   state.runner.credits = options.runnerCredits ?? 20;
   if (options.breaker) {
-    const breaker = moveRunnerCardToGrip(state, 629);
+    const breaker = moveRunnerCardToGrip(state, breakerId);
     state = apply(
       state,
       offer(state, "runner", "install_card", (a) => a.source === breaker),
@@ -92,7 +98,7 @@ export function fixture(
   const before = structuredClone(state);
   state = apply(
     state,
-    offer(state, "runner", "start_run", (a) => a.payload?.serverId === "hq"),
+    offer(state, "runner", "start_run", (a) => a.payload?.serverId === server),
   );
   state = apply(
     state,
