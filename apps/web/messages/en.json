@@ -1456,7 +1456,7 @@
       "playMode": {
         "human_vs_human": {
           "title": "Human vs human",
-          "description": "Private lobby for two people"
+          "description": "Lobby for two players"
         },
         "human_vs_ai": {
           "title": "Human vs AI",
@@ -3027,6 +3027,10 @@
       "ambushRunner": "{side} now decides whether to pay {amount} for the access ambush."
     },
     "servers": {
+      "lane": {
+        "ice": "ICE",
+        "root": "Root"
+      },
       "cardCount": "{count, plural, one {# card} other {# cards}}",
       "handCount": "{count} of {limit} cards",
       "laneEmpty": "{lane} empty",

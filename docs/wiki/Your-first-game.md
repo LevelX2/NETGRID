@@ -6,17 +6,21 @@ The Runner steals agendas from the Corp. The Corp installs agendas in remote for
 
 ## Set up a practice game
 
-1. Choose **Human vs AI** and pick **Runner**. The Corp goes first, so you can see what it protects before you act.
+1. Open **Play**, choose **Human vs AI** and pick **Runner**. The Corp goes first, so you can see what it protects before you act.
 2. Choose a single game, the **Original Set** and **Unlimited**. Use the suggested standard decks. Open **Deck guide** if available to see what your deck does well.
-3. Start the game and review your opening hand. Look for a way to earn credits and a program that can break ICE. Decide whether to keep the hand.
+3. Select **Create match** and review your opening hand. Look for a way to earn credits and a program that can break ICE. Decide whether to keep the hand.
 
-![Game setup with the Runner facing the Corp AI and a deck selected for each side](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-setup.jpg)
+![Local setup with Human vs AI, Runner, Unlimited and the Original Set selected](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-setup.jpg)
+
+This example uses a local installation. The public beta requires an account and leaves **AI vs AI** off. You can still practise against the AI on either side.
 
 ## Phones, tablets and desktops
 
 Open the host’s game link in your browser. For a game hosted on a PC at home, use the [host’s LAN address](Installation.md#a-home-network) on your phone or tablet.
 
 **Phone in portrait mode.** The playmat puts forts side by side. Tap **Hand** on the bottom bar to see your cards, **Rig** to jump to the Runner’s installed cards or **Log** to check what just happened. The last button changes between **Actions**, **Run** and **Choice** as play progresses. Your hand opens automatically when you need to choose a card from it.
+
+![Portrait view during a run on HQ with Hand, Rig, Log and Run along the bottom](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-phone.jpg)
 
 **Tablet and phone touch controls.** Swipe to scroll. To rearrange your hand, hold a card still until it lifts, drag it to the gap you want and release. As the Runner, you can also rearrange installed cards within each group of programs, hardware or resources. Try landscape mode for more room across the board.
 
@@ -40,18 +44,30 @@ ICE guards the approach to a fort. The Corp can install it facedown and pay to *
 3. If you encounter active ICE, read its effects, called **subroutines**. Check whether an installed icebreaker can handle that type of ICE, how much strength it needs and what it costs to break each subroutine. Unbroken subroutines can end the run or cause damage.
 4. If you reach the cards inside, follow the access prompts. Check the game log to see what you accessed and whether you stole an agenda.
 
-![The Runner encounters Reinforced Wall on the way into R&D with Worm selected](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-runner.jpg)
+On turn 12 below, the Corp has just rezzed *Fang* at HQ. The Runner has four credits. Compare the strength of *Krash* with *Fang* before spending credits to boost the breaker. The highlighted step on the left shows when you can break subroutines.
+
+![Fang at HQ, the Break step highlighted and the option to increase strength on the left](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-runner.jpg)
 
 ## Try the Corp
 
 On your next game, switch sides. Try protecting a central fort and saving enough credits to rez its ICE. When you install an agenda in a remote fort, count how many actions you will need to advance and score it. What can the Runner do before your next turn?
 
-![Corp view with ICE protecting four forts and Data Masons installed in the second remote](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-corp.jpg)
+![The Corp has five cards in HQ, ICE protecting four forts and an advancement counter on the card in Remote 2](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-corp.jpg)
 
 ## Invite a friend
 
-Choose **Human vs human**, create the game and use **Copy link** to share the private match link with the other player. On the public beta, your friend can register directly on the same server. Both of you need a player slot to join the game.
+Open **Play → Human vs human**. Under **Access**, choose who can join before you click **Create lobby**.
+
+| Access | Who can join? | Who can watch? |
+| --- | --- | --- |
+| **Public** (default) | Anyone who can play on the server can join from **Games**. | The game and replay are public. |
+| **PIN required** | Share your four-digit PIN with the other player. | Spectators and replay viewers do not need the PIN. |
+| **Private** | Use **Copy link** in the lobby and send the link to your friend. | The game stays off public lists and has no public replay. |
+
+![Human vs human setup with Private selected under Access and Create lobby below the deck choices](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-private.jpg)
+
+On the public beta, both players need an account and a player slot. An invitation link to a game does not create an account. If you want to find an opponent instead, open **Games → Open**. Look for game tags such as **Beginners welcome**.
 
 Check the sides and decks in the lobby. Once both players are ready, the game starts after the countdown. For LAN play, use the [host’s network address](Installation.md#a-home-network).
 
-[Build a deck](Deck-building.md) · [Watch a game](AI-and-replays.md) · [Contents](Home.md)
+[Build a deck](Deck-building.md) · [Replays and AI games](AI-and-replays.md) · [Contents](Home.md)

@@ -36,7 +36,7 @@ describe("Runner hand terminology", () => {
   it.each([
     ["de", "Hand"],
     ["en", "Grip"],
-    ["fr", "Prise en main"],
+    ["fr", "Main"],
   ] as const)("names the Runner hand zone in %s", (locale, term) => {
     const translate = createTranslator({ locale, messages: messages[locale] });
     expect(translate("Board.runnerZones.grip")).toBe(term);
