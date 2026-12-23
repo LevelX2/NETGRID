@@ -46,6 +46,7 @@ import {
   type AiTurnPlanningDebug,
   type LegalAction,
   type TargetRequirement,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 
 import type {
@@ -3757,8 +3758,9 @@ function planBoundCorpDefenseChoices(
       }
     | undefined;
   if (
-    input.playerView.pendingChoice?.source.startsWith(
-      "card_implementation.score_install_hq_ice_on_distinct_forts:",
+    isChoiceSourceOf(
+      input.playerView.pendingChoice?.source,
+      "card_implementation.score_install_hq_ice_on_distinct_forts",
     )
   )
     return {
@@ -3771,8 +3773,9 @@ function planBoundCorpDefenseChoices(
       ),
     };
   if (
-    input.playerView.pendingChoice?.source.startsWith(
-      "corp.start_of_run_redirect:",
+    isChoiceSourceOf(
+      input.playerView.pendingChoice?.source,
+      "corp.start_of_run_redirect",
     )
   ) {
     return planBoundStartRunRedirectSelection(input, action, moduleState);

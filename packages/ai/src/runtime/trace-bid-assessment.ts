@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import {
   cardImplementationForDefinitionId,
   traceBaseLinkCardImplementationQuotesForDefinition,
@@ -50,7 +51,7 @@ export function assessTraceBidCandidates(
     !trace ||
     !isBlindProfile(profile) ||
     choice.kind !== "bid_amount" ||
-    choice.source !== `trace:${trace.traceId}`
+    !isBoundChoiceSource(choice.source, "trace", { traceId: trace.traceId })
   ) {
     return undefined;
   }

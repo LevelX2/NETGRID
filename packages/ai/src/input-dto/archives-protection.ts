@@ -1,4 +1,8 @@
-import { type Side, type VisibleChoiceRequest } from "@netgrid/shared";
+import {
+  type Side,
+  type VisibleChoiceRequest,
+  isChoiceSourceOf,
+} from "@netgrid/shared";
 import { isNonNegativeSafeInteger } from "./values";
 import { sanitizeVisibleCard } from "./visible-card";
 
@@ -12,8 +16,9 @@ export function sanitizeAgendaPurgeArchivesProtectionQuote(
   if (
     side !== "corp" ||
     choice.side !== "corp" ||
-    !choice.source.startsWith(
-      "card_implementation.agenda_purge_install_targets:",
+    !isChoiceSourceOf(
+      choice.source,
+      "card_implementation.agenda_purge_install_targets",
     ) ||
     quote.choiceId !== choice.choiceId ||
     quote.stateVersion !== stateVersion ||

@@ -1,6 +1,10 @@
 import {
-  isCardDefinitionId, RUNNER_RUN_COUNTER_BYPASS_ALLOCATE,
-  RUNNER_RUN_COUNTER_BYPASS_APPROACH, type PlayerView,
+  isCardDefinitionId,
+  RUNNER_RUN_COUNTER_BYPASS_ALLOCATE,
+  RUNNER_RUN_COUNTER_BYPASS_APPROACH,
+  type PlayerView,
+  isChoiceSourceOf,
+  readCompleteChoiceBindings,
 } from "@netgrid/shared";
 import { currentRunStartIceMoveTarget } from "../actions/run-start-ice-move-facts";
 import { currentRunStartIceStrengthTarget } from "../actions/run-start-ice-strength-facts";
@@ -166,16 +170,17 @@ export function sanitizeRunMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
-    choice.source.startsWith("corp.start_of_run_redirect:") &&
+    isChoiceSourceOf(choice.source, "corp.start_of_run_redirect") &&
     option.id.startsWith("ice_move_")
   ) {
-    const context = /^corp\.start_of_run_redirect:\d+:([^:]+)$/.exec(
+    const context = readCompleteChoiceBindings(
       choice.source,
+      "corp.start_of_run_redirect",
     );
     if (
       choice.stateVersion !== playerViewStateVersion ||
       !context ||
-      !currentRunStartIceMoveTarget(servers, context[1]!, option)
+      !currentRunStartIceMoveTarget(servers, context.serverId, option)
     )
       throw Error("invalid_run_start_ice_move_metadata");
     metadata = { ...option.metadata };
@@ -183,16 +188,17 @@ export function sanitizeRunMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
-    choice.source.startsWith("corp.start_of_run_redirect:") &&
+    isChoiceSourceOf(choice.source, "corp.start_of_run_redirect") &&
     option.id.startsWith("ice_strength_")
   ) {
-    const context = /^corp\.start_of_run_redirect:\d+:([^:]+)$/.exec(
+    const context = readCompleteChoiceBindings(
       choice.source,
+      "corp.start_of_run_redirect",
     );
     if (
       choice.stateVersion !== playerViewStateVersion ||
       !context ||
-      !currentRunStartIceStrengthTarget(servers, context[1]!, option)
+      !currentRunStartIceStrengthTarget(servers, context.serverId, option)
     )
       throw Error("invalid_run_start_ice_strength_metadata");
     metadata = { ...option.metadata };
@@ -200,7 +206,7 @@ export function sanitizeRunMetadata(
   if (
     playerViewSide === "corp" &&
     choice.side === "corp" &&
-    choice.source.startsWith("corp.start_of_run_self_ice_move:") &&
+    isChoiceSourceOf(choice.source, "corp.start_of_run_self_ice_move") &&
     option.id.startsWith("ice_self_move_")
   ) {
     const m = option.metadata;

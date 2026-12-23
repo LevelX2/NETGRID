@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
@@ -52,7 +53,9 @@ export function selectedCorpStartOfTurnOrderChoiceOptionId(
     choice.side === "corp" &&
     choice.kind === "select_cards" &&
     choice.choiceId === `corp_start_order_${input.playerView.stateVersion}` &&
-    choice.source === `corp_start.order:${input.playerView.stateVersion}` &&
+    isBoundChoiceSource(choice.source, "corp_start.order", {
+      stateVersion: input.playerView.stateVersion,
+    }) &&
     choice.stateVersion === input.playerView.stateVersion &&
     choice.visibility === "hidden_info_barrier" &&
     choice.minSelections === 1 &&

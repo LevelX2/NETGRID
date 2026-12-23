@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import { currentVariableAccessDamageOption } from "./variable-access-damage-choice";
 import { installedCardMaterialValue } from "../../run-analysis/installed-card-material-value";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
@@ -10,7 +11,6 @@ import {
   currentPaidAccessEffect,
 } from "./access-target-expiry";
 
-const ACCESS_PAYMENT_SOURCE = "p3_35.access_payment";
 const LOST_RUNNER_CARD_VALUE = 2;
 
 export function corpAccessPaymentChoiceSignal(
@@ -18,7 +18,7 @@ export function corpAccessPaymentChoiceSignal(
   candidates: readonly ActionSemanticCandidate[],
 ): CorpAmbushSignal | undefined {
   const choice = input.playerView.pendingChoice;
-  if (!choice || !choice.source.startsWith(ACCESS_PAYMENT_SOURCE + ":"))
+  if (!choice || !isChoiceSourceOf(choice.source, "p3_35.access_payment"))
     return undefined;
   const selectableOptions = choice.options.filter(
     (option) => option.selectable !== false,

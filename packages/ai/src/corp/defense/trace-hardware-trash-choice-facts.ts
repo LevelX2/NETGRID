@@ -1,4 +1,9 @@
-import { isRunId, isTraceId } from "@netgrid/shared";
+import {
+  isRunId,
+  isTraceId,
+  isChoiceSourceOf,
+  isBoundChoiceSource,
+} from "@netgrid/shared";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -10,8 +15,6 @@ import {
   type PendingChoice,
   type PendingChoiceOptions,
 } from "../../runtime/plan-bound-choice-contract";
-
-export const TRACE_HARDWARE_TRASH_SOURCE = "trace_success.hardware_wrecker:";
 
 /** Current Engine bindings only. Target valuation belongs to the Defense owner. */
 export function corpTraceHardwareTrashChoiceFacts(
@@ -35,7 +38,7 @@ export function corpTraceHardwareTrashChoiceFacts(
     choice.side !== "corp" ||
     choice.kind !== "select_cards" ||
     choice.visibility !== "hidden_info_barrier" ||
-    !choice.source.startsWith(TRACE_HARDWARE_TRASH_SOURCE) ||
+    !isChoiceSourceOf(choice.source, "trace_success.hardware_wrecker") ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1 ||
     exactCurrentChoiceAction(input, choice) !== action
@@ -56,7 +59,9 @@ export function corpTraceHardwareTrashChoiceFacts(
     !knownNonNegativeInteger(subroutineIndex) ||
     typeof sourceIceInstanceId !== "string" ||
     input.playerView.run !== undefined ||
-    choice.source !== `${TRACE_HARDWARE_TRASH_SOURCE}${traceId}` ||
+    !isBoundChoiceSource(choice.source, "trace_success.hardware_wrecker", {
+      traceId,
+    }) ||
     choice.choiceId !== `trace_hardware_wrecker_${traceId}_${version}`
   )
     fail(

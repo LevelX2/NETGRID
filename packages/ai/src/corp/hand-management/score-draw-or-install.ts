@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, isBoundChoiceSource } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -13,8 +14,6 @@ import {
 import type { CorpHandManagementSignal } from "./hand-management-types";
 import type { HandState } from "./hand-management-plan-module";
 import { validateCorpDrawChoiceQuote } from "../../actions/corp-draw-choice-quote";
-
-export const scoreBuildPrefix = "scored_agenda.draw_or_install:";
 
 function facts(input: AiDecisionInput, action: LegalAction) {
   const choice = input.playerView.pendingChoice;
@@ -44,7 +43,9 @@ function facts(input: AiDecisionInput, action: LegalAction) {
     !source?.known ||
     !source.definitionId ||
     source.definitionId !== choice.sourceCardDefinitionId ||
-    choice.source !== scoreBuildPrefix + source.instanceId ||
+    !isBoundChoiceSource(choice.source, "scored_agenda.draw_or_install", {
+      sourceCardId: source.instanceId,
+    }) ||
     spec?.kind !== "score_draw_or_install_hq_non_agenda" ||
     exactCurrentChoiceAction(input, choice)?.actionId !== action.actionId
   )
@@ -111,7 +112,10 @@ export function corpScoreBuildChoiceSignal(
   candidates: readonly ActionSemanticCandidate[],
 ): CorpHandManagementSignal | undefined {
   const choice = input.playerView.pendingChoice;
-  if (input.side !== "corp" || !choice?.source.startsWith(scoreBuildPrefix))
+  if (
+    input.side !== "corp" ||
+    !isChoiceSourceOf(choice?.source, "scored_agenda.draw_or_install")
+  )
     return;
   const action = exactCurrentChoiceAction(input, choice);
   if (!action) throw Error("score_build_current_action_missing");

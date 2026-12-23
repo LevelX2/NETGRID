@@ -1,7 +1,8 @@
-import type {
-  AiDecisionInput,
-  LegalAction,
-  VisibleCard,
+import {
+  readChoiceBindings,
+  type AiDecisionInput,
+  type LegalAction,
+  type VisibleCard,
 } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -14,7 +15,6 @@ import {
 } from "../../runtime/plan-bound-choice-contract";
 
 const ATTEMPT = "corp.installed_ice_trash_protection";
-const RECOVERY = "corp.installed_archives_recovery:";
 
 function currentUtility(definitionId: number | undefined) {
   if (definitionId === undefined) return;
@@ -124,10 +124,12 @@ function reactionChoice(
 }
 
 function recoverySource(input: AiDecisionInput, choice: PendingChoice) {
-  if (!choice.source.startsWith(RECOVERY)) return;
-  const [id, version] = choice.source.slice(RECOVERY.length).split(":");
-  if (Number(version) !== input.playerView.stateVersion) return;
-  const row = sourceBoardRow(input, id);
+  const binding = readChoiceBindings(
+    choice.source,
+    "corp.installed_archives_recovery",
+  );
+  if (binding?.stateVersion !== input.playerView.stateVersion) return;
+  const row = sourceBoardRow(input, binding.sourceCardId);
   const utility = currentUtility(row?.source.definitionId);
   return row && utility?.activatedRecovery && utility.filter
     ? { ...row, filter: utility.filter.cardType }

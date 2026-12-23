@@ -16,7 +16,7 @@ import { currentCorpRootToHqSelection } from "../corp/defense/root-to-hq";
 import { currentRootRezPreparationFacts } from "../actions/root-rez-preparation-facts";
 import { currentRunnerActivatedDrawFacts } from "../actions/runner-activated-draw-facts";
 import { inputAfterRunnerRunAction } from "../actions/runner-run-action-quote";
-import { corpInstalledCardCostQuote } from "@netgrid/shared";
+import { corpInstalledCardCostQuote, isChoiceSourceOf } from "@netgrid/shared";
 import { currentOverloadAdvancementPlacementCost } from "./tactical-plan-corp-score-conversion";
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
 import { currentPostBreakDerezRepairFacts } from "../actions/post-break-derez-repair-facts";
@@ -41,10 +41,7 @@ import { currentContinuingPostPassDerezFacts } from "../actions/post-pass-derez-
 import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
 import { currentMaintenanceRepairEffectFacts } from "../actions/maintenance-repair-effect-facts";
 import { currentRunnerEncounterIceStrengthFacts } from "../actions/runner-encounter-ice-strength-facts";
-import {
-  currentScoredIceInstallSelection,
-  scoredIceInstallSource,
-} from "../corp/defense/scored-ice-install";
+import { currentScoredIceInstallSelection } from "../corp/defense/scored-ice-install";
 import {
   currentRunnerProgramSwapFacts,
   currentRunnerProgramSwapInstallProjection,
@@ -934,7 +931,10 @@ export function boundCurrentStepProjection(
   if (
     input.side === "corp" &&
     action.type === "resolve_choice" &&
-    input.playerView.pendingChoice?.source.startsWith(scoredIceInstallSource) &&
+    isChoiceSourceOf(
+      input.playerView.pendingChoice?.source,
+      "card_implementation.score_install_hq_ice_on_distinct_forts",
+    ) &&
     extras.length === 0
   ) {
     const selection = currentScoredIceInstallSelection(input);

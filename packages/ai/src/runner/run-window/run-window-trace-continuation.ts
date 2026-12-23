@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, isBoundChoiceSource } from "@netgrid/shared";
 import { selectTraceStartLinkPayment } from "./trace-start-link-assessment";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -39,7 +40,7 @@ export function boundRulesRunnerTraceStartChoices(
   if (
     input.side !== "runner" ||
     input.playerView.run ||
-    !choice?.source.startsWith("trace_start_reaction:")
+    !isChoiceSourceOf(choice?.source, "trace_start_reaction")
   )
     return undefined;
   if (
@@ -95,14 +96,14 @@ function resolvePlanBoundRunnerTraceChoice(
     timingPoint,
   } = input.playerView;
   const baseLink = phase === "base_link";
-  const prefix = baseLink
-    ? "trace_base_link:"
+  const sourceKind = baseLink
+    ? "trace_base_link"
     : phase === "start_reaction"
-      ? "trace_start_reaction:"
-      : "trace_success_cancel:";
+      ? "trace_start_reaction"
+      : "trace_success_cancel";
   if (
     input.side !== "runner" ||
-    !choice?.source.startsWith(prefix) ||
+    !isChoiceSourceOf(choice?.source, sourceKind) ||
     (phase === "start_reaction" && !run)
   )
     return undefined;
@@ -148,7 +149,10 @@ function resolvePlanBoundRunnerTraceChoice(
     ["server", run && executorState?.signal?.serverId === run.attackedServerId],
     [
       "trace",
-      trace?.phase === phase && choice.source === `${prefix}${trace.traceId}`,
+      trace?.phase === phase &&
+        isBoundChoiceSource(choice.source, sourceKind, {
+          traceId: trace.traceId,
+        }),
     ],
     [
       "choice",

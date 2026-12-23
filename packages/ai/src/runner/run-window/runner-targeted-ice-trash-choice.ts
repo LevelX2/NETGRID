@@ -1,4 +1,8 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  readCompleteChoiceBindings,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -10,11 +14,11 @@ type PendingChoice = NonNullable<
 >;
 type PendingChoiceOptions = PendingChoice["options"];
 
-const TARGETED_ICE_TRASH_CHOICE_SOURCES = {
-  rezzed: "card_implementation.pay_rez_cost_trash_rezzed_ice:",
-  unrezzed: "card_implementation.trash_unrezzed_ice:",
-  rez_or_trash: "card_implementation.corp_choice_rez_or_trash_ice_target:",
-} as const;
+const TARGETED_ICE_TRASH_CHOICE_SOURCES = [
+  ["rezzed", "card_implementation.pay_rez_cost_trash_rezzed_ice"],
+  ["unrezzed", "card_implementation.trash_unrezzed_ice"],
+  ["rez_or_trash", "card_implementation.corp_choice_rez_or_trash_ice_target"],
+] as const;
 
 export function isRunnerTargetedIceTrashChoice(choice: PendingChoice): boolean {
   return targetedIceTrashChoiceSource(choice) !== undefined;
@@ -99,24 +103,16 @@ function targetedIceTrashChoiceSource(choice: PendingChoice):
       targetIceState: "rezzed" | "unrezzed" | "rez_or_trash";
     }
   | undefined {
-  const sourceEntry = Object.entries(TARGETED_ICE_TRASH_CHOICE_SOURCES).find(
-    ([, prefix]) => choice.source.startsWith(prefix),
-  ) as ["rezzed" | "unrezzed" | "rez_or_trash", string] | undefined;
-  if (!sourceEntry) return undefined;
-  const [targetIceState, prefix] = sourceEntry;
-  const suffix = choice.source.slice(prefix.length);
-  const separator = suffix.lastIndexOf(":");
-  if (separator <= 0) return undefined;
-  const sourceCardInstanceId = suffix.slice(0, separator);
-  const rawStateVersion = suffix.slice(separator + 1);
-  const choiceStateVersion = Number(rawStateVersion);
-  if (
-    !/^\d+$/.test(rawStateVersion) ||
-    !Number.isSafeInteger(choiceStateVersion)
-  ) {
-    return undefined;
+  for (const [targetIceState, kind] of TARGETED_ICE_TRASH_CHOICE_SOURCES) {
+    const binding = readCompleteChoiceBindings(choice.source, kind);
+    if (binding)
+      return {
+        sourceCardInstanceId: binding.sourceCardId,
+        choiceStateVersion: binding.stateVersion,
+        targetIceState,
+      };
   }
-  return { sourceCardInstanceId, choiceStateVersion, targetIceState };
+  return undefined;
 }
 
 function targetedIceTrashChoiceFailure(

@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import { startOverloadAdvanceScoreSignals } from "../../corp/score/start-overload-advance";
 import { corpResourceIntelligenceSignals } from "../../corp/hand-management/resource-intelligence-signals";
 import { corpRootDepartureDrawSignal } from "../../corp/hand-management/root-departure-draw";
@@ -628,12 +629,12 @@ function buildCorpDomain(
       initialScoreProjects,
       input.playerView.stateVersion,
     );
-  const redirectChoiceSignal =
-    input.playerView.pendingChoice?.source.startsWith(
-      "corp.start_of_run_redirect:",
-    )
-      ? corpStartRunRedirectDefenseChoiceSignal
-      : corpClassicDeflectorDefenseChoiceSignal;
+  const redirectChoiceSignal = isChoiceSourceOf(
+    input.playerView.pendingChoice?.source,
+    "corp.start_of_run_redirect",
+  )
+    ? corpStartRunRedirectDefenseChoiceSignal
+    : corpClassicDeflectorDefenseChoiceSignal;
   const runRedirectDefenseChoice = redirectChoiceSignal(
     input,
     candidates,

@@ -1,4 +1,8 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  readChoiceBindings,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import type { RunnerRemoteContestSignal } from "../../plans/runner-tactical-plan-contracts";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -24,9 +28,11 @@ export function selectedRunnerRemoteExposeChoiceOptionIds(
     )
   )
     return undefined;
-  const prefix = "p3_36.expose_installed_card:";
-  if (!choice.source.startsWith(prefix)) return undefined;
-  const source = choice.source.slice(prefix.length).split(":");
+  const source = readChoiceBindings(
+    choice.source,
+    "p3_36.expose_installed_card",
+  );
+  if (!source) return undefined;
   const executor = portfolio?.instances.find(
     (instance) =>
       instance.instanceId === portfolio.executorInstanceId &&
@@ -44,7 +50,9 @@ export function selectedRunnerRemoteExposeChoiceOptionIds(
   // A resident Remote binding must still reject a contradictory source.
   if (
     !bound &&
-    !(input.playerView.own.rig ?? []).some((c) => c.instanceId === source[0])
+    !(input.playerView.own.rig ?? []).some(
+      (c) => c.instanceId === source.sourceCardId,
+    )
   )
     return undefined;
   const target = input.playerView.servers.find((s) => s.id === bound?.serverId)
@@ -68,9 +76,9 @@ export function selectedRunnerRemoteExposeChoiceOptionIds(
     bound?.family === "runner_remote_expose" &&
     bound.observedAtStateVersion === portfolio?.stateVersion &&
     bound.observedAtStateVersion + 1 === input.playerView.stateVersion &&
-    source[0] === bound.sourceCardInstanceId &&
-    source[1] === String(bound.sourceDefinitionId) &&
-    Number(source.at(-1)) === input.playerView.stateVersion &&
+    source.sourceCardId === bound.sourceCardInstanceId &&
+    source.sourceDefinitionId === bound.sourceDefinitionId &&
+    source.stateVersion === input.playerView.stateVersion &&
     target?.instanceId === bound.targetCardInstanceId &&
     target.known === false;
   if (!exact || !bound || !requirement)

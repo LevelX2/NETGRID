@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type {
   AiDecisionInput,
   EngineRandomizedSecretGuessAssessment,
@@ -21,8 +22,9 @@ export function assessSecretGuessCandidates(
     input.side !== "corp" ||
     input.difficulty === "easy" ||
     choice.kind !== "bid_amount" ||
-    !choice.source.startsWith(
-      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess:",
+    !isChoiceSourceOf(
+      choice.source,
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess",
     )
   )
     return undefined;

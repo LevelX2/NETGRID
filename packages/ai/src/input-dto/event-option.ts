@@ -4,6 +4,7 @@ import {
   AUTOMATIC_TAG_AVOIDANCE_CHOICE,
   DECK_HOST_SWITCH_CHOICE,
   readCorpSuccessfulRunInterventionSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { isNonEmptyString } from "./values";
 
@@ -71,8 +72,9 @@ export function sanitizeEventMetadata(
     playerViewSide === "runner" &&
     choice.side === "runner"
   ) {
-    const targetStage = choice.source.startsWith(
-      "v120.event_modification.trash_targets:",
+    const targetStage = isChoiceSourceOf(
+      choice.source,
+      "v120.event_modification.trash_targets",
     );
     if (
       (!targetStage && choice.source !== "v120.event_modification.prevent") ||
@@ -99,7 +101,10 @@ export function sanitizeEventMetadata(
       "v120.event_modification.prevent",
       "v120.event_modification.avoid",
     ].includes(choice.source) ||
-      choice.source.startsWith("v120.event_modification.trash_targets:")) &&
+      isChoiceSourceOf(
+        choice.source,
+        "v120.event_modification.trash_targets",
+      )) &&
     option.metadata?.preventionSourceIndex !== undefined
   ) {
     const m = option.metadata;
@@ -236,7 +241,7 @@ export function sanitizeEventMetadata(
   if (
     playerViewSide === "runner" &&
     choice.side === "runner" &&
-    choice.source.startsWith("v120.event_modification.trash_targets:") &&
+    isChoiceSourceOf(choice.source, "v120.event_modification.trash_targets") &&
     optionKind === "backup_program_target"
   ) {
     const target = option.metadata?.targetCardInstanceId;
@@ -323,7 +328,7 @@ export function sanitizeEventMetadata(
     metadata &&
     playerViewSide === "corp" &&
     choice.side === "corp" &&
-    choice.source.startsWith("p3_35.access_payment:") &&
+    isChoiceSourceOf(choice.source, "p3_35.access_payment") &&
     typeof option.metadata?.accessPaymentNoOpCertified === "boolean"
   ) {
     metadata.accessPaymentNoOpCertified =

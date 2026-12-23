@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import type {
   AiPlayerView,
   LegalAction,
@@ -117,7 +118,9 @@ export function currentCorpTraceStartBoostQuote(
     q.actionId !== action.actionId ||
     q.choiceId !== choice.choiceId ||
     q.traceId !== trace.traceId ||
-    choice.source !== `trace_start_boost:${trace.traceId}` ||
+    !isBoundChoiceSource(choice.source, "trace_start_boost", {
+      traceId: trace.traceId,
+    }) ||
     choice.side !== "corp" ||
     choice.stateVersion !== view.stateVersion ||
     choice.kind !== "select_option" ||

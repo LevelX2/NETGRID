@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import type { AiPlayerView } from "@netgrid/shared";
 
 export function sanitizeRunnerTraceExitQuote(view: AiPlayerView) {
@@ -36,7 +37,7 @@ export function sanitizeRunnerTraceExitQuote(view: AiPlayerView) {
     runId !== view.run?.runId ||
     choice?.choiceId !== choiceId ||
     choice.kind !== "bid_amount" ||
-    choice.source !== `trace:${traceId}` ||
+    !isBoundChoiceSource(choice.source, "trace", { traceId }) ||
     !options?.includes(takeTagOptionId) ||
     !options.includes(avoidTagOptionId) ||
     takeTagOptionId === avoidTagOptionId ||

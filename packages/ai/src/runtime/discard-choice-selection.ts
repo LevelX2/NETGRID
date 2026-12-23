@@ -1,4 +1,8 @@
-import { type AiDecisionInput, type VisibleCard } from "@netgrid/shared";
+import {
+  type AiDecisionInput,
+  type VisibleCard,
+  isChoiceSourceOf,
+} from "@netgrid/shared";
 
 import { boundedSelectionCount } from "./choice-option";
 import {
@@ -11,8 +15,12 @@ type PendingChoice = NonNullable<
   AiDecisionInput["playerView"]["pendingChoice"]
 >;
 type PendingChoiceOption = PendingChoice["options"][number];
-export function isResourceControlDiscardChoice(source: string | undefined): boolean {
-  return source?.startsWith("runner_draw.resource_control_discard:") === true;
+export function isResourceControlDiscardChoice(
+  source: string | undefined,
+): boolean {
+  return (
+    isChoiceSourceOf(source, "runner_draw.resource_control_discard") === true
+  );
 }
 
 export type DiscardChoiceKeepScore = {
