@@ -1,10 +1,11 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  isBoundChoiceSource,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import { decisionEventHistory } from "../../decision-event-history";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
-
-export const runnerVirusPurgePreservationPrefix =
-  "runner_virus_counter_purge_replacement:";
 
 /** A single supported public Corp-virus pool has no competing counter value to rank. */
 export function selectedRunnerPoolPreservation(
@@ -45,8 +46,15 @@ export function selectedRunnerPoolPreservation(
     );
   if (
     !sources.length ||
-    choice.source !==
-      `${runnerVirusPurgePreservationPrefix}${sources.map((c) => c.instanceId).join(",")}:${v}:pool_only`
+    !isBoundChoiceSource(
+      choice.source,
+      "runner_virus_counter_purge_replacement",
+      {
+        sourceCardIds: sources.map((c) => c.instanceId),
+        stateVersion: v,
+        poolOnly: true,
+      },
+    )
   )
     return;
   if (

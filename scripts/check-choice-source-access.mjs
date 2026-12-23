@@ -12,14 +12,13 @@ const repoRoot = path.resolve(
   "..",
 );
 
-/** Findings still allowed per area. Only lower these numbers. */
-const REMAINING = {
-  "packages/shared/src": 0,
-  "packages/engine/src": 0,
-  "packages/ai/src": 309,
-  "apps/server": 0,
-  "apps/web": 0,
-};
+const AREAS = [
+  "packages/shared/src",
+  "packages/engine/src",
+  "packages/ai/src",
+  "apps/server",
+  "apps/web",
+];
 
 const OWNERS = new Set([
   "packages/shared/src/choice-source.ts",
@@ -37,6 +36,18 @@ const TEXT_METHODS = new Set([
   "split",
   "startsWith",
   "substring",
+]);
+
+/**
+ * Plan modules, goals and timing points share these namespaces, and damage
+ * sources also start with "trace:".
+ */
+const SHARED_PREFIXES = new Set([
+  "corp.",
+  "damage.",
+  "runner.",
+  "setup.",
+  "trace:",
 ]);
 
 const kinds = readKinds();
@@ -141,14 +152,40 @@ function findingsIn(fileName, text) {
         isChoiceSourceExpression(node.expression.expression) ||
         (node.expression.name.text === "startsWith" &&
           literal !== undefined &&
-          // Damage sources also start with "trace:".
-          literal !== "trace:" &&
+          !SHARED_PREFIXES.has(literal) &&
           namesKind(literal))
       )
         report(
           node,
           `takes a choice source apart with ${node.expression.name.text}()`,
         );
+    }
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      ts.isRegularExpressionLiteral(node.expression.expression) &&
+      ["exec", "test"].includes(node.expression.name.text)
+    ) {
+      const pattern = node.expression.expression.text;
+      const [argument] = node.arguments;
+      if (
+        argument &&
+        (isChoiceSourceExpression(argument) ||
+          (argument.getText() === "source" &&
+            namesKind(pattern.replace(/^\/\^?|\\/g, "").split("(")[0])))
+      )
+        report(node, "takes a choice source apart with a regular expression");
+    }
+    if (
+      ts.isCallExpression(node) &&
+      ts.isPropertyAccessExpression(node.expression) &&
+      node.expression.name.text === "join" &&
+      ts.isArrayLiteralExpression(node.expression.expression) &&
+      node.arguments[0]?.getText() === '":"'
+    ) {
+      const [first] = node.expression.expression.elements;
+      if (first && ts.isStringLiteralLike(first) && kinds.includes(first.text))
+        report(node, "joins a choice source by hand");
     }
     if (
       (ts.isTemplateExpression(node) || isConcatenation(node)) &&
@@ -189,33 +226,18 @@ function sourceFiles(directory) {
 }
 
 function checkRepository() {
-  const errors = [];
-  for (const [area, allowed] of Object.entries(REMAINING)) {
-    const findings = sourceFiles(area).flatMap((file) =>
-      findingsIn(file, readFileSync(path.join(repoRoot, file), "utf8")),
-    );
-    if (findings.length > allowed)
-      errors.push(
-        `${area}: ${findings.length} findings, allowed ${allowed}`,
-        ...findings.map((finding) => `  ${finding}`),
-      );
-    else if (findings.length < allowed)
-      errors.push(
-        `${area}: only ${findings.length} findings left, lower REMAINING from ${allowed}`,
-      );
-  }
-  if (errors.length > 0) {
+  const findings = AREAS.flatMap(sourceFiles).flatMap((file) =>
+    findingsIn(file, readFileSync(path.join(repoRoot, file), "utf8")),
+  );
+  if (findings.length > 0) {
     console.error("CHOICE_SOURCE_ACCESS FAILED");
-    for (const error of errors) console.error(`- ${error}`);
+    for (const finding of findings) console.error(`- ${finding}`);
     console.error(
-      "Use bindChoiceSource, readChoiceBindings or isChoiceSourceOf from @netgrid/shared.",
+      "Use bindChoiceSource, isBoundChoiceSource, readChoiceBindings or isChoiceSourceOf from @netgrid/shared.",
     );
     process.exit(1);
   }
-  const open = Object.values(REMAINING).reduce((sum, count) => sum + count, 0);
-  console.log(
-    `CHOICE_SOURCE_ACCESS OK kinds=${kinds.length} remaining=${open}`,
-  );
+  console.log(`CHOICE_SOURCE_ACCESS OK kinds=${kinds.length}`);
 }
 
 function selfTest() {
@@ -224,11 +246,18 @@ function selfTest() {
     ['state.pendingChoice?.source.startsWith("discard_phase")', 1],
     ["choiceSource.slice(3)", 1],
     ['text.startsWith("p3_38.")', 1],
+    ['moduleId.startsWith("runner.")', 0],
+    ['choice.source.startsWith("runner.")', 1],
+    [String.raw`/^trace:\d+$/.test(choice.source)`, 1],
+    [String.raw`/^runner_start\.order:(\d+)$/.exec(source)`, 1],
+    [String.raw`/^ability:(\d+)$/.exec(source)`, 0],
     ["({ choiceId, source: `trace:${id}:corp_payment` })", 1],
     ["({ choiceId, source: `v120.event_modification.${kind}` })", 0],
     ["choice.source === `${PREFIX}:${id}:${version}`", 1],
     ["choice.source !== PREFIX + id", 1],
     ["({ damageId, source: `trace:${id}` })", 0],
+    ['["trace_base_link", id].join(":")', 1],
+    ['["entry", id].join(":")', 0],
     ['choice.source === "p3_38.no_such_kind"', 1],
     ['choice.source === "discard_phase"', 0],
     ['modifier.source.slice("strength_support:".length)', 0],

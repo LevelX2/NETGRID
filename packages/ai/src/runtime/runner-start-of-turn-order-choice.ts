@@ -1,4 +1,8 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  readCompleteChoiceBindings,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
 import {
@@ -246,10 +250,7 @@ function boundStartOfTurnOption(
 function runnerStartOrderSourceStateVersion(
   source: string,
 ): number | undefined {
-  const match = /^runner_start\.order:([1-9][0-9]*)$/.exec(source);
-  if (!match) return undefined;
-  const value = Number(match[1]);
-  return Number.isSafeInteger(value) ? value : undefined;
+  return readCompleteChoiceBindings(source, "runner_start.order")?.stateVersion;
 }
 
 function startOfTurnOrderRank(

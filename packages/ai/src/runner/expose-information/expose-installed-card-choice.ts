@@ -1,4 +1,8 @@
-import { isRemoteServerId } from "@netgrid/shared";
+import {
+  isRemoteServerId,
+  isChoiceSourceOf,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import { reconstructBeliefState } from "../../belief-state";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -22,6 +26,17 @@ export type RunnerExposeInstalledOpportunity = {
   unseenPositions: RunnerExposeInstalledPosition[];
 };
 
+function isInstalledCardExposure(source: string): boolean {
+  return isChoiceSourceOf(
+    source,
+    "p3_36.expose_installed_card",
+    "p3_36.expose_installed_card_review",
+    "p3_36.expose_installed_cards",
+    "p3_36.expose_installed_cards_fort_select",
+    "p3_36.expose_installed_cards_review",
+  );
+}
+
 export function selectedRunnerExposeInstalledCardChoiceOptionIds(
   input: AiDecisionInput,
   choice: PendingChoice,
@@ -30,7 +45,7 @@ export function selectedRunnerExposeInstalledCardChoiceOptionIds(
   if (
     input.side !== "runner" ||
     choice.kind !== "select_cards" ||
-    !choice.source.includes("expose_installed_card")
+    !isInstalledCardExposure(choice.source)
   ) {
     return undefined;
   }
@@ -177,13 +192,13 @@ export function planRunnerInstalledExposureChoice(
     );
     if (selected !== undefined) return selected;
   }
-  if (
-    choice.kind === "select_option" &&
-    choice.source.startsWith("p3_36.expose_installed_cards_fort_select:")
-  ) {
-    const tokens = choice.source.split(":");
-    const maximum = Number(tokens[4]);
-    if (!Number.isSafeInteger(maximum) || maximum < 0) return fail();
+  const fortSelect = readChoiceBindings(
+    choice.source,
+    "p3_36.expose_installed_cards_fort_select",
+  );
+  if (choice.kind === "select_option" && fortSelect) {
+    const maximum = fortSelect.max;
+    if (maximum === undefined) return fail();
     const positions = runnerExposeInstalledOpportunity(input).unseenPositions;
     const quoted = selectable
       .filter((o) => o.id !== "fort_none")

@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, isBoundChoiceSource } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { currentRunnerRunStartExposureFacts } from "../../actions/runner-run-start-exposure-facts";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
@@ -160,7 +161,7 @@ export function resolvePlanBoundRunnerRunStartExposureReview(
   if (
     input.side !== "runner" ||
     !input.playerView.run ||
-    !choice?.source.startsWith("p3_36.expose_installed_card_review:") ||
+    !isChoiceSourceOf(choice?.source, "p3_36.expose_installed_card_review") ||
     !binding
   )
     return;
@@ -174,8 +175,17 @@ export function resolvePlanBoundRunnerRunStartExposureReview(
     ?.ice.find(
       (c) =>
         c.known &&
-        choice.source ===
-          `p3_36.expose_installed_card_review:${c.instanceId}:${binding.sourceId}:${source?.definitionId}:any_installed:${input.playerView.stateVersion}`,
+        isBoundChoiceSource(
+          choice.source,
+          "p3_36.expose_installed_card_review",
+          {
+            targetCardId: c.instanceId,
+            sourceCardId: binding.sourceId,
+            sourceDefinitionId: source?.definitionId,
+            scope: "any_installed",
+            stateVersion: input.playerView.stateVersion,
+          },
+        ),
     );
   if (
     !action ||

@@ -1,3 +1,4 @@
+import { isBoundChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import type {
   ChoiceOption,
   VisibleChoiceRequest,
@@ -19,17 +20,21 @@ export function currentPrintedDrawBinding(
   servers: ReadonlyArray<PlayerView["servers"][number]>,
   run?: PlayerView["run"],
 ) {
-  const prefix = "printed_subroutine.optional_draw:";
-  if (!choice.source.startsWith(prefix)) return;
+  const binding = readChoiceBindings(
+    choice.source,
+    "printed_subroutine.optional_draw",
+  );
+  if (!binding) return;
   const source =
     run && run.encounteredIce?.instanceId === choice.sourceCardInstanceId
       ? run.encounteredIce
       : servers
           .flatMap((s) => s.ice)
           .find((c) => c.instanceId === choice.sourceCardInstanceId);
-  const subroutineId = choice.source.slice(prefix.length);
   const routine = sanitizeVisibleEffectiveSubroutine(
-    source?.effectiveRunQuote?.subroutines.find((s) => s.id === subroutineId),
+    source?.effectiveRunQuote?.subroutines.find(
+      (s) => s.id === binding.subroutineId,
+    ),
   );
   if (
     !source?.known ||
@@ -63,7 +68,7 @@ export function currentPrintedDrawBinding(
   // Dynamic copied routines are current Engine facts, not printed capabilities of
   // the recipient or copier. Their exact values remain bound to this live id.
   return {
-    subroutineId,
+    subroutineId: routine.id,
     sourceDefinitionId: routine.sourceDefinitionId,
     drawAmount,
     sourceCard: source,
@@ -89,8 +94,9 @@ export function validateCorpDrawChoiceQuote(
     q && planningCardByDefinitionId(q.sourceDefinitionId)?.engine.scoredAgenda;
   const die =
     currentPrintedDraw &&
-    choice.source ===
-      `printed_subroutine.optional_draw:${currentPrintedDraw.subroutineId}`
+    isBoundChoiceSource(choice.source, "printed_subroutine.optional_draw", {
+      subroutineId: currentPrintedDraw.subroutineId,
+    })
       ? currentPrintedDraw
       : undefined;
   const bound =
@@ -99,13 +105,16 @@ export function validateCorpDrawChoiceQuote(
       ? (q.baseDrawCount === 0 || q.baseDrawCount === die.drawAmount) &&
         option.id === `draw_${q.baseDrawCount}`
       : profile?.kind === "score_draw_or_install_hq_non_agenda"
-        ? choice.source ===
-            `scored_agenda.draw_or_install:${q.sourceCardInstanceId}` &&
+        ? isBoundChoiceSource(choice.source, "scored_agenda.draw_or_install", {
+            sourceCardId: q.sourceCardInstanceId,
+          }) &&
           option.id === "draw" &&
           q.baseDrawCount === profile.drawCount
         : profile?.kind === "optional_draw_on_score" &&
-          choice.source ===
-            `scored_agenda.score_draw:${q.sourceCardInstanceId}:${choice.stateVersion}` &&
+          isBoundChoiceSource(choice.source, "scored_agenda.score_draw", {
+            sourceCardId: q.sourceCardInstanceId,
+            stateVersion: choice.stateVersion,
+          }) &&
           option.id === `draw_${q.baseDrawCount}` &&
           q.baseDrawCount <= profile.maximum);
   if (

@@ -1,7 +1,5 @@
-import {
-  runnerVirusPurgePreservationPrefix,
-  selectedRunnerPoolPreservation,
-} from "../runner/resource-lifecycle/virus-purge-preservation";
+import { isCorpHandArchiveChoiceSource } from "../actions/corp-hand-archive-facts";
+import { selectedRunnerPoolPreservation } from "../runner/resource-lifecycle/virus-purge-preservation";
 import { visibleInstalledRoot } from "./visible-server-cards";
 import {
   START_OVERLOAD_ADVANCE,
@@ -15,7 +13,13 @@ import {
   selectedFortTrashDamage,
 } from "../corp/punish/fort-trash-damage";
 import { selectedInstallThenCentralRun } from "../runner/hand-development/install-then-central-run";
-import { ACCESSED_ICE_INSTALLATION } from "@netgrid/shared";
+import {
+  ACCESSED_ICE_INSTALLATION,
+  isBoundChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import { chooseAccessedIcePlacement } from "../runner/run-window/accessed-ice-installation";
 import { SELECTIVE_VIRUS_REMOVAL_CHOICE } from "@netgrid/shared";
 import { selectiveVirusMarkers } from "../corp/defense/selective-virus-removal";
@@ -132,16 +136,12 @@ import {
 } from "../runner/run-window/maintenance-prevention-choice";
 import { selectedCorpScoredIceInstallOptions } from "./corp-scored-ice-install-choice";
 import { selectedOnPlayTagRemoval } from "../runner/defense-recovery/on-play-tag-removal";
-import { scoredIceInstallSource } from "../corp/defense/scored-ice-install";
 import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
 import { selectedRunnerOptionalRunChoice } from "../runner/run-window/run-window-optional-choices";
 import { selectedCorpCyberneticDamageTargets } from "./corp-cybernetic-damage-choice";
 import { selectedCorpResourceTrashOptionIdsFromResidentPunishPlan } from "../corp/punish/resource-trash-choice";
 import { corpResourceTrashOperationProfile } from "./corp-canonical-card-facts";
-import {
-  parseCardDefinitionId,
-  validOptionalCardDefinitionIds,
-} from "../card-definition-id-input";
+import { validOptionalCardDefinitionIds } from "../card-definition-id-input";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
   CORP_FORT_RUN_REZ_SUPPORT_KIND,
@@ -154,10 +154,7 @@ import { selectedDefenseRootToHq } from "../corp/defense/root-to-hq";
 import { selectedCorpMaintenancePairStrainRepair } from "../corp/defense/maintenance-pair-strain-repair";
 import { selectedCorpStartSubtypeStrainRepair } from "../corp/defense/start-subtype-strain-repair";
 import { selectedCorpSuccessfulRunIceStrain } from "../corp/defense/successful-run-ice-strain";
-import {
-  corpGripShufflePrefix,
-  selectedCorpSuccessfulRunGripShuffle,
-} from "../corp/defense/successful-run-grip-shuffle";
+import { selectedCorpSuccessfulRunGripShuffle } from "../corp/defense/successful-run-grip-shuffle";
 import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
 import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
@@ -173,10 +170,7 @@ import {
   selectedRunnerDamageReplacement,
 } from "../runner/defense-recovery/grip-damage-replacement";
 import { selectedCorpRdReorderChoice } from "../corp/hand-management/rd-reorder-choice";
-import {
-  selectedCorpScoreBuildChoice,
-  scoreBuildPrefix,
-} from "../corp/hand-management/score-draw-or-install";
+import { selectedCorpScoreBuildChoice } from "../corp/hand-management/score-draw-or-install";
 import {
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_KIND,
   CORP_OPTIONAL_REZ_CHOICE_QUOTE_SCHEMA_VERSION,
@@ -432,8 +426,10 @@ function selectedCorpArchivesToHqOptionIdsFromBoundContinuation(
     choice.kind === "select_cards" &&
     choice.choiceId ===
       `v1922_corp_archives_to_hq_${input.playerView.stateVersion}` &&
-    choice.source ===
-      `v1922.corp_archives_to_hq:${origin.sourceCardInstanceId}:${input.playerView.stateVersion}` &&
+    isBoundChoiceSource(choice.source, "v1922.corp_archives_to_hq", {
+      sourceCardId: origin.sourceCardInstanceId,
+      stateVersion: input.playerView.stateVersion,
+    }) &&
     choice.visibility === "hidden_info_barrier" &&
     choice.stateVersion === input.playerView.stateVersion &&
     choice.minSelections === expectedMinimum &&
@@ -529,7 +525,7 @@ function selectedCorpStartRezOptionIdFromEconomyPlan(
       input.side === "corp" &&
       choice.side === "corp" &&
       choice.kind === "select_option" &&
-      choice.source.startsWith("corp_start.rez:") &&
+      isChoiceSourceOf(choice.source, "corp_start.rez") &&
       choice.stateVersion === input.playerView.stateVersion &&
       portfolio?.stateVersion === input.playerView.stateVersion &&
       moduleState?.kind === "economy" &&
@@ -592,7 +588,7 @@ function selectedCorpStartRezOptionIdFromEconomyPlan(
     input.side === "corp" &&
     choice.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("corp_start.rez:") &&
+    isChoiceSourceOf(choice.source, "corp_start.rez") &&
     choice.stateVersion === input.playerView.stateVersion &&
     portfolio?.stateVersion === input.playerView.stateVersion &&
     moduleState?.kind === "economy" &&
@@ -643,8 +639,9 @@ export function selectedChoicesForDecision(
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
   if (
-    choice.source.startsWith(runnerVirusPurgePreservationPrefix) &&
-    choice.source.endsWith(":pool_only")
+    isChoiceSourceOf(choice.source, "runner_virus_counter_purge_replacement") &&
+    readChoiceBindings(choice.source, "runner_virus_counter_purge_replacement")
+      ?.poolOnly
   ) {
     const ids = selectedRunnerPoolPreservation(input, action);
     if (!ids)
@@ -915,8 +912,8 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "runner" &&
-    choice.source.startsWith("p3_38.search_stack_install:") &&
-    choice.source.includes(":two_reserved_credits:")
+    readChoiceBindings(choice.source, "p3_38.search_stack_install")
+      ?.installCost === "two_reserved_credits"
   ) {
     const coverage = runnerCoverageSearchChoiceBinding(
       input,
@@ -1127,7 +1124,7 @@ export function selectedChoicesForDecision(
     return resolved(["done"], "runner_start_private_inspection_ack");
   if (
     input.side === "runner" &&
-    choice.source.startsWith("runner_license.free_hardware:")
+    isChoiceSourceOf(choice.source, "runner_license.free_hardware")
   ) {
     const installedDeck = input.playerView.own.rig?.find(
       (card) =>
@@ -1177,7 +1174,7 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
-    choice.source.startsWith("runner_license.archives_shuffle:")
+    isChoiceSourceOf(choice.source, "runner_license.archives_shuffle")
   ) {
     const choiceId =
       input.playerView.own.stackOrRdCount <= 2 ? "shuffle" : "decline";
@@ -1185,7 +1182,7 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
-    choice.source.startsWith("runner_license.corp_trash_breakers:")
+    isChoiceSourceOf(choice.source, "runner_license.corp_trash_breakers")
   ) {
     const rig = input.playerView.opponent.rig ?? [];
     const coverage = (id: number) =>
@@ -1239,10 +1236,11 @@ export function selectedChoicesForDecision(
       "corp_license_erase_visible_breaker_coverage",
     );
   }
+  const privateLook = readChoiceBindings(choice.source, "p3_33.private_look");
   if (
     input.side === "corp" &&
-    choice.source.startsWith("p3_33.private_look:corp_operation:") &&
-    choice.source.includes(":runner_grip:") &&
+    privateLook?.reason === "corp_operation" &&
+    privateLook.zone === "runner_grip" &&
     exactCurrentChoiceAction(input, choice) === action &&
     selectableOptions.length === 1 &&
     selectableOptions[0]?.id === "done"
@@ -1250,8 +1248,8 @@ export function selectedChoicesForDecision(
     return resolved(["done"], "corp_private_runner_grip_acknowledged");
   if (
     input.side === "runner" &&
-    choice.source.startsWith("p3_33.private_look:ability:") &&
-    choice.source.includes(":runner_stack:") &&
+    privateLook?.reason === "ability" &&
+    privateLook.zone === "runner_stack" &&
     selectableOptions.length === 1 &&
     selectableOptions[0]?.id === "done"
   )
@@ -1317,7 +1315,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("p3_37.search_stack_to_grip:") &&
+    isChoiceSourceOf(choice.source, "p3_37.search_stack_to_grip") &&
     choice.cardSearchPresentation?.sourceZone === "stack" &&
     (choice.cardSearchPresentation.selectableFilter === "resource" ||
       choice.cardSearchPresentation.selectableFilter === "hardware") &&
@@ -1579,7 +1577,10 @@ export function selectedChoicesForDecision(
       selectedCorpSuccessfulRunIceStrain(input, action, currentPortfolio),
       "resident_corp_successful_run_ice_strain",
     );
-  if (input.side === "corp" && choice.source.startsWith(corpGripShufflePrefix))
+  if (
+    input.side === "corp" &&
+    isChoiceSourceOf(choice.source, "classic.indiscriminate_response_team")
+  )
     return resolved(
       selectedCorpSuccessfulRunGripShuffle(input, action, currentPortfolio),
       "resident_corp_successful_run_grip_shuffle",
@@ -1615,7 +1616,7 @@ export function selectedChoicesForDecision(
       selectedDefenseRezSubtype(input, action, currentPortfolio),
       "resident_corp_rez_subtype",
     );
-  if (input.side === "corp" && choice.source.startsWith("corp_hand_archive."))
+  if (input.side === "corp" && isCorpHandArchiveChoiceSource(choice.source))
     return resolved(
       selectedCorpHandArchiveOptions(input, action, currentPortfolio),
       "resident_corp_hand_archive",
@@ -1640,17 +1641,17 @@ export function selectedChoicesForDecision(
       selectedHqUpgradeChoice(input, action, currentPortfolio),
       "bound_corp_hq_upgrade",
     );
-  if (choice.source.startsWith("printed_subroutine.optional_draw:"))
+  if (isChoiceSourceOf(choice.source, "printed_subroutine.optional_draw"))
     return resolved(
       selectedCorpPrintedDrawChoice(input, action, currentPortfolio),
       "bound_corp_subroutine_draw",
     );
-  if (choice.source.startsWith(scoreBuildPrefix))
+  if (isChoiceSourceOf(choice.source, "scored_agenda.draw_or_install"))
     return resolved(
       selectedCorpScoreBuildChoice(input, action, currentPortfolio),
       "bound_corp_score_build",
     );
-  if (choice.source.startsWith("v1922.corp_rd_arrange_top5:"))
+  if (isChoiceSourceOf(choice.source, "v1922.corp_rd_arrange_top5"))
     return resolved(
       selectedCorpRdReorderChoice(input, action, currentPortfolio),
       "bound_corp_rd_reorder",
@@ -1684,8 +1685,8 @@ export function selectedChoicesForDecision(
     );
   if (
     input.side === "corp" &&
-    (choice.source.startsWith("corp.archives_ice_host_rez") ||
-      choice.source.startsWith("subroutine.corp_burn_hosted_ice:"))
+    (isChoiceSourceOf(choice.source, "corp.archives_ice_host_rez") ||
+      isChoiceSourceOf(choice.source, "subroutine.corp_burn_hosted_ice"))
   )
     return resolved(
       selectedCorpArchivesIceHost(input, action),
@@ -1693,7 +1694,7 @@ export function selectedChoicesForDecision(
     );
   if (
     input.side === "corp" &&
-    choice.source.startsWith("corp.ice_redistribution:")
+    isChoiceSourceOf(choice.source, "corp.ice_redistribution")
   )
     return resolved(
       selectedCorpIceRedistribution(input, action),
@@ -1707,7 +1708,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("corp_start.order:")
+    isChoiceSourceOf(choice.source, "corp_start.order")
   ) {
     const selectedOptionId = selectedCorpStartOfTurnOrderChoiceOptionId(
       input,
@@ -1760,7 +1761,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("broken_ice.virus_counter:")
+    isChoiceSourceOf(choice.source, "broken_ice.virus_counter")
   ) {
     return resolved(
       selectedRunnerBrokenIceVirusCounterOptionIds(
@@ -1792,7 +1793,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("corp_start.rez:")
+    isChoiceSourceOf(choice.source, "corp_start.rez")
   ) {
     return resolved(
       selectedCorpStartRezOptionIdFromEconomyPlan(
@@ -1846,8 +1847,8 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    (choice.source.startsWith("proteus.return_runner_programs:") ||
-      choice.source.startsWith("rip.access_mark:"))
+    (isChoiceSourceOf(choice.source, "proteus.return_runner_programs") ||
+      isChoiceSourceOf(choice.source, "rip.access_mark"))
   ) {
     return resolved(
       selectedCorpAccessProgramTargetOptionIdsFromResidentAmbushPlan(
@@ -1857,7 +1858,7 @@ export function selectedChoicesForDecision(
         selectableOptions,
         currentPortfolio,
       ),
-      choice.source.startsWith("rip.access_mark:")
+      isChoiceSourceOf(choice.source, "rip.access_mark")
         ? "resident_corp_ambush_icebreaker_mark"
         : "resident_corp_ambush_program_bounce",
     );
@@ -1885,7 +1886,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("v1922.corp_archives_to_hq:")
+    isChoiceSourceOf(choice.source, "v1922.corp_archives_to_hq")
   ) {
     return resolved(
       selectedCorpArchivesToHqOptionIdsFromBoundContinuation(
@@ -1901,8 +1902,9 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith(
-      "card_implementation.strategic_planning_group_draw:",
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.strategic_planning_group_draw",
     )
   ) {
     return resolved(
@@ -1918,7 +1920,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("classic.corporate_shuffle_hq_to_rd:")
+    isChoiceSourceOf(choice.source, "classic.corporate_shuffle_hq_to_rd")
   ) {
     return resolved(
       selectedCorpHandCardChoice(
@@ -1975,7 +1977,7 @@ export function selectedChoicesForDecision(
   }
   if (
     choice.kind === "select_cards" &&
-    choice.source.startsWith("runner.checkpoint_memory_cleanup:")
+    isChoiceSourceOf(choice.source, "runner.checkpoint_memory_cleanup")
   ) {
     return resolved(
       dependencies.selectedRunnerMemoryCheckpointTrashOptionIds(
@@ -2002,18 +2004,19 @@ export function selectedChoicesForDecision(
     );
   }
   if (
-    choice.source.startsWith("runner_start.delayed_install:") ||
-    choice.source.startsWith("runner.delayed_install_destination:")
+    isChoiceSourceOf(choice.source, "runner_start.delayed_install") ||
+    isChoiceSourceOf(choice.source, "runner.delayed_install_destination")
   ) {
     const portfolio = currentPortfolio;
     const executor = portfolio?.instances.find(
       (instance) => instance.instanceId === portfolio.executorInstanceId,
     );
     const binding = executor?.moduleState as
-      | ShellTradersDestinationState
-      | ShellTradersStartTurnState
-      | undefined;
-    const startTurn = choice.source.startsWith("runner_start.delayed_install:");
+      ShellTradersDestinationState | ShellTradersStartTurnState | undefined;
+    const startTurn = isChoiceSourceOf(
+      choice.source,
+      "runner_start.delayed_install",
+    );
     const exact =
       binding?.kind === "shell_traders_start_turn"
         ? exactShellTradersStartTurnAction(input, binding)
@@ -2051,7 +2054,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("runner_start.order:")
+    isChoiceSourceOf(choice.source, "runner_start.order")
   ) {
     const selectedOptionId = selectedRunnerStartOfTurnOrderChoiceOptionId(
       input,
@@ -2071,7 +2074,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("runner_run_start.order:")
+    isChoiceSourceOf(choice.source, "runner_run_start.order")
   ) {
     const selectedOptionId = selectedRunnerRunStartOrderChoiceOptionId(
       input,
@@ -2090,7 +2093,7 @@ export function selectedChoicesForDecision(
   }
   if (
     choice.kind === "select_cards" &&
-    choice.source.startsWith("v1912.delayed_install_memory:")
+    isChoiceSourceOf(choice.source, "v1912.delayed_install_memory")
   ) {
     return resolved(
       dependencies.selectedRunnerProgramInstallTrashOptionIds(
@@ -2103,7 +2106,7 @@ export function selectedChoicesForDecision(
   }
   if (
     choice.kind === "select_cards" &&
-    choice.source.startsWith("runner_program_trash_before_install")
+    isChoiceSourceOf(choice.source, "runner_program_trash_before_install")
   ) {
     return resolved(
       selectedRunnerPlanBoundProgramTrashOptionIds(
@@ -2116,10 +2119,14 @@ export function selectedChoicesForDecision(
       "runner_program_trash_before_install",
     );
   }
+  const programInstallMemoryKind = readChoiceBindings(
+    choice.source,
+    "runner.program_install_memory",
+  )?.kind;
   if (
     input.side === "runner" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("runner.program_install_memory:hidden_search:")
+    programInstallMemoryKind === "hidden_search"
   ) {
     return resolved(
       selectedRunnerCoverageBoundProgramInstallMemoryOptionIds(
@@ -2135,8 +2142,9 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith(
-      "card_implementation.pro018_stack_install_run_cleanup:",
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.pro018_stack_install_run_cleanup",
     )
   ) {
     return resolved(
@@ -2154,7 +2162,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("runner.program_install_memory:nonsearch:")
+    programInstallMemoryKind === "nonsearch"
   ) {
     return resolved(
       selectedRunnerEventInstallMemoryOptionIds(
@@ -2170,7 +2178,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("runner.program_install_memory:access:")
+    programInstallMemoryKind === "access"
   ) {
     return resolved(
       selectedRunnerAccessProgramInstallMemoryOptionIds(
@@ -2185,8 +2193,11 @@ export function selectedChoicesForDecision(
   }
   if (
     choice.kind === "select_cards" &&
-    (choice.source.startsWith("p3_56.pass_ice_program_trash") ||
-      choice.source.startsWith("card_implementation.active_ice_program_trash"))
+    (isChoiceSourceOf(choice.source, "p3_56.pass_ice_program_trash") ||
+      isChoiceSourceOf(
+        choice.source,
+        "card_implementation.active_ice_program_trash",
+      ))
   ) {
     return resolved(
       dependencies.selectedRunnerForcedProgramTrashOptionIds(
@@ -2199,7 +2210,10 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("runner.installed_resource_trash_for_credits:")
+    isChoiceSourceOf(
+      choice.source,
+      "runner.installed_resource_trash_for_credits",
+    )
   ) {
     return resolved(
       selectedRunnerInstalledCardLiquidationOptionId(
@@ -2232,7 +2246,10 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     (choice.continuation?.family === "corp_scored_agenda_hq_shuffle" ||
-      choice.source.startsWith("scored_agenda.hq_agenda_shuffle_credits:"))
+      isChoiceSourceOf(
+        choice.source,
+        "scored_agenda.hq_agenda_shuffle_credits",
+      ))
   ) {
     const binding = residentCorpScoredAgendaHqShuffleBinding(
       input,
@@ -2249,7 +2266,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("scored_agenda.subtype_reveal:")
+    isChoiceSourceOf(choice.source, "scored_agenda.subtype_reveal")
   ) {
     return resolved(
       selectedCorpScoredAgendaSubtypeRevealOptionIds(
@@ -2265,7 +2282,10 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("card_implementation.scored_agenda_free_rez:")
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.scored_agenda_free_rez",
+    )
   ) {
     return resolved(
       selectedCorpScoredAgendaFreeRezOptionId(
@@ -2281,7 +2301,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("scored_agenda.score_draw:")
+    isChoiceSourceOf(choice.source, "scored_agenda.score_draw")
   ) {
     return resolved(
       selectedCorpScoreDrawOption(
@@ -2297,8 +2317,9 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith(
-      "card_implementation_primitive.select_rezzed_ice_mark_modifier:",
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation_primitive.select_rezzed_ice_mark_modifier",
     )
   ) {
     return resolved(
@@ -2315,7 +2336,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("scored_agenda.start_draw_choice:")
+    isChoiceSourceOf(choice.source, "scored_agenda.start_draw_choice")
   ) {
     return resolved(
       [
@@ -2357,7 +2378,7 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
-    choice.source.startsWith("corp.start_of_run_self_ice_move:")
+    isChoiceSourceOf(choice.source, "corp.start_of_run_self_ice_move")
   ) {
     const moves = selectableOptions.filter((o) =>
       o.id.startsWith("ice_self_move_"),
@@ -2382,7 +2403,7 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
-    choice.source.startsWith("corp.start_of_run_redirect:")
+    isChoiceSourceOf(choice.source, "corp.start_of_run_redirect")
   ) {
     const executor = currentPortfolio?.instances.find(
       (instance) =>
@@ -2406,7 +2427,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("card_implementation.classic_deflector:")
+    isChoiceSourceOf(choice.source, "card_implementation.classic_deflector")
   ) {
     return resolved(
       selectedCorpClassicDeflectorOptionId(
@@ -2422,8 +2443,9 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith(
-      "card_implementation.agenda_purge_install_targets:",
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.agenda_purge_install_targets",
     )
   ) {
     return resolved(
@@ -2455,7 +2477,10 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
-    choice.source.startsWith("subroutine.installed_breaker_strength_counter:")
+    isChoiceSourceOf(
+      choice.source,
+      "subroutine.installed_breaker_strength_counter",
+    )
   ) {
     return resolved(
       selectedCorpInstalledBreakerCounterOptions(
@@ -2471,7 +2496,10 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("card_implementation.trash_installed_program:")
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.trash_installed_program",
+    )
   ) {
     const selected = selectedCorpProgramTrashChoiceOptionIds(
       input,
@@ -2485,7 +2513,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
-    choice.source.startsWith("trace_success.hardware_wrecker:")
+    isChoiceSourceOf(choice.source, "trace_success.hardware_wrecker")
   ) {
     return resolved(
       selectedCorpTraceHardwareTrashChoiceOptionIds(
@@ -2498,7 +2526,13 @@ export function selectedChoicesForDecision(
       "corp_trace_hardware_trash_subroutine",
     );
   }
-  if (input.side === "corp" && choice.source.startsWith(scoredIceInstallSource))
+  if (
+    input.side === "corp" &&
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.score_install_hq_ice_on_distinct_forts",
+    )
+  )
     return resolved(
       selectedCorpScoredIceInstallOptions(
         input,
@@ -2645,7 +2679,7 @@ export function selectedChoicesForDecision(
       boundRunnerBadPublicityResponse(input, action, currentPortfolio),
       "corp_runner_bad_publicity_response",
     );
-  if (input.side === "corp" && choice.source.startsWith("v199.aardvark:"))
+  if (input.side === "corp" && isChoiceSourceOf(choice.source, "v199.aardvark"))
     return resolved(
       boundCorpAardvarkInterceptionOption(input, action, choice, currentPortfolio),
       "corp_aardvark_interception",
@@ -2737,8 +2771,9 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith(
-      "card_implementation.corp_choice_rez_or_trash_ice_decision:",
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.corp_choice_rez_or_trash_ice_decision",
     )
   ) {
     const selected = selectedCorpRezOrTrashIceOptionId(
@@ -2806,8 +2841,8 @@ export function selectedChoicesForDecision(
   }
   if (
     choice.kind === "select_cards" &&
-    (choice.source.startsWith("v1917.corp_hq_agenda_reveal:") ||
-      choice.source.startsWith("p3_36.show_hq_agendas_for_credits:"))
+    (isChoiceSourceOf(choice.source, "v1917.corp_hq_agenda_reveal") ||
+      isChoiceSourceOf(choice.source, "p3_36.show_hq_agendas_for_credits"))
   ) {
     return resolved(
       selectableOptions
@@ -2816,7 +2851,7 @@ export function selectedChoicesForDecision(
       "corp_hq_agenda_reveal_for_credits",
     );
   }
-  if (choice.source.startsWith("p3_35.access_payment")) {
+  if (isChoiceSourceOf(choice.source, "p3_35.access_payment")) {
     return resolved(
       selectedCorpAccessPaymentOptionsFromAmbushPlan(
         input,
@@ -2967,8 +3002,7 @@ export function selectedChoicesForDecision(
     }
   }
   if (
-    choice.source.startsWith("v1921.playful_ai") ||
-    choice.source.startsWith("card_implementation.random_dice_split:")
+    isChoiceSourceOf(choice.source, "card_implementation.random_dice_split")
   ) {
     const selectedOptionId = selectedPlayfulAiChoiceOptionId(selectableOptions);
     return resolved(
@@ -2976,7 +3010,10 @@ export function selectedChoicesForDecision(
       "playful_ai",
     );
   }
-  if (input.side === "corp" && choice.source.startsWith("trace_start_boost:"))
+  if (
+    input.side === "corp" &&
+    isChoiceSourceOf(choice.source, "trace_start_boost")
+  )
     return resolved(
       selectedDefenseTraceBoost(input, action, currentPortfolio),
       "resident_corp_trace_boost",
@@ -2984,7 +3021,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("trace_start_reaction:")
+    isChoiceSourceOf(choice.source, "trace_start_reaction")
   ) {
     return resolved(
       selectedRunnerTraceStartFailureOptionId(
@@ -3000,7 +3037,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("trace_base_link:")
+    isChoiceSourceOf(choice.source, "trace_base_link")
   ) {
     const dieChoice = traceBaseLinkDieSelection(input);
     if (dieChoice)
@@ -3019,7 +3056,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("trace_success_cancel:")
+    isChoiceSourceOf(choice.source, "trace_success_cancel")
   ) {
     return resolved(
       selectedRunnerTraceSuccessCancelOptionId(
@@ -3032,7 +3069,7 @@ export function selectedChoicesForDecision(
       "resident_runner_trace_success_cancel",
     );
   }
-  if (choice.source.startsWith("trace_post_bid_link")) {
+  if (isChoiceSourceOf(choice.source, "trace_post_bid_link")) {
     const selectedOptionId = selectedPostBidLinkChoiceOptionId(
       choice,
       latestTraceContext(input),
@@ -3045,13 +3082,16 @@ export function selectedChoicesForDecision(
       );
     return resolved([selectedOptionId], "post_bid_link");
   }
-  if (choice.source.endsWith(":corp_payment")) {
+  if (readChoiceBindings(choice.source, "trace")?.corpPayment) {
     const payment = choice.traceCorpPayment;
     const trace = input.playerView.trace;
     if (
       input.side !== "corp" ||
       trace?.phase !== "corp_bid" ||
-      choice.source !== `trace:${trace.traceId}:corp_payment` ||
+      !isBoundChoiceSource(choice.source, "trace", {
+        traceId: trace.traceId,
+        corpPayment: true,
+      }) ||
       !payment
     ) {
       throw unresolvedChoiceFailure(
@@ -3096,7 +3136,7 @@ export function selectedChoicesForDecision(
       selectedOptionAmounts,
     };
   }
-  if (choice.source.startsWith("trace_runner_bid_payment:")) {
+  if (isChoiceSourceOf(choice.source, "trace_runner_bid_payment")) {
     const selectedOptionId = choice.options
       .flatMap((option) =>
         Number.isSafeInteger(option.value)
@@ -3116,7 +3156,7 @@ export function selectedChoicesForDecision(
     }
     return resolved([selectedOptionId], "runner_trace_payment_source");
   }
-  if (choice.source.startsWith("runner_draw.draw_tax:")) {
+  if (isChoiceSourceOf(choice.source, "runner_draw.draw_tax")) {
     const selectedOptionId =
       selectableOptions.find((option) => option.id === "pay_credit")?.id ??
       selectableOptions.find((option) => option.id === "take_tag")?.id;
@@ -3142,7 +3182,7 @@ export function selectedChoicesForDecision(
       ],
       "corp_automatic_tag_avoidance_counterpayment",
     );
-  if (choice.source.startsWith("runner_draw.draw_tax_rez:")) {
+  if (isChoiceSourceOf(choice.source, "runner_draw.draw_tax_rez")) {
     const selectedOptionId =
       selectableOptions.find((option) => option.id.startsWith("rez_"))?.id ??
       selectableOptions.find((option) => option.id === "pass")?.id;
@@ -3161,7 +3201,7 @@ export function selectedChoicesForDecision(
     return resolved(optionalRunChoice, "bound_runner_optional_run_choice");
   if (
     input.side === "runner" &&
-    choice.source.startsWith("successful_run.credit_loss_spend:")
+    isChoiceSourceOf(choice.source, "successful_run.credit_loss_spend")
   ) {
     const selectedOptionId = selectedCreditLossSpendOptionId(
       input,
@@ -3218,7 +3258,7 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    choice.source.startsWith("damage_replacement:")
+    isChoiceSourceOf(choice.source, "damage_replacement")
   ) {
     return resolved(
       [
@@ -3264,8 +3304,10 @@ function selectedCorpDamageReplacementChoiceOptionId(
   choice: PendingChoice,
   selectableOptions: PendingChoiceOptions,
 ): string {
-  const sourceMatch = /^damage_replacement:([^:]+):(.+)$/.exec(choice.source);
-  const sourceCardId = sourceMatch?.[1];
+  const sourceCardId = readCompleteChoiceBindings(
+    choice.source,
+    "damage_replacement",
+  )?.sourceCardId;
   const sourceCard = sourceCardId
     ? input.playerView.own.scoreArea.find(
         (card) =>
@@ -3299,8 +3341,6 @@ function selectedCorpDamageReplacementChoiceOptionId(
   const exactBinding =
     input.side === "corp" &&
     sourceCard !== undefined &&
-    sourceMatch?.[2] !== undefined &&
-    sourceMatch[2].length > 0 &&
     choice.side === "corp" &&
     choice.kind === "select_option" &&
     choice.visibility === "public" &&
@@ -3339,12 +3379,12 @@ function selectedRunnerPlanBoundProgramTrashOptionIds(
   selectableOptions: PendingChoiceOptions,
   portfolio: ResidentPlanPortfolio | undefined,
 ): string[] {
-  const sourceMatch =
-    /^runner_program_trash_before_install:([^:\s]+):([0-9]+)(?::payment=ids=[^:\s;]*;amounts=[^:\s]*)?(?::valu_pak)?$/.exec(
-      choice.source,
-    );
-  const sourceCardInstanceId = sourceMatch?.[1];
-  const originStateVersion = Number(sourceMatch?.[2]);
+  const sourceBinding = readCompleteChoiceBindings(
+    choice.source,
+    "runner_program_trash_before_install",
+  );
+  const sourceCardInstanceId = sourceBinding?.sourceCardId;
+  const originStateVersion = sourceBinding?.stateVersion;
   const choiceContinuation = choice.continuation;
   const origin = portfolio?.selectedActionOrigin;
   const bound =
@@ -3400,7 +3440,6 @@ function selectedRunnerPlanBoundProgramTrashOptionIds(
     choice.side === "runner" &&
     choice.stateVersion === input.playerView.stateVersion &&
     sourceCardInstanceId !== undefined &&
-    Number.isInteger(originStateVersion) &&
     originStateVersion === input.playerView.stateVersion &&
     choiceContinuation?.family === "runner_program_trash_before_install" &&
     choiceContinuation.originActionId === origin?.selectedActionId &&
@@ -3490,9 +3529,10 @@ function selectedRunnerCoverageBoundProgramInstallMemoryOptionIds(
   } = continuation;
   const delayedSearch =
     continuation.kind === "nonsearch" &&
-    originalChoiceSource.startsWith(
-      "card_implementation.pro018_stack_install_run_cleanup:",
-    ) === true;
+    isChoiceSourceOf(
+      originalChoiceSource,
+      "card_implementation.pro018_stack_install_run_cleanup",
+    );
   const originalSourceBinding = originalChoiceSource
     ? runnerHiddenSearchProgramInstallSourceBinding(originalChoiceSource)
     : undefined;
@@ -3695,30 +3735,19 @@ function runnerHiddenSearchProgramInstallSourceBinding(source: string):
       selectedAtStateVersion: number;
     }
   | undefined {
-  const stackOrTrash =
-    /^p3_38\.stack_or_trash_program_install:([^:]+):([^:]+):(stack|heap):([0-9]+)$/.exec(
-      source,
-    );
-  if (stackOrTrash) {
-    const sourceDefinitionId = parseCardDefinitionId(stackOrTrash[2]!);
-    if (sourceDefinitionId === undefined) return undefined;
-    return {
-      sourceCardInstanceId: stackOrTrash[1]!,
-      sourceDefinitionId,
-      selectedAtStateVersion: Number(stackOrTrash[4]),
-    };
-  }
-  const directStack =
-    /^p3_38\.search_stack_install:([^:]+):([^:]+):program:(normal|free):(shuffle|no_shuffle):([0-9]+)$/.exec(
-      source,
-    );
-  if (!directStack) return undefined;
-  const sourceDefinitionId = parseCardDefinitionId(directStack[2]!);
-  if (sourceDefinitionId === undefined) return undefined;
+  const directStack = readCompleteChoiceBindings(
+    source,
+    "p3_38.search_stack_install",
+  );
+  if (directStack?.installCost === "two_reserved_credits") return undefined;
+  const binding =
+    directStack ??
+    readCompleteChoiceBindings(source, "p3_38.stack_or_trash_program_install");
+  if (binding?.sourceCardId === undefined) return undefined;
   return {
-    sourceCardInstanceId: directStack[1]!,
-    sourceDefinitionId,
-    selectedAtStateVersion: Number(directStack[5]),
+    sourceCardInstanceId: binding.sourceCardId,
+    sourceDefinitionId: binding.sourceDefinitionId,
+    selectedAtStateVersion: binding.stateVersion,
   };
 }
 
@@ -4119,13 +4148,13 @@ function selectedRunnerInstalledCardLiquidationOptionId(
   selectableOptions: PendingChoiceOptions,
   portfolio: ResidentPlanPortfolio | undefined,
 ): string[] {
-  const sourceMatch =
-    /^runner\.installed_resource_trash_for_credits:([^:]+):([0-9]+):([0-9]+)$/.exec(
-      choice.source,
-    );
-  const sourceResourceInstanceId = sourceMatch?.[1];
-  const gainCredits = Number(sourceMatch?.[2]);
-  const sourceStateVersion = Number(sourceMatch?.[3]);
+  const sourceBinding = readCompleteChoiceBindings(
+    choice.source,
+    "runner.installed_resource_trash_for_credits",
+  );
+  const sourceResourceInstanceId = sourceBinding?.sourceCardId;
+  const gainCredits = sourceBinding?.creditGain;
+  const sourceStateVersion = sourceBinding?.stateVersion;
   const sourceResource = (input.playerView.own.rig ?? []).find(
     (card) =>
       card.instanceId === sourceResourceInstanceId &&
@@ -4193,6 +4222,7 @@ function selectedRunnerInstalledCardLiquidationOptionId(
   const selectsCard = typeof signal?.selectedCardInstanceId === "string";
   const exactPlanBinding =
     exactChoiceAndAction &&
+    gainCredits !== undefined &&
     portfolio?.side === "runner" &&
     portfolio.stateVersion === input.playerView.stateVersion &&
     executor !== undefined &&
@@ -4484,13 +4514,9 @@ function choiceNumericValue(
 }
 
 function isHqToNewRemoteOptionalRezChoice(choice: PendingChoice): boolean {
-  return (
-    choice.source.startsWith(
-      "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez.rez:",
-    ) ||
-    choice.source.startsWith(
-      "card_implementation.hq_to_new_remote_install_rez.rez:",
-    )
+  return isChoiceSourceOf(
+    choice.source,
+    "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez.rez",
   );
 }
 
@@ -4662,11 +4688,13 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
 
 function isHqToNewRemoteInstallRezChoice(choice: PendingChoice): boolean {
   return (
-    choice.source.startsWith(
-      "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez:",
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez",
     ) ||
-    choice.source.startsWith(
-      "card_implementation.hq_to_new_remote_install_rez:",
+    isChoiceSourceOf(
+      choice.source,
+      "card_implementation.hq_to_new_remote_install_rez",
     )
   );
 }

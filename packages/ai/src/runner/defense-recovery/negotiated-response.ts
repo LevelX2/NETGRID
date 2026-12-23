@@ -2,6 +2,7 @@ import {
   CARD_VIRUS_COUNTER_TYPES,
   type AiDecisionInput,
   type LegalAction,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -86,7 +87,12 @@ export function runnerNegotiatedResponse(
     throw Error("negotiated_runner_response_unbound");
   const rule = negotiatedRule(f.definitionId);
   if (rule?.transfer === "initiator_scored_points_to_responder") {
-    if (!f.choice.source.endsWith(".amount"))
+    if (
+      !isChoiceSourceOf(
+        f.choice.source,
+        "card_effect.negotiated_exchange.amount",
+      )
+    )
       throw Error("negotiated_runner_scored_offer_unowned");
     const safePoint =
       input.playerView.opponent.agendaPoints + 1 <
@@ -104,7 +110,12 @@ export function runnerNegotiatedResponse(
     );
   }
   if (rule?.transfer === "counterparty_credits_to_initiator") {
-    if (f.choice.source.endsWith(".amount")) {
+    if (
+      isChoiceSourceOf(
+        f.choice.source,
+        "card_effect.negotiated_exchange.amount",
+      )
+    ) {
       const offer = Math.min(input.playerView.opponent.credits, 2);
       return bindNegotiatedOption(
         f,
@@ -113,7 +124,10 @@ export function runnerNegotiatedResponse(
     }
     if (
       rule.consideration === "remove_bound_corp_virus_counters" &&
-      f.choice.source.endsWith(".targets")
+      isChoiceSourceOf(
+        f.choice.source,
+        "card_effect.negotiated_exchange.targets",
+      )
     ) {
       const lowCost = f.choice.options
         .filter((item) => (item.metadata?.amount ?? 0) === 0)
@@ -123,7 +137,12 @@ export function runnerNegotiatedResponse(
     }
     throw Error("negotiated_runner_offer_unowned");
   }
-  if (!f.choice.source.endsWith(".response"))
+  if (
+    !isChoiceSourceOf(
+      f.choice.source,
+      "card_effect.negotiated_exchange.response",
+    )
+  )
     throw Error("negotiated_runner_response_unbound");
   const accept = f.choice.options.find((item) => item.value === "accept");
   const decline = f.choice.options.find((item) => item.value === "decline");

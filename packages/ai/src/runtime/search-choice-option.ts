@@ -1,5 +1,5 @@
 import type { CardDefinitionId } from "@netgrid/shared";
-import { type AiDecisionInput } from "@netgrid/shared";
+import { type AiDecisionInput, isChoiceSourceOf } from "@netgrid/shared";
 
 import { matchingBreakerRoleNeedles } from "./breaker-role-match";
 import { boundedSelectionCount } from "./choice-option";
@@ -130,10 +130,14 @@ function choiceSourceHasSearchToken(source: string | undefined): boolean {
 
 function isTakeOneArrangeRestChoice(choice: PendingChoice): boolean {
   return (
-    choice.source.startsWith(
+    isChoiceSourceOf(
+      choice.source,
       "v1922.runner_stack_top5_choose_one_arrange_rest",
     ) ||
-    choice.source.startsWith("p3_37.runner_stack_top5_choose_one_arrange_rest")
+    isChoiceSourceOf(
+      choice.source,
+      "p3_37.runner_stack_top5_choose_one_arrange_rest",
+    )
   );
 }
 

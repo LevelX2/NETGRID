@@ -1,4 +1,8 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  readChoiceBindings,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { RunnerRunWindowSignal } from "../../plans/runner-tactical-plan-contracts";
 import type { ActiveRunnerRunRoot } from "../../plans/runner-run-origin-contract";
@@ -131,9 +135,10 @@ export function maintenancePreventionRunWindow(
       ? { runId: run.runId, priorChoiceId: previousToll.choiceId }
       : undefined;
   const windowKey = isPaidTrashPreventionChoice(input)
-    ? q.choice.source.startsWith("v120.event_modification.trash_targets:")
-      ? q.choice.source.split(":")[1]
-      : q.choice.choiceId.replace("v120_choice_", "")
+    ? (readChoiceBindings(
+        q.choice.source,
+        "v120.event_modification.trash_targets",
+      )?.windowId ?? q.choice.choiceId.replace("v120_choice_", ""))
     : q.choice.choiceId;
   const windowId = `maintenance-prevention:${windowKey}`,
     leaf = planInstanceIdForProposal({

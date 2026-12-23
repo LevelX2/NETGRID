@@ -13,6 +13,8 @@ import {
   isRunnerPaymentWindowId,
   type AiDecisionInput,
   type LegalAction,
+  isChoiceSourceOf,
+  isBoundChoiceSource,
 } from "@netgrid/shared";
 import type {
   EngineWindowResolution,
@@ -45,7 +47,7 @@ function family(input: AiDecisionInput) {
   if (
     choice?.side === "runner" &&
     (choice.source === "card_implementation.runner_installed_multi_trash" ||
-      choice.source.startsWith("subroutine.runner_selected_trash:"))
+      isChoiceSourceOf(choice.source, "subroutine.runner_selected_trash"))
   )
     return "installed_trash" as const;
   if (
@@ -60,11 +62,14 @@ function family(input: AiDecisionInput) {
   if (choice?.source === "successful_run.tag_toll") return "tag_toll" as const;
   if (choice?.source === "successful_run.tags_for_credits")
     return "tag_credit" as const;
-  if (choice?.source.startsWith("pre_access.top_rd_reorder:"))
+  if (isChoiceSourceOf(choice?.source, "pre_access.top_rd_reorder"))
     return "rd_cut" as const;
-  if (choice?.source.startsWith("pre_access.top_rd_reorder_prefix:"))
+  if (isChoiceSourceOf(choice?.source, "pre_access.top_rd_reorder_prefix"))
     return "rd_reorder" as const;
-  return choice?.source.startsWith("successful_run.credit_gain_replacement:")
+  return isChoiceSourceOf(
+    choice?.source,
+    "successful_run.credit_gain_replacement",
+  )
     ? ("credit_gain" as const)
     : undefined;
 }
@@ -79,10 +84,12 @@ export function runnerBlindRdCut(
 ) {
   const v = input.playerView,
     run = v.run;
-  const source = v.own.rig?.find(
-    (c) =>
-      choice.source ===
-      `pre_access.top_rd_reorder:${run?.runId}:${c.instanceId}:${v.stateVersion}`,
+  const source = v.own.rig?.find((c) =>
+    isBoundChoiceSource(choice.source, "pre_access.top_rd_reorder", {
+      runId: run?.runId,
+      sourceCardId: c.instanceId,
+      stateVersion: v.stateVersion,
+    }),
   );
   const hooks =
     source?.definitionId === undefined
@@ -344,8 +351,11 @@ export function bindRunnerOptionalRunChoice(
         "The optional credit amount must match the current canonical initiating run source.",
       );
     if (
-      choice.source !==
-        `successful_run.credit_gain_replacement:${run.runId}:${input.playerView.stateVersion}` ||
+      !isBoundChoiceSource(
+        choice.source,
+        "successful_run.credit_gain_replacement",
+        { runId: run.runId, stateVersion: input.playerView.stateVersion },
+      ) ||
       !run.successful ||
       run.phase !== "access" ||
       choice.options.length !== 2 ||

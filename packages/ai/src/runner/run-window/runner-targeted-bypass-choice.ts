@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, readCompleteChoiceBindings } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -15,18 +16,27 @@ type PendingChoice = NonNullable<
 type PendingChoiceOptions = PendingChoice["options"];
 
 const TARGETED_BYPASS_HIDE_CHOICE_SOURCE =
-  "hidden_zone.secret_spend_guess_then_targeted_bypass_run.hide:";
+  "hidden_zone.secret_spend_guess_then_targeted_bypass_run.hide";
 const TARGETED_BYPASS_TARGET_CHOICE_SOURCE =
-  "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target:";
+  "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target";
+type TargetedBypassChoiceKind =
+  | typeof TARGETED_BYPASS_HIDE_CHOICE_SOURCE
+  | typeof TARGETED_BYPASS_TARGET_CHOICE_SOURCE;
 
 export function isRunnerTargetedBypassHideChoice(
   choice: PendingChoice,
 ): boolean {
-  return choice.source.startsWith(TARGETED_BYPASS_HIDE_CHOICE_SOURCE);
+  return isChoiceSourceOf(
+    choice.source,
+    "hidden_zone.secret_spend_guess_then_targeted_bypass_run.hide",
+  );
 }
 
 export function isRunnerTargetedBypassChoice(choice: PendingChoice): boolean {
-  return choice.source.startsWith(TARGETED_BYPASS_TARGET_CHOICE_SOURCE);
+  return isChoiceSourceOf(
+    choice.source,
+    "hidden_zone.secret_spend_guess_then_targeted_bypass_run.target",
+  );
 }
 
 export function selectedRunnerTargetedBypassHideChoiceOptionId(
@@ -41,7 +51,7 @@ export function selectedRunnerTargetedBypassHideChoiceOptionId(
     action,
     choice,
     portfolio,
-    sourcePrefix: TARGETED_BYPASS_HIDE_CHOICE_SOURCE,
+    sourceKind: TARGETED_BYPASS_HIDE_CHOICE_SOURCE,
     expectedChoiceKind: "bid_amount",
     stateVersionOffset: 1,
   });
@@ -74,7 +84,7 @@ export function selectedRunnerTargetedBypassChoiceOptionId(
     action,
     choice,
     portfolio,
-    sourcePrefix: TARGETED_BYPASS_TARGET_CHOICE_SOURCE,
+    sourceKind: TARGETED_BYPASS_TARGET_CHOICE_SOURCE,
     expectedChoiceKind: "select_cards",
     stateVersionOffset: 3,
   });
@@ -105,7 +115,7 @@ function targetedBypassContinuation(params: {
   input: AiDecisionInput;
   action: LegalAction;
   choice: PendingChoice;
-  sourcePrefix: string;
+  sourceKind: TargetedBypassChoiceKind;
   expectedChoiceKind: PendingChoice["kind"];
   stateVersionOffset: number;
   portfolio: ResidentPlanPortfolio | undefined;
@@ -114,7 +124,7 @@ function targetedBypassContinuation(params: {
   executor: ResidentPlanPortfolio["instances"][number];
 } {
   const { input, action, choice } = params;
-  const source = targetedBypassChoiceSource(choice, params.sourcePrefix);
+  const source = targetedBypassChoiceSource(choice, params.sourceKind);
   const portfolio = params.portfolio;
   const ownerCandidates =
     portfolio?.instances.filter((instance) => {
@@ -286,28 +296,20 @@ function targetedBypassPaymentSupportOffset(
 
 function targetedBypassChoiceSource(
   choice: PendingChoice,
-  sourcePrefix: string,
+  sourceKind: TargetedBypassChoiceKind,
 ):
   | {
       sourceCardInstanceId: string;
       choiceStateVersion: number;
     }
   | undefined {
-  if (!choice.source.startsWith(sourcePrefix)) return undefined;
-  const suffix = choice.source.slice(sourcePrefix.length);
-  const separator = suffix.lastIndexOf(":");
-  if (separator <= 0) return undefined;
-  const sourceCardInstanceId = suffix.slice(0, separator);
-  const version = suffix.slice(separator + 1);
-  const choiceStateVersion = Number(version);
-  if (
-    sourceCardInstanceId.length === 0 ||
-    !/^(0|[1-9][0-9]*)$/.test(version) ||
-    !Number.isSafeInteger(choiceStateVersion)
-  ) {
-    return undefined;
-  }
-  return { sourceCardInstanceId, choiceStateVersion };
+  const binding = readCompleteChoiceBindings(choice.source, sourceKind);
+  return (
+    binding && {
+      sourceCardInstanceId: binding.sourceCardId,
+      choiceStateVersion: binding.stateVersion,
+    }
+  );
 }
 
 function targetedBypassChoiceFailure(

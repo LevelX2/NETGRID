@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import {
   runnerInstalledCardLiquidationCandidate,
   runnerInstalledCardCostExclusion,
@@ -305,13 +306,15 @@ function installedCardLiquidationChoiceCandidates(
     choice.maxSelections !== 1 ||
     choice.choiceId !== signal.choiceId ||
     signal.sourceStateVersion !== input.playerView.stateVersion ||
-    choice.source !==
-      [
-        "runner.installed_resource_trash_for_credits",
-        signal.sourceResourceInstanceId,
-        signal.quote.gainCredits,
-        signal.sourceStateVersion,
-      ].join(":") ||
+    !isBoundChoiceSource(
+      choice.source,
+      "runner.installed_resource_trash_for_credits",
+      {
+        sourceCardId: signal.sourceResourceInstanceId,
+        creditGain: signal.quote.gainCredits,
+        stateVersion: signal.sourceStateVersion,
+      },
+    ) ||
     !Number.isSafeInteger(signal.quote.gainCredits) ||
     signal.quote.gainCredits <= 0 ||
     !Number.isFinite(signal.quote.retainedCardValue) ||

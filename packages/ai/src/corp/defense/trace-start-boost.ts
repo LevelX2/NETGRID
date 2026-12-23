@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -10,7 +11,10 @@ import {
 
 function facts(input: AiDecisionInput) {
   const { trace, pendingChoice: choice } = input.playerView;
-  if (input.side !== "corp" || !choice?.source.startsWith("trace_start_boost:"))
+  if (
+    input.side !== "corp" ||
+    !isChoiceSourceOf(choice?.source, "trace_start_boost")
+  )
     return;
   const q = currentCorpTraceStartBoostQuote(
       input.playerView,

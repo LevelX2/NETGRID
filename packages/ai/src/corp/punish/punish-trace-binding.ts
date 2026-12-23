@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import type { CorpPunishCampaignSignal } from "./punish-types";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { PlanExecutionOrigin } from "../../plans/plan-continuation";
@@ -94,7 +95,7 @@ export function boundCorpPunishTraceChoices(
     trace.sourceCardInstanceId !== binding.sourceCardInstanceId ||
     trace.sourceDefinitionId !== binding.sourceDefinitionId ||
     choice?.kind !== "bid_amount" ||
-    choice.source !== `trace:${trace.traceId}` ||
+    !isBoundChoiceSource(choice.source, "trace", { traceId: trace.traceId }) ||
     choice.minSelections !== 1 ||
     choice.maxSelections !== 1
   ) {

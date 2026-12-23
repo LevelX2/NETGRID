@@ -9,7 +9,7 @@ import { actionMatchesCurrentDecision } from "../../actions/current-legal-action
 import { preferConcealedAccessEffect } from "./concealed-access-effect";
 import { corpStartIncomeProfile } from "./start-income-profile";
 import { corpUnsuccessfulRunIncomeProfile } from "./unsuccessful-run-income";
-import { isRemoteServerId } from "@netgrid/shared";
+import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
 import { exactBasicLiquidCreditCandidate } from "../../actions/action-candidate-facts";
 import { assessCorpSpendAgainstScoreFundingMilestones } from "../score/corp-score-funding";
 import { corpFundedCentralProtectionReserve } from "../defense/corp-server-protection-reserve";
@@ -290,7 +290,7 @@ export function corpEconomyDevelopmentCampaigns(
       phase === "rez" &&
       startRezChoice?.side === "corp" &&
       startRezChoice.kind === "select_option" &&
-      startRezChoice.source.startsWith("corp_start.rez:") &&
+      isChoiceSourceOf(startRezChoice.source, "corp_start.rez") &&
       startRezChoice.stateVersion === input.playerView.stateVersion
         ? startRezChoice.options.find(
             (option) =>
@@ -1005,7 +1005,7 @@ export function corpEconomyDevelopmentCampaigns(
     !admittedStartRezCampaign &&
     pendingStartRezChoice?.side === "corp" &&
     pendingStartRezChoice.kind === "select_option" &&
-    pendingStartRezChoice.source.startsWith("corp_start.rez:") &&
+    isChoiceSourceOf(pendingStartRezChoice.source, "corp_start.rez") &&
     pendingStartRezChoice.stateVersion === input.playerView.stateVersion
   ) {
     const passOption = pendingStartRezChoice.options.find(

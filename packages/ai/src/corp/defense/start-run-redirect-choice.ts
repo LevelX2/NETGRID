@@ -6,6 +6,7 @@ import {
   isRunId,
   type AiDecisionInput,
   type LegalAction,
+  isBoundChoiceSource,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -118,8 +119,10 @@ export function corpStartRunRedirectDefenseChoiceSignal(
     !run ||
     !isRunId(run.runId) ||
     !choice ||
-    choice.source !==
-      `corp.start_of_run_redirect:${run.runId}:${run.attackedServerId}` ||
+    !isBoundChoiceSource(choice.source, "corp.start_of_run_redirect", {
+      runId: run.runId,
+      serverId: run.attackedServerId,
+    }) ||
     choice.side !== "corp" ||
     choice.visibility !== "public" ||
     choice.kind !== "select_option" ||
@@ -297,8 +300,10 @@ function boundStartRunRedirectOption(
     !run ||
     run.runId !== resolution.runId ||
     run.attackedServerId !== resolution.originalServerId ||
-    choice.source !==
-      `corp.start_of_run_redirect:${run.runId}:${run.attackedServerId}` ||
+    !isBoundChoiceSource(choice.source, "corp.start_of_run_redirect", {
+      runId: run.runId,
+      serverId: run.attackedServerId,
+    }) ||
     choice.choiceId !== resolution.choiceId ||
     choice.stateVersion !== resolution.sourceStateVersion ||
     choice.stateVersion !== input.playerView.stateVersion ||

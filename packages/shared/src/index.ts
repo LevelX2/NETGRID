@@ -9,6 +9,7 @@ export {
 } from "./choice-source";
 export {
   bindChoiceSource,
+  isBoundChoiceSource,
   readChoiceBindings,
   readCompleteChoiceBindings,
   type ChoiceBindingKey,

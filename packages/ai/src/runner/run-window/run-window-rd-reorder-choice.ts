@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -19,7 +20,8 @@ export function runnerRdReorderWindow(
   previous: ResidentPlanPortfolio | undefined,
 ): RunnerRunWindowSignal | undefined {
   const choice = input.playerView.pendingChoice;
-  if (!choice?.source.startsWith("pre_access.top_rd_reorder_prefix:")) return;
+  if (!isChoiceSourceOf(choice?.source, "pre_access.top_rd_reorder_prefix"))
+    return;
   const action = exactCurrentChoiceAction(input, choice);
   if (!action) throw Error("private_rd_order_action_missing");
   const options = runnerRdReorderOptions(input, action);

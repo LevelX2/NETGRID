@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -16,7 +17,7 @@ function facts(input: AiDecisionInput, action: LegalAction) {
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    !choice?.source.startsWith("printed_subroutine.optional_draw:") ||
+    !isChoiceSourceOf(choice?.source, "printed_subroutine.optional_draw") ||
     choice.side !== "corp" ||
     choice.stateVersion !== input.playerView.stateVersion ||
     exactCurrentChoiceAction(input, choice) !== action ||
@@ -68,7 +69,7 @@ export function corpPrintedDrawChoiceSignal(
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    !choice?.source.startsWith("printed_subroutine.optional_draw:")
+    !isChoiceSourceOf(choice?.source, "printed_subroutine.optional_draw")
   )
     return;
   const action = exactCurrentChoiceAction(input, choice);

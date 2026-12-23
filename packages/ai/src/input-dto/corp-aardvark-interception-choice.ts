@@ -3,6 +3,7 @@ import {
   isRunId,
   type PlayerView,
   type VisibleChoiceOption,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import type { ChoiceContext } from "./choice-context";
 import { isNonEmptyString, isNonNegativeSafeInteger } from "./values";
@@ -30,12 +31,12 @@ export function sanitizeCorpAardvarkInterceptionQuote(
     payableWithCredits,
     interruptsStopBreak,
   } = quote;
-  const [, boundSource, boundBreaker, boundIce] = choice.source.split(":");
+  const binding = readChoiceBindings(choice.source, "v199.aardvark");
   if (
     playerViewSide !== "corp" ||
     choice.side !== "corp" ||
     choice.visibility !== "private_to_side" ||
-    !choice.source.startsWith("v199.aardvark:") ||
+    !binding ||
     option.id !== "rez_trash_worm" ||
     choiceId !== choice.choiceId ||
     stateVersion !== choice.stateVersion ||
@@ -45,9 +46,9 @@ export function sanitizeCorpAardvarkInterceptionQuote(
     run.phase !== "encounter_ice" ||
     run.attackedServerId !== serverId ||
     run.encounteredIce?.instanceId !== iceId ||
-    sourceId !== boundSource ||
-    breakerId !== boundBreaker ||
-    iceId !== boundIce ||
+    sourceId !== binding.sourceCardId ||
+    breakerId !== binding.breakerId ||
+    iceId !== binding.iceId ||
     ![actionId, sourceId, breakerId, iceId].every(isNonEmptyString) ||
     !isCardDefinitionId(sourceDefinitionId) ||
     !isCardDefinitionId(breakerDefinitionId) ||
