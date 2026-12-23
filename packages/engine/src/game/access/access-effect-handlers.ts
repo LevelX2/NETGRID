@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import { mutatePublicMurphyCounter } from "../../mechanics/murphy-program-markers";
 import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
 import { accessDamagePackageOptions } from "./access-damage-package-options";
@@ -80,24 +85,32 @@ export function resolveAccessPaymentChoice(
   const choice = host.state.pendingChoice;
   if (
     !choice ||
-    (!choice.source.startsWith("p3_35.access_payment") &&
-      !choice.source.startsWith("p3_35.access_activation"))
+    !isChoiceSourceOf(
+      choice.source,
+      "p3_35.access_payment",
+      "p3_35.access_activation",
+    )
   )
     throw new Error(
       "Es ist keine CardImplementation-Access-Payment-Choice offen.",
     );
-  const [, sourceCardId = "", effectIndexRaw = "", accessZoneRaw = ""] =
-    choice.source.split(":");
-  const effectIndex = Number(effectIndexRaw);
+  const {
+    sourceCardId,
+    effectIndex,
+    accessZone: boundAccessZone,
+  } = readChoiceBindings(
+    choice.source,
+    "p3_35.access_payment",
+    "p3_35.access_activation",
+  ) ?? {};
   if (
     !sourceCardId ||
     !host.state.cardInstances[sourceCardId] ||
     host.state.run?.accessedCardId !== sourceCardId ||
-    !Number.isInteger(effectIndex) ||
-    effectIndex < 0
+    effectIndex === undefined
   )
     throw new Error("Die Access-Payment-Choice ist nicht mehr gueltig.");
-  const sourceId = sourceCardId as CardInstanceId;
+  const sourceId = sourceCardId;
   const definition = host.cards.definitionFor(sourceId);
   const effect = host.cards.accessEffectsForDefinition(definition.id)[
     effectIndex
@@ -106,7 +119,7 @@ export function resolveAccessPaymentChoice(
     throw new Error("Die Access-Payment-Choice passt nicht zur Karte.");
   const accessZone = cardImplementationAccessZone(host, sourceId);
   if (
-    accessZone !== accessZoneRaw ||
+    accessZone !== boundAccessZone ||
     !accessEffectApplies(host, sourceId, effect, accessZone)
   )
     throw new Error("Der Access-Payment-Kontext ist nicht mehr gueltig.");
@@ -396,12 +409,22 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
 ): AccessEffectHandlerResult {
   const legalAction = requireLegalAction(host);
   const choice = host.state.pendingChoice;
-  if (choice?.source.startsWith("murphy.access_mark:")) {
-    const [, source = "", effectIndexRaw, stepIndexRaw, versionRaw] = choice.source.split(":");
+  if (isChoiceSourceOf(choice?.source, "murphy.access_mark")) {
+    const bindings = readCompleteChoiceBindings(
+      choice.source,
+      "murphy.access_mark",
+    );
+    if (!bindings) throw Error("murphy_program_counter_choice_unbound");
+    const {
+      sourceCardId: source,
+      effectIndex,
+      stepIndex,
+      stateVersion,
+    } = bindings;
     const definition = host.cards.definitionFor(source);
-    const effectIndex = Number(effectIndexRaw);
-    const stepIndex = Number(stepIndexRaw);
-    const effect = host.cards.accessEffectsForDefinition(definition.id)[effectIndex];
+    const effect = host.cards.accessEffectsForDefinition(definition.id)[
+      effectIndex
+    ];
     const step = effect?.effects[stepIndex];
     const accessZone = cardImplementationAccessZone(host, source);
     if (
@@ -409,7 +432,8 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
       choice.sourceCardInstanceId !== source ||
       choice.sourceCardDefinitionId !== definition.id ||
       host.state.run?.accessedCardId !== source ||
-      Number(versionRaw) !== host.state.stateVersion || !effect ||
+      stateVersion !== host.state.stateVersion ||
+      !effect ||
       !accessEffectApplies(host, source, effect, accessZone) ||
       step?.kind !== "choose_installed_runner_program_murphy_counter"
     )
@@ -437,18 +461,19 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
       resolvedEffects: legalAction.resolvedEffects,
     };
   }
-  if (choice?.source.startsWith("rip.access_mark:")) {
-    const [
-      ,
-      source = "",
-      effectIndexRaw,
-      stepIndexRaw,
-      versionRaw,
-      boundAmount,
-    ] = choice.source.split(":");
-    const sourceId = source as CardInstanceId;
-    const effectIndex = Number(effectIndexRaw);
-    const stepIndex = Number(stepIndexRaw);
+  if (isChoiceSourceOf(choice?.source, "rip.access_mark")) {
+    const bindings = readCompleteChoiceBindings(
+      choice.source,
+      "rip.access_mark",
+    );
+    if (!bindings) throw Error("access_icebreaker_counter_choice_unbound");
+    const {
+      sourceCardId: sourceId,
+      effectIndex,
+      stepIndex,
+      stateVersion,
+      amount: boundAmount,
+    } = bindings;
     const definition = host.cards.definitionFor(sourceId);
     const effect = host.cards.accessEffectsForDefinition(definition.id)[
       effectIndex
@@ -460,7 +485,7 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
       choice.sourceCardInstanceId !== sourceId ||
       choice.sourceCardDefinitionId !== definition.id ||
       host.state.run?.accessedCardId !== sourceId ||
-      Number(versionRaw) !== host.state.stateVersion ||
+      stateVersion !== host.state.stateVersion ||
       !effect ||
       !accessEffectApplies(host, sourceId, effect, accessZone) ||
       step?.kind !== "choose_installed_icebreaker_counter"
@@ -470,12 +495,7 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
       step,
       host.cards.mustInstance(sourceId).advancementCounters,
     );
-    if (
-      amount <= 0 ||
-      (step.scaleBy
-        ? String(amount) !== boundAmount
-        : boundAmount !== undefined)
-    )
+    if (amount <= 0 || boundAmount !== (step.scaleBy ? amount : undefined))
       throw Error("access_icebreaker_counter_choice_amount_invalid");
     const targets = selectedCardIdsFromChoice(choice, selectedOptionIds);
     const target = targets[0];
@@ -517,30 +537,34 @@ export function resolveAccessInstalledRunnerProgramReturnChoice(
       resolvedEffects: legalAction.resolvedEffects,
     };
   }
-  if (choice?.source.startsWith("classic.shock_treatment_programs"))
+  if (isChoiceSourceOf(choice?.source, "classic.shock_treatment_programs"))
     return resolveShockTreatmentProgramChoice(host, selectedOptionIds);
-  if (!choice || !choice.source.startsWith("proteus.return_runner_programs"))
+  if (
+    !choice ||
+    !isChoiceSourceOf(choice.source, "proteus.return_runner_programs")
+  )
     throw new Error("Es ist keine Runner-Program-Return-Choice offen.");
   if (legalAction.side !== "corp")
     throw new Error("Nur die Korp darf diese Access-Choice resolven.");
-  const [, sourceCardId = "", effectIndexRaw = "", accessZoneRaw = ""] =
-    choice.source.split(":");
-  const effectIndex = Number(effectIndexRaw);
+  const {
+    sourceCardId,
+    effectIndex,
+    accessZone: boundAccessZone,
+  } = readChoiceBindings(choice.source, "proteus.return_runner_programs") ?? {};
   if (
     !sourceCardId ||
     host.state.run?.accessedCardId !== sourceCardId ||
-    !Number.isInteger(effectIndex) ||
-    effectIndex < 0
+    effectIndex === undefined
   )
     throw new Error("Die Runner-Program-Return-Choice ist nicht mehr gueltig.");
-  const sourceId = sourceCardId as CardInstanceId;
+  const sourceId = sourceCardId;
   const definition = host.cards.definitionFor(sourceId);
   const effect = host.cards.accessEffectsForDefinition(definition.id)[
     effectIndex
   ];
   const accessZone = cardImplementationAccessZone(host, sourceId);
   if (
-    accessZone !== accessZoneRaw ||
+    accessZone !== boundAccessZone ||
     !effect ||
     !accessEffectApplies(host, sourceId, effect, accessZone)
   )
@@ -591,28 +615,33 @@ export function resolveShockTreatmentProgramChoice(
 ): AccessEffectHandlerResult {
   const legalAction = requireLegalAction(host);
   const choice = host.state.pendingChoice;
-  if (!choice || !choice.source.startsWith("classic.shock_treatment_programs"))
+  if (
+    !choice ||
+    !isChoiceSourceOf(choice.source, "classic.shock_treatment_programs")
+  )
     throw new Error("Es ist keine Shock-Treatment-Programm-Choice offen.");
   if (legalAction.side !== "corp")
     throw new Error("Nur die Korp darf Shock-Treatment-Ziele wählen.");
-  const [, sourceCardId = "", effectIndexRaw = "", accessZoneRaw = ""] =
-    choice.source.split(":");
-  const effectIndex = Number(effectIndexRaw);
+  const {
+    sourceCardId,
+    effectIndex,
+    accessZone: boundAccessZone,
+  } = readChoiceBindings(choice.source, "classic.shock_treatment_programs") ??
+  {};
   if (
     !sourceCardId ||
     host.state.run?.accessedCardId !== sourceCardId ||
-    !Number.isInteger(effectIndex) ||
-    effectIndex < 0
+    effectIndex === undefined
   )
     throw new Error("Die Shock-Treatment-Choice ist nicht mehr gültig.");
-  const sourceId = sourceCardId as CardInstanceId;
+  const sourceId = sourceCardId;
   const definition = host.cards.definitionFor(sourceId);
   const effect = host.cards.accessEffectsForDefinition(definition.id)[
     effectIndex
   ];
   const accessZone = cardImplementationAccessZone(host, sourceId);
   if (
-    accessZone !== accessZoneRaw ||
+    accessZone !== boundAccessZone ||
     !effect ||
     !accessEffectApplies(host, sourceId, effect, accessZone)
   )

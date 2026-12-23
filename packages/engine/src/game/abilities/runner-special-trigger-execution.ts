@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
 import type {
@@ -276,14 +281,18 @@ export function resolveDelayedInstallStartTurnChoice(
 ): void {
   const { state } = host;
   const choice = state.pendingChoice;
-  if (!choice || !choice.source.startsWith("runner_start.delayed_install:"))
+  if (
+    !choice ||
+    !isChoiceSourceOf(choice.source, "runner_start.delayed_install")
+  )
     throw new Error("Es ist keine Shell-Traders-Startzugwahl offen.");
   if (legalAction.side !== "runner" || playerAction.side !== "runner")
     throw new Error("Nur der Runner darf das Shell-Traders-Ziel wählen.");
 
-  const sourceCardId = choice.source.split(":")[1] as
-    | CardInstanceId
-    | undefined;
+  const sourceCardId = readChoiceBindings(
+    choice.source,
+    "runner_start.delayed_install",
+  )?.sourceCardId;
   if (
     !sourceCardId ||
     !state.runner.rig.resources.includes(sourceCardId) ||
@@ -354,8 +363,9 @@ export function resolveDelayedInstallPlacementChoice(
   effects?: ResolvedGameEffect[],
 ): void {
   if (
-    host.state.pendingChoice?.source.startsWith(
-      "runner.delayed_install_destination:",
+    isChoiceSourceOf(
+      host.state.pendingChoice?.source,
+      "runner.delayed_install_destination",
     )
   ) {
     resolveDelayedInstallDestinationChoice(
@@ -368,7 +378,11 @@ export function resolveDelayedInstallPlacementChoice(
   }
   const { state } = host;
   const choice = state.pendingChoice;
-  if (!choice || !choice.source.startsWith("v1912.delayed_install_memory:"))
+  const bindings = readChoiceBindings(
+    choice?.source,
+    "v1912.delayed_install_memory",
+  );
+  if (!choice || !bindings)
     throw new Error("Es ist keine Shell-Traders-MU-Wahl offen.");
   if (
     choice.side !== "runner" ||
@@ -377,23 +391,8 @@ export function resolveDelayedInstallPlacementChoice(
   )
     throw new Error("Nur der Runner darf Shell-Traders-MU freimachen.");
 
-  const [
-    ,
-    sourceCardId,
-    targetCardId,
-    reason,
-    ,
-    hostOnCardId,
-    selectedSubtype,
-  ] = choice.source.split(":") as [
-    string,
-    CardInstanceId | undefined,
-    CardInstanceId | undefined,
-    "paid" | "start_turn" | undefined,
-    string | undefined,
-    CardInstanceId | undefined,
-    string | undefined,
-  ];
+  const { sourceCardId, targetCardId, reason, hostOnCardId, selectedSubtype } =
+    bindings;
   if (
     !sourceCardId ||
     !state.runner.rig.resources.includes(sourceCardId) ||
@@ -401,8 +400,7 @@ export function resolveDelayedInstallPlacementChoice(
   )
     throw new Error("The Shell Traders ist nicht mehr installiert.");
   if (!targetCardId) throw new Error("Die Shell-Traders-Zielkarte fehlt.");
-  if (reason !== "paid" && reason !== "start_turn")
-    throw new Error("Der Shell-Traders-MU-Grund ist ungültig.");
+  if (!reason) throw new Error("Der Shell-Traders-MU-Grund ist ungültig.");
   const targetDefinition = host.cards.definitionFor(state, targetCardId);
   if (targetDefinition.type !== "program")
     throw new Error("Nur Programme benötigen eine Shell-Traders-MU-Wahl.");
@@ -521,7 +519,10 @@ function startDelayedInstallStartTurnChoice(
   state.pendingChoice = {
     choiceId: `runner_start_delayed_install_${nextStateVersion}_${sourceCardId}`,
     side: "runner",
-    source: `runner_start.delayed_install:${sourceCardId}:${nextStateVersion}`,
+    source: bindChoiceSource("runner_start.delayed_install", {
+      sourceCardId,
+      stateVersion: nextStateVersion,
+    }),
     prompt: `${host.cards.publicTitle(
       delayedInstallSourceDefinitionId(host, sourceCardId),
     )}: Wähle eine Karte, von der 1 Shell-Counter entfernt wird.`,
@@ -962,7 +963,12 @@ function startDelayedInstallDestinationChoice(
   host.state.pendingChoice = {
     choiceId: `delayed_install_destination_${nextStateVersion}_${targetCardId}`,
     side: "runner",
-    source: `runner.delayed_install_destination:${context.sourceCardId}:${targetCardId}:${context.reason}:${nextStateVersion}`,
+    source: bindChoiceSource("runner.delayed_install_destination", {
+      sourceCardId: context.sourceCardId,
+      targetCardId,
+      reason: context.reason,
+      stateVersion: nextStateVersion,
+    }),
     sourceCardInstanceId: context.sourceCardId,
     sourceCardDefinitionId: delayedInstallSourceDefinitionId(
       host,
@@ -1008,7 +1014,9 @@ function resolveDelayedInstallDestinationChoice(
     throw new Error(
       "Nur der Runner darf das Shell-Traders-Installationsziel wählen.",
     );
-  const [, sourceCardId, targetCardId, reason] = choice.source.split(":");
+  const { sourceCardId, targetCardId, reason } =
+    readChoiceBindings(choice.source, "runner.delayed_install_destination") ??
+    {};
   if (
     !sourceCardId ||
     !host.state.runner.rig.resources.includes(sourceCardId) ||
@@ -1023,7 +1031,7 @@ function resolveDelayedInstallDestinationChoice(
     throw new Error(
       "Die Shell-Traders-Zielwahl benötigt eine vorbereitete Karte mit genau einem Counter.",
     );
-  if (reason !== "paid" && reason !== "start_turn")
+  if (!reason)
     throw new Error("Der Shell-Traders-Installationsgrund ist ungültig.");
   const selected = selectedChoiceIds(playerAction.selectedChoices);
   const option =
@@ -1134,7 +1142,14 @@ function startDelayedInstallMemoryChoice(
   host.state.pendingChoice = {
     choiceId: `v1912_delayed_install_memory_${nextStateVersion}_${targetCardId}`,
     side: "runner",
-    source: `v1912.delayed_install_memory:${context.sourceCardId}:${targetCardId}:${context.reason}:${nextStateVersion}${context.hostOnCardId || context.selectedSubtype ? `:${context.hostOnCardId ?? ""}` : ""}${context.selectedSubtype ? `:${context.selectedSubtype}` : ""}`,
+    source: bindChoiceSource("v1912.delayed_install_memory", {
+      sourceCardId: context.sourceCardId,
+      targetCardId,
+      reason: context.reason,
+      stateVersion: nextStateVersion,
+      hostOnCardId: context.hostOnCardId || undefined,
+      selectedSubtype: context.selectedSubtype || undefined,
+    }),
     prompt: context.hostOnCardId
       ? `Programme in ${host.cards.definitionFor(host.state, context.hostOnCardId).title} für The Shell Traders überschreiben`
       : "Programme für The Shell Traders überschreiben",

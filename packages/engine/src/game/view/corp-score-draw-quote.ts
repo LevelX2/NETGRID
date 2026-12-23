@@ -1,4 +1,8 @@
-import type { GameState, LegalAction } from "@netgrid/shared";
+import {
+  readChoiceBindings,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import { maxHandSize } from "../../ability-engine/effective-values";
 import {
@@ -62,9 +66,8 @@ export function visibleCorpScoreDrawQuote(
   if (
     !choice ||
     choice.sourceCardInstanceId !== source.instanceId ||
-    !choice.source.startsWith(
-      `scored_agenda.score_draw:${source.instanceId}:`,
-    ) ||
+    readChoiceBindings(choice.source, "scored_agenda.score_draw")
+      ?.sourceCardId !== source.instanceId ||
     choice.options.length !== profile.maximum + 1 ||
     after.pendingCorpCreditGainReplacement ||
     after.eventModificationWindow

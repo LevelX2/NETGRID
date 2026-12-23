@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import { knownAccessDamageOutcomes } from "./known-access-damage-outcomes";
 import type {
   GameState,
@@ -23,7 +24,7 @@ export function visibleRunnerPrivateRdOrderQuote(
   if (
     action.side !== "runner" ||
     action.type !== "resolve_choice" ||
-    !choice?.source.startsWith("pre_access.top_rd_reorder_prefix:")
+    !isChoiceSourceOf(choice?.source, "pre_access.top_rd_reorder_prefix")
   )
     return;
   if (
@@ -128,7 +129,15 @@ export function visibleRunnerPrivateRdOrderQuote(
     let actions: { action: LegalAction; optionId?: string }[];
     if (pending) {
       if (
-        !pending.source.startsWith("v120.event_modification.") ||
+        !isChoiceSourceOf(
+          pending.source,
+          "v120.event_modification.automatic_tag_avoidance",
+          "v120.event_modification.avoid",
+          "v120.event_modification.increase",
+          "v120.event_modification.interrupt",
+          "v120.event_modification.prevent",
+          "v120.event_modification.trash_targets",
+        ) ||
         pending.kind !== "select_option" ||
         pending.side !== "runner" ||
         pending.minSelections !== 1 ||

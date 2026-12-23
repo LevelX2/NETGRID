@@ -22,6 +22,7 @@ import {
   type Side,
   corpIceRezPaymentBalance,
   type CorpIceRezPaymentSelection,
+  bindChoiceSource,
 } from "@netgrid/shared";
 import { costQuotePublicPayload, type CostQuote } from "../payment";
 import type {
@@ -467,9 +468,15 @@ export function rezCard(
   );
   const hostChoice = host.state.pendingChoice;
   if (hostChoice?.source === CORP_ARCHIVES_ICE_HOST_REZ) {
-    if (!rootRez && host.state.run && options?.runContinuation !== "none" &&
-        legalAction?.payload?.traceWindowSelfRez !== true)
-      hostChoice.source = `${CORP_ARCHIVES_ICE_HOST_REZ}:approach`;
+    if (
+      !rootRez &&
+      host.state.run &&
+      options?.runContinuation !== "none" &&
+      legalAction?.payload?.traceWindowSelfRez !== true
+    )
+      hostChoice.source = bindChoiceSource(CORP_ARCHIVES_ICE_HOST_REZ, {
+        atApproach: true,
+      });
     return true;
   }
   const subtypeContinuation = host.state.pendingChoice?.continuation;

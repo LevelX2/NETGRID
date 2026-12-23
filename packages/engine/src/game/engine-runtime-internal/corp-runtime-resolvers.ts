@@ -12,6 +12,8 @@ import {
   type GameState,
   type LegalAction,
   type PlayerAction,
+  bindChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { fixedPlayCostCredits, playCostForDefinition } from "../payment";
 import { selectedChoiceIds } from "../choices/choice-validation";
@@ -892,7 +894,9 @@ export function createCorpRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `advancement_placement_${state.stateVersion + 1}`,
       side: "corp",
-      source: `card_implementation.advancement_placement:${state.stateVersion + 1}`,
+      source: bindChoiceSource("card_implementation.advancement_placement", {
+        stateVersion: state.stateVersion + 1,
+      }),
       prompt: "Advancement-Placement: Advancement-Counter legen",
       presentationKey: "advancement_placement",
       kind: "select_option",
@@ -923,7 +927,10 @@ export function createCorpRuntimeResolvers(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith("card_implementation.advancement_placement")
+      !isChoiceSourceOf(
+        choice.source,
+        "card_implementation.advancement_placement",
+      )
     )
       throw new Error(
         "Es ist keine Advancement-Placement-Advancement-Choice offen.",
@@ -1111,7 +1118,9 @@ export function createCorpRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `corp_installed_economy_credit_choice_${state.stateVersion + 1}`,
       side: "corp",
-      source: `corp_installed_economy.credit_choice:${state.stateVersion + 1}`,
+      source: bindChoiceSource("corp_installed_economy.credit_choice", {
+        stateVersion: state.stateVersion + 1,
+      }),
       prompt: "Credit nehmen oder 2 Credits auf eine Economy-Quelle legen?",
       presentationKey: "corp_economy_credit_choice",
       kind: "select_option",
@@ -1154,7 +1163,7 @@ export function createCorpRuntimeResolvers(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith("corp_installed_economy.credit_choice")
+      !isChoiceSourceOf(choice.source, "corp_installed_economy.credit_choice")
     )
       throw new Error("Es ist keine Economy-Credit-Choice offen.");
     if (choice.side !== "corp" || legalAction.side !== "corp")

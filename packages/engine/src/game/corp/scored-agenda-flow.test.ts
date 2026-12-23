@@ -1,10 +1,10 @@
-import { choiceSource } from "@netgrid/shared";
 import type {
   CardDefinition,
   CardDefinitionId,
   CardInstance,
   CardInstanceId,
   ChoiceRequest,
+  ChoiceSource,
   GameState,
   LegalAction,
   PlayerAction,
@@ -488,9 +488,9 @@ describe("scored agenda flow", () => {
       });
       scoreAgenda(host, "code_agenda" as CardInstanceId);
       const choice = host.state.pendingChoice!;
-      const [, ...bindings] = choice.source.split(":");
+      const [kind, ...bindings] = choice.source.split(":");
       bindings[2] = persistedRate;
-      choice.source = choiceSource("scored_agenda.subtype_reveal", ...bindings);
+      choice.source = [kind, ...bindings].join(":") as ChoiceSource;
       const resolveHost = {
         ...host,
         playerAction: playerAction([]),

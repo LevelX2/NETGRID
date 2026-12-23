@@ -8,6 +8,8 @@ import {
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
   type GameState,
   type ValidationResult,
+  bindChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { runnerMemoryLimit } from "../ability-engine/effective-values";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
@@ -225,7 +227,10 @@ function validateBrokenIceVirusCounterChoice(
     !choice ||
     choice.side !== "runner" ||
     choice.kind !== "select_option" ||
-    choice.source !== `broken_ice.virus_counter:${choice.stateVersion}` ||
+    choice.source !==
+      bindChoiceSource("broken_ice.virus_counter", {
+        stateVersion: choice.stateVersion,
+      }) ||
     choice.stateVersion !== state.stateVersion
   ) {
     errors.push("Broken-ICE virus counter choice binding is invalid.");
@@ -298,7 +303,7 @@ function runnerMemoryCheckpointDeferredByGripSearchChoiceStateIsValid(
     !choice ||
     choice.side !== "runner" ||
     choice.kind !== "select_cards" ||
-    !choice.source.startsWith("p3_37.search_stack_to_grip:") ||
+    !isChoiceSourceOf(choice.source, "p3_37.search_stack_to_grip") ||
     choice.visibility !== "hidden_info_barrier" ||
     choice.stateVersion !== state.stateVersion ||
     choice.minSelections < 1 ||

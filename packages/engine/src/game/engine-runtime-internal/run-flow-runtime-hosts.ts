@@ -5,6 +5,8 @@ import {
   type LegalAction,
   type PlayerAction,
   type ServerId,
+  isChoiceSourceOf,
+  bindChoiceSource,
 } from "@netgrid/shared";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import { definitionFor } from "../state/card-server-lookup";
@@ -67,7 +69,10 @@ export function createRunFlowRuntimeHosts(
   ): boolean {
     const sequence = state.pendingRunStartSourceOrder;
     const choice = state.pendingChoice;
-    if (!sequence || !choice?.source.startsWith("runner_run_start.order:"))
+    if (
+      !sequence ||
+      !isChoiceSourceOf(choice?.source, "runner_run_start.order")
+    )
       throw new Error("Es ist keine Run-Start-Reihenfolge offen.");
     if (
       playerAction.side !== "runner" ||
@@ -172,7 +177,9 @@ export function createRunFlowRuntimeHosts(
     state.pendingChoice = {
       choiceId: `runner_run_start_order_${state.stateVersion + 1}`,
       side: "runner",
-      source: `runner_run_start.order:${sequence.runId}`,
+      source: bindChoiceSource("runner_run_start.order", {
+        runId: sequence.runId,
+      }),
       prompt: "Wähle den nächsten Effekt am Beginn des Runs.",
       kind: "select_cards",
       options: sequence.remaining.map((source) => ({

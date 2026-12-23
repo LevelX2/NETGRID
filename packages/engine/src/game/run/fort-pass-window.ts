@@ -1,4 +1,8 @@
-import { parseRunIdToken } from "@netgrid/shared";
+import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import { moveCard } from "../state/move-card";
 import { removeFromAllZones } from "../state/zone-mutation";
 import { fortIceSwapPrerequisites } from "./fort-ice-swap-prerequisites";
@@ -700,7 +704,13 @@ export function startHqIceSwapChoice(
   host.state.pendingChoice = {
     choiceId: `hq_ice_swap_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `card_implementation.hq_ice_swap:${sourceCardId}:${server.id}:${targetIceId}:${iceIndex}:${run.runId}`,
+    source: bindChoiceSource("card_implementation.hq_ice_swap", {
+      sourceCardId,
+      serverId: server.id,
+      targetIceId,
+      iceIndex,
+      runId: run.runId,
+    }),
     prompt: "HQ Ice Swap: ICE aus HQ wählen.",
     kind: "select_cards",
     options: hqIceIds.map((cardId) => ({
@@ -742,18 +752,19 @@ export function resolveHqIceSwapChoice(
   playerAction: PlayerAction,
 ): RunIceSwapChoiceResult {
   const choice = host.state.pendingChoice;
-  if (!choice || !choice.source.startsWith("card_implementation.hq_ice_swap"))
+  if (
+    !choice ||
+    !isChoiceSourceOf(choice.source, "card_implementation.hq_ice_swap")
+  )
     throw new Error("Es ist keine HQ-Ice-Swap-Choice offen.");
-  const [, sourceCardIdRaw, serverIdRaw, targetIceIdRaw, iceIndexRaw, runId] =
-    choice.source.split(":");
-  if (!sourceCardIdRaw || !serverIdRaw || !targetIceIdRaw || !runId)
-    throw new Error("Die HQ-Ice-Swap-Choice ist ungueltig.");
-  const sourceCardId = sourceCardIdRaw as CardInstanceId;
-  const targetIceId = targetIceIdRaw as CardInstanceId;
-  const serverId = serverIdRaw as Exclude<ServerId, "new_remote">;
-  const iceIndex = Number(iceIndexRaw ?? -1);
+  const bindings = readCompleteChoiceBindings(
+    choice.source,
+    "card_implementation.hq_ice_swap",
+  );
+  if (!bindings) throw new Error("Die HQ-Ice-Swap-Choice ist ungueltig.");
+  const { sourceCardId, serverId, targetIceId, iceIndex, runId } = bindings;
   const run = mustRun(host.state);
-  if (run.runId !== parseRunIdToken(runId) || run.attackedServerId !== serverId)
+  if (run.runId !== runId || run.attackedServerId !== serverId)
     throw new Error("Die HQ-Ice-Swap-Choice gehoert nicht zu diesem Run.");
   const server = host.servers.mustServer(serverId);
   if (!server.root.includes(sourceCardId))

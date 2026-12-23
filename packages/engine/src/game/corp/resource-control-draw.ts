@@ -7,6 +7,7 @@ import {
   type PlayerAction,
   type ResolvedGameEffect,
   type RunnerDrawSequence,
+  bindChoiceSource,
 } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { isActionQuoteTransition } from "../action-quote-projection";
@@ -15,7 +16,8 @@ import { rollDeterministicDie } from "../state/draw-random";
 import { credits } from "../state/economy-mutation";
 import { discardHandCard } from "../state/zone-mutation";
 
-export const RESOURCE_CONTROL_DISCARD_SOURCE = "runner_draw.resource_control_discard:";
+export const RESOURCE_CONTROL_DISCARD_SOURCE =
+  "runner_draw.resource_control_discard";
 
 function activeResourceControl(state: GameState, id: CardInstanceId) {
   const instance = state.cardInstances[id];
@@ -89,7 +91,10 @@ export function resolveResourceControlForDraw(state: GameState, sequence: Runner
       sequence.resourceControlDiscard = { sourceId: source, sourceDefinitionId, drawOrdinal };
       state.pendingChoice = {
         choiceId: `resource_control_discard_${sequence.sequenceId}_${state.stateVersion + 1}`,
-        source: `${RESOURCE_CONTROL_DISCARD_SOURCE}${sequence.sequenceId}:${drawOrdinal}`,
+        source: bindChoiceSource(RESOURCE_CONTROL_DISCARD_SOURCE, {
+          sequenceId: sequence.sequenceId,
+          drawOrdinal,
+        }),
         sourceCardDefinitionId: sourceDefinitionId,
         sourceCardInstanceId: source,
         side: "runner",
@@ -118,13 +123,22 @@ export function resolveResourceControlDiscard(
   const receipt = sequence.resourceControlDiscard;
   const choice = state.pendingChoice;
   const selected = selectedChoiceIds(player.selectedChoices);
-  if (!choice || choice.side !== "runner" || action.side !== "runner" ||
-      choice.stateVersion !== state.stateVersion || !receipt ||
-      receipt.drawOrdinal !== sequence.drawnCardIds.length ||
-      choice.sourceCardInstanceId !== receipt.sourceId ||
-      choice.sourceCardDefinitionId !== receipt.sourceDefinitionId ||
-      choice.source !== `${RESOURCE_CONTROL_DISCARD_SOURCE}${sequence.sequenceId}:${receipt.drawOrdinal}` ||
-      selected.length !== 1)
+  if (
+    !choice ||
+    choice.side !== "runner" ||
+    action.side !== "runner" ||
+    choice.stateVersion !== state.stateVersion ||
+    !receipt ||
+    receipt.drawOrdinal !== sequence.drawnCardIds.length ||
+    choice.sourceCardInstanceId !== receipt.sourceId ||
+    choice.sourceCardDefinitionId !== receipt.sourceDefinitionId ||
+    choice.source !==
+      bindChoiceSource(RESOURCE_CONTROL_DISCARD_SOURCE, {
+        sequenceId: sequence.sequenceId,
+        drawOrdinal: receipt.drawOrdinal,
+      }) ||
+    selected.length !== 1
+  )
     throw Error("resource_control_discard_binding_invalid");
   const target = choice.options.find((row) => row.id === selected[0])?.value;
   if (typeof target !== "string" || !state.runner.grip.includes(target))

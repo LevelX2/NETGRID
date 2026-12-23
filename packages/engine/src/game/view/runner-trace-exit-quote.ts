@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type {
   GameState,
   LegalAction,
@@ -42,7 +43,7 @@ export function quoteRunnerTraceExit(
     state.runner.clicks === 0 ||
     choice?.side !== "runner" ||
     choice.kind !== "bid_amount" ||
-    choice.source !== `trace:${trace.traceId}` ||
+    choice.source !== bindChoiceSource("trace", { traceId: trace.traceId }) ||
     choice.stateVersion !== state.stateVersion ||
     typeof visible.corpStrength !== "number" ||
     typeof visible.runnerLink !== "number"

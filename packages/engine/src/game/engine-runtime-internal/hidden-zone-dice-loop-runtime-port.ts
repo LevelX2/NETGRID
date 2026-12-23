@@ -27,13 +27,6 @@ export type HiddenZoneDiceLoopRuntimePort = {
   };
   creditTextForPrompt: (amount: number) => string;
   diePromptText: (amount: number) => string;
-  parseRandomDiceSplitChoiceSource: (source: string) => {
-    sourceCardId: CardInstanceId;
-    dieRoll: number;
-    remainingDice: number;
-    rollIndex: number;
-    creditGainOrdinal: number;
-  };
   parseRandomDiceSplit: (
     choice: ChoiceRequest,
     selectedOptionId: string | undefined,

@@ -23,6 +23,8 @@ import {
   type PlayerAction,
   type Side,
   type SubroutineDefinition,
+  bindChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { capabilityKey, canonicalCapabilityId } from "@netgrid/cards/engine";
@@ -165,7 +167,10 @@ export function startSecretSpendCompareCorpChoice(
   if (state.pendingChoice || state.secretSpendComparison)
     throw new Error("Es ist bereits eine Secret-Spend-Choice offen.");
   const run = mustRun(state);
-  const source: ChoiceSource = `card_implementation.secret_spend_compare:${run.runId}:${sourceIceId}:${subroutineIndex}`;
+  const source: ChoiceSource = bindChoiceSource(
+    "card_implementation.secret_spend_compare",
+    { runId: run.runId, sourceIceId, subroutineIndex },
+  );
   state.secretSpendComparison = {
     source: "secret_spend_compare",
     runId: run.runId,
@@ -203,7 +208,7 @@ export function resolveSecretSpendCompareChoice(
   if (
     !choice ||
     !comparison ||
-    !choice.source.startsWith("card_implementation.secret_spend_compare")
+    !isChoiceSourceOf(choice.source, "card_implementation.secret_spend_compare")
   )
     throw new Error("Secret-Spend-Compare-Choice ist nicht offen.");
   const selected = selectedBidAmount(choice, playerAction);

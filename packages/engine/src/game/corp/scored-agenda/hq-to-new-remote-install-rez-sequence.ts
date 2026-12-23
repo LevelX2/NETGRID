@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, bindChoiceSource } from "@netgrid/shared";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -75,18 +76,20 @@ const HQ_INSTALL_REZ_STEPS = {
 } satisfies Record<string, HqToNewRemoteInstallRezStep>;
 
 export function isHqToNewRemoteInstallRezChoiceSource(source: string): boolean {
-  return (
-    source.startsWith(`${HQ_TO_NEW_REMOTE_INSTALL_REZ_SOURCE}:`) ||
-    source.startsWith("card_implementation.hq_to_new_remote_install_rez:")
+  return isChoiceSourceOf(
+    source,
+    HQ_TO_NEW_REMOTE_INSTALL_REZ_SOURCE,
+    "card_implementation.hq_to_new_remote_install_rez",
   );
 }
 
 export function isHqToNewRemoteInstallRezRezChoiceSource(
   source: string,
 ): boolean {
-  return (
-    source.startsWith(`${HQ_TO_NEW_REMOTE_INSTALL_REZ_REZ_SOURCE}:`) ||
-    source.startsWith("card_implementation.hq_to_new_remote_rez")
+  return isChoiceSourceOf(
+    source,
+    HQ_TO_NEW_REMOTE_INSTALL_REZ_REZ_SOURCE,
+    "card_implementation.hq_to_new_remote_rez",
   );
 }
 
@@ -162,7 +165,10 @@ export function startHqToNewRemoteInstallRezChoice(
   host.state.pendingChoice = {
     choiceId: `choice_card_implementation_hq_to_new_remote_install_rez_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `${HQ_TO_NEW_REMOTE_INSTALL_REZ_SOURCE}:${agendaId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(HQ_TO_NEW_REMOTE_INSTALL_REZ_SOURCE, {
+      sourceCardId: agendaId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     sourceCardInstanceId: agendaId,
     sourceCardDefinitionId: sourceDefinitionId,
     prompt: "HQ-Karten für das neue Datenfort wählen.",
@@ -489,7 +495,13 @@ function hqInstallRezChoice(
   return {
     choiceId: `choice_card_implementation_hq_to_new_remote_install_rez_rez_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `${HQ_TO_NEW_REMOTE_INSTALL_REZ_REZ_SOURCE}:${sequenceState.sourceAgendaId}:${sequenceState.serverId}:${cardId}:${sequencePosition}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(HQ_TO_NEW_REMOTE_INSTALL_REZ_REZ_SOURCE, {
+      sourceCardId: sequenceState.sourceAgendaId,
+      serverId: sequenceState.serverId,
+      targetCardId: cardId,
+      position: sequencePosition,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: `Karte ${sequencePosition} von ${sequenceLength} rezzen (${sequenceState.temporaryCreditsRemaining} temporäre Credits verfügbar).`,
     kind: "select_cards",
     options: [hiddenCardChoiceOption({ cardId, label: definition.title })],

@@ -5,6 +5,7 @@ import {
   type ChoiceRequest,
   type LegalAction,
   type PlayerAction,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 
 export class MissingChoiceResolverError extends Error {
@@ -32,7 +33,7 @@ export function validateChoiceAction(
       : undefined;
   if (
     choice.side === "corp" &&
-    choice.source.startsWith("trace:") &&
+    isChoiceSourceOf(choice.source, "trace") &&
     legalAction.side === "corp" &&
     ((legalAction.type === "activated_card_ability" &&
       legalAction.payload?.cardImplementationAbilityTiming ===

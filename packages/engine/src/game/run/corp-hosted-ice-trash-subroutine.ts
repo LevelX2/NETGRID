@@ -1,3 +1,4 @@
+import { bindChoiceSource, readCompleteChoiceBindings } from "@netgrid/shared";
 import type {
   ChoiceSource,
   CardInstanceId,
@@ -73,7 +74,10 @@ export function startCorpHostedIceTrashSubroutine(
   }
   if (!run.resolvedSubroutineIndexes.includes(index))
     run.resolvedSubroutineIndexes.push(index);
-  const source: ChoiceSource = `${CORP_BURN_HOSTED_ICE}:${run.runId}:${index}`;
+  const source: ChoiceSource = bindChoiceSource(CORP_BURN_HOSTED_ICE, {
+    runId: run.runId,
+    subroutineIndex: index,
+  });
   state.pendingChoice = {
     choiceId: `${source}:${state.stateVersion + 1}`,
     source,
@@ -105,7 +109,10 @@ export function resolveCorpHostedIceTrashSubroutine(
   const run = state.run;
   const hostId = run?.encounteredIceId;
   const choice = state.pendingChoice;
-  const index = Number(choice?.source.split(":").at(-1));
+  const binding = readCompleteChoiceBindings(
+    choice?.source,
+    CORP_BURN_HOSTED_ICE,
+  );
   const selected = selectedChoiceIds(player.selectedChoices);
   if (
     !run ||
@@ -113,18 +120,18 @@ export function resolveCorpHostedIceTrashSubroutine(
     !exactArchivesIceHost(state, hostId) ||
     !choice ||
     run.phase !== "encounter_ice" ||
-    choice.source !== `${CORP_BURN_HOSTED_ICE}:${run.runId}:${index}` ||
+    binding?.runId !== run.runId ||
     choice.sourceCardInstanceId !== hostId ||
     choice.stateVersion !== state.stateVersion ||
     action.payload?.choiceId !== choice.choiceId ||
     action.side !== "corp" ||
     player.side !== "corp" ||
-    !Number.isSafeInteger(index) ||
-    !run.resolvedSubroutineIndexes.includes(index) ||
-    run.brokenSubroutineIndexes.includes(index) ||
+    !run.resolvedSubroutineIndexes.includes(binding.subroutineIndex) ||
+    run.brokenSubroutineIndexes.includes(binding.subroutineIndex) ||
     selected.length !== 1
   )
     throw Error("corp_hosted_ice_trash_subroutine_choice_unbound");
+  const index = binding.subroutineIndex;
   const definition = definitionFor(state, hostId);
   const sub = effectiveIceRunSubroutines(state, hostId, definition)[index];
   if (

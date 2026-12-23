@@ -208,7 +208,6 @@ export let iceChoiceLabelForSide: RuntimePortGroups["choiceHiddenZoneRuntime"]["
 export let installedRunnerConnectionIds: RuntimePortGroups["choiceHiddenZoneRuntime"]["installedRunnerConnectionIds"];
 export let canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity: RuntimePortGroups["choiceHiddenZoneRuntime"]["canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity"];
 export let resolveTrashInstalledRunnerConnectionsThenAddBadPublicityEvent: RuntimePortGroups["choiceHiddenZoneRuntime"]["resolveTrashInstalledRunnerConnectionsThenAddBadPublicityEvent"];
-export let parseRunnerInstalledConnectionTrashBadPublicityChoiceSource: RuntimePortGroups["choiceHiddenZoneRuntime"]["parseRunnerInstalledConnectionTrashBadPublicityChoiceSource"];
 export let selectedChoiceCardIdsForChoice: RuntimePortGroups["choiceHiddenZoneRuntime"]["selectedChoiceCardIdsForChoice"];
 export let resolveRunnerInstalledConnectionTrashBadPublicityChoice: RuntimePortGroups["choiceHiddenZoneRuntime"]["resolveRunnerInstalledConnectionTrashBadPublicityChoice"];
 export let resolveRandomDiceLoopEvent: RuntimePortGroups["choiceHiddenZoneRuntime"]["resolveRandomDiceLoopEvent"];
@@ -216,7 +215,6 @@ export let startRandomDiceSplitChoice: RuntimePortGroups["choiceHiddenZoneRuntim
 export let creditTextForPrompt: RuntimePortGroups["choiceHiddenZoneRuntime"]["creditTextForPrompt"];
 export let diePromptText: RuntimePortGroups["choiceHiddenZoneRuntime"]["diePromptText"];
 export let randomDiceSplitOptions: RuntimePortGroups["choiceHiddenZoneRuntime"]["randomDiceSplitOptions"];
-export let parseRandomDiceSplitChoiceSource: RuntimePortGroups["choiceHiddenZoneRuntime"]["parseRandomDiceSplitChoiceSource"];
 export let parseRandomDiceSplit: RuntimePortGroups["choiceHiddenZoneRuntime"]["parseRandomDiceSplit"];
 export let continueRandomDiceLoop: RuntimePortGroups["choiceHiddenZoneRuntime"]["continueRandomDiceLoop"];
 export let resolveRandomDiceSplitChoice: RuntimePortGroups["choiceHiddenZoneRuntime"]["resolveRandomDiceSplitChoice"];
@@ -806,9 +804,6 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
   resolveTrashInstalledRunnerConnectionsThenAddBadPublicityEvent =
     ports.choiceHiddenZoneRuntime
       .resolveTrashInstalledRunnerConnectionsThenAddBadPublicityEvent;
-  parseRunnerInstalledConnectionTrashBadPublicityChoiceSource =
-    ports.choiceHiddenZoneRuntime
-      .parseRunnerInstalledConnectionTrashBadPublicityChoiceSource;
   selectedChoiceCardIdsForChoice =
     ports.choiceHiddenZoneRuntime.selectedChoiceCardIdsForChoice;
   resolveRunnerInstalledConnectionTrashBadPublicityChoice =
@@ -821,8 +816,6 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
   creditTextForPrompt = ports.choiceHiddenZoneRuntime.creditTextForPrompt;
   diePromptText = ports.choiceHiddenZoneRuntime.diePromptText;
   randomDiceSplitOptions = ports.choiceHiddenZoneRuntime.randomDiceSplitOptions;
-  parseRandomDiceSplitChoiceSource =
-    ports.choiceHiddenZoneRuntime.parseRandomDiceSplitChoiceSource;
   parseRandomDiceSplit = ports.choiceHiddenZoneRuntime.parseRandomDiceSplit;
   continueRandomDiceLoop = ports.choiceHiddenZoneRuntime.continueRandomDiceLoop;
   resolveRandomDiceSplitChoice =

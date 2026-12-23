@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type {
   GameState,
   LegalAction,
@@ -43,7 +44,10 @@ export function publicCreditGainContext(
   const result: NonNullable<PublicEventPayload["creditGainReplacement"]> = {};
   if (
     action.type === "resolve_choice" &&
-    before.pendingChoice?.source.startsWith("investment_firm.credit_gain:") &&
+    isChoiceSourceOf(
+      before.pendingChoice?.source,
+      "investment_firm.credit_gain",
+    ) &&
     previous
   ) {
     const redirected = action.payload?.investmentFirmRedirectedAmount;
@@ -84,7 +88,10 @@ export function publicCreditGainContext(
   }
   if (
     next &&
-    state.pendingChoice?.source.startsWith("investment_firm.credit_gain:") &&
+    isChoiceSourceOf(
+      state.pendingChoice?.source,
+      "investment_firm.credit_gain",
+    ) &&
     state.pendingChoice.choiceId !== before.pendingChoice?.choiceId
   )
     result.opened = windowFacts(state, next, state.pendingChoice.choiceId);
