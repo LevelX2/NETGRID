@@ -153,7 +153,7 @@ export function assessIceMaintenanceRepair(
     preparation = view.runnerNextTurnCreditClicks;
   if (!rig || preparation === undefined)
     return defer("runner_preparation_facts_unknown");
-  const assess = (ice: CorpRepairedActiveIceFact[]) =>
+  const assess = (ice: CorpRepairedActiveIceFact[], immediate = false) =>
     assessCorpScoreProtection({
       serverIce: ice.map((c) => ({ ...c, known: true, rezzed: true })),
       serverRoot: visibleInstalledRoot(fort!),
@@ -161,12 +161,15 @@ export function assessIceMaintenanceRepair(
       runnerCredits: view.opponent.credits,
       runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
       runnerCreditPoolHorizon: "next_runner_turn",
-      runnerPublicPreparedBreakers: visibleRunnerHeapBreakerPreparations(input),
-      runnerPreparationCreditClicks: visibleRunnerNextTurnPreparationCreditGain(
-        rig,
-        preparation,
-      ),
-      runnerSetAside: view.specialZones?.setAside ?? [],
+      ...(immediate
+        ? { runnerActionsAfterRunStart: preparation }
+        : {
+            runnerPublicPreparedBreakers:
+              visibleRunnerHeapBreakerPreparations(input),
+            runnerPreparationCreditClicks:
+              visibleRunnerNextTurnPreparationCreditGain(rig, preparation),
+          }),
+      runnerSetAside: immediate ? [] : (view.specialZones?.setAside ?? []),
       ...(view.opponent.memoryUsed !== undefined
         ? { runnerMemoryUsed: view.opponent.memoryUsed }
         : {}),
@@ -184,10 +187,58 @@ export function assessIceMaintenanceRepair(
       after.runnerAccessSuccessProbability,
       before.runnerAccessSuccessProbability,
     ) === -1;
+  if (
+    !denial &&
+    (before.runnerAccessSuccessProbability.numerator === 0 ||
+      compareExactProbabilities(
+        after.runnerAccessSuccessProbability,
+        before.runnerAccessSuccessProbability,
+      ) !== 0)
+  )
+    return defer("insufficient_visible_defense_gain");
   const tax =
     before.runnerCreditsRemainingOnBestAccessPath -
     after.runnerCreditsRemainingOnBestAccessPath;
-  if (!denial && tax < q.currentCost.credits + q.currentCost.clicks)
+  // One basic income action is the comparison unit. A spent source costs
+  // one opportunity to replace, never an assumed future install price.
+  const spent = (path: typeof after) => path.spentBreakerIds?.length ?? 0;
+  let pressure = tax + spent(after) - spent(before);
+  const cost = q.currentCost.credits + q.currentCost.clicks;
+  // Also compare an immediate run. It cannot bank the same actions as
+  // income first. A cheaper late run remains reachable, not denied.
+  if (
+    !denial &&
+    pressure < cost &&
+    preparation > 0 &&
+    q.activeIceAfter.some((card) =>
+      card.effectiveRunQuote?.subroutines.some(
+        (sub) => sub.type === "runner_lose_actions",
+      ),
+    )
+  ) {
+    const earlyBefore = assess(q.activeIceBefore, true);
+    const earlyAfter = assess(q.activeIceAfter, true);
+    if (
+      earlyBefore.knowledge === "known" &&
+      earlyAfter.knowledge === "known" &&
+      earlyAfter.runnerAccessSuccessProbability.numerator > 0 &&
+      compareExactProbabilities(
+        earlyAfter.runnerAccessSuccessProbability,
+        earlyBefore.runnerAccessSuccessProbability,
+      ) === 0
+    ) {
+      pressure = Math.max(
+        pressure,
+        earlyBefore.runnerCreditsRemainingOnBestAccessPath -
+          earlyAfter.runnerCreditsRemainingOnBestAccessPath +
+          spent(earlyAfter) -
+          spent(earlyBefore) +
+          (earlyAfter.runnerActionsLost ?? 0) -
+          (earlyBefore.runnerActionsLost ?? 0),
+      );
+    }
+  }
+  if (!denial && pressure < cost)
     return defer("insufficient_visible_defense_gain");
   if (
     !corpCardRoutePreservesScoreReserve(
@@ -227,12 +278,13 @@ export function assessIceMaintenanceRepair(
             c.agendaPoints + view.opponent.agendaPoints >=
               view.agendaPointsToWin,
         ),
-      ...(draw &&
-      fort!.id === "hq" &&
-      view.own.gripOrHq.some((c) => c.type === "agenda")
+      ...((fort!.id === "rd" ||
+        (fort!.id === "hq" &&
+          view.own.gripOrHq.some((c) => c.type === "agenda"))) &&
+      (q.activeIceBefore.length === 0 || (draw && fort!.id === "hq"))
         ? { centralPressure: "material" as const }
         : {}),
-      value: (denial ? 160 : tax * 8) + (draw ? 8 : 0),
+      value: (denial ? 160 : pressure * 8) + (draw ? 8 : 0),
       evidenceCode,
     },
   };

@@ -3661,6 +3661,28 @@ endet die Projektion an einer Engine-Beobachtungsgrenze. Native Kontrollen
 prüfen den ganzen Modus-/Run-/Zugwechsel einschließlich Auswahl, Aufschub,
 normaler Zahlung, Sichtbarkeitsgrenze und Journal-Replay.
 
+Bei einer abschließenden Moduswahl bleiben davor gedruckte, unabhängige
+Aktionsverluste getrennt. Nur der ungebrochene gewählte Modus wirkt.
+Ein möglicher Überlastungsstopp gilt für diese Begegnung. Nach Rückkehr
+zur Hand, sofortigem Selbsttrash oder Überlastung steht derselbe Brecher
+im weiteren Pfad nicht mehr bereit. Trash zum Run-Ende zählt einmal und
+gestattet den weiteren Einsatz bis dahin. Unklare Kombinationen mehrerer
+Brecher begründen keinen sicheren Stopp.
+
+Bei gleicher positiver Zugriffschance vergleicht Defense den zusätzlichen
+Aufwand mit den Wartungskosten. Als Näherung zählt je eine Einheit für
+einen ausgegebenen allgemeinen Credit, eine tatsächlich entziehbare Aktion
+und eine verbrauchte oder zur Hand zurückgekehrte Quelle. Letztere steht
+für die Gelegenheit zum Wiederaufbau. Spätere Einbaukosten und Erträge
+werden nicht als sichere Zahlungen verbucht. Reicht der finanzierte Pfad
+allein nicht aus, kann auch der Mehraufwand beim sofortigen Run die
+Reparatur rechtfertigen. Nur dort zählen die verbleibenden Aktionen,
+ohne zusätzliches vorbereitendes Einkommen. Die beiden Werte werden
+nicht addiert. Bei gleicher Prioritätsklasse am selben Fort kann eine
+höher bewertete Wartung einen regulären Einbau verdrängen, der den
+Zugriff sicher offen lässt. Akute Abwehr, gebundene Einbaufolgen und
+bestehende Zentralengleichstände behalten ihren Vorrang.
+
 Eine angebotene Operation mit einem kanonischen
 `repair_maintained_cards`-Effekt und optional anschließendem eigenem
 `draw_cards`-Effekt erreicht denselben Defense-Owner. Die gebundene Auswahl
