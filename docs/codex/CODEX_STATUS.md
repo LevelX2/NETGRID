@@ -26,7 +26,10 @@ Die am 21.12.2026 freigegebene
 [tägliche Laborbetreuung](../runbooks/deck-lab.md#tägliche-laborbetreuung)
 läuft lokal um 08:00 Uhr Europe/Berlin und ergänzt auf geschätzte 48 Stunden
 Vorrat. Sie darf geprüfte Laborfixes lokal nach `main` übernehmen und neue
-Fehlerpakete als P3 im Netgrid-Space einreihen. Vor neuen Dot-Übergaben pusht
+Fehlerpakete im Netgrid-Space einreihen. Nach der Ergänzung vom 23.12. gilt
+für neue Fehlerbeseitigungen P2, solange die Testüberarbeitung noch als P3
+wartet; bestehende Prioritäten werden nicht pauschal geändert.
+Vor neuen Dot-Übergaben pusht
 sie den geprüften `main`-Stand regulär nach `origin/main` und bindet den
 Auftrag an den verifizierten GitHub-Commit. Erfolgreiche Starts bleiben
 erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
@@ -132,6 +135,30 @@ Prüf- und Wechselnachweise stehen lokal unter
 `Abschlusspruefung.json` bindet alte Erfolge, neue Messungen, Warteschlange
 und Vorratsrechnung. Die zwei Fehler des alten eingefrorenen Builds sind
 dort separat gesichert, nicht nachgespielt und nicht gewertet.
+
+**Neue Fehlersichtung am 23.12., Stichtag 11:38 MEZ:** Seit dem vorherigen
+formalen Abgleich um 08:16 MEZ sind sieben weitere Fehlstarts vorhanden:
+fünf auf dem tatsächlich neuen Build 12799 und zwei in der geparkten Reihe
+auf Build 12676. Fünf melden `window_origin_missing` beim Runner/continuation,
+einer `unclassified_runtime_failure` bei Corp/Aktion 392 und einer die
+Grenze von 2.000 Aktionen. Gemeinsame Ursachen sind noch ungeprüft.
+Sieben nach Originalserie und Deckpaarung geschnittene **P2-Pakete sind nach
+ausdrücklichem Folgeauftrag als BEREIT · P2 an Dot übergeben**, mit
+vollständigen unveränderten Eingaben, Originalplänen, Datei-/Eingabehashes,
+fokussiertem Auftrag und prüfbarer Rückgabe.
+Bestehende Dot-Liste und relevante Auftragsseiten sind abgeglichen; keine
+bereits beauftragten Starts erneut eingereiht. Die beiden v1-Fälle behalten
+die gesonderte Legacy-Nachspielsperre auf Seite und Listeneintrag. Basis ist
+der vor der Übergabe regulär gepushte und vollständig mit GitHub abgeglichene
+Commit `d825dbc6e1e888e3162a9d901cc6430244a5fb78` / Build 12804. Seit
+dem tatsächlich laufenden Laborbuild betreffen Änderungen nur CSS/Dokumentation.
+Alle sieben Seiten, sieben offenen P2-Listeneinträge und 14 private Anhänge
+sind geprüft; Quellpläne und Spieleingaben bleiben identisch. Keine Simulation
+oder Wiederholung erfolgreicher Partien für Sichtung und Übergabe gestartet.
+Die [Dot-Auftragsliste](https://chatgpt.com/space/page_ae24123ad2f0819189a1765a1b77790c)
+enthält die sieben Pakete P2-01 bis P2-07; die lokale Abnahme bleibt offen.
+Nachweise, Seitenlinks, Anhangreferenzen und Hashes stehen unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-23/Fehlerpakete-P2/Uebergabe/Abgeschlossen.json`.
 
 ## Lernende Corporation
 

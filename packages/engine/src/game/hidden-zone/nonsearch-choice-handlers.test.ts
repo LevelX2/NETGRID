@@ -596,20 +596,22 @@ describe("hidden-zone nonsearch choice handlers", () => {
   );
 
   it.each([
-    "p3_47.runner_grip_trash_for_credits:source:def:1.5:2:8",
-    "p3_47.runner_grip_trash_for_credits:source:def:-1:2:8",
-    "p3_47.runner_grip_trash_for_credits:source:def:5:NaN:8",
-    "p3_47.runner_grip_trash_for_credits:source:def:5:Infinity:8",
-    "p3_47.runner_grip_trash_for_credits:source:def::2:8",
-    "p3_47.runner_grip_trash_for_credits:source:def:5:2",
-  ] as const)("rejects corrupt P3.47 grip source %s before mutation", (source) => {
-    const grip = "grip" as CardInstanceId;
-    const choice = selectCardsChoice(source, "runner", [grip]);
-    const host = makeHost({
-      runnerGrip: [grip],
-      pendingChoice: choice,
-      playerAction: playerAction([`card_${grip}`]),
-    });
+    "p3_47.runner_grip_trash_for_credits:source:322:1.5:2:8",
+    "p3_47.runner_grip_trash_for_credits:source:322:-1:2:8",
+    "p3_47.runner_grip_trash_for_credits:source:322:5:NaN:8",
+    "p3_47.runner_grip_trash_for_credits:source:322:5:Infinity:8",
+    "p3_47.runner_grip_trash_for_credits:source:322::2:8",
+    "p3_47.runner_grip_trash_for_credits:source:322:5:2",
+  ] as const)(
+    "rejects corrupt P3.47 grip source %s before mutation",
+    (source) => {
+      const grip = "grip" as CardInstanceId;
+      const choice = selectCardsChoice(source, "runner", [grip]);
+      const host = makeHost({
+        runnerGrip: [grip],
+        pendingChoice: choice,
+        playerAction: playerAction([`card_${grip}`]),
+      });
 
     expect(() => handleHiddenZoneNonSearchChoice(host)).toThrow(
       "runtime_invalid_runner_grip_trash_choice_source",
@@ -622,20 +624,22 @@ describe("hidden-zone nonsearch choice handlers", () => {
   });
 
   it.each([
-    "p3_47.runner_installed_trash_for_credits:source:def:2:3:8",
-    "p3_47.runner_installed_trash_for_credits:source:def:1.5:3:8",
-    "p3_47.runner_installed_trash_for_credits:source:def:-1:3:8",
-    "p3_47.runner_installed_trash_for_credits:source:def:1:NaN:8",
-    "p3_47.runner_installed_trash_for_credits:source:def:1:0:8",
-    "p3_47.runner_installed_trash_for_credits:source:def::3:8",
-  ] as const)("rejects corrupt P3.47 installed source %s before mutation", (source) => {
-    const installed = "installed" as CardInstanceId;
-    const choice = selectCardsChoice(source, "runner", [installed]);
-    const host = makeHost({
-      runnerInstalled: { resources: [installed] },
-      pendingChoice: choice,
-      playerAction: playerAction([`card_${installed}`]),
-    });
+    "p3_47.runner_installed_trash_for_credits:source:322:2:3:8",
+    "p3_47.runner_installed_trash_for_credits:source:322:1.5:3:8",
+    "p3_47.runner_installed_trash_for_credits:source:322:-1:3:8",
+    "p3_47.runner_installed_trash_for_credits:source:322:1:NaN:8",
+    "p3_47.runner_installed_trash_for_credits:source:322:1:0:8",
+    "p3_47.runner_installed_trash_for_credits:source:322::3:8",
+  ] as const)(
+    "rejects corrupt P3.47 installed source %s before mutation",
+    (source) => {
+      const installed = "installed" as CardInstanceId;
+      const choice = selectCardsChoice(source, "runner", [installed]);
+      const host = makeHost({
+        runnerInstalled: { resources: [installed] },
+        pendingChoice: choice,
+        playerAction: playerAction([`card_${installed}`]),
+      });
 
     expect(() => handleHiddenZoneNonSearchChoice(host)).toThrow(
       "runtime_invalid_runner_installed_trash_choice_source",

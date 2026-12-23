@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type { CorpHandArchiveEffectImplementation } from "@netgrid/cards/engine";
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
@@ -87,7 +88,9 @@ export function startCorpRdReorderDraw(
   }
   state.pendingChoice = {
     choiceId: `corp_rd_reorder:${sourceId}:${state.stateVersion + 1}`,
-    source: `corp_hand_archive.rd_reorder_draw:${sourceId}`,
+    source: bindChoiceSource("corp_hand_archive.rd_reorder_draw", {
+      sourceCardId: sourceId,
+    }),
     sourceCardInstanceId: sourceId,
     sourceCardDefinitionId: sequence.sourceDefinitionId,
     side: "corp",

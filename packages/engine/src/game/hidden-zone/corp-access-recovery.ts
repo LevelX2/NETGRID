@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import {
   canonicalCapabilityId,
   engineCardByDefinitionId,
@@ -190,7 +191,10 @@ export function quoteCorpAccessRecovery(
     action.side !== "corp" ||
     action.type !== "resolve_choice" ||
     seq?.kind !== "access_recovery" ||
-    c?.source !== `corp_hand_archive.access_recovery:${seq.sourceId}`
+    c?.source !==
+      bindChoiceSource("corp_hand_archive.access_recovery", {
+        sourceCardId: seq.sourceId,
+      })
   )
     return;
   const rule = corpAccessRecoveryRule(seq.sourceDefinitionId),

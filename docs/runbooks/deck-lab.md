@@ -159,12 +159,20 @@ keine doppelte Bearbeitung beginnen. Anschließend gilt diese Reihenfolge:
    Nach einer Änderung des Dispatchers dessen kontrollierten Versionswechsel
    gemäß „Main-Prüfung vor dem Serienstart“ berücksichtigen. Einen unerwartet inaktiven Dispatcher bei ausführbarem Vorrat
    über `wake` wieder aufnehmen; bewusste Pausen und Sperren respektieren.
-5. **Neue Fehler als P3 an Dot geben.** Nur noch ungelöste und nicht bereits
+5. **Neue Fehler mit aktueller Nutzerpriorität an Dot geben.** Seit der
+   Ergänzung vom 23.12.2026 neue Fehlerbeseitigungen als **P2** einordnen,
+   solange die Testüberarbeitung noch als P3 wartet. Damit haben ausführbare
+   Fehlerkorrekturen Vorrang vor dieser Testpflege. Bestehende Aufträge nicht
+   pauschal umstufen; Rückstau allein begründet weiterhin keine Höherstufung.
+   Ohne diese Bedingung gilt für neue aufschiebbare Laborpakete die bisherige
+   P3-Vorgabe. Nur noch ungelöste und nicht bereits
    beauftragte Originalstarts einreihen. Zunächst nach Originalserie und
    gleicher Deckpaarung bündeln; bei belegter gemeinsamer Ursache bestehende
    Aufträge ergänzen. Gleiche Fehlercodes allein genügen dafür nicht.
-   Kleine Pakete im privaten Space Netgrid mit **BEREIT · P3** auf eigener
-   Seite und in der Liste speichern und zurücklesen. Bestehende Prioritäten
+   Kleine Pakete im privaten Space Netgrid mit **BEREIT** und der so
+   bestimmten Priorität auf eigener Seite und in der Liste speichern und
+   zurücklesen. Ein reiner Vorbereitungsauftrag bleibt lokal
+   **VORBEREITET**; er reiht noch keinen neuen Auftrag ein. Bestehende Prioritäten
    erhalten. Vor einer neuen oder mit neuer Codebasis aktualisierten Übergabe
    die geprüften eigenen Laboränderungen einschließlich betroffener Tests
    und Dokumentation lokal committen. Hauptcheckout, sauberen Arbeitsbaum,

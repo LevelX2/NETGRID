@@ -1,4 +1,4 @@
-import { choiceSourceKind } from "@netgrid/shared";
+import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import {
   choiceResolverFor,
   type ChoiceResolverTable,
@@ -9,7 +9,6 @@ import {
   finishStackInspectionRemainder,
   resolveStackInspectionRemainder,
 } from "./stack-inspection-remainder";
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
 import type {
   CardDefinition,
@@ -381,29 +380,23 @@ export function handleRevealedStackProgramInstallCorpReviewChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice, state } = host;
-  if (
-    choiceSourceKind(choice.source) !==
-    "p3_38.revealed_stack_program_install_corp_review"
-  )
+  const bindings = readChoiceBindings(
+    choice.source,
+    "p3_38.revealed_stack_program_install_corp_review",
+  );
+  if (!bindings)
     throw new Error("Es ist keine Revealed-Stack-Korp-Review-Choice offen.");
   if (!selectedChoiceIds(host.playerAction.selectedChoices).includes("done"))
     throw new Error("Die Revealed-Stack-Korp-Review wurde nicht bestaetigt.");
-  const [, sourceCardId = "", sourceDefinitionIdToken = "", topCardsRaw = ""] =
-    choice.source.split(":");
-  const sourceDefinitionId = parseCardDefinitionIdToken(
-    sourceDefinitionIdToken,
-  );
+  const { sourceCardId, sourceDefinitionId, topCardIds } = bindings;
   if (
     !sourceCardId ||
-    !state.runner.rig.programs.includes(sourceCardId as CardInstanceId) ||
-    host.cards.definitionFor(sourceCardId as CardInstanceId).id !==
-      sourceDefinitionId
+    !state.runner.rig.programs.includes(sourceCardId) ||
+    host.cards.definitionFor(sourceCardId).id !== sourceDefinitionId
   )
     throw new Error("Die Stack-Show-Quelle ist nicht mehr installiert.");
   const run = requireRun(host);
-  const topCardsAtReveal = topCardsRaw
-    .split(",")
-    .filter((cardId): cardId is CardInstanceId => Boolean(cardId));
+  const topCardsAtReveal = topCardIds ?? [];
   const currentTopCards = state.runner.stack.slice(0, topCardsAtReveal.length);
   if (
     topCardsAtReveal.length === 0 ||
@@ -489,27 +482,20 @@ export function handleLookTopStackShowInstallChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice, state } = host;
-  if (
-    !choice.source.startsWith(
-      "p3_38.look_top_stack_show_to_corp_then_install_matching",
-    )
-  )
-    throw new Error("Es ist keine Stack-Show-Install-Choice offen.");
-  const [, sourceCardId = "", sourceDefinitionIdToken = "", topCardsRaw = ""] =
-    choice.source.split(":");
-  const sourceDefinitionId = parseCardDefinitionIdToken(
-    sourceDefinitionIdToken,
+  const bindings = readChoiceBindings(
+    choice.source,
+    "p3_38.look_top_stack_show_to_corp_then_install_matching",
   );
+  if (!bindings)
+    throw new Error("Es ist keine Stack-Show-Install-Choice offen.");
+  const { sourceCardId, sourceDefinitionId, topCardIds } = bindings;
   if (
     !sourceCardId ||
-    host.cards.definitionFor(sourceCardId as CardInstanceId).id !==
-      sourceDefinitionId
+    host.cards.definitionFor(sourceCardId).id !== sourceDefinitionId
   )
     throw new Error("Die Stack-Show-Quelle ist nicht mehr installiert.");
   requireRun(host);
-  const topCardsAtReveal = topCardsRaw
-    .split(",")
-    .filter((cardId): cardId is CardInstanceId => Boolean(cardId));
+  const topCardsAtReveal = topCardIds ?? [];
   const currentTopCards = state.runner.stack.slice(0, topCardsAtReveal.length);
   if (
     topCardsAtReveal.length === 0 ||
@@ -577,14 +563,13 @@ function handleTemporaryProgramInstallSourceChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice } = host;
-  if (
-    choiceSourceKind(choice.source) !==
-    "p3_38.stack_or_trash_program_install_source"
-  )
+  const bindings = readChoiceBindings(
+    choice.source,
+    "p3_38.stack_or_trash_program_install_source",
+  );
+  if (!bindings)
     throw new Error("Es ist keine Sneak-Preview-Quellenwahl offen.");
-  const parts = choice.source.split(":");
-  const sourceCardId = parts[1] as CardInstanceId | undefined;
-  const sourceDefinitionId = parseCardDefinitionIdToken(parts[2]);
+  const { sourceCardId, sourceDefinitionId } = bindings;
   if (!sourceCardId || !sourceDefinitionId)
     throw new Error(
       "Die temporaere Programminstallation ist nicht kanonisch gebunden.",
@@ -726,7 +711,7 @@ function handleRunnerStackSearchChoice(
   if (!cardId || !state.runner.stack.includes(cardId))
     throw new Error("Die gewaehlte Karte liegt nicht im Stack.");
   if (
-    !choice.source.startsWith("v1911.search_stack_card") &&
+    !isChoiceSourceOf(choice.source, "v1911.search_stack_card") &&
     host.cards.definitionFor(cardId).type !== "program"
   )
     throw new Error("Nur Programme sind in dieser Search-Harness legal.");
@@ -739,10 +724,12 @@ function handleRunnerStackSearchChoice(
     zone: { side: "runner", zone: "grip" },
   };
   let stackSearchGripSourceCardId: CardInstanceId | undefined;
-  if (choice.source.startsWith("runner.stack_search_to_grip:")) {
-    stackSearchGripSourceCardId = choice.source.split(":")[1] as
-      | CardInstanceId
-      | undefined;
+  const boundSearch = readChoiceBindings(
+    choice.source,
+    "runner.stack_search_to_grip",
+  );
+  if (boundSearch) {
+    stackSearchGripSourceCardId = boundSearch.sourceCardId;
     if (
       !stackSearchGripSourceCardId ||
       !state.runner.rig.resources.includes(stackSearchGripSourceCardId)
@@ -912,11 +899,10 @@ function handleAujourdOuiTop5Choice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice, state } = host;
-  if (!choice.source.startsWith("v1911.aujourdoui_top5"))
+  const bindings = readChoiceBindings(choice.source, "v1911.aujourdoui_top5");
+  if (!bindings)
     throw new Error("Es ist keine Aujourd'Oui-Top-5-Choice offen.");
-  const sourceCardId = choice.source.split(":")[1] as
-    | CardInstanceId
-    | undefined;
+  const { sourceCardId } = bindings;
   if (!sourceCardId || !state.runner.rig.resources.includes(sourceCardId)) {
     throw new Error("Aujourd'Oui ist nicht mehr installiert.");
   }
@@ -991,7 +977,7 @@ function handleCardImplementationLookTopStackTakeMatchingChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice, state } = host;
-  if (!choice.source.startsWith("p3_37.look_top_stack_take_matching"))
+  if (!isChoiceSourceOf(choice.source, "p3_37.look_top_stack_take_matching"))
     throw new Error("Es ist keine Stack-Look-Choice offen.");
   const selection = resolveLookTopStackTakeMatchingSelection({
     choice,
@@ -1068,9 +1054,10 @@ function handlePaidStackProgramInstallStackChoice(
   const cardId = plan.selectedCardId;
   if (plan.shouldOpenMemoryChoice) {
     if (plan.shuffleNeeded) host.shuffleRunnerStack([49, choice.stateVersion]);
-    const sourceCardId = choice.source.split(":")[1] as
-      | CardInstanceId
-      | undefined;
+    const sourceCardId = readChoiceBindings(
+      choice.source,
+      "v1911.hidden_stack_program_install",
+    )?.sourceCardId;
     if (!sourceCardId)
       throw new Error(
         "Die Stack-Programminstallation hat keine gebundene Quelle.",
@@ -1116,11 +1103,13 @@ function handlePaidStackProgramInstallFreeMemoryChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): HiddenZoneChoiceHandlerResult {
   const { choice, state } = host;
-  if (!choice.source.startsWith("runner.program_free_memory"))
+  const bindings = readChoiceBindings(
+    choice.source,
+    "runner.program_free_memory",
+  );
+  if (!bindings)
     throw new Error("Es ist keine Self-Modifying-Code-MU-Choice offen.");
-  const selectedProgramId = choice.source.split(":")[1] as
-    | CardInstanceId
-    | undefined;
+  const selectedProgramId = bindings.targetCardId;
   if (!selectedProgramId || !state.runner.stack.includes(selectedProgramId))
     throw new Error(
       "Das Self-Modifying-Code-Programm liegt nicht mehr im Stack.",
@@ -1171,11 +1160,11 @@ function handlePaidStackProgramInstallFreeMemoryChoice(
 function sourceDefinitionIdForChoice(
   host: HiddenZoneSearchChoiceHandlerHost,
 ): CardDefinitionId {
-  const sourceParts = host.choice.source.split(":");
-  const sourceCardId =
-    sourceParts[0] === "runner.program_free_memory"
-      ? sourceParts[2]
-      : sourceParts[1];
+  const sourceCardId = readChoiceBindings(
+    host.choice.source,
+    "runner.program_free_memory",
+    "v1911.hidden_stack_program_install",
+  )?.sourceCardId;
   if (!sourceCardId)
     throw new Error("Die Hidden-Zone-Choice hat keine gebundene Quelle.");
   return host.cards.definitionFor(sourceCardId).id;
@@ -1333,10 +1322,12 @@ function handleHiddenSearchProgramInstallMemoryChoice(
 function parseRunnerProgramInstallMemoryTarget(
   choice: ChoiceRequest,
 ): CardInstanceId {
-  const continuation = choice.source.split(":")[2];
+  const continuation = parseRunnerProgramInstallMemoryContinuation(
+    choice.source,
+  );
   if (!continuation)
     throw new Error("Der MU-Installationschoice fehlt das Zielprogramm.");
-  return continuation as CardInstanceId;
+  return continuation.targetCardId;
 }
 
 function selectedChoiceIds(
