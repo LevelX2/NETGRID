@@ -9,6 +9,7 @@ export type DeckToScore = {
   side: Side;
   cards: readonly { cardId: number; quantity: number }[];
   trial?: boolean;
+  formatProfileId?: string;
 };
 
 export const axes = {
@@ -1137,5 +1138,613 @@ export function scoreDecks(decks: readonly DeckToScore[]) {
       special: specialMetric(entries, factor, rare.get(deck.side)!),
     };
     return { deck, size, metrics };
+  });
+}
+
+/** P(X >= minimum), sampling distinct cards without replacement.
+ * No search, draws granted by card effects, mulligan, costs or timing.
+ */
+export function drawChance(
+  size: number,
+  copies: number,
+  draws: number,
+  minimum = 1,
+): number {
+  if (
+    ![size, copies, draws, minimum].every(Number.isSafeInteger) ||
+    size < 0 ||
+    copies < 0 ||
+    copies > size ||
+    draws < 0 ||
+    draws > size ||
+    minimum < 0
+  )
+    throw new Error("Invalid draw parameters");
+  if (minimum === 0) return 1;
+  if (minimum > Math.min(copies, draws)) return 0;
+  // Dynamic probabilities after each draw avoid large factorials and underflow
+  // from subtracting nearly equal combinatorial coefficients.
+  let probabilities = [1];
+  for (let taken = 0; taken < draws; taken++) {
+    const next = new Array<number>(Math.min(copies, taken + 1) + 1).fill(0);
+    for (let hits = 0; hits < probabilities.length; hits++) {
+      const current = probabilities[hits]!;
+      const hit = copies - hits,
+        miss = size - copies - (taken - hits);
+      if (hit > 0) next[hits + 1]! += (current * hit) / (size - taken);
+      if (miss > 0) next[hits]! += (current * miss) / (size - taken);
+    }
+    probabilities = next;
+  }
+  return cap(sum(probabilities.slice(minimum)));
+}
+
+type DetailedCard = { cardId: number; title: string; copies: number };
+function detailedCards(entries: readonly Entry[]): DetailedCard[] {
+  return entries.map((e) => ({
+    cardId: e.facts.id,
+    title: e.facts.title,
+    copies: e.quantity,
+  }));
+}
+function countCopies(entries: readonly Entry[]) {
+  return sum(entries.map((e) => e.quantity));
+}
+function counted(entries: readonly Entry[], size: number) {
+  const copies = countCopies(entries);
+  return {
+    copies,
+    share: copies / size,
+    denominator: size,
+    cards: detailedCards(entries),
+  };
+}
+
+function actualCost(entry: Entry) {
+  const f = entry.facts;
+  if (f.type === "event" || f.type === "operation")
+    return {
+      stage: "play",
+      credits: f.cost ?? null,
+      kind: f.playCost?.kind ?? "missing",
+    };
+  if (f.type === "program" || f.type === "hardware" || f.type === "resource")
+    return {
+      stage: "install",
+      credits: f.installCost ?? null,
+      kind: f.installCost === undefined ? "missing" : "printed",
+    };
+  if (f.type === "ice" || f.type === "upgrade" || f.type === "asset")
+    return {
+      stage: "rez",
+      credits: f.rezCost ?? null,
+      kind:
+        f.rezCost === undefined
+          ? "missing"
+          : entry.planning.engine.variableRez
+            ? "variable"
+            : "printed",
+    };
+  if (f.type === "agenda")
+    return {
+      stage: "advance",
+      credits: f.advancementRequirement ?? null,
+      kind: "printed_advances_not_total_score_cost",
+    };
+  return { stage: "other", credits: null, kind: "not_applicable" };
+}
+function costBand(e: Entry) {
+  const { stage, credits, kind } = actualCost(e);
+  return (
+    stage +
+    ":" +
+    (kind === "variable" || credits === null
+      ? "unknown_or_variable"
+      : credits <= 2
+        ? "0-2"
+        : credits <= 5
+          ? "3-5"
+          : credits <= 9
+            ? "6-9"
+            : "10+")
+  );
+}
+function searchCard(e: Entry) {
+  return (
+    programSearch(e) ||
+    token(
+      e,
+      "search_stack_to_grip",
+      "search_rd_to_hq",
+      "search_trash_to_grip",
+      "choose_stack_or_trash_program_install",
+      "search_stack",
+      "stack_search",
+    ) ||
+    plan(e, "stack_search", "recover_cards", "recover_rig")
+  );
+}
+function isEarlyDirectCandidate(e: Entry) {
+  return (
+    earlyStop(e) >= 1 &&
+    actualCost(e).kind === "printed" &&
+    !e.planning.engine.selfRezAdditionalCosts?.length
+  );
+}
+function scoreRoleNames(e: Entry, entries: readonly Entry[]) {
+  const roles: string[] = [];
+  const effects = (e.planning.engine.abilities ?? []).flatMap(
+    (a) => a.effects ?? [],
+  );
+  const cashOut = effects.some(
+    (x) => x.kind === "take_hosted_credits" && own(e, x.recipient),
+  );
+  if (economy(e, entries) > 0 || cashOut) roles.push("economy");
+  if (cashOut) roles.push("cash_out_reserve");
+  if (affordable(e, 3) && immediateCash(e) >= 2) roles.push("early_cash");
+  if (draw(e)) roles.push("draw");
+  if (searchCard(e)) roles.push("search_recovery");
+  if (e.facts.side === "corp") {
+    if (isEarlyDirectCandidate(e)) roles.push("early_direct_stop_candidate");
+    if (earlyStop(e) > 0 && !isEarlyDirectCandidate(e))
+      roles.push("conditional_early_stop");
+    if (e.facts.type === "ice") roles.push("ice");
+    if (iceTax(e) > 0) roles.push("deterrence_ice");
+    if (centralDefense(e) > 0) roles.push("central_defense_candidate");
+    if (remoteDefense(e) > 0) roles.push("remote_defense_candidate");
+    if (scoreHelp(e) > 0 || e.planning.engine.normalAdvanceReward)
+      roles.push("scoring_support");
+    if (tagSource(e)) roles.push("tag_source");
+    if (corpDamage(e, 1) > 0) roles.push("damage_candidate");
+    if (e.facts.type === "agenda") roles.push("agenda");
+  } else {
+    if (iceTypes.some((f) => breaker(e, f) > 0))
+      roles.push("breaker_candidate");
+    const runs = effects.filter((x) => x.kind === "make_run");
+    const centralOnly = (x: (typeof runs)[number]) =>
+      x.target.kind === "central_server" ||
+      (x.target.kind === "chosen_server" &&
+        Boolean(x.target.allowedServers?.length));
+    if (
+      centralPressure(e) > 0 ||
+      runs.some(
+        (x) =>
+          centralOnly(x) &&
+          ((x.accessCount ?? 1) > 1 || x.conditionalAccessBonus),
+      )
+    )
+      roles.push("central_access_candidate");
+    if (remoteAttack(e) > 0 && !(runs.length > 0 && runs.every(centralOnly)))
+      roles.push("remote_pressure_candidate");
+    if (
+      role(e, "ice_trash", "derez", "expose") ||
+      token(
+        e,
+        "trash_rezzed_ice",
+        "trash_unrezzed_ice",
+        "expose_installed_cards",
+        "secret_spend_guess_then_targeted_bypass_run",
+      )
+    )
+      roles.push("ice_alternative_candidate");
+    if (damageTypes.some((t) => prevention(e, t) > 0))
+      roles.push("damage_protection");
+    if (
+      e.planning.engine.tagPreventionSources?.length ||
+      role(e, "tag_removal") ||
+      token(e, "remove_tags", "cancel_successful_trace_effect")
+    )
+      roles.push("tag_protection");
+    if (
+      (e.facts.baseLink ?? 0) > 0 ||
+      role(e, "link") ||
+      plan(e, "trace_defense", "avoid_traces")
+    )
+      roles.push("trace_protection");
+    if ((e.facts.memoryLimitBonus ?? 0) > 0) roles.push("memory_support");
+  }
+  return roles;
+}
+
+/** Fixed S3/2-subroutine illustration, not an actual legal run quote.
+ * Unknown/conditional mechanisms remain explicit, never substitute a fake cost.
+ */
+export function canFundBreakerExample(
+  cost: number | null,
+  restriction: "stealth" | null,
+  credits: { ordinary: number; stealth: number },
+) {
+  return cost === null
+    ? null
+    : (restriction === "stealth" ? credits.stealth : credits.ordinary) >= cost;
+}
+function breakerExample(e: Entry, family: IceType) {
+  const engine = e.planning.engine;
+  const abilities = engine.icebreakerAbilities ?? [];
+  const sub = abilities
+    .filter((a) => a.kind === "break_subroutine")
+    .filter(
+      (a) =>
+        a.matches.kind === "any" ||
+        (a.matches.kind === "ice_subtype" &&
+          normalize(a.matches.subtype) === family) ||
+        (a.matches.kind === "ice_subtype_any_of" &&
+          a.matches.subtypes.map(normalize).includes(family)) ||
+        a.matches.kind === "selected_ice_subtype",
+    );
+  if (!sub.length) return null;
+  const fixed = e.facts.strength;
+  const pumps = abilities
+    .filter((a) => a.kind === "increase_strength")
+    .filter(
+      (a) =>
+        a.amount > 0 &&
+        a.cost.kind === "credit" &&
+        !a.variableAmount &&
+        !a.consequences?.length &&
+        !a.onUse?.length,
+    );
+  const gap = sub.every((a) => a.strengthRequirement === "ignore")
+    ? 0
+    : fixed === undefined
+      ? null
+      : Math.max(0, 3 - fixed);
+  const pump =
+    gap === null
+      ? null
+      : gap === 0
+        ? 0
+        : pumps.length
+          ? Math.min(
+              ...pumps.map((a) => Math.ceil(gap / a.amount) * a.cost.amount),
+            )
+          : null;
+  const conditional = Boolean(
+    engine.installTargetBinding ||
+    sub.some(
+      (a) =>
+        a.matches.kind === "selected_ice_subtype" ||
+        a.special ||
+        a.onUse?.length ||
+        a.onSuccessfulBreak?.length ||
+        a.additionalCost ||
+        a.breakTarget ||
+        a.strengthRequirement === "equal" ||
+        a.cost.kind !== "credit",
+    ),
+  );
+  const oneUseCredits = sub.map((a) => a.cost.amount);
+  const oneUseAdditionalCosts = sub.flatMap((a) =>
+    a.additionalCost ? [a.additionalCost] : [],
+  );
+  const cost =
+    conditional || pump === null
+      ? null
+      : Math.min(
+          ...sub.map((a) => a.cost.amount * Math.ceil(2 / (a.count ?? 1))),
+        ) + pump;
+  const creditSourceRestriction =
+    engine.icebreakerCreditSourceRestriction ?? null;
+  return {
+    cardId: e.facts.id,
+    title: e.facts.title,
+    copies: e.quantity,
+    strength: fixed ?? null,
+    installCredits: e.facts.installCost ?? null,
+    memory: e.facts.memoryCost ?? null,
+    conditional,
+    oneUseCredits,
+    oneUseAdditionalCosts,
+    creditSourceRestriction,
+    exampleRunCredits: cost,
+    exampleRequiredStealthCredits:
+      creditSourceRestriction === "stealth" ? cost : 0,
+    exampleOrdinaryCreditsSufficient:
+      cost === null
+        ? null
+        : canFundBreakerExample(cost, creditSourceRestriction, {
+            ordinary: cost,
+            stealth: 0,
+          }),
+    exampleStealthCreditsSufficient:
+      cost === null
+        ? null
+        : canFundBreakerExample(cost, creditSourceRestriction, {
+            ordinary: 0,
+            stealth: cost,
+          }),
+    examplePaymentCondition:
+      creditSourceRestriction === "stealth"
+        ? "Nur für diesen Breaker/Run zulässige Tarncredits; Kapazität, Zugang, Restbestand und weitere Effekte separat prüfen."
+        : "Normale Credits; weitere Bedingungen und zweckgebundene Quellen separat prüfen.",
+  };
+}
+
+export function analyzeDecks(
+  decks: readonly DeckToScore[],
+  drawCounts: readonly number[] = [5, 10, 15],
+) {
+  if (
+    !drawCounts.length ||
+    drawCounts.some((n) => !Number.isSafeInteger(n) || n < 0) ||
+    new Set(drawCounts).size !== drawCounts.length
+  )
+    throw new Error("Invalid draw counts");
+  const entriesByDeck = decks.map((deck) => ({
+    deck,
+    entries: deckEntries(deck),
+  }));
+  const occurrences = new Map<number, number>();
+  for (const { deck, entries } of entriesByDeck)
+    if (!deck.trial)
+      for (const e of entries)
+        occurrences.set(e.facts.id, (occurrences.get(e.facts.id) ?? 0) + 1);
+  return entriesByDeck.map(({ deck, entries }) => {
+    const size = countCopies(entries);
+    if (!size) throw new Error(`Empty deck: ${deck.id}`);
+    const draws = drawCounts.filter((n) => n <= size);
+    const chances = (copies: number) =>
+      draws.map((n) => ({
+        draws: n,
+        atLeastOne: drawChance(size, copies, n),
+        atLeastTwo: drawChance(size, copies, n, 2),
+      }));
+    const roleEntries = entries.map((e) => ({
+      e,
+      roles: scoreRoleNames(e, entries),
+    }));
+    const roleNames = [
+      "economy",
+      "cash_out_reserve",
+      "early_cash",
+      "draw",
+      "search_recovery",
+      ...(deck.side === "corp"
+        ? [
+            "early_direct_stop_candidate",
+            "conditional_early_stop",
+            "ice",
+            "deterrence_ice",
+            "central_defense_candidate",
+            "remote_defense_candidate",
+            "scoring_support",
+            "tag_source",
+            "damage_candidate",
+            "agenda",
+          ]
+        : [
+            "breaker_candidate",
+            "central_access_candidate",
+            "remote_pressure_candidate",
+            "ice_alternative_candidate",
+            "damage_protection",
+            "tag_protection",
+            "trace_protection",
+            "memory_support",
+          ]),
+    ];
+    const roles = Object.fromEntries(
+      roleNames.sort().map((name) => {
+        const present = roleEntries
+          .filter((x) => x.roles.includes(name))
+          .map((x) => x.e);
+        return [
+          name,
+          {
+            ...counted(present, size),
+            drawChances: chances(countCopies(present)),
+          },
+        ];
+      }),
+    );
+    const byType = Object.fromEntries(
+      [...new Set(entries.map((e) => e.facts.type))].sort().map((name) => [
+        name,
+        counted(
+          entries.filter((e) => e.facts.type === name),
+          size,
+        ),
+      ]),
+    );
+    const costDistribution = Object.fromEntries(
+      [...new Set(entries.map(costBand))].sort().map((b) => [
+        b,
+        counted(
+          entries.filter((e) => costBand(e) === b),
+          size,
+        ),
+      ]),
+    );
+    const cardDetails = entries.map((e) => ({
+      ...detailedCards([e])[0]!,
+      type: e.facts.type,
+      cost: actualCost(e),
+      memory: e.facts.memoryCost ?? null,
+      memoryBonus: e.facts.memoryLimitBonus ?? null,
+      roleNames: scoreRoleNames(e, entries),
+      drawChances: chances(e.quantity),
+      standardDeckOccurrences: occurrences.get(e.facts.id) ?? 0,
+      repeatedCopiesRisk:
+        e.quantity > 1
+          ? {
+              multipleDraw: chances(e.quantity).map((d) => ({
+                draws: d.draws,
+                probability: d.atLeastTwo,
+              })),
+              exclusiveUnique: e.planning.engine.unique
+                ? e.planning.engine.unique.onlyInFormats
+                  ? deck.formatProfileId
+                    ? e.planning.engine.unique.onlyInFormats.some(
+                        (f) => f === deck.formatProfileId,
+                      )
+                    : null
+                  : true
+                : false,
+              uniqueOnlyInFormats:
+                e.planning.engine.unique?.onlyInFormats ?? null,
+              uniquenessNote:
+                "Gleichzeitige Nutzung im gewählten Format, keine Aussage zum Kopienlimit oder Decklegalität.",
+              deckHardware: e.facts.subtypes.map(normalize).includes("deck"),
+              highPrintedCost: (actualCost(e).credits ?? 0) >= 6,
+              note: "Mehrfachziehung ist nur ein Risiko bei Kosten/Ausschluss/fehlender Gelegenheit; nicht automatisch eine tote Karte.",
+            }
+          : null,
+      dependencies: {
+        selfRezAdditionalCosts: e.planning.engine.selfRezAdditionalCosts ?? [],
+        restrictedCreditUses:
+          e.planning.engine.restrictedHostedCreditSource?.usableFor ?? [],
+        hasInstallTargetBinding: !!e.planning.engine.installTargetBinding,
+        abilityConditions: (e.planning.engine.abilities ?? []).flatMap((a) =>
+          a.condition ? [a.condition] : [],
+        ),
+        mechanics: [...e.tokens].sort(),
+        abilityQuotes: (e.planning.engine.abilities ?? []).map((a) => ({
+          kind: a.kind,
+          timing: "timing" in a ? a.timing : null,
+          costs: "costs" in a ? a.costs : null,
+          effects: a.effects ?? [],
+        })),
+        paidAdvancementReward: e.planning.engine.normalAdvanceReward ?? null,
+        restrictedCreditSource:
+          e.planning.engine.restrictedHostedCreditSource ?? null,
+      },
+    }));
+    const agenda = entries.filter((e) => e.facts.type === "agenda");
+    const completeAgenda = agenda.every(
+      (e) =>
+        e.facts.agendaPoints !== undefined &&
+        e.facts.advancementRequirement !== undefined,
+    );
+    const side =
+      deck.side === "corp"
+        ? {
+            agenda: {
+              ...counted(agenda, size),
+              points: completeAgenda
+                ? sum(agenda.map((e) => e.quantity * e.facts.agendaPoints!))
+                : null,
+              advancements: completeAgenda
+                ? sum(
+                    agenda.map(
+                      (e) => e.quantity * e.facts.advancementRequirement!,
+                    ),
+                  )
+                : null,
+              missingCards: detailedCards(
+                agenda.filter(
+                  (e) =>
+                    e.facts.agendaPoints === undefined ||
+                    e.facts.advancementRequirement === undefined,
+                ),
+              ),
+            },
+            earlyStop: counted(entries.filter(isEarlyDirectCandidate), size),
+            scoringSupport: counted(
+              entries.filter((e) =>
+                scoreRoleNames(e, entries).includes("scoring_support"),
+              ),
+              size,
+            ),
+            centralDefense: counted(
+              entries.filter((e) => centralDefense(e) > 0),
+              size,
+            ),
+            remoteDefense: counted(
+              entries.filter((e) => remoteDefense(e) > 0),
+              size,
+            ),
+            warning:
+              "ICE kann nicht gleichzeitig jedes Fort schützen; tatsächlicher Rez- und Ausbaupreis, Traces, Runner-Rig und Score-Reserve separat prüfen.",
+          }
+        : {
+            coverage: Object.fromEntries(
+              iceTypes.map((f) => [
+                f,
+                {
+                  candidates: entries
+                    .map((e) => breakerExample(e, f))
+                    .filter((e) => e !== null),
+                  // Coverage means subtype candidates, not that every ICE is affordable.
+                  nominalCopies: countCopies(
+                    entries.filter((e) => breakerExample(e, f) !== null),
+                  ),
+                  example:
+                    "Stärke 3, zwei Subroutinen, normale feste Kosten ohne weitere Modifikatoren; null bei unbekannter/bedingter Quote.",
+                },
+              ]),
+            ),
+            alternatives: counted(
+              roleEntries
+                .filter((x) => x.roles.includes("ice_alternative_candidate"))
+                .map((x) => x.e),
+              size,
+            ),
+            protectionByDamageType: Object.fromEntries(
+              damageTypes.map((type) => [
+                type,
+                counted(
+                  entries.filter((e) => prevention(e, type) > 0),
+                  size,
+                ),
+              ]),
+            ),
+            memory: {
+              initial: 4,
+              allProgramsPrintedMu: entries
+                .filter((e) => e.facts.type === "program")
+                .every((e) => e.facts.memoryCost !== undefined)
+                ? sum(
+                    entries
+                      .filter((e) => e.facts.type === "program")
+                      .map((e) => e.quantity * e.facts.memoryCost!),
+                  )
+                : null,
+              programs: detailedCards(
+                entries.filter((e) => e.facts.type === "program"),
+              ),
+              memorySupport: detailedCards(
+                entries.filter((e) => (e.facts.memoryLimitBonus ?? 0) > 0),
+              ),
+              warning:
+                "Summe aller Programmkopien ist keine gleichzeitig benötigte MU. Konkretes Rig, Hosting, alternative Breaker und tatsächliche Installationskosten prüfen.",
+            },
+            warning:
+              "Nominale Treffer/Typabdeckung sind keine bezahlbaren Run- oder Zugriffsgarantien; Schaden, Tag, Trace und Run-Timing separat prüfen.",
+          };
+    return {
+      deck,
+      size,
+      byType,
+      roles,
+      costDistribution,
+      cardDetails,
+      side,
+      budgetAssumptions: {
+        initialCredits: 5,
+        note: "Gedruckte Preise, nicht Engine-Quote. Installations-, Aktivierungs-, zusätzliche Kosten und Zugfenster getrennt lesen. Frühe Cash-Kandidaten basieren auf direkten Credits und gedrucktem Spielpreis; weitere Kosten oder Gegner können die Nutzung verhindern.",
+      },
+      drawModel: {
+        drawCounts: draws,
+        unavailableDrawCounts: drawCounts.filter((n) => n > size),
+        assumptions:
+          "Zufällige Karten ohne Zurücklegen; keine Suche, Finanzierung, Gegner, Muss-Züge oder Timing.",
+      },
+      roleOverlap: {
+        note: "Kopien können mehrere Rollen erfüllen; Summen dürfen 100% überschreiten; keine Rollensumme als Vereinigung ausgeben.",
+        cards: cardDetails
+          .filter((e) => e.roleNames.length > 1)
+          .map((e) => ({
+            cardId: e.cardId,
+            copies: e.copies,
+            roles: e.roleNames,
+          })),
+      },
+      missingData: cardDetails
+        .filter((e) => e.cost.credits === null || e.cost.kind === "variable")
+        .map((e) => ({ cardId: e.cardId, title: e.title, cost: e.cost })),
+      rareCards: cardDetails.filter((e) => e.standardDeckOccurrences === 1),
+      interpretation:
+        "Statische Listenmerkmale, keine geschätzte Siegquote. Zweck/Abhängigkeiten/Ausweichplan mit Guide und nativen Beobachtungen beurteilen; fehlende Gelegenheit, KI- und Regelfehler trennen.",
+    };
   });
 }

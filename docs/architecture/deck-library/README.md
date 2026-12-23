@@ -76,6 +76,19 @@ finanzierbare Nutzung oder Beitrag zum Spielplan erfüllt den Testzweck nicht.
 Diese redaktionelle Prüfung gehört zum Deckumbau und benötigt keinen
 zusätzlichen Freigabeprozess.
 
+### Deckzweck und Strategie
+
+Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
+Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer
+Absicht bleibt der Zweck offen. Die Webanwendung zeigt die Spielanleitung und
+die gemessene Deckleistung. Die Zweckklassen werden nur in der Dokumentation
+und im optionalen JSON-Detailbericht von `scripts/score-standard-decks.ts` verwendet.
+
+Bei einer neuen oder geänderten Liste die [Zuordnung](deck-purpose-classification.json)
+mit der aktuellen Deckversion, Kartenmenge und Anleitung abgleichen. Der
+[Deckbau-Skill](../../../.agents/skills/netgrid-deckbau/SKILL.md) beschreibt
+die Prüfung und die Auswertung nach der [Methode](deck-purpose-method.md).
+
 ### Neues Standarddeck anlegen
 
 Lege für jedes neue Standarddeck bei der Aufnahme in den aktiven Katalog

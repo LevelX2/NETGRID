@@ -1,35 +1,75 @@
 import { readFileSync, writeFileSync } from "node:fs";
-import { importDeck } from "../packages/decks/src/index";
+import {
+  importDeck,
+  validateClassicFormats,
+  type EditableDeck,
+} from "../packages/decks/src/index";
 import catalog from "../data/decks/standard-deck-catalog-1.0.0.json";
 import {
   axes,
   scoreDecks,
+  analyzeDecks,
   type DeckToScore,
 } from "./lib/standard-deck-scoring";
 
-const [output, ...trialPaths] = process.argv.slice(2);
+const [output, ...args] = process.argv.slice(2);
+const trialPaths: string[] = [];
+let detailsPath: string | undefined;
+let drawCounts = [5, 10, 15];
+for (let i = 0; i < args.length; i++) {
+  const arg = args[i]!;
+  if (arg === "--details-json") {
+    if (detailsPath || !args[i + 1] || args[i + 1]!.startsWith("--"))
+      throw new Error("Ein Pfad für --details-json ist erforderlich.");
+    detailsPath = args[++i]!;
+  } else if (arg.startsWith("--draw-counts=")) {
+    const raw = arg.slice("--draw-counts=".length);
+    if (!/^\d+(,\d+)*$/.test(raw)) throw new Error("Ungültige Ziehzahlen.");
+    drawCounts = raw.split(",").map(Number);
+  } else if (arg.startsWith("--")) throw new Error("Unbekannte Option: " + arg);
+  else trialPaths.push(arg);
+}
 if (!output)
   throw new Error(
-    "Aufruf: node --import tsx scripts/score-standard-decks.ts <Bericht.html> [Deckimport.json ...]",
+    "Aufruf: node --import tsx scripts/score-standard-decks.ts <Bericht.html> [Deckimport.json ...] [--details-json <Details.json>] [--draw-counts=5,10,15]",
   );
 
+const editableById = new Map<string, EditableDeck>();
 const standard = catalog.decks
   .filter((deck) => deck.status === "active")
   .map((deck): DeckToScore => {
     if (deck.side !== "runner" && deck.side !== "corp")
       throw new Error(`Unbekannte Deckseite: ${deck.standardDeckId}`);
+    editableById.set(deck.standardDeckId, {
+      deckId: deck.standardDeckId,
+      deckVersion: deck.version,
+      name: deck.name,
+      side: deck.side,
+      identityCardId: deck.identityCardId,
+      cardPoolSnapshotId: deck.cardPoolSnapshotId,
+      ...(deck.cardPoolVersion === undefined
+        ? {}
+        : { cardPoolVersion: deck.cardPoolVersion }),
+      formatProfileId: deck.formatProfileId,
+      formatProfileVersion: deck.formatProfileVersion,
+      cards: deck.cards,
+      createdAt: catalog.curatedAt,
+      updatedAt: catalog.curatedAt,
+    });
     return {
       id: deck.standardDeckId,
       name: deck.name,
       version: deck.version,
       side: deck.side,
       cards: deck.cards,
+      formatProfileId: deck.formatProfileId,
     };
   });
 const trials = trialPaths.map((path): DeckToScore => {
   const result = importDeck(readFileSync(path, "utf8"));
   if (!result.ok) throw new Error(`${path}: ${result.errors.join(", ")}`);
   const { deck } = result;
+  editableById.set(deck.deckId, deck);
   return {
     id: deck.deckId,
     version: deck.deckVersion,
@@ -37,11 +77,110 @@ const trials = trialPaths.map((path): DeckToScore => {
     side: deck.side,
     cards: deck.cards,
     trial: true,
+    formatProfileId: deck.formatProfileId,
   };
 });
 const decks = scoreDecks([...standard, ...trials]);
 if (new Set(decks.map(({ deck }) => deck.id)).size !== decks.length)
   throw new Error("Doppelte Deck-ID im Deckvergleich");
+
+if (detailsPath) {
+  const { createRuntimeCardsById } =
+    await import("../packages/catalog/src/index");
+  const { default: classification } =
+    await import("../docs/architecture/deck-library/deck-purpose-classification.json");
+  const { default: guides } =
+    await import("../data/decks/standard-deck-guides-2.0.0.json");
+  const { validatePurposeClassification } =
+    await import("./lib/deck-purpose-classification");
+  if (output === detailsPath)
+    throw new Error("HTML und JSON benötigen verschiedene Pfade.");
+  const binding = validatePurposeClassification(
+    catalog,
+    guides,
+    classification,
+  );
+  if (!binding.ok)
+    throw new Error(
+      "Zweckklassifikation veraltet: " + binding.issues.join(", "),
+    );
+  const cardsById = createRuntimeCardsById();
+  const profiles = analyzeDecks([...standard, ...trials], drawCounts).map(
+    (profile) => {
+      const d = editableById.get(profile.deck.id);
+      if (!d) throw new Error("Fehlende Deckbindung: " + profile.deck.id);
+      // Format legality, technical support and AI-card status are distinct.
+      const formats = validateClassicFormats(d, { cardsById }).map(
+        ({
+          rulesFormatId,
+          revision,
+          status,
+          formatLegal,
+          playable,
+          aiPlayable,
+          validation,
+        }) => ({
+          rulesFormatId,
+          revision,
+          status,
+          formatLegal,
+          playable,
+          aiPlayable,
+          issues: validation.issues,
+        }),
+      );
+      const purpose = profile.deck.trial
+        ? null
+        : (classification.decks.find((c) => c.deckId === profile.deck.id) ??
+          null);
+      const guide = profile.deck.trial
+        ? null
+        : (guides.guides.find((g) => g.standardDeckId === profile.deck.id) ??
+          null);
+      if (!profile.deck.trial && (!purpose || !guide))
+        throw new Error(
+          "Fehlender gebundener Guide/Klasse: " + profile.deck.id,
+        );
+      const german = guide?.contentByLocale.de;
+      return {
+        ...profile,
+        preferredFormat: d.formatProfileId,
+        formats,
+        purpose,
+        guide: german
+          ? {
+              summary: german.summary,
+              deckIdea: german.deckIdea,
+              gamePlan: german.gamePlan,
+              keyCards: german.keyCards,
+              weaknesses: german.weaknesses,
+              pilotingTips: german.pilotingTips,
+            }
+          : null,
+        planAndFallback:
+          "Guide-Plan und alternative Ziele sind redaktionelle Aussagen; bei Testimport ohne Guide selbst dokumentieren. Keine tatsächliche KI-Planwahl aus Rollen ableiten.",
+        classAssessment:
+          "Keine kumulative Note. Erfolg je Hauptzweck nach deck-purpose-method.md; Verfügbarkeit/Finanzierung/reales Spiel getrennt.",
+      };
+    },
+  );
+  writeFileSync(
+    detailsPath,
+    JSON.stringify(
+      {
+        schemaVersion: "netgrid-deck-purpose-analysis-v1",
+        basisCommit: classification.basisCommit,
+        catalogId: catalog.catalogId,
+        catalogVersion: catalog.version,
+        drawCounts,
+        profiles,
+      },
+      null,
+      2,
+    ) + "\n",
+    "utf8",
+  );
+}
 
 const esc = (text: string) =>
   text.replace(
