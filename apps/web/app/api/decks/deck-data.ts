@@ -30,6 +30,15 @@ import {
 } from "@netgrid/shared";
 import { createRuntimeCardsById } from "../card-pool-runtime";
 
+// The card pool is fixed for the lifetime of the process. Building it is
+// expensive, so all deck requests share these two views of it.
+const allCardsById = createRuntimeCardsById();
+const releaseCardsById = Object.fromEntries(
+  Object.entries(allCardsById).filter(
+    ([, card]) => card.setId !== TEST_CARD_SET_ID,
+  ),
+);
+
 const profiles = [
   ...(profilesData.profiles as DeckFormatProfile[]),
   ...(profilesData130.profiles as DeckFormatProfile[]),
@@ -168,13 +177,9 @@ export function deckFormatComparison(
 }
 
 function availableCardsById(): DeckValidationContext["cardsById"] {
-  const cardsById = createRuntimeCardsById();
-  if (testCardsEnabledFromEnvironment(process.env)) return cardsById;
-  return Object.fromEntries(
-    Object.entries(cardsById).filter(
-      ([, card]) => card.setId !== TEST_CARD_SET_ID,
-    ),
-  );
+  return testCardsEnabledFromEnvironment(process.env)
+    ? allCardsById
+    : releaseCardsById;
 }
 
 function deckCardsAvailable(deck: {
@@ -183,27 +188,25 @@ function deckCardsAvailable(deck: {
   cards: Array<{ cardId?: CardDefinitionId; id?: CardDefinitionId }>;
 }): boolean {
   if (testCardsEnabledFromEnvironment(process.env)) return true;
-  const cardsById = createRuntimeCardsById();
   const ids = [
     deck.identityCardId ?? deck.identity,
     ...deck.cards.map((entry) => entry.cardId ?? entry.id),
   ].filter((id): id is CardDefinitionId => typeof id === "number");
-  return ids.every((id) => cardsById[id]?.setId !== TEST_CARD_SET_ID);
+  return ids.every((id) => allCardsById[id]?.setId !== TEST_CARD_SET_ID);
 }
 
 function rulesBaselineForDeck(deck: EditableDeck): string {
-  const cardsById = createRuntimeCardsById();
   if (
     deck.cards.some(
       (entry) =>
-        cardsById[entry.cardId]?.setId === "originalset-v1" ||
-        cardsById[entry.cardId]?.printingId.startsWith("v094_"),
+        allCardsById[entry.cardId]?.setId === "originalset-v1" ||
+        allCardsById[entry.cardId]?.printingId.startsWith("v094_"),
     )
   )
     return "rules-baseline-mvp-0.94";
   if (
     deck.cards.some((entry) =>
-      cardsById[entry.cardId]?.printingId.startsWith("v08_"),
+      allCardsById[entry.cardId]?.printingId.startsWith("v08_"),
     ) ||
     deck.cardPoolSnapshotId === "card-snapshot-0.8"
   )
