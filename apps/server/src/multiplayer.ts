@@ -205,6 +205,7 @@ import {
   spectatorEvent,
 } from "./spectator-view";
 import { chronicleTurnNumberForEvent } from "./chronicle-turn-context";
+import { currentSideOffers } from "./current-side-offers";
 import {
   publicEventHistorySummary,
   type PublicEventHistorySummary,
@@ -4922,7 +4923,9 @@ export class MultiplayerService {
           ),
         };
 
-      const legalActions = getLegalActions(record.gameState, activeAiSide);
+      const legalActions = structuredClone(
+        currentSideOffers(record.gameState).bySide[activeAiSide],
+      );
       if (legalActions.length === 0)
         return {
           ok: false,
@@ -7049,10 +7052,7 @@ export class MultiplayerService {
   }
 
   private playerClockDecision(state: GameState) {
-    const offers = {
-      runner: getLegalActions(state, "runner"),
-      corp: getLegalActions(state, "corp"),
-    };
+    const offers = currentSideOffers(state).bySide;
     const choiceSide = state.pendingChoice?.side;
     let side: Side;
     if (offers.runner.length && !offers.corp.length) side = "runner";
@@ -7683,7 +7683,9 @@ export class MultiplayerService {
     const state = record.gameState;
     if (!state || record.match.status !== "active" || state.winner)
       return { ok: false, code: "ai_no_action" };
-    const { side, legalActions } = selectAiDecisionSideForState(state);
+    const offers = currentSideOffers(state);
+    const side = offers.aiDecisionSide;
+    const legalActions = structuredClone(offers.aiDecisionActions);
     if (!side || !this.isAiSide(record, side) || legalActions.length === 0)
       return { ok: false, code: "ai_no_action" };
     const clockDecision = { side, legalActions };
@@ -8083,7 +8085,7 @@ export class MultiplayerService {
   private aiControllableSide(record: StoredMatch): Side | undefined {
     const state = record.gameState;
     if (!state) return undefined;
-    const side = selectAiDecisionSideForState(state).side;
+    const side = currentSideOffers(state).aiDecisionSide;
     return side && this.isAiSide(record, side) ? side : undefined;
   }
 
@@ -11631,7 +11633,7 @@ function clone<T>(value: T): T {
 function developerAiPrivateHandPreview(
   state: GameState,
   side: Side,
-  legalActions: LegalAction[],
+  legalActions: readonly LegalAction[],
 ): Record<string, unknown> {
   const legalActionsByCardId = new Map<string, LegalAction[]>();
   for (const action of legalActions) {
