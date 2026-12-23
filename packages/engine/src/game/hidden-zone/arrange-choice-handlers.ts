@@ -1,3 +1,4 @@
+import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import {
   choiceResolverFor,
   type ChoiceResolverTable,
@@ -15,10 +16,6 @@ import type {
   ServerId,
   Side,
 } from "@netgrid/shared";
-import {
-  isConcealAndReorderInstalledIceChoiceSource,
-  isSuccessfulRunFortIceReorderChoiceSource,
-} from "./choice-sources";
 import { orderedHostedProgramIds } from "../state/microtech-backup";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
@@ -118,7 +115,6 @@ export function handleHiddenZoneArrangeChoice(
 export function startRunnerStackArrangeChoice(
   host: HiddenZoneArrangeChoiceHandlerHost,
   input: {
-    sourcePrefix?: "v098.arrange_stack_top2" | "v1911.arrange_stack_top2";
     choiceIdPrefix?: string;
   } = {},
 ): void {
@@ -126,12 +122,13 @@ export function startRunnerStackArrangeChoice(
     throw new Error("Es ist bereits eine Choice offen.");
   const topCards = host.state.runner.stack.slice(0, 2);
   if (topCards.length < 2) throw new Error("Nicht genug Karten fuer Arrange.");
-  const sourcePrefix = input.sourcePrefix ?? "v098.arrange_stack_top2";
   const choiceIdPrefix = input.choiceIdPrefix ?? "runner_arrange_stack_top";
   host.state.pendingChoice = {
     choiceId: `${choiceIdPrefix}_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `${sourcePrefix}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("v098.arrange_stack_top2", {
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Top 2 Karten anordnen",
     deckTopOrderPresentation: { deck: "stack", drawCount: 0 },
     kind: "select_cards",
@@ -163,7 +160,13 @@ export function startRunnerStackTop5Choice(
   host.state.pendingChoice = {
     choiceId: `${sourcePrefix}_runner_stack_top5_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `${sourcePrefix}.runner_stack_top5_choose_one_arrange_rest:${input.sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource(
+      `${sourcePrefix}.runner_stack_top5_choose_one_arrange_rest`,
+      {
+        sourceCardId: input.sourceCardId,
+        stateVersion: host.state.stateVersion + 1,
+      },
+    ),
     prompt: "Stack-Spitze wählen und anordnen",
     kind: "select_cards",
     options: topCards.map((cardId) => {
@@ -319,7 +322,11 @@ export function startCorpRdArrangeChoice(
   host.state.pendingChoice = {
     choiceId: `v1911_corp_rd_arrange_top2_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `v1911.corp_rd_arrange_top2:${input.sourceIceId}:${input.subroutineIndex}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("v1911.corp_rd_arrange_top2", {
+      sourceIceId: input.sourceIceId,
+      subroutineIndex: input.subroutineIndex,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     deckTopOrderPresentation: { deck: "rd", drawCount: 0 },
     prompt: "R&D-Spitze anordnen",
     kind: "select_cards",
@@ -364,7 +371,10 @@ export function startCorpRdTopReorderChoice(
   host.state.pendingChoice = {
     choiceId: `v1922_corp_rd_arrange_top5_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `v1922.corp_rd_arrange_top5:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("v1922.corp_rd_arrange_top5", {
+      sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     deckTopOrderPresentation: { deck: "rd", drawCount: 0 },
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: host.cards.definitionFor(sourceCardId).id,
@@ -419,7 +429,11 @@ export function startSuccessfulRunFortIceReorderChoice(
   host.state.pendingChoice = {
     choiceId: `successful_run_fort_ice_reorder_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `hidden_zone.successful_run_fort_ice_reorder:${sourceCardId}:${serverId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("hidden_zone.successful_run_fort_ice_reorder", {
+      sourceCardId,
+      serverId: server.id,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "ICE auf dem letzten erfolgreichen Fort neu anordnen.",
     kind: "select_cards",
     options: server.ice.map((cardId, index) => {
@@ -471,7 +485,10 @@ export function resolveConcealAndReorderInstalledIce(
   host.state.pendingChoice = {
     choiceId: `conceal_and_reorder_installed_ice_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `hidden_zone.conceal_and_reorder_installed_ice:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("hidden_zone.conceal_and_reorder_installed_ice", {
+      sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Installierte ICE neu anordnen.",
     kind: "select_cards",
     options: slots.map((slot) => {
@@ -504,10 +521,9 @@ function resolveRunnerStackArrangeChoice(
   host: HiddenZoneArrangeChoiceHandlerHost,
 ): HiddenZoneArrangeChoiceHandlerResult {
   const choice = requireChoice(host, "Es ist keine Arrange-Choice offen.");
-  if (choice.source.startsWith("v1911.arrange_stack_top2:")) {
-    const sourceCardId = choice.source.split(":")[1] as
-      | CardInstanceId
-      | undefined;
+  const stored = readChoiceBindings(choice.source, "v1911.arrange_stack_top2");
+  if (stored) {
+    const { sourceCardId } = stored;
     if (
       !sourceCardId ||
       !host.state.runner.rig.resources.includes(sourceCardId)
@@ -608,15 +624,17 @@ function resolveCorpRdArrangeChoice(
   host: HiddenZoneArrangeChoiceHandlerHost,
 ): HiddenZoneArrangeChoiceHandlerResult {
   const choice = requireChoice(host, "Es ist keine R&D-Arrange-Choice offen.");
-  if (!choice.source.startsWith("v1911.corp_rd_arrange_top2"))
-    throw new Error("Es ist keine R&D-Arrange-Choice offen.");
-  const [, sourceIceId, subroutineIndexRaw] = choice.source.split(":");
+  const bindings = readChoiceBindings(
+    choice.source,
+    "v1911.corp_rd_arrange_top2",
+  );
+  if (!bindings) throw new Error("Es ist keine R&D-Arrange-Choice offen.");
+  const { sourceIceId, subroutineIndex } = bindings;
   if (!sourceIceId)
     throw new Error(
       "Die R&D-Arrange-Choice gehoert nicht zu Secret Spend Compare.",
     );
-  const subroutineIndex = Number(subroutineIndexRaw);
-  if (!Number.isInteger(subroutineIndex) || subroutineIndex < 0)
+  if (subroutineIndex === undefined)
     throw new Error("Die R&D-Arrange-Subroutine ist ungueltig.");
   const run = requireRun(host);
   if (run.encounteredIceId !== sourceIceId)
@@ -653,9 +671,13 @@ function resolveCorpRdTopReorderChoice(
     host,
     "Es ist keine V1.9.22-R&D-Reorder-Choice offen.",
   );
-  if (!choice.source.startsWith("v1922.corp_rd_arrange_top5"))
+  const bindings = readChoiceBindings(
+    choice.source,
+    "v1922.corp_rd_arrange_top5",
+  );
+  if (!bindings)
     throw new Error("Es ist keine V1.9.22-R&D-Reorder-Choice offen.");
-  const [, sourceCardId] = choice.source.split(":");
+  const { sourceCardId } = bindings;
   if (!sourceCardId || !isCorpRdTopReorderSource(host, sourceCardId))
     throw new Error(
       "Die V1.9.22-R&D-Reorder-Choice gehoert nicht zur passenden Karte.",
@@ -689,9 +711,14 @@ function resolveSuccessfulRunFortIceReorderChoice(
     host,
     "Es ist keine Fort-ICE-Reorder-Choice offen.",
   );
-  if (!isSuccessfulRunFortIceReorderChoiceSource(choice.source))
-    throw new Error("Es ist keine Fort-ICE-Reorder-Choice offen.");
-  const [, sourceCardId = "", serverId = ""] = choice.source.split(":");
+  const bindings = readChoiceBindings(
+    choice.source,
+    "hidden_zone.successful_run_fort_ice_reorder",
+  );
+  if (!bindings) throw new Error("Es ist keine Fort-ICE-Reorder-Choice offen.");
+  const { sourceCardId, serverId } = bindings;
+  if (!sourceCardId || !serverId)
+    throw new Error("Die Fort-ICE-Reorder-Quelle passt nicht zur Karte.");
   const sourceDefinition = host.cards.definitionFor(sourceCardId);
   if (
     host.cards.hiddenReplacementLongtailKind(sourceDefinition.id) !==
@@ -741,9 +768,15 @@ function resolveConcealAndReorderInstalledIceChoice(
     host,
     "Es ist keine ICE-Conceal-Reorder-Choice offen.",
   );
-  if (!isConcealAndReorderInstalledIceChoiceSource(choice.source))
+  const bindings = readChoiceBindings(
+    choice.source,
+    "hidden_zone.conceal_and_reorder_installed_ice",
+  );
+  if (!bindings)
     throw new Error("Es ist keine ICE-Conceal-Reorder-Choice offen.");
-  const [, sourceCardId = ""] = choice.source.split(":");
+  const { sourceCardId } = bindings;
+  if (!sourceCardId)
+    throw new Error("Die ICE-Conceal-Reorder-Quelle passt nicht zur Karte.");
   const sourceDefinition = host.cards.definitionFor(sourceCardId);
   if (
     host.cards.hiddenReplacementLongtailKind(sourceDefinition.id) !==
