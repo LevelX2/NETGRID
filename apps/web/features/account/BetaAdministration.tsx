@@ -39,6 +39,7 @@ import {
 const switchKeys = [
   "registrationOpen",
   "selfRegistrationOpen",
+  "registrationWithoutEmailOpen",
   "admissionOpen",
   "newMatchesOpen",
   "aiVsAiOpen",
@@ -78,6 +79,7 @@ function useDate() {
 
 function SettingsForm({
   settings,
+  emailMode,
   busy,
   perform,
   onDirtyChange,
@@ -87,6 +89,7 @@ function SettingsForm({
   feedback,
 }: {
   settings: BetaSettings;
+  emailMode: BetaAdminSnapshot["accountEmailMode"];
   maintenance?: boolean;
   saving?: boolean;
   feedback?: ReactNode;
@@ -101,6 +104,14 @@ function SettingsForm({
   const values = { ...settings, ...draft };
   const id = useId();
   const dirty = Object.keys(draft).length !== 0;
+  const emailFixed = emailMode !== "optional";
+  const switchValue = (
+    key: (typeof switchKeys)[number],
+    source: BetaCapacitySettings,
+  ) =>
+    key === "registrationWithoutEmailOpen" && emailFixed
+      ? emailMode === "off"
+      : source[key];
   useEffect(() => onDirtyChange?.(dirty), [dirty, onDirtyChange]);
   function choose<K extends keyof BetaCapacitySettings>(
     key: K,
@@ -200,7 +211,11 @@ function SettingsForm({
               <div key={key}>
                 <dt>{t(`settings.${key}`)}</dt>
                 <dd>
-                  {t(settings[key] ? "controlView.on" : "controlView.off")}
+                  {t(
+                    switchValue(key, settings)
+                      ? "controlView.on"
+                      : "controlView.off",
+                  )}
                 </dd>
               </div>
             ))}
@@ -268,11 +283,13 @@ function SettingsForm({
           {t("aiMatchLimitHelp")}
         </p>
         {switchKeys.map((key) => {
+          const fixed = key === "registrationWithoutEmailOpen" && emailFixed;
           const field = (
             <label key={key}>
               <input
                 type="checkbox"
-                checked={values[key]}
+                checked={switchValue(key, values)}
+                disabled={fixed}
                 aria-describedby={maintenance ? `${id}-${key}-help` : undefined}
                 onChange={(event) => choose(key, event.currentTarget.checked)}
               />{" "}
@@ -283,7 +300,11 @@ function SettingsForm({
             <div key={key} className="maintenanceControlsSwitch">
               {field}
               <p id={`${id}-${key}-help`} className="muted">
-                {t(`controlView.effects.${key}`)}
+                {t(
+                  fixed
+                    ? `controlView.emailFixed.${emailMode}`
+                    : `controlView.effects.${key}`,
+                )}
               </p>
             </div>
           ) : (
@@ -813,6 +834,7 @@ export function BetaAdministration({
       {snapshot && !accessDenied && show("controls") && (
         <SettingsForm
           settings={snapshot.settings}
+          emailMode={snapshot.accountEmailMode}
           maintenance={section === "controls"}
           saving={busy}
           feedback={section === "controls" ? feedback : undefined}

@@ -18,15 +18,12 @@ export const ACCOUNT_ACCESS_MODE_META_KEY = "account_access_mode";
 export type AccountStatus = "active" | "disabled" | "deleted";
 export type AccountRole = "user" | "admin";
 type RegistrationSource =
-  | { kind: "self" }
+  | { kind: "self"; verified?: { email: string; at: string } }
   | { kind: "invite"; inviteId: string; usedAt: string; email?: string };
 
 export type AccountAccessMode = "invite_only" | "simple" | "protected";
 export type AccountAuthStrength =
-  | "local_profile"
-  | "password"
-  | "passkey"
-  | "mfa";
+  "local_profile" | "password" | "passkey" | "mfa";
 
 export type AccountRecord = {
   accountId: string;
@@ -139,8 +136,7 @@ export type ManageInvitation = {
   now: string;
 };
 type ManagementResult =
-  | { deletedAccountId?: string; revokedAccountId?: string }
-  | undefined;
+  { deletedAccountId?: string; revokedAccountId?: string } | undefined;
 
 type RegistrationRow = {
   invite_id: string;
@@ -678,6 +674,12 @@ export class InMemoryAccountStorage implements AccountStorage {
     account: AccountRecord,
     credential: AccountPasswordCredentialRecord,
   ) {
+    if (
+      source.kind === "self" &&
+      source.verified &&
+      this.emails.has(source.verified.email)
+    )
+      return "unavailable" as const;
     if (source.kind === "invite") {
       const { inviteId, email, usedAt } = source;
       const invite = this.invites.get(inviteId);
@@ -710,7 +712,8 @@ export class InMemoryAccountStorage implements AccountStorage {
         usedAt: source.usedAt,
         redeemedByAccountId: account.accountId,
       });
-    }
+    } else if (source.verified)
+      this.emails.set(source.verified.email, account.accountId);
     return "registered" as const;
   }
 
@@ -1232,18 +1235,16 @@ export class SqliteAccountStorage implements AccountStorage {
         last_login_at: string | null;
         session_started_at: string | null;
       })[];
-      return rows.map(
-        (row): BetaAdministrationAccount => ({
-          accountId: row.account_id,
-          loginName: row.login_name,
-          displayName: row.display_name,
-          status: row.status,
-          role: row.role,
-          createdAt: row.created_at,
-          lastLoginAt: row.last_login_at,
-          sessionStartedAt: row.session_started_at,
-        }),
-      );
+      return rows.map((row): BetaAdministrationAccount => ({
+        accountId: row.account_id,
+        loginName: row.login_name,
+        displayName: row.display_name,
+        status: row.status,
+        role: row.role,
+        createdAt: row.created_at,
+        lastLoginAt: row.last_login_at,
+        sessionStartedAt: row.session_started_at,
+      }));
     });
   }
 
@@ -1428,12 +1429,15 @@ export class SqliteAccountStorage implements AccountStorage {
     credential: AccountPasswordCredentialRecord,
   ) {
     return runSqliteTransaction(this.db, () => {
-      const email = source.kind === "invite" ? source.email : undefined;
+      const verified =
+        source.kind === "self"
+          ? source.verified
+          : source.email && { email: source.email, at: source.usedAt };
       if (
-        email &&
+        verified &&
         this.db
           .prepare("SELECT 1 FROM account_verified_emails WHERE email=?")
-          .get(email)
+          .get(verified.email)
       )
         return "unavailable" as const;
       if (
@@ -1456,13 +1460,13 @@ export class SqliteAccountStorage implements AccountStorage {
       }
       this.writeAccount(account);
       this.writePasswordCredential(credential);
+      if (verified)
+        this.db
+          .prepare(
+            "INSERT INTO account_verified_emails(account_id,email,verified_at) VALUES(?,?,?)",
+          )
+          .run(account.accountId, verified.email, verified.at);
       if (source.kind === "invite") {
-        if (email)
-          this.db
-            .prepare(
-              "INSERT INTO account_verified_emails(account_id,email,verified_at) VALUES(?,?,?)",
-            )
-            .run(account.accountId, email, source.usedAt);
         this.db
           .prepare(
             "UPDATE account_registration_invites SET redeemed_by_account_id=? WHERE invite_id=?",

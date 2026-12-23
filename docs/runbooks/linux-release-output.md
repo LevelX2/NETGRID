@@ -661,9 +661,9 @@ Einladungscodes bleiben unabhängig vom neuen Schalter benutzbar.
 
 Fehlt **Registrieren** trotz Freigabe, zuerst die öffentliche Antwort von
 `/api/account/access-policy` prüfen. Bei `selfRegistrationOpen: true` und
-`accountEmailMode: "optional"` oder `"off"` muss der Link auf `/` und
-`/account-access` unter **Anmelden** stehen. Er öffnet das Formular auf
-derselben Seite. nginx liefert die Spielanmeldung aus dem aktiven Release.
+jedem gültigen `accountEmailMode` muss der Link auf `/` und
+`/account-access` unter **Anmelden** stehen. Bei `"required"` öffnet er die
+Abfrage der E-Mail-Adresse, sonst das Formular für Namen und Passwort. nginx liefert die Spielanmeldung aus dem aktiven Release.
 Die Wartungsanmeldung ist Teil des Webclients und hat eine eigene Sprachwahl.
 
 Nach jedem manuellen Wechsel und jeder Rückkehr auf dem VPS den gleichen
@@ -900,7 +900,13 @@ sudo netgrid setup
 Das Paket installiert zwei noch inaktive Dienste. Der Assistent fragt
 HTTPS-Domain, getrennte Loopback-Ports (Vorgabe 19124/19125), und beim
 leeren Kontenbestand Anmeldenamen, Anzeigenamen und zweimal verdeckt
-das Passwort ab. Das Passwort geht nur über eine lokale Pipe in das
+das Passwort ab. Bei gestopptem Spielserver und fehlender `mail.env` fragt
+er außerdem den Mailserver mit Port, Absender und optionaler Anmeldung ab.
+Eine leere Antwort verzichtet auf E-Mails. Die Angaben stehen root-privat in
+`/etc/netgrid-server/mail.env` und setzen `NETGRID_ACCOUNT_EMAIL=optional`.
+Der Assistent prüft nur ihre Form, nicht die Zustellung. Vorhandene Angaben
+bleiben unverändert. Nach einer Bearbeitung den Spielserver neu starten.
+Das Kontopasswort geht nur über eine lokale Pipe in das
 vorhandene `account-auth bootstrap`; es steht nicht in Argumenten,
 Dateien, Prozessumgebung, Protokollen oder Ausgaben. Die vorhandenen
 Kontoregeln behalten Vorrang. Ein Abbruch vor dem Bootstrap legt kein

@@ -2,7 +2,12 @@ import { randomBytes, randomInt } from "node:crypto";
 import type { AccountStorage } from "./account-session";
 import type { AccountMailer, AccountMailConfig } from "./invitation-mail";
 
-type RegistrationProof = { inviteHash: string; email: string; until: number };
+type RegistrationProof = {
+  /** Absent when the player registers without an invitation. */
+  inviteHash?: string;
+  email: string;
+  until: number;
+};
 type Binding = {
   version: number;
   digest: string;
@@ -11,23 +16,37 @@ type Binding = {
   attempts: number;
 };
 
+// Anyone may request these mails. The cap protects the sender's reputation
+// against address lists that stay below the limits per client and address.
+export const SELF_REGISTRATION_MAILS_PER_HOUR = 60;
+
 // Short-lived proofs are process-local. A restart requires a fresh request,
 // never a password or invitation stored in clear text.
 export class AccountEmail {
   private readonly registrations = new Map<string, RegistrationProof>();
   private readonly bindings = new Map<string, Binding>();
   private readonly deliveries = new Map<string, number[]>();
+  private selfRegistrationMails: number[] = [];
   private readonly timer: ReturnType<typeof setInterval>;
 
   constructor(
     private readonly storage: AccountStorage,
-    readonly mode: AccountMailConfig["mode"],
+    readonly configuredMode: AccountMailConfig["mode"],
     private readonly send: AccountMailer,
     private readonly hash: (token: string) => string,
     private readonly now: () => number,
   ) {
     this.timer = setInterval(() => this.expire(), 60_000);
     this.timer.unref();
+  }
+
+  /** Server control may demand an address, but never waive a required one. */
+  registrationWithoutEmailOpen: () => boolean = () => true;
+
+  get mode(): AccountMailConfig["mode"] {
+    return this.registrationWithoutEmailOpen()
+      ? this.configuredMode
+      : "required";
   }
 
   close() {
@@ -46,9 +65,13 @@ export class AccountEmail {
     }
   }
 
-  private allow(email: string, subject?: string) {
+  private allow(
+    email: string,
+    purpose: "verify" | "recover",
+    subject?: string,
+  ) {
     this.expire();
-    const keys = [this.hash((subject ? "verify:" : "recover:") + email)];
+    const keys = [this.hash(purpose + ":" + email)];
     if (subject) keys.push(subject);
     const now = this.now();
     if (
@@ -64,14 +87,33 @@ export class AccountEmail {
     return true;
   }
 
-  async registration(inviteHash: string, email: string) {
-    if (!this.allow(email, inviteHash)) return;
-    this.invalidateRegistration(inviteHash);
+  selfRegistrationMailsExhausted() {
+    const since = this.now() - 3600000;
+    this.selfRegistrationMails = this.selfRegistrationMails.filter(
+      (time) => time > since,
+    );
+    return (
+      this.selfRegistrationMails.length >= SELF_REGISTRATION_MAILS_PER_HOUR
+    );
+  }
+
+  async registration(inviteHash: string | undefined, email: string) {
+    if (!this.allow(email, "verify", inviteHash)) return;
+    if (inviteHash) this.invalidateRegistration(inviteHash);
+    else this.invalidateSelfRegistration(email);
     if (await this.storage.emailOwner(email)) return;
+    if (!inviteHash) {
+      if (this.selfRegistrationMailsExhausted()) return;
+      this.selfRegistrationMails.push(this.now());
+    }
     const token = randomBytes(32).toString("base64url");
     const until = this.now() + 30 * 60_000;
     const digest = this.hash(token);
-    this.registrations.set(digest, { email, inviteHash, until });
+    this.registrations.set(digest, {
+      email,
+      until,
+      ...(inviteHash ? { inviteHash } : {}),
+    });
     try {
       await this.send({ kind: "verify", email, token });
     } catch (error) {
@@ -90,9 +132,15 @@ export class AccountEmail {
       if (proof.inviteHash === inviteHash) this.registrations.delete(key);
   }
 
+  invalidateSelfRegistration(email: string) {
+    for (const [key, proof] of this.registrations)
+      if (!proof.inviteHash && proof.email === email)
+        this.registrations.delete(key);
+  }
+
   async bind(id: string, version: number, email: string) {
     if (
-      !this.allow(email, id) ||
+      !this.allow(email, "verify", id) ||
       (await this.storage.verifiedEmail(id)) ||
       (await this.storage.emailOwner(email))
     )
@@ -132,7 +180,7 @@ export class AccountEmail {
     email: string,
     issue: (id: string) => Promise<string | undefined>,
   ) {
-    if (!this.allow(email)) return;
+    if (!this.allow(email, "recover")) return;
     const id = await this.storage.emailOwner(email);
     if (!id) return;
     const token = await issue(id);

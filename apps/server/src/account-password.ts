@@ -272,28 +272,45 @@ export class AccountAuthService {
     return { account, credential };
   }
 
+  /** Returns undefined when the given proof of an address is not usable. */
   async registerBetaPlayer(
-    input: { loginName: string; displayName: string; password: string },
+    input: {
+      loginName?: string;
+      displayName?: string;
+      password: string;
+      verificationToken?: string;
+    },
     registrationAllowed: () => boolean,
   ) {
-    if (
-      (await this.accessPolicy()).mode !== "invite_only" ||
-      this.email?.mode === "required" ||
-      !registrationAllowed()
-    )
+    const { verificationToken: token } = input;
+    const verified = () =>
+      token === undefined ? undefined : this.email?.registrationProof(token);
+    const proof = verified();
+    const closed = () =>
+      !registrationAllowed() ||
+      (token === undefined && this.email?.mode === "required");
+    if ((await this.accessPolicy()).mode !== "invite_only" || closed())
       throw Error("beta_registration_closed");
-    const { account, credential } = await this.preparePlayer(input, this.now());
+    if (token !== undefined && (!proof || proof.inviteHash)) return undefined;
+    const now = this.now();
+    const { account, credential } = await this.preparePlayer(input, now);
     // The operator may have closed registration while hashing the password.
-    if (!registrationAllowed()) throw Error("beta_registration_closed");
+    if (closed()) throw Error("beta_registration_closed");
+    if (verified() !== proof) return undefined;
     const result = await this.storage.registerPlayer(
-      { kind: "self" },
+      {
+        kind: "self",
+        ...(proof ? { verified: { email: proof.email, at: now } } : {}),
+      },
       account,
       credential,
     );
+    if (proof && result === "unavailable") return undefined;
     if (result === "taken") throw Error("login_name_unavailable");
     if (result === "display_name_taken")
       throw Error("display_name_unavailable");
     if (result !== "registered") throw Error("beta_registration_failed");
+    if (proof) this.email?.invalidateSelfRegistration(proof.email);
     const session = await this.sessions.createSession({
       accountId: account.accountId,
     });
@@ -508,8 +525,10 @@ export class AccountAuthService {
       (this.email?.mode === "required" || input.verificationToken !== undefined)
     )
       return undefined;
+    // Proofs without an invitation belong to registerBetaPlayer.
+    if (proof && !proof.inviteHash) return undefined;
     const invite = await this.storage.loadInviteByTokenHash(
-      proof
+      proof?.inviteHash
         ? proof.inviteHash
         : this.sessions.hashOneTimeToken("invite", input.inviteToken),
     );
@@ -518,9 +537,12 @@ export class AccountAuthService {
     if (!invite || !isOneTimeTokenUsable(invite, now)) return undefined;
     if (!invite.targetAccountId) {
       const { account, credential } = await this.preparePlayer(input, now);
+      // The operator may have changed the policy while hashing the password.
       if (
-        proof &&
-        this.email?.registrationProof(input.verificationToken ?? "") !== proof
+        proof
+          ? this.email?.registrationProof(input.verificationToken ?? "") !==
+            proof
+          : this.email?.mode === "required"
       )
         return undefined;
       const result = await this.storage.registerPlayer(

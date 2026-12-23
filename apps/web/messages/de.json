@@ -17,11 +17,16 @@
       "on": "Ein",
       "off": "Aus",
       "effects": {
-        "selfRegistrationOpen": "Spieler können sich direkt auf der Anmeldeseite registrieren. Dafür muss die Registrierung erlaubt sein und die E-Mail-Bestätigung darf keine Pflicht sein.",
+        "selfRegistrationOpen": "Spieler können sich direkt auf der Anmeldeseite registrieren. Dafür muss die Registrierung insgesamt zugelassen sein.",
+        "registrationWithoutEmailOpen": "Ausgeschaltet müssen neue Spieler ihre E-Mail-Adresse über einen zugesandten Link bestätigen, mit und ohne Einladung. Jede Adresse gilt für ein Konto und dient zum Zurücksetzen des Passworts. Bestehende Konten bleiben unverändert.",
         "registrationOpen": "Erlaubt neue Registrierungen. Bestehende Konten bleiben unverändert.",
         "admissionOpen": "Erlaubt die Vergabe neuer Spielplätze, sofern der Wartungsmodus sie zulässt.",
         "newMatchesOpen": "Erlaubt den Beginn neuer Partien, sofern der Wartungsmodus ihn zulässt.",
         "aiVsAiOpen": "Erlaubt Partien KI gegen KI im Startmenü. Laufende Partien werden nicht beendet."
+      },
+      "emailFixed": {
+        "off": "Auf diesem Server ist kein E-Mail-Versand für Konten eingerichtet. Registrierungen laufen deshalb immer ohne E-Mail-Adresse.",
+        "required": "Die Serverkonfiguration schreibt eine bestätigte E-Mail-Adresse vor."
       },
       "modeEffects": {
         "off": "Kein zusätzlicher Wartungsstopp. Die Zugangsschalter gelten wie eingestellt.",
@@ -84,6 +89,7 @@
     "settings": {
       "limit": "Spielerplätze",
       "selfRegistrationOpen": "Registrierung ohne Einladung erlauben",
+      "registrationWithoutEmailOpen": "Registrierung ohne E-Mail-Adresse erlauben",
       "registrationOpen": "Registrierung zulassen",
       "admissionOpen": "Spielzutritt zulassen",
       "newMatchesOpen": "Neue Partien zulassen",
@@ -946,6 +952,7 @@
       },
       "administration": "Administration",
       "backend": "Backend öffnen",
+      "project": "NETGRID-Projekt auf GitHub",
       "inviteTitle": "Spieler einladen",
       "inviteSelfHelp": "Kopiere den Einladungslink, bevor du diese Ansicht verlässt. Das Konto wird erst bei der Registrierung angelegt.",
       "inviteNote": "Notiz (optional)",
