@@ -159,7 +159,7 @@ export function startScoreDrawOrInstall(
   if (state.pendingChoice) throw Error("score_draw_or_install_window_occupied");
   state.pendingChoice = {
     choiceId: `score_build_${source}_${state.stateVersion + 1}`,
-    source: prefix + source,
+    source: `${prefix}${source}`,
     sourceCardInstanceId: source,
     sourceCardDefinitionId: definition.id,
     side: "corp",

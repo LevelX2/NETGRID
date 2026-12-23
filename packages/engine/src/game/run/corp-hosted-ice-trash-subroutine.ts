@@ -1,4 +1,5 @@
 import type {
+  ChoiceSource,
   CardInstanceId,
   ChoiceOption,
   GameState,
@@ -72,7 +73,7 @@ export function startCorpHostedIceTrashSubroutine(
   }
   if (!run.resolvedSubroutineIndexes.includes(index))
     run.resolvedSubroutineIndexes.push(index);
-  const source = `${CORP_BURN_HOSTED_ICE}:${run.runId}:${index}`;
+  const source: ChoiceSource = `${CORP_BURN_HOSTED_ICE}:${run.runId}:${index}`;
   state.pendingChoice = {
     choiceId: `${source}:${state.stateVersion + 1}`,
     source,

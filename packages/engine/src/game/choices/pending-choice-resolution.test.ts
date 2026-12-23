@@ -1,4 +1,5 @@
 import type {
+  ChoiceSource,
   CardInstanceId,
   GameState,
   LegalAction,
@@ -15,6 +16,9 @@ import {
 import { RUNNER_END_PROGRAM_ROLL_SOURCE } from "../turn/runner-end-program-roll";
 import { RUNNER_TEMPORARY_CONNECTION_CHOICE } from "./runner-stack-connection-choice";
 import { RUNNER_UNINSTALL_FOR_STACK_INSTALL } from "./runner-uninstall-for-stack-install";
+
+/** Only a foreign or outdated state can carry a source outside the registry. */
+const UNREGISTERED_SOURCE = "unhandled.source" as string as ChoiceSource;
 
 describe("pending choice resolution", () => {
   it.each([
@@ -53,7 +57,7 @@ describe("pending choice resolution", () => {
   );
 
   it("throws the existing error when the choice is not open", () => {
-    const state = stateWithChoice("choice_1", "unknown.source");
+    const state = stateWithChoice("choice_1", "setup.mulligan");
 
     expect(() =>
       resolvePendingChoice(
@@ -119,7 +123,7 @@ describe("pending choice resolution", () => {
   it.each([
     "v1912.delayed_install_memory",
     "runner.delayed_install_destination",
-  ])("dispatches %s through the placement callback", (source) => {
+  ] as const)("dispatches %s through the placement callback", (source) => {
     const state = stateWithChoice(
       "shell_memory_choice",
       `${source}:shell_1:target_1:paid:1`,
@@ -139,7 +143,7 @@ describe("pending choice resolution", () => {
   });
 
   it("lets hidden-zone search handlers clear the pending choice", () => {
-    const state = stateWithChoice("search_choice", "hidden_zone.search");
+    const state = stateWithChoice("search_choice", "v098.search_stack:1");
 
     resolvePendingChoice(
       pendingChoiceHost(state, {
@@ -157,8 +161,67 @@ describe("pending choice resolution", () => {
     expect(state.pendingChoice).toBeUndefined();
   });
 
+  it("keeps a follow-up choice that a scored agenda sequence just opened", () => {
+    const state = stateWithChoice(
+      "sequence_choice",
+      "card_implementation.scored_agenda_free_rez:agenda_1:1",
+    );
+    const followUp = stateWithChoice("follow_up", "setup.mulligan")
+      .pendingChoice!;
+    const sequenceResult = { handled: true, deletePendingChoice: true };
+
+    resolvePendingChoice(
+      pendingChoiceHost(state, {
+        corp: {
+          handleCorpInstallRezSequenceChoice: () => {
+            state.pendingChoice = followUp;
+            return sequenceResult;
+          },
+        },
+      }),
+      choiceAction("sequence_choice"),
+      playerChoice("sequence_choice"),
+    );
+
+    expect(state.pendingChoice).toBe(followUp);
+  });
+
+  it.each([
+    ["hidden_search", "p3_38.search_stack_install:source_1"],
+    ["nonsearch", "p3_35.access_activation:source_1"],
+    ["access", "access.agenda_install_as_runner_program:agenda_1:2"],
+  ] as const)("returns a memory choice to its %s owner", (kind, origin) => {
+    const owners = {
+      hidden_search: vi.fn(() => ({ handled: true })),
+      nonsearch: vi.fn(),
+      access: vi.fn(),
+    };
+    const state = stateWithChoice(
+      "memory_choice",
+      `runner.program_install_memory:${kind}:program_1:0:origin_1:${encodeURIComponent(origin)}`,
+    );
+
+    resolvePendingChoice(
+      pendingChoiceHost(state, {
+        hiddenZone: {
+          handleHiddenZoneSearchChoice: owners.hidden_search,
+          resolveNonSearchProgramInstallMemoryChoice: owners.nonsearch,
+        },
+        access: { resolveAccessProgramInstallMemoryChoice: owners.access },
+      }),
+      choiceAction("memory_choice"),
+      playerChoice("memory_choice"),
+    );
+
+    for (const [owner, resolve] of Object.entries(owners))
+      expect(resolve).toHaveBeenCalledTimes(owner === kind ? 1 : 0);
+  });
+
   it("keeps an open choice intact when no resolver owns it", () => {
-    const state = stateWithChoice("unhandled_choice", "unhandled.source");
+    const state = stateWithChoice(
+      "unhandled_choice",
+      UNREGISTERED_SOURCE,
+    );
     const before = state.pendingChoice;
 
     expect(() =>
@@ -167,13 +230,51 @@ describe("pending choice resolution", () => {
         choiceAction("unhandled_choice"),
         playerChoice("unhandled_choice", ["decline"]),
       ),
-    ).toThrow(expect.objectContaining({ choiceSource: "unhandled.source" }));
+    ).toThrow(expect.objectContaining({ choiceSource: UNREGISTERED_SOURCE }));
 
     expect(state.pendingChoice).toBe(before);
   });
 
+  it("does not hand a kind that only shares a prefix to the known owner", () => {
+    const source = "runner_start.delayed_install_later:shell_1:1";
+    const resolveDelayedInstallStartTurnChoice = vi.fn();
+
+    expect(() =>
+      resolvePendingChoice(
+        pendingChoiceHost(
+          stateWithChoice("prefix_choice", source as string as ChoiceSource),
+          { runner: { resolveDelayedInstallStartTurnChoice } },
+        ),
+        choiceAction("prefix_choice"),
+        playerChoice("prefix_choice"),
+      ),
+    ).toThrow(expect.objectContaining({ choiceSource: source }));
+    expect(resolveDelayedInstallStartTurnChoice).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "v098.search_stack:1",
+    "corp.damage_control.prevent_ice_trash:stale",
+    "corp.archives_root_install_rez",
+  ] as const)("fails closed when the owner of %s declines it", (source) => {
+    const state = stateWithChoice("declined_choice", source);
+    const before = state.pendingChoice;
+
+    expect(() =>
+      resolvePendingChoice(
+        pendingChoiceHost(state),
+        choiceAction("declined_choice"),
+        playerChoice("declined_choice"),
+      ),
+    ).toThrow(expect.objectContaining({ choiceSource: source }));
+    expect(state.pendingChoice).toBe(before);
+  });
+
   it("rejects an unresolved choice through the public action entry point", () => {
-    const state = stateWithChoice("unhandled_choice", "unhandled.source");
+    const state = stateWithChoice(
+      "unhandled_choice",
+      UNREGISTERED_SOURCE,
+    );
     const before = structuredClone(state);
     const offered = getLegalActions(state, "runner").find(
       (action) => action.type === "resolve_choice",
@@ -260,7 +361,7 @@ describe("pending choice resolution", () => {
   it("resumes Schlaghund's source trash after a suspended damage choice", () => {
     const state = stateWithChoice(
       "damage_choice",
-      "v120.event_modification:damage_1",
+      "v120.event_modification.prevent",
     );
     const sourceId = "schlaghund_1" as CardInstanceId;
     state.corp.servers.push({
@@ -313,7 +414,7 @@ describe("pending choice resolution", () => {
   });
 });
 
-function stateWithChoice(choiceId: string, source: string): GameState {
+function stateWithChoice(choiceId: string, source: ChoiceSource): GameState {
   const state = createGame({
     seed: `arch-55-${choiceId}`,
     setupMode: "completed",
@@ -369,6 +470,8 @@ function pendingChoiceHost(
     replacement: Partial<PendingChoiceResolutionHost["replacement"]>;
     setup: Partial<PendingChoiceResolutionHost["setup"]>;
     hiddenZone: Partial<PendingChoiceResolutionHost["hiddenZone"]>;
+    access: Partial<PendingChoiceResolutionHost["access"]>;
+    corp: Partial<PendingChoiceResolutionHost["corp"]>;
     runner: Partial<PendingChoiceResolutionHost["runner"]>;
     turn: Partial<PendingChoiceResolutionHost["turn"]>;
   }> = {},
@@ -416,10 +519,6 @@ function pendingChoiceHost(
       handleHiddenZoneArrangeChoice: unhandled,
       handleHiddenZoneNonSearchChoice: unhandled,
       handleCorpZoneChoice: unhandled,
-      isHiddenZoneChoiceSource: () => false,
-      resolveP358HiddenReplacementChoice: unexpected(
-        "resolveP358HiddenReplacementChoice",
-      ),
       handleHiddenZoneSearchChoice: unhandled,
       resolveMultiExposeInstalledCorpCardsChoice: unexpected(
         "resolveMultiExposeInstalledCorpCardsChoice",
@@ -506,6 +605,7 @@ function pendingChoiceHost(
       resolveIceRezPaymentChoice: unexpected("resolveIceRezPaymentChoice"),
       handleCorpInstallRezSequenceChoice: unhandled,
       handleScoredAgendaFlowChoice: unhandled,
+      ...overrides.corp,
     },
     runner: {
       resolveRunnerTemporaryConnectionChoice: unexpected(
@@ -607,6 +707,7 @@ function pendingChoiceHost(
       resolvePreAccessTopRdReorderChoice: unexpected(
         "resolvePreAccessTopRdReorderChoice",
       ),
+      ...overrides.access,
     },
     cardImplementation: {
       resumeOnPlayAfterDamage: unexpected("resumeOnPlayAfterDamage"),
@@ -646,10 +747,6 @@ function pendingChoiceHost(
       resolveSatelliteMonitorsStartChoice: unexpected(
         "resolveSatelliteMonitorsStartChoice",
       ),
-    },
-    constants: {
-      RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE:
-        "runner_connection_trash_bad_publicity",
     },
   };
 }

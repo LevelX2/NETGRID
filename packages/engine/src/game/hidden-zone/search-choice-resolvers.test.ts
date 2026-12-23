@@ -13,7 +13,7 @@ function choice(overrides: Partial<ChoiceRequest>): ChoiceRequest {
   return {
     choiceId: "choice_1",
     side: "runner",
-    source: "test",
+    source: "setup.mulligan",
     prompt: "Test",
     kind: "select_cards",
     options: [],

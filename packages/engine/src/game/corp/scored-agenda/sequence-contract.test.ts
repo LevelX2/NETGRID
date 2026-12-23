@@ -10,14 +10,18 @@ import { orderedFortRebuildPublicPayload } from "../../run/windows/ordered-fort-
 import { isScoredAgendaFreeRezChoiceSource } from "./scored-agenda-free-rez-sequence";
 import {
   resolveScoredAgendaSequenceChoice,
-  SCORED_AGENDA_CHOICE_RESOLVERS,
+  findScoredAgendaSequenceChoiceResolver,
+  SCORED_AGENDA_SEQUENCE_CHOICES,
 } from "./scored-agenda-sequence-registry";
 import {
   findScoredAgendaScoreTimeResolver,
   SCORED_AGENDA_SCORE_TIME_RESOLVERS,
 } from "./scored-agenda-score-time-registry";
 import { SCORED_AGENDA_DIRECT_EFFECT_RESOLVERS } from "./scored-agenda-direct-effect-registry";
-import { SCORED_AGENDA_FLOW_CHOICE_RESOLVERS } from "./scored-agenda-flow-choice-registry";
+import {
+  findScoredAgendaFlowChoiceResolver,
+  SCORED_AGENDA_FLOW_CHOICES,
+} from "./scored-agenda-flow-choice-registry";
 import type { CorpInstallRezSequenceHandlerHost } from "./scored-agenda-sequence-host";
 import {
   applySequenceResolution,
@@ -28,6 +32,14 @@ import {
   isAgendaPurgeInstallTargetChoiceSource,
   isAgendaPurgeRunnerReviewChoiceSource,
 } from "./agenda-purge-install-target-sequence";
+
+// Legacy kinds share the resolver of their current kind.
+const SCORED_AGENDA_CHOICE_RESOLVERS = [
+  ...new Set(Object.values(SCORED_AGENDA_SEQUENCE_CHOICES)),
+];
+const SCORED_AGENDA_FLOW_CHOICE_RESOLVERS = [
+  ...new Set(Object.values(SCORED_AGENDA_FLOW_CHOICES)),
+];
 
 describe("scored agenda sequence contract matrix", () => {
   it("keeps every current resolver valid and its id unique across sequence stages", () => {
@@ -61,10 +73,11 @@ describe("scored agenda sequence contract matrix", () => {
       ...SCORED_AGENDA_CHOICE_RESOLVERS,
       ...SCORED_AGENDA_FLOW_CHOICE_RESOLVERS,
     ]) {
-      expect(resolver.matches).toBeTypeOf("function");
       expect(resolver.resolve).toBeTypeOf("function");
-      expect(resolver.matches("v999.unknown_sequence:agenda_1:8")).toBe(false);
     }
+    const unknown = "v999.unknown_sequence:agenda_1:8";
+    expect(findScoredAgendaSequenceChoiceResolver(unknown)).toBeUndefined();
+    expect(findScoredAgendaFlowChoiceResolver(unknown)).toBeUndefined();
   });
 
   it("keeps score-time resolver kinds unique and explicit", () => {
@@ -266,10 +279,9 @@ describe("scored agenda sequence contract matrix", () => {
     ];
 
     for (const candidate of cases) {
-      const matchingIds = SCORED_AGENDA_CHOICE_RESOLVERS.filter((resolver) =>
-        resolver.matches(candidate.source),
-      ).map((resolver) => resolver.id);
-      expect(matchingIds).toEqual([candidate.resolverId]);
+      expect(findScoredAgendaSequenceChoiceResolver(candidate.source)?.id).toBe(
+        candidate.resolverId,
+      );
     }
     expect(
       isAgendaPurgeRunnerReviewChoiceSource(
@@ -308,10 +320,9 @@ describe("scored agenda sequence contract matrix", () => {
     ];
 
     for (const candidate of cases) {
-      const matchingIds = SCORED_AGENDA_FLOW_CHOICE_RESOLVERS.filter(
-        (resolver) => resolver.matches(candidate.source),
-      ).map((resolver) => resolver.id);
-      expect(matchingIds).toEqual([candidate.resolverId]);
+      expect(findScoredAgendaFlowChoiceResolver(candidate.source)?.id).toBe(
+        candidate.resolverId,
+      );
     }
   });
 
@@ -338,11 +349,11 @@ describe("scored agenda sequence contract matrix", () => {
     }
   });
 
-  it("does not mutate host state or payload for unknown registered choices", () => {
+  it("does not mutate host state or payload for choices of another domain", () => {
     const choice: ChoiceRequest = {
       choiceId: "unknown_choice",
       side: "corp",
-      source: "v999.unknown_sequence:agenda_1:8",
+      source: "setup.mulligan",
       prompt: "Unknown",
       kind: "select_option",
       options: [],

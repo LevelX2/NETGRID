@@ -13,6 +13,7 @@ import {
   resolveRunnerProgramInstallMemoryTrashSelection,
   runnerProgramInstallMemoryDeficit,
   runnerProgramInstallMemoryReachable,
+  interruptedProgramInstallChoiceSource,
   RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX,
 } from "./runner-program-install-memory";
 
@@ -127,6 +128,9 @@ export function resolveNonSearchProgramInstallMemoryChoice(
       ),
     usesMemory: (cardId) => host.runnerProgramUsesMemory(state, cardId),
   });
+  const originalChoiceSource = interruptedProgramInstallChoiceSource(
+    selection.continuation,
+  );
   const trashedDefinitionIds = selection.trashCardIds.map(
     (cardId) => host.definitionFor(state, cardId).id,
   );
@@ -134,7 +138,7 @@ export function resolveNonSearchProgramInstallMemoryChoice(
     host.trashRunnerInstalledCardToHeap(state, cardId, legalAction);
   state.pendingChoice = {
     choiceId: selection.continuation.originalChoiceId,
-    source: selection.continuation.originalChoiceSource,
+    source: originalChoiceSource,
     side: "runner",
     prompt: "Programminstallation fortsetzen",
     kind: "select_cards",

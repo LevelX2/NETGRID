@@ -1,5 +1,6 @@
 import { syntheticCardDefinitionId } from "../../test-fixtures/synthetic-card-definition-id";
 import type {
+  ChoiceSource,
   CardDefinition,
   CardDefinitionId,
   CardInstance,
@@ -63,7 +64,7 @@ function playerAction(optionIds: string[]): PlayerAction {
 }
 
 function selectCardsChoice(
-  source: string,
+  source: ChoiceSource,
   side: "runner" | "corp",
   ids: CardInstanceId[],
 ): ChoiceRequest {
@@ -601,7 +602,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
     "p3_47.runner_grip_trash_for_credits:source:def:5:Infinity:8",
     "p3_47.runner_grip_trash_for_credits:source:def::2:8",
     "p3_47.runner_grip_trash_for_credits:source:def:5:2",
-  ])("rejects corrupt P3.47 grip source %s before mutation", (source) => {
+  ] as const)("rejects corrupt P3.47 grip source %s before mutation", (source) => {
     const grip = "grip" as CardInstanceId;
     const choice = selectCardsChoice(source, "runner", [grip]);
     const host = makeHost({
@@ -627,7 +628,7 @@ describe("hidden-zone nonsearch choice handlers", () => {
     "p3_47.runner_installed_trash_for_credits:source:def:1:NaN:8",
     "p3_47.runner_installed_trash_for_credits:source:def:1:0:8",
     "p3_47.runner_installed_trash_for_credits:source:def::3:8",
-  ])("rejects corrupt P3.47 installed source %s before mutation", (source) => {
+  ] as const)("rejects corrupt P3.47 installed source %s before mutation", (source) => {
     const installed = "installed" as CardInstanceId;
     const choice = selectCardsChoice(source, "runner", [installed]);
     const host = makeHost({

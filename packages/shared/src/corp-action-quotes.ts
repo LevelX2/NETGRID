@@ -1,3 +1,4 @@
+import { choiceSource, type ChoiceSource } from "./choice-source";
 import type {
   CardInstanceId,
   RunId,
@@ -32,14 +33,14 @@ type CorpSuccessfulRunInterventionSource = {
 
 export function corpSuccessfulRunInterventionSource(
   binding: CorpSuccessfulRunInterventionSource,
-): string {
-  return [
+): ChoiceSource {
+  return choiceSource(
     CORP_SUCCESSFUL_RUN_INTERVENTION_SOURCE,
     binding.sourceCardInstanceId,
     binding.kind,
     binding.serverId,
     binding.stateVersion,
-  ].join(":");
+  );
 }
 
 export function readCorpSuccessfulRunInterventionSource(

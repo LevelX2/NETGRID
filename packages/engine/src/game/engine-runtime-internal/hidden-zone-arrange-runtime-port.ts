@@ -12,9 +12,4 @@ export type HiddenZoneArrangeRuntimePort = {
     legalAction: LegalAction,
     playerAction?: PlayerAction,
   ) => HiddenZoneArrangeChoiceHandlerHost;
-  resolveP358HiddenReplacementChoice: (
-    state: GameState,
-    legalAction: LegalAction,
-    playerAction: PlayerAction,
-  ) => void;
 };

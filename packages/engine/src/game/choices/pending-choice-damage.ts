@@ -1,9 +1,4 @@
-import type {
-  ChoiceRequest,
-  GameState,
-  LegalAction,
-  PlayerAction,
-} from "@netgrid/shared";
+import type { GameState, LegalAction, PlayerAction } from "@netgrid/shared";
 import type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 import { resumeTagDamageReactions } from "../damage/damage-core";
 import {
@@ -23,75 +18,73 @@ export function resolveReplacementChoiceAndResume(
   resumeRunStartDamageIfReady(host, state, legalAction);
 }
 
-export function tryResolveDamageChoice(
+export function resolveEventModificationAndResume(
   host: PendingChoiceResolutionHost,
-  choice: ChoiceRequest,
   legalAction: LegalAction,
   playerAction: PlayerAction,
-): boolean {
+): void {
   const state = host.state;
-  const source = choice.source;
-  if (source.startsWith("v120.event_modification")) {
-    publishPendingRevealedStackInstall(state, legalAction);
-    host.replacement.resolveEventModificationChoice(
+  publishPendingRevealedStackInstall(state, legalAction);
+  host.replacement.resolveEventModificationChoice(
+    state,
+    legalAction,
+    playerAction,
+  );
+  if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
+  resumeRevealedStackInstallAfterTrash(host, legalAction);
+  if (
+    !state.pendingChoice &&
+    !state.eventModificationWindow &&
+    state.pendingAddTagContinuation
+  )
+    host.replacement.resumeAddTagContinuation(state, legalAction);
+  if (
+    !state.pendingChoice &&
+    !state.eventModificationWindow &&
+    state.pendingTraceProgramTrashContinuation
+  )
+    host.run.resumeTraceProgramTrashContinuation(state, legalAction);
+  if (
+    !state.pendingChoice &&
+    !state.eventModificationWindow &&
+    state.pendingPreventableTrashCostContinuation
+  )
+    host.cardImplementation.resumePreventableTrashCostContinuation(
       state,
       legalAction,
-      playerAction,
     );
-    if (resumeTagDamageBeforeContinuations(host, legalAction)) return true;
-    resumeRevealedStackInstallAfterTrash(host, legalAction);
-    if (
-      !state.pendingChoice &&
-      !state.eventModificationWindow &&
-      state.pendingAddTagContinuation
-    )
-      host.replacement.resumeAddTagContinuation(state, legalAction);
-    if (
-      !state.pendingChoice &&
-      !state.eventModificationWindow &&
-      state.pendingTraceProgramTrashContinuation
-    )
-      host.run.resumeTraceProgramTrashContinuation(state, legalAction);
-    if (
-      !state.pendingChoice &&
-      !state.eventModificationWindow &&
-      state.pendingPreventableTrashCostContinuation
-    )
-      host.cardImplementation.resumePreventableTrashCostContinuation(
-        state,
-        legalAction,
-      );
-    if (
-      !state.pendingChoice &&
-      !state.eventModificationWindow &&
-      state.pendingTraceHardwareWreckerContinuation?.stage ===
-        "trash_prevention"
-    )
-      host.run.resumeTraceHardwareWreckerAfterTrash(state, legalAction);
-    if (
-      !state.pendingChoice &&
-      !state.eventModificationWindow &&
-      state.pendingRunEndTrashContinuation
-    )
-      host.run.resumeRunEndTrashUsedBreakers(state, legalAction);
-    resumeRunStartDamageIfReady(host, state, legalAction);
-    resumeDamageFollowupIfReady(host, state, legalAction);
-    resumeAccessDamageIfReady(host, state, legalAction);
-    return true;
-  }
-  if (source.startsWith("damage_replacement:")) {
-    host.replacement.resolvePdcaDamageReplacementChoice(
-      state,
-      legalAction,
-      playerAction,
-    );
-    if (resumeTagDamageBeforeContinuations(host, legalAction)) return true;
-    resumeRunStartDamageIfReady(host, state, legalAction);
-    resumeDamageFollowupIfReady(host, state, legalAction);
-    resumeAccessDamageIfReady(host, state, legalAction);
-    return true;
-  }
-  return false;
+  if (
+    !state.pendingChoice &&
+    !state.eventModificationWindow &&
+    state.pendingTraceHardwareWreckerContinuation?.stage === "trash_prevention"
+  )
+    host.run.resumeTraceHardwareWreckerAfterTrash(state, legalAction);
+  if (
+    !state.pendingChoice &&
+    !state.eventModificationWindow &&
+    state.pendingRunEndTrashContinuation
+  )
+    host.run.resumeRunEndTrashUsedBreakers(state, legalAction);
+  resumeRunStartDamageIfReady(host, state, legalAction);
+  resumeDamageFollowupIfReady(host, state, legalAction);
+  resumeAccessDamageIfReady(host, state, legalAction);
+}
+
+export function resolveDamageReplacementAndResume(
+  host: PendingChoiceResolutionHost,
+  legalAction: LegalAction,
+  playerAction: PlayerAction,
+): void {
+  const state = host.state;
+  host.replacement.resolvePdcaDamageReplacementChoice(
+    state,
+    legalAction,
+    playerAction,
+  );
+  if (resumeTagDamageBeforeContinuations(host, legalAction)) return;
+  resumeRunStartDamageIfReady(host, state, legalAction);
+  resumeDamageFollowupIfReady(host, state, legalAction);
+  resumeAccessDamageIfReady(host, state, legalAction);
 }
 
 function resumeTagDamageBeforeContinuations(

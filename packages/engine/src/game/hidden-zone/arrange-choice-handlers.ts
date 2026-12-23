@@ -1,3 +1,7 @@
+import {
+  choiceResolverFor,
+  type ChoiceResolverTable,
+} from "../choices/choice-resolver-table";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -81,35 +85,40 @@ export type HiddenZoneArrangeChoiceHandlerResult = {
   resolvedPayload?: HiddenZonePayload;
 };
 
+type ArrangeChoiceResolver = (
+  host: HiddenZoneArrangeChoiceHandlerHost,
+) => HiddenZoneArrangeChoiceHandlerResult;
+
+/** Owners by choice kind; also the entries of the central choice registry. */
+export const HIDDEN_ZONE_ARRANGE_CHOICES = {
+  "v098.arrange_stack_top2": resolveRunnerStackArrangeChoice,
+  "v1911.arrange_stack_top2": resolveRunnerStackArrangeChoice,
+  "v1911.corp_rd_arrange_top2": resolveCorpRdArrangeChoice,
+  "v1922.corp_rd_arrange_top5": resolveCorpRdTopReorderChoice,
+  "v1922.runner_stack_top5_choose_one_arrange_rest":
+    resolveRunnerStackTop5Choice,
+  "p3_37.runner_stack_top5_choose_one_arrange_rest":
+    resolveRunnerStackTop5Choice,
+  "hidden_zone.successful_run_fort_ice_reorder":
+    resolveSuccessfulRunFortIceReorderChoice,
+  "hidden_zone.conceal_and_reorder_installed_ice":
+    resolveConcealAndReorderInstalledIceChoice,
+} satisfies ChoiceResolverTable<ArrangeChoiceResolver>;
+
 export function handleHiddenZoneArrangeChoice(
   host: HiddenZoneArrangeChoiceHandlerHost,
 ): HiddenZoneArrangeChoiceHandlerResult {
-  const source = host.state.pendingChoice?.source ?? "";
-  if (
-    source.startsWith("v098.arrange_stack_top2") ||
-    source.startsWith("v1911.arrange_stack_top2")
-  )
-    return resolveRunnerStackArrangeChoice(host);
-  if (source.startsWith("v1911.corp_rd_arrange_top2"))
-    return resolveCorpRdArrangeChoice(host);
-  if (source.startsWith("v1922.corp_rd_arrange_top5"))
-    return resolveCorpRdTopReorderChoice(host);
-  if (
-    source.startsWith("v1922.runner_stack_top5_choose_one_arrange_rest") ||
-    source.startsWith("p3_37.runner_stack_top5_choose_one_arrange_rest")
-  )
-    return resolveRunnerStackTop5Choice(host);
-  if (isSuccessfulRunFortIceReorderChoiceSource(source))
-    return resolveSuccessfulRunFortIceReorderChoice(host);
-  if (isConcealAndReorderInstalledIceChoiceSource(source))
-    return resolveConcealAndReorderInstalledIceChoice(host);
-  return { handled: false };
+  const resolve = choiceResolverFor(
+    HIDDEN_ZONE_ARRANGE_CHOICES,
+    host.state.pendingChoice?.source,
+  );
+  return resolve?.(host) ?? { handled: false };
 }
 
 export function startRunnerStackArrangeChoice(
   host: HiddenZoneArrangeChoiceHandlerHost,
   input: {
-    sourcePrefix?: string;
+    sourcePrefix?: "v098.arrange_stack_top2" | "v1911.arrange_stack_top2";
     choiceIdPrefix?: string;
   } = {},
 ): void {
@@ -141,7 +150,7 @@ export function startRunnerStackTop5Choice(
   host: HiddenZoneArrangeChoiceHandlerHost,
   input: {
     sourceCardId: string;
-    sourcePrefix?: string;
+    sourcePrefix?: "v1922" | "p3_37";
     count?: number;
   },
 ): void {

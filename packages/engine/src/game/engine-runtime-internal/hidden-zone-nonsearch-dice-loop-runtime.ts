@@ -1,3 +1,4 @@
+import { choiceSource } from "@netgrid/shared";
 import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
@@ -135,7 +136,7 @@ export function createHiddenZoneNonSearchDiceLoopRuntime(
     state.pendingChoice = {
       choiceId: `random_dice_split_${choiceStateVersion}`,
       side: "runner",
-      source: [
+      source: choiceSource(
         "card_implementation.random_dice_split",
         sourceCardId,
         String(dieRoll),
@@ -143,7 +144,7 @@ export function createHiddenZoneNonSearchDiceLoopRuntime(
         String(rollIndex),
         String(creditGainOrdinal),
         String(choiceStateVersion),
-      ].join(":"),
+      ),
       prompt:
         `Playful AI: ${dieRoll} ${creditTextForPrompt(dieRoll)} nehmen ` +
         `und/oder ${dieRoll} ${diePromptText(dieRoll)} beiseitelegen.`,
