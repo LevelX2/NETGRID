@@ -1,5 +1,5 @@
-import { withoutVariableIceState as stripVariableIceState } from "../../mechanics/corp-ice-derez";
 import { parseRunIdToken } from "@netgrid/shared";
+import { moveCard } from "../state/move-card";
 import { removeFromAllZones } from "../state/zone-mutation";
 import { fortIceSwapPrerequisites } from "./fort-ice-swap-prerequisites";
 import type {
@@ -780,16 +780,14 @@ export function resolveHqIceSwapChoice(
   if (host.cards.definitionFor(hqIceId).type !== "ice")
     throw new Error("HQ Ice Swap darf nur ICE aus HQ waehlen.");
   const hqIndex = host.state.corp.hq.indexOf(hqIceId);
-  removeFromAllZones(host.state, targetIceId);
+  moveCard(
+    host.state,
+    targetIceId,
+    { side: "corp", zone: "hq" },
+    { faceup: false, rezzed: false, index: hqIndex },
+  );
   removeFromAllZones(host.state, hqIceId);
-  host.state.corp.hq.splice(hqIndex, 0, targetIceId);
   server.ice.splice(iceIndex, 0, hqIceId);
-  host.state.cardInstances[targetIceId] = {
-    ...withoutVariableIceState(host.cards.cardInstanceFor(targetIceId)),
-    faceup: false,
-    rezzed: false,
-    zone: { side: "corp", zone: "hq" },
-  };
   host.state.cardInstances[hqIceId] = {
     ...host.cards.cardInstanceFor(hqIceId),
     faceup: false,
@@ -892,10 +890,6 @@ function creditCostForAction(legalAction: LegalAction): number {
       sum + (Number.isInteger(cost.credits) && cost.credits ? cost.credits : 0),
     0,
   );
-}
-
-function withoutVariableIceState(instance: CardInstance): CardInstance {
-  return stripVariableIceState(instance);
 }
 
 function outermostIceIndex(server: CorpServer): number {

@@ -27,11 +27,10 @@ import {
 import { definitionFor } from "../state/card-server-lookup";
 import { credits, spendCredits } from "../state/economy-mutation";
 import {
-  cardInstanceWithoutCounters,
   ensureCorpTurnFlags,
   ensureRunnerTurnFlags,
 } from "../state/turn-flags-counters";
-import { removeFromAllZones } from "../state/zone-mutation";
+import { moveCard } from "../state/move-card";
 import {
   addRunnerTagsWithPrevention,
   doDamage,
@@ -589,20 +588,18 @@ export function createTurnEndRuntimeResolvers(
         instance.zone.zone === "rig"
       ) {
         const definition = definitionFor(state, cardId);
-        removeFromAllZones(state, cardId);
-        state.runner.grip.push(cardId);
         if (deps.runnerProgramUsesMemory(state, cardId)) {
           state.runner.memoryUsed = Math.max(
             0,
             state.runner.memoryUsed - (definition.memoryCost ?? 0),
           );
         }
-        state.cardInstances[cardId] = {
-          ...cardInstanceWithoutCounters(instance),
-          faceup: true,
-          rezzed: true,
-          zone: { side: "runner", zone: "grip" },
-        };
+        moveCard(
+          state,
+          cardId,
+          { side: "runner", zone: "grip" },
+          { faceup: true, rezzed: true },
+        );
         returnedDefinitionIds.push(definition.id);
       }
     }
