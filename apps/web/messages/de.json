@@ -196,7 +196,8 @@
       "deck_editor": "Deckeditor",
       "lobby": "Lobby",
       "ai": "KI-Partie",
-      "human": "Partie zwischen Menschen"
+      "human": "Partie zwischen Menschen",
+      "watching": "Schaut zu"
     },
     "actions": {
       "release": "Platz freigeben",
@@ -677,6 +678,8 @@
     "anonymousGuest": "Gast",
     "self": "Du",
     "onlinePlayers": "Jetzt online",
+    "watchingYou": "Schaut bei dir zu",
+    "spectators": "{count, plural, one {# Zuschauer in deinem Spiel} other {# Zuschauer in deinem Spiel}}",
     "noPlayers": "Keine Spieler online.",
     "activity": "Serververlauf",
     "noEvents": "Noch keine Serverereignisse.",
@@ -684,7 +687,8 @@
     "status": {
       "online": "Online",
       "waiting": "Wartet auf Gegner",
-      "playing": "Im Spiel"
+      "playing": "Im Spiel",
+      "watching": "Schaut zu"
     },
     "events": {
       "join": "{names} ist online.",
@@ -3459,7 +3463,7 @@
     "ended": "Das Spiel ist beendet.",
     "handCount": "Hand: {count} von {limit}",
     "openReplay": "Replay ansehen",
-    "closedHands": "Du siehst, was beide Spieler sehen. Handkarten und verdeckte Karten bleiben geheim.",
+    "closedHands": "Du siehst, was beide Spieler sehen. Handkarten und verdeckte Karten bleiben geheim. Die Spieler sehen, dass du zuschaust.",
     "openHands": "KI gegen KI: Du siehst die Handkarten der gewählten Seite."
   },
   "Chronicle": {

@@ -61,7 +61,7 @@ Für die Auswertung der Spielbalance bleiben Ergebnisse, Decklisten und Deckname
 Rechtsgrundlagen sind Art. 6 Abs. 1 Buchst. b DSGVO und für die Auswertung mein berechtigtes Interesse an der Verbesserung des Spiels (Buchst. f).
 
 ## Was andere Spieler sehen
-Andere angemeldete Spieler sehen deinen Anzeigenamen, dein Profilbild, ob du online bist und deine öffentlichen Partien. Öffentlichen Partien können sie zuschauen. Dein Anmeldename und deine E-Mail-Adresse sind nur für die Verwaltung des Servers sichtbar.
+Andere angemeldete Spieler sehen deinen Anzeigenamen, dein Profilbild, ob du online bist und deine öffentlichen Partien. Öffentlichen Partien können sie zuschauen. Schaust du selbst zu, ist das für andere Spieler sichtbar, und die Spieler dieser Partie sehen deinen Namen. Dein Anmeldename und deine E-Mail-Adresse sind nur für die Verwaltung des Servers sichtbar.
 
 ## Cookies und Speicher im Browser
 NETGRID verwendet nur technisch notwendige Cookies: „ng_account_session“ hält dich bis zu 14 Tage angemeldet, „netgrid.locale“ merkt sich deine Sprache für ein Jahr. Einstellungen und Ansichten können zusätzlich im lokalen Speicher deines Browsers liegen. Du kannst sie dort jederzeit löschen.
@@ -123,7 +123,7 @@ To evaluate game balance, results, deck lists and deck names are kept permanentl
 The legal bases are Art. 6(1)(b) GDPR and, for the evaluation, my legitimate interest in improving the game (point (f)).
 
 ## What other players can see
-Other signed-in players can see your display name, your profile picture, whether you are online and your public games. They can watch public games. Only the server’s administrators can see your username and email address.
+Other signed-in players can see your display name, your profile picture, whether you are online and your public games. They can watch public games. If you watch a game yourself, other players can see that you are watching, and the players of that game see your name. Only the server’s administrators can see your username and email address.
 
 ## Cookies and browser storage
 NETGRID uses only technically necessary cookies: “ng_account_session” keeps you signed in for up to 14 days, and “netgrid.locale” remembers your language for one year. Settings and views may also be kept in your browser’s local storage. You can delete them there at any time.
@@ -185,7 +185,7 @@ Pour évaluer l’équilibre du jeu, les résultats, les listes de cartes et les
 Les bases juridiques sont l’art. 6, par. 1, point b) du RGPD et, pour l’évaluation, mon intérêt légitime à améliorer le jeu (point f)).
 
 ## Ce que voient les autres joueurs
-Les autres joueurs connectés voient ton nom affiché, ton image de profil, si tu es en ligne et tes parties publiques. Ils peuvent regarder les parties publiques. Seuls les administrateurs du serveur voient ton nom de connexion et ton adresse e-mail.
+Les autres joueurs connectés voient ton nom affiché, ton image de profil, si tu es en ligne et tes parties publiques. Ils peuvent regarder les parties publiques. Si tu regardes toi-même une partie, les autres joueurs le voient, et les joueurs de cette partie voient ton nom. Seuls les administrateurs du serveur voient ton nom de connexion et ton adresse e-mail.
 
 ## Cookies et stockage dans le navigateur
 NETGRID n’utilise que des cookies techniquement nécessaires : « ng_account_session » te garde connecté pendant 14 jours au maximum et « netgrid.locale » retient ta langue pendant un an. Des réglages et des préférences d’affichage peuvent aussi être conservés dans le stockage local de ton navigateur. Tu peux les y supprimer à tout moment.

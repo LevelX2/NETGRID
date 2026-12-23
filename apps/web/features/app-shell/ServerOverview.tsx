@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, ChevronUp, User, Users } from "lucide-react";
+import { ChevronDown, ChevronUp, Eye, User, Users } from "lucide-react";
 import { isPortraitId, type PortraitId } from "@netgrid/shared";
 import { PlayerIdentity } from "../account/PlayerPortrait";
 import { createPortal } from "react-dom";
@@ -21,7 +21,7 @@ type Player = {
   displayName: string;
   guest: boolean;
   portraitId?: PortraitId;
-  status: "online" | "waiting" | "playing";
+  status: "online" | "waiting" | "playing" | "watching";
 };
 type Event = {
   id: number;
@@ -52,10 +52,14 @@ export type OverviewSummary = {
   playerCount?: number;
   versions?: Versions;
   announcement: Notice | null;
+  /** Number of spectators for each of the reader's own running matches. */
+  spectatorCounts?: Record<string, number>;
 };
 type Details = OverviewSummary & {
   players?: Player[];
   selfIndex: number | null;
+  /** Player rows watching each of the reader's own running matches. */
+  spectators?: Record<string, number[]>;
   history?:
     | { mode: "replace" | "older"; events: Event[]; hasOlder: boolean }
     | { mode: "append"; events: Event[]; minimumId: number | null };
@@ -64,6 +68,7 @@ type DetailState = {
   versions: Versions;
   players: Player[];
   selfIndex: number | null;
+  spectators: Record<string, number[]>;
   events: Event[];
   hasOlder: boolean;
 };
@@ -98,11 +103,12 @@ function reconcileDetails(
     hasOlder,
     players: incoming.players ?? valid?.players ?? [],
     selfIndex: incoming.selfIndex,
+    spectators: incoming.spectators ?? {},
   };
 }
 
 /** Waiting players come first: they are the ones a reader can join. */
-const playerGroups = ["waiting", "playing", "online"] as const;
+const playerGroups = ["waiting", "playing", "watching", "online"] as const;
 
 const leaseIntervalMs = 8_000;
 let connectionId: string | undefined;
@@ -131,6 +137,7 @@ export function ServerOverview({
   beta = false,
   betaSummary,
   csrf,
+  matchId,
 }: {
   seatBlocked?: boolean | undefined;
   noticeTarget?: HTMLElement | null;
@@ -139,6 +146,8 @@ export function ServerOverview({
   beta?: boolean | undefined;
   betaSummary?: OverviewSummary | undefined;
   csrf?: string | undefined;
+  /** The match on screen. Only its spectators are marked with an eye. */
+  matchId?: string | undefined;
 }) {
   const t = useTranslations("ServerOverview");
   const board = useTranslations("Board.page");
@@ -469,6 +478,8 @@ export function ServerOverview({
       ) : null}
     </section>
   );
+  const watchingYou = new Set(matchId ? detail?.spectators[matchId] : []);
+  const spectatorCount = (matchId && snapshot.spectatorCounts?.[matchId]) || 0;
   const groupedPlayers = (
     <section
       className="serverOverviewPanelPlayers"
@@ -478,13 +489,19 @@ export function ServerOverview({
         {t("onlinePlayers")}
         <span className="serverOverviewCount">{snapshot.playerCount ?? 0}</span>
       </strong>
-      {playerGroups.map((status) => {
-        const members = shown.filter(({ player }) => player.status === status);
+      {(["watchingYou", ...playerGroups] as const).map((status) => {
+        const members = shown.filter(({ player, index }) =>
+          status === "watchingYou"
+            ? watchingYou.has(index)
+            : player.status === status && !watchingYou.has(index),
+        );
         if (!members.length) return null;
         return (
           <div key={status} className="serverOverviewGroup" data-status={status}>
             <h3>
-              {t(`status.${status}`)}
+              {status === "watchingYou"
+                ? t("watchingYou")
+                : t(`status.${status}`)}
               <span>{members.length}</span>
             </h3>
             <ul>
@@ -510,6 +527,13 @@ export function ServerOverview({
                     <span className="serverOverviewPanelName">
                       <PlayerIdentity name={name} portraitId={portraitId} />
                     </span>
+                    {status === "watchingYou" ? (
+                      <Eye
+                        className="serverOverviewEye"
+                        size={15}
+                        aria-hidden="true"
+                      />
+                    ) : null}
                     {detail?.selfIndex === index ? (
                       <b className="serverOverviewSelf">{t("self")}</b>
                     ) : null}
@@ -577,6 +601,18 @@ export function ServerOverview({
           >
             <Users size={15} aria-hidden="true" />
             {count}
+            {spectatorCount > 0 ? (
+              <span
+                className="serverOverviewSpectators"
+                title={t("spectators", { count: spectatorCount })}
+              >
+                <Eye size={15} aria-hidden="true" />
+                <span aria-hidden="true">{spectatorCount}</span>
+                <span className="srOnly">
+                  {t("spectators", { count: spectatorCount })}
+                </span>
+              </span>
+            ) : null}
             <Chevron size={14} aria-hidden="true" />
           </button>
           {/* The browser closes it on a second press, outside press or Escape. */}

@@ -203,6 +203,79 @@ describe("shared server overview section snapshots", () => {
     expect(extra.history?.events).toHaveLength(10);
   });
 
+  it("tells players who watches their own match and nobody else", () => {
+    let now = 0;
+    const overview = new ServerOverview({ now: () => now });
+    const bob = { identity: "account-bob", displayName: "Bob", guest: false };
+    const axel = {
+      identity: "account-axel",
+      displayName: "Axel",
+      guest: false,
+    };
+    const beat = () => {
+      for (const person of [alice, bob, axel, guestA])
+        overview.heartbeat(person, "tab");
+    };
+    beat();
+    const match = (matchId: string, participants: (typeof alice)[]) =>
+      overview.recordPublicMatch({
+        matchId,
+        public: true,
+        status: "active",
+        participants,
+      });
+    match("match-a", [alice]);
+    match("match-b", [bob]);
+    const watched = (viewer: string) => overview.details(viewer).spectators;
+    expect(watched(alice.identity)).toEqual({});
+    expect(overview.summary(alice.identity)).not.toHaveProperty(
+      "spectatorCounts",
+    );
+
+    overview.watch(axel.identity, "match-a");
+    // A participant looking at the own match is not a spectator of it.
+    overview.watch(alice.identity, "match-a");
+    // A player can watch somebody else and still counts as playing.
+    overview.watch(bob.identity, "match-a");
+    overview.watch("account-unknown", "match-a");
+    const players = overview.details(alice.identity).players!;
+    expect(players.map(({ status }) => status)).toEqual([
+      "playing",
+      "playing",
+      "watching",
+      "online",
+    ]);
+    const rows = (names: string[]) =>
+      names.map((name) =>
+        players.findIndex(({ displayName }) => displayName === name),
+      );
+    expect(watched(alice.identity)).toEqual({
+      "match-a": rows(["Axel", "Bob"]),
+    });
+    expect(overview.summary(alice.identity).spectatorCounts).toEqual({
+      "match-a": 2,
+    });
+    expect(overview.isWatching(axel.identity)).toBe(true);
+    for (const other of [bob.identity, axel.identity, undefined])
+      expect(JSON.stringify(overview.details(other))).not.toContain("match-a");
+
+    // Changing the match alters no player row but still needs a new version.
+    now = 5_000;
+    overview.watch(axel.identity, "match-b");
+    const before = overview.summary().versions.players;
+    now = 12_000;
+    beat();
+    expect(overview.summary().versions.players).toBeGreaterThan(before);
+    expect(watched(alice.identity)).toEqual({});
+    expect(watched(bob.identity)).toEqual({ "match-b": rows(["Axel"]) });
+    now = 17_000;
+    expect(watched(bob.identity)).toEqual({});
+    expect(overview.details(undefined).players?.[2]?.status).toBe("online");
+    expect(
+      overview.snapshot().events.every(({ kind }) => kind !== "leave"),
+    ).toBe(true);
+  });
+
   it("resets revocations without signalling never-public matches", () => {
     const overview = new ServerOverview();
     overview.heartbeat(alice, "lease");
