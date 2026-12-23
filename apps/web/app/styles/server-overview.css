@@ -25,8 +25,15 @@
   white-space: nowrap;
 }
 
+.serverOverviewToggle[aria-expanded="true"] {
+  border-color: var(--runner);
+}
+
+.serverOverviewToggle > svg:last-child:not(:first-child) {
+  color: var(--muted);
+}
+
 .serverOverviewNotice,
-.serverOverviewPanel,
 .serverOverviewInterrupted {
   flex: 1 0 100%;
   min-width: 0;
@@ -50,37 +57,176 @@
   background: color-mix(in srgb, #e8a540 10%, var(--panel));
 }
 
-.serverOverviewPanel:not([hidden]) {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+/* Opens below its toggle in the top layer, so nothing underneath moves. */
+.serverOverviewPanel {
+  --overview-width: min(46rem, calc(100% - 24px));
+  position: fixed;
+  inset: calc(var(--overview-top, 54px) + 6px) auto auto
+    clamp(
+      12px,
+      calc(var(--overview-right, 100vw) - var(--overview-width)),
+      calc(100% - 12px - var(--overview-width))
+    );
+  box-sizing: border-box;
+  width: var(--overview-width);
+  max-height: min(38rem, calc(100dvh - var(--overview-top, 54px) - 18px));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 8px;
-  padding: 10px 12px;
-  background: color-mix(in srgb, var(--panel) 90%, transparent);
-  font-size: 0.9rem;
-  line-height: 1.45;
-  max-height: min(250px, 36vh);
-  overflow: auto;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--access-modal-shadow);
+  font-size: 0.875rem;
+  line-height: 1.4;
 }
 
-.serverOverviewPanel ul,
-.serverOverviewPanel ol {
-  margin: 4px 0 0;
+.serverOverviewPanel:popover-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.serverOverviewPanel > section {
+  min-width: 0;
+  padding: 0 12px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.serverOverviewPanel > section + section {
+  border-inline-start: 1px solid var(--line);
+  background: var(--section-bg);
+}
+
+.serverOverviewPanel > section > strong {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 0 9px;
+  background: inherit;
+}
+
+.serverOverviewPanel > .serverOverviewPanelPlayers {
+  background: var(--panel);
+}
+
+.serverOverviewCount {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--runner) 16%, transparent);
+  color: var(--runner);
+  font-variant-numeric: tabular-nums;
+}
+
+.serverOverviewPanel p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.serverOverviewGroup {
+  --status-color: var(--ok);
+}
+.serverOverviewGroup[data-status="waiting"] {
+  --status-color: var(--cue);
+}
+.serverOverviewGroup[data-status="playing"] {
+  --status-color: var(--agenda);
+}
+.serverOverviewGroup + .serverOverviewGroup {
+  margin-block-start: 12px;
+}
+
+.serverOverviewGroup h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.serverOverviewGroup h3::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--status-color);
+  content: "";
+}
+.serverOverviewGroup h3 > span {
+  font-variant-numeric: tabular-nums;
+}
+
+.serverOverviewPanel > section ul,
+.serverOverviewPanel > section ol {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.serverOverviewPanel ul li {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  column-gap: 8px;
+.serverOverviewGroup ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 4px 6px;
 }
 
-.serverOverviewPanel small,
+.serverOverviewGroup li {
+  --portrait-size: 26px;
+  display: flex;
+  align-items: center;
+  gap: 0.46em;
+  min-width: 0;
+  padding: 3px 7px 3px 4px;
+  border: 1px solid color-mix(in srgb, var(--line), transparent 45%);
+  border-radius: 6px;
+  background: var(--panel-soft);
+}
+.serverOverviewGroup li[data-self] {
+  border-color: var(--runner);
+}
+.serverOverviewGroup .serverOverviewSelf {
+  margin-inline-start: auto;
+  color: var(--runner);
+}
+
+.serverOverviewPanelName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.serverOverviewNoPortrait {
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: var(--portrait-size);
+  aspect-ratio: 1;
+  border-radius: 27%;
+  background: var(--panel);
+  box-shadow: 0 0 0 1px var(--line);
+  color: var(--muted);
+}
+
+.serverOverviewPanel ol li {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 4px 0;
+  font-size: 0.82rem;
+}
 .serverOverviewPanel time {
-  opacity: 0.75;
+  color: var(--muted);
+}
+.serverOverviewPanel ol + .button {
+  width: 100%;
+  margin-block-start: 8px;
 }
 
 .serverOverviewInterrupted {
@@ -124,16 +270,24 @@
     min-height: 32px;
     font-size: 0.85rem;
   }
-
-  .activeMatchChrome .serverOverviewPanel:not([hidden]) {
-    max-height: min(190px, 23dvh);
-  }
 }
 
 @media (max-width: 650px) {
-  .serverOverviewPanel:not([hidden]) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
+  .serverOverviewPanel:popover-open {
+    display: block;
+    max-height: calc(100dvh - var(--overview-top, 54px) - 18px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .serverOverviewPanel > section {
+    overflow: visible;
+  }
+  .serverOverviewPanel > section + section {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+  }
+  .serverOverviewGroup ul {
+    grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
   }
 }
 
@@ -167,9 +321,6 @@
 .serverOverviewName:focus { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .serverOverviewInlineHistory li { margin-bottom: 5px; overflow-wrap: anywhere; }
 .serverOverviewInlineHistory time { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.serverOverviewDialog { width: min(46rem, 92vw); max-height: 85dvh; overflow: auto; }
-.serverOverviewDialog::backdrop { background: rgb(0 0 0 / 55%); }
-.serverOverviewDialogContent { display: grid; gap: 10px; margin-block-start: 10px; }
 @media (max-width: 760px) {
   .serverOverviewGamesLayout {
     grid-template-columns: minmax(0, 1fr);

@@ -434,21 +434,31 @@ Erst anschließend den Planer wieder starten. Den Marker nie von Hand entfernen.
    Leserechte an den drei Dateien in `private-access/` und Suchrechte an
    den übergeordneten Verzeichnissen. Beide Dienste brauchen weiter Zugriff
    auf das root-geschützte Release. Die bisherige nginx-Konfiguration mit
-   `release/contabo.conf` vergleichen. Unter `/etc/netgrid/nginx-http.d/*.conf`
-   bindet nginx Dateien im `http`-Block ein. Dort lassen sich beispielsweise
-   vollständige virtuelle Hosts ergänzen. Das Verzeichnis und seine Dateien
-   root-geschützt halten und das Verzeichnis auch ohne lokale Includes anlegen.
+   `release/contabo.conf` vergleichen. Beide lokalen Include-Verzeichnisse
+   auch ohne lokale Includes anlegen und zusammen mit ihren Dateien
+   root-geschützt halten. Vollständige virtuelle Hosts
+   gehören in `/etc/netgrid/nginx-http.d/*.conf` im `http`-Block.
+   Zusätzliche `location`-Blöcke für `https://netgrid-game.de` gehören in
+   `/etc/netgrid/nginx-server.d/*.conf` im HTTPS-Serverblock.
 
-   **Beta-Maildienst.** Das Fragment `/opt/netgrid/beta-mail/beta.nginx`
-   enthält einen `location`-Block für `/_netgrid_beta/v1/`. Er gehört in den
-   HTTPS-`server`-Block für `netgrid-game.de`. Ein direktes Einbinden unter
-   `nginx-http.d` führt zu einem Konfigurationsfehler. Vor dem Wechsel prüfen,
-   ob die Paketvorlage eine passende Einbindung im Serverblock vorsieht.
-   Fehlt sie, zuerst die Paketvorlage anpassen und das Paket neu bauen.
-   Eine lokale Änderung an der ausgelieferten `nginx.conf` würde den
-   [bytegenauen Vergleich](#anmeldung-und-einladungen) verletzen. Auch die
-   ACME-Route für `mail.netgrid-game.de` und weitere lokale Abweichungen
-   vor dem Wechsel prüfen.
+   Für den bereits installierten Beta-Maildienst das vorhandene Fragment
+   `/opt/netgrid/beta-mail/beta.nginx` unverändert lassen. Es enthält einen
+   `location`-Block für `/_netgrid_beta/v1/`. Ein direktes Einbinden unter
+   `nginx-http.d` führt zu einem Konfigurationsfehler. Vor dem ersten
+   Wechsel die Einbindung als eigene Datei anlegen. Vorhandene lokale Regeln
+   zuerst abgleichen und Doppelungen vermeiden.
+
+   ```bash
+   sudo install -d -o root -g root -m 755 /etc/netgrid/nginx-{http,server}.d
+   sudo test -f /opt/netgrid/beta-mail/beta.nginx
+   sudo sh -ec 'set -C; umask 022; echo "include /opt/netgrid/beta-mail/beta.nginx;" > /etc/netgrid/nginx-server.d/beta-mail.conf'
+   ```
+
+   Die Paketvorlage behält den ACME-Pfad für `mail.netgrid-game.de` auf Port
+   80 bei. Nach dem Wechsel für `/_netgrid_beta/v1/requests` ohne Anmeldung
+   HTTP 401 mit dem JSON-Fehler `unauthorized` des Maildienstes prüfen.
+   Die installierte `nginx.conf` muss [bytegenau zum Paket passen](#anmeldung-und-einladungen).
+   Weitere lokale Abweichungen vor dem Wechsel klären.
 3. Die geprüfte `release/contabo.conf` als reguläre, root-geschützte
    `/etc/netgrid/nginx.conf` installieren und `sudo nginx -t -c /etc/netgrid/nginx.conf`
    ausführen. Im Wartungsfenster `current` atomar auf das neue Release
