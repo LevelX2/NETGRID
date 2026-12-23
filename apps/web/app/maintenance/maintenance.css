@@ -767,9 +767,23 @@
 .maintenanceControlsForm .maintenanceControlsLimit input[type="number"] {
   width: 9rem;
 }
-.maintenanceControlsForm .maintenanceLegalText {
+.maintenanceLegalHelp {
+  max-width: 80ch;
+}
+.maintenanceControlsForm .maintenanceLegalFields {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 20px;
+}
+.maintenanceControlsForm .maintenanceLegalText {
+  min-width: 0;
+  display: grid;
+  align-content: start;
   gap: 6px;
+}
+/* Legal notice across the full row, then three languages side by side. */
+.maintenanceLegalText:first-child {
+  grid-column: 1 / -1;
 }
 .maintenanceLegalText textarea {
   box-sizing: border-box;
@@ -895,7 +909,11 @@
   white-space: normal;
 }
 .maintenanceAccountTable th:first-child {
+  width: 17%;
+}
+.maintenanceAccountTable .betaAdminEmail {
   width: 23%;
+  overflow-wrap: anywhere;
 }
 .maintenanceAccountTable small {
   color: var(--muted);
@@ -972,7 +990,7 @@
   .maintenanceAccountTable tbody :is(th, td) {
     border-bottom: 0;
   }
-  .maintenanceAccountTable tbody th:first-child {
+  .maintenanceAccountTable tbody :is(th:first-child, .betaAdminEmail) {
     width: auto;
     grid-column: 1 / -1;
   }

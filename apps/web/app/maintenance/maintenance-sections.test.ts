@@ -19,6 +19,7 @@ describe("maintenance navigation", () => {
       status: true,
       capacity: false,
       controls: false,
+      legal: false,
       announcements: true,
       accounts: true,
       invitations: false,
@@ -55,6 +56,7 @@ describe("maintenance navigation", () => {
       status: true,
       capacity: true,
       controls: true,
+      legal: true,
       announcements: true,
       accounts: true,
       invitations: true,
@@ -67,6 +69,7 @@ describe("maintenance navigation", () => {
     );
     expect(unauthorized.invitations).toBe(false);
     expect(unauthorized.controls).toBe(false);
+    expect(unauthorized.legal).toBe(false);
     const disabled = enabledMaintenanceSections(
       { internet: true, accountAdmin: true },
       {},
@@ -84,6 +87,7 @@ describe("maintenance navigation", () => {
       "status",
       "capacity",
       "controls",
+      "legal",
       "announcements",
       "invitations",
       "updates",

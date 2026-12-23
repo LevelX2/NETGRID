@@ -114,6 +114,14 @@ describe("private beta administration persistence", () => {
         });
         expect(player).toBeDefined();
         const playerId = player!.account.accountId;
+        expect(
+          await storage.verifyEmail(
+            playerId,
+            (await storage.loadAccount(playerId))!.credentialVersion,
+            "player@example.test",
+            now,
+          ),
+        ).toBe(true);
         now = "2026-12-21T08:00:00.000Z";
         const tabs = await Promise.all(
           [0, 1].map(() =>
@@ -136,9 +144,13 @@ describe("private beta administration persistence", () => {
           status: "active",
           role: "user",
           createdAt: "2026-12-21T07:00:00.000Z",
+          email: "player@example.test",
           lastLoginAt: startedAt,
           sessionStartedAt: startedAt,
         });
+        expect(
+          listed?.find((row) => row.accountId === admin.accountId)?.email,
+        ).toBeNull();
         expect(
           await auth.listBetaAdministrationAccounts(playerId),
         ).toBeUndefined();
