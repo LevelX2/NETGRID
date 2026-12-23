@@ -1,3 +1,4 @@
+import { isCurrentTemporaryIceEncounter } from "../../mechanics/temporary-ice-encounter";
 import { startCorpHostedIceTrashSubroutine } from "./corp-hosted-ice-trash-subroutine";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
@@ -40,6 +41,7 @@ export type EncounterSpecialWindowHost = {
     derezCorpInstalledCard?: (cardId: CardInstanceId) => void;
     finishRun?: (successful: boolean, legalAction?: LegalAction) => void;
     resetBreakerStrength?: () => void;
+    abandonDelayedSuccessfulRun?: (action: LegalAction) => void;
     rollDie?: (purpose: RandomPurpose) => number;
     spendCredits?: (side: Side, amount: number) => void;
     trashCorpInstalledCard?: (
@@ -404,12 +406,26 @@ export function resolveRezzedIceRewindSubroutine(
     throw new Error("Rezzed-ICE-Rewind benötigt einen aktiven ICE-Encounter.");
   if (run.position.kind !== "ice")
     throw new Error("Rezzed-ICE-Rewind erwartet eine ICE-Position.");
-  const server = mustServer(state, run.position.serverId);
-  const currentIndex =
-    server.ice[run.position.iceIndex] === run.encounteredIceId
+  const temporary = isCurrentTemporaryIceEncounter(state, run.encounteredIceId);
+  if (
+    temporary &&
+    run.delayedSuccessfulRun?.originalServerId !== run.position.serverId
+  )
+    throw new Error(
+      "Rezzed-ICE-Rewind: ungültige temporäre Encounter-Bindung.",
+    );
+  // A temporary ICE follows all real layers of the attacked fort but has no
+  // installed index of its own. A success/access override is not a new path.
+  const server = mustServer(
+    state,
+    temporary ? run.attackedServerId : run.position.serverId,
+  );
+  const currentIndex = temporary
+    ? -1
+    : server.ice[run.position.iceIndex] === run.encounteredIceId
       ? run.position.iceIndex
       : server.ice.findIndex((cardId) => cardId === run.encounteredIceId);
-  if (currentIndex < 0)
+  if (currentIndex < 0 && !temporary)
     throw new Error("Rezzed-ICE-Rewind konnte das Encounter-ICE nicht finden.");
 
   const randomPurpose: RandomPurpose = [17, run.runId, run.encounteredIceId!];
@@ -436,18 +452,18 @@ export function resolveRezzedIceRewindSubroutine(
     }
   }
   if (remainingRezzedBack > 0) targetIndex = outermostIceIndex(server);
-  const targetIceId = mustArrayValue(
-    server.ice,
-    targetIndex,
-    "Rezzed-ICE-Rewind-Ziel-ICE fehlt.",
-  );
+  const targetIceId = server.ice[targetIndex];
+  if (!targetIceId && !(temporary && server.ice.length === 0))
+    throw new Error("Rezzed-ICE-Rewind-Ziel-ICE fehlt.");
+  const target = targetIceId
+    ? { targetIceId, targetIceIndex: targetIndex }
+    : {};
 
   run.vacuumLinkRewindChoice = {
     sourceIceId: run.encounteredIceId,
     sourceDefinitionId: definitionFor(state, run.encounteredIceId).id,
     rezzedIceBack: die,
-    targetIceId,
-    targetIceIndex: targetIndex,
+    ...target,
   };
   state.pendingChoice = {
     choiceId: `card_implementation.vacuum_link_rewind:${run.runId}:${state.stateVersion + 1}`,
@@ -461,7 +477,9 @@ export function resolveRezzedIceRewindSubroutine(
     options: [
       {
         id: "resume_from_rezzed_ice_back",
-        label: "Run vom bestimmten ICE fortsetzen",
+        label: targetIceId
+          ? "Run vom bestimmten ICE fortsetzen"
+          : "Run fortsetzen",
         value: "resume_from_rezzed_ice_back",
       },
       { id: "jack_out", label: "Run abbrechen", value: "jack_out" },
@@ -475,15 +493,20 @@ export function resolveRezzedIceRewindSubroutine(
   legalActionPayload(legalAction, {
     rezzedIceRewindChoiceOpened: true,
     rezzedIceRewindRezzedIceBack: die,
-    rezzedIceRewindTargetIceId: targetIceId,
-    rezzedIceRewindTargetIceIndex: targetIndex,
+    ...(targetIceId
+      ? {
+          rezzedIceRewindTargetIceId: targetIceId,
+          rezzedIceRewindTargetIceIndex: targetIndex,
+        }
+      : {}),
   });
   return {
     handled: true,
     suspended: true,
     dieRoll: die,
-    repositionIceId: targetIceId,
-    repositionIndex: targetIndex,
+    ...(targetIceId
+      ? { repositionIceId: targetIceId, repositionIndex: targetIndex }
+      : {}),
     stateChanged: true,
   };
 }
@@ -528,9 +551,43 @@ export function resolveRezzedIceRewindChoice(
   }
 
   const server = mustServer(state, run.attackedServerId);
-  if (server.ice[pending.targetIceIndex] !== pending.targetIceId)
+  const temporary = isCurrentTemporaryIceEncounter(state, pending.sourceIceId);
+  if (
+    pending.targetIceId === undefined &&
+    pending.targetIceIndex === undefined
+  ) {
+    // No installed layer exists. Retain the explicit optional jack-out, or
+    // finish the already resolved temporary encounter without inventing ICE.
+    if (!temporary || server.ice.length !== 0)
+      throw new Error("Vacuum-Link-Rewind-Ziel ist nicht mehr gueltig.");
+    delete run.vacuumLinkRewindChoice;
+    legalActionPayload(legalAction, {
+      rezzedIceRewindChoice: "resume_from_rezzed_ice_back",
+      rezzedIceRewindApplied: false,
+      sourceDefinitionId: pending.sourceDefinitionId,
+    });
+    return { handled: true, stateChanged: true };
+  }
+  if (
+    pending.targetIceId === undefined ||
+    pending.targetIceIndex === undefined ||
+    server.ice[pending.targetIceIndex] !== pending.targetIceId
+  )
     throw new Error("Vacuum-Link-Rewind-Ziel ist nicht mehr gueltig.");
-  moveRunBeforeRewindTarget(host, server, pending.targetIceId, pending.targetIceIndex);
+  if (temporary) {
+    if (!host.callbacks?.abandonDelayedSuccessfulRun)
+      throw Error("temporary_ice_rewind_cleanup_owner_missing");
+    cleanupEncounterDurationMarkers({ state }, legalAction);
+    delete run.encounterPassageContext;
+    delete run.executedSubroutineCountThisEncounter;
+    host.callbacks.abandonDelayedSuccessfulRun(legalAction);
+  }
+  moveRunBeforeRewindTarget(
+    host,
+    server,
+    pending.targetIceId,
+    pending.targetIceIndex,
+  );
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     rezzedIceRewindChoice: "resume_from_rezzed_ice_back",

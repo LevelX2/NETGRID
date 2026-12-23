@@ -19,6 +19,7 @@ import {
   assertReplay,
 } from "../../../../../tests/maintenance-window/bodyguard/fixture";
 import { input } from "../../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
+import { gladiatorEncounter } from "../../../../../tests/cards/gladiator-2-0/fixture";
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([false, true])(
   "compares decline with paid protection through the remaining native ETR (spare breaker: %s)",
@@ -279,3 +280,89 @@ it("keeps the temporary-credit record closed after a positive current DTO contro
     );
   }
 });
+
+it.each([false, true])(
+  "retains native Joan program protection on the exact %s temporary encounter",
+  (temporary) => {
+    const f = gladiatorEncounter({
+      temporary,
+      definitionId: 73, // Colonel Failure
+      rezCost: 17,
+      breakerDefinitionId: 217,
+      secondBreakerDefinitionId: 248,
+      utilityDefinitionId: 250, // Joan of Arc
+      credits: 0,
+    });
+    const target = f.breaker;
+    const state = threaten(f.encounter, target);
+    const raw = getPlayerView(state, "runner");
+    const option = raw.pendingChoice!.options.find(
+      (o) => o.metadata?.sourceCardInstanceId === f.nonBreaker,
+    )!;
+    const quote = option.runnerTrashPreventionQuote!;
+    expect(quote.complete).toBe(true);
+    if (!quote.complete) throw Error(quote.reason);
+    const outcome = quote.outcomes.find((o) => o.protectedTargetId === target)!;
+    expect(outcome).toBeDefined();
+    expect(outcome.currentEncounterIce).toMatchObject({
+      known: true,
+      faceup: true,
+      rezzed: !temporary,
+      instanceId: f.ice,
+      definitionId: 73,
+      effectiveRunQuote: { iceInstanceId: f.ice, iceDefinitionId: 73 },
+    });
+    expect(outcome.lostProgramInstanceIds).toContain(f.nonBreaker);
+    expect(outcome.lostProgramInstanceIds).not.toContain(target);
+    expect(outcome.after.own.rig?.map((c) => c.instanceId)).toContain(target);
+    const i = input(state);
+    const selected = chooseAiAction(i);
+    const legal = i.legalActions.find((a) => a.actionId === selected.actionId)!;
+    expect(legal.type).toBe("resolve_choice");
+    expect(selected).toMatchObject({ timeoutUsed: false, fallbackUsed: false });
+    expect(selected.selectedChoices?.choiceId).toBe(
+      i.playerView.pendingChoice!.choiceId,
+    );
+    expect(
+      selected.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+    ).toBe("rules.window_resolution");
+    const selectedAfter = apply(state, legal, selected.selectedChoices);
+    assertReplay(state, selectedAfter);
+
+    // Controlled native use: actually pay Joan, preserve the threatened program.
+    let protectedState = choose(state, option.id);
+    protectedState = choose(protectedState, target);
+    expect(protectedState.runner.rig.programs).toContain(target);
+    expect(protectedState.runner.rig.programs).not.toContain(f.nonBreaker);
+    expect(protectedState.runner.credits).toBe(state.runner.credits);
+    assertReplay(state, protectedState);
+
+    // The exception must not admit a forged unrezzed installed ICE or a wrong run.
+    const corruptRun = structuredClone(i);
+    corruptRun.playerView.pendingChoice!.options.find(
+      (o) => o.id === option.id,
+    )!.runnerTrashPreventionQuote!.runId++;
+    expect(() =>
+      buildAiDecisionInputDto({ ...corruptRun, eventTail: [] }),
+    ).toThrow("invalid_runner_trash_prevention_quote");
+    if (temporary) {
+      const wrongSetAside = structuredClone(i);
+      wrongSetAside.playerView.specialZones!.setAside = [];
+      expect(() =>
+        buildAiDecisionInputDto({ ...wrongSetAside, eventTail: [] }),
+      ).toThrow("invalid_runner_trash_prevention_quote");
+      const wrongEncounter = structuredClone(i);
+      wrongEncounter.playerView.run!.encounteredIce!.instanceId = f.secondCopy;
+      expect(() =>
+        buildAiDecisionInputDto({ ...wrongEncounter, eventTail: [] }),
+      ).toThrow("invalid_runner_trash_prevention_quote");
+      const concealed = structuredClone(i);
+      concealed.playerView.specialZones!.setAside.find(
+        (c) => c.instanceId === f.ice,
+      )!.faceup = false;
+      expect(() =>
+        buildAiDecisionInputDto({ ...concealed, eventTail: [] }),
+      ).toThrow("invalid_runner_trash_prevention_quote");
+    }
+  },
+);

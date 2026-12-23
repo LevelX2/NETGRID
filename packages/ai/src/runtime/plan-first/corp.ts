@@ -805,10 +805,18 @@ function buildCorpDomain(
     candidates,
     previous,
   );
-  // A prepaid placement replaces the ordinary score project for this exact
-  // window. Its previous credit milestone cannot fund the already paid choice.
-  const paidAdvancementFundingIds = new Set(
-    paidAdvancement.map((project) => `score-support:${project.projectId}`),
+  const advanceRewardScore = scoreNormalAdvanceChoiceSignals(
+    input,
+    candidates,
+    scoreProjects,
+    previous,
+  );
+  // A bound advancement choice replaces the ordinary score project for this
+  // exact window. Its old funding milestone is not the current choice contract.
+  const replacedScoreFundingIds = new Set(
+    [...paidAdvancement, ...advanceRewardScore].map(
+      (project) => `score-support:${project.projectId}`,
+    ),
   );
   const economyNeeds = buildCorpEconomySignals({
     input,
@@ -829,7 +837,7 @@ function buildCorpDomain(
     (need) =>
       need.kind !== "parent_funding" ||
       need.parentPlanModuleId !== "corp.score_agenda" ||
-      !paidAdvancementFundingIds.has(need.needId),
+      !replacedScoreFundingIds.has(need.needId),
   );
   const virusPressure = buildCorpVirusPressureSignals(input);
   if (strategy?.ownerDecisions)
@@ -915,12 +923,7 @@ function buildCorpDomain(
       undefined,
   );
   const advanceRewards = {
-    score: scoreNormalAdvanceChoiceSignals(
-      input,
-      candidates,
-      scoreProjects,
-      previous,
-    ),
+    score: advanceRewardScore,
     ambush: ambushNormalAdvanceChoiceSignals(
       input,
       candidates,

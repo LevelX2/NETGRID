@@ -1,5 +1,6 @@
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  CORP_FORT_RUN_REZ_SUPPORT_KIND,
   isRunId,
   readCorpSuccessfulRunInterventionSource,
 } from "@netgrid/shared";
@@ -15,6 +16,7 @@ import {
 } from "../../plans/plan-scheduler";
 import { type ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { corpIceEffectsOnlyReachFutureEncounters } from "../../runtime/semantic-runtime-corp-effective-defense";
+import { permanentEncounterInstallPreference } from "./permanent-encounter-install-preference";
 import { turnKey } from "../../runtime/runtime-identifiers";
 import {
   currentDelayedSuccessChoice,
@@ -26,11 +28,13 @@ export function resolvePlanBoundCorpDelayedSuccessChoice(
   previous: ResidentPlanPortfolio | undefined,
 ): EngineWindowResolution | undefined {
   const choice = context.input.playerView.pendingChoice;
+  const kind =
+    choice && readCorpSuccessfulRunInterventionSource(choice.source)?.kind;
   if (
     context.input.side !== "corp" ||
     !choice ||
-    readCorpSuccessfulRunInterventionSource(choice.source)?.kind !==
-      CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND
+    (kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND &&
+      kind !== CORP_FORT_RUN_REZ_SUPPORT_KIND)
   ) {
     return undefined;
   }
@@ -93,16 +97,28 @@ export function resolvePlanBoundCorpDelayedSuccessChoice(
         left.creditCost - right.creditCost ||
         left.option.id.localeCompare(right.option.id),
     );
-  const exactEffectFacts = iceOptions.every(
-    (option) =>
-      delayedSuccessOptionHasCurrentEffect(option.metadata) !== undefined,
-  );
+  const permanent = kind === CORP_FORT_RUN_REZ_SUPPORT_KIND;
+  const exactEffectFacts =
+    permanent ||
+    iceOptions.every(
+      (option) =>
+        delayedSuccessOptionHasCurrentEffect(option.metadata) !== undefined,
+    );
   const productiveIceOptions = pricedIceOptions.filter(
     (entry) =>
       delayedSuccessOptionHasCurrentEffect(entry.option.metadata) === true,
   );
-  const preference =
-    productiveIceOptions.length > 0
+  const preference = permanent
+    ? binding && action
+      ? permanentEncounterInstallPreference(
+          context.input,
+          action,
+          choice,
+          binding,
+          iceOptions,
+        )
+      : undefined
+    : productiveIceOptions.length > 0
       ? preferUnbreakableEquivalentTemporaryIce(
           context.input,
           productiveIceOptions.map((entry) => entry.option),
@@ -251,7 +267,7 @@ export function resolvePlanBoundCorpDelayedSuccessChoice(
       ),
       owner: "continuation",
       ...(executor ? { planInstanceId: executor.instanceId } : {}),
-      removalCondition: `Failed=${delayedSuccessFailedChecks || "unknown"}. Require the current temporary HQ-ICE choice, rezzed source on the bound successful-run server, Defense plan origin and exact effect facts for all offered options.`,
+      removalCondition: `Failed=${delayedSuccessFailedChecks || "unknown"}. Require the current delayed HQ-ICE choice, rezzed source on the bound successful-run server, Defense plan origin and exact effect facts for all offered options.`,
     });
   }
   moduleState.delayedSuccessChoiceBinding = {

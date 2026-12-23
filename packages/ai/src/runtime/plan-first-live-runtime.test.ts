@@ -6243,6 +6243,9 @@ describe("authoritative plan-first live runtime", () => {
     "executor_phase",
     "executor_phase_delayed_choice",
     "executor_phase_delayed_choice_stale_lease",
+    "executor_phase_delayed_choice_root_rez",
+    "executor_phase_delayed_choice_foreign_root_rez",
+    "executor_phase_delayed_choice_wrong_placement_root_rez",
     "wrong_phase",
     "wrong_node",
   ])(
@@ -6583,11 +6586,14 @@ describe("authoritative plan-first live runtime", () => {
 
       if (
         bindingMode === "executor_phase_delayed_choice" ||
-        bindingMode === "executor_phase_delayed_choice_stale_lease"
+        bindingMode === "executor_phase_delayed_choice_stale_lease" ||
+        bindingMode === "executor_phase_delayed_choice_root_rez" ||
+        bindingMode === "executor_phase_delayed_choice_foreign_root_rez" ||
+        bindingMode === "executor_phase_delayed_choice_wrong_placement_root_rez"
       ) {
         const delayedPortfolio = structuredClone(forcedPortfolio!);
         delete delayedPortfolio.selectedActionOrigin;
-        if (bindingMode === "executor_phase_delayed_choice")
+        if (bindingMode !== "executor_phase_delayed_choice_stale_lease")
           delayedPortfolio.turnPlanExecutionLease!.stateIdentity =
             buildPlanningStateIdentity(forcedContinueInput);
         delayedPortfolio.turnPlanExecutionLease!.currentBinding.stateVersion = 3;
@@ -6606,7 +6612,11 @@ describe("authoritative plan-first live runtime", () => {
         );
         for (const [index, actor, actionType] of [
           [3, "runner", "continue_run"],
-          [4, "corp", "rez_ice"],
+          [
+            4,
+            "corp",
+            bindingMode.endsWith("root_rez") ? "rez_card" : "rez_ice",
+          ],
           [5, "runner", "continue_run"],
         ] as const) {
           choiceInput.eventTail.push({
@@ -6619,7 +6629,17 @@ describe("authoritative plan-first live runtime", () => {
               actor,
               actionType,
               abilityFamily: "run-access",
-              serverId: "rd",
+              // Synthetic event receipt: a Corp root rez on the attacked
+              // fort preserves the current run; a foreign-fort rez does not.
+              serverId:
+                index === 4 && bindingMode.endsWith("foreign_root_rez")
+                  ? "hq"
+                  : "rd",
+              ...(index === 4 && bindingMode.endsWith("root_rez")
+                ? {
+                    installPlacement: bindingMode.endsWith("wrong_placement_root_rez") ? "ice" as const : "root" as const,
+                  }
+                : {}),
               ...(index === 5
                 ? {
                     resolvedEffects: [
@@ -6635,7 +6655,11 @@ describe("authoritative plan-first live runtime", () => {
             },
           });
         }
-        if (bindingMode === "executor_phase_delayed_choice_stale_lease") {
+        if (
+          bindingMode === "executor_phase_delayed_choice_stale_lease" ||
+          bindingMode === "executor_phase_delayed_choice_foreign_root_rez" ||
+          bindingMode === "executor_phase_delayed_choice_wrong_placement_root_rez"
+        ) {
           expect(() =>
             runtime.chooseSemanticRuntimeAction(choiceInput, {}),
           ).toThrow(expect.objectContaining({ code: "window_origin_missing" }));

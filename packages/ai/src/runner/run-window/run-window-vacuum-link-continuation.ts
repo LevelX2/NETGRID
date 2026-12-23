@@ -1,4 +1,5 @@
 import { parseRunIdToken } from "@netgrid/shared";
+import { isBoundTemporaryEncounterReceiptPair } from "./run-window-temporary-encounter-receipts";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
@@ -67,15 +68,12 @@ export function bindSelectedEngineWindowRunnerVacuumLinkOrigin(
           interveningEvents[index - 1]?.stateVersionAfter ===
             event.stateVersionBefore),
     ) &&
-    interveningEvents
-      .slice(1)
-      .every((event) =>
-        boundRunContinuationEvent(
-          input.playerView.run?.attackedServerId,
-          event,
-          previous?.selectedActionOrigin,
-        ),
-      );
+    boundRunContinuationReceipts(
+      input,
+      interveningEvents,
+      1,
+      previous?.selectedActionOrigin,
+    );
   const committedPhase = commitment?.phases?.[commitment.cursor.phaseIndex];
   const exactCommittedRunExecutor =
     committedPhase !== undefined &&
@@ -234,15 +232,13 @@ export function resolvePlanBoundRunnerVacuumLinkChoice(
         effect.kind === "resolve_subroutine" &&
         effect.sourceDefinitionId === choice.sourceCardDefinitionId,
     ) === true &&
-    continuationEvents
-      .slice(1, -1)
-      .every((event) =>
-        boundRunContinuationEvent(
-          context.input.playerView.run?.attackedServerId,
-          event,
-          previous?.selectedActionOrigin,
-        ),
-      );
+    boundRunContinuationReceipts(
+      context.input,
+      continuationEvents,
+      1,
+      previous?.selectedActionOrigin,
+      true,
+    );
   const immediateOriginMatches =
     origin?.immediateChoicePolicy === "resolve_runner_vacuum_link_rewind" &&
     origin.selectedAtStateVersion === previous?.stateVersion &&
@@ -368,6 +364,44 @@ export function resolvePlanBoundRunnerVacuumLinkChoice(
   };
 }
 
+/** A chosen movement can open one exact temporary-encounter pair. Validate
+ * both receipts even if the opening is the lease-bound first action rather
+ * than an intervening event. Do not treat other hidden choices as run steps. */
+function boundRunContinuationReceipts(
+  input: AiDecisionInput,
+  events: NonNullable<AiDecisionInput["eventTail"]>,
+  start: number,
+  origin: ResidentPlanPortfolio["selectedActionOrigin"],
+  omitLast = false,
+): boolean {
+  const end = events.length - (omitLast ? 1 : 0);
+  for (let index = 0; index < end; index++) {
+    const event = events[index]!;
+    if (
+      event.publicPayload.hiddenZoneAction ===
+      "p3_54_delayed_success_intervention_choice"
+    ) {
+      if (
+        index + 1 >= end ||
+        !isBoundTemporaryEncounterReceiptPair(input, event, events[index + 1])
+      )
+        return false;
+      index++;
+      continue;
+    }
+    if (
+      index >= start &&
+      !boundRunContinuationEvent(
+        input.playerView.run?.attackedServerId,
+        event,
+        origin,
+      )
+    )
+      return false;
+  }
+  return true;
+}
+
 /** The exact lease chain admits only run steps and certified run-start choices.
  * A native decline event may omit the server field; it cannot change servers.
  * Any explicit server binding must still match the retained current run.
@@ -398,6 +432,11 @@ function boundRunContinuationEvent(
   if (payload.actor !== "corp") return false;
   return (
     payload.actionType === "decline_rez" ||
-    (payload.actionType === "rez_ice" && payload.serverId === serverId)
+    (payload.actionType === "rez_ice" && payload.serverId === serverId) ||
+    // A native root rez on the attacked fort is a contiguous run receipt,
+    // not a new selected route. Foreign forts and unbound placements remain closed.
+    (payload.actionType === "rez_card" &&
+      payload.serverId === serverId &&
+      payload.installPlacement === "root")
   );
 }

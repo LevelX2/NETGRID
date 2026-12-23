@@ -5593,6 +5593,19 @@ denselben Executor, Lease, Server und die lückenlose StateVersion-Kette.
 Eine beliebige spätere Choice, ein fremder Actor/Server oder ein fehlendes
 Runstart-Zertifikat wird dadurch nicht als Runfortsetzung zugelassen.
 
+Die Runstart-Reihenfolge bindet auch die eng abgegrenzte Kombination aus
+genau einem noch offenen kanonischen Stärkewurf und einer oder mehreren
+reinen, voneinander unabhängigen Ressourcen-Selbstentsorgungen. Der Payload-Resolver gibt die exakte sichtbare
+Würfelquelle zuerst zurück; die Engine führt die verbleibende Pflichtfolge
+aus; weitere gleichartige Pflichtquellen behalten ihre bisherige gebundene
+Reihenfolge. Keine KI-Zufallsprobe, keine neue Planwahl. Jede Ressourcenquelle muss
+offen liegen, ungebunden sein, darf keine gehosteten Karten oder eigene
+Leave-Play-Folge haben und muss vollständig kanonisch als bedingungsloser
+Selbsttrash beschrieben sein. Abweichende Mischungen (insbesondere mehrere
+noch offene Würfelquellen in einer Mischung) bleiben geschlossen.
+Beide nativen Reihenfolgen sind für diesen Fall in ihren Spielfolgen geprüft;
+Chronikreihenfolge und Aktionshash dürfen sich unterscheiden.
+
 Der Adapter `runner-access-trash-impact.ts` bindet die gemeinsame fachliche
 Trashbewertung unter `access/` an die angebotene Action und deren Kostenquote.
 Runpfad-Analyse und Fakten bleiben geteilte Dienste. Die Wahl des ursprünglichen
@@ -7053,6 +7066,16 @@ Phase, Node, Lease, Parent und die lückenlose Run-/Rez-Ereigniskette. Die
 letzte freiwillige Entscheidung muss dabei nicht unmittelbar vor dem
 auslösenden Subroutinenfenster liegen; verpflichtende Engine-Fenster eröffnen
 keinen neuen strategischen Owner.
+
+Bei Vacuum Link kann ein unmittelbar zusammenhängendes, öffentlich
+bezeugtes Delayed-Success-Interventionspaar am selben angegriffenen Fort die
+bestehende Bewegungs-Lease erhalten: Die Runner-Fortsetzung eröffnet die
+kanonische Choice, der Corp-Auflösungsbeleg weist dieselbe sichtbare rezzed
+Quelle und den tatsächlich öffentlich offenbarten temporären ICE-Typ nach.
+Die aktuelle Encounter-Quote und das offene Set-Aside müssen exakt dieselbe
+ICE-Instanz bezeichnen. Eine alleinige, ältere, fremde oder nicht gebundene
+Choice ist keine Runfortsetzung. Die Engine besitzt unverändert die
+Auflösung und den Rewind; der KI-Owner wird nicht neu gewählt.
 
 Die Herkunftskette beginnt am Zustand der zuletzt ausgeführten Lease-Aktion,
 nicht am späteren Beobachtungszustand des Portfolios. Der bestehende Owner

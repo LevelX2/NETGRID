@@ -19,7 +19,7 @@ import {
 } from "../run/installed-ice-trash-protection";
 import { queueDamageControlIceTrash } from "../corp/damage-control-reactions";
 import { trashTemporaryEncounterIce } from "../run/successful-run-followups";
-import { cleanupDelayedSuccessfulRunTemporaryIce } from "../run/successful-run-interventions";
+import { abandonDelayedSuccessfulRun } from "../run/successful-run-interventions";
 import { resolvePaidBreakerCountertraceChoice } from "../run/paid-break-countertrace";
 import { startTraceFromOperation } from "../trace/trace-orchestration-core";
 import { resumePaidRunnerBreakerAction } from "../run/runner-breaker-action-execution";
@@ -1577,17 +1577,10 @@ export function createPendingChoiceRuntimeHosts(
               approachOrEncounterIce(core.movement.host(), id, action);
             },
             abandonDelayedSuccess: () => {
-              const run = state.run;
-              if (!run?.delayedSuccessfulRun)
-                throw Error("redirect_delayed_success_missing");
-              cleanupDelayedSuccessfulRunTemporaryIce(
+              abandonDelayedSuccessfulRun(
                 core.encounter.successfulRunInterventionHost(),
-                run,
                 action,
               );
-              delete run.delayedSuccessfulRun;
-              run.successfulRunInterventionWindowClosed = false;
-              run.successfulRunInterventionDeclinedSourceIds = [];
             },
           });
         },

@@ -437,6 +437,8 @@ export type ChoiceOption = {
     temporaryEncounterHasAdditionalMechanics?: boolean;
     /** Corp-private Engine response for an exact temporary HQ encounter. */
     temporaryEncounterBreakQuoteJson?: string;
+    /** Actor-private exact permanent successful-run install and immediate rez facts. */
+    permanentEncounterInstallQuoteJson?: string;
     targetServerId?: ServerId;
     /** Zero-based insertion gap in the destination ICE array: 0 is innermost,
      * the existing ICE count is outermost. Shared by reserve and scored installs. */

@@ -1,5 +1,6 @@
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  CORP_FORT_RUN_REZ_SUPPORT_KIND,
   AUTOMATIC_TAG_AVOIDANCE_CHOICE,
   DECK_HOST_SWITCH_CHOICE,
   readCorpSuccessfulRunInterventionSource,
@@ -306,6 +307,17 @@ export function sanitizeEventMetadata(
       metadata.temporaryEncounterBreakQuoteJson =
         option.metadata.temporaryEncounterBreakQuoteJson;
     }
+  }
+  if (
+    metadata &&
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
+    readCorpSuccessfulRunInterventionSource(choice.source)?.kind ===
+      CORP_FORT_RUN_REZ_SUPPORT_KIND &&
+    typeof option.metadata?.permanentEncounterInstallQuoteJson === "string"
+  ) {
+    metadata.permanentEncounterInstallQuoteJson =
+      option.metadata.permanentEncounterInstallQuoteJson;
   }
   if (
     metadata &&

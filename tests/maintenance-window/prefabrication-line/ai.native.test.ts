@@ -4,9 +4,14 @@ import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { simulationEngineRuntimeOptions } from "../../../packages/ai/src/simulation/engine-selection";
 import { getLegalActions } from "../../../packages/engine/src/index";
 import { fixture, advance, apply, nativeInput, AGENDA, BANK } from "./fixture";
-import { putCorpRootInRemote } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  putCorpRootInRemote,
+  putCorpIceCopyOnServer,
+  moveCorpCardCopyToHq,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 afterEach(resetResidentPlanPortfolioMemory);
 it.each([
   [0, "pay"],
@@ -270,7 +275,10 @@ it("reassesses the next copy after the first payment has completed the agenda", 
     const portfolio = residentPlanPortfolioSnapshot(input)!;
     if (executorId) expect(portfolio.executorInstanceId).toBe(executorId);
     executorId = portfolio.executorInstanceId;
-    selected.push(decision.selectedChoices!.selectedOptionIds![0]!);
+    const selectedIds = decision.selectedChoices?.selectedOptionIds;
+    if (!Array.isArray(selectedIds) || typeof selectedIds[0] !== "string")
+      throw Error("Missing selected normal advancement option");
+    selected.push(selectedIds[0]);
     state = apply(
       state,
       input.legalActions.find((a) => a.actionId === decision.actionId)!,
@@ -279,4 +287,57 @@ it("reassesses the next copy after the first payment has completed the agenda", 
   }
   expect(selected).toEqual(["pay", "decline"]);
   expect(state.cardInstances[f.target]!.advancementCounters).toBe(3);
+});
+
+it("keeps the resident score executor during an affordable nonterminal native advance reward", () => {
+  const f = fixture(1, 656);
+  for (const server of ["hq", "rd", "r1"] as const) {
+    const ice = putCorpIceCopyOnServer(f.state, server, 588);
+    Object.assign(f.state.cardInstances[ice]!, { rezzed: true, faceup: true });
+  }
+  for (const definition of [71, 560, 635]) {
+    moveCorpCardCopyToHq(f.state, definition);
+  }
+  f.state.runner.credits = 0;
+  f.state.cardInstances[f.target]!.advancementCounters = 1;
+  f.state.corp.clicks = 2;
+  f.state.corp.credits = 3;
+  f.state.corpBonusAgendaPoints = 6;
+  const before = nativeInput(f.state, "corp");
+  const first = chooseAiAction(before, {
+    ...simulationEngineRuntimeOptions(f.state),
+    persistTacticalPlanMemory: true,
+  });
+  const advance = before.legalActions.find(
+    (a) => a.actionId === first.actionId,
+  )!;
+  expect(advance).toMatchObject({ type: "advance_card", source: f.target });
+  const executor = residentPlanPortfolioSnapshot(before)!.executorInstanceId;
+  const state = apply(f.state, advance, first.selectedChoices);
+  expect(state.cardInstances[f.target]!.advancementCounters).toBe(2);
+  expect(state.corp.credits).toBe(2);
+  const input = nativeInput(state, "corp");
+  expect(
+    input.playerView.pendingChoice!.options.find((o) => o.id === "pay")!
+      .selectable,
+  ).not.toBe(false);
+  const decision = chooseAiAction(input, {
+    ...simulationEngineRuntimeOptions(state),
+    persistTacticalPlanMemory: true,
+  });
+  const action = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  expect(action.type).toBe("resolve_choice");
+  expect(decision.selectedChoices).toMatchObject({
+    selectedOptionIds: ["pay"],
+  });
+  expect(residentPlanPortfolioSnapshot(input)!.executorInstanceId).toBe(
+    executor,
+  );
+  const result = apply(state, action, decision.selectedChoices);
+  expect(result.pendingChoice).toBeUndefined();
+  expect(result.cardInstances[f.target]!.advancementCounters).toBe(3);
+  expect(result.corp.credits).toBe(1);
+  expect(result.corp.clicks).toBe(1);
 });

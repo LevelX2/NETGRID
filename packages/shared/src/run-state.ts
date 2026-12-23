@@ -580,8 +580,8 @@ export type RunState = {
     sourceIceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
     rezzedIceBack: number;
-    targetIceId: CardInstanceId;
-    targetIceIndex: number;
+    targetIceId?: CardInstanceId;
+    targetIceIndex?: number;
   };
   encounterTemporaryTraceCredits?: {
     sourceIceId: CardInstanceId;
