@@ -109,7 +109,7 @@ it.each(["draw", "install"] as const)(
             : /0 Credits|0 credits|0 crédits/,
         );
         if (mode === "install")
-          expect(result.title).toMatch(/Remote|À distance/);
+          expect(result.title).toMatch(/Remote|Serveur distant/);
       }
     }
   },

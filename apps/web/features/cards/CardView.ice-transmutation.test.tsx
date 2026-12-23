@@ -12,6 +12,8 @@ const ice: VisibleCard = {
   known: true,
   type: "ice",
   rezzed: true,
+  printedStrength: 6,
+  strength: 7,
   strengthModifier: 1,
 };
 
@@ -62,7 +64,7 @@ describe("Ice Transmutation on the ICE card", () => {
     card.effectiveRunQuote = {
       iceInstanceId: ice.instanceId,
       iceDefinitionId: 459,
-      effectiveStrength: 6,
+      effectiveStrength: 7,
       subroutines: [
         { id: "0", type: "set_runner_run_lock_actions" },
         { id: "1", type: "set_runner_run_lock_actions" },

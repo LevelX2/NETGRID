@@ -312,7 +312,7 @@ it.each([
 
       for (const lang of languages) {
         const namedFort = new RegExp(
-          `(?:Remote|À distance|Außenfort) ${slot}\\b`,
+          `(?:Remote|Serveur distant|Außenfort) ${slot}\\b`,
           "u",
         );
         const counterWords = /\b2 (?:auf|on|sur)\b/u;

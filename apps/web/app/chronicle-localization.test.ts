@@ -773,10 +773,12 @@ describe("semantic chronicle localization", () => {
         const title = formatChronicleEvent(continued, "corp", {
           translate: translate(locale),
         }).title;
-        expect(title).toContain(locale === "fr" ? "À distance 1" : "Remote 1");
+        expect(title).toContain(
+          locale === "fr" ? "Serveur distant 1" : "Remote 1",
+        );
         expect(title).toContain(
           payload.runDestination === "ice"
-            ? `ICE ${payload.runDestinationIcePosition}`
+            ? `${locale === "fr" ? "glace" : "ICE"} ${payload.runDestinationIcePosition}`
             : locale === "en"
               ? "root"
               : "racine",
