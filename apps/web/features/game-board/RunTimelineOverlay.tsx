@@ -462,6 +462,8 @@ export function RunTimelineOverlay({
               const subroutineTooltip = breakSubroutineActionTooltip(
                 action,
                 encounteredIceForTooltip,
+                tooltipLanguage,
+                cardPresentationsById,
               );
               const tooltipDetail = [subroutineTooltip, instanceDetail]
                 .filter((detail): detail is string => Boolean(detail))
