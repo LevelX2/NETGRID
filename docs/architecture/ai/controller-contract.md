@@ -123,6 +123,24 @@ kaschiert.
 `fallbackUsed` und `timeoutUsed` bleiben Observability-Felder; sie sind keine
 Erlaubnis für eine zweite Verhaltensheuristik.
 
+## Corporation-KI
+
+`POST /api/matches` nimmt optional `corpAiVariant` an. Ohne Angabe gilt
+`oldboy` mit dem bisherigen Profil `corp-ai-v0.9-…`. Nur `maestro` aktiviert
+den [gemeinsamen Planvergleich](corp-plan-contracts.md#freie-pläne-gemeinsam-bewerten).
+Der Server speichert die Auswahl unabhängig von der ersten Spielseite.
+Unbekannte Werte werden abgewiesen. NeuroKit ist für eine spätere lernende
+Variante reserviert.
+
+[Maestro](../../../packages/ai/src/runtime/maestro.ts) nutzt im freien
+Corp-Aktionsfenster Variante H mit Entwicklungsfaktor 0,5. Bei zwei Klicks
+prüft der Planer zunächst die eng begrenzte ICE-Zielwahl ohne Fortschreiben
+des Planspeichers. Reaktionen und laufende Bindungen behalten ihre Zuständigkeit.
+Die [Vorschau](../../../packages/ai/src/runtime/maestro-forecast.ts) hält den
+Spielzustand beim Server und liefert dem Planer nur die Sicht der Corp.
+Nur bereits geprüfte, bekannte Zugfolgen erlauben eine weitere Planprüfung.
+Mit dem Ende der Entscheidung verfallen die Referenzen.
+
 ## Server-Orchestrierung
 
 Der Server darf AI-Actions automatisch ausführen, wenn die aktive Seite als

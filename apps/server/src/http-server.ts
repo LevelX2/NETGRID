@@ -35,7 +35,7 @@ import {
   webUpdateReason,
 } from "./web-update-preparation";
 import { containsSeed, isHumanMatch, MatchSeedError } from "./match-seed";
-import { isDeckIconId } from "@netgrid/shared";
+import { isCorpAiVariant, isDeckIconId } from "@netgrid/shared";
 import {
   localPerformanceDatabasePath,
   reportPerformanceFailure,
@@ -5842,6 +5842,11 @@ async function routeHttp(
         createInput.runnerDifficulty = body.runnerDifficulty;
       if (isDifficulty(body.corpDifficulty))
         createInput.corpDifficulty = body.corpDifficulty;
+      if (body.corpAiVariant !== undefined) {
+        if (!isCorpAiVariant(body.corpAiVariant))
+          return sendJson(response, 400, { error: { code: "invalid_corp_ai_variant" } });
+        createInput.corpAiVariant = body.corpAiVariant;
+      }
       if (isAiPacingMode(body.aiPacingMode))
         createInput.aiPacingMode = body.aiPacingMode;
       if (

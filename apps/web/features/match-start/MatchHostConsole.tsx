@@ -1,6 +1,11 @@
 "use client";
 import { LobbyControls, type LobbySetup } from "./LobbyControls";
-import { isLobbyPin } from "@netgrid/shared";
+import {
+  CORP_AI_VARIANTS,
+  isCorpAiVariant,
+  isLobbyPin,
+  type CorpAiVariant,
+} from "@netgrid/shared";
 
 import type { RulesFormatId } from "@netgrid/shared";
 
@@ -8,6 +13,7 @@ import { Bot, Building2, Dices, Play, UserRound, Zap } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 
 import {
+  canPlayAgainstCorpAi,
   type HumanAiSideSelection,
   type HumanSideSelection,
   type MatchCardPoolSelection,
@@ -99,6 +105,8 @@ export function MatchHostConsole({
   preferencesLoadFailed,
   seed,
   canStartAiTrace,
+  corpAiVariant,
+  onCorpAiVariant,
   aiTraceStartMode,
   aiDeckPolicy,
   secondaryDeckSlots,
@@ -182,6 +190,8 @@ export function MatchHostConsole({
   preferencesLoadFailed: boolean;
   seed: string;
   canStartAiTrace: boolean;
+  corpAiVariant: CorpAiVariant;
+  onCorpAiVariant(variant: CorpAiVariant): void;
   aiTraceStartMode: AiTraceStartMode;
   aiDeckPolicy: AiDeckPolicy;
   secondaryDeckSlots: Record<"runner" | "corp", DeckSlotSelection>;
@@ -310,6 +320,9 @@ export function MatchHostConsole({
             }}
           />
         ) : null}
+        {canPlayAgainstCorpAi(playMode, humanAiSideSelection, matchFormat) && (
+          <CorpAiChoice value={corpAiVariant} onChange={onCorpAiVariant} />
+        )}
       </MatchStartChoiceSections>
       {isHumanVsHuman && <LobbyControls {...lobbySetup} />}
       {gameMode !== "ai_vs_ai" || aiDeckPolicyUsesPrimaryDeckSlots ? (
@@ -529,6 +542,37 @@ export function MatchHostConsole({
         onOpenLocalDeck={onOpenLocalDeck}
       />
     </div>
+  );
+}
+
+export function CorpAiChoice({
+  value,
+  onChange,
+}: {
+  value: CorpAiVariant;
+  onChange(variant: CorpAiVariant): void;
+}) {
+  const t = useTranslations("MatchStart.host");
+  return (
+    <label className="matchStartCorpAi">
+      <span>{t("corpAiPlanner")}</span>
+      <select
+        aria-label={t("corpAiPlanner")}
+        data-testid="corp-ai-variant"
+        value={value}
+        onChange={(event) => {
+          const variant = event.currentTarget.value;
+          if (isCorpAiVariant(variant)) onChange(variant);
+        }}
+      >
+        {Object.entries(CORP_AI_VARIANTS).map(([id, { name, version }]) => (
+          <option key={id} value={id}>
+            {name} {version}
+            {id === "maestro" ? ` · ${t("experimental")}` : ""}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

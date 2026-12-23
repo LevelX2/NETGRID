@@ -69,7 +69,13 @@ export class AiDecisionWorkerPool {
     persistTacticalPlanMemory = true,
   ): Promise<AiDecisionWorkerResult> {
     return this.enqueue(
-      { kind: "decision", input, runtime, persistTacticalPlanMemory },
+      {
+        kind: "decision",
+        input,
+        runtime,
+        persistTacticalPlanMemory,
+        ...(quotes.quoteMaestro ? { maestro: true } : {}),
+      },
       quotes,
     );
   }
@@ -222,6 +228,10 @@ runAiDecisionWorker();`;
 
 function getQuote(quotes: LiveAiQuotes, request: LiveAiQuoteRequest) {
   switch (request.name) {
+    case "quoteMaestro":
+      if (!quotes.quoteMaestro)
+        throw Error("ai_decision_worker_maestro_unexpected");
+      return quotes.quoteMaestro(request.input);
     case "quoteCorpPunishRoute":
       return quotes.quoteCorpPunishRoute(request.input);
     case "quoteRandomizedIceInstallSelection":

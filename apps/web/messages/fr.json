@@ -1540,6 +1540,8 @@
       "name": "Nom",
       "observerNameHelp": "Identifie votre session d'observateur local.",
       "guestNameHelp": "Le nom de l'invité que vous choisissez apparaît dans le lobby, le jeu et les résultats.",
+      "corpAiPlanner": "IA de la Corporation",
+      "experimental": "expérimental",
       "startingSide": "Votre côté de départ",
       "yourSide": "Votre côté",
       "runnerAi": "Runner IA",

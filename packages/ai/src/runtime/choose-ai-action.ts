@@ -12,12 +12,12 @@ import {
 } from "@netgrid/shared";
 
 export type AiDecisionRuntimeOptions = {
-  /** Private opt-in simulator experiment for one decision. Independent of observation. */
+  /** One decision of the opt-in Maestro planner or a simulator comparison. */
   corpStrategyRequest?: import("../plans/corp-strategy-choice").CorpStrategyRequest;
   corpScoreReview?: import("../plans/corp-score-continuation").ScoreReview;
   corpProjectTrial?: import("../plans/corp-project-comparison").CorpProjectTrial;
   corpProtectionOrder?: import("../plans/corp-protection-order").CorpDefenseOrderTrial;
-  /** Private simulator observation. Never supplied to the Runner or used for selection. */
+  /** Decision-local Corp discovery and observation. Never supplied to the Runner. */
   corpAgendaProbe?: import("../plans/corp-agenda-probe").CorpAgendaProbe;
   persistTacticalPlanMemory?: boolean;
   /**

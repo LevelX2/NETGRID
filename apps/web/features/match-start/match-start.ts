@@ -3,6 +3,7 @@ import {
   matchCardPoolSetIds,
   cardSetDisplayName,
   type ApiMatchCardPool,
+  type CorpAiVariant,
   type ApiMatchStatus,
   type ApiPlayerClockSnapshot,
 } from "@netgrid/shared";
@@ -64,23 +65,39 @@ export type DerivedMatchStart = {
     | {
         playMode: "human_vs_ai";
         humanSide: HumanAiSideSelection;
+        corpAiVariant?: CorpAiVariant;
         hostSide: HumanSideSelection;
       }
-    | { mode: "ai_vs_ai"; hostSide: "runner" };
+    | { mode: "ai_vs_ai"; hostSide: "runner"; corpAiVariant: CorpAiVariant };
 };
 
+export function canPlayAgainstCorpAi(
+  playMode: PlayMode,
+  humanSide: HumanAiSideSelection,
+  format: MatchFormatSelection,
+) {
+  return (
+    playMode === "ai_vs_ai" ||
+    (playMode === "human_vs_ai" &&
+      (humanSide !== "corp" || format === "two_game_side_swap"))
+  );
+}
+
 export function deriveMatchStart(input: {
+  matchFormat?: MatchFormatSelection;
+  corpAiVariant?: CorpAiVariant;
   playMode: PlayMode;
   humanSideSelection: HumanSideSelection;
   humanAiSideSelection: HumanAiSideSelection;
 }): DerivedMatchStart {
+  const corpAiVariant = input.corpAiVariant ?? "oldboy";
   if (input.playMode === "ai_vs_ai") {
     return {
       requestedPlayMode: "ai_vs_ai",
       technicalMode: "ai_vs_ai",
       hostSide: "runner",
       hasAiOpponent: true,
-      createRequest: { mode: "ai_vs_ai", hostSide: "runner" },
+      createRequest: { mode: "ai_vs_ai", hostSide: "runner", corpAiVariant },
     };
   }
 
@@ -99,6 +116,13 @@ export function deriveMatchStart(input: {
       createRequest: {
         playMode: "human_vs_ai",
         humanSide: input.humanAiSideSelection,
+        ...(canPlayAgainstCorpAi(
+          input.playMode,
+          input.humanAiSideSelection,
+          input.matchFormat ?? "rules_match",
+        )
+          ? { corpAiVariant }
+          : {}),
         hostSide: input.humanAiSideSelection,
       },
     };

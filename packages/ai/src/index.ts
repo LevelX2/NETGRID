@@ -68,6 +68,8 @@ export {
   type AiDecisionInputJob,
   type AiDecisionInputJobOptions,
 } from "./runtime/ai-decision-input-job";
+export { createMaestroQuote, type MaestroQuote } from "./runtime/maestro-forecast";
+export { isMaestroWindow, maestroDecisionOptions } from "./runtime/maestro";
 export { deferredNormalAdvanceActions } from "./actions/normal-advance-actions";
 export { withDecisionLocalCorpPunishRouteQuotes } from "./corp/punish/punish-route-quote-input";
 export {

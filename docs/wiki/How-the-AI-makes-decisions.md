@@ -2,6 +2,10 @@
 
 Suppose the Runner can afford to start a run but might run out of credits at the second piece of ICE. Should they run now, take a credit or install a breaker first? What looks like a weak first click can be the move that makes a later access possible.
 
+## Choosing a Corporation opponent
+
+Choose **OldBoy** for the standard Corp AI or **Maestro** to try an experimental planner. Maestro compares competing plans, such as protecting HQ or using the same ICE to build a new fort. The choice carries over when you switch sides in a series. Both options use the same Runner AI.
+
 ## A plan can span several clicks
 
 The AI considers what it wants to accomplish and what the next step requires. As the Runner, that might mean earning credits, installing a breaker and then running a fort. As the Corp, advancing an agenda may have to wait until there is enough money to rez the ICE protecting it.

@@ -37,6 +37,15 @@ export type PlayerController = {
 
 export type AiDifficulty = "easy" | "normal" | "hard";
 
+export const CORP_AI_VARIANTS = {
+  oldboy: { name: "OldBoy", version: "0.9" },
+  maestro: { name: "Maestro", version: "0.1" },
+} as const;
+export type CorpAiVariant = keyof typeof CORP_AI_VARIANTS;
+export function isCorpAiVariant(value: unknown): value is CorpAiVariant {
+  return typeof value === "string" && Object.hasOwn(CORP_AI_VARIANTS, value);
+}
+
 export type CreateGameConfig = {
   rulesFormatId?: import("./rules-format").RulesFormatId;
   matchId?: string;

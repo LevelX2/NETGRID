@@ -299,6 +299,8 @@ describe("lobby access requests", () => {
     options.host.matchStart = deriveMatchStart({
       ...options.host.currentAccountMatchStartPreferences,
       playMode: "human_vs_ai",
+      humanAiSideSelection: "runner",
+      corpAiVariant: "maestro",
     });
     options.host.gameMode = "human_runner_vs_corp_ai";
     const playerView = buildMatchPlayerOffer(
@@ -320,6 +322,7 @@ describe("lobby access requests", () => {
     expect(body).toMatchObject({
       isPublic: false,
       playMode: "human_vs_ai",
+      corpAiVariant: "maestro",
       runnerDifficulty: "hard",
       corpDifficulty: "hard",
     });
