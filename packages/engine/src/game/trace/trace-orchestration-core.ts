@@ -958,6 +958,7 @@ function resolveTraceRunnerBid(
     maybeOpenRunnerTraceBidSupportWindow(
       host,
       legalAction,
+      playerAction,
       bid,
       tracePaymentPreview.traceLinkCreditsToPay,
     )
@@ -1318,6 +1319,7 @@ function resolveTraceRunnerBidPaymentChoice(
     maybeOpenRunnerTraceBidSupportWindow(
       host,
       legalAction,
+      playerAction,
       selection.bid,
       quote.traceLinkCreditsToPay,
     )
@@ -1331,6 +1333,7 @@ function resolveTraceRunnerBidPaymentChoice(
 function maybeOpenRunnerTraceBidSupportWindow(
   host: TraceOrchestrationHost,
   legalAction: LegalAction,
+  playerAction: PlayerAction,
   bid: number,
   traceLinkCreditsToPay: number,
 ): boolean {
@@ -1338,11 +1341,30 @@ function maybeOpenRunnerTraceBidSupportWindow(
     0,
     Math.floor(bid) - Math.max(0, Math.floor(traceLinkCreditsToPay)),
   );
-  return openRunnerCostPenaltySupportWindow(host.state, legalAction, {
-    amount: normalCreditsRequired,
-    availableWithoutSupport: host.state.runner.credits,
-    context: "runner_trace_bid",
-  });
+  if (
+    !openRunnerCostPenaltySupportWindow(host.state, legalAction, {
+      amount: normalCreditsRequired,
+      availableWithoutSupport: host.state.runner.credits,
+      context: "runner_trace_bid",
+    })
+  )
+    return false;
+  keepOnlySelectedBid(host.state, playerAction);
+  return true;
+}
+
+/** The support window is bound to this payment, so no other bid can follow. */
+function keepOnlySelectedBid(
+  state: GameState,
+  playerAction: PlayerAction,
+): void {
+  const selectedOptionId = selectedChoiceIds(playerAction.selectedChoices)[0];
+  const choice = state.pendingChoice;
+  const selected = choice?.options.find(
+    (option) => option.id === selectedOptionId,
+  );
+  if (!choice || !selected) throw Error("trace_bid_support_choice_missing");
+  state.pendingChoice = { ...choice, options: [selected] };
 }
 
 function postBidTraceLinkCandidates(
