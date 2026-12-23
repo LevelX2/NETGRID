@@ -2,8 +2,7 @@ import { noteTrashedProgramForReserve } from "../install/trashed-program-reserve
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { definitionFor, mustInstance } from "./card-server-lookup";
-import { ensureSpecialZones, removeFromAllZones } from "./zone-mutation";
-import { clearDepartedBreakerStrength } from "./temporary-breaker-strength";
+import { moveCard } from "./move-card";
 
 const MICROTECH_BACKUP_KIND =
   "replace_installed_program_trash_with_host_on_source";
@@ -72,37 +71,24 @@ export function placeProgramsOnMicrotechBackupDrive(
       throw new Error(
         "Das gewählte Backup-Programm ist nicht mehr installiert.",
       );
-    const instance = mustInstance(state.cardInstances, cardId);
     if (runnerProgramUsesMemory(state, cardId))
       state.runner.memoryUsed = Math.max(
         0,
         state.runner.memoryUsed - runnerProgramMemoryCost(state, cardId),
       );
-    removeFromAllZones(state, cardId);
-    ensureSpecialZones(state).setAside.push(cardId);
-    const {
-      hostedOn: _hostedOn,
-      installedAsRunnerProgram: _installedAsRunnerProgram,
-      microtechBackupOrder: _microtechBackupOrder,
-      ...withoutInstallState
-    } = instance;
-    void _hostedOn;
-    void _installedAsRunnerProgram;
-    void _microtechBackupOrder;
-    state.cardInstances[cardId] = {
-      ...withoutInstallState,
-      faceup: true,
-      rezzed: true,
-      zone: {
+    const stored = moveCard(
+      state,
+      cardId,
+      {
         side: "special",
         zone: "set_aside",
         visibility: "public",
         returnZone: { side: "runner", zone: "heap" },
       },
-      hostedOn: sourceCardId,
-      microtechBackupOrder: currentTopOrder + index + 1,
-    };
-    clearDepartedBreakerStrength(state, cardId);
+      { faceup: true, rezzed: true },
+    );
+    stored.hostedOn = sourceCardId;
+    stored.microtechBackupOrder = currentTopOrder + index + 1;
   });
 }
 
@@ -141,23 +127,12 @@ export function trashMicrotechBackedProgram(
   state: GameState,
   cardId: CardInstanceId,
 ): void {
-  const instance = mustInstance(state.cardInstances, cardId);
-  const {
-    hostedOn: _hostedOn,
-    microtechBackupOrder: _microtechBackupOrder,
-    ...withoutBackupState
-  } = instance;
-  void _hostedOn;
-  void _microtechBackupOrder;
-  removeFromAllZones(state, cardId);
-  state.runner.heap.push(cardId);
-  state.cardInstances[cardId] = {
-    ...withoutBackupState,
-    faceup: true,
-    rezzed: true,
-    zone: { side: "runner", zone: "heap" },
-  };
-  clearDepartedBreakerStrength(state, cardId);
+  moveCard(
+    state,
+    cardId,
+    { side: "runner", zone: "heap" },
+    { faceup: true, rezzed: true },
+  );
   noteTrashedProgramForReserve(state, cardId);
 }
 

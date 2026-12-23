@@ -19,6 +19,7 @@ import {
   quoteCorpRootRezCost,
 } from "../payment";
 import { rezCard as executeRezCard } from "../rez/rez-card";
+import { moveCard } from "../state/move-card";
 import { buildLegalAction } from "../turn/action-builders";
 import { hiddenVisibleCardId } from "../view/hidden-card-slot";
 import {
@@ -398,14 +399,12 @@ export function createCorpZoneRuntimeHosts(
     const instance = deps.mustInstance(state.cardInstances, cardId);
     if (instance.owner !== "corp")
       throw new Error("Nur Korp-Karten koennen in R&D gemischt werden.");
-    deps.removeFromAllZones(state, cardId);
-    state.corp.rd.push(cardId);
-    state.cardInstances[cardId] = {
-      ...instance,
-      faceup: false,
-      rezzed: false,
-      zone: { side: "corp", zone: "rd" },
-    };
+    moveCard(
+      state,
+      cardId,
+      { side: "corp", zone: "rd" },
+      { faceup: false, rezzed: false },
+    );
     state.corp.rd = deps.shuffleStateIds(state, state.corp.rd, [
       34,
       sourceDefinitionId,

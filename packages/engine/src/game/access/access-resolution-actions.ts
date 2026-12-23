@@ -558,8 +558,9 @@ export function installAccessedAgendaAsRunnerProgram(
     };
     return { handled: true, stateChanged: true };
   }
-  const instance = host.cards.cardInstanceFor(sourceCardId);
   host.zones.removeFromAllZones(sourceCardId);
+  // The new installation starts without counters of the one it leaves.
+  const instance = host.cards.cardInstanceFor(sourceCardId);
   host.state.runner.rig.programs.push(sourceCardId);
   host.state.runner.memoryUsed += memoryCost;
   host.state.cardInstances[sourceCardId] = {
