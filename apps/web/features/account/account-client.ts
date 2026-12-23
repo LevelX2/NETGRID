@@ -32,7 +32,13 @@ export type AccountSessionSelf = {
 export type AccountAccessMode = "invite_only" | "simple" | "protected";
 
 export type LegalPages = Record<
-  "imprint" | "privacyDe" | "privacyEn" | "privacyFr",
+  | "imprint"
+  | "privacyDe"
+  | "privacyEn"
+  | "privacyFr"
+  | "termsDe"
+  | "termsEn"
+  | "termsFr",
   string
 >;
 

@@ -33,6 +33,20 @@
   color: var(--muted);
 }
 
+.serverOverviewSpectators {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cue);
+  font-variant-numeric: tabular-nums;
+}
+
+.serverOverviewEye {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--cue);
+}
+
 .serverOverviewNotice,
 .serverOverviewInterrupted {
   flex: 1 0 100%;
@@ -137,6 +151,9 @@
 }
 .serverOverviewGroup[data-status="playing"] {
   --status-color: var(--agenda);
+}
+.serverOverviewGroup:is([data-status="watching"], [data-status="watchingYou"]) {
+  --status-color: var(--chronicle-run);
 }
 .serverOverviewGroup + .serverOverviewGroup {
   margin-block-start: 12px;

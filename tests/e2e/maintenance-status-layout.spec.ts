@@ -276,6 +276,10 @@ for (const [locale, width] of [
     if (phase === "before") return;
     const table = page.getByRole("table").first();
     await expect(table.getByRole("row")).toHaveCount(41);
+    await expect(
+      table.getByRole("columnheader", { name: t.m047, exact: true }),
+    ).toHaveCount(1);
+    await expect(table.getByRole("row").nth(1)).toContainText("6.4 KiB");
     for (const w of [390, 768, 1280, 1440, 1920, 720]) {
       await page.setViewportSize({ width: w, height: 900 });
       expect(

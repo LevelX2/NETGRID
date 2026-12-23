@@ -3,6 +3,7 @@
     "link": "About NETGRID",
     "imprint": "Legal notice",
     "privacy": "Privacy",
+    "terms": "Terms of use",
     "close": "Close",
     "intro": "NETGRID is an unofficial, non-commercial fan project.",
     "basis": "It is based on Netrunner by Richard Garfield, published by Wizards of the Coast in 1996 and set in the world of Cyberpunk 2020 (R. Talsorian Games).",
@@ -19,12 +20,15 @@
   },
   "BetaAdministration": {
     "legalPages": {
-      "title": "Legal notice and privacy",
-      "help": "Everyone can read these texts on the sign-in page, in the waiting room and in the options. Players see the privacy policy in their own language, or in another available one if it is missing. Without a text there is no link. A line starting with ## becomes a heading.",
+      "title": "Legal",
+      "help": "Everyone can read these texts on the sign-in page, in the waiting room and in the options. Players see the privacy policy and the terms of use in their own language, or in another available one if it is missing. Without a text there is no link. A line starting with ## becomes a heading. If there are terms of use, new players accept them when they create their account.",
       "imprint": "Legal notice",
       "privacyDe": "Privacy policy (German)",
       "privacyEn": "Privacy policy (English)",
       "privacyFr": "Privacy policy (French)",
+      "termsDe": "Terms of use (German)",
+      "termsEn": "Terms of use (English)",
+      "termsFr": "Terms of use (French)",
       "save": "Publish texts",
       "saving": "Publishing …",
       "draft": "There are unpublished changes."
@@ -95,6 +99,7 @@
     "retry": "Try again",
     "stale": "This view is out of date. Refresh before making changes.",
     "missing": "Not available",
+    "noEmail": "None on file",
     "utilization": "Server utilization",
     "serverControls": "Server controls",
     "settingsHelp": "Reducing capacity does not evict existing players. Players can register even when all seats are taken.",
@@ -173,6 +178,7 @@
     },
     "columns": {
       "account": "Account",
+      "email": "Email",
       "status": "Status",
       "area": "Area",
       "created": "Registered",
@@ -190,7 +196,8 @@
       "deck_editor": "Deck editor",
       "lobby": "Lobby",
       "ai": "AI match",
-      "human": "Human match"
+      "human": "Human match",
+      "watching": "Watching"
     },
     "actions": {
       "release": "Release seat",
@@ -671,6 +678,8 @@
     "anonymousGuest": "Guest",
     "self": "You",
     "onlinePlayers": "Online now",
+    "watchingYou": "Watching your match",
+    "spectators": "{count, plural, one {# spectator in your match} other {# spectators in your match}}",
     "noPlayers": "No players online.",
     "activity": "Server activity",
     "noEvents": "No server events yet.",
@@ -678,7 +687,8 @@
     "status": {
       "online": "Online",
       "waiting": "Waiting for an opponent",
-      "playing": "In a match"
+      "playing": "In a match",
+      "watching": "Watching"
     },
     "events": {
       "join": "{names} came online.",
@@ -862,6 +872,8 @@
           "choosePackage": "Select an available build",
           "packageDetails": "Technical package details",
           "downloadCheck": "Download and verify",
+          "downloadSchedule": "Download and set a time",
+          "historyEmpty": "No updates recorded yet.",
           "prepareHelp": "Prepare only downloads and verifies the package. It does not install it.",
           "waitForCatalog": "Wait for the catalogue check to finish.",
           "prepareBlocked": "This action is unavailable during an ongoing or scheduled update.",
@@ -880,7 +892,6 @@
           "requestPending": "Waiting for the server response …"
         },
         "title": "Server update",
-        "build": "Installed {current} · Staged {target}",
         "idle": "No update scheduled",
         "checking": "Checking saved games …",
         "scheduled": "Update scheduled for",
@@ -900,7 +911,6 @@
         "moveNotice": "Move update notice (drag or use arrow keys, Home to reset)",
         "collapseNotice": "Collapse update notice",
         "expandNotice": "Expand update notice",
-        "defaults": "Defaults for future updates",
         "otherVersion": "Select another GitHub version",
         "applyTime": "Confirm new time",
         "lead": "Default lead time in minutes",
@@ -912,7 +922,6 @@
         "date": "Date and time (local)",
         "move": "Reschedule",
         "schedule": "Check and schedule",
-        "noTarget": "No new version staged.",
         "cancel": "Cancel update",
         "games": "Games checked ({count})",
         "compatible": "Resumable",
@@ -937,8 +946,7 @@
           "versionBuild": "{version} · build {build}",
           "sending": "Sending request…",
           "noDate": "Build {build} is ready. No switch has been scheduled.",
-          "commitNote": "Latest Git commit",
-          "prepareHelp": "“Prepare only” downloads and verifies the package. The current version stays online.",
+          "commitNote": "Latest Git commit:",
           "combinedHelp": "“Download and schedule” downloads now. The switch begins at the scheduled time. The lead time starts after verification.",
           "notConfigured": "The update source is not configured on the server.",
           "prepareRejected": "The package could not be accepted for preparation.",
@@ -946,7 +954,6 @@
           "proxyMismatch": "The nginx configuration could not be verified. Check the package template and the active configuration.",
           "accessMismatch": "The public sign-in page could not be verified. Compare the HTML, JavaScript and CSS with the package.",
           "busy": "Another update is already in progress.",
-          "title": "GitHub builds",
           "when": "When should the server switch to the selected GitHub version?",
           "channel": "Channel",
           "stable": "Stable",
@@ -980,6 +987,7 @@
           "checking": "Verifying package…",
           "ready": "The package is ready.",
           "failed": "Preparation failed.",
+          "downloadAmount": "{percent}% · {received} of {total} MB",
           "downloadProgress": "Download progress"
         }
       },
@@ -3523,7 +3531,7 @@
     "ended": "The game has ended.",
     "handCount": "Hand: {count} of {limit}",
     "openReplay": "Watch replay",
-    "closedHands": "You see what both players see. Hands and face-down cards stay secret.",
+    "closedHands": "You see what both players see. Hands and face-down cards stay secret. The players can see that you are watching.",
     "openHands": "AI vs AI: you see the hand of the selected side."
   },
   "Chronicle": {

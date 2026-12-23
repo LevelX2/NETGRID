@@ -3,6 +3,7 @@
     "link": "À propos de NETGRID",
     "imprint": "Mentions légales",
     "privacy": "Confidentialité",
+    "terms": "Conditions d’utilisation",
     "close": "Fermer",
     "intro": "NETGRID est un projet de fans non officiel et non commercial.",
     "basis": "Il est basé sur Netrunner de Richard Garfield, publié en 1996 par Wizards of the Coast et situé dans l’univers de Cyberpunk 2020 (R. Talsorian Games).",
@@ -19,12 +20,15 @@
   },
   "BetaAdministration": {
     "legalPages": {
-      "title": "Mentions légales et confidentialité",
-      "help": "Tout le monde peut lire ces textes sur la page de connexion, dans la salle d’attente et dans les options. Les joueurs voient la politique de confidentialité dans leur langue ou, si elle manque, dans une autre langue disponible. Sans texte, aucun lien ne s’affiche. Une ligne commençant par ## devient un titre.",
+      "title": "Textes juridiques",
+      "help": "Tout le monde peut lire ces textes sur la page de connexion, dans la salle d’attente et dans les options. Les joueurs voient la politique de confidentialité et les conditions d’utilisation dans leur langue ou, si elle manque, dans une autre langue disponible. Sans texte, aucun lien ne s’affiche. Une ligne commençant par ## devient un titre. Si des conditions d’utilisation existent, les nouveaux joueurs les acceptent en créant leur compte.",
       "imprint": "Mentions légales",
       "privacyDe": "Politique de confidentialité (allemand)",
       "privacyEn": "Politique de confidentialité (anglais)",
       "privacyFr": "Politique de confidentialité (français)",
+      "termsDe": "Conditions d’utilisation (allemand)",
+      "termsEn": "Conditions d’utilisation (anglais)",
+      "termsFr": "Conditions d’utilisation (français)",
       "save": "Publier les textes",
       "saving": "Publication…",
       "draft": "Des modifications ne sont pas publiées."
@@ -95,6 +99,7 @@
     "retry": "Réessayer",
     "stale": "Ces données ne sont plus à jour. Actualisez-les avant toute modification.",
     "missing": "Indisponible",
+    "noEmail": "Aucune enregistrée",
     "utilization": "Utilisation du serveur",
     "serverControls": "Gestion du serveur",
     "settingsHelp": "Réduire la capacité ne retire aucune place occupée. Les inscriptions sont indépendantes du nombre de places disponibles.",
@@ -173,6 +178,7 @@
     },
     "columns": {
       "account": "Compte",
+      "email": "E-mail",
       "status": "Statut",
       "area": "Espace",
       "created": "Inscription",
@@ -190,7 +196,8 @@
       "deck_editor": "Éditeur de decks",
       "lobby": "Salon",
       "ai": "Partie IA",
-      "human": "Partie entre joueurs"
+      "human": "Partie entre joueurs",
+      "watching": "Regarde une partie"
     },
     "actions": {
       "release": "Libérer la place",
@@ -671,6 +678,8 @@
     "anonymousGuest": "Invité",
     "self": "Vous",
     "onlinePlayers": "En ligne",
+    "watchingYou": "Regarde votre partie",
+    "spectators": "{count, plural, one {# personne regarde votre partie} other {# personnes regardent votre partie}}",
     "noPlayers": "Aucun joueur en ligne.",
     "activity": "Activité du serveur",
     "noEvents": "Aucun événement pour le moment.",
@@ -678,7 +687,8 @@
     "status": {
       "online": "En ligne",
       "waiting": "En attente d’un adversaire",
-      "playing": "En partie"
+      "playing": "En partie",
+      "watching": "Regarde une partie"
     },
     "events": {
       "join": "{names} se connecte.",
@@ -862,6 +872,8 @@
           "choosePackage": "Sélectionner un build disponible",
           "packageDetails": "Détails techniques du paquet",
           "downloadCheck": "Télécharger et vérifier",
+          "downloadSchedule": "Télécharger et fixer la date",
+          "historyEmpty": "Aucune mise à jour enregistrée.",
           "prepareHelp": "La préparation télécharge et vérifie le paquet sans l’installer.",
           "waitForCatalog": "Attendez la fin de la vérification du catalogue.",
           "prepareBlocked": "Cette action est indisponible pendant une mise à jour en cours ou planifiée.",
@@ -880,7 +892,6 @@
           "requestPending": "En attente de la réponse du serveur…"
         },
         "title": "Mise à jour du serveur",
-        "build": "Version installée {current} · Préparée {target}",
         "idle": "Aucune mise à jour prévue",
         "checking": "Vérification des parties …",
         "scheduled": "Mise à jour prévue le",
@@ -900,7 +911,6 @@
         "moveNotice": "Déplacer l’annonce (glisser ou utiliser les flèches, Origine pour réinitialiser)",
         "collapseNotice": "Réduire l’annonce de mise à jour",
         "expandNotice": "Développer l’annonce de mise à jour",
-        "defaults": "Paramètres des prochaines mises à jour",
         "otherVersion": "Choisir une autre version GitHub",
         "applyTime": "Confirmer le nouvel horaire",
         "lead": "Délai par défaut en minutes",
@@ -912,7 +922,6 @@
         "date": "Date et heure locales",
         "move": "Reprogrammer",
         "schedule": "Vérifier et programmer",
-        "noTarget": "Aucune nouvelle version préparée.",
         "cancel": "Annuler la mise à jour",
         "games": "Parties vérifiées ({count})",
         "compatible": "Reprise possible",
@@ -937,8 +946,7 @@
           "versionBuild": "{version} · build {build}",
           "sending": "Envoi de la demande…",
           "noDate": "Le build {build} est prêt. Aucun changement de version n’est prévu.",
-          "commitNote": "Dernier commit Git",
-          "prepareHelp": "« Préparer uniquement » télécharge et vérifie le paquet. La version actuelle reste en service.",
+          "commitNote": "Dernier commit Git :",
           "combinedHelp": "Le téléchargement commence immédiatement. Le changement de version débute à l’heure prévue. Le délai commence après la vérification.",
           "notConfigured": "La source de mises à jour n’est pas configurée sur le serveur.",
           "prepareRejected": "Le paquet n’a pas pu être accepté pour la préparation.",
@@ -946,7 +954,6 @@
           "proxyMismatch": "Impossible de vérifier la configuration de nginx. Vérifiez le modèle du paquet et la configuration active.",
           "accessMismatch": "Impossible de vérifier la page de connexion publique. Comparez les fichiers HTML, JavaScript et CSS avec ceux du paquet.",
           "busy": "Une autre mise à jour est déjà en cours.",
-          "title": "Builds GitHub",
           "when": "Quand le serveur doit-il passer à la version GitHub choisie ?",
           "channel": "Canal",
           "stable": "Stable",
@@ -980,6 +987,7 @@
           "checking": "Vérification du paquet…",
           "ready": "Le paquet est prêt.",
           "failed": "La préparation a échoué.",
+          "downloadAmount": "{percent} % · {received} Mo sur {total} Mo",
           "downloadProgress": "Progression du téléchargement"
         }
       },
@@ -3523,7 +3531,7 @@
     "ended": "La partie est terminée.",
     "handCount": "Main : {count} sur {limit}",
     "openReplay": "Voir le replay",
-    "closedHands": "Vous voyez ce que voient les deux joueurs. Les mains et les cartes face cachée restent secrètes.",
+    "closedHands": "Vous voyez ce que voient les deux joueurs. Les mains et les cartes face cachée restent secrètes. Les joueurs voient que vous regardez.",
     "openHands": "IA contre IA : vous voyez la main du camp sélectionné."
   },
   "Chronicle": {
