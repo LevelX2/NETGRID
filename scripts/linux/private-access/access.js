@@ -303,9 +303,9 @@ const messages = {
     "Repeat Intrusion Patterns : R. G. Flack, 1999",
   ],
   aboutSetMaintenance: [
-    "Maintenance Window: eigenes Set von NETGRID",
-    "Maintenance Window: created for NETGRID",
-    "Maintenance Window : créé pour NETGRID",
+    "Maintenance Window: LevelX2, eigens für NETGRID entworfen",
+    "Maintenance Window: LevelX2, designed for NETGRID",
+    "Maintenance Window : LevelX2, conçu pour NETGRID",
   ],
   aboutProject: ["Projekt", "Project", "Projet"],
   aboutInitiator: [
