@@ -3,8 +3,36 @@ import {
   isCardDefinitionId,
   type RunnerTrashPreventionQuote,
   type VisibleChoiceRequest,
+  type VisibleCard,
+  type PlayerView,
 } from "@netgrid/shared";
 import { validRunnerRunContinuationBoard } from "./runner-run-continuation-board";
+/** A temporary HQ encounter is effective without a rez. Admit only the
+ * visible, face-up set-aside ICE already bound to this exact current run. */
+function isBoundUnrezzedEncounter(
+  ice: VisibleCard,
+  run: PlayerView["run"],
+  setAside: readonly VisibleCard[],
+): boolean {
+  const match = (card: VisibleCard | undefined) =>
+    card?.known === true &&
+    card.faceup === true &&
+    card.rezzed === false &&
+    card.type === "ice" &&
+    card.controller === "corp" &&
+    card.instanceId === ice.instanceId &&
+    card.definitionId === ice.definitionId;
+  const current = run?.encounteredIce;
+  return (
+    run?.phase === "encounter_ice" &&
+    match(ice) &&
+    match(current) &&
+    current?.effectiveRunQuote?.iceInstanceId === ice.instanceId &&
+    current.effectiveRunQuote?.iceDefinitionId === ice.definitionId &&
+    setAside.filter(match).length === 1
+  );
+}
+
 /** Positive reader shared by DTO and Run owner. No private future action survives. */
 export function sanitizeRunnerTrashPreventionQuote(
   q: RunnerTrashPreventionQuote | undefined,
@@ -13,6 +41,8 @@ export function sanitizeRunnerTrashPreventionQuote(
     stateVersion: number;
     choice: VisibleChoiceRequest;
     optionId: string;
+    run: PlayerView["run"];
+    publicSetAside: readonly VisibleCard[];
   },
 ) {
   if (q === undefined) return;
@@ -41,6 +71,7 @@ export function sanitizeRunnerTrashPreventionQuote(
     q.choiceId !== binding.choice.choiceId ||
     q.optionId !== binding.optionId ||
     !isRunId(q.runId) ||
+    q.runId !== binding.run?.runId ||
     !(
       binding.choice.source === "v120.event_modification.prevent" ||
       binding.choice.source.startsWith("v120.event_modification.trash_targets:")
@@ -114,9 +145,18 @@ export function sanitizeRunnerTrashPreventionQuote(
           !o.runCredits.runnerRunTemporaryCredits.sourceDefinitionId)) ||
       (o.currentEncounterIce &&
         (!o.currentEncounterIce.known ||
-          !o.currentEncounterIce.rezzed ||
+          o.currentEncounterIce.type !== "ice" ||
+          !isCardDefinitionId(o.currentEncounterIce.definitionId) ||
+          (o.currentEncounterIce.rezzed !== true &&
+            !isBoundUnrezzedEncounter(
+              o.currentEncounterIce,
+              binding.run,
+              binding.publicSetAside,
+            )) ||
           o.currentEncounterIce.effectiveRunQuote?.iceInstanceId !==
-            o.currentEncounterIce.instanceId))
+            o.currentEncounterIce.instanceId ||
+          o.currentEncounterIce.effectiveRunQuote?.iceDefinitionId !==
+            o.currentEncounterIce.definitionId))
     )
       return fail();
   }

@@ -99,7 +99,10 @@ function offerChoiceOption(
   const presentation = choiceOptionPresentationForEngineKey(engineKey);
   const serverId = choiceOptionServerForEngineKey(engineKey);
   const displayMetadata = metadata && { ...metadata };
-  if (displayMetadata) delete displayMetadata.temporaryEncounterBreakQuoteJson;
+  if (displayMetadata) {
+    delete displayMetadata.temporaryEncounterBreakQuoteJson;
+    delete displayMetadata.permanentEncounterInstallQuoteJson;
+  }
   return {
     ...facts,
     id: index + 1,

@@ -1,3 +1,4 @@
+import { permanentEncounterInstallQuote } from "./permanent-encounter-install-quote";
 import { cardReserveBinding } from "../../ability-engine/card-reserve-facts";
 import { TRASHED_PROGRAM_RESERVE_CHOICE } from "../install/trashed-program-reserve";
 import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
@@ -206,6 +207,12 @@ export function visibleChoice(
                     : {}),
       kind: choice.kind,
       options: choice.options.map((option) => {
+        const permanentQuote = permanentEncounterInstallQuote(
+          state,
+          choice,
+          option,
+          actorView.legalActions,
+        );
         const drawChoiceQuote = corpDrawChoiceQuote(state, choice, option);
         const aardvarkQuote = corpAardvarkInterceptionQuote(state, choice, option, actorView);
         const iceInstallQuote = corpIceInstallChoiceQuote(
@@ -323,6 +330,9 @@ export function visibleChoice(
             ? {
                 metadata: {
                   ...option.metadata,
+                  ...(permanentQuote
+                    ? { permanentEncounterInstallQuoteJson: permanentQuote }
+                    : {}),
                   ...(option.metadata.traceCorpPaymentSource
                     ? {
                         traceCorpPaymentSource: {

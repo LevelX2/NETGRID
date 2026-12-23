@@ -49,7 +49,11 @@ export function currentProgramPreservationQuote(
   if (!q.complete) {
     if (
       q.complete !== false ||
-      !["response_required", "projection_budget_exhausted"].includes(q.reason)
+      ![
+        "response_required",
+        "projection_budget_exhausted",
+        "continuation_geometry_unmodeled",
+      ].includes(q.reason)
     )
       return fail();
     return structuredClone(q);

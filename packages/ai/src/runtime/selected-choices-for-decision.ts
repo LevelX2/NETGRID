@@ -144,6 +144,7 @@ import {
 } from "../card-definition-id-input";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  CORP_FORT_RUN_REZ_SUPPORT_KIND,
   isCardDefinitionId,
   readCorpSuccessfulRunInterventionSource,
   traceCorpPaymentBalance,
@@ -2332,8 +2333,10 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.kind === "select_option" &&
-    readCorpSuccessfulRunInterventionSource(choice.source)?.kind ===
-      CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND
+    (readCorpSuccessfulRunInterventionSource(choice.source)?.kind ===
+      CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND ||
+      readCorpSuccessfulRunInterventionSource(choice.source)?.kind ===
+        CORP_FORT_RUN_REZ_SUPPORT_KIND)
   ) {
     return resolved(
       selectedCorpDelayedSuccessOptionId(

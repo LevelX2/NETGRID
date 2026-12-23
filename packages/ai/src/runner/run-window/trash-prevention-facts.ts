@@ -89,6 +89,8 @@ export function paidTrashPreventionFacts(input: AiDecisionInput) {
           stateVersion: input.playerView.stateVersion,
           choice,
           optionId: option.id,
+          run: input.playerView.run,
+          publicSetAside: input.playerView.specialZones?.setAside ?? [],
         },
       );
       if (

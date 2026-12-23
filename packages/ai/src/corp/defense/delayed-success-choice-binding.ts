@@ -90,7 +90,7 @@ export function selectedCorpDelayedSuccessOptionId(
     throw unresolvedChoiceFailure(
       input,
       action,
-      "Complete the temporary encounter only from the exact current corp.defend_servers choice binding on the successful-run fort and its offered option.",
+      "Complete the delayed successful-run choice only from the exact current corp.defend_servers choice binding on the successful-run fort and its offered option.",
     );
   }
   return [selectedOption.id];

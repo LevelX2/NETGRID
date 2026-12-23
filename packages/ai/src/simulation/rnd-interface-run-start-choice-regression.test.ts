@@ -16,10 +16,12 @@ import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
+import { selectedRunnerRunStartOrderChoiceOptionId } from "../runner/run-window/runner-run-start-order-choice";
 
 const PROTOCOL = 262;
 const CONFERENCE = 396;
 const LENA = 717;
+const BOON = 214;
 
 describe("R&D Interface Dig run-start choice regression", () => {
   it.each([0, 37])(
@@ -128,6 +130,136 @@ describe("R&D Interface Dig run-start choice regression", () => {
     });
   });
 
+  it.each([1, 2])(
+    "resolves one independent run-start die and %i pure resource departures on the selected run",
+    (resourceCount) => {
+      const fixture = runStartFixture(37, CONFERENCE, true, resourceCount);
+      const start = chooseAiAction(fixture.input(fixture.state, true));
+      const pending = applyDecision(fixture.state, start);
+      expect(pending.pendingChoice?.source).toBe(
+        `runner_run_start.order:${pending.run!.runId}`,
+      );
+      expect(pending.pendingChoice?.options).toHaveLength(resourceCount + 1);
+      const input = fixture.input(pending);
+      const chosen = chooseAiAction(input);
+      expect(chosen.selectedChoices?.selectedOptionIds).toEqual([
+        `source_random_strength:${fixture.boonId}`,
+      ]);
+      const assertOrigin = (decision: AiDecision) => {
+        for (const prefix of ["plan_first_root:", "plan_first_executor:"]) {
+          const expected = start.evidence?.find((fact) =>
+            fact.startsWith(prefix),
+          );
+          expect(expected).toBeDefined();
+          expect(decision.evidence).toContain(expected);
+        }
+      };
+      assertOrigin(chosen);
+      let after = applyDecision(pending, chosen);
+      if (resourceCount === 2) {
+        expect(after.pendingChoice?.source).toBe(pending.pendingChoice?.source);
+        expect(after.pendingChoice?.options).toHaveLength(2);
+        const continuation = chooseAiAction(fixture.input(after));
+        assertOrigin(continuation);
+        expect(continuation.selectedChoices?.selectedOptionIds).toEqual([
+          `source_card_implementation:${[...fixture.conferenceIds].sort()[0]}`,
+        ]);
+        after = applyDecision(after, continuation);
+      }
+      for (const id of fixture.conferenceIds)
+        expect(after.runner.heap).toContain(id);
+      expect(after.runner.rig.programs).toContain(fixture.boonId);
+      expect(after.runner.credits).toBe(pending.runner.credits);
+      expect(after.randomCounter).toBe(pending.randomCounter + 1);
+      expect(
+        after.run?.runStartRandomStrengthByBreaker?.[fixture.boonId!],
+      ).toBeGreaterThanOrEqual(1);
+      expect(
+        after.run?.runStartRandomStrengthByBreaker?.[fixture.boonId!],
+      ).toBeLessThanOrEqual(6);
+      const replay = replayEvents(
+        fixture.state,
+        after.eventLog.slice(fixture.state.eventLog.length),
+      );
+      expect(replay).toMatchObject({
+        ok: true,
+        actualFinalStateHash: hashState(after),
+      });
+      // Synthetic contradictory projection on EACH resource independently:
+      // a resource that hosts the random breaker is not an independent departure.
+      for (const id of fixture.conferenceIds) {
+        const invalid = structuredClone(input);
+        invalid.playerView.own.rig!.find(
+          (card) => card.instanceId === fixture.boonId,
+        )!.hostedOn = id;
+        const invalidChoice = invalid.playerView.pendingChoice!;
+        expect(
+          selectedRunnerRunStartOrderChoiceOptionId(
+            invalid,
+            currentOffer(invalid, "resolve_choice"),
+            invalidChoice,
+            invalidChoice.options,
+          ),
+        ).toBeUndefined();
+      }
+      // Native alternate order, solely in the same position; no whole game.
+      if (
+        chosen.selectionKind !== undefined &&
+        chosen.selectionKind !== "direct"
+      )
+        throw new Error("Expected the bound direct ordering action");
+      const manual = (current: GameState, selectedOptionId: string) =>
+        applyDecision(current, {
+          ...chosen,
+          actionId: currentOffer(fixture.input(current), "resolve_choice")
+            .actionId,
+          selectedChoices: {
+            choiceId: current.pendingChoice!.choiceId,
+            selectedOptionIds: [selectedOptionId],
+          },
+        });
+      let reverse = manual(
+        pending,
+        `source_card_implementation:${[...fixture.conferenceIds].sort()[0]}`,
+      );
+      if (resourceCount === 2)
+        reverse = manual(reverse, `source_random_strength:${fixture.boonId}`);
+      expect(reverse.runner.heap).toEqual(after.runner.heap);
+      expect(reverse.runner.rig).toEqual(after.runner.rig);
+      expect(reverse.runner.credits).toBe(after.runner.credits);
+      expect(reverse.randomCounter).toBe(after.randomCounter);
+      expect(reverse.run?.runStartRandomStrengthByBreaker).toEqual(
+        after.run?.runStartRandomStrengthByBreaker,
+      );
+      expect(reverse.pendingChoice?.source).toBe(after.pendingChoice?.source);
+      expect(
+        replayEvents(pending, reverse.eventLog.slice(pending.eventLog.length)),
+      ).toMatchObject({ ok: true, actualFinalStateHash: hashState(reverse) });
+    },
+  );
+
+  it("does not claim independence for mixed sources with two pending random dice", () => {
+    const fixture = runStartFixture(37, CONFERENCE, true, 1, 2);
+    const start = chooseAiAction(fixture.input(fixture.state, true));
+    const pending = applyDecision(fixture.state, start);
+    expect(
+      pending.pendingChoice?.options.filter((option) =>
+        option.id.startsWith("source_random_strength:"),
+      ),
+    ).toHaveLength(2);
+    const input = fixture.input(pending);
+    const choice = input.playerView.pendingChoice!;
+    expect(
+      selectedRunnerRunStartOrderChoiceOptionId(
+        input,
+        currentOffer(input, "resolve_choice"),
+        choice,
+        choice.options,
+      ),
+    ).toBeUndefined();
+    expect(() => chooseAiAction(input)).toThrow(PlanResolutionFailure);
+  });
+
   it.each([CONFERENCE, LENA])(
     "rejects an ordering choice without the selected source event in its chain (%i)",
     (definition) => {
@@ -142,14 +274,23 @@ describe("R&D Interface Dig run-start choice regression", () => {
   );
 });
 
-function runStartFixture(version: number, definition = CONFERENCE) {
+function runStartFixture(
+  version: number,
+  definition = CONFERENCE,
+  mixed = false,
+  mixedResourceCount = 1,
+  mixedBoonCount = 1,
+) {
   resetResidentPlanPortfolioMemory();
   const runnerDeck = standardDeck("standard_runner_rnd_interface_dig");
   // A two-source ordering choice is the contract under test, not a guarantee
   // that global full-game policy will install these cards before an action cap.
   runnerDeck.cards = [
-    ...runnerDeck.cards.filter((card) => card.id !== definition),
-    { id: definition, quantity: 2 },
+    ...runnerDeck.cards.filter(
+      (card) => card.id !== definition && (!mixed || card.id !== BOON),
+    ),
+    { id: definition, quantity: mixed ? mixedResourceCount : 2 },
+    ...(mixed ? [{ id: BOON, quantity: mixedBoonCount }] : []),
   ];
   let state = createGameAfterSetup({
     matchId: `rd-protocol-order-${version}`,
@@ -164,19 +305,29 @@ function runStartFixture(version: number, definition = CONFERENCE) {
   const conferences = Object.values(state.cardInstances).filter(
     (card) => card.definitionId === definition,
   );
-  expect(conferences).toHaveLength(2);
+  expect(conferences).toHaveLength(mixed ? mixedResourceCount : 2);
+  const boons = mixed
+    ? Object.values(state.cardInstances).filter(
+        (card) => card.definitionId === BOON,
+      )
+    : [];
+  expect(boons).toHaveLength(mixed ? mixedBoonCount : 0);
   state.activeSide = "runner";
   state.phase = "runner_action_phase";
   state.timingPoint = "runner_action.main";
   state.stateVersion = version;
   state.runner.clicks = 4;
   state.runner.credits = 10;
-  state.runner.rig.programs = [protocol.instanceId];
+  state.runner.rig.programs = [
+    protocol.instanceId,
+    ...boons.map((card) => card.instanceId),
+  ];
   state.runner.rig.resources = conferences.map((card) => card.instanceId);
   state.runner.memoryUsed =
-    planningCardFactsByDefinitionId(PROTOCOL)!.memoryCost!;
+    planningCardFactsByDefinitionId(PROTOCOL)!.memoryCost! +
+    boons.length * planningCardFactsByDefinitionId(BOON)!.memoryCost!;
   delete state.pendingChoice;
-  for (const card of [protocol, ...conferences]) {
+  for (const card of [protocol, ...conferences, ...boons]) {
     state.runner.grip = state.runner.grip.filter(
       (id) => id !== card.instanceId,
     );
@@ -285,6 +436,7 @@ function runStartFixture(version: number, definition = CONFERENCE) {
     state,
     input,
     conferenceIds: conferences.map((card) => card.instanceId),
+    boonId: boons[0]?.instanceId,
   };
 }
 

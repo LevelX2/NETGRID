@@ -102,6 +102,12 @@
   erhalten dieselben Felder; künftige Action-/Run-IDs und private Gegenrechnungen
   gelangen nicht in öffentliche Spielerangebote. Gespeicherte Testinputs
   erhalten aktuelle Quotes und ausdrücklich deklarierte Modellannahmen.
+  Die Trash-Präventionsquote erhält auch ein öffentliches temporäres
+  HQ-ICE im laufenden Encounter ohne Rez. Der gemeinsame positive Leser
+  bindet die Ausnahme an Run-ID, aktuelle Encounter-Instanz und Definition
+  sowie die bekannte offene Set-Aside-Karte. Ein ungelöstes fremdes,
+  verdecktes oder nur künftig begegnungsfähiges ICE wird dadurch nicht
+  als aktuelles ICE zugelassen. Wahl und Executor bleiben unverändert.
 - Optionale Zustandskosten erhalten eine Engine-Projektion aller betroffenen
   Forts und Rigempfänger. Defense bewertet den verlorenen Schutz vor Preis-
   und technischen Gleichständen. Unknown ist kein kostenloser Spenderverlust;

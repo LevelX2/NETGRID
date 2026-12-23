@@ -1002,6 +1002,21 @@ export function cleanupDelayedSuccessfulRunTemporaryIce(
   };
 }
 
+/** Repositioning abandons the delayed success but retains the once-per-run
+ * intervention receipt. The temporary source has completed its encounter. */
+export function abandonDelayedSuccessfulRun(
+  host: SuccessfulRunInterventionHost,
+  action: LegalAction,
+): void {
+  const run = host.state.run;
+  if (!run?.delayedSuccessfulRun)
+    throw Error("redirect_delayed_success_missing");
+  cleanupDelayedSuccessfulRunTemporaryIce(host, run, action);
+  delete run.delayedSuccessfulRun;
+  run.successfulRunInterventionWindowClosed = false;
+  run.successfulRunInterventionDeclinedSourceIds = [];
+}
+
 export {
   applySuccessfulRunEndCreditTriggers,
   applySuccessfulRunExtraRunFollowup,

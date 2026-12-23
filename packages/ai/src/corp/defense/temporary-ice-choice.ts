@@ -1,6 +1,7 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
+  CORP_FORT_RUN_REZ_SUPPORT_KIND,
   readCorpSuccessfulRunInterventionSource,
   type AiDecisionInput,
   type LegalAction,
@@ -36,7 +37,8 @@ export function currentDelayedSuccessChoice(
   const source = readCorpSuccessfulRunInterventionSource(choice.source);
   const { stateVersion } = input.playerView;
   if (
-    source?.kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND ||
+    (source?.kind !== CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND &&
+      source?.kind !== CORP_FORT_RUN_REZ_SUPPORT_KIND) ||
     source.stateVersion !== stateVersion
   )
     return undefined;
@@ -48,7 +50,11 @@ export function currentDelayedSuccessChoice(
         card.instanceId === sourceCardId &&
         card.known &&
         card.rezzed === true &&
-        isTemporaryHqIceEncounterSource(card.definitionId) &&
+        card.definitionId !== undefined &&
+        planningCardByDefinitionId(
+          card.definitionId,
+        )?.engine.fortRunWindows?.some((w) => w.kind === source.kind) ===
+          true &&
         card.definitionId === choice.sourceCardDefinitionId,
     );
   const options = selectableChoiceOptions(choice.options);
@@ -64,7 +70,7 @@ export function currentDelayedSuccessChoice(
     exactCurrentChoiceAction(input, choice) !== action
   )
     return undefined;
-  return { sourceCard, sourceCardId, serverId, options };
+  return { sourceCard, sourceCardId, serverId, options, kind: source.kind };
 }
 
 /** The caller sorted legal effect-bearing choices by their Engine cost.

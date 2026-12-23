@@ -841,6 +841,8 @@ export function sanitizeVisibleChoiceRequest(
               stateVersion: playerViewStateVersion,
               choice,
               optionId: option.id,
+              run,
+              publicSetAside: context.publicSetAside ?? [],
             },
           );
           return q

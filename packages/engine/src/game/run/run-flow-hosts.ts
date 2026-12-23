@@ -38,6 +38,7 @@ import {
   applySuccessfulRunExtraRunFollowup,
   applySuccessfulRunEndCreditTriggers,
   cleanupDelayedSuccessfulRunTemporaryIce,
+  abandonDelayedSuccessfulRun,
   finalizeDelayedSuccessfulRunAfterPassedIce,
   successfulRunInterventionCost,
   successfulRunInterventionKindForDefinition,
@@ -824,6 +825,11 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
       finishRun: (successful, legalAction) =>
         host.callbacks.finishRun(state, successful, legalAction),
       resetBreakerStrength: () => host.ice.resetBreakerStrength(state),
+      abandonDelayedSuccessfulRun: (action) =>
+        abandonDelayedSuccessfulRun(
+          successfulRunInterventionHost(state),
+          action,
+        ),
       rollDie: (purpose) => host.rng.rollDie(state, purpose),
       spendCredits: (side, amount) =>
         side === "corp"

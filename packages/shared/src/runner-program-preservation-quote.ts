@@ -27,7 +27,10 @@ export type RunnerProgramPreservationQuote = {
 } & (
   | {
       complete: false;
-      reason: "response_required" | "projection_budget_exhausted";
+      reason:
+        | "response_required"
+        | "projection_budget_exhausted"
+        | "continuation_geometry_unmodeled";
     }
   | {
       complete: true;

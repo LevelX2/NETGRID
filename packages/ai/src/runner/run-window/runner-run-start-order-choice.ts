@@ -2,6 +2,7 @@ import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 
 import {
   runnerRunStartHostedCreditAddSourceProfile,
+  runnerRunStartIndependentResourceTrashProfile,
   runnerRunStartRandomStrengthSourceProfile,
   runnerRunStartTrashSourceProfile,
 } from "../../runtime/runner-canonical-card-facts";
@@ -73,7 +74,51 @@ export function selectedRunnerRunStartOrderChoiceOptionId(
 
   const complete = bound as BoundRunStartOption[];
   const sourceKinds = new Set(complete.map((option) => option.sourceKind));
-  if (sourceKinds.size !== 1) return undefined;
+  if (sourceKinds.size !== 1) {
+    // Exactly one die followed by independent, pure resource departures.
+    // The remaining homogeneous ordering stays with the existing owner.
+    // No random outcome is sampled or used by the AI.
+    const dice = complete.filter(
+      (option) => option.sourceKind === "random_strength",
+    );
+    const trash = complete.filter(
+      (option) => option.sourceKind === "self_trash",
+    );
+    const die = dice[0];
+    if (dice.length !== 1 || !die || trash.length !== complete.length - 1)
+      return undefined;
+    const rig = input.playerView.own.rig ?? [];
+    const breaker = rig.find(
+      (card) => card.instanceId === die.sourceCardInstanceId,
+    );
+    if (
+      breaker?.known !== true ||
+      breaker.type !== "program" ||
+      breaker.faceup !== true ||
+      breaker.controller !== "runner" ||
+      breaker.randomRunStrengthState?.status !== "unresolved"
+    )
+      return undefined;
+    const allIndependent = trash.every((option) => {
+      if (!runnerRunStartIndependentResourceTrashProfile(option.definitionId))
+        return false;
+      const resource = rig.find(
+        (card) => card.instanceId === option.sourceCardInstanceId,
+      );
+      return (
+        resource?.known === true &&
+        resource.type === "resource" &&
+        resource.faceup === true &&
+        resource.controller === "runner" &&
+        resource.installedAsRunnerProgram === undefined &&
+        resource.hostedOn === undefined &&
+        resource.deckHost === undefined &&
+        !resource.orderedHostedPrograms?.length &&
+        !rig.some((card) => card.hostedOn === resource.instanceId)
+      );
+    });
+    return allIndependent ? die.optionId : undefined;
+  }
   if (
     complete[0]?.sourceKind !== "self_trash" &&
     new Set(complete.map((option) => option.definitionId)).size !== 1

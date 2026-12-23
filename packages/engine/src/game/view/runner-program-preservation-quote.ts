@@ -55,7 +55,10 @@ export function visibleRunnerProgramPreservationQuote(
     payment: Number(action.payload.payOrTrashProgramSubroutinePayment ?? 0),
   };
   const unknown = (
-    reason: "response_required" | "projection_budget_exhausted",
+    reason:
+      | "response_required"
+      | "projection_budget_exhausted"
+      | "continuation_geometry_unmodeled",
   ): RunnerProgramPreservationQuote => ({
     ...binding,
     complete: false,
@@ -202,6 +205,16 @@ export function visibleRunnerProgramPreservationQuote(
       return unknown("response_required");
     continued.push(paid);
   }
+  // The supported preservation assessment compares the remaining route on
+  // the attacked fort. Successful-access overrides can finish the temporary
+  // encounter at another fort; keep this legal action but do not claim a
+  // complete same-fort board or invent its position.
+  if (
+    continued.some(
+      (after) => after.run!.position.serverId !== after.run!.attackedServerId,
+    )
+  )
+    return unknown("continuation_geometry_unmodeled");
   return {
     ...binding,
     complete: true,

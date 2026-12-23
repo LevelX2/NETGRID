@@ -622,6 +622,21 @@ export function runnerRunStartTrashSourceProfileFromPlanningCard(
     : undefined;
 }
 
+/** A pure resource departure without another leave-play lifecycle effect.
+ * The visible binding separately excludes hosted cards and installed-as-program sources. */
+export function runnerRunStartIndependentResourceTrashProfile(
+  definitionId: number,
+): boolean {
+  const card = planningCardByDefinitionId(definitionId);
+  return (
+    card?.cardType === "resource" &&
+    runnerRunStartTrashSourceProfileFromPlanningCard(card) !== undefined &&
+    !card.engine.lifecycle?.on_leave_play?.length &&
+    card.engine.lifecycle?.on_runner_run_start?.length === 1 &&
+    card.engine.lifecycle.on_runner_run_start[0]?.condition === undefined
+  );
+}
+
 /** Complete public run-start consequence of an independently funded source. */
 export function runnerRunStartHostedCreditAddSourceProfile(
   definitionId: number | undefined,
