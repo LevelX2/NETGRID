@@ -73,6 +73,12 @@ function makeState(
     rulesFormatId: "unlimited",
     rulesFormatRevision: "classic-2026-12-06",
     stateVersion: 21,
+    turnSerial: 1,
+    corpDevelopment: {
+      turnSerial: 1,
+      basicAdvanceCount: 0,
+      continuouslyInstalledCardIds: ["ice_inner", "ice_outer"],
+    },
     activeSide: "corp",
     phase: "run",
     timingPoint: options.timingPoint ?? "run.jack_out_window",
@@ -369,6 +375,9 @@ describe("fort pass window", () => {
     });
     expect(server.ice[0]).toBe("hq_ice");
     expect(state.corp.hq).toEqual(["ice_inner"]);
+    expect(state.corpDevelopment.continuouslyInstalledCardIds).toEqual([
+      "ice_outer",
+    ]);
     expect(state.cardInstances.hq_ice?.zone).toEqual({
       side: "corp",
       zone: "serverIce",

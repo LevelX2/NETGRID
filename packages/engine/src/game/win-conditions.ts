@@ -61,6 +61,16 @@ function clearTerminalChoices(
   action?: Pick<LegalAction, "payload">,
 ): void {
   delete state.pendingChoice;
+  // A run-end tag can open its prevention window during the winning steal.
+  // The checkpoint ends the game first, so no part of that window survives.
+  if (
+    state.pendingAddTagContinuation &&
+    state.imminentEvent?.eventType === "add_tag"
+  ) {
+    delete state.pendingAddTagContinuation;
+    delete state.eventModificationWindow;
+    delete state.imminentEvent;
+  }
   if (!state.pendingBrokenIceVirusCounterChoice) return;
   delete state.pendingBrokenIceVirusCounterChoice;
 

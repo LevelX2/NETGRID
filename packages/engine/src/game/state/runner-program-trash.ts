@@ -33,18 +33,21 @@ export function trashRunnerInstalledProgram(
   const instance = mustInstance(state.cardInstances, cardId);
   const usesMemory = runnerProgramUsesMemory(state, cardId);
   const memoryCost = runnerInstalledProgramMemoryCost(state, cardId);
+  if (usesMemory) {
+    state.runner.memoryUsed = Math.max(0, state.runner.memoryUsed - memoryCost);
+  }
+  const removeFromGame =
+    instance.installedAsRunnerProgram?.removeFromGameOnLeavePlay;
+  removeFromAllZones(state, cardId);
+  // Copy only after the canonical departure clears installation-bound receipts.
   const {
     hostedOn: _hostedOn,
     installedAsRunnerProgram: _installedAsRunnerProgram,
     ...withoutHost
-  } = instance;
+  } = mustInstance(state.cardInstances, cardId);
   void _hostedOn;
   void _installedAsRunnerProgram;
-  if (usesMemory) {
-    state.runner.memoryUsed = Math.max(0, state.runner.memoryUsed - memoryCost);
-  }
-  removeFromAllZones(state, cardId);
-  if (instance.installedAsRunnerProgram?.removeFromGameOnLeavePlay) {
+  if (removeFromGame) {
     ensureSpecialZones(state).removedFromGame.push(cardId);
     state.cardInstances[cardId] = {
       ...withoutHost,

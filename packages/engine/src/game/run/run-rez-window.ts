@@ -558,6 +558,32 @@ export function corpRunRootRezWindowKey(run: ActiveRun): string {
   return `${run.runId}:${position}`;
 }
 
+/** An ability used in the movement window can consume its last remaining offer.
+ * The window then stays open until the Corp passes, as it does after a rez. */
+export function holdMovementRootRezWindowForPass(
+  state: GameState,
+  legalAction: LegalAction,
+): void {
+  if (
+    state.timingPoint !== "run.movement_rez_window" ||
+    !state.run ||
+    legalAction.side !== "corp" ||
+    (legalAction.type !== "activated_card_ability" &&
+      legalAction.type !== "trigger_ability")
+  )
+    return;
+  addPendingRootRezWindowPass(state.run);
+}
+
+function addPendingRootRezWindowPass(run: ActiveRun): void {
+  run.rootRezWindowPendingPassKeys = Array.from(
+    new Set([
+      ...(run.rootRezWindowPendingPassKeys ?? []),
+      corpRunRootRezWindowKey(run),
+    ]),
+  ).sort();
+}
+
 export function passCorpRunRootRezWindow(
   host: RunRezWindowHost,
   legalAction: LegalAction,
@@ -616,14 +642,8 @@ export function handleRunRootRezPostRez(
   legalAction?: LegalAction,
 ): RootRezContinuationResult {
   const run = host.state.run;
-  if (host.state.timingPoint === "run.movement_rez_window" && run) {
-    run.rootRezWindowPendingPassKeys = Array.from(
-      new Set([
-        ...(run.rootRezWindowPendingPassKeys ?? []),
-        corpRunRootRezWindowKey(run),
-      ]),
-    ).sort();
-  }
+  if (host.state.timingPoint === "run.movement_rez_window" && run)
+    addPendingRootRezWindowPass(run);
   const rezInterruptResult = startRezInterruptJackOutChoice(
     host,
     rezzedCardId,

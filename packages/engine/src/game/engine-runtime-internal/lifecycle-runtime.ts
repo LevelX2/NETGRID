@@ -141,18 +141,15 @@ export function createLifecycleRuntime(
       else if (hostedDefinition.type === "program")
         trashRunnerInstalledProgram(state, hostedId);
     }
-    const instanceAfterLifecycle = deps.mustInstance(
-      state.cardInstances,
-      cardId,
-    );
+    deps.removeFromAllZones(state, cardId);
+    // Copy only after the canonical departure clears installation-bound receipts.
     const {
       hostedOn: _hostedOn,
       orderedHostedProgramIds: _ordered,
       ...withoutHost
-    } = instanceAfterLifecycle;
+    } = deps.mustInstance(state.cardInstances, cardId);
     void _ordered;
     void _hostedOn;
-    deps.removeFromAllZones(state, cardId);
     if (
       definition.type === "hardware" &&
       !deps.hasCardImplementationMemoryUnitModifier(definition) &&
@@ -274,14 +271,15 @@ export function createLifecycleRuntime(
       const siblingPrograms = snapshot.instance.orderedHostedProgramIds?.length
         ? state.runner.rig.programs.slice()
         : undefined;
+      deps.removeFromAllZones(state, snapshot.cardId);
+      // Copy only after the canonical departure clears installation-bound receipts.
       const {
         hostedOn: _hostedOn,
         orderedHostedProgramIds: _ordered,
         ...withoutHost
-      } = snapshot.instance;
+      } = deps.mustInstance(state.cardInstances, snapshot.cardId);
       void _ordered;
       void _hostedOn;
-      deps.removeFromAllZones(state, snapshot.cardId);
       for (const id of siblingPrograms ?? [])
         if (state.runner.heap.includes(id)) orderedHostCollateral.add(id);
       const destination = snapshot.replacement ? "grip" : "heap";
@@ -415,16 +413,17 @@ export function createLifecycleRuntime(
       (state.runner.rig.programs.includes(cardId) &&
         sourceInstance.installedAsRunnerProgram?.removeFromGameOnLeavePlay)
     ) {
+      deps.removeFromAllZones(state, cardId);
+      // Copy only after the canonical departure clears installation-bound receipts.
       const {
         hostedOn: _hostedOn,
         orderedHostedProgramIds: _ordered,
         installedAsRunnerProgram: _installedAsRunnerProgram,
         ...withoutHost
-      } = sourceInstance;
+      } = deps.mustInstance(state.cardInstances, cardId);
       void _hostedOn;
       void _ordered;
       void _installedAsRunnerProgram;
-      deps.removeFromAllZones(state, cardId);
       removedFromGameZone(state).push(cardId);
       state.cardInstances[cardId] = {
         ...withoutHost,
@@ -440,18 +439,15 @@ export function createLifecycleRuntime(
       clearDepartedBreakerStrength(state, cardId);
       return;
     }
-    const instanceAfterLifecycle = deps.mustInstance(
-      state.cardInstances,
-      cardId,
-    );
+    deps.removeFromAllZones(state, cardId);
+    // Copy only after the canonical departure clears installation-bound receipts.
     const {
       hostedOn: _hostedOn,
       orderedHostedProgramIds: _ordered,
       ...withoutHost
-    } = instanceAfterLifecycle;
+    } = deps.mustInstance(state.cardInstances, cardId);
     void _hostedOn;
     void _ordered;
-    deps.removeFromAllZones(state, cardId);
     state.runner.grip.push(cardId);
     state.cardInstances[cardId] = {
       ...withoutHost,

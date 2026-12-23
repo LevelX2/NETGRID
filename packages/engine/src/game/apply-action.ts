@@ -29,6 +29,7 @@ import { withDeferredTagDamageQuote } from "./damage/tag-damage-reactions";
 import { resumeRunnerDrawInstall } from "./install/runner-draw-install";
 import { invalidateEngineFactFrame } from "./engine-fact-frame";
 import { archivesRootRezOriginMatches } from "./install/corp-archives-root-install";
+import { iceRedistributionRezOriginMatches } from "./play/corp-ice-redistribution";
 import { finishPreEncounterInstallation } from "./run/pre-encounter-install-window";
 import { appendDeferredDamageReceipts } from "./damage/turn-end-deferred-damage";
 import type {
@@ -485,16 +486,22 @@ function choiceContinuation(
           ? legalAction.payload?.operationRezEffect !== true ||
             legalAction.payload.operationRezActionId !== quote.actionId ||
             legalAction.payload.targetCardId !== quote.targetCardInstanceId
-          : legalAction.type !== "resolve_choice" ||
-            legalAction.payload?.corpDecision !== "rez_ice" ||
-            typeof legalAction.payload.corpIceRezOriginChoiceSource !==
-              "string" ||
-            !legalAction.payload.corpIceRezOriginChoiceSource.startsWith(
-              "card_implementation.corp_choice_rez_or_trash_ice_decision:" +
-                quote.targetCardInstanceId +
-                ":",
-            ) ||
-            legalAction.payload.cardId !== quote.targetCardInstanceId) ||
+          : !iceRedistributionRezOriginMatches(
+              state,
+              legalAction,
+              archives.rezAction,
+              quote.targetCardInstanceId,
+            ) &&
+            (legalAction.type !== "resolve_choice" ||
+              legalAction.payload?.corpDecision !== "rez_ice" ||
+              typeof legalAction.payload.corpIceRezOriginChoiceSource !==
+                "string" ||
+              !legalAction.payload.corpIceRezOriginChoiceSource.startsWith(
+                "card_implementation.corp_choice_rez_or_trash_ice_decision:" +
+                  quote.targetCardInstanceId +
+                  ":",
+              ) ||
+              legalAction.payload.cardId !== quote.targetCardInstanceId)) ||
       quote.targetDefinitionId !== choice.sourceCardDefinitionId ||
       quote.targetCardInstanceId !== choice.sourceCardInstanceId
     )
