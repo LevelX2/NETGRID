@@ -41,7 +41,6 @@ export function MaintenanceServerView({ area }: { area: Area }) {
         <ServerUpdate
           csrfToken={csrfToken}
           visible
-          standalone
           request={auth.request}
           onDirtyChange={setDirty}
         />
