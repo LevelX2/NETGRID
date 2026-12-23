@@ -17,8 +17,8 @@
       "on": "Ein",
       "off": "Aus",
       "effects": {
-        "selfRegistrationOpen": "Spieler können sich direkt auf der Anmeldeseite registrieren. Dafür muss die Registrierung erlaubt sein und die E-Mail-Bestätigung darf keine Pflicht sein.",
-        "registrationWithoutEmailOpen": "Ausgeschaltet müssen neue Spieler ihre E-Mail-Adresse über einen zugesandten Link bestätigen. Dafür brauchen sie eine Einladung, eine Registrierung ohne Einladung ist dann nicht möglich. Bestehende Konten bleiben unverändert.",
+        "selfRegistrationOpen": "Spieler können sich direkt auf der Anmeldeseite registrieren. Dafür muss die Registrierung insgesamt zugelassen sein.",
+        "registrationWithoutEmailOpen": "Ausgeschaltet müssen neue Spieler ihre E-Mail-Adresse über einen zugesandten Link bestätigen, mit und ohne Einladung. Jede Adresse gilt für ein Konto und dient zum Zurücksetzen des Passworts. Bestehende Konten bleiben unverändert.",
         "registrationOpen": "Erlaubt neue Registrierungen. Bestehende Konten bleiben unverändert.",
         "admissionOpen": "Erlaubt die Vergabe neuer Spielplätze, sofern der Wartungsmodus sie zulässt.",
         "newMatchesOpen": "Erlaubt den Beginn neuer Partien, sofern der Wartungsmodus ihn zulässt.",

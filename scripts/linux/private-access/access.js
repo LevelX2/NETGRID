@@ -117,6 +117,11 @@ const messages = {
     "Use the link in the email to choose your username, display name and password. Your invitation stays valid until then.",
     "Le lien dans l’e-mail vous permet de choisir votre nom d’utilisateur, votre nom affiché et votre mot de passe. L’invitation reste valable jusque-là.",
   ],
+  signupHint: [
+    "Wir schicken dir einen Link, über den du Anmeldenamen, Anzeigenamen und Passwort festlegst. Mit dieser Adresse kannst du später dein Passwort zurücksetzen.",
+    "We will send you a link to choose your username, display name and password. You can use this address to reset your password later.",
+    "Vous recevrez un lien pour choisir votre nom d’utilisateur, votre nom affiché et votre mot de passe. Cette adresse vous permettra aussi de réinitialiser votre mot de passe.",
+  ],
   forgotHint: [
     "Gib die bestätigte E-Mail-Adresse deines Spielerkontos ein.",
     "Enter the verified email address of your player account.",
@@ -327,8 +332,10 @@ function renderLabels() {
   const optional = mode === "verify" && emailMode === "optional";
   const signup =
     mode === "invite" || mode === "activate" || mode === "register";
-  const request = mode === "forgot" || mode === "verify";
-  byId("title").textContent = t(optional ? "invite" : mode || "login");
+  const request = mode === "forgot" || mode === "verify" || mode === "signup";
+  byId("title").textContent = t(
+    optional ? "invite" : mode === "signup" ? "register" : mode || "login",
+  );
   submit.textContent = t(
     submitOverride ??
       (optional
@@ -344,7 +351,13 @@ function renderLabels() {
   byId("loginLabel").textContent = t(signup ? "chooseName" : "loginName");
   byId("emailLabel").textContent = t(optional ? "optionalEmail" : "email");
   byId("emailHint").textContent = t(
-    optional ? "optionalHint" : mode === "verify" ? "verifyHint" : "forgotHint",
+    optional
+      ? "optionalHint"
+      : mode === "verify"
+        ? "verifyHint"
+        : mode === "signup"
+          ? "signupHint"
+          : "forgotHint",
   );
   byId("codeField").querySelector("span").textContent = t(
     mode === "reset" || mode === "recover"
@@ -445,7 +458,12 @@ email.addEventListener("input", () => {
 renderLabels();
 function select(next, token = "", skipEmail = false) {
   const enabled = emailMode === "required" || emailMode === "optional";
-  mode = enabled && next === "invite" && !skipEmail ? "verify" : next;
+  mode =
+    enabled && next === "invite" && !skipEmail
+      ? "verify"
+      : emailMode === "required" && next === "register"
+        ? "signup"
+        : next;
   const optional = mode === "verify" && emailMode === "optional";
   form.reset();
   for (const field of form.querySelectorAll("input"))
@@ -455,10 +473,10 @@ function select(next, token = "", skipEmail = false) {
   displayEdited = false;
   setStatus();
   const loggingIn = mode === "login";
-  const request = mode === "verify" || mode === "forgot";
+  const request = mode === "verify" || mode === "forgot" || mode === "signup";
   const signup =
     mode === "invite" || mode === "activate" || mode === "register";
-  const needsCode = mode !== "forgot" && mode !== "register" && !loggingIn;
+  const needsCode = !["forgot", "register", "signup", "login"].includes(mode);
   byId("recoveryHint").hidden = mode !== "register" || emailMode !== "optional";
   byId("loginField").hidden = login.disabled = !loggingIn && !signup;
   byId("nameHint").hidden = !signup;
@@ -518,8 +536,7 @@ async function start() {
       throw Error("invalid_email_mode");
     if ((key === "verify" || key === "recover") && emailMode === "off")
       throw Error("email_unavailable");
-    selfRegistrationOpen =
-      policy.selfRegistrationOpen === true && emailMode !== "required";
+    selfRegistrationOpen = policy.selfRegistrationOpen === true;
     select(
       key === "verify" ? "activate" : key || "login",
       key ? query.get(key) : "",
@@ -576,6 +593,7 @@ form.onsubmit = async (event) => {
     invite: ["invites/" + token + "/accept", credentials],
     reset: ["resets/" + token + "/accept", { newPassword: password.value }],
     verify: ["email/verify", { token, email: email.value.trim() }],
+    signup: ["email/verify", { email: email.value.trim() }],
     activate: ["email/activate", { token, ...credentials }],
     forgot: ["email/forgot", { email: email.value.trim() }],
     recover: ["resets/accept", { token, newPassword: password.value }],
@@ -593,9 +611,9 @@ form.onsubmit = async (event) => {
     if (response.ok) {
       if (!response.headers.get("content-type")?.includes("application/json"))
         throw Error("unexpected_response");
-      if (mode === "verify" || mode === "forgot") {
+      if (mode === "verify" || mode === "signup" || mode === "forgot") {
         setStatus(
-          mode === "verify" ? "verifySent" : "recoverySent",
+          mode === "forgot" ? "recoverySent" : "verifySent",
           "checkSpam",
         );
         submitOverride = "resend";
@@ -610,7 +628,10 @@ form.onsubmit = async (event) => {
       location.replace("/");
       return;
     }
-    if (response.status === 409 && mode === "register") {
+    if (
+      response.status === 409 &&
+      ["register", "signup", "activate"].includes(mode)
+    ) {
       const { error } = await response.json();
       setStatus(
         error?.code === "beta_registration_closed" ? "closed" : "unavailable",

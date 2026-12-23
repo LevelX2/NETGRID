@@ -2847,8 +2847,7 @@ async function routeHttp(
         deploymentConfig.profile === "private_internet" &&
         deploymentConfig.rateLimitProfile !== "off" &&
         settings?.registrationOpen === true &&
-        settings.selfRegistrationOpen === true &&
-        accountAuth?.email?.mode !== "required"
+        settings.selfRegistrationOpen === true
       );
     };
 
@@ -2977,7 +2976,27 @@ async function routeHttp(
         if (!email)
           return sendJson(response, 400, accountRequestRejectedPayload());
         const verify = url.pathname.endsWith("/verify");
-        if (
+        const mail = accountAuth.email;
+        const withoutInvite = verify && body.token === undefined;
+        if (withoutInvite) {
+          if (!selfRegistrationOpen())
+            return sendJson(response, 409, {
+              error: { code: "beta_registration_closed" },
+            });
+          if (
+            !checkRateLimit(
+              response,
+              rateLimiter,
+              "account_register",
+              request,
+              deploymentConfig,
+              "account-protected-register",
+            )
+          )
+            return;
+          if (mail.selfRegistrationMailsExhausted())
+            return sendJson(response, 429, accountRequestRejectedPayload());
+        } else if (
           verify &&
           (!/^[A-Za-z0-9_-]{43}$/.test(token) ||
             (await accountAuth.inspectInvite(token))?.expiresAt !== null)
@@ -2985,11 +3004,12 @@ async function routeHttp(
           return sendJson(response, 404, accountOneTimeTokenInvalidPayload());
         // Keep account lookup and SMTP latency out of the public response.
         sendJson(response, 202, { accepted: true });
-        const mail = accountAuth.email;
         setImmediate(() => {
           const job = verify
             ? mail.registration(
-                accountAuth.sessions.hashOneTimeToken("invite", token),
+                withoutInvite
+                  ? undefined
+                  : accountAuth.sessions.hashOneTimeToken("invite", token),
                 email,
               )
             : accountAuth.requestRecovery(email);
@@ -3025,12 +3045,19 @@ async function routeHttp(
       }
       if (url.pathname === "/api/account/email/activate") {
         try {
-          const accepted = await accountAuth.acceptInvite({
-            inviteToken: "",
+          const proof = accountAuth.email.registrationProof(token);
+          const input = {
             verificationToken: token,
             ...invitationNames(body),
             password: typeof body.password === "string" ? body.password : "",
-          });
+          };
+          const accepted =
+            proof && !proof.inviteHash
+              ? await accountAuth.registerBetaPlayer(
+                  input,
+                  selfRegistrationOpen,
+                )
+              : await accountAuth.acceptInvite({ inviteToken: "", ...input });
           if (!accepted)
             return sendJson(response, 404, accountOneTimeTokenInvalidPayload());
           return setAccountSessionResponse(
@@ -3042,6 +3069,13 @@ async function routeHttp(
         } catch (error) {
           const payload = accountInputErrorPayload(error);
           if (payload) return sendJson(response, 400, payload);
+          if (
+            error instanceof Error &&
+            error.message === "beta_registration_closed"
+          )
+            return sendJson(response, 409, {
+              error: { code: "beta_registration_closed" },
+            });
           throw error;
         }
       }
@@ -3188,6 +3222,7 @@ async function routeHttp(
         const created = beta
           ? await accountAuth.registerBetaPlayer(input, selfRegistrationOpen)
           : await accountAuth.registerProtectedAccount(input);
+        if (!created) throw Error("beta_registration_failed");
         setAccountSessionResponse(
           response,
           request,
