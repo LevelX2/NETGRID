@@ -5,6 +5,9 @@ import { configuredServerHttp } from "../../lib/server-endpoint";
 import { loadStandardDecks, type StandardDeck } from "./account-deck-client";
 
 export const STANDARD_DECK_CATALOG_TIMEOUT_MS = 8_000;
+export const STANDARD_DECK_CATALOG_RETRY_DELAYS_MS: readonly number[] = [
+  1_000, 3_000,
+];
 
 export type StandardDeckCatalogPayload = {
   catalog: {
@@ -117,6 +120,36 @@ export async function requestStandardDeckCatalog(
   } finally {
     if (timeoutId !== undefined) clearTimeout(timeoutId);
   }
+}
+
+// Retries only failures that can pass by themselves. A rejected request or an
+// invalid catalog is reported at once, and the last error always reaches the UI.
+export async function requestStandardDeckCatalogWithRetry({
+  request = () => requestStandardDeckCatalog(),
+  delaysMs = STANDARD_DECK_CATALOG_RETRY_DELAYS_MS,
+  isCurrent = () => true,
+}: {
+  request?: () => Promise<StandardDeckCatalogPayload>;
+  delaysMs?: readonly number[];
+  isCurrent?: () => boolean;
+} = {}): Promise<StandardDeckCatalogPayload> {
+  for (const delayMs of delaysMs) {
+    try {
+      return await request();
+    } catch (error) {
+      if (!isTransientStandardDeckCatalogError(error)) throw error;
+      await new Promise<void>((resolve) => setTimeout(resolve, delayMs));
+      if (!isCurrent()) throw error;
+    }
+  }
+  return request();
+}
+
+function isTransientStandardDeckCatalogError(error: unknown): boolean {
+  if (error instanceof StandardDeckCatalogPayloadError) return false;
+  if (error instanceof AccountClientError)
+    return error.status >= 500 || error.status === 429;
+  return true;
 }
 
 export function validateStandardDeckCatalogPayload(
