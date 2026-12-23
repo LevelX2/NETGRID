@@ -63,6 +63,7 @@ const bundle = build({
 function snapshot(): BetaAdminSnapshot {
   return {
     accountEmailMode: "optional",
+    legalPages: { imprint: "", privacy: "" },
     settings: {
       limit: 20,
       registrationOpen: true,

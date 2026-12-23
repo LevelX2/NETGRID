@@ -63,6 +63,7 @@ const bundle = build({
 function snapshot(): BetaAdminSnapshot {
   return {
     accountEmailMode: "optional",
+    legalPages: { imprint: "", privacy: "" },
     settings: {
       limit: 20,
       registrationOpen: true,
@@ -471,6 +472,10 @@ for (const [locale, width] of [
           status: 409,
           json: { error: { code: "synthetic_reject" } },
         });
+      if (write.action === "setLegalPages") {
+        data.legalPages = { imprint: write.imprint, privacy: write.privacy };
+        return route.fulfill({ json: { ok: true } });
+      }
       if (write.action !== "configure") return route.abort();
       Object.assign(data.settings, write.settings);
       return route.fulfill({ json: { ok: true } });
@@ -503,6 +508,21 @@ for (const [locale, width] of [
       });
     }
     if (phase === "before") return;
+    const imprint = page.getByLabel(t.legalPages.imprint, { exact: true });
+    const publish = page.getByRole("button", { name: t.legalPages.save });
+    await expect(publish).toBeDisabled();
+    await imprint.fill("Rin Beispiel\nMusterweg 1");
+    await expect(page.getByText(t.legalPages.draft)).toBeVisible();
+    await publish.click();
+    await expect(publish).toBeDisabled();
+    await expect(imprint).toHaveValue("Rin Beispiel\nMusterweg 1");
+    expect(writes.splice(0)).toEqual([
+      {
+        action: "setLegalPages",
+        imprint: "Rin Beispiel\nMusterweg 1",
+        privacy: "",
+      },
+    ]);
     const confirmed = page.getByRole("region", {
       name: t.controlView.confirmed,
     });

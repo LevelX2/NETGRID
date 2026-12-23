@@ -38,6 +38,16 @@ Spielerkonto an und meldet es an. Bei optionaler E-Mail kann der Spieler
 später unter **Sicherheit** eine Adresse für die Wiederherstellung bestätigen.
 Siehe [Kontozugang](account-alpha-operations.md#sicherheitsverhalten).
 
+Unter **Impressum und Datenschutz** veröffentlicht der Admin zwei Klartexte.
+Sie stehen ohne Anmeldung auf der Anmeldeseite, außerdem auf der Warteseite und
+in den Optionen. Zeilen mit `## ` am Anfang werden Überschriften, HTML wird
+als Text angezeigt. Ein leeres Feld blendet den Link aus. Der Server liefert
+die Texte als `legalPages` in der öffentlichen Zugangsrichtlinie aus. Eine
+Kopie außerhalb des Servers aufbewahren, denn die Spielersicherung enthält sie
+nicht. Siehe [Vorlagen](datenschutz-vorlage.md). **Über NETGRID** steht in jeder
+Betriebsart in den Optionen. Seine Texte liegen in den Sprachdateien und in
+`access.js`. Ein Test hält beide gleich.
+
 Die Anzahl registrierter Konten ist unabhängig vom Platzlimit.
 Ein eingeloggtes Konto kann einen Platz anfordern. Bei Vollbelegung wird
 genau ein privater Warteeintrag je Konto erzeugt. Eine priorisierte

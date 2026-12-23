@@ -1,5 +1,32 @@
 {
+  "About": {
+    "link": "À propos de NETGRID",
+    "imprint": "Mentions légales",
+    "privacy": "Confidentialité",
+    "close": "Fermer",
+    "intro": "NETGRID est un projet de fans non officiel et non commercial.",
+    "basis": "Il est basé sur Netrunner de Richard Garfield, publié en 1996 par Wizards of the Coast et situé dans l’univers de Cyberpunk 2020 (R. Talsorian Games).",
+    "rights": "Il n’est pas affilié à ces entreprises. Les noms, les marques et les textes des cartes appartiennent à leurs propriétaires respectifs.",
+    "sets": "Extensions de cartes",
+    "setOriginal": "Set original, Proteus et Classic : Wizards of the Coast",
+    "setSilent": "Deux cartes supplémentaires dans Classic : issues de « Silent Impact », publié par NROHub",
+    "setChrysalid": "Chrysalid Matrix : Skipper Pickle, 1998–2003",
+    "setPatterns": "Repeat Intrusion Patterns : R. G. Flack, 1999",
+    "setMaintenance": "Maintenance Window : créé pour NETGRID",
+    "project": "Projet",
+    "initiator": "Lancé par LevelX2 et développé avec des outils d’IA.",
+    "source": "Code source sur GitHub"
+  },
   "BetaAdministration": {
+    "legalPages": {
+      "title": "Mentions légales et confidentialité",
+      "help": "Tout le monde peut lire ces textes sur la page de connexion, dans la salle d’attente et dans les options. Un champ vide masque le lien. Une ligne commençant par ## devient un titre.",
+      "imprint": "Mentions légales",
+      "privacy": "Politique de confidentialité",
+      "save": "Publier les textes",
+      "saving": "Publication…",
+      "draft": "Des modifications ne sont pas publiées."
+    },
     "releaseChannel": {
       "title": "Mention dans l’en-tête",
       "label": "Statut affiché",

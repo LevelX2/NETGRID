@@ -813,6 +813,36 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
     }
   });
 
+  it("publishes the operator's legal texts signed out and only as an administrator", async () => {
+    const f = await fixture();
+    try {
+      const shown = async () =>
+        (await (await fetch(f.base + "/api/account/access-policy")).json())
+          .legalPages;
+      const save = async (texts: object, actor = f.admin) =>
+        (
+          await f.call("/api/account/beta/admin", actor, {
+            action: "setLegalPages",
+            ...texts,
+          })
+        ).status;
+      const texts = { imprint: "Rin Beispiel", privacy: "## Zweck\nSpielen" };
+      expect(await shown()).toEqual({ imprint: "", privacy: "" });
+      expect(await save(texts, f.profiles[0]!)).toBe(403);
+      expect(await save({ imprint: "Rin Beispiel" })).toBe(409);
+      expect(await save({ ...texts, imprint: "x".repeat(4_001) })).toBe(409);
+      expect(await shown()).toEqual({ imprint: "", privacy: "" });
+      expect(
+        await save({ imprint: " Rin Beispiel\n", privacy: "## Zweck\r\nSpielen" }),
+      ).toBe(200);
+      expect(await shown()).toEqual(texts);
+      expect(await save({ imprint: "", privacy: "" })).toBe(200);
+      expect(await shown()).toEqual({ imprint: "", privacy: "" });
+    } finally {
+      await f.handle.close();
+    }
+  });
+
   it("does not offer the synchronous simulation on the internet server", async () => {
     const f = await fixture();
     try {

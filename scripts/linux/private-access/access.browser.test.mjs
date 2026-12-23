@@ -35,6 +35,26 @@ test("all login-page text keys exist and all messages have three translations", 
     assert.ok(keys.has(key), key);
 });
 
+test("the login page describes the project like the web client", async () => {
+  const block = /^const messages = (\{[\s\S]*?^\});/m.exec(js)[1];
+  for (const [index, locale] of ["de", "en", "fr"].entries()) {
+    const file = new URL(
+      `../../../apps/web/messages/${locale}.json`,
+      import.meta.url,
+    );
+    const { About } = JSON.parse(await readFile(file, "utf8"));
+    for (const [key, text] of Object.entries(About)) {
+      const name = "about" + key[0].toUpperCase() + key.slice(1);
+      const entry = new RegExp(`^  ${name}: (\\[[\\s\\S]*?\\]),$`, "m").exec(
+        block,
+      );
+      assert.ok(entry, name);
+      const texts = [...entry[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)];
+      assert.equal(texts[index][1], text, `${locale}.${key}`);
+    }
+  }
+});
+
 async function chooseLanguage(page, locale) {
   await page.locator("#language").click();
   await page.locator(`#languages [lang="${locale}"]`).click();
@@ -50,6 +70,7 @@ for (const browserType of [firefox, chromium]) {
 async function exerciseAccess(t, browserType) {
   let policy = "optional";
   let selfRegistrationOpen = false;
+  let legalPages;
   let status = 200;
   let errorCode;
   const calls = [];
@@ -91,7 +112,11 @@ async function exerciseAccess(t, browserType) {
           "content-type": "application/json",
         })
         .end(
-          JSON.stringify({ accountEmailMode: policy, selfRegistrationOpen }),
+          JSON.stringify({
+            accountEmailMode: policy,
+            selfRegistrationOpen,
+            legalPages,
+          }),
         );
     } else if (req.method === "POST" && target.startsWith("/api/account/")) {
       let body = "";
@@ -332,8 +357,32 @@ async function exerciseAccess(t, browserType) {
   await page.locator("#submit:enabled").waitFor();
   assert.equal(await heading(page), "Anmelden");
   policy = "required";
+  legalPages = {
+    imprint: "## Betreiber\nRin Beispiel\nMusterweg 1\n\n<b>Kontakt</b>",
+    privacy: "",
+  };
+  const infoButton = (name) => page.locator(`[data-info="${name}"]`);
+  assert.equal(await infoButton("imprint").isVisible(), false);
   await page.reload();
   await page.locator("#submit:enabled").waitFor();
+  assert.equal(await infoButton("privacy").isVisible(), false);
+  await infoButton("imprint").click();
+  assert.equal(await page.locator("#infoTitle").textContent(), "Impressum");
+  assert.equal(await page.locator("#infoBody h3").textContent(), "Betreiber");
+  assert.deepEqual(await page.locator("#infoBody p").allTextContents(), [
+    "Rin Beispiel\nMusterweg 1",
+    "<b>Kontakt</b>",
+  ]);
+  await page.keyboard.press("Escape");
+  assert.equal(await page.locator("#info").isVisible(), false);
+  await infoButton("about").click();
+  assert.match(
+    await page.locator("#aboutText").innerText(),
+    /Richard Garfield/,
+  );
+  assert.equal(await page.locator("#infoBody").isVisible(), false);
+  await page.locator("#infoClose").click();
+  assert.equal(await page.locator("#info").isVisible(), false);
   await register.click();
   assert.equal(await heading(page), "Registrieren");
   assert.equal(await page.locator("#login").isVisible(), false);

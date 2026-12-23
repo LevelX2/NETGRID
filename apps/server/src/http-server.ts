@@ -2464,6 +2464,20 @@ async function routeHttp(
         else if (body.action === "setReleaseChannel") {
           if (!releaseChannel.choose(body.channel))
             throw new BetaAccessError("beta_release_channel_invalid");
+        } else if (body.action === "setLegalPages") {
+          try {
+            betaStore.saveLegalPages({
+              imprint: body.imprint,
+              privacy: body.privacy,
+            });
+          } catch (error) {
+            if (
+              error instanceof Error &&
+              error.message === "legal_pages_invalid"
+            )
+              throw new BetaAccessError("legal_pages_invalid");
+            throw error;
+          }
         } else if (
           body.action === "configure" &&
           body.settings &&
@@ -2560,6 +2574,7 @@ async function routeHttp(
         },
         accountEmailMode: accountAuth.email?.configuredMode ?? "off",
         releaseChannel: releaseChannel.status(),
+        legalPages: betaStore.readLegalPages(),
         totals: {
           registered: accounts.length,
           active: accounts.filter(
@@ -2873,6 +2888,9 @@ async function routeHttp(
           ? {
               betaAdmissionEnabled: true,
               releaseChannel: releaseChannel.status().current,
+              // Part of this answer because the proxy opens no other read route
+              // to visitors without a session.
+              legalPages: betaStore.readLegalPages(),
             }
           : {}),
         publicOverviewEnabled: true,

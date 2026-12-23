@@ -22,7 +22,7 @@ import {useEffect} from "react";
 import {ProfilePreferences} from "./features/settings/ProfilePreferences";
 const accountSession = {
   status: "authenticated", account: { accountId:"test", displayName: "Rin", role: window.role }, session: { sessionId: "test-session", authStrength: "password" },
-  accessPolicy: { betaAdmissionEnabled: true }, csrfToken: "test-csrf", required: true,
+  accessPolicy: { betaAdmissionEnabled: true, legalPages: { imprint: "## Betreiber\\nRin Beispiel\\nMusterweg 1\\n\\nKontakt: <b>rin</b>", privacy: "" } }, csrfToken: "test-csrf", required: true,
 };
 function Game() {
   useEffect(() => {
@@ -152,6 +152,23 @@ for (const role of ["user", "admin"] as const) {
       "https://github.com/LevelX2/NETGRID",
     );
     await expect(project).toHaveAttribute("target", "_blank");
+    const info = page.getByRole("dialog");
+    await page.getByRole("button", { name: de.About.link }).click();
+    await expect(info).toContainText("Richard Garfield");
+    await expect(info.getByRole("listitem")).toHaveCount(5);
+    await page.keyboard.press("Escape");
+    await expect(info).not.toBeVisible();
+    // An empty text has no link. Operator text is never read as markup.
+    await expect(
+      page.getByRole("button", { name: de.About.privacy }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: de.About.imprint }).click();
+    await expect(
+      info.getByRole("heading", { name: "Betreiber" }),
+    ).toBeVisible();
+    await expect(info).toContainText("Kontakt: <b>rin</b>");
+    await info.getByRole("button", { name: de.About.close }).click();
+    await expect(info).not.toBeVisible();
     await expect(page.getByRole("img", { name: "NETGRID" })).toBeVisible();
     const profile = page.getByRole("button", { name: /Rin.*Profil/ });
     await expect(

@@ -6,9 +6,9 @@ const messages = {
     "NETGRID · Connexion",
   ],
   server: [
-    "Privater Spielserver",
-    "Private game server",
-    "Serveur de jeu privé",
+    "Kartenspiel im Browser",
+    "Card game in your browser",
+    "Jeu de cartes en ligne",
   ],
   language: [
     "Sprache der Oberfläche",
@@ -261,6 +261,63 @@ const messages = {
     "Enter a valid email address.",
     "Saisissez une adresse e-mail valide.",
   ],
+  // Same texts as "About" in apps/web/messages, compared by the browser test.
+  aboutLink: ["Über NETGRID", "About NETGRID", "À propos de NETGRID"],
+  aboutImprint: ["Impressum", "Legal notice", "Mentions légales"],
+  aboutPrivacy: ["Datenschutz", "Privacy", "Confidentialité"],
+  aboutClose: ["Schließen", "Close", "Fermer"],
+  aboutIntro: [
+    "NETGRID ist ein inoffizielles, nicht kommerzielles Fanprojekt.",
+    "NETGRID is an unofficial, non-commercial fan project.",
+    "NETGRID est un projet de fans non officiel et non commercial.",
+  ],
+  aboutBasis: [
+    "Es basiert auf Netrunner von Richard Garfield, 1996 bei Wizards of the Coast erschienen und in der Welt von Cyberpunk 2020 (R. Talsorian Games) angesiedelt.",
+    "It is based on Netrunner by Richard Garfield, published by Wizards of the Coast in 1996 and set in the world of Cyberpunk 2020 (R. Talsorian Games).",
+    "Il est basé sur Netrunner de Richard Garfield, publié en 1996 par Wizards of the Coast et situé dans l’univers de Cyberpunk 2020 (R. Talsorian Games).",
+  ],
+  aboutRights: [
+    "Es besteht keine Verbindung zu diesen Unternehmen. Namen, Marken und Kartentexte gehören den jeweiligen Rechteinhabern.",
+    "It is not affiliated with these companies. Names, trademarks and card texts belong to their respective owners.",
+    "Il n’est pas affilié à ces entreprises. Les noms, les marques et les textes des cartes appartiennent à leurs propriétaires respectifs.",
+  ],
+  aboutSets: ["Kartensets", "Card sets", "Extensions de cartes"],
+  aboutSetOriginal: [
+    "Originalset, Proteus und Classic: Wizards of the Coast",
+    "Original Set, Proteus and Classic: Wizards of the Coast",
+    "Set original, Proteus et Classic : Wizards of the Coast",
+  ],
+  aboutSetSilent: [
+    "Zwei Zusatzkarten in Classic: aus „Silent Impact“, veröffentlicht von NROHub",
+    "Two additional cards in Classic: from “Silent Impact”, published by NROHub",
+    "Deux cartes supplémentaires dans Classic : issues de « Silent Impact », publié par NROHub",
+  ],
+  aboutSetChrysalid: [
+    "Chrysalid Matrix: Skipper Pickle, 1998–2003",
+    "Chrysalid Matrix: Skipper Pickle, 1998–2003",
+    "Chrysalid Matrix : Skipper Pickle, 1998–2003",
+  ],
+  aboutSetPatterns: [
+    "Repeat Intrusion Patterns: R. G. Flack, 1999",
+    "Repeat Intrusion Patterns: R. G. Flack, 1999",
+    "Repeat Intrusion Patterns : R. G. Flack, 1999",
+  ],
+  aboutSetMaintenance: [
+    "Maintenance Window: eigenes Set von NETGRID",
+    "Maintenance Window: created for NETGRID",
+    "Maintenance Window : créé pour NETGRID",
+  ],
+  aboutProject: ["Projekt", "Project", "Projet"],
+  aboutInitiator: [
+    "Initiiert von LevelX2 und mit KI-Werkzeugen entwickelt.",
+    "Initiated by LevelX2 and developed with AI tools.",
+    "Lancé par LevelX2 et développé avec des outils d’IA.",
+  ],
+  aboutSource: [
+    "Quellcode auf GitHub",
+    "Source code on GitHub",
+    "Code source sur GitHub",
+  ],
 };
 const byId = (id) => document.getElementById(id);
 const world = new Image();
@@ -308,6 +365,48 @@ let locale = "de";
 let statusKeys = [];
 let submitOverride;
 const invalidFields = new Set();
+const info = byId("info");
+const infoBody = byId("infoBody");
+const infoButtons = document.querySelectorAll("[data-info]");
+const infoTitles = {
+  about: "aboutLink",
+  imprint: "aboutImprint",
+  privacy: "aboutPrivacy",
+};
+let legalPages = {};
+let infoPage;
+// The operator's plain text: a line starting with ## is a heading, blank lines
+// separate paragraphs.
+function legalText(text) {
+  return text
+    .split(/^(## .*)$|\n{2,}/m)
+    .filter((part) => part?.trim())
+    .map((part) => {
+      const heading = part.startsWith("## ");
+      const element = document.createElement(heading ? "h3" : "p");
+      element.textContent = heading ? part.slice(3) : part.trim();
+      return element;
+    });
+}
+function renderInfo() {
+  if (!infoPage) return;
+  const about = infoPage === "about";
+  byId("aboutText").hidden = !about;
+  infoBody.hidden = about;
+  infoBody.replaceChildren(...(about ? [] : legalText(legalPages[infoPage])));
+  byId("infoTitle").textContent = t(infoTitles[infoPage]);
+}
+for (const button of infoButtons)
+  button.onclick = () => {
+    infoPage = button.dataset.info;
+    renderInfo();
+    info.showModal();
+    info.scrollTop = 0;
+  };
+byId("infoClose").onclick = () => info.close();
+info.addEventListener("click", (event) => {
+  if (event.target === info) info.close();
+});
 const t = (key) => messages[key][accessLocales.indexOf(locale)];
 function renderStatus() {
   statusLine.textContent = statusKeys.map(t).join(" ");
@@ -370,6 +469,7 @@ function renderLabels() {
     mode && mode !== "login" ? "newPassword" : "password",
   );
   renderStatus();
+  renderInfo();
 }
 const storedLocale = document.cookie.match(
   /(?:^|;\s*)netgrid\.locale=(de|en|fr)(?:;|$)/,
@@ -537,6 +637,10 @@ async function start() {
     if ((key === "verify" || key === "recover") && emailMode === "off")
       throw Error("email_unavailable");
     selfRegistrationOpen = policy.selfRegistrationOpen === true;
+    legalPages = policy.legalPages ?? {};
+    for (const button of infoButtons)
+      if (button.dataset.info !== "about")
+        button.hidden = !legalPages[button.dataset.info];
     select(
       key === "verify" ? "activate" : key || "login",
       key ? query.get(key) : "",

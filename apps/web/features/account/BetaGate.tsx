@@ -10,6 +10,7 @@ import {
 import { ExternalLink } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 import shellImages from "../../lib/shell-images.json";
+import { AboutLinks } from "../app-shell/AboutLinks";
 import { ServerNotice } from "../app-shell/ServerNotice";
 import { AccountPanel } from "./AccountPanel";
 import { PlayerIdentity } from "./PlayerPortrait";
@@ -152,16 +153,19 @@ function WaitingRoom({
           <AccountPanel accountSession={accountSession} />
         </section>
       )}
-      <a
-        className="betaGateProject"
-        href="https://github.com/LevelX2/NETGRID"
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        {t("project")}
-        <ExternalLink size={14} aria-hidden="true" />
-        <span className="srOnly"> {settings("wikiNewTab")}</span>
-      </a>
+      <footer className="betaGateFooter">
+        <a
+          className="betaGateProject"
+          href="https://github.com/LevelX2/NETGRID"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t("project")}
+          <ExternalLink size={14} aria-hidden="true" />
+          <span className="srOnly"> {settings("wikiNewTab")}</span>
+        </a>
+        <AboutLinks legalPages={accountSession.accessPolicy?.legalPages} />
+      </footer>
     </main>
   );
 }
