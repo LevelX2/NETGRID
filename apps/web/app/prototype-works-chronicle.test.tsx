@@ -83,7 +83,7 @@ it.each(["de", "en", "fr"] as const)(
         renderToStaticMarkup(<>{presentations[721]!.title}</>),
       );
       expect(html).toContain("2");
-      expect(html).toMatch(/Remote 2|À distance 2|Außenfort 2/);
+      expect(html).toMatch(/Remote 2|Serveur distant 2|Außenfort 2/);
       expect(html).not.toContain(
         renderToStaticMarkup(<>{presentations[432]!.title}</>),
       );
@@ -93,7 +93,7 @@ it.each(["de", "en", "fr"] as const)(
       expect(items[0]!.title).toContain(presentations[721]!.title);
       expect(items[0]!.title).toContain("0");
       expect(items[1]!.title).toContain(presentations[721]!.title);
-      expect(items[1]!.title).toMatch(/Remote 2|À distance 2|Außenfort 2/);
+      expect(items[1]!.title).toMatch(/Remote 2|Serveur distant 2|Außenfort 2/);
       expect(items[1]!.title).toMatch(/2 [Cc]r[eé]dits/);
       expect(items[1]!.title).toMatch(
         /erste Aktion|first action|première action/,
