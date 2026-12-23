@@ -29,6 +29,14 @@ import { useLocale, useTranslations } from "use-intl/react";
 import type { DeckFormatReport } from "@netgrid/decks";
 import type { RulesFormatId } from "@netgrid/shared";
 import { DeckFormatBadges } from "./DeckFormatBadges";
+import { DeckPurposeInline } from "./DeckPurposeInline";
+import {
+  DECK_PURPOSE_CLASSES,
+  matchesDeckPurpose,
+  standardDeckPurpose,
+  type DeckPurpose,
+  type DeckPurposeFilter,
+} from "./standard-deck-purpose";
 import { useDeckValidationIssues } from "./useDeckValidationIssues";
 
 import {
@@ -61,6 +69,7 @@ type DeckSlotOption = {
   formats?: DeckFormatReport[];
   disabled?: boolean;
   reason?: string;
+  purpose?: DeckPurpose | undefined;
 };
 
 function DeckSlotPicker({
@@ -83,14 +92,24 @@ function DeckSlotPicker({
   onSelect(value: string): void;
 }) {
   const t = useTranslations("Decks.selection");
+  const purposeT = useTranslations("Decks.purpose");
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const filterRef = useRef<HTMLLabelElement>(null);
+  const filterRef = useRef<HTMLDivElement>(null);
   const openedByPointer = useRef(false);
   const [open, setOpen] = useState(false);
   const [expanded, setExpanded] = useState({ standard: true, personal: true });
   const [showNonMatching, setShowNonMatching] = useState(false);
+  const [purposeFilter, setPurposeFilter] = useState<DeckPurposeFilter>("all");
+  const purposeLabel = (purpose: DeckPurpose, short: boolean) => {
+    const name = purposeT(
+      `${short ? "shortClasses" : "classes"}.${purpose.primaryClass}`,
+    );
+    return purpose.status === "inferred"
+      ? purposeT("proposal", { name })
+      : name;
+  };
   const selectedStandard = standardOptions.find(
     (option) => option.value === value,
   );
@@ -240,6 +259,7 @@ function DeckSlotPicker({
           close();
           return;
         }
+        if (event.target instanceof HTMLSelectElement) return;
         if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
           return;
         event.preventDefault();
@@ -309,19 +329,55 @@ function DeckSlotPicker({
         role="dialog"
         aria-label={label}
       >
-        <label className="deckSlotFilter" ref={filterRef}>
-          <input
-            type="checkbox"
-            checked={showNonMatching}
-            onChange={(event) => setShowNonMatching(event.target.checked)}
-          />
-          {t("showNonMatching")}
-        </label>
+        <div className="deckSlotFilter" ref={filterRef}>
+          <label className="deckSlotCompatibility" title={t("showNonMatching")}>
+            <input
+              type="checkbox"
+              aria-label={t("showNonMatching")}
+              checked={showNonMatching}
+              onChange={(event) => setShowNonMatching(event.target.checked)}
+            />
+            <span className="deckSlotCompatibilityFull">
+              {t("showNonMatching")}
+            </span>
+            <span className="deckSlotCompatibilityShort">
+              {t("showNonMatchingShort")}
+            </span>
+          </label>
+          <span className="deckSlotPurposeFilterBox">
+            <select
+              className="deckSlotPurposeFilter"
+              aria-label={purposeT("filter")}
+              value={purposeFilter}
+              data-active={purposeFilter !== "all"}
+              onChange={(event) =>
+                setPurposeFilter(event.target.value as DeckPurposeFilter)
+              }
+            >
+              <option value="all">{purposeT("all")}</option>
+              {DECK_PURPOSE_CLASSES.map((key) => (
+                <option key={key} value={key}>
+                  {purposeT(`classes.${key}`)}
+                </option>
+              ))}
+            </select>
+          </span>
+        </div>
         <div className="deckSlotMenuList">
           {(["standard", "personal"] as const).map((group) => {
             const GroupIcon = group === "standard" ? Layers : UserRound;
             const options =
               group === "standard" ? standardOptions : personalOptions;
+            const visibleOptions = options.filter(
+              (option) =>
+                (showNonMatching || !option.disabled) &&
+                (group === "personal" ||
+                  matchesDeckPurpose(option, purposeFilter)),
+            );
+            const emptyFilter =
+              group === "standard" &&
+              purposeFilter !== "all" &&
+              !visibleOptions.some((option) => !option.random);
             return (
               <section className="deckSlotGroup" key={group}>
                 <button
@@ -347,51 +403,63 @@ function DeckSlotPicker({
                   aria-labelledby={`${id}-${group}-heading`}
                   hidden={!expanded[group]}
                 >
-                  {options
-                    .filter((option) => showNonMatching || !option.disabled)
-                    .map((option) => {
-                      const Icon = option.random ? Dices : GroupIcon;
-                      return (
-                        <button
-                          className="deckSlotOption"
-                          key={option.value}
-                          type="button"
-                          data-deck-value={option.value}
-                          aria-pressed={option.value === value}
-                          disabled={option.disabled}
-                          title={option.reason}
-                          onClick={() => {
-                            onSelect(option.value);
-                            close();
-                          }}
-                        >
-                          {option.iconId ? (
-                            <DeckIcon id={option.iconId} />
-                          ) : (
-                            <Icon size={16} aria-hidden="true" />
-                          )}
-                          <span className="deckSlotName">
-                            {option.label}
-                            {option.disabled ? (
-                              <small>{option.reason}</small>
-                            ) : null}
-                          </span>
-                          {!option.random ? (
-                            <DeckFormatBadges
-                              {...(option.formats
-                                ? { reports: option.formats }
-                                : {})}
+                  {visibleOptions.map((option) => {
+                    const Icon = option.random ? Dices : GroupIcon;
+                    return (
+                      <button
+                        className="deckSlotOption"
+                        key={option.value}
+                        type="button"
+                        data-deck-value={option.value}
+                        aria-pressed={option.value === value}
+                        aria-description={
+                          option.purpose
+                            ? purposeLabel(option.purpose, false)
+                            : undefined
+                        }
+                        disabled={option.disabled}
+                        title={option.reason}
+                        onClick={() => {
+                          onSelect(option.value);
+                          close();
+                        }}
+                      >
+                        {option.iconId ? (
+                          <DeckIcon id={option.iconId} />
+                        ) : (
+                          <Icon size={16} aria-hidden="true" />
+                        )}
+                        <span className="deckSlotName">
+                          {option.purpose ? (
+                            <DeckPurposeInline
+                              text={option.label}
+                              purpose={purposeLabel(option.purpose, true)}
                             />
+                          ) : (
+                            option.label
+                          )}
+                          {option.disabled ? (
+                            <small>{option.reason}</small>
                           ) : null}
-                          {option.value === value ? (
-                            <Check size={15} aria-hidden="true" />
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  {options.filter(
-                    (option) => showNonMatching || !option.disabled,
-                  ).length === 0 ? (
+                        </span>
+                        {!option.random ? (
+                          <DeckFormatBadges
+                            {...(option.formats
+                              ? { reports: option.formats }
+                              : {})}
+                          />
+                        ) : null}
+                        {option.value === value ? (
+                          <Check size={15} aria-hidden="true" />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+                  {emptyFilter ? (
+                    <p className="deckSlotEmpty" role="status">
+                      {purposeT("empty")}
+                    </p>
+                  ) : visibleOptions.length === 0 ? (
                     <p className="deckSlotEmpty">{t("noPersonalDecks")}</p>
                   ) : null}
                 </div>
@@ -623,6 +691,10 @@ export function DeckSlotSelect({
             },
             ...snapshots.map((snapshot) => ({
               value: snapshot.deckSnapshotId,
+              purpose: standardDeckPurpose(
+                snapshot.sourceDeckId,
+                snapshot.standardDeckVersion,
+              ),
               iconId: deckIconFor(snapshot.sourceDeckId),
               label: t("standard", {
                 name: standardDeckName(snapshot.sourceDeckId, locale),

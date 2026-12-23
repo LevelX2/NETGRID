@@ -67,6 +67,21 @@ describe("standard deck guide selection UI", () => {
     }
   });
 
+  it("binds the class to the catalog version even when the snapshot has revision 1", () => {
+    const standardDeckId = "standard_runner_schlagzeilenjaeger";
+    const snapshots = ["1.1.0", "1.0.0"].map((version) => ({
+      deckSnapshotId: `standard_${standardDeckId}_${version}`,
+      sourceDeckId: standardDeckId,
+      deckVersion: "1",
+      name: "Schlagzeilenjäger",
+    }));
+    const [current, old] = attachStandardDeckGuides(snapshots, [
+      { standardDeckId, version: "1.1.0" },
+    ]);
+    expect(current?.standardDeckVersion).toBe("1.1.0");
+    expect(old?.standardDeckVersion).toBeUndefined();
+  });
+
   it("joins guide metadata by stable standard id and defaults to missing", () => {
     const guide = fixtureGuide();
     const attached = attachStandardDeckGuides(
@@ -85,6 +100,7 @@ describe("standard deck guide selection UI", () => {
       [
         {
           standardDeckId: "standard_current",
+          version: "1.0.0",
           guideStatus: "available" as const,
           guide,
         },

@@ -1741,6 +1741,73 @@
     }
   },
   "Decks": {
+    "purpose": {
+      "filter": "Deckklasse filtern",
+      "all": "Alle Klassen",
+      "empty": "Keine passenden Standarddecks. Wähle Alle Klassen zum Zurücksetzen.",
+      "proposal": "{name} (Vorschlag)",
+      "purpose": "Deckzweck",
+      "notStrength": "Keine Bewertung der Spielstärke.",
+      "strategy": "Strategie",
+      "difficulty": "Schwierigkeit",
+      "tempo": "Tempo",
+      "unknown": "Unbekannt",
+      "classes": {
+        "tournament": "Turnier",
+        "allround": "Allround",
+        "beginner": "Einsteiger",
+        "fun": "Spaß",
+        "experimental": "Experiment",
+        "card_test": "Kartentest",
+        "open": "Nicht eingestuft"
+      },
+      "shortClasses": {
+        "tournament": "Turnier",
+        "allround": "Allround",
+        "beginner": "Einsteiger",
+        "fun": "Spaß",
+        "experimental": "Experiment",
+        "card_test": "Kartentest",
+        "open": "Nicht eingestuft"
+      },
+      "difficulties": {
+        "easy": "Leicht",
+        "medium": "Mittel",
+        "hard": "Schwer",
+        "unknown": "Unbekannt"
+      },
+      "tempos": {
+        "fast": "Schnell",
+        "medium": "Mittel",
+        "slow": "Langsam",
+        "unknown": "Unbekannt"
+      },
+      "strategies": {
+        "corp_action_tempo": "Aktionstempo",
+        "corp_ambush_bluff": "Fallen und Bluff",
+        "corp_asset_economy": "Asset-Wirtschaft",
+        "corp_central_stabilize": "Zentralen stabilisieren",
+        "corp_damage_kill": "Schaden und Flatline",
+        "corp_deck_recycle_engine": "Deck-Recycling",
+        "corp_draw_engine": "Kartennachzug",
+        "corp_economy_rez_reserve": "Wirtschaft und Rez-Reserve",
+        "corp_fast_advance": "Schnelle Entwicklung",
+        "corp_ice_tax_glacier": "ICE-Kosten und Gletscher",
+        "corp_overadvance_value": "Überentwicklung",
+        "corp_remote_scoring": "Fort-Wertung",
+        "corp_rush_score": "Schnelle Wertung",
+        "corp_tag_trace_punish": "Tags und Spuren ausnutzen",
+        "runner_hq_pressure": "HQ-Druck",
+        "runner_interface_closeout": "Interface-Abschluss",
+        "runner_remote_contest": "Fort angreifen",
+        "runner_remote_trash": "Fort-Karten trashen",
+        "runner_rig_first": "Rig zuerst",
+        "runner_rnd_pressure": "F&E-Druck",
+        "runner_run_event_tempo": "Run-Ereignistempo",
+        "runner_search_breaker": "Breaker-Suche",
+        "runner_survival_defense": "Überleben und Abwehr"
+      }
+    },
     "performance": {
       "title": "Deckleistung",
       "smallSample": "Noch geringe Datenbasis",
@@ -1996,6 +2063,7 @@
         "missing": "Anleitung fehlt noch"
       },
       "showNonMatching": "Nicht passende Decks anzeigen",
+      "showNonMatchingShort": "Auch unpassende",
       "checkingFormats": "Formatprüfung läuft oder ist nicht verfügbar",
       "notAiSupported": "Dieses Deck ist nicht vollständig KI-unterstützt."
     },
