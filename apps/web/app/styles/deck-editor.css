@@ -134,6 +134,52 @@
   min-height: calc(100vh - 190px);
 }
 
+.deckPlaceholderPanel {
+  align-content: start;
+}
+
+.deckPlaceholderPanel > p {
+  margin: 0;
+}
+
+.deckPlaceholderPreview {
+  padding: 18px;
+}
+
+.deckPlaceholderCard,
+.deckPlaceholderRows > div,
+.deckPlaceholderTable > div {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--muted), transparent 96%);
+}
+
+.deckPlaceholderCard {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+}
+
+.deckPlaceholderRows {
+  display: grid;
+  gap: 10px;
+  padding-top: 6px;
+}
+
+.deckPlaceholderRows > div {
+  min-height: 100px;
+}
+
+.deckPlaceholderTable {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  min-height: 260px;
+}
+
+.deckBuilderGridEmpty input:disabled {
+  opacity: 0.5;
+}
+
 .deckStandardPreviewNotice {
   display: flex;
   align-items: center;

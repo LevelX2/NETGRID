@@ -1716,7 +1716,7 @@ export function DeckEditorPanel({
                 onChange={(event) => onSelectDeck(event.target.value)}
                 disabled={filteredLocalDecks.length === 0}
               >
-                <option value="">{t("noLocalDeck")}</option>
+                <option value="">{t("noDeckSelected")}</option>
                 {filteredLocalDecks.map((deck) => (
                   <option value={deck.deckId} key={deck.deckId}>
                     {t(`sideValue.${deck.side}`)} · {deck.name}{" "}
@@ -1742,7 +1742,6 @@ export function DeckEditorPanel({
     <section className="deckPanel panel">
       <div className="deckWorkspace">
         <div className="deckEditor">
-          {selectedDeck ? null : deckManagementPanel}
           {selectedDeck ? (
             <>
               {standardPreviewActive && standardDeckPreview ? (
@@ -2387,11 +2386,134 @@ export function DeckEditorPanel({
               </div>
             </>
           ) : (
-            <p className="meta deckEmpty">
-              {localDecks.length === 0
-                ? t("createOrImport")
-                : t("noDeckInSelection")}
-            </p>
+            <div
+              className={`deckBuilderGrid deckBuilderGridEmpty ${deckEditorMode === "table" ? "deckBuilderGridTableMode" : ""}`}
+              style={deckEditorMode === "table" ? deckTableStyle : undefined}
+            >
+              <aside
+                className={
+                  deckEditorMode === "table"
+                    ? "deckListColumn"
+                    : "deckPreviewColumn"
+                }
+              >
+                {deckManagementPanel}
+                {deckEditorMode === "table" ? (
+                  <section className="deckListPanel deckPlaceholderPanel">
+                    <div className="deckBuilderPanelHeader">
+                      <h3>{t("deckList")}</h3>
+                    </div>
+                    <p className="meta">{t("noDeckSelected")}</p>
+                    <p className="meta">{t("selectDeckToEdit")}</p>
+                    <div className="deckPlaceholderTable" aria-hidden="true">
+                      <div />
+                      <div />
+                      <div />
+                    </div>
+                  </section>
+                ) : (
+                  <div
+                    className="deckBuilderPreview deckPlaceholderPreview"
+                    aria-hidden="true"
+                  >
+                    <div className="deckPlaceholderCard" />
+                  </div>
+                )}
+              </aside>
+              {deckEditorMode === "table" ? null : (
+                <div className="deckListColumn">
+                  <section
+                    className={`deckDetailsPanel ${deckDetailsOpen ? "" : "collapsed"}`}
+                  >
+                    <div className="deckDetailsHeader">
+                      <h3>{t("deckDetails")}</h3>
+                      <button
+                        className="button iconOnly"
+                        type="button"
+                        aria-expanded={deckDetailsOpen}
+                        aria-label={
+                          deckDetailsOpen
+                            ? t("collapseDeckDetails")
+                            : t("expandDeckDetails")
+                        }
+                        onClick={() =>
+                          setDeckDetailsOpen((current) => !current)
+                        }
+                      >
+                        {deckDetailsOpen ? (
+                          <ChevronUp size={16} />
+                        ) : (
+                          <ChevronDown size={16} />
+                        )}
+                      </button>
+                    </div>
+                    {deckDetailsOpen ? (
+                      <>
+                        <p className="meta">{t("noDeckSelected")}</p>
+                        <div className="deckSelectGrid">
+                          <label>
+                            {t("changeDeckName")}
+                            <input value="" disabled readOnly />
+                          </label>
+                        </div>
+                        <div className="deckFormGrid">
+                          <label>
+                            {t("note")}
+                            <input value="" disabled readOnly />
+                          </label>
+                        </div>
+                      </>
+                    ) : null}
+                  </section>
+                  <section className="deckListPanel deckPlaceholderPanel">
+                    <div className="deckBuilderPanelHeader">
+                      <h3>{t("deckList")}</h3>
+                      <button
+                        className="button deckTableEnterButton"
+                        type="button"
+                        disabled
+                      >
+                        <Move size={15} />
+                        {t("editOnTable")}
+                      </button>
+                    </div>
+                    <p className="meta" role="status">
+                      {t("selectDeckToEdit")}
+                    </p>
+                    <div className="deckPlaceholderRows" aria-hidden="true">
+                      <div />
+                      <div />
+                      <div />
+                    </div>
+                  </section>
+                </div>
+              )}
+              <section
+                className={`deckLibraryPanel deckPlaceholderPanel ${deckEditorMode === "table" ? "deckTableLibraryPanel" : ""}`}
+              >
+                <div className="deckBuilderPanelHeader">
+                  <h3>{t("cardLibrary")}</h3>
+                  <button
+                    className="button deckLibraryFilterButton"
+                    type="button"
+                    disabled
+                  >
+                    <ListFilter size={15} />
+                    {t("filter")}
+                  </button>
+                </div>
+                <label>
+                  {t("search")}
+                  <input placeholder={t("searchPlaceholder")} disabled />
+                </label>
+                <p className="meta">{t("selectDeckForLibrary")}</p>
+                <div className="deckPlaceholderRows" aria-hidden="true">
+                  <div />
+                  <div />
+                  <div />
+                </div>
+              </section>
+            </div>
           )}
         </div>
       </div>

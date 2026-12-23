@@ -2145,7 +2145,9 @@
       "showDeckSide": "Afficher le côté du deck",
       "all": "Tout",
       "showDeck": "Afficher le deck",
-      "noLocalDeck": "Pas de deck local",
+      "noDeckSelected": "Aucun deck sélectionné",
+      "selectDeckToEdit": "Sélectionnez un deck à gauche, créez-en un ou importez-en un pour le modifier ici.",
+      "selectDeckForLibrary": "Sélectionnez un deck pour afficher les cartes disponibles pour celui-ci.",
       "sideValue": {
         "runner": "Runner",
         "corp": "Corp"
