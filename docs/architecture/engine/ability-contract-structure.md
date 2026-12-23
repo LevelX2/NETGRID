@@ -184,6 +184,21 @@ Ziehstatus; unbekannte HQ- und Ziehkarten bleiben privat. Die nativen
 Szenarien liegen unter `tests/maintenance-window/assembly-yard-seven/`;
 `assembly-yard-seven-chronicle.test.ts` prüft DE/EN/FR aus beiden Sichten.
 
+## Karten aus dem Spiel bewegen
+
+`moveCard` in `game/state/move-card.ts` ist der gemeinsame Owner für den Wechsel
+einer Karte in eine Zone außerhalb der Installation. Die Funktion liest die
+Karte erst nach `removeFromAllZones`. Marker, Hosting, Stärke und Quittungen
+der bisherigen Installation können deshalb nicht zurückgeschrieben werden.
+Das gilt auch für Programme auf Microtech Backup Drive und für Agendas, die
+als Programm lagen oder verspätet gewertet werden.
+
+Verhinderung, MU, gehostete Karten, Austrittseffekte und öffentliche Ergebnisse
+bleiben beim aufrufenden Ablauf. Wechsel zwischen zwei installierten Positionen
+gehören nicht hierher, weil die Installation bestehen bleibt. Neue Wege aus dem
+Spiel verwenden `moveCard`; bestehende Einzelwege werden bei der nächsten
+fachlichen Änderung umgestellt.
+
 ## Stärke beim Verlassen der Runner-Installation
 
 Die Runner-Lifecycle-Pfade für Trash, Batch-Trash, Rückgabe und Entfernung aus

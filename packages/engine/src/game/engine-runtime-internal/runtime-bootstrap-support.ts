@@ -23,7 +23,7 @@ import {
   ensureCorpTurnFlags,
   spendCardCounter,
 } from "../state/turn-flags-counters";
-import { removeFromAllZones } from "../state/zone-mutation";
+import { moveCard } from "../state/move-card";
 export { getLegalActions, legalActionsFor } from "../legal-actions";
 export {
   eventVisibilityForAction,
@@ -282,23 +282,13 @@ export function scoreInstalledRunnerProgramAsAgenda(
       "Die Quelle ist kein als Runner-Programm installiertes Agenda-Programm.",
     );
   const memoryCost = Math.max(0, Math.floor(installedProgram.memoryCost ?? 0));
-  const {
-    installedAsRunnerProgram: _installedAsRunnerProgram,
-    hostedOn: _hostedOn,
-    ...scoredInstance
-  } = instance;
-  void _installedAsRunnerProgram;
-  void _hostedOn;
-  removeFromAllZones(state, sourceCardId);
+  moveCard(
+    state,
+    sourceCardId,
+    { side: "runner", zone: "scoreArea" },
+    { faceup: true, rezzed: true, controller: "runner" },
+  );
   state.runner.memoryUsed = Math.max(0, state.runner.memoryUsed - memoryCost);
-  state.runner.scoreArea.push(sourceCardId);
-  state.cardInstances[sourceCardId] = {
-    ...scoredInstance,
-    controller: "runner",
-    faceup: true,
-    rezzed: true,
-    zone: { side: "runner", zone: "scoreArea" },
-  };
   applyRunnerScoreLicense(state, sourceCardId, legalAction);
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
