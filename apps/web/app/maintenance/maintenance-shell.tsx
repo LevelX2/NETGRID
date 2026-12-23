@@ -7,6 +7,7 @@ import {
   Bell,
   Database,
   Download,
+  FileText,
   Images,
   Mail,
   SlidersHorizontal,
@@ -92,6 +93,7 @@ export default function MaintenanceShell({
     { section: "capacity", label: t("capacityTab"), icon: Activity },
     { section: "controls", label: t("controlsTab"), icon: SlidersHorizontal },
     { section: "announcements", label: t("announcementsTab"), icon: Bell },
+    { section: "legal", label: t("legalTab"), icon: FileText },
     { section: "accounts", label: t("playerAccountsTab"), icon: Users },
     { section: "invitations", label: t("invitationsTab"), icon: Mail },
     { section: "updates", label: t("updatesTab"), icon: Download },
@@ -100,6 +102,7 @@ export default function MaintenanceShell({
   const waitsForPolicy =
     current === "capacity" ||
     current === "controls" ||
+    current === "legal" ||
     current === "announcements" ||
     current === "updates" ||
     (current === "accounts" && auth.internet === true) ||

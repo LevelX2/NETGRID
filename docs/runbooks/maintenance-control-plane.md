@@ -60,7 +60,8 @@ Serverfunktionen und die kompakte Buildkennung über `/health`. Fachliche
 Wartungsdaten werden erst beim Öffnen des jeweiligen Bereichs abgerufen.
 
 Die Bereiche sind einzeln erreichbar: Status, Serverauslastung,
-Serversteuerung, Servermeldung, Spielerkonten, Einladungen und Updates.
+Serversteuerung, Servermeldung, Rechtliches (Impressum und Datenschutz),
+Spielerkonten, Einladungen und Updates.
 Kartenbilder bleiben ein rein lokaler Bereich. Die Navigation zeigt nur die
 für das gewählte Profil und die bestätigte Sitzung verfügbaren Bereiche.
 Die Server-Endpunkte behalten ihre eigenen Zugriffs- und CSRF-Prüfungen.
