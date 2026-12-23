@@ -1464,7 +1464,7 @@ sichtbar. Die bedingte Punktexposition ist keine Siegwahrscheinlichkeit.
 
 **Freie Reaktion.** Mit `actionIndex: 5` entscheidet nur bei diesem Einbau
 die neue Auswahl. Beide Läufe beginnen mit demselben Zustand
-`fnv1a:3e8569e2`. Bei der bisherigen Wahl gewinnt der Runner nach 18
+`fnv1a:c882c6eb`. Bei der bisherigen Wahl gewinnt der Runner nach 18
 Aktionen mit acht Punkten aus HQ. Mit der Wall an HQ greift er zuerst F&E an
 und zerstört dort eine Karte. Er greift später noch einmal F&E und dann
 HQ an. Erst jetzt aktiviert die Corp Canis Minor und die Wall für zusammen
