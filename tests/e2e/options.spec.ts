@@ -176,11 +176,16 @@ test("Nur Admins sehen beide KI-Diagnoseoptionen auf demselben Gerät", async ({
   await debug.check();
   await switchRole("user");
   await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test user");
+  await openOptions(page);
+  await page.getByRole("tab", { name: "System", exact: true }).click();
   await expect(details).toHaveCount(0);
   await expect(debug).toHaveCount(0);
   await expect(page.getByText("KI-Diagnose auf diesem Gerät")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "NETGRID-Version" })).toBeVisible();
   await switchRole("admin");
+  await expect(page.locator(".playerIdentity")).toHaveAttribute("title", "Test admin");
+  await openOptions(page);
+  await page.getByRole("tab", { name: "System", exact: true }).click();
   await expect(details).toBeChecked();
   await expect(debug).toBeChecked();
 });
