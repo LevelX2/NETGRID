@@ -1,4 +1,5 @@
 import { hostedArchivesIce } from "../../mechanics/corp-archives-ice-host-state";
+import { subroutineTextSource } from "./subroutine-text-source";
 import { breakRestrictedByRunnerResources } from "../run/runner-trace-subroutine-restriction";
 import {
   totalPublicRunnerIcebreakerCounters,
@@ -324,9 +325,11 @@ function visibleEffectiveSubroutine(
   );
   const sourceDefinitionId = dynamic?.sourceDefinitionId ?? source.definitionId;
   const sourceTitle = dynamic?.sourceTitle ?? source.title;
+  const textSource = subroutineTextSource(source.state, subroutine);
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(textSource ? { textSource } : {}),
     ...(subroutine.type === "corp_burn_hosted_ice_trash_program"
       ? { publicHostedIceForProgramTrash: hostedArchivesIce(source.state, source.iceId).length }
       : {}),

@@ -8,6 +8,8 @@ import type { DamageType } from "./game-types";
 import type { CardDefinitionId, CardInstanceId, RunId } from "./identifiers";
 
 export type VisibleEffectiveSubroutine = {
+  /** Public printed origin, independent of copies and the current slot. */
+  textSource?: { definitionId: CardDefinitionId; printedIndex: number };
   lastPassageCondition?: LastIcePassageConditionQuote;
   runnerIcebreakerCounterConditionMet?: boolean;
   randomEndRunSuccesses?: number;

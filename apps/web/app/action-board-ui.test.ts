@@ -6554,18 +6554,24 @@ describe("V1.0.6 resource and card-display helpers", () => {
   it("binds break-action tooltips to the visible effective subroutine texts", () => {
     const encounteredIce: VisibleCard = {
       ...card("ice_1", "Bolter Cluster", "ice"),
-      definitionId: 436,
+      definitionId: 900436,
       rulesText:
         "[Subroutine] Verursache 4 Netzwerkschaden.\n[Subroutine] Der Runner kann keine Subroutinen des nächsten ICE brechen.",
       effectiveRunQuote: {
         iceInstanceId: "ice_1",
-        iceDefinitionId: 436,
+        iceDefinitionId: 900436,
         effectiveStrength: 4,
         subroutines: [
-          { id: "bolter.damage", type: "do_damage", amount: 4 },
+          {
+            id: "bolter.damage",
+            type: "do_damage",
+            amount: 4,
+            textSource: { definitionId: 900436, printedIndex: 0 },
+          },
           {
             id: "bolter.lock",
             type: "set_next_encounter_no_break_subroutines",
+            textSource: { definitionId: 900436, printedIndex: 1 },
           },
         ],
       },
@@ -6628,12 +6634,12 @@ describe("V1.0.6 resource and card-display helpers", () => {
     expect(breakSubroutineActionTooltip(multiBreak, legacyIce)).toBe(
       "Subroutine 1: Verursache 4 Netzwerkschaden. · Subroutine 2: Beende den Run.",
     );
-    expect(
+    expect(() =>
       breakSubroutineActionTooltip(singleBreak, {
         ...encounteredIce,
         rulesText: "Nur eine sichtbare Textzeile.",
       }),
-    ).toBeNull();
+    ).toThrow("subroutine_tooltip_printed_index_missing");
   });
 
   it("mirrors pending run choices into the Run window", () => {
