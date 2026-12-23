@@ -697,8 +697,15 @@ sudo journalctl -u netgrid-server --since "24 hours ago" --no-pager | grep slow_
   ausgelassenen Meldungen.
 
 Die Meldung enthält keine Namen, Tokens, Partiekennungen oder Inhalte.
-Variable Teile der Adresse erscheinen als `:id`. Der Webdienst
-`netgrid-web` ist nicht erfasst.
+HTTP-Routen werden ausschließlich über die festen Vorlagen in
+`apps/server/src/slow-request-log.ts` benannt. Variable Positionen erscheinen
+unabhängig von ihrer Schreibweise als `:id`; Queryparameter und Fragmente
+entfallen. Unbekannte Pfade erscheinen als `other`, nicht zugelassene
+HTTP-Methoden als `OTHER`. Neue Endpunkte benötigen dort eine Vorlage, wenn
+sie eine eigene Diagnosezeile erhalten sollen. Dieser Katalog vergibt keine
+Zugriffsrechte und beeinflusst die Verarbeitung der Anfrage nicht.
+WebSocket-Meldungen enthalten nur einen bekannten Nachrichtentyp oder `other`.
+Der Webdienst `netgrid-web` ist nicht erfasst.
 
 ### Anmeldung und Einladungen
 
