@@ -4221,16 +4221,7 @@ async function routeHttp(
     if (url.pathname === "/api/decks/standards" && request.method === "GET") {
       if (!accountDecks)
         return sendJson(response, 503, accountDecksUnavailablePayload());
-      const standards = accountDecks.listStandards();
-      sendJson(response, 200, {
-        catalog: {
-          schemaVersion: "netgrid-standard-deck-catalog-v1",
-          decks: standards,
-          snapshots: standards.map((standard) =>
-            accountDecks.standardSnapshot(standard.standardDeckId),
-          ),
-        },
-      });
+      sendJsonBody(response, 200, accountDecks.standardCatalogJson());
       return;
     }
 
@@ -7093,10 +7084,18 @@ function sendJson(
   status: number,
   payload: unknown,
 ): void {
+  sendJsonBody(response, status, JSON.stringify(payload));
+}
+
+function sendJsonBody(
+  response: ServerResponse,
+  status: number,
+  body: string,
+): void {
   response.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
   });
-  response.end(JSON.stringify(payload));
+  response.end(body);
 }
 
 function sendMarkdown(
