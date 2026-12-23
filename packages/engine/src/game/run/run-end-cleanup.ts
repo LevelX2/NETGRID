@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import { releaseRunDestinationLockOnSuccess } from "./run-destination-lock";
 import { recordRunnerEndRunPairResult } from "./runner-end-run-pair";
 import { addRunnerCausedBadPublicity } from "../../mechanics/runner-bad-publicity";
@@ -803,7 +804,10 @@ export function resolveBrokenIceVirusCounterChoice(
   if (
     !choice ||
     !pending ||
-    choice.source !== `broken_ice.virus_counter:${choice.stateVersion}`
+    choice.source !==
+      bindChoiceSource("broken_ice.virus_counter", {
+        stateVersion: choice.stateVersion,
+      })
   )
     throw new Error("Es ist keine Broken-ICE-Virus-Counter-Choice offen.");
   if (pending.counterType !== "pattel")

@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import { runnerCorpTrashProhibition } from "../install/runner-corp-trash-prohibition";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
 import type {
@@ -137,7 +138,12 @@ function openCorpPrivateRunnerGripLook(state: GameState, action: LegalAction, de
   const version = state.stateVersion + 1;
   state.pendingChoice = {
     choiceId: `p3_33_private_look_runner_grip_${version}`,
-    source: `p3_33.private_look:corp_operation:${sourceCardId}:runner_grip:${version}`,
+    source: bindChoiceSource("p3_33.private_look", {
+      reason: "corp_operation",
+      originId: sourceCardId,
+      zone: "runner_grip",
+      stateVersion: version,
+    }),
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: definition.id,
     stateVersion: version,

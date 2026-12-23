@@ -1,4 +1,8 @@
-import { RUNNER_RUN_START_EXPOSURE_SOURCE, type GameState } from "@netgrid/shared";
+import {
+  RUNNER_RUN_START_EXPOSURE_SOURCE,
+  type GameState,
+  isChoiceSourceOf,
+} from "@netgrid/shared";
 import { getLegalActions } from "../index";
 import {
   apply,
@@ -61,7 +65,7 @@ export function resolveSmokeExposure(state: GameState, use = true) {
     if (choice?.source === RUNNER_RUN_START_EXPOSURE_SOURCE) {
       state = applyChoices(state, "runner", use ? [choice.options[0]!.id] : []);
     } else if (
-      choice?.source.startsWith("p3_36.expose_installed_card_review:")
+      isChoiceSourceOf(choice?.source, "p3_36.expose_installed_card_review")
     ) {
       state = applyChoices(state, "runner", ["done"]);
     } else {

@@ -1,4 +1,8 @@
-import { choiceSource } from "@netgrid/shared";
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import type { RandomPurpose } from "@netgrid/shared";
 import type {
@@ -136,15 +140,14 @@ export function createHiddenZoneNonSearchDiceLoopRuntime(
     state.pendingChoice = {
       choiceId: `random_dice_split_${choiceStateVersion}`,
       side: "runner",
-      source: choiceSource(
-        "card_implementation.random_dice_split",
+      source: bindChoiceSource("card_implementation.random_dice_split", {
         sourceCardId,
-        String(dieRoll),
-        String(remainingDice),
-        String(rollIndex),
-        String(creditGainOrdinal),
-        String(choiceStateVersion),
-      ),
+        dieRoll,
+        remainingDice,
+        rollIndex,
+        creditGainOrdinal,
+        stateVersion: choiceStateVersion,
+      }),
       prompt:
         `Playful AI: ${dieRoll} ${creditTextForPrompt(dieRoll)} nehmen ` +
         `und/oder ${dieRoll} ${diePromptText(dieRoll)} beiseitelegen.`,
@@ -179,55 +182,6 @@ export function createHiddenZoneNonSearchDiceLoopRuntime(
         metadata: { amount: gainedCredits, secondaryAmount: setAsideDice },
       };
     });
-  }
-
-  function parseRandomDiceSplitChoiceSource(source: string): {
-    sourceCardId: CardInstanceId;
-    dieRoll: number;
-    remainingDice: number;
-    rollIndex: number;
-    creditGainOrdinal: number;
-  } {
-    const parts = source.split(":");
-    const [, sourceCardId = "", dieRollRaw = "", fourth = "", fifth = ""] =
-      parts;
-    const dieRoll = Number(dieRollRaw);
-    if (!Number.isInteger(dieRoll) || dieRoll < 1 || dieRoll > 6)
-      throw new Error("Playful-AI-Wurf ist ungültig.");
-    const remainingDice = Number(fourth);
-    const rollIndex = Number(fifth);
-    if (
-      Number.isInteger(remainingDice) &&
-      remainingDice >= 0 &&
-      Number.isInteger(rollIndex) &&
-      rollIndex >= 1
-    ) {
-      const creditGainOrdinal =
-        parts.length >= 7 ? Math.max(0, Math.floor(Number(parts[5]) || 0)) : 0;
-      return {
-        sourceCardId,
-        dieRoll,
-        remainingDice,
-        rollIndex,
-        creditGainOrdinal,
-      };
-    }
-    const oldRolls = fourth
-      .split(",")
-      .filter(Boolean)
-      .map((value) => Number(value));
-    if (
-      oldRolls.length === 0 ||
-      oldRolls.some((roll) => !Number.isInteger(roll) || roll < 1 || roll > 6)
-    )
-      throw new Error("Playful-AI-Wurfserie ist ungültig.");
-    return {
-      sourceCardId,
-      dieRoll,
-      remainingDice: 0,
-      rollIndex: oldRolls.length,
-      creditGainOrdinal: 0,
-    };
   }
 
   function parseRandomDiceSplit(
@@ -329,17 +283,21 @@ export function createHiddenZoneNonSearchDiceLoopRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith("card_implementation.random_dice_split")
+      !isChoiceSourceOf(choice.source, "card_implementation.random_dice_split")
     )
       throw new Error("Es ist keine Playful-AI-Choice offen.");
-    const choiceState = parseRandomDiceSplitChoiceSource(choice.source);
+    const bindings = readCompleteChoiceBindings(
+      choice.source,
+      "card_implementation.random_dice_split",
+    );
+    if (!bindings) throw new Error("Playful-AI-Wurf ist ungültig.");
     const {
       sourceCardId,
       dieRoll,
       remainingDice,
       rollIndex,
       creditGainOrdinal,
-    } = choiceState;
+    } = bindings;
     if (
       !sourceCardId ||
       !isPlayedRunnerPrepSource(state, sourceCardId) ||
@@ -430,7 +388,7 @@ export function createHiddenZoneNonSearchDiceLoopRuntime(
     continueRandomDiceLoop,
     creditTextForPrompt,
     diePromptText,
-    parseRandomDiceSplitChoiceSource,
+
     parseRandomDiceSplit,
     randomDiceSplitOptions,
     resolveRandomDiceLoopEvent,

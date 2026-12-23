@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -14,7 +19,7 @@ const INVALID_SCORED_SUBTYPE_REVEAL_CREDIT_RATE =
   "runtime_invalid_scored_subtype_reveal_credit_rate";
 
 export function isScoredSubtypeRevealChoiceSource(source: string): boolean {
-  return source.startsWith(`${SCORED_SUBTYPE_REVEAL_CHOICE_PREFIX}:`);
+  return isChoiceSourceOf(source, SCORED_SUBTYPE_REVEAL_CHOICE_PREFIX);
 }
 
 export function startScoredSubtypeRevealChoiceOrResolve(
@@ -44,7 +49,12 @@ export function startScoredSubtypeRevealChoiceOrResolve(
   host.state.pendingChoice = {
     choiceId: `scored_agenda_subtype_reveal_${subtype}_${choiceStateVersion}`,
     side: "corp",
-    source: `${SCORED_SUBTYPE_REVEAL_CHOICE_PREFIX}:${agendaId}:${subtype}:${validatedCreditPerCountedIce}:${choiceStateVersion}`,
+    source: bindChoiceSource(SCORED_SUBTYPE_REVEAL_CHOICE_PREFIX, {
+      sourceCardId: agendaId,
+      subtype,
+      creditPerCountedIce: validatedCreditPerCountedIce,
+      stateVersion: choiceStateVersion,
+    }),
     sourceCardInstanceId: agendaId,
     sourceCardDefinitionId: agendaDefinition.id,
     prompt: scoredSubtypeRevealPrompt(subtype),
@@ -78,32 +88,25 @@ export function resolveScoredSubtypeRevealChoice(
     throw new Error("Es ist keine Scored-Subtype-Reveal-Choice offen.");
   if (legalAction.side !== "corp")
     throw new Error("Nur die Korp darf diese Reveal-Choice resolven.");
-  const sourceParts = choice.source.split(":");
+  const bindings = readCompleteChoiceBindings(
+    choice.source,
+    SCORED_SUBTYPE_REVEAL_CHOICE_PREFIX,
+  );
   if (
-    sourceParts.length !== 5 ||
-    sourceParts[0] !== SCORED_SUBTYPE_REVEAL_CHOICE_PREFIX
+    !bindings ||
+    bindings.creditPerCountedIce <= 0 ||
+    bindings.stateVersion !== choice.stateVersion
   )
     throw new Error(INVALID_SCORED_SUBTYPE_REVEAL_CREDIT_RATE);
-  const [, agendaId, rawSubtype, rawCreditPer, rawStateVersion] = sourceParts;
-  const subtype =
-    rawSubtype === "wall" || rawSubtype === "code_gate"
-      ? rawSubtype
-      : undefined;
-  const persistedCreditPerCountedIce =
-    canonicalPositiveSafeInteger(rawCreditPer);
-  const persistedStateVersion =
-    canonicalNonNegativeSafeInteger(rawStateVersion);
-  if (
-    !agendaId ||
-    !subtype ||
-    persistedCreditPerCountedIce === undefined ||
-    persistedStateVersion !== choice.stateVersion
-  )
-    throw new Error(INVALID_SCORED_SUBTYPE_REVEAL_CREDIT_RATE);
-  const agendaDefinition = host.cards.definitionFor(agendaId as CardInstanceId);
+  const {
+    sourceCardId: agendaId,
+    subtype,
+    creditPerCountedIce: persistedCreditPerCountedIce,
+  } = bindings;
+  const agendaDefinition = host.cards.definitionFor(agendaId);
   const scoredAgenda = host.cards.scoredAgendaForDefinition(agendaDefinition);
   if (
-    !host.state.corp.scoreArea.includes(agendaId as CardInstanceId) ||
+    !host.state.corp.scoreArea.includes(agendaId) ||
     choice.sourceCardInstanceId !== agendaId ||
     choice.sourceCardDefinitionId !== agendaDefinition.id ||
     scoredAgenda?.kind !== "reveal_installed_ice_subtype_for_credits" ||
@@ -157,21 +160,6 @@ function validatedScoredSubtypeRevealCreditRate(
   )
     throw new Error(INVALID_SCORED_SUBTYPE_REVEAL_CREDIT_RATE);
   return scoredAgenda.creditPerRevealedOrRezzed;
-}
-
-function canonicalPositiveSafeInteger(
-  value: string | undefined,
-): number | undefined {
-  const parsed = canonicalNonNegativeSafeInteger(value);
-  return parsed !== undefined && parsed > 0 ? parsed : undefined;
-}
-
-function canonicalNonNegativeSafeInteger(
-  value: string | undefined,
-): number | undefined {
-  if (value === undefined || !/^(0|[1-9]\d*)$/.test(value)) return undefined;
-  const parsed = Number(value);
-  return Number.isSafeInteger(parsed) ? parsed : undefined;
 }
 
 function scoredSubtypeRevealAgendaAbility(): "scored_subtype_reveal" {

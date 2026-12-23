@@ -1,3 +1,4 @@
+import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import { applyRunnerScoreLicense } from "../install/runner-agenda-score-license";
 import type { DistributeAdvancementCountersEffectImplementation } from "../../ability-engine/definition-types";
 import { quoteAdvancementDistribution } from "../../mechanics/advancement-distribution";
@@ -7,7 +8,6 @@ import {
   advancementTargetIds,
   isInstalledCorpCardAdvanceable,
 } from "../../mechanics/corp-development";
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import type {
   RuntimeDeps,
   GameState,
@@ -109,7 +109,10 @@ export function createTurnCorpRuntime(
     state.pendingChoice = {
       choiceId: `advancement_distribution_${state.stateVersion + 1}`,
       side: "corp",
-      source: `p3_34.distribute_advancement:${sourceDefinitionId}:${sourceCardId}`,
+      source: bindChoiceSource("p3_34.distribute_advancement", {
+        sourceDefinitionId,
+        sourceCardId,
+      }),
       prompt: "Advancement-Counter legen",
       presentationKey: "advancement_placement",
       sourceCardInstanceId: sourceCardId,
@@ -328,7 +331,14 @@ export function createTurnCorpRuntime(
     state.pendingChoice = {
       choiceId: `p3_34_move_advancement_${state.stateVersion + 1}`,
       side: "corp",
-      source: `p3_34.move_advancement:${sourceDefinitionId}:${sourceCardId}:${sourceMode}:${maxAmount}:${minimumAmount}:${state.stateVersion + 1}`,
+      source: bindChoiceSource("p3_34.move_advancement", {
+        sourceDefinitionId,
+        sourceCardId,
+        sourceMode,
+        maxAmount,
+        minimumAmount,
+        stateVersion: state.stateVersion + 1,
+      }),
       prompt: `${deps.definitionFor(state, sourceCardId).title}: Advancement-Counter bewegen`,
       presentationKey: "advancement_move",
       sourceCardInstanceId: sourceCardId,
@@ -361,7 +371,11 @@ export function createTurnCorpRuntime(
     playerAction: PlayerAction,
   ): void {
     const choice = state.pendingChoice;
-    if (!choice || !choice.source.startsWith("p3_34.move_advancement"))
+    const bindings = readChoiceBindings(
+      choice?.source,
+      "p3_34.move_advancement",
+    );
+    if (!choice || !bindings)
       throw new Error("Es ist keine Advancement-Move-Choice offen.");
     const selectedOptionId = deps.selectedChoiceIds(
       playerAction.selectedChoices,
@@ -371,21 +385,18 @@ export function createTurnCorpRuntime(
     );
     if (!selectedOption || typeof selectedOption.value !== "string")
       throw new Error("Die Advancement-Move-Choice braucht eine Auswahl.");
-    const [
-      ,
-      sourceDefinitionIdToken,
+    const {
+      sourceDefinitionId,
       sourceCardId,
       sourceMode,
-      rawMaxAmount,
-      rawMinimumAmount,
-    ] = choice.source.split(":");
-    const sourceDefinitionId = parseCardDefinitionIdToken(
-      sourceDefinitionIdToken,
-    );
+      maxAmount,
+      minimumAmount,
+    } = bindings;
     const [fromId, toId, rawAmount] = selectedOption.value.split("|");
     const amount = Number(rawAmount);
-    const minimumAmount = Number(rawMinimumAmount);
+
     if (
+      sourceDefinitionId &&
       amount === 0 &&
       fromId === "none" &&
       toId === "none" &&
@@ -393,7 +404,7 @@ export function createTurnCorpRuntime(
     ) {
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
-        sourceDefinitionId: sourceDefinitionId as CardDefinitionId,
+        sourceDefinitionId,
         v1919OperationAbility: "move_advancement_counters",
         advancementCountersMoved: 0,
         movedAdvancementCounters: 0,
@@ -404,19 +415,15 @@ export function createTurnCorpRuntime(
     if (
       !sourceDefinitionId ||
       !sourceCardId ||
-      (sourceMode !== "chosen_card" && sourceMode !== "source_card") ||
+      !sourceMode ||
+      maxAmount === undefined ||
       !fromId ||
       !toId ||
       !Number.isInteger(amount) ||
       amount <= 0
     )
       throw new Error("Die Advancement-Move-Choice ist ungueltig.");
-    const maxAmount =
-      rawMaxAmount === "all" ? "all" : Number(rawMaxAmount ?? Number.NaN);
-    if (
-      maxAmount !== "all" &&
-      (!Number.isInteger(maxAmount) || amount > maxAmount)
-    )
+    if (maxAmount !== "all" && amount > maxAmount)
       throw new Error("Die Advancement-Move-Choice bewegt zu viele Counter.");
     if (sourceMode === "source_card" && fromId !== sourceCardId)
       throw new Error(

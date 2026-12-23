@@ -116,6 +116,8 @@ erfasste Quellstand, nicht das Ergebnis einer späteren Git-Abfrage.
 Backend-/Datenbankstatus. „Aktualisieren“ gehört zu diesem Bereich;
 Matchfilter laden ausschließlich die Matchliste erneut. Einzelne
 KI-Trace-Inhalte werden erst bei Auswahl eines Matches geladen.
+Die Matchliste ist beim Öffnen aufgeklappt und lässt sich über ihre
+Überschrift zu- und aufklappen. Geladen wird sie in beiden Zuständen.
 Match- und Trace-IDs werden in allen Maintenance-Listen, Details und
 Rückmeldungen vollständig angezeigt; lange Kennungen dürfen umbrechen.
 Die frühere Kürzung in der Mitte war ausschließlich eine Darstellungsregel,

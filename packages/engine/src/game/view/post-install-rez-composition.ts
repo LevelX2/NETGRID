@@ -1,3 +1,4 @@
+import { isChoiceSourceOf } from "@netgrid/shared";
 import type {
   CardDefinition,
   CardDefinitionNumericFields,
@@ -1047,8 +1048,9 @@ export function quoteCorpArchivesFixedRezComposition(
     !cleanup &&
     !(
       state.activeSide === "runner" &&
-      choice.source.startsWith(
-        "runner.successful_hq_run_corp_pay_to_retain_hq:",
+      isChoiceSourceOf(
+        choice.source,
+        "runner.successful_hq_run_corp_pay_to_retain_hq",
       )
     )
   )

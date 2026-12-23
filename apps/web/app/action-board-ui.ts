@@ -170,8 +170,11 @@ export {
   cardChoiceIsReadonlyPrivateLook,
   cardChoiceReadonlyConfirmationOptionId,
   cardChoiceUsesOrderedSelection,
+  isFortIceReorderChoice,
+  isNewBloodReorderChoice,
+  isProgramInstallSourceChoice,
   newBloodReorderTargetLabel,
-  newBloodReorderTargetSequenceHint,
+  newBloodReorderTargets,
   isHqBottomCardChoice,
   isImmediateHqBottomCardChoice,
 } from "./action-board/card-choice";

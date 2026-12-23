@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import { installFreeGripHardwareFromLicense } from "./install-card";
 import type { InstallCardHost } from "./install-card";
 import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
@@ -29,7 +34,7 @@ const SOURCE = "runner_license.corp_trash_breakers";
 const HARDWARE_SOURCE = "runner_license.free_hardware";
 
 export function isRunnerLicenseHardwareInstallChoice(source: string): boolean {
-  return source.startsWith(`${HARDWARE_SOURCE}:`);
+  return isChoiceSourceOf(source, HARDWARE_SOURCE);
 }
 
 function freeLicenseHardwareTargets(state: GameState) {
@@ -50,7 +55,7 @@ function offerLicenseHardwareInstall(
 ): void {
   state.pendingChoice = {
     choiceId: `runner_license_free_hardware_${state.stateVersion + 1}`,
-    source: `${HARDWARE_SOURCE}:${state.activeSide}`,
+    source: bindChoiceSource(HARDWARE_SOURCE, { resumeSide: state.activeSide }),
     sourceCardInstanceId: source.sourceCardInstanceId,
     sourceCardDefinitionId: source.sourceDefinitionId,
     side: "runner",
@@ -92,7 +97,10 @@ export function resolveRunnerLicenseHardwareInstallChoice(
 ): void {
   const { state } = host;
   const choice = state.pendingChoice;
-  const resume = choice?.source.slice(HARDWARE_SOURCE.length + 1);
+  const resume = readChoiceBindings(
+    choice?.source,
+    HARDWARE_SOURCE,
+  )?.resumeSide;
   if (
     !choice ||
     !isRunnerLicenseHardwareInstallChoice(choice.source) ||
@@ -106,7 +114,7 @@ export function resolveRunnerLicenseHardwareInstallChoice(
     engineCardByDefinitionId(choice.sourceCardDefinitionId)?.engine
       .runnerLicenseCorpTrash?.kind !==
       "runner_may_install_hardware_from_grip_free" ||
-    (resume !== "runner" && resume !== "corp")
+    !resume
   )
     throw Error("runner_license_free_hardware_choice_unbound");
   const selected = selectedChoiceIds(player.selectedChoices);
@@ -139,7 +147,7 @@ export function resolveRunnerLicenseHardwareInstallChoice(
 }
 
 export function isRunnerLicenseTrashChoice(source: string): boolean {
-  return source.startsWith(`${SOURCE}:`);
+  return isChoiceSourceOf(source, SOURCE);
 }
 
 /** This is called only by actual installed-to-heap trash transitions, never
@@ -322,7 +330,7 @@ export function resolveQueuedRunnerLicenseTrash(
           );
     state.pendingChoice = {
       choiceId: `runner_license_trash_${state.stateVersion + 1}_${record.sourceCardInstanceId}`,
-      source: `${SOURCE}:${state.activeSide}`,
+      source: bindChoiceSource(SOURCE, { resumeSide: state.activeSide }),
       sourceCardInstanceId: record.sourceCardInstanceId,
       sourceCardDefinitionId: record.sourceDefinitionId,
       side: "corp",
@@ -383,12 +391,8 @@ export function resolveRunnerLicenseTrashChoice(
     throw Error("runner_license_trash_choice_unbound");
   const selected = selectedChoiceIds(playerAction.selectedChoices);
   const option = choice.options.find((entry) => entry.id === selected[0]);
-  const resume = choice.source.slice(SOURCE.length + 1);
-  if (
-    selected.length !== 1 ||
-    !option ||
-    (resume !== "corp" && resume !== "runner")
-  )
+  const resume = readChoiceBindings(choice.source, SOURCE)?.resumeSide;
+  if (selected.length !== 1 || !option || !resume)
     throw Error("runner_license_trash_option_unbound");
   delete state.pendingChoice;
   state.activeSide = resume;

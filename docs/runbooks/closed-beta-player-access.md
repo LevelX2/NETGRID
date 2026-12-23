@@ -9,7 +9,7 @@ ist in beiden Betriebsarten verfügbar.
 ## Konten, Plätze und Partien
 
 Die Kontoanmeldung bleibt beim Verlust des Spielerplatzes erhalten.
-In der **Serversteuerung** legt der Admin zwei Einstellungen fest.
+In der **Serversteuerung** legt der Admin drei Einstellungen fest.
 
 - **Registrierung zulassen** steuert die Kontoanlage insgesamt. Bei einer
   Sperre sind direkte Kontoanlage, Einlösen von Einladungen,
@@ -19,13 +19,24 @@ In der **Serversteuerung** legt der Admin zwei Einstellungen fest.
   einschalten und speichern. Nur den zweiten Schalter ausschalten, um
   wieder ausschließlich Einladungen anzunehmen. Bestehende Konten und
   die Passwortwiederherstellung bleiben davon unabhängig.
+- **Registrierung ohne E-Mail-Adresse erlauben** ist standardmäßig an.
+  Ausgeschaltet brauchen neue Konten eine bestätigte Adresse, mit und ohne
+  Einladung, wie bei `NETGRID_ACCOUNT_EMAIL=required`. Der Schalter
+  wirkt sofort und ist nur bei `NETGRID_ACCOUNT_EMAIL=optional` bedienbar.
+  Ohne Kontomails (`off`) lehnt der Server das Ausschalten ab, und
+  `required` lässt sich in der Oberfläche nicht lockern.
 
-Bei aktivierter Selbstregistrierung öffnet **Registrieren** das Formular
+Für eine offene Registrierung mit Pflichtadresse die ersten beiden Schalter
+ein- und den dritten ausschalten. **Registrieren** fragt dann nur die
+E-Mail-Adresse ab. Namen und Passwort legt der Spieler über den zugesandten
+Link fest, der 30 Minuten gilt. Erst dabei entsteht das Konto. Jede Adresse
+gehört zu höchstens einem Konto und dient der Passwortwiederherstellung.
+
+Ist die Adresse freigestellt, öffnet **Registrieren** das Formular
 für Anmeldename, Anzeigename und Passwort. Der Server legt ein gewöhnliches
 Spielerkonto an und meldet es an. Bei optionaler E-Mail kann der Spieler
 später unter **Sicherheit** eine Adresse für die Wiederherstellung bestätigen.
-Bei verpflichtender Bestätigung bleibt die Registrierung an eine Einladung
-gebunden. Siehe [Kontozugang](account-alpha-operations.md#sicherheitsverhalten).
+Siehe [Kontozugang](account-alpha-operations.md#sicherheitsverhalten).
 
 Die Anzahl registrierter Konten ist unabhängig vom Platzlimit.
 Ein eingeloggtes Konto kann einen Platz anfordern. Bei Vollbelegung wird

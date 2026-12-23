@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -21,7 +26,7 @@ import { applySequenceResolution } from "./scored-agenda-sequence-types";
  */
 
 export function isScoredAgendaFreeRezChoiceSource(source: string): boolean {
-  return source.startsWith("card_implementation.scored_agenda_free_rez");
+  return isChoiceSourceOf(source, "card_implementation.scored_agenda_free_rez");
 }
 
 export function startScoredAgendaFreeRezChoice(
@@ -41,7 +46,10 @@ export function startScoredAgendaFreeRezChoice(
   host.state.pendingChoice = {
     choiceId: `v162_scored_agenda_free_rez_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `card_implementation.scored_agenda_free_rez:${agendaId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("card_implementation.scored_agenda_free_rez", {
+      sourceCardId: agendaId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Priority Requisition: ICE kostenlos rezzen",
     presentationKey: "free_rez_ice",
     kind: "select_option",
@@ -93,7 +101,10 @@ export function resolveScoredAgendaFreeRezChoice(
   );
   if (host.legalAction.side !== "corp")
     throw new Error("Nur die Korp darf Priority Requisition resolven.");
-  const [, agendaId] = choice.source.split(":");
+  const agendaId = readChoiceBindings(
+    choice.source,
+    "card_implementation.scored_agenda_free_rez",
+  )?.sourceCardId;
   if (
     !agendaId ||
     !host.state.corp.scoreArea.includes(agendaId as CardInstanceId) ||

@@ -96,6 +96,45 @@ export function passwordFrom(first, second, login) {
   return first;
 }
 
+// Same rules as the server's own check, which would otherwise refuse to start.
+export function mailFrom({ host, port, from, login, password }) {
+  const server = host.trim();
+  const number = Number(port);
+  const address = from.trim();
+  const [local, domain, extra] = address.split("@");
+  if (!/^[a-z0-9.:-]+$/i.test(server)) throw new SetupError(t("mailHost"));
+  if (!/^[0-9]+$/.test(String(port)) || number < 1 || number > 65535)
+    throw new SetupError(t("mailPort"));
+  if (
+    address.length > 254 ||
+    extra !== undefined ||
+    !/^[A-Za-z0-9_%+-]+(\.[A-Za-z0-9_%+-]+)*$/.test(local) ||
+    local.length > 64 ||
+    !/^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/.test(
+      domain ?? "",
+    )
+  )
+    throw new SetupError(t("mailAddress"));
+  if (!login !== !password || /\p{C}/u.test(login + password))
+    throw new SetupError(t("mailLogin"));
+  const values = {
+    NETGRID_ACCOUNT_EMAIL: "optional",
+    NETGRID_SMTP_HOST: server,
+    NETGRID_SMTP_PORT: number,
+    NETGRID_SMTP_FROM: address,
+    ...(login
+      ? { NETGRID_SMTP_USER: login, NETGRID_SMTP_PASSWORD: password }
+      : {}),
+  };
+  // systemd reads double quotes like a shell, including these escapes.
+  return Object.entries(values)
+    .map(
+      ([key, value]) =>
+        `${key}="${String(value).replace(/[\\"$`]/g, "\\$&")}"\n`,
+    )
+    .join("");
+}
+
 export function templateFor(template, settings, cert, key) {
   const { origin, web, server } = settingsFrom(
     settings.origin,
@@ -649,6 +688,22 @@ async function wizard() {
       throw new SetupError(t("certMissing", domain, certDir));
     }
     await preflight(settings, cert, key);
+    const mailFile = join(conf, "mail.env");
+    let mail;
+    // A running server would only read a new file after its next restart.
+    if (
+      (await privateFile(mailFile)) === undefined &&
+      unitStates()[0] !== "active"
+    ) {
+      const host = await ask(t("askMailHost"));
+      if (host.trim()) {
+        const port = (await ask(t("askMailPort"))).trim() || 587;
+        const from = await ask(t("askMailFrom"));
+        const login = (await ask(t("askMailLogin"))).trim();
+        const password = login ? await secret(t("askMailPassword")) : "";
+        mail = mailFrom({ host, port, from, login, password });
+      }
+    }
     const status = await accountCommand(settings, "status");
     let account;
     if (status === "empty") {
@@ -690,8 +745,16 @@ async function wizard() {
       join(conf, "server.env"),
       `NETGRID_TOKEN_SALT=${settings.salt}\n`,
     );
+    if (mail) await publishOnce(mailFile, mail);
     await applySetup(settings, account, cert, key, signal);
     console.log(t("success", settings.origin));
+    console.log(
+      t(
+        (await privateFile(mailFile)) === undefined ? "mailOff" : "mailOn",
+        mailFile,
+        units[0],
+      ),
+    );
   } catch (error) {
     if (signal.aborted) throw signal.reason;
     throw error;

@@ -12,9 +12,12 @@ import {
   installedAgendaStealDeclineSource,
   resolveAgendaAccessNoStealGain,
 } from "./optional-agenda-steal";
-import { parseRunIdToken } from "@netgrid/shared";
+import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import { startCorpAccessRecovery } from "../hidden-zone/corp-hand-archive";
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import { delayedAgendaAccessReplacementEffect } from "./access-run-effects";
 import type {
   CardDefinition,
@@ -43,7 +46,7 @@ import {
   runnerInstalledProgramMemoryCost,
   resolveRunnerProgramInstallMemoryTrashSelection,
   runnerProgramInstallMemoryDeficit,
-  RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX,
+  parseRunnerProgramInstallMemoryContinuation,
 } from "../install/runner-program-install-memory";
 import {
   accessCurrentCard,
@@ -220,7 +223,11 @@ function openMercenaryCurrentAccessTrashChoice(
   host.state.pendingChoice = {
     choiceId,
     side: "runner",
-    source: `${MERCENARY_CURRENT_ACCESS_TRASH_CHOICE_PREFIX}:${run.runId}:${sourceCardId}:${sourceDefinition.id}`,
+    source: bindChoiceSource(MERCENARY_CURRENT_ACCESS_TRASH_CHOICE_PREFIX, {
+      runId: run.runId,
+      sourceCardId,
+      sourceDefinitionId: sourceDefinition.id,
+    }),
     prompt: "Eine oder mehrere aktuell zugreifbare Karten trashen",
     kind: "select_cards",
     options: eligibleCardIds.map((cardId) => ({
@@ -259,23 +266,25 @@ export function resolveMercenaryCurrentAccessTrashChoice(
   assertRunnerMayTrashAccessedCorpCards(host.state);
   const choice = host.state.pendingChoice;
   if (
-    !choice?.source.startsWith(
-      `${MERCENARY_CURRENT_ACCESS_TRASH_CHOICE_PREFIX}:`,
+    !isChoiceSourceOf(
+      choice?.source,
+      MERCENARY_CURRENT_ACCESS_TRASH_CHOICE_PREFIX,
     )
   )
     throw new Error("Die Current-Access-Trash-Choice ist nicht offen.");
-  const [, runId, sourceCardId, sourceDefinitionIdToken] =
-    choice.source.split(":");
-  const sourceDefinitionId = parseCardDefinitionIdToken(
-    sourceDefinitionIdToken,
-  );
+  const { runId, sourceCardId, sourceDefinitionId } =
+    readChoiceBindings(
+      choice.source,
+      MERCENARY_CURRENT_ACCESS_TRASH_CHOICE_PREFIX,
+    ) ?? {};
   const run = mustRun(host);
-  if (run.runId !== parseRunIdToken(runId))
+  if (run.runId !== runId)
     throw new Error(
       "Die Current-Access-Trash-Choice gehoert zu einem anderen Run.",
     );
-  const sourceInstance =
-    host.state.cardInstances[sourceCardId as CardInstanceId];
+  const sourceInstance = sourceCardId
+    ? host.state.cardInstances[sourceCardId]
+    : undefined;
   if (
     !sourceInstance ||
     sourceInstance.definitionId !== sourceDefinitionId ||
@@ -609,14 +618,10 @@ export function resolveAccessProgramInstallMemoryChoice(
   playerAction: PlayerAction,
 ): AccessExecutionResult {
   const choice = host.state.pendingChoice;
-  if (
-    !choice ||
-    !choice.source.startsWith(
-      `${RUNNER_PROGRAM_INSTALL_MEMORY_CHOICE_PREFIX}:access:`,
-    )
-  )
+  const memory = parseRunnerProgramInstallMemoryContinuation(choice?.source);
+  if (!choice || memory?.kind !== "access")
     throw new Error("Es ist keine Access-MU-Installationschoice offen.");
-  const continuationTarget = choice.source.split(":")[2] as CardInstanceId;
+  const continuationTarget = memory.targetCardId;
   const targetDefinition = host.cards.definitionFor(continuationTarget);
   const replacement = cardImplementationForDefinitionId(
     targetDefinition.id,

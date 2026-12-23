@@ -1,4 +1,9 @@
-import { choiceSource } from "@netgrid/shared";
+import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import { discardHandCard } from "../state/zone-mutation";
 import { openInstalledIceTrashAttempt } from "../run/installed-ice-trash-protection";
 import { assertRunnerMayTrashCorpCards } from "../../ability-engine/runner-corp-trash-prohibition";
@@ -6,7 +11,6 @@ import { runnerTrashBlockedInFort } from "../run/fort-trash-protection";
 import { isPlayedRunnerPrepSource } from "../play/runner-heap-top-play";
 import { captureRunnerInstallationOrigin } from "../install/runner-installation-origin";
 import { recordRunnerReinstallation } from "../../mechanics/runner-installation-history";
-import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -28,7 +32,7 @@ import {
   type RunnerProgramInstallInstancePatch,
 } from "../install/runner-rig-install-finalization";
 import * as nonSearchMemory from "../install/nonsearch-program-install-memory";
-import { parseTemporaryInstallChoiceSource } from "./hidden-zone-nonsearch-choice-source";
+
 import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
 import { rezCard as executeRezCard } from "../rez/rez-card";
 import { quoteCorpIceRezPayment } from "../payment/corp-ice-rez-payment";
@@ -122,7 +126,9 @@ export function createHiddenZoneNonSearchRuntime(
     state.pendingChoice = {
       choiceId: `card_implementation_derez_rezzed_black_ice_${state.stateVersion + 1}`,
       side: "runner",
-      source: `card_implementation.derez_rezzed_black_ice:${sourceCardId}`,
+      source: bindChoiceSource("card_implementation.derez_rezzed_black_ice", {
+        sourceCardId,
+      }),
       prompt: "Black ICE derezzen",
       kind: "select_cards",
       options: targets.map((cardId: CardInstanceId) => {
@@ -151,7 +157,10 @@ export function createHiddenZoneNonSearchRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith("card_implementation.derez_rezzed_black_ice")
+      !isChoiceSourceOf(
+        choice.source,
+        "card_implementation.derez_rezzed_black_ice",
+      )
     )
       throw new Error("Es ist keine Derez-Black-ICE-Choice offen.");
     const selectedId = selectedChoiceCardIds(choice, playerAction)[0];
@@ -188,7 +197,10 @@ export function createHiddenZoneNonSearchRuntime(
     state.pendingChoice = {
       choiceId: `card_implementation_pay_rez_cost_trash_rezzed_ice_${state.stateVersion + 1}`,
       side: "runner",
-      source: `card_implementation.pay_rez_cost_trash_rezzed_ice:${sourceCardId}:${state.stateVersion + 1}`,
+      source: bindChoiceSource(
+        "card_implementation.pay_rez_cost_trash_rezzed_ice",
+        { sourceCardId, stateVersion: state.stateVersion + 1 },
+      ),
       prompt: "Gerezzte ICE trashen",
       kind: "select_cards",
       options: targets.map((cardId: CardInstanceId) => {
@@ -218,7 +230,8 @@ export function createHiddenZoneNonSearchRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith(
+      !isChoiceSourceOf(
+        choice.source,
         "card_implementation.pay_rez_cost_trash_rezzed_ice",
       )
     )
@@ -246,7 +259,10 @@ export function createHiddenZoneNonSearchRuntime(
       publicIcePositionLabelForCard(state, selectedId) ?? serverLabel;
     deps.spendCredits(state, "runner", rezCost);
     delete state.pendingChoice;
-    const originId = choice.source.split(":")[1];
+    const originId = readChoiceBindings(
+      choice.source,
+      "card_implementation.pay_rez_cost_trash_rezzed_ice",
+    )?.sourceCardId;
     if (!originId) throw Error("ice_trash_attempt_origin_missing");
     const suspended = openInstalledIceTrashAttempt(
       state,
@@ -324,7 +340,10 @@ export function createHiddenZoneNonSearchRuntime(
     state.pendingChoice = {
       choiceId: `card_implementation_corp_choice_rez_or_trash_ice_target_${state.stateVersion + 1}`,
       side: "runner",
-      source: `card_implementation.corp_choice_rez_or_trash_ice_target:${sourceCardId}:${state.stateVersion + 1}`,
+      source: bindChoiceSource(
+        "card_implementation.corp_choice_rez_or_trash_ice_target",
+        { sourceCardId, stateVersion: state.stateVersion + 1 },
+      ),
       prompt: "ICE für Rez-/Trash-Entscheidung wählen",
       kind: "select_cards",
       options: targets.map((cardId: CardInstanceId, index: number) => {
@@ -369,7 +388,8 @@ export function createHiddenZoneNonSearchRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith(
+      !isChoiceSourceOf(
+        choice.source,
         "card_implementation.corp_choice_rez_or_trash_ice_target",
       )
     )
@@ -387,10 +407,9 @@ export function createHiddenZoneNonSearchRuntime(
     const choiceTargetLabel = icePositionLabel || "ICE";
     const rezActions = forcedRezActions(state, selectedId);
     const choiceId = `card_implementation_corp_choice_rez_or_trash_ice_decision_${state.stateVersion + 1}`;
-    const decisionSource = choiceSource(
+    const decisionSource = bindChoiceSource(
       "card_implementation.corp_choice_rez_or_trash_ice_decision",
-      selectedId,
-      state.stateVersion + 1,
+      { targetIceId: selectedId, stateVersion: state.stateVersion + 1 },
     );
     state.pendingChoice = {
       choiceId,
@@ -479,12 +498,16 @@ export function createHiddenZoneNonSearchRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith(
+      !isChoiceSourceOf(
+        choice.source,
         "card_implementation.corp_choice_rez_or_trash_ice_decision",
       )
     )
       throw new Error("Es ist keine Rez-oder-Trash-Korp-Choice offen.");
-    const [, targetIceId] = choice.source.split(":");
+    const targetIceId = readChoiceBindings(
+      choice.source,
+      "card_implementation.corp_choice_rez_or_trash_ice_decision",
+    )?.targetIceId;
     if (
       !targetIceId ||
       !deps.unrezzedInstalledIceIds(state).includes(targetIceId)
@@ -576,7 +599,10 @@ export function createHiddenZoneNonSearchRuntime(
     state.pendingChoice = {
       choiceId: `card_implementation_trash_unrezzed_ice_${state.stateVersion + 1}`,
       side: "runner",
-      source: `card_implementation.trash_unrezzed_ice:${sourceCardId}:${state.stateVersion + 1}`,
+      source: bindChoiceSource("card_implementation.trash_unrezzed_ice", {
+        sourceCardId,
+        stateVersion: state.stateVersion + 1,
+      }),
       prompt: "Unrezzte ICE trashen",
       kind: "select_cards",
       options: targets.map((cardId: CardInstanceId, index: number) => {
@@ -606,7 +632,7 @@ export function createHiddenZoneNonSearchRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith("card_implementation.trash_unrezzed_ice")
+      !isChoiceSourceOf(choice.source, "card_implementation.trash_unrezzed_ice")
     )
       throw new Error("Es ist keine Trash-Unrezzed-ICE-Choice offen.");
     if (!deps.hasSuccessfulHqRunThisTurn(state))
@@ -624,7 +650,10 @@ export function createHiddenZoneNonSearchRuntime(
     const serverLabel =
       deps.publicServerLabelForCard(state, selectedId) ?? "Server";
     delete state.pendingChoice;
-    const originId = choice.source.split(":")[1];
+    const originId = readChoiceBindings(
+      choice.source,
+      "card_implementation.trash_unrezzed_ice",
+    )?.sourceCardId;
     if (!originId) throw Error("ice_trash_attempt_origin_missing");
     const suspended = openInstalledIceTrashAttempt(
       state,
@@ -654,7 +683,10 @@ export function createHiddenZoneNonSearchRuntime(
     state.pendingChoice = {
       choiceId: `card_implementation_paid_source_return_to_grip_${state.stateVersion + 1}`,
       side: "runner",
-      source: `card_implementation.paid_source_return_to_grip:${sourceCardId}`,
+      source: bindChoiceSource(
+        "card_implementation.paid_source_return_to_grip",
+        { sourceCardId },
+      ),
       prompt: "Quelle zuruecknehmen?",
       presentationKey: "paid_source_return",
       kind: "select_option",
@@ -687,12 +719,16 @@ export function createHiddenZoneNonSearchRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith(
+      !isChoiceSourceOf(
+        choice.source,
         "card_implementation.paid_source_return_to_grip",
       )
     )
       throw new Error("Es ist keine Ruecknahme-Choice offen.");
-    const [, sourceCardId] = choice.source.split(":");
+    const sourceCardId = readChoiceBindings(
+      choice.source,
+      "card_implementation.paid_source_return_to_grip",
+    )?.sourceCardId;
     if (!sourceCardId)
       throw new Error("Die Ruecknahme-Choice hat keine Quellkarte.");
     const selectedOptionIds = Array.isArray(
@@ -756,7 +792,7 @@ export function createHiddenZoneNonSearchRuntime(
     playerAction: PlayerAction,
   ): void {
     const choice = state.pendingChoice;
-    if (!choice || !choice.source.startsWith("v191.incubator_transform"))
+    if (!choice || !isChoiceSourceOf(choice.source, "v191.incubator_transform"))
       throw new Error("Es ist keine Incubator-Choice offen.");
     const selectedId =
       deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
@@ -985,12 +1021,14 @@ export function createHiddenZoneNonSearchRuntime(
     state.pendingChoice = {
       choiceId: `card_impl_runner_connection_trash_${choiceStateVersion}`,
       side: "runner",
-      source: choiceSource(
+      source: bindChoiceSource(
         RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE,
-        sourceCardId,
-        sourceDefinitionId,
-        String(implementation.count),
-        String(choiceStateVersion),
+        {
+          sourceCardId,
+          sourceDefinitionId,
+          count: implementation.count,
+          stateVersion: choiceStateVersion,
+        },
       ),
       prompt: "Zwei installierte Connections trashen",
       kind: "select_cards",
@@ -1012,39 +1050,6 @@ export function createHiddenZoneNonSearchRuntime(
       requiredConnectionTrashCount: implementation.count,
       eligibleConnectionCount: eligible.length,
       installedConnectionTrashChoiceOpened: true,
-    };
-  }
-
-  function parseRunnerInstalledConnectionTrashBadPublicityChoiceSource(
-    source: string,
-  ): {
-    sourceCardId: CardInstanceId;
-    sourceDefinitionId: CardDefinitionId;
-    count: number;
-  } {
-    const [
-      kind,
-      sourceCardId = "",
-      sourceDefinitionIdToken = "",
-      countRaw = "",
-    ] = source.split(":");
-    const sourceDefinitionId = parseCardDefinitionIdToken(
-      sourceDefinitionIdToken,
-    );
-    if (kind !== RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE)
-      throw new Error("Es ist keine Runner-Connection-Trash-Choice offen.");
-    const count = Number(countRaw);
-    if (
-      !sourceCardId ||
-      !sourceDefinitionId ||
-      !Number.isInteger(count) ||
-      count <= 0
-    )
-      throw new Error("Die Runner-Connection-Trash-Choice ist ungueltig.");
-    return {
-      sourceCardId: sourceCardId as CardInstanceId,
-      sourceDefinitionId: sourceDefinitionId as CardDefinitionId,
-      count,
     };
   }
 
@@ -1125,17 +1130,21 @@ export function createHiddenZoneNonSearchRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith(
-        "card_implementation.pro018_grip_install_temporary_credits:",
+      !isChoiceSourceOf(
+        choice.source,
+        "card_implementation.pro018_grip_install_temporary_credits",
       )
     )
       throw new Error(
         "Für PRO018 ist keine Auswahl zum Installieren aus der Hand offen.",
       );
-    const { sourceDefinitionId, value } = parseTemporaryInstallChoiceSource(
+    const bindings = readCompleteChoiceBindings(
       choice.source,
+      "card_implementation.pro018_grip_install_temporary_credits",
     );
-    const temporaryCredits = Math.max(0, Math.floor(Number(value)));
+    if (!bindings)
+      throw new Error("Die Temporary-Install-Choice ist ungültig.");
+    const { sourceDefinitionId, temporaryCredits } = bindings;
     const selectedIds = selectedChoiceCardIdsForChoice(choice, playerAction);
     if (selectedIds.length !== 1)
       throw new Error("Genau eine Karte muss gewaehlt werden.");
@@ -1182,16 +1191,19 @@ export function createHiddenZoneNonSearchRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith(
-        "card_implementation.pro018_stack_install_run_cleanup:",
+      !isChoiceSourceOf(
+        choice.source,
+        "card_implementation.pro018_stack_install_run_cleanup",
       )
     )
       throw new Error("Es ist keine PRO018-Stack-Install-Choice offen.");
-    const {
-      sourceCardId,
-      sourceDefinitionId,
-      value: serverIdRaw,
-    } = parseTemporaryInstallChoiceSource(choice.source);
+    const bindings = readCompleteChoiceBindings(
+      choice.source,
+      "card_implementation.pro018_stack_install_run_cleanup",
+    );
+    if (!bindings)
+      throw new Error("Die Temporary-Install-Choice ist ungültig.");
+    const { sourceCardId, sourceDefinitionId, serverId } = bindings;
     const selectedIds = selectedChoiceCardIdsForChoice(choice, playerAction);
     if (selectedIds.length !== 1)
       throw new Error("Genau ein Programm muss gewaehlt werden.");
@@ -1221,7 +1233,7 @@ export function createHiddenZoneNonSearchRuntime(
       throw new Error("Das Programm kann nicht installiert werden.");
     shuffleRunnerStack(state, [38, choice.stateVersion]);
     delete state.pendingChoice;
-    const serverId = (serverIdRaw || "hq") as Exclude<ServerId, "new_remote">;
+
     deps.startRun(
       state,
       serverId,
@@ -1273,15 +1285,19 @@ export function createHiddenZoneNonSearchRuntime(
     const choice = state.pendingChoice;
     if (
       !choice ||
-      !choice.source.startsWith(
-        `${RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE}:`,
+      !isChoiceSourceOf(
+        choice.source,
+        RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE,
       )
     )
       throw new Error("Es ist keine Runner-Connection-Trash-Choice offen.");
-    const { sourceCardId, sourceDefinitionId, count } =
-      parseRunnerInstalledConnectionTrashBadPublicityChoiceSource(
-        choice.source,
-      );
+    const bindings = readCompleteChoiceBindings(
+      choice.source,
+      RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE,
+    );
+    if (!bindings)
+      throw new Error("Die Runner-Connection-Trash-Choice ist ungueltig.");
+    const { sourceCardId, sourceDefinitionId, count } = bindings;
     if (!isPlayedRunnerPrepSource(state, sourceCardId))
       throw new Error(
         "Die Runner-Connection-Trash-Choice gehoert nicht zur gespielten Karte.",
@@ -1358,7 +1374,7 @@ export function createHiddenZoneNonSearchRuntime(
     hiddenZoneNonSearchChoiceHandlerHost,
     iceChoiceLabelForSide,
     installedRunnerConnectionIds,
-    parseRunnerInstalledConnectionTrashBadPublicityChoiceSource,
+
     publicIcePositionLabelForCard,
     publicIceSelectionLabelForCard,
     resolveDerezRezzedBlackIceChoice,

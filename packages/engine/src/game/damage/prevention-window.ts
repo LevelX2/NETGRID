@@ -13,6 +13,9 @@ import type {
 import {
   AUTOMATIC_TAG_AVOIDANCE_CHOICE,
   isCardDefinitionId,
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { selectedChoiceIds } from "../choices/choice-validation";
@@ -577,12 +580,16 @@ export function resolveEventModificationChoice(
     affectedSide: event.affectedSide ?? "",
     redactedKind: "event_modification",
   };
-  const trashTargetChoice = state.pendingChoice?.source.startsWith(
-    `${SELECTABLE_TRASH_TARGET_CHOICE_PREFIX}:`,
+  const trashTargetChoice = isChoiceSourceOf(
+    state.pendingChoice?.source,
+    SELECTABLE_TRASH_TARGET_CHOICE_PREFIX,
   )
     ? state.pendingChoice
     : undefined;
-  const trashTargetCandidateId = trashTargetChoice?.source.split(":")[2];
+  const trashTargetCandidateId = readChoiceBindings(
+    trashTargetChoice?.source,
+    SELECTABLE_TRASH_TARGET_CHOICE_PREFIX,
+  )?.candidateId;
   const selectedTrashTargetIds = trashTargetChoice
     ? selectedChoiceIds(playerAction.selectedChoices)
     : undefined;
@@ -846,7 +853,10 @@ export function resolveEventModificationChoice(
       state.pendingChoice = {
         choiceId: `v120_microtech_backup_targets_${window.windowId}_${candidate.candidateId}`,
         side: "runner",
-        source: `${SELECTABLE_TRASH_TARGET_CHOICE_PREFIX}:${window.windowId}:${candidate.candidateId}`,
+        source: bindChoiceSource(SELECTABLE_TRASH_TARGET_CHOICE_PREFIX, {
+          windowId: window.windowId,
+          candidateId: candidate.candidateId,
+        }),
         sourceCardInstanceId: sourceCardId,
         prompt:
           "Programme für Backup Drive auswählen (Auswahlreihenfolge: unten nach oben)",
@@ -943,7 +953,10 @@ export function resolveEventModificationChoice(
     state.pendingChoice = {
       choiceId: `v120_trash_targets_${window.windowId}_${candidate.candidateId}`,
       side: candidate.controller,
-      source: `${SELECTABLE_TRASH_TARGET_CHOICE_PREFIX}:${window.windowId}:${candidate.candidateId}`,
+      source: bindChoiceSource(SELECTABLE_TRASH_TARGET_CHOICE_PREFIX, {
+        windowId: window.windowId,
+        candidateId: candidate.candidateId,
+      }),
       prompt: "Installierte Karten vor dem Trashen schützen",
       presentationKey: "trash_prevention_targets",
       sourceCardInstanceId: candidate.sourceRef.instanceId!,

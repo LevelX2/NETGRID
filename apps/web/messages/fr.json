@@ -17,11 +17,16 @@
       "on": "Activé",
       "off": "Désactivé",
       "effects": {
-        "selfRegistrationOpen": "Les joueurs peuvent créer un compte depuis la page de connexion si les inscriptions sont ouvertes et que la vérification par e-mail est facultative ou désactivée.",
+        "selfRegistrationOpen": "Les joueurs peuvent créer un compte depuis la page de connexion, à condition que les inscriptions soient autorisées.",
+        "registrationWithoutEmailOpen": "Si ce réglage est désactivé, les nouveaux joueurs doivent confirmer leur adresse e-mail grâce à un lien reçu par e-mail, avec ou sans invitation. Chaque adresse vaut pour un seul compte et permet de réinitialiser le mot de passe. Les comptes existants restent inchangés.",
         "registrationOpen": "Autorise les nouvelles inscriptions sans modifier les comptes existants.",
         "admissionOpen": "Autorise l’attribution de nouvelles places si le mode de maintenance le permet.",
         "newMatchesOpen": "Autorise les nouveaux matchs si le mode de maintenance le permet.",
         "aiVsAiOpen": "Autorise les parties IA contre IA dans le menu de lancement. Les parties en cours continuent."
+      },
+      "emailFixed": {
+        "off": "L’envoi d’e-mails pour les comptes n’est pas configuré sur ce serveur. Les inscriptions se font donc toujours sans adresse e-mail.",
+        "required": "La configuration du serveur impose une adresse e-mail vérifiée."
       },
       "modeEffects": {
         "off": "Aucune restriction supplémentaire de maintenance. Les réglages d’accès s’appliquent.",
@@ -84,6 +89,7 @@
     "settings": {
       "limit": "Places de jeu",
       "selfRegistrationOpen": "Autoriser les inscriptions sans invitation",
+      "registrationWithoutEmailOpen": "Autoriser les inscriptions sans adresse e-mail",
       "registrationOpen": "Autoriser les inscriptions",
       "admissionOpen": "Autoriser l’accès au jeu",
       "newMatchesOpen": "Autoriser les nouvelles parties",
@@ -946,6 +952,7 @@
       },
       "administration": "Administration",
       "backend": "Ouvrir la console",
+      "project": "Projet NETGRID sur GitHub",
       "inviteTitle": "Inviter un joueur",
       "inviteSelfHelp": "Copiez le lien d’invitation avant de quitter cette page. Le compte n’est créé qu’à l’inscription.",
       "inviteNote": "Note (facultative)",
@@ -2439,7 +2446,6 @@
         "herman": "{card} : réorganiser les glaces protégeant le serveur",
         "newBlood": "{card} : réorganiser les glaces",
         "arrangeRd": "Disposer le haut de R&D",
-        "freeMu": "Gratuit MU",
         "chooseSource": "Choisir la source",
         "arrangeCards": "Disposer les cartes",
         "chooseCards": "Choisissez des cartes"
@@ -2498,20 +2504,17 @@
         "mysteryBox": "Après confirmation, le Runner choisit un programme installable affiché ; si aucun ne peut être installé, la pile est mélangée.",
         "securityPurge": "Ce n'est qu'après confirmation que le Corp choisit un serveur cible pour chaque ICE révélé. Toutes les cartes restantes sont effacées face visible.",
         "stackTopOrder": "Les chiffres indiquent l'ordre de sélection : 1 entre dans la poignée ; 2 devient alors le nouveau dessus de la pile, 3 la deuxième carte de la pile, et ainsi de suite.",
-        "freeMu": "Les programmes installés sélectionnés sont effacés ; le programme révélé est ensuite installé.",
         "chooseSource": "La source est choisie avant la recherche.",
-        "sneakInstall": "Le programme sélectionné est installé gratuitement et remis dans la poignée en fin de tour s'il est toujours installé.",
-        "sneakFreeMu": "Les programmes installés sélectionnés sont effacés ; le programme choisi avec {card} est ensuite installé gratuitement.",
         "installTemporaryConnection": "Le Contact choisi est installé gratuitement et le Stack mélangé. Il ne revient dans la poignée en fin de tour que s’il s’agit toujours de la même installation.",
         "installProgram": "{position}La carte programme sélectionnée est {reveal}installée directement{shuffle}{return}.",
         "toGrip": "{position}La carte sélectionnée est {reveal}ajoutée au grip{shuffle}.",
         "revealed": "révélé et",
         "shuffle": "; la pile est ensuite mélangée",
         "returnToGrip": "; en fin de tour il revient à la poignée s'il est toujours installé",
+        "newBlood": "Choisissez les ICE un par un pour ces emplacements : {targets}.",
         "herman": "Choisissez les ICE dans la fenêtre un par un dans le nouvel ordre protégeant ce serveur.",
         "arrangeRd": "L'ordre sélectionné est appliqué en haut de R&D.",
-        "arrangeStack": "L'ordre sélectionné est appliqué à la pile.",
-        "heapToGrip": "La carte sélectionnée est ajoutée du tas à la poignée."
+        "arrangeStack": "L'ordre sélectionné est appliqué à la pile."
       },
       "selection": {
         "order": "Ordonnez {count, plural, one {# carte} other {# cartes}}",

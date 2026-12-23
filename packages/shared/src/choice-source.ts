@@ -1,7 +1,7 @@
 /**
  * Every pending choice names its kind first in `ChoiceRequest.source`,
  * optionally followed by `:`-separated bindings. The Engine resolves a choice
- * only through this closed list, see `choice-resolver-registry.ts`.
+ * only through this closed list, see `pending-choice-resolution.ts` there.
  *
  * `source` is part of StateHash and replays. Renaming a kind therefore breaks
  * stored matches.
@@ -283,15 +283,8 @@ export const CHOICE_SOURCE_KINDS = [
 ] as const;
 
 export type ChoiceSourceKind = (typeof CHOICE_SOURCE_KINDS)[number];
-export type ChoiceSource = ChoiceSourceKind | `${ChoiceSourceKind}:${string}`;
-
-/** Builds a source from its kind and bindings. Bindings must be `:`-safe. */
-export function choiceSource(
-  kind: ChoiceSourceKind,
-  ...bindings: readonly (string | number)[]
-): ChoiceSource {
-  return bindings.length === 0 ? kind : `${kind}:${bindings.join(":")}`;
-}
+export type ChoiceSourceOf<K extends ChoiceSourceKind> = K | `${K}:${string}`;
+export type ChoiceSource = ChoiceSourceOf<ChoiceSourceKind>;
 
 const sourceKinds: ReadonlySet<string> = new Set(CHOICE_SOURCE_KINDS);
 
@@ -307,13 +300,13 @@ export function choiceSourceKind(source: string): ChoiceSourceKind | undefined {
 }
 
 /** Whether a source is exactly one of the named kinds. */
-export function isChoiceSourceOf(
+export function isChoiceSourceOf<K extends ChoiceSourceKind>(
   source: string | undefined,
-  ...kinds: readonly ChoiceSourceKind[]
-): boolean {
+  ...kinds: readonly K[]
+): source is ChoiceSourceOf<K> {
   if (source === undefined) return false;
   const kind = choiceSourceKind(source);
-  return kind !== undefined && kinds.includes(kind);
+  return kinds.some((candidate) => candidate === kind);
 }
 
 export function isChoiceSource(source: string): source is ChoiceSource {

@@ -18,6 +18,9 @@ import {
   isEventWindowId,
   isRunnerPaymentWindowId,
   type GameState,
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/engine";
 import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
@@ -381,7 +384,10 @@ export function validateChoiceContinuations(
   }
   if (state.pendingChoice) {
     if (
-      state.pendingChoice.source.startsWith("p3_34.distribute_advancement:") ||
+      isChoiceSourceOf(
+        state.pendingChoice.source,
+        "p3_34.distribute_advancement",
+      ) ||
       state.pendingChoice.advancementDistribution
     ) {
       try {
@@ -444,7 +450,10 @@ export function validateChoiceContinuations(
     if (!server || server.kind !== "remote")
       errors.push("Data Fort Reclamation sequence requires its remote server.");
     const currentCardId = sequence.selectedCardIds[sequence.nextCardIndex - 1];
-    const sourceParts = state.pendingChoice?.source.split(":") ?? [];
+    const rezSource = readChoiceBindings(
+      state.pendingChoice?.source,
+      "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez.rez",
+    );
     const rezSubtype =
       state.pendingChoice?.source === "corp.rez_ice_subtype" &&
       state.pendingChoice.continuation?.family === "corp_rez_subtype" &&
@@ -455,18 +464,18 @@ export function validateChoiceContinuations(
       state.cardInstances[currentCardId!]?.selectedSubtype === undefined;
     if (
       !rezSubtype &&
-      (sourceParts[0] !==
-        "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez.rez" ||
-        sourceParts[1] !== sequence.sourceAgendaId ||
-        sourceParts[2] !== sequence.serverId ||
-        sourceParts[3] !== currentCardId)
+      (!rezSource ||
+        rezSource.sourceCardId !== sequence.sourceAgendaId ||
+        rezSource.serverId !== sequence.serverId ||
+        rezSource.targetCardId !== currentCardId)
     )
       errors.push(
         "Data Fort Reclamation sequence requires its current rez choice.",
       );
   } else if (
-    state.pendingChoice?.source.startsWith(
-      "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez.rez:",
+    isChoiceSourceOf(
+      state.pendingChoice?.source,
+      "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez.rez",
     )
   ) {
     errors.push(
@@ -569,7 +578,17 @@ export function validateChoiceContinuations(
       errors.push(
         "Add-tag continuation requires an event modification window.",
       );
-    if (!state.pendingChoice?.source.startsWith("v120.event_modification"))
+    if (
+      !isChoiceSourceOf(
+        state.pendingChoice?.source,
+        "v120.event_modification.automatic_tag_avoidance",
+        "v120.event_modification.avoid",
+        "v120.event_modification.increase",
+        "v120.event_modification.interrupt",
+        "v120.event_modification.prevent",
+        "v120.event_modification.trash_targets",
+      )
+    )
       errors.push("Add-tag continuation requires its pending choice.");
   }
   if (
@@ -599,11 +618,13 @@ export function validateChoiceContinuations(
     }
     if (typeof sequence.preDrawRezWindowPassed !== "boolean")
       errors.push("Runner draw sequence has invalid pre-draw rez state.");
-    const resolvingDrawTax = state.pendingChoice?.source.startsWith(
-      "runner_draw.draw_tax:",
+    const resolvingDrawTax = isChoiceSourceOf(
+      state.pendingChoice?.source,
+      "runner_draw.draw_tax",
     );
-    const resolvingDrawTaxRez = state.pendingChoice?.source.startsWith(
-      "runner_draw.draw_tax_rez:",
+    const resolvingDrawTaxRez = isChoiceSourceOf(
+      state.pendingChoice?.source,
+      "runner_draw.draw_tax_rez",
     );
     const resolvingDrawTaxTag =
       state.pendingAddTagContinuation?.kind === "runner_draw_tax";
@@ -623,7 +644,10 @@ export function validateChoiceContinuations(
       resourceDiscard &&
       resourceDiscard.drawOrdinal === sequence.drawnCardIds.length &&
       state.pendingChoice?.source ===
-        `runner_draw.resource_control_discard:${sequence.sequenceId}:${resourceDiscard.drawOrdinal}` &&
+        bindChoiceSource("runner_draw.resource_control_discard", {
+          sequenceId: sequence.sequenceId,
+          drawOrdinal: resourceDiscard.drawOrdinal,
+        }) &&
       state.pendingChoice.side === "runner" &&
       state.pendingChoice.sourceCardDefinitionId === resourceDiscard.sourceDefinitionId &&
       state.pendingChoice.sourceCardInstanceId === resourceDiscard.sourceId,
@@ -640,9 +664,12 @@ export function validateChoiceContinuations(
         new Set(sequence.resourceControlSources).size !== sequence.resourceControlSources.length)
       errors.push("Resource Control draw sources must be unique.");
   } else if (
-    state.pendingChoice?.source.startsWith("runner_draw.draw_tax:") ||
-    state.pendingChoice?.source.startsWith("runner_draw.draw_tax_rez:") ||
-    state.pendingChoice?.source.startsWith("runner_draw.resource_control_discard:")
+    isChoiceSourceOf(state.pendingChoice?.source, "runner_draw.draw_tax") ||
+    isChoiceSourceOf(state.pendingChoice?.source, "runner_draw.draw_tax_rez") ||
+    isChoiceSourceOf(
+      state.pendingChoice?.source,
+      "runner_draw.resource_control_discard",
+    )
   ) {
     errors.push("Runner draw choice requires a runner draw sequence.");
   }

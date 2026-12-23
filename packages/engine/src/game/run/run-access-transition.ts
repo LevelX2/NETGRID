@@ -19,7 +19,12 @@ import {
   corpIceReserveBinding,
 } from "../install/corp-ice-reserve";
 import { canInstallCorpIceInServer } from "../install/corp-ice-install-restrictions";
-import { CORP_FORT_RUN_ICE_RESERVE_KIND } from "@netgrid/shared";
+import {
+  CORP_FORT_RUN_ICE_RESERVE_KIND,
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import { openProgramReserve } from "./open-program-reserve";
 import { openRunHardwareSearch } from "./successful-run-hardware";
 import { openSuccessfulRunSparePart } from "./successful-run-spare-part";
@@ -29,12 +34,10 @@ import {
 } from "./successful-run-tag-credits";
 import { recordSuccessfulRunnerTurnRun } from "../../mechanics/runner-turn-run-history";
 import { creditGainPublicPayload } from "../economy/credit-gain";
-import type { ChoiceSource, RandomPurpose } from "@netgrid/shared";
+import type { RandomPurpose } from "@netgrid/shared";
 import {
   corpSuccessfulRunInterventionSource,
-  parseRunIdToken,
   type CorpSuccessfulRunInterventionKind,
-  type RunId,
 } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -354,7 +357,10 @@ export function enterAccessFromSuccessfulRun(
     host.state.pendingChoice = {
       choiceId: `successful_run_credit_gain_${run.runId}_${host.state.stateVersion + 1}`,
       side: "runner",
-      source: `successful_run.credit_gain_replacement:${run.runId}:${host.state.stateVersion + 1}`,
+      source: bindChoiceSource("successful_run.credit_gain_replacement", {
+        runId: run.runId,
+        stateVersion: host.state.stateVersion + 1,
+      }),
       sourceCardInstanceId: run.successfulRunSourceCardId,
       sourceCardDefinitionId: run.successfulRunSourceDefinitionId,
       presentationKey: "successful_run_credit_replacement",
@@ -602,8 +608,9 @@ export function resolveSuccessfulRunCreditReplacementChoice(
   playerAction: PlayerAction,
 ): void {
   if (
-    host.state.pendingChoice?.source.startsWith(
-      "successful_run.credit_gain_replacement:",
+    isChoiceSourceOf(
+      host.state.pendingChoice?.source,
+      "successful_run.credit_gain_replacement",
     )
   ) {
     resolveSuccessfulRunCreditGainReplacementChoice(
@@ -618,7 +625,7 @@ export function resolveSuccessfulRunCreditReplacementChoice(
   if (
     !choice ||
     !run ||
-    !choice.source.startsWith("successful_run.credit_loss_spend")
+    !isChoiceSourceOf(choice.source, "successful_run.credit_loss_spend")
   )
     throw new Error("Es ist keine Successful-Run-Credit-Loss-Choice offen.");
   if (run.successfulRunAccessReplacement !== "runner_spend_corp_lose_credits")
@@ -682,11 +689,19 @@ export function resolvePreAccessTopRdReorderChoice(
     enterAccessFromSuccessfulRun(host, legalAction);
     return;
   }
-  if (!choice || !choice.source.startsWith("pre_access.top_rd_reorder"))
+  if (
+    !choice ||
+    !isChoiceSourceOf(
+      choice.source,
+      "pre_access.top_rd_reorder",
+      "pre_access.top_rd_reorder_prefix",
+    )
+  )
     throw new Error("Es ist keine Pre-Access-R&D-Reorder-Choice offen.");
-  const sourceCardId = choice.source.split(":")[2] as
-    | CardInstanceId
-    | undefined;
+  const sourceCardId = readChoiceBindings(
+    choice.source,
+    "pre_access.top_rd_reorder",
+  )?.sourceCardId;
   if (!sourceCardId || !host.access.isPreAccessTopRdReorderSource(sourceCardId))
     throw new Error(
       "Die Pre-Access-R&D-Reorder-Quelle ist nicht mehr installiert.",
@@ -728,25 +743,26 @@ export function resolveRevealRdUntilAgendaStoreInHqChoice(
   if (
     !choice ||
     !run ||
-    !choice.source.startsWith(GYPSY_RD_REVEAL_CHOICE_SOURCE)
+    !isChoiceSourceOf(choice.source, GYPSY_RD_REVEAL_CHOICE_SOURCE)
   )
     throw new Error("Es ist keine Gypsy-R&D-Reveal-Choice offen.");
   if (
     run.successfulRunAccessReplacement !== "reveal_rd_until_agenda_store_in_hq"
   )
     throw new Error("Gypsy-R&D-Reveal passt nicht zum aktuellen Run.");
-  const parsed = parseGypsyRdRevealChoiceSource(choice.source);
-  if (parsed.runId !== run.runId)
+  const { runId, revealedCardIds: revealedIds } =
+    readChoiceBindings(choice.source, GYPSY_RD_REVEAL_CHOICE_SOURCE) ?? {};
+  if (runId !== run.runId || !revealedIds)
     throw new Error("Gypsy-R&D-Reveal passt nicht mehr zum aktuellen Run.");
-  assertGypsyRevealedPrefix(host, parsed.revealedIds);
+  assertGypsyRevealedPrefix(host, revealedIds);
   const selectedId =
     host.choices.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
   if (selectedId === GYPSY_RD_REVEAL_NEXT_OPTION_ID) {
-    revealNextGypsyRdCard(host, run, parsed.revealedIds, legalAction);
+    revealNextGypsyRdCard(host, run, revealedIds, legalAction);
     return;
   }
   if (selectedId === GYPSY_RD_REVEAL_FINISH_OPTION_ID) {
-    finishGypsyRdReveal(host, run, parsed.revealedIds, legalAction);
+    finishGypsyRdReveal(host, run, revealedIds, legalAction);
     return;
   }
   throw new Error("Die Gypsy-R&D-Reveal-Auswahl ist ungueltig.");
@@ -952,7 +968,11 @@ export function startCorpShuffleRunnerGripAfterSuccessfulRunChoice(
   host.state.pendingChoice = {
     choiceId: `classic_indiscriminate_response_team_${host.state.stateVersion + 1}`,
     side: "corp",
-    source: `classic.indiscriminate_response_team:${sourceCardId}:${run.runId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("classic.indiscriminate_response_team", {
+      sourceCardId,
+      runId: run.runId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: definition.id,
     prompt: `${definition.title}: Runner-Hand mischen?`,
@@ -1278,7 +1298,7 @@ function startRevealRdUntilAgendaStoreInHqChoice(
 function revealNextGypsyRdCard(
   host: RunAccessTransitionHost,
   run: ActiveRun,
-  revealedIds: CardInstanceId[],
+  revealedIds: readonly CardInstanceId[],
   legalAction: LegalAction,
 ): void {
   if (firstRevealedAgendaId(host, revealedIds))
@@ -1329,7 +1349,7 @@ function revealNextGypsyRdCard(
 function finishGypsyRdReveal(
   host: RunAccessTransitionHost,
   run: ActiveRun,
-  revealedIds: CardInstanceId[],
+  revealedIds: readonly CardInstanceId[],
   legalAction: LegalAction,
 ): void {
   const agendaId = firstRevealedAgendaId(host, revealedIds);
@@ -1397,7 +1417,7 @@ function finishGypsyRdReveal(
 function gypsyRdRevealChoice(
   host: RunAccessTransitionHost,
   run: ActiveRun,
-  revealedIds: CardInstanceId[],
+  revealedIds: readonly CardInstanceId[],
   stateVersion: number,
 ): NonNullable<GameState["pendingChoice"]> {
   const agendaRevealed = Boolean(firstRevealedAgendaId(host, revealedIds));
@@ -1436,7 +1456,11 @@ function gypsyRdRevealChoice(
   return {
     choiceId: `gypsy_rd_reveal_${run.runId}_${stateVersion}`,
     side: "runner",
-    source: gypsyRdRevealChoiceSource(run.runId, revealedIds, stateVersion),
+    source: bindChoiceSource(GYPSY_RD_REVEAL_CHOICE_SOURCE, {
+      runId: run.runId,
+      revealedCardIds: revealedIds,
+      stateVersion,
+    }),
     prompt: "Gypsy Schedule Analyzer: R&D aufdecken",
     presentationKey: "gypsy_reveal",
     kind: "select_option",
@@ -1448,32 +1472,9 @@ function gypsyRdRevealChoice(
   };
 }
 
-function gypsyRdRevealChoiceSource(
-  runId: RunId,
-  revealedIds: CardInstanceId[],
-  stateVersion: number,
-): ChoiceSource {
-  return `${GYPSY_RD_REVEAL_CHOICE_SOURCE}:${runId}:${revealedIds.join(",")}:${stateVersion}`;
-}
-
-function parseGypsyRdRevealChoiceSource(source: string): {
-  runId: RunId;
-  revealedIds: CardInstanceId[];
-} {
-  const [prefix, runIdToken, revealedIdCsv = ""] = source.split(":");
-  const runId = parseRunIdToken(runIdToken);
-  if (prefix !== GYPSY_RD_REVEAL_CHOICE_SOURCE || runId === undefined)
-    throw new Error("Die Gypsy-R&D-Reveal-Choice ist ungueltig.");
-  const revealedIds = revealedIdCsv
-    .split(",")
-    .map((value) => value.trim())
-    .filter(Boolean) as CardInstanceId[];
-  return { runId, revealedIds };
-}
-
 function assertGypsyRevealedPrefix(
   host: RunAccessTransitionHost,
-  revealedIds: CardInstanceId[],
+  revealedIds: readonly CardInstanceId[],
 ): void {
   const rdPrefix = host.state.corp.rd.slice(0, revealedIds.length);
   if (
@@ -1485,7 +1486,7 @@ function assertGypsyRevealedPrefix(
 
 function firstRevealedAgendaId(
   host: RunAccessTransitionHost,
-  revealedIds: CardInstanceId[],
+  revealedIds: readonly CardInstanceId[],
 ): CardInstanceId | undefined {
   return revealedIds.find(
     (cardId) => host.cards.definitionFor(cardId).type === "agenda",
@@ -1550,7 +1551,10 @@ function startSuccessfulRunCreditLossSpendChoice(
     sourceCardDefinitionId: run.successfulRunSourceDefinitionId,
     choiceId: `successful_run_credit_loss_spend_${run.runId}_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `successful_run.credit_loss_spend:${run.runId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("successful_run.credit_loss_spend", {
+      runId: run.runId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Betrag fuer Credit-Loss zahlen",
     presentationKey: "credit_loss_spend",
     kind: "select_option",
@@ -1628,7 +1632,11 @@ function startPreAccessTopRdReorderChoice(
   host.state.pendingChoice = {
     choiceId: `pre_access_top_rd_reorder_${run.runId}_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `pre_access.top_rd_reorder:${run.runId}:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("pre_access.top_rd_reorder", {
+      runId: run.runId,
+      sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "R&D vor Zugriff cutten",
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: host.cards.definitionFor(sourceCardId).id,
@@ -1794,7 +1802,10 @@ function resolveSuccessfulRunCreditGainReplacementChoice(
       (option) => option.id === "gain_credits" && option.value === amount,
     ) ||
     choice.source !==
-      `successful_run.credit_gain_replacement:${run.runId}:${host.state.stateVersion}` ||
+      bindChoiceSource("successful_run.credit_gain_replacement", {
+        runId: run.runId,
+        stateVersion: host.state.stateVersion,
+      }) ||
     choice.side !== "runner" ||
     choice.stateVersion !== host.state.stateVersion ||
     run.successfulRunAccessReplacement !== "optional_runner_gain_credits" ||

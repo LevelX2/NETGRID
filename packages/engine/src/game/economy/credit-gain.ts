@@ -8,6 +8,8 @@ import {
   type LegalAction,
   type PlayerAction,
   type Side,
+  bindChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { selectedChoiceIds } from "../choices/choice-validation";
@@ -117,7 +119,9 @@ export function applyCreditGain(
     state.pendingChoice = {
       choiceId: `investment_firm_credit_gain_${nextStateVersion}`,
       side: "corp",
-      source: `investment_firm.credit_gain:${nextStateVersion}`,
+      source: bindChoiceSource("investment_firm.credit_gain", {
+        stateVersion: nextStateVersion,
+      }),
       prompt: `Wie viele der ${requestedAmount} Credits zu Investment Firm umleiten?`,
       presentationKey: "investment_firm_redirect",
       resolutionKind: "corp_credit_gain_allocation",
@@ -222,7 +226,10 @@ export function resolveInvestmentFirmCreditGainChoice(
 ): CardCreditGainContinuation | undefined {
   const choice = state.pendingChoice;
   const pending = state.pendingCorpCreditGainReplacement;
-  if (!choice?.source.startsWith("investment_firm.credit_gain:") || !pending)
+  if (
+    !isChoiceSourceOf(choice?.source, "investment_firm.credit_gain") ||
+    !pending
+  )
     throw new Error("Es ist kein Investment-Firm-Replacement offen.");
   if (choice.side !== "corp" || legalAction.side !== "corp")
     throw new Error("Nur die Korp darf Investment Firm auflösen.");

@@ -3,6 +3,8 @@ import {
   isTraceId,
   type GameState,
   type LegalAction,
+  isChoiceSourceOf,
+  bindChoiceSource,
 } from "@netgrid/shared";
 import { RUNNER_PROGRAM_TRASH_BEFORE_INSTALL_ABILITY_ID } from "../../mechanics/public-payload-schema";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
@@ -14,7 +16,7 @@ export function applyPublicChoiceContext(
   context: Record<string, unknown>,
 ): void {
   const startOrder = state.pendingChoice;
-  if (startOrder?.source.startsWith("runner_start.order:")) {
+  if (isChoiceSourceOf(startOrder?.source, "runner_start.order")) {
     if (
       startOrder.side !== "runner" ||
       startOrder.choiceId !== `runner_start_order_${state.stateVersion}` ||
@@ -62,10 +64,13 @@ export function applyPublicChoiceContext(
     context.runnerStartOrderSourceDefinitionIds = visibleDefinitions.join(",");
     context.runnerStartOrderHiddenSourceCount = hiddenSources;
   }
-  if (startOrder?.source.startsWith("corp_start.order:")) {
+  if (isChoiceSourceOf(startOrder?.source, "corp_start.order")) {
     if (
       startOrder.side !== "corp" ||
-      startOrder.source !== `corp_start.order:${state.stateVersion}` ||
+      startOrder.source !==
+        bindChoiceSource("corp_start.order", {
+          stateVersion: state.stateVersion,
+        }) ||
       startOrder.options.length < 2 ||
       startOrder.choiceId !== `corp_start_order_${state.stateVersion}` ||
       startOrder.stateVersion !== state.stateVersion
@@ -459,8 +464,8 @@ export function publicResolvedTurnStartOrder(
 ) {
   const choice = previousState.pendingChoice;
   if (legalAction.type !== "resolve_choice" || !choice) return undefined;
-  const corp = choice.source.startsWith("corp_start.order:");
-  const runner = choice.source.startsWith("runner_start.order:");
+  const corp = isChoiceSourceOf(choice.source, "corp_start.order");
+  const runner = isChoiceSourceOf(choice.source, "runner_start.order");
   if (!corp && !runner) return undefined;
   const side = corp ? ("corp" as const) : ("runner" as const);
   if (

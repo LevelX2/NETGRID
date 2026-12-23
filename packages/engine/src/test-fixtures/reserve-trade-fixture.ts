@@ -1,4 +1,4 @@
-import { DEMO_DECKS, type GameState } from "@netgrid/shared";
+import { DEMO_DECKS, type GameState, isChoiceSourceOf } from "@netgrid/shared";
 import {
   apply,
   applyChoices,
@@ -61,7 +61,7 @@ export function nextTradeTurn(state: GameState) {
   for (let n = 0; n < 40; n++) {
     if (
       next.pendingChoice?.source === "runner_start.reserve_trade" ||
-      next.pendingChoice?.source.startsWith("runner_start.order:") ||
+      isChoiceSourceOf(next.pendingChoice?.source, "runner_start.order") ||
       (next.activeSide === "runner" &&
         next.turnSerial !== oldSerial &&
         next.phase === "runner_action_phase")

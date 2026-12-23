@@ -10,6 +10,7 @@ User=netgrid-deb
 Group=netgrid-deb
 EnvironmentFile=/etc/netgrid-server/common.env
 EnvironmentFile=/etc/netgrid-server/server.env
+EnvironmentFile=-/etc/netgrid-server/mail.env
 WorkingDirectory=/usr/lib/netgrid-server/release
 ExecStart=/usr/lib/netgrid-server/service-control server
 UMask=0077

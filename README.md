@@ -8,7 +8,7 @@ The Corp just advanced a face-down card behind a single piece of ICE. Is it an a
 
 NETGRID brings the classic **Netrunner** card game to your browser. Play as the Runner or the Corp against a friend or the built-in AI. NETGRID handles the rules and shows you what you can do next.
 
-**Joining the beta?** Click **Register** and choose a username, display name and password. No invitation code or installation needed. You’re signed in automatically. You can add and verify an email address later under **Security** to reset your password yourself.
+**Joining the beta?** Click **Register** and follow the steps to choose a username, display name and password. No invitation code or installation needed. You’re signed in automatically. With a verified email address, you can reset your password yourself. If you weren’t asked for one, add it later under **Security**.
 
 You can register even when all player slots are taken. The waiting room shows your place in the queue. When it’s your turn, click **Accept slot** before the timer runs out.
 

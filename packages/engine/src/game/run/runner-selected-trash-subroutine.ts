@@ -1,3 +1,4 @@
+import { bindChoiceSource, readChoiceBindings } from "@netgrid/shared";
 import type {
   ChoiceSource,
   CardDefinition,
@@ -35,7 +36,12 @@ function sourceName(
   index: number,
   type: "program" | "hardware",
 ): ChoiceSource {
-  return `${RUNNER_SELECTED_TRASH_SOURCE}:${runId}:${iceId}:${index}:${type}`;
+  return bindChoiceSource(RUNNER_SELECTED_TRASH_SOURCE, {
+    runId,
+    sourceIceId: iceId,
+    subroutineIndex: index,
+    targetType: type,
+  });
 }
 
 function targets(state: GameState, type: "program" | "hardware") {
@@ -120,7 +126,10 @@ export function resolveRunnerSelectedTrashChoice(
     choice = state.pendingChoice;
   const iceId = run?.encounteredIceId,
     definition = iceId && definitionFor(state, iceId);
-  const index = Number(choice?.source.split(":").at(-2));
+  const index = readChoiceBindings(
+    choice?.source,
+    RUNNER_SELECTED_TRASH_SOURCE,
+  )?.subroutineIndex;
   if (
     !run ||
     run.phase !== "encounter_ice" ||
@@ -137,8 +146,7 @@ export function resolveRunnerSelectedTrashChoice(
     choice.stateVersion !== state.stateVersion ||
     choice.sourceCardInstanceId !== iceId ||
     choice.sourceCardDefinitionId !== definition.id ||
-    !Number.isSafeInteger(index) ||
-    index < 0 ||
+    index === undefined ||
     !run.resolvedSubroutineIndexes.includes(index) ||
     run.brokenSubroutineIndexes.includes(index)
   )

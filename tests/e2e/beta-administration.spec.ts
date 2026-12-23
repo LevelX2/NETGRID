@@ -48,10 +48,12 @@ const css = readFileSync(new URL("app/styles/account.css", web), "utf8");
 function fixture(): BetaAdminSnapshot {
   return {
     now: 1_798_000_000_000,
+    accountEmailMode: "optional",
     settings: {
       limit: 20,
       registrationOpen: true,
       selfRegistrationOpen: false,
+      registrationWithoutEmailOpen: true,
       admissionOpen: true,
       newMatchesOpen: true,
       aiVsAiOpen: true,
@@ -205,14 +207,26 @@ for (const [locale, messages, width] of [
       });
       await expect(signup).not.toBeChecked();
       await signup.check();
+      const withoutEmail = page.getByLabel(
+        t.settings.registrationWithoutEmailOpen,
+        { exact: true },
+      );
+      await expect(withoutEmail).toBeChecked();
+      await withoutEmail.uncheck();
       await page.getByRole("button", { name: t.saveSettings }).click();
       await expect(page.getByText(t.messages.saved)).toBeVisible();
       expect(writes.at(-1)).toEqual({
         action: "configure",
-        settings: { limit: 21, aiVsAiOpen: false, selfRegistrationOpen: true },
+        settings: {
+          limit: 21,
+          aiVsAiOpen: false,
+          selfRegistrationOpen: true,
+          registrationWithoutEmailOpen: false,
+        },
       });
       await expect(aiSwitch).not.toBeChecked();
       await expect(signup).toBeChecked();
+      await expect(withoutEmail).not.toBeChecked();
       const aiLimit = page.getByLabel(t.settings.aiMatchLimit);
       await expect(aiLimit).toHaveValue("");
       for (const [text, aiMatchLimit] of [

@@ -1,4 +1,4 @@
-import { parseRunIdToken } from "@netgrid/shared";
+import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import type {
   CardDefinitionId,
   CardInstanceId,
@@ -107,15 +107,17 @@ export function resolveCorpShuffleRunnerGripAfterSuccessfulRunChoice(
   if (
     !run ||
     !choice ||
-    !choice.source.startsWith("classic.indiscriminate_response_team:")
+    !isChoiceSourceOf(choice.source, "classic.indiscriminate_response_team")
   )
     throw new Error("Es ist keine Indiscriminate-Response-Team-Choice offen.");
-  const [, sourceCardId = "", choiceRunId = ""] = choice.source.split(":");
-  if (!sourceCardId || parseRunIdToken(choiceRunId) !== run.runId)
+  const { sourceCardId: sourceId, runId } =
+    readChoiceBindings(choice.source, "classic.indiscriminate_response_team") ??
+    {};
+  if (!sourceId || runId !== run.runId)
     throw new Error(
       "Die Indiscriminate-Response-Team-Choice passt nicht zum Run.",
     );
-  const sourceId = sourceCardId as CardInstanceId;
+
   const instance = host.state.cardInstances[sourceId];
   if (
     !instance ||

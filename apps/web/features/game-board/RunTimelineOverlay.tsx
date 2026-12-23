@@ -21,7 +21,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from "react";
-import type { Side } from "@netgrid/shared";
+import { isChoiceSourceOf, type Side } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
 
@@ -693,7 +693,7 @@ function runChoiceStatusLabel(
     credits(amount: number | null): string;
   },
 ): string | null {
-  if (choice.source.startsWith("p3_35.access_payment")) {
+  if (isChoiceSourceOf(choice.source, "p3_35.access_payment")) {
     const amount = accessAmbushChoiceAmount(choice);
     const amountText = labels.credits(amount);
     return choice.side === view.side

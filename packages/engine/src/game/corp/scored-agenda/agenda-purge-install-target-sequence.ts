@@ -1,3 +1,8 @@
+import {
+  isChoiceSourceOf,
+  bindChoiceSource,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -54,11 +59,11 @@ const SECURITY_PURGE_STEPS = {
 export function isAgendaPurgeInstallTargetChoiceSource(
   source: string,
 ): boolean {
-  return source.startsWith(`${SECURITY_PURGE_INSTALL_TARGET_CHOICE_SOURCE}:`);
+  return isChoiceSourceOf(source, SECURITY_PURGE_INSTALL_TARGET_CHOICE_SOURCE);
 }
 
 export function isAgendaPurgeRunnerReviewChoiceSource(source: string): boolean {
-  return source.startsWith(`${SECURITY_PURGE_RUNNER_REVIEW_CHOICE_SOURCE}:`);
+  return isChoiceSourceOf(source, SECURITY_PURGE_RUNNER_REVIEW_CHOICE_SOURCE);
 }
 
 export function resolveAgendaPurgeInstallTargets(
@@ -153,8 +158,11 @@ export function resolveAgendaPurgeRunnerReviewChoice(
   );
   if (host.legalAction.side !== "runner")
     throw new Error("Nur der Runner darf die Security-Purge-Anzeige beenden.");
-  const [, agendaIdText, revealedText] = choice.source.split(":");
-  const agendaId = agendaIdText as CardInstanceId | undefined;
+  const { sourceCardId: agendaId, revealedCardIds: revealedIds = [] } =
+    readChoiceBindings(
+      choice.source,
+      SECURITY_PURGE_RUNNER_REVIEW_CHOICE_SOURCE,
+    ) ?? {};
   if (
     !agendaId ||
     !host.state.corp.scoreArea.includes(agendaId) ||
@@ -162,12 +170,7 @@ export function resolveAgendaPurgeRunnerReviewChoice(
       "reveal_top_rd_install_and_rez_ice_trash_rest"
   )
     throw new Error("Security Purge ist nicht mehr in der Korp-ScoreArea.");
-  const revealedIds = revealedText
-    ? revealedText
-        .split(",")
-        .filter(Boolean)
-        .map((id) => id as CardInstanceId)
-    : [];
+
   validateAgendaPurgeRevealedCards(host, revealedIds);
   validateAgendaPurgeRunnerReviewSelection(host, choice);
   const revealedIceIds = agendaPurgeIceIds(host, revealedIds);
@@ -266,8 +269,11 @@ export function resolveAgendaPurgeInstallTargetChoice(
   );
   if (host.legalAction.side !== "corp")
     throw new Error("Nur die Korp darf Security Purge resolven.");
-  const [, agendaIdText, revealedText] = choice.source.split(":");
-  const agendaId = agendaIdText as CardInstanceId | undefined;
+  const { sourceCardId: agendaId, revealedCardIds: revealedIds = [] } =
+    readChoiceBindings(
+      choice.source,
+      SECURITY_PURGE_INSTALL_TARGET_CHOICE_SOURCE,
+    ) ?? {};
   if (
     !agendaId ||
     !host.state.corp.scoreArea.includes(agendaId) ||
@@ -275,12 +281,7 @@ export function resolveAgendaPurgeInstallTargetChoice(
       "reveal_top_rd_install_and_rez_ice_trash_rest"
   )
     throw new Error("Security Purge ist nicht mehr in der Korp-ScoreArea.");
-  const revealedIds = revealedText
-    ? revealedText
-        .split(",")
-        .filter(Boolean)
-        .map((id) => id as CardInstanceId)
-    : [];
+
   validateAgendaPurgeRevealedCards(host, revealedIds);
   const revealedIceIds = agendaPurgeIceIds(host, revealedIds);
   const installableIceIds = agendaPurgeInstallableIceIds(
@@ -417,7 +418,11 @@ function agendaPurgeRunnerReviewChoice(
   return {
     choiceId: `choice_agenda_purge_runner_review_${nextStateVersion}`,
     side: "runner",
-    source: `${SECURITY_PURGE_RUNNER_REVIEW_CHOICE_SOURCE}:${agendaId}:${revealedIds.join(",")}:${nextStateVersion}`,
+    source: bindChoiceSource(SECURITY_PURGE_RUNNER_REVIEW_CHOICE_SOURCE, {
+      sourceCardId: agendaId,
+      revealedCardIds: revealedIds,
+      stateVersion: nextStateVersion,
+    }),
     prompt: "Aufgedeckte R&D-Karten ansehen.",
     kind: "select_cards",
     options: [
@@ -441,7 +446,11 @@ function agendaPurgeInstallTargetChoice(
   return {
     choiceId: `choice_agenda_purge_install_targets_${nextStateVersion}`,
     side: "corp",
-    source: `${SECURITY_PURGE_INSTALL_TARGET_CHOICE_SOURCE}:${agendaId}:${revealedIds.join(",")}:${nextStateVersion}`,
+    source: bindChoiceSource(SECURITY_PURGE_INSTALL_TARGET_CHOICE_SOURCE, {
+      sourceCardId: agendaId,
+      revealedCardIds: revealedIds,
+      stateVersion: nextStateVersion,
+    }),
     prompt: "Security Purge: Zielserver für aufgedeckte ICE wählen.",
     presentationKey: "security_purge_targets",
     kind: "select_option",

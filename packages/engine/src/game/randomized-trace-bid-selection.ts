@@ -3,6 +3,7 @@ import {
   serializeRandomPurpose,
   isRandomHistory,
   type RandomPurpose,
+  readChoiceBindings,
 } from "@netgrid/shared";
 import {
   ENGINE_RANDOMIZED_TRACE_BID_SELECTION_SCHEMA_VERSION,
@@ -118,15 +119,16 @@ export function quoteRandomizedTraceBidSelection(
   }
   const rationalRange = [candidates[0]!.bid, candidates.at(-1)!.bid] as const;
   if ("kind" in assessment) {
+    const guess = readChoiceBindings(
+      choice.source,
+      "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess",
+    );
     if (
       assessment.kind !== "secret_guess" ||
       assessment.policy !== "uniform_access_denial_v1" ||
       request.side !== "corp" ||
-      !choice.source.startsWith(
-        "hidden_zone.secret_spend_guess_then_targeted_bypass_run.guess:",
-      ) ||
-      choice.source.split(":")[1] !==
-        state.secretSpendGuessRunSecret?.sourceCardId ||
+      !guess?.sourceCardId ||
+      guess.sourceCardId !== state.secretSpendGuessRunSecret?.sourceCardId ||
       assessment.minimumGuess !== 2 ||
       assessment.maximumGuess !== state.runner.credits ||
       candidates.length !== choice.options.length ||

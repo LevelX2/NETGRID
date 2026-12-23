@@ -17,11 +17,16 @@
       "on": "Ein",
       "off": "Aus",
       "effects": {
-        "selfRegistrationOpen": "Spieler können sich direkt auf der Anmeldeseite registrieren. Dafür muss die Registrierung erlaubt sein und die E-Mail-Bestätigung darf keine Pflicht sein.",
+        "selfRegistrationOpen": "Spieler können sich direkt auf der Anmeldeseite registrieren. Dafür muss die Registrierung insgesamt zugelassen sein.",
+        "registrationWithoutEmailOpen": "Ausgeschaltet müssen neue Spieler ihre E-Mail-Adresse über einen zugesandten Link bestätigen, mit und ohne Einladung. Jede Adresse gilt für ein Konto und dient zum Zurücksetzen des Passworts. Bestehende Konten bleiben unverändert.",
         "registrationOpen": "Erlaubt neue Registrierungen. Bestehende Konten bleiben unverändert.",
         "admissionOpen": "Erlaubt die Vergabe neuer Spielplätze, sofern der Wartungsmodus sie zulässt.",
         "newMatchesOpen": "Erlaubt den Beginn neuer Partien, sofern der Wartungsmodus ihn zulässt.",
         "aiVsAiOpen": "Erlaubt Partien KI gegen KI im Startmenü. Laufende Partien werden nicht beendet."
+      },
+      "emailFixed": {
+        "off": "Auf diesem Server ist kein E-Mail-Versand für Konten eingerichtet. Registrierungen laufen deshalb immer ohne E-Mail-Adresse.",
+        "required": "Die Serverkonfiguration schreibt eine bestätigte E-Mail-Adresse vor."
       },
       "modeEffects": {
         "off": "Kein zusätzlicher Wartungsstopp. Die Zugangsschalter gelten wie eingestellt.",
@@ -84,6 +89,7 @@
     "settings": {
       "limit": "Spielerplätze",
       "selfRegistrationOpen": "Registrierung ohne Einladung erlauben",
+      "registrationWithoutEmailOpen": "Registrierung ohne E-Mail-Adresse erlauben",
       "registrationOpen": "Registrierung zulassen",
       "admissionOpen": "Spielzutritt zulassen",
       "newMatchesOpen": "Neue Partien zulassen",
@@ -946,6 +952,7 @@
       },
       "administration": "Administration",
       "backend": "Backend öffnen",
+      "project": "NETGRID-Projekt auf GitHub",
       "inviteTitle": "Spieler einladen",
       "inviteSelfHelp": "Kopiere den Einladungslink, bevor du diese Ansicht verlässt. Das Konto wird erst bei der Registrierung angelegt.",
       "inviteNote": "Notiz (optional)",
@@ -2439,7 +2446,6 @@
         "herman": "{card}: ICE vor dem Server neu ordnen",
         "newBlood": "{card}: ICE neu anordnen",
         "arrangeRd": "F&E-Spitze anordnen",
-        "freeMu": "MU freimachen",
         "chooseSource": "Quelle wählen",
         "arrangeCards": "Karten anordnen",
         "chooseCards": "Karten wählen"
@@ -2498,20 +2504,17 @@
         "mysteryBox": "Nach der Bestätigung wählt der Runner ein gezeigtes installierbares Programm; wenn keines installierbar ist, wird der Stack gemischt.",
         "securityPurge": "Erst nach deiner Bestätigung wählt die Korp für jedes aufgedeckte ICE einen Zielserver. Alle übrigen Karten werden offen getrasht.",
         "stackTopOrder": "Die Nummern zeigen die Auswahlreihenfolge: 1 geht auf die Hand; 2 ist danach die neue Stack-Spitze, 3 die zweite Stack-Karte usw.",
-        "freeMu": "Die gewählten installierten Programme werden getrasht; danach wird das vorgezeigte Programm installiert.",
         "chooseSource": "Die Quelle wird vor der Suche festgelegt.",
-        "sneakInstall": "Das gewählte Programm wird kostenlos installiert und am Ende des Zuges auf die Hand genommen, falls es noch installiert ist.",
-        "sneakFreeMu": "Die gewählten installierten Programme werden getrasht; danach wird das mit {card} gewählte Programm kostenlos installiert.",
         "installTemporaryConnection": "Der gewählte Kontakt wird kostenlos installiert und der Stack gemischt. Er kehrt am Zugende nur aus derselben Installation auf die Hand zurück.",
         "installProgram": "{position}Die gewählte Programmkarte wird {reveal}direkt installiert{shuffle}{return}.",
         "toGrip": "{position}Die gewählte Karte wird {reveal}auf die Hand genommen{shuffle}.",
         "revealed": "vorgezeigt und ",
         "shuffle": "; danach wird der Stack gemischt",
         "returnToGrip": "; am Zugende kehrt sie auf die Hand zurück, falls sie noch installiert ist",
+        "newBlood": "Wähle die ICE nacheinander für diese Plätze: {targets}.",
         "herman": "Wähle die ICE im Fenster nacheinander in der neuen Reihenfolge vor diesem Server.",
         "arrangeRd": "Die gewählte Reihenfolge wird für die F&E-Spitze übernommen.",
-        "arrangeStack": "Die gewählte Reihenfolge wird für den Stack übernommen.",
-        "heapToGrip": "Die gewählte Karte wird aus der Ablage auf die Hand genommen."
+        "arrangeStack": "Die gewählte Reihenfolge wird für den Stack übernommen."
       },
       "selection": {
         "order": "{count, plural, one {# Karte anordnen} other {# Karten anordnen}}",

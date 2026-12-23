@@ -6,7 +6,7 @@ import { accessPresentationIdentity } from "./match-presentation-dismissals";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import type { PublicGameEvent } from "@netgrid/shared";
+import { isChoiceSourceOf, type PublicGameEvent } from "@netgrid/shared";
 
 import {
   approachIceExposeViewingIceId,
@@ -191,8 +191,9 @@ export function useMatchPresentation({
       )
     : null;
   const securityPurgeInstallChoiceActive =
-    payload?.playerView.pendingChoice?.source.startsWith(
-      "card_implementation.agenda_purge_install_targets:",
+    isChoiceSourceOf(
+      payload?.playerView.pendingChoice?.source,
+      "card_implementation.agenda_purge_install_targets",
     ) === true;
   const securityPurgeRevealEvent = payload
     ? retainedSecurityPurgeRevealEvent(

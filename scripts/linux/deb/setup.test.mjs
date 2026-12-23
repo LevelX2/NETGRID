@@ -11,6 +11,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import {
+  mailFrom,
   nameFrom,
   originFrom,
   passwordFrom,
@@ -54,6 +55,54 @@ test("strict input and Unicode account labels", () => {
     passwordFrom("synthetic 59b!-A9", "synthetic 59b!-A9", "admin"),
     "synthetic 59b!-A9",
   );
+});
+
+test("mail settings match the server's rules and survive systemd quoting", async () => {
+  const input = {
+    host: " mail.example.org ",
+    port: 587,
+    from: "spiel@example.org",
+    login: "",
+    password: "",
+  };
+  assert.equal(
+    mailFrom(input),
+    [
+      'NETGRID_ACCOUNT_EMAIL="optional"',
+      'NETGRID_SMTP_HOST="mail.example.org"',
+      'NETGRID_SMTP_PORT="587"',
+      'NETGRID_SMTP_FROM="spiel@example.org"',
+      "",
+    ].join("\n"),
+  );
+  const secret = mailFrom({
+    ...input,
+    login: "spiel",
+    password: "a\"b\\c$d`e #f'g",
+  });
+  assert.ok(
+    secret.endsWith('NETGRID_SMTP_PASSWORD="a\\"b\\\\c\\$d\\`e #f\'g"\n'),
+  );
+  for (const change of [
+    { host: "mail.example.org/x" },
+    { host: "a b" },
+    { port: 0 },
+    { port: "587x" },
+    { from: "spiel" },
+    { from: "a@example.org,b@example.org" },
+    { from: "Spiel <spiel@example.org>" },
+    { login: "spiel" },
+    { password: "only" },
+    { login: "spiel", password: "zwei\nZeilen" },
+  ])
+    assert.throws(() => mailFrom({ ...input, ...change }), {
+      name: "Error",
+    });
+  const unit = await readFile(
+    new URL("netgrid-package-server.service", import.meta.url),
+    "utf8",
+  );
+  assert.match(unit, /^EnvironmentFile=-\/etc\/netgrid-server\/mail\.env$/m);
 });
 
 test("persistent secrets survive retry, abort and competing writes", async () => {

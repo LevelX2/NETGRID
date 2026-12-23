@@ -1,3 +1,8 @@
+import {
+  bindChoiceSource,
+  isChoiceSourceOf,
+  readChoiceBindings,
+} from "@netgrid/shared";
 import { skipDepartedFortRootAccess } from "../access/breach-state";
 import { noteFortTrashDamage } from "../run/fort-trash-damage";
 import { settleArchiveServiceForTrash } from "../state/archive-service";
@@ -10,7 +15,6 @@ import {
 } from "../run/fort-trash-protection";
 import {
   activeResourceControlIds,
-  RESOURCE_CONTROL_DISCARD_SOURCE,
   resolveResourceControlDiscard,
   resolveResourceControlForDraw,
 } from "../corp/resource-control-draw";
@@ -754,7 +758,11 @@ export function createLifecycleRuntime(
     state.pendingChoice = {
       choiceId: `runner_draw_draw_tax_${sequence.sequenceId}_${sequence.currentDrawTaxSourceIndex}_${state.stateVersion + 1}`,
       side: "runner",
-      source: `runner_draw.draw_tax:${sequence.sequenceId}:${sourceCardId}:${sequence.currentDrawTaxSourceIndex}`,
+      source: bindChoiceSource("runner_draw.draw_tax", {
+        sequenceId: sequence.sequenceId,
+        sourceCardId,
+        sourceIndex: sequence.currentDrawTaxSourceIndex,
+      }),
       prompt: "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
       presentationKey: "runner_draw_tax",
       kind: "select_option",
@@ -792,7 +800,9 @@ export function createLifecycleRuntime(
     state.pendingChoice = {
       choiceId: `runner_draw_draw_tax_rez_${sequence.sequenceId}_${state.stateVersion + 1}`,
       side: "corp",
-      source: `runner_draw.draw_tax_rez:${sequence.sequenceId}`,
+      source: bindChoiceSource("runner_draw.draw_tax_rez", {
+        sequenceId: sequence.sequenceId,
+      }),
       prompt: "City Surveillance unmittelbar vor dem Ziehen rezzen?",
       presentationKey: "runner_draw_tax_rez",
       kind: "select_option",
@@ -948,9 +958,11 @@ export function createLifecycleRuntime(
     state.pendingChoice = {
       choiceId: `p3_61_crash_draw_${state.stateVersion + 1}`,
       side: "runner",
-      source: `p3_61.crash_draw:${sourceCardId}:${drawnCardIds.join(",")}:${
-        state.stateVersion + 1
-      }`,
+      source: bindChoiceSource("p3_61.crash_draw", {
+        sourceCardId,
+        drawnCardIds,
+        stateVersion: state.stateVersion + 1,
+      }),
       sourceCardInstanceId: sourceCardId,
       sourceCardDefinitionId: deps.definitionFor(state, sourceCardId).id,
       continuation: {
@@ -1030,7 +1042,9 @@ export function createLifecycleRuntime(
     const sequence = state.runnerDrawSequence;
     if (!choice || !sequence)
       throw new Error("Es ist keine City-Surveillance-Choice offen.");
-    if (choice.source.startsWith(RESOURCE_CONTROL_DISCARD_SOURCE)) {
+    if (
+      isChoiceSourceOf(choice.source, "runner_draw.resource_control_discard")
+    ) {
       resolveResourceControlDiscard(state, legalAction, playerAction, sequence);
       const continuationSummary = continueRunnerDrawSequence(state);
       legalAction.payload = {
@@ -1039,23 +1053,24 @@ export function createLifecycleRuntime(
       };
       return;
     }
-    if (choice.source.startsWith("runner_draw.draw_tax_rez:")) {
+    if (isChoiceSourceOf(choice.source, "runner_draw.draw_tax_rez")) {
       resolveRunnerDrawTaxRezChoice(state, legalAction, playerAction, choice);
       return;
     }
-    if (!choice.source.startsWith("runner_draw.draw_tax:"))
+    if (!isChoiceSourceOf(choice.source, "runner_draw.draw_tax"))
       throw new Error("Es ist keine City-Surveillance-Choice offen.");
     if (choice.side !== "runner" || legalAction.side !== "runner")
       throw new Error("Nur der Runner darf City Surveillance aufloesen.");
-    const [, choiceSequenceId = "", sourceCardId = "", sourceIndex = ""] =
-      choice.source.split(":");
-    if (choiceSequenceId !== String(sequence.sequenceId))
+    const { sequenceId, sourceCardId, sourceIndex } =
+      readChoiceBindings(choice.source, "runner_draw.draw_tax") ?? {};
+    if (sequenceId !== sequence.sequenceId)
       throw new Error("Die Runner-Ziehsequenz ist veraltet.");
     const expectedSourceId =
       sequence.currentDrawTaxSourceIds[sequence.currentDrawTaxSourceIndex];
     if (
+      !sourceCardId ||
       expectedSourceId !== sourceCardId ||
-      Number(sourceIndex) !== sequence.currentDrawTaxSourceIndex
+      sourceIndex !== sequence.currentDrawTaxSourceIndex
     )
       throw new Error("Die City-Surveillance-Quelle ist veraltet.");
     const selected = deps.selectedChoiceIds(playerAction.selectedChoices)[0];
@@ -1223,8 +1238,10 @@ export function createLifecycleRuntime(
     if (!sequence) throw new Error("Es ist keine Runner-Ziehsequenz aktiv.");
     if (choice.side !== "corp" || legalAction.side !== "corp")
       throw new Error("Nur die Korp darf City Surveillance rezzen.");
-    const [, choiceSequenceId = ""] = choice.source.split(":");
-    if (choiceSequenceId !== String(sequence.sequenceId))
+    if (
+      readChoiceBindings(choice.source, "runner_draw.draw_tax_rez")
+        ?.sequenceId !== sequence.sequenceId
+    )
       throw new Error("Die Runner-Ziehsequenz ist veraltet.");
     const selected = deps.selectedChoiceIds(playerAction.selectedChoices)[0];
     if (!choice.options.some((option) => option.id === selected))
@@ -1283,17 +1300,17 @@ export function createLifecycleRuntime(
     playerAction: PlayerAction,
   ): void {
     const choice = state.pendingChoice;
-    if (!choice || !choice.source.startsWith("p3_61.crash_draw"))
+    if (!choice || !isChoiceSourceOf(choice.source, "p3_61.crash_draw"))
       throw new Error("Es ist keine Crash-Everett-Choice offen.");
     if (choice.side !== "runner" || legalAction.side !== "runner")
       throw new Error("Nur der Runner darf Crash Everett nutzen.");
-    const [, sourceCardId = "", drawnList = ""] = choice.source.split(":");
+    const { sourceCardId, drawnCardIds = [] } =
+      readChoiceBindings(choice.source, "p3_61.crash_draw") ?? {};
     if (
-      !state.runner.rig.resources.includes(sourceCardId as CardInstanceId) ||
-      deps.remainingReplacementLongtailKindForCard(
-        state,
-        sourceCardId as CardInstanceId,
-      ) !== "hidden_draw_keep_or_top_replacement"
+      !sourceCardId ||
+      !state.runner.rig.resources.includes(sourceCardId) ||
+      deps.remainingReplacementLongtailKindForCard(state, sourceCardId) !==
+        "hidden_draw_keep_or_top_replacement"
     )
       throw new Error("Crash Everett ist nicht mehr installiert.");
     const selected =
@@ -1304,7 +1321,7 @@ export function createLifecycleRuntime(
     const [cardId = "", disposition = ""] = String(option?.value ?? "").split(
       ":",
     );
-    const legalDrawnCardIds = new Set(drawnList.split(",").filter(Boolean));
+    const legalDrawnCardIds = new Set<string>(drawnCardIds);
     if (!legalDrawnCardIds.has(cardId))
       throw new Error(
         "Die gewaehlte Karte wurde nicht in diesem Draw gezogen.",
