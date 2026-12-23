@@ -4,10 +4,12 @@ import { AccountClientError } from "./account-client";
 import {
   INITIAL_STANDARD_DECK_CATALOG_STATE,
   StandardDeckCatalogPayloadError,
+  StandardDeckCatalogTimeoutError,
   beginStandardDeckCatalogLoad,
   completeStandardDeckCatalogLoad,
   failStandardDeckCatalogLoad,
   requestStandardDeckCatalog,
+  requestStandardDeckCatalogWithRetry,
   standardDeckCatalogBlocksSources,
   standardDeckCatalogDiagnostic,
   standardDeckCatalogStatusView,
@@ -130,6 +132,68 @@ describe("standard deck catalog state", () => {
     });
     await vi.advanceTimersByTimeAsync(50);
     await rejected;
+  });
+
+  it("recovers from passing failures without user action", async () => {
+    vi.useFakeTimers();
+    const payload = catalogPayload();
+    const request = vi
+      .fn<() => Promise<StandardDeckCatalogPayload>>()
+      .mockRejectedValueOnce(new StandardDeckCatalogTimeoutError())
+      .mockRejectedValueOnce(
+        new AccountClientError("update_preparing", "detail", 503),
+      )
+      .mockResolvedValueOnce(payload);
+    const pending = requestStandardDeckCatalogWithRetry({
+      request,
+      delaysMs: [10, 20],
+    });
+    await vi.advanceTimersByTimeAsync(30);
+    await expect(pending).resolves.toBe(payload);
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
+  it("reports the last error once all retries failed", async () => {
+    vi.useFakeTimers();
+    const request = vi.fn(async (): Promise<StandardDeckCatalogPayload> => {
+      throw new TypeError("offline");
+    });
+    const rejected = expect(
+      requestStandardDeckCatalogWithRetry({ request, delaysMs: [10, 20] }),
+    ).rejects.toThrow("offline");
+    await vi.advanceTimersByTimeAsync(30);
+    await rejected;
+    expect(request).toHaveBeenCalledTimes(3);
+  });
+
+  it.each([
+    new StandardDeckCatalogPayloadError("standard_deck_catalog_shape_invalid"),
+    new AccountClientError("account_auth_required", "detail", 401),
+  ])("does not retry a lasting failure ($code)", async (error) => {
+    const request = vi.fn(async (): Promise<StandardDeckCatalogPayload> => {
+      throw error;
+    });
+    await expect(
+      requestStandardDeckCatalogWithRetry({ request, delaysMs: [0, 0] }),
+    ).rejects.toBe(error);
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops retrying once a newer load has replaced it", async () => {
+    vi.useFakeTimers();
+    const request = vi.fn(async (): Promise<StandardDeckCatalogPayload> => {
+      throw new StandardDeckCatalogTimeoutError();
+    });
+    const rejected = expect(
+      requestStandardDeckCatalogWithRetry({
+        request,
+        delaysMs: [10, 20],
+        isCurrent: () => false,
+      }),
+    ).rejects.toBeInstanceOf(StandardDeckCatalogTimeoutError);
+    await vi.advanceTimersByTimeAsync(10);
+    await rejected;
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it("blocks only standard-backed starts while no usable catalog exists", () => {
