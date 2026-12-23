@@ -2,6 +2,11 @@
 
 Das Decklabor rechnet feste KI-Versuchspläne ohne Browser, Spielserver und Modellaufrufe. Die CLI antwortet mit JSON. Laufende Etappen bleiben isoliert. Nach Abschluss gelangen geprüfte KI-Partien in die lokale Deckwertung und beim nächsten VPS-Update in die Netzversion. Für alle Beispiele aus dem NETGRID-Checkout arbeiten. Nur der Start eines beauftragten Laufs, ein Wiederholungsauftrag und die dokumentierten Gegenproben lösen Simulationen aus.
 
+Für den Vergleich von Deckvarianten zuerst die
+[Fragestellung und Gegenprobe](../architecture/deck-library/deckbuilding-plan.md#von-der-kartenverteilung-zur-gegenprobe)
+festlegen. Dort sind auch die bisherigen Deckklassen und die offenen
+Fragen zur weiteren Auswertung verlinkt.
+
 ## Start und Warteschlange
 
 Der [Beispielauftrag](../../scripts/deck-lab/reference.json) verwendet [Referenzfeld 01](../../scripts/deck-lab/referenz-01.json) mit sechs Runnern und sechs Konzernen. Jeder Block enthält 36 Paarungen. Die Ziele 10, 20 und 40 sind kumulativ. Der erste Start gibt **360** Spiele frei. Die beiden nächsten Etappen erhöhen die Gesamtzahl auf 720 und 1.440. Die Vorschau spielt nichts.
