@@ -69,7 +69,7 @@ describe("win conditions", () => {
     state.pendingChoice = {
       choiceId: "arch_62_bad_publicity_choice",
       side: "corp",
-      source: "arch_62.choice",
+      source: "setup.mulligan",
       kind: "confirm",
       prompt: "Confirm",
       options: [{ id: "ok", label: "OK" }],

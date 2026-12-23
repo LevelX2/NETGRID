@@ -1,4 +1,12 @@
 export * from "./deck-icons";
+export {
+  CHOICE_SOURCE_KINDS,
+  choiceSource,
+  choiceSourceKind,
+  isChoiceSource,
+  type ChoiceSource,
+  type ChoiceSourceKind,
+} from "./choice-source";
 export type {
   DeckPerformanceProfile,
   DeckPerformanceResponse,

@@ -1,79 +1,70 @@
-import { SCORED_AGENDA_HOST_OPERATIONS, resolveScoredAgendaHostOperations } from "./score-host-operations";
+import { resolveScoredAgendaHostOperations } from "./score-host-operations";
 import type { ScoredAgendaFlowHost } from "./scored-agenda-flow-host";
+import { resolveScoredAgendaScoreDrawChoice } from "./scored-agenda-score-draw-sequence";
+import { resolveScoredAgendaStartDrawChoice } from "./scored-agenda-start-draw-choice-sequence";
+import { resolveScoredRezzedIceMarkModifierChoice } from "./scored-rezzed-ice-mark-modifier-sequence";
+import { resolveScoredSubtypeRevealChoice } from "./subtype-reveal-economy-sequence";
 import {
-  SCORE_DRAW_CHOICE_PREFIX,
-  resolveScoredAgendaScoreDrawChoice,
-} from "./scored-agenda-score-draw-sequence";
-import {
-  isScoredAgendaStartDrawChoiceSource,
-  resolveScoredAgendaStartDrawChoice,
-} from "./scored-agenda-start-draw-choice-sequence";
-import {
-  isScoredIceMarkModifierChoiceSource,
-  resolveScoredRezzedIceMarkModifierChoice,
-} from "./scored-rezzed-ice-mark-modifier-sequence";
-import {
-  isScoredSubtypeRevealChoiceSource,
-  resolveScoredSubtypeRevealChoice,
-} from "./subtype-reveal-economy-sequence";
+  choiceResolverFor,
+  type ChoiceResolverTable,
+} from "../../choices/choice-resolver-table";
 
 export type ScoredAgendaFlowChoiceResolver = {
   id: string;
-  matches: (source: string) => boolean;
   resolve: (host: ScoredAgendaFlowHost) => void;
 };
 
-export const SCORED_AGENDA_FLOW_CHOICE_RESOLVERS: readonly ScoredAgendaFlowChoiceResolver[] =
-  [
-    {
-      id: "scored_agenda_host_operations",
-      matches: source=>source===SCORED_AGENDA_HOST_OPERATIONS,
-      resolve: resolveScoredAgendaHostOperations,
+const REZZED_ICE_MARK_MODIFIER: ScoredAgendaFlowChoiceResolver = {
+  id: "scored_rezzed_ice_mark_modifier_flow_choice",
+  resolve: resolveScoredRezzedIceMarkModifierChoice,
+};
+
+/** Owners by choice kind; also the entries of the central choice registry. */
+export const SCORED_AGENDA_FLOW_CHOICES = {
+  "scored_agenda.host_operations": {
+    id: "scored_agenda_host_operations",
+    resolve: resolveScoredAgendaHostOperations,
+  },
+  "scored_agenda.draw_or_install": {
+    id: "draw_or_install_on_score_choice",
+    resolve: (host) => {
+      if (!host.choices.resolveScoreDrawOrInstall)
+        throw Error("score_draw_or_install_owner_missing");
+      host.choices.resolveScoreDrawOrInstall();
     },
-    {
-      id: "draw_or_install_on_score_choice",
-      matches: (source) => source.startsWith("scored_agenda.draw_or_install:"),
-      resolve: (host) => {
-        if (!host.choices.resolveScoreDrawOrInstall)
-          throw Error("score_draw_or_install_owner_missing");
-        host.choices.resolveScoreDrawOrInstall();
-      },
-    },
-    {
-      id: "optional_draw_on_score_choice",
-      matches: (source) => source.startsWith(SCORE_DRAW_CHOICE_PREFIX),
-      resolve: resolveScoredAgendaScoreDrawChoice,
-    },
-    {
-      id: "subtype_reveal_flow_choice",
-      matches: isScoredSubtypeRevealChoiceSource,
-      resolve: resolveScoredSubtypeRevealChoice,
-    },
-    {
-      id: "scored_rezzed_ice_mark_modifier_flow_choice",
-      matches: isScoredIceMarkModifierChoiceSource,
-      resolve: resolveScoredRezzedIceMarkModifierChoice,
-    },
-    {
-      id: "scored_agenda_start_draw_flow_choice",
-      matches: isScoredAgendaStartDrawChoiceSource,
-      resolve: resolveScoredAgendaStartDrawChoice,
-    },
-  ];
+  },
+  "scored_agenda.score_draw": {
+    id: "optional_draw_on_score_choice",
+    resolve: resolveScoredAgendaScoreDrawChoice,
+  },
+  "scored_agenda.subtype_reveal": {
+    id: "subtype_reveal_flow_choice",
+    resolve: resolveScoredSubtypeRevealChoice,
+  },
+  "card_implementation_primitive.select_rezzed_ice_mark_modifier":
+    REZZED_ICE_MARK_MODIFIER,
+  "scored_agenda.rezzed_ice_mark_modifier": REZZED_ICE_MARK_MODIFIER,
+  "scored_agenda.start_draw_choice": {
+    id: "scored_agenda_start_draw_flow_choice",
+    resolve: resolveScoredAgendaStartDrawChoice,
+  },
+} satisfies ChoiceResolverTable<ScoredAgendaFlowChoiceResolver>;
 
 export function findScoredAgendaFlowChoiceResolver(
-  source: string,
+  source: string | undefined,
 ): ScoredAgendaFlowChoiceResolver | undefined {
-  return SCORED_AGENDA_FLOW_CHOICE_RESOLVERS.find((resolver) =>
-    resolver.matches(source),
+  return choiceResolverFor<ScoredAgendaFlowChoiceResolver>(
+    SCORED_AGENDA_FLOW_CHOICES,
+    source,
   );
 }
 
 export function resolveScoredAgendaFlowChoice(
   host: ScoredAgendaFlowHost,
 ): boolean {
-  const source = host.state.pendingChoice?.source ?? "";
-  const resolver = findScoredAgendaFlowChoiceResolver(source);
+  const resolver = findScoredAgendaFlowChoiceResolver(
+    host.state.pendingChoice?.source,
+  );
   if (!resolver) return false;
   resolver.resolve(host);
   return true;

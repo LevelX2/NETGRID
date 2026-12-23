@@ -131,7 +131,7 @@ function testChoice(overrides: Partial<ChoiceRequest> = {}): ChoiceRequest {
   return {
     choiceId: "choice_1",
     side: "runner",
-    source: "test.choice",
+    source: "setup.mulligan",
     kind: "select_option",
     prompt: "Test Choice",
     options: [

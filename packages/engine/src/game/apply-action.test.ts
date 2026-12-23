@@ -98,7 +98,7 @@ describe("game apply-action core", () => {
             next.pendingChoice = {
               choiceId: "nested_pending_choice",
               side: "runner",
-              source: "nested.pending_choice",
+              source: "setup.mulligan",
               kind: "select_option",
               prompt: "Nested Choice",
               options: [{ id: "ok", label: "OK" }],
@@ -257,7 +257,7 @@ describe("game apply-action core", () => {
     state.pendingChoice = {
       choiceId: "arch_61_private_choice",
       side: "runner",
-      source: "arch_61.private_choice",
+      source: "setup.mulligan",
       kind: "select_option",
       prompt: "ARCH-61 Private Choice",
       options: [{ id: "ok", label: "OK" }],

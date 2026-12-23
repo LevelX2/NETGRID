@@ -1,3 +1,5 @@
+import { choiceSource } from "@netgrid/shared";
+import type { ChoiceSource } from "@netgrid/shared";
 import { redirectRunAttack } from "./run-server-identities";
 import { openRunnerSelectedTrashChoice } from "./runner-selected-trash-subroutine";
 import { canRunOnFort } from "./run-destination-lock";
@@ -892,8 +894,8 @@ function markSubroutineResolved(run: ActiveRun, subroutineIndex: number): void {
 
 function classicDeflectorChoiceSource(
   context: ClassicDeflectorChoiceContext,
-): string {
-  return [
+): ChoiceSource {
+  return choiceSource(
     CLASSIC_DEFLECTOR_CHOICE_SOURCE_PREFIX,
     encodeURIComponent(context.runId),
     encodeURIComponent(context.sourceIceId),
@@ -903,7 +905,7 @@ function classicDeflectorChoiceSource(
     context.target,
     String(context.cost),
     context.autoBreakIfNoTarget ? "1" : "0",
-  ].join(":");
+  );
 }
 
 function parseClassicDeflectorChoiceSource(
@@ -1378,8 +1380,8 @@ function startTrashProgramChoice(
   });
 }
 
-function trashProgramChoiceSource(context: TrashProgramChoiceContext): string {
-  return [
+function trashProgramChoiceSource(context: TrashProgramChoiceContext): ChoiceSource {
+  return choiceSource(
     TRASH_PROGRAM_CHOICE_SOURCE_PREFIX,
     encodeURIComponent(context.continuationId),
     encodeURIComponent(context.sourceIceId),
@@ -1388,7 +1390,7 @@ function trashProgramChoiceSource(context: TrashProgramChoiceContext): string {
     encodeURIComponent(context.subroutineId),
     context.subroutineType,
     context.continuation,
-  ].join(":");
+  );
 }
 
 function parseTrashProgramChoiceSource(

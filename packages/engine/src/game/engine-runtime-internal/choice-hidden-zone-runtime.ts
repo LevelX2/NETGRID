@@ -80,13 +80,8 @@ function createChoiceHiddenZoneRuntimeLinks(
     hiddenZoneArrangeChoiceHandlerHost: link(
       "hiddenZoneArrangeChoiceHandlerHost",
     ),
-    resolveP358HiddenReplacementChoice: link(
-      "resolveP358HiddenReplacementChoice",
-    ),
     RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_ACTION:
       "card_implementation_runner_installed_connection_trash_bad_publicity",
-    RUNNER_INSTALLED_CONNECTION_TRASH_BAD_PUBLICITY_CHOICE_SOURCE:
-      "card_implementation.runner_installed_connection_trash_bad_publicity",
     canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity: link(
       "canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity",
     ),

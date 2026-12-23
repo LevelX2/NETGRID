@@ -16,6 +16,7 @@ import {
   type CardInstance,
   type CardInstanceId,
   type ChoiceRequest,
+  type ChoiceSource,
   type CorpServer,
   type GameState,
   type LegalAction,
@@ -164,7 +165,7 @@ export function startSecretSpendCompareCorpChoice(
   if (state.pendingChoice || state.secretSpendComparison)
     throw new Error("Es ist bereits eine Secret-Spend-Choice offen.");
   const run = mustRun(state);
-  const source = `card_implementation.secret_spend_compare:${run.runId}:${sourceIceId}:${subroutineIndex}`;
+  const source: ChoiceSource = `card_implementation.secret_spend_compare:${run.runId}:${sourceIceId}:${subroutineIndex}`;
   state.secretSpendComparison = {
     source: "secret_spend_compare",
     runId: run.runId,
@@ -1206,7 +1207,7 @@ export function markTraceLinkForceJackOutAfterEncounter(
 function secretSpendChoice(
   state: GameState,
   side: Side,
-  source: string,
+  source: ChoiceSource,
   prompt: string,
   maxSpend: number,
 ): ChoiceRequest {

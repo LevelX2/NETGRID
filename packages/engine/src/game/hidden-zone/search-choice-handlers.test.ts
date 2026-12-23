@@ -1,5 +1,6 @@
 import { type RandomPurpose } from "@netgrid/shared";
 import type {
+  ChoiceSource,
   CardDefinition,
   CardDefinitionId,
   CardInstanceId,
@@ -47,7 +48,7 @@ function definition(
 }
 
 function choice(input: {
-  source: string;
+  source: ChoiceSource;
   options?: ChoiceRequest["options"];
   side?: ChoiceRequest["side"];
 }): ChoiceRequest {
@@ -534,7 +535,7 @@ describe("hidden-zone search choice handlers", () => {
   });
 
   it("handles Mystery Box activation no-install path", () => {
-    const testHost = host(choice({ source: "unused" }), playerAction(), {
+    const testHost = host(choice({ source: "setup.mulligan" }), playerAction(), {
       stack: [hardwareId],
       definitions: {
         [sourceCardId]: definition(430857689 as CardDefinitionId, "program"),

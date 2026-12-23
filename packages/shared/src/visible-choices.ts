@@ -168,8 +168,10 @@ export function programInstallMemoryForSelection(
 
 export type VisibleChoiceRequest = Omit<
   ChoiceRequest,
-  "side" | "options" | "negotiatedExchange"
+  "side" | "options" | "negotiatedExchange" | "source"
 > & {
+  /** Read only here. Only the Engine resolves a choice by its typed source. */
+  source: string;
   side: Side;
   negotiatedVirusOffer?: {
     price: number;

@@ -205,7 +205,6 @@ export let resolveCardImplementationAccessPaymentChoice: RuntimePortGroups["choi
 export let resolveRunnerProgramReturnChoice: RuntimePortGroups["choiceHiddenZoneRuntime"]["resolveRunnerProgramReturnChoice"];
 export let selectedChoiceCardIds: RuntimePortGroups["choiceHiddenZoneRuntime"]["selectedChoiceCardIds"];
 export let iceChoiceLabelForSide: RuntimePortGroups["choiceHiddenZoneRuntime"]["iceChoiceLabelForSide"];
-export let resolveP358HiddenReplacementChoice: RuntimePortGroups["choiceHiddenZoneRuntime"]["resolveP358HiddenReplacementChoice"];
 export let installedRunnerConnectionIds: RuntimePortGroups["choiceHiddenZoneRuntime"]["installedRunnerConnectionIds"];
 export let canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity: RuntimePortGroups["choiceHiddenZoneRuntime"]["canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity"];
 export let resolveTrashInstalledRunnerConnectionsThenAddBadPublicityEvent: RuntimePortGroups["choiceHiddenZoneRuntime"]["resolveTrashInstalledRunnerConnectionsThenAddBadPublicityEvent"];
@@ -799,8 +798,6 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.choiceHiddenZoneRuntime.resolveRunnerProgramReturnChoice;
   selectedChoiceCardIds = ports.choiceHiddenZoneRuntime.selectedChoiceCardIds;
   iceChoiceLabelForSide = ports.choiceHiddenZoneRuntime.iceChoiceLabelForSide;
-  resolveP358HiddenReplacementChoice =
-    ports.choiceHiddenZoneRuntime.resolveP358HiddenReplacementChoice;
   installedRunnerConnectionIds =
     ports.choiceHiddenZoneRuntime.installedRunnerConnectionIds;
   canPlayTrashInstalledRunnerConnectionsThenAddBadPublicity =
