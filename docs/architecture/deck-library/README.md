@@ -89,6 +89,10 @@ mit der aktuellen Deckversion, Kartenmenge und Anleitung abgleichen. Der
 [Deckbau-Skill](../../../.agents/skills/netgrid-deckbau/SKILL.md) beschreibt
 die Prüfung und die Auswertung nach der [Methode](deck-purpose-method.md).
 
+[Deckbau und Decklabor](deckbuilding-plan.md) verbindet die Klassifikation
+mit der Prüfung an konkreten Partien und hält die offenen Fragen zur
+Deckauswahl und zum Editor fest.
+
 ### Neues Standarddeck anlegen
 
 Lege für jedes neue Standarddeck bei der Aufnahme in den aktiven Katalog
