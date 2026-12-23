@@ -464,7 +464,10 @@
   }
 
   .accessRevealOverlay {
-    padding: 12px;
+    padding: max(12px, env(safe-area-inset-top))
+      max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
   }
 
   .opponentCueOverlay {
@@ -538,8 +541,11 @@
   }
 
   .accessRevealPanel {
-    max-height: calc(100vh - 24px);
-    padding: 14px;
+    max-height: calc(
+      100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
+    );
+    gap: 10px;
+    padding: 12px;
   }
 
   .accessRevealHeader {
@@ -547,13 +553,77 @@
     flex-direction: column;
   }
 
+  .accessRevealPanel:not(.exposeReviewPanel) .accessRevealHeader {
+    align-items: start;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .accessRevealHeadingText .eyebrow {
+    margin: 0 0 3px;
+    font-size: 11px;
+  }
+
+  .accessRevealHeadingText h2 {
+    font-size: 21px;
+  }
+
+  .accessRevealHeadingText p:last-child {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .accessRevealHeaderActions .button.iconOnly {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .accessProgressGroup {
+    padding: 6px 8px;
+    font-size: 14px;
+  }
+
   .accessRevealBody {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .accessRevealCard {
-    width: min(230px, 100%);
+    /* Reserve space for the heading, progress, status and touch controls. */
+    width: min(230px, max(160px, calc((100dvh - 390px) * 5 / 7)), 100%);
     justify-self: center;
+  }
+
+  .accessRevealDecision {
+    gap: 8px;
+  }
+
+  .accessRevealDecision .windowEventIcon {
+    width: 48px;
+    height: 48px;
+    flex-basis: 48px;
+  }
+
+  .accessRevealDecision .windowEventIconSide {
+    width: 22px;
+    height: 22px;
+    left: 0;
+    top: 0;
+  }
+
+  .accessRevealDecision .windowEventIconSide svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .accessRevealStatus {
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .accessRevealActions .button,
+  .accessDamageContinue {
+    min-height: 44px;
   }
 
   .accessRevealActions .button {
