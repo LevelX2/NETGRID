@@ -25,6 +25,14 @@ import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-b
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { runnerMissingSupplyDrawTargets } from "./stack-supply";
+import { runnerStrategicProgramSearchTargets } from "./strategic-program-search-targets";
+import { runnerCoveragePlanHandDisposition } from "../rig-coverage/coverage-plan-module";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
+import {
+  runnerHasUnresolvedIceRoute,
+  runnerUnfundedStealthConsumers,
+} from "../../runtime/runner-breaker-supply";
 import { evaluateRunnerHandDevelopment } from "./hand-development-evaluation";
 
 const runnerDeck = {
@@ -41,7 +49,8 @@ const runnerDeck = {
     { id: 1258, quantity: 2 },
     { id: 1282, quantity: 1 },
     { id: 1214, quantity: 1 },
-    { id: 595, quantity: 12 },
+    { id: 1195, quantity: 1 },
+    { id: 595, quantity: 11 },
   ],
 };
 const snapshot = {
@@ -183,6 +192,7 @@ it("freely installs the accumulating Stealth source, then chooses the Tech Hit a
     }),
   );
   expect(state.runner.credits).toBe(cash);
+  expect(runnerUnfundedStealthConsumers(frame(state))).toEqual([]);
   expect(
     replayEvents(before, state.eventLog.slice(before.eventLog.length))
       .actualFinalStateHash,
@@ -209,6 +219,175 @@ it.each([
     expect(result.action.actionId).not.toBe(install!.actionId);
   },
 );
+function supplyFixture() {
+  const state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: "stealth-supply",
+      runnerDeck,
+      corpDeck: ORIGINALSET_DEFAULT_DECKS.corp,
+    }),
+  );
+  RealEngineFixtureBuilder.forState(state)
+    .withRunnerGripSize(0)
+    .withRunnerCredits(13)
+    .withRunnerClicks(4)
+    .withRunnerCardInGrip(1195)
+    .withRunnerCardInGrip(1205)
+    .withRunnerCardInGrip(1282)
+    .withRunnerCardInGrip(1262)
+    .withRunnerProgramInstalled(1192);
+  state.runner.memoryUsed = 1;
+  // Three credits suffice for one wall but not for both.
+  for (const server of ["hq", "rd"] as const) {
+    for (const layer of [1, 2])
+      addRezzedCorpIceForTest(state, 491, server, `wall-${server}-${layer}`);
+  }
+  return state;
+}
+
+function stackFirst(state: GameState, definitionId: number) {
+  const stack = state.runner.stack;
+  const index = stack.findIndex(
+    (id) => state.cardInstances[id]!.definitionId === definitionId,
+  );
+  expect(index).toBeGreaterThanOrEqual(0);
+  const id = stack.splice(index, 1)[0]!;
+  stack.unshift(id);
+  return id;
+}
+
+it("draws for a missing payment and installs the drawn source before spending on strength, without promising an access", () => {
+  const before = supplyFixture();
+  const id = stackFirst(before, 1188);
+  const first = choose(before);
+  expect(first.input.playerView.own.runnerStackPreview?.length ?? 0).toBe(0);
+  expect(
+    first.input.legalActions.some(
+      (a) => a.payload?.runnerHackStrengthCounterPlacement === 3,
+    ),
+  ).toBe(true);
+  expect(first.action.type).toBe("draw_card");
+  expect(first.decision.evidence).toContain(
+    "plan_module:runner.develop_board_and_hand",
+  );
+  expect(first.decision.evidence).toContainEqual(
+    expect.stringContaining(
+      "runner_missing_stealth_payment_with_possible_stack_source",
+    ),
+  );
+  expect(
+    runnerStrategicProgramSearchTargets(
+      first.input,
+      first.input.ownRunnerStrategicIntent!,
+    )?.[0],
+  ).toMatchObject({ definitionId: 1188, purpose: "recurring_breaker_economy" });
+  const drawn = apply(before, first.action);
+  expect(drawn.runner.grip).toContain(id);
+  const second = choose(drawn);
+  expect(runnerMissingSupplyDrawTargets(second.input)).toEqual([]);
+  expect(second.action).toMatchObject({ type: "install_card", source: id });
+  expect(second.decision.evidence).toContain(
+    "plan_module:runner.recurring_economy",
+  );
+  const ready = apply(drawn, second.action);
+  expect(ready.runner.credits).toBe(9);
+  expect(ready.runner.clicks).toBe(2);
+  expect(ready.runner.memoryUsed).toBe(2);
+  expect(cardCounterAmount(ready, id, "bit")).toBe(2);
+  expect(runnerUnfundedStealthConsumers(frame(ready))).toEqual([]);
+  expect(
+    replayEvents(before, ready.eventLog.slice(before.eventLog.length))
+      .actualFinalStateHash,
+  ).toBe(hashState(ready));
+});
+
+it("does not seek extra Stealth to cover walls the other installed breaker can already pass", () => {
+  const state = supplyFixture();
+  RealEngineFixtureBuilder.forState(state).withRunnerProgramInstalled(1179);
+  state.runner.memoryUsed = 2;
+  const { input, decision } = choose(state);
+  expect(
+    runnerUnfundedStealthConsumers(input).map((c) => c.definitionId),
+  ).toEqual([1192]);
+  expect(runnerMissingSupplyDrawTargets(input)).toEqual([1188]);
+  const targets = evaluateRunnerRunTargets({ input });
+  expect(runnerHasUnresolvedIceRoute(input, targets)).toBe(false);
+  expect(decision.evidence).not.toContainEqual(
+    expect.stringContaining(
+      "runner_missing_stealth_payment_with_possible_stack_source",
+    ),
+  );
+});
+
+it("does not keep fishing for a payment when the visible heap accounts for every source", () => {
+  const state = supplyFixture();
+  for (let i = 0; i < 3; i++) {
+    const id = stackFirst(state, 1188);
+    state.runner.stack.shift();
+    state.runner.heap.push(id);
+    state.cardInstances[id] = {
+      ...state.cardInstances[id]!,
+      zone: { side: "runner", zone: "heap" },
+      faceup: true,
+    };
+  }
+  expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
+  const { input, decision } = choose(state);
+  expect(runnerUnfundedStealthConsumers(input).length).toBe(1);
+  expect(runnerMissingSupplyDrawTargets(input)).toEqual([]);
+  expect(
+    runnerStrategicProgramSearchTargets(
+      input,
+      input.ownRunnerStrategicIntent!,
+    )?.some((t) => t.definitionId === 1188),
+  ).toBe(false);
+  expect(decision.evidence).not.toContainEqual(
+    expect.stringContaining(
+      "runner_missing_stealth_payment_with_possible_stack_source",
+    ),
+  );
+});
+
+it("protects only the last compatible copy when resolving the native end-of-turn discard", () => {
+  let state = supplyFixture();
+  state.runner.clicks = 2;
+  for (const definitionId of [1188, 1214]) {
+    stackFirst(state, definitionId);
+    state = apply(
+      state,
+      getLegalActions(state, "runner").find((a) => a.type === "draw_card")!,
+    );
+  }
+  const id = source(state, 1188);
+  const next = apply(
+    state,
+    getLegalActions(state, "runner").find((a) => a.type === "end_turn")!,
+  );
+  const step = choose(next);
+  const choice = step.input.playerView.pendingChoice!;
+  expect(choice.options.some((o) => o.card?.instanceId === id)).toBe(true);
+  expect(step.decision.evidence).toContain(
+    "plan_module:runner.defense_and_recovery",
+  );
+  expect(step.decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+  const hand = step.input.playerView.own.gripOrHq;
+  const sourceCard = hand.find((c) => c.instanceId === id)!;
+  expect(runnerCoveragePlanHandDisposition(step.input, sourceCard)).toBe(
+    "support_for_need",
+  );
+  const after = apply(next, step.action, step.decision.selectedChoices);
+  expect(after.runner.grip).toContain(id);
+  expect(after.runner.grip).toHaveLength(5);
+  const duplicate = structuredClone(step.input);
+  duplicate.playerView.own.gripOrHq.push({
+    ...sourceCard,
+    instanceId: "other-source",
+  });
+  expect(runnerCoveragePlanHandDisposition(duplicate, sourceCard)).not.toBe(
+    "support_for_need",
+  );
+});
+
 function crewFixture(hit = 1204) {
   const state = toRunnerTurn(
     createGameAfterSetup({

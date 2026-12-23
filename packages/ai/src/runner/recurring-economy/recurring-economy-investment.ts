@@ -21,6 +21,8 @@ export function assessRunnerRestrictedRunEconomyInvestment(params: {
   installedCompatibleBreakerCount: number;
   installCost: number;
   recurringCredits: number;
+  initialCredits?: number;
+  opensRequiredPayment?: boolean;
   clicksRemaining: number;
   runnerDeckCount: number;
   urgentRunAvailable: boolean;
@@ -28,9 +30,20 @@ export function assessRunnerRestrictedRunEconomyInvestment(params: {
 }): RunnerRestrictedRunEconomyInvestmentDecision {
   const projectedBreakEvenRuns =
     params.recurringCredits > 0
-      ? Math.ceil(params.installCost / params.recurringCredits)
+      ? Math.ceil(
+          Math.max(0, params.installCost - (params.initialCredits ?? 0)) /
+            params.recurringCredits,
+        )
       : Number.POSITIVE_INFINITY;
   const evidenceCodes = [
+    ...(params.opensRequiredPayment
+      ? ["runner_opens_missing_stealth_payment"]
+      : []),
+    ...(params.initialCredits
+      ? [
+          `runner_restricted_run_economy_initial_credits:${params.initialCredits}`,
+        ]
+      : []),
     `runner_restricted_run_economy_engine_line_active:${params.engineLineActive}`,
     `runner_restricted_run_economy_provider_matches:${params.providerMatches}`,
     `runner_restricted_run_economy_compatible_breakers:${params.installedCompatibleBreakerCount}`,
@@ -39,14 +52,15 @@ export function assessRunnerRestrictedRunEconomyInvestment(params: {
     `runner_restricted_run_economy_break_even_runs:${Number.isFinite(projectedBreakEvenRuns) ? projectedBreakEvenRuns : "unknown"}`,
   ];
   const install =
-    params.engineLineActive &&
-    params.providerMatches &&
+    (params.opensRequiredPayment ||
+      (params.engineLineActive && params.providerMatches)) &&
     params.installedCompatibleBreakerCount > 0 &&
     params.installCost >= 0 &&
     params.recurringCredits > 0 &&
-    projectedBreakEvenRuns <= 3 &&
+    (params.opensRequiredPayment ||
+      (projectedBreakEvenRuns <= 3 &&
+        params.runnerDeckCount > projectedBreakEvenRuns)) &&
     params.clicksRemaining >= 2 &&
-    params.runnerDeckCount > projectedBreakEvenRuns &&
     !params.urgentRunAvailable &&
     !params.productiveCentralRunAvailable;
   if (!install) {

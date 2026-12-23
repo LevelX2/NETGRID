@@ -934,6 +934,7 @@ export function prepareRunnerDomain(
           handRotationAssessment,
           liquiditySaturationOptionDevelopment,
           economy,
+          runTargets,
         ),
       ];
       const { runWindows } = buildRunnerRunWindowSignals({

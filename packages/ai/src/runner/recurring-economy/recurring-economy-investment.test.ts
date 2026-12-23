@@ -33,6 +33,43 @@ describe("assessRunnerRestrictedRunEconomyInvestment", () => {
     });
   });
 
+  it("counts the initial balance once and distinguishes mandatory access from slow savings", () => {
+    const offer = {
+      engineLineActive: true,
+      providerMatches: true,
+      installedCompatibleBreakerCount: 1,
+      installCost: 4,
+      recurringCredits: 1,
+      clicksRemaining: 3,
+      runnerDeckCount: 15,
+      urgentRunAvailable: false,
+      productiveCentralRunAvailable: false,
+    };
+    expect(assessRunnerRestrictedRunEconomyInvestment(offer)).toMatchObject({
+      decision: "hold",
+      projectedBreakEvenRuns: 4,
+    });
+    expect(
+      assessRunnerRestrictedRunEconomyInvestment({
+        ...offer,
+        initialCredits: 2,
+      }),
+    ).toMatchObject({
+      decision: "install",
+      projectedBreakEvenRuns: 2,
+    });
+    const required = { ...offer, opensRequiredPayment: true };
+    expect(assessRunnerRestrictedRunEconomyInvestment(required).decision).toBe(
+      "install",
+    );
+    expect(
+      assessRunnerRestrictedRunEconomyInvestment({
+        ...required,
+        urgentRunAvailable: true,
+      }).decision,
+    ).toBe("hold");
+  });
+
   it("holds until a compatible breaker can actually consume the credits", () => {
     expect(
       assessRunnerRestrictedRunEconomyInvestment({

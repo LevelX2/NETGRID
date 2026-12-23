@@ -14,50 +14,11 @@ import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import { rolesHaveBreakerRole } from "../../runtime/breaker-role-match";
 import { rolesMatch } from "../../role-match";
-import { AI_HINTS_BY_CARD } from "../../ai-hints";
-import { runnerEffectsProvideNonNoisyBreakerCredits } from "../../runner-canonical-hint-semantics";
-function runnerUnrepresentedProgramDevelopmentTargets(
-  input: AiDecisionInput,
-  cardType: "program" | "hardware",
-): number[] | undefined {
-  const deckSnapshot = (input as AiDecisionInputWithDeckCapabilities)
-    .ownDeckSnapshot;
-  if (!deckSnapshot) return undefined;
-  const representedDefinitions = new Set(
-    [
-      ...input.playerView.own.gripOrHq,
-      ...(input.playerView.own.rig ?? []),
-    ].flatMap((card) => (card.definitionId ? [card.definitionId] : [])),
-  );
-  const outsideStackByDefinition = new Map<number, Set<string>>();
-  const ownUnavailable = [
-    ...(input.playerView.specialZones?.setAside ?? []),
-    ...(input.playerView.specialZones?.removedFromGame ?? []),
-  ].filter((card) => card.owner === "runner");
-  for (const card of [
-    ...input.playerView.own.gripOrHq,
-    ...(input.playerView.own.rig ?? []),
-    ...input.playerView.own.heapOrArchives,
-    ...input.playerView.own.scoreArea,
-    ...ownUnavailable,
-  ]) {
-    if (!card.known || !card.definitionId) continue;
-    const instances =
-      outsideStackByDefinition.get(card.definitionId) ?? new Set<string>();
-    instances.add(card.instanceId);
-    outsideStackByDefinition.set(card.definitionId, instances);
-  }
-  return deckSnapshot.cards.flatMap((entry) => {
-    const definition = planningCardFactsByDefinitionId(entry.cardId);
-    const plausibleStackCopies =
-      entry.quantity - (outsideStackByDefinition.get(entry.cardId)?.size ?? 0);
-    return definition?.type === cardType &&
-      plausibleStackCopies > 0 &&
-      !representedDefinitions.has(entry.cardId)
-      ? [entry.cardId]
-      : [];
-  });
-}
+import {
+  runnerSourceSupportsBreaker,
+  runnerConsumersMissingHandSupply,
+} from "../../runtime/runner-breaker-supply";
+import { runnerUnrepresentedStackDefinitions } from "./stack-supply";
 
 type HardwarePairBudget = { distinctTitleLimit: number; reserve: number };
 
@@ -68,9 +29,8 @@ export function runnerStrategicProgramSearchTargets(
   searchCost = 0,
   pairBudget?: HardwarePairBudget,
 ): RunnerStrategicProgramSearchTarget[] | undefined {
-  const unrepresented = runnerUnrepresentedProgramDevelopmentTargets(
-    input,
-    cardType,
+  const unrepresented = runnerUnrepresentedStackDefinitions(input)?.filter(
+    (id) => planningCardFactsByDefinitionId(id)?.type === cardType,
   );
   if (!unrepresented) return undefined;
   const strategicState = (input as AiDecisionInputWithDeckCapabilities)
@@ -91,8 +51,7 @@ export function runnerStrategicProgramSearchTargets(
       )
       .map((provider) => provider.cardId),
   );
-  const compatibleBreakerDemand =
-    runnerHasCompatibleNonNoisyBreakerDemand(input);
+  const unfunded = runnerConsumersMissingHandSupply(input, true);
   const memoryRemaining =
     typeof input.playerView.own.memoryLimit === "number"
       ? input.playerView.own.memoryLimit -
@@ -115,7 +74,9 @@ export function runnerStrategicProgramSearchTargets(
         );
       if (breaker) return [];
 
-      const hint = AI_HINTS_BY_CARD.get(definitionId);
+      const opensPayment = unfunded.some((consumer) =>
+        runnerSourceSupportsBreaker(definitionId, consumer),
+      );
       const immediatelyInstallable =
         (definition.installCost ?? Number.POSITIVE_INFINITY) <=
           input.playerView.own.credits &&
@@ -123,20 +84,22 @@ export function runnerStrategicProgramSearchTargets(
           (definition.memoryCost ?? 0) <= memoryRemaining);
       const feasibilityRank = immediatelyInstallable ? 20 : 0;
       if (
-        recurringEngineActive &&
-        recurringProviderIds.has(definitionId) &&
-        compatibleBreakerDemand &&
-        runnerEffectsProvideNonNoisyBreakerCredits(hint?.effects)
+        opensPayment ||
+        (recurringEngineActive &&
+          recurringProviderIds.has(definitionId) &&
+          runnerHasCompatibleBreakerDemand(input, definitionId))
       ) {
         return [
           {
             definitionId,
             purpose: "recurring_breaker_economy",
-            rank: 400 + feasibilityRank,
-            evidenceCodes: [
-              "runner_program_search_target_non_noisy_breaker_demand",
-              "runner_program_search_target_recurring_engine_active",
-            ],
+            rank: (opensPayment ? 500 : 400) + feasibilityRank,
+            evidenceCodes: opensPayment
+              ? ["runner_program_search_target_missing_stealth_payment"]
+              : [
+                  "runner_program_search_target_compatible_breaker_demand",
+                  "runner_program_search_target_recurring_engine_active",
+                ],
           },
         ];
       }
@@ -341,8 +304,9 @@ function findsHardwareOnInstall(id: number) {
   );
 }
 
-function runnerHasCompatibleNonNoisyBreakerDemand(
+function runnerHasCompatibleBreakerDemand(
   input: AiDecisionInput,
+  sourceId: number,
 ): boolean {
   return [
     ...input.playerView.own.gripOrHq,
@@ -359,7 +323,7 @@ function runnerHasCompatibleNonNoisyBreakerDemand(
         ["icebreaker", "fracter", "decoder", "killer", "worm"].some((subtype) =>
           subtypes.has(subtype),
         )) &&
-      !subtypes.has("noisy")
+      runnerSourceSupportsBreaker(sourceId, card)
     );
   });
 }
