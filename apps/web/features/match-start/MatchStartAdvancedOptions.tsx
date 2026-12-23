@@ -48,6 +48,7 @@ export function MatchStartAdvancedOptions({
   traceRulesProfile,
   countdownSeconds,
   isPublic,
+  spectatorsAllowed,
   playerClockMode,
   playerClockMinutes,
   playerClockGraceSeconds,
@@ -68,6 +69,7 @@ export function MatchStartAdvancedOptions({
   aiSlotDisabled,
   onCountdownSeconds,
   onIsPublic,
+  onSpectatorsAllowed,
   practice = false,
   onTraceRulesProfile,
   onPlayerClockMode,
@@ -97,7 +99,9 @@ export function MatchStartAdvancedOptions({
   matchCardPool: MatchCardPoolSelection;
   traceRulesProfile: TraceRulesProfile;
   countdownSeconds: 3 | 5 | 10;
+  /** The match is on the public list, whichever control decides that. */
   isPublic: boolean;
+  spectatorsAllowed: boolean;
   playerClockMode: MatchStartPlayerClockMode;
   playerClockMinutes: MatchStartPlayerClockMinutes;
   playerClockGraceSeconds: MatchStartPlayerClockGraceSeconds;
@@ -118,6 +122,7 @@ export function MatchStartAdvancedOptions({
   aiSlotDisabled: boolean;
   onCountdownSeconds(seconds: 3 | 5 | 10): void;
   onIsPublic(isPublic: boolean): void;
+  onSpectatorsAllowed(allowed: boolean): void;
   practice?: boolean;
   onTraceRulesProfile(profile: TraceRulesProfile): void;
   onPlayerClockMode(mode: MatchStartPlayerClockMode): void;
@@ -138,6 +143,7 @@ export function MatchStartAdvancedOptions({
 }) {
   const t = useTranslations("MatchStart.advanced");
   const testSetupHelp = useId();
+  const spectatorsHelp = useId();
   const countdownHelp = useId();
   const graceHelp = useId();
   return (
@@ -159,6 +165,27 @@ export function MatchStartAdvancedOptions({
               type="checkbox"
             />
             {t("publicGame")}
+          </label>
+        )}
+        {!practice && (
+          <label className="matchStartSwitch advancedOptionHelp">
+            <input
+              aria-describedby={spectatorsHelp}
+              checked={isPublic && spectatorsAllowed}
+              data-testid="match-start-spectators-toggle"
+              disabled={!isPublic}
+              onChange={(event) => onSpectatorsAllowed(event.target.checked)}
+              type="checkbox"
+            />
+            {t("spectators")}
+            <span
+              className="matchStartChoiceTooltip"
+              role="tooltip"
+              id={spectatorsHelp}
+              aria-hidden="true"
+            >
+              {t(isPublic ? "spectatorsHelp" : "spectatorsPrivateHelp")}
+            </span>
           </label>
         )}
         {hasAiOpponent && canStartAiTrace ? (

@@ -387,6 +387,8 @@ export type MatchRecord = {
   participantPortraits?: Partial<Record<SeriesPlayerSlot, PortraitId>>;
   lobbyOptions?: LobbyOptions;
   isPublic: boolean;
+  /** Set when the host of a public match excludes spectators. */
+  spectatorsAllowed?: false;
   series?: MatchSeriesState;
   retentionProtection?: {
     protected: boolean;
@@ -1628,6 +1630,7 @@ export class MultiplayerService {
       lobbyOptions?: LobbyOptions;
       lobbyPin?: string;
       isPublic?: boolean;
+      spectatorsAllowed?: boolean;
     } & MatchDeckSelectionInput,
   ): Promise<CreateMatchResult> {
     return this.updateAdmission.run(() => this.createAdmittedMatch(input));
@@ -1683,6 +1686,10 @@ export class MultiplayerService {
       this.tokenSalt,
       inheritedPin,
     );
+    const spectatorSetting =
+      isPublic && input.spectatorsAllowed === false
+        ? { spectatorsAllowed: false as const }
+        : {};
     const now = this.now();
     const hostSessionToken = generateToken();
     const hostReconnectToken = generateToken();
@@ -1815,6 +1822,7 @@ export class MultiplayerService {
             : {}),
           ...(lobbyOptions ? { lobbyOptions } : {}),
           isPublic,
+          ...spectatorSetting,
           createdAt: now,
           updatedAt: now,
         },
@@ -2024,6 +2032,7 @@ export class MultiplayerService {
           : {}),
         ...(lobbyOptions ? { lobbyOptions } : {}),
         isPublic,
+        ...spectatorSetting,
         ...(isSeriesMatchFormat(settings.matchFormat)
           ? {
               series: input.series
@@ -2300,6 +2309,7 @@ export class MultiplayerService {
             ? { aiTraceMode: record.match.aiTraceMode }
             : {}),
           isPublic: record.match.isPublic,
+          ...spectatorSettingOf(record),
           ...(record.match.deckSetup.aiDeckPolicy
             ? { aiDeckPolicy: record.match.deckSetup.aiDeckPolicy }
             : {}),
@@ -5506,6 +5516,7 @@ export class MultiplayerService {
           ...(record.match.lobbyOptions
             ? { lobbyOptions: record.match.lobbyOptions }
             : {}),
+          ...(status === "finished" ? {} : spectatorSettingOf(record)),
           matchId: record.match.matchId,
           status,
           matchMode: record.match.mode,
@@ -5577,6 +5588,7 @@ export class MultiplayerService {
     if (
       !record ||
       !record.match.isPublic ||
+      record.match.spectatorsAllowed === false ||
       record.match.status !== "active" ||
       !record.gameState
     ) {
@@ -6895,6 +6907,7 @@ export class MultiplayerService {
         ? { lobbyOptions: record.match.lobbyOptions }
         : {}),
       isPublic: record.match.isPublic,
+      ...spectatorSettingOf(record),
       ...(runnerDifficulty ? { runnerDifficulty } : {}),
       ...(corpDifficulty ? { corpDifficulty } : {}),
       ...(record.match.corpAiVariant ? { corpAiVariant: record.match.corpAiVariant } : {}),
@@ -7317,6 +7330,7 @@ export class MultiplayerService {
       ...(record.match.lobbyOptions
         ? { lobbyOptions: record.match.lobbyOptions }
         : {}),
+      ...spectatorSettingOf(record),
       hostReady: lobby.hostReady,
       joinerReady: lobby.joinerReady,
       countdownSeconds: lobby.countdownSeconds,
@@ -8806,6 +8820,12 @@ export type PublicMatchListCandidate = Pick<
   hasGameState: boolean;
   winner?: NonNullable<GameState["winner"]>;
 };
+
+function spectatorSettingOf(record: Pick<StoredMatch, "match">) {
+  return record.match.spectatorsAllowed === false
+    ? { spectatorsAllowed: false as const }
+    : {};
+}
 
 function publicMatchListCandidateFor(
   record: StoredMatch,
