@@ -219,17 +219,19 @@ export function BetaAnnouncementForm({
               : t("announcement.editor.localTime")}
           </p>
         )}
-        <label>
-          <input
-            type="checkbox"
-            checked={important}
-            onChange={(event) => {
-              const important = event.currentTarget.checked;
-              setDraft((old) => ({ ...old, important }));
-            }}
-          />{" "}
-          {t("announcement.important")}
-        </label>
+        <div className={maintenance ? "maintenanceControlsSwitch" : undefined}>
+          <label>
+            <input
+              type="checkbox"
+              checked={important}
+              onChange={(event) => {
+                const important = event.currentTarget.checked;
+                setDraft((old) => ({ ...old, important }));
+              }}
+            />{" "}
+            {t("announcement.important")}
+          </label>
+        </div>
       </fieldset>
       {invalid && (
         <p className="notice" role="alert">

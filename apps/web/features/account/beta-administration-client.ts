@@ -11,6 +11,7 @@ export type BetaCapacitySettings = {
   limit: number;
   registrationOpen: boolean;
   selfRegistrationOpen: boolean;
+  registrationWithoutEmailOpen: boolean;
   admissionOpen: boolean;
   newMatchesOpen: boolean;
   aiVsAiOpen: boolean;
@@ -61,6 +62,8 @@ export type BetaAdminRow = {
 export type BetaAdminSnapshot = {
   now?: number;
   settings: BetaSettings;
+  /** Fixed by the server configuration; only "optional" leaves a choice. */
+  accountEmailMode: "off" | "optional" | "required";
   releaseChannel?: {
     build: string | null;
     detected: ReleaseChannel | null;

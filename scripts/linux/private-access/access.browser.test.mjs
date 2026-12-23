@@ -126,18 +126,26 @@ async function exerciseAccess(t, browserType) {
   const fill = (page, id, value) => page.locator("#" + id).fill(value);
   const heading = (page) => page.locator("h1").textContent();
   const localeMatrix = [
-    ["de-AT", "de", "Anmelden"],
-    ["en-CA", "en", "Sign in"],
-    ["fr-CA", "fr", "Se connecter"],
-    ["es-MX", "de", "Anmelden"],
+    ["de-AT", "de", "Anmelden", /NETGRID-Projekt auf GitHub/],
+    ["en-CA", "en", "Sign in", /NETGRID project on GitHub/],
+    ["fr-CA", "fr", "Se connecter", /Projet NETGRID sur GitHub/],
+    ["es-MX", "de", "Anmelden", /NETGRID-Projekt auf GitHub/],
   ];
-  for (const [regional, locale, title] of localeMatrix) {
+  for (const [regional, locale, title, projectLabel] of localeMatrix) {
     const ctx = await browser.newContext({ locale: regional });
     const page = await ctx.newPage();
     await page.goto(origin);
     await page.locator("#submit:enabled").waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     assert.equal(await heading(page), title);
+    const project = page.locator("footer a");
+    assert.ok(await project.isVisible());
+    assert.match(await project.textContent(), projectLabel);
+    assert.equal(
+      await project.getAttribute("href"),
+      "https://github.com/LevelX2/NETGRID",
+    );
+    assert.equal(await project.getAttribute("rel"), "noopener noreferrer");
     await page.locator("#language svg").waitFor();
     assert.equal(
       await page.locator("#language").innerText(),
@@ -324,6 +332,32 @@ async function exerciseAccess(t, browserType) {
   await page.locator("#submit:enabled").waitFor();
   assert.equal(await heading(page), "Anmelden");
   policy = "required";
+  await page.reload();
+  await page.locator("#submit:enabled").waitFor();
+  await register.click();
+  assert.equal(await heading(page), "Registrieren");
+  assert.equal(await page.locator("#login").isVisible(), false);
+  assert.equal(await page.locator("#password").isVisible(), false);
+  assert.equal(await page.locator("#code").isVisible(), false);
+  assert.match(
+    await page.locator("#emailHint").innerText(),
+    /Passwort zurücksetzen/,
+  );
+  const before = calls.length;
+  await page.locator("#submit").click();
+  assert.equal(calls.length, before, "an address is mandatory");
+  await fill(page, "email", "nova@example.test");
+  status = 409;
+  errorCode = "beta_registration_closed";
+  await page.locator("#submit").click();
+  await page.getByText("Die Registrierung ist derzeit geschlossen.").waitFor();
+  status = 202;
+  errorCode = undefined;
+  await page.locator("#submit").click();
+  await page.getByRole("button", { name: "Link erneut senden" }).waitFor();
+  assert.equal(calls.at(-1).target, "/api/account/email/verify");
+  assert.deepEqual(calls.at(-1).data, { email: "nova@example.test" });
+  selfRegistrationOpen = false;
   await page.reload();
   await page.locator("#submit:enabled").waitFor();
   assert.equal(await register.isVisible(), false);

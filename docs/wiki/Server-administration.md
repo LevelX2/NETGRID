@@ -10,9 +10,31 @@ On an internet server, open **Administration → Server controls**. Direct regis
 | Only players with an invitation | On | Off |
 | No new players | Off | Off |
 
-If email verification is mandatory, players still need an invitation. For direct registration, keep email verification optional or disabled and make sure request limits are active. Check the sign-in page in a signed-out browser window. Players should see **Register** and be able to choose a username, display name and password.
+Direct registration needs active request limits. Check the sign-in page in a signed-out browser window. Players should see **Register**.
 
-With optional email verification, players can add an address under **Security** for password recovery. Closing registration leaves existing accounts and password recovery available.
+Closing registration leaves existing accounts and password recovery available.
+
+### Require an email address
+
+Turn off **Allow registration without an email address** to make a verified address mandatory. **Register** then asks for the address only. Players choose their username, display name and password through the link they receive, which stays valid for 30 minutes. Each address works for one account and lets the player reset a forgotten password. This makes bulk registrations harder but does not rule them out.
+
+The switch needs [email delivery](#set-up-email-delivery). While it is on, players can still add an address later under **Security**.
+
+### Set up email delivery
+
+On Debian or Ubuntu, `sudo netgrid setup` asks for a mail server, port, sender address and, if needed, a username and password. Leave the first question blank to run without email. Administrators then reset forgotten passwords. The settings are stored in `/etc/netgrid-server/mail.env`. To add them later, stop `netgrid-package-server.service` and run the setup again. After editing the file, restart that service.
+
+For a manual Linux deployment, set these variables for the game server and restart it.
+
+| Variable | Value |
+| --- | --- |
+| `NETGRID_SMTP_HOST`, `NETGRID_SMTP_PORT` | Your mail server. Port 465 uses TLS directly. Other ports require STARTTLS, except on the server itself (`127.0.0.1`). |
+| `NETGRID_SMTP_FROM` | Your own sender address, for example `play@example.org` |
+| `NETGRID_SMTP_BOUNCE` | Optional address for delivery failures |
+| `NETGRID_SMTP_USER`, `NETGRID_SMTP_PASSWORD` | Sign-in for the mail server, if it requires one |
+| `NETGRID_ACCOUNT_EMAIL` | `optional` lets you decide in **Server controls**. `required` always demands an address. `off` limits email to invitations. |
+
+The sender’s domain should permit your mail server through SPF or DKIM. Otherwise messages are likely to end up in spam.
 
 ### Limit simultaneous players
 
