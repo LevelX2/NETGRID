@@ -917,7 +917,7 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
         administration.accounts
           .filter((row: { area: string }) => row.area === "watching")
           .map((row: { accountId: string }) => row.accountId),
-      ).toEqual([spectator!.accountId]);
+      ).toEqual([spectator!.account.accountId]);
       await f.action(1, { action: "disconnect" });
       f.advance(12_000);
       expect((await f.call(path, spectator!)).status).toBe(403);
