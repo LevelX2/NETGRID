@@ -13,6 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   encounter,
   openModes,
+  apply,
+  offer,
 } from "../../../../tests/maintenance-window/modal-ice/fixture";
 import { fixture as hourglassFixture } from "../../../../tests/maintenance-window/hourglass/fixture";
 import { choicePromptPresentationLabel } from "../../app/action-board-ui";
@@ -26,7 +28,10 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
-import { CardImagePreferenceContext } from "../cards/card-display-settings";
+import {
+  CardImagePreferenceContext,
+  CardTooltipSettingsContext,
+} from "../cards/card-display-settings";
 import { LegalActionsPanel } from "../actions/LegalActionsPanel";
 import { printedSubroutineModeOptionPresentation } from "../actions/printed-subroutine-mode-presentation";
 import { RunTimelineOverlay } from "./RunTimelineOverlay";
@@ -73,6 +78,7 @@ function renderChoice(
   locale: AppLocale,
   area: "run" | "panel",
   onChoiceOption: ChoiceCallback = noop,
+  tooltipLanguage: AppLocale = "en",
 ) {
   return renderToStaticMarkup(
     <IntlProvider
@@ -80,57 +86,68 @@ function renderChoice(
       messages={messages[locale]}
       timeZone="Europe/Berlin"
     >
-      <CatalogCardPresentationsProvider value={presentations}>
-        <CardImagePreferenceContext.Provider
-          value={{
-            cardImageSourcePreference: "netgrid",
-            cardLanguage: "en",
-            showSetBadges: false,
-          }}
-        >
-          {area === "run" ? (
-            <RunTimelineOverlay
-              view={view}
-              legalActions={view.legalActions}
-              runActions={view.legalActions}
-              cardDetailsById={{}}
-              actionDisabled={false}
-              corpRunAutoPassActive={false}
-              onAction={noop}
-              onChoiceOption={onChoiceOption}
-              onCorpRunAutoPassEnabled={noop}
-            />
-          ) : (
-            <LegalActionsPanel
-              cardPreview={{
-                cardDetailsById: {},
-                cardDetailRequests: { failedDetailIds: new Set(), requestCardDetail: () => {} },
-                displayMode: "placeholder",
-                onFocusCard: () => {},
-              }}
-              view={view}
-              primaryActions={view.legalActions}
-              contextualActions={[]}
-              selectedContext={null}
-              hasHiddenContextActions={false}
-              actionCapacities={{ corp: 3, runner: 4 }}
-              priorityWindowHoldEnabled={false}
-              disabled={false}
-              selectedDiscardOptionIds={[]}
-              selectedFieldCardChoiceOptionIds={[]}
-              onAction={noop}
-              onChoiceOption={onChoiceOption}
-              onChoiceOptions={noop}
-              onDiscardChoiceToggle={noop}
-              onFieldCardChoiceClear={noop}
-              onPriorityWindowHoldEnabled={noop}
-              enrichCard={(card) => card}
-              connection="online"
-              onClearContext={noop}
-            />
-          )}
-        </CardImagePreferenceContext.Provider>
-      </CatalogCardPresentationsProvider>
+      <CardTooltipSettingsContext.Provider
+        value={{
+          hoverOpenDelayMs: 500,
+          mode: "simple",
+          language: tooltipLanguage,
+        }}
+      >
+        <CatalogCardPresentationsProvider value={presentations}>
+          <CardImagePreferenceContext.Provider
+            value={{
+              cardImageSourcePreference: "netgrid",
+              cardLanguage: "en",
+              showSetBadges: false,
+            }}
+          >
+            {area === "run" ? (
+              <RunTimelineOverlay
+                view={view}
+                legalActions={view.legalActions}
+                runActions={view.legalActions}
+                cardDetailsById={{}}
+                actionDisabled={false}
+                corpRunAutoPassActive={false}
+                onAction={noop}
+                onChoiceOption={onChoiceOption}
+                onCorpRunAutoPassEnabled={noop}
+              />
+            ) : (
+              <LegalActionsPanel
+                cardPreview={{
+                  cardDetailsById: {},
+                  cardDetailRequests: {
+                    failedDetailIds: new Set(),
+                    requestCardDetail: () => {},
+                  },
+                  displayMode: "placeholder",
+                  onFocusCard: () => {},
+                }}
+                view={view}
+                primaryActions={view.legalActions}
+                contextualActions={[]}
+                selectedContext={null}
+                hasHiddenContextActions={false}
+                actionCapacities={{ corp: 3, runner: 4 }}
+                priorityWindowHoldEnabled={false}
+                disabled={false}
+                selectedDiscardOptionIds={[]}
+                selectedFieldCardChoiceOptionIds={[]}
+                onAction={noop}
+                onChoiceOption={onChoiceOption}
+                onChoiceOptions={noop}
+                onDiscardChoiceToggle={noop}
+                onFieldCardChoiceClear={noop}
+                onPriorityWindowHoldEnabled={noop}
+                enrichCard={(card) => card}
+                connection="online"
+                onClearContext={noop}
+              />
+            )}
+          </CardImagePreferenceContext.Provider>
+        </CatalogCardPresentationsProvider>
+      </CardTooltipSettingsContext.Provider>
     </IntlProvider>,
   );
 }
@@ -180,6 +197,90 @@ const expected = {
 describe("printed ICE mode choices", () => {
   beforeEach(() => vi.stubGlobal("document", { body: {} }));
   afterEach(() => vi.unstubAllGlobals());
+
+  for (const id of [658, 659, 705] as const) {
+    it.each(["de", "en", "fr"] as const)(
+      `renders multiline break-action tooltips for ${id} in %s with native and numbered offers`,
+      (locale) => {
+        const fixture =
+          id === 705
+            ? hourglassFixture(2, { breaker: true })
+            : encounter(id, 10, { breaker: id === 658 ? 660 : 629 });
+        let state = fixture.state;
+        for (let pump = 0; pump < (id === 658 ? 2 : 1); pump++) {
+          state = apply(
+            state,
+            offer(
+              state,
+              "runner",
+              "pump_breaker",
+              (action) =>
+                state.cardInstances[String(action.payload?.breakerId)]
+                  ?.definitionId === (id === 658 ? 660 : 629),
+            ),
+          );
+        }
+        const native = getPlayerView(state, "runner");
+        const beforeHash = hashState(state);
+        const effects = {
+          de: {
+            658: [
+              "Korp wählt eins: • Der Runner verliert 1 Credit. • Überlastung: Aufspüren 4. Bei Erfolg erhält der Runner 1 Tag und verliert 2 Credits.",
+            ],
+            659: [
+              "Korp wählt eins: • Beende den Run, es sei denn, der Runner zahlt 1 Credit. • Überlastung: Beende den Run, es sei denn, der Runner zahlt 4 Credits.",
+            ],
+            705: [
+              "Der Runner verliert 1 verbleibende Aktion, falls möglich.",
+              "Die Korp wählt eines: • Der Runner verliert bis zu 2 Credits. • Überlastung: Beende den Run.",
+            ],
+          },
+          en: {
+            658: [
+              "The Corp chooses one: • The Runner loses 1 credit. • Overload: Trace 4. If successful, the Runner takes 1 tag and loses 2 credits.",
+            ],
+            659: [
+              "The Corp chooses one: • End the run unless the Runner pays 1 credit. • Overload: End the run unless the Runner pays 4 credits.",
+            ],
+            705: [
+              "The Runner loses 1 remaining action, if able.",
+              "The Corp chooses one: • The Runner loses up to 2 credits. • Overload: End the run.",
+            ],
+          },
+          fr: {
+            658: [
+              "La Corpo choisit une option : • Le Runner perd 1 crédit. • Surcharge : Trace 4. En cas de réussite, le Runner reçoit 1 tag et perd 2 crédits.",
+            ],
+            659: [
+              "La Corpo choisit : • Mettez fin au piratage, sauf si le Runner paie 1 crédit. • Surcharge : Mettez fin au piratage, sauf si le Runner paie 4 crédits.",
+            ],
+            705: [
+              "Le Runner perd 1 action restante s’il le peut.",
+              "La Corpo choisit une option : • Le Runner perd jusqu’à 2 crédits. • Surcharge : mettez fin au piratage.",
+            ],
+          },
+        }[locale][id];
+        for (const view of [native, buildMatchPlayerOffer(native)]) {
+          renderedButtons.mockClear();
+          const beforeView = structuredClone(view);
+          const markup = renderChoice(view, locale, "run", noop, locale);
+          const breaks = renderedButtons.mock.calls
+            .map(([props]) => props)
+            .filter((props) => props.action.type === "break_subroutine");
+          for (const [index, effect] of effects.entries()) {
+            const button = breaks.find(
+              (props) => props.action.payload?.subroutineIndex === index,
+            );
+            expect(button).toBeDefined();
+            expect(button!.tooltipLabel).toBe(effect);
+            expect(markup).toContain(`data-tooltip="${effect}"`);
+          }
+          expect(view).toEqual(beforeView);
+        }
+        expect(hashState(state)).toBe(beforeHash);
+      },
+    );
+  }
 
   for (const id of [658, 659] as const) {
     it.each(["de", "en", "fr"] as const)(

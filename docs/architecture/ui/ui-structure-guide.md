@@ -1110,6 +1110,33 @@ Die ICE-Infobox im Runfenster übernimmt die Zeilen der gewählten Kartensprache
 und setzt jeden führenden `[Subroutine]`-Marker als gemeinsames Subroutinensymbol.
 Regelabsätze ohne Marker bleiben Textabsätze; sie erhalten kein erfundenes Symbol.
 
+Tooltips für „Subroutine brechen“ konsumieren die gebundenen Subroutinen der
+`effectiveRunQuote`. Deren optionale `textSource` enthält nur die öffentliche
+Kartendefinition und den gedruckten Index; die Engine löst dafür Wiederholungen,
+Begegnungskopien und Run-Kopien auf. Interne Quelleninstanzen und die vollständige
+Provenienz werden nicht übertragen. Einfache Effekte wie Runende, Zahlung,
+Kreditgewinn und -verlust sowie Tags werden aus den öffentlichen mechanischen
+Fakten lokalisiert. Das gilt auch bei dynamisch gewährten Subroutinen und den
+unmarkierten internen Testkarten. Komplexe gedruckte Effekte verwenden den
+Text ihrer ursprünglichen Karte in der gewählten Tooltip-Sprache.
+
+Die Marker `→`, `->`, `[Subroutine]` und `*` eröffnen Textblöcke. Zitierte
+Marker bleiben Text; auch deutsche und französische Anführungszeichen werden
+berücksichtigt. Auswahlpunkte und eingerückte Folgezeilen gehören zur
+Subroutine. Eigenständige unmarkierte Regelzeilen und Absätze gehören nicht
+dazu. Der nicht verhinderbare Schaden eines zusammengesetzten Trace-Effekts
+wird aus seinen mechanischen Fakten einschließlich des Verhinderungsausschlusses
+formuliert. Fehlende Textquellen, Beträge oder gedruckte Indizes scheitern mit
+`subroutine_tooltip_*`-Diagnosen; allgemeine Kartentexte sind kein Ersatz.
+ICE-ID, aktuelle Subroutinen-ID und gewählte Indizes bleiben an das Angebot
+gebunden. Kartentexte und Kartenbilder werden dafür nicht umgeschrieben.
+
+`app/ice-subroutine-tooltips.test.tsx` prüft den vollständigen aktiven
+ICE-Bestand, die Textgrenzen sowie native und nummerierte Angebote in
+DE/EN/FR. Dynamische Zahlungs-, relative, gewährte, wiederholte und kopierte
+Subroutinen werden mit tatsächlichen Engine-Aktionen und Replay geprüft.
+Die Parser- und Sanduhr-/Argus-/Iris-Regressionen bleiben zusätzlich gebunden.
+
 ## Run-Stufen und Aktionssymbole
 
 Das Run-Fenster übernimmt nur gebundene Einzelentscheidungen mit genau
