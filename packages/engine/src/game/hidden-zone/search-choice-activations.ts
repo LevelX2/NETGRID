@@ -1,3 +1,4 @@
+import { bindChoiceSource } from "@netgrid/shared";
 import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
 import type {
@@ -82,8 +83,7 @@ type RunnerStackSearchSourceKind =
   | "v098.search_stack"
   | "v1911.search_stack"
   | "v1911.search_stack_card"
-  | "v1912.search_stack"
-  | "runner.stack_search_to_grip";
+  | "v1912.search_stack";
 
 export function startRunnerStackSearchChoiceActivation(
   host: HiddenZoneSearchActivationHost,
@@ -110,7 +110,9 @@ export function startRunnerStackSearchChoiceActivation(
   state.pendingChoice = {
     choiceId: `${choiceIdPrefix}_${state.stateVersion + 1}`,
     side: "runner",
-    source: `${sourcePrefix}:${state.stateVersion + 1}`,
+    source: bindChoiceSource(sourcePrefix, {
+      stateVersion: state.stateVersion + 1,
+    }),
     prompt: "Stack durchsuchen",
     kind: "select_cards",
     options: state.runner.stack.map((cardId) => {
@@ -506,7 +508,10 @@ export function startAujourdOuiTop5Activation(
   host.state.pendingChoice = {
     choiceId: `v1911_aujourdoui_top5_${host.state.stateVersion + 1}`,
     side: "runner",
-    source: `v1911.aujourdoui_top5:${sourceCardId}:${host.state.stateVersion + 1}`,
+    source: bindChoiceSource("v1911.aujourdoui_top5", {
+      sourceCardId,
+      stateVersion: host.state.stateVersion + 1,
+    }),
     prompt: "Top 5 nach Programmen prüfen",
     kind: "select_cards",
     options: topCards.map((cardId) => {
