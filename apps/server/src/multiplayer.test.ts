@@ -7047,6 +7047,76 @@ describe("MVP 0.2 multiplayer service", () => {
     }
   });
 
+  it("keeps a public match without spectators listed but refuses the live view", async () => {
+    const service = new MultiplayerService(new InMemoryMatchStorage(), {
+      tokenSalt: "no-spectators",
+    });
+    const handle = createNetgridHttpServer(service);
+    const baseUrl = await listen(handle);
+    const create = (body: Record<string, unknown>) =>
+      fetch(`${baseUrl}/api/matches`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+    const listed = async (matchId: string) =>
+      (await service.listPublicMatches()).find(
+        (entry) => entry.matchId === matchId,
+      );
+    const spectate = (matchId: string) =>
+      fetch(`${baseUrl}/api/public/matches/${matchId}/spectator`);
+    try {
+      const aiMatch = {
+        hostSide: "runner",
+        mode: "human_runner_vs_corp_ai",
+        isPublic: true,
+      };
+      expect((await create({ ...aiMatch, spectatorsAllowed: "no" })).status).toBe(
+        400,
+      );
+      const response = await create({ ...aiMatch, spectatorsAllowed: false });
+      expect(response.status).toBe(201);
+      const closed = (await response.json()) as {
+        matchId: string;
+        hostSessionToken: string;
+      };
+      expect(await listed(closed.matchId)).toMatchObject({
+        status: "active",
+        spectatorsAllowed: false,
+      });
+      expect((await spectate(closed.matchId)).status).toBe(404);
+
+      const open = await service.createMatch({
+        hostSide: "runner",
+        mode: "human_runner_vs_corp_ai",
+        isPublic: true,
+        spectatorsAllowed: true,
+      });
+      expect(await listed(open.matchId)).not.toHaveProperty("spectatorsAllowed");
+      expect((await spectate(open.matchId)).status).toBe(200);
+
+      const forfeited = await service.forfeitMatch({
+        matchId: closed.matchId,
+        side: "runner",
+        sessionToken: closed.hostSessionToken,
+      });
+      expect(forfeited.ok).toBe(true);
+      const finished = await listed(closed.matchId);
+      expect(finished).toMatchObject({ status: "finished" });
+      expect(finished).not.toHaveProperty("spectatorsAllowed");
+
+      const recreated = await service.recreateMatch(closed.matchId, {
+        side: "runner",
+        sessionToken: closed.hostSessionToken,
+      });
+      if (!recreated.ok || !recreated.newMatch)
+        throw new Error("Expected recreated match");
+      expect((await spectate(recreated.newMatch.matchId)).status).toBe(404);
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("V23A-T011 V23A-T016 rejects stale tokenless LAN joins after status changes", async () => {
     const service = new MultiplayerService(new InMemoryMatchStorage(), {
       tokenSalt: "v23a-race",
@@ -11364,6 +11434,12 @@ describe("MVP 0.2 multiplayer service", () => {
       nextAvailable: true,
     });
 
+    const finishedRecord = await match.service.loadForTest(match.matchId);
+    if (!finishedRecord) throw new Error("Missing finished series game");
+    finishedRecord.match.spectatorsAllowed = false;
+    await (
+      match.service as unknown as { storage: MultiplayerStorage }
+    ).storage.save(finishedRecord);
     const next = await match.service.startNextSeriesGame(match.matchId, {
       side: match.runner.side,
       sessionToken: match.runner.sessionToken,
@@ -11382,6 +11458,7 @@ describe("MVP 0.2 multiplayer service", () => {
     expect(nextRecord?.match.settings.matchFormat).toBe("two_game_side_swap");
     expect(nextRecord?.match.settings.agendaPointsToWin).toBe(2);
     expect(nextRecord?.match.isPublic).toBe(oldRecord?.match.isPublic);
+    expect(nextRecord?.match.spectatorsAllowed).toBe(false);
     expect(nextRecord?.match.series).toMatchObject({
       seriesId: oldRecord?.match.series?.seriesId,
       status: "active",

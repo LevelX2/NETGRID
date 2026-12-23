@@ -38,6 +38,12 @@ describe("public match navigation", () => {
     );
   });
 
+  it("offers no live view when the host excludes spectators", () => {
+    expect(
+      publicMatchTarget({ ...entry("active"), spectatorsAllowed: false }),
+    ).toBeUndefined();
+  });
+
   it("offers the gamebook only for finished public matches", () => {
     expect(publicGamebookTarget(entry("open"), "fr")).toBeUndefined();
     expect(publicGamebookTarget(entry("active"), "fr")).toBeUndefined();

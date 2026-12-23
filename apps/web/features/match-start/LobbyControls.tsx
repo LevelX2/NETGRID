@@ -4,7 +4,7 @@ import {
   type LobbyOptions,
   type LobbyTag,
 } from "@netgrid/shared";
-import { Globe, Link2, LockKeyhole, Check } from "lucide-react";
+import { Check, EyeOff, Globe, Link2, LockKeyhole } from "lucide-react";
 import { useTranslations } from "use-intl/react";
 
 const accessIcons = { public: Globe, pin: LockKeyhole, private: Link2 };
@@ -47,19 +47,27 @@ export function LobbyPinField({
 export function LobbyBadges({
   options,
   hideAccess = false,
+  spectatorsAllowed = true,
 }: {
   options: LobbyOptions;
   hideAccess?: boolean;
+  spectatorsAllowed?: boolean | undefined;
 }) {
   const t = useTranslations("MatchStart.access");
   const Icon = accessIcons[options.access];
-  if (hideAccess && !options.tags.length) return null;
+  if (hideAccess && spectatorsAllowed && !options.tags.length) return null;
   return (
     <span className="lobbyBadges">
       {!hideAccess && (
         <span className="lobbyAccessBadge">
           <Icon size={14} aria-hidden="true" />
           {t(options.access)}
+        </span>
+      )}
+      {!spectatorsAllowed && (
+        <span className="lobbyAccessBadge">
+          <EyeOff size={14} aria-hidden="true" />
+          {t("noSpectators")}
         </span>
       )}
       {options.tags.map((tag) => (
