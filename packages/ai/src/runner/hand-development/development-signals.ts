@@ -1,5 +1,7 @@
 import { runnerSearchToGripProfiles } from "../../runner-canonical-hint-semantics";
 import { runnerLastClickInstallPreservesHandBuffer } from "./last-click-install-admission";
+import { runnerMissingSupplyDrawTargets } from "./stack-supply";
+import { runnerHasUnresolvedIceRoute } from "../../runtime/runner-breaker-supply";
 import { runnerStrategicProgramSearchTargets } from "./strategic-program-search-targets";
 import { isSingleUseProgramSearchSource } from "../../actions/single-use-program-search-profile";
 import { validateRunnerProgramSearchPreparationQuote } from "../../actions/runner-program-search-preparation-facts";
@@ -673,6 +675,7 @@ export function runnerGenericDrawDevelopmentSignals(
   handRotation: RunnerHandRotationAssessment,
   liquiditySaturation: RunnerLiquiditySaturationOptionDevelopment,
   economy: RunnerEconomyPosture,
+  runTargets: readonly RunnerRunTargetEvaluation[] = [],
 ): RunnerPlanDomain["developments"] {
   if (!handRotation.genericDrawAdmissible && !liquiditySaturation.admissible)
     return [];
@@ -710,6 +713,10 @@ export function runnerGenericDrawDevelopmentSignals(
             candidate.economyProjection.netHandDelta === 1))),
   );
   if (drawCandidates.length === 0) return [];
+  const seekSupply =
+    handRotation.genericDrawAdmissible &&
+    runnerHasUnresolvedIceRoute(input, runTargets) &&
+    runnerMissingSupplyDrawTargets(input).length > 0;
   const throughputTendency = strategicIntent.developmentTendencies?.find(
     (tendency) =>
       tendency.tendencyId ===
@@ -741,11 +748,13 @@ export function runnerGenericDrawDevelopmentSignals(
       definitionId: "runner_option_development",
       targetKind: "capability",
       phase: "execute",
-      purposeCode: liquiditySaturation.admissible
-        ? "escape_repeated_liquidity_saturation"
-        : fullHandHasKnownRotationTarget
-          ? "rotate_functionally_dead_hand_card"
-          : "increase_hand_option_density",
+      purposeCode: seekSupply
+        ? "seek_missing_stealth_payment"
+        : liquiditySaturation.admissible
+          ? "escape_repeated_liquidity_saturation"
+          : fullHandHasKnownRotationTarget
+            ? "rotate_functionally_dead_hand_card"
+            : "increase_hand_option_density",
       assignedDomainPlanIds: [],
       duplicateAlreadyInstalled: false,
       affordableOrSupportable: true,
@@ -756,25 +765,30 @@ export function runnerGenericDrawDevelopmentSignals(
       ],
       actionIds: drawCandidates.map((candidate) => candidate.actionId),
       priorityClass:
+        seekSupply ||
         liquiditySaturation.admissible ||
         fundedDeadHandRotation ||
         newAffordablePreview
           ? "P5"
           : "P6",
-      value: liquiditySaturation.admissible
-        ? 1
-        : (fullHandHasKnownRotationTarget
-            ? 18
-            : 10 + Math.min(5, handRotation.handCapacityGap)) +
-          (doctrineThroughputActive ? doctrineValue : 0) +
-          (newAffordablePreview ? 25 : 0),
-      evidenceCode: liquiditySaturation.admissible
-        ? "runner_repeated_liquidity_saturation_opens_option_development"
-        : newAffordablePreview
-          ? "runner_private_stack_preview_shows_affordable_new_option"
-          : fullHandHasKnownRotationTarget
-            ? "runner_full_hand_has_functionally_dead_rotation_target"
-            : "runner_hand_capacity_accepts_immediate_option_development",
+      value: seekSupply
+        ? 45
+        : liquiditySaturation.admissible
+          ? 1
+          : (fullHandHasKnownRotationTarget
+              ? 18
+              : 10 + Math.min(5, handRotation.handCapacityGap)) +
+            (doctrineThroughputActive ? doctrineValue : 0) +
+            (newAffordablePreview ? 25 : 0),
+      evidenceCode: seekSupply
+        ? "runner_missing_stealth_payment_with_possible_stack_source"
+        : liquiditySaturation.admissible
+          ? "runner_repeated_liquidity_saturation_opens_option_development"
+          : newAffordablePreview
+            ? "runner_private_stack_preview_shows_affordable_new_option"
+            : fullHandHasKnownRotationTarget
+              ? "runner_full_hand_has_functionally_dead_rotation_target"
+              : "runner_hand_capacity_accepts_immediate_option_development",
       ...(liquiditySaturation.admissible
         ? {
             evidenceCodes: [

@@ -48,6 +48,8 @@ export type BetaAdminRow = {
   accountId: string;
   loginName: string;
   displayName: string;
+  /** Verified address; absent for accounts without one. */
+  email?: string | null;
   status: "active" | "disabled" | "deleted";
   state: BetaPlayerState;
   area?: string | null;
@@ -157,9 +159,13 @@ export function visibleBetaAccounts(
             ? row.status === "disabled"
             : row.state === filter)) &&
         (!needle ||
-          [row.loginName, row.displayName, row.accountId, row.note ?? ""].some(
-            (value) => value.toLocaleLowerCase(locale).includes(needle),
-          )),
+          [
+            row.loginName,
+            row.displayName,
+            row.email ?? "",
+            row.accountId,
+            row.note ?? "",
+          ].some((value) => value.toLocaleLowerCase(locale).includes(needle))),
     )
     .sort((a, b) => {
       const newest = (

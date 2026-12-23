@@ -15,6 +15,7 @@ import {
   runnerRestrictedRunCreditRegenerationAmount,
   type RunnerRestrictedRunCreditUse,
 } from "./runner-canonical-card-facts";
+import { breakerAcceptsCreditSource } from "../run-analysis/stealth-credit-payment";
 import {
   buildRunnerRigDemandProjection,
   RunnerRigDemandProjectionError,
@@ -309,7 +310,8 @@ function restrictedRunCreditSupportDemands(
       if (memoryUnits === undefined) return [];
       return coverageDemands.flatMap((parentDemand) =>
         profile.uses.flatMap((use) => {
-          if (!restrictedUseMatchesDemand(use, parentDemand)) return [];
+          if (!restrictedUseMatchesDemand(definitionId, use, parentDemand))
+            return [];
           return [
             {
               demandId: `restricted-run-credit:${card.instanceId}:${use}:${parentDemand.demandId}`,
@@ -354,6 +356,7 @@ function restrictedRunCreditSupportDemands(
 }
 
 function restrictedUseMatchesDemand(
+  sourceId: number,
   use: RunnerRestrictedRunCreditUse,
   demand: RunnerRigRoleDemandInput,
 ): boolean {
@@ -365,7 +368,8 @@ function restrictedUseMatchesDemand(
   }
   return demand.providers.some((provider) => {
     const traits = provider.breakerTraits;
-    if (!traits) return false;
+    if (!traits || !breakerAcceptsCreditSource(sourceId, provider.definitionId))
+      return false;
     return (
       use === "using_icebreaker_during_run" ||
       (use === "using_killer_during_run" ? traits.killer : !traits.noisy)

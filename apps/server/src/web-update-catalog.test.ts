@@ -652,7 +652,17 @@ it.each(["workflow_dispatch", "push"] as const)(
         releases: [{ build: 12506, commit, compatible: true }],
       });
       const item = control.resolve("development", reply.releases[0]!.id);
-      await control.prepare(item, () => {});
+      const progress = vi.fn<(bytes: number) => void>();
+      await control.prepare(item, progress);
+      // Reported for the transferred archive, never beyond the package size.
+      expect(progress.mock.calls).toEqual([
+        [
+          Math.min(
+            Buffer.byteLength("synthetic archive reader input"),
+            pkg.length,
+          ),
+        ],
+      ]);
       expect(await readFile(join(incoming, sha256, "package.tar.gz"))).toEqual(
         pkg,
       );

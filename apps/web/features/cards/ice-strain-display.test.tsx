@@ -19,6 +19,7 @@ import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import type { CardDisplayMode } from "../settings/settings-model";
 import { CardView } from "./CardView";
+import { markupAttributes } from "../../test-utils/markup";
 import { enrichVisibleCard } from "./card-view-model";
 
 const messages = { de, en, fr };
@@ -133,6 +134,31 @@ it.each(["de", "en", "fr"] as const)(
         expect(markup).toContain(label);
         expect(markup).toContain('data-testid="strength-modifier-badge"');
         expect(markup).toContain("−2");
+        const descriptions = [
+          ...markupAttributes(markup, "span", "aria-label"),
+          ...markupAttributes(markup, "button", "aria-label"),
+        ].join(" ");
+        expect(descriptions).toContain(
+          {
+            de: "Aktuelle Stärke: 0",
+            en: "Current strength: 0",
+            fr: "Force actuelle : 0",
+          }[locale],
+        );
+        expect(descriptions).toContain(
+          {
+            de: "Gedruckte Stärke: 2",
+            en: "Printed strength: 2",
+            fr: "Force imprimée : 2",
+          }[locale],
+        );
+        expect(descriptions).toContain(
+          {
+            de: "Bei Stärkeerhöhungen werden weiterhin alle Verschleißmarker angerechnet",
+            en: "All wear counters still apply to later strength increases",
+            fr: "Tous les pions Tension restent pris en compte lors des augmentations de force",
+          }[locale],
+        );
       }
     }
   },

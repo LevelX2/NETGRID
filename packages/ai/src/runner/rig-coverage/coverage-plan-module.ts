@@ -35,6 +35,8 @@ import { runnerAffordableCoverageSearchActionIds } from "./coverage-search-alter
 import { currentRunnerBreakerRepairFacts } from "../../actions/maintenance-breaker-repair-facts";
 import { currentMaintenanceRepairEffectFacts } from "../../actions/maintenance-repair-effect-facts";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
+import { runnerLastSupplyForUnfundedConsumer } from "../../runtime/runner-breaker-supply";
+
 export function runnerCoveragePlanHandDisposition(
   input: AiDecisionInput,
   card: VisibleCard,
@@ -44,6 +46,8 @@ export function runnerCoveragePlanHandDisposition(
   },
 ): ProjectedHandDisposition | undefined {
   if (input.side !== "runner" || !card.definitionId) return undefined;
+  if (runnerLastSupplyForUnfundedConsumer(input, card))
+    return "support_for_need";
   const portfolio = context?.portfolio;
   const origin = portfolio?.selectedActionOrigin;
   const choice = input.playerView.pendingChoice;

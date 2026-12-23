@@ -345,12 +345,13 @@ export function ActiveServerGrid({
                 cards: VisibleCard[];
               }) => {
                 if (lane.cards.length === 0) {
+                  const label = t(`lane.${lane.kind}`);
                   return (
                     <span
                       className="laneEmptyPlaceholder"
-                      aria-label={t("laneEmpty", { lane: lane.label })}
+                      aria-label={t("laneEmpty", { lane: label })}
                     >
-                      {lane.label}
+                      {label}
                     </span>
                   );
                 }
@@ -455,7 +456,7 @@ export function ActiveServerGrid({
                         ? (view.opponent.discardCount ?? lane.cards.length)
                         : lane.cards.length
                     }
-                    emptyLabel={lane.label}
+                    emptyLabel={t("lane.root")}
                     collapsed={false}
                     displayMode={cardDisplayMode}
                     selectedContext={selectedActionContext}

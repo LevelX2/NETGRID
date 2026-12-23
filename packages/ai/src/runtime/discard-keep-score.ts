@@ -1,3 +1,5 @@
+import { runnerSourceSupportsBreaker } from "./runner-breaker-supply";
+import { runnerRestrictedRunCreditProfile } from "./runner-canonical-card-facts";
 import { keepWorkshopChip } from "../runner/hand-development/workshop-follow-up";
 import { visibleInstalledRoot, visibleInstalledServerCards } from "./visible-server-cards";
 import type { CardDefinitionId } from "@netgrid/shared";
@@ -18,7 +20,6 @@ import {
 } from "../catalog-ai-hint-authority";
 import {
   runnerHintProvidesExposeInformation,
-  runnerHintProvidesNonNoisyBreakerCredits,
   runnerHintProvidesSearch,
   runnerHintProvidesTopTrashRecovery,
 } from "../runner-canonical-hint-semantics";
@@ -187,8 +188,8 @@ export function discardKeepScore(
       ));
   const runnerUsableNonNoisyBreakerCreditSupport =
     input.side === "runner" &&
-    runnerHintProvidesNonNoisyBreakerCredits(
-      AI_HINTS_BY_CARD.get(card.definitionId),
+    runnerRestrictedRunCreditProfile(card.definitionId)?.uses.includes(
+      "using_icebreaker_during_run_non_noisy",
     ) &&
     input.playerView.own.rig?.some((rigCard) => {
       const rigRoles = dependencies.rolesForCardId(rigCard.definitionId);
@@ -205,7 +206,11 @@ export function discardKeepScore(
           "breaker_killer",
         ]);
       const isNoisy = subtypes.has("noisy") || rolesMatch(rigRoles, ["noisy"]);
-      return isBreaker && !isNoisy;
+      return (
+        isBreaker &&
+        !isNoisy &&
+        runnerSourceSupportsBreaker(card.definitionId, rigCard)
+      );
     }) === true;
   const runnerImmediateLiquidityBonus = runnerImmediateLiquidityKeepBonus(
     input,

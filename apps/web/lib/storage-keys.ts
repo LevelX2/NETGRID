@@ -8,6 +8,8 @@ export const CARD_TOOLTIP_SETTINGS_STORAGE_KEY =
 export const CARD_SIZE_SETTINGS_STORAGE_KEY = "netgrid.cardSizeSettings.v1";
 export const DECK_TABLE_VIEW_SETTINGS_STORAGE_KEY =
   "netgrid.deckTableViewSettings.v1";
+export const DECK_EDITOR_SELECTION_STORAGE_KEY =
+  "netgrid.deckEditorSelection.v1";
 export const ACTION_CARD_PREVIEW_STORAGE_KEY = "netgrid.actionCardPreview.v1";
 export const CARD_DISPLAY_MODE_STORAGE_KEY = "netgrid.cardDisplayMode.v1";
 export const CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY =

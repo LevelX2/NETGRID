@@ -238,6 +238,47 @@ describe("runner deck engine doctrine", () => {
     );
   });
 
+  it("distinguishes an accumulating supply from finite, self-only and incompatible pools", () => {
+    const deck = buildRunnerDeckEngineDoctrine(
+      standardDeck("standard_runner_schlagzeilenjaeger"),
+    );
+    expect(lineStatus(deck, "runner.engine.compatible_recurring_economy")).toBe(
+      "coherent",
+    );
+    expect(
+      deck?.providers.find((p) => p.cardId === 1188)?.capabilities,
+    ).toContain("runner.economy.recurring_breaker");
+    expect(AI_HINTS_BY_CARD.get(1188)?.effects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: "recurring_economy",
+          timing: "start_of_run",
+          amount: 1,
+          target: "non_noisy_icebreaker",
+        }),
+        expect.objectContaining({
+          kind: "finite_economy_pool",
+          timing: "install",
+          amount: 2,
+        }),
+      ]),
+    );
+    for (const source of [
+      52, 197, 336, 668, 1041, 1045, 209, 223, 247, 283, 353, 1053, 1188,
+    ]) {
+      const pair = buildRunnerDeckEngineDoctrine({
+        deckSnapshotId: "payment-pair",
+        side: "runner",
+        cards: [1192, source].map((cardId) => ({ cardId, quantity: 1 })),
+      });
+      expect(
+        lineStatus(pair, "runner.engine.compatible_recurring_economy") ===
+          "coherent",
+        String(source),
+      ).toBe([209, 223, 247, 283, 353, 1053, 1188].includes(source));
+    }
+  });
+
   it("declares every compatible recurring-credit provider in R&D Express", () => {
     const doctrine = buildRunnerDeckEngineDoctrine(
       standardDeck("standard_runner_rd_express"),

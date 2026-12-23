@@ -3,6 +3,7 @@
     "link": "Über NETGRID",
     "imprint": "Impressum",
     "privacy": "Datenschutz",
+    "terms": "Nutzungsbedingungen",
     "close": "Schließen",
     "intro": "NETGRID ist ein inoffizielles, nicht kommerzielles Fanprojekt.",
     "basis": "Es basiert auf Netrunner von Richard Garfield, 1996 bei Wizards of the Coast erschienen und in der Welt von Cyberpunk 2020 (R. Talsorian Games) angesiedelt.",
@@ -19,12 +20,15 @@
   },
   "BetaAdministration": {
     "legalPages": {
-      "title": "Impressum und Datenschutz",
-      "help": "Diese Texte stehen für alle sichtbar auf der Anmeldeseite, der Warteseite und in den Optionen. Spieler sehen die Datenschutzerklärung in ihrer Sprache. Fehlt sie dort, erscheint eine andere vorhandene Fassung. Ohne Text gibt es keinen Link. Eine Zeile, die mit ## beginnt, wird zur Überschrift.",
+      "title": "Rechtliches",
+      "help": "Diese Texte stehen für alle sichtbar auf der Anmeldeseite, der Warteseite und in den Optionen. Spieler sehen Datenschutzerklärung und Nutzungsbedingungen in ihrer Sprache. Fehlt sie dort, erscheint eine andere vorhandene Fassung. Ohne Text gibt es keinen Link. Eine Zeile, die mit ## beginnt, wird zur Überschrift. Sind Nutzungsbedingungen hinterlegt, akzeptieren neue Spieler sie mit dem Anlegen ihres Kontos.",
       "imprint": "Impressum",
       "privacyDe": "Datenschutzerklärung (Deutsch)",
       "privacyEn": "Datenschutzerklärung (Englisch)",
       "privacyFr": "Datenschutzerklärung (Französisch)",
+      "termsDe": "Nutzungsbedingungen (Deutsch)",
+      "termsEn": "Nutzungsbedingungen (Englisch)",
+      "termsFr": "Nutzungsbedingungen (Französisch)",
       "save": "Texte veröffentlichen",
       "saving": "Wird veröffentlicht …",
       "draft": "Es gibt nicht veröffentlichte Änderungen."
@@ -95,6 +99,7 @@
     "retry": "Erneut versuchen",
     "stale": "Die Anzeige ist nicht aktuell. Vor Änderungen bitte neu laden.",
     "missing": "Nicht verfügbar",
+    "noEmail": "Keine hinterlegt",
     "utilization": "Serverauslastung",
     "serverControls": "Serversteuerung",
     "settingsHelp": "Eine niedrigere Kapazität entzieht bereits vergebenen Plätzen nicht ihren Zugang. Die Registrierung ist unabhängig von der Anzahl freier Plätze.",
@@ -173,6 +178,7 @@
     },
     "columns": {
       "account": "Konto",
+      "email": "E-Mail",
       "status": "Status",
       "area": "Bereich",
       "created": "Registriert",
@@ -190,7 +196,8 @@
       "deck_editor": "Deckeditor",
       "lobby": "Lobby",
       "ai": "KI-Partie",
-      "human": "Partie zwischen Menschen"
+      "human": "Partie zwischen Menschen",
+      "watching": "Schaut zu"
     },
     "actions": {
       "release": "Platz freigeben",
@@ -461,6 +468,10 @@
       "confirmRemove": "{name} aus diesem Browser entfernen? Die Paketdatei bleibt erhalten.",
       "remove": "Entfernen",
       "packFormat": "Wähle für jedes Set den Ordner, der netgrid-card-image-pack.json, mapping.csv und den Unterordner images/ enthält. Im ZIP müssen diese drei Einträge auf der obersten Ebene liegen.",
+      "packLanguageHint": "Pro Set wird ein Paket gespeichert, ohne eigene Sprachauswahl. Die Bilder behalten ihre aufgedruckte Sprache. Ein neuer Import desselben Sets ersetzt das bisherige Paket.",
+      "packGuide": "Bilderpaket vorbereiten: Ordner, Manifest und Dateinamen (Wiki auf Englisch)",
+      "packGuideNewTab": "(öffnet in einem neuen Tab)",
+      "mobileImport": "Auf Tablet und Handy kannst Du die ZIP-Datei herunterladen und hier auswählen, sofern Dein Browser die lokale Bildverarbeitung unterstützt. Die Ordnerauswahl hängt vom Browser ab.",
       "zip": "ZIP auswählen",
       "folder": "Ordner auswählen",
       "checking": "Paket wird geprüft …",
@@ -667,6 +678,8 @@
     "anonymousGuest": "Gast",
     "self": "Du",
     "onlinePlayers": "Jetzt online",
+    "watchingYou": "Schaut bei dir zu",
+    "spectators": "{count, plural, one {# Zuschauer in deinem Spiel} other {# Zuschauer in deinem Spiel}}",
     "noPlayers": "Keine Spieler online.",
     "activity": "Serververlauf",
     "noEvents": "Noch keine Serverereignisse.",
@@ -674,7 +687,8 @@
     "status": {
       "online": "Online",
       "waiting": "Wartet auf Gegner",
-      "playing": "Im Spiel"
+      "playing": "Im Spiel",
+      "watching": "Schaut zu"
     },
     "events": {
       "join": "{names} ist online.",
@@ -858,6 +872,8 @@
           "choosePackage": "Verfügbaren Build auswählen",
           "packageDetails": "Technische Paketdetails",
           "downloadCheck": "Herunterladen und prüfen",
+          "downloadSchedule": "Herunterladen und Termin festlegen",
+          "historyEmpty": "Noch keine Updates verzeichnet.",
           "prepareHelp": "Nur vorbereiten lädt das Paket herunter und prüft es. Es wird dabei nicht installiert.",
           "waitForCatalog": "Warte auf die laufende Abfrage.",
           "prepareBlocked": "Solange ein Update läuft oder geplant ist, ist diese Aktion gesperrt.",
@@ -876,7 +892,6 @@
           "requestPending": "Warte auf die Serverantwort …"
         },
         "title": "Serverupdate",
-        "build": "Installiert {current} · Vorbereitet {target}",
         "idle": "Kein Update geplant",
         "checking": "Spielstände werden geprüft …",
         "scheduled": "Update geplant für",
@@ -896,7 +911,6 @@
         "moveNotice": "Updatehinweis verschieben (ziehen oder Pfeiltasten, Pos1 zum Zurücksetzen)",
         "collapseNotice": "Updatehinweis einklappen",
         "expandNotice": "Updatehinweis ausklappen",
-        "defaults": "Voreinstellungen für künftige Updates",
         "otherVersion": "Andere GitHub-Version auswählen",
         "applyTime": "Neuen Termin bestätigen",
         "lead": "Standardvorlauf in Minuten",
@@ -908,7 +922,6 @@
         "date": "Datum und Uhrzeit (Ortszeit)",
         "move": "Termin ändern",
         "schedule": "Prüfen und planen",
-        "noTarget": "Keine neue Version vorbereitet.",
         "cancel": "Update absagen",
         "games": "Geprüfte Partien ({count})",
         "compatible": "Fortsetzbar",
@@ -933,8 +946,7 @@
           "versionBuild": "{version} · Build {build}",
           "sending": "Auftrag wird gesendet …",
           "noDate": "Build {build} ist bereit. Es ist noch kein Wechsel geplant.",
-          "commitNote": "Letzter Git-Commit",
-          "prepareHelp": "„Nur vorbereiten“ lädt das Paket herunter und prüft es. Der Server läuft mit der bisherigen Version weiter.",
+          "commitNote": "Letzter Git-Commit:",
           "combinedHelp": "„Herunterladen und planen“ startet den Download jetzt. Zum gewählten Termin beginnt der Versionswechsel. Der Vorlauf zählt ab Ende der Prüfung.",
           "notConfigured": "Die Updatequelle ist auf dem Server nicht eingerichtet.",
           "prepareRejected": "Das Paket konnte nicht zur Vorbereitung angenommen werden.",
@@ -942,7 +954,6 @@
           "proxyMismatch": "Die nginx-Konfiguration konnte nicht bestätigt werden. Vorlage des Pakets und aktive Konfiguration prüfen.",
           "accessMismatch": "Die öffentliche Anmeldung konnte nicht bestätigt werden. HTML, JavaScript und CSS mit dem Paket vergleichen.",
           "busy": "Ein anderer Updateauftrag läuft bereits.",
-          "title": "GitHub-Builds",
           "when": "Wann soll der Server zur ausgewählten GitHub-Version wechseln?",
           "channel": "Kanal",
           "stable": "Stabil",
@@ -976,6 +987,7 @@
           "checking": "Paket wird geprüft …",
           "ready": "Paket ist vorbereitet.",
           "failed": "Bereitstellung fehlgeschlagen.",
+          "downloadAmount": "{percent} % · {received} von {total} MB",
           "downloadProgress": "Downloadfortschritt"
         }
       },
@@ -1452,7 +1464,7 @@
       "playMode": {
         "human_vs_human": {
           "title": "Mensch gegen Mensch",
-          "description": "Private Lobby für zwei Personen"
+          "description": "Lobby für zwei Personen"
         },
         "human_vs_ai": {
           "title": "Mensch gegen KI",
@@ -1587,7 +1599,7 @@
           "fixed": "KI-Decks: Standard",
           "selected": "KI-Decks: ausgewählt",
           "seeded_random": "KI-Decks: deterministisch zufällig",
-          "same_as_participant_a": "KI-Decks: wie du"
+          "same_as_participant_a": "Die KI nutzt dieselben Decks wie du."
         },
         "simulationPolicy": {
           "fixed": "Simulationsdecks: Standard",
@@ -1741,6 +1753,73 @@
     }
   },
   "Decks": {
+    "purpose": {
+      "filter": "Deckklasse filtern",
+      "all": "Alle Klassen",
+      "empty": "Keine passenden Standarddecks. Wähle Alle Klassen zum Zurücksetzen.",
+      "proposal": "{name} (Vorschlag)",
+      "purpose": "Deckzweck",
+      "notStrength": "Keine Bewertung der Spielstärke.",
+      "strategy": "Strategie",
+      "difficulty": "Schwierigkeit",
+      "tempo": "Tempo",
+      "unknown": "Unbekannt",
+      "classes": {
+        "tournament": "Turnier",
+        "allround": "Allround",
+        "beginner": "Einsteiger",
+        "fun": "Spaß",
+        "experimental": "Experiment",
+        "card_test": "Kartentest",
+        "open": "Nicht eingestuft"
+      },
+      "shortClasses": {
+        "tournament": "Turnier",
+        "allround": "Allround",
+        "beginner": "Einsteiger",
+        "fun": "Spaß",
+        "experimental": "Experiment",
+        "card_test": "Kartentest",
+        "open": "Nicht eingestuft"
+      },
+      "difficulties": {
+        "easy": "Leicht",
+        "medium": "Mittel",
+        "hard": "Schwer",
+        "unknown": "Unbekannt"
+      },
+      "tempos": {
+        "fast": "Schnell",
+        "medium": "Mittel",
+        "slow": "Langsam",
+        "unknown": "Unbekannt"
+      },
+      "strategies": {
+        "corp_action_tempo": "Aktionstempo",
+        "corp_ambush_bluff": "Fallen und Bluff",
+        "corp_asset_economy": "Asset-Wirtschaft",
+        "corp_central_stabilize": "Zentralen stabilisieren",
+        "corp_damage_kill": "Schaden und Flatline",
+        "corp_deck_recycle_engine": "Deck-Recycling",
+        "corp_draw_engine": "Kartennachzug",
+        "corp_economy_rez_reserve": "Wirtschaft und Rez-Reserve",
+        "corp_fast_advance": "Schnelle Entwicklung",
+        "corp_ice_tax_glacier": "ICE-Kosten und Gletscher",
+        "corp_overadvance_value": "Überentwicklung",
+        "corp_remote_scoring": "Fort-Wertung",
+        "corp_rush_score": "Schnelle Wertung",
+        "corp_tag_trace_punish": "Tags und Spuren ausnutzen",
+        "runner_hq_pressure": "HQ-Druck",
+        "runner_interface_closeout": "Interface-Abschluss",
+        "runner_remote_contest": "Fort angreifen",
+        "runner_remote_trash": "Fort-Karten trashen",
+        "runner_rig_first": "Rig zuerst",
+        "runner_rnd_pressure": "F&E-Druck",
+        "runner_run_event_tempo": "Run-Ereignistempo",
+        "runner_search_breaker": "Breaker-Suche",
+        "runner_survival_defense": "Überleben und Abwehr"
+      }
+    },
     "performance": {
       "title": "Deckleistung",
       "smallSample": "Noch geringe Datenbasis",
@@ -1996,6 +2075,7 @@
         "missing": "Anleitung fehlt noch"
       },
       "showNonMatching": "Nicht passende Decks anzeigen",
+      "showNonMatchingShort": "Auch unpassende",
       "checkingFormats": "Formatprüfung läuft oder ist nicht verfügbar",
       "notAiSupported": "Dieses Deck ist nicht vollständig KI-unterstützt."
     },
@@ -2124,7 +2204,7 @@
       "importDeck": "Deck importieren",
       "import": "Importieren",
       "copyStandardDescription": "Die Kopie wird als persönliches Deck gespeichert und kann danach bearbeitet werden.",
-      "standardPreviewTitle": "Standard-Deck im Decktisch",
+      "standardPreviewTitle": "Standard-Deck auf dem Decktisch",
       "standardPreviewDescription": "Die Deckzusammensetzung ist geschützt. Du kannst die Karten anordnen und diese Tischansicht anschließend als eigenes Deck kopieren.",
       "standardPreviewAccountRequired": "Die Deckzusammensetzung ist geschützt. Du kannst die Karten anordnen; für eine persönliche Kopie musst du angemeldet sein.",
       "side": "Seite",
@@ -2145,7 +2225,9 @@
       "showDeckSide": "Deckseite anzeigen",
       "all": "Alle",
       "showDeck": "Deck anzeigen",
-      "noLocalDeck": "Kein lokales Deck",
+      "noDeckSelected": "Kein Deck ausgewählt",
+      "selectDeckToEdit": "Wähle links ein Deck aus, erstelle ein neues oder importiere eines, um es hier zu bearbeiten.",
+      "selectDeckForLibrary": "Wähle ein Deck aus, um die passenden Karten anzuzeigen.",
       "sideValue": {
         "runner": "Runner",
         "corp": "Korp"
@@ -3021,6 +3103,10 @@
       "ambushRunner": "{side} entscheidet jetzt, ob er {amount} für den Access-Ambush zahlt."
     },
     "servers": {
+      "lane": {
+        "ice": "ICE",
+        "root": "Root"
+      },
       "cardCount": "{count, plural, one {# Karte} other {# Karten}}",
       "handCount": "{count} von {limit} Karten",
       "laneEmpty": "{lane} leer",
@@ -3445,7 +3531,7 @@
     "ended": "Das Spiel ist beendet.",
     "handCount": "Hand: {count} von {limit}",
     "openReplay": "Replay ansehen",
-    "closedHands": "Du siehst, was beide Spieler sehen. Handkarten und verdeckte Karten bleiben geheim.",
+    "closedHands": "Du siehst, was beide Spieler sehen. Handkarten und verdeckte Karten bleiben geheim. Die Spieler sehen, dass du zuschaust.",
     "openHands": "KI gegen KI: Du siehst die Handkarten der gewählten Seite."
   },
   "Chronicle": {

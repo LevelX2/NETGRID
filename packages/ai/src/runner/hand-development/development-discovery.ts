@@ -7,7 +7,11 @@ import { runnerHardwareDiscountDevelopments } from "./hardware-discount-developm
 import { runnerCyberpunkSearchDevelopments } from "./cyberpunk-search-development";
 import { runnerHardwareBundleDevelopments } from "./hardware-install-bundle-development";
 import { runnerStealthRefreshDevelopments } from "./stealth-refresh-development";
-import { installedBreakerStrengthDevelopments } from "./installed-breaker-strength-development";
+import {
+  installedBreakerStrengthDevelopments,
+  isInstalledBreakerStrengthCounterAction,
+} from "./installed-breaker-strength-development";
+import { runnerUnfundedStealthConsumers } from "../../runtime/runner-breaker-supply";
 import { currentRunnerReserveTradePreparation } from "../../actions/runner-reserve-trade-facts";
 import {
   assessReserveTradeSource,
@@ -202,6 +206,21 @@ export function buildRunnerCardDevelopmentSignals({
         ...specialistOwnedActionIds,
       ]),
     }).map((disposition) => disposition.actionId),
+  );
+  // A paid strength marker cannot buy a required break. Keep other legal
+  // targets of the same event, including the exact terminal line below.
+  const strengthOffers = input.legalActions.filter(
+    isInstalledBreakerStrengthCounterAction,
+  );
+  const unfunded = strengthOffers.length
+    ? runnerUnfundedStealthConsumers(input)
+    : [];
+  const unpoweredStrengthActions = new Set(
+    strengthOffers
+      .filter((a) =>
+        unfunded.some((c) => c.instanceId === a.payload?.targetCardId),
+      )
+      .map((a) => a.actionId),
   );
   const handCardDevelopments: RunnerPlanDomain["developments"] =
     handDevelopment.flatMap((evaluation): RunnerPlanDomain["developments"] => {
@@ -403,6 +422,7 @@ export function buildRunnerCardDevelopmentSignals({
                 entry.sourceCardInstanceId !== evaluation.cardInstanceId ||
                 entry.actionType !== candidate.actionType ||
                 entry.semanticActionType !== candidate.semanticActionType ||
+                unpoweredStrengthActions.has(entry.actionId) ||
                 coverageOwnedActionIds.has(entry.actionId)
               ) {
                 return false;
@@ -415,6 +435,12 @@ export function buildRunnerCardDevelopmentSignals({
               );
             })
           : [];
+      if (
+        candidate &&
+        unpoweredStrengthActions.has(candidate.actionId) &&
+        executableCardActionCandidates.length === 0
+      )
+        return [];
       const installTax =
         candidate?.actionType === "install_card"
           ? runnerInstallTaxTarget(

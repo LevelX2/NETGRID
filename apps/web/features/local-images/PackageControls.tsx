@@ -109,7 +109,7 @@ function Controls({
         />
         {!busy && (
           <span className="meta" id={formatHintId}>
-            {t("packFormat")}
+            {t("packFormat")} {t("mobileImport")}
           </span>
         )}
         {!busy && (

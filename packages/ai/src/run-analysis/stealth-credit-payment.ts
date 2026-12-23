@@ -27,6 +27,20 @@ export function breakerCreditUsesAllow(
   );
 }
 
+/** Compatibility before installation. This never quotes a spendable balance. */
+export function breakerAcceptsCreditSource(
+  sourceId: number | undefined,
+  breakerId: number | undefined,
+): boolean {
+  if (!runnerBreakerRequiresStealthCredits(breakerId)) return true;
+  return (
+    sourceId !== undefined &&
+    planningCardByDefinitionId(sourceId)?.engine.characteristics.subtypes?.some(
+      (subtype) => subtypeKey(subtype) === "stealth",
+    ) === true
+  );
+}
+
 export function eligibleStealthPaymentSources(
   budget: Pick<
     RunnerRunPathCreditBudget,
