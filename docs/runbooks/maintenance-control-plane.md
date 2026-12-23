@@ -164,6 +164,14 @@ Eine erfolgreiche Änderung widerruft alle Maintenance-Sitzungen, auch die aktue
 
 Wenn das aktuelle Passwort nicht mehr verfügbar ist, erfolgt der Reset ausschließlich auf dem Serverhost:
 
+Unter Windows kann der lokale Betreiber auch den Startmenüpunkt „NETGRID
+Ersteinrichtung“ öffnen und „Maintenance-Passwort zurücksetzen“ auswählen.
+Der Dialog verlangt zweimal das neue Passwort und eine ausdrückliche
+Bestätigung. Der bisherige Zugang bleibt bei Abbruch unverändert; nach
+bestätigtem Reset sind bestehende Maintenance-Sitzungen ungültig. Die
+Nutzerdaten werden nicht gelöscht. Der Assistent verwendet dieselbe lokale
+Auth-CLI und die bestehenden Installationssperren.
+
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/set-maintenance-password.ps1 -Reset
 ```

@@ -121,7 +121,7 @@ internal sealed class TrayApplicationContext : ApplicationContext
 
     private void OpenMaintenance()
     {
-        if (_runtime is not null) Program.OpenUrl(new Uri(_runtime.WebUrl, "/maintenance").ToString());
+        if (_runtime is not null) Program.OpenMaintenance(_runtime.ProgramRoot, new Uri(_runtime.WebUrl, "/maintenance").ToString());
     }
 
     private void ShowInfo(string message)

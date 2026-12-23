@@ -9,7 +9,16 @@ var catalog = JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, s
 var previewRoot = args.Length == 2 && args[0] == "--render-to" ? Path.GetFullPath(args[1]) : null;
 if (previewRoot is not null) Directory.CreateDirectory(previewRoot);
 var checks = 0;
+if (args.Length == 5 && args[0] == "--reset-integration")
+{
+    FirstRunResetIntegrationTests.Run(assembly, args[1], args[2], args[3], args[4]);
+    return;
+}
+if (args.Length != 0 && previewRoot is null) throw new ArgumentException("unknown_first_run_test_arguments");
 checks += InstallationGuardTests.Run(assembly);
+var automaticAllowed = assembly.GetType("Netgrid.FirstRun.Program", true)!.GetMethod("IsAutomaticLaunchAllowed", BindingFlags.Static | BindingFlags.NonPublic)!;
+foreach (var (interactive, system, elevated, expected) in new[] { (true, false, false, true), (true, true, false, false), (true, false, true, false), (false, false, false, false) })
+    Assert((bool)automaticAllowed.Invoke(null, [interactive, system, elevated])! == expected, "automatic_first_run_only_interactive_unelevated_user");
 Exception? testFailure = null;
 var thread = new Thread(() =>
 {
@@ -28,10 +37,12 @@ var thread = new Thread(() =>
             var configurationChecked = form.GetType().GetMethod("ConfigurationChecked", BindingFlags.Instance | BindingFlags.NonPublic)!;
             var begin = Field<Button>("_begin");
             var back = Field<Button>("_back");
+            var reset = Field<Button>("_reset");
             Assert(!begin.Enabled, "choice_waits_for_configuration_check");
+            ShowOffscreen(form);
             configurationChecked.Invoke(form, [false]);
             Assert(!Field<bool>("_enteringPassword") && ReferenceEquals(form.AcceptButton, begin), "first_step_asks_before_password_entry");
-            if (previewRoot is not null) Render("choice", [begin, Field<Button>("_later")]);
+            Render("choice", [begin, Field<Button>("_later")]);
             click.Invoke(begin, [EventArgs.Empty]);
             Assert(Field<bool>("_enteringPassword") && ReferenceEquals(form.AcceptButton, Field<Button>("_complete")), "only_explicit_choice_opens_password_step");
             Assert(password.UseSystemPasswordChar && confirmation.UseSystemPasswordChar, "both_passwords_masked_by_default");
@@ -64,15 +75,46 @@ var thread = new Thread(() =>
             Assert(!Field<bool>("_enteringPassword") && password.Text.Length == 0 && confirmation.Text.Length == 0, "back_returns_to_choice_and_clears_inputs");
             Assert(password.UseSystemPasswordChar && confirmation.UseSystemPasswordChar, "back_remasks_both_inputs");
             click.Invoke(begin, [EventArgs.Empty]);
-            if (previewRoot is not null)
-            {
-                Field<Label>("_accountMode").Text = catalog[language]["first.account.protected"];
-                Render("password", [showPassword, showConfirmation, back, Field<Button>("_complete")]);
-            }
+            Field<Label>("_accountMode").Text = catalog[language]["first.account.protected"];
+            Render("password", [showPassword, showConfirmation, back, Field<Button>("_complete")]);
             configurationChecked.Invoke(form, [true]);
-            Assert(!begin.Enabled && !password.Enabled && Field<Button>("_complete").Enabled, "existing_credential_allows_close_not_bootstrap");
+            Assert(!begin.Enabled && !password.Enabled && reset.Enabled && Field<Button>("_complete").Enabled, "existing_credential_offers_use_or_explicit_reset_not_bootstrap");
+            Assert(Field<Button>("_complete").Text == catalog[language]["first.existing.use"], "existing_use_is_localized");
             Assert(Field<Label>("_status").Text == catalog[language]["first.exists"], "existing_credential_explained");
-            if (previewRoot is not null) Render("existing", [Field<Button>("_complete")]);
+            Render("existing", [Field<Button>("_complete"), reset]);
+            click.Invoke(reset, [EventArgs.Empty]);
+            Assert(Field<bool>("_enteringPassword") && password.Enabled && confirmation.Enabled && password.UseSystemPasswordChar && confirmation.UseSystemPasswordChar, "reset_only_after_explicit_choice_masks_new_password");
+            Assert(Field<Label>("_intro").Text == catalog[language]["first.reset.body"], "reset_impact_is_explicit");
+            Assert(Field<Button>("_complete").Text == catalog[language]["first.reset.complete"], "reset_completion_is_distinct");
+            password.Text = confirmation.Text = "discarded-reset-component-example";
+            Render("reset", [showPassword, showConfirmation, back, Field<Button>("_complete")]);
+            click.Invoke(back, [EventArgs.Empty]);
+            Assert(!Field<bool>("_enteringPassword") && Field<bool>("_alreadyInitialized") && password.Text.Length == 0 && confirmation.Text.Length == 0, "reset_back_preserves_existing_and_clears_inputs");
+            Assert(!password.Enabled && (int)form.GetType().GetProperty("ResultCode")!.GetValue(form)! == 1, "reset_back_does_not_report_success");
+            // Reproduce the direct existing-credential launch separately, not
+            // by hiding or re-creating this window on each state change.
+            using (var direct = (Form)Activator.CreateInstance(form.GetType())!)
+            {
+                T Direct<T>(string name) => (T)direct.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(direct)!;
+                ShowOffscreen(direct);
+                configurationChecked.Invoke(direct, [true]);
+                var firstWidth = direct.ClientSize.Width;
+                for (var cycle = 1; cycle <= 4; cycle++)
+                {
+                    click.Invoke(Direct<Button>("_reset"), [EventArgs.Empty]);
+                    CheckGeometry(direct, "direct-reset", [Direct<Button>("_passwordVisibility"), Direct<Button>("_confirmationVisibility"), Direct<Button>("_back"), Direct<Button>("_complete")],
+                        [Direct<Label>("_heading"), Direct<Label>("_intro"), Direct<Label>("_status")]);
+                    Assert(direct.ClientSize.Width == firstWidth, "reset_width_stable_after_transition");
+                    click.Invoke(Direct<Button>("_back"), [EventArgs.Empty]);
+                    CheckGeometry(direct, "direct-existing", [Direct<Button>("_reset"), Direct<Button>("_complete")], [Direct<Label>("_heading"), Direct<Label>("_intro"), Direct<Label>("_status")]);
+                    Assert(direct.ClientSize.Width == firstWidth, "existing_width_stable_after_transition");
+                }
+            }
+            Console.WriteLine($"FIRST_RUN_GEOMETRY_OK language={language} dpi={form.DeviceDpi} cycles=4");
+            var runtimeType = assembly.GetType("Netgrid.FirstRun.FirstRunRuntime", true)!;
+            var samePath = runtimeType.GetMethod("SameRegisteredPath", BindingFlags.Static | BindingFlags.NonPublic)!;
+            Assert((bool)samePath.Invoke(null, [@"D:\NETGRID-custom", @"d:\NETGRID-custom\"])!, "registered_custom_path_matches_case_and_trailing_separator");
+            Assert(!(bool)samePath.Invoke(null, [@"D:\NETGRID-custom", @"D:\wrong"])! && !(bool)samePath.Invoke(null, [@"D:\NETGRID-custom", "relative"])!, "wrong_or_relative_registered_path_rejected");
             using var deferred = (Form)Activator.CreateInstance(form.GetType())!;
             var later = (Button)form.GetType().GetField("_later", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(deferred)!;
             configurationChecked.Invoke(deferred, [false]);
@@ -82,26 +124,18 @@ var thread = new Thread(() =>
 
             void Render(string step, Button[] buttons)
             {
-                form.ShowInTaskbar = false;
-                form.StartPosition = FormStartPosition.Manual;
-                form.Location = new Point(-32000, -32000);
-                form.Show();
-                Application.DoEvents();
-                form.PerformLayout();
                 Assert(Field<object?>("_runtime") is null, "view_preview_never_loads_installed_runtime");
-                foreach (var button in buttons)
-                {
-                    Assert(button.Visible, "step_action_is_visible");
-                    Assert(form.ClientRectangle.Contains(form.RectangleToClient(button.RectangleToScreen(button.ClientRectangle))), "button_inside_dialog");
-                }
-                Assert(password.Visible == (step == "password"), "password_fields_only_on_password_step");
+                CheckGeometry(form, step, buttons, [Field<Label>("_heading"), Field<Label>("_intro"), Field<Label>("_accountMode"), Field<Label>("_status"), Field<Label>("_laterHelp")]);
+                Assert(password.Visible == (step == "password" || step == "reset"), "password_fields_only_on_password_step");
                 Assert(Field<Button>("_later").Visible == (step == "choice"), "defer_only_before_password_entry");
                 Assert(Field<Label>("_laterHelp").Visible == (step == "choice"), "defer_explanation_only_on_choice_step");
-                if (step == "password") Assert(back.Right <= Field<Button>("_complete").Left, "back_precedes_completion_visually");
-                using var bitmap = new Bitmap(form.Width, form.Height);
-                form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
-                bitmap.Save(Path.Combine(previewRoot!, $"first-run-{language}-{step}.png"), System.Drawing.Imaging.ImageFormat.Png);
-                form.Hide();
+                if (step == "password" || step == "reset") Assert(back.Right <= Field<Button>("_complete").Left, "back_precedes_completion_visually");
+                if (previewRoot is not null)
+                {
+                    using var bitmap = new Bitmap(form.Width, form.Height);
+                    form.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+                    bitmap.Save(Path.Combine(previewRoot, $"first-run-{language}-{step}.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
             }
         }
     }
@@ -116,4 +150,30 @@ void Assert(bool condition, string name)
 {
     if (!condition) throw new Exception($"first_run_ui_test_failed:{name}");
     checks++;
+}
+
+void ShowOffscreen(Form form)
+{
+    form.ShowInTaskbar = false;
+    form.StartPosition = FormStartPosition.Manual;
+    form.Location = new Point(-32000, -32000);
+    form.Show();
+    Application.DoEvents();
+}
+
+void CheckGeometry(Form form, string step, Button[] buttons, Label[] labels)
+{
+    Application.DoEvents();
+    form.PerformLayout();
+    foreach (var button in buttons)
+    {
+        Assert(button.Visible, "step_action_is_visible:" + step);
+        Assert(form.ClientRectangle.Contains(form.RectangleToClient(button.RectangleToScreen(button.ClientRectangle))), "button_inside_dialog:" + step);
+        Assert(button.Width >= button.GetPreferredSize(Size.Empty).Width, "button_text_not_clipped:" + step);
+    }
+    foreach (var label in labels.Where(label => label.Visible && label.Text.Length > 0))
+    {
+        Assert(form.ClientRectangle.Contains(form.RectangleToClient(label.RectangleToScreen(label.ClientRectangle))), "label_inside_dialog:" + step);
+        Assert(label.Height >= label.GetPreferredSize(new Size(label.Width, 0)).Height, "label_text_not_clipped:" + step);
+    }
 }
