@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 
 import type { PlanSchedulerResult } from "../../plans/plan-scheduler";
@@ -74,8 +75,10 @@ export function reconcileSelectedRunnerSuccessfulReplacementChoice(
     !result.diagnostics.some(
       (item) => item.code === "engine_window_single_legal_resolution",
     ) ||
-    choice?.source !==
-      `successful_run.credit_loss_spend:${run.runId}:${version}` ||
+    !isBoundChoiceSource(choice?.source, "successful_run.credit_loss_spend", {
+      runId: run.runId,
+      stateVersion: version,
+    }) ||
     choice.choiceId !==
       `successful_run_credit_loss_spend_${run.runId}_${version}` ||
     choice.side !== "runner" ||

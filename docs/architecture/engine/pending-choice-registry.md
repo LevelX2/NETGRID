@@ -34,12 +34,15 @@ zerlegt ihn.
   fehlerhafte Wert. Der Owner weist die Auswahl dann ab.
 - `readCompleteChoiceBindings(source, …kinds)` liefert nur ein Ergebnis, wenn
   die ganze Quelle stimmt und nichts übrig bleibt.
+- `isBoundChoiceSource(source, kind, { … })` vergleicht mit genau einer Kennung
+  und genau diesen Werten. Fehlende oder unmögliche Werte passen zu keiner
+  Quelle und brechen nicht ab.
 - `isChoiceSourceOf(source, …kinds)` prüft allein die Kennung.
 
 `pnpm check:choice-source-access` meldet Code, der Quellen selbst zerlegt,
 zusammensetzt oder am Textanfang erkennt. Der Lauf ist Teil von
-`check:engine-source-structure`. Noch nicht umgestellte Stellen stehen dort je
-Bereich als Zahl, die nur sinken darf.
+`check:engine-source-structure` und umfasst Engine, KI, Server und Oberfläche.
+Ausnahmen gibt es nicht.
 
 ## Neue Auswahl
 

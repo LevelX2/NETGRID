@@ -1,5 +1,10 @@
 import { visibleBreakerEncounterQuote } from "@netgrid/engine";
-import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
+import {
+  type AiDecisionInput,
+  type LegalAction,
+  isBoundChoiceSource,
+  isChoiceSourceOf,
+} from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import {
   type EngineWindowResolution,
@@ -146,8 +151,12 @@ export function resolvePlanBoundRunnerPostBreakStealthLossChoice(
     continuation.createdAtStateVersion ===
       context.input.playerView.stateVersion &&
     choice.stateVersion === context.input.playerView.stateVersion &&
-    choice.source ===
-      `v1922.post_break_stealth_loss:${continuation.sourceMode}:${continuation.requiredLoss}:${continuation.breakerInstanceId}:${context.input.playerView.stateVersion}` &&
+    isBoundChoiceSource(choice.source, "v1922.post_break_stealth_loss", {
+      sourceMode: continuation.sourceMode,
+      requiredLoss: continuation.requiredLoss,
+      breakerId: continuation.breakerInstanceId,
+      stateVersion: context.input.playerView.stateVersion,
+    }) &&
     choice.kind === "select_cards" &&
     choice.visibility === "hidden_info_barrier" &&
     choice.minSelections === expectedSelections &&
@@ -196,7 +205,7 @@ export function resolvePlanBoundRunnerBrokenIceVirusCounterChoice(
   const choice = context.input.playerView.pendingChoice;
   if (
     context.input.side !== "runner" ||
-    !choice?.source.startsWith("broken_ice.virus_counter:")
+    !isChoiceSourceOf(choice?.source, "broken_ice.virus_counter")
   ) {
     return undefined;
   }
@@ -231,8 +240,9 @@ export function resolvePlanBoundRunnerBrokenIceVirusCounterChoice(
     choice,
   );
   const exactChoiceState =
-    choice.source ===
-      `broken_ice.virus_counter:${context.input.playerView.stateVersion}` &&
+    isBoundChoiceSource(choice.source, "broken_ice.virus_counter", {
+      stateVersion: context.input.playerView.stateVersion,
+    }) &&
     choice.choiceId ===
       `broken_ice_virus_counter_${context.input.playerView.stateVersion}`;
   const exactBinding =

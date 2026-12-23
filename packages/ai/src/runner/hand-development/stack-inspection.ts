@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, readChoiceBindings } from "@netgrid/shared";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { minimumCreditFloorForPersistentInstall } from "./runner-persistent-install-evaluation";
@@ -20,11 +21,11 @@ import type {
 
 export function isStackInspectionChoice(source: string): boolean {
   return (
-    (source.startsWith("p3_37.search_stack_to_grip:") &&
-      source.split(":")[3] === "hardware") ||
-    (source.startsWith("p3_37.look_top_stack_take_matching:") &&
-      source.split(":")[7] === "bottom") ||
-    source.startsWith("p3_37.look_top_stack_order_remainder:")
+    readChoiceBindings(source, "p3_37.search_stack_to_grip")?.filter ===
+      "hardware" ||
+    readChoiceBindings(source, "p3_37.look_top_stack_take_matching")
+      ?.remainder === "bottom" ||
+    isChoiceSourceOf(source, "p3_37.look_top_stack_order_remainder")
   );
 }
 
@@ -49,7 +50,7 @@ function facts(input: AiDecisionInput) {
   )
     throw Error("runner_stack_inspection_binding_invalid");
   const costPerTaken =
-    ordering || choice.source.startsWith("p3_37.search_stack_to_grip:")
+    ordering || isChoiceSourceOf(choice.source, "p3_37.search_stack_to_grip")
       ? 0
       : choice.cardSearchPresentation?.costPerTaken;
   if (
@@ -57,8 +58,9 @@ function facts(input: AiDecisionInput) {
     !Number.isSafeInteger(costPerTaken) ||
     costPerTaken < 0 ||
     (!ordering &&
-      !choice.source.startsWith("p3_37.search_stack_to_grip:") &&
-      Number(choice.source.split(":")[5]) !== costPerTaken)
+      !isChoiceSourceOf(choice.source, "p3_37.search_stack_to_grip") &&
+      readChoiceBindings(choice.source, "p3_37.look_top_stack_take_matching")
+        ?.costPerTaken !== costPerTaken)
   )
     throw Error("runner_stack_inspection_price_invalid");
   return { choice, action, ordering, costPerTaken };

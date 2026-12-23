@@ -1,5 +1,9 @@
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
-import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
+import {
+  readCompleteChoiceBindings,
+  type AiDecisionInput,
+  type VisibleCard,
+} from "@netgrid/shared";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import type { AiDeckStrategyProfile } from "../../deck-doctrine-strategy";
 import { rolesMatch } from "../../role-match";
@@ -22,13 +26,13 @@ export function runnerInstalledCardLiquidationChoiceSignal(
   ) {
     return undefined;
   }
-  const sourceMatch =
-    /^runner\.installed_resource_trash_for_credits:([^:]+):([0-9]+):([0-9]+)$/.exec(
-      choice.source,
-    );
-  const sourceResourceInstanceId = sourceMatch?.[1];
-  const gainCredits = Number(sourceMatch?.[2]);
-  const sourceStateVersion = Number(sourceMatch?.[3]);
+  const sourceBinding = readCompleteChoiceBindings(
+    choice.source,
+    "runner.installed_resource_trash_for_credits",
+  );
+  const sourceResourceInstanceId = sourceBinding?.sourceCardId;
+  const gainCredits = sourceBinding?.creditGain;
+  const sourceStateVersion = sourceBinding?.stateVersion;
   const rig = input.playerView.own.rig ?? [];
   const sourceResource = sourceResourceInstanceId
     ? rig.find(
@@ -67,8 +71,7 @@ export function runnerInstalledCardLiquidationChoiceSignal(
   if (
     !sourceResourceInstanceId ||
     !sourceResource?.definitionId ||
-    !Number.isInteger(gainCredits) ||
-    gainCredits <= 0 ||
+    !gainCredits ||
     sourceStateVersion !== input.playerView.stateVersion ||
     !action ||
     !candidate ||

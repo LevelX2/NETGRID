@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, readCompleteChoiceBindings } from "@netgrid/shared";
 import { visibleInstalledRoot } from "../../runtime/visible-server-cards";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 
@@ -18,12 +19,13 @@ import { runnerRunWindowCreditBudget } from "../../runtime/runner-fort-pass-toll
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 import { boundOwner } from "./run-window-choice-origin";
 
-const sourcePrefix = "corp.start_of_run_redirect.runner_spend_cap:";
-
 export function isRunnerRunSpendDeclaration(input: AiDecisionInput): boolean {
   return (
     input.side === "runner" &&
-    input.playerView.pendingChoice?.source.startsWith(sourcePrefix) === true
+    isChoiceSourceOf(
+      input.playerView.pendingChoice?.source,
+      "corp.start_of_run_redirect.runner_spend_cap",
+    ) === true
   );
 }
 
@@ -34,12 +36,12 @@ function currentSpendDeclaration(input: AiDecisionInput) {
     stateVersion,
     servers,
   } = input.playerView;
-  if (input.side !== "runner" || !choice?.source.startsWith(sourcePrefix))
-    return;
-  const [runId, sourceId, serverId, extra] = choice.source
-    .slice(sourcePrefix.length)
-    .split(":");
-  const server = servers.find((entry) => entry.id === serverId);
+  if (!choice || !isRunnerRunSpendDeclaration(input)) return;
+  const binding = readCompleteChoiceBindings(
+    choice.source,
+    "corp.start_of_run_redirect.runner_spend_cap",
+  );
+  const server = servers.find((entry) => entry.id === binding?.serverId);
   const action = exactCurrentChoiceAction(input, choice);
   const options = choice.options.map(({ id, value, metadata, selectable }) =>
     typeof value === "number" &&
@@ -54,12 +56,13 @@ function currentSpendDeclaration(input: AiDecisionInput) {
   if (
     !run ||
     run.phase !== "approach_ice" ||
-    String(run.runId) !== runId ||
-    run.attackedServerId !== serverId ||
+    !binding ||
+    run.runId !== binding.runId ||
+    run.attackedServerId !== binding.serverId ||
     !server ||
-    extra !== undefined ||
     ![...visibleInstalledRoot(server), ...server.ice].some(
-      (card) => card.instanceId === sourceId && card.known && card.rezzed,
+      (card) =>
+        card.instanceId === binding.sourceCardId && card.known && card.rezzed,
     ) ||
     !action ||
     action.costs.length !== 0 ||

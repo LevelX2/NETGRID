@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, isBoundChoiceSource } from "@netgrid/shared";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
@@ -16,7 +17,7 @@ export function corpOptionalStartDrawSignal(
   const choice = input.playerView.pendingChoice;
   if (
     input.side !== "corp" ||
-    !choice?.source.startsWith("scored_agenda.start_draw_choice:")
+    !isChoiceSourceOf(choice?.source, "scored_agenda.start_draw_choice")
   )
     return undefined;
   const action = exactCurrentChoiceAction(input, choice);
@@ -43,8 +44,10 @@ export function corpOptionalStartDrawSignal(
       ),
     ) ||
     quote.observedAtStateVersion !== input.playerView.stateVersion ||
-    choice.source !==
-      `scored_agenda.start_draw_choice:${quote.sourceCardInstanceId}:${quote.observedAtStateVersion}` ||
+    !isBoundChoiceSource(choice.source, "scored_agenda.start_draw_choice", {
+      sourceCardId: quote.sourceCardInstanceId,
+      stateVersion: quote.observedAtStateVersion,
+    }) ||
     !Number.isSafeInteger(quote.additionalDrawCount) ||
     quote.additionalDrawCount <= 0 ||
     ![quote.committedDrawCount, quote.mandatoryDrawCount].every(

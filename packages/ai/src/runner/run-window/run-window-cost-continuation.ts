@@ -3,6 +3,8 @@ import {
   isTraceId,
   type AiDecisionInput,
   type LegalAction,
+  isBoundChoiceSource,
+  isChoiceSourceOf,
 } from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { PlanSchedulerResult } from "../../plans/plan-scheduler";
@@ -229,7 +231,9 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
       trace?.phase === "runner_bid" &&
       ruleChoice?.side === "runner" &&
       ruleChoice.kind === "bid_amount" &&
-      ruleChoice.source === `trace:${trace.traceId}` &&
+      isBoundChoiceSource(ruleChoice.source, "trace", {
+        traceId: trace.traceId,
+      }) &&
       ruleChoice.stateVersion === input.playerView.stateVersion &&
       result.origin.rootPlanInstanceId === "rules" &&
       result.origin.leafPlanInstanceId === "rules.window_resolution" &&
@@ -380,7 +384,7 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
       run !== undefined &&
       trace !== undefined &&
       trace.sourceRunId === run.runId &&
-      choice.source === `trace:${trace.traceId}` &&
+      isBoundChoiceSource(choice.source, "trace", { traceId: trace.traceId }) &&
       choice.stateVersion === input.playerView.stateVersion &&
       selectedAction?.side === "runner" &&
       selectedAction.type === "resolve_choice" &&
@@ -644,8 +648,9 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
       : undefined;
   const selectedPaidPrevention =
     selectedAction?.type === "resolve_choice" &&
-    input.playerView.pendingChoice?.source.startsWith(
-      "v120.event_modification.trash_targets:",
+    isChoiceSourceOf(
+      input.playerView.pendingChoice?.source,
+      "v120.event_modification.trash_targets",
     ) &&
     paidPrevention?.actionId === selectedAction.actionId &&
     paidPrevention.stateVersion === input.playerView.stateVersion &&

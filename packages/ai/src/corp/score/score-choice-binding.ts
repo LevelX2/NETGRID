@@ -1,5 +1,9 @@
 import { selectedPaidAdvancementOption } from "./score-paid-advancement-choice";
-import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
+import {
+  type AiDecisionInput,
+  type LegalAction,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import type { HandState } from "../hand-management/hand-management-plan-module";
 import { decisionEventHistory } from "../../decision-event-history";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
@@ -23,10 +27,12 @@ export function selectedCorpScoredAgendaStartDrawChoiceOptionId(
   selectableOptions: PendingChoiceOptions,
   currentPortfolio?: ResidentPlanPortfolio,
 ): string {
-  const sourceMatch =
-    /^scored_agenda\.start_draw_choice:([^:]+):([0-9]+)$/.exec(choice.source);
-  const sourceCardId = sourceMatch?.[1];
-  const sourceStateVersion = Number(sourceMatch?.[2]);
+  const sourceBinding = readCompleteChoiceBindings(
+    choice.source,
+    "scored_agenda.start_draw_choice",
+  );
+  const sourceCardId = sourceBinding?.sourceCardId;
+  const sourceStateVersion = sourceBinding?.stateVersion;
   const sourceCard = sourceCardId
     ? input.playerView.own.scoreArea.find(
         (card) =>
@@ -225,13 +231,13 @@ export function selectedCorpScoredAgendaSubtypeRevealOptionIds(
   selectableOptions: PendingChoiceOptions,
   currentPortfolio?: ResidentPlanPortfolio,
 ): string[] {
-  const sourceMatch =
-    /^scored_agenda\.subtype_reveal:([^:]+):(code_gate|wall):([0-9]+):([0-9]+)$/.exec(
-      choice.source,
-    );
-  const sourceAgendaId = sourceMatch?.[1];
-  const creditPer = Number(sourceMatch?.[3]);
-  const sourceStateVersion = Number(sourceMatch?.[4]);
+  const sourceBinding = readCompleteChoiceBindings(
+    choice.source,
+    "scored_agenda.subtype_reveal",
+  );
+  const sourceAgendaId = sourceBinding?.sourceCardId;
+  const creditPer = sourceBinding?.creditPerCountedIce;
+  const sourceStateVersion = sourceBinding?.stateVersion;
   const portfolio = currentPortfolio ?? residentPlanPortfolioSnapshot(input);
   const executor = portfolio?.instances.find(
     (instance) =>
@@ -278,7 +284,7 @@ export function selectedCorpScoredAgendaSubtypeRevealOptionIds(
   const exactContinuation =
     input.side === "corp" &&
     sourceAgenda !== undefined &&
-    Number.isSafeInteger(creditPer) &&
+    creditPer !== undefined &&
     creditPer > 0 &&
     sourceStateVersion === input.playerView.stateVersion &&
     portfolio !== undefined &&
@@ -348,12 +354,12 @@ export function selectedCorpScoredAgendaIceMarkOptionId(
   selectableOptions: PendingChoiceOptions,
   currentPortfolio?: ResidentPlanPortfolio,
 ): string[] {
-  const sourceMatch =
-    /^card_implementation_primitive\.select_rezzed_ice_mark_modifier:([^:\s]+):([0-9]+)$/.exec(
-      choice.source,
-    );
-  const sourceAgendaId = sourceMatch?.[1];
-  const sourceStateVersion = Number(sourceMatch?.[2]);
+  const sourceBinding = readCompleteChoiceBindings(
+    choice.source,
+    "card_implementation_primitive.select_rezzed_ice_mark_modifier",
+  );
+  const sourceAgendaId = sourceBinding?.sourceCardId;
+  const sourceStateVersion = sourceBinding?.stateVersion;
   const portfolio = currentPortfolio ?? residentPlanPortfolioSnapshot(input);
   const executor = portfolio?.instances.find(
     (instance) =>
@@ -469,12 +475,12 @@ export function selectedCorpScoredAgendaFreeRezOptionId(
   selectableOptions: PendingChoiceOptions,
   currentPortfolio?: ResidentPlanPortfolio,
 ): string[] {
-  const sourceMatch =
-    /^card_implementation\.scored_agenda_free_rez:([^:\s]+):([0-9]+)$/.exec(
-      choice.source,
-    );
-  const sourceAgendaId = sourceMatch?.[1];
-  const sourceStateVersion = Number(sourceMatch?.[2]);
+  const sourceBinding = readCompleteChoiceBindings(
+    choice.source,
+    "card_implementation.scored_agenda_free_rez",
+  );
+  const sourceAgendaId = sourceBinding?.sourceCardId;
+  const sourceStateVersion = sourceBinding?.stateVersion;
   const portfolio = currentPortfolio ?? residentPlanPortfolioSnapshot(input);
   const executor = portfolio?.instances.find(
     (instance) =>

@@ -1,4 +1,4 @@
-import { isRemoteServerId } from "@netgrid/shared";
+import { isRemoteServerId, isChoiceSourceOf } from "@netgrid/shared";
 import type { AiDecision, AiDecisionInput, LegalAction } from "@netgrid/shared";
 import {
   applyAction,
@@ -510,8 +510,9 @@ function discardChoiceExpectationMatches(
       : [],
   );
   const selectedOptionsAreRetained =
-    choice?.source.startsWith(
-      "runner.successful_hq_run_corp_pay_to_retain_hq:",
+    isChoiceSourceOf(
+      choice?.source,
+      "runner.successful_hq_run_corp_pay_to_retain_hq",
     ) === true;
   if (
     !choice ||

@@ -1,3 +1,4 @@
+import { isBoundChoiceSource } from "@netgrid/shared";
 import { traceCorpBaseStrength, traceRulesDefinition } from "@netgrid/engine";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 
@@ -175,7 +176,7 @@ function currentTerminalRunLockBid(
     quote.amount > view.own.credits ||
     choice?.choiceId !== quote.choiceId ||
     choice.stateVersion !== quote.stateVersion ||
-    choice.source !== `trace:${trace.traceId}` ||
+    !isBoundChoiceSource(choice.source, "trace", { traceId: trace.traceId }) ||
     !choice.options.some(
       (option) =>
         option.id === quote.optionId &&

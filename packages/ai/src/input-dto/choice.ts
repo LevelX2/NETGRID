@@ -1,5 +1,10 @@
 import { sanitizeCorpIceHostAndMoveOption } from "./corp-ice-host-and-move-option";
-import { ACCESSED_ICE_INSTALLATION } from "@netgrid/shared";
+import {
+  ACCESSED_ICE_INSTALLATION,
+  isChoiceSourceOf,
+  isBoundChoiceSource,
+  readCompleteChoiceBindings,
+} from "@netgrid/shared";
 import { sanitizeCounterSabotageOption } from "./counter-sabotage-choice";
 import { sanitizeCorpIceTrashResponseMetadata } from "./installed-ice-trash-protection";
 import { sanitizePaidBreakCountertraceChoiceQuote } from "./paid-break-countertrace-choice";
@@ -145,7 +150,7 @@ export function sanitizeVisibleChoiceRequest(
     playerViewSide === "corp" &&
     choice.side === "corp" &&
     choice.stateVersion === playerViewStateVersion &&
-    /^trace:\d+:corp_payment$/.test(choice.source) &&
+    readCompleteChoiceBindings(choice.source, "trace")?.corpPayment &&
     candidatePayment &&
     Number.isSafeInteger(candidatePayment.bid) &&
     Number.isSafeInteger(candidatePayment.minimumSpecializedAmount) &&
@@ -283,7 +288,7 @@ export function sanitizeVisibleChoiceRequest(
       if (
         playerViewSide === "runner" &&
         choice.side === "runner" &&
-        choice.source.startsWith("runner.delayed_install_destination:") &&
+        isChoiceSourceOf(choice.source, "runner.delayed_install_destination") &&
         option.metadata?.delayedInstallSubtype !== undefined
       ) {
         const { delayedInstallSubtype, targetDefinitionId } = option.metadata;
@@ -323,7 +328,7 @@ export function sanitizeVisibleChoiceRequest(
           corpPaidRunDeclineOutcome: declineOutcome,
         };
       if (
-        choice.source.startsWith("runner_license.free_hardware:") &&
+        isChoiceSourceOf(choice.source, "runner_license.free_hardware") &&
         playerViewSide === "runner" &&
         choice.side === "runner" &&
         option.id !== "decline"
@@ -442,7 +447,9 @@ export function sanitizeVisibleChoiceRequest(
         choice.kind === "select_cards" &&
         choice.visibility === "hidden_info_barrier" &&
         choice.stateVersion === playerViewStateVersion &&
-        choice.source === "runner_start.order:" + playerViewStateVersion &&
+        isBoundChoiceSource(choice.source, "runner_start.order", {
+          stateVersion: playerViewStateVersion,
+        }) &&
         typeof value === "string" &&
         option.id === "source_" + value &&
         isNonNegativeSafeInteger(runnerStartDelayedAgendaPoints)
@@ -713,7 +720,12 @@ export function sanitizeVisibleChoiceRequest(
         metadata = { ...metadata, targetDefinitionId: definitionId };
       }
       if (
-        (choice.source.startsWith("corp.damage_control.") ||
+        (isChoiceSourceOf(
+          choice.source,
+          "corp.damage_control.choose_virus",
+          "corp.damage_control.prevent_ice_trash",
+          "corp.damage_control.remove_publicity",
+        ) ||
           choice.source === "corp.install_hq_in_sequence") &&
         playerViewSide === choice.side &&
         choice.stateVersion === playerViewStateVersion

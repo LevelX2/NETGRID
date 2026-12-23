@@ -1,3 +1,4 @@
+import { isChoiceSourceOf, isBoundChoiceSource } from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { discardOptionInstanceId } from "./discard-choice-option";
@@ -7,12 +8,13 @@ import {
   unresolvedChoiceFailure,
 } from "./plan-bound-choice-contract";
 
-const HQ_RETAIN_PREFIX = "runner.successful_hq_run_corp_pay_to_retain_hq:";
-
 export function isCorpHqRetainPaymentChoice(input: AiDecisionInput): boolean {
   return (
     input.side === "corp" &&
-    input.playerView.pendingChoice?.source.startsWith(HQ_RETAIN_PREFIX) === true
+    isChoiceSourceOf(
+      input.playerView.pendingChoice?.source,
+      "runner.successful_hq_run_corp_pay_to_retain_hq",
+    ) === true
   );
 }
 
@@ -38,8 +40,11 @@ export function currentCorpHqRetainPaymentFacts(
     !isCorpHqRetainPaymentChoice(input) ||
     !choice ||
     !sourceCardId ||
-    choice.source !==
-      `${HQ_RETAIN_PREFIX}${sourceCardId}:${choice.stateVersion}` ||
+    !isBoundChoiceSource(
+      choice.source,
+      "runner.successful_hq_run_corp_pay_to_retain_hq",
+      { sourceCardId, stateVersion: choice.stateVersion },
+    ) ||
     choice.visibility !== "hidden_info_barrier" ||
     choice.kind !== "select_cards" ||
     choice.minSelections !== 0 ||

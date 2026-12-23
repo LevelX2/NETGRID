@@ -1,4 +1,8 @@
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  isChoiceSourceOf,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { compactCampaignId } from "../../plans/compact-plan-identity";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -133,13 +137,17 @@ export function negotiatedPunishChoiceSignals(
   const rule = negotiatedRule(f.definitionId)!;
   let multi: string[] | undefined;
   let option: string | undefined;
-  if (f.choice.source.endsWith(".amount")) {
+  if (
+    isChoiceSourceOf(f.choice.source, "card_effect.negotiated_exchange.amount")
+  ) {
     const amount =
       target && target.amount <= input.playerView.own.credits
         ? target.amount
         : 0;
     option = f.choice.options.find((item) => item.value === amount)?.id;
-  } else if (f.choice.source.endsWith(".targets")) {
+  } else if (
+    isChoiceSourceOf(f.choice.source, "card_effect.negotiated_exchange.targets")
+  ) {
     const selected = f.choice.options.find(
       (item) =>
         item.card?.known && item.card.instanceId === target?.card.instanceId,

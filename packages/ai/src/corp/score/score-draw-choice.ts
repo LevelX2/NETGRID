@@ -2,10 +2,11 @@ import {
   canonicalCapabilityId,
   planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
-import type {
-  AiDecisionInput,
-  LegalAction,
-  CorpDrawCountFacts,
+import {
+  readCompleteChoiceBindings,
+  type AiDecisionInput,
+  type LegalAction,
+  type CorpDrawCountFacts,
 } from "@netgrid/shared";
 import { validateCorpScoreDrawQuote } from "../../actions/corp-score-draw-quote";
 import { validateCorpDrawChoiceQuote } from "../../actions/corp-draw-choice-quote";
@@ -107,11 +108,12 @@ export function selectedCorpScoreDrawOption(
   options: PendingChoiceOptions,
   currentPortfolio?: ResidentPlanPortfolio,
 ): string[] {
-  const match = /^scored_agenda\.score_draw:([^:]+):([0-9]+)$/.exec(
+  const sourceBinding = readCompleteChoiceBindings(
     choice.source,
+    "scored_agenda.score_draw",
   );
-  const sourceId = match?.[1],
-    version = Number(match?.[2]);
+  const sourceId = sourceBinding?.sourceCardId,
+    version = sourceBinding?.stateVersion;
   const source = input.playerView.own.scoreArea.find(
     (card) =>
       card.instanceId === sourceId && card.known && card.type === "agenda",

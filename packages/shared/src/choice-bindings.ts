@@ -616,6 +616,18 @@ export type ReadChoiceBindings<K extends ChoiceBindingKey> = K extends unknown
     }
   : never;
 
+/** Bindings to compare with: a required one may turn out to be missing. */
+export type ExpectedChoiceBindings<K extends ChoiceBindingKey> =
+  K extends unknown
+    ? {
+        readonly [N in Exclude<keyof Layouts[K], OptionalNames<Layouts[K]>>]:
+          FieldValue<Layouts[K][N]> | undefined;
+      } & {
+        readonly [N in OptionalNames<Layouts[K]>]?:
+          FieldValue<Layouts[K][N]> | undefined;
+      }
+    : never;
+
 const layouts: Readonly<Record<string, Layout>> = CHOICE_BINDING_LAYOUTS;
 
 function hasLayout(key: string): key is ChoiceBindingKey {
@@ -632,7 +644,16 @@ export function bindChoiceSource<K extends ChoiceBindingKey>(
   key: K,
   bindings: ChoiceBindings<K>,
 ): ChoiceSource {
-  const values: Readonly<Record<string, unknown>> = bindings;
+  const written = write(key, bindings);
+  if (written.invalid !== undefined)
+    throw new Error(`choice_binding_invalid:${key}:${written.invalid}`);
+  return written.source as ChoiceSource;
+}
+
+function write(
+  key: ChoiceBindingKey,
+  values: Readonly<Record<string, unknown>>,
+): { source: string; invalid?: string } {
   const tokens: string[] = [];
   let written = 0;
   for (const [name, field] of Object.entries(layouts[key]!)) {
@@ -644,11 +665,24 @@ export function bindChoiceSource<K extends ChoiceBindingKey>(
     }
     const token = value === undefined ? "" : field.encode(value);
     if (token.includes(":") || field.decode(token) === undefined)
-      throw new Error(`choice_binding_invalid:${key}:${name}`);
+      return { source: "", invalid: name };
     tokens.push(token);
     written = tokens.length;
   }
-  return [key, ...tokens.slice(0, written)].join(":") as ChoiceSource;
+  return { source: [key, ...tokens.slice(0, written)].join(":") };
+}
+
+/**
+ * Whether a source is exactly this kind with exactly these bindings. A binding
+ * that is missing or could never be written matches no source.
+ */
+export function isBoundChoiceSource<K extends ChoiceBindingKey>(
+  source: string | undefined,
+  key: K,
+  bindings: ExpectedChoiceBindings<K>,
+): source is ChoiceSource {
+  const { source: expected, invalid } = write(key, bindings);
+  return invalid === undefined && source === expected;
 }
 
 function layoutOf(
