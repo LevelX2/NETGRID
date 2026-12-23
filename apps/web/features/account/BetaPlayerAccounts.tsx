@@ -39,6 +39,7 @@ const areas = [
   "lobby",
   "ai",
   "human",
+  "watching",
 ] as const;
 type Area = (typeof areas)[number];
 function isArea(area: unknown): area is Area {
