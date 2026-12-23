@@ -20,6 +20,12 @@ Turn off **Allow registration without an email address** to make a verified addr
 
 The switch needs [email delivery](#set-up-email-delivery). While it is on, players can still add an address later under **Security**.
 
+### Publish a legal notice and privacy policy
+
+Anyone who runs a public server may have to name themselves and explain which data the server stores. Enter the texts in **Server controls** under **Legal notice and privacy**. They appear on the sign-in page, in the waiting room and in the options. The privacy policy has separate fields for German, English and French. Players see their own language, or another available one. Without a text there is no link. Start a line with `## ` for a heading.
+
+The repository has [templates in all three languages](https://github.com/LevelX2/NETGRID/blob/main/docs/runbooks/datenschutz-vorlage.md). Adapt them to your server and local law. They are not legal advice.
+
 ### Set up email delivery
 
 On Debian or Ubuntu, `sudo netgrid setup` asks for a mail server, port, sender address and, if needed, a username and password. Leave the first question blank to run without email. Administrators then reset forgotten passwords. The settings are stored in `/etc/netgrid-server/mail.env`. To add them later, stop `netgrid-package-server.service` and run the setup again. After editing the file, restart that service.

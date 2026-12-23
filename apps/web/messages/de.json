@@ -1,5 +1,34 @@
 {
+  "About": {
+    "link": "Über NETGRID",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "close": "Schließen",
+    "intro": "NETGRID ist ein inoffizielles, nicht kommerzielles Fanprojekt.",
+    "basis": "Es basiert auf Netrunner von Richard Garfield, 1996 bei Wizards of the Coast erschienen und in der Welt von Cyberpunk 2020 (R. Talsorian Games) angesiedelt.",
+    "rights": "Es besteht keine Verbindung zu diesen Unternehmen. Namen, Marken und Kartentexte gehören den jeweiligen Rechteinhabern.",
+    "sets": "Kartensets",
+    "setOriginal": "Originalset, Proteus und Classic: Wizards of the Coast",
+    "setSilent": "Zwei Zusatzkarten in Classic: aus „Silent Impact“, veröffentlicht von NROHub",
+    "setChrysalid": "Chrysalid Matrix: Skipper Pickle, 1998–2003",
+    "setPatterns": "Repeat Intrusion Patterns: R. G. Flack, 1999",
+    "setMaintenance": "Maintenance Window: LevelX2, eigens für NETGRID entworfen",
+    "project": "Projekt",
+    "initiator": "Initiiert von LevelX2 und mit KI-Werkzeugen entwickelt.",
+    "source": "Quellcode auf GitHub"
+  },
   "BetaAdministration": {
+    "legalPages": {
+      "title": "Impressum und Datenschutz",
+      "help": "Diese Texte stehen für alle sichtbar auf der Anmeldeseite, der Warteseite und in den Optionen. Spieler sehen die Datenschutzerklärung in ihrer Sprache. Fehlt sie dort, erscheint eine andere vorhandene Fassung. Ohne Text gibt es keinen Link. Eine Zeile, die mit ## beginnt, wird zur Überschrift.",
+      "imprint": "Impressum",
+      "privacyDe": "Datenschutzerklärung (Deutsch)",
+      "privacyEn": "Datenschutzerklärung (Englisch)",
+      "privacyFr": "Datenschutzerklärung (Französisch)",
+      "save": "Texte veröffentlichen",
+      "saving": "Wird veröffentlicht …",
+      "draft": "Es gibt nicht veröffentlichte Änderungen."
+    },
     "releaseChannel": {
       "title": "Kennzeichnung in der Kopfzeile",
       "label": "Angezeigter Stand",

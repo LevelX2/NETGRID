@@ -21,6 +21,8 @@ import {
   Volume2,
   ZoomIn,
 } from "lucide-react";
+import type { LegalPages } from "../account/account-client";
+import { AboutLinks } from "../app-shell/AboutLinks";
 import { PreferenceStorageNotice } from "./PreferenceStorageNotice";
 import { Switch } from "./Switch";
 import { useRef, useState } from "react";
@@ -109,6 +111,7 @@ export function OptionsPanel({
   cuePosition,
   aiPacingMode,
   modal = false,
+  legalPages,
   matchView,
   onActionCueAutoDismissMs,
   onActionCueDisplayMode,
@@ -188,6 +191,7 @@ export function OptionsPanel({
   cuePosition: CuePositionPreference;
   aiPacingMode: AiPacingMode;
   modal?: boolean;
+  legalPages?: LegalPages | undefined;
   matchView?: Pick<PlayerView, "traceRulesProfile">;
   onActionCueAutoDismissMs(value: CueAutoDismissMs): void;
   onActionCueDisplayMode(value: CueDisplayMode): void;
@@ -597,6 +601,7 @@ export function OptionsPanel({
           </>
         )}
       </div>
+      <AboutLinks legalPages={legalPages} />
     </section>
   );
 }

@@ -813,6 +813,52 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
     }
   });
 
+  it("publishes the operator's legal texts signed out and only as an administrator", async () => {
+    const f = await fixture();
+    try {
+      const shown = async () =>
+        (await (await fetch(f.base + "/api/account/access-policy")).json())
+          .legalPages;
+      const save = async (texts: object, actor = f.admin) =>
+        (
+          await f.call("/api/account/beta/admin", actor, {
+            action: "setLegalPages",
+            ...texts,
+          })
+        ).status;
+      const empty = {
+        imprint: "",
+        privacyDe: "",
+        privacyEn: "",
+        privacyFr: "",
+      };
+      const texts = {
+        ...empty,
+        imprint: "Rin Beispiel",
+        privacyDe: "## Zweck\nSpielen",
+        privacyFr: "## But\nJouer",
+      };
+      const { privacyEn: _, ...incomplete } = texts;
+      expect(await shown()).toEqual(empty);
+      expect(await save(texts, f.profiles[0]!)).toBe(403);
+      expect(await save(incomplete)).toBe(409);
+      expect(await save({ ...texts, imprint: "x".repeat(4_001) })).toBe(409);
+      expect(await shown()).toEqual(empty);
+      expect(
+        await save({
+          ...texts,
+          imprint: " Rin Beispiel\n",
+          privacyDe: "## Zweck\r\nSpielen",
+        }),
+      ).toBe(200);
+      expect(await shown()).toEqual(texts);
+      expect(await save(empty)).toBe(200);
+      expect(await shown()).toEqual(empty);
+    } finally {
+      await f.handle.close();
+    }
+  });
+
   it("does not offer the synchronous simulation on the internet server", async () => {
     const f = await fixture();
     try {

@@ -1,5 +1,9 @@
 import type { ReleaseChannel } from "@netgrid/shared";
-import { accountRequest, type AccountFetch } from "./account-client";
+import {
+  accountRequest,
+  type AccountFetch,
+  type LegalPages,
+} from "./account-client";
 
 export type BetaAnnouncement = {
   announcement: string | null;
@@ -69,6 +73,7 @@ export type BetaAdminSnapshot = {
     detected: ReleaseChannel | null;
     override: ReleaseChannel | null;
   };
+  legalPages: LegalPages;
   accounts: BetaAdminRow[];
   totals: {
     registered: number;
@@ -102,6 +107,7 @@ export type BetaAnnouncementChange = {
 export type BetaAdminAction =
   | BetaAnnouncementChange
   | { action: "setReleaseChannel"; channel: ReleaseChannel | null }
+  | ({ action: "setLegalPages" } & LegalPages)
   | { action: "configure"; settings: Partial<BetaCapacitySettings> }
   | {
       action: "updateAccount";
