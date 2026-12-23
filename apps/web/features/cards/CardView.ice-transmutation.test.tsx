@@ -1,11 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
-import type { VisibleCard } from "@netgrid/shared";
+import type { DisplayVisibleCard } from "./card-view-model";
 import messages from "../../messages/de.json";
 import { CardView } from "./CardView";
 
-const ice: VisibleCard = {
+const ice: DisplayVisibleCard = {
   instanceId: "ice",
   definitionId: 459,
   title: "Haunting Inquisition",
@@ -17,7 +17,7 @@ const ice: VisibleCard = {
   strengthModifier: 1,
 };
 
-function renderIce(card: VisibleCard, forceCardBack?: "corp") {
+function renderIce(card: DisplayVisibleCard, forceCardBack?: "corp") {
   return renderToStaticMarkup(
     <IntlProvider locale="de" messages={messages} timeZone="UTC">
       <CardView
@@ -29,7 +29,7 @@ function renderIce(card: VisibleCard, forceCardBack?: "corp") {
   );
 }
 
-function markedIce(amount: number): VisibleCard {
+function markedIce(amount: number): DisplayVisibleCard {
   return {
     ...ice,
     counterDisplays: [
