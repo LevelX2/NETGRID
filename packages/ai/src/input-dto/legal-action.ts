@@ -285,12 +285,13 @@ export function sanitizeAction(
           runnerInitialPoolInstallQuote: initialPoolInstall.complete
             ? {
                 ...initialPoolInstall,
+                options: payload,
                 after: sanitizeRunnerRunContinuationBoard(
                   initialPoolInstall.after,
                   initialPoolInstall.stateVersion,
                 ),
               }
-            : initialPoolInstall,
+            : { ...initialPoolInstall, options: payload },
         }
       : {}),
     ...(preEncounterInstall

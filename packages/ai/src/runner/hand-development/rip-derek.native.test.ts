@@ -241,6 +241,9 @@ it("copies only positive quote data into the AI input DTO", () => {
   const dto = buildAiDecisionInputDto(input);
   expect(JSON.stringify(dto)).not.toContain("privateOpponentHand");
   expect(JSON.stringify(dto)).not.toContain("privateLabel");
+  const boundInstall = dto.legalActions.find((a) => a.runnerInitialPoolInstallQuote);
+  expect(boundInstall?.runnerInitialPoolInstallQuote?.options).toEqual(boundInstall?.payload);
+  expect(() => buildAiDecisionInputDto({ ...input, legalActions: dto.legalActions })).not.toThrow();
   expect(
     dto.legalActions.find((a) => a.actionId === install.actionId)?.payload
       ?.runnerTrashCostReductionQuoteJson,
