@@ -297,7 +297,20 @@ for (const [locale, messages, width] of [
       await expect(trigger).toHaveAttribute("aria-expanded", "false");
       await trigger.click();
       await expect(panel).toBeVisible();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true");
+      const triggerBox = (await trigger.boundingBox())!;
+      const panelBox = (await panel.boundingBox())!;
+      expect(panelBox.y).toBeGreaterThanOrEqual(
+        triggerBox.y + triggerBox.height,
+      );
+      expect(panelBox.x).toBeGreaterThanOrEqual(0);
+      expect(panelBox.x + panelBox.width).toBeLessThanOrEqual(width);
       expect(new Set(connectionIds).size).toBe(1);
+      await trigger.click();
+      await expect(panel).not.toBeVisible();
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await trigger.click();
+      await expect(panel).toBeVisible();
       await page.keyboard.press("Escape");
       await expect(panel).not.toBeVisible();
 
