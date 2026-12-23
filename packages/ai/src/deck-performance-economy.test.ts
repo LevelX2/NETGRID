@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { createGame } from "@netgrid/engine";
 import type {
+  ChoiceSource,
   GameEvent,
   GameState,
   LegalAction,
@@ -19,7 +20,7 @@ function measure(
   publicPayload: PublicEventPayload,
   options: {
     nextTurn?: boolean;
-    choice?: { id: number; source: string };
+    choice?: { id: number; source: ChoiceSource };
     payload?: LegalAction["payload"];
     badBinding?: boolean;
   } = {},
@@ -212,7 +213,7 @@ it("records the scored-agenda bonus on resolution only and rejects a disconnecte
   const payment = {
     choice: {
       id: 412,
-      source: "scored_agenda.subtype_reveal:fixture:code_gate:1:0",
+      source: "scored_agenda.subtype_reveal:fixture:code_gate:1:0" as const,
     },
     payload: { agendaAbility: "scored_subtype_reveal", gainedCredits: 5 },
   };
@@ -242,7 +243,7 @@ it("records the scored-agenda bonus on resolution only and rejects a disconnecte
   ).toThrow("performance_agenda_source");
 });
 it("uses the bound sale receipt without treating the alternate reserve install as an income action", () => {
-  const choice = { id: 1238, source: "runner_start.reserve_trade" };
+  const choice = { id: 1238, source: "runner_start.reserve_trade" as const };
   const g = measure(
     "runner",
     "resolve_choice",
