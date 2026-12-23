@@ -54,7 +54,7 @@ Check **Options → Cards → Preferred image source**. Select **Personal import
 
 ### Why can I see a result but no replay?
 
-Statistics can outlive the recorded steps. Look for **View replay** on the completed game. To keep another game available through routine cleanup, see [Keep a game for later](AI-and-replays.md#keep-a-game-for-later).
+[Private games](Your-first-game.md#invite-a-friend) have no public replay. For public games, statistics can outlive the recorded steps. Look for **View replay** on the completed game. To keep another game available through routine cleanup, see [Keep a game for later](AI-and-replays.md#keep-a-game-for-later).
 
 ### Why can’t I select a new release on the server?
 
