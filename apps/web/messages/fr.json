@@ -196,7 +196,8 @@
       "deck_editor": "Éditeur de decks",
       "lobby": "Salon",
       "ai": "Partie IA",
-      "human": "Partie entre joueurs"
+      "human": "Partie entre joueurs",
+      "watching": "Regarde une partie"
     },
     "actions": {
       "release": "Libérer la place",
@@ -677,6 +678,8 @@
     "anonymousGuest": "Invité",
     "self": "Vous",
     "onlinePlayers": "En ligne",
+    "watchingYou": "Regarde votre partie",
+    "spectators": "{count, plural, one {# personne regarde votre partie} other {# personnes regardent votre partie}}",
     "noPlayers": "Aucun joueur en ligne.",
     "activity": "Activité du serveur",
     "noEvents": "Aucun événement pour le moment.",
@@ -684,7 +687,8 @@
     "status": {
       "online": "En ligne",
       "waiting": "En attente d’un adversaire",
-      "playing": "En partie"
+      "playing": "En partie",
+      "watching": "Regarde une partie"
     },
     "events": {
       "join": "{names} se connecte.",
@@ -3459,7 +3463,7 @@
     "ended": "La partie est terminée.",
     "handCount": "Main : {count} sur {limit}",
     "openReplay": "Voir le replay",
-    "closedHands": "Vous voyez ce que voient les deux joueurs. Les mains et les cartes face cachée restent secrètes.",
+    "closedHands": "Vous voyez ce que voient les deux joueurs. Les mains et les cartes face cachée restent secrètes. Les joueurs voient que vous regardez.",
     "openHands": "IA contre IA : vous voyez la main du camp sélectionné."
   },
   "Chronicle": {

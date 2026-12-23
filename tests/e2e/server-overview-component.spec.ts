@@ -22,7 +22,7 @@ const fixture = build({
       const [games,setGames]=useState(true);
       const [a,A]=useState(null), [b,B]=useState(null);
       return <><header className="topbar"><h1>NETGRID</h1>
-        <ServerOverview playersTarget={games?a:null} historyTarget={games?b:null}/>
+        <ServerOverview matchId={window.fixture.matchId} playersTarget={games?a:null} historyTarget={games?b:null}/>
       </header><nav className="entryTabs">
         <button id="games" onClick={()=>setGames(true)}>Spiele</button>
         <button id="catalog" onClick={()=>setGames(false)}>Katalog</button>
@@ -238,3 +238,97 @@ test("recovers a failed detail request without requiring a changed version", asy
   expect(details).toBe(2);
   await expect(page.getByRole("status")).toHaveCount(0);
 });
+
+for (const locale of ["de", "en", "fr"] as const) {
+  test(`marks the spectators of the match on screen in ${locale}`, async ({
+    page,
+  }) => {
+    const origin = "https://netgrid-overview.test";
+    const t = locales[locale].ServerOverview;
+    let watched = true;
+    let version = 1;
+    await page.clock.install();
+    await page.setViewportSize({ width: 900, height: 700 });
+    await page.route(origin + "/**", async (route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname === "/")
+        return route.fulfill({
+          contentType: "text/html",
+          body: `<!doctype html><html data-netgrid-server-origin="${origin}"><body><main></main></body></html>`,
+        });
+      if (url.pathname !== "/api/server/overview") return route.abort();
+      const summary = {
+        serverTime: Date.now(),
+        playerCount: 4,
+        announcement: null,
+        versions: {
+          epoch: "spectators",
+          players: version,
+          history: 1,
+          announcement: 0,
+        },
+        // The second match of the reader is not on screen.
+        ...(watched ? { spectatorCounts: { shown: 1, other: 1 } } : {}),
+      };
+      return route.fulfill({
+        json:
+          url.searchParams.get("view") === "summary"
+            ? summary
+            : {
+                ...summary,
+                selfIndex: 0,
+                spectators: watched ? { shown: [2], other: [3] } : {},
+                players: [
+                  { displayName: "Ada", guest: false, status: "playing" },
+                  { displayName: "Bo", guest: false, status: "online" },
+                  ...["Axel", "Mia"].map((displayName) => ({
+                    displayName,
+                    guest: false,
+                    status: watched ? "watching" : "online",
+                  })),
+                ],
+                history: { mode: "replace", events: [], hasOlder: false },
+              },
+      });
+    });
+    await page.goto(origin);
+    await page.addStyleTag({ content: css });
+    await page.addScriptTag({
+      content:
+        "window.fixture=" +
+        JSON.stringify({
+          locale,
+          matchId: "shown",
+          messages: {
+            ServerOverview: t,
+            Board: locales[locale].Board,
+          },
+        }) +
+        ";" +
+        (await fixture).outputFiles[0]!.text,
+    });
+    await page.locator("#catalog").click();
+    const toggle = page.locator(".serverOverviewToggle");
+    const eye = toggle.locator(".serverOverviewSpectators");
+    await expect(eye).toHaveAttribute("title", /1/);
+    await toggle.click();
+    const group = (status: string) =>
+      page.locator(`.serverOverviewGroup[data-status="${status}"]`);
+    await expect(group("watchingYou")).toContainText(t.watchingYou);
+    await expect(group("watchingYou").getByRole("listitem")).toHaveText([
+      "Axel",
+    ]);
+    await expect(group("watchingYou").locator(".serverOverviewEye")).toHaveCount(
+      1,
+    );
+    await expect(group("watching")).toContainText(t.status.watching);
+    await expect(group("watching").getByRole("listitem")).toHaveText(["Mia"]);
+    await expect(group("watching").locator(".serverOverviewEye")).toHaveCount(0);
+    watched = false;
+    version++;
+    await page.clock.fastForward(8_100);
+    await expect(eye).toHaveCount(0);
+    await expect(group("watchingYou")).toHaveCount(0);
+    await expect(group("online").getByRole("listitem")).toHaveCount(3);
+  });
+}
