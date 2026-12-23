@@ -1879,6 +1879,14 @@ Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
 bis zu 1640 Pixel Breite. In beiden Ansichten bleibt das gesamte Panel
 horizontal zentriert; das gilt für Listen- und Tischansicht gleichermaßen.
 
+Ohne ausgewähltes Deck bleibt das jeweilige Spaltenraster erhalten.
+Die Listenansicht zeigt die Deckverwaltung links, Deckdetails und Deckliste
+in der Mitte sowie die Kartenbibliothek rechts. Ruhige, als Dekoration
+ausgezeichnete Platzhalter halten die Vorschau- und Listenflächen sichtbar;
+Hinweise erklären die fehlende Auswahl. Deckfelder, Suche und Kartenaktionen
+bleiben inaktiv. Die Tischansicht behält ihre zwei Spalten. Die Deckverwaltung
+bleibt zur Auswahl, Erstellung und zum Import erreichbar.
+
 Kartenbibliothek und Deckliste verwenden dieselbe Tastaturnavigation wie
 die Katalogliste: Pfeil hoch/runter wechseln den fokussierten Karteneintrag,
 Pos1/Ende wählen den ersten/letzten Eintrag der aktuellen Reihenfolge.

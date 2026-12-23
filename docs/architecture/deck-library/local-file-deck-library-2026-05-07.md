@@ -101,6 +101,14 @@ Symbolwahl fließt weder in `deckHash` noch in den Engine-Zustand ein.
 
 ## Bearbeitungsstände im Browser
 
+Der Deckeditor merkt sich das zuletzt geöffnete eigene Deck im Browser,
+getrennt nach Gast und Account. Die ausdrückliche Auswahl „Kein Deck
+ausgewählt“ bleibt auch nach dem Neuladen erhalten. Nur ohne gespeicherte
+Auswahl öffnet der erste erfolgreiche Bibliotheksabruf das erste Deck.
+Ist ein zuvor gewähltes Deck nicht mehr vorhanden, bleibt die Auswahl leer.
+Ladefehler überschreiben die gespeicherte Auswahl nicht. Die Auswahl im
+Deckeditor ist unabhängig von den Deckfeldern für den Spielstart.
+
 Die gespeicherte Basis eines persönlichen Decks und sein laufender Entwurf
 sind getrennte Zustände. Eine Speicherantwort verändert ausschließlich das
 betroffene Deck. Andere offene Entwürfe bleiben erhalten, auch beim Anlegen,
