@@ -826,18 +826,34 @@ describe("private beta with isolated accounts and real HTTP/WS ports", () => {
             ...texts,
           })
         ).status;
-      const texts = { imprint: "Rin Beispiel", privacy: "## Zweck\nSpielen" };
-      expect(await shown()).toEqual({ imprint: "", privacy: "" });
+      const empty = {
+        imprint: "",
+        privacyDe: "",
+        privacyEn: "",
+        privacyFr: "",
+      };
+      const texts = {
+        ...empty,
+        imprint: "Rin Beispiel",
+        privacyDe: "## Zweck\nSpielen",
+        privacyFr: "## But\nJouer",
+      };
+      const { privacyEn: _, ...incomplete } = texts;
+      expect(await shown()).toEqual(empty);
       expect(await save(texts, f.profiles[0]!)).toBe(403);
-      expect(await save({ imprint: "Rin Beispiel" })).toBe(409);
+      expect(await save(incomplete)).toBe(409);
       expect(await save({ ...texts, imprint: "x".repeat(4_001) })).toBe(409);
-      expect(await shown()).toEqual({ imprint: "", privacy: "" });
+      expect(await shown()).toEqual(empty);
       expect(
-        await save({ imprint: " Rin Beispiel\n", privacy: "## Zweck\r\nSpielen" }),
+        await save({
+          ...texts,
+          imprint: " Rin Beispiel\n",
+          privacyDe: "## Zweck\r\nSpielen",
+        }),
       ).toBe(200);
       expect(await shown()).toEqual(texts);
-      expect(await save({ imprint: "", privacy: "" })).toBe(200);
-      expect(await shown()).toEqual({ imprint: "", privacy: "" });
+      expect(await save(empty)).toBe(200);
+      expect(await shown()).toEqual(empty);
     } finally {
       await f.handle.close();
     }

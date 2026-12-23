@@ -388,12 +388,26 @@ function legalText(text) {
       return element;
     });
 }
+// The privacy policy in the chosen language, else in one that exists.
+function legalPage(page) {
+  if (page === "imprint") return { text: legalPages.imprint };
+  const pages = {
+    en: legalPages.privacyEn,
+    de: legalPages.privacyDe,
+    fr: legalPages.privacyFr,
+  };
+  const lang = [locale, "en", "de", "fr"].find((key) => pages[key]);
+  return { lang, text: pages[lang] };
+}
 function renderInfo() {
   if (!infoPage) return;
   const about = infoPage === "about";
   byId("aboutText").hidden = !about;
   infoBody.hidden = about;
-  infoBody.replaceChildren(...(about ? [] : legalText(legalPages[infoPage])));
+  const { lang, text } = about ? { text: "" } : legalPage(infoPage);
+  if (lang) infoBody.lang = lang;
+  else infoBody.removeAttribute("lang");
+  infoBody.replaceChildren(...legalText(text));
   byId("infoTitle").textContent = t(infoTitles[infoPage]);
 }
 for (const button of infoButtons)
@@ -640,7 +654,7 @@ async function start() {
     legalPages = policy.legalPages ?? {};
     for (const button of infoButtons)
       if (button.dataset.info !== "about")
-        button.hidden = !legalPages[button.dataset.info];
+        button.hidden = !legalPage(button.dataset.info).text;
     select(
       key === "verify" ? "activate" : key || "login",
       key ? query.get(key) : "",

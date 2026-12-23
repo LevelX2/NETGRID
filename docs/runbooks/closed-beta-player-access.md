@@ -38,10 +38,12 @@ Spielerkonto an und meldet es an. Bei optionaler E-Mail kann der Spieler
 später unter **Sicherheit** eine Adresse für die Wiederherstellung bestätigen.
 Siehe [Kontozugang](account-alpha-operations.md#sicherheitsverhalten).
 
-Unter **Impressum und Datenschutz** veröffentlicht der Admin zwei Klartexte.
+Unter **Impressum und Datenschutz** veröffentlicht der Admin ein Impressum und
+die Datenschutzerklärung auf Deutsch, Englisch und Französisch als Klartext.
+Spieler sehen ihre Sprache, ersatzweise eine vorhandene andere Fassung.
 Sie stehen ohne Anmeldung auf der Anmeldeseite, außerdem auf der Warteseite und
 in den Optionen. Zeilen mit `## ` am Anfang werden Überschriften, HTML wird
-als Text angezeigt. Ein leeres Feld blendet den Link aus. Der Server liefert
+als Text angezeigt. Ohne Text entfällt der Link. Der Server liefert
 die Texte als `legalPages` in der öffentlichen Zugangsrichtlinie aus. Eine
 Kopie außerhalb des Servers aufbewahren, denn die Spielersicherung enthält sie
 nicht. Siehe [Vorlagen](datenschutz-vorlage.md). **Über NETGRID** steht in jeder

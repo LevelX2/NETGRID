@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 import type { LegalPages } from "../account/account-client";
 
 const sets = [
@@ -29,6 +29,21 @@ function LegalText({ text }: { text: string }) {
     );
 }
 
+const privacyKeys = {
+  en: "privacyEn",
+  de: "privacyDe",
+  fr: "privacyFr",
+} as const;
+
+/** The privacy policy in the player's language, else in one that exists. */
+function privacyText(pages: LegalPages | undefined, locale: string) {
+  const languages = ["en", "de", "fr"] as const;
+  const lang =
+    languages.find((lang) => lang === locale && pages?.[privacyKeys[lang]]) ??
+    languages.find((lang) => pages?.[privacyKeys[lang]]);
+  return { lang, text: (lang && pages?.[privacyKeys[lang]]) ?? "" };
+}
+
 export function AboutLinks({
   legalPages,
 }: {
@@ -36,7 +51,11 @@ export function AboutLinks({
 }) {
   const t = useTranslations("About");
   const dialog = useRef<HTMLDialogElement>(null);
-  const [page, setPage] = useState<"about" | keyof LegalPages>("about");
+  const [page, setPage] = useState<"about" | "imprint" | "privacy">("about");
+  const texts = {
+    imprint: { lang: undefined, text: legalPages?.imprint ?? "" },
+    privacy: privacyText(legalPages, useLocale()),
+  };
   const title = page === "about" ? t("link") : t(page);
   function show(next: typeof page) {
     setPage(next);
@@ -49,7 +68,7 @@ export function AboutLinks({
         {t("link")}
       </button>
       {(["imprint", "privacy"] as const).map((key) =>
-        legalPages?.[key] ? (
+        texts[key].text ? (
           <button type="button" key={key} onClick={() => show(key)}>
             {t(key)}
           </button>
@@ -91,7 +110,9 @@ export function AboutLinks({
               </p>
             </>
           ) : (
-            <LegalText text={legalPages?.[page] ?? ""} />
+            <div lang={texts[page].lang}>
+              <LegalText text={texts[page].text} />
+            </div>
           )}
           <button
             type="button"

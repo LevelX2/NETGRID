@@ -49,7 +49,7 @@ function fixture(): BetaAdminSnapshot {
   return {
     now: 1_798_000_000_000,
     accountEmailMode: "optional",
-    legalPages: { imprint: "", privacy: "" },
+    legalPages: { imprint: "", privacyDe: "", privacyEn: "", privacyFr: "" },
     settings: {
       limit: 20,
       registrationOpen: true,

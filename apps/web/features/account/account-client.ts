@@ -31,7 +31,10 @@ export type AccountSessionSelf = {
 
 export type AccountAccessMode = "invite_only" | "simple" | "protected";
 
-export type LegalPages = { imprint: string; privacy: string };
+export type LegalPages = Record<
+  "imprint" | "privacyDe" | "privacyEn" | "privacyFr",
+  string
+>;
 
 export type AccountAccessPolicy = {
   betaAdmissionEnabled?: boolean;

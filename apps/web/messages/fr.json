@@ -20,9 +20,11 @@
   "BetaAdministration": {
     "legalPages": {
       "title": "Mentions légales et confidentialité",
-      "help": "Tout le monde peut lire ces textes sur la page de connexion, dans la salle d’attente et dans les options. Un champ vide masque le lien. Une ligne commençant par ## devient un titre.",
+      "help": "Tout le monde peut lire ces textes sur la page de connexion, dans la salle d’attente et dans les options. Les joueurs voient la politique de confidentialité dans leur langue ou, si elle manque, dans une autre langue disponible. Sans texte, aucun lien ne s’affiche. Une ligne commençant par ## devient un titre.",
       "imprint": "Mentions légales",
-      "privacy": "Politique de confidentialité",
+      "privacyDe": "Politique de confidentialité (allemand)",
+      "privacyEn": "Politique de confidentialité (anglais)",
+      "privacyFr": "Politique de confidentialité (français)",
       "save": "Publier les textes",
       "saving": "Publication…",
       "draft": "Des modifications ne sont pas publiées."

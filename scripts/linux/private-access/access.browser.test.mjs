@@ -359,7 +359,9 @@ async function exerciseAccess(t, browserType) {
   policy = "required";
   legalPages = {
     imprint: "## Betreiber\nRin Beispiel\nMusterweg 1\n\n<b>Kontakt</b>",
-    privacy: "",
+    privacyDe: "",
+    privacyEn: "",
+    privacyFr: "",
   };
   const infoButton = (name) => page.locator(`[data-info="${name}"]`);
   assert.equal(await infoButton("imprint").isVisible(), false);
@@ -375,6 +377,21 @@ async function exerciseAccess(t, browserType) {
   ]);
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("#info").isVisible(), false);
+  // A missing language falls back to an existing one.
+  legalPages = { ...legalPages, privacyDe: "Deutsch", privacyFr: "Français" };
+  await page.reload();
+  await page.locator("#submit:enabled").waitFor();
+  for (const [language, text, lang] of [
+    ["en", "Deutsch", "de"],
+    ["fr", "Français", "fr"],
+    ["de", "Deutsch", "de"],
+  ]) {
+    await chooseLanguage(page, language);
+    await infoButton("privacy").click();
+    assert.equal(await page.locator("#infoBody").textContent(), text);
+    assert.equal(await page.locator("#infoBody").getAttribute("lang"), lang);
+    await page.locator("#infoClose").click();
+  }
   await infoButton("about").click();
   assert.match(
     await page.locator("#aboutText").innerText(),

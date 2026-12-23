@@ -20,9 +20,11 @@
   "BetaAdministration": {
     "legalPages": {
       "title": "Legal notice and privacy",
-      "help": "Everyone can read these texts on the sign-in page, in the waiting room and in the options. An empty field hides the link. A line starting with ## becomes a heading.",
+      "help": "Everyone can read these texts on the sign-in page, in the waiting room and in the options. Players see the privacy policy in their own language, or in another available one if it is missing. Without a text there is no link. A line starting with ## becomes a heading.",
       "imprint": "Legal notice",
-      "privacy": "Privacy policy",
+      "privacyDe": "Privacy policy (German)",
+      "privacyEn": "Privacy policy (English)",
+      "privacyFr": "Privacy policy (French)",
       "save": "Publish texts",
       "saving": "Publishing …",
       "draft": "There are unpublished changes."

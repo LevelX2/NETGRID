@@ -2466,10 +2466,7 @@ async function routeHttp(
             throw new BetaAccessError("beta_release_channel_invalid");
         } else if (body.action === "setLegalPages") {
           try {
-            betaStore.saveLegalPages({
-              imprint: body.imprint,
-              privacy: body.privacy,
-            });
+            betaStore.saveLegalPages(body);
           } catch (error) {
             if (
               error instanceof Error &&
