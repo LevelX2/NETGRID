@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-22
+Stand: 2026-12-23
 
 ## Deckleistung
 
@@ -31,75 +31,74 @@ sie den geprüften `main`-Stand regulär nach `origin/main` und bindet den
 Auftrag an den verifizierten GitHub-Commit. Erfolgreiche Starts bleiben
 erhalten; Rückstau wird nur gemeldet. Kein Force-Push oder Deployment.
 
-Die sieben Dot-Laborrückgaben vom 22.12.2026 sind lokal geprüft. Vier
-unterschiedliche Patches für fünf Aufträge sind mit 223 gezielten Tests,
-begrenzter strikter Typprüfung und Strukturprüfungen lokal nach `main`
-übernommen: `a2b7c57ca3` (Build 12685). Der gemeinsame Z17-Patch ist
-einmal enthalten. Von sechs gezielten Nachspielen endeten vier regulär
-mit bestätigtem Replay und vollständiger Messung; sie sind einmalig gewertet.
-Damit sind alle zwölf Zufall-12-Originalfehlstarts sowie die Fälle aus
-Zufall 15 und gegen Korp Master abgeschlossen. Erfolgreiche Starts wurden
-nicht wiederholt; laufende Laborserien bleiben gebunden.
+Die sieben früheren Laborrückgaben einschließlich Z12, gemeinsamer Z17-Fix,
+Korp Master, Musterlabor und Lockdown V4 sind lokal abgenommen und integriert.
+Ihre Originalstarts wurden erfolgreich und einmalig gewertet; die Nachweise
+stehen lokal unter
+`docs/Berichte/Decklabor/Betreuung/2026-12-22/Rueckgaben-Abnahme/`.
+Erfolgreiche Originale bleiben auch bei weiterhin sichtbarem `review` erledigt.
 
-Musterlabor und beide Z17-Originalstarts sind anschließend ursächlich
-geklärt und abgeschlossen. Die Musterlabor-Regression hatte einen bereits
-öffentlich aufgelösten Zufallsbrecher fälschlich als unaufgelöst vorausgesetzt.
-Der korrigierte native Gegenfall und eine kontrollierte A/B-Probe an der
-Originalstellung sichern die Wechselwirkung mit dem Korp-Master-Fix.
-Im Runner-Quotenpfad berücksichtigen die Coverage-Entscheidungen nun alle
-Restklickzahlen, eine tatsächlich schon erfüllte Quote und nachgewiesenen
-rechtzeitigen Handschutz durch einen bezahlbaren garantierten Basisdraw.
-Die letale Programmaufgabe ohne gewöhnliche Rettungsroute bleibt erhalten.
+Die 17 am Abend des 22.12. übergebenen Pakete mit 28 Originalfehlstarts
+sind inzwischen geliefert; ihre aktuelle Priorität P2 bleibt erhalten.
+Sechs unterschiedliche endgültige Patchfamilien sind am 23.12. lokal geprüft
+und genau einmal in `f9410ec73dd706c9badb5aedbba9e6ddec18f8da`
+(Build 12778) nach main übernommen und regulär nach origin/main gepusht;
+der vollständige Remote-Commit ist bestätigt. 298 gezielte Regressionen
+in 15 Dateien, begrenzte strikte Typprüfung (34 Wurzeln, null Fehler),
+AI-/Engine-Struktur- und Ownerprüfungen bestanden. Kumulative Fassungen
+ersetzen ihre Vorstufen; alte Patches nicht erneut anwenden.
 
-Die geprüften Fixes sind lokal in `main`: `ea5fed7f6d`, `4e37d663c6` und
-`1e387f0337`. 19 gezielte Tests in vier Dateien, strikte begrenzte Typprüfung
-(fünf Wurzeln, 3.747 Quellen, null Fehler), Strukturprüfungen und native
-Originalstellungsproben bestanden. Redline endete nach 133, Musterlabor nach
-293 und Skivviss nach 189 Aktionen regulär mit bestätigtem Replay. Alle drei
-Ergebnisse sind revisionsübergreifend jeweils genau einmal gewertet und
-enthalten Messzüge beider Seiten; SQLite-Integrität ist geprüft. Zwischen-
-abbrüche bei Skivviss 139 und 174 wurden nicht gewertet. Erfolgreiche Partien
-und laufende Laborserien blieben unverändert. Kein Push oder Deployment.
-Die drei bestehenden Dot-Seiten und Listeneinträge sind lokal abgenommen.
+**Fixintegration und Originalabnahme sind getrennt:** Paket 17 enthält
+bereits Dots vollständiges reguläres Originalergebnis (127 Aktionen,
+14 Messzüge, Replay gültig). Dieses wurde ohne Nachspiel genau einmal
+gewertet und das Paket abgeschlossen. Die anderen 16 Pakete bleiben als
+`FIX LOKAL GEPRÜFT · ORIGINAL OFFEN` ohne Haken geführt. Ein erster
+unveränderter Originalnachlauf endete im Simulator regulär, scheiterte
+anschließend an `lab_match_binding`: Die neue Simulation ersetzt die alte
+seedhaltige Match-ID. Das private Prüfskript sicherte erst nach Validierung,
+daher fehlt sein vollständiges Rohresultat. Keine Wertung; der Fall ist
+gegen automatische Wiederholung gesperrt. Weitere 26 Originalnachspiele
+wurden nicht gestartet. Die [Legacy-Messbindung](https://chatgpt.com/space/page_b73f8da90624819185f3286446252b53)
+ist gesondert BEREIT · P3 beauftragt. Keine Ersatz-IDs, umgeschriebenen
+Messwerte oder abgeschwächte Validierung verwenden.
 
-Auch Lockdown ist abgeschlossen. Dot-V4 ersetzt die zyklische Abhängigkeit
-der Zugprojektion auf die Run-Window-Planökonomie durch gemeinsame aktuelle
-Actions-Zahlungsfakten. Der lokal geprüfte Fix `85b88ef44b` ist in `main`.
-19 gezielte Tests in drei Dateien, begrenzte strikte Typprüfung (vier Wurzeln,
-3.738 Quellen, null Fehler) und alle drei Strukturgates bestanden; keine
-Runtime- oder Typezyklen. An der exakten Originalstellung 138 zahlt die KI
-einen Credit aus dem Run-Pool (8 auf 7), ohne allgemeine Credits zu verbrauchen;
-Engine-Fortsetzung und Replay sind bestätigt. Nur die noch offene Fehlpartie
-wurde anschließend nachgespielt: reguläres Ende nach 148 Aktionen,
-`fnv1a:4d7ad5c1`, Replay gültig, 20 Messzüge, genau einmal gewertet.
-Erfolgreiche Partien blieben unverändert. Kein Push oder Deployment.
-Damit sind alle sieben Dot-Laboraufträge vom 22.12.2026 lokal abgenommen;
-Lockdown-Seite und Listeneintrag sind abgeschlossen. Abnahme und Nachweise stehen lokal unter
-`docs/Berichte/Decklabor/Betreuung/2026-12-22/Rueckgaben-Abnahme/Bericht.md`
-und den Abschlussberichten `Ursachen/Bericht.md` sowie `Lockdown/Bericht.md`
-im selben Ordner. Alte Laboraufträge können weiterhin `review` melden;
-maßgeblich für offene Starts ist der revisionsübergreifende Erfolgsabgleich.
+Zusätzlich sind 18 weitere Originalfehlstarts aus Unlimited 02–03 in zehn
+kleinen Paarungspaketen mit unveränderten privaten Eingaben als BEREIT · P3
+im Netgrid-Space eingereiht und zusammen mit allen Rückgabeseiten und der
+Liste zurückgelesen. Basis jeweils f9410ec73d / Build 12778; Fortbestand der
+alten Fehler auf dieser neuen Basis ist noch ungeprüft. Vor vollständigen
+Originalnachspielen gilt auch dort die Messsperre. Details und alle Links:
+`docs/Berichte/Decklabor/Betreuung/2026-12-23/Abnahme/Dot-Uebergabe.json`.
 
-Die abendliche Sichtung vom 22.12.2026 um 22:00 MEZ erfasst danach
-28 noch offene Fehlstarts auf dem eingefrorenen Build 12676: je einen aus
-Zufall 19 und 20 sowie 21 aus Unlimited 01 und fünf aus dem noch laufenden
-Unlimited 02. Einer aus Zufall 19 war morgens bereits notiert. Alle 28
-haben beim zentralen revisionsübergreifenden Abgleich keine erfolgreiche
-Wertung. Nach Originalserie und Deckpaarung sind die 17 Pakete auf
-ausdrücklichen Nutzerauftrag als BEREIT · P3 im privaten Netgrid-Space
-eingereiht und zurückgelesen. Zuvor wurde der saubere geprüfte main-Stand
-`af28972e425dbcf097ae27d97b609312714defc2` (Build 12745) regulär gepusht
-und gegen den vollständigen GitHub-Commit verifiziert; genau diese Basis
-führt jeden Auftrag. Alle 28 Originaleingaben sind SHA-gebunden bestätigt:
-18 private Anhänge und zehn vollständig zurückgelesene JSON-Textfassungen.
-Zwei unklare Dateiübertragungen wurden nicht wiederholt. Gleiche Fehlercodes
-belegen keine gemeinsame Ursache; Fortexistenz auf der neuen Basis ist
-ungeprüft. Keine eigene Partie gestartet und kein Wertungsimport; erfolgreiche
-Partien und bestehende Serien bleiben unverändert. Kein Deployment und
-kein separater Dot-Start. Belege und Paketübersicht:
-`docs/Berichte/Decklabor/Betreuung/2026-12-22/Abendpruefung/Bericht.md`.
-Der bestätigte Übergabestand mit Seitenzuordnung steht dort unter
-`Uebergabe/Seiten.json` und `Uebergabe/Bericht.md`.
+Der gesicherte deduplizierte Laborabgleich hat am 23.12. 1.754 reguläre Spiele
+ruhender Serien ergänzt; zusammen mit Dots vorhandenem Ergebnis sind das
+1.755 neue Wertungen. Die zentrale SQLite-Datei enthält 9.818 Datensätze,
+`quick_check=ok`. Diagnose- und Fehlpartien wurden nicht als neue Wertungen
+importiert. Die vollständige 1.440er-Referenzmatrix bleibt erhalten; die
+55 historischen erfolgreichen Restfälle benötigen weiterhin ihre vorhandenen
+vollständigen Messbelege und werden nicht erneut gespielt. Der gestoppte
+Langfall bleibt ausgeschlossen.
+
+Um 08:29 MEZ laufen noch Build 12676 / Vorrat 01 mit 262 offenen Starts
+(einschließlich laufender Partie), daneben 43 wartende 360er-Serien:
+15.742 ausführbare Starts. Dispatcher aktiv, keine neuen Fehler in dieser
+Serie. Mit der schnellsten vergleichbaren vollständigen Serie der letzten
+48 Stunden (360 Versuche, 10,582 Sekunden je Versuch) sind das vorsichtig
+46,27 Stunden; die engere 24-Stunden-Sicht wäre deutlich langsamer und
+wird nicht zur Vorratsplanung bevorzugt. Mindestens zwei weitere kleine
+360er-Serien fehlen zum 48-Stunden-Ziel. Ihre Einreihung bleibt bis zur
+Aktivierung der technischen Main-Startprüfung offen. Keine Garantie bei
+ausgeschaltetem Rechner.
+
+**Main-Startprüfung weiterhin nicht aktiv:** Der vorbereitete Commit
+`fc6b4b12d822c1a8e6b5b623d72745d00851a17f` liegt nicht auf main.
+Die Projektregel verlangt für diese Dispatchererweiterung eine eigene
+Integrationsfreigabe; die tägliche Freigabe für gelieferte Laborfixes deckt
+sie nicht ab. Keine laufenden oder erfolgreichen Serien verändert,
+keinen Dispatcher ersetzt und keine neue Serie gestartet. Die unbegonnenen
+alten Warteschlangenaufträge aktualisieren sich deshalb weiterhin nicht
+selbst auf main. Betreuungsbericht:
+`docs/Berichte/Decklabor/Betreuung/2026-12-23/Abnahme/Bericht.md`.
 
 ## Lernende Corporation
 
