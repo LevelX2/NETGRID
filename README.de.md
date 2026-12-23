@@ -8,27 +8,29 @@ Die Korp hat gerade eine verdeckte Karte weiterentwickelt. Nur ein ICE schützt 
 
 NETGRID bringt das klassische Kartenspiel **Netrunner** in deinen Browser. Spiele als Runner oder Korp gegen einen Freund oder die integrierte KI. NETGRID achtet auf die Spielregeln und zeigt dir, welche Aktionen du gerade ausführen kannst.
 
-**Lust auf die Beta?** Du brauchst weder eine Installation noch einen Einladungscode. Klicke auf **Registrieren** und wähle deinen Anmeldenamen, deinen Anzeigenamen und dein Passwort. Danach bist du automatisch angemeldet. Unter **Sicherheit** kannst du später eine E-Mail-Adresse bestätigen, um dein Passwort selbst zurückzusetzen.
+**Lust auf die Beta?** Klicke auf **Registrieren**. Falls du nach deiner E-Mail-Adresse gefragt wirst, folge dem Link in der Bestätigungsmail. Wähle Anmeldenamen, Anzeigenamen und Passwort. Danach bist du automatisch angemeldet. Du brauchst weder eine Installation noch einen Einladungscode. Mit einer bestätigten E-Mail-Adresse kannst du dein Passwort selbst zurücksetzen. Du kannst sie auch später unter **Sicherheit** ergänzen.
 
 Auch wenn alle Spielerplätze belegt sind, kannst du dich registrieren. Im Warteraum siehst du deine Position auf der Warteliste. Sobald du an der Reihe bist, klicke vor Ablauf der angezeigten Zeit auf **Platz annehmen**.
 
-![Run auf F&E in Zug 12. Der Runner setzt den Eisbrecher „Wurm“ gegen das ICE „Verstärkter Wall“ ein. Rechts stehen die Kartenvorschau und die Spielchronik.](docs/screenshots/de-runner.jpg)
+![Beim Run auf das HQ trifft der Runner in Zug 12 auf Reißzahn. Links stehen die Schritte des Runs, rechts die Kartenvorschau und die Spielchronik.](docs/screenshots/de-runner.jpg)
 
 ## Deine erste Partie
 
-1. Wähle **Mensch gegen KI** und spiele den **Runner**. Die Korp beginnt. Achte darauf, welche Forts sie mit ICE schützt.
+1. Öffne **Spiel**, wähle **Mensch gegen KI** und spiele den **Runner**. Die Korp beginnt. Achte darauf, welche Forts sie mit ICE schützt.
 2. Wähle das **Originalset** und das Format **Unlimited**. Übernimm die vorgeschlagenen Decks.
 3. Halte Ausschau nach einem ungeschützten Fort. Bei einem erfolgreichen Run auf das HQ kannst du eine zufällige Handkarte der Korp sehen. Bei F&E ist es die oberste Karte ihres Decks.
 
 Im Standardspiel gewinnt, wer zuerst sieben Agendapunkte erreicht. Wechsle in der nächsten Partie die Seite und versuche, den Runner in eine Falle zu locken.
 
-[Ein Run Schritt für Schritt](https://github.com/LevelX2/NETGRID/wiki/Your-first-game) · [Zwei KIs zuschauen oder eine Partie noch einmal ansehen](https://github.com/LevelX2/NETGRID/wiki/AI-and-replays)
+[Ein Run Schritt für Schritt](https://github.com/LevelX2/NETGRID/wiki/Your-first-game) · [Eine Partie noch einmal ansehen oder eine Simulation verfolgen](https://github.com/LevelX2/NETGRID/wiki/AI-and-replays)
 
-![Spielvorbereitung gegen die KI mit Seitenwahl, allen sechs Kartensets und je einem Deck für Runner und Korp](docs/screenshots/de-setup.jpg)
+Unter Windows kannst du **KI gegen KI** lokal verfolgen. Auf anderen Servern hängt das von der Konfiguration ab. Auf dem öffentlichen Beta-Server ist der Modus deaktiviert, um die Serverlast zu begrenzen.
+
+![Lokale Spielvorbereitung mit dem Runner gegen die Korp-KI, dem Originalset und je einem Deck pro Seite](docs/screenshots/de-setup.jpg)
 
 ## Allein oder mit Freunden spielen
 
-- **Zu zweit spielen.** Wähle **Mensch gegen Mensch**, erstelle eine Partie und teile den Beitrittslink über **Link kopieren**. In einer Serie könnt ihr nach jeder Partie die Seiten wechseln.
+- **Zu zweit spielen.** Öffne **Spiel → Mensch gegen Mensch**. Soll der Beitritt nur per Link möglich sein, wähle unter **Zugang** die Option **Privat**. Klicke auf **Lobby erstellen** und dann auf **Link kopieren**. In einer Serie könnt ihr nach jeder Partie die Seiten wechseln. **Mit PIN** schützt nur den Beitritt. Zuschauen und Replays bleiben öffentlich.
 - **Offline unter Windows 11 x64 spielen.** Das Installationsprogramm findest du unter [GitHub Releases](https://github.com/LevelX2/NETGRID/releases). Spiele auf deinem PC gegen die KI oder aktiviere den LAN-Zugriff. Dann können andere in deinem Heimnetz direkt im Browser mitspielen.
 - **Einen eigenen Server betreiben.** Die [Installationsanleitung](https://github.com/LevelX2/NETGRID/wiki/Installation) erklärt die Einrichtung unter Debian oder Ubuntu. In der [Serververwaltung](https://github.com/LevelX2/NETGRID/wiki/Server-administration) kannst du die Registrierung öffnen oder nur eingeladene Spieler zulassen.
 
@@ -38,14 +40,14 @@ Jede Installation verwaltet ihre eigenen Konten, Decks und Spielverläufe. Die S
 
 Entdecke **976 Karten aus sechs Sets**. Fang mit dem Originalset an, kombiniere es mit Proteus und Classic oder probiere Wartungsfenster, Chrysalid Matrix und Repeat Intrusion Patterns aus. Kopiere ein Standarddeck, tausche ein paar Karten und teste deine Idee gegen die KI.
 
-Auf dem Smartphone, Tablet oder Computer kannst du selbst spielen oder live zuschauen. Für die Oberfläche und die Karten kannst du unabhängig voneinander Deutsch, Englisch oder Französisch wählen. Neben den NETGRID-Illustrationen kannst du auch [eigene Kartenscans](https://github.com/LevelX2/NETGRID/wiki/Personal-card-images) verwenden.
+Auf dem Smartphone, Tablet oder Computer kannst du selbst spielen oder live zuschauen. Für die Oberfläche und die Karten kannst du unabhängig voneinander Deutsch, Englisch oder Französisch wählen. Neben den NETGRID-Illustrationen kannst du auch [eigene Scans der Originalkarten](https://github.com/LevelX2/NETGRID/wiki/Personal-card-images) verwenden.
 
 [Sets und Spielformate](https://github.com/LevelX2/NETGRID/wiki/Card-sets-and-formats) · [Ein eigenes Deck bauen](https://github.com/LevelX2/NETGRID/wiki/Deck-building)
 
 <details>
 <summary>Spielfeld der Korp, KI-Partie, Kartenkatalog und Deckeditor ansehen</summary>
 
-![Korp in Zug 9 mit vier durch ICE geschützten Forts, vier Handkarten und dem Datenmaurer in der Vorschau](docs/screenshots/de-corp.jpg)
+![Die Korp hat in Zug 11 fünf Karten im HQ und schützt vier Forts mit ICE. Die Vorschau zeigt Konzernputsch.](docs/screenshots/de-corp.jpg)
 
 ![Pausierte KI-Partie mit fünf Forts, ausgebautem Rig und dem Eisbrecher Schneeball in der Vorschau](docs/screenshots/de-ai.jpg)
 

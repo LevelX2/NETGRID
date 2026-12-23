@@ -8,27 +8,29 @@ The Corp just advanced a face-down card behind a single piece of ICE. Is it an a
 
 NETGRID brings the classic **Netrunner** card game to your browser. Play as the Runner or the Corp against a friend or the built-in AI. NETGRID handles the rules and shows you what you can do next.
 
-**Joining the beta?** Click **Register** and follow the steps to choose a username, display name and password. No invitation code or installation needed. You’re signed in automatically. With a verified email address, you can reset your password yourself. If you weren’t asked for one, add it later under **Security**.
+**Joining the beta?** Click **Register**. If prompted, follow the link sent to your email address. Choose a username, display name and password. You’re signed in automatically. You don’t need an invitation code or a download. A verified email address lets you reset your password. You can also add one later under **Security**.
 
 You can register even when all player slots are taken. The waiting room shows your place in the queue. When it’s your turn, click **Accept slot** before the timer runs out.
 
-![On turn 12 the Runner uses Worm against Reinforced Wall during a run on R&D. The card preview and game log are on the right.](docs/screenshots/en-runner.jpg)
+![On turn 12 the Runner encounters Fang at HQ. The run steps are on the left, the ICE preview and game log on the right.](docs/screenshots/en-runner.jpg)
 
 ## Your first game
 
-1. Choose **Human vs AI** and play the **Runner**. The Corp goes first. Watch where it installs ICE.
+1. Open **Play**, choose **Human vs AI** and play the **Runner**. The Corp goes first. Watch where it installs ICE.
 2. Pick the **Original Set** and **Unlimited**, then use the suggested decks.
 3. Look for an unguarded fort. Break into HQ to see a random card from the Corp’s hand, or try R&D for a look at the top of its deck.
 
 In a standard game, the first side to reach seven agenda points wins. Next game, switch sides and see if you can bluff the Runner into a trap.
 
-[Follow a run step by step](https://github.com/LevelX2/NETGRID/wiki/Your-first-game) · [Watch two AIs play or replay a game](https://github.com/LevelX2/NETGRID/wiki/AI-and-replays)
+[Follow a run step by step](https://github.com/LevelX2/NETGRID/wiki/Your-first-game) · [Review a game or watch a simulation](https://github.com/LevelX2/NETGRID/wiki/AI-and-replays)
 
-![Setting up a game against the AI with a choice of sides, all six card sets and a deck for each side](docs/screenshots/en-setup.jpg)
+On Windows you can watch **AI vs AI** locally. Other servers can enable it. The public beta keeps this mode off to limit server load.
+
+![Local game setup with the Runner facing the Corp AI, the Original Set selected and one deck for each side](docs/screenshots/en-setup.jpg)
 
 ## Play with friends or on your own
 
-- **Invite a friend.** Choose **Human vs human**, create a game and use **Copy link** to share it. You can play a series and swap sides after each game.
+- **Invite a friend.** Open **Play → Human vs human**. For a link-only game, choose **Private** under **Access**. Click **Create lobby**, then **Copy link**. In a series you can swap sides after each game. **PIN required** restricts entry only. Spectating and replays remain public.
 - **Play offline on Windows 11 x64.** Get the installer from [GitHub Releases](https://github.com/LevelX2/NETGRID/releases). Play against the AI on your PC, or enable LAN access so friends on your home network can join from their browsers.
 - **Host your own server.** Use the [Linux installation guide](https://github.com/LevelX2/NETGRID/wiki/Installation) for Debian or Ubuntu. You can [manage access](https://github.com/LevelX2/NETGRID/wiki/Server-administration) and choose between open registration and invitations.
 
@@ -38,14 +40,14 @@ Each installation has its own accounts, decks and match history. Saved games and
 
 Explore **976 cards across six sets**. Start with the Original Set, mix in Proteus and Classic, or try Maintenance Window, Chrysalid Matrix and Repeat Intrusion Patterns. Copy a standard deck, change a few cards and try it against the AI.
 
-Play or watch live on a phone, tablet or computer. You can choose English, German or French separately for the interface and the cards. NETGRID includes its own illustrations. You can also use [your own card scans](https://github.com/LevelX2/NETGRID/wiki/Personal-card-images).
+Play or watch live on a phone, tablet or computer. You can choose English, German or French separately for the interface and the cards. NETGRID includes its own illustrations. You can also use [your own scans of the original cards](https://github.com/LevelX2/NETGRID/wiki/Personal-card-images).
 
 [Explore the sets and formats](https://github.com/LevelX2/NETGRID/wiki/Card-sets-and-formats) · [Build your own deck](https://github.com/LevelX2/NETGRID/wiki/Deck-building)
 
 <details>
 <summary>See the Corp’s board, an AI game, the card catalogue and the deck editor</summary>
 
-![Corp on turn 9 with four ICE-protected forts, four cards in HQ and a preview of the newly installed node](docs/screenshots/en-corp.jpg)
+![Corp on turn 11 with five cards in HQ, four forts protected by ICE and Corporate Coup in the preview](docs/screenshots/en-corp.jpg)
 
 ![Paused AI game with five data forts, a fully equipped rig and a preview of the Snowball icebreaker](docs/screenshots/en-ai.jpg)
 

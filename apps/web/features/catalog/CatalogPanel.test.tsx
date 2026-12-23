@@ -47,6 +47,23 @@ describe("catalog detail heading", () => {
 });
 
 it.each([
+  ["de", "Ungewöhnlich"],
+  ["en", "Uncommon"],
+  ["fr", "Peu fréquent"],
+] as const)("shows rarity in the %s interface language", (locale, label) => {
+  const markup = renderCatalog(
+    {
+      ...card,
+      rarity: { code: "uncommon", labelDe: "Ungewöhnlich", labelEn: "Uncommon" },
+    },
+    locale,
+    "en",
+    card.title,
+  );
+  expect(markup).toContain(`<strong>${label}</strong>`);
+});
+
+it.each([
   ["de", "Installkosten", "Stärke"],
   ["en", "Install cost", "Strength"],
   ["fr", "Installation", "Force"],

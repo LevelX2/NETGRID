@@ -173,6 +173,15 @@
             NETGRID.</small
           >
           <small id="recoveryHint" data-text="recoveryHint" hidden></small>
+          <small id="acceptTerms" hidden
+            ><span data-text="acceptTerms"></span>
+            <button
+              type="button"
+              data-info="terms"
+              data-text="aboutTerms"
+            ></button
+            >.</small
+          >
           <p id="status" role="status" aria-live="polite"></p>
           <button id="submit" type="submit" disabled>Anmelden</button>
         </form>
@@ -231,6 +240,9 @@
             hidden
           >
             Datenschutz
+          </button>
+          <button type="button" data-info="terms" data-text="aboutTerms" hidden>
+            Nutzungsbedingungen
           </button>
         </div>
       </footer>

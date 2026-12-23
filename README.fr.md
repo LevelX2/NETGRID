@@ -8,27 +8,29 @@ La Corp vient d’avancer une carte face cachée. Une seule glace protège le fo
 
 Retrouvez le jeu de cartes classique **Netrunner** dans votre navigateur. Incarnez le Runner ou la Corp face à un ami ou à l’IA intégrée. NETGRID applique les règles et vous indique les actions possibles à chaque étape.
 
-**Envie d’essayer la bêta ?** Cliquez sur **S’inscrire** et choisissez un nom d’utilisateur, un nom affiché et un mot de passe. Aucune installation ni aucun code d’invitation ne sont nécessaires. La connexion est automatique. Vous pourrez ensuite confirmer une adresse e-mail dans **Sécurité** pour réinitialiser vous-même votre mot de passe.
+**Envie d’essayer la bêta ?** Cliquez sur **S’inscrire**. Si votre adresse e-mail est demandée, suivez le lien reçu par e-mail. Choisissez un nom d’utilisateur, un nom affiché et un mot de passe. La connexion est automatique. Aucune installation ni aucun code d’invitation ne sont nécessaires. Une adresse vérifiée vous permet de réinitialiser votre mot de passe. Vous pouvez aussi l’ajouter plus tard dans **Sécurité**.
 
 Vous pouvez vous inscrire même si toutes les places sont prises. La salle d’attente indique votre position sur la liste. Dès qu’une place vous est proposée, cliquez sur **Accepter la place** avant la fin du compte à rebours.
 
-![Au tour 12, le Runner utilise Ver contre Mur renforcé lors d’un piratage de R&D. L’aperçu de la carte et le journal de partie figurent à droite.](docs/screenshots/fr-runner.jpg)
+![Au tour 12, le Runner rencontre Croc en piratant le QG. Les étapes du piratage figurent à gauche, l’aperçu de la glace et le journal à droite.](docs/screenshots/fr-runner.jpg)
 
 ## Votre première partie
 
-1. Choisissez **Humain contre IA** et incarnez le **Runner**. La Corp commence. Observez les forts qu’elle protège avec des glaces.
+1. Ouvrez **Jouer**, choisissez **Humain contre IA** et incarnez le **Runner**. La Corp commence. Observez les forts qu’elle protège avec des glaces.
 2. Sélectionnez le **Set original** et le format **Unlimited**, puis gardez les decks proposés.
 3. Repérez un fort sans défense. Si vous réussissez un piratage du QG, vous pourrez voir une carte prise au hasard dans la main de la Corp. En R&D, vous découvrirez la première carte de son deck.
 
 Dans une partie standard, le premier camp à atteindre sept points d’agenda gagne. À la partie suivante, changez de camp et essayez d’attirer le Runner dans un piège.
 
-[Suivre un piratage pas à pas](https://github.com/LevelX2/NETGRID/wiki/Your-first-game) · [Observer deux IA ou revoir une partie](https://github.com/LevelX2/NETGRID/wiki/AI-and-replays)
+[Suivre un piratage pas à pas](https://github.com/LevelX2/NETGRID/wiki/Your-first-game) · [Revoir une partie ou suivre une simulation](https://github.com/LevelX2/NETGRID/wiki/AI-and-replays)
 
-![Préparation d’une partie contre l’IA avec le choix du camp, les six ensembles de cartes et un deck par camp](docs/screenshots/fr-setup.jpg)
+Sous Windows, vous pouvez suivre une partie **IA contre IA** en local. Sur les autres serveurs, ce mode dépend de la configuration. Il est désactivé sur le serveur public de la bêta pour limiter la charge.
+
+![Partie locale du Runner contre l’IA de la Corp avec le Set original et un deck par camp](docs/screenshots/fr-setup.jpg)
 
 ## Jouer en solo ou entre amis
 
-- **Inviter un ami.** Choisissez **Humain contre humain**, créez une partie et utilisez **Copier le lien** pour le partager. Dans une série, vous pouvez changer de camp après chaque partie.
+- **Inviter un ami.** Ouvrez **Jouer → Humain contre humain**. Pour réserver la partie aux personnes disposant du lien, choisissez **Privé** sous **Accès**. Cliquez sur **Créer un lobby**, puis sur **Copier le lien**. Dans une série, vous pouvez changer de camp après chaque partie. L’option **Avec code PIN** protège uniquement l’entrée dans la partie. Le mode spectateur et le replay restent publics.
 - **Jouer hors ligne sous Windows 11 x64.** Téléchargez le programme d’installation depuis [GitHub Releases](https://github.com/LevelX2/NETGRID/releases). Jouez contre l’IA sur votre PC ou activez l’accès au réseau local pour que vos amis puissent vous rejoindre depuis leur navigateur.
 - **Héberger votre propre serveur.** Suivez le [guide d’installation du serveur](https://github.com/LevelX2/NETGRID/wiki/Installation) pour Debian ou Ubuntu. Vous pouvez [gérer les accès](https://github.com/LevelX2/NETGRID/wiki/Server-administration) et ouvrir les inscriptions ou les réserver aux personnes invitées.
 
@@ -38,14 +40,14 @@ Chaque installation conserve ses propres comptes, decks et historiques de partie
 
 Découvrez **976 cartes réparties en six ensembles**. Commencez par le Set original, ajoutez Proteus et Classic ou essayez Fenêtre de maintenance, Chrysalid Matrix et Repeat Intrusion Patterns. Copiez un deck standard, remplacez quelques cartes et testez votre idée face à l’IA.
 
-Sur téléphone, tablette ou ordinateur, vous pouvez jouer ou suivre une partie en direct. Choisissez le français, l’anglais ou l’allemand séparément pour l’interface et les cartes. Vous pouvez utiliser les illustrations de NETGRID ou [vos propres cartes numérisées](https://github.com/LevelX2/NETGRID/wiki/Personal-card-images).
+Sur téléphone, tablette ou ordinateur, vous pouvez jouer ou suivre une partie en direct. Choisissez le français, l’anglais ou l’allemand séparément pour l’interface et les cartes. Vous pouvez utiliser les illustrations de NETGRID ou [vos propres scans des cartes originales](https://github.com/LevelX2/NETGRID/wiki/Personal-card-images).
 
 [Explorer les ensembles et les formats](https://github.com/LevelX2/NETGRID/wiki/Card-sets-and-formats) · [Créer un deck](https://github.com/LevelX2/NETGRID/wiki/Deck-building)
 
 <details>
 <summary>Voir le plateau de la Corp, une partie entre deux IA, le catalogue et l’éditeur de decks</summary>
 
-![La Corp au tour 9 avec quatre serveurs protégés par des glaces, quatre cartes en main et un aperçu de Maçons de données](docs/screenshots/fr-corp.jpg)
+![Au tour 13, la Corp a six cartes au QG et protège quatre serveurs avec des glaces. L’aperçu montre Transfert du siège.](docs/screenshots/fr-corp.jpg)
 
 ![Partie entre deux IA en pause avec cinq serveurs, la plateforme du Runner et un aperçu du brise-glace Boule de neige](docs/screenshots/fr-ai.jpg)
 
