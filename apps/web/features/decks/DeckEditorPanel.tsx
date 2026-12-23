@@ -84,6 +84,8 @@ import { DeckCardThumb } from "./DeckCardThumb";
 import { handleCardListKeyDown } from "../cards/card-list-keyboard";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
 import { StandardDeckGuideDialog } from "./StandardDeckGuideDialog";
+import { DeckPurposeInline } from "./DeckPurposeInline";
+import { standardDeckPurpose } from "./standard-deck-purpose";
 import { DeckPerformanceButton } from "./DeckPerformance";
 import { standardDeckGuideControlState } from "./standard-deck-guide-ui";
 import { editableStandardDeckPreview } from "./standard-deck-table-preview";
@@ -271,6 +273,7 @@ export function DeckEditorPanel({
   onReloadStandardDecks?(): void;
 }) {
   const t = useTranslations("Decks.editor");
+  const purposeT = useTranslations("Decks.purpose");
   const classification = useTranslations("Cards.classification");
   const locale = useLocale();
   const tableT = useTranslations("Decks.table");
@@ -464,6 +467,17 @@ export function DeckEditorPanel({
     standardCopyCandidates.find(
       (deck) => deck.standardDeckId === standardCopyDeckId,
     ) ?? standardCopyCandidates[0];
+  const selectedPurpose = standardDeckPurpose(
+    selectedStandardCopy?.standardDeckId,
+    selectedStandardCopy?.version,
+  );
+  const selectedPurposeLabel = selectedPurpose
+    ? selectedPurpose.status === "inferred"
+      ? purposeT("proposal", {
+          name: purposeT(`shortClasses.${selectedPurpose.primaryClass}`),
+        })
+      : purposeT(`shortClasses.${selectedPurpose.primaryClass}`)
+    : undefined;
   const copySuggestion = (deck: StandardDeck) =>
     t("copySuggestion", { name: standardDeckName(deck.standardDeckId, locale) });
   const standardCopyName =
@@ -1579,8 +1593,12 @@ export function DeckEditorPanel({
                       id={deckIconFor(selectedStandardCopy.standardDeckId)}
                     />
                   )}{" "}
-                  {t("standardDeck")}
+                  <DeckPurposeInline
+                    text={t("standardDeck")}
+                    purpose={selectedPurposeLabel}
+                  />
                   <select
+                    aria-description={selectedPurposeLabel}
                     value={selectedStandardCopy?.standardDeckId ?? ""}
                     onChange={(event) =>
                       selectStandardCopyDeck(event.target.value)

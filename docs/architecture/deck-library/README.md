@@ -80,9 +80,15 @@ zusätzlichen Freigabeprozess.
 
 Die [interne Übersicht](deck-purpose-classification.md) unterscheidet Turnier-,
 Allround-, Einsteiger-, Fun-, Experimental- und Kartentestdecks. Bei unklarer
-Absicht bleibt der Zweck offen. Die Webanwendung zeigt die Spielanleitung und
-die gemessene Deckleistung. Die Zweckklassen werden nur in der Dokumentation
-und im optionalen JSON-Detailbericht von `scripts/score-standard-decks.ts` verwendet.
+Absicht bleibt der Zweck offen. Deckauswahl und Editor zeigen die Hauptklasse,
+wenn neben dem Namen oder der Feldbezeichnung Platz ist. Die Anleitung
+nennt Deckzweck, Strategie, Schwierigkeit und Tempo. Die gemessene
+Deckleistung bleibt eine eigene Anzeige.
+
+Die [Daten für die Anzeige](../../../apps/web/features/decks/standard-deck-purpose.ts)
+sind an Deck-ID und Version gebunden. Bei Änderungen an Katalog, Anleitung
+oder Einstufung die Daten erneut abgleichen. Interne Begründungen und
+offene Kandidaten bleiben außerhalb des Webclients.
 
 Bei einer neuen oder geänderten Liste die [Zuordnung](deck-purpose-classification.json)
 mit der aktuellen Deckversion, Kartenmenge und Anleitung abgleichen. Der
@@ -90,8 +96,7 @@ mit der aktuellen Deckversion, Kartenmenge und Anleitung abgleichen. Der
 die Prüfung und die Auswertung nach der [Methode](deck-purpose-method.md).
 
 [Deckbau und Decklabor](deckbuilding-plan.md) verbindet die Klassifikation
-mit der Prüfung an konkreten Partien und hält die offenen Fragen zur
-Deckauswahl und zum Editor fest.
+mit der Prüfung an konkreten Partien und beschreibt den Klassenfilter.
 
 ### Neues Standarddeck anlegen
 
