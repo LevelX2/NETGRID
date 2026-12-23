@@ -38,7 +38,7 @@ Spielerkonto an und meldet es an. Bei optionaler E-Mail kann der Spieler
 später unter **Sicherheit** eine Adresse für die Wiederherstellung bestätigen.
 Siehe [Kontozugang](account-alpha-operations.md#sicherheitsverhalten).
 
-Unter **Impressum und Datenschutz** veröffentlicht der Admin ein Impressum und
+Unter **Rechtliches** veröffentlicht der Admin ein Impressum und
 die Datenschutzerklärung auf Deutsch, Englisch und Französisch als Klartext.
 Spieler sehen ihre Sprache, ersatzweise eine vorhandene andere Fassung.
 Sie stehen ohne Anmeldung auf der Anmeldeseite, außerdem auf der Warteseite und

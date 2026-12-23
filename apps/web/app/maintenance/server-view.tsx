@@ -8,7 +8,7 @@ import { ServerUpdate } from "../../features/account/ServerUpdate";
 import { useMaintenanceSession } from "../maintenance-auth-ui";
 import { useMaintenanceDraftGuard } from "./maintenance-draft-guard";
 
-type Area = "capacity" | "controls" | "announcements" | "updates";
+type Area = "capacity" | "controls" | "legal" | "announcements" | "updates";
 
 /** MaintenanceShell authenticates and gates each route before mounting its data loaders. */
 export function MaintenanceServerView({ area }: { area: Area }) {
@@ -24,7 +24,9 @@ export function MaintenanceServerView({ area }: { area: Area }) {
         ? t("utilization")
         : area === "controls"
           ? t("serverControls")
-          : t("announcement.title");
+          : area === "legal"
+            ? t("legalPages.title")
+            : t("announcement.title");
   const csrfToken = auth.csrfToken;
   if (auth.status !== "authenticated" || !csrfToken) return null;
   return (

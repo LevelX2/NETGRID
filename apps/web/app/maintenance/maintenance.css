@@ -535,9 +535,23 @@
 .maintenanceControlsForm .maintenanceControlsLimit input[type="number"] {
   width: 9rem;
 }
-.maintenanceControlsForm .maintenanceLegalText {
+.maintenanceLegalHelp {
+  max-width: 80ch;
+}
+.maintenanceControlsForm .maintenanceLegalFields {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 20px;
+}
+.maintenanceControlsForm .maintenanceLegalText {
+  min-width: 0;
+  display: grid;
+  align-content: start;
   gap: 6px;
+}
+/* Legal notice across the full row, the three languages side by side. */
+.maintenanceLegalText:first-child {
+  grid-column: 1 / -1;
 }
 .maintenanceLegalText textarea {
   box-sizing: border-box;

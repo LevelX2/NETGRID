@@ -472,11 +472,6 @@ for (const [locale, width] of [
           status: 409,
           json: { error: { code: "synthetic_reject" } },
         });
-      if (write.action === "setLegalPages") {
-        const { action: _, ...texts } = write;
-        data.legalPages = texts;
-        return route.fulfill({ json: { ok: true } });
-      }
       if (write.action !== "configure") return route.abort();
       Object.assign(data.settings, write.settings);
       return route.fulfill({ json: { ok: true } });
@@ -509,26 +504,9 @@ for (const [locale, width] of [
       });
     }
     if (phase === "before") return;
-    const imprint = page.getByLabel(t.legalPages.imprint, { exact: true });
-    const publish = page.getByRole("button", { name: t.legalPages.save });
-    await expect(publish).toBeDisabled();
-    await imprint.fill("Rin Beispiel\nMusterweg 1");
-    await page
-      .getByLabel(t.legalPages.privacyFr, { exact: true })
-      .fill("Texte français");
-    await expect(page.getByText(t.legalPages.draft)).toBeVisible();
-    await publish.click();
-    await expect(publish).toBeDisabled();
-    await expect(imprint).toHaveValue("Rin Beispiel\nMusterweg 1");
-    expect(writes.splice(0)).toEqual([
-      {
-        action: "setLegalPages",
-        imprint: "Rin Beispiel\nMusterweg 1",
-        privacyDe: "",
-        privacyEn: "",
-        privacyFr: "Texte français",
-      },
-    ]);
+    await expect(
+      page.getByLabel(t.legalPages.imprint, { exact: true }),
+    ).toHaveCount(0);
     const confirmed = page.getByRole("region", {
       name: t.controlView.confirmed,
     });
@@ -650,6 +628,96 @@ for (const [locale, width] of [
         expect(indent).toBeLessThanOrEqual(1);
         expect(gap).toBeGreaterThan(0);
       }
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= window.innerWidth,
+        ),
+      ).toBe(true);
+    }
+  });
+}
+
+for (const [locale, width] of [
+  ["de", 1440],
+  ["fr", 390],
+] as const) {
+  test(`legal texts have their own page ${locale} ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const messages = locale === "fr" ? fr : de;
+    const t = messages.BetaAdministration;
+    const data = snapshot();
+    data.legalPages.imprint = "Rin Beispiel";
+    const writes: BetaAdminAction[] = [];
+    await page.route("**/*", async (route) => {
+      const req = route.request(),
+        url = new URL(req.url());
+      if (url.origin !== "https://netgrid.test") return route.abort();
+      if (url.pathname === "/maintenance/legal")
+        return route.fulfill({
+          contentType: "text/html",
+          body: '<!doctype html><html data-theme="black" data-netgrid-server-origin="https://netgrid.test"><meta name="viewport" content="width=device-width, initial-scale=1"><body><div class="maintenanceShell"><div id="root" class="maintenanceContent"></div></div></body></html>',
+        });
+      if (url.pathname !== "/api/account/beta/admin") return route.abort();
+      if (req.method() === "GET") return route.fulfill({ json: data });
+      const write = req.postDataJSON() as BetaAdminAction;
+      writes.push(write);
+      expect(req.headers()["x-netgrid-csrf"]).toBe("fixture-maintenance");
+      if (write.action !== "setLegalPages") return route.abort();
+      const { action: _, ...texts } = write;
+      data.legalPages = texts;
+      return route.fulfill({ json: { ok: true } });
+    });
+    await page.goto("https://netgrid.test/maintenance/legal");
+    await page.addStyleTag({ content: controlsCss });
+    await page.addScriptTag({
+      content:
+        "window.fixture=" +
+        JSON.stringify({ messages, area: "legal", internet: true, locale }) +
+        ";" +
+        (await bundle).outputFiles[0]!.text,
+    });
+    await expect(
+      page.getByRole("heading", { name: t.legalPages.title, exact: true }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("form", { name: t.controlView.draftTitle }),
+    ).toHaveCount(0);
+    const imprint = page.getByLabel(t.legalPages.imprint, { exact: true });
+    const publish = page.getByRole("button", { name: t.legalPages.save });
+    await expect(imprint).toHaveValue("Rin Beispiel");
+    await expect(publish).toBeDisabled();
+    const guarded = () =>
+      page.evaluate(
+        () =>
+          !window.dispatchEvent(
+            new Event("beforeunload", { cancelable: true }),
+          ),
+      );
+    expect(await guarded()).toBe(false);
+    await imprint.fill("Rin Beispiel\nMusterweg 1");
+    await page
+      .getByLabel(t.legalPages.privacyFr, { exact: true })
+      .fill("Texte français");
+    await expect(page.getByText(t.legalPages.draft)).toBeVisible();
+    expect(await guarded()).toBe(true);
+    await publish.click();
+    await expect(page.getByText(t.messages.saved)).toBeVisible();
+    await expect(publish).toBeDisabled();
+    expect(await guarded()).toBe(false);
+    await expect(imprint).toHaveValue("Rin Beispiel\nMusterweg 1");
+    expect(writes).toEqual([
+      {
+        action: "setLegalPages",
+        imprint: "Rin Beispiel\nMusterweg 1",
+        privacyDe: "",
+        privacyEn: "",
+        privacyFr: "Texte français",
+      },
+    ]);
+    for (const w of [390, 768, 1280, 1920]) {
+      await page.setViewportSize({ width: w, height: 900 });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= window.innerWidth,

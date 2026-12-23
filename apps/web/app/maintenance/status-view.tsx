@@ -1239,6 +1239,7 @@ export default function MaintenancePage() {
                         "m055",
                         "m060",
                         "m061",
+                        "m047",
                         "matchAction",
                       ] as const
                     ).map((key) => (
@@ -1251,7 +1252,7 @@ export default function MaintenancePage() {
                 <tbody role="rowgroup">
                   {visibleMatches.length === 0 && (
                     <tr role="row">
-                      <td role="cell" style={loadingCell} colSpan={6}>
+                      <td role="cell" style={loadingCell} colSpan={7}>
                         {loading && matches.length === 0
                           ? t("m067")
                           : matchSearch.trim()
@@ -1321,6 +1322,15 @@ export default function MaintenancePage() {
                             {t("m061")}
                           </span>
                           {formatAge(match.ageSeconds, locale)}
+                        </td>
+                        <td role="cell">
+                          <span
+                            className="maintenanceStatusCellLabel"
+                            aria-hidden="true"
+                          >
+                            {t("m047")}
+                          </span>
+                          {formatBytes(match.sizes.approximateTotalBytes)}
                         </td>
                         <td role="cell">
                           <button
