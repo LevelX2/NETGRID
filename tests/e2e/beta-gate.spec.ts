@@ -22,7 +22,7 @@ import {useEffect} from "react";
 import {ProfilePreferences} from "./features/settings/ProfilePreferences";
 const accountSession = {
   status: "authenticated", account: { accountId:"test", displayName: "Rin", role: window.role }, session: { sessionId: "test-session", authStrength: "password" },
-  accessPolicy: { betaAdmissionEnabled: true, legalPages: { imprint: "## Betreiber\\nRin Beispiel\\nMusterweg 1\\n\\nKontakt: <b>rin</b>", privacy: "" } }, csrfToken: "test-csrf", required: true,
+  accessPolicy: { betaAdmissionEnabled: true, legalPages: { imprint: "## Betreiber\\nRin Beispiel\\nMusterweg 1\\n\\nKontakt: <b>rin</b>", privacyDe: "", privacyEn: "English text", privacyFr: "Texte français" } }, csrfToken: "test-csrf", required: true,
 };
 function Game() {
   useEffect(() => {
@@ -158,10 +158,11 @@ for (const role of ["user", "admin"] as const) {
     await expect(info.getByRole("listitem")).toHaveCount(5);
     await page.keyboard.press("Escape");
     await expect(info).not.toBeVisible();
-    // An empty text has no link. Operator text is never read as markup.
-    await expect(
-      page.getByRole("button", { name: de.About.privacy }),
-    ).toHaveCount(0);
+    // Without a German version an available one is shown.
+    await page.getByRole("button", { name: de.About.privacy }).click();
+    await expect(info.locator('[lang="en"]')).toHaveText("English text");
+    await page.keyboard.press("Escape");
+    // Operator text is never read as markup.
     await page.getByRole("button", { name: de.About.imprint }).click();
     await expect(
       info.getByRole("heading", { name: "Betreiber" }),

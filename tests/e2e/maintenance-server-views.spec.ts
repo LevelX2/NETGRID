@@ -63,7 +63,7 @@ const bundle = build({
 function snapshot(): BetaAdminSnapshot {
   return {
     accountEmailMode: "optional",
-    legalPages: { imprint: "", privacy: "" },
+    legalPages: { imprint: "", privacyDe: "", privacyEn: "", privacyFr: "" },
     settings: {
       limit: 20,
       registrationOpen: true,
@@ -473,7 +473,8 @@ for (const [locale, width] of [
           json: { error: { code: "synthetic_reject" } },
         });
       if (write.action === "setLegalPages") {
-        data.legalPages = { imprint: write.imprint, privacy: write.privacy };
+        const { action: _, ...texts } = write;
+        data.legalPages = texts;
         return route.fulfill({ json: { ok: true } });
       }
       if (write.action !== "configure") return route.abort();
@@ -512,6 +513,9 @@ for (const [locale, width] of [
     const publish = page.getByRole("button", { name: t.legalPages.save });
     await expect(publish).toBeDisabled();
     await imprint.fill("Rin Beispiel\nMusterweg 1");
+    await page
+      .getByLabel(t.legalPages.privacyFr, { exact: true })
+      .fill("Texte français");
     await expect(page.getByText(t.legalPages.draft)).toBeVisible();
     await publish.click();
     await expect(publish).toBeDisabled();
@@ -520,7 +524,9 @@ for (const [locale, width] of [
       {
         action: "setLegalPages",
         imprint: "Rin Beispiel\nMusterweg 1",
-        privacy: "",
+        privacyDe: "",
+        privacyEn: "",
+        privacyFr: "Texte français",
       },
     ]);
     const confirmed = page.getByRole("region", {

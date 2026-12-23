@@ -20,9 +20,11 @@
   "BetaAdministration": {
     "legalPages": {
       "title": "Impressum und Datenschutz",
-      "help": "Diese Texte stehen für alle sichtbar auf der Anmeldeseite, der Warteseite und in den Optionen. Ein leeres Feld blendet den Link aus. Eine Zeile, die mit ## beginnt, wird zur Überschrift.",
+      "help": "Diese Texte stehen für alle sichtbar auf der Anmeldeseite, der Warteseite und in den Optionen. Spieler sehen die Datenschutzerklärung in ihrer Sprache. Fehlt sie dort, erscheint eine andere vorhandene Fassung. Ohne Text gibt es keinen Link. Eine Zeile, die mit ## beginnt, wird zur Überschrift.",
       "imprint": "Impressum",
-      "privacy": "Datenschutzerklärung",
+      "privacyDe": "Datenschutzerklärung (Deutsch)",
+      "privacyEn": "Datenschutzerklärung (Englisch)",
+      "privacyFr": "Datenschutzerklärung (Französisch)",
       "save": "Texte veröffentlichen",
       "saving": "Wird veröffentlicht …",
       "draft": "Es gibt nicht veröffentlichte Änderungen."

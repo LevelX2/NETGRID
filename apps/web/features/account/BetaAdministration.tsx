@@ -386,6 +386,13 @@ function SettingsForm({
   );
 }
 
+const legalFields = [
+  ["imprint", 6, 4_000],
+  ["privacyDe", 12, 30_000],
+  ["privacyEn", 12, 30_000],
+  ["privacyFr", 12, 30_000],
+] as const;
+
 function LegalPagesForm({
   value,
   busy,
@@ -403,8 +410,7 @@ function LegalPagesForm({
   const id = useId();
   const [draft, setDraft] = useState<Partial<typeof value>>({});
   const values = { ...value, ...draft };
-  const dirty =
-    values.imprint !== value.imprint || values.privacy !== value.privacy;
+  const dirty = legalFields.some(([key]) => values[key] !== value[key]);
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -420,12 +426,7 @@ function LegalPagesForm({
         <p id={`${id}-help`} className="muted">
           {t("help")}
         </p>
-        {(
-          [
-            ["imprint", 6, 4_000],
-            ["privacy", 14, 30_000],
-          ] as const
-        ).map(([key, rows, maxLength]) => (
+        {legalFields.map(([key, rows, maxLength]) => (
           <div key={key} className="maintenanceLegalText">
             <label htmlFor={`${id}-${key}`}>{t(key)}</label>
             <textarea
