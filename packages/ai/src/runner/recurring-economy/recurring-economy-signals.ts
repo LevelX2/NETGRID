@@ -1,5 +1,10 @@
 import { uniqueBy } from "../../runtime/collection";
 import type { AiPublicEvent, AiDecisionInput } from "@netgrid/shared";
+import {
+  runnerHasUnresolvedIceRoute,
+  runnerSourceSupportsBreaker,
+  runnerUnfundedStealthConsumers,
+} from "../../runtime/runner-breaker-supply";
 import { mergedPublicHistory } from "../../public-event-history";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -12,13 +17,11 @@ import type {
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 import { rolesHaveBreakerRole } from "../../runtime/breaker-role-match";
-import { rolesMatch } from "../../role-match";
 import { nonNegativeActionCreditCost as legalActionCreditCost } from "../../runtime/action-cost";
 import {
   runnerNoRunRecurringEconomyProfile,
   runnerRestrictedRunCreditProfile,
   runnerRestrictedRunCreditRegenerationAmount,
-  type RunnerRestrictedRunCreditUse,
 } from "../../runtime/runner-canonical-card-facts";
 import {
   assessRunnerRecurringEconomyRunHorizon,
@@ -235,6 +238,9 @@ export function runnerRecurringEconomySignals(
       )
       .map((provider) => provider.cardId),
   );
+  const unfunded = runnerHasUnresolvedIceRoute(input, runTargets)
+    ? runnerUnfundedStealthConsumers(input)
+    : [];
   const restrictedRunCreditInstallSignals =
     candidates.flatMap<RunnerRecurringEconomySignal>((candidate) => {
       if (
@@ -247,10 +253,14 @@ export function runnerRecurringEconomySignals(
       const profile = runnerRestrictedRunCreditProfile(
         candidate.sourceDefinitionId,
       );
+      const opensRequiredPayment = unfunded.some((c) =>
+        runnerSourceSupportsBreaker(candidate.sourceDefinitionId, c),
+      );
       if (
         !profile ||
-        !recurringBreakerEngineActive ||
-        !recurringBreakerProviderIds.has(candidate.sourceDefinitionId)
+        (!opensRequiredPayment &&
+          (!recurringBreakerEngineActive ||
+            !recurringBreakerProviderIds.has(candidate.sourceDefinitionId)))
       ) {
         return [];
       }
@@ -263,7 +273,13 @@ export function runnerRecurringEconomySignals(
           evaluation.cardInstanceId === candidate.sourceCardInstanceId &&
           evaluation.legalActionId === candidate.actionId,
       );
-      if (!action || !handEvaluation) return [];
+      if (
+        !action ||
+        !handEvaluation ||
+        handEvaluation.installPreparation?.kind === "run_access" ||
+        (opensRequiredPayment && handEvaluation.fundingNeed)
+      )
+        return [];
       // A current memory requirement belongs to rig development; the
       // independent recurring return must not replace that install route.
       if (
@@ -275,7 +291,8 @@ export function runnerRecurringEconomySignals(
       const installedCompatibleBreakerCount =
         runnerInstalledCompatibleRestrictedCreditBreakerCount(
           input,
-          profile.uses,
+          candidate.sourceDefinitionId,
+          unfunded,
         );
       const urgentRunAvailable = runTargets.some(
         (evaluation) =>
@@ -295,6 +312,9 @@ export function runnerRecurringEconomySignals(
           candidate.sourceDefinitionId,
         ),
         installedCompatibleBreakerCount,
+        opensRequiredPayment,
+        initialCredits:
+          profile.kind === "accumulating" ? profile.initialCredits : 0,
         installCost: legalActionCreditCost(action),
         recurringCredits: runnerRestrictedRunCreditRegenerationAmount(profile),
         clicksRemaining: input.playerView.own.clicks,
@@ -360,32 +380,21 @@ export function runnerRecurringEconomySignals(
 
 function runnerInstalledCompatibleRestrictedCreditBreakerCount(
   input: AiDecisionInput,
-  uses: readonly RunnerRestrictedRunCreditUse[],
+  sourceId: number,
+  unfunded: ReturnType<typeof runnerUnfundedStealthConsumers>,
 ): number {
-  const supportsNonNoisy = uses.includes(
-    "using_icebreaker_during_run_non_noisy",
-  );
-  const supportsKiller = uses.includes("using_killer_during_run");
-  return (input.playerView.own.rig ?? []).filter((card) => {
-    const roles = rolesForDeckDoctrineCard(card.definitionId);
-    const subtypes = new Set(
-      (card.subtypes ?? []).map((subtype) =>
-        subtype.trim().toLocaleLowerCase("en-US"),
-      ),
-    );
-    const breaker =
-      rolesHaveBreakerRole(roles) ||
-      ["icebreaker", "fracter", "decoder", "killer", "worm"].some((subtype) =>
-        subtypes.has(subtype),
-      );
-    if (!breaker) return false;
-    return (
-      uses.includes("using_icebreaker_during_run") ||
-      (supportsNonNoisy && !subtypes.has("noisy")) ||
-      (supportsKiller &&
-        (rolesMatch(roles, ["breaker_killer"]) || subtypes.has("killer")))
-    );
-  }).length;
+  return (input.playerView.own.rig ?? []).filter(
+    (card) =>
+      card.known &&
+      runnerSourceSupportsBreaker(sourceId, card) &&
+      (unfunded.includes(card) ||
+        rolesHaveBreakerRole(rolesForDeckDoctrineCard(card.definitionId)) ||
+        card.subtypes?.some((t) =>
+          ["icebreaker", "fracter", "decoder", "killer", "worm"].includes(
+            t.toLowerCase(),
+          ),
+        )),
+  ).length;
 }
 
 function runnerRecurringEconomyRunDecision(

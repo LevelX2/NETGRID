@@ -68250,14 +68250,14 @@
         "valueHints": {},
         "effects": [
           {
-            "kind": "economy",
+            "kind": "recurring_economy",
             "scope": "runner",
-            "timing": "persistent",
+            "timing": "start_of_run",
             "resource": "credits",
             "target": "non_noisy_icebreaker",
-            "finite": true,
+            "amount": 1,
             "economyMode": "restricted_credit",
-            "repeatable": false
+            "repeatable": true
           },
           {
             "kind": "finite_economy_pool",
@@ -68272,16 +68272,17 @@
           }
         ],
         "functionSignals": [
+          "economy.recurring",
           "economy.finite_pool",
           "economy.hosted_credit_bank",
           "economy.temporary_resource_bank"
         ],
         "actionTacticSignals": [
-          "effect:economy",
           "effect:finite_economy_pool",
+          "effect:recurring_economy",
           "effect_scope:runner",
           "effect_timing:install",
-          "effect_timing:persistent"
+          "effect_timing:start_of_run"
         ],
         "costProfile": { "clicks": 1, "credits": 4, "memory": 1 },
         "riskTags": ["restricted_credits"],

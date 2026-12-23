@@ -1,5 +1,6 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 
+import { runnerLastSupplyForUnfundedConsumer } from "./runner-breaker-supply";
 import type { RunnerHandDevelopmentEvaluation } from "../runner/hand-development/hand-development-evaluation";
 
 export const RUNNER_HAND_ROTATION_ASSESSMENT_SCHEMA_VERSION =
@@ -67,10 +68,19 @@ export function assessRunnerHandRotation(
       .filter((card) => card.known)
       .map((card) => card.instanceId),
   );
+  const lastSupplies = new Set(
+    input.playerView.own.gripOrHq
+      .filter(
+        (card) =>
+          card.known && runnerLastSupplyForUnfundedConsumer(input, card),
+      )
+      .map((card) => card.instanceId),
+  );
   const knownRotationTargetCardInstanceIds = handDevelopment
     .filter(
       (evaluation) =>
         knownHandInstanceIds.has(evaluation.cardInstanceId) &&
+        !lastSupplies.has(evaluation.cardInstanceId) &&
         runnerHandDevelopmentIsRotationTarget(evaluation),
     )
     .map((evaluation) => evaluation.cardInstanceId)
@@ -80,7 +90,8 @@ export function assessRunnerHandRotation(
     .filter(
       (evaluation) =>
         knownHandInstanceIds.has(evaluation.cardInstanceId) &&
-        (evaluation.rigDemandBinding?.retentionValue === "required" ||
+        (lastSupplies.has(evaluation.cardInstanceId) ||
+          evaluation.rigDemandBinding?.retentionValue === "required" ||
           evaluation.rigDemandBinding?.retentionValue === "preferred"),
     )
     .map((evaluation) => evaluation.cardInstanceId)

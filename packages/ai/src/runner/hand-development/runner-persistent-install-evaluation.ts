@@ -29,6 +29,7 @@ import { AI_HINTS_BY_CARD, RUNTIME_CARDS } from "../../ai-hints";
 import { randomBreakOrDamageRiskProfileForDefinitionId } from "../../actions/risk-action-projection";
 import { persistentDevelopmentActionProjection } from "../../actions/persistent-development-action";
 import { actionClickCost } from "../../runtime/action-cost";
+import { breakerAcceptsCreditSource } from "../../run-analysis/stealth-credit-payment";
 import { runnerRestrictedRunCreditProfile } from "../../runtime/runner-canonical-card-facts";
 import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
 import { runnerTraceDefenseFunctionalCoverage } from "./runner-trace-defense-facts";
@@ -1474,6 +1475,9 @@ export function cumulativeNeedLevel(
       params.rigDemandProjection?.roleDemands.some(
         (demand) =>
           demand.capabilityId.startsWith("restricted_run_credit:") &&
+          demand.providers.some(
+            (p) => p.cardInstanceId === profile.sourceCardInstanceId,
+          ) &&
           profile.restrictedRunCreditUses.some((use) =>
             demand.capabilityId.endsWith(use),
           ),
@@ -1509,8 +1513,14 @@ export function cumulativeNeedLevel(
     if (profile.recurringBreakerEconomy && params.rigDemandProjection) {
       return "low";
     }
+    const sourceId = params.input.playerView.own.gripOrHq.find(
+      (c) => c.instanceId === profile.sourceCardInstanceId,
+    )?.definitionId;
     const hasInstalledBreaker = (params.input.playerView.own.rig ?? []).some(
       (card) =>
+        !card.maintenance &&
+        (!profile.recurringBreakerEconomy ||
+          breakerAcceptsCreditSource(sourceId, card.definitionId)) &&
         looksLikeBreaker(card, signalsForCard(card, []).text) &&
         restrictedRunCreditsCanUseBreaker(
           profile.restrictedRunCreditUses,
