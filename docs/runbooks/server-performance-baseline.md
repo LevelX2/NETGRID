@@ -31,6 +31,27 @@ Das Profil umfasst auch Engine-Arbeit innerhalb der Planprüfung. Nicht umfasst:
 
 Ein separater Zählversuch für dieselben 32 Aktionen (erster Seed; Endhash `fnv1a:0ee0ebc2` bestätigt) zählte 192 tatsächliche Aufrufe der LegalActions-Erzeugung auf dem jeweiligen aktuellen Zustand oder seiner journalisolierten Entsprechung: 64 zur Auswahl der aktiven Seite (je beide Seiten), 32 zur KI-Eingabe, 32 zur nativen Ausführungsvalidierung, 64 zur Erzeugung beider Spielersichten nach der Aktion. Drei zusätzliche Abfragen innerhalb des KI-Eingabepfads wurden bereits über den vorhandenen Fact-Frame wiederverwendet. Hypothetische andere Zustände sind nicht als Duplikate gezählt. Nicht alle 192 Aufrufe sind entbehrlich: insbesondere native Validierung bleibt autoritativ; geänderte Zustände und verschiedene Sichten sind getrennt zu behandeln. Die Anzahl ist keine Einsparprognose.
 
+### Angebote um einen KI-Zug (23.12.2026)
+
+Der Zählversuch oben umfasst Spieleruhr und KI-Anzeige des Servers nicht.
+Über `advanceAi` im Einzelschritt waren es 15 Ermittlungen je KI-Zug außerhalb
+der KI. Seit die Angebote [je Zustand geteilt](../architecture/maintenance/action-persistence-contract.md#laufzeit-einer-menschlichen-aktion)
+werden, sind es 7: je zwei für den geladenen und den neuen Zustand, zwei für
+die Spielersichten und eine für die Validierung durch die Engine.
+
+Drei KI-gegen-KI-Partien mit SQLite, bis zu 160 Züge, ohne die ersten zehn.
+Gemessen wurde die Laufzeit je Zug ohne KI-Eingabe und KI-Auswahl, in einer
+Cloud-Umgebung mit zwei Kernen und Node 22. Sie gilt nur für den Vergleich.
+
+| Seed | Mittel vorher / nachher | 95 % vorher / nachher |
+|---|---:|---:|
+| `b1` | 22,7 / 18,8 ms | 55,7 / 37,6 ms |
+| `b2` | 21,1 / 17,0 ms | 45,9 / 28,4 ms |
+| `c3` | 22,9 / 18,6 ms | 52,2 / 34,4 ms |
+
+Mit festen Match-IDs waren die Ergebnisse von `advanceAi` beider Stände
+einschließlich Spielersichten und Zustandshashes bytegleich.
+
 ## Nächste getrennt prüfbare Arbeitspakete
 
 1. **Aktionsdaten der Spielersicht reduzieren.** Von `packages/engine/src/game/player-offer.ts` über `packages/shared/src/match-offer-contracts.ts` bis zu tatsächlichen Webclient-Verbrauchern die Rez-Prognosefelder und weiteren Zusatzfelder klassifizieren: notwendig für UI/Choice/Preisinformation, KI-intern, nur redundant. Nicht vorschnell abschneiden. Nur nachgewiesen nicht benötigte Felder an der richtigen Grenze weglassen bzw. ein versioniertes kompaktes Angebot entwickeln. Die KI-Bewertung bleibt unverändert. Native Action-ID-Bindung, legal angebotene Auswahl, Versionsprüfung, Sprache, Wiederverbindung und Replay erhalten. Vorher/Nachher: dieselben Seeds und Aktionsfenster, Bytezahl pro Seite sowie CPU-Zeit zur Erzeugung/Kodierung; normale Browser-Schnittstellen gezielt prüfen.
