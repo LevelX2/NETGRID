@@ -1,25 +1,28 @@
 # AI and replays
 
-Use a live simulation to see how a turn develops. Open a replay when you want to go back and compare the position before and after a decision.
-
-## Watch a game
-
-1. Choose **AI vs AI** and select the decks you want to study. Open a deck guide if you want to know what the deck is trying to do.
-2. Select **Watch simulation**. Choose **Pause** when the Runner approaches a protected fort.
-3. Check the active turn and the decision indicator. If the Runner has actions left while the Corp is deciding, the Corp may be responding during the Runner’s turn.
-4. Predict what happens next. Choose **Single step**, then compare the board with the latest game log entry. Use **Resume** to continue.
-
-![Paused simulation on turn 20 with five forts and a preview of the Runner’s Snowball icebreaker](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-ai.jpg)
-
-The simulation lets you inspect both sides. Each AI still makes decisions from its own view. When judging a run, consider which ICE the Runner had actually seen at the time.
-
-For a worked example, see [How the AI makes decisions](How-the-AI-makes-decisions.md).
+A replay lets you revisit a decision in a game you played. The AI is a useful practice opponent whether you play Runner or Corp. It won’t always play a deck optimally. It might spend credits too early or miss a combination of cards. A win or loss in a simulation tells you little about the deck’s overall strength.
 
 ## Review a finished game
 
-Open a completed game with **View replay** in the result or match history. Choose a **Perspective** and use **Go to start**, **Play** and **Pause** to reach the turn you want. **Previous** and **Next step** let you inspect the change one step at a time.
+Choose **View replay** from the game result or your match history. Select a **Perspective** and use **Play** and **Pause** to find the turn you want. **Previous** and **Next step** move through individual decisions. **Go to start** takes you back to the opening position.
 
-Try following one decision from both perspectives. Just before the Runner attacks a remote fort, check the Runner’s installed breakers and remaining credits. Switch to the Corp and check what it could afford to rez. Return to the Runner’s view before deciding whether the run was worth the risk.
+Suppose the first piece of ICE stopped the Runner on the way into a remote fort. Was the run worth trying?
+
+1. Pause just before the run. From the Runner’s perspective, check the installed icebreakers, available credits and which ICE the Runner had already seen.
+2. Consider one alternative. If the Runner had spent an action gaining a credit, would that have left enough actions and credits to get through?
+3. Step forward to see what the Corp rezzed. You can switch to the Corp’s perspective to see its options. Which of those options could the Runner have anticipated?
+
+A failed run can be a reasonable gamble against unknown ICE. If the Runner already knew the ICE and was one credit short, waiting might have made sense. The replay shows the sequence of events. It cannot tell you which play would have worked best.
+
+## Watch a game
+
+**AI vs AI** is available on a [local Windows installation](Installation.md#one-windows-pc). On a hosted server, the mode appears in the start menu only if the administrator has enabled **Allow AI vs AI**. The [public NETGRID server](https://netgrid-game.de/) keeps this mode disabled to avoid the extra load of running both sides. You can still play **Human vs AI** there.
+
+Where the mode is available, choose **AI vs AI**, select the two decks and click **Watch simulation**. Use **Pause**, **Single step** and **Resume** to follow the action. For example, pause as the Runner approaches ICE. The turn still belongs to the Runner while the Corp decides whether to rez it.
+
+![Paused simulation on turn 20 with five forts and a preview of the Runner’s Snowball icebreaker](https://raw.githubusercontent.com/LevelX2/NETGRID/main/docs/screenshots/en-ai.jpg)
+
+You can see both sides during the simulation. Each AI only has the information available to its own side. For an example of how that affects a plan, see [How the AI makes decisions](How-the-AI-makes-decisions.md).
 
 ## Keep a game for later
 
